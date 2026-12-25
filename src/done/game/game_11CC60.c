@@ -104,13 +104,8 @@ void func_150EF910(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-typedef struct Game11CC60Actor {
-    u8 unk_0[0x1D4];
-    s32 unk_1D4;
-} Game11CC60Actor;
-
 typedef struct Game11CC60Link {
-    Game11CC60Actor *actor;
+    struct127 *actor;
     u8 unk_4[9];
     u8 slot;
     u8 unk_E[0xA];
@@ -157,9 +152,9 @@ s32 func_150EFA4C(Game11CC60Spark *arg0) {
     beam = parent->beam;
     link = &beam->link;
     if (link->flags & 1) {
-        Game11CC60Actor *actor = link->actor;
+        struct127 *actor = link->actor;
 
-        if (actor->unk_1D4) {
+        if (actor->jointMatrices) {
             u8 slot;
 
             slot = link->slot;
@@ -168,7 +163,7 @@ s32 func_150EFA4C(Game11CC60Spark *arg0) {
             arg0->distance = link->distance;
             arg0->inverse = link->inverse;
             func_15143134(D_800A1620[slot], &arg0->offset.x,
-                          actor->unk_1D4 + (D_800A1638[slot] << 6));
+                          (s32)&actor->jointMatrices[D_800A1638[slot]]);
             arg0->offset.x -= arg0->start.x;
             arg0->offset.y -= arg0->start.y;
             arg0->flags |= 2;

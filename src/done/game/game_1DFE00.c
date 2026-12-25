@@ -25,16 +25,8 @@ void func_151B2950(u8 *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-typedef struct Game1DFE00Target {
-    s32 active;
-    u8 pad4[0x37];
-    u8 id;
-    u8 pad3C[0x198];
-    s32 matrices;
-} Game1DFE00Target;
-
 typedef struct Game1DFE00Link {
-    Game1DFE00Target *target;
+    struct127 *target;
     u8 id;
     u8 bone;
     u8 pad6[2];
@@ -77,15 +69,15 @@ Gfx *func_151B2974(Gfx *arg0, Game1DFE00Beam *arg1, s16 arg2) {
 
     done = 0;
     link = &arg1->link;
-    if (link->target->active == 0 || link->target->id != link->id) {
+    if (link->target->interaction_state == 0 || link->target->unique_id != link->id) {
         done = 1;
     }
-    if (!done && link->target->matrices != 0) {
+    if (!done && link->target->jointMatrices != NULL) {
         func_151D5D60(arg1->buffers, arg2, 4 * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx == NULL) {
             return arg0;
         }
-        matrix = link->target->matrices + (link->bone << 6);
+        matrix = (s32)&link->target->jointMatrices[link->bone];
         func_15143134((f32 *)&link->start, (f32 *)&start, matrix);
         func_15143134((f32 *)&link->end, (f32 *)&end, matrix);
         flag = 1;

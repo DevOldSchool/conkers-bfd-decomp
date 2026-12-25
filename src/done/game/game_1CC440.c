@@ -82,18 +82,6 @@ typedef struct Game1CC440State {
     Game1CC440Node **link98;
 } Game1CC440State;
 
-typedef struct Game1CC440Target {
-    s32 unk_0;
-    u8 unk_4[0x10];
-    Vec3f position;
-    u8 unk_20[0x1B];
-    u8 unk_3B;
-    u8 unk_3C[0xDC];
-    f32 unk_118;
-    u8 unk_11C[0xB8];
-    s32 unk_1D4;
-} Game1CC440Target;
-
 typedef struct Game1CC440Attachments {
     Game1CC440State *field0;
     Game1CC440State *field4;
@@ -208,7 +196,7 @@ u8 func_151D8E20(void);
 s32 func_1519EF90(u8 *, u8, u8 *);
 
 s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
-    Game1CC440Target *actor;
+    struct127 *actor;
     u32 mode;
     Game1CC440Spawn spawn;
     Game1CC440Config config;
@@ -246,8 +234,8 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     mode = arg1;
     spawn.mode = mode;
     config.field4C = 1.5f;
-    config.field20 = actor->position.x;
-    config.field24 = actor->position.z;
+    config.field20 = actor->x_position;
+    config.field24 = actor->z_position;
     if (func_1519EF90((u8 *)&config, mode, (u8 *)&spawn.position) != 0) {
         config.position = spawn.position;
         spawn.flags |= 4;
@@ -405,7 +393,7 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
     Game1CC440Config *config;
     Game1CC440TrailPoint *base;
     Game1CC440Node *node;
-    Game1CC440Target *target;
+    struct127 *target;
     s32 found;
     f32 dx;
     f32 dy;
@@ -421,13 +409,13 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
     base = arg0->points;
     node = config->owner;
     target = node->field18;
-    if (target->unk_0 == 0) {
+    if (target->interaction_state == 0) {
         return 0;
     }
-    if (target->unk_1D4 == 0) {
+    if (target->jointMatrices == NULL) {
         return 0;
     }
-    if (target->unk_3B != node->field1C) {
+    if (target->unique_id != node->field1C) {
         return 0;
     }
     found = 0;
@@ -456,8 +444,8 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
         }
         return 1;
     }
-    config->field20 = target->position.x;
-    config->field24 = target->position.z;
+    config->field20 = target->x_position;
+    config->field24 = target->z_position;
     dx = arg0->position.x - config->position.x;
     dy = arg0->position.y - config->position.y;
     dz = arg0->position.z - config->position.z;
@@ -533,9 +521,9 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
             f32 height;
 
             probe.x = point->x;
-            height = target->unk_118;
+            height = target->waterY;
             if (height < -9500.0f) {
-                probe.y = target->position.y + 100.0f;
+                probe.y = target->y_position + 100.0f;
             } else {
                 probe.y = height + 100.0f;
             }

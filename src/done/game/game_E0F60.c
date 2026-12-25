@@ -8,13 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_selected_particle_resource_groups.md
  */
 
-typedef struct GameE0F60Entity {
-    u8 pad0[0x7A];
-    u16 field7A;
-    u8 pad7C[0x158];
-    s32 field1D4;
-} GameE0F60Entity;
-
 typedef struct GameE0F60Position {
     f32 x;
     f32 y;
@@ -42,14 +35,14 @@ void *func_151D8868(s8 *, s32, u8, s32);
  */
 static const f32 D_8009FBC0[3] = { 58.0f, -30.0f, 0.0f };
 
-void func_150B3AB0(GameE0F60Entity *arg0, u8 arg1) {
+void func_150B3AB0(struct127 *arg0, u8 arg1) {
     GameE0F60Position position;
     GameE0F60Packet packet;
 
-    if (arg0 != 0 && arg0->field1D4 != 0) {
+    if (arg0 != 0 && arg0->jointMatrices != NULL) {
         func_1512D748(&D_800DBFF0[D_800BE9E8], 6, 1);
-        position.fieldE = (arg0->field7A >> 8) + 0x40;
-        func_15143134(D_8009FBC0, &position.x, arg0->field1D4 + 0x640);
+        position.fieldE = (arg0->facingAngle >> 8) + 0x40;
+        func_15143134(D_8009FBC0, &position.x, (s32)&arg0->jointMatrices[25]);
         func_1514C858(position.x, position.y, position.z, 10.0f,
                        position.fieldE, 0, 0xFF,
                        (func_150ADA20() % 31U) + 0x28, 8, 0, 0.0f, 0,

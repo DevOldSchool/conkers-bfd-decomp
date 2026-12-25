@@ -28,39 +28,6 @@ typedef struct CharacterFlamethrowerDispatch {
     s32 unk1C;
 } CharacterFlamethrowerDispatch;
 
-typedef struct CharacterFlamethrowerIdentityLink {
-    char unk_0[0x23D];
-    u8 unk_23D;
-} CharacterFlamethrowerIdentityLink;
-
-typedef struct CharacterFlamethrowerIdentityCounter {
-    char unk_0[0x58];
-    u8 unk_58;
-    char unk_59[0x151];
-    s16 unk_1AA;
-} CharacterFlamethrowerIdentityCounter;
-
-typedef struct CharacterFlamethrowerIdentity {
-    s32 unk_0;
-    char unk_4[0x10];
-    Vec3f position;
-    char pad20[0x1B];
-    u8 unk3B;
-    char unk_3C[0x38];
-    u8 unk_74;
-    char unk_75;
-    u16 unk76;
-    char pad78[0xC];
-    u16 unk84;
-    char unk_86[0x14E];
-    s32 unk_1D4;
-    char unk_1D8[0x120];
-    u16 unk_2F8;
-    char unk_2FA[0x1E];
-    CharacterFlamethrowerIdentityLink *unk_318;
-    CharacterFlamethrowerIdentityCounter *unk_31C;
-} CharacterFlamethrowerIdentity;
-
 typedef struct CharacterFlamethrowerEmitter {
     f32 rate;
     f32 rate_range;
@@ -126,7 +93,7 @@ typedef struct CharacterFlamethrowerParticleEmitter {
 } CharacterFlamethrowerParticleEmitter;
 
 typedef struct CharacterFlamethrowerState {
-    CharacterFlamethrowerIdentity *identity;
+    struct127 *identity;
     u8 generation;
     u8 joint;
     u8 flags6;
@@ -635,7 +602,7 @@ void func_15196318(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
     }
 }
 typedef struct CharacterFlamethrowerJet {
-    CharacterFlamethrowerIdentity *owner;
+    struct127 *owner;
     u8 unk4;
     u8 unk5;
     u8 unk6;
@@ -870,7 +837,7 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     if (arg0->jointMatrices == 0) {
         return NULL;
     }
-    local.owner = (CharacterFlamethrowerIdentity *)arg0;
+    local.owner = arg0;
     entry = &D_800A87A0[arg1];
     local.unk4 = arg0->unique_id;
     local.unk6 = 2;
@@ -917,7 +884,7 @@ void *func_15196438(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
     } else {
         local.unk66 = 0;
     }
-    matrix = local.owner->unk_1D4 + (local.unk5 << 6);
+    matrix = (s32)&local.owner->jointMatrices[local.unk5];
     func_15143134(&local.unk8.x, &local.unk20.x, matrix);
     func_15143134(&local.unk14.x, &local.unk2C.x, matrix);
     spawn.unk10 = 3;
@@ -1070,13 +1037,13 @@ s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
 
     state = (CharacterFlamethrowerJet *)arg0->state;
     points = arg0->points;
-    if (state->owner->unk_1D4 == 0) {
+    if (state->owner->jointMatrices == NULL) {
         return 0;
     }
     if (state->unk7 != -1) {
         state->unk44 = D_8008F870[state->unk7](arg0, arg1);
     }
-    matrix = state->owner->unk_1D4 + (state->unk5 << 6);
+    matrix = (s32)&state->owner->jointMatrices[state->unk5];
     func_15143134(&state->unk8.x, arg0->position, matrix);
     func_15143134(&state->unk14.x, &tip.x, matrix);
     state->unk4C += state->unk48 * D_800BE9A4;
@@ -1556,12 +1523,12 @@ void *func_15197C10(CharacterFlamethrowerBeam *arg0, s16 arg1) {
 }
 typedef union CharacterFlamethrowerEvent {
     struct {
-        CharacterFlamethrowerIdentity *identity;
+        struct127 *identity;
         u8 generation;
     } removed;
     struct {
-        CharacterFlamethrowerIdentity *first;
-        CharacterFlamethrowerIdentity *second;
+        struct127 *first;
+        struct127 *second;
         u8 first_generation;
         u8 second_generation;
     } replaced;
@@ -1587,7 +1554,7 @@ void func_15198054(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent
         }
         key = (s32)event->replaced.second ^ key;
         if (key == 0) {
-            state->identity = (CharacterFlamethrowerIdentity *)actor;
+            state->identity = (struct127 *)actor;
             state->generation = event->replaced.first_generation;
         }
     }
@@ -1805,7 +1772,7 @@ s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
     points = arg0->points;
     for (i = 0; i < 25; i++) {
         actor = &D_800CC2D0[i];
-        if (actor->interaction_state == 0 || actor->parentIndexPlusOne != 0 || state->identity->unk3B == actor->unique_id) {
+        if (actor->interaction_state == 0 || actor->parentIndexPlusOne != 0 || state->identity->unique_id == actor->unique_id) {
             continue;
         }
         index = arg0->point_end;
@@ -1867,8 +1834,8 @@ s32 func_1510F8D8(s32, s32, s32, s32 *);
 s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerRibbonNode *points;
-    CharacterFlamethrowerIdentity *identity;
-    CharacterFlamethrowerIdentityCounter *control;
+    struct127 *identity;
+    struct126 *control;
     CharacterFlamethrowerFlame *node;
     s32 index;
     s32 i;
@@ -1888,12 +1855,12 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
     points = arg0->points;
     groups = D_8008F8A0;
     identity = state->identity;
-    control = identity->unk_31C;
+    control = identity->extension;
     if (control == NULL) {
         return 0;
     }
-    if (control->unk_58 != 1) {
-        identity->unk_2F8 &= 0xFEFF;
+    if (control->unk58 != 1) {
+        identity->unk2F8 &= 0xFEFF;
         return 0;
     }
     for (i = 0; i < 3; i++) {
@@ -2155,7 +2122,7 @@ void func_151993B4(CharacterFlamethrowerActor *arg0) {
 
 void func_151993E4(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    CharacterFlamethrowerIdentity *temp_v1;
+    struct127 *temp_v1;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -2165,7 +2132,7 @@ void func_151993E4(CharacterFlamethrowerActor *arg0) {
     temp_v1 = temp_v0->identity;
     var_a1 = 0;
     var_a2 = 0;
-    temp_a3 = temp_v1->unk3B;
+    temp_a3 = temp_v1->unique_id;
     var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
@@ -2181,7 +2148,7 @@ void func_151993E4(CharacterFlamethrowerActor *arg0) {
 }
 void func_1519944C(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    CharacterFlamethrowerIdentity *temp_v1;
+    struct127 *temp_v1;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -2191,7 +2158,7 @@ void func_1519944C(CharacterFlamethrowerActor *arg0) {
     temp_v1 = temp_v0->identity;
     var_a1 = 0;
     var_a2 = 0;
-    temp_a3 = temp_v1->unk3B;
+    temp_a3 = temp_v1->unique_id;
     var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
@@ -2206,7 +2173,7 @@ void func_1519944C(CharacterFlamethrowerActor *arg0) {
     }
 }
 typedef struct {
-    CharacterFlamethrowerIdentity *owner;
+    struct127 *owner;
     u8 generation, joint, flags, pad07;
     Vec3f first, second;
     u8 pad20[0x14];
@@ -2256,13 +2223,13 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 arg
     CharacterFlamethrowerActor *result;
     CharacterFlamethrowerFullSpawn spawn;
     CharacterFlamethrowerInitialState initial;
-    CharacterFlamethrowerIdentity *owner;
+    struct127 *owner;
     Vec3f *inputs[2];
     Vec3f *outputs[2];
     CharacterFlamethrowerState *state;
 
     owner = arg1->seed.owner;
-    if (owner->unk_1D4 == 0) {
+    if (owner->jointMatrices == NULL) {
         return NULL;
     }
     spawn.id = arg1->kind;
@@ -2276,7 +2243,7 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 arg
     outputs[0] = &initial.firstPosition;
     outputs[1] = &initial.secondPosition;
     func_15145EA4((s32 *)inputs, (s32 *)outputs,
-                   owner->unk_1D4 + (initial.seed.joint << 6), 2);
+                   (s32)&owner->jointMatrices[initial.seed.joint], 2);
     {
         s32 flag8;
         s32 flag4;
@@ -2355,7 +2322,7 @@ void func_1519986C(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent
         }
         key = (s32)event->replaced.second ^ key;
         if (key == 0) {
-            state->identity = (CharacterFlamethrowerIdentity *)actor;
+            state->identity = (struct127 *)actor;
             state->generation = event->replaced.first_generation;
         }
     }
@@ -2510,7 +2477,7 @@ void *func_151D8868(u8 *, s32, u8, s32);
 s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerMovingPoint *points;
-    CharacterFlamethrowerIdentity *identity;
+    struct127 *identity;
     Vec3f first;
     Vec3f second;
     Vec3f third;
@@ -2519,15 +2486,15 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     state = arg0->state;
     points = arg0->points;
     identity = state->identity;
-    if (identity->unk_0 == 0 || identity->unk3B != state->generation) {
+    if (identity->interaction_state == 0 || identity->unique_id != state->generation) {
         return 0;
     }
-    if ((identity->unk_74 & 0xF) == 0xF) {
+    if ((identity->hiddenViews & 0xF) == 0xF) {
         state->flags150 |= 0x10;
     } else {
         state->flags150 &= ~0x10;
     }
-    if (identity->unk_1D4) {
+    if (identity->jointMatrices) {
         Vec3f *inputs[4];
         Vec3f *outputs[4];
 
@@ -2539,16 +2506,16 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
         outputs[1] = &second;
         outputs[2] = &third;
         outputs[3] = &fourth;
-        func_15145EA4((s32 *)inputs, (s32 *)outputs, identity->unk_1D4 + (state->joint << 6), 4);
+        func_15145EA4((s32 *)inputs, (s32 *)outputs, (s32)&identity->jointMatrices[state->joint], 4);
         state->flags150 &= ~1;
     } else {
         Vec3f forward;
         Vec3f up;
 
         func_15145740(identity, &forward, &up, NULL, 0.0f);
-        first.x = identity->position.x;
-        first.y = identity->position.y + 33.0f;
-        first.z = identity->position.z;
+        first.x = identity->x_position;
+        first.y = identity->y_position + 33.0f;
+        first.z = identity->z_position;
         second.x = forward.x * 0.032f + first.x;
         second.y = forward.y * 0.032f + first.y;
         second.z = forward.z * 0.032f + first.z;
@@ -2621,7 +2588,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
         state->unk_11C = current2;
         state->unk_128 = size;
     }
-    if (identity->unk_1D4 && (identity->unk_74 & 0xF) != 0xF) {
+    if (identity->jointMatrices && (identity->hiddenViews & 0xF) != 0xF) {
         state->unk_138 += (state->smoke.rate + func_150ADA68() * state->smoke.rate_range) * D_800BE9A4;
         if (state->unk_138 > 1.0f) {
             CharacterFlamethrowerSmokeSpawn spawn;
@@ -2678,7 +2645,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
             } while (state->unk_138 > 1.0f);
         }
     }
-    if (identity->unk_1D4 && (identity->unk_74 & 0xF) != 0xF) {
+    if (identity->jointMatrices && (identity->hiddenViews & 0xF) != 0xF) {
         state->unk_13C += (state->particle.rate + func_150ADA68() * state->particle.rate_range) * D_800BE9A4;
         if (state->unk_13C > 1.0f) {
             CharacterFlamethrowerSmokeParticle particle;
@@ -2743,22 +2710,22 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     }
     state->unk_151 += D_800BE9E4;
     if (state->unk_151 >= 0x3D) {
-        CharacterFlamethrowerIdentity *owner;
+        struct127 *owner;
 
         owner = state->identity;
-        if (owner != NULL && owner->unk_31C != NULL) {
-            owner->unk_31C->unk_1AA++;
+        if (owner != NULL && owner->extension != NULL) {
+            owner->extension->attackCount++;
         }
         state->unk_151 = 0;
     }
-    if ((state->flags150 & 8) && identity->unk_318 != NULL) {
+    if ((state->flags150 & 8) && identity->camera != NULL) {
         state->unk_152 -= D_800BE9E4;
         if (state->unk_152 < 0) {
             CharacterFlamethrowerFlashEvent event;
 
             event.type = 1;
             event.duration = func_150ADA20() % 21U + 20;
-            event.field5 = 1 << identity->unk_318->unk_23D;
+            event.field5 = 1 << identity->camera->viewIndex;
             event.field4 = func_150ADA20() % 7U + 2;
             event.field6 = -1;
             func_151D8868((u8 *)&event, 0, arg0->unkC, arg0->unk1);
@@ -2817,7 +2784,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerMovingPoint *points;
     f32 limit;
-    CharacterFlamethrowerIdentity *identity;
+    struct127 *identity;
     Vec3f *end;
     s32 last;
     Vec3f hit;
@@ -2879,9 +2846,9 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
             CHARACTER_FLAMETHROWER_PREVIOUS_POINT(last, arg0->point_capacity);
             end = &points[last].position;
         }
-        x = identity->position.x;
-        y = identity->position.y + 48.0f;
-        z = identity->position.z;
+        x = identity->x_position;
+        y = identity->y_position + 48.0f;
+        z = identity->z_position;
         dx = end->x - x;
         dy = end->y - y;
         dz = end->z - z;
@@ -3303,7 +3270,7 @@ void func_1519BE1C(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3) {
 }
 void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    CharacterFlamethrowerIdentity *temp_v1;
+    struct127 *temp_v1;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -3313,7 +3280,7 @@ void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
     temp_v1 = temp_v0->identity;
     var_a1 = 0;
     var_a2 = 0;
-    temp_a3 = temp_v1->unk3B;
+    temp_a3 = temp_v1->unique_id;
     var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
@@ -3329,7 +3296,7 @@ void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
 }
 void func_1519BF20(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    CharacterFlamethrowerIdentity *temp_v1;
+    struct127 *temp_v1;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -3339,7 +3306,7 @@ void func_1519BF20(CharacterFlamethrowerActor *arg0) {
     temp_v1 = temp_v0->identity;
     var_a1 = 0;
     var_a2 = 0;
-    temp_a3 = temp_v1->unk3B;
+    temp_a3 = temp_v1->unique_id;
     var_t0 = (u8 *)D_800A8A9C;
     do {
         if (temp_a3 == *var_t0) {
@@ -3593,8 +3560,8 @@ void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
 }
 s32 func_1519C910(CharacterFlamethrowerActor *arg0) {
     register CharacterFlamethrowerState *temp_v0 = arg0->state;
-    register CharacterFlamethrowerIdentity *temp_v1 = temp_v0->identity;
-    u16 temp_a1 = temp_v1->unk84;
+    register struct127 *temp_v1 = temp_v0->identity;
+    u16 temp_a1 = temp_v1->animationId.uh;
 
     if ((temp_a1 != temp_v0->unk158) && (temp_a1 != temp_v0->unk15C)) {
         return 0;
@@ -3617,7 +3584,7 @@ typedef union {
     CharacterFlamethrowerSetup setup;
     struct {
         s32 field000;
-        CharacterFlamethrowerIdentity * field004;
+        struct127 *field004;
         u8 field008;
         s8 field009;
         u8 pad00A[0x2];
@@ -3718,16 +3685,16 @@ void *func_151994B8(s32, CharacterFlamethrowerSetup *, u8, s32);
 void func_1519C9C4(void *arg0) {
     void *result;
     CharacterFlamethrowerPreset preset;
-    CharacterFlamethrowerIdentity *owner;
+    struct127 *owner;
     CharacterFlamethrowerState *state;
     f32 firstScale;
     f32 secondScale;
 
     firstScale = 0.1f;
     secondScale = 0.05f;
-    owner = (CharacterFlamethrowerIdentity *)((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->owner.actor;
+    owner = ((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->owner.actor;
     preset.values.field004 = owner;
-    preset.values.field008 = owner->unk3B;
+    preset.values.field008 = owner->unique_id;
     preset.values.field010 = -147.0f;
     preset.values.field014 = 54.0f;
     preset.values.field01C = -228.0f;
@@ -3848,7 +3815,7 @@ void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
     s32 index;
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerTrailPoint *point;
-    CharacterFlamethrowerIdentity *identity;
+    struct127 *identity;
     f32 *previous;
 
     state = arg0->state;
@@ -3876,7 +3843,7 @@ void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
                     ((previous[1] - point->position[1]) * factor) + point->position[1],
                     (interpolated_z = ((previous[2] - point->position[2]) * factor) + point->position[2]), arg2,
                     ((s32)identity - (s32)D_800CC2D0) / 0x32C,
-                    identity->unk76, 0, 0);
+                    identity->moveAngle, 0, 0);
                 next += spacing;
             }
             previous = point->position;

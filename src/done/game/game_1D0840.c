@@ -770,7 +770,7 @@ s32 func_151A4900(u8 *arg0, s32 arg1) {
 void *func_10022EC0(void *, const void *, u32);
 
 typedef struct Game1D0840EffectPacket {
-    void *field_0;
+    struct127 *field_0;
     u8 field_4;
     u8 pad5[3];
     f32 field_8;
@@ -857,21 +857,20 @@ void func_151A4A38(TimedEffect *object) {
     s16 angle;
 
     state = (Game1D0840EffectPacket *)(object + 1);
-    if (((struct127 *)((Game1D0840EffectPacket *)(object + 1))->field_0)->interaction_state == 0 ||
-        (((struct127 *) state->field_0)->interaction_state == 8) ||
-        (((struct127 *) state->field_0)->unique_id != state->field_4)) {
+    if (((Game1D0840EffectPacket *)(object + 1))->field_0->interaction_state == 0 ||
+        (state->field_0->interaction_state == 8) ||
+        (state->field_0->unique_id != state->field_4)) {
         object->timer = -1;
         object->flags |= 1;
         return;
     }
-    if ((*(void **) (((u8 *) state->field_0) + 0x1D4) != 0) &&
-        ((((struct127 *) state->field_0)->hiddenViews & 0xF) != 0xF)) {
+    if ((state->field_0->jointMatrices != NULL) &&
+        ((state->field_0->hiddenViews & 0xF) != 0xF)) {
         state->field_C += state->field_8 * D_800BE9A4;
         if (state->field_C > 1.0f) {
-            angle = (*(u16 *) (((u8 *) state->field_0) + 0x76) >> 8) - 0x40;
+            angle = (state->field_0->moveAngle >> 8) - 0x40;
             func_15143134(&state->field_14, &position.x,
-                         (s32) *(u8 **) (((u8 *) state->field_0) + 0x1D4) +
-                         (state->field_10 << 6));
+                         (s32)&state->field_0->jointMatrices[state->field_10]);
             packet.count = (s32) state->field_C;
             packet.countRange = 0;
             state->field_C -= (f32) packet.count;
@@ -970,15 +969,8 @@ void func_151A4D88(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-typedef struct Game1D0840TransformSource {
-    u8 pad0[0x74];
-    u8 flags;
-    u8 pad75[0x15F];
-    u8 *transformBase;
-} Game1D0840TransformSource;
-
 typedef struct Game1D0840TransformRequest {
-    Game1D0840TransformSource *source;
+    struct127 *source;
     u8 pad4;
     u8 transformIndex;
     u8 pad6[2];
@@ -988,15 +980,15 @@ typedef struct Game1D0840TransformRequest {
 void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
-    u8 *temp_v1;
-    Game1D0840TransformSource *temp_v0;
+    f32 (*temp_v1)[4][4];
+    struct127 *temp_v0;
 
     temp_v0 = arg0->source;
-    temp_v1 = temp_v0->transformBase;
-    if (temp_v1 == 0) {
+    temp_v1 = temp_v0->jointMatrices;
+    if (temp_v1 == NULL) {
         return 0;
     }
-    if ((temp_v0->flags & 0xF) == 0xF) {
+    if ((temp_v0->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
     func_15143134(arg0->input, arg1, (s32)temp_v1 + (arg0->transformIndex << 6));
@@ -1014,17 +1006,7 @@ void func_151A4E9C(TrailEffect *arg0) {
 extern void *func_151A3504(void *arg0, u8 arg1);
 
 typedef struct {
-    s32 unk_0;
-    u8 pad_4[0x3B - 0x4];
-    u8 unk_3B;
-    u8 pad_3C[0x74 - 0x3C];
-    u8 unk_74;
-    u8 pad_75[0x1D4 - 0x75];
-    s32 unk_1D4;
-} Game1D0840LinkTarget;
-
-typedef struct {
-    Game1D0840LinkTarget *target;
+    struct127 *target;
     u8 id;
 } Game1D0840Link;
 
@@ -1040,18 +1022,18 @@ typedef struct Game1D0840LinkState {
 void func_151A4ECC(Game1D0840LinkState *arg0) {
     Game1D0840Link *link;
     u8 dirty;
-    Game1D0840LinkTarget *target;
+    struct127 *target;
 
     dirty = 0;
     link = &arg0->link;
-    if (arg0->link.target->unk_0 == 0) {
+    if (arg0->link.target->interaction_state == 0) {
         dirty = 1;
     }
     target = link->target;
-    if (target->unk_3B != link->id) {
+    if (target->unique_id != link->id) {
         dirty = 1;
     }
-    if (!dirty && (target->unk_1D4 != 0) && ((target->unk_74 & 0xF) != 0xF)) {
+    if (!dirty && (target->jointMatrices != NULL) && ((target->hiddenViews & 0xF) != 0xF)) {
         func_151A3504(&arg0->link, arg0->unk_C);
         dirty = 1;
     }

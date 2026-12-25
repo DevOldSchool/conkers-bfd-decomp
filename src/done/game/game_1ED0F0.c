@@ -332,35 +332,6 @@ typedef struct {
 } Game1ED0F0UpdateState;
 
 typedef struct {
-    u8 pad000[0x130];
-    Vec3f direction;
-    Vec3f position;
-    u8 pad148[0x4F];
-    u8 unk197;
-} Game1ED0F0Rider;
-
-typedef struct {
-    u8 pad000[0x23D];
-    u8 unk23D;
-} Game1ED0F0Mount;
-
-typedef struct Game1ED0F0Object {
-    u8 pad0[4];
-    u8 type;
-    u8 pad5[0xF];
-    Vec3f position;
-    u8 pad20[0x45];
-    u8 unk65;
-    u8 pad66[0xE];
-    u8 unk74;
-    u8 pad75[0x15F];
-    s32 transform;
-    u8 pad1D8[0x140];
-    Game1ED0F0Mount *unk318;
-    Game1ED0F0Rider *unk31C;
-} Game1ED0F0Object;
-
-typedef struct {
     f32 field0, field4, field8, fieldC;
     Vec3f rotation, scale, position, velocity, acceleration;
     f32 field4C;
@@ -378,7 +349,7 @@ typedef struct {
     u8 tail76[6];
 } Game1ED0F0Spawn;
 
-void func_151C1798(Game1ED0F0Object *arg0, f32 *arg1);
+void func_151C1798(struct127 *arg0, f32 *arg1);
 s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
 s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
@@ -398,7 +369,7 @@ void *func_15102B38(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, 
 void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
 void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2);
 
-void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Query *arg2,
+void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
                    u8 arg3, u8 arg4, s32 arg5) {
     Game1ED0F0Trace trace;
     f32 traceDistance;
@@ -411,59 +382,59 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
     Vec3f targetDirection;
     s32 handle;
     Vec3f *riderPosition;
-    Game1ED0F0Mount *mount;
+    struct108 *mount;
 
     traceDistance = 0.0f;
     if (D_800BE616 != 0) {
-        if (arg0->transform != 0) {
+        if (arg0->jointMatrices != NULL) {
             func_151C1798(arg0, &position.x);
         } else {
-            position.x = arg0->position.x;
-            position.y = arg0->position.y + 65.0f;
-            position.z = arg0->position.z;
+            position.x = arg0->x_position;
+            position.y = arg0->y_position + 65.0f;
+            position.z = arg0->z_position;
         }
     } else {
-        mount = arg0->unk318;
-        riderPosition = &arg0->unk31C->position;
+        mount = arg0->camera;
+        riderPosition = &arg0->extension->viewOrigin;
         if (mount != NULL) {
-            if (arg0->unk65 != 0) {
+            if (arg0->parentIndexPlusOne != 0) {
                 position.x = riderPosition->x;
                 position.y = riderPosition->y + -13.0f;
                 position.z = riderPosition->z;
-            } else if (arg0->unk31C->unk197 != 0) {
+            } else if (arg0->extension->firstPersonView != 0) {
                 f32 angle;
 
-                angle = func_15144AA8(mount->unk23D) * 0.017453292f;
+                angle = func_15144AA8(mount->viewIndex) * 0.017453292f;
                 position.x = func_15047C00(angle) * 25.0f + riderPosition->x;
                 position.y = riderPosition->y;
                 position.z = riderPosition->z - func_15047D60(angle) * 25.0f;
-            } else if (arg0->transform != 0) {
+            } else if (arg0->jointMatrices != NULL) {
                 func_151C1798(arg0, &position.x);
             } else {
-                position.x = arg0->position.x;
-                position.y = arg0->position.y + 65.0f;
-                position.z = arg0->position.z;
+                position.x = arg0->x_position;
+                position.y = arg0->y_position + 65.0f;
+                position.z = arg0->z_position;
             }
-        } else if (arg0->transform != 0) {
+        } else if (arg0->jointMatrices != NULL) {
             func_151C1798(arg0, &position.x);
         } else {
-            position.x = arg0->position.x;
-            position.y = arg0->position.y + 65.0f;
-            position.z = arg0->position.z;
+            position.x = arg0->x_position;
+            position.y = arg0->y_position + 65.0f;
+            position.z = arg0->z_position;
         }
     }
-    if ((arg0->unk31C != NULL && arg0->unk31C->unk197 != 0) || arg1 != NULL) {
-        Game1ED0F0Object *source;
+    if ((arg0->extension != NULL && arg0->extension->firstPersonView != 0) || arg1 != NULL) {
+        struct127 *source;
         Vec3f *sourcePosition;
 
         source = (arg1 != NULL) ? arg1 : arg0;
         hasTarget = 1;
-        // RULE-EXCEPTION: once-used pointer, the reference materialises the address (addiu v1,v1,316 at 0x151C08A8) before the copy; reading source->extension->position directly scores 2313
-        sourcePosition = &source->unk31C->position;
+        // RULE-EXCEPTION: once-used pointer, the reference materialises the address (addiu v1,v1,316 at 0x151C08A8) before the copy; reading source->extension->viewOrigin directly scores 2313
+        sourcePosition = &source->extension->viewOrigin;
         targetPosition = *sourcePosition;
-        targetDirection.x = source->unk31C->direction.x;
-        targetDirection.y = source->unk31C->direction.y;
-        targetDirection.z = source->unk31C->direction.z;
+        targetDirection.x = source->extension->viewDirection.x;
+        targetDirection.y = source->extension->viewDirection.y;
+        targetDirection.z = source->extension->viewDirection.z;
     } else {
         Vec3f side;
 
@@ -574,8 +545,8 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
                 func_1516972C(state.positionTarget);
             }
         }
-        if (arg0->transform != 0 && (arg0->unk74 & 0xF) != 0xF) {
-            if (arg0->type != 0x77 && arg0->type != 0x28) {
+        if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
+            if (arg0->id != 0x77 && arg0->id != 0x28) {
                 Vec3f start;
                 Vec3f middle;
                 Vec3f end;
@@ -594,7 +565,7 @@ void func_151C0698(Game1ED0F0Object *arg0, Game1ED0F0Object *arg1, Game1ED0F0Que
                 inputPointers[1] = &middle.x;
                 outputPointers[0] = &outputStart.x;
                 outputPointers[1] = &outputEnd.x;
-                func_15145EA4(inputPointers, outputPointers, arg0->transform + 0x240, 2);
+                func_15145EA4(inputPointers, outputPointers, (s32)&arg0->jointMatrices[9], 2);
                 func_15102B38(arg0, 9, &start, &end, sizes,
                               (func_150ADA20() % 3U) + 8, (func_150ADA20() % 56U) + 0xC8,
                               func_150ADA68() * 204.0f + 601.0f, (s32)&outputStart, 0xFF, 0,
@@ -773,11 +744,11 @@ void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 
 void func_15143134(const f32 *, f32 *, s32); /* extern */
 
-void func_151C1798(Game1ED0F0Object *arg0, f32 *arg1) {
+void func_151C1798(struct127 *arg0, f32 *arg1) {
     s32 index;
     u8 type;
 
-    type = arg0->type;
+    type = arg0->id;
     if (type != 0x28) {
         if (type != 0x77) {
             index = 0;
@@ -788,7 +759,7 @@ void func_151C1798(Game1ED0F0Object *arg0, f32 *arg1) {
         index = 2;
     }
     func_15143134((f32 *)&D_800AA958[index].x, arg1,
-                  (D_800AA954[index] << 6) + arg0->transform);
+                  (s32)&arg0->jointMatrices[D_800AA954[index]]);
 }
 void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
     s32 temp_v1;

@@ -31,15 +31,7 @@ typedef struct ColourFramebufferEffect {
 
 ColourFramebufferEffect *func_1515FF74(void *, s32, u8, s32);
 
-typedef struct GameFB600LinkedObject {
-    s32 active;
-    u8 pad4[0x37];
-    u8 generation;
-    u8 pad3C[0x198];
-    s32 transform;
-} GameFB600LinkedObject;
-
-void *func_150CE150(GameFB600LinkedObject *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void *func_150CE150(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     struct {
         s8 field0;
         s8 field1;
@@ -72,7 +64,7 @@ void *func_150CE150(GameFB600LinkedObject *arg0, s16 arg1, u8 arg2, s32 arg3) {
     payload.timer = 10000;
     payload.state = 0;
     payload.owner = arg0;
-    payload.type = arg0->generation;
+    payload.type = arg0->unique_id;
     effect = func_1515FF74(&descriptor, 0x8F0, arg2, arg3);
     if (effect != NULL) {
         return func_10022EC0(effect + 1, &payload, 0x8F0);
@@ -81,7 +73,7 @@ void *func_150CE150(GameFB600LinkedObject *arg0, s16 arg1, u8 arg2, s32 arg3) {
 }
 
 typedef struct GameFB600Remap {
-    GameFB600LinkedObject *object;
+    struct127 *object;
     u8 generation;
     u8 pad5[3];
     f32 width;
@@ -114,16 +106,16 @@ s32 func_150CE200(GameFB600Actor *arg0) {
     f32 scale;
 
     remap = &arg0->remap;
-    if (arg0->remap.object->active == 0) {
+    if (arg0->remap.object->interaction_state == 0) {
         return 0;
     }
-    if (remap->object->generation != remap->generation) {
+    if (remap->object->unique_id != remap->generation) {
         return 0;
     }
-    if (remap->object->transform == 0) {
+    if (remap->object->jointMatrices == NULL) {
         remap->flags &= 0xFFFE;
     } else {
-        func_15143134(D_800A07F0, transformed, remap->object->transform + 0xD00);
+        func_15143134(D_800A07F0, transformed, (s32)&remap->object->jointMatrices[52]);
         if (func_15144CEC(transformed, remap->center, &projectedZ, &projectedW, &scale, D_80082FA4)) {
             f32 width = remap->width * scale;
             f32 height = remap->height * scale;

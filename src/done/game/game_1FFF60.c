@@ -64,20 +64,9 @@ void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
     func_151D3308(sp24);
     return sp24;
 }
-typedef struct Game1FFF60MotionSource {
-    s32 valid;
-    u8 id;
-    u8 pad5[0x36];
-    u8 owner;
-    u8 pad3C[0x38];
-    u8 flags;
-    u8 pad75[0x15F];
-    u8 *frames;
-} Game1FFF60MotionSource;
-
 typedef struct Game1FFF60Motion {
     u8 pad0[0x10];
-    Game1FFF60MotionSource *source;
+    struct127 *source;
     u8 owner;
     u8 pad15[3];
     f32 position[3];
@@ -98,15 +87,15 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_151D2C40(Game1FFF60Motion *arg0) {
     s32 frame;
     Vec3i position;
-    Game1FFF60MotionSource *source;
+    struct127 *source;
 
     source = arg0->source;
-    if ((source->valid == 0) || (source->id == 0xFF) || (source->owner != arg0->owner) ||
-        (source->frames == 0) || ((source->flags & 0xF) == 0xF)) {
+    if ((source->interaction_state == 0) || (source->id == 0xFF) || (source->unique_id != arg0->owner) ||
+        (source->jointMatrices == NULL) || ((source->hiddenViews & 0xF) == 0xF)) {
         func_1516972C(arg0);
         return;
     }
-    frame = (s32)(source->frames + (arg0->frame << 6));
+    frame = (s32)&source->jointMatrices[arg0->frame];
     func_15143134(arg0->position, (f32 *)&position, frame);
     if (arg0->flags & 1) {
         arg0->timer = (s16)(arg0->timer - D_800BE9E4);

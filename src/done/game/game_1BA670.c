@@ -8,38 +8,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_code_selected_callback_groups.md
  */
 
-typedef struct Game1BA670Matrix {
-    f32 m[4][4];
-} Game1BA670Matrix;
-
-typedef struct Game1BA670Owner {
-    s32 active;
-    u8 id;
-    u8 unk_05[0xF];
-    Vec3f position;
-    u8 unk_20[0x1B];
-    u8 group;
-    u8 unk_3C[0x38];
-    u8 flags74;
-    u8 unk_75[0xF];
-    u16 unk_84;
-    u8 unk_86[0x142];
-    u8 unk_1C8;
-    u8 unk_1C9;
-    u8 flag1CA;
-    u8 unk_1CB[9];
-    Game1BA670Matrix *bones;
-} Game1BA670Owner;
-
 typedef struct Game1BA670Node {
     EffectLink link;
     u8 padC[0xC];
-    Game1BA670Owner *owner;
+    struct127 *owner;
     u8 group;
 } Game1BA670Node;
 
 typedef struct Game1BA670Spawn {
-    Game1BA670Owner *owner;
+    struct127 *owner;
     u8 group;
     s16 duration;
     u8 enabled;
@@ -49,7 +26,7 @@ typedef struct Game1BA670Spawn {
 
 void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1);
 
-void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
+void *func_1518D1C0(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
     s32 row;
 
@@ -62,7 +39,7 @@ void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4,
             D_800DD190++;
             while (node != NULL) {
                 D_800DD198[D_800DD190] = node->link.next;
-                if (node->owner == arg0 || node->group == arg0->group) {
+                if (node->owner == arg0 || node->group == arg0->unique_id) {
                     func_1516972C(node);
                 }
                 node = (Game1BA670Node *)D_800DD198[D_800DD190];
@@ -71,23 +48,23 @@ void *func_1518D1C0(Game1BA670Owner *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4,
         }
     }
     spawn.owner = arg0;
-    spawn.group = arg0->group;
+    spawn.group = arg0->unique_id;
     switch (arg1) {
     case 10:
         spawn.duration = 0x4B;
-        spawn.enabled = arg0->flag1CA ? 1 : 0;
+        spawn.enabled = arg0->health ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
         return func_1518E3C4(&spawn, arg4);
     case 11:
         spawn.duration = 0x4B;
-        spawn.enabled = arg0->flag1CA ? 1 : 0;
+        spawn.enabled = arg0->health ? 1 : 0;
         spawn.direction = 0;
         spawn.mode = 1;
         return func_1518E3C4(&spawn, arg4);
     case 12:
         spawn.duration = 0x4B;
-        spawn.enabled = arg0->flag1CA ? 1 : 0;
+        spawn.enabled = arg0->health ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
         return func_1518E3C4(&spawn, arg4);
@@ -259,7 +236,7 @@ typedef struct Game1BA670State {
     u8 unk_0[0x10];
     s32 flags;
     u8 unk_14[4];
-    Game1BA670Owner *owner;
+    struct127 *owner;
     u8 group;
     u8 unk_1D;
     s16 timer;
@@ -298,7 +275,7 @@ void func_1518D6E0(void *arg0) {
         }
         return;
     }
-    if (state->owner != NULL && state->owner->active != 0 && state->owner->group == state->group) {
+    if (state->owner != NULL && state->owner->interaction_state != 0 && state->owner->unique_id == state->group) {
         u8 mode;
         s32 count;
         Game1BA670Record *table;
@@ -328,7 +305,7 @@ void func_1518D6E0(void *arg0) {
             }
         }
         prev = NULL;
-        if (state->owner->flags74 & (1 << D_80082FA4)) {
+        if (state->owner->hiddenViews & (1 << D_80082FA4)) {
             if (!(state->mode & 1)) {
                 func_1518E308(state);
                 state->mode |= 1;
@@ -338,10 +315,10 @@ void func_1518D6E0(void *arg0) {
             free = 0;
             first = NULL;
             table = D_8008D5E0[state->table];
-            if (state->owner->bones != NULL && (state->owner->flags74 & 0xF) != 0xF) {
+            if (state->owner->jointMatrices != NULL && (state->owner->hiddenViews & 0xF) != 0xF) {
                 mode = 4;
                 count = table->unk_4;
-                row = table->unk_0 + state->owner->unk_1C8 * (count + 2);
+                row = table->unk_0 + state->owner->representationIndex * (count + 2);
                 emitter = row[count];
                 i = 0;
                 found = 0;
@@ -349,7 +326,7 @@ void func_1518D6E0(void *arg0) {
                     s16 j;
 
                     for (j = 0; !found && j < table->unk_8[i].count; j++) {
-                        if (state->owner->unk_84 == table->unk_8[i].ids[j]) {
+                        if (state->owner->animationId.uh == table->unk_8[i].ids[j]) {
                             found = 1;
                             emitter = row[i];
                         }
@@ -357,7 +334,7 @@ void func_1518D6E0(void *arg0) {
                     i++;
                 }
             } else {
-                emitter = (table->unk_0 + state->owner->unk_1C8 * (table->unk_4 + 2))[table->unk_4 + 1];
+                emitter = (table->unk_0 + state->owner->representationIndex * (table->unk_4 + 2))[table->unk_4 + 1];
                 mode = 2;
             }
             if (!(state->mode & 8) && (state->mode != mode || emitter->mode != state->emitterMode)) {
@@ -366,11 +343,11 @@ void func_1518D6E0(void *arg0) {
                 state->field_24 = emitter->max;
             }
             if (mode == 2) {
-                state->position.x = state->owner->position.x;
-                state->position.y = state->owner->position.y + emitter->offsetY;
-                state->position.z = state->owner->position.z;
+                state->position.x = state->owner->x_position;
+                state->position.y = state->owner->y_position + emitter->offsetY;
+                state->position.z = state->owner->z_position;
             } else if (emitter->mode == 2) {
-                func_150A7960(&state->owner->bones[emitter->bone], emitter->local.x, emitter->local.y,
+                func_150A7960(&state->owner->jointMatrices[emitter->bone], emitter->local.x, emitter->local.y,
                               emitter->local.z, &state->position.x, &state->position.y, &state->position.z);
             }
             slot = state->slots;
@@ -385,7 +362,7 @@ void func_1518D6E0(void *arg0) {
                     } else {
                         func_15143134(&emitter->points[index].offset.x,
                                       &slot->effect->position.x,
-                                      (s32)&state->owner->bones[emitter->points[index].bone]);
+                                      (s32)&state->owner->jointMatrices[emitter->points[index].bone]);
                     }
                     slot->timer -= D_800BE9E4;
                     if (slot->timer < 0) {
@@ -518,7 +495,7 @@ void func_1518D6E0(void *arg0) {
                                 prev->effect->position.z = state->position.z + prev->offset.z;
                             } else {
                                 func_15143134(&emitter->points[prev - state->slots].offset.x, &prev->effect->position.x,
-                                              (s32)&state->owner->bones[emitter->points[prev - state->slots].bone]);
+                                              (s32)&state->owner->jointMatrices[emitter->points[prev - state->slots].bone]);
                             }
                             prev->effect->previous = prev->effect->position;
                             prev->timer = func_150ADA20() % (emitter->lifeRange + 1) + emitter->lifeMin;

@@ -23,19 +23,13 @@ typedef struct Game193660Packet {
     s16 field72, field74;
 } Game193660Packet;
 
-typedef struct Game193660Actor {
-    s32 unk_00;
-    u8 unk_04[0x1D0];
-    s32 unk_1D4;
-} Game193660Actor;
-
 void func_15152520(void *, u8, s32);
 
-void func_15193660(Game193660Actor *arg0, u8 arg1, s32 arg2) {
+void func_15193660(struct127 *arg0, u8 arg1, s32 arg2) {
     Game193660Packet packet;
 
-    if (arg0 != NULL && arg0->unk_00 != 0 && arg0->unk_1D4 != 0) {
-        func_15142314((void *)arg0->unk_1D4, 0xA, &packet.position.x);
+    if (arg0 != NULL && arg0->interaction_state != 0 && arg0->jointMatrices != NULL) {
+        func_15142314((void *)(s32)arg0->jointMatrices, 0xA, &packet.position.x);
         packet.countBase = 8;
         packet.countRange = 7;
         packet.yawBase = 0;

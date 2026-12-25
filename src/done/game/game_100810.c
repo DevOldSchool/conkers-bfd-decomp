@@ -280,13 +280,6 @@ typedef struct Game100810TrailVertex {
     u8 r, g, b, a;
 } Game100810TrailVertex;
 
-typedef struct Game100810TrailOwner {
-    u8 unk_00[0x74];
-    u8 unk_74;
-    u8 unk_75[0x15F];
-    s32 unk_1D4;
-} Game100810TrailOwner;
-
 typedef struct Game100810Trail {
     u8 unk_00;
     u8 unk_01;
@@ -577,7 +570,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     u8 flag;
     f32 nextWidth;
     f32 curWidth;
-    Game100810TrailOwner *owner;
+    struct127 *owner;
     Game100810TrailVertex *vtx;
     u8 created;
     s32 x, y, z;
@@ -588,8 +581,8 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     }
     link = arg0->link;
     points = arg0->points;
-    owner = (Game100810TrailOwner *)link->actor;
-    if (owner->unk_1D4 == 0 || (owner->unk_74 & 0xF) == 0xF) {
+    owner = link->actor;
+    if (owner->jointMatrices == NULL || (owner->hiddenViews & 0xF) == 0xF) {
         return gdl;
     }
     func_151D5D60(arg0->vertexBuffers, arg2, (arg0->capacity * 3 + 15) * sizeof(Game100810TrailVertex), (void **)&vtx, &created);

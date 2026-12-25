@@ -27,11 +27,6 @@ typedef struct Game1FC830RibbonPoint {
     f32 directionZ;
 } Game1FC830RibbonPoint;
 
-typedef struct Game1FC830RibbonTarget {
-    u8 pad0[0x1D4];
-    s32 active;
-} Game1FC830RibbonTarget;
-
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
@@ -48,11 +43,11 @@ typedef struct Game1FC830Ribbon {
     u8 unk_2F[0x55];
     u8 unk_84[0x10];
     Game1FC830RibbonPoint *points;
-    Game1FC830RibbonTarget **target;
+    struct127 **target;
 } Game1FC830Ribbon;
 
 Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
-    Game1FC830RibbonTarget **state;
+    struct127 **state;
     Vec3f next;
     Vec3f first;
     s32 index;
@@ -74,7 +69,7 @@ Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
     }
     state = arg0->target;
     points = arg0->points;
-    if (*state != NULL && (*state)->active == 0) {
+    if (*state != NULL && (*state)->jointMatrices == NULL) {
         return arg1;
     }
     func_151D5D60(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
@@ -195,18 +190,6 @@ void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
         }
     }
 }
-typedef struct Game1FC830ImpactOwner {
-    u8 unk_00[0x14];
-    Vec3f position;
-    u8 unk_20[0x1B];
-    u8 kind;
-    u8 unk_3C[0x110];
-    f32 unk_14C;
-    f32 unk_150;
-    u8 unk_154[0x80];
-    void *unk_1D4;
-} Game1FC830ImpactOwner;
-
 typedef struct Game1FC830ImpactParticle {
     f32 scale[4];
     Vec3f angles;
@@ -261,17 +244,17 @@ void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
 void func_1504715C(Game71820Hit *, void *);
 void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
-void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
+void func_151CFA4C(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f angles;
     Vec3f position;
     Vec3f first;
     Vec3f second;
 
-    position.x = arg0->position.x;
-    position.y = arg0->position.y + 200.0f;
-    position.z = arg0->position.z;
-    if (arg0->unk_1D4) {
-        func_1503F404((s32)arg0->unk_1D4, (s32)&first.x, (s32)&first.y, (s32)&first.z,
+    position.x = arg0->x_position;
+    position.y = arg0->y_position + 200.0f;
+    position.z = arg0->z_position;
+    if (arg0->jointMatrices) {
+        func_1503F404((s32)arg0->jointMatrices, (s32)&first.x, (s32)&first.y, (s32)&first.z,
                       (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                       (s32)&second.y, (s32)&second.z);
         {
@@ -282,7 +265,7 @@ void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
             resources = D_800AAF40;
             particle.scale[0] = 1.0f;
             particle.scale[1] = 0.64900005f;
-            particle.scale[3] = (arg0->unk_14C + arg0->unk_150) * 0.5f;
+            particle.scale[3] = (arg0->xz_scale + arg0->y_scale) * 0.5f;
             particle.scale[2] = particle.scale[3];
             particle.angles = angles;
             particle.unk_1C[0] = 1.0f;
@@ -299,7 +282,7 @@ void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
             particle.values[7] = 0;
             particle.values[10] = 1;
             particle.owner = arg0;
-            particle.ownerKind = arg0->kind;
+            particle.ownerKind = arg0->unique_id;
             particle.unk_72 = 0xC;
             particle.unk_74 = 0x15;
             particle.flags = 0x39E9;
@@ -308,7 +291,7 @@ void func_151CFA4C(Game1FC830ImpactOwner *arg0, u8 arg1, s32 arg2) {
             particle.values[3] = 7;
             for (i = 0; i < 7; i++) {
                 particle.resource = resources.ids[i];
-                func_15143134(D_800AAEEC[i], &particle.position.x, (s32)arg0->unk_1D4);
+                func_15143134(D_800AAEEC[i], &particle.position.x, (s32)arg0->jointMatrices);
                 func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 25 - 0x40,
                               func_150ADA68() * 11.45f + 16.93f, particle.motion);
                 particle.motion[3] = func_150ADA68() * 19.752f + -9.876f;
@@ -725,13 +708,13 @@ s32 func_1514F6E8(void *);
 void func_1514F808(u8 *, f32, f32 *);
 void *func_151CEAAC(void *, s32, u8, u8, s32);
 
-void func_151D09A8(Game1FC830RibbonTarget *arg0, u8 arg1, s32 arg2) {
+void func_151D09A8(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f position;
     Vec3f offset;
     Game71820Hit frame;
     Game1FC830Emitter emitter;
 
-    if (arg0->active != 0) {
+    if (arg0->jointMatrices != NULL) {
         {
             f32 *sources[2];
             f32 *outputs[2];
@@ -740,7 +723,7 @@ void func_151D09A8(Game1FC830RibbonTarget *arg0, u8 arg1, s32 arg2) {
             sources[1] = &D_800AAF90.x;
             outputs[0] = &position.x;
             outputs[1] = &offset.x;
-            func_15145EA4(sources, outputs, arg0->active + 0x80, 2);
+            func_15145EA4(sources, outputs, (s32)&arg0->jointMatrices[2], 2);
             offset.x -= position.x;
             offset.y -= position.y;
             offset.z -= position.z;
@@ -914,21 +897,21 @@ s32 func_151D1074(struct127 *arg0, Vec3f *arg1) {
     arg1->z = arg0->z_position;
     return 1;
 }
-s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2);
+s32 func_151D10E4(struct127 *arg0, s32 arg1, u8 arg2);
 
-void func_151D10A4(s32 arg0, s32 arg1) {
+void func_151D10A4(struct127 *arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 0);
 }
-void func_151D10C4(s32 arg0, s32 arg1) {
+void func_151D10C4(struct127 *arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 1);
 }
 void func_15143134(const f32 *, f32 *, s32);
 
-s32 func_151D10E4(s32 arg0, s32 arg1, u8 arg2) {
-    if (((Game1FC830ImpactOwner *)arg0)->unk_1D4 == NULL) {
+s32 func_151D10E4(struct127 *arg0, s32 arg1, u8 arg2) {
+    if (arg0->jointMatrices == NULL) {
         return 0;
     }
-    func_15143134(&D_800AAF9C[arg2].x, (f32 *)arg1, (s32)((Game1FC830ImpactOwner *)arg0)->unk_1D4);
+    func_15143134(&D_800AAF9C[arg2].x, (f32 *)arg1, (s32)arg0->jointMatrices);
     return 1;
 }
 s32 func_1510F8CC(s32);

@@ -22,11 +22,6 @@ const Vec3f D_800A1530[2] = {
 };
 const u8 D_800A1548[2] = { 2, 4 };
 
-typedef struct Game119370Actor {
-    u8 pad0[0x1D4];
-    u8 *matrices;
-} Game119370Actor;
-
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *,
                   void *, f32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
@@ -35,7 +30,7 @@ void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 value;
     Vec3f start;
     Vec3f direction;
@@ -62,14 +57,14 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (((u8 *)&arg1)[3] >= 2) {
         return 0;
     }
-    if (arg0->matrices == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return 0;
     }
     inputs[0] = (f32 *)D_800A1500;
     inputs[1] = (f32 *)D_800A150C;
     outputs[0] = &start.x;
     outputs[1] = &direction.x;
-    func_15145EA4(inputs, outputs, (s32)(arg0->matrices + 0x80), 2);
+    func_15145EA4(inputs, outputs, (s32)&arg0->jointMatrices[2], 2);
     direction.x -= start.x;
     direction.y -= start.y;
     direction.z -= start.z;
@@ -79,7 +74,7 @@ s32 func_150EBEC0(Game119370Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         value = ((u8 *)&arg1)[3];
         input = (f32 *)&D_800A1518[value];
         output = &position.x;
-        scratch = (u32)(arg0->matrices + (D_800A1548[value] << 6));
+        scratch = (u32)&arg0->jointMatrices[D_800A1548[value]];
         bone = (u8 *)&D_800A1548[value];
         func_15145EA4(&input, &output, scratch, 1);
         if (func_150AC9C0(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,

@@ -594,21 +594,13 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
     arg0->flags &= ~2;
     return result;
 }
-typedef struct {
-    s32 active;
-    u8 pad4[0x37];
-    u8 index;
-    u8 pad3C[0x198];
-    s32 transform;
-} HoltenRopeResource;
-
 typedef struct HoltenRopePair {
-    HoltenRopeResource *primary;
+    struct127 *primary;
     u8 primaryIndex;
     u8 primaryOffset;
     u8 pad6[2];
     f32 primaryVector[3];
-    HoltenRopeResource *secondary;
+    struct127 *secondary;
     u8 secondaryIndex;
     u8 secondaryOffset;
     u8 pad1A[2];
@@ -619,17 +611,17 @@ void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 arg3) {
     f32 *input;
-    HoltenRopeResource *primary;
-    HoltenRopeResource *secondary;
+    struct127 *primary;
+    struct127 *secondary;
 
     primary = arg1->primary;
     secondary = arg1->secondary;
-    if (primary->transform == 0 || secondary->transform == 0) {
+    if (primary->jointMatrices == NULL || secondary->jointMatrices == NULL) {
         arg0->flags |= 0xC;
         return 1;
     }
-    if (primary->active == 0 || primary->index != arg1->primaryIndex ||
-        secondary->active == 0 || secondary->index != arg1->secondaryIndex) {
+    if (primary->interaction_state == 0 || primary->unique_id != arg1->primaryIndex ||
+        secondary->interaction_state == 0 || secondary->unique_id != arg1->secondaryIndex) {
         return 0;
     }
     arg0->flags &= ~(arg3 ? 4 : 8);
@@ -639,8 +631,8 @@ s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 ar
         input = arg1->secondaryVector;
     }
     func_15143134(input, arg2,
-                  arg3 ? primary->transform + (arg1->primaryOffset << 6)
-                       : secondary->transform + (arg1->secondaryOffset << 6));
+                  arg3 ? (s32)&primary->jointMatrices[arg1->primaryOffset]
+                       : (s32)&secondary->jointMatrices[arg1->secondaryOffset]);
     return 1;
 }
 

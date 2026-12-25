@@ -37,31 +37,6 @@ void func_150D5440(struct127 *arg0, u8 arg1, s32 arg2) {
         func_10022EC0(temp_v0 + 1, &packet, 0xC);
     }
 }
-typedef struct Game1028F0Owner {
-    s32 active;
-    u8 unk_04[0x10];
-    Vec3f position;
-    u8 unk_20[8];
-    f32 height;
-    Vec3f prevPosition;
-    u8 unk_38[3];
-    u8 type;
-    u8 unk_3C[4];
-    f32 yaw;
-    u8 unk_44[0x30];
-    u8 unk_74;
-    u8 unk_75[0xD7];
-    f32 unk_14C;
-    f32 unk_150;
-    u8 unk_154[0x2C];
-    f32 groundY;
-    s32 flags;
-    u8 unk_188[0x4C];
-    s32 unk_1D4;
-    u8 unk_1D8[0x140];
-    struct Game1028F0Rider *rider;
-} Game1028F0Owner;
-
 typedef struct Game1028F0Effect {
     u8 unk_00;
     u8 unk_01;
@@ -107,7 +82,7 @@ void func_1514373C(f32, f32, f32 *, f32 *);
 
 void func_150D54C8(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;
-    Game1028F0Owner *owner;
+    struct127 *owner;
     Game1028F0Particle particle;
     f32 cosA;
     f32 sinA;
@@ -123,11 +98,11 @@ void func_150D54C8(Game1028F0Effect *arg0) {
 
     owner = arg0->state.owner;
     state = &arg0->state;
-    if (owner->active == 0 || owner->type != state->type) {
+    if (owner->interaction_state == 0 || owner->unique_id != state->type) {
         arg0->unk_0E = -1;
         return;
     }
-    if (owner->height < 8.0f && (owner->flags & 0x1F) == 0xE) {
+    if (owner->heightAboveGround < 8.0f && (owner->groundMaterial & 0x1F) == 0xE) {
         state->value += RAND_RANGE(3.0000002f, 1) * D_800BE9A4;
         if (state->value > 1.0f) {
             if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
@@ -175,9 +150,9 @@ void func_150D54C8(Game1028F0Effect *arg0) {
                 } else {
                     dir = -35.0f;
                 }
-                particle.position.x = owner->position.x + px * dir - sinA * 180.0f * 0.5f + sinA * 180.0f * t;
+                particle.position.x = owner->x_position + px * dir - sinA * 180.0f * 0.5f + sinA * 180.0f * t;
                 particle.position.y = owner->groundY;
-                particle.position.z = owner->position.z + pz * dir - cosA * 180.0f * 0.5f + cosA * 180.0f * t;
+                particle.position.z = owner->z_position + pz * dir - cosA * 180.0f * 0.5f + cosA * 180.0f * t;
                 particle.velocity.x = (side ? speed : -speed) * px - wind->x * 0.564f;
                 particle.velocity.y = 3.1560001f * speed;
                 particle.velocity.z = (side ? speed : -speed) * pz - wind->z * 0.564f;
@@ -224,11 +199,6 @@ void func_150D5A2C(void *arg0) {
 void func_150D5A4C(void *arg0) {
     func_15149368(arg0);
 }
-typedef struct Game1028F0Rider {
-    u8 unk_000[0x23D];
-    u8 unk_23D;
-} Game1028F0Rider;
-
 typedef struct Game1028F0HitInfo {
     s16 unk_00;
     u8 unk_02[0x11];
@@ -285,7 +255,7 @@ void func_150D6434(s32, u8, s32);
 void func_150D65F0(s32, s32, u8, s32);
 void func_150D66A4(u8, u8, s32);
 
-void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
+void func_150D5A6C(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f pos;
     Vec3f delta;
     Vec3f hitPos;
@@ -309,17 +279,17 @@ void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
     Game1028F0FragmentKinds types;
 
     info.hit = 0;
-    pos.x = arg0->position.x;
-    pos.y = arg0->position.y + 50.0f;
-    pos.z = arg0->position.z;
-    delta.x = arg0->position.x - arg0->prevPosition.x;
-    delta.y = arg0->position.y - arg0->prevPosition.y;
-    delta.z = arg0->position.z - arg0->prevPosition.z;
+    pos.x = arg0->x_position;
+    pos.y = arg0->y_position + 50.0f;
+    pos.z = arg0->z_position;
+    delta.x = arg0->x_position - arg0->old_x_position;
+    delta.y = arg0->y_position - arg0->old_y_position;
+    delta.z = arg0->z_position - arg0->old_z_position;
     kind = func_15134070(arg0);
     if (kind == 0x63) {
         return;
     }
-    if ((arg0->flags & 0x1F) == 0xE) {
+    if ((arg0->groundMaterial & 0x1F) == 0xE) {
         func_10010630(0x434, arg0, 0x7D00, 0x2BC, 0x7D0);
     } else {
         func_10010630(0x4C8, arg0, -0x7D00, 0x2BC, 0x7D0);
@@ -329,10 +299,10 @@ void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
     func_151C05A4(&pos.x, arg1, arg2);
     func_151C05F0(&pos.x, arg1, arg2);
     func_15145A50((u8 *)arg0);
-    if (arg0->unk_1D4 == 0) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->unk_74 & 0xF) == 0xF) {
+    if ((arg0->hiddenViews & 0xF) == 0xF) {
         return;
     }
     found = func_15145128(&delta, &delta, &magnitude, &inverse) ? 1 : 0;
@@ -340,7 +310,7 @@ void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
         // RULE-EXCEPTION: block, declaring func_150AC9C0 here opens a -g3 block that keeps mtc1 $zero,$f20 at 0x150D5C34 ahead of the call; the file-scope prototype scores 589
         s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-        if (func_150AC9C0(arg0->prevPosition.x, arg0->prevPosition.y, arg0->prevPosition.z,
+        if (func_150AC9C0(arg0->old_x_position, arg0->old_y_position, arg0->old_z_position,
                           delta.x, delta.y, delta.z, NULL, &info.unk_00, &hitPos.x, &hitPos.y,
                           &hitPos.z, &dist, NULL, &surface, 0.0f) != 0 && dist < 397.0f) {
             info.hit = 1;
@@ -392,8 +362,8 @@ void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
         normal.x *= 1000.0f;
         normal.y *= 1000.0f;
         normal.z *= 1000.0f;
-        spawn.unk_08 = arg0->unk_14C;
-        spawn.unk_0C = arg0->unk_150;
+        spawn.unk_08 = arg0->xz_scale;
+        spawn.unk_0C = arg0->y_scale;
         spawn.scale.x = 1.0f;
         spawn.scale.y = 1.0f;
         spawn.scale.z = 1.0f;
@@ -412,7 +382,7 @@ void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
         spawn.unk_68 = 2;
         spawn.unk_6A = 1;
         spawn.owner = arg0;
-        spawn.type = arg0->type;
+        spawn.type = arg0->unique_id;
         spawn.unk_78 = 0;
         spawn.unk_44 = 0.0f;
         // RULE-EXCEPTION: block, the loop locals' block starts at the types copy so lui $t5,%hi(D_800A0A30) stays after sb $t8,0x140($sp) at 0x150D5EC8; one block from fallback = 1 scores 120, starting it at spawn.unk_72 or the first loop scores 180/300
@@ -461,10 +431,10 @@ void func_150D5A6C(Game1028F0Owner *arg0, u8 arg1, s32 arg2) {
                 spawn.unk_56 = D_80089A20[kind][i];
                 func_15132A4C(&spawn, 0, 0, 0, arg1, arg2);
             }
-            if (arg0->rider != NULL && D_80082FA0 <= 0) {
-                func_150D66A4(arg0->rider->unk_23D, arg1, arg2);
+            if (arg0->camera != NULL && D_80082FA0 <= 0) {
+                func_150D66A4(arg0->camera->viewIndex, arg1, arg2);
             }
-            if (info.hit != 0 && arg0->rider != NULL) {
+            if (info.hit != 0 && arg0->camera != NULL) {
                 if ((surface & 0x1F) == 0xE) {
                     func_150D65F0((s32)&info, (s32)&hitPos, arg1, arg2);
                 } else {
