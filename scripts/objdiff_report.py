@@ -1446,7 +1446,9 @@ def summary_lines(validation: dict, coverage: dict, report: dict) -> list[str]:
              f"  object padding: {padding.get('bytes', 0)} bytes in {padding.get('ranges', 0)} ranges, zeros the units' "
              f"own objects end with (matched, not fully linked); under its own label: "
              f"{after_files.get('bytes', 0)} bytes in {after_files.get('ranges', 0)} ranges after data-only files; "
-             f"not counted: {uncounted.get('sdk_member', {}).get('bytes', 0)} after SDK members",
+             f"not counted: {uncounted.get('sdk_member', {}).get('bytes', 0)} after SDK members, "
+             f"{uncounted.get('maintained_assembly', {}).get('bytes', 0)} that maintained assembly aligns, "
+             f"{uncounted.get('literal_pool_end', {}).get('bytes', 0)} behind literals of divided objects",
              f"  timings: preparation {validation['preparation_seconds']:.1f}s, "
              f"report and validation {validation['report_and_validation_seconds']:.1f}s"]
     errors = validation.get('compile_errors', [])

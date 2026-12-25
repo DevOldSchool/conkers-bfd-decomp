@@ -36,7 +36,8 @@ written by a maintained assembly file, and units that still hold GLOBAL_ASM.
 The bytes after a data-only file (`src/done/game/data`) need the same proof and
 have a label and a total of their own, because the original object is unknown
 (maintainer ruling of 2026-12-24). The bytes after an SDK archive member are
-measured but not counted: this tool has no source compile to probe.
+measured but not counted: this tool has no source compile to probe. Two more
+kinds are proved in another way and also not counted (objdiff_padding_runs).
 
 A range that passes keeps its own report unit. Its candidate is a small object
 holding the tail bytes read from the compiled object, so objdiff measures it
@@ -62,6 +63,8 @@ CATEGORY = 'object_padding'
 CATEGORY_NAME = 'Object padding'
 DATA_FILE_CATEGORY = 'data_file_padding'
 DATA_FILE_CATEGORY_NAME = 'Padding after data-only files'
+# Proved in another way, or without a compile to probe; see objdiff_padding_runs.
+UNCOUNTED_GROUPS = ('sdk_member', 'maintained_assembly', 'literal_pool_end')
 DATA_ONLY_DIRECTORY = 'src/done/game/data/'
 SPLIT_PIECE = re.compile(r'\.rodata\.\w+?_([0-9a-f]+)')
 LOW_REFERENCE = re.compile(r'%lo\(([A-Za-z_.$][\w.$]*)(?: ([+-]) 0x([0-9A-Fa-f]+))?\)')
@@ -635,6 +638,7 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
     steps = {'layouts': split_game_rodata.LAYOUTS, 'pins': pins,
              'sizes': trim_game_rodata.reviewed_sizes((root / 'config/game/us-rodata.ld').read_text()),
              'storage': game_defined_globals.static_storage(root, pins)}
+    position = {id(unit): index for index, unit in enumerate(units)}
     ranges = [(unit, before, limit, image[unit['start'] - base:unit['end'] - base])
               for unit, before, limit in candidate_ranges(units, base + len(image))]
     ranges = [item for item in ranges if not any(item[3])]
@@ -660,6 +664,10 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
 
     with ThreadPoolExecutor(max_workers=job_count()) as pool:
         results = list(pool.map(prove, ranges))
+    measure_uncounted(units, [(position[id(unit)], limit) for (unit, _, limit, _), result
+                              in zip(ranges, results, strict=True) if isinstance(result, Refused)],
+                      image, base, output=output, root=root, directory=directory, steps=steps,
+                      referenced=referenced)
     for (unit, before, _, _), result in zip(ranges, results, strict=True):
         if isinstance(result, Refused):
             unit['padding_refusal'] = str(result)
@@ -681,6 +689,36 @@ def prepare(units: list[dict], config: list[dict], *, output: Path, root: Path) 
     return {**scanned, 'seconds': round(time.perf_counter() - started, 1)}
 
 
+def measure_uncounted(units: list[dict], refused: list[tuple[int, int]], image: bytes, base: int, *,
+                      output: Path, root: Path, directory: Path, steps: dict, referenced: set[int]) -> None:
+    """Record which refused ranges another proof shows to be padding. None of them counts."""
+    if not refused:
+        return
+    import link_game_data
+    import objdiff_padding_runs as runs
+    from build_jobs import job_count
+    try:
+        linked_ranges = {(item['start'], item['output']): item
+                         for item in link_game_data.load_manifest(root)['ranges'] if item['provenance'] == 'linked'}
+    except (OSError, ValueError):  # Without it no assembly piece passes; nothing here is counted.
+        linked_ranges = {}
+
+    def attempt(item: tuple[int, int]) -> dict | Refused:
+        index, limit = item
+        try:
+            return runs.measure(units, index, limit, image, base, output=output, root=root, directory=directory,
+                                steps=steps, linked_ranges=linked_ranges, referenced=referenced)
+        except Refused as reason:
+            return reason
+        except (OSError, ValueError) as error:
+            return Refused(f'the measurement failed: {error}')
+
+    with ThreadPoolExecutor(max_workers=job_count()) as pool:
+        for (index, _), result in zip(refused, pool.map(attempt, refused), strict=True):
+            units[index]['padding_unproved' if isinstance(result, Refused) else 'padding_uncounted'] = (
+                str(result) if isinstance(result, Refused) else result)
+
+
 def summary(units: list[dict], scanned: dict | None = None) -> dict:
     """Totals the report prints and records, so the padding is visible as such."""
     def total(selected: list[dict]) -> dict:
@@ -699,7 +737,7 @@ def summary(units: list[dict], scanned: dict | None = None) -> dict:
                            for name in sorted({unit['padding_proof']['section'] for unit in counted})},
             'uncounted': {group: total([unit for unit in units
                                         if (unit.get('padding_uncounted') or {}).get('group') == group])
-                          for group in ('sdk_member',)},
+                          for group in UNCOUNTED_GROUPS},
             'open_zero_ranges': {reason: total(selected) for reason, selected in sorted(refused.items())},
             'reference_scan': scanned or {}}
 

@@ -351,8 +351,26 @@ addresses. An open GAME range counts only if:
 
 Everything else stays open: zeros beyond the object's section, a tail that
 differs from the range, seams between pieces of split units, and zeros in
-assembly sources. Ranges after SDK members are measured in `coverage.json` but
-not counted.
+assembly sources. Three groups are measured, printed as "not counted" and recorded
+as `padding_uncounted` in `coverage.json`:
+
+- `sdk_member`: after SDK members, which this tool cannot compile with a probe.
+- `maintained_assembly`: the object of a maintained assembly file holds the zeros
+  because of its closing `.balign 16`. Extra words in front of that directive must
+  fill the tail without the section growing.
+- `literal_pool_end`: the original sources divide differently from ours, so our
+  object ends elsewhere, but the last thing before the range is a literal or switch
+  table. IDO writes those behind a unit's constants and never puts a zero among them,
+  so what follows is more of them or zeros from the assembler: alignment in front of
+  an eight-byte entry, or end padding. One more constant in the source shows where
+  this pool starts. The zeros in a row up to the end of the range must be fewer
+  than 16. A piece that ends in a constant or string fails, because an unread zero
+  constant could follow it.
+
+[`objdiff_padding_runs.py`](../scripts/objdiff_padding_runs.py) holds the last two
+proofs and their limits. Counting them needs a maintainer ruling: the ruling of
+2026-12-24 asks for zeros that the unit's own compiled object produces. The reason a
+range fails them too is recorded as `padding_unproved`.
 
 Ranges after data-only files need the same proof. Because the original object is
 unknown they count under a label of their own, **Padding after data-only files**

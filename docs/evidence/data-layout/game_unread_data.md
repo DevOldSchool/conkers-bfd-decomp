@@ -92,6 +92,34 @@ reads any of them.
 | `0x800888F0` | fourteen units, `game_FE340` to `game_1048D0`, or the start of `game_104AE0` | `game_FDD70`, `game_FD1D0` |
 | `0x80088B70` | eleven units, `game_1286F0` to `game_12B1C0`, the end of `game_127060`, or the start of `game_12B250` | |
 
+In front of each block stand 12 more zeros that fill the unit before it up to a 16-byte
+address (`0x800848B4`, `0x800888E4`, `0x80088B64`). That unit's own object ends with
+exactly those 12. They stay open with the blocks: the padding check asks for the next
+placement at the end of the range, and as long as the unit before is a candidate for the
+block, all 28 zeros could be one declared run of its data. Only for `0x800888E4` does
+another build speak against that: the debug build has the 16-byte block without
+`game_FDD70`'s floats before it.
+
+## Zeros that are padding but do not count
+
+508 of the open bytes are zeros, 1 to 15 at a time, that the unit's own object does not end
+with. The [padding check](../../objdiff.md#object-padding) proves 504 of them in other ways at
+every report run and prints them as "not counted":
+
+| Group | Ranges | Bytes | Why the unit's object does not show them |
+| --- | ---: | ---: | --- |
+| behind a literal or switch table | 50 | 380 | the original files divide differently from ours |
+| maintained assembly | 12 | 124 | a `.balign 16` in our file writes them, not a compiler |
+
+The last four are `0x8009D95C`, behind the `u8` tables at the end of a unit's constants. In
+US nothing excludes an unread zero there. The ECTS and debug builds have one more small
+table (`54 68`) and its count at that place and no zeros, so the length changes with the
+contents as padding does.
+
+Six of the twelve assembly sections were assembled with IDO's own assembler and no
+alignment directive; it wrote the same zeros. The ruling of 2026-12-24 covers zeros that
+"our own compiled object produces", so counting any of these needs a new one.
+
 ## Two addresses that are no data
 
 `0x8008422C` and `0x800A080F` look like references into zeros. They come from
