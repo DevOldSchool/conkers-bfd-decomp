@@ -191,8 +191,9 @@ bytes, 2,077 are counted since:
 | 36 | the zeros in front of these blocks | object padding by the rule that existed before, now that a placement follows |
 | 1,489 | [stored assets](us_unreconstructed_storage.md#second-ruling-of-2026-12-25-maintainer) | bank 0C child 7, flats 2687, 1759, 1586 and five empty texture slots |
 
-**109 bytes stay open**, as recommended: flats 3811 (53), 3312 (28) and 2647 (24), and the
-four zeros at `0x8009D95C`, which fail the padding proof.
+**109 bytes stayed open** until the [third ruling](#state-after-the-third-ruling-of-2026-12-25), as
+recommended: flats 3811 (53), 3312 (28) and 2647 (24), and the four zeros at `0x8009D95C`, which
+failed the padding proof while `game_B21B0` was one unit.
 
 Measured at `dd58b35f`. The commit after it changes only this section.
 
@@ -210,3 +211,15 @@ behind literals 380, in maintained assembly 124. Without them 65,116,771 bytes a
 The asset build and the report first failed in the checkout this was made in: its unpacked folder
 for flat 2687 had been written by an earlier state of the change. They passed once the folder was
 written again. No checkout without that state is affected.
+
+## State after the third ruling of 2026-12-25
+
+Asked about the last 109 bytes, the maintainer answered "All but 2647". 85 of them are counted since:
+
+| Bytes | What | How |
+| ---: | --- | --- |
+| 4 | the zeros at `0x8009D95C` | `game_B21B0` is split at `0x15084D70`; the unit's own object now ends with them, and its whole `.rodata` section is placed and compared, as in `game_111670` and `game_156160` |
+| 81 | [flats 3811 and 3312](us_unreconstructed_storage.md#third-ruling-of-2026-12-25-maintainer) | rebuilt from PNGs in a form marked as inferred |
+
+The last 24 bytes, flat 2647, count since the
+[fourth ruling](us_unreconstructed_storage.md#fourth-ruling-of-2026-12-25-maintainer) as an unidentified resource.

@@ -39,13 +39,14 @@ CORE_LIBRARY = "/opt/mupen64plus/lib/libmupen64plus.so.2"
 PLUGIN_DIRECTORY = "/opt/mupen64plus/lib/mupen64plus/"
 DATA_DIRECTORY = b"/opt/mupen64plus/share/mupen64plus"
 DEFAULT_MAP = "docs/evidence/data-layout/us_unreconstructed_storage.json"
-# The groups that are still uncredited.  The traces of 2026-12-23 also watched
+# The one group without an explanation: 2647, counted as unidentified.  The traces of 2026-12-23 also watched
 # bank0C-child2-1C, bank0C-child4-00, bank0C-child4-0C, bank0C-child8-06, bank15-header,
 # bank17-marker, bank16-title and both clips of bank02-unrouted; the ruling of 2026-12-24
 # credited those without a reader, and --include-credited brings them back.  A second
 # ruling of 2026-12-24 credited the last clip of bank02-unrouted (83/18) the same way, and
-# the second ruling of 2026-12-25 bank0C-child7 and flat-placeholder.
-DEFAULT_WATCH_GROUPS = "flat-blank,flat-unknown"
+# the second ruling of 2026-12-25 bank0C-child7 and flat-placeholder.  The third ruling of
+# that day credited flat-unknown (3312) and 3811.
+DEFAULT_WATCH_GROUPS = "flat-blank"
 
 # Debugger addresses in the US game.  Main code runs at 0x10000000 + ROM offset.
 PI_RAW_START_DMA = 0x10023850    # osPiRawStartDma(direction, rom, ram, size)
@@ -119,7 +120,7 @@ def checked_outputs(args: argparse.Namespace) -> None:
 
 
 def load_ranges(map_path: str, include_credited: bool = False) -> tuple[list[tuple[int, int, str, int]], set[int]]:
-    """Read the uncredited ROM ranges and the flat resource IDs named by the map.
+    """Read the ROM ranges and flat resource IDs of the map that are uncredited or unidentified.
 
     With ``include_credited`` the groups that a maintainer ruling credited are read too.
     Several of them were credited although no code is known to read them, so the negative

@@ -54,11 +54,8 @@ class AssetReadWatchTest(unittest.TestCase):
         groups = {item[2] for item in ranges}
         for name in watch.DEFAULT_WATCH_GROUPS.split(","):
             self.assertIn(name, groups)
-        # Flats that are still held are targets; flats that the rulings of 2026-12-24 and 2026-12-25 credited are not.
-        self.assertIn(3811, flats)
-        self.assertNotIn(2873, flats)
-        self.assertNotIn(1692, flats)
-        self.assertNotIn(1759, flats)
+        # The unidentified flat stays a target; flats that the rulings of 2026-12-24 and 2026-12-25 credited otherwise do not.
+        self.assertEqual({2647}, flats)
         self.assertNotIn("bank15-header", groups)
 
     def test_credited_groups_can_be_watched_again(self) -> None:

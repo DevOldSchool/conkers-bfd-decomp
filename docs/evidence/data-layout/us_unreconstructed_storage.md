@@ -4,27 +4,31 @@ Map of the 131,325 bytes in the ten `assets/storage/*/unreconstructed` units at
 `f8d461e6` (2026-12-23). Every range has one label. Offsets, sizes and reasons are in
 [us_unreconstructed_storage.json](us_unreconstructed_storage.json); it stores no content.
 
-| Label | Bytes at `f8d461e6` | After the ruling of 2026-12-23 | After the ruling of 2026-12-24 | After the second ruling of 2026-12-24 | After the first ruling of 2026-12-25 | After the second ruling of 2026-12-25 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Explained and rebuildable (now rebuilt) | 98,146 | 103,683 | 128,529 | 129,265 | 129,731 | 131,220 |
-| Read by no code we can find | 20,037 | 18,332 | 1,011 | 275 | 275 | 0 |
-| Explained but blocked | 12,541 | 8,709 | 1,757 | 1,757 | 1,291 | 77 |
-| Unknown | 601 | 601 | 28 | 28 | 28 | 28 |
-| **Total** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** |
+| Label | Bytes at `f8d461e6` | After the ruling of 2026-12-23 | After the ruling of 2026-12-24 | After the second ruling of 2026-12-24 | After the first ruling of 2026-12-25 | After the second ruling of 2026-12-25 | After the third ruling of 2026-12-25 | After the fourth ruling of 2026-12-25 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Explained and rebuildable (now rebuilt) | 98,146 | 103,683 | 128,529 | 129,265 | 129,731 | 131,220 | 131,301 | 131,301 |
+| Read by no code we can find | 20,037 | 18,332 | 1,011 | 275 | 275 | 0 | 0 | 0 |
+| Explained but blocked | 12,541 | 8,709 | 1,757 | 1,757 | 1,291 | 77 | 24 | 0 |
+| Unknown | 601 | 601 | 28 | 28 | 28 | 28 | 0 | 0 |
+| Counted as unidentified (rebuilt from a description) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 24 |
+| **Total** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** | **131,325** |
 
 The [follow-up of 2026-12-25](us_unreconstructed_followup.md#follow-up-of-2026-12-25) found a
 loader for bank 0C child 7, a layout for flat 2687 and better readings for four more flats. Where
 it differs from the tables below, it is the newer state.
 
-**105 bytes stay unreconstructed and uncredited**: flats 3811, 3312 and 2647 (1,594 before the
+**No byte stays uncredited.** The last 24, flat 2647, count as unidentified since the
+[fourth ruling of 2026-12-25](#fourth-ruling-of-2026-12-25-maintainer): their source describes them and
+explains nothing (105 were open before the
+[third ruling of 2026-12-25](#third-ruling-of-2026-12-25-maintainer), 1,594 before the
 [second ruling of 2026-12-25](#second-ruling-of-2026-12-25-maintainer), 2,060 before the
 [first](#ruling-of-2026-12-25-maintainer-flat-1692), 2,796 before the
 [second ruling of 2026-12-24](#second-ruling-of-2026-12-24-maintainer-clip-8318), 27,642
 before the first). The group tables below show the state before the ruling of 2026-12-23.
 Its six items (5,537 bytes), the six groups of the
 [ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer) (24,846 bytes), animation
-clip 83/18 (736 bytes, second ruling), flat 1692 (466 bytes) and the nine items of the
-second ruling of 2026-12-25 (1,489 bytes) are rebuilt since. A range that a ruling credited keeps the label that describes it in the JSON
+clip 83/18 (736 bytes, second ruling), flat 1692 (466 bytes), the nine items of the
+second ruling of 2026-12-25 (1,489 bytes) flats 3811 and 3312 (81 bytes) and flat 2647 (24) are rebuilt since. A range that a ruling credited keeps the label that describes it in the JSON
 only as history: there it is labelled rebuilt and names its ruling.
 
 Corrections of 2026-12-24 are marked in the tables. An independent check found that
@@ -83,7 +87,7 @@ ten values). No literal, table or descriptor names them and no layout fits.
 Correction (2026-12-24): "no layout fits" was wrong for 573 of the 601 bytes. Flats 2-6
 are I8 8x15 pictures of a capital A with five accents and flat 184 is an I8 8x11 capital
 C with cedilla; they read when odd rows exchange the 16-bit halves of each 32-bit word.
-Only flat 3312 (28 bytes) is still unknown.
+Only flat 3312 (28 bytes) was still unknown then; it counts since 2026-12-25 in an inferred form.
 
 ## Checks repeated for this map
 
@@ -275,8 +279,8 @@ The ruling has six conditions. The evidence and the place where each is met are 
 
 ### Still out (2,060 bytes at that ruling)
 
-This is the state of 2026-12-24. All of it except flats 3312, 3811 and 2647 is counted since
-(rulings of 2026-12-25, below), on evidence that was not known when the reasons were written.
+This is the state of 2026-12-24. All of it is counted since
+(rulings of 2026-12-25, below), flat 2647 as unidentified and the rest on evidence that was not known when the reasons were written.
 
 | Item | Bytes | What it most probably is | Why it stays out |
 | --- | ---: | --- | --- |
@@ -385,6 +389,29 @@ speaks against it, the maintainer answered "Count 1 to 8". Items 1 to 3 are
 The evidence is in the [follow-up](us_unreconstructed_followup.md#follow-up-of-2026-12-25). The
 ruling covers these resources only. For the last row it reverses the answer of 2026-12-24.
 
-**105 bytes stay out**, as recommended: flat 3811 (53; level 0 is another picture than
+**105 bytes stayed out** until the [third ruling of that day](#third-ruling-of-2026-12-25-maintainer): flat 3811 (53; level 0 is another picture than
 level 1), flat 3312 (28; no RGBA16 texture that narrow is known) and flat 2647 (24; three
 non-zero bytes, two formats fit).
+
+## Third ruling of 2026-12-25 (maintainer)
+
+Asked about the last 109 open bytes, the maintainer answered "All but 2647". It splits
+[one GAME unit](game_unread_data.md#state-after-the-third-ruling-of-2026-12-25) (4 bytes) and counts
+two flats, marked as inferred:
+
+| Item | Bytes | Source form | What is not known |
+| --- | ---: | --- | --- |
+| flat 3811 | 53 | four CI8 PNGs, 32x16 and three smaller levels, one palette | **format, size and number of levels are inferred**; level 0 is another picture than level 1; no consumer |
+| flat 3312 | 28 | RGBA16 PNG, 8x16 | **format and size are inferred**; no other RGBA16 texture is this narrow; no consumer |
+
+The [record](us_texture_row_pitch.md#two-resources-in-an-inferred-form-third-ruling-of-2026-12-25) holds what speaks
+for and against each. The ruling covers these two IDs only.
+
+**24 bytes stayed out** until the fourth ruling: flat 2647, for which nothing chooses a format.
+
+## Fourth ruling of 2026-12-25 (maintainer)
+
+Asked "Count flat 2647 as an unidentified texture?", the maintainer answered "Count as unidentified".
+The source says that the resource holds 1,024 bytes, all zero except three, and that its format and
+purpose are unknown ([record](us_texture_row_pitch.md#2647-an-unidentified-resource-fourth-ruling-of-2026-12-25)).
+It claims no picture, and the form is limited to this ID.

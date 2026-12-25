@@ -91,7 +91,7 @@ cedilla. They read when odd rows exchange the 16-bit halves of each 32-bit word;
 usual exchange of the two halves of a 64-bit word and the linear reading both give broken
 glyphs, which is why the "images with 8-byte rows" attempt failed. The equal byte pairs
 noted below are the repeated last column (column 7 equals column 6 in every row). Only
-flat 3312 (28 bytes) stays unknown.
+flat 3312 (28 bytes) stayed unknown; it counts since 2026-12-25 in an inferred form.
 
 Loader: `func_1510D0EC` is the only code that fetches a flat payload (64 `jal` sites, no
 pointer to it in data; its miss path at `1510D1D8` is the only caller of
@@ -334,7 +334,10 @@ Each finding was derived by one reader and then attacked by a second one with th
 unpackers and scans. The findings credit nothing by themselves. The
 [second ruling of 2026-12-25](us_unreconstructed_storage.md#second-ruling-of-2026-12-25-maintainer)
 counts bank 0C child 7, the five placeholders and flats 2687, 1759 and 1586, in the forms
-named here under "Ruling needed"; flats 3811, 3312 and 2647 stay out.
+named here under "Ruling needed". The
+[third ruling of that day](us_unreconstructed_storage.md#third-ruling-of-2026-12-25-maintainer) counts flats 3811 and
+3312, marked as inferred, and the
+[fourth](us_unreconstructed_storage.md#fourth-ruling-of-2026-12-25-maintainer) flat 2647 as unidentified.
 
 ### bank 0C child 7 had a loader (240 bytes)
 
@@ -409,8 +412,8 @@ these reproduces the 915 stored bytes.
 | 1759 | 240 | I4, stored 64 wide, the picture 62x62 | all 322 value changes are one step (204 F/E, 118 E/D), a soft spot; read as IA4, 36.6% of the edges would change alpha and intensity in a step of one, against at most 9.1% in 25 credited IA4 images and 5.0% in 164 IA8; 44 of the 82 other I4 images reach 30% (numbers [corrected](us_texture_row_pitch.md#1759-and-1586-supported-not-proven)) | no credited I4 texture stays at 8 or above; no consumer |
 | 1586 | 59 | RGBA16 16x16 | 33 credited RGBA16 textures have this size; 8x32 would double every row, which one of 6,967 credited pictures does | other widths are unlikely, not excluded; no consumer |
 | 3312 | 28 | RGBA16 8x16 | bands of 1, 3, 3, 3, 3, 3 rows; 4x32 would double every row; stands before the HUD pictures 3313-3315 | no RGBA16 texture or tile that narrow is known; no consumer |
-| 3811 | 53 | CI8 32x16, four levels | level 2 is level 1 reduced; the four credited 32x16 chains of 1,216 bytes have four levels; the common 16x32 layout is excluded by its row padding | level 0 (three lines) is another picture than level 1 (two blobs): correlation 0.06, no credited chain is below 0.4; bytes 672-703 are zero, so the level count is convention |
-| 2647 | 24 | none | | three non-zero bytes in 1,024; I8 32x32 and CI8 16x32 with a palette both fit |
+| 3811 | 53 | CI8 32x16, four levels | level 2 resembles level 1 reduced, but no simple filter gives it; the four credited 32x16 chains of 1,216 bytes have four levels; the common 16x32 layout is excluded by its row padding | level 0 (three lines) is another picture than level 1 (two blobs): correlation 0.06, no credited chain is below 0.4; bytes 672-703 are zero, so the level count is convention |
+| 2647 | 24 | none; I8 32x32 is a guess | three credited I8 32x32 grid tiles are nearly as empty | three non-zero bytes in 1,024, which lie apart; I8 32x32 and CI8 16x32 with a palette both fit |
 
 For 1759, 1586, 3312 and 3811 a rebuild from PNGs in that reading reproduces the stored
 bytes. That does not choose the reading: 1759 rebuilds from IA4 as well.
