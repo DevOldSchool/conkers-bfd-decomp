@@ -30,13 +30,6 @@ void func_151B1AB0(void *arg0) {
         }
     }
 }
-typedef struct Game1DEF60Owner {
-    u8 pad00[0x7A];
-    u16 field7A;
-    u8 pad7C[0x158];
-    s32 field1D4;
-} Game1DEF60Owner;
-
 typedef struct Game1DEF60Emitter {
     u8 pad00;
     u8 field01;
@@ -44,7 +37,7 @@ typedef struct Game1DEF60Emitter {
     u8 field0C;
     u8 pad0D[0x1B];
     struct Game1DEF60Link {
-        Game1DEF60Owner *owner;
+        struct127 *owner;
         f32 field04;
         f32 accum;
     } link;
@@ -81,16 +74,16 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
     link = &arg0->link;
     link->accum += (697.0f + func_150ADA68() * 342.0f) * 0.001f * D_800BE9A4;
     if (link->accum > 1.0f) {
-        if (link->owner->field1D4 != 0) {
+        if (link->owner->jointMatrices != NULL) {
             {
                 Vec3f leftOffset = D_8008FAD0;
 
-                func_15143134(&leftOffset.x, &left.x, link->owner->field1D4 + 0x800);
+                func_15143134(&leftOffset.x, &left.x, (s32)&link->owner->jointMatrices[32]);
             }
             {
                 Vec3f rightOffset = D_8008FADC;
 
-                func_15143134(&rightOffset.x, &right.x, link->owner->field1D4 + 0x640);
+                func_15143134(&rightOffset.x, &right.x, (s32)&link->owner->jointMatrices[25]);
             }
             descriptor.color[9] = 0x29;
             descriptor.kind = 0xE03;
@@ -127,7 +120,7 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
                     s16 yaw;
 
                     origin = (func_150ADA20() & 1) ? &left.x : &right.x;
-                    heading = (link->owner->field7A >> 8) + 0x40;
+                    heading = (link->owner->facingAngle >> 8) + 0x40;
                     yaw = func_150ADA20() % 100U + heading - 0x31;
                     func_15143874(yaw, 36.0f, &descriptor.position[0], &descriptor.position[2]);
                     /* The reference stores 0.0f to descriptor+0x34 here

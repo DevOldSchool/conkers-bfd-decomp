@@ -17,12 +17,7 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
 
-typedef struct Game128790Actor {
-    u8 unk_000[0x1D4];
-    s32 unk_1D4;
-} Game128790Actor;
-
-void func_150FB324(Game128790Actor *arg0, s32 arg1, s32 arg2) {
+void func_150FB324(struct127 *arg0, s32 arg1, s32 arg2) {
     Vec3f result94;
     Vec3f result88;
     Vec3f result7C;
@@ -34,7 +29,7 @@ void func_150FB324(Game128790Actor *arg0, s32 arg1, s32 arg2) {
     Vec3f vec50 = D_800A1D48;
     Vec3f vec44 = D_800A1D54;
 
-    if (arg0->unk_1D4 == 0) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     {
@@ -47,7 +42,7 @@ void func_150FB324(Game128790Actor *arg0, s32 arg1, s32 arg2) {
         outputs[0] = &result94.x;
         outputs[1] = &result88.x;
         outputs[2] = &result7C.x;
-        matrix = arg0->unk_1D4 + 0x380;
+        matrix = (s32)&arg0->jointMatrices[14];
         func_15145EA4(inputs, outputs, matrix, 3);
         delta->x -= result88.x;
         delta->y -= result88.y;

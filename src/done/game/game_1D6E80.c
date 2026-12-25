@@ -603,11 +603,6 @@ typedef struct Game1D6E80ImpactPacket {
     s32 value48;
 } Game1D6E80ImpactPacket;
 
-typedef struct Game1D6E80ImpactOwner {
-    u8 unk_0[0x1D4];
-    void *unk_1D4;
-} Game1D6E80ImpactOwner;
-
 typedef struct Game1D6E80ImpactHit {
     f32 height;
     u8 geometry[0x20];
@@ -619,7 +614,7 @@ s32 func_1504697C(void *, u16, f32, void *);
 void func_1504715C(void *, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 
-void func_151AABC4(Game1D6E80ImpactOwner *arg0, s32 arg1) {
+void func_151AABC4(struct127 *arg0, s32 arg1) {
     Vec3f joint;
     Game1D6E80ImpactHit hit;
     f32 height;
@@ -627,9 +622,9 @@ void func_151AABC4(Game1D6E80ImpactOwner *arg0, s32 arg1) {
     u8 color;
     Vec3f position;
 
-    if (arg0 != 0 && arg0->unk_1D4 != 0) {
+    if (arg0 != 0 && arg0->jointMatrices != NULL) {
         color = func_151D8E20();
-        func_15142314(arg0->unk_1D4, D_800A8F70[(u8)arg1], &joint);
+        func_15142314(arg0->jointMatrices, D_800A8F70[(u8)arg1], &joint);
         func_1504715C(&hit, arg0);
         query.x = joint.x;
         height = joint.y + 50.0f;

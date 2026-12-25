@@ -15,27 +15,6 @@ const Vec3f D_8009FD30 = { 0.0f, 0.0f, 0.0f };
 const Vec3f D_8009FD3C = { 0.0f, 83.0f, 0.0f };
 const Vec3f D_8009FD48 = { 136.0f, -88.0f, 0.0f };
 
-typedef struct GameE4FF0Owner {
-    u8 pad0[0x14];
-    Vec3f position;
-    u8 pad20[0x1C];
-    f32 field3C;
-    f32 field40;
-    u8 pad44[0x32];
-    u16 field76;
-    u8 pad78[0x40];
-    f32 fieldB8;
-    u8 padBC[8];
-    f32 fieldC4;
-    u8 padC8[0x84];
-    f32 field14C;
-    f32 field150;
-    u8 pad154[0x30];
-    s32 field184;
-    u8 pad188[0x4C];
-    s32 field1D4;
-} GameE4FF0Owner;
-
 typedef struct GameE4FF0Particle {
     f32 size;
     f32 field4;
@@ -91,7 +70,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
+void func_150B7B40(struct127 *arg0, u8 arg1, s32 arg2) {
     Vec3f targets[2];
     Vec3f origin;
     f32 speed;
@@ -118,14 +97,14 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
     if (arg0 == NULL) {
         return;
     }
-    if (arg0->field1D4 != 0) {
-        func_15142314((void *)arg0->field1D4, 4, &targets[0].x);
-        func_15142314((void *)arg0->field1D4, 5, &targets[1].x);
-        func_15142314((void *)arg0->field1D4, 0, &origin.x);
+    if (arg0->jointMatrices != NULL) {
+        func_15142314((void *)(s32)arg0->jointMatrices, 4, &targets[0].x);
+        func_15142314((void *)(s32)arg0->jointMatrices, 5, &targets[1].x);
+        func_15142314((void *)(s32)arg0->jointMatrices, 0, &origin.x);
     } else {
-        origin.x = arg0->position.x;
-        origin.y = arg0->position.y;
-        origin.z = arg0->position.z;
+        origin.x = arg0->x_position;
+        origin.y = arg0->y_position;
+        origin.z = arg0->z_position;
         targets[0].x = origin.x + 20.0f;
         targets[0].y = origin.y + 130.0f;
         targets[0].z = origin.z;
@@ -133,15 +112,15 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
         targets[1].y = origin.y + 130.0f;
         targets[1].z = origin.z;
     }
-    sinA = func_151423D8(arg0->field76 >> 8);
-    cosA = func_151423D8((arg0->field76 >> 8) + 0x40);
-    offsetX = arg0->field3C * sinA;
-    offsetZ = arg0->field3C * cosA;
+    sinA = func_151423D8(arg0->moveAngle >> 8);
+    cosA = func_151423D8((arg0->moveAngle >> 8) + 0x40);
+    offsetX = arg0->xz_velocity * sinA;
+    offsetZ = arg0->xz_velocity * cosA;
     {
         s32 matrix;
 
-        if (arg0->field1D4 != 0) {
-            matrix = arg0->field1D4 + 0x80;
+        if (arg0->jointMatrices != NULL) {
+            matrix = (s32)&arg0->jointMatrices[2];
             func_15143134(&D_8009FD30.x, &pos.x, matrix);
             func_15143134(&D_8009FD3C.x, &b.x, matrix);
             func_15143134(&D_8009FD48.x, &c.x, matrix);
@@ -184,9 +163,9 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
         particle.kind = 0;
         particle.life = 300;
         particle.field4 = 0.6f;
-        particle.angles.x = arg0->fieldB8;
-        particle.angles.y = arg0->field40;
-        particle.angles.z = arg0->fieldC4;
+        particle.angles.x = arg0->pitch;
+        particle.angles.y = arg0->yaw;
+        particle.angles.z = arg0->roll;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
@@ -209,14 +188,14 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
         particle.field74 = 0xFF;
         particle.acceleration.z = 0.0f;
         particle.field4C = -1.6f;
-        scaleA = arg0->field14C;
+        scaleA = arg0->xz_scale;
         if (scaleA > 1.0f) {
             scaleA = 1.0f;
         }
         if (scaleA < 0.5f) {
             scaleA = 0.5f;
         }
-        scaleB = arg0->field150;
+        scaleB = arg0->y_scale;
         if (scaleB > 1.0f) {
             scaleB = 1.0f;
         }
@@ -227,7 +206,7 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
         particle.width = 3.0f * scaleA;
         particle.height = 3.0f * scaleB;
         for (i = 0; i < 2; i++) {
-            speed = func_150ADA68() * 30.0f * arg0->field150 + 10.0f;
+            speed = func_150ADA68() * 30.0f * arg0->y_scale + 10.0f;
             yaw = func_150ADA20() & 0x7F;
             pitch = -0x20 - (func_150ADA20() & 0x1F);
             sinYaw = func_151423D8(yaw);
@@ -242,7 +221,7 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
             particle.acceleration.x = 30.0f - func_150ADA68() * 60.0f;
             particle.acceleration.y = 30.0f - func_150ADA68() * 60.0f;
             func_15132A4C(&particle, 3, 2, 0, arg1, 0);
-            scale = ((arg0->field14C + arg0->field150) * 0.5f) / 0.96f;
+            scale = ((arg0->xz_scale + arg0->y_scale) * 0.5f) / 0.96f;
             packet.position = targets[i];
             packet.floats[0] = 3.0f * scale;
             packet.floats[1] = 3.0f * scale;
@@ -285,7 +264,7 @@ void func_150B7B40(GameE4FF0Owner *arg0, u8 arg1, s32 arg2) {
             packet.bytes7C[1] = 7;
             packet.shorts80[0] = 0xA;
             packet.shorts80[1] = 0x19;
-            packet.field84 = arg0->field184;
+            packet.field84 = arg0->groundMaterial;
             func_15151A38(&packet, arg1, arg2);
         }
     }

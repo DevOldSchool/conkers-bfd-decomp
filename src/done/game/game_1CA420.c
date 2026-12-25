@@ -685,13 +685,8 @@ void func_1519E1F4(void *arg0, void *arg1, u8 arg2) {
     }
 }
 
-typedef struct Game1CA420TransformActor {
-    u8 pad0[0x1D4];
-    u8 *matrices;
-} Game1CA420TransformActor;
-
 typedef struct Game1CA420Transform {
-    Game1CA420TransformActor *actor;
+    struct127 *actor;
     u8 generation;
     u8 index;
     u8 flags;
@@ -704,10 +699,10 @@ void func_15143134(const f32 *, f32 *, s32);
 s32 func_1519E304(Game1CA420Transform *arg0, f32 *arg1,
                     f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 transformed[3];
-    u8 *matrix;
+    f32 (*matrix)[4][4];
 
-    matrix = arg0->actor->matrices;
-    if (matrix == 0) {
+    matrix = arg0->actor->jointMatrices;
+    if (matrix == NULL) {
         return 0;
     }
     func_15143134(arg0->position, transformed, (s32)matrix + (arg0->index << 6));

@@ -442,17 +442,6 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 arg2, s16 arg3,
     }
     return result;
 }
-typedef struct Game1D4E00Owner {
-    s32 active;
-    u8 type;
-    u8 pad5[0xF];
-    Vec3f position;
-    u8 pad20[0x1B];
-    u8 generation;
-    u8 pad3C[0x198];
-    u8 *transform;
-} Game1D4E00Owner;
-
 typedef struct Game1D4E00Beam {
     u8 pad0[0x1C];
     u8 flags;
@@ -473,26 +462,26 @@ s32 func_15146078(void *, void *, void *);
 
 s32 func_151A87F8(Game1D4E00Beam *arg0) {
     Game1D4E00OwnerData *data;
-    Game1D4E00Owner *owner;
+    struct127 *owner;
 
     data = arg0->owner_data;
     owner = data->owner;
-    if (owner->active == 0 || owner->generation != data->generation || owner->type == 0xFF) {
+    if (owner->interaction_state == 0 || owner->unique_id != data->generation || owner->id == 0xFF) {
         return 0;
     }
-    if (owner->transform != 0) {
+    if (owner->jointMatrices != NULL) {
         Vec3f delta;
 
-        func_15143134(&data->position.x, &arg0->position.x, (s32)owner->transform + (data->style << 6));
+        func_15143134(&data->position.x, &arg0->position.x, (s32)&owner->jointMatrices[data->style]);
         if (!(data->flag25 & 1)) {
             s32 hit;
             f32 dx;
             f32 dy;
             f32 dz;
 
-            dx = arg0->position.x - (owner->position.x + data->offset.x);
-            dy = arg0->position.y - (owner->position.y + data->offset.y);
-            dz = arg0->position.z - (owner->position.z + data->offset.z);
+            dx = arg0->position.x - (owner->x_position + data->offset.x);
+            dy = arg0->position.y - (owner->y_position + data->offset.y);
+            dz = arg0->position.z - (owner->z_position + data->offset.z);
             if (func_150AC9C0(arg0->position.x, arg0->position.y, arg0->position.z, dx, dy, dz, 0, 0, &arg0->endpoint.x, &arg0->endpoint.y, &arg0->endpoint.z, 0, &hit, 0, 0.0f) != 0) {
                 if (func_15145C90(hit) != 0) {
                     data->flag25 |= 1;

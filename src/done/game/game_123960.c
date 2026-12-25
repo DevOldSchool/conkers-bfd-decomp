@@ -11,19 +11,8 @@ void func_150F64B0(void *arg0) {
     func_150F6478(arg0);
     func_151411C4(arg0);
 }
-typedef struct Game123960Actor {
-    s32 active;
-    u8 pad04[0x10];
-    f32 position[3];
-    u8 pad20[0x1B];
-    u8 generation;
-    u8 pad3C[0x58];
-    u32 flags;
-    u8 pad98[0x13C];
-    s32 transform;
-} Game123960Actor;
 typedef struct Game123960Effect {
-    Game123960Actor *actor;
+    struct127 *actor;
     u8 generation;
     u8 pad05;
     s16 timer;
@@ -42,27 +31,27 @@ f32 func_150ADA68(void);
 
 void func_150F64DC(Game123960Object *arg0) {
     Game123960Effect *effect;
-    Game123960Actor *actor;
+    struct127 *actor;
     s8 count;
 
     actor = arg0->effect.actor;
     effect = &arg0->effect;
-    if (actor->active == 0 || actor->generation != effect->generation) {
+    if (actor->interaction_state == 0 || actor->unique_id != effect->generation) {
         arg0->lifetime = -1;
         return;
     }
-    if (actor->transform != 0 && !(actor->flags & 2)) {
+    if (actor->jointMatrices != NULL && !(actor->hiddenParts & 2)) {
         effect->timer -= D_800BE9E4;
         if (effect->timer < 0) {
-            func_10010F88(0x679, 0x18CE, 0, 0, 0, (s32)actor->position[0],
-                (s32)actor->position[1], (s32)actor->position[2], 0x7918, 0x7D00);
+            func_10010F88(0x679, 0x18CE, 0, 0, 0, (s32)actor->x_position,
+                (s32)actor->y_position, (s32)actor->z_position, 0x7918, 0x7D00);
             count = (func_150ADA20() & 1) + 2;
             {
             f32 position[3];
             LightSettings light;
             s32 integerPosition[3];
             u8 color[4];
-            func_15143134(D_800A1B30, position, actor->transform);
+            func_15143134(D_800A1B30, position, (s32)actor->jointMatrices);
             light.flags = 3;
             light.updateCallback = -1;
             light.timer = func_150ADA20() % 9U + 0xA;
@@ -77,7 +66,7 @@ void func_150F64DC(Game123960Object *arg0) {
                 color[1] = 0xA0;
                 color[2] = 0xFF;
                 color[3] = func_150ADA20() % 101U + 0x9B;
-                func_15107C1C((struct127 *)actor, 0, D_800A1B30, func_150ADA20() & 0xFF,
+                func_15107C1C(actor, 0, D_800A1B30, func_150ADA20() & 0xFF,
                     func_150ADA20() % 43U - 0x32, func_150ADA20() % 18U + 5, 4, 27.0f,
                     func_150ADA68() * 16.0f + 20.0f, 0, 2, (struct Game133190Color *)color, arg0->flags0C, arg0->flags01);
                 count--;

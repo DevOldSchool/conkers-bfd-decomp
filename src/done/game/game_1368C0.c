@@ -117,14 +117,6 @@ void func_15143134(const f32 *, f32 *, s32);
 s32 func_15145128(void *, void *, f32 *, f32 *);
 f32 func_150ADA68(void);
 
-typedef struct Game1368C0Source {
-    s32 unk_00;
-    u8 unk_04[0x37];
-    u8 unk_3B;
-    u8 unk_3C[0x198];
-    s32 unk_1D4;
-} Game1368C0Source;
-
 typedef struct Game1368C0Effect {
     u8 unk_00[0xE];
     s16 unk_0E;
@@ -134,7 +126,7 @@ typedef struct Game1368C0Effect {
 
 void func_151094FC(Game1368C0Effect *arg0) {
     s32 callback;
-    Game1368C0Source *source;
+    struct127 *source;
     Vec3f position;
     Vec3f first;
     Vec3f second;
@@ -150,12 +142,12 @@ void func_151094FC(Game1368C0Effect *arg0) {
 
     source = arg0->state.source;
     state = &arg0->state;
-    if (source->unk_00 == 0 || source->unk_3B != state->type) {
+    if (source->interaction_state == 0 || source->unique_id != state->type) {
         arg0->unk_0E = -1;
         return;
     }
     state->zero += state->value * D_800A2504[6] * D_800BE9A4;
-    if (state->field_11 != -1 && source->unk_1D4 != 0) {
+    if (state->field_11 != -1 && source->jointMatrices != NULL) {
         if (state->zero > 1.0f) {
             do {
                 // RULE-EXCEPTION: reuse, random holds each of the three draws; a separate local per draw scores 215 (frame 0xd0), multiplying the call directly 20 (mul.s operand order)
@@ -169,7 +161,7 @@ void func_151094FC(Game1368C0Effect *arg0) {
                 local.x = ((segment[1].x - segment->x) * random) + segment->x;
                 local.y = ((segment[1].y - segment->y) * random) + segment->y;
                 local.z = ((segment[1].z - segment->z) * random) + segment->z;
-                transform = source->unk_1D4 + 0x240;
+                transform = (s32)&source->jointMatrices[9];
                 func_15143134(&local.x, &position.x, transform);
                 func_15143134(&segment->x, &first.x, transform);
                 func_15143134(&segment[1].x, &second.x, transform);

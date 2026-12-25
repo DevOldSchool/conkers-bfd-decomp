@@ -50,17 +50,6 @@ Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0) {
     inner->field_13C = 0;
     return inner;
 }
-typedef struct Game11D830BurstActor {
-    u8 unk_00[4];
-    u8 unk_04;
-    u8 unk_05[0x8F];
-    s32 unk_94;
-    u8 unk_98[0x13C];
-    u8 *matrices;
-    u8 pad1D8[0x114];
-    s32 age;
-} Game11D830BurstActor;
-
 typedef struct Game11D830Motion {
     u32 seed;
     f32 values[2];
@@ -71,7 +60,7 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150F03F8(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, s32 arg3) {
+s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     s32 result;
     Vec3f position;
     Vec3f direction;
@@ -82,10 +71,10 @@ s32 func_150F03F8(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     if (arg1 >= 2) {
         return 0;
     }
-    if (arg0->matrices == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return 0;
     }
-    if (arg0->age < 90) {
+    if (arg0->unk2EC < 90) {
         return 0;
     }
     {
@@ -96,7 +85,7 @@ s32 func_150F03F8(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, s32 arg3) {
         inputs[1] = &D_800A1658[arg1].x;
         outputs[0] = &position.x;
         outputs[1] = &direction.x;
-        func_15145EA4(inputs, outputs, (s32)(arg0->matrices + (D_800A1670[arg1] << 6)), 2);
+        func_15145EA4(inputs, outputs, (s32)&arg0->jointMatrices[D_800A1670[arg1]], 2);
     }
     direction.x -= position.x;
     direction.y -= position.y;
@@ -615,7 +604,7 @@ void func_150F1684(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150F16DC(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_150F16DC(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     f32 position[3];
     u8 variant;
 
@@ -628,17 +617,17 @@ void func_150F16DC(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 ar
     if (arg1 >= 2) {
         return;
     }
-    if (arg0->unk_04 == 0x23) {
+    if (arg0->id == 0x23) {
         variant = 1;
     } else {
         Game11D830Flags flags = D_800A1810;
 
-        if (arg0->unk_94 & flags.bytes[arg1]) {
+        if (arg0->hiddenParts & flags.bytes[arg1]) {
             return;
         }
         variant = 0;
     }
-    if (arg0->matrices == NULL) {
+    if (arg0->jointMatrices == NULL) {
         return;
     }
     {
@@ -647,7 +636,7 @@ void func_150F16DC(Game11D830BurstActor *arg0, u8 arg1, u8 arg2, u8 arg3, s32 ar
 
         inputs[0] = &D_800A168C[variant][arg2][arg1].x;
         outputs[0] = position;
-        func_15145EA4(inputs, outputs, (s32)(arg0->matrices + (D_800A180C[variant][arg1] << 6)), 1);
+        func_15145EA4(inputs, outputs, (s32)&arg0->jointMatrices[D_800A180C[variant][arg1]], 1);
     }
     {
         LightSettings light;
