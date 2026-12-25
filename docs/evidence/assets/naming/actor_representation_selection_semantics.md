@@ -198,7 +198,7 @@ actor provenance; `15072208` returns only pool slots or null.
 and calls `15084D00` with that actor at `1508389C/150838A0`. The latter is the
 only direct game-overlay caller of B21B0's model-byte consumer. Its returned
 model-sharing representative is stored separately at actor `+6` at `150838B0`.
-The same B21B0 view's two other typed consumers, `15085410` and `15085420`,
+The two other typed consumers of the same view, `15085410` and `15085420` in `game_B2220.c`,
 access only the inner pointer. Their proven callers obtain actor slots from
 `1505EEF4`; their complete C bodies and signatures remain byte-identical.
 

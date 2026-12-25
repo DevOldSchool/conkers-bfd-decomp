@@ -224,9 +224,9 @@ original source.
 | `unk8F` | `pressedButtonsTicks` | when this runs out, pressedButtons is cleared; for stored input only; in 1/30 s | `func_1504C854` game_77BE0.c:849-870: each is counted down, at 0 unk8A or unk8C is cleared. Check: counted down by D_800BE9A0 (func_1504C854, game_77BE0.c:866) |
 | `unk95` | `climbZone` | 0 for none, else index + 1 in D_800D3098; 0x80 when the climb stops at the top | game_CDE80.c:366-380 stores i + 1 of a D_800D3098 entry of kind 1, mode 5, with 0x80 when its unk_18 is set; game_79F10.c:1119, 1433 index D_800D3098 with it; :1467-1480 without 0x80 the actor goes over the top |
 | `unk97` | `climbFromTop` | 1 while the actor gets onto climbZone from its top end | game_CDE80.c:360-373: 1 when the actor stands near the top of the zone, turned round; game_79F10.c:1140, 1441 then no climbing and animation 0x31A; cleared by its event (game_981E0.c:1235) |
-| `unk114` | `height` | world units, from func_1507C3E0 | game_B2220.c:202 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1486) |
-| `unk116` | `width` | world units, from func_1507C3E0 | game_B2220.c:202 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1486) |
-| `unk118` | `depth` | world units, from func_1507C3E0 | game_B2220.c:202 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1486) |
+| `unk114` | `height` | world units, from func_1507C3E0 | game_B2220.c:216 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1486) |
+| `unk116` | `width` | world units, from func_1507C3E0 | game_B2220.c:216 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1486) |
+| `unk118` | `depth` | world units, from func_1507C3E0 | game_B2220.c:216 passes them to `func_1507C3E0(actor, heightOut, widthOut, depthOut)` (game_A9820.c:68); defaults 180, 60, 60 (game_43820.c:13); eye height is 0.75 of unk114 (camera/camera_camera.c:1486) |
 | `unk11A` | `actionStage` | 0 none, 1 starting, 2 ready, 3 ending (currentAction is then already 0); not every action uses it | `func_150642AC` game_90840.c:558-580 and `func_15065A5C`: 1 with the start animation, 2 while the action can be used, 3 with the end animation, 0 none; jumps and turns are blocked at 1 and 3 (game_83300.c:4205, game_79F10.c:855). Check: "of currentAction" is wrong for 3: game_90840.c:1362-1365 and 2893-2894 set 3 and clear currentAction together; game_90840.c:558-580 sets stages too; several actions stay at 0 |
 | `unk120` | `deathStage` | 0 alive, 1 to 9 the steps from death to respawn, 10 no respawn, 11 and 12 a shorter way to the respawn | `func_1507CD64` game_A9D90.c:166-298 leaves 0, `func_1507C8FC` :33-125 and `func_151814FC` game_1AC2F0.c:567-608 step it, `func_1507D1D8` (respawn) :371 sets 0 again. Check: 10 is an end, not a step: game_A9D90.c:427 and 452 (match over, no lives left); 11 and 12 are entered on their own path (game_A9D90.c:64-72, 298) |
 | `unk122` | `respawnRequested` | lets deathStage go from 5 to 6 | game_A9D90.c:90-101: set by the A button or when no choice is needed, and lets stage 5 go to 6 |
@@ -654,9 +654,9 @@ original source.
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
 | `unk_00` | `appearance` | selects the actor kind, as in D_800AB57C | func_15085710 case 0, func_150859AC case 1; filled from D_80087270, which game_20B0D0.c:2079 takes from D_800AB57C[].appearance; game_AEB40.c:721 passes it to func_15083384 like game_20B0D0.c:4110; game_43D00.c:106 picks the kind |
-| `unk_08` | `lives` | adding stops at 100; with bit 0 of D_8008FDBC it is set to 6 and never taken from | cases 2-4: start value is MatchSettings lives (game_20B0D0.c:2034), one less per death (game_A9D90.c:415), 0 ends the player; game_447B0.c:28. Check: game_B2220.c:250-264: only adding is capped |
-| `unk_09` | `health` | copy of the actor's health; adding stops at 99, taking away stops at 0 | cases 5-7: game_77BE0.c:159 and func_15085ABC store actor->health, game_AEB40.c:718 reads it back. Check: game_B2220.c:265-276: a plain set is not capped |
-| `unk_0C` | `score` | set from the start score of the scene; taking away stops at 0; in team matches records 0 and 1 hold the team scores | cases 9-11: us_chapter_scenes.md records the value of case 9 as start_score; game_33990.c:112. Check: game_B2220.c:280-295: add and set are not limited; game_20B0D0.c:3207,3370 |
+| `unk_08` | `lives` | adding stops at 100; with bit 0 of D_8008FDBC it is set to 6 and never taken from | cases 2-4: start value is MatchSettings lives (game_20B0D0.c:2034), one less per death (game_A9D90.c:415), 0 ends the player; game_447B0.c:28. Check: game_B2220.c:260-274: only adding is capped |
+| `unk_09` | `health` | copy of the actor's health; adding stops at 99, taking away stops at 0 | cases 5-7: game_77BE0.c:159 and func_15085ABC store actor->health, game_AEB40.c:718 reads it back. Check: game_B2220.c:275-285: a plain set is not capped |
+| `unk_0C` | `score` | set from the start score of the scene; taking away stops at 0; in team matches records 0 and 1 hold the team scores | cases 9-11: us_chapter_scenes.md records the value of case 9 as start_score; game_33990.c:112. Check: game_B2220.c:289-303: add and set are not limited; game_20B0D0.c:3207,3370 |
 
 ## MatchSettings
 
@@ -735,7 +735,7 @@ original source.
 
 | Old | New | Meaning | Evidence |
 |---|---|---|---|
-| `unk_16` | `alternateSpawn` | another point to use instead, -1 or 0 for none | recorded: same files, `alternate_spawn` (byte 22); game_B2220.c:103-106 |
+| `unk_16` | `alternateSpawn` | another point to use instead, -1 or 0 for none | recorded: same files, `alternate_spawn` (byte 22); game_B2220.c:117-118,131 |
 
 ## AnimationRoute
 
