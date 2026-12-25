@@ -12,6 +12,7 @@ Start with the [conversion audit](matching_conversion_audit.md) for the distinct
 - [Bounded constructor candidates after cloud recovery (US)](manual_constructor_candidates.md)
 - [Bounded owner, route and particle candidates (US)](manual_owner_route_particle_candidates.md)
 - [Bounded sprite, motion and angle candidates (US)](manual_motion_and_angle_candidates.md)
+- [Pending functions, second pass (2026-12-25)](pending_functions_20261225.md)
 - [Bounded transform and callback candidates (US)](manual_transform_and_callback_candidates.md)
 - [Camera source-unit completion work](camera_camera_completion.md)
 - [Collision-position helper matching (US)](game_e7de0_collision_helper_matching.md)

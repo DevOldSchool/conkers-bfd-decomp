@@ -353,6 +353,8 @@ void func_15120158(Game14D110Camera *arg0) {
         // the wording and position of the false operand are a guess; a local holding FALSE gives the same bytes.
         // Without it the branch at 0x1512054C and its delay slot disappear (score 400). The rules checker flags
         // this form only through this note; an empty `if` around the compare does not give the same bytes.
+        // The debug build has a second operand here too (0x151268AC lbu $t3,0xAD($t2), a byte of arg0->unk_3D0), but joined
+        // with ||, so it does not give the retail wording.
         if (turn->unk_4D == 0 || (fabsf(func_15048A70(arg0->unk_37C, turn->angle)) < 0.01f && FALSE)) {
             arg0->unk_3D4->unk_198 = 1;
             arg0->unk_73C = 2;

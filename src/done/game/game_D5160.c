@@ -28,7 +28,8 @@ typedef struct {
 // shows no branch, test or second return. The one trace is at 0x150A7CF0-0x150A7CF8: swc1 to 0x3C, jr $ra, then the
 // store to 0x38 in the delay slot. At -g3 that needs a block that ends between the two stores and an unreachable final
 // return; `while (1)` and `goto` tails give the same bytes, so the wording is a guess. Without a tail the score is 60.
-// The callers declare arg1-arg3 as f32; this definition needs s32 to store $a1-$a3 raw. The function may be assembly.
+// The callers declare arg1-arg3 as f32; this definition needs s32 to store $a1-$a3 raw. The function may be assembly:
+// 384 plain C forms (f32 or s32 parameters and fields, store order, -O1 or -O2 without -g3) do not give the ROM's tail.
 void func_150A7CB0(GameD5160Matrix *arg0, s32 arg1, s32 arg2, s32 arg3) {
     {
         f32 one = 1.0f;

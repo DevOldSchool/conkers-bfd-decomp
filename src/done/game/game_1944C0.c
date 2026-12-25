@@ -370,12 +370,14 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     s32 value;
     s32 *flags;
     s32 mode;
+    u32 texture;
 
-    // RULE-EXCEPTION: empty test, compiler-deleted; uopt drops both branches but keeps the shared index
-    // computation, whose shift costs one ugen temp that as1 then deletes as dead: the reference's first
-    // temp is $t7 (0x15167C6C addiu $t7,$zero,1) and every later temp is one further on; without the
-    // test the score is 270; any upper bound, and an empty two-case switch on the index, also score 0
-    if ((arg1->frame >> 8) < 0 || (arg1->frame >> 8) > 1) {
+    // RULE-EXCEPTION: dead image lookup (no ruling yet, MATCH-PENDING): nothing reads texture, so the compiler deletes the
+    // lookup. func_15168118 runs the same lookup before the same call. Without it every temporary from 0x15167C6C
+    // addiu $t7,$zero,1 on is numbered one lower (score 270).
+    texture = arg1->source->image.id;
+    if (texture >= 0x10000000U) {
+        texture = ((u32 *)texture)[arg1->frame >> 8];
     }
     value = 1;
     frame = arg1->frame;
@@ -532,7 +534,6 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     s32 scale;
     f32 angle;
     u8 changed;
-    s32 red;
     s32 green;
     s32 blue;
     s32 alpha;
@@ -542,26 +543,21 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     s32 cycle;
     s32 base;
     f32 pitch;
+    u32 image;
 
     params.flags = 0;
-    // RULE-EXCEPTION: compiler-deleted tests (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so
-    // their wording and position are a guess; other second tests against 0x10000000 (on gdl, arg1 or source) also score 0.
-    // Without the first, gdl loses $s1 at 0x1516811C sw $s1,0x38($sp) (score 2553); without the second, 0x1516813C
-    // lui $v1,0x1000 leaves the entry block for the compare it feeds at 0x15168190 (score 535)
-    if (gdl != NULL) {
-    }
-    if (arg1->source->image.id < 0x10000000U) {
-    }
     if (arg1->flags & 4) {
         params.flags = 1;
     }
     if (arg1->flags & 8) {
         params.flags |= 2;
     }
-    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so its
-    // wording and position are a guess; without it 0x15168140 addiu $t3,$zero,1 takes $t2 and the later temporaries are
-    // numbered one lower (score 745), as with the empty test in func_15167C58
-    if (arg1->source->format == 5 || arg1->source->format == 3) {
+    // RULE-EXCEPTION: dead image lookup (no ruling yet, MATCH-PENDING): nothing reads image, so the compiler deletes this
+    // copy of the lookup below; the index 0 is a guess. Without it gdl loses $s1 (0x1516811C sw $s1,0x38($sp)) and
+    // 0x1516813C lui $v1,0x1000 leaves the entry block for the compare at 0x15168190.
+    image = arg1->source->image.id;
+    if (image >= 0x10000000U) {
+        image = arg1->source->image.table[0];
     }
     {
         u32 table;
@@ -642,11 +638,10 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
                                 D_800A4AC8[17][0] | D_800A4AC8[17][1] | 4, &changed);
         }
     }
-    red = arg1->red;
     green = arg1->green;
     blue = arg1->blue;
     alpha = arg1->alpha;
-    gdl = func_15142CF0(gdl, 1, 0, red, green, blue, alpha, &changed);
+    gdl = func_15142CF0(gdl, 1, 0, arg1->red, green, blue, alpha, &changed);
     if (arg1->flags & 1) {
         envRed = arg1->env0;
         envGreen = arg1->env1;

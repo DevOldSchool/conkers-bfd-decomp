@@ -292,6 +292,9 @@ so check both in review. The note covers an empty block, not invented code:
 `func_1507C3E0` and `func_15114A1C` have a leftover instruction too, but stay
 pending because the code written for it is made up.
 
+The [second pass](evidence/matching/pending_functions_20261225.md) records what was
+tried on the 44, and new ROM evidence for seven of them.
+
 ## Clearing MATCH-PENDING functions
 
 A [match] finding is a clue to the real source, not something to hide:
