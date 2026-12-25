@@ -95,30 +95,30 @@ typedef struct GameFFBA0Spark {
 } GameFFBA0Spark;
 
 typedef struct GameFFBA0Spawn {
-    u8 field0;
-    u8 field1;
-    s16 field2;
-    s16 field4;
-    s32 field8;
-    s32 fieldC;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
     u8 colors10[4];
-    f32 field14;
-    f32 field18;
-    Vec3f position1C;
+    f32 width;
+    f32 height;
+    Vec3f position;
     Vec3f field28;
     f32 field34;
     f32 field38;
     f32 field3C;
-    s32 field40;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
-    s32 field48;
-    u8 field4C;
+    s32 visibility;
+    u8 viewMask;
     s32 field50;
-    s16 field54;
-    s16 field56;
+    s16 fadeTime;
+    s16 fadeRate;
 } GameFFBA0Spawn;
 
 void func_150D2924(TimedEffect *arg0) {
@@ -136,29 +136,29 @@ void func_150D2924(TimedEffect *arg0) {
         spark.field2C = 9.0f;
         spark.field18 = 0.0f;
         spark.field1C = 0.0f;
-        spawn.field0 = 0x59;
-        spawn.field1 = 0;
-        spawn.field2 = 0x5A03;
-        spawn.field4 = 0x16;
-        spawn.field8 = 0;
-        spawn.fieldC = 0;
+        spawn.texture = 0x59;
+        spawn.callbackSet = 0;
+        spawn.modes = 0x5A03;
+        spawn.timer = 0x16;
+        spawn.frame = 0;
+        spawn.frameSpeed = 0;
         spawn.colors10[0] = emitter->color[0];
         spawn.colors10[1] = emitter->color[1];
         spawn.colors10[2] = emitter->color[2];
         spawn.colors10[3] = 0xFF;
-        spawn.field18 = 1.0f;
-        spawn.position1C.x = record[0];
-        spawn.position1C.y = record[1];
-        spawn.position1C.z = record[2];
+        spawn.height = 1.0f;
+        spawn.position.x = record[0];
+        spawn.position.y = record[1];
+        spawn.position.z = record[2];
         spawn.field34 = 1.0f;
         spawn.field38 = 1.0f;
         spawn.field3C = 1.0f;
-        spawn.field40 = 0x26C0000;
-        spawn.field45 = 0xFF;
+        spawn.flags = 0x26C0000;
+        spawn.intensity = 0xFF;
         spawn.field46 = 0;
         spawn.field47 = 6;
-        spawn.field48 = 0;
-        spawn.field4C = 0xFF;
+        spawn.visibility = 0;
+        spawn.viewMask = 0xFF;
         do {
             spark.field28 = 22.0f - emitter->age;
             if (spark.field28 > 0.0f) {
@@ -168,7 +168,7 @@ void func_150D2924(TimedEffect *arg0) {
                 point[1] = record[4];
                 func_150A7960(emitter->matrix, point[0], point[1], point[2],
                               &spawn.field28.x, &spawn.field28.y, &spawn.field28.z);
-                spawn.field14 = func_150ADA68() * 25.0f + 50.0f;
+                spawn.width = func_150ADA68() * 25.0f + 50.0f;
                 spark.field0 = spark.field8 = func_150ADA68() * 1024.0f + -2560.0f + 2048.0f;
                 spark.fieldC = func_150ADA68() * 1024.0f + 1536.0f + 2048.0f;
                 spark.field4 = spark.fieldC;
@@ -176,7 +176,7 @@ void func_150D2924(TimedEffect *arg0) {
                 spark.field14 = func_150ADA68() * 768.0f + 768.0f;
                 spark.field20 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
                 spark.field24 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
-                spawn.field44 = spark.field2C * spark.field28;
+                spawn.alpha = spark.field2C * spark.field28;
                 result = func_1513D2F0(&spawn, &D_800A4AA0, 0, 0x26, 0, 0x1F, 0, 0, 0, 0x30,
                                        arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {

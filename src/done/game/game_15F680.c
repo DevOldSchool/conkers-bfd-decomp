@@ -526,8 +526,8 @@ s32 func_15132DDC(ModelEffect *arg0) {
                         arg0->unk_144 = 1.0f / speed;
                     }
                 }
-                if (arg0->unk_73 != 0 &&
-                    D_80089934[arg0->unk_73](arg0, prior.x, prior.y, prior.z,
+                if (arg0->groundCallback != 0 &&
+                    D_80089934[arg0->groundCallback](arg0, prior.x, prior.y, prior.z,
                                                    arg0->ground.height, arg0->ground.points) == 0) {
                     return 0;
                 }
@@ -573,8 +573,8 @@ s32 func_15132DDC(ModelEffect *arg0) {
                         arg0->unk_14A = func_150484A0(probe.pos.x - arg0->position.x, probe.pos.z - arg0->position.z) * 40.743664f;
                     }
                 }
-                if (arg0->unk_75 != 0 &&
-                    D_80089974[arg0->unk_75](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
+                if (arg0->wallCallback != 0 &&
+                    D_80089974[arg0->wallCallback](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
                     return 0;
                 }
                 if (arg0->flags & 0x10) {

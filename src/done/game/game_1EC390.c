@@ -12,10 +12,10 @@ typedef struct Game1EC390Spawn {
     f32 scale4;
     f32 scale8;
     f32 scaleC;
-    f32 zero10;
-    f32 amount;
-    f32 zero18;
-    f32 scale1C;
+    f32 rotationX;
+    f32 rotationY;
+    f32 rotationZ;
+    f32 scaleX;
     f32 scale20;
     f32 scale24;
     Vec3f position;
@@ -23,26 +23,26 @@ typedef struct Game1EC390Spawn {
     s32 flags;
     s16 lifetime;
     s16 kind;
-    u8 selector;
+    u8 callbackSet;
     u8 pad59[3];
-    s32 owner;
+    s32 visibility;
     u8 alpha;
-    u8 state;
-    u8 zero62;
-    u8 zero63;
+    u8 updateCallback;
+    u8 updateCallback2;
+    u8 groundCallback;
     u8 zero64;
-    u8 zero65;
-    u8 zero66;
+    u8 wallCallback;
+    u8 expiredCallback;
     u8 zero67;
-    u8 mode;
+    u8 matrixCallback;
     u8 pad69;
     u8 zero6A;
     u8 pad6B;
-    s32 zero6C;
-    u8 zero70;
+    s32 actor;
+    u8 actorKey;
     u8 pad71;
-    s16 one72;
-    s16 maximum;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game1EC390Spawn;
 
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
@@ -69,10 +69,10 @@ void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
         spawn.scale4 = 1.0f;
         spawn.scaleC = scale;
         spawn.scale8 = scale;
-        spawn.zero10 = 0.0f;
-        spawn.amount = arg0;
-        spawn.zero18 = 0.0f;
-        spawn.scale1C = 1.0f;
+        spawn.rotationX = 0.0f;
+        spawn.rotationY = arg0;
+        spawn.rotationZ = 0.0f;
+        spawn.scaleX = 1.0f;
         spawn.scale20 = 1.0f;
         spawn.scale24 = 1.0f;
         spawn.position = *arg1;
@@ -91,26 +91,26 @@ void *func_151BEEE0(f32 arg0, Vec3f *arg1, s32 arg2,
         spawn.flags = flags | 0x1D00 | 0x80000 | 0x40000;
         spawn.lifetime = 0x12C;
         spawn.kind = 0x26;
-        spawn.selector = selectors.values[arg4];
-        spawn.owner = arg6;
+        spawn.callbackSet = selectors.values[arg4];
+        spawn.visibility = arg6;
         spawn.alpha = 0xFF;
         if (D_800BE9F0 == LEVEL_W1_DOG_FISH) {
-            spawn.state = 0x18;
+            spawn.updateCallback = 0x18;
         } else {
-            spawn.state = 0;
+            spawn.updateCallback = 0;
         }
-        spawn.zero62 = 0;
-        spawn.zero63 = 0;
+        spawn.updateCallback2 = 0;
+        spawn.groundCallback = 0;
         spawn.zero64 = 0;
-        spawn.zero65 = 0;
-        spawn.zero66 = 0;
+        spawn.wallCallback = 0;
+        spawn.expiredCallback = 0;
         spawn.zero67 = 0;
-        spawn.mode = 2;
+        spawn.matrixCallback = 2;
         spawn.zero6A = 0;
-        spawn.zero6C = 0;
-        spawn.zero70 = 0;
-        spawn.one72 = 1;
-        spawn.maximum = 0xFF;
+        spawn.actor = 0;
+        spawn.actorKey = 0;
+        spawn.fadeTime = 1;
+        spawn.fadeRate = 0xFF;
         object = func_15132A4C(&spawn, arg2, arg3, 0, arg7, arg8);
         if (object != 0) {
             for (i = 0; i < 2; i++) {
@@ -244,14 +244,14 @@ typedef struct Game1EC390Model {
 } Game1EC390Model;
 
 typedef struct Game1EC390Sprite {
-    f32 x, y, width, height;
-    u8 kind, unk_11;
-    s16 id, flags, field16, field18;
+    f32 x, y, halfWidth, halfHeight;
+    u8 texture, unk_11;
+    s16 timer, flags, fadeTime, fadeRate;
     u8 field1A, colors[9];
-    s32 field24, field28, field2C, field30, field34, field38, field3C;
-    u8 field40, field41, unk_42[2];
-    u8 field44, unk_45[3];
-    f32 field48, field4C, field50, field54;
+    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
+    u8 primMode, envMode, unk_42[2];
+    u8 view, unk_45[3];
+    f32 scaleS, scaleT, offsetS, offsetT;
 } Game1EC390Sprite;
 
 typedef struct Game1EC390Placement {
@@ -360,10 +360,10 @@ void func_151BF340(u8 arg0, s32 arg1) {
             } else {
                 sprite.y = -62.0f;
             }
-            sprite.id = 300;
+            sprite.timer = 300;
             sprite.flags = 0x20;
-            sprite.field16 = 1;
-            sprite.field18 = 0xFF;
+            sprite.fadeTime = 1;
+            sprite.fadeRate = 0xFF;
             sprite.colors[0] = 0xFF;
             sprite.colors[1] = 0xFF;
             sprite.colors[2] = 0xFF;
@@ -374,30 +374,30 @@ void func_151BF340(u8 arg0, s32 arg1) {
             sprite.colors[6] = 0xFF;
             sprite.colors[7] = 0xFF;
             sprite.colors[8] = 0xFF;
-            sprite.field24 = 0;
-            sprite.field28 = 0x200004;
-            sprite.field2C = 0x9F0601;
-            sprite.field40 = 0;
-            sprite.field41 = 0;
-            sprite.field30 = 0x19;
-            sprite.field34 = 0x13;
-            sprite.field38 = 0x80;
-            sprite.field3C = 0x20;
-            sprite.field44 = 0;
-            sprite.field50 = 0.0f;
-            sprite.field54 = 0.0f;
-            sprite.height = 16.0f;
-            sprite.width = 16.0f;
-            sprite.field48 = 1.0f;
-            sprite.field4C = 1.0f;
+            sprite.renderFlags = 0;
+            sprite.geometrySet = 0x200004;
+            sprite.geometryClear = 0x9F0601;
+            sprite.primMode = 0;
+            sprite.envMode = 0;
+            sprite.renderMode = 0x19;
+            sprite.combineMode = 0x13;
+            sprite.renderFlags2 = 0x80;
+            sprite.renderFlags3 = 0x20;
+            sprite.view = 0;
+            sprite.offsetS = 0.0f;
+            sprite.offsetT = 0.0f;
+            sprite.halfHeight = 16.0f;
+            sprite.halfWidth = 16.0f;
+            sprite.scaleS = 1.0f;
+            sprite.scaleT = 1.0f;
             if (digits[0] == 0) {
-                sprite.kind = kinds.values[digits[1]];
+                sprite.texture = kinds.values[digits[1]];
                 resources->secondary[0] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, arg1);
                 resources->secondary[1] = NULL;
                 return;
             }
             for (i = 0; i < 2; i++) {
-                sprite.kind = kinds.values[digits[i]];
+                sprite.texture = kinds.values[digits[i]];
                 resources->secondary[i] = func_1515548C(&sprite, 0, 0, 0, 0, arg0, arg1);
             }
         }
@@ -482,7 +482,7 @@ void func_151BFBA4(void *arg0) {
 
 /*
  * This unit's complete .data section, 0x8008FBC0-0x8008FBC3 plus end-of-object
- * padding to 0x8008FBD0: the three selector bytes func_151BEEE0 copies whole.
+ * padding to 0x8008FBD0: the three callbackSet bytes func_151BEEE0 copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game10CD70Indices D_8008FBC0 = { { 4, 2, 3 } };

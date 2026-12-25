@@ -85,30 +85,30 @@ void func_150F2C8C(struct127 *arg0) {
     }
 }
 typedef struct Game11FF10Spawn {
-    u8 field0;
-    u8 field1;
-    s16 field2;
-    s16 field4;
-    s32 field8;
-    s32 fieldC;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
     u8 colors10[4];
-    f32 field14;
-    f32 field18;
-    Vec3f position1C;
+    f32 width;
+    f32 height;
+    Vec3f position;
     Vec3f field28;
     f32 field34;
     f32 field38;
     f32 field3C;
-    s32 field40;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
-    s32 field48;
-    u8 field4C;
+    s32 visibility;
+    u8 viewMask;
     s32 field50;
-    s16 field54;
-    s16 field56;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game11FF10Spawn;
 
 typedef struct Game11FF10Packet {
@@ -192,41 +192,41 @@ void func_150F2D14(Game11FF10Owner *arg0) {
 
                     srcs[0] = &D_800A1950.x;
                     srcs[1] = &D_800A195C.x;
-                    dsts[0] = &spawn.position1C.x;
+                    dsts[0] = &spawn.position.x;
                     dsts[1] = &dir.x;
                     func_15145EA4(srcs, dsts, (s32)&target->jointMatrices[15], 2);
-                    dir.x -= spawn.position1C.x;
-                    dir.y -= spawn.position1C.y;
-                    dir.z -= spawn.position1C.z;
+                    dir.x -= spawn.position.x;
+                    dir.y -= spawn.position.y;
+                    dir.z -= spawn.position.z;
                     if (func_15146078(&dir, &packet.field1C, &packet.field28) == 0) {
                         return;
                     }
-                    spawn.field44 = packet.field14;
-                    spawn.field0 = 0x79;
-                    spawn.field1 = 0xC;
-                    spawn.field2 = 0x4405;
-                    spawn.field4 = 0x12C;
-                    spawn.field8 = 0;
-                    spawn.fieldC = 0;
+                    spawn.alpha = packet.field14;
+                    spawn.texture = 0x79;
+                    spawn.callbackSet = 0xC;
+                    spawn.modes = 0x4405;
+                    spawn.timer = 0x12C;
+                    spawn.frame = 0;
+                    spawn.frameSpeed = 0;
                     spawn.colors10[0] = 0xD5;
                     spawn.colors10[1] = 0xDB;
                     spawn.colors10[2] = 0xFF;
                     spawn.colors10[3] = 0xFF;
-                    spawn.field18 = 0.0f;
-                    spawn.field14 = 0.0f;
+                    spawn.height = 0.0f;
+                    spawn.width = 0.0f;
                     spawn.field28 = D_800A5480;
                     spawn.field34 = 1.0f;
                     spawn.field38 = 1.0f;
                     spawn.field3C = 1.0f;
-                    spawn.field40 = 0x4EC0000;
-                    spawn.field45 = 0xFF;
+                    spawn.flags = 0x4EC0000;
+                    spawn.intensity = 0xFF;
                     spawn.field46 = 0;
                     spawn.field47 = 6;
-                    spawn.field48 = 0;
-                    spawn.field4C = 0xFF;
+                    spawn.visibility = 0;
+                    spawn.viewMask = 0xFF;
                     spawn.field50 = 0;
-                    spawn.field54 = 1;
-                    spawn.field56 = 0xFF;
+                    spawn.fadeTime = 1;
+                    spawn.fadeRate = 0xFF;
                     result = func_1513D2F0((s32)&spawn, (s32)&D_800A4AA0, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
                         arg0->fieldC, arg0->field1);
                     if (result != NULL) {

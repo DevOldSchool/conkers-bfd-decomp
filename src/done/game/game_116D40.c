@@ -8,42 +8,42 @@
  */
 
 typedef struct Game116D40Spawn {
-    s32 field0;
-    s32 field4;
-    s16 field8;
-    s16 fieldA;
-    s32 fieldC;
-    s32 field10;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
     u8 colors14[9];
-    u8 field1D;
-    s16 field1E;
-    s16 field20;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 field22;
     f32 field24;
-    f32 field28;
-    f32 field2C;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position30;
-    Vec3f field3C;
-    Vec3f field48;
-    f32 field54;
-    s32 field58;
-    s32 field5C;
+    Vec3f offset;
+    Vec3f velocity;
+    f32 gravity;
+    s32 flags;
+    s32 visibility;
     s8 fields60[6];
     u8 fields66[0xA];
 } Game116D40Spawn;
 
 typedef struct Game116D40Burst {
     f32 first, second, width, height;
-    Vec3f angles, scale, position, velocity, acceleration;
-    f32 scalar4C;
+    Vec3f angles, scale, position, velocity, rotationSpeed;
+    f32 gravity;
     s32 flags;
     s16 life, kind;
-    u8 byte58, pad59[3];
-    s32 word5C;
+    u8 callbackSet, pad59[3];
+    s32 visibility;
     u8 colors[9], pad69, variant, pad6B;
     void *parent;
     u8 parentKind, pad71;
-    s16 value72, value74;
+    s16 fadeTime, fadeRate;
     u8 pad76[10];
 } Game116D40Burst;
 
@@ -59,32 +59,32 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     Vec3i pos;
     s32 i;
 
-    spawn.field1E = spawn.field22 = spawn.fieldA = (func_150ADA20() % 31U) + 20;
-    spawn.field20 = 0xFF / spawn.field22;
+    spawn.fadeTime = spawn.field22 = spawn.timer = (func_150ADA20() % 31U) + 20;
+    spawn.fadeRate = 0xFF / spawn.field22;
     spawn.colors14[7] = 0xFF;
-    spawn.field28 = spawn.field2C = (func_150ADA68() * 608.0f + 808.0f) * arg2;
+    spawn.halfWidth = spawn.halfHeight = (func_150ADA68() * 608.0f + 808.0f) * arg2;
     spawn.field24 = (func_150ADA68() * 18.0f + 1016.0f) * 0.001f;
-    spawn.field1D = 0x16;
-    spawn.field8 = 0x2001;
-    spawn.field0 = 0x200005;
-    spawn.field4 = 0;
-    spawn.fieldC = 0;
-    spawn.field10 = 0;
+    spawn.texture = 0x16;
+    spawn.modes = 0x2001;
+    spawn.geometrySet = 0x200005;
+    spawn.geometryClear = 0;
+    spawn.frame = 0;
+    spawn.frameSpeed = 0;
     spawn.colors14[3] = 0xFF;
     spawn.colors14[8] = 0xFF;
-    spawn.field58 = 0x800E05;
+    spawn.flags = 0x800E05;
     spawn.fields60[0] = 3;
     spawn.fields60[1] = 3;
     spawn.fields60[2] = -1;
     spawn.fields60[3] = -1;
-    spawn.field3C.x = 0.0f;
-    spawn.field3C.y = 0.0f;
-    spawn.field3C.z = 0.0f;
+    spawn.offset.x = 0.0f;
+    spawn.offset.y = 0.0f;
+    spawn.offset.z = 0.0f;
     if (func_150ADA20() & 1) {
-        spawn.field58 |= 0x40;
+        spawn.flags |= 0x40;
     }
     if (func_150ADA20() & 1) {
-        spawn.field58 |= 0x80;
+        spawn.flags |= 0x80;
     }
     spawn.colors14[4] = 0xFF;
     spawn.colors14[5] = 0x8E;
@@ -93,8 +93,8 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     spawn.colors14[1] = 0;
     spawn.colors14[2] = 0;
     spawn.position30 = *(Vec3f *)arg0;
-    spawn.field48 = *(Vec3f *)arg1;
-    spawn.field54 = 0.0f;
+    spawn.velocity = *(Vec3f *)arg1;
+    spawn.gravity = 0.0f;
     func_15130374((s32)&spawn, 0, 0, arg3, arg4);
     i = (func_150ADA20() & 7) + 5;
     burst.flags = 0x21E8;
@@ -103,9 +103,9 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     burst.angles.x = 0.0f;
     burst.angles.y = 0.0f;
     burst.angles.z = 0.0f;
-    burst.acceleration.y = 0.0f;
-    burst.byte58 = 0;
-    burst.word5C = 0;
+    burst.rotationSpeed.y = 0.0f;
+    burst.callbackSet = 0;
+    burst.visibility = 0;
     burst.colors[1] = 1;
     burst.colors[2] = 0;
     burst.colors[3] = 0;
@@ -117,8 +117,8 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
     burst.variant = 2;
     burst.parent = NULL;
     burst.parentKind = 0;
-    burst.value72 = 0x14;
-    burst.value74 = 0xC;
+    burst.fadeTime = 0x14;
+    burst.fadeRate = 0xC;
     burst.scale.x = 1.0f;
     burst.scale.y = 1.0f;
     burst.scale.z = 1.0f;
@@ -130,9 +130,9 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 arg4) {
         func_15143794((s16)(func_150ADA20() & 0xFF), (s16)-(func_150ADA20() % 65U),
                       (func_150ADA68() * 2031.0f + 1641.0f) * 0.01f, &burst.velocity);
         burst.width = burst.height = (func_150ADA68() * 3047.0f + 1016.0f) * 0.0001f * arg2;
-        burst.scalar4C = (func_150ADA68() * 99.0f + -206.0f) * 0.01f;
-        burst.acceleration.x = func_150ADA68() * 101.0f + -49.0f;
-        burst.acceleration.z = func_150ADA68() * 101.0f + -49.0f;
+        burst.gravity = (func_150ADA68() * 99.0f + -206.0f) * 0.01f;
+        burst.rotationSpeed.x = func_150ADA68() * 101.0f + -49.0f;
+        burst.rotationSpeed.z = func_150ADA68() * 101.0f + -49.0f;
         func_15132A4C(&burst, 3, 0xFF, 0, arg3, arg4);
     }
     flash.flags = 3;

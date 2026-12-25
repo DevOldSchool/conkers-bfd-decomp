@@ -9,21 +9,21 @@
  */
 
 typedef struct Game1C02A0Particle {
-    s32 flags, field4;
-    s16 kind, duration;
-    s32 fieldC, field10;
+    s32 geometrySet, geometryClear;
+    s16 modes, duration;
+    s32 frame, frameSpeed;
     u8 color0[4], color1[4];
-    u8 field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, size0, size1;
+    u8 intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     f32 position[3];
     u8 pad3C[0xC];
-    f32 direction[3];
-    f32 field54;
-    s32 flags58;
+    f32 velocity[3];
+    f32 gravity;
+    s32 flags;
     u8 pad5C[4];
-    u8 field60, field61, field62;
-    s8 field63;
+    u8 field60, field61, updateCallback;
+    s8 expiredCallback;
     u8 pad64[0xC];
 } Game1C02A0Particle;
 
@@ -58,28 +58,28 @@ void func_15192DF0(TimedEffect *arg0) {
             }
         } else {
             base = (owner->facingAngle >> 8) + 0x40;
-            packet.field1D = 0x29;
-            packet.kind = 0xE03;
-            packet.flags = 0x200005;
+            packet.texture = 0x29;
+            packet.modes = 0xE03;
+            packet.geometrySet = 0x200005;
             packet.color1[0] = 0xB0;
             packet.color1[1] = 0xA0;
             packet.color1[2] = 0x2A;
             packet.color0[0] = 0x40;
             packet.color0[1] = 0xB;
             packet.color0[2] = 0x6A;
-            packet.field4 = 0;
-            packet.fieldC = 0;
-            packet.field10 = 0;
+            packet.geometryClear = 0;
+            packet.frame = 0;
+            packet.frameSpeed = 0;
             packet.color0[3] = 0xFF;
-            packet.field1C = 0xFF;
+            packet.intensity = 0xFF;
             packet.field60 = 3;
             packet.field61 = 3;
-            packet.flags58 = 0xE05;
-            packet.field54 = 0.0f;
-            packet.field62 = 0xA;
-            packet.field63 = -1;
-            packet.field1E = 0x19;
-            packet.field20 = 0xA;
+            packet.flags = 0xE05;
+            packet.gravity = 0.0f;
+            packet.updateCallback = 0xA;
+            packet.expiredCallback = -1;
+            packet.fadeTime = 0x19;
+            packet.fadeRate = 0xA;
             packet.field22 = 0x23;
             packet.field24 = 1.02f;
             factor = 0.9709f;
@@ -96,17 +96,17 @@ void func_15192DF0(TimedEffect *arg0) {
                 }
                 packet.duration = (func_150ADA20() % 11U) + 0x1E;
                 packet.color1[3] = (func_150ADA20() % 101U) + 0x64;
-                packet.size0 = packet.size1 = func_150ADA68() * 150.0f + 100.0f;
+                packet.halfWidth = packet.halfHeight = func_150ADA68() * 150.0f + 100.0f;
                 func_15143134(offset, packet.position, (s32)&data->owner.actor->jointMatrices[1]);
                 random = func_150ADA20();
                 func_15143794(angle, (s16)((random % 28U) - 0x19),
-                              func_150ADA68() * 3998.0f * 0.001f, packet.direction);
-                packet.flags58 &= ~0xC0;
+                              func_150ADA68() * 3998.0f * 0.001f, packet.velocity);
+                packet.flags &= ~0xC0;
                 if (func_150ADA20() & 1) {
-                    packet.flags58 |= 0x40;
+                    packet.flags |= 0x40;
                 }
                 if (func_150ADA20() & 1) {
-                    packet.flags58 |= 0x80;
+                    packet.flags |= 0x80;
                 }
                 spawned = func_15130374(&packet, 1, 4, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {

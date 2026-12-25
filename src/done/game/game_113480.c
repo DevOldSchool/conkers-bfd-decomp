@@ -8,18 +8,18 @@
  */
 
 typedef struct Game113480Packet {
-    s8 kind;
+    s8 texture;
     u8 pad1;
-    s16 flags, life;
+    s16 modes, life;
     u8 pad6[2];
-    s32 field8, fieldC;
+    s32 frame, frameSpeed;
     u8 color[4];
-    f32 field14, field18;
+    f32 width, height;
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 field44, field45;
+    s32 flags;
+    u8 alpha, intensity;
     u8 pad46[0x12];
 } Game113480Packet;
 
@@ -51,25 +51,25 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, u8 a
     s32 flipX;
     s32 flipY;
 
-    packet.kind = 0x41;
-    packet.flags = 0x2301;
+    packet.texture = 0x41;
+    packet.modes = 0x2301;
     packet.life = arg9;
-    packet.field8 = 0;
-    packet.fieldC = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color[0] = 0;
     packet.color[1] = 0;
     packet.color[2] = 0;
     packet.color[3] = 0xFF;
-    packet.field44 = arg8;
-    packet.field45 = 0xFF;
-    packet.field14 = arg3;
-    packet.field18 = arg4;
+    packet.alpha = arg8;
+    packet.intensity = 0xFF;
+    packet.width = arg3;
+    packet.height = arg4;
     packet.position = *arg0;
     packet.direction = *arg1;
     packet.scale.x = 0.0f;
     packet.scale.y = arg2;
     packet.scale.z = 0.0f;
-    packet.mode = 1;
+    packet.flags = 1;
     impact.flags = 0;
     impact.variant = arg10;
     if ((arg7 != 0) &&

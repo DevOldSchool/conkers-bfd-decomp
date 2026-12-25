@@ -34,13 +34,13 @@ void func_15013000(void) {
     }
 }
 typedef struct Game40490SceneDescriptor {
-    u8 kind;
-    u8 mode;
-    s16 texture;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 lifetime;
     u8 unk_06[2];
-    s32 field08;
-    s32 field0C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     f32 sizes[2];
     f32 position[3];
@@ -48,7 +48,7 @@ typedef struct Game40490SceneDescriptor {
     f32 scales[3];
     s32 flags;
     u8 channels[4];
-    s32 region;
+    s32 visibility;
     u8 unk_4C[0xC];
 } Game40490SceneDescriptor;
 
@@ -145,11 +145,11 @@ s32 func_150130B4(struct178 *arg0) {
     parameters.values[6] = ((arg0->unk_20 >> 8) & 0xFF) * 0.003921569f;
     parameters.values[7] = (arg0->unk_20 & 0xFF) * 0.003921569f;
     type = (arg0->unk_18.w >> 24) & 0xFF;
-    descriptor.kind = kinds[type];
-    descriptor.texture = textures[type] + 3;
+    descriptor.texture = kinds[type];
+    descriptor.modes = textures[type] + 3;
     descriptor.lifetime = 0x12C;
-    descriptor.field08 = 0;
-    descriptor.field0C = 0;
+    descriptor.frame = 0;
+    descriptor.frameSpeed = 0;
     descriptor.color[0] = arg0->unk_18.w & 0xFF;
     descriptor.color[1] = (arg0->unk_18.w >> 8) & 0xFF;
     descriptor.color[2] = (arg0->unk_18.w >> 16) & 0xFF;
@@ -163,7 +163,7 @@ s32 func_150130B4(struct178 *arg0) {
     descriptor.channels[0] = 0xFF;
     descriptor.channels[2] = 0;
     descriptor.channels[3] = 6;
-    descriptor.mode = 3;
+    descriptor.callbackSet = 3;
     parameters.colors[0] = 0;
     parameters.colors[1] = 0;
     parameters.colors[2] = 0;
@@ -174,9 +174,9 @@ s32 func_150130B4(struct178 *arg0) {
     parameters.values[8] = 0.000001f;
     if (hasRegion != 0) {
         func_1510F800(0);
-        descriptor.region = func_1510FD20((s32)descriptor.position[0], (s32)descriptor.position[2]);
+        descriptor.visibility = func_1510FD20((s32)descriptor.position[0], (s32)descriptor.position[2]);
     } else {
-        descriptor.region = 0;
+        descriptor.visibility = 0;
         // RULE-EXCEPTION: dead store, the reference performs it (sb zero,211(sp) at +0x2AC); without it the score is 390
         hasRegion = 0;
     }

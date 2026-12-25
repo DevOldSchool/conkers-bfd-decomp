@@ -651,21 +651,21 @@ void func_1513CFE4(BeamEffect *arg0) {
 }
 typedef struct Game169510EffectDescriptor {
     u8 texture;
-    u8 unk_01;
+    u8 callbackSet;
     u16 modes;
     u8 unk_04[4];
     s32 frame;
-    s32 speed;
+    s32 frameSpeed;
     u8 red;
     u8 green;
     u8 blue;
-    u8 intensity;
+    u8 colorAlpha;
     u8 unk_14[8];
     f32 position[3];
     u8 unk_28[0x18];
     s32 flags;
     u8 alpha;
-    u8 blend;
+    u8 intensity;
     u8 colorMode;
     u8 alphaMode;
     s16 *visibility;
@@ -971,12 +971,12 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
                                    owner->descriptor.position, 2,
                                    mode);
         func_151441A4(&red, &green, &blue, &alpha, owner->descriptor.red, owner->descriptor.green,
-                      owner->descriptor.blue, owner->descriptor.intensity, 255, 255, 255,
-                      owner->descriptor.alpha, owner->descriptor.blend,
+                      owner->descriptor.blue, owner->descriptor.colorAlpha, 255, 255, 255,
+                      owner->descriptor.alpha, owner->descriptor.intensity,
                       (owner->descriptor.flags & 0x40000) ? owner->descriptor.colorMode : 4);
         func_151442FC(&red2, &green2, &blue2, &alpha2, owner->descriptor.red, owner->descriptor.green,
-                      owner->descriptor.blue, owner->descriptor.intensity, 255, 255, 255,
-                      owner->descriptor.alpha, owner->descriptor.blend,
+                      owner->descriptor.blue, owner->descriptor.colorAlpha, 255, 255, 255,
+                      owner->descriptor.alpha, owner->descriptor.intensity,
                       (owner->descriptor.flags & 0x80000) ? owner->descriptor.alphaMode : 5);
         geometry = 0;
         if (savedFlags & 0x4000) {

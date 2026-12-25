@@ -502,7 +502,7 @@ typedef struct GameE1280TrailHeader {
     Vec3f position;
     s16 life;
     u16 flags;
-    s32 kind;
+    s32 callbackSet;
     u8 unused14;
     u8 capacity;
     u8 unused16[6];
@@ -515,19 +515,19 @@ typedef struct GameE1280TrailParameters {
     u8 unused14[4];
     u8 flags;
     u8 texture;
-    u8 color;
+    u8 intensity;
     u8 alpha;
     u8 unused1C[4];
 } GameE1280TrailParameters;
 
 typedef struct GameE1280TrailStyle {
-    s32 mode;
-    s32 first;
-    s32 second;
-    s32 texture;
-    s32 scale;
-    s32 primary;
-    s32 secondary;
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;
+    s32 combineMode;
+    s32 renderFlags2;
+    s32 renderFlags3;
     s8 colorMode;
     s8 alphaMode;
     u8 padding[2];
@@ -572,18 +572,18 @@ void func_150B5088(TrailEffect *arg0) {
 
     state = arg0->data;
     preset = &D_8009FBF0[state->preset38];
-    style.mode = 0;
-    style.first = 1;
-    style.second = 0x160600;
-    style.texture = 3;
-    style.scale = 0x10;
-    style.primary = 0x80;
-    style.secondary = 0x20;
+    style.renderFlags = 0;
+    style.geometrySet = 1;
+    style.geometryClear = 0x160600;
+    style.renderMode = 3;
+    style.combineMode = 0x10;
+    style.renderFlags2 = 0x80;
+    style.renderFlags3 = 0x20;
     style.colorMode = 0;
     style.alphaMode = 9;
     header.flags = 1;
     parameters.texture = 6;
-    parameters.color = state->color24;
+    parameters.intensity = state->color24;
     parameters.flags = 8;
     parameters.alpha = (s8)state->alpha26;
     header.position = arg0->position;

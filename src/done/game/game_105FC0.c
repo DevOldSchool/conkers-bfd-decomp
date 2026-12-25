@@ -38,9 +38,9 @@ typedef struct Game105FC0Spawn {
     Vec3f position;
     s16 life;
     s16 count;
-    s32 mode;
-    s8 kind;
-    s8 rate;
+    s32 callbackSet;
+    s8 updateCallback3;
+    s8 capacity;
     s32 flags;
 } Game105FC0Spawn;
 typedef struct Game105FC0Payload {
@@ -97,11 +97,11 @@ void func_150D8B88(struct127 *arg0) {
         if (entity != 0 && entity->computerControlled != 0) {
             payload.flags &= 0xFFFE;
         }
-        spawn.rate = 0x32;
+        spawn.capacity = 0x32;
         spawn.life = 0x12C;
         spawn.count = 0x36;
-        spawn.mode = 2;
-        spawn.kind = 5;
+        spawn.callbackSet = 2;
+        spawn.updateCallback3 = 5;
         spawn.flags = 0;
         object = func_15147A80(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
         if (object != 0) {
@@ -830,20 +830,20 @@ void func_15153CCC(void *, void *, void *, u8, s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 typedef struct Game105FC0SparkDescriptor {
-    s32 field00, field04;
-    s16 field08, field0A;
-    s32 field0C, field10;
-    u8 field14, field15, field16, field17;
-    u8 field18, field19, field1A, field1B, field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, scaleX, scaleY;
+    s32 geometrySet, geometryClear;
+    s16 modes, timer;
+    s32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     Vec3f position;
-    f32 field3C, field40, field44;
-    Vec3f field48;
-    f32 speed;
+    f32 offsetX, offsetY, offsetZ;
+    Vec3f velocity;
+    f32 gravity;
     u32 flags;
-    u8 unk_5C[4];
-    s8 field60, field61, field62, field63, field64, field65;
+    u8 visibility[4];
+    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
     u8 unk_66[0xA];
 } Game105FC0SparkDescriptor;
 
@@ -896,36 +896,36 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 Game105FC0SparkEffect *result;
 
                 aux.z = 0.993627f;
-                packet.field1D = 0x6C;
-                packet.field08 = 0x5103;
-                packet.field00 = 0x200005;
-                packet.field1E = 0x2E;
-                packet.field20 = 5;
+                packet.texture = 0x6C;
+                packet.modes = 0x5103;
+                packet.geometrySet = 0x200005;
+                packet.fadeTime = 0x2E;
+                packet.fadeRate = 5;
                 packet.flags = 0x90DE07;
                 packet.field60 = 8;
                 packet.field61 = 6;
-                packet.field62 = 0x24;
-                packet.field63 = -1;
-                packet.field04 = 0;
-                packet.field0C = 0;
-                packet.field10 = 0;
-                packet.field64 = -1;
-                packet.field65 = 0;
+                packet.updateCallback = 0x24;
+                packet.expiredCallback = -1;
+                packet.geometryClear = 0;
+                packet.frame = 0;
+                packet.frameSpeed = 0;
+                packet.drawCallback = -1;
+                packet.callbackSet = 0;
                 packet.field22 = 0x2E;
-                packet.field14 = 0xDD;
-                packet.field15 = 0xD3;
-                packet.field16 = 0xCD;
-                packet.field17 = 0xFF;
-                packet.field18 = 0x57;
-                packet.field19 = 0x55;
-                packet.field1A = 0x5A;
-                packet.field1C = 0xFF;
+                packet.red = 0xDD;
+                packet.green = 0xD3;
+                packet.blue = 0xCD;
+                packet.colorAlpha = 0xFF;
+                packet.red2 = 0x57;
+                packet.green2 = 0x55;
+                packet.blue2 = 0x5A;
+                packet.intensity = 0xFF;
                 packet.field24 = 1.038235f;
-                packet.field3C = 0.0f;
-                packet.field40 = 0.0f;
-                packet.field44 = 0.0f;
+                packet.offsetX = 0.0f;
+                packet.offsetY = 0.0f;
+                packet.offsetZ = 0.0f;
                 packet.position = arg1->position;
-                packet.field48 = D_800A5480;
+                packet.velocity = D_800A5480;
                 do {
                     aux.field0 = func_150ADA20();
                     // RULE-EXCEPTION: value-neutral cast, (s16) makes the reference's move t9,v0 at 0x150DA884; without it 975
@@ -934,12 +934,12 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     aux.field3 = func_150ADA20() % 5U + 4;
                     aux.x = func_150ADA68() * 10.0f;
                     aux.y = func_150ADA68() * 10.0f;
-                    packet.speed = func_150ADA68() * 0.091000006f + 0.101f;
+                    packet.gravity = func_150ADA68() * 0.091000006f + 0.101f;
                     packet.flags &= ~0xC0;
                     packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
-                    packet.field1B = func_150ADA20() % 101U + 0x64;
-                    packet.field0A = func_150ADA20() % 11U + 0x46;
-                    packet.scaleX = packet.scaleY = func_150ADA68() * 116.0f + 131.0f;
+                    packet.alpha = func_150ADA20() % 101U + 0x64;
+                    packet.timer = func_150ADA20() % 11U + 0x46;
+                    packet.halfWidth = packet.halfHeight = func_150ADA68() * 116.0f + 131.0f;
                     result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->unk_1);
                     if (result != NULL) {
                         func_10022EC0(&result->aux, &aux, 0x10);

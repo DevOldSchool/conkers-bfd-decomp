@@ -210,21 +210,21 @@ void func_15147040(struct127 *arg0, s32 arg1, s32 arg2) {
                   0, 0xFF, sp42, 0x16, 0, 0.0f, 0, 0xFF);
 }
 typedef struct Game173D40Particle {
-    s32 flags, field4;
-    s16 kind, duration;
-    s32 fieldC, field10;
+    s32 geometrySet, geometryClear;
+    s16 modes, duration;
+    s32 frame, frameSpeed;
     u8 color0[4], color1[4];
-    u8 field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, size0, size1;
+    u8 intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     f32 position[3];
     u8 pad3C[0xC];
-    f32 direction[3];
-    f32 field54;
-    s32 flags58;
+    f32 velocity[3];
+    f32 gravity;
+    s32 flags;
     u8 pad5C[4];
-    u8 field60, field61, field62;
-    s8 field63;
+    u8 field60, field61, updateCallback;
+    s8 expiredCallback;
     u8 pad64[0xC];
 } Game173D40Particle;
 
@@ -242,13 +242,13 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 fraction;
     u32 sp24;
 
-    packet.field1D = 0x29;
-    packet.kind = 0xE03;
-    packet.flags = 0x200005;
-    packet.field4 = 0;
+    packet.texture = 0x29;
+    packet.modes = 0xE03;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
     packet.duration = (func_150ADA20() & 0xFU) + 0x14;
-    packet.fieldC = 0;
-    packet.field10 = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color1[0] = 0xB0;
     packet.color1[1] = 0xA0;
     packet.color1[2] = 0x2A;
@@ -257,29 +257,29 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.color0[2] = 0x6A;
     packet.color0[3] = 0xFF;
     packet.color1[3] = (func_150ADA20() % 101U) + 0x64;
-    packet.field1C = 0xFF;
+    packet.intensity = 0xFF;
     packet.field60 = 3;
     packet.field61 = 3;
-    packet.size1 = (func_150ADA68() * 95.0f) + 101.0f;
+    packet.halfHeight = (func_150ADA68() * 95.0f) + 101.0f;
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
-    packet.size0 = packet.size1;
+    packet.halfWidth = packet.halfHeight;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.direction);
-    packet.flags58 = 0xE05;
-    packet.field54 = 0.0f;
+    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.velocity);
+    packet.flags = 0xE05;
+    packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x40;
+        packet.flags |= 0x40;
     }
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x80;
+        packet.flags |= 0x80;
     }
-    packet.field62 = 0xA;
-    packet.field63 = -1;
-    packet.field1E = 0x14;
-    packet.field20 = 0xC;
+    packet.updateCallback = 0xA;
+    packet.expiredCallback = -1;
+    packet.fadeTime = 0x14;
+    packet.fadeRate = 0xC;
     packet.field22 = 0x1B;
     packet.field24 = 1.02f;
     sp2C = 0.94000006f;

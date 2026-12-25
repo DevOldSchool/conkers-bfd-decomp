@@ -175,7 +175,7 @@ void func_150C44A4(TimedEffect *arg0) {
     }
     if (owner->jointMatrices == 0 || (state->flags & 2)) {
         if (state->child != NULL) {
-            state->child->unk_74 = 3;
+            state->child->drawCallback = 3;
         }
         return;
     }
@@ -225,7 +225,7 @@ void func_150C44A4(TimedEffect *arg0) {
         func_15143134(&offset.x, &pos.x, (s32)&owner->jointMatrices[D_800A0374[index]]);
     }
     if (state->child != NULL) {
-        state->child->unk_74 = -1;
+        state->child->drawCallback = -1;
         state->child->position = pos;
     }
     enabled = 1;

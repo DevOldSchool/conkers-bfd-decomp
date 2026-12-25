@@ -241,21 +241,21 @@ s32 func_150CC638(BeamSprayEffect *arg0) {
     return 1;
 }
 typedef struct GameF9430Particle {
-    s32 flags, field4;
-    s16 kind, duration;
-    s32 fieldC, field10;
+    s32 geometrySet, geometryClear;
+    s16 modes, duration;
+    s32 frame, frameSpeed;
     u8 color0[4], color1[4];
-    u8 field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, size0, size1;
+    u8 intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     f32 position[3];
     u8 pad3C[0xC];
-    f32 direction[3];
-    f32 field54;
-    s32 flags58;
+    f32 velocity[3];
+    f32 gravity;
+    s32 flags;
     u8 pad5C[4];
-    u8 field60, field61, field62;
-    s8 field63;
+    u8 field60, field61, updateCallback;
+    s8 expiredCallback;
     u8 pad64[0xC];
 } GameF9430Particle;
 
@@ -274,13 +274,13 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 magnitude;
     u32 sp24;
 
-    packet.field1D = 0x29;
-    packet.kind = 0xE03;
-    packet.flags = 0x200005;
-    packet.field4 = 0;
+    packet.texture = 0x29;
+    packet.modes = 0xE03;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
     packet.duration = (func_150ADA20() & 0xF) + 0x14;
-    packet.fieldC = 0;
-    packet.field10 = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color1[0] = 0xB0;
     packet.color1[1] = 0xA0;
     packet.color1[2] = 0x2A;
@@ -289,30 +289,30 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.color0[2] = 0x6A;
     packet.color0[3] = 0xFF;
     packet.color1[3] = (func_150ADA20() % 156U) + 0x64;
-    packet.field1C = 0xFF;
+    packet.intensity = 0xFF;
     packet.field60 = 3;
     packet.field61 = 3;
     size = (func_150ADA68() * 401.0f) + 300.0f;
-    packet.size0 = size;
-    packet.size1 = size;
+    packet.halfWidth = size;
+    packet.halfHeight = size;
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
     sp24 = func_150ADA20();
     magnitude = ((func_150ADA68() * 200.0f) + 350.0f) * 0.1f;
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x19), magnitude, &packet.direction);
-    packet.flags58 = 0xE05;
-    packet.field54 = 0.0f;
+    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x19), magnitude, &packet.velocity);
+    packet.flags = 0xE05;
+    packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x40;
+        packet.flags |= 0x40;
     }
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x80;
+        packet.flags |= 0x80;
     }
-    packet.field62 = 8;
-    packet.field63 = -1;
-    packet.field1E = 0xA;
-    packet.field20 = 0x19;
+    packet.updateCallback = 8;
+    packet.expiredCallback = -1;
+    packet.fadeTime = 0xA;
+    packet.fadeRate = 0x19;
     packet.field22 = 0x1B;
     packet.field24 = 1.04f;
     sp2C = 0.901f;
@@ -339,17 +339,17 @@ s32 func_150CC8D4(SpriteEffect *arg0, s32 arg1) {
 typedef struct GameF9430TransformParticle {
     f32 field0, field4, size0, size1;
     f32 rotation[3], scale[3], position[3], velocity[3];
-    f32 rotationRate[3], field4C;
+    f32 rotationRate[3], gravity;
     s32 flags;
     s16 lifetime;
     u16 resource;
-    u8 field58, pad59[3];
-    s32 field5C;
-    u8 alpha, update, secondary, field63, field64, field65;
-    u8 cleanup, special, field68, pad69, field6A, pad6B;
-    s32 field6C;
-    u8 field70, pad71;
-    s16 threshold, rate;
+    u8 callbackSet, pad59[3];
+    s32 visibility;
+    u8 alpha, updateCallback, updateCallback2, groundCallback, field64, wallCallback;
+    u8 expiredCallback, special, matrixCallback, pad69, field6A, pad6B;
+    s32 actor;
+    u8 actorKey, pad71;
+    s16 fadeTime, fadeRate;
     u8 pad76[6];
 } GameF9430TransformParticle;
 
@@ -385,25 +385,25 @@ s32 func_150CCA7C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.rotationRate[0] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
     packet.rotationRate[2] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
     packet.lifetime = (func_150ADA20() % 51U) + 0x32;
-    packet.field4C = ((func_150ADA68() * 1500.0f) + -3500.0f) * 0.001f;
+    packet.gravity = ((func_150ADA68() * 1500.0f) + -3500.0f) * 0.001f;
     size = (func_150ADA68() * 500.0f) + 100.0f;
-    packet.field58 = 0;
-    packet.field5C = 0;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
     packet.size0 = packet.size1 = size * 0.001f;
     packet.alpha = (func_150ADA20() % 101U) + 0x9B;
-    packet.update = 3;
-    packet.secondary = 0;
-    packet.field63 = 0;
+    packet.updateCallback = 3;
+    packet.updateCallback2 = 0;
+    packet.groundCallback = 0;
     packet.field64 = 0;
-    packet.field65 = 0;
-    packet.cleanup = 0;
+    packet.wallCallback = 0;
+    packet.expiredCallback = 0;
     packet.special = 0;
-    packet.field68 = 0;
+    packet.matrixCallback = 0;
     packet.field6A = 2;
-    packet.field6C = 0;
-    packet.field70 = 0;
-    packet.threshold = 0x20;
-    packet.rate = 7;
+    packet.actor = 0;
+    packet.actorKey = 0;
+    packet.fadeTime = 0x20;
+    packet.fadeRate = 7;
     func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }

@@ -129,23 +129,23 @@ void func_1519086C(void *arg0) {
 }
 
 typedef struct Game1BDC20Packet {
-    s8 kind;
-    u8 unk_1;
-    s16 flags;
+    s8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 life;
     u8 unk_6[2];
-    s32 unk_8;
-    s32 unk_C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     f32 range[2];
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 unk_44;
-    u8 unk_45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 unk_46[2];
-    s32 region;
+    s32 visibility;
     u8 unk_4C[0xC];
 } Game1BDC20Packet;
 
@@ -257,11 +257,11 @@ void func_15190898(void *arg0) {
                         motion.shape = emitter->shape;
                         func_1504715C(&motion.contact, self->spawn.actor);
                         motion.owner = self->owner;
-                        packet.kind = D_800AB310[self->owner];
-                        packet.flags = 0x1001;
+                        packet.texture = D_800AB310[self->owner];
+                        packet.modes = 0x1001;
                         packet.life = 0x12C;
-                        packet.unk_8 = 0;
-                        packet.unk_C = 0;
+                        packet.frame = 0;
+                        packet.frameSpeed = 0;
                         packet.color[0] = 0;
                         packet.color[1] = 0;
                         packet.color[2] = 0;
@@ -269,8 +269,8 @@ void func_15190898(void *arg0) {
                         packet.direction.x = 0.0f;
                         packet.direction.y = 0.0f;
                         packet.direction.z = 0.0f;
-                        packet.mode = 0;
-                        packet.unk_45 = 0xFF;
+                        packet.flags = 0;
+                        packet.intensity = 0xFF;
                         packet.scale.x = 1.0f;
                         packet.scale.y = 1.0f;
                         packet.scale.z = 1.0f;
@@ -283,7 +283,7 @@ void func_15190898(void *arg0) {
                                 head = head->next;
                             }
                             index = head - self->slots;
-                            packet.unk_44 = (func_150ADA20() % 101) + 100;
+                            packet.alpha = (func_150ADA20() % 101) + 100;
                             packet.range[0] = 0.0f;
                             packet.range[1] = 0.0f;
                             motion.low = shape->low;

@@ -10,29 +10,29 @@
  */
 
 typedef struct Game10BC70SpawnPacket {
-    u8 field0;
-    s8 field1;
-    s16 field2;
-    s16 field4;
+    u8 texture;
+    s8 callbackSet;
+    s16 modes;
+    s16 timer;
     u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
+    s32 frame;
+    s32 frameSpeed;
     u8 colour[4];
     f32 scale[2];
     Vec3f position;
     Vec3f rotation;
     f32 size[3];
-    s32 field40;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
-    s32 field48;
-    u8 field4C;
+    s32 visibility;
+    u8 viewMask;
     u8 pad4D[3];
     s32 field50;
-    s16 field54;
-    s16 field56;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game10BC70SpawnPacket;
 
 typedef struct Game10BC70Motion {
@@ -81,7 +81,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     link->timer -= D_800BE9E4;
     if (link->timer < 0) {
         kinds = D_800A0D00;
-        packet.field0 = *(kinds.value + (func_150ADA20() & 1));
+        packet.texture = *(kinds.value + (func_150ADA20() & 1));
         func_1514470C(link->source, &packet.position);
         func_1514470C(link->target, &target);
         delta.x = target.x - packet.position.x;
@@ -90,7 +90,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         func_15145128(&delta.x, &motion.velocity.x, &length, &unused);
         speed = (func_150ADA68() * 30.0f) + 25.0f;
         base = speed;
-        if (packet.field0 == 0xBF) {
+        if (packet.texture == 0xBF) {
             speed = base * 0.18f;
         }
         motion.velocity.x *= speed;
@@ -105,11 +105,11 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         motion.side.y = 0.0f;
         motion.side.z = motion.forward.x;
         packet.rotation = D_800A5480;
-        packet.field1 = 0;
-        packet.field2 = 0x3B03;
-        packet.field4 = 0x12C;
-        packet.field8 = 0;
-        packet.fieldC = 0;
+        packet.callbackSet = 0;
+        packet.modes = 0x3B03;
+        packet.timer = 0x12C;
+        packet.frame = 0;
+        packet.frameSpeed = 0;
         packet.colour[0] = 0xFF;
         packet.colour[1] = 0xFF;
         packet.colour[2] = 0xFF;
@@ -118,16 +118,16 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         packet.scale[1] = 706.0f;
         packet.scale[0] = 706.0f;
         packet.rotation = D_800A5480;
-        packet.field40 = 0x065C0000;
-        packet.field44 = 0xFF;
-        packet.field45 = 0xFF;
+        packet.flags = 0x065C0000;
+        packet.alpha = 0xFF;
+        packet.intensity = 0xFF;
         packet.field46 = 0;
         packet.field47 = 7;
-        packet.field48 = 0;
-        packet.field4C = 0xFF;
+        packet.visibility = 0;
+        packet.viewMask = 0xFF;
         packet.field50 = 0;
-        packet.field54 = 1;
-        packet.field56 = 0xFF;
+        packet.fadeTime = 1;
+        packet.fadeRate = 0xFF;
         packet.size[0] = 1.0f;
         packet.size[1] = 1.0f;
         packet.size[2] = 1.0f;

@@ -20,50 +20,50 @@ typedef struct Game12DAB0Owner {
 } Game12DAB0Owner;
 
 typedef struct Game12DAB0Descriptor {
-    u8 kind, mode;
-    u16 flags;
+    u8 texture, callbackSet;
+    u16 modes;
     s16 lifetime;
     u8 pad06[2];
-    s32 callback0, callback1;
+    s32 frame, frameSpeed;
     u8 colors[4];
-    f32 field14, field18;
+    f32 width, height;
     Vec3f position, direction;
     f32 scales[3];
-    u32 options;
+    u32 flags;
     u8 channels[4];
-    s32 parameter;
+    s32 visibility;
     u8 pad4C[0xC];
 } Game12DAB0Descriptor;
 
 typedef struct Game12DAB0ParticleDescriptor {
-    s32 flags;
-    s32 field04;
-    s16 field08;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
     s16 lifetime;
-    s32 field0C;
-    s32 field10;
+    s32 frame;
+    s32 frameSpeed;
     u8 color14[4];
     u8 color18[4];
-    u8 alpha;
-    s8 kind;
-    s16 field1E;
-    s16 field20;
+    u8 intensity;
+    s8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 field22;
     f32 field24;
-    f32 field28;
-    f32 field2C;
+    f32 halfWidth;
+    f32 halfHeight;
     f32 position[3];
+    f32 offset[3];
     f32 velocity[3];
-    f32 acceleration[3];
-    f32 field54;
-    u32 field58;
-    s32 field5C;
+    f32 gravity;
+    u32 flags;
+    s32 visibility;
     s8 field60;
     s8 field61;
-    s8 field62;
-    s8 field63;
-    s8 field64;
-    s8 field65;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    s8 callbackSet;
     u8 pad66[0xA];
 } Game12DAB0ParticleDescriptor;
 
@@ -235,18 +235,18 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     } else {
         state.sound = 0;
     }
-    descriptor.kind = 0x59;
-    descriptor.mode = 1;
-    descriptor.flags = 0x3103;
+    descriptor.texture = 0x59;
+    descriptor.callbackSet = 1;
+    descriptor.modes = 0x3103;
     descriptor.lifetime = lifetime;
-    descriptor.callback0 = 0;
-    descriptor.callback1 = 0;
+    descriptor.frame = 0;
+    descriptor.frameSpeed = 0;
     descriptor.colors[0] = red;
     descriptor.colors[1] = green;
     descriptor.colors[2] = blue;
     descriptor.colors[3] = 0xFF;
-    descriptor.field14 = 100.0f;
-    descriptor.field18 = 100.0f;
+    descriptor.width = 100.0f;
+    descriptor.height = 100.0f;
     descriptor.position.x = 0.0f;
     descriptor.position.y = 0.0f;
     descriptor.position.z = 0.0f;
@@ -256,7 +256,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     descriptor.scales[0] = 1.0f;
     descriptor.scales[1] = 1.0f;
     descriptor.scales[2] = 1.0f;
-    descriptor.options = (hasLifetime ? 1 : 0) | 0x40000 | 0x80000 | 0x200000 | 0x400000 |
+    descriptor.flags = (hasLifetime ? 1 : 0) | 0x40000 | 0x80000 | 0x200000 | 0x400000 |
                          0x80000000;
     descriptor.channels[0] = 0xFF;
     descriptor.channels[1] = 0xFF;
@@ -275,18 +275,18 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
 
             glow.parent = beam;
             glow.state = 0;
-            glowDescriptor.kind = 3;
-            glowDescriptor.mode = 2;
-            glowDescriptor.flags = 0x3201;
+            glowDescriptor.texture = 3;
+            glowDescriptor.callbackSet = 2;
+            glowDescriptor.modes = 0x3201;
             glowDescriptor.lifetime = lifetime;
-            glowDescriptor.callback0 = 0;
-            glowDescriptor.callback1 = 0;
+            glowDescriptor.frame = 0;
+            glowDescriptor.frameSpeed = 0;
             glowDescriptor.colors[0] = red;
             glowDescriptor.colors[1] = green;
             glowDescriptor.colors[2] = blue;
             glowDescriptor.colors[3] = 0xFF;
-            glowDescriptor.field18 = 0.0f;
-            glowDescriptor.field14 = 0.0f;
+            glowDescriptor.height = 0.0f;
+            glowDescriptor.width = 0.0f;
             glowDescriptor.position.x = 0.0f;
             glowDescriptor.position.y = 0.0f;
             glowDescriptor.position.z = 0.0f;
@@ -296,7 +296,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             glowDescriptor.scales[0] = 1.0f;
             glowDescriptor.scales[1] = 1.0f;
             glowDescriptor.scales[2] = 1.0f;
-            glowDescriptor.options = (hasLifetime ? 1 : 0) | 0x40000 | 0x80000 | 0x400000;
+            glowDescriptor.flags = (hasLifetime ? 1 : 0) | 0x40000 | 0x80000 | 0x400000;
             glowDescriptor.channels[0] = 0xFF;
             glowDescriptor.channels[1] = 0xFF;
             glowDescriptor.channels[2] = 0;
@@ -333,13 +333,13 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             spark.angle1C = func_150ADA68() * 6.2831855f;
             spark.speed20 = func_150ADA68() * 0.59999996f + -0.29999998f;
             spark.speed24 = func_150ADA68() * 0.59999996f + -0.29999998f;
-            sparkDescriptor.kind = 0x2B;
-            sparkDescriptor.field08 = 0x3303;
-            sparkDescriptor.flags = 0x200005;
+            sparkDescriptor.texture = 0x2B;
+            sparkDescriptor.modes = 0x3303;
+            sparkDescriptor.geometrySet = 0x200005;
             sparkDescriptor.lifetime = lifetime;
-            sparkDescriptor.field04 = 0;
-            sparkDescriptor.field0C = 0;
-            sparkDescriptor.field10 = 0;
+            sparkDescriptor.geometryClear = 0;
+            sparkDescriptor.frame = 0;
+            sparkDescriptor.frameSpeed = 0;
             sparkDescriptor.color14[0] = 0xFF;
             sparkDescriptor.color14[1] = 0xFF;
             sparkDescriptor.color14[2] = 0xFF;
@@ -348,31 +348,31 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             sparkDescriptor.color18[1] = green;
             sparkDescriptor.color18[2] = blue;
             sparkDescriptor.color18[3] = 0xFF;
-            sparkDescriptor.alpha = 0xFF;
-            sparkDescriptor.field2C = 0.0f;
-            sparkDescriptor.field28 = 0.0f;
+            sparkDescriptor.intensity = 0xFF;
+            sparkDescriptor.halfHeight = 0.0f;
+            sparkDescriptor.halfWidth = 0.0f;
             sparkDescriptor.position[0] = 0.0f;
             sparkDescriptor.position[1] = 0.0f;
             sparkDescriptor.position[2] = 0.0f;
+            sparkDescriptor.offset[0] = 0.0f;
+            sparkDescriptor.offset[1] = 0.0f;
+            sparkDescriptor.offset[2] = 0.0f;
             sparkDescriptor.velocity[0] = 0.0f;
             sparkDescriptor.velocity[1] = 0.0f;
             sparkDescriptor.velocity[2] = 0.0f;
-            sparkDescriptor.acceleration[0] = 0.0f;
-            sparkDescriptor.acceleration[1] = 0.0f;
-            sparkDescriptor.acceleration[2] = 0.0f;
-            sparkDescriptor.field54 = 0.0f;
-            sparkDescriptor.field1E = 1;
-            sparkDescriptor.field20 = 0xFF;
+            sparkDescriptor.gravity = 0.0f;
+            sparkDescriptor.fadeTime = 1;
+            sparkDescriptor.fadeRate = 0xFF;
             sparkDescriptor.field22 = 1;
             sparkDescriptor.field24 = 1.0f;
-            sparkDescriptor.field58 = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
+            sparkDescriptor.flags = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
                                       ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
             sparkDescriptor.field60 = 6;
             sparkDescriptor.field61 = 6;
-            sparkDescriptor.field62 = 0xB;
-            sparkDescriptor.field63 = -1;
-            sparkDescriptor.field64 = 0;
-            sparkDescriptor.field65 = 1;
+            sparkDescriptor.updateCallback = 0xB;
+            sparkDescriptor.expiredCallback = -1;
+            sparkDescriptor.drawCallback = 0;
+            sparkDescriptor.callbackSet = 1;
             if ((data->spark = func_15130374(&sparkDescriptor, 1, sizeof(Game12DAB0SparkState),
                                              arg13, arg14)) != NULL) {
                 func_10022EC0(&data->spark->state, &spark, sizeof(Game12DAB0SparkState));
@@ -385,18 +385,18 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
 
             ringLink.parent = beam;
             ringLink.state = 0;
-            ringDescriptor.kind = 3;
-            ringDescriptor.mode = 3;
-            ringDescriptor.flags = 0x3403;
+            ringDescriptor.texture = 3;
+            ringDescriptor.callbackSet = 3;
+            ringDescriptor.modes = 0x3403;
             ringDescriptor.lifetime = lifetime;
-            ringDescriptor.callback0 = 0;
-            ringDescriptor.callback1 = 0;
+            ringDescriptor.frame = 0;
+            ringDescriptor.frameSpeed = 0;
             ringDescriptor.colors[0] = red;
             ringDescriptor.colors[1] = green;
             ringDescriptor.colors[2] = blue;
             ringDescriptor.colors[3] = 0xFF;
-            ringDescriptor.field14 = 100.0f;
-            ringDescriptor.field18 = 100.0f;
+            ringDescriptor.width = 100.0f;
+            ringDescriptor.height = 100.0f;
             ringDescriptor.position.x = 0.0f;
             ringDescriptor.position.y = 0.0f;
             ringDescriptor.position.z = 0.0f;
@@ -406,7 +406,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             ringDescriptor.scales[0] = 1.0f;
             ringDescriptor.scales[1] = 1.0f;
             ringDescriptor.scales[2] = 1.0f;
-            ringDescriptor.options = (hasLifetime ? 1 : 0) | 0x2 | 0x10 | 0x2000 | 0x20000 |
+            ringDescriptor.flags = (hasLifetime ? 1 : 0) | 0x2 | 0x10 | 0x2000 | 0x20000 |
                                      0x40000 | 0x80000 | 0x400000;
             ringDescriptor.channels[1] = 0xFF;
             ringDescriptor.channels[0] = 0xFF;
@@ -438,13 +438,13 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
 
             puffLink.state = 0;
             puffLink.parent = beam;
-            puffDescriptor.kind = 0x15;
-            puffDescriptor.field08 = 0x3203;
-            puffDescriptor.flags = 0x200005;
+            puffDescriptor.texture = 0x15;
+            puffDescriptor.modes = 0x3203;
+            puffDescriptor.geometrySet = 0x200005;
             puffDescriptor.lifetime = lifetime;
-            puffDescriptor.field04 = 0;
-            puffDescriptor.field0C = 0;
-            puffDescriptor.field10 = 0;
+            puffDescriptor.geometryClear = 0;
+            puffDescriptor.frame = 0;
+            puffDescriptor.frameSpeed = 0;
             puffDescriptor.color14[0] = 0xFF;
             puffDescriptor.color14[1] = 0xFF;
             puffDescriptor.color14[2] = 0xFF;
@@ -453,31 +453,31 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             puffDescriptor.color18[1] = green;
             puffDescriptor.color18[2] = blue;
             puffDescriptor.color18[3] = 0xFF;
-            puffDescriptor.alpha = 0xFF;
-            puffDescriptor.field2C = 125.0f;
-            puffDescriptor.field28 = 125.0f;
+            puffDescriptor.intensity = 0xFF;
+            puffDescriptor.halfHeight = 125.0f;
+            puffDescriptor.halfWidth = 125.0f;
             puffDescriptor.position[0] = 0.0f;
             puffDescriptor.position[1] = 0.0f;
             puffDescriptor.position[2] = 0.0f;
+            puffDescriptor.offset[0] = 0.0f;
+            puffDescriptor.offset[1] = 0.0f;
+            puffDescriptor.offset[2] = 0.0f;
             puffDescriptor.velocity[0] = 0.0f;
             puffDescriptor.velocity[1] = 0.0f;
             puffDescriptor.velocity[2] = 0.0f;
-            puffDescriptor.acceleration[0] = 0.0f;
-            puffDescriptor.acceleration[1] = 0.0f;
-            puffDescriptor.acceleration[2] = 0.0f;
-            puffDescriptor.field54 = 0.0f;
-            puffDescriptor.field1E = 1;
-            puffDescriptor.field20 = 0xFF;
+            puffDescriptor.gravity = 0.0f;
+            puffDescriptor.fadeTime = 1;
+            puffDescriptor.fadeRate = 0xFF;
             puffDescriptor.field22 = 1;
             puffDescriptor.field24 = 1.0f;
-            puffDescriptor.field58 = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
+            puffDescriptor.flags = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
                                      ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
             puffDescriptor.field60 = 6;
             puffDescriptor.field61 = 6;
-            puffDescriptor.field62 = -1;
-            puffDescriptor.field63 = -1;
-            puffDescriptor.field64 = 1;
-            puffDescriptor.field65 = 5;
+            puffDescriptor.updateCallback = -1;
+            puffDescriptor.expiredCallback = -1;
+            puffDescriptor.drawCallback = 1;
+            puffDescriptor.callbackSet = 5;
             if ((data->puff = func_15130374(&puffDescriptor, 1, sizeof(Game12DAB0Link), arg13,
                                             arg14)) != NULL) {
                 func_10022EC0(&data->puff->link, &puffLink, sizeof(Game12DAB0Link));

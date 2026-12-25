@@ -34,9 +34,9 @@ typedef struct Game1FF760Burst {
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
     f32 speedBase, speedRange;
-    f32 unk_24, unk_28;
-    s16 unk_2C, unk_2E;
-    f32 unk_30, unk_34, unk_38, unk_3C;
+    f32 gravityBase, gravityRange;
+    s16 lifeBase, lifeRange;
+    f32 sizeBase, sizeRange, spinRange, chance;
     u8 unk_40;
 } Game1FF760Burst;
 
@@ -45,9 +45,9 @@ typedef struct Game1FF760Debris {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, durationBase, durationRange;
+    f32 speedBase, speedRange, gravityBase, gravityRange;
     s16 lifeBase, lifeRange;
-    f32 sizeBase, sizeRange, jitter;
+    f32 sizeBase, sizeRange, spinRange;
 } Game1FF760Debris;
 
 /* func_15151A38 config (same layout as Game1FC830ImpactSpray). */
@@ -97,15 +97,15 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
             burst.pitchRange = 0x34;
             burst.speedBase = 15.0f;
             burst.speedRange = 20.0f;
-            burst.unk_24 = -1.447f;
-            burst.unk_28 = 0.57900006f;
-            burst.unk_2C = 0x50;
-            burst.unk_2E = 0x1E;
+            burst.gravityBase = -1.447f;
+            burst.gravityRange = 0.57900006f;
+            burst.lifeBase = 0x50;
+            burst.lifeRange = 0x1E;
             // RULE-EXCEPTION: R17, the reference multiplies the radius by 1.0 and 0.0 (0x151D23A4 mul.s $ft3,$ft2,$fv1; 0x151D23B0 mul.s $ft5,$ft4,$fv1); IDO folds 1.0f * radius away (score 1781)
-            burst.unk_30 = 1 * radius;
-            burst.unk_34 = 0 * radius;
-            burst.unk_38 = 20.248001f;
-            burst.unk_3C = 1.0f;
+            burst.sizeBase = 1 * radius;
+            burst.sizeRange = 0 * radius;
+            burst.spinRange = 20.248001f;
+            burst.chance = 1.0f;
             burst.unk_40 = 0xB;
             func_1515080C(&burst, (s32 *)D_800AB0B0, (f32 *)D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, arg2);
         }
@@ -121,13 +121,13 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 arg2) {
             debris.pitchRange = 0x14;
             debris.speedBase = 30.0f;
             debris.speedRange = 10.0f;
-            debris.durationBase = -1.309f;
-            debris.durationRange = 0.42000002f;
+            debris.gravityBase = -1.309f;
+            debris.gravityRange = 0.42000002f;
             debris.lifeBase = 0x20;
             debris.lifeRange = 0x12;
             debris.sizeBase = 0.10700001f;
             debris.sizeRange = 0.3f;
-            debris.jitter = 19.238f;
+            debris.spinRange = 19.238f;
             func_15152190(&debris, (s32 *)D_800AB110, (f32 *)D_800AB114, 1, 0.0f, 0, arg1, arg2);
         }
         {

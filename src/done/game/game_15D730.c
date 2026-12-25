@@ -21,7 +21,7 @@ typedef struct {
     s32 field_8;
 } Game15D730Args;
 
-/* The three effect kinds (0x2B, 0x47, 0x52) that func_15131D4C notifies through func_15169260.
+/* The three texture kinds (0x2B, 0x47, 0x52) that func_15131D4C notifies through func_15169260.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game15D730Args D_800A37F0 = { 43, 71, 82 };
@@ -96,7 +96,7 @@ void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
     if (sp24 == 0) {
         return 0;
     }
-    func_10022EC0(&((SpriteEffect *)sp24)->unk_10, arg0, 0x70);
+    func_10022EC0(&((SpriteEffect *)sp24)->geometrySet, arg0, 0x70);
     if (arg2 != 0) {
         *(Game15D730CopyBlock *)(&((SpriteEffect *)sp24)->ground) = *arg2;
     } else {
@@ -771,8 +771,8 @@ s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
     return 1;
 }
 typedef struct Game131EE4Spawn {
-    s32 flags;
-    s32 resource;
+    s32 geometrySet;
+    s32 geometryClear;
     s16 renderFlags;
     s16 lifetime;
     s32 frame;
@@ -780,26 +780,26 @@ typedef struct Game131EE4Spawn {
     u8 primaryR, primaryG, primaryB, primaryA;
     u8 secondaryR, secondaryG, secondaryB, secondaryA;
     u8 intensity;
-    u8 effect;
+    u8 texture;
     s16 fadeStart;
     s16 fadeRate;
     s16 resizeStart;
     f32 resizeRate;
-    f32 width;
-    f32 height;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
     Vec3f offset;
     Vec3f velocity;
     f32 acceleration;
-    s32 behavior;
-    s32 attachment;
+    s32 flags;
+    s32 visibility;
     u8 colorMode;
     u8 alternateColorMode;
-    s8 update;
-    s8 death;
-    s8 render;
-    u8 callback;
-    u8 visibility;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    u8 callbackSet;
+    u8 viewMask;
     s16 minimumSize;
     s16 reserved6A;
     f32 maximumSize;
@@ -820,10 +820,10 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     fade.brightness = func_150ADA68() * 15.0f + 240.0f;
     fade.decay = fade.brightness / (fade.duration * fade.duration);
     spawn.secondaryA = (u8)(u32)fade.brightness;
-    spawn.effect = 0x69;
+    spawn.texture = 0x69;
     spawn.renderFlags = 0x4417;
-    spawn.flags = 0x200004;
-    spawn.resource = 1;
+    spawn.geometrySet = 0x200004;
+    spawn.geometryClear = 1;
     spawn.frame = 0;
     spawn.frameStep = 0;
     spawn.secondaryR = 0xFF;
@@ -846,19 +846,19 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 arg3) {
     } else {
         secondFlag = 0;
     }
-    spawn.behavior = secondFlag | 0x4C000 | firstFlag;
+    spawn.flags = secondFlag | 0x4C000 | firstFlag;
     spawn.colorMode = 6;
     spawn.alternateColorMode = 6;
-    spawn.update = 0x27;
-    spawn.death = -1;
-    spawn.render = -1;
-    spawn.callback = 0;
-    spawn.attachment = 0;
-    spawn.visibility = 0xFF;
+    spawn.updateCallback = 0x27;
+    spawn.expiredCallback = -1;
+    spawn.drawCallback = -1;
+    spawn.callbackSet = 0;
+    spawn.visibility = 0;
+    spawn.viewMask = 0xFF;
     spawn.velocity = D_800A5480;
     spawn.lifetime = 300;
-    spawn.width = 0.0f;
-    spawn.height = 0.0f;
+    spawn.halfWidth = 0.0f;
+    spawn.halfHeight = 0.0f;
     spawn.acceleration = 0.0f;
     result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, arg3);
     if (result != 0) {

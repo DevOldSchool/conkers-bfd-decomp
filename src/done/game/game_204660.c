@@ -274,11 +274,11 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct Game204660Spawn {
     Vec3i position;
-    s16 fieldC;
-    s16 fieldE;
-    s32 field10;
-    u8 field14;
-    u8 field15;
+    s16 timer;
+    s16 flags;
+    s32 callbackSet;
+    u8 updateCallback3;
+    u8 capacity;
     u8 pad16[2];
     s32 field18;
 } Game204660Spawn;
@@ -303,12 +303,12 @@ void func_151D7830(TimedEffect *arg0) {
     locals.link.offset[0] = 0.0f;
     locals.link.offset[1] = 0.0f;
     locals.link.offset[2] = 0.0f;
-    locals.spawn.field15 = 0x19;
+    locals.spawn.capacity = 0x19;
     locals.spawn.position = *source;
-    locals.spawn.fieldC = 0x12C;
-    locals.spawn.fieldE = 0x76;
-    locals.spawn.field10 = 0x12;
-    locals.spawn.field14 = 4;
+    locals.spawn.timer = 0x12C;
+    locals.spawn.flags = 0x76;
+    locals.spawn.callbackSet = 0x12;
+    locals.spawn.updateCallback3 = 4;
     locals.spawn.field18 = 0;
     result = func_15147A80(&locals.spawn, (void *)0x20, 0x1C, 0xD,
                            0x10, 0x10, 0, 0, 0,

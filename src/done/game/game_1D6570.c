@@ -61,18 +61,18 @@ void func_151A90C0(s32 arg0, s32 arg1) {
     }
 }
 typedef struct Game1D6570Particle {
-    s32 field0;
-    s16 field4;
-    u8 field6;
-    u8 field7;
-    s32 field8;
-    s32 fieldC;
-    u8 field10;
-    u8 field11;
-    u8 field12;
-    u8 field13;
-    u8 field14;
-    u8 field15;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
     u8 field16;
     u8 field17;
     s32 field18;
@@ -104,20 +104,20 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
 
     choices = D_8008F9A4;
     size = func_150ADA68() * 50.0f + 50.0f;
-    particle.field6 = choices.values[func_150ADA20() % 3U];
-    particle.field7 = 0;
+    particle.texture = choices.values[func_150ADA20() % 3U];
+    particle.callbackSet = 0;
     particle.field16 = 0;
     particle.field17 = 7;
-    particle.field8 = 0;
-    particle.fieldC = 0;
-    particle.field0 = 0x1701;
-    particle.field4 = 0x3C;
-    particle.field10 = 0xA0;
-    particle.field11 = 0xFF;
-    particle.field12 = 0;
-    particle.field13 = 0;
-    particle.field14 = 0;
-    particle.field15 = 0xFF;
+    particle.frame = 0;
+    particle.frameSpeed = 0;
+    particle.flags = 0x1701;
+    particle.timer = 0x3C;
+    particle.alpha = 0xA0;
+    particle.intensity = 0xFF;
+    particle.red = 0;
+    particle.green = 0;
+    particle.blue = 0;
+    particle.colorAlpha = 0xFF;
     particle.field18 = 0x3B0002;
     random.first = func_150ADA20();
     random.second = func_150ADA20();

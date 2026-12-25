@@ -804,7 +804,7 @@ LightEffect *func_15161E24(struct127 *arg0, u8 arg1, u8 arg2, s16 arg3,
     descriptor.callbackSet = 0x15;
     payload.actor = arg0;
     payload.uniqueId = arg0->unique_id;
-    payload.unk_05 = (u8)arg1;
+    payload.eventCallback = (u8)arg1;
     position[0] = (s32)arg0->x_position;
     position[1] = (s32)arg0->y_position;
     position[2] = (s32)arg0->z_position;
@@ -842,7 +842,7 @@ void func_15161F4C(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
             link->uniqueId = event->unk_08;
         }
     }
-    callback = D_8008B358[((LightOwner *)(arg0 + 1))->unk_05];
+    callback = D_8008B358[((LightOwner *)(arg0 + 1))->eventCallback];
     if (callback != 0) {
         callback(arg0, arg1, arg2);
     }

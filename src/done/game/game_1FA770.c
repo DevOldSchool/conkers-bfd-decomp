@@ -131,10 +131,10 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 typedef struct Game1CD4C0Spawn {
     Vec3f position;
     s16 duration;
-    s16 count;
-    s32 mode;
-    u8 layer;
-    u8 kind;
+    s16 flags;
+    s32 callbackSet;
+    u8 updateCallback3;
+    u8 capacity;
     u8 pad16[2];
     s32 zero;
 } Game1CD4C0Spawn;
@@ -158,13 +158,13 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) 
     f32 vertical;
 
     vertical = arg0->vertical;
-    spawn.kind = 0x23;
+    spawn.capacity = 0x23;
     spawn.position.x = arg0->x;
     spawn.position.y = arg0->y + arg0->delta;
     spawn.position.z = arg0->z;
     spawn.duration = 0x12C;
-    spawn.count = 0x34;
-    spawn.mode = 0xB;
+    spawn.flags = 0x34;
+    spawn.callbackSet = 0xB;
     data.values[17] = arg0->y;
     data.values[0] = vertical * 0.125f;
     data.values[4] = 0.030000001f;
@@ -186,7 +186,7 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) 
     data.values[8] = 0.0f;
     data.shade = arg1;
     spawn.zero = 0;
-    spawn.layer = 7;
+    spawn.updateCallback3 = 7;
     result = func_15147A80(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, arg4);
     if (result != 0) {
         func_10022EC0(result->data, &data, 0x50);

@@ -38,28 +38,28 @@ typedef struct GameE5E90Object {
 } GameE5E90Object;
 
 typedef struct GameE5E90Descriptor {
-    u8 kind;
-    u8 field01;
-    s16 mode;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 lifetime;
     u8 pad06[2];
-    s32 field08;
-    s32 field0C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
-    f32 scale14;
-    f32 scale18;
+    f32 width;
+    f32 height;
     Vec3f position;
     Vec3f velocity;
     Vec3f acceleration;
     s32 flags;
-    u8 field44;
-    u8 field45;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
     u8 pad48[8];
     s32 field50;
-    s16 field54;
-    s16 field56;
+    s16 fadeTime;
+    s16 fadeRate;
 } GameE5E90Descriptor;
 
 typedef struct GameE5E90Particle {
@@ -98,23 +98,23 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     arg0->origin.y = arg0->field10 + arg4;
     if (arg0->timer > 15.0f) {
         if (arg0->timer > 30.0f) {
-            descriptor.field54 = 0x19;
-            descriptor.field56 = 0xA;
-            descriptor.kind = 4;
-            descriptor.field01 = 0;
-            descriptor.mode = 0x3B02;
+            descriptor.fadeTime = 0x19;
+            descriptor.fadeRate = 0xA;
+            descriptor.texture = 4;
+            descriptor.callbackSet = 0;
+            descriptor.modes = 0x3B02;
             descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
-            descriptor.field08 = 0;
-            descriptor.field0C = 0;
+            descriptor.frame = 0;
+            descriptor.frameSpeed = 0;
             descriptor.color[0] = 0xFF;
             descriptor.color[1] = 0xFF;
             descriptor.color[2] = 0xFF;
             descriptor.color[3] = 0xFF;
-            descriptor.scale14 = descriptor.scale18 =
+            descriptor.width = descriptor.height =
                 (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
             descriptor.flags = 0x0C5C0001;
-            descriptor.field44 = 0xFF;
-            descriptor.field45 = 0xFF;
+            descriptor.alpha = 0xFF;
+            descriptor.intensity = 0xFF;
             descriptor.field46 = 0;
             descriptor.field47 = 7;
             descriptor.position.x = arg1;
@@ -273,24 +273,24 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                 case 0:
                     break;
                 default:
-                    descriptor.field54 = 0x19;
-                    descriptor.field56 = 0xA;
-                    descriptor.kind = 4;
-                    descriptor.field01 = 0;
-                    descriptor.mode = 0x3B02;
+                    descriptor.fadeTime = 0x19;
+                    descriptor.fadeRate = 0xA;
+                    descriptor.texture = 4;
+                    descriptor.callbackSet = 0;
+                    descriptor.modes = 0x3B02;
                     descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
-                    descriptor.field08 = 0;
-                    descriptor.field0C = 0;
+                    descriptor.frame = 0;
+                    descriptor.frameSpeed = 0;
                     descriptor.color[0] = 0xFF;
                     descriptor.color[1] = 0xFF;
                     descriptor.color[2] = 0xFF;
                     descriptor.color[3] = 0xFF;
-                    descriptor.scale14 = descriptor.scale18 =
+                    descriptor.width = descriptor.height =
                         (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
                     descriptor.position = hit;
                     descriptor.flags = 0x0C5C0001;
-                    descriptor.field44 = 0xFF;
-                    descriptor.field45 = 0xFF;
+                    descriptor.alpha = 0xFF;
+                    descriptor.intensity = 0xFF;
                     descriptor.field46 = 0;
                     descriptor.field47 = 7;
                     descriptor.velocity.x = 0.0f;

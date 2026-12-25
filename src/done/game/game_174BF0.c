@@ -26,7 +26,7 @@ void func_15147740(TrailEffect *arg0) {
             done = 1;
         }
     }
-    type = arg0->unk_2F;
+    type = arg0->updateCallback;
     if (type >= 0xF) {
         func_1516972C(arg0);
         return;
@@ -48,7 +48,7 @@ void func_15147740(TrailEffect *arg0) {
         }
     }
     if (arg0->flags & 0x10) {
-        light = arg0->unk_24;
+        light = arg0->updateCallback3;
         if (light < -1 || light >= 8) {
             func_1516972C(arg0);
             return;
@@ -205,7 +205,7 @@ s32 func_15147C4C(s32 arg0, TrailEffect *arg1, s16 arg2) {
     u8 index;
 
     arg0 = func_151462C8(arg0, &arg1->lights.maxLights, 0, 0, 0, arg2, &arg1->unk_54, 2, (arg1->flags & 0x20) ? arg1->unk_28 : 0);
-    index = arg1->unk_31;
+    index = arg1->drawCallback;
     if (index >= 0x13) {
         func_1516972C(arg1);
         return arg0;

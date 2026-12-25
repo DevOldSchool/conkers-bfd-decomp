@@ -46,12 +46,12 @@ const Vec3f D_800AAB80[10] = {
 };
 
 typedef struct Game1F3780EventPacket {
-    u8 type;
+    u8 flags;
     u8 pad1;
     s16 duration;
-    u8 field4;
-    u8 field5;
-    s8 field6;
+    u8 strength;
+    u8 viewMask;
+    s8 updateCallback;
     u8 pad7;
 } Game1F3780EventPacket;
 
@@ -161,11 +161,11 @@ void *func_151C62D0(struct127 *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 
     if (arg0->camera != NULL) {
         Game1F3780EventPacket packet;
 
-        packet.type = 1;
+        packet.flags = 1;
         packet.duration = (func_150ADA20() % 11U) + 11;
-        packet.field5 = 1 << arg0->camera->viewIndex;
-        packet.field4 = (func_150ADA20() % 1U) + 8;
-        packet.field6 = -1;
+        packet.viewMask = 1 << arg0->camera->viewIndex;
+        packet.strength = (func_150ADA20() % 1U) + 8;
+        packet.updateCallback = -1;
         func_151D8868(&packet, 0, 0xFF, 1);
     }
     if ((arg0->jointMatrices != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {

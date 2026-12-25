@@ -121,9 +121,9 @@ typedef struct Game109220Spawn {
     } position;
     s16 lifetime;
     u16 flags;
-    s32 kind;
+    s32 callbackSet;
     u8 pad14;
-    u8 type;
+    u8 capacity;
     u8 pad16[2];
     u8 unknown18[4];
 } Game109220Spawn;
@@ -174,7 +174,7 @@ void *func_150DBD70(u8 arg0) {
         data.fieldB0 = 5.63f;
         data.fieldB4 = 5.0f;
         data.fieldBC = 1.1f;
-        spawn.type = 0x19;
+        spawn.capacity = 0x19;
         spawn.lifetime = 0x85;
         data.field118 = 0x78;
         data.field28 = 0xFF;
@@ -293,7 +293,7 @@ void *func_150DBD70(u8 arg0) {
         data.field9C = 0.31f;
         data.fieldA4 = 139.53f;
         data.fieldAC = 18.8f;
-        spawn.type = 0x1E;
+        spawn.capacity = 0x1E;
         data.fieldB4 = 15.0f;
         spawn.lifetime = 0xA0;
         data.fieldB8 = 12.0f;
@@ -368,7 +368,7 @@ void *func_150DBD70(u8 arg0) {
     default:
         return 0;
     }
-    spawn.kind = 5;
+    spawn.callbackSet = 5;
     data.field116 = 0x1B8;
     result = func_15147A80(&spawn, (void *)0x120, 0x18, 4, 4, 4, 0, 0, 0, 0xFF, 1);
     if (result != 0) {

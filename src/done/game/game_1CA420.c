@@ -144,9 +144,9 @@ typedef struct Game1CA420TrailSpawn {
     Vec3f position;
     s16 lifetime;
     u16 flags;
-    s32 kind;
+    s32 callbackSet;
     u8 pad14;
-    u8 type;
+    u8 capacity;
     u8 pad16[2];
 } Game1CA420TrailSpawn;
 
@@ -185,7 +185,7 @@ s32 func_1519D030(void *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5) {
     locals.data.field24 = spec->field0;
     locals.data.field28 = spec->field4;
     locals.data.field40 = spec->field8;
-    locals.spawn.type = spec->fieldC;
+    locals.spawn.capacity = spec->fieldC;
     locals.data.index = spec->field10;
     locals.data.position = spec->position;
     locals.data.field42 = spec->field20;
@@ -206,7 +206,7 @@ s32 func_1519D030(void *arg0, s32 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5) {
         locals.data.transformed = locals.spawn.position;
         locals.spawn.flags |= 4;
     }
-    locals.spawn.kind = 4;
+    locals.spawn.callbackSet = 4;
     result = func_15147A80(&locals.spawn, (void *)0x60, 0x24, 3, 3, 3,
                            0, 0, 0, arg4, arg5);
     if (result != 0) {

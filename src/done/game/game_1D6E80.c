@@ -684,24 +684,24 @@ s32 func_151AADBC(TrailEffect *arg0) {
     return 1;
 }
 typedef struct Game1D6E80GlowDescriptor {
-    s32 field0;
-    s16 field4;
-    u8 field6;
-    u8 field7;
-    s32 field8;
-    s32 fieldC;
-    u8 field10;
-    u8 field11;
-    u8 field12;
-    u8 field13;
-    u8 field14;
-    u8 field15;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
     u8 field16;
     u8 field17;
     s32 field18;
     u8 pad1C[6];
-    s16 field22;
-    s16 field24;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game1D6E80GlowDescriptor;
 
 typedef struct Game1D6E80GlowState {
@@ -759,17 +759,17 @@ void func_151AADF8(ActorStateEffect *arg0) {
             state.basePeriod = 10;
             state.periodRange = 10;
             state.interpolation = 0.231f;
-            descriptor.fieldC = (s32)(state.base + state.range * 0.5f);
-            descriptor.field6 = 0x38;
-            descriptor.field0 = 0x60300;
-            descriptor.field4 = 0x12C;
-            descriptor.field8 = 0;
-            descriptor.field10 = 0x96;
-            descriptor.field11 = 0xFF;
-            descriptor.field12 = D_800AB414[color][0];
-            descriptor.field13 = D_800AB414[color][1];
-            descriptor.field14 = D_800AB414[color][2];
-            descriptor.field15 = 0xFF;
+            descriptor.frameSpeed = (s32)(state.base + state.range * 0.5f);
+            descriptor.texture = 0x38;
+            descriptor.flags = 0x60300;
+            descriptor.timer = 0x12C;
+            descriptor.frame = 0;
+            descriptor.alpha = 0x96;
+            descriptor.intensity = 0xFF;
+            descriptor.red = D_800AB414[color][0];
+            descriptor.green = D_800AB414[color][1];
+            descriptor.blue = D_800AB414[color][2];
+            descriptor.colorAlpha = 0xFF;
             descriptor.field18 = 0x440001;
             descriptor.field16 = 0;
             descriptor.field17 = 6;

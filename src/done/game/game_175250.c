@@ -470,25 +470,25 @@ typedef struct Game175250PrimaryPacket {
     f32 x;
     f32 y;
     f32 z;
-    s16 angle;
-    s16 enabled;
-    s32 active;
+    s16 timer;
+    s16 flags;
+    s32 callbackSet;
     u8 pad14;
-    s8 kind;
+    s8 capacity;
     u8 pad16[2];
 } Game175250PrimaryPacket;
 
 typedef struct Game175250SecondaryPacket {
-    f32 value0;
-    f32 value1;
-    f32 value2;
-    f32 value3;
-    f32 value4;
+    f32 width;
+    f32 velocityX;
+    f32 velocityY;
+    f32 velocityZ;
+    f32 gravity;
     u8 pad14[4];
-    u8 size;
-    u8 type;
-    u8 color0;
-    u8 color1;
+    u8 flags;
+    u8 texture;
+    u8 intensity;
+    u8 alpha;
     u8 pad1C[4];
 } Game175250SecondaryPacket;
 
@@ -509,27 +509,27 @@ void func_15148F1C(u8 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     channel2 = func_151423D8((u8)arg5);
     channel3 = func_151423D8((u8)(arg5 - 0x40));
 
-    primary.active = 1;
-    primary.enabled = 1;
-    secondary.color0 = 0xFF;
-    secondary.size = 8;
-    secondary.type = arg0;
+    primary.callbackSet = 1;
+    primary.flags = 1;
+    secondary.intensity = 0xFF;
+    secondary.flags = 8;
+    secondary.texture = arg0;
     if (arg0 == 0xA) {
-        secondary.size = 0x28;
+        secondary.flags = 0x28;
     }
 
     primary.x = arg1;
     primary.y = arg2;
     primary.z = arg3;
-    secondary.value0 = arg9;
-    secondary.value4 = arg10;
+    secondary.width = arg9;
+    secondary.gravity = arg10;
     amount = arg7 * channel0;
-    secondary.value1 = amount * channel3;
-    secondary.value2 = -arg7 * channel1;
-    secondary.color1 = 0xFF;
-    secondary.value3 = amount * channel2;
-    primary.kind = arg4 + 3;
-    primary.angle = arg8;
+    secondary.velocityX = amount * channel3;
+    secondary.velocityY = -arg7 * channel1;
+    secondary.alpha = 0xFF;
+    secondary.velocityZ = amount * channel2;
+    primary.capacity = arg4 + 3;
+    primary.timer = arg8;
 
     colors.values[0] = 0;
     colors.values[1] = 1;

@@ -155,23 +155,23 @@ void func_15191D54(u8 *arg0) {
 }
 
 typedef struct Game1BF090Spawn {
-    s32 header;
-    s32 owner;
-    s16 type, lifetime;
-    s32 fieldC, field10;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes, lifetime;
+    s32 frame, frameSpeed;
     u8 color[4];
-    u8 field18, field19, field1A, mode, group, kind;
-    s16 field1E, field20, count;
-    f32 scale, scaleX, scaleY;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, count;
+    f32 scale, halfWidth, halfHeight;
     Vec3i position;
-    f32 rotation[3];
+    f32 offset[3];
     Vec3i direction;
-    f32 speed;
+    f32 gravity;
     s32 flags;
     u8 pad5C[4];
-    u8 channel0, channel1, channel2;
-    s8 channel3, channel4;
-    u8 channel5;
+    u8 channel0, channel1, updateCallback;
+    s8 expiredCallback, drawCallback;
+    u8 callbackSet;
     u8 pad66[0xA];
 } Game1BF090Spawn;
 
@@ -201,26 +201,26 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     s32 second;
     s32 first;
 
-    spawn.type = 0x4401;
-    spawn.header = 0x200005;
-    spawn.owner = 0;
-    spawn.fieldC = 0;
-    spawn.field10 = 0;
+    spawn.modes = 0x4401;
+    spawn.geometrySet = 0x200005;
+    spawn.geometryClear = 0;
+    spawn.frame = 0;
+    spawn.frameSpeed = 0;
     spawn.color[0] = 0;
     spawn.color[1] = 0;
     spawn.color[2] = 0;
     spawn.color[3] = 0xFF;
-    spawn.field18 = 0;
-    spawn.field19 = 0;
-    spawn.field1A = 0;
-    spawn.mode = ((u8 *)&mode)[3];
-    spawn.group = ((u8 *)&group)[3];
+    spawn.red2 = 0;
+    spawn.green2 = 0;
+    spawn.blue2 = 0;
+    spawn.alpha = ((u8 *)&mode)[3];
+    spawn.intensity = ((u8 *)&group)[3];
     spawn.position = *position;
-    spawn.rotation[0] = 0.0f;
-    spawn.rotation[1] = 0.0f;
-    spawn.rotation[2] = 0.0f;
+    spawn.offset[0] = 0.0f;
+    spawn.offset[1] = 0.0f;
+    spawn.offset[2] = 0.0f;
     spawn.direction = *direction;
-    spawn.speed = speed;
+    spawn.gravity = speed;
     spawn.count = 1;
     spawn.scale = 1.0f;
     if (func_150ADA20() & 1) {
@@ -235,19 +235,19 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     }
     spawn.flags = second | 0xC207 | first | 0x10000;
     spawn.lifetime = (s16)lifetime + 0x12;
-    spawn.field1E = 0x12;
-    spawn.field20 = 0xE;
+    spawn.fadeTime = 0x12;
+    spawn.fadeRate = 0xE;
     spawn.channel0 = 6;
     spawn.channel1 = 8;
-    spawn.channel2 = 0xF;
-    spawn.channel3 = -1;
-    spawn.channel4 = -1;
-    spawn.channel5 = 3;
+    spawn.updateCallback = 0xF;
+    spawn.expiredCallback = -1;
+    spawn.drawCallback = -1;
+    spawn.callbackSet = 3;
     fragment.random[0] = func_150ADA20() & 0xFF;
     fragment.random[1] = func_150ADA20() & 0xFF;
-    spawn.kind = D_8008FCD0[((u8 *)&kind)[3]]();
-    spawn.scaleY = scale;
-    spawn.scaleX = scale;
+    spawn.texture = D_8008FCD0[((u8 *)&kind)[3]]();
+    spawn.halfHeight = scale;
+    spawn.halfWidth = scale;
     fragment.scale = scale;
     fragment.random[2] = func_150ADA20() % 6U + 5;
     fragment.random[3] = func_150ADA20() % 6U + 5;

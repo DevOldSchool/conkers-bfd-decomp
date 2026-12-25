@@ -175,28 +175,28 @@ s32 func_151D8FE0(void) {
     return ((u8 *)&sp1C)[func_150ADA20() & 3];
 }
 typedef struct Game1DC034Packet {
-    s32 field00;
-    s32 field04;
-    s16 field08;
-    s16 field0A;
-    s32 field0C;
-    s32 field10;
-    u8 field14, field15, field16, field17;
-    u8 field18, field19, field1A, field1B, field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, scaleY, scaleX;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     Vec3f position;
-    Vec3f vector3C;
-    Vec3f vector48;
-    f32 field54;
+    Vec3f offset;
+    Vec3f velocity;
+    f32 gravity;
     s32 flags;
-    s32 field5C;
-    s8 field60, field61, field62, field63, field64, field65;
-    u8 field66;
+    s32 visibility;
+    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
+    u8 viewMask;
     u8 pad67;
-    s16 field68;
+    s16 minSize;
     u8 pad6A[2];
-    f32 field6C;
+    f32 maxSize;
 } Game1DC034Packet;
 
 typedef struct Game1D9014Motion {
@@ -226,28 +226,28 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
     s32 random1;
     s32 mask;
 
-    packet.field1D = D_8008FCD0[arg2]();
+    packet.texture = D_8008FCD0[arg2]();
     if (arg10 != 0) mode = 0x44;
     else mode = 0x22;
-    packet.field08 = (mode << 8) + 3;
-    packet.field00 = 0x200005;
-    packet.field04 = 0;
-    packet.field0C = 0;
-    packet.field10 = 0;
-    packet.field14 = 0;
-    packet.field15 = 0;
-    packet.field16 = 0;
-    packet.field17 = 0xFF;
-    packet.field18 = 0;
-    packet.field19 = 0;
-    packet.field1A = 0;
-    packet.field1B = arg5;
-    packet.field1C = 0xFF;
+    packet.modes = (mode << 8) + 3;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.red = 0;
+    packet.green = 0;
+    packet.blue = 0;
+    packet.colorAlpha = 0xFF;
+    packet.red2 = 0;
+    packet.green2 = 0;
+    packet.blue2 = 0;
+    packet.alpha = arg5;
+    packet.intensity = 0xFF;
     packet.position = *(Vec3f *)arg0;
-    packet.vector3C = D_800A5480;
-    packet.vector48 = *(Vec3f *)arg1;
+    packet.offset = D_800A5480;
+    packet.velocity = *(Vec3f *)arg1;
     packet.field22 = 1;
-    packet.field54 = arg3;
+    packet.gravity = arg3;
     packet.field24 = 1.0f;
     if (arg10 != 0) mask = 0x10000;
     else mask = 0;
@@ -262,32 +262,32 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 arg3,
     // RULE-EXCEPTION: split flag bits, the reference ORs each bit as its own constant; 6 | 0xC200 scores 300, 4 | 2 with 0xC200 scores 270
     packet.flags = mode | timed | 4 | 2 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | mask;
     if (arg4 == -0x63) {
-        packet.field0A = 0x12C;
-        packet.field1E = 1;
-        packet.field20 = 0xFF;
+        packet.timer = 0x12C;
+        packet.fadeTime = 1;
+        packet.fadeRate = 0xFF;
     } else {
-        packet.field0A = arg4 + 0x12;
-        packet.field1E = 0x12;
-        packet.field20 = 0xE;
+        packet.timer = arg4 + 0x12;
+        packet.fadeTime = 0x12;
+        packet.fadeRate = 0xE;
     }
     packet.field60 = 6;
     packet.field61 = 8;
-    packet.field64 = -1;
-    if (arg7 != 0) packet.field62 = 0x21;
-    else packet.field62 = 0x22;
-    packet.field63 = -1;
-    packet.field65 = 0;
-    packet.field5C = 0;
-    packet.field66 = 0xFF;
-    packet.field68 = 0;
-    packet.field6C = 10000.0f;
+    packet.drawCallback = -1;
+    if (arg7 != 0) packet.updateCallback = 0x21;
+    else packet.updateCallback = 0x22;
+    packet.expiredCallback = -1;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.viewMask = 0xFF;
+    packet.minSize = 0;
+    packet.maxSize = 10000.0f;
     // RULE-EXCEPTION: value-neutral mask on both angles, without either & 0xFF (or with (u8) casts) the sb t1,0x3E($sp) in the delay slot of jal func_150ADA20 at 0x151D92E4 moves (scores 100)
     motion.angleX = func_150ADA20() & 0xFF;
     motion.angleY = func_150ADA20() & 0xFF;
-    if (packet.field1D == 0x40 || packet.field1D == 0x67) {
-        motion.size = packet.scaleY = packet.scaleX = arg6 * 0.7f;
+    if (packet.texture == 0x40 || packet.texture == 0x67) {
+        motion.size = packet.halfWidth = packet.halfHeight = arg6 * 0.7f;
     } else {
-        motion.size = packet.scaleY = packet.scaleX = arg6;
+        motion.size = packet.halfWidth = packet.halfHeight = arg6;
     }
     motion.stepX = func_150ADA20() % 6U + 5;
     motion.stepY = func_150ADA20() % 6U + 5;
@@ -941,23 +941,23 @@ s32 func_151DAA88(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     return 1;
 }
 typedef struct Game1DAB58Packet {
-    u8 kind, mode;
-    s16 flags;
+    u8 texture, callbackSet;
+    s16 modes;
     s16 lifetime;
     u8 pad6[2];
-    s32 field8, fieldC;
+    s32 frame, frameSpeed;
     u8 color[4];
-    f32 scaleX, scaleY;
+    f32 width, height;
     Vec3f position;
     f32 direction[3];
     f32 scale[3];
-    s32 field40;
-    u8 variant, alpha, field46, field47;
-    s32 field48;
-    u8 field4C;
+    s32 flags;
+    u8 alpha, intensity, field46, field47;
+    s32 visibility;
+    u8 viewMask;
     u8 pad4D[3];
     s32 field50;
-    s16 field54, field56;
+    s16 fadeTime, fadeRate;
 } Game1DAB58Packet;
 
 typedef struct Game1DAB58Extension {
@@ -977,49 +977,49 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 arg2, f32 *arg3, s32 arg4, u8 arg5, s32
     s32 flags;
     register BeamEffect *effect;
 
-    packet.kind = D_8008FCD0[arg0]();
+    packet.texture = D_8008FCD0[arg0]();
     if (((u8 *)&arg4)[3] != 0) {
         mode = 0x3B;
     } else {
         mode = 0x22;
     }
-    packet.flags = (mode << 8) + 3;
+    packet.modes = (mode << 8) + 3;
     packet.lifetime = 0x64;
     packet.color[2] = 0;
     packet.color[1] = 0;
     packet.color[0] = 0;
     packet.color[3] = 0xFF;
-    packet.variant = arg2;
-    packet.alpha = 0xFF;
+    packet.alpha = arg2;
+    packet.intensity = 0xFF;
     packet.position = *(Vec3f *)arg3;
     if (D_800AB330[arg0] != 0) {
         mode = 0x40000000;
     } else {
         mode = 0;
     }
-    packet.field40 = mode | 0x0CDC0009;
+    packet.flags = mode | 0x0CDC0009;
     packet.direction[0] = 0.0f;
     packet.direction[1] = 0.0f;
     packet.direction[2] = 0.0f;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
     packet.scale[2] = 1.0f;
-    packet.field8 = 0;
-    packet.fieldC = 0;
-    packet.scaleY = arg1;
-    packet.scaleX = arg1;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.height = arg1;
+    packet.width = arg1;
     packet.field46 = 0;
     packet.field47 = 7;
     extension.phase = 0;
     extension.step = (func_150ADA20() % 3U) + 6;
     extension.scaleX = func_150ADA68() * 0.2f + 0.1f;
     extension.scaleY = func_150ADA68() * 0.2f + 0.1f;
-    packet.mode = 0;
-    packet.field48 = 0;
-    packet.field4C = 0xFF;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.viewMask = 0xFF;
     packet.field50 = 0;
-    packet.field54 = 0x20;
-    packet.field56 = 7;
+    packet.fadeTime = 0x20;
+    packet.fadeRate = 7;
     if (func_150ADA20() & 1) {
         flags = 1;
     } else {
@@ -1108,110 +1108,110 @@ void *func_151DAE28(Game2062D0QuadMesh *arg0, s16 arg1) {
     return result;
 }
 void func_151DB004(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field15 = 0;
-    ((Game1DC034Packet *)arg0)->field16 = 0;
-    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field19 = 0;
-    ((Game1DC034Packet *)arg0)->field1A = 0;
+    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->green = 0;
+    ((Game1DC034Packet *)arg0)->blue = 0;
+    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->green2 = 0;
+    ((Game1DC034Packet *)arg0)->blue2 = 0;
 }
 void func_151DB068(Game1DC034Packet *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
 
     temp_v1 = (func_150ADA20() % 56U) + 0x64;
-    arg0->field15 = temp_v1;
-    arg0->field14 = temp_v1;
-    arg0->field16 = 0;
+    arg0->green = temp_v1;
+    arg0->red = temp_v1;
+    arg0->blue = 0;
     temp_v1_2 = (func_150ADA20(arg0) % 46U) + 0xB4;
-    arg0->field19 = temp_v1_2;
-    arg0->field18 = temp_v1_2;
-    arg0->field1A = 0;
+    arg0->green2 = temp_v1_2;
+    arg0->red2 = temp_v1_2;
+    arg0->blue2 = 0;
 }
 void func_151DB0CC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field16 = 0;
-    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field1A = 0;
+    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->blue = 0;
+    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->blue2 = 0;
 }
 void func_151DB15C(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field16 = 0;
-    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field1A = 0;
+    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->blue = 0;
+    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->blue2 = 0;
 }
 void func_151DB1EC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field16 = 0;
-    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field1A = 0;
+    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->blue = 0;
+    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->blue2 = 0;
 }
 void func_151DB27C(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = 0xFF;
-    ((Game1DC034Packet *)arg0)->field15 = 0xFF;
-    ((Game1DC034Packet *)arg0)->field16 = 0xFF;
-    ((Game1DC034Packet *)arg0)->field18 = 0xB4;
-    ((Game1DC034Packet *)arg0)->field19 = 0xC8;
-    ((Game1DC034Packet *)arg0)->field1A = 0xC8;
+    ((Game1DC034Packet *)arg0)->red = 0xFF;
+    ((Game1DC034Packet *)arg0)->green = 0xFF;
+    ((Game1DC034Packet *)arg0)->blue = 0xFF;
+    ((Game1DC034Packet *)arg0)->red2 = 0xB4;
+    ((Game1DC034Packet *)arg0)->green2 = 0xC8;
+    ((Game1DC034Packet *)arg0)->blue2 = 0xC8;
 }
 void func_151DB2A8(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = 0;
-    ((Game1DC034Packet *)arg0)->field15 = 0xC8;
-    ((Game1DC034Packet *)arg0)->field16 = 0;
-    ((Game1DC034Packet *)arg0)->field18 = 0;
-    ((Game1DC034Packet *)arg0)->field19 = 0xC8;
-    ((Game1DC034Packet *)arg0)->field1A = 0;
+    ((Game1DC034Packet *)arg0)->red = 0;
+    ((Game1DC034Packet *)arg0)->green = 0xC8;
+    ((Game1DC034Packet *)arg0)->blue = 0;
+    ((Game1DC034Packet *)arg0)->red2 = 0;
+    ((Game1DC034Packet *)arg0)->green2 = 0xC8;
+    ((Game1DC034Packet *)arg0)->blue2 = 0;
 }
 void func_151DB2CC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = 0;
-    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field16 = 0;
-    ((Game1DC034Packet *)arg0)->field18 = 0;
-    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field1A = 0;
+    ((Game1DC034Packet *)arg0)->red = 0;
+    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->blue = 0;
+    ((Game1DC034Packet *)arg0)->red2 = 0;
+    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->blue2 = 0;
 }
 void func_151DB330(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 21U) + 0x5F);
-    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 21U) + 0x5F);
-    ((Game1DC034Packet *)arg0)->field16 = (s8) ((func_150ADA20() % 11U) + 0x2D);
-    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() & 0xF) + 0x3A);
-    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() & 0xF) + 0x3C);
-    ((Game1DC034Packet *)arg0)->field1A = (s8) ((func_150ADA20() % 11U) + 0x19);
+    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 21U) + 0x5F);
+    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 21U) + 0x5F);
+    ((Game1DC034Packet *)arg0)->blue = (s8) ((func_150ADA20() % 11U) + 0x2D);
+    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() & 0xF) + 0x3A);
+    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() & 0xF) + 0x3C);
+    ((Game1DC034Packet *)arg0)->blue2 = (s8) ((func_150ADA20() % 11U) + 0x19);
 }
 void func_151DB3D8(Game1DC034Packet *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
 
-    arg0->field14 = 0;
+    arg0->red = 0;
     temp_v1 = (func_150ADA20() % 56U) + 0x50;
-    arg0->field16 = temp_v1;
-    arg0->field15 = temp_v1;
-    arg0->field18 = 0;
+    arg0->blue = temp_v1;
+    arg0->green = temp_v1;
+    arg0->red2 = 0;
     temp_v1_2 = (func_150ADA20(arg0) % 46U) + 0xB4;
-    arg0->field1A = temp_v1_2;
-    arg0->field19 = temp_v1_2;
+    arg0->blue2 = temp_v1_2;
+    arg0->green2 = temp_v1_2;
 }
 void func_151DB43C(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field15 = 0;
-    ((Game1DC034Packet *)arg0)->field16 = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->field19 = 0;
-    ((Game1DC034Packet *)arg0)->field1A = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->green = 0;
+    ((Game1DC034Packet *)arg0)->blue = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((Game1DC034Packet *)arg0)->green2 = 0;
+    ((Game1DC034Packet *)arg0)->blue2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
 }
 void func_151DB4CC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->field14 = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->field15 = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->field16 = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->field18 = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->field19 = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->field1A = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->blue = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((Game1DC034Packet *)arg0)->blue2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
 }
 
 
@@ -1262,28 +1262,28 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
         extension.amplitude = D_800A5480;
     }
     D_8008FD38[arg0](&packet);
-    packet.field1D = 0x6C;
-    packet.field08 = 0x5103;
-    packet.field00 = 0x200005;
-    packet.field04 = 0x9F0600;
+    packet.texture = 0x6C;
+    packet.modes = 0x5103;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0x9F0600;
     if (arg7 == -1) {
-        packet.field0A = 300;
+        packet.timer = 300;
     } else {
-        packet.field0A = arg7;
+        packet.timer = arg7;
     }
-    packet.field0C = 0;
-    packet.field10 = 0;
-    packet.field17 = 255;
-    packet.field1B = arg8;
-    packet.field1C = 255;
-    packet.scaleX = arg3;
-    packet.scaleY = arg3;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.colorAlpha = 255;
+    packet.alpha = arg8;
+    packet.intensity = 255;
+    packet.halfHeight = arg3;
+    packet.halfWidth = arg3;
     packet.position = *(Vec3f *)arg1;
-    packet.vector3C = D_800A5480;
-    packet.vector48 = *(Vec3f *)arg2;
-    packet.field54 = arg6;
-    packet.field1E = arg9;
-    packet.field20 = arg10;
+    packet.offset = D_800A5480;
+    packet.velocity = *(Vec3f *)arg2;
+    packet.gravity = arg6;
+    packet.fadeTime = arg9;
+    packet.fadeRate = arg10;
     if (arg7 == -1) {
         packet.field22 = 1;
     } else {
@@ -1299,14 +1299,14 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     packet.flags = mode | timed | 2 | 4 | random2 | random1 | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x40000 | 0x800000;
     packet.field60 = 8;
     packet.field61 = 6;
-    packet.field62 = 5;
-    packet.field63 = -1;
-    packet.field64 = -1;
-    packet.field65 = 0;
-    packet.field5C = 0;
-    packet.field66 = 255;
-    packet.field68 = 1000;
-    packet.field6C = 1000.0f;
+    packet.updateCallback = 5;
+    packet.expiredCallback = -1;
+    packet.drawCallback = -1;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.viewMask = 255;
+    packet.minSize = 1000;
+    packet.maxSize = 1000.0f;
     result = func_15130280(&packet, 1, NULL, 0x1C, arg12, arg13);
     if (result != NULL) {
         func_10022EC0(&result->extension, &extension, 0x1C);
@@ -1453,12 +1453,12 @@ void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 arg4) {
 typedef struct Game1DBCBCPacket {
     s32 flags;
     s16 duration;
-    u8 type, mode;
-    s32 field8, fieldC;
-    u8 selector, alpha, red, green, blue, flag15, flag16, flag17;
+    u8 texture, callbackSet;
+    s32 frame, frameSpeed;
+    u8 alpha, intensity, red, green, blue, colorAlpha, flag16, flag17;
     s32 field18, field1C;
-    u8 field20;
-    s16 field22, field24;
+    u8 viewMask;
+    s16 fadeTime, fadeRate;
 } Game1DBCBCPacket;
 
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
@@ -1466,24 +1466,24 @@ void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32
 void func_151DBCBC(u8 arg0, f32 arg1, s16 arg2, s32 arg3, f32 *arg4, u8 arg5, s32 arg6) {
     Game1DBCBCPacket packet;
 
-    packet.type = 0x38;
-    packet.fieldC = 0x8000;
+    packet.texture = 0x38;
+    packet.frameSpeed = 0x8000;
     packet.flags = 0x67B02;
     packet.duration = 0x12C;
-    packet.field8 = 0;
-    packet.selector = arg2;
-    packet.alpha = 0xFF;
+    packet.frame = 0;
+    packet.alpha = arg2;
+    packet.intensity = 0xFF;
     packet.red = D_800AB414[arg0][0];
     packet.green = D_800AB414[arg0][1];
     packet.blue = D_800AB414[arg0][2];
-    packet.flag15 = 0xFF;
+    packet.colorAlpha = 0xFF;
     packet.field18 = 0x440001;
-    packet.mode = 0;
+    packet.callbackSet = 0;
     packet.flag16 = 0;
     packet.flag17 = 6;
-    packet.field22 = 1;
-    packet.field24 = 0xFF;
-    packet.field20 = 0xFF;
+    packet.fadeTime = 1;
+    packet.fadeRate = 0xFF;
+    packet.viewMask = 0xFF;
     packet.field1C = 0;
     if (arg3 != 0) {
         func_1513C73C((s32)&packet, 0, 0, arg3,
@@ -1544,31 +1544,31 @@ void func_151DC034(Vec3f *arg0, f32 arg1, u8 arg2,
     s32 flags;
     s32 random1;
 
-    packet.field1D = D_800AB320[arg4];
-    packet.field08 = 0x4403;
-    packet.field00 = 0x200005;
-    packet.field04 = 0x9F0600;
-    packet.field0A = arg3;
-    packet.field0C = 0;
-    packet.field10 = 0;
-    packet.field14 = 0xFF;
-    packet.field15 = 0xFF;
-    packet.field16 = 0xFF;
-    packet.field17 = 0xFF;
-    packet.field18 = 0xFF;
-    packet.field19 = 0xFF;
-    packet.field1A = 0xFF;
-    packet.field1B = arg2;
-    packet.field1C = 0xFF;
-    packet.scaleX = arg1;
-    packet.scaleY = arg1;
+    packet.texture = D_800AB320[arg4];
+    packet.modes = 0x4403;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0x9F0600;
+    packet.timer = arg3;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.red = 0xFF;
+    packet.green = 0xFF;
+    packet.blue = 0xFF;
+    packet.colorAlpha = 0xFF;
+    packet.red2 = 0xFF;
+    packet.green2 = 0xFF;
+    packet.blue2 = 0xFF;
+    packet.alpha = arg2;
+    packet.intensity = 0xFF;
+    packet.halfHeight = arg1;
+    packet.halfWidth = arg1;
     packet.position = *arg0;
-    packet.vector3C = D_800A5480;
-    packet.vector48 = D_800A5480;
-    packet.field1E = 4;
-    packet.field20 = 0x3F;
+    packet.offset = D_800A5480;
+    packet.velocity = D_800A5480;
+    packet.fadeTime = 4;
+    packet.fadeRate = 0x3F;
     packet.field22 = 1;
-    packet.field54 = 0.0f;
+    packet.gravity = 0.0f;
     packet.field24 = 1.0f;
     random1 = (func_150ADA20() & 1) ? 0x80 : 0;
     random2 = (func_150ADA20() & 1) ? 0x40 : 0;
@@ -1576,14 +1576,14 @@ void func_151DC034(Vec3f *arg0, f32 arg1, u8 arg2,
     packet.flags = flags | 1 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | 0x10000;
     packet.field60 = 6;
     packet.field61 = 8;
-    packet.field62 = -1;
-    packet.field63 = -1;
-    packet.field64 = -1;
-    packet.field65 = 0;
-    packet.field5C = 0;
-    packet.field66 = 0xFF;
-    packet.field68 = 0x3E8;
-    packet.field6C = 1000.0f;
+    packet.updateCallback = -1;
+    packet.expiredCallback = -1;
+    packet.drawCallback = -1;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.viewMask = 0xFF;
+    packet.minSize = 0x3E8;
+    packet.maxSize = 1000.0f;
     func_15130280(&packet, 1, 0, 0, arg5, arg6);
 }
 

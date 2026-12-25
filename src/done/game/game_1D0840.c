@@ -633,38 +633,38 @@ void func_151A4590(struct127 *arg0, u8 arg1) {
     }
 }
 typedef struct Game1D0840EmitterPacket {
-    u32 field00;
-    s32 field04;
-    u16 field08;
+    u32 geometrySet;
+    s32 geometryClear;
+    u16 modes;
     s16 lifetime;
-    s32 field0C;
-    s32 field10;
-    u8 field14;
-    u8 field15;
-    u8 field16;
-    u8 field17;
-    u8 field18;
-    u8 field19;
-    u8 field1A;
-    u8 field1B;
-    u8 field1C;
-    u8 callback;
-    s16 field1E;
-    s16 field20;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha;
+    u8 intensity;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 field22;
     f32 field24;
-    f32 field28;
-    f32 field2C;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
     u8 pad3C[0xC];
     Vec3f velocity;
-    f32 field54;
-    u32 flags58;
+    f32 gravity;
+    u32 flags;
     u8 pad5C[4];
     u8 field60;
     u8 field61;
-    u8 field62;
-    s8 field63;
+    u8 updateCallback;
+    s8 expiredCallback;
     u8 pad64[0xC];
 } Game1D0840EmitterPacket;
 
@@ -678,46 +678,46 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     Game1D0840SparkFade parameters;
     u8 *result;
 
-    packet.callback = 0x27;
-    packet.field08 = 0x1401;
-    packet.field00 = 0x200005;
-    packet.field04 = 0;
+    packet.texture = 0x27;
+    packet.modes = 0x1401;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
     packet.lifetime = (func_150ADA20() % 5U) + 0xF;
-    packet.field0C = 0;
-    packet.field10 = 0;
-    packet.field14 = 0x8A;
-    packet.field15 = 0;
-    packet.field16 = 0;
-    packet.field17 = 0xFF;
-    packet.field18 = 0;
-    packet.field19 = 0;
-    packet.field1A = 0;
-    packet.field1E = 1;
-    packet.field20 = 0xFF;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.red = 0x8A;
+    packet.green = 0;
+    packet.blue = 0;
+    packet.colorAlpha = 0xFF;
+    packet.red2 = 0;
+    packet.green2 = 0;
+    packet.blue2 = 0;
+    packet.fadeTime = 1;
+    packet.fadeRate = 0xFF;
     packet.field22 = 1;
     packet.field24 = 1.0f;
-    packet.field28 = packet.field2C = func_150ADA68() * 50.0f + 500.0f;
+    packet.halfWidth = packet.halfHeight = func_150ADA68() * 50.0f + 500.0f;
     packet.position.x = x;
     packet.position.y = y;
     packet.position.z = z;
     scale = 0.087f * D_800BE9A8;
     packet.velocity.x = -velocityX * scale;
     packet.velocity.y = -velocityY * scale;
-    packet.flags58 = 0xD;
+    packet.flags = 0xD;
     packet.field60 = 1;
     packet.field61 = 1;
     packet.velocity.z = -velocityZ * scale;
-    packet.field54 = 0.0f;
+    packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x40;
+        packet.flags |= 0x40;
     }
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x80;
+        packet.flags |= 0x80;
     }
-    packet.field1B = 0xFF;
-    packet.field1C = 0xFF;
-    packet.field62 = 0;
-    packet.field63 = -1;
+    packet.alpha = 0xFF;
+    packet.intensity = 0xFF;
+    packet.updateCallback = 0;
+    packet.expiredCallback = -1;
     parameters.colorLimit = 0x10;
     parameters.colorRate = 0xF;
     parameters.alphaLimit = 0xD;
@@ -743,7 +743,7 @@ s32 func_151A483C(u8 *arg0, s32 arg1) {
         ((SpriteEffect *)arg0)->halfHeight += temp_fv0;
     }
     if (((SpriteEffect *)arg0)->timer < temp_v0->colorLimit) {
-        ((SpriteEffect *)arg0)->unk_72 = 1;
+        ((SpriteEffect *)arg0)->updateCallback = 1;
         ((SpriteEffect *)arg0)->unk_70 = 2;
         ((SpriteEffect *)arg0)->unk_71 = 2;
         ((SpriteEffect *)arg0)->intensity = ((SpriteEffect *)arg0)->timer * temp_v0->colorRate;

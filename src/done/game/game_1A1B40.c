@@ -11,13 +11,13 @@
 typedef struct Game1A1B40Effect {
     TextureSource *resource;
     s32 value, parameter;
-    s16 fieldC, fieldE, x, y, z, field16, field18, field1A;
+    s16 frame, step, x, y, z, vx, vz, field1A;
     u8 pad1C[3];
-    u8 kind;
-    s16 field20, field22, scaleX, scaleY, field28;
-    u8 field2A, field2B, red, green, blue, alpha;
+    u8 callback;
+    s16 vy, gravity, scaleX, scaleY, lifetime;
+    u8 fade, field2B, red, green, blue, alpha;
     u8 pad30[4];
-    s16 field34;
+    s16 flags;
 } Game1A1B40Effect;
 
 f32 func_15047D60(f32);
@@ -54,27 +54,27 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         effect.resource = D_8008CA4C[0];
         effect.value = arg2;
         effect.parameter = arg5;
-        effect.fieldC = 0;
-        effect.fieldE = 0x100;
+        effect.frame = 0;
+        effect.step = 0x100;
         effect.x = x;
         effect.y = y;
         effect.z = z;
-        effect.field16 = 0;
-        effect.field18 = 0;
+        effect.vx = 0;
+        effect.vz = 0;
         effect.field1A = 0;
-        effect.kind = 5;
-        effect.field20 = arg6;
-        effect.field22 = 0;
+        effect.callback = 5;
+        effect.vy = arg6;
+        effect.gravity = 0;
         effect.scaleX = arg4;
         effect.scaleY = arg4;
-        effect.field28 = 0x200;
-        effect.field2A = 0;
+        effect.lifetime = 0x200;
+        effect.fade = 0;
         effect.field2B = 0;
         effect.red = 0xFF;
         effect.green = 0xFF;
         effect.blue = 0xFF;
         effect.alpha = 0xFF;
-        effect.field34 = 0;
+        effect.flags = 0;
         func_15167D84(&effect, 0, 0, -1, arg7, arg8);
     }
 }

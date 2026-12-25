@@ -229,19 +229,19 @@ void func_150FF2D4(u8 *arg0, void *arg1, f32 *arg2, void *arg3,
 }
 
 typedef struct Game12C1E0Particle {
-    u8 kind, mode;
-    u16 resource;
+    u8 texture, callbackSet;
+    u16 modes;
     s16 duration;
     u8 pad6[2];
-    s32 field8, fieldC;
-    u8 red, green, blue, alpha;
-    f32 size, magnitude;
+    s32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    f32 width, height;
     Vec3i position, direction;
     f32 zeroX, zeroY, zeroZ;
     u32 flags;
-    u8 brightness, field45, field46, field47;
-    s32 field48;
-    u8 field4C;
+    u8 alpha, intensity, field46, field47;
+    s32 visibility;
+    u8 viewMask;
     u8 tail[0xB];
 } Game12C1E0Particle;
 
@@ -253,31 +253,31 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 arg3) {
     Game12C1E0Particle packet;
     s32 variant;
 
-    packet.kind = 0x5F;
-    packet.mode = 5;
-    packet.resource = 0x2203;
-    packet.field8 = 0;
-    packet.fieldC = 0;
+    packet.texture = 0x5F;
+    packet.callbackSet = 5;
+    packet.modes = 0x2203;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.red = 0xFF;
     packet.green = 0xFF;
     packet.blue = 0xFF;
-    packet.alpha = 0xFF;
+    packet.colorAlpha = 0xFF;
     packet.position = *(Vec3i *)arg0;
     packet.zeroX = 0.0f;
     packet.zeroY = 0.0f;
     packet.zeroZ = 0.0f;
     packet.flags = 0x40CC0009;
-    packet.field45 = 0xFF;
+    packet.intensity = 0xFF;
     packet.field46 = 0;
     packet.field47 = 7;
-    packet.field4C = 0xFF;
-    packet.field48 = 0;
+    packet.viewMask = 0xFF;
+    packet.visibility = 0;
     packet.duration = (func_150ADA20() & 3) + 3;
     for (index = 0; index < 6; index++) {
-        packet.size = func_150ADA68() * 11.1f + 5.0f;
-        packet.magnitude = func_150ADA68() * 0.9990001f + 2.483f;
+        packet.width = func_150ADA68() * 11.1f + 5.0f;
+        packet.height = func_150ADA68() * 0.9990001f + 2.483f;
         packet.direction = ((Vec3i *)arg1)[index];
-        packet.brightness = ((u32)func_150ADA20() % 156U) + 0x64;
+        packet.alpha = ((u32)func_150ADA20() % 156U) + 0x64;
         if (func_150ADA20() & 1) {
             variant = 2;
         } else {

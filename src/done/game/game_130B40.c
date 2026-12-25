@@ -27,22 +27,22 @@ void func_15103690(s32 arg0) {
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
 typedef struct Game130B40Params {
-    s32 field_0;
-    s32 field_4;
+    s32 countBase;
+    s32 countRange;
     Vec3i field_8;
-    s16 field_14;
-    s16 field_16;
-    s16 field_18;
-    s16 field_1A;
-    f32 field_1C;
-    f32 field_20;
-    f32 field_24;
-    f32 field_28;
-    s16 field_2C;
-    s16 field_2E;
-    f32 field_30;
-    f32 field_34;
-    f32 field_38;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
 } Game130B40Params;
 
 void func_151036B4(Vec3i *arg0, u8 arg1, s32 arg2) {
@@ -52,22 +52,22 @@ void func_151036B4(Vec3i *arg0, u8 arg1, s32 arg2) {
 
     word1 = D_800A2350;
     word2 = D_800A2354;
-    params.field_0 = 8;
-    params.field_4 = 4;
+    params.countBase = 8;
+    params.countRange = 4;
     params.field_8 = *arg0;
-    params.field_1C = 8.0f;
-    params.field_20 = 4.0f;
-    params.field_14 = 0;
-    params.field_16 = 0xFF;
-    params.field_18 = -0x40;
-    params.field_1A = 0x5D;
-    params.field_2C = 0x14;
-    params.field_2E = 0xA;
-    params.field_24 = -0.70600003f;
-    params.field_28 = 0.32200003f;
-    params.field_30 = 0.25100002f;
-    params.field_34 = 0.19900002f;
-    params.field_38 = 30.696001f;
+    params.speedBase = 8.0f;
+    params.speedRange = 4.0f;
+    params.yawBase = 0;
+    params.yawRange = 0xFF;
+    params.pitchBase = -0x40;
+    params.pitchRange = 0x5D;
+    params.lifeBase = 0x14;
+    params.lifeRange = 0xA;
+    params.gravityBase = -0.70600003f;
+    params.gravityRange = 0.32200003f;
+    params.sizeBase = 0.25100002f;
+    params.sizeRange = 0.19900002f;
+    params.spinRange = 30.696001f;
     func_15152190(&params, &word1, &word2, 1, 0.0f, 1, arg1, arg2);
 }
 s32 func_151037DC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {

@@ -263,20 +263,20 @@ typedef struct GameE4E04Triangle {
 typedef struct GameE4E04Packet {
     void *data;
     u8 pad04[8];
-    s16 field0C, field0E;
+    s16 frame, step;
     s16 x, y, z;
     s16 velocityX, velocityZ;
     u8 pad1A[5];
-    s8 field1F;
+    s8 callback;
     s16 velocityY;
-    s16 field22;
-    s16 field24, field26;
-    s16 field28;
-    s8 field2A;
+    s16 gravity;
+    s16 scaleX, scaleY;
+    s16 lifetime;
+    s8 fade;
     u8 pad2B;
     u8 red, green, blue, alpha;
     u8 pad30[4];
-    s16 field34;
+    s16 flags;
     u8 pad36[2];
 } GameE4E04Packet;
 
@@ -364,10 +364,10 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     packet.green = 0xB4;
     packet.blue = 0xB4;
     packet.alpha = 0xFF;
-    packet.field1F = -1;
-    packet.field34 = 0;
-    packet.field0C = 0;
-    packet.field0E = 0;
+    packet.callback = -1;
+    packet.flags = 0;
+    packet.frame = 0;
+    packet.step = 0;
     base = (f32)D_800A1110[arg4][1] * 95.0f * 0.00390625f;
     range = (f32)D_800A1110[arg4][1] * 130.0f * 0.00390625f;
     if (arg3 == 0x11) {
@@ -385,15 +385,15 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     }
     if (arg4 == 2) {
         doubled = 1;
-        packet.field22 = -0x175;
+        packet.gravity = -0x175;
         count = 12;
         speed *= 0.5f * (f32)(func_151EF610() % 3 + 1);
     } else if (arg4 == 0) {
-        packet.field22 = -0xDA;
+        packet.gravity = -0xDA;
         count = 12;
         speed = scale * 0.5f;
     } else {
-        packet.field22 = -0xDA;
+        packet.gravity = -0xDA;
     }
     while (count-- && ok) {
         f32 velocity;
@@ -414,14 +414,14 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         x = 0.315f * nx;
         y = ny;
         z = 0.315f * nz;
-        packet.field28 = func_151EF610() % 2 + 0x182;
+        packet.lifetime = func_151EF610() % 2 + 0x182;
         packet.velocityX = velocity * x;
         packet.velocityY = velocity * y;
         packet.velocityZ = velocity * z;
         func_151EF610();
-        packet.field2A = 0xA;
-        packet.field24 = func_150ADA68() * range + base;
-        packet.field26 = func_150ADA68() * range + base;
+        packet.fade = 0xA;
+        packet.scaleX = func_150ADA68() * range + base;
+        packet.scaleY = func_150ADA68() * range + base;
         if (func_15167D84(&packet, 0, 0, -1, 0xFF, 0) == NULL) {
             ok = 0;
         }
@@ -432,16 +432,16 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
 }
 typedef struct Game111670Effect {
     f32 field0, field4, field8, fieldC;
-    f32 angle[3], scale[3], position[3], velocity[3], acceleration[3];
-    f32 field4C;
+    f32 angle[3], scale[3], position[3], velocity[3], rotationSpeed[3];
+    f32 gravity;
     s32 flags;
     s16 duration, kind;
-    u8 field58, pad59[3];
-    s32 field5C;
+    u8 callbackSet, pad59[3];
+    s32 visibility;
     u8 color[9], pad69, field6A, pad6B;
-    s32 field6C;
-    u8 field70, pad71;
-    s16 field72, field74;
+    s32 actor;
+    u8 actorKey, pad71;
+    s16 fadeTime, fadeRate;
     u8 pad76[6];
 } Game111670Effect;
 
@@ -495,17 +495,17 @@ void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     packet.duration = func_151EF610() % 60 + 60;
     packet.flags = 0x29E9;
     fraction = func_150ADA68();
-    packet.field4C = -0.78f;
+    packet.gravity = -0.78f;
     yaw = fraction * 4.6f + 1.5f;
     packet.velocity[0] = yaw * arg3;
     packet.velocity[1] = -yaw * arg4;
     packet.velocity[2] = yaw * arg5;
-    packet.acceleration[0] = func_150ADA68() * 6.0f + -3.0f;
-    packet.acceleration[2] = func_150ADA68() * 6.0f + -3.0f;
+    packet.rotationSpeed[0] = func_150ADA68() * 6.0f + -3.0f;
+    packet.rotationSpeed[2] = func_150ADA68() * 6.0f + -3.0f;
     fraction = func_150ADA68() * 6.0f + -3.0f;
-    packet.field58 = 0;
-    packet.field5C = 0;
-    packet.acceleration[1] = fraction;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.rotationSpeed[1] = fraction;
     packet.color[0] = 0xFF;
     packet.color[1] = 1;
     packet.color[2] = 0;
@@ -516,10 +516,10 @@ void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     packet.color[7] = 0;
     packet.color[8] = 0;
     packet.field6A = 2;
-    packet.field6C = 0;
-    packet.field70 = 0;
-    packet.field72 = 0x20;
-    packet.field74 = 7;
+    packet.actor = 0;
+    packet.actorKey = 0;
+    packet.fadeTime = 0x20;
+    packet.fadeRate = 7;
     func_15132A4C(&packet, 3, 0xFF, 0, 0xFF, 0);
 }
 

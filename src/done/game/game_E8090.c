@@ -10,23 +10,23 @@
  */
 
 typedef struct GameBABE0Packet {
-    s32 field_0;
-    s16 field_4;
-    u8 field_6;
-    u8 field_7;
-    s32 field_8;
-    s32 field_C;
-    u8 field_10;
-    u8 field_11;
-    u8 field_12;
-    u8 field_13;
-    u8 field_14;
-    u8 field_15;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
     u8 field_16;
     u8 field_17;
     s32 field_18;
     s32 field_1C;
-    u8 field_20;
+    u8 viewMask;
     u8 pad21[7];
 } GameBABE0Packet;
 u8 func_15143E94(s32, s32);
@@ -83,21 +83,21 @@ void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
     probe[2] = position[2];
     if (func_15046C80(probe, 0, position[1] - 100.0f, &hit) != 0) {
         scale = func_150ADA68() * 200.0f + 200.0f;
-        packet.field_6 = 0x2A;
-        packet.field_7 = 0;
-        packet.field_0 = 0x7340;
-        packet.field_4 = 0x12C;
-        packet.field_8 = 0;
-        packet.field_C = (func_150ADA20() % 2001U) + 0x7D0;
-        packet.field_10 = 0xFF;
-        packet.field_11 = 0xFF;
-        packet.field_12 = 0;
-        packet.field_13 = 0;
-        packet.field_14 = 0;
-        packet.field_15 = 0xFF;
+        packet.texture = 0x2A;
+        packet.callbackSet = 0;
+        packet.flags = 0x7340;
+        packet.timer = 0x12C;
+        packet.frame = 0;
+        packet.frameSpeed = (func_150ADA20() % 2001U) + 0x7D0;
+        packet.alpha = 0xFF;
+        packet.intensity = 0xFF;
+        packet.red = 0;
+        packet.green = 0;
+        packet.blue = 0;
+        packet.colorAlpha = 0xFF;
         packet.field_16 = 0;
         packet.field_17 = 0xD;
-        packet.field_20 = 0xFF;
+        packet.viewMask = 0xFF;
         packet.field_1C = 0;
         packet.field_18 = 0x170002;
         created = func_1513C73C((s32)&packet, 0, 0, (s32)&hit.points[0],

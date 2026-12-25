@@ -9,21 +9,21 @@
 
 typedef struct Game1E30A0Spawn {
     f32 field0, field4, field8, fieldC;
-    Vec3f rotation, scale, position, velocity, acceleration;
-    f32 field4C;
+    Vec3f rotation, scale, position, velocity, rotationSpeed;
+    f32 gravity;
     s32 flags;
     s16 lifetime, resource;
-    u8 field58;
+    u8 callbackSet;
     u8 pad59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63, field64, field65, field66, field67, field68;
+    s32 visibility;
+    u8 alpha, updateCallback, updateCallback2, groundCallback, field64, wallCallback, expiredCallback, field67, matrixCallback;
     u8 pad69;
     u8 field6A;
     u8 pad6B;
-    s32 field6C;
-    u8 field70;
+    s32 actor;
+    u8 actorKey;
     u8 pad71;
-    s16 step, rate;
+    s16 fadeTime, fadeRate;
     u8 tail76[6];
 } Game1E30A0Spawn;
 
@@ -53,7 +53,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     spawn.scale.z = 1.0f;
     spawn.position = *arg0;
     spawn.flags = 0xB908;
-    spawn.field4C = arg5;
+    spawn.gravity = arg5;
     if (arg6 == -1) {
         spawn.lifetime = 300;
         step = 0x100 >> arg10;
@@ -87,33 +87,33 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
         }
     }
     if (arg4 != 0) {
-        spawn.acceleration = *arg4;
+        spawn.rotationSpeed = *arg4;
         spawn.flags |= 0x40;
     } else {
-        spawn.acceleration.x = 0.0f;
-        spawn.acceleration.y = 0.0f;
-        spawn.acceleration.z = 0.0f;
+        spawn.rotationSpeed.x = 0.0f;
+        spawn.rotationSpeed.y = 0.0f;
+        spawn.rotationSpeed.z = 0.0f;
     }
     if (arg11 != 0) {
         spawn.flags |= 1;
     }
     spawn.resource = 2;
-    spawn.field60 = arg7;
-    spawn.field58 = 0;
-    spawn.field5C = 0;
-    spawn.field61 = 5;
-    spawn.field62 = 0;
-    spawn.field63 = 6;
+    spawn.alpha = arg7;
+    spawn.callbackSet = 0;
+    spawn.visibility = 0;
+    spawn.updateCallback = 5;
+    spawn.updateCallback2 = 0;
+    spawn.groundCallback = 6;
     spawn.field64 = 0;
-    spawn.field65 = 0;
-    spawn.field66 = 2;
+    spawn.wallCallback = 0;
+    spawn.expiredCallback = 2;
     spawn.field67 = 0;
-    spawn.field68 = 2;
+    spawn.matrixCallback = 2;
     spawn.field6A = 0;
-    spawn.field6C = 0;
-    spawn.field70 = 0;
-    spawn.step = step;
-    spawn.rate = 0xFF / step;
+    spawn.actor = 0;
+    spawn.actorKey = 0;
+    spawn.fadeTime = step;
+    spawn.fadeRate = 0xFF / step;
     result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, arg13);
     if (result != 0) {
         func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));

@@ -27,21 +27,21 @@ typedef struct GameFA360Emitter {
 } GameFA360Emitter;
 
 typedef struct GameFA360Packet {
-    s8 kind;
+    s8 texture;
     u8 pad1;
-    s16 flags;
+    s16 modes;
     s16 life;
     u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     GameFA360Range range;
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
     u8 pad48[0x10];
@@ -73,11 +73,11 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 arg2) {
     GameFA360Packet packet;
     GameFA360DriftInit drift;
 
-    packet.kind = 0x57;
-    packet.flags = 0x2D03;
+    packet.texture = 0x57;
+    packet.modes = 0x2D03;
     packet.life = arg0->life;
-    packet.field8 = 0;
-    packet.fieldC = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color[0] = arg0->color[0];
     packet.color[1] = arg0->color[1];
     packet.color[2] = arg0->color[2];
@@ -87,12 +87,12 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 arg2) {
     packet.direction.x = func_150ADA68() * 360.0f;
     packet.direction.y = func_150ADA68() * 360.0f;
     packet.direction.z = func_150ADA68() * 360.0f;
-    packet.mode = 0xC03E1;
+    packet.flags = 0xC03E1;
     packet.scale.x = 0.0f;
     packet.scale.y = 0.0f;
     packet.scale.z = 0.0f;
-    packet.field44 = arg0->alpha;
-    packet.field45 = 0xFF;
+    packet.alpha = arg0->alpha;
+    packet.intensity = 0xFF;
     packet.field46 = 0;
     packet.field47 = 6;
     drift.velocity = arg0->velocity;

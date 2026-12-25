@@ -156,35 +156,35 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
 
 
 typedef struct Game130240Descriptor {
-    s32 flags;
-    s32 field4;
-    s16 field8;
-    s16 fieldA;
-    s32 fieldC;
-    s32 field10;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
     u8 color14[4];
     u8 color18[4];
-    u8 alpha;
-    u8 kind;
-    s16 field1E;
-    s16 field20;
+    u8 intensity;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 field22;
     f32 field24;
-    f32 field28;
-    f32 field2C;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
+    Vec3f offset;
     Vec3f velocity;
-    Vec3f acceleration;
-    f32 field54;
-    s32 field58;
-    s32 field5C;
+    f32 gravity;
+    s32 flags;
+    s32 visibility;
     u8 field60;
     u8 field61;
-    s8 field62;
-    s8 field63;
-    s8 field64;
-    s8 field65;
-    u8 field66;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    s8 callbackSet;
+    u8 viewMask;
     u8 pad67[9];
 } Game130240Descriptor;
 
@@ -204,13 +204,13 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     s32 first;
 
     index = func_150ADA20() & 3;
-    descriptor.kind = D_80088BD0[index];
-    descriptor.field8 = 0x2203;
-    descriptor.flags = 0x200005;
-    descriptor.field4 = 0x20000;
-    descriptor.fieldA = (s16)arg0 + 1;
-    descriptor.fieldC = 0;
-    descriptor.field10 = 0;
+    descriptor.texture = D_80088BD0[index];
+    descriptor.modes = 0x2203;
+    descriptor.geometrySet = 0x200005;
+    descriptor.geometryClear = 0x20000;
+    descriptor.timer = (s16)arg0 + 1;
+    descriptor.frame = 0;
+    descriptor.frameSpeed = 0;
     descriptor.color14[0] = 0xFF;
     descriptor.color14[1] = 0xFF;
     descriptor.color14[2] = 0xFF;
@@ -219,20 +219,20 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     descriptor.color18[1] = 0xFF;
     descriptor.color18[2] = 0xFF;
     descriptor.color18[3] = ((u8 *)&arg1)[3];
-    descriptor.alpha = 0xFF;
-    descriptor.field2C = arg2;
-    descriptor.field28 = arg2;
+    descriptor.intensity = 0xFF;
+    descriptor.halfHeight = arg2;
+    descriptor.halfWidth = arg2;
     descriptor.position = *arg3;
-    descriptor.field1E = 3;
-    descriptor.field20 = 0x55;
+    descriptor.fadeTime = 3;
+    descriptor.fadeRate = 0x55;
     descriptor.field22 = 1;
+    descriptor.offset.x = 0.0f;
+    descriptor.offset.y = 0.0f;
+    descriptor.offset.z = 0.0f;
     descriptor.velocity.x = 0.0f;
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
-    descriptor.acceleration.x = 0.0f;
-    descriptor.acceleration.y = 0.0f;
-    descriptor.acceleration.z = 0.0f;
-    descriptor.field54 = 0.0f;
+    descriptor.gravity = 0.0f;
     descriptor.field24 = 1.0f;
     first = (func_150ADA20() & 1) ? 0x40 : 0;
     if (func_150ADA20() & 1) {
@@ -240,13 +240,13 @@ void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
     } else {
         second = 0;
     }
-    descriptor.field58 = second | 1 | first | 0x8000 | 0x4000 | 0x200 | 0x40000 | 0x800000;
+    descriptor.flags = second | 1 | first | 0x8000 | 0x4000 | 0x200 | 0x40000 | 0x800000;
     descriptor.field60 = 6;
     descriptor.field61 = 8;
-    descriptor.field62 = -1;
-    descriptor.field63 = -1;
-    descriptor.field64 = -1;
-    descriptor.field65 = 0;
-    descriptor.field66 = ((u8 *)&arg4)[3];
+    descriptor.updateCallback = -1;
+    descriptor.expiredCallback = -1;
+    descriptor.drawCallback = -1;
+    descriptor.callbackSet = 0;
+    descriptor.viewMask = ((u8 *)&arg4)[3];
     func_15130374((s32)&descriptor, 1, 0, arg5, arg6);
 }

@@ -324,21 +324,21 @@ typedef struct Game1DD500Mount {
 } Game1DD500Mount; /* size 0x10 */
 
 typedef struct Game1DD500SparkPacket {
-    u8 kind;
+    u8 texture;
     u8 pad1;
-    s16 flags;
+    s16 modes;
     s16 life;
     u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     f32 range[2];
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 pad46[0x12];
 } Game1DD500SparkPacket;
 
@@ -439,16 +439,16 @@ void func_151B0B88(TimedEffect *arg0) {
                     Game1DD500SparkMotion motion;
 
                     last->next = head;
-                    packet.kind = D_800AB310[list->kind];
-                    packet.flags = 0x1001;
+                    packet.texture = D_800AB310[list->kind];
+                    packet.modes = 0x1001;
                     packet.life = func_150ADA20() % 51 + 0x34;
-                    packet.field8 = 0;
-                    packet.fieldC = 0;
+                    packet.frame = 0;
+                    packet.frameSpeed = 0;
                     packet.color[0] = 0;
                     packet.color[1] = 0;
                     packet.color[2] = 0;
                     packet.color[3] = 0xFF;
-                    packet.mode = 0;
+                    packet.flags = 0;
                     packet.scale.x = 1.0f;
                     packet.scale.y = 1.0f;
                     packet.scale.z = 1.0f;
@@ -476,8 +476,8 @@ void func_151B0B88(TimedEffect *arg0) {
                             head = head->next;
                         }
                         index = head - list->nodes;
-                        packet.field45 = func_150ADA20() % 101 + 100;
-                        packet.field44 = func_150ADA20() % 101 + 0x9B;
+                        packet.intensity = func_150ADA20() % 101 + 100;
+                        packet.alpha = func_150ADA20() % 101 + 0x9B;
                         motion.field12 = func_150ADA20() % 5 + 4;
                         motion.field13 = func_150ADA20() % 5 + 4;
                         motion.fieldC = (func_150ADA68() * 506.0f + -703.0f) * 0.001f;

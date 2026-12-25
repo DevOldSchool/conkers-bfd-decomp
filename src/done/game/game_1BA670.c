@@ -199,23 +199,23 @@ typedef struct Game1BA670Effect {
 } Game1BA670Effect;
 
 typedef struct Game1BA670Packet {
-    s8 kind;
-    u8 unk_1;
-    s16 flags;
+    s8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 life;
     u8 unk_6[2];
-    s32 field8;
-    s32 fieldC;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     f32 range[2];
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 unk_46[2];
-    s32 region;
+    s32 visibility;
     u8 unk_4C[0xC];
 } Game1BA670Packet;
 
@@ -415,11 +415,11 @@ void func_1518D6E0(void *arg0) {
                     def = emitter->def;
                     ok = 1;
                     first->next = prev;
-                    packet.field8 = 0;
+                    packet.frame = 0;
                     motion.maxC = def->maxC;
                     motion.minC = def->minC;
                     motion.timerC = 0;
-                    packet.fieldC = (def->maxC + def->minC) * 0.5f;
+                    packet.frameSpeed = (def->maxC + def->minC) * 0.5f;
                     motion.unk_3C.x = def->unk_1C.x;
                     motion.unk_3C.y = def->unk_1C.y;
                     motion.unk_3C.z = def->unk_1C.z;
@@ -440,9 +440,9 @@ void func_1518D6E0(void *arg0) {
                     packet.scale.x = 1.0f;
                     packet.scale.y = 0.0f;
                     packet.scale.z = 1.0f;
-                    packet.mode = 0x40000000;
-                    packet.field44 = 0xFF;
-                    packet.field45 = 0xFF;
+                    packet.flags = 0x40000000;
+                    packet.alpha = 0xFF;
+                    packet.intensity = 0xFF;
                     while (ok && free != 0 && !(state->field_24 < 1.0f) && state->field_28 < emitter->max) {
                         u32 skip = func_150ADA20() % (free + 1);
 
@@ -450,8 +450,8 @@ void func_1518D6E0(void *arg0) {
                             first = prev;
                             prev = prev->next;
                         }
-                        D_8008D620[def->spawner](&packet.kind, &layer, (s8 *)&packet.color[0], (s8 *)&packet.color[1],
-                                                 (s8 *)&packet.color[2], &packet.color[3], &packet.flags);
+                        D_8008D620[def->spawner](&packet.texture, &layer, (s8 *)&packet.color[0], (s8 *)&packet.color[1],
+                                                 (s8 *)&packet.color[2], &packet.color[3], &packet.modes);
                         prev->effect = func_1513D524(&packet, def->kind, def->subKind, 0, def->layer, layer,
                                                      0x58, 0xFF, 0);
                         if (prev->effect != NULL) {
