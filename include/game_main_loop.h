@@ -6,7 +6,7 @@
 /*
  * Globals that the main loop unit, src/done/game/game_45B80.c, uses. That unit
  * cannot include globals.h (see its hoist-externs note), so they are declared
- * here and globals.h includes this header. Ten more stay in the unit itself.
+ * here and globals.h includes this header.
  */
 #ifndef F3DEX_GBI_2
 #define F3DEX_GBI_2
@@ -25,29 +25,40 @@ extern s32 D_80082FA4;
 extern s16 D_80084480;
 extern Mtx D_80089470;
 extern u8 D_800BE575;
+extern u8 D_800BE5E0;
+extern u8 D_800BE614;
+extern u8 D_800BE615;
 extern u8 D_800BE616;
 extern u8 D_800BE619;
 extern u8 D_800BE61A;
 extern s32 D_800BE620;
 extern s32 D_800BE624;
+extern u8 D_800BE630[];
 extern OSContPad **D_800BE728;
 extern u8 D_800BE9A0;
 extern f32 D_800BE9A4;
 extern f32 D_800BE9A8;
 extern s32 D_800BE9AC;
 extern s32 D_800BE9B0;
+extern u8 D_800BE9B4;
 extern f32 D_800BE9B8;
 extern f32 D_800BE9BC;
 extern u8 D_800BE9C0;
 extern u16 *D_800BE9C4;
+extern Gfx *D_800BE9C8[2];
+extern Gfx *D_800BE9CC;
 extern Gfx *D_800BE9D0;
 extern Gfx *D_800BE9D8[2];
 extern s32 D_800BE9E4;
 extern s32 D_800BE9F0;
 extern s32 D_800BEA08;
 extern u8 D_800BEA0C;
+extern OSMesgQueue D_800BEA10;
+extern s16 D_800BEAA8;
 extern u8 D_800BEAC0;
 extern u8 D_800BEAC1;
+extern u8 D_800BEAC2;
+extern u8 *D_800BEB9C;
 extern u8 D_800BEBA0;
 extern s32 D_800BEBA4;
 extern u8 D_800C1060[];

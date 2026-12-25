@@ -15,8 +15,8 @@
 
 /* hoist-externs: leave, with globals.h in view IDO moves this unit's static locals (D_800BE5E8 and
  * others) to lower .bss offsets and .bss shrinks from 0x40 to 0x30 bytes. Its globals come from
- * game_main_loop.h, except the ten that only func_1501878C uses: with fewer than eight declarations
- * here the same static locals move. */
+ * game_main_loop.h, which declares D_800BE5E0 before most of them: with fewer than eight declarations
+ * between that one and the static locals, the same static locals move. */
 
 void func_10001444(void);
 void func_1501A39C(void);
@@ -87,16 +87,6 @@ void func_10011E94(s32);
 s32 func_151F2CDC(void);
 void func_151F2BE8(void);
 void func_151F2C4C(void);
-extern OSMesgQueue D_800BEA10;
-extern s16 D_800BEAA8;
-extern u8 D_800BE615;
-extern u8 D_800BE614;
-extern Gfx *D_800BE9C8[2];
-extern Gfx *D_800BE9CC;
-extern u8 D_800BEAC2;
-extern u8 D_800BE630[];
-extern u8 *D_800BEB9C;
-extern u8 D_800BE9B4;
 
 s32 func_1501878C(void) {
     s16 *message;

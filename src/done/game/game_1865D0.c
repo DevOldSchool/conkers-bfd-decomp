@@ -697,7 +697,8 @@ typedef struct Game1865D0A974Locals {
 void *func_151A8B20(void *, s16, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_1515A974(void *arg0, s32 arg1) {
+/* An entry of D_8008F984: func_151A9060 calls it with the trigger zone and the number of the entry. */
+void func_1515A974(struct178 *arg0, s32 arg1) {
     typedef struct { u8 bytes[4]; } Byte4;
     typedef struct { s32 words[10]; } Copy40;
     Game1865D0A974Descriptor descriptor;
@@ -706,7 +707,7 @@ void func_1515A974(void *arg0, s32 arg1) {
     Game1865D0A974Payload payload;
     u8 temp_v1;
 
-    temp_v1 = *(u8 *)((u8 *)arg0 + 0x1F);
+    temp_v1 = arg0->unk_1C.ub[3];
     if (temp_v1 > 0) {
         return;
     }

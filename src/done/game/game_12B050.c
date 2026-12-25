@@ -8,7 +8,7 @@
  */
 
 void *func_1513EDE4(void *, s16);
-void func_150FDC2C(u8 *);
+void func_150FDC2C(BeamEffect *);
 
 typedef struct Game12B050Cleanup {
     u8 pad0[0x14];
@@ -36,11 +36,11 @@ void *func_150FDBA0(BeamEffect *arg0, s16 arg1) {
 }
 void func_100111C8(u16);
 
-void func_150FDC2C(u8 *arg0) {
-    Game12B050Cleanup *state = (Game12B050Cleanup *)(arg0 + 0x110);
+void func_150FDC2C(BeamEffect *arg0) {
+    Game12B050Cleanup *state = (Game12B050Cleanup *)(arg0 + 1);
 
-    if (*(s32 *)(arg0 + 0x134) != 0) {
-        func_1516972C(*(void **)(arg0 + 0x134));
+    if (state->unk_24 != NULL) {
+        func_1516972C(state->unk_24);
     }
     if (state->resource != NULL) {
         func_1516972C(state->resource);
