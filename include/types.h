@@ -67,6 +67,8 @@ typedef struct {
     u8  unk3D;
 } struct102;
 
+/* Members named in snake_case have the labels of the debug ROM's inspector,
+ * docs/evidence/names/README.md. */
 typedef struct {
     u8  pad0[0x4];
     s32 unk_4;
@@ -77,18 +79,18 @@ typedef struct {
     u16 unkE;
     u16 unk_10;  // angle, added to the heading while unk_46 is above 0; the writers store a signed swing
     /* 0x12 */ s16 aimYawOffset;  // the actor aims along facingAngle minus this; 65536 per turn, limited to +-0x2328
-    u8  unk14;
+    u8  pssd_waist_wobble;
     u8  pad15;
     u8  unk16;
     u8  unk_17;
     s16 unk_18;
     u8  unk_1A;
     u8  pad1B;
-    f32 unk_1C;  // rise per time step near the water surface, func_1504B0FC
+    f32 water_up;  // rise per time step near the water surface, func_1504B0FC
     u8  pad20;
     u8  unk_21;
     u8  pad22;
-    s8  unk_23;
+    s8  door_walkf_time;
     s16 unk24;
     u8  unk26;
     u8  unk27;
@@ -101,7 +103,7 @@ typedef struct {
     u8  unk36;
     u8  unk_37;
     s32 unk38;
-    u8  unk_3C;
+    u8  turn;
     u8  pad3D[0x7];
     s8  unk44;
     u8  pad45;
@@ -131,12 +133,12 @@ typedef struct {
     s16 unk_6E;
     s16 unk_70;
     u16 unk_72;  // counted down by func_1506045C
-    u8  unk_74;
+    u8  context_a;
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
     u8  pad76[0x2];
     /* 0x78 */ u8  currentAction;  // number of the action in progress, 0 for none; numbered as availableAction without 0x80, already 0 while the end animation plays
     u8  pad79;
-    u8  unk_7A;
+    u8  cont_zone_ind;
     u8  unk_7B;
     u8  unk_7C;  // action used when availableAction is 0
     /* 0x7D */  u8  matrix_physics; //unk7D;
@@ -206,8 +208,8 @@ typedef struct {
     f32 unk_18C;
     /* 0x190 */ s32 viewZoomAction;  // the action that viewZoomX was chosen for
     /* 0x194 */ u8  resetViewAngles;  // 1 makes the next first person view start from the actor's yaw
-    s8  unk195;  // counts down from 0x1E
-    s8  unk_196;  // index of the actor whose line met this one, set by func_150636A4
+    s8  being_sniped;  // counts down from 0x1E
+    s8  being_s_char;  // index of the actor whose line met this one, set by func_150636A4
     /* 0x197 */ u8  firstPersonView;  // 0 off, 2 on
     u8  unk198;
     u8  pad199;
@@ -221,9 +223,9 @@ typedef struct {
     u8  pad1A8;  // game ticks that func_1504C8BC has kept back
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
-    u8  unk_1AC;
+    u8  on_fire;
     u8  pad1AD;
-    s8  unk_1AE;
+    s8  ammo_count;
     s8  unk_1AF;
     s8  unk_1B0;
     u8  unk_1B1;
@@ -326,6 +328,8 @@ struct struct216 {
     u8 unk4;
 };
 
+/* Members named in snake_case have the labels of the debug ROM's inspector,
+ * docs/evidence/names/README.md. */
 struct struct127 {
     /* 0x00 */  s32 interaction_state;
     /* 0x04 */  u8  id; // bank-01 model index; not an actor-instance ID
@@ -645,8 +649,8 @@ struct struct127 {
     s32 unk25C;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
     void *unk_264;  // world vertices of the actor's collision triangles, NULL for none; func_1502F948 copies the joint matrices only when there are some
-    void *unk_268;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (func_150A4B04)
-    void *unk_26C;  // two s16 for each of those triangles: lowest y, highest y (func_150A4B04)
+    void *hit_box_array;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (func_150A4B04)
+    void *hit_ylimit_array;  // two s16 for each of those triangles: lowest y, highest y (func_150A4B04)
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
     /* 0x274 */ u8  platformIndexPlusOne;  // actor this one stands on, 0 if none
     /* 0x275 */ u8  touchedIndexPlusOne;  // last actor whose triangles the collision check met, 0 if none

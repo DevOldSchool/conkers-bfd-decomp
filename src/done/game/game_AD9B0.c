@@ -27,14 +27,14 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
         }
         if (arg2 == 0) {
             temp_v0 = ((struct127 *)arg0)->extension;
-            if (!(temp_v0->unk_74 & 0x80)) {
-                temp_v0->unk_74 = arg3;
+            if (!(temp_v0->context_a & 0x80)) {
+                temp_v0->context_a = arg3;
             }
         } else {
             temp_v0 = ((struct127 *)arg0)->extension;
             if (!(temp_v0->availableAction & 0x80)) {
                 temp_v0->availableAction = arg3;
-                ((struct127 *)arg0)->extension->unk_7A = arg1 - D_800D3098;
+                ((struct127 *)arg0)->extension->cont_zone_ind = arg1 - D_800D3098;
             }
         }
     }
@@ -45,7 +45,7 @@ void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg2 |= 0x80;
     }
     if (arg1 == 0) {
-        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk_74 = arg2;
+        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->context_a = arg2;
         return;
     }
     (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;

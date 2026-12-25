@@ -58,7 +58,7 @@ void func_150D7790(struct127 *arg0, s32 arg1) {
 
     /* Keep field reads inline: named pointer/value locals change IDO stack layout. */
     variant = 0;
-    if (arg0->extension != 0 && arg0->extension->unk_1AE <= 0) {
+    if (arg0->extension != 0 && arg0->extension->ammo_count <= 0) {
         return;
     }
     switch (arg1) {
@@ -66,7 +66,7 @@ void func_150D7790(struct127 *arg0, s32 arg1) {
     case 0x31:
         if (arg0->extension != 0) {
             arg0->extension->unk_12C = 0x78;
-            arg0->extension->unk_1AE -= 1;
+            arg0->extension->ammo_count -= 1;
             func_10010154(0x628, arg0, 0x7FFF, 0x1F4, 0x3E8);
         }
         return;
@@ -93,7 +93,7 @@ void func_150D7790(struct127 *arg0, s32 arg1) {
         }
     }
     if (arg0->extension != 0) {
-        arg0->extension->unk_1AE -= 1;
+        arg0->extension->ammo_count -= 1;
     }
 }
 typedef struct Game104AE0State {

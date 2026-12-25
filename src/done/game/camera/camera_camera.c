@@ -226,7 +226,7 @@ void func_1512317C(struct108 *arg0) {
         special != 0 || func_15125490(arg0) != 0 ||
         (target = arg0->actor)->health == 0 ||
         (((other = arg0->unk3D4)->unk4E & 0xF) == 1 && target->xz_velocity > 15.0f) ||
-        other->unk_1AC != 0;
+        other->on_fire != 0;
     if ((arg0->controller->button & 0x10) && blocked == 0) {
         if ((arg0->pressedButtons & 0x10) &&
             func_15123934(arg0, 0x100, 4, arg0->angleOffsetPreset, 1) != 0) {
@@ -1158,7 +1158,7 @@ void func_15125924(struct108 *arg0) {
     target = arg0->unk3D4;
     if (target != 0) {
         type = target->unk4E;
-        value = (s32)target->unk_1C;
+        value = (s32)target->water_up;
     } else {
         value = 0;
         type = 0;
@@ -1313,7 +1313,7 @@ void func_15125DB4(struct108 *arg0) {
         arg0->pressedButtons &= ~0x1F;
         arg0->controller->button &= ~0x1F;
     }
-    if (arg0->unk3D4->matrix_physics != 0 || arg0->unk3D4->unk_1AC != 0 || arg0->unk3D4->unk27 != 0) {
+    if (arg0->unk3D4->matrix_physics != 0 || arg0->unk3D4->on_fire != 0 || arg0->unk3D4->unk27 != 0) {
         arg0->pressedButtons &= ~0x10;
         arg0->controller->button &= ~0x10;
     }
@@ -1548,7 +1548,7 @@ s32 func_15126378(struct108 *arg0) {
                       arg0->unk5F0 & 0x10);
         ratio = arg0->fovOffsetX / min_zoom;
         ratio = (ratio < 0.0f) ? 0.0f : ((ratio > 1.0f) ? 1.0f : ratio);
-        if (!(buttons & 0x10) || mode == 0 || state->unk_1AC != 0 ||
+        if (!(buttons & 0x10) || mode == 0 || state->on_fire != 0 ||
             (arg0->actor->health == 0 && mode != 0x29) ||
             (arg0->actor->stunned != 0 && arg0->actor->parentIndexPlusOne == 0 && (s32)arg0->actor->heightAboveGround != 0 && mode != 0x1F &&
              mode != 0x29)) {

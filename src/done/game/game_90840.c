@@ -182,8 +182,8 @@ void func_150636A4(struct127 *arg0) {
     if (temp_v0 != NULL) {
         temp_a1 = temp_v0->extension;
         if (temp_v0->extension != NULL) {
-            temp_a1->unk195 = 0x1E;
-            temp_v0->extension->unk_196 = arg0 - D_800CC2D0;
+            temp_a1->being_sniped = 0x1E;
+            temp_v0->extension->being_s_char = arg0 - D_800CC2D0;
         }
     }
 }
@@ -946,7 +946,7 @@ s32 func_15064B94(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
         }
     } else if (inner->currentAction == 0x3B) {
         if (arg0->animationId.uh != 0x222 && arg0->animationId.uh != 0x236) {
-            if (arg0->unk44 >= 1.0f || inner->unk_23 > 0) {
+            if (arg0->unk44 >= 1.0f || inner->door_walkf_time > 0) {
                 anim = 0x223;
                 arg0->speedPercent = 0x37;
                 if (arg0->unk44 >= 20.0f) {
@@ -1137,7 +1137,7 @@ s32 func_15064B94(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
             }
         }
     } else if ((inner->unk_32 & 2) && arg0->unk44 >= 1.0f) {
-        inner->unk_3C = 0x1C;
+        inner->turn = 0x1C;
         arg0->speedPercent = 0xF;
         speed = arg4 / 5.0f + 0.3f;
         blend = 8.0f;
