@@ -951,9 +951,9 @@ receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)
 
-Raw means ROM-backed storage, not necessarily unidentified content. Exhausting
-these reviewed contracts does not prove that all remaining flat payloads are
-non-textures. Broader coverage needs new complete format/consumer evidence.
+No flat payload is left without a source. That a resource is selected does not mean that its
+picture is known: 2647 is unidentified, five are empty slots, and the
+[row pitch record](us_texture_row_pitch.md) names the forms that are inferred.
 
 ## Historical passing checkpoint
 

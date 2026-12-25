@@ -154,9 +154,9 @@ was inflated.
 | 1586 | 59 | RGBA16, width open | 16 uniform 32-byte blocks stepping by at most one per 5-bit field; widths 4, 8 and 16 give the same picture | not reviewed separately |
 | 1759 | 240 | 4-bit 64x62; I4 or IA4 | edge test 74 of 74; pitch 50 of 50; three nested regions of nibbles F, E, D fit both formats | still unknown |
 | 890 | 426 | RGBA16 32x32, 5 levels | see below | see below |
-| 3811 | 53 | CI8, geometry open | TLUT byte-identical to proven 3436 and 3264; seven chain tables fit 1,216 bytes and none regenerates | still unknown |
+| 3811 | 53 | CI8, geometry open | TLUT byte-identical to proven 3436 and 3264; seven chain tables fit 1,216 bytes and none regenerates | still unknown. Since 2026-12-25 counted [in an inferred form](us_texture_row_pitch.md#3811-ci8-32x16-with-four-levels-inferred) |
 | 2687 | 915 | partly CI8 32x32 x5 | bytes 0-1391 fit the chain exactly; bytes 1392-1519 are unexplained; the rest is zero | still unknown. Since 2026-12-25 the 128 bytes are [explained](#flat-2687-has-a-layout-from-the-ects-build-915-bytes) |
-| 2647 | 24 | none | three non-zero bytes in 1,024 | still unknown |
+| 2647 | 24 | none | three non-zero bytes in 1,024 | still unknown; since 2026-12-25 counted [as unidentified](us_texture_row_pitch.md#2647-an-unidentified-resource-fourth-ruling-of-2026-12-25) |
 
 The map's phrase "the rows do not measure one width" overstates 1706, 2951 and 4679:
 each measures its claimed width as the clear best and only misses the 2^-10 limit, which

@@ -28,7 +28,7 @@ before the first). The group tables below show the state before the ruling of 20
 Its six items (5,537 bytes), the six groups of the
 [ruling of 2026-12-24](#ruling-of-2026-12-24-maintainer) (24,846 bytes), animation
 clip 83/18 (736 bytes, second ruling), flat 1692 (466 bytes), the nine items of the
-second ruling of 2026-12-25 (1,489 bytes) flats 3811 and 3312 (81 bytes) and flat 2647 (24) are rebuilt since. A range that a ruling credited keeps the label that describes it in the JSON
+second ruling of 2026-12-25 (1,489 bytes), flats 3811 and 3312 (81 bytes) and flat 2647 (24) are rebuilt since. A range that a ruling credited keeps the label that describes it in the JSON
 only as history: there it is labelled rebuilt and names its ruling.
 
 Corrections of 2026-12-24 are marked in the tables. An independent check found that
