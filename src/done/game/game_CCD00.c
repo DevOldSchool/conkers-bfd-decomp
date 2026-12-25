@@ -39,7 +39,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node2 == NULL) {
             return 0;
         }
-        node2->key |= 0x8000;
+        node2->key |= PURGE_BIT_MASK;
         return 1;
     }
     case 1:
@@ -56,7 +56,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node3 == NULL) {
             return 0;
         }
-        node3->key |= 0x8000;
+        node3->key |= PURGE_BIT_MASK;
         if (arg0 == D_800D2E48) {
             func_150AE280();
             return 0;
@@ -67,12 +67,12 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node5 == NULL) {
             return 0;
         }
-        func_100226F0((u8 *)node5 + node5->dataOffset, node5->dataSize);
+        func_100226F0((u8 *)node5 + node5->BssOffset, node5->BSSSize);
         return 0;
     case 4:
         node4 = func_1509B704((s16)arg0);
         if (node4 != NULL) {
-            node4->key |= 0x4000;
+            node4->key |= INIT_BIT_MASK;
             return 1;
         }
         break;
@@ -110,7 +110,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node11 == NULL) {
             return 0;
         }
-        node11->key |= 0x8000;
+        node11->key |= PURGE_BIT_MASK;
         func_151E53E8(0);
         func_150AE280();
         return 0;
@@ -258,7 +258,7 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
         EventScript *node = func_1509B704(arg0);
 
         if (node != NULL) {
-            return (node->key & 0x2000) == 0;
+            return (node->key & SUSPEND_BETWEEN_SECTIONS) == 0;
         } else {
             return 0;
         }

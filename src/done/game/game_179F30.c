@@ -877,7 +877,7 @@ void func_1514DE44(s32 arg0) {
 }
 
 void func_1514DE50(void *arg0) {
-    if (D_800D2E4C[0x11] & 8) {
+    if (D_800D2E4C[D_TASKS_BUNKER_PADLOCK >> 3] & (1 << (D_TASKS_BUNKER_PADLOCK & 7))) {
         func_1514DCAC(arg0);
     }
 }

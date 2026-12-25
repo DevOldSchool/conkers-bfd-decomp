@@ -66,7 +66,7 @@ s32 func_151BE850(Vec3f *arg0, f32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
     if (arg4 >= 3) {
         return 0;
     }
-    if ((D_800D2E4C[0x19] & 4) || arg4 == 2) {
+    if ((D_800D2E4C[D_TASKS_FIRST_DEATH >> 3] & (1 << (D_TASKS_FIRST_DEATH & 7))) || arg4 == 2) {
         Game1EBD00Packet packet;
         Game1EBD00Trail trail;
         Game1EBD00Shades shades;

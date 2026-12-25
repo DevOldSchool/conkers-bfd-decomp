@@ -5,6 +5,7 @@
 #include "game_objects.h"
 #include "game_effects.h"
 #include "game_main_loop.h"
+#include "task_ids.h"
 #include "main_vi.h"
 #include "main_sched.h"
 #include "game_157840.h"

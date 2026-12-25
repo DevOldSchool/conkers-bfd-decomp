@@ -146,8 +146,8 @@ void func_150B2340(struct108 *arg0) {
     first = func_1509BE40(0, 0x2007, 0xB7);
     sp24 = func_1509BE40(0, first | 0x2000, 0xBC);
     sp20 = func_1509BE40(0, 0x2000, 0xBB);
-    if (func_1509BE40(0, 0x5043, 0x1A) != 0) {
-        if (func_1509BE40(0, 0x5045, 0x1A) != 0) {
+    if (func_1509BE40(0, 0x5000 | D_TASKS_TERMINATOR_HAYSTACK_2, 0x1A) != 0) {
+        if (func_1509BE40(0, 0x5000 | D_TASKS_SNOBBY_CATFISH, 0x1A) != 0) {
             state->unk84 |= 0x4000;
         }
         state->unk84 |= 0x400000;

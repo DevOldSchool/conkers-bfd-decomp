@@ -805,7 +805,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
     s32 showValue;
     static s8 D_800900B8 = 0;
 
-    showTimer = (D_800D2E4C[0x19] & 4) != 0 || D_8008FDA8 < 0;
+    showTimer = (D_800D2E4C[D_TASKS_FIRST_DEATH >> 3] & (1 << (D_TASKS_FIRST_DEATH & 7))) != 0 || D_8008FDA8 < 0;
     if (D_800BE616 != 0 && D_800BEAC0 == 0 && D_800BEAC1 == 0) {
         if (func_151E564C() == 0 || D_8008FDD4->rules == 1) {
             arg0 = func_151E89A0(arg0, 0, 0xFF);
@@ -876,7 +876,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         if (value == 0x7D00) {
             value = 1000000;
         }
-        if (func_1509BE40(0, 0x5082, 0x1A) != 0 && func_1509BE40(0, 0x5083, 0x1A) == 0) {
+        if (func_1509BE40(0, 0x5000 | D_TASKS_UGGA_LAVA_RACE_START, 0x1A) != 0 && func_1509BE40(0, 0x5000 | D_TASKS_UGGA_LAVA_RACE, 0x1A) == 0) {
             Game215960Progress *progress;
             s32 stage;
 

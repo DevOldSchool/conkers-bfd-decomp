@@ -801,7 +801,7 @@ void func_1501E81C(s32 arg0, s32 arg1) {
 
             D_800C35EA[arg1] = 2;
             mode = D_800C35C3;
-            if (D_800C35C3 == 0x25) {
+            if (D_800C35C3 == D_BACKGROUNDS_GENERIC_CUTSCENES) {
                 previousMode = D_800BE9F0;
                 D_800BE9F0 = D_BACKGROUNDS_GENERIC_CUTSCENES;
                 // RULE-EXCEPTION: same-value store, the reference copies 0x25 into $a0 at 0x1501E980 (move a0,t0); without it scores 200
@@ -809,7 +809,7 @@ void func_1501E81C(s32 arg0, s32 arg1) {
             }
             D_800C3671 = 0;
             func_1501D348(mode, D_800C35C2 - 1, arg1, D_800C3C90, D_800C3C94);
-            if (D_800C35C3 == 0x25) {
+            if (D_800C35C3 == D_BACKGROUNDS_GENERIC_CUTSCENES) {
                 D_800BE9F0 = previousMode;
             }
             return;

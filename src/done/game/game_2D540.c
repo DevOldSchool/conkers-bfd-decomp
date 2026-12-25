@@ -46,7 +46,7 @@ void func_150000B0(void) {
     D_80041F04 = 0;
     D_80041F08 = 0;
     D_80041F0C = 0;
-    if (config.tracks[0].id == 1 && (D_800D2E4C[4] & 0x80)) {
+    if (config.tracks[0].id == 1 && (D_800D2E4C[D_TASKS_ROLL_AND_RAT >> 3] & (1 << (D_TASKS_ROLL_AND_RAT & 7)))) {
         config.tracks[0].id = 0x46;
         config.tracks[0].fade = 0x10;
     }

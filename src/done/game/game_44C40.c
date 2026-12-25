@@ -42,7 +42,7 @@ void func_15017868(void) {
     if ((s32) D_800D2F3C > 0) {
         do {
             node = func_1509B704(*(s16 *) ((u8 *) D_800D2F40 + offset));
-            if ((node != 0) && (node->key & 0x1000)) {
+            if ((node != 0) && (node->key & PURGE_BETWEEN_SECTIONS)) {
                 node->scene = D_800BE9F0;
             }
             index += 1;

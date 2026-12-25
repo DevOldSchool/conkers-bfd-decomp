@@ -49,7 +49,7 @@ void func_1500E5C0(void) {
     D_80088B40 = 0;
 }
 void func_1500E70C(s32 arg0) {
-    if (arg0 == 0x2B) {
+    if (arg0 == D_BACKGROUNDS_WMP_BEACH) {
         func_15011C70();
     }
 }

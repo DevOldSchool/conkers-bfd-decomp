@@ -276,7 +276,7 @@ void func_15000AD0(s32 arg0) {
     } else if (mode == 1) {
         func_15111858();
     }
-    if (D_800D2E4C[0x14] & 1) {
+    if (D_800D2E4C[D_TASKS_HARBOUR_RETURN >> 3] & (1 << (D_TASKS_HARBOUR_RETURN & 7))) {
         D_800DBEAC = 1;
     } else {
         D_800DBEAC = 0;
@@ -971,7 +971,7 @@ s32 func_150028BC(s32 arg0) {
 }
 
 void func_15002F40(s32 arg0) {
-    if ((arg0 == 0x32) || (arg0 == 0x33)) {
+    if ((arg0 == D_BACKGROUNDS_W1_VOLCANO_RACE) || (arg0 == D_BACKGROUNDS_WMP_VOLCANO_RACE)) {
         D_800DBE64 = 150.0f;
         return;
     }

@@ -8,7 +8,7 @@
  */
 
 void func_150175E0(void) {
-    if ((D_800BE616 == 0) && !(D_800D2E4C[0x18] & 1)) {
+    if ((D_800BE616 == 0) && !(D_800D2E4C[D_TASKS_THE_TABLE_PROBLEM >> 3] & (1 << (D_TASKS_THE_TABLE_PROBLEM & 7)))) {
         D_800D2457 = D_800D2456 = 3;
         return;
     }

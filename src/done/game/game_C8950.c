@@ -38,7 +38,7 @@ void *func_1509B570(s32 arg0) {
 
     node = func_1509B704((s16)arg0);
     if (node != NULL) {
-        return (u8 *)node + node->dataOffset;
+        return (u8 *)node + node->BssOffset;
     }
     return NULL;
 }
@@ -62,12 +62,12 @@ EventScript *func_1509B5AC(s32 arg0, s32 arg1) {
             func_150ADAF0(&node->key, 0);
             D_8003C8E0 = 0;
         }
-        if ((arg1 == 0) || (node->key & 0x400)) {
-            node->key |= 0x4000;
+        if ((arg1 == 0) || (node->key & RUN_INIT_ONCE_ONLY)) {
+            node->key |= INIT_BIT_MASK;
         }
     } else if (arg1 != 0) {
-        if ((node->key & 0x1000) && !(node->key & 0x800)) {
-            func_100226F0((u8 *)node + node->dataOffset, node->dataSize);
+        if ((node->key & PURGE_BETWEEN_SECTIONS) && !(node->key & DO_NOT_CLEAR_BSS)) {
+            func_100226F0((u8 *)node + node->BssOffset, node->BSSSize);
         }
     }
     return node;
@@ -180,8 +180,8 @@ void *func_1509B950(void *arg) {
     s32 align;
 
     align = 8 - (((s32)arg0 + arg0->size) & 7);
-    arg0->dataOffset = arg0->size + align;
-    arg0->size = arg0->dataOffset + arg0->dataSize;
+    arg0->BssOffset = arg0->size + align;
+    arg0->size = arg0->BssOffset + arg0->BSSSize;
     arg0->size = (arg0->size - (((s32)arg0 + arg0->size) & 7)) + 8;
     new = func_10003C40(arg0->size, 0xFF, 2, 0);
     if (new == NULL) {
@@ -189,7 +189,7 @@ void *func_1509B950(void *arg) {
         }
     }
     func_10023A10(arg0, new, arg0->size);
-    func_100226F0((u8 *)new + new->dataOffset, new->dataSize);
+    func_100226F0((u8 *)new + new->BssOffset, new->BSSSize);
     func_10004074((s32)arg0);
     return new;
 }
@@ -222,8 +222,8 @@ void func_1509BA04(s32 arg0) {
             if ((*(index + D_800D2E4C) & mask) && arg0 == 0) {
                 func_1509B764(node);
                 D_800D2E70[key] = 3;
-            } else if (arg0 != 0 || (original & 0x8000) ||
-                       ((original & 0x1000) && D_800BE9F0 != node->scene)) {
+            } else if (arg0 != 0 || (original & PURGE_BIT_MASK) ||
+                       ((original & PURGE_BETWEEN_SECTIONS) && D_800BE9F0 != node->scene)) {
                 D_8003C8E0 = 0x06000001;
                 func_150ADAF0(&node->key, 3);
                 D_8003C8E0 = 0;
@@ -263,7 +263,7 @@ void func_1509BBA0(s32 mode) {
             key = node->key & 0x3FF;
             D_800D2E48 = key;
             flags = node->key;
-            marked = flags & 0x8000;
+            marked = flags & PURGE_BIT_MASK;
             if (marked != 0) {
                 node = node->next;
                 goto loop_tail;
@@ -274,23 +274,23 @@ void func_1509BBA0(s32 mode) {
                     func_150ADAF0(&node->key, 4);
                     D_8003C8E0 = 0;
                     D_800D2E70[key] = 3;
-                    node->key |= 0x8000;
+                    node->key |= PURGE_BIT_MASK;
                     node = node->next;
                     goto loop_tail;
                 }
             } else if (!(D_800D2E4C[key >> 3] & (1 << (key & 7)))) {
-                if (flags & 0x4000) {
+                if (flags & INIT_BIT_MASK) {
                     D_8003C8E0 = 0x06000003;
                     func_150ADAF0(&node->key, 1);
                     D_8003C8E0 = 0;
-                    marked = (flags = node->key &= 0xBFFF) & 0x8000;
+                    marked = (flags = node->key &= 0xBFFF) & PURGE_BIT_MASK;
                 }
                 if (marked != 0) {
                     node = node->next;
                     goto loop_tail;
                 }
-                if (!(flags & 0x2000) || (D_800BE9F0 == node->scene)) {
-                    if (mode == 2 || ((mode == 1) && !(flags & 0x400))) {
+                if (!(flags & SUSPEND_BETWEEN_SECTIONS) || (D_800BE9F0 == node->scene)) {
+                    if (mode == 2 || ((mode == 1) && !(flags & RUN_INIT_ONCE_ONLY))) {
                         D_8003C8E0 = 0x06000004;
                         func_150ADAF0(&node->key, mode);
                         D_8003C8E0 = 0;
@@ -411,7 +411,7 @@ s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_1509C228(void) {
     if ((D_800D2E68 & 8) ||
-        (D_800D2E4C[0xF] & 1)) {
+        (D_800D2E4C[D_TASKS_LEAVE_POO_CABIN >> 3] & (1 << (D_TASKS_LEAVE_POO_CABIN & 7)))) {
         func_1509BFB0(2, 0x2000, 0x36, 0, 1);
         return;
     }
@@ -436,5 +436,5 @@ void func_1509C3A0(void) {
     }
 }
 s32 func_1509C414(s32 arg0) {
-    return ((D_800D2E4C[3] & 1) << 0xA) + arg0 + 0x1400;
+    return ((D_800D2E4C[D_TASKS_GAS_MASK >> 3] & (1 << (D_TASKS_GAS_MASK & 7))) << 0xA) + arg0 + 0x1400;
 }

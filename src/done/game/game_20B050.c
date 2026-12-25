@@ -13,7 +13,7 @@ void func_1000F1A8(void);
 
 void func_151DDBA0(void) {
     D_800D2E40 = 0;
-    func_1501C730(6, 0x1D, 0, 0, 1);
+    func_1501C730(6, D_BACKGROUNDS_FRONTEND, 0, 0, 1);
     D_800E0B94 = 3;
     D_8008FDA4 = 0;
     D_800BEAC1 = 0;

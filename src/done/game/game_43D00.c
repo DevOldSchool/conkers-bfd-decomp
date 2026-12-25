@@ -65,14 +65,14 @@ void func_150169A0(s32 arg0) {
 
     func_15004F30();
     switch (arg0) {
-    case 0x1A:
-    case 0x24:
-    case 0x2B:
-    case 0x2D:
-    case 0x30:
-    case 0x33:
-    case 0x34:
-    case 0x3F:
+    case D_BACKGROUNDS_WMP_HEIST:
+    case D_BACKGROUNDS_WMP_TANK:
+    case D_BACKGROUNDS_WMP_BEACH:
+    case D_BACKGROUNDS_WMP_MAIN_WAR:
+    case D_BACKGROUNDS_WMP_BEACH_WAR:
+    case D_BACKGROUNDS_WMP_VOLCANO_RACE:
+    case D_BACKGROUNDS_WMP_TUNNELS:
+    case D_BACKGROUNDS_WMP_RAPTOR:
         start = (s32)D_1A34E0;
         end = (s32)D_1A37E0;
         break;

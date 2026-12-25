@@ -63,7 +63,7 @@ void func_1500E470(s32 arg0) {
     func_151872B0(arg0);
     func_15178EB0();
     func_15012FE0();
-    temp_v0 = (D_800D2E4C[4] & 0x80) == 0;
+    temp_v0 = (D_800D2E4C[D_TASKS_ROLL_AND_RAT >> 3] & (1 << (D_TASKS_ROLL_AND_RAT & 7))) == 0;
     func_151645C4(temp_v0);
 }
 

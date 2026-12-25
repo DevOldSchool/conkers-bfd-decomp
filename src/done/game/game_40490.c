@@ -446,7 +446,7 @@ s32 func_15013C38(struct178 *state) {
 
     index = state->unk_18.w;
     state->flags |= 4;
-    if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR)) {
+    if ((D_800D2E4C[D_TASKS_BEACH_ASSAULT >> 3] & (1 << (D_TASKS_BEACH_ASSAULT & 7))) && (D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR)) {
         return 1;
     }
     if ((D_800C35EA[0] == 1) &&
@@ -700,7 +700,7 @@ s32 func_150142EC(struct178 *arg0) {
     if (D_80082FA0 >= 2) {
         return 1;
     }
-    if ((D_800D2E4C[0x11] & 4) && (D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR)) {
+    if ((D_800D2E4C[D_TASKS_BEACH_ASSAULT >> 3] & (1 << (D_TASKS_BEACH_ASSAULT & 7))) && (D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR)) {
         return 1;
     }
     low0 = (f32)(arg0->unk_1C.w & 0xFFFF) * 0.001f;
