@@ -6633,27 +6633,7 @@
       },
       {
         "address": "0x800AAA90",
-        "section": ".rodata.1f2730_0",
-        "owner": {
-          "sources": [
-            "src/game/game_1F2730.c",
-            "src/done/game/game_1F2730.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800AAAB4",
-        "section": ".rodata.1f2730_24",
-        "owner": {
-          "sources": [
-            "src/game/game_1F2730.c",
-            "src/done/game/game_1F2730.c"
-          ]
-        }
-      },
-      {
-        "address": "0x800AAADC",
-        "section": ".rodata.1f2730_48",
+        "section": ".rodata",
         "owner": {
           "sources": [
             "src/game/game_1F2730.c",

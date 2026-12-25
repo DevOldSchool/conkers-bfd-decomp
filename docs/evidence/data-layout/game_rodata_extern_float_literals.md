@@ -374,9 +374,8 @@ literals of their only reader `func_151E4EE8` on 2026-12-24, between the pool of
 `game_1F2730`'s eight extern words became literals on 2026-12-24: `0x800AAABC`-`0x800AAACC` (`1001.0f`, `0.01f`,
 `0.1f`, `359.0f`) of `func_151C5588` and `0x800AAAF0`-`0x800AAB00` (`0.703f` of `func_151C5F44`; `-0.208f`,
 `0.085f`, `0.970632f` of `func_151C61A0`). Each group stands where its function's literals fall in function order,
-and the three functions' code is unchanged. The unit keeps a split layout, now three ranges, because the word
-`0x800AAAD8`, which no code reads, still divides its literals
-([placements](game_rodata_literal_sub_pools.md)).
+and the three functions' code is unchanged. The unit is one piece of `.rodata` since 2026-12-25, when the unread
+word `0x800AAAD8` between its literals got its source form ([record](game_rodata_literal_sub_pools.md)).
 
 `game_11D830`'s 36 extern words became literals on 2026-12-24: `0x800A1838`-`0x800A1854` (`func_150F03F8`),
 `0x800A1858`-`0x800A1878` (`func_150F0A24`, `func_150F0BEC`, `func_150F0E48`), `0x800A1898`-`0x800A18B8`

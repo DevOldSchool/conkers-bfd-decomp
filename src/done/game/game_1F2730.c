@@ -161,18 +161,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     Vec3f forward;
     Vec3f right;
     Vec3f up;
-    s32 j;
-    f32 sinv;
-    f32 cosv;
-    Vec3f offset;
-    s16 i;
     f32 dist;
-    Vec3f velocity;
-    SpriteEffect *result;
-    Game1F2730Spawn577C packet;
-    f32 value;
-    s32 k;
-    s32 bits;
 
     if (func_15137C64(handle, &origin, &forward, &right, &up, arg0, arg1, arg2) == 0) {
         return;
@@ -180,6 +169,13 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     func_151DC034(handle, func_150ADA68() * 24.0f + 168.0f, func_150ADA20() % 101U + 0x9B,
                   (func_150ADA20() & 7) + 0xF, 1, arg6, arg7);
     if (arg4 != 0) {
+        /* These stand in the block, not above it: with them the compiler writes the unread 0.1f
+         * at 0x800AAAD8. Evidence: docs/evidence/data-layout/game_rodata_literal_sub_pools.md */
+        f32 sinv;
+        f32 cosv;
+        Vec3f offset;
+        s16 i;
+
         i = func_150ADA20() % 3U + 5;
         while (i != 0) {
             dist = (func_150ADA68() * 33.0f + 60.0f) * 0.1f;
@@ -194,6 +190,9 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         }
     }
     if (arg3 != 0) {
+        s32 j;
+        Vec3f velocity;
+
         for (j = func_150ADA20() % 6U + 5; j != 0; j--) {
             dist = (func_150ADA68() * 150.0f + 200.0f) * 0.1f;
             velocity.x = forward.x * dist;
@@ -205,6 +204,12 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         }
     }
     if (arg5 != 0) {
+        s32 k;
+        Game1F2730Spawn577C packet;
+        f32 value;
+        SpriteEffect *result;
+        s32 bits;
+
         k = func_150ADA20() % 7U + 3;
         value = 0.950865f;
         packet.field1D = 0x6C;

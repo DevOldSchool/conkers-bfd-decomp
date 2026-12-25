@@ -183,9 +183,6 @@ ROM SHA1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`, game-data base
 | game_127060 | 0x70 | 0x64 | 0x800A1D60 | pool (func_150F9BB0, func_150FA1B8, func_150FA520, func_150FAAEC, func_150FB188) | 25 words ([record](game_127060_float_constants.md)); the unit's whole literal pool, unchanged |
 | game_10D7B0 | 0x0 | 0x30 | 0x800A0F70 | named `const` objects | two tables of two points, defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
 | game_10D7B0 | 0x30 | 0x24 | 0x800A0FB4 | pool (func_150E0348, func_150E03F8, func_150E05F8) | 9 words ([record](game_10d7b0_float_constants.md)); the unit's whole literal pool |
-| game_1F2730 | 0x0 | 0x24 | 0x800AAA90 | named `const` objects | tables defined in the unit on 2026-12-24 ([rows](game_rodata_tables.md)) |
-| game_1F2730 | 0x24 | 0x24 | 0x800AAAB4 | pools (func_151C5280, func_151C5588, func_151C577C) | `3A83126F 3B5A740E` (0.001, 0.0033333334; round-25), `447A4000 3C23D70A 3DCCCCCD 43B38000` (1001.0, 0.01, 0.1, 359.0; 2026-12-24), `3DCCCCCD 3E25E354 3E45A1CB` (0.1, 0.162, 0.193) |
-| game_1F2730 | 0x48 | 0x24 | 0x800AAADC | pools (func_151C577C, func_151C5F44, func_151C61A0) | `3DCCCCCD 3F2E978E BED2F1AB 3F736BE3 3A83126F` (0.1, 0.682, -0.412, 0.950865, 0.001), `3F33F7CF` (0.703; 2026-12-24), `BE54FDF4 3DAE147B 3F787B57` (-0.208, 0.085, 0.970632; 2026-12-24) |
 | game_173D40 | 0x0 | 0x14 | 0x800A56D0 | pool (func_15146970 `const s32 ids[5]`) | `0000401D`..`00004021` ([record](game_173d40_switch_table.md); round-23) |
 | game_173D40 | 0x14 | 0x24 | 0x800A56E4 | table, sites 0xFC / 0x104 | 9 targets (func_15146970; round-23) |
 | game_173D40 | 0x38 | 0x18 | 0x800A5708 | pool (func_15146A98) | `3CCCCCCC 3CA30553 40FF3B65 BECE5605 3E916873 3F741BDA` |
@@ -613,8 +610,26 @@ keep their runtime addresses.
   `0.970632f` of `func_151C61A0` (0x151C61C8, 0x151C61D0, 0x151C61D8), in function order; the second range now
   runs 0x800AAADC..0x800AAAFF (0x24 bytes at object offset 0x48). No other reference function reads any of the
   eight words, the three functions compile to the same code, and the object `.rodata` is 0x70 bytes with four
-  zero alignment bytes after the last literal. The word 0x800AAAD8 still divides the two ranges. Checked on the
-  object alone (code and both ranges against the ROM); no link has run on this layout.
+  zero alignment bytes after the last literal.
+  Since 2026-12-25 the unit also writes 0x800AAAD8, and its `.rodata` is one piece, 0x800AAA90..0x800AAB00
+  (0x70 bytes, no padding), so it left the split tool. The word came from where the locals are declared, not from
+  a missing statement:
+  - as1 reserves a literal's word when it reads the `li.s`. If it then finds the load dead, it deletes the
+    instruction and keeps the word.
+  - uopt keeps 1.0, 60.0 and 0.1 in saved registers for the first two loops and loads them again where the paths
+    join behind the first loop. With `-g3`, a block that declares a local ends in a `.endb` marker, which makes
+    one more basic block there, and the three loads stand in both blocks. as1 deletes the first set. 1.0 and 60.0
+    are built with `lui`/`mtc1` and leave no trace; 0.1 leaves its word.
+  - So `func_151C577C` declares the locals of each `if` arm inside that arm. No statement changed and the code is
+    the same. The frame agrees: the fixed stack homes follow the order of the arms.
+
+  What is not known: ten ways to divide the locals give the same code and the same `.rodata` (`dist` or the loop
+  counter stands above the arms, the rest inside). The ROM shows that the first arm declares locals of its own, not
+  which of the ten forms was the original. The source keeps the one that needs no renamed variable. Tried without
+  effect: unused, overwritten or discarded values, `if (0)` and code behind a `return` (uopt removes them before
+  the literal exists), and blocks in the second or third arm only. A dead statement or label behind the first loop
+  also leaves the word, but would be fake code. Other matched units emit unread literals from the same double load:
+  `func_151287E0` (`game_155C90`) and `func_151B42A4` (`holtenrope`).
 - **game_90840:** `func_15064B94` loads 38 literals (0.4, 0.6, 2.6, 0.3,
   0.2 and 0.65, each use its own word, as IDO emits them) from
   0x800997E8..0x8009987F in first-use order; the full 0x98-byte range was
