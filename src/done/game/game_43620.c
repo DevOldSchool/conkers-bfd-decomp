@@ -15,7 +15,7 @@ extern void func_151F3C4C(void);
 void func_15016170(s32 arg0) {
     func_100226F0(&D_800E0D80, sizeof(D_800E0D80));
     D_800E0D80.em_state = (void *)func_10012844(0, 0, arg0, 1, 0x50);
-    D_800E0D80.var8009c3d4[0] = (void *)func_10012844(0, 0, arg0, 1, 0x440);
+    D_800E0D80.unk_74[0] = (void *)func_10012844(0, 0, arg0, 1, 0x440);
     D_800E0D80.filter.stateLeft = (void *)func_10012844(0, 0, arg0, 1, 8);
     D_800E0D80.em_pan = 0x40;
     D_800E0D80.targetpan = 0x40;

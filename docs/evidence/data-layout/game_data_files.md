@@ -825,7 +825,7 @@ and the effect is a pointer to the reader's structure through its tag.
 and as the reader, which uses no result, now declares; all eight entries are
 cast, because the callees do not agree on the first parameter
 (`func_151A90C0` of `game_1D6570` and `func_15012020` of `game_3F4D0` declare
-an `s32`, `func_1515A974` of `game_1865D0` a `void *`) and the table has the
+an `s32`, `func_1515A974` of `game_1865D0` a `struct178 *`) and the table has the
 reader's effect pointer there. `D_8008FA60` (`Game1D6570LandCallback`) takes
 `(f32 *, s32, s32, u8, s32)`: the callees agree on the second, fourth and
 fifth parameter; on the first (`f32 *` in `func_151DBBD4` of `game_2062D0`,

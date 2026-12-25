@@ -6,7 +6,8 @@
 /*
  * The state of the MP3 player: the SDK's g_Mp3Vars (config/game/us-sdk.ld). The layout and the member names are
  * those of `struct mp3vars` in lib/libultrare/src/libultrare/mp3/playback.c, whose pointers to library types are
- * void pointers here. func_15016170 clears 0xA0 bytes, four more than that structure has.
+ * void pointers here. Members that the library names only by an address or offset are unk_<HEX>. func_15016170
+ * clears 0xA0 bytes, four more than that structure has.
  */
 typedef struct Mp3Filter {
     s16 frequency;
@@ -39,17 +40,17 @@ typedef struct Mp3Vars {
     Mp3Filter filter;
     s32 filesize;
     s32 dmaoffset;
-    u16 *var8009c3c8;
-    s32 var8009c3cc;
-    s32 var8009c3d0;
-    void *var8009c3d4[1];
-    u32 var8009c3d8;
+    u16 *unk_68;
+    s32 unk_6C;
+    s32 unk_70;
+    void *unk_74[1];
+    u32 unk_78;
     void *dmafunc;
     void *textCallback;
     u32 state;
     u32 currentvol;
-    u32 field8C;
-    u32 var8009c3e8;
+    u32 unk_8C;
+    u32 unk_90;
     s16 currentpan;
     s16 targetpan;
     u8 statetimer;
