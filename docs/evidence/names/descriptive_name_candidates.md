@@ -168,35 +168,153 @@ already gives the name. "Files" counts the sources that use the symbol, and
 | `func_151EDB58` | `ui_release_model_resources` | role comment in the source | 1 | 0 |
 | `func_151EDF4C` | `ui_text_entry_key_models_load` | role comment in the source | 2 | 1 |
 
-## Questions about whole groups
+## B10. Longer lists
 
-- **Recorded labels against descriptive names.** Some members already have a
-  descriptive name that differs from the debug ROM's label: `health` (`energy`),
-  `owner` (`syncTune`), `ownerSync` (`syncTogether`), `pauseMode`
-  (`internallyPaused`), `volumeOverride` (`jumpVolume`), `target`
-  (`fullVolume`), `current` (`currentVolume`), `callbackState` (`tuneStatus`),
-  `state` (`waitingTune`) and the camera's `distance` (`TripodMagnitude`).
-- **Labels that are not C identifiers.** The sound listing prints
-  `distance max`, `loudest`, `current volume`, `current`, `max volume`,
-  `sound id`, `callback param1` and `callback param2`. They could become
-  `distanceMax`, `loudest`, `currentVolume` and so on.
-- **`level`.** The debug ROM labels a value `level` that matches `D_800BE9F0`.
-  It is a label and not a variable name; `gGameLevel` would follow the table.
-- **Library names.** `lib/libultrare` calls the audio functions `sndp_*`,
-  `mp3_*`, `osc_*`, `alSurround_*`, `n_al*` and `n_eqpower`. These came from
-  other reconstructions and not from the ROM or the SDK.
-- **Original assembly.** `__osExceptionPreamble`, `__osEnqueueThread`,
-  `__osPopThread`, `__osDispatchThread` and `osMapTLBRdb` need their digests
-  checked again after a rename.
-- **Declarations that differ from the SDK header.** 13 SDK names need the
-  local declaration corrected first, which can change code.
+Each has its own page, with evidence per name. The counts include names in
+files that hold a pending function.
+
+| Page | Names | Rule |
+| --- | ---: | --- |
+| [Level functions](level_functions.md) | 121 | the scene header of a recorded level selects the function |
+| [Effect packets](effect_packet_members.md) | 2,093 | the constructor copies the packet into a named effect at a fixed offset |
+| [Shared members](shared_view_members.md) | 506 | same offset as a named member, or copied from or to one |
+| [Parameters](parameter_names.md) | 1,420 | passed on or stored under one name only |
+| [Locals](parameter_names.md#locals) | 221 | hold one named member only |
+
+The effect packets are the strongest list and the parameters the one to sample
+first: they were found by a script that follows values, and only samples were
+read by eye.
+
+## B11. Callback rows
+
+Effects hold small row numbers of callback tables. `BeamEffect` already has
+`updateCallback`, `updateCallback2`, `expiredCallback` and `vertexCallback`;
+these follow it.
+
+| Struct | Member | Proposed | When it is called |
+| --- | --- | --- | --- |
+| `ModelEffect` | `unk_71` | `updateCallback` | each frame, table `D_800898B0` |
+| `ModelEffect` | `unk_72` | `updateCallback2` | each frame, after the first, `D_80089914` |
+| `ModelEffect` | `unk_73` | `groundCallback` | ground hit of kind 1 or 2, `D_80089934` |
+| `ModelEffect` | `unk_75` | `wallCallback` | swept collision, `D_80089974` |
+| `ModelEffect` | `unk_76` | `endCallback` | when the effect ends, `D_8008997C` |
+| `ModelEffect` | `unk_78` | `matrixCallback` | when its matrix is built, `D_8008998C` |
+| `ModelEffect` | `unk_79` | `drawCallback` | drawing, `D_800899A4` |
+| `SpriteEffect` | `unk_72` | `updateCallback` | each frame |
+| `SpriteEffect` | `unk_73` | `expiredCallback` | when the timer ends |
+| `SpriteEffect` | `unk_74` | `drawCallback` | drawing; 0 means not drawn |
+| `TrailEffect` | `unk_2F`, `unk_30` | `updateCallback`, `updateCallback2` | each frame |
+| `TrailEffect` | `unk_31` | `drawCallback` | drawing |
+| `ScreenEffect` | `unk_2A` | `eventCallback` | effect events |
+| `BloodSprayEffect` | `unk_46`, `unk_47`, `unk_48` | `updateCallback`, `shapeCallback`, `scaleCallback` | update, shape and size of the spray |
+| `LightOwner` | `unk_05` | `eventCallback` | effect events |
+
+`ModelEffect.unk_74` (a table of empty functions, `D_80089970`) and `unk_77`
+(replaces the update after a hit, `D_80089988`) stay as they are until their
+use is clearer.
+
+## B12. Constants with recorded labels
+
+The debug ROM prints a label for each value. The labels have spaces or are
+plain words, so the spelling of the constants would be ours.
+
+| Value | Proposed | Labels, in order of the number |
+| --- | --- | --- |
+| zone kind, `struct178.kindAndShape >> 2` | `ZONE_KIND_*` | Camera, Char Flags, Sound, Neutral, Mini Shape, Baddy Group, Reflection, Tune Channel, Warp, Light Setup, Light Control, Context, Effect, Cutscene, Tune, Light Ambient Local, Light Directional, PointGlow, Fire, Flack, Bullet, Missile, Disco Ball, Laser Tube, Light Directional Local, Audio Control |
+| camera mode | `CAMERA_MODE_*` | NORMAL, AIM, ZONES, TRANSPORT, ANIM, PAUSE, RAIL, ZONE_FLAGS, PICKED_UP, DOOR, CUTSCENE, DEBUG, FIXED, SFLY, GUIDE_RAIL, BEHIND_BACK, BOMB, TASK, ROB_MODES, ON_LADDER |
+| last activity, top byte of `D_8003C8E0` | `ACTIVITY_*` | from 1: UPDATE_CHARS, DRAW_CHARS, UPDATE_DBOBJ, DRAW_DBOBJ, TASK, Task Exec, Effects, Update_frontend, Draw_frontend, Main-UpdateOncePerView, Gfx-lockup, Maincode-lockup, Deliberate Lockup, Scheduler, Audio timer, SCHEDULER_CPU_LOCKUP |
+
+`D_8003C8E0` itself would be `gLastActivity`: the fault display shows it to say
+what the game was doing. 6 of its 14 files wait.
+
+## B13. Tasks and tuning values
+
+| Symbol | Proposed | Why |
+| --- | --- | --- |
+| `D_80087430` | `gTaskTable` | one row per `D_TASKS_*` number: level, flags, dependencies |
+| `D_800D2E4C` | `gTaskDoneBits` | one bit per task; task command 1 sets the bit of a task and command 2 clears bits |
+| `D_800D2E70` | `gTaskStates` | a state per task |
+| `func_1509F850` | `task_command` | runs a numbered command on the task in its first argument |
+| `func_151422DC` | `tuning_value_get` | takes a label, a range and a default with file and line; retail returns the default |
+
+Names from the labels that `func_151422DC` gets (the labels have spaces):
+
+| Function | Local | Proposed | Label |
+| --- | --- | --- | --- |
+| `func_150B3188` | `rateBase`, `rateRange` | `gravityBase`, `gravityRange` | `min grav`, `grav range` |
+| `func_150B3188` | `sizeBase`, `sizeRange` | `scaleBase`, `scaleRange` | `min scale`, `scale  range` |
+| `func_150B3188` | `spread`, `tilt` | `angleXZ`, `angleYZ` | `xz angle`, `yz angle` |
+
+## B14. Identifiers in strings
+
+`func_1518D1C0` gets a string that looks like an identifier as its last
+argument and ignores it in retail. It is probably the name of the calling
+function, but nothing shows that directly.
+
+| Function | String | Note |
+| --- | --- | --- |
+| `func_15074E04` | `mvmt_imp_set_up_smoke` | file waits |
+| `func_15194320` | `effects_impact_lavaboulder` | |
+| `func_15194394` | `effects_impact_fireimp` | |
+| `func_15194DC8` | `effects_impact_lava` | |
+| `func_1518E66C` | `effects_characterfire_conker_all_over_fire_to_smoke_death` | ECTS `0x1517C928` has the same body |
+| `func_1518E6D4` | `effects_characterfire_conker_tail_fire_to_smoke_death` | ECTS `0x1517C990` has the same body |
+
+## Open questions
+
+1. **Effect packets: one shared type per constructor?** 188 structs describe
+   the packets of a handful of constructors. *Recommendation:* name the members
+   first, then replace the structs by one type per constructor in a separate
+   change. That also settles the 26 clashes marked `(!)`.
+2. **Existing names that the evidence contradicts.** `durationBase` and
+   `durationRange` in `Game152190Config` and `Game151D6CConfig` go to
+   `ModelEffect.gravity`, and `jitter` goes to `rotationSpeed`.
+   *Recommendation:* rename them to `gravityBase`, `gravityRange` and
+   `spinRange`. The [effect packet page](effect_packet_members.md) lists the
+   others.
+3. **Recorded labels against descriptive names.** Some members have a
+   descriptive name that differs from the debug ROM's label: `health`
+   (`energy`), `owner` (`syncTune`), `ownerSync` (`syncTogether`), `pauseMode`
+   (`internallyPaused`), `volumeOverride` (`jumpVolume`), `target`
+   (`fullVolume`), `current` (`currentVolume`), `callbackState`
+   (`tuneStatus`), `state` (`waitingTune`), the camera's `distance`
+   (`TripodMagnitude`), and in `EventScript` `scene` (`LoadSection`), `size`
+   (`TaskSize`), `next` (`NextTaskPtr`) and `prev` (`PrevTaskPtr`).
+   *Recommendation:* use the label, since the naming ruling puts recorded names
+   first, except `next` and `prev`, which say the same.
+4. **Labels that are not C identifiers**: the constants of B12, the locals of
+   B13, and the sound listing's `distance max`, `loudest`, `current volume`,
+   `current`, `max volume`, `sound id`, `callback param1` and `callback
+   param2`. *Recommendation:* use the words in the spelling of the conventions
+   table and cite the label.
+5. **`level`.** The debug ROM labels a value `level` that matches `D_800BE9F0`.
+   *Recommendation:* `gLevel`, with `gNextLevel` for `D_800BE9F4`, and `level`
+   for the parameters listed on the parameter page.
+6. **Strings as function names (B14).** *Recommendation:* accept them; the two
+   ECTS pairs and the matching file prefix make it likely. Cite the string in
+   the comment.
+7. **Level functions.** *Recommendation:* accept `level_<level>_<callback>`.
+   Decide on `effects_sfx_<level>.c` as unit names separately, since
+   that is a pattern from a single recorded file name.
+8. **Library names.** `lib/libultrare` calls the audio functions `sndp_*`,
+   `mp3_*`, `osc_*`, `alSurround_*`, `n_al*` and `n_eqpower`. These came from
+   other reconstructions, not from the ROM or the SDK. *Recommendation:* leave
+   them out of the game code.
+9. **Original assembly.** `__osExceptionPreamble`, `__osEnqueueThread`,
+   `__osPopThread`, `__osDispatchThread` and `osMapTLBRdb` need their digests
+   checked again after a rename. *Recommendation:* rename them in one small
+   change of their own.
+10. **Declarations that differ from the SDK header.** 13 SDK names need the
+    local declaration corrected first, which can change code.
+    *Recommendation:* try them one at a time after the pending functions land.
+11. **Tasks 72 to 74.** The debug names and titles disagree. *Recommendation:*
+    leave the numbers.
 
 ## Unclear, placeholder kept
 
 - `func_80003C6C`: the allocator behind `memory_alloc`; its fourth argument
   selects one of two free lists, with no clue to what the lists are for.
 - `func_15169804`: moves an effect to type 1; what type 1 means is not known.
-- `D_8003C8E0`: written before a fault display; the values are not explained.
 - `D_800BE616`: set for eight level numbers. It behaves like a multiplayer flag.
 - `func_1513264C`, `func_15132A4C`, `func_1513C350`, `func_15130280`: effect
   constructors whose arguments are not identified.

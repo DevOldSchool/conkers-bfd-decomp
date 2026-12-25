@@ -3,12 +3,21 @@
 [Evidence index](../README.md) · [Documentation](../../README.md) ·
 [Names for approval](descriptive_name_candidates.md)
 
+| Read this for | Page |
+| --- | --- |
+| Names applied, and names that wait for the pending functions | this page |
+| Descriptive names to approve, and the open questions | [Names for approval](descriptive_name_candidates.md) |
+| Functions that belong to one level | [Level functions](level_functions.md) |
+| Members of the packets that effect constructors copy | [Effect packets](effect_packet_members.md) |
+| Members that a full record or a copy already names | [Shared members](shared_view_members.md) |
+| Parameters and locals | [Parameters](parameter_names.md) |
+
 The [naming ruling](../../code-rules.md#naming) puts recorded names first. This
 record lists the names applied from the SDK and from ROM strings, and the ones
 that wait. No name comes from another project. `lib/libultrare` was built from
 other reconstructions, so its names do not count as recorded here.
 
-The renames change no byte. All 803 objects of main, the debugger and GAME were
+The renames and constants change no byte. All 803 objects of main, the debugger and GAME were
 compared before and after: section bytes are equal and relocations differ only
 in the symbol names below.
 
@@ -211,6 +220,62 @@ against instructions of paired functions where one uses the member.
 | `SequenceRecordState` | `0x38` | `flags38` | `tuneOffChannels` | `0x196378` |
 | `SoundArrayRecord` | `0x0` | `field0` | `sample` | `0x1964EC` |
 | `SoundArrayRecord` | `0x22` | `field22` | `pan` | `0x19650C` |
+
+## Parameters and locals of SDK functions
+
+The functions in `game_20A990.c`, `init_2DB0.c`, `init_2E50.c`, `init_30A0.c`,
+`init_3220.c`, `init_34E0.c` and `init_37F0.c` that are copies of SDK functions
+now use the parameter and local names of the same functions in
+`lib/ultralib/src/` (43 names, one file static and one member).
+
+## Level numbers
+
+`include/level_ids.h` holds 69 constants. The debug ROM's task lister prints
+one `D_BACKGROUNDS_*` name per level from the string table at `0x1600B238`, and
+the level column of the retail task table `D_80087430` gives the same numbers.
+Comparisons with `D_800BE9F0` (current level) and `D_800BE9F4` (next level) use
+them.
+
+These files hold pending functions and still use the plain numbers:
+
+| File | Level numbers left |
+| --- | ---: |
+| `effects/blood.c` | 1 |
+| `game_13BB20.c` | 1 |
+| `game_13D350.c` | 23 |
+| `game_13F9D0.c` | 3 |
+| `game_1483E0.c` | 6 |
+| `game_14D110.c` | 3 |
+| `game_16EE20.c` | 12 |
+| `game_20B0D0.c` | 3, and the arguments `0x21`, `0x1D`, `0x25` of `func_1501C730` and `func_1501D348` |
+| `game_33990.c` | 1 |
+| `game_58F80.c` | 1 |
+| `game_77BE0.c` | 4 |
+| `game_79F10.c` | 10 |
+| `game_83300.c` | 15 |
+| `game_981E0.c` | 3 |
+| `game_BC510.c` | 4 |
+
+## Task numbers and the task record
+
+`include/task_ids.h` holds the `D_TASKS_*` names, from the debug string table at
+`0x1600AF0C`. The header explains how debug numbers map to retail ones. Tasks
+72 to 74 have no constant, because the debug names and titles disagree there.
+
+The same lister names the flags of a task key (`PURGE_BIT_MASK`,
+`INIT_BIT_MASK`) and these members of `EventScript`: `BSSSize`, `DataOffset`,
+`BssOffset`, `InitOffset`, `RunOffset`, `PurgeOffset` and `DoneOffset`. Two of
+them replaced descriptive names that were wrong: `dataSize` and `dataOffset`.
+
+## Tuning constants
+
+The ECTS ROM passes the source text of each constant, with its value, to a
+tuning function. The retail code uses the same values in the same places.
+
+| File | Constants | ECTS function |
+| --- | --- | --- |
+| `effects_sfx_w1_bee_cavern.c` | `MINIMUM_FRAMES_TIL_SCREENSPLAT`, `FRAMES_TIL_SCREENSPLAT_RANGE`, `POSITION_S_RANGE`, `POSITION_T`, `MINIMUM_WIDTH`, `WIDTH_RANGE`, `MINIMUM_HEIGHT`, `HEIGHT_RANGE`, `MINIMUM_ALPHA`, `ALPHA_RANGE`, `MINIMUM_SPEED`, `SPEED_RANGE`, `BOTTOM_OF_SCREEN` | `0x150B6C1C`, `0x150B7250` |
+| `effects_sight.c` | `WIDTH`, `HEIGHT`, `TOP_POSITION`, `BOTTOM_POSITION` | `0x151B82D0` |
 
 ## Waiting for the pending functions
 
