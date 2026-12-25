@@ -30,10 +30,10 @@ static void *viEventBuf[5];
 static OSIoMesg viRetraceMsg;
 static OSIoMesg viCounterMsg;
 
-void osCreateViManager(s32 priority) {
+void osCreateViManager(s32 pri) {
     s32 savedMask;
-    s32 oldPriority;
-    s32 currentPriority;
+    s32 oldPri;
+    s32 myPri;
 
     if (__osViDevMgr.active != 0) {
         return;
@@ -48,11 +48,11 @@ void osCreateViManager(s32 priority) {
     viCounterMsg.hdr.retQueue = 0;
     func_800237C0(7, &viEventQueue, &viRetraceMsg);
     func_800237C0(3, &viEventQueue, &viCounterMsg);
-    oldPriority = -1;
-    currentPriority = osGetThreadPri(0);
-    if (currentPriority < priority) {
-        oldPriority = currentPriority;
-        osSetThreadPri(0, priority);
+    oldPri = -1;
+    myPri = osGetThreadPri(0);
+    if (myPri < pri) {
+        oldPri = myPri;
+        osSetThreadPri(0, pri);
     }
     savedMask = func_80022DC0();
     __osViDevMgr.active = 1;
@@ -63,12 +63,12 @@ void osCreateViManager(s32 priority) {
     __osViDevMgr.dma = 0;
     __osViDevMgr.edma = 0;
     func_800037F0(&viThread, 0, D_10003658, &__osViDevMgr,
-                  (u8 *)viThreadStack + sizeof(viThreadStack), priority);
+                  (u8 *)viThreadStack + sizeof(viThreadStack), pri);
     __osViInit();
     osStartThread(&viThread);
     func_80022DE0(savedMask);
-    if (oldPriority != -1) {
-        osSetThreadPri(0, oldPriority);
+    if (oldPri != -1) {
+        osSetThreadPri(0, oldPri);
     }
 }
 void __osTimerInterrupt(void);
@@ -76,34 +76,34 @@ __OSViContext *__osViGetCurrentContext(void);
 void __osViSwapContext(void);
 u32 osGetCount(void);
 
-void viMgrMain(void *argument) {
-    __OSViContext *context;
-    OSDevMgr *manager;
-    OSIoMesgHdr *message;
+void viMgrMain(void *arg) {
+    __OSViContext *vc;
+    OSDevMgr *dm;
+    OSIoMesgHdr *mb;
     static u16 retrace;
     s32 first;
     u32 count;
 
-    message = 0;
+    mb = 0;
     first = 0;
-    context = __osViGetCurrentContext();
-    retrace = context->retraceCount;
+    vc = __osViGetCurrentContext();
+    retrace = vc->retraceCount;
     if (retrace == 0) {
         retrace = 1;
     }
-    manager = argument;
+    dm = arg;
     while (1) {
-        osRecvMesg(manager->evtQueue, (void **) &message, 1);
-        switch (message->type) {
+        osRecvMesg(dm->evtQueue, (void **) &mb, 1);
+        switch (mb->type) {
         case 0xD:
             __osViSwapContext();
             retrace--;
             if (retrace == 0) {
-                context = __osViGetCurrentContext();
-                if (context->msgq != 0) {
-                    osSendMesg(context->msgq, context->msg, 0);
+                vc = __osViGetCurrentContext();
+                if (vc->msgq != 0) {
+                    osSendMesg(vc->msgq, vc->msg, 0);
                 }
-                retrace = context->retraceCount;
+                retrace = vc->retraceCount;
             }
             __osViIntrCount++;
             if (first) {

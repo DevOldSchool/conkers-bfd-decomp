@@ -8,23 +8,23 @@
 s32 __osAiDeviceBusy(void);
 u32 osVirtualToPhysical(void *);
 
-s32 osAiSetNextBuffer(void *arg0, u32 arg1) {
-    static u8 D_8002AB40 = 0;
-    u8 *buffer;
+s32 osAiSetNextBuffer(void *bufPtr, u32 size) {
+    static u8 hdwrBugFlag = 0;
+    u8 *bptr;
 
-    buffer = arg0;
-    if (D_8002AB40 != 0) {
-        buffer -= 0x2000;
+    bptr = bufPtr;
+    if (hdwrBugFlag != 0) {
+        bptr -= 0x2000;
     }
-    if ((((u32)arg0 + arg1) & 0x3FFF) == 0x2000) {
-        D_8002AB40 = 1;
+    if ((((u32)bufPtr + size) & 0x3FFF) == 0x2000) {
+        hdwrBugFlag = 1;
     } else {
-        D_8002AB40 = 0;
+        hdwrBugFlag = 0;
     }
     if (__osAiDeviceBusy() != 0) {
         return -1;
     }
-    *(volatile u32 *)0xA4500000 = osVirtualToPhysical(buffer);
-    *(volatile u32 *)0xA4500004 = arg1;
+    *(volatile u32 *)0xA4500000 = osVirtualToPhysical(bptr);
+    *(volatile u32 *)0xA4500004 = size;
     return 0;
 }

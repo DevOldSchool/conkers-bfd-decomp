@@ -20,40 +20,40 @@ s32 D_10023930(OSPiHandle *, s32, u32, void *, u32);
 OSDevMgr __osPiDevMgr = { 0 };
 OSPiHandle *__osPiTable = 0;
 
-void osCreatePiManager(s32 priority, OSMesgQueue *commandQueue,
-                       void **commandBuffer, s32 commandCount) {
+void osCreatePiManager(s32 pri, OSMesgQueue *cmdQ,
+                       void **cmdBuf, s32 cmdMsgCnt) {
     s32 savedMask;
-    s32 oldPriority;
-    s32 currentPriority;
+    s32 oldPri;
+    s32 myPri;
 
     if (__osPiDevMgr.active != 0) {
         return;
     }
-    osCreateMesgQueue(commandQueue, commandBuffer, commandCount);
+    osCreateMesgQueue(cmdQ, cmdBuf, cmdMsgCnt);
     osCreateMesgQueue(&piEventQueue, piEventBuf, 1);
     if (__osPiAccessQueueEnabled == 0) {
         __osPiCreateAccessQueue();
     }
     func_800237C0(8, &piEventQueue, (void *) 0x22222222);
-    oldPriority = -1;
-    currentPriority = osGetThreadPri(0);
-    if (currentPriority < priority) {
-        oldPriority = currentPriority;
-        osSetThreadPri(0, priority);
+    oldPri = -1;
+    myPri = osGetThreadPri(0);
+    if (myPri < pri) {
+        oldPri = myPri;
+        osSetThreadPri(0, pri);
     }
     savedMask = func_80022DC0();
     __osPiDevMgr.active = 1;
     __osPiDevMgr.thread = &piThread;
-    __osPiDevMgr.cmdQueue = commandQueue;
+    __osPiDevMgr.cmdQueue = cmdQ;
     __osPiDevMgr.evtQueue = &piEventQueue;
     __osPiDevMgr.acsQueue = &__osPiAccessQueue;
     __osPiDevMgr.dma = D_10023850;
     __osPiDevMgr.edma = D_10023930;
     func_800037F0(&piThread, 0, D_10002E50, &__osPiDevMgr,
-                  &piEventQueue, priority);
+                  &piEventQueue, pri);
     osStartThread(&piThread);
     func_80022DE0(savedMask);
-    if (oldPriority != -1) {
-        osSetThreadPri(0, oldPriority);
+    if (oldPri != -1) {
+        osSetThreadPri(0, oldPri);
     }
 }

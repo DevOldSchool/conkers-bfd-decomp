@@ -9,18 +9,18 @@
 
 void osStopThread(OSThread *);
 
-void __osDevMgrMain(void *argument) {
-    OSIoMesg *message;
-    void *event;
+void __osDevMgrMain(void *args) {
+    OSIoMesg *mb;
+    void *em;
     void *dummy;
-    s32 result;
-    OSDevMgr *manager;
+    s32 ret;
+    OSDevMgr *dm;
 
-    message = 0;
-    manager = argument;
+    mb = 0;
+    dm = args;
     while (1) {
-        osRecvMesg(manager->cmdQueue, (void **) &message, 1);
-        switch (message->hdr.type) {
+        osRecvMesg(dm->cmdQueue, (void **) &mb, 1);
+        switch (mb->hdr.type) {
         case 0xB:
             if (D_8003A572 != 0) {
                 D_8003A575 = 1;
@@ -28,40 +28,40 @@ void __osDevMgrMain(void *argument) {
                 D_8003A575 = 0;
             }
             D_8003A573 = 1;
-            osRecvMesg(manager->acsQueue, &dummy, 1);
-            result = manager->dma(0, message->devAddr,
-                                  message->dramAddr, message->size);
+            osRecvMesg(dm->acsQueue, &dummy, 1);
+            ret = dm->dma(0, mb->devAddr,
+                                  mb->dramAddr, mb->size);
             break;
         case 0xC:
-            osRecvMesg(manager->acsQueue, &dummy, 1);
-            result = manager->dma(1, message->devAddr,
-                                  message->dramAddr, message->size);
+            osRecvMesg(dm->acsQueue, &dummy, 1);
+            ret = dm->dma(1, mb->devAddr,
+                                  mb->dramAddr, mb->size);
             break;
         case 0xF:
-            osRecvMesg(manager->acsQueue, &dummy, 1);
-            result = manager->edma(message->piHandle, 0,
-                                          message->devAddr,
-                                          message->dramAddr, message->size);
+            osRecvMesg(dm->acsQueue, &dummy, 1);
+            ret = dm->edma(mb->piHandle, 0,
+                                          mb->devAddr,
+                                          mb->dramAddr, mb->size);
             break;
         case 0x10:
-            osRecvMesg(manager->acsQueue, &dummy, 1);
-            result = manager->edma(message->piHandle, 1,
-                                          message->devAddr,
-                                          message->dramAddr, message->size);
+            osRecvMesg(dm->acsQueue, &dummy, 1);
+            ret = dm->edma(mb->piHandle, 1,
+                                          mb->devAddr,
+                                          mb->dramAddr, mb->size);
             break;
         case 0xA:
-            osSendMesg(message->hdr.retQueue, message, 0);
-            result = -1;
+            osSendMesg(mb->hdr.retQueue, mb, 0);
+            ret = -1;
             break;
         default:
-            result = -1;
+            ret = -1;
             break;
         }
-        if (result == 0) {
-            osRecvMesg(manager->evtQueue, &event, 1);
-            osSendMesg(message->hdr.retQueue, message, 0);
-            osSendMesg(manager->acsQueue, 0, 0);
-            if (message->hdr.type == 0xB) {
+        if (ret == 0) {
+            osRecvMesg(dm->evtQueue, &em, 1);
+            osSendMesg(mb->hdr.retQueue, mb, 0);
+            osSendMesg(dm->acsQueue, 0, 0);
+            if (mb->hdr.type == 0xB) {
                 D_8003A573 = 0;
             }
         }
