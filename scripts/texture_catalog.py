@@ -18,7 +18,7 @@ try:
                          texture_unreferenced, texture_referenced_sources,
                          texture_authored_chains,
                          texture_structured_sources, texture_tmem_structure,
-                         texture_row_pitch, texture_pinned_sources)
+                         texture_row_pitch, texture_pinned_sources, texture_pinned_storage)
 except ModuleNotFoundError:
     import texture_assets as t
     import texture_ci8
@@ -49,6 +49,7 @@ except ModuleNotFoundError:
     import texture_tmem_structure
     import texture_row_pitch
     import texture_pinned_sources
+    import texture_pinned_storage
 
 
 def runtime_context(path: Path, rom: bytes):
@@ -240,7 +241,11 @@ def load_extended(root: Path, rom: bytes, *, excluded_indices=()) -> dict[int, t
     # basis because a check of the families above refuses or cannot judge it.
     classified = dict.fromkeys(classified_ids)
     classified.update((contract['runtime_resource_id'], contract) for _, contract in result.values())
-    for resource, contract in texture_pinned_sources.load(root, rom, entries, classified).items():
+    pinned = texture_pinned_sources.load(root, rom, entries, classified)
+    classified.update(pinned)
+    # Forms that are no single picture, by the ruling of 2026-12-25.
+    pinned.update(texture_pinned_storage.load(root, rom, entries, classified))
+    for resource, contract in pinned.items():
         entry = by_id[resource]
         index = ordinals[resource]
         texture = t.TextureAsset(index, layout['flat_assets_start'] + entry.start,

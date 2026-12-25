@@ -1,7 +1,9 @@
 # US texture reconstruction
 
-The canonical flat YAML now selects **7,749 distinct textures**. The latest
-addition is flat 1692, one IA4 silhouette counted by the maintainer's ruling of 2026-12-25
+The canonical flat YAML now selects **7,757 distinct textures**, five of them empty slots without
+a picture. The latest addition is eight resources (1,249 stored bytes) counted by the maintainer's ruling of
+2026-12-25 ([record](us_texture_row_pitch.md#eight-more-resources-ruling-of-2026-12-25)), to the 7,749-texture
+checkpoint, which added flat 1692, one IA4 silhouette counted by the maintainer's ruling of 2026-12-25
 ([record](us_texture_row_pitch.md#flat-1692-ruling-of-2026-12-25)), to the
 7,748-texture checkpoint, which added 17 images and mip chains approved one by one by the maintainer's ruling of
 2026-12-24 ([row pitch record](us_texture_row_pitch.md#rows-of-the-ruling-of-2026-12-24)), to the
@@ -79,7 +81,7 @@ Batch validation is recorded below; earlier passing checkpoints are retained.
 ## Reproducible encoder contracts and input recovery
 
 `config/texture_encoders.us.json` records the encoder choice for each of the
-7,749 selected physical streams: 7,162 use zlib raw DEFLATE and 587 use GNU gzip
+7,757 selected physical streams: 7,170 use zlib raw DEFLATE and 587 use GNU gzip
 1.12 raw DEFLATE. The first 6,865 choices were transcribed from the fully
 verified batch at the `b6a0720` checkpoint; the eleven glyph selector entries
 the 261 CI8 source images and the 144 tiled-view edge tiles (all zlib), and
@@ -188,8 +190,10 @@ The selected families, deduplicated in this order, are:
 | Structured source images admitted on image review alone (storage contract only, RULING 7) | 8 |
 | RGBA images read from their TMEM structure, no recovered consumer (storage contract only) | 74 |
 | Source images read by their measured row pitch, no recovered consumer (storage contract only) | 51 |
-| Source images on a named basis of their own (ruling of 2026-12-24; 1692 by the ruling of 2026-12-25) | 14 |
-| **Total** | **7,749** |
+| Source images on a named basis of their own (ruling of 2026-12-24; 1586, 1692 and 1759 by the rulings of 2026-12-25) | 16 |
+| Detail texture whose layout is known from the ECTS build only (2687, ruling of 2026-12-25) | 1 |
+| Empty texture slots of one generated zero byte, no picture (ruling of 2026-12-25) | 5 |
+| **Total** | **7,757** |
 
 The tiled runtime catalog has 2,526 resources before deduplication: 1,822 CI4
 and 704 CI8 payloads. Two already have direct contracts. Only actual runtime
@@ -919,8 +923,8 @@ looked plausible; its [measured row pitch](us_texture_row_pitch.md) later settle
 
 ## Exact reconstruction
 
-All 7,749 texture source bundles round-trip to their complete original payloads.
-Default zlib level-9 compression reproduces 7,162 entries. The remaining 587
+All 7,757 texture source bundles round-trip to their complete original payloads.
+Default zlib level-9 compression reproduces 7,170 entries. The remaining 587
 select **GNU gzip 1.12 at level 9**; every selected encoder must reproduce the
 original compressed bytes before any output in the batch is replaced.
 
@@ -934,9 +938,9 @@ changes fail closed. This workflow does not support asset editing.
 `./conker texture-assets build` runs in the pinned toolchain container, which
 provides GNU gzip 1.12. Surveys and extraction retain host dispatch.
 
-Selected storage is **9,493,527 bytes**, with **16,297,136 decoded bytes**.
-The selection requires 9,565 PNGs. The flat archive has 7,759 nonoverlapping rows:
-7,749 rebuilt entries and 10 raw intervals. Decoded bytes and raw ranges
+Selected storage is **9,494,776 bytes**, with **16,302,709 decoded bytes**.
+The selection requires 9,573 PNGs. The flat archive has 7,760 nonoverlapping rows:
+7,757 rebuilt entries and three raw intervals. Decoded bytes and raw ranges
 receive no additional credit. (At the 6,865-texture checkpoint the selected
 Data denominator was 8,491,764 bytes; the published report has since been
 extended to the whole ROM, see [asset storage accounting](us_asset_storage_accounting.md).)

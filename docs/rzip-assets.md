@@ -235,10 +235,13 @@ palette slots, transparent RGB values, and original pixel indices:
 Manifest schema 3 records each entry's row layout and the source/PNG origins.
 Verification round-trips all 704 entries byte-identically.
 
-The 7,749 reviewed textures additionally support exact reconstruction of their **compressed ROM
+The 7,757 reviewed textures additionally support exact reconstruction of their **compressed ROM
 storage** through `./conker texture-assets build`. Each PNG-derived payload is
 freshly compressed and supplied as an actual ROM linker input. See the
 [batch build and reporting proof](evidence/data-layout/us_texture_reconstruction.md).
+Six flat resources are exceptions, for their IDs only: five empty texture slots have no PNG, the
+builder generates their one zero byte, and 2687 has a generated fill of 1,040 zeros
+([record](evidence/data-layout/us_texture_row_pitch.md#eight-more-resources-ruling-of-2026-12-25)).
 This matching batch rejects changed pixels and palettes; it does not extend the
 editing workflow or claim compressed reconstruction for the other textures.
 

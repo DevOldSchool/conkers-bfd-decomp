@@ -58,6 +58,13 @@ are separate from the declared source tile state and material identity. OBJ and
 glTF receive the same selected coordinates. The manifest and glTF material
 extras record the chosen tile, bounds, dimensions and preview scope.
 
+## A fourth resource without a US consumer
+
+Flat 2687 has five CI8 levels laid out like those of 2689, with other content, and a 16 x 16 IA4 detail plane at offset 1,392. No US
+model loads it, so the exporter does not use it. Its layout comes from an ECTS model, and it is stored
+with 1,040 zero bytes and an all-zero palette behind the planes
+([record](../../data-layout/us_texture_row_pitch.md#2687-the-layout-is-known-from-the-ects-build)).
+
 ## Verification and limits
 
 Five decoder/parser regression tests cover both CI4 and CI8 pixels, palette preservation,

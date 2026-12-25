@@ -11,9 +11,9 @@ from scripts import (rzip_gzip, texture_assets as t, texture_build, texture_cata
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
-SEAL = 'cfd371eaf0c3c7923ea39da13c0d11aa57dc7941'
-STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 1692: 466, 2873: 100, 2951: 306, 3352: 51,
-          3580: 346, 3775: 632, 4679: 441}
+SEAL = 'f7e4391bab6bac8f6cd0e231edb06ea918b834e2'
+STORED = {2: 97, 3: 96, 4: 100, 5: 98, 6: 94, 184: 88, 304: 1519, 1586: 59, 1692: 466, 1759: 240, 2873: 100,
+          2951: 306, 3352: 51, 3580: 346, 3775: 632, 4679: 441}
 TWIN_3064 = {'family': 'ci8-proven', 'format': 'ci8', 'width': 16, 'height': 32,
              'row_layout': t.ROW_LAYOUT_TMEM}
 DRAWN = {resource: {'family': family, 'format': 'ia8', 'width': 64, 'height': 64, 'row_layout': t.ROW_LAYOUT_TMEM}
@@ -40,8 +40,8 @@ class TableTests(unittest.TestCase):
 
     def test_a_basis_covers_its_named_resources_only(self):
         for kind in pinned.KINDS:
-            row = (1759, kind, 'i4', 64, 128, pinned.TMEM, 'bottom-left', '0' * 40)
-            with self.subTest(kind=kind), mock.patch.dict(pinned.REVIEW, {1759: 'forged'}), \
+            row = (3811, kind, 'i4', 64, 128, pinned.TMEM, 'bottom-left', '0' * 40)
+            with self.subTest(kind=kind), mock.patch.dict(pinned.REVIEW, {3811: 'forged'}), \
                     self.assertRaisesRegex(ValueError, 'not approved'):
                 pinned.validate_records(tuple(sorted(pinned.RECORDS + (row,))))
         rows = [r if r[0] != 304 else r[:5] + (pinned.HALFWORD,) + r[6:] for r in pinned.RECORDS]
@@ -215,6 +215,46 @@ class RomTests(unittest.TestCase):
                                (self.drawn(half=4035, data=bytes(4096)), 'no longer matches')):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 prove(drawn)
+
+    def test_1759_is_two_discs_of_single_steps(self):
+        contract = self.contracts[1759]
+        evidence = contract['storage_evidence']
+        self.assertEqual((contract['format'], contract['width'], contract['height'], contract['consumer']),
+                         ('i4', 64, 62, None))
+        self.assertEqual(evidence['steps_between_neighbours'], {'15-14': 204, '14-13': 118})
+        self.assertEqual(evidence['disc_spans'], {'14': [6, 55, 6, 55], '13': [17, 44, 17, 44]})
+        self.assertEqual((evidence['nibble_order'], evidence['row_pitch']['rows_agreeing']), ([74, 0], 50))
+        payload = self.by_id[1759][1].data
+        for changes in ({'fmt': 'ia4'}, {'width': 62, 'height': 64}, {'width': 32, 'height': 124}):
+            with self.subTest(**changes), self.assertRaisesRegex(ValueError, 'I4 64x62 only'):
+                pinned.storage_evidence(self.forged(1759, **changes), payload, self.game, self.layout)
+        with self.assertRaisesRegex(ValueError, 'steps or discs changed'):
+            pinned.disc_evidence(1759, b'\xfd' + payload[1:])
+
+    def test_1586_is_sixteen_uniform_rows(self):
+        contract = self.contracts[1586]
+        evidence = contract['storage_evidence']
+        self.assertEqual((contract['format'], contract['width'], contract['height'], contract['consumer']),
+                         ('rgba16', 16, 16, None))
+        self.assertEqual((evidence['uniform_rows'], evidence['largest_channel_step']), (16, 1))
+        # The condition of the ruling: the manifest says that both are inferred.
+        for text in ('the RGBA16 format is inferred', 'the 16x16 size is inferred', 'no consumer is known',
+                     'other widths are not excluded'):
+            self.assertIn(text, evidence['scope'])
+        payload = self.by_id[1586][1].data
+        for changes in ({'width': 8, 'height': 32}, {'width': 32, 'height': 8}, {'fmt': 'ia16'}):
+            with self.subTest(**changes), self.assertRaisesRegex(ValueError, 'RGBA16 16x16 only'):
+                pinned.storage_evidence(self.forged(1586, **changes), payload, self.game, self.layout)
+        for changed in (payload[:32] * 16, payload[:2] + b'\0\0' + payload[4:], payload[:32] + bytes(480)):
+            with self.assertRaisesRegex(ValueError, 'sixteen neighbouring colours'):
+                pinned.band_evidence(1586, changed)
+
+    def test_the_two_judgements_say_so(self):
+        for resource in (1586, 1759):
+            evidence = self.contracts[resource]['storage_evidence']
+            for text in ('supported, not proven', 'not excluded', 'no consumer is known'):
+                self.assertIn(text, evidence['scope'])
+            self.assertIn('2026-12-25', evidence['ruling'])
 
     def test_304_keeps_colour_under_low_alpha(self):
         payload = self.by_id[304][1].data

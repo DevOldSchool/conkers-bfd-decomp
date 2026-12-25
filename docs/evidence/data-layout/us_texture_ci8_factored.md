@@ -21,8 +21,8 @@ earns credit even when no game consumer is located (precedent:
 1,152 bytes are credited under this ruling. (The lane's draft held the bytes
 back pending this ruling; that condition is now met.)
 
-The lane's other entries 1035 and 1036 stay unreconstructed; see "Not
-reconstructed". 184 was approved on 2026-12-24 (same section).
+The lane's other entries 1035 and 1036 stayed unreconstructed here and are
+credited since 2026-12-25; see "Not reconstructed". 184 was approved on 2026-12-24 (same section).
 
 ## What kind of evidence this is
 
@@ -181,6 +181,12 @@ contract.
 
 ### Runtime IDs 1035 and 1036 (7 stored bytes each, `0x33A57B..0x33A589`)
 
+**Reversed on 2026-12-25.** The maintainer counts 1035, 1036, 1208, 3062 and 4018 as
+`empty_texture_slot`, because stubs with the same bytes stand in the ECTS build where
+descriptors declare whole pictures
+([record](us_texture_row_pitch.md#the-five-one-byte-resources-empty_texture_slot)). The
+text below is the earlier decision.
+
 Each is `00 00 00 01 63 00 00`: decoded size 1, one byte `0x00`. An earlier
 draft rebuilt them from a `{decoded_size, fill}` record. That claim is
 withdrawn after review:
@@ -195,7 +201,7 @@ withdrawn after review:
 - The zero is observed, not implied by the surrounding format, so the
   alignment/padding rule does not cover it.
 
-They remain in `assets/storage/flat/unreconstructed`. The withdrawn code is
+They remained in `assets/storage/flat/unreconstructed`. The withdrawn code is
 kept under `dropped/flat-placeholders/` for reference only. What would change
 this: a maintainer ruling that a container-only record earns credit, or a
 consumer (read watch on `D_800B0E58[1035]` and `[1036]`).

@@ -18,7 +18,8 @@ CONSUMER_LESS = ('hud-additional-artwork', 'ci8-source-image', 'ci8-factored-sou
                  'indexed-source-image', 'mip-chain-storage', 'tiled-view-edges',
                  'unreferenced-grid-artwork', 'unreferenced-source-image',
                  'cpu-glyph-twin', 'menu-heading-artwork', 'structured-source-image',
-                 'row-pitch-source-image', 'authored-mip-chain', 'pinned-source-image', tmem.FAMILY)
+                 'row-pitch-source-image', 'authored-mip-chain', 'pinned-source-image',
+                 'pinned-detail-storage', 'pinned-empty-slot', tmem.FAMILY)
 
 
 def picture(width, height, phase=0, swapped=True):
@@ -197,6 +198,14 @@ class TmemStructureLoadTests(unittest.TestCase):
                             self.assertRaises(ValueError):
                         tmem.load(ROOT, rom, entries, set())
 
+    def check_2687_against_consumer_proven_2689(self, contracts):
+        """Belongs to texture_pinned_storage; it is here because loading every contract takes a minute."""
+        pinned, proven = contracts[2687], contracts[2689]
+        self.assertEqual((pinned['consumer'], proven['consumer']['status']), (None, 'direct-detail-indexed-base'))
+        self.assertEqual((len(pinned['levels']), pinned['levels'][:5]), (6, proven['levels'][:5]))
+        # The detail planes start at the same byte; that of 2689 is twice as high.
+        self.assertEqual([contract['levels'][5]['offset'] for contract in (pinned, proven)], [1392] * 2)
+
     @unittest.skipUnless(ROM.is_file(), 'US ROM is not available')
     def test_shapes_are_the_consumer_backed_rgba_shapes_used_twice(self):
         from collections import Counter
@@ -205,6 +214,8 @@ class TmemStructureLoadTests(unittest.TestCase):
         _, _, _, _, squares = texture_assets.load_profile_textures('us', ROM)
         extended = texture_catalog.load_extended(ROOT, rom, excluded_indices={
             texture.flat_index: texture for texture in squares})
+        self.check_2687_against_consumer_proven_2689(
+            {contract.get('runtime_resource_id'): contract for _, contract in extended.values()})
         counts = Counter()
         for texture, contract in extended.values():
             if (contract['family'] in CONSUMER_LESS or contract['format'] not in tmem.ADMITTED_FORMATS

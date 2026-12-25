@@ -66,6 +66,7 @@ class TextureCatalogTests(unittest.TestCase):
             structure = mock(catalog.texture_tmem_structure, 'load', return_value={})
             pitch = mock(catalog.texture_row_pitch, 'load', return_value={})
             pinned = mock(catalog.texture_pinned_sources, 'load', return_value={})
+            pinned_storage = mock(catalog.texture_pinned_storage, 'load', return_value={})
             result = catalog.load_extended(Path('/synthetic'), rom)
             self.assertEqual(ci8.call_args.kwargs['flat_entries'], entries)
             self.assertIn(3, cpu.call_args.args[3])
@@ -90,6 +91,7 @@ class TextureCatalogTests(unittest.TestCase):
             self.assertIn(3, structure.call_args.args[3])
             self.assertIn(3, pitch.call_args.args[3])
             self.assertEqual(pinned.call_args.args[3][3]['runtime_resource_id'], 3)
+            self.assertIn(3, pinned_storage.call_args.args[3])
             return result
 
     def test_runtime_gap_and_duplicate_consumers_use_one_physical_range(self):

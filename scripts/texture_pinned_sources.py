@@ -1,7 +1,7 @@
 """Flat source images admitted row by row, each on its own named basis.
 
 IDs are runtime compressed-size-table IDs.  The maintainer's rulings of
-2026-12-24 and, for 1692, 2026-12-25 approved these resources one by one.  Each of them is refused by a
+2026-12-24 and, for 1586, 1692 and 1759, 2026-12-25 approved these resources one by one.  Each of them is refused by a
 check of the other flat families, or cannot be judged by it: its row names the
 check it misses and the basis used instead.  A basis applies only to the
 resources KINDS lists for it; nothing here is a rule for other payloads, and no
@@ -22,8 +22,15 @@ limit of another family changes.
 * ``drawn-silhouette`` (1692): the game draws the same picture from the two IA8
   textures 4035 and 4036, which are black with the shape in the alpha alone; read
   as IA4, 1692 is built the same way.  No loader of 1692 itself is known.
+* ``single-step-discs`` (1759): four-bit texels of the values 13, 14 and 15 only.
+  Neighbours differ by one at most, a brightness step in I4; in IA4 the step
+  from 14 to 13 would change the intensity and switch the alpha at once.  Supported, not proven.
+* ``uniform-row-band`` (1586): 16 blocks of 32 equal bytes, each one RGBA16
+  colour and at most one step per channel from the next.  Read 16 wide every
+  block is a row.  The format and the 16x16 size are inferred: no consumer was
+  found, and other widths, 8x32 among them, are not excluded.
 
-Every number the evidence record quotes is recomputed by ``load``, which raises
+The numbers in ``storage_evidence`` are recomputed by ``load``, which raises
 when one differs.  Evidence: docs/evidence/data-layout/us_texture_row_pitch.md.
 """
 from __future__ import annotations
@@ -34,18 +41,20 @@ from collections.abc import Mapping
 
 try:
     from scripts import (hud_assets as h, texture_assets as t, texture_cpu_descriptors as descriptors,
-                         texture_indexed_sources as indexed, texture_native, texture_row_pitch as pitch)
+                         texture_indexed_sources as indexed, texture_native, texture_rgba16,
+                         texture_row_pitch as pitch)
 except ModuleNotFoundError:
     import hud_assets as h
     import texture_assets as t
     import texture_cpu_descriptors as descriptors
     import texture_indexed_sources as indexed
     import texture_native
+    import texture_rgba16
     import texture_row_pitch as pitch
 
 FAMILY = 'pinned-source-image'
 RULING = 'maintainer ruling of 2026-12-24, for this resource only'
-RULINGS = {1692: 'maintainer ruling of 2026-12-25, for this resource only'}
+RULINGS = dict.fromkeys((1586, 1692, 1759), 'maintainer ruling of 2026-12-25, for this resource only')
 SCOPE = 'complete-stored-source-image-only; no-runtime-selection-placement-or-appearance-claim'
 TMEM, HALFWORD, LINEAR = t.ROW_LAYOUT_TMEM, t.ROW_LAYOUT_HALFWORD, t.ROW_LAYOUT_LINEAR
 KINDS = {
@@ -55,6 +64,8 @@ KINDS = {
     'near-twin': frozenset((2951,)),
     'nibble-order-and-rim': frozenset((3580,)),
     'drawn-silhouette': frozenset((1692,)),
+    'single-step-discs': frozenset((1759,)),
+    'uniform-row-band': frozenset((1586,)),
 }
 
 # resource, kind, format, width, height, row layout, source origin, SHA-1 of the payload
@@ -66,7 +77,9 @@ RECORDS = (
     (6, 'halfword-glyph', 'i8', 8, 15, HALFWORD, 'top-left', '5c9a0229435362c6c17e29f550145f6603d8d0e0'),
     (184, 'halfword-glyph', 'i8', 8, 11, HALFWORD, 'top-left', '84a7f36f9614c366bdc30c74674f561134f69f80'),
     (304, 'image-review', 'rgba32', 32, 32, TMEM, 'bottom-left', 'ab6abd5396596e8db23fa321c3c1f610813bf2bc'),
+    (1586, 'uniform-row-band', 'rgba16', 16, 16, TMEM, 'bottom-left', '85953d872daf194f8fb80448a4895c2e52aae9e2'),
     (1692, 'drawn-silhouette', 'ia4', 64, 128, TMEM, 'bottom-left', '8fc600ea9b20bf8c49d4fae6ce9ed814764776db'),
+    (1759, 'single-step-discs', 'i4', 64, 62, TMEM, 'bottom-left', '0583c1f040733151def8889c2490935cddca0f60'),
     (2873, 'descriptor', 'i4', 256, 1, LINEAR, 'bottom-left', 'f9e83064ec08edca79c9be44ba0391dd932e98a9'),
     (2951, 'near-twin', 'ci8', 16, 32, TMEM, 'bottom-left', '14b129158eaa4fc3050a2e51dda2ce431eaba235'),
     (3352, 'image-review', 'ci4', 16, 16, TMEM, 'bottom-left', '1c99df1988ed4c8e58992bd96d544d28860e4039'),
@@ -85,7 +98,9 @@ REVIEW = {
     6: 'anti-aliased capital A with dieresis',
     184: 'anti-aliased capital C with cedilla',
     304: 'opening between two grey posts above an orange plank floor; soft alpha edge around the opening',
+    1586: 'horizontal band of dark blue that grows lighter to its middle, each row one colour',
     1692: 'black hooded figure with a scythe, hard edged; the mirror image of 4035 and 4036',
+    1759: 'soft spot of two concentric discs, one and two steps darker than the white ground',
     2873: 'grey ramp up and down, an exact palindrome of 256 four-bit texels',
     2951: 'green vertical gradient, as 3064 without its light line',
     3352: 'small green grenade or bottle with a grey top on a transparent ground',
@@ -98,7 +113,10 @@ MISSES = {
     'halfword-glyph': 'no landed row layout: the linear and the 32-bit-swap readings are broken letters',
     304: 'row_pitch refuses it (sign test, 23 of 32 rows); texture_tmem_structure dropped it earlier '
          '(layout margin 1.267, below 1.3)',
+    1586: 'row_pitch has nothing to measure: every stored row is one colour at 16 wide and at 8 wide; '
+          'texture_structured_sources refuses it, because 8 wide differs less from row to row',
     1692: 'texture_row_pitch holds it: the nibbles are 0 and 1 only, which I4 and IA4 both read',
+    1759: 'texture_row_pitch holds it: the texels are four bits wide, but its checks do not choose between I4 and IA4',
     2873: 'one stored row has no row pitch; the descriptor uploads 256 bytes, the payload holds 128',
     2951: 'row_pitch refuses it (sign test, 14 of 18 rows); the picture looks alike at 8, 16 and 32 wide',
     3352: 'the CI4 palette-order test cannot judge a palette with eleven empty slots; it stays unchanged',
@@ -109,7 +127,8 @@ MISSES = {
 }
 # (rows that agree, rows with evidence) of the committed width, which must also
 # be the strict best of every pitch that divides the payload.
-ROWS_AGREEING = {304: (23, 32), 1692: (126, 126), 2951: (14, 18), 3580: (49, 51), 3775: (121, 122), 4679: (14, 16)}
+ROWS_AGREEING = {304: (23, 32), 1692: (126, 126), 1759: (50, 50), 2951: (14, 18), 3580: (49, 51),
+                 3775: (121, 122), 4679: (14, 16)}
 # resource: (consumer-proven twin, the family that proves the twin, equal colours at the same positions)
 TWINS = {2951: (3064, 'ci8-proven', 405)}
 # resource: (the drawn IA8 textures with the families that prove them, in stored row order,
@@ -122,8 +141,12 @@ POINTER_3775 = 0x8008CA4C + 66 * 4
 DRAWS_2873 = ((0x150D4300, 1728, '006de98781a29f955a016a8872840e45ee011833'),
               (0x151B7C38, 1684, 'bf01745bc8d1d36403ba4a1368e6de9619add2da'))
 SCOPES = {
+    1586: 'supported, not proven: the RGBA16 format is inferred and the 16x16 size is inferred; no consumer is '
+          'known, and other widths are not excluded (8x32 fits the bytes too, with every row doubled)',
     1692: 'the IA4 format rests on the drawn textures 4035 and 4036; no loader or load command of 1692 '
           'is known, and that it is an unused earlier version of them is inference',
+    1759: 'supported, not proven: I4 is the likelier reading, IA4 is not excluded; the two right-hand columns '
+          'hold ground only, so a visible picture 62 wide is inference; no consumer is known',
     2873: 'stored as I4 256x1; the game samples the same 128 bytes as I8 128x1 and its descriptor '
           'uploads 256 bytes, past the payload',
     3775: 'the descriptor declares and uploads only the first 64 stored rows (2,048 of 4,096 bytes); '
@@ -244,9 +267,47 @@ def silhouette_evidence(resource: int, payload: bytes, drawn) -> dict:
             'set_in_both_when_moved_one_texel': max(value[0] for value in counts.values())}
 
 
-# The one reading the nibble-order-and-rim basis supports, whatever a record states.
+def disc_evidence(resource: int, payload: bytes) -> dict:
+    """Two concentric discs, each one step darker than what surrounds it."""
+    rows = [[nibble for byte in row for nibble in (byte >> 4, byte & 15)] for row in swap_rows(payload, 32, 4)]
+    steps = {}
+    for a, b in ([pair for row in rows for pair in zip(row, row[1:])]
+                 + [pair for above, row in zip(rows, rows[1:]) for pair in zip(above, row)]):
+        if a != b:
+            key = f'{max(a, b)}-{min(a, b)}'
+            steps[key] = steps.get(key, 0) + 1
+    # First and last column, then row, of the texels at least this dark.
+    spans = {}
+    for value in (14, 13):
+        held = [(x, y) for y, row in enumerate(rows) for x, texel in enumerate(row) if texel <= value]
+        spans[value] = [f(axis) for axis in zip(*held) for f in (min, max)]
+    measured = {'nibble_order': list(nibble_order(payload, 64)), 'values': sorted({v for row in rows for v in row}),
+                'steps_between_neighbours': steps, 'disc_spans': spans}
+    require(measured == {'nibble_order': [74, 0], 'values': [13, 14, 15],
+                         'steps_between_neighbours': {'15-14': 204, '14-13': 118},
+                         'disc_spans': {14: [6, 55, 6, 55], 13: [17, 44, 17, 44]}},
+            resource, 'its steps or discs changed')
+    return {**measured, 'disc_spans': {str(value): span for value, span in spans.items()}}
+
+
+def band_evidence(resource: int, payload: bytes) -> dict:
+    """Every 32-byte block is one RGBA5551 colour, a step at most from the next in each channel."""
+    blocks = [payload[k:k + 32] for k in range(0, len(payload), 32)]
+    words = [int.from_bytes(block[:2], 'big') for block in blocks]
+    colours = [(word >> 11, word >> 6 & 31, word >> 1 & 31, word & 1) for word in words]
+    largest = max(abs(a - b) for one, two in zip(colours, colours[1:]) for a, b in zip(one, two))
+    require(len(blocks) == 16 and all(block == block[:2] * 16 for block in blocks) and largest == 1
+            and all(one != two for one, two in zip(words, words[1:])), resource,
+            'its rows are no longer sixteen neighbouring colours')
+    return {'uniform_rows': len(blocks), 'largest_channel_step': largest,
+            'also_reads_as': '8x32 with every row doubled'}
+
+
+# The one reading each of these bases supports, whatever a record states.
 RIM_READINGS = {3580: ('i4', 64, 64)}
 SILHOUETTE_READINGS = {1692: ('ia4', 64, 128)}
+DISC_READINGS = {1759: ('i4', 64, 62)}
+BAND_READINGS = {1586: ('rgba16', 16, 16)}
 
 
 def shapes(rows: list[list[int]]) -> int:
@@ -339,6 +400,11 @@ def storage_evidence(record, payload: bytes, game, layout: dict) -> dict:
     if kind == 'drawn-silhouette':
         require(SILHOUETTE_READINGS.get(resource) == (fmt, width, height), resource,
                 'the drawn textures support IA4 64x128 only')
+    if kind == 'single-step-discs':
+        require(DISC_READINGS.get(resource) == (fmt, width, height), resource, 'the ruling covers I4 64x62 only')
+    if kind == 'uniform-row-band':
+        require(BAND_READINGS.get(resource) == (fmt, width, height), resource, 'the ruling covers RGBA16 16x16 only')
+        return band_evidence(resource, payload)
     if kind == 'halfword-glyph':
         return {'rows': glyph_evidence(resource, payload)}
     if resource == 2873:
@@ -353,6 +419,8 @@ def storage_evidence(record, payload: bytes, game, layout: dict) -> dict:
         require(result['palette_domain'] is not None, resource, 'the CI8 palette rule fails')
     if kind == 'nibble-order-and-rim':
         result.update(rim_evidence(resource, payload))
+    if kind == 'single-step-discs':
+        result.update(disc_evidence(resource, payload))
     return result
 
 
@@ -368,6 +436,9 @@ def reversible(contract: dict, payload: bytes) -> bool:
             encode = t.encode_indexed_png if fmt == 'ci4' else t.encode_ci8_png
             decode = t.decode_indexed_png if fmt == 'ci4' else t.decode_ci8_png
             return decode(encode(payload, row, width, height), row, width, height) == payload
+        if fmt == 'rgba16':
+            return texture_rgba16.decode_png(texture_rgba16.encode_png(payload, row, width, height),
+                                             row, width, height) == payload
         # The source origin only turns the PNG over.
         png = texture_native.encode_png(payload, fmt, row, width, height)
         return texture_native.decode_png(png, fmt, row, width, height) == payload
