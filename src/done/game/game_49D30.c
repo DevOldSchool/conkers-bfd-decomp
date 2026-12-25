@@ -26,7 +26,7 @@ typedef struct Game1C880Task {
 } Game1C880Task;
 void func_10024F10(void);
 void func_1501A39C(void);
-s32 func_10023580(OSMesgQueue *, OSMesg, s32);
+s32 osSendMesg(OSMesgQueue *, OSMesg, s32);
 extern Game1C880Task *D_800BEAD4, D_800BEAD8[];
 
 void func_1501CC3C(void);
@@ -88,7 +88,7 @@ void func_1501C880(s32 arg0, s32 arg1) {
     D_800BEAD4->message = *(D_800BEA68 + D_800BE9C0);
     D_800BEAD4->framebuffer = *(D_8002AAE8 + D_800BE9C0);
     func_10024F10();
-    func_10023580(&D_8003B1E8, D_800BEAD4, 1);
+    osSendMesg(&D_8003B1E8, D_800BEAD4, 1);
     if (arg1 != 0) D_800BE9C0 ^= 1;
     D_800BEAA8++;
 }
@@ -272,11 +272,11 @@ s32 func_1501D1D4(s32 arg0, s32 arg1, s32 arg2) {
     }
     return temp_v0;
 }
-u64 func_100268A4(u64, u64); /* __ll_lshift */
+u64 __ll_lshift(u64, u64); /* __ll_lshift */
 
 void func_1501D258(s32 arg0, s32 arg1) {
     if (D_800C3670 == 0) {
-        D_800C3A60[arg0] |= func_100268A4(1, arg1);
+        D_800C3A60[arg0] |= __ll_lshift(1, arg1);
     }
 }
 
@@ -284,7 +284,7 @@ s32 func_1501D2C4(s32 arg0, s32 arg1) {
     if (D_800C3670 != 0) {
         return 1;
     }
-    if (D_800C3A60[arg0] & func_100268A4(1, arg1)) {
+    if (D_800C3A60[arg0] & __ll_lshift(1, arg1)) {
         return 1;
     }
     return 0;

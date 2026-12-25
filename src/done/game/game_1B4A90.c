@@ -142,7 +142,7 @@ void func_150A7A48(void *, void *, void *);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
 void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z);
-void func_151EFD00(f32 *, void *);
+void guMtxF2L(f32 *, void *);
 
 Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg1, s32 arg2) {
     s32 index, offset;
@@ -151,7 +151,7 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
 
     if (arg1->timer >= 0) {
         func_150A7DA0(matrix, arg1->x, arg1->y, arg1->z);
-        func_151EFD00(&matrix[0][0], arg1->fixed[D_800BE9C0]);
+        guMtxF2L(&matrix[0][0], arg1->fixed[D_800BE9C0]);
         for (index = 0, offset = 0; index != 12; index++, offset += 0xA0) {
             Game1B4A90Child *child;
             // RULE-EXCEPTION: compiler-deleted, dead initialiser gives primColor its first appearance before duration so uopt colours it v1 at 0x15187C24 (move v1,s0) as the reference does; without it 55 (other initial values such as cursor also score 0)
@@ -196,7 +196,7 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
 
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
-void func_151EFE00(void *);
+void guMtxIdentF(void *);
 
 void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z) {
     static f32 D_8008D578 = 0.017453292f;
@@ -211,7 +211,7 @@ void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z) {
     cy = func_15047C00(y);
     sz = func_15047D60(z);
     cz = func_15047C00(z);
-    func_151EFE00(matrix);
+    guMtxIdentF(matrix);
     matrix[1][2] = sx;
     matrix[0][0] = cy * cz - sx * sy * sz;
     matrix[0][1] = cy * sz + sx * sy * cz;

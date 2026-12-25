@@ -9,7 +9,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
+void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 
 void func_15012370(void) {
     s32 i;
@@ -19,7 +19,7 @@ void func_15012370(void) {
     if (D_80082FA0 >= 0) {
         foo = 20000.0f;
         do {
-            func_151EF954(&D_800DCC10[i],
+            guOrtho(&D_800DCC10[i],
                     -(D_800BE628[i].width * 0.5f),
                     (D_800BE628[i].width * 0.5f),
                     -(D_800BE628[i].height * 0.5f),

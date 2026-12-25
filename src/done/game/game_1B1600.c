@@ -80,7 +80,7 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-void func_15047F00(void *, void *, f32, f32, f32, f32, f32);
+void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 f32 func_150484A0(f32, f32);
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -251,7 +251,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         do {
             f32 v = 1.0f;
 
-            func_15047F00(m, &D_800DF0D0[arg1], func_150484A0(1.0f, D_800D3684) * 57.295776f, func_150484A0(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
+            guPerspectiveF(m, &D_800DF0D0[arg1], func_150484A0(1.0f, D_800D3684) * 57.295776f, func_150484A0(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
             func_150A7A48(&D_800DF0F8[arg1], m, m);
             for (i = 0; i < 16; i++) {
                 elem = m[i];

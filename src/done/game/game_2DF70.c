@@ -406,8 +406,8 @@ void func_15001970(void) {
     D_800B0DC8 = sp18 + base;
     D_800B0DC4 = temp_v0;
 }
-void func_10023720(void);
-void func_10023764(void);
+void __osPiGetAccess(void);
+void __osPiRelAccess(void);
 s32 func_10003C40(s32, s32, s32, s32);
 
 void func_15001A08(void) {
@@ -416,13 +416,13 @@ void func_15001A08(void) {
     u32 check;
 
     size = D_80091AF0[D_800BE9F0];
-    func_10023720();
+    __osPiGetAccess();
     stat = *(volatile u32 *)0xA4600010;
     while (stat & 3) {
         stat = *(volatile u32 *)0xA4600010;
     }
     check = *(volatile u32 *)(((u32)D_80000308 | 0xB0000D24) | 0xA0000000);
-    func_10023764();
+    __osPiRelAccess();
     if (check != 0x98CCE31A) {
         size *= 2;
     }

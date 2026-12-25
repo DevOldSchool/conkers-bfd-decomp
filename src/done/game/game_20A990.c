@@ -6,10 +6,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void func_10025750(void);
-void func_10025794(void);
+void __osSiGetAccess(void);
+void __osSiRelAccess(void);
 /* __osSiRawStartDma: verified SDK address in config/game/us-sdk.ld. */
-s32 func_100257C0(s32, void *);
+s32 __osSiRawStartDma(s32, void *);
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 s32 __osEepStatus(OSMesgQueue *, OSContStatus *);
 void func_151DD65C(u8, const u8 *);
@@ -24,7 +24,7 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
     Status sdata;
 
     ptr = D_800E0A30;
-    func_10025750();
+    __osSiGetAccess();
     ret = __osEepStatus(arg0, (OSContStatus *)&sdata);
     if (ret == 0) {
         type = sdata.type & 0xC000;
@@ -44,22 +44,22 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
         }
     }
     if (ret != 0) {
-        func_10025794();
+        __osSiRelAccess();
         return ret;
     }
     while (sdata.status & 0x80) {
         __osEepStatus(arg0, (OSContStatus *)&sdata);
     }
     func_151DD65C(arg1, arg2);
-    func_100257C0(1, D_800E0A30);
+    __osSiRawStartDma(1, D_800E0A30);
     func_10023440(arg0, NULL, 1);
-    func_100257C0(0, D_800E0A30);
+    __osSiRawStartDma(0, D_800E0A30);
     __osContLastCmd = 5;
     func_10023440(arg0, NULL, 1);
     ptr += 4;
     packet = *(Packet12 *)ptr;
     ret = (packet.bytes[1] & 0xC0) >> 4;
-    func_10025794();
+    __osSiRelAccess();
     return ret;
 }
 
@@ -127,13 +127,13 @@ s32 __osEepStatus(OSMesgQueue *arg0, OSContStatus *arg1) {
     *(Game20A990Request *)ptr = request;
     ptr += sizeof(request);
     *ptr = 0xFE;
-    result = func_100257C0(1, D_800E0A30);
+    result = __osSiRawStartDma(1, D_800E0A30);
     func_10023440(arg0, NULL, 1);
     __osContLastCmd = 0xFE;
     if (result != 0) {
         return result;
     }
-    result = func_100257C0(0, D_800E0A30);
+    result = __osSiRawStartDma(0, D_800E0A30);
     func_10023440(arg0, NULL, 1);
     if (result != 0) {
         return result;

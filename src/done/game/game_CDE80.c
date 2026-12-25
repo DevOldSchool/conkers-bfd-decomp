@@ -195,12 +195,12 @@ typedef struct GameCDE80Rider {
 } GameCDE80Rider;
 
 
-u64 func_10026800(u64, u64);
-u64 func_100268A4(u64, u64);
+u64 __ull_rshift(u64, u64);
+u64 __ll_lshift(u64, u64);
 void func_1000D96C(s32, s32, s32);
-void func_10023720(void);
-void func_10023764(void);
-void func_100267A0(s32, s32 *);
+void __osPiGetAccess(void);
+void __osPiRelAccess(void);
+void osPiRawReadIo(s32, s32 *);
 void func_1501D348(s32, s32, s32, s32, s32);
 void func_15055C88(struct127 *);
 void func_15080500(struct127 *, struct178 *, s32, s32, s32);
@@ -296,10 +296,10 @@ void func_150A11C4(struct127 *arg0) {
                     best = box->count;
                 }
             } else {
-                *current ^= func_100268A4(1, i - base);
+                *current ^= __ll_lshift(1, i - base);
             }
         }
-        bits = func_10026800(bits, 1);
+        bits = __ull_rshift(bits, 1);
     }
     current = mask.words;
     base = 0;
@@ -432,9 +432,9 @@ void func_150A11C4(struct127 *arg0) {
                     func_150A24C0((&D_800D3098[i]), slot);
                     break;
                 case 8:
-                    func_10023720();
-                    func_100267A0(func_150A1040(0xB0000054), &word);
-                    func_10023764();
+                    __osPiGetAccess();
+                    osPiRawReadIo(func_150A1040(0xB0000054), &word);
+                    __osPiRelAccess();
                     if (func_150A1040(word) == 0x01090C2B && D_800C35EA[0] == 0 && arg0->health != 0) {
                         // RULE-EXCEPTION: block-scoped local; without this block the constant 0xFF is loaded above the
                         // branch at 0x150A1BDC, but the ROM loads it below (0x150A1BE8) and leaves the delay slot at
@@ -471,12 +471,12 @@ void func_150A11C4(struct127 *arg0) {
                     break;
                 }
                 if (previous != NULL) {
-                    *previous |= func_100268A4(1, i - base);
+                    *previous |= __ll_lshift(1, i - base);
                 }
             }
         }
-        bits = func_10026800(bits, 1);
-        prevBits = func_10026800(prevBits, 1);
+        bits = __ull_rshift(bits, 1);
+        prevBits = __ull_rshift(prevBits, 1);
     }
 }
 
@@ -735,7 +735,7 @@ void func_150A278C(struct127 *arg0) {
         }
     }
 }
-u64 func_100268A4(u64, u64);
+u64 __ll_lshift(u64, u64);
 
 void func_150A2864(u32 arg0, s32 arg1) {
     s32 i;
@@ -746,7 +746,7 @@ void func_150A2864(u32 arg0, s32 arg1) {
     }
     if (arg1 == 1) {
         for (i = 0; i < 16; i++) {
-            ((u64 (*)[3])D_800D30F0)[i][arg0 >> 6] &= ~func_100268A4(1, arg0 & 0x3F);
+            ((u64 (*)[3])D_800D30F0)[i][arg0 >> 6] &= ~__ll_lshift(1, arg0 & 0x3F);
         }
     }
 }
@@ -766,7 +766,7 @@ void func_150A2940(s32 arg0, s32 arg1, s32 arg2) {
         D_800D3098[temp_t6].unk_1C.w = 0;
     }
 }
-u64 func_10026800(u64, u64);
+u64 __ull_rshift(u64, u64);
 
 s32 func_150A29C8(u32 arg0, u32 arg1) {
     arg1 &= 0xFFF;
@@ -774,14 +774,14 @@ s32 func_150A29C8(u32 arg0, u32 arg1) {
         return 1;
     }
     if (arg0 < 0x10U && (D_800D2340 & (1 << arg0))) {
-        if (func_10026800(((u64 (*)[3])D_800D30F0)[arg0][arg1 >> 6], arg1 & 0x3F) & 1) {
+        if (__ull_rshift(((u64 (*)[3])D_800D30F0)[arg0][arg1 >> 6], arg1 & 0x3F) & 1) {
             return 0;
         }
         return 1;
     }
     return func_150A1DA0(D_800CC2D0 + arg0, &D_800D3098[arg1], 1);
 }
-u64 func_10026800(u64, u64);
+u64 __ull_rshift(u64, u64);
 
 typedef struct GameA2AECRow {
     s32 words[6];
@@ -795,7 +795,7 @@ u32 func_150A2AEC(u32 arg0, s32 arg1, s32 *arg2) {
         for (count = 0; count < arg1; count++) {
             index = arg2[count] & 0xFFF;
             if (index < D_800D3094) {
-                if (func_10026800(((u64 (*)[3])D_800D30F0)[arg0][index >> 6], index & 0x3F) & 1) {
+                if (__ull_rshift(((u64 (*)[3])D_800D30F0)[arg0][index >> 6], index & 0x3F) & 1) {
                     return index;
                 }
             }
@@ -813,7 +813,7 @@ u32 func_150A2AEC(u32 arg0, s32 arg1, s32 *arg2) {
     return -1U;
 }
 
-u64 func_10026800(u64, u64);
+u64 __ull_rshift(u64, u64);
 
 s32 func_150A2CA4(s32 arg0) {
     s32 i;
@@ -827,7 +827,7 @@ s32 func_150A2CA4(s32 arg0) {
     }
     for (i = 0; i != 16; i++) {
         if (D_800D2138.playerMask & (1 << i)) {
-            if (func_10026800(((u64 (*)[3])D_800D30F0)[i][index >> 6], index & 0x3F) & 1) {
+            if (__ull_rshift(((u64 (*)[3])D_800D30F0)[i][index >> 6], index & 0x3F) & 1) {
                 return i;
             }
         }

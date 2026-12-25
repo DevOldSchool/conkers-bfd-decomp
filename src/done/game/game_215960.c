@@ -792,7 +792,7 @@ void func_1510D694(s32);
 s32 func_1509BE40(s32, s32, s32, ...);
 void *func_1509B570(s32);
 Game215960Command *func_150900F0(Game215960Command *, s32);
-void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
+void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 Game1ED90CObject *func_151ED90C(s32, s32, s32, f32);
 Gfx *func_151EDBDC(Gfx *, Game1ED90CObject *, f32, f32, f32);
 Game215960Command *func_151ED430(Game215960Command *, TextureSource *, s32, s32, s32, s32, f32, s32);
@@ -916,7 +916,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         { Game215960Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x220404; }
         gDPSetEnvColor(arg0++, 255, 255, 255, 255);
         arg0 = func_150900F0(arg0, 1);
-        func_151EF954(D_800E0C38, -(D_800BE628->width * 0.5f), D_800BE628->width * 0.5f, -(D_800BE628->height * 0.5f), D_800BE628->height * 0.5f, 1.0f, 20000.0f, 1.0f);
+        guOrtho(D_800E0C38, -(D_800BE628->width * 0.5f), D_800BE628->width * 0.5f, -(D_800BE628->height * 0.5f), D_800BE628->height * 0.5f, 1.0f, 20000.0f, 1.0f);
         D_800E0C30 = D_8008FDCC;
         if (D_80090058 != 0 && showValue != 0) {
             s32 power;
@@ -1845,7 +1845,7 @@ void func_10010F30(s32, s32, s32, s32, s32);
 void func_1001263C(s32, s32, s32);
 void func_150428D4(const void *, s32 *, s32 *, s32 *);
 void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
-void func_15048134(void *, void *, f32, f32, f32, f32, f32);
+void guPerspective(void *, void *, f32, f32, f32, f32, f32);
 void func_150A7D00(void *, f32, f32, f32);
 s32 func_1507BB28(s32, s32);
 void *func_15083E90(u8);
@@ -2060,7 +2060,7 @@ Game215960Command *func_151EE184(Game215960Command *arg0) {
     }
     func_15043E68(matrix, -30.0f, -10.0f, 0.0f, -115.0f, 10.0f, -530.0f);
     func_150A7D00((void *)(matrix + 0x40), 0.0f, 0.0f, -(f32)D_800E0C82);
-    func_15048134(D_800E0C38, &perspNorm, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
+    guPerspective(D_800E0C38, &perspNorm, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
     gSPPerspNormalize(arg0++, perspNorm);
     gSPMatrix(arg0++, D_800E0C38, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
     gSPClearGeometryMode(arg0++, 0xFFFFFFFF);

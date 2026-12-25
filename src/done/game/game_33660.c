@@ -20,7 +20,7 @@ void func_150061B0(void) {
     func_15007644();
 }
 /* SDK controller status and Pak storage, four independent channel lanes. */
-s32 func_10025340(OSMesgQueue *, u8 *, OSContStatus *);
+s32 osContInit(OSMesgQueue *, u8 *, OSContStatus *);
 s32 func_10027660(OSMesgQueue *, OSPfs *, s32);
 s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
 s32 func_10005570(OSPfs *);
@@ -30,7 +30,7 @@ void func_15006234(void) {
     s32 result;
     u8 present;
 
-    while (func_10025340(&D_800BE900, &present, D_800BE2C0) != 0) {
+    while (osContInit(&D_800BE900, &present, D_800BE2C0) != 0) {
     }
     D_800BE72C = 0;
     for (channel = 0; channel != 4; channel++) {

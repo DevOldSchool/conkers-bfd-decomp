@@ -7,14 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_view_command_cores.md
  */
 
-void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
+void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 
 
 void func_1510B070(s32 arg0) {
     D_800D9B20 = (f32)D_800DD2F2;
     D_800D9B1C = (f32)D_800DD2F4;
     D_800D3670 = 100.0f - D_800D9B1C;
-    func_151EF954(&D_800D9B28, -D_800BE628->field0C, D_800BE628->field0C,
+    guOrtho(&D_800D9B28, -D_800BE628->field0C, D_800BE628->field0C,
                   -D_800BE628->field10, D_800BE628->field10, 1.0f, 10000.0f, 1.0f);
 }
 f32 func_15047C00(f32);
@@ -122,10 +122,10 @@ void func_1510B51C(void) {
     D_800D9B18 = 0;
 }
 void func_150A7790(void *, s32);
-void func_15047F00(void *, void *, f32, f32, f32, f32, f32);
+void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 
 void func_1510B5F8(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
-    func_15047F00(D_800BE628[arg0].matrix, arg1, arg2, arg3, arg4, arg5, arg6);
+    guPerspectiveF(D_800BE628[arg0].matrix, arg1, arg2, arg3, arg4, arg5, arg6);
     func_150A7790(D_800BE628[arg0].matrix,
                   (s32)&D_800BE628[arg0].matrices[D_800BE9C0]);
 }

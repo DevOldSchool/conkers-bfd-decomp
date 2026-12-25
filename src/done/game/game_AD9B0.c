@@ -116,7 +116,7 @@ typedef struct GameAD9B0TextResource {
     u16 *codes;
     u32 codeBytes;
 } GameAD9B0TextResource;
-s32 func_10022EEC(const void *);
+s32 strlen(const void *);
 void func_10023A10(void *, void *, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
@@ -152,8 +152,8 @@ void func_15080828(s32 arg0) {
             if (D_800D1944 == 0) {
                 return;
             }
-            firstLength = func_10022EEC(D_800D1948->text) + 1;
-            secondLength = func_10022EEC(D_800D1944->text) + 1;
+            firstLength = strlen(D_800D1948->text) + 1;
+            secondLength = strlen(D_800D1944->text) + 1;
             length = firstLength + secondLength + 1;
             D_800D194C = (s32)func_10003C40(length, 1, 0, 0);
             func_10023A10(D_800D1948->text,

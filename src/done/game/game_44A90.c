@@ -16,7 +16,7 @@ void func_150175E0(void) {
 }
 
 void func_100226F0(void *arg0, s32 arg1, void *arg2);
-void func_15048134(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
+void guPerspective(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
 void func_15017640(void) {
     f32 *value;
@@ -45,5 +45,5 @@ void func_15017640(void) {
     D_800D24C0 = 0;
 
     func_100226F0(&D_800D24C8, 0xC0, D_800D2438);
-    func_15048134(&D_800D23D0, &D_800D2454, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
+    guPerspective(&D_800D23D0, &D_800D2454, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
 }

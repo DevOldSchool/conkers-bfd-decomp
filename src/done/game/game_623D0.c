@@ -18,7 +18,7 @@ void func_15034F20(void) {
 }
 void func_10023A10(void *, void *, s32);
 void func_150A7A48(void *, void *, void *);
-void func_151EFD00(void *, void *);
+void guMtxF2L(void *, void *);
 void func_151EFEB8(void *, void *);
 void func_15034728(void *);
 void func_150A7BC0(void *);
@@ -55,7 +55,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
             arg4[i][3][1] = src[3][1] - 2.0f * (src[3][1] - arg7);
             if (arg18 != 0) {
                 func_10023A10((i << 6) + (u8 *)arg4, temp, 0x40);
-                func_151EFD00(temp, (i << 6) + (u8 *)arg4);
+                guMtxF2L(temp, (i << 6) + (u8 *)arg4);
             }
         }
         dist = arg12 - arg7;
@@ -104,7 +104,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*arg4)[
             arg4[i][3][2] += arg8;
             if (arg18 != 0) {
                 func_10023A10((i << 6) + (u8 *)arg4, temp, 0x40);
-                func_151EFD00(temp, (i << 6) + (u8 *)arg4);
+                guMtxF2L(temp, (i << 6) + (u8 *)arg4);
             }
         }
         dist = func_150AD960(arg6, arg8, arg11, arg13);

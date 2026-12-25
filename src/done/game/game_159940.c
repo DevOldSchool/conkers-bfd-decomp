@@ -126,8 +126,8 @@ void func_15125594(void *);
 void func_1512D070(Game159940Motion *);
 void func_1512D2F8(Game159940Object *);
 void func_1512D368(s32);
-void func_151F00E0(void *, void *, void *);
-void func_151F0140(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void guMtxCatL(void *, void *, void *);
+void guMtxXFMF(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 /* D_800DCDE0 holds one pair per view: [0] position offset, [1] rotation in degrees (pitch, yaw, roll). */
 void func_1512C490(Game159940Motion *arg0) {
@@ -231,7 +231,7 @@ void func_1512C490(Game159940Motion *arg0) {
         }
         if (mode == 0x40000) {
             func_150A7DF0(matrix, 0.0f, 0.0f, arg0->unk_5EC);
-            func_151F00E0(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
+            guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
                           D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
             func_1512D070(arg0);
             return;
@@ -270,7 +270,7 @@ void func_1512C490(Game159940Motion *arg0) {
         }
         arg0->unk_5EC += arg0->unk_854 * scale;
         func_150A7DF0(matrix, -arg0->unk_858 * scale, arg0->unk_85C * scale, arg0->unk_854 * scale);
-        func_151F00E0(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
+        guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
                       D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
         if (arg0->target != NULL) {
             yaw = func_15048FC8(&arg0->target->unk_130.x) - 180.0f;
@@ -278,7 +278,7 @@ void func_1512C490(Game159940Motion *arg0) {
                        arg0->target->unk_130.z * arg0->target->unk_130.z);
             pitch = -func_150484A0(arg0->target->unk_130.y, dist) * 57.295776f;
             func_150A8050(rotation, pitch - arg0->unk_858 * scale, yaw - arg0->unk_85C * scale, 0.0f);
-            func_151F0140(rotation, 0.0f, 0.0f, 1.0f, &outX, &outY, &outZ);
+            guMtxXFMF(rotation, 0.0f, 0.0f, 1.0f, &outX, &outY, &outZ);
             arg0->target->unk_130.x = outX;
             arg0->target->unk_130.y = outY;
             arg0->target->unk_130.z = outZ;
@@ -288,8 +288,8 @@ void func_1512C490(Game159940Motion *arg0) {
                           D_800DCDE0[arg0->matrixIndex][1].z);
             func_150A7D00(offsetMatrix, D_800DCDE0[arg0->matrixIndex][0].x, D_800DCDE0[arg0->matrixIndex][0].y,
                           D_800DCDE0[arg0->matrixIndex][0].z);
-            func_151F00E0(matrix, offsetMatrix, matrix);
-            func_151F00E0(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
+            guMtxCatL(matrix, offsetMatrix, matrix);
+            guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
                           D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
             return;
         }
@@ -326,7 +326,7 @@ void func_1512C490(Game159940Motion *arg0) {
                 func_150A7DF0(matrix, 0.0f, 0.0f, arg0->unk_5EC);
             }
         }
-        func_151F00E0(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
+        guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
                       D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
         func_1512D070(arg0);
         if (!(arg0->mode & 0x40000)) {
@@ -334,7 +334,7 @@ void func_1512C490(Game159940Motion *arg0) {
                           D_800DC2C0[arg0->matrixIndex].offset.x + D_800DCDE0[arg0->matrixIndex][0].x,
                           D_800DC2C0[arg0->matrixIndex].offset.y + D_800DCDE0[arg0->matrixIndex][0].y,
                           D_800DC2C0[arg0->matrixIndex].offset.z + D_800DCDE0[arg0->matrixIndex][0].z);
-            func_151F00E0(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), offsetMatrix,
+            guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), offsetMatrix,
                           D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
         }
     }
@@ -345,7 +345,7 @@ void func_150A7BC0(void *);
 void func_150A7790(void *, s32);
 f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
-void func_151F00E0(void *, void *, void *);
+void guMtxCatL(void *, void *, void *);
 
 void func_1512D070(Game159940Motion *arg0) {
     u32 fixedMatrix[16];
@@ -382,7 +382,7 @@ void func_1512D070(Game159940Motion *arg0) {
                 arg0->amplitude + 1.0f;
     func_150A7790(matrix, (s32)fixedMatrix);
     destination = D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6);
-    func_151F00E0(destination, fixedMatrix, destination);
+    guMtxCatL(destination, fixedMatrix, destination);
 }
 Game159940Resource *func_1502B5C8(u32 *arg0, s32 arg1, ...);
 
