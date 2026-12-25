@@ -87,16 +87,17 @@ skip index 0. The zeros there are the end padding of `game_5D2C0` and
 
 ## State with the other changes of 2026-12-25
 
-Measured at `2df44eef`, where this change stands together with the last three float
+Measured at `e7f2fe05`, where this change stands together with the last three float
 literals, the typed members of five functions, the proven assembly markers,
-[flat 1692](us_texture_row_pitch.md#flat-1692-ruling-of-2026-12-25) and the review fixes.
+[flat 1692](us_texture_row_pitch.md#flat-1692-ruling-of-2026-12-25), the review fixes and
+`struct127.jointMatrices` typed as 4x4 matrices.
 The commit after it changes only this section.
 
 | Check | Result |
 | --- | --- |
 | US ROM build and `./conker build --all --assets` | both images equal the ROM (SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`) |
 | GAME build | equal to the ROM |
-| `verify-batch --full-tests`, 713 functions of 34 changed sources | `BATCH_COMPLETE`; 4,338 tests run, 44 skipped, none failed |
+| `verify-batch --full-tests`, 1,757 functions of 103 changed sources | `BATCH_COMPLETE`; 4,338 tests run, 44 skipped, none failed |
 | `./conker rules` | 5,337 of 5,415 matched functions pass, 78 are `MATCH-PENDING` |
 | `./conker objdiff report` | no compile error; code 100%; Data matched 65,118,306 of 65,120,512, up 2,106 from main `f57c1de1` |
 
