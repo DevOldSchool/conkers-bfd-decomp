@@ -285,3 +285,10 @@ __osFaultedThread = 0x8002BE04; // size:0x4
 // See docs/evidence/libraries/libultra_us_audio_object_bounds.md.
 func_80017A80 = 0x80017A80; // type:func size:0x18
 D_8002C930 = 0x8002C930; // size:0x28
+
+// Names from the SDK headers in lib/ultralib/include and the sources in
+// lib/ultralib/src. docs/evidence/names/README.md lists the file of each.
+osCreatePiManager = 0x800030A0; // type:func
+
+// Names from strings in the debug ROM.
+tuneArray = 0x800419A8; // size:0x4B0

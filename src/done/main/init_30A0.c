@@ -20,8 +20,8 @@ s32 D_10023930(OSPiHandle *, s32, u32, void *, u32);
 OSDevMgr D_8002AB50 = { 0 };
 OSPiHandle *D_8002AB6C = 0;
 
-void func_800030A0(s32 priority, OSMesgQueue *commandQueue,
-                   void **commandBuffer, s32 commandCount) {
+void osCreatePiManager(s32 priority, OSMesgQueue *commandQueue,
+                       void **commandBuffer, s32 commandCount) {
     s32 savedMask;
     s32 oldPriority;
     s32 currentPriority;

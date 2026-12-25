@@ -11,7 +11,7 @@ void func_10025794(void);
 /* __osSiRawStartDma: verified SDK address in config/game/us-sdk.ld. */
 s32 func_100257C0(s32, void *);
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
-s32 func_151DD710(OSMesgQueue *, OSContStatus *);
+s32 __osEepStatus(OSMesgQueue *, OSContStatus *);
 void func_151DD65C(u8, const u8 *);
 
 s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
@@ -25,7 +25,7 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
 
     ptr = D_800E0A30;
     func_10025750();
-    ret = func_151DD710(arg0, (OSContStatus *)&sdata);
+    ret = __osEepStatus(arg0, (OSContStatus *)&sdata);
     if (ret == 0) {
         type = sdata.type & 0xC000;
         switch (type) {
@@ -48,7 +48,7 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
         return ret;
     }
     while (sdata.status & 0x80) {
-        func_151DD710(arg0, (OSContStatus *)&sdata);
+        __osEepStatus(arg0, (OSContStatus *)&sdata);
     }
     func_151DD65C(arg1, arg2);
     func_100257C0(1, D_800E0A30);
@@ -102,7 +102,7 @@ typedef struct Game20A990Request {
     u8 dummy1;
 } Game20A990Request;
 
-s32 func_151DD710(OSMesgQueue *arg0, OSContStatus *arg1) {
+s32 __osEepStatus(OSMesgQueue *arg0, OSContStatus *arg1) {
     s32 result;
     s32 i;
     u8 *ptr;

@@ -91,6 +91,30 @@ confident name (R7).
 Renaming happens in its own commits and passes the byte gates once per batch.
 A rename alone never counts as a match.
 
+**What a rename touches.** `func_80003330` states its address and
+`osSpTaskLoad` does not, so the symbol file has to:
+
+- Rename the word in `src/` and `include/`, and keep each declaration in its
+  place: the order in a header can move a unit's storage.
+- Add `name = 0x<address>;` to `config/symbols/us.txt` (main) or
+  `config/symbols/game-us.txt` (GAME), and to both for a global that both use.
+  The split, the link, `objdiff` and rule R2 take the address from there. Give a
+  function `// type:func` and no size: the inventory's size includes trailing
+  alignment, which `objdiff` would count as code.
+- In `progress/functions.json` change `regions.us.symbol` only. The work-item
+  id, `symbol`, keeps `func_<ADDRESS>`: commands, attempt records and evidence
+  use it.
+- One function has a name for each address it is linked at. In main,
+  `func_80024770` is `osGetCount`; the `0x1000xxxx` name of the same code is
+  another symbol there, and the debugger links with main. In GAME the
+  `0x1000xxxx` name is the only one, and `config/game/us-sdk.ld` binds it.
+- The line in the symbol file is the declaration that cites the evidence: put it
+  under a comment that names the header, source or string.
+- Compare the objects before and after. Only symbol names may differ.
+
+[Recorded names](evidence/names/README.md) lists the names, their evidence and
+the ones that wait.
+
 ## Running the checker
 
 ```sh
@@ -140,8 +164,9 @@ has verified all of this from the files it reads:
   or defines. The checker works with the least size it can prove: an array whose
   bound is missing or not one plain number counts as one element, and a type it
   cannot size counts as nothing.
-- The address of the global is known. A name that does not state one is refused,
-  because it cannot be compared with the others.
+- The address of the global is known: its name states it, or
+  `config/symbols/us.txt` or `config/symbols/game-us.txt` records it. Without
+  either it is refused, because it cannot be compared with the others.
 - No `name = 0x...;` line of `config/game/us-sdk.ld` gives a symbol an address
   inside the global: the libraries use those symbols.
 - The unit declares the global `extern` once, at file scope, and no macro of the

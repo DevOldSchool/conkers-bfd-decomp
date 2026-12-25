@@ -10,12 +10,12 @@
 void func_80022D10(void *, s32);
 s32 func_80024920(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 
-void func_800030A0(s32, OSMesgQueue *, void **, s32);
+void osCreatePiManager(s32, OSMesgQueue *, void **, s32);
 
 void func_80004470(void) {
     s32 index;
 
-    func_800030A0(0x96, &D_800388B0, D_800380E0, 0xC8);
+    osCreatePiManager(0x96, &D_800388B0, D_800380E0, 0xC8);
     index = 0;
     for (;;) {
         func_80023790(&D_80038908[index], &D_800388F8[index], 1);

@@ -288,7 +288,7 @@ SequenceVolumeEntry D_8002B074[150] = {
  * its eight kinds sets; every record starts with pointers to these two. */
 s32 D_8002B9D4[8] = { 1, 0, 0, 0, 0, 0, 0, 0 };
 u16 D_8002B9F4[8] = { 1, 3, 4, 8, 16, 32, 0, 0 };
-extern SequenceRecordState D_800419A8[];
+extern SequenceRecordState tuneArray[];
 void func_800226F0(void *, s32);
 
 SequenceRecordState *func_8000B2F4(s32 arg0) {
@@ -296,25 +296,25 @@ SequenceRecordState *func_8000B2F4(s32 arg0) {
 
     index = 0;
     for (;;) {
-        if (D_800419A8[index].id == -1) {
-            func_800226F0(&D_800419A8[index], 0x64);
-            D_800419A8[index].index = -1;
+        if (tuneArray[index].id == -1) {
+            func_800226F0(&tuneArray[index], 0x64);
+            tuneArray[index].index = -1;
             if (arg0 < 0x96) {
-                D_800419A8[index].target = D_8002B074[arg0].volume;
+                tuneArray[index].target = D_8002B074[arg0].volume;
             } else {
-                D_800419A8[index].target = 0x6590;
+                tuneArray[index].target = 0x6590;
             }
-            D_800419A8[index].current = D_800419A8[index].target;
-            D_800419A8[index].value = D_800419A8[index].current4C = D_800419A8[index].current52 =
-                D_800419A8[index].target54 = D_800419A8[index].current58 = D_800419A8[index].target5A = 0x8000;
-            D_800419A8[index].id = arg0;
-            D_800419A8[index].field8 = D_8002B9D4;
-            D_800419A8[index].fieldC = D_8002B9F4;
-            D_800419A8[index].owner = &D_800419A8[index];
-            return &D_800419A8[index];
+            tuneArray[index].current = tuneArray[index].target;
+            tuneArray[index].value = tuneArray[index].current4C = tuneArray[index].current52 =
+                tuneArray[index].target54 = tuneArray[index].current58 = tuneArray[index].target5A = 0x8000;
+            tuneArray[index].id = arg0;
+            tuneArray[index].field8 = D_8002B9D4;
+            tuneArray[index].fieldC = D_8002B9F4;
+            tuneArray[index].owner = &tuneArray[index];
+            return &tuneArray[index];
         }
         index++;
-        if ((SequenceRecordState *)D_80041E58 == &D_800419A8[index]) {
+        if ((SequenceRecordState *)D_80041E58 == &tuneArray[index]) {
             return 0;
         }
     }
@@ -374,8 +374,8 @@ s32 func_8000B548(s32 (*arg0)[]) {
 
     count = 0;
     for (index = 0; index < 12; index++) {
-        if (D_800419A8[index].id != -1 && D_800419A8[index].index != -1 && count < 3) {
-            (*arg0)[0] = D_800419A8[index].id;
+        if (tuneArray[index].id != -1 && tuneArray[index].index != -1 && count < 3) {
+            (*arg0)[0] = tuneArray[index].id;
             arg0 = (s32 (*)[])(*arg0 + 1);
             count++;
         }
@@ -1530,16 +1530,16 @@ void func_8000DEC4(void) {
     s32 index;
 
     for (index = 0; index < 12; index++) {
-        if (D_800419A8[index].index == -1) {
-            if (D_800419A8[index].id != -1) {
-                D_800419A8[index].id = -1;
+        if (tuneArray[index].index == -1) {
+            if (tuneArray[index].id != -1) {
+                tuneArray[index].id = -1;
             }
-        } else if (func_8000853C(D_800419A8[index].index) == 0) {
-            D_800417B0[D_800419A8[index].index] = 0;
-            D_800419A8[index].index = -1;
-            D_800419A8[index].id = -1;
+        } else if (func_8000853C(tuneArray[index].index) == 0) {
+            D_800417B0[tuneArray[index].index] = 0;
+            tuneArray[index].index = -1;
+            tuneArray[index].id = -1;
         }
-        D_800419A8[index].state = 0;
+        tuneArray[index].state = 0;
     }
 }
 void *func_8000B1FC(s32);
@@ -1631,38 +1631,38 @@ void func_8000E17C(void) {
 
     index = 0;
     do {
-        id = D_800419A8[index].id;
+        id = tuneArray[index].id;
         if (id > 0) {
-            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && D_800419A8[index].index == -1) {
-                D_800419A8[index].id = -1;
+            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && tuneArray[index].index == -1) {
+                tuneArray[index].id = -1;
             }
         }
         index++;
     } while (index < 12);
     index = 0;
     do {
-        if (D_800419A8[index].id > 0) {
-            related = D_800419A8[index].state;
+        if (tuneArray[index].id > 0) {
+            related = tuneArray[index].state;
             if (related != 0 && related->id == -1) {
-                D_800419A8[index].state = 0;
+                tuneArray[index].state = 0;
             }
-            related = D_800419A8[index].owner;
+            related = tuneArray[index].owner;
             if (related != 0 && related->id == -1) {
-                D_800419A8[index].owner = 0;
+                tuneArray[index].owner = 0;
             }
         }
         index++;
     } while (index < 12);
     index = 0;
     do {
-        id = D_800419A8[index].id;
+        id = tuneArray[index].id;
         if (id > 0) {
-            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && D_800419A8[index].index != -1) {
+            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && tuneArray[index].index != -1) {
                 func_8000DE1C(id, 4);
             }
         }
         index++;
-    } while ((SequenceRecordState *)D_80041E58 != &D_800419A8[index]);
+    } while ((SequenceRecordState *)D_80041E58 != &tuneArray[index]);
 }
 
 void func_8000E2F4(s32 arg0) {
@@ -1877,10 +1877,10 @@ void func_8000E934(void) {
         D_80041890[i] = 0;
         D_80041880[i] = 0;
     }
-    func_800226F0(D_800419A8, 0x4B0);
+    func_800226F0(tuneArray, 0x4B0);
     D_800419A0 = 0;
     for (index = 0; index < 12; index++) {
-        D_800419A8[index].id = -1;
+        tuneArray[index].id = -1;
     }
 }
 

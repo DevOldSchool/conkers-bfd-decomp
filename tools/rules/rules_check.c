@@ -2730,8 +2730,9 @@ has verified all of this itself:
     0x800DD478).  The size is a lower bound: an array whose bound is not one
     plain number counts as one element and a type the tool cannot size as
     nothing;
-  - the address of the global is known: a name that states none cannot be
-    compared with the others;
+  - the address of the global is known: its name states it, or one of
+    SYMBOL_FILES records it, as for a name from the SDK or a ROM string.  A name
+    without either cannot be compared with the others;
   - the linker file LINKER_FILE gives no name and no address inside the global
     to a symbol: those symbols are used by the library sources under lib/, which
     are not read;
@@ -2764,6 +2765,17 @@ static int     unreadAssembly;      /* GLOBAL_ASM files that could not be opened
 
 #define LINKER_FILE "config/game/us-sdk.ld"
 #define LINKER_UNIT 0x7fffffff      /* stands for LINKER_FILE where a word has a file */
+
+static const char *const SYMBOL_FILES[] = { "config/symbols/us.txt", "config/symbols/game-us.txt", NULL };
+
+typedef struct {
+    char          *name;
+    unsigned long  address;
+} symbol_t;
+
+static symbol_t *symbols;           /* the names SYMBOL_FILES give an address */
+static int       numSymbols;
+static int       maxSymbols;
 
 static int     unreadLinkerFile;
 
@@ -2813,10 +2825,54 @@ static void AddWord( const char *text, size_t length, int unitIndex ) {
 
 /*
 ================
+ReadSymbols
+
+The `name = 0x...;` lines of SYMBOL_FILES whose name states no address.  The
+files are not uses of the names, so AddWord does not see them.
+================
+*/
+static char *ReadFile( const char *path );
+
+static int CompareSymbols( const void *a, const void *b ) {
+    return strcmp( ( (const symbol_t *)a )->name, ( (const symbol_t *)b )->name );
+}
+
+static void ReadSymbols( void ) {
+    int f;
+
+    for ( f = 0; SYMBOL_FILES[f]; f++ ) {
+        char *source = ReadFile( SYMBOL_FILES[f] );
+        char *line;
+        char *next;
+
+        for ( line = source; line; line = next ) {
+            char          name[256];
+            unsigned long address;
+
+            next = strchr( line, '\n' );
+            if ( next ) {
+                *next++ = '\0';
+            }
+            if ( sscanf( line, " %255[A-Za-z0-9_] = 0x%lx ;", name, &address ) == 2 ) {
+                symbols = Grow( symbols, numSymbols, &maxSymbols, sizeof( *symbols ) );
+                symbols[numSymbols].name = CopyString( name, strlen( name ) );
+                symbols[numSymbols++].address = address & 0xFFFFFFFFul;
+            }
+        }
+        free( source );
+    }
+    if ( numSymbols ) {
+        qsort( symbols, (size_t)numSymbols, sizeof( *symbols ), CompareSymbols );
+    }
+}
+
+/*
+================
 AddressKey
 
-The key of the address a word spells (`D_800DD478`, `0x800dd478u`): '@' and its
-eight digits in upper case.  Returns 0 when the word spells none.
+The key of the address a word spells (`D_800DD478`, `0x800dd478u`) or, for a
+word that spells none, that SYMBOL_FILES record: '@' and its eight digits in
+upper case.  Returns 0 when neither gives one.
 ================
 */
 static int AddressKey( const char *text, size_t length, char key[10] ) {
@@ -2833,6 +2889,20 @@ static int AddressKey( const char *text, size_t length, char key[10] ) {
         if ( k == 8 && ( i + 8 == length || !isxdigit( (unsigned char)text[i + 8] ) ) ) {
             key[0] = '@';
             key[9] = '\0';
+            return 1;
+        }
+    }
+    if ( numSymbols && length < 256 ) {
+        char            name[256];
+        symbol_t        wanted;
+        const symbol_t *found;
+
+        memcpy( name, text, length );
+        name[length] = '\0';
+        wanted.name = name;
+        found = bsearch( &wanted, symbols, (size_t)numSymbols, sizeof( *symbols ), CompareSymbols );
+        if ( found ) {
+            sprintf( key, "@%08lX", found->address );
             return 1;
         }
     }
@@ -4967,6 +5037,9 @@ int main( int argc, char **argv ) {
             }
         }
     }
+
+    // before the sources, whose words are recorded with their addresses
+    ReadSymbols();
 
     // include/ is read first: shared types, and the macros #if conditions may test
     if ( !numPaths ) {

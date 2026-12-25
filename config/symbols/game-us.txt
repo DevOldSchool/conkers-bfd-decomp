@@ -667,3 +667,7 @@ D_800A6DF0 = 0x800A6DF0; // size:0xF
 __conker_game_osContinitialized = 0x80091960; // size:0x4
 __conker_game_osSiAccessQueueEnabled = 0x80091980; // size:0x4
 __conker_game_libm_qnan_f = 0x800ABB10; // size:0x4
+
+// Names from the SDK headers in lib/ultralib/include and the sources in
+// lib/ultralib/src. docs/evidence/names/README.md lists the file of each.
+__osEepStatus = 0x151DD710; // type:func

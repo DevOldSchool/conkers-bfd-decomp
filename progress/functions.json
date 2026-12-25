@@ -43959,7 +43959,7 @@
           },
           "size_bytes": 432,
           "state": "matched",
-          "symbol": "func_151DD710",
+          "symbol": "__osEepStatus",
           "vram": "0x151DD710"
         }
       },
@@ -94659,7 +94659,7 @@
           },
           "size_bytes": 384,
           "state": "matched",
-          "symbol": "func_800030A0",
+          "symbol": "osCreatePiManager",
           "vram": "0x800030A0"
         }
       },
