@@ -41,7 +41,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     s32 spawn;
 
     update = 1;
-    if (D_800BE9F0 == 0x2B) {
+    if (D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH) {
         update = 0;
         D_800D18A8 = 0;
     }

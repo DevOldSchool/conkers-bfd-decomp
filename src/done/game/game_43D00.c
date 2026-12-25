@@ -107,7 +107,7 @@ void func_150169A0(s32 arg0) {
                 D_800D20FC[i].inactive = 0;
                 switch (kind) {
                 case 0:
-                    if (D_800BE9F0 == 0x36 || D_800BE9F0 == 0x3A || D_800BE9F0 == 0x40) {
+                    if (D_800BE9F0 == D_BACKGROUNDS_W5_BANK || D_800BE9F0 == D_BACKGROUNDS_W5_BANK_END || D_800BE9F0 == D_BACKGROUNDS_W5_END_ARENA) {
                         D_800D20FC[i].kind = 0x96;
                     } else {
                         D_800D20FC[i].kind = 0;
@@ -223,7 +223,7 @@ void func_150169A0(s32 arg0) {
                     D_800D20FC[i].flags |= 1;
                     break;
                 }
-                if (D_800BE9F0 == 0x33 || D_800BE9F0 == 0x32) {
+                if (D_800BE9F0 == D_BACKGROUNDS_WMP_VOLCANO_RACE || D_800BE9F0 == D_BACKGROUNDS_W1_VOLCANO_RACE) {
                     D_800D20FC[i].flags |= 0x4000000;
                 }
                 // RULE-EXCEPTION: value-neutral mask (ruling of 2026-12-25): the ROM has no AND, so

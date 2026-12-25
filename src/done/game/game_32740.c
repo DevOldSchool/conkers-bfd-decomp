@@ -171,7 +171,7 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     func_1512523C(view);
     func_15123070(view);
     view->unk5F0 |= 4;
-    if (D_800BE9F0 != 0x21 && D_800C35EA[0] != 1) {
+    if (D_800BE9F0 != D_BACKGROUNDS_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
         func_1512D560(view, 5, NULL);
         D_800C3600.returnYaw = view->yaw;
         func_1512D560(view, 8, &D_800C3600);

@@ -308,7 +308,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
             func_150D728C(arg1->surface, &arg1->hit, &arg1->end.x, 0xFF, 1);
             break;
         case 5:
-            if (D_800BE9F0 == 0xE) {
+            if (D_800BE9F0 == D_BACKGROUNDS_W2_TANK_FACTORY) {
                 u8 result[12];
                 Vec3f near;
                 Vec3f farPoint;
@@ -350,7 +350,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
     }
     far = 0;
     sound = D_80099AC4[arg2];
-    if (arg2 == 7 && D_800BE9F0 == 0x2B) {
+    if (arg2 == 7 && D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH) {
         sound = 0x27;
     }
     func_15145974(&arg1->end, &yaw, &pitch);
@@ -538,19 +538,19 @@ void func_150829D8(struct127 *arg0) {
     arg0->unkF8 |= 4;
     if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
         switch (D_800BE9F0) {
-            case 0:
-            case 10:
-            case 14:
-            case 18:
-            case 19:
-            case 25:
-            case 27:
-            case 44:
-            case 60:
-            case 61:
-            case 66:
-            case 67:
-            case 68:
+            case D_BACKGROUNDS_W1_BULL_PADDOCK:
+            case D_BACKGROUNDS_W2_BOILERROOM:
+            case D_BACKGROUNDS_W2_TANK_FACTORY:
+            case D_BACKGROUNDS_W1_INSIDE_SAFE:
+            case D_BACKGROUNDS_W2_HARBOUR:
+            case D_BACKGROUNDS_W1_VOLCANO_INSIDE:
+            case D_BACKGROUNDS_W2_LIFTTUNNEL:
+            case D_BACKGROUNDS_W1_POO_CABIN:
+            case D_BACKGROUNDS_W3_HAUNTED_HOUSE:
+            case D_BACKGROUNDS_W3_HAUNTED_OUTHOUSE:
+            case D_BACKGROUNDS_W1_BRONTO_THROAT:
+            case D_BACKGROUNDS_W1_RAPTOR_NEST:
+            case D_BACKGROUNDS_W1_RAPTOR_NEST_FLOODED:
                 break;
             default:
                 arg0->unkF8 |= 2;
@@ -737,7 +737,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             actor->textureIndex[0] = variant + 0x10;
         }
     }
-    if ((D_80038080 == 0) && (D_800BE9F0 != 0x1D) && (arg0->keepModels == 0xFF)) {
+    if ((D_80038080 == 0) && (D_800BE9F0 != D_BACKGROUNDS_FRONTEND) && (arg0->keepModels == 0xFF)) {
         count = actor->representationCount;
         if (count == 0) {
             count = 1;
@@ -746,7 +746,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             D_800D2040[actor->representationModels[i]] = 0xFF;
         }
     }
-    if (D_800BE9F0 == 0x1D) {
+    if (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) {
         actor->unk_66 &= 0xFFDF;
     }
     func_1514D15C(actor);
@@ -1029,7 +1029,7 @@ void func_150839B8(struct127 *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
             } else {
                 actor->drawDistance = spawnOverride;
             }
-            if (D_800BE9F0 == 0x1D) {
+            if (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) {
                 actor->drawDistance = 0x3E8;
             }
         } else {

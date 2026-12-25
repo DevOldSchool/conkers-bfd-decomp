@@ -163,7 +163,7 @@ void func_1500E8C0(void) {
         descriptor.depth = 900.0f - descriptor.z;
         func_15189900(&descriptor, 1);
     }
-    func_1000FA64(0x61F, (D_800BE9F0 == 6) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, (D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
 }
 /* Call context: func_15195AA8: unique active project prototype */
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);

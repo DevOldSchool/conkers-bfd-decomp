@@ -3369,7 +3369,7 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
             D_800D23B0->sightMasks[arg0] = D_800D23B0->sightMasks[arg1];
             saved = actor->extension->attackCount;
             func_15062800(&D_800CC2D0[arg1], actor);
-            if (D_800BE9F0 == 0x3F && actor->carriedActor >= 0x64) {
+            if (D_800BE9F0 == D_BACKGROUNDS_WMP_RAPTOR && actor->carriedActor >= 0x64) {
                 other = actor->carriedActor - 0x64;
                 links = func_1509B570(D_800D2E48);
                 if (links != NULL) {

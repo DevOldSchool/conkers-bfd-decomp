@@ -137,29 +137,29 @@ void func_15007B3C(void) {
     func_10004308();
     func_15002FB4(D_800BE9F4);
     switch (D_800BE9F4) {
-    case 0x1A:
-    case 0x24:
-    case 0x2B:
-    case 0x2D:
-    case 0x30:
-    case 0x33:
-    case 0x34:
-    case 0x3F:
+    case D_BACKGROUNDS_WMP_HEIST:
+    case D_BACKGROUNDS_WMP_TANK:
+    case D_BACKGROUNDS_WMP_BEACH:
+    case D_BACKGROUNDS_WMP_MAIN_WAR:
+    case D_BACKGROUNDS_WMP_BEACH_WAR:
+    case D_BACKGROUNDS_WMP_VOLCANO_RACE:
+    case D_BACKGROUNDS_WMP_TUNNELS:
+    case D_BACKGROUNDS_WMP_RAPTOR:
         value = 0x103;
-        if (D_800BE9F4 == 0x24) {
+        if (D_800BE9F4 == D_BACKGROUNDS_WMP_TANK) {
             value = 0xF3;
         }
-        if (D_800BE9F4 == 0x33) {
+        if (D_800BE9F4 == D_BACKGROUNDS_WMP_VOLCANO_RACE) {
             value -= 8;
         }
-        if (D_800BE9F4 == 0x3F) {
+        if (D_800BE9F4 == D_BACKGROUNDS_WMP_RAPTOR) {
             value -= 8;
         }
-        if (D_800BE9F4 == 0x34) {
+        if (D_800BE9F4 == D_BACKGROUNDS_WMP_TUNNELS) {
             value += 8;
         }
         break;
-    case 0x13:
+    case D_BACKGROUNDS_W2_HARBOUR:
         value = 0xEB;
         if (!(D_800D2E4C[0x11] & 4)) {
             value = D_800B0DF0->unk_11 + 0xEB;
@@ -250,7 +250,7 @@ void func_15007B3C(void) {
     func_150163D0(D_800BE9F0);
     func_150092DC();
     func_15000AD0(D_800BE9F0);
-    if (D_800BE9F0 == 0x1D) {
+    if (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) {
         func_151E81EC();
     }
     func_1500E470(D_800BE9F0);
@@ -302,7 +302,7 @@ void func_15007B3C(void) {
             func_150A11C4(&D_800CC2D0[i]);
         }
     }
-    if ((D_800D18A8 != 0) && (D_800BE9F0 != 0x22)) {
+    if ((D_800D18A8 != 0) && (D_800BE9F0 != D_BACKGROUNDS_WFRONTEND_HELL)) {
         D_800D18A8 = 0;
         func_151BF340(0xFF, 1);
     }

@@ -463,7 +463,7 @@ void func_1500A6D8(PointLight *arg0, s32 arg1) {
     Game36680SixIndices indices = D_80082BEC;
     LightEffect *result;
 
-    row = (D_800BE9F0 == 6) ? 1 : 0;
+    row = (D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL) ? 1 : 0;
     if (func_150B060C(indices.bytes[row * 3 + arg1 - 0x49], &attachment) != 0) {
         descriptor.flags = 0;
         descriptor.updateCallback = 0x17;
@@ -886,7 +886,7 @@ void func_1500BEC0(void) {
     u8 *frames;
 
     func_1500BE68();
-    if (D_800B0DF0->maxGroundSprites != 0 && (D_800BE9F0 != 6 || D_80038080 != 0) && D_800BE9F0 != 0x1D) {
+    if (D_800B0DF0->maxGroundSprites != 0 && (D_800BE9F0 != D_BACKGROUNDS_THE_WINDMILL || D_80038080 != 0) && D_800BE9F0 != D_BACKGROUNDS_FRONTEND) {
         i = 0;
         choice = (Game36680ResourceChoice *)D_800BE4A0;
         for (; i < 15; i++) {

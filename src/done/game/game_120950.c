@@ -279,7 +279,7 @@ void func_150F34F4(struct127 *arg0) {
                 }
             } else if ((D_800CC288 & 0x2000) && (arg0->unk103 == 0)) {
                 count = 0;
-                if (D_800BE9F0 == 0x3C) {
+                if (D_800BE9F0 == D_BACKGROUNDS_W3_HAUNTED_HOUSE) {
                     for (index = 0; index < 24; index++) {
                         if ((D_800CC5FC[index].interaction_state != 0) && (D_800CC5FC[index].id == 0x25)) {
                             count++;

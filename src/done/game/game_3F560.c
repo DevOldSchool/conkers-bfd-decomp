@@ -45,7 +45,7 @@ void func_150120B0(s32 arg0) {
 void func_1501214C(Game3F560Actor *arg0) {
     Game3F560Descriptor descriptor;
 
-    if (D_800BE9F0 != 0x18) {
+    if (D_800BE9F0 != D_BACKGROUNDS_W5_THRONE_ROOM) {
         descriptor.actor = arg0;
         descriptor.field_4 = arg0->field_3B;
         descriptor.field_6 = 0x12C;

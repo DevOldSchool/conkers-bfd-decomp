@@ -299,7 +299,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
             } else if (mode == 3) {
                 func_1507D4F8(slot);
             }
-            if (slot == 0 && D_800BE9F0 == 4) {
+            if (slot == 0 && D_800BE9F0 == D_BACKGROUNDS_W2_OUTSIDE_MOLEHOLE) {
                 u32 random;
                 f32 scale;
 
@@ -346,7 +346,7 @@ void func_1507D1D8(struct127 *arg0) {
     } else {
         player = -1;
     }
-    if (D_800BE9F0 == 0x2B) {
+    if (D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH) {
         slot = arg0 - D_800CC2D0;
         value = func_150859AC((s16)slot, 1);
         if (value >= 0x11 && value < 0x21) {
@@ -391,7 +391,7 @@ void func_1507D1D8(struct127 *arg0) {
     if (D_800BE616 != 0) {
         arg0->immune = 0x96;
         arg0->extension->unk_1B1 = arg0->immune;
-        if (D_800BE9F0 == 0x33) {
+        if (D_800BE9F0 == D_BACKGROUNDS_WMP_VOLCANO_RACE) {
             func_1507D158(slot, 0x78, 0, 0, 0);
             func_15088D58(arg0);
         }
@@ -516,7 +516,7 @@ s32 func_1507D754(struct127 *arg0) {
         func_151C9740(arg0, 0xFF, 1);
         break;
     case 0x25:
-        if (arg0->unk2EC != 0 || D_800BE9F0 == 6 || D_800BE9F0 == 0x3B) {
+        if (arg0->unk2EC != 0 || D_800BE9F0 == D_BACKGROUNDS_THE_WINDMILL || D_800BE9F0 == D_BACKGROUNDS_W1_WINDMILL_EXPLODED) {
             func_151CFA4C(arg0, 0xFF, 1);
         }
         return 0;
@@ -538,7 +538,7 @@ s32 func_1507D754(struct127 *arg0) {
         }
         break;
     case 0x90:
-        if (D_800BE616 != 0 && D_800BE9F0 == 0x33) {
+        if (D_800BE616 != 0 && D_800BE9F0 == D_BACKGROUNDS_WMP_VOLCANO_RACE) {
             func_1507CD64(arg0, 8);
             return 2;
         }
@@ -552,7 +552,7 @@ s32 func_1507D754(struct127 *arg0) {
             func_1507CD64(arg0, 6);
             spawn = func_151149AC(arg0->playerIndex + 0xB);
         } else {
-            if (D_800BE9F0 == 0x23) {
+            if (D_800BE9F0 == D_BACKGROUNDS_W2_WARBOSS) {
                 spawn = func_151149AC(1);
             }
             target = func_1507515C((s32)arg0);
@@ -741,7 +741,7 @@ void func_1507DFE4(s32 arg0, s32 arg1) {
 play:
             func_15022190(sp5C[0], sp5C[1], sp5C[2], angle);
             sp64 = D_800BE9F0;
-            D_800BE9F0 = 0x25;
+            D_800BE9F0 = D_BACKGROUNDS_GENERIC_CUTSCENES;
             D_800C3671 = 1;
             func_1501D348(0x25, sp3C, 0, 0, 0);
             D_800C3670 = 1;
@@ -762,7 +762,7 @@ s32 func_1507E114(s32 arg0) {
     if (D_800D18A8 == 0) {
         return 0;
     }
-    if ((D_800BE9F4 == 0x22) || (D_800BE9F4 == 0x18)) {
+    if ((D_800BE9F4 == D_BACKGROUNDS_WFRONTEND_HELL) || (D_800BE9F4 == D_BACKGROUNDS_W5_THRONE_ROOM)) {
         return 0;
     }
     D_800BE9F4 = D_800BE3DF;

@@ -98,7 +98,7 @@ const u8 D_800AB414[13][3] = {
 s32 func_150A29C8(u32, u32);
 
 u8 func_151D8E20(void) {
-    if ((D_800BE9F0 == 0) && (func_150A29C8(0, 0x1C) == 0)) {
+    if ((D_800BE9F0 == D_BACKGROUNDS_W1_BULL_PADDOCK) && (func_150A29C8(0, 0x1C) == 0)) {
         return 0xA;
     }
     return D_800E0A10;

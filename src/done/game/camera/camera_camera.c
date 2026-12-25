@@ -769,7 +769,7 @@ void func_15124B18(struct108 *arg0) {
     }
     if ((temp_t8 != 0) &&
         (arg0->actor->unk102 == 0) &&
-        (D_800BE9F0 != 0x17)) {
+        (D_800BE9F0 != D_BACKGROUNDS_W1_DOG_FISH_NURSERY_PART1)) {
         arg0->targetHeight = 40.0f;
         arg0->defaultHeight = 40.0f;
         arg0->targetDistance = 150.0f;

@@ -142,7 +142,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
                       arg0->unk_2F8, arg0->unk_35C, arg0->unk_300, arg0->unk_308,
                       0, 0, -10000.0f, arg0->unk_2FC, 1);
     }
-    if (D_800BE9F0 == 0x28) {
+    if (D_800BE9F0 == D_BACKGROUNDS_W2_TANKTUNNEL) {
         arg0->unk_360 = arg0->unk_364 = -10000.0f;
     }
     if (arg0->unk_364 != -10000.0f) {
@@ -319,7 +319,7 @@ void func_1512ABF8(void) {
                 D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.5f;
                 D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.5f;
             }
-            if ((D_800BE9F0 == 0x1B) || (D_800BE9F0 == 0x1E)) {
+            if ((D_800BE9F0 == D_BACKGROUNDS_W2_LIFTTUNNEL) || (D_800BE9F0 == D_BACKGROUNDS_W2_FLAMETUNNEL)) {
                 D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.75f;
                 D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.75f;
             }
@@ -742,7 +742,7 @@ void func_1512BB10(struct108 *arg0) {
         } else if (arg0->targetDistance > 580.0f) {
             arg0->unk_94C = 70.0f;
             arg0->unk_950 = 140.0f;
-        } else if (D_800BE9F0 == 0x31 && arg0->unk23E == 3) {
+        } else if (D_800BE9F0 == D_BACKGROUNDS_W1_ROCK_SOLID && arg0->unk23E == 3) {
             flag = 1;
             arg0->unk_94C = 20.0f;
             arg0->unk_950 = 50.0f;
@@ -788,7 +788,7 @@ void func_1512BB10(struct108 *arg0) {
         probe.floor180 = arg0->baseY;
         probe.field20 = 0.0f;
         probe.field40 = arg0->yaw;
-        if ((arg0->unk84 & 0x80000000) || D_800BE9F0 == 0x37) {
+        if ((arg0->unk84 & 0x80000000) || D_800BE9F0 == D_BACKGROUNDS_W1_U_BEND) {
             D_80089120[2] = 0;
         }
         if (arg0->unk84 & 0x10000) {
@@ -829,7 +829,7 @@ void func_1512BB10(struct108 *arg0) {
             }
         }
         arg0->position.z = probe.z;
-        if (D_800BE9F0 != 0x1B && flags != 0 && arg0->movementMode != 0x100) {
+        if (D_800BE9F0 != D_BACKGROUNDS_W2_LIFTTUNNEL && flags != 0 && arg0->movementMode != 0x100) {
             f32 height;
             func_1510E8BC(0, 0, &height, 0, 0, 0, arg0->position.x, arg0->position.y,
                           arg0->position.z, arg0->previousPosition.y, 0, 0, -10000.0f,

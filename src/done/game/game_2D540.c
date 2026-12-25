@@ -62,7 +62,7 @@ void func_150000B0(void) {
     case 1:
         if (D_800BE9B4 == 2) {
             func_1000DEC4();
-        } else if (D_800BE9F8 != 0x22) {
+        } else if (D_800BE9F8 != D_BACKGROUNDS_WFRONTEND_HELL) {
             keep = 0;
             config.tracks[0].id = -1;
             config.tracks[1].id = -1;

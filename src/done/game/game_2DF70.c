@@ -67,7 +67,7 @@ void func_15000AD0(s32 arg0) {
             }
         }
         D_800DBEB0 = (u8 *) func_10003C40((D_80082FA0 + 1) * 0x80, 1, 2, 0);
-        if (D_800BE9F0 == 0x3C) {
+        if (D_800BE9F0 == D_BACKGROUNDS_W3_HAUNTED_HOUSE) {
             D_800DBEAB = 1;
         } else {
             D_800DBEAB = 0;
@@ -76,10 +76,10 @@ void func_15000AD0(s32 arg0) {
         D_800DBE80 = (void *) func_10003C40(0x1000, 1, 1, 0);
         table = D_800DBE80;
         switch (D_800BE9F0) {
-            case 0:
-            case 41:
-            case 45:
-            case 48:
+            case D_BACKGROUNDS_W1_BULL_PADDOCK:
+            case D_BACKGROUNDS_W1_TRAINING:
+            case D_BACKGROUNDS_WMP_MAIN_WAR:
+            case D_BACKGROUNDS_WMP_BEACH_WAR:
                 from[0] = 0;
                 from[1] = 0;
                 from[2] = 0xBF;
@@ -88,7 +88,7 @@ void func_15000AD0(s32 arg0) {
                 to[1] = 0xD5;
                 to[2] = 0xFF;
                 break;
-            case 43:
+            case D_BACKGROUNDS_WMP_BEACH:
                 from[0] = 0;
                 from[1] = 0;
                 from[2] = 0;
@@ -97,7 +97,7 @@ void func_15000AD0(s32 arg0) {
                 to[1] = 0;
                 to[2] = 0x5D;
                 break;
-            case 36:
+            case D_BACKGROUNDS_WMP_TANK:
                 from[0] = 0;
                 from[1] = 0;
                 from[2] = 0;
@@ -127,10 +127,10 @@ void func_15000AD0(s32 arg0) {
             table[i * 4] = color;
         }
         switch (D_800BE9F0) {
-            case 0:
-            case 41:
-            case 45:
-            case 48:
+            case D_BACKGROUNDS_W1_BULL_PADDOCK:
+            case D_BACKGROUNDS_W1_TRAINING:
+            case D_BACKGROUNDS_WMP_MAIN_WAR:
+            case D_BACKGROUNDS_WMP_BEACH_WAR:
                 from[0] = to[0];
                 from[1] = to[1];
                 from[2] = to[2];
@@ -140,7 +140,7 @@ void func_15000AD0(s32 arg0) {
                 to[1] = 0x4E;
                 to[2] = 0x19;
                 break;
-            case 43:
+            case D_BACKGROUNDS_WMP_BEACH:
                 from[0] = to[0];
                 from[1] = to[1];
                 from[2] = to[2];
@@ -150,7 +150,7 @@ void func_15000AD0(s32 arg0) {
                 to[1] = 0x15;
                 to[2] = 0x93;
                 break;
-            case 36:
+            case D_BACKGROUNDS_WMP_TANK:
                 from[0] = to[0];
                 from[1] = to[1];
                 from[2] = to[2];
@@ -182,10 +182,10 @@ void func_15000AD0(s32 arg0) {
             table[i * 4] = color;
         }
         switch (D_800BE9F0) {
-            case 0:
-            case 41:
-            case 45:
-            case 48:
+            case D_BACKGROUNDS_W1_BULL_PADDOCK:
+            case D_BACKGROUNDS_W1_TRAINING:
+            case D_BACKGROUNDS_WMP_MAIN_WAR:
+            case D_BACKGROUNDS_WMP_BEACH_WAR:
                 from[0] = to[0];
                 from[1] = to[1];
                 from[2] = to[2];
@@ -195,7 +195,7 @@ void func_15000AD0(s32 arg0) {
                 to[1] = 0xC7;
                 to[2] = 0;
                 break;
-            case 43:
+            case D_BACKGROUNDS_WMP_BEACH:
                 from[0] = to[0];
                 from[1] = to[1];
                 from[2] = to[2];
@@ -205,7 +205,7 @@ void func_15000AD0(s32 arg0) {
                 to[1] = 0x22;
                 to[2] = 0xFF;
                 break;
-            case 36:
+            case D_BACKGROUNDS_WMP_TANK:
                 from[0] = to[0];
                 from[1] = to[1];
                 from[2] = to[2];

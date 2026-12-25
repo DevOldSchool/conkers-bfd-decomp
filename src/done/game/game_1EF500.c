@@ -838,7 +838,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
 
     state = (Game1EF500TrailExt *)(arg0 + 1);
     kind = state->path.field_60 & 0x1F;
-    if (D_800BE9F0 == 0x2B || D_800BE9F0 == 0x30) {
+    if (D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH || D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH_WAR) {
         switch (kind) {
         case 1:
             type = 3;
@@ -849,13 +849,13 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
             type = 4;
             break;
         }
-    } else if (kind == 0xB && D_800BE9F0 == 4) {
+    } else if (kind == 0xB && D_800BE9F0 == D_BACKGROUNDS_W2_OUTSIDE_MOLEHOLE) {
         type = 1;
-    } else if ((kind == 1 || kind == 0xA) && D_800BE9F0 == 0xE) {
+    } else if ((kind == 1 || kind == 0xA) && D_800BE9F0 == D_BACKGROUNDS_W2_TANK_FACTORY) {
         type = 2;
-    } else if (D_800BE9F0 == 0x34) {
+    } else if (D_800BE9F0 == D_BACKGROUNDS_WMP_TUNNELS) {
         type = 3;
-    } else if (D_800BE9F0 == 0x27) {
+    } else if (D_800BE9F0 == D_BACKGROUNDS_W1_BEE_CAVERN) {
         type = 5;
     } else {
         type = 0;

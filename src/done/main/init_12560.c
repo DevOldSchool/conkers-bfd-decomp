@@ -37,7 +37,7 @@ void func_800125CC(s32 arg0) {
     s32 state;
 
     state = func_851F2CDC();
-    if ((arg0 != 0x1E) || (D_800BE9F8 != 0x1B)) {
+    if ((arg0 != 0x1E) || (D_800BE9F8 != D_BACKGROUNDS_W2_LIFTTUNNEL)) {
         if (state == 1) {
             func_851F2D6C(0, 0x2B02);
             return;

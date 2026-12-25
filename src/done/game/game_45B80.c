@@ -592,7 +592,7 @@ Gfx *func_15019CC8(Gfx *arg0, s32 arg1) {
     arg0 = func_1501A490(arg0, arg1, 0, 0, 0, 0);
     { Gfx *command = arg0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&D_80089470; }
     { Gfx *command = arg0++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)&D_800BE628[arg1].matrices[D_800BE9C0]; }
-    if (D_800BE9F0 == 0x1D) {
+    if (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) {
         arg0 = (Gfx *)func_1502BAD0(arg0, 6, arg1);
     }
     arg0 = (Gfx *)func_151674F8((s32)arg0, 5, 0, 0);

@@ -174,7 +174,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     s32 count;
     s32 index;
 
-    line = func_15167A68(D_800BE9F0 == 0x2C ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
+    line = func_15167A68(D_800BE9F0 == D_BACKGROUNDS_W1_POO_CABIN ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
     if (line == NULL) {
         return NULL;
     }
@@ -199,7 +199,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     }
     line->step = (f32)(top - bottom) / (count - 1);
     line->vertices = func_10003C40(0xA00, 1, 2, 0);
-    if (D_800BE9F0 == 0xB) {
+    if (D_800BE9F0 == D_BACKGROUNDS_W1_COG_LAND) {
         line->texture = 0x37;
         shift = 4;
     } else {
@@ -208,7 +208,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     }
     r = 0xFF;
     g = 0xFF;
-    if (D_800BE9F0 == 0x39) {
+    if (D_800BE9F0 == D_BACKGROUNDS_W5_BANK_ENTRANCE) {
         r = 0x58;
         g = 0x4B;
         b = 0x2C;
@@ -371,7 +371,7 @@ void func_151AD174(void *arg0) {
                 velocity[j] += pull[j] * 1.24;
             }
             position[j] += velocity[j];
-            if (D_800BE9F0 == 0x39 && position[0] > 1150.0f) {
+            if (D_800BE9F0 == D_BACKGROUNDS_W5_BANK_ENTRANCE && position[0] > 1150.0f) {
                 position[0] = 1150.0f;
             }
         }

@@ -827,7 +827,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         s32 i;
         s32 start;
 
-        if (D_800BE9F0 == 0x13) {
+        if (D_800BE9F0 == D_BACKGROUNDS_W2_HARBOUR) {
             s32 id = D_800891BC[D_800B0DF0->selection][2];
 
             for (i = 0; i < 0x48; i++, id++) {
@@ -1163,7 +1163,7 @@ Game215960Command *func_151ED430(Game215960Command *, TextureSource *, s32, s32,
 Game215960Command *func_151EC1F0(Game215960Command *arg0) {
     s32 alpha;
 
-    if (D_800BE9F0 == 33) return arg0;
+    if (D_800BE9F0 == D_BACKGROUNDS_WFRONTEND_TABLE) return arg0;
     { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
     alpha = D_800E0A90;
     if (alpha >= 301) {

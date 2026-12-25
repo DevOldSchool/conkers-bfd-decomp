@@ -104,7 +104,7 @@ void func_1511F31C(PlacedObject *arg0) {
     u16 type;
 
     type = arg0->settings.h[1];
-    if ((arg0->modelIndex == 0x8005) && (D_800BE9F0 == 0x35)) {
+    if ((arg0->modelIndex == 0x8005) && (D_800BE9F0 == D_BACKGROUNDS_W1_POO_BOSS)) {
         object = func_151149AC(type);
         if (object != 0) {
             func_1511490C(transform, object);

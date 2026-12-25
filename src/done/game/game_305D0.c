@@ -119,7 +119,7 @@ void func_150034B4(void) {
     }
     D_800D9F58 = 0xFFFF;
     D_800D9F5C = -1;
-    if ((D_800BE9F0 != 1) && (D_800BE9F0 != 0x32)) {
+    if ((D_800BE9F0 != D_BACKGROUNDS_W1_BARN_INSIDE) && (D_800BE9F0 != D_BACKGROUNDS_W1_VOLCANO_RACE)) {
         D_800D9F60 = 0;
         return;
     }

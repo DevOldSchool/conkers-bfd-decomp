@@ -1047,9 +1047,9 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 if (event == NULL) {
                     fade = 0;
                 }
-                if (D_800BE9F0 == 0x18) {
+                if (D_800BE9F0 == D_BACKGROUNDS_W5_THRONE_ROOM) {
                     func_150F5420(start, end - arg3 - fade - start, fade, record->field5);
-                } else if (D_800BE9F0 == 0x21) {
+                } else if (D_800BE9F0 == D_BACKGROUNDS_WFRONTEND_TABLE) {
                     func_1510A930(start, end - arg3 - fade - start, fade);
                 }
             }
@@ -1140,7 +1140,7 @@ s32 func_1502460C(Game50D80Record *record, s32 arg1, s32 arg2, s32 arg3, s32 arg
                 object->unk_7C = 0;
             }
         } else if (record->value == 0x7B) {
-            if (D_800BE9F0 == 0x1D) {
+            if (D_800BE9F0 == D_BACKGROUNDS_FRONTEND) {
                 D_800C3680 = 1;
             }
         } else if (record->value == 0x7D) {

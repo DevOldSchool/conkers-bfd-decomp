@@ -126,10 +126,10 @@ void func_15170B90(s32, s32, s32, s32, u8, s32);
 
 void func_15170EC4(s32 arg0, u8 arg1, s32 arg2) {
     switch (D_800BE9F0) {
-    case 2:
+    case D_BACKGROUNDS_W1_BRONTO_CAVERN:
         func_15170B90(arg0, 1, 1, 1, (s32)arg1, arg2);
         return;
-    case 16:
+    case D_BACKGROUNDS_W1_BARN_ARENA:
         func_15170B90(arg0, 0xA9, 8, 0, (s32)arg1, arg2);
         return;
     }

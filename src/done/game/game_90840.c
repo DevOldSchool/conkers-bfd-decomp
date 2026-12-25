@@ -682,7 +682,7 @@ void func_150642AC(struct127 *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
                         anim = 0x118;
                         speed = 1.0f;
                     }
-                    if (D_800BE9F0 == 0x30) {
+                    if (D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH_WAR) {
                         anim = 0x28D;
                     }
                     arg0->unk83 = 0xFF;
@@ -690,8 +690,8 @@ void func_150642AC(struct127 *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
                 }
             } else if (((arg0->extension->availableAction == 0 && ((Game90840Inner *)arg0->extension)->field_7C == 0) ||
                         arg0->extension->unk4E == 2) &&
-                       D_800BE9F0 != 0x2D && D_800BE9F0 != 0x2B && D_800BE9F0 != 0x30 &&
-                       D_800BE9F0 != 0x34) {
+                       D_800BE9F0 != D_BACKGROUNDS_WMP_MAIN_WAR && D_800BE9F0 != D_BACKGROUNDS_WMP_BEACH && D_800BE9F0 != D_BACKGROUNDS_WMP_BEACH_WAR &&
+                       D_800BE9F0 != D_BACKGROUNDS_WMP_TUNNELS) {
                 anim = 0x33;
                 if (((Game90840Inner *)arg0->extension)->field_8 != 0) {
                     arg0->unk83 = 0xFF;
@@ -1429,7 +1429,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
     case 3:
         handled = 1;
         if (reset != 0 || flag != 0) {
-            if (D_800BE9F0 != 10) {
+            if (D_800BE9F0 != D_BACKGROUNDS_W2_BOILERROOM) {
                 actor->extension->currentAction = 0;
                 ((Game90840Inner *)actor->extension)->field_D = 0;
                 actor->unk83 = 0;
@@ -1534,7 +1534,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
             } else {
                 actor->extension->pullTicks = 0x12;
                 anim = 0x2F;
-                if (D_800BE9F0 == 0x31) {
+                if (D_800BE9F0 == D_BACKGROUNDS_W1_ROCK_SOLID) {
                     ((Game90840Inner *)actor->extension)->field_28 = D_800D3098[12].x;
                     ((Game90840Inner *)actor->extension)->field_2C = D_800D3098[12].z;
                     func_150DBD70(5);
@@ -1750,7 +1750,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
                                                   (s32)D_800996C0, 0, 0);
                                 }
                             }
-                        } else if (actor->unk2EC != 0 && D_800BE9F0 == 0x36) {
+                        } else if (actor->unk2EC != 0 && D_800BE9F0 == D_BACKGROUNDS_W5_BANK) {
                             if ((pressed & 0x4000) && actor->unk2EC == 1 && actor->heightAboveGround == 0.0f) {
                                 blend = 16.0f;
                                 speed = 0.7f;
@@ -2000,7 +2000,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
             } else if ((pressed & 0x2000) && actor->animationId.uh != 0x76 && actor->extension->attackDelay == 0) {
                 if (((Game90840Inner *)actor->extension)->field_1B2 != 0) {
                     anim = 0x2C7;
-                } else if (desired == 0xC || D_800BE9F0 == 0x2B || D_800BE616 == 0) {
+                } else if (desired == 0xC || D_800BE9F0 == D_BACKGROUNDS_WMP_BEACH || D_800BE616 == 0) {
                     anim = 0x207;
                 } else {
                     anim = 0x77;
@@ -2914,7 +2914,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
         f32 y;
         f32 z;
 
-        if (D_800BE9F0 == 0x3F) {
+        if (D_800BE9F0 == D_BACKGROUNDS_WMP_RAPTOR) {
             kind = 0xBA;
         } else {
             kind = 0x89;

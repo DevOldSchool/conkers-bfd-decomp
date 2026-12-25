@@ -98,19 +98,19 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
     gSPMatrix(gdl++, &D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
     if (skip == 0) {
         switch (D_800BE9F0) {
-        case 0x14:
+        case D_BACKGROUNDS_W1_DINO_ARENA:
             gdl = func_150C8600(gdl);
             break;
-        case 0x1A:
+        case D_BACKGROUNDS_WMP_HEIST:
             gdl = func_15100464(gdl);
             break;
-        case 0x13:
+        case D_BACKGROUNDS_W2_HARBOUR:
             gdl = func_150DFBD0(gdl);
             break;
-        case 0x35:
+        case D_BACKGROUNDS_W1_POO_BOSS:
             gdl = func_150CF5E8(gdl);
             break;
-        case 0x33:
+        case D_BACKGROUNDS_WMP_VOLCANO_RACE:
             gdl = func_150D765C(gdl);
             break;
         }
@@ -124,11 +124,11 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
                                (s32)D_800DBFF0[arg1].position.z, 0, D_800D9E10[arg1], D_800D9E20,
                                (s32)&D_800D9BD0[arg1][D_800BE9C0], &D_800D9E21, 1, 0, 0x25, (s32)D_800D9E28);
     if (skip == 0) {
-        if (D_800BE9F0 != 5) {
+        if (D_800BE9F0 != D_BACKGROUNDS_INTRO_CUTSCENE) {
             if (D_800BEAAA != 0) {
                 gDPPipeSync(gdl++);
                 if (D_800DBE62 != 0) {
-                    if (D_800BE9F0 != 0x14 && D_800BE9F0 != 0x33 && D_800BE9F0 != 0x32) {
+                    if (D_800BE9F0 != D_BACKGROUNDS_W1_DINO_ARENA && D_800BE9F0 != D_BACKGROUNDS_WMP_VOLCANO_RACE && D_800BE9F0 != D_BACKGROUNDS_W1_VOLCANO_RACE) {
                         gdl = func_150A5378(D_800B0E00[0], gdl, D_800D9C10 + arg1 * 64, 0, 0, 1 << arg1);
                     } else {
                         gSPDisplayList(gdl++, D_800B0E00[0]);
@@ -137,7 +137,7 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 arg1) {
                         gDPPipeSync(gdl++);
                         gdl = func_1510CDB8(gdl, 0xFF, 0xFF, arg1);
                         gdl = func_151733D8(gdl, 1);
-                        if (D_800BE9F0 == 0x35) {
+                        if (D_800BE9F0 == D_BACKGROUNDS_W1_POO_BOSS) {
                             gdl = func_150CF5E8(gdl);
                         }
                         gSPDisplayList(gdl++, D_800B0E04);

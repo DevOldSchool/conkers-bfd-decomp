@@ -444,7 +444,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
         direction.y *= 0.001f;
         direction.z *= 0.001f;
     }
-    if (D_800BE9F0 == 0x24) {
+    if (D_800BE9F0 == D_BACKGROUNDS_WMP_TANK) {
         handle = 0;
     } else {
         handle = func_151D5B6C(hasTarget ? &targetPosition : &position,

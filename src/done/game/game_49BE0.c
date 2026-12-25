@@ -40,7 +40,7 @@ void func_1501C730(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
             break;
         case 5:
-            D_800BE9F4 = 5;
+            D_800BE9F4 = D_BACKGROUNDS_INTRO_CUTSCENE;
             D_800BE615 = 1;
             break;
         case 0:
