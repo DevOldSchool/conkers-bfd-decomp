@@ -548,7 +548,6 @@ void *func_80009CBC(void *arg0, s32 mode) {
     AudioBufferState *anchor;
     u32 value;
     s32 *ownerSlot;
-    extern AudioBufferState *D_800406A4;
 
     reuse = 0;
     value = *(u32 *)arg0;
@@ -568,17 +567,17 @@ void *func_80009CBC(void *arg0, s32 mode) {
                 record = record->next;
             }
             record = reuse;
-            if (reuse != 0) {
-                ownerSlot = reuse->ownerSlot;
-                *ownerSlot = reuse->savedValue;
-                func_800043B4(reuse->buffer, 4);
-                reuse->buffer = 0;
-                reuse->ownerSlot = 0;
-                if (reuse == D_800406A0.active) {
-                    D_800406A4 = reuse->next;
+            if (record != 0) {
+                ownerSlot = record->ownerSlot;
+                *ownerSlot = record->savedValue;
+                func_800043B4(record->buffer, 4);
+                record->buffer = 0;
+                record->ownerSlot = 0;
+                if (record == D_800406A0.active) {
+                    D_800406A0.active = record->next;
                 }
                 {
-                    AudioBufferState *element = reuse;
+                    AudioBufferState *element = record;
 
                     if (element->next != 0) {
                         element->next->prev = element->prev;

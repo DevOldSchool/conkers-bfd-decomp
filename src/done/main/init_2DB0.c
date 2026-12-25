@@ -14,7 +14,7 @@ s32 func_80002DB0(void *arg0, u32 arg1) {
 
     buffer = arg0;
     if (D_8002AB40 != 0) {
-        buffer = (u8 *)arg0 - 0x2000;
+        buffer -= 0x2000;
     }
     if ((((u32)arg0 + arg1) & 0x3FFF) == 0x2000) {
         D_8002AB40 = 1;

@@ -17,7 +17,7 @@ const Vec3f D_800A1B18 = { 0.0f, -55.0f, 0.0f };
 const Vec3f D_800A1B24 = { 0.0f, -115.0f, 0.0f };
 const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
 
-void func_150F631C(u8 *);
+void func_150F631C(TimedEffect *);
 void *func_10022EC0(void *, const void *, u32);
 
 s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
@@ -359,12 +359,20 @@ void func_150F6178(TimedEffect *arg0) {
         spark->field4C = 8.0f;
     }
 }
-void func_150F631C(u8 *arg0) {
-    if (*(s32 *)(arg0 + 0x30) != 0) {
-        func_1516972C(*(void **)(arg0 + 0x30));
+/* The payload of the effect that func_150F631C releases: two linked effects that end with it. */
+typedef struct Game122B60LinkedEffects {
+    u8 unk_00[8];
+    void *effects[2];
+} Game122B60LinkedEffects;
+
+void func_150F631C(TimedEffect *arg0) {
+    Game122B60LinkedEffects *linked = (Game122B60LinkedEffects *)(arg0 + 1);
+
+    if (linked->effects[0] != NULL) {
+        func_1516972C(linked->effects[0]);
     }
-    if (*(void **)(arg0 + 0x34) != 0) {
-        func_1516972C(*(void **)(arg0 + 0x34));
+    if (linked->effects[1] != NULL) {
+        func_1516972C(linked->effects[1]);
     }
 }
 void func_150F6368(void *arg0) {

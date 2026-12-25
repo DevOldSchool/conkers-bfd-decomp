@@ -248,7 +248,7 @@ void func_1503B9BC(s32 arg0) {
                 leaf->field_3C -= 360.0f;
             }
         }
-        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): z holds this second bob, then the
+        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): z holds this second bob, then the
         // segment z. It is only in temporaries here (0x1503BF14); the one trace is that the loop's z gets
         // $f18 and its y $f20 (0x1503C76C, 0x1503C760), which needs z to appear first. The ROM does not show which local
         // was shared: amount, lift or heading in its place scores 120, a separate local 1158 (frame 0x158, not 0x150).
@@ -338,10 +338,10 @@ void func_1503B9BC(s32 arg0) {
                     if (leaf->field_4C <= 0) {
                         leaf->field_40 = 0.0f;
                         leaf->field_48 = func_150ADA20() % 100U;
-                        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): amount holds the lift
-                        // scale (0x1503C2A8), then this drift rate (0x1503C4B4), both in $f24. The register fits one
-                        // shared local but does not prove it; bob in its place scores 85, a separate local 1148
-                        // (frame 0x158, not 0x150).
+                        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): amount holds the lift
+                        // scale (0x1503C2A8), then this drift rate (0x1503C4B4), both in $f24. A separate local
+                        // grows the 0x150 frame to 0x158 (score 1148). The ROM does not show which local was
+                        // shared: bob in its place scores 85.
                         amount = func_150ADA20() % 10U + 10;
                         if (func_150ADA20() & 1) {
                             leaf->field_44 = amount;
@@ -383,10 +383,10 @@ void func_1503B9BC(s32 arg0) {
         }
         for (j = 1; j < 5; j++) {
             i = j - 1;
-            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): x holds the clamped walk speed
-            // (0x1503BDF8, 0x1503C244), then this segment x (0x1503C74C), all in $f22. The register fits one shared
-            // local but does not prove it; the speed in heading instead scores 420, a separate local 5084 (frame 0x158,
-            // not 0x150).
+            // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): x holds the clamped walk speed
+            // (0x1503BDF8, 0x1503C244), then this segment x (0x1503C74C), all in $f22. A separate local grows
+            // the 0x150 frame to 0x158 (score 5084). The ROM does not show which local was shared: the speed in
+            // heading instead scores 420.
             x = leaf->points[i][0] + offsets[i][0] * actor->xz_scale;
             y = leaf->points[i][1] + offsets[i][1] * actor->y_scale;
             z = leaf->points[i][2] + offsets[i][2] * actor->xz_scale;

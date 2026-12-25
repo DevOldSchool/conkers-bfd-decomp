@@ -9,7 +9,6 @@ import re
 import subprocess
 import tempfile
 
-from candidate_syntax import TOKEN
 from pathlib import Path
 
 import call_signatures
@@ -17,6 +16,10 @@ import compile_c
 
 ROOT = Path(__file__).resolve().parent.parent
 LINE_MARKER = re.compile(r'^\s*#\s*\d+\s+"(?P<filename>[^"\n]+)"(?:\s+\d+)*\s*$')
+# Quoted text and block comments are matched only so a `//` inside them is kept.
+LINE_COMMENT = re.compile(
+    r'(?P<keep>/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\')|//[^\n]*', re.DOTALL
+)
 HEADER_MARKER = 'CONKER_M2C_HEADER_DECLARATIONS'
 HEADER_DECLARATIONS = re.compile(r'/\* ' + HEADER_MARKER + r': (.*) \*/')
 ASM_PRAGMA = re.compile(r'^\s*#pragma\s+GLOBAL_ASM\("[^"\n]+"\)\s*$')
@@ -110,6 +113,29 @@ def clean_context(text: str) -> str:
     return '\n'.join(lines) + '\n'
 
 
+def strip_line_comments(text: str) -> str:
+    """Remove `//` comments, preserving line numbers, literals and block comments."""
+    return LINE_COMMENT.sub(lambda match: match['keep'] or '', text)
+
+
+def comment_free_command(command: list[str], source: Path, root: Path, scratch: Path) -> list[str]:
+    """Point an IDO -E command, whose last argument is `source`, at comment-free copies.
+
+    IDO -E lexes apostrophes even in C++ comments, and carries a `//` comment on
+    a #define into its expansions. Every project header is copied, changed or
+    not: IDO searches the including file's directory first, so a header left in
+    place would include its unstripped neighbours.
+    """
+    headers = scratch / 'include'
+    headers.mkdir()
+    for header in sorted((root / 'include').glob('*.h')):
+        (headers / header.name).write_text(
+            strip_line_comments(header.read_text(encoding='utf-8')), encoding='utf-8')
+    copy = scratch / source.name
+    copy.write_text(strip_line_comments(source.read_text(encoding='utf-8')), encoding='utf-8')
+    return [command[0], '-I', str(headers), '-I', str(source.parent), *command[1:-1], str(copy)]
+
+
 def preprocess_source(profile: str, source: Path) -> str:
     source = source.resolve()
     relative = source.relative_to(ROOT.resolve())
@@ -120,25 +146,9 @@ def preprocess_source(profile: str, source: Path) -> str:
                '-E', str(relative)]
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode and 'Unterminated string or character constant' in result.stderr:
-        # IDO -E lexes apostrophes even in C++ comments. Retry without those
-        # comments in the source and the project headers, preserving line
-        # numbers, quoted strings and block comments.
         with tempfile.TemporaryDirectory() as scratch:
-            headers = Path(scratch) / 'include'
-            headers.mkdir()
-            changed = False
-            for path, copy in [(source, Path(scratch) / source.name),
-                               *((header, headers / header.name)
-                                 for header in sorted((ROOT / 'include').glob('*.h')))]:
-                original = path.read_text()
-                masked = TOKEN.sub(lambda m: '' if m[0].startswith('//') else m[0], original)
-                changed |= masked != original
-                if path == source or masked != original:
-                    copy.write_text(masked)
-            if changed:
-                retry = [command[0], '-I', str(headers), '-I', str(source.parent),
-                         *command[1:-1], str(Path(scratch) / source.name)]
-                result = subprocess.run(retry, cwd=ROOT, capture_output=True, text=True, check=False)
+            retry = comment_free_command(command, source, ROOT, Path(scratch))
+            result = subprocess.run(retry, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode:
         raise ValueError(f'IDO preprocessing failed: {result.stderr.strip()}')
     return clean_context(result.stdout)

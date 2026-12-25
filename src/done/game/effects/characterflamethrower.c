@@ -338,7 +338,7 @@ s32 func_15195AA8(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         if (arg1 == 0) {
             arg1 = D_800E08F0;
         }
-        // RULE-EXCEPTION: compiler-deleted selection (maintainer ruling 2026-12-22, MATCH-PENDING): the search below compares with 0, so key is
+        // RULE-EXCEPTION: selection of twin func_15195DD4 (ruling of 2026-12-25): the search below compares with 0, so key is
         // never read here and the ROM shows no test. The statement is copied from func_15195DD4; other arm values and the ?: form give the same
         // bytes. The ROM only shows arg4 loaded at 0x15195B00 (lw $s6,0x70($sp)) and stored back at 0x15195CBC (sw $s6,0x70($sp)); without the
         // selection it scores 1408, with an empty if 2935.
@@ -369,7 +369,7 @@ s32 func_15195AA8(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         if (panel->active < count) {
             panel->active = count;
         }
-        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): key holds the panel key selection above, then the free slot
+        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): key holds the panel key selection above, then the free slot
         // index here. The ROM does not show which local was shared: the index is only ever in $v0 (0x15195C08, 0x15195C5C) and the 0x60 frame
         // (0x15195AA8) has no room for another local; a separate local in each arm grows it to 0x68 and scores 374, one shared by both arms 3041.
         if (arg5 == 0) {

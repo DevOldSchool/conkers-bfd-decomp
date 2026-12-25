@@ -540,7 +540,8 @@ void func_15175958(Game174BF0Actor *actor) {
             }
         }
     } else {
-        // RULE-EXCEPTION: empty else, the reference ends the flap block with a branch-to-next at 0x15176490 (andi v1,v0,0x200 in both predecessors); without it 3590
+        // RULE-EXCEPTION: empty else (ruling of 2026-12-25), what the arm held is not known; without it 3590
+        // rom-leftover: 0x15176490 b to 0x15176498, the instruction after its delay slot, ends the flap block
     }
     if (actor->flags & 0x200) {
         f32 frames;

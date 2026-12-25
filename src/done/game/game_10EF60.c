@@ -253,7 +253,7 @@ void func_150E1D14(void *arg0) {
                         hitX = effect->target_x - effect->x;
                         hitY = effect->target_y - effect->y;
                         hitZ = effect->target_z - effect->z;
-                        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): length and scale hold a vector length and a vector
+                        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): length and scale hold a vector length and a vector
                         // multiplier here and again in the step below; the ROM frame (0x128) has no room for another local; without it 666 (frame 0x130).
                         length = sqrtf(hitX * hitX + hitY * hitY + hitZ * hitZ);
                         scale = 75.0f * speed / length;
@@ -289,8 +289,9 @@ void func_150E1D14(void *arg0) {
             }
         }
     } else {
-        // RULE-EXCEPTION: empty else (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM reloads fieldD6 separately on the mode == 0 edge
-        // (lh $v0,0xD6($s0) in the delay slot at 0x150E1D94 and in its own block at 0x150E2594), but does not show what this arm held;
+        // RULE-EXCEPTION: empty else (ruling of 2026-12-25): the ROM reloads fieldD6 on the mode == 0 edge in the delay slot at 0x150E1D94,
+        // but does not show what this arm held;
+        // rom-leftover: 0x150E2594 lh $v0,0xD6($s0) is that arm's own reload, which no branch reaches;
         // without it 10062, or 1885 with distance = 0 as an integer constant.
     }
     if (effect->fieldD6 > 0) {

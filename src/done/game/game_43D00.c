@@ -226,9 +226,9 @@ void func_150169A0(s32 arg0) {
                 if (D_800BE9F0 == 0x33 || D_800BE9F0 == 0x32) {
                     D_800D20FC[i].flags |= 0x4000000;
                 }
-                // RULE-EXCEPTION: value-neutral mask (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM has no AND, so
-                // the mask and its spelling are a guess (i >> 0, i ^ 0 and i / 1 give the same bytes); the rule checker
-                // flags it only through this note. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask
+                // RULE-EXCEPTION: value-neutral mask (ruling of 2026-12-25): the ROM has no AND, so
+                // the mask and its spelling are a guess (i >> 0, i ^ 0 and i / 1 give the same bytes), as in the
+                // masks accepted in game_144C70.c. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask
                 // the compiler moves the product above the func_150859AC call, which scores 4965.
                 player = &D_800CC2D0[i & 0xFFFFFFFF];
                 D_800D20FC[i].x = player->x_position;

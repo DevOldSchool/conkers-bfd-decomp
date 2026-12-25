@@ -1,7 +1,7 @@
 #include "types.h"
 #include "PR/os_thread.h"
 #include "globals.h"
-#include <PRinternal/viint.h>
+#include "main_vi_context.h"
 
 /*
  * Debugger source unit: debugger UI, rendering, and controller I/O.
@@ -342,7 +342,6 @@ void func_16003650(void);
 void func_16001678(void);
 void func_10024F10(void);
 s32 func_16001700(void);
-extern __OSViContext *D_8002BDE0; /* its SDK header brings macros that globals.h must not spread */
 void func_16001830(OSContPad *data);
 
 s32 func_16000B14(struct OSThread_s *thread) {

@@ -298,7 +298,14 @@ s32 func_8000EFB4(SoundListRecord *record, s32 arg1, s32 *active,
     }
     return 1;
 }
-struct sndstate;
+/* One sound of the library's sound player; the other members are in
+ * lib/libultrare/src/libultrare/audio/n_sndplayer.c. */
+struct sndstate {
+    u8 unk_00[0x53];
+    u8 flags;
+    u8 state;
+    u8 unk_55[3];
+};
 
 typedef struct {
     u16 id;
@@ -397,7 +404,7 @@ s32 func_8000F44C(u16 arg0) {
     entry = &D_800425E0[handle & 0xF];
     state = entry->state;
     if ((state != 0) && (entry->id == handle) &&
-        (*((u8 *)state + 0x53) & 2)) {
+        (state->flags & 2)) {
         func_80022DE0(savedMask);
         return 1;
     }
@@ -853,8 +860,8 @@ void func_80010630(u16 sound, SoundOwnerState *owner, u32 volume,
         } else {
             s32 flags = 0;
 
-            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
-            // test here, so its wording and position are a guess; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
+            // RULE-EXCEPTION: test of twin func_80010344 (ruling of 2026-12-25): the ROM shows no
+            // test here; without it 0x80010634 (sw $s1, 0x38($sp)) changes,
             // because volume stays in its stack home instead of $s1. The block is copied from func_80010344, which
             // tests (s32)volume; here volume is unsigned without the cast, so the test is always false and the
             // compiler deletes the block (the ROM passes $zero for flags).
@@ -1038,7 +1045,7 @@ u16 func_80010BE8(u16 arg0, s32 sound, u16 volume, u8 pan,
         D_800425E0[index].field2 = next;
         D_800425E0[index].value = sound;
         if (D_800425E0[index].state != 0) {
-            ((u8 *)D_800425E0[index].state)[0x54] = 5;
+            D_800425E0[index].state->state = 5;
         }
         if ((arg5 & 0x7F) + (u8)D_80041FD8 < 0x80) {
             arg5 = (u8)(arg5 + (u8)D_80041FD8);

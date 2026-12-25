@@ -171,8 +171,8 @@ void func_1512A390(Game1512A390Camera *arg0) {
     if (arg0->unk_364 != -10000.0f) {
         arg0->unk_360 = arg0->unk_364;
     }
-    // RULE-EXCEPTION: write-only store, reference stores the target height to sp+0x7C at 0x1512A3B8
-    // and never reads it; this empty test keeps that store (2800 without it, volatile 1075)
+    // RULE-EXCEPTION: empty test (ruling of 2026-12-25), its wording is a guess; 2800 without it, volatile 1075
+    // rom-leftover: 0x1512A3B8 swc1 $ft0,0x7C($sp) stores the target height, which nothing reads
     if (targetHeight == 0.0f) {
     }
     if (arg0->unk_3D0->unk_137 != 0) {

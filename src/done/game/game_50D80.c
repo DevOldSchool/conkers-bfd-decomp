@@ -2509,7 +2509,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 arg1, s32 arg2, s32 arg3, s3
             delta = func_15023BB0((u32) arg0, arg0->type, arg1, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             // RULE-EXCEPTION: empty test, the reference tests mode after the call and guards nothing; without it and the packet
             // scores 14620. rom-evidence: 0x15029A08 lb t9,4(s0); 0x15029A0C bnel t9,zero to the common return
-            // RULE-EXCEPTION: unused local (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
+            // RULE-EXCEPTION: unused local (ruling of 2026-12-25): the ROM
             // leaves 0x1C bytes at sp+0x11C untouched, the size of the packet func_15134908 copies and id 0x53 fills, but
             // does not show their type: an f32[7] also scores 0; without it the frame is 0x738 and scores 13875.
             if (arg0->mode == 0) {

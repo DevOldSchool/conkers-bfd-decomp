@@ -140,7 +140,8 @@ void func_150538CC(struct127 *arg0) {
                 arg0->gravity = 1.0f;
                 elapsed = countdown;
             }
-            // RULE-EXCEPTION: empty test, elapsed is set on both arms and never consumed; its read keeps the a0 copy above that the reference retains; without the test scores 200
+            // RULE-EXCEPTION: empty test (ruling of 2026-12-25), its wording is a guess; elapsed is set on both arms, 200 without the test
+            // rom-leftover: 0x1505391C or $a0,$v0,$zero copies the countdown to $a0, which is overwritten before any read
             if (elapsed != 0) {
             }
         }

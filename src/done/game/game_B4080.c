@@ -313,10 +313,11 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         if (entry->state == 0) {
             entry->trackSide = 0.5f;
         } else {
-            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): startX holds the clamped
+            // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): startX holds the clamped
             // step here, then the X coordinate on the path. 0x15087444 mul.s writes the step to $f20, a call-saved
             // register, although no call follows before its last use, so it shares a variable that lives across calls.
-            // The ROM does not show which one; a separate local scores 65, and sharing startZ or scale scores 35.
+            // The ROM does not show which one; a separate local grows the 0x1C8 frame to 0x1D0 (score
+            // 65), and sharing startZ or scale scores 35.
             startX = (entry->targetTrackSide - entry->trackSide) * 0.125f;
             if (startX > 0.06f) {
                 startX = 0.06f;
@@ -373,9 +374,9 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         func_15042D78(0x80);
         entry->frames = entry->nextFrames;
         entry->nextFrames = D_800BE9E4;
-        // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): magnitude holds the absolute
+        // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): magnitude holds the absolute
         // distance in the loop, then the travelled distance here. 0x15087700 sub.s writes $f12, the register of the
-        // loop value; a separate local scores 548, or 10 with scores[] one entry shorter, which keeps the frame size.
+        // loop value; a separate local grows the frame (548), or scores 10 with scores[] one entry shorter.
         magnitude = (actor->old_x_position * dx + dz * actor->old_z_position + plane) - distance;
         entry->speed = magnitude * 4.0f / entry->frames;
         if (entry->state != 0) {
@@ -418,9 +419,10 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
             dz = func_150497E0(zs, 0, entry->phase) - startZ;
             distance = sqrtf(dx * dx + dz * dz);
             if (distance > 1.0f) {
-                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): distance holds the plane
+                // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): distance holds the plane
                 // distance in the loop, the segment length above, then its reciprocal. 0x15087A00 div.s writes $f18, the
-                // register of the loop distance; a separate local for the length and reciprocal scores 3464.
+                // register of the loop distance; a separate local for the reciprocal grows the 0x1C8
+                // frame to 0x1D0, one for the length and reciprocal scores 3464.
                 distance = 1.0f / distance;
                 dx *= distance;
                 dz *= distance;
@@ -456,7 +458,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                     if (scores[i] < scores[j]) {
                         score = scores[i];
                         swap = order[i];
-                        // RULE-EXCEPTION: statement layout (maintainer ruling 2026-12-22, MATCH-PENDING): the two element copies
+                        // RULE-EXCEPTION: statement layout (ruling of 2026-12-25): the two element copies
                         // share a line. The ROM only shows the order of the addu instructions at 0x15087C00 ($v1) and 0x15087C04
                         // ($v0); on separate lines they change places (score 30).
                         order[i] = order[j]; scores[i] = scores[j];

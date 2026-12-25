@@ -717,7 +717,7 @@ void func_1509093C(void) {
     midRed = FADE_FROM_WHITE(158, amount);
     midGreen = FADE_FROM_WHITE(161, amount);
     midBlue = FADE_FROM_WHITE(164, amount);
-    // RULE-EXCEPTION: compiler-deleted dead store (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no store
+    // RULE-EXCEPTION: compiler-deleted dead store (ruling of 2026-12-25): the ROM shows no store
     // here, so its value and position are a guess. It ends the clamped value before the colour loop, so the six channel
     // values stay in registers (computed at 0x15090EBC-0x15090F50, before the loop); without it 8620. Assigning level or
     // (level - 720) * 255 instead matches as well.

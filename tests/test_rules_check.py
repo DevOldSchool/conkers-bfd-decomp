@@ -50,9 +50,9 @@ class RulesCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         # fix_disabled sits in #if 0, fix_counted_once is defined in both #ifdef branches,
         # and the *_missing functions sit in branches the conditions rule out
-        self.assertIn("functions with C bodies (bytes matched): 23", result.stdout)
-        self.assertIn("matched under the rules:                 8", result.stdout)
-        self.assertIn("MATCH-PENDING:                           15", result.stdout)
+        self.assertIn("functions with C bodies (bytes matched): 25", result.stdout)
+        self.assertIn("matched under the rules:                 9", result.stdout)
+        self.assertIn("MATCH-PENDING:                           16", result.stdout)
 
     def test_clean_unit_has_no_match_findings(self):
         rows = [row for row in self.findings() if row[0] == "clean.c"]
@@ -125,6 +125,16 @@ class RulesCheckTests(unittest.TestCase):
         findings = self.match_findings("fix_rom_evidence_missing")
         self.assertTrue(any("self-assignment" in f for f in findings), findings)
         self.assertTrue(any("empty if block" in f for f in findings), findings)
+
+    def test_rom_leftover_note_exempts_empty_blocks_with_an_address(self):
+        pending = self.pending()
+        self.assertNotIn("fix_rom_leftover", pending)
+        self.assertEqual(pending["fix_rom_leftover_missing"], {"R17"})
+        findings = self.match_findings("fix_rom_leftover_missing")
+        self.assertEqual(len(findings), 3, findings)
+        for expected in ("empty if block", "empty else block", "self-assignment"):
+            with self.subTest(expected=expected):
+                self.assertTrue(any(expected in f for f in findings), findings)
 
     def test_volatile_parameters_are_checked(self):
         self.assertEqual(self.pending()["fix_volatile_param"], {"R17"})

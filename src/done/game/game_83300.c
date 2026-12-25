@@ -1141,52 +1141,36 @@ void func_15058898(struct127 *actor, f32 arg1) {
             f32 oldX = actor->x_position;
             f32 oldZ = actor->z_position;
 
-            // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): value holds the flags & 2
-            // mask, then actor->id; both are in $v1 (andi at 0x15058928, lbu at 0x15058B28 and 0x15058B70); a
-            // separate local scores 296 with frame 0x88, not the ROM's 0x80, and reading the field directly 105.
-            value = actor->id;
-            if (value == 0x1B || value == 0x7E) {
+            if (actor->id == 0x1B || actor->id == 0x7E) {
                 D_800CBDD3 = 1;
             }
             func_15044380(actor->old_x_position, actor->old_y_position, actor->old_z_position, actor, 1, 0);
-            value = actor->id;
-            if (value == 0x1B || value == 0x7E) {
+            if (actor->id == 0x1B || actor->id == 0x7E) {
                 D_800CBDD3 = 0;
             }
             if (oldX != actor->x_position || oldZ != actor->z_position) {
                 actor->unkF4 |= 0x10000;
                 if (actor->wallScriptKey != 0) {
-                    u16 heading;
-
                     if (actor->id == 0xC) {
                         func_150B9ED0(actor, oldX, oldZ, 0xFF, 0);
                     }
                     actor->scriptKey = actor->wallScriptKey;
                     actor->wallScriptKey = 0;
                     actor->scriptCommand = 0;
-                    heading = actor->moveAngle;
-                    actor->facingAngle = heading;
-                    actor->targetAngle = heading;
+                    actor->facingAngle = actor->moveAngle;
+                    actor->targetAngle = actor->moveAngle;
                 }
                 if (actor->unkF8 & 0x1000) {
+                    u16 turn;
                     u16 angle;
 
-                    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): index holds the
-                    // owner index, then the func_1505A630 angle; the 0x80 frame has no room for another s32 local,
-                    // and a separate local scores 215 with frame 0x88. The ROM does not show which local was shared:
-                    // value or flags also fits.
-                    index = func_1505A630(actor->x_position - oldX, oldZ - actor->z_position, 0);
-                    actor->moveAngle = index - actor->moveAngle + index + 0x8000;
-                    // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): index holds the
-                    // owner index and the angle, then actor->interaction_state, loaded into the owner index's $a0 at
-                    // 0x15058C50; a separate local scores 235 with frame 0x88, and reading the field directly 40
-                    // (interaction_state in $v1).
-                    index = actor->interaction_state;
-                    if (index == 0x21) {
+                    turn = func_1505A630(actor->x_position - oldX, oldZ - actor->z_position, 0);
+                    actor->moveAngle = turn - actor->moveAngle + turn + 0x8000;
+                    if (actor->interaction_state == 0x21) {
                         actor->xz_velocity *= 0.9f;
-                    } else if (index == 0x26) {
+                    } else if (actor->interaction_state == 0x26) {
                         actor->xz_velocity *= 0.3f;
-                    } else if (index != 4 || actor->unk103 == 0) {
+                    } else if (actor->interaction_state != 4 || actor->unk103 == 0) {
                         actor->xz_velocity *= 0.3f;
                     } else {
                         actor->xz_velocity *= 0.9f;
