@@ -21,7 +21,7 @@ maintainer's ruling.
 
 | Function | New evidence |
 |---|---|
-| `func_1506E46C` | Reuse of `id`. With `chance` rolled first and masked with 0xFF, this source gives the debug function's exact code (0x1506E334), apart from linked addresses. A separate `entry` was tried in all 24 local orders and never does (best 23 differing instructions); in the debug build's home order it grows the stack frame from 48 to 56 bytes. |
+| `func_1506E46C` | Reuse of `id`. With `chance` rolled first and masked with 0xFF, this source gives the debug function's exact code (0x1506E334), apart from linked addresses and one member offset (0x284, 0x288 in retail). A separate `entry` was tried in all 24 local orders and never does (best 23 differing instructions); in the debug build's home order it grows the stack frame from 48 to 56 bytes. |
 | `func_1516D738` | The empty test is now a dead image lookup, which `game_19F150.c` runs before `func_15094F70`. The ECTS build runs it at this place (0x1515C6D0) and compares the image with the last one drawn. |
 | `func_15167C58` | The empty test is now the image lookup that `func_15168118` runs before the same call. |
 | `func_15168118` | One dead copy of its own image lookup replaces three guessed tests. The index 0 in the copy is a guess. |
