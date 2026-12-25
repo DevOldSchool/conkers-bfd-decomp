@@ -799,18 +799,10 @@ Game215960Command *func_151ED430(Game215960Command *, TextureSource *, s32, s32,
 
 
 Game215960Command *func_151EB06C(Game215960Command *arg0) {
-    s32 timer;
+    s32 showTimer;
     s32 value;
     s32 offset;
     s32 showValue;
-    s32 i;
-    s32 start;
-    s32 id;
-    s32 stage;
-    s8 frames;
-    s32 status;
-    Game215960Progress *progress;
-    s32 showTimer;
     static s8 D_800900B8 = 0;
 
     showTimer = (D_800D2E4C[0x19] & 4) != 0 || D_8008FDA8 < 0;
@@ -832,10 +824,12 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         return arg0;
     }
     if (D_800B0DF0->mode == 4 && D_800900B8 == 0) {
-        if (D_800BE9F0 == 0x13) {
-            extern u8 D_1647[], D_1648[], D_1653[], D_1654[];
+        s32 i;
+        s32 start;
 
-            id = D_800891BC[D_800B0DF0->selection][2];
+        if (D_800BE9F0 == 0x13) {
+            s32 id = D_800891BC[D_800B0DF0->selection][2];
+
             for (i = 0; i < 0x48; i++, id++) {
                 if (id != (s32)D_1647 && id != (s32)D_1648 && id != (s32)(D_1648 + 1) &&
                     id != (s32)D_1653 && id != (s32)D_1654 && id != (s32)(D_1654 + 1)) {
@@ -850,9 +844,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
             func_1510D694(D_800891BC[D_800B0DF0->selection][2] + i);
         }
     }
-    // RULE-EXCEPTION: frame, the copy has its own home: the reference frame is 0x98 (0x151EB06C addiu $sp,$sp,-0x98) and testing D_800900B8 directly gives 0x90 (scores 340)
-    frames = D_800900B8;
-    if (frames < 5) {
+    if (D_800900B8 < 5) {
         D_800900B8++;
         return arg0;
     }
@@ -862,22 +854,22 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
     }
     { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
     gDPSetEnvColor(arg0++, 255, 255, 255, D_8008FDCC);
+    D_80090060.image.id = (u32)D_891;
     {
-        extern u8 D_891[];
+        s32 status;
 
-        D_80090060.image.id = (u32)D_891;
-    }
-    func_1510D0EC((s32)D_7D3, &status, 3, 0);
-    func_1510D0EC((s32)D_7D4, &status, 3, 0);
-    func_1510D0EC((s32)D_7FC, &status, 3, 0);
-    func_1510D0EC((s32)(D_7FC + 1), &status, 3, 0);
-    func_1510D0EC((s32)D_7F1, &status, 3, 0);
-    func_1510D0EC((s32)D_7F2, &status, 3, 0);
-    func_1510D0EC((s32)D_82F, &status, 3, 0);
-    func_1510D0EC((s32)D_830, &status, 3, 0);
-    if (D_800BE616 != 0) {
-        func_1510D0EC((s32)D_80E, &status, 3, 0);
-        func_1510D0EC((s32)(D_80E + 1), &status, 3, 0);
+        func_1510D0EC((s32)D_7D3, &status, 3, 0);
+        func_1510D0EC((s32)D_7D4, &status, 3, 0);
+        func_1510D0EC((s32)D_7FC, &status, 3, 0);
+        func_1510D0EC((s32)(D_7FC + 1), &status, 3, 0);
+        func_1510D0EC((s32)D_7F1, &status, 3, 0);
+        func_1510D0EC((s32)D_7F2, &status, 3, 0);
+        func_1510D0EC((s32)D_82F, &status, 3, 0);
+        func_1510D0EC((s32)D_830, &status, 3, 0);
+        if (D_800BE616 != 0) {
+            func_1510D0EC((s32)D_80E, &status, 3, 0);
+            func_1510D0EC((s32)(D_80E + 1), &status, 3, 0);
+        }
     }
     if (D_800BE616 == 0) {
         value = func_150859AC(0, 6);
@@ -885,6 +877,9 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
             value = 1000000;
         }
         if (func_1509BE40(0, 0x5082, 0x1A) != 0 && func_1509BE40(0, 0x5083, 0x1A) == 0) {
+            Game215960Progress *progress;
+            s32 stage;
+
             progress = func_1509B570(0x83);
             if (progress != NULL) {
                 stage = progress->stage;
@@ -940,7 +935,8 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
         gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
         if (showTimer != 0) {
-            timer = func_150859AC(0, 3);
+            s32 timer = func_150859AC(0, 3);
+
             if (timer != 0) {
                 timer--;
             }
@@ -951,12 +947,12 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
             arg0 = func_151EADFC(arg0, 0xEC, 0x1E, timer);
         }
         if (showValue != 0) {
-            extern u8 D_7F6[];
+            s32 x = offset + 0xA5;
 
             gDPPipeSync(arg0++);
             gDPSetEnvColor(arg0++, 255, 255, 255, D_8008FDCC);
             D_80090060.image.id = (u32)D_7F6;
-            arg0 = func_151EADFC(func_151ED430(arg0, &D_80090060, offset + 0xA5, 0xAA, 1, 1, 1.0f, 0), offset + 0xAD, 0x9B, value);
+            arg0 = func_151EADFC(func_151ED430(arg0, &D_80090060, x, 0xAA, 1, 1, 1.0f, 0), offset + 0xAD, 0x9B, value);
         }
     } else {
         arg0 = func_151EA15C(func_151ED430(arg0, &D_80090060, 0x94, 0x12, 3, 1, 1.0f, 0), 0x85, D_8008FDCC, 1);

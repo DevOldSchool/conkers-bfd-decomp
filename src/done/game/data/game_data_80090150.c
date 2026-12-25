@@ -188,13 +188,13 @@ u32 D_80090538[1] = { 0x721 };
 TextureSource D_8009053C = { { (u32)D_80090538 }, 1, 0, 32, 32, 3, 1 };
 
 /* D_8009054C is the record func_15166F6C of game_193E50 selects. The five after it are drawn by game_197F20,
- * which also reads the width and height of D_8009055C and D_8009057C. Six of the 13 reads of D_8009055C's
- * width and height, in func_1516B6BC and func_1516CC58, give the ROM's code only with the record
- * subscripted; they carry a note there. The record itself is like its four neighbours. */
+ * which also reads the width and height of D_8009055C and D_8009057C. D_8009055C is a table of one: six of
+ * the 13 reads of its width and height give the ROM's code only as elements of an array, and the other
+ * seven do so as well. D_8009057C gives the ROM's code only as a single record. */
 u32 D_80090548[1] = { 0x10B3 };
 TextureSource D_8009054C = { { (u32)D_80090548 }, 1, 0, 64, 32, 4, 1 };
 u32 D_80090558[1] = { 0x1047 };
-TextureSource D_8009055C = { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 };
+TextureSource D_8009055C[1] = { { { (u32)D_80090558 }, 1, 0, 64, 64, 3, 1 } };
 u32 D_80090568[1] = { 0x1048 };
 TextureSource D_8009056C = { { (u32)D_80090568 }, 1, 0, 64, 64, 3, 1 };
 u32 D_80090578[1] = { 0x1049 };
