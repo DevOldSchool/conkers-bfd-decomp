@@ -109,10 +109,10 @@ void actor_set_expression(struct127 *actor, s32 expressionIndex, s32 morphDurati
 
     if (expressionIndex < actor_get_expression_count(actor)) {
         previousExpression = actor_get_expression_record(actor, actor->expression);
-        if (previousExpression->unk_04 != 0) {
+        if (previousExpression->actionSelector != 0) {
             actionIds = actor_get_expression_action_table(actor, 0);
             if (actionIds != 0) {
-                func_150302F0(actor, actionIds[previousExpression->unk_04 - 1]);
+                func_150302F0(actor, actionIds[previousExpression->actionSelector - 1]);
             }
         }
         actor->expression = expressionIndex;
@@ -133,7 +133,7 @@ void actor_apply_current_expression(struct127 *actor, s32 morphDurationOverride)
 
     expressionRecord = actor_get_expression_record(actor, actor->expression);
     if (expressionRecord != 0) {
-        actor_dispatch_expression_action(actor, expressionRecord->unk_04, expressionRecord->unk_06);
+        actor_dispatch_expression_action(actor, expressionRecord->actionSelector, expressionRecord->actionParameterRaw);
         value = expressionRecord->morph;
         if (actor->unk_134 != value) {
             actor->unk_134 = value;
@@ -191,7 +191,7 @@ s32 actor_can_update_blink(struct127 *actor) {
 void func_1507E73C(struct127 *arg0) {
     s32 t;
 
-    if (arg0->unk5 != 2) {
+    if (arg0->drawType != 2) {
         if (arg0->expressionTimer != 0) {
             t = arg0->expressionTimer;
             if (t == 0xFFFE) {
@@ -224,10 +224,10 @@ void func_1507E7E4(struct127 *actor, u8 expression, u8 priority, u16 timer, s32 
         (actor->expressionTimer == 0) || (actor->expressionPriority < priority)) {
         if (expression < actor_get_expression_count(actor)) {
             previous = actor_get_expression_record(actor, actor->expression);
-            if (previous->unk_04 != 0) {
+            if (previous->actionSelector != 0) {
                 u8 *actionIds = actor_get_expression_action_table(actor, 0);
                 if (actionIds != NULL) {
-                    func_150302F0(actor, actionIds[previous->unk_04 - 1]);
+                    func_150302F0(actor, actionIds[previous->actionSelector - 1]);
                 }
             }
             actor->expression = expression;

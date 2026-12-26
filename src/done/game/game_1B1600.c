@@ -803,7 +803,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         // computes hiddenViews & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
         // (score 11364). Setting mask inside the loop, or comparing the second AND with 1 << view, also scores 0.
         if (gActors[i].interaction_state == 0 || gActors[i].jointMatrices == NULL || (gActors[i].hiddenViews & (1 << view)) ||
-            gActors[i].unk5 != 0 || (gActors[i].unk_66 & 0x10) != 0x10 || (gActors[i].hiddenViews & mask) == mask ||
+            gActors[i].drawType != 0 || (gActors[i].drawFlags & 0x10) != 0x10 || (gActors[i].hiddenViews & mask) == mask ||
             gActors[i].animationId.uh == 0x2D8 ||
             (gActors[i].extension != NULL && (((struct Game1B1600Owner *)gActors[i].extension)->busy != 0 || ((struct Game1B1600Owner *)gActors[i].extension)->locked != 0)) ||
             (D_800DF0E0 & (1 << i))) {
@@ -841,8 +841,8 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
             gdl = func_15184FA4((Game1B1600Command *)gdl, i, drawn, view);
             if (gActors[i].playerIndex != 0xFF && gActors[i].representationIndex < 2) {
                 split = 1;
-            } else if (gActors[gActors[i].unk124].parentIndexPlusOne == i + 1 &&
-                       gActors[gActors[i].unk124].playerIndex != 0xFF && gActors[i].id == 0x53) {
+            } else if (gActors[gActors[i].owner].parentIndexPlusOne == i + 1 &&
+                       gActors[gActors[i].owner].playerIndex != 0xFF && gActors[i].id == 0x53) {
                 split = 1;
             } else {
                 split = 0;

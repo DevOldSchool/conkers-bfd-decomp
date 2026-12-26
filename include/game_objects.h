@@ -335,9 +335,9 @@ typedef struct ModelExpression {
     u8 blinkCode[2];
     u8 morph;               // to struct127.unk_134
     u8 morphDuration;
-    u8 unk_04;
+    u8 actionSelector;
     u8 unk_05;
-    u16 unk_06;
+    u16 actionParameterRaw;
     u8 texture[2];          // 0 for the model's own
 } ModelExpression;
 
@@ -351,7 +351,7 @@ typedef struct TextBoxEffect {
     TextDescriptor *config;
     u8 unk_14;
     u8 state;               // 0 when done
-    s16 unk_16;
+    s16 countdownStart;
     s16 unk_18;
     u8 unk_1A;
     u8 unk_1B[3];
@@ -359,7 +359,7 @@ typedef struct TextBoxEffect {
     u8 initialised;
     s8 unk_20;              // current string, counts up to config->count
     u8 unk_21[3];
-    u8 *unk_24;
+    u8 *text;
     f32 unk_28;
     f32 unk_2C;
     f32 unk_30;
@@ -927,7 +927,7 @@ typedef struct {
     u8 kind;
     u8 id;
     u8 action;
-    u8 param;
+    u8 scriptKey;
 } Game83300Rule;
 
 /* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and func_15082A44 of game_AEB40 look a

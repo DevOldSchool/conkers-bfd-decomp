@@ -578,7 +578,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         if (D_800C35F0[arg4][record->value].kind == 1 && D_800C35F8 != record->value) {
             D_800C35F8 = record->value;
             D_800DBFF4[0] = 4;
-            gCameras->unk5F0 |= 4;
+            gCameras->specialFlags |= 4;
         }
     } else if (record->kind == 9) {
         if (actor == NULL) {
@@ -979,13 +979,13 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         } else if (record->value == 0x5A) {
             gDebugActorIndex = actor - gActors;
             if (actor->id == 0x53) {
-                actor->unk124 = 0;
+                actor->owner = 0;
                 func_15052F9C(actor, 156.0f, 1, 4, 0, 0xA, 0xFF, 0, 1, 0);
             } else if (actor->id == 0x28) {
-                actor->unk124 = 0;
+                actor->owner = 0;
                 func_15052F9C(actor, 180.0f, 5, 0x44, 1, 1, 0xFF, 0, 1, 0);
             } else if (actor->id == 0x21) {
-                actor->unk124 = 0;
+                actor->owner = 0;
                 func_15052F9C(actor, 156.0f, 0x19, 4, 0, 0xF, 0xFF, 0, 1, 0);
             }
         } else if (record->value == 0x71) {
@@ -993,7 +993,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             ((Game50D80ActorLink *)gActors[0].extension)->unk_4E = 0;
             gActors[0].parentIndexPlusOne = 0;
             ((Game50D80ActorLink *)gActors[0].extension)->unk_27 = 0;
-            gActors[0].unkF8 &= ~0x01000000;
+            gActors[0].noShoveFlags &= ~0x01000000;
             if (actor != NULL) {
                 actor->carriedActor = 0;
             }
@@ -1146,7 +1146,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         } else if (record->value == 0x7D) {
             if (actor != NULL) {
                 if (record->field4 == 0) {
-                    actor->unk5 = 1;
+                    actor->drawType = 1;
                 }
             }
         } else if (record->value == 0x7E) {

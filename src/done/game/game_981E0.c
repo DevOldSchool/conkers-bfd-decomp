@@ -227,7 +227,7 @@ void func_1506B228(void) {
 /* Call context: func_1505E650: unique active project prototype */
 
 void func_1506B268(void) {
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     D_800D154C->disable_run = 0;
     func_1505E650(D_800D154C, 0xF, 1.0f, 6.0f, 0.0f, 0.0f, 0);
 }
@@ -291,7 +291,7 @@ void func_1506B3B8(void) {
             index += 3;
         }
     }
-    D_800D154C->unk138 = 0;
+    D_800D154C->specialCounter = 0;
     D_800D154C->wantedAnimation = D_80099A30[index + 12];
     D_800D154C->unk21C = 20000;
 }
@@ -356,17 +356,17 @@ void func_1506B634(s32 arg0) {
     temp_hi = (u32)func_150ADA20() % (u8)arg0;
     var_a0 = temp_hi;
     temp_a1 = D_800D154C->extension;
-    if (temp_a1->unk16 != 0) {
+    if (temp_a1->hangover != 0) {
         if ((gLevel == 0x29) && ((temp_hi & 0xFF) == 7)) {
             var_a0 = 0;
         }
-        temp_a1->unkE = D_80099ABC[var_a0];
+        temp_a1->drunkWalk = D_80099ABC[var_a0];
     } else {
-        temp_a1->unkE = D_80099AB4[temp_hi & 0xFF];
+        temp_a1->drunkWalk = D_80099AB4[temp_hi & 0xFF];
     }
-    if (D_800D154C->extension->unkE == 0xA7) {
+    if (D_800D154C->extension->drunkWalk == 0xA7) {
         D_800D1580 = 0xFF020144;
-        D_800D154C->extension->unkC =
+        D_800D154C->extension->drunkStumble =
             (func_150ADA20() % 3U) + 2;
         func_1506E8D8();
         D_800D154C->xz_velocity *= 0.2f;
@@ -383,7 +383,7 @@ void func_1506B740(void) {
      * operands in IDO. */
     if (((D_800D154C->waterY) != -10000.0f) &&
         (D_800D154C->y_position < (D_800D154C->waterY))) {
-        D_800D154C->extension->unkE = 0x2D0;
+        D_800D154C->extension->drunkWalk = 0x2D0;
         return;
     }
     if (D_800D154C->animationId.uh == 0xA7) {
@@ -404,12 +404,12 @@ void func_1506B634(s32 arg0);
 
 void func_1506B7F4(void) {
     D_800D154C->disable_run = 0;
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     func_1506B634(2);
 }
 void func_1506B82C(void) {
     D_800D154C->disable_run = 0;
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     func_1507F640();
 }
 void func_1506B100(s32 arg0, f32 arg1, f32 arg2);
@@ -423,7 +423,7 @@ void func_1506B88C(void) {
 void func_1506B8B4(void) {
     D_800D154C->extension->currentAction = 0;
     D_800D154C->disable_run = 0;
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     func_1507F640();
 }
 void func_1506B8F4(void) {
@@ -436,7 +436,7 @@ void func_1506B91C(void) {
 
 void func_1506B944(void) {
     D_800D154C->disable_run = 0;
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     func_1506B100(0xC5, 1.0f, 4.0f);
 }
 void func_1506B984(void) {
@@ -834,16 +834,16 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
     {
         actor->y_position = D_800D154C->y_position + arg6;
     }
-    actor->unk_160 = 0x6E;
+    actor->shadowSize = 0x6E;
     actor->unique_id = 0xFF - (actor - gActors);
     if ((arg5 == 0) || (arg5 == 1))
     {
-        actor->unk5 = 2;
+        actor->drawType = 2;
         actor->unk103 = 1;
     }
     else
     {
-        actor->unk5 = 5;
+        actor->drawType = 5;
         for (i = 0; i <= gViewLastIndex; i++)
         {
             actor->viewLights[i] = func_1515D480(1);
@@ -956,13 +956,13 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
     actor->gravity = arg3;
     actor->y_velocity = arg2;
     actor->xz_velocity = arg1;
-    actor->unk83 = arg4;
-    actor->unk81 = 0;
+    actor->counter5 = arg4;
+    actor->counter3 = 0;
     actor->groundedUpdates = 0;
-    actor->unk80 = 0xFF;
+    actor->counter2 = 0xFF;
     if (arg9 & 0x20)
     {
-        actor->homingTarget = (actor->unk80 = D_800D154C->unk222);
+        actor->homingTarget = (actor->counter2 = D_800D154C->unk222);
     }
     actor->homingHalfAngle = 0x26;
     if (arg10 == 0)
@@ -977,21 +977,21 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, s32 arg5, f
     actor->collisionHeightOverRadius = 1.0f;
     actor->hitRadiusOverHeight = 1.0f;
     actor->hitHeightOverRadius = 1.0f;
-    actor->unk124 = gDebugActorIndex + 1;
+    actor->owner = gDebugActorIndex + 1;
     actor->spriteSize = 0x11;
     actor->scriptKey = 0;
     actor->immune = 0xFF;
-    actor->unkF8 = 0x100E;
+    actor->noShoveFlags = 0x100E;
     if (arg10 != 0)
     {
-        actor->unkF8 |= 0x8000;
+        actor->noShoveFlags |= 0x8000;
         actor->extension = memory_alloc(0x1C0, 1, 0, 0);
         bzero(actor->extension, 0x1C0);
         actor->unk103 = 1;
     }
     actor->xz_scale = arg7;
     actor->y_scale = arg7;
-    actor->unk_66 = D_800D154C->unk_66 & 0xC;
+    actor->drawFlags = D_800D154C->drawFlags & 0xC;
     actor->unk278 = arg5;
     actor->unk284 = arg10;
     if ((arg5 == 2) || (arg5 == 18))
@@ -1292,18 +1292,18 @@ void func_1506D74C(void) {
     D_800D154C->z_position += sp30;
     D_800D154C->unk100 |= 2;
     D_800D154C->heightAboveGround = 0.0f;
-    D_800D154C->unk83 = 0x14;
-    D_800D154C->extension->unk44 = 0xC;
+    D_800D154C->counter5 = 0x14;
+    D_800D154C->extension->cameraJolt = 0xC;
     D_800D154C->extension->noCollisionTicks = 0xA;
 }
 void func_1506D898(void) {
     D_800D154C->y_position = (f32) (D_800D154C->y_position - 80.0f);
     func_1505E650(D_800D154C, 0x297, 1.0f, 0.0f, 0.0f, 0.0f, 0);
     D_800D154C->unk100 = (u8) (D_800D154C->unk100 & 0xFFDF);
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     D_800D154C->disable_run = 0;
     D_800D154C->extension->climbFromTop = 0;
-    D_800D154C->extension->unk44 = 0xC;
+    D_800D154C->extension->cameraJolt = 0xC;
 }
 void func_1506D934(void) {
     D_800D154C->unk103 = (s8)D_800D1580;
@@ -1331,8 +1331,8 @@ void func_1506DA78(void) {
 void func_15174690(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_1506DA94(void) {
-    if ((D_800D1580 != 0) && (D_800D154C->unk44 > 20.0f) && (D_800D154C->xz_velocity > 20.0f)) {
-        D_800D154C->unk83 = 0;
+    if ((D_800D1580 != 0) && (D_800D154C->stickSpeed > 20.0f) && (D_800D154C->xz_velocity > 20.0f)) {
+        D_800D154C->counter5 = 0;
     }
     func_15174690(gDebugActorIndex, 0, 0x18, 0, 0x199, 4, 0xAA, 0xFF, 0);
 }
@@ -1395,13 +1395,13 @@ void func_1506DCF8(void) {
 }
 void func_1506DD00(void) {
     if (D_800D1580 == 0) {
-        D_800D154C->unkF8 = D_800D154C->spawnRecord->flags;
+        D_800D154C->noShoveFlags = D_800D154C->spawnRecord->flags;
         return;
     }
-    D_800D154C->unkF8 |= D_800D1580;
+    D_800D154C->noShoveFlags |= D_800D1580;
 }
 void func_1506DD44(void) {
-    D_800D154C->unkF8 = (s32) (D_800D154C->unkF8 & ~D_800D1580);
+    D_800D154C->noShoveFlags = (s32) (D_800D154C->noShoveFlags & ~D_800D1580);
 }
 void func_1506DD6C(void) {
     struct126 *temp_v0;
@@ -1701,7 +1701,7 @@ void func_1506E7BC(void) {
 /* Call context: func_1506E5FC: unique active project prototype */
 
 void func_1506E7FC(void) {
-    if ((D_800D154C->heightAboveGround == 0.0f) && (D_800D154C->unk107 == 0)) {
+    if ((D_800D154C->heightAboveGround == 0.0f) && (D_800D154C->hasHit == 0)) {
         func_1506E5FC();
     }
 }
@@ -1783,7 +1783,7 @@ void func_1506EA98(void) {
         actor->parentIndexPlusOne = 0;
         if (actor->id == 0x20) {
             actor->y_velocity = 0.0f;
-            actor->unkF8 |= 0x200;
+            actor->noShoveFlags |= 0x200;
             actor->gravity = 0.0f;
             actor->xz_velocity = 0.0f;
         }
@@ -1793,7 +1793,7 @@ void func_1506EA98(void) {
         actor->animationId.uh = 0xFFFF;
         actor->fallStartY = 1000000.0f;
         func_1505E874(index, actor);
-        actor->unk25C |= 0x40;
+        actor->taskAttributes |= 0x40;
     }
     player = D_800D154C;
     player->carriedActor = 0;
@@ -1821,7 +1821,7 @@ void func_1506EC50(void) {
     if ((0.2f < D_800D154C->heightAboveGround) && (!(D_800D1580 & 0x8000) || (D_800CC2E8 < D_800D154C->y_position))) {
         D_800D1878 = (f32) (D_800D1580 & 0xFF);
         D_800D1880 = 0;
-        D_800D154C->unk138 = (u8) (D_800D154C->unk138 - 1);
+        D_800D154C->specialCounter = (u8) (D_800D154C->specialCounter - 1);
     }
 }
 void func_1506ECD0(void) {
@@ -1833,7 +1833,7 @@ void func_1506ECF0(void) {
     D_800D154C->hopVelocity = (s8)D_800D1580;
 }
 void func_1506ED0C(void) {
-    D_800D154C->unk83 = (s8) D_800D1580;
+    D_800D154C->counter5 = (s8) D_800D1580;
     D_800D154C->unk100 = (s8) (D_800D154C->unk100 | 0x10);
     D_800D154C->extension->jumpStage = 1;
 }
@@ -1848,19 +1848,19 @@ void func_1506ED90(void) {
     D_800D154C->unk21C = (s16)D_800D1580;
 }
 void func_1506EDAC(void) {
-    D_800D154C->unkF4 = D_800D1580;
+    D_800D154C->movementControl = D_800D1580;
 }
 void func_1506EDC8(void) {
-    D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 & ~D_800D1580);
+    D_800D154C->movementControl = (s32) (D_800D154C->movementControl & ~D_800D1580);
 }
 void func_1506EDF0(void) {
-    D_800D154C->unkF4 |= D_800D1580;
+    D_800D154C->movementControl |= D_800D1580;
 }
 void func_1506EE14(void) {
-    D_800D154C->unk25C |= D_800D1580;
+    D_800D154C->taskAttributes |= D_800D1580;
 }
 void func_1506EE38(void) {
-    D_800D154C->unk25C = (s32) (D_800D154C->unk25C & ~D_800D1580);
+    D_800D154C->taskAttributes = (s32) (D_800D154C->taskAttributes & ~D_800D1580);
 }
 void func_15188810(void *arg0, s32 arg1, s32 arg2);
 void func_15188A9C(s32 arg0);
@@ -2744,7 +2744,7 @@ void func_15070C40(u8 arg0) {
     tmp.unk4 = a1->y_position;
     tmp.unk8 = a1->z_position;
     func_15103E40(
-        a1->unk124 ? &gActors[a1->unk124 - 1] : a1,
+        a1->owner ? &gActors[a1->owner - 1] : a1,
         a1, &tmp, arg0, 0, 0xFF, 0);
 }
 void func_15070CDC(s32 arg0) {
@@ -3069,22 +3069,22 @@ typedef struct Game981E0EffectPoint {
 } Game981E0EffectPoint;
 
 typedef struct Game981E0SmokeConfig {
-    s32 kind;
-    s32 count;
+    s32 countBase;
+    s32 countRange;
     Game981E0EffectPoint position;
-    s16 zero14;
-    s16 alpha;
-    s16 minimum;
-    s16 maximum;
-    f32 size0;
-    f32 size1;
-    f32 range0;
-    f32 range1;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
     s16 lifetime;
-    s16 rate;
-    f32 value0;
-    f32 value1;
-    f32 value2;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
 } Game981E0SmokeConfig;
 
 void func_151DC260(f32 *, void *, u8, u8, s32);
@@ -3109,22 +3109,22 @@ void func_15071B18(s32 arg0) {
         if (func_150ADA20() & 1) {
             Game981E0SmokeConfig config;
 
-            config.kind = 8;
-            config.count = 5;
+            config.countBase = 8;
+            config.countRange = 5;
             config.position = point;
-            config.zero14 = 0;
-            config.alpha = 0xFF;
-            config.minimum = -0x40;
-            config.maximum = 0x3C;
-            config.size0 = 10.0f;
-            config.size1 = 10.0f;
+            config.yawBase = 0;
+            config.yawRange = 0xFF;
+            config.pitchBase = -0x40;
+            config.pitchRange = 0x3C;
+            config.speedBase = 10.0f;
+            config.speedRange = 10.0f;
             config.lifetime = 0x19;
-            config.rate = 0x14;
-            config.range0 = -0.97800004f;
-            config.range1 = 0.263f;
-            config.value0 = 0.096f;
-            config.value1 = 0.07f;
-            config.value2 = 21.892f;
+            config.lifeRange = 0x14;
+            config.gravityBase = -0.97800004f;
+            config.gravityRange = 0.263f;
+            config.sizeBase = 0.096f;
+            config.sizeRange = 0.07f;
+            config.spinRange = 21.892f;
             func_15152190(&config, D_80099BEC, D_80099C04,
                           6, 25.0f, 0, 0xFF, 1);
         }
@@ -3190,7 +3190,7 @@ void func_15071F54(void) {
 
 void func_15071F80(void) {
     if (D_800C35EA[0] == 1) {
-        D_800D154C->unk138 = (u8) (D_800D154C->unk138 + 1);
+        D_800D154C->specialCounter = (u8) (D_800D154C->specialCounter + 1);
     }
 }
 void func_15071FB0(void) {
@@ -3243,11 +3243,11 @@ void func_15071FDC(void) {
     base->y_velocity = D_800D154C->unk_2D8[0];
     base->gravity = D_800D154C->unk_2D8[1];
     base->xz_velocity = D_800D154C->unk_2D8[2];
-    base->unk81 = 1;
+    base->counter3 = 1;
     func_1505E650(base, mode & 0xFFFF, 1.0f, 2.0f, 6.0f, 0.0f, 0);
     D_800CC5EC->jumpStage = visible;
     if (base->camera != 0) {
-        base->camera->unk5F0 |= 0x400;
+        base->camera->specialFlags |= 0x400;
     }
 }
 extern void func_1506160C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4);
@@ -3385,7 +3385,7 @@ void func_15072420(void) {
                     actor->unk101 = 4;
                 }
                 actor->scriptKey = value & 0x7F;
-                actor->unk124 = gDebugActorIndex + 1;
+                actor->owner = gDebugActorIndex + 1;
                 actor->x_position = D_800D154C->x_position;
                 actor->y_position = D_800D154C->y_position;
                 actor->z_position = D_800D154C->z_position;
@@ -3474,7 +3474,7 @@ void func_150729B4(void) {
 void func_1507EB4C(struct127 *, s32);
 
 void func_150729D0(void) {
-    D_800D154C->extension->unk8 = 1;
+    D_800D154C->extension->drunkenness = 1;
     func_1507EB4C(D_800D154C, 0x15);
     func_1506B82C();
 }
@@ -3655,7 +3655,7 @@ void func_15072F10(void) {
     s16 angle;
 
     angle = D_800D154C->aimPitch * 200;
-    D_800D154C->extension->unk24--;
+    D_800D154C->extension->gunBeforeReload--;
     func_1505A184(D_800D154C->facingAngle -
                       D_800D154C->extension->aimYawOffset,
                   2000.0f, angle * 0.005493164f, &x, &z, &y);
@@ -3708,7 +3708,7 @@ u8 *func_15073118(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     actor->gravity = arg9;
     actor->y_velocity = arg8;
     actor->xz_velocity = arg7;
-    actor->unk83 = arg10;
+    actor->counter5 = arg10;
     if (arg0->jointMatrices != NULL && arg1 != -1) {
         transform = arg0->jointMatrices[arg1];
         if (D_800C3E90 != 0) {
@@ -3729,11 +3729,11 @@ u8 *func_15073118(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     actor->moveAngle = angle;
     actor->interaction_state = 0x21;
     actor->immune = 0xFF;
-    actor->unkF8 = 2;
+    actor->noShoveFlags = 2;
     if (arg2 != 0x42) {
-        actor->unkF8 = 0x100E;
+        actor->noShoveFlags = 0x100E;
     }
-    actor->unk_66 = arg0->unk_66 & 0xC;
+    actor->drawFlags = arg0->drawFlags & 0xC;
     actor->collisionRadius = 10;
     actor->collisionHalfHeight = 10;
     actor->collisionRadiusOverHeight = 1.0f;
@@ -3746,7 +3746,7 @@ u8 *func_15073118(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
         actor->modelOffsetY = 10.0f;
     }
     actor->unk278 = arg2;
-    actor->unk5 = 5;
+    actor->drawType = 5;
     index = actor - gActors;
     actor->unique_id = 0xFF - index;
     func_15083568(actor, arg2, 1.0f, 0);
@@ -3792,7 +3792,7 @@ void func_1507342C(void) {
             hit = 1;
         }
         obj = (struct127 *)func_15073118(D_800D154C, 0x17, 0x1F, 0.0f, 0.0f, 16.0f, 0.0f, 42.8f, 49.9f, 2.9f, 100);
-        obj->unkF8 |= 0x01000000;
+        obj->noShoveFlags |= 0x01000000;
         if (hit != 0) {
             dx = target->position.x - obj->x_position;
             dy = target->position.y - obj->y_position;
@@ -3825,7 +3825,7 @@ void func_1507342C(void) {
     } else if (D_800D1580 == 2) {
         obj = (struct127 *)func_15073118(D_800D154C, 9, 0x35, 0.0f, 27.3f, 0.0f, 180.0f, 23.4f, 45.2f, 3.5f, 100);
         obj->pitch = 180.0f;
-        obj->unkF8 |= 0x01000000;
+        obj->noShoveFlags |= 0x01000000;
     } else if (D_800D1580 == 3) {
         f32 t;
 
@@ -3846,7 +3846,7 @@ void func_150738E8(void) {
     if (D_800D154C->carriedActor != 0) {
         D_800D154C->carriedActor = 0U;
         temp_v0_2 = &gActors[index];
-        temp_v0_2->unkF8 = 0x8200;
+        temp_v0_2->noShoveFlags = 0x8200;
         temp_v0_2->carrierActor = 0;
         temp_v0_2->moveAngle = D_800D154C->facingAngle;
         temp_v0_2->parentIndexPlusOne = 0;
@@ -3865,12 +3865,12 @@ void func_150739C0(void) {
     D_800D154C->animationLoopTicks = (s8) (D_800D154C->animationLoopTicks - D_800BE9A0);
     if (D_800D154C->animationLoopTicks >= 0) {
         D_800D1880 = 0;
-        D_800D154C->unk138 = (u8) (D_800D154C->unk138 - 1);
+        D_800D154C->specialCounter = (u8) (D_800D154C->specialCounter - 1);
         D_800D1878 = (f32) D_800D1580;
     }
 }
 void func_15073A28(void) {
-    D_800D154C->unk44 = (f32) D_800D1580;
+    D_800D154C->stickSpeed = (f32) D_800D1580;
 }
 /* Call context: func_1505D024: unique active project prototype */
 s32 func_1505D024(void *, s32, u16, s32);
@@ -4024,7 +4024,7 @@ void func_15073FA0(void) {
         return;
     }
     index--;
-    gActors[index].unk124 = gDebugActorIndex + 1;
+    gActors[index].owner = gDebugActorIndex + 1;
     gActors[index].unique_id = gDebugActorIndex + 0x96;
     actor = D_800D154C;
     height = 40.0f;
@@ -4079,7 +4079,7 @@ void func_15073FA0(void) {
         if (flag) {
             height = 0.0f;
         }
-        if (actor->extension->unk198 != 0) {
+        if (actor->extension->aimState != 0) {
             {
                 Game981E0ActorState *ext = (Game981E0ActorState *)actor->extension;
 
@@ -4246,7 +4246,7 @@ void func_1507488C(void) {
         enabled ^= 1;
     }
     if (enabled != 0) {
-        D_800D154C->unk138 += (u8)(D_800D1580 >> 0x18);
+        D_800D154C->specialCounter += (u8)(D_800D1580 >> 0x18);
     }
 }
 
@@ -4290,12 +4290,12 @@ void func_15074A44(void) {
 
     temp_v0 = D_800D154C->extension;
     if (temp_v0 != 0) {
-        temp_v0->unk26 = D_800D1580;
+        temp_v0->breakStun = D_800D1580;
     }
 }
 void func_15074A6C(void) {
     if (D_800D154C->carriedActor == 0) {
-        D_800D154C->unk138 = (u8) (D_800D154C->unk138 + 1);
+        D_800D154C->specialCounter = (u8) (D_800D154C->specialCounter + 1);
     }
 }
 
@@ -4327,7 +4327,7 @@ void func_15074B7C(void) {
     if (D_800D1580 == 0) {
         D_800D1878 = 0.1f;
         D_800D154C->motionFlags = (u8) (D_800D154C->motionFlags | 4);
-        D_800D154C->unk138 = 0;
+        D_800D154C->specialCounter = 0;
     }
 }
 void func_15074BD8(s32 arg0, s32 arg1, s32 arg2) {
@@ -4336,7 +4336,7 @@ void func_15074BEC(s32 arg0, s32 arg1, s32 arg2) {
 }
 typedef struct Game981E0SightActor {
     u8 pad0[0x239];
-    u8 field_239;
+    u8 hitRuleSet;
 } Game981E0SightActor;
 
 void func_1504715C(void *, void *);
@@ -4346,7 +4346,7 @@ void func_15074C00(s32 arg0, Game981E0SightActor *arg1, s32 arg2) {
     f32 sp44[3];
     u8 sp20[0x24];
 
-    if ((arg1->field_239 & 0x7F) == 5) {
+    if ((arg1->hitRuleSet & 0x7F) == 5) {
         func_1504715C(sp20, arg1);
         sp44[0] = D_800CC2C0;
         sp44[1] = D_800CC2C4;
@@ -4396,7 +4396,7 @@ void actor_impact_smoke_create(s32 arg0, void *arg1, s32 arg2) {
 typedef struct Game981E0EventObject {
     s32 kind;
     u8 pad4[0x121];
-    u8 field125;
+    u8 immune;
 } Game981E0EventObject;
 
 void func_15194794();
@@ -4406,8 +4406,8 @@ void func_15074E80(Game981E0EventObject *arg0, Game981E0EventObject *arg1, s32 a
 
     func_15194794(arg0, arg1, &sp1F);
     if (arg1->kind == 1) {
-        arg0->field125 = 0xFF;
-        arg1->field125 = 0xC8;
+        arg0->immune = 0xFF;
+        arg1->immune = 0xC8;
         D_800D1580 = 0x60000;
         func_15072740();
     }
@@ -4470,8 +4470,8 @@ void func_150750A4(f32 *arg0, s32 arg1, s32 arg2) {
 void func_15145A50(u8 *);
 
 void func_150750C4(struct127 *arg0, struct127 *arg1, s8 *arg2) {
-    if ((arg1->id == 0x88) && (arg0->unk107 < 0x37)) {
-        arg0->unk138 = arg0->unk138 + 3;
+    if ((arg1->id == 0x88) && (arg0->hasHit < 0x37)) {
+        arg0->specialCounter = arg0->specialCounter + 3;
     }
     func_15194794(arg0, arg1, arg2);
     if (arg1->id != 0x53) {

@@ -38,7 +38,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
     arg0->outY = arg0->y;
     switch (arg0->state) {
     case 1:
-        arg0->unk_16 = 0;
+        arg0->countdownStart = 0;
         arg0->unk_18 = 0;
         if (instant) {
             arg0->unk_2C = 1.0f;
@@ -48,7 +48,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
         if (arg0->config->flags & 2) {
             arg0->unk_1B[0] = arg0->unk_1B[1] = arg0->unk_1B[2] = 0;
             arg0->unk_1E = 2;
-            arg0->unk_16 = 4;
+            arg0->countdownStart = 4;
             arg0->unk_18 = 10;
             arg0->state = 8;
             arg0->unk_28 = 1.0f;
@@ -63,7 +63,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
         arg0->unk_1A = 0;
         break;
     case 2:
-        func_150428D4(arg0->unk_24, &width, &height, &depth);
+        func_150428D4(arg0->text, &width, &height, &depth);
         arg0->unk_30 = width >> 1;
         arg0->unk_34 = height >> 1;
         arg0->unk_28 += arg0->unk_2C * gFrameTimeStep;
@@ -81,47 +81,47 @@ void func_1516AA70(TextBoxEffect *arg0) {
         if (arg0->unk_28 > 1.0f) {
             arg0->unk_28 = 1.0f;
             arg0->state = 4;
-            arg0->unk_16 = 180;
+            arg0->countdownStart = 180;
         }
         arg0->unk_E = 1;
         break;
     case 4:
         if (instant) {
-            arg0->unk_16 = 0;
+            arg0->countdownStart = 0;
         }
-        arg0->unk_16 -= D_800BE9A0 * 45;
-        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
+        arg0->countdownStart -= D_800BE9A0 * 45;
+        arg0->countdownStart = (arg0->countdownStart < 0) ? 0 : arg0->countdownStart;
         arg0->unk_18 -= D_800BE9A0;
         arg0->unk_18 = (arg0->unk_18 < 0) ? 0 : arg0->unk_18;
         arg0->unk_1A = (10.0f - arg0->unk_18) / 10.0f * 255.0f;
-        if (arg0->unk_16 == 0) {
+        if (arg0->countdownStart == 0) {
             arg0->state = 0x10;
         }
         break;
     case 8:
-        arg0->unk_16 -= D_800BE9A0;
-        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
-        arg0->unk_1B[arg0->unk_1E] = (4 - (f32)arg0->unk_16) / 4 * 170;
-        if (arg0->unk_16 == 0) {
+        arg0->countdownStart -= D_800BE9A0;
+        arg0->countdownStart = (arg0->countdownStart < 0) ? 0 : arg0->countdownStart;
+        arg0->unk_1B[arg0->unk_1E] = (4 - (f32)arg0->countdownStart) / 4 * 170;
+        if (arg0->countdownStart == 0) {
             if (--arg0->unk_1E > 100) {
                 arg0->state = 0x10;
                 arg0->unk_18 = 10;
             } else {
-                arg0->unk_16 = 4;
+                arg0->countdownStart = 4;
             }
         }
         break;
     case 0x40:
-        arg0->unk_16 -= D_800BE9A0;
-        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
+        arg0->countdownStart -= D_800BE9A0;
+        arg0->countdownStart = (arg0->countdownStart < 0) ? 0 : arg0->countdownStart;
         if (instant) {
-            arg0->unk_16 = 0;
+            arg0->countdownStart = 0;
         }
-        arg0->unk_1A = arg0->unk_16 / 10.0f * 255.0f;
-        if (arg0->unk_16 == 0) {
+        arg0->unk_1A = arg0->countdownStart / 10.0f * 255.0f;
+        if (arg0->countdownStart == 0) {
             arg0->unk_20++;
             if (arg0->unk_20 < arg0->config->count) {
-                arg0->unk_24 = func_1516C878(arg0->config, arg0->unk_20, arg0->unk_D);
+                arg0->text = func_1516C878(arg0->config, arg0->unk_20, arg0->unk_D);
                 arg0->unk_18 = 10;
                 arg0->state = 0x10;
                 arg0->config->flags |= 0x2000;
@@ -141,7 +141,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
             break;
         }
     case 0x10:
-        func_150428D4(arg0->unk_24, &width, &height, &depth);
+        func_150428D4(arg0->text, &width, &height, &depth);
         arg0->unk_30 = width >> 1;
         arg0->unk_34 = height >> 1;
         arg0->unk_18 -= D_800BE9A0;
@@ -151,7 +151,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
         }
         arg0->unk_1A = (10.0f - arg0->unk_18) / 10.0f * 255.0f;
         if (arg0->unk_18 == 0) {
-            arg0->unk_16 = arg0->config->countdownStart;
+            arg0->countdownStart = arg0->config->countdownStart;
             arg0->state = 0x20;
             arg0->config->flags |= 0x4000;
         }
@@ -171,8 +171,8 @@ void func_1516AA70(TextBoxEffect *arg0) {
             }
             arg0->config->flags &= ~0x4000;
         }
-        arg0->unk_16 -= D_800BE9A0;
-        arg0->unk_16 = (arg0->unk_16 < 0) ? 0 : arg0->unk_16;
+        arg0->countdownStart -= D_800BE9A0;
+        arg0->countdownStart = (arg0->countdownStart < 0) ? 0 : arg0->countdownStart;
         // RULE-EXCEPTION: compiler-deleted, the (u16) cast costs one ugen temp that as1 deletes; the reference's
         // andi t8 at 0x1516B398 is one temp later than without it (score 615); `& 0xFFFF` also scores 0
         if (((u16)arg0->config->flags & 0x10) && arg0->unk_14 == 0) {
@@ -198,7 +198,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
             advance = 1;
         }
         if (!(CAMERA_MODE(arg0->config) & 0x200) && advance) {
-            arg0->unk_16 = 10;
+            arg0->countdownStart = 10;
             arg0->state = 0x40;
         }
     }
@@ -500,7 +500,7 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
         y = arg1->screenY - arg1->unk_34;
         gSPDisplayList(arg0++, D_800859A0);
         first = 1;
-        while (text->unk_24[index] == '\n') {
+        while (text->text[index] == '\n') {
             index++;
         }
         do {
@@ -508,8 +508,8 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
                 return original;
             }
             // RULE-EXCEPTION: interchangeable, 0x1516CA4C adds the index first (addu $a0,$s3,$v1);
-            // &text->unk_24[index] adds the pointer first (score 10)
-            src = (u32)index + text->unk_24;
+            // &text->text[index] adds the pointer first (score 10)
+            src = (u32)index + text->text;
             // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
             // here, so its wording and position are a guess; `arg1->unk_30 > arg1->unk_34` gives the same bytes.
             // Without it arg1 leaves $s2, and y and 4096.0f swap $f20 and $f22 (score 946)
@@ -549,7 +549,7 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
             } else {
                 count++;
             }
-        } while (text->unk_24[index++] != '\0');
+        } while (text->text[index++] != '\0');
         return arg0;
     }
 }

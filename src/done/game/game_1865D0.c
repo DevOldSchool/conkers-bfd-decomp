@@ -106,7 +106,7 @@ s32 func_15159370(struct127 *arg0, s8 *arg1) {
         *(u8 *)arg1 = 0;
         var_v1 = 1;
     }
-    temp_v0 = arg0->unk5;
+    temp_v0 = arg0->drawType;
     if ((temp_v0 == 5) || (temp_v0 == 2)) {
         *(u8 *)arg1 = 1;
         var_v1 = 1;

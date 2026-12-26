@@ -65,10 +65,10 @@ void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, T
         object->initialised = 0;
         if (arg4 != NULL) {
             object->unk_14 = 1;
-            object->unk_16 = arg4->countdownStart;
+            object->countdownStart = arg4->countdownStart;
         } else {
             object->unk_14 = 0;
-            object->unk_16 = descriptor->countdownStart >> 1;
+            object->countdownStart = descriptor->countdownStart >> 1;
         }
         object->unk_18 = 0;
         object->unk_1A = 0;
@@ -103,7 +103,7 @@ void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, T
         }
         object->width = (object->width + margin * 0.5f) * 1.15f;
         object->height = (object->height + margin) * 1.04f;
-        object->unk_24 = func_1516C878(descriptor, 0, object->unk_D);
+        object->text = func_1516C878(descriptor, 0, object->unk_D);
         object->unk_20 = 0;
         descriptor->flags &= ~0x7000;
         D_800CC4B3[descriptor->actorIndex * 0x32C] = 1;

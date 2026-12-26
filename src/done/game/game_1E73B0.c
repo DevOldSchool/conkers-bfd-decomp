@@ -273,20 +273,20 @@ typedef struct Game1E73B0Effect {
 } Game1E73B0Effect;
 typedef struct Game1E73B0Particle {
     f32 field00, field04, field08, field0C;
-    Vec3f angles, scale, position, velocity, field40;
-    f32 field4C;
-    s32 field50;
-    s16 field54, field56;
-    u8 field58, pad59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63;
-    u8 field64, field65, field66, field67;
-    u8 field68, pad69, field6A, pad6B;
+    Vec3f angles, scale, position, velocity, rotationSpeed;
+    f32 gravity;
+    s32 flags;
+    s16 timer, field56;
+    u8 callbackSet, pad59[3];
+    s32 visibility;
+    u8 alpha, updateCallback, updateCallback2, groundCallback;
+    u8 field64, wallCallback, expiredCallback, field67;
+    u8 matrixCallback, pad69, field6A, pad6B;
     void *owner;
-    u8 field70, pad71;
-    s16 field72, field74;
+    u8 actorKey, pad71;
+    s16 fadeTime, fadeRate;
     u8 pad76[2];
-    s32 field78;
+    s32 soundHandle;
     s32 field7C;
 } Game1E73B0Particle;
 
@@ -369,24 +369,24 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                 packet.scale.x = 1.0f;
                 packet.scale.y = 1.0f;
                 packet.scale.z = 1.0f;
-                packet.field40.y = 0.0f;
-                packet.field50 = 0x39E9;
-                packet.field58 = 0;
-                packet.field5C = 0;
-                packet.field60 = 0xFF;
-                packet.field61 = 0xD;
-                packet.field62 = 0;
-                packet.field63 = 0xC;
+                packet.rotationSpeed.y = 0.0f;
+                packet.flags = 0x39E9;
+                packet.callbackSet = 0;
+                packet.visibility = 0;
+                packet.alpha = 0xFF;
+                packet.updateCallback = 0xD;
+                packet.updateCallback2 = 0;
+                packet.groundCallback = 0xC;
                 packet.field64 = 0;
-                packet.field65 = 0;
-                packet.field66 = 0;
+                packet.wallCallback = 0;
+                packet.expiredCallback = 0;
                 packet.field67 = 0;
-                packet.field68 = 2;
+                packet.matrixCallback = 2;
                 packet.field6A = 0;
                 packet.owner = arg0;
-                packet.field70 = arg0->unique_id;
-                packet.field72 = 0xC;
-                packet.field74 = 0x15;
+                packet.actorKey = arg0->unique_id;
+                packet.fadeTime = 0xC;
+                packet.fadeRate = 0x15;
                 {
                     s32 i;
                     s32 j;
@@ -397,12 +397,12 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     // slot); the compiler only does that when unit is assigned after gravity is.
                     unit = 0.001f;
                     speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                    packet.field54 = (func_150ADA20() % 36) + 30;
+                    packet.timer = (func_150ADA20() % 36) + 30;
                     packet.field56 = 0x27;
                     packet.field08 = packet.field0C = 0.75f;
                     func_150ADA68();
                     gravity = -488.0f * unit;
-                    packet.field4C = gravity;
+                    packet.gravity = gravity;
                     func_15143134((f32 *)&D_800AA590.x, &packet.position.x, transform);
                     func_15143134((f32 *)&D_800AA59C.x, &packet.velocity.x, transform);
                     packet.velocity.x -= packet.position.x;
@@ -413,18 +413,18 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     packet.velocity.z *= speed;
                     packet.angles = rotation;
                     packet.angles.x += 109.0f;
-                    packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                    packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                     func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
 
                     unit = 0.001f;
 
                     speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                    packet.field54 = (func_150ADA20() % 36) + 30;
+                    packet.timer = (func_150ADA20() % 36) + 30;
                     packet.field56 = 0x28;
                     packet.field08 = packet.field0C = 0.5f;
                     func_150ADA68();
-                    packet.field4C = gravity;
+                    packet.gravity = gravity;
                     func_15143134((f32 *)&D_800AA5A8.x, &packet.position.x, transform);
                     func_15143134((f32 *)&D_800AA5B4[func_150ADA20() & 1].x, &packet.velocity.x, transform);
                     packet.velocity.x -= packet.position.x;
@@ -434,8 +434,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     packet.velocity.y *= speed;
                     packet.velocity.z *= speed;
                     packet.angles = rotation;
-                    packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                    packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                    packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                     func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
 
                     packet.field56 = 0x29;
@@ -443,10 +443,10 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                         if (func_150ADA20() & 1) {
                             unit = 0.001f;
                             speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            packet.timer = (func_150ADA20() % 36) + 30;
                             packet.field08 = packet.field0C = D_800AA62C[i];
                             func_150ADA68();
-                            packet.field4C = gravity;
+                            packet.gravity = gravity;
                             func_15143134((f32 *)&D_800AA5CC[i].x, &packet.position.x, transform);
                             func_15143134((f32 *)&D_800AA5FC[i].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
@@ -456,8 +456,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.velocity.y *= speed;
                             packet.velocity.z *= speed;
                             packet.angles = rotation;
-                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                             func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
                         }
                     }
@@ -469,9 +469,9 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                         if (func_150ADA20() & 1) {
                             unit = 0.001f;
                             speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            packet.timer = (func_150ADA20() % 36) + 30;
                             func_150ADA68();
-                            packet.field4C = gravity;
+                            packet.gravity = gravity;
                             func_15143134((f32 *)&D_800AA648[j].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
                             packet.velocity.y -= packet.position.y;
@@ -483,8 +483,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.angles.x += D_800AA660[j].x;
                             packet.angles.y += D_800AA660[j].y;
                             packet.angles.z += D_800AA660[j].z;
-                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                             func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
                         }
                     }
@@ -494,10 +494,10 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                         if (func_150ADA20() & 1) {
                             unit = 0.001f;
                             speed = ((func_150ADA68() * 200.0f) + 83.0f) * unit;
-                            packet.field54 = (func_150ADA20() % 36) + 30;
+                            packet.timer = (func_150ADA20() % 36) + 30;
                             packet.field08 = packet.field0C = D_800AA708[k];
                             func_150ADA68();
-                            packet.field4C = gravity;
+                            packet.gravity = gravity;
                             func_15143134((f32 *)&D_800AA678[k].x, &packet.position.x, transform);
                             func_15143134((f32 *)&D_800AA6A8[k].x, &packet.velocity.x, transform);
                             packet.velocity.x -= packet.position.x;
@@ -510,8 +510,8 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.angles.x += D_800AA6D8[k].x;
                             packet.angles.y += D_800AA6D8[k].y;
                             packet.angles.z += D_800AA6D8[k].z;
-                            packet.field40.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            packet.field40.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
+                            packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                             func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
                         }
                     }
@@ -575,11 +575,11 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
         record->x = owner->x_position;
         record->y = owner->y_position;
         record->z = owner->z_position;
-        if (((owner->xz_velocity > 1.0f) && (owner->unk44 > 0.0f)) ||
-            ((owner->xz_velocity < -1.0f) && (owner->unk44 < 0.0f))) {
+        if (((owner->xz_velocity > 1.0f) && (owner->stickSpeed > 0.0f)) ||
+            ((owner->xz_velocity < -1.0f) && (owner->stickSpeed < 0.0f))) {
             state = 1;
-        } else if (((owner->xz_velocity > 5.0f) && (owner->unk44 <= 0.0f)) ||
-                   ((owner->xz_velocity < -5.0f) && (owner->unk44 >= 0.0f))) {
+        } else if (((owner->xz_velocity > 5.0f) && (owner->stickSpeed <= 0.0f)) ||
+                   ((owner->xz_velocity < -5.0f) && (owner->stickSpeed >= 0.0f))) {
             state = 2;
         }
         changed = (state ^ prev) & 0x7F;
@@ -670,21 +670,21 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
     return 1;
 }
 typedef struct Game1E73B0Spray {
-    s32 field00;
-    s32 field04;
+    s32 countBase;
+    s32 countRange;
     Vec3f position;
     Vec3f direction;
     ParticleTriangle surface;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    s16 field48;
-    s16 field4A;
-    f32 field4C;
-    f32 field50;
-    f32 field54;
+    f32 spread;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
 } Game1E73B0Spray;
 
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
@@ -758,23 +758,23 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             const f32 factors[9] = { 1.0f, 1.0f, 0.15f, 0.15f, 1.0f, 1.0f, 0.097f, 1.0f, 0.2f };
             Game1E73B0Spray spray;
 
-            spray.field00 = 6;
-            spray.field04 = 6;
+            spray.countBase = 6;
+            spray.countRange = 6;
             spray.position = hit;
             spray.direction.x = -delta.x;
             spray.direction.y = -delta.y;
             spray.direction.z = -delta.z;
             spray.surface = surface;
-            spray.field34 = 456.0f;
-            spray.field38 = 0.020000001f;
-            spray.field3C = 0.020000001f;
-            spray.field40 = -1.71f;
-            spray.field44 = 0.448f;
-            spray.field48 = 0x32;
-            spray.field4A = 0x14;
-            spray.field4C = 0.499f;
-            spray.field50 = 0.70100003f;
-            spray.field54 = 21.502f;
+            spray.spread = 456.0f;
+            spray.speedBase = 0.020000001f;
+            spray.speedRange = 0.020000001f;
+            spray.gravityBase = -1.71f;
+            spray.gravityRange = 0.448f;
+            spray.lifeBase = 0x32;
+            spray.lifeRange = 0x14;
+            spray.sizeBase = 0.499f;
+            spray.sizeRange = 0.70100003f;
+            spray.spinRange = 21.502f;
             func_15151D6C(&spray, (void *)indices, (void *)factors, 9, arg3, arg4);
             }
         }
@@ -785,9 +785,9 @@ typedef struct Game1E73B0Config {
     s32 countBase, countRange;
     Vec3f position;
     s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, durationBase, durationRange;
+    f32 speedBase, speedRange, gravityBase, gravityRange;
     s16 lifeBase, lifeRange;
-    f32 sizeBase, sizeRange, jitter;
+    f32 sizeBase, sizeRange, spinRange;
 } Game1E73B0Config;
 
 void func_15055A2C(s32, f32, f32, f32, s32);
@@ -880,11 +880,11 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             config.pitchRange = 0x57;
             config.lifeBase = 0x32;
             config.lifeRange = 0xA;
-            config.durationBase = -1.4380001f;
-            config.durationRange = 0.44900003f;
+            config.gravityBase = -1.4380001f;
+            config.gravityRange = 0.44900003f;
             config.sizeBase = 0.24800001f;
             config.sizeRange = 0.09900001f;
-            config.jitter = 22.859001f;
+            config.spinRange = 22.859001f;
             func_15152190(&config, first, second, 3, 0.0f, 1, arg3, arg4);
         }
     }
@@ -968,9 +968,9 @@ typedef struct Game1E73B0Spawn {
     Vec3f position;
     s16 duration;
     u16 flags;
-    s32 mode;
+    s32 callbackSet;
     u8 pad14;
-    u8 field15;
+    u8 capacity;
     u8 pad16[2];
 } Game1E73B0Spawn;
 
@@ -1024,13 +1024,13 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
             u8 unused[6];   // the frame keeps 12 bytes
         } glow;
 
-        spawn.field15 = 0x28;
+        spawn.capacity = 0x28;
         spawn.position.x = arg0->x;
         spawn.position.y = arg0->y;
         spawn.position.z = arg0->z;
         spawn.duration = 0x12C;
         spawn.flags = 6;
-        spawn.mode = 0xC;
+        spawn.callbackSet = 0xC;
         track.owner = arg0;
         track.id = arg0->id;
         track.position = spawn.position;

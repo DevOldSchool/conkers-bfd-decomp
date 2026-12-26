@@ -270,7 +270,7 @@ s32 func_1501370C(struct178 *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
-    index = arg0->unk_17;
+    index = arg0->subType;
     callback = D_80082EA0[index];
     if (callback != 0) {
         callback(arg0);
@@ -339,7 +339,7 @@ s32 func_1501396C(struct178 *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
-    index = arg0->unk_17;
+    index = arg0->subType;
     callback = D_80082ECC[index];
     if (callback != 0) {
         callback(arg0);

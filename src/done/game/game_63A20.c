@@ -109,9 +109,9 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)gActors[arg1].viewLights[arg2],
                                                     gActors[arg1].lightCounts[0], gActors[arg1].lightCounts[1],
                                                     (u8 *)gActors[arg1].ambientLight + gFrameBufferIndex * 8);
-    if ((gActors[arg1].unk_66 & 0xC) == 0xC) {
+    if ((gActors[arg1].drawFlags & 0xC) == 0xC) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
-    } else if ((gActors[arg1].unk_66 & 0xC) != 8 && !(effect->flags & 1)) {
+    } else if ((gActors[arg1].drawFlags & 0xC) != 8 && !(effect->flags & 1)) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     } else if (D_800DCD7C != 0) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }

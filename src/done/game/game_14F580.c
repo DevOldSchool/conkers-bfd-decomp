@@ -78,7 +78,7 @@ void func_15122170(struct108 *camera) {
             camera->autoRotateVelocity = 0.0f;
             camera->yaw = heading;
         } else {
-            flags = camera->unk84;
+            flags = camera->availableModes;
             if (flags & 0x40000000) {
                 func_15049688(&camera->yaw, heading, &camera->autoRotateVelocity,
                     3.0f, 6.0f, camera->timeStep);
@@ -95,7 +95,7 @@ void func_15122170(struct108 *camera) {
     func_1512A390(camera);
     func_15123A54(camera);
     func_1512E140(camera);
-    if (camera->unk84 & 0x40000000) {
+    if (camera->availableModes & 0x40000000) {
         func_15123A54(camera);
         camera->targetVerticalOffset = 30.0f;
         func_1512E140(camera);

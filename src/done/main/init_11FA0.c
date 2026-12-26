@@ -46,7 +46,7 @@ void func_80012020(void) {
     f32 scale;
 
     selector = D_80042770;
-    if ((gCameras->unk5F0 & 1) && !(D_800B0DF0->unk_2A & 1)) {
+    if ((gCameras->specialFlags & 1) && !(D_800B0DF0->unk_2A & 1)) {
         selector = 1;
     }
     if (D_80042774 != 0) {

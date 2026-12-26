@@ -121,7 +121,7 @@ void func_150D8D84(Vec3f *arg0, Vec3f *arg1, f32 arg2) {
     arg0->z += sp4.z * arg2;
 }
 void func_150D8E1C(TrailEffect *arg0) {
-    arg0->unk_30 = 0;
+    arg0->updateCallback2 = 0;
     arg0->flags &= 0xFFFD;
     arg0->flags |= 8;
     arg0->flags |= 1;

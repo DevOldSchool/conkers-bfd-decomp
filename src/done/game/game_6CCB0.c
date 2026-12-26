@@ -57,7 +57,7 @@ void func_1503F964(void) {
         }
         if (var_a0 != temp_v0) {
             do {
-                if ((gActors[var_a0].unkF8 & 0x800000) != 0) {
+                if ((gActors[var_a0].noShoveFlags & 0x800000) != 0) {
                     D_800C67F1 = (u8)var_a0;
                     return;
                 }

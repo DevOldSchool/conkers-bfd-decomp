@@ -33,7 +33,7 @@ void func_1512D748(struct108 *view, s32 preset_index, s32 mode) {
     f32 release_end;
 
     envelope = &D_800DC2C0[view->viewIndex];
-    if (view->unk3D4->deathStage == 0) {
+    if (view->actorExtension->deathStage == 0) {
         preset = (u8 *)D_800895D0 + preset_index * 10;
         envelope->frequency0 = (f32)(u32)preset[0];
         envelope->frequency1 = (f32)(u32)preset[1];
@@ -87,7 +87,7 @@ void func_1512D980(struct108 *view) {
     if (envelope->state == 5) {
         return;
     }
-    if (view->unk84 & 0x80000) {
+    if (view->availableModes & 0x80000) {
         return;
     }
     envelope->offset.x = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency0 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);

@@ -172,7 +172,7 @@ s32 func_15110600(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     if ((gLevel == 0x1B) || (gLevel == 0x1E) ||
         ((gLevel == 0x31) &&
-         (gCameras->unk3D4->currentAction == 3))) {
+         (gCameras->actorExtension->currentAction == 3))) {
         temp_v0 = D_800DBEA8;
         arg0 = (s32)func_15110544((void *)arg0, 2, 0, D_800BE620 - 2,
                                    D_800BE624, temp_v0[0], temp_v0[1], temp_v0[2]);
@@ -596,8 +596,8 @@ void func_15111858(void) {
     }
 }
 typedef struct Game13D350Panel {
-    u16 unk_0;
-    u16 unk_2;
+    u16 width;
+    u16 height;
     s16 unk_4;
     s16 unk_6;
     s16 unk_8;
@@ -770,7 +770,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
             kind = 0x7A;
         }
         slot = (i == 5) ? 0 : i;
-        arg0 = func_15110CFC(arg0, &vertices, textures[slot], 0, 2, panel->unk_0, panel->unk_2, 0x3C, 0x1E,
+        arg0 = func_15110CFC(arg0, &vertices, textures[slot], 0, 2, panel->width, panel->height, 0x3C, 0x1E,
                              panel->unk_4, panel->unk_6, panel->unk_8, kind, sp184, arg7, &vertexCount,
                              &vertexBase, slots, &lastTile, sp104, sp100, spFC, spF8, spF4, slot);
     }

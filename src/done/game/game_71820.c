@@ -40,7 +40,7 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *actor, s32 arg4, s32 
     func_15044660(actor, arg0, arg1, arg2);
     saved_mode = D_800CBDD3;
     for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
-        if (*active == 1 && (index != 3 || !(actor->unkF8 & 0x200))) {
+        if (*active == 1 && (index != 3 || !(actor->noShoveFlags & 0x200))) {
             func_1510F800(index);
             if (D_800DBE62 == 0) continue;
             total += func_150AB1F0(arg0, arg1, arg2, actor, arg4);
@@ -103,7 +103,7 @@ void func_15044660(struct127 *actor, f32 arg1, f32 arg2, f32 arg3) {
         height += fabsf(arg2 - actor->y_position);
         index = actor - gActors;
     }
-    if (actor->unk5 == 5) {
+    if (actor->drawType == 5) {
         D_800CBDDC = 0.0f;
         D_800CBDD8 = height;
     } else if (actor->in_water != 0) {

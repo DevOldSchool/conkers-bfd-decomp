@@ -105,7 +105,7 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
         arg8 = 9999999.0f;
     }
     if (arg0 != NULL) {
-        self = arg0->unk124 - 1;
+        self = arg0->owner - 1;
     } else {
         self = -1;
     }
@@ -146,13 +146,13 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
         if (actor->interaction_state == 0) {
             continue;
         }
-        if (actor->unk5 == 3) {
+        if (actor->drawType == 3) {
             continue;
         }
         if (actor == arg0) {
             continue;
         }
-        if (!(actor->unkF8 & 0x40)) {
+        if (!(actor->noShoveFlags & 0x40)) {
             continue;
         }
         if (arg12 != -1 && D_80086C90[arg12](actor, arg0, arg13) == 0) {
@@ -324,7 +324,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
         case 9:
         case 10:
             effect = -1;
-            func_15104608(arg1->hit.x, arg1->hit.y, arg1->hit.z, arg0->unk124);
+            func_15104608(arg1->hit.x, arg1->hit.y, arg1->hit.z, arg0->owner);
             func_1506AC8C(arg0, 2, 0);
             break;
         default:
@@ -534,8 +534,8 @@ void func_1508295C(s32 level, s32 arg1, s32 arg2) {
 }
 
 void func_150829D8(struct127 *arg0) {
-    arg0->unkF8 &= 0xF7FFFFFD;
-    arg0->unkF8 |= 4;
+    arg0->noShoveFlags &= 0xF7FFFFFD;
+    arg0->noShoveFlags |= 4;
     if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
         switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
@@ -553,7 +553,7 @@ void func_150829D8(struct127 *arg0) {
             case LEVEL_W1_RAPTOR_NEST_FLOODED:
                 break;
             default:
-                arg0->unkF8 |= 2;
+                arg0->noShoveFlags |= 2;
                 break;
         }
     }
@@ -674,18 +674,18 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
         actor->yaw = (f32)(actor->moveAngle + 0x4000) * 0.005493164f;
         actor->unk140 = arg2;
         actor->gravity = 6.0f;
-        actor->unkF8 = spawnRecord->flags;
-        if (actor->unkF8 & 0x200000) {
+        actor->noShoveFlags = spawnRecord->flags;
+        if (actor->noShoveFlags & 0x200000) {
             actor->unk224 = actor->y_position;
         }
-        if (actor->unkF8 & 0x10000000) {
+        if (actor->noShoveFlags & 0x10000000) {
             actor->removeBelowY = actor->y_position - 500.0f;
         }
-        if (actor->unkF8 & 0x800000) {
+        if (actor->noShoveFlags & 0x800000) {
             D_800C67F0 = 1;
         }
         actor->zoneSetId = spawnRecord->zoneSetId;
-        actor->unk_66 = spawnRecord->drawFlags;
+        actor->drawFlags = spawnRecord->drawFlags;
         actor->ambientColor[0] = 0x78;
         actor->ambientColor[1] = 0x78;
         actor->ambientColor[2] = 0x78;
@@ -706,9 +706,9 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
     if (model != 0xFF) {
         func_150838EC(actor, 0, 0, 1.0f);
     } else {
-        actor->unk5 = 3;
+        actor->drawType = 3;
     }
-    if (actor->unkF8 & 0x4000) {
+    if (actor->noShoveFlags & 0x4000) {
         func_1503DA9C(actor, actor->id, 0, 0);
     }
     if (spawnRecord->attachmentSet) {
@@ -720,7 +720,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
         func_150829D8(actor);
         func_15083384((struct GameAEB40CommandState *)actor, player_get_stat(index, 1));
     }
-    if (((actor->unk_66 & 0xC) == 8) || ((actor->unk_66 & 0xC) == 0xC)) {
+    if (((actor->drawFlags & 0xC) == 8) || ((actor->drawFlags & 0xC) == 0xC)) {
         func_150832AC(actor);
     } else {
         actor->ambientLight = 0;
@@ -747,7 +747,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
         }
     }
     if (gLevel == LEVEL_FRONTEND) {
-        actor->unk_66 &= 0xFFDF;
+        actor->drawFlags &= 0xFFDF;
     }
     func_1514D15C(actor);
     kind = actor_get_override_or_base_representation_model(actor);
@@ -968,7 +968,7 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
         state->hitRadius = 0x46;
         state->hitHalfHeight = 0x46;
         state->hitCenterY = 0;
-        state->unk_160 = 0;
+        state->shadowSize = 0;
         state->modelOffsetY = 0.0f;
     } else {
         ModelDescriptor *p;
@@ -976,7 +976,7 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
         state->modelOffsetY = (f32)gModelDescriptors[arg1]->modelOffsetY;
         func_15062BDC(state, state->xz_scale, state->y_scale);
         p = gModelDescriptors[arg1];
-        state->unk5 = p->unk_12;
+        state->drawType = p->unk_12;
     }
     state->animationModel = actor_get_animation_model_representative(state);
     if (D_800C5A90[state->animationModel] != 0) {
@@ -1038,10 +1038,10 @@ void actor_apply_character_defaults(struct127 *actor, s32 modelIndex, SpawnRecor
         actor->unk_13B = defaults->unk_39;
         actor->bounceFactor = defaults->bounceFactor;
         actor->impactSound = defaults->impactSound;
-        actor->unk5 = defaults->unk_12;
+        actor->drawType = defaults->unk_12;
         actor->textureIndex[0] = defaults->texture0;
         actor->textureIndex[1] = defaults->texture1;
-        actor->unk_160 = defaults->shadowSize;
+        actor->shadowSize = defaults->shadowSize;
         if (defaults->linkedCount != 0) {
             actor->representationModels = D_80086CAC[defaults->linkedList];
             actor->automaticRepresentationCount = defaults->linkedCount;
@@ -1082,9 +1082,9 @@ s32 func_15083AC8(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     actor->parentJoint = parentJoint;
     actor->unk123 = 1;
     actor->id = modelIndex;
-    actor->unk_66 = parent->unk_66;
+    actor->drawFlags = parent->drawFlags;
     // RULE-EXCEPTION: same-value store, the reference stores the cleared flags twice (0x15083BA0 and 0x15083BA4 sb $t0,0x66($s2)); a single `&=` scores 933, the statement written twice 565
-    actor->unk_66 = (actor->unk_66 &= ~0x10);
+    actor->drawFlags = (actor->drawFlags &= ~0x10);
     actor->ambientColor[0] = parent->ambientColor[0];
     actor->ambientColor[1] = parent->ambientColor[1];
     actor->ambientColor[2] = parent->ambientColor[1];
@@ -1106,7 +1106,7 @@ s32 func_15083AC8(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     actor->unk_AC = arg5;
     model_load_bank11_defaults(modelIndex, 0);
     if (arg5 & 1) {
-        actor->unkF8 |= 0x4000;
+        actor->noShoveFlags |= 0x4000;
         actor->scaledRadius = actor->xz_scale * (f32)gModelDescriptors[modelIndex]->radius;
     }
     mode = 0;
@@ -1430,7 +1430,7 @@ void func_15084558(struct127 *arg0) {
             for (j = 0; j < 25; j++) {
                 if (j != self) {
                     other = &gActors[j];
-                    if (other->interaction_state != 0 && other->id != 0xFF && other->unk5 != 2) {
+                    if (other->interaction_state != 0 && other->id != 0xFF && other->drawType != 2) {
                         n = other->representationCount;
                         entries = other->representationModels;
                         for (k = 0; k < n; k++) {

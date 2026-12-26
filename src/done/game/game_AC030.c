@@ -483,7 +483,7 @@ void func_1507F640(void) {
 
     duration = 4.0f;
     speed = 1.0f;
-    if (D_800C35EA[0] == 1 || D_800D154C->unk5 == 4 || gDebugActorIndex >= D_8008FD8C) {
+    if (D_800C35EA[0] == 1 || D_800D154C->drawType == 4 || gDebugActorIndex >= D_8008FD8C) {
         return;
     }
     animation = &((GameAC030Playback *)D_800D154C->extension)->animation;
@@ -506,7 +506,7 @@ void func_1507F640(void) {
     if (D_800D154C->disable_jump == 255) {
         D_800D154C->disable_jump = 0;
     }
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     D_800D154C->speedPercent = 0;
     D_800D154C->moveAngle = D_800D154C->facingAngle;
     D_800D154C->unk100 &= 0xFE;

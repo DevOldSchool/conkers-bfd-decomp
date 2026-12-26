@@ -68,14 +68,14 @@ void func_15075498(void) {
     if ((value &= 0x7F) != 0x7F) {
         D_800D154C->wantedAnimation = value;
     }
-    D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 & ~0x143E);
+    D_800D154C->movementControl = (s32) (D_800D154C->movementControl & ~0x143E);
     if (D_800D1890 == 0xFA) {
-        D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 | 0x22);
+        D_800D154C->movementControl = (s32) (D_800D154C->movementControl | 0x22);
     } else if (D_800D1890 == 0xFB) {
-        D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 | 4);
+        D_800D154C->movementControl = (s32) (D_800D154C->movementControl | 4);
     }
     if (D_800D1893 & 0x80) {
-        D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 | 0x10);
+        D_800D154C->movementControl = (s32) (D_800D154C->movementControl | 0x10);
     }
 }
 
@@ -83,12 +83,12 @@ void func_15075548(void) {
     D_800D154C->unk223 = 0;
     D_800D154C->unk21C = (s16) (D_800D1890 * 0x64);
     if (D_800D1892 != 0xFF) {
-        D_800D154C->unk44 = (f32) (u32) D_800D1892;
-        if (D_800D154C->unk44 == 1.0f) {
-            D_800D154C->unk44 = 0.5f;
+        D_800D154C->stickSpeed = (f32) (u32) D_800D1892;
+        if (D_800D154C->stickSpeed == 1.0f) {
+            D_800D154C->stickSpeed = 0.5f;
         }
         if ((D_800BE616 != 0) && (D_800D154C->id == 0x28) && (D_800D154C->extension->unk128 & 1)) {
-            D_800D154C->unk44 = (f32) (D_800D154C->unk44 * 1.4f);
+            D_800D154C->stickSpeed = (f32) (D_800D154C->stickSpeed * 1.4f);
         }
     }
     func_15075498();
@@ -134,9 +134,9 @@ void func_15075650(void) {
     D_800D154C->unk223 = 0;
     D_800D154C->unk21C = D_800D1890 * 100;
     if (D_800D1892 != 0xFF) {
-        D_800D154C->unk44 = D_800D1892;
-        if (D_800D154C->unk44 == 1.0f) {
-            D_800D154C->unk44 = 0.5f;
+        D_800D154C->stickSpeed = D_800D1892;
+        if (D_800D154C->stickSpeed == 1.0f) {
+            D_800D154C->stickSpeed = 0.5f;
         }
     }
     if (D_800D154C->pathPointIndex < D_800D154C->firstPathPoint) {
@@ -158,7 +158,7 @@ void func_15075884(void) {
     z = (f32) point[1].z - D_800D154C->z_position;
     distance = sqrtf(x * x + z * z);
     x = (f32) (u32) D_800D1891;
-    D_800D154C->unk44 = 2.0f * (distance / x);
+    D_800D154C->stickSpeed = 2.0f * (distance / x);
 }
 void func_15075938(void) {
     s32 position;
@@ -340,9 +340,9 @@ void func_1507602C(void) {
     temp_v1 = &D_800D2104[D_800D154C->spawnIndex][D_800D1891];
     temp_fv1 = (f32) temp_v1[1].x - D_800D154C->x_position;
     temp_fa0 = (f32) temp_v1[1].z - D_800D154C->z_position;
-    var_fa1 = 2.0f * (sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0)) / D_800D154C->unk44);
+    var_fa1 = 2.0f * (sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0)) / D_800D154C->stickSpeed);
     if (var_fa1 < 12.0f) {
-        D_800D154C->unk44 *= var_fa1 * 0.083333f;
+        D_800D154C->stickSpeed *= var_fa1 * 0.083333f;
         var_fa1 = 12.0f;
     }
     D_800D154C->unk21C = (s16) (u32) (var_fa1 * 100.0f);
@@ -381,11 +381,11 @@ void func_150762D4(void) {
                   (s32)D_800D154C->z_position, 0.45f, 0xFF, 0);
 }
 void func_15076340(void) {
-    if (D_800D154C->unk107 == 0) {
+    if (D_800D154C->hasHit == 0) {
         func_15075400((s32) D_800D1890);
     }
     if (D_800D1891 != 0) {
-        D_800D154C->unk107 = 0;
+        D_800D154C->hasHit = 0;
     }
 }
 void func_15076394(void) {
@@ -429,7 +429,7 @@ void func_15076500(void) {
 
 void func_1507652C(void) {
     if (D_800D1891 != 0) {
-        D_800CC3F5[D_800D154C->unk124 * 0x32C] = D_800D1890;
+        D_800CC3F5[D_800D154C->owner * 0x32C] = D_800D1890;
         return;
     }
     D_800D154C->immune = D_800D1890;
@@ -449,12 +449,12 @@ void func_15076608(void) {
 void func_15076624(void) {
     s32 mask = (D_800D1890 << 24) | (D_800D1891 << 16) | (D_800D1892 << 8) | D_800D1893;
 
-    D_800D154C->unkF8 |= mask;
+    D_800D154C->noShoveFlags |= mask;
 }
 void func_15076678(void) {
     s32 mask = (D_800D1890 << 24) | (D_800D1891 << 16) | (D_800D1892 << 8) | D_800D1893;
 
-    D_800D154C->unkF8 &= ~mask;
+    D_800D154C->noShoveFlags &= ~mask;
 }
 void func_150766D0(void) {
     f32 temp_fv0;
@@ -523,7 +523,7 @@ void func_150768DC(void) {
     current_index = D_800D154C - gActors;
     for (index = 0; index < 25; index++) {
         if ((gActors[index].interaction_state != 0) && (gActors[index].health != 0) &&
-            (gActors[index].unkF8 & 0x20) && (index != current_index) &&
+            (gActors[index].noShoveFlags & 0x20) && (index != current_index) &&
             ((D_800D1891 != 0) || (gActors[index].id != D_800D154C->id))) {
             if (fabsf(D_800D154C->y_position - gActors[index].y_position) > 50.0f) {
                 continue;
@@ -559,7 +559,7 @@ void func_15076B5C(void) {
     D_800D154C->unk222 = D_800D154C->unkA8 & 0x7F;
 }
 void func_15076B78(void) {
-    D_800D154C->unk5 = D_800D1890;
+    D_800D154C->drawType = D_800D1890;
 }
 
 void func_15076B94(void) {
@@ -626,7 +626,7 @@ void func_15076E50(void) {
     D_800D154C->gravity = 2.0f;
     D_800D154C->targetAngle = (u16) (func_150ADA20(&D_800D154C) % 65535U);
     D_800D154C->xz_velocity = (f32) ((func_150ADA20(&D_800D154C) % 20U) + 0xF);
-    D_800D154C->unk44 = (f32) D_800D154C->xz_velocity;
+    D_800D154C->stickSpeed = (f32) D_800D154C->xz_velocity;
     D_800D154C->unk223 = 7;
 }
 /* Call context: func_15060F28: unique active project prototype */
@@ -768,7 +768,7 @@ void func_150774B4(void) {
 
     temp_v1 = D_800D154C->goalPathNode;
     if ((D_800D154C->pathNode == temp_v1) || (temp_v1 == 0xFF)) {
-        D_800D154C->unk25C |= 0x800;
+        D_800D154C->taskAttributes |= 0x800;
         func_15075400((s32) D_800D1890);
     }
 }
@@ -799,14 +799,14 @@ void func_15077508(void) {
     if (D_800D1890 != 1) {
         if (D_800D154C->pathNode == D_800D154C->goalPathNode) {
             D_800D154C->goalPathDistance = 0;
-            D_800D154C->unk25C |= 0x800;
+            D_800D154C->taskAttributes |= 0x800;
             return;
         }
         if (D_800D154C->goalPathNode == 0xFF) {
             D_800D154C->goalPathDistance = 0;
         }
     }
-    D_800D154C->unk25C &= ~0x800;
+    D_800D154C->taskAttributes &= ~0x800;
     if (D_800D2108[D_800D154C->spawnIndex] - 1 > 0) {
         second_flag = 0;
         first_flag = 0;
@@ -862,7 +862,7 @@ void func_15077508(void) {
                 }
                 target = choice;
                 if (choice == 0xFF) {
-                    D_800D154C->unk25C |= 0x800;
+                    D_800D154C->taskAttributes |= 0x800;
                     target = D_800D154C->previousPathNode;
                 }
             } else {
@@ -956,7 +956,7 @@ void func_15077B80(void) {
     s32 mask;
 
     mask = (D_800D1890 << 8) + D_800D1891;
-    D_800D154C->unk25C |= mask;
+    D_800D154C->taskAttributes |= mask;
 }
 struct127 *func_1505F0AC(s32);
 
@@ -972,7 +972,7 @@ void func_15077BE4(void) {
 
     mask = (D_800D1890 << 8) + D_800D1891;
     mask = ~mask;
-    D_800D154C->unk25C &= mask;
+    D_800D154C->taskAttributes &= mask;
 }
 void func_15077C1C(void) {
     D_800D154C->sightRange = D_800D1890;
@@ -1250,7 +1250,7 @@ s32 func_15078A60(s32 arg0) {
         value = gActors[arg0].y_position;
         break;
     case 5:
-        value = gActors[arg0].unk44;
+        value = gActors[arg0].stickSpeed;
         break;
     case 6: {
         f32 dx;
@@ -1482,8 +1482,8 @@ void func_15079570(void) {
     f32 temp_fv1;
 
     temp_fv0 = func_1505A6F8(D_800D154C, &gActors[D_800D154C->unk222]);
-    D_800D154C->unk44 = (f32) D_800D154C->xz_velocity;
-    temp_fv1 = 2.0f * (temp_fv0 / D_800D154C->unk44);
+    D_800D154C->stickSpeed = (f32) D_800D154C->xz_velocity;
+    temp_fv1 = 2.0f * (temp_fv0 / D_800D154C->stickSpeed);
     D_800D154C->y_velocity = (f32) (D_800D154C->gravity * temp_fv1 * 0.5f);
     D_800D154C->y_velocity += 2.0f * ((*(f32 *) ((u8 *) &D_800CC2E8 + D_800D154C->unk222 * 0x32C) - D_800D154C->y_position) / temp_fv1);
 }
@@ -1712,7 +1712,7 @@ void func_15079FBC(void) {
     s16 speed;
 
     if ((gActors[0].parentIndexPlusOne == 0) ||
-        (gActors[0].unk44 < 5.0f)) {
+        (gActors[0].stickSpeed < 5.0f)) {
         D_800D154C->scriptKey = D_800D1891;
         D_800D154C->scriptCommand = (struct216 *)func_1507BB28(0, D_800D154C->scriptKey);
         D_800D154C->scriptCommand -= 1;
@@ -1720,9 +1720,9 @@ void func_15079FBC(void) {
     }
     D_800D154C->targetAngle = gActors[0].extension->wantedHeading;
     if (gActors[0].extension->chased != 0) {
-        speed = (s32)gActors[0].unk44;
+        speed = (s32)gActors[0].stickSpeed;
     } else {
-        speed = (s32)(gActors[0].unk44 * 0.7f);
+        speed = (s32)(gActors[0].stickSpeed * 0.7f);
     }
     if (speed < 17) {
         D_800D1893++;
@@ -1730,7 +1730,7 @@ void func_15079FBC(void) {
     }
     D_800D1892 = speed;
     func_15075F40();
-    D_800D154C->unkF4 |= 0x40;
+    D_800D154C->movementControl |= 0x40;
 }
 void func_1507A100(void) {
     s32 value;
@@ -1754,9 +1754,9 @@ void func_1507A164(void) {
             var_v0 = var_v1;
         }
     }
-    D_800D154C->unk44 = (f32) var_v0;
-    if (D_800D154C->unk44 == 1.0f) {
-        D_800D154C->unk44 = 0.5f;
+    D_800D154C->stickSpeed = (f32) var_v0;
+    if (D_800D154C->stickSpeed == 1.0f) {
+        D_800D154C->stickSpeed = 0.5f;
     }
 }
 void func_1507A210(void) {
@@ -2011,13 +2011,13 @@ void func_1507AD7C(void) {
     s32 mask;
 
     mask = func_1507A3E8();
-    D_800D154C->unkF4 |= mask;
+    D_800D154C->movementControl |= mask;
 }
 void func_1507ADAC(void) {
     s32 mask;
 
     mask = ~func_1507A3E8();
-    D_800D154C->unkF4 = (s32) (D_800D154C->unkF4 & mask);
+    D_800D154C->movementControl = (s32) (D_800D154C->movementControl & mask);
 }
 void func_1507ADE0(void) {
     s32 previous;

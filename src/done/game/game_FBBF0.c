@@ -75,32 +75,32 @@ void func_150CE740(struct127 *arg0) {
                 arg0->extension->attackCount++;
             }
         }
-        arg0->unk124 = 0;
+        arg0->owner = 0;
         if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->extension->computerControlled == 0))) {
             if (D_800BE616 != 0) {
                 D_800CC280 = gCameras[gDebugActorIndex].yaw * 182.04445f;
                 sp42 = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0) + D_800CC280;
-                arg0->unk44 = func_1505A5CC(D_800CC284);
+                arg0->stickSpeed = func_1505A5CC(D_800CC284);
             } else {
-                arg0->unk44 = gActors[arg0->unk124].unk44 * 1.75f;
-                sp42 = gActors[arg0->unk124].extension->wantedHeading;
+                arg0->stickSpeed = gActors[arg0->owner].stickSpeed * 1.75f;
+                sp42 = gActors[arg0->owner].extension->wantedHeading;
             }
             if (arg0->unk223 == 0xD) {
-                arg0->unk44 = 0.0f;
+                arg0->stickSpeed = 0.0f;
             }
             if (var_t0) {
-                if (arg0->unk44 < 5.0f) {
+                if (arg0->stickSpeed < 5.0f) {
                     sp42 = func_150ADA20();
-                    arg0->unk44 = (f32)(func_150ADA20() % 60U) + 20.0f;
+                    arg0->stickSpeed = (f32)(func_150ADA20() % 60U) + 20.0f;
                 }
                 arg0->targetAngle = ((func_150ADA20() % 10000U) + sp42) - 0x1388;
-                arg0->unk44 = (arg0->unk44 * 0.5f) + 22.0f;
+                arg0->stickSpeed = (arg0->stickSpeed * 0.5f) + 22.0f;
                 if (((((s32)(arg0->moveAngle - arg0->targetAngle) >> 8) - 0x50) & 0xFF) < 0x60) {
                     arg0->scriptCommand = 0;
                     arg0->scriptKey = 0x10;
                 }
-            } else if (arg0->unk44 < 5.0f) {
-                arg0->unk44 = 0.0f;
+            } else if (arg0->stickSpeed < 5.0f) {
+                arg0->stickSpeed = 0.0f;
                 if (arg0->scriptKey != 5) {
                     arg0->targetAngle = arg0->moveAngle;
                 }
@@ -130,18 +130,18 @@ void func_150CE740(struct127 *arg0) {
     if ((D_800BE616 == 0) || (gDebugActorIndex >= D_8008FD8C) || (arg0->extension->deathStage == 0)) {
         func_15052590(arg0);
     }
-    if ((gActors[0].extension->unk27 != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
-        gActors[0].extension->unk27 = 0;
+    if ((gActors[0].extension->jumpOnActor != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
+        gActors[0].extension->jumpOnActor = 0;
         gActors[0].disable_run = 0;
-        gActors[0].unk83 = 0;
+        gActors[0].counter5 = 0;
         gActors[0].immune = 0;
         arg0->scriptKey = 0x11;
     }
     if (D_800BE616 == 0) {
         if (arg0->scriptKey == D_800A0818[0][var_t0]) {
             func_15052F9C((u8 *)arg0, 156.0f, D_800A0818[2][var_t0], 4, 0, D_800A0818[1][var_t0], 0xFF, 0, 0, 0);
-        } else if ((D_800CC268 & 1) && (gActors[arg0->unk124].parentIndexPlusOne == 0) && (arg0->unk25C & 0x400)) {
-            arg0->unk124 = 0;
+        } else if ((D_800CC268 & 1) && (gActors[arg0->owner].parentIndexPlusOne == 0) && (arg0->taskAttributes & 0x400)) {
+            arg0->owner = 0;
             func_1505327C((u8 *)arg0, 50.0f, 3.0f, D_800A0818[0][var_t0], D_800A0818[2][var_t0]);
         }
     }

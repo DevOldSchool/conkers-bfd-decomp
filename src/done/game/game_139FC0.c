@@ -19,7 +19,7 @@ void func_1510CB10(s32 arg0) {
     f32 wave;
     s32 adjustment;
 
-    if (gCameras[arg0].unk5F0 & 1) {
+    if (gCameras[arg0].specialFlags & 1) {
         enabled = D_800D9EB8[arg0][0];
         step = gFrameTicks * 2;
         for (index = 0; index < 3; index++) {

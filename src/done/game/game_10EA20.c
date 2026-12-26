@@ -34,7 +34,7 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
     dy = arg2 - arg5;
     dz = arg3 - arg6;
     length = sqrtf(dx * dx + dy * dy + dz * dz);
-    ownerIndex = arg0 != 0 ? arg0->unk124 - 1 : -1;
+    ownerIndex = arg0 != 0 ? arg0->owner - 1 : -1;
     best = -1;
     actor = gActors;
     for (index = 0; index != 25; index++, actor++) {

@@ -261,7 +261,7 @@ void func_151D77C8(TimedEffect *arg0) {
     temp_v0 = &((Game204660Follow *)(arg0 + 1))->trail;
     if (*temp_v0 != 0) {
         temp_v1 = (*temp_v0)->data;
-        (*temp_v0)->unk_30 = 0;
+        (*temp_v0)->updateCallback2 = 0;
         (*temp_v0)->flags &= 0xFFFD;
         (*temp_v0)->flags |= 8;
         (*temp_v0)->flags |= 1;

@@ -76,7 +76,7 @@ void func_15017930(s32 level) {
         do {
             index++;
             entry = (struct178 *)((u8 *)gZones + offset);
-            if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
+            if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->subType == 2 || entry->subType == 0 || entry->subType == 6)) {
                 D_800D3274++;
             }
             // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->kindAndShape again after the D_800D3274 store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
@@ -98,7 +98,7 @@ void func_15017930(s32 level) {
                 do {
                     index++;
                     entry = (struct178 *)((u8 *)gZones + offset);
-                    if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
+                    if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->subType == 2 || entry->subType == 0 || entry->subType == 6)) {
                         *out = (struct178 *)(offset + (u32)gZones);
                         out++;
                     }

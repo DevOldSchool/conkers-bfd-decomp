@@ -124,7 +124,7 @@ void func_150ED578(struct127 *arg0) {
         if (D_800BE616 != 0) {
             var_v0 = arg0->playerIndex;
         } else {
-            var_v0 = arg0->unk124;
+            var_v0 = arg0->owner;
         }
         if ((D_800BE728[var_v0]->button & 0x10) != 0) {
             temp_v1 = &gActors[var_v0];
@@ -182,9 +182,9 @@ void func_150ED748(struct127 *arg0) {
         other = 0;
     }
     arg0->forcedHiddenViews = 0;
-    arg0->unk124 = 0;
+    arg0->owner = 0;
     hasPad = 0;
-    idx = arg0->unk124;
+    idx = arg0->owner;
     yaw = arg0->facingAngle;
     arg0->acceleration = 0x10;
     arg0->deceleration = 8;
@@ -279,7 +279,7 @@ void func_150ED748(struct127 *arg0) {
                 arg0->unk22B = 0;
             }
             arg0->targetAngle = arg0->facingAngle - arg0->unk22B * scale;
-            arg0->unkF4 |= 0x40;
+            arg0->movementControl |= 0x40;
             slot = idx;
             if ((D_800BE616) && (idx < 2) && (D_800E0BCE[idx])) {
                 slot = D_800E0BCE[idx];
@@ -293,7 +293,7 @@ void func_150ED748(struct127 *arg0) {
             speed = 0.0f;
             arg0->disable_run--;
         }
-        arg0->unk44 = gControllerPads[idx].stick_y * speed;
+        arg0->stickSpeed = gControllerPads[idx].stick_y * speed;
         actor->extension->availableAction = flags;
         actor->extension->currentAction = flags;
     } else if (gDebugActorIndex < D_8008FD8C) {
@@ -316,11 +316,11 @@ void func_150ED748(struct127 *arg0) {
     if (arg0->scriptKey == 0xD) {
         func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
     } else if ((!D_800BE616) && (D_800CC268 & 1)) {
-        if ((!gActors[arg0->unk124].parentIndexPlusOne) && (!gActors[arg0->unk124].extension->currentAction) && (arg0->unk25C & 0x400)) {
-            if ((gActors[arg0->unk124].unk44 > 15.0f) && (gActors[arg0->unk124].y_velocity > 10.0f)) {
+        if ((!gActors[arg0->owner].parentIndexPlusOne) && (!gActors[arg0->owner].extension->currentAction) && (arg0->taskAttributes & 0x400)) {
+            if ((gActors[arg0->owner].stickSpeed > 15.0f) && (gActors[arg0->owner].y_velocity > 10.0f)) {
                 func_1505327C(arg0, 68.0f, 4.0f, 0xD, 5);
-            } else if ((!gActors[arg0->unk124].disable_run) && (gActors[arg0->unk124].heightAboveGround > 70.0f) && (!gActors[arg0->unk124].stunned) &&
-                       (func_1505A6F8(&gActors[arg0->unk124], arg0) < 100.0f)) {
+            } else if ((!gActors[arg0->owner].disable_run) && (gActors[arg0->owner].heightAboveGround > 70.0f) && (!gActors[arg0->owner].stunned) &&
+                       (func_1505A6F8(&gActors[arg0->owner], arg0) < 100.0f)) {
                 func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
             }
         }
@@ -338,7 +338,7 @@ void func_150ED748(struct127 *arg0) {
             f32 gain = 1.0f;
             s16 delta;
 
-            turn = arg0->unk44;
+            turn = arg0->stickSpeed;
             drive = arg0->xz_velocity;
             delta = (s16)(arg0->facingAngle - yaw) / 70;
             if (fabsf(turn) > 4.0f) {
@@ -354,9 +354,9 @@ void func_150ED748(struct127 *arg0) {
     if ((arg0->id == 0x77) || (arg0->id == 0x28)) {
         s32 braking;
 
-        if ((arg0->xz_velocity > 5.0f) && (arg0->unk44 <= 0.0f)) {
+        if ((arg0->xz_velocity > 5.0f) && (arg0->stickSpeed <= 0.0f)) {
             braking = 1;
-        } else if ((arg0->xz_velocity < -5.0f) && (arg0->unk44 >= 0.0f)) {
+        } else if ((arg0->xz_velocity < -5.0f) && (arg0->stickSpeed >= 0.0f)) {
             braking = 1;
         } else {
             braking = 0;
@@ -449,7 +449,7 @@ void func_150ED748(struct127 *arg0) {
                 f32 weight;
 
                 if (i != other) {
-                    if (!D_800BE616 && !(gActors[i].unkF8 & 0x40)) {
+                    if (!D_800BE616 && !(gActors[i].noShoveFlags & 0x40)) {
                         continue;
                     }
                     weight = func_150ED1D0(func_150ED234(arg0, &gActors[i]), arg0->extension->turretYaw);
@@ -519,8 +519,8 @@ void func_150ED748(struct127 *arg0) {
             struct126 *state;
 
             cam = &gCameras[camera - 1];
-            state = cam->unk3D4;
-            if (cam->unk3D4->firstPersonView) {
+            state = cam->actorExtension;
+            if (cam->actorExtension->firstPersonView) {
                 f32 pitch;
                 f32 turn;
                 s32 snap = 1;
@@ -613,7 +613,7 @@ void func_150EEC84(struct127 *arg0) {
     u8 *temp_v1;
     struct108 *temp_s0;
     s32 var_a1;
-    arg0->unk5 = 3;
+    arg0->drawType = 3;
     arg0->collisionRadius = 0;
     arg0->immune = 0xFF;
     arg0->unk_328 = 0;
@@ -637,9 +637,9 @@ void func_150EEC84(struct127 *arg0) {
 void func_151045E0(s32, s32, s32);
 
 void func_150EEDA8(struct127 *arg0) {
-    if (arg0->unk5 != 3) {
+    if (arg0->drawType != 3) {
         func_151045E0((s32)arg0, 0xF, 0x437A0000);
-        arg0->unk5 = 3;
+        arg0->drawType = 3;
         arg0->collisionRadius = 0;
         arg0->immune = 0xFF;
     }

@@ -65,34 +65,34 @@ void func_15128CB0(struct108 *camera) {
             command = func_1512D604((u8 *)camera);
             switch (command->type) {
             case 5:
-                camera->unk23E = camera->unk3D4->currentAction;
-                if (camera->unk23E == 0) {
+                camera->actorContext = camera->actorExtension->currentAction;
+                if (camera->actorContext == 0) {
                     func_151239CC(camera, CAMERA_SLOT_AIM);
-                    camera->unk3D4->unk198 = 0;
-                    camera->unk3D4->firstPersonView = 0;
+                    camera->actorExtension->aimState = 0;
+                    camera->actorExtension->firstPersonView = 0;
                     camera->sideHitsClear = 1;
                     camera->clearDepthFrames = 2;
-                    camera->unk3D4->unk198 = 0;
-                    camera->unk73C = 0;
+                    camera->actorExtension->aimState = 0;
+                    camera->aiming = 0;
                     func_15127EB8(camera);
                     D_80089524[camera->viewIndex] = 0;
                     D_80089534[camera->viewIndex] = 0;
                 } else {
-                    D_80089524[camera->viewIndex] = camera->unk3D4->firstPersonView;
-                    D_80089534[camera->viewIndex] = camera->unk3D4->unk198;
+                    D_80089524[camera->viewIndex] = camera->actorExtension->firstPersonView;
+                    D_80089534[camera->viewIndex] = camera->actorExtension->aimState;
                 }
                 func_1512D6F0(camera);
-                if (camera->unk_84C != 0) {
+                if (camera->aimOnTarget != 0) {
                     func_151C9ED4(camera);
-                    camera->unk_84C = 0;
+                    camera->aimOnTarget = 0;
                 }
                 D_800DC010[command->data.index] = gCameras[camera->viewIndex];
                 func_15123934(camera, 0x40000, 0, 0, CAMERA_SLOT_CUTSCENE);
-                camera->unk5F0 |= 4;
+                camera->specialFlags |= 4;
                 camera->returnYaw = -1.0f;
                 break;
             case 6:
-                camera->unk23E = camera->unk3D4->currentAction;
+                camera->actorContext = camera->actorExtension->currentAction;
                 if (D_80089520 != 0) {
                     D_80089520--;
                 } else if (camera->movementMode == 0x40000) {
@@ -113,7 +113,7 @@ void func_15128CB0(struct108 *camera) {
                         gCameras[camera->viewIndex] = D_800DC010[command->data.index];
                         camera->controller = D_800BE728[camera->viewIndex];
                         camera->pressedButtons = gControllerPressed[camera->viewIndex];
-                        camera->unk23E = camera->unk3D4->currentAction;
+                        camera->actorContext = camera->actorExtension->currentAction;
                         camera->snapUpdates = 1;
                         func_1512E8E0(camera);
                         if (D_80089534[camera->viewIndex] != 0) {
@@ -121,27 +121,27 @@ void func_15128CB0(struct108 *camera) {
                             camera->controller->button |= 0x10;
                             angle = camera->unk_774;
                         } else if (D_80089524[camera->viewIndex] != 0) {
-                            if ((camera->unk23E == 0xC && camera->actor->animationId.uh != 0x76) ||
-                                camera->unk23E == 0x1B || (camera->controller->button & 0x10)) {
+                            if ((camera->actorContext == 0xC && camera->actor->animationId.uh != 0x76) ||
+                                camera->actorContext == 0x1B || (camera->controller->button & 0x10)) {
                                 camera->pressedButtons |= 0x10;
                                 camera->controller->button |= 0x10;
-                                camera->unk3D4->firstPersonView = D_80089524[camera->viewIndex];
-                                func_151C9BA0(camera, camera->unk23E);
+                                camera->actorExtension->firstPersonView = D_80089524[camera->viewIndex];
+                                func_151C9BA0(camera, camera->actorContext);
                                 angle = camera->unk_774;
                             } else {
-                                camera->unk3D4->unk198 = 0;
-                                camera->unk73C = 0;
+                                camera->actorExtension->aimState = 0;
+                                camera->aiming = 0;
                                 D_80089524[camera->viewIndex] = 0;
                                 D_80089534[camera->viewIndex] = 0;
                                 func_15127EB8(camera);
                             }
                         } else {
-                            camera->unk3D4->unk198 = 0;
-                            camera->unk73C = 0;
+                            camera->actorExtension->aimState = 0;
+                            camera->aiming = 0;
                             func_15127EB8(camera);
                         }
                         func_15126138((u8 *)camera);
-                        if (camera->unk5F0 & 2) {
+                        if (camera->specialFlags & 2) {
                             angle = camera->actor->yaw - 180.0f;
                         }
                         camera->yaw = angle;
@@ -156,7 +156,7 @@ void func_15128CB0(struct108 *camera) {
                         func_151287E0(camera, NULL, NULL);
                         func_151283B8(camera);
                         func_15126138((u8 *)camera);
-                        camera->unk5F0 |= 4;
+                        camera->specialFlags |= 4;
                         camera->focusFollowFraction = 0.0f;
                         camera->focusFollowFractionVelocity = 0.0f;
                         camera->holdUntilActorMoves = 1;
@@ -273,7 +273,7 @@ void func_15128CB0(struct108 *camera) {
                 }
             } break;
             case 1:
-                camera->zoneSubtype = command->data.point->unk_17;
+                camera->zoneSubtype = command->data.point->subType;
                 camera->unk_718 = command->data.point->unk_18.w;
                 camera->unk_71C = command->data.point->unk_1C.w;
                 camera->unk_704 = command->data.point->unk_20;

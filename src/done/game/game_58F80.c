@@ -30,22 +30,22 @@ Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 arg2) 
     for (index = 0; index != 25; index++, actor++) {
         gLastActivity = (index & 0xFFFFFF) | 0x01000000;
         active = actor->interaction_state;
-        if (active == 0 || actor->unk5 == 3 || actor->unk5 == 5) continue;
-        if (actor->unk5 == 2) {
+        if (active == 0 || actor->drawType == 3 || actor->drawType == 5) continue;
+        if (actor->drawType == 2) {
             if (mode != 2) continue;
         } else if (actor->id == 0xFF) continue;
         if (mode == 6) {
-            if (actor->unk5 != 7) continue;
+            if (actor->drawType != 7) continue;
         } else if (mode == 0) {
             if (!((actor->groundMaterial >> 9) & 1)) continue;
         } else if (mode == 1) {
-            if (actor->unk5 == 7 || actor->unk5 == 1) continue;
-            if (actor->unk5 == 0 && func_1506196C(actor, arg2) < 0xFF) continue;
-        } else if (mode == 2 && actor->unk5 != 2) {
-            if (actor->unk5 == 7 || (actor->unk5 != 0 && actor->unk5 != 1)) continue;
-            if (actor->unk5 == 0 && func_1506196C(actor, arg2) == 0xFF) continue;
+            if (actor->drawType == 7 || actor->drawType == 1) continue;
+            if (actor->drawType == 0 && func_1506196C(actor, arg2) < 0xFF) continue;
+        } else if (mode == 2 && actor->drawType != 2) {
+            if (actor->drawType == 7 || (actor->drawType != 0 && actor->drawType != 1)) continue;
+            if (actor->drawType == 0 && func_1506196C(actor, arg2) == 0xFF) continue;
         }
-        if (actor->unk5 == 2) {
+        if (actor->drawType == 2) {
             commands = func_1502C408(commands, index);
         } else {
             commands = (Game58F80Command *)func_1502C974((s32)commands, index, arg2, mode, 0);
@@ -77,7 +77,7 @@ void func_1502EAFC(struct127 *);
 void func_1502BD84(struct127 *arg0, s32 arg1) {
     s32 type;
 
-    type = arg0->unk5;
+    type = arg0->drawType;
     arg0->jointMatrices = 0;
     if (type == 5) {
         func_1502DF38(arg1, 1);
@@ -113,7 +113,7 @@ void func_1502BD84(struct127 *arg0, s32 arg1) {
     if (arg0->unk_A4 != 0) {
         func_1502EAFC(arg0);
     }
-    if (arg0->unkF8 & 0x4000) {
+    if (arg0->noShoveFlags & 0x4000) {
         func_150A4B04(arg0);
     }
     if (arg0->morphBlend == 0) {
@@ -216,9 +216,9 @@ void func_1502C1A4(void) {
         if (flag != 0) {
             flag = actor->id;
             needed = 0;
-            if (actor->unk5 != 3 && flag != 0xFF &&
-                actor->unk123 == 0 && (actor->unk_66 & 0x10) != 0x10 &&
-                actor->unk_160 != 0 && actor->parentIndexPlusOne == 0 &&
+            if (actor->drawType != 3 && flag != 0xFF &&
+                actor->unk123 == 0 && (actor->drawFlags & 0x10) != 0x10 &&
+                actor->shadowSize != 0 && actor->parentIndexPlusOne == 0 &&
                 (D_800C3638 == 0 || D_800C3656[0] != 0 || func_150229E4(actor) != 0) &&
                 (actor->unk88 == 0 || actor->rootOffsetY >= -150)) {
                 index = 0;
@@ -372,7 +372,7 @@ void actor_update_distance_representation(s32 arg0, s16 arg1, s32 arg2) {
 
     actor = (struct127 *)((u32)gActors + arg0 * 0x32C);
     view = gCameras + arg1;
-    if (actor->representationOverride == 0 && actor->unk5 != 7) {
+    if (actor->representationOverride == 0 && actor->drawType != 7) {
         ranges[0] = 500.0f;
         ranges[1] = 730.0f;
         ranges[2] = 1500.0f;
@@ -580,7 +580,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
     }
     enabled = 1;
     fogMode = D_800B0DF0->fogEnd;
-    kind = actor->unk_66 & 0xC;
+    kind = actor->drawFlags & 0xC;
     if (kind == 0xC) {
         { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x20000; }
         { Game58F80Command *g = dl++; g->first = 0xD9BFFFFF; g->second = 0; }
@@ -917,7 +917,7 @@ void func_1502DB84(f32 *arg0, s32 arg1) {
         func_150A81D0((s32 *)&D_800C3E88, (s32)arg0, (struct Game58F80Anim *)gActors[arg1].animation, D_800C4BE0[model], size,
                       &commands[0].opcode, (s32)remap, height);
     }
-    gActors[arg1].unk7C = D_8008857C;
+    gActors[arg1].modAngle = D_8008857C;
     if (D_80088558 != 0) {
         f32 phase;
 
@@ -979,7 +979,7 @@ void func_1502DF38(s32 arg0, s32 arg1) {
         actor->y_scale = 0.1f;
         actor->targetYScale = 0.1f;
     }
-    visible = ((actor->unk_66 & 0x20) == 0x20) ? 0 : 1;
+    visible = ((actor->drawFlags & 0x20) == 0x20) ? 0 : 1;
     if (actor->extension != NULL && actor->extension->firstPersonView != 0) {
         visible = 0;
     }
@@ -1116,7 +1116,7 @@ void func_1502E4C4(s32 arg0) {
     bit = 1;
     actor = &gActors[arg0];
     type = actor->id;
-    if (actor->unk5 == 7) {
+    if (actor->drawType == 7) {
         actor->hiddenViews &= ~0xF;
         return;
     }
@@ -1166,7 +1166,7 @@ void func_1502E4C4(s32 arg0) {
         view = &D_800BE628[i];
         viewport = &D_800D9C10[i * 0x40];
         failed = 0;
-        if (gCameras[i].unk3D4->firstPersonView != 0) {
+        if (gCameras[i].actorExtension->firstPersonView != 0) {
             reach = 100000;
         } else {
             reach = range;
@@ -1181,7 +1181,7 @@ void func_1502E4C4(s32 arg0) {
             if (max < dist) {
                 max = dist;
             }
-            if ((actor->unk_66 & 0x80) != 0x80 && dist <= base && D_800C35EA[0] != 1) {
+            if ((actor->drawFlags & 0x80) != 0x80 && dist <= base && D_800C35EA[0] != 1) {
                 failed = 1;
             }
         }
@@ -1198,7 +1198,7 @@ void func_1502E4C4(s32 arg0) {
                 func_1506160C(actor, 9, 0, 0, i);
                 state = -1;
             }
-            if ((actor->unkF8 & 0x800000) && state != 8 && D_800C35EA[0] != 1) {
+            if ((actor->noShoveFlags & 0x800000) && state != 8 && D_800C35EA[0] != 1) {
                 if (func_1503F904(actor, i, prev) != 0) {
                     failed = 1;
                 }
@@ -1630,8 +1630,8 @@ void func_1502F948(struct127 *arg0) {
     s32 temp_v1;
     f32 (*temp_v0)[4][4];
 
-    if ((arg0->unkF8 & 0x4000) == 0 ||
-        arg0->unk_264 == NULL ||
+    if ((arg0->noShoveFlags & 0x4000) == 0 ||
+        arg0->hitVertices == NULL ||
         arg0->jointMatrices == NULL) {
         return;
     }

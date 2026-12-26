@@ -394,9 +394,9 @@ s32 func_150D3A68(Game100810Trail *arg0) {
             sub = (link->effects[1] != NULL) ? &link->effects[1]->effect : NULL;
             oldMode = link->active;
             if (control->unk_84 != 0) {
-                if (actor->unk44 > 6.0f) {
+                if (actor->stickSpeed > 6.0f) {
                     link->active = 0;
-                } else if (actor->unk44 > 3.0f) {
+                } else if (actor->stickSpeed > 3.0f) {
                     link->active = 1;
                 } else {
                     link->active = 2;
@@ -465,7 +465,7 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
         } else {
             volume = 0.0f;
         }
-    } else if (gCameras->unk5F0 & 4) {
+    } else if (gCameras->specialFlags & 4) {
         volume = 0.0f;
     } else {
         volume = 128.0f;

@@ -191,7 +191,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return 1;
     case 17:
         if (arg2->value == 0) {
-            return gZones[arg0].unk_17;
+            return gZones[arg0].subType;
         }
         if (arg2->value == 1) {
             return gZones[arg0].unk_18.w;

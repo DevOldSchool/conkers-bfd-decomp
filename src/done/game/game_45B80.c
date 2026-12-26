@@ -511,7 +511,7 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
     }
     arg0 = func_15035FE8(func_1502BAD0(func_1501A490(func_15186794(func_151674F8(func_151674F8((s32)arg0, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
     { Gfx *command = arg0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
-    if (sp2C->unk5F0 & 1) {
+    if (sp2C->specialFlags & 1) {
         arg0 = (Gfx *)func_15018F08((s32)func_151135C4((Gfx *)func_15018E88((s32)arg0, view), 0, view), view);
     } else {
         arg0 = (Gfx *)func_15018E88((s32)func_151135C4((Gfx *)func_15018F08((s32)arg0, view), 0, view), view);

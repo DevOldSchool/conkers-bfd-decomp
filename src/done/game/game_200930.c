@@ -837,9 +837,9 @@ void func_151D5148(struct127 *arg0) {
     s16 temp_v1;
 
     extension = arg0->extension;
-    temp_v1 = extension->unk24;
+    temp_v1 = extension->gunBeforeReload;
     if (temp_v1 > 0) {
-        extension->unk24 = (s16) (temp_v1 - 1);
+        extension->gunBeforeReload = (s16) (temp_v1 - 1);
         extension = arg0->extension;
     }
     extension->attackCount = (s16)(extension->attackCount + 1);
@@ -849,7 +849,7 @@ void func_151450B4(void *, void *, void *);
 void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
                    void *arg5, void *arg6, void **arg7, void **arg8, void *arg9) {
     if (((struct127 *)arg0)->jointMatrices != 0 && ((struct127 *)arg0)->extension != 0 &&
-        (((struct127 *)arg0)->extension->unk198 == 2 || ((struct127 *)arg0)->extension->computerControlled != 0)) {
+        (((struct127 *)arg0)->extension->aimState == 2 || ((struct127 *)arg0)->extension->computerControlled != 0)) {
         Vec3f *base;
         Vec3f first;
         Vec3f second;
@@ -1167,7 +1167,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
         if (actor->interaction_state == 0) {
             continue;
         }
-        if (actor->unk5 == 3) {
+        if (actor->drawType == 3) {
             continue;
         }
         if (gLevel != LEVEL_W2_WARBOSS && actor->id == 0xFF) {
@@ -1176,7 +1176,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
         if (actor == arg2) {
             continue;
         }
-        if (!(actor->unkF8 & 0x40)) {
+        if (!(actor->noShoveFlags & 0x40)) {
             continue;
         }
         if (arg3 != -1 && D_80086C90[arg3](actor, arg2, arg4) == 0) {

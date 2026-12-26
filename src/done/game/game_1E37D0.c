@@ -472,7 +472,7 @@ void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         if (current == arg1->subject.address) {
             u16 *flags = &arg0->flags;
 
-            arg0->unk_30 = 0;
+            arg0->updateCallback2 = 0;
             *flags |= 8;
         }
     } else if (arg2 == 0x2D) {
@@ -489,34 +489,34 @@ void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 typedef struct Game1E37D0ParticleSpawn {
-    s32 code;
-    s32 zero4;
-    s16 texture;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
     s16 lifetime;
-    s32 zeroC;
-    s32 zero10;
+    s32 frame;
+    s32 frameSpeed;
     u8 colors[8];
-    u8 alpha;
-    u8 kind;
-    s16 width;
-    s16 height;
+    u8 intensity;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 duration;
     f32 scale;
-    f32 sizeX;
-    f32 sizeY;
+    f32 halfWidth;
+    f32 halfHeight;
     f32 position[3];
+    f32 offset[3];
     f32 velocity[3];
-    f32 acceleration[3];
-    f32 zero54;
+    f32 gravity;
     u32 flags;
-    s32 field5C;
+    s32 visibility;
     s8 mode0;
     s8 mode1;
-    s8 negative0;
-    s8 negative1;
-    s8 negative2;
-    s8 zero65;
-    u8 unk_66;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    s8 callbackSet;
+    u8 viewMask;
     u8 pad67[9];
 } Game1E37D0ParticleSpawn;
 
@@ -527,14 +527,14 @@ void func_151B7144(struct127 *arg0, u8 arg1, s32 arg2) {
     s32 secondFlag;
     s32 firstFlag;
 
-    spawn.kind = 0x29;
-    spawn.texture = 0xE03;
-    spawn.code = 0x200005;
-    spawn.zero4 = 0;
-    spawn.zeroC = 0;
-    spawn.zero10 = 0;
-    spawn.width = 0x12;
-    spawn.height = 0xE;
+    spawn.texture = 0x29;
+    spawn.modes = 0xE03;
+    spawn.geometrySet = 0x200005;
+    spawn.geometryClear = 0;
+    spawn.frame = 0;
+    spawn.frameSpeed = 0;
+    spawn.fadeTime = 0x12;
+    spawn.fadeRate = 0xE;
     if (func_150ADA20() & 1) {
         firstFlag = 0x40;
     } else {
@@ -548,10 +548,10 @@ void func_151B7144(struct127 *arg0, u8 arg1, s32 arg2) {
     spawn.flags = secondFlag | 1 | firstFlag | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x10000;
     spawn.mode0 = 3;
     spawn.mode1 = 3;
-    spawn.negative0 = -1;
-    spawn.negative1 = -1;
-    spawn.negative2 = -1;
-    spawn.zero65 = 0;
+    spawn.updateCallback = -1;
+    spawn.expiredCallback = -1;
+    spawn.drawCallback = -1;
+    spawn.callbackSet = 0;
     spawn.duration = 0x28;
     spawn.colors[0] = 0xDD;
     spawn.colors[1] = 0xD3;
@@ -560,21 +560,21 @@ void func_151B7144(struct127 *arg0, u8 arg1, s32 arg2) {
     spawn.colors[4] = 0x57;
     spawn.colors[5] = 0x55;
     spawn.colors[6] = 0x5A;
-    spawn.alpha = 0xFF;
-    spawn.zero54 = 0.0f;
+    spawn.intensity = 0xFF;
+    spawn.gravity = 0.0f;
     spawn.scale = 1.056747f;
     spawn.position[0] = arg0->x_position;
     spawn.position[1] = arg0->y_position;
     spawn.position[2] = arg0->z_position;
+    spawn.offset[0] = 0.0f;
+    spawn.offset[1] = 0.0f;
+    spawn.offset[2] = 0.0f;
+    spawn.colors[7] = (func_150ADA20() % 56U) + 0xC8;
+    spawn.lifetime = (func_150ADA20() % 10U) + 0x1E;
+    spawn.halfWidth = spawn.halfHeight = (func_150ADA68() * 50.0f) + 89.0f;
     spawn.velocity[0] = 0.0f;
     spawn.velocity[1] = 0.0f;
     spawn.velocity[2] = 0.0f;
-    spawn.colors[7] = (func_150ADA20() % 56U) + 0xC8;
-    spawn.lifetime = (func_150ADA20() % 10U) + 0x1E;
-    spawn.sizeX = spawn.sizeY = (func_150ADA68() * 50.0f) + 89.0f;
-    spawn.acceleration[0] = 0.0f;
-    spawn.acceleration[1] = 0.0f;
-    spawn.acceleration[2] = 0.0f;
     func_15130280(&spawn, 1, 0, 0, arg1, arg2);
 }
 
@@ -619,9 +619,9 @@ extern Game1E37D0RingCallback D_8008FB90[];
 
 typedef struct Game1E37D0RingConfig {
     Vec3f position;
-    s16 lifetime, count;
-    s32 flags;
-    s8 mode, kind;
+    s16 lifetime, flags;
+    s32 callbackSet;
+    s8 updateCallback3, capacity;
 } Game1E37D0RingConfig;
 
 Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 arg4) {
@@ -638,12 +638,12 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
     initial.linked = 0;
     initial.data = 0;
     initial.selector = arg1;
-    config.kind = 0x14;
+    config.capacity = 0x14;
     config.position = gVectorZero;
     config.lifetime = 0x12C;
-    config.count = 0x14;
-    config.flags = 0x10;
-    config.mode = 2;
+    config.flags = 0x14;
+    config.callbackSet = 0x10;
+    config.updateCallback3 = 2;
     result = func_15147A80(&config, (void *)(arg2 + 0x10), 0x14, 0, 0xE, 0xE,
                            0, 0, 0, arg3, arg4);
     if (result != 0) {
@@ -662,13 +662,13 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
             return 0;
         }
         choices = D_800AA460;
-        packet.kind = choices.values[func_150ADA20() & 3];
-        packet.texture = 0x1303;
-        packet.code = 0x200005;
-        packet.zero4 = 0;
+        packet.texture = choices.values[func_150ADA20() & 3];
+        packet.modes = 0x1303;
+        packet.geometrySet = 0x200005;
+        packet.geometryClear = 0;
         packet.lifetime = 0x12C;
-        packet.zeroC = 0;
-        packet.zero10 = 0;
+        packet.frame = 0;
+        packet.frameSpeed = 0;
         packet.colors[0] = 0xFF;
         packet.colors[1] = 0xFF;
         packet.colors[2] = 0xFF;
@@ -677,28 +677,28 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
         packet.colors[5] = 0xFF;
         packet.colors[6] = 0xFF;
         packet.colors[7] = 0xFF;
-        packet.alpha = 0xFF;
+        packet.intensity = 0xFF;
         size = func_150ADA68();
-        packet.sizeX = packet.sizeY = size * 800.0f + 1700.0f;
+        packet.halfWidth = packet.halfHeight = size * 800.0f + 1700.0f;
         *(Vec3f *)packet.position = config.position;
+        *(Vec3f *)packet.offset = gVectorZero;
         *(Vec3f *)packet.velocity = gVectorZero;
-        *(Vec3f *)packet.acceleration = gVectorZero;
-        packet.width = 1;
-        packet.height = 0xFF;
+        packet.fadeTime = 1;
+        packet.fadeRate = 0xFF;
         packet.duration = 1;
-        packet.zero54 = 0.0f;
+        packet.gravity = 0.0f;
         packet.scale = 1.0f;
         firstFlag = (func_150ADA20() & 1) ? 0x40 : 0;
         secondFlag = (func_150ADA20() & 1) ? 0x80 : 0;
         packet.flags = secondFlag | firstFlag | 0x8000 | 0x4000 | 0x40000;
         packet.mode0 = 6;
         packet.mode1 = 5;
-        packet.negative0 = -1;
-        packet.negative1 = -1;
-        packet.negative2 = -1;
-        packet.zero65 = 0;
-        packet.field5C = 0;
-        packet.unk_66 = 0xFF;
+        packet.updateCallback = -1;
+        packet.expiredCallback = -1;
+        packet.drawCallback = -1;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.viewMask = 0xFF;
         state->linked = func_15130280(&packet, 1, 0, 0, arg3, arg4);
     }
     return result;

@@ -57,7 +57,7 @@ void func_150F34F4(struct127 *owner) {
 
     floor = 0.0f;
     owner->unkAB = 1;
-    owner->unk80 = 1;
+    owner->counter2 = 1;
     owner->unk222 = 0;
     D_800CC288 = gControllerPressed[0];
     D_800CC284 = D_800BE728[0];
@@ -67,7 +67,7 @@ void func_150F34F4(struct127 *owner) {
         D_800CC284->button = 0;
         D_800CC288 = 0;
     }
-    owner->unkF8 |= 0x40;
+    owner->noShoveFlags |= 0x40;
     owner->fallStartY = owner->y_position;
     if (owner->unk103 != 0) {
         owner->unk103--;
@@ -86,7 +86,7 @@ void func_150F34F4(struct127 *owner) {
             rider->scriptKey = 0x21;
             rider->scriptCommand = 0;
             rider->stunned = 0;
-            rider->unkF8 &= ~0x400;
+            rider->noShoveFlags &= ~0x400;
             owner->carriedActor = 0;
         }
     } else if (owner->unk102 == 0) {
@@ -101,7 +101,7 @@ void func_150F34F4(struct127 *owner) {
         if (magnitude > 1.0f) {
             owner->targetAngle = angle;
         }
-        owner->unk44 = magnitude * 0.35f;
+        owner->stickSpeed = magnitude * 0.35f;
         owner->scriptKey = 7;
         owner->scriptCommand = 0;
         if ((D_800CC288 & 0xC000) || (owner->heightAboveGround > 100.0f)) {
@@ -260,10 +260,10 @@ void func_150F34F4(struct127 *owner) {
                 }
             }
             if (owner->carriedActor != 0) {
-                if (owner->unk25C & 2) {
+                if (owner->taskAttributes & 2) {
                     s32 slot;
 
-                    owner->unk25C &= ~2;
+                    owner->taskAttributes &= ~2;
                     slot = owner->carriedActor - 100;
                     rider = &gActors[slot];
                     rider->carrierActor = 0;
@@ -271,7 +271,7 @@ void func_150F34F4(struct127 *owner) {
                     rider->scriptKey = 0x21;
                     rider->scriptCommand = 0;
                     rider->stunned = 0;
-                    rider->unkF8 &= ~0x400;
+                    rider->noShoveFlags &= ~0x400;
                     owner->carriedActor = 0;
                     owner->y_velocity = 0.0f;
                     D_800D1580 = 0x76;
@@ -327,7 +327,7 @@ void func_150F34F4(struct127 *owner) {
             owner->y_velocity = owner->pitch * -0.35f;
         }
         if (owner->unk86 != 0) {
-            owner->unk83 = 0;
+            owner->counter5 = 0;
             if ((fabsf(pitch) > 8.0f) || (owner->target_speed > 7.0f)) {
                 animSpeed = 1.0f;
             } else {

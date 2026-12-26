@@ -398,7 +398,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                 D_800D2104[actor->spawnIndex][1].x = D_800D239C;
                 D_800D2104[actor->spawnIndex][1].y = D_800D23A0;
                 D_800D2104[actor->spawnIndex][1].z = D_800D23A4;
-                actor->unk44 = arg1;
+                actor->stickSpeed = arg1;
                 if (D_800D2390 == 1) {
                     actor->y_velocity = 75.0f;
                 } else if (D_800D2390 == 2) {
@@ -733,7 +733,7 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     // RULE-EXCEPTION: reuse, arg0 holds the own actor's address after the entry index is consumed (0x1508844C addu $a0,$t4,$t8 builds it in arg0's register); a separate actor pointer scores 20, reusing arg1 190, i 145
     arg0 = (s32)((u8 *)gActors + entry->actor * 0x32C);
     group = entry->group;
-    self = ((struct127 *)arg0)->unk124 - 1;
+    self = ((struct127 *)arg0)->owner - 1;
     // RULE-EXCEPTION: reuse, x and z hold the own actor's position here and each candidate's in the loop (0x15088450/0x150884C8 lwc1 $fv1 and 0x15088454/0x150884CC lwc1 $fa0 share registers); separate candidate locals change the frame to 0x28 and score 2373
     x = ((struct127 *)arg0)->x_position;
     z = ((struct127 *)arg0)->z_position;

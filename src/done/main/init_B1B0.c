@@ -438,7 +438,7 @@ void func_8000E40C(s32, s32);
 s32 func_8000B830(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flag;
 
-    flag = gCameras->unk5F0 & 1;
+    flag = gCameras->specialFlags & 1;
     if (flag != 0 && arg0 == 0) {
         arg0 = 1;
         func_8000E40C(0x10, 0x3E8);
@@ -867,7 +867,7 @@ s32 func_8000C934(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flag;
 
     result.output[0] = 0;
-    flag = gCameras->unk5F0 & 1;
+    flag = gCameras->specialFlags & 1;
     if (flag != 0) {
         maximum = 0x7FFF;
     } else {
@@ -892,7 +892,7 @@ s32 func_8000CA18(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 value;
 
     if (gLevel == LEVEL_W1_U_BEND) {
-        if (gCameras->unk5F0 & 1) {
+        if (gCameras->specialFlags & 1) {
             value = 0;
         } else {
             func_800114D0(0x898, 0x42A, -0x640, 0x5DC0,

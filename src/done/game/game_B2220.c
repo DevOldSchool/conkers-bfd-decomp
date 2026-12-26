@@ -228,10 +228,10 @@ void func_15085430(struct127 *actor, s32 arg1, s32 arg2) {
             func_1505D6F0((u8 *)actor, actor - gActors);
         }
         if (actor->extension->currentAction == 0 && actor->extension->grenadeThrowStage != 4 && actor->extension->grenadeThrowStage != 7) {
-            actor->unk83 = 0;
+            actor->counter5 = 0;
         }
     } else {
-        actor->unk83 = 0;
+        actor->counter5 = 0;
     }
     if (actor->camera != NULL) {
         func_15005818(actor->camera, actor, &spawn);

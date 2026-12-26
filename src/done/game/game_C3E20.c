@@ -64,7 +64,7 @@ s32 func_15096A68(s32 arg0) {
         camera_push_command(actor, 7, packet);
         if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
             actor->actor->opacity = 0;
-            actor->actor->unk25C |= 0x200;
+            actor->actor->taskAttributes |= 0x200;
         }
         D_800D2E30[arg0] = ((GameC3E20Command *)&D_800D2DC0)[arg0].duration;
         ((GameC3E20Command *)&D_800D2DC0)[arg0].state = 2;
@@ -85,7 +85,7 @@ s32 func_15096A68(s32 arg0) {
             }
             D_800D2DB4 = 0;
             if (!(((GameC3E20Command *)&D_800D2DC0)[arg0].flags & 1)) {
-                actor->actor->unk25C &= ~0x200;
+                actor->actor->taskAttributes &= ~0x200;
                 actor->actor->opacity = 0xFF;
             }
             ((GameC3E20Command *)&D_800D2DC0)[arg0].timer = 0;
@@ -156,13 +156,13 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         return 1;
     case 6:
         if (arg2[2] != 0) {
-            actor->unk84 |= arg2[3];
+            actor->availableModes |= arg2[3];
         } else {
-            actor->unk84 &= ~arg2[3];
+            actor->availableModes &= ~arg2[3];
         }
         return 1;
     case 8:
-        if (actor->unk3D4->deathStage == 0) {
+        if (actor->actorExtension->deathStage == 0) {
             actor->targetDistance = arg2[2];
             actor->defaultHeight = arg2[3];
             actor->targetHeight = arg2[3];
@@ -193,13 +193,13 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         D_800C365C[0] = 0;
         camera_push_command(actor, 5, 0);
         camera_push_command(actor, 7, packet);
-        gActors[0].unk25C |= 0x200;
+        gActors[0].taskAttributes |= 0x200;
     }
         break;
     case 11:
         camera_push_command(actor, 6, 0);
         D_800D2DB4 = 0;
-        gActors[0].unk25C &= ~0x200;
+        gActors[0].taskAttributes &= ~0x200;
         break;
     case 14:
         actor->focus.x = arg2[2];

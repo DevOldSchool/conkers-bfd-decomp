@@ -984,7 +984,7 @@ void func_151D13E0(TimedEffect *arg0) {
     temp_v0 = (Game1FC830ParticlePacket *)(arg0 + 1);
     if (temp_v0->trail != 0) {
         temp_v1 = temp_v0->trail->data;
-        temp_v0->trail->unk_30 = 0;
+        temp_v0->trail->updateCallback2 = 0;
         temp_v0->trail->flags &= 0xFFFD;
         temp_v0->trail->flags |= 8;
         temp_v0->trail->flags |= 1;

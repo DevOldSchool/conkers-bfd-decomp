@@ -40,7 +40,7 @@ void func_15036310(s32, s32, s32, s32);
 
 void func_150345E4(s32 arg0) {
     if (gActors[arg0].jointMatrices != 0) {
-        if (gActors[arg0].interaction_state == 1 || gActors[arg0].unk5 == 7) {
+        if (gActors[arg0].interaction_state == 1 || gActors[arg0].drawType == 7) {
             func_1503453C(arg0);
         }
         if (gActors[arg0].interaction_state == 0x22) {

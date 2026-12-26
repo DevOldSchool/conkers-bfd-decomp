@@ -23,16 +23,16 @@ void func_150597FC();
 void func_15052590(struct127 *owner) {
     s32 flags;
 
-    flags = owner->unk25C;
+    flags = owner->taskAttributes;
     if (flags & 0x80) {
-        owner->unk25C = flags & ~0x80;
+        owner->taskAttributes = flags & ~0x80;
         func_150AFC68(gDebugActorIndex, 3, 0x3FC, 6, 0xFF, 0);
         func_150AFC68(gDebugActorIndex, 2, 0x3FC, 6, 0xFF, 0);
     }
     if ((D_800C35EA[0] != 1) || ((D_800C3654[0] != 0) && (func_150229E4(owner) == 0))) {
         func_15053750(owner);
         func_1504BB88(owner);
-        owner->unk80 = 0xA;
+        owner->counter2 = 0xA;
         if (owner->stunned == 0) {
             func_15056B08((u8 *)owner);
         } else if (owner->carrierActor == 0) {

@@ -212,7 +212,7 @@ ScreenEffect *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u
 void func_15155564(ScreenEffect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
-    temp_v0 = D_8008AD04[arg0->unk_2A];
+    temp_v0 = D_8008AD04[arg0->eventCallback];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
@@ -250,7 +250,7 @@ s32 func_151555AC(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
                 i = arg3;
                 found = 0;
                 while (i > 0 && found == 0) {
-                    if (object->unk_2A == arg2[i - 1]) {
+                    if (object->eventCallback == arg2[i - 1]) {
                         found = 1;
                     } else {
                         i--;

@@ -27,11 +27,11 @@ void func_1504CA60(struct127 *arg0) {
     if (arg0->heightAboveGround > 30.0f) {
         horizontal = 80.0f;
     }
-    if (arg0->unk81 != 0) {
+    if (arg0->counter3 != 0) {
         horizontal = 80.0f;
         vertical -= 30.0f;
         if ((arg0->heightAboveGround < 5.0f) && (arg0->y_velocity < 0.0f)) {
-            arg0->unk81 = 0;
+            arg0->counter3 = 0;
             arg0->y_velocity = 45.0f;
         }
     } else if (arg0->heightAboveGround < 20.0f) {
@@ -41,7 +41,7 @@ void func_1504CA60(struct127 *arg0) {
     }
     func_15058EA4(arg0, vertical, 3.8f, vertical, -3.5f, 80.0f,
                   -horizontal);
-    arg0->unk80 = 1;
+    arg0->counter2 = 1;
 }
 typedef struct Game79F10ActorState {
     f32 unk_0;
@@ -67,7 +67,7 @@ typedef struct Game79F10ActorState {
     s8 unk_30;
     u8 unk_31;
     u16 unk_32;
-    u16 unk_34;
+    u16 wantedHeading;
     u8 unk_36;
     u8 pad37[0x1];
     s32 unk_38;
@@ -352,7 +352,7 @@ void func_1504CB98(struct127 *arg0) {
         }
     }
     if (arg0->extension->currentAction != 0x1B) {
-        if (((arg0->extension->unk198 == 0) || (arg0->extension->currentAction == 3)) && (arg0->extension->currentAction != 0x12) &&
+        if (((arg0->extension->aimState == 0) || (arg0->extension->currentAction == 3)) && (arg0->extension->currentAction != 0x12) &&
             (arg0->extension->currentAction != 2) && (arg0->extension->currentAction != 0x13) && (arg0->extension->currentAction != 0xA) &&
             (arg0->extension->currentAction != 0x34)) {
             s32 mode;
@@ -361,7 +361,7 @@ void func_1504CB98(struct127 *arg0) {
             D_800CC2BC |= 0x10;
             heading = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0);
             speed = func_1505A5CC(D_800CC284);
-            if (arg0->extension->unk4E == 2) {
+            if (arg0->extension->transport == 2) {
                 s16 turn;
                 f32 lift;
 
@@ -379,7 +379,7 @@ void func_1504CB98(struct127 *arg0) {
                     turn /= 3;
                     arg0->disable_jump = 6;
                     lift -= 60.0f;
-                } else if ((arg0->heightAboveGround > 100.0f) || (arg0->unk83 != 0)) {
+                } else if ((arg0->heightAboveGround > 100.0f) || (arg0->counter5 != 0)) {
                     turn /= 2;
                 }
                 speed = 135.0f + lift;
@@ -394,7 +394,7 @@ void func_1504CB98(struct127 *arg0) {
                     heading = arg0->moveAngle - D_800CC280;
                 }
             }
-            if (arg0->extension->unk4E == 0x81) {
+            if (arg0->extension->transport == 0x81) {
                 s16 turn;
                 u16 base;
                 u16 high;
@@ -561,7 +561,7 @@ void func_1504CB98(struct127 *arg0) {
             }
         }
     }
-    if (!(arg0->extension->unk4E & 0xF) && (arg0->health != 0) && (arg0->stunned == 0) && (arg0->heightAboveGround == 0.0f) &&
+    if (!(arg0->extension->transport & 0xF) && (arg0->health != 0) && (arg0->stunned == 0) && (arg0->heightAboveGround == 0.0f) &&
         ((D_800BE616 != 0) || ((arg0->extension->currentAction == 9) && (arg0->extension->matrix_physics == 0)) ||
          (arg0->extension->currentAction == 0x16) || (arg0->extension->currentAction == 0x3B)) &&
         ((arg0->extension->actionStage == 2) || (arg0->extension->actionStage == 0))) {
@@ -578,7 +578,7 @@ void func_1504CB98(struct127 *arg0) {
         }
         if (D_800CC284->button & mask) {
             direction = D_800CC284->button & mask;
-            if ((arg0->extension->firstPersonView == 0) && (arg0->extension->unk198 == 0)) {
+            if ((arg0->extension->firstPersonView == 0) && (arg0->extension->aimState == 0)) {
                 if (D_800CC284->stick_y > 5) {
                     direction |= 8;
                 } else if (D_800CC284->stick_y < -5) {
@@ -616,7 +616,7 @@ void func_1504CB98(struct127 *arg0) {
     }
     if (((Game79F10ActorState *)arg0->extension)->unk_23 > 0) {
         arg0->disable_run = 0;
-        arg0->unk83 = 0;
+        arg0->counter5 = 0;
         speed = 18.0f;
         heading = arg0->moveAngle - D_800CC280;
         D_800CC284->stick_x = 0;
@@ -656,16 +656,16 @@ void func_1504CB98(struct127 *arg0) {
     if (arg0->stunned == 0) {
         if (arg0->extension->computerControlled != 0) {
             heading = arg0->targetAngle;
-            speed = arg0->unk44;
+            speed = arg0->stickSpeed;
         }
         if (speed > 0.0f) {
             arg0->extension->wantedHeading = heading + D_800CC280;
             if (((Game79F10ActorState *)arg0->extension)->unk_32 & 2) {
-                if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0x2000) & 0xC000)) {
-                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34;
+                if (!((((Game79F10ActorState *)arg0->extension)->wantedHeading - arg0->extension->wantedHeading + 0x2000) & 0xC000)) {
+                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->wantedHeading;
                 }
-                if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0xA000) & 0xC000)) {
-                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34 + 0x8000;
+                if (!((((Game79F10ActorState *)arg0->extension)->wantedHeading - arg0->extension->wantedHeading + 0xA000) & 0xC000)) {
+                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->wantedHeading + 0x8000;
                 }
                 heading = arg0->extension->wantedHeading - D_800CC280;
             }
@@ -710,14 +710,14 @@ void func_1504CB98(struct127 *arg0) {
             heading += D_800CC280;
         }
         D_800CC27E = heading;
-        arg0->unk44 = speed;
+        arg0->stickSpeed = speed;
         if (arg0->speedPercent != 0) {
             speed *= (u32) arg0->speedPercent * 0.01f;
         }
         if (arg0->carriedActor >= 100) {
             speed *= 0.8f;
         }
-        if ((arg0->disable_run != 0) || (arg0->unk81 > 120)) {
+        if ((arg0->disable_run != 0) || (arg0->counter3 > 120)) {
             speed = 0.0f;
         }
         func_1504BC38(arg0);
@@ -729,7 +729,7 @@ void func_1504CB98(struct127 *arg0) {
             }
         } else if ((arg0->extension->currentAction == 2) || (arg0->extension->currentAction == 0x13) || (arg0->extension->currentAction == 0xA) ||
                    (arg0->extension->currentAction == 0x34)) {
-            if (arg0->extension->unk198 != 0) {
+            if (arg0->extension->aimState != 0) {
                 f32 roll;
                 s8 bank;
                 roll = -((Game79F10ActorState *)arg0->extension)->unk_170;
@@ -750,9 +750,9 @@ void func_1504CB98(struct127 *arg0) {
 
                 change = (s16) (heading - prevHeading);
                 if ((arg0->heightAboveGround < 20.0f) && (arg0->xz_velocity < 1.5f)) {
-                    limit = arg0->unk44 * 0.3f;
+                    limit = arg0->stickSpeed * 0.3f;
                 } else {
-                    limit = arg0->unk44 * 1.75f;
+                    limit = arg0->stickSpeed * 1.75f;
                     leanChange = change * 0.00390625f * 5.0f;
                     maxLean = fabsf(leanChange);
                     if (maxLean > 50.0f) {
@@ -769,7 +769,7 @@ void func_1504CB98(struct127 *arg0) {
                     }
                 }
             }
-            if (((arg0->carriedActor != 0) && (gActors[D_800D154C->carriedActor - 100].id != 0x57)) || (arg0->extension->unk198 != 0) ||
+            if (((arg0->carriedActor != 0) && (gActors[D_800D154C->carriedActor - 100].id != 0x57)) || (arg0->extension->aimState != 0) ||
                 (D_800CC284->button & 0x2000)) {
                 limit = 0.0f;
             }
@@ -791,8 +791,8 @@ void func_1504CB98(struct127 *arg0) {
                     arg0->pitch = arg0->xz_velocity * 1.5f;
                 }
                 arg0->speedPercent = 0x3C;
-                arg0->unk80 = 1;
-                arg0->unk83 = 0xFF;
+                arg0->counter2 = 1;
+                arg0->counter5 = 0xFF;
             }
             limit *= 0.6f;
             divisor = 12.0f;
@@ -826,7 +826,7 @@ void func_1504CB98(struct127 *arg0) {
                     step = (64.0f - arg0->xz_velocity) * 0.25f;
                     if (arg0->extension->jumpStage >= 3) {
                         step++;
-                    } else if (arg0->unk81 > 0) {
+                    } else if (arg0->counter3 > 0) {
                         step = (51.0f - arg0->xz_velocity) / 13.0f;
                         if (arg0->y_velocity < -10.0f) {
                             step = 0;
@@ -841,7 +841,7 @@ void func_1504CB98(struct127 *arg0) {
                 if (arg0->unk102 != 0) {
                     step = 5;
                 } else if ((slope > 80) && !arg0->in_water && (((Game79F10ActorState *)arg0->extension)->unk_46 <= 0) && (((Game79F10ActorState *)arg0->extension)->unk_8 <= 0)) {
-                    if ((arg0->extension->unk4E & 0xF) == 1) {
+                    if ((arg0->extension->transport & 0xF) == 1) {
                         if (arg0->xz_velocity > 7.0f) {
                             step = 0;
                             arg0->xz_velocity -= 3.5f;
@@ -852,8 +852,8 @@ void func_1504CB98(struct127 *arg0) {
                         if (arg0->xz_velocity > 3.0f) {
                             step = 12;
                             arg0->xz_velocity = 0.0f;
-                            if ((arg0->unk83 >= 5) && (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3)) {
-                                arg0->unk83 = 4;
+                            if ((arg0->counter5 >= 5) && (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3)) {
+                                arg0->counter5 = 4;
                             }
                         }
                     } else {
@@ -918,19 +918,19 @@ void func_1504CB98(struct127 *arg0) {
         if (arg0->extension->strafeUpdates == 0) {
             slope = func_150599C8(arg0, turnMode, heading);
         }
-        if ((slope > 90) && (arg0->xz_velocity > 12.0f) && (arg0->in_water == 0) && (arg0->unk81 == 0)) {
+        if ((slope > 90) && (arg0->xz_velocity > 12.0f) && (arg0->in_water == 0) && (arg0->counter3 == 0)) {
             speed = 0.0f;
         }
         if (arg0->moveAngle == arg0->facingAngle) {
-            arg0->unk80 = 0;
+            arg0->counter2 = 0;
         }
         accel = 0.0f;
-        if ((arg0->extension->unk4E & 0xF) == 1) {
+        if ((arg0->extension->transport & 0xF) == 1) {
             if (((Game79F10ActorState *)arg0->extension)->unk_4F != 0) {
                 accel = 0.27f;
             } else {
                 accel = 0.8f;
-                if (arg0->extension->unk4E == 0x81) {
+                if (arg0->extension->transport == 0x81) {
                     accel = 0.2f;
                 }
             }
@@ -973,11 +973,11 @@ void func_1504CB98(struct127 *arg0) {
             func_1506045C(arg0, D_800CC284->button, D_800CC288, arg0->heightAboveGround, 0);
             arg0->unk_54 = 0.0f;
             arg0->disable_run = 0;
-            arg0->unk83 = 0;
+            arg0->counter5 = 0;
             if (((arg0->animationId.uh == 0xF1) || (arg0->animationId.uh == 0xF6)) && (arg0->heightAboveGround == 0.0f)) {
                 arg0->y_velocity = 0.0f;
                 arg0->gravity = 0.0f;
-                arg0->unkF8 |= 0x01008000;
+                arg0->noShoveFlags |= 0x01008000;
             }
             if (!(arg0->unk10B & 1) && (arg0->xz_velocity < 2.0f) && (arg0->stunned < 210) && (arg0->heightAboveGround < 10.0f) && (arg0->y_velocity < 0.5f)) {
                 arg0->stunned = 1;
@@ -1049,7 +1049,7 @@ void func_1504CB98(struct127 *arg0) {
                     if (&D_800CC280) {
                     }
                     heading += D_800CC280;
-                    arg0->unk80 = 1;
+                    arg0->counter2 = 1;
                     func_150599C8(arg0, 6, heading);
                     func_1505A184(heading, speed, 0.0f, &moveX, &moveZ, &moveY);
                     arg0->extraVelocity2X += (moveX - arg0->extraVelocity2X) * 0.1f;
@@ -1075,7 +1075,7 @@ void func_1504CB98(struct127 *arg0) {
         arg0->xz_velocity *= 0.95f;
         arg0->y_velocity = 0.0f;
         arg0->gravity = 0.0f;
-        arg0->unk81 = 1;
+        arg0->counter3 = 1;
         if ((arg0->camera != NULL) && (arg0->camera->movementMode == 0x100)) {
             stickY = 0.0f;
             stickX = 0;
@@ -1133,8 +1133,8 @@ void func_1504CB98(struct127 *arg0) {
         arg0->unk_54 = 0.0f;
         arg0->disable_run = 0xFF;
         arg0->gravity = 0.0f;
-        arg0->unk81 = 1;
-        arg0->unk80 = 1;
+        arg0->counter3 = 1;
+        arg0->counter2 = 1;
         arg0->moveAngle = (s32) (point->yaw * 182.04445f) - 0x4000;
         arg0->y_velocity = climb * 0.14f;
         if (arg0->extension->climbFromTop != 0) {
@@ -1200,11 +1200,11 @@ void func_1504CB98(struct127 *arg0) {
                     }
                     offsetX = (2.0f * gActors[D_800CC26C].collisionRadius) - offsetX;
                     arg0->unk_54 *= 0.6f;
-                    arg0->xz_velocity = gActors[D_800CC26C].unk44;
-                    if (gActors[D_800CC26C].unk44 < gActors[D_800CC26C].xz_velocity) {
+                    arg0->xz_velocity = gActors[D_800CC26C].stickSpeed;
+                    if (gActors[D_800CC26C].stickSpeed < gActors[D_800CC26C].xz_velocity) {
                         offsetZ = gActors[D_800CC26C].xz_velocity;
                     } else {
-                        offsetZ = gActors[D_800CC26C].unk44;
+                        offsetZ = gActors[D_800CC26C].stickSpeed;
                     }
                     ((Game79F10ActorState *)arg0->extension)->unk_3C = (32.0f - offsetZ) * 0.125f;
                     if (gActors[D_800CC26C].id == 0x34) {
@@ -1234,9 +1234,9 @@ void func_1504CB98(struct127 *arg0) {
                         gActors[D_800CC26C].moveAngle = arg0->moveAngle;
                     }
                     gActors[D_800CC26C].unk87 = 1;
-                    offsetX = arg0->unk44 * push;
+                    offsetX = arg0->stickSpeed * push;
                     if (gActors[D_800CC26C].id == 0x25) {
-                        offsetX = arg0->unk44 * 0.6f;
+                        offsetX = arg0->stickSpeed * 0.6f;
                         arg0->xz_velocity += 2.0f;
                         gain = 1.0f;
                         ((Game79F10ActorState *)arg0->extension)->unk_3C += 3;
@@ -1259,21 +1259,21 @@ void func_1504CB98(struct127 *arg0) {
     func_1502178C(arg0, 0, -1);
     startX = arg0->x_position;
     startZ = arg0->z_position;
-    if (!(arg0->unkF8 & 0x8000)) {
+    if (!(arg0->noShoveFlags & 0x8000)) {
         f32 ground;
         f32 margin;
 
         func_15055E50(arg0, arg0->zoneSetId);
-        if (arg0->unkF4 & 0x100000) {
+        if (arg0->movementControl & 0x100000) {
             ceiling = 30000.0f;
         } else {
             ceiling = arg0->old_y_position;
         }
-        if ((arg0->waterY != -10000.0f) || !(arg0->unkF8 & 2) ||
+        if ((arg0->waterY != -10000.0f) || !(arg0->noShoveFlags & 2) ||
             (func_150A3FC4(arg0->x_position, arg0->z_position, arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
             func_1510E8BC((s32) &arg0->groundTriangle, (s32) arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
                           (s32) &arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, (s32) arg0, -10000.0f,
-                          arg0->y_position, arg0->unkF8 & 0x04000000);
+                          arg0->y_position, arg0->noShoveFlags & 0x04000000);
             if (arg0->waterY < arg0->minWaterY) {
                 arg0->waterY = arg0->minWaterY;
             }
@@ -1283,13 +1283,13 @@ void func_1504CB98(struct127 *arg0) {
         } else {
             margin = 15.0f;
         }
-        if ((arg0->unkF8 & 4) && (arg0->extension->noCollisionTicks <= 0) && (arg0->extension->unk6B == 0) && (arg0->unk137 == 0) &&
+        if ((arg0->noShoveFlags & 4) && (arg0->extension->noCollisionTicks <= 0) && (arg0->extension->unk6B == 0) && (arg0->unk137 == 0) &&
             (arg0->parentIndexPlusOne == 0) && ((arg0->extension->computerControlled == 0) || (arg0->x_position != arg0->old_x_position) ||
                                     (arg0->y_position != arg0->old_y_position) || (arg0->z_position != arg0->old_z_position))) {
-            if (arg0->unkF8 & 0x08000000) {
+            if (arg0->noShoveFlags & 0x08000000) {
                 D_800CBDD3 = 1;
             }
-            if (arg0->extension->unk4E == 2) {
+            if (arg0->extension->transport == 2) {
                 D_800CBDD4 = 1;
             }
             func_15044380(arg0->old_x_position, arg0->old_y_position, arg0->old_z_position, arg0, 1, 1);
@@ -1304,19 +1304,19 @@ void func_1504CB98(struct127 *arg0) {
             u16 turn;
             u16 deflect;
 
-            arg0->unkF4 |= 0x10000;
-            if ((arg0->waterY != -10000.0f) || (ground != -10000.0f) || !(arg0->unkF8 & 2) ||
+            arg0->movementControl |= 0x10000;
+            if ((arg0->waterY != -10000.0f) || (ground != -10000.0f) || !(arg0->noShoveFlags & 2) ||
                 (func_150A3FC4(arg0->x_position, arg0->z_position, arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
                 func_1510E8BC((s32) &arg0->groundTriangle, (s32) arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
                               (s32) &arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, (s32) arg0, -10000.0f,
-                              arg0->y_position, arg0->unkF8 & 0x04000000);
+                              arg0->y_position, arg0->noShoveFlags & 0x04000000);
                 if (arg0->waterY < arg0->minWaterY) {
                     arg0->waterY = arg0->minWaterY;
                 }
             }
             angle = func_1505A630(arg0->x_position - startX, startZ - arg0->z_position, 0);
             difference = arg0->moveAngle - angle;
-            if (arg0->extension->unk4E == 2) {
+            if (arg0->extension->transport == 2) {
                 if ((difference > 0x1E00) && (difference < 0xE200)) {
                     turn = arg0->moveAngle - angle - 0x8000;
                     if (turn & 0x8000) {
@@ -1325,7 +1325,7 @@ void func_1504CB98(struct127 *arg0) {
                         deflect = (turn >> 2) + 0x2800;
                     }
                     arg0->moveAngle = angle - deflect;
-                    if (arg0->extension->unk44 <= 0) {
+                    if (arg0->extension->cameraJolt <= 0) {
                         if ((arg0->health == 1) || ((difference > 0x5E00) && (difference < 0xA200))) {
                             arg0->health = 0;
                             func_150D5A6C(arg0, 0xFF, 1);
@@ -1337,7 +1337,7 @@ void func_1504CB98(struct127 *arg0) {
                             }
                             arg0->health -= 1;
                         }
-                        arg0->extension->unk44 = 0x14;
+                        arg0->extension->cameraJolt = 0x14;
                         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
                         // shows no test here, but it saves difference to 0x58(sp) before the calls above (0x150501D8,
                         // 0x1505021C) and never reads it back, so some later use was deleted. Its wording is a guess
@@ -1366,9 +1366,9 @@ void func_1504CB98(struct127 *arg0) {
                     if (arg0->xz_velocity > 14.0f) {
                         arg0->xz_velocity = 14.0f;
                     }
-                    if (!arg0->extension->unk4E && (arg0->extension->actionStage == 0)) {
+                    if (!arg0->extension->transport && (arg0->extension->actionStage == 0)) {
                         animation = 0x7A;
-                        if ((arg0->unk81 == 0) && (arg0->unk83 == 0)) {
+                        if ((arg0->counter3 == 0) && (arg0->counter5 == 0)) {
                             arg0->yaw = (angle - 0x4000) * 0.005493164f;
                         }
                     }
@@ -1381,7 +1381,7 @@ void func_1504CB98(struct127 *arg0) {
         }
         arg0->groundY = ground;
         ((Game79F10ActorState *)arg0->extension)->unk_4F = 0;
-        if ((arg0->extension->unk4E & 0xF) == 1) {
+        if ((arg0->extension->transport & 0xF) == 1) {
             if (arg0->gravity < 1.0f) {
                 arg0->gravity = 5.0f;
             }
@@ -1389,7 +1389,7 @@ void func_1504CB98(struct127 *arg0) {
                 ((Game79F10ActorState *)arg0->extension)->unk_4F = 1;
                 margin = 0.0f;
             }
-        } else if (arg0->extension->unk4E == 2) {
+        } else if (arg0->extension->transport == 2) {
             if (ground == -10000.0f) {
                 arg0->health = 0;
                 func_150D5A6C(arg0, 0xFF, 1);
@@ -1413,7 +1413,7 @@ void func_1504CB98(struct127 *arg0) {
         if ((arg0->y_position < (ground + margin)) && (arg0->y_velocity < 0.0f) && ((margin > 20.0f) || (arg0->heightAboveGround == 0.0f))) {
             arg0->y_position = ground - 1.0f;
         }
-        if ((arg0->extension->unk4E == 2) || (arg0->extension->matrix_physics != 0)) {
+        if ((arg0->extension->transport == 2) || (arg0->extension->matrix_physics != 0)) {
             func_1505B5F8(arg0, arg0->groundY);
         } else {
             func_1505A9AC(arg0, arg0->groundY);
@@ -1439,7 +1439,7 @@ void func_1504CB98(struct127 *arg0) {
                 rate = climb * 0.025f;
                 arg0->fallStartY = arg0->y_position;
                 if (arg0->extension->climbFromTop != 0) {
-                    arg0->unk83 = 0xFF;
+                    arg0->counter5 = 0xFF;
                     arg0->disable_run = 0xC;
                     rate = 1.0f;
                     arg0->unk100 |= 0x20;
@@ -1495,24 +1495,24 @@ void func_1504CB98(struct127 *arg0) {
             }
         }
     }
-    if ((arg0->heightAboveGround == 0.0f) && (arg0->extension->unk4E != 2) && (arg0->health != 0) && ((arg0->groundMaterial & 0x1F) == 0xE)) {
+    if ((arg0->heightAboveGround == 0.0f) && (arg0->extension->transport != 2) && (arg0->health != 0) && ((arg0->groundMaterial & 0x1F) == 0xE)) {
         func_1505D024(arg0, 1, arg0->facingAngle, -1);
         arg0->unk10B |= 0x80;
     }
     if ((arg0->groundY < -9000.0f) && (arg0->y_velocity < -120.0f)) {
-        arg0->extension->unk36 += D_800BE9A0;
-        if (arg0->extension->unk36 > 35) {
+        arg0->extension->overEdge += D_800BE9A0;
+        if (arg0->extension->overEdge > 35) {
             func_1506D538();
         }
     } else {
-        arg0->extension->unk36 = 0;
+        arg0->extension->overEdge = 0;
     }
     func_15051558(arg0, startX, startZ, heading);
-    if (!arg0->extension->unk4E) {
+    if (!arg0->extension->transport) {
         if ((arg0->heightAboveGround > 5.0f) && (arg0->unk137 == 0) && (arg0->disable_run == 0) && (arg0->extension->currentAction == 0) &&
             (((Game79F10ActorState *)arg0->extension)->unk_17 == 0) && (arg0->stunned == 0) && (((Game79F10ActorState *)arg0->extension)->unk_46 == 0) && (arg0->in_water == 0) &&
             (arg0->carriedActor == 0) && (arg0->groundY != -10000.0f) && (arg0->health != 0) && (((Game79F10ActorState *)arg0->extension)->unk_8 == 0) &&
-            (arg0->extension->unk4E == 0) && (arg0->unk_110 == 0) && ((arg0->fallStartY - arg0->y_position) < 450.0f)) {
+            (arg0->extension->transport == 0) && (arg0->unk_110 == 0) && ((arg0->fallStartY - arg0->y_position) < 450.0f)) {
             s16 ledgeAngle;
             s32 ledge;
             f32 ledgeY;
@@ -1537,13 +1537,13 @@ void func_1504CB98(struct127 *arg0) {
                 arg0->extension->jumpGraceUpdates = 0;
                 arg0->disable_run = 0xFF;
                 arg0->unk137 = 1;
-                arg0->unk81 = 1;
+                arg0->counter3 = 1;
                 arg0->xz_velocity = 0.0f;
                 arg0->y_velocity = 0.0f;
                 arg0->gravity = 0.0f;
                 arg0->fallStartY = arg0->y_position;
                 func_1505E650(arg0, 0x42, 1.0f, 1.0f, 0.0f, 0.0f, 0);
-                arg0->extension->unk44 = 0xC;
+                arg0->extension->cameraJolt = 0xC;
             }
         }
         if ((arg0->y_velocity < 5.0f) && (arg0->waterY != -10000.0f) && (arg0->y_position < (arg0->waterY - 60.0f)) && (arg0->in_water != 1)) {
@@ -1584,7 +1584,7 @@ void func_1504CB98(struct127 *arg0) {
             }
             arg0->stunned = 0;
             arg0->target_speed = 0.0f;
-            arg0->unk81 = 0;
+            arg0->counter3 = 0;
             arg0->unkA9 = 0;
             if ((((Game79F10ActorState *)arg0->extension)->unk_95 == 0) && (arg0->health != 0)) {
                 func_1506B100(0xD1, 2.0f, splash);
@@ -1606,19 +1606,19 @@ void func_1504CB98(struct127 *arg0) {
         func_1505C7D8(arg0, gDebugActorIndex);
     }
     if (arg0->groundedUpdates > 8) {
-        arg0->unk80 = 1;
+        arg0->counter2 = 1;
     }
-    if (arg0->unk83 != 0) {
-        if (arg0->unk83 != 0xFF) {
-            if (D_800BE9A0 >= arg0->unk83) {
-                arg0->unk83 = 0;
+    if (arg0->counter5 != 0) {
+        if (arg0->counter5 != 0xFF) {
+            if (D_800BE9A0 >= arg0->counter5) {
+                arg0->counter5 = 0;
             } else {
-                arg0->unk83 -= D_800BE9A0;
+                arg0->counter5 -= D_800BE9A0;
             }
         }
         if ((arg0->animationId.uh == 0x36) || (arg0->animationId.uh == 0x19D)) {
             if ((arg0->xz_velocity > 8.0f) && (arg0->disable_run == 0)) {
-                arg0->unk83 = 0;
+                arg0->counter5 = 0;
                 speed = arg0->xz_velocity;
             }
         }
@@ -1638,8 +1638,8 @@ void func_1504CB98(struct127 *arg0) {
     if ((arg0->unk100 & 1) && (arg0->extension->currentAction == 0) && (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
         (arg0->in_water == 0) && (arg0->stunned == 0) && (D_800CC2B1 == 0) && ((arg0->disable_run == 0) || (arg0->animationId.uh == 0x279)) &&
         (((Game79F10ActorState *)arg0->extension)->unk_8 <= 0) && (arg0->heightAboveGround == 0.0f) && (D_800CC284->button & 0x2000)) {
-        arg0->unk81 = 0;
-        arg0->unk83 = 0;
+        arg0->counter3 = 0;
+        arg0->counter5 = 0;
         arg0->unk100 &= 0xFE;
         arg0->moveAngle = arg0->facingAngle;
     }
@@ -1655,7 +1655,7 @@ void func_1504CB98(struct127 *arg0) {
         }
         arg0->extension->jumpStage = 0;
         func_1505E650(arg0, 0xCF, 1.0f, 2.0f, 0.0f, 0.0f, 0);
-        arg0->unk83 = 0xC8;
+        arg0->counter5 = 0xC8;
     }
     ((Game79F10ActorState *)arg0->extension)->unk_4 = 0;
     func_1504C0E8((u8 *) arg0, animation, speed);
@@ -1714,7 +1714,7 @@ void func_150511E8(struct127 *arg0) {
             rise = 0.6f;
         }
         func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
-        if (arg0->unkF8 & 0x100000) {
+        if (arg0->noShoveFlags & 0x100000) {
             f32 pitch;
 
             func_1510F820(arg0->groundTriangle, arg0->unk18C, &normalX, &normalZ, &length, &x, &z);
@@ -1723,7 +1723,7 @@ void func_150511E8(struct127 *arg0) {
             arg0->pitch += (pitch - arg0->pitch) * damping;
             arg0->roll += (result * gain - arg0->roll) * damping;
         }
-        if (!(arg0->unkF8 & 0x80000)) {
+        if (!(arg0->noShoveFlags & 0x80000)) {
             return;
         }
         tilt = arg0->unk226;
@@ -1813,7 +1813,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
         nx = 0.0f;
         nz = 0.0f;
         len = 3.0f;
-        if (arg0->extension->unk4E == 2) {
+        if (arg0->extension->transport == 2) {
             func_1510F820(arg0->groundTriangle, arg0->unk18C, &nx, &nz, &len, &x, &z);
             if (1.4f < x * x + z * z && x * x + z * z < 1000.0f) {
                 arg0->disable_jump = 6;
@@ -1831,7 +1831,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
         } else if ((height <= 0.0f || arg0->unk_110 != 0) && ((Game79F10ActorState *)arg0->extension)->unk_4F == 0) {
             func_1510F820(NULL, arg0->unk18C, &nx, &nz, &len, &x, &z);
         }
-        if (arg0->extension->unk4E == 0 && arg0->extension->computerControlled == 0 &&
+        if (arg0->extension->transport == 0 && arg0->extension->computerControlled == 0 &&
             ((D_800CC27C == 0 && (x * x + z * z > 1.0f || ((arg0->groundMaterial >> 12) & 0xF) == 4)) ||
              (D_800CC27C != 0 && ((Game79F10ActorState *)arg0->extension)->unk_17 != 0)) &&
             ((arg0->groundMaterial >> 12) & 0xF) != 3) {
@@ -1903,7 +1903,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
             if (arg0->unk_110 == 0) {
                 len = D_800990C0[D_800CC27C];
                 if ((u8)(((s32)(arg0->slideHeading - angle) >> 8) + 0x30) < 0x60) {
-                    if (arg0->unk44 > 8.0f) {
+                    if (arg0->stickSpeed > 8.0f) {
                         dir = arg3;
                     } else {
                         dir = arg0->facingAngle;
@@ -1921,7 +1921,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
                             arg0->unk_110 = 2;
                         }
                     }
-                    if (arg0->stunned == 0 && arg0->carriedActor == 0 && arg0->disable_run != 0xFF && arg0->unk83 < 0xFA &&
+                    if (arg0->stunned == 0 && arg0->carriedActor == 0 && arg0->disable_run != 0xFF && arg0->counter5 < 0xFA &&
                         arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3 &&
                         arg0->extension->deathStage == 0 && arg0->extension->grenadeThrowStage == 0) {
                         func_1505E650(arg0, anim, speed, 6.0f, 0.0f, 0.0f, 0);
@@ -1938,7 +1938,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
             ((Game79F10ActorState *)arg0->extension)->unk_3E = func_1505A630(arg0->x_position - arg0->old_x_position, arg0->old_z_position - arg0->z_position, 0);
             if (arg0->animationId.uh == 0x28E || arg0->animationId.uh == 0x101 || arg0->animationId.uh == 0xD0) {
                 if (arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3) {
-                    arg0->unk83 = D_800BE9A0 + 1;
+                    arg0->counter5 = D_800BE9A0 + 1;
                 }
             }
             if (D_800CC27C == 0) {
@@ -1948,7 +1948,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
                     if (arg0->xz_velocity < 2.0f && arg0->heightAboveGround == 0.0f) {
                         if (arg0->stunned == 0) {
                             func_1505E650(arg0, 0xA5, 1.4f, 5.0f, 0.0f, 0.0f, 0);
-                            arg0->unk83 = 0x3C;
+                            arg0->counter5 = 0x3C;
                             arg0->disable_run = 0x3C;
                             arg0->disable_jump = 0x1E;
                             arg0->moveAngle ^= 0x8000;
@@ -1964,21 +1964,21 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
         }
         if (height <= 0.0f) {
             x = func_1505210C(arg0, x, z, &z, 50.0f);
-            if (arg0->extension->unk4E != 2) {
-                if (((Game79F10ActorState *)arg0->extension)->unk_4 == 0 && arg0->unk_110 == 0 && (arg0->extension->unk4E & 0xF) != 1) {
+            if (arg0->extension->transport != 2) {
+                if (((Game79F10ActorState *)arg0->extension)->unk_4 == 0 && arg0->unk_110 == 0 && (arg0->extension->transport & 0xF) != 1) {
                     x *= ((Game79F10ActorState *)arg0->extension)->unk_0 * 0.009f + 0.2f;
                     z *= ((Game79F10ActorState *)arg0->extension)->unk_0 * 0.014f + 0.2f;
                 } else {
                     x *= 0.8f;
                     z *= 0.8f;
-                    if ((arg0->extension->unk4E & 0xF) == 1) {
+                    if ((arg0->extension->transport & 0xF) == 1) {
                         x *= 0.5f;
                         z = 0.0f;
                     }
                 }
             }
         }
-        if (arg0->extension->unk4E == 2) {
+        if (arg0->extension->transport == 2) {
             s16 w;
 
             bonus = arg0->unk_54 * 6.0f;
@@ -1988,21 +1988,21 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
                 z -= arg0->y_velocity;
             }
             rate = 0.4f;
-            if (arg0->extension->unk44 > 0) {
+            if (arg0->extension->cameraJolt > 0) {
                 // RULE-EXCEPTION: in-place update, the two statements consume the temps the reference shows (0x15051F0C lui $t8, 0x15051F30 andi $t2,$v0,0x4); w = (D_800CC250 & 4) - 2 shifts them (150)
                 w = D_800CC250 & 4;
                 w -= 2;
-                w = w * (arg0->extension->unk44 << 1);
+                w = w * (arg0->extension->cameraJolt << 1);
                 bonus += w;
                 rate = 0.25f;
             }
-            if (fabsf(arg0->roll) > 70.0f && D_800BE616 == 0 && arg0->health != 0 && arg0->extension->unk24 == 0) {
+            if (fabsf(arg0->roll) > 70.0f && D_800BE616 == 0 && arg0->health != 0 && arg0->extension->gunBeforeReload == 0) {
                 D_800D1580 = 0xFF020146;
                 func_1506E8D8();
-                arg0->extension->unk24 = 1;
+                arg0->extension->gunBeforeReload = 1;
             }
             if (fabsf(arg0->roll) < 20.0f) {
-                arg0->extension->unk24 = 0;
+                arg0->extension->gunBeforeReload = 0;
             }
             x += bonus;
         }

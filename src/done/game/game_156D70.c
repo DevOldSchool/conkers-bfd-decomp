@@ -56,7 +56,7 @@ void func_15129934(struct108 *actor) {
     f32 dy;
     f32 dz;
 
-    if (D_80089550 != 0 && actor->unk73C == 0) {
+    if (D_80089550 != 0 && actor->aiming == 0) {
         actor->unk_27C.x = actor->fixedPosition.x;
         actor->unk_27C.y = actor->fixedPosition.y;
         actor->unk_27C.z = actor->fixedPosition.z;
@@ -98,7 +98,7 @@ void func_15129934(struct108 *actor) {
                          1.0f, 3.0f, actor->timeStep);
         }
         func_1512C150(actor);
-        if (actor->snapUpdates != 0 || (actor->unk84 & 0x400000U) != 0 ||
+        if (actor->snapUpdates != 0 || (actor->availableModes & 0x400000U) != 0 ||
             func_150A3FC4(actor->position.x, actor->position.z,
                          actor->floorTriangle, &actor->floorVertices, &actor->unk35C) == 0) {
             func_1510E7A4(0, 0, &surface, (s32)&actor->waterY, (s32)&actor->attributes, 0,

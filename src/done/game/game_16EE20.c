@@ -410,21 +410,21 @@ void func_15141E38(struct127 *arg0, s32 arg1) {
     }
 }
 typedef struct Game141F78Packet {
-    s32 code;
-    s16 value;
-    u8 kind;
-    u8 zero7;
-    s32 zero8;
-    s32 zeroC;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[6];
     u8 zero16;
     u8 seven;
     s32 type;
     s32 owner;
-    u8 ff;
+    u8 viewMask;
     u8 pad21;
-    s16 size;
-    s16 count;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game141F78Packet;
 
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32,
@@ -436,12 +436,12 @@ void func_15141F78(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
     Game141F78Packet packet;
     f32 scale;
 
-    packet.kind = arg0;
-    packet.zero7 = 0;
-    packet.code = 0x6F701;
-    packet.value = (func_150ADA20() % 61U) + 0x64;
-    packet.zero8 = 0;
-    packet.zeroC = 0;
+    packet.texture = arg0;
+    packet.callbackSet = 0;
+    packet.flags = 0x6F701;
+    packet.timer = (func_150ADA20() % 61U) + 0x64;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color[0] = (func_150ADA20() & 0x7F) + 0x80;
     packet.color[1] = 0xFF;
     packet.color[2] = 0xFF;
@@ -451,10 +451,10 @@ void func_15141F78(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
     packet.type = 0x3B0002;
     packet.zero16 = 0;
     packet.seven = 7;
-    packet.ff = 0xFF;
+    packet.viewMask = 0xFF;
     packet.owner = arg1->object;
-    packet.size = 0x28;
-    packet.count = 6;
+    packet.fadeTime = 0x28;
+    packet.fadeRate = 6;
     scale = ((func_150ADA68() * 5.0f) + 10.0f) * arg2;
     func_1513C650((s32)&packet, 0, 0, (s32)arg1->points,
                    arg4[0], arg1->height, arg4[2],
@@ -1131,7 +1131,7 @@ struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
             flags |= 0x40;
         }
         if (arg2 & 0x80) {
-            if (arg3->unk_17 == gZones[i].unk_17) {
+            if (arg3->subType == gZones[i].subType) {
                 flags |= 0x80;
                 matched |= 0x80;
             }
@@ -1245,12 +1245,12 @@ f32 vector_length(void *arg0) {
     return sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1));
 }
 typedef struct Game143E94Packet {
-    s8 type;
+    s8 flags;
     u8 pad1;
     s16 lifetime;
-    s8 size;
-    s8 one;
-    s8 negative;
+    s8 strength;
+    s8 viewMask;
+    s8 updateCallback;
 } Game143E94Packet;
 
 s32 func_150A29C8(u32, u32);
@@ -1288,11 +1288,11 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
                 Game143E94Packet packet;
 
                 func_1512D748(&gCameras[D_800BE9E8], arg0, 1);
-                packet.type = 1;
+                packet.flags = 1;
                 packet.lifetime = (func_150ADA20() & 0xF) + 0x14;
-                packet.size = (func_150ADA20() & 3) + 4;
-                packet.negative = -1;
-                packet.one = 1;
+                packet.strength = (func_150ADA20() & 3) + 4;
+                packet.updateCallback = -1;
+                packet.viewMask = 1;
                 func_151D8868(&packet, 0, 0xFF, 0);
                 success = 1;
             }
@@ -2064,7 +2064,7 @@ void func_15145A50(struct127 *arg0) {
     s32 temp_v0;
     struct126 *temp_v0_2;
 
-    arg0->unk5 = 3;
+    arg0->drawType = 3;
     if (gLevel != 0x33) {
         if ((D_800BE616 != 0) || (temp_v0 = arg0->interaction_state, (temp_v0 == 5)) || (temp_v0 == 1) || (temp_v0 == 0x15)) {
             temp_v0_2 = arg0->extension;
@@ -2082,8 +2082,8 @@ void func_1515C1A0(void *, void *, f32 *, f32 *);
 
 typedef struct Game145AD8Actor {
     u8 unk_00[0xDC];
-    f32 unk_DC;
-    f32 unk_E0;
+    f32 hitRadiusOverHeight;
+    f32 hitHeightOverRadius;
 } Game145AD8Actor;
 
 s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, Vec3f *arg4, f32 *arg5, f32 *arg6,
@@ -2121,8 +2121,8 @@ s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, 
         f32 scale;
         f32 unscale;
 
-        scale = arg2->unk_DC;
-        unscale = arg2->unk_E0;
+        scale = arg2->hitRadiusOverHeight;
+        unscale = arg2->hitHeightOverRadius;
         start.x = arg0->x;
         start.y = arg0->y * scale;
         start.z = arg0->z;

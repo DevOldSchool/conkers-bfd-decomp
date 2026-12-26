@@ -1786,7 +1786,7 @@ void func_151CB510(ScreenEffect *arg0) {
     owner = ((SightTwinPayload *)(arg0 + 1))->owner;
     if ((owner->controller->button & 0x2000) &&
         (var_v0 = (SightTwinPayload *)(arg0 + 1),
-         (owner->unk3D4->attackDelay == 0))) {
+         (owner->actorExtension->attackDelay == 0))) {
         var_fv0 = var_v0->value_08;
     } else {
         var_fv0 = 0.0f;

@@ -379,7 +379,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             if (((Game144C70NestedState *)actor->extension)->unk17 != 0) {
                 continue;
             }
-            if (actor->extension->unk27 != 0) {
+            if (actor->extension->jumpOnActor != 0) {
                 continue;
             }
             if (actor->extension->unk6B >= 4) {

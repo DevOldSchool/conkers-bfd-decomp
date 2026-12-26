@@ -20,8 +20,8 @@ void level_w3_haunted_house_camera_update(struct108 *actor) {
         func_150F2994((s32)actor, 1);
         if (actor->movementMode != 0x100 && actor->zoneCommandApplied == 0) {
             if (func_15123934(actor, 0x80, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
-                actor->unk84 |= 0x300400;
-                actor->unk84 &= ~6U;
+                actor->availableModes |= 0x300400;
+                actor->availableModes &= ~6U;
                 actor->distancePreset = 1;
                 actor->allowedPresets = 3;
                 func_15124B18((u8 *)actor);
@@ -38,12 +38,12 @@ void level_w3_haunted_house_camera_update(struct108 *actor) {
         }
     } else {
         state->opacity = 0xFF;
-        if (actor->unk23E == 0x3B) {
+        if (actor->actorContext == 0x3B) {
             func_150F2994((s32)actor, 1);
             if (actor->movementMode != 0x100 && actor->zoneCommandApplied == 0) {
                 if (func_15123934(actor, 8, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
-                    actor->unk84 |= 0x300000;
-                    actor->unk84 &= ~4U;
+                    actor->availableModes |= 0x300000;
+                    actor->availableModes &= ~4U;
                     actor->distancePreset = 1;
                     actor->allowedPresets = 3;
                 }
@@ -66,20 +66,20 @@ void level_w3_haunted_house_camera_update(struct108 *actor) {
         }
     }
     if (func_1509BE40(1, 0x405A, 6, 0x9000) != 0) {
-        actor->unk84 |= 0x80000000;
+        actor->availableModes |= 0x80000000;
     } else {
-        actor->unk84 &= 0x7FFFFFFF;
+        actor->availableModes &= 0x7FFFFFFF;
     }
     if (func_1509BE40(1, 0x405E, 6, 0x9000) != 0) {
-        actor->unk84 |= 0x10000;
+        actor->availableModes |= 0x10000;
     } else {
-        actor->unk84 &= 0xFFFEFFFF;
+        actor->availableModes &= 0xFFFEFFFF;
     }
     if (func_1509BE40(1, 0x405F, 6, 0x2000) != 0) {
-        actor->unk84 |= 0x10;
+        actor->availableModes |= 0x10;
         return;
     }
-    actor->unk84 &= ~0x10U;
+    actor->availableModes &= ~0x10U;
 }
 s32 func_1509BFB0(s32, s32, s32, ...);
 

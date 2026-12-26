@@ -481,9 +481,9 @@ void func_1512B100(struct108 *arg0) {
     state = base->movementMode;
     if ((state & ~0x100) && (D_800BEAC0 == 0) && (D_800C3671 == 0)) {
         if (state != 0x40) {
-            flags = base->unk84;
+            flags = base->availableModes;
             if ((flags & 8) && !(flags & 0x200) && (base->snapUpdates == 0)) {
-                flags = base->unk5F0;
+                flags = base->specialFlags;
                 if (!(flags & 0x80) && !(flags & 0x40)) {
                     func_1512AD54((Game157840Owner *)arg0);
                     return;
@@ -726,13 +726,13 @@ void func_1512BB10(struct108 *camera) {
     s32 savedFlag1;
     s32 savedDD4;
 
-    flags = camera->unk84;
+    flags = camera->availableModes;
     flag = 0;
-    if (!(flags & 0x40000) && (camera->unk3D4->climbZone == 0) &&
+    if (!(flags & 0x40000) && (camera->actorExtension->climbZone == 0) &&
         camera->movementMode != 0x40 && !(flags & 0x80) && !(flags & 0x200)) {
         savedFlag2 = D_80089120[2];
         savedFlag1 = D_80089120[1];
-        flags = camera->unk5F0;
+        flags = camera->specialFlags;
         if (flags & 0x800) {
             camera->unk_94C = 20.0f;
             camera->unk_950 = 40.0f;
@@ -742,16 +742,16 @@ void func_1512BB10(struct108 *camera) {
         } else if (camera->targetDistance > 580.0f) {
             camera->unk_94C = 70.0f;
             camera->unk_950 = 140.0f;
-        } else if (gLevel == LEVEL_W1_ROCK_SOLID && camera->unk23E == 3) {
+        } else if (gLevel == LEVEL_W1_ROCK_SOLID && camera->actorContext == 3) {
             flag = 1;
             camera->unk_94C = 20.0f;
             camera->unk_950 = 50.0f;
         } else {
-            if ((camera->unk73C != 0 && camera->unk73C != 1 && camera->unk73C != 3) ||
+            if ((camera->aiming != 0 && camera->aiming != 1 && camera->aiming != 3) ||
                 (camera->actor->unk102 != 0 &&
                  (camera->actor->x_position != camera->previousActorPosition.x ||
                   camera->actor->z_position != camera->previousActorPosition.z)) ||
-                camera->unk3D4->strafing != 0) {
+                camera->actorExtension->strafing != 0) {
                 camera->unk_94C = 20.0f;
                 camera->unk_950 = 20.0f;
             } else if (camera->actor->unk102 != 0) {
@@ -777,7 +777,7 @@ void func_1512BB10(struct108 *camera) {
         probe.type = 0x2D;
         probe.owner = camera;
         probe.x = camera->position.x;
-        if (camera->unk5F0 & 0x800) {
+        if (camera->specialFlags & 0x800) {
             probe.y = camera->position.y + camera->verticalOffset;
         } else {
             probe.y = camera->position.y;
@@ -788,10 +788,10 @@ void func_1512BB10(struct108 *camera) {
         probe.floor180 = camera->baseY;
         probe.yVelocity = 0.0f;
         probe.yaw = camera->yaw;
-        if ((camera->unk84 & 0x80000000) || gLevel == LEVEL_W1_U_BEND) {
+        if ((camera->availableModes & 0x80000000) || gLevel == LEVEL_W1_U_BEND) {
             D_80089120[2] = 0;
         }
-        if (camera->unk84 & 0x10000) {
+        if (camera->availableModes & 0x10000) {
             D_80089120[1] = 0;
         }
         D_800CBDD2 = 1;
@@ -822,7 +822,7 @@ void func_1512BB10(struct108 *camera) {
         }
         camera->position.x = probe.x;
         if (camera->movementMode != 0x100) {
-            if (camera->unk5F0 & 0x800) {
+            if (camera->specialFlags & 0x800) {
                 camera->position.y = probe.y - camera->verticalOffset;
             } else {
                 camera->position.y = probe.y;

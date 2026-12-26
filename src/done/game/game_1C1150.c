@@ -603,8 +603,8 @@ void func_15194FF4(struct127 *arg0, s32 owner, u8 arg2) {
             info.period = 125;
             info.elapsed = 5;
             if (arg0->id == 0xFF &&
-                arg0->unk124 != 0) {
-                info.source = &gActors[arg0->unk124 - 1];
+                arg0->owner != 0) {
+                info.source = &gActors[arg0->owner - 1];
             } else {
                 info.source = arg0;
             }

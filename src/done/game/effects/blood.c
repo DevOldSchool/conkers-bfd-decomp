@@ -1498,10 +1498,10 @@ void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
 }
 typedef struct Blood36C3CActor {
     u8 pad0[4];
-    u8 unk4;
+    u8 id;
     u8 pad5[0x147];
-    f32 unk14C;
-    f32 unk150;
+    f32 xzScale;
+    f32 yScale;
 } Blood36C3CActor;
 
 typedef struct Blood36C3CHit {
@@ -1823,7 +1823,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
     if (kind == 0x63) {
         return;
     }
-    halfHeight = (arg0->unk14C + arg0->unk150) * 0.5f;
+    halfHeight = (arg0->xzScale + arg0->yScale) * 0.5f;
     func_1515C244(arg0, &position, &unused0, &unused1);
     func_1504715C(&hit, arg0);
     probe.x = position.x;
@@ -2386,20 +2386,20 @@ void func_15138C80(struct127 *arg0, u8 arg1, s32 arg2) {
 }
 typedef struct BloodParticlePacket {
     f32 field0, field4, field8, fieldC;
-    Vec3f angles, scale, position, velocity, field40;
-    f32 field4C;
-    s32 field50;
-    s16 field54, field56;
-    u8 field58, pad59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63;
-    u8 field64, field65, field66, field67;
-    u8 field68, pad69, field6A, pad6B;
+    Vec3f angles, scale, position, velocity, rotationSpeed;
+    f32 gravity;
+    s32 flags;
+    s16 timer, field56;
+    u8 callbackSet, pad59[3];
+    s32 visibility;
+    u8 alpha, updateCallback, updateCallback2, groundCallback;
+    u8 field64, wallCallback, expiredCallback, field67;
+    u8 matrixCallback, pad69, field6A, pad6B;
     void *owner;
-    u8 field70, pad71;
-    s16 field72, field74;
+    u8 actorKey, pad71;
+    s16 fadeTime, fadeRate;
     u8 pad76[2];
-    s32 field78;
+    s32 soundHandle;
 } BloodParticlePacket;
 
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -2434,28 +2434,28 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         burst.velocity.x = 0.0f;
         burst.velocity.y = 0.0f;
         burst.velocity.z = 0.0f;
-        burst.field40.x = 0.0f;
-        burst.field40.y = 0.0f;
-        burst.field40.z = 0.0f;
-        burst.field4C = 0.0f;
-        burst.field50 = 0x101900;
-        burst.field54 = 100;
-        burst.field58 = 5;
-        burst.field5C = 0;
-        burst.field60 = 0xFF;
-        burst.field61 = 0;
-        burst.field62 = 0;
-        burst.field63 = 0;
+        burst.rotationSpeed.x = 0.0f;
+        burst.rotationSpeed.y = 0.0f;
+        burst.rotationSpeed.z = 0.0f;
+        burst.gravity = 0.0f;
+        burst.flags = 0x101900;
+        burst.timer = 100;
+        burst.callbackSet = 5;
+        burst.visibility = 0;
+        burst.alpha = 0xFF;
+        burst.updateCallback = 0;
+        burst.updateCallback2 = 0;
+        burst.groundCallback = 0;
         burst.field64 = 0;
-        burst.field65 = 0;
-        burst.field66 = 0;
+        burst.wallCallback = 0;
+        burst.expiredCallback = 0;
         burst.field67 = 0;
-        burst.field68 = 5;
+        burst.matrixCallback = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->unique_id;
-        burst.field72 = 0xC;
-        burst.field74 = 0x15;
+        burst.actorKey = arg0->unique_id;
+        burst.fadeTime = 0xC;
+        burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
             if (!(D_800A4160[index] & mask)) {
                 continue;
@@ -2494,24 +2494,24 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
-        packet.field40.y = 0.0f;
-        packet.field58 = 0;
-        packet.field5C = 0;
-        packet.field60 = 0xFF;
-        packet.field62 = 0;
+        packet.rotationSpeed.y = 0.0f;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.alpha = 0xFF;
+        packet.updateCallback2 = 0;
         packet.field64 = 0;
-        packet.field65 = 0;
-        packet.field66 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->unique_id;
-        packet.field72 = 0xC;
-        packet.field74 = 0x15;
-        packet.field50 = 0x1039E9;
-        packet.field61 = 0xD;
-        packet.field68 = 2;
-        packet.field63 = 9;
+        packet.actorKey = arg0->unique_id;
+        packet.fadeTime = 0xC;
+        packet.fadeRate = 0x15;
+        packet.flags = 0x1039E9;
+        packet.updateCallback = 0xD;
+        packet.matrixCallback = 2;
+        packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4160[index] & bit)) {
                 packet.field56 = D_800A4178[j];
@@ -2520,10 +2520,10 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
-                packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field4C = func_150ADA68() * 0.208f + -0.708f;
-                packet.field54 = func_150ADA20() % 101U + 60;
+                packet.rotationSpeed.x = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.gravity = func_150ADA68() * 0.208f + -0.708f;
+                packet.timer = func_150ADA20() % 101U + 60;
                 func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
             }
         }
@@ -2537,34 +2537,34 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         spray.scale.x = 1.0f;
         spray.scale.y = 1.0f;
         spray.scale.z = 1.0f;
-        spray.field40.y = 0.0f;
-        spray.field58 = 0;
-        spray.field5C = 0;
-        spray.field60 = 0xFF;
-        spray.field62 = 0;
+        spray.rotationSpeed.y = 0.0f;
+        spray.callbackSet = 0;
+        spray.visibility = 0;
+        spray.alpha = 0xFF;
+        spray.updateCallback2 = 0;
         spray.field64 = 0;
-        spray.field65 = 0;
-        spray.field66 = 0;
+        spray.wallCallback = 0;
+        spray.expiredCallback = 0;
         spray.field67 = 0;
         spray.field6A = 1;
         spray.owner = arg0;
-        spray.field70 = arg0->unique_id;
-        spray.field72 = 0xC;
-        spray.field74 = 0x15;
-        spray.field50 = 0x1039E9;
-        spray.field61 = 0xD;
-        spray.field68 = 2;
-        spray.field63 = 0xB;
+        spray.actorKey = arg0->unique_id;
+        spray.fadeTime = 0xC;
+        spray.fadeRate = 0x15;
+        spray.flags = 0x1039E9;
+        spray.updateCallback = 0xD;
+        spray.matrixCallback = 2;
+        spray.groundCallback = 0xB;
         spray.field56 = 0x48;
         func_15143134(&D_800A41B8.x, &spray.position.x, (s32)&arg0->jointMatrices[0xC]);
         yaw = func_150ADA20();
         pitch = func_150ADA20();
         math_spherical_to_vector((u8)yaw, (s16)(pitch % 16U - 0x3C), func_150ADA68() * 7.1499996f + 10.889999f,
                       &spray.velocity);
-        spray.field40.x = func_150ADA68() * 48.158f + -24.079f;
-        spray.field40.z = func_150ADA68() * 48.158f + -24.079f;
-        spray.field4C = func_150ADA68() * 0.323f + -1.4210001f;
-        spray.field54 = func_150ADA20() % 61U + 100;
+        spray.rotationSpeed.x = func_150ADA68() * 48.158f + -24.079f;
+        spray.rotationSpeed.z = func_150ADA68() * 48.158f + -24.079f;
+        spray.gravity = func_150ADA68() * 0.323f + -1.4210001f;
+        spray.timer = func_150ADA20() % 61U + 100;
         func_1513264C(&spray, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
     }
 }
@@ -2642,31 +2642,31 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         burst.velocity.x = 0.0f;
         burst.velocity.y = 0.0f;
         burst.velocity.z = 0.0f;
-        burst.field40.x = 0.0f;
-        burst.field40.y = 0.0f;
-        burst.field40.z = 0.0f;
-        burst.field4C = 0.0f;
-        burst.field50 = 0x101900;
-        burst.field54 = 0x64;
-        burst.field58 = 5;
-        burst.field5C = 0;
-        burst.field60 = 0xFF;
-        burst.field61 = 0;
-        burst.field62 = 0;
-        burst.field63 = 0;
+        burst.rotationSpeed.x = 0.0f;
+        burst.rotationSpeed.y = 0.0f;
+        burst.rotationSpeed.z = 0.0f;
+        burst.gravity = 0.0f;
+        burst.flags = 0x101900;
+        burst.timer = 0x64;
+        burst.callbackSet = 5;
+        burst.visibility = 0;
+        burst.alpha = 0xFF;
+        burst.updateCallback = 0;
+        burst.updateCallback2 = 0;
+        burst.groundCallback = 0;
         burst.field64 = 0;
-        burst.field65 = 0;
-        burst.field66 = 0;
+        burst.wallCallback = 0;
+        burst.expiredCallback = 0;
         burst.field67 = 0;
-        burst.field68 = 5;
+        burst.matrixCallback = 5;
         burst.field6A = 1;
         burst.owner = arg0;
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
         burst.scale.z = 1.0f;
-        burst.field70 = arg0->unique_id;
-        burst.field72 = 0xC;
-        burst.field74 = 0x15;
+        burst.actorKey = arg0->unique_id;
+        burst.fadeTime = 0xC;
+        burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
             if (D_800A41C4[index] & mask) {
                 burst.field56 = D_800A41C8[i];
@@ -2712,37 +2712,37 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         packet.field4 = 0.64900005f;
         packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f * arg2;
         packet.angles = position;
-        packet.field40.y = 0.0f;
-        packet.field58 = 0;
-        packet.field5C = 0;
-        packet.field60 = 0xFF;
-        packet.field62 = 0;
+        packet.rotationSpeed.y = 0.0f;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.alpha = 0xFF;
+        packet.updateCallback2 = 0;
         packet.field64 = 0;
-        packet.field65 = 0;
-        packet.field66 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
         packet.scale.z = 1.0f;
-        packet.field70 = arg0->unique_id;
-        packet.field72 = 0xC;
-        packet.field74 = 0x15;
-        packet.field50 = 0x1039E9;
-        packet.field61 = 0xD;
-        packet.field68 = 2;
-        packet.field63 = 9;
+        packet.actorKey = arg0->unique_id;
+        packet.fadeTime = 0xC;
+        packet.fadeRate = 0x15;
+        packet.flags = 0x1039E9;
+        packet.updateCallback = 0xD;
+        packet.matrixCallback = 2;
+        packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A41C4[index] & bit)) {
                 packet.field56 = D_800A41D8[j];
                 func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 35U - 0x54, func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
-                packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field4C = func_150ADA68() * 0.208f + -0.708f;
-                packet.field54 = func_150ADA20() % 101U + 60;
+                packet.rotationSpeed.x = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.gravity = func_150ADA68() * 0.208f + -0.708f;
+                packet.timer = func_150ADA20() % 101U + 60;
                 func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
             }
         }
@@ -2777,28 +2777,28 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         burst.velocity.x = 0.0f;
         burst.velocity.y = 0.0f;
         burst.velocity.z = 0.0f;
-        burst.field40.x = 0.0f;
-        burst.field40.y = 0.0f;
-        burst.field40.z = 0.0f;
-        burst.field4C = 0.0f;
-        burst.field50 = 0x101900;
-        burst.field54 = 0x190;
-        burst.field58 = 5;
-        burst.field5C = 0;
-        burst.field60 = 0xFF;
-        burst.field61 = 0;
-        burst.field62 = 0;
-        burst.field63 = 0;
+        burst.rotationSpeed.x = 0.0f;
+        burst.rotationSpeed.y = 0.0f;
+        burst.rotationSpeed.z = 0.0f;
+        burst.gravity = 0.0f;
+        burst.flags = 0x101900;
+        burst.timer = 0x190;
+        burst.callbackSet = 5;
+        burst.visibility = 0;
+        burst.alpha = 0xFF;
+        burst.updateCallback = 0;
+        burst.updateCallback2 = 0;
+        burst.groundCallback = 0;
         burst.field64 = 0;
-        burst.field65 = 0;
-        burst.field66 = 0;
+        burst.wallCallback = 0;
+        burst.expiredCallback = 0;
         burst.field67 = 0;
-        burst.field68 = 5;
+        burst.matrixCallback = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->unique_id;
-        burst.field72 = 0xC;
-        burst.field74 = 0x15;
+        burst.actorKey = arg0->unique_id;
+        burst.fadeTime = 0xC;
+        burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 3; i++, mask <<= 1) {
             if (!(D_800A4218[index] & mask)) {
                 continue;
@@ -2836,24 +2836,24 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
-        packet.field40.y = 0.0f;
-        packet.field58 = 0;
-        packet.field5C = 0;
-        packet.field60 = 0xFF;
-        packet.field62 = 0;
+        packet.rotationSpeed.y = 0.0f;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.alpha = 0xFF;
+        packet.updateCallback2 = 0;
         packet.field64 = 0;
-        packet.field65 = 0;
-        packet.field66 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->unique_id;
-        packet.field72 = 0xC;
-        packet.field74 = 0x15;
-        packet.field50 = 0x1039E9;
-        packet.field61 = 0xD;
-        packet.field68 = 2;
-        packet.field63 = 9;
+        packet.actorKey = arg0->unique_id;
+        packet.fadeTime = 0xC;
+        packet.fadeRate = 0x15;
+        packet.flags = 0x1039E9;
+        packet.updateCallback = 0xD;
+        packet.matrixCallback = 2;
+        packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 3; j++, bit <<= 1) {
             if (!(D_800A4218[index] & bit)) {
                 packet.field56 = D_800A4228[j];
@@ -2862,10 +2862,10 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
-                packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field4C = func_150ADA68() * 0.208f + -0.708f;
-                packet.field54 = func_150ADA20() % 101U + 60;
+                packet.rotationSpeed.x = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.gravity = func_150ADA68() * 0.208f + -0.708f;
+                packet.timer = func_150ADA20() % 101U + 60;
                 func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, arg4);
             }
         }
@@ -2873,12 +2873,12 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
 }
 
 typedef struct BloodA24CDescriptor {
-    s32 count, countRange;
+    s32 countBase, countRange;
     Vec3f position;
-    s16 angle, angleRange, pitch, pitchRange;
-    f32 magnitude, magnitudeRange, field24, field28;
+    s16 yawBase, yawRange, pitchBase, pitchRange;
+    f32 magnitude, magnitudeRange, gravityBase, gravityRange;
     s16 lifetime, lifetimeRange;
-    f32 size, sizeRange, spread, probability;
+    f32 sizeBase, sizeRange, spinRange, probability;
     u8 variant;
     u8 pad41[3];
 } BloodA24CDescriptor;
@@ -2900,39 +2900,39 @@ void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
     BloodA24CHeader header;
     s32 mode;
 
-    descriptor.count = 0x28;
+    descriptor.countBase = 0x28;
     descriptor.countRange = 0;
     descriptor.position = *arg0;
-    descriptor.size = 1 * arg4;
-    descriptor.angle = 0;
-    descriptor.angleRange = 0xFF;
+    descriptor.sizeBase = 1 * arg4;
+    descriptor.yawBase = 0;
+    descriptor.yawRange = 0xFF;
     descriptor.lifetime = 0x1E0;
     descriptor.lifetimeRange = 0xF0;
     descriptor.variant = arg6;
     descriptor.sizeRange = 0 * arg4;
     header.tag = 4;
     mode = -1;
-    descriptor.pitch = -0x40;
+    descriptor.pitchBase = -0x40;
     descriptor.pitchRange = 0xC;
     descriptor.magnitudeRange = 5.0f;
     descriptor.probability = 1.0f;
     descriptor.magnitude = 13.0f;
-    descriptor.field24 = -1.0070001f;
-    descriptor.field28 = 0.252f;
-    descriptor.spread = 16.102001f;
+    descriptor.gravityBase = -1.0070001f;
+    descriptor.gravityRange = 0.252f;
+    descriptor.spinRange = 16.102001f;
     if (arg5 != 1) {
         if (arg5 != 0xD) {
             if (arg5 == 0x13 && gLevel == 0x3C) {
                 descriptor.probability = 0.0f;
             }
         } else {
-            descriptor.pitch = -0x2E;
+            descriptor.pitchBase = -0x2E;
             descriptor.pitchRange = 0x14;
             descriptor.magnitude = 15.0f;
             descriptor.magnitudeRange = 8.0f;
-            descriptor.field24 = -1.2620001f;
-            descriptor.field28 = 0.49f;
-            descriptor.spread = 12.911f;
+            descriptor.gravityBase = -1.2620001f;
+            descriptor.gravityRange = 0.49f;
+            descriptor.spinRange = 12.911f;
         }
     } else {
         BloodA24CLookup lookup;
@@ -3091,28 +3091,28 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         burst.velocity.x = 0.0f;
         burst.velocity.y = 0.0f;
         burst.velocity.z = 0.0f;
-        burst.field40.x = 0.0f;
-        burst.field40.y = 0.0f;
-        burst.field40.z = 0.0f;
-        burst.field4C = 0.0f;
-        burst.field50 = 0x101900;
-        burst.field54 = 0x64;
-        burst.field58 = 5;
-        burst.field5C = 0;
-        burst.field60 = 0xFF;
-        burst.field61 = 0;
-        burst.field62 = 0;
-        burst.field63 = 0;
+        burst.rotationSpeed.x = 0.0f;
+        burst.rotationSpeed.y = 0.0f;
+        burst.rotationSpeed.z = 0.0f;
+        burst.gravity = 0.0f;
+        burst.flags = 0x101900;
+        burst.timer = 0x64;
+        burst.callbackSet = 5;
+        burst.visibility = 0;
+        burst.alpha = 0xFF;
+        burst.updateCallback = 0;
+        burst.updateCallback2 = 0;
+        burst.groundCallback = 0;
         burst.field64 = 0;
-        burst.field65 = 0;
-        burst.field66 = 0;
+        burst.wallCallback = 0;
+        burst.expiredCallback = 0;
         burst.field67 = 0;
-        burst.field68 = 5;
+        burst.matrixCallback = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->unique_id;
-        burst.field72 = 0xC;
-        burst.field74 = 0x15;
+        burst.actorKey = arg0->unique_id;
+        burst.fadeTime = 0xC;
+        burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
             if (!(D_800A4278[index] & mask)) {
                 continue;
@@ -3150,24 +3150,24 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
-        packet.field40.y = 0.0f;
-        packet.field58 = 0;
-        packet.field5C = 0;
-        packet.field60 = 0xFF;
-        packet.field62 = 0;
+        packet.rotationSpeed.y = 0.0f;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.alpha = 0xFF;
+        packet.updateCallback2 = 0;
         packet.field64 = 0;
-        packet.field65 = 0;
-        packet.field66 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->unique_id;
-        packet.field72 = 0xC;
-        packet.field74 = 0x15;
-        packet.field50 = 0x1039E9;
-        packet.field61 = 0xD;
-        packet.field68 = 2;
-        packet.field63 = 9;
+        packet.actorKey = arg0->unique_id;
+        packet.fadeTime = 0xC;
+        packet.fadeRate = 0x15;
+        packet.flags = 0x1039E9;
+        packet.updateCallback = 0xD;
+        packet.matrixCallback = 2;
+        packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4278[index] & bit)) {
                 packet.field56 = D_800A4290[j];
@@ -3176,10 +3176,10 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
-                packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field4C = func_150ADA68() * 0.208f + -0.708f;
-                packet.field54 = func_150ADA20() % 101U + 60;
+                packet.rotationSpeed.x = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.gravity = func_150ADA68() * 0.208f + -0.708f;
+                packet.timer = func_150ADA20() % 101U + 60;
                 func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, arg4);
             }
         }
@@ -3214,28 +3214,28 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         burst.velocity.x = 0.0f;
         burst.velocity.y = 0.0f;
         burst.velocity.z = 0.0f;
-        burst.field40.x = 0.0f;
-        burst.field40.y = 0.0f;
-        burst.field40.z = 0.0f;
-        burst.field4C = 0.0f;
-        burst.field50 = 0x101900;
-        burst.field54 = 0x64;
-        burst.field58 = 5;
-        burst.field5C = 0;
-        burst.field60 = 0xFF;
-        burst.field61 = 0;
-        burst.field62 = 0;
-        burst.field63 = 0;
+        burst.rotationSpeed.x = 0.0f;
+        burst.rotationSpeed.y = 0.0f;
+        burst.rotationSpeed.z = 0.0f;
+        burst.gravity = 0.0f;
+        burst.flags = 0x101900;
+        burst.timer = 0x64;
+        burst.callbackSet = 5;
+        burst.visibility = 0;
+        burst.alpha = 0xFF;
+        burst.updateCallback = 0;
+        burst.updateCallback2 = 0;
+        burst.groundCallback = 0;
         burst.field64 = 0;
-        burst.field65 = 0;
-        burst.field66 = 0;
+        burst.wallCallback = 0;
+        burst.expiredCallback = 0;
         burst.field67 = 0;
-        burst.field68 = 5;
+        burst.matrixCallback = 5;
         burst.field6A = 1;
         burst.owner = arg0;
-        burst.field70 = arg0->unique_id;
-        burst.field72 = 0xC;
-        burst.field74 = 0x15;
+        burst.actorKey = arg0->unique_id;
+        burst.fadeTime = 0xC;
+        burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
             if (!(D_800A42D0[index] & mask)) {
                 continue;
@@ -3273,24 +3273,24 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
         packet.scale.z = 1.0f;
-        packet.field40.y = 0.0f;
-        packet.field58 = 0;
-        packet.field5C = 0;
-        packet.field60 = 0xFF;
-        packet.field62 = 0;
+        packet.rotationSpeed.y = 0.0f;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.alpha = 0xFF;
+        packet.updateCallback2 = 0;
         packet.field64 = 0;
-        packet.field65 = 0;
-        packet.field66 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
         packet.owner = arg0;
-        packet.field70 = arg0->unique_id;
-        packet.field72 = 0xC;
-        packet.field74 = 0x15;
-        packet.field50 = 0x1039E9;
-        packet.field61 = 0xD;
-        packet.field68 = 2;
-        packet.field63 = 9;
+        packet.actorKey = arg0->unique_id;
+        packet.fadeTime = 0xC;
+        packet.fadeRate = 0x15;
+        packet.flags = 0x1039E9;
+        packet.updateCallback = 0xD;
+        packet.matrixCallback = 2;
+        packet.groundCallback = 9;
         for (j = 0, bit = 1; j < 2; j++, bit <<= 1) {
             if (!(D_800A42D0[index] & bit)) {
                 packet.field56 = D_800A42E4[arg2][j];
@@ -3299,10 +3299,10 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
-                packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
-                packet.field4C = func_150ADA68() * 0.208f + -0.708f;
-                packet.field54 = func_150ADA20() % 101U + 60;
+                packet.rotationSpeed.x = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
+                packet.gravity = func_150ADA68() * 0.208f + -0.708f;
+                packet.timer = func_150ADA20() % 101U + 60;
                 func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
             }
         }
@@ -3355,28 +3355,28 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     spawn.velocity.x = 0.0f;
     spawn.velocity.y = 0.0f;
     spawn.velocity.z = 0.0f;
-    spawn.field40.x = 0.0f;
-    spawn.field40.y = 0.0f;
-    spawn.field40.z = 0.0f;
-    spawn.field4C = 0.0f;
-    spawn.field50 = 0x101900;
-    spawn.field54 = 100;
-    spawn.field58 = 5;
-    spawn.field5C = 0;
-    spawn.field60 = 0xFF;
-    spawn.field61 = 0;
-    spawn.field62 = 0;
-    spawn.field63 = 0;
+    spawn.rotationSpeed.x = 0.0f;
+    spawn.rotationSpeed.y = 0.0f;
+    spawn.rotationSpeed.z = 0.0f;
+    spawn.gravity = 0.0f;
+    spawn.flags = 0x101900;
+    spawn.timer = 100;
+    spawn.callbackSet = 5;
+    spawn.visibility = 0;
+    spawn.alpha = 0xFF;
+    spawn.updateCallback = 0;
+    spawn.updateCallback2 = 0;
+    spawn.groundCallback = 0;
     spawn.field64 = 0;
-    spawn.field65 = 0;
-    spawn.field66 = 0;
+    spawn.wallCallback = 0;
+    spawn.expiredCallback = 0;
     spawn.field67 = 0;
-    spawn.field68 = 5;
+    spawn.matrixCallback = 5;
     spawn.field6A = 1;
     spawn.owner = arg0;
-    spawn.field70 = arg0->unique_id;
-    spawn.field72 = 0xC;
-    spawn.field74 = 0x15;
+    spawn.actorKey = arg0->unique_id;
+    spawn.fadeTime = 0xC;
+    spawn.fadeRate = 0x15;
     for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
         if (D_800A4324[index] & mask) {
             ModelEffect *particle;
@@ -3404,24 +3404,24 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     drop.scale.x = 1.0f;
     drop.scale.y = 2.0f;
     drop.scale.z = 1.0f;
-    drop.field40.y = 0.0f;
-    drop.field58 = 0;
-    drop.field5C = 0;
-    drop.field60 = 0xFF;
-    drop.field62 = 0;
+    drop.rotationSpeed.y = 0.0f;
+    drop.callbackSet = 0;
+    drop.visibility = 0;
+    drop.alpha = 0xFF;
+    drop.updateCallback2 = 0;
     drop.field64 = 0;
-    drop.field65 = 0;
-    drop.field66 = 0;
+    drop.wallCallback = 0;
+    drop.expiredCallback = 0;
     drop.field67 = 0;
     drop.field6A = 1;
     drop.owner = arg0;
-    drop.field70 = arg0->unique_id;
-    drop.field72 = 0xC;
-    drop.field74 = 0x15;
-    drop.field50 = 0x1039E9;
-    drop.field61 = 0xD;
-    drop.field68 = 2;
-    drop.field63 = 9;
+    drop.actorKey = arg0->unique_id;
+    drop.fadeTime = 0xC;
+    drop.fadeRate = 0x15;
+    drop.flags = 0x1039E9;
+    drop.updateCallback = 0xD;
+    drop.matrixCallback = 2;
+    drop.groundCallback = 9;
     for (i = 0, bit = 1; i < 2; i++, bit <<= 1) {
         if (!(D_800A4324[index] & bit)) {
             u32 random;
@@ -3431,11 +3431,11 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             yaw = func_150ADA20();
             pitch = func_150ADA20();
             math_spherical_to_vector((u8)yaw, (pitch % 35U) - 0x54, (func_150ADA68() * 6.12f) + 3.0f, &drop.velocity);
-            drop.field40.x = (func_150ADA68() * 30.746002f) + -15.373001f;
-            drop.field40.z = (func_150ADA68() * 30.746002f) + -15.373001f;
-            drop.field4C = (func_150ADA68() * 0.208f) + -0.708f;
+            drop.rotationSpeed.x = (func_150ADA68() * 30.746002f) + -15.373001f;
+            drop.rotationSpeed.z = (func_150ADA68() * 30.746002f) + -15.373001f;
+            drop.gravity = (func_150ADA68() * 0.208f) + -0.708f;
             random = func_150ADA20();
-            drop.field54 = (random % 101U) + 0x3C;
+            drop.timer = (random % 101U) + 0x3C;
             func_1513264C(&drop, 3, 0xFF, (s32)arg2, 0, arg3, arg4);
         }
     }

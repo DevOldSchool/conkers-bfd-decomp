@@ -14,9 +14,9 @@ void level_w1_windmill_exploded_camera_update(struct108 *arg0) {
     struct127 *state;
 
     if (func_1509BE40(1, 0x4054, 6, 0x9000) != 0) {
-        arg0->unk84 |= 0x10000;
+        arg0->availableModes |= 0x10000;
     } else {
-        arg0->unk84 &= 0xFFFEFFFF;
+        arg0->availableModes &= 0xFFFEFFFF;
     }
     if (func_1509BE40(1, 0x405C, 6, 0x9000) == 0 &&
         func_1509BE40(1, 0x405B, 6, 0x2000) != 0 &&
@@ -148,9 +148,9 @@ void level_w1_barn_arena_camera_update(struct108 *arg0) {
     sp20 = func_1509BE40(0, 0x2000, 0xBB);
     if (func_1509BE40(0, 0x5000 | TASK_TERMINATOR_HAYSTACK_2, 0x1A) != 0) {
         if (func_1509BE40(0, 0x5000 | TASK_SNOBBY_CATFISH, 0x1A) != 0) {
-            state->unk84 |= 0x4000;
+            state->availableModes |= 0x4000;
         }
-        state->unk84 |= 0x400000;
+        state->availableModes |= 0x400000;
         state->targetVerticalOffset = 0.0f;
     } else if (func_1509BE40(1, 0x4030, 6, 0x2000) != 0) {
         state->targetVerticalOffset = 235.0f;
@@ -161,8 +161,8 @@ void level_w1_barn_arena_camera_update(struct108 *arg0) {
         state->targetVerticalOffset = 60.0f;
     }
     if ((sp24 != 0) && (sp20 != -1)) {
-        state->unk5F0 |= 0x100;
+        state->specialFlags |= 0x100;
     } else {
-        state->unk5F0 &= ~0x100;
+        state->specialFlags &= ~0x100;
     }
 }

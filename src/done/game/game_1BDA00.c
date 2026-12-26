@@ -41,7 +41,7 @@ s32 func_151905BC(CharacterFireEffect *arg0) {
     }
     extension = arg0->list.actor->extension;
     if ((extension != 0) && (extension->computerControlled == 0)) {
-        extension->unk_46 = 0x3E8;
+        extension->bitten = 0x3E8;
     }
     return 1;
 }

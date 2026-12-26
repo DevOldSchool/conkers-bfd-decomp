@@ -37,7 +37,7 @@ void func_15147740(TrailEffect *arg0) {
             done = 1;
         }
     }
-    effect = arg0->unk_30;
+    effect = arg0->updateCallback2;
     if (effect >= 0x12) {
         effect_destroy(arg0);
         return;

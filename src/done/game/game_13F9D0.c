@@ -217,7 +217,7 @@ void func_15112A80(s32 arg0) {
                     }
                 }
                 slot = index - start;
-                if (gCameras[view].unk3D4->firstPersonView != 0) {
+                if (gCameras[view].actorExtension->firstPersonView != 0) {
                     range = D_800D9B1C;
                 } else if (entry->range == 0) {
                     range = D_800D9B1C;

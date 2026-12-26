@@ -77,8 +77,8 @@ void func_150528C8(struct127 *actor) {
     if (actor->id == 0x4F && actor->parentIndexPlusOne && actor->jointMatrices) {
         actor->y_position = gActors[actor->parentIndexPlusOne].y_position + gActors[actor->parentIndexPlusOne - 1].y_scale * 284.0f;
     }
-    actor->unkF8 |= 0x10000;
-    actor->unk80 = 10;
+    actor->noShoveFlags |= 0x10000;
+    actor->counter2 = 10;
     if (actor->id == 0xA) {
         targetY = gActors[actor->unk222].y_position + 80.0f;
     } else {
@@ -96,7 +96,7 @@ void func_150528C8(struct127 *actor) {
             actor->pitch = (u32)func_1505A630(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
         } else {
             mode = 1;
-            if (gActors[actor->unk124 - 1].playerIndex == 0xFF) {
+            if (gActors[actor->owner - 1].playerIndex == 0xFF) {
                 actor->pitch *= 0.2f;
             }
         }

@@ -137,7 +137,7 @@ typedef struct Game18A8F0LightOutput {
     u8 unk_7;
     s8 direction[3];
     u8 unk_B;
-    u8 unk_C;
+    u8 range;
     u8 unk_D[0x13];
     s16 position[3];
     u8 unk_26[0x2];
@@ -590,7 +590,7 @@ void func_1515EC78(PointLight *light, s32 slot, Game18A8F0LightOutput *output, s
         output->position[i] = position[i];
         output->positionCopy[i] = position[i];
     }
-    output->unk_C = light->range;
+    output->range = light->range;
 }
 
 f32 func_1515F008(s32, s32);

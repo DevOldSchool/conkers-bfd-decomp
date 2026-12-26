@@ -666,7 +666,7 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
         return 1;
     }
     if (temp_t8 == 2) {
-        if (temp_v0->unk5 == 4) {
+        if (temp_v0->drawType == 4) {
             temp_fv0 = temp_v0->x_position - (f32)D_800C3FF4[0];
             temp_fv1 = temp_v0->z_position - (f32)D_800C3FF4[2];
             if (62500.0f < ((temp_fv0 * temp_fv0) + (temp_fv1 * temp_fv1))) {
@@ -753,7 +753,7 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
     }
     record = &gActors[arg3];
     if (gActors[arg3].camera != NULL && gActors[arg3].camera->movementMode == 0x100 &&
-        gActors[arg3].camera->unk73C != 0) {
+        gActors[arg3].camera->aiming != 0) {
         Vec3f lockPos;
 
         lockPos = ((struct Game64120Link *)gActors[arg3].camera)->unk_740;
@@ -1493,13 +1493,13 @@ typedef struct Game64120ControllerView {
     s32 kind;
     u8 type;
     u8 pad05[0x37];
-    f32 field3C;
+    f32 xzVelocity;
     u8 pad40[0x44];
     u16 animation;
     u8 pad86[0x27];
-    u8 fieldAD;
+    u8 inWater;
     u8 padAE[0x11C];
-    u8 field1CA;
+    u8 health;
     u8 pad1CB[0x130];
     u8 flags2FB;
     u8 pad2FC[0x20];
@@ -1539,13 +1539,13 @@ void func_15039CC8(Game64120ControllerView *object) {
                 }
             }
             if (object->kind == 1) {
-                if ((object->field1CA == 0) ||
-                    ((object->fieldAD != 0) && (object->field3C < 5.0f)) ||
+                if ((object->health == 0) ||
+                    ((object->inWater != 0) && (object->xzVelocity < 5.0f)) ||
                     (object->extra31C[0x197] != 0) ||
-                    (object->field3C > 20.0f)) {
+                    (object->xzVelocity > 20.0f)) {
                     object->flags2FB |= 4;
                 }
-            } else if (object->field1CA == 0) {
+            } else if (object->health == 0) {
                 object->flags2FB |= 4;
             }
         }

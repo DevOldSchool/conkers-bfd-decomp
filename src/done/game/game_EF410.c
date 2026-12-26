@@ -656,11 +656,11 @@ void func_150C3230(struct127 *actor) {
     s32 reason;
     GameEF410Release release;
 
-    actor->unkF8 |= 0x04000000;
+    actor->noShoveFlags |= 0x04000000;
     if (actor->unk222 != 0 && actor->parentIndexPlusOne == 0) {
-        actor->old_x_position = gActors[actor->unk124 - 1].x_position;
-        actor->old_y_position = gActors[actor->unk124 - 1].y_position;
-        actor->old_z_position = gActors[actor->unk124 - 1].z_position;
+        actor->old_x_position = gActors[actor->owner - 1].x_position;
+        actor->old_y_position = gActors[actor->owner - 1].y_position;
+        actor->old_z_position = gActors[actor->owner - 1].z_position;
         actor->unk222 = 0;
     }
     func_15059C84(actor);
@@ -712,7 +712,7 @@ void func_150C3230(struct127 *actor) {
             release.position.x = actor->x_position;
             release.position.y = actor->y_position;
             release.position.z = actor->z_position;
-            release.owner = &gActors[actor->unk124 - 1];
+            release.owner = &gActors[actor->owner - 1];
             release.index = actor->parentIndexPlusOne;
             if (linked != NULL) {
                 linked->immune = linked->stunned = 0;
@@ -759,14 +759,14 @@ void func_150C3574(struct127 *arg0) {
 
     speed = 0.25f;
     rate = 0.5f;
-    arg0->unk80 = 10;
+    arg0->counter2 = 10;
     if (arg0->id == 0x25) {
         func_1505A250(0.0f, 0.0f, 0.15f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
         speed = 0.1f;
         if (arg0->unk87 & 1) {
             arg0->unk224 = arg0->y_position;
         }
-        arg0->unk_160 = 0;
+        arg0->shadowSize = 0;
     }
     func_1505A3A8(0.0f, arg0, 2.0f, speed, 0);
     arg0->gravity = 3.0f;
@@ -812,16 +812,16 @@ void func_150C3574(struct127 *arg0) {
     }
     func_150599C8((u8 *)arg0, 2, heading);
     if (arg0->heightAboveGround > 30.0f) {
-        arg0->unk44 *= 0.9f;
+        arg0->stickSpeed *= 0.9f;
     } else {
-        arg0->unk44 = dist * 2.0f;
+        arg0->stickSpeed = dist * 2.0f;
     }
     if (arg0->carrierActor != 0) {
-        arg0->unk44 = 0.0f;
+        arg0->stickSpeed = 0.0f;
     }
-    func_15052490(arg0, arg0->targetAngle, arg0->unk44,
+    func_15052490(arg0, arg0->targetAngle, arg0->stickSpeed,
                   (2.0f - arg0->xz_scale) * rate);
-    if (arg0->unk44 < 0.2f) {
+    if (arg0->stickSpeed < 0.2f) {
         func_100109D0((s32)arg0);
     } else if (func_100107F8((u8 *)arg0) == 0) {
         if (arg0->id == 0xAC) {
@@ -833,7 +833,7 @@ void func_150C3574(struct127 *arg0) {
         }
         func_1506E5FC();
     } else {
-        volume = arg0->unk44 * 2500.0f;
+        volume = arg0->stickSpeed * 2500.0f;
         if (volume > 0x6D60) {
             volume = 0x6D60;
         }
@@ -842,7 +842,7 @@ void func_150C3574(struct127 *arg0) {
         }
         func_1001091C((u8 *)arg0, volume);
     }
-    if (arg0->unk44 < 0.2f) {
+    if (arg0->stickSpeed < 0.2f) {
         func_100109D0((s32)arg0);
     }
 }
@@ -871,7 +871,7 @@ void func_150C3994(struct127 *actor) {
         func_10010630(0x92, actor, 0x7D00, 0xC8, 0x9C4);
         actor->unk_136 = 1;
     }
-    if (actor->unk83 == 0) {
+    if (actor->counter5 == 0) {
         actor->unk148 = 70.0f;
         if (actor->unk2E4.w == 0) {
             func_151B9BF0(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
@@ -886,18 +886,18 @@ void func_150C3994(struct127 *actor) {
         sound_play_at_actor(0x1A9, actor, 0x7FFF, 0x3E8, 0x7D0);
         actor->attackMoveIndexPlusOne = 1;
         actor->attackMoveTimeLeft = 500.0f;
-        actor->unkF8 |= 0x01008000;
+        actor->noShoveFlags |= 0x01008000;
     }
     actor->immune = 0xFF;
-    if (++actor->unk83 >= 11) {
-        actor->unkF8 &= ~0x8000;
+    if (++actor->counter5 >= 11) {
+        actor->noShoveFlags &= ~0x8000;
     }
     actor->yaw = (actor->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)actor);
     actor->pitch += actor->unk148;
     actor->unk148 *= 0.96f;
-    if ((actor->heightAboveGround == 0.0f && actor->unk83 >= 21 && actor->rootOffsetY == 0) ||
-        actor->unk107 != 0 || actor->health == 0) {
+    if ((actor->heightAboveGround == 0.0f && actor->counter5 >= 21 && actor->rootOffsetY == 0) ||
+        actor->hasHit != 0 || actor->health == 0) {
         func_150C3D5C(actor);
         func_10010630(0x93, actor, 0x7D00, 0xC8, 0x9C4);
         func_15060F28((u8 *)actor, 1);

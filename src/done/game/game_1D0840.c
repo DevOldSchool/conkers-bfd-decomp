@@ -998,7 +998,7 @@ void func_151A4E9C(TrailEffect *arg0) {
     u8 *temp_v0;
 
     temp_v0 = arg0->data;
-    arg0->unk_30 = 0;
+    arg0->updateCallback2 = 0;
     arg0->flags = (u16)(arg0->flags & 0xFFFD);
     temp_v0[0x30] |= 1;
     temp_v0[0x30] |= 4;

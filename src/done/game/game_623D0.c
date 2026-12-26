@@ -399,10 +399,10 @@ void func_15036148(void) {
     s16 output2;
     s32 index;
 
-    if (!(gCameras->unk5F0 & 1)) {
+    if (!(gCameras->specialFlags & 1)) {
         for (index = 0; index != 25; index++) {
             actor = &gActors[index];
-            if (actor->interaction_state != 0 && (actor->unk5 == 0 || actor->unk5 == 1)) {
+            if (actor->interaction_state != 0 && (actor->drawType == 0 || actor->drawType == 1)) {
                 if (actor->waterY != -10000.0f && actor->waterY < actor->y_position &&
                     actor->groundY < actor->waterY && actor->heightAboveGround > 5.0f) {
                     func_1507C3E0(actor, &height, &output1, &output2);

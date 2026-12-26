@@ -77,7 +77,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->actorIndex = actorIndex;
     actor->camera = view;
     state->angleOffsetPreset = 1;
-    state->unk84 = 0xE;
+    state->availableModes = 0xE;
     state->specialMoveFlags = 0;
     state->allowedPresets = 0xD;
     state->distancePreset = 3;
@@ -92,7 +92,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->previousActorPosition.y = state->focus.y;
     state->previousActorPosition.z = state->focus.z;
     state->controlYaw = 999.0f;
-    state->unk5F0 |= 0x80000000;
+    state->specialFlags |= 0x80000000;
     func_15124AB4(view);
     func_15125394(view);
     state->clearDepthFrames = 0xA;
@@ -104,14 +104,14 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->controllerIndex = actorIndex;
     actor = &gActors[actorIndex];
     state->actor = actor;
-    state->unk3D4 = actor->extension;
+    state->actorExtension = actor->extension;
     func_151298C0(view, resource, actor);
     state->forcedButtonDelay = 2;
     state->distanceBeforeCloseUp = -1.0f;
     state->heightBeforeCloseUp = -1.0f;
     state->centerBias = 999.0f;
     state->fixedZoneAngleRadians = state->viewYawRadians;
-    state->unk3D4->unk_18C = 999.0f;
+    state->actorExtension->unk_18C = 999.0f;
     func_1512D6F0(view);
     func_15125924(view);
     state->targetFocusFollowFraction = 1.0f;
@@ -170,7 +170,7 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     func_15125330(view);
     func_1512523C(view);
     func_15123070(view);
-    view->unk5F0 |= 4;
+    view->specialFlags |= 4;
     if (gLevel != LEVEL_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
         camera_push_command(view, 5, NULL);
         D_800C3600.returnYaw = view->yaw;

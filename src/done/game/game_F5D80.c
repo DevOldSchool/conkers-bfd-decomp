@@ -508,7 +508,7 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
                     actor->disable_run = 0xA;
                     actor->scriptCommand = 0;
                     actor->scriptKey = 0x13;
-                    if (gActors[actor->unk124].parentIndexPlusOne != 0) {
+                    if (gActors[actor->owner].parentIndexPlusOne != 0) {
                         actor->scriptKey = 0x14;
                     }
                 } else {

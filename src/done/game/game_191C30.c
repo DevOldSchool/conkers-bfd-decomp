@@ -51,7 +51,7 @@ void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 group) {
     actor = camera->actor;
     if (actor != NULL) {
         extension = actor->extension;
-        if ((extension != NULL) && (extension->unk198 != 0)) {
+        if ((extension != NULL) && (extension->aimState != 0)) {
             return 0;
         }
     }

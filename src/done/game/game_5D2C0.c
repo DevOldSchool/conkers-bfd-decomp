@@ -72,7 +72,7 @@ s32 func_1502FFD8(ActorAttachment *arg0, struct127 *arg1) {
                 return 1;
             }
         }
-        kind = arg1->unk_66 & 0xC;
+        kind = arg1->drawFlags & 0xC;
         size = (s32)((u32)arg0->displayLists - (u32)sp3C);
         if (!(arg0->flags & 0x10) && kind == 8 && arg0->unk_30 != 0) {
             arg0->vertices[0] = memory_alloc(size, 1, 2, 2);
@@ -560,18 +560,18 @@ s32 func_15030E08(s32 gdl, s32 viewport, s32 arg2) {
             continue;
         }
         if (arg2 == 2) {
-            if (temp_v0->unk5 != 7) {
+            if (temp_v0->drawType != 7) {
                 var_s0 = temp_s2;
                 continue;
             }
         } else {
             temp_v0_2 = func_1506196C(temp_v0, viewport);
             if (arg2 == 1) {
-                if (!(var_s0->flags & 2) && (temp_v0_2 == 0xFF) && (temp_v0->unk5 != 1)) {
+                if (!(var_s0->flags & 2) && (temp_v0_2 == 0xFF) && (temp_v0->drawType != 1)) {
                     var_s0 = temp_s2;
                     continue;
                 }
-            } else if ((var_s0->flags & 2) || (temp_v0_2 < 0xFF) || (temp_v0->unk5 == 1)) {
+            } else if ((var_s0->flags & 2) || (temp_v0_2 < 0xFF) || (temp_v0->drawType == 1)) {
                 var_s0 = temp_s2;
                 continue;
             }
@@ -689,7 +689,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     func_1502CC34(arg2, viewport, alpha, color, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     enabled = 1;
     fogMode = D_800B0DF0->fogEnd;
-    kind = arg2->unk_66 & 0xC;
+    kind = arg2->drawFlags & 0xC;
     if (kind == 0xC) {
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x20000; }
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9BFFFFF; g->w1 = 0; }
@@ -712,7 +712,7 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
         }
         if ((s32)arg2->viewLights[viewport] != 0) {
             flags = (arg2->snapUpdates != 0 || created) ? 0xA : 2;
-            if (arg2->unk5 != 5 && arg2->lightCounts[1] != 0 && (arg2->unk_66 & 0xC) && !created) {
+            if (arg2->drawType != 5 && arg2->lightCounts[1] != 0 && (arg2->drawFlags & 0xC) && !created) {
                 dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], arg2->lightCounts[1], (s32)arg2->ambientLight + gFrameBufferIndex * 8);
             } else {
                 dl = (Game5D2C0Command *)func_1515D914((s32)dl, viewport, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], (s32)arg2->ambientLight + gFrameBufferIndex * 8, &arg2->lightCounts[1], 2, (s32)(arg2->ambientColor), flags, (s32)D_800D9E28);
@@ -1164,7 +1164,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
             break;
         case 0x9B:
             id = 0;
-            if (arg1->unk5 == 5) {
+            if (arg1->drawType == 5) {
                 arg0->joint = 0;
             } else if (arg1->id == 0x8B) {
                 arg0->joint = 6;
@@ -1193,7 +1193,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
             break;
         case 0x9F:
             id = 0;
-            if (arg1->unk5 == 5) {
+            if (arg1->drawType == 5) {
                 arg0->joint = 0;
             } else if (arg1->id == 0xB5) {
                 arg0->joint = 0x12;
@@ -1220,7 +1220,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
             break;
         case 0x9D:
             id = 0;
-            if (arg1->unk5 == 5) {
+            if (arg1->drawType == 5) {
                 arg0->joint = 0;
             } else if (arg1->id == 0x8B) {
                 arg0->joint = 6;
@@ -2159,7 +2159,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
             }
             break;
         case 0x89:
-            if (arg1->unk5 == 5) {
+            if (arg1->drawType == 5) {
                 id = 3;
                 arg0->joint = 0;
                 break;
@@ -2182,7 +2182,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
             }
             break;
         case 0x91:
-            if (arg1->unk5 == 5) {
+            if (arg1->drawType == 5) {
                 arg0->joint = 0;
                 if (arg1->gravity == 0.0f) {
                     id = 3;
@@ -2320,13 +2320,13 @@ s32 func_15033440(ActorAttachment *arg0, struct127 *arg1) {
     switch (temp_v0) {
     case 0x27:
     case 0x35:
-        if (arg1->unk5 == 5) {
+        if (arg1->drawType == 5) {
             arg0->joint = 0;
             arg0->angleZ = (s16)(arg0->angleZ + (gFrameTicks * 0xAAA));
         }
         break;
     case 0x29:
-        if (arg1->unk5 == 5) {
+        if (arg1->drawType == 5) {
             arg0->joint = 0;
         }
         break;
@@ -2492,7 +2492,7 @@ s32 func_15033838(ActorAttachment *arg0, struct127 *owner) {
         mode = 6;
         if ((owner->animationId.uh == 0x221 || owner->animationId.uh == 0x223 ||
              owner->animationId.uh == 0x31B) &&
-            owner->extension->unk198 == 2) {
+            owner->extension->aimState == 2) {
             valid = 1;
         }
     } else {
@@ -2638,7 +2638,7 @@ s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
     return 1;
 }
 s32 func_15033E00(ActorAttachment *arg0, struct127 *arg1) {
-    if (arg1->unk5 == 3) {
+    if (arg1->drawType == 3) {
         return 1;
     }
     return 0;

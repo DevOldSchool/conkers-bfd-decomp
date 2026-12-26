@@ -63,7 +63,7 @@ void func_150B12FC(struct127 *owner) {
     f32 target;
 
     original = owner->moveAngle;
-    owner->unk80 = 0xA;
+    owner->counter2 = 0xA;
     {
         f32 height = (f32)D_800D2104[owner->spawnIndex]->y;
 
@@ -100,7 +100,7 @@ void func_150B1484(struct127 *owner) {
     s32 offset;
 
     original = owner->moveAngle;
-    owner->unk80 = 10;
+    owner->counter2 = 10;
     if (owner->stunned == 0) {
         f32 height;
 
@@ -243,19 +243,19 @@ void func_150B19E0(struct127 *arg0) {
 
     target = 0.0f;
     arg0->floatWeight = 0x19;
-    arg0->unkF8 &= ~4;
+    arg0->noShoveFlags &= ~4;
     arg0->carriedActor = 0;
-    arg0->unkF8 |= 0x80;
+    arg0->noShoveFlags |= 0x80;
     if (arg0->xz_velocity > 1.0f) {
-        arg0->unkF8 |= 4;
+        arg0->noShoveFlags |= 4;
     }
-    random = arg0->unk25C;
+    random = arg0->taskAttributes;
     arg0->stunned = 10;
     arg0->hitRuleSet = 3;
     arg0->unkFC = 0xA7;
-    arg0->unk80 = 1;
+    arg0->counter2 = 1;
     if (random & 0x40) {
-        arg0->unk25C = random & ~0x40;
+        arg0->taskAttributes = random & ~0x40;
         arg0->old_x_position = D_800CC2E4;
         arg0->old_z_position = D_800CC2EC;
     }

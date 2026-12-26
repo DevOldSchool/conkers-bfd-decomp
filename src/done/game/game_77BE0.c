@@ -102,7 +102,7 @@ void func_1504A730(void) {
         }
         p->platformIndexPlusOne = 0;
         p->moved = 0;
-        p->unkF4 &= 0xFFEE5FFF;
+        p->movementControl &= 0xFFEE5FFF;
         gDebugActorIndex = i;
         if (p->y_position <= p->removeBelowY) {
             if (p->playerIndex == 0xFF) {
@@ -153,7 +153,7 @@ void func_1504A730(void) {
         }
         if (p->playerIndex != 0xFF) {
             func_150A11C4(p);
-        } else if (p->unkF8 & 0x400000) {
+        } else if (p->noShoveFlags & 0x400000) {
             func_150A278C(p);
         }
         p->old_x_position = p->x_position;
@@ -178,7 +178,7 @@ void func_1504A730(void) {
         if (D_800B0DF0->actorPreUpdateCallback != 0) {
             D_80086004[D_800B0DF0->actorPreUpdateCallback](p);
         }
-        if (!(p->unk25C & 0x200)) {
+        if (!(p->taskAttributes & 0x200)) {
             if (D_80086014[p->interaction_state] != NULL) {
                 D_80086014[p->interaction_state](p);
             }
@@ -339,7 +339,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     result = 0.0f;
     ((Game77BE0Inner *)arg0->extension)->unk_68 = 0;
     arg0->unk_110 = 0;
-    if (arg0->stunned == 0 && arg0->health != 0 && arg0->extension->unk198 == 0) {
+    if (arg0->stunned == 0 && arg0->health != 0 && arg0->extension->aimState == 0) {
         stick = D_800CC284->stick_x;
         boost = D_800CC284->stick_y;
     } else {
@@ -492,7 +492,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
             result = arg0->target_speed;
         }
         // RULE-EXCEPTION: value-neutral (s8) cast, it gives this 1 its own register (0x1504B910 li $t8,1; 0x1504B974 sb $t8,0x80($s0)) and leaves $v1 to the 1U of the in_water tests; without it those tests load 1 into $at (38 instruction diff lines)
-        *(s8 *)&arg0->unk80 = 1;
+        *(s8 *)&arg0->counter2 = 1;
     } else {
         func_15052408(arg0);
         if (arg0->xz_velocity > 16.0f) {
@@ -553,21 +553,21 @@ extern void func_1505E650(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
 void func_1504BB88(struct127 *arg0) {
     s32 var_v0;
 
-    var_v0 = arg0->unk25C;
+    var_v0 = arg0->taskAttributes;
     if (var_v0 & 0x10) {
-        arg0->unk83 = 0xFF;
+        arg0->counter5 = 0xFF;
         arg0->disable_run = 0xFF;
         if (arg0->interaction_state == 1) {
             func_1505E650((u8 *)arg0, 0xD6, 1.15f, 3.0f, 0.0f, 0.0f, 0);
         }
-        var_v0 = (arg0->unk25C &= ~0x10);
+        var_v0 = (arg0->taskAttributes &= ~0x10);
     }
     if (var_v0 & 2) {
         if (arg0->carriedActor != 0) {
             func_1504BAF0(arg0);
-            var_v0 = arg0->unk25C;
+            var_v0 = arg0->taskAttributes;
         }
-        arg0->unk25C = var_v0 & ~2;
+        arg0->taskAttributes = var_v0 & ~2;
     }
 }
 typedef struct {
@@ -781,9 +781,9 @@ void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
         func_15064A14(arg0);
         return;
     }
-    if (arg0->unk81 == 0 && arg0->stunned == 0 && arg0->in_water == 0) {
-        if (arg0->unk83 == 0 && st->actionStage != 3) {
-            arg0->unk80 = 1;
+    if (arg0->counter3 == 0 && arg0->stunned == 0 && arg0->in_water == 0) {
+        if (arg0->counter5 == 0 && st->actionStage != 3) {
+            arg0->counter2 = 1;
             arg0->unk100 &= 0xF3;
             D_800CC2BC |= 0x80;
             speed = 1.0f;
@@ -791,22 +791,22 @@ void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
             blend = 4.0f;
             vel = arg0->xz_velocity * 0.4f + arg2 * 0.6f;
             st = arg0->extension;
-            if (st->unk_46 > 0 || st->unk4E != 0 || arg0->carriedActor >= 100 || arg1 != 0 ||
-                (st->unk_32 & 3) || st->currentAction != 0 || st->unk_1A != 0 ||
-                st->unk8 > 0 || st->unk_17 != 0) {
+            if (st->bitten > 0 || st->transport != 0 || arg0->carriedActor >= 100 || arg1 != 0 ||
+                (st->walkAttributes & 3) || st->currentAction != 0 || st->injured != 0 ||
+                st->drunkenness > 0 || st->environmentSuit != 0) {
                 if (func_15064B94((u8 *)arg0, vel, vel, arg1, arg2) != 0) {
                     return;
                 }
                 st = arg0->extension;
             }
             pressed = D_800CC284->button & 0x2000;
-            if (pressed == 0 || D_800CC2B1 != 0 || st->currentAction != 0 || (st->unk4E & 0xF) == 1) {
+            if (pressed == 0 || D_800CC2B1 != 0 || st->currentAction != 0 || (st->transport & 0xF) == 1) {
                 if (arg0->xz_velocity > 4.0f) {
-                    st->unk_37 = 0;
+                    st->dwalk = 0;
                     st = arg0->extension;
                 }
-                pressed = st->unk4E;
-                if ((st->unk4E == 1 || pressed == 0x81) && vel > 1.0f) {
+                pressed = st->transport;
+                if ((st->transport == 1 || pressed == 0x81) && vel > 1.0f) {
                     arg2 = 10.0f;
                     anim = 0x302;
                     speed = arg0->xz_velocity / 7.0f + 0.2f;
@@ -821,7 +821,7 @@ void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
                     anim = 0xDF;
                     speed = vel / 12.0f;
                 } else if (arg0->waterY != -10000.0f && arg0->y_position < arg0->waterY &&
-                           arg0->xz_velocity >= 1.0f && st->unk4E == 0) {
+                           arg0->xz_velocity >= 1.0f && st->transport == 0) {
                     speed = vel / 18.0f + 0.2f;
                     anim = 0x8B;
                     arg0->speedPercent = 0x4B;
@@ -838,7 +838,7 @@ void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
                 } else {
                     anim = func_1504C078();
                 }
-                if (arg0->heightAboveGround > 60.0f && arg0->extension->unk4E == 0) {
+                if (arg0->heightAboveGround > 60.0f && arg0->extension->transport == 0) {
                     speed = 0.5f;
                     anim = 0x38;
                     arg0->unk100 |= 0x10;
@@ -849,17 +849,17 @@ void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
                     anim = 0x21;
                     blend = 3.0f;
                     arg0->disable_run = 8;
-                    arg0->unk83 = 0x11;
+                    arg0->counter5 = 0x11;
                 }
             } else if (pressed != 0) {
                 if (arg0->xz_velocity < 3.0f) {
-                    st->unk_37 = 1;
+                    st->dwalk = 1;
                 }
-                if (arg0->unk44 > 2.6f && (st = arg0->extension)->unk_37 != 0) {
-                    st->unk_4 = 1;
+                if (arg0->stickSpeed > 2.6f && (st = arg0->extension)->dwalk != 0) {
+                    st->duckTilt = 1;
                     arg0->speedPercent = 0x28;
                     blend = 5.0f;
-                    speed = arg0->unk44 / 15.0f + 0.5f;
+                    speed = arg0->stickSpeed / 15.0f + 0.5f;
                     anim = func_1504C0B8();
                 } else {
                     blend = 6.0f;
@@ -871,7 +871,7 @@ void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
         if (anim != 999) {
             func_1505E650((u8 *)arg0, anim & 0xFFFF, speed, blend, start, 0.0f, 0);
         }
-    } else if (arg0->animationId.uh == 0x21 && D_800CC2B1 == 0 && arg0->unk44 == 0.0f &&
+    } else if (arg0->animationId.uh == 0x21 && D_800CC2B1 == 0 && arg0->stickSpeed == 0.0f &&
                (D_800CC284->button & 0x2000)) {
         func_1505E650((u8 *)arg0, 0x16, 1.5f, 6.0f, 0.0f, 0.0f, 0);
     }

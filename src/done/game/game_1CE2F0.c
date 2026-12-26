@@ -110,18 +110,18 @@ typedef struct Game1CE2F0SparkEmit {
     TextureSource *data;
     s32 flags;
     u8 unk_08[4];
-    s16 fieldC, delay;
+    s16 frame, step;
     s16 pos[3];
-    s16 field16, field18;
+    s16 vx, vz;
     u8 unk_1A[2];
     s8 frac[3];
-    s8 unk_1F;
-    s16 field20, field22, field24, field26;
-    s16 scale;
-    s8 field2A;
+    s8 callback;
+    s16 vy, gravity, scaleX, scaleY;
+    s16 lifetime;
+    s8 fade;
     u8 unk_2B;
-    u8 field2C, field2D, field2E;
-    s8 field2F, field30, field31, field32;
+    u8 red, green, blue;
+    s8 alpha, env0, env1, env2;
     u8 unk_33;
     u16 flags34;
     u8 unk_36[2];
@@ -132,7 +132,7 @@ typedef struct Game1CE2F0SparkFade {
     s16 unk_14;
     s16 unk_16;
     s16 unk_18;
-    s16 unk_1A;
+    s16 gravity;
 } Game1CE2F0SparkFade;
 
 typedef struct Game1CE2F0SparkTrail {
@@ -149,18 +149,18 @@ typedef struct Game1CE2F0SparkTrailEmit {
     TextureSource *data;
     s32 flags;
     u8 unk_08[4];
-    s16 fieldC, delay;
+    s16 frame, step;
     s16 x, y, z;
-    s16 field16, field18;
+    s16 vx, vz;
     u8 unk_1A[2];
     s8 fracX, fracZ, fracY;
-    s8 unk_1F;
-    s16 field20, field22, field24, field26;
-    s16 scale;
-    s8 field2A;
+    s8 callback;
+    s16 vy, gravity, scaleX, scaleY;
+    s16 lifetime;
+    s8 fade;
     u8 unk_2B;
-    u8 field2C, field2D, field2E;
-    s8 field2F, field30, field31, field32;
+    u8 red, green, blue;
+    s8 alpha, env0, env1, env2;
     u8 unk_33;
     u16 flags34;
     u8 unk_36[2];
@@ -182,25 +182,25 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
     arg0->source.pending += arg0->source.rate * gFrameTimeStep;
     src = &arg0->source;
     if (arg0->source.pending > 1.0f) {
-        emit.field2C = 0xFF;
-        emit.field2D = 0xFF;
-        emit.field2E = 0xFF;
-        emit.field30 = 0;
-        emit.field31 = 0;
-        emit.field32 = 0;
-        emit.unk_1F = 0x10;
+        emit.red = 0xFF;
+        emit.green = 0xFF;
+        emit.blue = 0xFF;
+        emit.env0 = 0;
+        emit.env1 = 0;
+        emit.env2 = 0;
+        emit.callback = 0x10;
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
-        emit.fieldC = 0;
+        emit.frame = 0;
         emit.data = &D_80090B60[39];
-        emit.field16 = 0;
-        emit.field20 = 0;
-        emit.field18 = 0;
-        emit.field22 = 0;
-        emit.field2A = 0;
-        emit.field2F = 0;
-        emit.field26 = 0x7D0;
-        emit.field24 = 0x7D0;
+        emit.vx = 0;
+        emit.vy = 0;
+        emit.vz = 0;
+        emit.gravity = 0;
+        emit.fade = 0;
+        emit.alpha = 0;
+        emit.scaleY = 0x7D0;
+        emit.scaleX = 0x7D0;
         do {
             f32 dx, dy, dz;
             a = func_150ADA20() & 0xFF;
@@ -219,18 +219,18 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             if (func_150ADA20() & 1) {
                 emit.flags34 |= 8;
             }
-            emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
+            emit.step = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = D_80090B60[39].frames * (0x100 / emit.delay);
-            motion.a.base = emit.scale;
-            motion.b.base = emit.scale;
+            emit.lifetime = D_80090B60[39].frames * (0x100 / emit.step);
+            motion.a.base = emit.lifetime;
+            motion.b.base = emit.lifetime;
             motion.b.lim = motion.b.base >> 1;
             motion.a.lim = motion.a.base - (motion.a.base >> 2);
             motion.a.mul = 0xFF / (motion.a.base - motion.a.lim);
             motion.b.mul = life / (motion.b.base - motion.b.lim);
-            motion.c.lim = emit.scale >> 2;
+            motion.c.lim = emit.lifetime >> 2;
             motion.c.mul = 0xFF / motion.c.lim;
-            motion.d.lim = emit.scale >> 1;
+            motion.d.lim = emit.lifetime >> 1;
             motion.d.mul = life / motion.d.lim;
             emit.x = src->x;
             emit.y = src->y;
@@ -372,24 +372,24 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
     arg0->source.pending += arg0->source.rate * gFrameTimeStep;
     src = &arg0->source;
     if (arg0->source.pending > 1.0f) {
-        emit.field2C = 0xFF;
-        emit.field2D = 0xFF;
-        emit.field2E = 0xFF;
-        emit.field30 = 0;
-        emit.field31 = 0;
-        emit.field32 = 0;
-        emit.unk_1F = 0x11;
+        emit.red = 0xFF;
+        emit.green = 0xFF;
+        emit.blue = 0xFF;
+        emit.env0 = 0;
+        emit.env1 = 0;
+        emit.env2 = 0;
+        emit.callback = 0x11;
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
-        emit.fieldC = 0;
+        emit.frame = 0;
         emit.data = &D_80090B60[39];
-        emit.field16 = 0;
-        emit.field20 = 0;
-        emit.field18 = 0;
-        emit.field22 = 0;
-        emit.field2A = 0;
-        emit.field2F = 0;
-        emit.field24 = emit.field26 = 0x7D0;
+        emit.vx = 0;
+        emit.vy = 0;
+        emit.vz = 0;
+        emit.gravity = 0;
+        emit.fade = 0;
+        emit.alpha = 0;
+        emit.scaleX = emit.scaleY = 0x7D0;
         do {
             f32 r;
             a = func_150ADA20() & 0xFF;
@@ -408,10 +408,10 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
             if (func_150ADA20() & 1) {
                 emit.flags34 |= 8;
             }
-            emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
+            emit.step = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = D_80090B60[39].frames * (0x100 / emit.delay);
-            scale = emit.scale;
+            emit.lifetime = D_80090B60[39].frames * (0x100 / emit.step);
+            scale = emit.lifetime;
             fade.a.base = scale;
             fade.a.lim = scale - (scale >> 2);
             fade.b.base = scale;
@@ -463,9 +463,9 @@ typedef struct Game1CE2F0CopyHeader {
 typedef union Game1CE2F0CopyParams {
     struct {
         Game1CE2F0CopyHeader header;
-        f32 valueC;
+        f32 radius;
         f32 value10;
-        f32 value14;
+        f32 rate;
         s16 values18[6];
     } fields;
     f64 align;
@@ -477,9 +477,9 @@ void func_151A1EE8(TimedEffect *arg0) {
     Game1CE2F0SparkDelay *delay = (Game1CE2F0SparkDelay *)(arg0 + 1);
 
     params.fields.header = *(Game1CE2F0CopyHeader *)&delay->position;
-    params.fields.valueC = delay->radius;
+    params.fields.radius = delay->radius;
     params.fields.value10 = 0.0f;
-    params.fields.value14 = delay->rate;
+    params.fields.rate = delay->rate;
     params.fields.values18[0] = delay->delayBase;
     params.fields.values18[1] = delay->delayRange;
     params.fields.values18[2] = delay->lifeBase;
@@ -508,25 +508,25 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
     arg0->source.pending += arg0->source.rate * gFrameTimeStep;
     src = &arg0->source;
     if (arg0->source.pending > 1.0f) {
-        emit.field2C = 5;
-        emit.field2D = 0;
-        emit.field2E = 0;
-        emit.field30 = 0;
-        emit.field31 = 0;
-        emit.field32 = 0;
-        emit.unk_1F = 0x12;
+        emit.red = 5;
+        emit.green = 0;
+        emit.blue = 0;
+        emit.env0 = 0;
+        emit.env1 = 0;
+        emit.env2 = 0;
+        emit.callback = 0x12;
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
-        emit.fieldC = 0;
+        emit.frame = 0;
         emit.data = &D_80090B60[39];
-        emit.field16 = 0;
-        emit.field20 = 0;
-        emit.field18 = 0;
-        emit.field22 = 0;
-        emit.field2A = 0;
-        emit.field2F = 0;
-        emit.field26 = 0x7D0;
-        emit.field24 = 0x7D0;
+        emit.vx = 0;
+        emit.vy = 0;
+        emit.vz = 0;
+        emit.gravity = 0;
+        emit.fade = 0;
+        emit.alpha = 0;
+        emit.scaleY = 0x7D0;
+        emit.scaleX = 0x7D0;
         do {
             f32 r;
             a = func_150ADA20() & 0xFF;
@@ -545,24 +545,24 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
             if (func_150ADA20() & 1) {
                 emit.flags34 |= 8;
             }
-            emit.delay = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
+            emit.step = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
             life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.scale = D_80090B60[39].frames * (0x100 / emit.delay);
-            fade.ramp.a.base = emit.scale;
-            fade.ramp.a.lim = emit.scale - (emit.scale >> 2);
-            fade.ramp.b.base = emit.scale;
-            fade.ramp.a.mul = 0xFF / (emit.scale - fade.ramp.a.lim);
-            half = emit.scale >> 1;
+            emit.lifetime = D_80090B60[39].frames * (0x100 / emit.step);
+            fade.ramp.a.base = emit.lifetime;
+            fade.ramp.a.lim = emit.lifetime - (emit.lifetime >> 2);
+            fade.ramp.b.base = emit.lifetime;
+            fade.ramp.a.mul = 0xFF / (emit.lifetime - fade.ramp.a.lim);
+            half = emit.lifetime >> 1;
             fade.ramp.b.lim = half;
-            fade.ramp.b.mul = life / (emit.scale - half);
-            fade.ramp.c.lim = emit.scale >> 1;
-            fade.ramp.c.mul = 0xFF / (emit.scale >> 1);
-            fade.ramp.d.lim = emit.scale >> 2;
-            fade.ramp.d.mul = 0xFF / (emit.scale >> 2);
-            fade.unk_14 = emit.scale >> 1;
+            fade.ramp.b.mul = life / (emit.lifetime - half);
+            fade.ramp.c.lim = emit.lifetime >> 1;
+            fade.ramp.c.mul = 0xFF / (emit.lifetime >> 1);
+            fade.ramp.d.lim = emit.lifetime >> 2;
+            fade.ramp.d.mul = 0xFF / (emit.lifetime >> 2);
+            fade.unk_14 = emit.lifetime >> 1;
             fade.unk_16 = func_150ADA20() % (src->field22 + 1) + src->field20;
-            fade.unk_18 = emit.scale >> 1;
-            fade.unk_1A = func_150ADA20() % 81 + 0x50;
+            fade.unk_18 = emit.lifetime >> 1;
+            fade.gravity = func_150ADA20() % 81 + 0x50;
             emit.pos[0] = x;
             emit.pos[1] = y;
             emit.pos[2] = z;
@@ -610,7 +610,7 @@ void func_151A24A8(u8 *arg0) {
         ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_3;
     }
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_18) {
-        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->unk_1A;
+        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->gravity;
         temp_v0->unk_18 = -0x270F;
     }
 }
@@ -638,7 +638,7 @@ void func_151A25E0(u8 *arg0) {
         ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo_2;
     }
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_18) {
-        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->unk_1A;
+        ((Game1944C0MovingEffect *)arg0)->gravity = temp_v0->gravity;
         temp_v0->unk_18 = -0x270F;
     }
     temp_lo_3 = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.c.mul;
@@ -647,34 +647,34 @@ void func_151A25E0(u8 *arg0) {
     ((Game1944C0MovingEffect *)arg0)->env0 = temp_lo_3;
 }
 typedef struct Game1CE2F0Particle {
-    s32 flags;
-    s32 field4;
-    s16 kind;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
     s16 duration;
-    s32 fieldC;
-    s32 field10;
+    s32 frame;
+    s32 frameSpeed;
     u8 color0[4];
     u8 color1[4];
-    u8 field1C;
-    u8 field1D;
+    u8 intensity;
+    u8 texture;
     s16 fadeSteps;
     s16 fadeRate;
     s16 field22;
     f32 field24;
-    f32 size0;
-    f32 size1;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
+    Vec3f offset;
     Vec3f velocity;
-    Vec3f direction;
-    f32 field54;
-    s32 flags58;
-    u8 unk_5C[4];
+    f32 gravity;
+    s32 flags;
+    u8 visibility[4];
     u8 field60;
     u8 field61;
-    u8 field62;
-    s8 field63;
-    s8 field64;
-    u8 field65;
+    u8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    u8 callbackSet;
     u8 unk_66[0xA];
 } Game1CE2F0Particle;
 
@@ -720,13 +720,13 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     packet.fadeRate = 0xFF / fadeSteps;
     motion.track.current = trackCurrent;
     motion.track.callbackIndex = callbackIndex;
-    packet.field1D = 0x27;
-    packet.kind = 0x5203;
-    packet.flags = 0x200005;
-    packet.field4 = 0;
+    packet.texture = 0x27;
+    packet.modes = 0x5203;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
     packet.duration = duration;
-    packet.fieldC = 0;
-    packet.field10 = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color0[0] = red;
     packet.color0[1] = green;
     packet.color0[2] = blue;
@@ -735,23 +735,23 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     packet.color1[1] = 0xFF;
     packet.color1[2] = 0xFF;
     packet.color1[3] = alpha;
-    packet.field1C = 0xFF;
-    packet.size0 = packet.size1 = size;
+    packet.intensity = 0xFF;
+    packet.halfWidth = packet.halfHeight = size;
     packet.position = *position;
-    packet.velocity = *velocity;
-    packet.direction = *direction;
+    packet.offset = *velocity;
+    packet.velocity = *direction;
     packet.field22 = 1;
-    packet.field54 = field54;
+    packet.gravity = field54;
     packet.field24 = 1.0f;
-    packet.flags58 = ((func_150ADA20() & 1) ? 0x40 : 0) |
+    packet.flags = ((func_150ADA20() & 1) ? 0x40 : 0) |
                      (((func_150ADA20() & 1) ? 0x80 : 0) | 7) |
                      0x200 | 0x1000 | 0x4000 | 0x8000 | 0x800000;
     packet.field60 = 7;
     packet.field61 = 2;
-    packet.field62 = 0x11;
-    packet.field63 = -1;
-    packet.field64 = -1;
-    packet.field65 = 2;
+    packet.updateCallback = 0x11;
+    packet.expiredCallback = -1;
+    packet.drawCallback = -1;
+    packet.callbackSet = 2;
     result = func_15130374(&packet, 1, 0x10, mode, arg16);
     if (result != NULL) {
         /* The ROM copies 8 bytes from the drag field, overlapping the track copy. */
@@ -873,38 +873,38 @@ void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
 }
 
 typedef struct Game1CE2F0EmitterParticle {
-    s32 field0;
-    s32 field4;
+    s32 countBase;
+    s32 countRange;
     Vec3f position8;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    s16 field2C;
-    s16 field2E;
-    s16 field30;
-    s16 field32;
-    s32 field34;
-    s32 field38;
-    s16 field3C;
-    s16 field3E;
-    s16 field40;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spreadBase;
+    f32 spreadRange;
+    f32 speedBase;
+    f32 speedRange;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    s32 burstBase;
+    s32 burstRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    s16 kind;
     u8 fields42[23];
-    s32 field5C;
-    s32 field60;
-    s16 field64;
-    s16 field66;
-    s16 field68;
+    s32 flags;
+    s32 mode;
+    s16 duration;
+    s16 period;
+    s16 repeat;
     u8 field6A;
-    f32 field6C;
+    f32 scale;
     s8 fields70[4];
 } Game1CE2F0EmitterParticle;
 
 typedef struct Game1CE2F0EmitterOwner {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x2B];
@@ -921,29 +921,29 @@ void func_15152B38(void *, u8, s32, void *);
 void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     Game1CE2F0EmitterParticle descriptor;
 
-    descriptor.field0 = 8;
-    descriptor.field4 = 6;
+    descriptor.countBase = 8;
+    descriptor.countRange = 6;
     descriptor.position8 = arg0->position40;
     if (arg0->flags68 & 0x1000) {
         descriptor.position8.x += arg0->offset4C.x;
         descriptor.position8.y += arg0->offset4C.y;
         descriptor.position8.z += arg0->offset4C.z;
     }
-    descriptor.field14 = (arg0->field38 + arg0->field3C) * 0.5f * 0.02f;
-    descriptor.field18 = (arg0->field38 + arg0->field3C) * 0.5f * 0.035299998f;
-    descriptor.field1C = -0.268f;
-    descriptor.field20 = 0.0f;
-    descriptor.field24 = 8.0f;
-    descriptor.field28 = 10.0f;
-    descriptor.field2C = 0;
-    descriptor.field2E = 0xFF;
-    descriptor.field30 = -0x40;
-    descriptor.field32 = 0x56;
-    descriptor.field34 = 3;
-    descriptor.field38 = 1;
-    descriptor.field3C = 0x11;
-    descriptor.field3E = 0x12;
-    descriptor.field40 = 1;
+    descriptor.sizeBase = (arg0->field38 + arg0->field3C) * 0.5f * 0.02f;
+    descriptor.sizeRange = (arg0->field38 + arg0->field3C) * 0.5f * 0.035299998f;
+    descriptor.spreadBase = -0.268f;
+    descriptor.spreadRange = 0.0f;
+    descriptor.speedBase = 8.0f;
+    descriptor.speedRange = 10.0f;
+    descriptor.yawBase = 0;
+    descriptor.yawRange = 0xFF;
+    descriptor.pitchBase = -0x40;
+    descriptor.pitchRange = 0x56;
+    descriptor.burstBase = 3;
+    descriptor.burstRange = 1;
+    descriptor.lifeBase = 0x11;
+    descriptor.lifeRange = 0x12;
+    descriptor.kind = 1;
     descriptor.fields42[0] = 4;
     descriptor.fields42[1] = 2;
     descriptor.fields42[2] = 3;
@@ -967,18 +967,18 @@ void func_151A2F0C(Game1CE2F0EmitterOwner *arg0) {
     descriptor.fields42[20] = 0;
     descriptor.fields42[21] = 1;
     descriptor.fields42[22] = 0x24;
-    descriptor.field5C = 0x200005;
-    descriptor.field60 = 0x60600;
-    descriptor.field64 = 7;
-    descriptor.field66 = 0x24;
-    descriptor.field68 = 1;
+    descriptor.flags = 0x200005;
+    descriptor.mode = 0x60600;
+    descriptor.duration = 7;
+    descriptor.period = 0x24;
+    descriptor.repeat = 1;
     descriptor.field6A = 0;
-    descriptor.field6C = 1.0f;
+    descriptor.scale = 1.0f;
     descriptor.fields70[0] = -1;
     descriptor.fields70[1] = 0;
     descriptor.fields70[2] = -1;
     descriptor.fields70[3] = -1;
-    func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->field1, arg0);
+    func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
 }
 
 /*

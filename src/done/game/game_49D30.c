@@ -2010,15 +2010,15 @@ void func_15022398(s32 arg0, s32 arg1) {
             if (id != -1) {
                 actor = (struct127 *)actor_find_by_spawn_index(id);
                 if (actor != NULL) {
-                    if (actor->unk5 == 3) {
+                    if (actor->drawType == 3) {
                         if (D_800C35F0 != &D_800C35F0[arg1]) {
-                            actor->unk5 = 4;
+                            actor->drawType = 4;
                         } else {
-                            actor->unk5 = 0;
+                            actor->drawType = 0;
                         }
                     }
                     if (kind == 1) {
-                        actor->unkF4 &= ~0x2A;
+                        actor->movementControl &= ~0x2A;
                     }
                 } else if (id < D_800D2100) {
                     func_15082A44(&D_800D20FC[id], id, 0, arg1, 0);
@@ -2180,7 +2180,7 @@ s32 func_150229E4(struct127 *arg0) {
     if (D_800C35C8[set] == NULL) {
         return 0;
     }
-    if (arg0->unk5 == 4) {
+    if (arg0->drawType == 4) {
         set = 1;
     }
     owner = arg0->parentIndexPlusOne;
@@ -2473,7 +2473,7 @@ void func_150235DC(s32 arg0) {
     f32 temp_fv0_2;
     s8 temp_v0_2;
 
-    gActors[0].unk25C &= ~0x200;
+    gActors[0].taskAttributes &= ~0x200;
     if (D_800C35AA == 0) {
         temp_v0 = (struct127 *)actor_find_by_id(1);
         if (temp_v0 != 0) {
@@ -2503,8 +2503,8 @@ void func_150235DC(s32 arg0) {
                 temp_v0->fallStartY = temp_fv0_2;
                 temp_v0->gravity = 5.0f;
             }
-            temp_v0->unk81 = 0;
-            temp_v0->unk83 = 0;
+            temp_v0->counter3 = 0;
+            temp_v0->counter5 = 0;
             temp_v0->disable_run = 0;
             temp_v0->disable_jump = 0;
             temp_v0->stunned = 0;

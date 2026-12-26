@@ -232,7 +232,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
                 D_800D18A9 = 3;
                 break;
             case 6:
-                if (arg0->interaction_state == 1 || arg0->interaction_state == 0x15 || arg0->unk5 == 3 || arg0->parentIndexPlusOne != 0) {
+                if (arg0->interaction_state == 1 || arg0->interaction_state == 0x15 || arg0->drawType == 3 || arg0->parentIndexPlusOne != 0) {
                     sound = 0x170;
                 }
                 mode = 1;
@@ -277,7 +277,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
             arg0->immune = 0xFF;
             arg0->stunned = 0xFF;
             arg0->disable_run = 0xFF;
-            arg0->unkF8 |= 0x200;
+            arg0->noShoveFlags |= 0x200;
             arg0->collisionRadius = 0;
             arg0->collisionHalfHeight = 0;
             arg0->xz_velocity = 0.0f;

@@ -166,7 +166,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
     }
     for (layer = 0; layer < numLayers; layer++) {
         if (D_80089120[layer] == 1) {
-            if (layer == 3 && arg12 != NULL && (arg12->unkF8 & 0x200)) {
+            if (layer == 3 && arg12 != NULL && (arg12->noShoveFlags & 0x200)) {
                 continue;
             }
             x = arg7;

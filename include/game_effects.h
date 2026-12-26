@@ -91,7 +91,7 @@ typedef struct TrailEffect {
     s8 tail;                // the oldest point
     s8 head;                // the next free place
     u8 updateCallback;              // row of D_8008A200
-    u8 unk_30;              // row of D_8008A23C
+    u8 updateCallback2;              // row of D_8008A23C
     u8 drawCallback;              // row of D_8008A2A4
     u8 unk_32[2];
     EffectLights lights;
@@ -478,7 +478,7 @@ typedef struct ScreenEffect {
     u16 flags;
     s16 fadeTime;
     s16 fadeRate;
-    u8 unk_2A;              // row of D_8008AD04; func_151555AC also looks for effects by it
+    u8 eventCallback;              // row of D_8008AD04; func_151555AC also looks for effects by it
     u8 env[4];              // this colour and prim: primMode and envMode pick which one is drawn as which
     u8 prim[4];
     u8 unk_33;

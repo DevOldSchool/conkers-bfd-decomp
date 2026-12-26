@@ -40,9 +40,9 @@ typedef struct Game1CC440Config {
     s16 field28;
     u8 color[3];
     u8 pad2D;
-    s16 field2E;
+    s16 life;
     s16 field30;
-    s16 field32;
+    s16 delay;
     s16 field34;
     u8 pad36[2];
     f32 field38;
@@ -184,9 +184,9 @@ typedef struct Game1CC440Spawn {
     Vec3f position;
     s16 duration;
     u16 flags;
-    s32 mode;
+    s32 callbackSet;
     u8 pad14;
-    u8 field15;
+    u8 capacity;
     u8 pad16[2];
 } Game1CC440Spawn;
 
@@ -209,8 +209,8 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     config.owner = arg0;
     spawn.flags = 0x42;
     spawn.duration = 0x12C;
-    spawn.field15 = 0xA;
-    config.field2E = 0xC8;
+    spawn.capacity = 0xA;
+    config.life = 0xC8;
     config.type = 6;
     config.field40 = 3;
     config.field41 = 0x55;
@@ -221,7 +221,7 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     config.field28 = 0;
     config.field46 = 0;
     config.field30 = 0xFF;
-    config.field32 = 0x28;
+    config.delay = 0x28;
     config.field34 = 0x19;
     config.field48 = 6;
     config.field4A = 0x325;
@@ -230,9 +230,9 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     config.field3C = 1.0f;
     config.fieldC = 0.0f;
     config.field1C = 0.0f;
-    // RULE-EXCEPTION: widening copy, mode holds arg1 as u32 for spawn.mode and the call (andi a1,a3,0xff at 0x1519F2D4 narrows it back); using arg1 directly scores 383
+    // RULE-EXCEPTION: widening copy, mode holds arg1 as u32 for spawn.callbackSet and the call (andi a1,a3,0xff at 0x1519F2D4 narrows it back); using arg1 directly scores 383
     mode = arg1;
-    spawn.mode = mode;
+    spawn.callbackSet = mode;
     config.field4C = 1.5f;
     config.field20 = actor->x_position;
     config.field24 = actor->z_position;
@@ -506,10 +506,10 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
             point->velocity = velocity;
             point->x = position.x;
             point->z = position.z;
-            point->life = config->field2E;
+            point->life = config->life;
             point->fieldC = fieldC;
             point->size = config->field30;
-            point->delay = config->field32;
+            point->delay = config->delay;
             point->alpha = 0xFF;
             point->unk_16 = config->field28;
             random = func_150ADA20();

@@ -39,7 +39,7 @@ typedef struct {
 
 typedef struct Game1B9210Emitter {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[3];
@@ -51,7 +51,7 @@ typedef struct Game1B9210Emitter {
     s16 angleRange;
     struct127 *model;
     u8 unk_28;
-    u8 unk_29;
+    u8 color;
     u8 unk_2A;
     u8 unk_2B;
     s32 timers[2];
@@ -107,7 +107,7 @@ void func_1518BD60(u8 *arg0) {
                 spawn.kind = 1;
                 spawn.flags = 1;
                 spawn.lifetime = func_150ADA20() % 21U + 0x50;
-                motion.color = emitter->unk_29;
+                motion.color = emitter->color;
                 motion.vertical = func_150ADA68() * emitter->riseRange + emitter->riseBase;
                 motion.zero = 0.0f;
                 motion.scale = 0.654f;
@@ -116,7 +116,7 @@ void func_1518BD60(u8 *arg0) {
                 motion.flags = emitter->unk_2A | 8;
                 motion.alpha = 0xFF - ((emitter->model->groundMaterial >> 5) & 3) * 64;
                 motion.opacity = 0xFF;
-                trail = func_15147DA0(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->unk_1);
+                trail = func_15147DA0(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->group);
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM only shows index, promoted to int, saved at
                 // 0x1518BE24 (or $s4,$s3,$zero) for the store at 0x1518C018 (sb $s4,0x4($v1)), so index is evaluated on every

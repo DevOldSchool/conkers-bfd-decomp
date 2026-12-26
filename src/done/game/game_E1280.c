@@ -492,7 +492,7 @@ void func_150B5060(TrailEffect *arg0) {
     GameE1280State *temp_v0;
 
     temp_v0 = arg0->data;
-    arg0->unk_30 = 0;
+    arg0->updateCallback2 = 0;
     arg0->flags = (u16)(arg0->flags & 0xFFFD);
     temp_v0->unk_1C |= 1;
 }

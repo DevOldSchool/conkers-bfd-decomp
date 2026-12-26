@@ -50,7 +50,7 @@ void func_150BDB70(struct127 *owner) {
     owner->forcedHiddenViews = 0;
     owner->unk2E4.w = owner->unk2E4.w - (owner->unk2E4.w >> 3);
     if (D_800BE616 != 0) {
-        owner->unk_66 &= 0xFFDF;
+        owner->drawFlags &= 0xFFDF;
     }
     if (owner->carriedActor != 0) {
         struct127 *actor = &gActors[owner->carriedActor - 100];
@@ -68,7 +68,7 @@ void func_150BDB70(struct127 *owner) {
             var_fv0 *= 10.0f;
             owner->unk2E4.w = (s32) var_fv0;
             owner->unk2E8 = 1;
-            owner->unk_66 |= 0x20;
+            owner->drawFlags |= 0x20;
         }
     }
     func_15052590(owner);
@@ -88,9 +88,9 @@ void func_150BDB70(struct127 *owner) {
             other = &gActors[i];
             if ((other->playerIndex != 0xFF) && (other->parentIndexPlusOne == 0)) {
                 if ((other->extension->grenadeThrowStage == 0) && (other->extension->firstPersonView == 0) && (other->carriedActor == 0)) {
-                    owner->unk124 = i;
+                    owner->owner = i;
                     func_1505327C((u8 *)owner, 44.0f, 3.2f, sp58, sp50);
-                    other->extension->unk24 = 0x258;
+                    other->extension->gunBeforeReload = 0x258;
                     ((GameEB020State *)other->extension)->unk19E = 0;
                     return;
                 }

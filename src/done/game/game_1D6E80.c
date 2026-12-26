@@ -1019,11 +1019,11 @@ u8 func_151AB6B8(BloodDripEffect *arg0) {
     result = 1;
     state = (Game1D6E80DropPayload *)(arg0 + 1);
     if ((((Game1D6E80DropPayload *)(arg0 + 1))->sound != 0) &&
-        ((gCameras->unk5F0 & 1) == 0)) {
+        ((gCameras->specialFlags & 1) == 0)) {
         sound_stop(state->sound, arg0);
         state->sound = 0;
     } else if ((state->sound == 0) &&
-               (gCameras->unk5F0 & 1)) {
+               (gCameras->specialFlags & 1)) {
         state->sound = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
     }
     if (state->active == 0) {

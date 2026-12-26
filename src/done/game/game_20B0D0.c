@@ -382,7 +382,7 @@ void func_151DE6D4(void) {
     s32 var_v0;
 
     func_151E530C();
-    gActors[0].unk25C |= 0x200;
+    gActors[0].taskAttributes |= 0x200;
     gActors[0].y_position = 1000.0f;
     if (osTvType == 0) {
         D_800E0A90 = 0;
@@ -3457,7 +3457,7 @@ void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
     source = arg0;
     index = arg0 - gActors;
     if (index >= count) {
-        index = arg0->unk124 - 1;
+        index = arg0->owner - 1;
         if (index >= 0) {
             source = &gActors[index];
         }
@@ -3886,7 +3886,7 @@ void func_151E6C1C(s32 arg0) {
             }
         }
     }
-    camera->actor->unk25C |= 0x200;
+    camera->actor->taskAttributes |= 0x200;
     camera->actor->y_position = 1000.0f;
     if (travel > 0.0f) {
         path[0] = func_15086D48(home);
@@ -4200,7 +4200,7 @@ void func_151E7F60(s32 arg0, s32 arg1) {
     if (objectId != 0) {
         actor = &gActors[objectId - 1];
         D_800E0BA0[arg0] = actor;
-        actor->unk5 = 7;
+        actor->drawType = 7;
         actor->unk2F8 |= 3;
         actor->y_scale = D_800AB57C[arg1].scale;
         actor->xz_scale = D_800AB57C[arg1].scale;

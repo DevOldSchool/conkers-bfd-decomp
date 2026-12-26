@@ -175,9 +175,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
         if (arg2[2] != 0) {
-            actor->unk25C |= arg2[3];
+            actor->taskAttributes |= arg2[3];
         } else {
-            actor->unk25C &= ~arg2[3];
+            actor->taskAttributes &= ~arg2[3];
         }
         return 1;
     case 0x52:
@@ -188,23 +188,23 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         func_1504BAF0(D_800D154C);
         return 1;
     case 2:
-        actor->unk25C |= 8;
+        actor->taskAttributes |= 8;
         return 1;
     case 3:
-        actor->unk25C &= ~8;
+        actor->taskAttributes &= ~8;
         return 1;
     case 4:
-        actor->unk25C |= 0x10;
+        actor->taskAttributes |= 0x10;
         return 1;
     case 0xA:
-        actor->unk25C &= ~4;
+        actor->taskAttributes &= ~4;
         break;
     case 6:
-        actor->unk25C |= 4;
-        actor->unk25C &= ~1;
+        actor->taskAttributes |= 4;
+        actor->taskAttributes &= ~1;
         return 1;
     case 5:
-        actor->unk25C |= 1;
+        actor->taskAttributes |= 1;
         return 1;
     case 8:
         if (arg2[2] != 0x7FFFFFFF) {
@@ -333,8 +333,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x5F:
-        if ((f32)arg2[2] < actor->unk44) {
-            actor->unk44 = arg2[2];
+        if ((f32)arg2[2] < actor->stickSpeed) {
+            actor->stickSpeed = arg2[2];
         }
         break;
     case 0x60:
@@ -344,7 +344,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             actor->goalPathNode = func_15086D48(arg2[2]);
         }
         actor->pathNode = 0xFF;
-        actor->unk25C &= ~0x800;
+        actor->taskAttributes &= ~0x800;
         actor->scriptKey = arg2[3];
         D_800D154C = actor;
         gDebugActorIndex = D_800D154C - gActors;
@@ -448,11 +448,11 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (arg2[2] != 0) {
             actor->disable_run = 0xFF;
             actor->disable_jump = 0xFF;
-            actor->unk83 = 0xFF;
+            actor->counter5 = 0xFF;
         } else {
             actor->disable_run = 0;
             actor->disable_jump = 0;
-            actor->unk83 = 0;
+            actor->counter5 = 0;
         }
         break;
     case 0x53:
@@ -490,14 +490,14 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (arg2[2] == 0) {
             actor_set_default_expression_zero(actor);
             ((struct GameC4DC0Owner *)actor->extension)->unk_8 = 0;
-            actor->extension->unk16 = 0;
+            actor->extension->hangover = 0;
         } else {
             ((struct GameC4DC0Owner *)actor->extension)->unk_8 = 1;
             if (arg2[2] == 1) {
                 func_1507EB4C(actor, 0x15);
             } else if (arg2[2] == 2) {
                 func_1507EB4C(actor, 0x2A);
-                actor->extension->unk16 = 0xFF;
+                actor->extension->hangover = 0xFF;
             }
         }
         break;
@@ -661,9 +661,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x40:
         if (arg2[2] != 0) {
-            actor->unkF8 |= arg2[3];
+            actor->noShoveFlags |= arg2[3];
         } else {
-            actor->unkF8 &= ~arg2[3];
+            actor->noShoveFlags &= ~arg2[3];
         }
         break;
     case 0x41:
@@ -911,7 +911,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             func_15083568((s32)actor, 0x79, 0.0f, 0);
             index = actor - gActors;
             if (index < D_8008FD90) {
-                actor->extension->unk4E = 2;
+                actor->extension->transport = 2;
                 func_1505E650(actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
             }
             break;
@@ -928,7 +928,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
             other = (struct127 *)actor_find_by_spawn_index(arg2[3] & 0xFFFF0FFF);
             if (other != NULL) {
-                actor->extension->unk4E = 1;
+                actor->extension->transport = 1;
                 func_15052F9C(other, 50.0f, 0x17, 4, 0, 1, 0, 0, 1, 0);
             }
             break;
@@ -1001,7 +1001,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk238 = arg2[2];
         break;
     case 0x84:
-        actor->extension->unk4E = arg2[2];
+        actor->extension->transport = arg2[2];
         break;
     case 0x85:
         func_1507D4F8(actor - gActors);
@@ -1044,7 +1044,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         id = (actor - gActors) + 1;
         for (i = 0; i < 25; i++) {
-            if (gActors[i].interaction_state != 0 && id == gActors[i].unk124 && gActors[i].unk5 == 5) {
+            if (gActors[i].interaction_state != 0 && id == gActors[i].owner && gActors[i].drawType == 5) {
                 func_15060F28((u8 *)&gActors[i], 0);
             }
         }
@@ -1205,7 +1205,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return result;
     case 0xA3:
-        return obj->unk25C & 0x40;
+        return obj->taskAttributes & 0x40;
     case 0xA6:
         return obj->fallStartY - obj->y_position > 150.0f;
     case 0xA7:
@@ -1286,20 +1286,20 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xC0:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_1B;
     case 0xC1:
-        return obj->extension->unk4E;
+        return obj->extension->transport;
     case 0xC2:
         return obj->unique_id;
     case 0xC3:
-        return obj->unkF4;
+        return obj->movementControl;
     case 0xC4:
-        return obj->unk25C;
+        return obj->taskAttributes;
     case 0xC5:
         return obj->disable_run;
     case 0xC7:
         if (obj->goalPathNode == 0xFF) {
             return 1;
         }
-        return obj->unk25C & 0x800;
+        return obj->taskAttributes & 0x800;
     case 0xDB:
         if (arg2[2] == 1) {
             if (obj->pathNode == 0xFF) {

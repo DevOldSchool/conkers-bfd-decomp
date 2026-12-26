@@ -100,15 +100,15 @@ void func_150B0D20(u8 *arg0) {
         ((TimedEffect *)arg0)->timer = -1;
         return;
     }
-    idx = owner->unk124;
+    idx = owner->owner;
     player = &gActors[idx];
     big = 0;
-    if (player->extension->unk_4F == 2) {
+    if (player->extension->transportSurface == 2) {
         f32 size;
         f32 min;
 
         size = owner->xz_velocity;
-        min = player->unk44 * 1.35f;
+        min = player->stickSpeed * 1.35f;
         if (size < min) {
             size = min;
         }

@@ -143,7 +143,7 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 viewport) {
                         gSPDisplayList(gdl++, D_800B0E04);
                     }
                     D_800BEBA0 = 0;
-                    if (player->depthRowValid != 0 && (player->unk84 & 8)) {
+                    if (player->depthRowValid != 0 && (player->availableModes & 8)) {
                         gdl = func_1512E5F0(gdl, player);
                         gDPPipeSync(gdl++);
                     }

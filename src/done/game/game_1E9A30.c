@@ -372,7 +372,7 @@ void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         if (current == arg1->subject.address || arg1->unk_04.key == target->unk_4) {
             u16 *flags = &arg0->flags;
 
-            arg0->unk_30 = 0;
+            arg0->updateCallback2 = 0;
             *flags |= 8;
         }
     } else if (arg2 == 0x2D) {

@@ -10,9 +10,9 @@
 
 typedef struct Game1A0790Output {
     u8 color[4];
-    u16 field4;
+    u16 fogStart;
     u16 field6;
-    u16 field8;
+    u16 fogEnd;
     u16 fieldA;
     s16 fieldC;
     s16 fieldE;
@@ -31,9 +31,9 @@ void func_151732E0(s32 arg0) {
     D_8008CC70[0].color[1] = D_800B0DF0->fogColor[1];
     D_8008CC70[0].color[2] = D_800B0DF0->fogColor[2];
     D_8008CC70[0].color[3] = D_800B0DF0->fogColor[3];
-    D_8008CC70[0].field4 = D_800B0DF0->fogStart;
+    D_8008CC70[0].fogStart = D_800B0DF0->fogStart;
     D_8008CC70[0].field6 = D_800B0DF0->unk_3C;
-    D_8008CC70[0].field8 = D_800B0DF0->fogEnd;
+    D_8008CC70[0].fogEnd = D_800B0DF0->fogEnd;
     D_8008CC70[0].fieldA = D_800B0DF0->unk_40;
     D_8008CC70[0].fieldC = D_800B0DF0->nearPlane;
     D_8008CC70[0].fieldE = D_800B0DF0->farPlane;
@@ -88,9 +88,9 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         fieldE = &D_800DD2F4;
     } else {
         out = &D_8008CC70[arg4];
-        near = &out->field4;
+        near = &out->fogStart;
         far = &out->field6;
-        field8 = &out->field8;
+        field8 = &out->fogEnd;
         fieldA = &out->fieldA;
         fieldC = &out->fieldC;
         fieldE = &out->fieldE;
@@ -122,9 +122,9 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         end = D_8008CC70[arg1].color[j];
         out->color[j] = (end - start) * arg3 / 4096 + start;
     }
-    *near = (D_8008CC70[arg1].field4 - D_8008CC70[arg0].field4) * arg3 / 4096 + D_8008CC70[arg0].field4;
+    *near = (D_8008CC70[arg1].fogStart - D_8008CC70[arg0].fogStart) * arg3 / 4096 + D_8008CC70[arg0].fogStart;
     *far = (D_8008CC70[arg1].field6 - D_8008CC70[arg0].field6) * arg3 / 4096 + D_8008CC70[arg0].field6;
-    *field8 = (D_8008CC70[arg1].field8 - D_8008CC70[arg0].field8) * arg3 / 4096 + D_8008CC70[arg0].field8;
+    *field8 = (D_8008CC70[arg1].fogEnd - D_8008CC70[arg0].fogEnd) * arg3 / 4096 + D_8008CC70[arg0].fogEnd;
     *fieldA = (D_8008CC70[arg1].fieldA - D_8008CC70[arg0].fieldA) * arg3 / 4096 + D_8008CC70[arg0].fieldA;
     if (D_8008CC70[arg0].fieldC == -1) {
         from = D_800B0DF0->nearPlane;
@@ -153,7 +153,7 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 
 void func_151738C4(s32 arg0) {
     if (D_800B0DF0->fogPreset == -1) {
-        if (gCameras->unk5F0 & 1) {
+        if (gCameras->specialFlags & 1) {
             func_151733E4(6, 6, arg0, 0, -1);
             D_800DBEA8[0] = D_800DD2E4[0];
             D_800DBEA8[1] = D_800DD2E4[1];

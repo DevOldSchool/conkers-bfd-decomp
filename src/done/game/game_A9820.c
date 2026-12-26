@@ -105,7 +105,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
     } else if (actor->interaction_state == 0x2C) {
         width = depth = 80.0f;
         height = 160.0f;
-    } else if (actor->unk5 == 5) {
+    } else if (actor->drawType == 5) {
         height = actor->collisionHalfHeight * 2.0f;
         width = depth = actor->collisionRadius;
     } else {
@@ -146,7 +146,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
                 depth = width = 60.0f;
                 height = 180.0f;
                 if (nested != NULL) {
-                    if ((actor->camera != NULL && actor->camera->unk73C != 0) || nested->field_197 != 0 ||
+                    if ((actor->camera != NULL && actor->camera->aiming != 0) || nested->field_197 != 0 ||
                         nested->field_1B3 != 0) {
                         width *= 2.0f;
                         depth *= 2.0f;

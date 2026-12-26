@@ -536,7 +536,7 @@ void func_1511BEBC(PlacedObject *arg0) {
         if (mode != 3 && mode != 1) {
             for (i = 0; i < D_8008FD8C; i++) {
                 player = &gCameras[i];
-                if (player->unk3D4->unk6B >= 4) {
+                if (player->actorExtension->unk6B >= 4) {
                     continue;
                 }
                 obj = player->actor;

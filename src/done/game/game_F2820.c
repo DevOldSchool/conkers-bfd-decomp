@@ -160,7 +160,7 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
         camera = &gCameras[arg2].position;
         gdl = render_set_geometry_mode(gdl, 1, 0x600);
         gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
-        if (gCameras[arg2].unk5F0 & 1) {
+        if (gCameras[arg2].specialFlags & 1) {
             gdl = render_set_env_color(gdl, D_800D9B78[arg2][0], D_800D9B78[arg2][1], D_800D9B78[arg2][2], 0xFF, &flag);
             gdl = render_set_prim_color(gdl, 0xF2, 0, D_800D9B68[arg2][0], D_800D9B68[arg2][1], D_800D9B68[arg2][2], 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 0x1E, &flag);
