@@ -301,7 +301,7 @@ class NativeReportValidationTests(unittest.TestCase):
                 'report_code_bytes': 0, 'report_data_bytes': 12, 'base_path': 'b.o',
                 'candidate_origin': 'object_padding',
                 'padding_proof': {'bytes': 12, 'piece_offset': 0, 'piece_size': 20, 'section_size': 32,
-                                  'owner_source': 'src/done/game/game_1.c', 'probe': 'p.o'}}
+                                  'owner_source': 'src/game/game_1.c', 'probe': 'p.o'}}
         coverage = {'units': [spec], 'expected_code_bytes': 0, 'mapped_code_bytes': 0,
                     'excluded_zero_bytes': 0, 'expected_data_bytes': 12, 'unassigned_data_bytes': 12,
                     'object_padding': {'ranges': 1, 'bytes': 12}}
@@ -321,7 +321,7 @@ class NativeReportValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'rechecked'):
                 report.validate_report(native, coverage, config, root=Path('/synthetic'))
         # The same range after a data-only file has a label and a total of its own.
-        proof = {**spec['padding_proof'], 'owner_source': 'src/done/game/data/game_data_1.c'}
+        proof = {**spec['padding_proof'], 'owner_source': 'src/game/data/game_data_1.c'}
         after = {**coverage, 'units': [{**spec, 'padding_proof': proof}],
                  'object_padding': {'bytes': 0, 'after_data_only_files': {'ranges': 1, 'bytes': 12}}}
         with self.assertRaisesRegex(ValueError, 'labelled'):
@@ -758,7 +758,7 @@ class DebuggerComparisonCopyTests(unittest.TestCase):
 
 class GameComparisonCopyTests(unittest.TestCase):
     IMAGE = 'build/game-integrated/us/game.data.bin'
-    OBJECT = 'build/game-integrated/us/src/done/game/game_test.o'
+    OBJECT = 'build/game-integrated/us/src/game/game_test.o'
     MIXED_OBJECT = 'build/game-integrated/us/src/game/game_test.o'
     SYMBOLS = 'config/symbols/game-us.txt'
     SYMBOL_TEXT = ('D_800A74D8 = 0x800A74D8; // size:0x5F0\n'
@@ -811,7 +811,7 @@ class GameComparisonCopyTests(unittest.TestCase):
     def owner(self, **fields):
         placed = {'kind': 'external_payload', 'linker_mode': 'INFO', 'data_completion_verified': True}
         return {'key': 'game/000040', 'overlay': 'game', 'kind': 'source', 'start': 0x40, 'end': 0x60,
-                'source': 'src/done/game/game_test.c', 'complete': True, 'data_completion_verified': True,
+                'source': 'src/game/game_test.c', 'complete': True, 'data_completion_verified': True,
                 'candidate_origin': 'actual_build_object', 'base_path': 'code/base.o',
                 'data_ranges': [{**placed, 'section': '.rodata', 'start': 0x800A0000, 'size': 12},
                                 {**placed, 'section': '.data', 'start': 0x80083000, 'size': 8}], **fields}
@@ -1131,7 +1131,7 @@ class GameAssemblyComparisonCopyTests(unittest.TestCase):
     def grouped(self, **fields):
         """The data unit and config as objdiff_data_targets.prepare_candidates hands them to the grouping."""
         unit = self.unit(source=self.SOURCE.removesuffix('.c') + '.s', report_data_bytes=0x20,
-                         owner={'sources': [self.SOURCE, 'src/done/game/game_test.c']}, **fields)
+                         owner={'sources': [self.SOURCE]}, **fields)
         del unit['data_ranges']
         config = {'name': 'game/data/data/800A0100', 'target_path': 'data/800A0100/target.o',
                   'base_path': self.RAW_BASE, 'metadata': {'complete': False, 'progress_categories': ['game-data']}}
@@ -1232,7 +1232,7 @@ class MainComparisonCopyTests(unittest.TestCase):
 
     def owner(self, **fields):
         return {'key': 'main/002E50', 'overlay': 'main', 'kind': 'source', 'start': 0x2E50,
-                'source': 'src/done/main/init_2E50.c', 'complete': False,
+                'source': 'src/main/init_2E50.c', 'complete': False,
                 'candidate_origin': 'actual_build_object', 'base_path': 'code/base.o',
                 'data_ranges': [{'section': '.rodata', 'start': 0x8002C080, 'size': 32}], **fields}
 
@@ -1246,7 +1246,7 @@ class MainComparisonCopyTests(unittest.TestCase):
         self.assertFalse(unit['complete'])
 
     def test_other_units_keep_their_base(self):
-        for change in ({'overlay': 'game'}, {'kind': 'sdk'}, {'source': 'src/main/init_3C40.c'},
+        for change in ({'overlay': 'game'}, {'kind': 'sdk'},
                        {'candidate_origin': 'C_only_assembly_excluded'}, {'data_ranges': []}):
             with self.subTest(change=change):
                 unit, _, written, arguments, _ = self.run_hook(self.owner(**change))

@@ -1218,8 +1218,8 @@ typedef struct EffectEvent {
     u8 unk_0A[2];
 } EffectEvent;
 
-/* Emitter data of src/done/game/game_1BDC20.c: D_8008FA70 holds four emitters, each with a table of joint-relative
- * points, and D_800A9D40 the two delay shapes. The data is in src/done/game/data/game_data_8008FA70.c. */
+/* Emitter data of src/game/game_1BDC20.c: D_8008FA70 holds four emitters, each with a table of joint-relative
+ * points, and D_800A9D40 the two delay shapes. The data is in src/game/data/game_data_8008FA70.c. */
 typedef struct Game1BDC20Pair {
     f32 x;
     f32 y;
@@ -1249,9 +1249,9 @@ typedef struct Game1BDC20Emitter {
     s16 lifeRange;
 } Game1BDC20Emitter;
 
-/* Emitter data of src/done/game/game_1BA670.c, which func_1518D6E0 walks from D_8008D5E0: a record gives rows of
+/* Emitter data of src/game/game_1BA670.c, which func_1518D6E0 walks from D_8008D5E0: a record gives rows of
  * emitter pointers and id groups, an emitter its points and its definition. The data is in
- * src/done/game/data/game_data_8008D690.c. */
+ * src/game/data/game_data_8008D690.c. */
 typedef struct Game1BA670Def {
     f32 maxA;
     f32 minA;

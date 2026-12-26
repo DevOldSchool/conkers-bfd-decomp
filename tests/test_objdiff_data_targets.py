@@ -53,7 +53,7 @@ class DataTargetTests(unittest.TestCase):
                          root / 'build/game-integrated/us/src/game/game_DAFA0.o')
         # Its neighbours repeat their data in the C scaffold and keep the C comparison.
         self.assertIsNone(targets.maintained_game_object(root / 'src/game/game_DAE50.c'))
-        self.assertIsNone(targets.maintained_game_object(root / 'src/done/game/game_215960.c'))
+        self.assertIsNone(targets.maintained_game_object(root / 'src/game/game_215960.c'))
         self.assertIsNone(targets.maintained_game_object(Path('/elsewhere/game_DAFA0.c')))
         for source in targets.GAME_ASSEMBLY_DATA:
             self.assertTrue((root / source).with_suffix('.s').is_file(), source)
@@ -223,8 +223,7 @@ class DataTargetTests(unittest.TestCase):
             other.parent.mkdir(parents=True)
             other.write_text('')
             unit = {'key': '1600487C', 'kind': 'external_payload', 'overlay': 'debugger',
-                    'owner': {'sources': ['src/debugger/debugger_1AD0.c',
-                                          'src/done/debugger/debugger_1AD0.c']},
+                    'owner': {'sources': ['src/debugger/debugger_1AD0.c']},
                     'input_selector': '*debugger_1AD0.o(.rodata)', 'section': '.rodata',
                     'size': 16, 'target_path': 'target.o', 'sha256': hashlib.sha256(bytes(16)).hexdigest()}
             blob = object_file([('.rodata', 1, 2, bytes(16))])
@@ -695,14 +694,14 @@ class MainLinkedDataTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / 'build/us/original-assets').mkdir(parents=True)
-            (root / 'build/us/src/done/main').mkdir(parents=True)
+            (root / 'build/us/src/main').mkdir(parents=True)
             elf = root / 'build/us/original-assets/conker.us.elf'
             elf.write_bytes(self.elf([('.main', 1, 7, 0x8002AC00, bytes(0x30) + (payload if image is None else image))], 2))
-            (root / 'build/us/src/done/main/init_3C40.o').write_bytes(
+            (root / 'build/us/src/main/init_3C40.o').write_bytes(
                 self.elf([(section, 1, 3, 0, bytes(object_size))], 1))
             unit = {'key': '8002AC30', 'kind': kind, 'linker_mode': mode, 'overlay': 'main', 'section': '.data',
                     'start': 0x8002AC30, 'size': 32, 'sha256': hashlib.sha256(payload).hexdigest(),
-                    'source': 'src/done/main/init_3C40.c'}
+                    'source': 'src/main/init_3C40.c'}
             runtime = {'build/us/original-assets/conker.us.elf': 'hash'}
             with patch.object(targets, 'ROOT', root):
                 self.assertEqual(targets.linked_from_source(unit), mode == 'allocated' or kind == 'source_placement')
@@ -714,7 +713,7 @@ class MainLinkedDataTests(unittest.TestCase):
         # time. The section's own bytes are recorded instead.
         self.assertEqual(sorted(inputs), ['build/us/original-assets/conker.us.elf'])
         self.assertEqual((section['object'], section['section']),
-                         ('build/us/src/done/main/init_3C40.o', '.data'))
+                         ('build/us/src/main/init_3C40.o', '.data'))
         self.assertEqual(section['section_sha256'], __import__('hashlib').sha256(bytes(32)).hexdigest())
 
     def test_wrong_image_bytes_object_extent_or_section_are_refused(self):
@@ -766,10 +765,10 @@ class MainLinkedDataTests(unittest.TestCase):
     def test_maintained_assembly_is_the_object_named_by_its_rom_offset(self):
         self.assertEqual(targets.main_linked_object({'source': 'src/main/init_6240.s'}),
                          targets.ROOT / 'build/us/asm/us/6240.o')
-        self.assertEqual(targets.main_linked_object({'source': 'src/done/main/init_EB00.c'}),
-                         targets.ROOT / 'build/us/src/done/main/init_EB00.o')
-        self.assertEqual(targets.main_linked_object({'source': 'src/done/main/data/main_data_8002C930.c'}),
-                         targets.ROOT / 'build/us/src/done/main/data/main_data_8002C930.o')
+        self.assertEqual(targets.main_linked_object({'source': 'src/main/init_EB00.c'}),
+                         targets.ROOT / 'build/us/src/main/init_EB00.o')
+        self.assertEqual(targets.main_linked_object({'source': 'src/main/data/main_data_8002C930.c'}),
+                         targets.ROOT / 'build/us/src/main/data/main_data_8002C930.o')
 
 
 class RunLoggedTests(unittest.TestCase):
@@ -801,15 +800,15 @@ class GameDataCompletionTests(unittest.TestCase):
             self.addCleanup(patcher.stop)
         self.payload = bytes(range(16))
         self.blob = object_file([('.text', 1, 6, bytes(8)), ('.rodata.16ee20_0', 1, 2, self.payload)])
-        self.source = self.root / 'src/done/game/game_16EE20.c'
+        self.source = self.root / 'src/game/game_16EE20.c'
         self.source.parent.mkdir(parents=True)
         self.source.write_text('void matched(void) {}\n')
-        self.object = self.root / 'build/game-integrated/us/src/done/game/game_16EE20.o'
+        self.object = self.root / 'build/game-integrated/us/src/game/game_16EE20.o'
         self.object.parent.mkdir(parents=True)
         self.object.write_bytes(self.blob)
         self.unit = {'key': '80099D54', 'kind': 'external_payload', 'overlay': 'game',
                      'start': 0x80099D54, 'output': '.game_rodata_16ee20_0',
-                     'owner': {'sources': ['src/game/game_16EE20.c', 'src/done/game/game_16EE20.c']},
+                     'owner': {'sources': ['src/game/game_16EE20.c']},
                      'input_selector': '*game_16EE20.o(.rodata.16ee20_0)',
                      'section': '.rodata.16ee20_0', 'size': 16, 'target_path': 'target.o',
                      'sha256': self.sha(self.payload)}
@@ -820,7 +819,7 @@ class GameDataCompletionTests(unittest.TestCase):
                 'start': 0x80099D54, 'output': '.game_rodata_16ee20_0', 'size': 16,
                 'sha256': self.sha(self.payload), 'provenance': 'linked', 'kind': 'source',
                 'input_selector': '*game_16EE20.o(.rodata.16ee20_0)',
-                'object': 'build/game-integrated/us/src/done/game/game_16EE20.o',
+                'object': 'build/game-integrated/us/src/game/game_16EE20.o',
                 'object_sha256': self.sha(self.blob)}}}
 
     def prepare(self, manifest):
@@ -839,7 +838,7 @@ class GameDataCompletionTests(unittest.TestCase):
         self.assertTrue(self.unit['data_completion_verified'])
         self.assertEqual(self.unit['linked_inputs'], {
             self.manifest['elf']: 'e' * 64, self.manifest['image']['path']: 'i' * 64,
-            'build/game-integrated/us/src/done/game/game_16EE20.o': self.sha(self.blob)})
+            'build/game-integrated/us/src/game/game_16EE20.o': self.sha(self.blob)})
 
     def test_missing_or_mismatched_image_proof_grants_no_completion(self):
         placed = self.manifest['by_placement'][(0x80099D54, '.game_rodata_16ee20_0')]
@@ -858,13 +857,11 @@ class GameDataCompletionTests(unittest.TestCase):
                 self.assertFalse(item['metadata']['complete'])
                 self.assertNotIn('data_completion_verified', self.unit)
 
-    def test_raw_or_assembly_sources_never_use_the_integrated_object(self):
+    def test_assembly_or_other_sources_never_use_the_integrated_object(self):
         self.source.write_text('#pragma GLOBAL_ASM("raw.s")\nvoid matched(void) {}\n')
         self.assertIsNone(targets.integrated_game_object(self.unit))
-        raw = self.root / 'src/game/game_16EE20.c'
-        raw.parent.mkdir(parents=True)
-        self.source.rename(raw)
-        self.assertIsNone(targets.integrated_game_object(self.unit))
+        self.source.write_text('void matched(void) {}\n')
+        self.assertIsNotNone(targets.integrated_game_object(self.unit))
         self.assertIsNone(targets.integrated_game_object({**self.unit, 'overlay': 'main'}))
 
     def test_game_sdk_placement_requires_the_same_archive(self):

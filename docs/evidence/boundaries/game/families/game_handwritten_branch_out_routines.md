@@ -40,7 +40,7 @@ then a separate routine at `0x150AE2A0` with an ordinary o32 prologue
 (`addiu $sp, $sp, -0x28`, `sw $s0, 0x18($sp)`), filled delay slots and
 `jr $ra`. The earlier reviews refused to classify the span because that would
 bury the second routine. That routine is a real function: the matched
-`src/done/game/game_15F680.c` declares `func_150AE2A0` and stores its address
+`src/game/game_15F680.c` declares `func_150AE2A0` and stores its address
 in a callback table.
 
 ### Split at `0x150AE2A0`
@@ -58,7 +58,7 @@ The regenerated reference partitions the old span exactly at the new label.
 `func_150AE2A0` (0xBC bytes) joins `src/game/game_DAFA0.c` and its source unit
 as a `raw_asm` C candidate. No instruction word, map entry or unit boundary
 changed. (On 2026-12-23 the unit itself was split at this address by a
-maintainer ruling; `func_150AE2A0` is now in `src/done/game/game_DB750.c`.
+maintainer ruling; `func_150AE2A0` is now in `src/game/game_DB750.c`.
 See [the unit's boundary evidence](game_raw_exception_entry_family.md#split-at-0xae2a0-maintainer-ruling-2026-12-23).)
 The deferred placeholder (`void func_150AE280(void) {}`,
 `CURRENT (5435)`) was dropped the same way as for `func_150A43E0`.

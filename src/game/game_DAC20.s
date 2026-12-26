@@ -18,7 +18,7 @@
  *
  * The exception handler func_800071D0 has no case for a syscall and takes its
  * fault path (see src/main/init_71D0.s). The debugger
- * (src/done/debugger/debugger_0000.c) compares the stopped thread's program
+ * (src/debugger/debugger_0000.c) compares the stopped thread's program
  * counter with this address and its Cause with 0x20, the syscall code, to
  * recognise a stop made here. So the syscall must stay the first instruction.
  */

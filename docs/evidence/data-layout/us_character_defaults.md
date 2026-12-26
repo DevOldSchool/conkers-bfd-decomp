@@ -20,7 +20,7 @@ families' unexplained bytes.
 
 ## Native ownership
 
-`1503D774` (`src/done/game/game_6A3D0.c`) is the only loader. It returns early
+`1503D774` (`src/game/game_6A3D0.c`) is the only loader. It returns early
 when `D_800D1C90[model]` is set, then calls `1502B6BC` at `1503D7C8` with
 relocation count 2 (`1503D7A0`), path depth 2 (`1503D7C0`), bank `0x11`
 (`1503D7B8`) and the model index. `1502B6BC` walks the indexed table at
@@ -65,7 +65,7 @@ from the checksum-validated ROM).
 | `20`, `22`, `24` | s16 | `lh` `15062C18`, `15062C3C`, `15062C60` | scaled by actor `14C`/`150` (`15062BDC`) |
 | `26` | u8 | `lbu` `1503A100` | 64-byte matrix slot index |
 | `27` | u8 | `lbu` `15060C30` | 64-byte matrix slot index |
-| `28` | u8 | `lbu` `1505347C`, `15053634` | `flags` in `src/done/game/game_808E0.c` |
+| `28` | u8 | `lbu` `1505347C`, `15053634` | `flags` in `src/game/game_808E0.c` |
 | `29` | u8 | `lbu` `15083AA4`, `1502DD14`, `1502DD44` | `D_80084230` selector, counted from 1 (0 for none) |
 | `2A` | u16 | `lhu` `150839F0` | default for actor halfword `10` |
 | `2C..2F` | s8 × 4 | `lb` `1503B3C0`, `1503B3C4`, `1503B46C`, `1503B468` | converted to float factors (`1503A830`) |

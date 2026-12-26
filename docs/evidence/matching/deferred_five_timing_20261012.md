@@ -11,7 +11,7 @@ permuter or acceptance-rule changes. EU/PAL was not a gate.
 | --- | --- | ---: | ---: | ---: | --- |
 | `func_1515BE50` | `src/game/game_1890A0.c` | 256 | 30 | 2 | Keep the actual allocation result separately from the typed object; write field34 at the original float-snapshot position. |
 | `func_1513D2F0` | `src/game/game_169510.c` | 456 | 10 | 2 | Keep the allocation result and write scale directly at the original load position. |
-| `func_150BE850` | `src/done/game/game_EBD00.c` | 352 | 30 | 2 | Name the first helper result and write field374 at the original constant-load position, removing the float alias. |
+| `func_150BE850` | `src/game/game_EBD00.c` | 352 | 30 | 2 | Name the first helper result and write field374 at the original constant-load position, removing the float alias. |
 | `func_1515EB84` | `src/game/game_18A8F0.c` | 244 | 20 after compile repair | 3 | Match the existing return-type declaration locally and initialize X before Y to recover conversion registers. |
 | `func_150A32B4` | `src/game/game_CDE80.c` | 124 | 70 | 2 | Remove the float alias and initialize X/Y/Z directly before their repeated field stores. |
 
@@ -25,7 +25,7 @@ Historical attempts from earlier passes are additional, recorded in the
 inherited deferral reasons, and were not reset by this worktree.
 
 `func_150BE850` completed its source unit. `progress integrate` moved the
-source to `src/done/game/`, updated `config/game/us.yaml` and the canonical
+source to `src/game/`, updated `config/game/us.yaml` and the canonical
 inventories, and verified byte-identical US GAME output. Progress and
 whitespace checks passed immediately afterwards. Other units remain mixed.
 After merging #107 and #102 and applying the review corrections, all five

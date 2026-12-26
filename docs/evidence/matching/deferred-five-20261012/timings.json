@@ -418,7 +418,7 @@
       },
       {
         "identifier": "func_150BE850",
-        "source": "src/done/game/game_EBD00.c",
+        "source": "src/game/game_EBD00.c",
         "sha256": "fbf5efedca9c7809467af80b346eb46abefe8f7faef6375891e77cf27607a8bb"
       },
       {

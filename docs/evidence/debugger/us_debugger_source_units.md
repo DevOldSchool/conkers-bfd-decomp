@@ -11,8 +11,8 @@ body was imported.
 
 | Source unit | US ROM range | Virtual range | Members |
 | --- | --- | --- | --- |
-| [debugger_0000.c](../../../src/done/debugger/debugger_0000.c) | `0x19EA88:0x1A0558` | `0x16000000:0x16001AD0` | 28 |
-| [debugger_1AD0.c](../../../src/done/debugger/debugger_1AD0.c) | `0x1A0558:0x1A20D8` | `0x16001AD0:0x16003650` | 10 |
+| [debugger_0000.c](../../../src/debugger/debugger_0000.c) | `0x19EA88:0x1A0558` | `0x16000000:0x16001AD0` | 28 |
+| [debugger_1AD0.c](../../../src/debugger/debugger_1AD0.c) | `0x1A0558:0x1A20D8` | `0x16001AD0:0x16003650` | 10 |
 
 ## Text padding
 
@@ -66,7 +66,7 @@ later evidence for one of these splits as grounds to re-register narrower units.
 
 ## Scope
 
-Both C units are integrated under `src/done/debugger/`, including their allocated
+Both C units are integrated under `src/debugger/`, including their allocated
 initialized data. See the [formatter mapping](debugger_printf_rodata.md) and
 [UI reconstruction](us_debugger_data_reconstruction.md). The independently bounded
 [TLB unit](us_debugger_tlb.md) remains original assembly. The

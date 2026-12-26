@@ -153,7 +153,7 @@ class CheckedManifestTests(unittest.TestCase):
             {'start': 0x1020, 'end': 0x1030, 'kind': 'unassigned'}]}}
         document = {'schema_version': 2, 'rom_sha1': 'rom', 'owners': {'main': [
             {'address': '0x00001000', 'section': '.rodata',
-             'owner': {'sources': ['src/main/pool.c', 'src/done/main/pool.c']}}]}}
+             'owner': {'sources': ['src/main/pool.c']}}]}}
         return images, document
 
     def test_extent_follows_build_without_copying_boundary_into_manifest(self):
@@ -199,31 +199,15 @@ class CheckedManifestTests(unittest.TestCase):
                 with self.subTest(change=change), self.assertRaises(ValueError):
                     data.checked_manifest(root, deepcopy(images), 'rom')
 
-    def test_source_move_preserves_manifest_without_editing_owners(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            images, document = self.fixture(root)
-            manifest = root / 'config/data/us.json'
-            manifest.write_text(json.dumps(document))
-            before = manifest.read_bytes()
-            data.checked_manifest(root, images, 'rom')
-            destination = root / 'src/done/main/pool.c'
-            destination.parent.mkdir(parents=True)
-            (root / 'src/main/pool.c').rename(destination)
-            data.checked_manifest(root, images, 'rom')
-            self.assertEqual(manifest.read_bytes(), before)
-            self.assertEqual(data.active_source(root, document['owners']['main'][0]['owner']['sources']),
-                             'src/done/main/pool.c')
-
-    def test_real_source_owners_support_raw_and_done_paths(self):
+    def test_real_source_owners_name_one_existing_file(self):
         document = json.loads((ROOT / 'config/data/us.json').read_text())
         for records in document['owners'].values():
             for record in records:
                 sources = record['owner'].get('sources')
                 if sources:
-                    raw = sources[0].replace('src/done/', 'src/')
-                    with self.subTest(address=record['address'], source=raw):
-                        self.assertEqual(sources, [raw, raw.replace('src/', 'src/done/', 1)])
+                    with self.subTest(address=record['address'], sources=sources):
+                        self.assertEqual(len(sources), 1)
+                        self.assertTrue((ROOT / sources[0]).is_file())
 
     def test_real_external_placements_have_matching_source_owners(self):
         # Run without a ROM in public CI and GAME-only verify-batch. A new
@@ -260,7 +244,7 @@ class CheckedManifestTests(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 19)
         # No linked entry is written in a form this check would not read.
         self.assertEqual(len(rows), len(re.findall(r'type:\s*\.(?:data|rodata)\b', text.split('- name: debugger')[0])))
-        self.assertIn(('0x2C930', '.rodata', 'done/main/data/main_data_8002C930'), rows)
+        self.assertIn(('0x2C930', '.rodata', 'main/data/main_data_8002C930'), rows)
         for start, section, name in rows:
             key = (0x80000000 + int(start, 16), section)
             with self.subTest(start=start, section=section, name=name):
@@ -271,9 +255,9 @@ class CheckedManifestTests(unittest.TestCase):
 
     def test_maintained_main_assembly_is_linked_under_its_rom_offset(self):
         self.assertEqual(data.object_stem('src/main/init_6240.s'), '6240')
-        self.assertEqual(data.object_stem('src/done/main/init_71D0.s'), '71D0')
+        self.assertEqual(data.object_stem('src/main/init_71D0.s'), '71D0')
         for source in ('src/main/init_6240.c', 'src/game/init_6240.s', 'src/main/tlb.s',
-                       'src/done/main/init_EB00.c'):
+                       'src/main/init_EB00.c'):
             with self.subTest(source=source):
                 self.assertEqual(data.object_stem(source), Path(source).stem)
 
@@ -284,18 +268,18 @@ class CheckedManifestTests(unittest.TestCase):
         owner = next(o for o in owned if o['start'] == 0x8002C930)
         self.assertEqual((owner['end'], owner['kind'], owner['input'], owner['linker_mode']),
                          (0x8002C960, 'source_placement', '.rodata', 'allocated'))
-        self.assertEqual(owner['source'], 'src/done/main/data/main_data_8002C930.c')
+        self.assertEqual(owner['source'], 'src/main/data/main_data_8002C930.c')
         self.assertEqual(owner['input_selector'], '*main_data_8002C930.o(.rodata)')
         self.assertTrue((ROOT / owner['source']).is_file())
 
     def test_main_names_the_source_of_a_linked_section_or_refuses(self):
-        for name, source in (('done/main/init_A420', 'src/done/main/init_A420.c'),
-                             ('done/main/data/main_data_8002C930', 'src/done/main/data/main_data_8002C930.c'),
+        for name, source in (('main/init_A420', 'src/main/init_A420.c'),
+                             ('main/data/main_data_8002C930', 'src/main/data/main_data_8002C930.c'),
                              ('6240', 'src/main/init_6240.s')):
             with self.subTest(name=name):
                 self.assertEqual(data.main_section_source(name), source)
-        for name in ('done/main/data/deeper/file', 'done/game/data/game_data_80082FA0', 'done/main/../game/x',
-                     'done/main/data/', '', 'main/init_A420'):
+        for name in ('main/data/deeper/file', 'game/data/game_data_80082FA0', 'main/../game/x',
+                     'main/data/', '', 'debugger/debugger_0000'):
             with self.subTest(name=name), self.assertRaisesRegex(ValueError, 'unsupported main source data owner'):
                 data.main_section_source(name)
 

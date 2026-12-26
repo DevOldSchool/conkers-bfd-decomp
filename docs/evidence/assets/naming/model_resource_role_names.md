@@ -180,7 +180,7 @@ The kind-record receiver paths are `151670C0` (update entry `+0x00`) and
 
 ## Source-local callback bytes
 
-In `src/done/game/game_1765E0.c`, signed byte `+0x12` is `drawCallbackIndex`
+In `src/game/game_1765E0.c`, signed byte `+0x12` is `drawCallbackIndex`
 in the header and dispatch views; unsigned byte `+0x13` is `callbackSetIndex`
 in the header and state views. These are four member spellings for two bytes,
 not new fields. Layout probes preserve header size/alignment `0x24/2`, state

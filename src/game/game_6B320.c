@@ -287,7 +287,7 @@ void func_1503E5F8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     *(f32 *)arg5 = angle_y * scale;
     *(f32 *)arg6 = angle_z * scale;
 }
-/* Call context: func_15043EC8: matched US definition in src/done/game/game_71240.c */
+/* Call context: func_15043EC8: matched US definition in src/game/game_71240.c */
 /* Call context: func_150A7A48: unique active project prototype */
 void func_15043EC8(void *, f32, f32, f32, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);

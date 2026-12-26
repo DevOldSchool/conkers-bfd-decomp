@@ -111,7 +111,7 @@
       "build/us/objdiff-report/debugger/1A0558/base.o": "bf1c211234514cbf707dcb7af3566dd9f9ceef530a808fce32660d405649b909",
       "build/us/objdiff-report/owned/debugger/1A0558/target.o": "e4a25fbe07b3873d0e7dec704d027a6d97f9aa892e24f61b9f134aa59395b633",
       "build/us/original-assets/conker.us.elf": "456fb561371ec642462479108904ffe4ab3cc52654de21273ea11686d85be096",
-      "build/us/src/done/debugger/debugger_1AD0.o": "bf1c211234514cbf707dcb7af3566dd9f9ceef530a808fce32660d405649b909",
+      "build/us/src/debugger/debugger_1AD0.o": "bf1c211234514cbf707dcb7af3566dd9f9ceef530a808fce32660d405649b909",
       "build/us/objdiff-report/report.json": "cee8d436182b00f17e649e144b16de4c0447b51793f58d5934ec730266e5eece",
       "build/us/objdiff-report/validation.json": "f078ea09f809ee3a39d61d217a7b12f3046e6ec291104c771ee8fcb95dba1d70",
       "build/host-tools/objdiff-v3.8.1/objdiff-cli-macos-arm64": "98f8275c27900c4fe2248fce3af37617658be49648fa7dbb5b376371f046dfdb"
@@ -154,7 +154,7 @@
   ],
   "report_comparison": {
     "units_compared": 10866,
-    "only_changed_unit": "done/debugger/debugger_1AD0.c",
+    "only_changed_unit": "debugger/debugger_1AD0.c",
     "matching_data_gain": 352,
     "function_and_code_measures_unchanged": true,
     "debugger": {

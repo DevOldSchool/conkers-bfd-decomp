@@ -45,8 +45,8 @@ def mapping(name, start, size, emitted=None, selector="*game_1.o(.rodata)", mode
             "emitted_size": size if emitted is None else emitted}
 
 
-SOURCE = {"kind": "source", "object": "build/game-integrated/us/src/done/game/game_1.o",
-          "source": "src/done/game/game_1.c", "object_sha256": "0" * 64}
+SOURCE = {"kind": "source", "object": "build/game-integrated/us/src/game/game_1.o",
+          "source": "src/game/game_1.c", "object_sha256": "0" * 64}
 
 
 ALLOC = 2
@@ -181,7 +181,7 @@ class LinkInputTests(unittest.TestCase):
     def test_source_and_sdk_selectors_name_the_actual_link_inputs(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            objects = game_data.linked_objects(root, ["src/done/game/sub/game_1.c", "src/game/game_2.c"])
+            objects = game_data.linked_objects(root, ["src/game/sub/game_1.c", "src/game/game_2.c"])
             obj = objects["game_1"]
             obj.parent.mkdir(parents=True)
             obj.write_bytes(b"object")
@@ -190,8 +190,8 @@ class LinkInputTests(unittest.TestCase):
             archive.write_bytes(b"archive")
             source = game_data.link_input(root, mapping(".game_rodata_1", BASE, 4), objects)
             self.assertEqual(source, {
-                "kind": "source", "object": "build/game-integrated/us/src/done/game/sub/game_1.o",
-                "source": "src/done/game/sub/game_1.c",
+                "kind": "source", "object": "build/game-integrated/us/src/game/sub/game_1.o",
+                "source": "src/game/sub/game_1.c",
                 "object_sha256": hashlib.sha256(b"object").hexdigest()})
             sdk = game_data.link_input(root, mapping(
                 ".sdk_cosf_data", BASE, 4, selector="build/game-libs/us/libultrare.a:cosf.o(.data)"), objects)
@@ -214,7 +214,7 @@ class ManifestTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             out = root / game_data.BUILD_DIR
-            obj = out / "src/done/game/game_1.o"
+            obj = out / "src/game/game_1.o"
             obj.parent.mkdir(parents=True)
             obj.write_bytes(b"object")
             elf = out / "game.elf"
@@ -228,7 +228,7 @@ class ManifestTests(unittest.TestCase):
                                  return_value=[mapping(".game_rodata_1", BASE + 4, 4)]):
                 manifest = game_data.build(elf, out / "game.data.bin.linked", out / "game.data.bin",
                                            out / "game.data.json", root=root,
-                                           sources=["src/done/game/game_1.c"])
+                                           sources=["src/game/game_1.c"])
             self.assertEqual((out / "game.data.bin").read_bytes(), original)
             self.assertFalse((out / "game.data.bin.linked").exists())
             self.assertEqual((manifest["linked_bytes"], manifest["padding_bytes"],

@@ -78,7 +78,6 @@ Getting started
   progress integrate --all-reviewed
                                  Integrate or finalize eligible reviewed units with one build per image.
   normalize-source-headers       Move reviewed source-unit comments below includes.
-  normalize-done-sources         Move completed sources into src/done/<overlay>/.
   relocate-evidence --map <json> [--apply]
                                  Preview or apply evidence moves and update tracked references.
   next [--one [--details]]       List functions ready to claim; optionally show one with local context.
@@ -1035,10 +1034,6 @@ case "$command" in
         [[ $# -eq 0 ]] || die "usage: ./conker normalize-source-headers"
         python3 "$state_tool" normalize-source-headers
         ;;
-    normalize-done-sources)
-        [[ $# -eq 0 ]] || die "usage: ./conker normalize-done-sources"
-        python3 "$state_tool" normalize-done-sources
-        ;;
     next)
         if [[ "${1:-}" == "--ready" ]]; then
             shift
@@ -1664,10 +1659,10 @@ case "$command" in
             fi
             previous_argument="$argument"
         done
-        if [[ ( "$split_source" == src/game/* || "$split_source" == src/done/game/* ) \
+        if [[ "$split_source" == src/game/* \
               && ! -d "$repo_root/reference/game/us/asm" ]]; then
             run_in_container make game-asm GAME_REFERENCE_PROFILE=us >&2
-        elif [[ "$split_source" != src/game/* && "$split_source" != src/done/game/* \
+        elif [[ "$split_source" != src/game/* \
                 && ! -d "$repo_root/reference/us/asm" ]]; then
             run_in_container make prepare-reference PROFILE=us >&2
         fi
@@ -1691,7 +1686,7 @@ case "$command" in
             fi
             previous_argument="$argument"
         done
-        if [[ "$merge_source" == src/game/* || "$merge_source" == src/done/game/* ]]; then
+        if [[ "$merge_source" == src/game/* ]]; then
             if [[ ! -d "$repo_root/reference/game/us/asm" ]]; then
                 run_in_container make game-asm GAME_REFERENCE_PROFILE=us >&2
             fi

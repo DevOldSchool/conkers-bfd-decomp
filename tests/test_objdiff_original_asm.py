@@ -80,7 +80,7 @@ class MainMaintainedAssemblyTests(unittest.TestCase):
         self.member = {'symbol': 'f', 'source': self.spec['source'], 'overlay': 'main',
                        'regions': {'us': {'state': 'original_asm', 'symbol': 'f',
                                          'vram': '0x80008120', 'size_bytes': 96}}}
-        self.entries = [(0x8120, 'asm', None), (0x8180, 'c', 'done/main/init_8180')]
+        self.entries = [(0x8120, 'asm', None), (0x8180, 'c', 'main/init_8180')]
 
     def qualify(self, entries, **candidate):
         with patch.object(original.state, 'load_json', return_value={'functions': [self.member]}), \
@@ -374,7 +374,7 @@ class MainOwnDataPlacementTests(unittest.TestCase):
             (root / 'config/profiles').mkdir(parents=True)
             (root / 'config/profiles/us.yaml').write_text(
                 '      - {start: 0x2C000, type: .rodata, name: 16240, linker_section_order: .data}\n'
-                '      - {start: 0x2C100, type: .rodata, name: done/main/init_6240}\n'
+                '      - {start: 0x2C100, type: .rodata, name: main/init_6240}\n'
                 '      - [0x6240, asm]\n')
             self.assertEqual(original.own_data_placement(root, {'overlay': 'main', 'start': 0x6240}), {})
             self.assertEqual(original.own_data_placement(root, {'overlay': 'main', 'start': 0x16240}),

@@ -412,8 +412,8 @@ image. The ROM itself still ships the preserved compressed streams, for code and
 data alike: the bounded DEFLATE encoder does not reproduce the original game
 streams.
 
-A GAME data range is complete when its owner is a completed source under
-`src/done/game/` without `GLOBAL_ASM` or a canonical SDK archive member, the
+A GAME data range is complete when its owner is a source under
+`src/game/` without `GLOBAL_ASM` or a canonical SDK archive member, the
 manifest is current, the range is `linked` with the expected bytes and selector,
 and the report's candidate is that same linked input. Completed sources use the
 integrated object as their data candidate, as completed code does, so reviewed
@@ -497,7 +497,7 @@ fails. `vi.o`'s two pointer words are spelled `.data + offset` in the member;
 they match the reference only with the respelling of section-relative
 pointer words that `claude/game-data-files` adds to the same copy code.
 
-Completed main sources (`src/done/main/`) get the same copy of their actual
+Completed main sources (`src/main/`) get the same copy of their actual
 build object for their switch tables and statics. Their reviewed ranges lie in
 the main image, which is the ROM itself, so that copy must reproduce the
 checksum-validated ROM bytes.
@@ -1104,20 +1104,20 @@ directories and text/audio-ID payloads as 23 ranges in the actual linked bank
 object. The outer directory retains its own unit; 15 external gap bytes stay raw.
 
 The flat-resource stored-length table (7,762 halfwords, 15,524 bytes) is defined
-in `src/done/game/game_305D0.c`, and the resource descriptors with their names
-and dependency lists in `src/done/game/game_C9EC0.c`
+in `src/game/game_305D0.c`, and the resource descriptors with their names
+and dependency lists in `src/game/game_C9EC0.c`
 ([GAME constant tables](evidence/data-layout/game_rodata_tables.md),
 [GAME unit data](evidence/data-layout/game_unit_data.md)). The separate data-only
 owners that an earlier version of this page described for them no longer exist.
 
 A GAME table whose original source file cannot be determined has a data-only C
-file under `src/done/game/data/`
+file under `src/game/data/`
 ([GAME data files](evidence/data-layout/game_data_files.md), maintainer ruling
 of 2026-12-23). The GAME linker places it at its address through an INFO
 placement and `scripts/verify_game_rodata.py` compares the bytes with the ROM;
 the original GAME archive still supplies the runtime storage.
 
-Main has one such file, `src/done/main/data/main_data_8002C930.c` (48 bytes,
+Main has one such file, `src/main/data/main_data_8002C930.c` (48 bytes,
 read only by GAME `func_1501A39C`). Unlike the GAME files it is linked: the
 canonical map takes its `.rodata` from its own object, so the build's ROM
 comparison proves the bytes and the range counts as fully linked, as the data

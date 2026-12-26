@@ -51,41 +51,41 @@ segments:
     subsegments:
       # Legacy boundary hypotheses confirmed at current regional instruction starts.
       # These raw-ASM splits are navigation aids, not match evidence.
-      - [0x1050, c, done/main/init_1050]
-      - [0x1420, c, done/main/init_1420]
+      - [0x1050, c, main/init_1050]
+      - [0x1420, c, main/init_1420]
       - [0x1550, lib, libultrare, xldtob, .text]
       - [0x2070, lib, libultrare, syncprintf, .text]
       - [0x20D0, lib, libultrare, xprintf, .text]
-      - [0x2DB0, c, done/main/init_2DB0]
-      - [0x2E50, c, done/main/init_2E50]
-      - [0x30A0, c, done/main/init_30A0]
-      - [0x3220, c, done/main/init_3220]
-      - [0x34E0, c, done/main/init_34E0]
-      - [0x37F0, c, done/main/init_37F0]
-      - [0x38C0, c, done/main/init_38C0]
-      - [0x38E0, c, done/main/init_38E0]
-      - [0x3920, c, done/main/init_3920]
-      - [0x3930, c, done/main/init_3930]
-      - [0x39B0, c, done/main/init_39B0]
-      - [0x39C0, c, done/main/init_39C0]
-      - [0x3BD0, c, done/main/init_3BD0]
-      - [0x3C40, c, done/main/init_3C40]
-      - [0x4470, c, done/main/init_4470]
-      - [0x49E0, c, done/main/init_49E0]
-      - [0x50A0, c, done/main/init_50A0]
-      - [0x5570, c, done/main/init_5570]
-      - [0x57E0, c, done/main/init_57E0]
+      - [0x2DB0, c, main/init_2DB0]
+      - [0x2E50, c, main/init_2E50]
+      - [0x30A0, c, main/init_30A0]
+      - [0x3220, c, main/init_3220]
+      - [0x34E0, c, main/init_34E0]
+      - [0x37F0, c, main/init_37F0]
+      - [0x38C0, c, main/init_38C0]
+      - [0x38E0, c, main/init_38E0]
+      - [0x3920, c, main/init_3920]
+      - [0x3930, c, main/init_3930]
+      - [0x39B0, c, main/init_39B0]
+      - [0x39C0, c, main/init_39C0]
+      - [0x3BD0, c, main/init_3BD0]
+      - [0x3C40, c, main/init_3C40]
+      - [0x4470, c, main/init_4470]
+      - [0x49E0, c, main/init_49E0]
+      - [0x50A0, c, main/init_50A0]
+      - [0x5570, c, main/init_5570]
+      - [0x57E0, c, main/init_57E0]
       - [0x5AB0, asm]
       - [0x6240, asm]
       - [0x71D0, asm]
       - [0x8120, asm]
-      - [0x8180, c, done/main/init_8180]
-      - [0x8F90, c, done/main/init_8F90]
-      - [0xA420, c, done/main/init_A420]
-      - [0xB1B0, c, done/main/init_B1B0]
-      - [0xEB00, c, done/main/init_EB00]
-      - [0x11FA0, c, done/main/init_11FA0]
-      - [0x12560, c, done/main/init_12560]
+      - [0x8180, c, main/init_8180]
+      - [0x8F90, c, main/init_8F90]
+      - [0xA420, c, main/init_A420]
+      - [0xB1B0, c, main/init_B1B0]
+      - [0xEB00, c, main/init_EB00]
+      - [0x11FA0, c, main/init_11FA0]
+      - [0x12560, c, main/init_12560]
       - [0x12820, lib, libultrare, heap, .text]
       - [0x128D0, lib, libultrare, bnkf, .text]
       - [0x12D80, lib, libultrare, osc, .text]
@@ -228,18 +228,18 @@ segments:
       - [0x291A0, lib, librsp, asp_overlay0, .text]
       - [0x2A110, lib, librsp, asp_overlay1, .text]
       # Data linked from the unit's own object; see docs/main-private-data.md.
-      - {start: 0x2AAD0, type: .data, name: done/main/init_1050}
+      - {start: 0x2AAD0, type: .data, name: main/init_1050}
       - [0x2AAF0, lib, libultrare, xprintf, .data]
-      - {start: 0x2AB40, type: .data, name: done/main/init_2DB0}
-      - {start: 0x2AB50, type: .data, name: done/main/init_30A0}
-      - {start: 0x2AB70, type: .data, name: done/main/init_34E0}
-      - {start: 0x2AB90, type: .data, name: done/main/init_39C0}
-      - {start: 0x2AC30, type: .data, name: done/main/init_3C40}
-      - {start: 0x2AC50, type: .data, name: done/main/init_49E0}
+      - {start: 0x2AB40, type: .data, name: main/init_2DB0}
+      - {start: 0x2AB50, type: .data, name: main/init_30A0}
+      - {start: 0x2AB70, type: .data, name: main/init_34E0}
+      - {start: 0x2AB90, type: .data, name: main/init_39C0}
+      - {start: 0x2AC30, type: .data, name: main/init_3C40}
+      - {start: 0x2AC50, type: .data, name: main/init_49E0}
       - {start: 0x2AC70, type: .data, name: 71D0}
-      - {start: 0x2AE40, type: .data, name: done/main/init_8F90}
-      - {start: 0x2B070, type: .data, name: done/main/init_B1B0}
-      - {start: 0x2BA10, type: .data, name: done/main/init_11FA0}
+      - {start: 0x2AE40, type: .data, name: main/init_8F90}
+      - {start: 0x2B070, type: .data, name: main/init_B1B0}
+      - {start: 0x2BA10, type: .data, name: main/init_11FA0}
       - [0x2BA20, lib, libultrare, n_sndplayer, .data]
       - [0x2BA40, lib, libultrare, n_sl, .data]
       - [0x2BA50, lib, libultrare, n_csplayer, .data]
@@ -259,14 +259,14 @@ segments:
       - {start: 0x2BF20, type: lib, name: libultrare, object: xldtob, section: .rodata, linker_section_order: .data}
       # Keep the original input rodata at its reviewed position among data.
       - {start: 0x2BF80, type: lib, name: libultrare, object: xprintf, section: .rodata, linker_section_order: .data}
-      - {start: 0x2C080, type: .rodata, name: done/main/init_2E50, linker_section_order: .data}
-      - {start: 0x2C0A0, type: .rodata, name: done/main/init_49E0, linker_section_order: .data}
+      - {start: 0x2C080, type: .rodata, name: main/init_2E50, linker_section_order: .data}
+      - {start: 0x2C0A0, type: .rodata, name: main/init_49E0, linker_section_order: .data}
       - {start: 0x2C0C0, type: .rodata, name: 6240, linker_section_order: .data}
       - [0x2C1B0, lib, libultrare, exceptasm_data, .data]
-      - {start: 0x2C200, type: .rodata, name: done/main/init_A420, linker_section_order: .data}
-      - {start: 0x2C220, type: .rodata, name: done/main/init_B1B0, linker_section_order: .data}
-      - {start: 0x2C240, type: .rodata, name: done/main/init_EB00, linker_section_order: .data}
-      - {start: 0x2C410, type: .rodata, name: done/main/init_11FA0, linker_section_order: .data}
+      - {start: 0x2C200, type: .rodata, name: main/init_A420, linker_section_order: .data}
+      - {start: 0x2C220, type: .rodata, name: main/init_B1B0, linker_section_order: .data}
+      - {start: 0x2C240, type: .rodata, name: main/init_EB00, linker_section_order: .data}
+      - {start: 0x2C410, type: .rodata, name: main/init_11FA0, linker_section_order: .data}
       - [0x2C450, lib, libultrare, osc, .rodata]
       - [0x2C460, lib, libultrare, n_csplayer, .rodata]
       - [0x2C6B0, lib, libultrare, n_sndplayer, .rodata]
@@ -282,7 +282,7 @@ segments:
       - [0x2C850, lib, libultra_2_0G, setintmask, .rodata]
       - [0x2C8D0, lib, libultra_2_0G, sinf, .rodata]
       - [0x2C920, lib, libultra_2_0G, libm_vals, .rodata]
-      - {start: 0x2C930, type: .rodata, name: done/main/data/main_data_8002C930}
+      - {start: 0x2C930, type: .rodata, name: main/data/main_data_8002C930}
       - [0x2C960, lib, librsp, asp_data, .rodata]
       - { type: bss, name: 2D4B0, vram: 0x8002D4B0 }
       - { start: 0x2D4B0, type: lib, name: libultrare, object: osc, section: .bss, vram: 0x80042800 }
@@ -356,13 +356,13 @@ segments:
     align: 8
     subsegments:
       # Reviewed debugger source units: docs/evidence/debugger/us_debugger_source_units.md
-      - [0x19EA88, c, done/debugger/debugger_0000]
-      - [0x1A0558, c, done/debugger/debugger_1AD0]
+      - [0x19EA88, c, debugger/debugger_0000]
+      - [0x1A0558, c, debugger/debugger_1AD0]
       - [0x1A20D8, asm, debugger/tlb]
-      - {start: 0x1A2178, type: .data, name: done/debugger/debugger_0000}
-      - {start: 0x1A26F8, type: .data, name: done/debugger/debugger_1AD0}
-      - {start: 0x1A2768, type: .rodata, name: done/debugger/debugger_0000, linker_section_order: .data}
-      - {start: 0x1A3288, type: .rodata, name: done/debugger/debugger_1AD0, linker_section_order: .data}
+      - {start: 0x1A2178, type: .data, name: debugger/debugger_0000}
+      - {start: 0x1A26F8, type: .data, name: debugger/debugger_1AD0}
+      - {start: 0x1A2768, type: .rodata, name: debugger/debugger_0000, linker_section_order: .data}
+      - {start: 0x1A3288, type: .rodata, name: debugger/debugger_1AD0, linker_section_order: .data}
   # Outer asset-table records bound each bank; child entries remain in their bank.
   # Byte alignment preserves unaligned compressed ends and explicit gaps.
   - name: unassigned_after_debugger

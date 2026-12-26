@@ -102,10 +102,10 @@ C_SRCS := $(shell python3 scripts/list_integrated_sources.py --overlay main --pr
 endif
 C_OBJS := $(patsubst src/%.c,$(BUILD_DIR)/src/%.o,$(C_SRCS))
 # Reviewed main tables and literal pools are external to their text units.
-PROFILE_MAIN_VI_BSS_SCRIPT_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_34E0.o,$(C_OBJS)),config/main/us-vi-bss.ld)
+PROFILE_MAIN_VI_BSS_SCRIPT_us := $(if $(filter $(BUILD_DIR)/src/main/init_34E0.o,$(C_OBJS)),config/main/us-vi-bss.ld)
 PROFILE_MAIN_VI_BSS_SCRIPT := $(PROFILE_MAIN_VI_BSS_SCRIPT_$(PROFILE))
 PROFILE_MAIN_VI_BSS_VERIFY := $(if $(PROFILE_MAIN_VI_BSS_SCRIPT),scripts/verify_main_vi_bss.py)
-PROFILE_MAIN_SCHED_BSS_SCRIPT_us := $(if $(filter $(BUILD_DIR)/src/done/main/init_50A0.o,$(C_OBJS)),config/main/us-sched-bss.ld)
+PROFILE_MAIN_SCHED_BSS_SCRIPT_us := $(if $(filter $(BUILD_DIR)/src/main/init_50A0.o,$(C_OBJS)),config/main/us-sched-bss.ld)
 PROFILE_MAIN_SCHED_BSS_SCRIPT := $(PROFILE_MAIN_SCHED_BSS_SCRIPT_$(PROFILE))
 PROFILE_MAIN_SCHED_BSS_VERIFY := $(if $(PROFILE_MAIN_SCHED_BSS_SCRIPT),scripts/verify_main_sched_bss.py)
 PROFILE_MAIN_PRIVATE_DATA_SCRIPT_us := build/us/main-private-data.ld
@@ -478,7 +478,7 @@ debugger-assets-refresh:
 $(BUILD_DIR)/debugger-assets/ui.inc.c: debugger-assets-refresh scripts/debugger_assets.py scripts/debugger_asset_inputs.py scripts/debugger_layout.py
 	python3 scripts/debugger_assets.py --output "$@"
 
-$(BUILD_DIR)/src/done/debugger/debugger_0000.o: src/done/debugger/debugger_0000.c $(BUILD_DIR)/debugger-assets/ui.inc.c scripts/compile_c.py Makefile
+$(BUILD_DIR)/src/debugger/debugger_0000.o: src/debugger/debugger_0000.c $(BUILD_DIR)/debugger-assets/ui.inc.c scripts/compile_c.py Makefile
 	@mkdir -p "$(@D)"
 	python3 scripts/compile_c.py --profile $(PROFILE) --generated-dir $(BUILD_DIR) --inputs-prepared --output $@ $<
 endif
@@ -492,7 +492,7 @@ $(BUILD_DIR)/asm/$(PROFILE)/header.o: src/header.c
 .PHONY: main-queue-thread-object-refresh
 main-queue-thread-object-refresh:
 
-build/us/src/done/main/init_2E50.o: src/done/main/init_2E50.c scripts/compile_c.py scripts/prepare_main_library_object.py Makefile main-queue-thread-object-refresh
+build/us/src/main/init_2E50.o: src/main/init_2E50.c scripts/compile_c.py scripts/prepare_main_library_object.py Makefile main-queue-thread-object-refresh
 	@mkdir -p "$(@D)"
 	python3 scripts/compile_c.py --profile us --output $@.unprepared $<
 	python3 scripts/prepare_main_library_object.py $@.unprepared $@ --delta=-0x70000000 --expected-relocations 7
@@ -502,7 +502,7 @@ build/us/src/done/main/init_2E50.o: src/done/main/init_2E50.c scripts/compile_c.
 .PHONY: main-scheduler-object-refresh
 main-scheduler-object-refresh:
 
-build/us/src/done/main/init_49E0.o: src/done/main/init_49E0.c scripts/compile_c.py scripts/prepare_main_library_object.py Makefile main-scheduler-object-refresh
+build/us/src/main/init_49E0.o: src/main/init_49E0.c scripts/compile_c.py scripts/prepare_main_library_object.py Makefile main-scheduler-object-refresh
 	@mkdir -p "$(@D)"
 	python3 scripts/compile_c.py --profile us --output $@.unprepared $<
 	python3 scripts/prepare_main_library_object.py $@.unprepared $@ --delta=-0x70000000 --expected-relocations 7
@@ -514,7 +514,7 @@ build/us/src/done/main/init_49E0.o: src/done/main/init_49E0.c scripts/compile_c.
 .PHONY: main-selector-object-refresh
 main-selector-object-refresh:
 
-build/us/src/done/main/init_11FA0.o: src/done/main/init_11FA0.c scripts/compile_c.py scripts/prepare_main_library_object.py Makefile main-selector-object-refresh
+build/us/src/main/init_11FA0.o: src/main/init_11FA0.c scripts/compile_c.py scripts/prepare_main_library_object.py Makefile main-selector-object-refresh
 	@mkdir -p "$(@D)"
 	python3 scripts/compile_c.py --profile us --output $@.unprepared $<
 	python3 scripts/prepare_main_library_object.py $@.unprepared $@ --delta=-0x70000000 --expected-relocations 5

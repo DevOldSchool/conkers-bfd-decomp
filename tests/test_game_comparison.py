@@ -1248,14 +1248,13 @@ class RegisteredGameComparisonTests(unittest.TestCase):
         root, symbol = diff.ROOT, "func_15172C50"
         source, _ = diff.find_work_item(symbol, "us", overlay="game")
         relative = source.relative_to(root)
-        mixed_relative = Path(relative.as_posix().replace("src/done/", "src/", 1))
         original = source.read_bytes()
         content = source.read_text()
         if diff.work_item_is_deferred(symbol):
             content = diff.activate_deferred_candidate(content, source, symbol)
         neighbor = "func_15172CA8"
         start, end = project_state.c_function_span(content, neighbor)
-        content = content[:start] + project_state.global_asm_pragma(mixed_relative.as_posix(), neighbor) + "\n" + content[end:]
+        content = content[:start] + project_state.global_asm_pragma(relative.as_posix(), neighbor) + "\n" + content[end:]
         with tempfile.TemporaryDirectory(dir=root / "build") as temporary:
             fixture = Path(temporary)
             for directory in ("scripts", "progress", "src", "config"):
@@ -1264,20 +1263,10 @@ class RegisteredGameComparisonTests(unittest.TestCase):
                 (fixture / directory).symlink_to(root / directory, target_is_directory=True)
             for name in ("Dockerfile", "Makefile"):
                 shutil.copy2(root / name, fixture / name)
-            if mixed_relative != relative:
-                (fixture / relative).unlink()
-                mapping_path = fixture / "config/game/us.yaml"
-                mapping = mapping_path.read_text()
-                old_mapping = relative.relative_to("src").with_suffix("").as_posix()
-                new_mapping = mixed_relative.relative_to("src").with_suffix("").as_posix()
-                self.assertEqual(1, mapping.count(old_mapping))
-                mapping_path.write_text(mapping.replace(old_mapping, new_mapping))
-            (fixture / mixed_relative).write_text(content)
+            (fixture / relative).write_text(content)
             inventory_path = fixture / "progress/functions.json"
             inventory = json.loads(inventory_path.read_text())
             for entry in inventory["functions"]:
-                if entry.get("source") == relative.as_posix():
-                    entry["source"] = mixed_relative.as_posix()
                 if entry["symbol"] in (symbol, neighbor):
                     entry.pop("deferred", None)
                     entry["regions"]["us"]["state"] = "raw_asm"
@@ -1285,7 +1274,6 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             units_path = fixture / "progress/source_units.json"
             units = json.loads(units_path.read_text())
             unit = next(unit for unit in units["source_units"] if unit["source"] == relative.as_posix())
-            unit["source"] = mixed_relative.as_posix()
             unit["integration"] = "mixed"
             members = [entry for entry in inventory["functions"] if entry["symbol"] in unit["functions"]]
             unit["regions"]["us"]["state"] = project_state.source_unit_work_state(members)

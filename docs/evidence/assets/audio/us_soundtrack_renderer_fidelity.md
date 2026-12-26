@@ -48,7 +48,7 @@ Sequence `0066` contains exactly these one-pass MP3 commands:
 | 0238 | 220.386192 |
 
 `n_cspctrl.c` uses CC27 as a global major and CC26 as the minor, requesting
-`major * 100 + value`. The reviewed main adapter `src/done/main/init_12560.c`
+`major * 100 + value`. The reviewed main adapter `src/main/init_12560.c`
 resolves that exact ID in resource bank 0x16; see
 [its boundary evidence](../../boundaries/main/main_sequence_api_mp3_adapter_boundaries.md).
 The separate experiment places decoded streams at those times and cuts the

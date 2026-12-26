@@ -31,8 +31,8 @@ class Case(unittest.TestCase):
         self.directory = self.root / 'padding'
         self.directory.mkdir()
         self.image = PADDED + bytes(range(1, 17))
-        self.source = 'src/done/game/game_2.c'
-        (self.root / 'src/done/game/data').mkdir(parents=True)
+        self.source = 'src/game/game_2.c'
+        (self.root / 'src/game/data').mkdir(parents=True)
         (self.root / self.source).write_text('int unit;')
         self.units = [
             {'key': 'piece', 'overlay': 'game', 'kind': 'external_payload', 'section': '.rodata', 'start': BASE,
@@ -165,8 +165,8 @@ class PoolTests(Case):
 
     def test_refuses_an_unverified_or_foreign_piece(self):
         for change in ({'complete': False}, {'data_completion_verified': False}, {'source': None},
-                       {'base_path': None}, {'source': 'src/game/game_2.c'},
-                       {'source': 'src/done/game/data/game_data_2.c'}):
+                       {'base_path': None}, {'source': 'src/main/init_2.c'},
+                       {'source': 'src/game/data/game_data_2.c'}):
             kept = self.units[0]
             self.units[0] = {**kept, **change}
             with self.subTest(change=change):
@@ -200,7 +200,7 @@ class AssemblyTests(Case):
             unit['section'] = '.data'
         self.linked = make_object(PADDED, name='.data')
         (self.root / 'linked.o').write_bytes(self.linked)
-        (self.root / 'src/done/game/game_2.s').write_text(self.text)
+        (self.root / 'src/game/game_2.s').write_text(self.text)
         self.units[0]['output'] = '.placed'
         self.placed = {'output': '.placed', 'start': BASE, 'size': 20, 'object': 'linked.o',
                        'sha256': self.units[0]['sha256'], 'input_selector': '*game_2.o(.rodata)',
@@ -226,7 +226,7 @@ class AssemblyTests(Case):
     def test_proves_the_aligned_tail_of_assembly_data(self):
         proof = self.prove()
         self.assertEqual((proof['group'], proof['bytes']), (runs.ASSEMBLY, 12))
-        self.assertEqual(proof['owner_source'], 'src/done/game/game_2.s')
+        self.assertEqual(proof['owner_source'], 'src/game/game_2.s')
         self.assertEqual(padding.category(proof), padding.ASSEMBLY_CATEGORY)
         self.units[0]['complete'] = False  # An assembly unit has no completed C source.
         self.recheck_linked(proof)
@@ -235,7 +235,7 @@ class AssemblyTests(Case):
         self.placed['object_sha256'] = '0' * 64
         with self.assertRaisesRegex(ValueError, 'not the linked one'):
             self.recheck_linked(proof)
-        for change in ({'section_size': 48}, {'piece_size': 16}, {'owner_source': 'src/done/game/game_3.s'}):
+        for change in ({'section_size': 48}, {'piece_size': 16}, {'owner_source': 'src/game/game_3.s'}):
             with self.subTest(change=change), self.assertRaises((ValueError, OSError)):
                 self.recheck({**proof, **change})
         with self.assertRaisesRegex(ValueError, 'unknown padding group'):

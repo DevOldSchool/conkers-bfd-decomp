@@ -8,7 +8,7 @@ after its separately credited 40-byte outer directory.
 
 ## Native evidence
 
-`func_1509CF28` (`src/done/game/game_C9EC0.c`, matched) loads one chapter with
+`func_1509CF28` (`src/game/game_C9EC0.c`, matched) loads one chapter with
 `func_1502B6BC(0, 0, &count, 3, 8, 0, chapter)`: depth three, bank 8, child 0,
 chapter index (`0x1509CF3C..0x1509CF60`). `func_1502B6BC` decompresses the
 selected entry through `func_1502B350` and calls `func_1502B4A8` with a zero
@@ -37,7 +37,7 @@ scene fields:
 `func_151E30C4` (`src/game/game_20B0D0.c`, `0x151E30F4`/`0x151E3110`) passes
 the returned score to `func_15085710(0, 9, score)` and stores it in
 `D_800BE3E4`, the 16-bit value the save code reads and writes
-(`src/done/game/game_33990.c`, lines 137–139 and 258–260). It uses the returned
+(`src/game/game_33990.c`, lines 137–139 and 258–260). It uses the returned
 descriptor as an index into the 204-record resource descriptor table
 `D_80087430` (`func_1509CC94`, `func_1509CDDC`, `func_1509CA30`,
 `func_1509CA50`; `func_1509CA98` bounds that table at 204). The chapter-select

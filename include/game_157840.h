@@ -4,7 +4,7 @@
 #include "types.h"
 
 /*
- * Globals that src/done/game/game_157840.c uses. That unit cannot include
+ * Globals that src/game/game_157840.c uses. That unit cannot include
  * globals.h (see its hoist-externs note), so they are declared here and
  * globals.h includes this header. Every declaration this header gains or loses
  * changes the unit's symbol count, as every prototype in game_functions.h

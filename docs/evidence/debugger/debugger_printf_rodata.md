@@ -12,7 +12,7 @@ references remain the comparison inputs.
 The [source-unit review](us_debugger_source_units.md) establishes these blocks.
 The [access map](us_debugger_data_objects.json) records their independently
 checksum-validated contents and consumers. Definitions in
-`src/done/debugger/debugger_1AD0.c` reconstruct padding strings, integer digits,
+`src/debugger/debugger_1AD0.c` reconstruct padding strings, integer digits,
 format qualifiers/flags, flag masks, floating powers of ten and special-value
 strings. `config/symbols/us.txt` records their payload sizes; ordinary compiler
 alignment remains anonymous and is still included in byte comparisons.
@@ -337,7 +337,7 @@ A fresh allocated-byte verifier also confirms 14,064 debugger code bytes and
 4,720 initialized data bytes match the checked US ROM. No new C function batch
 or asset reconstruction is claimed.
 
-The isolated full report changes only `done/debugger/debugger_1AD0.c` data matching;
+The isolated full report changes only `debugger/debugger_1AD0.c` data matching;
 all other 10,865 units are identical. It adds exactly 352 matched data bytes,
 reaching 4,720/4,720 debugger data bytes and 14,040/14,040 report code bytes. Linked
 completion stays 100%. The allocated-byte verifier additionally covers padding;
@@ -390,7 +390,7 @@ objdiff binary and runtime link are unchanged.
 | Matched functions / complete units | 42 / 42; 3 / 3 |
 
 All 10,866 units were compared with the earlier production report. Only
-`done/debugger/debugger_1AD0.c` changed. Its `.rodata` rose from 34.52381% to
+`debugger/debugger_1AD0.c` changed. Its `.rodata` rose from 34.52381% to
 100%, adding exactly 352 matched data bytes. `.text`, `.data` and every function
 comparison stayed identical, and the formatter left `completion_notes`. Report
 SHA-256: `73c27de7dbbdd673c20d6bf32688646242e7168c274fcff6241bcc09d679bbff`

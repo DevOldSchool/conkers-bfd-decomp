@@ -21,7 +21,7 @@
  * second part releases it and returns to the caller of the first.
  *
  * Both filters are called from C with the same arguments (see
- * src/done/game/game_138B40.c and game_13F9D0.c):
+ * src/game/game_138B40.c and game_13F9D0.c):
  *   $a0        display list to read
  *   $a1        where to write the filtered list
  *   $a2        4x4 matrix of floats, row vectors: x' = x*m[0][0] + y*m[1][0]

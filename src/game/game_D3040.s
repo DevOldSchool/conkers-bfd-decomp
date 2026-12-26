@@ -16,7 +16,7 @@
  *
  * func_150A5B90 and func_150A5E44 test and store a triangle in the same way;
  * they differ in how they find the triangles. Both are called only from
- * src/done/game/game_1B1600.c, which clips the triangles they return and draws
+ * src/game/game_1B1600.c, which clips the triangles they return and draws
  * them. That these are shadows is a reading of that file; nothing here depends
  * on it.
  *

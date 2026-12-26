@@ -61,7 +61,7 @@ class ClassifyPathsTests(unittest.TestCase):
         result = test_selection.classify_paths(
             ["src/game/game_1.c", "include/types.h", "progress/functions.json",
              "progress/source_units.json", "config/game/us.yaml", "docs/guide.md",
-             "asm/nonmatchings/game/func.s", "src/done/main/boot.c"], base="main")
+             "asm/nonmatchings/game/func.s", "src/main/boot.c"], base="main")
         self.assertEqual("c-only", result.kind)
         self.assertIn("all 8 changed paths", result.reason)
         self.assertIn("relative to main", result.reason)

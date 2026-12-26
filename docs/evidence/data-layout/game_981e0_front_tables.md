@@ -5,7 +5,7 @@ Evidence kind: `structural_analysis`. ROM SHA1
 
 ## The tables
 
-`src/done/game/game_981E0.c` defines five byte tables in front of the ones it
+`src/game/game_981E0.c` defines five byte tables in front of the ones it
 already had. They fill `0x80099A30`-`0x80099AD8`: the first starts on the
 16-byte address after `game_97AA0`'s last literal and a zero word, and the
 last ends at the unit's `D_80099AD8`.

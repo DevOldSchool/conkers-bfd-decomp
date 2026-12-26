@@ -45,7 +45,7 @@ IMAGE_IDO = Path("/opt/ido")
 RELEASE = "v1.2"
 RELEASE_COMMIT = "9c242adc890beef098020149d9554f48208f699d"
 # A reviewed unit with plain C only (no GLOBAL_ASM), loops, calls and floats.
-DEFAULT_VERIFY_SOURCE = "src/done/game/camera/camera_camera.c"
+DEFAULT_VERIFY_SOURCE = "src/game/camera/camera_camera.c"
 
 # uopt's colour -> machine register table (``coloroffset``, read from the
 # binary's data at 0x10001AE0). Colours 1-12 are the caller-saved scan range,

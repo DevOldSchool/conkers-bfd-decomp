@@ -15,7 +15,7 @@
  *   func_150A76F0  cosine of a byte angle, private to func_150A751C
  *
  * The first five follow o32 towards their only C caller, func_15177A94 in
- * src/done/game/game_1A48C0.c, which picks one from the flags of a
+ * src/game/game_1A48C0.c, which picks one from the flags of a
  * VertexEffect (include/game_objects.h), or none when flags & 7 is 2, 3 or 7.
  * Each makes one pass over an array of 16-byte vertices (Vtx). For every
  * vertex:

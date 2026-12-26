@@ -33,7 +33,7 @@ An open (unassigned) GAME data range counts only if all of this holds:
 Every other zero range stays open: zeros beyond the object's section, a tail
 that differs from the range, a seam between the pieces of a split unit, zeros
 written by a maintained assembly file, and units that still hold GLOBAL_ASM.
-The bytes after a data-only file (`src/done/game/data`) need the same proof and
+The bytes after a data-only file (`src/game/data`) need the same proof and
 have a label and a total of their own, because the original object is unknown
 (maintainer ruling of 2026-12-24). Two more kinds that the unit's own object does
 not end with are proved in another way (objdiff_padding_runs) and also counted
@@ -75,7 +75,7 @@ CATEGORIES = ((CATEGORY, CATEGORY_NAME), (DATA_FILE_CATEGORY, DATA_FILE_CATEGORY
 GROUP_CATEGORIES = {'literal_pool_end': POOL_CATEGORY, 'maintained_assembly': ASSEMBLY_CATEGORY}
 TOTALS = {DATA_FILE_CATEGORY: 'after_data_only_files', POOL_CATEGORY: 'behind_literals',
           ASSEMBLY_CATEGORY: 'in_maintained_assembly'}
-DATA_ONLY_DIRECTORY = 'src/done/game/data/'
+DATA_ONLY_DIRECTORY = 'src/game/data/'
 SPLIT_PIECE = re.compile(r'\.rodata\.\w+?_([0-9a-f]+)')
 LOW_REFERENCE = re.compile(r'%lo\(([A-Za-z_.$][\w.$]*)(?: ([+-]) 0x([0-9A-Fa-f]+))?\)')
 ADDRESS_NAME = re.compile(r'(?:D|jtbl|func|L|B)_([0-9A-F]{1,8})(?:_\w+)?')

@@ -10,7 +10,7 @@
  *                  one-pixel rectangles
  *
  * The points are the table at D_800DBE80 that func_15111858
- * (src/done/game/game_13D350.c) fills: 8000 random points on a sphere of
+ * (src/game/game_13D350.c) fills: 8000 random points on a sphere of
  * radius 256 round the origin, each with a random colour kind (0 to 4) and a
  * random alpha (0x40 to 0xFE). Drawn round the camera this reads as a star
  * field.
@@ -96,7 +96,7 @@
 .type func_150FB4C0, @function
 /* func_150FB4C0: draw the points of D_800DBE80 for the current view.
  *   Called from C as func_150FB4C0(display list, matrix), last step of
- *   func_150F9AB0 (src/done/game/game_126F60.c), which sets the other modes,
+ *   func_150F9AB0 (src/game/game_126F60.c), which sets the other modes,
  *   the combiner and the blender beforehand.
  *   Inputs:   $a0 = where to write commands,
  *             $a1 = matrix of 16 floats, points as row vectors,

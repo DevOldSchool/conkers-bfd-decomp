@@ -28,7 +28,7 @@ member remains raw assembly" no longer holds.
 | Unit | US range | Bytes | SHA-1 | Members |
 | --- | --- | ---: | --- | --- |
 | `src/game/game_DAFA0.c` (object from `src/game/game_DAFA0.s`) | `0xADAF0:0xAE2A0` | 1,968 | `e40598d5987a799a2d67d4f5a8bc0c560361d666` | `func_150ADAF0`, `func_150AE280`: original assembly |
-| `src/done/game/game_DB750.c` | `0xAE2A0:0xAE5B0` | 784 | `7ffccbeac42d2d57a707ff84acc1c260f5fdaaff` | `func_150AE2A0`, `func_150AE35C`, `func_150AE36C`: matched C |
+| `src/game/game_DB750.c` | `0xAE2A0:0xAE5B0` | 784 | `7ffccbeac42d2d57a707ff84acc1c260f5fdaaff` | `func_150AE2A0`, `func_150AE35C`, `func_150AE36C`: matched C |
 
 Evidence that `0xAE2A0` is an object boundary:
 

@@ -115,7 +115,7 @@ and `bank_scan.py` scans.
    `func_151EC648`, `:1335-1447`) and from data tables:
    `D_800900BC` (`:1243`), `D_800900D8`, `D_800900FC` (also as table value `+ 2`
    at `0x151ECBD0`) and the HUD selector table `D_800859E0`, whose
-   `flatAssetIndex` is a 32-bit word (`src/done/game/game_70200.c:402-424`,
+   `flatAssetIndex` is a 32-bit word (`src/game/game_70200.c:402-424`,
    also as value `+ pulse`, pulse 0..5). No resource ID in those tables is
    higher than 2225.
 3. **GAME data.** One 32-bit word in the whole data segment lies in
@@ -135,12 +135,12 @@ and `bank_scan.py` scans.
    (`0x800917F8`, the preceding grid); the next is 2355. There is no `lui 0`
    resource constant in 2300..2481. So the only base an offset could start
    from is 2412, through `func_151ED430` (item 1) or through the effect path:
-   `func_150F5420` (`src/done/game/game_1228D0.c:40`) spawns the logo effect on
+   `func_150F5420` (`src/game/game_1228D0.c:40`) spawns the logo effect on
    descriptor `0x800917F8` with start frame `zero3A = 0` (`:87`), frame rate
    `zero3C = 0` (`:78`) and frame count `byte55 = 1` (`:81`). `func_15169988`
-   (`src/done/game/game_196DB0.c`) advances the frame at `+0x26` by
+   (`src/game/game_196DB0.c`) advances the frame at `+0x26` by
    `rate * dt` modulo `count << 8`; callbacks 9 and 10 (`func_150F5590`,
-   `func_150F55C8`, `src/done/game/game_122A40.c`) write only the halfwords at
+   `func_150F55C8`, `src/game/game_122A40.c`) write only the halfwords at
    `+0x38`/`+0x3A` and the alpha byte at `+0x45`. `func_15169A48` therefore
    passes frame 0 to `func_1509629C`, consistent with `frames = 1` in
    `texture_cpu_grids.EFFECT_GRIDS`. A second frame would be 2442..2471 as 5x6;

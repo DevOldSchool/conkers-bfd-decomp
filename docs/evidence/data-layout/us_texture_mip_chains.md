@@ -83,7 +83,7 @@ flat payload, and it is the TLUT position this family uses.
 
 Two of the admitted entries are provably decompressed at run time: IDs 7185 and 7671
 lie inside the 360-entry preload ranges of groups 5 and 2 that `func_15000AD0`
-(`src/done/game/game_2DF70.c`) walks through `func_1510D0EC`. A preload names
+(`src/game/game_2DF70.c`) walks through `func_1510D0EC`. A preload names
 no format, so this adds no layout evidence.
 
 ## Consumer search (negative)

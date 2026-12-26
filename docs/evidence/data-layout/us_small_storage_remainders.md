@@ -19,7 +19,7 @@ the lane's `pending-ruling/bank18/README.md`.
 The checksum-validated US ROM is SHA-1 `4cbadd3c4e0729dec46af64ad018050eada4f47a`.
 Game code addresses are VRAM in the decoded GAME overlay (base `0x15000000`);
 `D_800…` addresses are GAME data (base `0x80082B20`). The generic indexed
-loaders are in `src/done/game/game_57FA0.c`: `func_1502AC88` reads one
+loaders are in `src/game/game_57FA0.c`: `func_1502AC88` reads one
 eight-byte record (relative offset, size and flag word), `func_1502B350`
 allocates and, when `flags & 7 == 1`, inflates a stream, `func_1502B7F0`
 walks the requested bank and entry indices from `D_AB1950` and returns the
@@ -64,7 +64,7 @@ flat stream whose decoded size (5,632 or 8,064 bytes) covers at least one
 
 ## Bank 0D: backdrop tile formats
 
-`func_15000AD0` (`src/done/game/game_2DF70.c`, matched) handles scene header
+`func_15000AD0` (`src/game/game_2DF70.c`, matched) handles scene header
 backdrop mode 4: it loads `[0x0D, selection]` into `D_800DBE80`
 (`0x15000BE4`) and preloads 360 (`0x168`) tile textures
 `*D_800891BC[selection] + i`. `func_1511172C` (`src/game/game_13D350.c`,
@@ -162,7 +162,7 @@ by native code:
   native size consumed (`verify.py` checks this).
 - **`bank_table = 0xAB1950`.** Every indexed lookup starts at `D_AB1950`
   (`0x1502B60C`/`0x1502B610` in the matched `func_1502B5C8`,
-  `src/done/game/game_57FA0.c`).
+  `src/game/game_57FA0.c`).
 
 So the object is 15 bytes long by code on both sides, and no reader addresses
 any of them. The generator emits `bank_table - flat_end` zero bytes. **The

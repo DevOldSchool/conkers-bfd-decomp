@@ -4,7 +4,7 @@
 Matched game C keeps private and partial structures in the owning source file,
 so the same shape (a three-float vector, three words, a pointer plus a byte) is
 defined again and again under different names. This parses every live
-`struct`/`union` definition under src/game, src/done/game and include/, lays
+`struct`/`union` definition under src/game and include/, lays
 each one out with the MIPS o32 rules that declaration_conflicts.py uses for
 aggregate comparison, and clusters definitions whose layouts are identical.
 Near matches (pad-only differences, one layout being a prefix of another) and
@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import declaration_conflicts as dc  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE_DIRS = ("src/game", "src/done/game")
+SOURCE_DIR = "src/game"
 HEADER_DIR = "include"
 # Shared headers are seeded first so source files resolve their typedefs; any
 # other header under include/ follows in path order.
@@ -549,7 +549,7 @@ def render_markdown(report: dict, limit: int) -> str:
     lines = [
         "# Struct layout report\n",
         f"Generated from `{summary.get('revision', 'working tree')}` by `./conker struct-layouts`. "
-        "Scans live struct and union definitions under `src/game`, `src/done/game` and `include/`: "
+        "Scans live struct and union definitions under `src/game` and `include/`: "
         "`#if 0` deferred candidates are skipped, nested anonymous bodies count as their own definitions, "
         "and layouts follow the MIPS o32 rules of the declaration conflict report (a definition whose "
         "member types are unknown or that uses bitfields has no layout and is listed separately).\n",
@@ -649,7 +649,7 @@ def read_tree(root: Path) -> tuple[dict[str, str], dict[str, str]]:
     headers = {p.relative_to(root).as_posix(): p.read_text(errors="ignore")
                for p in sorted((root / HEADER_DIR).glob("*.h"))}
     sources = {p.relative_to(root).as_posix(): p.read_text(errors="ignore")
-               for directory in SOURCE_DIRS for p in sorted((root / directory).rglob("*.c"))}
+               for p in sorted((root / SOURCE_DIR).rglob("*.c"))}
     return headers, sources
 
 

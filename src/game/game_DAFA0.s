@@ -12,7 +12,7 @@
  * file. The three C functions that follow, from func_150AE2A0, were registered
  * in this unit
  * until it was split at 0xAE2A0 on 2026-12-23 (a maintainer ruling); they are
- * now src/done/game/game_DB750.c.
+ * now src/game/game_DB750.c.
  *
  *   func_150ADAF0  run one event script from one of its five entries; its
  *                  span also holds ten native functions that scripts call
@@ -181,7 +181,7 @@
 
 /* func_150ADAF0: run an event script until its outermost return.
  *   Called from C as void func_150ADAF0(u16 *script, s32 entry), only by
- *   src/done/game/game_C8950.c: entry 0 when the script has been loaded,
+ *   src/game/game_C8950.c: entry 0 when the script has been loaded,
  *   entry 3 before it is unlinked, entries 1, 2 and 4 from func_1509BBA0.
  *   Inputs:   $a0 = script block, $a1 = entry, 0 to 4 (not checked).
  *   Outputs:  none in registers. D_800D3858 = this routine's $sp, left set on
@@ -845,7 +845,7 @@ func_150ADAF0:
 
 /* func_150AE280: abandon the running script.
  *   Called from C as void func_150AE280(void), by func_1509F850
- *   (src/done/game/game_CCD00.c), itself a handler of native function 6; in
+ *   (src/game/game_CCD00.c), itself a handler of native function 6; in
  *   one of its two calls only when the script it marks is D_800D2E48, the one
  *   func_1509BBA0 is working on.
  *   Inputs:   D_800D3858 = $sp of the last func_150ADAF0 to start (a value of

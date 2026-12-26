@@ -42,7 +42,7 @@ extern u8 D_16003C70[33];
 extern u8 D_16003C94[33];
 extern OSThread *__osActiveQueue;
 extern OSThread *__osRunningThread;
-extern const Gfx D_8002C930[5]; /* src/done/main/data/main_data_8002C930.c: original file unknown */
+extern const Gfx D_8002C930[5]; /* src/main/data/main_data_8002C930.c: original file unknown */
 extern u8 D_8002D4B0[0x400]; /* start of the main .bss */
 extern u8 D_8002D8B0[0x4000];
 /* The three threads are 0x230 bytes each in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
@@ -268,7 +268,7 @@ extern Game10CD70Indices D_8008FBC0;
 /* BEGIN hoist-externs generated section: ./conker hoist-externs rewrites it */
 #include "game_vec.h"
 
-/* src/done/debugger/debugger_0000.c */
+/* src/debugger/debugger_0000.c */
 extern u8 D_160037F0[];
 extern const u8 *D_16003848[16];
 extern u8 D_16003888;
@@ -293,7 +293,7 @@ extern s8 D_16003B28;
 extern const u8 *D_16003B30[6];
 extern s32 D_16003B4C;
 
-/* src/done/debugger/debugger_1AD0.c */
+/* src/debugger/debugger_1AD0.c */
 extern u8 D_16003CB8[17];
 extern u8 D_16003CCC[17];
 extern const u8 D_16004800[4];
@@ -304,7 +304,7 @@ extern const u8 D_16004870[4];
 extern const u8 D_16004874[4];
 extern const u8 D_16004878[2];
 
-/* src/done/game/effects/blood.c */
+/* src/game/effects/blood.c */
 extern const s32 *D_80089A20[];
 extern void (*D_80089A70[])(f32, f32, f32, f32, f32, f32, void *);
 extern s32 (*D_80089AA0[])(void *);
@@ -314,7 +314,7 @@ extern void (*D_80089AFC[])(f32, f32, f32, f32, f32, f32, void *);
 extern s32 (*D_80089B18[])(void *);
 extern s32 D_80089BA4;
 
-/* src/done/game/effects/characterflamethrower.c */
+/* src/game/effects/characterflamethrower.c */
 extern f32 (*D_8008F870[])(void *, s32);
 extern void (*D_8008F87C[])(void *);
 extern void (*D_8008F88C[])(void *);
@@ -325,18 +325,18 @@ extern void (*D_8008F8B4[])(void *);
 extern s16 (*D_8008F8B8[])(void);
 extern void (*D_8008F8C0[])(void);
 
-/* src/done/game/effects/colourframebuffer.c */
+/* src/game/effects/colourframebuffer.c */
 extern s32 (*D_8008B0D0[])(void *);
 extern void (*D_8008B0E4[])(void *, s32, u8);
 
-/* src/done/game/effects/effects_sight.c */
+/* src/game/effects/effects_sight.c */
 extern void (*D_8008FC10[])(ScreenEffect *, EffectEvent *, u8);
 
-/* src/done/game/effects/holtenrope.c */
+/* src/game/effects/holtenrope.c */
 extern void (*D_8008FB68[])(void *, s32, u8);
 extern void (*D_8008FB70[])(void *);
 
-/* src/done/game/effects/light.c */
+/* src/game/effects/light.c */
 extern s32 (*D_8008B0F0[])(LightEffect *);
 extern void (*D_8008B150[])(LightEffect *, EffectEvent *, u8);
 extern u8 (*D_8008B1F8[])(LightEffect *);
@@ -349,7 +349,7 @@ extern void (*D_8008B370[])(LightEffect *, EffectEvent *, u8);
 extern void (*D_8008B374[])(LightEffect *, EffectEvent *, u8);
 extern void (*D_8008B37C[])(LightEffect *, EffectEvent *, u8);
 
-/* src/done/game/game_108320.c */
+/* src/game/game_108320.c */
 extern f32 D_80088910[][3];
 extern f32 D_8008891C[][3];
 extern s32 D_80088928[];
@@ -362,68 +362,68 @@ extern u8 D_80088940[];
 extern f32 D_80088944[];
 extern f32 D_80088948[];
 
-/* src/done/game/game_1136E0.c */
+/* src/game/game_1136E0.c */
 extern s32 (*D_80088A10[])(void *);
 
-/* src/done/game/game_118670.c */
+/* src/game/game_118670.c */
 extern s32 D_80088A90;
 
-/* src/done/game/game_122650.c */
+/* src/game/game_122650.c */
 extern u8 D_80088B40;
 
-/* src/done/game/game_126BD0.c */
+/* src/game/game_126BD0.c */
 extern u8 D_80088B50;
 
-/* src/done/game/game_127060.c */
+/* src/game/game_127060.c */
 extern u8 D_80088B60;
 
-/* src/done/game/game_12B7D0.c */
+/* src/game/game_12B7D0.c */
 extern u8 D_80088B90;
 
-/* src/done/game/game_12BD10.c */
+/* src/game/game_12BD10.c */
 extern u8 D_80088BA0;
 
-/* src/done/game/game_12CCF0.c */
+/* src/game/game_12CCF0.c */
 extern u8 D_80088BB0;
 
-/* src/done/game/game_133190.c */
+/* src/game/game_133190.c */
 extern s32 (*D_80088C10[])(void *, u8 *);
 extern void (*D_80088C18[])(void *);
 extern void (*D_80088C28[])(void *, s32, u8, s32);
 extern void (*D_80088C38[])(void *, s32, u8);
 
-/* src/done/game/game_1368C0.c */
+/* src/game/game_1368C0.c */
 extern void (*D_80088C60[])(void *);
 extern void (*D_80088C64[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *);
 
-/* src/done/game/game_121A20.c */
+/* src/game/game_121A20.c */
 extern ParticleChoices D_80088B20[];
 
-/* src/done/game/game_13D350.c */
+/* src/game/game_13D350.c */
 extern s32 *D_800891BC[];
 
-/* src/done/game/game_13F9D0.c */
+/* src/game/game_13F9D0.c */
 extern PlacedDrawEntry **D_80089240[4];
 extern u8 **D_80089250[];
 
-/* src/done/game/game_156160.c */
+/* src/game/game_156160.c */
 extern s32 D_80089520;
 extern s32 D_80089524[];
 extern s32 D_80089534[];
 extern s16 D_80089550;
 
-/* src/done/game/game_1570E0.c */
+/* src/game/game_1570E0.c */
 extern f32 D_80089560[];
 extern f32 D_80089570[];
 extern f32 D_80089580[];
 
-/* src/done/game/game_15D730.c */
+/* src/game/game_15D730.c */
 extern void (*D_80089814[])(void);
 extern void (*D_80089844[])(void);
 extern s32 (*D_80089874[])();
 extern void (*D_80089878[])(void *, s32, u8);
 
-/* src/done/game/game_15F680.c */
+/* src/game/game_15F680.c */
 extern s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *);
 extern s32 (*D_80089970[])(void *, f32, f32, f32, f32);
 extern s32 (*D_80089974[])(void *, void *, f32, f32, f32);
@@ -432,13 +432,13 @@ extern void (*D_800899B0[])(void);
 extern void (*D_800899D4[])(void);
 extern void (*D_800899F8[])(void *, void *, u8);
 
-/* src/done/game/game_168A90.c */
+/* src/game/game_168A90.c */
 extern s32 (*D_80089C18[])(void);
 extern s32 (*D_80089C28[])(void *, s16);
 extern void (*D_80089C44[])(void *);
 extern void (*D_80089C54[])(void *);
 
-/* src/done/game/game_169510.c */
+/* src/game/game_169510.c */
 extern s32 (*D_80089C70[])(u8 *);
 extern s32 (*D_80089CA8[])(u8 *);
 extern s32 (*D_80089CB8[])(void *);
@@ -451,11 +451,11 @@ extern void (*D_80089F2C[])(void);
 extern void (*D_80089F60)(s32, s32, u8);
 extern void (*D_80089F64[])(void *, s32, u8);
 
-/* src/done/game/game_16DC80.c */
+/* src/game/game_16DC80.c */
 extern s32 (*D_80089F90[])(void *, s16);
 extern void (*D_8008A02C[])(u8 *, u8 *, u8);
 
-/* src/done/game/game_174BF0.c */
+/* src/game/game_174BF0.c */
 extern s32 (*D_8008A200[])(TrailEffect *, s32);
 extern s32 (*D_8008A23C[])(TrailEffect *, s32);
 extern s32 (*D_8008A284[])(TrailEffect *, s32);
@@ -464,141 +464,141 @@ extern void (*D_8008A2F0[])(void);
 extern void (*D_8008A340[])(void);
 extern void (*D_8008A390[])(TrailEffect *, s32, u8);
 
-/* src/done/game/game_175250.c */
+/* src/game/game_175250.c */
 extern s32 (*D_8008A3E0[])();
 extern s32 (*D_8008A3F8[])();
 extern s32 (*D_8008A42C[])();
 extern s32 (*D_8008A430[])(void *, f32, f32, f32, f32, void *);
 extern s32 (*D_8008A450[])(void *, f32, f32, f32, f32, void *);
 
-/* src/done/game/game_1765E0.c */
+/* src/game/game_1765E0.c */
 extern void (*D_8008A688[])(void);
 extern void (*D_8008A7B0[])(void);
 extern void (*D_8008A8D8[])(void *, void *, u8);
 
-/* src/done/game/game_1797A0.c */
+/* src/game/game_1797A0.c */
 extern s32 (*D_8008AA00[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32);
 
-/* src/done/game/game_179F30.c */
+/* src/game/game_179F30.c */
 extern void (*D_8008AA70[])(void *);
 extern void (*D_8008AB58[])(s32);
 extern s32 (*D_8008AB64[])(s32, s32, s32);
 extern const u8 *D_8008AB90[];
 extern const s16 (*D_8008ABE8[28])[4]; /* s16 ids per kind: query, signal, two parent kinds; -1 = none */
 
-/* src/done/game/game_182140.c */
+/* src/game/game_182140.c */
 extern s32 (*D_8008ACC8[])(u8 *, s8);
 extern void (*D_8008AD04[])(void *, s32, u8);
 
-/* src/done/game/game_185560.c */
+/* src/game/game_185560.c */
 extern s32 (*D_8008AE00[])(void *);
 
-/* src/done/game/game_1861B0.c */
+/* src/game/game_1861B0.c */
 extern void (*D_8008AFD0[])(ActorStateEffect *);
 extern s8 *D_8008B02C[];
 
-/* src/done/game/game_1897A0.c */
+/* src/game/game_1897A0.c */
 extern s32 (*D_8008B080[])(void *);
 extern s32 (*D_8008B084[])(void *, void *);
 
-/* src/done/game/game_18A8F0.c */
+/* src/game/game_18A8F0.c */
 extern void (*D_8008B090[])(void *, void *);
 extern void (*D_8008B0C0[])(void);
 
-/* src/done/game/game_191C30.c */
+/* src/game/game_191C30.c */
 extern s32 (*D_8008B390[])(u8 *);
 extern f32 (*D_8008B394[])(u8 *);
 
-/* src/done/game/game_1944C0.c */
+/* src/game/game_1944C0.c */
 extern void (*D_8008C9C8[22])(void);
 extern void (*D_8008CA20[])(void);
 extern TextureSource *D_8008CA4C[];
 extern void (*D_8008CB64[])(void);
 
-/* src/done/game/game_1A1E50.c */
+/* src/game/game_1A1E50.c */
 extern u8 D_8008CD00;
 extern void (*D_8008CD04[])(s32);
 
-/* src/done/game/game_1A89B0.c */
+/* src/game/game_1A89B0.c */
 extern u8 D_8008CEB0;
 extern s32 D_8008CEB4;
 extern GroundSpriteCreator D_8008CEB8[6];
 extern GroundSpriteChoice D_8008CF00[5][8];
 
-/* src/done/game/game_1AB530.c */
+/* src/game/game_1AB530.c */
 extern f32 *D_8008CFFC[];
 
-/* src/done/game/game_1AC2F0.c */
+/* src/game/game_1AC2F0.c */
 extern u8 D_8008D010[][6];
 
-/* src/done/game/game_1AFC80.c */
+/* src/game/game_1AFC80.c */
 extern WaveSurfacePreset D_8008D050[];
 
-/* src/done/game/game_1B0740.c */
+/* src/game/game_1B0740.c */
 extern FlyerPreset D_8008D0B0[11];
 extern FlyerPreset D_8008D318[3];
 extern u8 *D_8008D3C0[];
 
-/* src/done/game/game_1B1600.c */
+/* src/game/game_1B1600.c */
 extern s32 D_8008D3E0;
 extern s8 D_8008D3F8[8][3];
 
-/* src/done/game/game_1B5CC0.c */
+/* src/game/game_1B5CC0.c */
 extern void (*D_8008D580[])(MotionTrail *);
 extern void (*D_8008D588[])(MotionTrail *);
 extern void *(*D_8008D590[])(void *, void *, s16);
 
-/* src/done/game/game_1B74A0.c */
+/* src/game/game_1B74A0.c */
 extern s32 (*D_8008D5A0[])(void *, u8 *);
 
-/* src/done/game/game_1B7870.c */
+/* src/game/game_1B7870.c */
 extern s32 D_8008D5B0[];
 extern s32 D_8008D5B8[];
 
-/* src/done/game/game_1B7EC0.c */
+/* src/game/game_1B7EC0.c */
 extern void (*D_8008D5C0[])(s32);
 
-/* src/done/game/game_1B9F30.c */
+/* src/game/game_1B9F30.c */
 extern void (*D_8008D5D0[])(void);
 
-/* src/done/game/game_1BA670.c */
+/* src/game/game_1BA670.c */
 extern void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 
-/* src/done/game/game_1BC650.c */
+/* src/game/game_1BC650.c */
 extern s32 (*D_8008D67C[])(void *);
 
-/* src/done/game/game_1CDEC0.c */
+/* src/game/game_1CDEC0.c */
 extern u8 D_8008F8D0[];
 
-/* src/done/game/game_1CE2F0.c */
+/* src/game/game_1CE2F0.c */
 extern void (*D_8008F8E0[])(SpriteEffect *);
 
-/* src/done/game/game_1D2480.c */
+/* src/game/game_1D2480.c */
 extern void (*D_8008F904[])(void *, s32, u8);
 
-/* src/done/game/game_1D4E00.c */
+/* src/game/game_1D4E00.c */
 extern void (*D_8008F94C[])(s32);
 extern void (*D_8008F958[])(s32);
 extern void (*D_8008F964[])(void *, s32, u8);
 
-/* src/done/game/game_1DEF60.c */
+/* src/game/game_1DEF60.c */
 extern Vec3f D_8008FAD0;
 extern Vec3f D_8008FADC;
 
-/* src/done/game/game_1E26F0.c */
+/* src/game/game_1E26F0.c */
 extern u8 D_8008FB80;
 extern u8 D_8008FB84;
 
-/* src/done/game/game_1E37D0.c */
+/* src/game/game_1E37D0.c */
 extern void (*D_8008FB98[])(void *, s32, u8);
 
-/* src/done/game/game_1EF500.c */
+/* src/game/game_1EF500.c */
 extern void (*D_8008FBD0[])(s32);
 
-/* src/done/game/game_1FC830.c */
+/* src/game/game_1FC830.c */
 extern s32 (*D_8008FC30[])(void *, Vec3f *);
 
-/* src/done/game/game_1FFF60.c */
+/* src/game/game_1FFF60.c */
 extern s32 (*D_8008FC40[])(void *, void *);
 extern void (*D_8008FC48[])(void *, void *);
 extern s32 (*D_8008FC4C[])(void *);
@@ -608,24 +608,24 @@ extern void (*D_8008FC58[])(void *);
 extern void (*D_8008FC5C[])(s32);
 extern void (*D_8008FC64[])(void *, void *, u8);
 
-/* src/done/game/game_200930.c */
+/* src/game/game_200930.c */
 extern s32 D_8008FC8C[];
 extern u8 *D_8008FC94[];
 
-/* src/done/game/game_204660.c */
+/* src/game/game_204660.c */
 extern s32 (*D_8008FCA0[])(void *);
 extern void (*D_8008FCA4[])(void *, s32, u8);
 extern s32 (*D_8008FCA8[])(void *);
 
-/* src/done/game/game_205C90.c */
+/* src/game/game_205C90.c */
 extern void (*D_8008FCC0[])(void *);
 
-/* src/done/game/game_2062D0.c */
+/* src/game/game_2062D0.c */
 extern s32 (*D_8008FCD0[])(void);
 extern s32 (*D_8008FD04[])(void);
 extern void (*D_8008FD38[])(void *);
 
-/* src/done/game/game_20B0D0.c */
+/* src/game/game_20B0D0.c */
 extern s8 D_8008FEF0;
 extern s8 D_8008FEF8;
 extern s8 D_8008FF00;
@@ -633,128 +633,128 @@ extern u8 D_8008FF04;
 extern Actor *D_800E0BA0[4];
 extern s8 D_800E0BE0[];
 
-/* src/done/game/game_305D0.c */
+/* src/game/game_305D0.c */
 extern s32 *D_80082B20[5];
 
-/* src/done/game/game_33990.c */
+/* src/game/game_33990.c */
 extern s8 D_80082BB4;
 extern MatchSettings *D_80082BBC;
 extern u8 D_80082BC0;
 
-/* src/done/game/game_35D20.c */
+/* src/game/game_35D20.c */
 extern void (*D_80082BD0)(void);
 extern void (*D_80082BD4)(void);
 
-/* src/done/game/game_36680.c */
+/* src/game/game_36680.c */
 extern const f32 *D_80082D80[];
 
-/* src/done/game/game_3B920.c */
+/* src/game/game_3B920.c */
 extern void (*D_80082D90[])(void);
 
-/* src/done/game/game_40490.c */
+/* src/game/game_40490.c */
 extern void (*D_80082E30[])(Zone *, void *);
 extern s32 (*D_80082EA0[])(Zone *);
 extern s32 (*D_80082ECC[])(Zone *);
 extern s32 (*D_80082F40[])(Zone *);
 extern void (*D_80082F70[])(void);
 
-/* src/done/game/game_48B10.c */
+/* src/game/game_48B10.c */
 extern const ColorRgb *D_80084040[];
 
-/* src/done/game/game_48FD0.c */
+/* src/game/game_48FD0.c */
 extern u8 D_80084060[4];
 extern u8 D_80084068;
 
-/* src/done/game/game_49D30.c */
+/* src/game/game_49D30.c */
 extern s8 D_80084070;
 extern s8 D_80084074;
 extern CameraPacket D_800C3600;
 
-/* src/done/game/game_50D80.c */
+/* src/game/game_50D80.c */
 extern u8 D_80084110[];
 
-/* src/done/game/game_64120.c */
+/* src/game/game_64120.c */
 extern u8 D_80084404[];
 
-/* src/done/game/game_6A3D0.c */
+/* src/game/game_6A3D0.c */
 extern const u8 *D_80084410[];
 
-/* src/done/game/game_6B320.c */
+/* src/game/game_6B320.c */
 extern void (*D_80084430[])(void *, s32);
 extern void (*D_8008443C[])(s32);
 extern void (*D_80084448[])(s32);
 extern s8 *D_80084454[];
 extern u8 *D_80084460[];
 
-/* src/done/game/game_6EA90.c */
+/* src/game/game_6EA90.c */
 extern GlyphBitmap *D_80085990[];
 extern u8 *D_80085994[];
 
-/* src/done/game/game_97F90.c */
+/* src/game/game_97F90.c */
 extern void (*D_80086110[])(void *, s32);
 
-/* src/done/game/game_981E0.c */
+/* src/game/game_981E0.c */
 extern void (*D_80086150[])(s32);
 extern void (*D_8008630C[])(void);
 extern void (*D_80086694[])(void *, void *, u8 *);
 
-/* src/done/game/game_A28B0.c */
+/* src/game/game_A28B0.c */
 extern void (*D_80086730[])(void);
 
-/* src/done/game/game_AC030.c */
+/* src/game/game_AC030.c */
 extern const u8 *D_80086BA0[];
 extern const u8 *D_80086C24[];
 
-/* src/done/game/game_AEB40.c */
+/* src/game/game_AEB40.c */
 extern s32 (*D_80086C90[5])(Actor *, void *, s32);
 extern u8 *D_80086CAC[];
 
-/* src/done/game/game_B21B0.c */
+/* src/game/game_B21B0.c */
 extern const u8 *D_80087240[7];
 
-/* src/done/game/game_B3020.c */
+/* src/game/game_B3020.c */
 extern s16 D_80087290;
 extern s16 D_80087294;
 extern u8 D_80087298;
 extern u8 D_8008729C;
 
-/* src/done/game/game_B4080.c */
+/* src/game/game_B4080.c */
 extern RaceEntry *D_800872A0;
 extern s32 D_80087380;
 
-/* src/done/game/game_BC510.c */
+/* src/game/game_BC510.c */
 extern u8 D_800873B4[];
 extern u8 D_800873BC[];
 extern u8 D_800873C4[];
 extern u8 D_800873C8[];
 
-/* src/done/game/game_E8090.c */
+/* src/game/game_E8090.c */
 extern void *D_80088750;
 
-/* src/done/game/game_F2820.c */
+/* src/game/game_F2820.c */
 extern s32 (*D_80088760[])(u8 *);
 extern void (*D_800887B8[])(void *);
 extern void (*D_800887C0[])(void *);
 extern void (*D_800887C8[])(void *, void *, u8);
 
-/* src/done/game/game_F3270.c */
+/* src/game/game_F3270.c */
 extern Vec3f D_800887D0;
 
-/* src/done/game/game_F52B0.c */
+/* src/game/game_F52B0.c */
 extern s32 D_80088800;
 
-/* src/done/game/game_F5800.c */
+/* src/game/game_F5800.c */
 extern s32 *D_80088810[2];
 
-/* src/done/game/game_F5D80.c */
+/* src/game/game_F5D80.c */
 extern void (*D_80088858[])(void *, f32 *, u8, f32, f32);
 extern s32 (*D_80088860[])(void *);
 extern void (*D_80088864[])(void *, f32);
 
-/* src/done/game/game_FA360.c */
+/* src/game/game_FA360.c */
 extern s32 D_80088870;
 
-/* src/done/game/game_FC9E0.c */
+/* src/game/game_FC9E0.c */
 extern s32 D_80088890;
 extern s32 D_80088894;
 extern s32 D_80088898;
@@ -1398,7 +1398,7 @@ extern const u16 D_800996C8[4];
 extern const u16 D_800996D0[3];
 extern const u8 D_80099A30[9];
 extern const u8 D_80099A3C[12][10];
-extern const u8 D_80099A3E; /* D_80099A3C[0][2], named on its own (see src/done/game/game_981E0.c) */
+extern const u8 D_80099A3E; /* D_80099A3C[0][2], named on its own (see src/game/game_981E0.c) */
 extern const u8 D_80099A43; /* D_80099A3C[0][7] */
 extern const u8 D_80099AB4[8];
 extern const u8 D_80099ABC[8];
@@ -1818,7 +1818,7 @@ extern const s32 D_800A3EF0[9];
 extern const s32 D_800A3F14[20];
 extern const s32 D_800A3F64[20];
 extern const FragmentProfile D_800A3FD8[20];
-extern const FragmentProfile D_800A3FF8; /* D_800A3FD8[2], named on its own (see src/done/game/effects/blood.c) */
+extern const FragmentProfile D_800A3FF8; /* D_800A3FD8[2], named on its own (see src/game/effects/blood.c) */
 extern const FragmentProfile D_800A4018; /* D_800A3FD8[4] */
 extern const FragmentProfile D_800A4028; /* D_800A3FD8[5] */
 extern const FragmentProfile D_800A4038; /* D_800A3FD8[6] */

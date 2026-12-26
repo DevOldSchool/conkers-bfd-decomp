@@ -201,23 +201,7 @@ def format_range(start: int, end: int) -> str:
     return f"0x{start:X}:0x{end:X}"
 
 
-def completed_source_path(source: str, overlay: str) -> str:
-    """Mirror the entire src-relative path under src/done/."""
-
-    if not source.startswith("src/") or not source.endswith(".c") or ".." in Path(source).parts:
-        raise ProjectStateError(f"{source} is not a C source path below src/")
-    if source.startswith("src/game/done/"):
-        # Legacy integration misplaced main units in the game's done directory.
-        relative = f"{overlay}/{source.removeprefix('src/game/done/')}"
-    else:
-        relative = source.removeprefix("src/").removeprefix("done/")
-    return f"src/done/{relative}"
-
-
 def nonmatching_asm_directory(source: str) -> Path:
-    # Completed units retain the raw-reference location of their original source.
-    if source.startswith("src/done/"):
-        source = "src/" + source.removeprefix("src/done/")
     if source.startswith("src/debugger/"):
         # The existing full-ROM Splat build owns these US scaffold paths.
         return Path("asm/us/nonmatchings") / Path(source).relative_to("src").with_suffix("")
@@ -905,7 +889,6 @@ def validate_source_units(
     functions: list[dict[str, Any]],
     *,
     archive_replacements: frozenset[str] = frozenset(),
-    allow_legacy_done_paths: bool = False,
 ) -> list[dict[str, Any]]:
     if data.get("schema_version") != 1 or not isinstance(data.get("source_units"), list):
         raise ProjectStateError("progress/source_units.json must use schema_version 1 and a source_units array")
@@ -957,21 +940,18 @@ def validate_source_units(
                     raise ProjectStateError(f"{source}/{region} boundary evidence needs a reference")
         members = [functions_by_symbol[name] for name in names]
         overlays = {member.get("overlay", "main") for member in members}
-        completed_path = len(overlays) == 1 and source.startswith("src/done/")
-        if completed_path:
+        compatible_path = len(overlays) == 1
+        if compatible_path:
             try:
-                validate_registration_source("src/" + source.removeprefix("src/done/"), next(iter(overlays)))
+                validate_registration_source(source, next(iter(overlays)))
             except ProjectStateError:
-                completed_path = False
-        legacy_path = allow_legacy_done_paths and source.startswith("src/game/done/")
-        if complete and (integration != "c" or not (completed_path or legacy_path)):
-            raise ProjectStateError(f"{source} is complete only after C integration under src/done/ with an overlay-compatible source path")
+                compatible_path = False
+        if complete and (integration != "c" or not compatible_path):
+            raise ProjectStateError(f"{source} is complete only after C integration with an overlay-compatible source path")
         if complete and not all(is_complete(member) for member in members):
             raise ProjectStateError(f"{source} is complete but has an unfinished function")
         if integration == "c" and not complete:
             raise ProjectStateError(f"{source} uses C integration but is not complete")
-        if integration == "mixed" and (complete or source.startswith(("src/done/", "src/game/done/"))):
-            raise ProjectStateError(f"{source} mixed integration must remain outside src/done/")
         if integration in {"mixed", "c"}:
             missing_evidence = [
                 region
@@ -1389,7 +1369,7 @@ def render_markdown(result: dict[str, Any]) -> str:
             "Each regional byte total credits functions with independent zero-difference evidence for that region, including C functions in mixed C/`GLOBAL_ASM` source units, plus executable `.text` ranges supplied by verified archives in the canonical build map.",
             "Fully matched source-unit bytes credit a reviewed regional range only after every function in that unit matches, and also include those archive-backed `.text` ranges as complete source objects.",
             "EU/PAL inventory figures are informational for the inactive future target; no verified EU objdiff report is claimed.",
-            "A source unit is complete only after reviewed boundary evidence, every listed US function is matched, and the unit is integrated as C under `src/done/`, preserving its original path relative to `src/`.",
+            "A source unit is complete only after reviewed boundary evidence, every listed US function is matched, and the unit is integrated as C (`integration: c` in `progress/source_units.json`).",
             "",
         ]
     )
@@ -2111,57 +2091,19 @@ def reopen_match(args: argparse.Namespace) -> None:
         "recorded_revision": "working-tree",
         "candidate_preserved": True,
     }
-    destination = source
-    maps: dict[Path, str] = {}
     if source_unit is not None:
         members = [
             entry for entry in functions if entry["symbol"] in source_unit["functions"]
         ]
         source_unit["regions"][args.profile]["state"] = source_unit_work_state(members)
         if source_unit["integration"] == "c":
-            destination = "src/" + source.removeprefix("src/done/")
-            overlay = function.get("overlay", "main")
-            validate_registration_source(destination, overlay)
-            destination_path = ROOT / destination
-            if destination_path.exists() or destination_path.is_symlink():
-                raise ProjectStateError(f"reopened source destination already exists: {destination}")
-            for profile in TARGET_REGIONS:
-                path = profile_map_path(profile, overlay)
-                content = path.read_text(encoding="utf-8")
-                start = int(source_unit["regions"][profile]["start"], 0)
-                old_name = source.removeprefix("src/").removesuffix(".c")
-                new_name = destination.removeprefix("src/").removesuffix(".c")
-                pattern = rf"(?m)^(\s*-\s*\[0x{start:X},\s*c,\s*){re.escape(old_name)}(\]\s*)$"
-                content, count = re.subn(
-                    pattern, lambda match: match[1] + new_name + match[2], content,
-                    flags=re.IGNORECASE,
-                )
-                if count != 1:
-                    raise ProjectStateError(f"could not identify one exact C mapping for {source}")
-                maps[path] = content
+            # The map keeps its C entry: the unit is mixed C/ASM again.
             source_unit["integration"] = "mixed"
-            source_unit["source"] = destination
-            for member in members:
-                member["source"] = destination
 
-    destination_path = ROOT / destination
-    tracked = (source_path, destination_path, FUNCTIONS_FILE, SOURCE_UNITS_FILE,
-               SUMMARY_FILE, DOCUMENT_FILE, *maps)
+    tracked = (source_path, FUNCTIONS_FILE, SOURCE_UNITS_FILE, SUMMARY_FILE, DOCUMENT_FILE)
     snapshots = {path: path.read_bytes() if path.exists() else None for path in tracked}
-    created_directories: list[Path] = []
-    moved = False
     try:
-        parent = destination_path.parent
-        while not parent.exists():
-            created_directories.append(parent)
-            parent = parent.parent
-        destination_path.parent.mkdir(parents=True, exist_ok=True)
-        if destination_path != source_path:
-            source_path.rename(destination_path)
-            moved = True
-        destination_path.write_text(deferred_source, encoding="utf-8")
-        for path, content in maps.items():
-            path.write_text(content, encoding="utf-8")
+        source_path.write_text(deferred_source, encoding="utf-8")
         validated_functions = validate_functions(functions_data)
         validate_source_units(source_units_data, validated_functions)
         write_json(FUNCTIONS_FILE, functions_data)
@@ -2169,19 +2111,15 @@ def reopen_match(args: argparse.Namespace) -> None:
             write_json(SOURCE_UNITS_FILE, source_units_data)
         render_progress(validated_functions)
     except BaseException:
-        if moved:
-            destination_path.rename(source_path)
         for path, content in snapshots.items():
             if content is None:
                 path.unlink(missing_ok=True)
             else:
                 path.write_bytes(content)
-        for directory in created_directories:
-            directory.rmdir()
         raise
     print(
         f"Reopened {args.symbol}/{args.profile}; preserved its C candidate, restored "
-        f"GLOBAL_ASM in {destination}, and regenerated progress: {reason}"
+        f"GLOBAL_ASM in {source}, and regenerated progress: {reason}"
     )
 
 
@@ -2223,8 +2161,6 @@ def validate_registration_source(source: str, overlay: str) -> None:
     parts = Path(source).parts
     if not source.startswith("src/") or not source.endswith(".c") or ".." in parts:
         raise ProjectStateError("--source must be a C path below src/")
-    if source.startswith(("src/done/", "src/game/done/")):
-        raise ProjectStateError("--source must not use a completed-source directory")
     if overlay == "game" and not source.startswith("src/game/"):
         raise ProjectStateError("game --source must be a C path below src/game/")
     if overlay == "debugger" and not source.startswith("src/debugger/"):
@@ -2872,89 +2808,6 @@ def retire_library_units(args: argparse.Namespace) -> None:
     )
 
 
-def normalize_done_sources() -> None:
-    """Transactionally move legacy completed units into src/done/<overlay>/."""
-
-    functions_data = load_json(FUNCTIONS_FILE)
-    functions = validate_functions(functions_data)
-    units_data = load_json(SOURCE_UNITS_FILE)
-    units = validate_source_units(units_data, functions, allow_legacy_done_paths=True)
-    by_symbol = {entry["symbol"]: entry for entry in functions}
-    moves = []
-    maps = {}
-    destinations = set()
-    for unit in units:
-        if unit["integration"] != "c":
-            continue
-        members = [by_symbol[symbol] for symbol in unit["functions"]]
-        overlay = members[0].get("overlay", "main")
-        source = unit["source"]
-        destination = completed_source_path(source, overlay)
-        if source == destination:
-            continue
-        source_path, destination_path = ROOT / source, ROOT / destination
-        if destination_path.exists() or destination_path.is_symlink() or destination in destinations:
-            raise ProjectStateError(f"completed source destination already exists: {destination}")
-        if source_path.is_symlink() or "GLOBAL_ASM" in source_path.read_text(encoding="utf-8"):
-            raise ProjectStateError(f"refusing to relocate non-finalized source: {source}")
-        destinations.add(destination)
-        for region in TARGET_REGIONS:
-            path = profile_map_path(region, overlay)
-            content = maps.get(path, path.read_text(encoding="utf-8"))
-            start = int(unit["regions"][region]["start"], 0)
-            old_name = source.removeprefix("src/").removesuffix(".c")
-            new_name = destination.removeprefix("src/").removesuffix(".c")
-            pattern = rf"(?m)^(\s*-\s*\[0x{start:X},\s*c,\s*){re.escape(old_name)}(\]\s*)$"
-            content, count = re.subn(pattern, lambda match: match[1] + new_name + match[2], content,
-                                     flags=re.IGNORECASE)
-            if count != 1:
-                raise ProjectStateError(f"could not identify one exact C mapping for {source}")
-            maps[path] = content
-        moves.append((source_path, destination_path, unit, members, destination))
-
-    if not moves:
-        print("Completed source paths are already normalized.")
-        return
-
-    tracked = (FUNCTIONS_FILE, SOURCE_UNITS_FILE, SUMMARY_FILE, DOCUMENT_FILE,
-               *maps)
-    snapshots = {path: path.read_bytes() if path.exists() else None for path in tracked}
-    moved = []
-    created_directories = set()
-    try:
-        for source_path, destination_path, unit, members, destination in moves:
-            parent = destination_path.parent
-            while not parent.exists():
-                created_directories.add(parent)
-                parent = parent.parent
-            destination_path.parent.mkdir(parents=True, exist_ok=True)
-            source_path.rename(destination_path)
-            moved.append((source_path, destination_path))
-            unit["source"] = destination
-            for member in members:
-                member["source"] = destination
-        for path, content in maps.items():
-            path.write_text(content, encoding="utf-8")
-        validate_source_units(units_data, functions)
-        write_json(FUNCTIONS_FILE, functions_data)
-        write_json(SOURCE_UNITS_FILE, units_data)
-        render_progress(functions)
-    except BaseException:
-        for path, content in snapshots.items():
-            if content is None:
-                path.unlink(missing_ok=True)
-            else:
-                path.write_bytes(content)
-        for source_path, destination_path in reversed(moved):
-            destination_path.rename(source_path)
-        for directory in sorted(created_directories, key=lambda path: len(path.parts), reverse=True):
-            directory.rmdir()
-        raise
-
-    print(f"Relocated {len(moves)} completed source units under src/done/<overlay>/; "
-          "run verify-batch for main and game before handoff.")
-
-
 def withdraw_source_unit(args: argparse.Namespace) -> None:
     """Withdraw a game boundary while preserving its untouched function work."""
     functions = validate_functions(load_json(FUNCTIONS_FILE))
@@ -3422,10 +3275,9 @@ def rewrite_split_data_owners(
     ]
     rows = []
     for half_source, address in sorted(halves, key=lambda half: half[1]):
-        raw = half_source.replace("src/done/game/", "src/game/", 1)
         rows.append({
             "address": f"0x{address:08X}", "section": section,
-            "owner": {"sources": [raw, half_source] if raw != half_source else [half_source]},
+            "owner": {"sources": [half_source]},
         })
     if replaced:
         position = replaced[0]
@@ -3479,8 +3331,8 @@ def split_completed_source_unit(
     members = [entry for entry in functions if entry["symbol"] in unit["functions"]]
     if {member.get("overlay", "main") for member in members} != {"game"}:
         raise ProjectStateError("completed splits are supported for GAME units only")
-    if not source.startswith("src/done/game/"):
-        raise ProjectStateError("a completed GAME unit lives below src/done/game/")
+    if not source.startswith("src/game/"):
+        raise ProjectStateError("a GAME unit lives below src/game/")
     new_parts = Path(new_source).parts
     if (Path(new_source).parent != Path(source).parent or not new_source.endswith(".c")
             or ".." in new_parts):
@@ -3558,9 +3410,6 @@ def split_completed_source_unit(
 
     content = source_path.read_text(encoding="utf-8")
     head, tail = split_source_unit_content(content, source, new_source, page, retained, moved)
-    # A completed unit's header names its path before integration.
-    tail = tail.replace(f" * Reviewed source unit: {new_source}",
-                        f" * Reviewed source unit: {new_source.replace('src/done/game/', 'src/game/', 1)}", 1)
 
     script_path, owners_path = ROOT / GAME_RODATA_SCRIPT, ROOT / DATA_OWNERS_FILE
     script = script_path.read_text(encoding="utf-8")
@@ -3881,11 +3730,7 @@ def split_reviewed_source(
     span = source_unit_header_span(content)
     if span is None:
         raise ProjectStateError(f"{source} lacks a reviewed source-unit header")
-    # Completed units keep the header they had before moving to src/done/.
-    names = dict.fromkeys((source, "src/" + source.removeprefix("src/").removeprefix("done/")))
-    if content[slice(*span)] not in {
-        source_unit_header_comment(name, reference, pending).rstrip("\n") for name in names
-    }:
+    if content[slice(*span)] != source_unit_header_comment(source, reference, pending).rstrip("\n"):
         raise ProjectStateError(
             f"{source} header differs from the generated reviewed header; "
             "move extra notes out of it first"
@@ -4020,8 +3865,8 @@ def merge_source_units(args: argparse.Namespace) -> None:
 
     This is the inverse of split_source_unit. The merged unit takes the first
     unit's name. Nothing is built here, so integrated units always become one
-    mixed unit outside src/done/; ``progress integrate`` completes it again
-    after building the merged object.
+    mixed unit; ``progress integrate`` completes it again after building the
+    merged object.
     """
 
     sources = [args.source, *args.merge_sources]
@@ -4084,16 +3929,7 @@ def merge_source_units(args: argparse.Namespace) -> None:
         )
     integration = "raw_asm" if integrations == {"raw_asm"} else "mixed"
     target = sources[0]
-    if target.startswith("src/done/"):
-        # An unverified unit lives outside src/done/, as after reopen-match.
-        target = "src/" + target.removeprefix("src/done/")
-        validate_registration_source(target, overlay)
     target_path = ROOT / target
-    if target not in sources and (
-        target in by_source or target_path.exists() or target_path.is_symlink()
-        or target_path.resolve() != ROOT.resolve() / target
-    ):
-        raise ProjectStateError(f"merged source destination already exists: {target}")
 
     offsets = {function.symbol: function.offset for function in parse_assembly_functions("us", overlay)}
     ordered: list[list[dict[str, Any]]] = []
@@ -4159,13 +3995,7 @@ def merge_source_units(args: argparse.Namespace) -> None:
     paths = dict.fromkeys((*source_paths, target_path, map_path, FUNCTIONS_FILE,
                            SOURCE_UNITS_FILE, SUMMARY_FILE, DOCUMENT_FILE))
     snapshots = {path: path.read_bytes() if path.exists() else None for path in paths}
-    created_directories: list[Path] = []
     try:
-        parent = target_path.parent
-        while not parent.exists():
-            created_directories.append(parent)
-            parent = parent.parent
-        target_path.parent.mkdir(parents=True, exist_ok=True)
         target_path.write_bytes(merged_content.encode("utf-8"))
         for path in source_paths:
             if path != target_path:
@@ -4189,9 +4019,6 @@ def merge_source_units(args: argparse.Namespace) -> None:
                 path.unlink(missing_ok=True)
             else:
                 path.write_bytes(snapshot)
-        for directory in created_directories:
-            if directory.is_dir():
-                directory.rmdir()
         raise
     old_references = dict.fromkeys(
         unit["boundary_evidence"]["us"]["reference"] for unit in selected
@@ -4206,7 +4033,7 @@ def merge_source_units(args: argparse.Namespace) -> None:
         f"{', '.join(dict.fromkeys((reference, *old_references)))}.\n"
         + (
             "Every member is matched, but the merged object is unverified: after those updates run "
-            f"progress integrate {identifiers[0]} to build it and move it under src/done/.\n"
+            f"progress integrate {identifiers[0]} to build it and complete it.\n"
             if merged_unit["regions"]["us"]["state"] == "candidate" else ""
         )
         + "Then recheck the merged matches with diff and run verify-batch."
@@ -4943,7 +4770,6 @@ def parse_args() -> argparse.Namespace:
     subparsers = parser.add_subparsers(dest="command", required=True)
     subparsers.add_parser("validate")
     subparsers.add_parser("normalize-source-headers")
-    subparsers.add_parser("normalize-done-sources")
     rom_info_parser = subparsers.add_parser("rom-info")
     rom_info_parser.add_argument("path")
     setup_parser = subparsers.add_parser("setup")
@@ -5135,8 +4961,6 @@ def main() -> int:
             print("Project metadata is valid.")
         elif args.command == "normalize-source-headers":
             normalize_source_unit_headers()
-        elif args.command == "normalize-done-sources":
-            normalize_done_sources()
         elif args.command == "rom-info":
             rom_info(args.path)
         elif args.command == "setup":

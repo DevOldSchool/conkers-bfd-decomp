@@ -98,9 +98,8 @@ class DebuggerWorkflowTests(unittest.TestCase):
         self.assertEqual(["func_16000000", "func_16000010"], units[0]["functions"])
         self.assertEqual(original, (self.root / self.source).read_bytes())
         self.assertEqual(0, state.summary(functions)["code_bytes"]["overlays"]["debugger"]["matched_bytes"])
-        self.assertEqual("src/done/debugger/transport/test.c", state.completed_source_path(self.source, "debugger"))
         self.assertEqual("asm/us/nonmatchings/debugger/transport/test/func_16000000.s",
-                         state.nonmatching_asm_path("src/done/debugger/transport/test.c", "func_16000000").as_posix())
+                         state.nonmatching_asm_path("src/debugger/transport/test.c", "func_16000000").as_posix())
 
     def test_scaffold_adoption_rejects_different_source_or_extent_without_writes(self):
         original = state.FUNCTIONS_FILE.read_bytes(), state.SOURCE_UNITS_FILE.read_bytes()

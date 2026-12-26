@@ -63,7 +63,7 @@ cases:
   the end of the predictor book.
 - All 25 sounds belong to instrument 0, so the control addresses them with
   encoded external pointers. The low byte of such a pointer is the fetch size
-  minus one (`(value & 0xFF) + 1`, `src/done/main/init_8F90.c`). The sound's
+  minus one (`(value & 0xFF) + 1`, `src/main/init_8F90.c`). The sound's
   offset plus that size is the end of the span.
 
 **What they hold.** Every list is a run of six-byte records, then `FFFF 0000`,

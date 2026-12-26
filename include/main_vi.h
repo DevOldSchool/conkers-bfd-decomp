@@ -4,7 +4,7 @@
 #include "types.h"
 
 /*
- * Globals of the VI manager, src/done/main/init_34E0.c. That unit cannot
+ * Globals of the VI manager, src/main/init_34E0.c. That unit cannot
  * include globals.h (see its hoist-externs note), so they are declared here
  * and globals.h includes this header.
  */

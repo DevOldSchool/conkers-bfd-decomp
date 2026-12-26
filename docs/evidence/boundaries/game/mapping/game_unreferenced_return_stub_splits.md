@@ -183,8 +183,8 @@ checksum loop that starts at the parent.
 
 | Parent | Old span | New span | Split symbol | Split span | Read by |
 | --- | ---: | ---: | --- | ---: | --- |
-| `func_15001A08` | `0x108` | `0x100` | `func_15001B08` | `0x8` | `func_150AEB9C` (`src/done/game/game_DBA60.c`) |
-| `func_15002FB4` | `0x16C` | `0x158` | `func_1500310C` | `0x14` | `func_151B5BF0` (`src/done/game/game_1E30A0.c`) |
+| `func_15001A08` | `0x108` | `0x100` | `func_15001B08` | `0x8` | `func_150AEB9C` (`src/game/game_DBA60.c`) |
+| `func_15002FB4` | `0x16C` | `0x158` | `func_1500310C` | `0x14` | `func_151B5BF0` (`src/game/game_1E30A0.c`) |
 
 The callers load the marker with `lui`/`addiu` and sum words from the parent
 up to it, so the marker is the address immediately after the parent's code.
@@ -223,8 +223,8 @@ eight bytes longer than the compiled one.
 
 | Parent | Splat size before | Size now | New label | Entered by | Source |
 | --- | ---: | ---: | --- | --- | --- |
-| `func_15008BB0` | `0x38` | `0x30` | `func_15008BE0` | `jal` at `0x1500E524` | `src/done/game/game_36040.c` |
-| `func_15178750` | `0x5C` | `0x54` | `func_151787A4` | data word at `0x8008CB6C` | `src/done/game/game_1A5C00.c` |
+| `func_15008BB0` | `0x38` | `0x30` | `func_15008BE0` | `jal` at `0x1500E524` | `src/game/game_36040.c` |
+| `func_15178750` | `0x5C` | `0x54` | `func_151787A4` | data word at `0x8008CB6C` | `src/game/game_1A5C00.c` |
 
 In both cases the parent already ends with its own epilogue and `jr $ra; nop`,
 no branch in the parent reaches the last two words, and the ROM itself enters

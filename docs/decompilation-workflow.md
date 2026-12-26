@@ -215,7 +215,7 @@ accesses to members:
 
 ```sh
 ./conker r4-convert                               # every function with R4 findings
-./conker r4-convert src/done/game/game_1E9A30.c   # one unit, a directory or a function
+./conker r4-convert src/game/game_1E9A30.c   # one unit, a directory or a function
 ./conker r4-convert --verbose                     # list every function that is left
 ./conker r4-convert --apply                       # write what passed the gate
 ```
@@ -1224,10 +1224,9 @@ not edit progress JSON. Reopen it transactionally:
 
 The command preserves the old C body as a deferred candidate, restores its
 canonical `GLOBAL_ASM` pragma and TODO entry, removes invalid match evidence,
-and regenerates progress. For a completed unit, it also moves the source back
-out of `src/done/`, updates every member's source path and the active C mapping,
-and changes integration to mixed C/ASM while preserving sibling matches.
-Source, mappings, inventories and progress reports roll back together if the
+and regenerates progress. For a completed unit, it also changes integration to
+mixed C/ASM while preserving sibling matches; the source path and the C mapping
+stay as they are. Source, inventories and progress reports roll back together if the
 transaction fails. Run a clean `verify-batch` before handoff.
 
 ### Per-object compiler flags
@@ -1263,7 +1262,7 @@ when a large function's draft has the right frame and registers but plain
 branches and `nop`s where the ROM has filled slots.
 
 Three units carry the directive, all with `-Olimit 2000`:
-`src/game/game_79F10.c` (for `func_1504CB98`) and `src/done/game/game_90840.c`
+`src/game/game_79F10.c` (for `func_1504CB98`) and `src/game/game_90840.c`
 (for `func_15065A5C`), approved by the maintainer on 2026-12-17 on the `uopt`
 warning, and `src/game/game_50D80.c` (for `func_1502460C` and `func_150265CC`),
 approved on 2026-12-22 on the `as1` limit. Their evidence is in the units'
@@ -1385,16 +1384,13 @@ into the canonical mixed C/ASM build with:
 
 Run integration when a reviewed raw unit first enters mixed mode. Run it again
 only after every function in that mixed unit matches; successful verification
-then moves the assembly-free source from `src/<path>.c` to
-`src/done/<path>.c`, preserving every source subdirectory. For example,
-`src/game/camera/example.c` becomes `src/done/game/camera/example.c`.
-The path rule is generic and supports main, game and debugger sources. Use
+then records the assembly-free source as `integration: c` with state
+`complete` in `progress/source_units.json`. The file keeps its path: that
+record, not a directory, says which units are completed. The rule is the same
+for main, game and debugger sources. Use
 `./conker progress integrate --all-reviewed` to promote eligible reviewed
 units transactionally, building the full ROM and/or game image as needed.
 Incomplete raw main units remain pending until fully matched.
-`./conker normalize-done-sources` migrates legacy
-completed-source paths, mappings and inventory together; verify main and game
-with a clean `verify-batch` before handoff.
 
 For an individual debugger function, use `./conker register-debugger --id <id>
 --us <symbol> --source src/debugger/<file>.c`, then the normal `next --ready`,
@@ -1409,7 +1405,7 @@ Debugger source-unit offsets are absolute ROM offsets within
 so registering a function does not establish a source-unit boundary. Only an
 explicit `register-source-unit --overlay debugger` with reviewed evidence may
 adopt an exact existing C mapping as mixed C/ASM. Once every member matches,
-integration verifies the full ROM and moves the unit to `src/done/debugger/`.
+integration verifies the full ROM and records the unit as complete.
 Keep the loaded data and privileged TLB routine raw unless separately reviewed.
 
 If later evidence invalidates an untouched game boundary, use
@@ -1448,8 +1444,8 @@ the split names a reviewed evidence page:
 
 ```sh
 ./conker split-source-unit \
-  --source src/done/game/<unit>.c \
-  --new-source src/done/game/<unit_tail>.c \
+  --source src/game/<unit>.c \
+  --new-source src/game/<unit_tail>.c \
   --us-split <offset> \
   --completed-evidence docs/evidence/<page>.md
 ```
@@ -1507,9 +1503,9 @@ first; the command requires it:
 Name the units in address order and repeat `--merge-source` for each further
 one; each must start where the previous one ends. The merged unit takes the
 first unit's name. The command builds nothing, so integrated units, including
-completed ones, always become one mixed unit at the path outside `src/done/`.
+completed ones, always become one mixed unit.
 When every member is matched, `progress integrate <id>` builds the merged object
-and moves it back under `src/done/`. Raw-ASM units stay raw.
+and records it as complete again. Raw-ASM units stay raw.
 
 Match records, deferred candidates, blocked state and notes keep their contents
 and only change source path. The file bodies are joined in address order under
@@ -1975,15 +1971,13 @@ available. Do not share mutable build directories between implementation
 checkouts.
 
 US ROM builds also run `data-splits-check`. The ownership manifest
-`config/data/us.json` lists both `src/<overlay>/...` and
-`src/done/<overlay>/...` alternatives for each source owner; exactly one must
-exist. The normal `next --ready` / `finish` / integration flow can move a file
-between those paths without editing the manifest. Keep the existing transactional
-move rather than copying the source and leaving both files active.
+`config/data/us.json` names the `src/<overlay>/...` file of each source owner,
+which must exist. The normal `next --ready` / `finish` / integration flow never
+moves a source, so it needs no edit of the manifest.
 
 Adding or removing a reviewed linker/private-data placement requires updating its
 owner entry in the same change. The key is the loaded hex address plus the input
-section; source owners list both paths, while SDK owners identify the archive and
+section; source owners name their file, while SDK owners identify the archive and
 member. An extent-only change at the same address/section needs no owner edit.
 `next` and `finish` do not infer owners or grant permission to change shared linker
 placements. After an authorized placement change, run `./conker objdiff data-audit`

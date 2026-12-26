@@ -122,7 +122,7 @@ class DebuggerReferenceTests(unittest.TestCase):
                     rom_span.debugger_image(root)
 
     def test_m2c_prefers_independent_normal_reference_then_canonical_fallback(self):
-        for source in ('src/debugger/nested/test.c', 'src/done/debugger/nested/test.c'):
+        for source in ('src/debugger/nested/test.c',):
             with self.subTest(source=source), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
                 (root / 'progress').mkdir()

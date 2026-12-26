@@ -22,11 +22,9 @@ from pathlib import PurePosixPath
 
 INVENTORY = "progress/functions.json"
 SOURCE_UNITS = "progress/source_units.json"
-SOURCE_MAP = "config/game/us.yaml"
 ADDITIVE_ONLY = {"config/game/us-rodata.ld"}
 DATA_OWNERS = "config/data/us.json"
-ALLOWED_EXACT = {INVENTORY, SOURCE_UNITS, SOURCE_MAP, DATA_OWNERS} | ADDITIVE_ONLY
-DONE_MOVE = re.compile(r"(?<![\w/])(?:src/)?game/")
+ALLOWED_EXACT = {INVENTORY, SOURCE_UNITS, DATA_OWNERS} | ADDITIVE_ONLY
 ALLOWED_TREES = ("docs/evidence/",)
 SOURCE_TREES = ("src/",)
 
@@ -69,27 +67,7 @@ def changed_files(repo: str, base: str, head: str) -> list[tuple[str, str, str]]
         else:
             rows.append((status[0], parts[i + 1], parts[i + 1]))
             i += 2
-    return pair_done_moves(rows)
-
-
-def pair_done_moves(rows: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
-    """Treat a deleted `src/game/X.c` plus an added `src/done/game/X.c` as a rename.
-
-    A unit completed in the same commit that matched several of its functions
-    can fall below Git's rename similarity, so Git reports D + A instead of R.
-    """
-    deleted = {old: idx for idx, (status, old, _) in enumerate(rows) if status == "D"}
-    paired: list[tuple[str, str, str]] = []
-    consumed: set[int] = set()
-    for idx, (status, _, new) in enumerate(rows):
-        if status != "A":
-            continue
-        for old, old_idx in deleted.items():
-            if old_idx not in consumed and is_done_move(old, new):
-                paired.append(("R", old, new))
-                consumed.update({idx, old_idx})
-                break
-    return [row for idx, row in enumerate(rows) if idx not in consumed] + paired
+    return rows
 
 
 def path_allowed(path: str) -> bool:
@@ -157,34 +135,11 @@ def check_additive(repo: str, base: str, head: str, result: Result) -> None:
             result.findings.append(f"{path}: removes {len(removed)} line(s); only additions are allowed")
 
 
-def is_done_move(before: str, after: str) -> bool:
-    """True when `after` is `before` with one game source path moved under done/."""
-    return before != after and DONE_MOVE.sub(lambda m: m.group(0).replace("game/", "done/game/"), before, count=1) == after
-
-
-def check_source_map(repo: str, base: str, head: str, result: Result) -> None:
-    # Integration rewrites one segment row per completed unit; anything else is a layout change.
-    removed = [line for line in removed_lines(repo, base, head, SOURCE_MAP) if line.strip()]
-    added = [text for _, text in added_lines(repo, base, head, SOURCE_MAP, SOURCE_MAP) if text.strip()]
-    if not removed and not added:
-        return
-    unmatched = [line for line in removed if not any(is_done_move(line, new) for new in added)]
-    if len(removed) != len(added) or unmatched:
-        result.findings.append(f"{SOURCE_MAP}: changes other than moving completed units under done/")
-
-
 def load_json(repo: str, ref: str, path: str) -> dict | None:
     try:
         return json.loads(git(repo, "show", f"{ref}:{path}"))
     except subprocess.CalledProcessError:
         return None
-
-
-def unit_variants(path: str) -> set[str]:
-    """A source path and its counterpart on the other side of a done/ move."""
-    if path.startswith("src/done/"):
-        return {path, "src/" + path[len("src/done/"):]}
-    return {path, "src/done/" + path[len("src/"):]}
 
 
 def check_data_owners(repo: str, base: str, head: str, sources: list[tuple[str, str]], result: Result) -> None:
@@ -200,9 +155,7 @@ def check_data_owners(repo: str, base: str, head: str, sources: list[tuple[str, 
         return
     if {k: v for k, v in before.items() if k != "owners"} != {k: v for k, v in after.items() if k != "owners"}:
         result.findings.append(f"{DATA_OWNERS}: changes outside the owner records")
-    changed_units = set()
-    for old, new in sources:
-        changed_units |= unit_variants(old) | unit_variants(new)
+    changed_units = {path for pair in sources for path in pair}
     old_owners, new_owners = before.get("owners", {}), after.get("owners", {})
     for group in sorted(set(old_owners) | set(new_owners)):
         old_records, new_records = old_owners.get(group, []), new_owners.get(group, [])
@@ -249,10 +202,6 @@ def check_inventory(repo: str, base: str, head: str, ids: list[str], result: Res
         result.findings.append(f"{INVENTORY}: {key} was added or removed")
     changed = {key for key in before.keys() & after.keys() if before[key] != after[key]}
     for key in sorted(changed - claimed):
-        moved = dict(before[key], source=after[key].get("source"))
-        if moved == after[key] and is_done_move(before[key].get("source", ""), after[key].get("source", "")):
-            result.notes.append(f"{key} moved with its completed unit")
-            continue
         result.findings.append(f"{INVENTORY}: {key} changed but is not a claimed match")
     for key in sorted(claimed):
         if key not in after:
@@ -273,7 +222,6 @@ def evaluate(repo: str, base: str, head: str, ids: list[str]) -> Result:
     sources = check_paths(repo, base, head, result)
     check_sources(repo, base, head, sources, result)
     check_additive(repo, base, head, result)
-    check_source_map(repo, base, head, result)
     check_data_owners(repo, base, head, sources, result)
     check_inventory(repo, base, head, ids, result)
     return result
