@@ -246,10 +246,6 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [Main unit initialized data](main_unit_data.md)
 - [US jump tables for the manual matching batch](manual_batch_jump_tables.md)
 
-## Supporting data
-
-- [main_init_2e50_integration_proposal.json](main_init_2e50_integration_proposal.json)
-
 These are scoped research records, not a fresh verification of the checkout.
 Keep new evidence with its topic and link it from this index; amend an existing
 record when extending the same claim.
