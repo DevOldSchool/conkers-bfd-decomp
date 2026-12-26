@@ -7,6 +7,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/game/game_215960.c
@@ -94,7 +95,7 @@ void *func_151E84B0(void *arg0) {
     s32 effect = 0;
     Game215960Dispatch callback;
 
-    D_8003C8E0 = 0x09000001;
+    D_8003C8E0 = ACTIVITY_DRAW_FRONTEND | 1;
     arg0 = func_151ED1E0(arg0);
     callback = D_8008FFF4[D_800E0B94];
     if (callback != 0) {
@@ -133,7 +134,7 @@ Gfx *func_151E8620(Gfx *arg0) {
 
     mode = D_800E0B94;
     original = arg0;
-    D_8003C8E0 = 0x09000000;
+    D_8003C8E0 = ACTIVITY_DRAW_FRONTEND;
     callback = D_8008FFC0[mode];
     if (callback != 0) {
         arg0 = callback(arg0, (s32) callback);

@@ -1690,20 +1690,20 @@ void func_8000E2F4(s32 arg0) {
     }
     D_80041F00 = arg0;
 }
-void func_8000E40C(s32 arg0, s32 target) {
+void func_8000E40C(s32 arg0, s32 volume) {
     SequenceRecordState *record;
 
-    if (target >= 0x8000) {
-        target = 0x7FFF;
-    } else if (target < 0) {
-        target = 0;
+    if (volume >= 0x8000) {
+        volume = 0x7FFF;
+    } else if (volume < 0) {
+        volume = 0;
     }
     record = func_8000B1FC(arg0);
     if (record != 0) {
         if (record->index < 0) {
-            record->current = target;
+            record->current = volume;
         }
-        record->target = target;
+        record->target = volume;
     }
 }
 void func_8000886C(u8, s32, u8);

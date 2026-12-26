@@ -7,6 +7,7 @@
 #include <PR/gbi.h>
 #include "game_view.h"
 #include "game_main_loop.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/game/game_45B80.c
@@ -282,7 +283,7 @@ void func_15018F80(s16 arg0) {
     struct108 *sp24;
 
     sp24 = &D_800DBFF0[arg0];
-    D_8003C8E0 = 0x0A000000;
+    D_8003C8E0 = ACTIVITY_MAIN_UPDATE;
     if ((func_1517F40C(arg0) == 0) && (D_800BEAC0 == 0)) {
         func_1517F448(arg0);
     }

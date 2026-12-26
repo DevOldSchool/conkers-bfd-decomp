@@ -58,7 +58,7 @@ void func_15128CB0(struct108 *camera) {
     }
     if (func_1512D6B0(camera) != 0) {
         if (camera->movementMode & 1) {
-            func_151239CC(camera, 0xC);
+            func_151239CC(camera, CAMERA_SLOT_FIXED);
         }
     } else {
         while (func_1512D6B0(camera) == 0) {
@@ -67,7 +67,7 @@ void func_15128CB0(struct108 *camera) {
             case 5:
                 camera->unk23E = camera->unk3D4->currentAction;
                 if (camera->unk23E == 0) {
-                    func_151239CC(camera, 1);
+                    func_151239CC(camera, CAMERA_SLOT_AIM);
                     camera->unk3D4->unk198 = 0;
                     camera->unk3D4->firstPersonView = 0;
                     camera->sideHitsClear = 1;
@@ -87,7 +87,7 @@ void func_15128CB0(struct108 *camera) {
                     camera->unk_84C = 0;
                 }
                 D_800DC010[command->data.index] = D_800DBFF0[camera->viewIndex];
-                func_15123934(camera, 0x40000, 0, 0, 0xA);
+                func_15123934(camera, 0x40000, 0, 0, CAMERA_SLOT_CUTSCENE);
                 camera->unk5F0 |= 4;
                 camera->returnYaw = -1.0f;
                 break;
@@ -103,7 +103,7 @@ void func_15128CB0(struct108 *camera) {
                         angle = D_800D2DB0;
                         D_800D2DB0 = 999.0f;
                     }
-                    func_151239CC(camera, 0xA);
+                    func_151239CC(camera, CAMERA_SLOT_CUTSCENE);
                     if (D_800C3672 != 0) {
                         camera->blend.endYaw = 999.0f;
                         camera->blend.duration = 0;

@@ -282,23 +282,23 @@ void func_151D324C(void *arg0, void *arg1, u8 arg2) {
         callback(arg0, arg1, arg2);
     }
 }
-void func_151D3308(ListedParticleEffect *tail) {
+void func_151D3308(ListedParticleEffect *particle) {
     ParticleListEffect *temp_v0;
     ListedParticleEffect *temp_v1;
 
-    temp_v0 = tail->list;
+    temp_v0 = particle->list;
     if (temp_v0 != 0) {
-        tail->next = temp_v0->head;
+        particle->next = temp_v0->head;
         temp_v1 = temp_v0->head;
         if (temp_v1 != 0) {
-            temp_v1->prev = tail;
+            temp_v1->prev = particle;
         } else {
-            temp_v0->tail = tail;
+            temp_v0->tail = particle;
         }
-        tail->prev = 0;
-        temp_v0->head = tail;
+        particle->prev = 0;
+        temp_v0->head = particle;
         temp_v0->count = temp_v0->count + 1;
-        tail->list = temp_v0;
+        particle->list = temp_v0;
     }
 }
 typedef struct Game1FFF60Node Game1FFF60Node;

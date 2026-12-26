@@ -25,7 +25,7 @@ void level_w1_bull_paddock_camera_update(struct108 *arg0) {
         if (arg0->movementMode != 8) {
             func_1512868C(arg0);
         }
-        if (func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, 3) != 0) {
+        if (func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_TRANSPORT) != 0) {
             func_151254F4(arg0, D_800CC335 - 1);
             arg0->unk84 |= 0x01000200;
             arg0->unk73C = 0;
@@ -40,7 +40,7 @@ void level_w1_bull_paddock_camera_update(struct108 *arg0) {
         func_15123070(arg0);
         return;
     }
-    if (func_151239CC(arg0, 3) != 0) {
+    if (func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
         func_151254F4(arg0, 0);
         arg0->targetFocusFollowFraction = 0.0f;
         func_1509BFB0(0, 0x400E, 0);

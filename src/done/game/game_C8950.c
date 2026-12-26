@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "../lib/ultralib/include/compiler/ido/stdarg.h"
 #include "globals.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/game/game_C8950.c
@@ -19,7 +20,7 @@ void func_1509B4A0(s16 arg0, s32 arg1) {
     s32 index;
 
     context = arg1;
-    D_8003C8E0 = 0x05000000;
+    D_8003C8E0 = ACTIVITY_TASK;
     func_1509C120();
     func_15096970();
     for (index = 0; index < D_800D2F3C; index++) {
@@ -58,7 +59,7 @@ EventScript *func_1509B5AC(s32 arg0, s32 arg1) {
         node = func_1509B8FC((s16)arg0);
         func_1509B810(node);
         if (!(D_800D2E4C[(s32)(node->key & 0xFFFF03FF) >> 3] & (1 << ((node->key & 0xFFFF03FF) & 7)))) {
-            D_8003C8E0 = 0x06000000;
+            D_8003C8E0 = ACTIVITY_TASK_EXECUTE;
             func_150ADAF0(&node->key, 0);
             D_8003C8E0 = 0;
         }
@@ -110,7 +111,7 @@ void func_1509B764(EventScript *arg0) {
     func_10004074((s32)arg0);
     D_800D2F48.count -= 1;
 }
-void func_1509B810(EventScript *tail) {
+void func_1509B810(EventScript *script) {
     EventScript *temp_v0;
     EventScript *var_v0;
     s32 var_a3;
@@ -119,12 +120,12 @@ void func_1509B810(EventScript *tail) {
 
     mask = 0xFFFF03FF;
     var_v0 = D_800D2F48.tail;
-    key = tail->key & mask;
+    key = script->key & mask;
     if (D_800D2F48.count == 0) {
-        D_800D2F48.head = tail;
-        D_800D2F48.tail = tail;
-        tail->next = 0;
-        tail->prev = 0;
+        D_800D2F48.head = script;
+        D_800D2F48.tail = script;
+        script->next = 0;
+        script->prev = 0;
         D_800D2F48.count += 1;
         return;
     }
@@ -134,17 +135,17 @@ void func_1509B810(EventScript *tail) {
         var_a3 += 1;
         if ((var_v0->key & mask) < key) {
             if (var_v0 == D_800D2F48.tail) {
-                tail->prev = var_v0;
-                tail->next = 0;
-                var_v0->next = tail;
-                D_800D2F48.tail = tail;
+                script->prev = var_v0;
+                script->next = 0;
+                var_v0->next = script;
+                D_800D2F48.tail = script;
                 D_800D2F48.count += 1;
                 return;
             }
-            tail->prev = var_v0;
-            tail->next = var_v0->next;
-            var_v0->next->prev = tail;
-            var_v0->next = tail;
+            script->prev = var_v0;
+            script->next = var_v0->next;
+            var_v0->next->prev = script;
+            var_v0->next = script;
             D_800D2F48.count += 1;
             return;
         }
@@ -152,10 +153,10 @@ void func_1509B810(EventScript *tail) {
         } while (var_a3 < (s32)D_800D2F48.count);
     }
     temp_v0 = D_800D2F48.head;
-    D_800D2F48.head = tail;
-    tail->prev = 0;
-    tail->next = temp_v0;
-    temp_v0->prev = tail;
+    D_800D2F48.head = script;
+    script->prev = 0;
+    script->next = temp_v0;
+    temp_v0->prev = script;
     D_800D2F48.count += 1;
 }
 EventScript *func_1502B5C8(void *, s32, ...);
@@ -224,7 +225,7 @@ void func_1509BA04(s32 arg0) {
                 gTaskStates[key] = 3;
             } else if (arg0 != 0 || (original & TASK_FLAG_PURGE) ||
                        ((original & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && D_800BE9F0 != node->scene)) {
-                D_8003C8E0 = 0x06000001;
+                D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 1;
                 func_150ADAF0(&node->key, 3);
                 D_8003C8E0 = 0;
                 func_1509B764(node);
@@ -270,7 +271,7 @@ void func_1509BBA0(s32 mode) {
             }
             if (mode == 4) {
                 if (D_800D2E4C[key >> 3] & (1 << (key & 7))) {
-                    D_8003C8E0 = 0x06000002;
+                    D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 2;
                     func_150ADAF0(&node->key, 4);
                     D_8003C8E0 = 0;
                     gTaskStates[key] = 3;
@@ -280,7 +281,7 @@ void func_1509BBA0(s32 mode) {
                 }
             } else if (!(D_800D2E4C[key >> 3] & (1 << (key & 7)))) {
                 if (flags & TASK_FLAG_INIT) {
-                    D_8003C8E0 = 0x06000003;
+                    D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 3;
                     func_150ADAF0(&node->key, 1);
                     D_8003C8E0 = 0;
                     marked = (flags = node->key &= 0xBFFF) & TASK_FLAG_PURGE;
@@ -291,7 +292,7 @@ void func_1509BBA0(s32 mode) {
                 }
                 if (!(flags & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) || (D_800BE9F0 == node->scene)) {
                     if (mode == 2 || ((mode == 1) && !(flags & TASK_FLAG_RUN_INIT_ONCE))) {
-                        D_8003C8E0 = 0x06000004;
+                        D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 4;
                         func_150ADAF0(&node->key, mode);
                         D_8003C8E0 = 0;
                     }

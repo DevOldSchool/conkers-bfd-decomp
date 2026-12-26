@@ -90,7 +90,7 @@ typedef struct {
 
 f32 func_150ADA68(void);
 
-s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 height, f32 arg4,
+s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, Game1D92F0Payload *arg13,
                    s32 arg14) {
@@ -128,8 +128,8 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 height, f32 arg4,
         flags.endCallback = 9;
         spawn.active = 1;
         spawn.enabled = 1;
-        spawn.position.y = height;
-        motion.height = height;
+        spawn.position.y = y;
+        motion.height = y;
         spawn.position.x = arg2;
         spawn.position.z = arg4;
         motion.mode = D_800AB3F4[arg13->kind];

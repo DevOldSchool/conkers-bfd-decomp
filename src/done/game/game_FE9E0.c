@@ -55,7 +55,7 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
             fraction = actor->rider->speed;
             fraction = (fraction < 0.0f) ? 0.0f : ((fraction > 170.0f) ? 170.0f : fraction);
             fraction *= 0.005882353f;
-            if (func_15123934(actor, 8, 0, actor->angleOffsetPreset, 3)) {
+            if (func_15123934(actor, 8, 0, actor->angleOffsetPreset, CAMERA_SLOT_TRANSPORT)) {
                 actor->flags |= 0x01300080;
                 actor->flags &= ~6;
                 actor->distancePreset = 1;
@@ -85,7 +85,7 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
                 // rom-evidence: lwc1/swc1 reload and re-store of height at 0x150D1770
                 actor->height = actor->height;
             }
-        } else if (func_151239CC(actor, 3)) {
+        } else if (func_151239CC(actor, CAMERA_SLOT_TRANSPORT)) {
             actor->height = 0.0f;
             actor->width = 0.0f;
             actor->targetVerticalOffset = 0.0f;

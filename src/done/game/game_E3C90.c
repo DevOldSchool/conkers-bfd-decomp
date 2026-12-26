@@ -54,7 +54,7 @@ void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
     static s32 D_80088710 = 999;
 
     if (func_1509BE40(0, 0x5000 | TASK_POKE_THE_STACKS, 0x1A) == 0) {
-        if (func_15123934(arg0, arg0->mode, 0, 0, 0) != 0) {
+        if (func_15123934(arg0, arg0->mode, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
             arg0->flags |= 0x20000;
             arg0->flags &= ~4;
             arg0->state = 3;
@@ -66,7 +66,7 @@ void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
         arg0->heightB = 450.0f;
     } else {
         func_1509BFB0(0, 0x4000, 0);
-        if (arg0->mode == 1 && func_151239CC(arg0, 0) != 0) {
+        if (arg0->mode == 1 && func_151239CC(arg0, CAMERA_SLOT_NORMAL) != 0) {
             arg0->state = 2;
             func_15124B18(arg0);
         }
@@ -103,7 +103,7 @@ void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
         arg0->scriptFlags &= ~0x100;
     }
     if (found != 0 && state != -1) {
-        if (func_15123934(arg0, arg0->mode, 0, 0, 3) != 0) {
+        if (func_15123934(arg0, arg0->mode, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
             arg0->flags |= 0x100002;
             arg0->field674 = 0.0f;
             func_151254F4(arg0, arg0->owner->camera - 1);
@@ -117,7 +117,7 @@ void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
         } else {
             arg0->angle = 135.0f;
         }
-    } else if (func_151239CC(arg0, 3) != 0) {
+    } else if (func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
         func_151254F4(arg0, arg0->camera);
         arg0->field674 = 0.0f;
         arg0->angle = 0.0f;

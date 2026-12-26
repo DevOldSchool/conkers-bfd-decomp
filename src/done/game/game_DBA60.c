@@ -38,11 +38,11 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
 
     if (!(D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         if (func_1509BE40(0, 0x2000, 0xBB) != -1) {
-            if (func_15123934(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, 8) != 0) {
+            if (func_15123934(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->flags84 |= 0x01000000;
                 func_151254F4(arg0, D_800CC335 - 1);
             }
-        } else if (func_151239CC(arg0, 8) != 0) {
+        } else if (func_151239CC(arg0, CAMERA_SLOT_PICKED_UP) != 0) {
             func_151254F4(arg0, 0);
         }
     }
@@ -51,12 +51,12 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
         if (func_1509BE40(1, 0x2000, 0x95, func_1509BE40(0, 0x2014, 0xB7) | 0x2000) != 0) {
             arg0->flags84 |= 0x01000000;
             flags = arg0->flags2C;
-            if ((flags & 1) && (func_15123934(arg0, flags, 0, arg0->angleOffsetPreset, 0) != 0)) {
+            if ((flags & 1) && (func_15123934(arg0, flags, 0, arg0->angleOffsetPreset, CAMERA_SLOT_NORMAL) != 0)) {
                 arg0->mode1B4 = 3;
                 arg0->flags84 &= ~4;
                 func_15124B18((u8 *)arg0);
             }
-        } else if (func_151239CC(arg0, 0) != 0) {
+        } else if (func_151239CC(arg0, CAMERA_SLOT_NORMAL) != 0) {
             func_15124B18((u8 *)arg0);
             arg0->flags84 &= 0xFEFFFFFF;
         }

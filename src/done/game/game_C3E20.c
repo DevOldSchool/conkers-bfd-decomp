@@ -149,10 +149,10 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
     case 13:
         break;
     case 4:
-        func_15123934(actor, arg2[2], arg2[3], arg2[4], 0x11);
+        func_15123934(actor, arg2[2], arg2[3], arg2[4], CAMERA_SLOT_TASK);
         return 1;
     case 5:
-        func_151239CC(actor, 0x11);
+        func_151239CC(actor, CAMERA_SLOT_TASK);
         return 1;
     case 6:
         if (arg2[2] != 0) {

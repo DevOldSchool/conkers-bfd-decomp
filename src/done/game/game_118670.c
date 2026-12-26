@@ -51,7 +51,7 @@ void level_w2_tank_factory_camera_update(GameEB1C0Actor *arg0) {
         func_1509BFB0(0, 0x4060, 1);
         func_1509BFB0(0, 0x4061, 1);
         if (arg0->mode != 0x100 && arg0->pending == 0) {
-            if (func_15123934(arg0, 8, 0, 0, 3)) {
+            if (func_15123934(arg0, 8, 0, 0, CAMERA_SLOT_TRANSPORT)) {
                 arg0->flags |= 0x01100004;
                 arg0->flags &= ~2;
                 arg0->speed = 0.0f;
@@ -67,7 +67,7 @@ void level_w2_tank_factory_camera_update(GameEB1C0Actor *arg0) {
             func_1509BFB0(0, 0x405C, 0);
         }
     } else {
-        if (func_151239CC(arg0, 3)) {
+        if (func_151239CC(arg0, CAMERA_SLOT_TRANSPORT)) {
             arg0->angle = 0.0f;
             func_151254F4(arg0, arg0->event);
             arg0->state_flags &= ~0x10;

@@ -34,10 +34,10 @@ void func_15122AE0(void) {
         if (func_150859AC((s16)i, 0) != 0 || i == 0) {
             camera->timeStep = scale;
             if (D_800BEAC0 == 0 || D_800C35EA[0] != 0 || D_800D2DB4 != 0) {
-                func_151239CC(camera, 5);
+                func_151239CC(camera, CAMERA_SLOT_PAUSE);
                 func_15122C5C(camera);
             } else {
-                func_15123934(camera, 0x2000, 0, camera->angleOffsetPreset, 5);
+                func_15123934(camera, 0x2000, 0, camera->angleOffsetPreset, CAMERA_SLOT_PAUSE);
                 func_1512C490(camera);
             }
         }
@@ -229,12 +229,12 @@ void func_1512317C(struct108 *camera) {
         other->onFire != 0;
     if ((camera->controller->button & 0x10) && blocked == 0) {
         if ((camera->pressedButtons & 0x10) &&
-            func_15123934(camera, 0x100, 4, camera->angleOffsetPreset, 1) != 0) {
+            func_15123934(camera, 0x100, 4, camera->angleOffsetPreset, CAMERA_SLOT_AIM) != 0) {
             func_1511FC60(camera);
         }
     } else {
         if (camera->movementMode == 0x100 && camera->unk73C == 0) {
-            func_151239CC(camera, 1);
+            func_151239CC(camera, CAMERA_SLOT_AIM);
             camera->unk3D4->unk198 = 0;
             camera->unk3D4->firstPersonView = 0;
             status = &camera->controller->button;
@@ -381,37 +381,37 @@ void func_151236D0(struct108 *arg0) {
 }
 void func_15125394(struct108 *);
 
-s32 func_15123934(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPreset, s32 arg4) {
+s32 func_15123934(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPreset, s32 slot) {
     struct108 *camera = arg0;
 
-    if (camera->savedSlotUsed[arg4] == 0) {
-        camera->savedMovementModeIndex[arg4] = camera->movementModeIndex;
-        camera->savedMovementMode[arg4] = camera->movementMode;
-        camera->unk88[arg4] = camera->unk84;
-        camera->unkE0[arg4] = camera->motion;
-        camera->savedAngleOffsetPreset[arg4] = camera->angleOffsetPreset;
-        camera->savedDistancePreset[arg4] = camera->distancePreset;
-        camera->savedAllowedPresets[arg4] = camera->allowedPresets;
+    if (camera->savedSlotUsed[slot] == 0) {
+        camera->savedMovementModeIndex[slot] = camera->movementModeIndex;
+        camera->savedMovementMode[slot] = camera->movementMode;
+        camera->unk88[slot] = camera->unk84;
+        camera->unkE0[slot] = camera->motion;
+        camera->savedAngleOffsetPreset[slot] = camera->angleOffsetPreset;
+        camera->savedDistancePreset[slot] = camera->distancePreset;
+        camera->savedAllowedPresets[slot] = camera->allowedPresets;
         camera->movementMode = movementMode;
         camera->motion = motion;
         camera->angleOffsetPreset = angleOffsetPreset;
-        camera->savedSlotUsed[arg4] = 1;
+        camera->savedSlotUsed[slot] = 1;
         func_15125394(camera);
         return 1;
     }
     return 0;
 }
-s32 func_151239CC(void *arg0, s32 arg1) {
-    if (((struct108 *)arg0)->savedSlotUsed[arg1] != 0) {
-        ((struct108 *)arg0)->movementModeIndex = ((struct108 *)arg0)->savedMovementModeIndex[arg1];
-        ((struct108 *)arg0)->movementMode = ((struct108 *)arg0)->savedMovementMode[arg1];
-        ((struct108 *)arg0)->motion = ((struct108 *)arg0)->unkE0[arg1];
-        ((struct108 *)arg0)->unk84 = ((struct108 *)arg0)->unk88[arg1];
-        ((struct108 *)arg0)->angleOffsetPreset = ((struct108 *)arg0)->savedAngleOffsetPreset[arg1];
-        ((struct108 *)arg0)->distancePreset = ((struct108 *)arg0)->savedDistancePreset[arg1];
-        ((struct108 *)arg0)->allowedPresets = ((struct108 *)arg0)->savedAllowedPresets[arg1];
+s32 func_151239CC(void *arg0, s32 slot) {
+    if (((struct108 *)arg0)->savedSlotUsed[slot] != 0) {
+        ((struct108 *)arg0)->movementModeIndex = ((struct108 *)arg0)->savedMovementModeIndex[slot];
+        ((struct108 *)arg0)->movementMode = ((struct108 *)arg0)->savedMovementMode[slot];
+        ((struct108 *)arg0)->motion = ((struct108 *)arg0)->unkE0[slot];
+        ((struct108 *)arg0)->unk84 = ((struct108 *)arg0)->unk88[slot];
+        ((struct108 *)arg0)->angleOffsetPreset = ((struct108 *)arg0)->savedAngleOffsetPreset[slot];
+        ((struct108 *)arg0)->distancePreset = ((struct108 *)arg0)->savedDistancePreset[slot];
+        ((struct108 *)arg0)->allowedPresets = ((struct108 *)arg0)->savedAllowedPresets[slot];
         func_15124B18(arg0);
-        ((struct108 *)arg0)->savedSlotUsed[arg1] = 0;
+        ((struct108 *)arg0)->savedSlotUsed[slot] = 0;
         return 1;
     }
     return 0;
@@ -1044,7 +1044,7 @@ void func_151254F4(struct108 *arg0, s32 arg1) {
     arg0->viewYawRadians = arg0->viewYaw * scale;
     arg0->pitchRadians = arg0->pitch * scale;
     func_15124AB4(arg0);
-    func_151239CC(arg0, 1);
+    func_151239CC(arg0, CAMERA_SLOT_AIM);
     arg0->unk3D4->unk198 = 0;
     arg0->unk73C = 0;
     arg0->actor = &D_800CC2D0[(u32)arg1];
@@ -1168,7 +1168,7 @@ void func_15125924(struct108 *arg0) {
          arg0->actor->unk102 != 0)) {
         if ((func_15125490(arg0) != 0) &&
             (type == 0) && (value == 0)) {
-            if ((func_15123934(arg0, 0x80, 1, 1, 0xD) != 0) &&
+            if ((func_15123934(arg0, 0x80, 1, 1, CAMERA_SLOT_SFLY) != 0) &&
                 (arg0->zoneCommandApplied == 0)) {
                 func_15124B18(arg0);
                 arg0->unk5F0 |= 0x1000;
@@ -1178,7 +1178,7 @@ void func_15125924(struct108 *arg0) {
             f32 difference;
 
             if (arg0->movementMode & 0x80) {
-                func_151239CC(arg0, 0xD);
+                func_151239CC(arg0, CAMERA_SLOT_SFLY);
                 arg0->targetVerticalOffset = 0.0f;
             }
             flags = arg0->unk5F0;
@@ -1478,7 +1478,7 @@ s32 func_15126378(struct108 *camera) {
         }
         func_15048758(&angle);
         radians = angle * 0.017453292f;
-        func_151239CC(camera, 1);
+        func_151239CC(camera, CAMERA_SLOT_AIM);
         state->firstPersonView = 2;
         func_151C9BA0(camera, mode);
         // RULE-EXCEPTION: reload, the reference reloads camera->unk3D4 (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
@@ -1875,7 +1875,7 @@ void func_15127EB8(struct108 *arg0)
   struct127 *v0;
   struct127 *v1;
   u8 index;
-  func_151239CC(arg0, 1);
+  func_151239CC(arg0, CAMERA_SLOT_AIM);
   arg0->unk3D4->firstPersonView = 0;
   func_151C9ED4(arg0);
   arg0->fovOffsetX = 0.0f;

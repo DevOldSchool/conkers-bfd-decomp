@@ -948,7 +948,7 @@ typedef struct GameE8C10Emission {
     u8 variant;
 } GameE8C10Emission;
 
-s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 height, f32 arg4,
+s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
                    f32 arg5, f32 arg6, f32 arg7, s32 arg8, s32 arg9,
                    f32 arg10, s32 arg11, f32 arg12, f32 *arg13, u8 arg14) {
     f32 *direction;
@@ -967,8 +967,8 @@ s32 func_150BD954(s32 arg0, s32 arg1, f32 arg2, f32 height, f32 arg4,
     emission.active = 1;
     emission.one = 1;
     emission.x = arg2;
-    emission.y = height;
-    emission.height = height;
+    emission.y = y;
+    emission.height = y;
     emission.category = 9;
     emission.alpha = 0xFF;
     emission.mode = 8;

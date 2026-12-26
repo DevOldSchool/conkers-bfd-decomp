@@ -1411,7 +1411,7 @@ typedef struct Game50D80Packet194 {
     s32 unk48;
 } Game50D80Packet194;
 
-s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, Vec3f *arg7, s32 owner) {
+s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
     if (arg0->type == 0xB) {
         s32 volume;
         s32 level;
@@ -1489,7 +1489,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 b2 = colours[index][5];
                 scale = volume >> 3;
                 fade = ((volume * 40) / 4096) & 0xFF;
-                func_1516D99C((s16) ((s32) arg7 >> 16), (s16) ((s32) arg7 & 0xFFFF), 0, 0x1B, 0, r1, g1, b1, r2, g2, b2, 0, 1, 6, 0, 0, 0, 0, 0, scale >> 8, scale & 0xFF, 0, 0, 0xA, 0, 0, 0, 0, 0, 0, 0, delta, fade, fade, 0xFF, 0xE, 8, 8, 0x25, 0, 0xFF, 8, 0, 0, arg4, 0, 0, owner, 0);
+                func_1516D99C((s16) ((s32) arg7 >> 16), (s16) ((s32) arg7 & 0xFFFF), 0, 0x1B, 0, r1, g1, b1, r2, g2, b2, 0, 1, 6, 0, 0, 0, 0, 0, scale >> 8, scale & 0xFF, 0, 0, 0xA, 0, 0, 0, 0, 0, 0, 0, delta, fade, fade, 0xFF, 0xE, 8, 8, 0x25, 0, 0xFF, 8, 0, 0, arg4, 0, 0, arg8, 0);
             }
         } else if (arg0->id == 0xA) {
             s32 delta;
@@ -1497,7 +1497,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_151B9BF0(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, delta, (s32) arg7, owner, 0);
+                func_151B9BF0(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, delta, (s32) arg7, arg8, 0);
             }
         } else if (arg0->id == 0xB) {
             s32 delta;
@@ -1505,7 +1505,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_151B9BF0(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, delta, (s32) arg7, owner, 0);
+                func_151B9BF0(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, delta, (s32) arg7, arg8, 0);
             }
         } else if (arg0->id == 0xC) {
             Game50D80Packet6D4 packet;
@@ -1520,7 +1520,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             packet.unk10 = 0x5DC;
             packet.unk12 = -0xA;
             packet.unk14 = 0;
-            func_15167AD8(&packet, owner, 1);
+            func_15167AD8(&packet, arg8, 1);
         } else if (arg0->id == 0x19) {
             s32 delta;
             void *handle;
@@ -1532,7 +1532,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 if (count == 0) {
                     count = 0xC;
                 }
-                func_15177F90(count, (s32) arg7, 0xFF, arg7->x, arg7->y, arg7->z, 0, delta, owner, 0, arg0->value);
+                func_15177F90(count, (s32) arg7, 0xFF, arg7->x, arg7->y, arg7->z, 0, delta, arg8, 0, arg0->value);
             }
         } else if (arg0->id == 0x1A) {
             switch (arg0->mode) {
@@ -1547,7 +1547,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 to.x = D_800C3958[arg4][track].x;
                 to.y = D_800C3958[arg4][track].y + D_800C3958[arg4][track].height;
                 to.z = D_800C3958[arg4][track].z;
-                func_150B0094(&from, &to, owner, 1);
+                func_150B0094(&from, &to, arg8, 1);
             }
                 break;
             case 0:
@@ -1580,7 +1580,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg0->mode == 0) {
                 switch (arg0->value) {
                 case 0:
-                    func_1516E778((u32) arg7, delta, arg0->variant, owner, 0);
+                    func_1516E778((u32) arg7, delta, arg0->variant, arg8, 0);
                     break;
                 case 1:
                     func_150BEF7C(delta);
@@ -1610,18 +1610,18 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     velocityX = 14.0f * sine;
                     velocityY = 0xB00;
                     velocityZ = 14.0f * cosine;
-                    func_1516F548(x + 20.0f, y + 475.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32, 0xA, 6, 7, 0xBE, 0xBE, 0xBE, owner, 0);
+                    func_1516F548(x + 20.0f, y + 475.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32, 0xA, 6, 7, 0xBE, 0xBE, 0xBE, arg8, 0);
                     velocityX = -23.0f * sine;
                     velocityY = 0x800;
                     velocityZ = -23.0f * cosine;
-                    func_1516F548(x - 24.0f, y + 476.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32, 0xA, 6, 7, 0xBE, 0xBE, 0xBE, owner, 0);
+                    func_1516F548(x - 24.0f, y + 476.0f, z, delta, velocityX, velocityY, velocityZ, 0xC8, 0x32, 0xA, 6, 7, 0xBE, 0xBE, 0xBE, arg8, 0);
                     break;
                 }
                 case 3:
-                    func_151DC8BC(arg7, delta, 1, 1, owner, 0);
+                    func_151DC8BC(arg7, delta, 1, 1, arg8, 0);
                     break;
                 case 4:
-                    func_151DC8BC(arg7, delta, 0, 0, owner, 0);
+                    func_151DC8BC(arg7, delta, 0, 0, arg8, 0);
                     break;
                 }
             }
@@ -1629,14 +1629,14 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg5 == NULL) {
                 return 1;
             }
-            func_150BA4C0(arg5, owner, 1);
+            func_150BA4C0(arg5, arg8, 1);
         } else if (arg0->id == 0) {
             if (arg5 == NULL) {
                 return 1;
             }
-            func_151A3390(arg5, owner);
+            func_151A3390(arg5, arg8);
         } else if (arg0->id == 0x20) {
-            func_15165F80(-1, arg7->x, arg7->y, arg7->z, 0x14, 0x14, 1, owner, 1);
+            func_15165F80(-1, arg7->x, arg7->y, arg7->z, 0x14, 0x14, 1, arg8, 1);
         // RULE-EXCEPTION: empty test, the reference compares id with 6 and returns handled; without it scores 405
         } else if (arg0->id == 6) { // rom-evidence: 0x15027350 li at,6; 0x15027354 beq v0,at to the common return
         } else if (arg0->id == 7) {
@@ -1647,7 +1647,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_15136A50((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, owner, 0);
+                func_15136A50((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, arg8, 0);
             }
         } else if (arg0->id == 0x60) {
             s32 delta;
@@ -1655,7 +1655,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_150CE150(arg5, delta, owner, 0);
+                func_150CE150(arg5, delta, arg8, 0);
             }
         } else if (arg0->id == 0x65) {
             s8 value[4];  // only element 0 is used; the length is a guess
@@ -1681,25 +1681,25 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 1, 1, 1, arg0->variant, arg4) - arg3;
                 switch (arg0->variant) {
                 case 1:
-                    func_15109410(arg5, delta, -1, 0, 0.00071f, 0, owner, 1);
+                    func_15109410(arg5, delta, -1, 0, 0.00071f, 0, arg8, 1);
                     break;
                 case 2:
-                    func_15109410(arg5, delta, -1, 1, 0.006125f, 0, owner, 1);
+                    func_15109410(arg5, delta, -1, 1, 0.006125f, 0, arg8, 1);
                     break;
                 case 3:
-                    func_15109ED4((s32) arg6, delta, -1, 0, 0.006125f, 0, owner, 1);
+                    func_15109ED4((s32) arg6, delta, -1, 0, 0.006125f, 0, arg8, 1);
                     break;
                 case 4:
-                    func_15109ED4((s32) arg6, delta, -1, 1, 0.006125f, 0, owner, 1);
+                    func_15109ED4((s32) arg6, delta, -1, 1, 0.006125f, 0, arg8, 1);
                     break;
                 case 5:
-                    func_1510A344(arg5, delta, owner, 1);
+                    func_1510A344(arg5, delta, arg8, 1);
                     break;
                 case 6:
-                    func_151619A0(track, delta, owner, 1);
+                    func_151619A0(track, delta, arg8, 1);
                     break;
                 case 7:
-                    func_15108FFC(track, delta, owner);
+                    func_15108FFC(track, delta, arg8);
                     break;
                 case 8:
                 {
@@ -1708,7 +1708,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     pos.x = D_800C3958[arg4][track].x;
                     pos.y = D_800C3958[arg4][track].y;
                     pos.z = D_800C3958[arg4][track].z;
-                    func_151A9390(5, 1, NULL, &pos.x, -10000.0f, 100.0f, delta, owner, 1);
+                    func_151A9390(5, 1, NULL, &pos.x, -10000.0f, 100.0f, delta, arg8, 1);
                     break;
                 }
                 case 9:
@@ -1732,28 +1732,28 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         packet.unk0A = 3;
                         break;
                     }
-                    func_15190770(&packet, 0, owner, 1);
+                    func_15190770(&packet, 0, arg8, 1);
                     break;
                 }
                 case 10:
-                    func_150F802C(&D_800C3958[arg4][track].x, delta, owner, 1);
+                    func_150F802C(&D_800C3958[arg4][track].x, delta, arg8, 1);
                     break;
                 case 11:
                 {
                     s16 counters[2];
                     Game50D80Effect *object;
 
-                    func_150AF738(delta, owner, (void *) 1);
+                    func_150AF738(delta, arg8, (void *) 1);
                     counters[0] = 0;
                     counters[1] = 0;
-                    object = func_15149130(delta, -1, 0x4B, -1, 1, 0, 4, owner, 1);
+                    object = func_15149130(delta, -1, 0x4B, -1, 1, 0, 4, arg8, 1);
                     if (object != NULL) {
                         func_10022EC0(object->counters, counters, 4);
                     }
                     break;
                 }
                 case 12:
-                    func_150F5C08(arg5, delta, owner, 1);
+                    func_150F5C08(arg5, delta, arg8, 1);
                     break;
                 case 13:
                 {
@@ -1763,7 +1763,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     if (sound >= 0xE9) {
                         sound = 0;
                     }
-                    func_1519EB8C(&D_800C3958[arg4][track].x, sound, delta, owner, 1);
+                    func_1519EB8C(&D_800C3958[arg4][track].x, sound, delta, arg8, 1);
                     break;
                 }
                 case 15:
@@ -1774,28 +1774,28 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         scale = delta * 0.5f;
                         arg5->unk_2D8[0] = scale;
                         arg5->unk_2D8[1] = 1.0f / scale;
-                        func_150C4120((u8 *) arg5, delta, owner, 1);
+                        func_150C4120((u8 *) arg5, delta, arg8, 1);
                     }
                     break;
                 case 16:
                     if (arg5 != NULL && delta > 0) {
-                        func_150F6890(arg5, delta, (u8) owner, 1);
+                        func_150F6890(arg5, delta, (u8) arg8, 1);
                     }
                     break;
                 case 17:
-                    func_150D0134(arg0->value, D_800C35E0[arg4][arg0->value], delta, owner, 1);
+                    func_150D0134(arg0->value, D_800C35E0[arg4][arg0->value], delta, arg8, 1);
                     break;
                 case 18:
-                    func_150D02B4(arg0->value, D_800C35E0[arg4][arg0->value], delta, owner, 1);
+                    func_150D02B4(arg0->value, D_800C35E0[arg4][arg0->value], delta, arg8, 1);
                     break;
                 case 19:
-                    func_150CF680(delta, owner, 1);
+                    func_150CF680(delta, arg8, 1);
                     break;
                 case 20:
-                    func_151925C4(arg5, delta, owner, 1);
+                    func_151925C4(arg5, delta, arg8, 1);
                     break;
                 case 21:
-                    func_150D04C4(arg0->value, D_800C35E0[arg4][arg0->value], delta, owner, 1);
+                    func_150D04C4(arg0->value, D_800C35E0[arg4][arg0->value], delta, arg8, 1);
                     break;
                 case 22:
                 {
@@ -1805,11 +1805,11 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     if (sound >= 0xCF) {
                         sound = 0;
                     }
-                    func_1519ED84(&D_800C3958[arg4][track].x, sound, delta, owner, 1);
+                    func_1519ED84(&D_800C3958[arg4][track].x, sound, delta, arg8, 1);
                     break;
                 }
                 case 23:
-                    func_150FAE18(delta, owner, 1);
+                    func_150FAE18(delta, arg8, 1);
                     break;
                 case 24:
                 {
@@ -1835,7 +1835,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         found = 0;
                     }
                     if (found) {
-                        func_15136698((func_150ADA68() * 0.020000001f) + 0.09f, (func_150ADA68() * 0.00043999997f) + 0.00087999995f, (func_150ADA20() % 101) + 0x9B, 0xFF, delta, (s32) hit.points, &target, !arg0->value, 1, owner, 1);
+                        func_15136698((func_150ADA68() * 0.020000001f) + 0.09f, (func_150ADA68() * 0.00043999997f) + 0.00087999995f, (func_150ADA20() % 101) + 0x9B, 0xFF, delta, (s32) hit.points, &target, !arg0->value, 1, arg8, 1);
                     }
                     break;
                 }
@@ -1862,7 +1862,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     packet.unk04 = 8;
                     packet.unk05 = 1;
                     packet.unk06 = -1;
-                    func_151D8868(&packet.unk00, 0, owner, 1);
+                    func_151D8868(&packet.unk00, 0, arg8, 1);
                     break;
                 }
                 }
@@ -1873,7 +1873,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_151B5240((arg0->mode != 0) ? 0x1388 : delta, owner, 0);
+                func_151B5240((arg0->mode != 0) ? 0x1388 : delta, arg8, 0);
             }
         } else if (arg0->id == 0x5D) {
             s32 delta;
@@ -1881,17 +1881,17 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_15192D48(arg5, delta, owner, 0);
+                func_15192D48(arg5, delta, arg8, 0);
             }
         } else if (arg0->id == 0x5E) {
             s32 delta;
             void *handle;
 
             if (arg0->variant == 1) {
-                func_151B09BC(arg5, 0, 0x3E8, owner, 0);
+                func_151B09BC(arg5, 0, 0x3E8, arg8, 0);
             } else if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_151B09BC(arg5, 0, delta, owner, 0);
+                func_151B09BC(arg5, 0, delta, arg8, 0);
             }
         } else if (arg0->id == 0x4C) {
             s32 delta;
@@ -1904,10 +1904,10 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 if (arg5->id == 0x49 || arg5->id == 0x58) {
                     list = func_1519003C((u8 *) arg5, &count);
                     if (list != NULL && arg0->value < count) {
-                        func_1518F51C(arg5, list[arg0->value], delta, -1, -1, -1, 0, 0, owner, 1);
+                        func_1518F51C(arg5, list[arg0->value], delta, -1, -1, -1, 0, 0, arg8, 1);
                     }
                 } else {
-                    func_1518D1C0(arg5, arg0->variant, delta, 0, owner, 1, "Cutscene 2");
+                    func_1518D1C0(arg5, arg0->variant, delta, 0, arg8, 1, "Cutscene 2");
                 }
             }
         } else if (arg0->id == 0x53) {
@@ -1928,7 +1928,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     packet.unk14 = delta;
                     packet.unk16 = 1;
                     packet.unk17 = 2;
-                    func_15134908(&packet, 0, owner, 0);
+                    func_15134908(&packet, 0, arg8, 0);
                 }
             }
         } else if (arg0->id == 0x50) {
@@ -1937,7 +1937,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_150E9FE0(arg5, delta, (u8) owner, 0);
+                func_150E9FE0(arg5, delta, (u8) arg8, 0);
             }
         } else if (arg0->id == 0x51) {
             s32 delta;
@@ -1945,7 +1945,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_150EA500(arg5, delta, (u8) owner, 0);
+                func_150EA500(arg5, delta, (u8) arg8, 0);
             }
         } else if (arg0->id == 0x48) {
             f32 offset[2];
@@ -1956,7 +1956,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 1, arg0->variant, arg4) - arg3;
                 offset[0] = (func_150ADA68() * 200.0f) + -100.0f;
                 offset[1] = (func_150ADA68() * 300.0f) + -150.0f;
-                func_151356D4(offset, (func_150ADA68() * 20.0f) + 10.0f, ((func_150ADA68() * 65.0f) + 35.0f) * 0.001f, ((func_150ADA68() * 160.0f) + 200.0f) * 0.001f, (func_150ADA20() % 101) + 0x64, 0xFF, (func_150ADA20() % 3) + 4, delta, 4, 0x40, owner, 1);
+                func_151356D4(offset, (func_150ADA68() * 20.0f) + 10.0f, ((func_150ADA68() * 65.0f) + 35.0f) * 0.001f, ((func_150ADA68() * 160.0f) + 200.0f) * 0.001f, (func_150ADA20() % 101) + 0x64, 0xFF, (func_150ADA20() % 3) + 4, delta, 4, 0x40, arg8, 1);
             }
         } else if (arg0->id == 0xF) {
             s32 delta;
@@ -1964,7 +1964,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_150C7020((u8 *) arg5, delta, (u8) owner, 1);
+                func_150C7020((u8 *) arg5, delta, (u8) arg8, 1);
             }
         // RULE-EXCEPTION: empty test, the reference compares id with 0x3E and returns handled; without it scores 410
         } else if (arg0->id == 0x3E) { // rom-evidence: 0x150283DC li at,62; 0x150283E0 beq v0,at to the common return
@@ -1976,7 +1976,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_150DB518((s32) arg7, (s32) &D_800C3958[arg4][track].yaw, (s32) &D_800C3958[arg4][track].unk_18, (s32) &D_800C3958[arg4][track].unk_1C, (s32) &D_800C3958[arg4][track].unk_20, delta, owner, 0);
+                func_150DB518((s32) arg7, (s32) &D_800C3958[arg4][track].yaw, (s32) &D_800C3958[arg4][track].unk_18, (s32) &D_800C3958[arg4][track].unk_1C, (s32) &D_800C3958[arg4][track].unk_20, delta, arg8, 0);
             }
         } else if (arg0->id == 0x34) {
             s32 delta;
@@ -1999,7 +1999,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 }
                 for (link = ((Game50D80ActorView *) arg5)->links; link != NULL; link = link->next) {
                     if (link->kind == kind || func_1514D4B8((*D_8008ABE8[kind])[2], link->kind) != 0) {
-                        link->target->effect = func_1519E970(delta, (s32) link->target, 0, (s32) &D_800C3958[arg4][track].unk_30, (s32) &D_800C3958[arg4][track].unk_20, owner, 0);
+                        link->target->effect = func_1519E970(delta, (s32) link->target, 0, (s32) &D_800C3958[arg4][track].unk_30, (s32) &D_800C3958[arg4][track].unk_20, arg8, 0);
                     }
                 }
             }
@@ -2012,7 +2012,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             }
             delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_1516F2F8(arg5 - D_800CC2D0, delta, delta, 0, owner, 0);
+                func_1516F2F8(arg5 - D_800CC2D0, delta, delta, 0, arg8, 0);
             }
         } else if (arg0->id == 0x22) {
             s32 delta;
@@ -2023,13 +2023,13 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             }
             delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
-                func_1516F1C0(arg5 - D_800CC2D0, delta, owner, 0);
+                func_1516F1C0(arg5 - D_800CC2D0, delta, arg8, 0);
             }
         } else if (arg0->id == 0x52) {
             if (arg5 == NULL) {
                 return 1;
             }
-            func_15136404(arg5, 90.0f, owner, 1);
+            func_15136404(arg5, 90.0f, arg8, 1);
         } else if (arg0->id == 0x5F) {
             switch (arg0->mode) {
             case 0:
@@ -2073,23 +2073,23 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                             source = &D_800AAA90.x;
                             dest = &pos.x;
                             if (func_1514654C(arg5, node, 0, &source, &dest, 1) != 0) {
-                                func_151C5588((s32) arg5, (s32) &pos, 0x46, owner, 1);
-                                func_151C56A4(&pos, owner, 1);
+                                func_151C5588((s32) arg5, (s32) &pos, 0x46, arg8, 1);
+                                func_151C56A4(&pos, arg8, 1);
                             }
                         }
                         break;
                     }
                     case 0x86:
-                        func_150FB324(arg5, (u8) owner, 1);
+                        func_150FB324(arg5, (u8) arg8, 1);
                         break;
                     case 0x4A:
-                        func_150E06D8(arg5, arg0->variant, owner, 1);
+                        func_150E06D8(arg5, arg0->variant, arg8, 1);
                         break;
                     case 0x97:
-                        func_150F97EC(arg5, owner, 1);
+                        func_150F97EC(arg5, arg8, 1);
                         break;
                     case 0x98:
-                        func_150F9950((u8 *) arg5, owner, 1);
+                        func_150F9950((u8 *) arg5, arg8, 1);
                         break;
                     }
                 }
@@ -2101,11 +2101,11 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 pos.x = D_800C3958[arg4][track].x;
                 pos.y = D_800C3958[arg4][track].y;
                 pos.z = D_800C3958[arg4][track].z;
-                func_151BE850(&pos, D_800C3958[arg4][track].yaw, 1, 0, 2, owner, 1);
+                func_151BE850(&pos, D_800C3958[arg4][track].yaw, 1, 0, 2, arg8, 1);
                 break;
             }
             case 4:
-                func_151CFA4C(arg5, owner, 1);
+                func_151CFA4C(arg5, arg8, 1);
                 break;
             case 5:
                 if (arg5 != NULL) {
@@ -2115,14 +2115,14 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     if (arg0->value != 0) {
                         node = func_1503195C(arg5, (arg0->variant != 0) ? 0xA4 : 0xA5, 0);
                     }
-                    func_151C62D0(arg5, arg0->variant, 1, node, (arg0->variant != 0) ? 0xA4 : 0xA5, owner, 1);
+                    func_151C62D0(arg5, arg0->variant, 1, node, (arg0->variant != 0) ? 0xA4 : 0xA5, arg8, 1);
                 }
                 break;
             case 6:
                 func_150BAA14(arg5, 9, -1);
                 break;
             case 7:
-                func_150E0870(arg5, owner, 1);
+                func_150E0870(arg5, arg8, 1);
                 break;
             case 8:
             {
@@ -2131,11 +2131,11 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 pos.x = arg7->x;
                 pos.y = arg7->y;
                 pos.z = arg7->z;
-                func_151D5648(&pos.x, owner, 1);
+                func_151D5648(&pos.x, arg8, 1);
                 break;
             }
             case 9:
-                func_15136C3C(arg5, 1, 1, 1, 1, 0, owner, 1);
+                func_15136C3C(arg5, 1, 1, 1, 1, 0, arg8, 1);
                 break;
             case 10:
                 if (arg5->jointMatrices) {
@@ -2160,7 +2160,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         break;
                     }
                     func_15143134((f32 *) offset, &pos.x, (s32)&arg5->jointMatrices[joints[arg0->variant]]);
-                    func_151C329C(&pos.x, owner, 1);
+                    func_151C329C(&pos.x, arg8, 1);
                 }
                 break;
             case 11:
@@ -2174,7 +2174,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 break;
             }
             case 12:
-                func_15107B78(arg5, func_150ADA20() & 0xFF, (func_150ADA20() & 0x7F) - 0x40, owner, 1);
+                func_15107B78(arg5, func_150ADA20() & 0xFF, (func_150ADA20() & 0x7F) - 0x40, arg8, 1);
                 break;
             case 13:
                 func_151CC290((s32) D_800DBFF0);
@@ -2197,7 +2197,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 } else {
                     scale = 1.0f;
                 }
-                func_1519EA78(&pos.x, sound, scale, owner, 1);
+                func_1519EA78(&pos.x, sound, scale, arg8, 1);
                 break;
             }
             case 15:
@@ -2215,11 +2215,11 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 if (arg0->variant != 0) {
                     size = base * 0.35f;
                 }
-                func_15107700(arg5, func_150ADA20() & 0xFF, (func_150ADA20() % 129) - 0x3F, (func_150ADA20() % 21) + 0xA, 4, 40.0f, size, 0, 2, (s8 *) colour, owner, 1);
+                func_15107700(arg5, func_150ADA20() & 0xFF, (func_150ADA20() % 129) - 0x3F, (func_150ADA20() % 21) + 0xA, 4, 40.0f, size, 0, 2, (s8 *) colour, arg8, 1);
                 break;
             }
             case 16:
-                func_150F16DC(arg5, arg0->variant, arg0->value, owner, 1);
+                func_150F16DC(arg5, arg0->variant, arg0->value, arg8, 1);
                 break;
             case 17:
             {
@@ -2230,7 +2230,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 packet.unk04 = 8;
                 packet.unk05 = 1;
                 packet.unk06 = -1;
-                func_151D8868(&packet.unk00, 0, owner, 1);
+                func_151D8868(&packet.unk00, 0, arg8, 1);
                 break;
             }
             case 18:
@@ -2239,7 +2239,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     const Vec3f offsets[2] = { { -65.0f, 172.0f, 9.0f }, { 15.0f, 63.0f, 9.0f } };
 
                     func_15143134((f32 *) &offsets[arg0->variant], &pos.x, (s32) arg5->jointMatrices);
-                    func_15131EE4(&pos, 0.646f, owner, 0);
+                    func_15131EE4(&pos, 0.646f, arg8, 0);
                 }
                 break;
             case 19:
@@ -2253,7 +2253,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
                     point = &points[arg0->variant];
                     func_15143134((f32 *) point, &pos.x, (s32)&arg5->jointMatrices[bones[arg0->variant]]);
-                    func_15131EE4(&pos, 6.9900002f, owner, 0);
+                    func_15131EE4(&pos, 6.9900002f, arg8, 0);
                 }
                 break;
             case 20:
@@ -2263,23 +2263,23 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 origin.x = D_800C3958[arg4][track].x;
                 origin.y = D_800C3958[arg4][track].y + 50.0f;
                 origin.z = D_800C3958[arg4][track].z;
-                func_15170B90((s32) &origin, 1, 1, 2, owner, 0);
+                func_15170B90((s32) &origin, 1, 1, 2, arg8, 0);
                 break;
             }
             case 21:
                 if (arg5 != NULL) {
                     func_1507DE4C(arg5);
-                    func_15138C80(arg5, owner, 0);
+                    func_15138C80(arg5, arg8, 0);
                 }
                 break;
             case 22:
                 if (arg5 != NULL) {
-                    func_15193660(arg5, owner, 0);
+                    func_15193660(arg5, arg8, 0);
                 }
                 break;
             }
         } else if (arg0->id == 0x40) {
-            func_151A0A10(arg5, 0x28, owner, 1);
+            func_151A0A10(arg5, 0x28, arg8, 1);
         } else if (arg0->id == 0x4D) {
             Game50D80Smoke smoke;
 
@@ -2308,7 +2308,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             smoke.unk_48 = 0;
             smoke.unk_4C = -3.0f;
             smoke.unk_50 = 6.0f;
-            func_151A6F00(&smoke, 1, owner, 1);
+            func_151A6F00(&smoke, 1, arg8, 1);
         } else if (arg0->id == 0x4E) {
             Game50D80Smoke smoke;
 
@@ -2337,7 +2337,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             smoke.unk_48 = 0;
             smoke.unk_4C = -4.0f;
             smoke.unk_50 = 8.0f;
-            func_151A6F00(&smoke, 1, owner, 1);
+            func_151A6F00(&smoke, 1, arg8, 1);
         } else if (arg0->id == 0x4F) {
             Game50D80Packet194 packet;
 
@@ -2367,7 +2367,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             packet.unk44 = 0x10;
             packet.unk46 = 0xF;
             packet.unk48 = 0;
-            func_15153F18(&packet.unk00, &packet.unk08, 0, owner, 1);
+            func_15153F18(&packet.unk00, &packet.unk08, 0, arg8, 1);
         } else if (arg0->id == 0x24) {
             Vec3f pos;
             s32 count;
@@ -2385,7 +2385,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (kind >= 0xD) {
                 kind = 0;
             }
-            func_151DBAA8(&pos.x, count, kind, owner, 0);
+            func_151DBAA8(&pos.x, count, kind, arg8, 0);
         } else if (arg0->id == 0x10) {
             u8 kind;
 
@@ -2393,15 +2393,15 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (kind >= 0x1B) {
                 kind = 0;
             }
-            func_151AF4D0(arg5, kind, owner, 0);
+            func_151AF4D0(arg5, kind, arg8, 0);
         } else if (arg0->id == 0x47) {
-            func_151925C4(arg5, 0x32, owner, 0);
+            func_151925C4(arg5, 0x32, arg8, 0);
         } else if (arg0->id == 0x2E) {
-            func_150C1F60(owner);
-            func_150C2290(owner);
-            func_150C2424(owner);
+            func_150C1F60(arg8);
+            func_150C2290(arg8);
+            func_150C2424(arg8);
         } else if (arg0->id == 0x31) {
-            func_150DAE70(arg5, 0, owner, 0);
+            func_150DAE70(arg5, 0, arg8, 0);
         } else if (arg0->id == 0x33) {
             s32 speed;
             s32 yaw;
@@ -2428,7 +2428,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             } else {
                 range = 0x64;
             }
-            func_15148F1C(count, arg7->x, arg7->y, arg7->z, speed, yaw, pitch, height, range, width, depth, owner);
+            func_15148F1C(count, arg7->x, arg7->y, arg7->z, speed, yaw, pitch, height, range, width, depth, arg8);
         } else if (arg0->id == 0x35) {
             s32 kind;
 
@@ -2437,7 +2437,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             } else {
                 kind = arg0->mode;
             }
-            func_150DB9E0(arg5, kind, owner);
+            func_150DB9E0(arg5, kind, arg8);
         } else if (arg0->id == 0x26) {
             s32 delta;
             void *handle;
@@ -2467,7 +2467,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg0->value >= 0) {
                 time = arg0->value;
             }
-            func_1518B264(arg7, time, scale, kind, owner);
+            func_1518B264(arg7, time, scale, kind, arg8);
         } else if (arg0->id == 2) {
             f32 scale;
             f32 time;
@@ -2485,23 +2485,23 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg0->value >= 0) {
                 time = arg0->value;
             }
-            func_1518B2A8(&arg7->x, time, scale, kind, 0x1E, 0x64, owner);
+            func_1518B2A8(&arg7->x, time, scale, kind, 0x1E, 0x64, arg8);
         } else if (arg0->id == 0x28) {
             if (arg6 != NULL) {
-                func_15171600(arg6, owner, 0);
+                func_15171600(arg6, arg8, 0);
             } else if (arg5 != NULL) {
-                func_15171BF4((u8 *) arg5, owner);
+                func_15171BF4((u8 *) arg5, arg8);
             }
         } else if (arg0->id == 0x29) {
             if (arg6 != NULL) {
-                func_15170EC4((s32) arg6, owner, 0);
+                func_15170EC4((s32) arg6, arg8, 0);
             } else if (arg5 != NULL) {
                 func_151711C4((u8 *) arg5);
             }
         // RULE-EXCEPTION: empty test, the reference compares id with 0x2A and returns handled; without it scores 405
         } else if (arg0->id == 0x2A) { // rom-evidence: 0x15029994 li at,42; 0x15029998 beq v0,at to the common return
         } else if (arg0->id == 0x2B) {
-            func_1518B6B0(arg7->x, arg7->y, arg7->z, owner, 0);
+            func_1518B6B0(arg7->x, arg7->y, arg7->z, arg8, 0);
         } else if (arg0->id == 0x2C) {
             s32 delta;
             void *handle;
@@ -2524,7 +2524,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             }
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_1516ED68(arg5 - D_800CC2D0, delta, owner, 0);
+                func_1516ED68(arg5 - D_800CC2D0, delta, arg8, 0);
             }
         } else if (arg0->id == 0x39) {
             s32 delta;
@@ -2532,7 +2532,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                func_150C2804((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, owner, 0);
+                func_150C2804((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, arg8, 0);
             }
         } else if (arg0->id == 0x3A) {
             Vec3f pos;
@@ -2542,7 +2542,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             pos.y = arg7->y;
             pos.z = arg7->z;
             count = (arg0->mode != 0) ? arg0->mode : 0xA;
-            func_151DBAA8(&pos.x, count, 6, owner, 0);
+            func_151DBAA8(&pos.x, count, 6, arg8, 0);
         } else {
             return 0;
         }

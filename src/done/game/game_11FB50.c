@@ -19,7 +19,7 @@ void level_w3_haunted_house_camera_update(struct108 *actor) {
     if (state->unk102 != 0 && state->stunned == 0) {
         func_150F2994((s32)actor, 1);
         if (actor->movementMode != 0x100 && actor->zoneCommandApplied == 0) {
-            if (func_15123934(actor, 0x80, 0, 0, 3) != 0) {
+            if (func_15123934(actor, 0x80, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
                 actor->unk84 |= 0x300400;
                 actor->unk84 &= ~6U;
                 actor->distancePreset = 1;
@@ -41,7 +41,7 @@ void level_w3_haunted_house_camera_update(struct108 *actor) {
         if (actor->unk23E == 0x3B) {
             func_150F2994((s32)actor, 1);
             if (actor->movementMode != 0x100 && actor->zoneCommandApplied == 0) {
-                if (func_15123934(actor, 8, 0, 0, 3) != 0) {
+                if (func_15123934(actor, 8, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
                     actor->unk84 |= 0x300000;
                     actor->unk84 &= ~4U;
                     actor->distancePreset = 1;
@@ -56,7 +56,7 @@ void level_w3_haunted_house_camera_update(struct108 *actor) {
         } else {
             mode = actor->movementMode;
             if ((mode == 8 || mode == 0x80) && actor->zoneCommandApplied == 0) {
-                func_151239CC(actor, 3);
+                func_151239CC(actor, CAMERA_SLOT_TRANSPORT);
             }
             if (actor->distancePreset == 1) {
                 actor->distancePreset = 2;

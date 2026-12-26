@@ -21,7 +21,7 @@ typedef struct Game33260Object {
 } Game33260Object;
 
 void level_wmp_arena_camera_init(Game33260Object *arg0) {
-    func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, 3);
+    func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_TRANSPORT);
     arg0->field_73C = 0;
     arg0->flags |= 0x01000000;
     arg0->flags &= ~4;

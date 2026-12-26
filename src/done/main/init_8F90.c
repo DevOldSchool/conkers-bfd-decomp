@@ -3,6 +3,7 @@
 #include "../lib/ultralib/include/PR/abi.h"
 #include "globals.h"
 #include "main_audio.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/main/init_8F90.c
@@ -501,7 +502,7 @@ void func_80009BE4(void *arg0) {
     AudioBufferState *record = arg0;
 
     if ((u32)arg0 & 1) {
-        D_8003C8E0 = 0x0F000004;
+        D_8003C8E0 = ACTIVITY_AUDIO_TIMER | 4;
         func_850AD770();
         return;
     }

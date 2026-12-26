@@ -19,7 +19,7 @@ void func_150A09D0(s32 arg0) {
 
     for (index = 0; index < D_800D3094; index++) {
         switch (D_800D3098[index].kindAndShape >> 2) {
-        case 2:
+        case ZONE_KIND_SOUND:
             if (D_800D3098[index].unk_20 == 1) {
                 D_800D3098[index].unk_20 ^= 3;
             } else if (D_800D3098[index].unk_20 == 2) {
@@ -30,7 +30,7 @@ void func_150A09D0(s32 arg0) {
                 func_150A23E4((&D_800D3098[index]));
             }
             break;
-        case 7:
+        case ZONE_KIND_TUNE_CHANNEL:
             if ((D_800D3098[index].kindAndShape & 3) == 3) {
                 D_800D3098[index].unk_20 = 0;
             } else if (D_800D3098[index].unk_20 == 1) {
@@ -41,7 +41,7 @@ void func_150A09D0(s32 arg0) {
                 }
             }
             break;
-        case 4:
+        case ZONE_KIND_MINI_SHAPE:
             if (D_800D3098[index].unk_17 != 9) {
                 remaining = D_800D3098[index].unk_1C.w & 0xFF;
                 if (remaining != 0) {
@@ -61,7 +61,7 @@ void func_150A09D0(s32 arg0) {
                 }
             }
             /* fallthrough */
-        case 0:
+        case ZONE_KIND_CAMERA:
             if (D_800D3098[index].unk_17 == 12 && D_800D3098[index].disabled == 0) {
                 s32 actorIndex;
 
@@ -109,7 +109,7 @@ void func_150A0D8C(void) {
 
     for (zoneIndex = 0, offset = 0; zoneIndex < D_800D3094; zoneIndex++, offset += sizeof(struct178)) {
         zone = (struct178 *)((u8 *)D_800D3098 + offset);
-        if (zone->disabled == 0 && (zone->kindAndShape >> 2) == 6) {
+        if (zone->disabled == 0 && (zone->kindAndShape >> 2) == ZONE_KIND_REFLECTION) {
             for (actorIndex = 0; actorIndex != 25; actorIndex++) {
                 actor = D_800CC2D0 + actorIndex;
                 if (actor->interaction_state == 0) {
@@ -157,7 +157,7 @@ void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
         entry = *arg1;
         if (entry != NULL && func_150A1DA0(&actor, entry, 0) == 0) {
             entry = *arg1;
-            if ((entry->kindAndShape >> 2) != 1) {
+            if ((entry->kindAndShape >> 2) != ZONE_KIND_CHARACTER_FLAGS) {
                 continue;
             }
             switch (entry->unk_17) {
@@ -334,13 +334,13 @@ void func_150A11C4(struct127 *actor) {
         if (bits & 1) {
             if (func_150A1DA0(actor, (&D_800D3098[i]), 0) == 0) {
                 switch (D_800D3098[i].kindAndShape >> 2) {
-                case 0:
+                case ZONE_KIND_CAMERA:
                     if (camera != NULL && D_800D3098[i].unk_17 != 12) {
                         camera_push_command(camera, 1, (&D_800D3098[i]));
                         camera->zone = i;
                     }
                     break;
-                case 1:
+                case ZONE_KIND_CHARACTER_FLAGS:
                     switch (D_800D3098[i].unk_17) {
                     case 0:
                         actor->unkF8 &= ~4;
@@ -401,10 +401,10 @@ void func_150A11C4(struct127 *actor) {
                         break;
                     }
                     break;
-                case 2:
+                case ZONE_KIND_SOUND:
                     func_150A23E4((&D_800D3098[i]));
                     break;
-                case 7:
+                case ZONE_KIND_TUNE_CHANNEL:
                     if (D_800D3098[i].unk_20 == 0) {
                         if (func_1000E46C(D_800D3098[i].unk_17, 100, D_800D3098[i].unk_18.w, 0) != 0) {
                             if (func_1000E46C(D_800D3098[i].unk_17, 0, D_800D3098[i].unk_1C.w, 0) != 0) {
@@ -415,7 +415,7 @@ void func_150A11C4(struct127 *actor) {
                         D_800D3098[i].unk_20 = 1;
                     }
                     break;
-                case 14:
+                case ZONE_KIND_TUNE:
                     if (slot != 0xFF && !(prevBits & 1)) {
                         func_1000D96C(D_800D3098[i].unk_17, D_800D3098[i].unk_18.w, D_800D3098[i].unk_1C.w & 0xFF);
                         if (D_800D3098[i].unk_17) {
@@ -423,15 +423,15 @@ void func_150A11C4(struct127 *actor) {
                         }
                     }
                     break;
-                case 25:
+                case ZONE_KIND_AUDIO_CONTROL:
                     if (D_800D3098[i].unk_17 == 0) {
                         D_80041FD8 = D_800D3098[i].unk_18.w;
                     }
                     break;
-                case 4:
+                case ZONE_KIND_MINI_SHAPE:
                     func_150A24C0((&D_800D3098[i]), slot);
                     break;
-                case 8:
+                case ZONE_KIND_WARP:
                     __osPiGetAccess();
                     osPiRawReadIo(func_150A1040(0xB0000054), &word);
                     __osPiRelAccess();
@@ -449,18 +449,18 @@ void func_150A11C4(struct127 *actor) {
                         }
                     }
                     break;
-                case 11:
+                case ZONE_KIND_CONTEXT:
                     func_15080500(actor, (&D_800D3098[i]), 1, D_800D3098[i].unk_17, D_800D3098[i].unk_18.w);
                     break;
-                case 12:
+                case ZONE_KIND_EFFECT:
                     func_150A25D4((&D_800D3098[i]), actor, slot, prevBits);
                     break;
-                case 3:
+                case ZONE_KIND_NEUTRAL:
                     if (D_800D3098[i].unk_17 == 5) {
                         func_151AE06C(actor, (&D_800D3098[i]));
                     }
                     break;
-                case 13:
+                case ZONE_KIND_CUTSCENE:
                     if (slot != 0xFF && !(prevBits & 1) && D_800E0B94 == 0 && actor->health != 0 && D_800C35EA[0] == 0) {
                         if (D_800D3098[i].unk_17 == 0) {
                             D_800D3098[i].disabled = 1;
@@ -726,7 +726,7 @@ void func_150A278C(struct127 *actor) {
         index = 0;
         if (D_800D3094 != 0) {
             do {
-                if (((D_800D3098[index].kindAndShape >> 2) == 8) &&
+                if (((D_800D3098[index].kindAndShape >> 2) == ZONE_KIND_WARP) &&
                     (func_150A1DA0(actor, &D_800D3098[index], 0) == 0)) {
                     func_15172E7C(actor, D_800D3098[index].unk_17, D_800D3098[index].unk_18.w);
                 }
@@ -910,20 +910,20 @@ s32 func_150A2FA4(s32 arg0, s32 arg1) {
     }
     return 0;
 }
-s32 func_150A3058(s32 arg0, s16 arg1, s16 groundY, s16 arg3) {
+s32 func_150A3058(s32 arg0, s16 x, s16 y, s16 z) {
     u32 i;
     struct127 actor;
 
-    actor.x_position = (f32)arg1;
-    actor.old_x_position = (f32)arg1;
-    actor.y_position = (f32)groundY;
-    actor.groundY = (f32)groundY;
-    actor.old_y_position = (f32)groundY;
-    actor.z_position = (f32)arg3;
-    actor.old_z_position = (f32)arg3;
+    actor.x_position = (f32)x;
+    actor.old_x_position = (f32)x;
+    actor.y_position = (f32)y;
+    actor.groundY = (f32)y;
+    actor.old_y_position = (f32)y;
+    actor.z_position = (f32)z;
+    actor.old_z_position = (f32)z;
     for (i = 0; i < D_800D3094; i++) {
         if ((D_800D3098[i].disabled == 0) &&
-            (((s32)D_800D3098[i].kindAndShape >> 2) == 3) &&
+            (((s32)D_800D3098[i].kindAndShape >> 2) == ZONE_KIND_NEUTRAL) &&
             (arg0 == D_800D3098[i].unk_17) &&
             (func_150A1DA0(&actor, &D_800D3098[i], 0) == 0)) {
             return 1;
@@ -931,17 +931,17 @@ s32 func_150A3058(s32 arg0, s16 arg1, s16 groundY, s16 arg3) {
     }
     return 0;
 }
-struct178 *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 groundY, s32 arg4) {
+struct178 *func_150A3194(s32 arg0, s32 arg1, s32 x, s32 y, s32 z) {
     u32 i;
     struct127 actor;
 
-    actor.x_position = (f32)arg2;
-    actor.old_x_position = (f32)arg2;
-    actor.y_position = (f32)groundY;
-    actor.groundY = (f32)groundY;
-    actor.old_y_position = (f32)groundY;
-    actor.z_position = (f32)arg4;
-    actor.old_z_position = (f32)arg4;
+    actor.x_position = (f32)x;
+    actor.old_x_position = (f32)x;
+    actor.y_position = (f32)y;
+    actor.groundY = (f32)y;
+    actor.old_y_position = (f32)y;
+    actor.z_position = (f32)z;
+    actor.old_z_position = (f32)z;
     for (i = 0; i < D_800D3094; i++) {
         if ((D_800D3098[i].disabled == 0) &&
             (arg0 == ((s32)D_800D3098[i].kindAndShape >> 2)) &&
@@ -955,16 +955,16 @@ struct178 *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 groundY, s32 arg4) {
 
 s32 func_150A1DA0(struct127 *, struct178 *, s32); /* extern */
 
-s32 func_150A32B4(struct178 *zone, s32 arg1, s32 groundY, s32 arg3) {
+s32 func_150A32B4(struct178 *zone, s32 x, s32 y, s32 z) {
     struct127 actor;
 
-    actor.x_position = (f32)arg1;
-    actor.y_position = (f32)groundY;
-    actor.z_position = (f32)arg3;
-    actor.old_z_position = (f32)arg3;
-    actor.groundY = (f32)groundY;
-    actor.old_y_position = (f32)groundY;
-    actor.old_x_position = (f32)arg1;
+    actor.x_position = (f32)x;
+    actor.y_position = (f32)y;
+    actor.z_position = (f32)z;
+    actor.old_z_position = (f32)z;
+    actor.groundY = (f32)y;
+    actor.old_y_position = (f32)y;
+    actor.old_x_position = (f32)x;
     if (func_150A1DA0(&actor, zone, 0) == 0) {
         return 1;
     }

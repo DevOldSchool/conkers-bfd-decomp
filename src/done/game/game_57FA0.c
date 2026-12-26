@@ -1,6 +1,7 @@
 #include "types.h"
 #include "../lib/ultralib/include/compiler/ido/stdarg.h"
 #include "globals.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/game/game_57FA0.c
@@ -184,7 +185,7 @@ s32 func_1502B224(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         func_10004514((s32)arg0, buffer, aligned, 1);
         original = *(s32 *)buffer & 0x7FFFFFFF;
         if ((size = func_10006240(buffer, arg1, D_8003809C)) != original) {
-            D_8003C8E0 = 0x0C000036;
+            D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_DOWNLOAD_SIZE_MISMATCH;
             func_150AD770();
         }
         func_10004074(buffer);

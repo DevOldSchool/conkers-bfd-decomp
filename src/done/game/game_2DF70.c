@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/game/game_2DF70.c
@@ -1004,11 +1005,11 @@ void func_15002FB4(s32 level) {
     if ((sp38 != 0) && ((sp3C->headerSize << 8) != 0)) {
         D_800B0DF0 = sp3C->header;
         if (sp34 == 0) {
-            D_8003C8E0 = 0x0C000037;
+            D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
             func_150AD770();
         }
         if (D_800B0DF0 == 0) {
-            D_8003C8E0 = 0x0C000037;
+            D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
             func_150AD770();
         }
     }

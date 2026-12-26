@@ -717,6 +717,33 @@ typedef struct CameraBlend {
     /* 0x40 */ u16 duration;  // 1/60 s
 } CameraBlend;
 
+/*
+ * Save slots of the camera: savedMovementMode and the other 21-entry tables. The debug
+ * ROM labels the entries of two of them.
+ */
+enum {
+    CAMERA_SLOT_NORMAL = 0,
+    CAMERA_SLOT_AIM,
+    CAMERA_SLOT_ZONES,
+    CAMERA_SLOT_TRANSPORT,
+    CAMERA_SLOT_ANIMATION,
+    CAMERA_SLOT_PAUSE,
+    CAMERA_SLOT_RAIL,
+    CAMERA_SLOT_ZONE_FLAGS,
+    CAMERA_SLOT_PICKED_UP,
+    CAMERA_SLOT_DOOR,
+    CAMERA_SLOT_CUTSCENE,
+    CAMERA_SLOT_DEBUG,
+    CAMERA_SLOT_FIXED,
+    CAMERA_SLOT_SFLY,
+    CAMERA_SLOT_GUIDE_RAIL,
+    CAMERA_SLOT_BEHIND_BACK,
+    CAMERA_SLOT_BOMB,
+    CAMERA_SLOT_TASK,
+    CAMERA_SLOT_ROB_MODES,
+    CAMERA_SLOT_ON_LADDER
+};
+
 /* Camera of one view; func_15005290 allocates one per view behind D_800DBFF0. The
  * debug ROM's inspector labels some of the members: docs/evidence/names/README.md. */
 struct struct108 {
@@ -1064,6 +1091,36 @@ typedef struct {
     s32 unk3C;
     s32 unk40;
 } struct37;
+
+/* Kinds of trigger zone, kindAndShape >> 2. The debug ROM's zone inspector prints a label for each number. */
+enum {
+    ZONE_KIND_CAMERA = 0,
+    ZONE_KIND_CHARACTER_FLAGS,
+    ZONE_KIND_SOUND,
+    ZONE_KIND_NEUTRAL,
+    ZONE_KIND_MINI_SHAPE,
+    ZONE_KIND_BADDY_GROUP,
+    ZONE_KIND_REFLECTION,
+    ZONE_KIND_TUNE_CHANNEL,
+    ZONE_KIND_WARP,
+    ZONE_KIND_LIGHT_SETUP,
+    ZONE_KIND_LIGHT_CONTROL,
+    ZONE_KIND_CONTEXT,
+    ZONE_KIND_EFFECT,
+    ZONE_KIND_CUTSCENE,
+    ZONE_KIND_TUNE,
+    ZONE_KIND_LIGHT_AMBIENT_LOCAL,
+    ZONE_KIND_LIGHT_DIRECTIONAL,
+    ZONE_KIND_POINT_GLOW,
+    ZONE_KIND_FIRE,
+    ZONE_KIND_FLAK,
+    ZONE_KIND_BULLET,
+    ZONE_KIND_MISSILE,
+    ZONE_KIND_DISCO_BALL,
+    ZONE_KIND_LASER_TUBE,
+    ZONE_KIND_LIGHT_DIRECTIONAL_LOCAL,
+    ZONE_KIND_AUDIO_CONTROL
+};
 
 /* One trigger zone of the current level's zone table. The shape (kindAndShape & 3) is 0 cylinder, 1 sphere, 2 box, 3 plane. */
 typedef struct struct178 {

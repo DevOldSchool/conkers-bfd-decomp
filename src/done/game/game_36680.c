@@ -85,22 +85,22 @@ void func_15009334(u32 index) {
 
     type = D_800D3098[index].kindAndShape >> 2;
     switch (type) {
-    case 9:
-    case 10:
-    case 16:
+    case ZONE_KIND_LIGHT_SETUP:
+    case ZONE_KIND_LIGHT_CONTROL:
+    case ZONE_KIND_LIGHT_DIRECTIONAL:
         color = D_800D3098[index].unk_18.w;
         bgr[2] = color & 0xFF;
         bgr[1] = (color >> 8) & 0xFF;
         bgr[0] = (color >> 16) & 0xFF;
         D_800D3098[index].flags |= 4;
         switch (type) {
-        case 10:
+        case ZONE_KIND_LIGHT_CONTROL:
             func_1515D4D4(bgr[2], bgr[1], bgr[0], 0);
             if (D_800D3098[index].unk_20 != 0) {
                 func_1500AB5C(D_800D3098[index].unk_20);
             }
             break;
-        case 9:
+        case ZONE_KIND_LIGHT_SETUP:
             x = D_800D3098[index].x;
             y = D_800D3098[index].y;
             z = D_800D3098[index].z;
@@ -114,7 +114,7 @@ void func_15009334(u32 index) {
                 func_1500A94C(light, callback);
             }
             break;
-        case 16:
+        case ZONE_KIND_LIGHT_DIRECTIONAL:
             D_800DCD24[0] = bgr[2];
             D_800DCD24[1] = bgr[1];
             D_800DCD24[2] = bgr[0];
@@ -126,13 +126,13 @@ void func_15009334(u32 index) {
             break;
         }
         break;
-    case 15: {
+    case ZONE_KIND_LIGHT_AMBIENT_LOCAL: {
         LevelPointLink *link = func_10003C40(sizeof(LevelPointLink), 1, 0, 0);
         link->point = &D_800D3098[index];
         link->next = D_800DCD80;
         D_800DCD80 = link;
     } break;
-    case 24: {
+    case ZONE_KIND_LIGHT_DIRECTIONAL_LOCAL: {
         LevelPointLink *link = func_10003C40(sizeof(LevelPointLink), 1, 0, 0);
         link->point = &D_800D3098[index];
         link->next = D_800DCD84;

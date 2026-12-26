@@ -165,7 +165,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
     if (actor->unk73C != 0) {
         return;
     }
-    func_151239CC(actor, 0xD);
+    func_151239CC(actor, CAMERA_SLOT_SFLY);
     command = &actor->command;
     state = &actor->state;
     if (actor->mode & 0x40000) {
@@ -175,16 +175,16 @@ void func_1512E8E0(Game15BD90Actor *actor) {
         actor->pathActive = 0;
         state->unk2 = command->unk4;
         state->unk6 = 0;
-        func_151239CC(actor, 0xC);
-        func_151239CC(actor, 0xD);
-        func_151239CC(actor, 2);
-        func_151239CC(actor, 7);
+        func_151239CC(actor, CAMERA_SLOT_FIXED);
+        func_151239CC(actor, CAMERA_SLOT_SFLY);
+        func_151239CC(actor, CAMERA_SLOT_ZONES);
+        func_151239CC(actor, CAMERA_SLOT_ZONE_FLAGS);
     }
     if (command->type != 4 && actor->unk3D4->deathStage != 0 && actor->pathActive == 0) {
         state->unk6 = 1;
     }
     if (state->unk6 != 0) {
-        func_151239CC(actor, 0xC);
+        func_151239CC(actor, CAMERA_SLOT_FIXED);
     }
     if (actor->state.unk0 != 0 && state->unk6 == 0 && state->unk8 == 0) {
         state->unk4 = command->type;
@@ -242,7 +242,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     }
                 }
             }
-            if (func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, 0xC) != 0) {
+            if (func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, CAMERA_SLOT_FIXED) != 0) {
                 actor->zoneCommandApplied = 1;
                 actor->flags &= 0x7FFFFFF9;
                 actor->pathFlags = command->unk8;
@@ -320,7 +320,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             return;
         }
         if (command->type == 5) {
-            if (func_15123934(actor, 0x40, 0, 0, 0xC) != 0) {
+            if (func_15123934(actor, 0x40, 0, 0, CAMERA_SLOT_FIXED) != 0) {
                 actor->flags &= ~0xE;
                 actor->flags |= 0x200;
                 actor->unk27C = actor->position;
@@ -372,7 +372,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             if (target == NULL) {
                 return;
             }
-            if (func_15123934(actor, 0x400, 0, actor->angleOffsetPreset, 2) != 0) {
+            if (func_15123934(actor, 0x400, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES) != 0) {
                 if (command->type == 0xE) {
                     func_151254F4(actor, target - D_800CC2D0);
                 }
@@ -415,7 +415,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             return;
         }
         if (command->type == 0xF) {
-            if (func_15123934(actor, 0x800000, 0, actor->angleOffsetPreset, 2) != 0) {
+            if (func_15123934(actor, 0x800000, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES) != 0) {
                 actor->angleOffsetPreset = 0;
                 actor->flags |= 0x200;
                 actor->flags &= ~8;
@@ -424,7 +424,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             return;
         }
         if (command->type == 3) {
-            if (func_15123934(actor, 0x400, 0, actor->angleOffsetPreset, 2) != 0) {
+            if (func_15123934(actor, 0x400, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES) != 0) {
                 actor->unk628 = 0;
                 actor->flags |= 8;
                 actor->activeFacedPoint = &actor->facedPoint;
@@ -445,7 +445,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
         if (command->type == 2) {
             f32 step;
 
-            if (func_15123934(actor, 0x2000, 0, actor->angleOffsetPreset, 2) != 0) {
+            if (func_15123934(actor, 0x2000, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES) != 0) {
                 actor->targetDistance = command->unk1C;
                 actor->defaultHeight = command->unk20;
                 command->unk34 = command->unk20;
@@ -471,7 +471,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             dist = sqrtf((actor->position.x - command->unk10) * (actor->position.x - command->unk10) +
                          (actor->position.z - command->unk14) * (actor->position.z - command->unk14));
             if (actor->zoneCommandApplied == 0 || command->type == 0) {
-                if (func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, 2) != 0) {
+                if (func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES) != 0) {
                     actor->zoneCommandApplied = 1;
                     actor->targetDistance = command->unk1C;
                     actor->defaultHeight = command->unk20;
@@ -507,7 +507,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             return;
         }
         if (command->type == 0xD) {
-            func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, 2);
+            func_15123934(actor, actor->mode, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES);
             return;
         }
     }
@@ -524,7 +524,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
     }
     if (actor->mode == 0x40) {
         actor->cameraPointIndex = -1;
-        func_151239CC(actor, 0xC);
+        func_151239CC(actor, CAMERA_SLOT_FIXED);
     }
     if (actor->zoneCommandApplied == 1) {
         if (state->unk4 == 0) {
@@ -577,98 +577,98 @@ void func_1512E8E0(Game15BD90Actor *actor) {
         actor->controlYaw = actor->yaw;
         actor->pathDistance = 0;
         actor->railMagnitudeY = 0;
-        func_151239CC(actor, 1);
-        func_151239CC(actor, 0xC);
-        func_151239CC(actor, 0xD);
-        func_151239CC(actor, 2);
-        func_151239CC(actor, 7);
+        func_151239CC(actor, CAMERA_SLOT_AIM);
+        func_151239CC(actor, CAMERA_SLOT_FIXED);
+        func_151239CC(actor, CAMERA_SLOT_SFLY);
+        func_151239CC(actor, CAMERA_SLOT_ZONES);
+        func_151239CC(actor, CAMERA_SLOT_ZONE_FLAGS);
     }
 }
 
 void func_1512FE00(Game15BD90Actor *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
-        func_15123934(arg0, arg0->mode, 0, 0, 7);
+        func_15123934(arg0, arg0->mode, 0, 0, CAMERA_SLOT_ZONE_FLAGS);
         break;
     case 2:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags &= ~8;
         break;
     case 3:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x10000000;
         break;
     case 8:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x80;
         break;
     case 9:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags &= ~8;
         arg0->flags |= 0x80;
         break;
     case 11:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x4000;
         break;
     case 12:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x8000;
         break;
     case 13:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x20000;
         break;
     case 16:
-        func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         break;
     case 14:
-        func_15123934(arg0, 2, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, 2, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         break;
     case 18:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x100000;
         break;
     case 19:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x400000;
         break;
     case 21:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->targetVerticalOffset = 0.0f;
         break;
     case 22:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x800;
         arg0->targetVerticalOffset = -30.0f;
         break;
     case 25:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x40;
         break;
     case 23:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x01000000;
         break;
     case 24:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x80000000;
         break;
     case 26:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x10;
         break;
     case 27:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x20;
         break;
     case 28:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x10;
         arg0->flags &= ~8;
         break;
     case 29:
-        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, 7);
+        func_15123934(arg0, arg0->mode, 0, arg0->angleOffsetPreset, CAMERA_SLOT_ZONE_FLAGS);
         arg0->flags |= 0x01000010;
         arg0->flags &= ~8;
         break;
