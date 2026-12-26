@@ -30,8 +30,7 @@ never falls back to the host.
 1. For local work, install Docker and run `./conker doctor`.
 2. Supply your own reviewed US ROM at `roms/baserom.us.z64`, then run
    `./conker setup --us roms/baserom.us.z64`. Setup checks `config/roms.json`.
-3. Follow [bootstrap](docs/bootstrap.md) to establish the raw baseline. Fresh or
-   reset cloud executors use [cloud setup and recovery](docs/cloud-matching.md).
+3. Follow [bootstrap](docs/bootstrap.md) to establish the raw baseline.
 
 US is the active target; EU/PAL does not gate progress. Read [LEGAL.md](LEGAL.md)
 for provenance requirements. ROMs, extracted assets and build outputs stay ignored.

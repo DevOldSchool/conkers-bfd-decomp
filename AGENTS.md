@@ -5,7 +5,7 @@ Every tracked US function and data byte matches the ROM. The work now is to name
 type and document the source, and to clear exceptions, without changing a byte.
 Read [CONTRIBUTING.md](CONTRIBUTING.md) once per task for source-edit rules and
 acceptance requirements. Read the [workflow reference](docs/decompilation-workflow.md)
-only as needed. Fresh/reset cloud executors first follow [cloud recovery](docs/cloud-matching.md).
+only as needed.
 
 ## Changing matched code
 

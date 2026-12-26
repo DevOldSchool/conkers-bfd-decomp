@@ -1,8 +1,7 @@
 # Clean-room bootstrap
 
 This guide covers owned-ROM setup and the independently derived raw-assembly
-baseline. Start with [contributor setup and scope](../CONTRIBUTING.md#setup);
-fresh or reset cloud executors also need [cloud setup and recovery](cloud-matching.md).
+baseline. Start with [contributor setup and scope](../CONTRIBUTING.md#setup).
 
 ## Local ROM setup
 

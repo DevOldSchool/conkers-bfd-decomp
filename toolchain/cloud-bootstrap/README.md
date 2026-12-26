@@ -1,8 +1,5 @@
 # Source-only cloud toolchain bootstrap
 
-Use [the cloud setup guide](../../docs/cloud-matching.md) for setup,
-private ROM handling, parallel ownership, verification and recovery.
-
 This directory contains the nonsecret source of the September 2026 recovered
 Conker toolchain adapter. Copy this directory to a writable directory outside
 all checkouts before running `bootstrap.py`. It contains no executable compiler,
