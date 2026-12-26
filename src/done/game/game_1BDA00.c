@@ -24,9 +24,9 @@ void func_15190550(CharacterFireEffect *arg0, void *arg1, u8 arg2) {
 s32 func_1505D024(void *, s32, u16, s32);
 
 s32 func_151905BC(CharacterFireEffect *arg0) {
-    s32 temp_v0;
+    s32 period;
     CharacterFireDamage *temp_s0;
-    struct126 *temp_v0_2;
+    struct126 *extension;
 
     temp_s0 = (CharacterFireDamage *)(arg0 + 1);
     ((CharacterFireDamage *)(arg0 + 1))->elapsed += D_800BE9E4;
@@ -36,12 +36,12 @@ s32 func_151905BC(CharacterFireEffect *arg0) {
                           ((s32)((u8 *)temp_s0->source -
                                  (u8 *)D_800CC2D0)) /
                               812);
-            temp_v0 = temp_s0->period;
-        } while ((temp_s0->elapsed -= temp_v0) >= temp_v0);
+            period = temp_s0->period;
+        } while ((temp_s0->elapsed -= period) >= period);
     }
-    temp_v0_2 = arg0->list.actor->extension;
-    if ((temp_v0_2 != 0) && (temp_v0_2->computerControlled == 0)) {
-        temp_v0_2->unk_46 = 0x3E8;
+    extension = arg0->list.actor->extension;
+    if ((extension != 0) && (extension->computerControlled == 0)) {
+        extension->unk_46 = 0x3E8;
     }
     return 1;
 }
@@ -49,6 +49,6 @@ void func_151906C4(CharacterFireEffect *arg0) {
     struct126 *leaf = arg0->list.actor->extension;
 
     if (leaf) {
-        leaf->unk_1AC = 0;
+        leaf->onFire = 0;
     }
 }

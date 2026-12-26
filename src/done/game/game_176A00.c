@@ -20,8 +20,8 @@ typedef struct Game176A00Emitter {
     s16 life;
     u8 color[4];
     u16 mode;
-    u8 field44;
-    u8 field45;
+    u8 alpha;
+    u8 intensity;
     u8 kindArg;
     u8 layerArg;
     s32 size;
@@ -34,23 +34,23 @@ typedef struct Game176A00Emitter {
 } Game176A00Emitter;
 
 typedef struct Game176A00Packet {
-    s8 kind;
+    s8 texture;
     u8 pad1;
-    s16 flags;
+    s16 modes;
     s16 life;
     u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     f32 range[2];
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 pad46[2];
-    s32 region;
+    s32 visibility;
     u8 pad4C[0xC];
 } Game176A00Packet;
 
@@ -79,46 +79,46 @@ void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
+void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 group) {
     BeamEffect *result;
     Game176A00Packet packet;
     Game176A00Motion motion;
     s32 flip;
 
-    packet.mode = arg0->mode | 0x40000000;
+    packet.flags = arg0->mode | 0x40000000;
     packet.position = arg0->position;
     if (arg2) {
-        packet.mode |= 0x01000000;
+        packet.flags |= 0x01000000;
         func_1510F800(0);
-        packet.region = func_1510FD20(packet.position.x, packet.position.z);
+        packet.visibility = func_1510FD20(packet.position.x, packet.position.z);
     } else {
-        packet.mode &= ~0x01000000;
-        packet.region = 0;
+        packet.flags &= ~0x01000000;
+        packet.visibility = 0;
     }
     switch (arg3) {
     case 1:
-        packet.kind = 0x13;
+        packet.texture = 0x13;
         break;
     case 2:
-        packet.kind = 0x71;
+        packet.texture = 0x71;
         break;
     case 0:
     default:
         if (func_150ADA20() & 1) {
-            packet.kind = 0x13;
+            packet.texture = 0x13;
         } else {
-            packet.kind = 0x14;
+            packet.texture = 0x14;
         }
         break;
     }
-    packet.flags = 0x301;
+    packet.modes = 0x301;
     packet.life = arg0->life;
     packet.color[0] = arg0->color[0];
     packet.color[1] = arg0->color[1];
     packet.color[2] = arg0->color[2];
     packet.color[3] = arg0->color[3];
-    packet.field44 = arg0->field44;
-    packet.field45 = arg0->field45;
+    packet.alpha = arg0->alpha;
+    packet.intensity = arg0->intensity;
     packet.direction.x = 0.0f;
     packet.direction.y = 0.0f;
     packet.direction.z = 0.0f;
@@ -146,8 +146,8 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     motion.factorC = 0.231f;
     motion.field40 = arg0->field40;
     motion.factor44 = arg0->field44f;
-    packet.field8 = 0;
-    packet.fieldC = (motion.maxC + motion.minC) >> 1;
+    packet.frame = 0;
+    packet.frameSpeed = (motion.maxC + motion.minC) >> 1;
     packet.range[0] = 0.0f;
     packet.range[1] = 0.0f;
     motion.effect = arg0->effect;
@@ -158,7 +158,7 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         flip = 0;
     }
     result = func_1513D524(&packet, arg0->kindArg, 0xE, arg0->layerArg, arg1, flip | 2,
-                           arg0->size + 0x50, arg4, arg5);
+                           arg0->size + 0x50, arg4, group);
     if (result != NULL) {
         func_10022EC0((u8 *)(result + 1), &motion, 0x50);
     }
@@ -246,15 +246,15 @@ s32 func_15149BF4(BeamEffect *arg0) {
 }
 
 s32 func_15149C58(BeamEffect *arg0) {
-    f32 temp_fa0;
-    f32 temp_fv0;
+    f32 height;
+    f32 width;
     f32 temp_fv1;
 
-    temp_fv0 = arg0->width;
+    width = arg0->width;
     temp_fv1 = ((Game176A00Motion *)(arg0 + 1))->field40;
-    temp_fa0 = arg0->height;
-    arg0->width = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    arg0->height = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    height = arg0->height;
+    arg0->width = (f32) (width - (width * temp_fv1));
+    arg0->height = (f32) (height - (height * temp_fv1));
     arg0->unk_4C.y += arg0->unk_4C.x * D_800BE9A4;
     arg0->position.y += arg0->unk_4C.y * D_800BE9A4;
     if (((Game176A00Motion *)(arg0 + 1))->field4C < arg0->position.y) {

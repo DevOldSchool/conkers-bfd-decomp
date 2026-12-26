@@ -24,19 +24,19 @@ u8 func_151D8E20(void);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, void *, u8);
 void func_151DBE80(u8, f32, f32, s16, void *, void *, u8, u8, u8, s32);
 
-void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *arg1,
-                   s32 arg2, s32 arg3, s32 arg4) {
+void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *surface,
+                   s32 arg2, s32 arg3, s32 group) {
     const Game1D92F0Selection *selection;
     u8 kind;
 
     kind = func_151D8E20();
-    if (arg1 != 0) {
+    if (surface != 0) {
         selection = &D_800A9020[arg2];
         if (selection->first != -1) {
             Game1D92F0Payload firstPayload;
 
-            firstPayload.surface = arg1;
-            firstPayload.allocatorArg = arg4;
+            firstPayload.surface = surface;
+            firstPayload.allocatorArg = group;
             firstPayload.kind = kind;
             {
                 const Game1D92F0Range *first = &D_800A9040[selection->first];
@@ -49,8 +49,8 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *arg1,
         if (selection->second != -1) {
             Game1D92F0Payload secondPayload;
 
-            secondPayload.surface = arg1;
-            secondPayload.allocatorArg = arg4;
+            secondPayload.surface = surface;
+            secondPayload.allocatorArg = group;
             secondPayload.kind = kind;
             {
                 const Game1D92F0Range *second = &D_800A9158[selection->second];
@@ -60,11 +60,11 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *arg1,
                              0xC, arg2, 0.0f, &secondPayload, ((u8 *)&arg3)[3]);
             }
         }
-        if ((selection->third != -1) && (arg1->flags & 1)) {
+        if ((selection->third != -1) && (surface->flags & 1)) {
             const Game1D92F0Impact *impact = &D_800A925C[selection->third];
 
             func_151DBE80(kind, impact->scale, impact->magnitude, impact->duration,
-                         arg0, arg1->normal, 0x96, 0, ((u8 *)&arg3)[3], arg4);
+                         arg0, surface->normal, 0x96, 0, ((u8 *)&arg3)[3], group);
         }
     }
 }
@@ -90,7 +90,7 @@ typedef struct {
 
 f32 func_150ADA68(void);
 
-s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, Game1D92F0Payload *arg13,
                    s32 arg14) {
@@ -128,8 +128,8 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
         flags.endCallback = 9;
         spawn.active = 1;
         spawn.enabled = 1;
-        spawn.position.y = arg3;
-        motion.height = arg3;
+        spawn.position.y = y;
+        motion.height = y;
         spawn.position.x = arg2;
         spawn.position.z = arg4;
         motion.mode = D_800AB3F4[arg13->kind];

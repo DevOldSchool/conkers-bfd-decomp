@@ -56,35 +56,35 @@ typedef struct Game1BF090Payload {
 void func_1504715C(void *, void *);
 void *func_10022EC0(void *, const void *, u32);
 
-s32 func_15191BE0(struct127 *arg0, Vec3i *arg1, u8 arg2,
-                  f32 arg3, f32 arg4, s16 arg5, f32 arg6, f32 arg7,
-                  s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 arg12,
-                  f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 arg17) {
+s32 func_15191BE0(struct127 *owner, Vec3i *arg1, u8 arg2,
+                  f32 start, f32 end, s16 arg5, f32 scaleX, f32 scaleY,
+                  s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 scaleZ,
+                  f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 group) {
     TimedEffect *effect;
     Game1BF090Payload payload;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
-    payload.owner = arg0;
-    payload.mode = arg0->unique_id;
+    payload.owner = owner;
+    payload.mode = owner->unique_id;
     payload.origin = *arg1;
     payload.radius = arg2 << 6;
     payload.zero = 0.0f;
-    payload.start = arg3;
-    payload.end = arg4;
-    func_1504715C(payload.scratch, arg0);
-    payload.scaleX = arg6;
-    payload.scaleY = arg7;
+    payload.start = start;
+    payload.end = end;
+    func_1504715C(payload.scratch, owner);
+    payload.scaleX = scaleX;
+    payload.scaleY = scaleY;
     payload.field50 = arg8;
     payload.field52 = arg9;
     payload.field54 = arg10;
     payload.field55 = arg11;
-    payload.scaleZ = arg12;
+    payload.scaleZ = scaleZ;
     payload.field5C = arg13;
     payload.field60 = arg14;
     payload.field64 = arg15;
-    effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, arg17);
+    effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, group);
     if (effect != 0) {
         func_10022EC0(effect + 1, &payload, 0x68);
     }
@@ -155,23 +155,23 @@ void func_15191D54(u8 *arg0) {
 }
 
 typedef struct Game1BF090Spawn {
-    s32 header;
-    s32 owner;
-    s16 type, lifetime;
-    s32 fieldC, field10;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes, lifetime;
+    s32 frame, frameSpeed;
     u8 color[4];
-    u8 field18, field19, field1A, mode, group, kind;
-    s16 field1E, field20, count;
-    f32 scale, scaleX, scaleY;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, count;
+    f32 scale, halfWidth, halfHeight;
     Vec3i position;
-    f32 rotation[3];
+    f32 offset[3];
     Vec3i direction;
-    f32 speed;
+    f32 gravity;
     s32 flags;
     u8 pad5C[4];
-    u8 channel0, channel1, channel2;
-    s8 channel3, channel4;
-    u8 channel5;
+    u8 channel0, channel1, updateCallback;
+    s8 expiredCallback, drawCallback;
+    u8 callbackSet;
     u8 pad66[0xA];
 } Game1BF090Spawn;
 
@@ -201,26 +201,26 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     s32 second;
     s32 first;
 
-    spawn.type = 0x4401;
-    spawn.header = 0x200005;
-    spawn.owner = 0;
-    spawn.fieldC = 0;
-    spawn.field10 = 0;
+    spawn.modes = 0x4401;
+    spawn.geometrySet = 0x200005;
+    spawn.geometryClear = 0;
+    spawn.frame = 0;
+    spawn.frameSpeed = 0;
     spawn.color[0] = 0;
     spawn.color[1] = 0;
     spawn.color[2] = 0;
     spawn.color[3] = 0xFF;
-    spawn.field18 = 0;
-    spawn.field19 = 0;
-    spawn.field1A = 0;
-    spawn.mode = ((u8 *)&mode)[3];
-    spawn.group = ((u8 *)&group)[3];
+    spawn.red2 = 0;
+    spawn.green2 = 0;
+    spawn.blue2 = 0;
+    spawn.alpha = ((u8 *)&mode)[3];
+    spawn.intensity = ((u8 *)&group)[3];
     spawn.position = *position;
-    spawn.rotation[0] = 0.0f;
-    spawn.rotation[1] = 0.0f;
-    spawn.rotation[2] = 0.0f;
+    spawn.offset[0] = 0.0f;
+    spawn.offset[1] = 0.0f;
+    spawn.offset[2] = 0.0f;
     spawn.direction = *direction;
-    spawn.speed = speed;
+    spawn.gravity = speed;
     spawn.count = 1;
     spawn.scale = 1.0f;
     if (func_150ADA20() & 1) {
@@ -235,19 +235,19 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     }
     spawn.flags = second | 0xC207 | first | 0x10000;
     spawn.lifetime = (s16)lifetime + 0x12;
-    spawn.field1E = 0x12;
-    spawn.field20 = 0xE;
+    spawn.fadeTime = 0x12;
+    spawn.fadeRate = 0xE;
     spawn.channel0 = 6;
     spawn.channel1 = 8;
-    spawn.channel2 = 0xF;
-    spawn.channel3 = -1;
-    spawn.channel4 = -1;
-    spawn.channel5 = 3;
+    spawn.updateCallback = 0xF;
+    spawn.expiredCallback = -1;
+    spawn.drawCallback = -1;
+    spawn.callbackSet = 3;
     fragment.random[0] = func_150ADA20() & 0xFF;
     fragment.random[1] = func_150ADA20() & 0xFF;
-    spawn.kind = D_8008FCD0[((u8 *)&kind)[3]]();
-    spawn.scaleY = scale;
-    spawn.scaleX = scale;
+    spawn.texture = D_8008FCD0[((u8 *)&kind)[3]]();
+    spawn.halfHeight = scale;
+    spawn.halfWidth = scale;
     fragment.scale = scale;
     fragment.random[2] = func_150ADA20() % 6U + 5;
     fragment.random[3] = func_150ADA20() % 6U + 5;
@@ -369,17 +369,17 @@ s32 func_15191BE0(struct127 *, Vec3i *, u8, f32, f32, s16,
                   f32, f32, s16, s16, u8, u8, f32, f32, f32,
                   u8, u8, s32);
 
-s32 func_151925C4(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+s32 func_151925C4(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
     s32 kind;
     s32 result;
     u8 mode;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
     kind = -1;
     result = 0;
-    switch (arg0->id) {
+    switch (owner->id) {
     case 0:
     case 1:
     case 2:
@@ -398,14 +398,14 @@ s32 func_151925C4(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         break;
     }
     if (kind != -1) {
-        result = func_15191BE0(arg0, (Vec3i *)&D_800A8030[kind],
+        result = func_15191BE0(owner, (Vec3i *)&D_800A8030[kind],
                                D_800A8060[kind], D_800A8064[kind],
                                D_800A8074[kind], arg1,
                                D_800A8084[kind], D_800A8094[kind],
                                D_800A80A4[kind], D_800A80AC[kind],
                                0x64, 0x9B, D_800A80B4[kind],
                                D_800A80C4[kind], D_800A80D4[kind],
-                               D_800A80E4[kind], arg2, arg3);
+                               D_800A80E4[kind], arg2, group);
     }
     return result;
 }

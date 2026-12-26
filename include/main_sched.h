@@ -26,7 +26,7 @@ extern u8 D_8002AAE4;
 extern u8 D_8002AC5C;
 /* 0x230 bytes each in the ROM, as the note in globals.h says: do not use sizeof or fp2 to fp30. */
 extern OSThread D_80031AE0;
-extern OSThread D_80035910;
+extern OSThread piThread;
 extern OSMesgQueue D_8003B1E8;
 extern OSMesgQueue D_8003B200;
 extern OSMesgQueue D_8003B218;

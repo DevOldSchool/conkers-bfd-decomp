@@ -8,6 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_audio_driver_sequence_boundaries.md
  */
 
+/* The debug ROM's tune listing labels jumpSync, jumpPoint and tuneOffChannels:
+ * docs/evidence/names/README.md. */
 typedef struct SequenceRecordState {
     s32 index;
     s32 id;
@@ -19,13 +21,13 @@ typedef struct SequenceRecordState {
     u8 pad16[2];
     s32 startMask;
     s32 fadeMask;
-    s32 field20;
-    s32 field24;
+    s32 jumpSync;
+    s32 jumpPoint;
     s32 volumeOverride;
     s32 target;
     s32 current;
     s32 callbackState;
-    s32 flags38;
+    s32 tuneOffChannels;
     u8 pad3C[0x10];
     u16 current4C;
     u16 value;
@@ -288,33 +290,33 @@ SequenceVolumeEntry D_8002B074[150] = {
  * its eight kinds sets; every record starts with pointers to these two. */
 s32 D_8002B9D4[8] = { 1, 0, 0, 0, 0, 0, 0, 0 };
 u16 D_8002B9F4[8] = { 1, 3, 4, 8, 16, 32, 0, 0 };
-extern SequenceRecordState D_800419A8[];
-void func_800226F0(void *, s32);
+extern SequenceRecordState gSoundTunes[];
+void bzero(void *, s32);
 
 SequenceRecordState *func_8000B2F4(s32 arg0) {
     s32 index;
 
     index = 0;
     for (;;) {
-        if (D_800419A8[index].id == -1) {
-            func_800226F0(&D_800419A8[index], 0x64);
-            D_800419A8[index].index = -1;
+        if (gSoundTunes[index].id == -1) {
+            bzero(&gSoundTunes[index], 0x64);
+            gSoundTunes[index].index = -1;
             if (arg0 < 0x96) {
-                D_800419A8[index].target = D_8002B074[arg0].volume;
+                gSoundTunes[index].target = D_8002B074[arg0].volume;
             } else {
-                D_800419A8[index].target = 0x6590;
+                gSoundTunes[index].target = 0x6590;
             }
-            D_800419A8[index].current = D_800419A8[index].target;
-            D_800419A8[index].value = D_800419A8[index].current4C = D_800419A8[index].current52 =
-                D_800419A8[index].target54 = D_800419A8[index].current58 = D_800419A8[index].target5A = 0x8000;
-            D_800419A8[index].id = arg0;
-            D_800419A8[index].field8 = D_8002B9D4;
-            D_800419A8[index].fieldC = D_8002B9F4;
-            D_800419A8[index].owner = &D_800419A8[index];
-            return &D_800419A8[index];
+            gSoundTunes[index].current = gSoundTunes[index].target;
+            gSoundTunes[index].value = gSoundTunes[index].current4C = gSoundTunes[index].current52 =
+                gSoundTunes[index].target54 = gSoundTunes[index].current58 = gSoundTunes[index].target5A = 0x8000;
+            gSoundTunes[index].id = arg0;
+            gSoundTunes[index].field8 = D_8002B9D4;
+            gSoundTunes[index].fieldC = D_8002B9F4;
+            gSoundTunes[index].owner = &gSoundTunes[index];
+            return &gSoundTunes[index];
         }
         index++;
-        if ((SequenceRecordState *)D_80041E58 == &D_800419A8[index]) {
+        if ((SequenceRecordState *)D_80041E58 == &gSoundTunes[index]) {
             return 0;
         }
     }
@@ -374,8 +376,8 @@ s32 func_8000B548(s32 (*arg0)[]) {
 
     count = 0;
     for (index = 0; index < 12; index++) {
-        if (D_800419A8[index].id != -1 && D_800419A8[index].index != -1 && count < 3) {
-            (*arg0)[0] = D_800419A8[index].id;
+        if (gSoundTunes[index].id != -1 && gSoundTunes[index].index != -1 && count < 3) {
+            (*arg0)[0] = gSoundTunes[index].id;
             arg0 = (s32 (*)[])(*arg0 + 1);
             count++;
         }
@@ -401,9 +403,9 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (D_80041F04 & 1) {
         if (arg0 == 0) {
             func_800088F0(((u8 *)&arg1)[3], 0x8000, 1);
-            if (D_800BE9F0 == 1 || D_800BE9F0 == 0xC) {
+            if (D_800BE9F0 == LEVEL_W1_BARN_INSIDE || D_800BE9F0 == LEVEL_W1_BARN_OUTSIDE) {
                 func_80008790(((u8 *)&arg1)[3], 0x7000, 0, 0);
-            } else if (D_800BE9F0 != 7) {
+            } else if (D_800BE9F0 != LEVEL_W1_DOG_FISH) {
                 func_80008790(((u8 *)&arg1)[3], 0xCA, 0, 0);
             }
             func_800085B8(((u8 *)&arg1)[3], 0xF, 1);
@@ -411,15 +413,15 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0 = 1;
     } else if (arg0 != 0) {
         func_800088F0(((u8 *)&arg1)[3], 0x8000, 0);
-        if (D_800BE9F0 == 1 || D_800BE9F0 == 0xC) {
+        if (D_800BE9F0 == LEVEL_W1_BARN_INSIDE || D_800BE9F0 == LEVEL_W1_BARN_OUTSIDE) {
             func_80008790(((u8 *)&arg1)[3], 0x7000, 0xFF, 0);
-        } else if (D_800BE9F0 != 7) {
+        } else if (D_800BE9F0 != LEVEL_W1_DOG_FISH) {
             func_80008790(((u8 *)&arg1)[3], 0xCA, 0xFF, 0);
         }
         func_800085B8(((u8 *)&arg1)[3], 0xF, 0);
         arg0 = 0;
     }
-    if (D_800BE9F0 == 0x27) {
+    if (D_800BE9F0 == LEVEL_W1_BEE_CAVERN) {
         func_80011FA0(4);
         if (bit2 == 0) {
             bit2 = 2;
@@ -454,7 +456,7 @@ void func_8000DF68(s32, s32, s32);
 s32 func_8000B8B8(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 volume;
 
-    if (D_800BE9F0 == 4) {
+    if (D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
         if ((arg0 & 1) && D_80041F0C == 0) {
             func_8000E46C(0x13, 0, 0x1000, 0);
             arg0 &= ~1;
@@ -563,7 +565,7 @@ s32 func_8000BCBC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         func_80008790(((u8 *)&arg1)[3], 3, 0x10, 0);
         func_8000886C(((u8 *)&arg1)[3], 4, 0);
         arg0 = 1;
-    } else if (D_800BE9F0 == 0x13) {
+    } else if (D_800BE9F0 == LEVEL_W2_HARBOUR) {
         arg2 -= 24.0f;
         arg4 -= 3015.0f;
         distance = arg2 * arg2 + arg4 * arg4;
@@ -624,7 +626,7 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0 = 0x80;
         initialized = 1;
     }
-    if (D_800BE9F0 != 0x1D) {
+    if (D_800BE9F0 != LEVEL_FRONTEND) {
         func_80008F24(((u8 *)&arg1)[3]);
         return arg0;
     }
@@ -725,7 +727,7 @@ s32 func_8000C350(s32 arg0, u8 arg1, s32 arg2, s32 arg3) {
         return arg0;
     }
     id = arg0 & 0x7F;
-    if (D_800BE9F0 != 0x1D) {
+    if (D_800BE9F0 != LEVEL_FRONTEND) {
         func_80008F24(arg1);
     } else if (id != D_80041F08) {
         switch (D_80041F08) {
@@ -827,7 +829,7 @@ s32 func_8000C7E8(s32 arg0, s32 arg1, f32 arg2, s32 arg3, f32 arg4) {
     f32 distance;
     f32 value;
 
-    if (D_800BE9F0 == 0x31) {
+    if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
         if (arg0 != 2) {
             if (func_8000B1B0(9) == 0) {
                 func_8000E704(0x3E, 0, 0xFFFF);
@@ -871,7 +873,7 @@ s32 func_8000C934(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     } else {
         maximum = 0x2EE0;
     }
-    if (D_800BE9F0 == 0x37 && flag == 0) {
+    if (D_800BE9F0 == LEVEL_W1_U_BEND && flag == 0) {
         func_800114D0(0x898, 0x42A, -0x640, maximum,
                       0xBB8, 0x5DC, 0, result.output, 0);
         result.value = result.output[0];
@@ -889,7 +891,7 @@ s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_8000CA18(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 value;
 
-    if (D_800BE9F0 == 0x37) {
+    if (D_800BE9F0 == LEVEL_W1_U_BEND) {
         if (D_800DBFF0->unk5F0 & 1) {
             value = 0;
         } else {
@@ -914,7 +916,7 @@ s32 func_8000CAE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     bit2 = arg0 & 2;
     arg0 &= 1;
-    if (D_800BE9F0 == 0x42) {
+    if (D_800BE9F0 == LEVEL_W1_BRONTO_THROAT) {
         func_80011FA0(4);
         if (arg0 == 0) {
             arg0 = 1;
@@ -960,7 +962,7 @@ void func_8000CBF0(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-void func_80008988(u8, s32, s32);
+void sequence_set_channel_mask(u8, s32, s32);
 void func_80008EE0(u8, s32);
 
 void func_8000CC54(s32 arg0) {
@@ -974,9 +976,9 @@ void func_8000CC54(s32 arg0) {
                  * record->target >> 15;
         if (value != record->current) {
             if (record->current == 0) {
-                func_80008988((u8)arg0, record->flags38 ^ 0xFFFF, 1);
+                sequence_set_channel_mask((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 1);
             } else if (value == 0) {
-                func_80008988((u8)arg0, record->flags38 ^ 0xFFFF, 0);
+                sequence_set_channel_mask((u8)arg0, record->tuneOffChannels ^ 0xFFFF, 0);
             }
             record->current = value;
             func_80008EE0((u8)arg0, value);
@@ -1045,7 +1047,7 @@ void func_8000CEAC(s32 arg0) {
         modes = D_800417B0[arg0]->field8;
         masks = D_800417B0[arg0]->fieldC;
         D_800418AC[arg0] = 0;
-        while (func_80023440((OSMesgQueue *)(D_80041E58 + arg0 * 0x18), &message, 0) == 0) {
+        while (osRecvMesg((OSMesgQueue *)(D_80041E58 + arg0 * 0x18), &message, 0) == 0) {
             index = (s32)message & 7;
             if ((s32)message & 0x10) {
                 if (index < 2) {
@@ -1144,9 +1146,9 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     slot = (SequenceRecordState **)&(*(u8 (*)[])D_800417B0)[offset];
     record = *slot;
     if (record != 0) {
-        if (record->field24 != 0 &&
-            func_8000CDA0((u8)record->field20, record->owner)) {
-            func_80008C6C(((u8 *)&channel)[3], (u8)((*slot)->field24 - 1));
+        if (record->jumpPoint != 0 &&
+            func_8000CDA0((u8)record->jumpSync, record->owner)) {
+            func_80008C6C(((u8 *)&channel)[3], (u8)((*slot)->jumpPoint - 1));
             record = *slot;
             if (((u32)record->volumeOverride) != 0) {
                 record->current = ((u32)record->volumeOverride);
@@ -1156,8 +1158,8 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
             record->current4C = 0x7FFF;
             (*slot)->value = 0x7FFF;
             func_8000CC54((s32)((u32 *)&arg0)[0]);
-            (*slot)->field24 = 0;
-            (*slot)->field20 = 0;
+            (*slot)->jumpPoint = 0;
+            (*slot)->jumpSync = 0;
         }
         record = *slot;
         if (status == 0) {
@@ -1190,16 +1192,16 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
                                 func_80008C04(((u8 *)&channel)[3], D_8002B074[record->id].markerCount, 0x64);
                                 record = *slot;
                             }
-                            if (record->field24 != 0) {
-                                func_80008C6C(((u8 *)&channel)[3], (u8)(record->field24 - 1));
-                                (*slot)->field24 = 0;
+                            if (record->jumpPoint != 0) {
+                                func_80008C6C(((u8 *)&channel)[3], (u8)(record->jumpPoint - 1));
+                                (*slot)->jumpPoint = 0;
                                 record = *slot;
                             }
                             record->current = 0;
                             func_8000CC54((s32)((u32 *)&arg0)[0]);
                             func_800084D8(((u8 *)&channel)[3]);
-                            if ((*slot)->flags38 != 0) {
-                                func_800088F0(((u8 *)&channel)[3], (*slot)->flags38, 0);
+                            if ((*slot)->tuneOffChannels != 0) {
+                                func_800088F0(((u8 *)&channel)[3], (*slot)->tuneOffChannels, 0);
                             }
                             i = 0;
                             do {
@@ -1453,7 +1455,7 @@ fallback_lookup:
         outgoing = func_8000B1FC(arg1);
         if (outgoing != 0) {
             if (arg0 != 0) {
-                func_800226F0(outgoing, 0x64);
+                bzero(outgoing, 0x64);
                 outgoing->index = -1;
                 if (arg0 < 0x96) {
                     outgoing->target = D_8002B074[arg0].volume;
@@ -1530,16 +1532,16 @@ void func_8000DEC4(void) {
     s32 index;
 
     for (index = 0; index < 12; index++) {
-        if (D_800419A8[index].index == -1) {
-            if (D_800419A8[index].id != -1) {
-                D_800419A8[index].id = -1;
+        if (gSoundTunes[index].index == -1) {
+            if (gSoundTunes[index].id != -1) {
+                gSoundTunes[index].id = -1;
             }
-        } else if (func_8000853C(D_800419A8[index].index) == 0) {
-            D_800417B0[D_800419A8[index].index] = 0;
-            D_800419A8[index].index = -1;
-            D_800419A8[index].id = -1;
+        } else if (func_8000853C(gSoundTunes[index].index) == 0) {
+            D_800417B0[gSoundTunes[index].index] = 0;
+            gSoundTunes[index].index = -1;
+            gSoundTunes[index].id = -1;
         }
-        D_800419A8[index].state = 0;
+        gSoundTunes[index].state = 0;
     }
 }
 void *func_8000B1FC(s32);
@@ -1631,38 +1633,38 @@ void func_8000E17C(void) {
 
     index = 0;
     do {
-        id = D_800419A8[index].id;
+        id = gSoundTunes[index].id;
         if (id > 0) {
-            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && D_800419A8[index].index == -1) {
-                D_800419A8[index].id = -1;
+            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && gSoundTunes[index].index == -1) {
+                gSoundTunes[index].id = -1;
             }
         }
         index++;
     } while (index < 12);
     index = 0;
     do {
-        if (D_800419A8[index].id > 0) {
-            related = D_800419A8[index].state;
+        if (gSoundTunes[index].id > 0) {
+            related = gSoundTunes[index].state;
             if (related != 0 && related->id == -1) {
-                D_800419A8[index].state = 0;
+                gSoundTunes[index].state = 0;
             }
-            related = D_800419A8[index].owner;
+            related = gSoundTunes[index].owner;
             if (related != 0 && related->id == -1) {
-                D_800419A8[index].owner = 0;
+                gSoundTunes[index].owner = 0;
             }
         }
         index++;
     } while (index < 12);
     index = 0;
     do {
-        id = D_800419A8[index].id;
+        id = gSoundTunes[index].id;
         if (id > 0) {
-            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && D_800419A8[index].index != -1) {
+            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && gSoundTunes[index].index != -1) {
                 func_8000DE1C(id, 4);
             }
         }
         index++;
-    } while ((SequenceRecordState *)D_80041E58 != &D_800419A8[index]);
+    } while ((SequenceRecordState *)D_80041E58 != &gSoundTunes[index]);
 }
 
 void func_8000E2F4(s32 arg0) {
@@ -1688,53 +1690,53 @@ void func_8000E2F4(s32 arg0) {
     }
     D_80041F00 = arg0;
 }
-void func_8000E40C(s32 arg0, s32 arg1) {
+void func_8000E40C(s32 arg0, s32 volume) {
     SequenceRecordState *record;
 
-    if (arg1 >= 0x8000) {
-        arg1 = 0x7FFF;
-    } else if (arg1 < 0) {
-        arg1 = 0;
+    if (volume >= 0x8000) {
+        volume = 0x7FFF;
+    } else if (volume < 0) {
+        volume = 0;
     }
     record = func_8000B1FC(arg0);
     if (record != 0) {
         if (record->index < 0) {
-            record->current = arg1;
+            record->current = volume;
         }
-        record->target = arg1;
+        record->target = volume;
     }
 }
 void func_8000886C(u8, s32, u8);
 
-s32 func_8000E46C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_8000E46C(s32 arg0, s32 volume, s32 arg2, s32 duration) {
     SequenceRecordState *record;
     s32 i;
 
     record = func_8000B1FC(arg0);
-    arg1 = arg1 * 0xFF / 100;
-    if (arg1 >= 0x100) {
-        arg1 = 0xFF;
-    } else if (arg1 < 0) {
-        arg1 = 0;
+    volume = volume * 0xFF / 100;
+    if (volume >= 0x100) {
+        volume = 0xFF;
+    } else if (volume < 0) {
+        volume = 0;
     }
     if (record != 0) {
         if (record->index >= 0) {
-            if (arg3 < 0) {
-                func_8000886C((u8)record->index, arg2, arg1);
+            if (duration < 0) {
+                func_8000886C((u8)record->index, arg2, volume);
                 return 1;
             }
-            func_80008790((u8)record->index, arg2, arg1, arg3);
+            func_80008790((u8)record->index, arg2, volume, duration);
             return 1;
         }
-        if (arg1 == 0) {
-            record->flags38 |= arg2;
-        } else if (arg1 > 0) {
-            record->flags38 &= ~arg2;
+        if (volume == 0) {
+            record->tuneOffChannels |= arg2;
+        } else if (volume > 0) {
+            record->tuneOffChannels &= ~arg2;
         }
         i = 0;
         while (arg2 != 0) {
             if (arg2 & 1) {
-                record->pad3C[i] = arg1;
+                record->pad3C[i] = volume;
             }
             i++;
             arg2 >>= 1;
@@ -1760,11 +1762,11 @@ s32 func_8000E588(s32 arg0, s32 arg1, s32 arg2) {
             return 1;
         }
         if (arg1 <= 0) {
-            record->flags38 |= arg2;
+            record->tuneOffChannels |= arg2;
             return 1;
         }
         if (arg1 > 0) {
-            record->flags38 &= ~arg2;
+            record->tuneOffChannels &= ~arg2;
             return 1;
         }
     }
@@ -1772,7 +1774,7 @@ s32 func_8000E588(s32 arg0, s32 arg1, s32 arg2) {
 }
 void func_80008C6C(u8, u8);
 
-s32 func_8000E654(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_8000E654(s32 arg0, s32 jumpPoint, s32 jumpSync, s32 arg3) {
     SequenceRecordState *record;
     SequenceRecordState *owner;
 
@@ -1782,12 +1784,12 @@ s32 func_8000E654(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         owner = func_8000B1FC(arg3);
     }
     if (record != 0) {
-        if (arg2 == 0 && record->index >= 0) {
-            func_80008C6C(record->index, arg1 - 1);
+        if (jumpSync == 0 && record->index >= 0) {
+            func_80008C6C(record->index, jumpPoint - 1);
             return 1;
         }
-        record->field24 = arg1;
-        record->field20 = arg2;
+        record->jumpPoint = jumpPoint;
+        record->jumpSync = jumpSync;
         if (owner != 0) {
             record->owner = owner;
         }
@@ -1877,10 +1879,10 @@ void func_8000E934(void) {
         D_80041890[i] = 0;
         D_80041880[i] = 0;
     }
-    func_800226F0(D_800419A8, 0x4B0);
+    bzero(gSoundTunes, 0x4B0);
     D_800419A0 = 0;
     for (index = 0; index < 12; index++) {
-        D_800419A8[index].id = -1;
+        gSoundTunes[index].id = -1;
     }
 }
 

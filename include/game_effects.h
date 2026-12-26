@@ -83,16 +83,16 @@ typedef struct TrailEffect {
     s16 timer;
     u16 flags;              // bit 0: count the timer down
     s32 callbackSet;        // row of D_8008A2F0, D_8008A340 and D_8008A390
-    s8 unk_24;              // row of D_8008A284, -1 for none
+    s8 updateCallback3;              // row of D_8008A284, -1 for none
     u8 capacity;            // points in the ring
     u8 unk_26[2];
     s32 unk_28;
     s8 count;
     s8 tail;                // the oldest point
     s8 head;                // the next free place
-    u8 unk_2F;              // row of D_8008A200
+    u8 updateCallback;              // row of D_8008A200
     u8 unk_30;              // row of D_8008A23C
-    u8 unk_31;              // row of D_8008A2A4
+    u8 drawCallback;              // row of D_8008A2A4
     u8 unk_32[2];
     EffectLights lights;
     Vec3f unk_54;           // where func_151462C8 takes the light for
@@ -109,7 +109,7 @@ typedef struct TrailEffectParams {
     s16 timer;
     u16 flags;              // 0x40: effect type 0x4D instead of 0x22
     s32 callbackSet;
-    s8 unk_14;              // row of D_8008A284, -1 for none
+    s8 updateCallback3;              // row of D_8008A284, -1 for none
     u8 capacity;
     u8 unk_16[2];
     s32 unk_18;
@@ -268,7 +268,7 @@ typedef struct LightEffect {
 typedef struct LightOwner {
     struct struct127 *actor;
     u8 uniqueId;
-    u8 unk_05;              // row of D_8008B358 with callbackSet 0x15
+    u8 eventCallback;              // row of D_8008B358 with callbackSet 0x15
 } LightOwner;
 
 /* Payload of update row 2, and of row 18 after its LightOwner: the range moves to targets picked at random. */
@@ -280,7 +280,7 @@ typedef struct LightFlicker {
     f32 timer;
     f32 duration;
     f32 weight;
-    f32 value;
+    f32 range;
 } LightFlicker;
 
 /* Types 0x19 and 0x48, game_15F680.c. A model with its own motion. */
@@ -305,15 +305,15 @@ typedef struct ModelEffect {
     u8 unk_69[3];
     s16 *visibility;
     u8 alpha;
-    u8 unk_71;              // row of D_800898B0
-    u8 unk_72;              // row of D_80089914
-    u8 unk_73;              // row of D_80089934
+    u8 updateCallback;              // row of D_800898B0
+    u8 updateCallback2;              // row of D_80089914
+    u8 groundCallback;              // row of D_80089934
     u8 unk_74;              // row of D_80089970
-    u8 unk_75;              // row of D_80089974
-    u8 unk_76;              // row of D_8008997C
+    u8 wallCallback;              // row of D_80089974
+    u8 expiredCallback;              // row of D_8008997C
     u8 unk_77;              // row of D_80089988
-    u8 unk_78;              // row of D_8008998C
-    s8 unk_79;              // row of D_800899A4, -1 for none
+    u8 matrixCallback;              // row of D_8008998C
+    s8 drawCallback;              // row of D_800899A4, -1 for none
     u8 unk_7A;
     u8 unk_7B;
     struct struct127 *actor;
@@ -342,8 +342,8 @@ typedef struct SpriteEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    s32 unk_10;
-    s32 unk_14;
+    s32 geometrySet;
+    s32 geometryClear;
     u16 modes;
     s16 timer;
     s32 frame;
@@ -372,9 +372,9 @@ typedef struct SpriteEffect {
     s16 *visibility;
     u8 unk_70;
     u8 unk_71;
-    s8 unk_72;              // row of D_80089760, -1 for none
-    s8 unk_73;              // row of D_80089800, -1 for none
-    s8 unk_74;              // row of D_80089804, -1 for none
+    s8 updateCallback;              // row of D_80089760, -1 for none
+    s8 expiredCallback;              // row of D_80089800, -1 for none
+    s8 drawCallback;              // row of D_80089804, -1 for none
     u8 callbackSet;         // row of D_80089814, D_80089844 and D_80089878
     u8 viewMask;
     u8 unk_77;
@@ -715,8 +715,8 @@ typedef struct BloodSprayEffect {
     s16 timer;
     u16 unk_44;
     s8 unk_46;              // row of D_80089B1C, -1 for none
-    s8 unk_47;              // row of D_80089B38, -1 for none
-    s8 unk_48;              // row of D_80089B5C, -1 for none
+    s8 shapeCallback;              // row of D_80089B38, -1 for none
+    s8 scaleCallback;              // row of D_80089B5C, -1 for none
     u8 unk_49[3];
     f32 rate;
     u8 callbackSet;
@@ -726,7 +726,7 @@ typedef struct BloodSprayEffect {
     u8 unk_56[2];
     Vec3f points[2];        // of the last update
     f32 unk_70;
-    f32 unk_74;             // what the callback of unk_48 returned
+    f32 unk_74;             // what the callback of scaleCallback returned
     f32 unk_78;
     u8 unk_7C[4];
 } BloodSprayEffect;         // size 0x80
@@ -744,7 +744,7 @@ typedef struct AnimatedModelEffect {
     u8 unk_15;
     s16 timer;
     s32 modelId;            // func_1503F62C loads it, func_1518CA04 releases it
-    s32 unk_1C;
+    s32 animationSet;
     s32 unk_20;
     s32 unk_24;
     s32 unk_28;
@@ -1235,7 +1235,7 @@ typedef struct Game1D6570Emitter {
 
 typedef struct Game1D6570Preset {
     f32 first, second;
-    u8 field8, field9, fieldA, fieldB, fieldC;
+    u8 field8, field9, fieldA, callbackSet, fieldC;
     u8 padD[3];
     const Game1D6570Emitter *data;
 } Game1D6570Preset;
@@ -1321,7 +1321,7 @@ typedef struct Game127060BurstSpark {
     f32 field30;
     f32 field34;
     f32 field38;
-    f32 field3C;
+    f32 alpha;
     f32 field40;
     f32 field44;
     f32 field48;

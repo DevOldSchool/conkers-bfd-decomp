@@ -8,7 +8,7 @@
  */
 
 /* Two sets of segment lengths, two damping sets, bend limits, three curves of
- * five values and the two id lists that field_84 is compared with.
+ * five values and the two id lists that animationId is compared with.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_800986F0[4] = { 52.26f, 55.3f, 50.0f, 26.0f };
@@ -74,9 +74,9 @@ void func_1503B7C0(struct127 *arg0) {
 }
 
 typedef struct Game68C70Status {
-    s32 field_0;
+    s32 interactionState;
     u8 pad4[0x80];
-    u16 field_84;
+    u16 animationId;
     u8 pad86[0x275];
     u8 field_2FB;
 } Game68C70Status;
@@ -84,15 +84,15 @@ typedef struct Game68C70Status {
 void func_1503B840(Game68C70Status *arg0) {
     s32 i;
 
-    if (arg0->field_0 == 1) {
+    if (arg0->interactionState == 1) {
         for (i = 0; i < 3; i++) {
-            if (arg0->field_84 == D_80098830[i]) {
+            if (arg0->animationId == D_80098830[i]) {
                 arg0->field_2FB |= 2;
                 return;
             }
         }
         for (i = 0; i < 90; i++) {
-            if (arg0->field_84 == D_8009877C[i]) {
+            if (arg0->animationId == D_8009877C[i]) {
                 arg0->field_2FB |= 1;
                 return;
             }

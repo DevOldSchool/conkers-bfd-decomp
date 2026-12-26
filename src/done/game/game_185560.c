@@ -42,8 +42,8 @@ void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, u8 arg5, 
 void *func_10022EC0(void *, const void *, u32);
 void *func_1515D480(s32);
 
-void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3,
-                    s32 arg4, u8 arg5, s32 arg6) {
+void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
+                    s32 arg4, u8 arg5, s32 group) {
     s32 var_a0;
     s32 var_s1;
     Game185560RenderActor *temp_v0;
@@ -53,28 +53,28 @@ void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3,
     } else {
         var_a0 = 0x37;
     }
-    temp_v0 = func_15167A68(var_a0, arg6, (s32)((u32)arg4 + 0xF8U), 1, arg5, 1);
+    temp_v0 = func_15167A68(var_a0, group, (s32)((u32)arg4 + 0xF8U), 1, arg5, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     func_10022EC0(&temp_v0->flags, arg0, 0x44);
-    temp_v0->attachments.maxLights = arg1;
-    temp_v0->attachments.mask = arg2;
+    temp_v0->attachments.maxLights = maxLights;
+    temp_v0->attachments.mask = mask;
     temp_v0->attachments.count = 0;
     for (var_s1 = 0; var_s1 < 4; var_s1++) {
         temp_v0->attachments.lights[var_s1] = NULL;
     }
     temp_v0->attachments.ambient = 0;
-    if (arg1 != 0) {
+    if (maxLights != 0) {
         for (var_s1 = 0; var_s1 <= D_80082FA0; var_s1++) {
-            temp_v0->attachments.lights[var_s1] = func_1515D480(arg1);
+            temp_v0->attachments.lights[var_s1] = func_1515D480(maxLights);
         }
         temp_v0->attachments.ambient = func_1515D440();
     }
     return temp_v0;
 }
-void func_151581D8(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
-    func_151580B0(arg0, 0, 0, arg1, arg2, arg3, arg4);
+void func_151581D8(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
+    func_151580B0(arg0, 0, 0, arg1, arg2, arg3, group);
 }
 typedef s32 (*Game185560Callback)(void *);
 
@@ -118,7 +118,7 @@ void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, 
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
 
-Game185560Command *func_151582C8(Game185560Command *arg0, Game185560RenderActor *arg1, s32 arg2) {
+Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *arg1, s32 arg2) {
     s32 callback;
     Game185560RenderColor first;
     Game185560RenderColor second;
@@ -129,9 +129,9 @@ Game185560Command *func_151582C8(Game185560Command *arg0, Game185560RenderActor 
     sync = 1;
     callback = arg1->drawCallback;
     if (callback != -1 && D_8008AE0C[callback]((u8 *) arg1 + (D_800BE9C0 << 6) + 0x58, arg1) == 0) {
-        return arg0;
+        return gdl;
     }
-    arg0 = (Game185560Command *) func_15142B7C((s32 *) arg0, arg1->geometry0, arg1->geometry1);
+    gdl = (Game185560Command *) func_15142B7C((s32 *) gdl, arg1->geometry0, arg1->geometry1);
     func_151441A4(&first.red, &first.green, &first.blue, &first.alpha,
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
@@ -140,10 +140,10 @@ Game185560Command *func_151582C8(Game185560Command *arg0, Game185560RenderActor 
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
         255, (u8) arg1->colorMode1);
-    arg0 = func_15142C10(arg0, second.red, second.green, second.blue, second.alpha, &sync);
-    arg0 = func_15142CF0(arg0, 0, 0, first.red, first.green, first.blue, first.alpha, &sync);
-    arg0 = func_1513F4E4(arg0, arg1->combine, &sync);
-    arg0 = func_15142FBC(arg0, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags2C | arg1->flags30,
+    gdl = func_15142C10(gdl, second.red, second.green, second.blue, second.alpha, &sync);
+    gdl = func_15142CF0(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &sync);
+    gdl = func_1513F4E4(gdl, arg1->combine, &sync);
+    gdl = func_15142FBC(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags2C | arg1->flags30,
                         D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
     flags = arg1->flags;
     if (flags & 2) {
@@ -152,12 +152,12 @@ Game185560Command *func_151582C8(Game185560Command *arg0, Game185560RenderActor 
         } else {
             attached = 0;
         }
-        arg0 = (Game185560Command *) func_151462C8((s32) arg0, &arg1->attachments, arg1->attachmentMode,
+        gdl = (Game185560Command *) func_151462C8((s32) gdl, &arg1->attachments, arg1->attachmentMode,
             (s32) arg1->owner, arg1->generation, *((s16 *) &arg2 + 1), arg1->position, attached, 0);
     }
-    { Game185560Command *command = arg0++; command->opcode = 0xDA380003; command->data = (u32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x58); }
-    { Game185560Command *command = arg0++; command->opcode = 0xDE000000; command->data = (u32)D_8008AFB8[arg1->listIndex]; }
-    return arg0;
+    { Game185560Command *command = gdl++; command->opcode = 0xDA380003; command->data = (u32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x58); }
+    { Game185560Command *command = gdl++; command->opcode = 0xDE000000; command->data = (u32)D_8008AFB8[arg1->listIndex]; }
+    return gdl;
 }
 
 typedef struct Game185560TransformArgs {
@@ -304,12 +304,12 @@ typedef struct Game185560Fade {
 } Game185560Fade;
 
 s32 func_15158AFC(Game185560RenderActor *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_lo;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < ((Game185560Fade *)(arg0 + 1))->time) {
-        temp_lo = temp_v0;
+    timer = arg0->timer;
+    if (timer < ((Game185560Fade *)(arg0 + 1))->time) {
+        temp_lo = timer;
         temp_lo *= ((Game185560Fade *)(arg0 + 1))->rate;
         if (temp_lo < (s32)arg0->color0[3]) {
             arg0->color0[3] = (u8) temp_lo;

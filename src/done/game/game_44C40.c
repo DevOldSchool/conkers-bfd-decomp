@@ -16,7 +16,7 @@ void func_15017790(void) {
     func_100226F0(D_800D2E4C, 0x1B);
     func_100226F0(D_800D2E50, 0x10);
     func_100226F0(D_800D2E60, 9);
-    func_100226F0(D_800D2E70, 0xCC);
+    func_100226F0(gTaskStates, 0xCC);
     D_800D2E44 = 0;
 }
 void func_150177F8(void) {
@@ -42,7 +42,7 @@ void func_15017868(void) {
     if ((s32) D_800D2F3C > 0) {
         do {
             node = func_1509B704(*(s16 *) ((u8 *) D_800D2F40 + offset));
-            if ((node != 0) && (node->key & 0x1000)) {
+            if ((node != 0) && (node->key & TASK_FLAG_PURGE_BETWEEN_SECTIONS)) {
                 node->scene = D_800BE9F0;
             }
             index += 1;
@@ -57,14 +57,14 @@ void *func_10003C40(s32, s32, s32, s32);
 void func_15017B20(struct178 *, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
 
-void func_15017930(s32 arg0) {
+void func_15017930(s32 level) {
     s32 offset;
     u32 index;
     s32 type;
     struct178 *entry;
     u32 count;
 
-    D_800D3094 = func_1502B7F0((s32 *)&D_800D3098, 3, 12, arg0, 5);
+    D_800D3094 = func_1502B7F0((s32 *)&D_800D3098, 3, 12, level, 5);
     count = D_800D3094 / sizeof(struct178);
     D_800D3094 = count;
     func_15017B20(D_800D3098, count);
@@ -76,12 +76,12 @@ void func_15017930(s32 arg0) {
         do {
             index++;
             entry = (struct178 *)((u8 *)D_800D3098 + offset);
-            if ((entry->kindAndShape >> 2) == 1 && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
+            if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
                 D_800D3274++;
             }
             // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->kindAndShape again after the D_800D3274 store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
             type = entry->kindAndShape >> 2;
-            if (type == 2 || type == 7) {
+            if (type == ZONE_KIND_SOUND || type == ZONE_KIND_TUNE_CHANNEL) {
                 entry->unk_20 = 0;
             }
             offset += sizeof(struct178);
@@ -98,7 +98,7 @@ void func_15017930(s32 arg0) {
                 do {
                     index++;
                     entry = (struct178 *)((u8 *)D_800D3098 + offset);
-                    if ((entry->kindAndShape >> 2) == 1 && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
+                    if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
                         *out = (struct178 *)(offset + (u32)D_800D3098);
                         out++;
                     }

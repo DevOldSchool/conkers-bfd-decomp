@@ -685,6 +685,22 @@ extern Shared D_80002000[4];
                             self.declared(self.CALLBACK + "extern SlotCallback gHooks[4];", "gHooks"),
                             {"src/game/other.c": "extern s32 D_80003008;\n"})
 
+    def test_the_symbol_files_give_a_name_its_address(self):
+        named = self.UNIT.replace("D_80003000", "gSlots")
+        for path in ("config/symbols/us.txt", "config/symbols/game-us.txt"):
+            with self.subTest(path=path):
+                recorded = {path: "// recorded\ngSlots = 0x80003000; // size:0xC\n"}
+                accepted, _, output = self.check(named, recorded)
+                self.assertEqual(accepted, ["gSlots"], output)
+                # the name is as strict as the placeholder it replaces, in both directions
+                self.assert_refused("src/game/other.c names address 0x80003008 inside it", named,
+                                    {**recorded, "src/game/other.c": "extern s32 D_80003008;\n"})
+                self.assert_refused("src/game/other.c names address 0x80003000 inside it", self.UNIT,
+                                    {**recorded, "src/game/other.c": "extern s32 gSlots;\n"})
+                self.assert_refused("it lies inside 'gSlots' of src/game/other.c",
+                                    self.declared(self.TYPE + "extern Slot D_80003004[];", "D_80003004"),
+                                    {**recorded, "src/game/other.c": "extern s32 gSlots[8];\n"})
+
     def test_reads_the_symbols_of_the_linker_file(self):
         linker = "config/game/us-sdk.ld"
         for line in ("g_Library = 0x80003000;", "  g_Library = 0x80003008;", "D_80003000 = 0x80009000;"):

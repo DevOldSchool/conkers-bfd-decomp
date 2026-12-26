@@ -46,7 +46,7 @@ void func_150000B0(void) {
     D_80041F04 = 0;
     D_80041F08 = 0;
     D_80041F0C = 0;
-    if (config.tracks[0].id == 1 && (D_800D2E4C[4] & 0x80)) {
+    if (config.tracks[0].id == 1 && (D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         config.tracks[0].id = 0x46;
         config.tracks[0].fade = 0x10;
     }
@@ -62,7 +62,7 @@ void func_150000B0(void) {
     case 1:
         if (D_800BE9B4 == 2) {
             func_1000DEC4();
-        } else if (D_800BE9F8 != 0x22) {
+        } else if (D_800BE9F8 != LEVEL_WFRONTEND_HELL) {
             keep = 0;
             config.tracks[0].id = -1;
             config.tracks[1].id = -1;
@@ -188,7 +188,7 @@ void func_150000B0(void) {
 void func_15000940(s32);
 void *func_1515D480(s32);
 
-void func_150006E0(s32 arg0) {
+void func_150006E0(s32 level) {
     s32 i;
     s32 j;
     u8 *first;
@@ -197,7 +197,7 @@ void func_150006E0(s32 arg0) {
     D_800D9B20 = (f32)(u32)D_800B0DF0->nearPlane;
     D_800D9B1C = (f32)(u32)D_800B0DF0->farPlane;
     D_800D3670 = 100.0f - D_800D9B1C;
-    func_15000940(arg0);
+    func_15000940(level);
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 3; i++) {
             D_800D9B68[j][i] = 0;

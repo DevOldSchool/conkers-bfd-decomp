@@ -38,9 +38,9 @@ typedef struct Game105FC0Spawn {
     Vec3f position;
     s16 life;
     s16 count;
-    s32 mode;
-    s8 kind;
-    s8 rate;
+    s32 callbackSet;
+    s8 updateCallback3;
+    s8 capacity;
     s32 flags;
 } Game105FC0Spawn;
 typedef struct Game105FC0Payload {
@@ -53,7 +53,7 @@ typedef struct Game105FC0Payload {
     s16 sound;
     f32 value34;
     f32 value38;
-    f32 value3C;
+    f32 length;
     Vec3f offset;
     u8 flags;
     s8 timer;
@@ -65,27 +65,27 @@ void func_150D8B3C(void *, void *);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151EF610(void);
 
-void func_150D8B88(struct127 *arg0) {
+void func_150D8B88(struct127 *owner) {
     Game105FC0Spawn spawn;
     TrailEffect *object;
     Game105FC0Payload payload;
     Vec3f position;
     struct126 *entity;
 
-    if (arg0->extension != 0) {
-        if (D_800BE9F0 == 0xA) {
+    if (owner->extension != 0) {
+        if (D_800BE9F0 == LEVEL_W2_BOILERROOM) {
             func_1000D96C(0xA, 0x37, 0);
         }
-        func_150D8B10(arg0, &spawn.position);
+        func_150D8B10(owner, &spawn.position);
         payload.timer = 0;
         payload.flags = 1;
-        payload.owner = arg0;
-        payload.kind = arg0->unique_id;
+        payload.owner = owner;
+        payload.kind = owner->unique_id;
         position = spawn.position;
         payload.first = position;
         payload.second = position;
-        func_150D8B3C(arg0, &payload.velocity);
-        payload.value3C = 0.017241f;
+        func_150D8B3C(owner, &payload.velocity);
+        payload.length = 0.017241f;
         payload.sound = func_10010F88((func_151EF610() % 2) + 0x1B6, 0x7FFFU, 0, 0, 0, 0, 0, 0, 500, 5000);
         payload.value34 = 0.0f;
         payload.value2C = 0.0f;
@@ -93,15 +93,15 @@ void func_150D8B88(struct127 *arg0) {
         payload.offset.y = 0.0f;
         payload.offset.z = 0.0f;
         payload.value38 = -16384.0f;
-        entity = arg0->extension;
+        entity = owner->extension;
         if (entity != 0 && entity->computerControlled != 0) {
             payload.flags &= 0xFFFE;
         }
-        spawn.rate = 0x32;
+        spawn.capacity = 0x32;
         spawn.life = 0x12C;
         spawn.count = 0x36;
-        spawn.mode = 2;
-        spawn.kind = 5;
+        spawn.callbackSet = 2;
+        spawn.updateCallback3 = 5;
         spawn.flags = 0;
         object = func_15147A80(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
         if (object != 0) {
@@ -137,13 +137,13 @@ typedef struct Game105FC0Sub {
 } Game105FC0Sub;
 
 typedef struct Game105FC0Owner {
-    s32 unk_0;
-    u8 unk_4[0x10];
+    s32 interactionState;
+    u8 id[0x10];
     Vec3f position;
     u8 unk_20[0x1B];
-    u8 unk_3B;
+    u8 uniqueId;
     u8 unk_3C[0x18E];
-    u8 unk_1CA;
+    u8 health;
     u8 unk_1CB[0x151];
     Game105FC0Sub *sub;
 } Game105FC0Owner;
@@ -164,7 +164,7 @@ typedef struct Game105FC0Timer {
 
 typedef struct Game105FC0State {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[3];
@@ -236,11 +236,11 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
     Vec3f velocity;
 
     // RULE-EXCEPTION: redundant test, u8 <= 0 is the reference's bgtzl at 0x150D900C; == 0 scores 200 (bnezl)
-    if (owner->sub->unk_78 != 3 || owner->unk_1CA <= 0) {
+    if (owner->sub->unk_78 != 3 || owner->health <= 0) {
         func_150D8E1C((TrailEffect *)arg0);
     }
-    // RULE-EXCEPTION: operand order, 0x150D9028 lbu t8,0x4(s1) loads data->kind before owner->unk_3B; data->kind first scores 20
-    if (owner->unk_0 == 0 || owner->unk_3B != data->kind) {
+    // RULE-EXCEPTION: operand order, 0x150D9028 lbu t8,0x4(s1) loads data->kind before owner->uniqueId; data->kind first scores 20
+    if (owner->interactionState == 0 || owner->uniqueId != data->kind) {
         return 0;
     }
     func_150D8B10((struct127 *)owner, &position);
@@ -251,14 +251,14 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
         u16 flags = owner->sub->unk_8A;
 
         if (flags & 0x2000) {
-            data->value3C += 0.001379f * D_800BE9A4;
-            if (data->value3C > 0.042931f) {
-                data->value3C = 0.042931f;
+            data->length += 0.001379f * D_800BE9A4;
+            if (data->length > 0.042931f) {
+                data->length = 0.042931f;
             }
         } else {
-            data->value3C -= 0.001379f * D_800BE9A4;
-            if (data->value3C < 0.017241f) {
-                data->value3C = 0.017241f;
+            data->length -= 0.001379f * D_800BE9A4;
+            if (data->length < 0.017241f) {
+                data->length = 0.017241f;
             }
         }
     }
@@ -295,9 +295,9 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
             Game105FC0TrailRecord *sample = &samples[arg0->current];
 
             sample->position = curPos;
-            sample->velocity.x = data->value3C * curVel.x;
-            sample->velocity.y = data->value3C * curVel.y;
-            sample->velocity.z = data->value3C * curVel.z;
+            sample->velocity.x = data->length * curVel.x;
+            sample->velocity.y = data->length * curVel.y;
+            sample->velocity.z = data->length * curVel.z;
             sample->length = 0.0f;
             sample->alpha = 0xFF;
             sample->texture = 0.0f;
@@ -362,7 +362,7 @@ typedef struct Game105FC0Hit {
     f32 distance;
     Vec3f position;
     u8 unk_14[0x30];
-    Game105FC0Blob unk_44;
+    Game105FC0Blob blob;
     u8 unk_56[3];
     u8 count;
     u8 pad5A[0xA];
@@ -577,7 +577,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     Game105FC0TrailRecord *records;
     Vec3f next;
     Vec3f cur;
@@ -596,20 +596,20 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
 
     if (arg0->count < 2) {
-        return arg1;
+        return gdl;
     }
     state = arg0->data;
     records = arg0->points;
     func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
-        return arg1;
+        return gdl;
     }
     camera = func_15144B34(arg2);
     flag = 1;
-    arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
-    arg1 = func_15142B7C(arg1, 0x220005, 0x1D0600);
-    arg1 = func_1513F4E4(arg1, 0x4E, &flag);
-    arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
+    gdl = func_15142B7C(gdl, 0x220005, 0x1D0600);
+    gdl = func_1513F4E4(gdl, 0x4E, &flag);
+    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
     if (arg0->flags & 2) {
         index = arg0->head - 1;
         if (index < 0) {
@@ -719,9 +719,9 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
         vtx->cn[3] = alpha;
         vtx->flag = 0;
         vtx++;
-        gSPVertex(arg1++, vtx - 4, 4, 0);
-        gSP1Triangle(arg1++, 0, 1, 2, 0);
-        gSP1Triangle(arg1++, 1, 3, 2, 0);
+        gSPVertex(gdl++, vtx - 4, 4, 0);
+        gSP1Triangle(gdl++, 0, 1, 2, 0);
+        gSP1Triangle(gdl++, 1, 3, 2, 0);
         if (nextTexture < curTexture) {
             func_10022EC0(vtx, vtx - 2, 0x20);
             vtx[-2].tc[0] -= 0x8000;
@@ -740,16 +740,16 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
         curTexture = records[previous].texture;
         nextTexture = records[index].texture;
     } while (previous != arg0->tail);
-    return arg1;
+    return gdl;
 }
 void func_150DA484(TrailEffect *arg0) {
     Game105FC0SoundPayload *temp_v0;
-    u16 temp_a1;
+    u16 sound;
 
     temp_v0 = arg0->data;
-    temp_a1 = temp_v0->sound;
-    if (temp_a1 != 0) {
-        func_100111C8(temp_a1 & 0xFFFF, temp_a1);
+    sound = temp_v0->sound;
+    if (sound != 0) {
+        func_100111C8(sound & 0xFFFF, sound);
     }
 }
 void func_150DA4B4(void *arg0) {
@@ -778,7 +778,7 @@ void func_150DA50C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         if ((arg1->subject.address == (s32)data->owner) || (arg1->unk_04.key == data->kind)) {
             Game105FC0LengthEvent *event = (Game105FC0LengthEvent *)arg1;
 
-            data->value3C = event->length;
+            data->length = event->length;
         }
     } else if (value == 0) {
         value = arg1->subject.address;
@@ -830,20 +830,20 @@ void func_15153CCC(void *, void *, void *, u8, s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 typedef struct Game105FC0SparkDescriptor {
-    s32 field00, field04;
-    s16 field08, field0A;
-    s32 field0C, field10;
-    u8 field14, field15, field16, field17;
-    u8 field18, field19, field1A, field1B, field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, scaleX, scaleY;
+    s32 geometrySet, geometryClear;
+    s16 modes, timer;
+    s32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     Vec3f position;
-    f32 field3C, field40, field44;
-    Vec3f field48;
-    f32 speed;
+    f32 offsetX, offsetY, offsetZ;
+    Vec3f velocity;
+    f32 gravity;
     u32 flags;
-    u8 unk_5C[4];
-    s8 field60, field61, field62, field63, field64, field65;
+    u8 visibility[4];
+    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
     u8 unk_66[0xA];
 } Game105FC0SparkDescriptor;
 
@@ -896,36 +896,36 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 Game105FC0SparkEffect *result;
 
                 aux.z = 0.993627f;
-                packet.field1D = 0x6C;
-                packet.field08 = 0x5103;
-                packet.field00 = 0x200005;
-                packet.field1E = 0x2E;
-                packet.field20 = 5;
+                packet.texture = 0x6C;
+                packet.modes = 0x5103;
+                packet.geometrySet = 0x200005;
+                packet.fadeTime = 0x2E;
+                packet.fadeRate = 5;
                 packet.flags = 0x90DE07;
                 packet.field60 = 8;
                 packet.field61 = 6;
-                packet.field62 = 0x24;
-                packet.field63 = -1;
-                packet.field04 = 0;
-                packet.field0C = 0;
-                packet.field10 = 0;
-                packet.field64 = -1;
-                packet.field65 = 0;
+                packet.updateCallback = 0x24;
+                packet.expiredCallback = -1;
+                packet.geometryClear = 0;
+                packet.frame = 0;
+                packet.frameSpeed = 0;
+                packet.drawCallback = -1;
+                packet.callbackSet = 0;
                 packet.field22 = 0x2E;
-                packet.field14 = 0xDD;
-                packet.field15 = 0xD3;
-                packet.field16 = 0xCD;
-                packet.field17 = 0xFF;
-                packet.field18 = 0x57;
-                packet.field19 = 0x55;
-                packet.field1A = 0x5A;
-                packet.field1C = 0xFF;
+                packet.red = 0xDD;
+                packet.green = 0xD3;
+                packet.blue = 0xCD;
+                packet.colorAlpha = 0xFF;
+                packet.red2 = 0x57;
+                packet.green2 = 0x55;
+                packet.blue2 = 0x5A;
+                packet.intensity = 0xFF;
                 packet.field24 = 1.038235f;
-                packet.field3C = 0.0f;
-                packet.field40 = 0.0f;
-                packet.field44 = 0.0f;
+                packet.offsetX = 0.0f;
+                packet.offsetY = 0.0f;
+                packet.offsetZ = 0.0f;
                 packet.position = arg1->position;
-                packet.field48 = D_800A5480;
+                packet.velocity = D_800A5480;
                 do {
                     aux.field0 = func_150ADA20();
                     // RULE-EXCEPTION: value-neutral cast, (s16) makes the reference's move t9,v0 at 0x150DA884; without it 975
@@ -934,13 +934,13 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     aux.field3 = func_150ADA20() % 5U + 4;
                     aux.x = func_150ADA68() * 10.0f;
                     aux.y = func_150ADA68() * 10.0f;
-                    packet.speed = func_150ADA68() * 0.091000006f + 0.101f;
+                    packet.gravity = func_150ADA68() * 0.091000006f + 0.101f;
                     packet.flags &= ~0xC0;
                     packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
-                    packet.field1B = func_150ADA20() % 101U + 0x64;
-                    packet.field0A = func_150ADA20() % 11U + 0x46;
-                    packet.scaleX = packet.scaleY = func_150ADA68() * 116.0f + 131.0f;
-                    result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->unk_1);
+                    packet.alpha = func_150ADA20() % 101U + 0x64;
+                    packet.timer = func_150ADA20() % 11U + 0x46;
+                    packet.halfWidth = packet.halfHeight = func_150ADA68() * 116.0f + 131.0f;
+                    result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->group);
                     if (result != NULL) {
                         func_10022EC0(&result->aux, &aux, 0x10);
                     }
@@ -984,7 +984,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     burst.a = burst.b = D_800A5480;
                     burst.range = 300.0f;
                     do {
-                        func_15153CCC(&burst, &config, out, arg0->unk_C, arg0->unk_1);
+                        func_15153CCC(&burst, &config, out, arg0->unk_C, arg0->group);
                         timer->unk_44 -= 1.0f;
                     } while (timer->unk_44 > 1.0f);
                 } else {
@@ -993,10 +993,10 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     spray.x = -arg2->x;
                     spray.y = -arg2->y;
                     spray.z = -arg2->z;
-                    spray.blob = arg1->unk_44;
+                    spray.blob = arg1->blob;
                     spray.range = 300.0f;
                     do {
-                        func_15153C84(&spray, &config, out, arg0->unk_C, arg0->unk_1);
+                        func_15153C84(&spray, &config, out, arg0->unk_C, arg0->group);
                         timer->unk_44 -= 1.0f;
                     } while (timer->unk_44 > 1.0f);
                 }
@@ -1007,9 +1007,9 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
             if (timer->unk_40 > 1.0f) {
                 do {
                     func_151D9B8C(3, func_150ADA68() * 30.0f + 15.0f,
-                                  func_150ADA20() % 101U + 0x64, &arg1->unk_44,
+                                  func_150ADA20() % 101U + 0x64, &arg1->blob,
                                   &arg1->position.x, func_150ADA20() % 81U + 0x3C,
-                                  1, 1, 1, arg0->unk_C, arg0->unk_1);
+                                  1, 1, 1, arg0->unk_C, arg0->group);
                     timer->unk_40 -= 1.0f;
                 } while (timer->unk_40 > 1.0f);
             }

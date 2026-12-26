@@ -101,8 +101,8 @@ void func_1506A79C(struct127 *arg0, s32 arg1) {
 }
 void func_151BC104(s32 arg0, u8 arg1, s32 arg2);
 
-void func_1506A83C(s32 arg0, u8 arg1) {
-    func_151BC104(arg0, 0xFF, 1);
+void func_1506A83C(s32 owner, u8 arg1) {
+    func_151BC104(owner, 0xFF, 1);
 }
 typedef struct {
     s32 position[3];
@@ -153,13 +153,13 @@ void func_1506AA08(void *arg0, s32 arg1) {
     func_151B6320(arg0, 0xFF, 1);
 }
 void *func_10022EC0(void *, const void *, u32);
-void func_1506AA48(void *arg0, void *arg1) {
+void func_1506AA48(void *actor, void *arg1) {
     typedef struct { s32 words[2]; } Copy2;
     TimedEffect *temp_v0;
     Game97AA0Packet packet;
 
-    packet.owner.actor = arg0;
-    packet.owner.actorKey = ((struct127 *)arg0)->unique_id;
+    packet.owner.actor = actor;
+    packet.owner.actorKey = ((struct127 *)actor)->unique_id;
     *(Copy2 *)packet.animations = *(Copy2 *)arg1;
     temp_v0 = func_15149130(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
     if (temp_v0 != 0) {

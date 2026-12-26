@@ -24,13 +24,13 @@ typedef struct {
     f32 unk1C;
 } GameF3270Timer;
 
-void func_150C5DC0(ActorStateEffect *arg0) {
-    if (*(s32 *)(arg0 + 1) != 0) {
-        GameF3270Timer *timer = (GameF3270Timer *)(*(QuadEffect **)(arg0 + 1) + 1);
+void func_150C5DC0(ActorStateEffect *effect) {
+    if (*(s32 *)(effect + 1) != 0) {
+        GameF3270Timer *timer = (GameF3270Timer *)(*(QuadEffect **)(effect + 1) + 1);
 
         timer->unk4 = 1;
     } else {
-        *(s32 *)(arg0 + 1) = func_150C6460(arg0);
+        *(s32 *)(effect + 1) = func_150C6460(effect);
     }
 }
 f32 func_150ADA68();                                /* extern */
@@ -59,11 +59,11 @@ typedef struct GameF3270Owned {
 } GameF3270Owned;
 
 s32 func_150C5EFC(void *arg0) {
-    void *temp_v0;
+    void *owner;
 
-    temp_v0 = ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner;
-    temp_v0 = (ActorStateEffect *) temp_v0 + 1;
-    *(s32 *) temp_v0 = 0;
+    owner = ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner;
+    owner = (ActorStateEffect *) owner + 1;
+    *(s32 *) owner = 0;
     ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner = 0;
     ((QuadEffect *)arg0)->flags |= 2;
     func_1513F6C0(arg0, 0, 0);
@@ -120,7 +120,7 @@ typedef struct GameF3270RayPacket {
     f32 result;
 } GameF3270RayPacket;
 
-s32 func_150C5F94(struct127 *arg0, ActorStateEffect *arg1) {
+s32 func_150C5F94(struct127 *owner, ActorStateEffect *arg1) {
     GameF3270SpawnPacket packet;
     GameF3270RayPacket ray;
     void *spawned;
@@ -130,20 +130,20 @@ s32 func_150C5F94(struct127 *arg0, ActorStateEffect *arg1) {
 
         ray.source = arg1;
         ray.flag = 1;
-        coordinates[0] = arg0->x_position;
-        coordinates[1] = arg0->y_position + 5000.0f;
-        coordinates[2] = arg0->z_position;
-        if (func_15045800(coordinates, 0, arg0->y_position - 100.0f,
+        coordinates[0] = owner->x_position;
+        coordinates[1] = owner->y_position + 5000.0f;
+        coordinates[2] = owner->z_position;
+        if (func_15045800(coordinates, 0, owner->y_position - 100.0f,
                           &arg1->ground) != 0) {
             ray.result = arg1->ground.height;
         } else {
-            ray.result = arg0->y_position + 5000.0f;
+            ray.result = owner->y_position + 5000.0f;
         }
     }
     packet.field_0 = 0;
     packet.field_4 = 0;
-    packet.field_8 = arg0->unique_id;
-    packet.owner = arg0;
+    packet.field_8 = owner->unique_id;
+    packet.owner = owner;
     packet.field_10 = 0;
     packet.field_14 = 0.0f;
     packet.field_18 = 0.0f;
@@ -275,24 +275,24 @@ void func_150C6438(BloodDripEffect *arg0) {
     func_1513470C(arg0);
 }
 typedef struct GameF3270ParticleDescriptor {
-    s32 field0;
-    s16 field4;
-    u8 field6;
-    u8 field7;
-    s32 field8;
-    s32 fieldC;
-    u8 field10;
-    u8 field11;
-    u8 field12;
-    u8 field13;
-    u8 field14;
-    u8 field15;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
     u8 field16;
     u8 field17;
     s32 field18;
     u8 pad1C[6];
-    s16 field22;
-    s16 field24;
+    s16 fadeTime;
+    s16 fadeRate;
 } GameF3270ParticleDescriptor;
 
 typedef struct GameF3270ParticleState {
@@ -310,13 +310,13 @@ typedef struct GameF3270ParticleState {
 void func_15143134(const f32 *, f32 *, s32);
 u8 func_151D8E20(void);
 
-s32 func_150C6460(ActorStateEffect *arg0) {
+s32 func_150C6460(ActorStateEffect *effect) {
     void *result;
     Vec3f position;
     struct127 *actor;
 
     result = 0;
-    actor = arg0->actor;
+    actor = effect->actor;
     if (actor->jointMatrices) {
         Vec3f anchor = D_800887D0;
 
@@ -341,11 +341,11 @@ s32 func_150C6460(ActorStateEffect *arg0) {
     query.y = position.y + 200.0f;
     query.z = position.z;
     if (func_15045800(&query.x, 0, position.y - 200.0f,
-                      &arg0->ground) != 0) {
+                      &effect->ground) != 0) {
         color = func_151D8E20();
-        query.y = arg0->ground.height;
+        query.y = effect->ground.height;
         scale = func_150ADA68() * 50.0f + 100.0f;
-        state.owner = arg0;
+        state.owner = effect;
         state.request = 1;
         state.base = 26214.4f;
         state.range = 32768.0f;
@@ -354,27 +354,27 @@ s32 func_150C6460(ActorStateEffect *arg0) {
         state.basePeriod = 10;
         state.periodRange = 10;
         state.interpolation = 0.231f;
-        descriptor.fieldC = (s32)(state.base + state.range * 0.5f);
-        descriptor.field6 = 0x38;
-        descriptor.field0 = 0x20300;
-        descriptor.field4 = 0x12C;
-        descriptor.field10 = 0x96;
-        descriptor.field8 = 0;
-        descriptor.field11 = 0xFF;
-        descriptor.field12 = D_800AB414[color][0];
-        descriptor.field13 = D_800AB414[color][1];
-        descriptor.field14 = D_800AB414[color][2];
-        descriptor.field15 = 0xFF;
+        descriptor.frameSpeed = (s32)(state.base + state.range * 0.5f);
+        descriptor.texture = 0x38;
+        descriptor.flags = 0x20300;
+        descriptor.timer = 0x12C;
+        descriptor.alpha = 0x96;
+        descriptor.frame = 0;
+        descriptor.intensity = 0xFF;
+        descriptor.red = D_800AB414[color][0];
+        descriptor.green = D_800AB414[color][1];
+        descriptor.blue = D_800AB414[color][2];
+        descriptor.colorAlpha = 0xFF;
         descriptor.field18 = 0x440001;
         descriptor.field16 = 0;
         descriptor.field17 = 6;
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
-        particle = func_1513C73C((s32)&descriptor, 8, 2, (s32)arg0->ground.points,
+        particle = func_1513C73C((s32)&descriptor, 8, 2, (s32)effect->ground.points,
                                  query.x, query.y, query.z,
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((func_150ADA20() & 1) * 2) + (secondRandom & 1)),
-                                 0x20, arg0->unk_0C, arg0->link.group);
+                                 0x20, effect->unk_0C, effect->link.group);
         result = particle;
         if (particle != 0) {
             func_10022EC0(particle + 1, &state, 0x20);

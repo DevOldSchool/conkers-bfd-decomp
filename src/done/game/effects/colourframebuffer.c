@@ -59,10 +59,10 @@ void func_1515FDA0(s32 arg0) {
 
 void *func_10022EC0(void *, const void *, u32);
 
-ColourFramebufferEffect *func_1515FF74(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+ColourFramebufferEffect *func_1515FF74(void *arg0, s32 arg1, u8 arg2, s32 group) {
     ColourFramebufferEffect *effect;
 
-    effect = func_15167A68(0x34, arg3, arg1 + sizeof(ColourFramebufferEffect), 1, arg2, 1);
+    effect = func_15167A68(0x34, group, arg1 + sizeof(ColourFramebufferEffect), 1, arg2, 1);
     if (effect == 0) {
         return 0;
     }

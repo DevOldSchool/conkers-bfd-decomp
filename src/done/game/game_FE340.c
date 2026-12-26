@@ -14,7 +14,7 @@ void func_10010154(s32, void *, s32, s32, s32);
 void func_1507CD64(void *, s32);
 void func_151951E0(u8 *);
 
-void func_150D0E90(s32 arg0) {
+void level_w1_u_bend_update(s32 arg0) {
     s32 i;
     s32 index;
 
@@ -111,7 +111,7 @@ s32 func_150D11B4(BloodSprayEffect *arg0) {
 
 void *func_151DB5D0(u8, void *, void *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
-typedef struct Fx150D1204 { u8 unk0; u8 unk1; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
+typedef struct Fx150D1204 { u8 unk0; u8 group; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
 
 void func_150D1204(Vec3f *arg0, Vec3f *arg1,
                     Vec3f *arg2, Vec3f *arg3,
@@ -135,5 +135,5 @@ void func_150D1204(Vec3f *arg0, Vec3f *arg1,
                   func_150ADA68() * 61.0f + 60.0f, 1.035714f, 0.970408f,
                   func_150ADA68() * 0.157f + -0.080000006f,
                   (func_150ADA20() & 0xF) + 0x23, (func_150ADA20() % 156U) + 0x64,
-                  0x1E, 8, 0, arg5->unkC, arg5->unk1);
+                  0x1E, 8, 0, arg5->unkC, arg5->group);
 }

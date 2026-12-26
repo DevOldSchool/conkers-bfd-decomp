@@ -34,11 +34,11 @@ void func_150BB408(QuadEffect *arg0) {
 }
 s32 func_150BB450(QuadEffect *arg0) {
     s16 temp_lo;
-    s16 temp_v0;
+    s16 timer;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < ((GameE8710Fade *)(arg0 + 1))->time) {
-        temp_lo = temp_v0 * ((GameE8710Fade *)(arg0 + 1))->rate;
+    timer = arg0->timer;
+    if (timer < ((GameE8710Fade *)(arg0 + 1))->time) {
+        temp_lo = timer * ((GameE8710Fade *)(arg0 + 1))->rate;
         if (temp_lo < (s32)arg0->alpha) {
             arg0->alpha = (u8)temp_lo;
         }
@@ -50,45 +50,45 @@ typedef struct GameE8710Packet {
     f32 field4;
     f32 field8;
     f32 fieldC;
-    f32 field10;
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    s32 field50;
-    s16 field54;
+    f32 rotationX;
+    f32 rotationY;
+    f32 rotationZ;
+    f32 scaleX;
+    f32 scaleY;
+    f32 scaleZ;
+    f32 positionX;
+    f32 positionY;
+    f32 positionZ;
+    f32 velocityX;
+    f32 velocityY;
+    f32 velocityZ;
+    f32 rotationSpeedX;
+    f32 rotationSpeedY;
+    f32 rotationSpeedZ;
+    f32 gravity;
+    s32 flags;
+    s16 timer;
     s16 field56;
-    s8 field58;
+    s8 callbackSet;
     u8 pad59[0x3];
-    s32 field5C;
-    u8 field60;
-    s8 field61;
-    s8 field62;
-    s8 field63;
+    s32 visibility;
+    u8 alpha;
+    s8 updateCallback;
+    s8 updateCallback2;
+    s8 groundCallback;
     s8 field64;
-    s8 field65;
-    s8 field66;
+    s8 wallCallback;
+    s8 expiredCallback;
     s8 field67;
-    s8 field68;
+    s8 matrixCallback;
     u8 pad69[0x1];
     s8 field6A;
     u8 pad6B[0x1];
-    s32 field6C;
-    s8 field70;
+    s32 actor;
+    s8 actorKey;
     u8 pad71[0x1];
-    s16 field72;
-    s16 field74;
+    s16 fadeTime;
+    s16 fadeRate;
     u8 unknown76[6];
 } GameE8710Packet;
 
@@ -96,7 +96,7 @@ f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 
-s32 func_150BB498(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                  s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
     s16 spBE;
@@ -110,46 +110,46 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 
     spB8 = func_151423D8((u8)(arg8 - 0x40));
     spB4 = func_151423D8((u8) arg8);
-    packet.field50 = 0x9E8;
-    packet.field18 = packet.field14 = packet.field10 = 0.0f;
-    packet.field24 = packet.field20 = packet.field1C = 1.0f;
-    packet.field28 = arg2;
-    packet.field2C = arg3;
-    packet.field30 = arg4;
+    packet.flags = 0x9E8;
+    packet.rotationZ = packet.rotationY = packet.rotationX = 0.0f;
+    packet.scaleZ = packet.scaleY = packet.scaleX = 1.0f;
+    packet.positionX = positionX;
+    packet.positionY = positionY;
+    packet.positionZ = positionZ;
     packet.field4 = 0.2f;
     spBE = (func_150ADA20() % 13U) - 0x34;
     spB0 = func_151423D8((u8)(spBE - 0x40));
     spAC = func_151423D8((u8) spBE);
     temp_fv1 = (func_150ADA68() * 9.0f) + 3.0f;
     temp_fa0 = temp_fv1 * spAC;
-    packet.field34 = temp_fa0 * spB8;
-    packet.field38 = -temp_fv1 * spB0;
-    packet.field3C = temp_fa0 * spB4;
-    packet.field40 = func_150ADA68() * 50.0f + -25.0f;
-    packet.field44 = 0.0f;
-    packet.field48 = (func_150ADA68() * 50.0f) + -25.0f;
-    packet.field54 = (func_150ADA20() % 68U) + 0x26;
-    packet.field4C = func_150ADA68() * -0.1f + -0.3f;
+    packet.velocityX = temp_fa0 * spB8;
+    packet.velocityY = -temp_fv1 * spB0;
+    packet.velocityZ = temp_fa0 * spB4;
+    packet.rotationSpeedX = func_150ADA68() * 50.0f + -25.0f;
+    packet.rotationSpeedY = 0.0f;
+    packet.rotationSpeedZ = (func_150ADA68() * 50.0f) + -25.0f;
+    packet.timer = (func_150ADA20() % 68U) + 0x26;
+    packet.gravity = func_150ADA68() * -0.1f + -0.3f;
     packet.field0 = 1.0f;
     temp_fv1 = (func_150ADA68() * 18.800001f) + 5.6f;
     packet.field56 = 0x1F;
-    packet.field58 = 0;
-    packet.field5C = 0;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
     packet.field8 = temp_fv1;
-    packet.field60 = 0xFF;
-    packet.field61 = 1;
-    packet.field62 = 0;
-    packet.field63 = 0;
+    packet.alpha = 0xFF;
+    packet.updateCallback = 1;
+    packet.updateCallback2 = 0;
+    packet.groundCallback = 0;
     packet.field64 = 0;
-    packet.field65 = 0;
-    packet.field66 = 0;
+    packet.wallCallback = 0;
+    packet.expiredCallback = 0;
     packet.field67 = 0;
-    packet.field68 = 0;
+    packet.matrixCallback = 0;
     packet.field6A = 0;
-    packet.field6C = 0;
-    packet.field70 = 0;
-    packet.field72 = 1;
-    packet.field74 = 0xFF;
+    packet.actor = 0;
+    packet.actorKey = 0;
+    packet.fadeTime = 1;
+    packet.fadeRate = 0xFF;
     packet.fieldC = temp_fv1;
     func_15132A4C(&packet, 3, 0xFF, 0, (u8) (s32) arg14, 0);
     return 1;

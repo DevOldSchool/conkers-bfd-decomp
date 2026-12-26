@@ -65,29 +65,29 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
         func_151239CC(view, i);
         state->savedDistancePreset[i] = 0x3E7;
     }
-    state->unk5D4 = ((f32)D_800BE624 * 60.0f) / 216.0f;
-    state->unk5D8 = ((f32)D_800BE624 * 40.0f) / 216.0f;
+    state->clampYTop = ((f32)D_800BE624 * 60.0f) / 216.0f;
+    state->clampYBottom = ((f32)D_800BE624 * 40.0f) / 216.0f;
     actorIndex = state->viewIndex;
     actor = &D_800CC2D0[actorIndex];
     state->movementMode = 1;
-    state->unkDC = 0;
+    state->motion = 0;
     state->actor = actor;
-    state->unk24C = 1.0f;
-    state->unk250 = 1.0f;
-    state->unk3CC = actorIndex;
+    state->distanceSpeedXZ = 1.0f;
+    state->distanceSpeedY = 1.0f;
+    state->actorIndex = actorIndex;
     actor->camera = view;
     state->angleOffsetPreset = 1;
     state->unk84 = 0xE;
-    state->unk240 = 0;
+    state->specialMoveFlags = 0;
     state->allowedPresets = 0xD;
     state->distancePreset = 3;
     state->controlYawFraction = 1.0f;
     state->pitchOffset = 0.0f;
     func_15124B18(view);
     state->cameraPointIndex = -1;
-    state->unk5FA = 1;
+    state->verticalHitsCounter = 1;
     state->collisionFree = 1;
-    state->unk67C = (f32)(u32)D_800B0DF0->nearPlane;
+    state->nearPlane = (f32)(u32)D_800B0DF0->nearPlane;
     state->previousActorPosition.x = state->focus.x;
     state->previousActorPosition.y = state->focus.y;
     state->previousActorPosition.z = state->focus.z;
@@ -96,11 +96,11 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     func_15124AB4(view);
     func_15125394(view);
     state->clearDepthFrames = 0xA;
-    state->unk26C = 1.0;
+    state->slackenFactor = 1.0;
     func_1512D66C(view);
     actorIndex = state->viewIndex;
-    state->unk238 = -1;
-    state->unk3CC = actorIndex;
+    state->lastFrame = -1;
+    state->actorIndex = actorIndex;
     state->controllerIndex = actorIndex;
     actor = &D_800CC2D0[actorIndex];
     state->actor = actor;
@@ -109,8 +109,8 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->forcedButtonDelay = 2;
     state->distanceBeforeCloseUp = -1.0f;
     state->heightBeforeCloseUp = -1.0f;
-    state->unk7BC = 999.0f;
-    state->unk3E0 = state->viewYawRadians;
+    state->centerBias = 999.0f;
+    state->fixedZoneAngleRadians = state->viewYawRadians;
     state->unk3D4->unk_18C = 999.0f;
     func_1512D6F0(view);
     func_15125924(view);
@@ -120,7 +120,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->waterYOverride = -10000.0f;
     state->savedLookAt = state->lookAt;
     state->savedPosition = state->position;
-    state->unk7E8 = 50.0f;
+    state->cameraRadius = 50.0f;
     state->pitchOverride = 999.0f;
     state->rowDepths = D_800BE2B0[state->viewIndex];
     D_80089520 = 0;
@@ -137,7 +137,7 @@ f32 sqrtf(f32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1512523C(void *);
 void func_15125330(void *);
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 void func_15124B18(struct108 *);
 
 void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
@@ -150,7 +150,7 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     view->unk_27C = view->position;
     view->previousPosition = view->position;
     func_1510E7A4((s32)&view->floorTriangle, (s32)&view->floorVertices, &view->baseY, (s32)&view->waterY,
-                  (s32)&view->unk_640, 0, view->position.x, view->position.y, view->position.z,
+                  (s32)&view->attributes, 0, view->position.x, view->position.y, view->position.z,
                   view->position.y, 0, 0, -10000.0f, view->position.y);
     view->unk358 = view->baseY;
     view->unk35C = view->baseY;
@@ -171,10 +171,10 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     func_1512523C(view);
     func_15123070(view);
     view->unk5F0 |= 4;
-    if (D_800BE9F0 != 0x21 && D_800C35EA[0] != 1) {
-        func_1512D560(view, 5, NULL);
+    if (D_800BE9F0 != LEVEL_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
+        camera_push_command(view, 5, NULL);
         D_800C3600.returnYaw = view->yaw;
-        func_1512D560(view, 8, &D_800C3600);
-        func_1512D560(view, 6, NULL);
+        camera_push_command(view, 8, &D_800C3600);
+        camera_push_command(view, 6, NULL);
     }
 }

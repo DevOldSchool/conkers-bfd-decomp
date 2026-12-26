@@ -29,24 +29,24 @@ typedef struct Game15F680TransformState {
     f32 field14;
     f32 field18;
     f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
+    f32 rotationX;
+    f32 rotationY;
+    f32 rotationZ;
+    f32 scaleX;
+    f32 scaleY;
+    f32 scaleZ;
+    f32 positionX;
+    f32 positionY;
+    f32 positionZ;
     u8 pad44[0xC];
-    f32 field50;
-    f32 field54;
-    f32 field58;
+    f32 rotationSpeedX;
+    f32 rotationSpeedY;
+    f32 rotationSpeedZ;
     u8 pad5C[4];
     s32 flags60;
     s16 lifetime64;
     u8 pad66[6];
-    s32 field6C;
+    s32 visibility;
     u8 alpha70;
     u8 update71;
     u8 secondary72;
@@ -54,12 +54,12 @@ typedef struct Game15F680TransformState {
     u8 pad74[2];
     u8 cleanup76;
     u8 special77;
-    u8 field78;
+    u8 matrixCallback;
     s8 drawMode79;
     u8 field7A;
     u8 pad7B;
-    u8 *field7C;
-    u8 field80;
+    u8 *actor;
+    u8 actorKey;
     u8 pad81;
     s16 threshold82;
     s16 rate84;
@@ -68,7 +68,7 @@ typedef struct Game15F680TransformState {
     u8 matrices90[2][0x40];
     f32 hitHeight110;
     u8 hitSurface114[0x14];
-    s32 field128;
+    s32 ground;
     u8 pad12C[4];
     struct Game15F680HitObject *hitObject130;
     f32 origin[3];
@@ -128,7 +128,7 @@ void func_151321D0(Game15F680TransformState *arg0) {
         }
     }
     if (!dead && !(arg0->flags60 & 0x80000)) {
-        dead = !func_1514672C(&arg0->field38);
+        dead = !func_1514672C(&arg0->positionX);
     }
     if (dead) {
         if (arg0->cleanup76 != 0) {
@@ -276,12 +276,12 @@ f32 sqrtf(f32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_10004074(void *);
 void *func_10022EC0(void *, const void *, u32);
-s32 func_151336A8(s32, struct ModelResourceNode *, void *);
+s32 model_resource_load_by_lookup_selector(s32, struct ModelResourceNode *, void *);
 void *func_1515D480(s32);
 void func_15168A9C(void *);
 
 void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
-                    s32 arg6) {
+                    s32 group) {
     Game15F680Instance *obj;
     ModelResourceNode *node;
     s32 i;
@@ -289,7 +289,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
     if (D_800DC63C >= 0x12D) {
         return NULL;
     }
-    obj = func_15167A68((src->flags & 0x4000) ? 0x48 : 0x19, arg6, arg4 + 0x170, 1, arg5, (src->flags & 0x400000) ? 2 : 1);
+    obj = func_15167A68((src->flags & 0x4000) ? 0x48 : 0x19, group, arg4 + 0x170, 1, arg5, (src->flags & 0x400000) ? 2 : 1);
     if (obj == NULL) {
         return NULL;
     }
@@ -300,7 +300,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             func_10004074(obj);
             return NULL;
         }
-        if (func_151336A8(src->index, node, obj) != 0) {
+        if (model_resource_load_by_lookup_selector(src->index, node, obj) != 0) {
             node->next = D_800DC460;
             if (node->next != NULL) {
                 node->next->prev = node;
@@ -311,8 +311,8 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             node->prev = NULL;
             node->index = src->index;
             if (src->flags & 0x100000) {
-                if (D_800BE9F0 == 0x3B || D_800BE9F0 == 6 || D_800BE9F0 == 0x13 || D_800BE616 != 0 ||
-                    D_800BE9F0 == 2) {
+                if (D_800BE9F0 == LEVEL_W1_WINDMILL_EXPLODED || D_800BE9F0 == LEVEL_THE_WINDMILL || D_800BE9F0 == LEVEL_W2_HARBOUR || D_800BE616 != 0 ||
+                    D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN) {
                     node->keepLoaded = 0;
                 } else {
                     node->keepLoaded = 1;
@@ -382,8 +382,8 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
 }
 void *func_1513264C(Game15F680Source *, s32, s32, Game15F680Params *, s32, u8, s32);
 
-void *func_15132A4C(void *arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
-    return func_1513264C(arg0, arg1, arg2, 0, arg3, arg4, arg5);
+void *func_15132A4C(void *src, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+    return func_1513264C(src, arg1, arg2, 0, arg3, arg4, group);
 }
 typedef s32 (*Game15F680Callback)(void *, void *);
 
@@ -393,13 +393,13 @@ void func_15132A88(Game15F680TransformState *arg0) {
     s32 temp_v0_2;
 
     arg0->flags60 &= ~0x200000;
-    if (!(arg0->flags60 & 0x20000) && (!(arg0->flags60 & 0x400) || ((temp_a0 = arg0->field6C) == 0) || func_151464B8((s16 *)temp_a0) == 0)) {
+    if (!(arg0->flags60 & 0x20000) && (!(arg0->flags60 & 0x400) || ((temp_a0 = arg0->visibility) == 0) || func_151464B8((s16 *)temp_a0) == 0)) {
         temp_v0 = *(u32 *)&arg0->flags60;
         if (temp_v0 & 0x80000) {
             arg0->flags60 = temp_v0 | 0x200000;
             return;
         }
-        temp_v0_2 = D_8008998C[arg0->field78]((u8 *)arg0 + (D_800BE9C0 << 6) + 0x90, arg0);
+        temp_v0_2 = D_8008998C[arg0->matrixCallback]((u8 *)arg0 + (D_800BE9C0 << 6) + 0x90, arg0);
         if (temp_v0_2 == -1) {
             func_1516972C(arg0);
             return;
@@ -422,41 +422,41 @@ typedef struct Game15F680Command {
     u32 w1;
 } Game15F680Command;
 
-s32 *func_15132B80(s32 *arg0, Game15F680TransformState *arg1, s16 arg2) {
+s32 *func_15132B80(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
     Game15F680TransformState *state = arg1;
     u8 enabled;
 
     if (!(state->flags60 & 0x200000)) {
-        return arg0;
+        return gdl;
     }
     if (state->flags60 & 0x20000) {
-        return arg0;
+        return gdl;
     }
     if (!(state->flags60 & 0x40000)) {
-        return arg0;
+        return gdl;
     }
     enabled = 1;
     if (state->alpha70 < 0xFF) {
-        { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_80083740; }
+        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_80083740; }
     } else {
-        { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_800838C0; }
+        { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDB060020; command->w1 = (u32)&D_800838C0; }
     }
     if (state->flags60 & 0x10000) {
         if (state->drawMode79 != -1) {
-            arg0 = D_800899A4[state->drawMode79](arg0, state, arg2);
+            gdl = D_800899A4[state->drawMode79](gdl, state, viewport);
         }
     }
-    arg0 = func_15142C10(arg0, 0, 0, 0, state->alpha70, &enabled);
-    arg0 = func_15142B7C(arg0,
+    gdl = func_15142C10(gdl, 0, 0, 0, state->alpha70, &enabled);
+    gdl = func_15142B7C(gdl,
         ((state->flags60 & 0x800) ? 0x20000 : 0) | ((state->flags60 & 0x1000) ? 0x400000 : 0) | 1 | 4 | 0x200000,
         ((state->flags60 & 0x800) ? 0 : 0x20000) | ((state->flags60 & 0x1000) ? 0 : 0x400000) | 0x600 | 0x10000 | 0x40000 | 0x80000);
     if (state->flags60 & 0x800) {
-        arg0 = (s32 *)func_151462C8((s32)arg0, state->field14C, state->field7A, state->field7C, state->field80, arg2,
-                                    &state->field38, (state->flags60 & 0x1000) ? 1 : 0, state->field128);
+        gdl = (s32 *)func_151462C8((s32)gdl, state->field14C, state->field7A, state->actor, state->actorKey, viewport,
+                                    &state->positionX, (state->flags60 & 0x1000) ? 1 : 0, state->ground);
     }
-    { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices90[D_800BE9C0]; }
-    { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += 2; command->w0 = 0xDE000000; command->w1 = **state->displayList8C; }
-    return arg0;
+    { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices90[D_800BE9C0]; }
+    { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDE000000; command->w1 = **state->displayList8C; }
+    return gdl;
 }
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
@@ -526,8 +526,8 @@ s32 func_15132DDC(ModelEffect *arg0) {
                         arg0->unk_144 = 1.0f / speed;
                     }
                 }
-                if (arg0->unk_73 != 0 &&
-                    D_80089934[arg0->unk_73](arg0, prior.x, prior.y, prior.z,
+                if (arg0->groundCallback != 0 &&
+                    D_80089934[arg0->groundCallback](arg0, prior.x, prior.y, prior.z,
                                                    arg0->ground.height, arg0->ground.points) == 0) {
                     return 0;
                 }
@@ -573,8 +573,8 @@ s32 func_15132DDC(ModelEffect *arg0) {
                         arg0->unk_14A = func_150484A0(probe.pos.x - arg0->position.x, probe.pos.z - arg0->position.z) * 40.743664f;
                     }
                 }
-                if (arg0->unk_75 != 0 &&
-                    D_80089974[arg0->unk_75](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
+                if (arg0->wallCallback != 0 &&
+                    D_80089974[arg0->wallCallback](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
                     return 0;
                 }
                 if (arg0->flags & 0x10) {
@@ -593,37 +593,37 @@ s32 func_151332DC(Game15F680TransformState *arg0) {
     f32 cosine;
     f32 sine;
 
-    arg0->field2C = 1.0f;
-    arg0->field30 = 1.0f;
-    arg0->field34 = 1.0f;
+    arg0->scaleX = 1.0f;
+    arg0->scaleY = 1.0f;
+    arg0->scaleZ = 1.0f;
     if (arg0->flags60 & 0x40) {
-        arg0->field20 += arg0->field50 * D_800BE9A4;
-        arg0->field24 += arg0->field54 * D_800BE9A4;
-        arg0->field28 += arg0->field58 * D_800BE9A4;
+        arg0->rotationX += arg0->rotationSpeedX * D_800BE9A4;
+        arg0->rotationY += arg0->rotationSpeedY * D_800BE9A4;
+        arg0->rotationZ += arg0->rotationSpeedZ * D_800BE9A4;
     }
     arg0->phase149 += (s32)(576.0f * arg0->field144) * D_800BE9E4;
     if (arg0->phase149 < 0x80) {
         amplitude = func_151423D8((u8)(arg0->phase149 - 0x40));
         amplitude = (1.0f - arg0->field14) * (1.0f - arg0->field144) * amplitude;
         if (arg0->flags148 & 8) {
-            arg0->field2C *= 1.0f + amplitude;
-            arg0->field30 *= 1.0f - amplitude;
-            arg0->field34 *= 1.0f + amplitude;
-            arg0->field3C = arg0->origin[1] - amplitude * arg0->field10;
+            arg0->scaleX *= 1.0f + amplitude;
+            arg0->scaleY *= 1.0f - amplitude;
+            arg0->scaleZ *= 1.0f + amplitude;
+            arg0->positionY = arg0->origin[1] - amplitude * arg0->field10;
         }
         if (arg0->flags148 & 0x10) {
             cosine = func_151423D8((u8)(arg0->angle14A - 0x40));
             sine = func_151423D8((u8)arg0->angle14A);
-            arg0->field2C *= 1.0f - amplitude;
-            arg0->field30 *= 1.0f + amplitude;
-            arg0->field34 *= 1.0f - amplitude;
-            arg0->field38 = arg0->origin[0] - (amplitude * arg0->field10) * sine;
-            arg0->field40 = arg0->origin[2] + (amplitude * arg0->field10) * cosine;
+            arg0->scaleX *= 1.0f - amplitude;
+            arg0->scaleY *= 1.0f + amplitude;
+            arg0->scaleZ *= 1.0f - amplitude;
+            arg0->positionX = arg0->origin[0] - (amplitude * arg0->field10) * sine;
+            arg0->positionZ = arg0->origin[2] + (amplitude * arg0->field10) * cosine;
 return_active:
             return 1;
         }
     } else {
-        func_10022EC0(&arg0->field38, arg0->origin, 0xC);
+        func_10022EC0(&arg0->positionX, arg0->origin, 0xC);
         arg0->phase149 = 0;
         arg0->flags148 &= 0xFFE7;
     }
@@ -631,9 +631,9 @@ return_active:
 }
 
 s32 func_15133510(void *arg0, Game15F680TransformState *arg1) {
-    func_151424F4(arg0, arg1->field18, arg1->field1C, arg1->field20,
-        arg1->field24, arg1->field28, arg1->field2C, arg1->field30,
-        arg1->field34, arg1->field38, arg1->field3C, arg1->field40);
+    func_151424F4(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
+        arg1->rotationY, arg1->rotationZ, arg1->scaleX, arg1->scaleY,
+        arg1->scaleZ, arg1->positionX, arg1->positionY, arg1->positionZ);
     return 1;
 }
 void func_151B9660(void *);
@@ -684,7 +684,7 @@ void func_15168E54(s8 *, s32);
  * list. Returns zero for a null load, otherwise one; downstream allocation
  * success is not checked here. No local selector bounds check is performed.
  */
-s32 func_151336A8(s32 arg0, ModelResourceNode *arg1, void *arg2) {
+s32 model_resource_load_by_lookup_selector(s32 arg0, ModelResourceNode *arg1, void *arg2) {
     u32 sp2C;
     s32 sp28;
 
@@ -698,9 +698,9 @@ s32 func_151336A8(s32 arg0, ModelResourceNode *arg1, void *arg2) {
 }
 
 s32 func_15133760(s32 arg0, Game15F680TransformState *arg1) {
-    func_15142838(arg0, arg1->field18, arg1->field1C, arg1->field20,
-                  arg1->field24, arg1->field28, arg1->field38,
-                  arg1->field3C, arg1->field40);
+    func_15142838(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
+                  arg1->rotationY, arg1->rotationZ, arg1->positionX,
+                  arg1->positionY, arg1->positionZ);
     return 1;
 }
 
@@ -728,13 +728,13 @@ s8 func_15133894(Game15F680TransformState *state) {
     Game15F680HitObject *object;
 
     result = 1;
-    prior = *(Vec3f *)&state->field38;
+    prior = *(Vec3f *)&state->positionX;
     func_151337C0((ModelEffect *)state);
-    if ((state->flags60 & 1) && state->collide73 && (state->field3C < prior.y)) {
-        test.x = state->field38;
+    if ((state->flags60 & 1) && state->collide73 && (state->positionY < prior.y)) {
+        test.x = state->positionX;
         test.y = state->field10 + prior.y;
-        test.z = state->field40;
-        if (func_15046C80(&test.x, 0, state->field3C - state->field10, &state->hitHeight110) != 0) {
+        test.z = state->positionZ;
+        if (func_15046C80(&test.x, 0, state->positionY - state->field10, &state->hitHeight110) != 0) {
             blocked = 0;
             if (state->hitObject130 != NULL) {
                 object = state->hitObject130;
@@ -777,29 +777,29 @@ void func_150A7790(void *, s32);
 
 s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     f32 matrix[18];
-    f32 (*temp_v1)[4][4];
-    struct127 *temp_v0;
+    f32 (*jointMatrices)[4][4];
+    struct127 *actor;
 
-    temp_v0 = arg1->actor;
-    if ((temp_v0 == 0) || (temp_v0->interaction_state == 0) ||
-        (temp_v0->id == 0xFF) ||
-        (temp_v0->unique_id != arg1->actorKey)) {
+    actor = arg1->actor;
+    if ((actor == 0) || (actor->interaction_state == 0) ||
+        (actor->id == 0xFF) ||
+        (actor->unique_id != arg1->actorKey)) {
         return -1;
     }
-    temp_v1 = temp_v0->jointMatrices;
-    if (temp_v1 == NULL) {
+    jointMatrices = actor->jointMatrices;
+    if (jointMatrices == NULL) {
         return 0;
     }
-    if ((temp_v0->hiddenViews & 0xF) == 0xF) {
+    if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
     if (D_800C3E90 != 0) {
         func_10022EC0(arg0,
-                      temp_v1[*(u8 *)(arg1 + 1)],
+                      jointMatrices[*(u8 *)(arg1 + 1)],
                       0x40);
     } else {
         func_10022EC0(matrix,
-                      temp_v1[*(u8 *)(arg1 + 1)],
+                      jointMatrices[*(u8 *)(arg1 + 1)],
                       0x40);
         matrix[3] = 0.0f;
         matrix[7] = 0.0f;

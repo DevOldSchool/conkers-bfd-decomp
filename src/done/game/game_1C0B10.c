@@ -25,7 +25,7 @@ typedef struct Game193660Packet {
 
 void func_15152520(void *, u8, s32);
 
-void func_15193660(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_15193660(struct127 *arg0, u8 arg1, s32 group) {
     Game193660Packet packet;
 
     if (arg0 != NULL && arg0->interaction_state != 0 && arg0->jointMatrices != NULL) {
@@ -69,7 +69,7 @@ void func_15193660(struct127 *arg0, u8 arg1, s32 arg2) {
         packet.mode = 0xF;
         packet.field72 = 0x19;
         packet.field74 = 0xA;
-        func_15152520(&packet, arg1, arg2);
+        func_15152520(&packet, arg1, group);
     }
 }
 typedef struct {

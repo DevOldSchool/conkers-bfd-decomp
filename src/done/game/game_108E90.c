@@ -74,14 +74,14 @@ void func_15152F70(void *, u8);
 void func_15153298(Game108E90Config *, u8, s32);
 void *func_15196438(void *, s32, u8, s32);
 
-void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
+void func_150DB9E0(void *owner, s32 arg1, u8 arg2) {
     Game108E90Packet packet;
     Game108E90Config config;
 
-    if (arg0 != NULL) {
+    if (owner != NULL) {
         switch (arg1) {
         case 0:
-            func_15196438(arg0, 1, arg2, 0);
+            func_15196438(owner, 1, arg2, 0);
             packet.field00 = 177.90175f;
             packet.field24 = 8;
             packet.field26 = 8;
@@ -143,7 +143,7 @@ void func_150DB9E0(void *arg0, s32 arg1, u8 arg2) {
             func_15153298(&config, arg2, 1);
             break;
         case 1:
-            func_15196438(arg0, 2, arg2, 0);
+            func_15196438(owner, 2, arg2, 0);
             break;
         }
     }

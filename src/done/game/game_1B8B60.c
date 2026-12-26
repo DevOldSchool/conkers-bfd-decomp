@@ -70,7 +70,7 @@ void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 f32 func_150ADA68(void);
 
-void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
+void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
     ParticleSpawn particle;
     s32 count;
     RingSpawn ring;
@@ -135,7 +135,7 @@ void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 arg4) {
             particle.field18 = func_150ADA68() * 360.0f;
             particle.field40 = 25.0f - (func_150ADA68() * 50.0f);
             particle.field44 = 25.0f - (func_150ADA68() * 50.0f);
-            func_15132A4C(&particle, 3, 0xFF, 0, arg3, arg4);
+            func_15132A4C(&particle, 3, 0xFF, 0, arg3, group);
             count -= 1;
         } while (count != 0);
     }

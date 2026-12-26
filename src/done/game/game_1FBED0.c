@@ -61,7 +61,7 @@ f32 func_150ADA68(void);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_151CEAAC(struct127 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void *func_151CEAAC(struct127 *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     f32 random;
     struct {
         Game1FBED0Link link;
@@ -75,9 +75,9 @@ void *func_151CEAAC(struct127 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     locals.spawn.fieldE = 0x10;
     locals.spawn.field10 = 0x11;
     locals.spawn.field14 = 3;
-    locals.link.owner = arg0;
-    if (arg0 != 0) {
-        locals.link.type = arg0->unique_id;
+    locals.link.owner = owner;
+    if (owner != 0) {
+        locals.link.type = owner->unique_id;
     } else {
         locals.link.type = 0;
     }
@@ -95,13 +95,13 @@ void *func_151CEAAC(struct127 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     locals.link.random0 = func_150ADA68() * 400.0f + 400.0f;
     random = func_150ADA68();
     locals.link.random1 = (random + random) * 3.1415927f;
-    if (func_151CEC10((Vec3f *)locals.spawn.position, arg0, (void *)arg1) == 0) {
+    if (func_151CEC10((Vec3f *)locals.spawn.position, owner, (void *)arg1) == 0) {
         locals.spawn.position[0] = 0.0f;
         locals.spawn.position[1] = 0.0f;
         locals.spawn.position[2] = 0.0f;
     }
     result = func_15147A80(locals.spawn.position, (void *)0x28, 0x28,
-                           0, 0xF, 0xF, 0, 0, 0, arg3, arg4);
+                           0, 0xF, 0xF, 0, 0, 0, arg3, group);
     if (result != 0) {
         func_10022EC0(result->data, &locals.link, 0x28);
     }

@@ -54,25 +54,25 @@ void func_150C8350(void) {
         }
     }
 }
-void func_150C84F4(s32 arg0) {
+void level_w1_dino_arena_update(s32 arg0) {
     if (arg0 == 0) {
         func_150C8350();
     }
 }
 void func_150CDB6C(s32);
 
-void func_150C851C(s32 arg0) {
+void func_150C851C(s32 target) {
     s32 base;
     s32 range;
     s32 i;
 
     if (D_800BE4E0 != 0) {
-        func_150CDB6C(arg0);
-        range = ((s32)(arg0 * 0x32) >> 8) + 0x32; base = (s32)(arg0 * 0x12C) >> 8;
+        func_150CDB6C(target);
+        range = ((s32)(target * 0x32) >> 8) + 0x32; base = (s32)(target * 0x12C) >> 8;
         for (i = 0; i < 10; i++) {
-            arg0 = base;
-            arg0 += func_150ADA20() % (u32)range;
-            D_800BE4E0[i].target = arg0;
+            target = base;
+            target += func_150ADA20() % (u32)range;
+            D_800BE4E0[i].target = target;
         }
     }
 }
@@ -83,7 +83,7 @@ typedef struct GameF5800Command {
     u32 w1;
 } GameF5800Command;
 
-GameF5800Command *func_150C8600(GameF5800Command *arg0) {
+GameF5800Command *level_w1_dino_arena_draw(GameF5800Command *arg0) {
     typedef struct { s32 *entries[2]; } PointerPair;
     s32 record_offset;
     s32 command_offset;

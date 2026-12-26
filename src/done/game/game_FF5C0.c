@@ -22,8 +22,8 @@ typedef struct GameFF5C0Packet {
 
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150D2110(s16 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
-                   u8 arg5, s32 arg6) {
+void func_150D2110(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
+                   u8 arg5, s32 group) {
     GameFF5C0Packet packet;
     TimedEffect *temp_v0;
 
@@ -35,7 +35,7 @@ void func_150D2110(s16 arg0, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
     packet.field4 = 0.0f;
     packet.field14 = arg3;
     packet.field15 = arg4;
-    temp_v0 = func_15149130(arg0, -1, 0x2F, 2, 1, 0x26, 0x18, arg5, arg6);
+    temp_v0 = func_15149130(initialTimer, -1, 0x2F, 2, 1, 0x26, 0x18, arg5, group);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &packet, sizeof(packet));
     }
@@ -102,7 +102,7 @@ typedef struct GameFF5C0SpawnParams {
 
 typedef struct GameFF5C0Controller {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x1B];
@@ -120,7 +120,7 @@ void func_150D2374(GameFF5C0Controller *arg0) {
                 + temp_v1->base_id;
         func_150D2110(temp_a0, temp_v1->value0, temp_v1->value1,
                        temp_v1->field18, temp_v1->field19, arg0->fieldC,
-                       arg0->field1);
+                       arg0->group);
         temp_v1->next_delay =
             (func_150ADA20() % (u32)(temp_v1->random_delay + 1))
             + temp_v1->base_delay;

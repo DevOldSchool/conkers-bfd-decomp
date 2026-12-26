@@ -32,7 +32,7 @@ void func_15011B00(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 void func_15011B00(s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
-void func_15011B94(void) {
+void level_frontend_init(void) {
     func_15011B00(0x4E9, 0x152, -0xBAC, -0x16F);
     func_15011B00(0x76D, 0x152, -0xAC1, -0x16F);
     func_1515F170(1, 0);

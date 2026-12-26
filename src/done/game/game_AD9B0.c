@@ -10,7 +10,7 @@
 s32 func_15080738(s32);
 
 void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    struct126 *temp_v0;
+    struct126 *extension;
 
     if ((arg0 != 0) && (((struct127 *)arg0)->interaction_state != 0) && (((struct127 *)arg0)->playerIndex != 0xFF)) {
         if ((arg3 == 0x2B) || (arg3 == 0x2C)) {
@@ -26,15 +26,15 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
         }
         if (arg2 == 0) {
-            temp_v0 = ((struct127 *)arg0)->extension;
-            if (!(temp_v0->unk_74 & 0x80)) {
-                temp_v0->unk_74 = arg3;
+            extension = ((struct127 *)arg0)->extension;
+            if (!(extension->contextA & 0x80)) {
+                extension->contextA = arg3;
             }
         } else {
-            temp_v0 = ((struct127 *)arg0)->extension;
-            if (!(temp_v0->availableAction & 0x80)) {
-                temp_v0->availableAction = arg3;
-                ((struct127 *)arg0)->extension->unk_7A = arg1 - D_800D3098;
+            extension = ((struct127 *)arg0)->extension;
+            if (!(extension->availableAction & 0x80)) {
+                extension->availableAction = arg3;
+                ((struct127 *)arg0)->extension->contextZoneIndex = arg1 - D_800D3098;
             }
         }
     }
@@ -45,7 +45,7 @@ void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg2 |= 0x80;
     }
     if (arg1 == 0) {
-        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->unk_74 = arg2;
+        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->contextA = arg2;
         return;
     }
     (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
@@ -116,7 +116,7 @@ typedef struct GameAD9B0TextResource {
     u16 *codes;
     u32 codeBytes;
 } GameAD9B0TextResource;
-s32 func_10022EEC(const void *);
+s32 strlen(const void *);
 void func_10023A10(void *, void *, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
@@ -152,8 +152,8 @@ void func_15080828(s32 arg0) {
             if (D_800D1944 == 0) {
                 return;
             }
-            firstLength = func_10022EEC(D_800D1948->text) + 1;
-            secondLength = func_10022EEC(D_800D1944->text) + 1;
+            firstLength = strlen(D_800D1948->text) + 1;
+            secondLength = strlen(D_800D1944->text) + 1;
             length = firstLength + secondLength + 1;
             D_800D194C = (s32)func_10003C40(length, 1, 0, 0);
             func_10023A10(D_800D1948->text,
@@ -226,7 +226,7 @@ void func_15080BE8(void);
 void func_15080C64(void) {
     if ((D_800D1941 != 0) && (((TextBoxEffect *)D_800D1950)->state == 0)) {
         func_15080BE8();
-        if ((D_800BE9F0 != 0x29) && (D_800BE9F0 != 0x2E)) {
+        if ((D_800BE9F0 != LEVEL_W1_TRAINING) && (D_800BE9F0 != LEVEL_W1_TRAINING_CAVE)) {
             D_800D2E60[8] = (u8)(D_800D2E60[8] | 0x10);
         }
         if (D_800D199C != 0) {

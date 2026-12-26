@@ -109,21 +109,21 @@ void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
 s32 func_1518FDC4(struct127 *, s8 *, u8);
 s32 func_1518F5D0(struct127 *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 
- s32 func_1518F51C(void *arg0, u8 arg1, s16 arg2, s8 arg3,
-                  s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
+ s32 func_1518F51C(void *owner, u8 arg1, s16 duration, s8 arg3,
+                  s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     s32 record;
     s8 index;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
-    if (func_1518FDC4(arg0, &index, arg1) == 0) {
+    if (func_1518FDC4(owner, &index, arg1) == 0) {
         return 0;
     }
     record = *(s32 *)((u8 *)&D_8008D630 + ((u8)index * 4)) + (arg1 * 0x50);
     return func_1518F5D0(
-        arg0, record,
-        arg2, arg3, (s32)arg4, (s32)arg5, (s32)arg6, arg7, (s32)arg8, arg9);
+        owner, record,
+        duration, arg3, (s32)arg4, (s32)arg5, (s32)arg6, arg7, (s32)arg8, group);
 }
 typedef struct Game1BC650Spawn {
     void *owner;
@@ -143,8 +143,8 @@ LightEffect *func_1519021C(s32, struct127 *, u8, s16, u8, s32);
 void func_151D2AB0(s32);
 void *func_151D2F00(void *, s32, u8, s32);
 
-s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
-                   s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
+s32 func_1518F5D0(struct127 *owner, s32 arg1, s16 duration, s8 arg3,
+                   s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     Game1BC650Spawn spawn;
     s8 enabled;
     Game1BC650CreatePacket packet;
@@ -154,16 +154,16 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
     packet.zero = 0.0f;
     packet.record = *(Game1BC650Record *)arg1;
     packet.field58 = arg3;
-    spawn.owner = arg0;
+    spawn.owner = owner;
     packet.field59 = arg4;
     packet.field5A = arg6;
-    spawn.field4 = arg0->unique_id;
-    if (arg2 == -1) {
+    spawn.field4 = owner->unique_id;
+    if (duration == -1) {
         spawn.duration = 0x12C;
     } else {
-        spawn.duration = arg2;
+        spawn.duration = duration;
     }
-    if (arg2 == -1) {
+    if (duration == -1) {
         enabled = 0;
     } else {
         enabled = 1;
@@ -174,33 +174,33 @@ s32 func_1518F5D0(struct127 *arg0, s32 arg1, s16 arg2, s8 arg3,
     spawn.fieldB = 0;
     spawn.fieldC = 0;
     spawn.fieldD = 1;
-    result = func_151D2F00(&spawn, arg7 + 0x60, arg8, arg9);
+    result = func_151D2F00(&spawn, arg7 + 0x60, arg8, group);
     if (result != 0) {
         data = &((CharacterFireEffect *)result)->packet;
         func_10022EC0(data, &packet, 0x5CU);
         if (arg5 != -1) {
-            data->child = func_1519021C((s32)result, arg0,
-                arg5, arg2, arg8, arg9);
+            data->child = func_1519021C((s32)result, owner,
+                arg5, duration, arg8, group);
         } else {
             data->child = NULL;
         }
         func_151D2AB0(data->record.model);
-        func_1000FA64(0x4D, (s16)(s32)arg0->x_position,
-            (s16)(s32)arg0->y_position,
-            (s16)(s32)arg0->z_position, 0x3A98, 0x7D0, 0x320,
-            func_1518E298, result, (s32)arg0, 0, 0);
+        func_1000FA64(0x4D, (s16)(s32)owner->x_position,
+            (s16)(s32)owner->y_position,
+            (s16)(s32)owner->z_position, 0x3A98, 0x7D0, 0x320,
+            func_1518E298, result, (s32)owner, 0, 0);
     }
     return (s32)result;
 }
 extern void func_1518F8E0(void *arg0);
 
-s32 func_1518F7C4(ParticleListEffect *arg0) {
-    Game1BC650CreatePacket *p = (Game1BC650CreatePacket *)(arg0 + 1);
+s32 func_1518F7C4(ParticleListEffect *parent) {
+    Game1BC650CreatePacket *p = (Game1BC650CreatePacket *)(parent + 1);
 
     p->zero += (p->record.rate + (func_150ADA68() * p->record.rateRange)) * D_800BE9A4;
-    func_1518F8E0(arg0);
+    func_1518F8E0(parent);
     if (p->field58 != -1) {
-        return D_8008D67C[p->field58](arg0);
+        return D_8008D67C[p->field58](parent);
     }
     return 1;
 }
@@ -213,12 +213,12 @@ void func_1518F858(ParticleListEffect *arg0) {
         D_8008D680[*field]();
     }
 }
-void func_1518F89C(ParticleListEffect *arg0) {
+void func_1518F89C(ParticleListEffect *parent) {
     f32 *temp_v0;
 
-    temp_v0 = (f32 *)(arg0 + 1);
+    temp_v0 = (f32 *)(parent + 1);
     *temp_v0 = temp_v0[3] + (temp_v0[4] * func_150ADA68());
-    func_1518F8E0(arg0);
+    func_1518F8E0(parent);
 }
 void func_15143134(const f32 *, f32 *, s32);
 void *func_1514B8E4(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
@@ -245,7 +245,7 @@ typedef struct Game1BC650JointPoint {
     Vec3f position;         // from the joint
 } Game1BC650JointPoint;
 
-void func_1518F8E0(void *arg0) {
+void func_1518F8E0(void *parent) {
     struct127 *source;
     Game1BC650CreatePacket *state;
     f32 sizes[2];
@@ -255,12 +255,12 @@ void func_1518F8E0(void *arg0) {
     void *effect;
     Game1BC650Motion motion;
 
-    source = ((CharacterFireEffect *)arg0)->list.actor;
-    if (((CharacterFireEffect *)arg0)->packet.zero > 1.0f) {
-        state = &((CharacterFireEffect *)arg0)->packet;
+    source = ((CharacterFireEffect *)parent)->list.actor;
+    if (((CharacterFireEffect *)parent)->packet.zero > 1.0f) {
+        state = &((CharacterFireEffect *)parent)->packet;
         if ((source->jointMatrices != NULL) && ((source->hiddenViews & 15) != 15)) {
             do {
-                if (((CharacterFireEffect *)arg0)->list.count < state->record.limit) {
+                if (((CharacterFireEffect *)parent)->list.count < state->record.limit) {
                     model = state->record.model;
                     entry = (Game1BC650JointPoint *)D_800E0990[model] + func_150ADA20() % (u16)D_800E0968[model];
                     sizes[0] = state->record.width + state->record.widthRange * func_150ADA68();
@@ -270,7 +270,7 @@ void func_1518F8E0(void *arg0) {
                         state->record.frame + func_150ADA20() % (u32)(state->record.frameRange + 1),
                         &D_800A5480, 0.0f, 1.0f, state->record.unk_4C,
                         0, 0x23, 0, (func_150ADA20() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
-                        ((CharacterFireEffect *)arg0)->list.unk_0C, ((CharacterFireEffect *)arg0)->list.link.group);
+                        ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
                     if (effect != NULL) {
                         motion.source = source;
                         motion.owner = source->unique_id;
@@ -281,9 +281,9 @@ void func_1518F8E0(void *arg0) {
                         if (state->record.flags & 1) motion.callback = 1;
                         else motion.callback = 0;
                         motion.endCallback = 0;
-                        motion.parent = arg0;
+                        motion.parent = parent;
                         motion.effect = (s32)effect;
-                        func_151D2BA4(&motion, &position, 0, ((CharacterFireEffect *)arg0)->list.unk_0C, ((CharacterFireEffect *)arg0)->list.link.group);
+                        func_151D2BA4(&motion, &position, 0, ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
                     }
                 }
                 state->zero -= 1.0f;
@@ -648,7 +648,7 @@ typedef struct Game19021CLocals {
 void *func_10022EC0(void *, const void *, u32);
 
 LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
-                   s32 arg5) {
+                   s32 group) {
     Game19021CLocals locals;
     LightEffect *result;
 
@@ -674,7 +674,7 @@ LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4
     locals.position[1] = (s32)arg1->y_position;
     locals.position[2] = (s32)arg1->z_position;
     result = func_151602C0(&locals.descriptor, locals.position,
-                           0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, arg5);
+                           0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, group);
     if (result != 0) {
         func_10022EC0(result + 1, &locals.node, 8);
         func_10022EC0(((Game19021CPayload *)(result + 1))->values, locals.values, 0x20);

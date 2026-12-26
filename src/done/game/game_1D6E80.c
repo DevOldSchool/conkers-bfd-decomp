@@ -228,16 +228,16 @@ void func_151AA170(s32 arg0) {
 void func_15147D64(void *, u8);
 void func_1519F3B8(void *);
 
-void func_151AA17C(ActorStateEffect *arg0) {
+void func_151AA17C(ActorStateEffect *effect) {
     struct127 *actor;
     struct { struct127 *actor; u8 key; } message;
 
-    actor = arg0->actor;
+    actor = effect->actor;
     message.actor = actor;
-    message.key = arg0->actorKey;
+    message.key = effect->actorKey;
     func_15147D64((s32 *)(s32)&message, 0xA);
     func_151494E0((s32 *)(s32)&message, 0xA);
-    func_1519F3B8(arg0);
+    func_1519F3B8(effect);
 }
 void func_151AA1D0(void) {
     func_1519F400();
@@ -245,16 +245,16 @@ void func_151AA1D0(void) {
 void func_151AA1F0(void) {
     func_1519F400();
 }
-void func_151AA210(ActorStateEffect *arg0) {
+void func_151AA210(ActorStateEffect *effect) {
     struct127 *actor;
     struct { struct127 *actor; u8 key; } message;
 
-    actor = arg0->actor;
+    actor = effect->actor;
     message.actor = actor;
-    message.key = arg0->actorKey;
+    message.key = effect->actorKey;
     func_15147D64((s32 *)(s32)&message, 0xA);
     func_151494E0((s32 *)(s32)&message, 0xA);
-    func_1519F3B8(arg0);
+    func_1519F3B8(effect);
 }
 
 void func_151AA264(struct127 *arg0, Game71820Hit *arg1) {
@@ -363,12 +363,12 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
-void *func_151AA48C(struct127 *arg0, ActorStateEffect *arg1) {
+void *func_151AA48C(struct127 *arg0, ActorStateEffect *effect) {
     Game1D6E80SpawnDesc desc;
     BloodSprayEffect *result;
     Game1D6E80SpawnLocals link;
 
-    link.link = arg1;
+    link.link = effect;
     link.active = 1;
     desc.id = arg0->unique_id;
     desc.object = arg0;
@@ -684,24 +684,24 @@ s32 func_151AADBC(TrailEffect *arg0) {
     return 1;
 }
 typedef struct Game1D6E80GlowDescriptor {
-    s32 field0;
-    s16 field4;
-    u8 field6;
-    u8 field7;
-    s32 field8;
-    s32 fieldC;
-    u8 field10;
-    u8 field11;
-    u8 field12;
-    u8 field13;
-    u8 field14;
-    u8 field15;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
     u8 field16;
     u8 field17;
     s32 field18;
     u8 pad1C[6];
-    s16 field22;
-    s16 field24;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game1D6E80GlowDescriptor;
 
 typedef struct Game1D6E80GlowState {
@@ -719,12 +719,12 @@ typedef struct Game1D6E80GlowState {
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
-void func_151AADF8(ActorStateEffect *arg0) {
+void func_151AADF8(ActorStateEffect *effect) {
     struct127 *object;
     Game1D6E80Slot *sub;
 
-    object = arg0->actor;
-    sub = (Game1D6E80Slot *)(arg0 + 1);
+    object = effect->actor;
+    sub = (Game1D6E80Slot *)(effect + 1);
     if (sub->effectC != NULL) {
         Game1D6E80GlowState *glow = (Game1D6E80GlowState *)((QuadEffect *)sub->effectC + 1);
 
@@ -746,11 +746,11 @@ void func_151AADF8(ActorStateEffect *arg0) {
             position.y = object->y_position + 150.0f;
         }
         position.z = object->z_position;
-        if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
+        if (func_15045800(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             color = func_151D8E20();
-            position.y = arg0->ground.height;
+            position.y = effect->ground.height;
             scale = func_150ADA68() * 30.0f + 50.0f;
-            state.owner = arg0;
+            state.owner = effect;
             state.request = 1;
             state.base = 26214.4f;
             state.range = 32768.0f;
@@ -759,24 +759,24 @@ void func_151AADF8(ActorStateEffect *arg0) {
             state.basePeriod = 10;
             state.periodRange = 10;
             state.interpolation = 0.231f;
-            descriptor.fieldC = (s32)(state.base + state.range * 0.5f);
-            descriptor.field6 = 0x38;
-            descriptor.field0 = 0x60300;
-            descriptor.field4 = 0x12C;
-            descriptor.field8 = 0;
-            descriptor.field10 = 0x96;
-            descriptor.field11 = 0xFF;
-            descriptor.field12 = D_800AB414[color][0];
-            descriptor.field13 = D_800AB414[color][1];
-            descriptor.field14 = D_800AB414[color][2];
-            descriptor.field15 = 0xFF;
+            descriptor.frameSpeed = (s32)(state.base + state.range * 0.5f);
+            descriptor.texture = 0x38;
+            descriptor.flags = 0x60300;
+            descriptor.timer = 0x12C;
+            descriptor.frame = 0;
+            descriptor.alpha = 0x96;
+            descriptor.intensity = 0xFF;
+            descriptor.red = D_800AB414[color][0];
+            descriptor.green = D_800AB414[color][1];
+            descriptor.blue = D_800AB414[color][2];
+            descriptor.colorAlpha = 0xFF;
             descriptor.field18 = 0x440001;
             descriptor.field16 = 0;
             descriptor.field17 = 6;
             firstRandom = func_150ADA20();
             secondRandom = func_150ADA20();
             thirdRandom = func_150ADA20();
-            sub->effectC = func_1513C73C((s32)&descriptor, 7, 1, (s32)arg0->ground.points,
+            sub->effectC = func_1513C73C((s32)&descriptor, 7, 1, (s32)effect->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
                                      0x20, 0xFF, 1);

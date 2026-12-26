@@ -16,12 +16,12 @@ typedef struct Game1DEF60B1AB0Packet {
     f32 value;
 } Game1DEF60B1AB0Packet;
 
-void func_151B1AB0(void *arg0) {
+void func_151B1AB0(void *owner) {
     TimedEffect *temp_v0;
     Game1DEF60B1AB0Packet packet;
 
-    if ((s32)arg0 != 0) {
-        packet.owner = arg0;
+    if ((s32)owner != 0) {
+        packet.owner = owner;
         packet.type = ((struct127 *)packet.owner)->unique_id;
         packet.value = 0.0f;
         temp_v0 = func_151491F4(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
@@ -32,7 +32,7 @@ void func_151B1AB0(void *arg0) {
 }
 typedef struct Game1DEF60Emitter {
     u8 pad00;
-    u8 field01;
+    u8 group;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[0x1B];
@@ -45,16 +45,16 @@ typedef struct Game1DEF60Emitter {
 
 /* The spawn helper copies the entire 0x70-byte descriptor. */
 typedef struct Game1DEF60Billboard {
-    s32 flags, field04;
+    s32 geometrySet, geometryClear;
     s16 kind, lifetime;
-    s32 field0C, field10;
+    s32 frame, frameSpeed;
     u8 color[10];
-    s16 field1E, field20, field22;
-    f32 size, width, height;
-    f32 position[3], field3C[3];
-    f32 velocity[3], field54;
-    u32 flags58;
-    s32 field5C;
+    s16 fadeTime, fadeRate, field22;
+    f32 size, halfWidth, halfHeight;
+    f32 position[3], offset[3];
+    f32 velocity[3], gravity;
+    u32 flags;
+    s32 visibility;
     s8 modes[4];
     u8 pad64[0xC];
 } Game1DEF60Billboard;
@@ -87,33 +87,33 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
             }
             descriptor.color[9] = 0x29;
             descriptor.kind = 0xE03;
-            descriptor.flags = 0x200005;
+            descriptor.geometrySet = 0x200005;
             descriptor.color[4] = 0xB0;
             descriptor.color[5] = 0xA0;
             descriptor.color[6] = 0x2A;
             descriptor.color[0] = 0x40;
             descriptor.color[1] = 0xB;
             descriptor.color[2] = 0x6A;
-            descriptor.field04 = 0;
-            descriptor.field0C = 0;
-            descriptor.field10 = 0;
+            descriptor.geometryClear = 0;
+            descriptor.frame = 0;
+            descriptor.frameSpeed = 0;
             descriptor.color[3] = 0xFF;
             descriptor.color[8] = 0xFF;
             descriptor.modes[0] = 3;
             descriptor.modes[1] = 3;
-            descriptor.field54 = 0.0f;
-            descriptor.flags58 = 0xE05;
+            descriptor.gravity = 0.0f;
+            descriptor.flags = 0xE05;
             descriptor.modes[2] = 0xA;
             descriptor.modes[3] = -1;
-            descriptor.field1E = 0x1E;
-            descriptor.field20 = 8;
+            descriptor.fadeTime = 0x1E;
+            descriptor.fadeRate = 8;
             descriptor.field22 = 0x32;
             descriptor.size = 1.0270001f;
             spin = 0.924f;
             do {
                 descriptor.lifetime = func_150ADA20() % 41U + 0x1E;
                 descriptor.color[7] = func_150ADA20() % 156U + 0x64;
-                descriptor.width = descriptor.height = func_150ADA68() * 104.0f + 199.0f;
+                descriptor.halfWidth = descriptor.halfHeight = func_150ADA68() * 104.0f + 199.0f;
                 {
                     f32 *origin;
                     u8 heading;
@@ -133,14 +133,14 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
                                   &descriptor.velocity[0], &descriptor.velocity[2]);
                     descriptor.velocity[1] = 0.0f;
                 }
-                descriptor.flags58 &= ~0xC0;
+                descriptor.flags &= ~0xC0;
                 if (func_150ADA20() & 1) {
-                    descriptor.flags58 |= 0x40;
+                    descriptor.flags |= 0x40;
                 }
                 if (func_150ADA20() & 1) {
-                    descriptor.flags58 |= 0x80;
+                    descriptor.flags |= 0x80;
                 }
-                result = func_15130374(&descriptor, 1, 4, arg0->field0C, arg0->field01);
+                result = func_15130374(&descriptor, 1, 4, arg0->field0C, arg0->group);
                 if (result != NULL) {
                     func_10022EC0(result + 0xA8, &spin, 4);
                 }

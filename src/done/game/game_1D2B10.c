@@ -240,51 +240,51 @@ void func_151A5D2C(u16 arg0, void *arg1) {
 typedef struct Game1D2B10Effect {
     s32 flags;
     s16 duration;
-    u8 kind;
-    u8 field7;
-    s32 field8;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
     s32 step;
-    u8 field10, field11, field12, field13;
-    u8 field14, field15, field16, field17;
+    u8 alpha, intensity, red, green;
+    u8 blue, colorAlpha, field16, field17;
     s32 field18;
     u8 pad1C[4];
-    u8 field20;
+    u8 viewMask;
     u8 pad21;
-    s16 field22;
-    s16 field24;
+    s16 fadeTime;
+    s16 fadeRate;
     u8 pad26[2];
 } Game1D2B10Effect;
 
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 
-void *func_151A5D58(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, u8 arg7, s32 arg8) {
+void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, u8 arg7, s32 group) {
     s32 visible;
     Game1D2B10Effect effect;
 
     if (arg4 <= 0) {
         return 0;
     }
-    effect.field22 = 0x14;
-    effect.field24 = 0xC;
-    effect.kind = 0x38;
-    effect.field7 = 0;
+    effect.fadeTime = 0x14;
+    effect.fadeRate = 0xC;
+    effect.texture = 0x38;
+    effect.callbackSet = 0;
     visible = (arg4 == -1) ? 0 : 1;
     effect.flags = (arg5 ? 0x400 : 0) | visible | 0x1000 | 0x200 | 0x100 | 0x2000 | 0x8000 | 0x20000;
     effect.duration = (arg4 == -1) ? 0x12C : arg4 + 0x14;
-    effect.field8 = 0;
+    effect.frame = 0;
     effect.step = (arg4 == -1) ? 0 : 0x140000 / (arg4 + 0x14);
-    effect.field10 = arg1;
-    effect.field11 = 0xFF;
-    effect.field12 = 0xFF;
-    effect.field13 = 0x83;
-    effect.field14 = 0x1E;
-    effect.field15 = 0xFF;
+    effect.alpha = alpha;
+    effect.intensity = 0xFF;
+    effect.red = 0xFF;
+    effect.green = 0x83;
+    effect.blue = 0x1E;
+    effect.colorAlpha = 0xFF;
     effect.field18 = (arg6 ? 2 : 3) + 0x440000;
     effect.field16 = 0;
     effect.field17 = 6;
-    effect.field20 = 0xFF;
+    effect.viewMask = 0xFF;
     return func_1513C650((s32)&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, func_150ADA20() & 0xFF,
-                         (func_150ADA20() & 1) + (func_150ADA20() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, arg7, arg8);
+                         (func_150ADA20() & 1) + (func_150ADA20() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, arg7, group);
 }
 
 typedef struct Game1D3420Object {
@@ -340,19 +340,19 @@ void func_151A5F70(TimedEffect *arg0, void *arg1, u8 arg2) {
     }
 }
 typedef struct Game1D3420Spawn {
-    u8 kind, subtype;
-    s16 flags, life;
+    u8 texture, callbackSet;
+    s16 modes, life;
     u8 reserved6[2];
-    s32 frame, rate;
+    s32 frame, frameSpeed;
     u8 colors[4];
-    f32 radius, height;
+    f32 width, height;
     f32 position[3], angles[3], scale[3];
-    s32 options;
-    u8 alpha, color, mode46, mode47;
-    s32 control;
+    s32 flags;
+    u8 alpha, intensity, mode46, mode47;
+    s32 visibility;
     u8 unused50, inactive51[3];
     s32 unk_50;
-    s16 unk_54, unk_56;
+    s16 fadeTime, fadeRate;
 } Game1D3420Spawn;
 
 typedef struct Game1D3420Extension {
@@ -376,12 +376,12 @@ s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 #define RANDOM_U8() ((u8)func_150ADA20())
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_151A6068(Game1D3420Object *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
+void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
     Game1D3420Spawn spawn;
     Game1D3420Extension extension;
     Game1D3420Effect *result;
 
-    extension.owner = arg0;
+    extension.owner = owner;
     extension.angle = 0.0f;
     extension.velocity = RAND_RANGE(-380.0f, 80.0f);
     extension.scale = RAND_RANGE(2700.0f, 1300.0f);
@@ -390,28 +390,28 @@ void func_151A6068(Game1D3420Object *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, 
     extension.step = (RANDOM_U8() & 3) + 4;
     extension.brightness = 255;
     extension.elapsed = 0.0f;
-    extension.enabled = arg3;
-    spawn.kind = 0x6B;
-    spawn.subtype = 10;
-    spawn.flags = 0x4C03;
+    extension.enabled = enabled;
+    spawn.texture = 0x6B;
+    spawn.callbackSet = 10;
+    spawn.modes = 0x4C03;
     spawn.life = 240;
     spawn.frame = 0;
-    spawn.rate = 0;
+    spawn.frameSpeed = 0;
     spawn.colors[0] = 255;
     spawn.colors[1] = 255;
     spawn.colors[2] = 255;
     spawn.colors[3] = 255;
-    spawn.radius = arg0->radius;
-    spawn.height = arg0->height;
-    spawn.position[0] = arg0->position[0];
-    spawn.position[1] = arg0->position[1];
-    spawn.position[2] = arg0->position[2];
-    spawn.options = 0x01EC0009;
+    spawn.width = owner->radius;
+    spawn.height = owner->height;
+    spawn.position[0] = owner->position[0];
+    spawn.position[1] = owner->position[1];
+    spawn.position[2] = owner->position[2];
+    spawn.flags = 0x01EC0009;
     spawn.alpha = 255;
-    spawn.color = 255;
+    spawn.intensity = 255;
     spawn.mode46 = 0;
     spawn.mode47 = 0;
-    spawn.control = arg1;
+    spawn.visibility = visibility;
     spawn.unused50 = 255;
     spawn.angles[0] = 0.0f;
     spawn.angles[1] = 0.0f;
@@ -420,7 +420,7 @@ void func_151A6068(Game1D3420Object *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, 
     spawn.scale[1] = 1.0f;
     spawn.scale[2] = 1.0f;
     result = func_1513D2F0((s32)&spawn, (s32)D_800A4AA0,
-        0, 0x28, 0, 0x20, 0, 0, 0, 0x1C, arg4, arg5);
+        0, 0x28, 0, 0x20, 0, 0, 0, 0x1C, arg4, group);
     if (result != NULL) {
         Game1D3420Extension *payload = &result->extension;
 
@@ -429,21 +429,21 @@ void func_151A6068(Game1D3420Object *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, 
             LightSettings light;
             s32 position[3];
 
-            position[0] = arg0->position[0];
-            position[1] = (arg0->height >> 1) + arg0->position[1];
-            position[2] = arg0->position[2];
+            position[0] = owner->position[0];
+            position[1] = (owner->height >> 1) + owner->position[1];
+            position[2] = owner->position[2];
             light.flags = 2;
             light.updateCallback = 2;
             light.timer = 300;
             light.callbackSet = 6;
             payload->light = func_1516284C(&light, position,
-                255, 0x79, 0, 255, 0, 0, 14, arg4, arg5);
+                255, 0x79, 0, 255, 0, 0, 14, arg4, group);
         }
     }
     if (arg2 != 0) {
-        func_1000FA64(0x1AA, arg0->position[0], arg0->position[1],
-            arg0->position[2], 0x4000, 1000, 750, D_1000EF40,
-            (s32)arg0, 0, 8, func_150ADA20() & 0x300);
+        func_1000FA64(0x1AA, owner->position[0], owner->position[1],
+            owner->position[2], 0x4000, 1000, 750, D_1000EF40,
+            (s32)owner, 0, 8, func_150ADA20() & 0x300);
     }
 }
 

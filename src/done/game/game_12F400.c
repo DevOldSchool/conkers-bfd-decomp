@@ -169,15 +169,15 @@ typedef struct Game12F400Object {
 
 s32 func_15100600(void *, void *, void *, u8, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32);
 
-s32 func_151026BC(Game12F400Object *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, s32 arg5) {
+s32 func_151026BC(Game12F400Object *owner, s16 lifetime, u8 arg2, u8 aimed, u8 arg4, s32 group) {
     s32 offset;
     s32 var_t0;
     s32 var_v1;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
-    switch (arg0->type) {
+    switch (owner->type) {
     case 0x58:
     case 0x5B:
     case 0x80:
@@ -193,7 +193,7 @@ s32 func_151026BC(Game12F400Object *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, s
         var_t0 = 0;
         break;
     default:
-        if (arg0->inner->field78 == 0x3B) {
+        if (owner->inner->field78 == 0x3B) {
             var_v1 = 0xFF;
             var_t0 = 0;
         } else {
@@ -203,9 +203,9 @@ s32 func_151026BC(Game12F400Object *arg0, s16 arg1, u8 arg2, u8 arg3, u8 arg4, s
         break;
     }
     offset = arg2 * 0xC;
-    return func_15100600(arg0, (u8 *)D_800A21A0 + offset, (u8 *)D_800A21F4 + offset, D_800A2248[arg2],
-                         arg1, var_v1, var_t0, 0, 20.0f, (f32) 20, 4.0f, 0.08f,
-                         arg3, arg4, arg5);
+    return func_15100600(owner, (u8 *)D_800A21A0 + offset, (u8 *)D_800A21F4 + offset, D_800A2248[arg2],
+                         lifetime, var_v1, var_t0, 0, 20.0f, (f32) 20, 4.0f, 0.08f,
+                         aimed, arg4, group);
 }
 void func_151403A8();
 
@@ -249,12 +249,12 @@ typedef struct Game12F400State {
 
 s32 func_1510281C(Game12F400State *arg0, s16 arg1) {
     Game12F400ControlPayload *temp_v0;
-    Game12F400LinkedState *temp_v1;
+    Game12F400LinkedState *linked;
 
     temp_v0 = &arg0->control->payload;
     if (arg1 == temp_v0->selector) {
-        temp_v1 = temp_v0->linked;
-        if ((temp_v1 == 0) || (temp_v1->deep->active != 0)) {
+        linked = temp_v0->linked;
+        if ((linked == 0) || (linked->deep->active != 0)) {
             return 0;
         }
     }
@@ -284,12 +284,12 @@ typedef struct Game12F400WideState {
 
 s32 func_151028AC(Game12F400WideState *arg0, s16 arg1) {
     Game12F400ControlPayload *temp_v0;
-    Game12F400LinkedState *temp_v1;
+    Game12F400LinkedState *linked;
 
     temp_v0 = &arg0->control->payload;
     if (arg1 == temp_v0->selector) {
-        temp_v1 = temp_v0->linked;
-        if ((temp_v1 == 0) || (temp_v1->deep->active != 0)) {
+        linked = temp_v0->linked;
+        if ((linked == 0) || (linked->deep->active != 0)) {
             return 0;
         }
     }

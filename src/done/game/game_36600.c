@@ -8,7 +8,7 @@
 
 FlareNode *func_1517E080(s32, s32);
 
-void func_15009150(s32 arg0) {
+void func_15009150(s32 level) {
     D_800DDD64 = NULL;
     D_800DDD61 = 0;
     D_800DD2D0 = 0;

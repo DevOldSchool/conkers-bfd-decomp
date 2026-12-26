@@ -75,7 +75,7 @@ typedef struct {
     u8 color;
 } GameE1280Packet;
 
-void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 arg2) {
+void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
     Vec3f *position = arg1;
     GameE1280Packet packet;
     TrailEffect *result;
@@ -83,7 +83,7 @@ void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 arg2) {
     func_10022EC0(&packet, arg0, 0x40);
     packet.flag_a = 0;
     packet.zero_a = 0.0f;
-    packet.color = arg2;
+    packet.color = color;
     packet.subtype = 2;
     packet.mode = 0x1F4;
     packet.combined = arg0->field14 + arg0->field18;
@@ -288,7 +288,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
     Vtx_t *vtx;
     GameE1280TimedEntry *records;
     Vec3f next;
@@ -349,11 +349,11 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
                     } while (--remaining != 0 && cursor != arg0->head);
                 }
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
-            arg1 = func_15142B7C(arg1, 1, 0x160600);
-            arg1 = func_1513F4E4(arg1, 0x4D, &flag);
-            arg1 = func_15142C10(arg1, settings->color24, settings->color24, settings->color24, 0xFF, &flag);
-            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
+            gdl = func_15142B7C(gdl, 1, 0x160600);
+            gdl = func_1513F4E4(gdl, 0x4D, &flag);
+            gdl = func_15142C10(gdl, settings->color24, settings->color24, settings->color24, 0xFF, &flag);
+            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags1E & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -463,9 +463,9 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
                 vtx->cn[3] = nextAlpha;
                 vtx->flag = 0;
                 vtx++;
-                gSPVertex(arg1++, vtx - 4, 4, 0);
-                gSP1Triangle(arg1++, 0, 1, 2, 0);
-                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                gSPVertex(gdl++, vtx - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (curTexture < nextTexture) {
                     func_10022EC0(vtx, vtx - 2, 0x20);
                     vtx[-2].tc[0] -= 0x4000;
@@ -486,7 +486,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *arg1, s16 arg2) {
             } while (previous != arg0->tail);
         }
     }
-    return arg1;
+    return gdl;
 }
 void func_150B5060(TrailEffect *arg0) {
     GameE1280State *temp_v0;
@@ -502,7 +502,7 @@ typedef struct GameE1280TrailHeader {
     Vec3f position;
     s16 life;
     u16 flags;
-    s32 kind;
+    s32 callbackSet;
     u8 unused14;
     u8 capacity;
     u8 unused16[6];
@@ -515,19 +515,19 @@ typedef struct GameE1280TrailParameters {
     u8 unused14[4];
     u8 flags;
     u8 texture;
-    u8 color;
+    u8 intensity;
     u8 alpha;
     u8 unused1C[4];
 } GameE1280TrailParameters;
 
 typedef struct GameE1280TrailStyle {
-    s32 mode;
-    s32 first;
-    s32 second;
-    s32 texture;
-    s32 scale;
-    s32 primary;
-    s32 secondary;
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;
+    s32 combineMode;
+    s32 renderFlags2;
+    s32 renderFlags3;
     s8 colorMode;
     s8 alphaMode;
     u8 padding[2];
@@ -572,18 +572,18 @@ void func_150B5088(TrailEffect *arg0) {
 
     state = arg0->data;
     preset = &D_8009FBF0[state->preset38];
-    style.mode = 0;
-    style.first = 1;
-    style.second = 0x160600;
-    style.texture = 3;
-    style.scale = 0x10;
-    style.primary = 0x80;
-    style.secondary = 0x20;
+    style.renderFlags = 0;
+    style.geometrySet = 1;
+    style.geometryClear = 0x160600;
+    style.renderMode = 3;
+    style.combineMode = 0x10;
+    style.renderFlags2 = 0x80;
+    style.renderFlags3 = 0x20;
     style.colorMode = 0;
     style.alphaMode = 9;
     header.flags = 1;
     parameters.texture = 6;
-    parameters.color = state->color24;
+    parameters.intensity = state->color24;
     parameters.flags = 8;
     parameters.alpha = (s8)state->alpha26;
     header.position = arg0->position;

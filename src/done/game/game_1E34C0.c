@@ -31,7 +31,7 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
                    f32 arg5, s16 arg6, u8 arg7, s32 arg8, f32 arg9,
-                   u8 arg10, u8 arg11, u8 arg12, s32 arg13) {
+                   u8 arg10, u8 arg11, u8 arg12, s32 group) {
     ModelEffect *result;
     Game1B6010Spawn spawn;
     f32 extra[2];
@@ -94,7 +94,7 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
     spawn.field70 = 0;
     spawn.step = step;
     spawn.rate = 0xFF / step;
-    result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, arg13);
+    result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, group);
     if (result != 0) {
         func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));
     }

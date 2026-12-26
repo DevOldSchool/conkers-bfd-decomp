@@ -24,6 +24,7 @@ their existing identity so symbols, old notes and Git history remain searchable.
 | [Models and scenes](assets/models/README.md) | [Reference corrections](assets/models/us_model_reference_corrections.md), geometry, pose, placement and validation |
 | [Materials and render state](assets/materials/README.md) | [Material frontier](assets/materials/us_model_material_frontier.md), texture formats and consumer state |
 | [Semantic naming](assets/naming/README.md) | [Confidence contract](assets/naming/model_name_confidence_review.md), character, prop and resource descriptions |
+| [Names](names/README.md) | Evidence for the names of functions, globals, members and constants, and the names that wait |
 | [Audio](assets/audio/README.md) | Audio formats, soundtrack fidelity and album correspondence |
 | [Interface and fonts](assets/interface/README.md) | Glyph/HUD resources and reference coverage |
 | [Debugger](debugger/README.md) | Retail overlay, debug metadata and storage/section evidence |

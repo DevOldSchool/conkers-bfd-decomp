@@ -7,37 +7,37 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_allocator_transfer_controller_boundaries.md
  */
 
-void func_80022D10(void *, s32);
-s32 func_80024920(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
+void osInvalDCache(void *, s32);
+s32 osPiStartDma(OSIoMesg *, s32, s32, u32, void *, u32, OSMesgQueue *);
 
-void func_800030A0(s32, OSMesgQueue *, void **, s32);
+void osCreatePiManager(s32, OSMesgQueue *, void **, s32);
 
 void func_80004470(void) {
     s32 index;
 
-    func_800030A0(0x96, &D_800388B0, D_800380E0, 0xC8);
+    osCreatePiManager(0x96, &D_800388B0, D_800380E0, 0xC8);
     index = 0;
     for (;;) {
-        func_80023790(&D_80038908[index], &D_800388F8[index], 1);
+        osCreateMesgQueue(&D_80038908[index], &D_800388F8[index], 1);
         index++;
         if (D_80038904 == &D_800388F8[index]) {
             break;
         }
     }
-    func_80023790(&D_800388C8, D_80038400, 0x12C);
+    osCreateMesgQueue(&D_800388C8, D_80038400, 0x12C);
     D_8003A570 = 0;
     D_8003A571 = 0;
 }
 void func_8000480C(u32, void *, u32);
 
-void func_80004514(u32 source, void *destination, u32 size, s32 blocking) {
+void rom_read(u32 source, void *destination, u32 size, s32 blocking) {
     OSMesgQueue *queue;
     OSIoMesg request;
     OSIoMesg *message;
     s32 index;
     u8 messageIndex;
 
-    index = D_8002BE00->id - 3;
+    index = __osRunningThread->id - 3;
     if ((size < 0xC8U) && (index == 0)) {
         func_8000480C(source, destination, size);
         return;
@@ -62,17 +62,17 @@ void func_80004514(u32 source, void *destination, u32 size, s32 blocking) {
         message = &request;
         queue = &D_80038908[index];
     }
-    func_80022D10(destination, ((s32 *)&size)[0]);
-    func_80024920(message, 0, 0, source, destination, size, queue);
+    osInvalDCache(destination, ((s32 *)&size)[0]);
+    osPiStartDma(message, 0, 0, source, destination, size, queue);
     if (blocking != 0) {
-        func_80023440(queue, 0, 1);
+        osRecvMesg(queue, 0, 1);
     }
 }
 void func_80004674(void) {
     s32 i;
 
     for (i = 0; i < (s32)D_8003A571; i++) {
-        func_80023440(&D_800388C8, 0, 1);
+        osRecvMesg(&D_800388C8, 0, 1);
     }
     D_8003A571 = 0;
 }
@@ -84,11 +84,11 @@ void func_800046E4(u32 source, void *destination, u32 size) {
     u32 processed;
 
     processed = 0;
-    index = D_8002BE00->id - 3;
+    index = __osRunningThread->id - 3;
     if ((index >= 4) || (index < 0)) {
         index = 0;
     }
-    func_80022D10(destination, size);
+    osInvalDCache(destination, size);
     if (size != 0) {
         do {
             if (size - processed < 0x14000U) {
@@ -96,8 +96,8 @@ void func_800046E4(u32 source, void *destination, u32 size) {
             } else {
                 chunk = 0x14000;
             }
-            func_80024920(&request, 0, 0, source, destination, chunk, &D_80038908[index]);
-            func_80023440(&D_80038908[index], &response, 1);
+            osPiStartDma(&request, 0, 0, source, destination, chunk, &D_80038908[index]);
+            osRecvMesg(&D_80038908[index], &response, 1);
             processed += chunk;
             source += chunk;
             destination = (u8 *)destination + chunk;
@@ -109,7 +109,7 @@ typedef union {
     u16 half[2];
 } TransferWord;
 
-void func_80022A60(OSThread *);
+void osStartThread(OSThread *);
 
 void func_8000480C(u32 source, void *destination, u32 size) {
     u32 count;
@@ -168,6 +168,6 @@ void func_8000480C(u32 source, void *destination, u32 size) {
     }
     D_8003A572 = 0;
     if (D_8003A575 != 0) {
-        func_80022A60(&D_80035910);
+        osStartThread(&piThread);
     }
 }

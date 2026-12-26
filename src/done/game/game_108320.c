@@ -9,18 +9,18 @@
  */
 
 typedef struct Game108320BeamPacket {
-    s8 kind;
+    s8 texture;
     u8 pad1;
-    s16 flags, life;
+    s16 modes, life;
     u8 pad6[2];
-    s32 field8, fieldC;
+    s32 frame, frameSpeed;
     u8 color[4];
     u8 pad14[8];
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 field44, field45;
+    s32 flags;
+    u8 alpha, intensity;
     u8 pad46[0x12];
 } Game108320BeamPacket;
 
@@ -55,7 +55,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 group) {
     s32 transform;
     Vec3f first;
     Vec3f second;
@@ -74,17 +74,17 @@ void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
         delta.z = D_8008892C[arg1] * (second.z - first.z);
         squared = delta.x * delta.x + delta.z * delta.z;
         if (!(fabsf(squared) < 0.0001f)) {
-            packet.kind = 0x17;
-            packet.fieldC = 0x243A;
-            packet.field8 = 0;
-            packet.mode = 0x401;
+            packet.texture = 0x17;
+            packet.frameSpeed = 0x243A;
+            packet.frame = 0;
+            packet.flags = 0x401;
             packet.life = D_80088930[arg1];
-            packet.field44 = 0xFF;
-            packet.field45 = 0xFF;
+            packet.alpha = 0xFF;
+            packet.intensity = 0xFF;
             // RULE-EXCEPTION: layout, the three stores must share a line (47 when split; as in func_150DB518).
             packet.color[2] = 0xC8, packet.color[1] = 0xC8, packet.color[0] = 0xC8;
             packet.color[3] = 0xC8;
-            packet.flags = 0x401;
+            packet.modes = 0x401;
             packet.position = first;
             packet.scale.x = 1.0f;
             packet.scale.y = 1.0f;
@@ -93,7 +93,7 @@ void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 arg3) {
             packet.direction.x = delta.z * inverse;
             packet.direction.y = 0.0f;
             packet.direction.z = delta.x * inverse;
-            result = func_1513D524(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, arg3);
+            result = func_1513D524(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, group);
             if (result != NULL) {
                 result->motion.delta = delta;
                 result->motion.field11C = D_80088934[arg1];
@@ -191,49 +191,49 @@ void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
     }
 }
 typedef struct Game108320SpawnConfig {
-    s8 field_00;
+    s8 texture;
     u8 pad01;
-    s16 field_02;
-    s16 field_04;
+    s16 modes;
+    s16 timer;
     u8 pad06[2];
-    s32 field_08;
-    s32 field_0C;
+    s32 frame;
+    s32 frameSpeed;
     u8 colour[4];
     u8 pad14[0x2C];
-    s32 field_40;
-    u8 field_44;
-    u8 field_45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 tail_pad[0x10];
 } Game108320SpawnConfig;
 
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void func_150DB518(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
-                   s16 arg5, u8 arg6, s32 arg7) {
+void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeight,
+                   s16 timer, u8 arg6, s32 group) {
     Game108320SpawnConfig config;
     BeamEffect *result;
 
-    if ((arg0 != 0) && (arg1 != 0) && (arg2 != 0) && (arg3 != 0) &&
-        (arg4 != 0) && (arg5 != 0)) {
-        config.field_00 = 0x17;
-        config.field_0C = 0x243A;
-        config.field_40 = 0x401;
-        config.field_44 = 0xFF;
-        config.field_08 = 0;
-        config.field_04 = arg5;
-        config.field_45 = 0xFF;
+    if ((position != 0) && (yaw != 0) && (halfWidth != 0) && (alpha != 0) &&
+        (halfHeight != 0) && (timer != 0)) {
+        config.texture = 0x17;
+        config.frameSpeed = 0x243A;
+        config.flags = 0x401;
+        config.alpha = 0xFF;
+        config.frame = 0;
+        config.timer = timer;
+        config.intensity = 0xFF;
         /* Keep this grouping to preserve IDO's t6/t7/t8/t9 constant materialisation order. */
         config.colour[2] = 0xC8, config.colour[1] = 0xC8, config.colour[0] = 0xC8;
         config.colour[3] = 0xC8;
-        config.field_02 = 0x401;
+        config.modes = 0x401;
         result = func_1513D524(&config, 0, 0xA, 0, 8, 0, 0x14,
-                               arg6, arg7);
+                               arg6, group);
         if (result != 0) {
-            ((Game108320Payload *)(result + 1))->position = (Vec3f *)arg0;
-            ((Game108320Payload *)(result + 1))->yaw = (f32 *)arg1;
-            ((Game108320Payload *)(result + 1))->halfWidth = (f32 *)arg2;
-            ((Game108320Payload *)(result + 1))->halfHeight = (f32 *)arg4;
-            ((Game108320Payload *)(result + 1))->alpha = (f32 *)arg3;
+            ((Game108320Payload *)(result + 1))->position = (Vec3f *)position;
+            ((Game108320Payload *)(result + 1))->yaw = (f32 *)yaw;
+            ((Game108320Payload *)(result + 1))->halfWidth = (f32 *)halfWidth;
+            ((Game108320Payload *)(result + 1))->halfHeight = (f32 *)halfHeight;
+            ((Game108320Payload *)(result + 1))->alpha = (f32 *)alpha;
         }
     }
 }

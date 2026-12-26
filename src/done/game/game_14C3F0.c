@@ -41,7 +41,7 @@ void func_1511EF40(PlacedObject *arg0) {
         motion->timer -= D_800BE9E4;
         if (motion->timer <= 0) {
             actor = &D_800DBFF0[arg0->unk_84.w];
-            func_151239CC(actor, 0xA);
+            func_151239CC(actor, CAMERA_SLOT_CUTSCENE);
         }
     }
     if (arg0->unk_80.w == 1) {
@@ -66,7 +66,7 @@ void func_1511EF40(PlacedObject *arg0) {
         if (D_80082FA0 >= arg0->unk_84.w) {
             actor = &D_800DBFF0[arg0->unk_84.w];
             if (actor->movementMode != 0x400000) {
-                func_15123934(actor, 0x400000, 0, actor->angleOffsetPreset, 0xA);
+                func_15123934(actor, 0x400000, 0, actor->angleOffsetPreset, CAMERA_SLOT_CUTSCENE);
             }
             actor->lookAt.x = arg0->x;
             actor->lookAt.y = arg0->y;
@@ -87,7 +87,7 @@ void func_1511EF40(PlacedObject *arg0) {
             motion->angle = 90.0f;
             arg0->unk_80.w = 0;
             arg0->disabled = 1;
-            if (D_80082FA0 >= arg0->unk_84.w) func_151239CC(actor, 0xA);
+            if (D_80082FA0 >= arg0->unk_84.w) func_151239CC(actor, CAMERA_SLOT_CUTSCENE);
         }
     }
 }
@@ -104,7 +104,7 @@ void func_1511F31C(PlacedObject *arg0) {
     u16 type;
 
     type = arg0->settings.h[1];
-    if ((arg0->modelIndex == 0x8005) && (D_800BE9F0 == 0x35)) {
+    if ((arg0->modelIndex == 0x8005) && (D_800BE9F0 == LEVEL_W1_POO_BOSS)) {
         object = func_151149AC(type);
         if (object != 0) {
             func_1511490C(transform, object);

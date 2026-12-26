@@ -8,14 +8,14 @@
  */
 
 #if PROFILE_US
-#define queue_start func_800226F0
+#define queue_start bzero
 #define configure_task func_800061F8
-#define reset_task func_80022790
-#define set_interrupt_mask func_80022A30
-#define get_interrupt_mask func_80022A40
-#define enable_interrupts func_80022A50
+#define reset_task osInitialize
+#define set_interrupt_mask __osSetSR
+#define get_interrupt_mask __osGetSR
+#define enable_interrupts __osSetFpcCsr
 #define queue_message func_800037F0
-#define start_task func_80022A60
+#define start_task osStartThread
 #define bss_start D_8002D4B0
 #define task_stack D_8002D8B0
 #define task_queue D_800318B0
@@ -47,22 +47,22 @@ u16 *D_8002AAE8[2] = { 0, 0 };
 
 void queue_message(OSThread *, s32, void *, s32, void *, s32);
 void configure_task(s32, s32);
-void func_800034E0(s32);
+void osCreateViManager(s32);
 void func_80003920(void);
 void func_80003930(void);
 void func_80003BD0(void);
 s32 func_80003C40(s32, s32, s32, s32);
 s32 func_80003C6C(s32, s32, s32, s32, s32);
 void func_80004470(void);
-void func_80004514(u32, void *, u32, s32);
+void rom_read(u32, void *, u32, s32);
 void func_80005218(void);
 s32 func_80006240(s32, void *, s32);
 void func_8000709C(void);
-void func_80022C90(void *, s32);
-void func_80022D10(void *, s32);
-void func_80022BB0(OSThread *, s32);
+void osInvalICache(void *, s32);
+void osInvalDCache(void *, s32);
+void osSetThreadPri(OSThread *, s32);
 void func_80001420(void);
-void func_80004074(s32);
+void memory_free(s32);
 void func_80005B04(s32);
 void func_80005BE0(void);
 void func_85007830(void);
@@ -93,10 +93,10 @@ void func_80001050(void) {
 void func_800010F8(s32 arg0) {
     func_80004470();
     queue_message(&D_80031AE0, 3, &D_10001194, arg0, &task_queue, 10);
-    if ((D_8002AC5C == 0) && (D_80000310 == 0x17D9)) {
+    if ((D_8002AC5C == 0) && (osCicId == 0x17D9)) {
         start_task(&D_80031AE0);
     }
-    func_80022BB0(&task_queue, 0);
+    osSetThreadPri(&task_queue, 0);
     for (;;) {
     }
 }
@@ -113,13 +113,13 @@ void func_80001194(s32 arg0) {
 
     func_80005218();
     clear_size = 0x80400000 - (s32)queue_end;
-    if (D_8000030C == 0) {
+    if (osResetType == 0) {
         queue_start(queue_end, clear_size);
     } else {
         queue_start(&D_800E9D10, 0x80400000 - (s32)&D_800E9D10);
     }
-    func_80022C90(queue_end, clear_size);
-    func_80022D10(queue_end, clear_size);
+    osInvalICache(queue_end, clear_size);
+    osInvalDCache(queue_end, clear_size);
     func_80003920();
     func_80003930();
     func_80003BD0();
@@ -127,21 +127,21 @@ void func_80001194(s32 arg0) {
     framebufferSize = 0x1ECC0;
     D_8002AAE8[0] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
     D_8002AAE8[1] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
-    func_800034E0(0xFE);
+    osCreateViManager(0xFE);
     offset = (s32)&D_42450;
-    func_80004514(offset, D_80082B20, 0x10U, 1);
+    rom_read(offset, D_80082B20, 0x10U, 1);
     /* The game .data address holds the ROM offset table until func_80006240 unpacks the section there. */
     sp44 = (s32)D_80082B20[0] + offset;
     sp28 = (u32)&D_19EA88 - sp44;
     sp40 = func_80003C40(sp28, 1, 2, 0);
-    func_80004514(sp44, (void *)sp40, sp28, 1);
+    rom_read(sp44, (void *)sp40, sp28, 1);
     func_80006240(sp40, D_80082B20, D_8003809C);
-    func_80004074(sp40);
+    memory_free(sp40);
     D_800354F8 = ((s32)&D_80033330 + 0xF) & ~0xF;
     block_count = ((u32)&D_151FA130 - (u32)&D_15000000 + 0xFFF) >> 12;
     D_800354FC = ((s32)&D_80032B30 + 0xF) & ~0xF;
     sp28 = block_count + 1;
-    func_80004514(offset + 4, (void *)D_800354FC,
+    rom_read(offset + 4, (void *)D_800354FC,
                   ((((block_count + 2) << 2) + 0xF) | 0xF) ^ 0xF, 1);
     for (i = 0; i < sp28; i++) {
         ((s32 *)D_800354FC)[i] =

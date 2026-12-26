@@ -58,7 +58,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 func_150484A0(f32, f32);
 
-void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s16 arg11, u16 arg12, s8 arg13, s16 arg14, s16 arg15, s32 arg16, u8 arg17, u8 arg18, s32 arg19, u8 arg20, u8 arg21, f32 arg22, f32 arg23, f32 arg24, f32 arg25, f32 arg26, f32 arg27) {
+void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 scale, f32 speed, f32 range, f32 rate, s16 lifetime, u16 material, s8 arg13, s16 arg14, s16 arg15, s32 owner, u8 arg17, u8 arg18, s32 timeout, u8 arg20, u8 arg21, f32 arg22, f32 arg23, f32 arg24, f32 arg25, f32 arg26, f32 arg27) {
     Game10EF60Effect *effect;
     s32 width;
     s32 height;
@@ -66,7 +66,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 
     effect = func_15167A68(0xB, 0, 0x100, 1, 0xFF, 1);
     if (effect != NULL) {
-        effect->lifetime = arg11;
+        effect->lifetime = lifetime;
         effect->x = arg1;
         effect->y = arg2;
         effect->z = arg3;
@@ -78,19 +78,19 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         effect->target_x = arg4;
         effect->target_y = arg5;
         effect->target_z = arg6;
-        effect->speed = arg8;
-        effect->scale = arg7;
-        effect->range = arg9;
-        effect->rate = arg10;
+        effect->speed = speed;
+        effect->scale = scale;
+        effect->range = range;
+        effect->rate = rate;
         effect->fieldE3 = 0;
         effect->fieldFC = arg20;
         effect->fieldFD = 0;
         effect->fieldFE = arg21;
-        effect->owner = (struct127 *)arg16;
-        effect->material = arg12;
+        effect->owner = (struct127 *)owner;
+        effect->material = material;
         effect->mode = arg13;
         if (effect->mode != 0) {
-            if (arg16 == 0) {
+            if (owner == 0) {
                 func_1516979C(effect);
                 return;
             }
@@ -99,7 +99,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
             effect->fieldD4 = arg15;
             effect->fieldDA = arg17;
             effect->fieldE2 = arg18;
-            effect->timeout = arg19;
+            effect->timeout = timeout;
             effect->fieldE4 = arg22;
             effect->fieldE8 = arg23;
             effect->fieldEC = arg24;
@@ -365,7 +365,7 @@ typedef struct Game10EF60Owner {
 s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {
+Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
     Vec3f points[2];
     f32 camera[3];
     f32 normal[3];
@@ -419,7 +419,7 @@ Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {
             normal[2] = delta[0] * arg1->dy - delta[1] * arg1->dx;
             length = sqrtf(normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]);
             if (length == 0.0f) {
-                return arg0;
+                return gdl;
             }
             scale = range / length;
             normal[0] *= scale;
@@ -437,15 +437,15 @@ Gfx *func_150E28DC(Gfx *arg0, Game10EF60Effect *arg1, s16 arg2) {
                 arg1->quads[D_800BE9C0][i].pos[j] = corners[i][j];
             }
         }
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8008CA4C[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, D_8008CA4C[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
         flag = 0;
-        arg0 = func_15142FBC(arg0, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
-        gSPVertex(arg0++, arg1->quads[D_800BE9C0], 4, 0);
-        gSP1Triangle(arg0++, 0, 1, 3, 0);
-        gSP1Triangle(arg0++, 0, 3, 2, 0);
+        gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
+        gSPVertex(gdl++, arg1->quads[D_800BE9C0], 4, 0);
+        gSP1Triangle(gdl++, 0, 1, 3, 0);
+        gSP1Triangle(gdl++, 0, 3, 2, 0);
     }
     arg1->fieldDB = 1;
-    return arg0;
+    return gdl;
 }
 s32 func_150E2DA4(s32 arg0, s32 arg1) {
     return arg0;
@@ -454,22 +454,22 @@ void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32,
                    f32, s16, u16, s8, s16, s16, s32, u8, u8, s32,
                    u8, u8, f32, f32, f32, f32, f32, f32);
 
-void func_150E2DB4(s32 arg0, u8 arg1, s16 arg2, s32 arg3,
+void func_150E2DB4(s32 owner, u8 arg1, s16 arg2, s32 timeout,
                    f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8,
-                   f32 arg9, s16 arg10, s16 arg11, u16 arg12, u8 arg13) {
+                   f32 arg9, s16 arg10, s16 arg11, u16 lifetime, u8 arg13) {
     func_150E1AB0(0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                  40.0f, 400.0f, (s32)arg12, 0x27, 1, (s32)arg10,
-                  (s32)arg11, arg0, (s32)arg1, (s32)arg2, arg3, 0,
+                  40.0f, 400.0f, (s32)lifetime, 0x27, 1, (s32)arg10,
+                  (s32)arg11, owner, (s32)arg1, (s32)arg2, timeout, 0,
                   (s32)arg13, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 
-void func_150E2EA4(s32 arg0, u8 arg1, s16 arg2, s32 arg3,
+void func_150E2EA4(s32 owner, u8 arg1, s16 arg2, s32 timeout,
                    f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8,
-                   f32 arg9, s16 arg10, s16 arg11, u16 arg12,
-                   f32 arg13, f32 arg14, u8 arg15, f32 arg16) {
-    func_150E1AB0(0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, arg16, 0.0f,
-                  arg13, arg14, (s32)arg12, 0x27, 1, (s32)arg10,
-                  (s32)arg11, arg0, (s32)arg1, (s32)arg2, arg3, 0,
+                   f32 arg9, s16 arg10, s16 arg11, u16 lifetime,
+                   f32 range, f32 rate, u8 arg15, f32 scale) {
+    func_150E1AB0(0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, scale, 0.0f,
+                  range, rate, (s32)lifetime, 0x27, 1, (s32)arg10,
+                  (s32)arg11, owner, (s32)arg1, (s32)arg2, timeout, 0,
                   (s32)arg15, arg4, arg5, arg6, arg7, arg8, arg9);
 }
 void func_150E2F90(s32 arg0, s32 arg1, s16 arg2) {

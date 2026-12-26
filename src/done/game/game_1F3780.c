@@ -46,12 +46,12 @@ const Vec3f D_800AAB80[10] = {
 };
 
 typedef struct Game1F3780EventPacket {
-    u8 type;
+    u8 flags;
     u8 pad1;
     s16 duration;
-    u8 field4;
-    u8 field5;
-    s8 field6;
+    u8 strength;
+    u8 viewMask;
+    s8 updateCallback;
     u8 pad7;
 } Game1F3780EventPacket;
 
@@ -71,7 +71,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void *func_151C62D0(struct127 *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 arg5, s32 arg6) {
+void *func_151C62D0(struct127 *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg5, s32 group) {
     Vec3f position;
     Vec3f direction;
     Vec3f start;
@@ -86,20 +86,20 @@ void *func_151C62D0(struct127 *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 
     void *outB;
     Vec3f up;
 
-    if (arg0 == NULL) {
+    if (owner == NULL) {
         return NULL;
     }
     if (arg1 >= 2) {
         return NULL;
     }
-    if (func_15142A5C(arg0) != 0) {
+    if (func_15142A5C(owner) != 0) {
         return NULL;
     }
-    func_151D5148(arg0);
+    func_151D5148(owner);
     if (!arg2) {
-        func_15145740(arg0, &direction, &side, &up, 0.81100005f);
+        func_15145740(owner, &direction, &side, &up, 0.81100005f);
     }
-    matrix = (s32)arg0->jointMatrices;
+    matrix = (s32)owner->jointMatrices;
     if (matrix != 0) {
         Vec3f *inputs[5];
         Vec3f *outputs[5];
@@ -116,7 +116,7 @@ void *func_151C62D0(struct127 *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 
         inputs[3] = (Vec3f *)&D_800AAB68[arg1];
         inputs[4] = (Vec3f *)D_800AAB20 + arg1;
         if (arg3 != NULL) {
-            if (func_1514654C(arg0, arg3, 0, (f32 **)inputs, (f32 **)outputs, arg2 ? 5 : 4) == 0) {
+            if (func_1514654C(owner, arg3, 0, (f32 **)inputs, (f32 **)outputs, arg2 ? 5 : 4) == 0) {
                 return NULL;
             }
         } else {
@@ -152,45 +152,45 @@ void *func_151C62D0(struct127 *arg0, u8 arg1, u8 arg2, void *arg3, s16 arg4, u8 
         } else {
             scale = -34.0f;
         }
-        position.x = arg0->x_position + (scale * sinv);
-        position.y = arg0->y_position + 49.0f;
-        position.z = arg0->z_position + (scale * cosv);
+        position.x = owner->x_position + (scale * sinv);
+        position.y = owner->y_position + 49.0f;
+        position.z = owner->z_position + (scale * cosv);
         start = position;
     }
-    func_151D5174(arg0, &position, &direction, &side, &up, &second, &third, &outA, &outB, &start);
-    if (arg0->camera != NULL) {
+    func_151D5174(owner, &position, &direction, &side, &up, &second, &third, &outA, &outB, &start);
+    if (owner->camera != NULL) {
         Game1F3780EventPacket packet;
 
-        packet.type = 1;
+        packet.flags = 1;
         packet.duration = (func_150ADA20() % 11U) + 11;
-        packet.field5 = 1 << arg0->camera->viewIndex;
-        packet.field4 = (func_150ADA20() % 1U) + 8;
-        packet.field6 = -1;
+        packet.viewMask = 1 << owner->camera->viewIndex;
+        packet.strength = (func_150ADA20() % 1U) + 8;
+        packet.updateCallback = -1;
         func_151D8868(&packet, 0, 0xFF, 1);
     }
-    if ((arg0->jointMatrices != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
+    if ((owner->jointMatrices != NULL) && ((owner->hiddenViews & 0xF) != 0xF)) {
         s32 mask;
         u32 i;
 
         if (arg2 || ((D_80082FA0 < 2) && (func_150ADA20() & 1))) {
-            func_151D3F14(&position, arg5, arg6);
+            func_151D3F14(&position, arg5, group);
         }
         if ((arg2 || (D_80082FA0 < 2)) && (func_150ADA20() & 1)) {
-            func_151D4408(&first, &delta, transform, arg0, 1.0f, arg5, arg6);
+            func_151D4408(&first, &delta, transform, owner, 1.0f, arg5, group);
         }
         mask = 1;
         for (i = D_800DCA20; i > 0; i--) {
             mask |= 1 << i;
         }
         if (arg2 || ((func_150ADA20() & mask) == 0)) {
-            func_151C6D70((s32)arg0, arg1, (s32)&position, arg4, arg5, arg6);
+            func_151C6D70((s32)owner, arg1, (s32)&position, part, arg5, group);
         }
     }
     return func_151C229C(&start, &direction, (s32)outA, outB, 1, 0, 300.0f, 0.0033333334f,
                          (func_150ADA68() * 10.0f) + 25.0f, (func_150ADA68() * 150.0f) + 400.0f, 50.0f,
-                         (func_150ADA20() % 156U) + 100, (u8 *)arg0, arg2 ? 0 : 1, arg2 ? 0 : 1,
+                         (func_150ADA20() % 156U) + 100, (u8 *)owner, arg2 ? 0 : 1, arg2 ? 0 : 1,
                          arg2 ? 0 : 1, 8, arg2 ? 0 : 1, 1, 0, 0x1A, 0.0f, 0xFF, -1, 0,
-                         arg5, arg6);
+                         arg5, group);
 }
 void func_151C69CC();
 
@@ -245,7 +245,7 @@ typedef struct Game1F3780EffectEntry {
 } Game1F3780EffectEntry;
 
 
-void func_151C6A28(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151C6A28(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
     Vec3f first;
     Vec3f second;
     Vec3f third;
@@ -282,9 +282,9 @@ void func_151C6A28(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
         third.y -= second.y;
         third.z -= second.z;
     }
-    func_151D3F14(&first, arg2, arg3);
-    func_151D4408(&second, &third, transform, arg0, 1.0f, arg2, arg3);
-    func_151C6D70((s32)arg0, arg1, (s32)&first, -1, arg2, arg3);
+    func_151D3F14(&first, arg2, group);
+    func_151D4408(&second, &third, transform, arg0, 1.0f, arg2, group);
+    func_151C6D70((s32)arg0, arg1, (s32)&first, -1, arg2, group);
     {
         Vec3f position;
         Game1F3780EffectEntry *entry;
@@ -320,15 +320,15 @@ void func_151C6A28(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
             packet.end = position;
             func_150F7470(&first, NULL, 0, 0, 0, (s32)&packet,
                            54.000004f, 0.018518517f, 500.0f, (u8 *)arg0,
-                           0, (original->count >= 2) ? 0 : 1, 1, 0, 0x1A, -1, 0, 1, arg2, arg3);
+                           0, (original->count >= 2) ? 0 : 1, 1, 0, 0x1A, -1, 0, 1, arg2, group);
         }
     }
 end:
     return;
 }
 
-void func_151C6D70(s32 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4,
-                   s32 arg5) {
+void func_151C6D70(s32 actor, u8 arg1, s32 arg2, s16 part, u8 arg4,
+                   s32 group) {
     f32 values[2];
     f32 angle;
     u32 random1;
@@ -340,9 +340,9 @@ void func_151C6D70(s32 arg0, u8 arg1, s32 arg2, s16 arg3, u8 arg4,
     /* Range form shared with the other func_15102B38 callers; here lo == hi == 0xFF. */
     random1 = func_150ADA20();
     angle = func_150ADA68();
-    func_15102B38(arg0, (u32)D_800AAB00[arg1] >> 6,
+    func_15102B38(actor, (u32)D_800AAB00[arg1] >> 6,
                   (s32)((u8 *)D_800AAB08 + arg1 * 0xC), (s32)((u8 *)D_800AAB20 + arg1 * 0xC), values,
                   (random0 % 4U) + 6,
                   (random1 % 1U) + 0xFF, (angle * 270.0f) + 359.0f,
-                  arg2, 0xFF, 0, arg3, arg4, arg5);
+                  arg2, 0xFF, 0, part, arg4, group);
 }

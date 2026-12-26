@@ -74,32 +74,32 @@ typedef struct Game133190BeamInstance {
 } Game133190BeamInstance;
 
 typedef struct Game133190EndpointDescriptor {
-    u32 flags;
-    s32 field04;
-    u16 options;
+    u32 geometrySet;
+    s32 geometryClear;
+    u16 modes;
     s16 lifetime;
-    s32 callback0, callback1;
+    s32 frame, frameSpeed;
     u8 primary[4], secondary[4];
-    u8 channel, kind;
-    s16 field1E, field20, field22;
-    f32 scale, width, height;
-    Vec3f position, axis0, axis1;
-    f32 field54;
-    u32 flips;
-    s32 field5C;
+    u8 intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 scale, halfWidth, halfHeight;
+    Vec3f position, offset, velocity;
+    f32 gravity;
+    u32 flags;
+    s32 visibility;
     u8 mode0, mode1;
-    s8 field62, field63, field64;
-    u8 field65, field66, pad67;
-    s16 field68;
+    s8 updateCallback, expiredCallback, drawCallback;
+    u8 callbackSet, viewMask, pad67;
+    s16 minSize;
     u8 pad6A[2];
-    f32 field6C;
+    f32 maxSize;
 } Game133190EndpointDescriptor;
 
 void func_15106214(Game133190BeamInstance *);
 void *func_10022EC0(void *, const void *, u32);
 void func_100226F0(void *, s32);
 
-Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 arg3) {
+Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 group) {
     s32 count;
     s32 points;
     u8 index;
@@ -107,7 +107,7 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
 
     points = arg0->count + 2;
     count = arg0->count;
-    result = func_15167A68(0x40, arg3, count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + arg1 + sizeof(Game133190BeamInstance), 1, arg2, 1);
+    result = func_15167A68(0x40, group, count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + arg1 + sizeof(Game133190BeamInstance), 1, arg2, 1);
     if (result == NULL) {
         return NULL;
     }
@@ -125,13 +125,13 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
         Game133190EndpointDescriptor descriptor;
         s16 flipX;
 
-        descriptor.kind = 0x2B;
-        descriptor.options = 0x4404;
-        descriptor.flags = 0x200005;
-        descriptor.field04 = 0;
+        descriptor.texture = 0x2B;
+        descriptor.modes = 0x4404;
+        descriptor.geometrySet = 0x200005;
+        descriptor.geometryClear = 0;
         descriptor.lifetime = 0x12C;
-        descriptor.callback0 = 0;
-        descriptor.callback1 = 0;
+        descriptor.frame = 0;
+        descriptor.frameSpeed = 0;
         descriptor.primary[0] = 0xFF;
         descriptor.primary[1] = 0xFF;
         descriptor.primary[2] = 0xFF;
@@ -140,32 +140,32 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
         descriptor.secondary[1] = arg0->color.bytes[1];
         descriptor.secondary[2] = arg0->color.bytes[2];
         descriptor.secondary[3] = arg0->color.bytes[3];
-        descriptor.channel = 0xFF;
-        descriptor.axis0 = D_800A5480;
-        descriptor.axis1 = D_800A5480;
-        descriptor.field1E = 1;
-        descriptor.field20 = 0xFF;
+        descriptor.intensity = 0xFF;
+        descriptor.offset = D_800A5480;
+        descriptor.velocity = D_800A5480;
+        descriptor.fadeTime = 1;
+        descriptor.fadeRate = 0xFF;
         descriptor.field22 = 1;
-        descriptor.flips = 0xC000;
+        descriptor.flags = 0xC000;
         descriptor.mode0 = 6;
         descriptor.mode1 = 6;
-        descriptor.field62 = -1;
-        descriptor.field63 = -1;
-        descriptor.field64 = -1;
-        descriptor.field65 = 0;
-        descriptor.field5C = 0;
-        descriptor.field66 = 0xFF;
-        descriptor.field68 = 0;
-        descriptor.field54 = 0.0f;
+        descriptor.updateCallback = -1;
+        descriptor.expiredCallback = -1;
+        descriptor.drawCallback = -1;
+        descriptor.callbackSet = 0;
+        descriptor.visibility = 0;
+        descriptor.viewMask = 0xFF;
+        descriptor.minSize = 0;
+        descriptor.gravity = 0.0f;
         descriptor.scale = 1.0f;
-        descriptor.field6C = 1000000.0f;
-        descriptor.height = arg0->scale * 0.07692308f * 200.0f;
-        descriptor.width = descriptor.height;
+        descriptor.maxSize = 1000000.0f;
+        descriptor.halfHeight = arg0->scale * 0.07692308f * 200.0f;
+        descriptor.halfWidth = descriptor.halfHeight;
         for (index = 0; index < 2; index++) {
             descriptor.position = (&arg0->position)[index == 0 ? 0 : 3];
             flipX = func_150ADA20() ? 0x40 : 0;
-            descriptor.flips = (func_150ADA20() ? 0x80 : 0) | flipX;
-            result->ends[index] = func_15130280(&descriptor, 0, NULL, 0, arg2, arg3);
+            descriptor.flags = (func_150ADA20() ? 0x80 : 0) | flipX;
+            result->ends[index] = func_15130280(&descriptor, 0, NULL, 0, arg2, group);
         }
     }
     return (Game133190BeamInstance *)result;
@@ -577,7 +577,7 @@ typedef struct Game133190BeamPayload {
 // callers in game_131F30.c and game_E35C0.c pass float literals.
 s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
                   s32 arg2, Game133190FourTriples *arg3, f32 arg4,
-                  u8 arg5, u8 arg6, s32 arg7) {
+                  u8 arg5, u8 arg6, s32 group) {
     s32 result;
     Game133190SpawnPacket packet;
     Game133190BeamChain *object;
@@ -588,7 +588,7 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
     packet.positions = *arg3;
     packet.field80 = arg5;
     result = func_15149130(0, -1, 0x3E, -1, 0, 0x30,
-                           (packet.count * 0xC) + 0x48, arg6, arg7);
+                           (packet.count * 0xC) + 0x48, arg6, group);
     if (result != 0) {
         object = &((Game133190ChainObject *)result)->chain;
         func_10022EC0(object, &packet, 0x44);
@@ -739,8 +739,8 @@ void func_15107AE0(void *, void *, void *, void *);
 Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
 Game133190BeamInstance *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3,
-                              s32 arg4, f32 arg5, f32 arg6, s16 arg7,
-                              s16 arg8, Game133190Color *arg9, u8 arg10, s32 arg11) {
+                              s32 arg4, f32 width, f32 scale, s16 lower,
+                              s16 upper, Game133190Color *arg9, u8 arg10, s32 group) {
     Game133190Owner owner;
     Game133190BeamInstance *result;
     Game133190Beam beam;
@@ -766,10 +766,10 @@ Game133190BeamInstance *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 a
         beam.enabled = enabled;
         beam.flag = 0;
         beam.count = arg4;
-        beam.width = arg5;
-        beam.scale = arg6;
-        beam.lower = arg7;
-        beam.upper = arg8;
+        beam.width = width;
+        beam.scale = scale;
+        beam.lower = lower;
+        beam.upper = upper;
         beam.color = *arg9;
         beam.mode = 2;
     }
@@ -782,7 +782,7 @@ Game133190BeamInstance *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 a
     }
     beam.contact = contact.point;
     func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
-    result = func_15105CE0(&beam, 12, arg10, arg11);
+    result = func_15105CE0(&beam, 12, arg10, group);
     if (result != 0) {
         func_10022EC0(result->holder, &owner, sizeof(owner));
     }
@@ -792,10 +792,10 @@ Game133190BeamInstance *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 a
 void func_15169850(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151078E4(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_a2;
+    s32 holder;
 
-    temp_a2 = (s32)arg0->holder;
-    func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32)arg0);
+    holder = (s32)arg0->holder;
+    func_15169850(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
 }
 void func_15107A20(struct127 *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
@@ -864,7 +864,7 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
 void func_15143794(s16, s16, f32, void *);
 void func_151C329C(f32 *, u8, s32);
 
-void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
     f32 result[3];
     f32 offsets[3];
     f32 temp_1;
@@ -877,7 +877,7 @@ void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 arg4) {
         result[0] = offsets[0] + result[0];
         result[1] = offsets[1] + result[1];
         result[2] = offsets[2] + result[2];
-        func_151C329C(result, arg3, arg4);
+        func_151C329C(result, arg3, group);
     }
 }
 typedef struct Game133190Attachment {
@@ -891,10 +891,10 @@ typedef struct Game133190Attachment {
 
 void func_15107F54(struct127 *, u8, f32 *, f32 *);
 
-Game133190BeamInstance *func_15107C1C(struct127 *arg0, u8 arg1, f32 *arg2,
-                               s16 arg3, s16 arg4, s16 arg5, s32 arg6,
-                               f32 arg7, f32 arg8, s16 arg9, s16 arg10,
-                               Game133190Color *arg11, u8 arg12, s32 arg13) {
+Game133190BeamInstance *func_15107C1C(struct127 *owner, u8 transform, f32 *arg2,
+                               s16 arg3, s16 arg4, s16 life, s32 arg6,
+                               f32 width, f32 scale, s16 lower, s16 upper,
+                               Game133190Color *arg11, u8 arg12, s32 group) {
     Game133190Attachment attachment;
     Game133190BeamInstance *result;
     Game133190Beam beam;
@@ -902,19 +902,19 @@ Game133190BeamInstance *func_15107C1C(struct127 *arg0, u8 arg1, f32 *arg2,
     Vec3f direction;
     s8 enabled;
 
-    if (arg0->jointMatrices == 0) {
+    if (owner->jointMatrices == 0) {
         return 0;
     }
-    attachment.owner = arg0;
-    attachment.kind = arg0->unique_id;
+    attachment.owner = owner;
+    attachment.kind = owner->unique_id;
     attachment.offset = *(Vec3f *)arg2;
-    attachment.transform = arg1;
-    if (arg5 == -1) {
+    attachment.transform = transform;
+    if (life == -1) {
         beam.life = 300;
     } else {
-        beam.life = arg5;
+        beam.life = life;
     }
-    if (arg5 == -1) {
+    if (life == -1) {
         enabled = 0;
     } else {
         enabled = 1;
@@ -922,15 +922,15 @@ Game133190BeamInstance *func_15107C1C(struct127 *arg0, u8 arg1, f32 *arg2,
     beam.enabled = enabled;
     beam.flag = 1;
     beam.count = arg6;
-    beam.width = arg7;
-    beam.scale = arg8;
-    beam.lower = arg9;
-    beam.upper = arg10;
+    beam.width = width;
+    beam.scale = scale;
+    beam.lower = lower;
+    beam.upper = upper;
     beam.color = *arg11;
     beam.mode = 3;
-    func_15107F54(arg0, arg1, arg2, &beam.position.x);
+    func_15107F54(owner, transform, arg2, &beam.position.x);
     func_15143794(arg3, arg4, 1.0f, &direction);
-    func_15081690(arg0, beam.position.x, beam.position.y, beam.position.z,
+    func_15081690(owner, beam.position.x, beam.position.y, beam.position.z,
                   direction.x, direction.y, direction.z,
                   &contact, 300.0f, 0, 1, 1, -1, 0, 0);
     if (contact.hit == 0) {
@@ -944,7 +944,7 @@ Game133190BeamInstance *func_15107C1C(struct127 *arg0, u8 arg1, f32 *arg2,
         beam.contact = contact.point;
     }
     func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
-    result = func_15105CE0(&beam, 0x18, arg12, arg13);
+    result = func_15105CE0(&beam, 0x18, arg12, group);
     if (result != 0) {
         func_10022EC0(result->holder, &attachment, sizeof(attachment));
     }
@@ -982,10 +982,10 @@ void func_15107F54(struct127 *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     func_15143134(arg2, arg3, (s32)&arg0->jointMatrices[arg1]);
 }
 void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_a2;
+    s32 holder;
 
-    temp_a2 = (s32)arg0->holder;
-    func_15169850(arg1, (s32) arg2, temp_a2, temp_a2 + 4, (s32)arg0);
+    holder = (s32)arg0->holder;
+    func_15169850(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
 }
 
 /*

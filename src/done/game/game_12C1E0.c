@@ -43,7 +43,7 @@ void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
 void *func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, f32 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-void func_150FED30(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150FED30(struct127 *owner, s32 arg1, s32 group) {
     f32 position[3];
     f32 endpoint[3];
     f32 direction[3];
@@ -64,19 +64,19 @@ void func_150FED30(struct127 *arg0, s32 arg1, s32 arg2) {
     f32 random1;
     f32 random0;
 
-    lookup = func_150FF288(arg0);
+    lookup = func_150FF288(owner);
     if (lookup != 0) {
-        func_151D5148(arg0);
-        func_150FF2AC(arg0, direction, axis0, axis1);
-        if (arg0->jointMatrices != NULL &&
-            (arg0->hiddenViews & 0xF) != 0xF) {
+        func_151D5148(owner);
+        func_150FF2AC(owner, direction, axis0, axis1);
+        if (owner->jointMatrices != NULL &&
+            (owner->hiddenViews & 0xF) != 0xF) {
             valid = 1;
         } else {
             valid = 0;
         }
         func_150FF2D4(&valid, points, position, hit, normal, direction,
                      (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
-                     (s32)&value0, (s32)&value1, endpoint, (f32 *)arg0, lookup);
+                     (s32)&value0, (s32)&value1, endpoint, (f32 *)owner, lookup);
         random0 = func_150ADA68();
         random1 = func_150ADA68();
         randomWord = func_150ADA20();
@@ -85,7 +85,7 @@ void func_150FED30(struct127 *arg0, s32 arg1, s32 arg2) {
         } else {
             kind = 0x1A;
         }
-        if (arg0->id == 0x98) {
+        if (owner->id == 0x98) {
             directionSign = 1;
         } else {
             directionSign = -1;
@@ -93,14 +93,14 @@ void func_150FED30(struct127 *arg0, s32 arg1, s32 arg2) {
         func_151C229C(endpoint, direction, value0, value1, 1, 0,
                      300.0f, 0.0033333334f, random0 * 10.0f + 25.0f,
                      random1 * 200.0f + 600.0f, 50.0f,
-                     ((u32)randomWord % 156U) + 0x64, (f32 *)arg0,
+                     ((u32)randomWord % 156U) + 0x64, (f32 *)owner,
                      0x63, 1, 1, 1, 0, 1, 0, kind, 0.0f, 0xFF,
-                     directionSign, 0, *(u8 *)((u8 *)&arg1 + 3), arg2);
+                     directionSign, 0, *(u8 *)((u8 *)&arg1 + 3), group);
         if (valid != 0) {
-            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), arg2);
+            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
             func_151D4408(hit, normal,
-                (s32)arg0->jointMatrices[*(u8 *)(lookup + 2)], arg0, 1.0f, *(u8 *)((u8 *)&arg1 + 3), arg2);
-            func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), arg2);
+                (s32)owner->jointMatrices[*(u8 *)(lookup + 2)], owner, 1.0f, *(u8 *)((u8 *)&arg1 + 3), group);
+            func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), group);
         }
     }
 }
@@ -138,7 +138,7 @@ void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
 void func_150F7470(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, void *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
 
-void func_150FF084(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150FF084(struct127 *owner, s32 arg1, s32 group) {
     f32 position[3];
     f32 endpoint[3];
     f32 direction[3];
@@ -154,28 +154,28 @@ void func_150FF084(struct127 *arg0, s32 arg1, s32 arg2) {
     s32 lookup;
     u8 valid;
 
-    lookup = func_150FF288(arg0);
+    lookup = func_150FF288(owner);
     if (lookup != 0) {
-        func_151D5148(arg0);
-        func_150FF2AC(arg0, direction, axis0, axis1);
-        if (arg0->jointMatrices != NULL) {
+        func_151D5148(owner);
+        func_150FF2AC(owner, direction, axis0, axis1);
+        if (owner->jointMatrices != NULL) {
             valid = 1;
         } else {
             valid = 0;
         }
         func_150FF2D4(&valid, points, position, hit, normal, direction,
                         (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
-                        (s32)&value0, (s32)&value1, endpoint, (f32 *)arg0, lookup);
+                        (s32)&value0, (s32)&value1, endpoint, (f32 *)owner, lookup);
         func_150F7470(position, direction, value0, value1, value1 == 0 ? 0 : 1, 0,
-                        54.000004f, 0.018518517f, 300.0f, arg0, 1, 1, 1, 0,
+                        54.000004f, 0.018518517f, 300.0f, owner, 1, 1, 1, 0,
                         0x1A, 1, ((u32)func_150ADA20() % 5U) + 0x327, 0,
-                        *(u8 *)((u8 *)&arg1 + 3), arg2);
+                        *(u8 *)((u8 *)&arg1 + 3), group);
         if (valid != 0) {
-            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), arg2);
+            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
             func_151D4408(hit, normal,
-                            (s32)arg0->jointMatrices[*(u8 *)(lookup + 2)],
-                            arg0, 1.0f, *(u8 *)((u8 *)&arg1 + 3), arg2);
-            func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), arg2);
+                            (s32)owner->jointMatrices[*(u8 *)(lookup + 2)],
+                            owner, 1.0f, *(u8 *)((u8 *)&arg1 + 3), group);
+            func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), group);
         }
     }
 }
@@ -229,62 +229,62 @@ void func_150FF2D4(u8 *arg0, void *arg1, f32 *arg2, void *arg3,
 }
 
 typedef struct Game12C1E0Particle {
-    u8 kind, mode;
-    u16 resource;
+    u8 texture, callbackSet;
+    u16 modes;
     s16 duration;
     u8 pad6[2];
-    s32 field8, fieldC;
-    u8 red, green, blue, alpha;
-    f32 size, magnitude;
+    s32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    f32 width, height;
     Vec3i position, direction;
     f32 zeroX, zeroY, zeroZ;
     u32 flags;
-    u8 brightness, field45, field46, field47;
-    s32 field48;
-    u8 field4C;
+    u8 alpha, intensity, field46, field47;
+    s32 visibility;
+    u8 viewMask;
     u8 tail[0xB];
 } Game12C1E0Particle;
 
 f32 func_150ADA68(void);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 arg3) {
+void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
     u8 index;
     Game12C1E0Particle packet;
     s32 variant;
 
-    packet.kind = 0x5F;
-    packet.mode = 5;
-    packet.resource = 0x2203;
-    packet.field8 = 0;
-    packet.fieldC = 0;
+    packet.texture = 0x5F;
+    packet.callbackSet = 5;
+    packet.modes = 0x2203;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.red = 0xFF;
     packet.green = 0xFF;
     packet.blue = 0xFF;
-    packet.alpha = 0xFF;
+    packet.colorAlpha = 0xFF;
     packet.position = *(Vec3i *)arg0;
     packet.zeroX = 0.0f;
     packet.zeroY = 0.0f;
     packet.zeroZ = 0.0f;
     packet.flags = 0x40CC0009;
-    packet.field45 = 0xFF;
+    packet.intensity = 0xFF;
     packet.field46 = 0;
     packet.field47 = 7;
-    packet.field4C = 0xFF;
-    packet.field48 = 0;
+    packet.viewMask = 0xFF;
+    packet.visibility = 0;
     packet.duration = (func_150ADA20() & 3) + 3;
     for (index = 0; index < 6; index++) {
-        packet.size = func_150ADA68() * 11.1f + 5.0f;
-        packet.magnitude = func_150ADA68() * 0.9990001f + 2.483f;
+        packet.width = func_150ADA68() * 11.1f + 5.0f;
+        packet.height = func_150ADA68() * 0.9990001f + 2.483f;
         packet.direction = ((Vec3i *)arg1)[index];
-        packet.brightness = ((u32)func_150ADA20() % 156U) + 0x64;
+        packet.alpha = ((u32)func_150ADA20() % 156U) + 0x64;
         if (func_150ADA20() & 1) {
             variant = 2;
         } else {
             variant = 0;
         }
         func_1513D2F0(&packet, &D_800A4AA0, 0, 0, 0, 0x1B,
-                      variant + 1, 0, 0, 0, arg2, arg3);
+                      variant + 1, 0, 0, 0, arg2, group);
     }
 }
 s32 func_150FF6B4(struct127 *arg0, s32 arg1, s32 arg2) {

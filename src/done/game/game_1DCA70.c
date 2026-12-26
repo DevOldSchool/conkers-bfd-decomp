@@ -108,7 +108,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     if (func_151AF5C0(position, arg0, (s32)&ground, (u8)arg1) == 0) {
         return;
     }
-    if (D_800BE9F0 == 0x14) {
+    if (D_800BE9F0 == LEVEL_W1_DINO_ARENA) {
         func_150CCD90(position[2], &red, &green, &blue);
         r = red;
         g = green;
@@ -178,12 +178,12 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
                   (func_150ADA68() * 17.0f) + 29.0f, 0, 0xFF, count, 0x10, 0, 0.0f, 0, 0xFF);
 }
 s32 func_151AFBD4(QuadEffect *arg0) {
-    s16 temp_v0;
+    s16 timer;
     s32 temp_v1;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 0x20) {
-        temp_v1 = temp_v0 * 8;
+    timer = arg0->timer;
+    if (timer < 0x20) {
+        temp_v1 = timer * 8;
         if (temp_v1 < (s32)arg0->alpha) {
             arg0->alpha = (u8) temp_v1;
         }
@@ -213,21 +213,21 @@ s32 func_151AFC08(BeamSprayEffect *arg0) {
     return 1;
 }
 typedef struct Game1DCA70Particle {
-    s32 flags, field4;
-    s16 kind, duration;
-    s32 fieldC, field10;
+    s32 geometrySet, geometryClear;
+    s16 modes, duration;
+    s32 frame, frameSpeed;
     u8 color0[4], color1[4];
-    u8 field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, size0, size1;
+    u8 intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     f32 position[3];
     u8 pad3C[0xC];
-    f32 direction[3];
-    f32 field54;
-    s32 flags58;
+    f32 velocity[3];
+    f32 gravity;
+    s32 flags;
     u8 pad5C[4];
-    u8 field60, field61, field62;
-    s8 field63;
+    u8 field60, field61, updateCallback;
+    s8 expiredCallback;
     u8 pad64[0xC];
 } Game1DCA70Particle;
 
@@ -246,13 +246,13 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 fraction;
     u32 sp24;
 
-    packet.field1D = 0x29;
-    packet.kind = 0xE03;
-    packet.flags = 0x200005;
-    packet.field4 = 0;
+    packet.texture = 0x29;
+    packet.modes = 0xE03;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
     packet.duration = (func_150ADA20() & 0xF) + 0x19;
-    packet.fieldC = 0;
-    packet.field10 = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color1[0] = 0xB0;
     packet.color1[1] = 0xA0;
     packet.color1[2] = 0x2A;
@@ -261,30 +261,30 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.color0[2] = 0x6A;
     packet.color0[3] = 0xFF;
     packet.color1[3] = (func_150ADA20() % 156U) + 0x64;
-    packet.field1C = 0xFF;
+    packet.intensity = 0xFF;
     packet.field60 = 3;
     packet.field61 = 3;
-    packet.size1 = (func_150ADA68() * 202.0f) + 101.0f;
+    packet.halfHeight = (func_150ADA68() * 202.0f) + 101.0f;
     packet.position[0] = arg2;
     packet.position[1] = arg3;
     packet.position[2] = arg4;
-    size = packet.size1;
-    packet.size0 = size;
+    size = packet.halfHeight;
+    packet.halfWidth = size;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.direction);
-    packet.flags58 = 0xE05;
-    packet.field54 = 0.0f;
+    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.velocity);
+    packet.flags = 0xE05;
+    packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x40;
+        packet.flags |= 0x40;
     }
     if (func_150ADA20() & 1) {
-        packet.flags58 |= 0x80;
+        packet.flags |= 0x80;
     }
-    packet.field62 = 6;
-    packet.field63 = -1;
-    packet.field1E = 0xF;
-    packet.field20 = 0x11;
+    packet.updateCallback = 6;
+    packet.expiredCallback = -1;
+    packet.fadeTime = 0xF;
+    packet.fadeRate = 0x11;
     packet.field22 = 0x19;
     packet.field24 = 1.04f;
     sp2C = 0.94900006f;

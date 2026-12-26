@@ -24,7 +24,7 @@ const GameEC420Scale D_800A0104 = { 1.0f };
 const GameEC420Head D_800A0108 = { 1.0f };
 const GameEC420Head D_800A010C = { 1.0f };
 
-void func_150BEF70(s32 arg0) {
+void level_w1_bronto_cavern_update(s32 arg0) {
 
 }
 /* Call context: func_1516D99C: matched US definition in src/game/game_19A8B0.c */
@@ -323,12 +323,12 @@ void func_150BF760(u8 *arg0) {
 }
 
 typedef struct GameEC420Pulse {
-    u8 kind;
+    u8 flags;
     u8 unk_01;
     s16 duration;
     u8 strength;
-    u8 players;
-    s8 end;
+    u8 viewMask;
+    s8 updateCallback;
     u8 unk_07;
 } GameEC420Pulse;
 
@@ -383,11 +383,11 @@ void func_150BFA7C(PlacedObject *lift) {
                       D_800CC2D0[0].z_position, 255, 0);
         if (state == 0) {
             func_15164F0C(3, D_800BE9EB, NULL, 255, 0);
-            pulse.kind = 1;
+            pulse.flags = 1;
             pulse.duration = 60;
-            pulse.players = 1;
+            pulse.viewMask = 1;
             pulse.strength = 8;
-            pulse.end = -1;
+            pulse.updateCallback = -1;
             func_151D8868((u8 *)&pulse, 0, 255, 0);
         }
     }
@@ -570,22 +570,22 @@ void func_150BFFE0(struct127 *arg0) {
     func_15153634(&spawn, 0xFF, 0xFF, 1);
 }
 typedef struct GameEC420Burst {
-    s32 field00;
-    s32 field04;
+    s32 countBase;
+    s32 countRange;
     Vec3f position;
-    s16 field14;
-    s16 field16;
-    s16 field18;
-    s16 field1A;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    s16 field2C;
-    s16 field2E;
-    f32 field30;
-    f32 field34;
-    f32 field38;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
 } GameEC420Burst;
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
@@ -601,22 +601,22 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
         GameEC420Scale word2;
         word1 = D_800A0100;
         word2 = D_800A0104;
-        burst.field00 = 5;
-        burst.field04 = 4;
+        burst.countBase = 5;
+        burst.countRange = 4;
         burst.position = position;
-        burst.field1C = 12.0f;
-        burst.field20 = 8.0f;
-        burst.field14 = 0;
-        burst.field16 = 0xFF;
-        burst.field18 = -0x40;
-        burst.field1A = 0x22;
-        burst.field2C = 0x1E;
-        burst.field2E = 0xF;
-        burst.field24 = -1.697f;
-        burst.field28 = 0.499f;
-        burst.field30 = 0.8f;
-        burst.field34 = 1.2f;
-        burst.field38 = 15.299001f;
+        burst.speedBase = 12.0f;
+        burst.speedRange = 8.0f;
+        burst.yawBase = 0;
+        burst.yawRange = 0xFF;
+        burst.pitchBase = -0x40;
+        burst.pitchRange = 0x22;
+        burst.lifeBase = 0x1E;
+        burst.lifeRange = 0xF;
+        burst.gravityBase = -1.697f;
+        burst.gravityRange = 0.499f;
+        burst.sizeBase = 0.8f;
+        burst.sizeRange = 1.2f;
+        burst.spinRange = 15.299001f;
         func_15152190(&burst, &word1, &word2, 1, 0.0f, 1, (s32) ((ModelEffect *)arg0)->unk_0C, (s32) ((ModelEffect *)arg0)->link.group);
     }
     {
@@ -703,7 +703,7 @@ typedef struct GameEC420Packet {
 
 void func_15150400(s32 *, s16 *, u8, s32);
 
-void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5) {
+void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 group) {
     GameEC420Packet packet;
     s8 enabled;
 
@@ -744,7 +744,7 @@ void func_150C04C0(void *arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, s32 arg5) {
     packet.config[1] = 0xFF;
     packet.config[2] = -0x32;
     packet.config[3] = 0x23;
-    func_15150400(&packet.count, packet.config, arg4, arg5);
+    func_15150400(&packet.count, packet.config, arg4, group);
 }
 typedef struct GameEC420CollisionPacket {
     GameEC420Head head;

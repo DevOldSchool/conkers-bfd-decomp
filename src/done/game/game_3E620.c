@@ -11,7 +11,7 @@
 void func_150F4D5C(struct108 *, s8, u8, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
-void func_15011170(void) {
+void level_w3_horror_intro_init(void) {
     D_80088B40 = 0;
     func_150F4D5C(D_800DBFF0, 0, 0, 0xFF, 1);
     func_1000FA64(0x6C, -0xDFC, -0x222, -0x17F1, 0x4650, 0x457, 0x44C, (void *)(s32)&D_1000EB00, 0, 0, 8, 0);

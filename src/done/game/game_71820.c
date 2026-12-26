@@ -27,7 +27,7 @@ void func_15044660(struct127 *, f32, f32, f32);
 s32 func_150AB1F0(f32, f32, f32, struct127 *, s32);
 void func_150AC3E4(f32, f32, f32, struct127 *, s32);
 
-s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *arg3, s32 arg4, s32 arg5) {
+s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *actor, s32 arg4, s32 arg5) {
     s32 index;
     s32 total;
     s32 saved_mode;
@@ -36,14 +36,14 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *arg3, s32 arg4, s32 a
     D_800CBDF4 = -32768.0f;
     D_800CBDF8 = -32768.0f;
     total = 0;
-    arg3->touchedIndexPlusOne = 0;
-    func_15044660(arg3, arg0, arg1, arg2);
+    actor->touchedIndexPlusOne = 0;
+    func_15044660(actor, arg0, arg1, arg2);
     saved_mode = D_800CBDD3;
     for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
-        if (*active == 1 && (index != 3 || !(arg3->unkF8 & 0x200))) {
+        if (*active == 1 && (index != 3 || !(actor->unkF8 & 0x200))) {
             func_1510F800(index);
             if (D_800DBE62 == 0) continue;
-            total += func_150AB1F0(arg0, arg1, arg2, arg3, arg4);
+            total += func_150AB1F0(arg0, arg1, arg2, actor, arg4);
         }
     }
     active = D_80089120;
@@ -53,7 +53,7 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *arg3, s32 arg4, s32 a
             if (*active == 1) {
                 func_1510F800(index);
                 if (D_800DBE62 != 0) {
-                    func_150AC3E4(arg0, arg1, arg2, arg3, 0);
+                    func_150AC3E4(arg0, arg1, arg2, actor, 0);
                 }
             }
             index++;
@@ -87,40 +87,40 @@ void func_15044658(void) {
 }
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
-void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
+void func_15044660(struct127 *actor, f32 arg1, f32 arg2, f32 arg3) {
     s16 height;
     s16 width;
     s16 depth;
     s32 offset;
     s32 index;
 
-    func_1507C3E0(arg0, &height, &width, &depth);
+    func_1507C3E0(actor, &height, &width, &depth);
     // RULE-EXCEPTION: uninitialised read, index is left unset for kinds 0x2C-0x2E and the reference loads it from a slot it never stores (0x150446CC lw $a3,0x20($sp)); initialising it scores 805
-    if (arg0->interaction_state == 0x2D || arg0->interaction_state == 0x2E || arg0->interaction_state == 0x2C) {
+    if (actor->interaction_state == 0x2D || actor->interaction_state == 0x2E || actor->interaction_state == 0x2C) {
         D_800CBDDC = 0.0f;
         D_800CBDD8 = height;
     } else {
-        height += fabsf(arg2 - arg0->y_position);
-        index = arg0 - D_800CC2D0;
+        height += fabsf(arg2 - actor->y_position);
+        index = actor - D_800CC2D0;
     }
-    if (arg0->unk5 == 5) {
+    if (actor->unk5 == 5) {
         D_800CBDDC = 0.0f;
         D_800CBDD8 = height;
-    } else if (arg0->in_water != 0) {
+    } else if (actor->in_water != 0) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
-    } else if (arg0->id == 0x53) {
+    } else if (actor->id == 0x53) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
-    } else if (arg0->id == 0x28) {
+    } else if (actor->id == 0x28) {
         // RULE-EXCEPTION: constant-only local, offset = 20 mirrors the 0x25 branch; the literal form swaps $f16/$f18 from 0x150447F0 (add.s $f4,$f18,$f16) and scores 60
         offset = 20;
         D_800CBDD8 = height - offset;
         D_800CBDDC = offset + D_800CBDD8 * 0.5f;
-    } else if (index >= 0 && index < D_8008FD8C && arg0->heightAboveGround != 0.0f) {
+    } else if (index >= 0 && index < D_8008FD8C && actor->heightAboveGround != 0.0f) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
-    } else if (arg0->id == 0x25) {
+    } else if (actor->id == 0x25) {
         offset = height / 2;
         D_800CBDD8 = height - offset;
         D_800CBDDC = offset + D_800CBDD8 * 0.5f;
@@ -132,22 +132,22 @@ void func_15044660(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3) {
 
 TriggerVolume *func_15044964(s32, s32, s32, s32, s32, s32, s32, s32);
 
-TriggerVolume *func_150448D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s16 *arg7, s16 *arg8) {
+TriggerVolume *func_150448D0(s32 timer, s32 delay, s32 action, s32 depth, s32 width, s32 height, s32 yaw, s16 *arg7, s16 *sourceSize) {
     TriggerVolume *temp_v0;
 
-    temp_v0 = func_15044964(0x20, 1, arg0, arg1, arg2, 0, 0, 0);
+    temp_v0 = func_15044964(0x20, 1, timer, delay, action, 0, 0, 0);
     if (temp_v0 == 0) {
         return 0;
     }
-    temp_v0->depth = arg3;
-    temp_v0->width = arg4;
-    temp_v0->height = arg5;
-    temp_v0->yaw = arg6;
+    temp_v0->depth = depth;
+    temp_v0->width = width;
+    temp_v0->height = height;
+    temp_v0->yaw = yaw;
     temp_v0->source = arg7;
-    temp_v0->sourceSize = arg8;
+    temp_v0->sourceSize = sourceSize;
     return temp_v0;
 }
-TriggerVolume *func_15044964(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+TriggerVolume *func_15044964(s32 arg0, s32 arg1, s32 timer, s32 delay, s32 action, s32 arg5, s32 arg6, s32 arg7) {
     TriggerVolume *node;
     TriggerVolume *head;
     TriggerVolume *current;
@@ -158,10 +158,10 @@ TriggerVolume *func_15044964(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s
         return 0;
     }
     node->next = 0;
-    node->timer = arg2;
+    node->timer = timer;
     node->test = arg1;
-    node->action = arg4;
-    node->delay = arg3;
+    node->action = action;
+    node->delay = delay;
     node->x = arg5;
     node->y = arg6;
     node->z = arg7;
@@ -1442,9 +1442,9 @@ void func_15047700(Game71820Matrix *arg0, LookAt *arg1, f32 xEye, f32 yEye, f32 
     arg0->elements[11] = 0.0f;
     arg0->elements[15] = 1.0f;
 }
-void func_15047B80(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10) {
+void func_15047B80(s32 arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f32 yAt, f32 zAt, f32 xUp, f32 yUp, f32 zUp) {
     Game71820Matrix matrix;
 
-    func_15047700(&matrix, (LookAt *)arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10);
+    func_15047700(&matrix, (LookAt *)arg1, xEye, yEye, zEye, xAt, yAt, zAt, xUp, yUp, zUp);
     func_150A7790(&matrix, arg0);
 }

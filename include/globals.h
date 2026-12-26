@@ -5,6 +5,7 @@
 #include "game_objects.h"
 #include "game_effects.h"
 #include "game_main_loop.h"
+#include "task_ids.h"
 #include "main_vi.h"
 #include "main_sched.h"
 #include "game_157840.h"
@@ -39,16 +40,16 @@ extern OSContPad D_160036F0[4];
 extern OSThread *D_1600389C;
 extern u8 D_16003C70[33];
 extern u8 D_16003C94[33];
-extern OSThread *D_8002BDFC;
-extern OSThread *D_8002BE00;
+extern OSThread *__osActiveQueue;
+extern OSThread *__osRunningThread;
 extern const Gfx D_8002C930[5]; /* src/done/main/data/main_data_8002C930.c: original file unknown */
 extern u8 D_8002D4B0[0x400]; /* start of the main .bss */
 extern u8 D_8002D8B0[0x4000];
 /* The three threads are 0x230 bytes each in the ROM: the context saves f0 to f31 as 32 doubles (sdc1 at 0x800073E8). The SDK's
  * OSThread is 0x1B0 bytes and matches only up to context.fp0: do not use its sizeof or fp2 to fp30. */
 extern OSThread D_800318B0;
-extern OSMesgQueue D_80036B40;
-extern OSTask D_80036B60;
+extern OSMesgQueue piEventQueue;
+extern OSTask tmp_task;
 extern OSMesgQueue D_800388B0;
 extern OSMesgQueue D_800388C8;
 extern OSIoMesg D_800388E0;
@@ -66,7 +67,7 @@ extern OSIoMesg D_80040F98[32];
 extern OSMesgQueue D_80041298;
 extern OSIoMesg D_80041330[40];
 extern OSMesgQueue D_800416F0;
-extern OSMesgQueue D_800428F8;
+extern OSMesgQueue __osPiAccessQueue;
 extern Gfx D_80084160[];
 extern Gfx D_80084190[];
 extern Vtx D_80084300[5];
@@ -926,11 +927,11 @@ extern u8 D_7FB[];
 extern u8 D_7FC[];
 extern s32 D_80000300;
 extern s32 D_80000308;
-extern s32 D_8000030C;
-extern s32 D_80000310;
+extern s32 osResetType;
+extern s32 osCicId;
 extern s16 D_8002BC10[];
-extern u64 D_8002BD10;
-extern u32 D_8002BD60;
+extern u64 osClockRate;
+extern u32 __osPiAccessQueueEnabled;
 extern f32 D_8002C220;
 extern f32 D_8002C224;
 extern f32 D_8002C228;
@@ -943,7 +944,7 @@ extern u8 D_80032B30;
 extern u8 D_80033330;
 extern s32 D_800354F8;
 extern s32 D_800354FC;
-extern void *D_80036B58[1];
+extern void *piEventBuf[1];
 extern u64 *D_80036B70;
 extern u64 *D_80036B78;
 extern u64 *D_80036B80;
@@ -1048,14 +1049,14 @@ extern f32 D_80042798;
 extern u8 D_800427B0[];
 extern s32 D_800427F0;
 extern u16 D_800427F4;
-extern u8 D_800429D0[64];
-extern u8 D_80042A10[];
+extern u8 __osPfsPifRam[64];
+extern u8 __osContPifRam[];
 extern s32 D_80042A4C;
-extern u8 D_80042A50;
-extern u8 D_80042A51;
-extern u8 D_80042A58;
-extern u8 D_80042A78;
-extern u8 D_80042A90;
+extern u8 __osContLastCmd;
+extern u8 __osMaxControllers;
+extern u8 __osEepromTimer;
+extern u8 __osEepromTimerQ;
+extern u8 __osEepromTimerMsg;
 extern u8 D_80044B20[];
 extern f32 D_80082FA8[5];
 extern void (*D_80084100[1])(s32, s32, s32, void *);
@@ -2629,7 +2630,7 @@ extern u8 D_800D2E50[];
 extern u8 D_800D2E60[9];
 extern u8 D_800D2E68;
 extern u8 D_800D2E69;
-extern u8 D_800D2E70[];
+extern u8 gTaskStates[];
 extern u8 D_800D2F3C;
 extern u16 *D_800D2F40;
 extern EventScriptList D_800D2F48;
@@ -3064,7 +3065,7 @@ extern u8 D_800E0A10;
 extern u8 D_800E0A24;
 extern s32 D_800E0A28;
 extern s32 D_800E0A2C;
-extern u8 D_800E0A30[];
+extern u8 __osEepPifRam[];
 extern u8 D_800E0A31[];
 extern u8 *D_800E0A70;
 extern s32 D_800E0A74;

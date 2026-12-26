@@ -32,15 +32,15 @@ s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 void func_15124B18(void *);
 
-void func_150E0D90(void *arg0) {
+void level_w2_tunnels_camera_update(void *arg0) {
     Game10E240Camera *camera = arg0;
 
     if (camera->kind == 9) {
-        if (D_800BE9F0 == 0x1E) {
+        if (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL) {
             func_1509BFB0(0, 0x4044, 1);
         }
         if (camera->mode != 0x100 && camera->timer == 0) {
-            if (func_15123934(camera, 8, 0, 0, 0) != 0) {
+            if (func_15123934(camera, 8, 0, 0, CAMERA_SLOT_NORMAL) != 0) {
                 camera->flags |= 0x300000;
                 camera->flags &= ~4U;
                 camera->state = 1;
@@ -56,18 +56,18 @@ void func_150E0D90(void *arg0) {
         }
     } else {
         if (camera->mode == 8 && camera->timer == 0 &&
-            func_151239CC(camera, 0) != 0) {
+            func_151239CC(camera, CAMERA_SLOT_NORMAL) != 0) {
             camera->previousRange = 110.0f;
             camera->range = 110.0f;
             camera->height = 300.0f;
         }
-        if (D_800BE9F0 == 0x1E) {
+        if (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL) {
             func_1509BFB0(0, 0x4044, 0);
         }
     }
-    if (D_800BE9F0 == 0x2F) {
+    if (D_800BE9F0 == LEVEL_W2_LAB) {
         camera->flags &= 0x7FFFFFFF;
-    } else if (D_800BE9F0 == 0x1E) {
+    } else if (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL) {
         if (func_1509BE40(1, 0x4042, 6, 0x9000) != 0) {
             camera->flags &= 0x7FFFFFFF;
         } else {
@@ -81,7 +81,7 @@ void func_150E0D90(void *arg0) {
             camera->flags |= 8;
         }
     }
-    if (D_800BE9F0 == 0x1B) {
+    if (D_800BE9F0 == LEVEL_W2_LIFTTUNNEL) {
         if (func_1509BE40(1, 0x406E, 6, 0x9000) != 0) {
             camera->flags |= 0x200;
         } else {

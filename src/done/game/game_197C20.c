@@ -31,7 +31,7 @@ void func_150428D4(const void *, s32 *, s32 *, s32 *);
 u8 *func_1516C878(TextDescriptor *, s32, s16);
 s32 func_1516A770(u8 *);
 
-void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, TextCallback arg3, TextDescriptor *arg4, s32 arg5) {
+void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, TextDescriptor *arg4, s32 arg5) {
     TextBoxEffect *object;
 
     object = func_15167A68(0x51, 0, 0x74, 0, arg5, 2);
@@ -56,9 +56,9 @@ void *func_1516A7B0(u32 arg0, s32 arg1, s32 arg2, TextCallback arg3, TextDescrip
         } else {
             object->unk_D = 0;
         }
-        descriptor->actorIndex = arg1;
+        descriptor->actorIndex = actorIndex;
         descriptor->unk_0A = arg2;
-        descriptor->callback = arg3;
+        descriptor->callback = callback;
         object->unk_F = descriptor->flags & 0xF;
         object->config = descriptor;
         object->state = 1;

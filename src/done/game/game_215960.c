@@ -7,6 +7,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/game/game_215960.c
@@ -94,7 +95,7 @@ void *func_151E84B0(void *arg0) {
     s32 effect = 0;
     Game215960Dispatch callback;
 
-    D_8003C8E0 = 0x09000001;
+    D_8003C8E0 = ACTIVITY_DRAW_FRONTEND | 1;
     arg0 = func_151ED1E0(arg0);
     callback = D_8008FFF4[D_800E0B94];
     if (callback != 0) {
@@ -133,7 +134,7 @@ Gfx *func_151E8620(Gfx *arg0) {
 
     mode = D_800E0B94;
     original = arg0;
-    D_8003C8E0 = 0x09000000;
+    D_8003C8E0 = ACTIVITY_DRAW_FRONTEND;
     callback = D_8008FFC0[mode];
     if (callback != 0) {
         arg0 = callback(arg0, (s32) callback);
@@ -787,47 +788,47 @@ typedef struct Game215960Progress {
 
 s8 func_151E564C(void);
 Game215960Command *func_151E89A0(Game215960Command *, s32, s32);
-void func_151EDB58(void *);
+void ui_release_model_resources(void *);
 void func_1510D694(s32);
 s32 func_1509BE40(s32, s32, s32, ...);
 void *func_1509B570(s32);
 Game215960Command *func_150900F0(Game215960Command *, s32);
-void func_151EF954(void *, f32, f32, f32, f32, f32, f32, f32);
+void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 Game1ED90CObject *func_151ED90C(s32, s32, s32, f32);
 Gfx *func_151EDBDC(Gfx *, Game1ED90CObject *, f32, f32, f32);
 Game215960Command *func_151ED430(Game215960Command *, TextureSource *, s32, s32, s32, s32, f32, s32);
 
 
-Game215960Command *func_151EB06C(Game215960Command *arg0) {
+Game215960Command *func_151EB06C(Game215960Command *gdl) {
     s32 showTimer;
     s32 value;
     s32 offset;
     s32 showValue;
     static s8 D_800900B8 = 0;
 
-    showTimer = (D_800D2E4C[0x19] & 4) != 0 || D_8008FDA8 < 0;
+    showTimer = (D_800D2E4C[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) != 0 || D_8008FDA8 < 0;
     if (D_800BE616 != 0 && D_800BEAC0 == 0 && D_800BEAC1 == 0) {
         if (func_151E564C() == 0 || D_8008FDD4->rules == 1) {
-            arg0 = func_151E89A0(arg0, 0, 0xFF);
+            gdl = func_151E89A0(gdl, 0, 0xFF);
         }
     } else {
         D_800E0C78 = 0;
     }
     if (D_800BEAC0 == 0 || D_8008FEF0 != 0) {
         if (D_80090058 != 0) {
-            func_151EDB58(D_80090058);
-            func_151EDB58(D_8009005C);
+            ui_release_model_resources(D_80090058);
+            ui_release_model_resources(D_8009005C);
             D_80090058 = 0;
         }
         D_8008FDCC = 0;
         D_800900B8 = 0;
-        return arg0;
+        return gdl;
     }
     if (D_800B0DF0->mode == 4 && D_800900B8 == 0) {
         s32 i;
         s32 start;
 
-        if (D_800BE9F0 == 0x13) {
+        if (D_800BE9F0 == LEVEL_W2_HARBOUR) {
             s32 id = D_800891BC[D_800B0DF0->selection][2];
 
             for (i = 0; i < 0x48; i++, id++) {
@@ -846,14 +847,14 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
     }
     if (D_800900B8 < 5) {
         D_800900B8++;
-        return arg0;
+        return gdl;
     }
     D_8008FDCC += 0x20;
     if (D_8008FDCC >= 0x100) {
         D_8008FDCC = 0xFF;
     }
-    { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
-    gDPSetEnvColor(arg0++, 255, 255, 255, D_8008FDCC);
+    { Game215960Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
+    gDPSetEnvColor(gdl++, 255, 255, 255, D_8008FDCC);
     D_80090060.image.id = (u32)D_891;
     {
         s32 status;
@@ -876,7 +877,7 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         if (value == 0x7D00) {
             value = 1000000;
         }
-        if (func_1509BE40(0, 0x5082, 0x1A) != 0 && func_1509BE40(0, 0x5083, 0x1A) == 0) {
+        if (func_1509BE40(0, 0x5000 | TASK_UGGA_LAVA_RACE_START, 0x1A) != 0 && func_1509BE40(0, 0x5000 | TASK_UGGA_LAVA_RACE, 0x1A) == 0) {
             Game215960Progress *progress;
             s32 stage;
 
@@ -908,15 +909,15 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
         } else {
             showValue = 0;
         }
-        arg0 = func_151ED430(arg0, &D_80090060, 0x94, 0x3C, 3, 1, 1.0f, 0);
+        gdl = func_151ED430(gdl, &D_80090060, 0x94, 0x3C, 3, 1, 1.0f, 0);
         if (D_80090058 == 0) {
             D_80090058 = func_151ED90C(0xA4, 0x17, 0, 1.0f);
             D_8009005C = func_151ED90C(0xA2, 8, 0, 1.0f);
         }
-        { Game215960Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x220404; }
-        gDPSetEnvColor(arg0++, 255, 255, 255, 255);
-        arg0 = func_150900F0(arg0, 1);
-        func_151EF954(D_800E0C38, -(D_800BE628->width * 0.5f), D_800BE628->width * 0.5f, -(D_800BE628->height * 0.5f), D_800BE628->height * 0.5f, 1.0f, 20000.0f, 1.0f);
+        { Game215960Command *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x220404; }
+        gDPSetEnvColor(gdl++, 255, 255, 255, 255);
+        gdl = func_150900F0(gdl, 1);
+        guOrtho(D_800E0C38, -(D_800BE628->width * 0.5f), D_800BE628->width * 0.5f, -(D_800BE628->height * 0.5f), D_800BE628->height * 0.5f, 1.0f, 20000.0f, 1.0f);
         D_800E0C30 = D_8008FDCC;
         if (D_80090058 != 0 && showValue != 0) {
             s32 power;
@@ -927,13 +928,13 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
                 power *= 10;
                 offset -= 0x10;
             }
-            arg0 = (Game215960Command *)func_151EDBDC((Gfx *)arg0, D_80090058, offset + -10.0f, -83.0f, 0.26999998f);
+            gdl = (Game215960Command *)func_151EDBDC((Gfx *)gdl, D_80090058, offset + -10.0f, -83.0f, 0.26999998f);
         }
         if (D_8009005C != NULL && showTimer != 0) {
-            arg0 = (Game215960Command *)func_151EDBDC((Gfx *)arg0, D_8009005C, 70.0f, 80.0f, 0.3f);
+            gdl = (Game215960Command *)func_151EDBDC((Gfx *)gdl, D_8009005C, 70.0f, 80.0f, 0.3f);
         }
-        { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
-        gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
+        { Game215960Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
+        gDPSetOtherMode(gdl++, 0x2C3F, 0x504244);
         if (showTimer != 0) {
             s32 timer = func_150859AC(0, 3);
 
@@ -943,21 +944,21 @@ Game215960Command *func_151EB06C(Game215960Command *arg0) {
             if (timer >= 100) {
                 timer = 99;
             }
-            gDPSetEnvColor(arg0++, 255, 255, 255, D_8008FDCC);
-            arg0 = func_151EADFC(arg0, 0xEC, 0x1E, timer);
+            gDPSetEnvColor(gdl++, 255, 255, 255, D_8008FDCC);
+            gdl = func_151EADFC(gdl, 0xEC, 0x1E, timer);
         }
         if (showValue != 0) {
             s32 x = offset + 0xA5;
 
-            gDPPipeSync(arg0++);
-            gDPSetEnvColor(arg0++, 255, 255, 255, D_8008FDCC);
+            gDPPipeSync(gdl++);
+            gDPSetEnvColor(gdl++, 255, 255, 255, D_8008FDCC);
             D_80090060.image.id = (u32)D_7F6;
-            arg0 = func_151EADFC(func_151ED430(arg0, &D_80090060, x, 0xAA, 1, 1, 1.0f, 0), offset + 0xAD, 0x9B, value);
+            gdl = func_151EADFC(func_151ED430(gdl, &D_80090060, x, 0xAA, 1, 1, 1.0f, 0), offset + 0xAD, 0x9B, value);
         }
     } else {
-        arg0 = func_151EA15C(func_151ED430(arg0, &D_80090060, 0x94, 0x12, 3, 1, 1.0f, 0), 0x85, D_8008FDCC, 1);
+        gdl = func_151EA15C(func_151ED430(gdl, &D_80090060, 0x94, 0x12, 3, 1, 1.0f, 0), 0x85, D_8008FDCC, 1);
     }
-    return arg0;
+    return gdl;
 }
 
 s32 D_800900BC[6] = { 0x88C, 0x7F3, 0x7CA, 0x7E1, 0x7DE, 0x7DB };
@@ -1163,7 +1164,7 @@ Game215960Command *func_151ED430(Game215960Command *, TextureSource *, s32, s32,
 Game215960Command *func_151EC1F0(Game215960Command *arg0) {
     s32 alpha;
 
-    if (D_800BE9F0 == 33) return arg0;
+    if (D_800BE9F0 == LEVEL_WFRONTEND_TABLE) return arg0;
     { Game215960Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80090028; }
     alpha = D_800E0A90;
     if (alpha >= 301) {
@@ -1592,7 +1593,7 @@ void func_10004074(s32);
 s32 func_1503F62C(s32, s32, Game215960Command ***, u8 *, void **, void **, AttachedModel **);
 void func_150A7BC0(void *);
 
-Game1ED90CObject *func_151ED90C(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
+Game1ED90CObject *func_151ED90C(s32 arg0, s32 animationSet, s32 arg2, f32 animationSpeed) {
     Game1ED90CObject *object;
     f32 *matrix0;
     f32 *matrix1;
@@ -1608,7 +1609,7 @@ Game1ED90CObject *func_151ED90C(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
         return NULL;
     }
     object->flags = 1;
-    if (func_1503F62C(arg0, arg1, &object->original, &object->count, &object->field1C, &object->field20,
+    if (func_1503F62C(arg0, animationSet, &object->original, &object->count, &object->field1C, &object->field20,
                       &object->actor) != 0) {
         func_10004074((s32)object);
         return NULL;
@@ -1619,7 +1620,7 @@ Game1ED90CObject *func_151ED90C(s32 arg0, s32 arg1, s32 arg2, f32 arg3) {
     func_150A7BC0(matrix1);
     object->actor->parentMatrix[0] = matrix0;
     object->actor->parentMatrix[1] = matrix1;
-    func_1503F5B8(object->actor, 1, arg2, arg3, 0.0f, 0);
+    func_1503F5B8(object->actor, 1, arg2, animationSpeed, 0.0f, 0);
     for (i = 0; i < object->count; i++) {
         size = 0;
         src = object->original[i];
@@ -1662,7 +1663,7 @@ void func_100043B4(void *, s32);
 /* Descriptive role: ui_release_model_resources.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
-void func_151EDB58(void *uiModel) {
+void ui_release_model_resources(void *uiModel) {
     s32 displayListIndex;
 
     if (uiModel != 0) {
@@ -1845,7 +1846,7 @@ void func_10010F30(s32, s32, s32, s32, s32);
 void func_1001263C(s32, s32, s32);
 void func_150428D4(const void *, s32 *, s32 *, s32 *);
 void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
-void func_15048134(void *, void *, f32, f32, f32, f32, f32);
+void guPerspective(void *, void *, f32, f32, f32, f32, f32);
 void func_150A7D00(void *, f32, f32, f32);
 s32 func_1507BB28(s32, s32);
 void *func_15083E90(u8);
@@ -2060,7 +2061,7 @@ Game215960Command *func_151EE184(Game215960Command *arg0) {
     }
     func_15043E68(matrix, -30.0f, -10.0f, 0.0f, -115.0f, 10.0f, -530.0f);
     func_150A7D00((void *)(matrix + 0x40), 0.0f, 0.0f, -(f32)D_800E0C82);
-    func_15048134(D_800E0C38, &perspNorm, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
+    guPerspective(D_800E0C38, &perspNorm, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
     gSPPerspNormalize(arg0++, perspNorm);
     gSPMatrix(arg0++, D_800E0C38, G_MTX_PROJECTION | G_MTX_LOAD | G_MTX_NOPUSH);
     gSPClearGeometryMode(arg0++, 0xFFFFFFFF);

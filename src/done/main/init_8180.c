@@ -19,9 +19,9 @@ typedef struct {
 
 void func_800046E4(u32, void *, u32);
 void func_80008F90(AudioDriverConfig *, s32, AudioDeviceConfig *);
-void func_80012820(ALHeap *, u8 *, s32);
-void *func_80012844(u8 *, s32, ALHeap *, s32, s32);
-void func_800128D0(ALSeqFile *, u8 *);
+void alHeapInit(ALHeap *, u8 *, s32);
+void *alHeapDBAlloc(u8 *, s32, ALHeap *, s32, s32);
+void alSeqFileNew(ALSeqFile *, u8 *);
 void func_80012934(ALBankFile *, u8 *, s32);
 void func_800131FC(ALSeqpConfig *, s32);
 void func_80013320(SequencePlayer *, ALSeqpConfig *);
@@ -33,7 +33,7 @@ void *func_8502B020(s32 *, s32, ...);
 s32 func_8502B8E0(void *, s32, s32, ...);
 s32 func_8502B9B4(s32, ...);
 s32 func_80003C40(s32, s32, s32, s32);
-void func_80004074(void *);
+void memory_free(void *);
 extern SequencePlayer *D_8003C900[];
 
 void func_80008180(void) {
@@ -50,7 +50,7 @@ void func_80008180(void) {
     u8 *waveBase;
     s32 i;
 
-    func_80012820(&D_8003E370, D_80044B20, 0x3E000);
+    alHeapInit(&D_8003E370, D_80044B20, 0x3E000);
     driverConfig.maxVoices = 0x2C;
     driverConfig.maxPhysicalVoices = 0x28;
     driverConfig.maxUpdates = 0x40;
@@ -76,10 +76,10 @@ void func_80008180(void) {
     header = (ALSeqFile *)func_80003C40(0x10, 1, 2, 0);
     func_800046E4(sequenceAddress, header, 0x10);
     sequenceSize = header->seqCount * 8 + 4;
-    func_80004074(header);
+    memory_free(header);
     D_8003CD40 = (ALSeqFile *)func_80003C40(sequenceSize, 0xFF, 2, 0);
     func_800046E4(sequenceAddress, D_8003CD40, (sequenceSize + 0xF) & ~0xF);
-    func_800128D0(D_8003CD40, (u8 *)sequenceAddress);
+    alSeqFileNew(D_8003CD40, (u8 *)sequenceAddress);
     for (i = 0; i < 150; i++) {
         D_8003C910[i] = D_8003CD40->seqArray[i].len;
         if (D_8003C910[i] & 1) {
@@ -96,7 +96,7 @@ void func_80008180(void) {
     do {
         D_8003CA3C[i] = 0xFFFF;
         D_8003CA48[i] = 0;
-        D_8003C900[i] = func_80012844(0, 0, &D_8003E370, 1, 0x90);
+        D_8003C900[i] = alHeapDBAlloc(0, 0, &D_8003E370, 1, 0x90);
         func_80013320(D_8003C900[i], &playerConfig);
         func_80015550(D_8003C900[i], bankFile->bankArray[0]);
         i++;
@@ -181,12 +181,12 @@ void func_80008744(u8 arg0, u8 channel, u8 value) {
 }
 void func_80008660(u8, u8, u8, s32);
 
-void func_80008790(u8 arg0, s32 channels, u8 arg2, s32 duration) {
+void func_80008790(u8 arg0, s32 channels, u8 volume, s32 duration) {
     s32 channel;
 
     for (channel = 0; channel != 0x10; channel++) {
         if ((1 << channel) & channels) {
-            func_80008660(arg0, channel, arg2, duration);
+            func_80008660(arg0, channel, volume, duration);
         }
     }
 }
@@ -237,7 +237,7 @@ struct SequencePlayer {
     SequenceChannel *channels;
 };
 
-void func_80008988(u8 arg0, s32 channels, s32 enabled) {
+void sequence_set_channel_mask(u8 arg0, s32 channels, s32 enabled) {
     s32 channel;
     s32 player;
 
@@ -287,14 +287,14 @@ void func_80008C04(u8 arg0, u8 count, s32 first) {
     func_80018790(&D_8003CA58[arg0], D_8003CD48[arg0],
                   count, first);
 }
-void func_800186DC(ALCSeq *, ALCSeqMarker *);
+void alCSeqSetLoc(ALCSeq *, ALCSeqMarker *);
 
 void func_80008C6C(u8 arg0, u8 marker) {
-    func_800186DC(&D_8003CA58[arg0],
+    alCSeqSetLoc(&D_8003CA58[arg0],
                   &D_8003CD48[arg0][marker]);
 }
 
-void func_80004514(u32, void *, u32, s32);
+void rom_read(u32, void *, u32, s32);
 void func_80017B30(SequencePlayer *);
 void func_80017F80(ALCSeq *, u8 *);
 void func_80018C60(SequencePlayer *);
@@ -317,7 +317,7 @@ s32 func_80008CE8(u8 arg0, s32 sequence) {
     }
     if (sequence != D_8003CA3C[arg0]) {
         if (D_8003CA48[arg0] != 0) {
-            func_80004074((void *)D_8003CA48[arg0]);
+            memory_free((void *)D_8003CA48[arg0]);
             D_8003CA48[arg0] = 0;
         }
         address = (s32)D_8003CD40->seqArray[sequence].offset;
@@ -325,7 +325,7 @@ s32 func_80008CE8(u8 arg0, s32 sequence) {
         if (D_8003CA48[arg0] == 0) {
             return -1;
         }
-        func_80004514(address, (void *)D_8003CA48[arg0],
+        rom_read(address, (void *)D_8003CA48[arg0],
                       (D_8003C910[sequence] + 0xF) & ~0xF, 1);
         D_8003CA3C[arg0] = sequence;
     }

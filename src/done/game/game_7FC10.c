@@ -8,13 +8,13 @@
  */
 
 void func_15052760(struct127 *arg0, s16 arg1) {
-    f32 temp_fv1;
+    f32 roll;
     f32 var_fv0;
     s8 direction;
     s32 var_a1;
     s32 var_v0;
     s32 temp_v1;
-    s32 temp_v1_2;
+    s32 moveTurnStep;
 
     arg1 = (arg1 & 0xFFFF) - arg0->moveAngle;
     var_v0 = (arg1 * 0x64) / (s16) D_800CC264;
@@ -34,10 +34,10 @@ void func_15052760(struct127 *arg0, s16 arg1) {
             var_a1 = 4;
             arg0->unk87 = direction;
         }
-        temp_v1_2 = arg0->moveTurnStep;
-        if (temp_v1_2 != 0) {
-            temp_fv1 = arg0->roll;
-            arg0->roll = (f32) ((f32) temp_fv1 + ((f32) (var_v0 / (s32) (temp_v1_2 * var_a1)) - temp_fv1) * var_fv0);
+        moveTurnStep = arg0->moveTurnStep;
+        if (moveTurnStep != 0) {
+            roll = arg0->roll;
+            arg0->roll = (f32) ((f32) roll + ((f32) (var_v0 / (s32) (moveTurnStep * var_a1)) - roll) * var_fv0);
         }
     }
 }

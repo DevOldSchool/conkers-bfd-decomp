@@ -10,7 +10,7 @@
 void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 void func_150124A0(void);
 
-void func_1500ED80(void) {
+void level_w1_barn_arena_init(void) {
     func_15177410(1, 0xD8, -0xDAC, 0, 0x4BB, 0.0f, 0x3A98, 30.0f,
                   0x4D, 0xF, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
     func_150124A0();
@@ -36,25 +36,25 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 
-void func_1500EE18(Game3C230Actor *arg0, s32 arg1, s32 arg2) {
+void func_1500EE18(Game3C230Actor *owner, s32 arg1, s32 arg2) {
     Game3C230Packet packet;
     u8 *object;
 
-    packet.owner = arg0;
-    packet.type = arg0->type;
+    packet.owner = owner;
+    packet.type = owner->type;
     object = func_15149130(0x12C, -1, 0x45, -1, 0, 0, 8, 0xFF, 1);
     if (object != 0) {
         func_10022EC0(object + 0x28, &packet, sizeof(packet));
     }
 }
 
-void func_1500EE94(void *arg0) {
+void func_1500EE94(void *owner) {
     Game3C230PacketWithValue packet;
     TimedEffect *temp_v0;
 
-    packet.owner = arg0;
+    packet.owner = owner;
     packet.value = 0.0f;
-    packet.type = ((struct178 *)arg0)->disabled;
+    packet.type = ((struct178 *)owner)->disabled;
     temp_v0 = func_15149130(0x12C, -1, 0x46, -1, 0, 0x39, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 1, &packet, 0xC);

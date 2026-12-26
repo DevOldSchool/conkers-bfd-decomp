@@ -42,12 +42,12 @@ void func_150120B0(s32 arg0) {
     }
 }
 
-void func_1501214C(Game3F560Actor *arg0) {
+void func_1501214C(Game3F560Actor *actor) {
     Game3F560Descriptor descriptor;
 
-    if (D_800BE9F0 != 0x18) {
-        descriptor.actor = arg0;
-        descriptor.field_4 = arg0->field_3B;
+    if (D_800BE9F0 != LEVEL_W5_THRONE_ROOM) {
+        descriptor.actor = actor;
+        descriptor.field_4 = actor->field_3B;
         descriptor.field_6 = 0x12C;
         descriptor.field_8 = 0;
         descriptor.field_9 = 0;

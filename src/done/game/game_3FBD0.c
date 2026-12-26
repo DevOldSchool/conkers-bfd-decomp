@@ -9,11 +9,11 @@
 
 s32 func_15012720(void) {
     switch (D_800BE9F0) {
-        case 0:
-        case 0x2C:
-        case 0x37:
+        case LEVEL_W1_BULL_PADDOCK:
+        case LEVEL_W1_POO_CABIN:
+        case LEVEL_W1_U_BEND:
             return 2;
-        case 0x28:
+        case LEVEL_W2_TANKTUNNEL:
             return 6;
         default:
             return 5;

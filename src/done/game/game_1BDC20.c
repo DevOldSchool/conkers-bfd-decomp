@@ -49,7 +49,7 @@ typedef struct Game1BDC20Motion {
 
 typedef struct Game1BDC20Particle {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[0xF];
@@ -93,7 +93,7 @@ typedef struct Game1BDC20Owner {
     u8 owner;
 } Game1BDC20Owner;
 
-void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 group) {
     Game1BDC20Owner *result;
     struct {
         void *field_0;
@@ -103,7 +103,7 @@ void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     data.field_0 = ((Game1BDC20Spawn *)arg0)->actor;
     data.field_4 = ((Game1BDC20Spawn *)arg0)->actor->unique_id;
     func_15191B8C(&data, 0xE);
-    result = func_15167A68(0x20, arg3, arg1 + 0x300, 1, arg2, 1);
+    result = func_15167A68(0x20, group, arg1 + 0x300, 1, arg2, 1);
     if (result == 0) {
         return 0;
     }
@@ -129,23 +129,23 @@ void func_1519086C(void *arg0) {
 }
 
 typedef struct Game1BDC20Packet {
-    s8 kind;
-    u8 unk_1;
-    s16 flags;
+    s8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 life;
     u8 unk_6[2];
-    s32 unk_8;
-    s32 unk_C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     f32 range[2];
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 unk_44;
-    u8 unk_45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 unk_46[2];
-    s32 region;
+    s32 visibility;
     u8 unk_4C[0xC];
 } Game1BDC20Packet;
 
@@ -257,11 +257,11 @@ void func_15190898(void *arg0) {
                         motion.shape = emitter->shape;
                         func_1504715C(&motion.contact, self->spawn.actor);
                         motion.owner = self->owner;
-                        packet.kind = D_800AB310[self->owner];
-                        packet.flags = 0x1001;
+                        packet.texture = D_800AB310[self->owner];
+                        packet.modes = 0x1001;
                         packet.life = 0x12C;
-                        packet.unk_8 = 0;
-                        packet.unk_C = 0;
+                        packet.frame = 0;
+                        packet.frameSpeed = 0;
                         packet.color[0] = 0;
                         packet.color[1] = 0;
                         packet.color[2] = 0;
@@ -269,8 +269,8 @@ void func_15190898(void *arg0) {
                         packet.direction.x = 0.0f;
                         packet.direction.y = 0.0f;
                         packet.direction.z = 0.0f;
-                        packet.mode = 0;
-                        packet.unk_45 = 0xFF;
+                        packet.flags = 0;
+                        packet.intensity = 0xFF;
                         packet.scale.x = 1.0f;
                         packet.scale.y = 1.0f;
                         packet.scale.z = 1.0f;
@@ -283,7 +283,7 @@ void func_15190898(void *arg0) {
                                 head = head->next;
                             }
                             index = head - self->slots;
-                            packet.unk_44 = (func_150ADA20() % 101) + 100;
+                            packet.alpha = (func_150ADA20() % 101) + 100;
                             packet.range[0] = 0.0f;
                             packet.range[1] = 0.0f;
                             motion.low = shape->low;
@@ -484,14 +484,14 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
             position[1] = motion->contact.groundY;
             if (motion->contact.surface == 3) {
                 func_151DBCBC(motion->owner, arg0->width * arg0->height * 0.25f,
-                             arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->unk_1);
+                             arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->group);
             } else if (func_150ADA20() & 1) {
                 func_151D9B8C(motion->owner, arg0->width * arg0->height * 0.15f,
                              arg0->alpha, (s32)motion->contact.unk_4, position, func_150ADA20() % 41U + 0x50,
-                             1, 1, 0, arg0->unk_C, arg0->unk_1);
+                             1, 1, 0, arg0->unk_C, arg0->group);
             } else {
                 func_151DAB58(motion->owner, arg0->width * arg0->height * 0.05f,
-                             arg0->alpha, position, 1, arg0->unk_C, arg0->unk_1);
+                             arg0->alpha, position, 1, arg0->unk_C, arg0->group);
             }
             alive = 0;
         }
@@ -499,12 +499,12 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
     return alive;
 }
 s32 func_1519187C(Game1BDC20Particle *arg0) {
-    s16 temp_v0;
+    s16 delay;
     s32 temp_lo;
 
-    temp_v0 = arg0->delay;
-    if (temp_v0 < arg0->motion.timerA) {
-        temp_lo = temp_v0;
+    delay = arg0->delay;
+    if (delay < arg0->motion.timerA) {
+        temp_lo = delay;
         temp_lo *= arg0->motion.timerB;
         if (temp_lo < (s32)arg0->alpha) {
             arg0->alpha = (u8) temp_lo;
@@ -514,19 +514,19 @@ s32 func_1519187C(Game1BDC20Particle *arg0) {
 }
 
 void func_151918BC(TimedEffect *arg0) {
-    struct127 *temp_v1;
+    struct127 *actor;
     Game1BDC20Spawn *temp_a0;
     u8 var_v0;
 
     temp_a0 = (Game1BDC20Spawn *)(arg0 + 1);
-    temp_v1 = temp_a0->actor;
+    actor = temp_a0->actor;
     var_v0 = 0;
-    if (temp_v1->interaction_state == 0) {
+    if (actor->interaction_state == 0) {
         var_v0 = 1;
-    } else if (temp_v1->unique_id != temp_a0->id) {
+    } else if (actor->unique_id != temp_a0->id) {
         var_v0 = 1;
     }
-    if (!var_v0 && (temp_v1->jointMatrices != NULL)) {
+    if (!var_v0 && (actor->jointMatrices != NULL)) {
         if ((arg0->flags & 1) != 0) {
             temp_a0->life = arg0->timer;
             temp_a0->flags |= 1;

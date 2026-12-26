@@ -28,7 +28,7 @@ void func_151D5514(f32 *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(f32 *, f32, f32, f32, u8, u8, s32);
 
-void func_151A6C90(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151A6C90(struct127 *arg0, u8 arg1, s32 group) {
     Vec3f position;
     Game1D4140Smoke smoke;
 
@@ -61,11 +61,11 @@ void func_151A6C90(struct127 *arg0, u8 arg1, s32 arg2) {
         smoke.field40 = 0.5f;
         smoke.field4C = -2.0f;
         smoke.field50 = 4.0f;
-        func_151A6F00(&smoke.count, 0, arg1, arg2);
-        func_151D5334(&position.x, 506.0f, 1013.0f, 0.000987166888f, 5, arg1, arg2);
-        func_151D3FF4(&position.x, arg1, arg2);
-        func_151D5514(&position.x, arg1, arg2);
-        func_151541B8(&position.x, func_150ADA68() * 4.0f + 12.0f, 1.6409999f, func_150ADA20() % 56U + 0xC8, 0.0f, arg1, arg2);
+        func_151A6F00(&smoke.count, 0, arg1, group);
+        func_151D5334(&position.x, 506.0f, 1013.0f, 0.000987166888f, 5, arg1, group);
+        func_151D3FF4(&position.x, arg1, group);
+        func_151D5514(&position.x, arg1, group);
+        func_151541B8(&position.x, func_150ADA68() * 4.0f + 12.0f, 1.6409999f, func_150ADA20() % 56U + 0xC8, 0.0f, arg1, group);
         func_151D5404(&position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
     }
 }

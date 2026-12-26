@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-void func_150D7630(s32 arg0) {
+void level_wmp_volcano_race_update(s32 arg0) {
     if (arg0 == 0) {
         D_800D9910 += D_800BE9E4 << 6;
     }
@@ -25,7 +25,7 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
 s32 *D_80088900[2] = { D_80090230, D_80090244 };
 
 typedef struct { s32 *entries[2]; } PointerPair;
-Gfx *func_150D765C(Gfx *gdl) {
+Gfx *level_wmp_volcano_race_draw(Gfx *gdl) {
     s32 temp_v0;
     s32 sp60[3];
     s32 i;
@@ -58,7 +58,7 @@ void func_150D7790(struct127 *arg0, s32 arg1) {
 
     /* Keep field reads inline: named pointer/value locals change IDO stack layout. */
     variant = 0;
-    if (arg0->extension != 0 && arg0->extension->unk_1AE <= 0) {
+    if (arg0->extension != 0 && arg0->extension->ammoCount <= 0) {
         return;
     }
     switch (arg1) {
@@ -66,7 +66,7 @@ void func_150D7790(struct127 *arg0, s32 arg1) {
     case 0x31:
         if (arg0->extension != 0) {
             arg0->extension->unk_12C = 0x78;
-            arg0->extension->unk_1AE -= 1;
+            arg0->extension->ammoCount -= 1;
             func_10010154(0x628, arg0, 0x7FFF, 0x1F4, 0x3E8);
         }
         return;
@@ -93,7 +93,7 @@ void func_150D7790(struct127 *arg0, s32 arg1) {
         }
     }
     if (arg0->extension != 0) {
-        arg0->extension->unk_1AE -= 1;
+        arg0->extension->ammoCount -= 1;
     }
 }
 typedef struct Game104AE0State {

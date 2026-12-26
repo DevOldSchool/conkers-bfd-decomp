@@ -107,13 +107,13 @@ typedef struct Game104C44Pair { f32 x, z; } Game104C44Pair;
 struct Game133190Object;
 struct Game133190Object *func_15105CE0(Game104C44Beam *, s32, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
-s32 func_1000FD38();
+s32 sound_stop_dynamic();
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 f32 func_150ADA68(void);
 
 typedef struct Game104C44Actor {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[0x1B];
@@ -127,7 +127,7 @@ void func_15104C44(Game104C44Actor *arg0) {
     if (state->timer >= 0) {
         state->timer -= D_800BE9E4;
         if (state->timer < 0) {
-            func_1000FD38(D_1000EF40, state->owner, 0);
+            sound_stop_dynamic(D_1000EF40, state->owner, 0);
         }
         if (func_151464B8(state->shape) == 0) {
             state->pending += (0.19700001f + func_150ADA68() * 0.3f) * D_800BE9A4;
@@ -170,7 +170,7 @@ void func_15104C44(Game104C44Actor *arg0) {
                         beam.life = func_150ADA20() % 13U + 8;
                         beam.color[3] = func_150ADA20() % 156U + 0x64;
                         beam.count = func_150ADA20() % 3U + 5;
-                        func_15105CE0(&beam, 0, arg0->unk_C, arg0->unk_1);
+                        func_15105CE0(&beam, 0, arg0->unk_C, arg0->group);
                     }
                     state->pending -= 1.0f;
                 } while (state->pending > 1.0f);
@@ -180,24 +180,24 @@ void func_15104C44(Game104C44Actor *arg0) {
 }
 
 typedef struct struct205 { u8 pad0[0x14]; u8 unk14; } struct205;
-typedef struct struct206 { struct205 *unk0; u16 unk4; u8 pad6[2]; s16 unk8; u8 padA[2]; u8 unkC; u8 padD[0x63]; s32 *unk70; } struct206;
+typedef struct struct206 { struct205 *owner; u16 unk4; u8 pad6[2]; s16 unk8; u8 padA[2]; u8 unkC; u8 padD[0x63]; s32 *unk70; } struct206;
 typedef struct struct207 { u8 pad0[0x28]; struct206 *unk28; } struct207;
 
 void func_15104FF8(struct207 *arg0, s32 arg1, u8 arg2) {
     struct206 *m = (struct206 *)&arg0->unk28;
-    if ((arg2 == 0x38) && (m->unk0->unk14 == 1)) {
+    if ((arg2 == 0x38) && (m->owner->unk14 == 1)) {
         m->unk8 = 300;
-        func_1000FD38(D_1000EF40, (struct205 *)((s32)m->unk0), 0);
+        sound_stop_dynamic(D_1000EF40, (struct205 *)((s32)m->owner), 0);
         func_1000FA64(
             0x236,
-            ((s16 *)m->unk0)[0],
-            ((s16 *)m->unk0)[1],
-            ((s16 *)m->unk0)[2],
+            ((s16 *)m->owner)[0],
+            ((s16 *)m->owner)[1],
+            ((s16 *)m->owner)[2],
             0x4000,
             0x5DC,
             0x3E8,
             D_1000EF40,
-            m->unk0,
+            m->owner,
             0,
             8,
             0);
@@ -303,13 +303,13 @@ void func_15105548(TimedEffect *arg0, s32 *arg1, u8 arg2) {
 }
 typedef struct Game131F30Surface { s16 values[9]; } Game131F30Surface;
 typedef struct Game131F30Descriptor {
-    s32 count, spread;
-    Vec3f position, velocity;
+    s32 countBase, countRange;
+    Vec3f position, normal;
     Game131F30Surface surface;
     u8 pad32[2];
-    f32 field34, field38, field3C, field40, field44;
-    s16 duration, durationRange;
-    f32 field4C, field50, field54;
+    f32 spread, speedBase, speedRange, gravityBase, gravityRange;
+    s16 duration, lifeRange;
+    f32 sizeBase, sizeRange, spinRange;
 } Game131F30Descriptor;
 typedef struct Game131F30Part {
     u8 pad0[0x30];
@@ -361,23 +361,23 @@ void func_1510558C(Game131F30Emitter *arg0) {
         if (func_150ADA68() < 0.4f) {
             work.color = D_800A23A4;
             work.factor = D_800A23A8;
-            work.descriptor.count = 1;
-            work.descriptor.spread = 3;
+            work.descriptor.countBase = 1;
+            work.descriptor.countRange = 3;
             work.descriptor.position = part->position;
-            work.descriptor.velocity.x = -part->velocity.x;
-            work.descriptor.velocity.y = -part->velocity.y;
-            work.descriptor.velocity.z = -part->velocity.z;
+            work.descriptor.normal.x = -part->velocity.x;
+            work.descriptor.normal.y = -part->velocity.y;
+            work.descriptor.normal.z = -part->velocity.z;
             work.descriptor.surface = part->surface;
-            work.descriptor.field34 = 614.0f;
-            work.descriptor.field38 = 0.009000001f;
+            work.descriptor.spread = 614.0f;
+            work.descriptor.speedBase = 0.009000001f;
             work.descriptor.duration = 15;
-            work.descriptor.durationRange = 15;
-            work.descriptor.field3C = 0.010000001f;
-            work.descriptor.field40 = -0.90400004f;
-            work.descriptor.field44 = 0.395f;
-            work.descriptor.field4C = 0.060000002f;
-            work.descriptor.field50 = 0.142f;
-            work.descriptor.field54 = 25.777f;
+            work.descriptor.lifeRange = 15;
+            work.descriptor.speedRange = 0.010000001f;
+            work.descriptor.gravityBase = -0.90400004f;
+            work.descriptor.gravityRange = 0.395f;
+            work.descriptor.sizeBase = 0.060000002f;
+            work.descriptor.sizeRange = 0.142f;
+            work.descriptor.spinRange = 25.777f;
             func_15151D6C(&work.descriptor, &work.color, &work.factor, 1, arg0->mode, arg0->group);
         }
     }
@@ -407,9 +407,9 @@ typedef struct Game131F30Handle {
 
 typedef struct Game131F30Spawn {
     Vec3f position;
-    s16 lifetime, kind;
-    s32 flags;
-    s8 mode, count;
+    s16 lifetime, flags;
+    s32 callbackSet;
+    s8 updateCallback3, capacity;
 } Game131F30Spawn;
 
 typedef struct Game131F30Motion {
@@ -442,9 +442,9 @@ void func_151058B4(TimedEffect *arg0) {
         handle = (Game131F30Handle *)(arg0 + 1);
         count = (func_150ADA68() * 0.0013f + 0.0018999999f) * handle->scale;
         if (count > 1.0f) {
-            spawn.kind = 0x15;
-            spawn.flags = 0xA;
-            spawn.mode = -1;
+            spawn.flags = 0x15;
+            spawn.callbackSet = 0xA;
+            spawn.updateCallback3 = -1;
             motion.field14 = 4;
             motion.field15 = 2;
             motion.field16 = 3;
@@ -471,7 +471,7 @@ void func_151058B4(TimedEffect *arg0) {
             m = &motion;
             do {
                 motion.field1A = func_150ADA20() % 101U + 0x9B;
-                spawn.count = (func_150ADA20() & 3) + 3;
+                spawn.capacity = (func_150ADA20() & 3) + 3;
                 func_151432BC(handle->shape, &spawn.position.x, &spawn.position.z, &upper, &lower);
                 spawn.lifetime = func_150ADA20() % 31U + 0x1E;
                 motion.size = func_150ADA68() * 10.13f + 7.3999996f;
@@ -488,12 +488,12 @@ void func_151058B4(TimedEffect *arg0) {
 void func_1508B20C(f32, f32, f32, s32);
 
 void func_15105BC8(TimedEffect *arg0) {
-    s16 *temp_v0;
+    s16 *shape;
 
     if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {
-        temp_v0 = ((Game131F30Handle *)(arg0 + 1))->shape;
-        func_1508B20C((f32)temp_v0[0], (f32)temp_v0[1],
-                       (f32)temp_v0[2], 0x43FA0000);
+        shape = ((Game131F30Handle *)(arg0 + 1))->shape;
+        func_1508B20C((f32)shape[0], (f32)shape[1],
+                       (f32)shape[2], 0x43FA0000);
     }
 }
 typedef struct Game131F30Effect {

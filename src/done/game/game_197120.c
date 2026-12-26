@@ -10,7 +10,7 @@
 
 typedef struct Game197120Debris {
     u8 pad0;
-    u8 field_1;
+    u8 group;
     u8 pad2[0xA];
     u8 field_C;
     u8 padD[0x83];
@@ -90,27 +90,27 @@ void func_15169C70(Game197120Debris *arg0) {
         arg0->y = floor;
         if (arg0->kind == 1) {
             func_15171200(4, 0xB, arg0->x, arg0->y, arg0->z, arg0->velY * arg0->bounce,
-                          0.5f, 1.0f, 60.0f, 2, 0xFF, -0.4f, arg0->field_C, arg0->field_1);
+                          0.5f, 1.0f, 60.0f, 2, 0xFF, -0.4f, arg0->field_C, arg0->group);
             func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 30.0f, arg0->z,
-                          50.0f, 0x28, 0.0030517578f, 0, 0x14, arg0->field_C, arg0->field_1);
+                          50.0f, 0x28, 0.0030517578f, 0, 0x14, arg0->field_C, arg0->group);
             func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 15.0f, arg0->z,
-                          30.0f, 0x28, 0.0030517578f, 0, 0xA, arg0->field_C, arg0->field_1);
+                          30.0f, 0x28, 0.0030517578f, 0, 0xA, arg0->field_C, arg0->group);
             func_1518CA04(arg0->sound);
             func_1516972C(arg0);
             return;
         }
         if (arg0->kind == 4) {
             func_15171200(3, 0xB, arg0->x, arg0->y, arg0->z, arg0->velY * arg0->bounce,
-                          0.5f, 0.7f, 40.0f, 2, 0x3C, -0.5f, arg0->field_C, arg0->field_1);
+                          0.5f, 0.7f, 40.0f, 2, 0x3C, -0.5f, arg0->field_C, arg0->group);
             func_1518CA04(arg0->sound);
             func_1516972C(arg0);
             return;
         }
         if (arg0->kind == 3) {
             func_15171200(2, 0xCB, arg0->x, arg0->y, arg0->z, 6.0f,
-                          0.5f, 1.0f, 60.0f, 5, 0x3C, -0.7f, arg0->field_C, arg0->field_1);
+                          0.5f, 1.0f, 60.0f, 5, 0x3C, -0.7f, arg0->field_C, arg0->group);
             func_151709B4(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
-                          arg0->field_C, arg0->field_1);
+                          arg0->field_C, arg0->group);
             func_1518CA04(arg0->sound);
             func_1516972C(arg0);
             return;
@@ -144,14 +144,14 @@ void func_15169C70(Game197120Debris *arg0) {
             arg0->spinZ = 0;
         } else {
             func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 15.0f, arg0->z,
-                          20.0f, 0x32, 0.00045776367f, 0, 4, arg0->field_C, arg0->field_1);
+                          20.0f, 0x32, 0.00045776367f, 0, 4, arg0->field_C, arg0->group);
             if (arg0->kind == 2) {
                 if (func_150ADA20() & 0x8000) {
                     arg0->spinX = ((f32)((s32)func_150ADA20() >> 16) * 0.00015258789f) + 40.0f;
                 }
             } else if (arg0->kind == 5) {
                 func_151709B4(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
-                              arg0->field_C, arg0->field_1);
+                              arg0->field_C, arg0->group);
             }
         }
         arg0->spinX *= arg0->spinDamp;

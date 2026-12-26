@@ -18,7 +18,7 @@ typedef struct Game3C3D0Spark {
 void *func_10022EC0(void *, const void *, u32);
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_1500EF20(void) {
+void level_w1_bronto_cavern_init(void) {
     TimedEffect *result;
     Game3C3D0Spark spark;
 

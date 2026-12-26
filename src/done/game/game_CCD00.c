@@ -14,11 +14,11 @@ void func_151E4DC4(void);
 void func_151E53E8(s32);
 void func_151E8214(void);
 void func_100226F0(void *, s32);
-s32 func_10024770(void);
+s32 osGetCount(void);
 EventScript *func_1509B5AC(s32, s32);
 void func_150AE280(void);
 
-s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
+s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
     EventScript *node3;
     EventScript *node5;
     EventScript *node4;
@@ -39,7 +39,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node2 == NULL) {
             return 0;
         }
-        node2->key |= 0x8000;
+        node2->key |= TASK_FLAG_PURGE;
         return 1;
     }
     case 1:
@@ -56,7 +56,7 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node3 == NULL) {
             return 0;
         }
-        node3->key |= 0x8000;
+        node3->key |= TASK_FLAG_PURGE;
         if (arg0 == D_800D2E48) {
             func_150AE280();
             return 0;
@@ -67,12 +67,12 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node5 == NULL) {
             return 0;
         }
-        func_100226F0((u8 *)node5 + node5->dataOffset, node5->dataSize);
+        func_100226F0((u8 *)node5 + node5->bssOffset, node5->bssSize);
         return 0;
     case 4:
         node4 = func_1509B704((s16)arg0);
         if (node4 != NULL) {
-            node4->key |= 0x4000;
+            node4->key |= TASK_FLAG_INIT;
             return 1;
         }
         break;
@@ -110,18 +110,18 @@ s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2) {
         if (node11 == NULL) {
             return 0;
         }
-        node11->key |= 0x8000;
+        node11->key |= TASK_FLAG_PURGE;
         func_151E53E8(0);
         func_150AE280();
         return 0;
     case 12:
         if (arg2[2] < 0) {
-            value = func_10024770();
+            value = osGetCount();
             D_800D3000 = value;
             D_800D3004 = value;
         } else {
-            func_10024770();
-            D_800D3000 = func_10024770();
+            osGetCount();
+            D_800D3000 = osGetCount();
             return 0;
         }
         break;
@@ -258,7 +258,7 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
         EventScript *node = func_1509B704(arg0);
 
         if (node != NULL) {
-            return (node->key & 0x2000) == 0;
+            return (node->key & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) == 0;
         } else {
             return 0;
         }

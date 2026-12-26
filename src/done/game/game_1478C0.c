@@ -92,7 +92,7 @@ void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     }
     source = selected->entries[position / selected->stride];
     secondary = 0;
-    if (D_800BE9F0 == 6 || D_800BE9F0 == 0x3B) {
+    if (D_800BE9F0 == LEVEL_THE_WINDMILL || D_800BE9F0 == LEVEL_W1_WINDMILL_EXPLODED) {
         flags = 3;
     } else {
         flags = 0x3E;

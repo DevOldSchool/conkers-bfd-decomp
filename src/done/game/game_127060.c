@@ -34,19 +34,19 @@ const Vec3f D_800A1CFC[3] = {
 
 typedef struct Game127060State {
     u8 pad0[0x54];
-    f32 field54;
-    f32 field58;
-    f32 field5C;
+    f32 positionX;
+    f32 positionY;
+    f32 positionZ;
 } Game127060State;
 
 void *func_10022EC0(void *, const void *, u32);
 typedef struct Game127060Event {
-    u8 type;
+    u8 flags;
     u8 pad1;
     s16 duration;
-    u8 field4;
-    u8 field5;
-    s8 field6;
+    u8 strength;
+    u8 viewMask;
+    s8 updateCallback;
     u8 pad7;
 } Game127060Event;
 void *func_151D8868(void *, s32, u8, s32);
@@ -54,28 +54,28 @@ void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game127060BurstEffect {
-    u8 kind;
-    u8 mode;
-    s16 flags;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 lifetime;
     u8 pad06[2];
-    s32 field08;
-    s32 field0C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
-    f32 field14;
-    f32 field18;
-    Vec3f field1C;
+    f32 width;
+    f32 height;
+    Vec3f position;
     Vec3f field28;
     f32 field34;
     f32 field38;
     f32 field3C;
-    s32 field40;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
-    s32 field48;
-    u8 field4C;
+    s32 visibility;
+    u8 viewMask;
     u8 pad4D[0xB];
 } Game127060BurstEffect;
 
@@ -112,7 +112,7 @@ typedef struct Game127060BurstGlowShape {
     u8 pad5A[2];
 } Game127060BurstGlowShape;
 
-void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
     TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
@@ -123,7 +123,7 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
-    object = func_15149130(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, arg1, arg2);
+    object = func_15149130(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, arg1, group);
     if (object != NULL) {
         data = (Game127060BurstData *)(object + 1);
         func_10022EC0(data, &burst, sizeof(burst));
@@ -142,20 +142,20 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
             spark.field24 = 0.0f;
             spark.field28 = 0.0f;
             spark.field38 = 0.0f;
-            sparkEffect.field14 = 0.0f;
-            sparkEffect.field18 = 0.0f;
-            spark.field3C = 0.0f;
+            sparkEffect.width = 0.0f;
+            sparkEffect.height = 0.0f;
+            spark.alpha = 0.0f;
             spark.field48 = 1.0f;
             spark.field40 = 1.0f;
             spark.field4C = 1.0f;
             spark.field44 = 1.0f;
             spark.object = object;
-            sparkEffect.kind = 0x5F;
-            sparkEffect.mode = 8;
-            sparkEffect.flags = 0x2203;
+            sparkEffect.texture = 0x5F;
+            sparkEffect.callbackSet = 8;
+            sparkEffect.modes = 0x2203;
             sparkEffect.lifetime = 0x12C;
-            sparkEffect.field08 = 0;
-            sparkEffect.field0C = 0;
+            sparkEffect.frame = 0;
+            sparkEffect.frameSpeed = 0;
             sparkEffect.color[0] = 0xFF;
             sparkEffect.color[1] = 0xFF;
             sparkEffect.color[2] = 0xFF;
@@ -166,20 +166,20 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
             spark.field2C = 160.0f;
             spark.field30 = 95.0f;
             spark.field34 = 207.5f;
-            sparkEffect.field1C = D_800A5480;
+            sparkEffect.position = D_800A5480;
             sparkEffect.field28 = D_800A5480;
             sparkEffect.field34 = 1.0f;
             sparkEffect.field38 = 1.0f;
             sparkEffect.field3C = 1.0f;
-            sparkEffect.field40 = 0x40EC0000;
-            sparkEffect.field44 = 0;
-            sparkEffect.field45 = 0xFF;
+            sparkEffect.flags = 0x40EC0000;
+            sparkEffect.alpha = 0;
+            sparkEffect.intensity = 0xFF;
             sparkEffect.field46 = 0;
             sparkEffect.field47 = 7;
-            sparkEffect.field48 = 0;
+            sparkEffect.visibility = 0;
             for (spark.index = 0; spark.index < 2; spark.index++) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
-                    ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, arg2);
+                    ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
                 if (data->sparks[spark.index] != 0) {
                     func_10022EC0(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
@@ -224,32 +224,32 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
             shape.field57 = 0;
             shape.field58 = 0xF;
             shape.field59 = -1;
-            glowEffect.kind = 0x60;
-            glowEffect.mode = 3;
-            glowEffect.flags = 0x2203;
+            glowEffect.texture = 0x60;
+            glowEffect.callbackSet = 3;
+            glowEffect.modes = 0x2203;
             glowEffect.lifetime = 0x12C;
-            glowEffect.field08 = 0;
-            glowEffect.field0C = 0;
+            glowEffect.frame = 0;
+            glowEffect.frameSpeed = 0;
             glowEffect.color[0] = 0xFF;
             glowEffect.color[1] = 0xFF;
             glowEffect.color[2] = 0xFF;
             glowEffect.color[3] = 0xFF;
-            glowEffect.field14 = 100.0f;
-            glowEffect.field18 = 100.0f;
-            glowEffect.field1C = D_800A5480;
+            glowEffect.width = 100.0f;
+            glowEffect.height = 100.0f;
+            glowEffect.position = D_800A5480;
             glowEffect.field28 = D_800A5480;
             glowEffect.field34 = 1.0f;
             glowEffect.field38 = 1.0f;
             glowEffect.field3C = 1.0f;
-            glowEffect.field40 = 0xCD2002;
-            glowEffect.field44 = 0xFF;
-            glowEffect.field45 = 0xFF;
+            glowEffect.flags = 0xCD2002;
+            glowEffect.alpha = 0xFF;
+            glowEffect.intensity = 0xFF;
             glowEffect.field46 = 0;
             glowEffect.field47 = 7;
-            glowEffect.field48 = 0;
-            glowEffect.field4C = 0xFF;
+            glowEffect.visibility = 0;
+            glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {
-                data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, arg2);
+                data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
                 if (data->glows[glow.index] != 0) {
                     func_10022EC0(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
@@ -259,14 +259,14 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 arg2) {
     {
         Game127060Event event;
 
-        event.type = 1;
+        event.flags = 1;
         event.duration = 0x46;
-        event.field5 = 1;
-        event.field4 = 8;
-        event.field6 = -1;
-        func_151D8868(&event, 0, arg1, arg2);
+        event.viewMask = 1;
+        event.strength = 8;
+        event.updateCallback = -1;
+        func_151D8868(&event, 0, arg1, group);
     }
-    func_15160A58(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, arg2);
+    func_15160A58(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, group);
 }
 void func_15145EA4(const f32 **, f32 **, s32, s32);
 
@@ -436,7 +436,7 @@ void *func_10022EC0(void *, const void *, u32);
 void func_151C329C(void *, u8, s32);
 f32 func_150ADA68(void);
 
-void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
     Vec3f position;
     Game71820Hit hit;
 
@@ -473,7 +473,7 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
         spray.field20 = 13.900001f;
         spray.field38 = 1.0f;
         spray.mode = 1;
-        func_15153F18(angles, &spray.position, &hit, arg2, arg3);
+        func_15153F18(angles, &spray.position, &hit, arg2, group);
     }
     {
         Game127060Splash splash;
@@ -500,7 +500,7 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
         splash.field34 = 1.0f;
         splash.field38 = 1;
         splash.field3C = 0.3f;
-        func_15150178(splash.direction, &splash.position.x, (s32)&hit, arg2, arg3);
+        func_15150178(splash.direction, &splash.position.x, (s32)&hit, arg2, group);
     }
     {
         Game127060Drop drop;
@@ -547,12 +547,12 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
         drop.size0 = 0.0f;
         drop.size1 = 0.0f;
         drop.field54 = 0.0f;
-        object = func_15130280(&drop, 1, 0, 0x14, arg2, arg3);
+        object = func_15130280(&drop, 1, 0, 0x14, arg2, group);
         if (object != NULL) {
             func_10022EC0(&object->extra, &extra, sizeof(extra));
         }
     }
-    func_151C329C(&position, arg2, arg3);
+    func_151C329C(&position, arg2, group);
 }
 /* This unit's .data section, one byte at 0x80088B60 plus alignment to
  * 0x80088B70 (partial: the zero block at 0x80088B70 stays outside).
@@ -561,7 +561,7 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
  */
 u8 D_80088B60 = 0;
 
-void func_150FAA40(u8 arg0, s32 arg1) {
+void func_150FAA40(u8 arg0, s32 group) {
     struct { struct178 *first; struct178 *second; f32 value; } packet;
     TimedEffect *temp_v0;
 
@@ -569,7 +569,7 @@ void func_150FAA40(u8 arg0, s32 arg1) {
         packet.first = &D_800D3098[35];
         packet.second = &D_800D3098[34];
         packet.value = 0.0f;
-        temp_v0 = func_15149130(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, arg1);
+        temp_v0 = func_15149130(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, group);
         if (temp_v0 != 0) {
             D_80088B60 = 1;
         }
@@ -589,7 +589,7 @@ void func_1514470C(struct178 *, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 typedef struct Game127060Emitter {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[0x1B];
@@ -618,7 +618,7 @@ void func_150FAAEC(Game127060Emitter *arg0) {
             duration = RAND_RANGE(30.0f, 25.0f);
             func_150F4570(&first, &second, choices->kinds[index], duration, 1.0f / duration,
                          choices->scales[index] * RAND_RANGE(1, 1),
-                         1, func_150ADA20() % 3U + 750, arg0->unk_C, arg0->unk_1);
+                         1, func_150ADA20() % 3U + 750, arg0->unk_C, arg0->group);
             emission->count -= 1.0f;
         } while (emission->count > 1.0f);
     }
@@ -680,7 +680,7 @@ typedef struct {
 
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 
-void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
+void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
     s16 id[1];
 
     id[0] = arg0;
@@ -720,7 +720,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
         model.position = D_800A5480;
         model.field54 = 10;
         model.field56 = 25;
-        object = (u8 *)func_15157010((s32)&model, 0, 1, 0, 0, 2, arg1, arg2);
+        object = (u8 *)func_15157010((s32)&model, 0, 1, 0, 0, 2, arg1, group);
         if (object != 0) {
             func_10022EC0(object + 0x120, id, 2);
         }
@@ -764,7 +764,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
             for (index = 0; index < 8; index++) {
                 sprite.x = -65.0f + index * 24.75f;
                 sprite.kind = kinds[index];
-                effect = func_1515548C(&sprite, 14, 0, 0, 2, arg1, arg2);
+                effect = func_1515548C(&sprite, 14, 0, 0, 2, arg1, group);
                 if (effect != 0) {
                     func_10022EC0(effect + 1, id, 2);
                 }
@@ -776,9 +776,9 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 arg2) {
 s32 func_150FB188(Game127060State *arg0) {
     Game1844C0Transform transform;
 
-    arg0->field5C = 0.0f;
-    arg0->field54 = -95.0f;
-    arg0->field58 = -80.0f;
+    arg0->positionZ = 0.0f;
+    arg0->positionX = -95.0f;
+    arg0->positionY = -80.0f;
     transform.angles.x = 0.0f;
     transform.angles.y = 0.0f;
     transform.angles.z = 0.0f;

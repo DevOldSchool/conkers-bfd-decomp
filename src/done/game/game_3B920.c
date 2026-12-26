@@ -18,15 +18,15 @@ void func_151645C4(s32);
 void func_151732E0(s32);
 void func_151872B0(s32);
 void func_1519582C(void);
-void func_151EF640(s32);
+void osViSetSpecialFeatures(s32);
 void func_15008B90(void);
 void func_15008BE0(void);
 void func_1500ABA0(s32);
 void func_15012FE0(void);
 void func_15178EB0(void);
 
-void func_1500E470(s32 arg0) {
-    u8 temp_v0;
+void func_1500E470(s32 level) {
+    u8 initializer;
 
     D_800DD190 = -1;
     func_100226F0(D_800DD198, sizeof(D_800DD198));
@@ -45,26 +45,26 @@ void func_1500E470(s32 arg0) {
         D_800E0A10 = result;
     }
     func_15012370();
-    func_151EF640(0x40);
-    func_151732E0(arg0);
-    func_15004FE0(arg0);
+    osViSetSpecialFeatures(0x40);
+    func_151732E0(level);
+    func_15004FE0(level);
     func_150127B0();
     func_1519582C();
     func_15008BE0();
     func_15008B90();
     func_1500E5C0();
-    temp_v0 = D_800B0DF0->initializer;
-    if (temp_v0 != 0) {
-        D_80082D90[temp_v0]();
+    initializer = D_800B0DF0->initializer;
+    if (initializer != 0) {
+        D_80082D90[initializer]();
     }
-    func_1500ABA0(arg0);
+    func_1500ABA0(level);
     func_1500BEC0();
     func_1500AC14();
-    func_151872B0(arg0);
+    func_151872B0(level);
     func_15178EB0();
     func_15012FE0();
-    temp_v0 = (D_800D2E4C[4] & 0x80) == 0;
-    func_151645C4(temp_v0);
+    initializer = (D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
+    func_151645C4(initializer);
 }
 
 /*
@@ -73,11 +73,11 @@ void func_1500E470(s32 arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80082D90[])(void) = {
-    NULL, func_1500E8C0, func_15010600, func_1500EB20, func_1500EBC4, func_1500EF20, func_15010680,
-    func_150106A0, func_1500F40C, func_1500ED80, func_150106B0, func_1500FA64, func_1500FFCC,
-    func_150113E0, func_15011C40, func_150104F0, func_15011330, func_15011B94, func_15010780,
-    func_15010110, func_15010880, func_1500E890, func_150109D0, func_15010A60, func_15010240,
-    func_15011CC0, func_15011D40, func_150102C0, func_15011C70, func_15011CA0, func_150102D0,
-    func_15011360, func_150103E0, func_15010FB0, func_1500F210, func_150110F0, func_1500EAA0,
-    func_15011170,
+    NULL, level_the_windmill_init, level_w2_boilerroom_init, level_w1_barn_inside_init, level_w1_barn_outside_init, level_w1_bronto_cavern_init, level_w2_outside_molehole_init,
+    func_150106A0, level_w1_dog_fish_init, level_w1_barn_arena_init, level_w2_tank_factory_init, level_w1_cog_land_init, level_w1_dino_arena_init,
+    level_w5_throne_room_init, level_wmp_heist_init, level_w2_harbour_init, level_w2_lifttunnel_init, level_frontend_init, level_w2_warboss_init,
+    level_w1_poo_cabin_init, level_w2_canyon_init, level_w1_training_init, level_w2_machinegunnest_init, level_w2_lab_init, level_w1_volcano_race_init,
+    level_wmp_volcano_race_init, level_wmp_main_war_init, level_w1_rock_solid_init, func_15011C70, level_wmp_beach_init, level_w1_poo_boss_init,
+    level_w5_bank_entrance_init, level_w1_u_bend_init, level_w3_haunted_house_init, level_w1_bronto_throat_init, level_w3_haunted_outhouse_init, level_w1_bee_cavern_init,
+    level_w3_horror_intro_init,
 };

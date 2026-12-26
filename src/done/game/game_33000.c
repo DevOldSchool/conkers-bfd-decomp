@@ -6,6 +6,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_32F10_33080.md
  */
 
-void func_15005B50(s32 arg0) {
+void level_w1_barn_outside_camera_init(s32 arg0) {
 
 }

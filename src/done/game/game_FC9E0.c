@@ -22,7 +22,7 @@ s32 D_80088894 = 0;
 s32 D_80088898 = 0;
 s32 D_8008889C = 0;
 
-void func_150CF578(s32 arg0) {
+void level_w1_poo_boss_update(s32 arg0) {
     s32 count;
     s32 temp_v1;
 
@@ -45,7 +45,7 @@ GameFC9E0Command *func_150CF5E8(GameFC9E0Command *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
+void func_150CF680(s16 arg0, u8 arg1, s32 group) {
     struct {
         struct {
             u8 mode;
@@ -100,7 +100,7 @@ void func_150CF680(s16 arg0, u8 arg1, s32 arg2) {
     spawn.packet.field44 = D_80082FA0;
     spawn.packet.field48 = spawn.packet.field4C = 1.0f;
     spawn.packet.field50 = spawn.packet.field54 = 0.0f;
-    result = func_1515548C(&spawn.packet, 0xC, 0, 0, 0x10, arg1, arg2);
+    result = func_1515548C(&spawn.packet, 0xC, 0, 0, 0x10, arg1, group);
     if (result != NULL) {
         func_10022EC0(result + 1, &spawn.motion, sizeof(spawn.motion));
     }
@@ -114,18 +114,18 @@ typedef struct GameFC9E0Position2 {
 
 typedef struct GameFC9E0SpawnPacket {
     GameFC9E0Position2 position;
-    f32 scaleX, scaleY;
-    s8 selector;
+    f32 halfWidth, halfHeight;
+    s8 texture;
     u8 pad11;
-    s16 lifetime, flags, field16, field18;
-    u8 color0, color1, color2, color3, color4;
-    u8 color5, color6, color7, color8, color9;
-    s32 field24, field28, field2C, field30, field34, field38, field3C;
-    s8 field40, field41;
+    s16 lifetime, flags, fadeTime, fadeRate;
+    u8 color0, envRed, envGreen, envBlue, envAlpha;
+    u8 primRed, primGreen, primBlue, primAlpha, color9;
+    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
+    s8 primMode, envMode;
     u8 pad42[2];
-    s8 field44;
+    s8 view;
     u8 pad45[3];
-    f32 field48, field4C, field50, field54;
+    f32 scaleS, scaleT, offsetS, offsetT;
 } GameFC9E0SpawnPacket;
 
 typedef struct GameFC9E0State {
@@ -136,7 +136,7 @@ typedef struct GameFC9E0State {
 
 typedef struct GameFC9E0Actor {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[3];
@@ -165,46 +165,46 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             i = (func_150ADA20() & 3) + 2;
             motion.height = arg0->position.y + 15.0f;
             packet.position = arg0->position;
-            packet.field16 = 0xC;
-            packet.field18 = 0x15;
+            packet.fadeTime = 0xC;
+            packet.fadeRate = 0x15;
             packet.color0 = 0;
-            packet.color1 = 0xFF;
-            packet.color2 = 0xFF;
-            packet.color3 = 0xFF;
-            packet.color5 = 0xFF;
-            packet.color6 = 0xFF;
-            packet.color7 = 0xFF;
-            packet.color8 = 0xFF;
+            packet.envRed = 0xFF;
+            packet.envGreen = 0xFF;
+            packet.envBlue = 0xFF;
+            packet.primRed = 0xFF;
+            packet.primGreen = 0xFF;
+            packet.primBlue = 0xFF;
+            packet.primAlpha = 0xFF;
             packet.color9 = 0xFF;
-            packet.field24 = 0;
-            packet.field28 = 0x200004;
-            packet.field2C = 0x9F0601;
-            packet.field40 = 0;
-            packet.field41 = 0xA;
-            packet.field30 = 0x17;
-            packet.field34 = 0x44;
-            packet.field38 = 0x80;
-            packet.field3C = 0x20;
-            packet.field48 = 1.0f;
-            packet.field4C = 1.0f;
-            packet.field54 = 0.0f;
-            packet.field50 = 0.0f;
-            packet.field44 = D_80082FA0;
+            packet.renderFlags = 0;
+            packet.geometrySet = 0x200004;
+            packet.geometryClear = 0x9F0601;
+            packet.primMode = 0;
+            packet.envMode = 0xA;
+            packet.renderMode = 0x17;
+            packet.combineMode = 0x44;
+            packet.renderFlags2 = 0x80;
+            packet.renderFlags3 = 0x20;
+            packet.scaleS = 1.0f;
+            packet.scaleT = 1.0f;
+            packet.offsetT = 0.0f;
+            packet.offsetS = 0.0f;
+            packet.view = D_80082FA0;
             for (; i > 0; i--) {
-                packet.color4 = func_150ADA20() % 101U + 0x9B;
-                packet.selector = D_8008FCD0[2]();
+                packet.envAlpha = func_150ADA20() % 101U + 0x9B;
+                packet.texture = D_8008FCD0[2]();
                 random = func_150ADA20();
                 // RULE-EXCEPTION: int literal, the reference keeps 2.0f live in $f20 (0x150CF9DC lui $at,0x4000; mtc1 $at,$f20); 2.0f scores 2105 with frame 0x100
                 func_15143874((random % 65U) - 0xA0, func_150ADA68() * 2 + 2.5f, &motion.x, &motion.y);
                 motion.z = func_150ADA68() * 0.333f + 0.404f;
-                packet.scaleX = packet.scaleY = func_150ADA68() * 1.79f + 1.6999999f;
+                packet.halfWidth = packet.halfHeight = func_150ADA68() * 1.79f + 1.6999999f;
                 packet.lifetime = func_150ADA20() % 26U + 0x1E;
                 flags = (func_150ADA20() & 1) ? 2 : 0;
                 // RULE-EXCEPTION: reuse, the reference keeps the raw random and the 4/0 flag in $s0 (0x150CFA38 or s0,v0; 0x150CFAE8 addiu s0,zero,4); a separate u32 local scores 1707 with frame 0x110
                 random = (func_150ADA20() & 1) ? 4 : 0;
                 // RULE-EXCEPTION: flag spelling, | 0x38 renumbers the temporaries from 0x150CFAF4 (or t9,t4,s1; ori t7,t9,0x38) and scores 60; | 8 | 0x30 and | 0x18 | 0x20 also 60
                 packet.flags = random | 1 | flags | 8 | 0x10 | 0x20;
-                result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->unk_1);
+                result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->group);
                 if (result != NULL) {
                     func_10022EC0(result + 1, &motion, 0x10);
                 }

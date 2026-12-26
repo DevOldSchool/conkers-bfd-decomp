@@ -61,18 +61,18 @@ void func_151A90C0(s32 arg0, s32 arg1) {
     }
 }
 typedef struct Game1D6570Particle {
-    s32 field0;
-    s16 field4;
-    u8 field6;
-    u8 field7;
-    s32 field8;
-    s32 fieldC;
-    u8 field10;
-    u8 field11;
-    u8 field12;
-    u8 field13;
-    u8 field14;
-    u8 field15;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
     u8 field16;
     u8 field17;
     s32 field18;
@@ -81,7 +81,7 @@ typedef struct Game1D6570Particle {
 
 typedef struct Game1D6570ParticleOwner {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x4B];
@@ -104,20 +104,20 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
 
     choices = D_8008F9A4;
     size = func_150ADA68() * 50.0f + 50.0f;
-    particle.field6 = choices.values[func_150ADA20() % 3U];
-    particle.field7 = 0;
+    particle.texture = choices.values[func_150ADA20() % 3U];
+    particle.callbackSet = 0;
     particle.field16 = 0;
     particle.field17 = 7;
-    particle.field8 = 0;
-    particle.fieldC = 0;
-    particle.field0 = 0x1701;
-    particle.field4 = 0x3C;
-    particle.field10 = 0xA0;
-    particle.field11 = 0xFF;
-    particle.field12 = 0;
-    particle.field13 = 0;
-    particle.field14 = 0;
-    particle.field15 = 0xFF;
+    particle.frame = 0;
+    particle.frameSpeed = 0;
+    particle.flags = 0x1701;
+    particle.timer = 0x3C;
+    particle.alpha = 0xA0;
+    particle.intensity = 0xFF;
+    particle.red = 0;
+    particle.green = 0;
+    particle.blue = 0;
+    particle.colorAlpha = 0xFF;
     particle.field18 = 0x3B0002;
     random.first = func_150ADA20();
     random.second = func_150ADA20();
@@ -125,7 +125,7 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
     result = func_1513C650((s32)&particle, 1, 0, (s32)&arg0->field58,
                   arg1[0], arg1[1], arg1[2], size, size,
                   random.first & 0xFF, (random.third & 1) + (random.second & 1),
-                  3, 0xFF, 0, arg0->fieldC, arg0->field1);
+                  3, 0xFF, 0, arg0->fieldC, arg0->group);
 }
 void func_151A931C(void *arg0, u8 *arg1, u8 arg2) {
     if (arg2 == 0x17) {
@@ -144,7 +144,7 @@ void func_151A931C(void *arg0, u8 *arg1, u8 arg2) {
 }
 typedef struct Game1D6570Actor {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x73];
@@ -153,7 +153,7 @@ typedef struct Game1D6570Actor {
 
 
 void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
-                   f32 arg4, f32 arg5, s16 arg6, u8 arg7, s32 arg8) {
+                   f32 arg4, f32 arg5, s16 arg6, u8 arg7, s32 group) {
     Game1D6570Descriptor descriptor;
     s32 result;
     s32 flag0;
@@ -181,7 +181,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
         descriptor.field_26 = 1;
         descriptor.field_1C = arg4;
         descriptor.field_20 = arg5;
-        result = func_151A8B20(&descriptor, arg6, 0x2C, arg7, arg8);
+        result = func_151A8B20(&descriptor, arg6, 0x2C, arg7, group);
         if (result != 0) {
             emitter = &((Game1D6570Actor *)result)->emitter;
             func_10022EC0(emitter, D_8008F9AC[arg1].data, 0x2C);
@@ -196,7 +196,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
             light.flags = (arg6 == -1 ? 0 : 1) | 2;
             light.updateCallback = 2;
             light.timer = arg6 == -1 ? 300 : arg6;
-            light.callbackSet = D_8008F9AC[arg1].fieldB;
+            light.callbackSet = D_8008F9AC[arg1].callbackSet;
             if (arg3 != 0) {
                 position[0] = arg3[0];
                 position[1] = arg3[1];
@@ -260,7 +260,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         (s16)(random1 % (u32)(emitter->field12 + 1) + emitter->field10),
         (random2 % (u32)(emitter->field1A + 1) + emitter->field18) & 0xFF,
         0, 0.0f, 1.0f, 1.0f, 0x21, 0x23, 2, kind, flags,
-        emitter->field1C, emitter->field1E, 8, arg0->fieldC, arg0->field1);
+        emitter->field1C, emitter->field1E, 8, arg0->fieldC, arg0->group);
     if (result != 0) {
         func_10022EC0((Game1D6570RisingBeam *)result + 1, &payload, 8);
     }

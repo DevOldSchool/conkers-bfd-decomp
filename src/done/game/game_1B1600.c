@@ -80,7 +80,7 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-void func_15047F00(void *, void *, f32, f32, f32, f32, f32);
+void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 f32 func_150484A0(f32, f32);
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -251,7 +251,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         do {
             f32 v = 1.0f;
 
-            func_15047F00(m, &D_800DF0D0[arg1], func_150484A0(1.0f, D_800D3684) * 57.295776f, func_150484A0(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
+            guPerspectiveF(m, &D_800DF0D0[arg1], func_150484A0(1.0f, D_800D3684) * 57.295776f, func_150484A0(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
             func_150A7A48(&D_800DF0F8[arg1], m, m);
             for (i = 0; i < 16; i++) {
                 elem = m[i];
@@ -331,7 +331,7 @@ void *func_1501A680(void *);
 void *func_1502CCFC(void *, s32, s32, f32 (*)[4][4], s32, s32 *, s32, s32);
 void *func_1510B7B4(void *, s32);
 
-void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
     s32 count;
     s32 bounds[3];
 
@@ -340,52 +340,52 @@ void *func_15184FA4(Game1B1600Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     } else {
         count = D_800CC2D0[arg1].representationIndex;
     }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xFF48003F; command->w1 = D_800DF088; }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_8008D448; }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800DF0D0[arg2]; }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xDC080008; command->w1 = (u32)D_8008D3E8; }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (D_800BE9C0 << 6)); }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xFF48003F; command->w1 = D_800DF088; }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)D_8008D448; }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = D_800DF0D0[arg2]; }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xDC080008; command->w1 = (u32)D_8008D3E8; }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (D_800BE9C0 << 6)); }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
     bounds[0] = bounds[1] = bounds[2] = 0;
-    arg0 = func_1502CCFC(arg0, arg1, arg3, D_800CC2D0[arg1].jointMatrices, func_1506196C(&D_800CC2D0[arg1], arg3), bounds, 3, 1);
-    { Game1B1600Command *command = arg0++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+    gdl = func_1502CCFC(gdl, arg1, viewport, D_800CC2D0[arg1].jointMatrices, func_1506196C(&D_800CC2D0[arg1], viewport), bounds, 3, 1);
+    { Game1B1600Command *command = gdl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     if (count < 2) {
-        { Game1B1600Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF87C; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xFA000000; command->w1 = 0xFFFFFFFF; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xEF003C3F; command->w1 = 0x0F0A4000; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xFD900000; command->w1 = D_800DF088; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xE6000000; command->w1 = 0; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF87C; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xFA000000; command->w1 = 0xFFFFFFFF; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xEF003C3F; command->w1 = 0x0F0A4000; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xFD900000; command->w1 = D_800DF088; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
         if (count == 0) {
-            { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xFD900000; command->w1 = D_800DF088; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xE6000000; command->w1 = 0; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
-            { Game1B1600Command *command = arg0++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xFD900000; command->w1 = D_800DF088; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xF5900000; command->w1 = 0x07018060; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xE6000000; command->w1 = 0; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xF3000000; command->w1 = 0x077FF100; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xF5881000; command->w1 = 0x00018060; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xF2000000; command->w1 = 0x000FC0FC; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xE40FC0FC; command->w1 = 0; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xE1000000; command->w1 = 0x00100010; }
+            { Game1B1600Command *command = gdl++; command->w0 = 0xF1000000; command->w1 = 0x04000400; }
         }
-        { Game1B1600Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
+        { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     }
-    { Game1B1600Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
-    arg0 = func_1501A680(arg0);
-    arg0 = func_1501A490(arg0, D_80082FA4, 0, 0, 0, 0);
-    arg0 = func_1510B7B4(arg0, arg3);
+    { Game1B1600Command *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
+    gdl = func_1501A680(gdl);
+    gdl = func_1501A490(gdl, D_80082FA4, 0, 0, 0, 0);
+    gdl = func_1510B7B4(gdl, viewport);
     D_800CC2D0[arg1].unk123 = 1;
-    return arg0;
+    return gdl;
 }
 typedef struct Game1B1600Record {
     f32 x;

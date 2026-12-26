@@ -55,7 +55,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 void func_151718F0(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
 
-void func_15170B90(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
+void func_15170B90(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
     f32 originX;
     Game70F4CPacket packet;
     f32 originY;
@@ -113,24 +113,24 @@ void func_15170B90(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
         packet.random[1] = (f32)((s32)func_150ADA20() >> 16) * 0.0000762939453125f;
         packet.random[2] = (f32)((s32)func_150ADA20() >> 16) * 0.0000762939453125f;
         packet.texture = texture;
-        func_15168BE4((struct Game1944C0State *)&packet, arg4, arg5);
+        func_15168BE4((struct Game1944C0State *)&packet, arg4, group);
         index++;
     } while (index != 6);
     func_151718F0(originX, originY - 80.0f, originZ, 70.0f, 500,
-                  0.00457763671875f, 0, 10, arg4, arg5);
+                  0.00457763671875f, 0, 10, arg4, group);
     *(s8 *)(arg0 + 0x6E) = 1;
 }
 
 
 void func_15170B90(s32, s32, s32, s32, u8, s32);
 
-void func_15170EC4(s32 arg0, u8 arg1, s32 arg2) {
+void func_15170EC4(s32 arg0, u8 arg1, s32 group) {
     switch (D_800BE9F0) {
-    case 2:
-        func_15170B90(arg0, 1, 1, 1, (s32)arg1, arg2);
+    case LEVEL_W1_BRONTO_CAVERN:
+        func_15170B90(arg0, 1, 1, 1, (s32)arg1, group);
         return;
-    case 16:
-        func_15170B90(arg0, 0xA9, 8, 0, (s32)arg1, arg2);
+    case LEVEL_W1_BARN_ARENA:
+        func_15170B90(arg0, 0xA9, 8, 0, (s32)arg1, group);
         return;
     }
 }
@@ -139,7 +139,7 @@ s32 func_1518C900(s32);
 f32 func_150ADA68(void);
 f32 fabsf(f32);
 
-void func_15170F4C(u8 *arg0, u8 arg1, s32 arg2) {
+void func_15170F4C(u8 *arg0, u8 arg1, s32 group) {
     f32 rate;
     Game70F4CPacket packet;
     s32 count;
@@ -192,7 +192,7 @@ void func_15170F4C(u8 *arg0, u8 arg1, s32 arg2) {
         packet.random[1] = func_150ADA68() * 4.0f - 2.0f;
         packet.random[2] = func_150ADA68() * 10.0f - 5.0f;
         packet.texture = texture;
-        func_15168BE4((struct Game1944C0State *)&packet, arg1, arg2);
+        func_15168BE4((struct Game1944C0State *)&packet, arg1, group);
         index++;
         entry++;
     } while (index < count);
@@ -210,7 +210,7 @@ void func_151711C4(u8 *arg0) {
     func_15060F28(arg0, 1);
 }
 void func_15171200(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7,
-                   f32 arg8, s32 arg9, s32 arg10, f32 arg11, u8 arg12, s32 arg13) {
+                   f32 arg8, s32 arg9, s32 life, f32 arg11, u8 arg12, s32 group) {
     s32 i;
     Game70F4CPacket packet;
     f32 range;
@@ -222,7 +222,7 @@ void func_15171200(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     f32 spread;
 
     range = arg7 - arg6;
-    packet.life = arg10;
+    packet.life = life;
     packet.rotation[0] = 0.0f;
     packet.rotation[1] = 0.0f;
     packet.rotation[2] = 0.0f;
@@ -261,6 +261,6 @@ void func_15171200(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         size = (f32)(func_150ADA20() & 0xFFFF) * 1.5258789e-05f * range + arg6;
         packet.flags[5] = (packet.scale[1] + packet.scale[0] + size) * 6.666667f + 20.0f;
         packet.scale[2] = size;
-        func_15168BE4((struct Game1944C0State *)&packet, arg12, arg13);
+        func_15168BE4((struct Game1944C0State *)&packet, arg12, group);
     }
 }

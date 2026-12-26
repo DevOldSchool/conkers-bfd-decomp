@@ -53,7 +53,7 @@ These never block a match; they list open readability work.
 | --- | --- |
 | Compiler and dialect | IDO 5.3 (static recompilation), `-O2 -g3 -mips2 -signed -Xcpluscomm`. C89: declarations at the top of a block, no `for`-loop declarations, `stdint.h` or `stdbool.h`. `//` comments are accepted. Plain `char` is signed under the default flags; use the `types.h` aliases (`s8`, `u8`, ...). |
 | Types | `types.h` aliases and the pinned SDK's headers (`lib/ultralib`), never local copies. Shared game types live in `include/`; unit-private types may stay in their unit (see the [shared type rules](decompilation-workflow.md#shared-type-definitions)). |
-| Naming | The maintainers' ruling in [Naming](#naming) below: project conventions, advisory, recorded names first. |
+| Naming | The maintainers' ruling in [Naming](#naming) below: project conventions, advisory; SDK names keep their spelling. |
 | Layout | K&R braces, four-space indent, no spaces inside parentheses. |
 | Line information | The ROM bytes never change. The ROM carries no line information and no source uses `__LINE__`, so comments, indentation and blank lines cannot affect them. Which statements share a source line can affect what the compiler emits: the build is `-g3`, where a line boundary limits instruction scheduling, and `func_1501EA18`, `func_150DAE70` and `func_15196748` only reproduce the ROM with certain statements on one line (see [IDO source idioms](decompilation-workflow.md#ido-source-idioms)). A layout change that fails the byte gate is reverted, and the lines it would have split carry a `// RULE-EXCEPTION: layout` note. Layout and comment changes go through the byte gate once per batch, in their own commits. |
 | Parking | Unmatched functions are `GLOBAL_ASM`. Unfinished C candidates are parked in `#if 0 /* CONKER_DEFERRED_CANDIDATE <function> CURRENT (<score>) */` blocks, which the checker skips and R37 exempts. |
@@ -69,9 +69,16 @@ This is the maintainers' ruling. It sets project conventions, not claims
 about the original source. It is **advisory**: a naming rule never makes a
 function `MATCH-PENDING`.
 
-**Recorded names come first.** A name recorded in the SDK headers or a ROM
-string keeps its exact spelling, even when it breaks the table below
-(`osSendMesg`, `OSThread`). Cite the evidence in the declaration's comment.
+**Our conventions come first (ruling of 2026-12-26).** Every name for Conker's
+own code follows the table below. A ROM string is evidence of what something
+is, not a spelling to copy: the debug ROM's label `ClampYTop` gives
+`clampYTop`, `pssd_waist_wobble` gives `drunkWaistWobble`, and a descriptive
+name that is already good stays. Cite the string where the name is not obvious
+from the code.
+
+**SDK names keep the SDK's spelling** (`osSendMesg`, `OSThread`), including the
+parameters and locals in our copies of SDK functions, so that calls and types
+agree with the headers.
 
 **Placeholders stay until evidence names them.** These are `func_`, `D_`,
 `B_`, `jtbl_` and m2c names (`temp_`, `var_`, `phi_`, `spXX`, `argN`). Never invent a
@@ -90,6 +97,30 @@ confident name (R7).
 
 Renaming happens in its own commits and passes the byte gates once per batch.
 A rename alone never counts as a match.
+
+**What a rename touches.** `func_80003330` states its address and
+`osSpTaskLoad` does not, so the symbol file has to:
+
+- Rename the word in `src/` and `include/`, and keep each declaration in its
+  place: the order in a header can move a unit's storage.
+- Add `name = 0x<address>;` to `config/symbols/us.txt` (main) or
+  `config/symbols/game-us.txt` (GAME), and to both for a global that both use.
+  The split, the link, `objdiff` and rule R2 take the address from there. Give a
+  function `// type:func` and no size: the inventory's size includes trailing
+  alignment, which `objdiff` would count as code.
+- In `progress/functions.json` change `regions.us.symbol` only. The work-item
+  id, `symbol`, keeps `func_<ADDRESS>`: commands, attempt records and evidence
+  use it.
+- One function has a name for each address it is linked at. In main,
+  `func_80024770` is `osGetCount`; the `0x1000xxxx` name of the same code is
+  another symbol there, and the debugger links with main. In GAME the
+  `0x1000xxxx` name is the only one, and `config/game/us-sdk.ld` binds it.
+- The line in the symbol file is the declaration that cites the evidence: put it
+  under a comment that names the header, source or string.
+- Compare the objects before and after. Only symbol names may differ.
+
+[Names](evidence/names/README.md) lists the names, their evidence and
+the ones that wait.
 
 ## Running the checker
 
@@ -140,8 +171,9 @@ has verified all of this from the files it reads:
   or defines. The checker works with the least size it can prove: an array whose
   bound is missing or not one plain number counts as one element, and a type it
   cannot size counts as nothing.
-- The address of the global is known. A name that does not state one is refused,
-  because it cannot be compared with the others.
+- The address of the global is known: its name states it, or
+  `config/symbols/us.txt` or `config/symbols/game-us.txt` records it. Without
+  either it is refused, because it cannot be compared with the others.
 - No `name = 0x...;` line of `config/game/us-sdk.ld` gives a symbol an address
   inside the global: the libraries use those symbols.
 - The unit declares the global `extern` once, at file scope, and no macro of the

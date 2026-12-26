@@ -28,7 +28,7 @@ typedef struct Game1E2490EffectPacket {
 } Game1E2490EffectPacket;
 
 
-void *func_151B4FE0(struct127 *arg0, u8 arg1, s32 arg2) {
+void *func_151B4FE0(struct127 *arg0, u8 arg1, s32 group) {
     void *result;
     Game1E2490EffectPacket packet;
 
@@ -50,7 +50,7 @@ void *func_151B4FE0(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.field2C = -1;
     packet.field2D = 8;
     packet.fieldC = arg0;
-    result = func_1513418C(&packet, 0, arg1, arg2);
+    result = func_1513418C(&packet, 0, arg1, group);
     return result;
 }
 typedef struct {

@@ -53,20 +53,20 @@ void func_151BFC40(ParticleSpreadConfig *, f32 *);
 void func_151C0418(Vec3f *, u8, s32);
 void func_1514FB98(ParticleEmitter *, u8, s32);
 
-void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group) {
     ParticleEmitter effect;
 
-    func_151C0418(arg0, arg3, arg4);
-    func_151C04F8((s32)arg0, arg3, arg4);
-    func_151C05A4((s32)arg0, arg3, arg4);
-    func_151C05F0((s32)arg0, arg3, arg4);
+    func_151C0418(arg0, arg3, group);
+    func_151C04F8((s32)arg0, arg3, group);
+    func_151C05A4((s32)arg0, arg3, group);
+    func_151C05F0((s32)arg0, arg3, group);
     if ((u8)arg2 != 0) {
         effect.axis.x = -arg1[0];
         effect.axis.y = -arg1[1];
         effect.axis.z = -arg1[2];
         func_151BFC40(&effect.config, &effect.spread);
         effect.config.position = *(Vec3f *)arg0;
-        func_1514FB98(&effect, arg3, arg4);
+        func_1514FB98(&effect, arg3, group);
     }
 }
 s32 func_15144E80(void *, void *, void *, void *);
@@ -75,22 +75,22 @@ void func_151C0360(s32, s32, u8, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 
 void func_151BFE84(void *arg0, void *arg1, void *arg2,
-                   s32 arg3, u8 arg4, s32 arg5) {
-    func_151C0418(arg1, arg4, arg5);
-    func_151C04F8((s32)arg1, arg4, arg5);
-    func_151C05A4((s32)arg1, arg4, arg5);
-    func_151C05F0((s32)arg1, arg4, arg5);
+                   s32 arg3, u8 arg4, s32 group) {
+    func_151C0418(arg1, arg4, group);
+    func_151C04F8((s32)arg1, arg4, group);
+    func_151C05A4((s32)arg1, arg4, group);
+    func_151C05F0((s32)arg1, arg4, group);
     if (arg0 != 0 && (u8)arg3 != 0) {
         Vec3f first;
         Vec3f second;
         Vec3f third;
 
         if (func_15144E80(arg0, &first, &second, &third) != 0 && third.y < 0.0f) {
-            func_151C0644((s32)arg1, arg4, arg5);
+            func_151C0644((s32)arg1, arg4, group);
         }
     }
     if (arg0 != 0 && (u8)arg3 != 0) {
-        func_151C0360((s32)arg0, (s32)arg1, arg4, arg5);
+        func_151C0360((s32)arg0, (s32)arg1, arg4, group);
     }
     if (((u8 *)&arg3)[3] != 0) {
         if (arg0 != 0) {
@@ -102,7 +102,7 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
             upper.triangle = *(ParticleTriangle *)arg0;
             upper.config.position = *(Vec3f *)arg1;
             func_151BFC40(&upper.config, &upper.spread);
-            func_1514FBFC(&upper, arg4, arg5);
+            func_1514FBFC(&upper, arg4, group);
         } else {
             ParticleEmitter lower;
 
@@ -111,7 +111,7 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
             lower.axis.z = -((f32 *)arg2)[2];
             func_151BFC40(&lower.config, &lower.spread);
             lower.config.position = *(Vec3f *)arg1;
-            func_1514FB98(&lower, arg4, arg5);
+            func_1514FB98(&lower, arg4, group);
         }
     }
 }
@@ -138,16 +138,16 @@ void func_1514FCE8(s16 *, u8, s32);
 void func_1504715C(Game1C0098Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game1C0098Hit *);
 
-void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     Game1C0098Config config;
     Vec3f start;
     Game1C0098Hit hit;
     Vec3f position;
 
-    func_151C0418(arg0, arg3, arg4);
-    func_151C04F8(&arg0->x, arg3, arg4);
-    func_151C05A4(&arg0->x, arg3, arg4);
-    func_151C05F0(&arg0->x, arg3, arg4);
+    func_151C0418(arg0, arg3, group);
+    func_151C04F8(&arg0->x, arg3, group);
+    func_151C05A4(&arg0->x, arg3, group);
+    func_151C05F0(&arg0->x, arg3, group);
     if (((u8 *)&arg2)[3] != 0) {
         config.angleBase = 0;
         config.angleRange = 0xFF;
@@ -175,7 +175,7 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
         config.field40 = 0.87200004f;
         config.field44 = -0.39800003f;
         config.field48 = 0.36400002f;
-        func_1514FCE8(&config.angleBase, arg3, arg4);
+        func_1514FCE8(&config.angleBase, arg3, group);
     }
     if ((u8)arg2 != 0 && arg1 != 0) {
         start.x = arg0->x;
@@ -186,8 +186,8 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 arg4) {
             position.x = start.x;
             position.y = hit.height;
             position.z = start.z;
-            func_151C0360((s32)hit.surface, (s32)&position, arg3, arg4);
-            func_151C0644((s32)arg0, arg3, arg4);
+            func_151C0360((s32)hit.surface, (s32)&position, arg3, group);
+            func_151C0644((s32)arg0, arg3, group);
         }
     }
 }
@@ -226,7 +226,7 @@ void func_151C0360(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
 
-void func_151C0418(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_151C0418(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -239,32 +239,32 @@ void func_151C0418(Vec3f *arg0, u8 arg1, s32 arg2) {
     position.z = (s32)arg0->z;
     func_151602C0(&particle, &position.x,
                    (func_150ADA20(arg0) % 121U) + 0x3C,
-                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, arg2);
+                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
 void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, s32 arg6);
 
 f32 func_150ADA68(void);
 
-void func_151C04F8(f32 *arg0, u8 arg1, s32 arg2) {
+void func_151C04F8(f32 *arg0, u8 arg1, s32 group) {
     struct { f32 scale; u32 duration; } random;
 
     random.scale = func_150ADA68();
     random.duration = func_150ADA20();
     func_151541B8(arg0, (random.scale * 4.0f) + 14.0f, 1.1820899f,
-                  (f32)((random.duration % 56U) + 0xC8), 0.0f, arg1, arg2);
+                  (f32)((random.duration % 56U) + 0xC8), 0.0f, arg1, group);
 }
 void func_151D5334(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s32 arg6);
 
-void func_151C05A4(f32 *arg0, u8 arg1, s32 arg2) {
-    func_151D5334(arg0, 800.0f, 2000.0f, 0.0005f, 5, arg1, arg2);
+void func_151C05A4(f32 *arg0, u8 arg1, s32 group) {
+    func_151D5334(arg0, 800.0f, 2000.0f, 0.0005f, 5, arg1, group);
 }
 void func_151C05F0(f32 *arg0, u8 arg1, s32 arg2) {
     func_151D5404(arg0, 800.0f, 2000.0f, 0.0005f, 0xF, 0x14, arg1, arg2);
 }
 void func_150E83AC(s32, s16, u8, s32);
 
-void func_151C0644(s32 arg0, u8 arg1, s32 arg2) {
-    func_150E83AC(arg0, (s16) ((func_150ADA20() % 62U) + 0x78), arg1, arg2);
+void func_151C0644(s32 arg0, u8 arg1, s32 group) {
+    func_150E83AC(arg0, (s16) ((func_150ADA20() % 62U) + 0x78), arg1, group);
 }
 typedef struct {
     u16 values[9];
@@ -370,7 +370,7 @@ void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
 void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2);
 
 void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
-                   u8 arg3, u8 arg4, s32 arg5) {
+                   u8 arg3, u8 arg4, s32 group) {
     Game1ED0F0Trace trace;
     f32 traceDistance;
     Vec3f hitPosition;
@@ -444,7 +444,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
         direction.y *= 0.001f;
         direction.z *= 0.001f;
     }
-    if (D_800BE9F0 == 0x24) {
+    if (D_800BE9F0 == LEVEL_WMP_TANK) {
         handle = 0;
     } else {
         handle = func_151D5B6C(hasTarget ? &targetPosition : &position,
@@ -511,7 +511,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
         spawn.field70 = 0;
         spawn.step = 1;
         spawn.rate = 0xFF;
-        actor = func_15132A4C(&spawn, 3, 0xFF, sizeof(state), arg4, arg5);
+        actor = func_15132A4C(&spawn, 3, 0xFF, sizeof(state), arg4, group);
         if (actor != NULL) {
             LightSettings particle;
             Vec3i lightPosition;
@@ -526,14 +526,14 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
             lightPosition.y = (s32)position.y;
             lightPosition.z = (s32)position.z;
             actorState->light = func_151602C0(
-                &particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, arg5);
+                &particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, group);
             actorState->positionTarget = func_151B8908(actor);
             actorState->sound = func_1000FA64((func_150ADA20() % 3U) + 0x2EE, (s16)position.x,
                                                (s16)position.y, (s16)position.z, 0x7530, 0x3E8,
                                                0x1F4, func_151C110C, (s32)actor, 0, 4, 0);
             actorState->unk88 = func_151B8400(actor);
             if (D_80082FA0 < 2 && D_8008FD8C < 4) {
-                actorState->unk8C = func_151B8668((s32)actor, arg4, arg5);
+                actorState->unk8C = func_151B8668((s32)actor, arg4, group);
             } else {
                 actorState->unk8C = NULL;
             }
@@ -569,23 +569,23 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
                 func_15102B38(arg0, 9, &start, &end, sizes,
                               (func_150ADA20() % 3U) + 8, (func_150ADA20() % 56U) + 0xC8,
                               func_150ADA68() * 204.0f + 601.0f, (s32)&outputStart, 0xFF, 0,
-                              -1, arg4, arg5);
+                              -1, arg4, group);
                 func_15103254((s16)((func_150ADA20() % 3U) + 8),
                               ((func_150ADA20() % 56U) + 0xC8) & 0xFF,
-                              func_150ADA68() * 204.0f + 601.0f, &outputEnd, 0xFF, arg4, arg5);
-                func_151C1860(&outputEnd, arg4, arg5);
+                              func_150ADA68() * 204.0f + 601.0f, &outputEnd, 0xFF, arg4, group);
+                func_151C1860(&outputEnd, arg4, group);
             }
         }
     }
 }
 s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
-    ModelEffect *temp_v1;
+    ModelEffect *owner;
 
-    temp_v1 = ((SoundSource *)arg0)->owner;
-    if ((temp_v1 != 0) && (*arg2 != 0)) {
-        ((SoundSource *)arg0)->x = (s16) (s32) temp_v1->position.x;
-        ((SoundSource *)arg0)->y = (s16) (s32) temp_v1->position.y;
-        ((SoundSource *)arg0)->z = (s16) (s32) temp_v1->position.z;
+    owner = ((SoundSource *)arg0)->owner;
+    if ((owner != 0) && (*arg2 != 0)) {
+        ((SoundSource *)arg0)->x = (s16) (s32) owner->position.x;
+        ((SoundSource *)arg0)->y = (s16) (s32) owner->position.y;
+        ((SoundSource *)arg0)->z = (s16) (s32) owner->position.z;
         return 0;
     }
     *arg6 = 0;
@@ -682,12 +682,12 @@ s32 func_151C1180(ModelEffect *arg0) {
     }
     return 1;
 }
-void func_1000FD38(s32 (*)(void *, s32, s32 *, s32, s32, s32, s16 *), s32, s32);
+void sound_stop_dynamic(s32 (*)(void *, s32, s32 *, s32, s32, s32, s16 *), s32, s32);
 
 typedef struct { u8 pad0[0x110]; s32 unk110; } Game1ED0F0Obj88;
 typedef struct { u8 pad0[0x80]; void *unk80; void *unk84; Game1ED0F0Obj88 *unk88; void *unk8C; } Game1ED0F0Sub170;
-void func_151C1570(ModelEffect *arg0) {
-    Game1ED0F0Sub170 *sub = (Game1ED0F0Sub170 *)(arg0 + 1);
+void func_151C1570(ModelEffect *owner) {
+    Game1ED0F0Sub170 *sub = (Game1ED0F0Sub170 *)(owner + 1);
 
     if (sub->unk80 != NULL) {
         func_1516972C(sub->unk80);
@@ -703,17 +703,17 @@ void func_151C1570(ModelEffect *arg0) {
     if (sub->unk8C != NULL) {
         func_1516972C(sub->unk8C);
     }
-    func_1000FD38(func_151C110C, (s32)arg0, 0);
+    sound_stop_dynamic(func_151C110C, (s32)owner, 0);
 }
 void func_151C1570(ModelEffect *arg0);
 
-void func_151C15FC(void *arg0) {
-    func_151C1570(arg0);
-    func_15132570(arg0);
+void func_151C15FC(void *owner) {
+    func_151C1570(owner);
+    func_15132570(owner);
 }
-void func_151C1628(void *arg0) {
-    func_151C1570(arg0);
-    func_1513259C(arg0);
+void func_151C1628(void *owner) {
+    func_151C1570(owner);
+    func_1513259C(owner);
 }
 void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
 void func_151D42E8(void *, s32, s32, s32, s32);
@@ -777,7 +777,7 @@ void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_151C1860(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -790,7 +790,7 @@ void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2) {
     position.z = (s32)arg0->z;
     func_151602C0(&particle, &position.x,
                    (func_150ADA20(arg0) % 11U) + 5,
-                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, arg2);
+                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
 s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3);
 

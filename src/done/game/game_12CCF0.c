@@ -39,7 +39,7 @@ void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_15081E78(void *, void *, u32);
 
-void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
+void func_150FF840(struct127 *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
     Vec3f position, direction, third, fourth;
     f32 motion[2];
     Vec3f end, middle, start;
@@ -49,19 +49,19 @@ void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
     u32 random2;
     u32 random1;
 
-    func_150FFCC8(arg0, &position, &direction, &third, &fourth);
-    func_151D5148(arg0);
-    if (arg0->jointMatrices != 0 && (arg0->hiddenViews & 15) != 15) {
-        func_151D3F14(&position, arg3, arg4);
+    func_150FFCC8(actor, &position, &direction, &third, &fourth);
+    func_151D5148(actor);
+    if (actor->jointMatrices != 0 && (actor->hiddenViews & 15) != 15) {
+        func_151D3F14(&position, arg3, group);
         motion[1] = (func_150ADA68() * 3400.0f + 4800.0f) * 0.001f;
         motion[0] = (func_150ADA68() * 220.0f + 320.0f) * 0.1f;
         random1 = func_150ADA20();
         random2 = func_150ADA20();
-        func_15102B38((s32)arg0, D_80088BB0, (s32)&D_800A2130, (s32)&D_800A213C,
+        func_15102B38((s32)actor, D_80088BB0, (s32)&D_800A2130, (s32)&D_800A213C,
                      motion, random1 % 3U + 4, (random2 & 127) + 128,
                      func_150ADA68() * 450.0f + 780.0f, (s32)&position,
-                     255, 0, -1, arg3, arg4);
-        func_150FFD84(&position.x, &direction.x, arg3, arg4);
+                     255, 0, -1, arg3, group);
+        func_150FFD84(&position.x, &direction.x, arg3, group);
     }
     if (arg1 != 0) {
         f32 scale = 0.08800001f;
@@ -74,21 +74,21 @@ void func_150FF840(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4) {
         end.x = direction.x * 0.81000006f + position.x;
         end.y = direction.y * 0.81000006f + position.y;
         end.z = direction.z * 0.81000006f + position.z;
-        func_150FFB6C(&start, &position, arg0, 0x32);
-        func_150FFB6C(&middle, &position, arg0, 0x30);
-        func_150FFB6C(&end, &position, arg0, 0x31);
+        func_150FFB6C(&start, &position, actor, 0x32);
+        func_150FFB6C(&middle, &position, actor, 0x30);
+        func_150FFB6C(&end, &position, actor, 0x31);
     }
     if (arg2 != 0) {
-        state = (u8 *)arg0->extension;
+        state = (u8 *)actor->extension;
         if (state != 0) result = state + 0xB0;
         else result = scratch;
-        func_15081690(arg0, position.x, position.y, position.z,
+        func_15081690(actor, position.x, position.y, position.z,
                      direction.x * 0.001f, direction.y * 0.001f,
                      direction.z * 0.001f, result, 2000.0f,
                      0, 0, 0, -1, 0, 0);
-        func_15081E78(arg0, result, 0x10);
+        func_15081E78(actor, result, 0x10);
     }
-    func_150FFC3C(arg0);
+    func_150FFC3C(actor);
 }
 
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
@@ -172,7 +172,7 @@ typedef struct Game12CCF0Particle {
 void func_15143794(s16, s16, f32, void *);
 void func_15145974(void *, f32 *, f32 *);
 
-void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 arg3) {
+void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     u32 random1;
     u32 random0;
     Game12CCF0Particle packet;
@@ -234,7 +234,7 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 arg3) {
         random1 = (func_150ADA20() & 1) ? 0x80 : 0;
         random0 = (func_150ADA20() & 1) ? 0x40 : 0;
         packet.flags58 |= (s32)(random0 | random1);
-        func_15130280(&packet, 1, NULL, 0, arg2, arg3);
+        func_15130280(&packet, 1, NULL, 0, arg2, group);
         count--;
     } while (count > 0);
 }

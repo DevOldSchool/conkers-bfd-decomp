@@ -7,6 +7,6 @@
  */
 #include <PRinternal/viint.h>
 
-extern __OSViContext *D_8002BDE0;
+extern __OSViContext *__osViCurr;
 
 #endif

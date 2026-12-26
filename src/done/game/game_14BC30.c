@@ -143,7 +143,7 @@ void func_1511E780(PlacedObject *arg0) {
 
 void func_1511EC50(PlacedObject *arg0) {
     f32 temp_fa0;
-    f32 temp_fa0_2;
+    f32 f;
     f32 var_fv1;
 
     if (arg0->unk_7C.w == 0) {
@@ -161,10 +161,10 @@ void func_1511EC50(PlacedObject *arg0) {
             arg0->disabled = 1;
         }
     } else {
-        temp_fa0_2 = arg0->unk_84.f;
+        f = arg0->unk_84.f;
         arg0->y = (s16)(s32)((f32)arg0->y - var_fv1);
-        if ((f32)arg0->y < temp_fa0_2) {
-            arg0->y = (s16) (s32) temp_fa0_2;
+        if ((f32)arg0->y < f) {
+            arg0->y = (s16) (s32) f;
         }
     }
     arg0->unk_7C.w = 1;

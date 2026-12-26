@@ -136,15 +136,15 @@ s32 func_1514A380(BeamEffect *arg0) {
     return 1;
 }
 s32 func_1514A498(BeamEffect *arg0) {
-    f32 temp_fa0;
-    f32 temp_fv0;
+    f32 width;
+    f32 height;
     f32 temp_fv1;
 
-    temp_fv0 = arg0->height;
+    height = arg0->height;
     temp_fv1 = ((Game177480Interpolation *)(arg0 + 1))->unk_34;
-    temp_fa0 = arg0->width;
-    arg0->height = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    arg0->width = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    width = arg0->width;
+    arg0->height = (f32) (height - (height * temp_fv1));
+    arg0->width = (f32) (width - (width * temp_fv1));
     if (arg0->timer < ((Game177480Interpolation *)(arg0 + 1))->unk_46) {
         arg0->alpha = (s8)(arg0->timer * ((Game177480Interpolation *)(arg0 + 1))->unk_48);
     }

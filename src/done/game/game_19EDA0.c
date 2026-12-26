@@ -13,7 +13,7 @@ typedef struct Game19EDA0Color {
 } Game19EDA0Color;
 
 void func_151718F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
-                   f32 arg5, s32 arg6, s32 arg7, u8 arg8, s32 arg9) {
+                   f32 arg5, s32 arg6, s32 arg7, u8 arg8, s32 group) {
     f32 sine;
     f32 cosine;
     f32 z;
@@ -61,7 +61,7 @@ void func_151718F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                     0, 0, 0, 0, 2, dxHi, dxLo,
                     dzHi, dzLo, 0, 0, 5, 0, 0, 0, (s16)size, (s16)size,
                     life, (s32)scale,
-                    0, 0, arg8, arg9);
+                    0, 0, arg8, group);
                 i++;
                 angle += step;
             } while (i != arg7);

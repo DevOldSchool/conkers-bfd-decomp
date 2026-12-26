@@ -19,15 +19,15 @@ void func_151177C0(PlacedObject *arg0) {
     s16 base;
     s16 target;
 
-    if (arg0->modelIndex == 0x800B && D_800BE9F0 == 0xC) {
+    if (arg0->modelIndex == 0x800B && D_800BE9F0 == LEVEL_W1_BARN_OUTSIDE) {
         step = 0x22;
-    } else if (D_800BE9F0 == 0x31) {
+    } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
         step = 0x14;
         boost = 1;
-    } else if (D_800BE9F0 == 0xA) {
+    } else if (D_800BE9F0 == LEVEL_W2_BOILERROOM) {
         step = 0x14;
         boost = 1;
-    } else if (D_800BE9F0 == 0x34) {
+    } else if (D_800BE9F0 == LEVEL_WMP_TUNNELS) {
         step = 0xA;
         boost = 1;
         drop = 6;
@@ -190,7 +190,7 @@ typedef struct Game144C70MotionState {
     u8 flags;
     u8 pad50[0x23];
     u8 motion;
-    u16 unk74;
+    u16 sound;
     u8 pad76[6];
     s32 unk7C;
     f32 unk80;
@@ -220,7 +220,7 @@ void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
     f32 cosine;
     f32 x;
 
-    if (arg0->modelIndex == 0x8006 && D_800BE9F0 == 0x35) {
+    if (arg0->modelIndex == 0x8006 && D_800BE9F0 == LEVEL_W1_POO_BOSS) {
         arg0 = func_151149AC(0xFD);
         func_1511F31C(arg0);
         arg2 = -555.0f;
@@ -281,39 +281,39 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     flag4 = arg0->motion & 4;
     flag8 = arg0->motion & 8;
     switch (D_800BE9F0) {
-        case 1:
-        case 41:
+        case LEVEL_W1_BARN_INSIDE:
+        case LEVEL_W1_TRAINING:
             x = -13.0f;
             y = 76.0f;
             z = 354.0f;
             radius = 10000.0f;
             break;
-        case 11:
+        case LEVEL_W1_COG_LAND:
             x = 70.0f;
             y = 120.0f;
             z = 329.0f;
             sound = 0x4BA;
             flag8 = 8;
             break;
-        case 23:
+        case LEVEL_W1_DOG_FISH_NURSERY_PART1:
             x = 0.0f;
             y = 125.0f;
             z = 322.0f;
             break;
-        case 40:
+        case LEVEL_W2_TANKTUNNEL:
             open = 55;
             x = 0.0f;
             y = 99.0f;
             z = 168.0f;
             flag8 = 8;
             break;
-        case 53:
+        case LEVEL_W1_POO_BOSS:
             open = 20;
             x = 0.0f;
             y = -328.0f;
             z = 549.0f;
             break;
-        case 47:
+        case LEVEL_W2_LAB:
             open = 90;
             radius = 5625.0f;
             x = 0.0f;
@@ -321,7 +321,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             z = 104.0f;
             flag8 = 8;
             break;
-        case 60:
+        case LEVEL_W3_HAUNTED_HOUSE:
             open = 30;
             radius = 10000.0f;
             x = 22.0f;
@@ -329,7 +329,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             z = 419.0f;
             flag8 = 8;
             break;
-        case 65:
+        case LEVEL_W3_HORROR_INTRO:
             open = 45;
             if (flag4 == 4) {
                 radius = -1.0f;
@@ -339,7 +339,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             z = 336.0f;
             flag8 = 8;
             break;
-        case 64:
+        case LEVEL_W5_END_ARENA:
             open = 45;
             x = 0.0f;
             y = 47.0f;
@@ -438,7 +438,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                     speed = 30.0f;
                 }
                 accel += 0.03f;
-                if (accel > 0.2f && arg0->unk74 == 0) {
+                if (accel > 0.2f && arg0->sound == 0) {
                     func_15114D24(arg0, sound, 0x7D00, 0x5DC, 0xDAC, 0);
                 }
                 arg0->angle += speed;
@@ -655,7 +655,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
             arg0->angleY = angle;
         }
         index = (arg0->settings.w >> 24) & 0xFF;
-        if (D_800BE9F0 == 2) {
+        if (D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN) {
             func_1000E75C(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
             return;
         }
@@ -663,7 +663,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
             scale = 1.0f - fabsf((fabsf(angle) - (openAngle < 0 ? -openAngle : openAngle)) / (f32)openAngle);
             func_1518804C(index - 1, scale);
             func_15173C60(scale * 255.0f, index - 1);
-            if (D_800BE9F0 == 1 && index - 1 == 0) {
+            if (D_800BE9F0 == LEVEL_W1_BARN_INSIDE && index - 1 == 0) {
                 func_15173C90(scale * 255.0f, 0, 0xF8);
             }
         }
@@ -851,7 +851,7 @@ typedef struct Game144C70VertexState {
     s32 active;
 } Game144C70VertexState;
 
-void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
+void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
     Gfx *cmd;
     u32 word;
     u32 base;
@@ -874,7 +874,7 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
                 v = &((Game144C70VertexState *)arg0)->vertices[(bits & 0xFF) / 10 + base];
                 if (((Game144C70Vertex *)arg1)->x == v->x && ((Game144C70Vertex *)arg1)->y == v->y && ((Game144C70Vertex *)arg1)->z == v->z) {
                     found = 1;
-                    v->group = arg3;
+                    v->group = group;
                 } else {
                     bits >>= 8;
                 }
@@ -886,8 +886,8 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 arg3) {
                         x = v->x;
                         z = v->z;
                         if (arg2 < z * z + x * x) {
-                            v->group = arg3;
-                            func_151194D4(arg0, v, arg2, arg3);
+                            v->group = group;
+                            func_151194D4(arg0, v, arg2, group);
                         }
                     }
                     bits >>= 8;

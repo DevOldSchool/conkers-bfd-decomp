@@ -28,7 +28,7 @@ s32 func_150A32B4(struct178 *, s32, s32, s32);
 extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
 
-void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
+void func_150DE32C(s32 arg0, s32 groundY, s32 arg2) {
     PlacedObject *object;
     s32 i;
     Game10B7D0Lookup8 ids;
@@ -37,7 +37,7 @@ void func_150DE32C(s32 arg0, s32 arg1, s32 arg2) {
     ids = D_80088950;
     actions = D_80088958;
     for (i = 0; i < 8; i++) {
-        if (func_150A32B4(&D_800D3098[ids.bytes[i]], arg0, arg1, arg2) != 0) {
+        if (func_150A32B4(&D_800D3098[ids.bytes[i]], arg0, groundY, arg2) != 0) {
             if (actions.bytes[i] != 0) {
                 object = func_151149AC(actions.bytes[i]);
                 object->state = (object->state & ~3) | 3;

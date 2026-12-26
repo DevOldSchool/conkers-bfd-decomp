@@ -59,7 +59,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 typedef struct GameEDE60Emitter {
     u8 pad0;
-    u8 field01;
+    u8 group;
     u8 pad2[0xA];
     u8 field0C;
     u8 padD[3];
@@ -83,7 +83,7 @@ typedef struct GameEDE60Emitter {
     s16 last_index;
 } GameEDE60Emitter;         // size 0x48, the entries follow
 
-void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 arg2) {
+void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 group) {
     GameEDE60Emitter *allocated;
     s32 size;
     s16 index;
@@ -97,7 +97,7 @@ void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 arg2) {
             return 0;
         }
     }
-    allocated = func_15167A68(0x25, arg2, size, 1, arg1, 1);
+    allocated = func_15167A68(0x25, group, size, 1, arg1, 1);
     if (allocated == 0) {
         return 0;
     }
@@ -122,18 +122,18 @@ void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 arg2) {
     return allocated;
 }
 typedef struct GameEDE60Packet {
-    u32 field00, field04;
-    s16 field08, field0A;
-    u32 field0C, field10;
-    u8 field14, field15, field16, field17;
-    u8 field18, field19, field1A, field1B, field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, scaleX, scaleY;
+    u32 geometrySet, geometryClear;
+    s16 modes, timer;
+    u32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     Vec3f position;
-    f32 field3C, field40, field44, field48, field4C, field50, speed;
+    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
     u32 flags;
     u8 pad5C[4];
-    s8 field60, field61, field62, field63, field64, field65;
+    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
     u8 pad66[0xA];
 } GameEDE60Packet;
 
@@ -182,27 +182,27 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
             arg0->counter += arg0->rate * D_800BE9A4;
             if (arg0->counter > 1.0f) {
                 s32 index;
-                packet.field1D = 0x6C;
-                packet.field08 = 0x5103;
-                packet.field00 = 0x200005;
-                packet.field04 = 0x1F0600;
-                packet.field0C = 0;
-                packet.field10 = 0;
-                packet.field17 = 0xFF;
-                packet.field1C = 0xFF;
-                packet.field48 = 0.0f;
-                packet.field4C = 0.0f;
-                packet.field50 = 0.0f;
-                packet.speed = 0.0f;
-                packet.field1E = 0x1E;
-                packet.field20 = 8;
+                packet.texture = 0x6C;
+                packet.modes = 0x5103;
+                packet.geometrySet = 0x200005;
+                packet.geometryClear = 0x1F0600;
+                packet.frame = 0;
+                packet.frameSpeed = 0;
+                packet.colorAlpha = 0xFF;
+                packet.intensity = 0xFF;
+                packet.velocityX = 0.0f;
+                packet.velocityY = 0.0f;
+                packet.velocityZ = 0.0f;
+                packet.gravity = 0.0f;
+                packet.fadeTime = 0x1E;
+                packet.fadeRate = 8;
                 packet.flags = 0x80DE01;
                 packet.field60 = 8;
                 packet.field61 = 6;
-                packet.field62 = -1;
-                packet.field63 = 0;
-                packet.field64 = -1;
-                packet.field65 = 0;
+                packet.updateCallback = -1;
+                packet.expiredCallback = 0;
+                packet.drawCallback = -1;
+                packet.callbackSet = 0;
                 owner = arg0;
                 while (arg0->counter > 1.0f && self->last_index != -1) {
                     index = arg0->last_index;
@@ -210,24 +210,24 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     sinv = func_151423D8(random - 0x40);
                     cosv = func_151423D8(random);
                     radius = func_150ADA68() * 33.0f + 40.0f;
-                    packet.field18 = 0x52;
-                    packet.field19 = 0x6B;
-                    packet.field1A = 0x97;
-                    packet.field14 = 0x87;
-                    packet.field15 = 0x6B;
-                    packet.field16 = 0x97;
-                    packet.field1B = func_150ADA20() % 121U + 0x50;
-                    packet.scaleX = packet.scaleY = func_150ADA68() * 17.0f + 67.0f;
+                    packet.red2 = 0x52;
+                    packet.green2 = 0x6B;
+                    packet.blue2 = 0x97;
+                    packet.red = 0x87;
+                    packet.green = 0x6B;
+                    packet.blue = 0x97;
+                    packet.alpha = func_150ADA20() % 121U + 0x50;
+                    packet.halfWidth = packet.halfHeight = func_150ADA68() * 17.0f + 67.0f;
                     packet.position = position;
-                    packet.field3C = radius * sinv;
-                    packet.field40 = 0.0f;
-                    packet.field44 = radius * cosv;
+                    packet.offsetX = radius * sinv;
+                    packet.offsetY = 0.0f;
+                    packet.offsetZ = radius * cosv;
                     packet.flags &= ~0xC0;
                     flip = func_150ADA20() & 1 ? 0x80 : 0;
                     packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | flip;
-                    packet.field0A = packet.field22 = func_150ADA20() % 22U + 0x46;
+                    packet.timer = packet.field22 = func_150ADA20() % 22U + 0x46;
                     packet.field24 = 1.035227f;
-                    arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->field01);
+                    arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->group);
                     if (arg0->entries[index].resource != NULL) {
                         func_10022EC0((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);
                         arg0->last_index = arg0->entries[index].next_index;

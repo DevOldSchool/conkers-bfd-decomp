@@ -54,7 +54,7 @@ s32 func_150B961C(GameE6A10Object *arg0) {
 }
 typedef struct GameE6A10Splash {
     u8 pad00;
-    u8 field01;
+    u8 group;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[3];
@@ -80,33 +80,33 @@ typedef struct GameE6A10Splash {
     u8 field114[0x14];
     s32 field128;
     u8 pad12C[0x20];
-    s32 field14C;
+    s32 maxLights;
     u8 pad150[0x18];
-    s32 field168;
+    s32 mask;
 } GameE6A10Splash;
 typedef struct GameE6A10Descriptor {
-    u8 kind;
-    u8 field01;
-    s16 mode;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 lifetime;
     u8 pad06[2];
-    s32 field08;
-    s32 field0C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
-    f32 scale14;
-    f32 scale18;
+    f32 width;
+    f32 height;
     Vec3f position;
     Vec3f velocity;
     Vec3f acceleration;
     s32 flags;
-    u8 field44;
-    u8 field45;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
     u8 pad48[8];
     s32 field50;
-    s16 field54;
-    s16 field56;
+    s16 fadeTime;
+    s16 fadeRate;
 } GameE6A10Descriptor;
 typedef struct GameE6A10Particle {
     u8 pad000[0x128];
@@ -184,23 +184,23 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     GameE6A10Particle *object;
                     f32 rate;
 
-                    descriptor.field54 = 0x19;
-                    descriptor.field56 = 0xA;
-                    descriptor.kind = 4;
-                    descriptor.field01 = 0;
-                    descriptor.mode = 0x3B02;
+                    descriptor.fadeTime = 0x19;
+                    descriptor.fadeRate = 0xA;
+                    descriptor.texture = 4;
+                    descriptor.callbackSet = 0;
+                    descriptor.modes = 0x3B02;
                     descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
-                    descriptor.field08 = 0;
-                    descriptor.field0C = 0;
+                    descriptor.frame = 0;
+                    descriptor.frameSpeed = 0;
                     descriptor.color[0] = 0xFF;
                     descriptor.color[1] = 0xFF;
                     descriptor.color[2] = 0xFF;
                     descriptor.color[3] = 0xFF;
-                    descriptor.scale14 = descriptor.scale18 = (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
+                    descriptor.width = descriptor.height = (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
                     descriptor.position = probe;
                     descriptor.flags = 0x0C5C0001;
-                    descriptor.field44 = 0xFF;
-                    descriptor.field45 = 0xFF;
+                    descriptor.alpha = 0xFF;
+                    descriptor.intensity = 0xFF;
                     descriptor.field46 = 0;
                     descriptor.field47 = 7;
                     descriptor.velocity.x = 0.0f;
@@ -213,8 +213,8 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     descriptor.field50 = arg0->field128;
                     object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                            (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), func_150ADA20() & 0xFF,
-                                           500.0f, 500.0f, 0, (s32)arg0->field114, arg0->field14C,
-                                           arg0->field168, 0, 8, arg0->field0C, arg0->field01);
+                                           500.0f, 500.0f, 0, (s32)arg0->field114, arg0->maxLights,
+                                           arg0->mask, 0, 8, arg0->field0C, arg0->group);
                     if (object != NULL) {
                         func_10022EC0(object->field128, &rate, 8);
                     }
@@ -253,8 +253,8 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 burst.growthRange = 0.31f;
                 burst.speedBase = 5.0f;
                 burst.speedRange = 7.0f;
-                burst.field58 = arg0->field14C;
-                burst.field5C = arg0->field168;
+                burst.field58 = arg0->maxLights;
+                burst.field5C = arg0->mask;
                 burst.flags[0] = 0;
                 burst.flags[1] = 0x220005;
                 burst.flags[2] = 0x1D0600;
@@ -267,7 +267,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 burst.field80 = 0xA;
                 burst.field82 = 0x19;
                 burst.field84 = arg0->field128;
-                func_15151A38(&burst, arg0->field0C, arg0->field01);
+                func_15151A38(&burst, arg0->field0C, arg0->group);
             }
             func_10010F88(D_80088740, 25000, 0, 0, 0, arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
             return 0;

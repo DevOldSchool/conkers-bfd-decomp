@@ -34,10 +34,10 @@ void func_15122AE0(void) {
         if (func_150859AC((s16)i, 0) != 0 || i == 0) {
             camera->timeStep = scale;
             if (D_800BEAC0 == 0 || D_800C35EA[0] != 0 || D_800D2DB4 != 0) {
-                func_151239CC(camera, 5);
+                func_151239CC(camera, CAMERA_SLOT_PAUSE);
                 func_15122C5C(camera);
             } else {
-                func_15123934(camera, 0x2000, 0, camera->angleOffsetPreset, 5);
+                func_15123934(camera, 0x2000, 0, camera->angleOffsetPreset, CAMERA_SLOT_PAUSE);
                 func_1512C490(camera);
             }
         }
@@ -203,7 +203,7 @@ void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
 void func_1511FC60(void *);
 s32 func_15125490(void *);
 
-void func_1512317C(struct108 *arg0) {
+void func_1512317C(struct108 *camera) {
     struct127 *target;
     struct126 *other;
     u16 *status;
@@ -212,51 +212,51 @@ void func_1512317C(struct108 *arg0) {
     s32 special;
     s32 blocked;
 
-    target = arg0->actor;
-    first_flag = arg0->unk5F0 & 0x100;
-    second_flag = arg0->unk5F0 & 0x200;
-    special = target->stunned != 0 && arg0->unk23E != 9 && arg0->unk23E != 0x38 && arg0->unk23E != 0x39 &&
-        arg0->unk23E != 0x3B && arg0->unk23E != 0x37 && arg0->unk23E != 0x15 && arg0->unk23E != 0x26 && arg0->unk23E != 0x3A;
-    blocked = (arg0->movementMode & 0x80) != 0 ||
-        (arg0->unk84 & 0x1000000) != 0 ||
+    target = camera->actor;
+    first_flag = camera->unk5F0 & 0x100;
+    second_flag = camera->unk5F0 & 0x200;
+    special = target->stunned != 0 && camera->unk23E != 9 && camera->unk23E != 0x38 && camera->unk23E != 0x39 &&
+        camera->unk23E != 0x3B && camera->unk23E != 0x37 && camera->unk23E != 0x15 && camera->unk23E != 0x26 && camera->unk23E != 0x3A;
+    blocked = (camera->movementMode & 0x80) != 0 ||
+        (camera->unk84 & 0x1000000) != 0 ||
         (target->heightAboveGround != 0.0f && target->in_water == 0 &&
-         arg0->unk3D4->unk_9C == NULL &&
-         first_flag == 0 && second_flag == 0 && arg0->unk23E != 3) ||
+         camera->unk3D4->unk_9C == NULL &&
+         first_flag == 0 && second_flag == 0 && camera->unk23E != 3) ||
         (target->parentIndexPlusOne != 0 && first_flag == 0 && second_flag == 0) ||
-        special != 0 || func_15125490(arg0) != 0 ||
-        (target = arg0->actor)->health == 0 ||
-        (((other = arg0->unk3D4)->unk4E & 0xF) == 1 && target->xz_velocity > 15.0f) ||
-        other->unk_1AC != 0;
-    if ((arg0->controller->button & 0x10) && blocked == 0) {
-        if ((arg0->pressedButtons & 0x10) &&
-            func_15123934(arg0, 0x100, 4, arg0->angleOffsetPreset, 1) != 0) {
-            func_1511FC60(arg0);
+        special != 0 || func_15125490(camera) != 0 ||
+        (target = camera->actor)->health == 0 ||
+        (((other = camera->unk3D4)->unk4E & 0xF) == 1 && target->xz_velocity > 15.0f) ||
+        other->onFire != 0;
+    if ((camera->controller->button & 0x10) && blocked == 0) {
+        if ((camera->pressedButtons & 0x10) &&
+            func_15123934(camera, 0x100, 4, camera->angleOffsetPreset, CAMERA_SLOT_AIM) != 0) {
+            func_1511FC60(camera);
         }
     } else {
-        if (arg0->movementMode == 0x100 && arg0->unk73C == 0) {
-            func_151239CC(arg0, 1);
-            arg0->unk3D4->unk198 = 0;
-            arg0->unk3D4->firstPersonView = 0;
-            status = &arg0->controller->button;
-            arg0->unk_5F8 = 1;
-            arg0->clearDepthFrames = 2;
-            arg0->pressedButtons &= ~0x10;
+        if (camera->movementMode == 0x100 && camera->unk73C == 0) {
+            func_151239CC(camera, CAMERA_SLOT_AIM);
+            camera->unk3D4->unk198 = 0;
+            camera->unk3D4->firstPersonView = 0;
+            status = &camera->controller->button;
+            camera->sideHitsClear = 1;
+            camera->clearDepthFrames = 2;
+            camera->pressedButtons &= ~0x10;
             *status &= ~0x10;
         }
-        if (arg0->movementMode == 0x100 || arg0->unk73C != 0) {
-            status = &arg0->controller->button;
-            arg0->pressedButtons &= ~0x10;
+        if (camera->movementMode == 0x100 || camera->unk73C != 0) {
+            status = &camera->controller->button;
+            camera->pressedButtons &= ~0x10;
             *status &= ~0x10;
         }
-        arg0->unk3D4->unk198 = arg0->unk73C;
-        if (arg0->unk73C != 0 || arg0->unk73C == 3) {
-            func_150495B0(&arg0->offsetX, 0.0f, &arg0->offsetVelocityX,
-                4.0f, 9.0f, arg0->timeStep);
-            func_150495B0(&arg0->offsetZ, 0.0f, &arg0->offsetVelocityZ,
-                4.0f, 9.0f, arg0->timeStep);
+        camera->unk3D4->unk198 = camera->unk73C;
+        if (camera->unk73C != 0 || camera->unk73C == 3) {
+            func_150495B0(&camera->offsetX, 0.0f, &camera->offsetVelocityX,
+                4.0f, 9.0f, camera->timeStep);
+            func_150495B0(&camera->offsetZ, 0.0f, &camera->offsetVelocityZ,
+                4.0f, 9.0f, camera->timeStep);
         }
-        if (arg0->movementMode != 0x100 && arg0->unk73C != 0) {
-            arg0->unk73C = 0;
+        if (camera->movementMode != 0x100 && camera->unk73C != 0) {
+            camera->unk73C = 0;
         }
     }
 }
@@ -275,7 +275,7 @@ void func_15125608(f32 *);
 
 void func_15123568(struct108 *arg0) {
     if (arg0->unk3D4->deathStage == 4 && arg0->movementMode != 0x40 && arg0->pathActive == 0) {
-        arg0->unk_7C0 = 999.0f;
+        arg0->targetCenterBias = 999.0f;
         arg0->distancePreset = 1;
         func_15124B18(arg0);
         arg0->targetSideOffset = 0.0f;
@@ -287,7 +287,7 @@ void func_15123568(struct108 *arg0) {
         if (arg0->distanceChangeTicks < 0) {
             arg0->distanceChangeTicks = 0;
         }
-    } else if ((arg0->unk84 & 4) && (arg0->pressedButtons & 8) && arg0->unkDC != 4 &&
+    } else if ((arg0->unk84 & 4) && (arg0->pressedButtons & 8) && arg0->motion != 4 &&
                (arg0->zoneCommandApplied == 0 || arg0->zoneSubtype == 4) &&
                // RULE-EXCEPTION: redundant test, the reference tests distancePreset != 1 after the in_water test and again before the loop (0x15123650, 0x1512365C, 0x1512366C)
                (arg0->actor->in_water != 1 || arg0->distancePreset != 1)) {
@@ -381,37 +381,37 @@ void func_151236D0(struct108 *arg0) {
 }
 void func_15125394(struct108 *);
 
-s32 func_15123934(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 func_15123934(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPreset, s32 slot) {
     struct108 *camera = arg0;
 
-    if (camera->savedSlotUsed[arg4] == 0) {
-        camera->savedMovementModeIndex[arg4] = camera->movementModeIndex;
-        camera->savedMovementMode[arg4] = camera->movementMode;
-        camera->unk88[arg4] = camera->unk84;
-        camera->unkE0[arg4] = camera->unkDC;
-        camera->savedAngleOffsetPreset[arg4] = camera->angleOffsetPreset;
-        camera->savedDistancePreset[arg4] = camera->distancePreset;
-        camera->savedAllowedPresets[arg4] = camera->allowedPresets;
-        camera->movementMode = arg1;
-        camera->unkDC = arg2;
-        camera->angleOffsetPreset = arg3;
-        camera->savedSlotUsed[arg4] = 1;
+    if (camera->savedSlotUsed[slot] == 0) {
+        camera->savedMovementModeIndex[slot] = camera->movementModeIndex;
+        camera->savedMovementMode[slot] = camera->movementMode;
+        camera->unk88[slot] = camera->unk84;
+        camera->unkE0[slot] = camera->motion;
+        camera->savedAngleOffsetPreset[slot] = camera->angleOffsetPreset;
+        camera->savedDistancePreset[slot] = camera->distancePreset;
+        camera->savedAllowedPresets[slot] = camera->allowedPresets;
+        camera->movementMode = movementMode;
+        camera->motion = motion;
+        camera->angleOffsetPreset = angleOffsetPreset;
+        camera->savedSlotUsed[slot] = 1;
         func_15125394(camera);
         return 1;
     }
     return 0;
 }
-s32 func_151239CC(void *arg0, s32 arg1) {
-    if (((struct108 *)arg0)->savedSlotUsed[arg1] != 0) {
-        ((struct108 *)arg0)->movementModeIndex = ((struct108 *)arg0)->savedMovementModeIndex[arg1];
-        ((struct108 *)arg0)->movementMode = ((struct108 *)arg0)->savedMovementMode[arg1];
-        ((struct108 *)arg0)->unkDC = ((struct108 *)arg0)->unkE0[arg1];
-        ((struct108 *)arg0)->unk84 = ((struct108 *)arg0)->unk88[arg1];
-        ((struct108 *)arg0)->angleOffsetPreset = ((struct108 *)arg0)->savedAngleOffsetPreset[arg1];
-        ((struct108 *)arg0)->distancePreset = ((struct108 *)arg0)->savedDistancePreset[arg1];
-        ((struct108 *)arg0)->allowedPresets = ((struct108 *)arg0)->savedAllowedPresets[arg1];
+s32 func_151239CC(void *arg0, s32 slot) {
+    if (((struct108 *)arg0)->savedSlotUsed[slot] != 0) {
+        ((struct108 *)arg0)->movementModeIndex = ((struct108 *)arg0)->savedMovementModeIndex[slot];
+        ((struct108 *)arg0)->movementMode = ((struct108 *)arg0)->savedMovementMode[slot];
+        ((struct108 *)arg0)->motion = ((struct108 *)arg0)->unkE0[slot];
+        ((struct108 *)arg0)->unk84 = ((struct108 *)arg0)->unk88[slot];
+        ((struct108 *)arg0)->angleOffsetPreset = ((struct108 *)arg0)->savedAngleOffsetPreset[slot];
+        ((struct108 *)arg0)->distancePreset = ((struct108 *)arg0)->savedDistancePreset[slot];
+        ((struct108 *)arg0)->allowedPresets = ((struct108 *)arg0)->savedAllowedPresets[slot];
         func_15124B18(arg0);
-        ((struct108 *)arg0)->savedSlotUsed[arg1] = 0;
+        ((struct108 *)arg0)->savedSlotUsed[slot] = 0;
         return 1;
     }
     return 0;
@@ -502,7 +502,7 @@ void func_15123A54(struct108 *arg0) {
         }
         if ((arg0->unk3D4->climbZone != 0) && (arg0->unk5F0 & 0x40)) {
             angle = arg0->actor->yaw + 180.0f;
-            func_15049688(&arg0->yaw, angle, &arg0->unk_844, 2.0f, 4.0f, arg0->timeStep);
+            func_15049688(&arg0->yaw, angle, &arg0->ladderYawVelocity, 2.0f, 4.0f, arg0->timeStep);
             angle = arg0->yawRadians = arg0->yaw * 0.017453292f;
             arg0->targetDistance = 530.0f;
         }
@@ -654,10 +654,10 @@ void func_15123A54(struct108 *arg0) {
     }
 }
 
-void func_15124770(struct108 *arg0, s32 arg1) {
-    if (arg1 != 0) {
-        arg0->secondActorIndex = arg1;
-        arg0->secondActor = &D_800CC2D0[arg1];
+void func_15124770(struct108 *arg0, s32 secondActorIndex) {
+    if (secondActorIndex != 0) {
+        arg0->secondActorIndex = secondActorIndex;
+        arg0->secondActor = &D_800CC2D0[secondActorIndex];
     } else {
         arg0->secondActorIndex = 0;
         arg0->secondActor = 0;
@@ -769,7 +769,7 @@ void func_15124B18(struct108 *arg0) {
     }
     if ((temp_t8 != 0) &&
         (arg0->actor->unk102 == 0) &&
-        (D_800BE9F0 != 0x17)) {
+        (D_800BE9F0 != LEVEL_W1_DOG_FISH_NURSERY_PART1)) {
         arg0->targetHeight = 40.0f;
         arg0->defaultHeight = 40.0f;
         arg0->targetDistance = 150.0f;
@@ -937,7 +937,7 @@ void func_1512523C(struct108 *arg0) {
     }
     arg0->pitch = -arg0->pitch;
     arg0->pitch = arg0->pitch - arg0->pitchOffset;
-    arg0->pitch = arg0->pitch + arg0->unk38C;
+    arg0->pitch = arg0->pitch + arg0->addedPitch;
     arg0->pitchRadians = arg0->pitch * 0.017453292f;
 }
 
@@ -954,16 +954,16 @@ void func_15125330(struct108 *arg0) {
 }
 void func_15125394(struct108 *arg0) {
     s32 var_v0;
-    s32 temp_v1;
+    s32 movementMode;
     s32 mask;
 
     var_v0 = 0;
-    temp_v1 = arg0->movementMode;
-    if (!(temp_v1 & 1)) {
+    movementMode = arg0->movementMode;
+    if (!(movementMode & 1)) {
         do {
             var_v0 += 1;
             mask = 1 << var_v0;
-        } while (!(temp_v1 & mask));
+        } while (!(movementMode & mask));
     }
     arg0->movementModeIndex = var_v0;
 }
@@ -983,7 +983,7 @@ s32 func_151253CC(struct108 *arg0) {
         value = 0.0f;
         arg0->pitchOffset = value;
         arg0->yawOffset = value;
-        arg0->unk38C = value;
+        arg0->addedPitch = value;
         func_15125330(arg0);
         func_1512523C(arg0);
         scale = 0.017453292f;
@@ -1044,7 +1044,7 @@ void func_151254F4(struct108 *arg0, s32 arg1) {
     arg0->viewYawRadians = arg0->viewYaw * scale;
     arg0->pitchRadians = arg0->pitch * scale;
     func_15124AB4(arg0);
-    func_151239CC(arg0, 1);
+    func_151239CC(arg0, CAMERA_SLOT_AIM);
     arg0->unk3D4->unk198 = 0;
     arg0->unk73C = 0;
     arg0->actor = &D_800CC2D0[(u32)arg1];
@@ -1052,15 +1052,15 @@ void func_151254F4(struct108 *arg0, s32 arg1) {
 }
 
 void func_15125594(struct108 *arg0) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+    f32 yaw;
+    f32 yawOffset;
 
     func_1512523C(arg0);
     func_15125330(arg0);
-    temp_fv0 = arg0->yaw;
-    temp_fv1 = arg0->yawOffset;
-    arg0->viewYaw = temp_fv0 - temp_fv1;
-    if (temp_fv0 < temp_fv1) {
+    yaw = arg0->yaw;
+    yawOffset = arg0->yawOffset;
+    arg0->viewYaw = yaw - yawOffset;
+    if (yaw < yawOffset) {
         arg0->viewYaw = arg0->viewYaw + 360.0f;
     }
     arg0->viewYawRadians = arg0->viewYaw * 0.017453292f;
@@ -1158,7 +1158,7 @@ void func_15125924(struct108 *arg0) {
     target = arg0->unk3D4;
     if (target != 0) {
         type = target->unk4E;
-        value = (s32)target->unk_1C;
+        value = (s32)target->waterRiseSpeed;
     } else {
         value = 0;
         type = 0;
@@ -1168,7 +1168,7 @@ void func_15125924(struct108 *arg0) {
          arg0->actor->unk102 != 0)) {
         if ((func_15125490(arg0) != 0) &&
             (type == 0) && (value == 0)) {
-            if ((func_15123934(arg0, 0x80, 1, 1, 0xD) != 0) &&
+            if ((func_15123934(arg0, 0x80, 1, 1, CAMERA_SLOT_SFLY) != 0) &&
                 (arg0->zoneCommandApplied == 0)) {
                 func_15124B18(arg0);
                 arg0->unk5F0 |= 0x1000;
@@ -1178,7 +1178,7 @@ void func_15125924(struct108 *arg0) {
             f32 difference;
 
             if (arg0->movementMode & 0x80) {
-                func_151239CC(arg0, 0xD);
+                func_151239CC(arg0, CAMERA_SLOT_SFLY);
                 arg0->targetVerticalOffset = 0.0f;
             }
             flags = arg0->unk5F0;
@@ -1192,7 +1192,7 @@ void func_15125924(struct108 *arg0) {
     }
 }
 
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 
 void func_15125A6C(struct108 *arg0) {
     u8 mode;
@@ -1207,7 +1207,7 @@ void func_15125A6C(struct108 *arg0) {
     if (mode == 0x2A) {
         yaw = arg0->actor->yaw;
         if (arg0->movementMode != 0x40000) {
-            func_1512D560(arg0, 5, NULL);
+            camera_push_command(arg0, 5, NULL);
             arg0->placedViewActive = 1U;
         }
         *D_800DBFF4 = 3;
@@ -1227,11 +1227,11 @@ void func_15125A6C(struct108 *arg0) {
         D_800C3600.fovOffset = 0.0f;
         D_800C3600.unk_28 = yaw - 180.0f;
         D_800C365C[0] = 0;
-        func_1512D560(arg0, 7, &D_800C3600);
+        camera_push_command(arg0, 7, &D_800C3600);
         return;
     }
     if (arg0->placedViewActive != 0) {
-        func_1512D560(arg0, 6, NULL);
+        camera_push_command(arg0, 6, NULL);
         arg0->placedViewActive = 0U;
     }
 }
@@ -1313,7 +1313,7 @@ void func_15125DB4(struct108 *arg0) {
         arg0->pressedButtons &= ~0x1F;
         arg0->controller->button &= ~0x1F;
     }
-    if (arg0->unk3D4->matrix_physics != 0 || arg0->unk3D4->unk_1AC != 0 || arg0->unk3D4->unk27 != 0) {
+    if (arg0->unk3D4->matrix_physics != 0 || arg0->unk3D4->onFire != 0 || arg0->unk3D4->unk27 != 0) {
         arg0->pressedButtons &= ~0x10;
         arg0->controller->button &= ~0x10;
     }
@@ -1340,31 +1340,31 @@ void func_151220D0(void *);
 void func_151247C0(struct108 *);
 void func_15124C38(struct108 *, f32 *);
 
-void func_15126138(struct108 *arg0) {
+void func_15126138(struct108 *camera) {
     struct127 *target;
 
-    func_151247C0(arg0);
-    target = arg0->actor;
-    if (((target->x_position != arg0->previousActorPosition.x) ||
-         (target->y_position != arg0->previousActorPosition.y) ||
-         (target->z_position != arg0->previousActorPosition.z)) &&
-        (arg0->movementMode & ~0x100)) {
-        arg0->actorMoved = 1;
-        arg0->unk7E6 = 0x3C;
-        arg0->unk8ED = 0;
+    func_151247C0(camera);
+    target = camera->actor;
+    if (((target->x_position != camera->previousActorPosition.x) ||
+         (target->y_position != camera->previousActorPosition.y) ||
+         (target->z_position != camera->previousActorPosition.z)) &&
+        (camera->movementMode & ~0x100)) {
+        camera->actorMoved = 1;
+        camera->alignBehindCounter = 0x3C;
+        camera->holdUntilActorMoves = 0;
     } else {
-        arg0->actorMoved = 0;
+        camera->actorMoved = 0;
     }
-    if (arg0->unk84 & 0x200000) {
-        target = arg0->actor;
+    if (camera->unk84 & 0x200000) {
+        target = camera->actor;
         if ((target->interaction_state != 0x1E) &&
             (target->unk102 == 0) &&
-            (arg0->controller->button & 0xF) &&
-            !(arg0->movementMode & 0x40)) {
-            func_151220D0(arg0);
+            (camera->controller->button & 0xF) &&
+            !(camera->movementMode & 0x40)) {
+            func_151220D0(camera);
         }
     }
-    func_15124C38(arg0, 0);
+    func_15124C38(camera, 0);
 }
 
 void func_15143134(const f32 *, f32 *, s32);
@@ -1417,7 +1417,7 @@ void func_151C9BA0(struct108 *, s32);
 s32 func_15127520(SoundSource *, s32, s32, s32, s32, s32, u16 *);
 s32 func_151277B0(SoundSource *, s32, s32, s32, s32, s32, u16 *);
 
-s32 func_15126378(struct108 *arg0) {
+s32 func_15126378(struct108 *camera) {
     struct126 *state;
     struct127 *player;
     f32 ratio;
@@ -1439,58 +1439,58 @@ s32 func_15126378(struct108 *arg0) {
     f32 hi;
     f32 dx;
 
-    state = arg0->unk3D4;
-    aspect = D_800BE628[arg0->viewIndex].scale_y / D_800BE628[arg0->viewIndex].scale_x;
-    min_zoom = -(D_800BE628[arg0->viewIndex].scale_x - 5.0f);
-    zoom_step = D_800BE628[arg0->viewIndex].scale_x * 0.02f;
-    mode = arg0->unk23E;
-    if ((mode == 0xC && arg0->actor->animationId.uh != 0x76) || mode == 0x1B) {
-        arg0->pressedButtons |= 0x10;
-        arg0->controller->button |= 0x10;
+    state = camera->unk3D4;
+    aspect = D_800BE628[camera->viewIndex].scale_y / D_800BE628[camera->viewIndex].scale_x;
+    min_zoom = -(D_800BE628[camera->viewIndex].scale_x - 5.0f);
+    zoom_step = D_800BE628[camera->viewIndex].scale_x * 0.02f;
+    mode = camera->unk23E;
+    if ((mode == 0xC && camera->actor->animationId.uh != 0x76) || mode == 0x1B) {
+        camera->pressedButtons |= 0x10;
+        camera->controller->button |= 0x10;
     }
     if (state->firstPersonView == 0 &&
-        (arg0->controller->stick_x != 0 || arg0->controller->stick_y != 0)) {
+        (camera->controller->stick_x != 0 || camera->controller->stick_y != 0)) {
         state->resetViewAngles = 1;
     }
-    if (arg0->actor->parentIndexPlusOne != 0) {
-        player = &D_800CC2D0[arg0->actor->parentIndexPlusOne - 1];
+    if (camera->actor->parentIndexPlusOne != 0) {
+        player = &D_800CC2D0[camera->actor->parentIndexPlusOne - 1];
     } else {
-        player = arg0->actor;
+        player = camera->actor;
     }
     active = state->actionStage == 2 || mode == 0x1B || mode == 0x1F || mode == 0x29;
     if ((mode == 0x23 || mode == 0x24 || mode == 0x16 || mode == 0x18 || mode == 0x41 || mode == 0xC ||
          mode == 0x14 || mode == 0x3F || mode == 0x1B || mode == 0x1F || mode == 0x29) &&
-        (arg0->controller->button & 0x10) && active &&
-        ((s32)arg0->actor->heightAboveGround == 0 || (s32)player->heightAboveGround == 0) &&
-        arg0->actor->stunned == 0 && state->firstPersonView == 0) {
+        (camera->controller->button & 0x10) && active &&
+        ((s32)camera->actor->heightAboveGround == 0 || (s32)player->heightAboveGround == 0) &&
+        camera->actor->stunned == 0 && state->firstPersonView == 0) {
         // RULE-EXCEPTION: frame and block local, the reference reserves a home at sp+0x74 that no instruction touches and loads mode (lw a2,0xB4(sp)) at 0x15126B90 after the status load; inlined into the angle expression the frame is 0xc8 not 0xd0 (score 3357), declared at function top 60, inside the inner if 325
         f32 offset;
 
-        // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw t8,0x3D4(s0)) at 0x15126598; state here scores 1935
-        arg0->unk3D4->unk198 = 0;
-        arg0->unk73C = 0;
-        if ((mode == 0x1F || mode == 0x29) && !(arg0->unk5F0 & 4)) {
+        // RULE-EXCEPTION: reload, the reference reloads camera->unk3D4 (lw t8,0x3D4(s0)) at 0x15126598; state here scores 1935
+        camera->unk3D4->unk198 = 0;
+        camera->unk73C = 0;
+        if ((mode == 0x1F || mode == 0x29) && !(camera->unk5F0 & 4)) {
             offset = player->unk2E4.h[0] * 0.02f;
             angle = (player->yaw - 90.0f) - offset;
             state->resetViewAngles = 1;
         } else {
-            angle = arg0->actor->yaw - 90.0f;
+            angle = camera->actor->yaw - 90.0f;
         }
         func_15048758(&angle);
         radians = angle * 0.017453292f;
-        func_151239CC(arg0, 1);
+        func_151239CC(camera, CAMERA_SLOT_AIM);
         state->firstPersonView = 2;
-        func_151C9BA0(arg0, mode);
-        // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
-        func_1512623C(player, arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
-                      arg0->unk5F0 & 0x10);
-        arg0->lookAt.x = arg0->position.x + func_15047D60(radians) * 100.0f;
-        // RULE-EXCEPTION: reload, the reference reloads arg0->unk3D4 (lw t8,0x3D4(s0)) at 0x151266B0; state here scores 1160
-        arg0->lookAt.y = arg0->actor->y_position + arg0->unk3D4->height * 0.75f;
-        arg0->lookAt.z = arg0->position.z + func_15047C00(radians) * 100.0f;
-        state->viewOrigin = arg0->position;
-        state->unk_18C = arg0->yaw;
-        state->unk_160 = arg0->position;
+        func_151C9BA0(camera, mode);
+        // RULE-EXCEPTION: reload, the reference reloads camera->unk3D4 (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
+        func_1512623C(player, camera->unk3D4, mode, &camera->position.x, &camera->position.y, &camera->position.z,
+                      camera->unk5F0 & 0x10);
+        camera->lookAt.x = camera->position.x + func_15047D60(radians) * 100.0f;
+        // RULE-EXCEPTION: reload, the reference reloads camera->unk3D4 (lw t8,0x3D4(s0)) at 0x151266B0; state here scores 1160
+        camera->lookAt.y = camera->actor->y_position + camera->unk3D4->height * 0.75f;
+        camera->lookAt.z = camera->position.z + func_15047C00(radians) * 100.0f;
+        state->viewOrigin = camera->position;
+        state->unk_18C = camera->yaw;
+        state->unk_160 = camera->position;
         if (mode != state->viewZoomAction) {
             if (mode == 0x1B) {
                 t = 1.0f;
@@ -1517,42 +1517,42 @@ s32 func_15126378(struct108 *arg0) {
             state->viewYaw = state->viewYawTarget;
         }
         state->viewZoomY = state->viewZoomX * aspect;
-        arg0->fovOffsetX = state->viewZoomX;
-        arg0->fovOffsetY = state->viewZoomY;
-        arg0->targetFovOffsetX = state->viewZoomX;
-        arg0->targetFovOffsetY = state->viewZoomY;
-        func_1510B32C(arg0->viewIndex, arg0->fovOffsetX, arg0->fovOffsetY, 1.0f);
-        D_800BE628[arg0->viewIndex].field84 = 1.0f;
-        func_150627D4(arg0->actor);
-        D_800DBFF4[arg0->viewIndex] = 2;
+        camera->fovOffsetX = state->viewZoomX;
+        camera->fovOffsetY = state->viewZoomY;
+        camera->targetFovOffsetX = state->viewZoomX;
+        camera->targetFovOffsetY = state->viewZoomY;
+        func_1510B32C(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f);
+        D_800BE628[camera->viewIndex].field84 = 1.0f;
+        func_150627D4(camera->actor);
+        D_800DBFF4[camera->viewIndex] = 2;
         if (mode == 0x24 || mode == 0x23) {
-            func_1000FA64(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)arg0,
-                          (u32)(-arg0->targetFovOffsetX * 10000.0f), 0, 0);
+            func_1000FA64(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
+                          (u32)(-camera->targetFovOffsetX * 10000.0f), 0, 0);
         } else if (mode == 0x1B || mode == 0x1F || mode == 0x29) {
             sound = state->viewYawTarget * state->viewPitchTarget;
-            func_1000FA64(0x622, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)arg0,
-                          (u32)(-arg0->targetFovOffsetX * 10000.0f) | 0x80000000, 0x100, 0);
-            func_1000FA64(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, func_151277B0, (s32)arg0,
+            func_1000FA64(0x622, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
+                          (u32)(-camera->targetFovOffsetX * 10000.0f) | 0x80000000, 0x100, 0);
+            func_1000FA64(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, func_151277B0, (s32)camera,
                           *(s32 *)&sound, 0x100, 0);
         }
-        player->forcedHiddenViews |= 1 << arg0->viewIndex;
-        player->hiddenViews |= 1 << arg0->viewIndex;
+        player->forcedHiddenViews |= 1 << camera->viewIndex;
+        player->hiddenViews |= 1 << camera->viewIndex;
     }
     status = state->firstPersonView;
     if (status == 0) {
         return 0;
     }
     if (status == 2) {
-        buttons = arg0->controller->button;
-        func_1512623C(player, arg0->unk3D4, mode, &arg0->position.x, &arg0->position.y, &arg0->position.z,
-                      arg0->unk5F0 & 0x10);
-        ratio = arg0->fovOffsetX / min_zoom;
+        buttons = camera->controller->button;
+        func_1512623C(player, camera->unk3D4, mode, &camera->position.x, &camera->position.y, &camera->position.z,
+                      camera->unk5F0 & 0x10);
+        ratio = camera->fovOffsetX / min_zoom;
         ratio = (ratio < 0.0f) ? 0.0f : ((ratio > 1.0f) ? 1.0f : ratio);
-        if (!(buttons & 0x10) || mode == 0 || state->unk_1AC != 0 ||
-            (arg0->actor->health == 0 && mode != 0x29) ||
-            (arg0->actor->stunned != 0 && arg0->actor->parentIndexPlusOne == 0 && (s32)arg0->actor->heightAboveGround != 0 && mode != 0x1F &&
+        if (!(buttons & 0x10) || mode == 0 || state->onFire != 0 ||
+            (camera->actor->health == 0 && mode != 0x29) ||
+            (camera->actor->stunned != 0 && camera->actor->parentIndexPlusOne == 0 && (s32)camera->actor->heightAboveGround != 0 && mode != 0x1F &&
              mode != 0x29)) {
-            func_15127EB8(arg0);
+            func_15127EB8(camera);
             return 0;
         }
         if (mode == 0x1B) {
@@ -1563,8 +1563,8 @@ s32 func_15126378(struct108 *arg0) {
             hi = 90.0f;
         }
         t = 1.0f / ((hi - lo) * ratio + lo);
-        dx = (f32)arg0->controller->stick_x * arg0->controller->stick_x * (t * t) * ((arg0->controller->stick_x < 0) ? -1 : 1);
-        dy = (f32)arg0->controller->stick_y * arg0->controller->stick_y * (t * t) * ((arg0->controller->stick_y < 0) ? -1 : 1);
+        dx = (f32)camera->controller->stick_x * camera->controller->stick_x * (t * t) * ((camera->controller->stick_x < 0) ? -1 : 1);
+        dy = (f32)camera->controller->stick_y * camera->controller->stick_y * (t * t) * ((camera->controller->stick_y < 0) ? -1 : 1);
         if (mode == 0x1B) {
             dx *= 0.25f;
             dy *= 0.5f;
@@ -1587,42 +1587,42 @@ s32 func_15126378(struct108 *arg0) {
             state->viewPitchTarget = (state->viewPitchTarget < -80.0f) ? -80.0f
                 : ((state->viewPitchTarget > 80.0f) ? 80.0f : state->viewPitchTarget);
         }
-        func_15049688(&state->viewYaw, state->viewYawTarget, &state->viewYawSpeed, 6.0f, 8.0f, arg0->timeStep);
-        func_15049688(&state->viewPitch, state->viewPitchTarget, &state->viewPitchSpeed, 6.0f, 8.0f, arg0->timeStep);
+        func_15049688(&state->viewYaw, state->viewYawTarget, &state->viewYawSpeed, 6.0f, 8.0f, camera->timeStep);
+        func_15049688(&state->viewPitch, state->viewPitchTarget, &state->viewPitchSpeed, 6.0f, 8.0f, camera->timeStep);
         // RULE-EXCEPTION: always-true test, the reference compares mode with 0x29 at 0x15127060 and 0x1F at 0x1512706C before reading D_800BE616; without the test 3999
         if (mode != 0x16 && mode != 0xC && (mode != 0x29 || mode != 0x1F || D_800BE616 != 0) &&
             (buttons & 0xC) != 0xC) {
             // RULE-EXCEPTION: redundant test, the reference re-tests mode == 0xC (beq t1,v0) at 0x151270A4; without it 535
-            if ((buttons & 8) && min_zoom < arg0->targetFovOffsetX && mode != 0xC) {
-                arg0->targetFovOffsetX -= zoom_step;
-                arg0->targetFovOffsetY -= zoom_step * aspect;
-            } else if ((buttons & 4) && arg0->targetFovOffsetX < 0.0f) {
-                arg0->targetFovOffsetX += zoom_step;
-                arg0->targetFovOffsetY += zoom_step * aspect;
+            if ((buttons & 8) && min_zoom < camera->targetFovOffsetX && mode != 0xC) {
+                camera->targetFovOffsetX -= zoom_step;
+                camera->targetFovOffsetY -= zoom_step * aspect;
+            } else if ((buttons & 4) && camera->targetFovOffsetX < 0.0f) {
+                camera->targetFovOffsetX += zoom_step;
+                camera->targetFovOffsetY += zoom_step * aspect;
             }
         }
         if (mode == 0x24) {
-            arg0->targetFovOffsetX = (arg0->targetFovOffsetX < min_zoom) ? min_zoom
-                : ((arg0->targetFovOffsetX > 0.0f) ? 0.0f : arg0->targetFovOffsetX);
-            arg0->targetFovOffsetY = (arg0->targetFovOffsetY < min_zoom * aspect) ? min_zoom * aspect
-                : ((arg0->targetFovOffsetY > 0.0f) ? 0.0f : arg0->targetFovOffsetY);
+            camera->targetFovOffsetX = (camera->targetFovOffsetX < min_zoom) ? min_zoom
+                : ((camera->targetFovOffsetX > 0.0f) ? 0.0f : camera->targetFovOffsetX);
+            camera->targetFovOffsetY = (camera->targetFovOffsetY < min_zoom * aspect) ? min_zoom * aspect
+                : ((camera->targetFovOffsetY > 0.0f) ? 0.0f : camera->targetFovOffsetY);
         } else if (mode == 0x1B) {
             lo = min_zoom * 0.5f;
-            arg0->targetFovOffsetX = (arg0->targetFovOffsetX < lo) ? lo
-                : ((arg0->targetFovOffsetX > 0.0f) ? 0.0f : arg0->targetFovOffsetX);
-            arg0->targetFovOffsetY = (arg0->targetFovOffsetY < lo * aspect) ? lo * aspect
-                : ((arg0->targetFovOffsetY > 0.0f) ? 0.0f : arg0->targetFovOffsetY);
+            camera->targetFovOffsetX = (camera->targetFovOffsetX < lo) ? lo
+                : ((camera->targetFovOffsetX > 0.0f) ? 0.0f : camera->targetFovOffsetX);
+            camera->targetFovOffsetY = (camera->targetFovOffsetY < lo * aspect) ? lo * aspect
+                : ((camera->targetFovOffsetY > 0.0f) ? 0.0f : camera->targetFovOffsetY);
         } else {
             lo = min_zoom * 0.75f;
-            arg0->targetFovOffsetX = (arg0->targetFovOffsetX < lo) ? lo
-                : ((arg0->targetFovOffsetX > 0.0f) ? 0.0f : arg0->targetFovOffsetX);
-            arg0->targetFovOffsetY = (arg0->targetFovOffsetY < lo * aspect) ? lo * aspect
-                : ((arg0->targetFovOffsetY > 0.0f) ? 0.0f : arg0->targetFovOffsetY);
+            camera->targetFovOffsetX = (camera->targetFovOffsetX < lo) ? lo
+                : ((camera->targetFovOffsetX > 0.0f) ? 0.0f : camera->targetFovOffsetX);
+            camera->targetFovOffsetY = (camera->targetFovOffsetY < lo * aspect) ? lo * aspect
+                : ((camera->targetFovOffsetY > 0.0f) ? 0.0f : camera->targetFovOffsetY);
         }
-        arg0->fovOffsetX = arg0->targetFovOffsetX;
-        arg0->fovOffsetY = arg0->targetFovOffsetY;
-        state->viewZoomX = arg0->targetFovOffsetX;
-        state->viewZoomY = arg0->targetFovOffsetY;
+        camera->fovOffsetX = camera->targetFovOffsetX;
+        camera->fovOffsetY = camera->targetFovOffsetY;
+        state->viewZoomX = camera->targetFovOffsetX;
+        state->viewZoomY = camera->targetFovOffsetY;
         dir.x = 1.0f;
         x = func_15047C00(state->viewPitch * -0.017453292f) * dir.x;
         dir.y = func_15047D60(state->viewPitch * -0.017453292f) * dir.x;
@@ -1630,19 +1630,19 @@ s32 func_15126378(struct108 *arg0) {
         x = func_15047C00(state->viewYaw * -0.017453292f) * dir.x;
         dir.z = func_15047D60(state->viewYaw * -0.017453292f) * dir.x;
         dir.x = x;
-        arg0->lookAt.x = arg0->position.x + dir.x;
-        arg0->lookAt.y = arg0->position.y + dir.y;
-        arg0->lookAt.z = arg0->position.z + dir.z;
-        arg0->focus.x = arg0->actor->x_position;
-        arg0->focus.y = arg0->actor->y_position;
-        arg0->focus.z = arg0->actor->z_position;
-        state->viewTarget = arg0->lookAt;
-        state->viewOrigin = arg0->position;
+        camera->lookAt.x = camera->position.x + dir.x;
+        camera->lookAt.y = camera->position.y + dir.y;
+        camera->lookAt.z = camera->position.z + dir.z;
+        camera->focus.x = camera->actor->x_position;
+        camera->focus.y = camera->actor->y_position;
+        camera->focus.z = camera->actor->z_position;
+        state->viewTarget = camera->lookAt;
+        state->viewOrigin = camera->position;
         state->viewDirection = dir;
         func_15048F90(&state->viewOrigin, &state->viewTarget, &state->viewDirection);
-        D_800BE628[arg0->viewIndex].field84 = -0.94f * ratio + 1.0f;
-        func_1510B128(arg0->viewIndex, arg0->fovOffsetX, arg0->fovOffsetY,
-                      D_800BE628[arg0->viewIndex].field84, 71.0f * ratio + 54.0f);
+        D_800BE628[camera->viewIndex].field84 = -0.94f * ratio + 1.0f;
+        func_1510B128(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY,
+                      D_800BE628[camera->viewIndex].field84, 71.0f * ratio + 54.0f);
         return 1;
     }
     // RULE-EXCEPTION: fall-off end, the reference leaves status in v0 (or v0,a0 at 0x15126B98) when status is neither 0 nor 2; return status scores 605
@@ -1875,7 +1875,7 @@ void func_15127EB8(struct108 *arg0)
   struct127 *v0;
   struct127 *v1;
   u8 index;
-  func_151239CC(arg0, 1);
+  func_151239CC(arg0, CAMERA_SLOT_AIM);
   arg0->unk3D4->firstPersonView = 0;
   func_151C9ED4(arg0);
   arg0->fovOffsetX = 0.0f;
@@ -2007,34 +2007,34 @@ void func_15122440();
 void func_15129934();
 void func_1512DEA4();
 
-void func_151283B8(struct108 *arg0) {
-    switch (arg0->movementMode) {
+void func_151283B8(struct108 *camera) {
+    switch (camera->movementMode) {
         case 0x80:
-            func_15122440(arg0);
+            func_15122440(camera);
             return;
         case 0x40:
-            func_15129934(arg0);
+            func_15129934(camera);
             return;
         case 1:
-            func_15122980(arg0);
+            func_15122980(camera);
             return;
         case 8:
-            func_15121C80((struct Game14F130Camera *)arg0, 0.0f);
+            func_15121C80((struct Game14F130Camera *)camera, 0.0f);
             return;
         case 2:
-            func_151220D0(arg0);
+            func_151220D0(camera);
             return;
         case 0x400:
-            func_15122170(arg0);
+            func_15122170(camera);
             return;
         case 0x800:
-            func_15122980(arg0);
+            func_15122980(camera);
             return;
         case 0x100:
-            func_15120158(arg0);
+            func_15120158(camera);
             return;
         case 0x800000:
-            func_1512DEA4(arg0);
+            func_1512DEA4(camera);
             break;
         case 0x2000:
             return;
@@ -2042,17 +2042,17 @@ void func_151283B8(struct108 *arg0) {
 }
 
 void func_151284C4(struct108 *arg0) {
-    u8 temp_v1;
+    u8 snapUpdates;
     struct127 *target;
 
     func_1512C490(arg0);
     target = arg0->actor;
-    temp_v1 = arg0->snapUpdates;
+    snapUpdates = arg0->snapUpdates;
     arg0->previousActorPosition.x = target->x_position;
     arg0->previousActorPosition.y = target->y_position;
     arg0->previousActorPosition.z = target->z_position;
-    if (temp_v1 != 0) {
-        arg0->snapUpdates = temp_v1 - 1;
+    if (snapUpdates != 0) {
+        arg0->snapUpdates = snapUpdates - 1;
     }
     if ((arg0->unk84 & 8) && (arg0->blockedTicksLeft <= 0)) {
         arg0->blockedTicksLeft = 0x3C;
@@ -2069,44 +2069,44 @@ void func_151219D0(u8 *);
 void func_1512D380(s32);
 s32 func_15126378(struct108 *);
 
-s32 func_15128540(struct108 *arg0) {
-    s32 temp_v0;
+s32 func_15128540(struct108 *camera) {
+    s32 movementMode;
 
-    if (func_151253CC(arg0) != 0) {
+    if (func_151253CC(camera) != 0) {
         return 1;
     }
-    if (func_15128030(arg0) != 0) {
+    if (func_15128030(camera) != 0) {
         return 0;
     }
-    temp_v0 = arg0->movementMode;
-    if (temp_v0 & 0x80000) {
-        func_1512A360(arg0);
-        arg0->lookAt = arg0->focus;
-        func_151256BC(arg0);
-        func_151236D0(arg0);
-        func_151284C4(arg0);
+    movementMode = camera->movementMode;
+    if (movementMode & 0x80000) {
+        func_1512A360(camera);
+        camera->lookAt = camera->focus;
+        func_151256BC(camera);
+        func_151236D0(camera);
+        func_151284C4(camera);
         return 1;
     }
-    if (temp_v0 & 0x100000) {
-        func_1512E4B0((u8 *)arg0);
-        func_151236D0(arg0);
-        func_151284C4(arg0);
+    if (movementMode & 0x100000) {
+        func_1512E4B0((u8 *)camera);
+        func_151236D0(camera);
+        func_151284C4(camera);
         return 1;
     }
-    if (temp_v0 & 0x200000) {
-        func_151219D0((u8 *)arg0);
-        func_151236D0(arg0);
-        func_151284C4(arg0);
+    if (movementMode & 0x200000) {
+        func_151219D0((u8 *)camera);
+        func_151236D0(camera);
+        func_151284C4(camera);
         return 1;
     }
-    if (temp_v0 & 0x400000) {
-        func_1512D380((s32)arg0);
-        func_151236D0(arg0);
-        func_151284C4(arg0);
+    if (movementMode & 0x400000) {
+        func_1512D380((s32)camera);
+        func_151236D0(camera);
+        func_151284C4(camera);
         return 1;
     }
-    if (func_15126378(arg0) != 0) {
-        func_151284C4(arg0);
+    if (func_15126378(camera) != 0) {
+        func_151284C4(camera);
         return 1;
     }
     return 0;
@@ -2123,7 +2123,7 @@ void func_1512868C(struct108 *arg0) {
         arg0->savedSlotUsed[var_v1] = 0;
     }
     arg0->movementMode = 1;
-    arg0->unkDC = 0;
+    arg0->motion = 0;
     arg0->angleOffsetPreset = 1;
     arg0->unk84 = 0xE;
     arg0->distancePreset = 3;
@@ -2131,7 +2131,7 @@ void func_1512868C(struct108 *arg0) {
     temp_v0 = arg0->viewIndex;
     temp_v1 = &D_800CC2D0[temp_v0];
     arg0->actor = temp_v1;
-    arg0->unk3CC = (s16) temp_v0;
+    arg0->actorIndex = (s16) temp_v0;
     arg0->controllerIndex = (s16) temp_v0;
     arg0->unk3D4 = temp_v1->extension;
     arg0->targetVerticalOffset = 0.0f;

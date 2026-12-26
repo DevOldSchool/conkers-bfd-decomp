@@ -116,7 +116,7 @@ typedef struct GameF3BA0RayPacket {
     f32 result;
 } GameF3BA0RayPacket;
 
-s32 func_150C68C4(struct127 *arg0, ActorStateEffect *arg1) {
+s32 func_150C68C4(struct127 *owner, ActorStateEffect *arg1) {
     GameF3BA0SpawnPacket packet;
     GameF3BA0RayPacket ray;
     void *spawned;
@@ -126,20 +126,20 @@ s32 func_150C68C4(struct127 *arg0, ActorStateEffect *arg1) {
 
         ray.source = arg1;
         ray.flag = 1;
-        coordinates[0] = arg0->x_position;
-        coordinates[1] = arg0->y_position + 5000.0f;
-        coordinates[2] = arg0->z_position;
-        if (func_15045800(coordinates, 0, arg0->y_position - 100.0f,
+        coordinates[0] = owner->x_position;
+        coordinates[1] = owner->y_position + 5000.0f;
+        coordinates[2] = owner->z_position;
+        if (func_15045800(coordinates, 0, owner->y_position - 100.0f,
                           &arg1->ground) != 0) {
             ray.result = arg1->ground.height;
         } else {
-            ray.result = arg0->y_position + 5000.0f;
+            ray.result = owner->y_position + 5000.0f;
         }
     }
     packet.field_0 = 0;
     packet.field_4 = 0;
-    packet.field_8 = arg0->unique_id;
-    packet.owner = arg0;
+    packet.field_8 = owner->unique_id;
+    packet.owner = owner;
     packet.field_10 = 0;
     packet.field_14 = 0.0f;
     packet.field_18 = 0.0f;
@@ -275,24 +275,24 @@ typedef struct GameF3BA0Vector {
 } GameF3BA0Vector;
 
 typedef struct GameF3BA0ParticleDescriptor {
-    s32 field0;
-    s16 field4;
-    u8 field6;
-    u8 field7;
-    s32 field8;
-    s32 fieldC;
-    u8 field10;
-    u8 field11;
-    u8 field12;
-    u8 field13;
-    u8 field14;
-    u8 field15;
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
     u8 field16;
     u8 field17;
     s32 field18;
     u8 pad1C[6];
-    s16 field22;
-    s16 field24;
+    s16 fadeTime;
+    s16 fadeRate;
 } GameF3BA0ParticleDescriptor;
 
 typedef struct GameF3BA0ParticleState {
@@ -315,13 +315,13 @@ u8 func_151D8E20(void);
  */
 GameF3BA0Vector D_800887E0 = { { 0.0f, 0.0f, 0.0f } };
 
-s32 func_150C6D90(void *arg0) {
+s32 func_150C6D90(void *owner) {
     void *result;
     GameF3BA0Vector position;
     struct127 *actor;
 
     result = 0;
-    actor = ((ActorStateEffect *)arg0)->actor;
+    actor = ((ActorStateEffect *)owner)->actor;
     if (actor->jointMatrices) {
         GameF3BA0Vector anchor = D_800887E0;
 
@@ -346,11 +346,11 @@ s32 func_150C6D90(void *arg0) {
     query.coordinates[1] = position.coordinates[1] + 200.0f;
     query.coordinates[2] = position.coordinates[2];
     if (func_15045800(query.coordinates, 0, position.coordinates[1] - 200.0f,
-                      &((ActorStateEffect *)arg0)->ground) != 0) {
+                      &((ActorStateEffect *)owner)->ground) != 0) {
         color = func_151D8E20();
-        query.coordinates[1] = *(f32 *)(&((ActorStateEffect *)arg0)->ground);
+        query.coordinates[1] = *(f32 *)(&((ActorStateEffect *)owner)->ground);
         scale = func_150ADA68() * 100.0f + 200.0f;
-        state.owner = arg0;
+        state.owner = owner;
         state.request = 1;
         state.base = 26214.4f;
         state.range = 32768.0f;
@@ -359,27 +359,27 @@ s32 func_150C6D90(void *arg0) {
         state.basePeriod = 10;
         state.periodRange = 10;
         state.interpolation = 0.231f;
-        descriptor.fieldC = (s32)(state.base + state.range * 0.5f);
-        descriptor.field6 = 0x38;
-        descriptor.field0 = 0x20300;
-        descriptor.field4 = 0x12C;
-        descriptor.field10 = 0x96;
-        descriptor.field8 = 0;
-        descriptor.field11 = 0xFF;
-        descriptor.field12 = D_800AB414[color][0];
-        descriptor.field13 = D_800AB414[color][1];
-        descriptor.field14 = D_800AB414[color][2];
-        descriptor.field15 = 0xFF;
+        descriptor.frameSpeed = (s32)(state.base + state.range * 0.5f);
+        descriptor.texture = 0x38;
+        descriptor.flags = 0x20300;
+        descriptor.timer = 0x12C;
+        descriptor.alpha = 0x96;
+        descriptor.frame = 0;
+        descriptor.intensity = 0xFF;
+        descriptor.red = D_800AB414[color][0];
+        descriptor.green = D_800AB414[color][1];
+        descriptor.blue = D_800AB414[color][2];
+        descriptor.colorAlpha = 0xFF;
         descriptor.field18 = 0x440001;
         descriptor.field16 = 0;
         descriptor.field17 = 6;
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
-        particle = func_1513C73C((s32)&descriptor, 9, 3, (s32)((ActorStateEffect *)arg0)->ground.points,
+        particle = func_1513C73C((s32)&descriptor, 9, 3, (s32)((ActorStateEffect *)owner)->ground.points,
                                  query.coordinates[0], query.coordinates[1], query.coordinates[2],
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((func_150ADA20() & 1) * 2) + (secondRandom & 1)),
-                                 0x20, ((ActorStateEffect *)arg0)->unk_0C, ((ActorStateEffect *)arg0)->link.group);
+                                 0x20, ((ActorStateEffect *)owner)->unk_0C, ((ActorStateEffect *)owner)->link.group);
         result = particle;
         if (particle != 0) {
             func_10022EC0(particle + 1, &state, 0x20);

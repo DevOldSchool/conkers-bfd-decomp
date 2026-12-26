@@ -321,17 +321,17 @@ void func_1507EFD0(void) {
             choice = 0xA;
         } else if (func_1503195C(D_800D154C, 0x17, 0) != 0) {
             choice = 6;
-        } else if (D_800BE9F0 == 0x31) {
+        } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
             if (D_800D18C0 & 4) {
                 choice = 8;
             } else {
                 choice = 7;
             }
-        } else if (D_800D154C->id == 0x96 || D_800BE9F0 == 0x10 ||
-                   D_800BE9F0 == 0x1B || D_800BE9F0 == 0x1E || D_800BE9F0 == 0x26 ||
-                   D_800BE9F0 == 0x2F || D_800BE9F0 == 0xE || D_800BE9F0 == 0x28 ||
-                   D_800BE9F0 == 0x23 || D_800BE9F0 == 0x1C || D_800BE9F0 == 0x36 ||
-                   D_800BE9F0 == 0x3A) {
+        } else if (D_800D154C->id == 0x96 || D_800BE9F0 == LEVEL_W1_BARN_ARENA ||
+                   D_800BE9F0 == LEVEL_W2_LIFTTUNNEL || D_800BE9F0 == LEVEL_W2_FLAMETUNNEL || D_800BE9F0 == LEVEL_W2_MACHINEGUNNEST ||
+                   D_800BE9F0 == LEVEL_W2_LAB || D_800BE9F0 == LEVEL_W2_TANK_FACTORY || D_800BE9F0 == LEVEL_W2_TANKTUNNEL ||
+                   D_800BE9F0 == LEVEL_W2_WARBOSS || D_800BE9F0 == LEVEL_W2_CANYON || D_800BE9F0 == LEVEL_W5_BANK ||
+                   D_800BE9F0 == LEVEL_W5_BANK_END) {
             choice = 2;
         } else if (D_800D18C0 != 0) {
             if (D_800D18C0 & 1) {
@@ -400,7 +400,7 @@ s32 func_1507F4C0(s32 arg0) {
         base = 0xB4;
         range = 0x3C;
     } else {
-        if (D_800BE9F0 == 0x31) {
+        if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
             return 0;
         }
         base = 0;

@@ -13,7 +13,7 @@ typedef struct Game122760State {
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_150F52B0(Game122760State *arg0) {
+void level_w5_bank_entrance_camera_update(Game122760State *arg0) {
     if (func_1509BE40(1, 0x401C, 6, 0x9000) != 0) {
         arg0->flags |= 0x80000000;
     } else {
@@ -21,6 +21,6 @@ void func_150F52B0(Game122760State *arg0) {
     }
 }
 
-void func_150F5310(s32 arg0) {
+void level_w5_bank_entrance_update(s32 arg0) {
     func_151827D0();
 }

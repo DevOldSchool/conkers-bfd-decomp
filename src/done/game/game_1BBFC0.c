@@ -166,12 +166,12 @@ s32 func_1518F058(BeamEffect *arg0) {
     f32 temp_fa0;
     f32 temp_fa1;
     f32 temp_ft4;
-    f32 temp_fv0;
+    f32 drag;
 
-    temp_fv0 = ((Game1BBFC0Motion *)(base + 1))->drag;
-    ((Game1BBFC0Motion *)(base + 1))->velocity.x = (((Game1BBFC0Motion *)(base + 1))->velocity.x * temp_fv0);
+    drag = ((Game1BBFC0Motion *)(base + 1))->drag;
+    ((Game1BBFC0Motion *)(base + 1))->velocity.x = (((Game1BBFC0Motion *)(base + 1))->velocity.x * drag);
     ((Game1BBFC0Motion *)(base + 1))->velocity.y = (((Game1BBFC0Motion *)(base + 1))->velocity.y + (((Game1BBFC0Motion *)(base + 1))->gravity * D_800BE9A4));
-    ((Game1BBFC0Motion *)(base + 1))->velocity.z = (((Game1BBFC0Motion *)(base + 1))->velocity.z * temp_fv0);
+    ((Game1BBFC0Motion *)(base + 1))->velocity.z = (((Game1BBFC0Motion *)(base + 1))->velocity.z * drag);
     temp_fa0 = ((Game1BBFC0Motion *)(base + 1))->velocity.x * D_800BE9A4;
     temp_fa1 = ((Game1BBFC0Motion *)(base + 1))->velocity.y * D_800BE9A4;
     temp_ft4 = ((Game1BBFC0Motion *)(base + 1))->velocity.z * D_800BE9A4;
@@ -184,25 +184,25 @@ s32 func_1518F058(BeamEffect *arg0) {
     return 1;
 }
 s32 func_1518F108(BeamEffect *arg0) {
-    f32 temp_fa0;
-    f32 temp_fv0;
+    f32 width;
+    f32 height;
     f32 temp_fv1;
 
-    temp_fv0 = arg0->height;
+    height = arg0->height;
     temp_fv1 = ((Game1BBFC0Motion *)(arg0 + 1))->unk_44;
-    temp_fa0 = arg0->width;
-    arg0->height = (f32) (temp_fv0 - (temp_fv0 * temp_fv1));
-    arg0->width = (f32) (temp_fa0 - (temp_fa0 * temp_fv1));
+    width = arg0->width;
+    arg0->height = (f32) (height - (height * temp_fv1));
+    arg0->width = (f32) (width - (width * temp_fv1));
     if (arg0->timer < ((Game1BBFC0Motion *)(arg0 + 1))->unk_48) {
         arg0->alpha = (s8)(arg0->timer * ((Game1BBFC0Motion *)(arg0 + 1))->unk_4A);
     }
     return 1;
 }
 s32 func_1518F15C(BeamEffect *arg0) {
-    f32 temp_fv0;
+    f32 height;
 
-    temp_fv0 = arg0->height;
-    arg0->height = (temp_fv0 - arg0->height * ((Game1BBFC0Motion *)(arg0 + 1))->unk_44);
+    height = arg0->height;
+    arg0->height = (height - arg0->height * ((Game1BBFC0Motion *)(arg0 + 1))->unk_44);
     if (arg0->timer < ((Game1BBFC0Motion *)(arg0 + 1))->unk_48) {
         arg0->alpha = (s8)(arg0->timer * ((Game1BBFC0Motion *)(arg0 + 1))->unk_4A);
     }

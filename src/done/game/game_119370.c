@@ -30,7 +30,7 @@ void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
     s32 value;
     Vec3f start;
     Vec3f direction;
@@ -99,7 +99,7 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         value = func_151C229C(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, 0.0076923077f,
                               random1 * 18.0f + 29.0f, random2 * 400.0f + 262.0f, 100.0f, 255,
                               arg0, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&arg2)[3],
-                              arg3);
+                              group);
         {
             LightEffect *func_151602C0(LightSettings *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -112,7 +112,7 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
             lightPosition[2] = position.z;
             scratch = func_150ADA20() % 13U + 90;
             func_151602C0(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
-                          ((u8 *)&arg2)[3], arg3);
+                          ((u8 *)&arg2)[3], group);
         }
         motion[1] = (func_150ADA68() * 2586.0f + 1758.0f) * 0.001f;
         motion[0] = (func_150ADA68() * 1357.0f + 968.0f) * 0.1f;
@@ -122,7 +122,7 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         func_15102B38((s32)arg0, *bone, (s32)((u8 *)D_800A1518 + ((u8 *)&arg1)[3] * 12),
                       (s32)((u8 *)D_800A1530 + ((u8 *)&arg1)[3] * 12), motion, scratch % 6U + 6,
                       random % 52U + 0xC1, random1 * 1077.0f + 4000.0f,
-                      (s32)&position, 255, 0, -1, ((u8 *)&arg2)[3], arg3);
+                      (s32)&position, 255, 0, -1, ((u8 *)&arg2)[3], group);
     }
     return value;
 }

@@ -9,21 +9,21 @@
 
 typedef struct Game1E30A0Spawn {
     f32 field0, field4, field8, fieldC;
-    Vec3f rotation, scale, position, velocity, acceleration;
-    f32 field4C;
+    Vec3f rotation, scale, position, velocity, rotationSpeed;
+    f32 gravity;
     s32 flags;
     s16 lifetime, resource;
-    u8 field58;
+    u8 callbackSet;
     u8 pad59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63, field64, field65, field66, field67, field68;
+    s32 visibility;
+    u8 alpha, updateCallback, updateCallback2, groundCallback, field64, wallCallback, expiredCallback, field67, matrixCallback;
     u8 pad69;
     u8 field6A;
     u8 pad6B;
-    s32 field6C;
-    u8 field70;
+    s32 actor;
+    u8 actorKey;
     u8 pad71;
-    s16 step, rate;
+    s16 fadeTime, fadeRate;
     u8 tail76[6];
 } Game1E30A0Spawn;
 
@@ -34,8 +34,8 @@ void func_1500310C(void);
 
 void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
-                   f32 arg5, s16 arg6, u8 arg7, s32 arg8, f32 arg9,
-                   u8 arg10, u8 arg11, u8 arg12, s32 arg13) {
+                   f32 gravity, s16 arg6, u8 alpha, s32 arg8, f32 arg9,
+                   u8 arg10, u8 arg11, u8 arg12, s32 group) {
     ModelEffect *result;
     Game1E30A0Spawn spawn;
     f32 extra[2];
@@ -53,7 +53,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     spawn.scale.z = 1.0f;
     spawn.position = *arg0;
     spawn.flags = 0xB908;
-    spawn.field4C = arg5;
+    spawn.gravity = gravity;
     if (arg6 == -1) {
         spawn.lifetime = 300;
         step = 0x100 >> arg10;
@@ -87,34 +87,34 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
         }
     }
     if (arg4 != 0) {
-        spawn.acceleration = *arg4;
+        spawn.rotationSpeed = *arg4;
         spawn.flags |= 0x40;
     } else {
-        spawn.acceleration.x = 0.0f;
-        spawn.acceleration.y = 0.0f;
-        spawn.acceleration.z = 0.0f;
+        spawn.rotationSpeed.x = 0.0f;
+        spawn.rotationSpeed.y = 0.0f;
+        spawn.rotationSpeed.z = 0.0f;
     }
     if (arg11 != 0) {
         spawn.flags |= 1;
     }
     spawn.resource = 2;
-    spawn.field60 = arg7;
-    spawn.field58 = 0;
-    spawn.field5C = 0;
-    spawn.field61 = 5;
-    spawn.field62 = 0;
-    spawn.field63 = 6;
+    spawn.alpha = alpha;
+    spawn.callbackSet = 0;
+    spawn.visibility = 0;
+    spawn.updateCallback = 5;
+    spawn.updateCallback2 = 0;
+    spawn.groundCallback = 6;
     spawn.field64 = 0;
-    spawn.field65 = 0;
-    spawn.field66 = 2;
+    spawn.wallCallback = 0;
+    spawn.expiredCallback = 2;
     spawn.field67 = 0;
-    spawn.field68 = 2;
+    spawn.matrixCallback = 2;
     spawn.field6A = 0;
-    spawn.field6C = 0;
-    spawn.field70 = 0;
-    spawn.step = step;
-    spawn.rate = 0xFF / step;
-    result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, arg13);
+    spawn.actor = 0;
+    spawn.actorKey = 0;
+    spawn.fadeTime = step;
+    spawn.fadeRate = 0xFF / step;
+    result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, group);
     if (result != 0) {
         func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));
     }
@@ -154,11 +154,11 @@ void func_151B5E94(Game1E30A0Actor *arg0) {
 void func_100111C8(s32, void *);
 
 void func_151B5FCC(ModelEffect *arg0) {
-    s32 temp_v0;
+    s32 soundHandle;
 
-    temp_v0 = arg0->soundHandle;
-    if (temp_v0 != 0) {
-        func_100111C8(temp_v0 & 0xFFFF, arg0);
+    soundHandle = arg0->soundHandle;
+    if (soundHandle != 0) {
+        func_100111C8(soundHandle & 0xFFFF, arg0);
         arg0->soundHandle = 0;
     }
 }

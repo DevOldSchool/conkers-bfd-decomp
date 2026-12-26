@@ -33,8 +33,8 @@ s32 (*D_8008B078[])(u8 *) = { NULL };
 s32 (*D_8008B07C[])(u8 *) = { NULL };
 
 void func_1515BAE0(FlatQuadEffect *arg0) {
-    s8 temp_v0;
-    s16 temp_v0_2;
+    s8 updateCallback;
+    s16 expiredCallback;
     u8 var_v1;
 
     var_v1 = 0;
@@ -46,9 +46,9 @@ void func_1515BAE0(FlatQuadEffect *arg0) {
         }
     }
     if (var_v1 == 0) {
-        temp_v0 = arg0->updateCallback;
-        if (temp_v0 != -1) {
-            if (D_8008B078[temp_v0]((u8 *)arg0) == 0) {
+        updateCallback = arg0->updateCallback;
+        if (updateCallback != -1) {
+            if (D_8008B078[updateCallback]((u8 *)arg0) == 0) {
                 var_v1 = 1;
             }
         }
@@ -58,9 +58,9 @@ void func_1515BAE0(FlatQuadEffect *arg0) {
         }
     }
     if (var_v1 != 0) {
-        temp_v0_2 = arg0->expiredCallback;
-        if (temp_v0_2 != -1) {
-            if (D_8008B07C[temp_v0_2]((u8 *)arg0) != 0) {
+        expiredCallback = arg0->expiredCallback;
+        if (expiredCallback != -1) {
+            if (D_8008B07C[expiredCallback]((u8 *)arg0) != 0) {
                 func_1516972C(arg0);
             }
         } else {

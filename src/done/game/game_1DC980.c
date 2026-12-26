@@ -50,23 +50,23 @@ static const JointLine D_800A9DF0[27] = {
     { 37, { 0.0f, 47.0f, -46.0f }, { 0.0f, 47.0f, -73.0f } },
 };
 
-void func_151AF4D0(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151AF4D0(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
     f32 sp44[3];
     f32 sp38[3];
     s32 temp_a2;
-    f32 (*temp_v1)[4][4];
+    f32 (*jointMatrices)[4][4];
     const JointLine *line;
 
     if (arg0 != 0) {
-        temp_v1 = arg0->jointMatrices;
-        if ((temp_v1 != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
+        jointMatrices = arg0->jointMatrices;
+        if ((jointMatrices != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
             line = &D_800A9DF0[arg1];
-            temp_a2 = (s32)temp_v1[line->joint];
+            temp_a2 = (s32)jointMatrices[line->joint];
             func_15143134((f32 *)line->start, sp44, temp_a2);
             func_15143134((f32 *)line->end, sp38, temp_a2);
             func_15135DD0(sp44, sp38,
                           ((func_150ADA68() * 170.0f) + 71.0f) * 0.01f,
-                          arg2, arg3);
+                          arg2, group);
         }
     }
 }

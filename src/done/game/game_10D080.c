@@ -16,7 +16,7 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
 const f32 D_800A0FA0[2] = { 0.55f, 0.55f };
 
 typedef struct { u32 w0; u32 w1; } Game10D080Command;
-void *func_150DFBD0(Game10D080Command *arg0) {
+void *level_w2_harbour_draw(Game10D080Command *arg0) {
     s32 i;
     s32 segment;
     s32 workspace[2];

@@ -63,7 +63,7 @@ typedef struct Game11C2B0Actor {
 
 void *func_150EEF80(struct Game11C2B0Actor *, u8, u8, s32);
 
-void func_150EEE00(struct127 *arg0, u8 arg1) {
+void func_150EEE00(struct127 *arg0, u8 slot) {
     typedef struct { u8 beforeFlags[0x94]; s32 flags; } ActorFlags;
     struct {
         s32 position[3];
@@ -71,11 +71,11 @@ void func_150EEE00(struct127 *arg0, u8 arg1) {
         f32 transformed[3];
     } work;
 
-    if (!(D_800A163C[arg1] & ((ActorFlags *)arg0)->flags)) {
-        func_150EEF80((Game11C2B0Actor *)arg0, arg1, 0xFF, 1);
+    if (!(D_800A163C[slot] & ((ActorFlags *)arg0)->flags)) {
+        func_150EEF80((Game11C2B0Actor *)arg0, slot, 0xFF, 1);
         if (arg0->jointMatrices != 0) {
-            func_15143134(&D_800A15F0[arg1].x, work.transformed,
-                           (s32)&arg0->jointMatrices[D_800A1638[arg1]]);
+            func_15143134(&D_800A15F0[slot].x, work.transformed,
+                           (s32)&arg0->jointMatrices[D_800A1638[slot]]);
             work.descriptor.flags = 3;
             work.descriptor.updateCallback = -1;
             work.descriptor.timer = (func_150ADA20() % 3U) + 4;
@@ -116,33 +116,33 @@ typedef struct Game11C2B0Beam {
 } Game11C2B0Beam;
 
 typedef struct Game11C2B0Spawn {
-    u8 unk_00;
-    u8 unk_01;
-    s16 unk_02;
-    s16 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    u8 unk_10;
-    u8 unk_11;
-    u8 unk_12;
-    u8 unk_13;
-    f32 unk_14;
-    f32 unk_18;
-    Vec3f unk_1C;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    f32 width;
+    f32 height;
+    Vec3f position;
     Vec3f unk_28;
     f32 unk_34;
     f32 unk_38;
     f32 unk_3C;
-    s32 unk_40;
-    u8 unk_44;
-    u8 unk_45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 unk_46;
     u8 unk_47;
-    s32 unk_48;
-    u8 unk_4C;
+    s32 visibility;
+    u8 viewMask;
     s32 unk_50;
-    s16 unk_54;
-    s16 unk_56;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game11C2B0Spawn;
 
 typedef struct Game11C2B0Part {
@@ -180,7 +180,7 @@ LightEffect *func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 f32 func_150ADA68(void);
 
-void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     Game11C2B0Beam *result;
     Game11C2B0Spawn spawn;
     Game11C2B0Link link;
@@ -190,7 +190,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     if (arg0 == NULL) {
         return NULL;
     }
-    if (arg1 >= 2) {
+    if (slot >= 2) {
         return NULL;
     }
     link.phase10 = func_150ADA68() * 6.2831855f;
@@ -199,39 +199,39 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
     link.group = arg0->group;
     link.target = func_15083E90(0x12);
     link.targetGroup = 0x12;
-    link.slot = arg1;
+    link.slot = slot;
     link.direction = D_800A5480;
     link.flags = 0;
-    spawn.unk_00 = 0x94;
-    spawn.unk_01 = 7;
-    spawn.unk_02 = 0x2203;
-    spawn.unk_04 = 0x12C;
-    spawn.unk_08 = 0;
-    spawn.unk_0C = 0;
-    spawn.unk_10 = 0xFF;
-    spawn.unk_11 = 0xFF;
-    spawn.unk_12 = 0xFF;
-    spawn.unk_13 = 0xFF;
+    spawn.texture = 0x94;
+    spawn.callbackSet = 7;
+    spawn.modes = 0x2203;
+    spawn.timer = 0x12C;
+    spawn.frame = 0;
+    spawn.frameSpeed = 0;
+    spawn.red = 0xFF;
+    spawn.green = 0xFF;
+    spawn.blue = 0xFF;
+    spawn.colorAlpha = 0xFF;
     link.inverse = 1.0f;
-    spawn.unk_18 = 1.0f;
+    spawn.height = 1.0f;
     link.distance = 0.0f;
     spawn.unk_34 = 0.0f;
     spawn.unk_38 = 0.0f;
     spawn.unk_3C = 0.0f;
-    spawn.unk_14 = 100.0f;
-    spawn.unk_1C = D_800A5480;
+    spawn.width = 100.0f;
+    spawn.position = D_800A5480;
     spawn.unk_28 = D_800A5480;
-    spawn.unk_40 = 0x046C0008;
-    spawn.unk_44 = 0xFF;
-    spawn.unk_45 = 0xFF;
+    spawn.flags = 0x046C0008;
+    spawn.alpha = 0xFF;
+    spawn.intensity = 0xFF;
     spawn.unk_46 = 0;
     spawn.unk_47 = 7;
-    spawn.unk_48 = 0;
-    spawn.unk_4C = 0xFF;
+    spawn.visibility = 0;
+    spawn.viewMask = 0xFF;
     spawn.unk_50 = 0;
-    spawn.unk_54 = 1;
-    spawn.unk_56 = 0xFF;
-    result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, arg3);
+    spawn.fadeTime = 1;
+    spawn.fadeRate = 0xFF;
+    result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, group);
     if (result != NULL) {
         func_10022EC0(&result->link, &link, sizeof(link));
         // RULE-EXCEPTION: block, opened after the link copy so the FP stores are not sunk past it (no block or a block opened before the copy scores 509); dest is declared inside it, reached first as &result->link (dest at function scope scores 13, pair's home moves from 0x64 to 0x60)
@@ -269,19 +269,19 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 arg1, u8 arg2, s32 arg3) {
             attach.effect = result;
             part.unk_4C = 1;
             for (attach.index = 0; attach.index < 2; attach.index++) {
-                dest->parts[attach.index] = func_151A7950(&part, 0x10, arg2, arg3);
+                dest->parts[attach.index] = func_151A7950(&part, 0x10, arg2, group);
                 if (dest->parts[attach.index] != NULL) {
                     func_10022EC0(dest->parts[attach.index]->unk_60, &attach, sizeof(attach));
                 }
             }
             pair.effect = result;
             pair.value = 0.0f;
-            dest->glow = func_15149130(0x12C, -1, 0x22, -1, 0, 0x20, 8, arg2, arg3);
+            dest->glow = func_15149130(0x12C, -1, 0x22, -1, 0, 0x20, 8, arg2, group);
             if (dest->glow != NULL) {
                 func_10022EC0(&dest->glow->unk_28, &pair, sizeof(pair));
             }
-            dest->unk_28 = func_150EFEC8((u8 *)arg0, arg1, 0xFF, 0xD9, 0xA0, (s32)result, arg2, arg3);
-            dest->light = func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, arg3);
+            dest->unk_28 = func_150EFEC8((u8 *)arg0, slot, 0xFF, 0xD9, 0xA0, (s32)result, arg2, group);
+            dest->light = func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, group);
         }
     }
     return result;

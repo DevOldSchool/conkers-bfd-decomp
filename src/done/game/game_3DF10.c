@@ -22,7 +22,7 @@ typedef struct {
     u8 pad76[6];
 } Game3DF10Particle;
 void *func_10022EC0(void *, const void *, u32);
-u32 func_10024770(void);
+u32 osGetCount(void);
 void func_150E8854(void);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
@@ -31,7 +31,7 @@ void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 
 typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
 
-void func_15010A60(void) {
+void level_w2_lab_init(void) {
     static const Vec3f positions[6] = {
         { 3432.0f, 593.0f, -255.0f },
         { 3627.0f, 593.0f, 291.0f },
@@ -105,22 +105,22 @@ void func_15010A60(void) {
         motion.position = point;
         func_1510F800(0);
         particle.surface = func_1510FD20((s32) particle.position.x, (s32) particle.position.z);
-        ticks = func_10024770();
+        ticks = osGetCount();
         values[0] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
         motion.phaseX = values[0];
-        ticks = func_10024770();
+        ticks = osGetCount();
         values[1] = 2.0f * ((f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f) * 3.1415927f;
         motion.phaseZ = values[1];
-        ticks = func_10024770();
+        ticks = osGetCount();
         values[4] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
         motion.amplitudeX = values[4];
-        ticks = func_10024770();
+        ticks = osGetCount();
         values[5] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 3.8000002f + 2.0f;
         motion.amplitudeZ = values[5];
-        ticks = func_10024770();
+        ticks = osGetCount();
         values[2] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
         motion.speedX = values[2];
-        ticks = func_10024770();
+        ticks = osGetCount();
         values[3] = (f32) ((func_150ADA20() * ticks) & 0xFFFF) * 0.000015259022f * 0.11000001f + 0.05f;
         motion.speedZ = values[3];
         owner = func_15132A4C(&particle, 3, 255, 0x18, 255, 1);

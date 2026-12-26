@@ -209,7 +209,7 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
 
 void func_15034EB4(void *arg0, s32 arg1, s32 arg2) {
     f32 temp_fv0;
-    f32 (*temp_v1)[4][4];
+    f32 (*jointMatrices)[4][4];
     f32 (*temp_a2)[4][4];
     void *tmp2;
     f32 *tmp3;
@@ -218,10 +218,10 @@ void func_15034EB4(void *arg0, s32 arg1, s32 arg2) {
 
     if (D_800C3EF0 != 0) {
         tmp2 = arg0;
-        temp_v1 = ((struct127 *)arg0)->jointMatrices;
+        jointMatrices = ((struct127 *)arg0)->jointMatrices;
         tmp3 = &((struct127 *)tmp2)->xz_scale;
-        temp_a2 = &temp_v1[arg1];
-        temp_v0 = &temp_v1[arg2];
+        temp_a2 = &jointMatrices[arg1];
+        temp_v0 = &jointMatrices[arg2];
         tmp4 = &D_800C3EF0;
         temp_fv0 = *tmp3 * ((f32) *tmp4 * 0.00076296274f);
         (*temp_a2)[3][1] = (f32) ((*temp_a2)[3][1] - temp_fv0);

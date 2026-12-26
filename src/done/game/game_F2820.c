@@ -245,26 +245,26 @@ typedef struct GameF2820Joint {
 } GameF2820Joint;           // size 0x14
 
 s32 func_150C5BD4(GameF2820State *arg0) {
-    f32 (*temp_t0)[4][4];
+    f32 (*jointMatrices)[4][4];
     GameF2820Joint *temp_v0;
-    struct127 *temp_v1;
+    struct127 *actor;
 
     temp_v0 = (GameF2820Joint *)(arg0 + 1);
     if (temp_v0->actor->interaction_state == 0) {
         return 0;
     }
-    temp_v1 = temp_v0->actor;
-    if (temp_v1->unique_id != temp_v0->actorKey) {
+    actor = temp_v0->actor;
+    if (actor->unique_id != temp_v0->actorKey) {
         return 0;
     }
-    temp_t0 = temp_v1->jointMatrices;
-    if (temp_t0 == 0) {
-        arg0->prev[0] = temp_v1->x_position;
+    jointMatrices = actor->jointMatrices;
+    if (jointMatrices == 0) {
+        arg0->prev[0] = actor->x_position;
         arg0->prev[1] = temp_v0->actor->y_position;
         arg0->prev[2] = temp_v0->actor->z_position;
     } else {
         func_15143134(&temp_v0->offset.x, arg0->prev,
-                      (s32)temp_t0[temp_v0->joint]);
+                      (s32)jointMatrices[temp_v0->joint]);
     }
     return 1;
 }

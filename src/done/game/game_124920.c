@@ -20,7 +20,7 @@ void *func_10022EC0(void *, const void *, u32);
 
 void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
                    f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
-                   s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 arg19) {
+                   s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 group) {
     u8 packet[0x130];
     ModelEffect *result;
     Vec3f sourceDir;
@@ -107,7 +107,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     } else {
         *(s32 *)(packet + 0x78) = 0;
     }
-    result = func_1513264C(packet, 0, 0, 0, 0xB4, arg18, arg19);
+    result = func_1513264C(packet, 0, 0, 0, 0xB4, arg18, group);
     if (result != NULL) {
         func_10022EC0(result + 1, packet + 0x7C, 0xB4);
     }
@@ -132,7 +132,7 @@ typedef struct Game78B4State {
 } Game78B4State;
 typedef struct Game78B4Actor {
     u8 unk_0;
-    u8 field1;
+    u8 group;
     u8 unk_2[0xA];
     u8 fieldC;
     u8 unk_D[0x2B];
@@ -146,19 +146,19 @@ typedef struct Game78B4Actor {
     Game78B4State state;
 } Game78B4Actor;
 typedef struct GameF81BCPacket {
-    u8 kind, field1;
-    u16 mode;
+    u8 texture, callbackSet;
+    u16 modes;
     s16 lifetime;
     u8 pad6[2];
-    s32 field8, fieldC;
-    u8 r, g, b, a;
-    f32 field14, field18;
+    s32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    f32 width, height;
     Vec3f position, velocity;
     f32 scaleX, scaleY, scaleZ;
     u32 flags;
-    u8 alpha, field45, field46, field47;
-    s32 field48;
-    u8 field4C, pad4D[3];
+    u8 alpha, intensity, field46, field47;
+    s32 visibility;
+    u8 viewMask, pad4D[3];
     s32 field50, field54;
 } GameF81BCPacket;
 typedef struct GameF81BCMotion {
@@ -209,9 +209,9 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
                       1, 0, !(state->flags & 4), state->kind, 0, 0);
         if (hit.type >= 2) {
             func_151D4DAC(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->target,
-                          arg0->fieldC, arg0->field1);
+                          arg0->fieldC, arg0->group);
             if (state->flags & 1) {
-                func_150F7F8C(&hit.hit, arg0->fieldC, arg0->field1);
+                func_150F7F8C(&hit.hit, arg0->fieldC, arg0->group);
             }
             alive = 0;
         }
@@ -224,7 +224,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
         if (state->timer <= 0.0f) {
             alive = 0;
             if (state->flags & 1) {
-                func_150F7F8C(&arg0->position, arg0->fieldC, arg0->field1);
+                func_150F7F8C(&arg0->position, arg0->fieldC, arg0->group);
             }
         }
     }
@@ -241,29 +241,29 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
             motion.second = state->second;
             motion.offset = 8.318001f;
             motion.scale = 8.318001f;
-            packet.kind = 0x7A;
-            packet.field1 = 0;
-            packet.mode = 0x4404;
+            packet.texture = 0x7A;
+            packet.callbackSet = 0;
+            packet.modes = 0x4404;
             packet.lifetime = 0xA;
-            packet.field8 = 0;
-            packet.fieldC = 0;
-            packet.r = 0xFF;
-            packet.g = 0xFF;
-            packet.b = 0xFF;
-            packet.a = 0xFF;
-            packet.field14 = 0.0f;
-            packet.field18 = 0.0f;
+            packet.frame = 0;
+            packet.frameSpeed = 0;
+            packet.red = 0xFF;
+            packet.green = 0xFF;
+            packet.blue = 0xFF;
+            packet.colorAlpha = 0xFF;
+            packet.width = 0.0f;
+            packet.height = 0.0f;
             motion.amplitude = 0.467f;
             packet.velocity = D_800A5480;
             packet.scaleX = 1.0f;
             packet.scaleY = 1.0f;
             packet.scaleZ = 1.0f;
             packet.flags = 0xCC0008;
-            packet.field45 = 0xFF;
+            packet.intensity = 0xFF;
             packet.field46 = 0;
             packet.field47 = 6;
-            packet.field48 = 0;
-            packet.field4C = 0xFF;
+            packet.visibility = 0;
+            packet.viewMask = 0xFF;
             packet.field50 = 0;
             do {
                 GameF81BCSpawned *result;
@@ -273,7 +273,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
                 packet.position = state->position;
                 packet.alpha = motion.phase * 6.4814816f;
                 result = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
-                                       arg0->fieldC, arg0->field1);
+                                       arg0->fieldC, arg0->group);
                 if (result != NULL) {
                     func_10022EC0(&result->motion, &motion, sizeof(motion));
                 }
@@ -315,20 +315,20 @@ void func_150F7F58(s32 arg0, s16 arg1) {
 f32 func_150ADA68(void);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 
-void func_150F7F8C(void *arg0, u8 arg1, s32 arg2) {
+void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
     f32 temp_fa0;
     f32 sp28;
 
     sp28 = func_150ADA68();
     temp_fa0 = func_150ADA68() * 70.0f;
     func_151541B8(arg0, sp28 * 3.0f + 9.0f, 0.511905f,
-                  temp_fa0 + 70.0f, 0.0f, arg1, arg2);
-    func_151D3F14(arg0, arg1, arg2);
+                  temp_fa0 + 70.0f, 0.0f, arg1, group);
+    func_151D3F14(arg0, arg1, group);
 }
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 group) {
     u8 packet[0x90];
     ModelEffect *result;
 
@@ -375,7 +375,7 @@ void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     *(s16 *)(packet + 0x72) = 1;
     *(s16 *)(packet + 0x74) = 0xFF;
     *(s32 *)(packet + 0x78) = 0;
-    result = func_1513264C(packet, 3, 0xFF, 0, 0xB4, arg2, arg3);
+    result = func_1513264C(packet, 3, 0xFF, 0, 0xB4, arg2, group);
     if (result != 0) {
         func_10022EC0(result + 1, packet + 0x7C, 0x14);
     }
@@ -387,7 +387,7 @@ typedef struct GameF81BCTrail {
 } GameF81BCTrail;
 typedef struct GameF81BCOwner {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D[0x13];
@@ -438,31 +438,31 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
 
                 interval = state->remaining / count;
                 func_15146078(&delta, &motion.first, &motion.second);
-                packet.kind = 0x7A;
-                packet.field1 = 0;
-                packet.mode = 0x4404;
+                packet.texture = 0x7A;
+                packet.callbackSet = 0;
+                packet.modes = 0x4404;
                 packet.lifetime = 0xA;
-                packet.field8 = 0;
-                packet.fieldC = 0;
-                packet.r = 0xFF;
-                packet.g = 0xFF;
-                packet.b = 0xFF;
-                packet.a = 0xFF;
+                packet.frame = 0;
+                packet.frameSpeed = 0;
+                packet.red = 0xFF;
+                packet.green = 0xFF;
+                packet.blue = 0xFF;
+                packet.colorAlpha = 0xFF;
                 motion.amplitude = 0.46300003f;
                 motion.offset = 8.241f;
-                packet.field18 = 0.0f;
-                packet.field14 = 0.0f;
+                packet.height = 0.0f;
+                packet.width = 0.0f;
                 motion.scale = 3.889f;
                 packet.velocity = D_800A5480;
                 packet.scaleX = 1.0f;
                 packet.scaleY = 1.0f;
                 packet.scaleZ = 1.0f;
                 packet.flags = 0xCC0008;
-                packet.field45 = 0xFF;
+                packet.intensity = 0xFF;
                 packet.field46 = 0;
                 packet.field47 = 6;
-                packet.field48 = 0;
-                packet.field4C = 0xFF;
+                packet.visibility = 0;
+                packet.viewMask = 0xFF;
                 packet.field50 = 0;
                 do {
                     GameF81BCSpawned *spawned;
@@ -471,7 +471,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                     motion.phase = 27.0f - state->remaining;
                     packet.position = state->position;
                     packet.alpha = motion.phase * 6.4814816f;
-                    spawned = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C, arg0->unk_C, arg0->unk_1);
+                    spawned = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C, arg0->unk_C, arg0->group);
                     if (spawned != NULL) {
                         func_10022EC0(&spawned->motion, &motion, sizeof(motion));
                     }

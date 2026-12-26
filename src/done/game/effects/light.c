@@ -36,17 +36,17 @@ PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_15163CF8(LightSwing *, LightEffect *);
 
-LightEffect *func_151602C0(LightSettings *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
-                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
+LightEffect *func_151602C0(LightSettings *arg0, s32 *arg1, s32 range, s32 arg3, s32 arg4,
+                  s32 arg5, s32 objectMask, s32 disabled, s32 arg8, s32 arg9, s32 group) {
     LightEffect *result;
     PointLight *allocated;
 
     result = 0;
-    allocated = func_1515D5F8(arg1[0], arg1[1], arg1[2], arg2, arg3, arg4,
-                              arg5, (u8)arg6, (u8)arg7, 0);
+    allocated = func_1515D5F8(arg1[0], arg1[1], arg1[2], range, arg3, arg4,
+                              arg5, (u8)objectMask, (u8)disabled, 0);
     if (allocated != 0) {
         result = func_1516037C(arg0, allocated,
-                               arg8, (u8)arg9, arg10);
+                               arg8, (u8)arg9, group);
         if (result != 0) {
             result->settings.flags |= 2;
         } else {
@@ -55,17 +55,17 @@ LightEffect *func_151602C0(LightSettings *arg0, s32 *arg1, s32 arg2, s32 arg3, s
     }
     return result;
 }
-LightEffect *func_1516037C(LightSettings *arg0, PointLight *arg1, s32 arg2, u8 arg3, s32 arg4) {
+LightEffect *func_1516037C(LightSettings *arg0, PointLight *light, s32 arg2, u8 arg3, s32 group) {
     LightEffect *temp_v0;
     LightEffect *sp24;
 
-    temp_v0 = func_15167A68(0x35, arg4, arg2 + sizeof(LightEffect), 1, arg3, 1);
+    temp_v0 = func_15167A68(0x35, group, arg2 + sizeof(LightEffect), 1, arg3, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     sp24 = temp_v0;
     func_10022EC0(&temp_v0->settings, arg0, sizeof(LightSettings));
-    sp24->light = arg1;
+    sp24->light = light;
     return sp24;
 }
 typedef s32 (*LightCallback)(LightEffect *);
@@ -306,7 +306,7 @@ typedef struct LightJoint {
     u8 eventCallback;       // row of D_8008B374 with callbackSet 0x10
 } LightJoint;
 
-LightEffect *func_15160A58(struct127 *arg0, u8 arg1, const void *arg2, u8 arg3, s16 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
+LightEffect *func_15160A58(struct127 *actor, u8 joint, const void *arg2, u8 flags, s16 timer, s32 range, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
     LightEffect *v0;
     struct {
         s32 position[3];
@@ -314,25 +314,25 @@ LightEffect *func_15160A58(struct127 *arg0, u8 arg1, const void *arg2, u8 arg3, 
         LightSettings settings;
     } s;
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return 0;
     }
 
-    s.settings.flags = arg3;
+    s.settings.flags = flags;
     s.settings.updateCallback = 5;
-    s.settings.timer = arg4;
+    s.settings.timer = timer;
     s.settings.callbackSet = 0x10;
 
-    s.payload.actor = arg0;
-    s.payload.uniqueId = arg0->unique_id;
-    s.payload.joint = arg1;
+    s.payload.actor = actor;
+    s.payload.uniqueId = actor->unique_id;
+    s.payload.joint = joint;
     s.payload.offset = *(const Vec3f *) arg2;
     s.position[0] = 0;
     s.position[1] = 0;
     s.position[2] = 0;
     s.payload.updateCallback = argB;
     s.payload.eventCallback = argD;
-    v0 = func_151602C0(&s.settings, s.position, arg5, arg6, arg7, arg8, 0xFF, 0, argC + sizeof(s.payload), argE, argF);
+    v0 = func_151602C0(&s.settings, s.position, range, arg6, arg7, arg8, 0xFF, 0, argC + sizeof(s.payload), argE, argF);
     if (v0 != 0) {
         func_10022EC0(v0 + 1, &s.payload, sizeof(s.payload));
     }
@@ -392,35 +392,35 @@ typedef struct LightRay {
 } LightRay;
 
 
-LightEffect *func_15160CDC(struct127 *arg0, u8 arg1, void *arg2, void *arg3, f32 arg4,
-                  u8 arg5, s16 arg6, s32 arg7, s32 arg8, s32 arg9,
-                  s32 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14,
-                  s32 arg15) {
+LightEffect *func_15160CDC(struct127 *actor, u8 joint, void *arg2, void *arg3, f32 rangeScale,
+                  u8 flags, s16 timer, s32 range, s32 arg8, s32 arg9,
+                  s32 arg10, u8 arg11, u8 eventCallback, u8 arg13, u8 arg14,
+                  s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     LightRay payload;
     s32 position[3];
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return 0;
     }
-    descriptor.flags = arg5;
+    descriptor.flags = flags;
     descriptor.updateCallback = 6;
-    descriptor.timer = arg6;
+    descriptor.timer = timer;
     descriptor.callbackSet = 0x11;
-    payload.actor = arg0;
-    payload.uniqueId = arg0->unique_id;
-    payload.joint = arg1;
+    payload.actor = actor;
+    payload.uniqueId = actor->unique_id;
+    payload.joint = joint;
     payload.start = *(Vec3i *)arg2;
     payload.end = *(Vec3i *)arg3;
-    payload.rangeScale = arg4;
+    payload.rangeScale = rangeScale;
     payload.flags = (arg11 ? 1 : 0) | (arg13 ? 2 : 0);
-    payload.eventCallback = arg12;
+    payload.eventCallback = eventCallback;
     position[0] = 0;
     position[1] = 0;
     position[2] = 0;
-    result = func_151602C0(&descriptor, position, arg7, arg8, arg9,
-                           arg10, 0xFF, 0, sizeof(payload), arg14, arg15);
+    result = func_151602C0(&descriptor, position, range, arg8, arg9,
+                           arg10, 0xFF, 0, sizeof(payload), arg14, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, sizeof(payload));
     }
@@ -538,7 +538,7 @@ s32 func_15161238(LightEntry *arg0, LightEntry *arg1) {
     return 1;
 }
 
-LightEffect *func_1516127C(PointLight *arg0, u8 arg1, s32 arg2) {
+LightEffect *func_1516127C(PointLight *light, u8 arg1, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[4];
@@ -551,13 +551,13 @@ LightEffect *func_1516127C(PointLight *arg0, u8 arg1, s32 arg2) {
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 5;
     values[3] = 0.1021f;
-    result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
+    result = func_1516037C(&descriptor, light, 0x10, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x10);
     }
     return result;
 }
-LightEffect *func_15161334(PointLight *arg0, u8 arg1, s32 arg2) {
+LightEffect *func_15161334(PointLight *light, u8 arg1, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[8];
@@ -574,13 +574,13 @@ LightEffect *func_15161334(PointLight *arg0, u8 arg1, s32 arg2) {
     values[5] = 10.0f;
     values[6] = 0.2489f;
     values[7] = 127.0f;
-    result = func_1516037C(&descriptor, arg0, 0x20, arg1, arg2);
+    result = func_1516037C(&descriptor, light, 0x20, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x20);
     }
     return result;
 }
-LightEffect *func_15161408(PointLight *arg0, u8 arg1, s32 arg2) {
+LightEffect *func_15161408(PointLight *light, u8 arg1, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     void *sp20;
@@ -590,13 +590,13 @@ LightEffect *func_15161408(PointLight *arg0, u8 arg1, s32 arg2) {
     descriptor.updateCallback = 3;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 8;
-    result = func_1516037C(&descriptor, arg0, 4, arg1, arg2);
+    result = func_1516037C(&descriptor, light, 4, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, &sp20, 4);
     }
     return result;
 }
-LightEffect *func_15161494(PointLight *arg0, u8 arg1, s32 arg2) {
+LightEffect *func_15161494(PointLight *light, u8 arg1, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[4];
@@ -609,13 +609,13 @@ LightEffect *func_15161494(PointLight *arg0, u8 arg1, s32 arg2) {
     values[1] = 100.0f;
     values[2] = 0.0f;
     values[3] = 0.08f;
-    result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
+    result = func_1516037C(&descriptor, light, 0x10, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x10);
     }
     return result;
 }
-LightEffect *func_15161540(PointLight *arg0, u8 arg1, s32 arg2) {
+LightEffect *func_15161540(PointLight *light, u8 arg1, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[4];
@@ -628,15 +628,15 @@ LightEffect *func_15161540(PointLight *arg0, u8 arg1, s32 arg2) {
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 5;
     values[3] = 0.0766f;
-    result = func_1516037C(&descriptor, arg0, 0x10, arg1, arg2);
+    result = func_1516037C(&descriptor, light, 0x10, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x10);
     }
     return result;
 }
 
-LightEffect *func_151615F8(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
-                    s32 arg5) {
+LightEffect *func_151615F8(PointLight *light, u8 arg1, u8 arg2, u8 callbackSet, u8 arg4,
+                    s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     struct {
@@ -662,12 +662,12 @@ LightEffect *func_151615F8(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     payload.selector = arg1;
     descriptor.updateCallback = 4;
     descriptor.timer = 0x12C;
-    descriptor.callbackSet = arg3;
+    descriptor.callbackSet = callbackSet;
     payload.value1 = value;
     payload.value2 = 0.0f;
     payload.value3 = 0.0f;
     payload.value0 = value;
-    result = func_1516037C(&descriptor, arg0, 0x14, arg4, arg5);
+    result = func_1516037C(&descriptor, light, 0x14, arg4, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 0x14);
     }
@@ -734,7 +734,7 @@ void func_151618BC(u16 arg0, s16 arg1, u8 arg2, s32 arg3,
                    (s32)arg4->z, arg5, arg6);
 }
 
-LightEffect *func_151619A0(s32 arg0, s16 arg1, u8 arg2, s32 arg3) {
+LightEffect *func_151619A0(s32 arg0, s16 timer, u8 arg2, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     s32 payload;
@@ -743,13 +743,13 @@ LightEffect *func_151619A0(s32 arg0, s16 arg1, u8 arg2, s32 arg3) {
     payload = arg0;
     descriptor.flags = 3;
     descriptor.updateCallback = 9;
-    descriptor.timer = arg1;
+    descriptor.timer = timer;
     descriptor.callbackSet = 0x14;
     position[0] = 0;
     position[1] = 0;
     position[2] = 0;
     result = func_151602C0(&descriptor, position, 0xFF, 0xFF, 0xFF, 0xFF,
-                           0xFF, 0, 4, arg2, arg3);
+                           0xFF, 0, 4, arg2, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 4);
     }
@@ -788,28 +788,28 @@ s32 func_15161A68(LightEffect *arg0) {
     }
     return 1;
 }
-LightEffect *func_15161E24(struct127 *arg0, u8 arg1, u8 arg2, s16 arg3,
-                 s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
+LightEffect *func_15161E24(struct127 *actor, u8 eventCallback, u8 flags, s16 timer,
+                 s32 range, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     LightOwner payload;
     s32 position[3];
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return 0;
     }
-    descriptor.flags = (u8)arg2;
+    descriptor.flags = (u8)flags;
     descriptor.updateCallback = 0xA;
-    descriptor.timer = (s16)arg3;
+    descriptor.timer = (s16)timer;
     descriptor.callbackSet = 0x15;
-    payload.actor = arg0;
-    payload.uniqueId = arg0->unique_id;
-    payload.unk_05 = (u8)arg1;
-    position[0] = (s32)arg0->x_position;
-    position[1] = (s32)arg0->y_position;
-    position[2] = (s32)arg0->z_position;
-    result = func_151602C0(&descriptor, position, arg4, arg5, arg6, arg7,
-                          0xFF, 0, 8, (u8)arg8, arg9);
+    payload.actor = actor;
+    payload.uniqueId = actor->unique_id;
+    payload.eventCallback = (u8)eventCallback;
+    position[0] = (s32)actor->x_position;
+    position[1] = (s32)actor->y_position;
+    position[2] = (s32)actor->z_position;
+    result = func_151602C0(&descriptor, position, range, arg5, arg6, arg7,
+                          0xFF, 0, 8, (u8)arg8, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 8);
     }
@@ -842,13 +842,13 @@ void func_15161F4C(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
             link->uniqueId = event->unk_08;
         }
     }
-    callback = D_8008B358[((LightOwner *)(arg0 + 1))->unk_05];
+    callback = D_8008B358[((LightOwner *)(arg0 + 1))->eventCallback];
     if (callback != 0) {
         callback(arg0, arg1, arg2);
     }
 }
 
-LightEffect *func_15162034(PointLight *arg0, u8 arg1, s32 arg2) {
+LightEffect *func_15162034(PointLight *light, u8 arg1, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[8];
@@ -865,7 +865,7 @@ LightEffect *func_15162034(PointLight *arg0, u8 arg1, s32 arg2) {
     values[5] = 10.0f;
     values[6] = 0.2489f;
     values[7] = 127.0f;
-    result = func_1516037C(&descriptor, arg0, 0x20, arg1, arg2);
+    result = func_1516037C(&descriptor, light, 0x20, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x20);
     }
@@ -908,8 +908,8 @@ void func_151621B8(TimedEffect *arg0) {
     v1->unk18 = func_15144B68(v1->unk18);
 }
 
-LightEffect *func_151623F4(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4,
-                    s16 arg5, u8 arg6, s32 arg7) {
+LightEffect *func_151623F4(PointLight *light, u8 arg1, u8 callbackSet, u8 flags, s8 updateCallback,
+                    s16 timer, u8 arg6, s32 group) {
     typedef struct { f32 x; f32 y; f32 z; } Triple;
     struct { Triple first; Triple second; f32 zero; f32 scale; } values;
     LightSettings descriptor;
@@ -922,11 +922,11 @@ LightEffect *func_151623F4(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s8 arg4,
     values.second = ((const Triple *)D_800A6730)[arg1];
     values.zero = 0.0f;
     values.scale = D_800A6754[arg1];
-    descriptor.flags = arg3;
-    descriptor.updateCallback = arg4;
-    descriptor.timer = arg5;
-    descriptor.callbackSet = arg2;
-    result = func_1516037C(&descriptor, arg0, 0x20, arg6, arg7);
+    descriptor.flags = flags;
+    descriptor.updateCallback = updateCallback;
+    descriptor.timer = timer;
+    descriptor.callbackSet = callbackSet;
+    result = func_1516037C(&descriptor, light, 0x20, arg6, group);
     if (result != 0) {
         func_10022EC0(result + 1, &values, 0x20);
     }
@@ -947,8 +947,8 @@ s32 func_15162510(LightEffect *arg0) {
     return 1;
 }
 
-LightEffect *func_15162740(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
-                    s8 arg5, u8 arg6, s32 arg7) {
+LightEffect *func_15162740(PointLight *light, u8 arg1, u8 callbackSet, u8 flags, s16 timer,
+                    s8 updateCallback, u8 arg6, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[8];
@@ -964,12 +964,12 @@ LightEffect *func_15162740(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4
     values[5] = 10.0f;
     values[6] = 0.2489f;
     values[7] = 127.0f;
-    descriptor.flags = arg3;
-    descriptor.updateCallback = arg5;
-    descriptor.timer = arg4;
-    descriptor.callbackSet = arg2;
-    result = func_1516037C(&descriptor, arg0, 0x20, arg6,
-                           arg7);
+    descriptor.flags = flags;
+    descriptor.updateCallback = updateCallback;
+    descriptor.timer = timer;
+    descriptor.callbackSet = callbackSet;
+    result = func_1516037C(&descriptor, light, 0x20, arg6,
+                           group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x20);
     }
@@ -977,8 +977,8 @@ LightEffect *func_15162740(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4
 }
 
 LightEffect *func_1516284C(LightSettings *arg0, s32 *arg1, s32 arg2, s32 arg3, s32 arg4,
-                   u8 arg5, u8 arg6, s32 arg7, u8 arg8, u8 arg9,
-                   s32 arg10) {
+                   u8 objectMask, u8 disabled, s32 arg7, u8 arg8, u8 arg9,
+                   s32 group) {
     LightEffect *result;
     f32 values[8];
 
@@ -994,8 +994,8 @@ LightEffect *func_1516284C(LightSettings *arg0, s32 *arg1, s32 arg2, s32 arg3, s
     values[6] = 0.2489f;
     values[7] = 127.0f;
     result = func_151602C0(arg0, arg1, 0, arg2, arg3, arg4,
-                            (s32)arg5, (s32)arg6, arg7 + 0x20,
-                            (s32)arg9, arg10);
+                            (s32)objectMask, (s32)disabled, arg7 + 0x20,
+                            (s32)arg9, group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x20);
     }
@@ -1015,9 +1015,9 @@ typedef struct LightObjectSequence {
     u8 objectId;
 } LightObjectSequence;
 
-LightEffect *func_1516295C(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4,
-                   s8 arg5, s8 arg6, s8 arg7, s8 arg8, s8 arg9,
-                   s32 arg10, u8 arg11, s32 arg12) {
+LightEffect *func_1516295C(PointLight *light, u8 arg1, u8 callbackSet, u8 flags, s16 timer,
+                   s8 updateCallback, s8 arg6, s8 arg7, s8 arg8, s8 arg9,
+                   s32 arg10, u8 arg11, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     Light6295CPayload payload;
@@ -1049,12 +1049,12 @@ LightEffect *func_1516295C(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4
     } else {
         payload.phase = 4;
     }
-    descriptor.flags = arg3;
-    descriptor.updateCallback = arg5;
-    descriptor.timer = arg4;
-    descriptor.callbackSet = arg2;
+    descriptor.flags = flags;
+    descriptor.updateCallback = updateCallback;
+    descriptor.timer = timer;
+    descriptor.callbackSet = callbackSet;
     payload.values[8] = 1.0f / D_800A68D0[arg1];
-    result = func_1516037C(&descriptor, arg0, arg10 + 0x30, arg11, arg12);
+    result = func_1516037C(&descriptor, light, arg10 + 0x30, arg11, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 0x30);
     }
@@ -1127,7 +1127,7 @@ void func_15162F50(LightEffect *arg0) {
 }
 
 typedef struct Light62FACPayload {
-    f32 field_0;
+    f32 range;
     f32 field_4;
     f32 field_8;
     f32 field_C;
@@ -1142,8 +1142,8 @@ typedef struct Light62FACPayload {
     f32 field_30;
 } Light62FACPayload;
 
-LightEffect *func_15162FAC(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3,
-                    s16 arg4, s8 arg5, u8 arg6, s32 arg7) {
+LightEffect *func_15162FAC(PointLight *light, u8 arg1, u8 callbackSet, u8 flags,
+                    s16 timer, s8 updateCallback, u8 arg6, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     Light62FACPayload payload;
@@ -1151,7 +1151,7 @@ LightEffect *func_15162FAC(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3,
     if (arg1 >= 3) {
         return 0;
     }
-    payload.field_0 = 0.0f;
+    payload.range = 0.0f;
     payload.field_4 = D_800A68F8[arg1];
     payload.field_8 = 0.0f;
     payload.field_C = D_800A6904[arg1];
@@ -1164,12 +1164,12 @@ LightEffect *func_15162FAC(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3,
     payload.field_28 = D_800A6940[arg1];
     payload.field_2C = D_800A694C[arg1];
     payload.field_30 = D_800A6958[arg1];
-    descriptor.flags = arg3;
-    descriptor.updateCallback = arg5;
-    descriptor.timer = arg4;
-    descriptor.callbackSet = arg2;
-    result = func_1516037C(&descriptor, arg0, 0x34,
-                           arg6, arg7);
+    descriptor.flags = flags;
+    descriptor.updateCallback = updateCallback;
+    descriptor.timer = timer;
+    descriptor.callbackSet = callbackSet;
+    result = func_1516037C(&descriptor, light, 0x34,
+                           arg6, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 0x34);
     }
@@ -1190,18 +1190,18 @@ s32 func_151630F4(LightEffect *arg0) {
     if (light->disabled == 1) {
         return 1;
     }
-    light->range = (u32)state->field_0;
+    light->range = (u32)state->range;
     {
         s32 ticks;
 
         for (ticks = D_800BE9E4; ticks != 0; ticks--) {
-            state->field_0 -= state->field_0 * state->field_4;
+            state->range -= state->range * state->field_4;
         }
     }
     if (state->field_14 > 0) {
         state->field_20 -= D_800BE9A4;
         if (state->field_20 < 0.0f) {
-            state->field_0 = func_150ADA68() * state->field_30 + state->field_2C;
+            state->range = func_150ADA68() * state->field_30 + state->field_2C;
             state->field_20 = func_150ADA68() * state->field_28 + state->field_24;
             {
                 // RULE-EXCEPTION: compiler-deleted, the dead initialiser makes volume take $a2 and pitch $a3 (0x1516335C/0x15163358); without it the two swap (score 30)
@@ -1236,9 +1236,9 @@ typedef struct LightTarget {
     u8 eventCallback;       // row of D_8008B370 with callbackSet 0x1F
 } LightTarget;
 
-LightEffect *func_15163414(LightSettings *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 arg4,
-                  u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10,
-                  u8 arg11, s32 arg12, u8 arg13, s32 arg14) {
+LightEffect *func_15163414(LightSettings *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s8 updateCallback,
+                  u8 eventCallback, u8 range, u8 arg7, u8 arg8, u8 arg9, u8 objectMask,
+                  u8 disabled, s32 arg12, u8 arg13, s32 group) {
     LightEffect *result;
     LightTarget payload;
     s32 position[3];
@@ -1246,14 +1246,14 @@ LightEffect *func_15163414(LightSettings *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     payload.x = arg1;
     payload.y = arg2;
     payload.z = arg3;
-    payload.updateCallback = arg4;
-    payload.eventCallback = arg5;
+    payload.updateCallback = updateCallback;
+    payload.eventCallback = eventCallback;
     position[0] = (s32)*arg1;
     position[1] = (s32)*arg2;
     position[2] = (s32)*arg3;
-    result = func_151602C0(arg0, position, (s32)arg6, (s32)arg7,
-                            (s32)arg8, (s32)arg9, (s32)arg10, (s32)arg11,
-                            arg12 + sizeof(payload), (s32)arg13, arg14);
+    result = func_151602C0(arg0, position, (s32)range, (s32)arg7,
+                            (s32)arg8, (s32)arg9, (s32)objectMask, (s32)disabled,
+                            arg12 + sizeof(payload), (s32)arg13, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, sizeof(payload));
     }
@@ -1284,8 +1284,8 @@ void func_151635A8(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-LightEffect *func_15163604(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4,
-                    s32 arg5, u8 arg6, s32 arg7) {
+LightEffect *func_15163604(PointLight *light, u8 arg1, u8 callbackSet, s16 timer, u8 flags,
+                    s32 arg5, u8 arg6, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
     f32 values[4];
@@ -1300,11 +1300,11 @@ LightEffect *func_15163604(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4
     values[1] = D_800A699C[arg1];
     values[2] = func_150ADA68() * 6.2831855f;
     values[3] = D_800A69D4[arg1];
-    descriptor.flags = arg4;
+    descriptor.flags = flags;
     descriptor.updateCallback = 1;
-    descriptor.timer = arg3;
-    descriptor.callbackSet = arg2;
-    result = func_1516037C(&descriptor, arg0, 0x10, arg6, arg7);
+    descriptor.timer = timer;
+    descriptor.callbackSet = callbackSet;
+    result = func_1516037C(&descriptor, light, 0x10, arg6, group);
     if (result != 0) {
         func_10022EC0(result + 1, values, 0x10);
     }
@@ -1328,24 +1328,24 @@ s32 func_15163704(LightEffect *arg0) {
     }
     return 1;
 }
-void func_1516381C(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_1516381C(PointLight *light, u8 callbackSet, u8 arg2, s32 group) {
     LightSettings sp20;
 
     sp20.flags = 0;
     sp20.updateCallback = -1;
     sp20.timer = 0x12C;
-    sp20.callbackSet = arg1;
-    func_1516037C(&sp20, arg0, 0, arg2, arg3);
+    sp20.callbackSet = callbackSet;
+    func_1516037C(&sp20, light, 0, arg2, group);
 }
-LightEffect *func_1516387C(PointLight *arg0, u8 arg1, s8 arg2, s16 arg3, u8 arg4,
-                    s32 arg5, u8 arg6, s32 arg7) {
+LightEffect *func_1516387C(PointLight *light, u8 flags, s8 updateCallback, s16 timer, u8 callbackSet,
+                    s32 arg5, u8 arg6, s32 group) {
     LightSettings sp20;
 
-    sp20.flags = arg1;
-    sp20.updateCallback = arg2;
-    sp20.timer = arg3;
-    sp20.callbackSet = arg4;
-    return func_1516037C(&sp20, arg0, arg5, arg6, arg7);
+    sp20.flags = flags;
+    sp20.updateCallback = updateCallback;
+    sp20.timer = timer;
+    sp20.callbackSet = callbackSet;
+    return func_1516037C(&sp20, light, arg5, arg6, group);
 }
 void func_15187FC0(s32, s32 *);
 void func_15188010(s32, f32 *);
@@ -1387,14 +1387,14 @@ void func_15163A18(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-LightEffect *func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
+LightEffect *func_15163A60(u8 objectId, u8 arg1, s32 group) {
     LightEffect *sp64;
     LightSettings sp5C;
     f32 values[4];
     PlacedObject *sp48;
     s32 position[3];
 
-    sp48 = func_151149AC(arg0);
+    sp48 = func_151149AC(objectId);
     if (sp48 == 0) {
         return 0;
     }
@@ -1409,7 +1409,7 @@ LightEffect *func_15163A60(u8 arg0, u8 arg1, s32 arg2) {
     sp5C.updateCallback = 0x11;
     sp5C.timer = 0x12C;
     sp5C.callbackSet = 5;
-    sp64 = func_151602C0(&sp5C, position, (s32)D_800A6964[6], 0, 0xFF, 0, 0xFF, 0, 0x14, arg1, arg2);
+    sp64 = func_151602C0(&sp5C, position, (s32)D_800A6964[6], 0, 0xFF, 0, 0xFF, 0, 0x14, arg1, group);
     if (sp64 != 0) {
         func_10022EC0(sp64 + 1, values, 0x10);
         func_10022EC0((LightSwing *)(sp64 + 1) + 1, (void *)&sp48, 4);
@@ -1431,7 +1431,7 @@ s32 func_15163B98(LightEffect *arg0) {
     return 1;
 }
 
-LightEffect *func_15163BE8(struct127 *arg0, u8 arg1, s32 arg2) {
+LightEffect *func_15163BE8(struct127 *actor, u8 arg1, s32 arg2) {
     LightEffect *var_v1;
     f32 values[4];
 
@@ -1439,7 +1439,7 @@ LightEffect *func_15163BE8(struct127 *arg0, u8 arg1, s32 arg2) {
     values[1] = D_800A699C[6];
     values[2] = func_150ADA68() * 6.2831855f;
     values[3] = D_800A69D4[6];
-    var_v1 = func_15160A58(arg0, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
+    var_v1 = func_15160A58(actor, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
     if (var_v1 != 0) {
         func_10022EC0((LightJoint *)(var_v1 + 1) + 1, values, 0x10);
     }
@@ -1480,26 +1480,26 @@ void func_15163DEC(LightEffect *arg0, LightFlicker *arg1) {
                 (state->high - state->middle) + state->middle;
         }
     }
-    state->value += (state->target - state->value) * state->weight;
+    state->range += (state->target - state->range) * state->weight;
     arg0->light->range =
-        (s8)(u32)state->value;
+        (s8)(u32)state->range;
 }
 s32 func_15163F50(LightEffect *arg0, LightOwner *arg1) {
-    struct127 *temp_v1;
+    struct127 *actor;
 
-    temp_v1 = arg1->actor;
-    if (temp_v1->interaction_state == 0) {
+    actor = arg1->actor;
+    if (actor->interaction_state == 0) {
         return 0;
     }
-    if (temp_v1->id == 0xFF) {
+    if (actor->id == 0xFF) {
         return 0;
     }
-    if (temp_v1->unique_id != arg1->uniqueId) {
+    if (actor->unique_id != arg1->uniqueId) {
         return 0;
     }
-    arg0->light->position[0] = (s16) temp_v1->x_position;
-    arg0->light->position[1] = (s16) temp_v1->y_position;
-    arg0->light->position[2] = (s16) temp_v1->z_position;
+    arg0->light->position[0] = (s16) actor->x_position;
+    arg0->light->position[1] = (s16) actor->y_position;
+    arg0->light->position[2] = (s16) actor->z_position;
     return 1;
 }
 
@@ -1511,9 +1511,9 @@ void func_15163FEC(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_t6 = arg2;
     temp_v0 = (LightOwner *)(arg0 + 1);
     if (temp_t6 == 0) {
-        struct127 *temp_v1 = arg1->subject.actor;
+        struct127 *actor = arg1->subject.actor;
 
-        if ((temp_v1 == temp_v0->actor) ||
+        if ((actor == temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->uniqueId)) {
             func_1516972C(arg0);
         }
@@ -1564,9 +1564,9 @@ void func_15164134(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_t6 = arg2;
     temp_v0 = (LightOwner *)(arg0 + 1);
     if (temp_t6 == 0) {
-        struct127 *temp_v1 = arg1->subject.actor;
+        struct127 *actor = arg1->subject.actor;
 
-        if ((temp_v1 == temp_v0->actor) ||
+        if ((actor == temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->uniqueId)) {
             func_1516972C(arg0);
         }
@@ -1589,7 +1589,7 @@ void func_15164134(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 /* Payload of update row 20: the range fades away. */
 typedef struct LightFade {
-    f32 value;
+    f32 range;
     u8 selector;            // event 0x33 with this number lights it again
     u8 unk_05[3];
 } LightFade;
@@ -1601,18 +1601,18 @@ typedef struct LightFadeEvent {
     u8 color[3];
 } LightFadeEvent;
 
-LightEffect *func_15164208(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
+LightEffect *func_15164208(PointLight *light, u8 arg1, u8 arg2, s32 group) {
     LightEffect *result;
     LightSettings sp2C;
     LightFade payload;
 
-    payload.value = 0.0f;
+    payload.range = 0.0f;
     payload.selector = arg1;
     sp2C.flags = 0;
     sp2C.updateCallback = 0x14;
     sp2C.timer = 0x12C;
     sp2C.callbackSet = 0x27;
-    result = func_1516037C(&sp2C, arg0, 8, arg2, arg3);
+    result = func_1516037C(&sp2C, light, 8, arg2, group);
     if (result != 0) {
         func_10022EC0(result + 1, &payload, 8);
     }
@@ -1622,9 +1622,9 @@ LightEffect *func_15164208(PointLight *arg0, u8 arg1, u8 arg2, s32 arg3) {
 s32 func_1516429C(LightEffect *arg0) {
     f32 value;
 
-    arg0->light->range = (s8)(u32)((LightFade *)(arg0 + 1))->value;
-    value = ((LightFade *)(arg0 + 1))->value;
-    ((LightFade *)(arg0 + 1))->value = value - (value * 0.70000005f);
+    arg0->light->range = (s8)(u32)((LightFade *)(arg0 + 1))->range;
+    value = ((LightFade *)(arg0 + 1))->range;
+    ((LightFade *)(arg0 + 1))->range = value - (value * 0.70000005f);
     return 1;
 }
 void func_1516434C(LightEffect *arg0, LightFadeEvent *arg1, u8 arg2) {
@@ -1633,7 +1633,7 @@ void func_1516434C(LightEffect *arg0, LightFadeEvent *arg1, u8 arg2) {
     temp_v0 = (LightFade *)(arg0 + 1);
     if ((arg2 == 0x33) &&
         (temp_v0->selector == arg1->selector)) {
-        temp_v0->value = arg1->value;
+        temp_v0->range = arg1->value;
         arg0->light->color[0] = arg1->color[0];
         arg0->light->color[1] = arg1->color[1];
         arg0->light->color[2] = arg1->color[2];
@@ -1682,12 +1682,12 @@ typedef struct LightPendulum {
 void func_151644F4(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4);
 
 s32 func_151644A8(LightEffect *arg0) {
-    f32 temp_fv0;
+    f32 angleScale;
     PlacedObject *temp_v0;
 
     temp_v0 = ((LightPendulum *)(arg0 + 1))->object;
-    temp_fv0 = ((LightPendulum *)(arg0 + 1))->angleScale;
-    func_151644F4(arg0, &((LightPendulum *)(arg0 + 1))->position, ((LightPendulum *)(arg0 + 1))->length, temp_v0->angleX * temp_fv0, temp_v0->angleZ * temp_fv0);
+    angleScale = ((LightPendulum *)(arg0 + 1))->angleScale;
+    func_151644F4(arg0, &((LightPendulum *)(arg0 + 1))->position, ((LightPendulum *)(arg0 + 1))->length, temp_v0->angleX * angleScale, temp_v0->angleZ * angleScale);
     return 1;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -1718,13 +1718,13 @@ void func_151645C4(u8 arg0) {
     D_800DCDD0 = arg0;
     if (arg0 != 0) {
         switch (D_800BE9F0) {
-        case 0xB:
+        case LEVEL_W1_COG_LAND:
             func_1511172C(4);
             return;
-        case 6:
+        case LEVEL_THE_WINDMILL:
             func_1515F170(0xA, 1);
             func_1511172C(4);
-        case 0x39:
+        case LEVEL_W5_BANK_ENTRANCE:
             D_800DCD20[0] = D_800886F0[0];
             D_800DCD20[1] = D_800886F0[1];
             D_800DCD20[2] = D_800886F0[2];
@@ -1732,18 +1732,18 @@ void func_151645C4(u8 arg0) {
             D_800B0DF0->color[1] = D_800886F4[1];
             D_800B0DF0->color[2] = D_800886F4[2];
             return;
-        case 7:
-        case 0xC:
+        case LEVEL_W1_DOG_FISH:
+        case LEVEL_W1_BARN_OUTSIDE:
         default:
             return;
         }
     }
     switch (D_800BE9F0) {
-    case 6:
+    case LEVEL_THE_WINDMILL:
         func_1515F170(0xA, 0);
-    case 7:
-    case 0xC:
-    case 0x39:
+    case LEVEL_W1_DOG_FISH:
+    case LEVEL_W1_BARN_OUTSIDE:
+    case LEVEL_W5_BANK_ENTRANCE:
         func_1511172C(6);
         D_800DCD20[0] = D_800886F8[0];
         D_800DCD20[1] = D_800886F8[1];
@@ -1752,10 +1752,10 @@ void func_151645C4(u8 arg0) {
         D_800B0DF0->color[1] = 0xFF;
         D_800B0DF0->color[2] = 0xFF;
         return;
-    case 0xB:
+    case LEVEL_W1_COG_LAND:
         func_1511172C(6);
         return;
-    case 0x29:
+    case LEVEL_W1_TRAINING:
         func_1511172C(1);
         return;
     default:

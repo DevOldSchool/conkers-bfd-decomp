@@ -23,7 +23,7 @@ void *func_10022EC0(void *, const void *, u32);
 s32 func_1503F62C(s32, s32, void *, void *, void **, void *, struct AttachedModel **);
 void *func_1515D480(s32);
 
-s32 func_15157010(s32 arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mask, s32 arg5, s32 arg6, s32 group) {
     s32 var_s0;
     s32 var_s1;
     s32 temp_v0_2;
@@ -38,29 +38,29 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     } else if (temp_v0_2 & 0x10) {
         var_s0 = 0x4C;
     }
-    temp_v0 = func_15167A68(var_s0, arg7, arg5 + 0x120, 1, (u8) (s32) (u8) arg6, 1U);
+    temp_v0 = func_15167A68(var_s0, group, arg5 + 0x120, 1, (u8) (s32) (u8) arg6, 1U);
     if (temp_v0 == 0) {
         return 0;
     }
     func_10022EC0(&temp_v0->flags, (u8 *) arg0, 0x58);
-    func_1503F62C(temp_v0->modelId, temp_v0->unk_1C, &temp_v0->unk_6C, &temp_v0->unk_70, &temp_v0->unk_74, &temp_v0->unk_78, &temp_v0->model);
+    func_1503F62C(temp_v0->modelId, temp_v0->animationSet, &temp_v0->unk_6C, &temp_v0->unk_70, &temp_v0->unk_74, &temp_v0->unk_78, &temp_v0->model);
     temp_s0 = temp_v0->matrices[0];
     func_150A7BC0(temp_s0);
     temp_s1 = temp_v0->matrices[1];
     func_150A7BC0(temp_s1);
     temp_v0->model->parentMatrix[0] = temp_s0;
     temp_v0->model->parentMatrix[1] = temp_s1;
-    func_1503F5B8(temp_v0->model, 1, arg1, arg2, 0.0f, 0);
-    temp_v0->lights.maxLights = arg3;
-    temp_v0->lights.mask = arg4;
+    func_1503F5B8(temp_v0->model, 1, arg1, animationSpeed, 0.0f, 0);
+    temp_v0->lights.maxLights = maxLights;
+    temp_v0->lights.mask = mask;
     temp_v0->lights.count = 0;
     for (var_s1 = 0; var_s1 < 4; var_s1++) {
         temp_v0->lights.lights[var_s1] = NULL;
     }
     temp_v0->lights.ambient = 0;
-    if (arg3 != 0) {
+    if (maxLights != 0) {
         for (var_s1 = 0; var_s1 <= D_80082FA0; var_s1++) {
-            temp_v0->lights.lights[var_s1] = func_1515D480(arg3);
+            temp_v0->lights.lights[var_s1] = func_1515D480(maxLights);
         }
         temp_v0->lights.ambient = func_1515D440();
     }
@@ -194,7 +194,7 @@ void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, 
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
 
-Gfx *func_15157420(Gfx *arg0, Game1844C0RenderActor *arg1, s16 arg2) {
+Gfx *func_15157420(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewport) {
     s32 attached;
     u8 sync;
     s16 red0;
@@ -209,15 +209,15 @@ Gfx *func_15157420(Gfx *arg0, Game1844C0RenderActor *arg1, s16 arg2) {
     sync = 1;
     if (arg1->preCallback != -1) {
         u8 proceed;
-        arg0 = D_8008ADBC[arg1->preCallback](arg0, arg1, arg2, &sync, &proceed);
+        gdl = D_8008ADBC[arg1->preCallback](gdl, arg1, viewport, &sync, &proceed);
         if (proceed == 0) {
-            return arg0;
+            return gdl;
         }
     }
-    if ((arg1->flags & 8) && arg1->mask != NULL && !(arg1->mask->bits & (1 << arg2))) {
-        return arg0;
+    if ((arg1->flags & 8) && arg1->mask != NULL && !(arg1->mask->bits & (1 << viewport))) {
+        return gdl;
     }
-    arg0 = func_15142B7C(arg0, arg1->geometry0, arg1->geometry1);
+    gdl = func_15142B7C(gdl, arg1->geometry0, arg1->geometry1);
     func_151441A4(&red0, &green0, &blue0, &alpha0,
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
@@ -226,10 +226,10 @@ Gfx *func_15157420(Gfx *arg0, Game1844C0RenderActor *arg1, s16 arg2) {
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
         255, arg1->colorMode1);
-    arg0 = func_15142C10(arg0, red1, green1, blue1, alpha1, &sync);
-    arg0 = func_15142CF0(arg0, 0, 0, red0, green0, blue0, alpha0, &sync);
-    arg0 = func_1513F4E4(arg0, arg1->combine, &sync);
-    arg0 = func_15142FBC(arg0, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags34 | arg1->flags38,
+    gdl = func_15142C10(gdl, red1, green1, blue1, alpha1, &sync);
+    gdl = func_15142CF0(gdl, 0, 0, red0, green0, blue0, alpha0, &sync);
+    gdl = func_1513F4E4(gdl, arg1->combine, &sync);
+    gdl = func_15142FBC(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags34 | arg1->flags38,
                         D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
     if (arg1->flags & 2) {
         if (arg1->flags & 4) {
@@ -237,28 +237,28 @@ Gfx *func_15157420(Gfx *arg0, Game1844C0RenderActor *arg1, s16 arg2) {
         } else {
             attached = 0;
         }
-        arg0 = (Gfx *)func_151462C8((s32)arg0, arg1->attachments, arg1->attachmentMode,
-            arg1->owner, arg1->generation, arg2, arg1->position, attached, 0);
+        gdl = (Gfx *)func_151462C8((s32)gdl, arg1->attachments, arg1->attachmentMode,
+            arg1->owner, arg1->generation, viewport, arg1->position, attached, 0);
     }
-    gDPPipeSync(arg0++);
-    gDPSetFogColor(arg0++, 0, 0, 0, 255);
-    gSPSegment(arg0++, 3, *(u32 *)(arg1->textures + D_800BE9C0 * 4 + 0x3E8));
-    gSPSegment(arg0++, 1, arg1->segment4);
+    gDPPipeSync(gdl++);
+    gDPSetFogColor(gdl++, 0, 0, 0, 255);
+    gSPSegment(gdl++, 3, *(u32 *)(arg1->textures + D_800BE9C0 * 4 + 0x3E8));
+    gSPSegment(gdl++, 1, arg1->segment4);
     if (arg1->color1[3] < 0xFF || arg1->color0[3] < 0xFF) {
-        gSPSegment(arg0++, 8, (arg1->flags & 0x40) ? D_80083A40 : D_80083740);
+        gSPSegment(gdl++, 8, (arg1->flags & 0x40) ? D_80083A40 : D_80083740);
     } else {
-        gSPSegment(arg0++, 8, (arg1->flags & 0x40) ? D_80083BC0 : D_800838C0);
+        gSPSegment(gdl++, 8, (arg1->flags & 0x40) ? D_80083BC0 : D_800838C0);
     }
     {
         s32 i;
         for (i = 0; i < arg1->listCount; i++) {
-            gSPDisplayList(arg0++, arg1->lists[i]);
+            gSPDisplayList(gdl++, arg1->lists[i]);
         }
     }
     if (arg1->postCallback != -1) {
-        arg0 = D_8008ADCC[arg1->postCallback](arg0, arg1, arg2, &sync);
+        gdl = D_8008ADCC[arg1->postCallback](gdl, arg1, viewport, &sync);
     }
-    return arg0;
+    return gdl;
 }
 
 s32 func_15157860(s32 arg0) {
@@ -269,12 +269,12 @@ void func_15169260(void *arg0, s32 arg1, s32 arg2, u8 arg3);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 
-s32 func_15157898(void *arg0, void *arg1, s32 arg2, f32 arg3, s32 arg4,
-                  s32 arg5, s32 arg6, u8 arg7, s32 arg8) {
+s32 func_15157898(void *arg0, void *arg1, s32 arg2, f32 animationSpeed, s32 maxLights,
+                  s32 mask, s32 arg6, u8 arg7, s32 group) {
     s32 temp_v0;
 
-    temp_v0 = func_15157010((s32)arg0, arg2, arg3, arg4, arg5, arg6 + 0x38,
-                            (s32)arg7, arg8);
+    temp_v0 = func_15157010((s32)arg0, arg2, animationSpeed, maxLights, mask, arg6 + 0x38,
+                            (s32)arg7, group);
     if (temp_v0 == 0) {
         return 0;
     }

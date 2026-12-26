@@ -26,15 +26,15 @@ void func_100226F0(void *, s32);
 void *func_10022EC0(void *, const void *, u32);
 s32 func_15083E90(u8, void *);
 
-void func_151B2060(struct127 *arg0) {
+void func_151B2060(struct127 *actor) {
     s32 id;
     Game1DF510Grip packet;
     u8 *object;
 
-    if (arg0 != 0) {
-        packet.actor = arg0;
-        packet.actorKey = arg0->unique_id;
-        id = func_15083E90(1, arg0);
+    if (actor != 0) {
+        packet.actor = actor;
+        packet.actorKey = actor->unique_id;
+        id = func_15083E90(1, actor);
         packet.other = (struct127 *)id;
         packet.otherKey = 1;
         packet.state = 0;
@@ -50,33 +50,33 @@ s32 func_151B22F4();
 void func_151B2348();
 void func_151B2690();
 
-void func_151B2100(void *arg0) {
+void func_151B2100(void *owner) {
     Game1DF510Grip *temp_v1;
     struct127 *temp_a1;
-    struct127 *temp_v0;
+    struct127 *actor;
     u8 previous_state;
     s16 state;
 
-    temp_v0 = ((Game1DF510Grip *)((TimedEffect *)arg0 + 1))->actor;
-    temp_a1 = ((Game1DF510Grip *)((TimedEffect *)arg0 + 1))->other;
-    temp_v1 = (Game1DF510Grip *)((TimedEffect *)arg0 + 1);
-    if ((temp_v0->interaction_state == 0) || (temp_v0->id == 0xFF) ||
-        (temp_v0->unique_id != temp_v1->actorKey) || (temp_a1->interaction_state == 0) ||
+    actor = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->actor;
+    temp_a1 = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->other;
+    temp_v1 = (Game1DF510Grip *)((TimedEffect *)owner + 1);
+    if ((actor->interaction_state == 0) || (actor->id == 0xFF) ||
+        (actor->unique_id != temp_v1->actorKey) || (temp_a1->interaction_state == 0) ||
         (temp_a1->id == 0xFF) || (temp_a1->unique_id != temp_v1->otherKey)) {
-        ((TimedEffect *)arg0)->timer = -1;
+        ((TimedEffect *)owner)->timer = -1;
         return;
     }
     previous_state = temp_v1->state;
-    temp_v1->state = func_151B22F4(arg0);
+    temp_v1->state = func_151B22F4(owner);
     if (temp_v1->state != previous_state) {
-        func_151B222C(arg0);
+        func_151B222C(owner);
         state = temp_v1->state;
         if (state == 1) {
-            func_151B2348(arg0);
+            func_151B2348(owner);
             state = temp_v1->state;
         }
         if ((state == 2) || (state == 0)) {
-            func_151B2690(arg0);
+            func_151B2690(owner);
         }
     }
 }
@@ -149,16 +149,16 @@ typedef struct Game1DF510Request {
     u8 pad35[3];
 } Game1DF510Request;
 
-void func_151B2348(void *arg0) {
+void func_151B2348(void *owner) {
     struct127 *actor;
     struct127 *other;
     Game1DF510Grip *slots;
     Game1DF510Request request;
     Game1DF510Pair pair;
 
-    actor = ((Game1DF510Grip *)((TimedEffect *)arg0 + 1))->other;
-    other = ((Game1DF510Grip *)((TimedEffect *)arg0 + 1))->actor;
-    pair.owner = arg0;
+    actor = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->other;
+    other = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->actor;
+    pair.owner = owner;
     pair.active = 2;
     pair.first.actor = actor;
     pair.first.generation = actor->unique_id;
@@ -185,7 +185,7 @@ void func_151B2348(void *arg0) {
     request.angle = 80.0f;
     request.field2C = -0.02f;
     request.field30 = 0.70000005f;
-    slots = (Game1DF510Grip *)((TimedEffect *)arg0 + 1);
+    slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
     slots->effects[2] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[2] != NULL) {
         func_10022EC0(&((HoltenRopeEffect *)slots->effects[2])->link, &pair, 0x30U);
@@ -233,15 +233,15 @@ void func_151B2348(void *arg0) {
     }
 }
 
-void func_151B2690(void *arg0) {
+void func_151B2690(void *owner) {
     struct127 *actor;
     Game1DF510Grip *slots;
     Game1DF510Request request;
     Game1DF510Pair pair;
     Game1DF510Line line;
 
-    actor = ((Game1DF510Grip *)((TimedEffect *)arg0 + 1))->actor;
-    pair.owner = arg0;
+    actor = ((Game1DF510Grip *)((TimedEffect *)owner + 1))->actor;
+    pair.owner = owner;
     pair.active = 1;
     pair.first.actor = actor;
     pair.first.generation = actor->unique_id;
@@ -268,7 +268,7 @@ void func_151B2690(void *arg0) {
     request.angle = 180.0f;
     request.field2C = -0.01185f;
     request.field30 = 0.71300006f;
-    slots = (Game1DF510Grip *)((TimedEffect *)arg0 + 1);
+    slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
     slots->effects[1] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {
         func_10022EC0(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
@@ -287,7 +287,7 @@ void func_151B2690(void *arg0) {
     line.anchor.offset = D_800AA368;
     line.end = D_800AA374;
     line.radius = 5.0f;
-    line.owner = arg0;
+    line.owner = owner;
     slots->line = func_15149130(0x12C, -1, -1, 0, 0, 0x13, 0x28, 0xFF, 1);
     if (slots->line != NULL) {
         func_10022EC0((TimedEffect *)slots->line + 1, &line, 0x28U);

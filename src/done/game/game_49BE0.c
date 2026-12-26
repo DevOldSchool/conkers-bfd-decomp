@@ -9,7 +9,7 @@
 void func_1501C53C(void);
 void func_15016680(void);
 
-void func_1501C730(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void func_1501C730(s32 arg0, s32 level, s32 arg2, s32 arg3, s32 arg4) {
     func_1501C53C();
     D_800D2132 = 0;
 
@@ -18,18 +18,18 @@ void func_1501C730(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         case 6:
             D_800BEA00 = arg4;
             D_800BEA04 = arg3;
-            D_800BE9F4 = arg1;
+            D_800BE9F4 = level;
             D_800DD2C0[0] = arg2;
             D_800BE615 = 2;
             break;
         case 1:
             D_800BE615 = 3;
-            D_800BE9F4 = arg1;
+            D_800BE9F4 = level;
             D_800D2132 = D_800CC382;
             break;
         case 2:
             D_800BE615 = 3;
-            D_800BE9F4 = arg1;
+            D_800BE9F4 = level;
             D_800DD2C0[0] = arg2;
             D_800D2132 = D_800CC382;
             break;
@@ -40,7 +40,7 @@ void func_1501C730(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
             break;
         case 5:
-            D_800BE9F4 = 5;
+            D_800BE9F4 = LEVEL_INTRO_CUTSCENE;
             D_800BE615 = 1;
             break;
         case 0:

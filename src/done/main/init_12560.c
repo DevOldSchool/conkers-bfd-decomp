@@ -37,7 +37,7 @@ void func_800125CC(s32 arg0) {
     s32 state;
 
     state = func_851F2CDC();
-    if ((arg0 != 0x1E) || (D_800BE9F8 != 0x1B)) {
+    if ((arg0 != 0x1E) || (D_800BE9F8 != LEVEL_W2_LIFTTUNNEL)) {
         if (state == 1) {
             func_851F2D6C(0, 0x2B02);
             return;
@@ -86,7 +86,7 @@ typedef struct {
 
 s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 
-s32 func_80012718(u16 arg0, u8 *arg1, s32 arg2, s16 arg3, s32 arg4) {
+s32 func_80012718(u16 arg0, u8 *arg1, s32 arg2, s16 otherLimit, s32 flaggedLimit) {
     s32 pan;
     s32 volume;
     s32 spatial;
@@ -97,7 +97,7 @@ s32 func_80012718(u16 arg0, u8 *arg1, s32 arg2, s16 arg3, s32 arg4) {
         func_800114D0((s32)((Mp3SpatialState *)arg1)->x,
                      (s32)((Mp3SpatialState *)arg1)->y,
                      (s32)((Mp3SpatialState *)arg1)->z,
-                     arg2, (u16)arg4, arg3, &pan, &volume, &spatial);
+                     arg2, (u16)flaggedLimit, otherLimit, &pan, &volume, &spatial);
         func_8001263C(arg0, volume, pan);
     }
     return 1;

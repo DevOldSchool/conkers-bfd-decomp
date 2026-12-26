@@ -9,23 +9,23 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_controller_io_group.md
  */
 
-u64 func_10026968(u64, u64);
-u64 func_10026868(u64, u64);
-s32 func_10024A40(void *, u64, u64, void *, void *);
+u64 __ll_mul(u64, u64);
+u64 __ull_div(u64, u64);
+s32 osSetTimer(void *, u64, u64, void *, void *);
 void func_1501C0F0(u8, f32, f32);
 
 void func_1501BB20(void) {
     u64 temp_ret;
 
     if (D_80084064 != 0) {
-        temp_ret = func_10026968(25ULL, D_8002BD10);
-        temp_ret = func_10026868(temp_ret, 1000000ULL);
-        func_10024A40(D_800BE6E0, temp_ret, 0ULL, &D_8003B218, (void *)6);
+        temp_ret = __ll_mul(25ULL, osClockRate);
+        temp_ret = __ull_div(temp_ret, 1000000ULL);
+        osSetTimer(D_800BE6E0, temp_ret, 0ULL, &D_8003B218, (void *)6);
         D_80084064 = 0;
     }
 }
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
-void func_10024C84(OSContPad *);
+void osContGetReadData(OSContPad *);
 void func_1501C57C(void);
 void func_151DD8C0(void);
 /* SDK message queue and per-channel Pak records; see PR/os_message.h and PR/os_pfs.h. */
@@ -46,7 +46,7 @@ OSContPad **func_1501BBB8(void) {
         D_800BE718[i] = D_800BE748[i].button;
     }
     func_10023440(&D_800BE900, &D_800BE990, 1);
-    func_10024C84(pads);
+    osContGetReadData(pads);
     func_1501C57C();
     D_80084064 = 1;
     D_800BE740 = 0;
@@ -59,7 +59,7 @@ OSContPad **func_1501BBB8(void) {
             D_800BE740 |= 1 << i;
         }
     }
-    playerCount = (D_800BE9F0 != 0x1D) ? D_8008FD90 : 4;
+    playerCount = (D_800BE9F0 != LEVEL_FRONTEND) ? D_8008FD90 : 4;
     for (channel = 0; channel < 4; channel++) {
         i = D_80084060[channel];
         if (i < 4 && channel < playerCount) {
@@ -250,13 +250,13 @@ void func_1500727C(void);
 void func_15007360(void);
 void func_15007440(void);
 void func_15007558(void);
-u8 func_151DD460(OSMesgQueue *);
+u8 osEepromProbe(OSMesgQueue *);
 
 void func_1501C57C(void) {
     func_151DCFD8(0);
     if (D_80082BB4 != 0) {
         if (D_80084068 != 2) {
-            D_80084068 = func_151DD460(&D_800BE900);
+            D_80084068 = osEepromProbe(&D_800BE900);
         }
         if (D_80084068 != 2) {
             s32 count;

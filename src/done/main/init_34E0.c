@@ -14,110 +14,110 @@
  * queue and messages (0x80036DD0 and up) by 8 bytes. Its globals come
  * from main_vi.h. */
 
-void func_80023EB0(void);
-void func_800242B0(void);
-s32 func_80023830(OSThread *);
-void func_80022BB0(OSThread *, s32);
+void __osTimerServicesInit(void);
+void __osViInit(void);
+s32 osGetThreadPri(OSThread *);
+void osSetThreadPri(OSThread *, s32);
 s32 func_80022DC0(void);
 void func_80022DE0(s32);
-void func_80022A60(OSThread *);
+void osStartThread(OSThread *);
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void D_10003658(void *);
-OSDevMgr D_8002AB70 = { 0 };
+OSDevMgr __osViDevMgr = { 0 };
 static u64 viThreadStack[512];
-static OSMesgQueue D_80037DD0;
-static void *D_80037DE8[5];
-static OSIoMesg D_80037E00;
-static OSIoMesg D_80037E18;
+static OSMesgQueue viEventQueue;
+static void *viEventBuf[5];
+static OSIoMesg viRetraceMsg;
+static OSIoMesg viCounterMsg;
 
-void func_800034E0(s32 priority) {
+void osCreateViManager(s32 pri) {
     s32 savedMask;
-    s32 oldPriority;
-    s32 currentPriority;
+    s32 oldPri;
+    s32 myPri;
 
-    if (D_8002AB70.active != 0) {
+    if (__osViDevMgr.active != 0) {
         return;
     }
-    func_80023EB0();
-    func_80023790(&D_80037DD0, D_80037DE8, 5);
-    D_80037E00.hdr.type = 0xD;
-    D_80037E00.hdr.pri = 0;
-    D_80037E00.hdr.retQueue = 0;
-    D_80037E18.hdr.type = 0xE;
-    D_80037E18.hdr.pri = 0;
-    D_80037E18.hdr.retQueue = 0;
-    func_800237C0(7, &D_80037DD0, &D_80037E00);
-    func_800237C0(3, &D_80037DD0, &D_80037E18);
-    oldPriority = -1;
-    currentPriority = func_80023830(0);
-    if (currentPriority < priority) {
-        oldPriority = currentPriority;
-        func_80022BB0(0, priority);
+    __osTimerServicesInit();
+    osCreateMesgQueue(&viEventQueue, viEventBuf, 5);
+    viRetraceMsg.hdr.type = 0xD;
+    viRetraceMsg.hdr.pri = 0;
+    viRetraceMsg.hdr.retQueue = 0;
+    viCounterMsg.hdr.type = 0xE;
+    viCounterMsg.hdr.pri = 0;
+    viCounterMsg.hdr.retQueue = 0;
+    func_800237C0(7, &viEventQueue, &viRetraceMsg);
+    func_800237C0(3, &viEventQueue, &viCounterMsg);
+    oldPri = -1;
+    myPri = osGetThreadPri(0);
+    if (myPri < pri) {
+        oldPri = myPri;
+        osSetThreadPri(0, pri);
     }
     savedMask = func_80022DC0();
-    D_8002AB70.active = 1;
-    D_8002AB70.thread = &D_80036BA0;
-    D_8002AB70.cmdQueue = &D_80037DD0;
-    D_8002AB70.evtQueue = &D_80037DD0;
-    D_8002AB70.acsQueue = 0;
-    D_8002AB70.dma = 0;
-    D_8002AB70.edma = 0;
-    func_800037F0(&D_80036BA0, 0, D_10003658, &D_8002AB70,
-                  (u8 *)viThreadStack + sizeof(viThreadStack), priority);
-    func_800242B0();
-    func_80022A60(&D_80036BA0);
+    __osViDevMgr.active = 1;
+    __osViDevMgr.thread = &viThread;
+    __osViDevMgr.cmdQueue = &viEventQueue;
+    __osViDevMgr.evtQueue = &viEventQueue;
+    __osViDevMgr.acsQueue = 0;
+    __osViDevMgr.dma = 0;
+    __osViDevMgr.edma = 0;
+    func_800037F0(&viThread, 0, D_10003658, &__osViDevMgr,
+                  (u8 *)viThreadStack + sizeof(viThreadStack), pri);
+    __osViInit();
+    osStartThread(&viThread);
     func_80022DE0(savedMask);
-    if (oldPriority != -1) {
-        func_80022BB0(0, oldPriority);
+    if (oldPri != -1) {
+        osSetThreadPri(0, oldPri);
     }
 }
-void func_80023F3C(void);
-__OSViContext *func_80024400(void);
-void func_80024410(void);
-u32 func_80024770(void);
+void __osTimerInterrupt(void);
+__OSViContext *__osViGetCurrentContext(void);
+void __osViSwapContext(void);
+u32 osGetCount(void);
 
-void func_80003658(void *argument) {
-    __OSViContext *context;
-    OSDevMgr *manager;
-    OSIoMesgHdr *message;
-    static u16 D_80037E30;
+void viMgrMain(void *arg) {
+    __OSViContext *vc;
+    OSDevMgr *dm;
+    OSIoMesgHdr *mb;
+    static u16 retrace;
     s32 first;
     u32 count;
 
-    message = 0;
+    mb = 0;
     first = 0;
-    context = func_80024400();
-    D_80037E30 = context->retraceCount;
-    if (D_80037E30 == 0) {
-        D_80037E30 = 1;
+    vc = __osViGetCurrentContext();
+    retrace = vc->retraceCount;
+    if (retrace == 0) {
+        retrace = 1;
     }
-    manager = argument;
+    dm = arg;
     while (1) {
-        func_80023440(manager->evtQueue, (void **) &message, 1);
-        switch (message->type) {
+        osRecvMesg(dm->evtQueue, (void **) &mb, 1);
+        switch (mb->type) {
         case 0xD:
-            func_80024410();
-            D_80037E30--;
-            if (D_80037E30 == 0) {
-                context = func_80024400();
-                if (context->msgq != 0) {
-                    func_80023580(context->msgq, context->msg, 0);
+            __osViSwapContext();
+            retrace--;
+            if (retrace == 0) {
+                vc = __osViGetCurrentContext();
+                if (vc->msgq != 0) {
+                    osSendMesg(vc->msgq, vc->msg, 0);
                 }
-                D_80037E30 = context->retraceCount;
+                retrace = vc->retraceCount;
             }
-            D_800429BC++;
+            __osViIntrCount++;
             if (first) {
-                count = func_80024770();
-                D_800429B0 = count;
+                count = osGetCount();
+                __osCurrentTime = count;
                 first = 0;
             }
-            count = D_800429B8;
-            D_800429B8 = func_80024770();
-            count = D_800429B8 - count;
-            D_800429B0 = D_800429B0 + count;
+            count = __osBaseCounter;
+            __osBaseCounter = osGetCount();
+            count = __osBaseCounter - count;
+            __osCurrentTime = __osCurrentTime + count;
             break;
         case 0xE:
-            func_80023F3C();
+            __osTimerInterrupt();
             break;
         default:
             break;

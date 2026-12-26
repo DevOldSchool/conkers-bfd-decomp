@@ -41,7 +41,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     s32 spawn;
 
     update = 1;
-    if (D_800BE9F0 == 0x2B) {
+    if (D_800BE9F0 == LEVEL_WMP_BEACH) {
         update = 0;
         D_800D18A8 = 0;
     }
@@ -174,7 +174,7 @@ void func_1505D6F0(u8 *, s32);
 void func_15005818(void *, void *, Vec3f *);
 void func_15169040(s32, u8);
 
-void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15085430(struct127 *actor, s32 arg1, s32 arg2) {
     s16 position[3];
     Vec3f spawn;
     u8 pitch;
@@ -188,56 +188,56 @@ void func_15085430(struct127 *arg0, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    func_15084D70(arg0->playerIndex, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
+    func_15084D70(actor->playerIndex, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
     previous = D_800D154C;
     previousIndex = D_800C3E78;
-    D_800D154C = arg0;
-    D_800C3E78 = arg0 - D_800CC2D0;
-    func_1506AD30(arg0, 800.0f, 1);
+    D_800D154C = actor;
+    D_800C3E78 = actor - D_800CC2D0;
+    func_1506AD30(actor, 800.0f, 1);
     D_800D154C = previous;
     D_800C3E78 = previousIndex;
-    arg0->x_position = position[0];
-    arg0->y_position = position[1];
-    arg0->z_position = position[2];
-    arg0->old_x_position = arg0->x_position;
-    arg0->old_y_position = arg0->y_position;
-    arg0->old_z_position = arg0->z_position;
-    arg0->moveAngle = arg0->targetAngle = arg0->facingAngle = facing << 8;
-    // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(arg0->facingAngle + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
-    arg0->yaw = (s16)(arg0->facingAngle + 0x4000);
-    arg0->yaw *= 0.0054931640625f;
-    arg0->pitch = (pitch * 360) >> 8;
-    while (arg0->pitch > 180.0f) {
-        arg0->pitch -= 360.0f;
+    actor->x_position = position[0];
+    actor->y_position = position[1];
+    actor->z_position = position[2];
+    actor->old_x_position = actor->x_position;
+    actor->old_y_position = actor->y_position;
+    actor->old_z_position = actor->z_position;
+    actor->moveAngle = actor->targetAngle = actor->facingAngle = facing << 8;
+    // RULE-EXCEPTION: compiler-deleted store, the reference stores +0x40 once (swc1 at 0x15085588) and afterwards keeps y in $f0 and 0.0 in $f2 (lwc1 at 0x15085600, mtc1 at 0x150855FC); the single-expression form (f32)(s16)(actor->facingAngle + 0x4000) * 0.0054931640625f swaps the two registers (probe 1270)
+    actor->yaw = (s16)(actor->facingAngle + 0x4000);
+    actor->yaw *= 0.0054931640625f;
+    actor->pitch = (pitch * 360) >> 8;
+    while (actor->pitch > 180.0f) {
+        actor->pitch -= 360.0f;
     }
-    arg0->heightAboveGround = 0.0f;
-    arg0->groundY = arg0->y_position;
-    if (arg0->extension != NULL) {
-        func_1507C3E0(arg0, &((GameB21B0Inner *)arg0->extension)->unk_114, &((GameB21B0Inner *)arg0->extension)->unk_116, &((GameB21B0Inner *)arg0->extension)->unk_118);
+    actor->heightAboveGround = 0.0f;
+    actor->groundY = actor->y_position;
+    if (actor->extension != NULL) {
+        func_1507C3E0(actor, &((GameB21B0Inner *)actor->extension)->unk_114, &((GameB21B0Inner *)actor->extension)->unk_116, &((GameB21B0Inner *)actor->extension)->unk_118);
     }
-    arg0->fallStartY = arg0->y_position;
-    arg0->unk2F8 &= ~0x10;
-    arg0->unk22C |= 0x200;
-    arg0->extraVelocityX = 0.0f;
-    arg0->extraVelocityZ = 0.0f;
-    arg0->extraVelocity2X = 0.0f;
-    arg0->extraVelocity2Z = 0.0f;
-    if (arg0->playerIndex != 0xFF) {
-        ((GameB21B0Inner *)arg0->extension)->unk_23 = group;
+    actor->fallStartY = actor->y_position;
+    actor->unk2F8 &= ~0x10;
+    actor->unk22C |= 0x200;
+    actor->extraVelocityX = 0.0f;
+    actor->extraVelocityZ = 0.0f;
+    actor->extraVelocity2X = 0.0f;
+    actor->extraVelocity2Z = 0.0f;
+    if (actor->playerIndex != 0xFF) {
+        ((GameB21B0Inner *)actor->extension)->unk_23 = group;
         if (D_800BE616 != 0 && D_800D18A8 != 0) {
-            func_1505D6F0((u8 *)arg0, arg0 - D_800CC2D0);
+            func_1505D6F0((u8 *)actor, actor - D_800CC2D0);
         }
-        if (arg0->extension->currentAction == 0 && arg0->extension->grenadeThrowStage != 4 && arg0->extension->grenadeThrowStage != 7) {
-            arg0->unk83 = 0;
+        if (actor->extension->currentAction == 0 && actor->extension->grenadeThrowStage != 4 && actor->extension->grenadeThrowStage != 7) {
+            actor->unk83 = 0;
         }
     } else {
-        arg0->unk83 = 0;
+        actor->unk83 = 0;
     }
-    if (arg0->camera != NULL) {
-        func_15005818(arg0->camera, arg0, &spawn);
+    if (actor->camera != NULL) {
+        func_15005818(actor->camera, actor, &spawn);
     }
-    descriptor.object = arg0;
-    descriptor.kind = arg0->unique_id;
+    descriptor.object = actor;
+    descriptor.kind = actor->unique_id;
     func_15169040((s32)&descriptor, 4);
 }
 

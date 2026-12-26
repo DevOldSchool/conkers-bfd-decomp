@@ -28,7 +28,7 @@ void func_1500EB30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         temp_v0->field_30 = (s8)arg4;
     }
 }
-void func_1500EBC4(void) {
+void level_w1_barn_outside_init(void) {
     func_1500EB30(0x182, 0x23B, -0x628, 0x1A6, 0);
     func_1500EB30(-0x17, 0x31D, -0x8BB, -0x91, 0);
     func_1500EB30(0x71, 0x2E9, -0x8C6, -0xBE, 0);

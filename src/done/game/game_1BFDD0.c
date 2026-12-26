@@ -16,15 +16,15 @@ typedef struct Game1BFDD0Packet {
     f32 value;
 } Game1BFDD0Packet;
 
-void func_15192920(void *arg0) {
+void func_15192920(void *owner) {
     TimedEffect *result;
     Game1BFDD0Packet packet;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return;
     }
-    packet.owner = arg0;
-    packet.type = ((struct127 *)arg0)->unique_id;
+    packet.owner = owner;
+    packet.type = ((struct127 *)owner)->unique_id;
     packet.value = 0.0f;
     result = func_151491F4(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
     if (result != 0) {
@@ -131,17 +131,17 @@ void func_151929A4(TimedEffect *arg0) {
 }
 
 
-s32 func_15192D48(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+s32 func_15192D48(struct127 *owner, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *result;
     Game1BFDD0Packet packet;
 
-    if (arg0 == 0) {
+    if (owner == 0) {
         return 0;
     }
-    packet.owner = arg0;
-    packet.type = arg0->unique_id;
+    packet.owner = owner;
+    packet.type = owner->unique_id;
     packet.value = 0.0f;
-    result = func_151491F4(arg1, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, arg3);
+    result = func_151491F4(initialTimer, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, group);
     if (result != 0) {
         func_10022EC0(result + 1, &packet, 0xC);
     }

@@ -12,8 +12,8 @@
  * Candidates: an object of its own between game_AEB40 and game_B21B0, which
  * are adjacent in link order.
  * Read by: game_AEB40 (the entries: func_15083568, func_150836CC; the model
- * lists, through the pointer func_150839B8 stores in the actor: func_15082A44,
- * func_15084044, func_150843AC, func_15084488, func_15084558, func_150849A0,
+ * lists, through the pointer actor_apply_character_defaults stores in the actor: func_15082A44,
+ * func_15084044, func_150843AC, actor_load_representation_resources, func_15084558, func_150849A0,
  * func_15084A18), game_5D2C0 (func_15030AF4), game_981E0 (func_1506BF5C),
  * game_58F80 (func_1502C6E8, func_1502FBE8) and game_AB760 (func_1507E9F8 and
  * its callers).

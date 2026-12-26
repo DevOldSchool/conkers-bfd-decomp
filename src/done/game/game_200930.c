@@ -37,30 +37,30 @@ typedef struct Game200930TransformPacket {
     Vec3i position;
     f32 velocity[3];
     Vec3f spin;
-    f32 field4C;
-    s32 field50;
-    s16 field54;
+    f32 gravity;
+    s32 flags;
+    s16 timer;
     s16 field56;
-    u8 field58;
+    u8 callbackSet;
     u8 pad59[3];
-    s32 field5C;
-    u8 field60;
-    u8 field61;
-    u8 field62;
-    u8 field63;
+    s32 visibility;
+    u8 alpha;
+    u8 updateCallback;
+    u8 updateCallback2;
+    u8 groundCallback;
     u8 field64;
-    u8 field65;
-    u8 field66;
+    u8 wallCallback;
+    u8 expiredCallback;
     u8 field67;
-    u8 field68;
+    u8 matrixCallback;
     u8 pad69;
     u8 field6A;
     u8 pad6B;
     void *owner;
     u8 owner_type;
     u8 pad71;
-    s16 field72;
-    s16 field74;
+    s16 fadeTime;
+    s16 fadeRate;
 } Game200930TransformPacket;
 
 typedef struct Game200930SurfacePoints {
@@ -123,7 +123,7 @@ typedef struct Game200930ImpactEffect {
     Game200930ImpactMotion motion;
 } Game200930ImpactEffect;
 
-void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 arg5) {
+void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group) {
     Vec3f position;
     Game200930SurfacePoints surface;
     u8 hasSurface;
@@ -249,7 +249,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 arg5)
         emitter.field71 = 0;
         emitter.field72 = -1;
         emitter.field73 = -1;
-        func_15152B38(&emitter, arg4, arg5);
+        func_15152B38(&emitter, arg4, group);
     }
     if ((impactKind != 0) && (D_80082FA0 < 2)) {
         Game200930TransformPacket packet;
@@ -264,21 +264,21 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 arg5)
         packet.scale[1] = 1.0f;
         packet.scale[2] = 1.0f;
         packet.field56 = impactKind;
-        packet.field58 = 0;
-        packet.field5C = 0;
-        packet.field60 = 0xFF;
-        packet.field62 = 0;
-        packet.field63 = 0;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.alpha = 0xFF;
+        packet.updateCallback2 = 0;
+        packet.groundCallback = 0;
         packet.field64 = 0;
-        packet.field65 = 0;
-        packet.field66 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
         packet.field67 = 0;
-        packet.field68 = 2;
+        packet.matrixCallback = 2;
         packet.field6A = 0;
         packet.owner = NULL;
         packet.owner_type = 0;
-        packet.field72 = 0xC;
-        packet.field74 = 0x15;
+        packet.fadeTime = 0xC;
+        packet.fadeRate = 0x15;
         if (scatter != 0) {
             Vec3f normal;
             f32 sp80;
@@ -287,17 +287,17 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 arg5)
 
             if (func_15145128(arg1, &normal.x, &sp80, &sp7C) != 0) {
                 speed = (func_150ADA68() * 12.0f) + 3.0f;
-                packet.field54 = (func_150ADA20() % 11U) + 0x1E;
+                packet.timer = (func_150ADA20() % 11U) + 0x1E;
                 packet.velocity[0] = -normal.x * speed;
                 packet.velocity[1] = -normal.y * speed;
                 packet.velocity[2] = -normal.z * speed;
                 packet.spin.x = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
                 packet.spin.y = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
                 packet.spin.z = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
-                packet.field4C = ((func_150ADA68() * 449.0f) + -744.0f) * 0.001f;
-                packet.field50 = 0x39E8;
-                packet.field61 = 8;
-                func_15132A4C(&packet, 3, 0xFF, 0, arg4, arg5);
+                packet.gravity = ((func_150ADA68() * 449.0f) + -744.0f) * 0.001f;
+                packet.flags = 0x39E8;
+                packet.updateCallback = 8;
+                func_15132A4C(&packet, 3, 0xFF, 0, arg4, group);
             }
         } else {
             Game200930ImpactMotion aux;
@@ -307,22 +307,22 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 arg5)
             aux.angle = 0;
             aux.rate = ((func_150ADA68() * 10000.0f) + 10000.0f) * 0.0001f;
             aux.amplitude = ((func_150ADA68() * 21000.0f) + 4000.0f) * 0.0001f;
-            packet.field54 = 0x12C;
+            packet.timer = 0x12C;
             packet.velocity[0] = 0;
             packet.velocity[1] = 0;
             packet.velocity[2] = 0;
             packet.spin = packet.rotation;
-            packet.field50 = 0x3980;
-            packet.field61 = 0xC;
-            packet.field4C = 0;
-            effect = func_15132A4C(&packet, 3, 0xFF, 0x10, arg4, arg5);
+            packet.flags = 0x3980;
+            packet.updateCallback = 0xC;
+            packet.gravity = 0;
+            effect = func_15132A4C(&packet, 3, 0xFF, 0x10, arg4, group);
             if (effect != NULL) {
                 func_10022EC0(&effect->motion, &aux, sizeof(aux));
             }
         }
     }
     if ((hasSurface != 0) && (material != 0)) {
-        func_15102920((func_150ADA68() * 20.0f) + 15.0f, 0xFF, &surface.words[0], &position.x, 0x12C, 1, 1, 0, arg4, arg5);
+        func_15102920((func_150ADA68() * 20.0f) + 15.0f, 0xFF, &surface.words[0], &position.x, 0x12C, 1, 1, 0, arg4, group);
     }
 }
 
@@ -355,11 +355,11 @@ s32 func_151D3D50(u8 *arg0) {
 void func_15143134(const f32 *, f32 *, s32);
 
 void func_151D3E04(struct127 *arg0, Vec3f *arg1, f32 *arg2, u8 arg3, f32 arg4) {
-    f32 (*temp_v0)[4][4];
+    f32 (*jointMatrices)[4][4];
 
-    temp_v0 = arg0->jointMatrices;
-    if (temp_v0 != NULL) {
-        func_15143134(arg2, (f32 *)arg1, (s32)temp_v0[arg3]);
+    jointMatrices = arg0->jointMatrices;
+    if (jointMatrices != NULL) {
+        func_15143134(arg2, (f32 *)arg1, (s32)jointMatrices[arg3]);
         return;
     }
     arg1->x = arg0->x_position;
@@ -378,18 +378,18 @@ void func_151D3E6C(struct127 *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
     z = (arg1->z + arg2->z) * 0.5f;
     {
         s32 index = arg0 - D_800CC2D0;
-        u16 value;
+        u16 moveAngle;
 
         if (arg0->extension != NULL) {
-            value = arg0->moveAngle - arg0->extension->aimYawOffset;
+            moveAngle = arg0->moveAngle - arg0->extension->aimYawOffset;
         } else {
-            value = arg0->moveAngle;
+            moveAngle = arg0->moveAngle;
         }
-        func_1505D1C4(x, y, z, arg3, index, value, 0, 0);
+        func_1505D1C4(x, y, z, arg3, index, moveAngle, 0, 0);
     }
 }
 
-void func_151D3F14(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_151D3F14(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -402,9 +402,9 @@ void func_151D3F14(Vec3f *arg0, u8 arg1, s32 arg2) {
     position.z = (s32)arg0->z;
     func_151602C0(&particle, &position.x,
                    (func_150ADA20() % 13U) + 0x14,
-                   0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, arg2);
+                   0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, group);
 }
-void func_151D3FF4(f32 *arg0, u8 arg1, s32 arg2) {
+void func_151D3FF4(f32 *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -417,12 +417,12 @@ void func_151D3FF4(f32 *arg0, u8 arg1, s32 arg2) {
     position.z = (s32)arg0[2];
     func_151602C0(&particle, &position.x,
                    (func_150ADA20() % 24U) + 0x22,
-                   0xFF, 0xA1, 0xA2, 0xFF, 0, 0, arg1, arg2);
+                   0xFF, 0xA1, 0xA2, 0xFF, 0, 0, arg1, group);
 }
 f32 func_150484A0(f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
-void func_151D40D4(Vec3f *arg0, Vec3f *arg1, struct127 *arg2, void *arg3,
+void func_151D40D4(Vec3f *arg0, Vec3f *arg1, struct127 *arg2, void *actor,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     u16 angle;
     Vec3f point;
@@ -436,8 +436,8 @@ void func_151D40D4(Vec3f *arg0, Vec3f *arg1, struct127 *arg2, void *arg3,
         point.z = arg0->z + arg1->z * -90.0f;
     } else {
         point = *arg0;
-        if (arg3 != NULL) {
-            func_1507C3E0(arg3, &height, NULL, NULL);
+        if (actor != NULL) {
+            func_1507C3E0(actor, &height, NULL, NULL);
             point.y += height >> 1;
         }
         angle = 0;
@@ -465,8 +465,8 @@ void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, struct127 *arg3,
-                   f32 arg4, s32 arg5, s32 arg6) {
+void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, struct127 *owner,
+                   f32 arg4, s32 arg5, s32 group) {
     f32 random;
     Game200930TransformPacket packet;
     f32 speed;
@@ -496,27 +496,27 @@ void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, struct127 *arg3,
     packet.spin.x = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
     packet.spin.y = 0.0f;
     packet.spin.z = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
-    packet.field4C = ((func_150ADA68() * 320.0f) + -707.0f) * 0.001f;
-    packet.field50 = 0x29E8;
-    packet.field54 = (func_150ADA20() & 7) + 0x1C;
+    packet.gravity = ((func_150ADA68() * 320.0f) + -707.0f) * 0.001f;
+    packet.flags = 0x29E8;
+    packet.timer = (func_150ADA20() & 7) + 0x1C;
     packet.field56 = 0x25;
-    packet.field58 = 0;
-    packet.field5C = 0;
-    packet.field60 = 0xFF;
-    packet.field61 = 8;
-    packet.field62 = 0;
-    packet.field63 = 0;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.alpha = 0xFF;
+    packet.updateCallback = 8;
+    packet.updateCallback2 = 0;
+    packet.groundCallback = 0;
     packet.field64 = 0;
-    packet.field65 = 0;
-    packet.field66 = 0;
+    packet.wallCallback = 0;
+    packet.expiredCallback = 0;
     packet.field67 = 0;
-    packet.field68 = 2;
+    packet.matrixCallback = 2;
     packet.field6A = 1;
-    packet.owner = arg3;
-    packet.owner_type = arg3->unique_id;
-    packet.field72 = 6;
-    packet.field74 = 0x2A;
-    func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], arg6);
+    packet.owner = owner;
+    packet.owner_type = owner->unique_id;
+    packet.fadeTime = 6;
+    packet.fadeRate = 0x2A;
+    func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], group);
 }
 
 void func_151D4668(struct127 *arg0) {
@@ -570,71 +570,71 @@ typedef struct Game200930SpawnPacket {
     s32 callback_data[3];
 } Game200930SpawnPacket;
 
-void func_151D469C(struct127 *arg0, u8 arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_151D469C(struct127 *owner, u8 subtype, s16 initialTimer, u8 arg3, s32 group) {
     Game200930SpawnPacket packet;
     TimedEffect *result;
 
-    packet.owner = arg0;
-    packet.type = arg0->unique_id;
-    packet.subtype = arg1;
+    packet.owner = owner;
+    packet.type = owner->unique_id;
+    packet.subtype = subtype;
     packet.value = 0.0f;
     packet.variant = -1;
     packet.flags = 0;
-    if (arg1 == 6) {
+    if (subtype == 6) {
         packet.variant = 0x82;
     }
-    if ((arg0->jointMatrices != NULL) &&
-        ((arg0->hiddenViews & 0xF) != 0xF)) {
-        D_8008FC70[arg1](arg0, packet.variant, packet.callback_data);
+    if ((owner->jointMatrices != NULL) &&
+        ((owner->hiddenViews & 0xF) != 0xF)) {
+        D_8008FC70[subtype](owner, packet.variant, packet.callback_data);
         packet.flags |= 1;
     }
-    result = func_15149130(arg2, -1, 0x41, -1, 1, 0x35, 0x20, arg3, arg4);
+    result = func_15149130(initialTimer, -1, 0x41, -1, 1, 0x35, 0x20, arg3, group);
     if (result != 0) {
         func_10022EC0(result + 1, &packet, 0x20U);
     }
 }
 
 typedef struct Game200930TrailDescriptor {
-    s32 field00;
-    s32 field04;
-    s16 field08;
-    s16 field0A;
-    s32 field0C;
-    s32 field10;
-    u8 field14;
-    u8 field15;
-    u8 field16;
-    u8 field17;
-    u8 field18;
-    u8 field19;
-    u8 field1A;
-    u8 field1B;
-    u8 field1C;
-    s8 field1D;
-    s16 field1E;
-    s16 field20;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha;
+    u8 intensity;
+    s8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 field22;
     f32 field24;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    f32 field50;
-    f32 field54;
-    u32 field58;
+    f32 halfWidth;
+    f32 halfHeight;
+    f32 positionX;
+    f32 positionY;
+    f32 positionZ;
+    f32 offsetX;
+    f32 offsetY;
+    f32 offsetZ;
+    f32 velocityX;
+    f32 velocityY;
+    f32 velocityZ;
+    f32 gravity;
+    u32 flags;
     u8 pad5C[0x4];
     s8 field60;
     s8 field61;
-    s8 field62;
-    s8 field63;
-    s8 field64;
-    s8 field65;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    s8 callbackSet;
     u8 pad66[0xA];
 } Game200930TrailDescriptor;
 
@@ -645,7 +645,7 @@ typedef struct Game200930TrailAux {
 
 typedef struct Game200930TrailEmitter {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D;
@@ -693,59 +693,59 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         Game200930TrailAux tail;
 
         tail.fieldC = 0.915686f;
-        packet.field1D = 0x6C;
-        packet.field08 = 0x5103;
-        packet.field00 = 0x200005;
-        packet.field1E = 0x46;
-        packet.field20 = 3;
-        packet.field58 = 0x90DE07;
+        packet.texture = 0x6C;
+        packet.modes = 0x5103;
+        packet.geometrySet = 0x200005;
+        packet.fadeTime = 0x46;
+        packet.fadeRate = 3;
+        packet.flags = 0x90DE07;
         packet.field60 = 8;
         packet.field61 = 6;
-        packet.field62 = 0x20;
-        packet.field63 = -1;
-        packet.field04 = 0;
-        packet.field0C = 0;
-        packet.field10 = 0;
-        packet.field64 = -1;
-        packet.field65 = 0;
+        packet.updateCallback = 0x20;
+        packet.expiredCallback = -1;
+        packet.geometryClear = 0;
+        packet.frame = 0;
+        packet.frameSpeed = 0;
+        packet.drawCallback = -1;
+        packet.callbackSet = 0;
         packet.field22 = 0x46;
-        packet.field14 = 0xDD;
-        packet.field15 = 0xD3;
-        packet.field16 = 0xCD;
-        packet.field17 = 0xFF;
-        packet.field18 = 0x57;
-        packet.field19 = 0x55;
-        packet.field1A = 0x5A;
-        packet.field1C = 0xFF;
-        packet.field3C = 0.0f;
-        packet.field40 = 0.0f;
-        packet.field44 = 0.0f;
+        packet.red = 0xDD;
+        packet.green = 0xD3;
+        packet.blue = 0xCD;
+        packet.colorAlpha = 0xFF;
+        packet.red2 = 0x57;
+        packet.green2 = 0x55;
+        packet.blue2 = 0x5A;
+        packet.intensity = 0xFF;
+        packet.offsetX = 0.0f;
+        packet.offsetY = 0.0f;
+        packet.offsetZ = 0.0f;
         packet.field24 = 1.02555f;
         do {
             Game200930TrailEffect *result;
 
             {
                 f32 t = func_150ADA68();
-                packet.field30 = delta.x * t + old.x;
-                packet.field34 = delta.y * t + old.y;
-                packet.field38 = delta.z * t + old.z;
+                packet.positionX = delta.x * t + old.x;
+                packet.positionY = delta.y * t + old.y;
+                packet.positionZ = delta.z * t + old.z;
             }
-            packet.field48 = delta.x * D_800BE9A8 * 0.298f;
-            packet.field4C = delta.y * D_800BE9A8 * 0.298f;
-            packet.field50 = delta.z * D_800BE9A8 * 0.298f;
+            packet.velocityX = delta.x * D_800BE9A8 * 0.298f;
+            packet.velocityY = delta.y * D_800BE9A8 * 0.298f;
+            packet.velocityZ = delta.z * D_800BE9A8 * 0.298f;
             tail.field0 = func_150ADA20() & 0xFF;
             tail.field1 = func_150ADA20() & 0xFF;
             tail.field2 = func_150ADA20() % 5 + 4;
             tail.field3 = func_150ADA20() % 5 + 4;
             tail.field4 = func_150ADA68() * 6.0f;
             tail.field8 = func_150ADA68() * 6.0f;
-            packet.field54 = func_150ADA68() * 0.18f + 0.13000001f;
-            packet.field58 &= ~0xC0;
-            packet.field58 |= ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
-            packet.field1B = func_150ADA20() % 61 + 0x3C;
-            packet.field0A = func_150ADA20() % 11 + 0x46;
-            packet.field28 = packet.field2C = func_150ADA68() * 40.0f + 40.0f;
-            result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->unk_1);
+            packet.gravity = func_150ADA68() * 0.18f + 0.13000001f;
+            packet.flags &= ~0xC0;
+            packet.flags |= ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
+            packet.alpha = func_150ADA20() % 61 + 0x3C;
+            packet.timer = func_150ADA20() % 11 + 0x46;
+            packet.halfWidth = packet.halfHeight = func_150ADA68() * 40.0f + 40.0f;
+            result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->group);
             if (result != NULL) {
                 func_10022EC0(&result->aux, &tail, 0x10);
             }
@@ -789,9 +789,9 @@ s32 func_151D4D04(s32 arg0, s32 arg1) {
 /* Call context: func_151D469C: unique active project prototype */
 void func_151D469C(struct127 *, u8, s16, u8, s32);
 
-void func_151D4D58(struct127 *arg0) {
-    func_151D469C(arg0, 0, 0x50, 0xFF, 1);
-    func_151D469C(arg0, 1, 0x50, 0xFF, 1);
+void func_151D4D58(struct127 *owner) {
+    func_151D469C(owner, 0, 0x50, 0xFF, 1);
+    func_151D469C(owner, 1, 0x50, 0xFF, 1);
 }
 void func_1507DE4C(void *);
 void func_15137610(void *, void *, void *, s32, u8, s32);
@@ -801,48 +801,48 @@ struct Game1C2050Owner;
 struct Game1EF500EmitterVector;
 void func_151C2050(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
 
-void func_151D4DAC(void *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
+void func_151D4DAC(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s32 arg5, s32 arg6, s32 arg7, s32 group) {
     s32 sp24;
     s32 temp_v0_3;
 
-    if ((((struct127 *)arg0)->id == 9) || (((struct127 *)arg0)->id == 0xF) || (((struct127 *)arg0)->id == 0x10) || (((struct127 *)arg0)->id == 0x12) || (((struct127 *)arg0)->id == 0x17) || (((struct127 *)arg0)->id == 0x1B) || (((struct127 *)arg0)->id == 0x1E) || (((struct127 *)arg0)->id == 0x28) || (((struct127 *)arg0)->id == 0x29) || (((struct127 *)arg0)->id == 0x2A) || (((struct127 *)arg0)->id == 0x2B) || (((struct127 *)arg0)->id == 0x2C) || (((struct127 *)arg0)->id == 0x2E) || (((struct127 *)arg0)->id == 0x38) || (((struct127 *)arg0)->id == 0x41) || (((struct127 *)arg0)->id == 0x42) || (((struct127 *)arg0)->id == 0x4B) || (((struct127 *)arg0)->id == 0x46) || (((struct127 *)arg0)->id == 0x47) || (((struct127 *)arg0)->id == 0x49) || (((struct127 *)arg0)->id == 0x4A) || (((struct127 *)arg0)->id == 0x4C) || (((struct127 *)arg0)->id == 0x4D) || (((struct127 *)arg0)->id == 0x4E) || (((struct127 *)arg0)->id == 0x4F) || (((struct127 *)arg0)->id == 0x52) || (((struct127 *)arg0)->id == 0x5D) || (((struct127 *)arg0)->id == 0x60) || (((struct127 *)arg0)->id == 0x61) || (((struct127 *)arg0)->id == 0x66) || (((struct127 *)arg0)->id == 0x67) || (((struct127 *)arg0)->id == 0x70) || (((struct127 *)arg0)->id == 0x73) || (((struct127 *)arg0)->id == 0x77) || (((struct127 *)arg0)->id == 0x7B) || (((struct127 *)arg0)->id == 0x89) || (((struct127 *)arg0)->id == 0x8C) || (((struct127 *)arg0)->id == 0x8E) || (((struct127 *)arg0)->id == 0x8F) || (((struct127 *)arg0)->id == 0x91) || (((struct127 *)arg0)->id == 0x9E) || (((struct127 *)arg0)->id == 0xA6) || (((struct127 *)arg0)->id == 0xAB) || (((struct127 *)arg0)->id == 0xAC) || (((struct127 *)arg0)->id == 0xB2) || (((struct127 *)arg0)->id == 0xB4) || (((struct127 *)arg0)->id == 0x5B)) {
+    if ((((struct127 *)actor)->id == 9) || (((struct127 *)actor)->id == 0xF) || (((struct127 *)actor)->id == 0x10) || (((struct127 *)actor)->id == 0x12) || (((struct127 *)actor)->id == 0x17) || (((struct127 *)actor)->id == 0x1B) || (((struct127 *)actor)->id == 0x1E) || (((struct127 *)actor)->id == 0x28) || (((struct127 *)actor)->id == 0x29) || (((struct127 *)actor)->id == 0x2A) || (((struct127 *)actor)->id == 0x2B) || (((struct127 *)actor)->id == 0x2C) || (((struct127 *)actor)->id == 0x2E) || (((struct127 *)actor)->id == 0x38) || (((struct127 *)actor)->id == 0x41) || (((struct127 *)actor)->id == 0x42) || (((struct127 *)actor)->id == 0x4B) || (((struct127 *)actor)->id == 0x46) || (((struct127 *)actor)->id == 0x47) || (((struct127 *)actor)->id == 0x49) || (((struct127 *)actor)->id == 0x4A) || (((struct127 *)actor)->id == 0x4C) || (((struct127 *)actor)->id == 0x4D) || (((struct127 *)actor)->id == 0x4E) || (((struct127 *)actor)->id == 0x4F) || (((struct127 *)actor)->id == 0x52) || (((struct127 *)actor)->id == 0x5D) || (((struct127 *)actor)->id == 0x60) || (((struct127 *)actor)->id == 0x61) || (((struct127 *)actor)->id == 0x66) || (((struct127 *)actor)->id == 0x67) || (((struct127 *)actor)->id == 0x70) || (((struct127 *)actor)->id == 0x73) || (((struct127 *)actor)->id == 0x77) || (((struct127 *)actor)->id == 0x7B) || (((struct127 *)actor)->id == 0x89) || (((struct127 *)actor)->id == 0x8C) || (((struct127 *)actor)->id == 0x8E) || (((struct127 *)actor)->id == 0x8F) || (((struct127 *)actor)->id == 0x91) || (((struct127 *)actor)->id == 0x9E) || (((struct127 *)actor)->id == 0xA6) || (((struct127 *)actor)->id == 0xAB) || (((struct127 *)actor)->id == 0xAC) || (((struct127 *)actor)->id == 0xB2) || (((struct127 *)actor)->id == 0xB4) || (((struct127 *)actor)->id == 0x5B)) {
         func_151C2050(arg1, arg2, arg6, 9,
                       arg4 != 0 ? ((Game1F1F60Hit *)arg4)->dist : 0.0f);
     }
-    if (((struct127 *)arg0)->health == 0) {
+    if (((struct127 *)actor)->health == 0) {
         sp24 = 1;
     } else {
         sp24 = 0;
     }
     arg5 = arg5 | 0x60000;
     if ((arg4 != 0) && (((Game1F1F60Hit *)arg4)->type == 3) && (((Game1F1F60Hit *)arg4)->field_58 == 0xA)) {
-        if ((s32)((struct127 *)arg0)->health >= 3) {
-            ((struct127 *)arg0)->health--;
+        if ((s32)((struct127 *)actor)->health >= 3) {
+            ((struct127 *)actor)->health--;
         } else {
-            ((struct127 *)arg0)->health = 0U;
-            func_1507DE4C(arg0);
-            func_15138C80(arg0, 0xFF, 1);
+            ((struct127 *)actor)->health = 0U;
+            func_1507DE4C(actor);
+            func_15138C80(actor, 0xFF, 1);
             arg5 = 0x100020;
         }
     }
-    func_15137610(arg0, arg2, arg3, arg6, (s32)(u8)arg7, arg8);
+    func_15137610(actor, arg2, arg3, arg6, (s32)(u8)arg7, group);
     if (sp24 == 0) {
         temp_v0_3 = (u32) (func_150484A0(((Vec3f *)arg6)->x, ((Vec3f *)arg6)->z) * 10430.378f) & 0xFFFF;
-        func_1505D024(arg0, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)D_800CC2D0) / 812 : -1);
+        func_1505D024(actor, arg5 | 0x80000, ((temp_v0_3 - 0x4000) | 1) & 0xFFFF, arg1 != 0 ? (arg1 - (s32)D_800CC2D0) / 812 : -1);
     }
 }
 
 void func_151D5148(struct127 *arg0) {
-    struct126 *temp_v0;
+    struct126 *extension;
     s16 temp_v1;
 
-    temp_v0 = arg0->extension;
-    temp_v1 = temp_v0->unk24;
+    extension = arg0->extension;
+    temp_v1 = extension->unk24;
     if (temp_v1 > 0) {
-        temp_v0->unk24 = (s16) (temp_v1 - 1);
-        temp_v0 = arg0->extension;
+        extension->unk24 = (s16) (temp_v1 - 1);
+        extension = arg0->extension;
     }
-    temp_v0->attackCount = (s16)(temp_v0->attackCount + 1);
+    extension->attackCount = (s16)(extension->attackCount + 1);
 }
 void func_151450B4(void *, void *, void *);
 
@@ -895,7 +895,7 @@ typedef struct Game200930Spawn {
 } Game200930Spawn;
 
 void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
-                   u8 arg5, s32 arg6) {
+                   u8 arg5, s32 group) {
     s32 i;
     Game200930Spawn data;
 
@@ -905,7 +905,7 @@ void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
     data.value3 = arg3;
     for (i = 0; i < D_80082FA0 + 1; i++) {
         // RULE-EXCEPTION: value-neutral cast, the (s32) round trip keeps the copy on its own address (0x151D536C addiu t6,sp,0x3C) apart from the call's (0x151D537C addiu s1,sp,0x3C); plain &data scores 928, the cast on the copy target 728, (u32) also 0
-        func_15164F0C(arg4, i, (void *)(s32)&data, arg5, arg6);
+        func_15164F0C(arg4, i, (void *)(s32)&data, arg5, group);
     }
 }
 u8 *func_151D8868(s8 *, s32, u8, s32);
@@ -1019,18 +1019,18 @@ void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 f32 func_150ADA68(void);
 void func_151D5514(f32 *, u8, s32);
 
-void func_151D5648(f32 *arg0, u8 arg1, s32 arg2) {
+void func_151D5648(f32 *arg0, u8 arg1, s32 group) {
     u32 random;
     f32 random_float;
     u32 random_value;
 
-    func_151D5514(arg0, arg1, arg2);
-    func_151D3FF4(arg0, arg1, arg2);
+    func_151D5514(arg0, arg1, group);
+    func_151D3FF4(arg0, arg1, group);
     random_float = func_150ADA68();
     random = func_150ADA20();
     random_value = (random % 56U) + 0xC8;
     func_151541B8(arg0, (random_float * 4.0f) + 12.0f, 1.6409999f,
-                  (f32)random_value, 0.0f, arg1, arg2);
+                  (f32)random_value, 0.0f, arg1, group);
 }
 void func_15145EA4(s32 *, s32 *, s32, s32);
 void func_151D4408(void *, Vec3f *, s32, struct127 *, f32, s32, s32);
@@ -1044,14 +1044,14 @@ typedef struct Game200930RayLocals {
     Vec3f second;
 } Game200930RayLocals;
 
-void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
-                   f32 arg4, u8 arg5, s32 arg6) {
+void func_151D5714(struct127 *owner, s32 arg1, s32 arg2, u8 arg3,
+                   f32 arg4, u8 arg5, s32 group) {
     Game200930RayLocals locals;
 
     {
-        f32 (*transforms)[4][4] = arg0->jointMatrices;
+        f32 (*transforms)[4][4] = owner->jointMatrices;
 
-        if ((transforms == NULL) || ((arg0->hiddenViews & 0xF) == 0xF)) {
+        if ((transforms == NULL) || ((owner->hiddenViews & 0xF) == 0xF)) {
             return;
         }
         locals.transform = (s32)transforms[arg3];
@@ -1064,7 +1064,7 @@ void func_151D5714(struct127 *arg0, s32 arg1, s32 arg2, u8 arg3,
         locals.first.y -= locals.second.y;
         locals.first.z -= locals.second.z;
     }
-    func_151D4408(&locals.second, &locals.first, locals.transform, arg0, arg4, arg5, arg6);
+    func_151D4408(&locals.second, &locals.first, locals.transform, owner, arg4, arg5, group);
 }
 void func_151D5174(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
 void func_151D5A18(struct127 *, s32, void *, void *, void *, s32, u8);
@@ -1170,7 +1170,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
         if (actor->unk5 == 3) {
             continue;
         }
-        if (D_800BE9F0 != 0x23 && actor->id == 0xFF) {
+        if (D_800BE9F0 != LEVEL_W2_WARBOSS && actor->id == 0xFF) {
             continue;
         }
         if (actor == arg2) {

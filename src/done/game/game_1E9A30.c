@@ -23,12 +23,12 @@ s32 func_151BC580(BloodTrailEffect *arg0) {
 }
 
 void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    s32 temp_v1;
+    s32 actor;
     EffectOwner *temp_v0;
 
-    temp_v1 = (s32)((EffectOwner *)(arg0 + 1))->actor;
+    actor = (s32)((EffectOwner *)(arg0 + 1))->actor;
     if (arg2 == 0) {
-        if ((temp_v1 == arg1->subject.address) || (((EffectOwner *)(arg0 + 1))->actorKey == arg1->unk_04.key)) {
+        if ((actor == arg1->subject.address) || (((EffectOwner *)(arg0 + 1))->actorKey == arg1->unk_04.key)) {
             func_1516972C(arg0);
         }
     } else {
@@ -203,7 +203,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151BCA90(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     Vtx_t *vtx;
     Game1E9A30Trail *records;
     Vec3f *camera;
@@ -228,11 +228,11 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
             records = arg0->points;
             camera = func_15144B34(arg2);
             flag = 1;
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
-            arg1 = func_15142C10(arg1, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-            arg1 = func_1513F4E4(arg1, 0x4E, &flag);
-            arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
-            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+            gdl = func_1513F4E4(gdl, 0x4E, &flag);
+            gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
+            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -342,9 +342,9 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
                 vtx->cn[3] = nextAlpha;
                 vtx->flag = 0;
                 vtx++;
-                gSPVertex(arg1++, vtx - 4, 4, 0);
-                gSP1Triangle(arg1++, 0, 1, 2, 0);
-                gSP1Triangle(arg1++, 1, 3, 2, 0);
+                gSPVertex(gdl++, vtx - 4, 4, 0);
+                gSP1Triangle(gdl++, 0, 1, 2, 0);
+                gSP1Triangle(gdl++, 1, 3, 2, 0);
                 previous = index;
                 index--;
                 if (index < 0) {
@@ -359,7 +359,7 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *arg1, s16 arg2) {
             } while (previous != arg0->tail);
         }
     }
-    return arg1;
+    return gdl;
 }
 void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1E9A30TrailPart *target;
@@ -397,13 +397,13 @@ typedef struct Game1E9A30Light {
 } Game1E9A30Light;
 
 s32 func_151BD2BC(LightEffect *arg0) {
-    struct127 *temp_v0;
+    struct127 *actor;
 
-    temp_v0 = ((Game1E9A30Light *)arg0)->actor;
-    if (temp_v0->interaction_state == 0) {
+    actor = ((Game1E9A30Light *)arg0)->actor;
+    if (actor->interaction_state == 0) {
         return 0;
     }
-    if (temp_v0->unique_id != ((Game1E9A30Light *)arg0)->uniqueId) {
+    if (actor->unique_id != ((Game1E9A30Light *)arg0)->uniqueId) {
         return 0;
     }
     return 1;
@@ -483,18 +483,18 @@ s32 func_151BD42C(BloodSprayEffect *arg0) {
     return 1;
 }
 typedef struct Game1E9A30Particle {
-    s32 flags, zero4;
-    s16 texture, lifetime;
-    s32 zeroC, zero10;
-    u8 red, green, blue, alpha0, red1, green1, blue1;
-    u8 alpha, maximum, kind;
-    s16 duration, period, field22;
-    f32 field24, width, height;
+    s32 geometrySet, geometryClear;
+    s16 modes, lifetime;
+    s32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha, red1, green1, blue1;
+    u8 alpha, intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     f32 x, y, z;
     f32 originX, originY, originZ;
-    f32 vx, vy, vz, rotation;
-    s32 mode, unused5C;
-    s8 field60, field61, field62, field63, field64, field65;
+    f32 vx, vy, vz, gravity;
+    s32 flags, unused5C;
+    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
     u8 pad66[0xA];
 } Game1E9A30Particle;
 
@@ -522,35 +522,35 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
     struct127 *obj = arg5->actor;
 
     if ((obj->hiddenViews & 0xF) != 0xF) {
-        particle.kind = 0x29;
-        particle.texture = 0xE03;
-        particle.flags = 0x200005;
-        particle.zero4 = 0;
-        particle.zeroC = 0;
-        particle.zero10 = 0;
-        particle.rotation = (func_150ADA68() * 251.0f + 44.0f) * 0.001f;
-        particle.duration = 0x14;
-        particle.period = 0xC;
-        particle.mode = ((func_150ADA20() & 1) ? 0x40 : 0) | (((func_150ADA20() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
+        particle.texture = 0x29;
+        particle.modes = 0xE03;
+        particle.geometrySet = 0x200005;
+        particle.geometryClear = 0;
+        particle.frame = 0;
+        particle.frameSpeed = 0;
+        particle.gravity = (func_150ADA68() * 251.0f + 44.0f) * 0.001f;
+        particle.fadeTime = 0x14;
+        particle.fadeRate = 0xC;
+        particle.flags = ((func_150ADA20() & 1) ? 0x40 : 0) | (((func_150ADA20() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
         particle.field60 = 3;
         particle.field61 = 3;
-        particle.field63 = -1;
-        particle.field64 = -1;
-        particle.field65 = 7;
+        particle.expiredCallback = -1;
+        particle.drawCallback = -1;
+        particle.callbackSet = 7;
         particle.field22 = 0x22;
         particle.red = 0xDD;
         particle.green = 0xD3;
         particle.blue = 0xCD;
-        particle.alpha0 = 0xFF;
+        particle.colorAlpha = 0xFF;
         particle.red1 = 0x57;
         particle.green1 = 0x55;
         particle.blue1 = 0x5A;
         scale = 0.934719f;
         particle.field24 = 1.034358f;
         particle.alpha = func_150ADA20() % 156U + 0x64;
-        particle.maximum = 0xFF;
+        particle.intensity = 0xFF;
         particle.lifetime = func_150ADA20() % 18U + 0x19;
-        particle.width = particle.height = func_150ADA68() * 53.0f + 49.0f;
+        particle.halfWidth = particle.halfHeight = func_150ADA68() * 53.0f + 49.0f;
         particle.vx = (arg1->x - arg0->x) * arg5->unk_74;
         particle.vy = (arg1->y - arg0->y) * arg5->unk_74;
         particle.vz = (arg1->z - arg0->z) * arg5->unk_74;
@@ -562,7 +562,7 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
         particle.z += particle.vz * arg4;
         owner.object = arg5->actor;
         owner.id = arg5->actor->unique_id;
-        particle.field62 = 0x13;
+        particle.updateCallback = 0x13;
         particle.originX = arg5->actor->x_position;
         particle.originY = arg5->actor->y_position;
         particle.originZ = arg5->actor->z_position;
@@ -610,28 +610,28 @@ void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E9A30BurstEffect {
-    u8 kind;
-    u8 mode;
-    s16 flags;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 lifetime;
     u8 pad06[2];
-    s32 field08;
-    s32 field0C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
-    f32 field14;
-    f32 field18;
-    Vec3f field1C;
+    f32 width;
+    f32 height;
+    Vec3f position;
     Vec3f field28;
     f32 field34;
     f32 field38;
     f32 field3C;
-    s32 field40;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 field46;
     u8 field47;
-    s32 field48;
-    u8 field4C;
+    s32 visibility;
+    u8 viewMask;
     u8 pad4D[0xB];
 } Game1E9A30BurstEffect;
 
@@ -668,18 +668,18 @@ typedef struct Game1E9A30BurstGlowShape {
     u8 pad5A[2];
 } Game1E9A30BurstGlowShape;
 
-void func_151BD828(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151BD828(struct127 *owner, u8 arg1, s32 group) {
     TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
 
-    burst.owner = arg0;
-    burst.id = arg0->unique_id;
+    burst.owner = owner;
+    burst.id = owner->unique_id;
     burst.sparks[0] = 0;
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
-    object = func_15149130(0x12C, -1, 0x40, -1, 0, 0x33, 0x18, arg1, arg2);
+    object = func_15149130(0x12C, -1, 0x40, -1, 0, 0x33, 0x18, arg1, group);
     if (object != NULL) {
         data = (Game127060BurstData *)(object + 1);
         func_10022EC0(data, &burst, sizeof(burst));
@@ -688,9 +688,9 @@ void func_151BD828(struct127 *arg0, u8 arg1, s32 arg2) {
             Game1E9A30BurstEffect sparkEffect;
 
             spark.field58 = 0;
-            spark.field54 = (arg0->xz_scale + arg0->y_scale) * 0.5f;
-            spark.owner = arg0;
-            spark.id = arg0->unique_id;
+            spark.field54 = (owner->xz_scale + owner->y_scale) * 0.5f;
+            spark.owner = owner;
+            spark.id = owner->unique_id;
             spark.field08 = 15.045272f;
             spark.field10 = 5.8676558f;
             spark.field18 = 12.111444f;
@@ -698,20 +698,20 @@ void func_151BD828(struct127 *arg0, u8 arg1, s32 arg2) {
             spark.field24 = 0.0f;
             spark.field28 = 0.0f;
             spark.field38 = 0.0f;
-            sparkEffect.field14 = 0.0f;
-            sparkEffect.field18 = 0.0f;
-            spark.field3C = 0.0f;
+            sparkEffect.width = 0.0f;
+            sparkEffect.height = 0.0f;
+            spark.alpha = 0.0f;
             spark.field48 = 1.0f;
             spark.field40 = 1.0f;
             spark.field4C = 1.0f;
             spark.field44 = 1.0f;
             spark.object = object;
-            sparkEffect.kind = 0x5F;
-            sparkEffect.mode = 8;
-            sparkEffect.flags = 0x2203;
+            sparkEffect.texture = 0x5F;
+            sparkEffect.callbackSet = 8;
+            sparkEffect.modes = 0x2203;
             sparkEffect.lifetime = 0x12C;
-            sparkEffect.field08 = 0;
-            sparkEffect.field0C = 0;
+            sparkEffect.frame = 0;
+            sparkEffect.frameSpeed = 0;
             sparkEffect.color[0] = 0xFF;
             sparkEffect.color[1] = 0xFF;
             sparkEffect.color[2] = 0xFF;
@@ -722,20 +722,20 @@ void func_151BD828(struct127 *arg0, u8 arg1, s32 arg2) {
             spark.field2C = 160.0f;
             spark.field30 = 95.0f;
             spark.field34 = 207.5f;
-            sparkEffect.field1C = D_800A5480;
+            sparkEffect.position = D_800A5480;
             sparkEffect.field28 = D_800A5480;
             sparkEffect.field34 = 1.0f;
             sparkEffect.field38 = 1.0f;
             sparkEffect.field3C = 1.0f;
-            sparkEffect.field40 = 0x40EC0000;
-            sparkEffect.field44 = 0;
-            sparkEffect.field45 = 0xFF;
+            sparkEffect.flags = 0x40EC0000;
+            sparkEffect.alpha = 0;
+            sparkEffect.intensity = 0xFF;
             sparkEffect.field46 = 0;
             sparkEffect.field47 = 7;
-            sparkEffect.field48 = 0;
+            sparkEffect.visibility = 0;
             for (spark.index = 0; spark.index < 2; spark.index++) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
-                    ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, arg2);
+                    ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
                 if (data->sparks[spark.index] != 0) {
                     func_10022EC0(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
@@ -748,9 +748,9 @@ void func_151BD828(struct127 *arg0, u8 arg1, s32 arg2) {
 
             glow.field00 = 0;
             glow.field04 = 1.0f;
-            glow.owner = arg0;
+            glow.owner = owner;
             glow.object = object;
-            glow.id = arg0->unique_id;
+            glow.id = owner->unique_id;
             shape.field00 = 50.3f;
             shape.field04 = 50.3f;
             shape.field08 = 30.9f;
@@ -780,32 +780,32 @@ void func_151BD828(struct127 *arg0, u8 arg1, s32 arg2) {
             shape.field57 = 0;
             shape.field58 = 0xF;
             shape.field59 = -1;
-            glowEffect.kind = 0x60;
-            glowEffect.mode = 3;
-            glowEffect.flags = 0x2203;
+            glowEffect.texture = 0x60;
+            glowEffect.callbackSet = 3;
+            glowEffect.modes = 0x2203;
             glowEffect.lifetime = 0x12C;
-            glowEffect.field08 = 0;
-            glowEffect.field0C = 0;
+            glowEffect.frame = 0;
+            glowEffect.frameSpeed = 0;
             glowEffect.color[0] = 0xFF;
             glowEffect.color[1] = 0xFF;
             glowEffect.color[2] = 0xFF;
             glowEffect.color[3] = 0xFF;
-            glowEffect.field14 = 100.0f;
-            glowEffect.field18 = 100.0f;
-            glowEffect.field1C = D_800A5480;
+            glowEffect.width = 100.0f;
+            glowEffect.height = 100.0f;
+            glowEffect.position = D_800A5480;
             glowEffect.field28 = D_800A5480;
             glowEffect.field34 = 1.0f;
             glowEffect.field38 = 1.0f;
             glowEffect.field3C = 1.0f;
-            glowEffect.field40 = 0xCD2002;
-            glowEffect.field44 = 0xFF;
-            glowEffect.field45 = 0xFF;
+            glowEffect.flags = 0xCD2002;
+            glowEffect.alpha = 0xFF;
+            glowEffect.intensity = 0xFF;
             glowEffect.field46 = 0;
             glowEffect.field47 = 7;
-            glowEffect.field48 = 0;
-            glowEffect.field4C = 0xFF;
+            glowEffect.visibility = 0;
+            glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {
-                data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, arg2);
+                data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
                 if (data->glows[glow.index] != 0) {
                     func_10022EC0(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }

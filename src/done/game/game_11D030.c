@@ -10,9 +10,9 @@
 
 typedef struct Game11D030Emission {
     Vec3f position;
-    s16 life, fieldE;
-    s32 field10;
-    u8 field14, mode;
+    s16 life, flags;
+    s32 callbackSet;
+    u8 updateCallback3, capacity;
     u8 pad16[6];
 } Game11D030Emission;
 typedef struct Game11D030Motion {
@@ -50,8 +50,8 @@ void func_150EFB80(TimedEffect *arg0) {
         parent = state->parent;
         if (((Game11C2B0Link *)(parent + 1))->flags & 1) {
             spawn.position = parent->unk_40;
-            spawn.fieldE = 5;
-            spawn.field10 = 10;
+            spawn.flags = 5;
+            spawn.callbackSet = 10;
             motion.kind = 4;
             motion.mode = 2;
             motion.flags = 3;
@@ -76,7 +76,7 @@ void func_150EFB80(TimedEffect *arg0) {
             motion.field39 = 0;
             m = &motion;
             do {
-                spawn.mode = func_150ADA20() % 3U + 3;
+                spawn.capacity = func_150ADA20() % 3U + 3;
                 spawn.life = (func_150ADA20() & 0xF) + 0x28;
                 motion.speed = func_150ADA68() * 10.0f + 22.0f;
                 func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 31U - 0x37,
@@ -95,17 +95,17 @@ void func_150EFB80(TimedEffect *arg0) {
 }
 
 typedef struct Game11D030SpawnDescriptor {
-    u8 kind, mode;
-    u16 flags;
+    u8 texture, callbackSet;
+    u16 modes;
     s16 lifetime;
     u8 pad6[2];
-    s32 callback0, callback1;
+    s32 frame, frameSpeed;
     u8 colors[4];
-    f32 field14, field18;
+    f32 width, height;
     f32 position[3], direction[3], scales[3];
-    u32 options;
+    u32 flags;
     u8 channels[4];
-    s32 parameter;
+    s32 visibility;
     u8 pad4C[0xC];
 } Game11D030SpawnDescriptor;
 
@@ -131,29 +131,29 @@ typedef struct Game11D030SpawnOwner {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151407D0();
 
-s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
-                   s32 arg5, u8 arg6, s32 arg7) {
+s32 func_150EFEC8(u8 *actor, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
+                   s32 arg5, u8 arg6, s32 group) {
     s32 value;
     Game11D030SpawnParameters parameters;
     Game11D030SpawnDescriptor descriptor;
     Game11D030SpawnOwner owner;
 
-    owner.actor = arg0;
-    owner.kind = arg0[0x3B];
+    owner.actor = actor;
+    owner.kind = actor[0x3B];
     owner.mode = arg1;
     owner.data = (BeamEffect *)arg5;
-    descriptor.kind = D_8008FD00(arg0, arg1);
-    descriptor.mode = 3;
-    descriptor.flags = 0x2203;
+    descriptor.texture = D_8008FD00(actor, arg1);
+    descriptor.callbackSet = 3;
+    descriptor.modes = 0x2203;
     descriptor.lifetime = 0x12C;
-    descriptor.callback0 = 0;
-    descriptor.callback1 = 0;
+    descriptor.frame = 0;
+    descriptor.frameSpeed = 0;
     descriptor.colors[0] = arg2;
     descriptor.colors[1] = arg3;
     descriptor.colors[2] = arg4;
     descriptor.colors[3] = 0xFF;
-    descriptor.field18 = 100.0f;
-    descriptor.field14 = 100.0f;
+    descriptor.height = 100.0f;
+    descriptor.width = 100.0f;
     descriptor.position[0] = 0.0f;
     descriptor.position[1] = 0.0f;
     descriptor.position[2] = 0.0f;
@@ -163,12 +163,12 @@ s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     descriptor.scales[0] = 1.0f;
     descriptor.scales[1] = 1.0f;
     descriptor.scales[2] = 1.0f;
-    descriptor.options = 0xCD2002;
+    descriptor.flags = 0xCD2002;
     descriptor.channels[0] = 0xFF;
     descriptor.channels[1] = 0xFF;
     descriptor.channels[2] = 0;
     descriptor.channels[3] = 6;
-    descriptor.parameter = 0;
+    descriptor.visibility = 0;
     parameters.values[1] = 160.0f;
     parameters.values[0] = 160.0f;
     parameters.values[3] = 80.0f;
@@ -198,7 +198,7 @@ s32 func_150EFEC8(u8 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     parameters.colors[3] = 0xFF;
     parameters.state = 0xA;
     parameters.mode = -1;
-    value = func_151407D0(&parameters, 0x6C, &descriptor, 0x1E, 0, 0, 0, -1, arg6, arg7);
+    value = func_151407D0(&parameters, 0x6C, &descriptor, 0x1E, 0, 0, 0, -1, arg6, group);
     if (value != 0) {
         func_10022EC0((FlareBeamEffect *)value + 1, &owner, 0xC);
     }
@@ -225,7 +225,7 @@ s32 func_150F00EC(FlareBeamEffect *arg0) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-LightEffect *func_150F0198(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6) {
+LightEffect *func_150F0198(u8 range, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5, s32 group) {
     LightEffect *value;
     struct {
         s32 payload;
@@ -241,8 +241,8 @@ LightEffect *func_150F0198(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s32 arg4, u8 arg5
     locals.position[0] = 0;
     locals.position[1] = 0;
     locals.position[2] = 0;
-    value = func_151602C0(&locals.settings, &locals.position[0], arg0, arg1, arg2,
-                          arg3, 0xFF, 0, 4, arg5, arg6);
+    value = func_151602C0(&locals.settings, &locals.position[0], range, arg1, arg2,
+                          arg3, 0xFF, 0, 4, arg5, group);
     if (value != 0) {
         func_10022EC0(value + 1, &locals.payload, 4);
     }

@@ -59,9 +59,9 @@ void *func_151580B0(void *, s32, s32, u8, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
 void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
-                       f32 arg2, Vec3f *arg3, Vec3f *arg4,
-                       f32 arg5, f32 arg6, u8 arg7, s16 arg8, u8 arg9,
-                       s32 arg10, u8 arg11, s32 arg12) {
+                       f32 scale, Vec3f *arg3, Vec3f *arg4,
+                       f32 arg5, f32 arg6, u8 arg7, s16 life, u8 arg9,
+                       s32 arg10, u8 arg11, s32 group) {
     u8 *result;
     Game1B7870Descriptor descriptor;
     Game1B7870Payload payload;
@@ -70,13 +70,13 @@ void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
     payload.first = *arg1;
     payload.second = *arg3;
     payload.third = *arg4;
-    payload.scale = arg2;
+    payload.scale = scale;
     payload.field28 = arg5;
     payload.field2C = arg6;
     descriptor.kind = (u8)arg7;
     descriptor.field2 = 1;
     descriptor.field3 = 1;
-    descriptor.life = (s16)arg8;
+    descriptor.life = (s16)life;
     if ((u8)arg9 != 0) {
         descriptor.image = D_8008D5B8[func_150ADA20() & 1];
     } else {
@@ -107,7 +107,7 @@ void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
     header.kind = 0xC;
     header.flags = 0x15;
     result = func_151580B0(&descriptor, 3, 0xFF, 1, arg10 + 0x38,
-                          (u8)arg11, arg12);
+                          (u8)arg11, group);
     if (result == 0) {
         return 0;
     }

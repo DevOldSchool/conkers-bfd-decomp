@@ -111,7 +111,7 @@ typedef struct FlyerPreset {
 typedef struct PlacedObjectBehavior {
     void (*update)(PlacedObject *);
     void (*contact)(PlacedObject *, struct127 *);
-    s32 unk_08;         // goes to PlacedObject.contactForAllActors
+    s32 contactForAllActors; // goes to PlacedObject.contactForAllActors
 } PlacedObjectBehavior;
 
 /* Target colors for a set of vertices of a level model, one per index; func_151739B0 blends towards them. */
@@ -262,7 +262,7 @@ typedef struct ActorAttachment {
 /* Callback of an attachment type; a non-zero result removes the node. */
 typedef s32 (*AttachmentCallback)(ActorAttachment *, struct127 *);
 
-/* One command for a view; func_1512D560 queues it, func_15128CB0 runs it. */
+/* One command for a view; camera_push_command queues it, func_15128CB0 runs it. */
 typedef struct ViewCommand {
     s32 type;
     union {
@@ -735,15 +735,30 @@ typedef struct PipePoint {
     u8 padC[4];
 } PipePoint;
 
-/* One loaded event script: this header, then its code, constants and data. The list at D_800D2F48 is sorted by key. */
+/* Flags in the key of an EventScript. The debug ROM's task lister prints a label for each of these bits (debugger
+ * 0x16007B70 to 0x16007C58, string table 0x1600AEF0). It has labels for the first two in the same order but does not
+ * print them; the uses in game_C8950 agree. With neither 0x2000 nor 0x1000 the task runs between sections. */
+#define TASK_FLAG_PURGE 0x8000
+#define TASK_FLAG_INIT 0x4000
+#define TASK_FLAG_SUSPEND_BETWEEN_SECTIONS 0x2000
+#define TASK_FLAG_PURGE_BETWEEN_SECTIONS 0x1000
+#define TASK_FLAG_KEEP_BSS 0x800
+#define TASK_FLAG_RUN_INIT_ONCE 0x400
+
+/* One loaded event script: this header, then its code, constants and data. The list at D_800D2F48 is sorted by key.
+ * The debug ROM lists the same record as "Task Working Set" (debugger 0x16007B1C). */
 typedef struct EventScript {
-    u16 key;  // id in the low ten bits, flags above
-    u16 scene;  // the scene that loaded it
+    u16 key;  // task number in the low ten bits (task_ids.h), flags above
+    u16 scene;  // the level that loaded it
     u16 size;  // of the whole block
-    u16 dataSize;
-    u16 unk_8;  // offset of the constants
-    u16 dataOffset;  // from this header
-    u16 unk_C[5];  // offsets of the entries
+    u16 bssSize;
+    u16 dataOffset;  // of the constants
+    u16 bssOffset;  // of the data cleared at the start, from this header
+    u16 unk_C;
+    u16 initOffset;  // the entries for the commands of func_150ADAF0
+    u16 runOffset;
+    u16 purgeOffset;
+    u16 doneOffset;
     u8 pad16[2];
     struct EventScript *next;
     struct EventScript *prev;

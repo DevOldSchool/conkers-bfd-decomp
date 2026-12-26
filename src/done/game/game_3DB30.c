@@ -9,6 +9,6 @@
 
 void func_150EA904(void *, s32);
 
-void func_15010680(void) {
+void level_w2_outside_molehole_init(void) {
     D_800E0940 = func_150EA904;
 }

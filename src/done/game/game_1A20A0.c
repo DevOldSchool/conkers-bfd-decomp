@@ -39,7 +39,7 @@ typedef struct Game174BF0Actor {
 u16 func_10010E78(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
-void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {
+void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {
     f32 height;
     s32 baseAngle;
     s32 pitch;
@@ -65,7 +65,7 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
             if (actor == NULL) return;
             x = (s32)(func_150ADA20() & 0x7F) + arg2 - 0x3F;
             z = (s32)(func_150ADA20() & 0x7F) + arg4 - 0x3F;
-            actor->group = arg1;
+            actor->group = group;
             actor->flags = 3;
             actor->y = height;
             actor->x = (f32)x;
@@ -110,8 +110,8 @@ void func_15174BF0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
 s32 func_150A3A70(s32, s32);
 void func_1510F800(s32);
 
-void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-                   s32 arg4, s32 arg5, s32 arg6, s32 arg7,
+void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
+                   s32 homeZ, s32 arg5, s32 arg6, s32 arg7,
                    f32 arg8, f32 arg9) {
     f32 height;
     s32 initialX;
@@ -136,8 +136,8 @@ void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
             radius = arg5 >> 1;
             height = (f32)initialHeight;
             x = (func_150ADA20() % (u32)arg5) + initialX - radius;
-            z = (func_150ADA20() % (u32)arg5) + arg4 - radius;
-            actor->group = arg1;
+            z = (func_150ADA20() % (u32)arg5) + homeZ - radius;
+            actor->group = group;
             actor->x = (f32)x;
             actor->y = height;
             actor->z = (f32)z;
@@ -176,7 +176,7 @@ void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                 }
                 actor->fieldCC = 0;
                 actor->homeX = initialX;
-                actor->homeZ = arg4;
+                actor->homeZ = homeZ;
                 actor->range = radius;
                 actor->targetYaw = 0;
                 actor->turnTimer = 0;
@@ -189,8 +189,8 @@ void func_15174FA4(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
         } while (index != arg0);
     }
 }
-void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7,
-                   s32 arg8, s32 arg9, s32 arg10, u32 arg11, s32 arg12, s32 arg13, s32 arg14,
+void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg5, s32 arg6, s32 heightRange,
+                   s32 minRange, s32 arg9, s32 arg10, u32 arg11, s32 arg12, s32 arg13, s32 phase,
                    f32 arg15, f32 arg16, s32 arg17) {
     s32 x;
     s32 y;
@@ -205,11 +205,11 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     u32 slot;
     s16 *(*surface)[3];
 
-    if (!(arg9 & 0x40) || arg7 > 0) {
+    if (!(arg9 & 0x40) || heightRange > 0) {
         if (arg9 & 0x10000) {
-            delta[0] = (f32)arg2 - D_800DBFF0[arg6].position.x;
-            delta[1] = (f32)arg3 - D_800DBFF0[arg6].position.y;
-            delta[2] = (f32)arg4 - D_800DBFF0[arg6].position.z;
+            delta[0] = (f32)homeX - D_800DBFF0[arg6].position.x;
+            delta[1] = (f32)homeY - D_800DBFF0[arg6].position.y;
+            delta[2] = (f32)homeZ - D_800DBFF0[arg6].position.z;
             baseAngle = (s32)func_15048FC8(delta);
         }
         for (index = 0; index < arg0; index++) {
@@ -220,25 +220,25 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             }
             actor = func_15167A68(arg10 + slot, 0, 0xF8, 1, 0xFF, 1);
             if (actor == NULL) return;
-            range = arg5 - arg8;
+            range = arg5 - minRange;
             x = (s32)func_150ADA20() % range;
-            y = arg3;
-            x = (x < 0) ? x - arg8 : x + arg8;
-            x += arg2;
+            y = homeY;
+            x = (x < 0) ? x - minRange : x + minRange;
+            x += homeX;
             z = (s32)func_150ADA20() % range;
-            z = (z < 0) ? z - arg8 : z + arg8;
-            z += arg4;
-            if (arg14 == 0 || (arg17 & 1)) {
-                actor->baseHeight = (f32)func_1510F8D8(x, arg3, z, (s32 *)&surface);
+            z = (z < 0) ? z - minRange : z + minRange;
+            z += homeZ;
+            if (phase == 0 || (arg17 & 1)) {
+                actor->baseHeight = (f32)func_1510F8D8(x, homeY, z, (s32 *)&surface);
             }
-            if (arg14 == 0) {
+            if (phase == 0) {
                 y = (s32)actor->baseHeight;
-            } else if (arg7 != 0) {
-                y += func_150ADA20() % (u32)arg7;
+            } else if (heightRange != 0) {
+                y += func_150ADA20() % (u32)heightRange;
             }
-            actor->group = arg1;
+            actor->group = group;
             actor->flags = arg9;
-            actor->phase = arg14;
+            actor->phase = phase;
             actor->x = (f32)x;
             actor->y = (f32)y;
             actor->z = (f32)z;
@@ -270,12 +270,12 @@ void func_15175390(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             slot += arg12;
             actor->model = D_800DDE80[slot].downVertices;
             actor->modelIndex = slot;
-            actor->homeX = arg2;
-            actor->homeY = arg3;
-            actor->homeZ = arg4;
+            actor->homeX = homeX;
+            actor->homeY = homeY;
+            actor->homeZ = homeZ;
             actor->range = arg5;
-            actor->minRange = arg8;
-            actor->heightRange = arg7;
+            actor->minRange = minRange;
+            actor->heightRange = heightRange;
             actor->turnTimer = 0;
             actor->climbTimer = 0;
             actor->surfaceFlags = 0;
@@ -347,7 +347,7 @@ void func_15175958(Game174BF0Actor *actor) {
     }
     alpha = actor->opacity;
     model = actor->modelIndex;
-    if ((model == 8 || model == 9) && D_800BE9F0 == 6 && D_800C35EA[0] != 0 && D_800C35E8[0] == 0xF) {
+    if ((model == 8 || model == 9) && D_800BE9F0 == LEVEL_THE_WINDMILL && D_800C35EA[0] != 0 && D_800C35E8[0] == 0xF) {
         actor->flags &= ~8;
         if (D_800C35EA[0] == 0 || D_800C35E8[0] != 0xF) {
             func_1516972C(actor);
@@ -612,48 +612,48 @@ typedef struct Game17685CActor {
 } Game17685CActor;
 s32 func_150AD960(s32, s32, s32, s32);
 
-void func_1517685C(Game17685CActor *arg0) {
-    if (D_800DDF5C[arg0->group] != 0) {
-        D_800DDF68[arg0->model] = 1;
-        switch (arg0->phase) {
+void func_1517685C(Game17685CActor *actor) {
+    if (D_800DDF5C[actor->group] != 0) {
+        D_800DDF68[actor->model] = 1;
+        switch (actor->phase) {
         case 0: {
             s32 dist;
 
-            dist = func_150AD960((s32)D_800CC2D0[0].x_position, (s32)D_800CC2D0[0].z_position, (s32)arg0->x, (s32)arg0->z);
+            dist = func_150AD960((s32)D_800CC2D0[0].x_position, (s32)D_800CC2D0[0].z_position, (s32)actor->x, (s32)actor->z);
             if (dist < 400) {
-                arg0->phase = 1;
-                arg0->velocity = -1 - (s32)(func_150ADA20() & 3);
-                arg0->angle = -8.0f;
+                actor->phase = 1;
+                actor->velocity = -1 - (s32)(func_150ADA20() & 3);
+                actor->angle = -8.0f;
             } else {
                 s32 chance;
 
-                if (0.0f != arg0->angleStep) {
-                    arg0->angle += arg0->angleStep;
-                    if (arg0->angleStep < 0.0f) {
-                        arg0->yaw += arg0->yawStep;
+                if (0.0f != actor->angleStep) {
+                    actor->angle += actor->angleStep;
+                    if (actor->angleStep < 0.0f) {
+                        actor->yaw += actor->yawStep;
                     }
-                    if (arg0->angle > 45.0f) {
-                        arg0->angleStep = -5.0f;
+                    if (actor->angle > 45.0f) {
+                        actor->angleStep = -5.0f;
                     // RULE-EXCEPTION: mixed zero spelling, the reference materialises a separate zero here (0x151769AC mtc1 $zero,$ft1); 0.0f reuses $fv1 and scores 455
-                    } else if ((arg0->angleStep < 0) && (arg0->angle > 25.0f)) {
+                    } else if ((actor->angleStep < 0) && (actor->angle > 25.0f)) {
                         chance = func_150ADA20() & 0xFF;
                         if (chance < 51) {
-                            arg0->angleStep = 5.0f;
+                            actor->angleStep = 5.0f;
                         }
                     }
-                    if (arg0->angle <= 10.0f) {
-                        arg0->angleStep = 0.0f;
+                    if (actor->angle <= 10.0f) {
+                        actor->angleStep = 0.0f;
                     }
                 } else {
                     s32 rand;
 
                     rand = func_150ADA20() & 0xFF;
                     if (rand < 25) {
-                        arg0->angleStep = 5.0f;
+                        actor->angleStep = 5.0f;
                         if (rand < 13) {
-                            arg0->yawStep = (s32)(func_150ADA20() % 6U) - 3;
+                            actor->yawStep = (s32)(func_150ADA20() % 6U) - 3;
                         } else {
-                            arg0->yawStep = 0.0f;
+                            actor->yawStep = 0.0f;
                         }
                     }
                 }
@@ -661,29 +661,29 @@ void func_1517685C(Game17685CActor *arg0) {
             break;
         }
         case 1:
-            if (arg0->y >= 300.0f + arg0->baseHeight) {
-                arg0->phase = 2;
-                arg0->flags &= 0xFFFE;
-                arg0->flags |= 4;
-                arg0->targetHeight = (f32)(s32)(func_150ADA20() & 0x7F) + (300.0f + arg0->baseHeight);
+            if (actor->y >= 300.0f + actor->baseHeight) {
+                actor->phase = 2;
+                actor->flags &= 0xFFFE;
+                actor->flags |= 4;
+                actor->targetHeight = (f32)(s32)(func_150ADA20() & 0x7F) + (300.0f + actor->baseHeight);
             }
-            func_15175958((Game174BF0Actor *)arg0);
+            func_15175958((Game174BF0Actor *)actor);
             return;
         // RULE-EXCEPTION: redundant case labels, the reference tests 2 and 3 before the default branch (0x151768AC beq $v0,$at; 0x151768B4 beql $v0,$at); default alone scores 1275
         case 2:
         case 3:
         default:
-            if (arg0->y < arg0->targetHeight) {
-                arg0->velocity = -1.5f;
+            if (actor->y < actor->targetHeight) {
+                actor->velocity = -1.5f;
             // RULE-EXCEPTION: mixed zero spelling, the reference loads this zero after the join (0x15176B34 mtc1 $zero,$ft4); 0.0f moves it into both predecessors and scores 420
-            } else if (arg0->angle < 0) {
-                arg0->velocity = 1.5f;
+            } else if (actor->angle < 0) {
+                actor->velocity = 1.5f;
             }
-            func_15175958((Game174BF0Actor *)arg0);
+            func_15175958((Game174BF0Actor *)actor);
             return;
         }
     } else {
-        func_1516972C(arg0);
+        func_1516972C(actor);
     }
 }
 typedef struct Game176B84Actor {
@@ -707,55 +707,55 @@ typedef struct Game176B84Actor {
     u8 fading;
 } Game176B84Actor;
 
-void func_15176B84(Game176B84Actor *arg0) {
+void func_15176B84(Game176B84Actor *actor) {
     s32 alpha;
 
-    if (D_800DDE80[arg0->slot].resource == NULL || D_800DDF78[arg0->slot] == 0) {
-        func_1516972C(arg0);
+    if (D_800DDE80[actor->slot].resource == NULL || D_800DDF78[actor->slot] == 0) {
+        func_1516972C(actor);
         return;
     }
-    alpha = arg0->alpha;
-    if (arg0->fading == 0) {
-        if (D_800DDF5C[arg0->group] == 0) {
-            arg0->fading = 1;
+    alpha = actor->alpha;
+    if (actor->fading == 0) {
+        if (D_800DDF5C[actor->group] == 0) {
+            actor->fading = 1;
         } else if (alpha != 0xFF) {
             alpha += D_800BE9E4 * 4;
             if (alpha >= 0x100) {
                 alpha = 0xFF;
             }
-            arg0->alpha = alpha;
+            actor->alpha = alpha;
         }
     } else {
         if (alpha == 0) {
-            func_1516972C(arg0);
+            func_1516972C(actor);
             return;
         }
         alpha -= D_800BE9E4 * 4;
         if (alpha < 0) {
             alpha = 0;
         }
-        arg0->alpha = alpha;
+        actor->alpha = alpha;
     }
-    D_800DDF68[arg0->slot] = 1;
-    switch (arg0->phase) {
+    D_800DDF68[actor->slot] = 1;
+    switch (actor->phase) {
     case 0:
-        if (func_150AD960(D_800CC2D0[0].x_position, D_800CC2D0[0].z_position, arg0->x, arg0->z) < 0xC8) {
-            arg0->phase = 2;
-            arg0->delay = (f32)(func_150ADA20() % arg0->delayRange) + arg0->delayBase;
-            arg0->model = D_800DDE80[arg0->slot].downVertices;
+        if (func_150AD960(D_800CC2D0[0].x_position, D_800CC2D0[0].z_position, actor->x, actor->z) < 0xC8) {
+            actor->phase = 2;
+            actor->delay = (f32)(func_150ADA20() % actor->delayRange) + actor->delayBase;
+            actor->model = D_800DDE80[actor->slot].downVertices;
         } else {
-            arg0->model = D_800DDE80[arg0->slot].upVertices;
+            actor->model = D_800DDE80[actor->slot].upVertices;
         }
         break;
     case 4:
-        if (arg0->y < arg0->floor) {
-            func_1516972C(arg0);
+        if (actor->y < actor->floor) {
+            func_1516972C(actor);
             return;
         }
     default:
     case 2:
     case 3:
-        func_15175958((Game174BF0Actor *)arg0);
+        func_15175958((Game174BF0Actor *)actor);
         break;
     }
 }

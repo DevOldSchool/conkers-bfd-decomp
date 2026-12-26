@@ -9,7 +9,7 @@
 
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150110F0(void) {
+void level_w3_haunted_outhouse_init(void) {
     func_15195AA8(D_800B0E00[0], D_80090318, 0, -1, 0, 0, 0, 8);
     func_15195AA8(D_800B0E00[0], D_8009031C, 0, -1, 0, 0, 8, 0);
 }

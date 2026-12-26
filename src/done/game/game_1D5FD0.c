@@ -13,7 +13,7 @@ f32 func_15144598(struct178 *);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 
-void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
     ScatterEffect *result;
     ScatterState packet;
 
@@ -26,7 +26,7 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 arg4) {
     packet.limit = 99999.9f;
     result = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x25, -1,
                            arg1 == -1 ? 0 : 1, 0x22,
-                           arg2 + 0x58, arg3, arg4);
+                           arg2 + 0x58, arg3, group);
     if (result != 0) {
         ScatterState *payload;
 

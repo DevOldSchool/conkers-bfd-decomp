@@ -28,8 +28,8 @@ const u8 D_800AB2D4[7] = { 15, 17, 15, 2, 6, 6, 14 };
 
 void *func_10022EC0(void *, const void *, u32);
 
-s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
-                  s32 arg4, u8 arg5, s32 arg6) {
+s32 func_151D71B0(s16 initialTimer, u8 flags, u8 arg2, f32 arg3,
+                  s32 arg4, u8 arg5, s32 group) {
     TimedEffect *result;
     struct {
         s32 field0;
@@ -46,9 +46,9 @@ s32 func_151D71B0(s16 arg0, u8 arg1, u8 arg2, f32 arg3,
     packet.vector8[2] = 0.0f;
     packet.value14 = arg3;
     packet.field4 = arg2;
-    result = func_15149130((s16)arg0, -1, 0x42, -1,
-                            (s32)arg1, 0x36, arg4 + 0x18,
-                            (s32)arg5, arg6);
+    result = func_15149130((s16)initialTimer, -1, 0x42, -1,
+                            (s32)flags, 0x36, arg4 + 0x18,
+                            (s32)arg5, group);
     if (result != 0) {
         func_10022EC0(result + 1, &packet, 0x18);
     }
@@ -84,18 +84,18 @@ typedef struct Game204660TrailState {
     f32 angle;
 } Game204660TrailState;
 
-void func_151D7264(TimedEffect *arg0) {
+void func_151D7264(TimedEffect *owner) {
     Game204660Follow *link;
     Vec3f previous;
     u8 flag;
     Vec3f delta;
 
-    link = (Game204660Follow *)(arg0 + 1);
+    link = (Game204660Follow *)(owner + 1);
     previous = link->position;
     flag = link->flags & 1;
-    if (D_8008FCA0[((Game204660Follow *)(arg0 + 1))->callbackSet](arg0) == 0) {
-        arg0->timer = -1;
-        arg0->flags |= 1;
+    if (D_8008FCA0[((Game204660Follow *)(owner + 1))->callbackSet](owner) == 0) {
+        owner->timer = -1;
+        owner->flags |= 1;
         return;
     }
     if (link->flags & 1) {
@@ -105,16 +105,16 @@ void func_151D7264(TimedEffect *arg0) {
             delta.z = link->position.z - previous.z;
             if (func_15143E64(&delta) < link->unk_14) {
                 if (link->trail == NULL) {
-                    func_151D7830(arg0);
+                    func_151D7830(owner);
                 }
             } else {
-                func_151D77C8(arg0);
+                func_151D77C8(owner);
             }
         } else {
-            func_151D77C8(arg0);
+            func_151D77C8(owner);
         }
     } else {
-        func_151D77C8(arg0);
+        func_151D77C8(owner);
     }
 }
 
@@ -155,15 +155,15 @@ void func_151D747C(struct127 *arg0) {
 void *func_10022EC0(void *, const void *, u32);
 s32 func_151D71B0(s16, u8, u8, f32, s32, u8, s32);
 
-void func_151D74B0(struct127 *arg0, u8 arg1, s8 arg2, u8 arg3, s32 arg4) {
+void func_151D74B0(struct127 *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
     Game204660FollowOwner packet;
     s32 temp_v0;
 
-    packet.actor = arg0;
-    packet.actorKey = arg0->unique_id;
-    packet.point = arg1;
+    packet.actor = actor;
+    packet.actorKey = actor->unique_id;
+    packet.point = point;
     packet.check = arg2;
-    temp_v0 = func_151D71B0(0x12C, 0, 0, 12.0f, 8, (s32)arg3, arg4);
+    temp_v0 = func_151D71B0(0x12C, 0, 0, 12.0f, 8, (s32)arg3, group);
     if (temp_v0 != 0) {
         func_10022EC0((void *)(temp_v0 + 0x40), &packet, 8);
     }
@@ -232,24 +232,24 @@ s32 func_151D7724(TimedEffect *arg0) {
     return 1;
 }
 s32 func_151D7770(TimedEffect *arg0) {
-    struct127 *temp_v0;
+    struct127 *actor;
     Game204660Follow *temp_v0_2;
 
-    temp_v0 = ((Game204660Follow *)(arg0 + 1))->owner.actor;
+    actor = ((Game204660Follow *)(arg0 + 1))->owner.actor;
     temp_v0_2 = (Game204660Follow *)(arg0 + 1);
-    if (temp_v0->animationId.uh == 0) {
+    if (actor->animationId.uh == 0) {
         temp_v0_2->flags = (u8)(temp_v0_2->flags & 0xFFFE);
     }
     return 1;
 }
 s32 func_151D779C(TimedEffect *arg0) {
-    struct127 *temp_v0;
+    struct127 *actor;
     Game204660Follow *temp_v0_2;
     u8 temp_t7;
 
-    temp_v0 = ((Game204660Follow *)(arg0 + 1))->owner.actor;
+    actor = ((Game204660Follow *)(arg0 + 1))->owner.actor;
     temp_v0_2 = (Game204660Follow *)(arg0 + 1);
-    if (temp_v0->in_water != 0) {
+    if (actor->in_water != 0) {
         temp_v0_2->flags = (u8)(temp_v0_2->flags & 0xFFFE);
     }
     return 1;
@@ -274,11 +274,11 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct Game204660Spawn {
     Vec3i position;
-    s16 fieldC;
-    s16 fieldE;
-    s32 field10;
-    u8 field14;
-    u8 field15;
+    s16 timer;
+    s16 flags;
+    s32 callbackSet;
+    u8 updateCallback3;
+    u8 capacity;
     u8 pad16[2];
     s32 field18;
 } Game204660Spawn;
@@ -289,7 +289,7 @@ typedef struct Game204660Link {
     f32 offset[3];
 } Game204660Link;
 
-void func_151D7830(TimedEffect *arg0) {
+void func_151D7830(TimedEffect *owner) {
     TrailEffect *result;
     struct {
         Game204660Spawn spawn;
@@ -297,27 +297,27 @@ void func_151D7830(TimedEffect *arg0) {
     } locals;
     Vec3i *source;
 
-    locals.link.owner = arg0;
-    source = (Vec3i *)&((Game204660Follow *)(arg0 + 1))->position;
+    locals.link.owner = owner;
+    source = (Vec3i *)&((Game204660Follow *)(owner + 1))->position;
     locals.link.position = *source;
     locals.link.offset[0] = 0.0f;
     locals.link.offset[1] = 0.0f;
     locals.link.offset[2] = 0.0f;
-    locals.spawn.field15 = 0x19;
+    locals.spawn.capacity = 0x19;
     locals.spawn.position = *source;
-    locals.spawn.fieldC = 0x12C;
-    locals.spawn.fieldE = 0x76;
-    locals.spawn.field10 = 0x12;
-    locals.spawn.field14 = 4;
+    locals.spawn.timer = 0x12C;
+    locals.spawn.flags = 0x76;
+    locals.spawn.callbackSet = 0x12;
+    locals.spawn.updateCallback3 = 4;
     locals.spawn.field18 = 0;
     result = func_15147A80(&locals.spawn, (void *)0x20, 0x1C, 0xD,
                            0x10, 0x10, 0, 0, 0,
-                           arg0->unk_0C,
-                           arg0->link.group);
+                           owner->unk_0C,
+                           owner->link.group);
     if (result != 0) {
         source = result->data;
         func_10022EC0(source, &locals.link, 0x1C);
-        ((Game204660Follow *)(arg0 + 1))->trail = result;
+        ((Game204660Follow *)(owner + 1))->trail = result;
     }
 }
 void func_151D8718(Vec3f *, f32 *, f32);

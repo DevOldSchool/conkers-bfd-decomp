@@ -9,8 +9,8 @@
  */
 
 SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-                   s32 arg4, s32 arg5, s32 arg6, f32 arg7, s32 arg8,
-                   f32 arg9, f32 arg10, f32 arg11, s32 arg12, s16 arg13) {
+                   s32 arg4, s32 arg5, s32 arg6, f32 speed, s32 targetActor,
+                   f32 arg9, f32 arg10, f32 arg11, s32 targetPosition, s16 timer) {
     SweepEffect *object;
     f32 y;
     s32 i;
@@ -26,8 +26,8 @@ SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     object->ground.flags = 0;
     object->ground.active = 0;
     object->ground.field20 = NULL;
-    object->timer = arg13;
-    object->targetPosition = (Vec3f *)arg12;
+    object->timer = timer;
+    object->targetPosition = (Vec3f *)targetPosition;
     object->position.x = arg0;
     object->position.y = y = arg1;
     object->position.z = arg2;
@@ -37,9 +37,9 @@ SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     object->source.x = arg9;
     object->source.y = arg10;
     object->source.z = arg11;
-    object->speed = arg7;
+    object->speed = speed;
     object->startY = y;
-    object->targetActor = (struct127 *)arg8;
+    object->targetActor = (struct127 *)targetActor;
     object->unk_40 = arg6;
     object->overrunTimer = 0;
     object->soundHandle = 0;
@@ -69,10 +69,10 @@ s32 func_150E3208(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
 /* Call context: func_150E3020: unique active project prototype */
 SweepEffect *func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16);
 
-s32 func_150E32D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5) {
+s32 func_150E32D0(s32 arg0, s32 arg1, s32 arg2, s32 targetActor, s32 arg4, f32 speed) {
     SweepEffect *temp_v0;
 
-    temp_v0 = func_150E3020(arg0, arg1, arg2, 0, 0, 0, arg4, arg5, arg3, 0.0f, 0.0f, 0.0f, 0, -0x63);
+    temp_v0 = func_150E3020(arg0, arg1, arg2, 0, 0, 0, arg4, speed, targetActor, 0.0f, 0.0f, 0.0f, 0, -0x63);
     if (temp_v0 != 0) {
         return temp_v0->index + 1;
     }
@@ -80,7 +80,7 @@ s32 func_150E32D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, f32 arg5) {
 }
 /* Call context: func_150E3020: unique active project prototype */
 
-void func_150E3340(Vec3f *arg0, Vec3i *arg1, s32 arg2, s16 arg3) {
+void func_150E3340(Vec3f *arg0, Vec3i *arg1, s32 targetPosition, s16 timer) {
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
@@ -88,7 +88,7 @@ void func_150E3340(Vec3f *arg0, Vec3i *arg1, s32 arg2, s16 arg3) {
     temp_a0 = arg1->x;
     temp_a1 = arg1->y;
     temp_a2 = arg1->z;
-    func_150E3020(temp_a0, temp_a1, temp_a2, temp_a0, temp_a1, temp_a2, 0x1A, 10.0f, 0, arg0->x, arg0->y, arg0->z, arg2, (s32) arg3);
+    func_150E3020(temp_a0, temp_a1, temp_a2, temp_a0, temp_a1, temp_a2, 0x1A, 10.0f, 0, arg0->x, arg0->y, arg0->z, targetPosition, (s32) timer);
 }
 void func_1000E7A0(s32, s32);
 
@@ -101,10 +101,10 @@ s32 func_150E33CC(s32 arg0, s32 arg1, void **arg2, s32 arg3) {
 }
 s32 func_150E33CC(s32, s32, void **, s32);
 
-s32 func_150E3414(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 arg8) {
+s32 func_150E3414(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 targetActor, s32 arg7, f32 speed) {
     SweepEffect *temp_v0;
 
-    temp_v0 = func_150E3020(arg3, arg4, arg5, 0, 0, 0, arg7, arg8, arg6,
+    temp_v0 = func_150E3020(arg3, arg4, arg5, 0, 0, 0, arg7, speed, targetActor,
                             (f32) arg0, (f32) arg1, (f32) arg2, 0, -0x63);
     if (temp_v0 != 0) {
         temp_v0->soundHandle = func_1000FA64(

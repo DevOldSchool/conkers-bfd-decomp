@@ -32,39 +32,39 @@ typedef struct Game124260Spawn {
 } Game124260Spawn;
 
 typedef struct Game124260Descriptor {
-    s32 flags;
-    s32 field4;
-    s16 type;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
     s16 duration;
-    s32 fieldC;
-    s32 field10;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     u8 secondary[4];
     u8 opacity;
-    u8 amount;
-    s16 field1E;
-    s16 field20;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 field22;
     f32 field24;
-    f32 field28;
-    f32 field2C;
-    Vec3f vector30;
-    Vec3f vector3C;
-    Vec3f vector48;
-    f32 field54;
-    s32 field58;
-    s32 field5C;
+    f32 halfWidth;
+    f32 halfHeight;
+    Vec3f position;
+    Vec3f offset;
+    Vec3f velocity;
+    f32 gravity;
+    s32 flags;
+    s32 visibility;
     u8 field60;
     u8 field61;
-    s8 field62;
-    s8 field63;
-    u8 field64;
-    u8 field65;
-    u8 field66;
+    s8 updateCallback;
+    s8 expiredCallback;
+    u8 drawCallback;
+    u8 callbackSet;
+    u8 viewMask;
     u8 pad67;
-    s16 field68;
+    s16 minSize;
     u8 pad6A[2];
-    f32 field6C;
+    f32 maxSize;
 } Game124260Descriptor;
 
 void *func_10022EC0(void *, const void *, u32);
@@ -86,7 +86,7 @@ typedef struct Game124260Child {
 
 typedef struct Game124260Root {
     u8 unk_0;
-    u8 unk_1;
+    u8 group;
     u8 unk_2[0xA];
     u8 unk_C;
     u8 unk_D;
@@ -95,13 +95,13 @@ typedef struct Game124260Root {
     Game124260Spawn state;
 } Game124260Root;
 
-void *func_150F6DE4(Game124260Owner *arg0) {
+void *func_150F6DE4(Game124260Owner *owner) {
     Game124260Spawn spawn;
     Game124260Root *result;
     u8 i;
 
-    spawn.owner = arg0;
-    spawn.channel = arg0->channel;
+    spawn.owner = owner;
+    spawn.channel = owner->channel;
     for (i = 0; i < 2; i++) {
         spawn.children[i] = 0;
     }
@@ -115,49 +115,49 @@ void *func_150F6DE4(Game124260Owner *arg0) {
         {
             Game124260Descriptor descriptor;
 
-            descriptor.type = 0x4417;
-            descriptor.flags = 0x200004;
-            descriptor.field4 = 0;
+            descriptor.modes = 0x4417;
+            descriptor.geometrySet = 0x200004;
+            descriptor.geometryClear = 0;
             descriptor.duration = 300;
-            descriptor.fieldC = 0;
-            descriptor.field10 = 0;
+            descriptor.frame = 0;
+            descriptor.frameSpeed = 0;
             descriptor.color[0] = 255;
             descriptor.color[1] = 255;
             descriptor.color[2] = 255;
             descriptor.color[3] = 255;
             descriptor.opacity = 255;
-            descriptor.field2C = 1511.0f;
-            descriptor.field28 = 1511.0f;
-            descriptor.vector30 = D_800A5480;
-            descriptor.vector3C = D_800A5480;
-            descriptor.vector48 = D_800A5480;
-            descriptor.field1E = 1;
-            descriptor.field20 = 255;
+            descriptor.halfHeight = 1511.0f;
+            descriptor.halfWidth = 1511.0f;
+            descriptor.position = D_800A5480;
+            descriptor.offset = D_800A5480;
+            descriptor.velocity = D_800A5480;
+            descriptor.fadeTime = 1;
+            descriptor.fadeRate = 255;
             descriptor.field22 = 1;
-            descriptor.field58 = 0x64C000;
+            descriptor.flags = 0x64C000;
             descriptor.field60 = 8;
             descriptor.field61 = 6;
-            descriptor.field62 = -1;
-            descriptor.field63 = -1;
-            descriptor.field64 = 3;
-            descriptor.field65 = 0;
-            descriptor.field5C = 0;
-            descriptor.field66 = 255;
-            descriptor.field68 = 10;
-            descriptor.amount = 100;
+            descriptor.updateCallback = -1;
+            descriptor.expiredCallback = -1;
+            descriptor.drawCallback = 3;
+            descriptor.callbackSet = 0;
+            descriptor.visibility = 0;
+            descriptor.viewMask = 255;
+            descriptor.minSize = 10;
+            descriptor.texture = 100;
             descriptor.secondary[0] = 0;
             descriptor.secondary[1] = 0;
             descriptor.secondary[2] = 255;
             descriptor.secondary[3] = 255;
-            descriptor.field54 = 0.0f;
+            descriptor.gravity = 0.0f;
             descriptor.field24 = 1.0f;
-            descriptor.field6C = 20.0f;
-            target->children[0] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->unk_1);
+            descriptor.maxSize = 20.0f;
+            target->children[0] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
             descriptor.secondary[0] = 255;
             descriptor.secondary[1] = 0;
             descriptor.secondary[2] = 0;
             descriptor.secondary[3] = 255;
-            target->children[1] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->unk_1);
+            target->children[1] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
         }
     }
     return result;

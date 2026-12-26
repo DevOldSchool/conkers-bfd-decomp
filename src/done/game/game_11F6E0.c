@@ -9,7 +9,7 @@
 void func_15143134(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
 
-void func_150F2230(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150F2230(struct127 *arg0, u8 arg1, s32 group) {
     f32 vector[3];
     f32 transformed[3];
 
@@ -24,5 +24,5 @@ void func_150F2230(struct127 *arg0, u8 arg1, s32 arg2) {
                   &vector[0], &vector[2]);
     func_15143134(&vector[0], &transformed[0],
                   (s32)&arg0->jointMatrices[0x13]);
-    func_151C329C(&transformed[0], arg1, arg2);
+    func_151C329C(&transformed[0], arg1, group);
 }

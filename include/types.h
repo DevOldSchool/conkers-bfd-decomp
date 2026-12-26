@@ -67,6 +67,7 @@ typedef struct {
     u8  unk3D;
 } struct102;
 
+/* The debug ROM's inspector labels some of these members: docs/evidence/names/README.md. */
 typedef struct {
     u8  pad0[0x4];
     s32 unk_4;
@@ -77,18 +78,18 @@ typedef struct {
     u16 unkE;
     u16 unk_10;  // angle, added to the heading while unk_46 is above 0; the writers store a signed swing
     /* 0x12 */ s16 aimYawOffset;  // the actor aims along facingAngle minus this; 65536 per turn, limited to +-0x2328
-    u8  unk14;
+    u8  drunkWaistWobble;
     u8  pad15;
     u8  unk16;
     u8  unk_17;
     s16 unk_18;
     u8  unk_1A;
     u8  pad1B;
-    f32 unk_1C;  // rise per time step near the water surface, func_1504B0FC
+    f32 waterRiseSpeed;  // rise per time step near the water surface, func_1504B0FC
     u8  pad20;
     u8  unk_21;
     u8  pad22;
-    s8  unk_23;
+    s8  doorWalkTimer;
     s16 unk24;
     u8  unk26;
     u8  unk27;
@@ -101,7 +102,7 @@ typedef struct {
     u8  unk36;
     u8  unk_37;
     s32 unk38;
-    u8  unk_3C;
+    u8  turn;
     u8  pad3D[0x7];
     s8  unk44;
     u8  pad45;
@@ -131,12 +132,12 @@ typedef struct {
     s16 unk_6E;
     s16 unk_70;
     u16 unk_72;  // counted down by func_1506045C
-    u8  unk_74;
+    u8  contextA;
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
     u8  pad76[0x2];
     /* 0x78 */ u8  currentAction;  // number of the action in progress, 0 for none; numbered as availableAction without 0x80, already 0 while the end animation plays
     u8  pad79;
-    u8  unk_7A;
+    u8  contextZoneIndex;
     u8  unk_7B;
     u8  unk_7C;  // action used when availableAction is 0
     /* 0x7D */  u8  matrix_physics; //unk7D;
@@ -206,8 +207,8 @@ typedef struct {
     f32 unk_18C;
     /* 0x190 */ s32 viewZoomAction;  // the action that viewZoomX was chosen for
     /* 0x194 */ u8  resetViewAngles;  // 1 makes the next first person view start from the actor's yaw
-    s8  unk195;  // counts down from 0x1E
-    s8  unk_196;  // index of the actor whose line met this one, set by func_150636A4
+    s8  snipedTimer;  // counts down from 0x1E
+    s8  snipedByActorIndex;  // index of the actor whose line met this one, set by func_150636A4
     /* 0x197 */ u8  firstPersonView;  // 0 off, 2 on
     u8  unk198;
     u8  pad199;
@@ -221,9 +222,9 @@ typedef struct {
     u8  pad1A8;  // game ticks that func_1504C8BC has kept back
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
-    u8  unk_1AC;
+    u8  onFire;
     u8  pad1AD;
-    s8  unk_1AE;
+    s8  ammoCount;
     s8  unk_1AF;
     s8  unk_1B0;
     u8  unk_1B1;
@@ -326,6 +327,7 @@ struct struct216 {
     u8 unk4;
 };
 
+/* The debug ROM's inspector labels some of these members: docs/evidence/names/README.md. */
 struct struct127 {
     /* 0x00 */  s32 interaction_state;
     /* 0x04 */  u8  id; // bank-01 model index; not an actor-instance ID
@@ -645,8 +647,8 @@ struct struct127 {
     s32 unk25C;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
     void *unk_264;  // world vertices of the actor's collision triangles, NULL for none; func_1502F948 copies the joint matrices only when there are some
-    void *unk_268;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (func_150A4B04)
-    void *unk_26C;  // two s16 for each of those triangles: lowest y, highest y (func_150A4B04)
+    void *hitTriangleBounds;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (func_150A4B04)
+    void *hitTriangleHeights;  // two s16 for each of those triangles: lowest y, highest y (func_150A4B04)
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
     /* 0x274 */ u8  platformIndexPlusOne;  // actor this one stands on, 0 if none
     /* 0x275 */ u8  touchedIndexPlusOne;  // last actor whose triangles the collision check met, 0 if none
@@ -715,7 +717,35 @@ typedef struct CameraBlend {
     /* 0x40 */ u16 duration;  // 1/60 s
 } CameraBlend;
 
-/* Camera of one view; func_15005290 allocates one per view behind D_800DBFF0. */
+/*
+ * Save slots of the camera: savedMovementMode and the other 21-entry tables. The debug
+ * ROM labels the entries of two of them.
+ */
+enum {
+    CAMERA_SLOT_NORMAL = 0,
+    CAMERA_SLOT_AIM,
+    CAMERA_SLOT_ZONES,
+    CAMERA_SLOT_TRANSPORT,
+    CAMERA_SLOT_ANIMATION,
+    CAMERA_SLOT_PAUSE,
+    CAMERA_SLOT_RAIL,
+    CAMERA_SLOT_ZONE_FLAGS,
+    CAMERA_SLOT_PICKED_UP,
+    CAMERA_SLOT_DOOR,
+    CAMERA_SLOT_CUTSCENE,
+    CAMERA_SLOT_DEBUG,
+    CAMERA_SLOT_FIXED,
+    CAMERA_SLOT_SFLY,
+    CAMERA_SLOT_GUIDE_RAIL,
+    CAMERA_SLOT_BEHIND_BACK,
+    CAMERA_SLOT_BOMB,
+    CAMERA_SLOT_TASK,
+    CAMERA_SLOT_ROB_MODES,
+    CAMERA_SLOT_ON_LADDER
+};
+
+/* Camera of one view; func_15005290 allocates one per view behind D_800DBFF0. The
+ * debug ROM's inspector labels some of the members: docs/evidence/names/README.md. */
 struct struct108 {
     /* 0x000 */ u16 movementModeIndex;  // number of the bit set in movementMode
     /* 0x002 */ u16 savedMovementModeIndex[21];  // one per save slot
@@ -723,7 +753,7 @@ struct struct108 {
     /* 0x030 */ s32 savedMovementMode[21];  // one per save slot
     /* 0x084 */ s32 unk84;  // flags
     /* 0x088 */ s32 unk88[21];
-    /* 0x0DC */ s32 unkDC;
+    /* 0x0DC */ s32 motion;
     /* 0x0E0 */ s32 unkE0[21];
     /* 0x134 */ s32 angleOffsetPreset;  // row of D_800894F0, the settings for pitchOffset and yawOffset
     /* 0x138 */ s32 savedAngleOffsetPreset[21];  // one per save slot
@@ -742,27 +772,27 @@ struct struct108 {
     /* 0x1E2 */ s16 savedAllowedPresets[21];  // one per save slot
     /* 0x20C */ s16 savedSlotUsed[21];  // 1 while the save slot holds a copy
     /* 0x236 */ u8  pad236[0x2];
-    /* 0x238 */ s32 unk238;
+    /* 0x238 */ s32 lastFrame;
     /* 0x23C */ u8  snapUpdates;  // while not 0 the camera jumps to its goals with no smoothing; 1 less each camera update, only 1 is ever set
     /* 0x23D */ u8  viewIndex;  // index of this view in D_800DBFF0 and in the per-view tables
     /* 0x23E */ u8  unk23E;  // mode of the actor's extension, its currentAction
     /* 0x23F */ u8  unk23F;
-    /* 0x240 */ s32 unk240;
+    /* 0x240 */ s32 specialMoveFlags;
     /* 0x244 */ s16 secondActorIndex;  // 0 when there is none
     /* 0x246 */ u8  pad246[0x2];
     /* 0x248 */ struct127 *secondActor;  // focus is the middle of this and actor
-    /* 0x24C */ f32 unk24C;
-    /* 0x250 */ f32 unk250;
+    /* 0x24C */ f32 distanceSpeedXZ;
+    /* 0x250 */ f32 distanceSpeedY;
     /* 0x254 */ u8  pad254[0x4];
     /* 0x258 */ f32 distanceVelocity;
     /* 0x25C */ f32 heightVelocity;
     /* 0x260 */ u8  pad260[0x4];
     /* 0x264 */ f32 rollVelocity;
     /* 0x268 */ u8  pad268[0x4];
-    /* 0x26C */ f32 unk26C;
+    /* 0x26C */ f32 slackenFactor;
     /* 0x270 */ u8  pad270[0x2];
     /* 0x272 */ s16 cameraPointIndex;  // entry of D_800DC020 used by the fixed camera, -1 for none
-    /* 0x274 */ s16 unk_274;
+    /* 0x274 */ s16 fixedTransitionStatus;
     /* 0x276 */ u8  pad276[0x2];
     /* 0x278 */ f32 fixedMaxDistance;  // the fixed camera stays put until lookAt is farther away than this
     /* 0x27C */ Vec3f unk_27C;
@@ -801,7 +831,7 @@ struct struct108 {
     /* 0x380 */ f32 viewYaw;  // degrees, yaw less yawOffset; the one the drawing code uses
     /* 0x384 */ f32 controlYaw;  // degrees; reference yaw for stick input; 999: use yaw
     /* 0x388 */ f32 pitch;  // degrees, negative when the camera looks down; pitchOffset is already taken off, as in viewYaw, not as in yaw
-    /* 0x38C */ f32 unk38C;
+    /* 0x38C */ f32 addedPitch;
     /* 0x390 */ f32 relativeYaw;  // degrees, 0 to 360, 0 when the camera is behind the actor; in zone sub-types 10 and 14 yaw less the direction from focus to the point of the zone
     /* 0x394 */ u8  pad394[0x4];
     /* 0x398 */ f32 pitchRadians;  // pitch in radians
@@ -814,13 +844,13 @@ struct struct108 {
     /* 0x3B8 */ f32 followResponse;  // response of the same smoothing; a quarter of it for focusFollowFraction
     /* 0x3BC */ u8  pad3BC[0x4];
     /* 0x3C0 */ Vec3f positionVelocity;  // units per second; velocity of position in movementMode 0x40, 0x80 and 0x800000
-    /* 0x3CC */ s16 unk3CC;
+    /* 0x3CC */ s16 actorIndex;
     /* 0x3CE */ u8  pad3CE[0x2];
     /* 0x3D0 */ struct127 *actor;  // the actor the camera follows
     /* 0x3D4 */ struct126 *unk3D4;  // extension of that actor
     /* 0x3D8 */ u8  pad3D8[0x4];
-    /* 0x3DC */ f32 unk_3DC;
-    /* 0x3E0 */ f32 unk3E0;
+    /* 0x3DC */ f32 swimLockedYaw;
+    /* 0x3E0 */ f32 fixedZoneAngleRadians;
     /* 0x3E4 */ u8  pad3E4[0x4];
     /* 0x3E8 */ u8  collisionFree;  // 0 when the collision step hit something this frame; 1 when it did not or was skipped
     /* 0x3E9 */ u8  pad3E9[0x3];
@@ -832,17 +862,17 @@ struct struct108 {
     /* 0x3FC */ Vec3f swingVelocity;  // velocity of position while the camera swings round something that hides the view
     /* 0x408 */ u8  pad408[0x1C4];
     /* 0x5CC */ f32 controlYawFraction;  // 0 to 1, share of the way controlYaw moves to yaw per step; grows by 0.006 each step, at 1 controlYaw becomes 999
-    /* 0x5D0 */ f32 unk_5D0;
-    /* 0x5D4 */ f32 unk5D4;
-    /* 0x5D8 */ f32 unk5D8;
-    /* 0x5DC */ f32 unk_5DC;
+    /* 0x5D0 */ f32 clampYAngle;
+    /* 0x5D4 */ f32 clampYTop;
+    /* 0x5D8 */ f32 clampYBottom;
+    /* 0x5DC */ f32 panButtonYaw;
     /* 0x5E0 */ u8  pad5E0[0x8];
     /* 0x5E8 */ f32 yawOffset;  // degrees added to the yaw of the view matrix
     /* 0x5EC */ f32 roll;  // degrees
     /* 0x5F0 */ s32 unk5F0;  // flags
     /* 0x5F4 */ u8  pad5F4[0x4];
-    /* 0x5F8 */ s16 unk_5F8;
-    /* 0x5FA */ s16 unk5FA;
+    /* 0x5F8 */ s16 sideHitsClear;
+    /* 0x5FA */ s16 verticalHitsCounter;
     /* 0x5FC */ s16 clearDepthFrames;  // frames for which rowDepths is cleared and not scanned
     /* 0x5FE */ s16 blockedTicksLeft;  // counts down from 60 (1 s) in 1/60 s while both sides are blocked; at 0 the camera is put on the actor
     /* 0x600 */ u8  distanceBlocked;  // 1 when a wall shortened targetDistance this frame
@@ -856,9 +886,9 @@ struct struct108 {
     /* 0x624 */ u8  pad624[0x4];
     /* 0x628 */ s32 unk_628;
     /* 0x62C */ f32 unk_62C;
-    /* 0x630 */ f32 unk_630;  // velocity of yaw while func_15122170 turns the camera
+    /* 0x630 */ f32 autoRotateVelocity;  // velocity of yaw while func_15122170 turns the camera
     /* 0x634 */ u8  pad634[0xC];
-    /* 0x640 */ s32 unk_640;
+    /* 0x640 */ s32 attributes;
     /* 0x644 */ s32 floorTriangle;  // collision triangle below the camera; always 0, as func_1510E950 clears it when the corners go to floorVertices
     /* 0x648 */ s32 floorVertices;  // the 3 corners of floorTriangle, 9 s16; this is the first word
     /* 0x64C */ u8  pad64C[0x10];
@@ -870,7 +900,7 @@ struct struct108 {
     /* 0x670 */ f32 focusFollowFraction;  // 0 to 1, share of the way focus moves to the actor per frame, x and z only
     /* 0x674 */ f32 targetFocusFollowFraction;  // value focusFollowFraction moves to
     /* 0x678 */ f32 focusFollowFractionVelocity;
-    /* 0x67C */ f32 unk67C;
+    /* 0x67C */ f32 nearPlane;
     /* 0x680 */ u8  pad680[0x18];
     /* 0x698 */ s32 unk698;
     /* 0x69C */ u8  pad69C[0x14];
@@ -893,7 +923,7 @@ struct struct108 {
     /* 0x710 */ s16 zoneZ;
     /* 0x712 */ s16 zoneRadius;  // radius, half width of a box, or half length of the line of the line camera
     /* 0x714 */ s16 unk_714;
-    /* 0x716 */ s16 unk_716;
+    /* 0x716 */ s16 halfDepth;
     /* 0x718 */ u32 unk_718;
     /* 0x71C */ u32 unk_71C;
     /* 0x720 */ f32 zoneCosPitch;
@@ -903,7 +933,7 @@ struct struct108 {
     /* 0x730 */ s16 zoneCameraHeight;  // used instead of defaultHeight when not 0
     /* 0x732 */ u8  pad732[0x2];
     /* 0x734 */ s32 heldZone;  // zone index | 0x4000 of a zone that stays in force while the camera of view 0 is inside it, even if the actor has left; 0 for none
-    /* 0x738 */ s32 unk_738;
+    /* 0x738 */ s32 lastMagnitudesZone;
     /* 0x73C */ s16 unk73C;
     /* 0x73E */ u8  pad73E[0xE];
     /* 0x74C */ f32 offsetX;  // shift of position and lookAt along x, world units
@@ -929,8 +959,8 @@ struct struct108 {
     /* 0x7B0 */ f32 stretchPhase;  // radians, -pi to pi; the view is stretched by its sine and cosine (under water, in movementMode 0x80000, or with bit 0x8 of unk5F0)
     /* 0x7B4 */ f32 timeStep;  // seconds since the last update; not slowed by D_800BEA0C
     /* 0x7B8 */ s32 distanceChangeTicks;  // 1/60 s left of a change of distance; the preset button waits for 0
-    /* 0x7BC */ f32 unk7BC;
-    /* 0x7C0 */ f32 unk_7C0;
+    /* 0x7BC */ f32 centerBias;
+    /* 0x7C0 */ f32 targetCenterBias;
     /* 0x7C4 */ u8  pad7C4[0x4];
     /* 0x7C8 */ f32 yawVelocity;  // degrees per second; only for the turn of yaw to behind the actor in movementMode 8
     /* 0x7CC */ s32 forcedButtonDelay;  // frames until button 0x10 is forced down for the player (actor modes 3 and 0x1A); 2 in other modes, 1 while it is forced
@@ -941,15 +971,15 @@ struct struct108 {
     /* 0x7E0 */ f32 spinDirection;  // 1 or -1, picked at random; way the camera turns while D_800BEA0C is not 0
     /* 0x7E4 */ u8  placedViewActive;  // 1 while func_15125A6C runs a scene camera in front of the actor, facing it (actor mode 0x2A)
     /* 0x7E5 */ u8  pad7E5;
-    /* 0x7E6 */ u16 unk7E6;
-    /* 0x7E8 */ f32 unk7E8;
+    /* 0x7E6 */ u16 alignBehindCounter;
+    /* 0x7E8 */ f32 cameraRadius;
     /* 0x7EC */ u8  pad7EC[0x8];
     /* 0x7F4 */ CameraBlend blend;
     /* 0x838 */ f32 blendEndHeight;  // camera height at the end of the blend
     /* 0x83C */ f32 blendStartHeight;  // camera height at the start of the blend
     /* 0x840 */ s16 blendTicksLeft;  // 1/60 s left of the blend
     /* 0x842 */ u8  pad842[0x2];
-    /* 0x844 */ f32 unk_844;
+    /* 0x844 */ f32 ladderYawVelocity;
     /* 0x848 */ u8  unk_848;
     /* 0x849 */ u8  pad849;
     /* 0x84A */ s16 unk_84A;
@@ -961,9 +991,9 @@ struct struct108 {
     /* 0x854 */ f32 animationRoll;  // degrees, sum of the animation frames; fades out when none plays
     /* 0x858 */ f32 animationPitch;  // degrees, the same
     /* 0x85C */ f32 animationYaw;  // degrees, the same
-    /* 0x860 */ f32 unk_860;
-    /* 0x864 */ f32 unk_864;
-    /* 0x868 */ f32 unk_868;
+    /* 0x860 */ f32 deltaX;
+    /* 0x864 */ f32 deltaY;
+    /* 0x868 */ f32 deltaZ;
     /* 0x86C */ f32 pitchOverride;  // degrees, used in movementMode 0x80 instead of the pitch of the actor; 999 for none
     /* 0x870 */ u8  lineOffsetDirection;  // side on which the camera keeps off the line: 0 and 1 to the sides, 2 forward, 3 back
     /* 0x871 */ u8  pad871[0x3];
@@ -974,7 +1004,7 @@ struct struct108 {
     /* 0x898 */ f32 lineFollowRate;  // rate of the smoothing of position in the line camera
     /* 0x89C */ f32 lineFollowResponse;  // response of the same smoothing
     /* 0x8A0 */ u8  pad8A0[0x14];
-    /* 0x8B4 */ f32 unk_8B4;
+    /* 0x8B4 */ f32 lastGunRecoil;
     /* 0x8B8 */ u8  depthRowValid;  // 0 when lookAt is off the right or bottom edge; then no row is copied to rowDepths
     /* 0x8B9 */ u8  unk_8B9;
     /* 0x8BA */ u16 depthRow;  // screen row of lookAt
@@ -983,7 +1013,7 @@ struct struct108 {
     /* 0x8C4 */ f32 targetBaseYOffset;  // value baseYOffset moves to, -300 to 300
     /* 0x8C8 */ f32 baseYOffsetVelocity;
     /* 0x8CC */ f32 baseYOffset;  // added to baseY while bit 0x40 of unk5F0 is set: up when the actor falls, down when it rises
-    /* 0x8D0 */ s32 unk_8D0;
+    /* 0x8D0 */ s32 ropeDirection;
     /* 0x8D4 */ f32 targetYawTurnFraction;  // value yawTurnFraction moves to: 0, 0.5 or 0.75
     /* 0x8D8 */ f32 yawTurnFractionVelocity;
     /* 0x8DC */ f32 yawTurnFraction;  // share of the change of direction between camera and lookAt since the last frame that is added to yaw
@@ -992,13 +1022,13 @@ struct struct108 {
     /* 0x8E5 */ u8  pad8E5[0x3];
     /* 0x8E8 */ s32 recenterTicks;  // 1/60 s left to turn behind the actor after button 0x4 is let go; not affected by slow motion
     /* 0x8EC */ u8  recenterDistanceSet;  // 1 while the held button has replaced the distance preset by 300 and 150
-    /* 0x8ED */ u8  unk8ED;
+    /* 0x8ED */ u8  holdUntilActorMoves;
     /* 0x8EE */ u8  pad8EE[0x2];
-    /* 0x8F0 */ f32 unk_8F0;
+    /* 0x8F0 */ f32 railTargetX;
     /* 0x8F4 */ f32 pathVelocityX;
-    /* 0x8F8 */ f32 unk_8F8;
+    /* 0x8F8 */ f32 railTargetY;
     /* 0x8FC */ f32 pathVelocityY;
-    /* 0x900 */ f32 unk_900;
+    /* 0x900 */ f32 railTargetZ;
     /* 0x904 */ f32 pathVelocityZ;
     /* 0x908 */ f32 pathFollowRate;  // rate of the smoothing of position on the path
     /* 0x90C */ f32 pathFollowResponse;  // response of the same smoothing
@@ -1009,7 +1039,7 @@ struct struct108 {
     /* 0x920 */ u16 pathFlags;  // 0x8: y not on the path; 0x10: x, z not on the path; 0x40: faster; 0x4: also sets heldZone; 0x2: slower while buttons 0x7 are held; 1, 2, 4, 0x20 set camera flags
     /* 0x922 */ u8  pad922[0x2];
     /* 0x924 */ f32 pathDistance;  // targetDistance on the path
-    /* 0x928 */ f32 unk_928;
+    /* 0x928 */ f32 railMagnitudeY;
     /* 0x92C */ u8  pathActive;  // 1 while the camera moves along the path nodes
     /* 0x92D */ u8  pad92D[0xB];
     /* 0x938 */ f32 keepOutRadius;
@@ -1061,6 +1091,36 @@ typedef struct {
     s32 unk3C;
     s32 unk40;
 } struct37;
+
+/* Kinds of trigger zone, kindAndShape >> 2. The debug ROM's zone inspector prints a label for each number. */
+enum {
+    ZONE_KIND_CAMERA = 0,
+    ZONE_KIND_CHARACTER_FLAGS,
+    ZONE_KIND_SOUND,
+    ZONE_KIND_NEUTRAL,
+    ZONE_KIND_MINI_SHAPE,
+    ZONE_KIND_BADDY_GROUP,
+    ZONE_KIND_REFLECTION,
+    ZONE_KIND_TUNE_CHANNEL,
+    ZONE_KIND_WARP,
+    ZONE_KIND_LIGHT_SETUP,
+    ZONE_KIND_LIGHT_CONTROL,
+    ZONE_KIND_CONTEXT,
+    ZONE_KIND_EFFECT,
+    ZONE_KIND_CUTSCENE,
+    ZONE_KIND_TUNE,
+    ZONE_KIND_LIGHT_AMBIENT_LOCAL,
+    ZONE_KIND_LIGHT_DIRECTIONAL,
+    ZONE_KIND_POINT_GLOW,
+    ZONE_KIND_FIRE,
+    ZONE_KIND_FLAK,
+    ZONE_KIND_BULLET,
+    ZONE_KIND_MISSILE,
+    ZONE_KIND_DISCO_BALL,
+    ZONE_KIND_LASER_TUBE,
+    ZONE_KIND_LIGHT_DIRECTIONAL_LOCAL,
+    ZONE_KIND_AUDIO_CONTROL
+};
 
 /* One trigger zone of the current level's zone table. The shape (kindAndShape & 3) is 0 cylinder, 1 sphere, 2 box, 3 plane. */
 typedef struct struct178 {
@@ -1352,7 +1412,7 @@ typedef struct ModelDescriptor {
 } ModelDescriptor;
 
 /* 0xC-byte texture entry of a bank-01 model, D_800C5338[model][D_800C5628[model]].
- * func_1503DC3C loads each textureId and stores the result in address; values
+ * model_load_descriptor_flat_textures loads each textureId and stores the result in address; values
  * below 0x10000000 have not been loaded yet. */
 typedef struct ModelTexture {
     /* 0x0 */ u32 address;
@@ -1362,7 +1422,7 @@ typedef struct ModelTexture {
 } ModelTexture;
 
 /* 8-byte animation route, D_800D1588[model][D_800C5A90[model]]; a route whose
- * descriptor is 0x3E7 ends the table (func_1503D484). A 0x10-byte header precedes
+ * descriptor is 0x3E7 ends the table (animation_routes_relocate_event_offsets). A 0x10-byte header precedes
  * the table (func_1503D660): script entries, a second pointer, animation
  * records and the records' byte size. */
 typedef struct AnimationRoute {

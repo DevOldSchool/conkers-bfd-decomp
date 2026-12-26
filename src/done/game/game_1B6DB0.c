@@ -11,7 +11,7 @@
 
 typedef struct Game1B6DB0Effect {
     u8 pad0;
-    u8 field01;
+    u8 group;
     u8 pad2[0xA];
     u8 field0C;
     u8 padD[3];
@@ -81,20 +81,20 @@ void func_15189900(void *arg0, u8 arg1) {
 }
 typedef struct Game1B6DB0Spawn {
     f32 x, y, z;
-    s16 lifetime, field0E;
-    s32 field10;
-    u8 field14, kind;
+    s16 lifetime, flags;
+    s32 callbackSet;
+    u8 updateCallback3, capacity;
 } Game1B6DB0Spawn;
 
 typedef struct Game1B6DB0Motion {
-    f32 size, vx, vy, vz, scale, field14;
-    u8 field18, field19, field1A, alpha;
-    s16 field1C, field1E;
+    f32 width, vx, vy, vz, gravity, field14;
+    u8 flags, texture, intensity, alpha;
+    s16 fadeOutStart, fadeOutRate;
 } Game1B6DB0Motion;
 
 typedef struct Game1B6DB0Options {
-    s32 field00, field04, field08, field0C, field10, field14, field18;
-    u8 field1C, field1D;
+    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
+    u8 primMode, envMode;
 } Game1B6DB0Options;
 
 f32 func_150ADA68(void);
@@ -136,25 +136,25 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
         effect->field64 += (effect->field38 + func_150ADA68() * effect->field3C) * D_800BE9A4;
         if (effect->field64 > 1.0f) {
             height = effect->field68;
-            spawn.field10 = 1;
-            spawn.field0E = 5;
-            motion.field1C = 0x10;
-            motion.field1E = 0xF;
+            spawn.callbackSet = 1;
+            spawn.flags = 5;
+            motion.fadeOutStart = 0x10;
+            motion.fadeOutRate = 0xF;
             motion.field14 = -10000.0f;
-            motion.field18 = 0x48;
-            motion.field19 = 3;
-            motion.field1A = 0xFF;
-            options.field00 = 0;
-            options.field04 = 1;
-            options.field08 = 0x160600;
-            options.field0C = 3;
-            options.field10 = 0x22;
-            options.field14 = 0x80;
-            options.field18 = 0x20;
-            options.field1C = 0;
-            options.field1D = 7;
+            motion.flags = 0x48;
+            motion.texture = 3;
+            motion.intensity = 0xFF;
+            options.renderFlags = 0;
+            options.geometrySet = 1;
+            options.geometryClear = 0x160600;
+            options.renderMode = 3;
+            options.combineMode = 0x22;
+            options.renderFlags2 = 0x80;
+            options.renderFlags3 = 0x20;
+            options.primMode = 0;
+            options.envMode = 7;
             do {
-                spawn.kind = func_150ADA20() % (u32)(effect->field5C + 1) + effect->field58;
+                spawn.capacity = func_150ADA20() % (u32)(effect->field5C + 1) + effect->field58;
                 {
                     f32 random;
 
@@ -163,7 +163,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                     spawn.y = arg0->field1C + random * effect->field28;
                     spawn.z = arg0->field20 + random * effect->field2C;
                 }
-                motion.size = func_150ADA68() * effect->field44 + effect->field40;
+                motion.width = func_150ADA68() * effect->field44 + effect->field40;
                 {
                     s16 yaw, pitch;
                     f32 speed;
@@ -182,7 +182,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                     motion.vy = -speed * cosPitch;
                     motion.vz = horizontal * sinYaw;
                 }
-                motion.scale = func_150ADA68() * effect->field50 + effect->field4C;
+                motion.gravity = func_150ADA68() * effect->field50 + effect->field4C;
                 motion.alpha = func_150ADA20() % (u32)(effect->field4A + 1) + effect->field48;
                 spawn.lifetime = func_150ADA20() % (u32)(effect->field56 + 1) + effect->field54;
                 if (effect->field70 & 1) {
@@ -191,7 +191,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                     flag = 0;
                 }
                 particle = func_15147DA0(&spawn, &motion, 8, 1, flag,
-                                         0, 0, 0, 0, 0, 0, &options, 0, effect->field0C, effect->field01);
+                                         0, 0, 0, 0, 0, 0, &options, 0, effect->field0C, effect->group);
                 if (particle != NULL) {
                     values = particle->data;
                     func_10022EC0(&values[18], &height, 4);

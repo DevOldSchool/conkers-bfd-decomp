@@ -235,9 +235,9 @@ void *func_1515D480(s32);
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with func_10022EC0;
 // arg1 is null-tested, replaced by &D_800A4AA0 and passed to func_151400D0.
-void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
-                     s32 arg4, s32 arg5, s32 arg6, void *arg7,
-                     s32 arg8, s32 arg9, s32 arg10) {
+void *func_1513C350(void *arg0, void *arg1, u8 updateCallback, u8 expiredCallback,
+                     s32 arg4, s32 maxLights, s32 mask, void *arg7,
+                     s32 arg8, s32 arg9, s32 group) {
     QuadEffect *effect;
     Vtx_t *vertices;
     s32 index;
@@ -247,7 +247,7 @@ void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
         arg1 = &D_800A4AA0;
     }
     kind = (*(s32 *)arg0 & 0x40000) ? 0x4A : 0x1B;
-    effect = func_15167A68(kind, arg10, arg8 + 0xB0, 1,
+    effect = func_15167A68(kind, group, arg8 + 0xB0, 1,
                            ((u8 *)&arg9)[3], 1);
     if (effect == 0) {
         return 0;
@@ -256,19 +256,19 @@ void *func_1513C350(void *arg0, void *arg1, u8 arg2, u8 arg3,
     vertices = (Vtx_t *)effect->vertices;
     func_1513FFF4(vertices, effect->texture, (u8)arg4);
     func_151400D0(vertices, arg1);
-    effect->updateCallback = arg2;
-    effect->expiredCallback = arg3;
+    effect->updateCallback = updateCallback;
+    effect->expiredCallback = expiredCallback;
     effect->active = 1;
     effect->unk_14 = 0;
-    effect->lights.maxLights = arg5;
-    effect->lights.mask = arg6;
+    effect->lights.maxLights = maxLights;
+    effect->lights.mask = mask;
     for (index = 0; index < 4; index++) {
         effect->lights.lights[index] = 0;
     }
     effect->lights.ambient = 0;
-    if (arg5 != 0) {
+    if (maxLights != 0) {
         for (index = 0; index <= D_80082FA0; index++) {
-            effect->lights.lights[index] = func_1515D480(arg5);
+            effect->lights.lights[index] = func_1515D480(maxLights);
         }
         effect->lights.ambient = func_1515D440();
     }
@@ -282,9 +282,9 @@ typedef struct Game169510DrawOwner Game169510DrawOwner;
 
 void func_1513E13C(struct Game169510DrawOwner *, f32, f32, f32, f32, f32, u8);
 
-void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 arg4,
-    f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
-    s32 arg12, s32 arg13, u8 arg14, s32 arg15) {
+void *func_1513C4EC(s32 arg0, s32 arg1, register u8 updateCallback, register u8 expiredCallback, f32 arg4,
+    f32 arg5, f32 arg6, f32 width, f32 depth, u8 angle, u8 arg10, s32 maxLights,
+    s32 mask, s32 arg13, u8 arg14, s32 group) {
     void *temp_v0;
     struct {
         f32 first;
@@ -295,38 +295,38 @@ void *func_1513C4EC(s32 arg0, s32 arg1, register u8 arg2, register u8 arg3, f32 
     packet.first = arg4;
     packet.second = arg5;
     packet.third = arg6;
-    temp_v0 = func_1513C350((void *)arg0, (void *)arg1, arg2, arg3,
-        (s32)arg10, arg11, arg12, &packet, arg13, (s32)arg14, arg15);
+    temp_v0 = func_1513C350((void *)arg0, (void *)arg1, updateCallback, expiredCallback,
+        (s32)arg10, maxLights, mask, &packet, arg13, (s32)arg14, group);
     if (temp_v0 == 0) {
         return 0;
     }
-    func_1513E13C(temp_v0, arg4, arg5, arg6, arg7, arg8, arg9);
+    func_1513E13C(temp_v0, arg4, arg5, arg6, width, depth, angle);
     return temp_v0;
 }
 
 // arg1 is a pointer: it reaches func_1513C350 unchanged in a1 (jal at 0x1513C5F8), which
 // substitutes &D_800A4AA0 when it is null (0x1513C380..0x1513C38C) and hands it to
 // func_151400D0 (0x1513C404), which reads through it; func_150CA150 passes a stack array.
-void *func_1513C5B0(void *arg0, void *arg1, u8 arg2, u8 arg3, f32 arg4,
-    f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10,
-    s32 arg11, u8 arg12, s32 arg13) {
+void *func_1513C5B0(void *arg0, void *arg1, u8 updateCallback, u8 expiredCallback, f32 arg4,
+    f32 arg5, f32 arg6, f32 width, f32 depth, u8 angle, u8 arg10,
+    s32 arg11, u8 arg12, s32 group) {
     void *temp_v0;
     void *sp3C;
 
-    temp_v0 = func_1513C350(arg0, arg1, arg2, arg3, (s32)arg10,
-                            0, 0, 0, arg11, (s32)arg12, arg13);
+    temp_v0 = func_1513C350(arg0, arg1, updateCallback, expiredCallback, (s32)arg10,
+                            0, 0, 0, arg11, (s32)arg12, group);
     if (temp_v0 == 0) {
         return 0;
     }
     sp3C = temp_v0;
-    func_1513E13C(temp_v0, arg4, arg5, arg6, arg7, arg8, (u8) (s32) arg9);
+    func_1513E13C(temp_v0, arg4, arg5, arg6, width, depth, (u8) (s32) angle);
     return sp3C;
 }
 s32 func_1513E2AC(struct Game169510DrawOwner *, s32, s32, f32, f32, f32, f32, f32, u8);
 
-void *func_1513C650(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
-    f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
-    s32 arg12, s32 arg13, u8 arg14, s32 arg15) {
+void *func_1513C650(s32 arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
+    f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 maxLights,
+    s32 mask, s32 arg13, u8 arg14, s32 group) {
     void *object;
     struct {
         f32 x;
@@ -337,8 +337,8 @@ void *func_1513C650(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
     packet.x = arg4;
     packet.y = arg5;
     packet.z = arg6;
-    object = func_1513C350((void *)arg0, NULL, arg1, arg2, (s32)arg10, arg11,
-                           arg12, &packet, arg13, (s32)arg14, arg15);
+    object = func_1513C350((void *)arg0, NULL, updateCallback, expiredCallback, (s32)arg10, maxLights,
+                           mask, &packet, arg13, (s32)arg14, group);
     if (object == 0) {
         return 0;
     }
@@ -350,13 +350,13 @@ void *func_1513C650(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
     return object;
 }
 
-void *func_1513C73C(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
+void *func_1513C73C(s32 arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
-    u8 arg12, s32 arg13) {
+    u8 arg12, s32 group) {
     void *temp_v0;
 
-    temp_v0 = func_1513C350((void *)arg0, NULL, arg1, arg2, (s32)arg10,
-                            0, 0, 0, arg11, (s32)arg12, arg13);
+    temp_v0 = func_1513C350((void *)arg0, NULL, updateCallback, expiredCallback, (s32)arg10,
+                            0, 0, 0, arg11, (s32)arg12, group);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -367,13 +367,13 @@ void *func_1513C73C(s32 arg0, u8 arg1, u8 arg2, s32 arg3, f32 arg4,
     }
     return temp_v0;
 }
-void *func_1513C804(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4,
+void *func_1513C804(s32 arg0, s32 arg1, u8 updateCallback, u8 expiredCallback, s32 arg4,
                     f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9,
-                    u8 arg10, u8 arg11, s32 arg12, u8 arg13, s32 arg14) {
+                    u8 arg10, u8 arg11, s32 arg12, u8 arg13, s32 group) {
     void *result;
 
-    result = func_1513C350((void *)arg0, NULL, arg2, arg3, arg11, 0, 0, 0, arg12,
-                           arg13, arg14);
+    result = func_1513C350((void *)arg0, NULL, updateCallback, expiredCallback, arg11, 0, 0, 0, arg12,
+                           arg13, group);
     if (result == 0) {
         return 0;
     }
@@ -651,21 +651,21 @@ void func_1513CFE4(BeamEffect *arg0) {
 }
 typedef struct Game169510EffectDescriptor {
     u8 texture;
-    u8 unk_01;
+    u8 callbackSet;
     u16 modes;
     u8 unk_04[4];
     s32 frame;
-    s32 speed;
+    s32 frameSpeed;
     u8 red;
     u8 green;
     u8 blue;
-    u8 intensity;
+    u8 colorAlpha;
     u8 unk_14[8];
     f32 position[3];
     u8 unk_28[0x18];
     s32 flags;
     u8 alpha;
-    u8 blend;
+    u8 intensity;
     u8 colorMode;
     u8 alphaMode;
     s16 *visibility;
@@ -703,7 +703,7 @@ typedef struct Game169510Effect {
 void func_100226F0(void *, s32);
 
 void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
-    u8 arg5, u8 arg6, s32 arg7, s32 arg8, s32 arg9, u8 arg10, s32 arg11) {
+    u8 arg5, u8 arg6, s32 maxLights, s32 mask, s32 arg9, u8 arg10, s32 group) {
     Game169510Effect *effect;
     u8 *cursor;
     s32 index;
@@ -725,7 +725,7 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     } else {
         count = 1;
     }
-    allocation = func_15167A68(kind, arg11, arg9 + 0x110, 1, arg10, count);
+    allocation = func_15167A68(kind, group, arg9 + 0x110, 1, arg10, count);
     effect = allocation;
     if (effect == 0) {
         return 0;
@@ -747,36 +747,36 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     effect->flag95 = 0;
     effect->flag94 = 0;
     effect->field90 = 0;
-    effect->attachment.maxLights = arg7;
-    effect->attachment.mask = arg8;
+    effect->attachment.maxLights = maxLights;
+    effect->attachment.mask = mask;
     effect->attachment.count = 0;
     for (index = 0; index < 4; index++) {
         effect->attachment.lights[index] = 0;
     }
     effect->attachment.ambient = 0;
-    if (arg7 != 0) {
+    if (maxLights != 0) {
         for (index = 0; index <= D_80082FA0; index++) {
-            effect->attachment.lights[index] = func_1515D480(arg7);
+            effect->attachment.lights[index] = func_1515D480(maxLights);
         }
         effect->attachment.ambient = func_1515D440();
     }
     return effect;
 }
 
-void *func_1513D4B8(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 arg9) {
-    return func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, arg9);
+void *func_1513D4B8(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
+    return func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, group);
 }
 
-void *func_1513D524(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
+void *func_1513D524(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 group) {
     return func_1513D2F0(arg0, &D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
-                  0, 0, arg6, arg7, arg8);
+                  0, 0, arg6, arg7, group);
 }
 s32 func_1513D6FC(void *, s16, f32, f32, s32, s32, s32);
 
 void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
-                    u8 arg5, s16 arg6, f32 arg7, f32 arg8, s32 arg9,
-                    s32 arg10, s32 arg11, s32 arg12, u8 arg13, s32 arg14,
-                    u8 arg15, s32 arg16) {
+                    u8 arg5, s16 angle, f32 arg7, f32 arg8, s32 arg9,
+                    s32 arg10, s32 maxLights, s32 mask, u8 arg13, s32 arg14,
+                    u8 arg15, s32 group) {
     BeamEffect *sp3C;
     BeamEffect *temp_v0;
 
@@ -784,19 +784,19 @@ void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
         arg1 = (s32)&D_800A4AA0;
     }
     temp_v0 = func_1513D2F0((void *)arg0, (void *)arg1, arg2, arg3, arg4, 0xC, arg5,
-                            arg11, arg12, arg14 + 0x18, arg15, arg16);
+                            maxLights, mask, arg14 + 0x18, arg15, group);
     sp3C = temp_v0;
     if ((temp_v0 != 0) &&
-        (func_1513D6FC((u8 *)(temp_v0 + 1), arg6, arg7, arg8,
+        (func_1513D6FC((u8 *)(temp_v0 + 1), angle, arg7, arg8,
                        arg9, arg10, arg13) == 0)) {
         func_1516972C((void *)sp3C);
         return 0;
     }
     return (void *)sp3C;
 }
-void *func_1513D668(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s16 arg6, f32 arg7, f32 arg8, s32 arg9, s32 arg10, u8 arg11, s32 arg12, u8 arg13, s32 arg14) {
-    return func_1513D594(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5, (s32)arg6,
-                         arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, arg14);
+void *func_1513D668(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s16 angle, f32 arg7, f32 arg8, s32 arg9, s32 arg10, u8 arg11, s32 arg12, u8 arg13, s32 group) {
+    return func_1513D594(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5, (s32)angle,
+                         arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, group);
 }
 s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
 s32 func_15144E80(void *arg0, void *arg1, void *arg2, void *arg3);
@@ -971,12 +971,12 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
                                    owner->descriptor.position, 2,
                                    mode);
         func_151441A4(&red, &green, &blue, &alpha, owner->descriptor.red, owner->descriptor.green,
-                      owner->descriptor.blue, owner->descriptor.intensity, 255, 255, 255,
-                      owner->descriptor.alpha, owner->descriptor.blend,
+                      owner->descriptor.blue, owner->descriptor.colorAlpha, 255, 255, 255,
+                      owner->descriptor.alpha, owner->descriptor.intensity,
                       (owner->descriptor.flags & 0x40000) ? owner->descriptor.colorMode : 4);
         func_151442FC(&red2, &green2, &blue2, &alpha2, owner->descriptor.red, owner->descriptor.green,
-                      owner->descriptor.blue, owner->descriptor.intensity, 255, 255, 255,
-                      owner->descriptor.alpha, owner->descriptor.blend,
+                      owner->descriptor.blue, owner->descriptor.colorAlpha, 255, 255, 255,
+                      owner->descriptor.alpha, owner->descriptor.intensity,
                       (owner->descriptor.flags & 0x80000) ? owner->descriptor.alphaMode : 5);
         geometry = 0;
         if (savedFlags & 0x4000) {
@@ -1559,15 +1559,15 @@ Gfx *func_1513F4E4(Gfx *gdl, u8 arg1, u8 *arg2) {
     }
     return gdl;
 }
-void func_1513F680(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
-    ((BeamEffect *)arg0)->updateCallback = arg1;
-    ((BeamEffect *)arg0)->updateCallback2 = arg2;
-    ((BeamEffect *)arg0)->expiredCallback = arg3;
-    ((BeamEffect *)arg0)->vertexCallback = arg4;
+void func_1513F680(void *arg0, u8 updateCallback, u8 updateCallback2, u8 expiredCallback, u8 vertexCallback) {
+    ((BeamEffect *)arg0)->updateCallback = updateCallback;
+    ((BeamEffect *)arg0)->updateCallback2 = updateCallback2;
+    ((BeamEffect *)arg0)->expiredCallback = expiredCallback;
+    ((BeamEffect *)arg0)->vertexCallback = vertexCallback;
 }
-void func_1513F6C0(QuadEffect *arg0, u8 arg1, u8 arg2) {
-    arg0->updateCallback = arg1;
-    arg0->expiredCallback = arg2;
+void func_1513F6C0(QuadEffect *arg0, u8 updateCallback, u8 expiredCallback) {
+    arg0->updateCallback = updateCallback;
+    arg0->expiredCallback = expiredCallback;
 }
 
 typedef struct Game169510Grow {
@@ -1576,11 +1576,11 @@ typedef struct Game169510Grow {
 } Game169510Grow;
 
 s32 func_1513F6E8(BeamEffect *arg0) {
-    f32 temp_fv0;
+    f32 rate;
 
-    temp_fv0 = ((Game169510Grow *)(arg0 + 1))->rate;
-    arg0->width = (arg0->width + (temp_fv0 * D_800BE9A4));
-    arg0->height = (arg0->height + (temp_fv0 * D_800BE9A4));
+    rate = ((Game169510Grow *)(arg0 + 1))->rate;
+    arg0->width = (arg0->width + (rate * D_800BE9A4));
+    arg0->height = (arg0->height + (rate * D_800BE9A4));
     return 1;
 }
 
@@ -1628,19 +1628,19 @@ typedef struct Game169510RibbonScale {
 
 void *func_1513FAB4(struct Game169510ScaledOwner *, u8, struct Game169510RibbonScale *, s16);
 
-void func_1513FA2C(void *arg0, s16 arg1) {
+void func_1513FA2C(void *owner, s16 arg1) {
     Game169510RibbonScale scale;
 
     scale.width = 1.0f;
     scale.length = 1.0f;
-    func_1513FAB4(arg0, 0, &scale, arg1);
+    func_1513FAB4(owner, 0, &scale, arg1);
 }
-void func_1513FA70(void *arg0, s16 arg1) {
+void func_1513FA70(void *owner, s16 arg1) {
     Game169510RibbonScale scale;
 
     scale.width = 1.0f;
     scale.length = 1.0f;
-    func_1513FAB4(arg0, 1, &scale, arg1);
+    func_1513FAB4(owner, 1, &scale, arg1);
 }
 Vec3f *func_15144B34(s32);
 void func_150AD8B0(f32 *, f32 *, f32 *);

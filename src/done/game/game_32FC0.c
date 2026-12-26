@@ -10,16 +10,16 @@ typedef struct Game32FC0State {
     u8 pad0[0x84];
     s32 flags84;
     u8 pad88[0x12C];
-    s16 unk1B4;
+    s16 distancePreset;
     u8 pad1B6[0x2A];
-    s16 unk1E0;
+    s16 allowedPresets;
 } Game32FC0State;
 
 void func_15124B18(void *);
 
-void func_15005B10(Game32FC0State *arg0) {
-    arg0->unk1E0 = 8;
-    arg0->unk1B4 = 3;
+void level_w2_tank_factory_camera_init(Game32FC0State *arg0) {
+    arg0->allowedPresets = 8;
+    arg0->distancePreset = 3;
     arg0->flags84 &= ~4;
     func_15124B18(arg0);
 }

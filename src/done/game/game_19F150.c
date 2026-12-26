@@ -29,10 +29,10 @@ typedef struct Game19F150Object {
     u8 field_59;
 } Game19F150Object;
 
-Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5, u8 arg6, s32 arg7) {
+Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5, u8 arg6, s32 group) {
     Game19F150Object *var_v1;
 
-    var_v1 = func_15167A68(arg5 == 0 ? 0xF : 0x43, arg7, 0x60, 1, arg6, 1);
+    var_v1 = func_15167A68(arg5 == 0 ? 0xF : 0x43, group, 0x60, 1, arg6, 1);
     if (var_v1 == 0) {
         return 0;
     }
@@ -51,25 +51,25 @@ Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4,
 Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
 s32 func_15172B20(s32, f32, f32, f32, f32, s32, s32, u8);
 
-void func_15171D4C(f32 arg0, f32 arg1, f32 arg2, s16 arg3,
-                    u16 arg4, u8 arg5, f32 arg6, s32 arg7,
+void func_15171D4C(f32 positionX, f32 arg1, f32 positionZ, s16 arg3,
+                    u16 arg4, u8 arg5, f32 yaw, s32 arg7,
                     s32 arg8, s32 arg9, s32 arg10, s32 arg11,
-                    u8 arg12, s32 arg13) {
+                    u8 arg12, s32 group) {
     Game19F150Object *object;
 
-    object = func_15171CA0(arg3, arg4, arg5, arg9, arg10, arg11, arg12, arg13);
+    object = func_15171CA0(arg3, arg4, arg5, arg9, arg10, arg11, arg12, group);
     if (object != 0) {
         if (!(arg9 & 2)) {
-            if (func_15172B20((s32)object->unk_10, arg0, arg1, arg2, arg6, arg7, arg8,
+            if (func_15172B20((s32)object->unk_10, positionX, arg1, positionZ, yaw, arg7, arg8,
                               D_8008CA4C[object->field_58]->width) == 0) {
                 func_1516972C(object);
             }
         } else {
-            object->unk_10[0].v.ob[0] = object->unk_10[3].v.ob[0] = arg0 - (f32)arg8;
-            object->unk_10[1].v.ob[0] = object->unk_10[2].v.ob[0] = (f32)arg8 + arg0;
+            object->unk_10[0].v.ob[0] = object->unk_10[3].v.ob[0] = positionX - (f32)arg8;
+            object->unk_10[1].v.ob[0] = object->unk_10[2].v.ob[0] = (f32)arg8 + positionX;
             object->unk_10[0].v.ob[1] = object->unk_10[1].v.ob[1] = object->unk_10[2].v.ob[1] = object->unk_10[3].v.ob[1] = arg1;
-            object->unk_10[0].v.ob[2] = object->unk_10[1].v.ob[2] = arg2 - (f32)arg8;
-            object->unk_10[2].v.ob[2] = object->unk_10[3].v.ob[2] = (f32)arg8 + arg2;
+            object->unk_10[0].v.ob[2] = object->unk_10[1].v.ob[2] = positionZ - (f32)arg8;
+            object->unk_10[2].v.ob[2] = object->unk_10[3].v.ob[2] = (f32)arg8 + positionZ;
             object->unk_10[0].v.tc[0] = object->unk_10[3].v.tc[0] = 0x2000;
             object->unk_10[1].v.tc[0] = object->unk_10[2].v.tc[0] = (D_8008CA4C[arg5]->width + 0x100) << 5;
             object->unk_10[0].v.tc[1] = object->unk_10[1].v.tc[1] = 0x2000;
@@ -83,16 +83,16 @@ f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
 
-void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
+void func_15171F04(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
                    s16 arg4, u16 arg5, u8 arg6, s32 arg7, s32 arg8,
-                   s32 arg9, s32 arg10, u8 arg11, s32 arg12) {
+                   s32 arg9, s32 arg10, u8 arg11, s32 group) {
     Game19F150Object *object;
 
     object = func_15171CA0(arg4, arg5, arg6, arg8, arg9, arg10,
-                           (u8)arg11, arg12);
+                           (u8)arg11, group);
     if (object != 0) {
-        if (func_151725FC(&object->unk_10[0].v, arg3, arg0, arg1,
-                          arg2, 0.0f, arg7,
+        if (func_151725FC(&object->unk_10[0].v, surface, positionX, positionY,
+                          positionZ, 0.0f, arg7,
                           D_8008CA4C[object->field_58]->width) == 0) {
             func_1516972C(object);
         }
@@ -101,7 +101,7 @@ void func_15171F04(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
 
 void func_15171FC0(Game19F150Object *arg0) {
     s16 temp_v0;
-    s32 temp_v0_2;
+    s32 frames;
 
     temp_v0 = arg0->field_50;
     if (temp_v0 < -1) {
@@ -123,13 +123,13 @@ void func_15171FC0(Game19F150Object *arg0) {
                 }
             }
             arg0->field_52 += arg0->field_54;
-            temp_v0_2 = D_8008CA4C[arg0->field_58]->frames;
-            if (((s16) arg0->field_52 / 256) >= (s32) temp_v0_2) {
+            frames = D_8008CA4C[arg0->field_58]->frames;
+            if (((s16) arg0->field_52 / 256) >= (s32) frames) {
                 if (arg0->field_59 & 4) {
                     arg0->field_50 = -3;
                     return;
                 }
-                arg0->field_52 = (temp_v0_2 << 8) - 0x100;
+                arg0->field_52 = (frames << 8) - 0x100;
             }
         }
     }
@@ -386,8 +386,8 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     }
     return 1;
 }
-s32 func_15172B20(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
-                   s32 arg5, s32 arg6, u8 arg7) {
+s32 func_15172B20(s32 vtx, f32 positionX, f32 arg2, f32 positionZ, f32 yaw,
+                   s32 arg5, s32 arg6, u8 format) {
     f32 scale;
     f32 sp50;
     f32 cosv;
@@ -395,20 +395,20 @@ s32 func_15172B20(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 sp44;
     s32 sp40;
 
-    sp50 = func_15047C00((arg4 - 90.0f) * 0.017453292f);
-    cosv = func_15047D60((arg4 - 90.0f) * 0.017453292f);
+    sp50 = func_15047C00((yaw - 90.0f) * 0.017453292f);
+    cosv = func_15047D60((yaw - 90.0f) * 0.017453292f);
     scale = (f32)arg5;
-    arg1 += scale * cosv;
-    arg3 += scale * sp50;
+    positionX += scale * cosv;
+    positionZ += scale * sp50;
     func_1510E82C((s32)&sp40, 0, (s32)&sp44, 0, (s32)&sp48, 0,
-                  arg1, arg2, arg3, arg2, 0, 0);
+                  positionX, arg2, positionZ, arg2, 0, 0);
     if (sp40 == 0) {
         return 0;
     }
     if (sp44 == -10000.0f) {
         return 0;
     }
-    return func_151725FC((Vtx_t *)arg0, sp40, arg1, sp44, arg3, arg4, arg6, arg7);
+    return func_151725FC((Vtx_t *)vtx, sp40, positionX, sp44, positionZ, yaw, arg6, format);
 }
 
 /*

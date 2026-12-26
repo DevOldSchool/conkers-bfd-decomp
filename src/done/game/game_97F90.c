@@ -60,8 +60,8 @@ void func_1506AC0C(struct127 *arg0, s32 arg1) {
 }
 void *func_151CEAAC(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4);
 
-void func_1506AC58(s32 arg0, s32 arg1) {
-    func_151CEAAC(arg0, 0, 1, 0xFF, 1);
+void func_1506AC58(s32 owner, s32 arg1) {
+    func_151CEAAC(owner, 0, 1, 0xFF, 1);
 }
 
 void func_1506AC8C(void *arg0, s32 arg1, s32 arg2) {

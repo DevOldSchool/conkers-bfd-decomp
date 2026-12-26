@@ -38,9 +38,9 @@ void func_15042D78(u8);
 void func_150432CC(s32, s32);
 
 typedef struct Game204310Object {
-    s32 unk_00;
-    u8 unk_04[0x37];
-    u8 unk_3B;
+    s32 interactionState;
+    u8 id[0x37];
+    u8 uniqueId;
 } Game204310Object;
 
 typedef struct Game204310Entry {
@@ -68,7 +68,7 @@ s32 func_151D7000(Game204310Actor *arg0) {
 
     entry = arg0->unk_48;
     object = entry->object;
-    if (object->unk_00 == 0 || object->unk_3B != entry->unk_04) {
+    if (object->interactionState == 0 || object->uniqueId != entry->unk_04) {
         return 0;
     }
     limit = arg0->unk_0E;

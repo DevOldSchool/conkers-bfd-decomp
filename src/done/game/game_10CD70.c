@@ -27,7 +27,7 @@ void func_150A2864(u32, s32);
 void func_150A3444(s32, s16, s16, s16);
 void func_151749A0(s32, s32);
 
-void func_150DF920(s32 arg0) {
+void level_w2_harbour_update(s32 arg0) {
     Game10CD70Actor *actor;
     s32 actorId;
     s32 slot;

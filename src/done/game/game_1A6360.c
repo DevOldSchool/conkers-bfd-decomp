@@ -344,7 +344,7 @@ void func_15179AB8(void) {
     s32 var_v1;
     int tmp1;
     s32 temp_v0;
-    s32 temp_a1;
+    s32 flags;
 
     tmp1 = D_800DD436 - 1;
     temp_v0 = tmp1;
@@ -355,9 +355,9 @@ void func_15179AB8(void) {
             temp_v0_2 = *ptr;
             var_v1 -= 4;
             if (temp_v0_2 != 0) {
-                temp_a1 = temp_v0_2->flags;
-                if (!(temp_a1 & 2)) {
-                    temp_v0_2->flags = temp_a1 | 2;
+                flags = temp_v0_2->flags;
+                if (!(flags & 2)) {
+                    temp_v0_2->flags = flags | 2;
                     return;
                 }
             }

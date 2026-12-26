@@ -34,32 +34,32 @@ void *func_15169968(void *arg0) {
 }
 
 void func_15169988(Game196DB0RenderEffect *arg0) {
-    s32 temp_v1;
-    s32 var_v0;
+    s32 timer;
+    s32 frame;
     s32 temp_t1;
-    s8 temp_v0;
+    s8 callback;
 
-    temp_v0 = arg0->callback;
-    if (temp_v0 != 0) {
-        D_8008CA20[(s32)temp_v0]();
+    callback = arg0->callback;
+    if (callback != 0) {
+        D_8008CA20[(s32)callback]();
     }
-    var_v0 = arg0->frame;
-    var_v0 += arg0->frameSpeed * (u32)D_800BE9E4;
+    frame = arg0->frame;
+    frame += arg0->frameSpeed * (u32)D_800BE9E4;
     temp_t1 = arg0->frameCount << 8;
-    if (var_v0 >= temp_t1) {
-        var_v0 -= temp_t1;
-    } else if (var_v0 < 0) {
-        var_v0 += temp_t1;
+    if (frame >= temp_t1) {
+        frame -= temp_t1;
+    } else if (frame < 0) {
+        frame += temp_t1;
     }
-    temp_v1 = arg0->timer;
-    arg0->frame = var_v0;
-    if (temp_v1 != 0) {
-        temp_v1 -= D_800BE9E4;
-        if (temp_v1 <= 0) {
+    timer = arg0->timer;
+    arg0->frame = frame;
+    if (timer != 0) {
+        timer -= D_800BE9E4;
+        if (timer <= 0) {
             func_1516972C(arg0);
             return;
         }
-        arg0->timer = temp_v1;
+        arg0->timer = timer;
     }
 }
 Gfx *func_1513F4E4(Gfx *, u8, u8 *);

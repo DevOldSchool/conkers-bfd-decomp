@@ -46,7 +46,7 @@ typedef struct Game1FC830Ribbon {
     struct127 **target;
 } Game1FC830Ribbon;
 
-Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *gdl, s16 arg2) {
     struct127 **state;
     Vec3f next;
     Vec3f first;
@@ -65,19 +65,19 @@ Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
 
     if (arg0->count < 2) {
-        return arg1;
+        return gdl;
     }
     state = arg0->target;
     points = arg0->points;
     if (*state != NULL && (*state)->jointMatrices == NULL) {
-        return arg1;
+        return gdl;
     }
     func_151D5D60(arg0->unk_84, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     flag = 1;
-    arg1 = func_15142C10(arg1, 0xED, 0xD2, 0x85, 0xC8, &flag);
-    arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
-    arg1 = func_1513F4E4(arg1, 0x54, &flag);
-    arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+    gdl = func_15142C10(gdl, 0xED, 0xD2, 0x85, 0xC8, &flag);
+    gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
+    gdl = func_1513F4E4(gdl, 0x54, &flag);
+    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
     previous = arg0->head - 1;
     if (previous < 0) {
         previous = arg0->capacity - 1;
@@ -117,8 +117,8 @@ Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
         vtx->ob[2] = next.z - nextOffset.z + nextZ;
         vtx->flag = 0;
         vtx++;
-        gSPVertex(arg1++, vtx - 4, 4, 0);
-        gSP2Triangles(arg1++, 0, 1, 2, 0, 1, 3, 2, 0);
+        gSPVertex(gdl++, vtx - 4, 4, 0);
+        gSP2Triangles(gdl++, 0, 1, 2, 0, 1, 3, 2, 0);
         previous = index;
         index--;
         if (index < 0) {
@@ -139,7 +139,7 @@ Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *arg1, s16 arg2) {
             firstOffset = points[previous].offset;
         }
     } while (previous != arg0->tail);
-    return arg1;
+    return gdl;
 }
 void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
@@ -199,15 +199,15 @@ typedef struct Game1FC830ImpactParticle {
     u32 flags;
     s16 life;
     s16 resource;
-    u8 mode;
+    u8 callbackSet;
     u8 unk_59[3];
-    s32 surface;
+    s32 visibility;
     u8 values[12];
     void *owner;
     u8 ownerKind;
     u8 unk_71;
-    s16 unk_72;
-    s16 unk_74;
+    s16 fadeTime;
+    s16 fadeRate;
     u8 unk_76[6];
 } Game1FC830ImpactParticle;
 
@@ -244,17 +244,17 @@ void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
 void func_1504715C(Game71820Hit *, void *);
 void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
-void func_151CFA4C(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151CFA4C(struct127 *owner, u8 arg1, s32 group) {
     Vec3f angles;
     Vec3f position;
     Vec3f first;
     Vec3f second;
 
-    position.x = arg0->x_position;
-    position.y = arg0->y_position + 200.0f;
-    position.z = arg0->z_position;
-    if (arg0->jointMatrices) {
-        func_1503F404((s32)arg0->jointMatrices, (s32)&first.x, (s32)&first.y, (s32)&first.z,
+    position.x = owner->x_position;
+    position.y = owner->y_position + 200.0f;
+    position.z = owner->z_position;
+    if (owner->jointMatrices) {
+        func_1503F404((s32)owner->jointMatrices, (s32)&first.x, (s32)&first.y, (s32)&first.z,
                       (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                       (s32)&second.y, (s32)&second.z);
         {
@@ -265,15 +265,15 @@ void func_151CFA4C(struct127 *arg0, u8 arg1, s32 arg2) {
             resources = D_800AAF40;
             particle.scale[0] = 1.0f;
             particle.scale[1] = 0.64900005f;
-            particle.scale[3] = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+            particle.scale[3] = (owner->xz_scale + owner->y_scale) * 0.5f;
             particle.scale[2] = particle.scale[3];
             particle.angles = angles;
             particle.unk_1C[0] = 1.0f;
             particle.unk_1C[1] = 0.0f;
             particle.unk_1C[2] = 1.0f;
             particle.motion[4] = 0.0f;
-            particle.mode = 0;
-            particle.surface = 0;
+            particle.callbackSet = 0;
+            particle.visibility = 0;
             particle.values[0] = 0xFF;
             particle.values[2] = 0;
             particle.values[4] = 0;
@@ -281,24 +281,24 @@ void func_151CFA4C(struct127 *arg0, u8 arg1, s32 arg2) {
             particle.values[6] = 0;
             particle.values[7] = 0;
             particle.values[10] = 1;
-            particle.owner = arg0;
-            particle.ownerKind = arg0->unique_id;
-            particle.unk_72 = 0xC;
-            particle.unk_74 = 0x15;
+            particle.owner = owner;
+            particle.ownerKind = owner->unique_id;
+            particle.fadeTime = 0xC;
+            particle.fadeRate = 0x15;
             particle.flags = 0x39E9;
             particle.values[1] = 0xD;
             particle.values[8] = 2;
             particle.values[3] = 7;
             for (i = 0; i < 7; i++) {
                 particle.resource = resources.ids[i];
-                func_15143134(D_800AAEEC[i], &particle.position.x, (s32)arg0->jointMatrices);
+                func_15143134(D_800AAEEC[i], &particle.position.x, (s32)owner->jointMatrices);
                 func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 25 - 0x40,
                               func_150ADA68() * 11.45f + 16.93f, particle.motion);
                 particle.motion[3] = func_150ADA68() * 19.752f + -9.876f;
                 particle.motion[5] = func_150ADA68() * 19.752f + -9.876f;
                 particle.motion[6] = func_150ADA68() * 0.518f + -1.539f;
                 particle.life = func_150ADA20() % 101 + 100;
-                func_15132A4C(&particle, 3, 0xFF, 0, arg1, arg2);
+                func_15132A4C(&particle, 3, 0xFF, 0, arg1, group);
             }
         }
         {
@@ -346,7 +346,7 @@ void func_151CFA4C(struct127 *arg0, u8 arg1, s32 arg2) {
             spray.bytes7C[1] = 7;
             spray.unk_80 = 0xA;
             spray.unk_82 = 0x19;
-            func_15151A38(&spray, arg1, arg2);
+            func_15151A38(&spray, arg1, group);
         }
         {
             Game1FC830ImpactBurst burst;
@@ -364,16 +364,16 @@ void func_151CFA4C(struct127 *arg0, u8 arg1, s32 arg2) {
             burst.maxDistance = 375.0f;
             burst.sizeBase = 20.0f;
             burst.sizeRange = 40.0f;
-            func_15150D1C(&burst, arg1, arg2);
+            func_15150D1C(&burst, arg1, group);
         }
         {
             Game71820Hit hit;
             u8 mode;
 
-            func_1504715C(&hit, arg0);
+            func_1504715C(&hit, owner);
             mode = 2;
             func_151A9834(&position.x, position.y - 2000.0f, 200.0f, &hit.height, (func_150ADA20() & 3) + 7, 0,
-                          (s32)&mode, arg1, arg2);
+                          (s32)&mode, arg1, group);
         }
     }
 }
@@ -401,30 +401,30 @@ typedef struct Game1FC830Beam {
     u8 index;
 } Game1FC830Beam;           // size 0x10
 
-void func_151D0058(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151D0058(struct127 *owner, u8 arg1, u8 arg2, s32 group) {
     struct {
         Game1FC830Beam beam;
         u32 unused;
     } packet;
     TimedEffect *result;
 
-    packet.beam.owner = arg0;
-    packet.beam.ownerId = arg0->unique_id;
-    packet.beam.width = (arg0->xz_scale +
-                    arg0->y_scale) * 0.5f;
+    packet.beam.owner = owner;
+    packet.beam.ownerId = owner->unique_id;
+    packet.beam.width = (owner->xz_scale +
+                    owner->y_scale) * 0.5f;
     packet.beam.index = (u8)arg1;
     packet.beam.alpha = (func_150ADA20() % 56U) + 0xC8;
-    packet.beam.animation = arg0->animationId.uh;
-    result = func_15149130(0x12C, -1, 0x61, 4, 0, 0x31, 0x10, arg2, arg3);
+    packet.beam.animation = owner->animationId.uh;
+    result = func_15149130(0x12C, -1, 0x61, 4, 0, 0x31, 0x10, arg2, group);
     if (result != 0) {
         func_10022EC0(result + 1, &packet, 0x10);
     }
 }
 void func_151D0128(TimedEffect *arg0) {
-    struct127 *temp_v0;
+    struct127 *owner;
 
-    temp_v0 = ((Game1FC830Beam *)(arg0 + 1))->owner;
-    if (((Game1FC830Beam *)(arg0 + 1))->animation != temp_v0->animationId.uh) {
+    owner = ((Game1FC830Beam *)(arg0 + 1))->owner;
+    if (((Game1FC830Beam *)(arg0 + 1))->animation != owner->animationId.uh) {
         arg0->timer = -1;
     }
 }
@@ -583,12 +583,12 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
 
 void func_151D08F0(void *arg0, u8 *arg1, u8 arg2) {
     EffectOwner *temp_v0;
-    struct127 *temp_v1;
+    struct127 *actor;
 
     temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
     if ((arg2 == 0) || (arg2 == 0x18)) {
-        temp_v1 = ((EffectEvent *)arg1)->subject.actor;
-        if ((temp_v1 == temp_v0->actor) ||
+        actor = ((EffectEvent *)arg1)->subject.actor;
+        if ((actor == temp_v0->actor) ||
             (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
             func_1516972C(arg0);
         }
@@ -654,45 +654,45 @@ typedef struct Game1FC830SprayConfig {
 } Game1FC830SprayConfig;
 
 typedef struct Game1FC830SparkPacket {
-    s32 flags;
-    s32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
-    u8 unk_14;
-    u8 unk_15;
-    u8 unk_16;
-    u8 unk_17;
-    u8 unk_18;
-    u8 unk_19;
-    u8 unk_1A;
-    u8 unk_1B;
-    u8 unk_1C;
-    u8 unk_1D;
-    s16 unk_1E;
-    s16 unk_20;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha;
+    u8 intensity;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 unk_22;
     f32 unk_24;
-    f32 unk_28;
-    f32 unk_2C;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
     Vec3f origin;
-    Vec3f direction;
-    f32 speed;
-    s32 unk_58;
-    s32 unk_5C;
+    Vec3f velocity;
+    f32 gravity;
+    s32 flags;
+    s32 visibility;
     s8 unk_60;
     s8 unk_61;
-    s8 unk_62;
-    s8 unk_63;
-    s8 unk_64;
-    s8 unk_65;
-    u8 unk_66;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    s8 callbackSet;
+    u8 viewMask;
     u8 unk_67;
-    s16 unk_68;
+    s16 minSize;
     u8 unk_6A[2];
-    f32 unk_6C;
+    f32 maxSize;
 } Game1FC830SparkPacket;
 
 typedef struct Game1FC830Spark {
@@ -708,7 +708,7 @@ s32 func_1514F6E8(void *);
 void func_1514F808(u8 *, f32, f32 *);
 void *func_151CEAAC(void *, s32, u8, u8, s32);
 
-void func_151D09A8(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151D09A8(struct127 *arg0, u8 arg1, s32 group) {
     Vec3f position;
     Vec3f offset;
     Game71820Hit frame;
@@ -754,7 +754,7 @@ void func_151D09A8(struct127 *arg0, u8 arg1, s32 arg2) {
             burst.flag = 1;
             burst.flagChance = 0.0f;
             emitter.range = 750.0f;
-            func_1514FF44(&emitter, &burst, (s32)&frame, arg1, arg2);
+            func_1514FF44(&emitter, &burst, (s32)&frame, arg1, group);
         }
         {
             Game1FC830SprayConfig spray;
@@ -781,7 +781,7 @@ void func_151D09A8(struct127 *arg0, u8 arg1, s32 arg2) {
             spray.scaleRange = 0.823f;
             spray.directionBase = 0.035f;
             spray.directionRange = 0.031999998f;
-            func_15153CCC(&emitter, &spray, &frame, arg1, arg2);
+            func_15153CCC(&emitter, &spray, &frame, arg1, group);
         }
         if (func_1514F6E8(&emitter) != 0) {
             s32 count;
@@ -791,48 +791,48 @@ void func_151D09A8(struct127 *arg0, u8 arg1, s32 arg2) {
 
             emitter.range = 1000.0f;
             count = func_150ADA20() % 6U + 5;
-            packet.unk_1D = 0x3E;
-            packet.unk_08 = 0x2203;
-            packet.flags = 0x200005;
-            packet.unk_04 = 0;
-            packet.unk_0C = 0;
-            packet.unk_10 = 0;
-            packet.unk_14 = 0;
-            packet.unk_15 = 0;
-            packet.unk_16 = 0;
-            packet.unk_17 = 0xFF;
-            packet.unk_18 = 0;
-            packet.unk_19 = 0;
-            packet.unk_1A = 0;
-            packet.unk_1B = 0;
-            packet.unk_1C = 0xFF;
+            packet.texture = 0x3E;
+            packet.modes = 0x2203;
+            packet.geometrySet = 0x200005;
+            packet.geometryClear = 0;
+            packet.frame = 0;
+            packet.frameSpeed = 0;
+            packet.red = 0;
+            packet.green = 0;
+            packet.blue = 0;
+            packet.colorAlpha = 0xFF;
+            packet.red2 = 0;
+            packet.green2 = 0;
+            packet.blue2 = 0;
+            packet.alpha = 0;
+            packet.intensity = 0xFF;
             packet.position = position;
             packet.origin = D_800A5480;
             packet.unk_22 = 1;
-            packet.unk_58 = 0xC007;
+            packet.flags = 0xC007;
             packet.unk_24 = 1.0f;
-            packet.unk_0A = func_150ADA20() % 11U + 0x28;
-            packet.unk_1E = 1;
-            packet.unk_20 = 0xFF;
+            packet.timer = func_150ADA20() % 11U + 0x28;
+            packet.fadeTime = 1;
+            packet.fadeRate = 0xFF;
             packet.unk_60 = 6;
             packet.unk_61 = 8;
-            packet.unk_64 = -1;
-            packet.unk_62 = -1;
-            packet.unk_63 = -1;
-            packet.unk_65 = 0xB;
-            packet.unk_5C = 0;
-            packet.unk_66 = 0xFF;
-            packet.unk_68 = 0;
-            packet.unk_2C = 0.0f;
-            packet.unk_28 = 0.0f;
-            packet.unk_6C = 10000.0f;
+            packet.drawCallback = -1;
+            packet.updateCallback = -1;
+            packet.expiredCallback = -1;
+            packet.callbackSet = 0xB;
+            packet.visibility = 0;
+            packet.viewMask = 0xFF;
+            packet.minSize = 0;
+            packet.halfHeight = 0.0f;
+            packet.halfWidth = 0.0f;
+            packet.maxSize = 10000.0f;
             while (count != 0) {
                 spread = func_150ADA68() * 0.04f + 0.049999997f;
-                func_1514F808((u8 *)&emitter, spread, &packet.direction.x);
-                packet.speed = func_150ADA68() * 1.34f + -2.329f;
-                result = func_15130280(&packet, 1, NULL, 4, arg1, arg2);
+                func_1514F808((u8 *)&emitter, spread, &packet.velocity.x);
+                packet.gravity = func_150ADA68() * 1.34f + -2.329f;
+                result = func_15130280(&packet, 1, NULL, 4, arg1, group);
                 if (result != NULL) {
-                    result->unk_A8 = func_151CEAAC(NULL, (s32)result, 0, arg1, arg2);
+                    result->unk_A8 = func_151CEAAC(NULL, (s32)result, 0, arg1, group);
                 }
                 count--;
             }
@@ -872,7 +872,7 @@ typedef struct Game1FC830ParticlePacket {
     u8 tail_pad[4];
 } Game1FC830ParticlePacket;
 
-void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
     Game1FC830ParticlePacket packet;
     register void *result;
 
@@ -886,7 +886,7 @@ void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     packet.default_position = D_800A5480;
     packet.field_30 = 0.0f;
     packet.type = arg1;
-    result = func_15149130(0x12C, -1, 0x5F, -1, 0, 0x48, 0x38, arg2, arg3);
+    result = func_15149130(0x12C, -1, 0x5F, -1, 0, 0x48, 0x38, arg2, group);
     if (result != 0) {
         func_10022EC0((TimedEffect *)result + 1, &packet, 0x38);
     }

@@ -332,21 +332,21 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg10, s32 arg11, f32 arg12, s32 arg13, u8 arg14) {
     f32 cosYaw;
     f32 sinYaw;
-    f32 sinTilt;
+    f32 sinAngleYZ;
     f32 cosPitch;
     f32 sinPitch;
-    f32 cosTilt;
+    f32 cosAngleYZ;
     f32 size;
     f32 magnitude;
     s16 life;
-    f32 rateBase;
-    f32 rateRange;
+    f32 gravityBase;
+    f32 gravityRange;
     f32 speedBase;
     f32 speedRange;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spread;
-    f32 tilt;
+    f32 scaleBase;
+    f32 scaleRange;
+    f32 angleXZ;
+    f32 angleYZ;
     PipeExplodePacket packet;
     ModelEffect *result;
     f32 offset;
@@ -355,21 +355,21 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sinYaw = func_151423D8(arg8);
     life = func_151422DC(6, "life", 1, 0x1F4, 0x12C,
                              "../Effects/PipeExplode/pipeexplode.c", 0x742);
-    rateBase = func_151422DC(7, "min grav", -0x1388, 0, 0,
+    gravityBase = func_151422DC(7, "min grav", -0x1388, 0, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x750) * 0.001f;
-    rateRange = func_151422DC(8, "grav range", -0x1388, 0, 0,
+    gravityRange = func_151422DC(8, "grav range", -0x1388, 0, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x752) * 0.001f;
     speedBase = func_151422DC(9, "min speed", 0, 0x1F4, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x75A);
     speedRange = func_151422DC(0xA, "speeed range", 0, 0x1F4, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x75C);
-    sizeBase = func_151422DC(0xB, "min scale", 0, 0x1388, 0x3E8,
+    scaleBase = func_151422DC(0xB, "min scale", 0, 0x1388, 0x3E8,
                              "../Effects/PipeExplode/pipeexplode.c", 0x761) * 0.1f;
-    sizeRange = func_151422DC(0xC, "scale  range", 0, 0x1388, 0,
+    scaleRange = func_151422DC(0xC, "scale  range", 0, 0x1388, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x763) * 0.1f;
-    spread = func_151422DC(0xD, "xz angle", -0xFF, 0xFF, 0,
+    angleXZ = func_151422DC(0xD, "xz angle", -0xFF, 0xFF, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x769);
-    tilt = func_151422DC(0xE, "yz angle", -0xFF, 0xFF, 0,
+    angleYZ = func_151422DC(0xE, "yz angle", -0xFF, 0xFF, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x76F);
     packet.flags = 0x29E9;
     packet.scale[0] = 1.0f;
@@ -384,19 +384,19 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position[2] = arg4;
     packet.field4 = 0.2f;
     magnitude = func_150ADA68() * speedRange + speedBase;
-    cosPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(spread * sinYaw * arg10 * arg12)) - 0x40);
-    sinPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(spread * sinYaw * arg10 * arg12)));
-    cosTilt = func_151423D8((s16)((s16)(tilt * cosYaw) - 0x14) - 0x40);
-    sinTilt = func_151423D8((s16)((s16)(tilt * cosYaw) - 0x14));
-    packet.velocity[0] = magnitude * sinTilt * cosPitch;
-    packet.velocity[1] = -magnitude * cosTilt;
-    packet.velocity[2] = magnitude * sinTilt * sinPitch;
+    cosPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)) - 0x40);
+    sinPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)));
+    cosAngleYZ = func_151423D8((s16)((s16)(angleYZ * cosYaw) - 0x14) - 0x40);
+    sinAngleYZ = func_151423D8((s16)((s16)(angleYZ * cosYaw) - 0x14));
+    packet.velocity[0] = magnitude * sinAngleYZ * cosPitch;
+    packet.velocity[1] = -magnitude * cosAngleYZ;
+    packet.velocity[2] = magnitude * sinAngleYZ * sinPitch;
     packet.acceleration[0] = func_150ADA68() * 4.0f + -2.0f;
     packet.acceleration[1] = 0.0f;
     packet.acceleration[2] = func_150ADA68() * 4.0f + -2.0f;
     packet.duration = life + 0x20;
-    packet.field4C = func_150ADA68() * rateRange + rateBase;
-    size = func_150ADA68() * sizeRange + sizeBase;
+    packet.field4C = func_150ADA68() * gravityRange + gravityBase;
+    size = func_150ADA68() * scaleRange + scaleBase;
     packet.field8 = size;
     packet.field0 = size * 0.1f;
     packet.kind = 0x1C;

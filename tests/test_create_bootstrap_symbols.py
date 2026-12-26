@@ -47,3 +47,17 @@ class BootstrapSymbolsTests(unittest.TestCase):
             symbols = bootstrap_symbols.collect_symbols(Path(temporary_directory))
 
         self.assertEqual(symbols, {"jtbl_800A811C_game": 0x800A811C})
+
+    def test_takes_the_address_of_a_recorded_name_from_the_symbol_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            recorded = root / "us.txt"
+            recorded.write_text("// D_80001000 = 0x80001000;\nosUsed = 0x80002000; // type:func size:0x10\n"
+                                "osUnused = 0x80003000;\nD_80004000 = 0x80004000;\n")
+            source = root / "unit.c"
+            source.write_text("void osUsed(void);\nextern int D_80004000, osUsedLater;\n")
+            symbols = bootstrap_symbols.named_symbols([recorded], [source])
+
+        # a placeholder states its own address, so collect_symbols provides it
+        self.assertEqual({"osUsed": 0x80002000}, symbols)
+        self.assertIn("PROVIDE(osUsed = 0x80002000);", bootstrap_symbols.render(symbols))

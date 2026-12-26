@@ -25,8 +25,8 @@ typedef struct PakReply {
     u8 dataCrc;
 } PakReply;
 
-s32 func_80025870(OSMesgQueue *, s32, u16, u8 *, s32);
-s32 func_80025C20(OSMesgQueue *, s32, u16, u8 *);
+s32 __osContRamWrite(OSMesgQueue *, s32, u16, u8 *, s32);
+s32 __osContRamRead(OSMesgQueue *, s32, u16, u8 *);
 void func_80005948(s32, u16, u8 *, u8 *);
 
 s32 func_800057E0(OSMesgQueue *queue, PakDevice *device, s32 channel) {
@@ -41,14 +41,14 @@ s32 func_800057E0(OSMesgQueue *queue, PakDevice *device, s32 channel) {
     for (i = 0; i < 32; i++) {
         data[i] = 0x80;
     }
-    result = func_80025870(queue, channel, 0x400, data, 0);
+    result = __osContRamWrite(queue, channel, 0x400, data, 0);
     if (result == 2) {
-        result = func_80025870(queue, channel, 0x400, data, 0);
+        result = __osContRamWrite(queue, channel, 0x400, data, 0);
     }
     if (result != 0) {
         return result;
     }
-    result = func_80025C20(queue, channel, 0x400, data);
+    result = __osContRamRead(queue, channel, 0x400, data);
     if (result != 0) {
         return result;
     }
@@ -63,7 +63,7 @@ s32 func_800057E0(OSMesgQueue *queue, PakDevice *device, s32 channel) {
     func_80005948(channel, 0x600, D_8003BE30, D_8003BC30[channel]);
     return 0;
 }
-u8 func_80025FD0(u16);
+u8 __osContAddressCrc(u16);
 
 void func_80005948(s32 channel, u16 address, u8 *data, u8 *command) {
     u8 *ptr = command;
@@ -78,7 +78,7 @@ void func_80005948(s32 channel, u16 address, u8 *data, u8 *command) {
     reply.txSize = 0x23;
     reply.rxSize = 1;
     reply.command = 3;
-    reply.address = (address << 5) | func_80025FD0(address);
+    reply.address = (address << 5) | __osContAddressCrc(address);
     reply.dataCrc = 0xFF;
     for (i = 0; i < 32; i++) {
         reply.data[i] = *data++;

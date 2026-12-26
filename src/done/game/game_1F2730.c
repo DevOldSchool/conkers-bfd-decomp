@@ -33,7 +33,7 @@ void func_151C5588(s32, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 func_150ADA68(void);
 
-void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151C5280(struct127 *owner, u8 arg1, s32 group) {
     Vec3f position;
     Vec3f endpoint;
     Vec3f direction;
@@ -47,31 +47,31 @@ void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
     f32 random2;
     f32 random1;
 
-    if (arg0 != 0) {
-        func_15145740(arg0, &direction, &side, 0, 0.0f);
+    if (owner != 0) {
+        func_15145740(owner, &direction, &side, 0, 0.0f);
         direction.x *= 0.001f;
         direction.y *= 0.001f;
         direction.z *= 0.001f;
-        if (arg0->jointMatrices != 0) {
+        if (owner->jointMatrices != 0) {
             inputs.points[0] = &D_800AAA90;
             inputs.points[1] = &D_800AAAA8;
             outputs.points[0] = &position;
             outputs.points[1] = &endpoint;
-            model = func_1503195C(arg0, 0x46, 0);
+            model = func_1503195C(owner, 0x46, 0);
             if (model == 0) {
                 return;
             }
-            if (func_1514654C(arg0, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
+            if (func_1514654C(owner, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
                 return;
             }
-            func_151C56A4(&position, arg1, arg2);
+            func_151C56A4(&position, arg1, group);
             if (func_150ADA20() & 1) {
-                func_151C5588((s32)arg0, (s32)&position, 0x46, arg1, arg2);
+                func_151C5588((s32)owner, (s32)&position, 0x46, arg1, group);
             }
         } else {
-            position.x = arg0->x_position;
-            position.y = arg0->y_position + 106.0f;
-            position.z = arg0->z_position;
+            position.x = owner->x_position;
+            position.y = owner->y_position + 106.0f;
+            position.z = owner->z_position;
             endpoint.x = direction.x * -82.0f + position.x;
             endpoint.y = direction.y * -82.0f + position.y;
             endpoint.z = direction.z * -82.0f + position.z;
@@ -82,7 +82,7 @@ void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
         random1 = func_150ADA68();
         random2 = func_150ADA68();
         random = func_150ADA20();
-        if (arg0->jointMatrices != 0) {
+        if (owner->jointMatrices != 0) {
             alpha = 0xFF;
         } else {
             alpha = 0x80;
@@ -95,14 +95,14 @@ void func_151C5280(struct127 *arg0, u8 arg1, s32 arg2) {
         func_151C229C((f32 *)&position, 0, (s32)&endpoint, (s32)&direction, 1, 0,
                       300.0f, 0.0033333334f, random1 * 10.0f + 25.0f,
                       random2 * 150.0f + 400.0f, 80.0f, random % 56U + 0xC8,
-                      arg0, 1, 1, 0, alpha, 0, 1, 0, 0x1A, 0.0f,
-                      0xFF, mode, 0, arg1, arg2);
+                      owner, 1, 1, 0, alpha, 0, 1, 0, 0x1A, 0.0f,
+                      0xFF, mode, 0, arg1, group);
     }
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 f32 func_150ADA68(void);
 
-void func_151C5588(s32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
+void func_151C5588(s32 actor, s32 arg1, s16 part, u8 arg3, s32 group) {
     f32 scale[2];
     f32 random_angle;
     u32 random[2];
@@ -112,12 +112,12 @@ void func_151C5588(s32 arg0, s32 arg1, s16 arg2, u8 arg3, s32 arg4) {
     random[0] = func_150ADA20();
     random[1] = func_150ADA20();
     random_angle = func_150ADA68();
-    func_15102B38(arg0, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
+    func_15102B38(actor, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
                   scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + 359.0f,
-                  arg1, 0xFF, 0, arg2, arg3, arg4);
+                  arg1, 0xFF, 0, part, arg3, group);
 }
 
-void func_151C56A4(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_151C56A4(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -130,7 +130,7 @@ void func_151C56A4(Vec3f *arg0, u8 arg1, s32 arg2) {
     position[2] = (s32)arg0->z;
     func_151602C0(&descriptor, position,
                   (func_150ADA20(arg0) & 1) + 6,
-                  0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, arg2);
+                  0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, group);
 }
 typedef struct {
     s32 field00, field04;
@@ -155,7 +155,7 @@ void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
 void func_15143794(s16, s16, f32, void *);
 void *func_10022EC0(void *, const void *, u32);
 
-void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7) {
+void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 group) {
     u8 handle[0xC];
     Vec3f origin;
     Vec3f forward;
@@ -167,7 +167,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         return;
     }
     func_151DC034(handle, func_150ADA68() * 24.0f + 168.0f, func_150ADA20() % 101U + 0x9B,
-                  (func_150ADA20() & 7) + 0xF, 1, arg6, arg7);
+                  (func_150ADA20() & 7) + 0xF, 1, arg6, group);
     if (arg4 != 0) {
         /* These stand in the block, not above it: with them the compiler writes the unread 0.1f
          * at 0x800AAAD8. Evidence: docs/evidence/data-layout/game_rodata_literal_sub_pools.md */
@@ -185,7 +185,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
             offset.z = right.z * cosv + up.z * sinv;
             func_151DA6F8(handle, &offset, func_150ADA68() * 0.162f + 0.193f, func_150ADA20() % 9U + 0x12,
                           func_150ADA20() % 156U + 100, func_150ADA68() * 4.0f + 4.0f, 3, func_150ADA20() % 1U, 1.0f, 1.0f, 1, 1, 0,
-                          0x10, 0xF, 0, arg6, arg7);
+                          0x10, 0xF, 0, arg6, group);
             i--;
         }
     }
@@ -200,7 +200,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
             velocity.z = forward.z * dist;
             func_151D9014(&origin.x, &velocity.x, 1, func_150ADA68() * 0.68200004f + -0.41200003f, func_150ADA20() % 11U + 5,
                           func_150ADA20() % 156U + 100, func_150ADA68() * 60.0f + 80.0f, 0, 1.0f, 1.0f,
-                          1, 0, 1, 0, arg6, arg7);
+                          1, 0, 1, 0, arg6, group);
         }
     }
     if (arg5 != 0) {
@@ -250,7 +250,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
             packet.colors[7] = func_150ADA20() % 66U + 0xBE;
             packet.lifetime = func_150ADA20() % 45U + 0x2C;
             packet.field28 = packet.field2C = func_150ADA68() * 122.0f + 77.0f;
-            result = func_15130280(&packet, 1, NULL, 4, arg6, arg7);
+            result = func_15130280(&packet, 1, NULL, 4, arg6, group);
             if (result != NULL) {
                 func_10022EC0(result + 1, &value, 4U);
             }
@@ -294,8 +294,8 @@ typedef struct {
 void *func_10022EC0(void *, const void *, u32);
 
 s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
-                   f32 arg2, f32 arg3, u8 arg4, s16 arg5,
-                   f32 arg6, u8 arg7, s32 arg8, u8 arg9, s32 arg10) {
+                   f32 arg2, f32 arg3, u8 arg4, s16 lifetime,
+                   f32 arg6, u8 arg7, s32 arg8, u8 arg9, s32 group) {
     Game1F2730SpawnInit packet;
     f32 value;
     s32 result;
@@ -314,7 +314,7 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.field1E = 0x14;
     packet.field20 = 0xC;
     first_flag = (func_150ADA20() & 1) ? 0x40 : 0;
-    has_lifetime = (arg5 == -1) ? 0 : 1;
+    has_lifetime = (lifetime == -1) ? 0 : 1;
     second_flag = (func_150ADA20() & 1) ? 0x80 : 0;
     packet.flags = second_flag | has_lifetime | 2 | 4 | first_flag | 0x8000 | 0x4000 | 0x200 | 0x800000;
     packet.controls[0] = 8;
@@ -347,14 +347,14 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.direction = *arg1;
     packet.field54 = arg2;
     packet.colors[7] = arg4;
-    if (arg5 == -1) {
+    if (lifetime == -1) {
         packet.lifetime = 0x12C;
     } else {
-        packet.lifetime = arg5;
+        packet.lifetime = lifetime;
     }
     packet.field2C = arg6;
     packet.field28 = arg6;
-    result = func_15130280(&packet, 1, arg8, 0x10, arg9, arg10);
+    result = func_15130280(&packet, 1, arg8, 0x10, arg9, group);
     if (result != 0) {
         func_10022EC0(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->damping, &value, 4U);
         func_10022EC0(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->landing, &extra, 8U);
@@ -388,7 +388,7 @@ typedef struct {
 
 void func_15154684(s16 *, u8, s32);
 
-void func_151C61A0(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_151C61A0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     Game1F2730Packet packet;
 
     packet.field10 = 5.0f;
@@ -411,5 +411,5 @@ void func_151C61A0(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     packet.field30 = 109.0f;
     packet.field34 = 1.0f;
     packet.field38 = arg1;
-    func_15154684(&packet.field00, arg2, arg3);
+    func_15154684(&packet.field00, arg2, group);
 }

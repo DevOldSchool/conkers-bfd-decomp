@@ -7,9 +7,9 @@
  */
 
 
-void func_15104520(struct108 *arg0) {
-    f32 temp_fv0;
-    struct127 *temp_a1;
+void level_wmp_tank_camera_update(struct108 *arg0) {
+    f32 targetDistance;
+    struct127 *actor;
 
     if ((arg0->zoneSubtype != 0) || (arg0->zoneCommandApplied == 0)) {
         arg0->targetHeight = 117.0f;
@@ -17,11 +17,11 @@ void func_15104520(struct108 *arg0) {
         arg0->targetDistance = 370.0f;
         arg0->targetVerticalOffset = 77.0f;
     }
-    temp_a1 = arg0->actor;
-    if ((temp_a1->xz_velocity < 50.0f) && (arg0->collisionFree == 0)) {
-        temp_fv0 = arg0->targetDistance;
-        if ((0.5f * temp_fv0) < (arg0->distance - temp_fv0)) {
-            func_15128774(arg0, temp_a1);
+    actor = arg0->actor;
+    if ((actor->xz_velocity < 50.0f) && (arg0->collisionFree == 0)) {
+        targetDistance = arg0->targetDistance;
+        if ((0.5f * targetDistance) < (arg0->distance - targetDistance)) {
+            func_15128774(arg0, actor);
         }
     }
 }

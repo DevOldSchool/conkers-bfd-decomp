@@ -27,7 +27,7 @@ void func_150D1B40(TimedEffect *arg0) {
     func_1515D4D4((s32) *sp28, D_800DCD20[1], D_800DCD20[2], 0);
 }
 
-void func_150D1BD0(GameFEFF0State *arg0) {
+void level_w1_rock_solid_camera_update(GameFEFF0State *arg0) {
     if (func_1509BE40(1, 0x402C, 6, 0x2000) != 0) {
         arg0->flags |= 0x10;
     } else {

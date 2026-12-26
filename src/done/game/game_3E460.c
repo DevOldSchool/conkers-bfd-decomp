@@ -12,7 +12,7 @@ void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 s32 func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_15010FB0(void) {
+void level_w3_haunted_house_init(void) {
     D_800BE4F0 = func_10003C40(0x10, 1, 0, 0);
     D_800BE4F0[0] = (void *)func_15195AA8(D_800B0E04, D_80090310, 1, -1, 0, 1, 0, 0);
     D_800BE4F0[1] = (void *)func_15195AA8(D_800B0E00[0], D_80090314, 0, -1, 0, 0, 0, 0);

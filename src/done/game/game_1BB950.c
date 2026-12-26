@@ -66,13 +66,13 @@ void func_1518E5D8(s8 *arg0, u8 *arg1, u8 *arg2, u8 *arg3, u8 *arg4, u8 *arg5, s
 }
 void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
 
-s32 func_1518E66C(JointEmitterEffect *arg0) {
+s32 effect_character_body_fire_to_smoke(JointEmitterEffect *arg0) {
     func_1518D1C0((s32)arg0->actor, 3, 0, 0, arg0->unk_0C, arg0->link.group, D_800A7460);
     arg0->timer = 0x80;
     arg0->callback = -1;
     return 0;
 }
-s32 func_1518E6D4(JointEmitterEffect *arg0) {
+s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *arg0) {
     func_1518D1C0((s32)arg0->actor, 4, 0, 0, arg0->unk_0C, arg0->link.group, D_800A749C);
     arg0->timer = 0x80;
     arg0->callback = -1;

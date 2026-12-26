@@ -155,7 +155,7 @@ typedef struct {
 extern Game139410Record *D_800D9E60[];
 void *func_10003C40(s32, s32, s32, s32);
 
-Game139410Record *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitude) {
     Vtx *vertices;
     s32 count;
     s32 i;
@@ -169,13 +169,13 @@ Game139410Record *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         return NULL;
     }
     D_800D9E60[D_800D9E64++] = record;
-    record->disabled = arg1;
+    record->disabled = disabled;
     record->primary = NULL;
     record->secondary = NULL;
     record->phase = 0;
-    record->rate = arg2;
-    record->amplitude = arg3;
-    count = func_1510BF60(D_800B0E00[0], arg0, &vertices, 0);
+    record->rate = rate;
+    record->amplitude = amplitude;
+    count = func_1510BF60(D_800B0E00[0], texture, &vertices, 0);
     if (count != 0) {
         record->primaryCount = count;
         record->primaryIndex = vertices - D_800B0E10[0];

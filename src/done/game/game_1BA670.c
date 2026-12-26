@@ -26,11 +26,11 @@ typedef struct Game1BA670Spawn {
 
 void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1);
 
-void *func_1518D1C0(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
+void *func_1518D1C0(struct127 *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
     s32 row;
 
-    if (arg0 == NULL) {
+    if (owner == NULL) {
         return NULL;
     }
     if (arg3) {
@@ -39,7 +39,7 @@ void *func_1518D1C0(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 a
             D_800DD190++;
             while (node != NULL) {
                 D_800DD198[D_800DD190] = node->link.next;
-                if (node->owner == arg0 || node->group == arg0->unique_id) {
+                if (node->owner == owner || node->group == owner->unique_id) {
                     func_1516972C(node);
                 }
                 node = (Game1BA670Node *)D_800DD198[D_800DD190];
@@ -47,24 +47,24 @@ void *func_1518D1C0(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 a
             D_800DD190--;
         }
     }
-    spawn.owner = arg0;
-    spawn.group = arg0->unique_id;
+    spawn.owner = owner;
+    spawn.group = owner->unique_id;
     switch (arg1) {
     case 10:
         spawn.duration = 0x4B;
-        spawn.enabled = arg0->health ? 1 : 0;
+        spawn.enabled = owner->health ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
         return func_1518E3C4(&spawn, arg4);
     case 11:
         spawn.duration = 0x4B;
-        spawn.enabled = arg0->health ? 1 : 0;
+        spawn.enabled = owner->health ? 1 : 0;
         spawn.direction = 0;
         spawn.mode = 1;
         return func_1518E3C4(&spawn, arg4);
     case 12:
         spawn.duration = 0x4B;
-        spawn.enabled = arg0->health ? 1 : 0;
+        spawn.enabled = owner->health ? 1 : 0;
         spawn.direction = 1;
         spawn.mode = 7;
         return func_1518E3C4(&spawn, arg4);
@@ -123,26 +123,26 @@ void *func_1518D1C0(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 a
         spawn.mode = 6;
         return func_1518E3C4(&spawn, arg4);
     case 13:
-        spawn.duration = arg2;
-        spawn.enabled = (arg2 == 999) ? 0 : 1;
+        spawn.duration = duration;
+        spawn.enabled = (duration == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 10;
         return func_1518E3C4(&spawn, arg4);
     case 14:
-        spawn.duration = arg2;
+        spawn.duration = duration;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 11;
         return func_1518E3C4(&spawn, arg4);
     case 15:
-        spawn.duration = arg2;
-        spawn.enabled = (arg2 == 999) ? 0 : 1;
+        spawn.duration = duration;
+        spawn.enabled = (duration == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 12;
         return func_1518E3C4(&spawn, arg4);
     case 16:
-        spawn.duration = arg2;
-        spawn.enabled = (arg2 == 999) ? 0 : 1;
+        spawn.duration = duration;
+        spawn.enabled = (duration == 999) ? 0 : 1;
         spawn.direction = -1;
         spawn.mode = 13;
         return func_1518E3C4(&spawn, arg4);
@@ -153,7 +153,7 @@ void *func_1518D1C0(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, s32 a
         spawn.mode = 14;
         return func_1518E3C4(&spawn, arg4);
     case 18:
-        spawn.duration = arg2;
+        spawn.duration = duration;
         spawn.enabled = 1;
         spawn.direction = -1;
         spawn.mode = 15;
@@ -199,23 +199,23 @@ typedef struct Game1BA670Effect {
 } Game1BA670Effect;
 
 typedef struct Game1BA670Packet {
-    s8 kind;
-    u8 unk_1;
-    s16 flags;
+    s8 texture;
+    u8 callbackSet;
+    s16 modes;
     s16 life;
     u8 unk_6[2];
-    s32 field8;
-    s32 fieldC;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
     f32 range[2];
     Vec3f position;
     Vec3f direction;
     Vec3f scale;
-    s32 mode;
-    u8 field44;
-    u8 field45;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
     u8 unk_46[2];
-    s32 region;
+    s32 visibility;
     u8 unk_4C[0xC];
 } Game1BA670Packet;
 
@@ -415,11 +415,11 @@ void func_1518D6E0(void *arg0) {
                     def = emitter->def;
                     ok = 1;
                     first->next = prev;
-                    packet.field8 = 0;
+                    packet.frame = 0;
                     motion.maxC = def->maxC;
                     motion.minC = def->minC;
                     motion.timerC = 0;
-                    packet.fieldC = (def->maxC + def->minC) * 0.5f;
+                    packet.frameSpeed = (def->maxC + def->minC) * 0.5f;
                     motion.unk_3C.x = def->unk_1C.x;
                     motion.unk_3C.y = def->unk_1C.y;
                     motion.unk_3C.z = def->unk_1C.z;
@@ -440,9 +440,9 @@ void func_1518D6E0(void *arg0) {
                     packet.scale.x = 1.0f;
                     packet.scale.y = 0.0f;
                     packet.scale.z = 1.0f;
-                    packet.mode = 0x40000000;
-                    packet.field44 = 0xFF;
-                    packet.field45 = 0xFF;
+                    packet.flags = 0x40000000;
+                    packet.alpha = 0xFF;
+                    packet.intensity = 0xFF;
                     while (ok && free != 0 && !(state->field_24 < 1.0f) && state->field_28 < emitter->max) {
                         u32 skip = func_150ADA20() % (free + 1);
 
@@ -450,8 +450,8 @@ void func_1518D6E0(void *arg0) {
                             first = prev;
                             prev = prev->next;
                         }
-                        D_8008D620[def->spawner](&packet.kind, &layer, (s8 *)&packet.color[0], (s8 *)&packet.color[1],
-                                                 (s8 *)&packet.color[2], &packet.color[3], &packet.flags);
+                        D_8008D620[def->spawner](&packet.texture, &layer, (s8 *)&packet.color[0], (s8 *)&packet.color[1],
+                                                 (s8 *)&packet.color[2], &packet.color[3], &packet.modes);
                         prev->effect = func_1513D524(&packet, def->kind, def->subKind, 0, def->layer, layer,
                                                      0x58, 0xFF, 0);
                         if (prev->effect != NULL) {
@@ -524,13 +524,13 @@ void func_1518D6E0(void *arg0) {
     }
 }
 s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    struct127 *temp_v1;
+    struct127 *key;
 
-    temp_v1 = (struct127 *)((SoundSource *)arg0)->key;
-    if ((temp_v1 != 0) && (temp_v1->interaction_state != 0)) {
-        ((SoundSource *)arg0)->x = (s16)(s32)temp_v1->x_position;
-        ((SoundSource *)arg0)->y = (s16)(s32)temp_v1->y_position;
-        ((SoundSource *)arg0)->z = (s16)(s32)temp_v1->z_position;
+    key = (struct127 *)((SoundSource *)arg0)->key;
+    if ((key != 0) && (key->interaction_state != 0)) {
+        ((SoundSource *)arg0)->x = (s16)(s32)key->x_position;
+        ((SoundSource *)arg0)->y = (s16)(s32)key->y_position;
+        ((SoundSource *)arg0)->z = (s16)(s32)key->z_position;
         return 0;
     }
     return 1;
@@ -553,10 +553,10 @@ void func_1518E308(Game1BA670State *arg0) {
     func_100226F0(arg0->slots, sizeof(arg0->slots));
 }
 
-void func_1518E37C(Game1BA670State *arg0, u8 arg1) {
-    if (arg0->table != arg1) {
+void func_1518E37C(Game1BA670State *arg0, u8 table) {
+    if (arg0->table != table) {
         func_1518E308(arg0);
-        arg0->table = arg1;
+        arg0->table = table;
     }
 }
 
@@ -603,4 +603,4 @@ void (*D_8008D620[])(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *) = {
     func_1518E524,
     (Game1BA670Callback)func_1518E5D8,
 };
-Game1BA670StateCallback D_8008D628[] = { func_1518E66C, func_1518E6D4 };
+Game1BA670StateCallback D_8008D628[] = { effect_character_body_fire_to_smoke, effect_character_tail_fire_to_smoke };

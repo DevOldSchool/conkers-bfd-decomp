@@ -9,9 +9,9 @@
  */
 
 typedef struct GameDBA60Entry {
-    u8 field_0;
+    u8 attachPoint;
     u8 pad_1;
-    s16 field_2;
+    s16 initialTimer;
 } GameDBA60Entry;
 
 /* The five emitters func_150AEB9C attaches to a character: the attachment point and the emitter's kind.
@@ -25,7 +25,7 @@ typedef struct GameDBA60Camera {
     u8 pad30[0x54];
     u32 flags84;
     u8 pad88[0xAC];
-    s32 field134;
+    s32 angleOffsetPreset;
     u8 pad138[0x7C];
     s16 mode1B4;
 } GameDBA60Camera;
@@ -33,30 +33,30 @@ s32 func_1509BE40(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
 void func_15124B18(u8 *);
 
-void func_150AE5B0(GameDBA60Camera *arg0) {
+void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
     s32 flags;
 
-    if (!(D_800D2E4C[4] & 0x80)) {
+    if (!(D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         if (func_1509BE40(0, 0x2000, 0xBB) != -1) {
-            if (func_15123934(arg0, arg0->flags2C, 0, arg0->field134, 8) != 0) {
+            if (func_15123934(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->flags84 |= 0x01000000;
                 func_151254F4(arg0, D_800CC335 - 1);
             }
-        } else if (func_151239CC(arg0, 8) != 0) {
+        } else if (func_151239CC(arg0, CAMERA_SLOT_PICKED_UP) != 0) {
             func_151254F4(arg0, 0);
         }
     }
     arg0->flags84 &= ~0x4000;
-    if (!(D_800D2E4C[1] & 4)) {
+    if (!(D_800D2E4C[TASK_THE_SAD_BEES_HIVE >> 3] & (1 << (TASK_THE_SAD_BEES_HIVE & 7)))) {
         if (func_1509BE40(1, 0x2000, 0x95, func_1509BE40(0, 0x2014, 0xB7) | 0x2000) != 0) {
             arg0->flags84 |= 0x01000000;
             flags = arg0->flags2C;
-            if ((flags & 1) && (func_15123934(arg0, flags, 0, arg0->field134, 0) != 0)) {
+            if ((flags & 1) && (func_15123934(arg0, flags, 0, arg0->angleOffsetPreset, CAMERA_SLOT_NORMAL) != 0)) {
                 arg0->mode1B4 = 3;
                 arg0->flags84 &= ~4;
                 func_15124B18((u8 *)arg0);
             }
-        } else if (func_151239CC(arg0, 0) != 0) {
+        } else if (func_151239CC(arg0, CAMERA_SLOT_NORMAL) != 0) {
             func_15124B18((u8 *)arg0);
             arg0->flags84 &= 0xFEFFFFFF;
         }
@@ -69,7 +69,7 @@ void func_150AE5B0(GameDBA60Camera *arg0) {
 }
 typedef struct GameDBA60Emitter {
     u8 pad00;
-    u8 field01;
+    u8 group;
     u8 pad02[0xA];
     u8 field0C;
     u8 pad0D[0x1B];
@@ -82,21 +82,21 @@ typedef struct GameDBA60Emitter {
 
 typedef struct GameDBA60Spawn {
     f32 x, y, z;
-    s16 lifetime, field0E;
-    s32 field10;
-    u8 field14, kind;
+    s16 lifetime, flags;
+    s32 callbackSet;
+    u8 updateCallback3, capacity;
 } GameDBA60Spawn;
 
 typedef struct GameDBA60Motion {
-    f32 size, vx, vy, vz, scale;
+    f32 width, vx, vy, vz, gravity;
     f32 field14;
-    u8 field18, field19, field1A, alpha;
+    u8 flags, texture, intensity, alpha;
     u8 pad1C[4];
 } GameDBA60Motion;
 
 typedef struct GameDBA60Options {
-    s32 field00, field04, field08, field0C, field10, field14, field18;
-    u8 field1C, field1D;
+    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
+    u8 primMode, envMode;
 } GameDBA60Options;
 
 /* func_15167D84 copies the full 0x38-byte descriptor. */
@@ -104,17 +104,17 @@ typedef struct GameDBA60Particle {
     s32 resource;
     s32 field04;
     s32 field08;
-    s16 field0C, field0E;
+    s16 frame, step;
     s16 x, y, z;
-    s16 field16, field18, field1A;
-    u8 field1C, field1D, field1E;
-    u8 kind;
-    s16 field20, field22, field24, field26, field28;
-    u8 field2A, field2B;
+    s16 vx, vz, field1A;
+    u8 fx, fz, fy;
+    u8 callback;
+    s16 vy, gravity, scaleX, scaleY, lifetime;
+    u8 fade, field2B;
     u8 red, green, blue, alpha;
-    u8 field30, field31, field32;
+    u8 env0, env1, env2;
     u8 pad33;
-    s16 field34;
+    s16 flags;
     u8 pad36[2];
 } GameDBA60Particle;
 
@@ -142,23 +142,23 @@ void func_150AE790(GameDBA60Emitter *arg0) {
         if (owner->interaction_state != 0) {
             if (owner->jointMatrices != NULL && owner->unique_id == link->ownerId) {
                 func_15142314((void *)(s32)owner->jointMatrices, link->attachPoint, &spawn.x);
-                spawn.field10 = 1;
-                spawn.field0E = 1;
-                motion.field19 = 0;
-                motion.field1A = 0xFF - ((link->owner->groundMaterial >> 5) & 3) * 64;
+                spawn.callbackSet = 1;
+                spawn.flags = 1;
+                motion.texture = 0;
+                motion.intensity = 0xFF - ((link->owner->groundMaterial >> 5) & 3) * 64;
                 motion.field14 = link->owner->groundY;
-                motion.field18 = 8;
+                motion.flags = 8;
                 motion.alpha = 0xFF;
                 count = func_150ADA20() % 9U + 12;
-                options.field00 = 0;
-                options.field04 = 1;
-                options.field08 = 0x160600;
-                options.field0C = 3;
-                options.field10 = 0x10;
-                options.field14 = 0x80;
-                options.field18 = 0x20;
-                options.field1C = 0;
-                options.field1D = 9;
+                options.renderFlags = 0;
+                options.geometrySet = 1;
+                options.geometryClear = 0x160600;
+                options.renderMode = 3;
+                options.combineMode = 0x10;
+                options.renderFlags2 = 0x80;
+                options.renderFlags3 = 0x20;
+                options.primMode = 0;
+                options.envMode = 9;
                 for (; count != 0; count--) {
                     angle = func_150ADA20() & 0xFF;
                     pitch = func_150ADA20() % 51U;
@@ -167,50 +167,50 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                     sinPitch = func_151423D8(pitch);
                     cosPitch = func_151423D8(pitch - 0x40);
                     speed = func_150ADA68() * 0.5f + 18.8f;
-                    spawn.kind = 4;
+                    spawn.capacity = 4;
                     spawn.lifetime = (func_150ADA20() & 0xF) + 0x23;
-                    motion.size = func_150ADA68() * 2.3f + 2.9f;
-                    motion.scale = func_150ADA68() * 0.1f + 0.7f;
+                    motion.width = func_150ADA68() * 2.3f + 2.9f;
+                    motion.gravity = func_150ADA68() * 0.1f + 0.7f;
                     horizontal = speed * sinPitch;
                     motion.vx = horizontal * cosAngle;
                     motion.vy = -speed * cosPitch;
                     motion.vz = horizontal * sinAngle;
                     func_15147DA0(&spawn, &motion, 0, 1, 2, 0, 0, 0, 0, 0, 0,
-                                  &options, 0, arg0->field0C, arg0->field01);
+                                  &options, 0, arg0->field0C, arg0->group);
                 }
                 duration = func_150ADA68() + 2.5f;
                 distance = func_150ADA68() * 200.0f + 600.0f;
                 particle.field1A = distance;
-                particle.field26 = 0;
+                particle.scaleY = 0;
                 particle.field04 = distance / duration;
-                particle.field24 = 0;
+                particle.scaleX = 0;
                 particle.red = 0xFF;
                 particle.green = 0xFF;
                 particle.blue = 0xFF;
-                particle.field30 = 0;
-                particle.field31 = 0;
-                particle.field32 = 0;
-                particle.field28 = 0x64;
+                particle.env0 = 0;
+                particle.env1 = 0;
+                particle.env2 = 0;
+                particle.lifetime = 0x64;
                 particle.alpha = 0xFF;
                 particle.resource = D_8008CB14;
-                particle.field2A = 0;
-                particle.field0C = 0;
-                particle.field0E = 0;
+                particle.fade = 0;
+                particle.frame = 0;
+                particle.step = 0;
                 particle.x = spawn.x;
                 particle.y = spawn.y;
                 particle.z = spawn.z;
-                particle.field1C = 0;
-                particle.field1E = 0;
-                particle.field1D = 0;
-                particle.field16 = 0;
-                particle.field18 = 0;
-                particle.field22 = 0;
-                particle.field20 = 0;
-                particle.kind = 0xB;
-                particle.field34 = 0;
+                particle.fx = 0;
+                particle.fy = 0;
+                particle.fz = 0;
+                particle.vx = 0;
+                particle.vz = 0;
+                particle.gravity = 0;
+                particle.vy = 0;
+                particle.callback = 0xB;
+                particle.flags = 0;
                 particle.field2B = 0;
                 particle.field08 = 0;
-                func_15167D84(&particle, 0, 0, -1, arg0->field0C, arg0->field01);
+                func_15167D84(&particle, 0, 0, -1, arg0->field0C, arg0->group);
             }
         }
     }
@@ -224,7 +224,7 @@ void func_15001A08(void);
 void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
 
-void func_150AEB9C(struct127 *arg0) {
+void func_150AEB9C(struct127 *owner) {
     u32 *cursor;
     u32 end;
     u32 checksum;
@@ -233,7 +233,7 @@ void func_150AEB9C(struct127 *arg0) {
 
     // RULE-EXCEPTION: constant-only local, the reference keeps set in s3 (or s3,zero,zero at 0x150AEBBC; sll t8,s3,3 at 0x150AEC68); indexing [0] scores 2308
     set = 0;
-    if (arg0 != NULL) {
+    if (owner != NULL) {
         // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(func_15001B08) at 0x150AEBC8); an inline bound scores 45
         end = (u32)func_15001B08;
         checksum = 0;
@@ -246,13 +246,13 @@ void func_150AEB9C(struct127 *arg0) {
             D_800DCE50[1][35] = NULL;
         }
         for (i = 0; i < D_800886E0[set].count; i++) {
-            GameDBA60Emitter *effect = func_151491F4(D_800886E0[set].entries[i].field_2, 0, -1, 1, 0x27, 8, 0xFF, 0);
+            GameDBA60Emitter *effect = func_151491F4(D_800886E0[set].entries[i].initialTimer, 0, -1, 1, 0x27, 8, 0xFF, 0);
             if (effect != NULL) {
                 struct GameDBA60Link *link = &effect->link;
 
-                link->owner = arg0;
-                link->ownerId = arg0->unique_id;
-                link->attachPoint = D_800886E0[set].entries[i].field_0;
+                link->owner = owner;
+                link->ownerId = owner->unique_id;
+                link->attachPoint = D_800886E0[set].entries[i].attachPoint;
             } else {
                 // RULE-EXCEPTION: branch order, the stores sit in the taken arm; if (effect == NULL) return; scores 1420 (s3 for set is dropped, sw s2,44(sp) at 0x150AEBA0 moves)
                 return;

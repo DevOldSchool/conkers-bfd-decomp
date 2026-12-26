@@ -34,20 +34,20 @@ void func_150948C0(u8 *arg0, s32 arg1) {
 }
 void func_1509499C(u8 *arg0, u8 *arg1) {
     s16 temp_a2;
-    s16 temp_v1;
+    s16 range;
     s32 var_a3;
-    u8 *var_v0;
+    u8 *vertices;
 
-    var_v0 = ((GameC1D70Load *)arg0)->vertices;
-    temp_v1 = ((GameC1D70Load *)arg0)->range;
-    temp_a2 = temp_v1 & 0xF;
-    temp_v1 = (temp_v1 >> 4) + 1;
+    vertices = ((GameC1D70Load *)arg0)->vertices;
+    range = ((GameC1D70Load *)arg0)->range;
+    temp_a2 = range & 0xF;
+    range = (range >> 4) + 1;
     for (var_a3 = 0; var_a3 < temp_a2; var_a3++) {
         ((u8 **)arg1)[var_a3] = 0;
     }
-    for (var_a3 = temp_a2; var_a3 < temp_v1; var_a3++) {
-        ((u8 **)arg1)[var_a3] = var_v0;
-        var_v0 += 0x10;
+    for (var_a3 = temp_a2; var_a3 < range; var_a3++) {
+        ((u8 **)arg1)[var_a3] = vertices;
+        vertices += 0x10;
     }
     for (; var_a3 < 0x10; var_a3++) {
         ((u8 **)arg1)[var_a3] = 0;

@@ -11,7 +11,7 @@
 void func_1511650C(void *, s32, s32, f32);
 
 void func_150C7870(PlacedObject *arg0) {
-    if (!(D_800D2E4C[0xA] & 8)) {
+    if (!(D_800D2E4C[TASK_TURN_THE_COGS >> 3] & (1 << (TASK_TURN_THE_COGS & 7)))) {
         if (!(D_800DBEF4->state & 4)) {
             func_1511650C(arg0, 1, 0x353, 1000.0f);
             return;
@@ -68,7 +68,7 @@ void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
 u32 D_800887F0[1] = { 0 };
 s32 D_800887F4 = 0;
 
-void func_150C79BC(s32 arg0) {
+void level_w1_cog_land_update(s32 arg0) {
     s32 x;
     s32 z;
     s32 dy;

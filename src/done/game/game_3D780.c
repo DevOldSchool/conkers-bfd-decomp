@@ -9,7 +9,7 @@
 
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150102D0(void) {
+void level_w1_poo_boss_init(void) {
     func_15195AA8(D_800B0E00[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
     func_15195AA8(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
     func_15195AA8(D_800B0E00[0], D_80090298[21], 0, -1, 0, 0, 0, -3);
@@ -19,7 +19,7 @@ void func_150102D0(void) {
 /* Call context: func_15177410: unique active project prototype */
 void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);
 
-void func_150103E0(void) {
+void level_w1_u_bend_init(void) {
     func_15177410(0, 0xFF, -0xD95, -0x3C3, 0x2AC, 0.0f, 0x3A98, 15.0f, -0x6A, 0x1E, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
     func_15177410(4, 0xFE, 0x964, -0x3E0, 0x30B, 0.0f, 0x7D0, 15.0f, -0x6A, 0x1E, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F, 0x7F);
 }

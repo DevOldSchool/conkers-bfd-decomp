@@ -140,10 +140,10 @@ u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5, s3
 s32 func_1000F568(s32, s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
 
-void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 objectId, s32 arg4, s32 arg5) {
     void *sp24;
 
-    sp24 = func_151149AC(arg3);
+    sp24 = func_151149AC(objectId);
     func_15114D24(sp24, func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF),
                   arg2, arg4, arg5, 0);
 }

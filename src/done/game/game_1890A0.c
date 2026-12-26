@@ -14,7 +14,7 @@
 
 typedef struct Game1890A0State {
     u8 pad0[0x2F4];
-    s32 field2F4;
+    s32 attachedEffects;
 } Game1890A0State;
 
 typedef struct Game1890A0Node {
@@ -68,14 +68,14 @@ void func_1515BE48(void) {
 }
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 group) {
     Game1890A0Effect *result;
     void *allocation;
 
     if (*arg0 == 0) {
         return 0;
     }
-    allocation = func_15167A68(0x32, arg3, arg1 + 0x50, 1, arg2, 1);
+    allocation = func_15167A68(0x32, group, arg1 + 0x50, 1, arg2, 1);
     result = allocation;
     if (result == 0) {
         return 0;
@@ -110,7 +110,7 @@ void func_1515BF7C(Game1890A0Effect *arg0) {
 
 void func_1515BFA8(Game1890A0Effect *arg0) {
     s32 var_a1;
-    struct127 *temp_v0;
+    struct127 *actor;
 
     var_a1 = 0;
     if (arg0->flags & 1) {
@@ -119,16 +119,16 @@ void func_1515BFA8(Game1890A0Effect *arg0) {
             var_a1 = 1;
         }
     }
-    temp_v0 = arg0->actor;
-    if ((temp_v0->interaction_state == 0) || (temp_v0->unique_id != arg0->actorKey)) {
+    actor = arg0->actor;
+    if ((actor->interaction_state == 0) || (actor->unique_id != arg0->actorKey)) {
         var_a1 = 1;
     }
     if (var_a1 == 0) {
         arg0->previous = arg0->position;
-        temp_v0 = arg0->actor;
-        arg0->position.x = temp_v0->x_position;
-        arg0->position.y = temp_v0->y_position;
-        arg0->position.z = temp_v0->z_position;
+        actor = arg0->actor;
+        arg0->position.x = actor->x_position;
+        arg0->position.y = actor->y_position;
+        arg0->position.z = actor->z_position;
         arg0->backwards.x = (arg0->previous.x - arg0->position.x) * D_800BE9A8;
         arg0->backwards.y = (arg0->previous.y - arg0->position.y) * D_800BE9A8;
         arg0->backwards.z = (arg0->previous.z - arg0->position.z) * D_800BE9A8;
@@ -149,7 +149,7 @@ s32 func_1515C0F8(Game1890A0State *arg0, u8 **arg1) {
     if (arg0 == 0) {
         return 0;
     }
-    if (func_1514ECE0(arg0->field2F4, 0x16, (void **) &sp1C, arg0) != 0) {
+    if (func_1514ECE0(arg0->attachedEffects, 0x16, (void **) &sp1C, arg0) != 0) {
         data = sp1C->field10;
         *arg1 = data + 0x38;
         return 1;

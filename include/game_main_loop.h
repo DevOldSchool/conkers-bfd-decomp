@@ -2,6 +2,7 @@
 #define CONKER_GAME_MAIN_LOOP_H
 
 #include "types.h"
+#include "level_ids.h"
 
 /*
  * Globals that the main loop unit, src/done/game/game_45B80.c, uses. That unit

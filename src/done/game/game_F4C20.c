@@ -8,7 +8,7 @@
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void func_150C7770(struct108 *arg0) {
+void level_w1_cog_land_camera_update(struct108 *arg0) {
     if (func_1509BE40(3, 0x2000, 0xAC, 0x401B, 0x401C, 0x401D) != 0) {
         func_1509BFB0(1, 0x2000, 0x3B, 2);
     }

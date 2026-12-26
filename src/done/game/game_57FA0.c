@@ -1,6 +1,7 @@
 #include "types.h"
 #include "../lib/ultralib/include/compiler/ido/stdarg.h"
 #include "globals.h"
+#include "activity_ids.h"
 
 /*
  * Reviewed source unit: src/game/game_57FA0.c
@@ -10,7 +11,7 @@
 void func_1502AAF0(void) {
 
 }
-void func_1502AAF8(s32 arg0) {
+void func_1502AAF8(s32 level) {
 
 }
 typedef struct Game2AB04Pair {
@@ -50,7 +51,7 @@ void func_1502AB04(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
 void func_10004514(s32, s32, s32, s32);
 extern Game2AB04Entry D_800C3E58;
 
-s32 func_1502AC88(u8 *arg0, s32 arg1, s32 *arg2) {
+s32 asset_read_table_entry(u8 *arg0, s32 arg1, s32 *arg2) {
     union { u64 alignment; u8 bytes[64]; } transfer;
     s32 *values;
     s32 result;
@@ -102,7 +103,7 @@ s32 func_1502AF04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return aligned + (source & 0xFU);
 }
-s32 func_1502AC88(u8 *, s32, s32 *);
+s32 asset_read_table_entry(u8 *, s32, s32 *);
 
 u8 *func_1502B020(s32 *arg0, s32 arg1, ...) {
     va_list cursor;
@@ -116,7 +117,7 @@ u8 *func_1502B020(s32 *arg0, s32 arg1, ...) {
     for (; arg1 != 0; arg1--) {
         component = va_arg(cursor, s32);
         if (state != 0) {
-            output += func_1502AC88(output, component, &state);
+            output += asset_read_table_entry(output, component, &state);
         }
         state &= 0x0FFFFFFF;
     }
@@ -147,7 +148,7 @@ s32 func_1502B110(u8 *arg0, s32 arg1, s32 arg2, u32 arg3, ...) {
     for (; arg3 > 1; arg3--) {
         argument = va_arg(cursor, s32);
         if (state != 0) {
-            arg0 += func_1502AC88(arg0, argument, &state);
+            arg0 += asset_read_table_entry(arg0, argument, &state);
         }
         state &= 0x0FFFFFFF;
     }
@@ -184,7 +185,7 @@ s32 func_1502B224(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         func_10004514((s32)arg0, buffer, aligned, 1);
         original = *(s32 *)buffer & 0x7FFFFFFF;
         if ((size = func_10006240(buffer, arg1, D_8003809C)) != original) {
-            D_8003C8E0 = 0x0C000036;
+            D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_DOWNLOAD_SIZE_MISMATCH;
             func_150AD770();
         }
         func_10004074(buffer);
@@ -272,7 +273,7 @@ s32 func_1502B5C8(u32 *arg0, s32 arg1, ...) {
         do {
             argument = va_arg(cursor, s32);
             if (*state != 0) {
-                output += func_1502AC88(output, argument, &component);
+                output += asset_read_table_entry(output, argument, &component);
             }
             *state = component & 0x0FFFFFFF;
         } while (--arg1 != 0);
@@ -307,7 +308,7 @@ s32 func_1502B6BC(u32 *arg0, s32 arg1, s32 *arg2, s32 arg3, ...) {
         do {
             argument = va_arg(cursor, s32);
             if (*state != 0) {
-                output += func_1502AC88(output, argument, &component);
+                output += asset_read_table_entry(output, argument, &component);
             }
             *state = component & 0x0FFFFFFF;
         } while (--arg3 != 0);
@@ -342,7 +343,7 @@ s32 func_1502B7F0(s32 *arg0, s32 arg1, ...) {
     for (; arg1 != 0; arg1--) {
         value = va_arg(cursor, s32);
         if (state != 0) {
-            output += func_1502AC88(output, value, &component);
+            output += asset_read_table_entry(output, value, &component);
         }
         state = component & 0x0FFFFFFF;
     }
@@ -354,7 +355,7 @@ s32 func_1502B7F0(s32 *arg0, s32 arg1, ...) {
     }
     return state;
 }
-s32 func_1502AC88(u8 *, s32, s32 *);
+s32 asset_read_table_entry(u8 *, s32, s32 *);
 s32 func_1502B224(u8 *, s32, s32, s32);
 
 s32 func_1502B8E0(s32 arg0, s32 arg1, s32 arg2, ...) {
@@ -370,7 +371,7 @@ s32 func_1502B8E0(s32 arg0, s32 arg1, s32 arg2, ...) {
     for (; arg2 != 0; arg2--) {
         argument = va_arg(cursor, s32);
         if (result != 0) {
-            output += func_1502AC88(output, argument, &state);
+            output += asset_read_table_entry(output, argument, &state);
         }
         result = state & 0x0FFFFFFF;
     }
@@ -395,7 +396,7 @@ s32 func_1502B9B4(s32 arg0, ...) {
     for (; arg0 != 0; arg0--) {
         argument = va_arg(cursor, s32);
         if (result != 0) {
-            output += func_1502AC88(output, argument, &state);
+            output += asset_read_table_entry(output, argument, &state);
         }
         result = state & 0x0FFFFFFF;
     }

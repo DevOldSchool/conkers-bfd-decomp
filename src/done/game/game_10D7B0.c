@@ -25,7 +25,7 @@ void func_150E0300(void) {
     }
 }
 
-void func_150E0348(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150E0348(struct127 *arg0, u8 arg1, s32 group) {
     struct {
         s32 sp18;
         s32 sp1C;
@@ -57,7 +57,7 @@ void func_150E0348(struct127 *arg0, u8 arg1, s32 arg2) {
     packet.sp45 = 0;
     packet.sp38 = 10.900001f;
     packet.sp3C = 0.23121f;
-    func_1513418C(&packet, 0, arg1, arg2);
+    func_1513418C(&packet, 0, arg1, group);
 }
 /* Call context: func_150ADA20: unique active declaration in the allowed source */
 /* Call context: func_150ADA68: unique active declaration in the allowed source */
@@ -127,13 +127,13 @@ f32 func_150ADA68(void);
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_150E06D8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_150E06D8(struct127 *actor, u8 arg1, u8 arg2, s32 group) {
     s32 position[3];
     f32 dimensions[3];
     s32 *source;
     s32 *target;
 
-    if (arg0->jointMatrices == NULL) {
+    if (actor->jointMatrices == NULL) {
         return;
     }
     // RULE-EXCEPTION: interchangeable, the reference loads arg1 and multiplies it by 12 again for the call (0x150E07BC); with
@@ -141,14 +141,14 @@ void func_150E06D8(struct127 *arg0, u8 arg1, u8 arg2, s32 arg3) {
     source = (s32 *)((u8 *)D_800A0F70 + arg1 * sizeof(Vec3f));
     target = position;
     func_15145EA4((s32 *)&source, (s32 *)&target,
-                  (s32)&arg0->jointMatrices[D_80088988], 1);
+                  (s32)&actor->jointMatrices[D_80088988], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
-    func_15102B38((s32)arg0, D_80088988,
+    func_15102B38((s32)actor, D_80088988,
                    (s32)(D_800A0F70 + arg1),
                    (s32)(D_800A0F88 + arg1),
                    dimensions, (func_150ADA20() % 3U) + 4,
                    (func_150ADA20() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),
-                   (s32)position, 0xFF, 0, -1, arg2, arg3);
+                   (s32)position, 0xFF, 0, -1, arg2, group);
 }

@@ -502,19 +502,19 @@ void func_15087CC0(void) {
 }
 u8 func_150888A8(u8, u8, s8);
 
-void func_15087DCC(s32 arg0, s32 arg1) {
+void func_15087DCC(s32 arg0, s32 group) {
     RaceEntry *temp_v1;
     u8 temp_v0;
 
     if (D_800872A0 != NULL) {
         temp_v1 = &D_800872A0[arg0];
-        if (arg1 != temp_v1->group) {
-            if (arg1 != 0) {
+        if (group != temp_v1->group) {
+            if (group != 0) {
                 temp_v0 = func_150888A8((s32)temp_v1->nodes[0], temp_v1->nodes[1], 1);
                 temp_v1->nodes[2] = temp_v0;
                 temp_v1->nodes[3] = func_150888A8((s32)temp_v1->nodes[1], temp_v0, 1);
             }
-            temp_v1->group = (s8) arg1;
+            temp_v1->group = (s8) group;
         }
     }
 }
@@ -567,12 +567,12 @@ void func_15087EF0(s32 arg0, struct127 *arg1) {
     }
 }
 
-void func_15087FC4(s32 arg0, s32 arg1) {
+void func_15087FC4(s32 arg0, s32 actor) {
     RaceEntry *entry;
 
     if (D_800872A0 != NULL) {
         entry = &D_800872A0[arg0];
-        entry->actor = arg1;
+        entry->actor = actor;
     }
 }
 
@@ -586,7 +586,7 @@ void func_15087FEC(s32 arg0, s32 arg1) {
 }
 s32 func_1507BB28(s32, s32);
 
-s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 arg2) {
+s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 scriptKey) {
     struct126 *object;
 
     object = arg1->extension;
@@ -598,17 +598,17 @@ s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 arg2) {
     }
     object->computerControlled = 1;
     arg1->interaction_state = 0xC;
-    arg1->scriptKey = arg2;
+    arg1->scriptKey = scriptKey;
     D_800D154C = arg1;
     D_800C3E78 = arg0->actor;
-    arg1->scriptCommand = (struct216 *)func_1507BB28(0, arg2);
+    arg1->scriptCommand = (struct216 *)func_1507BB28(0, scriptKey);
     arg1->unk21C = 0;
     arg1->immune = 0xFF;
     arg0->state = 2;
     return 0;
 }
 
-s32 func_150880F8(s32 arg0, s32 arg1) {
+s32 func_150880F8(s32 arg0, s32 scriptKey) {
     RaceEntry *entry;
     struct127 *actor;
     s32 result;
@@ -622,7 +622,7 @@ s32 func_150880F8(s32 arg0, s32 arg1) {
     state = entry->state;
     actor = &D_800CC2D0[entry->actor];
     if (state == 0) {
-        result = func_1508802C(entry, actor, arg1);
+        result = func_1508802C(entry, actor, scriptKey);
     } else if (state == 1) {
         entry->state = 2;
         actor->immune = 0xFF;
@@ -644,15 +644,15 @@ s32 func_150881CC(u8 *arg0) {
 
 s32 func_15088218(s32 arg0) {
     RaceEntry *temp_a0;
-    s32 temp_a2;
+    s32 steps;
     s32 temp_v0;
 
     if (D_800872A0 == NULL) {
         return 0;
     }
     temp_a0 = &D_800872A0[arg0];
-    temp_a2 = temp_a0->steps;
-    temp_v0 = temp_a2 * 0x10;
+    steps = temp_a0->steps;
+    temp_v0 = steps * 0x10;
     temp_v0 += (s32) (temp_a0->phase * 16.0f);
     return temp_v0;
 }
@@ -781,14 +781,14 @@ s32 func_1508855C(s32 arg0) {
 void func_10023A10(void *, void *, s32);
 
 void func_150885EC(s32 arg0, s32 arg1) {
-    s32 sp24;
+    s32 actor;
     s32 sp20;
 
     if (D_800872A0 != NULL) {
-        sp24 = D_800872A0[arg1].actor;
+        actor = D_800872A0[arg1].actor;
         sp20 = D_800872A0[arg1].state;
         func_10023A10(&D_800872A0[arg0], &D_800872A0[arg1], sizeof(RaceEntry));
-        D_800872A0[arg1].actor = sp24;
+        D_800872A0[arg1].actor = actor;
         D_800872A0[arg1].state = sp20;
     }
 }
@@ -1128,7 +1128,7 @@ typedef struct {
 u8 func_1508907C(u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-void func_1512D560(void *, s32, void *);
+void camera_push_command(void *, s32, void *);
 
 typedef struct {
     u8 pad0[0x19C];
@@ -1204,7 +1204,7 @@ void func_150891E8(RaceEntry *arg0, void *arg1) {
                 arg0->cameraNextNode = next;
             }
         } while (current != first);
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, NULL);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 5, NULL);
         arg0->state = 3;
     }
     node = &D_800D2350[arg0->cameraNode];
@@ -1247,7 +1247,7 @@ void func_150891E8(RaceEntry *arg0, void *arg1) {
     packet->unk_30 = 30.0f;
     packet->unk_34 = 30.0f;
     packet->unk_2C = 0.0f;
-    func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
+    camera_push_command(((GameB4080RailActor *)arg1)->field_318, 7, packet);
     model->field_19C = 30.0f;
     model->field_1A4 = 30.0f;
     model->field_1A0 = 30.0f;
@@ -1276,8 +1276,8 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
     if (arg2 != 0) {
         packet->blendDuration = 0x78;
         packet->returnYaw = 999.0f;
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 0xA, packet);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 6, (void *)model[0x23D]);
         arg0->cameraActive = 0;
         return;
     }
@@ -1297,7 +1297,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
         arg0->cameraY = ((GameB4080RailActor *)arg1)->y;
         arg0->cameraZ = ((GameB4080RailActor *)arg1)->z;
         arg0->cameraPhase = 0.0f;
-        func_1512D560(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
+        camera_push_command(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
         arg0->cameraActive = 1;
     }
     arg0->cameraPhase += 0.017f * D_800BE9E4;
@@ -1348,7 +1348,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
     packet->unk_30 = 30.0f;
     packet->unk_34 = 30.0f;
     packet->unk_2C = 0.0f;
-    func_1512D560(((GameB4080RailActor *)arg1)->field_318, 7, packet);
+    camera_push_command(((GameB4080RailActor *)arg1)->field_318, 7, packet);
 }
 
 void func_15089BB0(void) {
@@ -3369,7 +3369,7 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
             D_800D23B0->sightMasks[arg0] = D_800D23B0->sightMasks[arg1];
             saved = actor->extension->attackCount;
             func_15062800(&D_800CC2D0[arg1], actor);
-            if (D_800BE9F0 == 0x3F && actor->carriedActor >= 0x64) {
+            if (D_800BE9F0 == LEVEL_WMP_RAPTOR && actor->carriedActor >= 0x64) {
                 other = actor->carriedActor - 0x64;
                 links = func_1509B570(D_800D2E48);
                 if (links != NULL) {

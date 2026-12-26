@@ -90,16 +90,16 @@ typedef struct Game109220Data {
     s16 fieldDA;
     f32 fieldDC;
     f32 fieldE0;
-    s16 fieldE4;
+    s16 lifetime;
     s16 fieldE6;
     s16 fieldE8;
     s16 fieldEA;
     s16 fieldEC;
     s16 fieldEE;
     f32 fieldF0;
-    void *fieldF4;
+    void *texture;
     s32 fieldF8;
-    s8 fieldFC;
+    s8 callback;
     u8 padFD[3];
     f32 field100;
     f32 field104;
@@ -121,9 +121,9 @@ typedef struct Game109220Spawn {
     } position;
     s16 lifetime;
     u16 flags;
-    s32 kind;
+    s32 callbackSet;
     u8 pad14;
-    u8 type;
+    u8 capacity;
     u8 pad16[2];
     u8 unknown18[4];
 } Game109220Spawn;
@@ -174,7 +174,7 @@ void *func_150DBD70(u8 arg0) {
         data.fieldB0 = 5.63f;
         data.fieldB4 = 5.0f;
         data.fieldBC = 1.1f;
-        spawn.type = 0x19;
+        spawn.capacity = 0x19;
         spawn.lifetime = 0x85;
         data.field118 = 0x78;
         data.field28 = 0xFF;
@@ -222,15 +222,15 @@ void *func_150DBD70(u8 arg0) {
         data.fieldD0 = 0.0f;
         data.fieldD8 = -0x3E;
         data.fieldDA = 7;
-        data.fieldE4 = 0x38;
+        data.lifetime = 0x38;
         data.fieldE6 = -0x39;
         data.fieldE8 = 0x15;
         data.fieldEA = 7;
         data.fieldEC = 3;
         data.fieldEE = 0x135;
-        data.fieldF4 = &D_800903C8;
+        data.texture = &D_800903C8;
         data.fieldF8 = 0;
-        data.fieldFC = -1;
+        data.callback = -1;
         data.field104 = 0.0f;
         data.field108 = 0.0f;
         data.field0 = 6.0f;
@@ -293,7 +293,7 @@ void *func_150DBD70(u8 arg0) {
         data.field9C = 0.31f;
         data.fieldA4 = 139.53f;
         data.fieldAC = 18.8f;
-        spawn.type = 0x1E;
+        spawn.capacity = 0x1E;
         data.fieldB4 = 15.0f;
         spawn.lifetime = 0xA0;
         data.fieldB8 = 12.0f;
@@ -342,15 +342,15 @@ void *func_150DBD70(u8 arg0) {
         data.fieldD0 = 0.0f;
         data.fieldD8 = -0x38;
         data.fieldDA = 0xA;
-        data.fieldE4 = 0x258;
+        data.lifetime = 0x258;
         data.fieldE6 = -0xDF;
         data.fieldE8 = 0x40;
         data.fieldEA = 6;
         data.fieldEC = 4;
         data.fieldEE = 0x514;
-        data.fieldF4 = &D_80090414;
+        data.texture = &D_80090414;
         data.fieldF8 = 0xAB;
-        data.fieldFC = 0xC;
+        data.callback = 0xC;
         data.field108 = 0.0f;
         data.field0 = 22.0f;
         data.field8 = 22.0f;
@@ -368,7 +368,7 @@ void *func_150DBD70(u8 arg0) {
     default:
         return 0;
     }
-    spawn.kind = 5;
+    spawn.callbackSet = 5;
     data.field116 = 0x1B8;
     result = func_15147A80(&spawn, (void *)0x120, 0x18, 4, 4, 4, 0, 0, 0, 0xFF, 1);
     if (result != 0) {
@@ -428,7 +428,7 @@ typedef struct Game109220Record {
 
 typedef struct Game109220Actor {
     u8 pad0;
-    u8 field1;
+    u8 group;
     u8 pad2[0xA];
     u8 fieldC;
     u8 padD[0x18];
@@ -504,7 +504,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
                               (state->field41 == 0x18) ? 0x7D : 0xFF,
                               func_150ADA68() * state->fieldB8 + state->fieldB4,
                               func_150ADA20() % (u32)(state->fieldC8 + 1) + state->fieldC6, 1, 1.7f, 1.7f, 1,
-                              (state->field41 == 0x18) ? 7 : 2, 0, 0x10, 0xF, 0, arg0->fieldC, arg0->field1);
+                              (state->field41 == 0x18) ? 7 : 2, 0, 0x10, 0xF, 0, arg0->fieldC, arg0->group);
                 state->fieldA0 -= 1.0f;
             }
             state->fieldD0 += state->fieldCC;
@@ -530,14 +530,14 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 particle.environment[1] = 0;
                 particle.environment[2] = 0;
                 particle.alpha = 0xFF;
-                particle.callback = state->fieldFC;
+                particle.callback = state->callback;
                 particle.flags = 0x12;
                 particle.frame = 0;
                 ok = 1;
                 particle.frame_rate = state->fieldF8;
-                particle.texture = state->fieldF4;
+                particle.texture = state->texture;
                 particle.position[1] = (s16)state->field24;
-                particle.lifetime = state->fieldE4;
+                particle.lifetime = state->lifetime;
                 do {
                     speed = func_150ADA68() * state->fieldE0 + state->fieldDC;
                     angle = func_150ADA20();
@@ -555,7 +555,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
                     particle.acceleration = (func_150ADA20() % (u32)(state->fieldE8 + 1)) + state->fieldE6;
                     particle.fade = (func_150ADA20() % (u32)(state->fieldEC + 1)) + state->fieldEA;
                     particle.width = particle.height = (s32)(func_150ADA68() * state->fieldF0 + state->fieldEE);
-                    if (func_15167D84(&particle, 0, 0, -1, arg0->fieldC, arg0->field1) == NULL) {
+                    if (func_15167D84(&particle, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                         ok = 0;
                     }
                     state->fieldD0 -= 1.0f;

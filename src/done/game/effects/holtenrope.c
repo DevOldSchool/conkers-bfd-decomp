@@ -19,11 +19,11 @@ typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);
 void func_100226F0(void *, s32);
 void *func_10022EC0(void *, const void *, u32);
 
-HoltenRopeEffect *func_151B30B0(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+HoltenRopeEffect *func_151B30B0(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 group) {
     HoltenRopeEffect *result;
     f32 radius;
 
-    result = func_15167A68(0x33, arg4, arg2 + 0x150, 1, arg3, 1);
+    result = func_15167A68(0x33, group, arg2 + 0x150, 1, arg3, 1);
     if (result == 0) {
         return 0;
     }
@@ -87,7 +87,7 @@ Gfx *func_1513F4E4(Gfx *, u8, u8 *);
 Gfx *func_15142B7C(Gfx *, s32, s32);
 Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
+Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     s32 flags;
     Vtx_t *vtx;
     Vec3f cur;
@@ -104,13 +104,13 @@ Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
 
     flags = arg1->flags;
     if (flags & 4) {
-        return arg0;
+        return gdl;
     }
     if (flags & 8) {
-        return arg0;
+        return gdl;
     }
     if (flags & 2) {
-        return arg0;
+        return gdl;
     }
     func_151D5D60(arg1->resetState, arg2, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx != NULL) {
@@ -134,14 +134,14 @@ Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
 
             if (D_8008FB10[arg1->renderCallback](arg1, &mode1, &mode2, &envR, &envG, &envB, &envA, &primR, &primG, &primB,
                                                  &primA, &renderFlags, &blend, &combine) == 0) {
-                return arg0;
+                return gdl;
             }
-            arg0 = func_15142B7C(arg0, mode1, mode2);
-            arg0 = func_15142C10(arg0, primR, primG, primB, primA, &flag);
-            arg0 = func_15142CF0(arg0, 0, 0, envR, envG, envB, envA, &flag);
-            arg0 = func_1513F4E4(arg0, combine, &flag);
-            arg0 = (Gfx *)func_15142E24((s32)arg0, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
-            arg0 = func_15142FBC(arg0, renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+            gdl = func_15142B7C(gdl, mode1, mode2);
+            gdl = func_15142C10(gdl, primR, primG, primB, primA, &flag);
+            gdl = func_15142CF0(gdl, 0, 0, envR, envG, envB, envA, &flag);
+            gdl = func_1513F4E4(gdl, combine, &flag);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+            gdl = func_15142FBC(gdl, renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
                                  D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
         }
         cur = *(Vec3f *)&point[0];
@@ -233,12 +233,12 @@ Gfx *func_151B32C8(Gfx *arg0, HoltenRopeEffect *arg1, s16 arg2) {
             vtx->cn[3] = 0xFF;
             vtx++;
             texture += arg1->scaledRadius;
-            gSPVertex(arg0++, vtx - 4, 4, 0);
-            gSP1Triangle(arg0++, 0, 1, 2, 0);
-            gSP1Triangle(arg0++, 1, 3, 2, 0);
+            gSPVertex(gdl++, vtx - 4, 4, 0);
+            gSP1Triangle(gdl++, 0, 1, 2, 0);
+            gSP1Triangle(gdl++, 1, 3, 2, 0);
         }
     }
-    return arg0;
+    return gdl;
 }
 
 void func_151B3A34(HoltenRopeEffect *arg0, s32 arg1, u8 arg2) {

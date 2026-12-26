@@ -57,106 +57,106 @@ void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15056B08(u8 *);
 void func_15059140(struct127 *);
 
-void func_150B12FC(struct127 *arg0) {
+void func_150B12FC(struct127 *owner) {
     s16 delta;
     s16 original;
     f32 target;
 
-    original = arg0->moveAngle;
-    arg0->unk80 = 0xA;
+    original = owner->moveAngle;
+    owner->unk80 = 0xA;
     {
-        f32 height = (f32)D_800D2104[arg0->spawnIndex]->y;
+        f32 height = (f32)D_800D2104[owner->spawnIndex]->y;
 
-        func_15058EA4(arg0, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
+        func_15058EA4(owner, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
-    func_15056B08((u8 *)arg0);
-    original -= arg0->moveAngle;
+    func_15056B08((u8 *)owner);
+    original -= owner->moveAngle;
     delta = original * 6;
-    target = ((f32)delta * 0.00390625f) - arg0->roll;
+    target = ((f32)delta * 0.00390625f) - owner->roll;
     if (target > 6.0f) {
         target = 6.0f;
     } else if (target < -6.0f) {
         target = -6.0f;
     }
     {
-        f32 current = arg0->unk148;
+        f32 current = owner->unk148;
 
-        arg0->unk148 += (target - current) * 0.05f;
-        arg0->roll += arg0->unk148;
+        owner->unk148 += (target - current) * 0.05f;
+        owner->roll += owner->unk148;
     }
-    arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    if (func_150535F4((u8 *)arg0) == 0) {
-        func_1502178C(arg0, 0, -1);
+    owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.005493164f;
+    func_15059140(owner);
+    if (func_150535F4((u8 *)owner) == 0) {
+        func_1502178C(owner, 0, -1);
     }
 }
 void func_15052760(void *, s16);
 void func_150585F0(u8 *, f32);
 
-void func_150B1484(struct127 *arg0) {
+void func_150B1484(struct127 *owner) {
     u16 original;
     f32 positive;
     f32 range;
     s32 offset;
 
-    original = arg0->moveAngle;
-    arg0->unk80 = 10;
-    if (arg0->stunned == 0) {
+    original = owner->moveAngle;
+    owner->unk80 = 10;
+    if (owner->stunned == 0) {
         f32 height;
 
-        height = (f32)D_800D20FC[arg0->spawnIndex].y + 210.0f;
-        if (!(arg0->unk22C & 8)) {
-            if (arg0->unk223 != 3) {
-                arg0->pitch = arg0->y_velocity * -0.5f;
+        height = (f32)D_800D20FC[owner->spawnIndex].y + 210.0f;
+        if (!(owner->unk22C & 8)) {
+            if (owner->unk223 != 3) {
+                owner->pitch = owner->y_velocity * -0.5f;
             } else {
-                arg0->pitch = 0.0f;
+                owner->pitch = 0.0f;
             }
         }
-        if (arg0->unk223 == 14) {
-            f32 travelTime = func_1505A6F8(&D_800CC2D0[arg0->unk222], arg0) / arg0->xz_velocity;
+        if (owner->unk223 == 14) {
+            f32 travelTime = func_1505A6F8(&D_800CC2D0[owner->unk222], owner) / owner->xz_velocity;
 
-            arg0->y_velocity = (D_800CC2D0[arg0->unk222].y_position + (f32)arg0->unk224 - arg0->y_position) / travelTime;
-            arg0->gravity = 0.0f;
+            owner->y_velocity = (D_800CC2D0[owner->unk222].y_position + (f32)owner->unk224 - owner->y_position) / travelTime;
+            owner->gravity = 0.0f;
         } else {
-            if (arg0->unk223 == 1) {
+            if (owner->unk223 == 1) {
                 height = D_800CC2D0[0].y_position + 210.0f;
             }
-            offset = arg0->unk224;
+            offset = owner->unk224;
             if (offset != 0) {
                 if (offset == 10000) {
-                    height = (f32)D_800D2104[arg0->spawnIndex][arg0->pathPointIndex + 1].y;
+                    height = (f32)D_800D2104[owner->spawnIndex][owner->pathPointIndex + 1].y;
                 } else {
-                    if (arg0->id == 0x50 || arg0->id == 5 || arg0->id == 0xAD || arg0->id == 0xAE || arg0->id == 0xAF) {
+                    if (owner->id == 0x50 || owner->id == 5 || owner->id == 0xAD || owner->id == 0xAE || owner->id == 0xAF) {
                         height = (f32)(offset * 8);
                     } else {
                         height = (f32)(offset * 8);
-                        height += arg0->groundY;
+                        height += owner->groundY;
                     }
                 }
             }
-            if (!(arg0->unk100 & 0x40)) {
-                if (arg0->id == 0x44) {
+            if (!(owner->unk100 & 0x40)) {
+                if (owner->id == 0x44) {
                     positive = 3.0f;
                     range = 12.0f;
-                    height = (f32)D_800D2104[arg0->spawnIndex][arg0->pathPointIndex + 1].y;
+                    height = (f32)D_800D2104[owner->spawnIndex][owner->pathPointIndex + 1].y;
                 } else {
                     positive = 5.0f;
                     range = 35.0f;
                 }
-                func_15058EA4(arg0, height, positive, height, -positive, range, -range);
+                func_15058EA4(owner, height, positive, height, -positive, range, -range);
             }
         }
-        func_15056B08((u8 *)arg0);
+        func_15056B08((u8 *)owner);
     } else {
-        func_150585F0((u8 *)arg0, 0.05f);
+        func_150585F0((u8 *)owner, 0.05f);
     }
-    arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    if (arg0->id == 5 || arg0->id == 0xAD || arg0->id == 0xAE || arg0->id == 0xAF || arg0->id == 0x44) {
-        func_15052760(arg0, (s16)original);
+    owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.005493164f;
+    func_15059140(owner);
+    if (owner->id == 5 || owner->id == 0xAD || owner->id == 0xAE || owner->id == 0xAF || owner->id == 0x44) {
+        func_15052760(owner, (s16)original);
     }
-    if (func_150535F4((u8 *)arg0) == 0) {
-        func_1502178C(arg0, 0, -1);
+    if (func_150535F4((u8 *)owner) == 0) {
+        func_1502178C(owner, 0, -1);
     }
 }
 /* Call context: func_15056B08: unique active declaration in the allowed source */

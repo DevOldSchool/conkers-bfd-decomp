@@ -11,25 +11,25 @@
 typedef struct Game128D70Sprite {
     f32 x;
     f32 y;
-    f32 scaleX;
-    f32 scaleY;
-    u8 field10;
+    f32 halfWidth;
+    f32 halfHeight;
+    u8 texture;
     u8 field11;
     s16 lifetime;
     s16 flags;
-    s16 field16;
-    s16 field18;
+    s16 fadeTime;
+    s16 fadeRate;
     u8 field1A;
     u8 color[9];
-    s32 field24;
-    s32 field28;
-    s32 field2C;
-    s32 field30;
-    s32 field34;
-    s32 field38;
-    s32 field3C;
-    u8 field40;
-    u8 field41;
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;
+    s32 combineMode;
+    s32 renderFlags2;
+    s32 renderFlags3;
+    u8 primMode;
+    u8 envMode;
     u8 pad42[2];
     u8 player;
     u8 pad45[0x13];
@@ -49,7 +49,7 @@ void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_1515572C(s32, u8);
 
-void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg5) {
+void func_150FB8C0(struct127 *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
     static const u8 D_800A1DD0[2] = { 5, 7 };
     static const Vec3f D_800A1DD4[2] = { { 13.0f, 0.0f, 200.0f }, { -13.0f, 0.0f, 200.0f } };
     static const Vec3f D_800A1DEC[2] = { { 13.0f, 0.0f, 300.0f }, { -13.0f, 0.0f, 300.0f } };
@@ -73,9 +73,9 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
     s32 transform;
     Vec3f offset;
 
-    // RULE-EXCEPTION: always-false test, the reference compares the u8 arg1 with zero (bltz $v0 at 0x150FB8F0);
+    // RULE-EXCEPTION: always-false test, the reference compares the u8 side with zero (bltz $v0 at 0x150FB8F0);
     // without it the score is 2365
-    if (arg0 == NULL || arg1 < 0 || arg1 >= 2) {
+    if (arg0 == NULL || side < 0 || side >= 2) {
         return;
     }
     if (arg3) {
@@ -96,26 +96,26 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
         return;
     }
     if (arg0->id == 0x23) {
-        inputs[0] = (f32 *)&D_800A1E38[arg1];
+        inputs[0] = (f32 *)&D_800A1E38[side];
         if (aiming) {
-            inputs[1] = (f32 *)&D_800A1E68[arg1];
+            inputs[1] = (f32 *)&D_800A1E68[side];
         } else {
-            inputs[1] = (f32 *)&D_800A1E50[arg1];
+            inputs[1] = (f32 *)&D_800A1E50[side];
         }
-        inputs[2] = (f32 *)&D_800A1E80[arg1];
-        transform = (s32)&arg0->jointMatrices[D_800A1E34[arg1]];
+        inputs[2] = (f32 *)&D_800A1E80[side];
+        transform = (s32)&arg0->jointMatrices[D_800A1E34[side]];
     } else {
-        offset.x = (13.0f - (1.0f + func_150ADA68() * 6.0f)) * (arg1 ? -1 : 1);
-        offset.y = D_800A1DEC[arg1].y;
-        offset.z = D_800A1DEC[arg1].z;
-        inputs[0] = (f32 *)&D_800A1DD4[arg1];
+        offset.x = (13.0f - (1.0f + func_150ADA68() * 6.0f)) * (side ? -1 : 1);
+        offset.y = D_800A1DEC[side].y;
+        offset.z = D_800A1DEC[side].z;
+        inputs[0] = (f32 *)&D_800A1DD4[side];
         if (aiming) {
-            inputs[1] = (f32 *)&D_800A1E04[arg1];
+            inputs[1] = (f32 *)&D_800A1E04[side];
         } else {
             inputs[1] = &offset.x;
         }
-        inputs[2] = (f32 *)&D_800A1E1C[arg1];
-        transform = (s32)&arg0->jointMatrices[D_800A1DD0[arg1]];
+        inputs[2] = (f32 *)&D_800A1E1C[side];
+        transform = (s32)&arg0->jointMatrices[D_800A1DD0[side]];
     }
     outputs[0] = &position.x;
     if (aiming) {
@@ -171,7 +171,7 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
             // the temporaries are renumbered and the score is 1695
             mask = ~(1U << actor->camera->viewIndex) & 0xFF;
         }
-        if (D_800BE9F0 == 0x34 || D_800BE9F0 == 0x26) {
+        if (D_800BE9F0 == LEVEL_WMP_TUNNELS || D_800BE9F0 == LEVEL_W2_MACHINEGUNNEST) {
             kind = 5;
         } else {
             kind = 4;
@@ -180,7 +180,7 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
                       aiming ? &direction : NULL, aiming ? 1 : 0, 0, 252.0f, 0.003968254f,
                       func_150ADA68() * 20.0f + 75.0f, func_150ADA68() * 250.0f + 502.0f, 50.0f,
                       func_150ADA20() % 31U + 0xE1, actor != NULL ? (u8 *)actor : (u8 *)arg0, 1, 1,
-                      D_800BE616 ? 0 : 1, 0x32, 0, 1, kind, 0x2C, arg2, mask, 0, 0, arg4, arg5);
+                      D_800BE616 ? 0 : 1, 0x32, 0, 1, kind, 0x2C, arg2, mask, 0, 0, arg4, group);
     }
     if ((arg0->hiddenViews & 0xF) != 0xF) {
         if (!(func_150ADA20() & 7)) {
@@ -195,7 +195,7 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
             func_151602C0(&light, lightPosition, func_150ADA20() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
-                          0xFF, 0, 0, arg4, arg5);
+                          0xFF, 0, 0, arg4, group);
         }
         if (!(func_150ADA20() & 1)) {
             f32 values[2];
@@ -209,33 +209,33 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
                 flashMask = ~(1U << actor->camera->viewIndex) & 0xFF;
             }
             func_15102B38((s32)arg0,
-                          arg0->id == 0x23 ? D_800A1E34[arg1] : D_800A1DD0[arg1],
-                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E38[arg1] : &D_800A1DD4[arg1]),
-                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E50[arg1] : &D_800A1DEC[arg1]),
+                          arg0->id == 0x23 ? D_800A1E34[side] : D_800A1DD0[side],
+                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E38[side] : &D_800A1DD4[side]),
+                          (Vec3f *)(arg0->id == 0x23 ? &D_800A1E50[side] : &D_800A1DEC[side]),
                           values, func_150ADA20() % 3U + 4, func_150ADA20() % 101U + 0x9B,
                           func_150ADA68() * 1012.0f + 1497.0f, (s32)&position, flashMask, 0, -1,
-                          arg4, arg5);
+                          arg4, group);
         }
     }
     if (aiming && actor->camera != NULL) {
         Game128D70Sprite sprite;
         Game128D70Target pair;
 
-        if (arg1) {
+        if (side) {
             sprite.x = -59.0f;
         } else {
             sprite.x = 59.0f;
         }
         sprite.y = 68.0f;
-        sprite.scaleX = func_150ADA68() * 20.0f + 40.0f;
-        sprite.scaleY = func_150ADA68() * 20.0f + 80.0f;
-        sprite.field10 = 0x80;
+        sprite.halfWidth = func_150ADA68() * 20.0f + 40.0f;
+        sprite.halfHeight = func_150ADA68() * 20.0f + 80.0f;
+        sprite.texture = 0x80;
         sprite.lifetime = (func_150ADA20() & 3) + 5;
         // RULE-EXCEPTION: flag spelling, | 0x39 renumbers the temporaries (ori $t4,$v1,0x39 at 0x150FC248) and scores
         // 2020; | 1 | 0x38 and | 1 | 8 | 0x30 also 2020; the reverse order of the four bits also scores 0
-        sprite.flags = (arg1 ? 2 : 0) | 1 | 8 | 0x10 | 0x20;
-        sprite.field16 = 3;
-        sprite.field18 = 0x55;
+        sprite.flags = (side ? 2 : 0) | 1 | 8 | 0x10 | 0x20;
+        sprite.fadeTime = 3;
+        sprite.fadeRate = 0x55;
         sprite.field1A = 0;
         sprite.color[0] = 0xFF;
         sprite.color[1] = 0xFF;
@@ -246,18 +246,18 @@ void func_150FB8C0(struct127 *arg0, u8 arg1, f32 arg2, u8 arg3, u8 arg4, s32 arg
         sprite.color[6] = 0xFF;
         sprite.color[7] = 0xFF;
         sprite.color[8] = 0xFF;
-        sprite.field24 = 0;
-        sprite.field28 = 0x200004;
-        sprite.field2C = 0x1F0601;
-        sprite.field30 = 3;
-        sprite.field34 = 0x22;
-        sprite.field38 = 0x80;
-        sprite.field3C = 0x20;
-        sprite.field40 = 0;
-        sprite.field41 = 7;
+        sprite.renderFlags = 0;
+        sprite.geometrySet = 0x200004;
+        sprite.geometryClear = 0x1F0601;
+        sprite.renderMode = 3;
+        sprite.combineMode = 0x22;
+        sprite.renderFlags2 = 0x80;
+        sprite.renderFlags3 = 0x20;
+        sprite.primMode = 0;
+        sprite.envMode = 7;
         sprite.player = actor->camera->viewIndex;
-        func_1515548C(&sprite, 0, 0, 0, 0, 0, arg5);
-        pair.side = arg1;
+        func_1515548C(&sprite, 0, 0, 0, 0, 0, group);
+        pair.side = side;
         pair.player = actor->camera;
         func_1515572C((s32)&pair, 0x37);
     }
@@ -275,15 +275,15 @@ typedef struct Game128D70Shot {
 
 void func_150FC368(BeamEffect *arg0) {
     u8 var_v0;
-    struct127 *temp_v0;
-    struct126 *temp_v1;
-    struct108 *temp_v1_2;
+    struct127 *owner;
+    struct126 *extension;
+    struct108 *camera;
 
-    temp_v0 = ((Game128D70Shot *)(arg0 + 1))->owner;
-    if ((temp_v0 == 0) || (temp_v0->interaction_state == 0) || (temp_v0->id == 0xFF) || (temp_v0->unique_id != ((Game128D70Shot *)(arg0 + 1))->ownerId) || (temp_v1 = temp_v0->extension, (temp_v1 == 0)) || (temp_v1->computerControlled != 0) || (temp_v0->playerIndex == 0xFF) || (temp_v1_2 = temp_v0->camera, (temp_v1_2 == 0))) {
+    owner = ((Game128D70Shot *)(arg0 + 1))->owner;
+    if ((owner == 0) || (owner->interaction_state == 0) || (owner->id == 0xFF) || (owner->unique_id != ((Game128D70Shot *)(arg0 + 1))->ownerId) || (extension = owner->extension, (extension == 0)) || (extension->computerControlled != 0) || (owner->playerIndex == 0xFF) || (camera = owner->camera, (camera == 0))) {
         var_v0 = 0xFF;
     } else {
-        var_v0 = ~(1U << temp_v1_2->viewIndex) & 0xFF;
+        var_v0 = ~(1U << camera->viewIndex) & 0xFF;
     }
     func_151C3B0C(arg0, 1.0f, 1.0f, 0.6f, 0.0f, 0xFF, 0xFF, var_v0);
 }
@@ -293,7 +293,7 @@ typedef struct Game128D70Owner {
     u8 type;
     u8 pad5[3];
     f32 value;
-    u8 fieldC;
+    u8 side;
     u8 mode;
     u8 padE[2];
     void *effect;
@@ -331,7 +331,7 @@ void func_150FC438(struct127 *arg0, struct127 *arg1, u8 arg2, u8 arg3) {
     owner.owner = arg0;
     owner.type = arg0->unique_id;
     owner.value = 0.0f;
-    owner.fieldC = 0;
+    owner.side = 0;
     owner.mode = arg2;
     owner.effect = 0;
     owner.field14 = 0;
@@ -395,9 +395,9 @@ void func_150FC614(TimedEffect *arg0) {
     owner->value -= D_800BE9A4;
     if (owner->value < 0.0f) {
         do {
-            func_150FB8C0(actor, owner->fieldC, -owner->value, owner->mode,
+            func_150FB8C0(actor, owner->side, -owner->value, owner->mode,
                            arg0->unk_0C, arg0->link.group);
-            owner->fieldC ^= 1;
+            owner->side ^= 1;
             if (owner->other != 0) {
                 state = owner->other->extension;
                 if (state != 0) {

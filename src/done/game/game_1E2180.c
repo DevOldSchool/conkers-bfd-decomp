@@ -31,13 +31,13 @@ typedef struct Game1E2180EffectPacket {
 
 typedef struct Game1E2180Actor {
     u8 pad0[0x3B];
-    u8 field3B;
+    u8 uniqueId;
 } Game1E2180Actor;
 
 s32 func_15134070(void *);
 void *func_10022EC0(void *, const void *, u32);
 
-void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
+void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     BloodDripEffect *result;
     Game1E2180EffectPacket packet;
     s8 flag[1];
@@ -56,7 +56,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
     func_1516962C(0x28, (struct127 *)arg0, 0x16);
     packet.field0 = 0;
     packet.field4 = 0;
-    packet.field8 = arg0->field3B;
+    packet.field8 = arg0->uniqueId;
     packet.field14 = 0.0f;
     packet.field18 = -27.0f;
     packet.field1C = 16.0f;
@@ -74,7 +74,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 arg2) {
     } else {
         flag[0] = 0;
     }
-    result = func_1513418C(&packet, 1, arg1, arg2);
+    result = func_1513418C(&packet, 1, arg1, group);
     if (result != 0) {
         func_10022EC0(result + 1, flag, 1);
     }

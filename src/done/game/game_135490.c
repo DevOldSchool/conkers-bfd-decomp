@@ -9,13 +9,13 @@
 s32 func_150859AC(s16, s16);
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void func_15107FE0(struct108 *arg0) {
+void level_wmp_raptor_camera_update(struct108 *arg0) {
     struct108 *state;
 
     state = arg0;
     if (func_150859AC(state->actor->playerIndex, 1) == 9) {
-        func_151239CC(arg0, 2);
-        if (func_15123934(arg0, 8, 0, state->angleOffsetPreset, 3) != 0) {
+        func_151239CC(arg0, CAMERA_SLOT_ZONES);
+        if (func_15123934(arg0, 8, 0, state->angleOffsetPreset, CAMERA_SLOT_TRANSPORT) != 0) {
             state->unk73C = 0;
             state->unk84 |= 0x1300000;
             state->unk84 = state->unk84 & ~4;

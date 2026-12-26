@@ -13,9 +13,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void func_1507C8E0(struct127 *arg0, s32 arg1) {
+void func_1507C8E0(struct127 *arg0, s32 deathStageTicks) {
     arg0->extension->deathStage = 2;
-    arg0->extension->deathStageTicks = arg1;
+    arg0->extension->deathStageTicks = deathStageTicks;
 }
 typedef struct GameA9D90Status {
     u8 pad0[0x84];
@@ -299,7 +299,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
             } else if (mode == 3) {
                 func_1507D4F8(slot);
             }
-            if (slot == 0 && D_800BE9F0 == 4) {
+            if (slot == 0 && D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
                 u32 random;
                 f32 scale;
 
@@ -327,7 +327,7 @@ void func_15181DC8(s32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15088D58(struct127 *);
 
-void func_1507D1D8(struct127 *arg0) {
+void func_1507D1D8(struct127 *actor) {
     s32 value;
     s32 saved;
     s8 player;
@@ -337,17 +337,17 @@ void func_1507D1D8(struct127 *arg0) {
     s32 choice;
     s32 slot;
 
-    saved = arg0->extension->attackCount;
-    state = arg0->extension->unk_1B0;
-    actorState = arg0->unk_328;
-    mode = arg0->extension->unk_1AF;
+    saved = actor->extension->attackCount;
+    state = actor->extension->unk_1B0;
+    actorState = actor->unk_328;
+    mode = actor->extension->unk_1AF;
     if (D_800BE616 != 0) {
-        player = arg0->extension->unk_11B;
+        player = actor->extension->unk_11B;
     } else {
         player = -1;
     }
-    if (D_800BE9F0 == 0x2B) {
-        slot = arg0 - D_800CC2D0;
+    if (D_800BE9F0 == LEVEL_WMP_BEACH) {
+        slot = actor - D_800CC2D0;
         value = func_150859AC((s16)slot, 1);
         if (value >= 0x11 && value < 0x21) {
             choice = (func_150ADA20() & 0xF) + 0x11;
@@ -359,41 +359,41 @@ void func_1507D1D8(struct127 *arg0) {
             }
         }
     }
-    slot = arg0 - D_800CC2D0;
-    func_15060F28((u8 *)arg0, 0);
+    slot = actor - D_800CC2D0;
+    func_15060F28((u8 *)actor, 0);
     D_800D18A8 = 1;
     func_15082A44(&D_800D20FC[slot], slot, 0, 0, 0);
-    arg0->extension->unk_1B0 = state;
-    arg0->extension->unk_1AF = mode;
-    arg0->unk_328 = actorState;
+    actor->extension->unk_1B0 = state;
+    actor->extension->unk_1AF = mode;
+    actor->unk_328 = actorState;
     if (D_80082FA0 >= slot) {
         func_150054C4(&D_800DBFF0[slot], slot, D_800BE9F2, (s8)player);
         func_15181DC8(slot);
         func_1517EE40(0, 0, 0, 0, 1, slot);
         func_1517EE40(0, 0, 0, 0x1E, 0, slot);
     } else {
-        func_15085430(arg0, (s8)player, 0);
+        func_15085430(actor, (s8)player, 0);
     }
     D_800D18A8 = 0;
-    arg0->extension->deathStage = 0;
-    arg0->extension->respawnRequested = 0;
-    arg0->extension->deathStageTicks = 0;
-    arg0->extension->attackCount = saved;
-    arg0->health = D_8008726C;
-    arg0->unk22C = arg0->unk22C | 0x100;
-    arg0->extension->availableAction = 0;
-    arg0->pathNode = 0xFF;
-    arg0->previousPathNode = 0xFF;
-    arg0->goalPathNode = 0xFF;
-    arg0->scriptKey = 1;
-    arg0->scriptCommand = 0;
-    arg0->extension->unk_11B = (s8)player;
+    actor->extension->deathStage = 0;
+    actor->extension->respawnRequested = 0;
+    actor->extension->deathStageTicks = 0;
+    actor->extension->attackCount = saved;
+    actor->health = D_8008726C;
+    actor->unk22C = actor->unk22C | 0x100;
+    actor->extension->availableAction = 0;
+    actor->pathNode = 0xFF;
+    actor->previousPathNode = 0xFF;
+    actor->goalPathNode = 0xFF;
+    actor->scriptKey = 1;
+    actor->scriptCommand = 0;
+    actor->extension->unk_11B = (s8)player;
     if (D_800BE616 != 0) {
-        arg0->immune = 0x96;
-        arg0->extension->unk_1B1 = arg0->immune;
-        if (D_800BE9F0 == 0x33) {
+        actor->immune = 0x96;
+        actor->extension->unk_1B1 = actor->immune;
+        if (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE) {
             func_1507D158(slot, 0x78, 0, 0, 0);
-            func_15088D58(arg0);
+            func_15088D58(actor);
         }
     }
 }
@@ -428,8 +428,8 @@ void func_1507D4F8(s32 arg0) {
             return;
         }
         D_800D18A8 = 1;
-        if (!(D_800D2E4C[0x19] & 4) && D_8008FDA8 >= 0) {
-            func_1501C730(1, 0x22, 0, 0, 0);
+        if (!(D_800D2E4C[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) && D_8008FDA8 >= 0) {
+            func_1501C730(1, LEVEL_WFRONTEND_HELL, 0, 0, 0);
             return;
         }
         func_1501C730(2, D_800BE3DF, D_800BE3E0, 0, 0);
@@ -441,7 +441,7 @@ void func_1507D4F8(s32 arg0) {
         D_800D18A8 = 1;
         func_15085710(index.halves[1], 5, D_8008726C);
         func_15085710(index.halves[1], 2, D_80087260);
-        func_1501C730(1, 0x18, 0, 0, 0);
+        func_1501C730(1, LEVEL_W5_THRONE_ROOM, 0, 0, 0);
     } else {
         D_800D18A0 |= 1U << arg0;
     }
@@ -454,9 +454,9 @@ void func_1507D4F8(s32 arg0) {
 }
 
 typedef struct GameA9D90Spawn {
-    f32 field_0;
-    f32 field_4;
-    f32 field_8;
+    f32 pitch;
+    f32 yaw;
+    f32 roll;
     u8 padC[4];
     s16 x;
     s16 y;
@@ -492,82 +492,82 @@ void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
 void func_151D22B0(void *, u8, s32);
 
-s32 func_1507D754(struct127 *arg0) {
+s32 func_1507D754(struct127 *owner) {
     GameA9D90Spawn *spawn;
     s32 *target;
 
-    switch (arg0->id) {
+    switch (owner->id) {
     case 0x7F:
-        func_150B0348(arg0, 0xFF, 1);
+        func_150B0348(owner, 0xFF, 1);
         break;
     case 0x10:
     case 0x38:
     case 0x91:
-        func_150BFFE0(arg0);
+        func_150BFFE0(owner);
         break;
     case 0x3A:
     case 0x3D:
-        func_150D85AC(arg0);
+        func_150D85AC(owner);
         break;
     case 0x4A:
-        func_150F1D10((u8 *)arg0, 0xFF, 1);
+        func_150F1D10((u8 *)owner, 0xFF, 1);
         break;
     case 0x47:
-        func_151C9740(arg0, 0xFF, 1);
+        func_151C9740(owner, 0xFF, 1);
         break;
     case 0x25:
-        if (arg0->unk2EC != 0 || D_800BE9F0 == 6 || D_800BE9F0 == 0x3B) {
-            func_151CFA4C(arg0, 0xFF, 1);
+        if (owner->unk2EC != 0 || D_800BE9F0 == LEVEL_THE_WINDMILL || D_800BE9F0 == LEVEL_W1_WINDMILL_EXPLODED) {
+            func_151CFA4C(owner, 0xFF, 1);
         }
         return 0;
     case 0x79:
-        func_150BE494(arg0, 0xFF, 1);
+        func_150BE494(owner, 0xFF, 1);
         break;
     case 0x5:
     case 0xAD:
     case 0xAE:
     case 0xAF:
-        arg0->unk_328 = 0;
-        func_1507DB44(arg0, 0);
-        func_150AEB9C(arg0);
+        owner->unk_328 = 0;
+        func_1507DB44(owner, 0);
+        func_150AEB9C(owner);
         return 1;
     case 0x53:
         if (D_800BE616 != 0) {
-            func_1507CD64(arg0, 0xA);
+            func_1507CD64(owner, 0xA);
             return 2;
         }
         break;
     case 0x90:
-        if (D_800BE616 != 0 && D_800BE9F0 == 0x33) {
-            func_1507CD64(arg0, 8);
+        if (D_800BE616 != 0 && D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE) {
+            func_1507CD64(owner, 8);
             return 2;
         }
         break;
     case 0x28:
     case 0x77:
         spawn = NULL;
-        func_151BA518(arg0, 0xFF, 1);
-        func_15145A50((u8 *)arg0);
+        func_151BA518(owner, 0xFF, 1);
+        func_15145A50((u8 *)owner);
         if (D_800BE616 != 0) {
-            func_1507CD64(arg0, 6);
-            spawn = func_151149AC(arg0->playerIndex + 0xB);
+            func_1507CD64(owner, 6);
+            spawn = func_151149AC(owner->playerIndex + 0xB);
         } else {
-            if (D_800BE9F0 == 0x23) {
+            if (D_800BE9F0 == LEVEL_W2_WARBOSS) {
                 spawn = func_151149AC(1);
             }
-            target = func_1507515C((s32)arg0);
+            target = func_1507515C((s32)owner);
             if (target != NULL && D_800C35EA[0] != 1) {
                 func_15136C3C(target, 1, 1, 1, 1, 0, 0xFF, 1);
             }
         }
         if (spawn != NULL) {
             spawn->field_6E = 0;
-            spawn->x = arg0->x_position;
-            spawn->y = arg0->y_position;
-            spawn->z = arg0->z_position;
-            spawn->field_0 = arg0->pitch;
-            spawn->field_4 = arg0->yaw;
-            spawn->field_8 = arg0->roll;
+            spawn->x = owner->x_position;
+            spawn->y = owner->y_position;
+            spawn->z = owner->z_position;
+            spawn->pitch = owner->pitch;
+            spawn->yaw = owner->yaw;
+            spawn->roll = owner->roll;
             spawn->field_8A = 0xFF;
             spawn->field_7C = 0;
             spawn->field_80 = 0;
@@ -578,24 +578,24 @@ s32 func_1507D754(struct127 *arg0) {
         }
         break;
     case 0xD:
-        func_150B7B40(arg0, 0xFF, 1);
+        func_150B7B40(owner, 0xFF, 1);
         break;
     case 0x20:
-        if (arg0->y_velocity < -20.0f) {
-            func_150BC488(arg0);
+        if (owner->y_velocity < -20.0f) {
+            func_150BC488(owner);
         } else {
-            func_150BBB5C(arg0);
+            func_150BBB5C(owner);
         }
         break;
     case 0x4F:
     case 0x83:
-        func_151A6C90(arg0, 0xFF, 1);
+        func_151A6C90(owner, 0xFF, 1);
         break;
     case 0x34:
-        func_150E0870(arg0, 0xFF, 1);
+        func_150E0870(owner, 0xFF, 1);
         break;
     case 0x44:
-        func_151D22B0(arg0, 0xFF, 1);
+        func_151D22B0(owner, 0xFF, 1);
         break;
     }
     return 0;
@@ -741,9 +741,9 @@ void func_1507DFE4(s32 arg0, s32 arg1) {
 play:
             func_15022190(sp5C[0], sp5C[1], sp5C[2], angle);
             sp64 = D_800BE9F0;
-            D_800BE9F0 = 0x25;
+            D_800BE9F0 = LEVEL_GENERIC_CUTSCENES;
             D_800C3671 = 1;
-            func_1501D348(0x25, sp3C, 0, 0, 0);
+            func_1501D348(LEVEL_GENERIC_CUTSCENES, sp3C, 0, 0, 0);
             D_800C3670 = 1;
             D_800BE9F0 = sp64;
         }
@@ -762,7 +762,7 @@ s32 func_1507E114(s32 arg0) {
     if (D_800D18A8 == 0) {
         return 0;
     }
-    if ((D_800BE9F4 == 0x22) || (D_800BE9F4 == 0x18)) {
+    if ((D_800BE9F4 == LEVEL_WFRONTEND_HELL) || (D_800BE9F4 == LEVEL_W5_THRONE_ROOM)) {
         return 0;
     }
     D_800BE9F4 = D_800BE3DF;
@@ -774,20 +774,20 @@ void func_15143134(const f32 *, f32 *, s32);
 
 void func_1507E1D0(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     if (arg0->jointMatrices != 0) {
-        f32 (*var_a2)[4][4];
+        f32 (*jointMatrices)[4][4];
         Vec3f input;
         Vec3f output;
 
         input.x = 0.0f;
         input.y = arg0->y_scale * 30.0f;
         input.z = 0.0f;
-        var_a2 = arg0->jointMatrices;
+        jointMatrices = arg0->jointMatrices;
         if (arg0->interaction_state == 1) {
-            var_a2 += 12;
+            jointMatrices += 12;
         } else if (arg0->interaction_state == 0x1E) {
-            var_a2 += 3;
+            jointMatrices += 3;
         }
-        func_15143134(&input.x, &output.x, (s32)var_a2);
+        func_15143134(&input.x, &output.x, (s32)jointMatrices);
         *arg1 = output.x;
         *arg2 = output.y;
         *arg3 = output.z;

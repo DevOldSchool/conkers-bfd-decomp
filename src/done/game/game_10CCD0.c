@@ -7,7 +7,7 @@
 
 void func_15124B18(void *arg0);
 
-void func_150DF820(struct108 *arg0) {
+void level_w2_harbour_camera_update(struct108 *arg0) {
     arg0->unk84 &= ~0x4000;
     arg0->unk84 |= 4;
     arg0->unk84 &= ~0x1010;

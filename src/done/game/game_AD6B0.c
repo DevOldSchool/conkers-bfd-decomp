@@ -74,37 +74,37 @@ void func_15080348(struct127 *arg0) {
 void func_1507E500(struct127 *, s32, s32);
 s32 func_1507E968(struct127 *);
 
-void func_15080430(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15080430(struct127 *actor, s32 expressionIndex, s32 morphDurationOverride) {
     s32 active;
 
-    if (arg0 != 0) {
-        if (func_1507E968(arg0) > 0) {
-            if (arg1 == 0) {
+    if (actor != 0) {
+        if (func_1507E968(actor) > 0) {
+            if (expressionIndex == 0) {
                 D_800D1928 = 0;
-                arg0->expressionTimer = 0x14;
-                func_1507E500(arg0, 0, 0xA);
+                actor->expressionTimer = 0x14;
+                func_1507E500(actor, 0, 0xA);
                 return;
             }
-            arg0->expressionTimer = 0xFFFE;
-            if (arg1 == 1) {
+            actor->expressionTimer = 0xFFFE;
+            if (expressionIndex == 1) {
                 D_800D1928 = 2;
                 return;
             }
-            if (arg2 != 0) {
-                if (arg2 >= 0x15) {
-                    arg2 = 0x14;
+            if (morphDurationOverride != 0) {
+                if (morphDurationOverride >= 0x15) {
+                    morphDurationOverride = 0x14;
                 }
-                if (arg2 <= 0) {
-                    arg2 = 1;
+                if (morphDurationOverride <= 0) {
+                    morphDurationOverride = 1;
                 }
             }
-            func_1507E500(arg0, arg1, arg2);
+            func_1507E500(actor, expressionIndex, morphDurationOverride);
             return;
         }
-        active = arg1 != 0;
+        active = expressionIndex != 0;
         D_800D1928 = active;
         if (active == 0) {
-            arg0->unk1FF = 0;
+            actor->unk1FF = 0;
         }
     }
 }

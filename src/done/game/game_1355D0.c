@@ -18,25 +18,25 @@ void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 
 typedef struct Game1355D0Packet {
-    s32 field00;
-    s32 field04;
+    s32 countBase;
+    s32 countRange;
     Vec3f position;
-    s16 field14;
-    s16 field16;
-    s16 field18;
-    s16 field1A;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    s16 field2C;
-    s16 field2E;
-    f32 field30;
-    f32 field34;
-    f32 field38;
+    s16 yawBase;
+    s16 yawRange;
+    s16 pitchBase;
+    s16 pitchRange;
+    f32 speedBase;
+    f32 speedRange;
+    f32 gravityBase;
+    f32 gravityRange;
+    s16 lifeBase;
+    s16 lifeRange;
+    f32 sizeBase;
+    f32 sizeRange;
+    f32 spinRange;
 } Game1355D0Packet;
 
-void func_15108120(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_15108120(struct127 *arg0, u8 arg1, s32 group) {
     Vec3f target;
     Vec3f source;
     Game1355D0Packet packet;
@@ -51,24 +51,24 @@ void func_15108120(struct127 *arg0, u8 arg1, s32 arg2) {
         source.y = arg0->y_position + 30.0f;
         source.z = arg0->z_position;
         r = (func_150ADA20() % 201U) + 0x1F4;
-        func_150E83AC(&target, r, arg1, arg2);
+        func_150E83AC(&target, r, arg1, group);
     }
-    packet.field00 = 0xF;
-    packet.field04 = 8;
+    packet.countBase = 0xF;
+    packet.countRange = 8;
     packet.position = source;
-    packet.field14 = 0;
-    packet.field16 = 0xFF;
-    packet.field18 = -0x40;
-    packet.field1A = 0x29;
-    packet.field2C = 0x27;
-    packet.field2E = 0x14;
-    packet.field30 = 0.305f;
-    packet.field34 = 0.305f;
-    packet.field1C = 8.0f;
-    packet.field20 = 10.0f;
-    packet.field24 = -0.8f;
-    packet.field28 = 0.344f;
-    packet.field38 = 26.411001f;
-    func_15152190(&packet, D_800A2430, D_800A2434, 1, 40.0f, 0, arg1, arg2);
-    func_15136C3C(arg0, 1, 1, 1, 0, 0, arg1, arg2);
+    packet.yawBase = 0;
+    packet.yawRange = 0xFF;
+    packet.pitchBase = -0x40;
+    packet.pitchRange = 0x29;
+    packet.lifeBase = 0x27;
+    packet.lifeRange = 0x14;
+    packet.sizeBase = 0.305f;
+    packet.sizeRange = 0.305f;
+    packet.speedBase = 8.0f;
+    packet.speedRange = 10.0f;
+    packet.gravityBase = -0.8f;
+    packet.gravityRange = 0.344f;
+    packet.spinRange = 26.411001f;
+    func_15152190(&packet, D_800A2430, D_800A2434, 1, 40.0f, 0, arg1, group);
+    func_15136C3C(arg0, 1, 1, 1, 0, 0, arg1, group);
 }

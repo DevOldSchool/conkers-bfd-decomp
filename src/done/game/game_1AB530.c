@@ -16,7 +16,7 @@ const u8 D_800A7250[2][7] = { { 128, 64, 128, 255, 128, 64, 128 }, { 32, 64, 32,
 
 void *func_10003C40(s32, s32, s32, s32);
 
-FlareNode *func_1517E080(s32 arg0, s32 arg1) {
+FlareNode *func_1517E080(s32 arg0, s32 intensity) {
     FlareNode *node;
     FlareNode **link;
     FlareNode *result;
@@ -41,7 +41,7 @@ FlareNode *func_1517E080(s32 arg0, s32 arg1) {
     result->screenY = 0.0f;
     result->screenX = 0.0f;
     result->kind = arg0;
-    result->intensity = arg1;
+    result->intensity = intensity;
     return result;
 }
 /* Call context: func_10004074: unique active project prototype */
@@ -66,19 +66,19 @@ void func_1517E134(FlareNode *arg0) {
 }
 
 void func_1517E1AC(void) {
-    f32 temp_fv0;
-    f32 temp_fv1;
+    f32 screenX;
+    f32 screenY;
     FlareNode *var_v0;
 
     var_v0 = D_800DDD64;
     if (var_v0 != 0) {
         do {
-            temp_fv0 = var_v0->screenX;
-            if ((temp_fv0 >= 0.0f) && (temp_fv0 < (f32)D_800BE620)) {
-                temp_fv1 = var_v0->screenY;
-                if ((temp_fv1 >= 0.0f) && (temp_fv1 < (f32)D_800BE624)) {
+            screenX = var_v0->screenX;
+            if ((screenX >= 0.0f) && (screenX < (f32)D_800BE620)) {
+                screenY = var_v0->screenY;
+                if ((screenY >= 0.0f) && (screenY < (f32)D_800BE624)) {
                     var_v0->encodedDepth = D_800BE9C4[
-                        (s32)temp_fv0 + ((s32)temp_fv1 * D_800BE620)];
+                        (s32)screenX + ((s32)screenY * D_800BE620)];
                 }
             }
             var_v0 = var_v0->next;
@@ -89,7 +89,7 @@ s32 func_1517E4A8(s32, FlareNode *, s32, s32, s32, s32, u8 *);
 s32 func_1517EAAC(f32, f32, f32, f32 *, f32 *);
 s32 func_1517EC1C(FlareNode *, s32 *);
 
-s32 func_1517E28C(s32 arg0, s32 arg1) {
+s32 func_1517E28C(s32 arg0, s32 level) {
     s32 depth;
     s32 skip;
     s32 distance;

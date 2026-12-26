@@ -10,7 +10,7 @@
 void func_15103828(void);
 void func_150ED638(void *, s32, s32);
 
-void func_150FDD10(s32 arg0) {
+void level_wmp_beach_update(s32 arg0) {
     struct127 *var_s0;
 
     func_15103828();

@@ -8,41 +8,41 @@
 
 typedef void (*Game15D6E0Update)(void *);
 
-void func_150C7770(void *);
-void func_150AE5B0(void *);
-void func_150C4BF0(void *);
-void func_150EB1C0(void *);
-void func_150BB700(void *);
-void func_150C7E00(void *);
-void func_150B67E0(void *);
-void func_15100330(s32);
-void func_150DF820(void *);
-void func_150C7350(void *);
-void func_15104520(void *);
-void func_150E0D90(void *);
-void func_150CEF10(void *);
-void func_150DE310(s32);
-void func_15103430(void *);
-void func_150CF080(u32 *);
-void func_150ECC70(void *);
-void func_150BE850(void *);
-void func_150FCA00(void *);
-void func_150D1530(void *);
-void func_150B2340(void *);
-void func_150D0650(struct108 *);
-void func_150F6B00(void *);
-void func_150F43F0(struct108 *);
-void func_15107FE0(void *);
-void func_150F26A0(u8 *);
-void func_150BEEB0(void *);
-void func_150F9A20(void *);
-void func_150B1E20(void *);
-void func_150D08C0(void *);
-void func_150D1BD0(void *);
-void func_150EC4B0(void *);
-void func_150E1800(void *);
-void func_150F52B0(void *);
-void func_150E1860(void *);
+void level_w1_cog_land_camera_update(void *);
+void level_the_windmill_camera_update(void *);
+void level_w1_dog_fish_camera_update(void *);
+void level_w2_tank_factory_camera_update(void *);
+void level_w1_barn_outside_camera_update(void *);
+void level_w1_dino_arena_camera_update(void *);
+void level_w1_barn_inside_camera_update(void *);
+void level_wmp_heist_camera_update(s32);
+void level_w2_harbour_camera_update(void *);
+void level_w1_dog_fish_nursery_part1_camera_update(void *);
+void level_wmp_tank_camera_update(void *);
+void level_w2_tunnels_camera_update(void *);
+void level_w1_inside_safe_camera_update(void *);
+void level_w2_canyon_camera_update(s32);
+void level_wmp_war_camera_update(void *);
+void level_w1_poo_cabin_camera_update(u32 *);
+void level_w2_warboss_camera_update(void *);
+void level_w1_bull_paddock_camera_update(void *);
+void level_wmp_arena_camera_update(void *);
+void level_volcano_race_camera_update(void *);
+void level_w1_barn_arena_camera_update(void *);
+void level_w1_training_camera_update(struct108 *);
+void level_w5_bank_camera_update(void *);
+void level_w3_horror_intro_camera_update(struct108 *);
+void level_wmp_raptor_camera_update(void *);
+void level_w3_haunted_house_camera_update(u8 *);
+void level_w1_bronto_cavern_camera_update(void *);
+void level_w5_end_arena_camera_update(void *);
+void level_w1_windmill_exploded_camera_update(void *);
+void level_w1_u_bend_camera_update(void *);
+void level_w1_rock_solid_camera_update(void *);
+void level_w2_tanktunnel_camera_update(void *);
+void level_w2_machinegunnest_camera_update(void *);
+void level_w5_bank_entrance_camera_update(void *);
+void level_w2_outside_molehole_camera_update(void *);
 
 /*
  * This unit's .data section, a 36-entry update table at 0x80089670-0x80089700
@@ -51,48 +51,48 @@ void func_150E1860(void *);
  */
 Game15D6E0Update D_80089670[] = {
     NULL,
-    func_150C7770,
-    func_150AE5B0,
-    func_150C4BF0,
-    func_150EB1C0,
-    func_150BB700,
-    func_150C7E00,
-    func_150B67E0,
-    (Game15D6E0Update)func_15100330,
-    func_150DF820,
-    func_150C7350,
-    func_15104520,
-    func_150E0D90,
-    func_150CEF10,
-    (Game15D6E0Update)func_150DE310,
-    func_15103430,
-    (Game15D6E0Update)func_150CF080,
-    func_150ECC70,
-    func_150BE850,
-    func_150FCA00,
-    func_150D1530,
-    func_150B2340,
-    (Game15D6E0Update)func_150D0650,
-    func_150F6B00,
-    (Game15D6E0Update)func_150F43F0,
-    func_15107FE0,
-    (Game15D6E0Update)func_150F26A0,
-    func_150BEEB0,
-    func_150F9A20,
-    func_150B1E20,
-    func_150D08C0,
-    func_150D1BD0,
-    func_150EC4B0,
-    func_150E1800,
-    func_150F52B0,
-    func_150E1860,
+    level_w1_cog_land_camera_update,
+    level_the_windmill_camera_update,
+    level_w1_dog_fish_camera_update,
+    level_w2_tank_factory_camera_update,
+    level_w1_barn_outside_camera_update,
+    level_w1_dino_arena_camera_update,
+    level_w1_barn_inside_camera_update,
+    (Game15D6E0Update)level_wmp_heist_camera_update,
+    level_w2_harbour_camera_update,
+    level_w1_dog_fish_nursery_part1_camera_update,
+    level_wmp_tank_camera_update,
+    level_w2_tunnels_camera_update,
+    level_w1_inside_safe_camera_update,
+    (Game15D6E0Update)level_w2_canyon_camera_update,
+    level_wmp_war_camera_update,
+    (Game15D6E0Update)level_w1_poo_cabin_camera_update,
+    level_w2_warboss_camera_update,
+    level_w1_bull_paddock_camera_update,
+    level_wmp_arena_camera_update,
+    level_volcano_race_camera_update,
+    level_w1_barn_arena_camera_update,
+    (Game15D6E0Update)level_w1_training_camera_update,
+    level_w5_bank_camera_update,
+    (Game15D6E0Update)level_w3_horror_intro_camera_update,
+    level_wmp_raptor_camera_update,
+    (Game15D6E0Update)level_w3_haunted_house_camera_update,
+    level_w1_bronto_cavern_camera_update,
+    level_w5_end_arena_camera_update,
+    level_w1_windmill_exploded_camera_update,
+    level_w1_u_bend_camera_update,
+    level_w1_rock_solid_camera_update,
+    level_w2_tanktunnel_camera_update,
+    level_w2_machinegunnest_camera_update,
+    level_w5_bank_entrance_camera_update,
+    level_w2_outside_molehole_camera_update,
 };
 
 void func_15130230(void *arg0, void *arg1) {
-    u8 temp_v0;
+    u8 cameraUpdateCallback;
 
-    temp_v0 = D_800B0DF0->cameraUpdateCallback;
-    if (temp_v0 != 0) {
-        D_80089670[temp_v0](arg0);
+    cameraUpdateCallback = D_800B0DF0->cameraUpdateCallback;
+    if (cameraUpdateCallback != 0) {
+        D_80089670[cameraUpdateCallback](arg0);
     }
 }

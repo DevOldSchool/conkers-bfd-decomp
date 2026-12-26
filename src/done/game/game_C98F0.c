@@ -43,7 +43,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
                 func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             }
             saved = D_800BE9F0;
-            D_800BE9F0 = 0x25;
+            D_800BE9F0 = LEVEL_GENERIC_CUTSCENES;
             func_1501D348(D_800BE9F0, arg0, 0, 0, 0);
             D_800BE9F0 = saved;
             return 1;
@@ -92,7 +92,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     }
     case 5:
         D_800C35C2 = arg0 + 1;
-        D_800C35C3 = 0x25;
+        D_800C35C3 = LEVEL_GENERIC_CUTSCENES;
         if (D_800D3840 == 6) {
             func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
         }

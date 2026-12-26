@@ -31,7 +31,7 @@ f32 D_800888D8 = 0.0f;
 f32 D_800888DC = 0.0f;
 f32 D_800888E0 = 0.0f;
 
-void func_150D08C0(GameFDD70Camera *arg0) {
+void level_w1_u_bend_camera_update(GameFDD70Camera *arg0) {
 
     if (func_1509BE40(1, 0x403D, 6, 0x9000) != 0) {
         arg0->flags = (s32) (arg0->flags | 0x80021000);

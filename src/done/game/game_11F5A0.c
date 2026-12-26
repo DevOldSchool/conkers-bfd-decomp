@@ -10,7 +10,7 @@
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 
-void func_150F20F0(s32 arg0) {
+void level_w2_warboss_update(s32 arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
     s32 sp4C;

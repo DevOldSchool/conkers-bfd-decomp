@@ -9,33 +9,33 @@
 
 s32 func_15159370(void *, s8 *);
 
-u8 *func_15158BD0(struct127 *arg0, u8 arg1, s32 arg2) {
+u8 *func_15158BD0(struct127 *actor, u8 arg1, s32 arg2) {
     ActorStateEffect *effect;
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return 0;
     }
     effect = func_15167A68(0x2E, 0, arg2 + 0x58, 1, 0xFF, 1);
     if (effect == 0) {
         return 0;
     }
-    effect->actor = arg0;
-    effect->actorKey = arg0->unique_id;
+    effect->actor = actor;
+    effect->actorKey = actor->unique_id;
     effect->state[0] = 2;
     effect->state[1] = 2;
     effect->state[2] = 2;
     effect->state[3] = 3;
     effect->state[4] = 0;
-    effect->position.x = arg0->x_position;
-    effect->position.y = arg0->y_position;
-    effect->position.z = arg0->z_position;
+    effect->position.x = actor->x_position;
+    effect->position.y = actor->y_position;
+    effect->position.z = actor->z_position;
     effect->flags = 0;
     if (arg1 != 0) {
         effect->flags |= 1;
     }
     effect->unk_10 = 1;
     effect->unk_14 = 0;
-    if (func_15159370(arg0, (s8 *)&effect->id) == 0) {
+    if (func_15159370(actor, (s8 *)&effect->id) == 0) {
         func_1516979C(effect);
         return 0;
     }

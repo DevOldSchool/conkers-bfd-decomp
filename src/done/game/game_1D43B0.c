@@ -13,17 +13,17 @@ typedef struct Game1D43B0Desc {
     Vec3f scale;
     Vec3f position;
     Vec3f velocity;
-    f32 field40, field44, field48, field4C;
-    s32 field50;
-    s16 field54, field56;
-    u8 field58;
-    s32 field5C;
-    u8 field60, field61, field62, field63;
-    u8 field64, field65, field66, field67;
-    u8 field68, pad69, field6A, pad6B;
-    s32 field6C;
-    u8 field70;
-    s16 field72, field74;
+    f32 rotationSpeedX, rotationSpeedY, rotationSpeedZ, gravity;
+    s32 flags;
+    s16 timer, field56;
+    u8 callbackSet;
+    s32 visibility;
+    u8 alpha, updateCallback, updateCallback2, groundCallback;
+    u8 field64, wallCallback, expiredCallback, field67;
+    u8 matrixCallback, pad69, field6A, pad6B;
+    s32 actor;
+    u8 actorKey;
+    s16 fadeTime, fadeRate;
     u8 unknown76[6];
 } Game1D43B0Desc;
 
@@ -40,7 +40,7 @@ typedef struct Game1D43B0Emitter {
     s16 count;
     u8 pad2[2];
     Vec3f position;
-    s16 field10;
+    s16 timer;
     u8 pad12[2];
     f32 radius;
     s16 pitchBase, pitchRange;
@@ -59,7 +59,7 @@ void *func_10022EC0(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 f32 func_150ADA68();
 
-void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
+void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
     ModelEffect *result;
     Game1D43B0Desc desc;
     s16 count;
@@ -78,35 +78,35 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
     desc.scale.x = 1.0f;
     desc.scale.y = 1.0f;
     desc.scale.z = 1.0f;
-    desc.field50 = 0x21E9;
-    desc.field58 = 0;
-    desc.field54 = arg0->field10;
+    desc.flags = 0x21E9;
+    desc.callbackSet = 0;
+    desc.timer = arg0->timer;
     desc.field04 = 0.2f;
     desc.field56 = 0x1B;
     desc.angles.x = 0.0f;
     desc.angles.y = 0.0f;
     desc.angles.z = 0.0f;
-    desc.field44 = 0.0f;
+    desc.rotationSpeedY = 0.0f;
     entry.field_0 = -18.0f;
     entry.spawn = arg0->spawn;
     entry.alternate = arg0->alternate;
     entry.first = arg0->first;
     entry.last = arg0->last;
-    desc.field5C = 0;
-    desc.field60 = 0xFF;
-    desc.field61 = 1;
-    desc.field62 = 5;
-    desc.field63 = 4;
+    desc.visibility = 0;
+    desc.alpha = 0xFF;
+    desc.updateCallback = 1;
+    desc.updateCallback2 = 5;
+    desc.groundCallback = 4;
     desc.field64 = 0;
-    desc.field65 = 0;
-    desc.field66 = 1;
+    desc.wallCallback = 0;
+    desc.expiredCallback = 1;
     desc.field67 = 0;
-    desc.field68 = 0;
+    desc.matrixCallback = 0;
     desc.field6A = 0;
-    desc.field6C = 0;
-    desc.field70 = 0;
-    desc.field72 = 0x20;
-    desc.field74 = 7;
+    desc.actor = 0;
+    desc.actorKey = 0;
+    desc.fadeTime = 0x20;
+    desc.fadeRate = 7;
     while (count--) {
         pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
         yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
@@ -150,10 +150,10 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
         }
         size = desc.field08 = desc.field0C = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
         desc.field00 = size * 30.0f;
-        desc.field4C = func_150ADA68() * arg0->spinRange + arg0->spinBase;
-        desc.field40 = func_150ADA68() * arg0->rollRange + arg0->rollBase;
-        desc.field48 = func_150ADA68() * arg0->rollRange + arg0->rollBase;
-        result = func_15132A4C(&desc, 0, 0, 0x10, arg2, arg3);
+        desc.gravity = func_150ADA68() * arg0->spinRange + arg0->spinBase;
+        desc.rotationSpeedX = func_150ADA68() * arg0->rollRange + arg0->rollBase;
+        desc.rotationSpeedZ = func_150ADA68() * arg0->rollRange + arg0->rollBase;
+        result = func_15132A4C(&desc, 0, 0, 0x10, arg2, group);
         if (result != NULL) {
             state = (Game1D43B0Entry *)(result + 1);
             func_10022EC0(state, &entry, 0x10);
@@ -166,7 +166,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 arg3) {
             link.field17 = 1;
             link.scale = 0.358f;
             state->field_4 = NULL;
-            linked = func_15134908(&link, 4, arg2, arg3);
+            linked = func_15134908(&link, 4, arg2, group);
             state->field_4 = linked;
             if (linked != NULL) {
                 func_10022EC0((BloodTrailEffect *)linked + 1, &size, 4);

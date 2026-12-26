@@ -6,36 +6,36 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void func_10025750(void);
-void func_10025794(void);
+void __osSiGetAccess(void);
+void __osSiRelAccess(void);
 /* __osSiRawStartDma: verified SDK address in config/game/us-sdk.ld. */
-s32 func_100257C0(s32, void *);
+s32 __osSiRawStartDma(s32, void *);
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
-s32 func_151DD710(OSMesgQueue *, OSContStatus *);
-void func_151DD65C(u8, const u8 *);
+s32 __osEepStatus(OSMesgQueue *, OSContStatus *);
+void __osPackEepWriteData(u8, const u8 *);
 
-s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
+s32 func_151DD4E0(OSMesgQueue *mq, u8 address, u8 *buffer) {
     typedef struct { u8 bytes[12]; } Packet12;
     typedef struct { u16 type; u8 status; u8 err; } Status;
     s32 ret;
     u8 *ptr;
     u16 type;
-    Packet12 packet;
+    Packet12 eepromformat;
     Status sdata;
 
-    ptr = D_800E0A30;
-    func_10025750();
-    ret = func_151DD710(arg0, (OSContStatus *)&sdata);
+    ptr = __osEepPifRam;
+    __osSiGetAccess();
+    ret = __osEepStatus(mq, (OSContStatus *)&sdata);
     if (ret == 0) {
         type = sdata.type & 0xC000;
         switch (type) {
         case 0x8000:
-            if (arg1 >= 0x40) {
+            if (address >= 0x40) {
                 ret = -1;
             }
             break;
         case 0xC000:
-            if (arg1 >= 0x100) {
+            if (address >= 0x100) {
                 ret = -1;
             }
             break;
@@ -44,51 +44,51 @@ s32 func_151DD4E0(OSMesgQueue *arg0, u8 arg1, u8 *arg2) {
         }
     }
     if (ret != 0) {
-        func_10025794();
+        __osSiRelAccess();
         return ret;
     }
     while (sdata.status & 0x80) {
-        func_151DD710(arg0, (OSContStatus *)&sdata);
+        __osEepStatus(mq, (OSContStatus *)&sdata);
     }
-    func_151DD65C(arg1, arg2);
-    func_100257C0(1, D_800E0A30);
-    func_10023440(arg0, NULL, 1);
-    func_100257C0(0, D_800E0A30);
-    D_80042A50 = 5;
-    func_10023440(arg0, NULL, 1);
+    __osPackEepWriteData(address, buffer);
+    __osSiRawStartDma(1, __osEepPifRam);
+    func_10023440(mq, NULL, 1);
+    __osSiRawStartDma(0, __osEepPifRam);
+    __osContLastCmd = 5;
+    func_10023440(mq, NULL, 1);
     ptr += 4;
-    packet = *(Packet12 *)ptr;
-    ret = (packet.bytes[1] & 0xC0) >> 4;
-    func_10025794();
+    eepromformat = *(Packet12 *)ptr;
+    ret = (eepromformat.bytes[1] & 0xC0) >> 4;
+    __osSiRelAccess();
     return ret;
 }
 
-void func_151DD65C(u8 arg0, const u8 *arg1) {
+void __osPackEepWriteData(u8 address, const u8 *buffer) {
     typedef struct {
         u8 txsize;
         u8 rxsize;
-        u8 command;
+        u8 cmd;
         u8 address;
         u8 data[8];
     } EepromPacket;
-    u8 *dst = D_800E0A30;
-    EepromPacket packet;
+    u8 *ptr = __osEepPifRam;
+    EepromPacket eepromformat;
     s32 i;
 
-    *(s32 *)(D_800E0A30 + 0x3C) = 1;
-    packet.txsize = 0xA;
-    packet.rxsize = 1;
-    packet.command = 5;
-    packet.address = (u8)arg0;
+    *(s32 *)(__osEepPifRam + 0x3C) = 1;
+    eepromformat.txsize = 0xA;
+    eepromformat.rxsize = 1;
+    eepromformat.cmd = 5;
+    eepromformat.address = (u8)address;
     for (i = 0; i < 8; i++) {
-        packet.data[i] = *arg1++;
+        eepromformat.data[i] = *buffer++;
     }
     for (i = 0; i < 4; i++) {
-        *dst++ = 0;
+        *ptr++ = 0;
     }
-    *(EepromPacket *)dst = packet;
-    dst += sizeof(EepromPacket);
-    *dst = 0xFE;
+    *(EepromPacket *)ptr = eepromformat;
+    ptr += sizeof(EepromPacket);
+    *ptr = 0xFE;
 }
 /* Byte layout of the SDK __OSContRequesFormat. */
 typedef struct Game20A990Request {
@@ -102,51 +102,51 @@ typedef struct Game20A990Request {
     u8 dummy1;
 } Game20A990Request;
 
-s32 func_151DD710(OSMesgQueue *arg0, OSContStatus *arg1) {
-    s32 result;
+s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data) {
+    s32 ret;
     s32 i;
     u8 *ptr;
-    Game20A990Request request;
+    Game20A990Request requestformat;
 
     for (i = 0; i < 16; i++) {
-        ((u32 *)D_800E0A30)[i] = 0;
+        ((u32 *)__osEepPifRam)[i] = 0;
     }
-    *(u32 *)(D_800E0A30 + 0x3C) = 1;
-    ptr = D_800E0A30;
+    *(u32 *)(__osEepPifRam + 0x3C) = 1;
+    ptr = __osEepPifRam;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }
-    request.dummy = 0xFF;
-    request.txsize = 1;
-    request.rxsize = 3;
-    request.cmd = 0;
-    request.typeh = 0xFF;
-    request.typel = 0xFF;
-    request.status = 0xFF;
-    request.dummy1 = 0xFF;
-    *(Game20A990Request *)ptr = request;
-    ptr += sizeof(request);
+    requestformat.dummy = 0xFF;
+    requestformat.txsize = 1;
+    requestformat.rxsize = 3;
+    requestformat.cmd = 0;
+    requestformat.typeh = 0xFF;
+    requestformat.typel = 0xFF;
+    requestformat.status = 0xFF;
+    requestformat.dummy1 = 0xFF;
+    *(Game20A990Request *)ptr = requestformat;
+    ptr += sizeof(requestformat);
     *ptr = 0xFE;
-    result = func_100257C0(1, D_800E0A30);
-    func_10023440(arg0, NULL, 1);
-    D_80042A50 = 0xFE;
-    if (result != 0) {
-        return result;
+    ret = __osSiRawStartDma(1, __osEepPifRam);
+    func_10023440(mq, NULL, 1);
+    __osContLastCmd = 0xFE;
+    if (ret != 0) {
+        return ret;
     }
-    result = func_100257C0(0, D_800E0A30);
-    func_10023440(arg0, NULL, 1);
-    if (result != 0) {
-        return result;
+    ret = __osSiRawStartDma(0, __osEepPifRam);
+    func_10023440(mq, NULL, 1);
+    if (ret != 0) {
+        return ret;
     }
-    ptr = D_800E0A30;
+    ptr = __osEepPifRam;
     for (i = 0; i < 4; i++) {
         *ptr++ = 0;
     }
-    request = *(Game20A990Request *)ptr;
-    arg1->errno = (request.rxsize & 0xC0) >> 4;
-    arg1->type = (request.typel << 8) | request.typeh;
-    arg1->status = request.status;
-    return arg1->errno;
+    requestformat = *(Game20A990Request *)ptr;
+    data->errno = (requestformat.rxsize & 0xC0) >> 4;
+    data->type = (requestformat.typel << 8) | requestformat.typeh;
+    data->status = requestformat.status;
+    return data->errno;
 }
 
 void func_151DD8C0(void) {

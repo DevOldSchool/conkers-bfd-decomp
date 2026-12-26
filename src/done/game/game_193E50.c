@@ -31,7 +31,7 @@ typedef struct Game193E50Effect {
     u8 unk_DC[4];
 } Game193E50Effect;         // size 0xE0
 
-void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, u8 arg4, s32 arg5) {
+void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) {
     Game193E50Effect *object;
     u8 *cursor;
     s32 random_offset;
@@ -40,22 +40,22 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 arg3, u8 arg4, s32 arg5) {
     f32 y;
     f32 z;
 
-    object = func_15167A68(0xD, arg5, 0xE0, 1, arg4, 1);
+    object = func_15167A68(0xD, group, 0xE0, 1, arg4, 1);
     if (object != 0) {
         object->timer = 0xA;
         object->x = arg0;
         object->y = arg1;
         object->z = arg2;
-        object->scale = arg3;
+        object->scale = scale;
         random_offset = func_150ADA20() & 0x7F;
         x = (f32)arg0;
         y = (f32)arg1;
         z = (f32)arg2;
         for (byte_offset = 0, cursor = (u8 *)object->matrices[0][0]; byte_offset != 0xC0;
              byte_offset += 0x40, cursor += 0x40) {
-            if (arg3 != 1.0f) {
+            if (scale != 1.0f) {
                 func_15043D90((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
-                               arg3, arg3, arg3, x, y, z);
+                               scale, scale, scale, x, y, z);
             } else {
                 func_15043E68((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
                                x, y, z);
@@ -70,29 +70,29 @@ typedef struct EffectDescriptor193E50 {
     TextureSource *resource;
     s32 field04;
     s32 field08;
-    s16 field0C;
-    s16 field0E;
+    s16 frame;
+    s16 step;
     s16 x;
     s16 y;
     s16 z;
-    s16 field16;
-    s16 field18;
+    s16 vx;
+    s16 vz;
     s16 field1A;
     u8 pad1C[3];
-    u8 kind;
-    s16 field20;
-    s16 field22;
-    s16 field24;
-    s16 field26;
-    s16 field28;
-    u8 field2A;
+    u8 callback;
+    s16 vy;
+    s16 gravity;
+    s16 scaleX;
+    s16 scaleY;
+    s16 lifetime;
+    u8 fade;
     u8 field2B;
     u8 red;
     u8 green;
     u8 blue;
     u8 alpha;
     u8 pad30[4];
-    s16 field34;
+    s16 flags;
 } EffectDescriptor193E50;
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -113,27 +113,27 @@ void func_15166B50(void *arg0) {
         effect.resource = D_8008CA4C[0];
         effect.field04 = 0;
         effect.field08 = 4;
-        effect.field0C = 0;
-        effect.field16 = 0;
-        effect.field18 = 0;
+        effect.frame = 0;
+        effect.vx = 0;
+        effect.vz = 0;
         effect.field1A = 0;
-        effect.kind = 5;
-        effect.field20 = 0;
-        effect.field22 = 0;
-        effect.field24 = (s32) (((Game193E50Effect *)object)->scale * scale);
-        effect.field26 = (s32) (((Game193E50Effect *)object)->scale * scale);
-        effect.field28 = 0x200;
-        effect.field2A = 0;
+        effect.callback = 5;
+        effect.vy = 0;
+        effect.gravity = 0;
+        effect.scaleX = (s32) (((Game193E50Effect *)object)->scale * scale);
+        effect.scaleY = (s32) (((Game193E50Effect *)object)->scale * scale);
+        effect.lifetime = 0x200;
+        effect.fade = 0;
         effect.field2B = 0;
         effect.red = 0xFF;
         effect.green = 0xFF;
         effect.blue = 0xFF;
         effect.alpha = 0xFF;
-        effect.field34 = 0;
+        effect.flags = 0;
         for (i = 0; i < 3; i++) {
             func_151EFEB8(transform, (s32) (object + 0x10 + i * 0x40));
             func_150A7960(transform, -400.0f, 10.0f, 0.0f, &x, &y, &z);
-            effect.field0E = (func_150ADA20() & 0x7F) + 0x55;
+            effect.step = (func_150ADA20() & 0x7F) + 0x55;
             effect.x = (s32) x;
             effect.y = (s32) y;
             effect.z = (s32) z;

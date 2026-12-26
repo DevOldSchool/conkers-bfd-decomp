@@ -64,7 +64,7 @@ typedef struct {
     f32 size, field08, field0C;
 } GameF15D0Extra;
 
-void func_150C4120(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_150C4120(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
     GameF15D0State state;
     TimedEffect *result;
     GameF15D0State *parentData;
@@ -72,20 +72,20 @@ void func_150C4120(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     GameF15D0Extra extra;
     GameF15D0Choices choices;
 
-    state.owner = arg0;
-    state.ownerId = arg0->unique_id;
+    state.owner = owner;
+    state.ownerId = owner->unique_id;
     state.field08 = 0.0f;
     state.child = 0;
     state.field10 = 0.0f;
     state.kind = -1;
     state.flags = 0;
     state.field18 = 0;
-    if (arg0->id == 0x34) {
+    if (owner->id == 0x34) {
         state.kind = 0x54;
         state.flags = 1;
     }
     result = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x53, -1,
-        arg1 == -1 ? 0 : 1, 0x40, 0x1C, arg2, arg3);
+        arg1 == -1 ? 0 : 1, 0x40, 0x1C, arg2, group);
     if (result != NULL) {
         parentData = (GameF15D0State *)(result + 1);
         func_10022EC0(parentData, &state, 0x1C);
@@ -135,7 +135,7 @@ void func_150C4120(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
         packet.mode66 = 0xFF;
         packet.field68 = 0;
         packet.field6C = 10000.0f;
-        parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, arg3);
+        parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, group);
         if (parentData->child != NULL) {
             func_10022EC0(parentData->child + 1, &extra, 0x10U);
         }
@@ -175,7 +175,7 @@ void func_150C44A4(TimedEffect *arg0) {
     }
     if (owner->jointMatrices == 0 || (state->flags & 2)) {
         if (state->child != NULL) {
-            state->child->unk_74 = 3;
+            state->child->drawCallback = 3;
         }
         return;
     }
@@ -225,11 +225,11 @@ void func_150C44A4(TimedEffect *arg0) {
         func_15143134(&offset.x, &pos.x, (s32)&owner->jointMatrices[D_800A0374[index]]);
     }
     if (state->child != NULL) {
-        state->child->unk_74 = -1;
+        state->child->drawCallback = -1;
         state->child->position = pos;
     }
     enabled = 1;
-    if (D_800BE9F0 == 2 && func_150A29C8(owner - D_800CC2D0, 0x4065) == 0) {
+    if (D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN && func_150A29C8(owner - D_800CC2D0, 0x4065) == 0) {
         enabled = 0;
     }
     if (enabled) {

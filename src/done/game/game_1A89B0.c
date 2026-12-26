@@ -18,9 +18,9 @@ typedef struct {
     s16 unk4;
     u8 unk6;
     u8 pad7;
-    u16 unk8;
-    u16 unkA;
-    f32 unkC;
+    u16 radius;
+    u16 height;
+    f32 angle;
 } Game1A89B0Record;
 
 extern Game1A89B0Record D_800DDD28[];
@@ -519,9 +519,9 @@ void func_1517D578(s16 arg0, s16 arg1, s16 arg2, f32 arg3, s32 arg4, s32 arg5, u
         (&D_800DDD28[temp_v0])->unk0 = arg0;
         (&D_800DDD28[temp_v0])->unk2 = arg1;
         (&D_800DDD28[temp_v0])->unk4 = arg2;
-        (&D_800DDD28[temp_v0])->unkC = arg3;
-        (&D_800DDD28[temp_v0])->unk8 = arg4;
-        (&D_800DDD28[temp_v0])->unkA = arg5;
+        (&D_800DDD28[temp_v0])->angle = arg3;
+        (&D_800DDD28[temp_v0])->radius = arg4;
+        (&D_800DDD28[temp_v0])->height = arg5;
         (&D_800DDD28[temp_v0])->unk6 = arg6;
         D_8008CEB0 = temp_v0 + 1;
     }
@@ -536,7 +536,7 @@ void func_1517D5FC(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5) {
         arg5,
         D_800DDD1C >> 3);
 }
-s32 func_1517D690(s32 arg0, s32 arg1) {
+s32 func_1517D690(s32 gdl, s32 arg1) {
     s32 saved;
     s32 v;
 
@@ -549,14 +549,14 @@ s32 func_1517D690(s32 arg0, s32 arg1) {
     while (D_8008CEB0 != 0) {
         D_8008CEB0--;
         if (arg1 != 0) {
-            arg0 = func_1517D074((Gfx *)arg0, D_800DDD28[D_8008CEB0].unk0, D_800DDD28[D_8008CEB0].unk2,
-                                 D_800DDD28[D_8008CEB0].unk4, D_800DDD28[D_8008CEB0].unkC,
-                                 (u16)D_800DDD28[D_8008CEB0].unk8, (u16)D_800DDD28[D_8008CEB0].unkA, 0x10,
+            gdl = func_1517D074((Gfx *)gdl, D_800DDD28[D_8008CEB0].unk0, D_800DDD28[D_8008CEB0].unk2,
+                                 D_800DDD28[D_8008CEB0].unk4, D_800DDD28[D_8008CEB0].angle,
+                                 (u16)D_800DDD28[D_8008CEB0].radius, (u16)D_800DDD28[D_8008CEB0].height, 0x10,
                                  0x20, ((D_800DDD28[D_8008CEB0].unk6 * 0x280) << 1) + arg1);
         }
     }
     D_800DDD58 = saved;
-    return arg0;
+    return gdl;
 }
 Gfx *func_1510CDB8(Gfx *, s32, s32, s32);
 

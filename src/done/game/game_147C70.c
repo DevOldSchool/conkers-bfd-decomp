@@ -70,7 +70,7 @@ void func_1511A494(void *, void *, void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1511A838(Game147C70State *arg0) {
+void func_1511A838(Game147C70State *placedObject) {
     s32 i;
     s32 j;
     f32 matrix[16];
@@ -99,23 +99,23 @@ void func_1511A838(Game147C70State *arg0) {
     f32 dx;
     f32 dz;
 
-    vertices = arg0->vertices;
-    scale = arg0->packed3C & 0xFF;
-    if (arg0->output == NULL) {
-        arg0->output = func_10003C40(0x28, 1, 0, 0);
-        output = arg0->output;
-        output->bytes = bytes = func_10003C40(arg0->value_count, 1, 0, 0);
-        output->values = func_10003C40(arg0->value_count * 4, 1, 0, 0);
+    vertices = placedObject->vertices;
+    scale = placedObject->packed3C & 0xFF;
+    if (placedObject->output == NULL) {
+        placedObject->output = func_10003C40(0x28, 1, 0, 0);
+        output = placedObject->output;
+        output->bytes = bytes = func_10003C40(placedObject->value_count, 1, 0, 0);
+        output->values = func_10003C40(placedObject->value_count * 4, 1, 0, 0);
         values = output->values;
-        output->rates = rates = func_10003C40(arg0->value_count * 4, 1, 0, 0);
-        output->scales = scales = func_10003C40(arg0->value_count * 4, 1, 0, 0);
-        radius = (arg0->packed3C >> 16) & 0xFFFF;
+        output->rates = rates = func_10003C40(placedObject->value_count * 4, 1, 0, 0);
+        output->scales = scales = func_10003C40(placedObject->value_count * 4, 1, 0, 0);
+        radius = (placedObject->packed3C >> 16) & 0xFFFF;
         if (radius == 0.0f) {
             inv = 1.0f;
         } else {
             inv = 1.0f / radius;
         }
-        for (i = 0; i < arg0->value_count; i++) {
+        for (i = 0; i < placedObject->value_count; i++) {
             bytes[i] = func_150ADA20() % 255;
             dx = vertices[i].ob[0];
             dz = vertices[i].ob[2];
@@ -128,9 +128,9 @@ void func_1511A838(Game147C70State *arg0) {
                 rates[i] = 0.0f;
             }
         }
-        for (i = 0; i < arg0->value_count; i++) {
+        for (i = 0; i < placedObject->value_count; i++) {
             bytes[i] = func_150ADA20();
-            for (j = 0; j < arg0->value_count; j++) {
+            for (j = 0; j < placedObject->value_count; j++) {
                 if (vertices[i].ob[0] == vertices[j].ob[0] && vertices[i].ob[1] == vertices[j].ob[1] && vertices[i].ob[2] == vertices[j].ob[2]) {
                     bytes[j] = bytes[i];
                 }
@@ -138,20 +138,20 @@ void func_1511A838(Game147C70State *arg0) {
         }
         output->field_10 = 0.0f;
         output->field_1E = 0;
-        for (i = 0; i < arg0->value_count; i++) {
+        for (i = 0; i < placedObject->value_count; i++) {
             values[i] = 0.0f;
         }
         output->field_20 = 0;
         output->field_24 = 0;
     }
-    bytes = arg0->output->bytes;
-    values = arg0->output->values;
-    rates = arg0->output->rates;
-    output = arg0->output;
-    scales = arg0->output->scales;
-    if ((arg0->flags73 & 3) == 3) {
-        func_1511A7C0(arg0);
-        arg0->flags73 &= ~3;
+    bytes = placedObject->output->bytes;
+    values = placedObject->output->values;
+    rates = placedObject->output->rates;
+    output = placedObject->output;
+    scales = placedObject->output->scales;
+    if ((placedObject->flags73 & 3) == 3) {
+        func_1511A7C0(placedObject);
+        placedObject->flags73 &= ~3;
     }
     if (output->field_1E != 0) {
         old = output->field_1C;
@@ -170,20 +170,20 @@ void func_1511A838(Game147C70State *arg0) {
             output->field_10 = 0.0f;
             output->field_1E = 0;
         }
-        for (i = 0; i < arg0->value_count; i++) {
+        for (i = 0; i < placedObject->value_count; i++) {
             f32 delta = output->field_10 - values[i];
 
             values[i] += delta * rates[i];
         }
     }
-    func_1511490C(matrix, arg0);
-    list = arg0->lists[D_800BE9C0];
-    shift[0] = arg0->packed84 & 0xFF;
-    shift[1] = (arg0->packed84 >> 8) & 0xFF;
-    shift[2] = (arg0->packed84 >> 16) & 0xFF;
-    shift[3] = (arg0->packed84 >> 24) & 0xFF;
+    func_1511490C(matrix, placedObject);
+    list = placedObject->lists[D_800BE9C0];
+    shift[0] = placedObject->packed84 & 0xFF;
+    shift[1] = (placedObject->packed84 >> 8) & 0xFF;
+    shift[2] = (placedObject->packed84 >> 16) & 0xFF;
+    shift[3] = (placedObject->packed84 >> 24) & 0xFF;
     offsetY = 0;
-    for (i = 0; i < arg0->value_count; i++, list++, vertices++) {
+    for (i = 0; i < placedObject->value_count; i++, list++, vertices++) {
         if (!(list->flag & 0x4000)) {
             lane = bytes[i] & 3;
             angle = bytes[i] + shift[lane];
@@ -207,6 +207,6 @@ void func_1511A838(Game147C70State *arg0) {
     shift[1] += 2;
     shift[2] += 3;
     shift[3] += 4;
-    arg0->packed84 = shift[0] | (shift[1] << 8) | (shift[2] << 16) | (shift[3] << 24);
-    func_1511A494(arg0, &output->field_20, &output->field_24);
+    placedObject->packed84 = shift[0] | (shift[1] << 8) | (shift[2] << 16) | (shift[3] << 24);
+    func_1511A494(placedObject, &output->field_20, &output->field_24);
 }

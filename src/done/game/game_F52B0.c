@@ -35,7 +35,7 @@ void *func_15083E90(u8);
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void func_150C7E00(GameF52B0Camera *arg0) {
+void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
     s32 sp34;
     s32 sp30;
     s32 sp2C;
@@ -46,17 +46,17 @@ void func_150C7E00(GameF52B0Camera *arg0) {
     sp34 = func_1509BE40(0, func_1509BE40(0, 0x2010, 0xB7) | 0x2000, 0xBC);
     sp30 = func_1509BE40(0, 0x2000, 0xBB);
     sp2C = func_1509BE40(0, func_1509BE40(0, 0x2010, 0xB7) | 0x2000, 0xBB);
-    if (func_1509BE40(0, 0x5071, 0x1A) == 0) {
+    if (func_1509BE40(0, 0x5000 | TASK_DINING_DINO, 0x1A) == 0) {
         if ((sp30 != -1) && (sp34 == 0)) {
-            if (func_15123934(arg0, arg0->mode, 0, arg0->player, 3) != 0) {
+            if (func_15123934(arg0, arg0->mode, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
                 arg0->flags = (s32) (arg0->flags | 0x01000000);
                 func_151254F4(arg0, D_800CC335 - 1);
                 arg0->target = 0.0f;
             }
         } else {
             if ((sp30 != -1) && (sp34 != 0)) {
-                func_151239CC(arg0, 2);
-                if (func_15123934(arg0, 8, 0, arg0->player, 3) != 0) {
+                func_151239CC(arg0, CAMERA_SLOT_ZONES);
+                if (func_15123934(arg0, 8, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
                     func_151254F4(arg0, D_800CC335 - 1);
                     arg0->flags = (s32) (arg0->flags & ~4);
                     arg0->target = 0.0f;
@@ -68,7 +68,7 @@ void func_150C7E00(GameF52B0Camera *arg0) {
                 arg0->height = 800.0f;
                 return;
             }
-            if (func_151239CC(arg0, 3) != 0) {
+            if (func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
                 func_151254F4(arg0, 0);
                 arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
                 arg0->stateData[0x198] = 0;
@@ -80,7 +80,7 @@ void func_150C7E00(GameF52B0Camera *arg0) {
             arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
         }
     } else {
-        if (func_1509BE40(0, 0x5072, 0x1A) == 0) {
+        if (func_1509BE40(0, 0x5000 | TASK_UGGA_BOSS, 0x1A) == 0) {
             f32 temp_fv0;
             if (*arg0->buttons & 4) {
                 arg0->distance = 20.0f;
@@ -119,7 +119,7 @@ void func_150C7E00(GameF52B0Camera *arg0) {
                     }
                 }
             }
-            if (func_151239CC(arg0, 3) != 0) {
+            if (func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
                 arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
                 func_151254F4(arg0, 0);
                 arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
@@ -129,7 +129,7 @@ void func_150C7E00(GameF52B0Camera *arg0) {
                     arg0->target = 0.0f;
                 }
             }
-        } else if ((func_151239CC(arg0, 3) != 0) || (D_80088800 == 0)) {
+        } else if ((func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) || (D_80088800 == 0)) {
             arg0->flags = (s32) (arg0->flags | 4);
             D_80088800 = 1;
             func_151254F4(arg0, 0);

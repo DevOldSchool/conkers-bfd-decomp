@@ -142,7 +142,7 @@ s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
     commands[index].w0 = (value & 0xFFF) | 0xF2002000;
     return 0;
 }
-void func_150F5C08(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
+void func_150F5C08(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
     struct {
         void *field_0;
         u8 field_4;
@@ -154,37 +154,37 @@ void func_150F5C08(struct127 *arg0, s16 arg1, u8 arg2, s32 arg3) {
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
     packet.field_8 = 0.0f;
-    temp_v0 = func_15149130(arg1, -1, 0x51, -1, 1, 0x3E, 0xC, (s32) arg2, arg3);
+    temp_v0 = func_15149130(initialTimer, -1, 0x51, -1, 1, 0x3E, 0xC, (s32) arg2, group);
     if (temp_v0 != 0) {
         func_10022EC0(temp_v0 + 0x28, (void **)&packet, 0xC);
     }
 }
 typedef struct Game122B60SparkPacket {
-    s32 config;
-    s32 mode;
-    s16 kind;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
     s16 lifetime;
-    s32 field_C;
-    s32 field_10;
+    s32 frame;
+    s32 frameSpeed;
     u8 colors[10];
-    s16 field_1E;
-    s16 field_20;
+    s16 fadeTime;
+    s16 fadeRate;
     s16 field_22;
     f32 scale;
-    f32 width;
-    f32 height;
+    f32 halfWidth;
+    f32 halfHeight;
     Vec3f position;
-    Vec3f vector1;
-    Vec3f vector2;
-    f32 field_54;
+    Vec3f offset;
+    Vec3f velocity;
+    f32 gravity;
     s32 flags;
-    s32 field_5C;
+    s32 visibility;
     s8 bytes[6];
-    u8 byte66;
+    u8 viewMask;
     u8 pad67;
-    s16 field_68;
+    s16 minSize;
     u8 pad6A[2];
-    f32 field_6C;
+    f32 maxSize;
 } Game122B60SparkPacket;
 
 f32 func_150ADA68(void);
@@ -235,17 +235,17 @@ void func_150F5C98(TimedEffect *arg0) {
             targets[1] = &end;
             func_15145EA4((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);
             packet.colors[9] = 0x6C;
-            packet.kind = 0x5103;
-            packet.config = 0x200005;
-            packet.mode = 0x9F0600;
-            packet.field_C = 0;
-            packet.field_10 = 0;
+            packet.modes = 0x5103;
+            packet.geometrySet = 0x200005;
+            packet.geometryClear = 0x9F0600;
+            packet.frame = 0;
+            packet.frameSpeed = 0;
             packet.colors[3] = 0xFF;
             packet.colors[8] = 0xFF;
             dx = end.x - start.x;
             dy = end.y - start.y;
             dz = end.z - start.z;
-            packet.vector1 = D_800A5480;
+            packet.offset = D_800A5480;
             packet.flags = 0x84CE07;
             packet.bytes[0] = 8;
             packet.bytes[1] = 6;
@@ -253,30 +253,30 @@ void func_150F5C98(TimedEffect *arg0) {
             packet.bytes[3] = -1;
             packet.bytes[4] = -1;
             packet.bytes[5] = 0;
-            packet.field_5C = 0;
-            packet.byte66 = 0xFF;
-            packet.field_68 = 1000;
-            packet.field_6C = 1000.0f;
+            packet.visibility = 0;
+            packet.viewMask = 0xFF;
+            packet.minSize = 1000;
+            packet.maxSize = 1000.0f;
             tail = 0.973034f;
             packet.scale = 1.022472f;
             do {
                 n = (s16)(func_150ADA20() % 21U + 20);
                 packet.field_22 = n;
-                packet.field_1E = n;
-                packet.field_20 = 255 / n;
+                packet.fadeTime = n;
+                packet.fadeRate = 255 / n;
                 packet.lifetime = n;
                 packet.colors[7] = func_150ADA20() % 26U + 8;
-                packet.width = packet.height = func_150ADA68() * 70.0f + 148.0f;
-                packet.field_54 = func_150ADA68() * 0.21900001f + 0.086f;
+                packet.halfWidth = packet.halfHeight = func_150ADA68() * 70.0f + 148.0f;
+                packet.gravity = func_150ADA68() * 0.21900001f + 0.086f;
                 scale = func_150ADA68() * 0.041f + 0.078f;
-                packet.vector2.x = dx * scale;
-                packet.vector2.y = dy * scale;
-                packet.vector2.z = dz * scale;
+                packet.velocity.x = dx * scale;
+                packet.velocity.y = dy * scale;
+                packet.velocity.z = dz * scale;
                 t = func_150ADA68() * D_800BE9A4;
                 packet.flags &= ~0xC0;
-                packet.position.x = packet.vector2.x * t + start.x;
-                packet.position.y = packet.vector2.y * t + start.y;
-                packet.position.z = packet.vector2.z * t + start.z;
+                packet.position.x = packet.velocity.x * t + start.x;
+                packet.position.y = packet.velocity.y * t + start.y;
+                packet.position.z = packet.velocity.z * t + start.z;
                 if (func_150ADA20() & 1) {
                     flags2 = 0x80;
                 } else {

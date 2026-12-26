@@ -511,9 +511,9 @@ typedef struct {
 
 typedef struct Game1865D0A238Collision { u32 words[9]; } Game1865D0A238Collision;
 
-void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
+void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
                     Game1865D0A238Collision *arg4, f32 arg5,
-                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
+                    s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 group) {
     SpriteEffect *result;
     Game1865D0Particle particle;
     Game1865D0A238Motion motion;
@@ -572,8 +572,8 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
     particle.pad64[1] = 0;
     particle.lifetime = ((s16 *)&arg6)[1];
     particle.alpha = ((u8 *)&arg7)[3];
-    particle.rotation = arg2;
-    motion.speed = arg3;
+    particle.rotation = rotation;
+    motion.speed = speed;
     if (arg1[0] != 0 || arg1[2] != 0) {
         motion.limit = -99999.9f;
     } else {
@@ -587,7 +587,7 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 arg2, f32 arg3,
         } else motion.limit = 10000.0f;
     }
     result = func_15130280(&particle, 2, (struct Game15D730CopyBlock *)arg4,
-                           0x24, ((u8 *)&arg9)[3], arg10);
+                           0x24, ((u8 *)&arg9)[3], group);
     if (result != 0) {
         func_10022EC0(result + 1, &motion, 0x24);
     }
@@ -675,8 +675,8 @@ typedef struct Game1865D0A974Descriptor {
     s8 field00;
     u8 pad01[3];
     void *owner;
-    f32 field08;
-    f32 field0C;
+    f32 rate;
+    f32 randomRate;
     f32 zero10;
     f32 zero14;
     f32 zero18;
@@ -698,7 +698,7 @@ void *func_151A8B20(void *, s16, s32, u8, s32);
 void *func_10022EC0(void *, const void *, u32);
 
 /* An entry of D_8008F984: func_151A9060 calls it with the trigger zone and the number of the entry. */
-void func_1515A974(struct178 *arg0, s32 arg1) {
+void func_1515A974(struct178 *zone, s32 arg1) {
     typedef struct { u8 bytes[4]; } Byte4;
     typedef struct { s32 words[10]; } Copy40;
     Game1865D0A974Descriptor descriptor;
@@ -707,15 +707,15 @@ void func_1515A974(struct178 *arg0, s32 arg1) {
     Game1865D0A974Payload payload;
     u8 temp_v1;
 
-    temp_v1 = arg0->unk_1C.ub[3];
+    temp_v1 = zone->unk_1C.ub[3];
     if (temp_v1 > 0) {
         return;
     }
     temp_v0 = &D_800A636C[temp_v1];
     descriptor.field00 = 0xF;
-    descriptor.owner = arg0;
-    descriptor.field08 = temp_v0->rate;
-    descriptor.field0C = temp_v0->randomRate;
+    descriptor.owner = zone;
+    descriptor.rate = temp_v0->rate;
+    descriptor.randomRate = temp_v0->randomRate;
     descriptor.field24 = 0;
     descriptor.field25 = -1;
     descriptor.field26 = 2;
@@ -741,7 +741,7 @@ typedef struct Game1865D0Copy12 {
 
 typedef struct Game1865D0Arg {
     u8 pad0;
-    u8 value1;
+    u8 group;
     u8 pad2[0xA];
     u8 valueC;
     u8 padD[0x73];
@@ -759,7 +759,7 @@ typedef struct {
 
 void *func_10022EC0(void *, const void *, u32);
 
-void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 arg2, s32 arg3) {
+void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 scale, s32 arg3) {
     /* The base and range members of Game1865D0Arg. The code keeps their address in a register, so it reads them here. */
     typedef struct { s16 base; s16 range; } Game1865D0DurationRange;
     Game1865D0Spawn spawn;
@@ -768,26 +768,26 @@ void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 arg2, s32 ar
 
     spawn.zero = 0.0f;
     spawn.input = *arg1;
-    spawn.scale = arg2;
+    spawn.scale = scale;
     spawn.copied = arg0->copied;
     result = func_15149130((s16)((func_150ADA20() % (u32)(range->range + 1)) + range->base), -1, 0x3F, -1, 1, 0, 0x3C,
-                          arg0->valueC, arg0->value1);
+                          arg0->valueC, arg0->group);
     if (result != 0) {
         func_10022EC0(result + 1, &spawn, 0x3C);
     }
 }
 typedef struct Game1865D0AB88Descriptor {
-    s32 field00, field04;
-    s16 field08, field0A;
-    s32 field0C, field10;
-    u8 field14, field15, field16, field17;
-    u8 field18, field19, field1A, field1B, field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, scaleY, scaleX;
+    s32 geometrySet, geometryClear;
+    s16 modes, timer;
+    s32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     Vec3f position;
-    f32 x3C, y40, z44, x48, y4C, z50, field54;
-    s32 flags, field5C;
-    s8 field60, field61, field62, field63, field64, field65;
+    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
+    s32 flags, visibility;
+    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
     u8 pad66[10];
 } Game1865D0AB88Descriptor;
 
@@ -822,50 +822,50 @@ void func_1515AB88(TimedEffect *arg0) {
         motion.speed = state->speed;
         motion.damping = state->damping;
         motion.limit = state->limit;
-        packet.field1D = 0x2F;
-        packet.field08 = 0x4403;
-        packet.field00 = 0x200005;
-        packet.field04 = 0x9F0600;
-        packet.field0A = 0x12C;
-        packet.field0C = 0;
-        packet.field10 = 0;
-        packet.field18 = 0xFF;
-        packet.field19 = 0xFF;
-        packet.field1A = 0xFF;
-        packet.field17 = 0xFF;
-        packet.field14 = state->color[0];
-        packet.field15 = state->color[1];
-        packet.field16 = state->color[2];
-        packet.field1C = 0xFF;
+        packet.texture = 0x2F;
+        packet.modes = 0x4403;
+        packet.geometrySet = 0x200005;
+        packet.geometryClear = 0x9F0600;
+        packet.timer = 0x12C;
+        packet.frame = 0;
+        packet.frameSpeed = 0;
+        packet.red2 = 0xFF;
+        packet.green2 = 0xFF;
+        packet.blue2 = 0xFF;
+        packet.colorAlpha = 0xFF;
+        packet.red = state->color[0];
+        packet.green = state->color[1];
+        packet.blue = state->color[2];
+        packet.intensity = 0xFF;
         packet.position = state->position;
-        packet.x48 = 0.0f;
-        packet.y4C = 0.0f;
-        packet.z50 = 0.0f;
-        packet.field1E = 1;
-        packet.field20 = 0xFF;
+        packet.velocityX = 0.0f;
+        packet.velocityY = 0.0f;
+        packet.velocityZ = 0.0f;
+        packet.fadeTime = 1;
+        packet.fadeRate = 0xFF;
         packet.field22 = 1;
         packet.field24 = 1.0f;
         packet.field60 = 6;
         packet.field61 = 9;
-        packet.field62 = 4;
-        packet.field63 = -1;
-        packet.field64 = -1;
-        packet.field65 = 0;
-        packet.x3C = 0.0f;
-        packet.y40 = 0.0f;
-        packet.z44 = 0.0f;
+        packet.updateCallback = 4;
+        packet.expiredCallback = -1;
+        packet.drawCallback = -1;
+        packet.callbackSet = 0;
+        packet.offsetX = 0.0f;
+        packet.offsetY = 0.0f;
+        packet.offsetZ = 0.0f;
         do {
             motion.step0 = func_150ADA20() % 5U + 4;
             motion.step1 = func_150ADA20() % 5U + 4;
-            motion.size = packet.scaleY = packet.scaleX = func_150ADA68() * state->sizeRange + state->sizeBase;
+            motion.size = packet.halfWidth = packet.halfHeight = func_150ADA68() * state->sizeRange + state->sizeBase;
             motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
             motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
             motion.step2 = func_150ADA20() % 5U + 4;
             motion.step3 = func_150ADA20() % 5U + 4;
             motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
             motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-            packet.field54 = func_150ADA68() * state->rotationRange + state->rotationBase;
-            packet.field1B = func_150ADA20() % (u32)(state->alphaRange + 1) + state->alphaBase;
+            packet.gravity = func_150ADA68() * state->rotationRange + state->rotationBase;
+            packet.alpha = func_150ADA20() % (u32)(state->alphaRange + 1) + state->alphaBase;
             if (func_150ADA20() & 1) {
                 first = 0x40;
             } else {

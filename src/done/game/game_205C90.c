@@ -50,7 +50,7 @@ s32 func_1517EF00(s32);
 void *func_10022EC0(void *, const void *, u32);
 void func_1501C010(u8, u8);
 
-void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 group) {
     u8 i;
     u8 *result;
 
@@ -74,7 +74,7 @@ void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 arg3) {
             }
         }
     }
-    result = func_15167A68(0x3F, arg3, arg1 + 0x18, 1, arg2, 1);
+    result = func_15167A68(0x3F, group, arg1 + 0x18, 1, arg2, 1);
     if (result == 0) {
         return 0;
     }
@@ -93,7 +93,7 @@ void func_151D8A24(Game205C90Effect *arg0) {
     s32 sp24;
     u8 sp23;
     u8 i;
-    s8 temp_v0;
+    s8 updateCallback;
 
     sp23 = 0;
     if (arg0->flags & 1) {
@@ -102,9 +102,9 @@ void func_151D8A24(Game205C90Effect *arg0) {
             sp23 = 1;
         }
     }
-    temp_v0 = arg0->updateCallback;
-    if (temp_v0 != -1) {
-        D_8008FCC0[temp_v0](arg0);
+    updateCallback = arg0->updateCallback;
+    if (updateCallback != -1) {
+        D_8008FCC0[updateCallback](arg0);
     }
     if (arg0->unk_16 != arg0->unk_12) {
         for (i = 0; i < 4; i++) {

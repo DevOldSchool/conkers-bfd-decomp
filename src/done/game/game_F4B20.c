@@ -12,8 +12,8 @@
 
 s32 func_150C7670(void *arg0) {
     {
-        f32 value = (f32)(*(LightEffect **)((ModelEffect *)arg0 + 1))->light->range;
-        ((ModelEffect *)arg0)->alpha = (u32)(value * 2.2970002f);
+        f32 range = (f32)(*(LightEffect **)((ModelEffect *)arg0 + 1))->light->range;
+        ((ModelEffect *)arg0)->alpha = (u32)(range * 2.2970002f);
     }
     return 1;
 }

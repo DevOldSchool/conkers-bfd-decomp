@@ -8,7 +8,7 @@
 
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void func_15005B70(s32 arg0) {
+void level_w1_barn_inside_camera_init(s32 arg0) {
     s32 var_s0;
 
     func_1509BFB0(0, 0x4014, 0);

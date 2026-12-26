@@ -53,7 +53,7 @@ typedef struct {
     Vec3fAEB40 start;
     Vec3fAEB40 end;
     s16 surface[9];
-    u16 field_56;
+    u16 joint;
     u8 field_58;
     u8 type;
     u8 field_5A;
@@ -165,7 +165,7 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
                 arg7->actor = actor;
                 best = i + 1;
                 arg7->field_58 = sp10C;
-                arg7->field_56 = sp108;
+                arg7->joint = sp108;
                 arg7->hit = hit;
                 arg7->normal = normal;
                 arg7->field_5A = sp90;
@@ -308,7 +308,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
             func_150D728C(arg1->surface, &arg1->hit, &arg1->end.x, 0xFF, 1);
             break;
         case 5:
-            if (D_800BE9F0 == 0xE) {
+            if (D_800BE9F0 == LEVEL_W2_TANK_FACTORY) {
                 u8 result[12];
                 Vec3f near;
                 Vec3f farPoint;
@@ -350,7 +350,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
     }
     far = 0;
     sound = D_80099AC4[arg2];
-    if (arg2 == 7 && D_800BE9F0 == 0x2B) {
+    if (arg2 == 7 && D_800BE9F0 == LEVEL_WMP_BEACH) {
         sound = 0x27;
     }
     func_15145974(&arg1->end, &yaw, &pitch);
@@ -416,7 +416,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
             spawn.roll = 0.0f;
             spawn.xz_scale = actor->xz_scale;
             spawn.y_scale = actor->y_scale;
-            func_150335C8(&spawn, actor, effect2, arg1->field_56, 1, 0);
+            func_150335C8(&spawn, actor, effect2, arg1->joint, 1, 0);
             if (arg1->field_58 == 10) {
                 sound = 0x20;
             }
@@ -512,7 +512,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
 }
 s32 func_150825C0(s32, s32);
 
-void func_1508295C(s32 arg0, s32 arg1, s32 arg2) {
+void func_1508295C(s32 level, s32 arg1, s32 arg2) {
     s32 current;
     s32 end;
     s32 start;
@@ -538,19 +538,19 @@ void func_150829D8(struct127 *arg0) {
     arg0->unkF8 |= 4;
     if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
         switch (D_800BE9F0) {
-            case 0:
-            case 10:
-            case 14:
-            case 18:
-            case 19:
-            case 25:
-            case 27:
-            case 44:
-            case 60:
-            case 61:
-            case 66:
-            case 67:
-            case 68:
+            case LEVEL_W1_BULL_PADDOCK:
+            case LEVEL_W2_BOILERROOM:
+            case LEVEL_W2_TANK_FACTORY:
+            case LEVEL_W1_INSIDE_SAFE:
+            case LEVEL_W2_HARBOUR:
+            case LEVEL_W1_VOLCANO_INSIDE:
+            case LEVEL_W2_LIFTTUNNEL:
+            case LEVEL_W1_POO_CABIN:
+            case LEVEL_W3_HAUNTED_HOUSE:
+            case LEVEL_W3_HAUNTED_OUTHOUSE:
+            case LEVEL_W1_BRONTO_THROAT:
+            case LEVEL_W1_RAPTOR_NEST:
+            case LEVEL_W1_RAPTOR_NEST_FLOODED:
                 break;
             default:
                 arg0->unkF8 |= 2;
@@ -559,11 +559,11 @@ void func_150829D8(struct127 *arg0) {
     }
 }
 void func_1505F188(struct127 *);
-void func_15084488(u8 *, s32, s32);
+void actor_load_representation_resources(u8 *, s32, s32);
 void *func_10003C40(s32, s32, s32, s32);
 void func_1506160C(struct127 *, u8, u8, u8, u8);
 s32 func_151E5F64(s32);
-void func_150839B8(struct127 *, s32, SpawnRecord *);
+void actor_apply_character_defaults(struct127 *, s32, SpawnRecord *);
 void func_150837D4(s32, s32, s32);
 s32 func_150838EC(struct127 *, s32, s32, f32);
 s32 func_1503DA9C(struct127 *, s32, s32, s32);
@@ -577,7 +577,7 @@ s32 func_1514D15C(struct127 *);
 void func_15084C30(struct127 *);
 u8 *func_1505ED34(void);
 
-s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 model;
     s32 index;
     struct127 *actor;
@@ -591,7 +591,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (D_800D210C[arg1] & ~0x80) {
         return 0;
     }
-    model = arg0->kind;
+    model = spawnRecord->kind;
     if (arg4 != 0) {
         actor = &D_800CC2D0[arg4 - 1];
         func_1505F188(actor);
@@ -606,7 +606,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         return 0;
     }
     if (arg1 != -1) {
-        if (arg0->spawnFlags & 0x21) {
+        if (spawnRecord->spawnFlags & 0x21) {
             D_800D210C[arg1] = index + 1;
         } else {
             D_800D210C[arg1] = index + 0x81;
@@ -618,23 +618,23 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             actor->playerIndex = 0xFF;
         }
     }
-    actor->spawnRecord = arg0;
-    func_15084488((u8 *)arg0, actor->spawnIndex, arg3);
+    actor->spawnRecord = spawnRecord;
+    actor_load_representation_resources((u8 *)spawnRecord, actor->spawnIndex, arg3);
     if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
         actor->extension = (struct126 *)func_10003C40(0x1C0, 1, 0, 0);
         func_100226F0(actor->extension, 0x1C0);
         ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
     }
-    actor->unique_id = arg0->id;
+    actor->unique_id = spawnRecord->id;
     actor->unk1D0 = 2;
-    actor->xz_scale = arg0->xzScale;
-    actor->y_scale = arg0->yScale;
-    actor->targetXzScale = arg0->xzScale;
-    actor->targetYScale = arg0->yScale;
-    actor->interaction_state = arg0->interactionState;
-    actor->x_position = arg0->x;
-    actor->y_position = arg0->y;
-    actor->z_position = arg0->z;
+    actor->xz_scale = spawnRecord->xzScale;
+    actor->y_scale = spawnRecord->yScale;
+    actor->targetXzScale = spawnRecord->xzScale;
+    actor->targetYScale = spawnRecord->yScale;
+    actor->interaction_state = spawnRecord->interactionState;
+    actor->x_position = spawnRecord->x;
+    actor->y_position = spawnRecord->y;
+    actor->z_position = spawnRecord->z;
     actor->unk212[0] = 0xFF;
     actor->pathNode = 0xFF;
     actor->previousPathNode = 0xFF;
@@ -645,10 +645,10 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     actor->fallStartY = actor->y_position;
     actor->old_z_position = actor->z_position;
     // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. game_215960.c
-    if ((arg0->spawnFlags & 6) || (arg0->spawnFlags & 4) || (arg0->spawnFlags & 2)) {
+    if ((spawnRecord->spawnFlags & 6) || (spawnRecord->spawnFlags & 4) || (spawnRecord->spawnFlags & 2)) {
         func_1506160C(actor, 4, 0, 0, 0);
     }
-    actor->scriptKey = arg0->scriptKey;
+    actor->scriptKey = spawnRecord->scriptKey;
     if ((arg1 < D_8008FD8C) && (D_8008FE44[arg1] == -2)) {
         actor->extension->computerControlled = 1;
         actor->scriptKey = 1;
@@ -662,19 +662,19 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
             ((GameAEB40NestedState *)actor->extension)->unk_1B0 = -1;
         }
-        actor->health = arg0->healthAndFlags & 0xF;
-        actor->moveTurnStep = arg0->moveTurnStep;
+        actor->health = spawnRecord->healthAndFlags & 0xF;
+        actor->moveTurnStep = spawnRecord->moveTurnStep;
         actor->faceTurnStep = actor->moveTurnStep;
         actor->unk221 = 1;
-        actor->defaultNearRange = arg0->defaultNearRange;
-        actor->sightRange = arg0->sightRange;
-        actor->moveAngle = arg0->heading << 8;
+        actor->defaultNearRange = spawnRecord->defaultNearRange;
+        actor->sightRange = spawnRecord->sightRange;
+        actor->moveAngle = spawnRecord->heading << 8;
         actor->facingAngle = actor->moveAngle;
         actor->targetAngle = actor->moveAngle;
         actor->yaw = (f32)(actor->moveAngle + 0x4000) * 0.005493164f;
         actor->unk140 = arg2;
         actor->gravity = 6.0f;
-        actor->unkF8 = arg0->flags;
+        actor->unkF8 = spawnRecord->flags;
         if (actor->unkF8 & 0x200000) {
             actor->unk224 = actor->y_position;
         }
@@ -684,8 +684,8 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (actor->unkF8 & 0x800000) {
             D_800C67F0 = 1;
         }
-        actor->zoneSetId = arg0->zoneSetId;
-        actor->unk_66 = arg0->drawFlags;
+        actor->zoneSetId = spawnRecord->zoneSetId;
+        actor->unk_66 = spawnRecord->drawFlags;
         actor->ambientColor[0] = 0x78;
         actor->ambientColor[1] = 0x78;
         actor->ambientColor[2] = 0x78;
@@ -697,10 +697,10 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         actor->acceleration = 0x64;
         actor->deceleration = 0x64;
         actor->motionFlags |= 2;
-        func_150839B8(actor, model, arg0);
-        low = arg0->unk_13 & 0x7F;
-        actor->unk92 = ((arg0->unk_13 & 0x80) << 8) | low;
-        actor->unk90 = arg0->unk_14;
+        actor_apply_character_defaults(actor, model, spawnRecord);
+        low = spawnRecord->unk_13 & 0x7F;
+        actor->unk92 = ((spawnRecord->unk_13 & 0x80) << 8) | low;
+        actor->unk90 = spawnRecord->unk_14;
         func_150837D4(index, model, 1);
     }
     if (model != 0xFF) {
@@ -711,8 +711,8 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     if (actor->unkF8 & 0x4000) {
         func_1503DA9C(actor, actor->id, 0, 0);
     }
-    if (arg0->attachmentSet) {
-        func_15083568((s32)actor, arg0->attachmentSet, 1.0f, 0);
+    if (spawnRecord->attachmentSet) {
+        func_15083568((s32)actor, spawnRecord->attachmentSet, 1.0f, 0);
     }
     if (actor->playerIndex != 0xFF) {
         actor->health = func_150859AC(actor->playerIndex, 4);
@@ -737,7 +737,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             actor->textureIndex[0] = variant + 0x10;
         }
     }
-    if ((D_80038080 == 0) && (D_800BE9F0 != 0x1D) && (arg0->keepModels == 0xFF)) {
+    if ((D_80038080 == 0) && (D_800BE9F0 != LEVEL_FRONTEND) && (spawnRecord->keepModels == 0xFF)) {
         count = actor->representationCount;
         if (count == 0) {
             count = 1;
@@ -746,7 +746,7 @@ s32 func_15082A44(SpawnRecord *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             D_800D2040[actor->representationModels[i]] = 0xFF;
         }
     }
-    if (D_800BE9F0 == 0x1D) {
+    if (D_800BE9F0 == LEVEL_FRONTEND) {
         actor->unk_66 &= 0xFFDF;
     }
     func_1514D15C(actor);
@@ -775,16 +775,16 @@ void *func_1515D480(s32);                              /* extern */
 void func_150832AC(struct127 *arg0) {
     SpawnRecord *obj;
     s32 i;
-    u8 temp;
+    u8 maxLights;
     s32 mode;
 
     obj = arg0->spawnRecord;
     if (obj != NULL) {
-        temp = obj->maxLights;
-        if (temp == 0) {
+        maxLights = obj->maxLights;
+        if (maxLights == 0) {
             mode = (arg0->playerIndex == 0) ? 5 : 3;
         } else {
-            mode = temp;
+            mode = maxLights;
         }
         for (i = 0; i <= D_80082FA0; i++) {
             arg0->viewLights[i] = func_1515D480(mode);
@@ -885,7 +885,7 @@ extern GameAEB40EntryList D_80086CC4[];
 s32 func_15083AC8(s32, s32, s32, s32, s32, s32, s32, s32, f32);
 s32 func_15030AF4(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8 *, s32, s32, s32);
 
-s32 func_15083568(s32 arg0, s32 arg1, f32 arg2, s32 arg3) {
+s32 func_15083568(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
     u8 *entry;
     s32 index;
     s32 result;
@@ -898,7 +898,7 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 arg2, s32 arg3) {
         entry = entries + index * 0x10;
         if (entry[3] == 0) {
             result = func_15083AC8(arg0, entry[1], entry[0], 0,
-                                    entry[2], entry[4], entry[5], entry[6], arg2);
+                                    entry[2], entry[4], entry[5], entry[6], animationSpeed);
         } else {
             s32 special;
 
@@ -908,7 +908,7 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 arg2, s32 arg3) {
                 special = -1;
             }
             result = func_15030AF4(arg0, entry[0], entry[1], entry[7],
-                                   entry[4], entry[5], arg3, arg1 + 1,
+                                   entry[4], entry[5], lifetime, arg1 + 1,
                                    entry[2], entry + 8, special,
                                    entry[0xE], entry[0xF]);
         }
@@ -947,7 +947,7 @@ void func_150836CC(struct127 *arg0, s32 arg1) {
     }
 }
 s32 func_1502B020(s32, s32, ...);
-s32 func_15084D00(void *);
+s32 actor_get_animation_model_representative(void *);
 
 /* Semantic role: actor_assign_model.
  * Writes the mutable model byte at +4, handles model 0xFF, applies related
@@ -978,7 +978,7 @@ void func_150837D4(s32 arg0, s32 arg1, s32 arg2) {
         p = D_800D1C90[arg1];
         state->unk5 = p->unk_12;
     }
-    state->animationModel = func_15084D00(state);
+    state->animationModel = actor_get_animation_model_representative(state);
     if (D_800C5A90[state->animationModel] != 0) {
         state->unk_58 = (u8 *)func_1502B020(0, 2, 2, state->animationModel);
     }
@@ -989,7 +989,7 @@ void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
 
 /* arg1 is a word that func_1505E650's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): func_15083AC8 passes it
  * unnarrowed (0x15083D60 lw $a1,0x54($sp)). arg3 is the f32 scale func_1505E650 takes. */
-s32 func_150838EC(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3) {
+s32 func_150838EC(struct127 *arg0, s32 arg1, s32 arg2, f32 animationSpeed) {
     u8 index;
 
     index = arg0->id;
@@ -1004,14 +1004,14 @@ s32 func_150838EC(struct127 *arg0, s32 arg1, s32 arg2, f32 arg3) {
         return 1;
     }
     func_100226F0(arg0->animation, 0x40);
-    func_1505E650(arg0, arg1, arg3, 0.0f, 0.0f, 0.0f, arg2);
+    func_1505E650(arg0, arg1, animationSpeed, 0.0f, 0.0f, 0.0f, arg2);
     return 0;
 }
 
 /* Semantic role: actor_apply_character_defaults (shared, not character-specific).
  * See docs/evidence/assets/naming/character_semantic_naming.md; keep the linked symbol stable.
  */
-void func_150839B8(struct127 *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
+void actor_apply_character_defaults(struct127 *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
     u16 spawnOverride;
     s32 value;
     ModelDescriptor *defaults;
@@ -1029,7 +1029,7 @@ void func_150839B8(struct127 *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
             } else {
                 actor->drawDistance = spawnOverride;
             }
-            if (D_800BE9F0 == 0x1D) {
+            if (D_800BE9F0 == LEVEL_FRONTEND) {
                 actor->drawDistance = 0x3E8;
             }
         } else {
@@ -1059,8 +1059,8 @@ u8 *func_1505ED34(void);
 void func_150615DC(void *);
 void func_150837D4(s32, s32, s32);
 
-s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
-    s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 arg8) {
+s32 func_15083AC8(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
+    s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 animationSpeed) {
     struct127 *parent;
     struct127 *actor;
     s32 mode;
@@ -1068,8 +1068,8 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     u32 restore;
 
     parent = (struct127 *)arg0;
-    func_1503D774(arg2, 0);
-    func_1503D660(arg2, 0);
+    func_1503D774(modelIndex, 0);
+    func_1503D660(modelIndex, 0);
     actor = (struct127 *)func_1505ED34();
     actor->unique_id = 0xFF - (actor - D_800CC2D0);
     actor->unkAB = arg3;
@@ -1079,9 +1079,9 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     actor->health = 1;
     actor->immune = 0xFF;
     actor->parentIndexPlusOne = (parent - D_800CC2D0) + 1;
-    actor->parentJoint = arg1;
+    actor->parentJoint = parentJoint;
     actor->unk123 = 1;
-    actor->id = arg2;
+    actor->id = modelIndex;
     actor->unk_66 = parent->unk_66;
     // RULE-EXCEPTION: same-value store, the reference stores the cleared flags twice (0x15083BA0 and 0x15083BA4 sb $t0,0x66($s2)); a single `&=` scores 933, the statement written twice 565
     actor->unk_66 = (actor->unk_66 &= ~0x10);
@@ -1104,10 +1104,10 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     }
     actor->unk101 = arg6;
     actor->unk_AC = arg5;
-    func_1503D774(arg2, 0);
+    func_1503D774(modelIndex, 0);
     if (arg5 & 1) {
         actor->unkF8 |= 0x4000;
-        actor->scaledRadius = actor->xz_scale * (f32)D_800D1C90[arg2]->radius;
+        actor->scaledRadius = actor->xz_scale * (f32)D_800D1C90[modelIndex]->radius;
     }
     mode = 0;
     if (arg5 & 2) {
@@ -1128,9 +1128,9 @@ s32 func_15083AC8(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     if (restore != 0) {
         D_800C3638 = 0;
     }
-    func_150839B8(actor, arg2, 0);
-    func_150837D4(actor - D_800CC2D0, arg2, 1);
-    func_150838EC(actor, arg7, mode, arg8);
+    actor_apply_character_defaults(actor, modelIndex, 0);
+    func_150837D4(actor - D_800CC2D0, modelIndex, 1);
+    func_150838EC(actor, arg7, mode, animationSpeed);
     if (restore != 0) {
         D_800C3638 = 1;
     }
@@ -1348,7 +1348,7 @@ s32 func_1503D774(s32, s32);
  * list. arg1 is unused here; arg2 is forwarded without assigning it a role.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-void func_15084488(u8 *spawnRecord, s32 arg1, s32 arg2) {
+void actor_load_representation_resources(u8 *spawnRecord, s32 arg1, s32 arg2) {
     s32 modelCount;
     s32 modelOffset;
     ModelDescriptor *defaults;

@@ -152,20 +152,20 @@ void func_150EB614(PlacedObject *arg0) {
 /* The constructor copies the full 0x7C-byte descriptor. */
 typedef struct Game1188E0Particle {
     f32 field0, field4, field8, fieldC;
-    Vec3f angles, scale, position, velocity, field40;
-    f32 field4C;
-    s32 field50;
-    s16 field54, field56;
-    u8 field58, pad59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63;
-    u8 field64, field65, field66, field67;
-    u8 field68, pad69, field6A, pad6B;
-    s32 field6C;
-    u8 field70, pad71;
-    s16 field72, field74;
+    Vec3f angles, scale, position, velocity, rotationSpeed;
+    f32 gravity;
+    s32 flags;
+    s16 timer, field56;
+    u8 callbackSet, pad59[3];
+    s32 visibility;
+    u8 alpha, updateCallback, updateCallback2, groundCallback;
+    u8 field64, wallCallback, expiredCallback, field67;
+    u8 matrixCallback, pad69, field6A, pad6B;
+    s32 actor;
+    u8 actorKey, pad71;
+    s16 fadeTime, fadeRate;
     u8 pad76[2];
-    s32 field78;
+    s32 soundHandle;
 } Game1188E0Particle;
 
 f32 func_150ADA68(void);
@@ -192,36 +192,36 @@ void func_150EB8C4(void) {
         packet.field0 = 9.0f;
         packet.field4 = 0.43500003f;
         packet.angles = D_800A5480;
-        packet.field40.y = 0.0f;
+        packet.rotationSpeed.y = 0.0f;
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
         packet.scale.z = 1.0f;
-        packet.field50 = 0x29E9;
-        packet.field58 = 0;
-        packet.field5C = 0;
-        packet.field60 = 255;
-        packet.field61 = 13;
-        packet.field62 = 0;
-        packet.field63 = 12;
+        packet.flags = 0x29E9;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.alpha = 255;
+        packet.updateCallback = 13;
+        packet.updateCallback2 = 0;
+        packet.groundCallback = 12;
         packet.field64 = 0;
-        packet.field65 = 0;
-        packet.field66 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
         packet.field67 = 0;
-        packet.field68 = 2;
+        packet.matrixCallback = 2;
         packet.field6A = 2;
-        packet.field6C = 0;
-        packet.field70 = 0;
-        packet.field72 = 25;
-        packet.field74 = 10;
-        packet.field78 = 0;
+        packet.actor = 0;
+        packet.actorKey = 0;
+        packet.fadeTime = 25;
+        packet.fadeRate = 10;
+        packet.soundHandle = 0;
         for (index = 0; index < 4; index++) {
             packet.position = D_800A14A8[index];
             func_15143794((s16)(func_150ADA20() % 26U + 45), (s16)((func_150ADA20() & 15) - 25),
                          func_150ADA68() * 30.0f + 15.0f, &packet.velocity);
-            packet.field40.x = func_150ADA68() * 15.108001f + -7.5540004f;
-            packet.field40.z = func_150ADA68() * 15.108001f + -7.5540004f;
-            packet.field4C = func_150ADA68() * 0.61700004f + -1.621f;
-            packet.field54 = func_150ADA20() % 51U + 50;
+            packet.rotationSpeed.x = func_150ADA68() * 15.108001f + -7.5540004f;
+            packet.rotationSpeed.z = func_150ADA68() * 15.108001f + -7.5540004f;
+            packet.gravity = func_150ADA68() * 0.61700004f + -1.621f;
+            packet.timer = func_150ADA20() % 51U + 50;
             packet.field56 = D_800A14D8[index];
             func_1513264C(&packet, 3, 255, 0, 0, 255, 1);
         }
@@ -229,18 +229,18 @@ void func_150EB8C4(void) {
 }
 
 typedef struct Game1188E0Event {
-    u8 type;
+    u8 flags;
     u8 pad1;
     s16 duration;
-    u8 field4;
-    u8 field5;
-    s8 field6;
+    u8 strength;
+    u8 viewMask;
+    s8 updateCallback;
     u8 pad7;
 } Game1188E0Event;
 
 void *func_151D8868(void *, s32, u8, s32);
 
-void func_150EBC80(void *arg0, u8 arg1, s32 arg2) {
+void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     Vec3f position;
     f32 random;
     f32 step;
@@ -253,22 +253,22 @@ void func_150EBC80(void *arg0, u8 arg1, s32 arg2) {
     position.z = ((s16 *)arg0)[2];
     step = ((s16 *)arg0)[4] * 0.5f;
     func_150E83AC(&position, (s16)((func_150ADA20() % 101U) + 0x12C),
-                  arg1, arg2);
-    event.type = 1;
+                  arg1, group);
+    event.flags = 1;
     event.duration = (func_150ADA20() % 21U) + 0xF;
-    event.field4 = 0;
-    event.field6 = -1;
-    event.field5 = 1;
-    func_151D8868(&event, 0, arg1, arg2);
-    func_15164F0C(0, 0, 0, arg1, arg2);
+    event.strength = 0;
+    event.updateCallback = -1;
+    event.viewMask = 1;
+    func_151D8868(&event, 0, arg1, group);
+    func_15164F0C(0, 0, 0, arg1, group);
     scale = 1.6409999f;
     index = 0;
     do {
-        func_151D3FF4(&position, arg1, arg2);
-        func_151D5514(&position, arg1, arg2);
+        func_151D3FF4(&position, arg1, group);
+        func_151D5514(&position, arg1, group);
         random = func_150ADA68();
         func_151541B8(&position, random * 4.0f + 12.0f, scale,
-                     (f32)((func_150ADA20() % 56U) + 0xC8), 0.0f, arg1, arg2);
+                     (f32)((func_150ADA20() % 56U) + 0xC8), 0.0f, arg1, group);
         index++;
         position.y += step;
     } while (index < 2);

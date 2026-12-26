@@ -4,10 +4,10 @@
 #include "types.h"
 #include "PR/os_message.h"
 
-/* Message-queue entry points in the main executable, not yet named. */
-s32 func_80023440(OSMesgQueue *, OSMesg *, s32);
-s32 func_80023580(OSMesgQueue *, OSMesg, s32);
-void func_80023790(OSMesgQueue *, OSMesg *, s32);
+/* Message-queue entry points in the main executable. */
+s32 osRecvMesg(OSMesgQueue *, OSMesg *, s32);
+s32 osSendMesg(OSMesgQueue *, OSMesg, s32);
+void osCreateMesgQueue(OSMesgQueue *, OSMesg *, s32);
 void func_800237C0(s32, OSMesgQueue *, OSMesg);
 
 #endif

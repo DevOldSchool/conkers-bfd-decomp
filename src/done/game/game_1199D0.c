@@ -48,18 +48,18 @@ void func_150EC520(TimedEffect *arg0) {
     }
 }
 typedef struct GameEC6B0Packet {
-    u32 field00, field04;
-    s16 field08, field0A;
-    u32 field0C, field10;
-    u8 field14, field15, field16, field17;
-    u8 field18, field19, field1A, field1B, field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, scaleX, scaleY;
+    u32 geometrySet, geometryClear;
+    s16 modes, timer;
+    u32 frame, frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    u8 red2, green2, blue2, alpha, intensity, texture;
+    s16 fadeTime, fadeRate, field22;
+    f32 field24, halfWidth, halfHeight;
     Vec3i position;
-    f32 field3C, field40, field44, field48, field4C, field50, speed;
+    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
     u32 flags;
     u8 pad5C[4];
-    s8 field60, field61, field62, field63, field64, field65;
+    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
     u8 pad66[0xA];
 } GameEC6B0Packet;
 typedef struct GameEC6B0Extension {
@@ -80,52 +80,52 @@ void func_150EC6B0(TimedEffect *arg0) {
     if (state->counter > 1.0f) {
         GameEC6B0Extension extension;
         extension.z = 0.97047f;
-        packet.field1D = 0x6C;
-        packet.field08 = 0x5103;
-        packet.field00 = 0x200005;
-        packet.field1E = 0x46;
-        packet.field20 = 3;
+        packet.texture = 0x6C;
+        packet.modes = 0x5103;
+        packet.geometrySet = 0x200005;
+        packet.fadeTime = 0x46;
+        packet.fadeRate = 3;
         packet.flags = 0x80DE07;
         packet.field60 = 8;
         packet.field61 = 6;
         extension.field0 = 0;
         extension.field1 = 0;
-        packet.field04 = 0;
-        packet.field0C = 0;
-        packet.field10 = 0;
-        packet.field62 = 0x16;
-        packet.field63 = -1;
-        packet.field64 = -1;
-        packet.field65 = 0;
+        packet.geometryClear = 0;
+        packet.frame = 0;
+        packet.frameSpeed = 0;
+        packet.updateCallback = 0x16;
+        packet.expiredCallback = -1;
+        packet.drawCallback = -1;
+        packet.callbackSet = 0;
         packet.field22 = 0x46;
-        packet.field14 = 0x47;
-        packet.field15 = 0xC2;
-        packet.field16 = 0;
-        packet.field17 = 0xFF;
-        packet.field18 = 0xC0;
-        packet.field19 = 0x49;
-        packet.field1A = 0;
-        packet.field1C = 0xFF;
+        packet.red = 0x47;
+        packet.green = 0xC2;
+        packet.blue = 0;
+        packet.colorAlpha = 0xFF;
+        packet.red2 = 0xC0;
+        packet.green2 = 0x49;
+        packet.blue2 = 0;
+        packet.intensity = 0xFF;
         packet.field24 = 1.021029f;
         packet.position = state->position;
-        packet.field3C = 0.0f;
-        packet.field40 = 0.0f;
-        packet.field44 = 0.0f;
-        packet.field48 = 0.0f;
-        packet.field4C = 0.0f;
-        packet.field50 = 0.0f;
+        packet.offsetX = 0.0f;
+        packet.offsetY = 0.0f;
+        packet.offsetZ = 0.0f;
+        packet.velocityX = 0.0f;
+        packet.velocityY = 0.0f;
+        packet.velocityZ = 0.0f;
         do {
             SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;
             extension.field3 = func_150ADA20() % 5U + 4;
             extension.x = func_150ADA68() * 11.0f;
             extension.y = func_150ADA68() * 11.0f;
-            packet.speed = func_150ADA68() * 0.172f + 0.098000005f;
+            packet.gravity = func_150ADA68() * 0.172f + 0.098000005f;
             packet.flags &= ~0xC0;
             packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
-            packet.field1B = func_150ADA20() % 101U + 0x64;
-            packet.field0A = func_150ADA20() % 51U + 0x50;
-            packet.scaleX = packet.scaleY = func_150ADA68() * 80.0f + 92.0f;
+            packet.alpha = func_150ADA20() % 101U + 0x64;
+            packet.timer = func_150ADA20() % 51U + 0x50;
+            packet.halfWidth = packet.halfHeight = func_150ADA68() * 80.0f + 92.0f;
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 func_10022EC0(result + 1, &extension, 0x10);
@@ -147,20 +147,20 @@ typedef struct Game1199D0SpawnParams {
     u8 padA[2];
 } Game1199D0SpawnParams;
 
-void func_150ECA68(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3,
-                   u8 arg4, u8 arg5, s16 arg6, u8 arg7, s32 arg8) {
+void func_150ECA68(struct127 *actor, u8 arg1, u8 arg2, u8 arg3,
+                   u8 arg4, u8 arg5, s16 arg6, u8 arg7, s32 group) {
     Game1199D0SpawnParams params;
     TimedEffect *result;
 
-    params.actor = arg0;
-    params.field_4 = arg0->unique_id;
+    params.actor = actor;
+    params.field_4 = actor->unique_id;
     params.field_5 = arg1;
     params.field_6 = arg2;
     params.field_7 = arg3;
     params.field_8 = arg4;
     params.field_9 = arg5;
     result = (TimedEffect *)func_15149130((arg6 == -1) ? 0x12C : arg6, -1, 0x5D, -1,
-                           (arg6 == -1) ? 0 : 1, 0x45, 0xC, arg7, arg8);
+                           (arg6 == -1) ? 0 : 1, 0x45, 0xC, arg7, group);
     if (result != 0) {
         func_10022EC0(result + 1, &params, 0xC);
     }
@@ -199,9 +199,9 @@ void func_150ECB8C(Game1199D0State *arg0) {
 }
 void func_150ECA68(struct127 *, u8, u8, u8, u8, u8, s16, u8, s32);
 
-void func_150ECC00(void *arg0, u8 arg1, s32 arg2) {
-    func_151C9AC0(arg0, arg1, arg2);
-    func_150ECA68(arg0, 0, 0xFF, 0, 0xFF, 4, -1, arg1, arg2);
+void func_150ECC00(void *actor, u8 arg1, s32 group) {
+    func_151C9AC0(actor, arg1, group);
+    func_150ECA68(actor, 0, 0xFF, 0, 0xFF, 4, -1, arg1, group);
 }
 typedef struct Game1199D0Camera {
     u8 pad00[0x84];
@@ -232,7 +232,7 @@ f32 D_80088AE8 = 0.0f;
 f32 D_80088AEC = 0.0f;
 f32 D_80088AF0 = 0.0f;
 
-void func_150ECC70(Game1199D0Camera *arg0) {
+void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
     s32 value;
     s32 width;
     s32 height;

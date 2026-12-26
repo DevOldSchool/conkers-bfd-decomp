@@ -25,7 +25,7 @@ f32 D_800889B0[] = { 0.0f, 0.0f, 0.0f, 0.0f };
 s32 D_800889C0[] = { 0x4039, 0x403A, 0x403B, 0x403C };
 s32 D_800889D0[] = { 0x30E4, 0x30E5, 0x30E6, 0x30E7 };
 
-void func_150E1860(Game10ED10Actor *arg0) {
+void level_w2_outside_molehole_camera_update(Game10ED10Actor *arg0) {
     s32 index;
     s32 active;
 

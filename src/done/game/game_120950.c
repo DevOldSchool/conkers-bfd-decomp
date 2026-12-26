@@ -37,7 +37,7 @@ void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
-void func_150F34F4(struct127 *arg0) {
+void func_150F34F4(struct127 *owner) {
     u16 angle;
     f32 magnitude;
     struct127 *rider;
@@ -56,9 +56,9 @@ void func_150F34F4(struct127 *arg0) {
     f32 animSpeed;
 
     floor = 0.0f;
-    arg0->unkAB = 1;
-    arg0->unk80 = 1;
-    arg0->unk222 = 0;
+    owner->unkAB = 1;
+    owner->unk80 = 1;
+    owner->unk222 = 0;
     D_800CC288 = D_800BE710[0];
     D_800CC284 = D_800BE728[0];
     if ((D_80082FA0 >= D_800C3E78) && (D_800DDE3C[D_800C3E78] != 0) && (D_800DDDC8[D_800C3E78] > 0.75f) && (D_800E0B94 != 2)) {
@@ -67,65 +67,65 @@ void func_150F34F4(struct127 *arg0) {
         D_800CC284->button = 0;
         D_800CC288 = 0;
     }
-    arg0->unkF8 |= 0x40;
-    arg0->fallStartY = arg0->y_position;
-    if (arg0->unk103 != 0) {
-        arg0->unk103--;
+    owner->unkF8 |= 0x40;
+    owner->fallStartY = owner->y_position;
+    if (owner->unk103 != 0) {
+        owner->unk103--;
     }
-    if (arg0->stunned != 0) {
-        func_150585F0((u8 *) arg0, 0.25f);
-        func_15059140(arg0);
-        arg0->yaw = ((s16) arg0->facingAngle + 0x4000) * 0.005493164f;
-        if (arg0->carriedActor != 0) {
+    if (owner->stunned != 0) {
+        func_150585F0((u8 *) owner, 0.25f);
+        func_15059140(owner);
+        owner->yaw = ((s16) owner->facingAngle + 0x4000) * 0.005493164f;
+        if (owner->carriedActor != 0) {
             s32 slot;
 
-            slot = arg0->carriedActor - 100;
+            slot = owner->carriedActor - 100;
             rider = &D_800CC2D0[slot];
             rider->carrierActor = 0;
-            rider->xz_velocity = arg0->xz_velocity;
+            rider->xz_velocity = owner->xz_velocity;
             rider->scriptKey = 0x21;
             rider->scriptCommand = 0;
             rider->stunned = 0;
             rider->unkF8 &= ~0x400;
-            arg0->carriedActor = 0;
+            owner->carriedActor = 0;
         }
-    } else if (arg0->unk102 == 0) {
-        arg0->in_water = 0;
+    } else if (owner->unk102 == 0) {
+        owner->in_water = 0;
         angle = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0);
         magnitude = func_1505A5CC(D_800CC284);
         if (D_800CC284->button & 0x10) {
             magnitude = 0.0f;
         }
         angle += D_800CC280;
-        arg0->targetAngle = arg0->facingAngle;
+        owner->targetAngle = owner->facingAngle;
         if (magnitude > 1.0f) {
-            arg0->targetAngle = angle;
+            owner->targetAngle = angle;
         }
-        arg0->unk44 = magnitude * 0.35f;
-        arg0->scriptKey = 7;
-        arg0->scriptCommand = 0;
-        if ((D_800CC288 & 0xC000) || (arg0->heightAboveGround > 100.0f)) {
-            arg0->scriptKey = 8;
-            arg0->unk102 = 1;
+        owner->unk44 = magnitude * 0.35f;
+        owner->scriptKey = 7;
+        owner->scriptCommand = 0;
+        if ((D_800CC288 & 0xC000) || (owner->heightAboveGround > 100.0f)) {
+            owner->scriptKey = 8;
+            owner->unk102 = 1;
         }
-        func_15052590(arg0);
+        func_15052590(owner);
         if (D_800CC26D != 0) {
-            if (arg0->heightAboveGround > 30.0f) {
+            if (owner->heightAboveGround > 30.0f) {
                 D_800D1580 = 0xFF010074;
                 func_1506E8D8();
                 func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
-                arg0->carriedActor = D_800CC26D;
-                arg0->unk102 = 1;
+                owner->carriedActor = D_800CC26D;
+                owner->unk102 = 1;
             }
-            arg0->y_velocity = 23.0f;
+            owner->y_velocity = 23.0f;
         }
-        if (arg0->y_position < arg0->waterY) {
-            arg0->unk102 = 1;
-            arg0->unk86 = 1;
-            arg0->y_velocity = -6.0f;
+        if (owner->y_position < owner->waterY) {
+            owner->unk102 = 1;
+            owner->unk86 = 1;
+            owner->y_velocity = -6.0f;
         }
     } else {
-        speed = arg0->xz_velocity;
+        speed = owner->xz_velocity;
         if (speed > 60.0f) {
             speed = 60.0f;
         }
@@ -133,9 +133,9 @@ void func_150F34F4(struct127 *arg0) {
         if (D_800CC284->button & 0x10) {
             pitch = 0.0f;
         }
-        if (arg0->carriedActor != 0) {
+        if (owner->carriedActor != 0) {
             if (!(D_800CC284->button & 0x10)) {
-                arg0->y_position -= 16.0f * D_800D1550;
+                owner->y_position -= 16.0f * D_800D1550;
             }
         } else {
             best = 1000.0f;
@@ -143,7 +143,7 @@ void func_150F34F4(struct127 *arg0) {
                 if ((D_800CC2D0[i].interaction_state != 0) && (D_800CC2D0[i].health != 0) && (D_800CC2D0[i].heightAboveGround == 0.0f) && (D_800CC2D0[i].scriptKey != 0x21) && ((D_800CC2D0[i].id == 0x9C) || (D_800CC2D0[i].id == 0x9D))) {
                     dist = func_1505A6F8(D_800D154C, &D_800CC2D0[i]);
                     if (dist < best) {
-                        arg0->unk222 = i;
+                        owner->unk222 = i;
                         best = dist;
                     }
                 }
@@ -155,131 +155,131 @@ void func_150F34F4(struct127 *arg0) {
         if (pitch > 90.0f) {
             pitch = 90.0f;
         }
-        if (2100.0f < arg0->y_position) {
-            if (arg0->y_velocity > -30.0f) {
-                arg0->y_velocity -= 1.5f;
+        if (2100.0f < owner->y_position) {
+            if (owner->y_velocity > -30.0f) {
+                owner->y_velocity -= 1.5f;
             }
             pitch = 40.0f;
         }
         // RULE-EXCEPTION: reuse, limit holds the stick value before its fabsf clamp (reference 0x150F3AA8 cvt.s.w $f12 shares limit's $f12 at 0x150F3D14); a separate stick local scores 28
         limit = D_800CC284->stick_x;
-        arg0->roll += (limit - arg0->roll) * (0.2f * D_800D1550);
-        arg0->moveAngle -= (s16) (arg0->roll * D_800D1550 * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
-        arg0->unk7E = 0x19;
-        func_150599C8((u8 *) arg0, 8, arg0->moveAngle);
-        arg0->target_speed = 0.0f;
+        owner->roll += (limit - owner->roll) * (0.2f * D_800D1550);
+        owner->moveAngle -= (s16) (owner->roll * D_800D1550 * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
+        owner->unk7E = 0x19;
+        func_150599C8((u8 *) owner, 8, owner->moveAngle);
+        owner->target_speed = 0.0f;
         // RULE-EXCEPTION: reuse, speed carries the clamped forward speed and then the func_1505A3A8 move factor; a separate move local scores 2913 over the 10 alias baseline
         speed = 0.0f;
         accel = 1.3f;
-        if (arg0->y_position < arg0->waterY) {
-            if (arg0->unk86 == 0) {
-                arg0->unk86 = 1;
-                arg0->xz_velocity = 0.0f;
-                arg0->y_velocity = -6.0f;
+        if (owner->y_position < owner->waterY) {
+            if (owner->unk86 == 0) {
+                owner->unk86 = 1;
+                owner->xz_velocity = 0.0f;
+                owner->y_velocity = -6.0f;
             }
-        } else if (arg0->unk86 != 0) {
-            arg0->unk86 = 0;
-            arg0->y_velocity = 9.0f;
+        } else if (owner->unk86 != 0) {
+            owner->unk86 = 0;
+            owner->y_velocity = 9.0f;
         }
         buttons = D_800CC284->button;
         if (!(buttons & 0x10)) {
             if (buttons & 0x8000) {
-                arg0->target_speed = -22.0f;
+                owner->target_speed = -22.0f;
                 speed = 1.0f;
                 accel = 1.8f;
                 buttons = D_800CC284->button;
             }
             if (buttons & 0x4000) {
-                arg0->target_speed = 30.0f;
-                if (arg0->y_velocity < 0.0f) {
-                    arg0->target_speed -= arg0->y_velocity * 0.6f;
+                owner->target_speed = 30.0f;
+                if (owner->y_velocity < 0.0f) {
+                    owner->target_speed -= owner->y_velocity * 0.6f;
                 }
                 speed = 1.5f;
                 accel = 0.3f;
             }
         }
-        func_1505A3A8(arg0->target_speed, arg0, speed, accel, 1);
-        arg0->yaw = ((s16) arg0->facingAngle + 0x4000) * 0.005493164f;
-        arg0->gravity = pitch * 0.000125f * (200.0f - arg0->xz_velocity);
-        if (arg0->carriedActor == 0) {
-            if (arg0->y_velocity > 26.0f) {
-                arg0->y_velocity = 26.0f;
+        func_1505A3A8(owner->target_speed, owner, speed, accel, 1);
+        owner->yaw = ((s16) owner->facingAngle + 0x4000) * 0.005493164f;
+        owner->gravity = pitch * 0.000125f * (200.0f - owner->xz_velocity);
+        if (owner->carriedActor == 0) {
+            if (owner->y_velocity > 26.0f) {
+                owner->y_velocity = 26.0f;
             }
-            if (arg0->y_velocity < -34.0f) {
-                arg0->y_velocity = -34.0f;
+            if (owner->y_velocity < -34.0f) {
+                owner->y_velocity = -34.0f;
             }
         }
         limit = fabsf(pitch * 0.5f);
-        if (arg0->unk86 != 0) {
+        if (owner->unk86 != 0) {
             limit *= 0.4f;
-            arg0->gravity *= 0.6f;
+            owner->gravity *= 0.6f;
         }
-        if (arg0->gravity == 0.0f) {
-            if (fabsf(arg0->y_velocity) < 1.5f) {
-                arg0->y_velocity = 0.0f;
-            } else if (arg0->y_velocity > 0.0f) {
-                arg0->gravity = 1.6f;
+        if (owner->gravity == 0.0f) {
+            if (fabsf(owner->y_velocity) < 1.5f) {
+                owner->y_velocity = 0.0f;
+            } else if (owner->y_velocity > 0.0f) {
+                owner->gravity = 1.6f;
             } else {
-                arg0->gravity = -1.6f;
+                owner->gravity = -1.6f;
             }
-        } else if ((limit * 1.2f < arg0->y_velocity) && (arg0->gravity < 0.0f)) {
-            arg0->gravity = 0.0f;
-        } else if ((arg0->y_velocity < -limit * 1.5f) && (arg0->gravity > 0.0f)) {
-            arg0->gravity = 0.0f;
+        } else if ((limit * 1.2f < owner->y_velocity) && (owner->gravity < 0.0f)) {
+            owner->gravity = 0.0f;
+        } else if ((owner->y_velocity < -limit * 1.5f) && (owner->gravity > 0.0f)) {
+            owner->gravity = 0.0f;
         }
-        arg0->in_water = 0xA;
+        owner->in_water = 0xA;
         if (D_800CC284->button & 0x10) {
-            arg0->pitch += (D_800CC284->stick_y - arg0->pitch) * 0.2f;
-            arg0->y_velocity = 0.0f;
-            arg0->gravity = 0.0f;
+            owner->pitch += (D_800CC284->stick_y - owner->pitch) * 0.2f;
+            owner->y_velocity = 0.0f;
+            owner->gravity = 0.0f;
         } else {
-            arg0->pitch = (arg0->y_velocity - floor) * -2.0f;
-            if (arg0->pitch > 40.0f) {
-                arg0->pitch = 40.0f;
-            } else if (arg0->pitch < -55.0f) {
-                arg0->pitch = -55.0f;
+            owner->pitch = (owner->y_velocity - floor) * -2.0f;
+            if (owner->pitch > 40.0f) {
+                owner->pitch = 40.0f;
+            } else if (owner->pitch < -55.0f) {
+                owner->pitch = -55.0f;
             }
         }
         // RULE-EXCEPTION: reuse, speed saves y_velocity in its home (0x150F3EB4 swc1 $fv1,0x68($sp)); a separate local scores 106
-        speed = arg0->y_velocity;
+        speed = owner->y_velocity;
         D_800CBDD3 = 1;
-        func_15059140(arg0);
+        func_15059140(owner);
         D_800CBDD3 = 0;
-        if ((arg0->carriedActor != 0) && (arg0->heightAboveGround < 50.0f)) {
+        if ((owner->carriedActor != 0) && (owner->heightAboveGround < 50.0f)) {
             floor = 50.0f;
         }
         if (!(D_800CC284->button & 0x10)) {
-            if ((D_800CC26D != 0) && (arg0->carriedActor == 0)) {
+            if ((D_800CC26D != 0) && (owner->carriedActor == 0)) {
                 if (D_800CC2D0[D_800CC26D - 100].heightAboveGround == 0.0f) {
-                    arg0->y_position = D_800CC2D0[D_800CC26D - 100].y_position + 70.0f;
-                    arg0->y_velocity = 20.0f;
+                    owner->y_position = D_800CC2D0[D_800CC26D - 100].y_position + 70.0f;
+                    owner->y_velocity = 20.0f;
                     func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
-                    arg0->carriedActor = D_800CC26D;
+                    owner->carriedActor = D_800CC26D;
                     D_800D1580 = 0xFF010074;
                     func_1506E8D8();
                 }
             }
-            if (arg0->carriedActor != 0) {
-                if (arg0->unk25C & 2) {
+            if (owner->carriedActor != 0) {
+                if (owner->unk25C & 2) {
                     s32 slot;
 
-                    arg0->unk25C &= ~2;
-                    slot = arg0->carriedActor - 100;
+                    owner->unk25C &= ~2;
+                    slot = owner->carriedActor - 100;
                     rider = &D_800CC2D0[slot];
                     rider->carrierActor = 0;
-                    rider->xz_velocity = arg0->xz_velocity;
+                    rider->xz_velocity = owner->xz_velocity;
                     rider->scriptKey = 0x21;
                     rider->scriptCommand = 0;
                     rider->stunned = 0;
                     rider->unkF8 &= ~0x400;
-                    arg0->carriedActor = 0;
-                    arg0->y_velocity = 0.0f;
+                    owner->carriedActor = 0;
+                    owner->y_velocity = 0.0f;
                     D_800D1580 = 0x76;
                     func_1506E8D8();
                 }
-            } else if ((D_800CC288 & 0x2000) && (arg0->unk103 == 0)) {
+            } else if ((D_800CC288 & 0x2000) && (owner->unk103 == 0)) {
                 count = 0;
-                if (D_800BE9F0 == 0x3C) {
+                if (D_800BE9F0 == LEVEL_W3_HAUNTED_HOUSE) {
                     for (index = 0; index < 24; index++) {
                         if ((D_800CC5FC[index].interaction_state != 0) && (D_800CC5FC[index].id == 0x25)) {
                             count++;
@@ -287,71 +287,71 @@ void func_150F34F4(struct127 *arg0) {
                     }
                     if (count < 5) {
                         D_800D1580 = 6;
-                        arg0->unk103 = 4;
+                        owner->unk103 = 4;
                         func_15073FA0();
                     }
                 }
             }
         }
-        if (arg0->heightAboveGround <= floor) {
-            arg0->xz_velocity *= 0.6f;
-            if ((D_800CC284->button & 0x4000) || (arg0->unk86 != 0) || (arg0->carriedActor != 0)) {
-                if (arg0->carriedActor != 0) {
-                    if (arg0->y_velocity < -10.0f) {
+        if (owner->heightAboveGround <= floor) {
+            owner->xz_velocity *= 0.6f;
+            if ((D_800CC284->button & 0x4000) || (owner->unk86 != 0) || (owner->carriedActor != 0)) {
+                if (owner->carriedActor != 0) {
+                    if (owner->y_velocity < -10.0f) {
                         D_800D1580 = 0xFF0100A7;
                         func_1506E5FC();
                         D_800D1580 = 0xFF060372;
                         func_1506E8D8();
                     }
-                } else if (arg0->y_position < 0.0f) {
+                } else if (owner->y_position < 0.0f) {
                     D_800D1580 = 0xFF010072;
                     func_1506E8D8();
                 }
-                if (arg0->carriedActor == 0) {
-                    arg0->y_velocity = 20.0f;
-                } else if (arg0->unk86 == 0) {
-                    arg0->y_velocity = 38.0f;
+                if (owner->carriedActor == 0) {
+                    owner->y_velocity = 20.0f;
+                } else if (owner->unk86 == 0) {
+                    owner->y_velocity = 38.0f;
                 }
                 pitch = -80.0f;
             } else {
                 // RULE-EXCEPTION: multiply by -1.0f, the reference loads -1.0 (0x150F414C lui $at,0xBF80) and multiplies (0x150F4228 mul.s); -speed scores 1030
-                arg0->y_velocity = speed * -1.0f;
-                arg0->unk102 = 0;
-                arg0->heightAboveGround = 0.1f;
-                arg0->pitch = 0.0f;
+                owner->y_velocity = speed * -1.0f;
+                owner->unk102 = 0;
+                owner->heightAboveGround = 0.1f;
+                owner->pitch = 0.0f;
             }
         }
         if (!(D_800CC284->button & 0x10)) {
-            arg0->pitch += 20.0f;
+            owner->pitch += 20.0f;
         } else {
-            arg0->y_velocity = arg0->pitch * -0.35f;
+            owner->y_velocity = owner->pitch * -0.35f;
         }
-        if (arg0->unk86 != 0) {
-            arg0->unk83 = 0;
-            if ((fabsf(pitch) > 8.0f) || (arg0->target_speed > 7.0f)) {
+        if (owner->unk86 != 0) {
+            owner->unk83 = 0;
+            if ((fabsf(pitch) > 8.0f) || (owner->target_speed > 7.0f)) {
                 animSpeed = 1.0f;
             } else {
                 animSpeed = 0.5f;
             }
         } else {
-            animSpeed = func_150F34A0((s32) arg0, pitch);
+            animSpeed = func_150F34A0((s32) owner, pitch);
         }
         anim = 0xF;
-        if ((arg0->pitch > 40.0f) && (pitch > 20.0f)) {
+        if ((owner->pitch > 40.0f) && (pitch > 20.0f)) {
             anim = 0x11;
         }
-        if ((arg0->xz_velocity < 20.0f) && (arg0->target_speed <= 0.0f) && (pitch == 0.0f)) {
+        if ((owner->xz_velocity < 20.0f) && (owner->target_speed <= 0.0f) && (pitch == 0.0f)) {
             anim = 0x18;
         }
         // RULE-EXCEPTION: int zero, 0x150F4354 mtc1 $zero,$ft0 is scheduled ahead of the compare; 0.0f scores 240
-        if (arg0->xz_velocity < 0) {
+        if (owner->xz_velocity < 0) {
             anim = 0x1F;
         }
-        if (arg0->carriedActor != 0) {
+        if (owner->carriedActor != 0) {
             anim = 0x17;
             animSpeed += 0.2f;
         }
         // RULE-EXCEPTION: value-neutral mask, plain anim scores 240 (0x150F430C li $v0,15 keeps anim out of $a1); most units and the callee draft declare arg1 s32
-        func_1505E650(arg0, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
+        func_1505E650(owner, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
     }
 }

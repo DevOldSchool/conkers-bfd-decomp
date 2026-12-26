@@ -74,7 +74,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E900(s32 arg0, s32 arg1, GameCBDB0Query *arg2);
 s32 func_150A03B0(s32 arg0, s32 arg1, s32 *arg2);
-s32 func_1509F850(s32 arg0, s32 arg1, s32 *arg2);
+s32 task_command(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E640(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509F284(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509DDFC(s32 arg0, s32 arg1, struct215 *arg2);
@@ -148,7 +148,7 @@ s32 (*D_800884D4[15])(s32, s32, s32 *) = {
     func_15097A8C,
     (s32 (*)(s32, s32, s32 *))func_1509E900,
     func_150A03B0,
-    func_1509F850,
+    task_command,
     func_1509E640,
     func_1509F284,
     (s32 (*)(s32, s32, s32 *))func_1509DDFC,

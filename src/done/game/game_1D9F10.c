@@ -149,7 +149,7 @@ typedef struct Game1D9F10Line {
     Game1D9F10LineVertex *vertices;
     f32 field4C;
     u8 unk_50;
-    u8 unk_51;
+    u8 frame;
     s16 field52;
     u16 sound;
 } Game1D9F10Line;
@@ -174,7 +174,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     s32 count;
     s32 index;
 
-    line = func_15167A68(D_800BE9F0 == 0x2C ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
+    line = func_15167A68(D_800BE9F0 == LEVEL_W1_POO_CABIN ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
     if (line == NULL) {
         return NULL;
     }
@@ -199,7 +199,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     }
     line->step = (f32)(top - bottom) / (count - 1);
     line->vertices = func_10003C40(0xA00, 1, 2, 0);
-    if (D_800BE9F0 == 0xB) {
+    if (D_800BE9F0 == LEVEL_W1_COG_LAND) {
         line->texture = 0x37;
         shift = 4;
     } else {
@@ -208,7 +208,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     }
     r = 0xFF;
     g = 0xFF;
-    if (D_800BE9F0 == 0x39) {
+    if (D_800BE9F0 == LEVEL_W5_BANK_ENTRANCE) {
         r = 0x58;
         g = 0x4B;
         b = 0x2C;
@@ -315,8 +315,8 @@ void func_151AD174(void *arg0) {
         line->rider->nested->swingTimer = timer;
     }
     if (line->field4C != 0.0f) {
-        line->points[line->unk_51].velocity[0] -= line->field4C * func_150489B0(line->unk_50);
-        line->points[line->unk_51].velocity[2] += line->field4C * func_15048A40(line->unk_50);
+        line->points[line->frame].velocity[0] -= line->field4C * func_150489B0(line->unk_50);
+        line->points[line->frame].velocity[2] += line->field4C * func_15048A40(line->unk_50);
         line->field4C *= 0.9f;
     }
     for (i = 0; i < last + 1; i++) {
@@ -371,7 +371,7 @@ void func_151AD174(void *arg0) {
                 velocity[j] += pull[j] * 1.24;
             }
             position[j] += velocity[j];
-            if (D_800BE9F0 == 0x39 && position[0] > 1150.0f) {
+            if (D_800BE9F0 == LEVEL_W5_BANK_ENTRANCE && position[0] > 1150.0f) {
                 position[0] = 1150.0f;
             }
         }
@@ -518,29 +518,29 @@ s32 func_151ACB38(struct127 *, s8 *);
 void func_151AE0E4(void *, u8);
 void func_151AE264(void *);
 
-void func_151AE06C(Game1D9F10Actor *arg0, Game1D9F10Event *arg1) {
+void func_151AE06C(Game1D9F10Actor *rider, Game1D9F10Event *arg1) {
     s8 matched;
     u8 type;
     s32 active_type;
 
-    if (func_151ACB38((struct127 *)arg0, &matched) != 0) {
+    if (func_151ACB38((struct127 *)rider, &matched) != 0) {
         type = arg1->type;
-        active_type = arg0->nested->active_type;
+        active_type = rider->nested->active_type;
         if (active_type == 0) {
-            func_151AE0E4(arg0, type);
+            func_151AE0E4(rider, type);
             return;
         }
         if ((type - active_type) == 0) {
             return;
         }
-        func_151AE264(arg0);
-        func_151AE0E4(arg0, type);
+        func_151AE264(rider);
+        func_151AE0E4(rider, type);
     }
 }
 void *func_151AE590(u8);
 void func_151AE2BC(void *, void *, f32, f32, f32);
 
-void func_151AE0E4(void *arg0, u8 arg1) {
+void func_151AE0E4(void *rider, u8 arg1) {
     Game1D9F10Line *record;
     f32 point[3];
     f32 dist;
@@ -553,42 +553,42 @@ void func_151AE0E4(void *arg0, u8 arg1) {
         }
     }
     if (record->field52 != 0 ||
-        ((struct127 *)arg0)->health == 0 ||
-        ((struct127 *)arg0)->stunned != 0) {
+        ((struct127 *)rider)->health == 0 ||
+        ((struct127 *)rider)->stunned != 0) {
         return;
     }
-    func_151AE2BC(&((Game1D9F10Actor *)arg0)->nested->progress, record,
-                   ((struct127 *)arg0)->x_position,
-                   ((struct127 *)arg0)->y_position,
-                   ((struct127 *)arg0)->z_position);
+    func_151AE2BC(&((Game1D9F10Actor *)rider)->nested->progress, record,
+                   ((struct127 *)rider)->x_position,
+                   ((struct127 *)rider)->y_position,
+                   ((struct127 *)rider)->z_position);
     count = 140.0f / record->step;
-    index = (f32)(record->count - count - 1) * ((Game1D9F10Actor *)arg0)->nested->progress;
+    index = (f32)(record->count - count - 1) * ((Game1D9F10Actor *)rider)->nested->progress;
     point[0] = record->points[index].position[0];
     point[1] = record->points[index].position[1];
     point[2] = record->points[index].position[2];
-    dist = (point[0] - ((struct127 *)arg0)->x_position) * (point[0] - ((struct127 *)arg0)->x_position) +
-           (point[1] - ((struct127 *)arg0)->y_position) * (point[1] - ((struct127 *)arg0)->y_position) +
-           (point[2] - ((struct127 *)arg0)->z_position) * (point[2] - ((struct127 *)arg0)->z_position);
+    dist = (point[0] - ((struct127 *)rider)->x_position) * (point[0] - ((struct127 *)rider)->x_position) +
+           (point[1] - ((struct127 *)rider)->y_position) * (point[1] - ((struct127 *)rider)->y_position) +
+           (point[2] - ((struct127 *)rider)->z_position) * (point[2] - ((struct127 *)rider)->z_position);
     if (dist > 10000.0f) {
         return;
     }
-    ((Game1D9F10Actor *)arg0)->nested->active_type = arg1;
-    ((struct127 *)arg0)->disable_jump = 0x12;
-    ((Game1D9F10Actor *)arg0)->nested->model = record;
-    record->rider = arg0;
+    ((Game1D9F10Actor *)rider)->nested->active_type = arg1;
+    ((struct127 *)rider)->disable_jump = 0x12;
+    ((Game1D9F10Actor *)rider)->nested->model = record;
+    record->rider = rider;
 }
 
 void func_151AE264(void *arg0) {
     f32 temp_fv0;
-    Game1D9F10Line *temp_v0;
+    Game1D9F10Line *model;
 
-    temp_v0 = ((Game1D9F10Actor *)arg0)->nested->model;
+    model = ((Game1D9F10Actor *)arg0)->nested->model;
     temp_fv0 = ((struct127 *)arg0)->xz_velocity * 0.89f;
-    temp_v0->field4C = temp_fv0;
-    temp_v0->unk_50 = ((struct127 *)arg0)->moveAngle >> 8;
-    temp_v0->unk_51 = ((Game1D9F10Actor *)arg0)->nested->frame;
-    temp_v0->field52 = 0x14;
-    temp_v0->rider = 0;
+    model->field4C = temp_fv0;
+    model->unk_50 = ((struct127 *)arg0)->moveAngle >> 8;
+    model->frame = ((Game1D9F10Actor *)arg0)->nested->frame;
+    model->field52 = 0x14;
+    model->rider = 0;
     ((Game1D9F10Actor *)arg0)->nested->active_type = 0;
     ((Game1D9F10Actor *)arg0)->nested->model = 0;
 }

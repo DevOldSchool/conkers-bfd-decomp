@@ -45,7 +45,7 @@ typedef struct Game1FA770Packet {
     u8 padD[3];
 } Game1FA770Packet;
 
-s32 func_151CD2C0(void *arg0, u8 arg1, s32 arg2) {
+s32 func_151CD2C0(void *arg0, u8 arg1, s32 group) {
     s32 result;
     Game1FA770Packet packet;
 
@@ -53,7 +53,7 @@ s32 func_151CD2C0(void *arg0, u8 arg1, s32 arg2) {
     packet.field_4 = ((struct178 *)arg0)->unk_18.w;
     packet.field_8 = 0;
     packet.field_C = (s8) ((struct178 *)arg0)->unk_1C.w;
-    result = (s32)func_15149130(0x12C, -1, -1, -1, 0, 0x1E, 0x10, (s32) arg1, arg2);
+    result = (s32)func_15149130(0x12C, -1, -1, -1, 0, 0x1E, 0x10, (s32) arg1, group);
     if (result != 0) {
         func_10022EC0((void *)(result + 0x28), &packet, 0x10);
     }
@@ -79,12 +79,12 @@ typedef struct Game1FA770DispatchState {
     void *object;
     s32 id;
     void *handle;
-    u8 field_C;
+    u8 shade;
 } Game1FA770DispatchState;
 
 typedef struct Game1FA770DispatchOwner {
     u8 pad0;
-    u8 field_1;
+    u8 group;
     u8 pad2[0xA];
     u8 field_C;
     u8 padD[0x1B];
@@ -109,7 +109,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
         s32 id = state->id;
 
         if ((id == *arg1) && (state->handle == 0)) {
-            state->handle = (void *)func_151CD4C0(state->object, state->field_C, id, arg0->field_C, arg0->field_1);
+            state->handle = (void *)func_151CD4C0(state->object, state->shade, id, arg0->field_C, arg0->group);
             ((struct178 *)state->object)->disabled = 0;
         }
     } else if (event == 0x18) {
@@ -131,10 +131,10 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 typedef struct Game1CD4C0Spawn {
     Vec3f position;
     s16 duration;
-    s16 count;
-    s32 mode;
-    u8 layer;
-    u8 kind;
+    s16 flags;
+    s32 callbackSet;
+    u8 updateCallback3;
+    u8 capacity;
     u8 pad16[2];
     s32 zero;
 } Game1CD4C0Spawn;
@@ -151,20 +151,20 @@ typedef struct Game1CD4C0Element {
     Game1CD4C0Data *data;
 } Game1CD4C0Element;
 
-s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) {
+s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group) {
     Game1CD4C0Element *result;
     Game1CD4C0Spawn spawn;
     Game1CD4C0Data data;
     f32 vertical;
 
     vertical = arg0->vertical;
-    spawn.kind = 0x23;
+    spawn.capacity = 0x23;
     spawn.position.x = arg0->x;
     spawn.position.y = arg0->y + arg0->delta;
     spawn.position.z = arg0->z;
     spawn.duration = 0x12C;
-    spawn.count = 0x34;
-    spawn.mode = 0xB;
+    spawn.flags = 0x34;
+    spawn.callbackSet = 0xB;
     data.values[17] = arg0->y;
     data.values[0] = vertical * 0.125f;
     data.values[4] = 0.030000001f;
@@ -184,10 +184,10 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 arg1, s32 arg2, u8 arg3, s32 arg4) 
     data.values[14] = -16384.0f;
     data.values[15] = -16384.0f;
     data.values[8] = 0.0f;
-    data.shade = arg1;
+    data.shade = shade;
     spawn.zero = 0;
-    spawn.layer = 7;
-    result = func_15147A80(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, arg4);
+    spawn.updateCallback3 = 7;
+    result = func_15147A80(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, group);
     if (result != 0) {
         func_10022EC0(result->data, &data, 0x50);
     }
@@ -596,7 +596,7 @@ typedef struct {
     u8 unkC[0x10];
 } Game1FA770TrailPoint;
 
-void func_151CE51C(struct127 *arg0, struct178 *arg1) {
+void func_151CE51C(struct127 *actor, struct178 *arg1) {
     f32 position[3];
     f32 radius;
     f32 height;
@@ -604,7 +604,7 @@ void func_151CE51C(struct127 *arg0, struct178 *arg1) {
 
     obj = func_151CE634(arg1->unk_18.w);
     if (obj != 0) {
-        func_1515C1A0(arg0, position, &radius, &height);
+        func_1515C1A0(actor, position, &radius, &height);
         if (obj->flags & 8) {
             f32 bottom;
             f32 level;
@@ -624,7 +624,7 @@ void func_151CE51C(struct127 *arg0, struct178 *arg1) {
                 return;
             }
             if (bottom <= level) {
-                func_1505D024(arg0, 0x60019, 0, -1);
+                func_1505D024(actor, 0x60019, 0, -1);
             }
         } else {
             f32 top;
@@ -640,7 +640,7 @@ void func_151CE51C(struct127 *arg0, struct178 *arg1) {
                 return;
             }
             if (level <= top) {
-                func_1505D024(arg0, 0x60019, 0, -1);
+                func_1505D024(actor, 0x60019, 0, -1);
             }
         }
     }

@@ -48,8 +48,8 @@ void func_1500E5C0(void) {
     D_800BE4F0 = 0;
     D_80088B40 = 0;
 }
-void func_1500E70C(s32 arg0) {
-    if (arg0 == 0x2B) {
+void func_1500E70C(s32 level) {
+    if (level == LEVEL_WMP_BEACH) {
         func_15011C70();
     }
 }
@@ -110,7 +110,7 @@ void func_1500E738(void) {
 void func_15008E00(void);
 void func_15008E10(s32);
 
-void func_1500E890(void) {
+void level_w1_training_init(void) {
     func_15008E00();
     func_15008E10(0);
     func_15008E10(1);
@@ -130,7 +130,7 @@ void func_15189900(void *, u8);
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
-void func_1500E8C0(void) {
+void level_the_windmill_init(void) {
     func_15195AA8(D_800B0E00[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
     func_15195AA8(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
     // RULE-EXCEPTION: block, descriptor is block-scoped after the two func_15195AA8 calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
@@ -163,12 +163,12 @@ void func_1500E8C0(void) {
         descriptor.depth = 900.0f - descriptor.z;
         func_15189900(&descriptor, 1);
     }
-    func_1000FA64(0x61F, (D_800BE9F0 == 6) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, (D_800BE9F0 == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
 }
 /* Call context: func_15195AA8: unique active project prototype */
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_1500EAA0(void) {
+void level_w1_bee_cavern_init(void) {
     func_15195AA8(D_800B0E00[0], D_80090320, 0, -1, 0, 0, 0, -8);
     func_15195AA8(D_800B0E04, D_80090320, 0, -1, 0, 1, 0, -8);
 }

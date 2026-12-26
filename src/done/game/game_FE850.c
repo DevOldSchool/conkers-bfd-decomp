@@ -10,12 +10,12 @@
 
 typedef struct GameFE850State {
     u8 pad0[0x3C];
-    f32 field_3C;
+    f32 xzVelocity;
     u8 pad40[0x78];
-    f32 field_B8;
+    f32 pitch;
     f32 field_BC;
     u8 padC0[4];
-    f32 field_C4;
+    f32 roll;
     u8 padC8[0x80];
     f32 field_148;
 } GameFE850State;
@@ -29,11 +29,11 @@ void func_150D13A0(GameFE850State *arg0) {
     f32 velocity_y;
 
     velocity_x = arg0->field_BC;
-    arg0->field_B8 += velocity_x;
+    arg0->pitch += velocity_x;
     arg0->field_BC = velocity_x * 0.99f;
     velocity_y = arg0->field_148;
-    arg0->field_3C *= 0.97f;
-    arg0->field_C4 += velocity_y;
+    arg0->xzVelocity *= 0.97f;
+    arg0->roll += velocity_y;
     arg0->field_148 = velocity_y * 0.95f;
     func_15059C84(arg0);
 }
