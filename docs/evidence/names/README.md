@@ -325,7 +325,7 @@ The maintainer approved these on 2026-12-26. The commits hold the full lists.
 | Effect packets | 2,813 | the constructor copies the packet into a named effect at a fixed offset; table below |
 | Callback rows of the effects | 21 | which table the number indexes, and when the code calls it |
 | Shared members | 443 | same offset and width as a named member of the full record, or copied from or to one |
-| Packet and shared members of the units with pending functions | 274 | the same two rules |
+| Packet and shared members of the units with pending functions | 277 | the same two rules |
 | Parameters | 1,426 | passed on or stored under one name only |
 | Locals | 224 | hold one named member only |
 
@@ -404,8 +404,6 @@ These members of ours are open too:
 
 | Member | Name | Reason |
 | --- | --- | --- |
-| `Game14F8F0Actor.field36C` | `controller` | the exception note in `func_15122440` quotes it, and an open change edits that note |
-| `Game14F8F0Actor.field37C` | `yaw` | `yaw` is now the member at `0x3DC`, which should be `swimLockedYaw`, and the same note quotes it |
 | `ActorExtension.unk38` | none | the debug ROM labels it `old_keys` (`0x1960B4`), but no US code reads it, and `previousButtons` is at `0x88` |
 | `Game79F10ActorState.unk_34` | none | `func_1504CB98` copies it to `wantedHeading` when the two are close, so it is a second heading; what sets it is not known |
 

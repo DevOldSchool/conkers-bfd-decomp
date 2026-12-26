@@ -31,11 +31,11 @@ typedef struct Game14F8F0Actor {
     f32 floor;
     u8 pad360[0xA];
     u16 pressedButtons;
-    u16 *field36C;
+    u16 *controller;
     f32 distance;
     f32 targetDistance;
     u8 pad378[4];
-    f32 field37C;
+    f32 yaw;
     u8 pad380[0x10];
     f32 relativeYaw;
     u8 pad394[8];
@@ -45,7 +45,7 @@ typedef struct Game14F8F0Actor {
     u8 pad3CC[4];
     Actor *owner;
     u8 pad3D4[8];
-    f32 yaw;
+    f32 swimLockedYaw;
     u8 pad3E0[8];
     u8 collisionFree;
     u8 pad3E9[0x1FF];
@@ -111,7 +111,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     }
     pitch *= 0.017453292f;
     func_15123070((Camera *)arg0);
-    if (*arg0->field36C & 0x10) {
+    if (*arg0->controller & 0x10) {
         offset.x = 150.0f;
     } else {
         offset.x = arg0->targetDistance;
@@ -128,12 +128,12 @@ void func_15122440(Game14F8F0Actor *arg0) {
     // the yaw store at 0x151226A0 stays apart from the offset arithmetic from 0x151226A4. Without it the score is 1623,
     // or 1067 with the yaw store moved between the two calls, which is not the ROM order.
     // ./conker rules flags this form only through this note. The ECTS build (0x151141D8) has a real test here,
-    // on halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around these three statements; its else arm
-    // takes both values from the old arg0->yaw.
+    // on halfword 0x290, `*arg0->controller & 0x10` or `arg0->owner->unk102`, around these three statements; its else arm
+    // takes both values from the old arg0->swimLockedYaw.
     if (1) {
         sinYaw = func_15047D60(yaw);
         cosYaw = func_15047C00(yaw);
-        arg0->yaw = yaw;
+        arg0->swimLockedYaw = yaw;
     }
     offset.z = -offset.x * sinYaw;
     offset.x = offset.x * cosYaw;
@@ -216,8 +216,8 @@ void func_15122980(Game14F8F0Actor *camera) {
         }
         math_spring_to_target(&camera->yawTurnFraction, camera->targetYawTurnFraction,
                         &camera->yawTurnFractionVelocity, 1.0f, 2.0f, camera->timeStep);
-        camera->field37C += math_angle_difference(sp34, sp30) * camera->yawTurnFraction;
-        camera->yawRadians = camera->field37C * 0.017453292f;
+        camera->yaw += math_angle_difference(sp34, sp30) * camera->yawTurnFraction;
+        camera->yawRadians = camera->yaw * 0.017453292f;
     }
     func_15123A54(camera);
     func_1512E140(camera);
