@@ -6,7 +6,7 @@ selection while preserving the historical validation recorded below.
 This batch adds 171 complete bank-01 character containers: **667,138 stored
 RZIP bytes** and **1,496,952 decoded bytes**. Each source record has typed
 native fields, then independently reproduces the entire decoded and compressed
-ROM extent. [The companion inventory](us_character_reconstruction.json) records
+ROM extent. The companion inventory (`us_character_reconstruction.json`, in Git history) records
 all selected entries, original extents, hashes, encoder choices and consumer
 spans. It uses the checked US ROM, SHA-1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`.

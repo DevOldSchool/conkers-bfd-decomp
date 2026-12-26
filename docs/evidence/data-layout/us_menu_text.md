@@ -75,5 +75,5 @@ which falls from 3,120 to 13 bytes. Snapshot freshness, progress and whitespace
 checks pass.
 
 Tested base commit: `38f3c3348cf5dbeeb0a0b191f3f4576c85a97bc7`, with local
-uncommitted changes. [Machine-readable acceptance evidence](us_menu_text.json)
+uncommitted changes. Machine-readable acceptance evidence (`us_menu_text.json`, in Git history)
 records the report hash, source fingerprint, independent audit and gates.

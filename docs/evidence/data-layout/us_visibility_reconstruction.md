@@ -12,7 +12,7 @@ of zero alignment. Absent symbols have zero codeword and length.
 ## Native evidence
 
 The complete consumer spans and their SHA-1 hashes appear in the adjacent
-[JSON evidence](us_visibility_reconstruction.json). func_150025FC loads
+JSON evidence (`us_visibility_reconstruction.json`, in Git history). func_150025FC loads
 bank-05 entries scene * 2 and scene * 2 + 1. func_15018500 builds a
 tree of six-byte nodes containing a signed symbol and two signed child
 offsets, traversing each codeword most-significant bit first. The allocation

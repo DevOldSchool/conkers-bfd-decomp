@@ -96,7 +96,7 @@ resolves comparison metadata and claims no new storage completion.
 Fresh preparation took 289.0 seconds and native comparison/validation 24.7
 seconds, with zero compile errors. Progress and whitespace checks pass; the
 validated snapshot is current. Full metrics and hashes are recorded in
-[the acceptance record](us_sdk_literal_symbols.json).
+the acceptance record (`us_sdk_literal_symbols.json`, in Git history).
 
 Report SHA-256:
 `f991e363793978098b82f84ea93285e6984d70d9a6c39ba6e8ab1b4fb59e272b`.

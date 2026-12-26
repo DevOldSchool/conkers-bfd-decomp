@@ -12,7 +12,7 @@ these do not add a second allocation to native Data totals.
 ## Original consumer evidence
 
 The checksum-validated US ROM supplies the full registered functions and data
-spans recorded in [the independent audit](us_sprite_reconstruction.json).
+spans recorded in the independent audit (`us_sprite_reconstruction.json`, in Git history).
 `1500AC14` resolves bank 00 through `1502B020` and `1502AC88`. The 69 ten-byte
 records at `80095CE0` supply frame count, frame byte length and width. Height
 is `2 * frame_bytes / (5 * width)`, exactly integral for every selected entry.

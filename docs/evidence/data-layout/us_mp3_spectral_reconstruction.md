@@ -70,7 +70,7 @@ reservoir overlap, source preservation/recovery, stale objects, Make
 invalidation and disjoint storage accounting. Full integration results and
 independent mutation evidence are recorded below.
 
-[Machine-readable evidence](us_mp3_spectral_reconstruction.json) records each
+Machine-readable evidence (`us_mp3_spectral_reconstruction.json`, in Git history) records each
 stream's physical spans and preserved source hashes. All 453 streams passed
 three independent in-memory mutations: global gain, a nonzero coefficient's
 sign, and a scalefactor. Each of the **1,359 mutations** changed the freshly

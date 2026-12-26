@@ -108,7 +108,7 @@ linked-storage completion claimed.
 
 Preparation took 339.4 seconds and native comparison/validation 26.3 seconds,
 with zero compile errors. Progress and whitespace checks pass, and the final
-snapshot is current. See [the acceptance record](us_sdk_pointer_symbols.json).
+snapshot is current. See the acceptance record (`us_sdk_pointer_symbols.json`, in Git history).
 
 Report SHA-256:
 `4c2bf329ba86e54d16c2f8d10d2aa98fd9b126a123e423a066c1c217cb001a9c`.

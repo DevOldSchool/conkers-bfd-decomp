@@ -51,7 +51,7 @@ independent original-ROM target. Source and object hashes are rechecked; these
 three spans replace equal-sized unreconstructed storage without changing the
 Data denominator.
 
-[Machine-readable evidence](us_mp3_table_reconstruction.json) records exact
+Machine-readable evidence (`us_mp3_table_reconstruction.json`, in Git history) records exact
 hashes, independently traversed leaves and fast lookup prefixes, one valid
 symbol-swap mutation per canonical book, and both endpoints of each of the
 four consumer spans. Unit tests cover malformed seeds, source preservation,

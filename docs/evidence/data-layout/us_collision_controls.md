@@ -109,4 +109,4 @@ native report snapshot was verified current.
 Tested base: `38f3c3348cf5dbeeb0a0b191f3f4576c85a97bc7` with uncommitted changes.
 Report SHA-256: `3fef97aef7414392cf913d83296fb99385f6f1f14bbb4d9228c21f7024660c33`.
 Source fingerprint: `cb9d0abca6a4e70571218955f7432592e20e24e38f24c0f5ec16cff3bbecb9e3`.
-Machine-readable evidence is in [us_collision_controls.json](us_collision_controls.json).
+Machine-readable evidence is in `us_collision_controls.json` (in Git history).

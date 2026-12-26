@@ -4,7 +4,7 @@ This extension adds 22 bank-02 animation containers, covering 30,712 uncompresse
 bytes. The selected bank now has 141 complete containers, 2,561 clips and
 3,782,968 stored bytes. The original 119 containers and their editable source
 files remain byte-identical. The machine-readable audit is
-[us_single_pair_animations.json](us_single_pair_animations.json).
+`us_single_pair_animations.json` (in Git history).
 
 ## Native paired layout
 

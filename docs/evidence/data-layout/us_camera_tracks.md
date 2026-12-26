@@ -102,5 +102,5 @@ the accepted build.
 
 Matched Data at this checkpoint is **63,086,022 / 65,120,512 (96.87581%)**;
 fully linked Data is 63,065,078 bytes. The eleven gap bytes remain uncredited.
-The [machine-readable acceptance record](us_camera_tracks.json) records the
+The machine-readable acceptance record (`us_camera_tracks.json`, in Git history) records the
 input fingerprint, report digest, physical extents and validation results.

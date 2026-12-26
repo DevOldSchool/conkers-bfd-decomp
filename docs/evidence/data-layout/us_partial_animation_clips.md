@@ -3,7 +3,7 @@
 Four bank-02 containers still contain an unexplained clip each. This batch
 reconstructs their other 117 complete descriptor/frame pairs, covering
 219,664 physical ROM bytes. It does not classify the four whole containers
-as reconstructed. [Machine-readable evidence](us_partial_animation_clips.json)
+as reconstructed. Machine-readable evidence (`us_partial_animation_clips.json`, in Git history)
 records the exact physical ranges, native dependencies and independent audit.
 
 | Actual linker object | Container entries | Rebuilt clips | Credited bytes | Object bytes |

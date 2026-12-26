@@ -122,7 +122,7 @@ mutations were rejected. Tests cover array counts, reserved fields, typed
 values, gaps and overlaps, unknown-byte exclusions, fresh compression, source
 preservation, recovery, actual objdiff candidates and Make invalidation.
 
-The [part inventory](us_sound_bank_reconstruction.json) records exact bounds
+The part inventory (`us_sound_bank_reconstruction.json`, in Git history) records exact bounds
 and hashes of the 27 parts accepted first. The 25 marker-list parts of the ruling
 of 2026-12-24 are not in that list; their bounds are the `bank17-marker` ranges
 of [the storage map](us_unreconstructed_storage.json), and the tests pin their

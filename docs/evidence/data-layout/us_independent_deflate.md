@@ -69,7 +69,7 @@ length-limited Huffman trees, independent decoding, malformed/truncated/trailing
 output rejection, input validation, and Make dependency invalidation. No ROM
 bytes or generated compressor outputs are committed as test fixtures.
 
-The acceptance record in [JSON](us_independent_deflate.json) records full-ROM
+The acceptance record in JSON (`us_independent_deflate.json`, in Git history) records full-ROM
 and matching-report verification. The full reconstructed ROM must be proven
 byte-identical with the independent implementation before the vendored files
 are removed; the final build and native report then verify the removal itself.
@@ -92,6 +92,6 @@ bytes, SHA-256 `a914382a565ab3c562059709b2c27f9bdf14d1e94ad93b4ff7e1b89785d45b75
 The test also independently decodes the output with zlib. Running it against the
 previous Python implementation fails, confirming that it detects this bug.
 
-The [follow-up acceptance record](us_deflate_block_checkpoint.json) records the
+The follow-up acceptance record (`us_deflate_block_checkpoint.json`, in Git history) records the
 full-ROM and matching checks after this fix and integration of current `main`.
 The original replacement's before/after-removal evidence above remains unchanged.

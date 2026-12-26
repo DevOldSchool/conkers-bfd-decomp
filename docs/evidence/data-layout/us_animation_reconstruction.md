@@ -4,7 +4,7 @@ This batch reconstructs **119 complete bank-02 entries, 3,752,256 stored bytes**
 from **2,539 descriptor/frame pairs and 54,355 source frames**. These bank
 entries are uncompressed. Their native bytes enter the build directly after
 reconstruction from typed records; no compressed stream or opaque frame blob
-is an input. [The companion inventory](us_animation_reconstruction.json)
+is an input. The companion inventory (`us_animation_reconstruction.json`, in Git history)
 records every selected extent, hash, clip/frame count, excluded entry and
 full consumer span. The original US ROM SHA-1 is
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`.

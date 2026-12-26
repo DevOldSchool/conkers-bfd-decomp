@@ -11,4 +11,4 @@ Round 18 (2026-10-21) applied the proposed mapping (the same reviewed INFO-secti
 pattern as game_B21B0 and game_C98F0) to `config/game/us-rodata.ld` and added the
 `config/data/us.json` owner, then resumed the preserved C; its clean verify-batch
 reached BATCH_COMPLETE with all 64 linked payload bytes matching the ROM.
-[Proof](game_3ba70_jump_table.json) · [Proposed patch](game_3ba70_jump_table.patch)
+Proof (`game_3ba70_jump_table.json`, in Git history) · Proposed patch (`game_3ba70_jump_table.patch`, in Git history)

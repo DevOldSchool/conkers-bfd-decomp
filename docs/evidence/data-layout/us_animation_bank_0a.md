@@ -6,7 +6,7 @@ The 29 entries in bank 0A contain 608 descriptor/frame-stream pairs. All
 backing by this batch; it is now rebuilt from typed index records by the
 bank-index family ([small storage remainders](us_small_storage_remainders.md)). The limit below is unchanged: no call
 site loads bank `0x0A` by a literal index. The machine-readable inventory and independent
-checks are in [us_animation_bank_0a.json](us_animation_bank_0a.json).
+checks are in `us_animation_bank_0a.json` (in Git history).
 
 ## Format evidence and its limits
 

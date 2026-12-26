@@ -94,5 +94,5 @@ extraction of the current linked ELF reproduces the exact original ROM.
 
 Report SHA-256:
 `551b0e69768cc4e14518c88d10679a000804017d69add9161eed8b6f06dbf2aa`.
-See [machine-readable evidence](us_spawn_records.json) for the field sites,
+See machine-readable evidence (`us_spawn_records.json`, in Git history) for the field sites,
 consumer checksums, source audit and accepted before/after measures.

@@ -58,7 +58,7 @@ actual object with fresh encoding and an independent original-ROM target.
 Complete-bank credit replaces exactly the former raw-storage allocation;
 337,192 decoded program bytes add no second Data allocation.
 
-[Machine-readable evidence](us_event_reconstruction.json) records all 203
+Machine-readable evidence (`us_event_reconstruction.json`, in Git history) records all 203
 programs and their decoded hashes. Independent mutations cover flags, literal
 operands, instruction or entrypoint labels, and the first/last characters of
 all strings: **1,153 mutations** change the fresh encoding. All 34 endpoint

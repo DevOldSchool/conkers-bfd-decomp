@@ -44,7 +44,7 @@ endpoint encoding and an independent ROM target. Whole-bank credit replaces
 the same-sized unreconstructed storage region; decoded leaves add no duplicate
 Data allocation.
 
-[Machine-readable evidence](us_morph_reconstruction.json) records all 69 leaves
+Machine-readable evidence (`us_morph_reconstruction.json`, in Git history) records all 69 leaves
 and 41,792 decoded bytes independently checked, 414 first/last XYZ component
 mutations, and ten code/selector endpoint mutations. Tests also cover typed
 field errors, source preservation and recovery, Make invalidation, and stale

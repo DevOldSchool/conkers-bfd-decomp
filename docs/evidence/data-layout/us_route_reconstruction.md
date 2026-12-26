@@ -5,7 +5,7 @@ and 31 bank-19 navigation graphs (20,619 bytes), for 43,813 additional ROM
 bytes. Editable sources contain coordinates, controls, path references and
 graph links. Fresh level-six raw DEFLATE with the native length prefix
 reproduces every selected entry. No original compressed stream is an input.
-The [JSON evidence](us_route_reconstruction.json) records selected extents,
+The JSON evidence (`us_route_reconstruction.json`, in Git history) records selected extents,
 complete native consumer hashes and independent mutation results.
 
 ## Actor paths
