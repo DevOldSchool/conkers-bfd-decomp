@@ -20,14 +20,14 @@ typedef struct Game184150Matrix {
 
 s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 kind;
-    struct127 *actor;
+    Actor *actor;
     s32 count;
     s32 i;
     f32 x;
     f32 y;
     f32 z;
 
-    actor = &D_800CC2D0[arg0];
+    actor = &gActors[arg0];
     kind = actor->id;
     *arg3 = 0.0f;
     *arg2 = 0.0f;
@@ -68,11 +68,11 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     }
     if (*arg1 == 0.0f || *arg2 == 0.0f || *arg3 == 0.0f) {
         // RULE-EXCEPTION: reuse, x and y (loop distances) hold the converted size and the radius (0x15184314 cvt.s.w $fv0; 0x15184318 mul.s $fv1; 0x1518434C cvt.s.w $fv0 again); fresh locals score 125, the 17 other x/y/z assignments 10-35
-        x = D_800D1C90[actor->id]->collisionRadius;
+        x = gModelDescriptors[actor->id]->collisionRadius;
         y = actor->xz_scale * x;
         *arg3 = y;
         *arg1 = y;
-        x = D_800D1C90[actor->id]->collisionHalfHeight + D_800D1C90[actor->id]->collisionCenterY;
+        x = gModelDescriptors[actor->id]->collisionHalfHeight + gModelDescriptors[actor->id]->collisionCenterY;
         *arg2 = actor->y_scale * x;
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on this path (0x151842E4 bc1fl to the epilogue) while the early exit sets it (0x151841C4 or $v0,$zero,$zero); the void form scores 1465
@@ -81,7 +81,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7A48(void *, void *, void *);
@@ -117,9 +117,9 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
 
     done = 0;
     best = 5000.0f;
-    pos[0] = D_800CC2D0[arg0].x_position;
-    pos[1] = D_800CC2D0[arg0].y_position;
-    pos[2] = D_800CC2D0[arg0].z_position;
+    pos[0] = gActors[arg0].x_position;
+    pos[1] = gActors[arg0].y_position;
+    pos[2] = gActors[arg0].z_position;
     scale = 2.0f;
     count = 0;
     if (D_800DE034 == 0) {
@@ -162,7 +162,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         D_800DDFB0[arg1][1] += (target[1] - D_800DDFB0[arg1][1]) * 0.3f;
         D_800DDFB0[arg1][2] += (target[2] - D_800DDFB0[arg1][2]) * 0.3f;
     }
-    func_15048F90(pos, D_800DDFB0[arg1], &delta);
+    vector_subtract(pos, D_800DDFB0[arg1], &delta);
     D_800DF6F8 = func_150AD930(&delta);
     if (D_800DF6F8 < 200.0f) {
         f32 x;
@@ -251,7 +251,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         do {
             f32 v = 1.0f;
 
-            guPerspectiveF(m, &D_800DF0D0[arg1], func_150484A0(1.0f, D_800D3684) * 57.295776f, func_150484A0(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
+            guPerspectiveF(m, &D_800DF0D0[arg1], math_atan2(1.0f, D_800D3684) * 57.295776f, math_atan2(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
             func_150A7A48(&D_800DF0F8[arg1], m, m);
             for (i = 0; i < 16; i++) {
                 elem = m[i];
@@ -270,19 +270,19 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         } while (done == 0);
         func_150A7CB0(m2, 0.5f, 0.5f, 1.0f);
         func_150A7A48(m, m2, m);
-        func_150A7790(m, (s32)(D_800DF2F8 + (arg1 << 7) + (D_800BE9C0 << 6)));
+        func_150A7790(m, (s32)(D_800DF2F8 + (arg1 << 7) + (gFrameBufferIndex << 6)));
     } else {
         D_800D3688 = 0.0f;
         D_800D368C = D_800D3688;
         return 0.0f;
     }
     D_800DF088 = ((s32)D_800DE048 + 0x3F) & ~0x3F;
-    D_800DE02C = 0xFF - (D_800CC2D0[arg0].ambientColor[0] >> 1);
+    D_800DE02C = 0xFF - (gActors[arg0].ambientColor[0] >> 1);
     if (D_800DE02C > 185.0f) {
         D_800DE02C = 185.0f;
     }
-    if (D_800CC2D0[arg0].rootOffsetY < -10.0f) {
-        D_800DE02C += D_800DE02C * (D_800CC2D0[arg0].rootOffsetY + 10.0f) * 0.02f;
+    if (gActors[arg0].rootOffsetY < -10.0f) {
+        D_800DE02C += D_800DE02C * (gActors[arg0].rootOffsetY + 10.0f) * 0.02f;
         if (D_800DE02C <= 5.0f) {
             return 0.0f;
         }
@@ -300,10 +300,10 @@ s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     s32 distance;
     f32 scale;
 
-    x = D_800CC2D0[arg0].x_position;
-    y = D_800CC2D0[arg0].y_position;
-    z = D_800CC2D0[arg0].z_position;
-    distance = func_150AD9A0((s32)(x - D_800DBFF0[arg1].position.x), (s32)(y - D_800DBFF0[arg1].position.y), (s32)(z - D_800DBFF0[arg1].position.z));
+    x = gActors[arg0].x_position;
+    y = gActors[arg0].y_position;
+    z = gActors[arg0].z_position;
+    distance = func_150AD9A0((s32)(x - gCameras[arg1].position.x), (s32)(y - gCameras[arg1].position.y), (s32)(z - gCameras[arg1].position.z));
     if (distance >= 0x7D1) {
         D_800D3688 = 0.0f;
         D_800D368C = D_800D3688;
@@ -335,20 +335,20 @@ void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
     s32 count;
     s32 bounds[3];
 
-    if (D_800CC2D0[arg1].playerIndex == 0xFF) {
-        count = D_800CC2D0[arg1].representationIndex + 1;
+    if (gActors[arg1].playerIndex == 0xFF) {
+        count = gActors[arg1].representationIndex + 1;
     } else {
-        count = D_800CC2D0[arg1].representationIndex;
+        count = gActors[arg1].representationIndex;
     }
     { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     { Game1B1600Command *command = gdl++; command->w0 = 0xFF48003F; command->w1 = D_800DF088; }
     { Game1B1600Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = (u32)D_8008D448; }
     { Game1B1600Command *command = gdl++; command->w0 = 0xDB0E0000; command->w1 = D_800DF0D0[arg2]; }
     { Game1B1600Command *command = gdl++; command->w0 = 0xDC080008; command->w1 = (u32)D_8008D3E8; }
-    { Game1B1600Command *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (D_800BE9C0 << 6)); }
+    { Game1B1600Command *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (gFrameBufferIndex << 6)); }
     { Game1B1600Command *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
     bounds[0] = bounds[1] = bounds[2] = 0;
-    gdl = func_1502CCFC(gdl, arg1, viewport, D_800CC2D0[arg1].jointMatrices, func_1506196C(&D_800CC2D0[arg1], viewport), bounds, 3, 1);
+    gdl = func_1502CCFC(gdl, arg1, viewport, gActors[arg1].jointMatrices, func_1506196C(&gActors[arg1], viewport), bounds, 3, 1);
     { Game1B1600Command *command = gdl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
     { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     if (count < 2) {
@@ -382,9 +382,9 @@ void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
     }
     { Game1B1600Command *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
     gdl = func_1501A680(gdl);
-    gdl = func_1501A490(gdl, D_80082FA4, 0, 0, 0, 0);
+    gdl = func_1501A490(gdl, gViewCurrent, 0, 0, 0, 0);
     gdl = func_1510B7B4(gdl, viewport);
-    D_800CC2D0[arg1].unk123 = 1;
+    gActors[arg1].unk123 = 1;
     return gdl;
 }
 typedef struct Game1B1600Record {
@@ -640,7 +640,7 @@ s32 func_15185F24(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *out, s3
     return count;
 }
 void func_1510F800(s32);
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 s32 func_1510F720(s32, s32, s32, void **);
 s32 func_150A5B90(u32 *, s32, s32, s32);
 
@@ -657,7 +657,7 @@ s32 func_1518652C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     func_1510F800(0);
     count = func_1510F720(arg0, arg1, arg2, items);
     if (count != 0) {
-        func_100226F0(bits, 0x2EC);
+        bzero(bits, 0x2EC);
         while (count != 0) {
             data = items[count - 1];
             index = 0;
@@ -718,12 +718,12 @@ typedef struct Game1B1600Owner {
     u8 locked;
 } Game1B1600Owner;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 s32 func_151873E4(s32, s32, s32, s32, s32, s32, s32);
-void func_10004074(void *);
-void *func_10022EC0(void *, const void *, u32);
-s32 func_1503DA9C(struct127 *, s32, s32, s32);
-u8 func_150849CC(struct127 *, s32 *);
+void memory_free(void *);
+void *memcpy(void *, const void *, u32);
+s32 func_1503DA9C(Actor *, s32, s32, s32);
+u8 actor_get_override_or_last_automatic_model(Actor *, s32 *);
 
 /* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
 #define gSP4Triangles(pkt, v00, v01, v02, v10, v11, v12, v20, v21, v22, v30, v31, v32)          \
@@ -784,16 +784,16 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
             D_8008D3E0 = D_800DE024;
         }
     }
-    vtx = func_10003C40(D_8008D3E0 * sizeof(Vtx) + 0x1C0, 3, 1, 1);
+    vtx = memory_alloc(D_8008D3E0 * sizeof(Vtx) + 0x1C0, 3, 1, 1);
     if (vtx == NULL) {
         return gdl;
     }
-    records = func_10003C40(D_8008D3E0 * sizeof(Game1B1600Record), 2, 1, 1);
+    records = memory_alloc(D_8008D3E0 * sizeof(Game1B1600Record), 2, 1, 1);
     if (records == NULL) {
-        func_10004074(vtx);
+        memory_free(vtx);
         return gdl;
     }
-    func_10022EC0(&D_800DF090[view], &D_800BE628[D_80082FA4].viewports[D_800BE9C0], sizeof(Vp));
+    memcpy(&D_800DF090[view], &D_800BE628[gViewCurrent].viewports[gFrameBufferIndex], sizeof(Vp));
     D_800DF090[view].vp.vtrans[2] = (D_800DF090[view].vp.vtrans[2] * D_800DE030) >> 10;
     head = gdl;
     total = 0;
@@ -802,21 +802,21 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         // RULE-EXCEPTION: interchangeable, the first view test spells out 1 << view and the second uses mask: the ROM
         // computes hiddenViews & bit twice (0x151869E8 and 0x15186A08), and one spelling in both tests shares the AND
         // (score 11364). Setting mask inside the loop, or comparing the second AND with 1 << view, also scores 0.
-        if (D_800CC2D0[i].interaction_state == 0 || D_800CC2D0[i].jointMatrices == NULL || (D_800CC2D0[i].hiddenViews & (1 << view)) ||
-            D_800CC2D0[i].unk5 != 0 || (D_800CC2D0[i].unk_66 & 0x10) != 0x10 || (D_800CC2D0[i].hiddenViews & mask) == mask ||
-            D_800CC2D0[i].animationId.uh == 0x2D8 ||
-            (D_800CC2D0[i].extension != NULL && (((struct Game1B1600Owner *)D_800CC2D0[i].extension)->busy != 0 || ((struct Game1B1600Owner *)D_800CC2D0[i].extension)->locked != 0)) ||
+        if (gActors[i].interaction_state == 0 || gActors[i].jointMatrices == NULL || (gActors[i].hiddenViews & (1 << view)) ||
+            gActors[i].drawType != 0 || (gActors[i].drawFlags & 0x10) != 0x10 || (gActors[i].hiddenViews & mask) == mask ||
+            gActors[i].animationId.uh == 0x2D8 ||
+            (gActors[i].extension != NULL && (((struct Game1B1600Owner *)gActors[i].extension)->busy != 0 || ((struct Game1B1600Owner *)gActors[i].extension)->locked != 0)) ||
             (D_800DF0E0 & (1 << i))) {
             continue;
         }
-        if (D_800CC2D0[i].parentIndexPlusOne != 0 && D_800CC2D0[i].id != 0x62) {
+        if (gActors[i].parentIndexPlusOne != 0 && gActors[i].id != 0x62) {
             continue;
         }
-        if (D_800CC2D0[i].automaticRepresentationCount != 0) {
-            model = func_150849CC(&D_800CC2D0[i], &kind);
-            func_1503DA9C(&D_800CC2D0[i], model, kind, 0);
+        if (gActors[i].automaticRepresentationCount != 0) {
+            model = actor_get_override_or_last_automatic_model(&gActors[i], &kind);
+            func_1503DA9C(&gActors[i], model, kind, 0);
         } else {
-            model = D_800CC2D0[i].id;
+            model = gActors[i].id;
             kind = 0;
         }
         if (D_800C48F0[model] == NULL) {
@@ -831,18 +831,18 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
             if (last == 0.0f) {
                 break;
             }
-            n = func_151873E4((s32)D_800CC2D0[i].x_position, (s32)D_800CC2D0[i].z_position, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
+            n = func_151873E4((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
                               (s32)&records[D_8008D3E0 - 2],
-                              func_1518652C((s32)D_800CC2D0[i].x_position, (s32)D_800CC2D0[i].z_position, 0xE6, (s32)records,
+                              func_1518652C((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records,
                                             (s32)&D_800DF0F8[drawn], (s32)&records[D_8008D3E0 - 2]));
             if (n == 0) {
                 continue;
             }
             gdl = func_15184FA4((Game1B1600Command *)gdl, i, drawn, view);
-            if (D_800CC2D0[i].playerIndex != 0xFF && D_800CC2D0[i].representationIndex < 2) {
+            if (gActors[i].playerIndex != 0xFF && gActors[i].representationIndex < 2) {
                 split = 1;
-            } else if (D_800CC2D0[D_800CC2D0[i].unk124].parentIndexPlusOne == i + 1 &&
-                       D_800CC2D0[D_800CC2D0[i].unk124].playerIndex != 0xFF && D_800CC2D0[i].id == 0x53) {
+            } else if (gActors[gActors[i].owner].parentIndexPlusOne == i + 1 &&
+                       gActors[gActors[i].owner].playerIndex != 0xFF && gActors[i].id == 0x53) {
                 split = 1;
             } else {
                 split = 0;
@@ -896,7 +896,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     }
     if (drawn != 0) {
         gdl = func_1510B7B4(gdl, view);
-        gSPViewport(gdl++, &D_800BE628[D_80082FA4].viewports[D_800BE9C0]);
+        gSPViewport(gdl++, &D_800BE628[gViewCurrent].viewports[gFrameBufferIndex]);
     } else {
         gdl = head;
     }
@@ -907,8 +907,8 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     }
     D_800DF0E0 = 0;
     D_800DF0E1 = 0;
-    func_10004074(records);
-    overflow = (D_800BEBA4 < gdl - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
+    memory_free(records);
+    overflow = (D_800BEBA4 < gdl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (overflow) {
         return start;
     }
@@ -964,7 +964,7 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     s32 i;
     s32 radius;
 
-    if (D_800DBEF0 == 0) {
+    if (gPlacedObjectCount == 0) {
         return arg6;
     }
     func_1510F800(2);
@@ -974,8 +974,8 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     D_800DF0F0 = arg1 - arg2;
     D_800DF0F4 = arg1 + arg2;
     count = 0;
-    for (i = 0; i < D_800DBEF0; i++) {
-        entry = &D_800DBEF4[i];
+    for (i = 0; i < gPlacedObjectCount; i++) {
+        entry = &gPlacedObjects[i];
         if (entry->disabled != 0) {
             continue;
         }

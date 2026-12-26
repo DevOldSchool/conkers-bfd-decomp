@@ -8,7 +8,7 @@
  */
 
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
 s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7, s16 arg8, s16 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
@@ -25,7 +25,7 @@ s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     position[1] = arg3;
     position[2] = arg4;
     random_speed = func_150ADA68();
-    func_15143794(arg9, arg8, (random_speed * 5.3f) + 4.4f, velocity);
+    math_spherical_to_vector(arg9, arg8, (random_speed * 5.3f) + 4.4f, velocity);
     random_float0 = func_150ADA68();
     random_int0 = func_150ADA20();
     random_int1 = func_150ADA20();
@@ -61,7 +61,7 @@ typedef struct Game1DD500Impact {
     s32 field48;
 } Game1DD500Impact;
 void func_1504715C(void *, void *);
-s32 func_15134070(void *);
+s32 actor_get_fragment_effect_profile_index(void *);
 void func_15143134(const f32 *, f32 *, s32);
 void func_15153F18(s16 *, void *, s32, u8, s32);
 
@@ -75,7 +75,7 @@ static const f32 D_800AA120[3] = { 0.0f, -12.0f, 96.0f };
  * position/transform. Model bytes 83/165 or an absent arg1 select profile 4
  * locally, before the descriptor-variant checks.
  */
-void func_151B01B8(struct127 *arg0, struct127 *arg1) {
+void func_151B01B8(Actor *arg0, Actor *arg1) {
     Game1DD500Impact packet;
     u8 shade;
     Game71820Hit hit;
@@ -85,7 +85,7 @@ void func_151B01B8(struct127 *arg0, struct127 *arg1) {
         func_1504715C(&hit, arg0);
         effectProfileIndex = arg1 != NULL ?
             ((arg1->id == 0x53 || arg1->id == 0xA5) ?
-                4 : func_15134070(arg1)) : 4;
+                4 : actor_get_fragment_effect_profile_index(arg1)) : 4;
         if (effectProfileIndex != 0x63) {
             if (D_800A3FD8[effectProfileIndex].variant != 2) {
                 shade = (arg0->facingAngle >> 8) + 0x40;
@@ -181,7 +181,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
         for (;;) {
-            func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 100.0f + 110.0f, &pos.x, &pos.z);
+            math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 100.0f + 110.0f, &pos.x, &pos.z);
             pos.x += arg0->position.x;
             pos.z += arg0->position.z;
             top.x = pos.x;
@@ -230,9 +230,9 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
         func_15136698((func_150ADA68() * 40.0f + 120.0f) * 0.001f, (func_150ADA68() * 123.0f + 123.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, (s32)baseProbe.points, &base, 0, 1, arg1, group);
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 /* The independent wrapper preserves the allocator result in v0. */
-s32 func_15134070(void *);
+s32 actor_get_fragment_effect_profile_index(void *);
 
 typedef struct Game1DD500SparkMotion {
     Vec3f velocity;
@@ -257,7 +257,7 @@ typedef struct Game1DD500Node {
 } Game1DD500Node;
 
 typedef struct Game1DD500Packet {
-    struct127 *owner;
+    Actor *owner;
     u8 id;
     s32 count;
     Game1DD500Node nodes[11];
@@ -265,7 +265,7 @@ typedef struct Game1DD500Packet {
     u8 kind;
 } Game1DD500Packet;
 
-void *func_151B09BC(struct127 *arg0, struct127 *arg1, s16 arg2, u8 arg3, s32 group) {
+void *func_151B09BC(Actor *arg0, Actor *arg1, s16 arg2, u8 arg3, s32 group) {
     TimedEffect *result;
     Game1DD500Packet packet;
     s32 classification;
@@ -277,7 +277,7 @@ void *func_151B09BC(struct127 *arg0, struct127 *arg1, s16 arg2, u8 arg3, s32 gro
         return NULL;
     }
     classification = arg1 != NULL ?
-        ((arg1->id == 0x53 || arg1->id == 0xA5) ? 4 : func_15134070(arg1)) : 4;
+        ((arg1->id == 0x53 || arg1->id == 0xA5) ? 4 : actor_get_fragment_effect_profile_index(arg1)) : 4;
     if (classification == 0x63) {
         return NULL;
     }
@@ -312,9 +312,9 @@ void *func_151B09BC(struct127 *arg0, struct127 *arg1, s16 arg2, u8 arg3, s32 gro
             packet.nodes[index].next = 0;
         }
     }
-    result = func_151491F4(lifetime, -1, 0x13, timed, 0xF, 0x98, arg3, group);
+    result = timer_callback_object_create_without_draw_callback(lifetime, -1, 0x13, timed, 0xF, 0x98, arg3, group);
     if (result != NULL) {
-        func_10022EC0(result + 1, &packet, 0x98);
+        memcpy(result + 1, &packet, 0x98);
     }
     return result;
 }
@@ -405,13 +405,13 @@ void func_151B0B88(TimedEffect *arg0) {
                     func_15143134(list->owner->id == 0x36 ? &D_800AA1DC[i].offset : &D_800AA12C[i].offset,
                                   &node->object->position,
                                   list->owner->id == 0x36 ? (s32)&list->owner->jointMatrices[D_800AA1DC[i].joint] : (s32)&list->owner->jointMatrices[D_800AA12C[i].joint]);
-                    node->state -= D_800BE9E4;
+                    node->state -= gFrameTicks;
                     if (node->state < 0) {
                         Vec3f *velocity = &((Game1DD500SparkMotion *)(node->object + 1))->velocity;
 
-                        velocity->x = (node->object->position.x - node->object->unk_40.x) * D_800BE9A8;
+                        velocity->x = (node->object->position.x - node->object->unk_40.x) * gFrameTimeStepInverse;
                         velocity->y = 0.0f;
-                        velocity->z = (node->object->position.z - node->object->unk_40.z) * D_800BE9A8;
+                        velocity->z = (node->object->position.z - node->object->unk_40.z) * gFrameTimeStepInverse;
                         func_1513F680(node->object, 0x10, 0x1B, 0, 0x10);
                         node->object->flags |= 1;
                         node->object = NULL;
@@ -433,7 +433,7 @@ void func_151B0B88(TimedEffect *arg0) {
                 }
             }
             if (count != 0) {
-                list->time += func_150ADA68() * 307.0f * 0.001f * D_800BE9A4;
+                list->time += func_150ADA68() * 307.0f * 0.001f * gFrameTimeStep;
                 if (list->time > 1.0f) {
                     Game1DD500SparkPacket packet;
                     Game1DD500SparkMotion motion;
@@ -486,7 +486,7 @@ void func_151B0B88(TimedEffect *arg0) {
                         result = func_1513D524(&packet, 0x11, 0, 0, 0x10, ((func_150ADA20() % 1) ? 1 : 0) | 2, 0x28, arg0->unk_0C, arg0->link.group);
                         head->object = result;
                         if (result != NULL) {
-                            func_10022EC0(result + 1, &motion, sizeof(motion));
+                            memcpy(result + 1, &motion, sizeof(motion));
                             head->state = func_150ADA20() % 31 + 20;
                             head = head->next;
                             count--;
@@ -529,12 +529,12 @@ s32 func_151B118C(BeamEffect *arg0) {
     previousX = motion->velocity.x;
     previousZ = motion->velocity.z;
     alive = 1;
-    motion->velocity.x *= 0.25f * D_800BE9A4;
-    motion->velocity.z *= 0.25f * D_800BE9A4;
-    displacementX = (motion->velocity.x + previousX) * 0.5f * D_800BE9A4;
-    displacementY = motion->velocity.y * D_800BE9A4 + motion->fieldC * D_800BE9A4 * D_800BE9A4 * 0.5f;
-    displacementZ = (motion->velocity.z + previousZ) * 0.5f * D_800BE9A4;
-    motion->velocity.y += motion->fieldC * D_800BE9A4;
+    motion->velocity.x *= 0.25f * gFrameTimeStep;
+    motion->velocity.z *= 0.25f * gFrameTimeStep;
+    displacementX = (motion->velocity.x + previousX) * 0.5f * gFrameTimeStep;
+    displacementY = motion->velocity.y * gFrameTimeStep + motion->fieldC * gFrameTimeStep * gFrameTimeStep * 0.5f;
+    displacementZ = (motion->velocity.z + previousZ) * 0.5f * gFrameTimeStep;
+    motion->velocity.y += motion->fieldC * gFrameTimeStep;
     arg0->position.x += displacementX;
     arg0->position.y += displacementY;
     arg0->position.z += displacementZ;
@@ -602,15 +602,15 @@ void *func_151B14AC(BeamEffect *arg0, s16 arg1) {
     base = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
-            func_10022EC0((Vtx *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
+            memcpy(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
+            memcpy((Vtx *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
         }
     } else {
         return NULL;
     }
     sign = -1.0f;
     negativeWidth = (D_800DD1E8[arg1] * (arg0->unk_40.x - arg0->position.x) -
-             (arg0->unk_40.z - arg0->position.z) * D_800DD1D8[arg1]) * D_800BE9A8;
+             (arg0->unk_40.z - arg0->position.z) * D_800DD1D8[arg1]) * gFrameTimeStepInverse;
     if (negativeWidth < 0.0f) {
         sign = 1.0f;
         negativeWidth = -negativeWidth;
@@ -645,7 +645,7 @@ void *func_151B14AC(BeamEffect *arg0, s16 arg1) {
     vertices[3].v.flag = 0;
     return base;
 }
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 
 s32 func_151B1828(BeamEffect *arg0) {
     u8 angle;
@@ -653,11 +653,11 @@ s32 func_151B1828(BeamEffect *arg0) {
     f32 first;
     Game1DD500SparkMotion *state = (Game1DD500SparkMotion *)(arg0 + 1);
 
-    state->field10 += state->field12 * D_800BE9E4;
-    state->field11 += state->field13 * D_800BE9E4;
+    state->field10 += state->field12 * gFrameTicks;
+    state->field11 += state->field13 * gFrameTicks;
     angle = state->field10 - 0x40;
-    first = func_151423D8(angle);
-    second = func_151423D8(state->field11 - 0x40);
+    first = effect_cos_byte(angle);
+    second = effect_cos_byte(state->field11 - 0x40);
     arg0->width += ((state->field14 + state->field1C * first) - arg0->width) * 0.5f;
     arg0->height += ((state->field18 + state->field20 * second) - arg0->height) * 0.5f;
     return 1;
@@ -674,7 +674,7 @@ void func_151B1918(TimedEffect *arg0) {
         Game1DD500Node *entry = &list->nodes[i];
 
         if (list->nodes[i].object != NULL) {
-            func_1516972C(entry->object);
+            effect_destroy(entry->object);
         }
         entry->object = NULL;
         entry->state = 0;
@@ -682,14 +682,14 @@ void func_151B1918(TimedEffect *arg0) {
     }
 }
 void func_151B19A4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    struct127 *actor;
+    Actor *actor;
     EffectOwner *owner;
 
     actor = ((EffectOwner *)(arg0 + 1))->actor;
     if ((arg2 == 0) || (arg2 == 0x13)) {
         if ((actor == arg1->subject.actor) ||
             (arg1->unk_04.key == ((EffectOwner *)(arg0 + 1))->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         owner = (EffectOwner *)(arg0 + 1);

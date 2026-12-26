@@ -70,7 +70,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150B7B40(struct127 *arg0, u8 arg1, s32 group) {
+void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
     Vec3f targets[2];
     Vec3f origin;
     f32 speed;
@@ -112,8 +112,8 @@ void func_150B7B40(struct127 *arg0, u8 arg1, s32 group) {
         targets[1].y = origin.y + 130.0f;
         targets[1].z = origin.z;
     }
-    sinA = func_151423D8(arg0->moveAngle >> 8);
-    cosA = func_151423D8((arg0->moveAngle >> 8) + 0x40);
+    sinA = effect_cos_byte(arg0->moveAngle >> 8);
+    cosA = effect_cos_byte((arg0->moveAngle >> 8) + 0x40);
     offsetX = arg0->xz_velocity * sinA;
     offsetZ = arg0->xz_velocity * cosA;
     {
@@ -209,10 +209,10 @@ void func_150B7B40(struct127 *arg0, u8 arg1, s32 group) {
             speed = func_150ADA68() * 30.0f * arg0->y_scale + 10.0f;
             yaw = func_150ADA20() & 0x7F;
             pitch = -0x20 - (func_150ADA20() & 0x1F);
-            sinYaw = func_151423D8(yaw);
-            cosYaw = func_151423D8(yaw - 0x40);
-            sinPitch = func_151423D8(pitch);
-            cosPitch = func_151423D8(pitch - 0x40);
+            sinYaw = effect_cos_byte(yaw);
+            cosYaw = effect_cos_byte(yaw - 0x40);
+            sinPitch = effect_cos_byte(pitch);
+            cosPitch = effect_cos_byte(pitch - 0x40);
             horiz = speed * sinPitch;
             particle.position = targets[i];
             particle.velocity.x = horiz * cosYaw + offsetX;
@@ -270,7 +270,7 @@ void func_150B7B40(struct127 *arg0, u8 arg1, s32 group) {
     }
 }
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
 void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5) {
@@ -287,7 +287,7 @@ void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5
         do {
             yaw = func_150ADA20() & 0xFF;
             pitch = (func_150ADA20() % 61U) - 0x3F;
-            func_15143794(yaw, pitch, *arg2, position);
+            math_spherical_to_vector(yaw, pitch, *arg2, position);
             position[1] *= *arg3;
             position[0] += arg0[0];
             position[1] += arg0[1];
@@ -295,7 +295,7 @@ void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5
             rotation[0] = func_150ADA68() * 360.0f;
             rotation[1] = func_150ADA68() * 360.0f;
             rotation[2] = func_150ADA68() * 360.0f;
-            func_15143794(yaw, pitch,
+            math_spherical_to_vector(yaw, pitch,
                            (func_150ADA68() * 1221.0f + 1806.0f) * 0.00999999978f,
                            velocity);
             acceleration[0] = (func_150ADA68() * 3140.0f + -1570.0f) * 0.00999999978f;
@@ -393,7 +393,7 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     func_15130374((s32)&descriptor, 1, 0, arg3, group);
 }
 f32 func_150ADA68(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -432,7 +432,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.offset.y = 0.0f;
     descriptor.offset.z = 0.0f;
     angle = arg8;
-    func_15143874(angle, (func_150ADA68() * 154.0f + 205.0f) * 0.1f,
+    math_polar_to_xy(angle, (func_150ADA68() * 154.0f + 205.0f) * 0.1f,
                    &descriptor.velocity.x, &descriptor.velocity.z);
     descriptor.velocity.y = 0.0f;
     descriptor.gravity = 0.0f;
@@ -453,7 +453,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.field24 = 1.033333f;
     object = func_15130374((s32)&descriptor, 1, 4, (u8)arg14, 1);
     if (object != 0) {
-        func_10022EC0(object + 1, &extra, 4);
+        memcpy(object + 1, &extra, 4);
     }
     return 1;
 }

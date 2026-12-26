@@ -30,7 +30,7 @@ s32 func_1518C900(s32 arg0) {
     }
     return *object;
 }
-void func_100043B4(s32, s32); /* extern */
+void memory_set_tag(s32, s32); /* extern */
 
 void func_1518CA04(s32 arg0) {
     if (arg0 != 0x1E4) {
@@ -38,7 +38,7 @@ void func_1518CA04(s32 arg0) {
             D_800DF7D0[arg0] -= 1;
             if (D_800DF7D0[arg0] == 0) {
                 func_1510D630(*(struct Game13AAE0ValueList **)((u8 *)&D_800DF9B8 + arg0 * 4));
-                func_100043B4(*(s32 *)((u8 *)&D_800E0148 + arg0 * 4), 4);
+                memory_set_tag(*(s32 *)((u8 *)&D_800E0148 + arg0 * 4), 4);
             }
         }
     }

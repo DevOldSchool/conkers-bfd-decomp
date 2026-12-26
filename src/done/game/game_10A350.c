@@ -146,9 +146,9 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
 
     state = arg0->state;
     records = arg0->records;
-    state->angleX += (func_150ADA20() % (u32)(state->angleXRange + 1)) * D_800BE9E4;
-    state->angleZ += (func_150ADA20() % (u32)(state->angleZRange + 1)) * D_800BE9E4;
-    state->count += state->rate * D_800BE9A4;
+    state->angleX += (func_150ADA20() % (u32)(state->angleXRange + 1)) * gFrameTicks;
+    state->angleZ += (func_150ADA20() % (u32)(state->angleZRange + 1)) * gFrameTicks;
+    state->count += state->rate * gFrameTimeStep;
     if (state->count > 0.99999f) {
         inverse = 1.0f / state->count;
         {
@@ -162,12 +162,12 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
             u8 angle;
             s32 ok;
 
-            scale = D_800BE9A4;
-            stepScale = D_800BE9A4 * inverse;
+            scale = gFrameTimeStep;
+            stepScale = gFrameTimeStep * inverse;
             x = state->x;
             z = state->z;
-            dx = ((func_151423D8((u8)(state->angleX - 0x40)) * state->swayX) + arg0->position.x) - state->x;
-            dz = ((func_151423D8((u8)(state->angleZ - 0x40)) * state->swayZ) + arg0->position.z) - state->z;
+            dx = ((effect_cos_byte((u8)(state->angleX - 0x40)) * state->swayX) + arg0->position.x) - state->x;
+            dz = ((effect_cos_byte((u8)(state->angleZ - 0x40)) * state->swayZ) + arg0->position.z) - state->z;
             if (state->count > 1.0f) {
                 stepX = dx * inverse;
                 stepZ = dz * inverse;
@@ -195,11 +195,11 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                         do {
                             speed = func_150ADA68() * state->speedRange + state->speedBase;
                             angle = func_150ADA20();
-                            sine1 = func_151423D8(angle);
-                            cosine1 = func_151423D8((u8)(angle - 0x40));
+                            sine1 = effect_cos_byte(angle);
+                            cosine1 = effect_cos_byte((u8)(angle - 0x40));
                             angle2 = ((func_150ADA20() % (u32)(state->pitchRange + 1)) + state->pitchBase);
-                            sine2 = func_151423D8(angle2);
-                            cosine2 = func_151423D8((u8)(angle2 - 0x40));
+                            sine2 = effect_cos_byte(angle2);
+                            cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
                             packet.position[0] = (s16)(arg0->position.x + state->radius * cosine1);
                             packet.position[2] = (s16)(arg0->position.z + state->radius * sine1);
                             packet.velocity_x = (s16)(speed * sine2 * cosine1);
@@ -222,7 +222,7 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                     records[arg0->tail].position.z = z;
                     records[arg0->tail].speed = state->speed;
                     state->widthAngle += func_150ADA20() % (u32)(state->widthAngleRange + 1);
-                    records[arg0->tail].width = func_151423D8((u8)(state->widthAngle - 0x40)) * state->widthRange + state->widthBase;
+                    records[arg0->tail].width = effect_cos_byte((u8)(state->widthAngle - 0x40)) * state->widthRange + state->widthBase;
                     records[arg0->tail].alpha = state->alpha;
                     records[arg0->tail].color = state->color;
                     state->color += state->colorStep + (func_150ADA20() % (u32)(state->colorStepRange + 1));
@@ -250,7 +250,7 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
         state->x = x;
         state->z = z;
     }
-    state->timer -= D_800BE9E4;
+    state->timer -= gFrameTicks;
     if (state->timer < 0) {
         index = arg0->tail - 1;
         if (index < 0) {
@@ -277,13 +277,13 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
     }
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 // RULE-EXCEPTION: redundant test, the reference tests the axis at every site (beqz t8 at 0x150DDBA4) and stores the same value on both paths; as one macro line, a multi-line if/else scores 60 (0x150DDB44 or a1,a2 moves after sll v0,a2,6) and a plain store scores 21857
 #define RIBBON_SET_TC(v, i, x) if (i) (v)->tc[i] = (x); else (v)->tc[i] = (x)
@@ -323,10 +323,10 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *gdl, s16 arg2) {
                 axis[1] = 1;
             }
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)(D_80090B60 + state->textureIndex), 0, 0, 0, 0, state->textureIndex, 0, 0, &flag, 3);
-            gdl = func_15142C10(gdl, state->ribbonColor, state->ribbonColor, state->ribbonColor, 0xFF, &flag);
-            gdl = func_1513F4E4(gdl, combine, &flag);
-            gdl = func_15142B7C(gdl, 1, 0x160600);
-            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
+            gdl = render_set_env_color(gdl, state->ribbonColor, state->ribbonColor, state->ribbonColor, 0xFF, &flag);
+            gdl = render_set_combine_mode(gdl, combine, &flag);
+            gdl = render_set_geometry_mode(gdl, 1, 0x160600);
+            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -400,7 +400,7 @@ Gfx *func_150DD640(Game10A350Actor *arg0, Gfx *gdl, s16 arg2) {
                 gSP1Triangle(gdl++, 0, 1, 2, 0);
                 gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (curTexture < nextTexture) {
-                    func_10022EC0(vtx, vtx - 2, 0x20);
+                    memcpy(vtx, vtx - 2, 0x20);
                     vtx[-2].tc[axis[0]] -= 0x4000;
                     vtx++;
                     vtx[-2].tc[axis[0]] -= 0x4000;

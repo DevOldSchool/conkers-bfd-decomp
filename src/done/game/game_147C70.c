@@ -63,9 +63,9 @@ void func_1511A7C0(Game147C70State *arg0) {
         } while (index < (s32)arg0->value_count);
     }
 }
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1511490C(void *, void *);
+void placed_object_build_transform(void *, void *);
 void func_1511A494(void *, void *, void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -102,13 +102,13 @@ void func_1511A838(Game147C70State *placedObject) {
     vertices = placedObject->vertices;
     scale = placedObject->packed3C & 0xFF;
     if (placedObject->output == NULL) {
-        placedObject->output = func_10003C40(0x28, 1, 0, 0);
+        placedObject->output = memory_alloc(0x28, 1, 0, 0);
         output = placedObject->output;
-        output->bytes = bytes = func_10003C40(placedObject->value_count, 1, 0, 0);
-        output->values = func_10003C40(placedObject->value_count * 4, 1, 0, 0);
+        output->bytes = bytes = memory_alloc(placedObject->value_count, 1, 0, 0);
+        output->values = memory_alloc(placedObject->value_count * 4, 1, 0, 0);
         values = output->values;
-        output->rates = rates = func_10003C40(placedObject->value_count * 4, 1, 0, 0);
-        output->scales = scales = func_10003C40(placedObject->value_count * 4, 1, 0, 0);
+        output->rates = rates = memory_alloc(placedObject->value_count * 4, 1, 0, 0);
+        output->scales = scales = memory_alloc(placedObject->value_count * 4, 1, 0, 0);
         radius = (placedObject->packed3C >> 16) & 0xFFFF;
         if (radius == 0.0f) {
             inv = 1.0f;
@@ -155,7 +155,7 @@ void func_1511A838(Game147C70State *placedObject) {
     }
     if (output->field_1E != 0) {
         old = output->field_1C;
-        output->field_1C += output->field_1D * D_800BE9E4;
+        output->field_1C += output->field_1D * gFrameTicks;
         if (output->field_14 < output->field_18) {
             factor = 0.5f;
         } else {
@@ -164,7 +164,7 @@ void func_1511A838(Game147C70State *placedObject) {
         if (output->field_1C < old || (output->field_1C >= 0x81 && old < 0x81)) {
             output->field_14 *= factor;
         }
-        output->field_10 = func_15048A40(output->field_1C);
+        output->field_10 = math_sin_byte(output->field_1C);
         output->field_10 = output->field_14 * output->field_10;
         if (output->field_14 <= 3.0f) {
             output->field_10 = 0.0f;
@@ -176,8 +176,8 @@ void func_1511A838(Game147C70State *placedObject) {
             values[i] += delta * rates[i];
         }
     }
-    func_1511490C(matrix, placedObject);
-    list = placedObject->lists[D_800BE9C0];
+    placed_object_build_transform(matrix, placedObject);
+    list = placedObject->lists[gFrameBufferIndex];
     shift[0] = placedObject->packed84 & 0xFF;
     shift[1] = (placedObject->packed84 >> 8) & 0xFF;
     shift[2] = (placedObject->packed84 >> 16) & 0xFF;
@@ -190,8 +190,8 @@ void func_1511A838(Game147C70State *placedObject) {
             if (bytes[i] & 0x80) {
                 angle = -angle;
             }
-            offsetX = func_15048A40(angle) * scale;
-            offsetZ = func_150489B0(angle) * scale;
+            offsetX = math_sin_byte(angle) * scale;
+            offsetZ = math_cos_byte(angle) * scale;
             if (output->field_1E != 0) {
                 offsetY = values[i] * scales[i];
             }

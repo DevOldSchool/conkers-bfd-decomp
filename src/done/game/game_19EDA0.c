@@ -42,8 +42,8 @@ void func_151718F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
             step = 0xFFFF / arg7;
             do {
                 a = (angle >> 8) & 0xFF;
-                sine = func_15048A40(a);
-                cosine = func_150489B0(a);
+                sine = math_sin_byte(a);
+                cosine = math_cos_byte(a);
                 z = arg3 * cosine + arg2;
                 dz = (s32)(200.0f * cosine);
                 dzHi = (dz >> 8) & 0xFF;

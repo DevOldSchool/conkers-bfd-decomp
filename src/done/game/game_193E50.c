@@ -40,7 +40,7 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) 
     f32 y;
     f32 z;
 
-    object = func_15167A68(0xD, group, 0xE0, 1, arg4, 1);
+    object = effect_create(0xD, group, 0xE0, 1, arg4, 1);
     if (object != 0) {
         object->timer = 0xA;
         object->x = arg0;
@@ -96,7 +96,7 @@ typedef struct EffectDescriptor193E50 {
 } EffectDescriptor193E50;
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151EFEB8(void *, s32);
+void guMtxL2F(void *, s32);
 
 void func_15166B50(void *arg0) {
     f32 transform[4][4];
@@ -131,7 +131,7 @@ void func_15166B50(void *arg0) {
         effect.alpha = 0xFF;
         effect.flags = 0;
         for (i = 0; i < 3; i++) {
-            func_151EFEB8(transform, (s32) (object + 0x10 + i * 0x40));
+            guMtxL2F(transform, (s32) (object + 0x10 + i * 0x40));
             func_150A7960(transform, -400.0f, 10.0f, 0.0f, &x, &y, &z);
             effect.step = (func_150ADA20() & 0x7F) + 0x55;
             effect.x = (s32) x;
@@ -142,7 +142,7 @@ void func_15166B50(void *arg0) {
         return;
     }
     if (object[0xD0] == 0) {
-        func_1516972C(object);
+        effect_destroy(object);
     }
 }
 typedef struct DisplayCommand193E50 {
@@ -181,7 +181,7 @@ void func_15166F6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 DisplayCommand193E50 *func_15166FD8(DisplayCommand193E50 *arg0, s32 arg1, s32 arg2) {
-    { DisplayCommand193E50 *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&D_80089470; }
+    { DisplayCommand193E50 *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&gMatrixIdentity; }
     return arg0;
 }
 

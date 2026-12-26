@@ -17,14 +17,14 @@ typedef struct Game196DB0Effect {
     u8 payload[0x3C];
 } Game196DB0Effect;
 
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 
 Game196DB0Effect *func_15169900(void *arg0, s32 arg1) {
     Game196DB0Effect *effect;
 
-    effect = func_15167A68(0x5E, 0, 0x4C, 0, arg1, 1);
+    effect = effect_create(0x5E, 0, 0x4C, 0, arg1, 1);
     if (effect != 0) {
-        func_10023A10(arg0, effect->payload, sizeof(effect->payload));
+        bcopy(arg0, effect->payload, sizeof(effect->payload));
     }
     return effect;
 }
@@ -44,7 +44,7 @@ void func_15169988(Game196DB0RenderEffect *arg0) {
         D_8008CA20[(s32)callback]();
     }
     frame = arg0->frame;
-    frame += arg0->frameSpeed * (u32)D_800BE9E4;
+    frame += arg0->frameSpeed * (u32)gFrameTicks;
     temp_t1 = arg0->frameCount << 8;
     if (frame >= temp_t1) {
         frame -= temp_t1;
@@ -54,16 +54,16 @@ void func_15169988(Game196DB0RenderEffect *arg0) {
     timer = arg0->timer;
     arg0->frame = frame;
     if (timer != 0) {
-        timer -= D_800BE9E4;
+        timer -= gFrameTicks;
         if (timer <= 0) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         arg0->timer = timer;
     }
 }
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 s32 func_15094F70();
 Gfx *func_1509629C(Gfx *, void *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
 
@@ -79,7 +79,7 @@ Gfx *func_15169A48(Gfx *arg0, Game196DB0RenderEffect *arg1, s32 arg2) {
         return arg0;
     }
     state = 1;
-    gdl = func_1513F4E4(arg0, arg1->material, &state);
+    gdl = render_set_combine_mode(arg0, arg1->material, &state);
     gDPSetPrimColor(gdl++, 1, 0, arg1->red, arg1->green, arg1->blue, arg1->alpha);
     if (arg1->flags & 1) {
         if (arg1->flags & 2) {
@@ -101,7 +101,7 @@ Gfx *func_15169A48(Gfx *arg0, Game196DB0RenderEffect *arg1, s32 arg2) {
     }
     blend = (arg1->blend == 2) ? 0x100000 : 0;
     renderMode = blend | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20;
-    gdl = func_15142FBC(gdl, renderMode, D_800A4AC8[arg1->mode][0] | D_800A4AC8[arg1->mode][1] | 4, &state);
+    gdl = render_set_other_mode(gdl, renderMode, D_800A4AC8[arg1->mode][0] | D_800A4AC8[arg1->mode][1] | 4, &state);
     return func_1509629C(gdl, arg1->image, arg1->width, arg1->height, arg1->x, arg1->y,
                          arg1->start_s, arg1->start_t, flags, arg1->scale_s, arg1->scale_t,
                          arg1->frame >> 8);

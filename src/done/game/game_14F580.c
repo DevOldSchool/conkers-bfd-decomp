@@ -9,12 +9,12 @@
 
 void func_15122980(void *);
 
-void func_151220D0(struct108 *camera) {
+void func_151220D0(Camera *camera) {
     f32 vector[3];
     f32 temp_fv0;
 
     if (!(camera->controller->button & 4)) {
-        func_15048F90((u8 *)&camera->position, (u8 *)&camera->lookAt, vector);
+        vector_subtract((u8 *)&camera->position, (u8 *)&camera->lookAt, vector);
         vector[0] += camera->previousLookAt.x - camera->lookAt.x;
         vector[2] += camera->previousLookAt.z - camera->lookAt.z;
         temp_fv0 = func_15048FC8(&vector[0]);
@@ -32,7 +32,7 @@ void func_1512E140(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15122170(struct108 *camera) {
+void func_15122170(Camera *camera) {
     f32 deltaZ;
     f32 deltaX;
     f32 distance;
@@ -78,7 +78,7 @@ void func_15122170(struct108 *camera) {
             camera->autoRotateVelocity = 0.0f;
             camera->yaw = heading;
         } else {
-            flags = camera->unk84;
+            flags = camera->availableModes;
             if (flags & 0x40000000) {
                 func_15049688(&camera->yaw, heading, &camera->autoRotateVelocity,
                     3.0f, 6.0f, camera->timeStep);
@@ -95,7 +95,7 @@ void func_15122170(struct108 *camera) {
     func_1512A390(camera);
     func_15123A54(camera);
     func_1512E140(camera);
-    if (camera->unk84 & 0x40000000) {
+    if (camera->availableModes & 0x40000000) {
         func_15123A54(camera);
         camera->targetVerticalOffset = 30.0f;
         func_1512E140(camera);

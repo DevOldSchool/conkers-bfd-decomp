@@ -54,9 +54,9 @@ typedef struct Game1BF090Payload {
 } Game1BF090Payload;
 
 void func_1504715C(void *, void *);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
-s32 func_15191BE0(struct127 *owner, Vec3i *arg1, u8 arg2,
+s32 func_15191BE0(Actor *owner, Vec3i *arg1, u8 arg2,
                   f32 start, f32 end, s16 arg5, f32 scaleX, f32 scaleY,
                   s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 scaleZ,
                   f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 group) {
@@ -84,9 +84,9 @@ s32 func_15191BE0(struct127 *owner, Vec3i *arg1, u8 arg2,
     payload.field5C = arg13;
     payload.field60 = arg14;
     payload.field64 = arg15;
-    effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, group);
+    effect = timer_callback_object_create((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, group);
     if (effect != 0) {
-        func_10022EC0(effect + 1, &payload, 0x68);
+        memcpy(effect + 1, &payload, 0x68);
     }
     return (s32)effect;
 }
@@ -105,16 +105,16 @@ void func_15191D54(u8 *arg0) {
     s32 enabled;
     Vec3i direction;
     f32 (*transform)[4][4];
-    struct127 *owner;
+    Actor *owner;
     Game1BF090Payload *payload;
 
-    owner = *(struct127 **)((TimedEffect *)arg0 + 1);
+    owner = *(Actor **)((TimedEffect *)arg0 + 1);
     payload = (Game1BF090Payload *)((TimedEffect *)arg0 + 1);
     if (owner->interaction_state == 0 || owner->unique_id != payload->mode) {
         ((TimedEffect *)arg0)->timer = -1;
         return;
     }
-    payload->zero += (payload->start + func_150ADA68() * payload->end) * D_800BE9A4;
+    payload->zero += (payload->start + func_150ADA68() * payload->end) * gFrameTimeStep;
     if (payload->zero > 1.0f) {
         transform = owner->jointMatrices;
         if (transform != NULL) {
@@ -258,7 +258,7 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     fragment.kind = ((u8 *)&kind)[3];
     effect = func_15130374((s32)&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
     if (effect != 0) {
-        func_10022EC0(effect + 1, &fragment, 0x28U);
+        memcpy(effect + 1, &fragment, 0x28U);
     }
     return effect;
 }
@@ -365,11 +365,11 @@ s32 func_1519257C(s32 arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_15191BE0(struct127 *, Vec3i *, u8, f32, f32, s16,
+s32 func_15191BE0(Actor *, Vec3i *, u8, f32, f32, s16,
                   f32, f32, s16, s16, u8, u8, f32, f32, f32,
                   u8, u8, s32);
 
-s32 func_151925C4(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
+s32 func_151925C4(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     s32 kind;
     s32 result;
     u8 mode;

@@ -14,7 +14,7 @@ void func_151B8370(void *arg0) {
     temp_v0 = ((TrailEffect *)arg0)->data;
     temp_a1 = *temp_v0;
     if (temp_a1 != 0) {
-        func_1516972C((void *)temp_a1);
+        effect_destroy((void *)temp_a1);
     }
 }
 void func_151B83A0(void *arg0) {

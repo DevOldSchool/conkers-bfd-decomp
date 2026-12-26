@@ -24,7 +24,7 @@ typedef struct Game1D9F10Record {
     f32 field28;
 } Game1D9F10Record;
 
-s32 func_151ACB38(struct127 *, s8 *);
+s32 func_151ACB38(Actor *, s8 *);
 
 Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     Game1D9F10Record *record;
@@ -32,7 +32,7 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     if (arg0 == 0) {
         return 0;
     }
-    record = func_15167A68(0x30, 0, arg2 + 0x30, 1, 0xFF, 1);
+    record = effect_create(0x30, 0, arg2 + 0x30, 1, 0xFF, 1);
     if (record == 0) {
         return 0;
     }
@@ -41,14 +41,14 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
         return 0;
     }
     record->field1C = arg0;
-    record->field20 = ((struct127 *)arg0)->unique_id;
-    record->field24 = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
+    record->field20 = ((Actor *)arg0)->unique_id;
+    record->field24 = ((s32)arg0 - (s32)gActors) / 0x32C;
     record->field28 = arg1;
     record->field10 = 1;
     record->field14 = 0;
     return record;
 }
-s32 func_151ACB38(struct127 *arg0, s8 *arg1) {
+s32 func_151ACB38(Actor *arg0, s8 *arg1) {
     u8 result;
 
     result = 0;
@@ -154,8 +154,8 @@ typedef struct Game1D9F10Line {
     u16 sound;
 } Game1D9F10Line;
 
-void *func_10022EC0(void *, const void *, u32);
-void *func_10003C40(s32, s32, s32, s32);
+void *memcpy(void *, const void *, u32);
+void *memory_alloc(s32, s32, s32, s32);
 
 Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     Game1D9F10Line *line;
@@ -174,16 +174,16 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     s32 count;
     s32 index;
 
-    line = func_15167A68(D_800BE9F0 == LEVEL_W1_POO_CABIN ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
+    line = effect_create(gLevel == LEVEL_W1_POO_CABIN ? 0x4E : 0x2F, 0, arg1 + 0x58, 1, 0xFF, 1);
     if (line == NULL) {
         return NULL;
     }
     count = 20;
-    func_10022EC0(&line->unk_10, arg0, 0x24);
+    memcpy(&line->unk_10, arg0, 0x24);
     line->rider = NULL;
     line->inverseLength = 1.0f / line->length;
     line->field52 = 0;
-    line->points = func_10003C40(0x1E0, 1, 0, 0);
+    line->points = memory_alloc(0x1E0, 1, 0, 0);
     x = line->x;
     z = line->z;
     top = line->top;
@@ -198,8 +198,8 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
         line->points[i].velocity[2] = 0;
     }
     line->step = (f32)(top - bottom) / (count - 1);
-    line->vertices = func_10003C40(0xA00, 1, 2, 0);
-    if (D_800BE9F0 == LEVEL_W1_COG_LAND) {
+    line->vertices = memory_alloc(0xA00, 1, 2, 0);
+    if (gLevel == LEVEL_W1_COG_LAND) {
         line->texture = 0x37;
         shift = 4;
     } else {
@@ -208,7 +208,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     }
     r = 0xFF;
     g = 0xFF;
-    if (D_800BE9F0 == LEVEL_W5_BANK_ENTRANCE) {
+    if (gLevel == LEVEL_W5_BANK_ENTRANCE) {
         r = 0x58;
         g = 0x4B;
         b = 0x2C;
@@ -288,7 +288,7 @@ void func_151AD174(void *arg0) {
 
     total = 0.0f;
     if (line->field52 != 0) {
-        line->field52 -= D_800BE9E4;
+        line->field52 -= gFrameTicks;
         if (line->field52 < 0) {
             line->field52 = 0;
         }
@@ -300,12 +300,12 @@ void func_151AD174(void *arg0) {
         index = line->rider->nested->frame;
         angle = (line->rider->nested->swingAngle + (line->rider->heading >> 8)) & 0xFF;
         force = line->rider->nested->swingSpeed * 1.9f;
-        line->points[index].velocity[0] += force * func_150489B0(angle);
-        line->points[index].velocity[2] -= force * func_15048A40(angle);
+        line->points[index].velocity[0] += force * math_cos_byte(angle);
+        line->points[index].velocity[2] -= force * math_sin_byte(angle);
         angle = line->rider->heading >> 8;
         force = line->rider->speed * 19.0f;
-        line->points[index].velocity[0] += force * func_150489B0(angle);
-        line->points[index].velocity[2] -= force * func_15048A40(angle);
+        line->points[index].velocity[0] += force * math_cos_byte(angle);
+        line->points[index].velocity[2] -= force * math_sin_byte(angle);
         line->points[index].velocity[1] -= 1000.0f;
         timer = line->rider->nested->swingTimer - 1;
         if (timer <= 0) {
@@ -315,8 +315,8 @@ void func_151AD174(void *arg0) {
         line->rider->nested->swingTimer = timer;
     }
     if (line->field4C != 0.0f) {
-        line->points[line->frame].velocity[0] -= line->field4C * func_150489B0(line->unk_50);
-        line->points[line->frame].velocity[2] += line->field4C * func_15048A40(line->unk_50);
+        line->points[line->frame].velocity[0] -= line->field4C * math_cos_byte(line->unk_50);
+        line->points[line->frame].velocity[2] += line->field4C * math_sin_byte(line->unk_50);
         line->field4C *= 0.9f;
     }
     for (i = 0; i < last + 1; i++) {
@@ -371,7 +371,7 @@ void func_151AD174(void *arg0) {
                 velocity[j] += pull[j] * 1.24;
             }
             position[j] += velocity[j];
-            if (D_800BE9F0 == LEVEL_W5_BANK_ENTRANCE && position[0] > 1150.0f) {
+            if (gLevel == LEVEL_W5_BANK_ENTRANCE && position[0] > 1150.0f) {
                 position[0] = 1150.0f;
             }
         }
@@ -455,12 +455,12 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
         ox *= 4.0f;
         oy *= 4.0f;
         oz *= 4.0f;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[0] = x + ox;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[1] = y + oy;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 0].ob[2] = z + oz;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[0] = x - ox;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[1] = y - oy;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 2].ob[2] = z - oz;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 0].ob[0] = x + ox;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 0].ob[1] = y + oy;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 0].ob[2] = z + oz;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 2].ob[0] = x - ox;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 2].ob[1] = y - oy;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 2].ob[2] = z - oz;
         length = sqrtf(-dy * -dy + dx * dx);
         if (length != 0.0f) {
             oz = 0.0f;
@@ -475,12 +475,12 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
         ox *= 4.0f;
         oy *= 4.0f;
         oz *= 4.0f;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[0] = x + ox;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[1] = y + oy;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 1].ob[2] = z + oz;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[0] = x - ox;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[1] = y - oy;
-        line->vertices[(D_800BE9C0 * count + i) * 4 + 3].ob[2] = z - oz;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 1].ob[0] = x + ox;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 1].ob[1] = y + oy;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 1].ob[2] = z + oz;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 3].ob[0] = x - ox;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 3].ob[1] = y - oy;
+        line->vertices[(gFrameBufferIndex * count + i) * 4 + 3].ob[2] = z - oz;
     }
     gSPSetGeometryMode(gdl++, G_CULL_BACK);
     gSPClearGeometryMode(gdl++, G_CULL_FRONT);
@@ -491,7 +491,7 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     gDPSetOtherMode(gdl++, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0xF, 0x552078);
     s = (width + 0x100) << 5;
     for (i = 0; i < count - 1; i++) {
-        gSPVertex(gdl++, &line->vertices[(D_800BE9C0 * count + i) * 4], 8, 0);
+        gSPVertex(gdl++, &line->vertices[(gFrameBufferIndex * count + i) * 4], 8, 0);
         gSP1Triangle(gdl++, 0, 1, 4, 0);
         gSP1Triangle(gdl++, 1, 5, 4, 0);
         gSP1Triangle(gdl++, 1, 2, 5, 0);
@@ -514,7 +514,7 @@ typedef struct Game1D9F10Event {
     u8 type;
 } Game1D9F10Event;
 
-s32 func_151ACB38(struct127 *, s8 *);
+s32 func_151ACB38(Actor *, s8 *);
 void func_151AE0E4(void *, u8);
 void func_151AE264(void *);
 
@@ -523,7 +523,7 @@ void func_151AE06C(Game1D9F10Actor *rider, Game1D9F10Event *arg1) {
     u8 type;
     s32 active_type;
 
-    if (func_151ACB38((struct127 *)rider, &matched) != 0) {
+    if (func_151ACB38((Actor *)rider, &matched) != 0) {
         type = arg1->type;
         active_type = rider->nested->active_type;
         if (active_type == 0) {
@@ -553,27 +553,27 @@ void func_151AE0E4(void *rider, u8 arg1) {
         }
     }
     if (record->field52 != 0 ||
-        ((struct127 *)rider)->health == 0 ||
-        ((struct127 *)rider)->stunned != 0) {
+        ((Actor *)rider)->health == 0 ||
+        ((Actor *)rider)->stunned != 0) {
         return;
     }
     func_151AE2BC(&((Game1D9F10Actor *)rider)->nested->progress, record,
-                   ((struct127 *)rider)->x_position,
-                   ((struct127 *)rider)->y_position,
-                   ((struct127 *)rider)->z_position);
+                   ((Actor *)rider)->x_position,
+                   ((Actor *)rider)->y_position,
+                   ((Actor *)rider)->z_position);
     count = 140.0f / record->step;
     index = (f32)(record->count - count - 1) * ((Game1D9F10Actor *)rider)->nested->progress;
     point[0] = record->points[index].position[0];
     point[1] = record->points[index].position[1];
     point[2] = record->points[index].position[2];
-    dist = (point[0] - ((struct127 *)rider)->x_position) * (point[0] - ((struct127 *)rider)->x_position) +
-           (point[1] - ((struct127 *)rider)->y_position) * (point[1] - ((struct127 *)rider)->y_position) +
-           (point[2] - ((struct127 *)rider)->z_position) * (point[2] - ((struct127 *)rider)->z_position);
+    dist = (point[0] - ((Actor *)rider)->x_position) * (point[0] - ((Actor *)rider)->x_position) +
+           (point[1] - ((Actor *)rider)->y_position) * (point[1] - ((Actor *)rider)->y_position) +
+           (point[2] - ((Actor *)rider)->z_position) * (point[2] - ((Actor *)rider)->z_position);
     if (dist > 10000.0f) {
         return;
     }
     ((Game1D9F10Actor *)rider)->nested->active_type = arg1;
-    ((struct127 *)rider)->disable_jump = 0x12;
+    ((Actor *)rider)->disable_jump = 0x12;
     ((Game1D9F10Actor *)rider)->nested->model = record;
     record->rider = rider;
 }
@@ -583,9 +583,9 @@ void func_151AE264(void *arg0) {
     Game1D9F10Line *model;
 
     model = ((Game1D9F10Actor *)arg0)->nested->model;
-    temp_fv0 = ((struct127 *)arg0)->xz_velocity * 0.89f;
+    temp_fv0 = ((Actor *)arg0)->xz_velocity * 0.89f;
     model->field4C = temp_fv0;
-    model->unk_50 = ((struct127 *)arg0)->moveAngle >> 8;
+    model->unk_50 = ((Actor *)arg0)->moveAngle >> 8;
     model->frame = ((Game1D9F10Actor *)arg0)->nested->frame;
     model->field52 = 0x14;
     model->rider = 0;
@@ -674,8 +674,8 @@ void func_151AE3A8(s32 arg0) {
     actor = record->field1C;
     model = actor->nested->model;
     angle = func_15143E08((u16 *)actor) - 0x80;
-    cosine = func_151423D8(angle - 0x40);
-    sine = func_151423D8(angle);
+    cosine = effect_cos_byte(angle - 0x40);
+    sine = effect_cos_byte(angle);
     state = actor->nested;
     radius = record->field28;
     oldX = actor->x;
@@ -717,7 +717,7 @@ void *func_151AE590(u8 arg0) {
         u8 j;
 
         for (j = 0; j < 2; j++) {
-            node = D_800DCE50[j][D_800A9270[i]];
+            node = gEffectLists[j][D_800A9270[i]];
             while (node != 0) {
                 EffectLink *next;
 

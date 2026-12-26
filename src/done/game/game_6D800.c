@@ -32,7 +32,7 @@ typedef void (*Game6D800Handler)(void *);
 
 /*
  * This unit's .data from 0x800844B0: the 256-entry handler table indexed by a display-list
- * command's opcode byte, then the word func_15040CC8 passes to func_1500390C, with
+ * command's opcode byte, then the word func_15040CC8 passes to flat_asset_find_cached_index, with
  * end-of-object padding to 0x800848C0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
@@ -166,27 +166,27 @@ void func_150403C8(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
                 address |= 0x80000000;
                 if (++D_800C68A1 == 20) {
                     func_15040CC8(cmd);
-                    D_8003C8E0 = 0xC00005B;
+                    gLastActivity = 0xC00005B;
                     func_150AD770();
                 }
                 if (address > 0x80000000 && address < 0xA0000000 && !(address & 7)) {
                     func_150403C8((Gfx *) address, 0, cmd);
                 } else {
                     func_15040CC8(cmd);
-                    D_8003C8E0 = 0xC00005B;
+                    gLastActivity = 0xC00005B;
                     func_150AD770();
-                    D_800BE9C0 = 1 - D_800BE9C0;
+                    gFrameBufferIndex = 1 - gFrameBufferIndex;
                     func_10007DA0();
-                    D_800BE9C0 = 1 - D_800BE9C0;
+                    gFrameBufferIndex = 1 - gFrameBufferIndex;
                 }
                 if (D_800C68A1 > 0) {
                     D_800C68A1--;
                 } else {
-                    D_8003C8E0 = 0xC00005B;
+                    gLastActivity = 0xC00005B;
                     func_150AD770();
-                    D_800BE9C0 = 1 - D_800BE9C0;
+                    gFrameBufferIndex = 1 - gFrameBufferIndex;
                     func_10007DA0();
-                    D_800BE9C0 = 1 - D_800BE9C0;
+                    gFrameBufferIndex = 1 - gFrameBufferIndex;
                 }
                 break;
             case (s8) G_RDPPIPESYNC:
@@ -248,10 +248,10 @@ void func_150403C8(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
             case (s8) G_MOVEWORD: {
                 u32 index = (cmd->words.w0 >> 16) & 0xFF;
                 s32 offset = cmd->words.w0 & 0xFFFF;
-                u32 value = cmd->words.w1;
+                u32 w1 = cmd->words.w1;
 
                 if (index == G_MW_SEGMENT) {
-                    D_800C6860[offset / 4] = value;
+                    D_800C6860[offset / 4] = w1;
                 }
             } break;
             case -0x2D:
@@ -285,27 +285,27 @@ void func_150403C8(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
             case 8:
                 break;
             default:
-                D_8003C8E0 = 0xC00005B;
+                gLastActivity = 0xC00005B;
                 func_150AD770();
                 break;
         }
         if (sync && D_800C68A0) {
             func_15040CC8(cmd);
             D_800C68A0 = 0;
-            D_8003C8E0 = 0xC00005B;
+            gLastActivity = 0xC00005B;
             func_150AD770();
-            D_800BE9C0 = 1 - D_800BE9C0;
+            gFrameBufferIndex = 1 - gFrameBufferIndex;
             func_10007DA0();
-            D_800BE9C0 = 1 - D_800BE9C0;
+            gFrameBufferIndex = 1 - gFrameBufferIndex;
         }
         if (pending) {
             pending = 0;
             func_15040CC8(cmd);
-            D_8003C8E0 = 0xC00005B;
+            gLastActivity = 0xC00005B;
             func_150AD770();
-            D_800BE9C0 = 1 - D_800BE9C0;
+            gFrameBufferIndex = 1 - gFrameBufferIndex;
             func_10007DA0();
-            D_800BE9C0 = 1 - D_800BE9C0;
+            gFrameBufferIndex = 1 - gFrameBufferIndex;
         }
         cmd++;
     }
@@ -493,7 +493,7 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
     s32 i;
     s32 depth;
     u32 type;
-    u32 value;
+    u32 w1;
     u32 vtxSegment;
     Vtx *vtx;
 
@@ -537,9 +537,9 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
             case (u8) G_MOVEWORD:
                 type = (cmd->words.w0 >> 16) & 0xFF;
                 offset = cmd->words.w0 & 0xFFFF;
-                value = cmd->words.w1;
+                w1 = cmd->words.w1;
                 if (type == G_MW_SEGMENT) {
-                    D_800C6860[offset >> 2] = value;
+                    D_800C6860[offset >> 2] = w1;
                 }
                 cmd++;
                 break;
@@ -590,7 +590,7 @@ void func_15040CC8(Gfx *arg0) {
     }
     if (D_800848B0[0] != 0) {
         // RULE-EXCEPTION: interchangeable dead re-assignment (v0 is discarded), a later write of i keeps the loop exit slti $at,$s0,0xA at 0x15040D24; a bare call or a separate local scores 837 (li $s2,10; bnel); i = 0 with a mixed [i]/[0] index also scores 0
-        i = func_1500390C(D_800848B0[0]);
+        i = flat_asset_find_cached_index(D_800848B0[0]);
     }
 }
 void func_15040D60(s32 arg0) {

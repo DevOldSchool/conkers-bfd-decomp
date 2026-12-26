@@ -12,10 +12,10 @@ s32 func_1505D1C4(f32, f32, s32, s32, s32, u16, s32, s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
-s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
+s32 func_150E1570(Actor *arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5, f32 arg6, s32 arg7, s32 arg8) {
     f32 matrix[16];
-    struct127 *actor;
+    Actor *actor;
     f32 dx;
     f32 dy;
     f32 dz;
@@ -34,9 +34,9 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
     dy = arg2 - arg5;
     dz = arg3 - arg6;
     length = sqrtf(dx * dx + dy * dy + dz * dz);
-    ownerIndex = arg0 != 0 ? arg0->unk124 - 1 : -1;
+    ownerIndex = arg0 != 0 ? arg0->owner - 1 : -1;
     best = -1;
-    actor = D_800CC2D0;
+    actor = gActors;
     for (index = 0; index != 25; index++, actor++) {
         if (actor->interaction_state != 0 && index != arg7 && actor->health != 0 &&
             actor->immune == 0 && index != ownerIndex) {
@@ -50,9 +50,9 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
         }
     }
     if (best != -1) {
-        actor = &D_800CC2D0[best];
+        actor = &gActors[best];
         result = func_1505D1C4(actor->x_position, (f32)actor->hitCenterY + actor->y_position,
-                              *(s32 *)&actor->z_position, arg8, D_800C3E78, 0, 0, 0);
+                              *(s32 *)&actor->z_position, arg8, gDebugActorIndex, 0, 0, 0);
         actor->moveAngle = arg0->moveAngle;
     }
     return result;

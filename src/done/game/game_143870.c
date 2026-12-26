@@ -27,15 +27,15 @@ void func_151163C0(PlacedObject *object) {
     object->yOffset = func_15047C00((f32)object->unk_7C.w * 0.0000958738f) * heightScale;
     result = func_15047C00((f32)object->unk_80.w * 0.0000958738f) * swayScale;
     object->angleX = result;
-    object->unk_7C.w += heightRate * D_800BE9E4;
-    object->unk_80.w += swayRate * D_800BE9E4;
+    object->unk_7C.w += heightRate * gFrameTicks;
+    object->unk_80.w += swayRate * gFrameTicks;
     object->velocityY = object->y - previousHeight;
     object->spinX = result - previousSway;
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_15116888(s32, s32, s32, struct127 *);
-void func_100111C8(u16);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 func_15116888(s32, s32, s32, Actor *);
+void sound_stop(u16);
 void func_1511515C(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -69,7 +69,7 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
     if (!(arg0->flags & 4)) {
         push = 0;
     } else {
-        push = func_15116888(arg0->x, arg0->z, (s32)&arg0->unk_7C, D_800CC2D0) >> 3;
+        push = func_15116888(arg0->x, arg0->z, (s32)&arg0->unk_7C, gActors) >> 3;
     }
     if ((arg1 & 1) && push < 0) {
         push = 0;
@@ -118,13 +118,13 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
     } else if (timer > 0) {
         if (value > 0) {
             value++;
-            arg0->timer = timer - D_800BE9E4;
+            arg0->timer = timer - gFrameTicks;
             if (arg0->timer <= 0) {
                 arg0->timer = -1;
             }
         } else {
             value--;
-            arg0->timer = timer - D_800BE9E4;
+            arg0->timer = timer - gFrameTicks;
             if (arg0->timer <= 0) {
                 arg0->timer = -1;
             }
@@ -151,18 +151,18 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
         amount = amount * arg3 - 500.0f;
         if (sound == 0) {
             if (velocity > 0.01f) {
-                arg0->sound = func_10010F88(arg2, pitch, (s16)amount, 0, -1, arg0->x, arg0->y, arg0->z, 1000, 6000);
+                arg0->sound = sound_play(arg2, pitch, (s16)amount, 0, -1, arg0->x, arg0->y, arg0->z, 1000, 6000);
             }
         } else if (velocity > 0.01f) {
             func_1000F91C(sound, (u16)pitch, amount, 0, -1, arg0->x, arg0->y, arg0->z, 200, 2000);
         } else {
-            func_100111C8(sound);
+            sound_stop(sound);
             arg0->sound = 0;
         }
     }
 }
 
-s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, struct127 *arg3) {
+s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, Actor *arg3) {
     s32 x;
     s32 z;
     s32 bearing;
@@ -181,7 +181,7 @@ s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, struct127 *arg3) {
     angle = arg3->moveAngle;
     angle = 0x40 - (angle >> 8);
     angle -= bearing;
-    cosine = func_15048A40(angle);
+    cosine = math_sin_byte(angle);
     result = arg3->xz_velocity * cosine;
     return (s32)result;
 }

@@ -7,9 +7,9 @@
  */
 
 
-void level_wmp_tank_camera_update(struct108 *arg0) {
+void level_wmp_tank_camera_update(Camera *arg0) {
     f32 targetDistance;
-    struct127 *actor;
+    Actor *actor;
 
     if ((arg0->zoneSubtype != 0) || (arg0->zoneCommandApplied == 0)) {
         arg0->targetHeight = 117.0f;

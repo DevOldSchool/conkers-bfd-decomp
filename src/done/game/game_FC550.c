@@ -15,10 +15,10 @@ void func_150CF0A0(PlacedObject *arg0) {
 
     if ((arg0->state & 3) != 2) {
         if ((arg0->flags & 4) && (D_800CC5EC->unk57 != 0)) {
-            temp_v0 = func_151149AC(0xFE);
+            temp_v0 = placed_object_find_by_id(0xFE);
             temp_v0->state &= 0xFFFC;
             temp_v0->state |= 2;
-            temp_v0_2 = func_151149AC(0xFD);
+            temp_v0_2 = placed_object_find_by_id(0xFD);
             temp_v0_2->state &= 0xFFFC;
             temp_v0_2->state |= 2;
         }

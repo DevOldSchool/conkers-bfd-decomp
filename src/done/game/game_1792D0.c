@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 typedef struct Game1792D0Beam {
     u8 unk_0[0x34];
@@ -36,7 +36,7 @@ void func_1514BE20(Game1792D0Beam *arg0) {
         delta.x = end.x - start->x;
         delta.y = end.y - start->y;
         delta.z = end.z - start->z;
-        if (func_15145128(&delta.x, &delta.x, &length, &inverse) != 0) {
+        if (vector_normalize(&delta.x, &delta.x, &length, &inverse) != 0) {
             arg0->end.x = arg0->start.x + delta.x * 100.0f;
             arg0->end.y = arg0->start.y + delta.y * 100.0f;
             arg0->end.z = arg0->start.z + delta.z * 100.0f;

@@ -10,12 +10,12 @@
 s32 func_1509BE40(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
 
-void level_w1_training_camera_update(struct108 *arg0) {
-    if (!(*D_800D2E4C & 0x80)) {
+void level_w1_training_camera_update(Camera *arg0) {
+    if (!(*gTaskDoneBits & 0x80)) {
         if (func_1509BE40(0, 0x2000, 0xBB) != -1) {
             if (func_15123934(arg0, arg0->movementMode, 0,
                                arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
-                arg0->unk84 |= 0x01000000;
+                arg0->availableModes |= 0x01000000;
                 func_151254F4(arg0, D_800CC335 - 1);
                 arg0->targetVerticalOffset = 100.0f;
             }

@@ -60,7 +60,7 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
+s32 func_150F03F8(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     s32 result;
     Vec3f position;
     Vec3f direction;
@@ -110,7 +110,7 @@ s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
             lightPosition[0] = position.x;
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
-            func_151602C0(&light, lightPosition, func_150ADA20() % 51U + 80,
+            light_effect_create(&light, lightPosition, func_150ADA20() % 51U + 80,
                           255, 255, 255, 255, 0, 0, arg2, group);
             values[1] = (func_150ADA68() * 1906.0f + 969.0f) * 0.001f;
             values[0] = (func_150ADA68() * 911.0f + 628.0f) * 0.1f;
@@ -123,7 +123,7 @@ s32 func_150F03F8(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
     return result;
 }
 
-/* Call context: func_1516972C: unique active declaration in the allowed source */
+/* Call context: effect_destroy: unique active declaration in the allowed source */
 
 void func_150F07E4(Game11C2B0PartHandle *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a0;
@@ -134,7 +134,7 @@ void func_150F07E4(Game11C2B0PartHandle *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0) {
         temp_v1 = arg1->subject.address;
         if ((temp_v1 == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         temp_a0 = arg1->subject.address;
@@ -144,12 +144,12 @@ void func_150F07E4(Game11C2B0PartHandle *arg0, EffectEvent *arg1, u8 arg2) {
             return;
         }
         if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (struct127 *)temp_a0;
+            temp_v0->actor = (Actor *)temp_a0;
             temp_v0->actorKey = arg1->unk_08;
         }
     }
 }
-/* Call context: func_1516972C: unique active declaration in the allowed source */
+/* Call context: effect_destroy: unique active declaration in the allowed source */
 
 void func_150F088C(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *temp_v0;
@@ -159,19 +159,19 @@ void func_150F088C(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0) {
         first = arg1->subject.address;
         if ((first == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (struct127 *)arg1->subject.address;
+            temp_v0->actor = (Actor *)arg1->subject.address;
             temp_v0->actorKey = arg1->unk_08;
         }
     }
 }
-void func_150F0938(struct127 *actor) {
+void func_150F0938(Actor *actor) {
     func_15160A58(actor, 0x25, &D_800A1674, 2, 0x12C, 4, 0, 0xFF,
                   0, 0xFF, 0, -1, 0, 0, 0xFF, 1);
     func_15160A58(actor, 2, &D_800A1680, 2, 0x12C, 0xD, 0xFF, 0xFF,
@@ -302,7 +302,7 @@ typedef struct Game11D830EffectInitPacket {
 
 /* Payload of the sprites that func_150F0BEC makes; it begins like an EffectOwner. */
 typedef struct Game11D830SpawnTail {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;
     u8 pad5[3];
     f32 x;
@@ -311,9 +311,9 @@ typedef struct Game11D830SpawnTail {
 } Game11D830SpawnTail;
 
 f32 func_150ADA68(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
-void func_150F0BEC(struct127 *actor) {
+void func_150F0BEC(Actor *actor) {
     Game11D830EffectInitPacket packet;
     Game11D830SpawnTail tail;
     SpriteEffect *result;
@@ -341,8 +341,8 @@ void func_150F0BEC(struct127 *actor) {
     packet.position.x = actor->x_position;
     packet.position.y = actor->y_position;
     packet.position.z = actor->z_position;
-    packet.offset = D_800A5480;
-    packet.velocity = D_800A5480;
+    packet.offset = gVectorZero;
+    packet.velocity = gVectorZero;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.field_22 = 1;
@@ -376,16 +376,16 @@ void func_150F0BEC(struct127 *actor) {
     tail.z = 2.0f * func_150ADA68() * 3.1415927f;
     result = func_15130280(&packet, 1, 0, 0x14, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0(result + 1, &tail, 0x14);
+        memcpy(result + 1, &tail, 0x14);
     }
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_150F0E48(SpriteEffect *arg0, s32 arg1) {
     Game11D830SpawnTail *tail = (Game11D830SpawnTail *)(arg0 + 1);
-    struct127 *actor = tail->actor;
+    Actor *actor = tail->actor;
 
     if (actor->unique_id != tail->actorKey) {
         return 0;
@@ -393,12 +393,12 @@ s32 func_150F0E48(SpriteEffect *arg0, s32 arg1) {
     arg0->position.x = actor->x_position;
     arg0->position.y = actor->y_position;
     arg0->position.z = actor->z_position;
-    tail->x += 0.263f * D_800BE9A4;
-    tail->y += 0.303f * D_800BE9A4;
-    tail->z += 0.25f * D_800BE9A4;
-    tail->x = func_15144B68(tail->x);
-    tail->y = func_15144B68(tail->y);
-    tail->z = func_15144B68(tail->z);
+    tail->x += 0.263f * gFrameTimeStep;
+    tail->y += 0.303f * gFrameTimeStep;
+    tail->z += 0.25f * gFrameTimeStep;
+    tail->x = math_wrap_two_pi(tail->x);
+    tail->y = math_wrap_two_pi(tail->y);
+    tail->z = math_wrap_two_pi(tail->z);
     arg0->halfWidth = func_15047D60(tail->x) * 243.0f + 780.0f;
     arg0->halfHeight = func_15047D60(tail->y) * 243.0f + 780.0f;
     arg0->alpha = func_15047D60(tail->z) * 50.0f + 200.0f;
@@ -413,12 +413,12 @@ void func_150F1020(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (Game11D830SpawnTail *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             Game11D830SpawnTail *dst = temp_v0;
 
-            dst->actor = (struct127 *)arg1->subject.address;
+            dst->actor = (Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if ((temp_t6 == 0) || (temp_t6 == 0x43)) {
@@ -426,22 +426,22 @@ void func_150F1020(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
         if ((temp_v1 == (s32)temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 /* Payload of the timed effect that func_150F10D4 makes. */
 typedef struct Game11D830SpawnPacket {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;
     u8 pad5[3];
     f32 field_8;            // sprites due but not made yet
     Vec3f position;         // the actor's, as of the last update
 } Game11D830SpawnPacket;
 
-void func_150F10D4(struct127 *actor) {
+void func_150F10D4(Actor *actor) {
     Game11D830SpawnPacket packet;
     TimedEffect *temp_v0;
 
@@ -451,9 +451,9 @@ void func_150F10D4(struct127 *actor) {
     packet.position.x = actor->x_position;
     packet.position.y = actor->y_position;
     packet.position.z = actor->z_position;
-    temp_v0 = func_15149130(0x12C, -1, 0x4C, -1, 0, 0x3A, 0x18, 0xFF, 1);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x4C, -1, 0, 0x3A, 0x18, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0x18);
+        memcpy(temp_v0 + 1, &packet, 0x18);
     }
 }
 
@@ -469,7 +469,7 @@ typedef struct Game11D830SparkTail {
 
 void func_150F1170(TimedEffect *arg0) {
     Game11D830SpawnPacket *state;
-    struct127 *target;
+    Actor *target;
     Vec3f old;
     f32 dx;
     f32 dy;
@@ -489,7 +489,7 @@ void func_150F1170(TimedEffect *arg0) {
     dx = state->position.x - old.x;
     dy = state->position.y - old.y;
     dz = state->position.z - old.z;
-    state->field_8 += (0.109000005f + func_150ADA68() * 0.284f) * D_800BE9A4;
+    state->field_8 += (0.109000005f + func_150ADA68() * 0.284f) * gFrameTimeStep;
     if (state->field_8 > 1.0f) {
         Game11D830SparkTail tail;
         s32 flags2;
@@ -535,9 +535,9 @@ void func_150F1170(TimedEffect *arg0) {
                 pos->y = dy * t + old.y;
                 pos->z = dz * t + old.z;
             }
-            packet.velocity.x = dx * D_800BE9A8 * 0.333f;
-            packet.velocity.y = dy * D_800BE9A8 * 0.333f;
-            packet.velocity.z = dz * D_800BE9A8 * 0.333f;
+            packet.velocity.x = dx * gFrameTimeStepInverse * 0.333f;
+            packet.velocity.y = dy * gFrameTimeStepInverse * 0.333f;
+            packet.velocity.z = dz * gFrameTimeStepInverse * 0.333f;
             tail.field_0 = func_150ADA20() & 0xFF;
             tail.field_1 = (u8)(func_150ADA20() & 0xFF);
             tail.field_2 = func_150ADA20() % 5 + 4;
@@ -562,7 +562,7 @@ void func_150F1170(TimedEffect *arg0) {
             packet.halfWidth = packet.halfHeight = func_150ADA68() * 514.0f + 404.0f;
             result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &tail, 0x10);
+                memcpy(result + 1, &tail, 0x10);
             }
             state->field_8 -= 1.0f;
         } while (state->field_8 > 1.0f);
@@ -581,7 +581,7 @@ void func_150F15F8(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
         if (arg1->unk_04.key == temp_a2->actorKey) {
         hit:
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
@@ -599,12 +599,12 @@ void func_150F1684(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
     temp_v1 = (Game11D830LightOwner *)(arg0 + 1);
     if ((arg2 == 0x43) && (((word = arg1->subject.address) == temp_v1->subject) || (arg1->unk_04.key == temp_v1->key))) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150F16DC(struct127 *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
+void func_150F16DC(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
     f32 position[3];
     u8 variant;
 
@@ -654,7 +654,7 @@ void func_150F16DC(struct127 *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
         lightPosition[2] = position[2];
         // RULE-EXCEPTION: reuse, random holds the light radius before the lifetime roll; an inline radius call or a separate radius local moves the spills at 0x150F17E8 (sw v1,0x48(sp) / sw v0,0x4C(sp)) one word down (16-41)
         random = func_150ADA20() % 51U + 0x50;
-        func_151602C0(&light, lightPosition, random,
+        light_effect_create(&light, lightPosition, random,
                       255, 255, 255, 255, 0, 0, arg3, group);
 
         motion.values[1] = (func_150ADA68() * 701.0f + 1925.0f) * 0.001f;
@@ -689,7 +689,7 @@ const f32 D_800A18CC[3] = { 1.0f, 1.0f, 1.0f };
 const s32 D_800A18D8[2] = { 45, 46 };
 const f32 D_800A18E0[2] = { 1.0f, 1.0f };
 
-void func_150F1A00(struct127 *arg0) {
+void func_150F1A00(Actor *arg0) {
     s32 i;
     Game11D830Weights weights;
     s32 j;
@@ -712,7 +712,7 @@ void func_150F1A00(struct127 *arg0) {
     }
     angle = &D_800CC298.scaleAngle;
     weight = weights.value[index];
-    *angle += weight * D_800BE9E4;
+    *angle += weight * gFrameTicks;
     scale = ((func_15047C00((f32)*angle * 0.0000958738f) + 1.0f)
              * 0.5f * 0.35000002f) + 0.9f;
     base = arg0->jointMatrices;
@@ -734,7 +734,7 @@ GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
     } else {
         matched = 0;
     }
-    increment = D_800BE9E4 * 0x222;
+    increment = gFrameTicks * 0x222;
     if (matched != 0) {
         value = D_800CC298.unk_12 - increment;
         if ((f32)value > -6553.6f) {
@@ -757,7 +757,7 @@ GameCommand *func_150F1B48(GameCommand *arg0, s32 arg1) {
     }
     return arg0;
 }
-void func_150F1CB0(struct127 *arg0) {
+void func_150F1CB0(Actor *arg0) {
     if (arg0->animationId.uh == 0x14) {
         arg0->textureIndex[0] = 0x1B;
     } else {
@@ -787,7 +787,7 @@ typedef struct GameF1D10ExtendedBurst {
     u8 pad41[3];
 } GameF1D10ExtendedBurst;
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_1515080C(void *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
@@ -814,7 +814,7 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
         func_151D5404(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
         func_151D5334(&position, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
         func_151D5514(&position, arg1, group);
-        func_10010F88((func_150ADA20() & 8) + 0x2B6, 0x7FFF, 0, 0, 0,
+        sound_play((func_150ADA20() & 8) + 0x2B6, 0x7FFF, 0, 0, 0,
                      (s32)position.x, (s32)position.y, (s32)position.z, 4000, 6000);
         func_151D3FF4(&position.x, arg1, group);
         func_151541B8(&position, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,

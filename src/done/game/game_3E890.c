@@ -30,7 +30,7 @@ typedef struct {
 } Game3E890SceneDescriptor;
 typedef struct { f32 values[7]; } Game3E890SceneExtra;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_151407D0(void *, u32, Game3E890SceneDescriptor *,
                   u8, u8, u8, u8, s8, u8, s32);
 
@@ -89,7 +89,7 @@ void level_w5_throne_room_init(void) {
     parameters.values[8] = 0.000001f;
     result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0((void *)(result + 0x170), &extra, 0x1CU);
+        memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
     descriptor.position[0] = -520.0f;
     descriptor.target[0] = -520.0f;
@@ -99,7 +99,7 @@ void level_w5_throne_room_init(void) {
     descriptor.target[2] = 2220.0f;
     result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0((void *)(result + 0x170), &extra, 0x1CU);
+        memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
     descriptor.position[1] = 70.0f;
     descriptor.target[1] = 70.0f;
@@ -109,7 +109,7 @@ void level_w5_throne_room_init(void) {
     descriptor.target[0] = -584.0f;
     result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0((void *)(result + 0x170), &extra, 0x1CU);
+        memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
     descriptor.position[0] = 506.0f;
     descriptor.target[0] = 506.0f;
@@ -119,7 +119,7 @@ void level_w5_throne_room_init(void) {
     descriptor.target[2] = -208.0f;
     result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0((void *)(result + 0x170), &extra, 0x1CU);
+        memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
 }
 typedef struct Game3E890Motion {
@@ -152,10 +152,10 @@ typedef struct Game3E890Object {
     Game3E890Controller controller;
 } Game3E890Object;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_1501175C(struct127 *owner, u8 arg1, s32 group) {
+void func_1501175C(Actor *owner, u8 arg1, s32 group) {
     Game3E890Object *created;
     Game3E890Controller controller;
     Game3E890Controller *state;
@@ -164,10 +164,10 @@ void func_1501175C(struct127 *owner, u8 arg1, s32 group) {
     controller.id = owner->unique_id;
     controller.effect = NULL;
     controller.light = 0;
-    created = func_15149130(0x12C, -1, 0x54, -1, 0, 0x34, 0x10, arg1, group);
+    created = timer_callback_object_create(0x12C, -1, 0x54, -1, 0, 0x34, 0x10, arg1, group);
     state = &created->controller;
     if (created != NULL) {
-        func_10022EC0(state, &controller, 0x10);
+        memcpy(state, &controller, 0x10);
         {
             Game3E890Motion motion;
             Game3E890Effect effect;
@@ -212,8 +212,8 @@ void func_1501175C(struct127 *owner, u8 arg1, s32 group) {
             motion.field2C = 160.0f;
             motion.field30 = 95.0f;
             motion.field34 = 207.5f;
-            effect.position = D_800A5480;
-            effect.second = D_800A5480;
+            effect.position = gVectorZero;
+            effect.second = gVectorZero;
             effect.scaleX = 1.0f;
             effect.scaleY = 1.0f;
             effect.scaleZ = 1.0f;
@@ -227,7 +227,7 @@ void func_1501175C(struct127 *owner, u8 arg1, s32 group) {
             state->effect = func_1513D2F0(&effect, &D_800A4AA0, 0, 0x25, 0,
                                     0x1D, mode + 1, 0, 0, 0x5C, arg1, group);
             if (state->effect != NULL) {
-                func_10022EC0(state->effect + 1, &motion, sizeof(motion));
+                memcpy(state->effect + 1, &motion, sizeof(motion));
             }
             light.settings.flags = 2;
             light.settings.updateCallback = -1;
@@ -236,12 +236,12 @@ void func_1501175C(struct127 *owner, u8 arg1, s32 group) {
             light.position[0] = 0;
             light.position[1] = 0;
             light.position[2] = 0;
-            state->light = func_151602C0(&light.settings, light.position, 0x28, 0xFF, 0xFF,
+            state->light = light_effect_create(&light.settings, light.position, 0x28, 0xFF, 0xFF,
                                         0xFF, 0xFF, 1, 0, arg1, group);
         }
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game3E890Packet {
     void *owner;
@@ -250,15 +250,15 @@ typedef struct Game3E890Packet {
     s16 field6;
 } Game3E890Packet;
 
-void func_15011A78(struct127 *owner, u8 arg1, s32 group) {
+void func_15011A78(Actor *owner, u8 arg1, s32 group) {
     Game3E890Packet packet;
     u8 *temp_v0;
 
     packet.owner = owner;
     packet.type = owner->unique_id;
     packet.field6 = 0;
-    temp_v0 = func_15149130(0x12C, -1, 0x55, -1, 0, 0x42, 8, (s32)arg1, group);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x55, -1, 0, 0x42, 8, (s32)arg1, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 0x28, &packet, 8);
+        memcpy(temp_v0 + 0x28, &packet, 8);
     }
 }

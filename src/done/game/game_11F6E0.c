@@ -9,7 +9,7 @@
 void func_15143134(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
 
-void func_150F2230(struct127 *arg0, u8 arg1, s32 group) {
+void func_150F2230(Actor *arg0, u8 arg1, s32 group) {
     f32 vector[3];
     f32 transformed[3];
 
@@ -20,7 +20,7 @@ void func_150F2230(struct127 *arg0, u8 arg1, s32 group) {
     vector[0] = 0.0f;
     vector[1] = 0.0f;
     vector[2] = 0.0f;
-    func_15143874((s16)(func_150ADA20() & 0xFF), 100.0f,
+    math_polar_to_xy((s16)(func_150ADA20() & 0xFF), 100.0f,
                   &vector[0], &vector[2]);
     func_15143134(&vector[0], &transformed[0],
                   (s32)&arg0->jointMatrices[0x13]);

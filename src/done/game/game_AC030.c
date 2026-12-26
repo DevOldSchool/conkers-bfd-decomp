@@ -106,7 +106,7 @@ void func_1507EB80(u8 *arg0, s32 *arg1, u8 arg2) {
         *arg1 += 1;
     }
 }
-void func_10023A10(const void *, void *, s32);
+void bcopy(const void *, void *, s32);
 
 void func_1507EBB8(u8 *arg0, s32 *arg1, s32 arg2) {
     struct { s32 count; const u8 *source; } copy;
@@ -114,7 +114,7 @@ void func_1507EBB8(u8 *arg0, s32 *arg1, s32 arg2) {
     copy.source = D_80086C24[arg2];
     copy.count = D_8009BBF0[arg2];
     if ((*arg1 + copy.count) < 0x28) {
-        func_10023A10(copy.source, arg0 + *arg1, (s32) copy.count);
+        bcopy(copy.source, arg0 + *arg1, (s32) copy.count);
         *arg1 += copy.count;
     }
 }
@@ -265,11 +265,11 @@ void func_1507EFA0(s32 arg0, u8 *arg1) {
         }
     }
 }
-void *func_1503195C(void *, s32, s32);
+void *actor_find_attachment(void *, s32, s32);
 u8 func_1515942C(void *, s16, s16, s16, s16, s16);
 s32 func_1507FFD8(void *);
 s32 func_1507F4C0(s32);
-void func_1507FF94(struct127 *);
+void func_1507FF94(Actor *);
 
 void func_1507EFD0(void) {
     GameAC030AnimationState *state;
@@ -306,7 +306,7 @@ void func_1507EFD0(void) {
         func_1507EB80(candidates, &count, id);
     } else if (D_800D154C->health < 2) {
         func_1507EB80(candidates, &count, 0);
-    } else if (func_1515942C(&D_800CC2D0[D_800C3E78], 0, 0, -1, -1, -1) != 0) {
+    } else if (func_1515942C(&gActors[gDebugActorIndex], 0, 0, -1, -1, -1) != 0) {
         func_1507EB80(candidates, &count, 0);
     } else if (state->timer >= func_1507F4C0(state->field_C)) {
         func_1507EEF4();
@@ -319,19 +319,19 @@ void func_1507EFD0(void) {
             choice = 9;
         } else if (D_800D154C->extension->currentAction == 0x16) {
             choice = 0xA;
-        } else if (func_1503195C(D_800D154C, 0x17, 0) != 0) {
+        } else if (actor_find_attachment(D_800D154C, 0x17, 0) != 0) {
             choice = 6;
-        } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
+        } else if (gLevel == LEVEL_W1_ROCK_SOLID) {
             if (D_800D18C0 & 4) {
                 choice = 8;
             } else {
                 choice = 7;
             }
-        } else if (D_800D154C->id == 0x96 || D_800BE9F0 == LEVEL_W1_BARN_ARENA ||
-                   D_800BE9F0 == LEVEL_W2_LIFTTUNNEL || D_800BE9F0 == LEVEL_W2_FLAMETUNNEL || D_800BE9F0 == LEVEL_W2_MACHINEGUNNEST ||
-                   D_800BE9F0 == LEVEL_W2_LAB || D_800BE9F0 == LEVEL_W2_TANK_FACTORY || D_800BE9F0 == LEVEL_W2_TANKTUNNEL ||
-                   D_800BE9F0 == LEVEL_W2_WARBOSS || D_800BE9F0 == LEVEL_W2_CANYON || D_800BE9F0 == LEVEL_W5_BANK ||
-                   D_800BE9F0 == LEVEL_W5_BANK_END) {
+        } else if (D_800D154C->id == 0x96 || gLevel == LEVEL_W1_BARN_ARENA ||
+                   gLevel == LEVEL_W2_LIFTTUNNEL || gLevel == LEVEL_W2_FLAMETUNNEL || gLevel == LEVEL_W2_MACHINEGUNNEST ||
+                   gLevel == LEVEL_W2_LAB || gLevel == LEVEL_W2_TANK_FACTORY || gLevel == LEVEL_W2_TANKTUNNEL ||
+                   gLevel == LEVEL_W2_WARBOSS || gLevel == LEVEL_W2_CANYON || gLevel == LEVEL_W5_BANK ||
+                   gLevel == LEVEL_W5_BANK_END) {
             choice = 2;
         } else if (D_800D18C0 != 0) {
             if (D_800D18C0 & 1) {
@@ -400,7 +400,7 @@ s32 func_1507F4C0(s32 arg0) {
         base = 0xB4;
         range = 0x3C;
     } else {
-        if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
+        if (gLevel == LEVEL_W1_ROCK_SOLID) {
             return 0;
         }
         base = 0;
@@ -414,9 +414,9 @@ s32 func_1507F4C0(s32 arg0) {
     random = func_150ADA20(range);
     return (random % range) + base;
 }
-void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
+void func_1505E650(Actor *, u16, f32, f32, f32, f32, s32);
 
-void func_1507F54C(struct127 *arg0) {
+void func_1507F54C(Actor *arg0) {
     s32 id;
     s32 index;
 
@@ -483,7 +483,7 @@ void func_1507F640(void) {
 
     duration = 4.0f;
     speed = 1.0f;
-    if (D_800C35EA[0] == 1 || D_800D154C->unk5 == 4 || D_800C3E78 >= D_8008FD8C) {
+    if (D_800C35EA[0] == 1 || D_800D154C->drawType == 4 || gDebugActorIndex >= D_8008FD8C) {
         return;
     }
     animation = &((GameAC030Playback *)D_800D154C->extension)->animation;
@@ -506,7 +506,7 @@ void func_1507F640(void) {
     if (D_800D154C->disable_jump == 255) {
         D_800D154C->disable_jump = 0;
     }
-    D_800D154C->unk83 = 0;
+    D_800D154C->counter5 = 0;
     D_800D154C->speedPercent = 0;
     D_800D154C->moveAngle = D_800D154C->facingAngle;
     D_800D154C->unk100 &= 0xFE;
@@ -653,7 +653,7 @@ void func_1507FC2C(void *arg0) {
     struct197 *light;
     s32 changed;
 
-    animation = &((GameAC030NestedState *)((struct127 *)arg0)->extension)->animation;
+    animation = &((GameAC030NestedState *)((Actor *)arg0)->extension)->animation;
     if (animation->sequence != 0) {
         group = animation->sequence;
         index = animation->frame;
@@ -665,7 +665,7 @@ void func_1507FC2C(void *arg0) {
     if (flags & 0x10) {
         fade = D_800418B0[D_800419A0][0];
         if (fade >= 0.0f) {
-            light = ((struct127 *)arg0)->animation;
+            light = ((Actor *)arg0)->animation;
             light->animationTime = light->duration * (32768.0f - fade) / 32768.0f;
         }
     }
@@ -673,9 +673,9 @@ void func_1507FC2C(void *arg0) {
     if (flags != old) {
         changed = flags ^ old;
         if ((changed & flags & 1) == 1) {
-            ((struct127 *)arg0)->unk2F8 |= 1;
+            ((Actor *)arg0)->unk2F8 |= 1;
         } else if ((changed & old & 1) == 1) {
-            ((struct127 *)arg0)->unk2F8 &= 0xFFFE;
+            ((Actor *)arg0)->unk2F8 &= 0xFFFE;
         }
         if ((changed & flags & 2) == 2) {
             func_1000E7A0(1, 0);
@@ -701,9 +701,9 @@ void func_1507FC2C(void *arg0) {
 
 
 void func_1507FC2C(void *);
-void func_1507FF94(struct127 *);
+void func_1507FF94(Actor *);
 
-void func_1507FEA0(struct127 *arg0) {
+void func_1507FEA0(Actor *arg0) {
     GameAC030AnimationState *anim;
     u8 cooldown;
     u16 timer;
@@ -719,10 +719,10 @@ void func_1507FEA0(struct127 *arg0) {
         arg0->unk_13A = cooldown - 1;
     }
     if ((anim->mode == 1) && (D_800C35EA[0] != 1)) {
-        limit = 0xFFFF - D_800BE9E4;
+        limit = 0xFFFF - gFrameTicks;
         timer = anim->timer;
         if (timer < limit) {
-            anim->timer = timer + D_800BE9E4;
+            anim->timer = timer + gFrameTicks;
         }
     } else {
         anim->timer = 0;
@@ -733,8 +733,8 @@ void func_1507FEA0(struct127 *arg0) {
     }
     delay = ((GameAC030NestedState *)arg0->extension)->animation.delay;
     if (delay != 0) {
-        if (D_800BE9E4 < delay) {
-            ((GameAC030NestedState *)arg0->extension)->animation.delay = delay - D_800BE9E4;
+        if (gFrameTicks < delay) {
+            ((GameAC030NestedState *)arg0->extension)->animation.delay = delay - gFrameTicks;
         } else {
             func_1507FF94(arg0);
             ((GameAC030NestedState *)arg0->extension)->animation.delay = 0;
@@ -744,7 +744,7 @@ void func_1507FEA0(struct127 *arg0) {
 }
 void func_15191B8C();
 
-void func_1507FF94(struct127 *arg0) {
+void func_1507FF94(Actor *arg0) {
     struct {
         void *object;
         u8 kind;
@@ -770,12 +770,12 @@ typedef struct GameAC030TargetGroups {
     s32 entries[3];
 } GameAC030TargetGroups;
 
-struct178 *func_150A3194(s32, s32, s32, s32, s32);
+Zone *func_150A3194(s32, s32, s32, s32, s32);
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
 
 s32 func_1507FFD8(void *arg0) {
-    struct178 *found;
+    Zone *found;
     f32 z;
     f32 limit;
     GameAC030TargetGroups groups;
@@ -802,7 +802,7 @@ s32 func_1507FFD8(void *arg0) {
         limit = 1000000.0f;
         for (i = 0; i < 3; i++) {
             id = groups.entries[i];
-            target = (GameAC030Target *)D_800DCE50[0][id];
+            target = (GameAC030Target *)gEffectLists[0][id];
             if (target != 0) {
                 do {
                     x = target->position[0];
@@ -814,7 +814,7 @@ s32 func_1507FFD8(void *arg0) {
                     squared += (z - ((GameAC030Position *)arg0)->position[2]) *
                                (z - ((GameAC030Position *)arg0)->position[2]);
                     if (squared < limit &&
-                        func_15037698((struct127 *)arg0 - D_800CC2D0, 0, 0, x, y, z,
+                        func_15037698((Actor *)arg0 - gActors, 0, 0, x, y, z,
                                       output, 90.0f, 0, 0) != 0) {
                         return 1;
                     }

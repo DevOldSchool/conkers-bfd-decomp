@@ -1091,7 +1091,7 @@ matched example to compare against.
   itself. A dead `or vN,zero,zero` before a pointer-compared loop is the
   eliminated counter of such a loop (`func_1517CFC4`, `func_150227BC`,
   `func_15074980`, `func_1509B704`). Index the actor array by its shared type,
-  `D_800CC2D0[i]` (`struct127`, 0x32C bytes), rather than with integer address
+  `D_800CC2D0[i]` (`Actor`, 0x32C bytes), rather than with integer address
   arithmetic (`func_150228E4`).
 - **Pointer-range traversal.** A raw `bne` against an end symbol can come from
   an indexed loop over the blocks before it. In `func_15155FD4` and
@@ -1133,7 +1133,7 @@ matched example to compare against.
   members of an existing or source-local struct before tuning anything else;
   the [code rules](code-rules.md) require it anyway (R4). A word that the
   reference reads both whole and by bytes is a union of the word and its bytes
-  (`struct178.unk_1C`). The same sensitivity makes a rename unsafe: an element
+  (`Zone.unk_1C`). The same sensitivity makes a rename unsafe: an element
   of a padding array and a scalar member at the same offset are different trees
   too and can change the code. Name a pad member only through the byte gate,
   one struct at a time.

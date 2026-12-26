@@ -115,8 +115,8 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
         s32 colorFlag;
 
         style = &D_800A9068[D_800A9020[arg11].firstStyle];
-        sineYaw = func_151423D8(((u8 *)&arg8)[3]);
-        cosineYaw = func_151423D8(arg8 - 0x40);
+        sineYaw = effect_cos_byte(((u8 *)&arg8)[3]);
+        cosineYaw = effect_cos_byte(arg8 - 0x40);
         flags.words[0] = 0;
         flags.words[1] = 1;
         flags.words[2] = 0x160600;
@@ -151,8 +151,8 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     motion.alpha = random % (u32)(style->alphaRange + 1) + style->alphaBase;
     random = func_150ADA20();
     pitch = random % (u32)(style->pitchRange + 1) + style->pitchBase;
-    sinePitch = func_151423D8(pitch);
-    cosinePitch = func_151423D8(pitch - 0x40);
+    sinePitch = effect_cos_byte(pitch);
+    cosinePitch = effect_cos_byte(pitch - 0x40);
     speed = func_150ADA68() * style->speedRange + style->speedBase;
     horizontal = speed * sinePitch;
     motion.velocity.x = horizontal * cosineYaw;

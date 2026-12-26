@@ -7,13 +7,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 s32 func_10012844(s32, s32, s32, s32, s32);
 void func_151F3C34(void *, s16, s32);
 extern void func_151F3C4C(void);
 
 void func_15016170(s32 arg0) {
-    func_100226F0(&D_800E0D80, sizeof(D_800E0D80));
+    bzero(&D_800E0D80, sizeof(D_800E0D80));
     D_800E0D80.em_state = (void *)func_10012844(0, 0, arg0, 1, 0x50);
     D_800E0D80.unk_74[0] = (void *)func_10012844(0, 0, arg0, 1, 0x440);
     D_800E0D80.filter.stateLeft = (void *)func_10012844(0, 0, arg0, 1, 8);

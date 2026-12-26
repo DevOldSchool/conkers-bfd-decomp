@@ -17,7 +17,7 @@ typedef struct Game1028F0FragmentKinds {
  */
 const Game1028F0FragmentKinds D_800A0A30 = { { 108, 109, 110 } };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef struct Game1028F0D5440Packet {
     void *owner;
     u8 type;
@@ -25,16 +25,16 @@ typedef struct Game1028F0D5440Packet {
     f32 value;
 } Game1028F0D5440Packet;
 
-void func_150D5440(struct127 *owner, u8 arg1, s32 group) {
+void func_150D5440(Actor *owner, u8 arg1, s32 group) {
     Game1028F0D5440Packet packet;
     TimedEffect *temp_v0;
 
     packet.owner = owner;
     packet.type = owner->unique_id;
     packet.value = 0.0f;
-    temp_v0 = func_15149130(0x12C, -1, 0x38, -1, 0, 0x28, 0xC, (s32)arg1, group);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x38, -1, 0, 0x28, 0xC, (s32)arg1, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0xC);
+        memcpy(temp_v0 + 1, &packet, 0xC);
     }
 }
 typedef struct Game1028F0Effect {
@@ -82,7 +82,7 @@ void func_1514373C(f32, f32, f32 *, f32 *);
 
 void func_150D54C8(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;
-    struct127 *owner;
+    Actor *owner;
     Game1028F0Particle particle;
     f32 cosA;
     f32 sinA;
@@ -103,10 +103,10 @@ void func_150D54C8(Game1028F0Effect *arg0) {
         return;
     }
     if (owner->heightAboveGround < 8.0f && (owner->groundMaterial & 0x1F) == 0xE) {
-        state->value += RAND_RANGE(3.0000002f, 1) * D_800BE9A4;
+        state->value += RAND_RANGE(3.0000002f, 1) * gFrameTimeStep;
         if (state->value > 1.0f) {
             if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
-                wind = &D_800A5480;
+                wind = &gVectorZero;
             }
             func_1514373C(owner->yaw * 0.017453292f, 1.0f, &sinA, &cosA);
             px = cosA;
@@ -175,13 +175,13 @@ void func_150D54C8(Game1028F0Effect *arg0) {
 }
 void func_150D596C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1028F0D5440Packet *state;
-    struct127 *other;
+    Actor *other;
 
     state = (Game1028F0D5440Packet *)(arg0 + 1);
     if ((arg2 == 0) || (arg2 == 0x2F) || (arg2 == 3)) {
         other = arg1->subject.actor;
         if ((other == state->owner) || (arg1->unk_04.key == state->type)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         if (state->owner == arg1->subject.actor) {
@@ -242,10 +242,10 @@ typedef struct Game1028F0Fragment {
     s32 soundHandle;
 } Game1028F0Fragment;
 
-s32 func_15134070(void *);
+s32 actor_get_fragment_effect_profile_index(void *);
 void func_10010630(u16, void *, s32, s32, s32);
 void func_15145A50(u8 *);
-s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
+s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 func_15144E80(void *, void *, void *, void *);
 s32 func_15146078(f32 *, Vec3f *, Vec3f *);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
@@ -255,7 +255,7 @@ void func_150D6434(s32, u8, s32);
 void func_150D65F0(s32, s32, u8, s32);
 void func_150D66A4(u8, u8, s32);
 
-void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
+void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     Vec3f pos;
     Vec3f delta;
     Vec3f hitPos;
@@ -285,7 +285,7 @@ void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
     delta.x = owner->x_position - owner->old_x_position;
     delta.y = owner->y_position - owner->old_y_position;
     delta.z = owner->z_position - owner->old_z_position;
-    kind = func_15134070(owner);
+    kind = actor_get_fragment_effect_profile_index(owner);
     if (kind == 0x63) {
         return;
     }
@@ -305,7 +305,7 @@ void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    found = func_15145128(&delta, &delta, &magnitude, &inverse) ? 1 : 0;
+    found = vector_normalize(&delta, &delta, &magnitude, &inverse) ? 1 : 0;
     if (found != 0) {
         // RULE-EXCEPTION: block, declaring func_150AC9C0 here opens a -g3 block that keeps mtc1 $zero,$f20 at 0x150D5C34 ahead of the call; the file-scope prototype scores 589
         s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
@@ -327,9 +327,9 @@ void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
                 // RULE-EXCEPTION: block, declaring func_15144A74 here closes a -g3 block after the negation, leaving the nop in the delay slot of b at 0x150D5D68; the file-scope prototype scores 265
                 f32 func_15144A74(Vec3f *, Vec3f *);
 
-                func_15145128(&axisA, &axisA, &magnitudeA, &inverseA);
-                func_15145128(&axisB, &axisB, &magnitudeB, &inverseB);
-                func_15145128(&normal, &normal, &magnitudeN, &inverseN);
+                vector_normalize(&axisA, &axisA, &magnitudeA, &inverseA);
+                vector_normalize(&axisB, &axisB, &magnitudeB, &inverseB);
+                vector_normalize(&normal, &normal, &magnitudeN, &inverseN);
                 if (func_15144A74(&normal, &delta) > 0.0f) {
                     normal.x = -normal.x;
                     normal.y = -normal.y;
@@ -399,7 +399,7 @@ void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
             spawn.fadeRate = 21;
             for (j = 0; j < 3; j++) {
                 speed = func_150ADA68() * 0.0132f + 0.0298f;
-                func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 759.0f, &first, &second);
+                math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 759.0f, &first, &second);
                 spawn.velocity.x = (axisA.x * first + axisB.x * second + normal.x) * speed;
                 spawn.velocity.y = (axisA.y * first + axisB.y * second + normal.y) * speed;
                 spawn.velocity.z = (axisA.z * first + axisB.z * second + normal.z) * speed;
@@ -417,7 +417,7 @@ void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
             spawn.fadeRate = 21;
             for (i = 2; i < D_800A3F14[kind]; i++) {
                 speed = func_150ADA68() * 0.02f + 0.0052f;
-                func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 723.0f, &first2, &second2);
+                math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 723.0f, &first2, &second2);
                 spawn.velocity.x = (axisA.x * first2 + axisB.x * second2 + normal.x) * speed;
                 spawn.velocity.y = (axisA.y * first2 + axisB.y * second2 + normal.y) * speed;
                 spawn.velocity.z = (axisA.z * first2 + axisB.z * second2 + normal.z) * speed;
@@ -431,7 +431,7 @@ void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
                 spawn.unk_56 = D_80089A20[kind][i];
                 func_15132A4C(&spawn, 0, 0, 0, arg1, group);
             }
-            if (owner->camera != NULL && D_80082FA0 <= 0) {
+            if (owner->camera != NULL && gViewLastIndex <= 0) {
                 func_150D66A4(owner->camera->viewIndex, arg1, group);
             }
             if (info.hit != 0 && owner->camera != NULL) {
@@ -497,7 +497,7 @@ void func_150D64E8(ParticleSpreadConfig *arg0, f32 *arg1) {
     arg0->alphaRange = 0x64;
     arg0->fadeSteps = 0xC;
     arg0->trackSteps = 0x14;
-    if ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) {
+    if ((gViewLastIndex >= 2) || (D_8008FD8C >= 8)) {
         arg0->callbackIndex = -1;
         return;
     }

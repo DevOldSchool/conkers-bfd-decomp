@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_extended_code_selected_groups.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
-f32 func_15144598(struct178 *);
+void *memcpy(void *, const void *, u32);
+f32 func_15144598(Zone *);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 
@@ -17,21 +17,21 @@ void *func_151A8B20(void *arg0, s16 arg1, s32 arg2, u8 arg3, s32 group) {
     ScatterEffect *result;
     ScatterState packet;
 
-    func_10022EC0(&packet, arg0, 0x28);
+    memcpy(&packet, arg0, 0x28);
     packet.state44 = 0;
     packet.state48 = 0;
     packet.state49 = 0;
     packet.state4C = 0;
     packet.time = 0.0f;
     packet.limit = 99999.9f;
-    result = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x25, -1,
+    result = timer_callback_object_create(arg1 == -1 ? 0x12C : arg1, -1, 0x25, -1,
                            arg1 == -1 ? 0 : 1, 0x22,
                            arg2 + 0x58, arg3, group);
     if (result != 0) {
         ScatterState *payload;
 
         payload = &result->scatter;
-        func_10022EC0(payload, &packet, 0x58);
+        memcpy(payload, &packet, 0x58);
         if (payload->flags & 4) {
             f32 z;
             f32 x;
@@ -80,7 +80,7 @@ void func_151A8CEC(ScatterEffect *arg0) {
         return;
     }
     payload->time += (payload->rate + func_150ADA68() * payload->randomRate) *
-                     D_800BE9A4 * payload->squaredRadius;
+                     gFrameTimeStep * payload->squaredRadius;
     if (payload->time > 1.0f) {
         generate = ((payload->flags & 2) && payload->owner != 0) ?
                    func_151A8F1C : func_151A8F6C;
@@ -114,7 +114,7 @@ void func_151A8F6C(ScatterEffect *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     ScatterState *state;
 
     state = &arg0->scatter;
-    func_15143874((s16)(func_150ADA20() & 0xFF), state->radius * func_150ADA68(),
+    math_polar_to_xy((s16)(func_150ADA20() & 0xFF), state->radius * func_150ADA68(),
                   arg1, arg1 + 2);
     arg1[0] += state->x;
     arg1[2] += state->z;

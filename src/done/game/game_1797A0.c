@@ -24,8 +24,8 @@ void func_1514C2F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
 
     for (index = 0; index < arg6; index++, angle += arg5) {
         y = arg1;
-        sine = func_151423D8(angle - 0x40);
-        cosine = func_151423D8(angle);
+        sine = effect_cos_byte(angle - 0x40);
+        cosine = effect_cos_byte(angle);
         x = arg3 * sine + arg0;
         z = arg3 * cosine + arg2;
         callback = D_8008AA00[arg7];
@@ -101,8 +101,8 @@ void func_1514C678(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     for (index = 0; index < arg6; index++) {
         y = arg1;
         angle = func_150ADA20() % range + low;
-        sine = func_151423D8(angle - 0x40);
-        cosine = func_151423D8(angle);
+        sine = effect_cos_byte(angle - 0x40);
+        cosine = effect_cos_byte(angle);
         x = arg3 * sine + arg0;
         z = arg3 * cosine + arg2;
         callback = D_8008AA00[arg7];
@@ -128,8 +128,8 @@ void func_1514C858(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     u8 angle;
     s16 index;
 
-    baseCosine = func_151423D8(arg4 - 0x40);
-    baseSine = func_151423D8(arg4);
+    baseCosine = effect_cos_byte(arg4 - 0x40);
+    baseSine = effect_cos_byte(arg4);
     if (arg6 < arg5) {
         range = arg5 - arg6 + 1;
         low = arg6;
@@ -139,8 +139,8 @@ void func_1514C858(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     }
     for (index = 0; index < arg7; index++) {
         angle = func_150ADA20() % range + low;
-        cosine = func_151423D8(angle - 0x40);
-        sine = func_151423D8(angle);
+        cosine = effect_cos_byte(angle - 0x40);
+        sine = effect_cos_byte(angle);
         x = arg3 * baseCosine * sine + arg0;
         y = arg1 - arg3 * cosine;
         z = arg3 * baseSine * sine + arg2;

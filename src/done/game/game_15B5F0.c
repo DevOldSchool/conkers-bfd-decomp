@@ -69,7 +69,7 @@ typedef struct Unk1512E140Actor {
     /* 0x92C */ u8 pathActive;
 } Unk1512E140Actor;
 
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 
 void func_1512E140(Unk1512E140Actor *actor) {
     f32 limit;
@@ -121,9 +121,9 @@ void func_1512E140(Unk1512E140Actor *actor) {
             return;
         }
         if ((actor->movementMode & 0x100) || clipped) {
-            func_150495B0(&height, limit, &actor->heightVelocity, 5.0f, 9.0f, actor->timeStep);
+            math_spring_to_target(&height, limit, &actor->heightVelocity, 5.0f, 9.0f, actor->timeStep);
         } else {
-            func_150495B0(&height, limit, &actor->heightVelocity, actor->followRate, actor->followResponse, actor->timeStep);
+            math_spring_to_target(&height, limit, &actor->heightVelocity, actor->followRate, actor->followResponse, actor->timeStep);
         }
     }
     actor->positionY = actor->baseY + height;

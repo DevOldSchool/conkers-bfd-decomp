@@ -21,18 +21,18 @@ void func_151C4AB0(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
         if (temp_v1 == (s32)temp_v0->owner.actor) {
-            temp_v0->owner.actor = (struct127 *) (s32) arg1->unk_04.address;
+            temp_v0->owner.actor = (Actor *) (s32) arg1->unk_04.address;
             temp_v0->owner.actorKey = arg1->unk_09;
             return;
         }
         if ((s32)temp_v0->owner.actor == arg1->unk_04.address) {
-            temp_v0->owner.actor = (struct127 *) temp_v1;
+            temp_v0->owner.actor = (Actor *) temp_v1;
             temp_v0->owner.actorKey = arg1->unk_08;
         }
     }
 }
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void func_151C2050(void *, Vec3f *, Vec3f *, s32, f32);
 
@@ -48,7 +48,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
             arg1->end.y = arg1->hit.y - arg2->y;
             arg1->end.z = arg1->hit.z - arg2->z;
             arg1->start = *arg2;
-            if (func_15145128(&arg1->end.x, &arg1->end.x, &arg1->dist, NULL) == 0) {
+            if (vector_normalize(&arg1->end.x, &arg1->end.x, &arg1->dist, NULL) == 0) {
                 return 0;
             }
         }
@@ -78,7 +78,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
         if (arg1->field_5C == NULL) {
             index = -1;
         } else {
-            index = arg1->field_5C - D_800DBEF4;
+            index = arg1->field_5C - gPlacedObjects;
         }
         if (arg1->type == 0) {
             found = 0;
@@ -93,7 +93,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
             arg1->end.x = arg1->hit.x - arg2->x;
             arg1->end.y = arg1->hit.y - arg2->y;
             arg1->end.z = arg1->hit.z - arg2->z;
-            if (func_15145128(&arg1->end.x, &arg1->end.x, &arg1->dist, NULL) == 0) {
+            if (vector_normalize(&arg1->end.x, &arg1->end.x, &arg1->dist, NULL) == 0) {
                 return 0;
             }
             dist = arg1->dist;
@@ -116,7 +116,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
                 arg1->end.y = arg1->hit.y - arg2->y;
                 arg1->end.z = arg1->hit.z - arg2->z;
                 arg1->start = *arg2;
-                if (func_15145128(&arg1->end.x, &arg1->end.x, &arg1->dist, NULL) == 0) {
+                if (vector_normalize(&arg1->end.x, &arg1->end.x, &arg1->dist, NULL) == 0) {
                     return 0;
                 }
             }
@@ -124,7 +124,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
             if (index == -1) {
                 arg1->field_5C = NULL;
             } else {
-                arg1->field_5C = &D_800DBEF4[index];
+                arg1->field_5C = &gPlacedObjects[index];
             }
         } else {
             *arg9 &= ~arg10;

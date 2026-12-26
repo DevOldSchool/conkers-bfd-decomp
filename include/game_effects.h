@@ -5,7 +5,7 @@
 #include "game_collision.h"
 
 /*
- * Effect objects. func_15167A68(type, group, size, ...) allocates one: a base
+ * Effect objects. effect_create(type, group, size, ...) allocates one: a base
  * structure that belongs to the code which draws and updates that kind of
  * effect, followed at once by the payload of the unit that asked for it. The
  * payload of `effect` is therefore `effect + 1`. The class table D_8008B4A8
@@ -30,7 +30,7 @@ typedef struct EffectLights {
 /* Types 0x23 and 0x5F, game_1765E0.c. Runs a callback every frame and another when its timer ends. */
 typedef struct TimedEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68; events 0xF and 0x10 end the effects with one value
+    u8 unk_0C;              // the fifth argument of effect_create; events 0xF and 0x10 end the effects with one value
     u8 flags;               // bit 0: count the timer down
     s16 timer;
     s8 expiredCallback;     // row of D_8008A4C0, -1 for none
@@ -54,14 +54,14 @@ typedef struct GameAF328State {
  */
 typedef struct SweepEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0C;              // the fifth argument of effect_create
     u8 unk_0D[3];
     Vec3f position;
     Vec3f target;
     Vec3f source;
     f32 speed;              // units per 1/60 s
     f32 startY;             // position.y at the start; nothing reads it
-    struct struct127 *targetActor;  // target follows this actor while it is not NULL
+    struct Actor *targetActor;  // target follows this actor while it is not NULL
     s32 unk_40;             // handed to func_151C229C for each shot
     s32 overrunTimer;       // time left, in 1/60 s, after the point has passed an actor; 0 before
     u8 index;               // in D_800D99D0; also 0 when all eight places were taken, and then the object is not in the table
@@ -91,7 +91,7 @@ typedef struct TrailEffect {
     s8 tail;                // the oldest point
     s8 head;                // the next free place
     u8 updateCallback;              // row of D_8008A200
-    u8 unk_30;              // row of D_8008A23C
+    u8 updateCallback2;              // row of D_8008A23C
     u8 drawCallback;              // row of D_8008A2A4
     u8 unk_32[2];
     EffectLights lights;
@@ -253,12 +253,12 @@ typedef struct LightSettings {
 } LightSettings;
 
 /*
- * Type 0x35, effects/light.c. Moves or changes a light of the level: func_151602C0 makes the light too, func_1516037C
+ * Type 0x35, effects/light.c. Moves or changes a light of the level: light_effect_create makes the light too, func_1516037C
  * is given one. What follows the object depends on the callbacks.
  */
 typedef struct LightEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0C;              // the fifth argument of effect_create
     u8 unk_0D;
     LightSettings settings;
     struct PointLight *light;
@@ -266,7 +266,7 @@ typedef struct LightEffect {
 
 /* The actor a light belongs to: payload of update row 10, and the start of others. */
 typedef struct LightOwner {
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 uniqueId;
     u8 eventCallback;              // row of D_8008B358 with callbackSet 0x15
 } LightOwner;
@@ -316,7 +316,7 @@ typedef struct ModelEffect {
     s8 drawCallback;              // row of D_800899A4, -1 for none
     u8 unk_7A;
     u8 unk_7B;
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 unk_81;
     s16 fadeTime;
@@ -392,7 +392,7 @@ typedef struct ActorStateEffect {
     u8 unk_0D[3];
     s32 unk_10;
     s32 unk_14;
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 id;                  // row of D_8008B02C
     u8 unk_1E[2];
@@ -447,8 +447,8 @@ typedef struct MeshEffect {
     MeshModel *model;
     s32 verticesSize;
     s32 displayList;
-    void *vertices[2][4];   // by D_800BE9C0 and view
-    u8 matrices[2][0x40];   // by D_800BE9C0
+    void *vertices[2][4];   // by gFrameBufferIndex and view
+    u8 matrices[2][0x40];   // by gFrameBufferIndex
 } MeshEffect;               // size 0xF8
 
 /*
@@ -478,7 +478,7 @@ typedef struct ScreenEffect {
     u16 flags;
     s16 fadeTime;
     s16 fadeRate;
-    u8 unk_2A;              // row of D_8008AD04; func_151555AC also looks for effects by it
+    u8 eventCallback;              // row of D_8008AD04; func_151555AC also looks for effects by it
     u8 env[4];              // this colour and prim: primMode and envMode pick which one is drawn as which
     u8 prim[4];
     u8 unk_33;
@@ -510,7 +510,7 @@ typedef struct UpdatedEffect {
     s32 flags;              // bit 0: update
 } UpdatedEffect;
 /* Type 0x24, game_179F30.c: func_1514EBA4 makes it and func_1514EC1C puts it in the list of the actor that `object`
- * follows, struct127.attachedEffects. */
+ * follows, Actor.attachedEffects. */
 typedef struct AttachedEffect {
     EffectLink link;
     u8 unk_0C;
@@ -532,7 +532,7 @@ typedef struct SpriteSway {
 
 /* How many payloads begin: the actor that the effect belongs to. */
 typedef struct EffectOwner {
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 unk_05[3];
 } EffectOwner;
@@ -546,7 +546,7 @@ typedef struct HoltenRopePoint {
 } HoltenRopePoint;
 
 typedef struct HoltenRopeLink {
-    struct struct127 *target;
+    struct Actor *target;
     u8 id;
 } HoltenRopeLink;
 
@@ -581,7 +581,7 @@ typedef struct HoltenRopeEffect {
 typedef struct ScatterState {
     u8 flags;               // 1: emits, 2: in the zone, 4: only while `node` is in view, 8: no floor test
     u8 pad1[3];
-    struct struct178 *owner;
+    struct Zone *owner;
     f32 rate;
     f32 randomRate;
     f32 x, y, z;
@@ -653,10 +653,10 @@ typedef struct BloodDripEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    s32 unk_10[2];          // by D_800BE9C0
+    s32 unk_10[2];          // by gFrameBufferIndex
     u8 actorKey;            // the actor's unique_id
     u8 unk_19[3];
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 joint;
     u8 unk_21[3];
     Vec3f offset;           // from the joint
@@ -704,7 +704,7 @@ typedef struct BloodSprayEffect {
     s32 unk_14;
     u8 actorKey;            // the actor's unique_id
     u8 unk_19[3];
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 joint;
     u8 unk_21[3];
     Vec3f offsets[2];       // of the two points, from the joint
@@ -766,7 +766,7 @@ typedef struct AnimatedModelEffect {
     u8 alpha2;
     u8 unk_48;
     u8 unk_49[3];
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 unk_51;
     u8 unk_52[2];
@@ -780,7 +780,7 @@ typedef struct AnimatedModelEffect {
     u8 unk_71[3];
     void *unk_74;
     void *unk_78;           // func_1503F62C fills it in
-    f32 matrices[2][16];    // by D_800BE9C0
+    f32 matrices[2][16];    // by gFrameBufferIndex
     EffectLights lights;
     u8 unk_11C[4];
 } AnimatedModelEffect;      // size 0x120
@@ -817,11 +817,11 @@ typedef struct FlatQuadEffect {
 /* Type 0x21, game_1BA670.c: func_1518E3C4 allocates it. Emits particles from the joints of an actor. */
 typedef struct JointEmitterEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0C;              // the fifth argument of effect_create
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
     s32 unk_14;
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 unk_1D;
     s16 timer;
@@ -849,7 +849,7 @@ typedef struct ListedParticleEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 unk_15[3];
     Vec3f offset;           // from the joint
@@ -872,7 +872,7 @@ typedef struct ParticleListEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 unk_15;
     s16 timer;
@@ -901,13 +901,13 @@ typedef struct ParticleListEffect {
 typedef struct EffectEvent {
     union {
         void *object;
-        struct struct127 *actor;
+        struct Actor *actor;
         s32 address;        // the object, compared as a number
         u8 key;             // callbackSet of the lights meant, codes 0x17, 0x18, 0x1C, 0x1F and 0x22 of a LightEffect
     } subject;
     union {
         void *object;
-        struct struct127 *actor;
+        struct Actor *actor;
         s32 address;
         u8 key;
     } unk_04;
@@ -1065,7 +1065,7 @@ typedef struct Game1FC830ImpactResources {
 /* D_800A74D8: the settings of the "fire on a character" effect for one character model, 0x50 bytes. func_1518F5D0 of
  * game_1BC650 copies one record to offset 0x34 of the effect; the other functions of that unit read the copy. */
 typedef struct Game1BC650Record {
-    f32 rate;           // func_1518F7C4: counter += (rate + random * rateRange) * D_800BE9A4
+    f32 rate;           // func_1518F7C4: counter += (rate + random * rateRange) * gFrameTimeStep
     f32 rateRange;
     f32 burst;          // func_1518F89C: counter = burst + burstRange * random
     f32 burstRange;
@@ -1108,7 +1108,7 @@ typedef struct Game1944C0MovingEffect {
     EffectLink link;
     u8 unk_0C[4];
     struct TextureSource *source;
-    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of func_1513F4E4 (high half); update callbacks use it their own way, see func_15168B44
+    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of render_set_combine_mode (high half); update callbacks use it their own way, see func_15168B44
     s32 unk_18;
     s16 frame, step;
     s16 x, y, z;
@@ -1142,11 +1142,11 @@ typedef struct CharacterFireEffect {
 typedef struct CharacterFireDamage {
     s32 period;
     s32 elapsed;
-    struct struct127 *source;
+    struct Actor *source;
 } CharacterFireDamage;
 
 /* D_800A74D4: the one effect kind of func_1518F45C (game_1BC650), which copies the whole struct to a local and passes
- * the address of value as a list of length 1 to func_15169260. */
+ * the address of value as a list of length 1 to effect_send_event. */
 typedef struct Game1BC650DispatchDescriptor {
     s32 value;
 } Game1BC650DispatchDescriptor;
@@ -1267,7 +1267,7 @@ typedef struct GameFF0E0Placement {
 } GameFF0E0Placement;
 
 /* One row of D_8008A0B4, game_16EE20.c: an effect that the selector callback of an actor's model (D_8008A084) can ask
- * for. func_15141E38 makes a timed object for it (func_15149130) and attaches it to the actor with id 0x1A;
+ * for. func_15141E38 makes a timed object for it (timer_callback_object_create) and attaches it to the actor with id 0x1A;
  * func_15141A7C then calls handler(actor, its own second argument, the object's timer) for every such object. */
 typedef struct ActorEffectHandler {
     void (*handler)();      // no parameter list: func_15141A7C calls it with three arguments in its loop and with four directly
@@ -1422,7 +1422,7 @@ typedef struct SoundSource {
     u32 key;                // may be an actor
     s16 cents;
     u8 unk_22[2];
-    u16 handle;             // of the sound itself, func_100111C8 stops it
+    u16 handle;             // of the sound itself, sound_stop stops it
 } SoundSource;
 
 typedef struct Game19A8B0Motion {
@@ -1454,9 +1454,9 @@ typedef struct Game19A8B0Motion {
 
 /* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: func_151B2060 makes it. */
 typedef struct Game1DF510Grip {
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;            // the unique_id of actor
-    struct struct127 *other;
+    struct Actor *other;
     u8 otherKey;
     u8 state;               // from func_151B22F4
     void *effects[3];       // the ropes
@@ -1465,7 +1465,7 @@ typedef struct Game1DF510Grip {
 
 /* An end of a rope: a point of an actor. */
 typedef struct Game1DF510Anchor {
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 generation;
     u8 mode;
     u8 pad6[2];
@@ -1569,7 +1569,7 @@ typedef struct Game1890A0Effect {
     u8 padC[4];
     s32 field10;
     s32 field14;
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 flags;               // bit 0: count the timer down
     s16 timer;
@@ -1597,10 +1597,10 @@ typedef struct Game11C2B0Glow {
 } Game11C2B0Glow;
 
 typedef struct Game11C2B0Link {
-    struct127 *actor;
+    Actor *actor;
     u8 group;
     u8 pad5[3];
-    struct127 *target;
+    Actor *target;
     u8 targetGroup;
     u8 slot;
     u8 padE[2];
@@ -1630,7 +1630,7 @@ typedef struct Game12E540LinkState {
 
 /* The payload of the timed effect that func_1501175C makes: a beam and a light that stay on an actor. */
 typedef struct Game3E890Controller {
-    struct struct127 *owner;
+    struct Actor *owner;
     u8 id;                  // the unique_id of owner
     BeamEffect *effect;     // a Game127060BurstSpark follows it
     LightEffect *light;
@@ -1650,7 +1650,7 @@ typedef struct Game200930EventPayload {
 typedef struct AttachedEffectPacket {
     Vec3f *field_0;         // where the sprites are, with bit 1 of field_18
     f32 field_4;
-    struct127 *actor;       // gives the position without that bit; its speed is always read
+    Actor *actor;       // gives the position without that bit; its speed is always read
     u8 type;
     u8 padD[3];
     f32 field_10;
@@ -1678,7 +1678,7 @@ typedef struct Game1844C0Transform {
  * upright textured sprite; func_150A6860 draws it and func_15168870 steps it.
  */
 typedef struct Game1944C0SpritePacket {
-    Vtx vertices[2][4];     // by D_800BE9C0
+    Vtx vertices[2][4];     // by gFrameBufferIndex
     s32 unk_80;
     s16 unk_84;
     s16 unk_86;
@@ -1743,7 +1743,7 @@ typedef struct CharacterFlamethrowerPanel {
 typedef struct Game18A094Inner {
     f32 posA[3];
     f32 posB[3];
-    struct struct127 *target;
+    struct Actor *target;
     u8 frameIndex;
     u8 id;
     s8 callback;

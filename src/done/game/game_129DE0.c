@@ -13,7 +13,7 @@ typedef struct Game129DE0Payload {
     void *child;
 } Game129DE0Payload;
 
-s32 func_150FC930(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_150FC930(Actor *arg0, s32 arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_v0 = arg0->id;
@@ -28,7 +28,7 @@ void func_150FC974(TimedEffect *arg0) {
     void **field_38 = &((Game129DE0Payload *)(arg0 + 1))->child;
 
     if (*field_38 != 0) {
-        func_1516972C(*field_38);
+        effect_destroy(*field_38);
     }
 }
 void func_150FC9A4(void *arg0) {

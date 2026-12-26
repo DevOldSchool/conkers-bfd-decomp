@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_1510F8CC(s32);
 
 typedef struct {
@@ -20,7 +20,7 @@ typedef struct {
     f32 field_10;
 } Game1CDEC0Packet;
 
-void func_151A0A10(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void func_151A0A10(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *temp_v0_2;
     Game1CDEC0Packet packet;
     s32 temp_v0;
@@ -44,9 +44,9 @@ void func_151A0A10(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
                     packet.field_C = 1;
                     break;
             }
-            temp_v0_2 = func_151491F4(initialTimer, -1, 1, 1, 0, 0x14, arg2, group);
+            temp_v0_2 = timer_callback_object_create_without_draw_callback(initialTimer, -1, 1, 1, 0, 0x14, arg2, group);
             if (temp_v0_2 != 0) {
-                func_10022EC0(temp_v0_2 + 1, &packet, 0x14);
+                memcpy(temp_v0_2 + 1, &packet, 0x14);
             }
         }
     }
@@ -65,7 +65,7 @@ f32 func_150ADA68(void);
 void func_151A0AF8(Game1CDEC0Emitter *arg0) {
     Game1CDEC0Packet *packet;
 
-    arg0->packet.field_10 += 0.17500001f * D_800BE9A4;
+    arg0->packet.field_10 += 0.17500001f * gFrameTimeStep;
     if (arg0->packet.field_10 > 1.0f) {
         packet = &arg0->packet;
         do {
@@ -123,10 +123,10 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 speed;
 
     angle = (func_150ADA20() % 15U) - 0x3F;
-    sinAngle = func_151423D8((u8)angle);
-    cosAngle = func_151423D8((u8)(angle - 0x40));
-    sinHeading = func_151423D8(arg8);
-    cosHeading = func_151423D8((u8)(arg8 - 0x40));
+    sinAngle = effect_cos_byte((u8)angle);
+    cosAngle = effect_cos_byte((u8)(angle - 0x40));
+    sinHeading = effect_cos_byte(arg8);
+    cosHeading = effect_cos_byte((u8)(arg8 - 0x40));
     speed = (func_150ADA68() * 503.0f) + 801.0f;
     horizontalSpeed = speed * sinAngle;
     particle.velocityX = (s32)(horizontalSpeed * cosHeading);

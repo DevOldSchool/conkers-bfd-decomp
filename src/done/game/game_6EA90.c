@@ -160,8 +160,8 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
     if (text == NULL) {
         return dl;
     }
-    // RULE-EXCEPTION: interchangeable, the reference adds base then index (0x1504181C addu v1,t6,t8); &D_800BE628[D_80082FA4] adds index then base and does not match
-    view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
+    // RULE-EXCEPTION: interchangeable, the reference adds base then index (0x1504181C addu v1,t6,t8); &D_800BE628[gViewCurrent] adds index then base and does not match
+    view = (GameRenderView *)((u8 *)D_800BE628 + gViewCurrent * sizeof(GameRenderView));
     scaleX *= view->spriteScaleX;
     scaleY *= view->spriteScaleY;
     scaleX *= D_800380A0;
@@ -185,7 +185,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
     baseGreen = green;
     baseBlue = blue;
     wavePhase = 0;
-    D_800CBD5E += D_800BE9E4 * 6;
+    D_800CBD5E += gFrameTicks * 6;
     glyph = 0;
     pulse = 0.0f;
     sw = scaleX;
@@ -258,7 +258,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
                 break;
             case 0xA6:
                 D_800CBD5B = 1;
-                D_800CBD5C += D_800BE9E4 * 8;
+                D_800CBD5C += gFrameTicks * 8;
                 pulse = (func_15047C00(D_800CBD5C * 0.024543693f) + 1.0f) * 0.5f;
                 break;
             case 0xA7:
@@ -363,7 +363,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
                     if (D_800CBD5D != 0) {
                         lift += wobble;
                     }
-                    view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
+                    view = (GameRenderView *)((u8 *)D_800BE628 + gViewCurrent * sizeof(GameRenderView));
                     dx = view->spriteScaleX * ((width >> 1) * scale) * D_800380A0;
                     x += dx;
                     dy = view->spriteScaleY * ((height >> 1) * scale) * D_800380A4;
@@ -409,7 +409,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
             }
             x += ((Game6EA90Glyph *)D_80085994[font])[glyph].xOffset * D_800380A0 * sx;
             y += (((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset - off) * D_800380A4 * sy;
-            view = (GameRenderView *)((u8 *)D_800BE628 + D_80082FA4 * sizeof(GameRenderView));
+            view = (GameRenderView *)((u8 *)D_800BE628 + gViewCurrent * sizeof(GameRenderView));
             if (view->left <= x + width * D_800380A0 && x < view->right && view->top <= y + height * D_800380A4 &&
                 y < view->bottom) {
                 // RULE-EXCEPTION: frame, the reference reserves a home at 0xe0 that no instruction touches; without this local the frame is 0x1b0 not 0x1b8, and an unused local does not match either
@@ -436,7 +436,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
         prevWidth = width;
         prevHeight = height;
         if (dl != NULL) {
-            overflow = (D_800BEBA4 < dl - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
+            overflow = (D_800BEBA4 < dl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
             if (overflow) {
                 gDPPipeSync(dl);
                 return start;

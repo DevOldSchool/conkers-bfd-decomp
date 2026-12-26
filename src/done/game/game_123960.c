@@ -12,7 +12,7 @@ void func_150F64B0(void *arg0) {
     func_151411C4(arg0);
 }
 typedef struct Game123960Effect {
-    struct127 *actor;
+    Actor *actor;
     u8 generation;
     u8 pad05;
     s16 timer;
@@ -25,13 +25,13 @@ typedef struct Game123960Object {
     u8 pad10[0x18];
     Game123960Effect effect;
 } Game123960Object;
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15143134(const f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 
 void func_150F64DC(Game123960Object *arg0) {
     Game123960Effect *effect;
-    struct127 *actor;
+    Actor *actor;
     s8 count;
 
     actor = arg0->effect.actor;
@@ -41,9 +41,9 @@ void func_150F64DC(Game123960Object *arg0) {
         return;
     }
     if (actor->jointMatrices != NULL && !(actor->hiddenParts & 2)) {
-        effect->timer -= D_800BE9E4;
+        effect->timer -= gFrameTicks;
         if (effect->timer < 0) {
-            func_10010F88(0x679, 0x18CE, 0, 0, 0, (s32)actor->x_position,
+            sound_play(0x679, 0x18CE, 0, 0, 0, (s32)actor->x_position,
                 (s32)actor->y_position, (s32)actor->z_position, 0x7918, 0x7D00);
             count = (func_150ADA20() & 1) + 2;
             {
@@ -59,7 +59,7 @@ void func_150F64DC(Game123960Object *arg0) {
             integerPosition[0] = (s32)position[0];
             integerPosition[1] = (s32)position[1];
             integerPosition[2] = (s32)position[2];
-            func_151602C0(&light, integerPosition, func_150ADA20() % 61U + 0x3C,
+            light_effect_create(&light, integerPosition, func_150ADA20() % 61U + 0x3C,
                 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->flags0C, arg0->flags01);
             do {
                 color[0] = 0xA0;

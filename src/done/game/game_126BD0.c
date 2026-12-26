@@ -41,7 +41,7 @@ f32 func_150ADA68(void);
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_150F97EC(struct127 *actor, u8 arg1, s32 group) {
+void func_150F97EC(Actor *actor, u8 arg1, s32 group) {
     s32 position[3];
     s32 matrix;
     f32 dimensions[2];
@@ -73,7 +73,7 @@ void func_150FF474(void *, void *, u8, s32);
 s32 func_150FF6E0(void *, void *, void *, void *, void *, void *, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 
-void func_150F9950(struct127 *owner, u8 arg1, s32 group) {
+void func_150F9950(Actor *owner, u8 arg1, s32 group) {
     Game126BD0Workspace workspace;
     u8 *lookup;
 

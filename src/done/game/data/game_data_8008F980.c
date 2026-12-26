@@ -20,7 +20,7 @@
  */
 
 void func_15012020(s32, s32);
-void func_1515A974(struct178 *, s32);
+void func_1515A974(Zone *, s32);
 void func_151A90C0(s32, s32);
 void func_150DF4B8(Vec3f *, s32, s32, u8, s32);
 void func_151DBBD4(f32 *, s32, u8 *, u8, s32);
@@ -31,7 +31,7 @@ void func_151DBBD4(f32 *, s32, u8 *, u8, s32);
 Game1D5FD0TestCallback D_8008F980[1] = { NULL };
 /* func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex] with the effect and the index; it lets only indices 0
  * to 7 through and uses no result, and the three callees return none. The callees do not agree on the first
- * parameter (func_151A90C0 and func_15012020 declare an s32, func_1515A974 a struct178 *), so the table has the reader's
+ * parameter (func_151A90C0 and func_15012020 declare an s32, func_1515A974 a Zone *), so the table has the reader's
  * effect pointer there and every entry is cast. */
 Game1D6510Callback D_8008F984[8] = {
     (Game1D6510Callback)func_151A90C0, (Game1D6510Callback)func_151A90C0, (Game1D6510Callback)func_151A90C0,

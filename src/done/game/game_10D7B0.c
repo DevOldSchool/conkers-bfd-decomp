@@ -25,7 +25,7 @@ void func_150E0300(void) {
     }
 }
 
-void func_150E0348(struct127 *arg0, u8 arg1, s32 group) {
+void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
     struct {
         s32 sp18;
         s32 sp1C;
@@ -49,7 +49,7 @@ void func_150E0348(struct127 *arg0, u8 arg1, s32 group) {
     packet.sp20 = arg0->unique_id;
     packet.sp28 = 0;
     packet.sp24 = arg0;
-    packet.sp2C = D_800A5480;
+    packet.sp2C = gVectorZero;
     packet.sp40 = 0x12C;
     packet.sp42 = 0x1B;
     packet.sp43 = 0xB;
@@ -61,10 +61,10 @@ void func_150E0348(struct127 *arg0, u8 arg1, s32 group) {
 }
 /* Call context: func_150ADA20: unique active declaration in the allowed source */
 /* Call context: func_150ADA68: unique active declaration in the allowed source */
-/* Call context: func_15143794: matched US definition in src/game/game_16EE20.c */
+/* Call context: math_spherical_to_vector: matched US definition in src/game/game_16EE20.c */
 /* Call context: func_151A26EC: unique active project prototype */
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_150E03F8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodDripEffect *arg6) {
@@ -83,14 +83,14 @@ void func_150E03F8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, B
     random_a = func_150ADA20();
     random_b = func_150ADA20();
     alpha_random = func_150ADA68();
-    func_15143794((s16) (random_a & 0xFF), (s16) ((random_b % 65U) - 0x20), alpha_random * 5.87f, &direction[0]);
+    math_spherical_to_vector((s16) (random_a & 0xFF), (s16) ((random_b % 65U) - 0x20), alpha_random * 5.87f, &direction[0]);
     scale = (func_150ADA68() * 0.16900001f) + 0.186f;
     acceleration[0] = 0.0f;
     acceleration[1] = 0.0f;
     acceleration[2] = 0.0f;
-    direction[0] += -arg3 * D_800BE9A8 * scale;
-    direction[1] += -arg4 * D_800BE9A8 * scale;
-    direction[2] += -arg5 * D_800BE9A8 * scale;
+    direction[0] += -arg3 * gFrameTimeStepInverse * scale;
+    direction[1] += -arg4 * gFrameTimeStepInverse * scale;
+    direction[2] += -arg5 * gFrameTimeStepInverse * scale;
     alpha_random = func_150ADA68();
     size_random = func_150ADA68();
     random_a = func_150ADA20();
@@ -108,9 +108,9 @@ void func_150E05F8(PlacedObject *arg0) {
     s32 var_v0;
     f32 fadeEnd = 3850.0f;
 
-    temp_fv1 = D_800DBFF0->position.z - (f32)arg0->z;
-    temp_fa0 = D_800DBFF0->position.x - (f32)arg0->x;
-    temp_fa1 = D_800DBFF0->position.y - (f32)arg0->y;
+    temp_fv1 = gCameras->position.z - (f32)arg0->z;
+    temp_fa0 = gCameras->position.x - (f32)arg0->x;
+    temp_fa1 = gCameras->position.y - (f32)arg0->y;
     temp_fv0 = sqrtf((temp_fv1 * temp_fv1) + ((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)));
     if (temp_fv0 <= 2570.0f) {
         var_v0 = 0xFF;
@@ -127,7 +127,7 @@ f32 func_150ADA68(void);
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_150E06D8(struct127 *actor, u8 arg1, u8 arg2, s32 group) {
+void func_150E06D8(Actor *actor, u8 arg1, u8 arg2, s32 group) {
     s32 position[3];
     f32 dimensions[3];
     s32 *source;

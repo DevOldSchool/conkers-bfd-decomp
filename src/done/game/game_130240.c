@@ -8,11 +8,11 @@
  */
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
-void *func_1503195C(void *, s32, s32);
+void *actor_find_attachment(void *, s32, s32);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
 s32 func_15102D90(void *arg0) {
-    struct127 *owner;
+    Actor *owner;
     Game130240Link *link;
     void *sources[2];
     void *targets[2];
@@ -33,7 +33,7 @@ s32 func_15102D90(void *arg0) {
     targets[1] = &link->points[1];
     index = link->part;
     if (index != -1) {
-        void *node = func_1503195C(owner, index, 0);
+        void *node = actor_find_attachment(owner, index, 0);
 
         if (node == 0) {
             return 0;
@@ -73,8 +73,8 @@ typedef struct Game130240Trail {
     Game130240Ribbon ribbon;
 } Game130240Trail;
 
-void *func_10022EC0(void *, const void *, u32);
-Vec3f *func_15144B34(s32);
+void *memcpy(void *, const void *, u32);
+Vec3f *camera_get_position(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
@@ -95,7 +95,7 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     u8 fresh;
     Game130240Ribbon *ribbon;
 
-    camera = func_15144B34(arg1);
+    camera = camera_get_position(arg1);
     if (!(trail->ribbon.flags & 1)) {
         return NULL;
     }
@@ -103,8 +103,8 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(trail->vertices[arg1], trail->vertexTemplate, 0x40);
-            func_10022EC0(trail->vertices[arg1] + 4, trail->vertexTemplate, 0x40);
+            memcpy(trail->vertices[arg1], trail->vertexTemplate, 0x40);
+            memcpy(trail->vertices[arg1] + 4, trail->vertexTemplate, 0x40);
         }
         ribbon = &trail->ribbon;
     } else {

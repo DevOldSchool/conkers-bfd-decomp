@@ -27,7 +27,7 @@ void func_15190400(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (!arg2 && ((stateWord = (s32)((EffectOwner *)(arg0 + 1))->actor, dataWord = arg1->subject.address,
         actorKey = ((EffectOwner *)(arg0 + 1))->actorKey, key = arg1->unk_04.key,
         (stateWord == dataWord)) || (actorKey == key))) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 Game1BD8B0Inner *func_15190454(Game1BD8B0Object *arg0) {

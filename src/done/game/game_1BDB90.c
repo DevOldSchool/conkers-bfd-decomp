@@ -15,17 +15,17 @@ void func_151906E0(CharacterFireEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
         if (temp_v1 == (s32)temp_v0->source) {
-            temp_v0->source = (struct127 *)arg1->unk_04.address;
+            temp_v0->source = (Actor *)arg1->unk_04.address;
             return;
         }
         if ((s32)temp_v0->source == arg1->unk_04.address) {
-            temp_v0->source = (struct127 *)temp_v1;
+            temp_v0->source = (Actor *)temp_v1;
         }
     }
 }
 void func_151D343C();
 
-void func_1519072C(struct127 *arg0) {
+void func_1519072C(Actor *arg0) {
     struct {
         void *object;
         u8 kind;

@@ -29,7 +29,7 @@ s32 func_8000EB00(SoundRandomState *state, s32 arg1, s32 *active,
         *output = 0;
         return 0;
     }
-    state->timer -= D_800BE9E4;
+    state->timer -= gFrameTicks;
     if (state->timer > 0) {
         *active = 0;
         *output = 0;
@@ -53,9 +53,9 @@ s32 func_8000EBC4(SoundDecayState *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     timer = arg0->timer;
     value = arg0->value;
-    timer -= D_800BE9E4;
+    timer -= gFrameTicks;
     if (timer <= 0) {
-        value -= D_800BE9E4 * 1000;
+        value -= gFrameTicks * 1000;
         if (value < 0) {
             return 1;
         }
@@ -89,7 +89,7 @@ s32 func_8000EC24(SoundDelayedState *state, s32 arg1, s32 *active,
         state->field0 = 0;
         *arg6 = 0;
     }
-    remaining -= D_800BE9E4;
+    remaining -= gFrameTicks;
     if (remaining <= 0) {
         handle = *active;
         if (handle != 0) {
@@ -153,7 +153,7 @@ s32 func_8000ECCC(SoundQueuedState *state, s32 arg1, s32 arg2,
         state->field0 = 0;
         *output = 0;
     }
-    remaining = (s16)(remaining - D_800BE9E4);
+    remaining = (s16)(remaining - gFrameTicks);
     if (remaining <= 0) {
         value = state->packed >> 16;
         state->field0 = *output = value;
@@ -179,7 +179,7 @@ s32 func_8000EDA0(SoundQueuedState *state, s32 arg1, s32 arg2,
         state->field0 = 0;
         *output = 0;
     }
-    remaining = (s16)(remaining - D_800BE9E4);
+    remaining = (s16)(remaining - gFrameTicks);
     if (remaining <= 0) {
         state->field0 = *output = state->packed >> 16;
         func_80010630(*output, state->owner, state->volume,
@@ -503,11 +503,11 @@ s32 func_8000F6B8(s32 arg0, s16 arg1, s16 arg2, s16 arg3,
     s32 dz;
     u32 distance;
 
-    if (D_80082FA0 != 0) {
+    if (gViewLastIndex != 0) {
         u32 closest;
 
         closest = 0xFFFFFFFF;
-        for (index = 0; index <= D_80082FA0; index++) {
+        for (index = 0; index <= gViewLastIndex; index++) {
             dx = arg1 - D_80041F68[index].xC;
             dy = arg2 - D_80041F68[index].y10;
             dz = arg3 - D_80041F68[index].z14;
@@ -1106,7 +1106,7 @@ s32 func_80010FFC(u16 arg0, s32 sound, u16 volume, s16 cents,
     } else {
         volume = (u16)((volume + volume + volume) >> 2);
         if (owner->field4 != 0xFF) {
-            scale = (f32)(u32)D_800D1C90[owner->field4]->radius * owner->field14C;
+            scale = (f32)(u32)gModelDescriptors[owner->field4]->radius * owner->field14C;
         } else {
             scale = 0.0f;
         }
@@ -1233,9 +1233,9 @@ s32 func_800114D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     u32 bestDistance;
 
     best = D_80041F68;
-    if (D_80082FA0 != 0) {
+    if (gViewLastIndex != 0) {
         bestDistance = 0xFFFFFFFF;
-        for (index = 0; index <= (u32)D_80082FA0; index++) {
+        for (index = 0; index <= (u32)gViewLastIndex; index++) {
             dx = arg0 - D_80041F68[index].xC;
             dy = arg1 - D_80041F68[index].y10;
             dz = arg2 - D_80041F68[index].z14;
@@ -1388,7 +1388,7 @@ void func_80011624(SoundArrayRecord *records, s32 *count, s32 start, s32 end) {
                             func_8000F85C(handle, 0x100, fxmix);
                         }
                         if (flags & 4) {
-                            temporary = ((u16)record->field28 - distance) * D_800BE9E4 / 3;
+                            temporary = ((u16)record->field28 - distance) * gFrameTicks / 3;
                             if (temporary >= 0x16F) {
                                 ratio = 2.0f;
                             } else {
@@ -1443,10 +1443,10 @@ void func_80011BB8(void) {
     s32 delta;
 
     if ((D_80041F60 == 0) && (D_80041F61 == 0)) {
-        for (index = 0; index <= D_80082FA0; index++) {
-            struct108 *current = &D_800DBFF0[index];
+        for (index = 0; index <= gViewLastIndex; index++) {
+            Camera *current = &gCameras[index];
 
-            if ((D_80082FA0 != 0) || (current->movementMode & 0x80000)) {
+            if ((gViewLastIndex != 0) || (current->movementMode & 0x80000)) {
                 D_80041F68[index].x0 = (s32)current->position.x;
                 D_80041F68[index].y4 = (s32)current->position.y;
                 D_80041F68[index].z8 = (s32)current->position.z;
@@ -1542,8 +1542,8 @@ s32 func_80011EB8(s32 arg0, s16 *volume, s32 variant) {
 
     arg0 = func_8510F8CC(arg0);
     if (volume != 0) {
-        if (D_80082FA0 != 0) {
-            *volume = 0x7FFF / (D_80082FA0 + 1);
+        if (gViewLastIndex != 0) {
+            *volume = 0x7FFF / (gViewLastIndex + 1);
         } else {
             *volume = 0x7FFF;
         }

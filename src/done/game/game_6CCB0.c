@@ -40,7 +40,7 @@ s32 func_1503F800(void *arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4) {
 }
 extern s32 func_1503F800(void *, s16, s16, s32, s32);
 
-s32 func_1503F904(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_1503F904(Actor *arg0, s32 arg1, s32 arg2) {
     return func_1503F800(arg0->pad320, (s16)arg0->x_position,
                          (s16)arg0->z_position, arg1, 1);
 }
@@ -57,7 +57,7 @@ void func_1503F964(void) {
         }
         if (var_a0 != temp_v0) {
             do {
-                if ((D_800CC2D0[var_a0].unkF8 & 0x800000) != 0) {
+                if ((gActors[var_a0].noShoveFlags & 0x800000) != 0) {
                     D_800C67F1 = (u8)var_a0;
                     return;
                 }

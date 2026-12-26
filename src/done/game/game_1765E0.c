@@ -22,7 +22,7 @@ typedef struct Game1765E0EffectHeader {
     u8 data[0x10];
 } Game1765E0EffectHeader;
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 
 /*
  * Descriptive role: timer_callback_object_create.
@@ -31,7 +31,7 @@ void func_100226F0(void *, s32);
  * clears only bytes +0x14..+0x23. Both kinds share the timer/draw dispatch.
  * arg7 and arg8 retain their unresolved forwarding roles.
  */
-void *func_15149130(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackIndex, s8 drawCallbackIndex,
+void *timer_callback_object_create(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackIndex, s8 drawCallbackIndex,
                      u8 flags, u8 callbackSetIndex, s32 extraBytes, u8 arg7, s32 group) {
     Game1765E0EffectHeader *object;
     u8 objectKind;
@@ -39,7 +39,7 @@ void *func_15149130(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackInd
 
     size = extraBytes + 0x28;
     objectKind = (flags & 2) ? 0x5F : 0x23;
-    object = func_15167A68(objectKind, group, size, 1, arg7, 1);
+    object = effect_create(objectKind, group, size, 1, arg7, 1);
     if (object == 0) {
         return 0;
     }
@@ -49,7 +49,7 @@ void *func_15149130(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackInd
     object->drawCallbackIndex = drawCallbackIndex;
     object->flags = flags;
     object->callbackSetIndex = callbackSetIndex;
-    func_100226F0(object->data, 0x10);
+    bzero(object->data, 0x10);
     return object;
 }
 
@@ -58,9 +58,9 @@ void *func_15149130(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackInd
  * Uses draw-callback selector -1 and returns the constructed object, which
  * callers keep. arg6 and arg7 remain unresolved forwarding arguments.
  */
-void *func_151491F4(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackIndex, u8 flags, u8 callbackSetIndex,
+void *timer_callback_object_create_without_draw_callback(s16 initialTimer, s8 expiryCallbackIndex, s8 tickCallbackIndex, u8 flags, u8 callbackSetIndex,
                     s32 extraBytes, u8 arg6, s32 group) {
-    return func_15149130(initialTimer, expiryCallbackIndex, tickCallbackIndex, -1, flags, callbackSetIndex, extraBytes, arg6, group);
+    return timer_callback_object_create(initialTimer, expiryCallbackIndex, tickCallbackIndex, -1, flags, callbackSetIndex, extraBytes, arg6, group);
 }
 typedef struct Game1765E0Effect {
     u8 pad_0[0xD];
@@ -73,17 +73,17 @@ typedef struct Game1765E0Effect {
 
 /*
  * Descriptive role: timer_callback_object_update.
- * Optionally decrements the signed timer by D_800BE9E4, then invokes the
+ * Optionally decrements the signed timer by gFrameTicks, then invokes the
  * selected tick callback. If negative, the timer permits the expiry callback.
  * Removal requires a negative timer even after any expiry callback and reload.
  */
-void func_15149264(Game1765E0Effect *object) {
+void timer_callback_object_update(Game1765E0Effect *object) {
     s16 timerValue;
     s8 tickCallbackIndex;
     s8 expiryCallbackIndex;
 
     if (object->flags & 1) {
-        object->timer = object->timer - D_800BE9E4;
+        object->timer = object->timer - gFrameTicks;
     }
     tickCallbackIndex = object->callback_tick;
     if (tickCallbackIndex != -1) {
@@ -98,7 +98,7 @@ void func_15149264(Game1765E0Effect *object) {
         }
     }
     if (timerValue < 0) {
-        func_1516972C(object);
+        effect_destroy(object);
     }
 }
 void func_15149318(u8 *arg0) {
@@ -111,7 +111,7 @@ void func_1514933C(void *arg0) {
 }
 void func_15149368(void *arg0) {
     func_15149318(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 typedef struct Game1765E0State {
     u8 pad_0[0x13];
@@ -168,10 +168,10 @@ s32 func_15149490(s32 arg0, Game1765E0DispatchState *arg1, s16 arg2) {
     }
     return arg0;
 }
-void func_15169260(void *, s32, void *, u8);
+void effect_send_event(void *, s32, void *, u8);
 
 void func_151494E0(void *arg0, u8 arg1) {
-    func_15169260(&D_800A5770, 2, arg0, arg1);
+    effect_send_event(&D_800A5770, 2, arg0, arg1);
 }
 void func_15169850(s32, u8, s32, s32, s32);
 
@@ -409,7 +409,7 @@ s32 func_151D014C(s32, Game1765E0DispatchState *, s16);
  */
 Gfx D_8008A470[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsDPSetConvert(0, 0, 0, 0, 0, 255),
     gsSPEndDisplayList(),

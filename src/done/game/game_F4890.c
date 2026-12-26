@@ -9,7 +9,7 @@
 
 void func_10010F30(s32, s32, s32, s32, s32);
 
-s32 func_150C73E0(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
     f32 brightness;
     f32 quarter;
     f32 frac;
@@ -46,10 +46,10 @@ s32 func_150C73E0(ActorAttachment *arg0, struct127 *arg1) {
         } else {
             brightness += (1.0f - brightness) * 0.1f;
         }
-        if (D_800BE9E4 >= remaining) {
+        if (gFrameTicks >= remaining) {
             arg0->unk_38 = 0;
         } else {
-            arg0->unk_38 = (s32)((u32)remaining - (u32)D_800BE9E4);
+            arg0->unk_38 = (s32)((u32)remaining - (u32)gFrameTicks);
         }
         arg0->unk_3C = (s32)(brightness * 255.0f);
         if (brightness != 0.0f) {

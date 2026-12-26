@@ -16,12 +16,12 @@ void func_15040D9C(s32 arg0) {
     s32 y;
     u16 *buffer;
 
-    current = D_800BE9C0;
+    current = gFrameBufferIndex;
     buffer = D_8002AAE8[current == 0];
     for (y = 0; y != 8; y++) {
         for (x = 0; x != 8; x++) {
             buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0xF800;
-            buffer = D_8002AAE8[D_800BE9C0];
+            buffer = D_8002AAE8[gFrameBufferIndex];
             buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0xF800;
             buffer = D_800BE9C4;
             buffer[arg0 + x + D_800BE620 * (y + 0xE1) + 0xC8] = 0;
@@ -36,8 +36,8 @@ void func_15040FCC(s32 arg0) {
     u16 *second;
     u16 *third;
 
-    first = D_8002AAE8[!D_800BE9C0];
-    second = D_8002AAE8[D_800BE9C0];
+    first = D_8002AAE8[!gFrameBufferIndex];
+    second = D_8002AAE8[gFrameBufferIndex];
     third = D_800BE9C4;
     y = 0;
     for (x = 0; x < 8; x++) {

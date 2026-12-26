@@ -14,7 +14,7 @@ s32 func_151420F8();
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
-s32 func_150EAF50(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, u8 arg3) {
+s32 func_150EAF50(f32 *arg0, Actor *arg1, Game71820Hit *arg2, u8 arg3) {
     f32 position[3];
     s32 var_a1;
 
@@ -39,7 +39,7 @@ s32 func_150EAF50(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, u8 arg3) {
 
 s32 func_150EB030(s32 arg0, Game118400Record *arg1) {
     if (arg0 == 1) {
-        if (D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
+        if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (func_151420F8(arg1) != 0) {
                 return 6;
             }
@@ -52,7 +52,7 @@ s32 func_150EB030(s32 arg0, Game118400Record *arg1) {
 
 void func_15141F78(u8, void *, f32, s32, f32 *, u8);
 
-void func_150EB090(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150EB090(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     Game71820Hit hit;
 

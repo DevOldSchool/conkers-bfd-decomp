@@ -115,9 +115,9 @@ f32 sqrtf(f32);
 void func_15047B80(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_150491EC(void *, void *, void *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_150A7D00(void *, f32, f32, f32);
 void func_150A7DF0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
@@ -175,11 +175,11 @@ void func_1512C490(Game159940Motion *arg0) {
         arg0->sideOffset = arg0->targetSideOffset;
         arg0->verticalOffset = arg0->targetVerticalOffset;
     } else if (arg0->mode == 0x100 || arg0->unk_23E != 0) {
-        func_150495B0(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 4.0f, 6.0f, arg0->rate);
-        func_150495B0(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 4.0f, 6.0f, arg0->rate);
+        math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 4.0f, 6.0f, arg0->rate);
+        math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 4.0f, 6.0f, arg0->rate);
     } else {
-        func_150495B0(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 0.75f, 1.1f, arg0->rate);
-        func_150495B0(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 0.75f, 1.1f, arg0->rate);
+        math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 0.75f, 1.1f, arg0->rate);
+        math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 0.75f, 1.1f, arg0->rate);
     }
     arg0->savedLookAt = arg0->lookAt;
     arg0->savedPosition = arg0->position;
@@ -221,7 +221,7 @@ void func_1512C490(Game159940Motion *arg0) {
         // RULE-EXCEPTION: field copy, roll is the lowest named home 0x4C($sp) that the decays store and reload (0x1512CAC8 swc1 $ft1,0x4C($sp); 0x1512CB44); `-=` on the field scores 26 (spill words 0x48/0x44 move to 0x4C/0x48)
         f32 roll;
 
-        func_15047B80((s32)(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6)), (s32)&D_800D9B90[D_800BE9C0],
+        func_15047B80((s32)(D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6)), (s32)&D_800D9B90[gFrameBufferIndex],
                       eye.x, eye.y, eye.z, at.x, at.y, at.z, 0.0f, 1.0f, 0.0f);
         mode = arg0->mode;
         if (mode & 0x80000) {
@@ -231,8 +231,8 @@ void func_1512C490(Game159940Motion *arg0) {
         }
         if (mode == 0x40000) {
             func_150A7DF0(matrix, 0.0f, 0.0f, arg0->roll);
-            guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
-                          D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
+            guMtxCatL(D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
+                          D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6));
             func_1512D070(arg0);
             return;
         }
@@ -270,13 +270,13 @@ void func_1512C490(Game159940Motion *arg0) {
         }
         arg0->roll += arg0->animationRoll * scale;
         func_150A7DF0(matrix, -arg0->animationPitch * scale, arg0->animationYaw * scale, arg0->animationRoll * scale);
-        guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
-                      D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
+        guMtxCatL(D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
+                      D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6));
         if (arg0->target != NULL) {
             yaw = func_15048FC8(&arg0->target->unk_130.x) - 180.0f;
             dist = sqrtf(arg0->target->unk_130.x * arg0->target->unk_130.x +
                        arg0->target->unk_130.z * arg0->target->unk_130.z);
-            pitch = -func_150484A0(arg0->target->unk_130.y, dist) * 57.295776f;
+            pitch = -math_atan2(arg0->target->unk_130.y, dist) * 57.295776f;
             func_150A8050(rotation, pitch - arg0->animationPitch * scale, yaw - arg0->animationYaw * scale, 0.0f);
             guMtxXFMF(rotation, 0.0f, 0.0f, 1.0f, &outX, &outY, &outZ);
             arg0->target->unk_130.x = outX;
@@ -289,8 +289,8 @@ void func_1512C490(Game159940Motion *arg0) {
             func_150A7D00(offsetMatrix, D_800DCDE0[arg0->matrixIndex][0].x, D_800DCDE0[arg0->matrixIndex][0].y,
                           D_800DCDE0[arg0->matrixIndex][0].z);
             guMtxCatL(matrix, offsetMatrix, matrix);
-            guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
-                          D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
+            guMtxCatL(D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
+                          D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6));
             return;
         }
         mode = arg0->mode;
@@ -309,7 +309,7 @@ void func_1512C490(Game159940Motion *arg0) {
                 minRate = 4.0f;
                 maxRate = 8.0f;
             }
-            func_150495B0(&arg0->roll, value, &arg0->rollVelocity, minRate, maxRate, arg0->rate);
+            math_spring_to_target(&arg0->roll, value, &arg0->rollVelocity, minRate, maxRate, arg0->rate);
         }
         func_1512D368((s32)arg0);
         mode = arg0->mode;
@@ -326,21 +326,21 @@ void func_1512C490(Game159940Motion *arg0) {
                 func_150A7DF0(matrix, 0.0f, 0.0f, arg0->roll);
             }
         }
-        guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), matrix,
-                      D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
+        guMtxCatL(D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
+                      D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6));
         func_1512D070(arg0);
         if (!(arg0->mode & 0x40000)) {
             func_150A7D00(offsetMatrix,
                           D_800DC2C0[arg0->matrixIndex].offset.x + D_800DCDE0[arg0->matrixIndex][0].x,
                           D_800DC2C0[arg0->matrixIndex].offset.y + D_800DCDE0[arg0->matrixIndex][0].y,
                           D_800DC2C0[arg0->matrixIndex].offset.z + D_800DCDE0[arg0->matrixIndex][0].z);
-            guMtxCatL(D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6), offsetMatrix,
-                          D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6));
+            guMtxCatL(D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6), offsetMatrix,
+                          D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6));
         }
     }
 }
 
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_150A7BC0(void *);
 void func_150A7790(void *, s32);
 f32 func_150AD780(f32);
@@ -362,7 +362,7 @@ void func_1512D070(Game159940Motion *arg0) {
     }
     if ((arg0->mode & 0x80000) || (arg0->flags & 1) ||
         (arg0->mode != 0x40000 && (arg0->flags & 8))) {
-        arg0->angle += 0.04363323f * (f32)D_800BE9E4;
+        arg0->angle += 0.04363323f * (f32)gFrameTicks;
         if (3.1415927f < arg0->angle) {
             arg0->angle -= 6.2831855f;
         }
@@ -372,7 +372,7 @@ void func_1512D070(Game159940Motion *arg0) {
     if (arg0->direct != 0 || (arg0->flags & 4)) {
         arg0->amplitude = amplitude;
     } else {
-        func_150495B0(&arg0->amplitude, amplitude, &arg0->velocity,
+        math_spring_to_target(&arg0->amplitude, amplitude, &arg0->velocity,
                       0.2f, 0.4f, arg0->rate);
     }
     func_150A7BC0(matrix);
@@ -381,17 +381,17 @@ void func_1512D070(Game159940Motion *arg0) {
     matrix[5] = func_150AD780(arg0->angle) * arg0->amplitude +
                 arg0->amplitude + 1.0f;
     func_150A7790(matrix, (s32)fixedMatrix);
-    destination = D_800DC2A0[D_800BE9C0] + (arg0->matrixIndex << 6);
+    destination = D_800DC2A0[gFrameBufferIndex] + (arg0->matrixIndex << 6);
     guMtxCatL(destination, fixedMatrix, destination);
 }
-Game159940Resource *func_1502B5C8(u32 *arg0, s32 arg1, ...);
+Game159940Resource *asset_load(u32 *arg0, s32 arg1, ...);
 
 void func_1512D238(void) {
     u32 size;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800DC280[i] = func_1502B5C8(&size, 2, 0x1B, i);
+        D_800DC280[i] = asset_load(&size, 2, 0x1B, i);
         D_800DC290[i] = size / 24;
     }
 }
@@ -410,7 +410,7 @@ void func_1512D2F8(Game159940Object *arg0) {
         arg0->viewAnimationStage = 2;
         return;
     case 2:
-        value = arg0->viewAnimationFrame + D_800BE9E4;
+        value = arg0->viewAnimationFrame + gFrameTicks;
         arg0->viewAnimationFrame = value;
         if ((value & 0xFF) >= (s32)D_800DC290[arg0->viewAnimation]) {
             arg0->viewAnimationStage = 0;

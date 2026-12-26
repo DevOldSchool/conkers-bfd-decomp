@@ -28,7 +28,7 @@ typedef struct SpawnPoint {
     s16 x;
     s16 y;
     s16 z;
-    u8  pitch;          // 1/256 turns, goes to struct127.pitch
+    u8  pitch;          // 1/256 turns, goes to Actor.pitch
     u8  heading;        // 1/256 turns
     f32 cameraX;        // first position of the actor's camera
     f32 cameraY;
@@ -39,7 +39,7 @@ typedef struct SpawnPoint {
     u8  pad17;
 } SpawnPoint;
 
-/* Bounding box of one trigger volume of D_800D3098, D_800D309C points to one per volume. */
+/* Bounding box of one trigger volume of gZones, D_800D309C points to one per volume. */
 typedef struct VolumeBounds {
     u64 mask[3];        // one bit per volume that overlaps this one
     u8  count;          // bits set in mask; func_150A11C4 remembers the volume with the lowest count
@@ -110,7 +110,7 @@ typedef struct FlyerPreset {
 /* Callbacks of one kind of placed object, D_80088C90 holds them. */
 typedef struct PlacedObjectBehavior {
     void (*update)(PlacedObject *);
-    void (*contact)(PlacedObject *, struct127 *);
+    void (*contact)(PlacedObject *, Actor *);
     s32 contactForAllActors; // goes to PlacedObject.contactForAllActors
 } PlacedObjectBehavior;
 
@@ -260,7 +260,7 @@ typedef struct ActorAttachment {
 } ActorAttachment;
 
 /* Callback of an attachment type; a non-zero result removes the node. */
-typedef s32 (*AttachmentCallback)(ActorAttachment *, struct127 *);
+typedef s32 (*AttachmentCallback)(ActorAttachment *, Actor *);
 
 /* One command for a view; camera_push_command queues it, func_15128CB0 runs it. */
 typedef struct ViewCommand {
@@ -268,7 +268,7 @@ typedef struct ViewCommand {
     union {
         void *pointer;
         s32 index;
-        struct178 *point;
+        Zone *point;
         CameraPacket *packet;
         f32 *value;
     } data;
@@ -285,7 +285,7 @@ typedef struct ViewCommandQueue {
 /* Lists D_800DCD80 (kind 15) and D_800DCD84 (kind 24) of level points that set a colour. */
 typedef struct LevelPointLink {
     struct LevelPointLink *next;
-    struct178 *point;
+    Zone *point;
 } LevelPointLink;
 
 /* Box around a point that acts on the player; list D_800CBE00, 0x20 bytes, func_150448D0 makes it. */
@@ -333,11 +333,11 @@ typedef struct TextDescriptor {
 /* One expression of a model. */
 typedef struct ModelExpression {
     u8 blinkCode[2];
-    u8 morph;               // to struct127.unk_134
+    u8 morph;               // to Actor.unk_134
     u8 morphDuration;
-    u8 unk_04;
+    u8 actionSelector;
     u8 unk_05;
-    u16 unk_06;
+    u16 actionParameterRaw;
     u8 texture[2];          // 0 for the model's own
 } ModelExpression;
 
@@ -351,7 +351,7 @@ typedef struct TextBoxEffect {
     TextDescriptor *config;
     u8 unk_14;
     u8 state;               // 0 when done
-    s16 unk_16;
+    s16 countdownStart;
     s16 unk_18;
     u8 unk_1A;
     u8 unk_1B[3];
@@ -359,7 +359,7 @@ typedef struct TextBoxEffect {
     u8 initialised;
     s8 unk_20;              // current string, counts up to config->count
     u8 unk_21[3];
-    u8 *unk_24;
+    u8 *text;
     f32 unk_28;
     f32 unk_2C;
     f32 unk_30;
@@ -552,9 +552,9 @@ typedef struct RaceEntry {
     u8  nodes[4];  // the node behind, the last one passed, the next two
     s8  group;
     s8  state;
-    s8  actor;  // entry of D_800CC2D0
-    s8  frames;  // D_800BE9E4 of the previous call
-    s8  nextFrames;  // D_800BE9E4 of this call
+    s8  actor;  // entry of gActors
+    s8  frames;  // gFrameTicks of the previous call
+    s8  nextFrames;  // gFrameTicks of this call
     f32 cameraPhase;
     f32 cameraX;
     f32 cameraY;
@@ -582,7 +582,7 @@ typedef struct MotionTrail {
     s32 buffer;  // two frames of length steps, one 0x40 byte matrix per bone of an actor or one per object
     struct MotionTrail *next;
     union {
-        struct127 *actor;
+        Actor *actor;
         PlacedObject *object;
     }   owner;
     /* 0x14 */ s32 hiddenParts;  // replaces the actor's hiddenParts while the trail is drawn
@@ -612,13 +612,13 @@ typedef struct PointLight {
 
 /* One trigger zone in the list at D_800DCDC4; an effect picks a zone at random, weighted by area. */
 typedef struct WeightedZone {
-    struct178 *zone;
+    Zone *zone;
     f32 volume;
     f32 area;
     struct WeightedZone *next;
 } WeightedZone;
 
-/* One fragment profile, 0x10 bytes. func_15134070 maps an actor's model to one of the 20 at D_800A3FD8. */
+/* One fragment profile, 0x10 bytes. actor_get_fragment_effect_profile_index maps an actor's model to one of the 20 at D_800A3FD8. */
 typedef struct FragmentProfile {
     f32 offset[3];  // origin of the fragments, in the space of joint 12
     u16 kind;  // model selector of the burst made by func_15138424
@@ -846,7 +846,7 @@ typedef struct ParticleBurstConfig {
 
 /* One entry of the per-view lists D_80089240: a placed object to draw. */
 typedef struct PlacedDrawEntry {
-    u16 index;          // into D_800DBEF4
+    u16 index;          // into gPlacedObjects
     u16 viewDepth;      // |z| in view space from func_150A6360; func_151137D4 is given it and does not read it
 } PlacedDrawEntry;
 
@@ -927,7 +927,7 @@ typedef struct {
     u8 kind;
     u8 id;
     u8 action;
-    u8 param;
+    u8 scriptKey;
 } Game83300Rule;
 
 /* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and func_15082A44 of game_AEB40 look a

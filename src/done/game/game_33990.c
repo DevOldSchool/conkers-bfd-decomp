@@ -20,12 +20,12 @@ void func_150064E0(void) {
     do {
         (*table)[index++] = 0;
     } while (index < 69);
-    D_800BE3DF = 0x18;
+    D_800BE3DF = LEVEL_W5_THRONE_ROOM;
     D_800BE3E8 = 0;
     D_800D2E45 = 1;
 }
-void func_10024F10(void);
-s32 func_151DD4E0(OSMesgQueue *, u8, u8 *);
+void osWritebackDCacheAll(void);
+s32 osEepromWrite(OSMesgQueue *, u8, u8 *);
 typedef struct Game33990SaveBlock {
     u16 checksum;
     u8 data[0x7E];
@@ -40,13 +40,13 @@ typedef struct Game33990EepromBlock {
 } Game33990EepromBlock;
 
 s32 func_151DCEF0(OSMesgQueue *, u8, u8 *, s32);
-s32 func_1502B5C8(u32 *, s32, ...);
-s32 func_150859AC(s16, s16);
+s32 asset_load(u32 *, s32, ...);
+s32 player_get_stat(s16, s16);
 
-void func_10022D10(void *, s32);
-void func_10023D20(void *, s32);
+void osInvalDCache(void *, s32);
+void osWritebackDCache(void *, s32);
 void func_15085710(s16, s16, s32);
-void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
+void osEepromLongRead(OSMesgQueue *, s32, s16 *, s32);
 
 void func_15006590(s32 arg0) {
     u64 bit;
@@ -65,15 +65,15 @@ void func_15006590(s32 arg0) {
     u8 saved[27];
 
     for (i = 0; i < 27; i++) {
-        saved[i] = D_800D2E4C[i];
+        saved[i] = gTaskDoneBits[i];
     }
     if (D_800BE3F0 == NULL) {
-        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7) + 8);
+        D_800BE3F0 = (u8 *)(asset_load(NULL, 1, 7) + 8);
     }
     save = &D_800BE358;
-    func_10023D20(save, 0x80);
-    func_10022D10(save, 0x80);
-    func_151DD3A0(&D_800BE900, (arg0 * 16 + 4) & 0xFF, (s16 *)save, 0x80);
+    osWritebackDCache(save, 0x80);
+    osInvalDCache(save, 0x80);
+    osEepromLongRead(&D_800BE900, (arg0 * 16 + 4) & 0xFF, (s16 *)save, 0x80);
     src = (u8 *)save;
     sum = 0xCC;
     i = 2;
@@ -86,7 +86,7 @@ void func_15006590(s32 arg0) {
         func_150064E0();
         if (D_800BE3DC >= 0 && D_80082BC0 != 0) {
             for (i = 0; i < 27; i++) {
-                D_800D2E4C[i] = saved[i];
+                gTaskDoneBits[i] = saved[i];
             }
         }
         if (arg0 * 16 + 4 == 0x34) {
@@ -100,7 +100,7 @@ void func_15006590(s32 arg0) {
     value |= *src++ << 8;
     value |= *src++;
     for (i = 0; i < 27; i++) {
-        D_800D2E4C[i] = *src++;
+        gTaskDoneBits[i] = *src++;
     }
     for (i = 0; i < 9; i++) {
         D_800D2E60[i] = *src++;
@@ -138,7 +138,7 @@ void func_15006590(s32 arg0) {
         if (D_800BE3F8[slotIndex].index < value) {
             count = 0;
             for (i = 0; i < 27; i++) {
-                byte = D_800D2E4C[i];
+                byte = gTaskDoneBits[i];
                 for (j = 8; j != 0; j--) {
                     if (byte & 1) {
                         count++;
@@ -159,12 +159,12 @@ void func_15006590(s32 arg0) {
                 }
             } else {
                 for (i = 0; i < 27; i++) {
-                    D_800D2E4C[i] = saved[i];
+                    gTaskDoneBits[i] = saved[i];
                 }
             }
         } else {
             for (i = 0; i < 27; i++) {
-                D_800D2E4C[i] = saved[i];
+                gTaskDoneBits[i] = saved[i];
             }
         }
     }
@@ -206,11 +206,11 @@ void func_15006BEC(s32 slot) {
     if (D_8002AC5C == 0) {
         // RULE-EXCEPTION: layout, the fill loop and its body must share a line (+20 when split).
         for (i = 0; i < 8; i++) ((Game33990EepromBlock *)&D_800BE358)->bytes[i] = 0xFE;
-        func_10024F10();
-        func_151DD4E0(&D_800BE900, copy * 16 + 0x13, (u8 *)&D_800BE358);
+        osWritebackDCacheAll();
+        osEepromWrite(&D_800BE900, copy * 16 + 0x13, (u8 *)&D_800BE358);
     }
     if (D_800BE3F0 == NULL) {
-        D_800BE3F0 = (u8 *)(func_1502B5C8(NULL, 1, 7, copy) + 8);
+        D_800BE3F0 = (u8 *)(asset_load(NULL, 1, 7, copy) + 8);
     }
     /* The ROM builds the cursor from the buffer address as an integer, like func_1500707C. */
     out = (u8 *)(u32)D_800BE358.data;
@@ -221,14 +221,14 @@ void func_15006BEC(s32 slot) {
     out[4] = index & 0xFF;
     out += 5;
     for (i = 0; i < 0x1B; i++) {
-        *out++ = D_800D2E4C[i];
+        *out++ = gTaskDoneBits[i];
     }
     for (i = 0; i < 9; i++) {
         *out++ = D_800D2E60[i];
     }
     *out++ = D_800BE3DF;
     *out++ = D_800BE3E0;
-    D_800BE3E4 = func_150859AC(0, 6);
+    D_800BE3E4 = player_get_stat(0, 6);
     out[0] = ((u32)D_800BE3E4 >> 8) & 0xFF;
     out[1] = D_800BE3E4 & 0xFF;
     out[2] = ((u32)D_800BE3E8 >> 24) & 0xFF;
@@ -262,7 +262,7 @@ void func_15006BEC(s32 slot) {
     // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (+330 when split).
     for (i = 2; i < 0x80; i++) checksum += D_800BE358.data[i - 2] << (i & 3);
     D_800BE358.checksum = checksum;
-    func_10024F10();
+    osWritebackDCacheAll();
     if (D_8002AC5C == 0) {
         result = func_151DCEF0(&D_800BE900, copy * 16 + 4, (u8 *)&D_800BE358, 0x80);
     }
@@ -281,7 +281,7 @@ void func_1500707C(s32 arg0) {
     for (i = 0; i < 8; i++) {
         buffer[i] = 0xFF;
     }
-    func_10024F10();
+    osWritebackDCacheAll();
     flags = D_800BE3D8;
     i = 0;
     if (D_8002AC5C == 0) {
@@ -291,8 +291,8 @@ void func_1500707C(s32 arg0) {
             status = 0;
             if (arg0 == *flags) {
                 next = id + 1;
-                result = func_151DD4E0(&D_800BE900, id, buffer);
-                func_151DD4E0(&D_800BE900, next, buffer);
+                result = osEepromWrite(&D_800BE900, id, buffer);
+                osEepromWrite(&D_800BE900, next, buffer);
                 status = result;
             }
             // RULE-EXCEPTION: empty test, the reference keeps the first call result in s1 across the second call (move s1,v0 at +0xa0) and never consumes it; result and status are read only here; without the test and status the move is dropped (score 210)
@@ -338,13 +338,13 @@ void func_15007168(void) {
     }
 }
 void func_15007168(void);
-void func_151DD3A0(OSMesgQueue *, s32, s16 *, s32);
+void osEepromLongRead(OSMesgQueue *, s32, s16 *, s32);
 
 void func_1500727C(void) {
     s32 i;
     u16 sum;
 
-    func_151DD3A0(&D_800BE900, 0x44, (s16 *)D_800BE2F0, 0x70);
+    osEepromLongRead(&D_800BE900, 0x44, (s16 *)D_800BE2F0, 0x70);
     sum = 0xCC;
     i = 2;
     do {
@@ -381,7 +381,7 @@ void func_15007440(void) {
     u16 sum;
     s8 saved;
 
-    func_151DD3A0(&D_800BE900, 0, (s16 *)&D_800BE358, 0x20);
+    osEepromLongRead(&D_800BE900, 0, (s16 *)&D_800BE358, 0x20);
     sum = 0xCC;
     // RULE-EXCEPTION: layout, the checksum loop and its body must share a line (90 when split).
     for (i = 2; i < 0x1E; i++) sum += D_800BE358.data[i - 2] << (i & 3);
@@ -479,7 +479,7 @@ void func_15007778(void) {
     D_800BE3DE = 0;
     D_80082BC0 = 1;
     for (i = 0; i < 27; i++) {
-        D_800D2E4C[i] = 0;
+        gTaskDoneBits[i] = 0;
     }
     for (i = 0; i < 9; i++) {
         D_800D2E60[i] = 0;

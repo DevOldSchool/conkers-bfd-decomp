@@ -15,7 +15,7 @@
  */
 
 typedef struct Game183640Copy3 { s32 words[3]; } Game183640Copy3;
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 
 typedef struct Game183640Color {
     u8 red;
@@ -90,7 +90,7 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group
             var_a0 = 0x2C;
             break;
     }
-    particle = func_15167A68(var_a0, group, arg2 + 0x98, 1, arg3, 1);
+    particle = effect_create(var_a0, group, arg2 + 0x98, 1, arg3, 1);
     if (particle == NULL) {
         return NULL;
     }
@@ -129,7 +129,7 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group
     particle->mode = arg0->mode;
     particle->fadeStart = arg0->fadeStart;
     particle->fadeRate = arg0->fadeRate;
-    func_100226F0(particle->unk_88, 0x10);
+    bzero(particle->unk_88, 0x10);
     return particle;
 }
 
@@ -144,18 +144,18 @@ void func_151563B8(Game183640Particle *arg0) {
 
     expired = 0;
     if (arg0->flags & 1) {
-        arg0->lifetime = arg0->lifetime - D_800BE9E4;
+        arg0->lifetime = arg0->lifetime - gFrameTicks;
         if (arg0->lifetime < 0) {
             expired = 1;
         }
     }
     if (expired == 0) {
-        arg0->position.x += arg0->velocity.x * D_800BE9A4;
-        arg0->position.y += arg0->velocity.y * D_800BE9A4;
-        arg0->position.z += arg0->velocity.z * D_800BE9A4;
-        arg0->origin.x += arg0->growth.x * D_800BE9A4;
-        arg0->origin.y += arg0->growth.y * D_800BE9A4;
-        arg0->origin.z += arg0->growth.z * D_800BE9A4;
+        arg0->position.x += arg0->velocity.x * gFrameTimeStep;
+        arg0->position.y += arg0->velocity.y * gFrameTimeStep;
+        arg0->position.z += arg0->velocity.z * gFrameTimeStep;
+        arg0->origin.x += arg0->growth.x * gFrameTimeStep;
+        arg0->origin.y += arg0->growth.y * gFrameTimeStep;
+        arg0->origin.z += arg0->growth.z * gFrameTimeStep;
         if (arg0->flags & 8) {
             lifetime = arg0->lifetime;
             if (lifetime < arg0->fadeStart) {
@@ -167,7 +167,7 @@ void func_151563B8(Game183640Particle *arg0) {
         }
     }
     if (expired != 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 typedef struct Game183640Gfx {
@@ -197,13 +197,13 @@ typedef struct Game183640Beam {
     u8 *buffers[1];
 } Game183640Beam;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-Game183640Gfx *func_1513F4E4(Game183640Gfx *, u8, u8 *);
-Game183640Gfx *func_15142B7C(Game183640Gfx *, s32, s32);
-Game183640Gfx *func_15142C10(Game183640Gfx *, s32, s32, s32, s32, u8 *);
-Game183640Gfx *func_15142CF0(Game183640Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Game183640Gfx *func_15142FBC(Game183640Gfx *, s32, s32, u8 *);
+Game183640Gfx *render_set_combine_mode(Game183640Gfx *, u8, u8 *);
+Game183640Gfx *render_set_geometry_mode(Game183640Gfx *, s32, s32);
+Game183640Gfx *render_set_env_color(Game183640Gfx *, s32, s32, s32, s32, u8 *);
+Game183640Gfx *render_set_prim_color(Game183640Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Game183640Gfx *render_set_other_mode(Game183640Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -226,10 +226,10 @@ Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     beam = arg1;
     func_151D5D60(beam->buffers, viewport, 0x30, (void **)&vertices, &fresh);
     if (fresh != 0) {
-        func_10022EC0(beam->buffers[viewport], beam->vertexTemplate, 0x30);
-        func_10022EC0(beam->buffers[viewport] + 0x30, beam->vertexTemplate, 0x30);
+        memcpy(beam->buffers[viewport], beam->vertexTemplate, 0x30);
+        memcpy(beam->buffers[viewport] + 0x30, beam->vertexTemplate, 0x30);
     }
-    eye = &D_800DBFF0[viewport].position;
+    eye = &gCameras[viewport].position;
     changed = 1;
     flags = beam->flags & 6;
     geometry = 0;
@@ -241,11 +241,11 @@ Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     if (flags & 4) {
         geometry |= 0x400;
     }
-    gdl = func_15142B7C(gdl, geometry | 1 | 4 | 0x200000, 0x1F0600);
-    gdl = func_15142C10(gdl, 0, 0, 0, beam->alpha, &changed);
-    gdl = func_15142CF0(gdl, 0, 0, 0, 0, 0, 0, &changed);
-    gdl = func_1513F4E4(gdl, combine, &changed);
-    gdl = func_15142FBC(gdl, 0x82CA0, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &changed);
+    gdl = render_set_geometry_mode(gdl, geometry | 1 | 4 | 0x200000, 0x1F0600);
+    gdl = render_set_env_color(gdl, 0, 0, 0, beam->alpha, &changed);
+    gdl = render_set_prim_color(gdl, 0, 0, 0, 0, 0, 0, &changed);
+    gdl = render_set_combine_mode(gdl, combine, &changed);
+    gdl = render_set_other_mode(gdl, 0x82CA0, D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &changed);
     dx = beam->start.x - beam->end.x;
     dy = beam->start.y - beam->end.y;
     dz = beam->start.z - beam->end.z;
@@ -443,7 +443,7 @@ void func_15156B54(TimedEffect *arg0) {
     Game183640Timers *timers;
     LightSettings light;
     s32 position[3];
-    ((Game183640Timers *)(arg0 + 1))->left -= D_800BE9E4;
+    ((Game183640Timers *)(arg0 + 1))->left -= gFrameTicks;
     if (((Game183640Timers *)(arg0 + 1))->left < 0) {
         row = func_150ADA20() % 3U;
         index = func_150ADA20() % 10U;
@@ -456,21 +456,21 @@ void func_15156B54(TimedEffect *arg0) {
             position[0] = D_800DCA30[row][index].x;
             position[1] = D_800DCA30[row][index].y;
             position[2] = D_800DCA30[row][index].z;
-            func_151602C0(&light, position, func_150ADA20() % 156U + 0x64,
+            light_effect_create(&light, position, func_150ADA20() % 156U + 0x64,
                          0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
         }
         timers = (Game183640Timers *)(arg0 + 1);
         timers->left = timers->minimum + func_150ADA20() % (timers->range + 1);
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_151568F8(Game183640CombinedRecord *, u8);
 
 void func_15156D24(void *arg0, u8 arg1) {
     Game183640CombinedRecord record;
 
-    func_10022EC0(&record.position, arg0, 0xC);
+    memcpy(&record.position, arg0, 0xC);
     record.field_0C = 10;
     record.field_0E = 30;
     record.field_12 = -63;
@@ -545,7 +545,7 @@ void func_15156FB8(void *arg0) {
 
 void func_15156FE4(void *arg0) {
     func_15156F94(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 
 /*
@@ -557,6 +557,6 @@ void func_15156FE4(void *arg0) {
  */
 Gfx D_8008AD40[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPEndDisplayList(),
 };

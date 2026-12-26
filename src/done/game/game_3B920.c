@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 s32 func_15004FE0(s32);
 void func_1500AC14(void);
 void func_1500BEC0(void);
@@ -29,7 +29,7 @@ void func_1500E470(s32 level) {
     u8 initializer;
 
     D_800DD190 = -1;
-    func_100226F0(D_800DD198, sizeof(D_800DD198));
+    bzero(D_800DD198, sizeof(D_800DD198));
     D_800DD404 = 0xFF;
     D_800DD405 = 0;
     D_800DD406 = 0;
@@ -63,7 +63,7 @@ void func_1500E470(s32 level) {
     func_151872B0(level);
     func_15178EB0();
     func_15012FE0();
-    initializer = (D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
+    initializer = (gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
     func_151645C4(initializer);
 }
 

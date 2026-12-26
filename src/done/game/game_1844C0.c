@@ -18,7 +18,7 @@
  * an unused a1, so retain an unspecified argument list for those calls. */
 void func_150A7BC0();
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 /* Raw callee forwards full-width a0 and stores full-width a1. */
 s32 func_1503F62C(s32, s32, void *, void *, void **, void *, struct AttachedModel **);
 void *func_1515D480(s32);
@@ -38,11 +38,11 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mas
     } else if (temp_v0_2 & 0x10) {
         var_s0 = 0x4C;
     }
-    temp_v0 = func_15167A68(var_s0, group, arg5 + 0x120, 1, (u8) (s32) (u8) arg6, 1U);
+    temp_v0 = effect_create(var_s0, group, arg5 + 0x120, 1, (u8) (s32) (u8) arg6, 1U);
     if (temp_v0 == 0) {
         return 0;
     }
-    func_10022EC0(&temp_v0->flags, (u8 *) arg0, 0x58);
+    memcpy(&temp_v0->flags, (u8 *) arg0, 0x58);
     func_1503F62C(temp_v0->modelId, temp_v0->animationSet, &temp_v0->unk_6C, &temp_v0->unk_70, &temp_v0->unk_74, &temp_v0->unk_78, &temp_v0->model);
     temp_s0 = temp_v0->matrices[0];
     func_150A7BC0(temp_s0);
@@ -59,25 +59,25 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mas
     }
     temp_v0->lights.ambient = 0;
     if (maxLights != 0) {
-        for (var_s1 = 0; var_s1 <= D_80082FA0; var_s1++) {
+        for (var_s1 = 0; var_s1 <= gViewLastIndex; var_s1++) {
             temp_v0->lights.lights[var_s1] = func_1515D480(maxLights);
         }
         temp_v0->lights.ambient = func_1515D440();
     }
     return (s32) temp_v0;
 }
-void func_100043B4(void *, s32);
+void memory_set_tag(void *, s32);
 
 void func_151571C4(AnimatedModelEffect *arg0) {
     s32 i;
 
-    for (i = 0; i <= D_80082FA0; i++) {
+    for (i = 0; i <= gViewLastIndex; i++) {
         if ((s32)arg0->lights.lights[i] != 0) {
-            func_100043B4((void *)(s32)arg0->lights.lights[i], 4);
+            memory_set_tag((void *)(s32)arg0->lights.lights[i], 4);
         }
     }
     if ((s32)arg0->lights.ambient != 0) {
-        func_100043B4((void *)(s32)arg0->lights.ambient, 4);
+        memory_set_tag((void *)(s32)arg0->lights.ambient, 4);
     }
 }
 extern void func_151571C4(AnimatedModelEffect *arg0);
@@ -93,7 +93,7 @@ void func_1515728C(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
     func_1518CA04(arg0->modelId);
     func_1503F7B8(arg0->model);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 void func_1503F4B0(void *);
 
@@ -104,7 +104,7 @@ void func_151572D0(AnimatedModelEffect *effect) {
 
     stopped = 0;
     if (effect->flags & 1) {
-        effect->timer -= D_800BE9E4;
+        effect->timer -= gFrameTicks;
         if (effect->timer < 0) {
             stopped = 1;
         }
@@ -138,7 +138,7 @@ void func_151572D0(AnimatedModelEffect *effect) {
         }
     }
     if (stopped) {
-        func_1516972C(effect);
+        effect_destroy(effect);
     }
 }
 typedef struct Game1844C0Mask {
@@ -185,11 +185,11 @@ typedef struct Game1844C0RenderActor {
 
 typedef Gfx *(*Game1844C0PreCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *, u8 *);
 typedef Gfx *(*Game1844C0PostCallback)(Gfx *, Game1844C0RenderActor *, s16, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
@@ -217,7 +217,7 @@ Gfx *func_15157420(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewport) {
     if ((arg1->flags & 8) && arg1->mask != NULL && !(arg1->mask->bits & (1 << viewport))) {
         return gdl;
     }
-    gdl = func_15142B7C(gdl, arg1->geometry0, arg1->geometry1);
+    gdl = render_set_geometry_mode(gdl, arg1->geometry0, arg1->geometry1);
     func_151441A4(&red0, &green0, &blue0, &alpha0,
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
@@ -226,10 +226,10 @@ Gfx *func_15157420(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewport) {
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
         255, arg1->colorMode1);
-    gdl = func_15142C10(gdl, red1, green1, blue1, alpha1, &sync);
-    gdl = func_15142CF0(gdl, 0, 0, red0, green0, blue0, alpha0, &sync);
-    gdl = func_1513F4E4(gdl, arg1->combine, &sync);
-    gdl = func_15142FBC(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags34 | arg1->flags38,
+    gdl = render_set_env_color(gdl, red1, green1, blue1, alpha1, &sync);
+    gdl = render_set_prim_color(gdl, 0, 0, red0, green0, blue0, alpha0, &sync);
+    gdl = render_set_combine_mode(gdl, arg1->combine, &sync);
+    gdl = render_set_other_mode(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags34 | arg1->flags38,
                         D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
     if (arg1->flags & 2) {
         if (arg1->flags & 4) {
@@ -242,7 +242,7 @@ Gfx *func_15157420(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewport) {
     }
     gDPPipeSync(gdl++);
     gDPSetFogColor(gdl++, 0, 0, 0, 255);
-    gSPSegment(gdl++, 3, *(u32 *)(arg1->textures + D_800BE9C0 * 4 + 0x3E8));
+    gSPSegment(gdl++, 3, *(u32 *)(arg1->textures + gFrameBufferIndex * 4 + 0x3E8));
     gSPSegment(gdl++, 1, arg1->segment4);
     if (arg1->color1[3] < 0xFF || arg1->color0[3] < 0xFF) {
         gSPSegment(gdl++, 8, (arg1->flags & 0x40) ? D_80083A40 : D_80083740);
@@ -262,11 +262,11 @@ Gfx *func_15157420(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewport) {
 }
 
 s32 func_15157860(s32 arg0) {
-    func_150A7BC0((s32)((u8 *)arg0 + (D_800BE9C0 << 6) + 0x7C), arg0);
+    func_150A7BC0((s32)((u8 *)arg0 + (gFrameBufferIndex << 6) + 0x7C), arg0);
     return 1;
 }
-void func_15169260(void *arg0, s32 arg1, s32 arg2, u8 arg3);
-void *func_10022EC0(void *, const void *, u32);
+void effect_send_event(void *arg0, s32 arg1, s32 arg2, u8 arg3);
+void *memcpy(void *, const void *, u32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 
 s32 func_15157898(void *arg0, void *arg1, s32 arg2, f32 animationSpeed, s32 maxLights,
@@ -280,7 +280,7 @@ s32 func_15157898(void *arg0, void *arg1, s32 arg2, f32 animationSpeed, s32 maxL
     }
     {
         s32 sp2C = temp_v0;
-    func_10022EC0((void *)(temp_v0 + 0x120), arg1, 0x38);
+    memcpy((void *)(temp_v0 + 0x120), arg1, 0x38);
     return sp2C;
     }
 }
@@ -291,19 +291,19 @@ s32 func_15157918(AnimatedModelEffect *arg0) {
     f32 *rotation;
 
     rotation = (f32 *)(arg0 + 1);
-    func_150A8050(arg0->matrices[D_800BE9C0], rotation[0], rotation[1], rotation[2]);
-    arg0->matrices[D_800BE9C0][12] = arg0->position.x;
-    arg0->matrices[D_800BE9C0][13] = arg0->position.y;
-    arg0->matrices[D_800BE9C0][14] = arg0->position.z;
-    arg0->matrices[D_800BE9C0][0] *= rotation[3];
-    arg0->matrices[D_800BE9C0][1] *= rotation[3];
-    arg0->matrices[D_800BE9C0][2] *= rotation[3];
-    arg0->matrices[D_800BE9C0][4] *= rotation[3];
-    arg0->matrices[D_800BE9C0][5] *= rotation[3];
-    arg0->matrices[D_800BE9C0][6] *= rotation[3];
-    arg0->matrices[D_800BE9C0][8] *= rotation[3];
-    arg0->matrices[D_800BE9C0][9] *= rotation[3];
-    arg0->matrices[D_800BE9C0][10] *= rotation[3];
+    func_150A8050(arg0->matrices[gFrameBufferIndex], rotation[0], rotation[1], rotation[2]);
+    arg0->matrices[gFrameBufferIndex][12] = arg0->position.x;
+    arg0->matrices[gFrameBufferIndex][13] = arg0->position.y;
+    arg0->matrices[gFrameBufferIndex][14] = arg0->position.z;
+    arg0->matrices[gFrameBufferIndex][0] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][1] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][2] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][4] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][5] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][6] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][8] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][9] *= rotation[3];
+    arg0->matrices[gFrameBufferIndex][10] *= rotation[3];
     return 1;
 }
 /* Slot 0 of D_8008AD90 receives the live owner. The selected constructor
@@ -340,7 +340,7 @@ s32 func_15157AA8(AnimatedModelEffect *arg0) {
     if (motion->flags30 & 1U) {
         initialVelocity = motion->velocity10;
         if (motion->flags30 & 8U) {
-            remaining = (u32)D_800BE9E4;
+            remaining = (u32)gFrameTicks;
             if (remaining != 0U) {
                 do {
                     motion->velocity10.x = motion->velocity10.x * motion->damping2C;
@@ -350,21 +350,21 @@ s32 func_15157AA8(AnimatedModelEffect *arg0) {
             }
         }
         if (motion->flags30 & 4U) {
-            motion->velocity10.y = motion->velocity10.y + motion->acceleration28 * D_800BE9A4;
+            motion->velocity10.y = motion->velocity10.y + motion->acceleration28 * gFrameTimeStep;
             accelerationY = motion->acceleration28;
         } else {
             accelerationY = 0.0f;
         }
-        accelerationX = (motion->velocity10.x - initialVelocity.x) * D_800BE9A8;
-        accelerationZ = (motion->velocity10.z - initialVelocity.z) * D_800BE9A8;
-        arg0->position.x = arg0->position.x + (initialVelocity.x + (0.5f * accelerationX) * D_800BE9A4) * D_800BE9A4;
-        arg0->position.y = arg0->position.y + (initialVelocity.y + (0.5f * accelerationY) * D_800BE9A4) * D_800BE9A4;
-        arg0->position.z = arg0->position.z + (initialVelocity.z + (0.5f * accelerationZ) * D_800BE9A4) * D_800BE9A4;
+        accelerationX = (motion->velocity10.x - initialVelocity.x) * gFrameTimeStepInverse;
+        accelerationZ = (motion->velocity10.z - initialVelocity.z) * gFrameTimeStepInverse;
+        arg0->position.x = arg0->position.x + (initialVelocity.x + (0.5f * accelerationX) * gFrameTimeStep) * gFrameTimeStep;
+        arg0->position.y = arg0->position.y + (initialVelocity.y + (0.5f * accelerationY) * gFrameTimeStep) * gFrameTimeStep;
+        arg0->position.z = arg0->position.z + (initialVelocity.z + (0.5f * accelerationZ) * gFrameTimeStep) * gFrameTimeStep;
     }
     if (motion->flags30 & 2U) {
-        motion->value00 = motion->value00 + motion->rate1C * D_800BE9A4;
-        motion->value04 = motion->value04 + motion->rate20 * D_800BE9A4;
-        motion->value08 = motion->value08 + motion->rate24 * D_800BE9A4;
+        motion->value00 = motion->value00 + motion->rate1C * gFrameTimeStep;
+        motion->value04 = motion->value04 + motion->rate20 * gFrameTimeStep;
+        motion->value08 = motion->value08 + motion->rate24 * gFrameTimeStep;
     }
     return 1;
 }
@@ -378,19 +378,19 @@ s32 func_15157DC8(AnimatedModelEffect *arg0) {
     return 1;
 }
 void func_15157DEC(AnimatedModelEffect *arg0, Game1844C0Transform *arg1) {
-    func_150A8050(arg0->matrices[D_800BE9C0], arg1->angles.x, arg1->angles.y, arg1->angles.z);
-    arg0->matrices[D_800BE9C0][12] = arg0->position.x;
-    arg0->matrices[D_800BE9C0][13] = arg0->position.y;
-    arg0->matrices[D_800BE9C0][14] = arg0->position.z;
-    arg0->matrices[D_800BE9C0][0] *= arg1->scale;
-    arg0->matrices[D_800BE9C0][1] *= arg1->scale;
-    arg0->matrices[D_800BE9C0][2] *= arg1->scale;
-    arg0->matrices[D_800BE9C0][4] *= arg1->scaleY;
-    arg0->matrices[D_800BE9C0][5] *= arg1->scaleY;
-    arg0->matrices[D_800BE9C0][6] *= arg1->scaleY;
-    arg0->matrices[D_800BE9C0][8] *= arg1->scale;
-    arg0->matrices[D_800BE9C0][9] *= arg1->scale;
-    arg0->matrices[D_800BE9C0][10] *= arg1->scale;
+    func_150A8050(arg0->matrices[gFrameBufferIndex], arg1->angles.x, arg1->angles.y, arg1->angles.z);
+    arg0->matrices[gFrameBufferIndex][12] = arg0->position.x;
+    arg0->matrices[gFrameBufferIndex][13] = arg0->position.y;
+    arg0->matrices[gFrameBufferIndex][14] = arg0->position.z;
+    arg0->matrices[gFrameBufferIndex][0] *= arg1->scale;
+    arg0->matrices[gFrameBufferIndex][1] *= arg1->scale;
+    arg0->matrices[gFrameBufferIndex][2] *= arg1->scale;
+    arg0->matrices[gFrameBufferIndex][4] *= arg1->scaleY;
+    arg0->matrices[gFrameBufferIndex][5] *= arg1->scaleY;
+    arg0->matrices[gFrameBufferIndex][6] *= arg1->scaleY;
+    arg0->matrices[gFrameBufferIndex][8] *= arg1->scale;
+    arg0->matrices[gFrameBufferIndex][9] *= arg1->scale;
+    arg0->matrices[gFrameBufferIndex][10] *= arg1->scale;
 }
 typedef struct Game1844C0DisplayCommand {
     u32 word0;
@@ -399,19 +399,19 @@ typedef struct Game1844C0DisplayCommand {
 
 Game1844C0DisplayCommand *func_15157F80(Game1844C0DisplayCommand *arg0, s32 arg1,
                                        s32 arg2, s32 arg3, u8 *arg4) {
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380003; command->word1 = &D_80089470; }
+    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380003; command->word1 = &gMatrixIdentity; }
     { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380007; command->word1 = &D_800DCC10[arg2]; }
     *arg4 = 1;
     return arg0;
 }
 
 Game1844C0DisplayCommand *func_15157FE8(Game1844C0DisplayCommand *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380007; command->word1 = &D_800BE628[arg2].matrices[D_800BE9C0]; }
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380005; command->word1 = D_800DC2A0[D_800BE9C0] + (arg2 << 6); }
+    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380007; command->word1 = &D_800BE628[arg2].matrices[gFrameBufferIndex]; }
+    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380005; command->word1 = D_800DC2A0[gFrameBufferIndex] + (arg2 << 6); }
     return arg0;
 }
 void func_15158078(s32 arg0, u8 arg1) {
-    func_15169260(&D_800A6060, 3, arg0, arg1);
+    effect_send_event(&D_800A6060, 3, arg0, arg1);
 }
 
 typedef s32 (*Game1844C0Update)(AnimatedModelEffect *);
@@ -437,7 +437,7 @@ void func_150FB1E8(s32, s32, s32, s32, s32);
  */
 Gfx D_8008AD60[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };

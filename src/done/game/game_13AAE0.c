@@ -12,7 +12,7 @@ typedef struct Game13AAE0ValueList {
     s16 values[1];
 } Game13AAE0ValueList;
 
-void func_10004074(s32);
+void memory_free(s32);
 void func_1510D694(s32);
 
 void func_1510D630(Game13AAE0ValueList *arg0) {
@@ -29,9 +29,9 @@ void func_1510D630(Game13AAE0ValueList *arg0) {
             current++;
         } while (end != current);
     }
-    func_10004074((s32)arg0);
+    memory_free((s32)arg0);
 }
-void func_1510D608(s32, s32);
+void flat_asset_update_nonzero_state(s32, s32);
 
 void func_1510D694(s32 resourceIndex) {
     u8 *temp_v0;
@@ -47,7 +47,7 @@ void func_1510D694(s32 resourceIndex) {
                 if (D_800D9F5C < resourceIndex) {
                     D_800D9F5C = (s32) resourceIndex;
                 }
-                func_1510D608((s32) resourceIndex, 3);
+                flat_asset_update_nonzero_state((s32) resourceIndex, 3);
             }
         }
     }

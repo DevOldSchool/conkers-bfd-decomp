@@ -6,9 +6,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-void func_100226F0(void *arg0, s32 arg1);
+void bzero(void *arg0, s32 arg1);
 
-/* Call context: func_100226F0: unique active declaration in the allowed source */
+/* Call context: bzero: unique active declaration in the allowed source */
 /* Call context: func_1501748C: unique active declaration in the allowed source */
 /* Call context: func_15085710: unique active project prototype */
 void func_1501748C(s16);
@@ -18,7 +18,7 @@ void func_15017300(s16 arg0, s16 arg1) {
     s32 i;
     PlayerState *state = &D_800D2138;
 
-    func_100226F0(state, 0x20C);
+    bzero(state, 0x20C);
     state->unk_00 = arg0;
     for (i = 0; i < 16; i++) {
         if ((1 << i) & arg1) {
@@ -32,14 +32,14 @@ void func_15017300(s16 arg0, s16 arg1) {
         }
         func_1501748C(arg1);
     }
-    D_800D2340 = arg1;
+    gPlayerMask = arg1;
     D_800D2132 = 0;
 }
 void func_1501748C(s16 arg0) {
 
 }
 void func_15017498(void) {
-    func_100226F0(&D_800D2138, 0x20C);
+    bzero(&D_800D2138, 0x20C);
 }
 
 typedef struct Game447B0Record {
@@ -61,14 +61,14 @@ void func_150174C0(s32 arg0) {
         }
     }
 }
-void *func_1502B5C8(u32 *, s32, ...);
+void *asset_load(u32 *, s32, ...);
 void func_150174C0(s32);
 
 void func_15017578(s32 level) {
     u32 sp24;
 
     sp24 = 0;
-    D_800D23C0 = func_1502B5C8(&sp24, 3, 0xC, level, 4);
+    D_800D23C0 = asset_load(&sp24, 3, 0xC, level, 4);
     D_80087380 = sp24 / 24U;
     func_150174C0(D_800DBF00);
 }

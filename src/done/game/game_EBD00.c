@@ -11,7 +11,7 @@ void func_151254F4(void *, s32);
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void level_w1_bull_paddock_camera_update(struct108 *arg0) {
+void level_w1_bull_paddock_camera_update(Camera *arg0) {
     s32 group;
     s32 carriedActor;
     s32 spawnIndex;
@@ -27,9 +27,9 @@ void level_w1_bull_paddock_camera_update(struct108 *arg0) {
         }
         if (func_15123934(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_TRANSPORT) != 0) {
             func_151254F4(arg0, D_800CC335 - 1);
-            arg0->unk84 |= 0x01000200;
-            arg0->unk73C = 0;
-            arg0->unk84 &= ~4;
+            arg0->availableModes |= 0x01000200;
+            arg0->aiming = 0;
+            arg0->availableModes &= ~4;
             arg0->targetFocusFollowFraction = 0.0f;
         }
         value = 575.0f;

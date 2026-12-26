@@ -8,7 +8,7 @@
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-s32 func_150D88E0(f32 *arg0, struct127 *arg1, u8 arg2) {
+s32 func_150D88E0(f32 *arg0, Actor *arg1, u8 arg2) {
     struct {
         f32 sp30;
         f32 sp34;
@@ -51,7 +51,7 @@ s32 func_150D8A20(s32 arg0, s32 arg1) {
 }
 void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
 
-void func_150D8A34(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150D8A34(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
 
     if (arg0->jointMatrices != 0) {

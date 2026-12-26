@@ -9,7 +9,7 @@
  */
 
 void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 typedef struct Game1199D0Point {
@@ -32,15 +32,15 @@ void func_150EC520(TimedEffect *arg0) {
 
     if (func_151464B8(((Game1199D0Spawner *)(arg0 + 1))->owner) == 0) {
         state = (Game1199D0Spawner *)(arg0 + 1);
-        state->accumulator += (9.04e-08f + func_150ADA68() * 9.87e-08f) * state->rate * D_800BE9A4;
+        state->accumulator += (9.04e-08f + func_150ADA68() * 9.87e-08f) * state->rate * gFrameTimeStep;
         if (state->accumulator > 1.0f) {
             point.w = 0.0f;
             do {
                 TimedEffect *spawned;
                 func_151432BC(state->shape, &point.x, &point.z, &upper, &point.y);
-                spawned = func_15149130(func_150ADA20() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
+                spawned = timer_callback_object_create(func_150ADA20() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
-                    func_10022EC0(spawned + 1, &point, 0x10);
+                    memcpy(spawned + 1, &point, 0x10);
                 }
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
@@ -76,7 +76,7 @@ void func_150EC6B0(TimedEffect *arg0) {
     GameEC6B0Packet packet;
 
     state = (GameEC6B0State *)(arg0 + 1);
-    state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * D_800BE9A4;
+    state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * gFrameTimeStep;
     if (state->counter > 1.0f) {
         GameEC6B0Extension extension;
         extension.z = 0.97047f;
@@ -128,13 +128,13 @@ void func_150EC6B0(TimedEffect *arg0) {
             packet.halfWidth = packet.halfHeight = func_150ADA68() * 80.0f + 92.0f;
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extension, 0x10);
+                memcpy(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game1199D0SpawnParams {
     void *actor;
@@ -147,7 +147,7 @@ typedef struct Game1199D0SpawnParams {
     u8 padA[2];
 } Game1199D0SpawnParams;
 
-void func_150ECA68(struct127 *actor, u8 arg1, u8 arg2, u8 arg3,
+void func_150ECA68(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
                    u8 arg4, u8 arg5, s16 arg6, u8 arg7, s32 group) {
     Game1199D0SpawnParams params;
     TimedEffect *result;
@@ -159,10 +159,10 @@ void func_150ECA68(struct127 *actor, u8 arg1, u8 arg2, u8 arg3,
     params.field_7 = arg3;
     params.field_8 = arg4;
     params.field_9 = arg5;
-    result = (TimedEffect *)func_15149130((arg6 == -1) ? 0x12C : arg6, -1, 0x5D, -1,
+    result = (TimedEffect *)timer_callback_object_create((arg6 == -1) ? 0x12C : arg6, -1, 0x5D, -1,
                            (arg6 == -1) ? 0 : 1, 0x45, 0xC, arg7, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &params, 0xC);
+        memcpy(result + 1, &params, 0xC);
     }
 }
 void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {
@@ -170,7 +170,7 @@ void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {
 }
 
 typedef struct Game1199D0Params {
-    struct127 *actor;
+    Actor *actor;
     u8 field_4;
     u8 field_5;
     u8 field_6;
@@ -188,7 +188,7 @@ typedef struct Game1199D0State {
 
 void func_150ECB8C(Game1199D0State *arg0) {
     Game1199D0Params *params = &arg0->params;
-    struct127 *actor = arg0->params.actor;
+    Actor *actor = arg0->params.actor;
 
     if ((actor->interaction_state == 0) || (actor->unique_id != params->field_4)) {
         arg0->field_E = -1;
@@ -197,7 +197,7 @@ void func_150ECB8C(Game1199D0State *arg0) {
     func_1502EA98(actor, params->field_5, params->field_6, params->field_7,
                   params->field_8, 0, params->field_9);
 }
-void func_150ECA68(struct127 *, u8, u8, u8, u8, u8, s16, u8, s32);
+void func_150ECA68(Actor *, u8, u8, u8, u8, u8, s16, u8, s32);
 
 void func_150ECC00(void *actor, u8 arg1, s32 group) {
     func_151C9AC0(actor, arg1, group);
@@ -214,8 +214,8 @@ typedef struct Game1199D0Camera {
     f32 delta;
 } Game1199D0Camera;
 
-/* Call context: func_150495B0: unique active project prototype */
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+/* Call context: math_spring_to_target: unique active project prototype */
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 /* This unit's complete .data section, 0x80088AD0-0x80088AF4 plus end-of-object
@@ -297,9 +297,9 @@ void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
         arg0->flags &= 0x7FFDEDFF;
         arg0->flags |= 8;
     }
-    func_150495B0(&D_80088AD0, D_80088ADC, &D_80088AE8, 4.0f, 6.0f, arg0->delta);
-    func_150495B0(&D_80088AD4, D_80088AE0, &D_80088AEC, 4.0f, 6.0f, arg0->delta);
-    func_150495B0(&D_80088AD8, D_80088AE4, &D_80088AF0, 4.0f, 6.0f, arg0->delta);
+    math_spring_to_target(&D_80088AD0, D_80088ADC, &D_80088AE8, 4.0f, 6.0f, arg0->delta);
+    math_spring_to_target(&D_80088AD4, D_80088AE0, &D_80088AEC, 4.0f, 6.0f, arg0->delta);
+    math_spring_to_target(&D_80088AD8, D_80088AE4, &D_80088AF0, 4.0f, 6.0f, arg0->delta);
     func_1509BFB0(1, 0x30F3, 0x12, (u32) D_80088AD0 & 0xFF);
     func_1509BFB0(1, 0x30F4, 0x12, (u32) D_80088AD4 & 0xFF);
     func_1509BFB0(1, 0x30F5, 0x12, (u32) D_80088AD8 & 0xFF);

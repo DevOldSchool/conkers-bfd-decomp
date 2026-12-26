@@ -13,7 +13,7 @@ s32 func_150B9560(BeamEffect *arg0) {
     f32 scale;
 
     if (arg0->timer < 0x50) {
-        *p += 0.3f * D_800BE9A4;
+        *p += 0.3f * gFrameTimeStep;
         arg0->position.y -= *p;
     }
     if (arg0->timer >= 0x73) {
@@ -127,10 +127,10 @@ typedef struct GameE6A10Burst {
     s32 field84;
 } GameE6A10Burst;
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_10022EC0(void *, const void *, u32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void *memcpy(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 f32 func_150ADA68(void);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE6A10Burst *, u8, s32);
@@ -142,7 +142,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
     f32 x;
 
     if (D_80088730 == NULL || D_80088730->interaction_state == 0 || D_80088730->unique_id != 1) {
-        D_80088730 = func_15083E90(1);
+        D_80088730 = actor_find_by_id(1);
     }
     if (D_80088730 != NULL) {
         x = D_80088730->x_position;
@@ -155,8 +155,8 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 f32 sine;
                 f32 cosine;
 
-                sine = func_151423D8(D_80088730->moveAngle >> 8);
-                cosine = func_151423D8((D_80088730->moveAngle >> 8) + 0x40);
+                sine = effect_cos_byte(D_80088730->moveAngle >> 8);
+                cosine = effect_cos_byte((D_80088730->moveAngle >> 8) + 0x40);
                 arg0->field71 = 1;
                 arg0->flags |= 0x7D;
                 arg0->field73 = 1;
@@ -216,7 +216,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                                            500.0f, 500.0f, 0, (s32)arg0->field114, arg0->maxLights,
                                            arg0->mask, 0, 8, arg0->field0C, arg0->group);
                     if (object != NULL) {
-                        func_10022EC0(object->field128, &rate, 8);
+                        memcpy(object->field128, &rate, 8);
                     }
                     }
                 }
@@ -269,12 +269,12 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 burst.field84 = arg0->field128;
                 func_15151A38(&burst, arg0->field0C, arg0->group);
             }
-            func_10010F88(D_80088740, 25000, 0, 0, 0, arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
+            sound_play(D_80088740, 25000, 0, 0, 0, arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
             return 0;
         }
     }
     if (D_80088720 == NULL || D_80088720->interaction_state == 0 || D_80088720->unique_id != 1) {
-        D_80088720 = func_15083E90(1);
+        D_80088720 = actor_find_by_id(1);
     }
     if (D_80088720 != NULL) {
         D_80088724.x = D_80088720->x_position;

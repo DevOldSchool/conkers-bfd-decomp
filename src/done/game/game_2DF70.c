@@ -26,7 +26,7 @@ void func_15000AC0(void) {
     D_800D9E64 = 0;
 }
 
-s32 func_10003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
@@ -52,13 +52,13 @@ void func_15000AD0(s32 level) {
     }
     mode = D_800B0DF0->mode;
     if (mode == 4) {
-        if (D_80082FA0 != 1) {
+        if (gViewLastIndex != 1) {
             count = 0x130;
         } else {
             count = 0x1C0;
         }
-        for (i = 0; i <= D_80082FA0; i++) {
-            D_800DBE88[i][0] = (Vtx *) func_10003C40(count * (2 * sizeof(Vtx)), 1, 2, 0);
+        for (i = 0; i <= gViewLastIndex; i++) {
+            D_800DBE88[i][0] = (Vtx *) memory_alloc(count * (2 * sizeof(Vtx)), 1, 2, 0);
             D_800DBE88[i][1] = D_800DBE88[i][0] + count;
         }
         func_1502B7F0(&D_800DBE80, 2, 0xD, D_800B0DF0->selection);
@@ -67,16 +67,16 @@ void func_15000AD0(s32 level) {
                 func_1510D0EC(*D_800891BC[D_800B0DF0->selection] + i, NULL, 0x3F, 0);
             }
         }
-        D_800DBEB0 = (u8 *) func_10003C40((D_80082FA0 + 1) * 0x80, 1, 2, 0);
-        if (D_800BE9F0 == LEVEL_W3_HAUNTED_HOUSE) {
+        D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 2, 0);
+        if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
             D_800DBEAB = 1;
         } else {
             D_800DBEAB = 0;
         }
     } else if (mode == 2) {
-        D_800DBE80 = (void *) func_10003C40(0x1000, 1, 1, 0);
+        D_800DBE80 = (void *) memory_alloc(0x1000, 1, 1, 0);
         table = D_800DBE80;
-        switch (D_800BE9F0) {
+        switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W1_TRAINING:
             case LEVEL_WMP_MAIN_WAR:
@@ -127,7 +127,7 @@ void func_15000AD0(s32 level) {
             table[i * 4 + 1] = color;
             table[i * 4] = color;
         }
-        switch (D_800BE9F0) {
+        switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W1_TRAINING:
             case LEVEL_WMP_MAIN_WAR:
@@ -182,7 +182,7 @@ void func_15000AD0(s32 level) {
             table[i * 4 + 1] = color;
             table[i * 4] = color;
         }
-        switch (D_800BE9F0) {
+        switch (gLevel) {
             case LEVEL_W1_BULL_PADDOCK:
             case LEVEL_W1_TRAINING:
             case LEVEL_WMP_MAIN_WAR:
@@ -247,9 +247,9 @@ void func_15000AD0(s32 level) {
             table[i * 4 + 1] = color;
             table[i * 4] = color;
         }
-        D_800DBEB0 = (u8 *) func_10003C40((D_80082FA0 + 1) * 0x80, 1, 1, 0);
-        for (i = 0; i <= D_80082FA0; i++) {
-            D_800DBE88[i][0] = (Vtx *) func_10003C40(8 * sizeof(Vtx), 1, 1, 0);
+        D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 1, 0);
+        for (i = 0; i <= gViewLastIndex; i++) {
+            D_800DBE88[i][0] = (Vtx *) memory_alloc(8 * sizeof(Vtx), 1, 1, 0);
             D_800DBE88[i][1] = D_800DBE88[i][0] + 4;
             for (k = 0; k < 2; k++) {
                 D_800DBE88[i][k][0].v.ob[0] = -0x6D6;
@@ -277,7 +277,7 @@ void func_15000AD0(s32 level) {
     } else if (mode == 1) {
         func_15111858();
     }
-    if (D_800D2E4C[TASK_HARBOUR_RETURN >> 3] & (1 << (TASK_HARBOUR_RETURN & 7))) {
+    if (gTaskDoneBits[TASK_HARBOUR_RETURN >> 3] & (1 << (TASK_HARBOUR_RETURN & 7))) {
         D_800DBEAC = 1;
     } else {
         D_800DBEAC = 0;
@@ -387,7 +387,7 @@ void func_15001460(s8 *arg0) {
     }
     D_800DBE38 = n;
 }
-s32 func_10003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 
 void func_15001970(void) {
     s32 temp_v0;
@@ -399,9 +399,9 @@ void func_15001970(void) {
     D_800DBE18[0] = 0;
     D_800DBE1C[0] = 0;
     D_800DBE20 = 0;
-    sp18 = D_80091C04[D_800BE9F0];
+    sp18 = D_80091C04[gLevel];
     D_800DBE24 = 0;
-    temp_v0 = func_10003C40(sp18, 1, 0, 0);
+    temp_v0 = memory_alloc(sp18, 1, 0, 0);
     D_800B0DC0 = temp_v0;
     base = D_800B0DC0;
     D_800B0DC8 = sp18 + base;
@@ -409,14 +409,14 @@ void func_15001970(void) {
 }
 void __osPiGetAccess(void);
 void __osPiRelAccess(void);
-s32 func_10003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 
 void func_15001A08(void) {
     s32 size;
     u32 stat;
     u32 check;
 
-    size = D_80091AF0[D_800BE9F0];
+    size = D_80091AF0[gLevel];
     __osPiGetAccess();
     stat = *(volatile u32 *)0xA4600010;
     while (stat & 3) {
@@ -427,7 +427,7 @@ void func_15001A08(void) {
     if (check != 0x98CCE31A) {
         size *= 2;
     }
-    D_800B0DDC = func_10003C40(size, 1, 0, 0);
+    D_800B0DDC = memory_alloc(size, 1, 0, 0);
     D_800B0DE0 = (s8 *)D_800B0DDC;
     D_800B0DCC = 0;
     D_800B0DD0 = 0;
@@ -469,7 +469,7 @@ void func_15001B8C(u16 arg0) {
 void func_1510F800();
 void *func_15001DE0(s32, s32, s32, s32, s32, s16 *);
 void func_15002560(void *, void *);
-void func_10004074(s32);
+void memory_free(s32);
 
 void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     s16 *sp20;
@@ -481,7 +481,7 @@ void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     func_1510F800(arg0);
     D_800B0DD8 = 0xA;
     D_800B0DD4 = 0x200;
-    temp_v0 = (s16 *)func_10003C40((D_800DBE4C + 1) << 1, 1, 0, 0);
+    temp_v0 = (s16 *)memory_alloc((D_800DBE4C + 1) << 1, 1, 0, 0);
     var_v1 = 0;
     temp_v0[0] = (s16)D_800DBE4C;
     if (D_800DBE4C > 0) {
@@ -496,7 +496,7 @@ void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     temp_v0_2 = func_15001DE0(0, 0, 0x8000, 0x8000, 0, temp_v0);
     D_800DBE08[arg0] = temp_v0_2;
     func_15002560(temp_v0_2, (void *)0);
-    func_10004074((s32)sp20);
+    memory_free((s32)sp20);
     if (arg1 != (s16 *)0) {
         *arg1 = (s16)D_800B0DCC;
     }
@@ -523,7 +523,7 @@ void func_15001CEC(s32 arg0) {
     temp_v0[4] = 0;
     temp_v0[5] = 0;
     temp_v0[6] = 0;
-    temp_v0 = (s16 *)func_10003C40((D_800DBE4C + 1) << 1, 1, 0, 0);
+    temp_v0 = (s16 *)memory_alloc((D_800DBE4C + 1) << 1, 1, 0, 0);
     var_v1 = 0;
     temp_v0[0] = (s16)D_800DBE4C;
     if (D_800DBE4C > 0) {
@@ -536,7 +536,7 @@ void func_15001CEC(s32 arg0) {
     }
     sp20 = temp_v0;
     func_15002008(-0x8000, 0x8000, -0x8000, 0x8000, temp_v0);
-    func_10004074((s32)sp20);
+    memory_free((s32)sp20);
 }
 s32 func_15002248(s32, s32, s32, s32, s32 *, s32 *, s16 *, s16 **); /* extern */
 
@@ -590,7 +590,7 @@ void *func_15001DE0(s32 x, s32 y, s32 w, s32 h, s32 arg4, s16 *list) {
         child3 = func_15001DE0(x + (w >> 1), y + (h >> 1), (w >> 1), (h >> 1), 0, sub);
         child2[2] = (u8 *)child3 - (u8 *)child2;
     }
-    func_10004074((s32)sub);
+    memory_free((s32)sub);
     return node;
 }
 
@@ -660,12 +660,12 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
     s16 **src;
     Vec3f tri[3];
 
-    lowMask = (1 << (D_80082FA0 + 1)) - 1;
-    highMask = -(1 << (D_80082FA0 + 1));
+    lowMask = (1 << (gViewLastIndex + 1)) - 1;
+    highMask = -(1 << (gViewLastIndex + 1));
     func_150492CC((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
     count = 0;
     total = (u16)arg6[0] + 1;
-    output = (s16 *)func_10003C40(total * 2, 1, 0, 0);
+    output = (s16 *)memory_alloc(total * 2, 1, 0, 0);
     *arg7 = output;
     *arg4 = 0;
     *arg5 = 0;
@@ -744,7 +744,7 @@ loop_1:
         }
     }
 }
-s32 func_1502B5C8(u32 *, s32, ...);
+s32 asset_load(u32 *, s32, ...);
 void func_150183D0(s16, s32, s32, s32);
 
 void func_150025FC(void) {
@@ -756,14 +756,14 @@ void func_150025FC(void) {
     sp20 = (s32)D_800DBE2C;
     temp_v0 = D_800DBE2A;
     D_800DBE28 = (s16)((((temp_v0 + 7) / 8) + 0xF) & 0xFFF0);
-    sp1C = func_1502B5C8(0, 2, 5, D_800BE9F0 * 2);
-    temp_a3 = func_1502B5C8(0, 2, 5, (D_800BE9F0 * 2) + 1);
+    sp1C = asset_load(0, 2, 5, gLevel * 2);
+    temp_a3 = asset_load(0, 2, 5, (gLevel * 2) + 1);
     if (sp1C == 0) {
         D_800BE5D0 = 0;
         return;
     }
     func_150183D0(D_800DBE28, sp20, sp1C, temp_a3);
-    func_10004074(temp_a3);
+    memory_free(temp_a3);
 }
 
 void func_150026C4(s32 arg0) {
@@ -863,19 +863,19 @@ s32 func_150028BC(s32 arg0) {
             }
         }
     }
-    D_800C5C08[arg0] = (ModelVertexBatch *) func_10003C40(count * sizeof(ModelVertexBatch), 1, 0, 2);
+    D_800C5C08[arg0] = (ModelVertexBatch *) memory_alloc(count * sizeof(ModelVertexBatch), 1, 0, 2);
     if (D_800C5C08[arg0] == 0) {
         return 1;
     }
-    D_800C6070[arg0] = (s32 (*)[3]) func_10003C40(D_800C5918[arg0] * sizeof(s32 [3]), 1, 0, 2);
+    D_800C6070[arg0] = (s32 (*)[3]) memory_alloc(D_800C5918[arg0] * sizeof(s32 [3]), 1, 0, 2);
     if (D_800C6070[arg0] == 0) {
-        func_10004074((s32) D_800C5C08[arg0]);
+        memory_free((s32) D_800C5C08[arg0]);
         D_800C5C08[arg0] = 0;
         return 1;
     }
     nBatch = 0;
     nTri = 0;
-    base = D_800D19A0[arg0];
+    base = gModelVertices[arg0];
     for (i = 0; i < n; i++) {
         list = (ConkerGfx *)D_800C4488[arg0][i];
         for (j = 0; *(s8 *)&list[j] != -0x21; j++) {
@@ -1005,11 +1005,11 @@ void func_15002FB4(s32 level) {
     if ((sp38 != 0) && ((sp3C->headerSize << 8) != 0)) {
         D_800B0DF0 = sp3C->header;
         if (sp34 == 0) {
-            D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
+            gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
             func_150AD770();
         }
         if (D_800B0DF0 == 0) {
-            D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
+            gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
             func_150AD770();
         }
     }

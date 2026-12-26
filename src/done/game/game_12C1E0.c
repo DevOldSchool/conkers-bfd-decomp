@@ -43,7 +43,7 @@ void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
 void *func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, f32 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-void func_150FED30(struct127 *owner, s32 arg1, s32 group) {
+void func_150FED30(Actor *owner, s32 arg1, s32 group) {
     f32 position[3];
     f32 endpoint[3];
     f32 direction[3];
@@ -104,10 +104,10 @@ void func_150FED30(struct127 *owner, s32 arg1, s32 group) {
         }
     }
 }
-extern s32 func_1503195C(void *arg0, s32 arg1, s32 arg2);
+extern s32 actor_find_attachment(void *arg0, s32 arg1, s32 arg2);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
-void func_150FEFD0(struct127 *arg0, s16 arg1, Vec3f *arg2) {
+void func_150FEFD0(Actor *arg0, s16 arg1, Vec3f *arg2) {
     const Vec3f *sp34;
     Vec3f *sp30;
     s32 result;
@@ -118,7 +118,7 @@ void func_150FEFD0(struct127 *arg0, s16 arg1, Vec3f *arg2) {
         arg2->z = arg0->z_position;
         return;
     }
-    result = func_1503195C(arg0, arg1, 0);
+    result = actor_find_attachment(arg0, arg1, 0);
     if (result == 0) {
         arg2->x = arg0->x_position;
         arg2->y = arg0->y_position;
@@ -138,7 +138,7 @@ void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
 void func_150F7470(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, void *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
 
-void func_150FF084(struct127 *owner, s32 arg1, s32 group) {
+void func_150FF084(Actor *owner, s32 arg1, s32 group) {
     f32 position[3];
     f32 endpoint[3];
     f32 direction[3];
@@ -181,7 +181,7 @@ void func_150FF084(struct127 *owner, s32 arg1, s32 group) {
 }
 
 s32 func_150FF288(void *arg0) {
-    return func_1503195C(arg0, 0x82, 0);
+    return actor_find_attachment(arg0, 0x82, 0);
 }
 void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
 
@@ -287,7 +287,7 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
                       variant + 1, 0, 0, 0, arg2, group);
     }
 }
-s32 func_150FF6B4(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_150FF6B4(Actor *arg0, s32 arg1, s32 arg2) {
     if (arg0->id == 0x98) {
         return 0;
     }

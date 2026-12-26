@@ -14,20 +14,20 @@ void func_150A8050(void *, f32, f32, f32);
 s32 func_151BEB20(AnimatedModelEffect *arg0) {
     f32 scale;
 
-    func_150A8050(arg0->matrices[D_800BE9C0], 0.0f, *(f32 *)(arg0 + 1), 0.0f);
+    func_150A8050(arg0->matrices[gFrameBufferIndex], 0.0f, *(f32 *)(arg0 + 1), 0.0f);
     scale = 0.92300004f;
-    arg0->matrices[D_800BE9C0][12] = arg0->position.x;
-    arg0->matrices[D_800BE9C0][13] = arg0->position.y;
-    arg0->matrices[D_800BE9C0][14] = arg0->position.z;
-    arg0->matrices[D_800BE9C0][0] *= scale;
-    arg0->matrices[D_800BE9C0][1] *= scale;
-    arg0->matrices[D_800BE9C0][2] *= scale;
-    arg0->matrices[D_800BE9C0][4] *= scale;
-    arg0->matrices[D_800BE9C0][5] *= scale;
-    arg0->matrices[D_800BE9C0][6] *= scale;
-    arg0->matrices[D_800BE9C0][8] *= scale;
-    arg0->matrices[D_800BE9C0][9] *= scale;
-    arg0->matrices[D_800BE9C0][10] *= scale;
+    arg0->matrices[gFrameBufferIndex][12] = arg0->position.x;
+    arg0->matrices[gFrameBufferIndex][13] = arg0->position.y;
+    arg0->matrices[gFrameBufferIndex][14] = arg0->position.z;
+    arg0->matrices[gFrameBufferIndex][0] *= scale;
+    arg0->matrices[gFrameBufferIndex][1] *= scale;
+    arg0->matrices[gFrameBufferIndex][2] *= scale;
+    arg0->matrices[gFrameBufferIndex][4] *= scale;
+    arg0->matrices[gFrameBufferIndex][5] *= scale;
+    arg0->matrices[gFrameBufferIndex][6] *= scale;
+    arg0->matrices[gFrameBufferIndex][8] *= scale;
+    arg0->matrices[gFrameBufferIndex][9] *= scale;
+    arg0->matrices[gFrameBufferIndex][10] *= scale;
     return 1;
 }
 s32 func_151BEC94(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s8 *arg4) {
@@ -61,7 +61,7 @@ typedef struct Game1EBFD0Owner {
 } Game1EBFD0Owner;
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
-s32 func_151BEE94(struct127 *);
+s32 func_151BEE94(Actor *);
 void func_15085710(s16, s16, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_151BF340(u8, s32);
@@ -73,7 +73,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
 
     ready = 1;
     {
-        struct127 *actor;
+        Actor *actor;
         Game1EBFD0Event *event;
         f32 distance;
         f32 radius;
@@ -84,7 +84,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
         s32 mode;
         f32 length;
 
-        actor = D_800CC2D0;
+        actor = gActors;
         do {
             if (func_151BEE94(actor) != 0) {
                 event = &arg0->event;
@@ -93,7 +93,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 delta[0] = position[0] - target[0];
                 delta[1] = position[1] - target[1];
                 delta[2] = position[2] - target[2];
-                length = func_15143E64(delta);
+                length = vector_length(delta);
                 distance = length - radius;
                 if (distance < 43.0f) {
                     func_15085710(actor->playerIndex, 3, event->value);
@@ -120,11 +120,11 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 }
             }
             actor++;
-        } while (actor != (struct127 *)&D_800D1548);
+        } while (actor != (Actor *)&D_800D1548);
     }
     return ready;
 }
-s32 func_151BEE94(struct127 *arg0) {
+s32 func_151BEE94(Actor *arg0) {
     if (arg0->playerIndex == 0xFF) {
         return 0;
     }

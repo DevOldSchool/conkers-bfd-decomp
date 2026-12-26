@@ -22,7 +22,7 @@ const f32 D_800A0500[5][2] = {
     { 0.0f, 0.0f }, { -1.0f, 3.0f }, { -3.0f, 5.0f }, { -8.0f, 5.0f }, { -18.0f, 0.0f },
 };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 
@@ -76,14 +76,14 @@ void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 group) {
     GameF5D80RadialEffect *effect;
     s32 index;
 
-    effect = func_15167A68(0x31, group,
+    effect = effect_create(0x31, group,
                            arg1 + arg0->segments * sizeof(f32[2]) +
                                arg0->segments * 5 * sizeof(GameF5D80RingVertexPair) + 0x408,
                            1, arg2, 1);
     if (effect == NULL) {
         return NULL;
     }
-    func_10022EC0(&effect->x, arg0, sizeof(GameF5D80RadialDesc));
+    memcpy(&effect->x, arg0, sizeof(GameF5D80RadialDesc));
     effect->unk_360 = effect->unk_368;
     effect->vertices[0] = (Vtx_t *)&effect->unk_368[arg0->segments];
     effect->vertices[1] = (Vtx_t *)&effect->unk_368[arg0->segments] + 5 + arg0->segments * 5;
@@ -115,7 +115,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
 
     expired = 0;
     if (arg0->flags & 1) {
-        arg0->remaining -= D_800BE9E4;
+        arg0->remaining -= gFrameTicks;
         if (arg0->remaining < 0) {
             expired = 1;
         }
@@ -128,9 +128,9 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
         f32 position[3];
 
         oldRadius = arg0->radius;
-        arg0->radius += arg0->speed * D_800BE9A4;
+        arg0->radius += arg0->speed * gFrameTimeStep;
         if (arg0->growUntil < arg0->remaining) {
-            // RULE-EXCEPTION: once-used local, the (s16) difference as an expression scores 220 (register choice from 0x150C8AB0 lui a0,%hi(D_800BE9A4))
+            // RULE-EXCEPTION: once-used local, the (s16) difference as an expression scores 220 (register choice from 0x150C8AB0 lui a0,%hi(gFrameTimeStep))
             s16 elapsed = arg0->duration - arg0->remaining;
 
             arg0->size = elapsed * arg0->growRate;
@@ -139,12 +139,12 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
             arg0->size = arg0->remaining * arg0->shrinkRate;
         }
         if (arg0->emitCallback != -1) {
-            arg0->pending += arg0->emissionRate * D_800BE9A4 * (6.2831855f * arg0->radius);
+            arg0->pending += arg0->emissionRate * gFrameTimeStep * (6.2831855f * arg0->radius);
             while (arg0->pending > 1.0f) {
-                bias = D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f;
+                bias = gCameras[gViewCurrent].viewYaw * 0.7111111f;
                 angle = func_150ADA20() % 81U + bias - 0x28;
-                cosine = func_151423D8(angle - 0x40);
-                sine = func_151423D8(angle);
+                cosine = effect_cos_byte(angle - 0x40);
+                sine = effect_cos_byte(angle);
                 position[0] = arg0->x + cosine * arg0->radius;
                 position[1] = arg0->y;
                 position[2] = arg0->z + sine * arg0->radius;
@@ -163,7 +163,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
         }
     }
     if (expired) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 typedef struct GameF5D80List {
@@ -174,11 +174,11 @@ typedef struct GameF5D80List {
 extern GameF5D80List D_80088820;
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
     // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the effect (0x150C8DC8 or $s6,$a1,$zero); a GameF5D80RadialEffect * parameter used directly scores 2645
@@ -197,12 +197,12 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
 
         changed = 1;
         count = 0;
-        gdl = func_15142B7C(gdl, 0x200205, 0x70400);
-        gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
-        gdl = func_15142CF0(gdl, 0xF2, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
-        gdl = func_1513F4E4(gdl, 0x21, &changed);
+        gdl = render_set_geometry_mode(gdl, 0x200205, 0x70400);
+        gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
+        gdl = render_set_prim_color(gdl, 0xF2, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
+        gdl = render_set_combine_mode(gdl, 0x21, &changed);
         mode = D_800A4AC8[14][0] | D_800A4AC8[14][1];
-        gdl = func_15142FBC(gdl, 0x1DACA0, mode, &changed);
+        gdl = render_set_other_mode(gdl, 0x1DACA0, mode, &changed);
     }
     // RULE-EXCEPTION: frame, texture has its own home; passing *D_80090B60[67].image.table directly makes the frame 0x1B0 not 0x1B8 (0x150C8DB8 addiu sp,sp,-440) and scores 148
     texture = *D_80090B60[67].image.table;
@@ -240,7 +240,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
             dirZ = effect->unk_360[0][1];
             // RULE-EXCEPTION: statement position, the reference clears the counter here, between the direction loads and the vertex pointer load (0x150C9150 or $s2,$zero,$zero), not at the loop below; for (segment = 0; ...) there scores 925
             segment = 0;
-            vertices = effect->vertices[D_800BE9C0];
+            vertices = effect->vertices[gFrameBufferIndex];
             {
                 f32 centerX;
                 f32 centerZ;
@@ -381,7 +381,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                 vertexCount = D_80088820.count * 2;
                 // RULE-EXCEPTION: frame, first has its own home; indexing with count - vertexCount directly makes the frame 0x1B0 not 0x1B8 and scores 184
                 first = count - vertexCount;
-                gSPVertex(gdl++, &effect->vertices[D_800BE9C0][first], vertexCount, 0);
+                gSPVertex(gdl++, &effect->vertices[gFrameBufferIndex][first], vertexCount, 0);
                 for (j = 0; j < D_80088820.count - 1; j++) {
                     gSP1Triangle(gdl++, j, j + 1, j + D_80088820.count + 1, 0);
                     gSP1Triangle(gdl++, j, j + D_80088820.count + 1, j + D_80088820.count, 0);
@@ -425,7 +425,7 @@ typedef struct GameF5D80Emitter {
 
 f32 func_150ADA68(void);
 void *func_15130374(s32, u8, s32, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150C99B4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1, u8 arg2, s32 arg3) {
     GameF5D80Particle packet;
@@ -471,7 +471,7 @@ void func_150C99B4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1, u8 arg2, s32 a
     angle = func_150ADA20() % 11U - 18;
     fraction = func_150ADA68();
     magnitude = (f32)fraction * (arg0->scale * 0.24300002f) + arg0->scale * 0.961f;
-    func_15143794(arg2, angle, magnitude, &packet.velocity);
+    math_spherical_to_vector(arg2, angle, magnitude, &packet.velocity);
     func_15130374((s32)&packet, 1, 0, arg0->mode, arg0->group);
 }
 typedef struct GameF5D80Wave {
@@ -487,12 +487,12 @@ f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
 void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     f32 dx, dz, distance, delta;
     s32 i;
 
     for (i = 0; i < 25; i++) {
-        actor = D_800CC2D0 + i;
+        actor = gActors + i;
         if ((actor->interaction_state != 0) && (actor->heightAboveGround < 20.0f) &&
             (actor->immune == 0) &&
             ((actor->id == 0x53) || (actor->interaction_state == 1))) {
@@ -508,7 +508,7 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
                     actor->disable_run = 0xA;
                     actor->scriptCommand = 0;
                     actor->scriptKey = 0x13;
-                    if (D_800CC2D0[actor->unk124].parentIndexPlusOne != 0) {
+                    if (gActors[actor->owner].parentIndexPlusOne != 0) {
                         actor->scriptKey = 0x14;
                     }
                 } else {
@@ -562,7 +562,7 @@ void func_150C9DC4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1,
     packet.field4 = 0.2f;
     packet.rotationRate[1] = 0.0f;
     packet.field0 = 1.0f;
-    func_15143794(arg2, (s16)((func_150ADA20() % 26U) - 0x2D),
+    math_spherical_to_vector(arg2, (s16)((func_150ADA20() % 26U) - 0x2D),
                  ((func_150ADA68() * 81.0f) + 60.0f) * arg0->scale * 0.01f,
                  packet.velocity);
     packet.rotationRate[0] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
@@ -590,7 +590,7 @@ void func_150C9DC4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1,
 }
 
 s32 func_150CA07C(ModelEffect *arg0) {
-    f32 *rate = &D_800BE9A4;
+    f32 *rate = &gFrameTimeStep;
 
     arg0->position.x += arg0->velocity.x * *rate;
     arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
@@ -617,12 +617,12 @@ typedef struct GameF5D80Sprite {
 
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(Vec3f *);
 
-void func_150CA150(struct127 *arg0) {
+void func_150CA150(Actor *arg0) {
     Vec3f pos;
     f32 red;
     f32 green;
@@ -643,7 +643,7 @@ void func_150CA150(struct127 *arg0) {
     hit = 0;
     if (arg0 != NULL) {
         func_1504715C(&ground, arg0);
-        func_1512D748(&D_800DBFF0[D_800BE9E8], 7, 1);
+        func_1512D748(&gCameras[D_800BE9E8], 7, 1);
         pos.x = arg0->x_position;
         pos.y = arg0->y_position + 100.0f;
         pos.z = arg0->z_position;
@@ -702,8 +702,8 @@ void func_150CA150(struct127 *arg0) {
             u8 color[3];
 
             angle = -0x40 - (arg0->facingAngle >> 8);
-            sine = func_151423D8(angle);
-            cosine = func_151423D8(angle - 0x40);
+            sine = effect_cos_byte(angle);
+            cosine = effect_cos_byte(angle - 0x40);
             fraction = func_150ADA68();
             // RULE-EXCEPTION: frame, the reference reserves a home at 0x98 that no instruction touches; radius alone gives frame 0x160 (score 2135), an unused f32 size scores 1250; radius = size = also scores 0
             size = radius = (fraction * 96.0f + 352.0f) * 0.5f;
@@ -796,7 +796,7 @@ s32 func_150CA9D0(QuadEffect *arg0) {
 
 
 void *func_15130374(s32, u8, s32, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -834,7 +834,7 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position.values[2] = arg4;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 12U) - 0x15), ((fraction * 300.0f) + 498.0f) * 0.1f, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 12U) - 0x15), ((fraction * 300.0f) + 498.0f) * 0.1f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
@@ -852,7 +852,7 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.95100003f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
+        memcpy(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }
@@ -862,7 +862,7 @@ s32 func_150CAC28(SpriteEffect *arg0, s32 arg1) {
     s32 remaining;
 
     factor = (f32 *)(arg0 + 1);
-    remaining = D_800BE9E4;
+    remaining = gFrameTicks;
     while (remaining != 0) {
         arg0->velocity.x *= *factor;
         arg0->velocity.z *= *factor;
@@ -938,7 +938,7 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.field4 = 0.2f;
     random = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16)((random % 21U) - 0x28),
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16)((random % 21U) - 0x28),
                  ((fraction * 204.0f) + 500.0f) * 0.1f, &packet.velocityX);
     packet.rotationSpeedX = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
     packet.rotationSpeedZ = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
@@ -965,7 +965,7 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     return 1;
 }
 s32 func_150CB008(ModelEffect *arg0) {
-    f32 *rate = &D_800BE9A4;
+    f32 *rate = &gFrameTimeStep;
 
     arg0->position.x += arg0->velocity.x * *rate;
     arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
@@ -986,7 +986,7 @@ GameF5D80List D_80088820 = { 5, (const u8 *)D_800A0500 };
 
 Gfx D_80088828[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };

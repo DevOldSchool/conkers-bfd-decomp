@@ -98,7 +98,7 @@ const u8 D_800AB414[13][3] = {
 s32 func_150A29C8(u32, u32);
 
 u8 func_151D8E20(void) {
-    if ((D_800BE9F0 == LEVEL_W1_BULL_PADDOCK) && (func_150A29C8(0, 0x1C) == 0)) {
+    if ((gLevel == LEVEL_W1_BULL_PADDOCK) && (func_150A29C8(0, 0x1C) == 0)) {
         return 0xA;
     }
     return D_800E0A10;
@@ -209,7 +209,7 @@ typedef struct Game1D9014Motion {
     u8 pad1A[2];
 } Game1D9014Motion;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
@@ -244,7 +244,7 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
     packet.alpha = alpha;
     packet.intensity = 0xFF;
     packet.position = *(Vec3f *)arg0;
-    packet.offset = D_800A5480;
+    packet.offset = gVectorZero;
     packet.velocity = *(Vec3f *)arg1;
     packet.field22 = 1;
     packet.gravity = gravity;
@@ -301,7 +301,7 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
     motion.flags = mode | timed;
     result = func_15130280(&packet, 1, arg11,
                           0x1C, arg14, group);
-    if (result != NULL) func_10022EC0(result + 1, &motion, 0x1C);
+    if (result != NULL) memcpy(result + 1, &motion, 0x1C);
     return result;
 }
 
@@ -330,10 +330,10 @@ s32 func_151D9450(void *arg0, void *arg1) {
     if (motion->flags & 1) {
         return 1;
     }
-    motion->angleX += motion->stepX * D_800BE9E4;
-    motion->angleY += motion->stepY * D_800BE9E4;
-    ((SpriteEffect *)arg1)->halfWidth = func_151423D8((u8)(motion->angleX - 0x40)) * motion->amplitudeX + motion->size;
-    ((SpriteEffect *)arg1)->halfHeight = func_151423D8((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
+    motion->angleX += motion->stepX * gFrameTicks;
+    motion->angleY += motion->stepY * gFrameTicks;
+    ((SpriteEffect *)arg1)->halfWidth = effect_cos_byte((u8)(motion->angleX - 0x40)) * motion->amplitudeX + motion->size;
+    ((SpriteEffect *)arg1)->halfHeight = effect_cos_byte((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
     return 1;
 }
 s32 func_1514672C(f32 *);
@@ -498,11 +498,11 @@ typedef struct {
     Vec3f direction;
     u8 color, mode, kind, pad17;
 } Game2062D0Secondary;
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 f32 func_15144A74(Vec3f *, Vec3f *);
 s32 func_15144E80(void *, void *, void *, void *);
-s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
+s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 
 void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
                    s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
@@ -553,7 +553,7 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
                       timed, mode, 0, arg9, group) != NULL && arg8 &&
         func_15144E80((void *)arg3, &first, &second, &normal) != 0) {
         up = D_800AB3E8;
-        func_15145128(&normal, &normal, NULL, NULL);
+        vector_normalize(&normal, &normal, NULL, NULL);
         if (func_15144A74(&normal, &up) < -0.5f) {
             u8 *object;
 
@@ -565,8 +565,8 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
             secondary.kind = arg0;
             lifetime = arg5 == -1 ? 300 : arg5;
             enabled = arg5 == -1 ? 0 : 1;
-            object = func_15149130(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, arg9, group);
-            if (object != NULL) func_10022EC0(object + 0x28, &secondary, 0x18);
+            object = timer_callback_object_create(lifetime, -1, 0x4A, -1, enabled, 0, 0x18, arg9, group);
+            if (object != NULL) memcpy(object + 0x28, &secondary, 0x18);
         }
     }
 }
@@ -578,10 +578,10 @@ void func_151D9EB0(TimedEffect *arg0) {
     Game2062D0Secondary *temp_v1;
 
     ((Game2062D0Secondary *)(arg0 + 1))->timer =
-        (s16)(((Game2062D0Secondary *)(arg0 + 1))->timer - D_800BE9E4);
+        (s16)(((Game2062D0Secondary *)(arg0 + 1))->timer - gFrameTicks);
     if (((Game2062D0Secondary *)(arg0 + 1))->timer < 0) {
         temp_v1 = (Game2062D0Secondary *)(arg0 + 1);
-        func_151D9014(&temp_v1->direction.x, &D_800A5480.x,
+        func_151D9014(&temp_v1->direction.x, &gVectorZero.x,
                        (s32)temp_v1->kind,
                        (func_150ADA68() * 0.157f) + -0.657f,
                        (func_150ADA20() % 41U) + 0x23,
@@ -713,7 +713,7 @@ void *func_151DA08C(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg
     result = func_1513D668((s32)&packet, 0, 0xE, 0x13, 0, (func_150ADA20() & 1) + (func_150ADA20() & 1),
                            func_150ADA20() & 0xFF, 500.0f, 500.0f, 0, arg5, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
+        memcpy(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
     }
     return result;
 }
@@ -725,10 +725,10 @@ s32 func_151DA368(BeamEffect *arg0) {
     Game1DA368Motion *motion;
 
     motion = &((Game1DA368Payload *)(arg0 + 1))->motion;
-    motion->angle0 += motion->speed0 * D_800BE9E4;
-    motion->angle1 += motion->speed1 * D_800BE9E4;
-    arg0->width = func_151423D8(motion->angle0 - 0x40) * motion->amplitude0 + motion->center;
-    arg0->height = func_151423D8(motion->angle1 - 0x40) * motion->amplitude1 + motion->center;
+    motion->angle0 += motion->speed0 * gFrameTicks;
+    motion->angle1 += motion->speed1 * gFrameTicks;
+    arg0->width = effect_cos_byte(motion->angle0 - 0x40) * motion->amplitude0 + motion->center;
+    arg0->height = effect_cos_byte(motion->angle1 - 0x40) * motion->amplitude1 + motion->center;
     {
         f32 average;
         Vec3f position;
@@ -738,7 +738,7 @@ s32 func_151DA368(BeamEffect *arg0) {
         f32 radius;
         f32 speed;
 
-        motion->phase += (0.15f + func_150ADA68() * 0.1f) * D_800BE9A4;
+        motion->phase += (0.15f + func_150ADA68() * 0.1f) * gFrameTimeStep;
         average = (arg0->width + arg0->height) * 0.5f;
         if (motion->phase > 1.0f) {
             do {
@@ -748,8 +748,8 @@ s32 func_151DA368(BeamEffect *arg0) {
 
                     angle = func_150ADA20() & 0xFF;
                     radius = func_150ADA68() * (average * 500.0f);
-                    cosine = func_151423D8(angle - 0x40);
-                    sine = func_151423D8(angle);
+                    cosine = effect_cos_byte(angle - 0x40);
+                    sine = effect_cos_byte(angle);
                     position.x = arg0->position.x + sine * radius;
                     position.y = arg0->position.y + -3.5f;
                     position.z = arg0->position.z + cosine * radius;
@@ -776,7 +776,7 @@ s32 func_151DA6A8(BeamEffect *arg0) {
 
     if (arg0->flags & 1) {
         temp_v0 = &((Game1DA368Payload *)(arg0 + 1))->motion;
-        var_v1 = D_800BE9E4;
+        var_v1 = gFrameTicks;
         while (var_v1--) {
             temp_v0->center *= temp_v0->decay;
         }
@@ -814,7 +814,7 @@ typedef struct {
     u8 pad1E[2];
 } Game1DA6F8Preset;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
                     f32 scale, s16 arg3, u8 arg4, f32 magnitude, s32 arg6,
@@ -886,7 +886,7 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
                            arg12, arg16, group);
     }
     if (result != NULL) {
-        func_10022EC0((TrailMotion *)result->data + 1, &extension, 0xC);
+        memcpy((TrailMotion *)result->data + 1, &extension, 0xC);
     }
     return result;
 }
@@ -1039,16 +1039,16 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s3
     effect = func_1513D2F0(&packet, D_800A4AA0, 0, 0x14, 0, 0xE,
                            flags | 2, resource, mode, 0xC, (u8)arg5, group);
     if (effect != 0) {
-        func_10022EC0(effect + 1, &extension, 0xC);
+        memcpy(effect + 1, &extension, 0xC);
     }
 }
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 
 s32 func_151DADA0(BeamEffect *arg0) {
     Game1DAB58Extension *extension = (Game1DAB58Extension *)(arg0 + 1);
     f32 s;
 
-    s = func_151423D8((u8)((extension->phase += extension->step * D_800BE9E4) - 0x40));
+    s = effect_cos_byte((u8)((extension->phase += extension->step * gFrameTicks) - 0x40));
     arg0->unk_4C.x = extension->scaleX * s + 1.0f;
     arg0->unk_4C.y = 1.3f - extension->scaleY * s;
     return 1;
@@ -1085,8 +1085,8 @@ void *func_151DAE28(Game2062D0QuadMesh *arg0, s16 arg1) {
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->templateData, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
         }
     } else {
         return 0;
@@ -1259,7 +1259,7 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
         extension.stepX = 0;
         extension.stepY = 0;
         extension.stepZ = 0;
-        extension.amplitude = D_800A5480;
+        extension.amplitude = gVectorZero;
     }
     D_8008FD38[arg0](&packet);
     packet.texture = 0x6C;
@@ -1279,7 +1279,7 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     packet.halfHeight = arg3;
     packet.halfWidth = arg3;
     packet.position = *(Vec3f *)arg1;
-    packet.offset = D_800A5480;
+    packet.offset = gVectorZero;
     packet.velocity = *(Vec3f *)arg2;
     packet.gravity = gravity;
     packet.fadeTime = fadeTime;
@@ -1309,12 +1309,12 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     packet.maxSize = 1000.0f;
     result = func_15130280(&packet, 1, NULL, 0x1C, arg12, group);
     if (result != NULL) {
-        func_10022EC0(&result->extension, &extension, 0x1C);
+        memcpy(&result->extension, &extension, 0x1C);
     }
     return result;
 }
 /* Call context: func_15131918: unique active project prototype */
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 void func_15131918(void *, f32);
 
 typedef struct {
@@ -1344,12 +1344,12 @@ s32 func_151DB97C(Game2062D0Owner *arg0, s32 arg1) {
         func_15131918(arg0->unk58, m->unk4);
     }
     if (m->flags & 1) {
-        m->angle[0] += m->speed[0] * D_800BE9E4;
-        m->angle[1] += m->speed[1] * D_800BE9E4;
-        m->angle[2] += m->speed[2] * D_800BE9E4;
-        sp20 = func_151423D8(m->angle[0] - 0x40);
-        sp24 = func_151423D8(m->angle[1] - 0x40);
-        temp_fv0 = func_151423D8(m->angle[2] - 0x40);
+        m->angle[0] += m->speed[0] * gFrameTicks;
+        m->angle[1] += m->speed[1] * gFrameTicks;
+        m->angle[2] += m->speed[2] * gFrameTicks;
+        sp20 = effect_cos_byte(m->angle[0] - 0x40);
+        sp24 = effect_cos_byte(m->angle[1] - 0x40);
+        temp_fv0 = effect_cos_byte(m->angle[2] - 0x40);
         arg0->out[0] = m->scale[0] * sp20;
         arg0->out[1] = m->scale[1] * sp24;
         arg0->out[2] = m->scale[2] * temp_fv0;
@@ -1563,8 +1563,8 @@ void func_151DC034(Vec3f *arg0, f32 arg1, u8 alpha,
     packet.halfHeight = arg1;
     packet.halfWidth = arg1;
     packet.position = *arg0;
-    packet.offset = D_800A5480;
-    packet.velocity = D_800A5480;
+    packet.offset = gVectorZero;
+    packet.velocity = gVectorZero;
     packet.fadeTime = 4;
     packet.fadeRate = 0x3F;
     packet.field22 = 1;

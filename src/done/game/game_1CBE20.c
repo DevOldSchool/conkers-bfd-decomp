@@ -39,7 +39,7 @@ typedef struct Game1CBE20Effect {
 void *func_1519E970(s16 timer, s32 owner, u8 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
     Game1CBE20Effect *temp_v0;
 
-    temp_v0 = func_15167A68(0x26, group, 0x2C, 1, arg5, 1);
+    temp_v0 = effect_create(0x26, group, 0x2C, 1, arg5, 1);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -58,7 +58,7 @@ void func_1519EA04(Game1CBE20Effect *arg0) {
 
     if (arg0->flags & 1) {
         expired = 0;
-        arg0->timer = (s16)(arg0->timer - D_800BE9E4);
+        arg0->timer = (s16)(arg0->timer - gFrameTicks);
         if (arg0->timer < 0) {
             expired = 1;
         }
@@ -67,7 +67,7 @@ void func_1519EA04(Game1CBE20Effect *arg0) {
                 owner = arg0->owner;
                 owner->effect = 0;
             }
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }
@@ -120,7 +120,7 @@ void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
     func_15152190(&config, &local_arg1, &local_arg2, 1, 0.0f, 0, arg3,
                   group);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
 void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
@@ -164,8 +164,8 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
     packet.values[10] = arg0[0];
     packet.values[11] = arg0[1];
     packet.values[12] = arg0[2];
-    packet.copy38 = D_800A5480;
-    packet.copy44 = D_800A5480;
+    packet.copy38 = gVectorZero;
+    packet.copy44 = gVectorZero;
     packet.field50 = 0.0f;
     packet.field54 = 0x980;
     packet.field58 = arg2;
@@ -189,7 +189,7 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
     packet.field7C = 0;
     result = func_1513264C(&packet.values[0], 3, 0xFF, 0, 4, arg3, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &packet.owner, 4);
+        memcpy(result + 1, &packet.owner, 4);
     }
 }
 
@@ -232,7 +232,7 @@ typedef struct Game1CBE20SpawnPacket {
     s16 fadeRate;
 } Game1CBE20SpawnPacket;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
@@ -275,7 +275,7 @@ void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
     result = func_1513D2F0((s32)&packet, (s32)&D_800A4AA0, 0x27, 0, 0,
                           0x17, 0, 3, 0xFF, 4, arg3, group);
     if (result != 0) {
-        func_10022EC0((u8 *)(result + 1), &owner, 4);
+        memcpy((u8 *)(result + 1), &owner, 4);
     }
 }
 s32 func_1519EF04(void *arg0) {

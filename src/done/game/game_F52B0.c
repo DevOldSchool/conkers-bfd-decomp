@@ -31,7 +31,7 @@ typedef struct {
 } GameF52B0Camera;
 void func_151254F4(void *, s32);
 void func_15124B18(void *);
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
@@ -110,7 +110,7 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
             }
             D_80088800 = 0;
             if (arg0->flags5F0 & 4) {
-                temp_v0 = func_15083E90(0x10);
+                temp_v0 = actor_find_by_id(0x10);
                 if (temp_v0 != 0) {
                     if (arg0->actor->active != 0) {
                         arg0->actor->x = (f32) temp_v0->x;

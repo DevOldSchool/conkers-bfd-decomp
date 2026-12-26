@@ -63,7 +63,7 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (block == 0) {
             osSetIntMask(interruptMask);
             if (arg4 == 0) {
-                D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_HEAP_OUT_OF_MEMORY;
+                gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_HEAP_OUT_OF_MEMORY;
                 func_850AD770();
             }
             return 0;

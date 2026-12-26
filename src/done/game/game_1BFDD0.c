@@ -8,9 +8,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef struct Game1BFDD0Packet {
-    struct127 *owner;
+    Actor *owner;
     u8 type;
     u8 pad5[3];
     f32 value;
@@ -24,11 +24,11 @@ void func_15192920(void *owner) {
         return;
     }
     packet.owner = owner;
-    packet.type = ((struct127 *)owner)->unique_id;
+    packet.type = ((Actor *)owner)->unique_id;
     packet.value = 0.0f;
-    result = func_151491F4(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
+    result = timer_callback_object_create_without_draw_callback(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0(result + 1, &packet, 0xC);
+        memcpy(result + 1, &packet, 0xC);
     }
 }
 typedef struct Game1BFDD0Emitter {
@@ -67,7 +67,7 @@ void func_151929A4(TimedEffect *arg0) {
     Vec3f *velocity;
 
     packet = (Game1BFDD0Packet *)(arg0 + 1);
-    packet->value += (312.0f + func_150ADA68() * 599.0f) * 0.001f * D_800BE9A4;
+    packet->value += (312.0f + func_150ADA68() * 599.0f) * 0.001f * gFrameTimeStep;
     if ((packet->value > 1.0f) && (func_1515C0F8((void *)packet->owner, (u8 **)&velocity) != 0)) {
         emitter.kind = 0x29;
         emitter.effect = 0xE03;
@@ -107,7 +107,7 @@ void func_151929A4(TimedEffect *arg0) {
             } else {
                 speed = -20.0f;
             }
-            func_15143874((s16)(packet->owner->facingAngle >> 8), speed, &emitter.x, &emitter.z);
+            math_polar_to_xy((s16)(packet->owner->facingAngle >> 8), speed, &emitter.x, &emitter.z);
             emitter.x += packet->owner->x_position;
             emitter.z += packet->owner->z_position;
             emitter.y = packet->owner->groundY + 20.0f;
@@ -123,7 +123,7 @@ void func_151929A4(TimedEffect *arg0) {
             emitter.velocityZ = velocity->z * scale;
             result = func_15130374(&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extra, 4);
+                memcpy(result + 1, &extra, 4);
             }
             packet->value -= 1.0f;
         } while (packet->value > 1.0f);
@@ -131,7 +131,7 @@ void func_151929A4(TimedEffect *arg0) {
 }
 
 
-s32 func_15192D48(struct127 *owner, s16 initialTimer, u8 arg2, s32 group) {
+s32 func_15192D48(Actor *owner, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *result;
     Game1BFDD0Packet packet;
 
@@ -141,9 +141,9 @@ s32 func_15192D48(struct127 *owner, s16 initialTimer, u8 arg2, s32 group) {
     packet.owner = owner;
     packet.type = owner->unique_id;
     packet.value = 0.0f;
-    result = func_151491F4(initialTimer, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, group);
+    result = timer_callback_object_create_without_draw_callback(initialTimer, -1, 0x18, 1, 0x16, 0xC, (s32)arg2, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &packet, 0xC);
+        memcpy(result + 1, &packet, 0xC);
     }
     return (s32)result;
 }

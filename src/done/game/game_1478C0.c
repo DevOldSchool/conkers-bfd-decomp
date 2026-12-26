@@ -50,7 +50,7 @@ void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     for (i = 0; i < 24; i++) {
         kind = D_80089324[i].kind;
         if (D_80089324[i].world != -1) {
-            if (D_800BE9F0 != D_80089324[i].world) {
+            if (gLevel != D_80089324[i].world) {
                 continue;
             }
             if (kind != 0xFF) {
@@ -92,7 +92,7 @@ void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     }
     source = selected->entries[position / selected->stride];
     secondary = 0;
-    if (D_800BE9F0 == LEVEL_THE_WINDMILL || D_800BE9F0 == LEVEL_W1_WINDMILL_EXPLODED) {
+    if (gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W1_WINDMILL_EXPLODED) {
         flags = 3;
     } else {
         flags = 0x3E;
@@ -118,7 +118,7 @@ void func_151162D4(PlacedObject *);
 
 void func_1511A738(PlacedObject *arg0) {
     if ((D_800C35EA[0] == 1) &&
-        (func_15022B08(arg0 - D_800DBEF4, 0) != 0)) {
+        (func_15022B08(arg0 - gPlacedObjects, 0) != 0)) {
         arg0->unk_7C.w = 0;
         arg0->yOffset = 0.0f;
     }

@@ -16,23 +16,23 @@
 typedef s32 (*HoltenRopeStateCallback)(HoltenRopeEffect *, void *, s32);
 typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);
 
-void func_100226F0(void *, s32);
-void *func_10022EC0(void *, const void *, u32);
+void bzero(void *, s32);
+void *memcpy(void *, const void *, u32);
 
 HoltenRopeEffect *func_151B30B0(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 group) {
     HoltenRopeEffect *result;
     f32 radius;
 
-    result = func_15167A68(0x33, group, arg2 + 0x150, 1, arg3, 1);
+    result = effect_create(0x33, group, arg2 + 0x150, 1, arg3, 1);
     if (result == 0) {
         return 0;
     }
-    func_10022EC0(&result->flags, arg0, 0x38);
+    memcpy(&result->flags, arg0, 0x38);
     radius = result->radius;
     result->flags |= 0xE;
     result->doubledRadiusSquared = 2.0f * ((radius * radius) / 9.869605f);
     result->scaledRadius = (s32)(radius * arg1 * 4096.0f);
-    func_100226F0(result->resetState, 0x10);
+    bzero(result->resetState, 0x10);
     return result;
 }
 
@@ -41,7 +41,7 @@ void func_151B3184(HoltenRopeEffect *arg0) {
     u8 finished = 0;
 
     if (arg0->flags & 1) {
-        arg0->timer -= D_800BE9E4;
+        arg0->timer -= gFrameTicks;
         if (arg0->timer < 0) {
             finished = 1;
         }
@@ -71,7 +71,7 @@ void func_151B3184(HoltenRopeEffect *arg0) {
         }
     }
     if (finished != 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 typedef s32 (*HoltenRopeRenderCallback)(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *,
@@ -81,11 +81,11 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     s32 flags;
@@ -115,7 +115,7 @@ Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     func_151D5D60(arg1->resetState, arg2, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx != NULL) {
         point = arg1->points;
-        camera = &D_800DBFF0[arg2].position;
+        camera = &gCameras[arg2].position;
         flag = 1;
         {
             u32 mode1;
@@ -136,12 +136,12 @@ Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
                                                  &primA, &renderFlags, &blend, &combine) == 0) {
                 return gdl;
             }
-            gdl = func_15142B7C(gdl, mode1, mode2);
-            gdl = func_15142C10(gdl, primR, primG, primB, primA, &flag);
-            gdl = func_15142CF0(gdl, 0, 0, envR, envG, envB, envA, &flag);
-            gdl = func_1513F4E4(gdl, combine, &flag);
+            gdl = render_set_geometry_mode(gdl, mode1, mode2);
+            gdl = render_set_env_color(gdl, primR, primG, primB, primA, &flag);
+            gdl = render_set_prim_color(gdl, 0, 0, envR, envG, envB, envA, &flag);
+            gdl = render_set_combine_mode(gdl, combine, &flag);
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
-            gdl = func_15142FBC(gdl, renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+            gdl = render_set_other_mode(gdl, renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
                                  D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
         }
         cur = *(Vec3f *)&point[0];
@@ -277,9 +277,9 @@ s32 func_151B3A7C(u8 *arg0) {
     return 1;
 }
 /* Call context: func_15047D60: unique active project prototype */
-/* Call context: func_150484A0: unique active project prototype */
+/* Call context: math_atan2: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 f32 func_15047C00(f32);                             /* extern */
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -319,7 +319,7 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
         nz = delta.x * inv;
         px = ((b.z * nx) + (b.x * nz)) - ((a.z * nx) + (a.x * nz));
         py = b.y - a.y;
-        heading = func_150484A0(py, px);
+        heading = math_atan2(py, px);
         r = sqrtf((px * px) + (py * py)) * 0.5f;
         angle = heading - 3.1415927f;
         for (i = 0; i < 10; i++, angle += 0.34906587f) {
@@ -551,7 +551,7 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
                         point->velocity.z = 0.0f;
                     } else if (*(s32 *)D_800DBFF4 != 0) {
                         *(Vec3f *)point = pos;
-                        point->velocity = D_800A5480;
+                        point->velocity = gVectorZero;
                     } else {
                         f32 diffX;
                         f32 diffY;
@@ -578,12 +578,12 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
                         ax = arg0->gain * dx;
                         ay = arg0->gain * dy;
                         az = arg0->gain * dz;
-                        point->x += (point->velocity.x * D_800BE9A4) + (0.5f * ax * D_800BE9A4 * D_800BE9A4);
-                        point->y += (point->velocity.y * D_800BE9A4) + (0.5f * ay * D_800BE9A4 * D_800BE9A4);
-                        point->z += (point->velocity.z * D_800BE9A4) + (0.5f * az * D_800BE9A4 * D_800BE9A4);
-                        point->velocity.x += ax * D_800BE9A4;
-                        point->velocity.y += ay * D_800BE9A4;
-                        point->velocity.z += az * D_800BE9A4;
+                        point->x += (point->velocity.x * gFrameTimeStep) + (0.5f * ax * gFrameTimeStep * gFrameTimeStep);
+                        point->y += (point->velocity.y * gFrameTimeStep) + (0.5f * ay * gFrameTimeStep * gFrameTimeStep);
+                        point->z += (point->velocity.z * gFrameTimeStep) + (0.5f * az * gFrameTimeStep * gFrameTimeStep);
+                        point->velocity.x += ax * gFrameTimeStep;
+                        point->velocity.y += ay * gFrameTimeStep;
+                        point->velocity.z += az * gFrameTimeStep;
                     }
                     angle += 0.34906587f;
                     dampAngle += 0.34906587f;
@@ -595,12 +595,12 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
     return result;
 }
 typedef struct HoltenRopePair {
-    struct127 *primary;
+    Actor *primary;
     u8 primaryIndex;
     u8 primaryOffset;
     u8 pad6[2];
     f32 primaryVector[3];
-    struct127 *secondary;
+    Actor *secondary;
     u8 secondaryIndex;
     u8 secondaryOffset;
     u8 pad1A[2];
@@ -611,8 +611,8 @@ void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 arg3) {
     f32 *input;
-    struct127 *primary;
-    struct127 *secondary;
+    Actor *primary;
+    Actor *secondary;
 
     primary = arg1->primary;
     secondary = arg1->secondary;
@@ -673,7 +673,7 @@ s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg
     *arg13 = 0x2B;
     return 1;
 }
-void func_1502EC34(struct127 *, s32 *, s32 *, s32 *, s32 *);
+void func_1502EC34(Actor *, s32 *, s32 *, s32 *, s32 *);
 
 u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
                  u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
@@ -683,7 +683,7 @@ u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
     HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x5C that no instruction touches; without link the named homes sit one word higher (target at 0x5C not 0x58, score 44)
     HoltenRopeLink *link = &effect->link;
-    struct127 *target = link->target;
+    Actor *target = link->target;
     s32 value0;
     s32 value1;
     s32 value2;
@@ -746,11 +746,11 @@ void func_151B4C1C(u8 *arg0);
 
 void func_151B4C6C(void *arg0) {
     func_151B4C1C(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 void func_151B4C98(void *arg0) {
     func_151B4C1C(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 
 /*
@@ -780,7 +780,7 @@ HoltenRopeRenderCallback D_8008FB10[] = {
 
 Gfx D_8008FB18[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsDPSetConvert(0, 0, 0, 0, 0, 255),
     gsSPEndDisplayList(),

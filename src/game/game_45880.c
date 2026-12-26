@@ -12,7 +12,7 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 void func_15018500(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_45880/func_150183D0.s")

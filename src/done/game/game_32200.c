@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_single_function_units_up_to_256_bytes.md
  */
 
-void *func_10003C40(s32, s32, s32, s32);
-void func_10023A10(void *, void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void bcopy(void *, void *, s32);
 
 void func_15004D50(void) {
     Vtx **var_s1;
@@ -16,14 +16,14 @@ void func_15004D50(void) {
 
     D_800C3FC0[0] = D_80084300;
     var_s0 = 1;
-    if (D_80082FA0 > 0) {
+    if (gViewLastIndex > 0) {
         var_s1 = &D_800C3FC0[1];
         do {
-            temp_v0 = func_10003C40(0x50, 1, 2, 0);
+            temp_v0 = memory_alloc(0x50, 1, 2, 0);
             *var_s1 = temp_v0;
-            func_10023A10(D_800C3FC0[0], temp_v0, 0x50);
+            bcopy(D_800C3FC0[0], temp_v0, 0x50);
             var_s0 += 1;
             var_s1 += 1;
-        } while (D_80082FA0 >= var_s0);
+        } while (gViewLastIndex >= var_s0);
     }
 }

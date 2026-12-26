@@ -9,13 +9,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_child_chain_render_lists.md
  */
 
-void *func_10003C40(s32, s32, s32, s32);
-void func_10004074(s32);
-void func_100226F0(void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void memory_free(s32);
+void bzero(void *, s32);
 void func_15188A58(MotionTrail *, MotionTrail **);
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 
-void func_15188810(struct127 *actor, s32 timer, s32 maxStep) {
+void func_15188810(Actor *actor, s32 timer, s32 maxStep) {
     MotionTrail *var_s0;
     s32 count;
     s32 size;
@@ -32,17 +32,17 @@ void func_15188810(struct127 *actor, s32 timer, s32 maxStep) {
         }
     }
 
-    var_s0 = func_10003C40(0x18, 1, 0, 0);
+    var_s0 = memory_alloc(0x18, 1, 0, 0);
     if (var_s0 != 0) {
         count = func_1502DB20(actor->id);
         if (count == 0) {
-            func_10004074((s32)var_s0);
+            memory_free((s32)var_s0);
             return;
         }
         size = (count * 3) << 7;
-        buffer = func_10003C40(size, 1, 1, 1);
+        buffer = memory_alloc(size, 1, 1, 1);
         if (buffer == 0) {
-            func_10004074((s32)var_s0);
+            memory_free((s32)var_s0);
             return;
         }
         var_s0->type = 0;
@@ -54,7 +54,7 @@ void func_15188810(struct127 *actor, s32 timer, s32 maxStep) {
         var_s0->buffer = (s32)buffer;
         var_s0->owner.actor = actor;
         var_s0->hiddenParts = 0;
-        func_100226F0(buffer, size);
+        bzero(buffer, size);
         func_15188A58(var_s0, &D_800DF7C8[0]);
     }
 }
@@ -71,11 +71,11 @@ void func_1518894C(s32 arg0, s32 timer, s32 maxStep) {
             return;
         }
     }
-    node = func_10003C40(0x14, 1, 0, 0);
+    node = memory_alloc(0x14, 1, 0, 0);
     if (node != 0) {
-        buffer = func_10003C40(0x180, 1, 1, 0);
+        buffer = memory_alloc(0x180, 1, 1, 0);
         if (buffer == 0) {
-            func_10004074((s32)node);
+            memory_free((s32)node);
             return;
         }
         node->type = 1;
@@ -86,7 +86,7 @@ void func_1518894C(s32 arg0, s32 timer, s32 maxStep) {
         node->timer = timer;
         node->buffer = (s32)buffer;
         node->owner.object = (PlacedObject *)arg0;
-        func_100226F0(buffer, 0x180);
+        bzero(buffer, 0x180);
         func_15188A58(node, &D_800DF7C8[1]);
     }
 }
@@ -124,8 +124,8 @@ void func_15188A9C(s32 arg0) {
         } while (var_v0 != 0);
     }
 }
-void func_10004074(s32);
-void func_100043B4();
+void memory_free(s32);
+void memory_set_tag();
 
 void func_15188AD0(s32 arg0) {
     MotionTrail *temp_s0;
@@ -147,8 +147,8 @@ void func_15188AD0(s32 arg0) {
                 } else {
                     var_s2->next = temp_s0;
                 }
-                func_100043B4(var_s1->buffer, 2);
-                func_10004074((s32)var_s1);
+                memory_set_tag(var_s1->buffer, 2);
+                memory_free((s32)var_s1);
             } else {
                 var_s2 = var_s1;
             }
@@ -171,7 +171,7 @@ void func_15188B74(s32 arg0) {
         do {
             next = node->next;
             if (node->timer != 0) {
-                node->timer -= D_800BE9E4;
+                node->timer -= gFrameTicks;
             }
             if (node->timer < 0) {
                 node->timer = 0;
@@ -180,7 +180,7 @@ void func_15188B74(s32 arg0) {
             fade = node->fade;
             if (node->timer != 0) {
                 if (fade != 0xFF) {
-                    fade += D_800BE9E4 * 0x10;
+                    fade += gFrameTicks * 0x10;
                     if (fade >= 0x100) {
                         fade = 0xFF;
                     }
@@ -188,7 +188,7 @@ void func_15188B74(s32 arg0) {
                 }
                 previous = node;
             } else if (fade != 0) {
-                fade -= D_800BE9E4 * 8;
+                fade -= gFrameTicks * 8;
                 if (fade < 0) {
                     fade = 0;
                 }
@@ -199,7 +199,7 @@ void func_15188B74(s32 arg0) {
                         previous->next = next;
                     }
                     D_8008D588[node->type](node);
-                    func_10004074((s32)node);
+                    memory_free((s32)node);
                 } else {
                     node->fade = fade;
                     previous = node;
@@ -222,7 +222,7 @@ Game1B5CC0Command *func_15188D00(Game1B5CC0Command *arg0, s32 arg1, s16 arg2) {
     if (node == 0) {
         return arg0;
     }
-    { Game1B5CC0Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
+    { Game1B5CC0Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x200004; }
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xD9EEFFFF; command->w1 = 0; }
     { Game1B5CC0Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
@@ -247,8 +247,8 @@ void func_15188E48(MotionTrail *arg0) {
 
     count = arg0->length;
     n = func_1502DB20(arg0->owner.actor->id);
-    cur = D_800BE9C0 * (n * count);
-    other = (D_800BE9C0 ^ 1) * (n * count);
+    cur = gFrameBufferIndex * (n * count);
+    other = (gFrameBufferIndex ^ 1) * (n * count);
     for (i = 0; i < count; i++) {
         size = n << 6;
         j = i + 1;
@@ -263,7 +263,7 @@ void func_15188E48(MotionTrail *arg0) {
             dst = (u8 *)arg0->buffer + ((j * n + other) << 6);
         }
         src = (u8 *)arg0->buffer + ((i * n + cur) << 6);
-        func_10023A10(dst, src, size);
+        bcopy(dst, src, size);
     }
     if (arg0->filled != arg0->length) {
         arg0->filled++;
@@ -284,10 +284,10 @@ void func_15188F84(u8 *arg0) {
     s32 view = 0;
 
     count = item->length;
-    cur = D_800BE9C0 * count;
-    other = (D_800BE9C0 ^ 1) * count;
+    cur = gFrameBufferIndex * count;
+    other = (gFrameBufferIndex ^ 1) * count;
     for (i = 0; i < D_800DBEE8[view]; i++) {
-        if (item->owner.object == &D_800DBEF4[(*D_80089240[view])[i].index]) {
+        if (item->owner.object == &gPlacedObjects[(*D_80089240[view])[i].index]) {
             break;
         }
     }
@@ -295,7 +295,7 @@ void func_15188F84(u8 *arg0) {
         item->filled = 0;
         return;
     }
-    last = *D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6);
+    last = *D_80089250[gFrameBufferIndex] + ((*D_80089240[view])[i].index << 6);
     for (i = 0; i < count; i++) {
         // RULE-EXCEPTION: once-used local, j is i + 1 in its own register (0x1518909C addiu $s0,$v1,1, reused as the next i at 0x151890D4); i + 1 inline scores 2133 (frame 0x38)
         j = i + 1;
@@ -305,7 +305,7 @@ void func_15188F84(u8 *arg0) {
             dst = (u8 *)item->buffer + ((i + other + 1) << 6);
         }
         src = (u8 *)item->buffer + ((i + cur) << 6);
-        func_10023A10(dst, src, 0x40);
+        bcopy(dst, src, 0x40);
     }
     if (item->filled != item->length) {
         item->filled++;
@@ -347,7 +347,7 @@ void func_15189118(s32 arg0) {
         if (node->maxStep != 0) {
             scale = node->length;
             rate = func_1502DB20(node->owner.actor->id);
-            base = D_800BE9C0 * rate * scale;
+            base = gFrameBufferIndex * rate * scale;
             length = node->maxStep;
             for (i = node->filled - 1; i >= 0; i--) {
                 cur = (Game1B5CC0Bone *)node->buffer + (i * rate + base);
@@ -394,17 +394,17 @@ void func_15189118(s32 arg0) {
         node = node->next;
     }
 }
-void func_100043B4(s32 arg0, s32 arg1, void *arg2);
+void memory_set_tag(s32 arg0, s32 arg1, void *arg2);
 
 void func_151895A4(MotionTrail *arg0) {
-    func_100043B4(arg0->buffer, 2, arg0);
+    memory_set_tag(arg0->buffer, 2, arg0);
 }
 void func_151895CC(MotionTrail *arg0) {
-    func_100043B4(arg0->buffer, 2, arg0);
+    memory_set_tag(arg0->buffer, 2, arg0);
 }
 s32 func_1502C974(s32, s32, s32, s32, s32);
 s32 func_1503DA9C(void *, s32, s32, s32);
-u8 func_150849CC(void *, s32 *);
+u8 actor_get_override_or_last_automatic_model(void *, s32 *);
 
 s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
     // RULE-EXCEPTION: once-used copy, the handler views its void * argument as the item; using the parameter directly, typed or cast, scores 1853 (the reference stores D_800DF7C0 through $at at 0x15189720 and keeps &D_800DF7C4 in $s5; the direct parameter hoists &D_800DF7C0 into $s5)
@@ -413,7 +413,7 @@ s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
     s32 total;
     s32 rate;
     s32 stride;
-    struct127 *actor;
+    Actor *actor;
     s32 step;
     s32 phase;
     s32 model;
@@ -428,14 +428,14 @@ s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
     if (filled == 0) {
         return gdl;
     }
-    model = func_150849CC(item->owner.actor, &output);
+    model = actor_get_override_or_last_automatic_model(item->owner.actor, &output);
     func_1503DA9C(item->owner.actor, model, output, 1);
     scale = item->length;
     step = item->fade;
     rate = func_1502DB20(item->owner.actor->id);
     actor = item->owner.actor;
-    stride = D_800BE9C0 * rate * scale;
-    actor_index = actor - D_800CC2D0;
+    stride = gFrameBufferIndex * rate * scale;
+    actor_index = actor - gActors;
     total = item->filled;
     if ((actor_index < 0) || (actor_index >= 25)) {
         return gdl;
@@ -470,7 +470,7 @@ s32 func_151897A4(s32 arg0, MotionTrail *arg1, s16 arg2) {
     scale = arg1->length;
     step = arg1->fade;
     actor = arg1->owner.object;
-    stride = D_800BE9C0 * scale;
+    stride = gFrameBufferIndex * scale;
     total = arg1->filled;
     previous = actor->alpha;
     for (count = 0, phase = step * 0x60; count < total; phase += step << 5, count++) {

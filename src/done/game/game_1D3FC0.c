@@ -16,7 +16,7 @@ typedef struct Game1D3FC0Node {
     u8 pad14[0x14];
     s32 unk_28;
     u8 pad2C[0xC];
-    struct127 *field_38;
+    Actor *field_38;
 } Game1D3FC0Node;
 
 s32 func_1505D024(void *, s32, u16, s32);
@@ -30,9 +30,9 @@ void func_151A6B3C(void *arg0) {
     func_151A6AB8(arg0);
     func_1513CAA0(arg0);
 }
-void func_151A6B68(struct127 *arg0, s32 arg1) {
+void func_151A6B68(Actor *arg0, s32 arg1) {
     Game1D3FC0Node *node;
-    struct127 *actor = 0;
+    Actor *actor = 0;
     s32 actor_index;
 
     node = func_151A6BD8(arg1);
@@ -40,7 +40,7 @@ void func_151A6B68(struct127 *arg0, s32 arg1) {
         actor = node->field_38;
     }
     if (actor != 0) {
-        actor_index = actor - D_800CC2D0;
+        actor_index = actor - gActors;
     } else {
         actor_index = -1;
     }
@@ -54,7 +54,7 @@ Game1D3FC0Node *func_151A6BD8(s32 arg0) {
 
     outer = 0; outer_loop: inner = 0;
 inner_loop:
-    node = (Game1D3FC0Node *)D_800DCE50[inner][D_800A5770[outer]];
+    node = (Game1D3FC0Node *)gEffectLists[inner][D_800A5770[outer]];
     if (node != 0) {
 node_loop:
         if ((node->unk_13 == 0x2C) &&

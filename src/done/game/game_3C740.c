@@ -8,7 +8,7 @@
  */
 
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
-s32 func_151EF610(void);
+s32 guRandom(void);
 
 typedef struct {
     s32 flags;
@@ -27,7 +27,7 @@ void *func_1500F290(f32 arg0, f32 arg1, f32 arg2) {
 
     packet.type = 0x38;
     packet.field8 = 0;
-    rand = func_151EF610();
+    rand = guRandom();
     packet.fieldC = (rand % 4096) + 0x4000;
     packet.flags = 0x20014;
     packet.duration = 1;
@@ -53,7 +53,7 @@ typedef struct {
 void func_1500F378(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Game3C740Object *temp_v0;
 
-    temp_v0 = func_151491F4((s16)((func_150ADA20() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
+    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((func_150ADA20() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
     if (temp_v0 != 0) {
         temp_v0->field_28 = (s16)arg0;
         temp_v0->field_2A = (s16)arg1;
@@ -73,7 +73,7 @@ typedef struct Game3C740Descriptor {
     s32 field48, field4C;
 } Game3C740Descriptor;
 
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_15189900(void *, u8);
 
 void level_w1_dog_fish_init(void) {
@@ -109,7 +109,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 2810.0f - descriptor.x;
         descriptor.field18 = 0;
         descriptor.depth = 1637.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 2810.0f;
         descriptor.y = -1667.0f;
@@ -117,7 +117,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 2667.0f - descriptor.x;
         descriptor.field18 = -1668.0f - descriptor.y;
         descriptor.depth = 1236.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 2667.0f;
         descriptor.y = -1668.0f;
@@ -125,7 +125,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 2220.0f - descriptor.x;
         descriptor.field18 = -1676.0f - descriptor.y;
         descriptor.depth = 1025.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 1894.0f;
         descriptor.y = -1674.0f;
@@ -133,7 +133,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 1841.0f - descriptor.x;
         descriptor.field18 = -1677.0f - descriptor.y;
         descriptor.depth = 557.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 1841.0f;
         descriptor.y = -1677.0f;
@@ -141,7 +141,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 1594.0f - descriptor.x;
         descriptor.field18 = -1678.0f - descriptor.y;
         descriptor.depth = 455.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 1594.0f;
         descriptor.y = -1678.0f;
@@ -149,7 +149,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 1400.0f - descriptor.x;
         descriptor.field18 = 0.0f;
         descriptor.depth = 613.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 1253.0f;
         descriptor.y = -1673.0f;
@@ -157,7 +157,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 1075.0f - descriptor.x;
         descriptor.field18 = -1682.0f - descriptor.y;
         descriptor.depth = 572.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 1075.0f;
         descriptor.y = -1682.0f;
@@ -165,7 +165,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 872.0f - descriptor.x;
         descriptor.field18 = -1680.0f - descriptor.y;
         descriptor.depth = 687.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
         descriptor.x = 872.0f;
         descriptor.y = -1680.0f;
@@ -173,7 +173,7 @@ void level_w1_dog_fish_init(void) {
         descriptor.width = 772.0f - descriptor.x;
         descriptor.field18 = -1676.0f - descriptor.y;
         descriptor.depth = 931.0f - descriptor.z;
-        descriptor.angle = (s16)(func_150484A0(descriptor.width, descriptor.depth) * 40.743664f) - 64;
+        descriptor.angle = (s16)(math_atan2(descriptor.width, descriptor.depth) * 40.743664f) - 64;
         func_15189900(&descriptor, 1);
     }
 }

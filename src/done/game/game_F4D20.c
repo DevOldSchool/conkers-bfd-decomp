@@ -11,8 +11,8 @@
 void func_1511650C(void *, s32, s32, f32);
 
 void func_150C7870(PlacedObject *arg0) {
-    if (!(D_800D2E4C[TASK_TURN_THE_COGS >> 3] & (1 << (TASK_TURN_THE_COGS & 7)))) {
-        if (!(D_800DBEF4->state & 4)) {
+    if (!(gTaskDoneBits[TASK_TURN_THE_COGS >> 3] & (1 << (TASK_TURN_THE_COGS & 7)))) {
+        if (!(gPlacedObjects->state & 4)) {
             func_1511650C(arg0, 1, 0x353, 1000.0f);
             return;
         }
@@ -24,7 +24,7 @@ void func_150C78E0(PlacedObject *arg0) {
     PlacedObject *state;
 
     if (!(arg0->state & 4)) {
-        state = D_800DBEF4;
+        state = gPlacedObjects;
         state += 3;
         arg0->settings.w = (s32) (-(state->settings.w & 0xFFFF0000) & 0xFFFF0000);
         func_151150BC(arg0);
@@ -34,7 +34,7 @@ void func_150C78E0(PlacedObject *arg0) {
 void func_150C7930(PlacedObject *arg0) {
     PlacedObject *temp_v0;
 
-    temp_v0 = D_800DBEF4;
+    temp_v0 = gPlacedObjects;
     temp_v0 += 3;
     arg0->settings.w = temp_v0->settings.w & 0xFFFF0000;
     func_151150BC(arg0);
@@ -48,7 +48,7 @@ void func_150C7968(PlacedObject *arg0) {
 
     func_15116110(arg0);
     if (!(arg0->state & 4)) {
-        var_v0 = D_800DBEF4;
+        var_v0 = gPlacedObjects;
         var_v0 += 3;
         temp_v1 = arg0->unk_7C.p;
         value = var_v0->settings.h[0] >> 4;
@@ -76,9 +76,9 @@ void level_w1_cog_land_update(s32 arg0) {
     s32 yaw;
     u8 angle;
 
-    x = (s32)D_800DBFF0[arg0].position.x + 0x972;
-    dy = (s32)D_800DBFF0[arg0].position.y - 0x9C4;
-    z = (s32)D_800DBFF0[arg0].position.z - 0x6EF;
+    x = (s32)gCameras[arg0].position.x + 0x972;
+    dy = (s32)gCameras[arg0].position.y - 0x9C4;
+    z = (s32)gCameras[arg0].position.z - 0x6EF;
     if (dy >= -0xC7 && x * x + z * z < 0x15F900) {
         if (D_800887F4 == 0) {
             func_1000D96C(0x5F, 0xF, 6);
@@ -91,13 +91,13 @@ void level_w1_cog_land_update(s32 arg0) {
         D_800887F4 = 0;
     }
     // RULE-EXCEPTION: reuse, dy holds the height above 0x62F after 0x150C7A78 (addiu $v1,$a1,-0x62F shares dy's $v1); a separate local scores 53 (45 block-scoped)
-    dy = (s32)D_800DBFF0[arg0].position.y - 0x62F;
+    dy = (s32)gCameras[arg0].position.y - 0x62F;
     if (dy < 0 && x * x + z * z < 0xC5C10 && (func_150ADA20() & 0xFFFF) < 0x2000) {
         distance = func_150ADA20() % 900U;
         angle = func_150ADA20();
         // RULE-EXCEPTION: reuse, x and z hold the spawn position after 0x150C7BB4/0x150C7BD8 (mfc1 $s0,$ft2 / mfc1 $s1,$ft0 overwrite the offset registers); separate spawn locals score 5179
-        x = func_150489B0(angle) * (f32)distance + -2418.0f;
-        z = func_15048A40(angle) * (f32)distance + 1775.0f;
+        x = math_cos_byte(angle) * (f32)distance + -2418.0f;
+        z = math_sin_byte(angle) * (f32)distance + 1775.0f;
         yaw = (func_150ADA20() & 0xFFFF) * 2 * (1.0f / 65536.0f);
         func_15179FE0(yaw, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
     }
@@ -143,7 +143,7 @@ void func_150C7C90(GameF4D20State7C90 *arg0) {
         current = index;
     }
     entry = &arg0->entries[current];
-    angle = -0x29D - ((GameF4D20Object7C90 *)func_151149AC(arg0->flags & 0xFF))->angle;
+    angle = -0x29D - ((GameF4D20Object7C90 *)placed_object_find_by_id(arg0->flags & 0xFF))->angle;
     if (arg0->flags & 0x8000) {
         angle = 0x344 - angle;
     }
@@ -156,13 +156,13 @@ void func_150C7C90(GameF4D20State7C90 *arg0) {
     entry->head.bits &= ~0xFFF;
     entry->head.bits |= angle;
 }
-/* Call context: func_15083E90: unique active project prototype */
-void * func_15083E90(u8);
+/* Call context: actor_find_by_id: unique active project prototype */
+void * actor_find_by_id(u8);
 
 void func_150C7D7C(PlacedObject *arg0) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
-    temp_v0 = func_15083E90(0xCU);
+    temp_v0 = actor_find_by_id(0xCU);
     arg0->x = (s16)(s32)(temp_v0->x_position - 30.0f);
     arg0->y = (s16)(s32)(temp_v0->y_position + 50.0f);
     arg0->z = (s16)(s32)(temp_v0->z_position + 30.0f);

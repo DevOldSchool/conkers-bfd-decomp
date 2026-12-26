@@ -55,11 +55,11 @@ void func_151CE6D0(Game1FBB80Object *arg0) {
     s16 mask;
 
     effect = &arg0->effect;
-    effect->accumulator += (5624.0f + func_150ADA68() * 3973.0f) * 1.0e-10f * D_800BE9A4 * effect->rate;
+    effect->accumulator += (5624.0f + func_150ADA68() * 3973.0f) * 1.0e-10f * gFrameTimeStep * effect->rate;
     if (effect->accumulator > 1.0f) {
         index = 0;
         mask = 0;
-        for (; index <= D_80082FA0; index++) {
+        for (; index <= gViewLastIndex; index++) {
             mask |= 1 << index;
         }
         if (!(effect->owner->mask & mask)) {

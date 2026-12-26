@@ -27,7 +27,7 @@ typedef struct Game1DBC60Packet {
     s8 field_2D;
 } Game1DBC60Packet;
 
-void *func_151AE7B0(struct127 *arg0, f32 arg1, s16 arg2, u8 arg3, s32 group) {
+void *func_151AE7B0(Actor *arg0, f32 arg1, s16 arg2, u8 arg3, s32 group) {
     void *result;
     Game1DBC60Packet packet;
     s16 temp_v0;

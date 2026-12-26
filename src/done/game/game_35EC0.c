@@ -6,14 +6,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 
 void func_15008A10(void) {
-    D_80088720 = func_15083E90(1);
+    D_80088720 = actor_find_by_id(1);
     D_80088724.x = 0.0f;
     D_80088724.y = 0.0f;
     D_80088724.z = 0.0f;
-    D_80088730 = func_15083E90(1);
+    D_80088730 = actor_find_by_id(1);
 }
 
 void func_15008A60(void) {

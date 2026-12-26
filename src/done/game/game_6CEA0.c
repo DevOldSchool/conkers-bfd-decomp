@@ -100,7 +100,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     s32 alpha;
 
     alpha = 0;
-    buttons = D_800BE710[0];
+    buttons = gControllerPressed[0];
     row = 0;
     line = 0;
     width = 0;
@@ -116,7 +116,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     }
     if (D_8008448C != 0) {
         buttons = 0;
-        D_8008448C -= D_800BE9E4;
+        D_8008448C -= gFrameTicks;
         if (D_8008448C <= 0) {
             D_8008448C = 0;
         }
@@ -124,7 +124,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     /* The selection test looks up the byte and bit separately in the US code. */
     if (buttons & select) {
         selected = func_1509CA98(D_80084498 + 1);
-        if (!(D_800D2E4C[selected >> 3] & (1 << (func_1509CA98(D_80084498 + 1) & 7)))) {
+        if (!(gTaskDoneBits[selected >> 3] & (1 << (func_1509CA98(D_80084498 + 1) & 7)))) {
             return func_1509CA98(D_80084498 + 1);
         }
     }
@@ -133,7 +133,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     }
     func_1503F9F0(0, &stickX, &stickY);
     if (D_80084488 != 0) {
-        D_800C6850 += 1.25f * (D_80084488 * D_800BE9E4);
+        D_800C6850 += 1.25f * (D_80084488 * gFrameTicks);
         D_800C6850 = (D_800C6850 < -11.0f) ? -11.0f : (D_800C6850 > 11.0f) ? 11.0f : D_800C6850;
         if (fabsf(D_800C6850) >= 11.0f) {
             if (D_800BE728[0]->button & 0x2000) {
@@ -164,7 +164,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
     if (index > count) {
         index += count;
     }
-    D_80084490 -= D_800BE9E4;
+    D_80084490 -= gFrameTicks;
     if (D_80084490 <= 0) {
         D_80084490 = 30;
         D_80084494 ^= 1;
@@ -185,7 +185,7 @@ s32 func_1503FB40(Gfx **gdl, u16 cancel, u16 select) {
         } else {
             name = func_1509CA10(taskOrLength);
             func_150428D4(name, &width, &height, &spacing);
-            if (D_800D2E4C[taskOrLength >> 3] & (1 << (taskOrLength & 7))) {
+            if (gTaskDoneBits[taskOrLength >> 3] & (1 << (taskOrLength & 7))) {
                 if (index == D_80084498) {
                     name = D_80084494 ? D_80098948 : func_1509CA10(taskOrLength);
                     func_150428D4(name, &width, &selectedHeight, &spacing);

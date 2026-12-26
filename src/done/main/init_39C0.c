@@ -47,8 +47,8 @@ void func_800039C0(void) {
     D_800BE9C4 = (u16 *)func_80003C40(D_800BE620 * D_800BE624 * 2, 0xFF, 3, 0);
     func_80003ACC(0, 0, 0);
     func_85015FBC(D_800BE620, D_800BE624);
-    osViSetMode(D_80000300 == 2 ? &D_8002ABE0 : &D_8002AB90);
-    osViSwapBuffer(D_8002AAE8[D_800BE9C0 ^ 1]);
+    osViSetMode(osTvType == 2 ? &D_8002ABE0 : &D_8002AB90);
+    osViSwapBuffer(D_8002AAE8[gFrameBufferIndex ^ 1]);
 }
 
 void func_80003ACC(s32 red, s32 green, s32 blue) {

@@ -36,7 +36,7 @@ typedef struct Game10EF60Effect {
     s16 fieldD2, fieldD4, fieldD6;
     s16 material;
     u8 fieldDA, fieldDB;
-    struct127 *owner;
+    Actor *owner;
     s16 timeout;
     u8 fieldE2, fieldE3;
     f32 fieldE4, fieldE8, fieldEC, fieldF0, fieldF4, fieldF8;
@@ -56,7 +56,7 @@ Gfx D_800889E0[] = {
 };
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 
 void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 scale, f32 speed, f32 range, f32 rate, s16 lifetime, u16 material, s8 arg13, s16 arg14, s16 arg15, s32 owner, u8 arg17, u8 arg18, s32 timeout, u8 arg20, u8 arg21, f32 arg22, f32 arg23, f32 arg24, f32 arg25, f32 arg26, f32 arg27) {
     Game10EF60Effect *effect;
@@ -64,14 +64,14 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     s32 height;
     s32 i;
 
-    effect = func_15167A68(0xB, 0, 0x100, 1, 0xFF, 1);
+    effect = effect_create(0xB, 0, 0x100, 1, 0xFF, 1);
     if (effect != NULL) {
         effect->lifetime = lifetime;
         effect->x = arg1;
         effect->y = arg2;
         effect->z = arg3;
-        effect->yaw = func_150484A0(-(arg4 - arg1), -(arg6 - arg3));
-        effect->pitch = func_150484A0(arg5 - arg2, sqrtf((arg4 - arg1) * (arg4 - arg1) + (arg6 - arg3) * (arg6 - arg3)));
+        effect->yaw = math_atan2(-(arg4 - arg1), -(arg6 - arg3));
+        effect->pitch = math_atan2(arg5 - arg2, sqrtf((arg4 - arg1) * (arg4 - arg1) + (arg6 - arg3) * (arg6 - arg3)));
         effect->dx = 0.0f;
         effect->dy = 0.0f;
         effect->dz = 0.0f;
@@ -86,7 +86,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         effect->fieldFC = arg20;
         effect->fieldFD = 0;
         effect->fieldFE = arg21;
-        effect->owner = (struct127 *)owner;
+        effect->owner = (Actor *)owner;
         effect->material = material;
         effect->mode = arg13;
         if (effect->mode != 0) {
@@ -130,7 +130,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     }
 }
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15048F58(void *, void *, void *);
 void func_15049148(void *, f32, void *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
@@ -142,7 +142,7 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32);
 s32 func_1510F8CC(s32);
-s32 func_151EF610(void);
+s32 guRandom(void);
 
 void func_150E1D14(void *arg0) {
     f32 x;
@@ -176,10 +176,10 @@ void func_150E1D14(void *arg0) {
 
     material = 0x23;
     distance = 0.0f;
-    effect->lifetime -= D_800BE9E4;
+    effect->lifetime -= gFrameTicks;
     if (effect->lifetime < 0 ||
         (effect->owner != NULL && effect->timeout != -1 && effect->owner->animationId.uh != effect->timeout)) {
-        func_1516972C(effect);
+        effect_destroy(effect);
         return;
     }
     if (effect->mode != 0) {
@@ -196,7 +196,7 @@ void func_150E1D14(void *arg0) {
         } else {
             effect->fieldE3--;
         }
-        effect->fieldD6 -= D_800BE9E4;
+        effect->fieldD6 -= gFrameTicks;
         if (effect->fieldD6 < -effect->fieldD4) {
             effect->fieldD6 = effect->fieldD2;
             if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
@@ -212,7 +212,7 @@ void func_150E1D14(void *arg0) {
                     fire = 0;
                 }
                 if (effect->scale == 0.0f) {
-                    speed = func_151EF610() % 70 + 40.0f;
+                    speed = guRandom() % 70 + 40.0f;
                 } else {
                     speed = effect->scale;
                 }
@@ -223,7 +223,7 @@ void func_150E1D14(void *arg0) {
                         effect->target_x = D_800D9960[range].x;
                         effect->target_y = D_800D9960[range].y;
                         effect->target_z = D_800D9960[range].z;
-                        if (D_800BE616 == 0 && func_151EF610() % 100 < D_800D9960[range].chance) {
+                        if (D_800BE616 == 0 && guRandom() % 100 < D_800D9960[range].chance) {
                             delta[0] = effect->target_x - effect->x;
                             delta[1] = effect->target_y - effect->y;
                             delta[2] = effect->target_z - effect->z;
@@ -233,9 +233,9 @@ void func_150E1D14(void *arg0) {
                             spray[1] += effect->target_y;
                             spray[2] += effect->target_z;
                             func_150E1AB0(0, effect->target_x, effect->target_y, effect->target_z, spray[0], spray[1], spray[2],
-                                          func_151EF610() % 35 + 20.0f, 0.0f, 8.0f, 320.0f, 0x1E, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                                          guRandom() % 35 + 20.0f, 0.0f, 8.0f, 320.0f, 0x1E, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0,
                                           0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                            func_10010F88(func_151EF610() % 6 + 0x2B, 10000, 0, 0, range, effect->target_x, effect->target_y,
+                            sound_play(guRandom() % 6 + 0x2B, 10000, 0, 0, range, effect->target_x, effect->target_y,
                                           effect->target_z, 500, 2000);
                         }
                         hitAlpha = 1.0f;
@@ -247,7 +247,7 @@ void func_150E1D14(void *arg0) {
                         effect->target_y += effect->y;
                         effect->target_z += effect->z;
                     }
-                    effect->rate = func_151EF610() % 3 * 80.0f + 80.0f;
+                    effect->rate = guRandom() % 3 * 80.0f + 80.0f;
                 } else {
                     if (fire) {
                         hitX = effect->target_x - effect->x;
@@ -271,8 +271,8 @@ void func_150E1D14(void *arg0) {
                     }
                     material = 0x43;
                 }
-                effect->yaw = func_150484A0(-(effect->target_x - effect->x), -(effect->target_z - effect->z));
-                effect->pitch = func_150484A0(effect->target_y - effect->y,
+                effect->yaw = math_atan2(-(effect->target_x - effect->x), -(effect->target_z - effect->z));
+                effect->pitch = math_atan2(effect->target_y - effect->y,
                                               sqrtf((effect->target_x - effect->x) * (effect->target_x - effect->x) +
                                                     (effect->target_z - effect->z) * (effect->target_z - effect->z)));
                 effect->dx = 0.0f;
@@ -284,7 +284,7 @@ void func_150E1D14(void *arg0) {
                                   effect->fieldFE, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 }
             } else {
-                func_1516972C(effect);
+                effect_destroy(effect);
                 return;
             }
         }
@@ -321,7 +321,7 @@ void func_150E1D14(void *arg0) {
         effect->dx = x;
         effect->dy = y;
         effect->dz = z;
-        scale = effect->scale * D_800BE9E4;
+        scale = effect->scale * gFrameTicks;
         if (distance < scale && effect->speed != 0.0f) {
             x *= distance;
             y *= distance;
@@ -333,7 +333,7 @@ void func_150E1D14(void *arg0) {
             z *= scale;
         }
         if (effect->fieldFE == 1) {
-            ownerIndex = effect->owner != NULL ? effect->owner - D_800CC2D0 : 0;
+            ownerIndex = effect->owner != NULL ? effect->owner - gActors : 0;
             func_150E1570((u8 *)effect->owner, effect->x, effect->y, effect->z, effect->x + x, effect->y + y, effect->z + z,
                           ownerIndex, 0);
         }
@@ -348,7 +348,7 @@ void func_150E1D14(void *arg0) {
                 if (effect->fieldFC != 0) {
                     func_150E4550(effect->target_x, effect->target_y, effect->target_z, 1, effect->fieldFC, 0, 0xFF);
                 }
-                func_1516972C(effect);
+                effect_destroy(effect);
                 return;
             }
             if (length < effect->rate) {
@@ -363,7 +363,7 @@ typedef struct Game10EF60Owner {
 } Game10EF60Owner;
 
 s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
     Vec3f points[2];
@@ -388,9 +388,9 @@ Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
         points[1].x = arg1->x + arg1->rate * arg1->dx;
         points[1].y = arg1->y + arg1->rate * arg1->dy;
         points[1].z = arg1->z + arg1->rate * arg1->dz;
-        camera[0] = D_800DBFF0[arg2].position.x;
-        camera[1] = D_800DBFF0[arg2].position.y;
-        camera[2] = D_800DBFF0[arg2].position.z;
+        camera[0] = gCameras[arg2].position.x;
+        camera[1] = gCameras[arg2].position.y;
+        camera[2] = gCameras[arg2].position.z;
         range = arg1->range;
         for (i = 0; i < 2; i++) {
             distances[i] = (points[i].x - camera[0]) * (points[i].x - camera[0]) + (points[i].y - camera[1]) * (points[i].y - camera[1]) + (points[i].z - camera[2]) * (points[i].z - camera[2]);
@@ -434,13 +434,13 @@ Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
         }
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 3; j++) {
-                arg1->quads[D_800BE9C0][i].pos[j] = corners[i][j];
+                arg1->quads[gFrameBufferIndex][i].pos[j] = corners[i][j];
             }
         }
         gdl = (Gfx *)func_15094F70((s32)gdl, D_8008CA4C[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
         flag = 0;
-        gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
-        gSPVertex(gdl++, arg1->quads[D_800BE9C0], 4, 0);
+        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
+        gSPVertex(gdl++, arg1->quads[gFrameBufferIndex], 4, 0);
         gSP1Triangle(gdl++, 0, 1, 3, 0);
         gSP1Triangle(gdl++, 0, 3, 2, 0);
     }
@@ -476,7 +476,7 @@ void func_150E2F90(s32 arg0, s32 arg1, s16 arg2) {
     func_150E2DA4(arg0, (s32) arg2);
 }
 void func_150E2FC0(Game10EF60Effect *arg0, EffectEvent *arg1, u8 arg2) {
-    struct127 *owner;
+    Actor *owner;
 
     if (arg2 == 0x2D) {
         owner = arg1->subject.actor;

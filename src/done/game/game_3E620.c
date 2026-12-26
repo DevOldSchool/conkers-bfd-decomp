@@ -8,12 +8,12 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_150F4D5C(struct108 *, s8, u8, u8, s32);
+void func_150F4D5C(Camera *, s8, u8, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void level_w3_horror_intro_init(void) {
     D_80088B40 = 0;
-    func_150F4D5C(D_800DBFF0, 0, 0, 0xFF, 1);
+    func_150F4D5C(gCameras, 0, 0, 0xFF, 1);
     func_1000FA64(0x6C, -0xDFC, -0x222, -0x17F1, 0x4650, 0x457, 0x44C, (void *)(s32)&D_1000EB00, 0, 0, 8, 0);
     func_1000FA64(0x6C, -0xB71, -0x461, -0x86E, 0x4650, 0x636, 0x62C, (void *)(s32)&D_1000EB00, 0, 0, 8, 0);
     func_1000FA64(0x6C, 0x1F1, -0x42F, -0x839, 0x4650, 0x7F8, 0x7EE, (void *)(s32)&D_1000EB00, 0, 0, 8, 0);

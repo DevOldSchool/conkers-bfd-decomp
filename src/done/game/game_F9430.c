@@ -77,11 +77,11 @@ s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
 f32 func_150ADA68(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
 
-void func_150CBF80(struct127 *arg0, u8 arg1, s32 group, u8 arg3) {
+void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
     Vec3f position;
     const GameF9430Emitter *entry;
     f32 red;
@@ -174,7 +174,7 @@ void func_150CBF80(struct127 *arg0, u8 arg1, s32 group, u8 arg3) {
                                (arg0->facingAngle >> 8) + entry->unk_28, 500.0f, 500.0f, 0,
                                (s32)buffer, 1, 8, arg3, group);
         if (result != NULL) {
-            func_10022EC0(&result->tail, &tail, 8);
+            memcpy(&result->tail, &tail, 8);
         }
     }
     {
@@ -233,7 +233,7 @@ s32 func_150CC638(BeamSprayEffect *arg0) {
             }
         }
         if (subrecord->duration < arg0->beam.timer) {
-            temp_fv0 = subrecord->scale * D_800BE9A4;
+            temp_fv0 = subrecord->scale * gFrameTimeStep;
             arg0->beam.width = (f32) (arg0->beam.width + temp_fv0);
             arg0->beam.height = (f32) (arg0->beam.height + temp_fv0);
         }
@@ -259,9 +259,9 @@ typedef struct GameF9430Particle {
     u8 pad64[0xC];
 } GameF9430Particle;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15130374(s32, u8, s32, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
 s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -300,7 +300,7 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position[2] = arg4;
     sp24 = func_150ADA20();
     magnitude = ((func_150ADA68() * 200.0f) + 350.0f) * 0.1f;
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x19), magnitude, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x19), magnitude, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
@@ -318,7 +318,7 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.901f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
+        memcpy(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }
@@ -328,7 +328,7 @@ s32 func_150CC8D4(SpriteEffect *arg0, s32 arg1) {
     s32 remaining;
 
     factor = (f32 *)(arg0 + 1);
-    remaining = D_800BE9E4;
+    remaining = gFrameTicks;
     while (remaining != 0) {
         arg0->velocity.x *= *factor;
         arg0->velocity.z *= *factor;
@@ -379,7 +379,7 @@ s32 func_150CCA7C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field4 = 0.2f;
     random = func_150ADA20();
     magnitude = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16)((random % 44U) - 0x3F),
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16)((random % 44U) - 0x3F),
                  ((magnitude * 200.0f) + 300.0f) * 0.1f,
                  packet.velocity);
     packet.rotationRate[0] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
@@ -409,7 +409,7 @@ s32 func_150CCA7C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 }
 
 s32 func_150CCCB4(ModelEffect *arg0) {
-    f32 *rate = &D_800BE9A4;
+    f32 *rate = &gFrameTimeStep;
 
     arg0->position.x += arg0->velocity.x * *rate;
     arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);

@@ -12,8 +12,8 @@ void level_w2_outside_molehole_update(s32 arg0) {
 }
 
 void func_150EA904(void *arg0, s32 arg1) {
-    if (D_800DBEF4[arg1].objectId == 0xE0) {
-        D_800DBEF4[arg1].state = (D_800DBEF4[arg1].state & ~3) | 3;
+    if (gPlacedObjects[arg1].objectId == 0xE0) {
+        gPlacedObjects[arg1].state = (gPlacedObjects[arg1].state & ~3) | 3;
     }
 }
 
@@ -25,7 +25,7 @@ void func_150EA944(PlacedObject *arg0) {
     s32 alpha;
 
     if ((arg0->state & 3) == 3) {
-        temp_fv0 = (f32) D_800BE9E4;
+        temp_fv0 = (f32) gFrameTicks;
         arg0->angleX += arg0->spinX * temp_fv0;
         angleX = arg0->angleX;
         if (angleX < 0.0f) {
@@ -48,12 +48,12 @@ void func_150EA944(PlacedObject *arg0) {
             arg0->angleZ = (f32) (angleZ - 360.0f);
         }
         alpha = arg0->alpha;
-        arg0->velocityY = (s16) (arg0->velocityY - (arg0->settings.w * D_800BE9E4));
-        arg0->x += arg0->velocityX * (u32)D_800BE9E4;
-        arg0->unk_7C.w += arg0->velocityY * D_800BE9E4;
+        arg0->velocityY = (s16) (arg0->velocityY - (arg0->settings.w * gFrameTicks));
+        arg0->x += arg0->velocityX * (u32)gFrameTicks;
+        arg0->unk_7C.w += arg0->velocityY * gFrameTicks;
         arg0->y = (s16) (arg0->unk_7C.w >> 3);
-        arg0->z += arg0->velocityZ * (u32)D_800BE9E4;
-        alpha -= D_800BE9E4 * 4;
+        arg0->z += arg0->velocityZ * (u32)gFrameTicks;
+        alpha -= gFrameTicks * 4;
         if (alpha > 0) {
             arg0->alpha = (u8) alpha;
             return;

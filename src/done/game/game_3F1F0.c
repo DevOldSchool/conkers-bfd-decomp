@@ -41,9 +41,9 @@ typedef struct Game3F1F0Descriptor {
     u8 pad1C[0x24];
 } Game3F1F0Descriptor;
 
-void func_100226F0(void *arg0, s32 arg1);
-void *func_10022EC0(void *, const void *, u32);
-struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3);
+void bzero(void *arg0, s32 arg1);
+void *memcpy(void *, const void *, u32);
+Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3);
 
 s32 func_15011D60(void *owner) {
     Game3F1F0State state;
@@ -52,7 +52,7 @@ s32 func_15011D60(void *owner) {
     u8 i;
     s8 flag;
 
-    func_100226F0(&state, sizeof(state));
+    bzero(&state, sizeof(state));
     state.unk8 = 0;
     state.randomValue = (func_150ADA20() % 121U) + 0x12C;
     state.owner = owner;
@@ -65,7 +65,7 @@ s32 func_15011D60(void *owner) {
     state.flag = flag;
 
     for (i = 0; i < 8; i++) {
-        state.values[i] = (s32)func_151149AC(D_800A1C00[i][state.index]);
+        state.values[i] = (s32)placed_object_find_by_id(D_800A1C00[i][state.index]);
     }
 
     state.unk3C = 0;
@@ -74,12 +74,12 @@ s32 func_15011D60(void *owner) {
     state.unk34 = 0.0f;
     state.unk38 = 0.0f;
     {
-        struct178 *position;
+        Zone *position;
 
         descriptor.unk15 = 3;
         descriptor.unk17 = 0x15;
         descriptor.index = state.index;
-        position = func_151438D8(0, D_800D3094, 0x11A0, (struct178 *)&descriptor);
+        position = func_151438D8(0, D_800D3094, 0x11A0, (Zone *)&descriptor);
         if (position != 0) {
             state.positionX = position->x;
             state.positionZ = position->z;
@@ -89,9 +89,9 @@ s32 func_15011D60(void *owner) {
         }
     }
 
-    object = func_15149130(0x12C, -1, -1, -1, 0, 0x38, 0x4C, 0xFF, 1);
+    object = timer_callback_object_create(0x12C, -1, -1, -1, 0, 0x38, 0x4C, 0xFF, 1);
     if (object != 0) {
-        func_10022EC0(object + 0x28, &state, sizeof(state));
+        memcpy(object + 0x28, &state, sizeof(state));
     }
 
     return 1;

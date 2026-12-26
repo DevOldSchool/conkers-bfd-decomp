@@ -7,13 +7,13 @@
 
 void func_15124B18(void *arg0);
 
-void level_w2_harbour_camera_update(struct108 *arg0) {
-    arg0->unk84 &= ~0x4000;
-    arg0->unk84 |= 4;
-    arg0->unk84 &= ~0x1010;
+void level_w2_harbour_camera_update(Camera *arg0) {
+    arg0->availableModes &= ~0x4000;
+    arg0->availableModes |= 4;
+    arg0->availableModes &= ~0x1010;
     if (arg0->actor->in_water != 0) {
-        arg0->unk84 |= 0x1010;
-        arg0->unk84 &= ~4;
+        arg0->availableModes |= 0x1010;
+        arg0->availableModes &= ~4;
         arg0->targetDistance = 750.0f;
         return;
     }

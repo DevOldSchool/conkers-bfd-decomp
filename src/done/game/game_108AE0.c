@@ -37,7 +37,7 @@ typedef struct Game108AE0Owner {
     Game108320Payload values;
 } Game108AE0Owner;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
@@ -55,16 +55,16 @@ void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            func_10022EC0(owner->buffers[bufferIndex], owner->template, 0x40U);
-            func_10022EC0(owner->buffers[bufferIndex] + 0x40, owner->template, 0x40U);
+            memcpy(owner->buffers[bufferIndex], owner->template, 0x40U);
+            memcpy(owner->buffers[bufferIndex] + 0x40, owner->template, 0x40U);
         }
     } else {
         return 0;
     }
     angle = (s32)(*(owner->values.yaw) * 0.7111111f);
     values = &owner->values;
-    sine = func_151423D8((u8)angle);
-    cosine = func_151423D8((u8)(angle - 0x40));
+    sine = effect_cos_byte((u8)angle);
+    cosine = effect_cos_byte((u8)(angle - 0x40));
     offsetX = *values->halfWidth * sine;
     offsetZ = -*values->halfWidth * cosine;
     ((Game108AE0Vertex *)vertices)[0].x = (s32)(values->position->x + offsetX);

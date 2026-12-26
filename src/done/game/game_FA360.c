@@ -64,7 +64,7 @@ typedef struct GameFA360DriftInit {
     f32 minVy;
 } GameFA360DriftInit;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 
@@ -110,7 +110,7 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
     drift.phaseScale = (func_150ADA68() * 12960.0f + 15241.0f) * 0.0001f;
     result = func_1513D524(&packet, 0x13, 0x1E, 0, 0x11, 0, 0x40, arg1, group);
     if (result != NULL) {
-        func_10022EC0((u8 *)(result + 1), &drift, 0x40);
+        memcpy((u8 *)(result + 1), &drift, 0x40);
     }
     return result;
 }
@@ -156,16 +156,16 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
     f32 period;
 
     drift = &arg0->drift;
-    arg0->x += drift->vx * D_800BE9A4;
-    arg0->y += drift->vy * D_800BE9A4 + 0.5f * drift->gravity * D_800BE9A4 * D_800BE9A4;
-    arg0->z += drift->vz * D_800BE9A4;
-    drift->vy += drift->gravity * D_800BE9A4;
-    for (i = D_800BE9E4; i != 0; i--) {
+    arg0->x += drift->vx * gFrameTimeStep;
+    arg0->y += drift->vy * gFrameTimeStep + 0.5f * drift->gravity * gFrameTimeStep * gFrameTimeStep;
+    arg0->z += drift->vz * gFrameTimeStep;
+    drift->vy += drift->gravity * gFrameTimeStep;
+    for (i = gFrameTicks; i != 0; i--) {
         drift->vx *= drift->drag;
         drift->vz *= drift->drag;
     }
     if (drift->vy > 0.0f) {
-        for (i = D_800BE9E4; i != 0; i--) {
+        for (i = gFrameTicks; i != 0; i--) {
             drift->vy *= drift->drag;
         }
     }
@@ -177,8 +177,8 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
         angle = drift->phaseScale * wave + 1.5707964f;
         func_151436B4(drift->swayRadius, angle, drift->swayAngle, arg0->sway);
         period = 6.2831855f;
-        drift->swayAngle += drift->swaySpeed * D_800BE9A4;
-        drift->phase += drift->phaseSpeed * D_800BE9A4;
+        drift->swayAngle += drift->swaySpeed * gFrameTimeStep;
+        drift->phase += drift->phaseSpeed * gFrameTimeStep;
         while (drift->phase > period) {
             drift->phase -= period;
         }
@@ -191,7 +191,7 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
     arg0->offsetZ += drift->offsetZ;
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
@@ -227,8 +227,8 @@ void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
-                func_10022EC0(arg0->buffers[arg1], arg0->templateData, 0x40);
-                func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+                memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
+                memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
             }
         } else {
             return 0;
@@ -305,7 +305,7 @@ void func_150CD7F8(TimedEffect *arg0) {
     f32 diff;
 
     pending = (f32 *)(arg0 + 1);
-    *pending += 0.08f * D_800BE9A4 * ((f32 *)(arg0 + 1))[1];
+    *pending += 0.08f * gFrameTimeStep * ((f32 *)(arg0 + 1))[1];
     if (*pending > 1.0f) {
         particle.pitchBase = -23;
         particle.pitchRange = 6;
@@ -317,7 +317,7 @@ void func_150CD7F8(TimedEffect *arg0) {
             index = func_150ADA20() % 5U;
             angle = func_150ADA68() * 0.59999996f;
             angle += angles.values[index];
-            yaw = D_800DBFF0[D_80082FA4].viewYaw - 180.0f;
+            yaw = gCameras[gViewCurrent].viewYaw - 180.0f;
             while (yaw > 360.0f) {
                 yaw -= 360.0f;
             }

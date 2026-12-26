@@ -21,7 +21,7 @@ void func_150C09F0(void *arg0) {
 }
 void func_150C0A1C(void *arg0) {
     func_150C0A48(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 typedef struct {
     void *resource;
@@ -48,14 +48,14 @@ void func_150C0A48(u8 *arg0) {
         entries = list->entries;
         do {
             offset = index * sizeof(GameEDE60ResourceEntry);
-            func_1516972C(((GameEDE60ResourceEntry *)((u8 *)entries + offset))->resource);
+            effect_destroy(((GameEDE60ResourceEntry *)((u8 *)entries + offset))->resource);
             entries = list->entries;
             index = ((GameEDE60ResourceEntry *)((u8 *)entries + offset))->next_index;
         } while (index != -1);
     }
 }
 /* SDK memcpy alias and the matched allocator declaration. */
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct GameEDE60Emitter {
     u8 pad0;
@@ -67,7 +67,7 @@ typedef struct GameEDE60Emitter {
     s32 unk_14;
     Vec3f *source;
     u8 pad1C[4];
-    struct127 *target;
+    Actor *target;
     u8 field24;
     u8 pad25[3];
     f32 rate;
@@ -97,11 +97,11 @@ void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 group) {
             return 0;
         }
     }
-    allocated = func_15167A68(0x25, group, size, 1, arg1, 1);
+    allocated = effect_create(0x25, group, size, 1, arg1, 1);
     if (allocated == 0) {
         return 0;
     }
-    func_10022EC0(&allocated->source, arg0, 0x1C);
+    memcpy(&allocated->source, arg0, 0x1C);
     allocated->entries = (GameEDE60ResourceEntry *)(allocated + 1);
     if (arg0->field_18 & 2) {
         allocated->lastX = allocated->source->x;
@@ -159,7 +159,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
         position.y = arg0->target->groundY;
         position.z = arg0->target->z_position;
     } else {
-        func_10022EC0(&position, arg0->source, 0xC);
+        memcpy(&position, arg0->source, 0xC);
         position.y -= 65.0f;
     }
     if (kill == 0) {
@@ -179,7 +179,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
         }
         if (arg0->target->xz_velocity < 3.0f) enabled = 0;
         if ((position.x != arg0->lastX || position.z != arg0->lastZ) && enabled) {
-            arg0->counter += arg0->rate * D_800BE9A4;
+            arg0->counter += arg0->rate * gFrameTimeStep;
             if (arg0->counter > 1.0f) {
                 s32 index;
                 packet.texture = 0x6C;
@@ -207,8 +207,8 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                 while (arg0->counter > 1.0f && self->last_index != -1) {
                     index = arg0->last_index;
                     random = func_150ADA20() & 0xFF;
-                    sinv = func_151423D8(random - 0x40);
-                    cosv = func_151423D8(random);
+                    sinv = effect_cos_byte(random - 0x40);
+                    cosv = effect_cos_byte(random);
                     radius = func_150ADA68() * 33.0f + 40.0f;
                     packet.red2 = 0x52;
                     packet.green2 = 0x6B;
@@ -229,7 +229,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     packet.field24 = 1.035227f;
                     arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->group);
                     if (arg0->entries[index].resource != NULL) {
-                        func_10022EC0((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);
+                        memcpy((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);
                         arg0->last_index = arg0->entries[index].next_index;
                         arg0->entries[index].next_index = arg0->first_index;
                         arg0->first_index = index;
@@ -243,10 +243,10 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
         arg0->lastZ = position.z;
     }
     if (arg0->flags & 1) {
-        arg0->timer -= D_800BE9E4;
+        arg0->timer -= gFrameTicks;
         if (arg0->timer < 0) kill = 1;
     }
-    if (kill) func_1516972C(arg0);
+    if (kill) effect_destroy(arg0);
 }
 void func_150C1198(SpriteEffect *arg0) {
     GameEDE60ResourceList *list;

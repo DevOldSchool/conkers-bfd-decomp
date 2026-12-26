@@ -19,15 +19,15 @@ void func_151177C0(PlacedObject *arg0) {
     s16 base;
     s16 target;
 
-    if (arg0->modelIndex == 0x800B && D_800BE9F0 == LEVEL_W1_BARN_OUTSIDE) {
+    if (arg0->modelIndex == 0x800B && gLevel == LEVEL_W1_BARN_OUTSIDE) {
         step = 0x22;
-    } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
+    } else if (gLevel == LEVEL_W1_ROCK_SOLID) {
         step = 0x14;
         boost = 1;
-    } else if (D_800BE9F0 == LEVEL_W2_BOILERROOM) {
+    } else if (gLevel == LEVEL_W2_BOILERROOM) {
         step = 0x14;
         boost = 1;
-    } else if (D_800BE9F0 == LEVEL_WMP_TUNNELS) {
+    } else if (gLevel == LEVEL_WMP_TUNNELS) {
         step = 0xA;
         boost = 1;
         drop = 6;
@@ -118,8 +118,8 @@ void func_151179BC(PlacedObject *arg0) {
             dist = speed;
         }
         if ((delay != 0) && !(arg0->flags & 4) && !(arg0->state & 4)) {
-            if (D_800BE9E4 < arg0->unk_84.w) {
-                arg0->unk_84.w -= D_800BE9E4;
+            if (gFrameTicks < arg0->unk_84.w) {
+                arg0->unk_84.w -= gFrameTicks;
             } else {
                 state = 1;
             }
@@ -197,7 +197,7 @@ typedef struct Game144C70MotionState {
     f32 unk84;
 } Game144C70MotionState;
 
-void func_15117D3C(PlacedObject *arg0, struct127 *arg1) {
+void func_15117D3C(PlacedObject *arg0, Actor *arg1) {
     s32 lo;
     s32 motion;
 
@@ -220,8 +220,8 @@ void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
     f32 cosine;
     f32 x;
 
-    if (arg0->modelIndex == 0x8006 && D_800BE9F0 == LEVEL_W1_POO_BOSS) {
-        arg0 = func_151149AC(0xFD);
+    if (arg0->modelIndex == 0x8006 && gLevel == LEVEL_W1_POO_BOSS) {
+        arg0 = placed_object_find_by_id(0xFD);
         func_1511F31C(arg0);
         arg2 = -555.0f;
         arg1 = 0.0f;
@@ -251,7 +251,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     s32 i;
     f32 speed;
     f32 accel;
-    struct127 *actor;
+    Actor *actor;
     Game144C70NestedState *nested;
     f32 dy;
     f32 dz;
@@ -260,13 +260,13 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     s32 sound;
     f32 radius;
     f32 scale;
-    struct127 *found;
+    Actor *found;
     f32 top;
     f32 x;
     f32 y;
     f32 z;
     f32 pos[3];
-    struct127 *other;
+    Actor *other;
     s32 state;
     s32 started;
     s32 flag4;
@@ -280,7 +280,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     state = arg0->motion & 3;
     flag4 = arg0->motion & 4;
     flag8 = arg0->motion & 8;
-    switch (D_800BE9F0) {
+    switch (gLevel) {
         case LEVEL_W1_BARN_INSIDE:
         case LEVEL_W1_TRAINING:
             x = -13.0f;
@@ -369,7 +369,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     found = NULL;
     if (state != 3 && state != 1) {
         for (i = 0; i < D_8008FD8C; i++) {
-            actor = &D_800CC2D0[i];
+            actor = &gActors[i];
             if (actor->parentIndexPlusOne != 0) {
                 continue;
             }
@@ -379,7 +379,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
             if (((Game144C70NestedState *)actor->extension)->unk17 != 0) {
                 continue;
             }
-            if (actor->extension->unk27 != 0) {
+            if (actor->extension->jumpOnActor != 0) {
                 continue;
             }
             if (actor->extension->unk6B >= 4) {
@@ -400,7 +400,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     }
     if (found == NULL && state == 2) {
         for (i = 0; i < D_8008FD8C; i++) {
-            other = &D_800CC2D0[i];
+            other = &gActors[i];
             if (other->extension->unk6B != 0) {
                 found = other;
                 break;
@@ -426,7 +426,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                 }
             }
             if (timer != 0) {
-                delta = D_800BE9E4;
+                delta = gFrameTicks;
                 if (delta < timer) {
                     timer -= delta;
                 } else {
@@ -474,7 +474,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                     started = 0;
                 }
                 if (timer != 0) {
-                    delta2 = D_800BE9E4;
+                    delta2 = gFrameTicks;
                     if (delta2 < timer) {
                         timer -= delta2;
                     } else {
@@ -533,7 +533,7 @@ void func_1511896C(PlacedObject *arg0) {
 void func_1511898C(PlacedObject *arg0) {
     func_151189AC(arg0, 3);
 }
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
 void func_15173C90(s32, s32, s32);
 void func_1518804C(s32, f32);
@@ -605,7 +605,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
             }
         }
         angle += speed;
-        remaining = func_15048A70(angle, target);
+        remaining = math_angle_difference(angle, target);
         if (fabsf(remaining) < fabsf(speed)) {
             speed = -speed * damping;
             if (fabsf(speed) < 1.0f) {
@@ -649,13 +649,13 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
     }
     arg0->unk_84.f = speed;
     if (D_800BE9B4 != 0 || angle != arg0->angleY) {
-        if (D_800C35EA[0] == 1 && func_15022B08(arg0 - D_800DBEF4, 0) != 0) {
+        if (D_800C35EA[0] == 1 && func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
             angle = arg0->angleY;
         } else {
             arg0->angleY = angle;
         }
         index = (arg0->settings.w >> 24) & 0xFF;
-        if (D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN) {
+        if (gLevel == LEVEL_W1_BRONTO_CAVERN) {
             func_1000E75C(255.0f - fabsf(((angle - (f32)openAngle) * 255.0f) / (f32)openAngle));
             return;
         }
@@ -663,14 +663,14 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
             scale = 1.0f - fabsf((fabsf(angle) - (openAngle < 0 ? -openAngle : openAngle)) / (f32)openAngle);
             func_1518804C(index - 1, scale);
             func_15173C60(scale * 255.0f, index - 1);
-            if (D_800BE9F0 == LEVEL_W1_BARN_INSIDE && index - 1 == 0) {
+            if (gLevel == LEVEL_W1_BARN_INSIDE && index - 1 == 0) {
                 func_15173C90(scale * 255.0f, 0, 0xF8);
             }
         }
     }
 }
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-f32 func_15048A70(f32, f32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
 void func_1518804C(s32, f32);
 void func_1511F990(void *, s32);
@@ -719,13 +719,13 @@ void func_15118F24(PlacedObject *arg0) {
             if (target == 0.0f) {
                 accel += 0.1f;
             } else {
-                func_10010F88(0x4BA, 0x5DC0, 0, 0, 0, arg0->x, arg0->y,
+                sound_play(0x4BA, 0x5DC0, 0, 0, 0, arg0->x, arg0->y,
                               arg0->z, 0xC8, 0x9C4);
                 accel += 0.1f;
             }
         }
         angle += speed;
-        remaining = func_15048A70(angle, target);
+        remaining = math_angle_difference(angle, target);
         if (fabsf(remaining) < fabsf(speed)) {
             speed = -speed * damping;
             if (fabsf(speed) < arg0->unk_80.f * 133.33334f) {
@@ -735,7 +735,7 @@ void func_15118F24(PlacedObject *arg0) {
                     mode = 0;
                 } else {
                     mode = 3;
-                    func_10010F88(0x4BB, 0x5DC0, 0, 0, 0, arg0->x,
+                    sound_play(0x4BB, 0x5DC0, 0, 0, 0, arg0->x,
                                   arg0->y, arg0->z, 0xC8, 0x9C4);
                 }
             } else {
@@ -773,7 +773,7 @@ void func_15118F24(PlacedObject *arg0) {
         }
     }
 }
-void func_151193AC(PlacedObject *arg0, struct127 *arg1) {
+void func_151193AC(PlacedObject *arg0, Actor *arg1) {
     s32 temp_v0;
 
     if ((arg1->interaction_state == 1) && (arg1->parentIndexPlusOne == 0)) {
@@ -899,7 +899,7 @@ void func_151194D4(void *arg0, void *arg1, s32 arg2, s32 group) {
     }
 }
 void func_151194D4(void *, void *, s32, s32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 
 void func_151196D4(Game144C70VertexState *arg0) {
     Game144C70Vertex *vertex;
@@ -950,12 +950,12 @@ void func_151196D4(Game144C70VertexState *arg0) {
                 }
             }
             if (sumX != 0 || sumZ != 0) {
-                angle = (s32)(func_150484A0((f32)sumX, (f32)sumZ) * scale) & 0xFF;
+                angle = (s32)(math_atan2((f32)sumX, (f32)sumZ) * scale) & 0xFF;
                 vertex = base;
                 if (group < angle) {
                     inverse = -angle;
-                    cosine = func_15048A40(inverse);
-                    sine = func_150489B0(inverse);
+                    cosine = math_sin_byte(inverse);
+                    sine = math_cos_byte(inverse);
                     for (index = 0; index < arg0->count; index++, vertex++) {
                         if (group == vertex->group) {
                             vertex->group = (((group - 1) & 3) << 8) | angle;
@@ -971,8 +971,8 @@ void func_151196D4(Game144C70VertexState *arg0) {
         } while (group != 0);
     }
 }
-s32 func_151EF610(void);
-struct127 *func_1505EFD0(s32);
+s32 guRandom(void);
+Actor *func_1505EFD0(s32);
 
 void func_15119938(Game144C70VertexState *arg0) {
     f32 dist;
@@ -981,7 +981,7 @@ void func_15119938(Game144C70VertexState *arg0) {
     s32 offset;
     s32 i;
     f32 *pair;
-    struct127 *player;
+    Actor *player;
     f32 posX;
     f32 posY;
     f32 posZ;
@@ -999,7 +999,7 @@ void func_15119938(Game144C70VertexState *arg0) {
     f32 angle;
 
     vertex = arg0->vertices;
-    out = arg0->outputs[D_800BE9C0];
+    out = arg0->outputs[gFrameBufferIndex];
     posX = arg0->x;
     posY = arg0->y;
     posZ = arg0->z;
@@ -1011,7 +1011,7 @@ void func_15119938(Game144C70VertexState *arg0) {
         func_151196D4(arg0);
     }
     if (arg0->timer >= 0x400) {
-        arg0->phase += ((f32)(arg0->timer - 0x400) - arg0->phase) * 0.1f * D_800BE9A4;
+        arg0->phase += ((f32)(arg0->timer - 0x400) - arg0->phase) * 0.1f * gFrameTimeStep;
         if (arg0->timer != 0x420) {
             arg0->timer--;
             if (arg0->timer == 0x400) {
@@ -1020,26 +1020,26 @@ void func_15119938(Game144C70VertexState *arg0) {
             }
         }
     } else {
-        arg0->phase += (0.01953125f + 0.00390625f * (func_151EF610() % 6)) * D_800BE9A4;
-        arg0->timer -= func_151EF610() % 3;
+        arg0->phase += (0.01953125f + 0.00390625f * (guRandom() % 6)) * gFrameTimeStep;
+        arg0->timer -= guRandom() % 3;
         if (arg0->timer < 0x14) {
             arg0->timer = 0xEC;
         }
     }
     for (i = 0; i < 4; i++) {
         if (arg0->timer >= 0x400) {
-            rot[i][0] = func_15048A40(arg0->phase);
-            rot[i][1] = func_150489B0(arg0->phase);
+            rot[i][0] = math_sin_byte(arg0->phase);
+            rot[i][1] = math_cos_byte(arg0->phase);
         } else {
             angle = arg0->phase * 6.2831855f - 0.3926991f * i;
             if (angle <= 0.0f) {
                 angle = 5.0f;
             } else {
-                sine = func_15048A40(arg0->timer >> 1);
+                sine = math_sin_byte(arg0->timer >> 1);
                 angle = func_15047D60(angle) * (2.0f * sine) + 5.0f;
             }
-            rot[i][0] = func_15048A40(angle);
-            rot[i][1] = func_150489B0(angle);
+            rot[i][0] = math_sin_byte(angle);
+            rot[i][1] = math_cos_byte(angle);
         }
     }
     if (arg0->timer != 0x420) {
@@ -1060,8 +1060,8 @@ void func_15119938(Game144C70VertexState *arg0) {
     }
     for (i = 0; i < arg0->count; i++) {
         if (vertex->group != 0) {
-            sine = func_15048A40(vertex->group + offset);
-            cosine = func_150489B0(vertex->group + offset);
+            sine = math_sin_byte(vertex->group + offset);
+            cosine = math_cos_byte(vertex->group + offset);
             pair = rot[vertex->group >> 8];
             rotCos = pair[0];
             rotSin = pair[1];

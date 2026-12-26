@@ -38,7 +38,7 @@ typedef struct {
     Vec3f unk_13C;
     Vec3f unk_148;
     u8 pad154[0x18];
-    f32 unk_16C;
+    f32 angle;
     f32 unk_170;
     u8 pad174[0x24];
     u8 unk_198;
@@ -54,7 +54,7 @@ typedef struct {
     f32 unk_20;
     f32 unk_24;
     f32 unk_28;
-    f32 field2C;
+    f32 angleOffsetPreset;
     f32 unk_30;
     f32 angle;
     f32 unk_38;
@@ -80,66 +80,66 @@ typedef struct Game14D110Camera {
     u8 pad38[0x4C];
     s32 unk_84;
     u8 pad88[0xAC];
-    s32 unk_134;
+    s32 angleOffsetPreset;
     u8 pad138[4];
     s32 unk_13C;
     u8 pad140[0x4C];
-    f32 unk_18C;
-    f32 unk_190;
-    f32 unk_194;
-    f32 unk_198;
+    f32 verticalOffset;
+    f32 targetVerticalOffset;
+    f32 sideOffset;
+    f32 targetSideOffset;
     u8 pad19C[0xA0];
-    u8 unk_23C;
-    u8 unk_23D;
+    u8 snapUpdates;
+    u8 viewIndex;
     u8 unk_23E;
     u8 pad23F[0x7D];
-    Vec3f unk_2BC;
+    Vec3f lookAt;
     u8 pad2C8[0x30];
-    Vec3f unk_2F8;
-    Vec3f unk_304;
+    Vec3f position;
+    Vec3f previousPosition;
     u8 pad310[0x34];
-    f32 unk_344;
-    f32 unk_348;
+    f32 height;
+    f32 targetHeight;
     u8 pad34C[8];
-    f32 unk_354;
+    f32 baseY;
     u8 pad358[4];
     f32 unk_35C;
-    f32 unk_360;
+    f32 waterY;
     u8 pad364[8];
     struct Game14D110Pad *pad;
-    f32 unk_370;
-    f32 unk_374;
+    f32 distance;
+    f32 targetDistance;
     u8 pad378[4];
-    f32 unk_37C;
+    f32 yaw;
     u8 pad380[0x1C];
-    f32 unk_39C;
+    f32 yawRadians;
     u8 pad3A0[0x30];
-    Game14D110Target *unk_3D0;
+    Game14D110Target *actor;
     Game14D110Player *unk_3D4;
     u8 pad3D8[0x10];
-    u8 unk_3E8;
+    u8 collisionFree;
     u8 pad3E9[0x207];
     s32 unk_5F0;
     u8 pad5F4[0xC];
-    u8 unk_600;
+    u8 distanceBlocked;
     u8 pad601[3];
-    f32 unk_604;
+    f32 freeDistance;
     u8 pad608[0x134];
     s16 unk_73C;
     u8 pad73E[2];
     Game14D110State turn;
     u8 pad7A8[0xC];
-    f32 unk_7B4;
+    f32 timeStep;
     u8 pad7B8[0x18];
-    f32 unk_7D0;
-    f32 unk_7D4;
+    f32 sideOffsetVelocity;
+    f32 verticalOffsetVelocity;
     u8 pad7D8[0x72];
     s16 unk_84A;
     u8 unk_84C;
     u8 pad84D[0x67];
-    f32 unk_8B4;
+    f32 lastGunRecoil;
     u8 pad8B8[0x74];
-    u8 unk_92C;
+    u8 pathActive;
 } Game14D110Camera;
 
 #define CAMERA_KIND_IS_SPECIAL(kind) \
@@ -147,46 +147,46 @@ typedef struct Game14D110Camera {
      (kind) == 0x15 || (kind) == 0x26 || (kind) == 0x3A)
 
 void func_15048758(f32 *);
-void func_151216F8(struct108 *);
-void func_151C9BA0(struct108 *, s32);
+void func_151216F8(Camera *);
+void func_151C9BA0(Camera *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1511FC60(Game14D110Camera *arg0) {
-    Game14D110State *turn = &arg0->turn;
+void func_1511FC60(Game14D110Camera *camera) {
+    Game14D110State *turn = &camera->turn;
     s32 kind;
 
-    kind = arg0->unk_23E;
-    arg0->unk_84A = 0x3C;
+    kind = camera->unk_23E;
+    camera->unk_84A = 0x3C;
     // RULE-EXCEPTION: two spellings, the reference tests the loaded unk_23E ($v0) and keeps kind as its copy ($a1, move at 0x1511FC84); kind here scores 355 / 885
-    if ((arg0->unk_5F0 & 2) || arg0->unk_23E == 9 || arg0->unk_23E == 0x38 || arg0->unk_23E == 0x39 ||
-        arg0->unk_23E == 0x37 || arg0->unk_23E == 0x3B) {
+    if ((camera->unk_5F0 & 2) || camera->unk_23E == 9 || camera->unk_23E == 0x38 || camera->unk_23E == 0x39 ||
+        camera->unk_23E == 0x37 || camera->unk_23E == 0x3B) {
         // RULE-EXCEPTION: dead store, the reference stores 0 and then 1 (0x1511FCB8 sb $zero,0x4D($v1) before 0x1511FCC4 sb $t9,0x4D($v1)); without the if/else the 0x5F0/0x23E test chain at 0x1511FC6C-0x1511FCAC disappears (5380)
         turn->unk_4D = 0;
     } else {
         turn->unk_4D = 1;
     }
     turn->unk_4D = 1;
-    arg0->unk_84C = 0;
-    if (arg0->unk_34 == 0x40) {
-        turn->angle = arg0->unk_37C;
+    camera->unk_84C = 0;
+    if (camera->unk_34 == 0x40) {
+        turn->angle = camera->yaw;
     } else if (turn->unk_4D != 0) {
-        if (CAMERA_KIND_IS_SPECIAL(arg0->unk_23E)) {
-            turn->angle = (f32)((arg0->unk_3D0->unk_7A - arg0->unk_3D4->unk_12) + 0xC000) * 0.005493164f;
+        if (CAMERA_KIND_IS_SPECIAL(camera->unk_23E)) {
+            turn->angle = (f32)((camera->actor->unk_7A - camera->unk_3D4->unk_12) + 0xC000) * 0.005493164f;
         } else if (D_800D1940 == 0x42 && kind == 0x1A) {
-            turn->angle = arg0->unk_3D0->angle;
+            turn->angle = camera->actor->angle;
         } else {
-            turn->angle = arg0->unk_3D0->angle - 180.0f;
+            turn->angle = camera->actor->angle - 180.0f;
         }
     } else {
-        turn->angle = arg0->unk_37C;
-        arg0->unk_84 &= ~0x280;
+        turn->angle = camera->yaw;
+        camera->unk_84 &= ~0x280;
     }
     if (CAMERA_KIND_IS_SPECIAL(kind)) {
         turn->unk_38 = 0.0f;
         turn->unk_3C = 0.0f;
-        func_151C9BA0((struct108 *)arg0, kind);
-        arg0->unk_84C = 1;
+        func_151C9BA0((Camera *)camera, kind);
+        camera->unk_84C = 1;
     } else if (kind == 2 || kind == 0x13) {
         turn->unk_38 = 0.0f;
         turn->unk_3C = 0.0f;
@@ -197,13 +197,13 @@ void func_1511FC60(Game14D110Camera *arg0) {
         } else if (kind == 0xF) {
             turn->unk_38 = 27.0f;
             turn->unk_3C = 27.0f;
-            turn->angle = arg0->unk_3D0->angle + 225.0f;
+            turn->angle = camera->actor->angle + 225.0f;
         } else {
             turn->unk_38 = 0.0f;
             turn->unk_3C = 0.0f;
         }
     }
-    func_151216F8((struct108 *)arg0);
+    func_151216F8((Camera *)camera);
     func_15048758(&turn->angle);
     if (turn->field4C != 0) {
         turn->unk_38 = turn->unk_50;
@@ -211,36 +211,36 @@ void func_1511FC60(Game14D110Camera *arg0) {
         turn->unk_44 = turn->unk_58;
         turn->angle += turn->unk_54;
     }
-    turn->unk_20 = arg0->unk_37C;
-    turn->field2C = arg0->unk_134;
-    if (arg0->unk_92C != 0) {
-        turn->unk_24 = sqrtf((arg0->unk_2BC.x - arg0->unk_2F8.x) * (arg0->unk_2BC.x - arg0->unk_2F8.x) +
-                             (arg0->unk_2BC.z - arg0->unk_2F8.z) * (arg0->unk_2BC.z - arg0->unk_2F8.z));
-        turn->unk_28 = arg0->unk_344;
-        turn->unk_30 = arg0->unk_354;
+    turn->unk_20 = camera->yaw;
+    turn->angleOffsetPreset = camera->angleOffsetPreset;
+    if (camera->pathActive != 0) {
+        turn->unk_24 = sqrtf((camera->lookAt.x - camera->position.x) * (camera->lookAt.x - camera->position.x) +
+                             (camera->lookAt.z - camera->position.z) * (camera->lookAt.z - camera->position.z));
+        turn->unk_28 = camera->height;
+        turn->unk_30 = camera->baseY;
     } else {
-        turn->unk_24 = arg0->unk_374;
-        turn->unk_28 = arg0->unk_348;
-        turn->unk_30 = arg0->unk_354;
+        turn->unk_24 = camera->targetDistance;
+        turn->unk_28 = camera->targetHeight;
+        turn->unk_30 = camera->baseY;
     }
-    arg0->unk_35C = arg0->unk_2BC.y;
-    arg0->unk_354 = arg0->unk_2BC.y;
+    camera->unk_35C = camera->lookAt.y;
+    camera->baseY = camera->lookAt.y;
     turn->unk_44 = 110.0f;
-    arg0->unk_348 = 30.0f;
-    arg0->unk_3D4->unk_16C = turn->angle;
+    camera->targetHeight = 30.0f;
+    camera->unk_3D4->angle = turn->angle;
     if (kind == 0 || kind == 0xC || CAMERA_KIND_IS_SPECIAL(kind)) {
-        arg0->unk_348 += 30.0f;
+        camera->targetHeight += 30.0f;
     }
     turn->unk_64 = 0;
-    arg0->unk_73C = 1;
-    if (arg0->unk_23C != 0) {
-        turn->angle = arg0->unk_3D0->angle - 180.0f;
-        arg0->unk_37C = turn->angle;
-        arg0->unk_39C = arg0->unk_37C * 0.017453292f;
-        arg0->unk_194 = arg0->unk_198;
-        arg0->unk_18C = arg0->unk_190;
+    camera->unk_73C = 1;
+    if (camera->snapUpdates != 0) {
+        turn->angle = camera->actor->angle - 180.0f;
+        camera->yaw = turn->angle;
+        camera->yawRadians = camera->yaw * 0.017453292f;
+        camera->sideOffset = camera->targetSideOffset;
+        camera->verticalOffset = camera->targetVerticalOffset;
     }
-    if (turn->unk_44 < arg0->unk_370) {
+    if (turn->unk_44 < camera->distance) {
         turn->unk_48 = turn->unk_44 * 1.2f;
         turn->unk_4E = -1;
     } else {
@@ -248,21 +248,21 @@ void func_1511FC60(Game14D110Camera *arg0) {
         turn->unk_4E = 1;
     }
     if (kind == 0xA || kind == 2 || kind == 0x12 || kind == 3 || kind == 0x34) {
-        turn->unk_48 = arg0->unk_374;
+        turn->unk_48 = camera->targetDistance;
         turn->unk_4E = -1;
     }
-    arg0->unk_84 &= ~0x280;
-    arg0->unk_374 = turn->unk_44;
+    camera->unk_84 &= ~0x280;
+    camera->targetDistance = turn->unk_44;
 }
 
 void func_15048758(f32 *);
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_150491EC(void *, void *, void *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_151218C4(struct108 *);
+void func_151218C4(Camera *);
 void func_15123A54(void *);
 void func_15125594(void *);
 void func_1512E140(void *);
@@ -281,42 +281,42 @@ void func_15120158(Game14D110Camera *arg0) {
 
     kind = arg0->unk_23E;
     special = D_800D1940 == 0x42 && kind == 0x1A;
-    func_1510E7A4(0, 0, &height, (s32)&arg0->unk_360, 0, 0, arg0->unk_2F8.x, arg0->unk_2F8.y,
-                  arg0->unk_2F8.z, arg0->unk_2F8.y, 0, 0, -10000.0f, arg0->unk_2F8.y);
+    func_1510E7A4(0, 0, &height, (s32)&arg0->waterY, 0, 0, arg0->position.x, arg0->position.y,
+                  arg0->position.z, arg0->position.y, 0, 0, -10000.0f, arg0->position.y);
     arg0->unk_3D4->unk_198 = arg0->unk_73C;
-    arg0->unk_370 = sqrtf((arg0->unk_2F8.x - arg0->unk_2BC.x) * (arg0->unk_2F8.x - arg0->unk_2BC.x) +
-                          (arg0->unk_2F8.z - arg0->unk_2BC.z) * (arg0->unk_2F8.z - arg0->unk_2BC.z));
-    if (arg0->unk_23C != 0) {
+    arg0->distance = sqrtf((arg0->position.x - arg0->lookAt.x) * (arg0->position.x - arg0->lookAt.x) +
+                          (arg0->position.z - arg0->lookAt.z) * (arg0->position.z - arg0->lookAt.z));
+    if (arg0->snapUpdates != 0) {
         turn->unk_30 = height;
     }
     if (kind != 0x2A && arg0->unk_73C != 3) {
         if (kind == 0xD) {
-            arg0->unk_190 = 100.0f;
+            arg0->targetVerticalOffset = 100.0f;
         } else if (kind == 3) {
             turn->unk_38 = 15.0f;
-            arg0->unk_198 = 0.0f;
+            arg0->targetSideOffset = 0.0f;
             turn->unk_44 = 350.0f;
-            if (arg0->unk_600 != 0) {
-                turn->unk_3C *= arg0->unk_604 * 0.0028571428f;
+            if (arg0->distanceBlocked != 0) {
+                turn->unk_3C *= arg0->freeDistance * 0.0028571428f;
                 turn->unk_3C = turn->unk_3C < 0.0f ? 0.0f : turn->unk_3C;
             }
         } else if (special) {
-            arg0->unk_190 = 18.0f;
-            arg0->unk_198 = 60.0f;
+            arg0->targetVerticalOffset = 18.0f;
+            arg0->targetSideOffset = 60.0f;
             turn->unk_44 = 250.0f;
-            turn->angle = arg0->unk_3D0->angle;
+            turn->angle = arg0->actor->angle;
         } else if (kind == 0x1A) {
-            arg0->unk_190 = 35.0f;
-            arg0->unk_198 = 100.0f;
+            arg0->targetVerticalOffset = 35.0f;
+            arg0->targetSideOffset = 100.0f;
             turn->unk_44 = 250.0f;
         } else {
-            arg0->unk_190 = 20.0f;
-            arg0->unk_198 = 0.0f;
-            func_151216F8((struct108 *)arg0);
+            arg0->targetVerticalOffset = 20.0f;
+            arg0->targetSideOffset = 0.0f;
+            func_151216F8((Camera *)arg0);
         }
     }
-    arg0->unk_35C = arg0->unk_354 = arg0->unk_2BC.y;
-    func_1506160C((struct127 *)arg0->unk_3D0, 2, 0xFF, 0x20, arg0->unk_23D);
+    arg0->unk_35C = arg0->baseY = arg0->lookAt.y;
+    func_1506160C((Actor *)arg0->actor, 2, 0xFF, 0x20, arg0->viewIndex);
     distance = turn->unk_44;
     if (arg0->unk_73C == 1) {
         s32 inside;
@@ -324,58 +324,58 @@ void func_15120158(Game14D110Camera *arg0) {
         s32 sine;
 
         if (arg0->unk_84A != 0) {
-            arg0->unk_84A -= D_800BE9E4;
+            arg0->unk_84A -= gFrameTicks;
             if (arg0->unk_84A <= 0) {
                 arg0->unk_3D4->unk_198 = 1;
                 arg0->unk_73C = 2;
-                turn->angle = arg0->unk_37C;
+                turn->angle = arg0->yaw;
                 return;
             }
         }
-        arg0->unk_134 = 1;
+        arg0->angleOffsetPreset = 1;
         cosine = func_15047C00(turn->unk_3C * 0.017453292f) * distance;
         sine = func_15047D60(turn->unk_3C * 0.017453292f) * distance;
-        arg0->unk_374 = cosine;
-        arg0->unk_348 = sine;
-        if (arg0->unk_23C != 0) {
+        arg0->targetDistance = cosine;
+        arg0->targetHeight = sine;
+        if (arg0->snapUpdates != 0) {
             if (special) {
-                turn->angle = arg0->unk_3D0->angle;
+                turn->angle = arg0->actor->angle;
             } else {
-                turn->angle = arg0->unk_3D0->angle - 180.0f;
+                turn->angle = arg0->actor->angle - 180.0f;
             }
-            arg0->unk_37C = turn->angle;
-            arg0->unk_39C = arg0->unk_37C * 0.017453292f;
-            arg0->unk_194 = arg0->unk_198;
-            arg0->unk_18C = arg0->unk_190;
+            arg0->yaw = turn->angle;
+            arg0->yawRadians = arg0->yaw * 0.017453292f;
+            arg0->sideOffset = arg0->targetSideOffset;
+            arg0->verticalOffset = arg0->targetVerticalOffset;
         }
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
         // here after the angle compare, whose two edges both go to 0x15120570 (0x15120544 bc1fl, 0x1512054C b), so
         // the wording and position of the false operand are a guess; a local holding FALSE gives the same bytes.
         // Without it the branch at 0x1512054C and its delay slot disappear (score 400). The rules checker flags
         // this form only through this note; an empty `if` around the compare does not give the same bytes.
-        // The debug build has a second operand here too (0x151268AC lbu $t3,0xAD($t2), a byte of arg0->unk_3D0), but joined
+        // The debug build has a second operand here too (0x151268AC lbu $t3,0xAD($t2), a byte of arg0->actor), but joined
         // with ||, so it does not give the retail wording.
-        if (turn->unk_4D == 0 || (fabsf(func_15048A70(arg0->unk_37C, turn->angle)) < 0.01f && FALSE)) {
+        if (turn->unk_4D == 0 || (fabsf(math_angle_difference(arg0->yaw, turn->angle)) < 0.01f && FALSE)) {
             arg0->unk_3D4->unk_198 = 1;
             arg0->unk_73C = 2;
         } else {
             if (turn->unk_4E == -1) {
-                inside = arg0->unk_370 < turn->unk_48;
+                inside = arg0->distance < turn->unk_48;
             } else {
-                inside = turn->unk_48 < arg0->unk_370;
+                inside = turn->unk_48 < arg0->distance;
             }
             // RULE-EXCEPTION: redundant mask, takes the temporary $t9 that the reference skips between 0x1512056C (lb $t8)
             // and 0x151205CC (lbu $t2); without it the score is 820. `(turn->unk_4E ^ -1) == 0` above and no mask gives
             // the same bytes.
             if (inside || (turn->field4C & 0xFF)) {
-                if (arg0->unk_600 != 0) {
-                    func_15049688(&arg0->unk_37C, turn->angle, &turn->unk_18, 10.0f, 18.0f, arg0->unk_7B4);
+                if (arg0->distanceBlocked != 0) {
+                    func_15049688(&arg0->yaw, turn->angle, &turn->unk_18, 10.0f, 18.0f, arg0->timeStep);
                 } else {
-                    func_15049688(&arg0->unk_37C, turn->angle, &turn->unk_18, 5.0f, 9.0f, arg0->unk_7B4);
+                    func_15049688(&arg0->yaw, turn->angle, &turn->unk_18, 5.0f, 9.0f, arg0->timeStep);
                 }
-                func_150495B0(&arg0->unk_194, arg0->unk_198, &arg0->unk_7D0, 5.0f, 9.0f, arg0->unk_7B4);
-                func_150495B0(&arg0->unk_18C, arg0->unk_190, &arg0->unk_7D4, 5.0f, 9.0f, arg0->unk_7B4);
-                arg0->unk_39C = arg0->unk_37C * 0.017453292f;
+                math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
+                math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
+                arg0->yawRadians = arg0->yaw * 0.017453292f;
             }
         }
     } else if (arg0->unk_73C == 2) {
@@ -390,20 +390,20 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             speed = 0.025f;
         }
-        if (arg0->unk_23C != 0) {
+        if (arg0->snapUpdates != 0) {
             if (special) {
-                turn->angle = arg0->unk_3D0->angle;
+                turn->angle = arg0->actor->angle;
             } else {
-                turn->angle = arg0->unk_3D0->angle - 180.0f;
+                turn->angle = arg0->actor->angle - 180.0f;
             }
-            arg0->unk_37C = turn->angle;
-            arg0->unk_39C = arg0->unk_37C * 0.017453292f;
-            arg0->unk_194 = arg0->unk_198;
-            arg0->unk_18C = arg0->unk_190;
+            arg0->yaw = turn->angle;
+            arg0->yawRadians = arg0->yaw * 0.017453292f;
+            arg0->sideOffset = arg0->targetSideOffset;
+            arg0->verticalOffset = arg0->targetVerticalOffset;
         }
         if (CAMERA_KIND_IS_SPECIAL(kind)) {
             if (arg0->unk_84C == 0) {
-                func_151C9BA0((struct108 *)arg0, kind);
+                func_151C9BA0((Camera *)arg0, kind);
                 arg0->unk_84C = 1;
             }
         } else if (arg0->unk_84C != 0) {
@@ -411,7 +411,7 @@ void func_15120158(Game14D110Camera *arg0) {
             arg0->unk_84C = 0;
         }
         if (kind != 0xD) {
-            free = !arg0->unk_3E8;
+            free = !arg0->collisionFree;
             if (turn->unk_4D == 0) {
                 if (!free) {
                     turn->unk_64 = 0;
@@ -423,7 +423,7 @@ void func_15120158(Game14D110Camera *arg0) {
 
                         turn->unk_64 |= stickX > 0 ? 1 : stickX < 0 ? 2 : 0;
                     }
-                    arg0->unk_2F8 = arg0->unk_304;
+                    arg0->position = arg0->previousPosition;
                     if (turn->unk_64 & 1) {
                         arg0->pad->stickX = arg0->pad->stickX > 0 ? 0 : arg0->pad->stickX;
                     } else if (turn->unk_64 & 2) {
@@ -432,30 +432,30 @@ void func_15120158(Game14D110Camera *arg0) {
                 }
             }
             if (CAMERA_KIND_IS_SPECIAL(kind)) {
-                turn->angle = (arg0->unk_3D0->unk_7A - arg0->unk_3D4->unk_12 + 0xC000) * 0.005493164f;
+                turn->angle = (arg0->actor->unk_7A - arg0->unk_3D4->unk_12 + 0xC000) * 0.005493164f;
             } else if (special) {
-                turn->angle = arg0->unk_3D0->angle;
+                turn->angle = arg0->actor->angle;
             } else if (kind != 0xF) {
                 if (arg0->unk_5F0 & 2) {
-                    turn->angle = (arg0->unk_3D0->unk_7A - arg0->unk_3D4->unk_12 * 0.35f + 49152.0f) * 0.005493164f;
+                    turn->angle = (arg0->actor->unk_7A - arg0->unk_3D4->unk_12 * 0.35f + 49152.0f) * 0.005493164f;
                 } else {
                     if (kind == 0x34) {
-                        turn->angle -= arg0->pad->stickX * speed * D_800BE9E4;
+                        turn->angle -= arg0->pad->stickX * speed * gFrameTicks;
                     }
-                    turn->angle -= arg0->pad->stickX * speed * D_800BE9E4;
+                    turn->angle -= arg0->pad->stickX * speed * gFrameTicks;
                 }
             }
             if (kind != 3 && kind != 0x1A && !special && kind != 0xF) {
-                turn->unk_38 += arg0->pad->stickY * speed * D_800BE9E4;
+                turn->unk_38 += arg0->pad->stickY * speed * gFrameTicks;
             }
             if (kind == 0x38) {
                 if (arg0->pad->buttons & 0x2000) {
-                    offset = arg0->unk_8B4 - (arg0->unk_3D0->model->unk_1A2 >> 8) * 1.0986328f;
+                    offset = arg0->lastGunRecoil - (arg0->actor->model->unk_1A2 >> 8) * 1.0986328f;
                 } else {
                     offset = 0.0f;
                 }
                 turn->unk_38 += offset;
-                arg0->unk_8B4 = (arg0->unk_3D0->model->unk_1A2 >> 8) * 1.0986328f;
+                arg0->lastGunRecoil = (arg0->actor->model->unk_1A2 >> 8) * 1.0986328f;
             }
             func_15048758(&turn->angle);
             if (kind == 0x34) {
@@ -470,25 +470,25 @@ void func_15120158(Game14D110Camera *arg0) {
             if (D_800BE616 == 0 && CAMERA_KIND_IS_SPECIAL(kind)) {
                 turn->unk_38 = turn->unk_38 < -20.0f ? -20.0f : turn->unk_38;
             }
-            if (arg0->unk_23C != 0) {
-                arg0->unk_37C = turn->angle;
+            if (arg0->snapUpdates != 0) {
+                arg0->yaw = turn->angle;
                 turn->unk_3C = turn->unk_38;
-                arg0->unk_194 = arg0->unk_198;
-                arg0->unk_18C = arg0->unk_190;
+                arg0->sideOffset = arg0->targetSideOffset;
+                arg0->verticalOffset = arg0->targetVerticalOffset;
             } else if (kind != 0 || special) {
-                func_15049688(&arg0->unk_37C, turn->angle, &turn->unk_18, 3.91f, 8.21f, arg0->unk_7B4);
-                func_15049688(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 3.91f, 8.21f, arg0->unk_7B4);
-                func_150495B0(&arg0->unk_194, arg0->unk_198, &arg0->unk_7D0, 3.91f, 8.21f, arg0->unk_7B4);
-                func_150495B0(&arg0->unk_18C, arg0->unk_190, &arg0->unk_7D4, 3.91f, 8.21f, arg0->unk_7B4);
+                func_15049688(&arg0->yaw, turn->angle, &turn->unk_18, 3.91f, 8.21f, arg0->timeStep);
+                func_15049688(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 3.91f, 8.21f, arg0->timeStep);
+                math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 3.91f, 8.21f, arg0->timeStep);
+                math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 3.91f, 8.21f, arg0->timeStep);
             } else {
-                func_15049688(&arg0->unk_37C, turn->angle, &turn->unk_18, 4.3f, 7.3f, arg0->unk_7B4);
-                func_15049688(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 4.3f, 7.3f, arg0->unk_7B4);
+                func_15049688(&arg0->yaw, turn->angle, &turn->unk_18, 4.3f, 7.3f, arg0->timeStep);
+                func_15049688(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 4.3f, 7.3f, arg0->timeStep);
             }
         }
-        arg0->unk_3D4->unk_16C = arg0->unk_37C;
+        arg0->unk_3D4->angle = arg0->yaw;
         arg0->unk_3D4->unk_170 = turn->unk_3C;
-        arg0->unk_3D4->unk_148 = arg0->unk_2BC;
-        arg0->unk_3D4->unk_13C = arg0->unk_2F8;
+        arg0->unk_3D4->unk_148 = arg0->lookAt;
+        arg0->unk_3D4->unk_13C = arg0->position;
         while (arg0->unk_3D4->unk_170 > 180.0f) {
             arg0->unk_3D4->unk_170 -= 360.0f;
         }
@@ -497,24 +497,24 @@ void func_15120158(Game14D110Camera *arg0) {
         }
         reach = func_15047C00(turn->unk_3C * 0.017453292f) * distance;
         rise = func_15047D60(turn->unk_3C * 0.017453292f) * distance;
-        arg0->unk_374 = reach;
-        arg0->unk_348 = rise;
-        turn->eye.x = func_15047D60(arg0->unk_37C * 0.017453292f + 3.1415927f) * distance + arg0->unk_2BC.x;
-        turn->eye.y = func_15047D60(turn->unk_3C * 0.017453292f + 3.1415927f) * distance + arg0->unk_2BC.y;
-        turn->eye.z = func_15047C00(arg0->unk_37C * 0.017453292f + 3.1415927f) * distance + arg0->unk_2BC.z;
+        arg0->targetDistance = reach;
+        arg0->targetHeight = rise;
+        turn->eye.x = func_15047D60(arg0->yaw * 0.017453292f + 3.1415927f) * distance + arg0->lookAt.x;
+        turn->eye.y = func_15047D60(turn->unk_3C * 0.017453292f + 3.1415927f) * distance + arg0->lookAt.y;
+        turn->eye.z = func_15047C00(arg0->yaw * 0.017453292f + 3.1415927f) * distance + arg0->lookAt.z;
         if (turn->unk_3C >= 180.0f) {
             turn->unk_40 = turn->unk_3C - 360.0f;
         } else {
             turn->unk_40 = turn->unk_3C;
         }
-        func_151218C4((struct108 *)arg0);
+        func_151218C4((Camera *)arg0);
     } else if (arg0->unk_73C == 3) {
         f32 difference;
 
-        difference = fabsf(func_15048A70(arg0->unk_37C, turn->unk_20));
-        arg0->unk_134 = arg0->unk_13C;
+        difference = fabsf(math_angle_difference(arg0->yaw, turn->unk_20));
+        arg0->angleOffsetPreset = arg0->unk_13C;
         if (arg0->unk_84A != 0) {
-            arg0->unk_84A -= D_800BE9E4;
+            arg0->unk_84A -= gFrameTicks;
             if (arg0->unk_84A <= 0) {
                 arg0->unk_3D4->unk_198 = 0;
                 arg0->unk_73C = 0;
@@ -527,24 +527,24 @@ void func_15120158(Game14D110Camera *arg0) {
             turn->unk_4D = 0;
         }
         if (turn->unk_4D == 0 || difference < 45.0f) {
-            arg0->unk_374 = turn->unk_24;
-            arg0->unk_348 = turn->unk_28;
-            if ((arg0->unk_5F0 & 0x40) || arg0->unk_360 != 0.0f) {
+            arg0->targetDistance = turn->unk_24;
+            arg0->targetHeight = turn->unk_28;
+            if ((arg0->unk_5F0 & 0x40) || arg0->waterY != 0.0f) {
                 arg0->unk_35C = turn->unk_30;
-                arg0->unk_354 = turn->unk_30;
+                arg0->baseY = turn->unk_30;
             } else {
-                arg0->unk_35C = arg0->unk_3D0->unk_180;
-                arg0->unk_354 = arg0->unk_3D0->unk_180;
+                arg0->unk_35C = arg0->actor->unk_180;
+                arg0->baseY = arg0->actor->unk_180;
             }
         }
         if (turn->unk_4D == 0 || difference < 0.05f) {
             arg0->unk_3D4->unk_198 = 0;
             arg0->unk_73C = 0;
         } else {
-            func_15049688(&arg0->unk_37C, turn->unk_20, &turn->unk_18, 5.0f, 9.0f, arg0->unk_7B4);
+            func_15049688(&arg0->yaw, turn->unk_20, &turn->unk_18, 5.0f, 9.0f, arg0->timeStep);
         }
     }
-    arg0->unk_39C = arg0->unk_37C * 0.017453292f;
+    arg0->yawRadians = arg0->yaw * 0.017453292f;
     if ((kind == 2 || kind == 0x13 || kind == 0x12 || kind == 0xA || kind == 0x34) && kind != 0xD) {
         Vec3f shift;
         f32 pitch;
@@ -554,19 +554,19 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             pitch = -35.0f;
         }
-        shift.x = func_15047D60(arg0->unk_39C - 1.5707964f) * pitch;
-        shift.z = func_15047C00(arg0->unk_39C - 1.5707964f) * pitch;
-        if (arg0->unk_23C != 0) {
+        shift.x = func_15047D60(arg0->yawRadians - 1.5707964f) * pitch;
+        shift.z = func_15047C00(arg0->yawRadians - 1.5707964f) * pitch;
+        if (arg0->snapUpdates != 0) {
             turn->unk_0C = shift.x;
             turn->unk_14 = shift.z;
             turn->unk_5C = 0.0f;
         } else {
-            func_150495B0(&turn->unk_0C, shift.x, &turn->unk_5C, 4.0f, 9.0f, arg0->unk_7B4);
-            func_150495B0(&turn->unk_14, shift.z, &turn->unk_60, 4.0f, 9.0f, arg0->unk_7B4);
+            math_spring_to_target(&turn->unk_0C, shift.x, &turn->unk_5C, 4.0f, 9.0f, arg0->timeStep);
+            math_spring_to_target(&turn->unk_14, shift.z, &turn->unk_60, 4.0f, 9.0f, arg0->timeStep);
         }
     } else {
-        func_150495B0(&turn->unk_0C, 0.0f, &turn->unk_5C, 4.0f, 9.0f, arg0->unk_7B4);
-        func_150495B0(&turn->unk_14, 0.0f, &turn->unk_60, 4.0f, 9.0f, arg0->unk_7B4);
+        math_spring_to_target(&turn->unk_0C, 0.0f, &turn->unk_5C, 4.0f, 9.0f, arg0->timeStep);
+        math_spring_to_target(&turn->unk_14, 0.0f, &turn->unk_60, 4.0f, 9.0f, arg0->timeStep);
     }
     arg0->unk_3D4->unk_148.x += turn->unk_0C;
     arg0->unk_3D4->unk_148.z += turn->unk_14;
@@ -644,17 +644,17 @@ void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
     }
 }
 
-void func_151216F8(struct108 *arg0) {
+void func_151216F8(Camera *arg0) {
     s32 temp_v0;
 
-    temp_v0 = arg0->unk23E;
+    temp_v0 = arg0->actorContext;
     if (temp_v0 != 0) {
         if (temp_v0 == 0x34) {
             arg0->targetVerticalOffset = 80.0f;
             arg0->unk_784 = 350.0f;
             return;
         }
-        if ((temp_v0 == 0x3B) && ((D_800BE9F0 == 0x41) || (D_800BE9F0 == 0x3C))) {
+        if ((temp_v0 == 0x3B) && ((gLevel == LEVEL_W3_HORROR_INTRO) || (gLevel == LEVEL_W3_HAUNTED_HOUSE))) {
             arg0->targetVerticalOffset = -12.0f;
             arg0->targetFocusSideOffset = -28.0f;
             arg0->unk_784 = 106.0f;
@@ -662,12 +662,12 @@ void func_151216F8(struct108 *arg0) {
         }
         if ((temp_v0 == 2) || (temp_v0 == 0xA) || (temp_v0 == 0x13)) {
             arg0->targetVerticalOffset = 10.0f;
-            arg0->unk84 = (arg0->unk84 | 0x80);
+            arg0->availableModes = (arg0->availableModes | 0x80);
             arg0->unk_784 = 135.0f;
             arg0->targetFocusSideOffset = 0.0f;
             return;
         }
-        if ((temp_v0 == 0x12) && (D_800BE9F0 == 0x3C)) {
+        if ((temp_v0 == 0x12) && (gLevel == LEVEL_W3_HAUNTED_HOUSE)) {
             arg0->targetVerticalOffset = 10.0f;
             arg0->unk_784 = 180.0f;
             arg0->targetFocusSideOffset = 0.0f;
@@ -700,10 +700,10 @@ void func_151216F8(struct108 *arg0) {
     arg0->targetVerticalOffset = 25.0f;
     arg0->targetFocusSideOffset = 0.0f;
 }
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 void func_151C9ED4(void *);
 
-void func_151218C4(struct108 *arg0) {
+void func_151218C4(Camera *arg0) {
     Game14D110State *turn = &((Game14D110Camera *)arg0)->turn;
 
     if (arg0->controller->button & 0x10) {
@@ -714,24 +714,24 @@ void func_151218C4(struct108 *arg0) {
             arg0->lineFollowRate = 0.0f;
             arg0->lineFollowResponse = 0.0f;
         }
-        arg0->unk3D4->unk198 = 0;
-        arg0->unk73C = 0;
-        arg0->unk_84A = 0x3C;
+        arg0->actorExtension->aimState = 0;
+        arg0->aiming = 0;
+        arg0->aimTimeouts = 0x3C;
     } else {
-        arg0->unk_84A = 0x3C;
-        arg0->unk73C = 3;
+        arg0->aimTimeouts = 0x3C;
+        arg0->aiming = 3;
     }
     arg0->targetDistance = 200.0f;
     arg0->targetHeight = 100.0f;
-    arg0->angleOffsetPreset = (s32)turn->field2C;
+    arg0->angleOffsetPreset = (s32)turn->angleOffsetPreset;
     turn->field4C = 0;
     arg0->targetVerticalOffset = 0.0f;
     arg0->targetFocusSideOffset = 0.0f;
     arg0->targetSideOffset = 0.0f;
     func_1506160C(arg0->actor, 2, 0xFF, 0x20,
                   arg0->viewIndex);
-    if (arg0->unk_84C != 0) {
+    if (arg0->aimOnTarget != 0) {
         func_151C9ED4(arg0);
-        arg0->unk_84C = 0;
+        arg0->aimOnTarget = 0;
     }
 }

@@ -20,7 +20,7 @@ void func_1518E4CC(void *arg0) {
 }
 void func_1518E4F8(void *arg0) {
     func_1518E4A0(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 
 void func_1518E524(s8 *arg0, u8 *arg1, s8 *arg2, s8 *arg3, s8 *arg4, u8 *arg5, s16 *arg6) {
@@ -80,9 +80,9 @@ s32 effect_character_tail_fire_to_smoke(JointEmitterEffect *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-/* Call context: func_10022EC0: verified SDK alias memcpy=0x10022EC0 in config/game/us-sdk.ld; prototype and unsigned size_t in lib/ultralib/include/compiler/ido/memory.h */
+/* Call context: memcpy: verified SDK alias memcpy=0x10022EC0 in config/game/us-sdk.ld; prototype and unsigned size_t in lib/ultralib/include/compiler/ido/memory.h */
 /* Call context: func_151D5D60: unique active project prototype */
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 typedef struct Game1BB950Strip {
@@ -122,8 +122,8 @@ void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
         result = verts;
         if (verts != NULL) {
             if (fresh) {
-                func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-                func_10022EC0((Vtx *)arg0->buffers[arg1] + 4, arg0->vertexTemplate, 0x40);
+                memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
+                memcpy((Vtx *)arg0->buffers[arg1] + 4, arg0->vertexTemplate, 0x40);
             }
         } else {
             return NULL;
@@ -131,7 +131,7 @@ void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
         cosY = D_800DD1D8[arg1];
         sinY = D_800DD1E8[arg1];
         sign = -1;
-        dist = ((arg0->target.x - arg0->position.x) * sinY - cosY * (arg0->target.z - arg0->position.z)) * D_800BE9A8;
+        dist = ((arg0->target.x - arg0->position.x) * sinY - cosY * (arg0->target.z - arg0->position.z)) * gFrameTimeStepInverse;
         if (dist < 0.0f) {
             dist = -dist;
             sign = 0;
@@ -144,8 +144,8 @@ void *func_1518E73C(Game1BB950Strip *arg0, s16 arg1) {
             speed = -speed;
         }
         angle = speed * 40.743664f;
-        s = func_15048A40(angle);
-        c = func_150489B0(angle);
+        s = math_sin_byte(angle);
+        c = math_cos_byte(angle);
     }
     ac = arg0->width * c;
     as = arg0->width * s;

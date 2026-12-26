@@ -14,24 +14,24 @@ void func_150A8050(void *, f32, f32, f32);
 s32 func_151D6E60(AnimatedModelEffect *arg0) {
     f32 scale;
 
-    func_150A8050(arg0->matrices[D_800BE9C0],
+    func_150A8050(arg0->matrices[gFrameBufferIndex],
                    0.0f, func_15144AA8(0) + 25.0f, 0.0f);
     scale = 0.551f;
-    arg0->matrices[D_800BE9C0][12] =
+    arg0->matrices[gFrameBufferIndex][12] =
         arg0->actor->x_position;
-    arg0->matrices[D_800BE9C0][13] =
+    arg0->matrices[gFrameBufferIndex][13] =
         arg0->actor->y_position + 120.0f;
-    arg0->matrices[D_800BE9C0][14] =
+    arg0->matrices[gFrameBufferIndex][14] =
         arg0->actor->z_position;
-    arg0->matrices[D_800BE9C0][0] *= scale;
-    arg0->matrices[D_800BE9C0][1] *= scale;
-    arg0->matrices[D_800BE9C0][2] *= scale;
-    arg0->matrices[D_800BE9C0][4] *= scale;
-    arg0->matrices[D_800BE9C0][5] *= scale;
-    arg0->matrices[D_800BE9C0][6] *= scale;
-    arg0->matrices[D_800BE9C0][8] *= scale;
-    arg0->matrices[D_800BE9C0][9] *= scale;
-    arg0->matrices[D_800BE9C0][10] *= scale;
+    arg0->matrices[gFrameBufferIndex][0] *= scale;
+    arg0->matrices[gFrameBufferIndex][1] *= scale;
+    arg0->matrices[gFrameBufferIndex][2] *= scale;
+    arg0->matrices[gFrameBufferIndex][4] *= scale;
+    arg0->matrices[gFrameBufferIndex][5] *= scale;
+    arg0->matrices[gFrameBufferIndex][6] *= scale;
+    arg0->matrices[gFrameBufferIndex][8] *= scale;
+    arg0->matrices[gFrameBufferIndex][9] *= scale;
+    arg0->matrices[gFrameBufferIndex][10] *= scale;
     return 1;
 }
 void func_15042D78(u8);

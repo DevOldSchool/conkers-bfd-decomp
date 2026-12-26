@@ -79,7 +79,7 @@ s32 func_1509EFF0(s32 arg0, s32 *arg1) {
 }
 s32 func_1509F248(s32 arg0, s32 *arg1) {
     if (arg0 != 0) {
-        func_100111C8(((u32) (*arg1 & 0xFFFF0000) >> 0x10) & 0xFFFF);
+        sound_stop(((u32) (*arg1 & 0xFFFF0000) >> 0x10) & 0xFFFF);
     }
     return 1;
 }
@@ -107,16 +107,16 @@ s32 func_1509F284(s32 arg0, s32 arg1, s32 *arg2) {
 s32 func_1509F33C(s32 arg0, s32 arg1, s32 *arg2) {
     return 0;
 }
-s32 func_10010344(s32, s32, u32, s16, s32);         /* extern */
+s32 sound_play_at_actor(s32, s32, u32, s16, s32);         /* extern */
 s32 func_10010894(s32);                             /* extern */
-s32 func_1505EEF4(s32);                             /* extern */
+s32 actor_find_by_spawn_index(s32);                             /* extern */
 
 u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 result;
     u8 count;
     u8 pick;
 
-    result = func_1505EEF4(arg4);
+    result = actor_find_by_spawn_index(arg4);
     if (arg3 >= 0x8000) {
         arg3 = 0x7FFF;
     }
@@ -131,7 +131,7 @@ u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5, s3
         do {
             pick = func_150ADA20() % count;
         } while (!((1 << pick) & arg2));
-        if (func_10010344((u16)(pick + arg0), result, arg3, arg5, arg6) != 0) {
+        if (sound_play_at_actor((u16)(pick + arg0), result, arg3, arg5, arg6) != 0) {
             arg2 ^= 1 << pick;
         }
     }
@@ -143,23 +143,23 @@ void func_15114D24(void *, s32, s32, s16, s32, s32);
 void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 objectId, s32 arg4, s32 arg5) {
     void *sp24;
 
-    sp24 = func_151149AC(objectId);
+    sp24 = placed_object_find_by_id(objectId);
     func_15114D24(sp24, func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF),
                   arg2, arg4, arg5, 0);
 }
 s32 func_1000F568(s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
-    struct178 *entry;
+    Zone *entry;
     s32 limit;
 
-    entry = &D_800D3098[arg3];
+    entry = &gZones[arg3];
     limit = entry->halfWidth;
     if (arg4 >= (u32)limit) {
         arg4 = (u32)(limit - 1);
     }
-    return func_10010F88(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
+    return sound_play(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
                    0, 0, 0,
                    entry->x, entry->y, entry->z,
                    (s32)arg4, limit);
@@ -173,7 +173,7 @@ s32 func_1509F5A8(s32 arg0, s32 arg1, s32 arg2) {
 void func_1509F5F4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 result;
 
-    result = func_1505EEF4(arg2);
+    result = actor_find_by_spawn_index(arg2);
     if (result == 0) {
         return;
     }
@@ -182,7 +182,7 @@ void func_1509F5F4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             return;
         }
     }
-    func_10010344((u16)arg0, result, arg1, arg3, arg4);
+    sound_play_at_actor((u16)arg0, result, arg1, arg3, arg4);
 }
 void func_100109D0(s32);
 void func_10010A3C(s32);
@@ -190,7 +190,7 @@ void func_10010A3C(s32);
 void func_1509F660(s32 arg0, s32 arg1) {
     s32 temp_v0;
 
-    temp_v0 = func_1505EEF4(arg0);
+    temp_v0 = actor_find_by_spawn_index(arg0);
     if (temp_v0 != 0) {
         if (arg1 != 0) {
             func_10010A3C(temp_v0);
@@ -205,23 +205,23 @@ s32 func_10010F30(s32, s32, s32, s32, s32);
 s32 func_1509F6B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return func_10010F30(arg0, (u16)arg1, (u8)arg3, (s16)arg2, 0);
 }
-s32 func_1505EEF4(s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 actor_find_by_spawn_index(s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_1509F6E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
 
-    temp_v0 = (struct127 *)func_1505EEF4(arg1);
+    temp_v0 = (Actor *)actor_find_by_spawn_index(arg1);
     if (temp_v0 == 0) {
         return 0;
     }
     temp_a0 = (s32)temp_v0->x_position;
     temp_a1 = (s32)temp_v0->y_position;
     temp_a2 = (s32)temp_v0->z_position;
-    return func_10010F88(arg0, arg2, 0, 0, 0, temp_a0, temp_a1, temp_a2, arg3, arg4);
+    return sound_play(arg0, arg2, 0, 0, 0, temp_a0, temp_a1, temp_a2, arg3, arg4);
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 
@@ -229,9 +229,9 @@ void func_1509F77C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
-    temp_v0 = (struct127 *)func_1505EEF4(arg1);
+    temp_v0 = (Actor *)actor_find_by_spawn_index(arg1);
     temp_a0 = (s32)temp_v0->x_position;
     temp_a1 = (s32)temp_v0->y_position;
     temp_a2 = (s32)temp_v0->z_position;

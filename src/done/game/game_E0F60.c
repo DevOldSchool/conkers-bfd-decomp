@@ -25,7 +25,7 @@ typedef struct GameE0F60Packet {
     s8 field6;
 } GameE0F60Packet;
 
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 void func_15143134(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_151D8868(s8 *, s32, u8, s32);
@@ -35,12 +35,12 @@ void *func_151D8868(s8 *, s32, u8, s32);
  */
 static const f32 D_8009FBC0[3] = { 58.0f, -30.0f, 0.0f };
 
-void func_150B3AB0(struct127 *arg0, u8 arg1) {
+void func_150B3AB0(Actor *arg0, u8 arg1) {
     GameE0F60Position position;
     GameE0F60Packet packet;
 
     if (arg0 != 0 && arg0->jointMatrices != NULL) {
-        func_1512D748(&D_800DBFF0[D_800BE9E8], 6, 1);
+        func_1512D748(&gCameras[D_800BE9E8], 6, 1);
         position.fieldE = (arg0->facingAngle >> 8) + 0x40;
         func_15143134(D_8009FBC0, &position.x, (s32)&arg0->jointMatrices[25]);
         func_1514C858(position.x, position.y, position.z, 10.0f,
@@ -86,10 +86,10 @@ s32 func_150B3C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 temp_fv1;
     GameE0F60Particle particle;
 
-    sp6C = func_151423D8((u8)(arg9 - 0x40));
-    sp68 = func_151423D8((u8)arg9);
-    sp64 = func_151423D8((u8)(arg8 - 0x40));
-    temp_fv1 = func_151423D8((u8)arg8);
+    sp6C = effect_cos_byte((u8)(arg9 - 0x40));
+    sp68 = effect_cos_byte((u8)arg9);
+    sp64 = effect_cos_byte((u8)(arg8 - 0x40));
+    temp_fv1 = effect_cos_byte((u8)arg8);
     temp_fv1 = 10.0f * temp_fv1;
     particle.position[0] = arg2;
     particle.position[1] = arg3;

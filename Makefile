@@ -1148,8 +1148,9 @@ $(GAME_INTEGRATED_DATA): $(GAME_DATA_LINK_ELF) scripts/link_game_data.py scripts
 .PHONY: game-data-link
 game-data-link: $(GAME_INTEGRATED_DATA)
 
+# The maintained assembly keeps its address labels when config/symbols names them.
 $(GAME_INTEGRATED_BOOTSTRAP_SYMBOLS): $(GAME_INTEGRATED_ASM_SRCS) $(GAME_INTEGRATED_C_SRCS) config/symbols/game-us.txt scripts/create_bootstrap_symbols.py
-	python3 scripts/create_bootstrap_symbols.py --output $@ --symbols config/symbols/game-us.txt asm/game_integrated/$(GAME_PROFILE) $(GAME_INTEGRATED_C_SRCS)
+	python3 scripts/create_bootstrap_symbols.py --output $@ --symbols config/symbols/game-us.txt asm/game_integrated/$(GAME_PROFILE) $(GAME_INTEGRATED_C_SRCS) $(GAME_MAINTAINED_ASM:%=src/game/%.s)
 
 $(GAME_DEFINED_GLOBALS_SCRIPT): $(GAME_DEFINED_GLOBALS) scripts/game_defined_globals.py
 	python3 scripts/game_defined_globals.py --linker-script $@
@@ -1162,6 +1163,7 @@ $(GAME_INTEGRATED_BUILD_DIR)/conker.game.us.integrated.elf: $(GAME_INTEGRATED_BU
 # assembled from src/game/<unit>.s instead of compiled from the C scaffold.
 GAME_MAINTAINED_ASM := game_128970 game_45880 game_D0F20 game_D2570 game_D3040 game_D36C0 game_D3D10 game_D4450 game_D4C20 game_D4C40 game_D4E10 game_D5030 game_D5070 game_D50C0 game_D51B0 game_D5250 game_D52A0 game_D5500 game_D5650 game_D7920 game_D7980 game_D86A0 game_D9E70 game_DAC20 game_DAC30 game_DAD60 game_DADB0 game_DAE10 game_DAE50 game_DAFA0 game_DF260
 GAME_MAINTAINED_ASM_OBJS := $(patsubst %,$(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o,$(GAME_MAINTAINED_ASM))
+$(GAME_INTEGRATED_BOOTSTRAP_SYMBOLS): $(GAME_MAINTAINED_ASM:%=src/game/%.s)
 $(GAME_MAINTAINED_ASM_OBJS): $(GAME_INTEGRATED_BUILD_DIR)/src/game/%.o: src/game/%.s include/macro.inc Makefile
 	@mkdir -p "$(@D)"
 	$(AS) $(ASFLAGS) -o $@ $<

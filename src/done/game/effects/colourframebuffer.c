@@ -31,7 +31,7 @@ void func_1515FDA0(s32 arg0) {
     u8 row;
 
     for (row = 0; row < 2; row++) {
-        ColourFramebufferEffect *effect = (ColourFramebufferEffect *)D_800DCE50[row][0x34];
+        ColourFramebufferEffect *effect = (ColourFramebufferEffect *)gEffectLists[row][0x34];
 
         D_800DD190++;
         while (effect != NULL) {
@@ -57,16 +57,16 @@ void func_1515FDA0(s32 arg0) {
     }
 }
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 ColourFramebufferEffect *func_1515FF74(void *arg0, s32 arg1, u8 arg2, s32 group) {
     ColourFramebufferEffect *effect;
 
-    effect = func_15167A68(0x34, group, arg1 + sizeof(ColourFramebufferEffect), 1, arg2, 1);
+    effect = effect_create(0x34, group, arg1 + sizeof(ColourFramebufferEffect), 1, arg2, 1);
     if (effect == 0) {
         return 0;
     }
-    func_10022EC0(&effect->payload, arg0, sizeof(effect->payload));
+    memcpy(&effect->payload, arg0, sizeof(effect->payload));
     return effect;
 }
 typedef s32 (*ColourFramebufferCallback)(void *);
@@ -76,7 +76,7 @@ void func_1515FFEC(ColourFramebufferEffect *arg0) {
     u8 finished = 0;
 
     if (p->payload.unk_00 & 1) {
-        p->payload.timer -= D_800BE9E4;
+        p->payload.timer -= gFrameTicks;
         if (p->payload.timer < 0) {
             finished = 1;
         }
@@ -90,7 +90,7 @@ void func_1515FFEC(ColourFramebufferEffect *arg0) {
         }
     }
     if (finished) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 
@@ -110,33 +110,33 @@ s32 func_151600D8(u8 *arg0) {
 
     selector = 0;
     values = (f32 *)((ColourFramebufferEffect *)arg0 + 1);
-    index = func_151422DC(selector++, "pos s", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C4);
+    index = tuning_value_get(selector++, "pos s", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C4);
     values[0] = (f32)index * 0.001f;
-    index = func_151422DC(selector++, "pos t", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C9);
+    index = tuning_value_get(selector++, "pos t", -0x7D0, 0x7D0, 0, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1C9);
     values[1] = (f32)index * 0.001f;
-    index = func_151422DC(selector++, "size s", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1CE);
+    index = tuning_value_get(selector++, "size s", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1CE);
     values[2] = (f32)index * 0.001f;
-    index = func_151422DC(selector++, "size t", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D3);
+    index = tuning_value_get(selector++, "size t", 0, 0x7D0, 0x1F4, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D3);
     values[3] = (f32)index * 0.001f;
-    *(s32 *)(values + 4) = func_151422DC(selector, "pixelation", 0, 0x10000, 0x10000, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D9);
+    *(s32 *)(values + 4) = tuning_value_get(selector, "pixelation", 0, 0x10000, 0x10000, "../Effects/ColourFrameBuffer/colourframebuffer.c", 0x1D9);
     return 1;
 }
 typedef struct {
     s32 field_0;
 } ColourFramebufferArgs;
 
-/* The one-entry texture list that func_15160274 copies and passes to func_15169260.
+/* The one-entry texture list that func_15160274 copies and passes to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const ColourFramebufferArgs D_800A6670 = { 52 };
 
-void func_15169260(ColourFramebufferArgs *, s32, s32, u8);
+void effect_send_event(ColourFramebufferArgs *, s32, s32, u8);
 
 void func_15160274(s32 arg0, u8 arg1) {
     ColourFramebufferArgs sp1C;
 
     sp1C = D_800A6670;
-    func_15169260(&sp1C, 1, arg0, arg1);
+    effect_send_event(&sp1C, 1, arg0, arg1);
 }
 
 /*

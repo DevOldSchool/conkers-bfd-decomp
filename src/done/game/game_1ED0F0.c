@@ -25,7 +25,7 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     s32 secondShift;
 
     config->streamCountBase = 3;
-    firstShift = (D_80082FA0 >= 2) ? 1 : 0;
+    firstShift = (gViewLastIndex >= 2) ? 1 : 0;
     config->streamCountRange = (s32) (4 >> firstShift);
     *spread = 494.0f;
     config->speedBase = (f32) 0.0609f;
@@ -35,7 +35,7 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     config->growthBase = 203.0f;
     config->growthRange = 414.0f;
     config->countBase = 7;
-    secondShift = ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) ? 1 : 0;
+    secondShift = ((gViewLastIndex >= 2) || (D_8008FD8C >= 8)) ? 1 : 0;
     config->countRange = (s32) (3 >> secondShift);
     config->scatterRadius = 15.0f;
     config->damping = (f32) 0.88000005f;
@@ -47,7 +47,7 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     config->alphaRange = 0x64;
     config->fadeSteps = 0xC;
     config->trackSteps = 0x14;
-    config->callbackIndex = ((D_80082FA0 >= 2) || (D_8008FD8C >= 8)) ? -1 : 0;
+    config->callbackIndex = ((gViewLastIndex >= 2) || (D_8008FD8C >= 8)) ? -1 : 0;
 }
 void func_151BFC40(ParticleSpreadConfig *, f32 *);
 void func_151C0418(Vec3f *, u8, s32);
@@ -191,7 +191,7 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
         }
     }
 }
-s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3) {
+s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3) {
     u8 i;
 
     for (i = 0; i < arg2; i++) {
@@ -237,7 +237,7 @@ void func_151C0418(Vec3f *arg0, u8 arg1, s32 group) {
     position.x = (s32)arg0->x;
     position.y = (s32)arg0->y;
     position.z = (s32)arg0->z;
-    func_151602C0(&particle, &position.x,
+    light_effect_create(&particle, &position.x,
                    (func_150ADA20(arg0) % 121U) + 0x3C,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
@@ -349,7 +349,7 @@ typedef struct {
     u8 tail76[6];
 } Game1ED0F0Spawn;
 
-void func_151C1798(struct127 *arg0, f32 *arg1);
+void func_151C1798(Actor *arg0, f32 *arg1);
 s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
 s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
@@ -360,7 +360,7 @@ void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_151B8908(ModelEffect *);
 void *func_151B8400(void *);
 void *func_151B8668(s32, u8, s32);
@@ -369,7 +369,7 @@ void *func_15102B38(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, 
 void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
 void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2);
 
-void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
+void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                    u8 arg3, u8 arg4, s32 group) {
     Game1ED0F0Trace trace;
     f32 traceDistance;
@@ -382,7 +382,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
     Vec3f targetDirection;
     s32 handle;
     Vec3f *riderPosition;
-    struct108 *mount;
+    Camera *mount;
 
     traceDistance = 0.0f;
     if (D_800BE616 != 0) {
@@ -424,7 +424,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
         }
     }
     if ((arg0->extension != NULL && arg0->extension->firstPersonView != 0) || arg1 != NULL) {
-        struct127 *source;
+        Actor *source;
         Vec3f *sourcePosition;
 
         source = (arg1 != NULL) ? arg1 : arg0;
@@ -444,7 +444,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
         direction.y *= 0.001f;
         direction.z *= 0.001f;
     }
-    if (D_800BE9F0 == LEVEL_WMP_TANK) {
+    if (gLevel == LEVEL_WMP_TANK) {
         handle = 0;
     } else {
         handle = func_151D5B6C(hasTarget ? &targetPosition : &position,
@@ -517,7 +517,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
             Vec3i lightPosition;
 
             actorState = (Game1ED0F0UpdateState *)(actor + 1);
-            func_10022EC0(actorState, &state, sizeof(state));
+            memcpy(actorState, &state, sizeof(state));
             particle.flags = 2;
             particle.updateCallback = -1;
             particle.timer = 300;
@@ -525,24 +525,24 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
             lightPosition.x = (s32)position.x;
             lightPosition.y = (s32)position.y;
             lightPosition.z = (s32)position.z;
-            actorState->light = func_151602C0(
+            actorState->light = light_effect_create(
                 &particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, group);
             actorState->positionTarget = func_151B8908(actor);
             actorState->sound = func_1000FA64((func_150ADA20() % 3U) + 0x2EE, (s16)position.x,
                                                (s16)position.y, (s16)position.z, 0x7530, 0x3E8,
                                                0x1F4, func_151C110C, (s32)actor, 0, 4, 0);
             actorState->unk88 = func_151B8400(actor);
-            if (D_80082FA0 < 2 && D_8008FD8C < 4) {
+            if (gViewLastIndex < 2 && D_8008FD8C < 4) {
                 actorState->unk8C = func_151B8668((s32)actor, arg4, group);
             } else {
                 actorState->unk8C = NULL;
             }
         } else {
             if (state.light != NULL) {
-                func_1516972C(state.light);
+                effect_destroy(state.light);
             }
             if (state.positionTarget != NULL) {
-                func_1516972C(state.positionTarget);
+                effect_destroy(state.positionTarget);
             }
         }
         if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
@@ -614,10 +614,10 @@ s32 func_151C1180(ModelEffect *arg0) {
     Vec3f delta;
 
     state = (Game1ED0F0UpdateState *)(arg0 + 1);
-    if (state->lifetime < D_800BE9A4) {
+    if (state->lifetime < gFrameTimeStep) {
         scale = state->speed * state->lifetime;
     } else {
-        scale = state->speed * D_800BE9A4;
+        scale = state->speed * gFrameTimeStep;
     }
     delta.x = state->trace.normal.x * scale;
     delta.y = state->trace.normal.y * scale;
@@ -647,19 +647,19 @@ s32 func_151C1180(ModelEffect *arg0) {
             return 0;
         }
     }
-    arg0->position.x += arg0->velocity.x * D_800BE9A4;
-    arg0->position.y += arg0->velocity.y * D_800BE9A4;
-    arg0->position.z += arg0->velocity.z * D_800BE9A4;
+    arg0->position.x += arg0->velocity.x * gFrameTimeStep;
+    arg0->position.y += arg0->velocity.y * gFrameTimeStep;
+    arg0->position.z += arg0->velocity.z * gFrameTimeStep;
     if (state->flags & 1) {
         scale = state->timer;
         if (scale > 0.0f) {
-            state->timer = scale - D_800BE9A4;
+            state->timer = scale - gFrameTimeStep;
             if (state->timer <= 0.0f) {
                 func_151ABE40(&state->effectPosition, &state->effectData, 2, arg0->unk_0C, arg0->link.group);
             }
         }
     }
-    state->lifetime -= D_800BE9A4;
+    state->lifetime -= gFrameTimeStep;
     if (state->lifetime <= 0.0f) {
         if (state->trace.field59 == 1) {
             func_15055A2C(0, state->trace.position.x, state->trace.position.y, state->trace.position.z, 0);
@@ -690,10 +690,10 @@ void func_151C1570(ModelEffect *owner) {
     Game1ED0F0Sub170 *sub = (Game1ED0F0Sub170 *)(owner + 1);
 
     if (sub->unk80 != NULL) {
-        func_1516972C(sub->unk80);
+        effect_destroy(sub->unk80);
     }
     if (sub->unk84 != NULL) {
-        func_1516972C(sub->unk84);
+        effect_destroy(sub->unk84);
     }
     if (sub->unk88 != NULL) {
         s32 *p = &sub->unk88->unk110;
@@ -701,7 +701,7 @@ void func_151C1570(ModelEffect *owner) {
         *p = 0;
     }
     if (sub->unk8C != NULL) {
-        func_1516972C(sub->unk8C);
+        effect_destroy(sub->unk8C);
     }
     sound_stop_dynamic(func_151C110C, (s32)owner, 0);
 }
@@ -744,7 +744,7 @@ void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 
 void func_15143134(const f32 *, f32 *, s32); /* extern */
 
-void func_151C1798(struct127 *arg0, f32 *arg1) {
+void func_151C1798(Actor *arg0, f32 *arg1) {
     s32 index;
     u8 type;
 
@@ -788,19 +788,19 @@ void func_151C1860(Vec3f *arg0, u8 arg1, s32 group) {
     position.x = (s32)arg0->x;
     position.y = (s32)arg0->y;
     position.z = (s32)arg0->z;
-    func_151602C0(&particle, &position.x,
+    light_effect_create(&particle, &position.x,
                    (func_150ADA20(arg0) % 11U) + 5,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
-s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3);
+s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3);
 
-void func_151C1940(struct127 *arg0, struct127 *arg1, s32 *arg2) {
+void func_151C1940(Actor *arg0, Actor *arg1, s32 *arg2) {
     func_151C02E4(arg0, arg1, *arg2, (void **)&arg2[1]);
 }
 
 void func_151C1D5C(void *, Vec3f *, Vec3f *, Game1ED0F0Trace *, f32, s32, s32, s32,
                    s8, s32, Vec3f *, f32 *, Game1ED0F0TraceHit *, s32);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10) {
@@ -824,7 +824,7 @@ s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, 
             arg0->normal.x = arg0->position.x - arg1->x;
             arg0->normal.y = arg0->position.y - arg1->y;
             arg0->normal.z = arg0->position.z - arg1->z;
-            if (func_15145128(&arg0->normal.x, &arg0->normal.x, &arg0->distance, NULL) == 0) {
+            if (vector_normalize(&arg0->normal.x, &arg0->normal.x, &arg0->distance, NULL) == 0) {
                 return 0;
             }
         }
@@ -916,7 +916,7 @@ typedef struct {
 
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_151C1FB8(struct127 *arg0) {
+void func_151C1FB8(Actor *arg0) {
     Game1ED0F0EventPacket packet;
 
     if (arg0->camera != 0) {

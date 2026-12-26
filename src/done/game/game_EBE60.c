@@ -9,7 +9,7 @@
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
-s32 func_150BE9B0(f32 *arg0, struct127 *arg1, Game71820Hit *arg2, u8 arg3) {
+s32 func_150BE9B0(f32 *arg0, Actor *arg1, Game71820Hit *arg2, u8 arg3) {
     f32 position[3];
     s32 var_a1;
 
@@ -44,10 +44,10 @@ s32 func_150BEAA8(s32 arg0, s32 arg1) {
     }
     return -1;
 }
-s32 func_150BE9B0(f32 *, struct127 *, Game71820Hit *, u8);
+s32 func_150BE9B0(f32 *, Actor *, Game71820Hit *, u8);
 void func_15141F78(u8, void *, f32, s32, f32 *, u8);
 
-void func_150BEACC(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150BEACC(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     Game71820Hit hit;
 

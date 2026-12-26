@@ -58,11 +58,11 @@ f32 func_15086BD0(s32 arg0, s32 arg1) {
 void func_15086C68(void) {
 
 }
-struct178 *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+Zone *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 // Returns func_150A3194's result: v0 stays live after the jal at 0x15086CA4 and
 // func_15086098 tests it at 0x1508611C and passes it on at 0x15086120.
-struct178 *func_15086C70(s32 arg0) {
+Zone *func_15086C70(s32 arg0) {
     s32 z;
 
     z = D_800D2350[arg0].pos[2];
@@ -167,7 +167,7 @@ f32 func_15086D94(f32 x, f32 arg1, f32 z, f32 dx, f32 dz) {
 s32 func_15086D48(s32);
 u8 func_150888A8(u8, u8, s8);
 void func_15088824(RaceEntry *);
-s32 func_10003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 
 void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     PathNode *current;
@@ -224,7 +224,7 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     D_800D2398 = arg1;
     arg1 += arg2;
     D_800D2394 = 0;
-    D_800872A0 = (RaceEntry *)func_10003C40(arg1 * sizeof(RaceEntry), 1, 0, 0);
+    D_800872A0 = (RaceEntry *)memory_alloc(arg1 * sizeof(RaceEntry), 1, 0, 0);
     index = 0;
     if (arg1 > 0) {
         do {
@@ -257,12 +257,12 @@ typedef struct GameB4080TeamState {
     u8 unk_1AF;
 } GameB4080TeamState;
 
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 s32 func_15088A08(RaceEntry *, f32);
 void func_15088F30(RaceEntry *, f32 *, f32 *, f32 *);
 f32 func_150497E0(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
-s32 func_1508802C(RaceEntry *, struct127 *, s32);
+s32 func_1508802C(RaceEntry *, Actor *, s32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
@@ -286,7 +286,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
     f32 ys[4];
     f32 zs[4];
     RaceEntry *entry;
-    struct127 *actor;
+    Actor *actor;
     s8 iterations;
     s8 moved;
     RaceEntry copy;
@@ -306,7 +306,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
     entries = D_800872A0;
     if (entries != NULL) {
         entry = &entries[arg0];
-        actor = &D_800CC2D0[entry->actor];
+        actor = &gActors[entry->actor];
         actorX = actor->x_position;
         actorZ = actor->z_position;
         D_800D2390 = 0;
@@ -373,14 +373,14 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         } while (again != 0);
         func_15042D78(0x80);
         entry->frames = entry->nextFrames;
-        entry->nextFrames = D_800BE9E4;
+        entry->nextFrames = gFrameTicks;
         // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): magnitude holds the absolute
         // distance in the loop, then the travelled distance here. 0x15087700 sub.s writes $f12, the register of the
         // loop value; a separate local grows the frame (548), or scores 10 with scores[] one entry shorter.
         magnitude = (actor->old_x_position * dx + dz * actor->old_z_position + plane) - distance;
         entry->speed = magnitude * 4.0f / entry->frames;
         if (entry->state != 0) {
-            func_10023A10(entry, &copy, sizeof(copy));
+            bcopy(entry, &copy, sizeof(copy));
             func_15088A08(&copy, 2.0f * arg2);
             func_15088F30(&copy, xs, ys, zs);
             D_800D239C = func_150497E0(xs, 0, copy.phase);
@@ -398,7 +398,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                 D_800D2104[actor->spawnIndex][1].x = D_800D239C;
                 D_800D2104[actor->spawnIndex][1].y = D_800D23A0;
                 D_800D2104[actor->spawnIndex][1].z = D_800D23A4;
-                actor->unk44 = arg1;
+                actor->stickSpeed = arg1;
                 if (D_800D2390 == 1) {
                     actor->y_velocity = 75.0f;
                 } else if (D_800D2390 == 2) {
@@ -434,7 +434,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         entry->unk_48 = arg1;
         D_800D23A9 = 1;
         if (entry->state == 0 && entry->unk_48 > 0 && !(D_800D18A0 & (1 << entry->actor))) {
-            entry->elapsed += D_800BE9E4;
+            entry->elapsed += gFrameTicks;
         }
         if (entry->state >= 2 && actor->extension->computerControlled == 0) {
             func_1508802C(entry, actor, 0xD);
@@ -480,13 +480,13 @@ void func_150896EC(RaceEntry *, void *, s32);
 void func_15087CC0(void) {
     s32 var_s0;
     RaceEntry *temp_a0;
-    struct127 *temp_a1;
+    Actor *temp_a1;
 
     D_800D23A9 = 0;
     if (D_800872A0 != NULL) {
         for (var_s0 = 0; var_s0 < D_800D2398; var_s0++) {
             temp_a0 = &D_800872A0[var_s0];
-            temp_a1 = D_800CC2D0;
+            temp_a1 = gActors;
             temp_a1 += temp_a0->actor;
             if (temp_a1->camera != NULL) {
                 if (temp_a0->state >= 2) {
@@ -521,7 +521,7 @@ void func_15087DCC(s32 arg0, s32 group) {
 /* Call context: func_1505A630: unique active project prototype */
 u16 func_1505A630(f32, f32, s32);
 
-void func_15087E54(s32 arg0, struct127 *arg1) {
+void func_15087E54(s32 arg0, Actor *arg1) {
     s32 angle;
     u16 temp_t7;
     u16 temp_t9;
@@ -543,7 +543,7 @@ void func_15087E54(s32 arg0, struct127 *arg1) {
 }
 /* Call context: func_1505A630: unique active declaration in the allowed source */
 
-void func_15087EF0(s32 arg0, struct127 *arg1) {
+void func_15087EF0(s32 arg0, Actor *arg1) {
     union { RaceEntry *entry; s32 angle; } value;
     s32 temp_v0;
 
@@ -586,21 +586,21 @@ void func_15087FEC(s32 arg0, s32 arg1) {
 }
 s32 func_1507BB28(s32, s32);
 
-s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 scriptKey) {
-    struct126 *object;
+s32 func_1508802C(RaceEntry *arg0, Actor *arg1, s32 scriptKey) {
+    ActorExtension *object;
 
     object = arg1->extension;
     if (object->deathStage != 0) {
         return 1;
     }
-    if (D_800D18A0 & (1 << (arg1 - D_800CC2D0))) {
+    if (D_800D18A0 & (1 << (arg1 - gActors))) {
         return 1;
     }
     object->computerControlled = 1;
     arg1->interaction_state = 0xC;
     arg1->scriptKey = scriptKey;
     D_800D154C = arg1;
-    D_800C3E78 = arg0->actor;
+    gDebugActorIndex = arg0->actor;
     arg1->scriptCommand = (struct216 *)func_1507BB28(0, scriptKey);
     arg1->unk21C = 0;
     arg1->immune = 0xFF;
@@ -610,7 +610,7 @@ s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 scriptKey) {
 
 s32 func_150880F8(s32 arg0, s32 scriptKey) {
     RaceEntry *entry;
-    struct127 *actor;
+    Actor *actor;
     s32 result;
     s8 state;
 
@@ -620,7 +620,7 @@ s32 func_150880F8(s32 arg0, s32 scriptKey) {
     }
     entry = &D_800872A0[arg0];
     state = entry->state;
-    actor = &D_800CC2D0[entry->actor];
+    actor = &gActors[entry->actor];
     if (state == 0) {
         result = func_1508802C(entry, actor, scriptKey);
     } else if (state == 1) {
@@ -708,7 +708,7 @@ s32 func_150882E4(s32 arg0, s32 arg1) {
 
 void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     RaceEntry *entry;
-    struct127 *winner;
+    Actor *winner;
     f32 best;
     f32 baseline;
     f32 dz;
@@ -731,12 +731,12 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
         sign = 1.0f;
     }
     // RULE-EXCEPTION: reuse, arg0 holds the own actor's address after the entry index is consumed (0x1508844C addu $a0,$t4,$t8 builds it in arg0's register); a separate actor pointer scores 20, reusing arg1 190, i 145
-    arg0 = (s32)((u8 *)D_800CC2D0 + entry->actor * 0x32C);
+    arg0 = (s32)((u8 *)gActors + entry->actor * 0x32C);
     group = entry->group;
-    self = ((struct127 *)arg0)->unk124 - 1;
+    self = ((Actor *)arg0)->owner - 1;
     // RULE-EXCEPTION: reuse, x and z hold the own actor's position here and each candidate's in the loop (0x15088450/0x150884C8 lwc1 $fv1 and 0x15088454/0x150884CC lwc1 $fa0 share registers); separate candidate locals change the frame to 0x28 and score 2373
-    x = ((struct127 *)arg0)->x_position;
-    z = ((struct127 *)arg0)->z_position;
+    x = ((Actor *)arg0)->x_position;
+    z = ((Actor *)arg0)->z_position;
     dx = entry->directionX * sign;
     dz = entry->directionZ * sign;
     baseline = -(dx * x + dz * z);
@@ -746,14 +746,14 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
         // RULE-EXCEPTION: reuse, entry moves from the caller's entry to each candidate (0x15088498 addu $v1,$t2,$t7 rebuilds it in the prologue entry's register); a separate candidate pointer scores 200
         entry = &D_800872A0[i];
         if (self != entry->actor && (group == 0 || group == entry->group)) {
-            x = ((struct127 *)((u8 *)D_800CC2D0 + entry->actor * 0x32C))->x_position;
-            z = ((struct127 *)((u8 *)D_800CC2D0 + entry->actor * 0x32C))->z_position;
+            x = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->x_position;
+            z = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->z_position;
             distance = dx * x + dz * z + baseline;
             if (distance > 0.0f && distance < best) {
                 best = distance;
                 *arg2 = entry->trackSide;
                 *arg3 = entry->group;
-                winner = (struct127 *)((u8 *)D_800CC2D0 + entry->actor * 0x32C);
+                winner = (Actor *)((u8 *)gActors + entry->actor * 0x32C);
             }
         }
     }
@@ -764,7 +764,7 @@ s32 func_1508855C(s32 arg0) {
     s32 index;
     s32 i;
 
-    index = (arg0 - (s32)D_800CC2D0) / 0x32C;
+    index = (arg0 - (s32)gActors) / 0x32C;
     if (D_800872A0 == NULL) {
         return -1;
     }
@@ -778,7 +778,7 @@ s32 func_1508855C(s32 arg0) {
     }
     return -1;
 }
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 
 void func_150885EC(s32 arg0, s32 arg1) {
     s32 actor;
@@ -787,7 +787,7 @@ void func_150885EC(s32 arg0, s32 arg1) {
     if (D_800872A0 != NULL) {
         actor = D_800872A0[arg1].actor;
         sp20 = D_800872A0[arg1].state;
-        func_10023A10(&D_800872A0[arg0], &D_800872A0[arg1], sizeof(RaceEntry));
+        bcopy(&D_800872A0[arg0], &D_800872A0[arg1], sizeof(RaceEntry));
         D_800872A0[arg1].actor = actor;
         D_800872A0[arg1].state = sp20;
     }
@@ -812,7 +812,7 @@ s32 func_1508868C(u8 *arg0) {
                 func_15088824(&D_800872A0[var_v1]);
                 D_800872A0[var_v1].state = 1;
                 D_800872A0[var_v1].actor =
-                    (s8)(((s32)arg0 - (s32)D_800CC2D0) / 812);
+                    (s8)(((s32)arg0 - (s32)gActors) / 812);
                 return var_v1;
             }
             var_v1++;
@@ -1008,7 +1008,7 @@ f32 func_150497E0(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
 f32 func_15144BC8(f32);
 
-void func_15088D58(struct127 *arg0) {
+void func_15088D58(Actor *arg0) {
     RaceEntry *entry;
     f32 angle;
     f32 x_derivative;
@@ -1300,7 +1300,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
         camera_push_command(((GameB4080RailActor *)arg1)->field_318, 5, (void *)model[0x23D]);
         arg0->cameraActive = 1;
     }
-    arg0->cameraPhase += 0.017f * D_800BE9E4;
+    arg0->cameraPhase += 0.017f * gFrameTicks;
     if (arg0->cameraPhase >= 1.0f) {
         if (arg0->cameraNodes[2] == 0xFF) {
             arg0->cameraPhase = 1.0f;
@@ -1427,8 +1427,8 @@ s32 func_15089F9C(s32 arg0) {
     f32 best;
     f32 distance;
     f32 value;
-    struct127 *other;
-    struct127 *actor;
+    Actor *other;
+    Actor *actor;
     f32 dx;
     f32 dz;
 
@@ -1448,9 +1448,9 @@ s32 func_15089F9C(s32 arg0) {
         bit = 1 << index;
         if (cursor[index] != 3 && (mask & bit) &&
             (D_800D23B0->sightMasks[arg0] & (bit << 16))) {
-            other = &D_800CC2D0[index];
+            other = &gActors[index];
             if (other != NULL) {
-                actor = &D_800CC2D0[arg0];
+                actor = &gActors[arg0];
                 dx = actor->x_position - other->x_position;
                 dz = actor->z_position - other->z_position;
                 distance = sqrtf(dx * dx + dz * dz);
@@ -1472,7 +1472,7 @@ s32 func_15089F9C(s32 arg0) {
     }
     return result;
 }
-s32 func_150859AC(s16, s16);
+s32 player_get_stat(s16, s16);
 
 s32 func_1508A1BC(void) {
     s32 i;
@@ -1495,8 +1495,8 @@ s32 func_1508A1BC(void) {
     s32 *links;
     s32 *costs;
     f32 dx;
-    struct127 *other;
-    struct127 *me;
+    Actor *other;
+    Actor *me;
 
     cursor = D_800D23B0->unk_E64;
     mask = D_800D23B0->unk_14;
@@ -1524,10 +1524,10 @@ s32 func_1508A1BC(void) {
     best = 32000;
     mine = cursor[idx];
     flags = D_800D23B0->sightMasks[idx];
-    me = &D_800CC2D0[idx];
+    me = &gActors[idx];
     for (i = 0; i < count; i++) {
         if (active[i] > 0 && mine != cursor[i]) {
-            other = &D_800CC2D0[i];
+            other = &gActors[i];
             // RULE-EXCEPTION: always-true test on &array[i], asm 1508A344 beqz $v1 tests the element address
             if (other != NULL) {
                 dx = me->x_position - other->x_position;
@@ -1559,7 +1559,7 @@ s32 func_1508A1BC(void) {
                     if (i >= D_8008FD90) {
                         dist *= 2;
                     }
-                    dist = dist / (func_150859AC(i, 6) + 2);
+                    dist = dist / (player_get_stat(i, 6) + 2);
                 }
             }
             if (i < D_8008FD90 && dist != -1) {
@@ -1603,7 +1603,7 @@ f32 func_150ADA68(void);
 s32 func_1508A6FC(void) {
     s32 i;
     s32 bit;
-    struct127 *actor;
+    Actor *actor;
     s32 team;
     s32 added;
     s32 node;
@@ -1663,7 +1663,7 @@ s32 func_1508A6FC(void) {
             seenMask |= bit;
         }
         if ((activeMask & bit) || added) {
-            actor = &D_800CC2D0[i];
+            actor = &gActors[i];
             team = teams[i];
             if (team != 0 && D_800D23B0->tableId == 0xB9) {
                 actor->zoneSetId = 1;
@@ -1671,17 +1671,17 @@ s32 func_1508A6FC(void) {
             previous = timers29C[i];
             // RULE-EXCEPTION: compiler-deleted, dead store; without a non-constant def uopt hoists `trigger = 0` to the targets-block head, trigger lives across calls in $s5 instead of $a2 (ref 1508AD14 or $a2,$zero,$zero) (score 415); other dead non-constant stores also score 0
             trigger = previous;
-            timers21C[i] += D_800BE9E4;
-            timers29C[i] += D_800BE9E4;
-            timers25C[i] -= D_800BE9E4;
+            timers21C[i] += gFrameTicks;
+            timers29C[i] += gFrameTicks;
+            timers25C[i] -= gFrameTicks;
             if (timers25C[i] <= 0) {
                 timers25C[i] = 0;
             }
-            timers41C[i] -= D_800BE9E4;
+            timers41C[i] -= gFrameTicks;
             if (timers41C[i] <= 0) {
                 timers41C[i] = 0;
             }
-            timers1574[i] -= D_800BE9E4;
+            timers1574[i] -= gFrameTicks;
             if (timers1574[i] < 0) {
                 timers1574[i] = 0;
             }
@@ -1694,7 +1694,7 @@ s32 func_1508A6FC(void) {
             if (D_800D23B0->grenadeCounts != NULL) {
                 D_800D23B0->grenadeCounts[i] = actor->extension->grenade_count;
             }
-            links[i] = func_150859AC(i, 4);
+            links[i] = player_get_stat(i, 4);
             zones[i] = func_15085DA8(actor->y_position);
             if (links[i] == 0 || added != 0 || actor->snapUpdates != 0) {
                 if (flags35C[i] == 0) {
@@ -1747,9 +1747,9 @@ s32 func_1508A6FC(void) {
                     D_800D23B0->aimY[i] = actor->y_position + 40.0f;
                     D_800D23B0->aimZ[i] = func_150ADA68() * 50.0f + actor->z_position;
                     if (targets[i] - 2 >= 2) {
-                        struct127 *other;
+                        Actor *other;
 
-                        other = &D_800CC2D0[targets[i] - 2];
+                        other = &gActors[targets[i] - 2];
                         D_800D23B0->aimX[i] += (other->x_position - actor->x_position) * 0.5f;
                         D_800D23B0->aimZ[i] += (other->z_position - actor->z_position) * 0.5f;
                     }
@@ -1808,8 +1808,8 @@ s32 func_1508A6FC(void) {
         }
     }
     D_800D23B0->seenInactiveMask = seenMask;
-    if (D_800BE9E4 != 0) {
-        D_800D23B0->frameTime = D_800BE9E4;
+    if (gFrameTicks != 0) {
+        D_800D23B0->frameTime = gFrameTicks;
     } else {
         D_800D23B0->frameTime = 1.0f;
     }
@@ -1820,8 +1820,8 @@ s32 func_1508A6FC(void) {
     if (D_800D23B0->tableId == 0xB9) {
         half = (s32)(D_800BE628->right - D_800BE628->left) >> 1;
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-        for (index = 0; index <= D_80082FA0; index++) {
-            struct127 *entry = &D_800CC2D0[index];
+        for (index = 0; index <= gViewLastIndex; index++) {
+            Actor *entry = &gActors[index];
 
             if (entry->team == 0) {
                 func_15042D94((s32)(D_800BE628[index].left + half), (s32)(D_800BE628[index].top + 6.0f), 1, (u8 *)"%d",
@@ -1898,7 +1898,7 @@ void func_1508B2A8(u8 arg0, GameB4080FloodState *state) {
     }
 }
 s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group);
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 
 void func_1508B3F8(void) {
     s32 i;
@@ -1910,7 +1910,7 @@ void func_1508B3F8(void) {
     s32 node;
     s32 *nodes;
     PathNode *point;
-    struct127 *actor;
+    Actor *actor;
     f32 best;
     f32 x;
     f32 y;
@@ -1936,7 +1936,7 @@ void func_1508B3F8(void) {
         y = entries[i].y;
         z = entries[i].z;
         for (actorIndex = D_8008FD90; actorIndex < D_8008FD8C; actorIndex++) {
-            actor = &D_800CC2D0[actorIndex];
+            actor = &gActors[actorIndex];
             dy = actor->y_position - y;
             if (dy < 200.0f && dy > -100.0f) {
                 dx = actor->x_position - x;
@@ -1953,7 +1953,7 @@ void func_1508B3F8(void) {
                             search.x = x;
                             search.z = z;
                             search.count = 0;
-                            func_100226F0(search.visited, 0x20);
+                            bzero(search.visited, 0x20);
                             func_1508B2A8(node, &search);
                         }
                     }
@@ -2058,11 +2058,11 @@ s32 func_1508B9BC(void) {
     if (winner != -1) {
         f32 dx;
         f32 dz;
-        struct127 *actor;
-        struct127 *other;
+        Actor *actor;
+        Actor *other;
 
-        actor = &D_800CC2D0[current];
-        other = &D_800CC2D0[winner];
+        actor = &gActors[current];
+        other = &gActors[winner];
         dx = actor->x_position - other->x_position;
         dz = actor->z_position - other->z_position;
         distance = sqrtf(dx * dx + dz * dz);
@@ -2239,7 +2239,7 @@ typedef struct GameB4080SightActor {
     GameB4080SightInner *inner;
 } GameB4080SightActor;
 
-void *func_1505EEF4(s32);
+void *actor_find_by_spawn_index(s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_15086D94(f32, f32, f32, f32, f32);
@@ -2266,8 +2266,8 @@ void func_1508C1A4(s32 arg0, s32 arg1) {
 
     seen = 0;
     blocked = 0;
-    from = func_1505EEF4(arg0 & 0xFFFF0FFF);
-    to = func_1505EEF4(arg1 & 0xFFFF0FFF);
+    from = actor_find_by_spawn_index(arg0 & 0xFFFF0FFF);
+    to = actor_find_by_spawn_index(arg1 & 0xFFFF0FFF);
     if (from != NULL && to != NULL) {
         x0 = from->x;
         z0 = from->z;
@@ -2349,17 +2349,17 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
     ids = D_800D23B0->unk_E64;
     if (arg1 != 0) {
         for (i = 0; i < D_8008FD90; i++) {
-            ox = D_800CC2D0[i].x_position;
+            ox = gActors[i].x_position;
             // The reference copies the 0x14 load for both (0x1508C664/0x1508C668 mov.s).
-            oz = D_800CC2D0[i].x_position;
+            oz = gActors[i].x_position;
             for (j = 0; j < 3; j++) {
                 best[j] = -1;
                 dist[j] = 900000000.0f;
             }
             for (j = D_8008FD90; j < D_8008FD8C; j++) {
                 if (ids[i] != ids[j] && !(D_800D23B0->sightMasks[i] & (0x10001 << j))) {
-                    dx = ox - D_800CC2D0[i].x_position;
-                    dz = oz - D_800CC2D0[i].z_position;
+                    dx = ox - gActors[i].x_position;
+                    dz = oz - gActors[i].z_position;
                     if (i == D_800D23B0->targetActors[j]) {
                         dx *= 0.5f;
                         dz *= 0.5f;
@@ -2387,7 +2387,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
         }
     }
     while (arg1 != 0) {
-        team = D_800CC2D0[a].team;
+        team = gActors[a].team;
         count = 0;
         do {
             b++;
@@ -2396,7 +2396,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
                 if (a >= D_8008FD8C - 1) {
                     a = 0;
                 }
-                team = D_800CC2D0[a].team;
+                team = gActors[a].team;
                 b = a + 1;
             }
             D_800D23B0->sightMasks[a] &= ~(0x10001 << b);
@@ -2404,7 +2404,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
             bits = (1 << a) | (1 << b);
             count++;
         } while (count < 64 && ((D_800D18A0 & bits) ||
-                                team == D_800CC2D0[b].team));
+                                team == gActors[b].team));
         func_1508C1A4(a, b);
         arg1--;
     }
@@ -2417,8 +2417,8 @@ s32 func_1508C9CC(void) {
     s8 current;
     s32 found;
     s32 scanned;
-    struct127 *actor;
-    struct126 *object;
+    Actor *actor;
+    ActorExtension *object;
 
     scanned = 0;
     found = -1;
@@ -2428,7 +2428,7 @@ s32 func_1508C9CC(void) {
         if (current >= D_8008FD8C) {
             current = 0;
         }
-        actor = &D_800CC2D0[current];
+        actor = &gActors[current];
         if (actor->interaction_state != 0) {
             object = actor->extension;
             if (object != 0 && object->computerControlled != 0 &&
@@ -2487,7 +2487,7 @@ typedef struct GameB4080CameraTarget {
 
 f32 func_15047D60(f32);
 void func_15048758(f32 *);
-void func_150DA5EC(struct127 *, f32);
+void func_150DA5EC(Actor *, f32);
 f32 func_15144BC8(f32);
 
 s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -2516,12 +2516,12 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 kind;
     s32 hasVehicle;
     s32 turned;
-    struct108 *vehicle;
-    struct127 *actor;
+    Camera *vehicle;
+    Actor *actor;
 
     headAim = 1;
     turned = 0;
-    actor = &D_800CC2D0[arg0];
+    actor = &gActors[arg0];
     aspect = D_800BE628->scale_y / D_800BE628->scale_x;
     if (arg1 != -1) {
         vehicle = actor->camera;
@@ -2534,7 +2534,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         if (kind == 9 || kind == 0x38 || kind == 0x15) {
             hasVehicle = 0;
         }
-        target = func_1505EEF4(arg1 & 0xFFFF0FFF);
+        target = actor_find_by_spawn_index(arg1 & 0xFFFF0FFF);
         if (target == NULL) {
             return 1;
         }
@@ -2599,7 +2599,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             dx = target->nodeX + dx - D_800D23B0->aimX[arg0];
             dz = target->nodeZ + dz - D_800D23B0->aimZ[arg0];
         }
-        speed = D_800D23B0->aimRate[arg0] * D_800BE9E4;
+        speed = D_800D23B0->aimRate[arg0] * gFrameTicks;
         if (kind == 3) {
             speed = 1.0f;
             arg5 = 0;
@@ -2797,23 +2797,23 @@ s32 func_1508D850(s32 arg0) {
     s32 *targets;
     s32 *timers;
     s32 index;
-    struct127 *other;
+    Actor *other;
     f32 dx;
     f32 dz;
     f32 dist;
     s32 range;
     s16 limit;
-    struct127 *self;
+    Actor *self;
 
     targets = D_800D23B0->targetActors;
     timers = D_800D23B0->fireTimers;
-    self = &D_800CC2D0[arg0];
+    self = &gActors[arg0];
     ((GameB4080TargetState *)self->extension)->target129 = targets[arg0];
     index = targets[arg0];
     if (index < 0) {
         return 0;
     }
-    other = &D_800CC2D0[index];
+    other = &gActors[index];
     dx = other->x_position - self->x_position;
     dz = other->z_position - self->z_position;
     dist = sqrtf(dx * dx + dz * dz);
@@ -2861,7 +2861,7 @@ s32 func_1508DA1C(void) {
     }
 }
 s32 func_1508DAEC(s32 arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     s32 current;
     s32 value;
 
@@ -2877,7 +2877,7 @@ s32 func_1508DAEC(s32 arg0, s32 arg1) {
         if (!(D_800D23B0->itemFlags[current] & 2)) {
             D_800D23B0->itemOwners[current] = -1;
             D_800D23B0->itemPlaces[current] = -1;
-            actor = &D_800CC2D0[arg0];
+            actor = &gActors[arg0];
             value = D_800D23B0->itemReturnTime;
             if (arg1 == 1) {
                 D_800D23B0->dropTimers[current] = 300;
@@ -2918,15 +2918,15 @@ typedef struct GameB4080Marker {
     s32 owner;
 } GameB4080Marker;
 
-void func_1502EA0C(struct127 *, s32, s32, s32, s32, s32);
-void func_1502EA50(struct127 *);
+void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
+void func_1502EA50(Actor *);
 void func_15030158(ActorAttachment *, s32);
-s32 func_15033E28(struct127 *, ActorAttachment **);
-void func_15060F28(struct127 *, s32);
+s32 func_15033E28(Actor *, ActorAttachment **);
+void func_15060F28(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
-s32 func_15083568(struct127 *, s32, f32, s32);
+s32 func_15083568(Actor *, s32, f32, s32);
 s32 func_1508E780(s32);
-void func_151027E8(struct127 *);
+void func_151027E8(Actor *);
 
 /* Per-frame multiplayer update: refreshes each player's carried-item effects, then
  * the item markers' delay, respawn and pickup timers. */
@@ -2961,8 +2961,8 @@ s32 func_1508DC24(void) {
     s32 *posY;
     s32 *posZ;
     ActorAttachment *list[10];
-    struct127 *actor;
-    struct127 *other;
+    Actor *actor;
+    Actor *other;
     s32 k;
     s32 n;
     static s8 D_80087340 = 0;
@@ -2981,7 +2981,7 @@ s32 func_1508DC24(void) {
     posY = D_800D23B0->dropY;
     posZ = D_800D23B0->dropZ;
     for (i = 0; i < D_800D23B0->unk_10; i++) {
-        actor = &D_800CC2D0[i];
+        actor = &gActors[i];
         if (D_800D23B0->tableId == 0xB9 && actor->team != 0) {
             continue;
         }
@@ -3092,7 +3092,7 @@ s32 func_1508DC24(void) {
             }
             if (sound != 0x55) {
                 for (k = D_800D23B0->unk_10; k < 25; k++) {
-                    other = &D_800CC2D0[k];
+                    other = &gActors[k];
                     // RULE-EXCEPTION: interchangeable, split skips keep found in $s5 and actor in $s6; one && condition scores 415 (other splits also score 0)
                     if (other->interaction_state == 0) {
                         continue;
@@ -3115,19 +3115,19 @@ s32 func_1508DC24(void) {
         D_80087340 = 0;
     }
     for (i = 0; i < D_800D23B0->itemCount; i++) {
-        marker = func_151149AC(markers[i]);
+        marker = placed_object_find_by_id(markers[i]);
         if (marker == NULL) {
             continue;
         }
         if (delays[i] != 0) {
-            delays[i] -= D_800BE9E4;
+            delays[i] -= gFrameTicks;
             if (delays[i] <= 0) {
                 timers[i] = 4;
                 delays[i] = 0;
             }
         }
         if (timers[i] > 0) {
-            timers[i] -= D_800BE9E4;
+            timers[i] -= gFrameTicks;
             if (timers[i] <= 0) {
                 timers[i] = 0;
                 marker->field6E = 0;
@@ -3167,9 +3167,9 @@ s32 func_1508DC24(void) {
             if (target != -1) {
                 marker->owner = 0;
                 if (items[i] == 0x8AE) {
-                    D_800CC2D0[target].extension->grenade_count += 3;
-                    if (D_800CC2D0[target].extension->grenade_count >= 7) {
-                        D_800CC2D0[target].extension->grenade_count = 6;
+                    gActors[target].extension->grenade_count += 3;
+                    if (gActors[target].extension->grenade_count >= 7) {
+                        gActors[target].extension->grenade_count = 6;
                     }
                     timers[i] = D_800D23B0->itemReturnTime;
                 } else {
@@ -3186,7 +3186,7 @@ s32 func_1508DC24(void) {
                     D_800D23B0->unk_5C[target] = 1;
                 }
                 if (D_800D23B0->tableId == 0xB9) {
-                    ((GameB4080PlayerState *)D_800CC2D0[target].extension)->field12C = 600;
+                    ((GameB4080PlayerState *)gActors[target].extension)->field12C = 600;
                 }
                 if (D_800D23B0->tableId == 0xB8) {
                     u8 current;
@@ -3194,14 +3194,14 @@ s32 func_1508DC24(void) {
                     // RULE-EXCEPTION: once-used copy, current takes $a0 for lbu $a0,0x128($v0) at 0x1508E628; the direct field compare scores 60
                     // RULE-EXCEPTION: frame, item owns the untouched home at 0xF4($sp); reading items[i] directly swaps the compare operands (score 20; 178 without the local)
                     item = items[i];
-                    current = D_800CC2D0[target].extension->unk128;
+                    current = gActors[target].extension->unk128;
                     if (item == current) {
                         if (item == 1) {
-                            ((GameB4080PlayerState *)D_800CC2D0[target].extension)->field12C = 600;
+                            ((GameB4080PlayerState *)gActors[target].extension)->field12C = 600;
                         } else if (item == 0x80) {
-                            ((GameB4080PlayerState *)D_800CC2D0[target].extension)->field12C = 1800;
+                            ((GameB4080PlayerState *)gActors[target].extension)->field12C = 1800;
                         } else if (item == 0x10) {
-                            ((GameB4080PlayerState *)D_800CC2D0[target].extension)->field12C = 3;
+                            ((GameB4080PlayerState *)gActors[target].extension)->field12C = 3;
                         }
                     }
                 }
@@ -3318,7 +3318,7 @@ s32 func_1508E780(s32 arg0) {
     }
 }
 void func_15085710(s16, s16, s32);
-void func_15062800(struct127 *, struct127 *);
+void func_15062800(Actor *, Actor *);
 
 /* Resource returned by func_1509B570 for the current scene: per-slot actor links. */
 typedef struct GameB4080SlotLinks {
@@ -3328,20 +3328,20 @@ typedef struct GameB4080SlotLinks {
 } GameB4080SlotLinks;
 
 s32 func_1508E89C(s32 arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     s32 saved;
     GameB4080SlotLinks *links;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x40 that no instruction touches; without this local the frame is 0x48 not 0x50 (score 138)
-    struct127 *otherActor;
+    Actor *otherActor;
     u8 other;
 
     if (D_800D18A4[arg0] >= 0x33) {
         if (!(D_800D18A2 & (1 << arg0))) {
-            actor = &D_800CC2D0[arg0];
+            actor = &gActors[arg0];
             D_800D18A2 |= 1 << arg0;
             D_800D18A0 &= ~(1 << arg0);
             D_800D18A0 |= 1 << arg1;
-            func_15085710(arg0, 2, func_150859AC(arg1, 3));
+            func_15085710(arg0, 2, player_get_stat(arg1, 3));
             func_15085710(arg1, 2, 0);
             if (D_800D23B0->seenInactiveMask != 0) {
                 D_800D23B0->seenInactiveMask &= ~(1 << arg0);
@@ -3368,15 +3368,15 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
             }
             D_800D23B0->sightMasks[arg0] = D_800D23B0->sightMasks[arg1];
             saved = actor->extension->attackCount;
-            func_15062800(&D_800CC2D0[arg1], actor);
-            if (D_800BE9F0 == LEVEL_WMP_RAPTOR && actor->carriedActor >= 0x64) {
+            func_15062800(&gActors[arg1], actor);
+            if (gLevel == LEVEL_WMP_RAPTOR && actor->carriedActor >= 0x64) {
                 other = actor->carriedActor - 0x64;
                 links = func_1509B570(D_800D2E48);
                 if (links != NULL) {
-                    s32 index = actor - D_800CC2D0;
+                    s32 index = actor - gActors;
                     s32 slot;
 
-                    otherActor = &D_800CC2D0[other];
+                    otherActor = &gActors[other];
                     slot = otherActor->unique_id - 0x14;
 
                     links->unk_24B8[slot] = index | 0x2000;

@@ -9,16 +9,16 @@
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 
-void func_1512E4B0(struct108 *state) {
+void func_1512E4B0(Camera *state) {
     s16 angle;
-    struct127 *temp_v0;
+    Actor *temp_v0;
     s32 var_a1;
 
     var_a1 = 0;
     if (state->viewIndex == 3) {
         var_a1 = 1;
     }
-    temp_v0 = &D_800CC2D0[var_a1];
+    temp_v0 = &gActors[var_a1];
     state->lookAt.x = temp_v0->x_position;
     state->lookAt.y = temp_v0->y_position + 150.0f;
     state->lookAt.z = temp_v0->z_position;

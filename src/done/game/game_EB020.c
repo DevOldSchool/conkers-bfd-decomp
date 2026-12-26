@@ -25,7 +25,7 @@ s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
 void *func_15072208(void *, s32);
 
-void func_150BDB70(struct127 *owner) {
+void func_150BDB70(Actor *owner) {
     s32 var_a1;
     s32 sp58;
     s32 var_t0;
@@ -33,7 +33,7 @@ void func_150BDB70(struct127 *owner) {
     f32 var_fv0;
     s32 mask;
     s32 i;
-    struct127 *other;
+    Actor *other;
 
     var_a1 = 1;
     if (owner->id == 0x23) {
@@ -50,10 +50,10 @@ void func_150BDB70(struct127 *owner) {
     owner->forcedHiddenViews = 0;
     owner->unk2E4.w = owner->unk2E4.w - (owner->unk2E4.w >> 3);
     if (D_800BE616 != 0) {
-        owner->unk_66 &= 0xFFDF;
+        owner->drawFlags &= 0xFFDF;
     }
     if (owner->carriedActor != 0) {
-        struct127 *actor = &D_800CC2D0[owner->carriedActor - 100];
+        Actor *actor = &gActors[owner->carriedActor - 100];
 
         if (actor->camera != NULL) {
             owner->forcedHiddenViews = 1 << actor->camera->viewIndex;
@@ -68,7 +68,7 @@ void func_150BDB70(struct127 *owner) {
             var_fv0 *= 10.0f;
             owner->unk2E4.w = (s32) var_fv0;
             owner->unk2E8 = 1;
-            owner->unk_66 |= 0x20;
+            owner->drawFlags |= 0x20;
         }
     }
     func_15052590(owner);
@@ -85,12 +85,12 @@ void func_150BDB70(struct127 *owner) {
             if (i >= 0x19) {
                 break;
             }
-            other = &D_800CC2D0[i];
+            other = &gActors[i];
             if ((other->playerIndex != 0xFF) && (other->parentIndexPlusOne == 0)) {
                 if ((other->extension->grenadeThrowStage == 0) && (other->extension->firstPersonView == 0) && (other->carriedActor == 0)) {
-                    owner->unk124 = i;
+                    owner->owner = i;
                     func_1505327C((u8 *)owner, 44.0f, 3.2f, sp58, sp50);
-                    other->extension->unk24 = 0x258;
+                    other->extension->gunBeforeReload = 0x258;
                     ((GameEB020State *)other->extension)->unk19E = 0;
                     return;
                 }

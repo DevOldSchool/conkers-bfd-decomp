@@ -91,7 +91,7 @@ const f32 D_800A12F4[1] = { 0.1f };
 void func_150E6E34(Vec3f *arg0);
 void func_150E6ED8(Vec3f *arg0);
 void func_150E6F18(Vec3f *arg0);
-void func_150E6FAC(f32 *arg0, struct127 *arg1);
+void func_150E6FAC(f32 *arg0, Actor *arg1);
 void func_150E70CC(f32 *arg0, f32 *arg1);
 void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3);
 void func_150E71E4(Vec3f *, Vec3f *, Vec3f *, struct Game113D60Emission *);
@@ -118,7 +118,7 @@ const Game113D60Segment *D_80088A44[6] = {
     &D_800A1200, &D_800A1218, &D_800A1230, &D_800A1248, &D_800A1260, &D_800A1278,
 };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
@@ -168,9 +168,9 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 emission.duration = source->duration;
                 emission.durationRange = source->durationRange;
                 emission.color = source->color;
-                result = func_151491F4(func_150ADA68() * 70.0f + 30.0f, -1, 0xF, 1, 0xB, 0x44, 0xFF, 1);
+                result = timer_callback_object_create_without_draw_callback(func_150ADA68() * 70.0f + 30.0f, -1, 0xF, 1, 0xB, 0x44, 0xFF, 1);
                 if (result != NULL) {
-                    func_10022EC0(result + 1, &emission, 0x44);
+                    memcpy(result + 1, &emission, 0x44);
                 }
             }
         }
@@ -203,14 +203,14 @@ void func_150E6B84(Game113D60Effect *arg0) {
     s32 randomColor;
 
     emission = &arg0->emission;
-    arg0->emission.remaining += arg0->emission.rate * D_800BE9A4;
+    arg0->emission.remaining += arg0->emission.rate * gFrameTimeStep;
     if (arg0->emission.remaining > 1.0f) {
         inverse = 1.0f / emission->remaining;
         factor = 0.1f;
-        time = emission->time + D_800BE9A4;
+        time = emission->time + gFrameTimeStep;
         timeStep = time * inverse;
-        speedX = emission->speedX * D_800BE9A4;
-        speedY = emission->speedY * D_800BE9A4;
+        speedX = emission->speedX * gFrameTimeStep;
+        speedY = emission->speedY * gFrameTimeStep;
         phaseX = emission->phaseX;
         phaseY = emission->phaseY;
         phaseStepX = speedX * inverse;
@@ -258,7 +258,7 @@ void func_150E6E34(Vec3f *arg0) {
         arg0->z = (segment->end.z - segment->start.z) * r + segment->start.z;
     }
 }
-void func_1514470C(struct178 *, f32 *);
+void func_1514470C(Zone *, f32 *);
 
 void func_150E6ED8(Vec3f *arg0) {
     func_1514470C(D_800D9A20[func_150ADA20() & 1], &arg0->x);
@@ -273,7 +273,7 @@ void func_150E6F18(Vec3f *arg0) {
 }
 s32 func_1514ECE0();
 
-void func_150E6FAC(f32 *arg0, struct127 *arg1) {
+void func_150E6FAC(f32 *arg0, Actor *arg1) {
     AttachedEffect *model;
 
     if (func_1514ECE0(arg1->attachedEffects, 0x16, &model) != 0) {
@@ -285,8 +285,8 @@ void func_150E6FAC(f32 *arg0, struct127 *arg1) {
 
         radius = func_150ADA68() * 100.0f + 80.0f;
         angle = func_150ADA20() & 0xFF;
-        cosine = func_151423D8(angle - 0x40);
-        sine = func_151423D8(angle);
+        cosine = effect_cos_byte(angle - 0x40);
+        sine = effect_cos_byte(angle);
         node = model->object;
         arg0[0] = arg1->x_position + node->backwards.x * -80.0f + cosine * radius;
         arg0[1] = arg1->y_position + node->backwards.y * -80.0f + 100.0f;
@@ -302,8 +302,8 @@ void func_150E70CC(f32 *arg0, f32 *arg1) {
     arg0[1] = arg1[6];
     arg0[2] = arg1[7];
 }
-/* Call context: func_150484A0: unique active project prototype */
-f32 func_150484A0(f32, f32);
+/* Call context: math_atan2: unique active project prototype */
+f32 math_atan2(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -311,20 +311,20 @@ void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *ar
     f32 temp_ft4;
     f32 temp_fv1;
 
-    arg3->x = func_150484A0(arg2->x, arg2->z);
+    arg3->x = math_atan2(arg2->x, arg2->z);
     arg3->amplitudeX = (f32) (func_150ADA68() * 0.09f);
     arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);
     arg3->speedX = (f32) (func_150ADA68() * 0.5f);
     temp_fv1 = arg2->x;
     temp_ft4 = arg2->z;
-    arg3->y = (func_150484A0(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg2->y) - 1.5707964f);
+    arg3->y = (math_atan2(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg2->y) - 1.5707964f);
     arg3->amplitudeY = (f32) (func_150ADA68() * 0.07f);
     arg3->phaseY = (f32) (func_150ADA68() * 6.2831855f);
     arg3->speedY = (f32) (func_150ADA68() * 0.5f);
 }
 
 void func_150E71E4(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3) {
-    arg3->x = func_150484A0(arg2->x, arg2->z);
+    arg3->x = math_atan2(arg2->x, arg2->z);
     arg3->amplitudeX = (f32) 0.47123894f;
     arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);
     arg3->speedX = (f32) (func_150ADA68() * 0.2f);
@@ -579,7 +579,7 @@ typedef struct Game114B80CurveHeader {
     s16 count, index;
 } Game114B80CurveHeader;
 
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 f32 func_15142A80(f32);
 f32 func_15142AC0(f32);
 f32 func_15142B04(f32);
@@ -606,7 +606,7 @@ void *func_150E7994(s16 arg0, f32 rate, u8 arg2, s32 group) {
     if (arg0 < 2) {
         return NULL;
     }
-    func_1512D748(&D_800DBFF0[D_800BE9E8], 0, 1);
+    func_1512D748(&gCameras[D_800BE9E8], 0, 1);
     cue.kind = 1;
     cue.duration = func_150ADA20() % 11U + 0x1E;
     cue.field4 = 8;
@@ -617,9 +617,9 @@ void *func_150E7994(s16 arg0, f32 rate, u8 arg2, s32 group) {
     header.count = arg0;
     header.index = 0;
     header.pending = 0.0f;
-    result = func_151491F4(0x12C, -1, 0x10, 1, 0xC, arg0 * 8 + 0x10, arg2, group);
+    result = timer_callback_object_create_without_draw_callback(0x12C, -1, 0x10, 1, 0xC, arg0 * 8 + 0x10, arg2, group);
     if (result != NULL) {
-        func_10022EC0(result + 1, &header, 0xC);
+        memcpy(result + 1, &header, 0xC);
         points[0][0] = -146.0f;
         points[0][1] = func_150ADA68() * 160.0f - 80.0f;
         points[1][0] = -50.0f;
@@ -673,7 +673,7 @@ void func_150E7C9C(Game114B80PointEffect *arg0) {
     Game114B80PointQueue *queue;
 
     queue = &arg0->queue;
-    arg0->queue.pending += arg0->queue.rate * D_800BE9A4;
+    arg0->queue.pending += arg0->queue.rate * gFrameTimeStep;
     while ((queue->pending > 1.0f) && (queue->index != queue->count)) {
         point[0] = queue->points[queue->index * 2];
         point[1] = queue->points[queue->index * 2 + 1];
@@ -821,12 +821,12 @@ void func_150E83AC(void *arg0, s16 arg1, u8 arg2, s32 group) {
 
     packet.header = *(Vec3f *)arg0;
     packet.value = 0.0f;
-    temp_v0 = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x28, -1, arg1 == -1 ? 0 : 1, 0, 0x10,
+    temp_v0 = timer_callback_object_create(arg1 == -1 ? 0x12C : arg1, -1, 0x28, -1, arg1 == -1 ? 0 : 1, 0, 0x10,
         (s32)arg2, group);
     if (temp_v0 == 0) {
         return;
     }
-    func_10022EC0(temp_v0 + 0x28, &packet, 0x10);
+    memcpy(temp_v0 + 0x28, &packet, 0x10);
 }
 typedef struct GameE8470Descriptor {
     s32 geometrySet, geometryClear;
@@ -861,7 +861,7 @@ void func_150E8470(TimedEffect *arg0) {
     GameE8470State *state;
 
     state = (GameE8470State *)(arg0 + 1);
-    state->pending += (0.099999994f + func_150ADA68() * 0.0879f) * D_800BE9A4;
+    state->pending += (0.099999994f + func_150ADA68() * 0.0879f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         f32 speedScale;
         packet.texture = 0x6C;
@@ -914,7 +914,7 @@ void func_150E8470(TimedEffect *arg0) {
             packet.timer = (u32)func_150ADA20() % 34U + 0x8D;
             packet.halfWidth = packet.halfHeight = func_150ADA68() * 71.0f + 80.0f;
             result = func_15130280(&packet, 1, NULL, 0xC, arg0->unk_0C, arg0->link.group);
-            if (result != NULL) func_10022EC0(result + 1, &extension, 0xC);
+            if (result != NULL) memcpy(result + 1, &extension, 0xC);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
     }
@@ -932,9 +932,9 @@ void func_150E8854(void) {
     f32 value;
 
     value = 10.0f;
-    object = func_15149130(0x12C, -1, 0x35, -1, 0, 0, 4, 0xFF, 1);
+    object = timer_callback_object_create(0x12C, -1, 0x35, -1, 0, 0, 4, 0xFF, 1);
     if (object != 0) {
-        func_10022EC0(object + 0x28, &value, 4);
+        memcpy(object + 0x28, &value, 4);
     }
 }
 
@@ -946,7 +946,7 @@ typedef struct Game115D70State {
 void func_150E8930();
 
 void func_150E88C0(Game115D70State *arg0) {
-    arg0->timer_28 -= D_800BE9A4;
+    arg0->timer_28 -= gFrameTimeStep;
     if (arg0->timer_28 < 0.0f) {
         arg0->timer_28 = (func_150ADA68() * 337.0f) + 201.0f;
         func_150E8930(arg0);
@@ -967,7 +967,7 @@ typedef struct Game115D70Spawn {
     u8 pad7;
 } Game115D70Spawn;
 
-void func_15169260(Game115D70Pair *, s32, s32, u8);
+void effect_send_event(Game115D70Pair *, s32, s32, u8);
 void func_150E8A80(void);
 void func_150E90DC(void);
 
@@ -976,7 +976,7 @@ void func_150E8930(void) {
     Game115D70Spawn sp28;
     WeightedZone *active;
 
-    func_15169260(&sp30, 2, 0, 0x1B);
+    effect_send_event(&sp30, 2, 0, 0x1B);
     func_15164F0C(0, D_800BE9EB, 0, 0xFF, 1);
     sp28.flags = 1;
     sp28.duration = (func_150ADA20() % 21U) + 0x14;
@@ -1011,12 +1011,12 @@ void func_150E8A80(void) {
     packet.field_0 = 1.2e-07f;
     packet.field_4 = 3.2e-07f;
     packet.field_8 = 0.0f;
-    temp_v0 = func_15149130((s16) ((func_150ADA20() % 41U) + 0x1E), -1, 0x33, -1, 1, 0, 0xC, 0xFF, 1);
+    temp_v0 = timer_callback_object_create((s16) ((func_150ADA20() % 41U) + 0x1E), -1, 0x33, -1, 1, 0, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 0x28, &packet, 0xC);
+        memcpy(temp_v0 + 0x28, &packet, 0xC);
     }
 }
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 
 void func_150E8B1C(TimedEffect *arg0) {
     f32 *state;
@@ -1031,9 +1031,9 @@ void func_150E8B1C(TimedEffect *arg0) {
     f32 weight;
     f32 distance;
 
-    reference = (f32 *)func_15144B34(D_800BE9E8);
+    reference = (f32 *)camera_get_position(D_800BE9E8);
     state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + func_150ADA68() * state[1]) * D_800BE9A4 * D_800DCD90;
+    state[2] += (state[0] + func_150ADA68() * state[1]) * gFrameTimeStep * D_800DCD90;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
         selection = func_150ADA68() * D_800DCD90;
         node = D_800DCDC4;
@@ -1052,13 +1052,13 @@ void func_150E8B1C(TimedEffect *arg0) {
             packet[3] = 0.31712f;
             packet[4] = 1.04651f;
             packet[5] = 0.0f;
-            result = (s32)func_15149130((s16)((func_150ADA20() % 13U) + 5),
+            result = (s32)timer_callback_object_create((s16)((func_150ADA20() % 13U) + 5),
                                   -1, 0x34, -1, 1, 0, 0x18,
                                   arg0->unk_0C, arg0->link.group);
             if (result == 0) {
                 continue;
             }
-            func_10022EC0(result + 0x28, packet, 0x18);
+            memcpy(result + 0x28, packet, 0x18);
         }
     }
 }
@@ -1084,7 +1084,7 @@ void func_150E8D5C(TimedEffect *arg0) {
     f32 *state;
 
     state = (f32 *)(arg0 + 1);
-    state[5] += (state[3] + func_150ADA68() * state[4]) * D_800BE9A4;
+    state[5] += (state[3] + func_150ADA68() * state[4]) * gFrameTimeStep;
     if (state[5] > 1.0f) {
         Game115F30Billboard descriptor;
         u8 *result;
@@ -1138,7 +1138,7 @@ void func_150E8D5C(TimedEffect *arg0) {
             descriptor.field4C = (func_150ADA68() * 471.0f + -1242.0f) * 0.01f;
             result = func_15130374(&descriptor, 0, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 0xA8, &spin, 4);
+                memcpy(result + 0xA8, &spin, 4);
             }
             state[5] -= 1.0f;
         } while (state[5] > 1.0f);
@@ -1151,9 +1151,9 @@ void func_150E90DC(void) {
     packet.field_0 = 2e-07f;
     packet.field_4 = 1.5e-07f;
     packet.field_8 = 0.0f;
-    temp_v0 = func_15149130((s16) ((func_150ADA20() % 26U) + 5), -1, 0x36, -1, 1, 0, 0xC, 0xFF, 1);
+    temp_v0 = timer_callback_object_create((s16) ((func_150ADA20() % 26U) + 5), -1, 0x36, -1, 1, 0, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 0x28, &packet, 0xC);
+        memcpy(temp_v0 + 0x28, &packet, 0xC);
     }
 }
 typedef union {
@@ -1174,9 +1174,9 @@ void func_150E9178(TimedEffect *arg0) {
     f32 selection;
     f32 weight;
 
-    reference = (f32 *)func_15144B34(D_800BE9E8);
+    reference = (f32 *)camera_get_position(D_800BE9E8);
     state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + func_150ADA68() * state[1]) * D_800BE9A4 * D_800DCD90;
+    state[2] += (state[0] + func_150ADA68() * state[1]) * gFrameTimeStep * D_800DCD90;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
         selection = func_150ADA68() * D_800DCD90;
         node = D_800DCDC4;
@@ -1199,13 +1199,13 @@ void func_150E9178(TimedEffect *arg0) {
             packet.bytes[0x34] = 0;
             packet.bytes[0x35] = 0;
             packet.integers[14] = 0;
-            result = (s32)func_15149130((s16)((func_150ADA20() % 13U) + 5),
+            result = (s32)timer_callback_object_create((s16)((func_150ADA20() % 13U) + 5),
                                   -1, 0x37, -1, 1, 0, 0x3C,
                                   arg0->unk_0C, arg0->link.group);
             if (result == 0) {
                 continue;
             }
-            func_10022EC0(result + 0x28, &packet, 0x3C);
+            memcpy(result + 0x28, &packet, 0x3C);
         }
     }
 }
@@ -1242,11 +1242,11 @@ void func_150E93DC(Game115F30Emitter *arg0) {
     f32 *state;
 
     state = arg0->unk_28;
-    state[5] += (state[3] + func_150ADA68() * state[4]) * D_800BE9A4;
+    state[5] += (state[3] + func_150ADA68() * state[4]) * gFrameTimeStep;
     if (state[5] > 1.0f) {
         Game115F30Particle particle;
         u8 *result;
-        // RULE-EXCEPTION: uninitialised read, the reference passes sp+0x88 to func_10022EC0 (0x150E9484 addiu $s7,$sp,0x88; 0x150E96AC or $a1,$s7) and never stores 0x88..0xA3; zeroing it scores 2122
+        // RULE-EXCEPTION: uninitialised read, the reference passes sp+0x88 to memcpy (0x150E9484 addiu $s7,$sp,0x88; 0x150E96AC or $a1,$s7) and never stores 0x88..0xA3; zeroing it scores 2122
         f32 extra[7];
         f32 random0, random1;
         s32 index;
@@ -1299,7 +1299,7 @@ void func_150E93DC(Game115F30Emitter *arg0) {
             particle.channels[1] = 8;
             result = func_15132A4C(&particle, 3, 0xFF, 0x1C, arg0->unk_C, arg0->group);
             if (result != NULL) {
-                func_10022EC0(result + 0x170, extra, 0x1C);
+                memcpy(result + 0x170, extra, 0x1C);
             }
             state[5] -= 1.0f;
         } while (state[5] > 1.0f);

@@ -125,7 +125,7 @@ void func_15170B90(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
 void func_15170B90(s32, s32, s32, s32, u8, s32);
 
 void func_15170EC4(s32 arg0, u8 arg1, s32 group) {
-    switch (D_800BE9F0) {
+    switch (gLevel) {
     case LEVEL_W1_BRONTO_CAVERN:
         func_15170B90(arg0, 1, 1, 1, (s32)arg1, group);
         return;

@@ -46,7 +46,7 @@ s32 func_150CFDB8(u8 *arg0) {
     }
     return max;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 
 typedef struct GameFD1D0State {
@@ -59,7 +59,7 @@ typedef struct GameFD1D0State {
 void func_150CFE3C(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *text = &arg0->text;
 
-    func_10022EC0(text->buffers[text->page], (void *)text->field_C, text->width);
+    memcpy(text->buffers[text->page], (void *)text->field_C, text->width);
     text->buffers[text->page][text->width] = 0;
 }
 void func_150CFE3C(GameFD1D0State *);
@@ -117,10 +117,10 @@ struct GameFD1D0Object *func_150CFF10(u8 arg0, u8 *arg1, s16 initialTimer, s32 a
     packet.field_1C = 0;
     packet.field_20 = 0;
     len1 = func_150CFDB8(arg1) + 1;
-    obj = func_15149130(initialTimer, -1, -1, 5, 3, 0x47, arg3 + 0x28 + len1 * 2, arg6, group);
+    obj = timer_callback_object_create(initialTimer, -1, -1, 5, 3, 0x47, arg3 + 0x28 + len1 * 2, arg6, group);
     if (obj != NULL) {
         text = &obj->text;
-        func_10022EC0(text, &packet, 0x28);
+        memcpy(text, &packet, 0x28);
         *(u8 **)(((u8 *)text) + 0x20) = ((u8 *)text) + 0x28;
         *(u8 **)(((u8 *)text) + 0x18) = *(u8 **)(((u8 *)text) + 0x20) + arg3;
         *(u8 **)(((u8 *)text) + 0x1C) = *(u8 **)(((u8 *)text) + 0x18) + len1;
@@ -190,7 +190,7 @@ void func_150D0134(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     slot.value = 0;
     object = func_150CFF10(arg0, arg1, initialTimer, 8, 0, 0, arg3, group);
     if (object != 0) {
-        func_10022EC0(object->field_48, &slot.value, 1);
+        memcpy(object->field_48, &slot.value, 1);
     }
 }
 
@@ -206,7 +206,7 @@ s32 func_150D01A0(GameFD1D0State *arg0) {
     if (*state > 0) {
         fade = *state * 31;
         alpha = 0xFF - fade;
-        *state -= D_800BE9E4;
+        *state -= gFrameTicks;
     } else {
         alpha = 0xFF;
         fade = 0;
@@ -235,7 +235,7 @@ void func_150D02B4(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     packet.value = 0.0f;
     object = func_150CFF10(arg0, arg1, initialTimer, 8, 1, 0, arg3, group);
     if (object != 0) {
-        func_10022EC0(object->field_48, &packet, sizeof(packet));
+        memcpy(object->field_48, &packet, sizeof(packet));
     }
 }
 
@@ -252,7 +252,7 @@ s32 func_150D032C(GameFD1D0State *arg0) {
         state->value = 0.0f;
     }
     if (state->value < view->width) {
-        state->value += 0.437f * D_800BE9A4;
+        state->value += 0.437f * gFrameTimeStep;
         while (state->value > 1.0f) {
             state->width++;
             if (view->width < state->width) {
@@ -261,8 +261,8 @@ s32 func_150D032C(GameFD1D0State *arg0) {
             state->value -= 1.0f;
         }
     }
-    func_10022EC0(text, prompt, 4);
-    func_10022EC0(text + 4, view->buffers[view->page], state->width);
+    memcpy(text, prompt, 4);
+    memcpy(text + 4, view->buffers[view->page], state->width);
     text[4 + state->width] = 0x20;
     text[5 + state->width] = 0xBB;
     text[6 + state->width] = 0;
@@ -277,7 +277,7 @@ void func_150D04C4(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     slot.value = 0;
     object = func_150CFF10(arg0, arg1, initialTimer, 8, 2, 0, arg3, group);
     if (object != 0) {
-        func_10022EC0(object->field_48, &slot.value, 1);
+        memcpy(object->field_48, &slot.value, 1);
     }
 }
 s32 func_150D0534(GameFD1D0State *arg0) {
@@ -292,7 +292,7 @@ s32 func_150D0534(GameFD1D0State *arg0) {
     if (*state > 0) {
         fade = *state * 12;
         alpha = 0xFF - fade;
-        *state -= D_800BE9E4;
+        *state -= gFrameTicks;
     } else {
         alpha = 0xFF;
         fade = 0;

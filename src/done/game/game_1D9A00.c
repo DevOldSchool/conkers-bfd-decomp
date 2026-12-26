@@ -35,7 +35,7 @@ typedef struct Game1D9A00EmitterOwner {
 } Game1D9A00EmitterOwner;
 
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
 
@@ -58,7 +58,7 @@ s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
     position[0] = arg2;
     position[1] = arg3;
     position[2] = arg4;
-    func_15143794((s16)arg8,
+    math_spherical_to_vector((s16)arg8,
         (s16)((func_150ADA20() % (u32)(config->angleRange + 1)) + config->angle),
         func_150ADA68() * config->speedRange + config->speed, direction);
     func_151D9014(position, direction, owner->kind,
@@ -89,7 +89,7 @@ typedef struct Game1D9A00Quad {
     u8 *buffers[1];
 } Game1D9A00Quad;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
@@ -105,8 +105,8 @@ void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->templateData, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
         }
     } else {
         return 0;
@@ -131,7 +131,7 @@ void *func_151AC810(Game1D9A00Quad *arg0, s16 arg1) {
 s32 func_151AC9EC(BeamEffect *arg0) {
     f32 temp_fv0;
 
-    temp_fv0 = arg0->unk_4C.x * D_800BE9A4;
+    temp_fv0 = arg0->unk_4C.x * gFrameTimeStep;
     arg0->width = (arg0->width + temp_fv0);
     arg0->height = (arg0->height + temp_fv0);
     return 1;

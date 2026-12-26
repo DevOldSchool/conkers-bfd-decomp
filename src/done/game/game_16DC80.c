@@ -44,7 +44,7 @@ const s16 D_800A51D0[4][5] = {
     { 255, 255, 255, 255, 0 },
 };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D524();
 
 s32 func_151407D0(void *arg0, u32 arg1, Game16DC80Descriptor *arg2,
@@ -58,7 +58,7 @@ s32 func_151407D0(void *arg0, u32 arg1, Game16DC80Descriptor *arg2,
     result = (s32) func_1513D524(arg2, arg3, arg4, arg5, 1, arg6, arg1, arg8, group);
     inner = (Game16DC80Inner *)(result + 0x110);
     if (result != 0) {
-        func_10022EC0(inner, arg0, arg1);
+        memcpy(inner, arg0, arg1);
         inner->field59 = arg7;
         inner->field_44 = 0;
 copy_done:
@@ -71,7 +71,7 @@ copy_done:
     }
     return result;
 }
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 f32 fabsf(f32);
@@ -126,7 +126,7 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
             screen[1] < D_800BE628[arg1].top || D_800BE628[arg1].bottom < screen[1]) {
             return NULL;
         }
-        target = func_15144B34(arg1);
+        target = camera_get_position(arg1);
         /* The block starts after target is stored: the ROM stores it (sw at 0x151409EC) before it forms
          * &fresh (addiu at 0x151409F0); with fresh declared at function scope the two instructions swap. */
         {
@@ -136,8 +136,8 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
             result = vtx;
             if (vtx != NULL) {
                 if (fresh) {
-                    func_10022EC0(arg0->buffers[arg1], arg0->quad, sizeof(arg0->quad));
-                    func_10022EC0(arg0->buffers[arg1] + 4, arg0->quad, sizeof(arg0->quad));
+                    memcpy(arg0->buffers[arg1], arg0->quad, sizeof(arg0->quad));
+                    memcpy(arg0->buffers[arg1] + 4, arg0->quad, sizeof(arg0->quad));
                 }
             } else {
                 return NULL;
@@ -197,8 +197,8 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
                     if (visible) {
                         inner->x[arg1] = screen[0];
                         inner->y[arg1] = screen[1];
-                        z = (depth * scale * D_800BE628[arg1].viewports[D_800BE9C0].vp.vscale[2] +
-                             D_800BE628[arg1].viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f;
+                        z = (depth * scale * D_800BE628[arg1].viewports[gFrameBufferIndex].vp.vscale[2] +
+                             D_800BE628[arg1].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f;
                     } else {
                         inner->x[arg1] = -1;
                         inner->y[arg1] = -1;
@@ -315,20 +315,20 @@ void func_151412BC(void) {
 
     for (group = 0; group < 2; group++) {
         for (object_index = 0; object_index < 4; object_index++) {
-            object = (Game16DC80Object *)D_800DCE50[group][D_800A5168[object_index]];
+            object = (Game16DC80Object *)gEffectLists[group][D_800A5168[object_index]];
             while (object != 0) {
                 flags = object->flags;
                 if (flags & 0x2000) {
                     object->inner.value[3] = 0;
                     object->inner.value[2] = 0;
-                    // RULE-EXCEPTION: pointer copy, the reference keeps &object->inner in $a3 (addiu at 0x15141360) and the D_800BE620 value in $a2 (lw at 0x15141380); taking the last two stores and inner straight from object swaps the two registers (65; 10 is the relocation-only baseline, D_800DD190 = D_800DCE50 + 0x340)
+                    // RULE-EXCEPTION: pointer copy, the reference keeps &object->inner in $a3 (addiu at 0x15141360) and the D_800BE620 value in $a2 (lw at 0x15141380); taking the last two stores and inner straight from object swaps the two registers (65; 10 is the relocation-only baseline, D_800DD190 = gEffectLists + 0x340)
                     current = object;
                     current->inner.value[1] = 0;
                     current->inner.value[0] = 0;
                     if (flags & 0x10) {
                         index = 0;
                         inner = &current->inner;
-                        while (index <= D_80082FA0) {
+                        while (index <= gViewLastIndex) {
                             if (inner->x[index] >= 0 && inner->x[index] < D_800BE620 &&
                                 inner->y[index] >= 0 && inner->y[index] < D_800BE624) {
                                 inner->value[index] = D_800BE9C4[inner->x[index] + inner->y[index] * D_800BE620];
@@ -376,7 +376,7 @@ s32 func_15141478(FlareBeamEffect *arg0) {
     Game16DC80Inner *out = &arg0->flare;
     struct Game16DC80Drift *range = (struct Game16DC80Drift *)(arg0 + 1);
 
-    range->timer -= D_800BE9A4;
+    range->timer -= gFrameTimeStep;
     if (range->timer < 0.0f) {
         range->timer = func_150ADA68() * range->period;
         if (func_150ADA20() & 3) {
@@ -390,7 +390,7 @@ s32 func_15141478(FlareBeamEffect *arg0) {
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_15141564(FlareBeamEffect *arg0) {
     typedef struct {
@@ -407,9 +407,9 @@ s32 func_15141564(FlareBeamEffect *arg0) {
     factor = func_15047D60(temp_v1->value);
     arg0->flare.size =
         temp_v1->base + temp_v1->scale * factor;
-    temp_v1->value = temp_v1->value + temp_v1->velocity * D_800BE9A4;
+    temp_v1->value = temp_v1->value + temp_v1->velocity * gFrameTimeStep;
     sp18 = temp_v1;
-    temp_v1->value = func_15144B68(temp_v1->value);
+    temp_v1->value = math_wrap_two_pi(temp_v1->value);
     return 1;
 }
 s32 func_151415D4(void *arg0) {
@@ -438,7 +438,7 @@ s32 func_151415D4(void *arg0) {
         a->unk158 = m->unk4 + (m->unk8 * d);
 
     }
-    m->unkC = m->unkC + D_800BE9A4;
+    m->unkC = m->unkC + gFrameTimeStep;
 
     while (m->unk1C < m->unkC) {
         m->unkC = m->unkC - m->unk1C;
@@ -460,7 +460,7 @@ void func_151416E8(FlareBeamEffect *arg0, u8 *arg1, u8 arg2) {
         if (state->callbackSet == ((EffectEvent *)arg1)->subject.key) {
             switch (arg2) {
                 case 0x22:
-                    func_1516972C(arg0);
+                    effect_destroy(arg0);
                     return;
                 case 0x24:
                     state->field59 = -1;
@@ -477,7 +477,7 @@ typedef struct {
     s32 field_4;
 } Game16DC80Pair;
 
-void func_15169260(s32 *, s32, u8 *, u8);
+void effect_send_event(s32 *, s32, u8 *, u8);
 extern Game16DC80Pair D_8008A074;
 
 void func_151417C4(u8 arg0, u8 arg1) {
@@ -488,7 +488,7 @@ void func_151417C4(u8 arg0, u8 arg1) {
 
     message.pair = D_8008A074;
     payload[0] = arg0;
-    func_15169260(message.ids, 2, payload, arg1);
+    effect_send_event(message.ids, 2, payload, arg1);
 }
 s32 func_15141818(s32 arg0, s32 arg1) {
     return 0;

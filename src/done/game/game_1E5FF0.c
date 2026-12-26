@@ -9,17 +9,17 @@
  */
 
 f32 func_15047D60(f32);                             /* extern */
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 /* Moves a model up and down and turns it. It keeps the motion in velocity: x is the phase, y the middle height and z
  * the speed of the phase; gravity is the amplitude (game_39750.c fills them in). */
 
 s32 func_151B8B40(void *arg0) {
     ((ModelEffect *)arg0)->position.y = ((ModelEffect *)arg0)->velocity.y + (((ModelEffect *)arg0)->gravity * func_15047D60(((ModelEffect *)arg0)->velocity.x));
-    ((ModelEffect *)arg0)->velocity.x += (((ModelEffect *)arg0)->velocity.z * D_800BE9A4);
-    ((ModelEffect *)arg0)->velocity.x = func_15144B68(((ModelEffect *)arg0)->velocity.x);
-    ((ModelEffect *)arg0)->rotation.x += (((ModelEffect *)arg0)->rotationSpeed.x * D_800BE9A4);
-    ((ModelEffect *)arg0)->rotation.z += (((ModelEffect *)arg0)->rotationSpeed.z * D_800BE9A4);
+    ((ModelEffect *)arg0)->velocity.x += (((ModelEffect *)arg0)->velocity.z * gFrameTimeStep);
+    ((ModelEffect *)arg0)->velocity.x = math_wrap_two_pi(((ModelEffect *)arg0)->velocity.x);
+    ((ModelEffect *)arg0)->rotation.x += (((ModelEffect *)arg0)->rotationSpeed.x * gFrameTimeStep);
+    ((ModelEffect *)arg0)->rotation.z += (((ModelEffect *)arg0)->rotationSpeed.z * gFrameTimeStep);
     return 1;
 }
 typedef struct Game1E5FF0MotionState {
@@ -36,12 +36,12 @@ typedef struct Game1E5FF0MotionState {
 void func_151B8BE0(Game1E5FF0MotionState *arg0, void *arg1) {
     arg0->field_44 = (func_15047D60(arg0->field_58) * arg0->field_64) +
                      arg0->field_5C;
-    arg0->field_58 += arg0->field_60 * D_800BE9A4;
-    arg0->field_58 = func_15144B68(arg0->field_58);
+    arg0->field_58 += arg0->field_60 * gFrameTimeStep;
+    arg0->field_58 = math_wrap_two_pi(arg0->field_58);
     func_151D9450(arg0, arg1);
 }
 /* Call context: func_15047D60: unique active declaration in the allowed source */
-/* Call context: func_15144B68: unique active declaration in the allowed source */
+/* Call context: math_wrap_two_pi: unique active declaration in the allowed source */
 
 /* The payload of the models that func_151B8C54 turns and moves up and down. */
 typedef struct Game1E5FF0ModelMotion {
@@ -59,14 +59,14 @@ s32 func_151B8C54(u8 *arg0) {
 
     temp_v1 = (Game1E5FF0ModelMotion *)((AnimatedModelEffect *)arg0 + 1);
     ((AnimatedModelEffect *)arg0)->position.y = temp_v1->middleY + (temp_v1->amplitude * func_15047D60(temp_v1->phase));
-    temp_v1->phase += temp_v1->phaseSpeed * D_800BE9A4;
-    temp_v1->phase = func_15144B68(temp_v1->phase);
-    temp_v1->rotation.x += temp_v1->rotationSpeed.x * D_800BE9A4;
-    temp_v1->rotation.z += temp_v1->rotationSpeed.z * D_800BE9A4;
+    temp_v1->phase += temp_v1->phaseSpeed * gFrameTimeStep;
+    temp_v1->phase = math_wrap_two_pi(temp_v1->phase);
+    temp_v1->rotation.x += temp_v1->rotationSpeed.x * gFrameTimeStep;
+    temp_v1->rotation.z += temp_v1->rotationSpeed.z * gFrameTimeStep;
     return 1;
 }
 /* Call context: func_15047D60: unique active declaration in the allowed source */
-/* Call context: func_15144B68: unique active declaration in the allowed source */
+/* Call context: math_wrap_two_pi: unique active declaration in the allowed source */
 
 /* What func_1500CE4C (game_39750.c) puts after the quads that func_151B8CFC moves. */
 typedef struct Game1E5FF0QuadMotion {
@@ -82,9 +82,9 @@ s32 func_151B8CFC(u8 *arg0) {
 
     temp_v1 = (Game1E5FF0QuadMotion *)((BeamEffect *)arg0 + 1);
     ((BeamEffect *)arg0)->position.y = temp_v1->middleY + (temp_v1->amplitude * func_15047D60(temp_v1->phase));
-    temp_v1->phase += temp_v1->phaseSpeed * D_800BE9A4;
-    temp_v1->phase = func_15144B68(temp_v1->phase);
-    ((BeamEffect *)arg0)->unk_40.x += temp_v1->velocity.x * D_800BE9A4;
-    ((BeamEffect *)arg0)->unk_40.z += temp_v1->velocity.z * D_800BE9A4;
+    temp_v1->phase += temp_v1->phaseSpeed * gFrameTimeStep;
+    temp_v1->phase = math_wrap_two_pi(temp_v1->phase);
+    ((BeamEffect *)arg0)->unk_40.x += temp_v1->velocity.x * gFrameTimeStep;
+    ((BeamEffect *)arg0)->unk_40.z += temp_v1->velocity.z * gFrameTimeStep;
     return 1;
 }

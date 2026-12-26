@@ -123,7 +123,7 @@ void func_15052464(u8 *arg0) {
     }
 }
 
-void func_15052490(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3) {
+void func_15052490(Actor *arg0, u16 arg1, f32 arg2, f32 arg3) {
     u16 facingAngle;
 
     facingAngle = arg0->facingAngle;
@@ -135,7 +135,7 @@ void func_15052490(struct127 *arg0, u16 arg1, f32 arg2, f32 arg3) {
     }
     arg0->pitch = (arg0->pitch + (arg2 * arg3));
 }
-void func_1505250C(struct127 *arg0, s32 arg1) {
+void func_1505250C(Actor *arg0, s32 arg1) {
     s16 temp_v0;
     s16 rootOffsetY;
 

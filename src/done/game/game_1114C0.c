@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
 typedef struct Game1114C0Payload {
@@ -31,7 +31,7 @@ void func_150E4010(void *arg0) {
                       temp_v0->position.z,
                       temp_v0->unk_A4 | 0x60000,
                       -1,
-                      (((u32)(func_150484A0(temp_v0->unk_60,
+                      (((u32)(math_atan2(temp_v0->unk_60,
                                             temp_v0->unk_64) *
                                10430.378f) &
                         0xFFFF) -
@@ -47,7 +47,7 @@ void func_150E411C(void *arg0) {
 }
 
 s32 func_150E4174(BeamEffect *arg0) {
-    arg0->width = (arg0->width + (arg0->unk_4C.x * D_800BE9A4));
-    arg0->height = (arg0->height + (arg0->unk_4C.z * D_800BE9A4));
+    arg0->width = (arg0->width + (arg0->unk_4C.x * gFrameTimeStep));
+    arg0->height = (arg0->height + (arg0->unk_4C.z * gFrameTimeStep));
     return 1;
 }

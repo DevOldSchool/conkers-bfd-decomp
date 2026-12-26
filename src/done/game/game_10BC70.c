@@ -45,8 +45,8 @@ typedef struct Game10BC70Motion {
 typedef struct Game10BC70Link {
     s16 timer;
     u8 pad2[2];
-    struct178 *source;
-    struct178 *target;
+    Zone *source;
+    Zone *target;
 } Game10BC70Link;
 
 typedef struct Game10BC70Emitter {
@@ -58,11 +58,11 @@ typedef struct Game10BC70Emitter {
     Game10BC70Link link;
 } Game10BC70Emitter;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_1514470C(struct178 *, void *);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+void func_1514470C(Zone *, void *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void func_150DE7C0(Game10BC70Emitter *arg0) {
     Game10BC70Link *link;
@@ -78,7 +78,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     f32 speed;
 
     link = &arg0->link;
-    link->timer -= D_800BE9E4;
+    link->timer -= gFrameTicks;
     if (link->timer < 0) {
         kinds = D_800A0D00;
         packet.texture = *(kinds.value + (func_150ADA20() & 1));
@@ -87,7 +87,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         delta.x = target.x - packet.position.x;
         delta.y = target.y - packet.position.y;
         delta.z = target.z - packet.position.z;
-        func_15145128(&delta.x, &motion.velocity.x, &length, &unused);
+        vector_normalize(&delta.x, &motion.velocity.x, &length, &unused);
         speed = (func_150ADA68() * 30.0f) + 25.0f;
         base = speed;
         if (packet.texture == 0xBF) {
@@ -100,11 +100,11 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         motion.forward.x = delta.x;
         motion.forward.y = 0.0f;
         motion.forward.z = delta.z;
-        func_15145128(&motion.forward.x, &motion.forward.x, 0, 0);
+        vector_normalize(&motion.forward.x, &motion.forward.x, 0, 0);
         motion.side.x = -motion.forward.z;
         motion.side.y = 0.0f;
         motion.side.z = motion.forward.x;
-        packet.rotation = D_800A5480;
+        packet.rotation = gVectorZero;
         packet.callbackSet = 0;
         packet.modes = 0x3B03;
         packet.timer = 0x12C;
@@ -117,7 +117,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         func_150ADA68();
         packet.scale[1] = 706.0f;
         packet.scale[0] = 706.0f;
-        packet.rotation = D_800A5480;
+        packet.rotation = gVectorZero;
         packet.flags = 0x065C0000;
         packet.alpha = 0xFF;
         packet.intensity = 0xFF;
@@ -134,7 +134,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         result = func_1513D2F0((s32)&packet, (s32)&D_800A4AA0, 0x28, 0, 0,
                                0x26, 0, 3, 0xFF, 0x28, arg0->flags0C, arg0->flags01);
         if (result != 0) {
-            func_10022EC0(result + 1, &motion, sizeof(motion));
+            memcpy(result + 1, &motion, sizeof(motion));
         }
         link->timer = (func_150ADA20() % 201U) + 0xC8;
     }
@@ -142,10 +142,10 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
 
 s32 func_150DEACC(BeamEffect *arg0) {
     Game10BC70Motion *motion = (Game10BC70Motion *)(arg0 + 1);
-    arg0->position.x += motion->velocity.x * D_800BE9A4;
-    arg0->position.y += motion->velocity.y * D_800BE9A4;
-    arg0->position.z += motion->velocity.z * D_800BE9A4;
-    motion->duration -= D_800BE9A4;
+    arg0->position.x += motion->velocity.x * gFrameTimeStep;
+    arg0->position.y += motion->velocity.y * gFrameTimeStep;
+    arg0->position.z += motion->velocity.z * gFrameTimeStep;
+    motion->duration -= gFrameTimeStep;
     if (motion->duration < 0.0f) {
         return 0;
     }
@@ -154,7 +154,7 @@ s32 func_150DEACC(BeamEffect *arg0) {
 s32 func_15140410(s32, s32, s32, s16);
 
 s32 func_150DEB58(s32 arg0, s16 arg1) {
-    if (D_800DBFF0[D_80082FA0].pitch < 5.0f) {
+    if (gCameras[gViewLastIndex].pitch < 5.0f) {
         return 0;
     }
     return func_15140410(arg0, arg0 + 0x120, arg0 + 0x12C, arg1);

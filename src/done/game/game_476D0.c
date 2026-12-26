@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-s32 func_10003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 void func_150006E0(s32);
 void func_1501A8C0(s32, s32, s32, s16);
 void func_1510B070(s32);
@@ -20,27 +20,27 @@ void func_1501A220(s32 arg0, s32 arg1) {
     s32 var_s0;
     s32 var_s0_2;
 
-    D_80082FA0 = arg0;
-    temp_s1 = D_80082FA0;
+    gViewLastIndex = arg0;
+    temp_s1 = gViewLastIndex;
     if (arg0 == 0) {
         var_s0 = 1;
     } else {
         var_s0 = temp_s1 + 2;
     }
-    D_800BE628 = (GameRenderView *)func_10003C40(var_s0 * 0x180, 1, 1, 0);
-    D_800BE62C = func_10003C40(var_s0 * 0x10, 1, 1, 0);
-    if (D_80082FA0 == 1) {
+    D_800BE628 = (GameRenderView *)memory_alloc(var_s0 * 0x180, 1, 1, 0);
+    D_800BE62C = memory_alloc(var_s0 * 0x10, 1, 1, 0);
+    if (gViewLastIndex == 1) {
         scaled = (D_800BE63C - 2.0f) * 0.8f;
         temp_ft4 = scaled;
         D_800BE6B8 = (temp_ft4 - temp_ft4 % 4) / (D_800BE63C - 2.0f);
     }
-    func_150006E0(D_800BE9F0);
-    temp_s1 = D_80082FA0;
+    func_150006E0(gLevel);
+    temp_s1 = gViewLastIndex;
     var_s0_2 = 0;
     if (temp_s1 >= 0) {
         do {
             func_1501A8C0(var_s0_2, temp_s1, 0x3FF, 0);
-            temp_s1 = D_80082FA0;
+            temp_s1 = gViewLastIndex;
             var_s0_2 += 1;
         } while (temp_s1 >= var_s0_2);
     }
@@ -103,7 +103,7 @@ Gfx *func_1501A680(Gfx *arg0) {
         Gfx *command = arg0++;
 
         command->words.w0 = ((D_800BE620 - 1) & 0xFFF) | 0xFF100000;
-        command->words.w1 = (u32)D_8002AAE8[D_800BE9C0];
+        command->words.w1 = (u32)D_8002AAE8[gFrameBufferIndex];
     }
     return arg0;
 }
@@ -142,8 +142,8 @@ void func_1501A764(s16 arg0, f32 arg1, f32 arg2, f32 arg3, f32 *arg4,
              sp30 * sp28);
     arg3 = sp2C * sp28;
     *arg6 = (arg3 *
-             (f32)D_800BE628[arg0].viewports[D_800BE9C0].vp.vscale[2] +
-             (f32)D_800BE628[arg0].viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f;
+             (f32)D_800BE628[arg0].viewports[gFrameBufferIndex].vp.vscale[2] +
+             (f32)D_800BE628[arg0].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f;
 }
 s32 func_1501AE94(s32);
 void func_1501B0A0(s32, s32);
@@ -208,8 +208,8 @@ void func_1501A8C0(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     ((Vp *)D_800BE62C)[arg0].vp.vtrans[1] = D_800BE628[arg0].center_y * 4.0f;
     ((Vp *)D_800BE62C)[arg0].vp.vtrans[2] = half;
     ((Vp *)D_800BE62C)[arg0].vp.vtrans[3] = 0;
-    D_800BE628[arg0].viewports[D_800BE9C0] = ((Vp *)D_800BE62C)[arg0];
-    D_800BE628[arg0].viewports[!D_800BE9C0] = D_800BE628[arg0].viewports[D_800BE9C0];
+    D_800BE628[arg0].viewports[gFrameBufferIndex] = ((Vp *)D_800BE62C)[arg0];
+    D_800BE628[arg0].viewports[!gFrameBufferIndex] = D_800BE628[arg0].viewports[gFrameBufferIndex];
     D_800BE628[arg0].field84 = 1.0f;
     D_800BE628[arg0].unk_01 = func_1501AE94(arg0);
     func_1501AF44(&D_800BE628[arg0].left, &D_800BE628[arg0].top, &D_800BE628[arg0].right, &D_800BE628[arg0].bottom);
@@ -296,7 +296,7 @@ void func_1501AF44(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 }
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_1510B128(s32, f32, f32, f32, f32);
 
 void func_1501B0A0(s32 arg0, s32 arg1) {
@@ -315,8 +315,8 @@ void func_1501B0A0(s32 arg0, s32 arg1) {
     tanY = func_15047D60(angleY) / func_15047C00(angleY);
     distX = (f32)D_800BE638[arg1] / (2.0f * tanX);
     distY = (f32)D_800BE650[arg1] / (2.0f * tanY);
-    x = func_150484A0(D_800BE628[arg0].field0C, distX) * 114.59155f - D_800BE628[arg1].scale_x;
-    y = func_150484A0(D_800BE628[arg0].field10, distY) * 114.59155f - D_800BE628[arg1].scale_y;
+    x = math_atan2(D_800BE628[arg0].field0C, distX) * 114.59155f - D_800BE628[arg1].scale_x;
+    y = math_atan2(D_800BE628[arg0].field10, distY) * 114.59155f - D_800BE628[arg1].scale_y;
     func_1510B128(arg0, x, y, 1.0f, 0.0f);
 }
 f32 func_15047C00(f32);

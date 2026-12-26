@@ -9,7 +9,7 @@
  */
 
 u8 func_151D8E20(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct {
     void *field_0;
@@ -22,7 +22,7 @@ typedef struct {
     u8 field_18;
 } Game1D8DE0Packet;
 
-void func_151AB930(struct127 *arg0) {
+void func_151AB930(Actor *arg0) {
     TimedEffect *temp_v0;
     Game1D8DE0Packet packet;
 
@@ -33,9 +33,9 @@ void func_151AB930(struct127 *arg0) {
     packet.field_10 = 0.4f;
     packet.field_14 = 3.0f;
     packet.field_18 = func_151D8E20();
-    temp_v0 = func_151491F4(0x3C, -1, 0xE, 1, 9, 0x1C, 0xFF, 0);
+    temp_v0 = timer_callback_object_create_without_draw_callback(0x3C, -1, 0xE, 1, 9, 0x1C, 0xFF, 0);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, (void *)&packet.field_0, 0x1C);
+        memcpy(temp_v0 + 1, (void *)&packet.field_0, 0x1C);
     }
 }
 void func_1504715C(void *, void *);
@@ -53,13 +53,13 @@ void func_151AB9C8(TimedEffect *arg0) {
     state = (Game1D8DE0Packet *)(arg0 + 1);
     if (*(s32 *)state->field_0 == 0) {
         invalid = 1;
-    } else if (((struct127 *)state->field_0)->unique_id != state->field_4) {
+    } else if (((Actor *)state->field_0)->unique_id != state->field_4) {
         invalid = 1;
-    } else if (((struct127 *)state->field_0)->animationId.uh != state->field_8) {
+    } else if (((Actor *)state->field_0)->animationId.uh != state->field_8) {
         invalid = 1;
     }
     if (!invalid) {
-        state->field_C += (state->field_10 + func_150ADA68() * state->field_14) * D_800BE9A4;
+        state->field_C += (state->field_10 + func_150ADA68() * state->field_14) * gFrameTimeStep;
         if (state->field_C > 1.0f) {
             func_1504715C(surface, state->field_0);
             do {
@@ -74,14 +74,14 @@ void func_151AB9C8(TimedEffect *arg0) {
 
                     yaw = func_150ADA20() & 0xFF;
                     pitch = (func_150ADA20() % 46U) - 0x3F;
-                    sinePitch = func_151423D8(pitch);
-                    cosinePitch = func_151423D8(pitch - 0x40);
-                    sineYaw = func_151423D8(yaw);
-                    cosineYaw = func_151423D8(yaw - 0x40);
+                    sinePitch = effect_cos_byte(pitch);
+                    cosinePitch = effect_cos_byte(pitch - 0x40);
+                    sineYaw = effect_cos_byte(yaw);
+                    cosineYaw = effect_cos_byte(yaw - 0x40);
                     speed = (func_150ADA68() * 713.0f + 500.0f) * 0.01f;
-                    position[0] = ((struct127 *)state->field_0)->x_position + 30.0f * sinePitch * cosineYaw;
-                    position[1] = ((struct127 *)state->field_0)->y_position - 75.0f * cosinePitch;
-                    position[2] = ((struct127 *)state->field_0)->z_position + 30.0f * sinePitch * sineYaw;
+                    position[0] = ((Actor *)state->field_0)->x_position + 30.0f * sinePitch * cosineYaw;
+                    position[1] = ((Actor *)state->field_0)->y_position - 75.0f * cosinePitch;
+                    position[2] = ((Actor *)state->field_0)->z_position + 30.0f * sinePitch * sineYaw;
                     velocity[0] = speed * sinePitch * cosineYaw;
                     velocity[1] = -speed * cosinePitch;
                     velocity[2] = speed * sinePitch * sineYaw;
@@ -105,14 +105,14 @@ void func_151ABD54(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0) {
         if ((arg1->subject.address == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (struct struct127 *)arg1->subject.address;
+            temp_v0->actor = (struct Actor *)arg1->subject.address;
             temp_v0->actorKey = arg1->unk_08;
         }
     }

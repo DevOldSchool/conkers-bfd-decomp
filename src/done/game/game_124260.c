@@ -10,7 +10,7 @@
 
 void func_150F739C(TimedEffect *arg0);
 
-void func_150F6DB0(struct127 *arg0) {
+void func_150F6DB0(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -67,7 +67,7 @@ typedef struct Game124260Descriptor {
     f32 maxSize;
 } Game124260Descriptor;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game124260Owner {
     s32 live;
@@ -106,11 +106,11 @@ void *func_150F6DE4(Game124260Owner *owner) {
         spawn.children[i] = 0;
     }
     spawn.active = 0;
-    result = func_15149130(300, -1, 0x43, -1, 0, 0x37, 0x78, 255, 1);
+    result = timer_callback_object_create(300, -1, 0x43, -1, 0, 0x37, 0x78, 255, 1);
     if (result != 0) {
         Game124260Spawn *target = &result->state;
 
-        func_10022EC0(target, &spawn, sizeof(spawn));
+        memcpy(target, &spawn, sizeof(spawn));
         // RULE-EXCEPTION: block, descriptor is scoped after the spawn copy so addiu $s0,$sp,0x3C stays at 0x150F6E90; declared in the if body scores 600
         {
             Game124260Descriptor descriptor;
@@ -128,9 +128,9 @@ void *func_150F6DE4(Game124260Owner *owner) {
             descriptor.opacity = 255;
             descriptor.halfHeight = 1511.0f;
             descriptor.halfWidth = 1511.0f;
-            descriptor.position = D_800A5480;
-            descriptor.offset = D_800A5480;
-            descriptor.velocity = D_800A5480;
+            descriptor.position = gVectorZero;
+            descriptor.offset = gVectorZero;
+            descriptor.velocity = gVectorZero;
             descriptor.fadeTime = 1;
             descriptor.fadeRate = 255;
             descriptor.field22 = 1;
@@ -212,12 +212,12 @@ void func_150F706C(Game124260Root *arg0) {
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
             }
-            if (func_1506196C(*(struct127 **)state->pad10, 0) < 255) {
+            if (func_1506196C(*(Actor **)state->pad10, 0) < 255) {
                 ((Game124260Child *)state->children[0])->mode = -1;
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
             }
-            func_1502EA98(*(struct127 **)state->pad10, 255, 0, 0, 127, 0, 16);
+            func_1502EA98(*(Actor **)state->pad10, 255, 0, 0, 127, 0, 16);
             ((Game124260Child *)state->children[0])->mode = 3;
             ((Game124260Child *)state->children[1])->mode = -1;
         }
@@ -235,7 +235,7 @@ void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
         if (arg1->unk_04.key == owner->actorKey) {
         hit:
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
@@ -253,7 +253,7 @@ void func_150F739C(TimedEffect *arg0) {
     do {
         temp_a0 = state->children[var_s0];
         if (temp_a0 != 0) {
-            func_1516972C(temp_a0);
+            effect_destroy(temp_a0);
         }
         var_s0++;
         var_s0 &= 0xFF;

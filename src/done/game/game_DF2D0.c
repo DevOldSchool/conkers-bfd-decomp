@@ -10,13 +10,13 @@
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void level_w1_windmill_exploded_camera_update(struct108 *arg0) {
-    struct127 *state;
+void level_w1_windmill_exploded_camera_update(Camera *arg0) {
+    Actor *state;
 
     if (func_1509BE40(1, 0x4054, 6, 0x9000) != 0) {
-        arg0->unk84 |= 0x10000;
+        arg0->availableModes |= 0x10000;
     } else {
-        arg0->unk84 &= 0xFFFEFFFF;
+        arg0->availableModes &= 0xFFFEFFFF;
     }
     if (func_1509BE40(1, 0x405C, 6, 0x9000) == 0 &&
         func_1509BE40(1, 0x405B, 6, 0x2000) != 0 &&
@@ -32,7 +32,7 @@ typedef struct GameDF2D0Packet {
     f32 field_C;
 } GameDF2D0Packet;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150B1EE0(ScatterEffect *arg0, GameDF2D0Packet *arg1, s32 arg2, s32 arg3) {
     GameDF2D0Packet packet;
@@ -42,10 +42,10 @@ void func_150B1EE0(ScatterEffect *arg0, GameDF2D0Packet *arg1, s32 arg2, s32 arg
     *(Vec3f *)&packet = *(Vec3f *)arg1;
     packet.field_C = 0.0f;
     temp_a0 = (func_150ADA20() % 133U) + 0x45;
-    temp_v0 = func_15149130(temp_a0, -1, 0x49, -1, 1, 0, 0x10,
+    temp_v0 = timer_callback_object_create(temp_a0, -1, 0x49, -1, 1, 0, 0x10,
         arg0->timed.unk_0C, arg0->timed.link.group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0x10);
+        memcpy(temp_v0 + 1, &packet, 0x10);
     }
 }
 
@@ -77,7 +77,7 @@ void func_150B1F90(TimedEffect *arg0) {
     GameDF2D0Descriptor packet;
 
     state = (GameDF2D0Packet *)(arg0 + 1);
-    state->field_C += (0.0786f + func_150ADA68() * 0.0346f) * D_800BE9A4;
+    state->field_C += (0.0786f + func_150ADA68() * 0.0346f) * gFrameTimeStep;
     if (state->field_C > 1.0f) {
         GameDF2D0Extension extension;
         extension.fieldC = 0.979401f;
@@ -129,18 +129,18 @@ void func_150B1F90(TimedEffect *arg0) {
             packet.halfWidth = packet.halfHeight = func_150ADA68() * 503 + 405;
             result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extension, 0x10);
+                memcpy(result + 1, &extension, 0x10);
             }
             state->field_C -= 1.0f;
         } while (state->field_C > 1.0f);
     }
 }
 
-void level_w1_barn_arena_camera_update(struct108 *arg0) {
+void level_w1_barn_arena_camera_update(Camera *arg0) {
     s32 sp24;
     s32 sp20;
     s32 first;
-    struct108 *state;
+    Camera *state;
 
     state = arg0;
     first = func_1509BE40(0, 0x2007, 0xB7);
@@ -148,9 +148,9 @@ void level_w1_barn_arena_camera_update(struct108 *arg0) {
     sp20 = func_1509BE40(0, 0x2000, 0xBB);
     if (func_1509BE40(0, 0x5000 | TASK_TERMINATOR_HAYSTACK_2, 0x1A) != 0) {
         if (func_1509BE40(0, 0x5000 | TASK_SNOBBY_CATFISH, 0x1A) != 0) {
-            state->unk84 |= 0x4000;
+            state->availableModes |= 0x4000;
         }
-        state->unk84 |= 0x400000;
+        state->availableModes |= 0x400000;
         state->targetVerticalOffset = 0.0f;
     } else if (func_1509BE40(1, 0x4030, 6, 0x2000) != 0) {
         state->targetVerticalOffset = 235.0f;
@@ -161,8 +161,8 @@ void level_w1_barn_arena_camera_update(struct108 *arg0) {
         state->targetVerticalOffset = 60.0f;
     }
     if ((sp24 != 0) && (sp20 != -1)) {
-        state->unk5F0 |= 0x100;
+        state->specialFlags |= 0x100;
     } else {
-        state->unk5F0 &= ~0x100;
+        state->specialFlags &= ~0x100;
     }
 }

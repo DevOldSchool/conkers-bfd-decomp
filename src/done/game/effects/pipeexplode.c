@@ -74,13 +74,13 @@ typedef struct PipeExplodeMessage {
     u8 unk_1[3];
 } PipeExplodeMessage;
 
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void func_151539B4(void *, u8);
 void func_15152F70(void *, u8);
 void *func_150B3F5C(void *, Vec3f *, s16);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 
 void func_150B2740(u8 arg0, u8 arg1) {
@@ -89,7 +89,7 @@ void func_150B2740(u8 arg0, u8 arg1) {
     s16 count;
     PipeExplodeBurst burst;
 
-    func_1512D748(&D_800DBFF0[D_800BE9E8], 7, 1);
+    func_1512D748(&gCameras[D_800BE9E8], 7, 1);
     smoke.count = (func_150ADA20() & 1) + 3;
     smoke.position = D_8009F920[arg0].position;
     smoke.radius = 170.0f;
@@ -200,8 +200,8 @@ void func_150B2740(u8 arg0, u8 arg1) {
         GameE3900Spawn spark;
         PipeExplodeMessage message;
 
-        cosYaw = func_151423D8(D_8009F920[arg0].angle);
-        sinYaw = func_151423D8(D_8009F920[arg0].angle - 0x40);
+        cosYaw = effect_cos_byte(D_8009F920[arg0].angle);
+        sinYaw = effect_cos_byte(D_8009F920[arg0].angle - 0x40);
         position.x = D_8009F920[arg0].position.x - 150.0f * sinYaw;
         position.y = D_8009F920[arg0].position.y;
         position.z = D_8009F920[arg0].position.z - 150.0f * cosYaw;
@@ -238,9 +238,9 @@ void func_150B2740(u8 arg0, u8 arg1) {
             func_151494E0((void *)(s32)&message, 0x17);
         }
         func_150B3F5C(&spark, &position, 0x14);
-        func_10010F88(0xE7, 0x7FFF, 0, 2, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
+        sound_play(0xE7, 0x7FFF, 0, 2, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
                       D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
-        func_10010F88(0x22, 0x7FFF, 0, 0, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
+        sound_play(0x22, 0x7FFF, 0, 0, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
                       D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
     }
 }
@@ -275,8 +275,8 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 magnitude;
     PipeExplodePacket packet;
 
-    cosYaw = func_151423D8(arg8 - 0x40);
-    sinYaw = func_151423D8(arg8);
+    cosYaw = effect_cos_byte(arg8 - 0x40);
+    sinYaw = effect_cos_byte(arg8);
     packet.flags = 0x9E8;
     packet.angle[0] = 0.0f;
     packet.angle[1] = 0.0f;
@@ -289,10 +289,10 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position[2] = arg4;
     packet.field4 = 0.2f;
     magnitude = func_150ADA68() * 31.0f + 18.0f;
-    cosPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)) - 0x40);
-    sinPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)));
-    cosTilt = func_151423D8((s16)((s16)(48.0f * cosYaw) - 0x14) - 0x40);
-    sinTilt = func_151423D8((s16)((s16)(48.0f * cosYaw) - 0x14));
+    cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)) - 0x40);
+    sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)));
+    cosTilt = effect_cos_byte((s16)((s16)(48.0f * cosYaw) - 0x14) - 0x40);
+    sinTilt = effect_cos_byte((s16)((s16)(48.0f * cosYaw) - 0x14));
     packet.velocity[0] = magnitude * sinTilt * cosPitch;
     packet.velocity[1] = -magnitude * cosTilt;
     packet.velocity[2] = magnitude * sinTilt * sinPitch;
@@ -325,7 +325,7 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     func_15132A4C(&packet, 3, 0xFF, 0, arg14, 0);
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -351,25 +351,25 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     ModelEffect *result;
     f32 offset;
 
-    cosYaw = func_151423D8(arg8 - 0x40);
-    sinYaw = func_151423D8(arg8);
-    life = func_151422DC(6, "life", 1, 0x1F4, 0x12C,
+    cosYaw = effect_cos_byte(arg8 - 0x40);
+    sinYaw = effect_cos_byte(arg8);
+    life = tuning_value_get(6, "life", 1, 0x1F4, 0x12C,
                              "../Effects/PipeExplode/pipeexplode.c", 0x742);
-    gravityBase = func_151422DC(7, "min grav", -0x1388, 0, 0,
+    gravityBase = tuning_value_get(7, "min grav", -0x1388, 0, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x750) * 0.001f;
-    gravityRange = func_151422DC(8, "grav range", -0x1388, 0, 0,
+    gravityRange = tuning_value_get(8, "grav range", -0x1388, 0, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x752) * 0.001f;
-    speedBase = func_151422DC(9, "min speed", 0, 0x1F4, 0,
+    speedBase = tuning_value_get(9, "min speed", 0, 0x1F4, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x75A);
-    speedRange = func_151422DC(0xA, "speeed range", 0, 0x1F4, 0,
+    speedRange = tuning_value_get(0xA, "speeed range", 0, 0x1F4, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x75C);
-    scaleBase = func_151422DC(0xB, "min scale", 0, 0x1388, 0x3E8,
+    scaleBase = tuning_value_get(0xB, "min scale", 0, 0x1388, 0x3E8,
                              "../Effects/PipeExplode/pipeexplode.c", 0x761) * 0.1f;
-    scaleRange = func_151422DC(0xC, "scale  range", 0, 0x1388, 0,
+    scaleRange = tuning_value_get(0xC, "scale  range", 0, 0x1388, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x763) * 0.1f;
-    angleXZ = func_151422DC(0xD, "xz angle", -0xFF, 0xFF, 0,
+    angleXZ = tuning_value_get(0xD, "xz angle", -0xFF, 0xFF, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x769);
-    angleYZ = func_151422DC(0xE, "yz angle", -0xFF, 0xFF, 0,
+    angleYZ = tuning_value_get(0xE, "yz angle", -0xFF, 0xFF, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x76F);
     packet.flags = 0x29E9;
     packet.scale[0] = 1.0f;
@@ -384,10 +384,10 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position[2] = arg4;
     packet.field4 = 0.2f;
     magnitude = func_150ADA68() * speedRange + speedBase;
-    cosPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)) - 0x40);
-    sinPitch = func_151423D8((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)));
-    cosAngleYZ = func_151423D8((s16)((s16)(angleYZ * cosYaw) - 0x14) - 0x40);
-    sinAngleYZ = func_151423D8((s16)((s16)(angleYZ * cosYaw) - 0x14));
+    cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)) - 0x40);
+    sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)));
+    cosAngleYZ = effect_cos_byte((s16)((s16)(angleYZ * cosYaw) - 0x14) - 0x40);
+    sinAngleYZ = effect_cos_byte((s16)((s16)(angleYZ * cosYaw) - 0x14));
     packet.velocity[0] = magnitude * sinAngleYZ * cosPitch;
     packet.velocity[1] = -magnitude * cosAngleYZ;
     packet.velocity[2] = magnitude * sinAngleYZ * sinPitch;
@@ -419,7 +419,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fieldC = size;
     result = func_15132A4C(&packet, 3, 0xFF, 4, arg14, 0);
     if (result != NULL) {
-        func_10022EC0((u8 *)(result + 1), &offset, 4);
+        memcpy((u8 *)(result + 1), &offset, 4);
     }
     return 1;
 }

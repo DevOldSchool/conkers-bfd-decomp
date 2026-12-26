@@ -2,7 +2,7 @@
 #define ACTIVITY_IDS_H
 
 /*
- * Values of D_8003C8E0: what the game was doing last, for the crash screen. The
+ * Values of gLastActivity: what the game was doing last, for the crash screen. The
  * top byte is the activity and the rest a detail of it. The meaning comes from
  * the labels that the crash screen prints for each number.
  */

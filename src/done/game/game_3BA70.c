@@ -10,7 +10,7 @@
 void func_15012470(void);
 void func_15008A10(void);
 void func_15012770(void);
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 
 void func_1500E5C0(void) {
     s32 i;
@@ -39,7 +39,7 @@ void func_1500E5C0(void) {
         p[3] = 0;
     }
     D_80088870 = 0;
-    func_100226F0(D_800BE500, 5);
+    bzero(D_800BE500, 5);
     D_800D9950[0] = D_800D9950[1] = D_800D9950[2] = 0;
     D_80088980 = 0;
     D_800D9AA0[0] = 0;
@@ -55,7 +55,7 @@ void func_1500E70C(s32 level) {
 }
 
 void func_1500E738(void) {
-    switch (D_80082FA0) {                           /* switch 1; irregular */
+    switch (gViewLastIndex) {                           /* switch 1; irregular */
     case 0:                                         /* switch 1 */
         *(u8 *)&D_800DCA20 = 0;
         D_800DCA24 = 1.0f;
@@ -163,7 +163,7 @@ void level_the_windmill_init(void) {
         descriptor.depth = 900.0f - descriptor.z;
         func_15189900(&descriptor, 1);
     }
-    func_1000FA64(0x61F, (D_800BE9F0 == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
+    func_1000FA64(0x61F, (gLevel == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
 }
 /* Call context: func_15195AA8: unique active project prototype */
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);

@@ -19,10 +19,10 @@ typedef struct Game105FC0SoundPayload {
 } Game105FC0SoundPayload;
 
 void func_150DA484(struct TrailEffect *);
-void func_100111C8(s32 arg0, u16 arg1);
+void sound_stop(s32 arg0, u16 arg1);
 void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
 
-void func_150D8B10(struct127 *arg0, Vec3f *arg1) {
+void func_150D8B10(Actor *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
     arg1->y = (arg0->y_position + 20.0f);
     arg1->z = arg0->z_position;
@@ -59,21 +59,21 @@ typedef struct Game105FC0Payload {
     s8 timer;
 } Game105FC0Payload;
 void func_1000D96C(s32, s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_10022EC0(void *, const void *, u32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void *memcpy(void *, const void *, u32);
 void func_150D8B3C(void *, void *);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-s32 func_151EF610(void);
+s32 guRandom(void);
 
-void func_150D8B88(struct127 *owner) {
+void func_150D8B88(Actor *owner) {
     Game105FC0Spawn spawn;
     TrailEffect *object;
     Game105FC0Payload payload;
     Vec3f position;
-    struct126 *entity;
+    ActorExtension *entity;
 
     if (owner->extension != 0) {
-        if (D_800BE9F0 == LEVEL_W2_BOILERROOM) {
+        if (gLevel == LEVEL_W2_BOILERROOM) {
             func_1000D96C(0xA, 0x37, 0);
         }
         func_150D8B10(owner, &spawn.position);
@@ -86,7 +86,7 @@ void func_150D8B88(struct127 *owner) {
         payload.second = position;
         func_150D8B3C(owner, &payload.velocity);
         payload.length = 0.017241f;
-        payload.sound = func_10010F88((func_151EF610() % 2) + 0x1B6, 0x7FFFU, 0, 0, 0, 0, 0, 0, 500, 5000);
+        payload.sound = sound_play((guRandom() % 2) + 0x1B6, 0x7FFFU, 0, 0, 0, 0, 0, 0, 500, 5000);
         payload.value34 = 0.0f;
         payload.value2C = 0.0f;
         payload.offset.x = 0.0f;
@@ -105,7 +105,7 @@ void func_150D8B88(struct127 *owner) {
         spawn.flags = 0;
         object = func_15147A80(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
         if (object != 0) {
-            func_10022EC0(object->data, &payload, 0x50U);
+            memcpy(object->data, &payload, 0x50U);
         }
     }
 }
@@ -121,7 +121,7 @@ void func_150D8D84(Vec3f *arg0, Vec3f *arg1, f32 arg2) {
     arg0->z += sp4.z * arg2;
 }
 void func_150D8E1C(TrailEffect *arg0) {
-    arg0->unk_30 = 0;
+    arg0->updateCallback2 = 0;
     arg0->flags &= 0xFFFD;
     arg0->flags |= 8;
     arg0->flags |= 1;
@@ -209,7 +209,7 @@ s32 func_150D8E4C(Game105FC0State *arg0) {
             if (index < 0) {
                 index = arg0->capacity - 1;
             }
-            func_150D8D84(&samples[index].position, &samples[index].velocity, D_800BE9A4);
+            func_150D8D84(&samples[index].position, &samples[index].velocity, gFrameTimeStep);
         }
     }
     if (arg0->mode > 0) {
@@ -219,7 +219,7 @@ s32 func_150D8E4C(Game105FC0State *arg0) {
         arg0->position.y = 0.0f;
         arg0->position.z = 0.0f;
     }
-    timer->count += D_800BE9E4;
+    timer->count += gFrameTicks;
     if (timer->count >= 0x3D) {
         if (timer->owner != NULL && timer->owner->sub != NULL) {
             timer->owner->sub->count += 1;
@@ -243,7 +243,7 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
     if (owner->interactionState == 0 || owner->uniqueId != data->kind) {
         return 0;
     }
-    func_150D8B10((struct127 *)owner, &position);
+    func_150D8B10((Actor *)owner, &position);
     func_150D8B3C(owner, &velocity);
     arg0->origin = position;
     if (data->flags & 1) {
@@ -251,18 +251,18 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
         u16 flags = owner->sub->unk_8A;
 
         if (flags & 0x2000) {
-            data->length += 0.001379f * D_800BE9A4;
+            data->length += 0.001379f * gFrameTimeStep;
             if (data->length > 0.042931f) {
                 data->length = 0.042931f;
             }
         } else {
-            data->length -= 0.001379f * D_800BE9A4;
+            data->length -= 0.001379f * gFrameTimeStep;
             if (data->length < 0.017241f) {
                 data->length = 0.017241f;
             }
         }
     }
-    data->value34 += 0.38000003f * D_800BE9A4;
+    data->value34 += 0.38000003f * gFrameTimeStep;
     if (data->value34 > 1.0f) {
         f32 time;
         f32 inv;
@@ -274,7 +274,7 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
         Vec3f posStep;
         Vec3f velStep;
 
-        time = data->value2C + D_800BE9A4;
+        time = data->value2C + gFrameTimeStep;
         inv = 1.0f / data->value34;
         curPos = data->second;
         curVel = data->velocity;
@@ -369,7 +369,7 @@ typedef struct Game105FC0Hit {
 } Game105FC0Hit;
 
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_1505A250(f32, f32, f32, f32 *, f32 *);
 s32 func_1505D024(void *, s32, u16, s32);
 f32 func_15144528(f32, f32, f32);
@@ -416,7 +416,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
             delta.x = record->position.x - previous->x;
             delta.y = record->position.y - previous->y;
             delta.z = record->position.z - previous->z;
-            record->length = func_15143E64(&delta);
+            record->length = vector_length(&delta);
             length += record->length;
             if (length > 1195.0f) {
                 if (record->length) {
@@ -492,8 +492,8 @@ s32 func_150D942C(Game105FC0State *arg0) {
                             target->timer = 0;
                         } else {
                             func_1505D024(target, 0xE0036,
-                                          ((u16)(func_150484A0(direction.x, direction.z) * 10430.378f) - 0x4000) | 1,
-                                          (struct127 *)owner - D_800CC2D0);
+                                          ((u16)(math_atan2(direction.x, direction.z) * 10430.378f) - 0x4000) | 1,
+                                          (Actor *)owner - gActors);
                         }
                     }
                     record->position = hit.position;
@@ -521,7 +521,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
         Game105FC0TrailRecord *entry;
         f32 sum;
 
-        timer->phase += -395.0f * D_800BE9A4;
+        timer->phase += -395.0f * gFrameTimeStep;
         timer->phase = func_15144528(timer->phase, 16383.0f, -16384.0f);
         sum = 0.0f;
         i = arg0->current;
@@ -571,11 +571,11 @@ s32 func_150D942C(Game105FC0State *arg0) {
 }
 
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     Game105FC0TrailRecord *records;
@@ -604,12 +604,12 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     if (vtx == NULL) {
         return gdl;
     }
-    camera = func_15144B34(arg2);
+    camera = camera_get_position(arg2);
     flag = 1;
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
-    gdl = func_15142B7C(gdl, 0x220005, 0x1D0600);
-    gdl = func_1513F4E4(gdl, 0x4E, &flag);
-    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    gdl = render_set_geometry_mode(gdl, 0x220005, 0x1D0600);
+    gdl = render_set_combine_mode(gdl, 0x4E, &flag);
+    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
     if (arg0->flags & 2) {
         index = arg0->head - 1;
         if (index < 0) {
@@ -723,7 +723,7 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 1, 3, 2, 0);
         if (nextTexture < curTexture) {
-            func_10022EC0(vtx, vtx - 2, 0x20);
+            memcpy(vtx, vtx - 2, 0x20);
             vtx[-2].tc[0] -= 0x8000;
             vtx++;
             vtx[-2].tc[0] -= 0x8000;
@@ -749,7 +749,7 @@ void func_150DA484(TrailEffect *arg0) {
     temp_v0 = arg0->data;
     sound = temp_v0->sound;
     if (sound != 0) {
-        func_100111C8(sound & 0xFFFF, sound);
+        sound_stop(sound & 0xFFFF, sound);
     }
 }
 void func_150DA4B4(void *arg0) {
@@ -783,7 +783,7 @@ void func_150DA50C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     } else if (value == 0) {
         value = arg1->subject.address;
         if (((s32)data->owner == value) || (data->kind == arg1->unk_04.key)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (value == 0x2D) {
         if ((s32)data->owner == arg1->subject.address) {
@@ -797,7 +797,7 @@ void func_150DA50C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void func_15147D64(void *, u8);
 
-void func_150DA5EC(struct127 *arg0, f32 arg1) {
+void func_150DA5EC(Actor *arg0, f32 arg1) {
     struct {
         void *object;
         u8 type;
@@ -891,7 +891,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
     target = arg1->object;
     if (arg1->count != 0) {
         if (arg1->count >= 2 && (target->kind == 0x33 || target->kind == 0x3A)) {
-            timer->unk_48 += (0.19900002f + func_150ADA68() * 0.15400001f) * D_800BE9A4;
+            timer->unk_48 += (0.19900002f + func_150ADA68() * 0.15400001f) * gFrameTimeStep;
             if (timer->unk_48 > 1.0f) {
                 Game105FC0SparkEffect *result;
 
@@ -925,7 +925,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.offsetY = 0.0f;
                 packet.offsetZ = 0.0f;
                 packet.position = arg1->position;
-                packet.velocity = D_800A5480;
+                packet.velocity = gVectorZero;
                 do {
                     aux.field0 = func_150ADA20();
                     // RULE-EXCEPTION: value-neutral cast, (s16) makes the reference's move t9,v0 at 0x150DA884; without it 975
@@ -942,13 +942,13 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     packet.halfWidth = packet.halfHeight = func_150ADA68() * 116.0f + 131.0f;
                     result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->group);
                     if (result != NULL) {
-                        func_10022EC0(&result->aux, &aux, 0x10);
+                        memcpy(&result->aux, &aux, 0x10);
                     }
                     timer->unk_48 -= 1.0f;
                 } while (timer->unk_48 > 1.0f);
             }
         } else {
-            timer->unk_44 += (0.060000002f + func_150ADA68() * 0.060000002f) * D_800BE9A4;
+            timer->unk_44 += (0.060000002f + func_150ADA68() * 0.060000002f) * gFrameTimeStep;
             if (timer->unk_44 > 1.0f) {
                 Game105FC0DebrisConfig config;
                 u8 out[0x24];
@@ -981,7 +981,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                     burst.x = -arg2->x;
                     burst.y = -arg2->y;
                     burst.z = -arg2->z;
-                    burst.a = burst.b = D_800A5480;
+                    burst.a = burst.b = gVectorZero;
                     burst.range = 300.0f;
                     do {
                         func_15153CCC(&burst, &config, out, arg0->unk_C, arg0->group);
@@ -1003,7 +1003,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
             }
         }
         if (arg1->count == 1) {
-            timer->unk_40 += (0.2f + func_150ADA68() * 0.104f) * D_800BE9A4;
+            timer->unk_40 += (0.2f + func_150ADA68() * 0.104f) * gFrameTimeStep;
             if (timer->unk_40 > 1.0f) {
                 do {
                     func_151D9B8C(3, func_150ADA68() * 30.0f + 15.0f,

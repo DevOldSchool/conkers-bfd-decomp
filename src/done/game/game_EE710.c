@@ -63,7 +63,7 @@ typedef struct FootSpawned {
 } FootSpawned;
 
 /* Raw callers select foot 0 or 1 and supply the active actor. */
-void func_150C1260(struct127 *owner, u8 arg1) {
+void func_150C1260(Actor *owner, u8 arg1) {
     Vec3f position;
     s32 joint;
     f32 scale;
@@ -125,8 +125,8 @@ void func_150C1260(struct127 *owner, u8 arg1) {
     while (count--) {
         angle = func_150ADA20() & 0xFF;
         speed = ((func_150ADA68() * 0.9f) + 0.1f) * 18.0f * scale;
-        cosv = func_151423D8(angle - 0x40);
-        sinv = func_151423D8(angle);
+        cosv = effect_cos_byte(angle - 0x40);
+        sinv = effect_cos_byte(angle);
         particle.field54 = (func_150ADA20() & 0x1F) + 0xF;
         particle.field28 = (radius * cosv) + position.x;
         particle.field2C = owner->groundY + 2.0f;

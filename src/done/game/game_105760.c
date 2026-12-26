@@ -11,7 +11,7 @@ void level_w2_boilerroom_update(s32 arg0) {
 
 }
 
-s32 func_150D82BC(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150D82BC(ActorAttachment *arg0, Actor *arg1) {
     s32 index;
     s8 *display;
     f32 scaled;
@@ -44,7 +44,7 @@ s32 func_150D82BC(ActorAttachment *arg0, struct127 *arg1) {
     }
     return 0;
 }
-s32 func_150D83D8(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150D83D8(ActorAttachment *arg0, Actor *arg1) {
     s32 index;
     s8 *display;
     f32 scaled;
@@ -59,7 +59,7 @@ s32 func_150D83D8(ActorAttachment *arg0, struct127 *arg1) {
         }
         break;
     case 1:
-        arg0->unk_3C += D_800BE9E4;
+        arg0->unk_3C += gFrameTicks;
         if (arg0->unk_3C >= 0x64) {
             arg0->unk_3C = 0x64;
             arg0->unk_38 = 2;
@@ -71,7 +71,7 @@ s32 func_150D83D8(ActorAttachment *arg0, struct127 *arg1) {
         }
         break;
     case 3:
-        arg0->unk_3C -= D_800BE9E4 * 4;
+        arg0->unk_3C -= gFrameTicks * 4;
         if (arg0->unk_3C <= 0) {
             arg0->unk_3C = 0;
             arg0->unk_38 = 4;

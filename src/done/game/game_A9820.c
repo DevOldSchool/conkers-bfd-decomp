@@ -34,14 +34,14 @@ typedef struct GameA9820Owner {
     f32 field_960;
 } GameA9820Owner;
 
-void func_1507C3E0(struct127 *, s16 *, s16 *, s16 *);
+void func_1507C3E0(Actor *, s16 *, s16 *, s16 *);
 
 void func_1507C370(void) {
-    struct127 *actor;
+    Actor *actor;
     GameA9820Nested *nested;
     s32 index;
 
-    actor = D_800CC2D0;
+    actor = gActors;
     index = 0;
     if (D_8008FD8C > 0) {
         do {
@@ -65,7 +65,7 @@ void func_150492CC(f32, f32, f32);
  * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The notes in the body keep
  * this function pending in the rule checker. The rest of the code follows the ROM.
  */
-void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
+void func_1507C3E0(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
     f32 height;
     f32 width;
     f32 depth;
@@ -105,7 +105,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
     } else if (actor->interaction_state == 0x2C) {
         width = depth = 80.0f;
         height = 160.0f;
-    } else if (actor->unk5 == 5) {
+    } else if (actor->drawType == 5) {
         height = actor->collisionHalfHeight * 2.0f;
         width = depth = actor->collisionRadius;
     } else {
@@ -146,7 +146,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
                 depth = width = 60.0f;
                 height = 180.0f;
                 if (nested != NULL) {
-                    if ((actor->camera != NULL && actor->camera->unk73C != 0) || nested->field_197 != 0 ||
+                    if ((actor->camera != NULL && actor->camera->aiming != 0) || nested->field_197 != 0 ||
                         nested->field_1B3 != 0) {
                         width *= 2.0f;
                         depth *= 2.0f;
@@ -203,7 +203,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
             width = depth = actor->collisionRadius;
             break;
         }
-        if (actor->carriedActor > 100 && D_800CC2D0[actor->carriedActor - 100].id == 0x13) {
+        if (actor->carriedActor > 100 && gActors[actor->carriedActor - 100].id == 0x13) {
             depth += 120.0f * actor->xz_scale;
             height += 100.0f * actor->y_scale;
         }

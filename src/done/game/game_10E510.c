@@ -30,7 +30,7 @@ typedef struct Game10E510Payload1060 {
     f32 zero;
 } Game10E510Payload1060;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 
@@ -45,16 +45,16 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
         return 0;
     }
     payload.index = arg0;
-    payload.object = func_151149AC(D_800A0FE0[arg0]);
+    payload.object = placed_object_find_by_id(D_800A0FE0[arg0]);
     if (payload.object == 0) {
         return 0;
     }
     func_1510F800(0);
     payload.value = func_1510FD20(payload.object->x, payload.object->z);
     payload.zero = 0.0f;
-    result = func_15149130(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, group);
+    result = timer_callback_object_create(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &payload, 0x10U);
+        memcpy(result + 1, &payload, 0x10U);
     }
     return (s32)result;
 }
@@ -103,11 +103,11 @@ void func_150E114C(TimedEffect *arg0) {
     f32 offset[3];
 
     payload = (Game10E510Payload1060 *)(arg0 + 1);
-    payload->zero += (204.0f + func_150ADA68() * 159.0f) * 0.001f * D_800BE9A4;
+    payload->zero += (204.0f + func_150ADA68() * 159.0f) * 0.001f * gFrameTimeStep;
     if (payload->zero > 1.0f) {
         i = 0;
         mask = 0;
-        for (; i <= D_80082FA0; i++) {
+        for (; i <= gViewLastIndex; i++) {
             mask |= 1 << i;
         }
         if (!(((s16 *)payload->value)[1] & mask)) {
@@ -179,7 +179,7 @@ void func_150E114C(TimedEffect *arg0) {
             descriptor.velocity[2] = offset[2] * speed;
             object = func_15130374(&descriptor, 1, 4, arg0->unk_0C, arg0->link.group);
             if (object != NULL) {
-                func_10022EC0(object + 1, &extra, 4);
+                memcpy(object + 1, &extra, 4);
             }
             payload->zero -= 1.0f;
         } while (payload->zero > 1.0f);

@@ -69,7 +69,7 @@ const Vec3f D_800A2610 = { 31.0f, -24.0f, 43.0f };
 const Vec3f D_800A261C = { -51.0f, -24.0f, 43.0f };
 const Vec3f D_800A2628 = { 81.0f, -24.0f, 43.0f };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game1368C0Spawn9410 {
     void *source;
@@ -82,7 +82,7 @@ typedef struct Game1368C0Spawn9410 {
     u8 pad12[2];
 } Game1368C0Spawn9410;
 
-void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
+void *func_15109410(Actor *arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *result;
     Game1368C0Spawn9410 spawn;
@@ -105,16 +105,16 @@ void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
     spawn.field_11 = arg3;
     spawn.source = arg0;
     spawn.type = arg0->unique_id;
-    result = func_15149130(type, -1, 0x1A, -1, enabled, 0x1A,
+    result = timer_callback_object_create(type, -1, 0x1A, -1, enabled, 0x1A,
                           arg5 + 0x14, arg6, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &spawn, 0x14U);
+        memcpy(result + 1, &spawn, 0x14U);
     }
     return result;
 }
 
 void func_15143134(const f32 *, f32 *, s32);
-s32 func_15145128(void *, void *, f32 *, f32 *);
+s32 vector_normalize(void *, void *, f32 *, f32 *);
 f32 func_150ADA68(void);
 
 typedef struct Game1368C0Effect {
@@ -126,7 +126,7 @@ typedef struct Game1368C0Effect {
 
 void func_151094FC(Game1368C0Effect *arg0) {
     s32 callback;
-    struct127 *source;
+    Actor *source;
     Vec3f position;
     Vec3f first;
     Vec3f second;
@@ -146,7 +146,7 @@ void func_151094FC(Game1368C0Effect *arg0) {
         arg0->unk_0E = -1;
         return;
     }
-    state->zero += state->value * D_800A2504[6] * D_800BE9A4;
+    state->zero += state->value * D_800A2504[6] * gFrameTimeStep;
     if (state->field_11 != -1 && source->jointMatrices != NULL) {
         if (state->zero > 1.0f) {
             do {
@@ -170,7 +170,7 @@ void func_151094FC(Game1368C0Effect *arg0) {
                 direction.x = (((third.x - second.x) * random) + second.x) - first.x;
                 direction.y = (((third.y - second.y) * random) + second.y) - first.y;
                 direction.z = (((third.z - second.z) * random) + second.z) - first.z;
-                func_15145128(&direction, &direction, NULL, NULL);
+                vector_normalize(&direction, &direction, NULL, NULL);
                 D_80088C64[state->field_11](arg0, &position, &first, &second, &third, &direction);
                 state->zero -= 1.0f;
             } while (state->zero > 1.0f);
@@ -440,7 +440,7 @@ void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     burst.value74 = 25;
     func_15132A4C(&burst, 3, 0xFF, 0, arg0->flags, arg0->color);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game1368C0Spawn {
     void *source;
@@ -474,16 +474,16 @@ s32 func_15109ED4(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
     spawn.field_D = arg3;
     spawn.source = (void *)arg0;
     /* The size addition wraps in the 32-bit target; signed overflow is not valid C. */
-    value = func_15149130(var_a0, -1, 0x1B, -1, enabled,
+    value = timer_callback_object_create(var_a0, -1, 0x1B, -1, enabled,
                              0x1B, (s32)((u32)arg5 + 0x10U), arg6, group);
     if (value != 0) {
-        func_10022EC0(value + 1, &spawn, 0x10);
+        memcpy(value + 1, &spawn, 0x10);
     }
     /* Preserve the existing s32 return ABI for the target pointer bits. */
     return (s32)value;
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1511490C(void *, void *);
+void placed_object_build_transform(void *, void *);
 
 typedef struct Game1368C0Owner9FB8 {
     u8 unk_00[0x28];
@@ -507,13 +507,13 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
     Game1368C0Spawn *state;
 
     state = &arg0->spawn;
-    state->zero += state->value * D_800A2504[6] * D_800BE9A4;
+    state->zero += state->value * D_800A2504[6] * gFrameTimeStep;
     if (state->field_D != -1) {
         if (state->zero > 1.0f) {
             do {
                 f32 remaining;
 
-                func_1511490C(matrix, state->source);
+                placed_object_build_transform(matrix, state->source);
                 // RULE-EXCEPTION: reuse, random holds each of the three draws; a separate local per draw scores 215 (frame 0x118), multiplying the call directly 20 (mul.s operand order)
                 random = func_150ADA68();
                 remaining = D_800A2504[6] * random;
@@ -536,7 +536,7 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
                 direction.x = (((third.x - second.x) * random) + second.x) - first.x;
                 direction.y = (((third.y - second.y) * random) + second.y) - first.y;
                 direction.z = (((third.z - second.z) * random) + second.z) - first.z;
-                func_15145128(&direction, &direction, NULL, NULL);
+                vector_normalize(&direction, &direction, NULL, NULL);
                 D_80088C64[state->field_D](arg0, &position, &first, &second, &third, &direction);
                 state->zero -= 1.0f;
             } while (state->zero > 1.0f);
@@ -553,7 +553,7 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
 }
 
 typedef struct Game1368C0Locals {
-    struct127 *source;
+    Actor *source;
     u8 type;
     u8 pad5[3];
     f32 zero;
@@ -562,7 +562,7 @@ typedef struct Game1368C0Locals {
     s32 saved;
 } Game1368C0Locals;
 
-void *func_1510A344(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void *func_1510A344(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *value;
     struct {
         void *source;
@@ -581,16 +581,16 @@ void *func_1510A344(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
     locals.zero = 0.0f;
     locals.value_1 = 0.20400001f;
     locals.value_2 = 0.822f;
-    value = func_15149130(initialTimer, -1, 0x1C, -1, 1, 0x1C, 0x14, arg2, group);
+    value = timer_callback_object_create(initialTimer, -1, 0x1C, -1, 1, 0x1C, 0x14, arg2, group);
     if (value != 0) {
-        func_10022EC0(value + 1, &locals.source, 0x14);
+        memcpy(value + 1, &locals.source, 0x14);
     }
     return value;
 }
 
 void func_1510A40C(TimedEffect *arg0) {
     Game1368C0Locals *state;
-    struct127 *source;
+    Actor *source;
     Vec3f origins[2];
     Vec3f directions[2];
     s32 transform;
@@ -607,7 +607,7 @@ void func_1510A40C(TimedEffect *arg0) {
         arg0->timer = -1;
         return;
     }
-    state->zero += (state->value_1 + func_150ADA68() * state->value_2) * D_800BE9A4;
+    state->zero += (state->value_1 + func_150ADA68() * state->value_2) * gFrameTimeStep;
     if (state->zero > 1.0f && source->jointMatrices != NULL) {
         transform = (s32)&source->jointMatrices[9];
         func_15143134(&D_800A2604.x, &origins[0].x, transform);
@@ -673,7 +673,7 @@ void func_1510A40C(TimedEffect *arg0) {
             spawn.velocityZ = directions[index].z * speed;
             created = func_15130374((s32)packet, 1, 4, arg0->unk_0C, arg0->link.group);
             if (created != NULL) {
-                func_10022EC0(created + 1, &extra, 4);
+                memcpy(created + 1, &extra, 4);
             }
             state->zero -= 1.0f;
         } while (state->zero > 1.0f);

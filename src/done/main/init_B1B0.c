@@ -403,9 +403,9 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (D_80041F04 & 1) {
         if (arg0 == 0) {
             func_800088F0(((u8 *)&arg1)[3], 0x8000, 1);
-            if (D_800BE9F0 == LEVEL_W1_BARN_INSIDE || D_800BE9F0 == LEVEL_W1_BARN_OUTSIDE) {
+            if (gLevel == LEVEL_W1_BARN_INSIDE || gLevel == LEVEL_W1_BARN_OUTSIDE) {
                 func_80008790(((u8 *)&arg1)[3], 0x7000, 0, 0);
-            } else if (D_800BE9F0 != LEVEL_W1_DOG_FISH) {
+            } else if (gLevel != LEVEL_W1_DOG_FISH) {
                 func_80008790(((u8 *)&arg1)[3], 0xCA, 0, 0);
             }
             func_800085B8(((u8 *)&arg1)[3], 0xF, 1);
@@ -413,15 +413,15 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0 = 1;
     } else if (arg0 != 0) {
         func_800088F0(((u8 *)&arg1)[3], 0x8000, 0);
-        if (D_800BE9F0 == LEVEL_W1_BARN_INSIDE || D_800BE9F0 == LEVEL_W1_BARN_OUTSIDE) {
+        if (gLevel == LEVEL_W1_BARN_INSIDE || gLevel == LEVEL_W1_BARN_OUTSIDE) {
             func_80008790(((u8 *)&arg1)[3], 0x7000, 0xFF, 0);
-        } else if (D_800BE9F0 != LEVEL_W1_DOG_FISH) {
+        } else if (gLevel != LEVEL_W1_DOG_FISH) {
             func_80008790(((u8 *)&arg1)[3], 0xCA, 0xFF, 0);
         }
         func_800085B8(((u8 *)&arg1)[3], 0xF, 0);
         arg0 = 0;
     }
-    if (D_800BE9F0 == LEVEL_W1_BEE_CAVERN) {
+    if (gLevel == LEVEL_W1_BEE_CAVERN) {
         func_80011FA0(4);
         if (bit2 == 0) {
             bit2 = 2;
@@ -438,7 +438,7 @@ void func_8000E40C(s32, s32);
 s32 func_8000B830(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flag;
 
-    flag = D_800DBFF0->unk5F0 & 1;
+    flag = gCameras->specialFlags & 1;
     if (flag != 0 && arg0 == 0) {
         arg0 = 1;
         func_8000E40C(0x10, 0x3E8);
@@ -456,7 +456,7 @@ void func_8000DF68(s32, s32, s32);
 s32 func_8000B8B8(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 volume;
 
-    if (D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
+    if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
         if ((arg0 & 1) && D_80041F0C == 0) {
             func_8000E46C(0x13, 0, 0x1000, 0);
             arg0 &= ~1;
@@ -565,7 +565,7 @@ s32 func_8000BCBC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         func_80008790(((u8 *)&arg1)[3], 3, 0x10, 0);
         func_8000886C(((u8 *)&arg1)[3], 4, 0);
         arg0 = 1;
-    } else if (D_800BE9F0 == LEVEL_W2_HARBOUR) {
+    } else if (gLevel == LEVEL_W2_HARBOUR) {
         arg2 -= 24.0f;
         arg4 -= 3015.0f;
         distance = arg2 * arg2 + arg4 * arg4;
@@ -626,7 +626,7 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0 = 0x80;
         initialized = 1;
     }
-    if (D_800BE9F0 != LEVEL_FRONTEND) {
+    if (gLevel != LEVEL_FRONTEND) {
         func_80008F24(((u8 *)&arg1)[3]);
         return arg0;
     }
@@ -680,7 +680,7 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         case 1:
             countdown = arg0 & 0x7C;
             if (countdown != 0) {
-                countdown -= (D_800BE9E4 >> 1) * 4;
+                countdown -= (gFrameTicks >> 1) * 4;
                 if (countdown <= 0) {
                     func_8000E704(0x22, 0, 0xFFFF);
                     arg0 = 0x81;
@@ -727,7 +727,7 @@ s32 func_8000C350(s32 arg0, u8 arg1, s32 arg2, s32 arg3) {
         return arg0;
     }
     id = arg0 & 0x7F;
-    if (D_800BE9F0 != LEVEL_FRONTEND) {
+    if (gLevel != LEVEL_FRONTEND) {
         func_80008F24(arg1);
     } else if (id != D_80041F08) {
         switch (D_80041F08) {
@@ -776,7 +776,7 @@ s32 func_8000C530(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
         countdown = 0x1E;
     }
     if (countdown != 0) {
-        countdown -= D_800BE9E4;
+        countdown -= gFrameTicks;
         if (countdown <= 0) {
             countdown = 0;
             mode = 0;
@@ -810,7 +810,7 @@ s32 func_8000C530(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
         fade = 0xFF000000;
     }
     if (fade != 0) {
-        upper = ((u32)D_800BE9E4 << 23) & 0xFF000000;
+        upper = ((u32)gFrameTicks << 23) & 0xFF000000;
         if (upper < fade) {
             fade -= upper;
         } else {
@@ -829,7 +829,7 @@ s32 func_8000C7E8(s32 arg0, s32 arg1, f32 arg2, s32 arg3, f32 arg4) {
     f32 distance;
     f32 value;
 
-    if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID) {
+    if (gLevel == LEVEL_W1_ROCK_SOLID) {
         if (arg0 != 2) {
             if (func_8000B1B0(9) == 0) {
                 func_8000E704(0x3E, 0, 0xFFFF);
@@ -867,13 +867,13 @@ s32 func_8000C934(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flag;
 
     result.output[0] = 0;
-    flag = D_800DBFF0->unk5F0 & 1;
+    flag = gCameras->specialFlags & 1;
     if (flag != 0) {
         maximum = 0x7FFF;
     } else {
         maximum = 0x2EE0;
     }
-    if (D_800BE9F0 == LEVEL_W1_U_BEND && flag == 0) {
+    if (gLevel == LEVEL_W1_U_BEND && flag == 0) {
         func_800114D0(0x898, 0x42A, -0x640, maximum,
                       0xBB8, 0x5DC, 0, result.output, 0);
         result.value = result.output[0];
@@ -891,8 +891,8 @@ s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_8000CA18(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 value;
 
-    if (D_800BE9F0 == LEVEL_W1_U_BEND) {
-        if (D_800DBFF0->unk5F0 & 1) {
+    if (gLevel == LEVEL_W1_U_BEND) {
+        if (gCameras->specialFlags & 1) {
             value = 0;
         } else {
             func_800114D0(0x898, 0x42A, -0x640, 0x5DC0,
@@ -916,7 +916,7 @@ s32 func_8000CAE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     bit2 = arg0 & 2;
     arg0 &= 1;
-    if (D_800BE9F0 == LEVEL_W1_BRONTO_THROAT) {
+    if (gLevel == LEVEL_W1_BRONTO_THROAT) {
         func_80011FA0(4);
         if (arg0 == 0) {
             arg0 = 1;
@@ -988,7 +988,7 @@ void func_8000CC54(s32 arg0) {
 
 s32 func_8000CD40(s32 arg0, s32 arg1, s32 arg2) {
     if (arg1 != arg0) {
-        arg2 *= D_800BE9E4;
+        arg2 *= gFrameTicks;
         if (arg0 < arg1) {
             arg0 += arg2;
             if (arg1 < arg0) {
@@ -1075,7 +1075,7 @@ void func_8000CEAC(s32 arg0) {
                                 D_80041970[arg0][bit] ^= 1;
                                 step >>= 1;
                                 if (D_80041970[arg0][bit] == 0) {
-                                    D_800418B0[arg0][bit] = step * D_800BE9E4 + 0x8000;
+                                    D_800418B0[arg0][bit] = step * gFrameTicks + 0x8000;
                                 }
                                 D_800417C0[arg0][bit] = step;
                                 break;
@@ -1088,7 +1088,7 @@ void func_8000CEAC(s32 arg0) {
                                 break;
                             default:
                                 D_80041970[arg0][bit] |= 1;
-                                D_800418B0[arg0][bit] = step * D_800BE9E4;
+                                D_800418B0[arg0][bit] = step * gFrameTicks;
                                 D_800417C0[arg0][bit] = step;
                                 break;
                             }
@@ -1099,7 +1099,7 @@ void func_8000CEAC(s32 arg0) {
                 }
                 D_800419A0 = arg0;
             } else if (D_80041F04 & 1) {
-                func_8507E7E4(D_800CC2D0, 0x44, 1, 0x12, 5);
+                func_8507E7E4(gActors, 0x44, 1, 0x12, 5);
             }
         }
         if (D_800417B0[arg0]->current == 0) {
@@ -1114,7 +1114,7 @@ void func_8000CEAC(s32 arg0) {
         }
         for (bit = 0; bit != 16; bit++) {
             if (D_800418B0[arg0][bit] != 0) {
-                D_800418B0[arg0][bit] -= D_800417C0[arg0][bit] * D_800BE9E4;
+                D_800418B0[arg0][bit] -= D_800417C0[arg0][bit] * gFrameTicks;
                 if (D_800418B0[arg0][bit] < 0) {
                     D_800418B0[arg0][bit] = 0;
                 }

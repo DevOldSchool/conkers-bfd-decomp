@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_15011FA0(s32 arg0) {
     f32 sp34[3];
@@ -16,8 +16,8 @@ void func_15011FA0(s32 arg0) {
     sp34[0] = 50.0f;
     sp34[1] = 50.0f;
     sp34[2] = 0.0f;
-    temp_v0 = func_15149130(0x12C, -1, 0x48, -1, 0, 0, 0xC, 0xFF, 1);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x48, -1, 0, 0, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, sp34, 0xC);
+        memcpy(temp_v0 + 1, sp34, 0xC);
     }
 }

@@ -29,11 +29,11 @@ void func_150A71C8(Vtx *, s32, f32 *, u8 *, u8 *, Vtx *);
 void func_150A7360(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
 void func_150A751C(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
 void func_150A7960(f32 (*)[4], f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1511490C(f32 (*)[4], Game1A48C0Object *);
-void *func_10003C40(s32, s32, s32, s32);
+void placed_object_build_transform(f32 (*)[4], Game1A48C0Object *);
+void *memory_alloc(s32, s32, s32, s32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -58,10 +58,10 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
     f32 rad;
     u8 value;
 
-    effect = func_10003C40(sizeof(VertexEffect), 1, 0, 0);
+    effect = memory_alloc(sizeof(VertexEffect), 1, 0, 0);
     if (effect != NULL) {
         D_800DD410[D_800DD418++] = effect;
-        object = func_151149AC(objectId);
+        object = placed_object_find_by_id(objectId);
         effect->objectId = objectId;
         effect->flags = flags;
         shared = 0;
@@ -100,12 +100,12 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
             effect->colorWave[4] = arg14;
             effect->colorWave[5] = arg15;
         }
-        effect->vertexPhases = func_10003C40(object->vertexCount, 1, 0, 0);
+        effect->vertexPhases = memory_alloc(object->vertexCount, 1, 0, 0);
         if ((flags & 3) == 2) {
-            effect->vertexDirections = func_10003C40(object->vertexCount, 1, 0, 0);
+            effect->vertexDirections = memory_alloc(object->vertexCount, 1, 0, 0);
         }
         if ((flags & 4) == 4) {
-            effect->vertexAmplitudes = func_10003C40(object->vertexCount * 4, 1, 0, 0);
+            effect->vertexAmplitudes = memory_alloc(object->vertexCount * 4, 1, 0, 0);
         }
         if ((flags & 0x10) == 0x10) {
             rad = -angle * 0.017453292f;
@@ -151,7 +151,7 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
                     effect->vertexDirections[i] = value;
                     continue;
                 }
-                length = func_150484A0(dx, dz);
+                length = math_atan2(dx, dz);
                 effect->vertexDirections[i] = length * 40.743664f;
             }
         }
@@ -172,61 +172,61 @@ void func_15177A94(void) {
 
     for (i = 0; i < D_800DD418; i++) {
         effect = D_800DD410[i];
-        object = func_151149AC(effect->objectId);
+        object = placed_object_find_by_id(effect->objectId);
         if (!(object->unk_6F & 0xF)) {
             continue;
         }
         if (effect->shared == 0) {
             source = object->baseVertices;
         } else {
-            source = object->vertices[D_800BE9C0];
+            source = object->vertices[gFrameBufferIndex];
         }
         if ((effect->flags & 3) == 1) {
             if ((effect->flags & 4) == 4) {
-                func_150A7360(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                func_150A7360(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
                               effect->colorWave, effect->vertexPhases, effect->vertexAmplitudes, source);
             } else {
-                func_150A71C8(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                func_150A71C8(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
                               effect->colorWave, effect->vertexPhases, source);
             }
         } else if ((effect->flags & 3) == 0) {
             if ((effect->flags & 4) == 4) {
-                func_150A6FA0(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                func_150A6FA0(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
                               effect->vertexPhases, effect->vertexAmplitudes, source);
             } else {
-                func_150A70C0(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                func_150A70C0(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
                               effect->vertexPhases, source);
             }
         } else if ((effect->flags & 3) == 2) {
             if ((effect->flags & 4) == 4) {
-                func_150A751C(object->vertices[D_800BE9C0], object->vertexCount, &effect->inverseRadiusSq,
+                func_150A751C(object->vertices[gFrameBufferIndex], object->vertexCount, &effect->inverseRadiusSq,
                               effect->vertexDirections, effect->vertexPhases, effect->vertexAmplitudes, source);
             }
         }
     }
     for (i = 0; i < D_800DD418; i++) {
         effect = D_800DD410[i];
-        object = func_151149AC(effect->objectId);
+        object = placed_object_find_by_id(effect->objectId);
         if (object->unk_6F & 0xF) {
 
             if (effect->shared == 0) {
-                object = func_151149AC(effect->objectId);
+                object = placed_object_find_by_id(effect->objectId);
                 if (object->rotation[0] == 0.0f && object->rotation[1] == 0.0f && object->rotation[2] == 0.0f &&
                     object->scale[0] == 1.0f && object->scale[1] == 1.0f && object->scale[2] == 1.0f) {
                     for (j = 0; j < object->vertexCount; j++) {
-                        object->vertices[D_800BE9C0][j].v.ob[0] = object->baseVertices[j].v.ob[0] + object->x;
-                        object->vertices[D_800BE9C0][j].v.ob[1] = object->vertices[D_800BE9C0][j].v.ob[1] + object->y;
-                        object->vertices[D_800BE9C0][j].v.ob[2] = object->baseVertices[j].v.ob[2] + object->z;
+                        object->vertices[gFrameBufferIndex][j].v.ob[0] = object->baseVertices[j].v.ob[0] + object->x;
+                        object->vertices[gFrameBufferIndex][j].v.ob[1] = object->vertices[gFrameBufferIndex][j].v.ob[1] + object->y;
+                        object->vertices[gFrameBufferIndex][j].v.ob[2] = object->baseVertices[j].v.ob[2] + object->z;
                     }
                 } else {
-                    func_1511490C(transform, object);
+                    placed_object_build_transform(transform, object);
                     for (j = 0; j < object->vertexCount; j++) {
                         func_150A7960(transform, object->baseVertices[j].v.ob[0],
-                                      object->vertices[D_800BE9C0][j].v.ob[1], object->baseVertices[j].v.ob[2],
+                                      object->vertices[gFrameBufferIndex][j].v.ob[1], object->baseVertices[j].v.ob[2],
                                       &x, &y, &z);
-                        object->vertices[D_800BE9C0][j].v.ob[0] = x;
-                        object->vertices[D_800BE9C0][j].v.ob[1] = y;
-                        object->vertices[D_800BE9C0][j].v.ob[2] = z;
+                        object->vertices[gFrameBufferIndex][j].v.ob[0] = x;
+                        object->vertices[gFrameBufferIndex][j].v.ob[1] = y;
+                        object->vertices[gFrameBufferIndex][j].v.ob[2] = z;
                     }
                 }
             }

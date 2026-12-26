@@ -26,7 +26,7 @@ void func_1514BF9C(BeamEffect *arg0) {
 
     extension = (Game177B50Motion *)(arg0 + 1);
     previous = extension->direction;
-    for (ticks = (u32)D_800BE9E4; ticks != 0; ticks--) {
+    for (ticks = (u32)gFrameTicks; ticks != 0; ticks--) {
         extension->direction.x *= extension->velocity.y;
         extension->direction.y *= extension->velocity.y;
         extension->direction.z *= extension->velocity.y;
@@ -36,16 +36,16 @@ void func_1514BF9C(BeamEffect *arg0) {
         f32 delta_y;
         f32 delta_z;
 
-        extension->direction.y += extension->velocity.x * D_800BE9A4;
-        delta_x = (extension->direction.x - previous.x) * D_800BE9A8;
-        delta_y = (extension->direction.y - previous.y) * D_800BE9A8;
-        delta_z = (extension->direction.z - previous.z) * D_800BE9A8;
+        extension->direction.y += extension->velocity.x * gFrameTimeStep;
+        delta_x = (extension->direction.x - previous.x) * gFrameTimeStepInverse;
+        delta_y = (extension->direction.y - previous.y) * gFrameTimeStepInverse;
+        delta_z = (extension->direction.z - previous.z) * gFrameTimeStepInverse;
         arg0->position.x +=
-            (previous.x + ((0.5f * delta_x) * D_800BE9A4)) * D_800BE9A4;
+            (previous.x + ((0.5f * delta_x) * gFrameTimeStep)) * gFrameTimeStep;
         arg0->position.y +=
-            (previous.y + ((0.5f * delta_y) * D_800BE9A4)) * D_800BE9A4;
+            (previous.y + ((0.5f * delta_y) * gFrameTimeStep)) * gFrameTimeStep;
         arg0->position.z +=
-            (previous.z + ((0.5f * delta_z) * D_800BE9A4)) * D_800BE9A4;
+            (previous.z + ((0.5f * delta_z) * gFrameTimeStep)) * gFrameTimeStep;
     }
 }
 s32 func_1514C258(s32 arg0) {

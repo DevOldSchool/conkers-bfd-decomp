@@ -18,8 +18,8 @@ void func_15178EB0(void) {
     D_800DD436 = 0;
     D_800DD440 = NULL;
 }
-void func_10004074(s32);
-void func_100111C8(u16);
+void memory_free(s32);
+void sound_stop(u16);
 
 void func_15178EFC(s32 arg0) {
     s32 i;
@@ -32,14 +32,14 @@ void func_15178EFC(s32 arg0) {
             for (i = 0; i < 300; i++) {
                 entry = D_800DD440[i];
                 if (entry != NULL) {
-                    func_1516972C(entry);
+                    effect_destroy(entry);
                     D_800DD440[i] = NULL;
                 }
             }
-            func_10004074((s32)D_800DD440);
+            memory_free((s32)D_800DD440);
             D_800DD440 = NULL;
         }
-        func_100111C8(D_800DD430);
+        sound_stop(D_800DD430);
         D_800DD444 = 0;
         D_800DD436 = 0;
         return;
@@ -55,7 +55,7 @@ void func_15178EFC(s32 arg0) {
     }
     D_800DD434 = arg0;
 }
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 void func_1000F85C(u16, s32, s32);
 s32 func_10010F30(s32, s32, s32, s32, s32);
 void func_151794C8(void);
@@ -69,7 +69,7 @@ void func_15179008(s32 arg0) {
     s32 count = 300;
 
     timer = D_800DD432;
-    timer -= D_800BE9E4;
+    timer -= gFrameTicks;
     if (timer <= 0) {
         if (D_800DD433 < 40) {
             timer = func_150ADA20() % 31 + 20;
@@ -84,7 +84,7 @@ void func_15179008(s32 arg0) {
     case 0:
         if (D_800DD434 != 0) {
             if (D_800DD434 == 4 || D_800DD444 >= 600) {
-                D_800DD440 = func_10003C40(count * 4, 1, 0, 0);
+                D_800DD440 = memory_alloc(count * 4, 1, 0, 0);
                 i = 0;
                 do {
                     D_800DD440[i] = NULL;
@@ -96,7 +96,7 @@ void func_15179008(s32 arg0) {
                     D_800DD430 = func_10010F30(0x6F, 0xC8, 0x40, 0, 0x80);
                 }
             } else if (D_800C35EA[arg0] == 0) {
-                D_800DD444 += D_800BE9E4;
+                D_800DD444 += gFrameTicks;
             }
         }
         break;
@@ -114,7 +114,7 @@ void func_15179008(s32 arg0) {
                 func_1000F85C(D_800DD430, 8, (D_800DD436 << 14) / count);
                 func_1000F85C(D_800DD430, 0x2000, 0);
             }
-            D_800DD444 += D_800BE9E4;
+            D_800DD444 += gFrameTicks;
         }
         break;
     case 2:
@@ -125,15 +125,15 @@ void func_15179008(s32 arg0) {
             D_800DD446 = 3;
             D_800DD444 = D_800DD436;
         } else if (D_800DD434 == 3 && D_800C35EA[arg0] == 0) {
-            D_800DD444 += D_800BE9E4;
+            D_800DD444 += gFrameTicks;
         }
         break;
     case 3:
         if (D_800DD436 == 0) {
             D_800DD446 = 0;
             D_800DD444 = 0;
-            func_100111C8(D_800DD430);
-            func_10004074((s32)D_800DD440);
+            sound_stop(D_800DD430);
+            memory_free((s32)D_800DD440);
             D_800DD440 = NULL;
         } else {
             for (i = 0; i < 4; i++) {
@@ -171,15 +171,15 @@ void func_151794C8(void) {
     f32 cosine;
     f32 angle;
 
-    x = (s32)D_800DBFF0->position.x;
-    y = (s32)D_800DBFF0->position.y;
-    z = (s32)D_800DBFF0->position.z;
-    angle = D_800DBFF0->pitchRadians;
+    x = (s32)gCameras->position.x;
+    y = (s32)gCameras->position.y;
+    z = (s32)gCameras->position.z;
+    angle = gCameras->pitchRadians;
     trig = func_150AD78C(angle);
     cosine = func_150AD780(angle);
     horizontal = 500.0f * trig;
     depth = -500.0f * cosine;
-    angle = D_800DBFF0->viewYawRadians;
+    angle = gCameras->viewYawRadians;
     trig = func_150AD78C(angle);
     cosine = func_150AD780(angle);
     x = (s32)((f32)x + (zero + (depth * trig)));
@@ -198,7 +198,7 @@ void func_15179600(s32 arg0, s32 arg1) {
     s32 base_x;
     s32 base_y;
     s32 base_z;
-    struct108 *camera;
+    Camera *camera;
     void *effect;
     s32 random;
     s32 spD0;
@@ -209,7 +209,7 @@ void func_15179600(s32 arg0, s32 arg1) {
     packet[0xA2] = 1;
     *(s16 *)(packet + 0x98) = 0;
     func_1516865C(packet, 0xFF, 0xFF, 0xFF, 0x50);
-    camera = D_800DBFF0;
+    camera = gCameras;
     base_x = (s32)camera->position.x;
     base_y = (s32)camera->position.y;
     base_z = (s32)camera->position.z;
@@ -255,7 +255,7 @@ typedef struct Game1A6360Drop {
     s16 y;
     s16 z;
     u8 unk_A2[0xC];
-    u16 angle;              // in 1/256 of func_150489B0's unit
+    u16 angle;              // in 1/256 of math_cos_byte's unit
     u8 unk_B0;
     u8 speed;
     u8 unk_B2[2];
@@ -273,10 +273,10 @@ void func_151797B0(Game1A6360Drop *arg0) {
     s32 temp;
     f32 trig;
 
-    trig = sqrtf(((f32)arg0->z - D_800DBFF0->position.z) *
-                     ((f32)arg0->z - D_800DBFF0->position.z) +
-                 ((f32)arg0->x - D_800DBFF0->position.x) *
-                     ((f32)arg0->x - D_800DBFF0->position.x));
+    trig = sqrtf(((f32)arg0->z - gCameras->position.z) *
+                     ((f32)arg0->z - gCameras->position.z) +
+                 ((f32)arg0->x - gCameras->position.x) *
+                     ((f32)arg0->x - gCameras->position.x));
     value = 80.0f - (80.0f * trig) / 1000.0f;
     if (value < 0) {
         value = 0;
@@ -289,10 +289,10 @@ void func_151797B0(Game1A6360Drop *arg0) {
         temp = 0x3200;
     }
     arg0->angle = temp;
-    step = (s32)(arg0->speed * D_800BE9E4);
-    trig = func_15048A40(arg0->angle >> 8);
+    step = (s32)(arg0->speed * gFrameTicks);
+    trig = math_sin_byte(arg0->angle >> 8);
     arg0->x = arg0->x + step * trig;
-    trig = func_150489B0(arg0->angle >> 8);
+    trig = math_cos_byte(arg0->angle >> 8);
     temp = arg0->x;
     arg0->y = arg0->y - step * trig;
     centerX = D_800DD438[0];
@@ -329,7 +329,7 @@ void func_151797B0(Game1A6360Drop *arg0) {
     if ((arg0->flags & 2) && wrapped) {
         D_800DD436 -= 1;
         D_800DD440[arg0->index] = 0;
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     } else if (arg0->flags & 1) {
         if (wrapped) {
             arg0->flags ^= 1;
@@ -414,8 +414,8 @@ void func_15179CB0(Game1A6360Drop *arg0) {
     f32 temp_fv1;
     f32 scale;
 
-    temp_fv1 = (f32) arg0->z - D_800DBFF0->position.z;
-    temp_fa0 = (f32) arg0->x - D_800DBFF0->position.x;
+    temp_fv1 = (f32) arg0->z - gCameras->position.z;
+    temp_fa0 = (f32) arg0->x - gCameras->position.x;
     scale = 160.0f;
     scale *= sqrtf((temp_fv1 * temp_fv1) + (temp_fa0 * temp_fa0));
     arg0->alpha = (s8) (u32) (255.0f - (scale / 1000.0f));

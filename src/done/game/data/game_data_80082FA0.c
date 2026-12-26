@@ -14,7 +14,7 @@
  * Candidates: game_476D0 and game_487D0, linked between those two units
  * without .data of their own; game_45B80, whose own static stands 16 bytes
  * before and which stores the second word; or an object of its own.
- * Read by: D_80082FA0 and D_80082FA4 by many units (59 and 20 at the last
+ * Read by: gViewLastIndex and gViewCurrent by many units (59 and 20 at the last
  * count; game_476D0 stores the first, game_45B80 and game_70200 the second);
  * D_80082FA8 by game_476D0 (func_1501A8C0). Of the tables no code reads an
  * entry: game_58F80 (func_1502CCFC), game_5D2C0
@@ -27,8 +27,8 @@
 
 /* Two words of state that start as zero. Five functions pass the second to the s16 parameter of
  * func_1501A490, which reads its low half. */
-s32 D_80082FA0 = 0;
-s32 D_80082FA4 = 0;
+s32 gViewLastIndex = 0;
+s32 gViewCurrent = 0;
 
 /* A base for each of five views; func_1501A8C0 indexes it like D_800BE638 and D_800BE650. */
 f32 D_80082FA8[5] = { 1.66f, 0.83f, 1.68f, 1.68f, 1.66f };

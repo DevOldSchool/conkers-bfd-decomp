@@ -10,7 +10,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-void func_1510D608(s32, s32);
+void flat_asset_update_nonzero_state(s32, s32);
 
 void func_1510D720(s32 resourceIndex) {
     u8 *temp_v0;
@@ -26,12 +26,12 @@ void func_1510D720(s32 resourceIndex) {
                 if (D_800D9F5C < resourceIndex) {
                     D_800D9F5C = (s32) resourceIndex;
                 }
-                func_1510D608((s32) resourceIndex, 2);
+                flat_asset_update_nonzero_state((s32) resourceIndex, 2);
             }
         }
     }
 }
-void func_10004074(s32);
+void memory_free(s32);
 
 void func_1510D7AC(s32 arg0) {
     s8 value;
@@ -40,9 +40,9 @@ void func_1510D7AC(s32 arg0) {
     if (value != 0 && D_800D9F68[arg0] != 0) {
         if (--D_800D9F68[arg0] == 0) {
             if (value & 0x40) {
-                func_10004074(*(s32 *)D_800B0E58[arg0]);
+                memory_free(*(s32 *)D_800B0E58[arg0]);
             }
-            func_10004074(D_800B0E58[arg0]);
+            memory_free(D_800B0E58[arg0]);
             D_800B0E58[arg0] = -1;
             D_800BC448[arg0] = 0;
         }

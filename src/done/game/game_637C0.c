@@ -16,18 +16,18 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 position[3];
     f32 direction[3];
     f32 side[3];
-    struct127 *actor;
+    Actor *actor;
     f32 swap;
 
-    actor = &D_800CC2D0[arg1];
+    actor = &gActors[arg1];
     if (actor->jointMatrices != 0) {
         matrix = actor->jointMatrices[arg2];
         position[0] = matrix[3][0];
         position[1] = matrix[3][1];
         position[2] = matrix[3][2];
-        direction[0] = D_800DBFF0->position.x - position[0];
-        direction[1] = D_800DBFF0->position.y - position[1];
-        direction[2] = D_800DBFF0->position.z - position[2];
+        direction[0] = gCameras->position.x - position[0];
+        direction[1] = gCameras->position.y - position[1];
+        direction[2] = gCameras->position.z - position[2];
         if (arg3 != 0) {
             swap = direction[0];
             direction[0] = direction[2];

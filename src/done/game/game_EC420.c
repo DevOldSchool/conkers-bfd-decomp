@@ -65,14 +65,14 @@ s32 func_150BF0F4(void *arg0) {
     var_v1 = (u8)motion->velocityXHigh;
     if (motion->active != 0) {
         if (var_v0 != var_v1) {
-            var_v0 += D_800BE9E4 * motion->velocityXLow;
+            var_v0 += gFrameTicks * motion->velocityXLow;
             if ((s32) var_v1 < (s32) var_v0) {
                 var_v0 = var_v1;
             }
             motion->alpha = var_v0;
         }
     } else if (var_v0 != 0) {
-        var_v0 -= D_800BE9E4 * motion->unk_2F;
+        var_v0 -= gFrameTicks * motion->unk_2F;
         if ((s32) var_v0 < 0) {
             var_v0 = 0;
         }
@@ -82,11 +82,11 @@ s32 func_150BF0F4(void *arg0) {
         return 1;
     }
     var_v0 = (s8)motion->sizeLow;
-    var_v0 *= D_800BE9E4;
+    var_v0 *= gFrameTicks;
     motion->scaleX += var_v0;
     var_v1 = motion->scaleX;
     var_v0 = motion->unk_2E;
-    var_v0 *= D_800BE9E4;
+    var_v0 *= gFrameTicks;
     motion->scaleY += var_v0;
     if ((var_v1 <= 0) || (var_v1 <= 0)) {
         motion->scaleY = 0;
@@ -94,7 +94,7 @@ s32 func_150BF0F4(void *arg0) {
         return 1;
     }
     var_v1 = motion->sizeHigh;
-    var_v1 += D_800BE9E4;
+    var_v1 += gFrameTicks;
     if (var_v1 >= 0x80) {
         var_v1 = 0x7F;
     }
@@ -184,7 +184,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
         if (diff == 0.0f) {
             arg0->phase += step;
             arg0->vel = 0.0f;
-            scale = ((spE4 / 1500.0f) + 1.0f) * D_800BE9A4;
+            scale = ((spE4 / 1500.0f) + 1.0f) * gFrameTimeStep;
             if (scale < 0.0f) {
                 scale = 0.0f;
             }
@@ -205,7 +205,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
             }
             arg0->vel = vel;
             if (fabsf(vel) < fabsf(diff)) {
-                spE4 += vel * D_800BE9A4;
+                spE4 += vel * gFrameTimeStep;
                 if (vel < -25.0f) {
                     arg0->unk124 = -10.0f;
                 } else {
@@ -241,7 +241,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
     func_15043F6C(mtx2, arg0->x, arg0->y, arg0->z, arg0->sx, arg0->sy, arg0->sz, arg0->rx, arg0->ry, arg0->rz);
     func_150A7A48(mtx1, mtx2, mtx1);
     src = arg0->src;
-    dst = arg0->dst[D_800BE9C0];
+    dst = arg0->dst[gFrameBufferIndex];
     for (i = 0; i < arg0->count; i++) {
         func_150A7960(mtx1, src->x, src->y, src->z, &spE8, &spE4, &spE0);
         dst->x = spE8;
@@ -253,14 +253,14 @@ void func_150BF21C(Game150BF21CObj *arg0) {
 }
 void func_15060F28(u8 *, s32);
 s32 func_150825C0(s32, s32);
-s32 func_15083E0C(u8);
-void *func_15083E90(u8);
+s32 spawn_find_index_by_id(u8);
+void *actor_find_by_id(u8);
 void func_1511B51C(void *);
 
 /* This object also turns the next object of the list. */
 
 void func_150BF760(u8 *arg0) {
-    struct127 *actor;
+    Actor *actor;
     struct197 *motion;
     s32 mode;
     s32 index;
@@ -271,7 +271,7 @@ void func_150BF760(u8 *arg0) {
         if (((PlacedObject *)arg0)[1].unk_84.p == 0) {
             ((PlacedObject *)arg0)[1].unk_84.p = func_15195FB0((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
         }
-        actor = func_15083E90(0x14);
+        actor = actor_find_by_id(0x14);
         mode = ((PlacedObject *)arg0)->state & 3;
         if (actor != 0) {
             motion = actor->animation;
@@ -283,10 +283,10 @@ void func_150BF760(u8 *arg0) {
                 ((PlacedObject *)arg0)[1].angleZ = -func_15047D60(ratio * 3.1415927f * 1.3333333f) * 10.0f;
             }
             if (actor == 0) {
-                index = func_15083E0C(0x14);
+                index = spawn_find_index_by_id(0x14);
                 D_800D20FC[index].inactive = 0;
                 func_150825C0(index, 0);
-                actor = func_15083E90(0x14);
+                actor = actor_find_by_id(0x14);
             }
             if (actor->scriptKey != 2) {
                 actor->scriptKey = 2;
@@ -308,10 +308,10 @@ void func_150BF760(u8 *arg0) {
                 ((PlacedObject *)arg0)[1].angleZ = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor == 0) {
-                index = func_15083E0C(0x14);
+                index = spawn_find_index_by_id(0x14);
                 D_800D20FC[index].inactive = 0;
                 func_150825C0(index, 0);
-                actor = func_15083E90(0x14);
+                actor = actor_find_by_id(0x14);
             }
             /* Preserve the null test in the original US routine. */
             if (actor == 0 && actor->scriptKey != 3) {
@@ -337,7 +337,7 @@ void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *func_151D8868(u8 *, s32, u8, s32);
-s32 func_151EF610(void);
+s32 guRandom(void);
 
 /* Move the platform and keep its paired section at the same displacement.
  * unk_7C is the origin height with bit 31 set, unk_80 the offset or timer, unk_84 the effect flag. */
@@ -378,9 +378,9 @@ void func_150BFA7C(PlacedObject *lift) {
         return;
     }
 
-    if ((lift->flags & 4) && D_800CC2D0[0].extension->unk57 == 1) {
-        func_1518B6B0(D_800CC2D0[0].x_position, D_800CC2D0[0].y_position,
-                      D_800CC2D0[0].z_position, 255, 0);
+    if ((lift->flags & 4) && gActors[0].extension->unk57 == 1) {
+        func_1518B6B0(gActors[0].x_position, gActors[0].y_position,
+                      gActors[0].z_position, 255, 0);
         if (state == 0) {
             func_15164F0C(3, D_800BE9EB, NULL, 255, 0);
             pulse.flags = 1;
@@ -403,14 +403,14 @@ void func_150BFA7C(PlacedObject *lift) {
             lift->y = level;
         }
     } else if (state == 2) {
-        lift->unk_80.w += D_800BE9E4;
+        lift->unk_80.w += gFrameTicks;
         if (lift->unk_80.w < 0) {
-            lift->angleX = (func_151EF610() % 5 - 2.0f) * 0.125f;
-            lift->angleZ = (func_151EF610() % 5 - 2.0f) * 0.125f;
+            lift->angleX = (guRandom() % 5 - 2.0f) * 0.125f;
+            lift->angleZ = (guRandom() % 5 - 2.0f) * 0.125f;
         } else {
             if (lift->unk_80.w < 40) {
-                lift->angleX = (func_151EF610() % 5 - 2.0f) / 12.0f;
-                lift->angleZ = (func_151EF610() % 5 - 2.0f) / 12.0f;
+                lift->angleX = (guRandom() % 5 - 2.0f) / 12.0f;
+                lift->angleZ = (guRandom() % 5 - 2.0f) / 12.0f;
             } else {
                 lift->angleZ = 0.0f;
                 lift->angleX = 0.0f;
@@ -447,8 +447,8 @@ void func_150BFA7C(PlacedObject *lift) {
                 if (kind == 2) {
                     lift->disabled = 1;
                     lift[1].disabled = 1;
-                    func_1508EE0C(2, lift - D_800DBEF4);
-                    func_1508EE0C(2, &lift[1] - D_800DBEF4);
+                    func_1508EE0C(2, lift - gPlacedObjects);
+                    func_1508EE0C(2, &lift[1] - gPlacedObjects);
                 }
             }
         }
@@ -512,10 +512,10 @@ typedef struct GameEC420Spawn {
     f32 field68;
 } GameEC420Spawn;
 
-void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15153634(GameEC420Spawn *, u8, u8, s32);
 
-void func_150BFFE0(struct127 *arg0) {
+void func_150BFFE0(Actor *arg0) {
     f32 position[3];
     GameEC420Spawn spawn;
 

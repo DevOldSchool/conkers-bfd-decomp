@@ -16,10 +16,10 @@
 void func_15034F20(void) {
     D_800C3F00 = 0;
 }
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 void func_150A7A48(void *, void *, void *);
 void guMtxF2L(void *, void *);
-void func_151EFEB8(void *, void *);
+void guMtxL2F(void *, void *);
 void func_15034728(void *);
 void func_150A7BC0(void *);
 void func_150A8050(void *, f32, f32, f32);
@@ -42,7 +42,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
         flip[1][1] = -1.0f;
         for (i = 0; i < arg5; i++) {
             if (arg17 != 0) {
-                func_151EFEB8(temp, (i << 6) + (u8 *)arg3);
+                guMtxL2F(temp, (i << 6) + (u8 *)arg3);
                 src = temp;
             } else {
                 arg3[i][0][3] = 0.0f;
@@ -54,7 +54,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
             func_150A7A48(src, flip, jointMatrices[i]);
             jointMatrices[i][3][1] = src[3][1] - 2.0f * (src[3][1] - arg7);
             if (arg18 != 0) {
-                func_10023A10((i << 6) + (u8 *)jointMatrices, temp, 0x40);
+                bcopy((i << 6) + (u8 *)jointMatrices, temp, 0x40);
                 guMtxF2L(temp, (i << 6) + (u8 *)jointMatrices);
             }
         }
@@ -83,7 +83,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
         func_150A8050(rotB, 0.0f, arg10, 0.0f);
         for (i = 0; i < arg5; i++) {
             if (arg17 != 0) {
-                func_151EFEB8(temp, (i << 6) + (u8 *)arg3);
+                guMtxL2F(temp, (i << 6) + (u8 *)arg3);
                 src = temp;
             } else {
                 arg3[i][0][3] = 0.0f;
@@ -92,7 +92,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
                 arg3[i][3][3] = 1.0f;
                 src = (void *)((i << 6) + (u8 *)arg3);
             }
-            func_10023A10(src, jointMatrices[i], 0x40);
+            bcopy(src, jointMatrices[i], 0x40);
             jointMatrices[i][3][0] -= arg6;
             jointMatrices[i][3][1] -= arg7;
             jointMatrices[i][3][2] -= arg8;
@@ -103,7 +103,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
             jointMatrices[i][3][1] += arg7;
             jointMatrices[i][3][2] += arg8;
             if (arg18 != 0) {
-                func_10023A10((i << 6) + (u8 *)jointMatrices, temp, 0x40);
+                bcopy((i << 6) + (u8 *)jointMatrices, temp, 0x40);
                 guMtxF2L(temp, (i << 6) + (u8 *)jointMatrices);
             }
         }
@@ -121,11 +121,11 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
     } else {
         return;
     }
-    if (arg0 != NULL && ((struct127 *)arg0)->hiddenJoints != 0) {
-        saved = ((struct127 *)arg0)->jointMatrices;
-        ((struct127 *)arg0)->jointMatrices = jointMatrices;
+    if (arg0 != NULL && ((Actor *)arg0)->hiddenJoints != 0) {
+        saved = ((Actor *)arg0)->jointMatrices;
+        ((Actor *)arg0)->jointMatrices = jointMatrices;
         func_15034728(arg0);
-        ((struct127 *)arg0)->jointMatrices = saved;
+        ((Actor *)arg0)->jointMatrices = saved;
     }
 }
 
@@ -139,7 +139,7 @@ void *func_150356C8(void) {
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 
-s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
+s32 func_15035714(s32 arg0, Actor *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;
     f32 temp_ft4;
     f32 temp_ft5;
@@ -151,12 +151,12 @@ s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
 
     sp28 = D_800BE628;
     index = arg1->id;
-    radius = (f32)(u32)D_800D1C90[index]->radius;
+    radius = (f32)(u32)gModelDescriptors[index]->radius;
     temp_ft4 = radius;
     temp_ft5 = radius;
     temp_ft4 *= arg1->xz_scale;
     temp_ft5 *= arg1->y_scale;
-    temp_fa0 = arg1->y_scale * D_800D1C90[index]->height;
+    temp_fa0 = arg1->y_scale * gModelDescriptors[index]->height;
     if ((arg0 == 1) || (arg0 == 0)) {
         delta = (arg1->y_position + temp_fa0) - arg3;
         var_fv1 = arg3 - delta;
@@ -185,15 +185,15 @@ typedef struct Game623D0Entry {
 } Game623D0Entry;
 
 void func_1502D54C(s32, void *);
-s32 func_15031070(ActorAttachment *, struct127 *, s32 *, s32 *);
+s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
-s32 func_10003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 
 
 /* Queue reflected matrices and colour for an actor and its attachments. */
 void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
                    f32 nearDist, f32 farDist, f32 alpha) {
-    struct127 *actor;
+    Actor *actor;
     Game623D0Entry *entry;
     s32 color[3];
     s32 matrix;
@@ -215,10 +215,10 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     if (D_800C3F00 == 15) {
         return;
     }
-    if (mode == 0 && (D_800CC2D0 + index)->interaction_state != 1) {
+    if (mode == 0 && (gActors + index)->interaction_state != 1) {
         return;
     }
-    actor = D_800CC2D0 + index;
+    actor = gActors + index;
     if (actor->jointMatrices == NULL || (actor->hiddenViews & 15) == 15) {
         return;
     }
@@ -233,9 +233,9 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     }
 
     limit = (D_800C35EA[0] == 1) ? 10000 : limit;
-    distance = func_150AD9A0(D_800DBFF0->position.x - actor->x_position,
-                              D_800DBFF0->position.y - actor->y_position,
-                              D_800DBFF0->position.z - actor->z_position);
+    distance = func_150AD9A0(gCameras->position.x - actor->x_position,
+                              gCameras->position.y - actor->y_position,
+                              gCameras->position.z - actor->z_position);
     if (distance > limit) {
         return;
     }
@@ -261,7 +261,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     entry->field8 = index;
     entry->fieldB = 0;
     /* Read the ID from the table for both the actor and its attachments. */
-    entry->actorId = (D_800CC2D0 + index)->unique_id;
+    entry->actorId = (gActors + index)->unique_id;
     matrix = (s32)actor->jointMatrices;
     dest = (void *)entry->word;
     func_15034F30((u8 *)actor, (u8 *)entry, mode, (void *)matrix, dest,
@@ -280,7 +280,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     part = D_800C3EE0;
     while (part != NULL) {
         next = part->next;
-        if ((D_800CC2D0 + index)->unique_id != part->actorId || part->opacity == 0) {
+        if ((gActors + index)->unique_id != part->actorId || part->opacity == 0) {
             part = next;
             continue;
         }
@@ -293,7 +293,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         entry->field7 = color[2];
         entry->field8 = index;
         entry->fieldB = 1;
-        entry->actorId = (D_800CC2D0 + index)->unique_id;
+        entry->actorId = (gActors + index)->unique_id;
         entry->attachmentId = part->id;
         if (!func_15031070(part, actor, &matrix, &parentMatrix)) {
             part = next;
@@ -304,10 +304,10 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         if (part->model != NULL) {
             partBones = part->model->jointCount;
         }
-        if (part->reflections[D_800BE9C0] == NULL) {
-            part->reflections[D_800BE9C0] = (void *)func_10003C40(partBones << 6, 1, 2, 0);
+        if (part->reflections[gFrameBufferIndex] == NULL) {
+            part->reflections[gFrameBufferIndex] = (void *)memory_alloc(partBones << 6, 1, 2, 0);
         }
-        entry->word = (s32)part->reflections[D_800BE9C0];
+        entry->word = (s32)part->reflections[gFrameBufferIndex];
         dest = (void *)entry->word;
         partAlpha = ((s32)alpha * part->opacity) >> 8;
         fixed = (part->matrices == 0 && part->model == NULL) ? 0 : 1;
@@ -393,16 +393,16 @@ void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
 void func_15036148(void) {
-    struct127 *actor;
+    Actor *actor;
     s16 height;
     s16 output1;
     s16 output2;
     s32 index;
 
-    if (!(D_800DBFF0->unk5F0 & 1)) {
+    if (!(gCameras->specialFlags & 1)) {
         for (index = 0; index != 25; index++) {
-            actor = &D_800CC2D0[index];
-            if (actor->interaction_state != 0 && (actor->unk5 == 0 || actor->unk5 == 1)) {
+            actor = &gActors[index];
+            if (actor->interaction_state != 0 && (actor->drawType == 0 || actor->drawType == 1)) {
                 if (actor->waterY != -10000.0f && actor->waterY < actor->y_position &&
                     actor->groundY < actor->waterY && actor->heightAboveGround > 5.0f) {
                     func_1507C3E0(actor, &height, &output1, &output2);

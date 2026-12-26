@@ -71,7 +71,7 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
 }
 
 void func_151DC6A0(void *, s32, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_151DC8BC(void *arg0, s16 initialTimer, u8 arg2, u8 arg3, u8 arg4, s32 group) {
     struct {
@@ -87,9 +87,9 @@ void func_151DC8BC(void *arg0, s16 initialTimer, u8 arg2, u8 arg3, u8 arg4, s32 
     packet.header = *(Vec3f *)arg0;
     packet.value = 0.0f;
     packet.byte = arg3;
-    temp_v0 = func_15149130(initialTimer, -1, 0x5B, -1, 1, 0, 0x14, (s32)arg4, group);
+    temp_v0 = timer_callback_object_create(initialTimer, -1, 0x5B, -1, 1, 0, 0x14, (s32)arg4, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0x14U);
+        memcpy(temp_v0 + 1, &packet, 0x14U);
     }
 }
 typedef struct Game209B50SpawnPacket {
@@ -122,7 +122,7 @@ void func_151DC97C(TimedEffect *arg0) {
     Game209B50SpawnPacket packet;
 
     state = (Game209B50SpawnState *)(arg0 + 1);
-    state->counter += (0.136f + func_150ADA68() * 0.12100001f) * D_800BE9A4;
+    state->counter += (0.136f + func_150ADA68() * 0.12100001f) * gFrameTimeStep;
     if (state->counter > 1.0f) {
         Game209B50SpawnExtension extension;
         extension.z = 0.97047f;
@@ -189,7 +189,7 @@ void func_151DC97C(TimedEffect *arg0) {
             }
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extension, 0x10);
+                memcpy(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);

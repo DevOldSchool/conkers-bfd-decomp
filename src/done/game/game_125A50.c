@@ -63,7 +63,7 @@ void func_150F85A0(s32 arg0, Game125A50Position *arg1, s32 arg2) {
         light.callbackSet = 0;
         coordinates[1] = (s32) position.y;
         coordinates[2] = (s32) position.z;
-        func_151602C0(&light, coordinates, (func_150ADA20() % 31U) + 0x5A,
+        light_effect_create(&light, coordinates, (func_150ADA20() % 31U) + 0x5A,
                      0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 1);
         descriptor.countBase = 8;
         descriptor.countRange = 0xC;
@@ -262,12 +262,12 @@ typedef struct Game125A50Smoke {
     f32 maxSize;
 } Game125A50Smoke;
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(void *, s32, u8, s32);
 f32 func_150ADA68(void);
 void func_151C329C(Vec3f *, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void *func_151DB5D0(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
@@ -277,10 +277,10 @@ void func_150F892C(Game125A50Owner *arg0) {
 
     count = 0;
     {
-        struct127 *actor;
+        Actor *actor;
         s32 i;
 
-        actor = D_800CC2D0;
+        actor = gActors;
         for (i = 0; i < 25; i++) {
             if (actor->id == 0x98 && actor->animationId.uh == 0x1EB && actor->unk222 == 0) {
                 count++;
@@ -291,11 +291,11 @@ void func_150F892C(Game125A50Owner *arg0) {
     group = &arg0->group;
     if (count != 0) {
         if (group->count < 7) {
-            group->timer -= D_800BE9E4 * count;
+            group->timer -= gFrameTicks * count;
             if (group->timer < 0) {
                 Game125A50Event event;
 
-                func_10010F88((func_150ADA20() % 3U) + 0x2B3, 0x5DC0, 0, 0, -1, group->items[group->count]->x,
+                sound_play((func_150ADA20() % 3U) + 0x2B3, 0x5DC0, 0, 0, -1, group->items[group->count]->x,
                               group->items[group->count]->y, group->items[group->count]->z, 500, 1000);
                 group->items[group->count]->active = 1;
                 group->count++;
@@ -310,7 +310,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 group->timer = (func_150ADA20() % 31U) + 0x46;
             }
         }
-        group->soundTimer -= D_800BE9E4 * count;
+        group->soundTimer -= gFrameTicks * count;
         if (group->soundTimer < 0) {
             Game125A50Event event;
 
@@ -320,18 +320,18 @@ void func_150F892C(Game125A50Owner *arg0) {
             event.strength = (func_150ADA20() & 3) + 1;
             event.updateCallback = -1;
             func_151D8868(&event, 0, arg0->unk_C, arg0->unk_1);
-            func_10010F88((func_150ADA20() & 3) + 0x6D6, 0x5DC0, 0, 0, -1, group->items[group->count]->x,
+            sound_play((func_150ADA20() & 3) + 0x6D6, 0x5DC0, 0, 0, -1, group->items[group->count]->x,
                           group->items[group->count]->y, group->items[group->count]->z, 500, 1000);
             group->soundTimer = (func_150ADA20() % 151U) + 0x96;
         }
-        group->debrisRate += (0.020000001f + func_150ADA68() * 0.025f) * (D_800BE9A4 * count);
+        group->debrisRate += (0.020000001f + func_150ADA68() * 0.025f) * (gFrameTimeStep * count);
         if (group->debrisRate > 1.0f) {
             s16 sign;
             Vec3f position;
 
             sign = (group->flags & 1) ? -1 : 1;
             do {
-                func_15143874(((func_150ADA20() % 126U) - 0xDC) * sign, group->radius, &position.x, &position.z);
+                math_polar_to_xy(((func_150ADA20() % 126U) - 0xDC) * sign, group->radius, &position.x, &position.z);
                 position.y = (func_150ADA68() * 150.0f) + 30.0f;
                 position.x += group->originX;
                 position.z += group->originZ;
@@ -339,7 +339,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 group->debrisRate -= 1.0f;
             } while (group->debrisRate > 1.0f);
         }
-        group->sparkRate += (0.020000001f + func_150ADA68() * 0.060000002f) * (D_800BE9A4 * count);
+        group->sparkRate += (0.020000001f + func_150ADA68() * 0.060000002f) * (gFrameTimeStep * count);
         if (group->sparkRate > 1.0f) {
             s16 sign;
             s16 m;
@@ -376,7 +376,7 @@ void func_150F892C(Game125A50Owner *arg0) {
 
                 m = (func_150ADA20() % 7U) + 5;
                 angle = ((func_150ADA20() % 126U) - 0xDC) * sign;
-                func_15143874(angle, group->radius, &debris.position.x, &debris.position.z);
+                math_polar_to_xy(angle, group->radius, &debris.position.x, &debris.position.z);
                 debris.position.y = (func_150ADA68() * 150.0f) + 30.0f;
                 debris.position.x += group->originX;
                 debris.position.z += group->originZ;
@@ -386,7 +386,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                     debris.rotationX = func_150ADA68() * 360.0f;
                     debris.rotationY = func_150ADA68() * 360.0f;
                     debris.rotationZ = func_150ADA68() * 360.0f;
-                    func_15143794((func_150ADA20() & 0xF) + (angle - 7), (func_150ADA20() % 37U) - 0x3F,
+                    math_spherical_to_vector((func_150ADA20() & 0xF) + (angle - 7), (func_150ADA20() % 37U) - 0x3F,
                                   (func_150ADA68() * 8.0f) + 10.0f, &debris.velocity);
                     debris.rotationSpeedX = (func_150ADA68() * 32.41f) + -16.205f;
                     debris.rotationSpeedZ = (func_150ADA68() * 32.41f) + -16.205f;
@@ -397,7 +397,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 group->sparkRate -= 1.0f;
             } while (group->sparkRate > 1.0f);
         }
-        group->smokeRate += (0.055000003f + func_150ADA68() * 0.05f) * (D_800BE9A4 * count);
+        group->smokeRate += (0.055000003f + func_150ADA68() * 0.05f) * (gFrameTimeStep * count);
         if (group->smokeRate > 1.0f) {
             s16 sign;
             s32 n;
@@ -417,7 +417,7 @@ void func_150F892C(Game125A50Owner *arg0) {
             smoke.colors[4] = 0xFF;
             smoke.colors[5] = 0xFF;
             smoke.colors[6] = 0xFF;
-            smoke.offset = D_800A5480;
+            smoke.offset = gVectorZero;
             smoke.fadeTime = 8;
             smoke.fadeRate = 0x1F;
             smoke.field22 = 1;
@@ -440,7 +440,7 @@ void func_150F892C(Game125A50Owner *arg0) {
 
                 n = (func_150ADA20() % 13U) + 7;
                 angle = ((func_150ADA20() % 126U) - 0xDC) * sign;
-                func_15143874(angle, group->radius, &smoke.position.x, &smoke.position.z);
+                math_polar_to_xy(angle, group->radius, &smoke.position.x, &smoke.position.z);
                 smoke.position.y = (func_150ADA68() * 150.0f) + 30.0f;
                 smoke.position.x += group->originX;
                 smoke.position.z += group->originZ;
@@ -454,7 +454,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                     smoke.flags |= (s32)(random0 | random1);
                     random1 = func_150ADA20();
                     random0 = func_150ADA20();
-                    func_15143794((random1 % 9U) + (angle - 4), (random0 & 7) - 0x10,
+                    math_spherical_to_vector((random1 % 9U) + (angle - 4), (random0 & 7) - 0x10,
                                   (func_150ADA68() * 10.0f) + 6.0f, &smoke.velocity);
                     smoke.gravity = (func_150ADA68() * 0.268f) + -0.38700002f;
                     func_15130280(&smoke, 1, NULL, 0, 0xFF, 1);
@@ -463,7 +463,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 group->smokeRate -= 1.0f;
             } while (group->smokeRate > 1.0f);
         }
-        group->dustRate += (0.33600003f + func_150ADA68() * 0.126f) * (D_800BE9A4 * count);
+        group->dustRate += (0.33600003f + func_150ADA68() * 0.126f) * (gFrameTimeStep * count);
         if (group->dustRate > 1.0f) {
             s16 sign;
             Vec3f position;
@@ -474,11 +474,11 @@ void func_150F892C(Game125A50Owner *arg0) {
                 s16 angle;
 
                 angle = ((func_150ADA20() % 126U) - 0xDC) * sign;
-                func_15143874(angle, group->radius, &position.x, &position.z);
+                math_polar_to_xy(angle, group->radius, &position.x, &position.z);
                 position.y = (func_150ADA68() * 150.0f) + 30.0f;
                 position.x += group->originX;
                 position.z += group->originZ;
-                func_15143794((func_150ADA20() % 9U) + angle - 4, (func_150ADA20() & 7) - 0x10,
+                math_spherical_to_vector((func_150ADA20() % 9U) + angle - 4, (func_150ADA20() & 7) - 0x10,
                               (func_150ADA68() * 6.0f) + 4.0f, &velocity);
                 func_151DB5D0(8, &position.x, &velocity.x, (func_150ADA68() * 200.0f) + 200.0f, 1.025439f, 0.938816f,
                               (func_150ADA68() * 0.20700002f) + -0.16900001f, (func_150ADA20() % 21U) + 0x23,

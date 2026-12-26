@@ -37,15 +37,15 @@ void func_151219D0(Game14EE80Bounds *arg0) {
     max_x = -10000.0f;
     sum_y = 0.0f;
     for (i = 0; i < D_8008FD8C; i++) {
-        x = D_800CC2D0[i].x_position;
+        x = gActors[i].x_position;
         if (x < min_x) {
             min_x = x;
         }
         if (max_x < x) {
             max_x = x;
         }
-        z = D_800CC2D0[i].z_position;
-        sum_y += D_800CC2D0[i].y_position;
+        z = gActors[i].z_position;
+        sum_y += gActors[i].y_position;
         if (z < min_z) {
             min_z = z;
         }
@@ -60,11 +60,11 @@ void func_151219D0(Game14EE80Bounds *arg0) {
     arg0->target_z = center_z;
     extent = 0.0f;
     for (i = 0; i < D_8008FD8C; i++) {
-        x_extent = (D_800CC2D0[i].x_position - max_x) * 0.5f;
+        x_extent = (gActors[i].x_position - max_x) * 0.5f;
         if (x_extent < 0.0f) {
             x_extent = 0.0f;
         }
-        z_extent = D_800CC2D0[i].z_position - center_z;
+        z_extent = gActors[i].z_position - center_z;
         if (z_extent < 0.0f) {
             z_extent = -z_extent;
         }

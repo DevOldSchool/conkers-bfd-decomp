@@ -38,7 +38,7 @@ typedef struct Game1BBFC0Beam {
     Game1BBFC0Motion motion;
 } Game1BBFC0Beam;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -60,8 +60,8 @@ void *func_1518EB10(Game1BBFC0Beam *arg0, s16 arg1) {
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
         }
     } else {
         return NULL;
@@ -73,7 +73,7 @@ void *func_1518EB10(Game1BBFC0Beam *arg0, s16 arg1) {
     tip.x = arg0->start.x + dx * progress;
     tip.y = arg0->start.y + dy * progress;
     tip.z = arg0->start.z + dz * progress;
-    eye = &D_800DBFF0[arg1].position;
+    eye = &gCameras[arg1].position;
     dx = tip.x - arg0->start.x;
     dy = tip.y - arg0->start.y;
     dz = tip.z - arg0->start.z;
@@ -143,11 +143,11 @@ s32 func_1518EF54(Game1BBFC0Beam *arg0) {
     f32 dz;
 
     motion->velocity.x *= motion->drag;
-    motion->velocity.y += motion->gravity * D_800BE9A4;
+    motion->velocity.y += motion->gravity * gFrameTimeStep;
     motion->velocity.z *= motion->drag;
-    dx = motion->velocity.x * D_800BE9A4;
-    dy = motion->velocity.y * D_800BE9A4;
-    dz = motion->velocity.z * D_800BE9A4;
+    dx = motion->velocity.x * gFrameTimeStep;
+    dy = motion->velocity.y * gFrameTimeStep;
+    dz = motion->velocity.z * gFrameTimeStep;
     arg0->start.x += dx;
     arg0->start.y += dy;
     arg0->start.z += dz;
@@ -161,7 +161,7 @@ s32 func_1518EF54(Game1BBFC0Beam *arg0) {
 }
 
 s32 func_1518F058(BeamEffect *arg0) {
-    // RULE-EXCEPTION: copy, the ROM keeps &D_800BE9A4 in $v1 and loads the return value early (li $v0,1); with arg0 it is $v0
+    // RULE-EXCEPTION: copy, the ROM keeps &gFrameTimeStep in $v1 and loads the return value early (li $v0,1); with arg0 it is $v0
     BeamEffect *base = arg0;
     f32 temp_fa0;
     f32 temp_fa1;
@@ -170,11 +170,11 @@ s32 func_1518F058(BeamEffect *arg0) {
 
     drag = ((Game1BBFC0Motion *)(base + 1))->drag;
     ((Game1BBFC0Motion *)(base + 1))->velocity.x = (((Game1BBFC0Motion *)(base + 1))->velocity.x * drag);
-    ((Game1BBFC0Motion *)(base + 1))->velocity.y = (((Game1BBFC0Motion *)(base + 1))->velocity.y + (((Game1BBFC0Motion *)(base + 1))->gravity * D_800BE9A4));
+    ((Game1BBFC0Motion *)(base + 1))->velocity.y = (((Game1BBFC0Motion *)(base + 1))->velocity.y + (((Game1BBFC0Motion *)(base + 1))->gravity * gFrameTimeStep));
     ((Game1BBFC0Motion *)(base + 1))->velocity.z = (((Game1BBFC0Motion *)(base + 1))->velocity.z * drag);
-    temp_fa0 = ((Game1BBFC0Motion *)(base + 1))->velocity.x * D_800BE9A4;
-    temp_fa1 = ((Game1BBFC0Motion *)(base + 1))->velocity.y * D_800BE9A4;
-    temp_ft4 = ((Game1BBFC0Motion *)(base + 1))->velocity.z * D_800BE9A4;
+    temp_fa0 = ((Game1BBFC0Motion *)(base + 1))->velocity.x * gFrameTimeStep;
+    temp_fa1 = ((Game1BBFC0Motion *)(base + 1))->velocity.y * gFrameTimeStep;
+    temp_ft4 = ((Game1BBFC0Motion *)(base + 1))->velocity.z * gFrameTimeStep;
     base->position.x = base->position.x + temp_fa0;
     base->position.y = base->position.y + temp_fa1;
     base->position.z = base->position.z + temp_ft4;

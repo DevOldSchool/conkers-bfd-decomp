@@ -47,7 +47,7 @@ void func_1501B660(Game48B10Actor *arg0, f32 *arg1, s32 arg2) {
     s32 i;
     u8 steps;
 
-    vertices = arg0->vertices[arg0->buffer][D_800BE9C0];
+    vertices = arg0->vertices[arg0->buffer][gFrameBufferIndex];
     if (vertices == NULL) {
         return;
     }

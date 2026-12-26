@@ -11,7 +11,7 @@ void func_150DDED0(void *arg0) {
     TimedEffect *object;
     s32 tag;
 
-    object = func_151491F4(0x64, 2, -1, 1, 0, 1, 0xFF, 0);
+    object = timer_callback_object_create_without_draw_callback(0x64, 2, -1, 1, 0, 1, 0xFF, 0);
     if (object == 0) {
         return;
     }
@@ -30,7 +30,7 @@ void func_150DDED0(void *arg0) {
         *(s8 *)(object + 1) = 3;
         break;
     default:
-        func_1516972C(object);
+        effect_destroy(object);
         break;
     }
 }

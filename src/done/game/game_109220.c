@@ -128,9 +128,9 @@ typedef struct Game109220Spawn {
     u8 unknown18[4];
 } Game109220Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 
 void *func_150DBD70(u8 arg0) {
     Game109220Spawn spawn;
@@ -249,7 +249,7 @@ void *func_150DBD70(u8 arg0) {
     case 2:
     case 3:
     case 4: {
-        struct127 *actor = func_15083E90(6);
+        Actor *actor = actor_find_by_id(6);
 
         if (actor == 0) {
             return 0;
@@ -372,7 +372,7 @@ void *func_150DBD70(u8 arg0) {
     data.field116 = 0x1B8;
     result = func_15147A80(&spawn, (void *)0x120, 0x18, 4, 4, 4, 0, 0, 0, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0(result->data, &data, sizeof(data));
+        memcpy(result->data, &data, sizeof(data));
     }
     return result;
 }
@@ -470,8 +470,8 @@ s32 func_150DC558(Game109220Actor *arg0) {
         }
         record = records;
         record += index;
-        record->speed += state->field18 * D_800BE9A4;
-        record->position.y += record->speed * D_800BE9A4;
+        record->speed += state->field18 * gFrameTimeStep;
+        record->position.y += record->speed * gFrameTimeStep;
         if (record->position.y < state->field24) {
             state->fieldA0 += state->field9C;
             while (state->fieldA0 > 1.0f) {
@@ -487,11 +487,11 @@ s32 func_150DC558(Game109220Actor *arg0) {
 
                 speed = func_150ADA68() * state->fieldB0 + state->fieldAC;
                 angle = func_150ADA20();
-                sine1 = func_151423D8(angle);
-                cosine1 = func_151423D8((u8)(angle - 0x40));
+                sine1 = effect_cos_byte(angle);
+                cosine1 = effect_cos_byte((u8)(angle - 0x40));
                 angle2 = (func_150ADA20() % (u32)(state->fieldAA + 1)) + state->fieldA8;
-                sine2 = func_151423D8(angle2);
-                cosine2 = func_151423D8((u8)(angle2 - 0x40));
+                sine2 = effect_cos_byte(angle2);
+                cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
                 radius = func_150ADA68() * state->fieldA4;
                 horizontal = speed * sine2;
                 position[0] = record->position.x + radius * cosine1;
@@ -541,11 +541,11 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 do {
                     speed = func_150ADA68() * state->fieldE0 + state->fieldDC;
                     angle = func_150ADA20();
-                    sine1 = func_151423D8(angle);
-                    cosine1 = func_151423D8((u8)(angle - 0x40));
+                    sine1 = effect_cos_byte(angle);
+                    cosine1 = effect_cos_byte((u8)(angle - 0x40));
                     angle2 = (func_150ADA20() % (u32)(state->fieldDA + 1)) + state->fieldD8;
-                    sine2 = func_151423D8(angle2);
-                    cosine2 = func_151423D8((u8)(angle2 - 0x40));
+                    sine2 = effect_cos_byte(angle2);
+                    cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
                     radius = func_150ADA68() * state->fieldD4;
                     particle.position[0] = (s16)(record->position.x + radius * cosine1);
                     particle.position[2] = (s16)(record->position.z + radius * sine1);
@@ -638,7 +638,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
         s32 timer;
 
         timer = state->field114;
-        timer -= D_800BE9E4;
+        timer -= gFrameTicks;
         if (timer <= 0) {
             func_10010F30((func_150ADA20() % 10U) + state->field116, 0x7FFF, 0x40, 0, 0);
             timer = func_150ADA20() & 0xC;

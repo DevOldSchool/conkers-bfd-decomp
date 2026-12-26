@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 void func_1516865C(void *, u8, u8, u8, u8);
 
 /* The payload of the timed effect whose end func_15193390 handles. */
@@ -25,7 +25,7 @@ void func_15193390(TimedEffect *arg0) {
     s16 height;
     Game1944C0SpritePacket packet;
 
-    func_100226F0(&packet, 0xA8);
+    bzero(&packet, 0xA8);
     height = pos->height;
     if (-10000.0f != (f32)height) {
         packet.unk_96 = height;
@@ -60,7 +60,7 @@ void func_151934B4(u8 *actor) {
         quarter = timer >> 2;
         ((Game1C0840Effect *)actor)->packet.halfHeight = (quarter * 0x18) / 3;
         ((Game1C0840Effect *)actor)->packet.halfWidth = (quarter * 6) / 3;
-        ((Game1C0840Effect *)actor)->packet.unk_9A = (s32)((u32)(s32)timer + (u32)D_800BE9E4);
+        ((Game1C0840Effect *)actor)->packet.unk_9A = (s32)((u32)(s32)timer + (u32)gFrameTicks);
         return;
     }
 
@@ -68,7 +68,7 @@ void func_151934B4(u8 *actor) {
     if (((Game1C0840Effect *)actor)->packet.unk_84 >= 0x15) {
         ((Game1C0840Effect *)actor)->packet.unk_84 = 0x14;
     }
-    ((Game1C0840Effect *)actor)->packet.y = (s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.y - (u32)((s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.unk_84 * (u32)D_800BE9E4) >> 1));
+    ((Game1C0840Effect *)actor)->packet.y = (s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.y - (u32)((s32)((u32)(s32)((Game1C0840Effect *)actor)->packet.unk_84 * (u32)gFrameTicks) >> 1));
     if (((Game1C0840Effect *)actor)->packet.y < ((Game1C0840Effect *)actor)->packet.unk_96) {
         if (((Game1C0840Effect *)actor)->packet.unk_A3 == 1) {
             position[0] = ((Game1C0840Effect *)actor)->packet.x;

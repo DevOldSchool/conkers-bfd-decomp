@@ -17,7 +17,7 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
 
-void func_150FB324(struct127 *owner, s32 arg1, s32 group) {
+void func_150FB324(Actor *owner, s32 arg1, s32 group) {
     Vec3f result94;
     Vec3f result88;
     Vec3f result7C;

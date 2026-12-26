@@ -17,7 +17,7 @@ typedef struct Game332E0State {
 void func_15124B18(void *);
 
 void level_volcano_race_camera_init(Game332E0State *arg0) {
-    if (D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) {
+    if (gLevel == LEVEL_W1_VOLCANO_RACE) {
         arg0->distancePreset = 2;
         arg0->allowedPresets = 4;
         func_15124B18(arg0);

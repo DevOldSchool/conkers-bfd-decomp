@@ -9,10 +9,10 @@
 
 s32 func_15080738(s32);
 
-void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    struct126 *extension;
+void func_15080500(u8 *arg0, Zone *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ActorExtension *extension;
 
-    if ((arg0 != 0) && (((struct127 *)arg0)->interaction_state != 0) && (((struct127 *)arg0)->playerIndex != 0xFF)) {
+    if ((arg0 != 0) && (((Actor *)arg0)->interaction_state != 0) && (((Actor *)arg0)->playerIndex != 0xFF)) {
         if ((arg3 == 0x2B) || (arg3 == 0x2C)) {
             D_800D1940 = arg3;
             D_800D199C = arg1;
@@ -26,15 +26,15 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
         }
         if (arg2 == 0) {
-            extension = ((struct127 *)arg0)->extension;
+            extension = ((Actor *)arg0)->extension;
             if (!(extension->contextA & 0x80)) {
                 extension->contextA = arg3;
             }
         } else {
-            extension = ((struct127 *)arg0)->extension;
+            extension = ((Actor *)arg0)->extension;
             if (!(extension->availableAction & 0x80)) {
                 extension->availableAction = arg3;
-                ((struct127 *)arg0)->extension->contextZoneIndex = arg1 - D_800D3098;
+                ((Actor *)arg0)->extension->contextZoneIndex = arg1 - gZones;
             }
         }
     }
@@ -45,10 +45,10 @@ void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg2 |= 0x80;
     }
     if (arg1 == 0) {
-        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->contextA = arg2;
+        (*(ActorExtension **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->contextA = arg2;
         return;
     }
-    (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
+    (*(ActorExtension **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
 }
 typedef struct GameAD9B0Nested {
     u8 pad0[0x74];
@@ -57,12 +57,12 @@ typedef struct GameAD9B0Nested {
 } GameAD9B0Nested;
 
 void func_150806A8(s32 arg0) {
-    struct127 *actor;
+    Actor *actor;
     GameAD9B0Nested *nested;
     u8 value_74;
     u8 value_75;
 
-    actor = &D_800CC2D0[arg0];
+    actor = &gActors[arg0];
     nested = (GameAD9B0Nested *)actor->extension;
     value_74 = nested->field_74;
     if ((value_74 != 0) && !(value_74 & 0x80)) {
@@ -117,8 +117,8 @@ typedef struct GameAD9B0TextResource {
     u32 codeBytes;
 } GameAD9B0TextResource;
 s32 strlen(const void *);
-void func_10023A10(void *, void *, s32);
-void *func_10003C40(s32, s32, s32, s32);
+void bcopy(void *, void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
 void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void *func_1516A7B0(u32, s32, s32, TextCallback, TextDescriptor *, s32);
 
@@ -155,18 +155,18 @@ void func_15080828(s32 arg0) {
             firstLength = strlen(D_800D1948->text) + 1;
             secondLength = strlen(D_800D1944->text) + 1;
             length = firstLength + secondLength + 1;
-            D_800D194C = (s32)func_10003C40(length, 1, 0, 0);
-            func_10023A10(D_800D1948->text,
+            D_800D194C = (s32)memory_alloc(length, 1, 0, 0);
+            bcopy(D_800D1948->text,
                          (void *)D_800D194C, firstLength);
             ((u8 *)D_800D194C)[firstLength - 1] = 0xBD;
-            func_10023A10(D_800D1944->text,
+            bcopy(D_800D1944->text,
                          (u8 *)D_800D194C + firstLength, secondLength);
             codeBytes = D_800D1948->codeBytes >> 1;
             total = D_800D1995 + codeBytes;
-            D_800D1998 = func_10003C40(total * 2, 1, 0, 0);
-            func_10023A10(D_800D1948->codes,
+            D_800D1998 = memory_alloc(total * 2, 1, 0, 0);
+            bcopy(D_800D1948->codes,
                          D_800D1998, codeBytes * 2);
-            func_10023A10(D_800D1944->codes,
+            bcopy(D_800D1944->codes,
                          D_800D1998 + codeBytes, D_800D1995 * 2);
             D_800D1995 = total;
         } else {
@@ -206,17 +206,17 @@ void func_15080828(s32 arg0) {
     }
 }
 
-void func_10004074(s32);
+void memory_free(s32);
 void func_151F2D6C(s32, s32);
 
 void func_15080BE8(void) {
     D_800D1941 = 0;
     func_1516D2E0((void *)D_800D1950);
-    func_10004074((s32)D_800D1944);
+    memory_free((s32)D_800D1944);
     if (D_800D1948 != NULL) {
-        func_10004074((s32)D_800D1948);
-        func_10004074(D_800D194C);
-        func_10004074((s32)D_800D1998);
+        memory_free((s32)D_800D1948);
+        memory_free(D_800D194C);
+        memory_free((s32)D_800D1998);
         D_800D1948 = NULL;
     }
     func_151F2D6C(0, 0x5622);
@@ -226,7 +226,7 @@ void func_15080BE8(void);
 void func_15080C64(void) {
     if ((D_800D1941 != 0) && (((TextBoxEffect *)D_800D1950)->state == 0)) {
         func_15080BE8();
-        if ((D_800BE9F0 != LEVEL_W1_TRAINING) && (D_800BE9F0 != LEVEL_W1_TRAINING_CAVE)) {
+        if ((gLevel != LEVEL_W1_TRAINING) && (gLevel != LEVEL_W1_TRAINING_CAVE)) {
             D_800D2E60[8] = (u8)(D_800D2E60[8] | 0x10);
         }
         if (D_800D199C != 0) {

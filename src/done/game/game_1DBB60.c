@@ -11,7 +11,7 @@ s32 func_15045800(f32 *, u16, f32, void *);
 void func_151ABE40(f32 *, void *, s32, s32, s32);
 
 void func_151AE6B0(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {

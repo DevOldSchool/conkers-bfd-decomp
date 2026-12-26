@@ -48,7 +48,7 @@ typedef struct Game116D40Burst {
 } Game116D40Burst;
 
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_15130374(s32, u8, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
@@ -127,7 +127,7 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group) {
         burst.position = *(Vec3f *)arg0;
         burst.life = (func_150ADA20() % 41U) + 29;
         burst.colors[0] = (func_150ADA20() % 76U) + 180;
-        func_15143794((s16)(func_150ADA20() & 0xFF), (s16)-(func_150ADA20() % 65U),
+        math_spherical_to_vector((s16)(func_150ADA20() & 0xFF), (s16)-(func_150ADA20() % 65U),
                       (func_150ADA68() * 2031.0f + 1641.0f) * 0.01f, &burst.velocity);
         burst.width = burst.height = (func_150ADA68() * 3047.0f + 1016.0f) * 0.0001f * arg2;
         burst.gravity = (func_150ADA68() * 99.0f + -206.0f) * 0.01f;
@@ -142,10 +142,10 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group) {
     pos.x = ((Vec3f *)arg0)->x;
     pos.y = ((Vec3f *)arg0)->y;
     pos.z = ((Vec3f *)arg0)->z;
-    func_151602C0(&flash, &pos.x, (func_150ADA20() % 31U) + 70, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg3, group);
+    light_effect_create(&flash, &pos.x, (func_150ADA20() % 31U) + 70, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg3, group);
 }
 typedef struct Game116D40EmitterState {
-    struct178 *target;
+    Zone *target;
     f32 base;
     f32 range;
     f32 offset;
@@ -154,8 +154,8 @@ typedef struct Game116D40EmitterState {
 } Game116D40EmitterState;
 
 f32 func_150ADA68(void);
-void func_1514470C(struct178 *, void *);
-void func_15143794(s16, s16, f32, void *);
+void func_1514470C(Zone *, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void func_150E9890(void *, void *, f32, u8, s32);
 
 void func_150E9E34(TimedEffect *arg0) {
@@ -167,14 +167,14 @@ void func_150E9E34(TimedEffect *arg0) {
     u32 second;
 
     state = (Game116D40EmitterState *)(arg0 + 1);
-    state->accumulator += (state->base + func_150ADA68() * state->range) * D_800BE9A4;
+    state->accumulator += (state->base + func_150ADA68() * state->range) * gFrameTimeStep;
     if (state->accumulator > 1.0f) {
         do {
             value = func_150ADA68() * state->spread + state->offset;
             func_1514470C(state->target, &sp80);
             first = func_150ADA20();
             second = func_150ADA20();
-            func_15143794((s16)(first & 0xFF),
+            math_spherical_to_vector((s16)(first & 0xFF),
                            (s16)(0x40 - (second % 129U)),
                            func_150ADA68() * 600.0f * 0.01f,
                            &sp74);

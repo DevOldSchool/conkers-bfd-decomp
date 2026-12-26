@@ -10,21 +10,21 @@ void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
-void func_15059140(struct127 *);
+void func_15059140(Actor *);
 u8 func_150599C8(u8 *, u8, u16);
 void func_1506E8D8(void);
 
-void func_150E0BE0(struct127 *actor) {
+void func_150E0BE0(Actor *actor) {
     s32 counter;
     u16 updated;
 
     actor->floatWeight = 0xF;
-    actor->unk80 = 0xA;
+    actor->counter2 = 0xA;
     if (actor->unk87 != 0) {
-        counter = actor->unk83;
+        counter = actor->counter5;
         if (counter < 0x64) {
             updated = (s32)counter + D_800BE9A0;
-            actor->unk83 = updated;
+            actor->counter5 = updated;
             counter = updated & 0xFF;
         }
         if (counter >= 5) {
@@ -39,16 +39,16 @@ void func_150E0BE0(struct127 *actor) {
             }
         }
     } else {
-        if (actor->unk83 >= 0x3D) {
+        if (actor->counter5 >= 0x3D) {
             D_800D1580 = 0xFF020133;
-            D_800D154C = D_800CC2D0;
+            D_800D154C = gActors;
             func_1506E8D8();
             D_800D154C = actor;
         }
-        actor->unk83 = 0;
+        actor->counter5 = 0;
     }
     if (actor->scriptKey == 4) {
-        if (actor->unk83 == 0) {
+        if (actor->counter5 == 0) {
             actor->targetAngle = actor->moveAngle;
         }
         func_150599C8((u8 *)actor, 3, actor->targetAngle);

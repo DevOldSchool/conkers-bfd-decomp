@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-s32 func_150DFDD0(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150DFDD0(ActorAttachment *arg0, Actor *arg1) {
     f32 timer;
     f32 intensity;
     s32 index;
@@ -17,7 +17,7 @@ s32 func_150DFDD0(ActorAttachment *arg0, struct127 *arg1) {
 
     if (arg1->unk2EC != 0) {
         arg0->hiddenParts = 2;
-        arg1->unk_2D8[0] = arg1->unk_2D8[0] - D_800BE9A4;
+        arg1->unk_2D8[0] = arg1->unk_2D8[0] - gFrameTimeStep;
         timer = arg1->unk_2D8[0];
         if (timer < 0.0f) {
             arg1->unk2EC = 0;
@@ -83,7 +83,7 @@ void func_150DFEFC(Game10D280Effect *arg0) {
         arg0->life = -1;
         return;
     }
-    state->lightTimer -= D_800BE9E4;
+    state->lightTimer -= gFrameTicks;
     if (state->lightTimer < 0) {
         position[0] = parent->position[0];
         position[1] = parent->position[1];
@@ -92,11 +92,11 @@ void func_150DFEFC(Game10D280Effect *arg0) {
         light.updateCallback = -1;
         light.timer = func_150ADA20() % 11U + 5;
         light.callbackSet = 0;
-        func_151602C0(&light, position, func_150ADA20() % 121U + 50,
+        light_effect_create(&light, position, func_150ADA20() % 121U + 50,
                        255, 255, 255, 255, 0, 0, arg0->flags, arg0->kind);
         state->lightTimer = func_150ADA20() % 81U + 69;
     }
-    state->particleTimer -= D_800BE9E4;
+    state->particleTimer -= gFrameTicks;
     if (state->particleTimer < 0) {
         s8 count;
 
@@ -116,7 +116,7 @@ void func_150DFEFC(Game10D280Effect *arg0) {
         } while (count > 0);
         state->particleTimer = func_150ADA20() % 141U + 25;
     }
-    state->ringTimer -= D_800BE9E4;
+    state->ringTimer -= gFrameTicks;
     if (state->ringTimer < 0) {
         pitch = func_150ADA20();
         func_15107B78(parent, (s16)(pitch & 255),

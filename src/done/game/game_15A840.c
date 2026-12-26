@@ -48,7 +48,7 @@ void func_1512D390(Game15A840Owner *arg0) {
                 arg0->state.direction = -1;
             }
             state->counter++;
-            state->rate += (f32)arg0->state.direction * 0.5f * D_800BE9A4;
+            state->rate += (f32)arg0->state.direction * 0.5f * gFrameTimeStep;
             value = state->rate;
             if (value < -10.0f) {
                 state->rate = -10.0f;
@@ -65,13 +65,13 @@ void func_1512D390(Game15A840Owner *arg0) {
                 return;
             }
             func_1508EF80(arg0->vector, arg0->target,
-                         (state->rate * D_800BE9A4) / 2.5f, arg0->vector);
+                         (state->rate * gFrameTimeStep) / 2.5f, arg0->vector);
         }
     } else {
         if (state->rate != 0.0f) {
-            state->rate -= state->rate * 0.2f * D_800BE9A4;
+            state->rate -= state->rate * 0.2f * gFrameTimeStep;
             func_1508EF80(arg0->vector, arg0->target,
-                         (state->rate * D_800BE9A4) / 2.5f, arg0->vector);
+                         (state->rate * gFrameTimeStep) / 2.5f, arg0->vector);
         }
     }
 }

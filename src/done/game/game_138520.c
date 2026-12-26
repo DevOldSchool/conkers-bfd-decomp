@@ -79,7 +79,7 @@ void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 scale) {
 void func_1510B3B0(void) {
     s32 i;
 
-    for (i = 0; i <= D_80082FA0; i++) {
+    for (i = 0; i <= gViewLastIndex; i++) {
         if (D_800D9AC0[i * 3] != -1.0f) {
             func_1510B128(i, D_800D9AC0[i * 3 + 1], D_800D9AC0[i * 3 + 2], D_800D9AC0[i * 3], 0.0f);
             D_800D9AC0[i * 3] = -1.0f;
@@ -109,7 +109,7 @@ void func_1510B51C(void) {
     f32 *entry;
     s32 index;
 
-    for (index = 0; index <= D_80082FA0; index++) {
+    for (index = 0; index <= gViewLastIndex; index++) {
         entry = &D_800D9AF8[index * 2];
         if (entry[0] != -1.0f) {
             func_1510B5F8(index, &D_800BE628[index].normalization,
@@ -127,5 +127,5 @@ void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 void func_1510B5F8(s32 arg0, void *perspNorm, f32 fovy, f32 aspect, f32 near, f32 far, f32 scale) {
     guPerspectiveF(D_800BE628[arg0].matrix, perspNorm, fovy, aspect, near, far, scale);
     func_150A7790(D_800BE628[arg0].matrix,
-                  (s32)&D_800BE628[arg0].matrices[D_800BE9C0]);
+                  (s32)&D_800BE628[arg0].matrices[gFrameBufferIndex]);
 }

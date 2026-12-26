@@ -26,11 +26,11 @@ const u8 D_800A03A8[4] = { 1, 2, 3, 4 };
 
 void func_150C4AD8(struct TimedEffect *);
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 typedef struct {
-    struct127 *owner;
+    Actor *owner;
     u8 ownerId, pad05[3];
     f32 field08;
     SpriteEffect *child;
@@ -64,7 +64,7 @@ typedef struct {
     f32 size, field08, field0C;
 } GameF15D0Extra;
 
-void func_150C4120(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
+void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     GameF15D0State state;
     TimedEffect *result;
     GameF15D0State *parentData;
@@ -84,11 +84,11 @@ void func_150C4120(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
         state.kind = 0x54;
         state.flags = 1;
     }
-    result = func_15149130(arg1 == -1 ? 0x12C : arg1, -1, 0x53, -1,
+    result = timer_callback_object_create(arg1 == -1 ? 0x12C : arg1, -1, 0x53, -1,
         arg1 == -1 ? 0 : 1, 0x40, 0x1C, arg2, group);
     if (result != NULL) {
         parentData = (GameF15D0State *)(result + 1);
-        func_10022EC0(parentData, &state, 0x1C);
+        memcpy(parentData, &state, 0x1C);
         choices = D_800A0340;
         extra.phaseX = func_150ADA20() & 0xFF;
         extra.phaseY = func_150ADA20() & 0xFF;
@@ -114,9 +114,9 @@ void func_150C4120(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
         packet.colors[6] = 0;
         packet.colors[7] = 0xFF;
         packet.colors[8] = 0xFF;
-        packet.position = D_800A5480;
-        packet.direction = D_800A5480;
-        packet.velocity = D_800A5480;
+        packet.position = gVectorZero;
+        packet.direction = gVectorZero;
+        packet.velocity = gVectorZero;
         packet.field22 = 1;
         packet.field54 = 0.0f;
         packet.size = 1.0f;
@@ -137,23 +137,23 @@ void func_150C4120(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
         packet.field6C = 10000.0f;
         parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, group);
         if (parentData->child != NULL) {
-            func_10022EC0(parentData->child + 1, &extra, 0x10U);
+            memcpy(parentData->child + 1, &extra, 0x10U);
         }
     }
 }
 s32 func_150A29C8(u32, u32);
 void func_15143134(const f32 *, f32 *, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_1514654C(void *, void *, s32, void **, void **, s32);
 s32 func_10010154(s32, void *, s32, s32, s32);
-void *func_1503195C(void *, s32, s32);
+void *actor_find_attachment(void *, s32, s32);
 void func_1504715C(void *, void *);
 void func_151C36D8(Vec3f *, u8, s32);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 void func_150C44A4(TimedEffect *arg0) {
     GameF15D0State *state;
-    struct127 *owner;
+    Actor *owner;
     Vec3f pos;
     Vec3f offset;
     f32 ratio;
@@ -184,7 +184,7 @@ void func_150C44A4(TimedEffect *arg0) {
         state->field18 = func_10010154(0x96, owner, 0x36B0, 0x190, 0x4268);
     }
     if (state->flags & 1) {
-        bone = func_1503195C(owner, state->kind, 0);
+        bone = actor_find_attachment(owner, state->kind, 0);
         if (bone == NULL) {
             return;
         }
@@ -229,23 +229,23 @@ void func_150C44A4(TimedEffect *arg0) {
         state->child->position = pos;
     }
     enabled = 1;
-    if (D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN && func_150A29C8(owner - D_800CC2D0, 0x4065) == 0) {
+    if (gLevel == LEVEL_W1_BRONTO_CAVERN && func_150A29C8(owner - gActors, 0x4065) == 0) {
         enabled = 0;
     }
     if (enabled) {
-        state->field08 += (0.12900001f + func_150ADA68() * 0.117000006f) * D_800BE9A4;
+        state->field08 += (0.12900001f + func_150ADA68() * 0.117000006f) * gFrameTimeStep;
         while (state->field08 > 1.0f) {
             func_151C36D8(&pos, arg0->unk_0C, arg0->link.group);
             state->field08 -= 1.0f;
         }
     }
-    state->field10 += (0.13000001f + func_150ADA68() * 0.2f) * D_800BE9A4;
+    state->field10 += (0.13000001f + func_150ADA68() * 0.2f) * gFrameTimeStep;
     if (state->field10 > 1.0f) {
         if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
-            wind = &D_800A5480;
+            wind = &gVectorZero;
         }
         do {
-            func_15143794(func_150ADA20() & 0xFF, (func_150ADA20() % 25U) - 0x40, func_150ADA68() * 2.5970001f + 4.8700004f, &vel);
+            math_spherical_to_vector(func_150ADA20() & 0xFF, (func_150ADA20() % 25U) - 0x40, func_150ADA68() * 2.5970001f + 4.8700004f, &vel);
             vel.x -= wind->x * 0.6f;
             vel.z -= wind->z * 0.6f;
             func_151D9014(&pos.x, &vel.x, 0xC, func_150ADA68() * 0.25800002f + (-0.60800004f), (func_150ADA20() % 41U) + 0x3C, (func_150ADA20() % 56U) + 0xC8,
@@ -258,7 +258,7 @@ void func_150C4AD8(TimedEffect *arg0) {
     SpriteEffect **field_34 = &((GameF15D0State *)(arg0 + 1))->child;
 
     if (*field_34 != 0) {
-        func_1516972C(*field_34);
+        effect_destroy(*field_34);
     }
 }
 void func_150C4B08(void *arg0) {

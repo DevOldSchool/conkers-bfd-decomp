@@ -12,13 +12,13 @@ typedef struct {
     PathNode nodes[1];
 } GameB3020Image;
 
-GameB3020Image *func_1502B5C8(u32 *, s32, ...);
+GameB3020Image *asset_load(u32 *, s32, ...);
 s32 func_15085BE8(void);
 
 void func_15085B70(void *arg0) {
     GameB3020Image *image;
 
-    image = func_1502B5C8(0, 2, 0x19, arg0);
+    image = asset_load(0, 2, 0x19, arg0);
     if (image == 0) {
         D_80087290 = 0;
         D_80087294 = 0;
@@ -130,8 +130,8 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
     D_800D2354 = sqrtf(best);
     return found;
 }
-struct178 *func_15086C70(s32);
-s32 func_150A32B4(struct178 *, s32, s32, s32);
+Zone *func_15086C70(s32);
+s32 func_150A32B4(Zone *, s32, s32, s32);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 
 s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
@@ -139,7 +139,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     PathNode *other;
     s32 node;
     s32 result;
-    struct178 *target;
+    Zone *target;
     s32 best;
     s32 i;
     s32 link;

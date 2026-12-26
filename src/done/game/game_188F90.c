@@ -40,7 +40,7 @@ void func_1515BAE0(FlatQuadEffect *arg0) {
     var_v1 = 0;
     if (arg0->flags & 1) {
         arg0->timer =
-            (s16)(arg0->timer - D_800BE9E4);
+            (s16)(arg0->timer - gFrameTicks);
         if (arg0->timer < 0) {
             var_v1 = 1;
         }
@@ -61,10 +61,10 @@ void func_1515BAE0(FlatQuadEffect *arg0) {
         expiredCallback = arg0->expiredCallback;
         if (expiredCallback != -1) {
             if (D_8008B07C[expiredCallback]((u8 *)arg0) != 0) {
-                func_1516972C(arg0);
+                effect_destroy(arg0);
             }
         } else {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }

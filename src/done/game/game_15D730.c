@@ -21,7 +21,7 @@ typedef struct {
     s32 field_8;
 } Game15D730Args;
 
-/* The three effect kinds (0x2B, 0x47, 0x52) that func_15131D4C notifies through func_15169260.
+/* The three effect kinds (0x2B, 0x47, 0x52) that func_15131D4C notifies through effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game15D730Args D_800A37F0 = { 43, 71, 82 };
@@ -71,7 +71,7 @@ typedef struct Game15D730CopyBlock {
     s32 words[9];
 } Game15D730CopyBlock;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
                    s32 arg3, u8 arg4, s32 group) {
@@ -92,11 +92,11 @@ void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
         var_a0 = 0x2B;
         break;
     }
-    sp24 = func_15167A68(var_a0, group, arg3 + 0xA8, 1, arg4, 1);
+    sp24 = effect_create(var_a0, group, arg3 + 0xA8, 1, arg4, 1);
     if (sp24 == 0) {
         return 0;
     }
-    func_10022EC0(&((SpriteEffect *)sp24)->geometrySet, arg0, 0x70);
+    memcpy(&((SpriteEffect *)sp24)->geometrySet, arg0, 0x70);
     if (arg2 != 0) {
         *(Game15D730CopyBlock *)(&((SpriteEffect *)sp24)->ground) = *arg2;
     } else {
@@ -153,19 +153,19 @@ void func_151303EC(Game15D730Particle *arg0) {
 
     dead = 0;
     if (arg0->flags68 & 1) {
-        arg0->timer1A -= D_800BE9E4;
+        arg0->timer1A -= gFrameTicks;
         if (arg0->timer1A < 0) {
             dead = 1;
         }
     }
     if (arg0->flags68 & 2) {
-        arg0->vel5C += arg0->grav64 * D_800BE9A4;
+        arg0->vel5C += arg0->grav64 * gFrameTimeStep;
     }
     sp48 = arg0->pos40;
     if (arg0->flags68 & 4) {
-        arg0->pos40.x += arg0->vel58 * D_800BE9A4;
-        arg0->pos40.y += arg0->vel5C * D_800BE9A4;
-        arg0->pos40.z += arg0->vel60 * D_800BE9A4;
+        arg0->pos40.x += arg0->vel58 * gFrameTimeStep;
+        arg0->pos40.y += arg0->vel5C * gFrameTimeStep;
+        arg0->pos40.z += arg0->vel60 * gFrameTimeStep;
     }
     if (arg0->flags68 & 0x200) {
         if (arg0->timer1A < arg0->fade2E) {
@@ -178,7 +178,7 @@ void func_151303EC(Game15D730Particle *arg0) {
     }
     if ((arg0->flags68 & 0x400) && (arg0->timer1A < arg0->scaleT32)) {
         if (arg0->flags68 & 0x800) {
-            i = D_800BE9E4;
+            i = gFrameTicks;
             if (arg0->flags68 & 0x80000) {
                 for (; i != 0; i--) {
                     arg0->scale38 *= arg0->scaleK34;
@@ -195,10 +195,10 @@ void func_151303EC(Game15D730Particle *arg0) {
             }
         } else {
             if (!(arg0->flags68 & 0x80000)) {
-                arg0->scale3C += arg0->scaleK34 * D_800BE9E4;
+                arg0->scale3C += arg0->scaleK34 * gFrameTicks;
             }
             if (!(arg0->flags68 & 0x100000)) {
-                arg0->scale38 += arg0->scaleK34 * D_800BE9E4;
+                arg0->scale38 += arg0->scaleK34 * gFrameTicks;
             }
         }
     }
@@ -207,7 +207,7 @@ void func_151303EC(Game15D730Particle *arg0) {
         if (rate != 0) {
             frames = D_80090B60[arg0->anim2D].frames;
             max = (frames << 16) - 1;
-            arg0->frame1C += rate * D_800BE9E4;
+            arg0->frame1C += rate * gFrameTicks;
             if (max < arg0->frame1C) {
                 if (arg0->flags68 & 0x10) {
                     dead = 1;
@@ -242,18 +242,18 @@ void func_151303EC(Game15D730Particle *arg0) {
         if (arg0->kill73 != -1) {
             D_80089800[arg0->kill73](arg0);
         }
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
 void func_1515E888(s32, s32, s32, s32, s32, u8 *, u32, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
     if ((arg1->flags & 0x40000) && !(arg1->viewMask & (1 << arg2))) {
@@ -347,8 +347,8 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
                     gDPPipeSync(gdl++);
                     flag = 0;
                 }
-                gDPSetPrimDepth(gdl++, (s32)((depth * scale * D_800BE628[arg2].viewports[D_800BE9C0].vp.vscale[2] +
-                                             D_800BE628[arg2].viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f), 0);
+                gDPSetPrimDepth(gdl++, (s32)((depth * scale * D_800BE628[arg2].viewports[gFrameBufferIndex].vp.vscale[2] +
+                                             D_800BE628[arg2].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 0);
                 info = &D_80090B60[arg1->textureIndex];
                 textureWidth = info->width;
                 textureHeight = info->height;
@@ -387,13 +387,13 @@ Gfx *func_15130A9C(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
                     func_1513164C(&red, &green, &blue, &alpha,
                                   &envRed, &envGreen, &envBlue, &envAlpha, arg1);
                 }
-                gdl = func_1513F4E4(gdl, combine, &flag);
-                gdl = func_15142B7C(gdl, arg1->geometry0, arg1->geometry1 | 0x10000 | 0x100000);
-                gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &flag);
-                gdl = func_15142C10(gdl, envRed, envGreen, envBlue, envAlpha, &flag);
+                gdl = render_set_combine_mode(gdl, combine, &flag);
+                gdl = render_set_geometry_mode(gdl, arg1->geometry0, arg1->geometry1 | 0x10000 | 0x100000);
+                gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &flag);
+                gdl = render_set_env_color(gdl, envRed, envGreen, envBlue, envAlpha, &flag);
                 gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[arg1->textureIndex], arg1->texture1C, 2, 0, 0,
                                            arg1->textureIndex, 0, 0, &flag, (arg1->flags & 0x800000) ? 0x3E : 3);
-                gdl = func_15142FBC(gdl, ((arg1->flags & 0x100) ? 0x100000 : 0) | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+                gdl = render_set_other_mode(gdl, ((arg1->flags & 0x100) ? 0x100000 : 0) | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
                                     D_800A4AC8[preset][0] | D_800A4AC8[preset][1] | 4, &flag);
                 gSPScisTextureRectangle(gdl++, (s32)xl, (s32)yl, (s32)xh, (s32)yh, 0, s, t, dsdx, dtdy);
             }
@@ -554,7 +554,7 @@ void func_1513173C(void *arg0) {
     func_15169804(arg0);
 }
 void func_1513175C(void *arg0) {
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 
 void func_1513177C(SpriteEffect *arg0) {
@@ -581,19 +581,19 @@ void func_151317C8(SpriteEffect *arg0) {
 s32 func_15131814(s32 arg0, s32 arg1) {
     return 0;
 }
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 
 void func_15131828(void *arg0, void *arg1, u8 *arg2, u8 *arg3) {
-    ((SpriteEffect *)arg0)->offset.x = ((f32 *)arg1)[0] * func_151423D8(arg2[0] - 0x40);
-    ((SpriteEffect *)arg0)->offset.z = ((f32 *)arg1)[1] * func_151423D8(arg2[1] - 0x40);
-    arg2[0] += arg3[0] * D_800BE9E4;
-    arg2[1] += arg3[1] * D_800BE9E4;
+    ((SpriteEffect *)arg0)->offset.x = ((f32 *)arg1)[0] * effect_cos_byte(arg2[0] - 0x40);
+    ((SpriteEffect *)arg0)->offset.z = ((f32 *)arg1)[1] * effect_cos_byte(arg2[1] - 0x40);
+    arg2[0] += arg3[0] * gFrameTicks;
+    arg2[1] += arg3[1] * gFrameTicks;
 }
 
 void func_151318E8(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
-    var_v0 = D_800BE9E4;
+    var_v0 = gFrameTicks;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
@@ -604,7 +604,7 @@ void func_151318E8(Vec3f *arg0, f32 arg1) {
 void func_15131918(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
-    var_v0 = D_800BE9E4;
+    var_v0 = gFrameTicks;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
@@ -616,7 +616,7 @@ void func_15131918(Vec3f *arg0, f32 arg1) {
 void func_15131958(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
-    var_v0 = D_800BE9E4;
+    var_v0 = gFrameTicks;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
@@ -711,21 +711,21 @@ void func_15131C2C(SpriteEffect *arg0, s32 arg1, u8 arg2) {
         }
     }
 }
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 
 void func_15131C84(u8 *phase, s8 *phaseStep, f32 base, f32 *amplitude, f32 *halfWidth, f32 *halfHeight) {
-    phase[0] += phaseStep[0] * D_800BE9E4;
-    phase[1] += phaseStep[1] * D_800BE9E4;
-    *halfWidth = base + amplitude[0] * func_151423D8(phase[0] - 0x40);
-    *halfHeight = base + amplitude[1] * func_151423D8(phase[1] - 0x40);
+    phase[0] += phaseStep[0] * gFrameTicks;
+    phase[1] += phaseStep[1] * gFrameTicks;
+    *halfWidth = base + amplitude[0] * effect_cos_byte(phase[0] - 0x40);
+    *halfHeight = base + amplitude[1] * effect_cos_byte(phase[1] - 0x40);
 }
-void func_15169260(Game15D730Args *, s32, void *, u8);
+void effect_send_event(Game15D730Args *, s32, void *, u8);
 
 void func_15131D4C(void *arg0, u8 arg1) {
     Game15D730Args sp1C;
 
     sp1C = D_800A37F0;
-    func_15169260(&sp1C, 3, arg0, arg1);
+    effect_send_event(&sp1C, 3, arg0, arg1);
 }
 /* The payload of sprites whose half sizes func_15131C84 makes swing. */
 typedef struct Game15D730Pulse {
@@ -764,7 +764,7 @@ s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
     arg0->halfHeight = temp_fa0;
     arg0->halfWidth = temp_fa0;
     arg0->alpha = (u32)(fade->brightness - (fade->decay * elapsed * elapsed));
-    fade->elapsed = elapsed + D_800BE9A4;
+    fade->elapsed = elapsed + gFrameTimeStep;
     if (fade->duration < fade->elapsed) {
         return 0;
     }
@@ -835,7 +835,7 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     spawn.primaryB = 0xFF;
     spawn.intensity = 0xFF;
     spawn.position = *(Vec3f *)arg0;
-    spawn.offset = D_800A5480;
+    spawn.offset = gVectorZero;
     spawn.fadeStart = 1;
     spawn.fadeRate = 0xFF;
     spawn.resizeStart = 1;
@@ -855,14 +855,14 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     spawn.callbackSet = 0;
     spawn.visibility = 0;
     spawn.viewMask = 0xFF;
-    spawn.velocity = D_800A5480;
+    spawn.velocity = gVectorZero;
     spawn.lifetime = 300;
     spawn.halfWidth = 0.0f;
     spawn.halfHeight = 0.0f;
     spawn.acceleration = 0.0f;
     result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &fade, sizeof(fade));
+        memcpy(result + 1, &fade, sizeof(fade));
     }
     return result;
 }
@@ -928,7 +928,7 @@ void func_150F1020(void *, void *, u8);
  */
 Gfx D_80089700[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsDPSetAlphaCompare(G_AC_NONE),
     gsDPSetBlendColor(0, 0, 0, 32),

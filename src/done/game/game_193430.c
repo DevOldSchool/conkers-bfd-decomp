@@ -28,7 +28,7 @@ typedef struct Game193430Quad {
 
 typedef struct Game193430State {
     u8 pad_0[0x10];
-    Game193430Quad quads[2];    // by D_800BE9C0
+    Game193430Quad quads[2];    // by gFrameBufferIndex
     s8 field_90;                // direction in the plane, 127 for 1
     s8 field_91;
     u8 field_92;                // time left, fades out below 3/4 of field_93
@@ -59,7 +59,7 @@ void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     s32 i;
     Game193430State *effect;
 
-    effect = func_15167A68(4, group, 0xA8, 1, arg7, 1);
+    effect = effect_create(4, group, 0xA8, 1, arg7, 1);
     if (effect == 0) {
         return;
     }
@@ -107,7 +107,7 @@ void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
     s32 i;
     Game193430State *effect;
 
-    effect = func_15167A68(4, group, 0xA8, 1, arg8, 1);
+    effect = effect_create(4, group, 0xA8, 1, arg8, 1);
     if (effect != 0) {
         effect->field_95 = 2;
         for (i = 0; i < 2; i++) {
@@ -137,11 +137,11 @@ void func_15166118(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
 void func_15166204(Game193430State *arg0) {
     s32 temp_v0;
 
-    arg0->field_9E = arg0->field_9E + (arg0->field_96 * D_800BE9E4);
+    arg0->field_9E = arg0->field_9E + (arg0->field_96 * gFrameTicks);
     temp_v0 = arg0->field_92;
-    temp_v0 -= D_800BE9E4;
+    temp_v0 -= gFrameTicks;
     if (temp_v0 <= 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     arg0->field_92 = temp_v0;
@@ -179,29 +179,29 @@ Gfx *func_15166268(Gfx *gdl, Game193430State *effect, s32 arg2) {
         }
         mode = effect->field_95;
         if (mode == 0) {
-            effect->quads[D_800BE9C0].vertices[0].position[0] = x - size;
-            effect->quads[D_800BE9C0].vertices[0].position[2] = z - size;
-            effect->quads[D_800BE9C0].vertices[1].position[0] = x + size;
-            effect->quads[D_800BE9C0].vertices[1].position[2] = z - size;
-            effect->quads[D_800BE9C0].vertices[2].position[0] = x + size;
-            effect->quads[D_800BE9C0].vertices[2].position[2] = z + size;
-            effect->quads[D_800BE9C0].vertices[3].position[0] = x - size;
-            effect->quads[D_800BE9C0].vertices[3].position[2] = z + size;
+            effect->quads[gFrameBufferIndex].vertices[0].position[0] = x - size;
+            effect->quads[gFrameBufferIndex].vertices[0].position[2] = z - size;
+            effect->quads[gFrameBufferIndex].vertices[1].position[0] = x + size;
+            effect->quads[gFrameBufferIndex].vertices[1].position[2] = z - size;
+            effect->quads[gFrameBufferIndex].vertices[2].position[0] = x + size;
+            effect->quads[gFrameBufferIndex].vertices[2].position[2] = z + size;
+            effect->quads[gFrameBufferIndex].vertices[3].position[0] = x - size;
+            effect->quads[gFrameBufferIndex].vertices[3].position[2] = z + size;
         } else if (mode == 1) {
             dx = effect->field_90 * size / 127;
             dz = effect->field_91 * size / 127;
-            effect->quads[D_800BE9C0].vertices[0].position[0] = x - dx;
-            effect->quads[D_800BE9C0].vertices[0].position[1] = y + size;
-            effect->quads[D_800BE9C0].vertices[0].position[2] = z - dz;
-            effect->quads[D_800BE9C0].vertices[1].position[0] = x + dx;
-            effect->quads[D_800BE9C0].vertices[1].position[1] = y + size;
-            effect->quads[D_800BE9C0].vertices[1].position[2] = z + dz;
-            effect->quads[D_800BE9C0].vertices[2].position[0] = x + dx;
-            effect->quads[D_800BE9C0].vertices[2].position[1] = y - size;
-            effect->quads[D_800BE9C0].vertices[2].position[2] = z + dz;
-            effect->quads[D_800BE9C0].vertices[3].position[0] = x - dx;
-            effect->quads[D_800BE9C0].vertices[3].position[1] = y - size;
-            effect->quads[D_800BE9C0].vertices[3].position[2] = z - dz;
+            effect->quads[gFrameBufferIndex].vertices[0].position[0] = x - dx;
+            effect->quads[gFrameBufferIndex].vertices[0].position[1] = y + size;
+            effect->quads[gFrameBufferIndex].vertices[0].position[2] = z - dz;
+            effect->quads[gFrameBufferIndex].vertices[1].position[0] = x + dx;
+            effect->quads[gFrameBufferIndex].vertices[1].position[1] = y + size;
+            effect->quads[gFrameBufferIndex].vertices[1].position[2] = z + dz;
+            effect->quads[gFrameBufferIndex].vertices[2].position[0] = x + dx;
+            effect->quads[gFrameBufferIndex].vertices[2].position[1] = y - size;
+            effect->quads[gFrameBufferIndex].vertices[2].position[2] = z + dz;
+            effect->quads[gFrameBufferIndex].vertices[3].position[0] = x - dx;
+            effect->quads[gFrameBufferIndex].vertices[3].position[1] = y - size;
+            effect->quads[gFrameBufferIndex].vertices[3].position[2] = z - dz;
         } else {
             f32 points[4][3];
             f32 sinA;
@@ -224,10 +224,10 @@ Gfx *func_15166268(Gfx *gdl, Game193430State *effect, s32 arg2) {
             points[3][0] = -size;
             points[3][1] = -size;
             points[3][2] = 0.0f;
-            sinA = func_15048A40(effect->field_A0);
-            sinB = func_15048A40(effect->field_A1);
-            cosA = func_150489B0(effect->field_A0);
-            cosB = func_150489B0(effect->field_A1);
+            sinA = math_sin_byte(effect->field_A0);
+            sinB = math_sin_byte(effect->field_A1);
+            cosA = math_cos_byte(effect->field_A0);
+            cosB = math_cos_byte(effect->field_A1);
             for (i = 0; i < 4; i++) {
                 py = points[i][1];
                 pz = points[i][2];
@@ -236,20 +236,20 @@ Gfx *func_15166268(Gfx *gdl, Game193430State *effect, s32 arg2) {
                 px = points[i][0];
                 points[i][0] = cosB * px - sinB * pz;
                 points[i][2] = cosB * pz + sinB * px;
-                effect->quads[D_800BE9C0].vertices[i].position[0] = points[i][0] + x;
-                effect->quads[D_800BE9C0].vertices[i].position[1] = points[i][1] + y;
-                effect->quads[D_800BE9C0].vertices[i].position[2] = points[i][2] + z;
+                effect->quads[gFrameBufferIndex].vertices[i].position[0] = points[i][0] + x;
+                effect->quads[gFrameBufferIndex].vertices[i].position[1] = points[i][1] + y;
+                effect->quads[gFrameBufferIndex].vertices[i].position[2] = points[i][2] + z;
             }
         }
         gDPPipeSync(gdl++);
         gDPSetPrimColor(gdl++, 0, 0, 0xFF, 0xFF, 0xFF, alpha);
-        gSPVertex(gdl++, &effect->quads[D_800BE9C0], 4, 0);
+        gSPVertex(gdl++, &effect->quads[gFrameBufferIndex], 4, 0);
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 0, 2, 3, 0);
     }
     return gdl;
 }
-void *func_15142FBC(void *, s32, s32, u8 *);
+void *render_set_other_mode(void *, s32, s32, u8 *);
 s32 func_15094F70();
 
 void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -265,7 +265,7 @@ void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         D_800DCE40 = 0;
     }
     D_800DD224 = 1;
-    func_15142FBC((void *)func_15094F70(arg0, D_800DD228, D_800DD220, D_800DD230, 0, 0, 0, D_800DD224, 3),
+    render_set_other_mode((void *)func_15094F70(arg0, D_800DD228, D_800DD220, D_800DD230, 0, 0, 0, D_800DD224, 3),
                   D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
                   D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
 }

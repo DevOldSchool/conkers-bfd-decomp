@@ -45,7 +45,7 @@ void func_1511AF30(PlacedObject *arg0) {
 s32 func_15022B08(s32, s32);
 void func_1511F990(void *, s32);
 void func_15114D24(void *, s32, s32, s16, s32, s32);
-void func_100111C8(u16);
+void sound_stop(u16);
 
 /* unk_7C and unk_80 hold the closed x and z, the first with bit 31 set; unk_84 is the speed. */
 void func_1511B07C(PlacedObject *arg0) {
@@ -65,7 +65,7 @@ void func_1511B07C(PlacedObject *arg0) {
     strict = 0;
     sound = 0;
     if (D_800C35EA[0] == 1) {
-        if (func_15022B08(arg0 - D_800DBEF4, 0) != 0) {
+        if (func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
             return;
         }
     }
@@ -191,7 +191,7 @@ void func_1511B07C(PlacedObject *arg0) {
         arg0->state &= ~3;
         arg0->state |= next;
         if (arg0->sound != 0) {
-            func_100111C8(arg0->sound);
+            sound_stop(arg0->sound);
             arg0->sound = 0;
             func_15114D24(arg0, 0x4C8, 0x7D00, 100, 0x9C4, 1);
         }
@@ -210,7 +210,7 @@ typedef struct Game1483E0Rotation {
     f32 restitution, acceleration, velocity;
 } Game1483E0Rotation;
 
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
 void func_1518804C(s32, f32);
 
@@ -250,7 +250,7 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         // RULE-EXCEPTION: compiler-deleted test, emits no compare but keeps the add.s duplicated in the delay slot of the default-acceleration bc1fl at 0x1511B5CC and the frame at 0x50; without it $f20 is saved and the frame is 0x58 (score 1231); an empty velocity == 0.0f test also scores 0, volatile acceleration scores 3197
         if (acceleration == 0.0f) {}
         angle += velocity;
-        difference = func_15048A70(angle, desired);
+        difference = math_angle_difference(angle, desired);
         if (fabsf(difference) < fabsf(velocity)) {
             velocity = -velocity * restitution;
             if (fabsf(velocity) < acceleration * 0.05f) {
@@ -357,9 +357,9 @@ void func_1511B7D4(Game1483E0RotateMesh *mesh) {
             x += mesh->x;
             y += mesh->y;
             z += mesh->z;
-            mesh->buffers[D_800BE9C0][pairs[0]].x = x;
-            mesh->buffers[D_800BE9C0][pairs[0]].y = y;
-            mesh->buffers[D_800BE9C0][pairs[0]].z = z;
+            mesh->buffers[gFrameBufferIndex][pairs[0]].x = x;
+            mesh->buffers[gFrameBufferIndex][pairs[0]].y = y;
+            mesh->buffers[gFrameBufferIndex][pairs[0]].z = z;
             pairs += 2;
         }
     }
@@ -410,7 +410,7 @@ typedef struct Game1483E0State {
     Game1483E0Reference *reference;
 } Game1483E0State;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 
 void func_1511BB04(Game1483E0State *arg0, f32 arg1, f32 arg2,
                    f32 arg3, f32 arg4) {
@@ -422,7 +422,7 @@ void func_1511BB04(Game1483E0State *arg0, f32 arg1, f32 arg2,
     f32 t_scale;
 
     if (arg0->coords == 0) {
-        coords = func_10003C40(arg0->count * 4, 1, 0, 0);
+        coords = memory_alloc(arg0->count * 4, 1, 0, 0);
         arg0->coords = coords;
         for (i = 0; i < arg0->count; i++) {
             coords[i].s = arg0->source[i].s;
@@ -455,15 +455,15 @@ void func_1511BB04(Game1483E0State *arg0, f32 arg1, f32 arg2,
         t_scale = 1.0f / arg4;
     }
     for (i = 0; i < arg0->count; i++) {
-        arg0->buffers[D_800BE9C0][i].s =
+        arg0->buffers[gFrameBufferIndex][i].s =
             (s16)(((f32)coords[i].s + s_offset) * s_scale + 1024.0f);
-        arg0->buffers[D_800BE9C0][i].t =
+        arg0->buffers[gFrameBufferIndex][i].t =
             (s16)(((f32)coords[i].t + t_offset) * t_scale + 1024.0f);
     }
 }
 
 
-Game1483E0Reference *func_15083E90(u8);
+Game1483E0Reference *actor_find_by_id(u8);
 void func_1511BB04(Game1483E0State *, f32, f32, f32, f32);
 
 void func_1511BDF4(Game1483E0State *arg0) {
@@ -472,19 +472,19 @@ void func_1511BDF4(Game1483E0State *arg0) {
     if (arg0->reference != 0) {
         reference = arg0->reference;
     } else {
-        reference = func_15083E90(arg0->reference_id);
+        reference = actor_find_by_id(arg0->reference_id);
     }
     if (reference != 0) {
         func_1511BB04(arg0, reference->x, reference->z, 1.0f, 1.0f);
     }
 }
-f32 func_150484A0(f32, f32);                        /* extern */
+f32 math_atan2(f32, f32);                        /* extern */
 
 void func_1511BE5C(PlacedObject *arg0) {
-    arg0->angleY = (f32) (func_150484A0((f32) arg0->x - D_800DBFF0->position.x, (f32) arg0->z - D_800DBFF0->position.z) * 57.295776f);
+    arg0->angleY = (f32) (math_atan2((f32) arg0->x - gCameras->position.x, (f32) arg0->z - gCameras->position.z) * 57.295776f);
 }
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15060A30(s32, void *);
 void func_150DDED0(void *);
 
@@ -494,9 +494,9 @@ void func_1511BEBC(PlacedObject *arg0) {
     f32 pos[3];
     s16 target;
     s32 i;
-    struct108 *player;
-    struct127 *obj;
-    struct127 *actor;
+    Camera *player;
+    Actor *obj;
+    Actor *actor;
     s32 mode;
     f32 dy;
     f32 dz;
@@ -514,7 +514,7 @@ void func_1511BEBC(PlacedObject *arg0) {
     flag4 = arg0->state & 4;
     flag8 = arg0->state & 8;
     speed = arg0->unk_84.f;
-    if (D_800BE9F0 == 10) {
+    if (gLevel == LEVEL_W2_BOILERROOM) {
         radiusSq = SQ(arg0->scaleZ * 100.0f);
         if (arg0->unk_7C.w == 0) {
             if (arg0->y == 0) {
@@ -535,8 +535,8 @@ void func_1511BEBC(PlacedObject *arg0) {
         pos[2] = arg0->z;
         if (mode != 3 && mode != 1) {
             for (i = 0; i < D_8008FD8C; i++) {
-                player = &D_800DBFF0[i];
-                if (player->unk3D4->unk6B >= 4) {
+                player = &gCameras[i];
+                if (player->actorExtension->unk6B >= 4) {
                     continue;
                 }
                 obj = player->actor;
@@ -555,8 +555,8 @@ void func_1511BEBC(PlacedObject *arg0) {
         }
         if (actor == NULL && (mode == 2 || mode == 1)) {
             for (i = 0; i < D_8008FD8C; i++) {
-                if (D_800CC2D0[i].extension->unk6B != 0) {
-                    actor = &D_800CC2D0[i];
+                if (gActors[i].extension->unk6B != 0) {
+                    actor = &gActors[i];
                     break;
                 }
             }
@@ -583,11 +583,11 @@ void func_1511BEBC(PlacedObject *arg0) {
                     }
                 }
                 if (timer != 0) {
-                    if (D_800BE9E4 < timer) {
-                        timer -= D_800BE9E4;
+                    if (gFrameTicks < timer) {
+                        timer -= gFrameTicks;
                     } else {
                         timer = 0;
-                        func_10010F88(0x1A4, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
+                        sound_play(0x1A4, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
                     }
                 } else {
                     speed += 1.0f;
@@ -600,7 +600,7 @@ void func_1511BEBC(PlacedObject *arg0) {
                         if (actor != NULL) {
                             actor->extension->unk6B = 0;
                         }
-                        func_10010F88(0x1A5, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
+                        sound_play(0x1A5, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x5DC, 0xDAC);
                     }
                 }
                 // RULE-EXCEPTION: repeated stores, the reference writes the link position here (0x1511C36C) and again after the branch (0x1511C430); without these 8053
@@ -621,8 +621,8 @@ void func_1511BEBC(PlacedObject *arg0) {
                     count = 0;
                 }
                 if (timer != 0) {
-                    if (D_800BE9E4 < timer) {
-                        timer -= D_800BE9E4;
+                    if (gFrameTicks < timer) {
+                        timer -= gFrameTicks;
                     } else {
                         timer = 0;
                     }
@@ -664,7 +664,7 @@ void func_1511C540(void) {
 
 }
 f32 func_15047D60(f32);                             /* extern */
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 void func_1511C548(PlacedObject *arg0) {
     {
@@ -675,10 +675,10 @@ void func_1511C548(PlacedObject *arg0) {
         cosY = func_15047D60(arg0->unk_84.f) * 16.0f;
         arg0->angleX = sinX * 16.0f;
         arg0->angleZ = cosY;
-        arg0->unk_80.f = arg0->unk_80.f + 0.073f * D_800BE9A4;
-        arg0->unk_84.f = arg0->unk_84.f + 0.065f * D_800BE9A4;
-        arg0->unk_80.f = func_15144B68(arg0->unk_80.f);
-        arg0->unk_84.f = func_15144B68(arg0->unk_84.f);
+        arg0->unk_80.f = arg0->unk_80.f + 0.073f * gFrameTimeStep;
+        arg0->unk_84.f = arg0->unk_84.f + 0.065f * gFrameTimeStep;
+        arg0->unk_80.f = math_wrap_two_pi(arg0->unk_80.f);
+        arg0->unk_84.f = math_wrap_two_pi(arg0->unk_84.f);
     }
     if ((arg0->angleZ == 0.0f) && (arg0->unk_84.f == 0.0f)) {
         arg0->angleX = 7.5f;
@@ -700,7 +700,7 @@ void func_1511C638(PlacedObject *arg0) {
 
     state = arg0->state & 3;
     child = &arg0[1];
-    if (D_800BE9F0 == 4) {
+    if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
         other = &arg0[2];
     } else {
         other = NULL;
@@ -733,7 +733,7 @@ void func_1511C638(PlacedObject *arg0) {
     }
     if (state == 2) {
         if (arg0->unk_7C.w < 0) {
-            arg0->unk_7C.w += D_800BE9E4;
+            arg0->unk_7C.w += gFrameTicks;
         } else {
             if (arg0->unk_80.w == 0) {
                 switch (child->settings.w & 0xFF) {
@@ -775,7 +775,7 @@ void func_1511C638(PlacedObject *arg0) {
             if (other != NULL) {
                 other->disabled = 1;
             }
-            arg0->unk_80.w += D_800BE9E4 * 30;
+            arg0->unk_80.w += gFrameTicks * 30;
             if (arg0->unk_80.w >= 0xFF) {
                 arg0->unk_80.w = 0xFF;
                 state = 3;
@@ -830,7 +830,7 @@ typedef struct Game1483E0Flame {
     u8 alpha;
 } Game1483E0Flame;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 void func_15094AB8(void *, void *, s32, f32, s32, s32);
 
 void func_1511CB44(Game1483E0Flame *arg0) {
@@ -858,9 +858,9 @@ void func_1511CB44(Game1483E0Flame *arg0) {
     s32 wave_t;
 
     rate = 0.0f;
-    if (D_800BE9F0 == 4) {
+    if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
         mode = 0;
-    } else if (D_800BE9F0 == 0x13) {
+    } else if (gLevel == LEVEL_W2_HARBOUR) {
         mode = 1;
         if (arg0->kind == 0xFE) {
             rate = 0.453f;
@@ -874,11 +874,11 @@ void func_1511CB44(Game1483E0Flame *arg0) {
     base -= arg0->z;
     if (arg0->state == NULL) {
         created = 1;
-        arg0->state = func_10003C40(0x1C, 1, 0, 0);
+        arg0->state = memory_alloc(0x1C, 1, 0, 0);
         state = arg0->state;
-        state->offsets = func_10003C40(arg0->count, 1, 0, 0);
+        state->offsets = memory_alloc(arg0->count, 1, 0, 0);
         if (rate != 0.0f) {
-            state->coords = func_10003C40(arg0->count * 4, 1, 0, 0);
+            state->coords = memory_alloc(arg0->count * 4, 1, 0, 0);
             i = 0;
             while (i < arg0->count) {
                 state->coords[i].s = arg0->source[i].s - 0x2000;
@@ -905,7 +905,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
         }
         state->phase = 0;
         src = arg0->source;
-        dst = arg0->buffers[D_800BE9C0];
+        dst = arg0->buffers[gFrameBufferIndex];
         for (i = 0; i < arg0->count; i++) {
             weight = base - arg0->source[i].z;
             state->offsets[i] = weight * scale;
@@ -916,7 +916,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
         }
         state->pulsing = 0;
         state->pulse = 0;
-        if (D_800BE9F0 == 4) {
+        if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (arg0->kind != 0xF2) {
                 if (arg0->kind == 0xF1) {
                     state->pulse_offset = 0;
@@ -930,13 +930,13 @@ void func_1511CB44(Game1483E0Flame *arg0) {
             state->panel = func_15195FB0((PlacedObject *)arg0, D_80090298[16], 0, 0, 0, 0, 8);
         }
     }
-    dst = arg0->buffers[D_800BE9C0];
+    dst = arg0->buffers[gFrameBufferIndex];
     src = arg0->source;
     phase = state->phase >> 8;
     floor = 0.81f;
     limit = 12000.0f;
     for (i = 0; i < arg0->count; i++) {
-        sine = func_150489B0(state->offsets[i] + phase);
+        sine = math_cos_byte(state->offsets[i] + phase);
         height = (f32)(src->y + arg0->y) + sine * state->amplitude;
         if (mode == 0) {
             z = src->z + arg0->z;
@@ -963,16 +963,16 @@ void func_1511CB44(Game1483E0Flame *arg0) {
     if (mode == 0) {
         offset = state->speed_offset;
         half = state->speed >> 1;
-        sine = (func_150489B0((state->phase >> 8) + offset) + 1.0f) * 0.5f * half;
+        sine = (math_cos_byte((state->phase >> 8) + offset) + 1.0f) * 0.5f * half;
         speed = (u16)(half + sine);
     }
-    state->phase -= speed * D_800BE9E4;
+    state->phase -= speed * gFrameTicks;
     if (state->pulsing != 0) {
-        state->pulse += D_800BE9E4 * 2;
-        arg0->alpha = ((func_150489B0(state->pulse + state->pulse_offset) + 1.0f) * 0.5f * 205.0f + 50.0f);
+        state->pulse += gFrameTicks * 2;
+        arg0->alpha = ((math_cos_byte(state->pulse + state->pulse_offset) + 1.0f) * 0.5f * 205.0f + 50.0f);
     }
     if (rate != 0.0f) {
-        func_15094AB8(arg0->buffers[D_800BE9C0], state->coords, arg0->count, state->angle, wave_s, wave_t);
+        func_15094AB8(arg0->buffers[gFrameBufferIndex], state->coords, arg0->count, state->angle, wave_s, wave_t);
         state->angle += rate;
         if (state->angle >= 360.0f) {
             state->angle -= 360.0f;
@@ -1032,7 +1032,7 @@ void func_1511D394(Game1483E0ScrollMesh *arg0) {
     u8 angle;
 
     id = arg0->flags & 0xFF;
-    owner = func_151149AC(id);
+    owner = placed_object_find_by_id(id);
     if (owner == NULL) {
         return;
     }
@@ -1048,7 +1048,7 @@ void func_1511D394(Game1483E0ScrollMesh *arg0) {
     step = entry->step;
     amplitude = entry->amplitude;
     if (arg0->coords == NULL) {
-        arg0->coords = coords = func_10003C40(arg0->count * 2, 1, 0, 0);
+        arg0->coords = coords = memory_alloc(arg0->count * 2, 1, 0, 0);
         for (i = 0; i < arg0->count; i++) {
             coords[i] = arg0->source[i].s;
         }
@@ -1059,9 +1059,9 @@ void func_1511D394(Game1483E0ScrollMesh *arg0) {
         reset = 0;
     }
     angle = target->angle >> 8;
-    sine = func_150489B0(angle + phase);
+    sine = math_cos_byte(angle + phase);
     wave = (sine + 1.0f) * 0.5f;
-    delta = (func_15048A40(angle + phase) + 0.5f) * 0.5f;
+    delta = (math_sin_byte(angle + phase) + 0.5f) * 0.5f;
     if (reset) {
         arg0->position = wave;
         arg0->velocity = 0.0f;
@@ -1085,15 +1085,15 @@ void func_1511D394(Game1483E0ScrollMesh *arg0) {
     shift += base;
     // RULE-EXCEPTION: reuse, amplitude holds the scaled value in its own home 0x4C (sw/lw twice); a separate scaled local scores 3636
     amplitude *= delta;
-    if (arg0->buffers[D_800BE9C0]->t > 0x800) {
+    if (arg0->buffers[gFrameBufferIndex]->t > 0x800) {
         amplitude -= 0x800;
     }
     for (i = 0; i < arg0->count; i++) {
-        arg0->buffers[D_800BE9C0][i].s = coords[i] - shift;
-        arg0->buffers[D_800BE9C0][i].t = arg0->buffers[!D_800BE9C0][i].t + amplitude;
+        arg0->buffers[gFrameBufferIndex][i].s = coords[i] - shift;
+        arg0->buffers[gFrameBufferIndex][i].t = arg0->buffers[!gFrameBufferIndex][i].t + amplitude;
     }
-    entry->counter += D_800BE9E4 * 2;
-    arg0->alpha = (func_150489B0(entry->counter + entry->speed) + 1.0f) * 0.5f * 205.0f + 50.0f;
+    entry->counter += gFrameTicks * 2;
+    arg0->alpha = (math_cos_byte(entry->counter + entry->speed) + 1.0f) * 0.5f * 205.0f + 50.0f;
 }
 
 typedef struct Game1483E0WaveState {
@@ -1134,11 +1134,11 @@ void func_1511D7BC(Game1483E0WaveMesh *arg0) {
 
     state = arg0->wave;
     if (state == NULL) {
-        state = func_10003C40(0xC, 1, 0, 0);
+        state = memory_alloc(0xC, 1, 0, 0);
         arg0->wave = state;
         state->field4 = 0;
         state->field8 = 0;
-        coords = func_10003C40(arg0->count * 4, 1, 0, 0);
+        coords = memory_alloc(arg0->count * 4, 1, 0, 0);
         state->coords = coords;
         for (index = 0; index < arg0->count; index++) {
             coords[index].s = arg0->source[index].s;
@@ -1151,14 +1151,14 @@ void func_1511D7BC(Game1483E0WaveMesh *arg0) {
     parameters.amplitude_t = (arg0->flags >> 12) & 0xFFF;
     parameters.speed = (arg0->flags >> 24) & 0xFF;
     angle = arg0->phase >> 4;
-    cosine = func_15048A40(angle);
-    sine = func_150489B0(angle);
-    arg0->phase += parameters.speed * D_800BE9E4;
+    cosine = math_sin_byte(angle);
+    sine = math_cos_byte(angle);
+    arg0->phase += parameters.speed * gFrameTicks;
     s_delta = (f32)parameters.amplitude_s * sine;
     t_delta = (f32)parameters.amplitude_t * cosine;
     for (index = 0; index < arg0->count; index++) {
-        arg0->buffers[D_800BE9C0][index].s = coords[index].s + s_delta;
-        arg0->buffers[D_800BE9C0][index].t = coords[index].t + t_delta;
+        arg0->buffers[gFrameBufferIndex][index].s = coords[index].s + s_delta;
+        arg0->buffers[gFrameBufferIndex][index].t = coords[index].t + t_delta;
     }
     func_1511A494(arg0, &state->field4, &state->field8);
 }
@@ -1178,7 +1178,7 @@ typedef struct Game1483E0Mesh {
     Game1483E0Texcoord *coords;
     f32 phase;
 } Game1483E0Mesh;
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 void func_15094AB8(void *, void *, s32, f32, s32, s32);
 
 void func_1511D9E4(Game1483E0Mesh *arg0) {
@@ -1189,7 +1189,7 @@ void func_1511D9E4(Game1483E0Mesh *arg0) {
     f32 delta;
 
     if (arg0->coords == NULL) {
-        arg0->coords = func_10003C40(arg0->count * 4, 1, 0, 0);
+        arg0->coords = memory_alloc(arg0->count * 4, 1, 0, 0);
         coords = arg0->coords;
         for (index = 0; index < arg0->count; index++) {
             coords[index].s = arg0->source[index].s - 0x2000;
@@ -1206,11 +1206,11 @@ void func_1511D9E4(Game1483E0Mesh *arg0) {
     hi = arg0->flags >> 24;
     mid = arg0->flags >> 16;
     delta = (f32)(s16)(arg0->flags & 0xFFFF) * 0.01;
-    arg0->phase += delta * D_800BE9E4;
-    func_15094AB8(arg0->buffers[D_800BE9C0], coords, arg0->count, arg0->phase, hi, mid);
+    arg0->phase += delta * gFrameTicks;
+    func_15094AB8(arg0->buffers[gFrameBufferIndex], coords, arg0->count, arg0->phase, hi, mid);
 }
-/* Call context: func_10003C40: unique active project prototype */
-void * func_10003C40(s32, s32, s32, s32);
+/* Call context: memory_alloc: unique active project prototype */
+void * memory_alloc(s32, s32, s32, s32);
 f32 func_15047C00(f32);                             /* extern */
 
 void func_1511DBC4(PlacedObject *arg0) {
@@ -1218,7 +1218,7 @@ void func_1511DBC4(PlacedObject *arg0) {
     Func1511DBC4State *state;
 
     if (arg0->unk_7C.p == NULL) {
-        state = func_10003C40(0x10, 1, 0, 0);
+        state = memory_alloc(0x10, 1, 0, 0);
         arg0->unk_7C.p = state;
         state->unk0 = 0.0f;
         state->unk4 = 0.0f;
@@ -1233,7 +1233,7 @@ void func_1511DBC4(PlacedObject *arg0) {
     } else if (mode == 3) {
         arg0->angleZ = 90.0f;
         arg0->angleZ += func_15047C00(state->unk0 * 0.017453292f) * 0.5f;
-        state->unk0 += 3.0f * D_800BE9E4;
+        state->unk0 += 3.0f * gFrameTicks;
     } else if (mode == 2) {
         if (arg0->angleZ == 0.0f) {
             state->unk4 = 0.0f;
@@ -1246,8 +1246,8 @@ void func_1511DBC4(PlacedObject *arg0) {
             mode = 3;
             arg0->angleZ = 90.0f;
         }
-    } else if (D_800BE9E4 < arg0->angleZ) {
-        arg0->angleZ -= D_800BE9E4;
+    } else if (gFrameTicks < arg0->angleZ) {
+        arg0->angleZ -= gFrameTicks;
     } else {
         arg0->angleZ = 0.0f;
         mode = 0;
@@ -1258,7 +1258,7 @@ void func_1511DBC4(PlacedObject *arg0) {
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 
-void func_1511DD98(PlacedObject *arg0, struct127 *arg1) {
+void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
     s32 sound;
     s32 volume;
     s32 type_3B;
@@ -1360,9 +1360,9 @@ typedef struct Game1483E0SwayBoss {
     s32 health;
 } Game1483E0SwayBoss;
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 void *func_1509B570(s32);
-void *func_1503195C(void *, s32, s32);
+void *actor_find_attachment(void *, s32, s32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_151D6970(s32, s32);
 
@@ -1376,14 +1376,14 @@ void func_1511DF6C(PlacedObject *arg0) {
     s16 depth;
     u8 blocked;
     s32 attack;
-    struct127 *player;
+    Actor *player;
     f32 size;
     f32 waveX;
     f32 waveZ;
 
     if (arg0->unk_7C.p == NULL) {
-        state = arg0->unk_7C.p = func_10003C40(0x10, 1, 0, 0);
-        func_100226F0(state, 0x10);
+        state = arg0->unk_7C.p = memory_alloc(0x10, 1, 0, 0);
+        bzero(state, 0x10);
         state->scale = arg0->scaleX;
         arg0->scaleZ = 0.0f;
         arg0->scaleY = 0.0f;
@@ -1399,7 +1399,7 @@ void func_1511DF6C(PlacedObject *arg0) {
         break;
     case 0x54:
         attack = 0x17;
-        if (D_800BE9F0 == 0x2D) {
+        if (gLevel == LEVEL_WMP_MAIN_WAR) {
             Game1483E0SwayBoss *boss = func_1509B570(0xBA);
 
             if (boss != NULL) {
@@ -1413,18 +1413,18 @@ void func_1511DF6C(PlacedObject *arg0) {
         }
         /* fallthrough */
     default:
-        arg0->angleY += D_800BE9E4 * 1.52f;
+        arg0->angleY += gFrameTicks * 1.52f;
         waveX = func_15047C00(state->angleX * 0.0000958738f);
         arg0->angleX = 8.0f * waveX;
         waveZ = func_15047C00(state->angleZ * 0.0000958738f);
         arg0->yOffset = 12.0f * waveZ;
-        state->angleX += D_800BE9E4 * 507.0f;
-        state->angleZ += D_800BE9E4 * 419.0f;
+        state->angleX += gFrameTicks * 507.0f;
+        state->angleZ += gFrameTicks * 419.0f;
         break;
     }
     if (state->mode < 3 && !blocked) {
         for (i = 0; i < D_8008FD8C; i++) {
-            player = &D_800CC2D0[i];
+            player = &gActors[i];
             if (player->interaction_state == 0 || player->health <= 0 || player->playerIndex == 0xFF) {
                 continue;
             }
@@ -1435,7 +1435,7 @@ void func_1511DF6C(PlacedObject *arg0) {
                 (arg0->unk_84.w == 3 && (player->team & 1))) {
                 continue;
             }
-            if (attack != -1 && func_1503195C(player, attack, 0) != NULL) {
+            if (attack != -1 && actor_find_attachment(player, attack, 0) != NULL) {
                 continue;
             }
             radius = 100.0f;
@@ -1475,7 +1475,7 @@ void func_1511DF6C(PlacedObject *arg0) {
         }
         arg0->scaleZ = func_15047C00(state->phase * 0.0000958738f) * state->amplitude + state->scale;
         arg0->scaleX = arg0->scaleY = arg0->scaleZ;
-        state->phase += D_800BE9E4 * 0x1613;
+        state->phase += gFrameTicks * 0x1613;
     } else if (state->mode != 2 && state->mode == 3) { // RULE-EXCEPTION: redundant test, the reference compares mode with 2 before 3 (0x1511E6FC li $at,2; 0x1511E700 beq $v0,$at); the alternative is an empty mode-2 branch (also 0); mode == 3 alone scores 405
         arg0->scaleZ -= 0.26f * state->scale;
         if (arg0->scaleZ <= 0.0f) {

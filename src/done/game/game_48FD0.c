@@ -43,7 +43,7 @@ OSContPad **func_1501BBB8(void) {
     s8 x;
 
     for (i = 0; i < 4; i++) {
-        D_800BE718[i] = D_800BE748[i].button;
+        D_800BE718[i] = gControllerPads[i].button;
     }
     func_10023440(&D_800BE900, &D_800BE990, 1);
     osContGetReadData(pads);
@@ -59,24 +59,24 @@ OSContPad **func_1501BBB8(void) {
             D_800BE740 |= 1 << i;
         }
     }
-    playerCount = (D_800BE9F0 != LEVEL_FRONTEND) ? D_8008FD90 : 4;
+    playerCount = (gLevel != LEVEL_FRONTEND) ? D_8008FD90 : 4;
     for (channel = 0; channel < 4; channel++) {
         i = D_80084060[channel];
         if (i < 4 && channel < playerCount) {
-            D_800BE748[channel].button = pads[i].button;
-            D_800BE748[channel].stick_x = pads[i].stick_x;
-            D_800BE748[channel].stick_y = pads[i].stick_y;
-            D_800BE748[channel].button |= D_800BE720[i];
+            gControllerPads[channel].button = pads[i].button;
+            gControllerPads[channel].stick_x = pads[i].stick_x;
+            gControllerPads[channel].stick_y = pads[i].stick_y;
+            gControllerPads[channel].button |= D_800BE720[i];
             D_800BE720[i] = 0;
         } else {
-            D_800BE748[channel].button = 0;
-            D_800BE748[channel].stick_x = 0;
-            D_800BE748[channel].stick_y = 0;
+            gControllerPads[channel].button = 0;
+            gControllerPads[channel].stick_x = 0;
+            gControllerPads[channel].stick_y = 0;
         }
     }
     for (i = 0; i < 4; i++) {
-        value = D_800BE748[i].button;
-        x = D_800BE748[i].stick_x;
+        value = gControllerPads[i].button;
+        x = gControllerPads[i].stick_x;
         D_800BE930[i] = ~D_800BE708[i] & value;
         D_800BE918[i].button = value;
         D_800BE708[i] = value;
@@ -85,7 +85,7 @@ OSContPad **func_1501BBB8(void) {
         } else {
             D_800BE918[i].stick_x = 0;
         }
-        value = D_800BE748[i].stick_y;
+        value = gControllerPads[i].stick_y;
         if ((value < 0 ? -value : value) >= 8) {
             D_800BE918[i].stick_y = value - (value < 0 ? -1 : 1) * 7;
         } else {
@@ -99,21 +99,21 @@ OSContPad **func_1501BBB8(void) {
         mode = 0;
     }
     for (i = 0; i < 4; i++) {
-        value = D_800BE748[i].button;
-        D_800BE710[i] = ~D_800BE700[i] & value;
+        value = gControllerPads[i].button;
+        gControllerPressed[i] = ~D_800BE700[i] & value;
         D_800BE700[i] = value;
         if (mode == 0) {
-            x = D_800BE748[i].stick_x;
+            x = gControllerPads[i].stick_x;
             if ((x < 0 ? -x : x) >= 8) {
-                D_800BE748[i].stick_x = x - (x < 0 ? -1 : 1) * 7;
+                gControllerPads[i].stick_x = x - (x < 0 ? -1 : 1) * 7;
             } else {
-                D_800BE748[i].stick_x = 0;
+                gControllerPads[i].stick_x = 0;
             }
-            value = D_800BE748[i].stick_y;
+            value = gControllerPads[i].stick_y;
             if ((value < 0 ? -value : value) >= 8) {
-                D_800BE748[i].stick_y = value - (value < 0 ? -1 : 1) * 7;
+                gControllerPads[i].stick_y = value - (value < 0 ? -1 : 1) * 7;
             } else {
-                D_800BE748[i].stick_y = 0;
+                gControllerPads[i].stick_y = 0;
             }
         }
     }
@@ -206,7 +206,7 @@ void func_1501C1B0(void) {
                     }
                     break;
                 case 1:
-                    D_800BE950[channel] += D_800BE9A4;
+                    D_800BE950[channel] += gFrameTimeStep;
                     while (D_800BE980[channel] < D_800BE950[channel]) {
                         D_800BE950[channel] -= D_800BE980[channel];
                     }
@@ -239,7 +239,7 @@ void func_1501C53C(void) {
         func_1501C17C(i);
     }
 }
-void func_10004074(s32);
+void memory_free(s32);
 void func_150064E0(void);
 void func_15007168(void);
 s32 func_151DCFD8(s32);
@@ -312,7 +312,7 @@ void func_1501C57C(void) {
             }
             D_80082BB4 = 0;
             if (D_800BE3F0 != NULL) {
-                func_10004074((s32)(D_800BE3F0 - 8));
+                memory_free((s32)(D_800BE3F0 - 8));
                 D_800BE3F0 = NULL;
             }
         }

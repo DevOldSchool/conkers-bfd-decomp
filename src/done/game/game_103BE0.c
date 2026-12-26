@@ -47,9 +47,9 @@ typedef struct {
 } Game103BE0Particle;
 
 f32 func_150ADA68(void);
-void func_150D6C98(struct127 *, Vec3f *);
-void func_15143794(s16, s16, f32, void *);
-void *func_10022EC0(void *, const void *, u32);
+void func_150D6C98(Actor *, Vec3f *);
+void math_spherical_to_vector(s16, s16, f32, void *);
+void *memcpy(void *, const void *, u32);
 
 void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     s32 count;
@@ -79,7 +79,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     packet.colors[1] = 0x4B;
     packet.colors[2] = 0x4B;
     packet.field1C = 0xFF;
-    func_150D6C98((struct127 *)owner, &packet.position);
+    func_150D6C98((Actor *)owner, &packet.position);
     packet.field1E = 0xF;
     packet.field20 = 0x11;
     packet.flags = 0x84DE01;
@@ -101,7 +101,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packet.size1 = packet.size2 = func_150ADA68() * 207.0f + 238.0f;
         random1 = func_150ADA20();
         random0 = func_150ADA20();
-        func_15143794((s16)(random1 & 0xFF), (s16)(random0 % 36U - 25),
+        math_spherical_to_vector((s16)(random1 & 0xFF), (s16)(random0 % 36U - 25),
                       func_150ADA68() * 30.0f + 25.0f, &packet.velocity);
         packet.field54 = func_150ADA68() * 0;
         packet.flags &= ~0xC0;
@@ -110,7 +110,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packet.flags |= (s32)(random0 | random1);
         p = func_15130280(&packet, 1, 0, 0xC, arg1, group);
         if (p != 0) {
-            func_10022EC0(&p->link, &linkA, 0xC);
+            memcpy(&p->link, &linkA, 0xC);
         }
         count--;
     } while (count > 0);
@@ -139,8 +139,8 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packetB.colors[1] = 0xFF;
         packetB.colors[2] = 0xFF;
         packetB.field1C = 0xFF;
-        func_150D6C98((struct127 *)owner, &packetB.position);
-        packetB.base = D_800A5480;
+        func_150D6C98((Actor *)owner, &packetB.position);
+        packetB.base = gVectorZero;
         packetB.field1E = 1;
         packetB.field20 = 0xFF;
         packetB.field22 = 1;
@@ -156,19 +156,19 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packetB.field65 = 9;
         packetB.field5C = 0;
         packetB.field66 = 0xFF;
-        packetB.velocity = D_800A5480;
+        packetB.velocity = gVectorZero;
         packetB.field0A = 0x12C;
         packetB.size2 = 0.0f;
         packetB.size1 = 0.0f;
         packetB.field54 = 0.0f;
         particle = func_15130280(&packetB, 1, 0, 0x1C, arg1, group);
         if (particle != 0) {
-            func_10022EC0(&particle->link, &linkB, 0x1C);
+            memcpy(&particle->link, &linkB, 0x1C);
         }
     }
 }
 
-void func_150D6C98(struct127 *arg0, Vec3f *arg1) {
+void func_150D6C98(Actor *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
     arg1->y = (arg0->y_position + 60.0f);
     arg1->z = arg0->z_position;
@@ -178,7 +178,7 @@ void func_15131958(void *, f32);
 
 s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
     Game103BE0LinkA *state;
-    struct127 *object;
+    Actor *object;
 
     state = (Game103BE0LinkA *)(arg0 + 1);
     object = state->owner;
@@ -192,17 +192,17 @@ s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
         f32 changeY;
         f32 changeZ;
 
-        arg0->velocity.y += arg0->gravity * D_800BE9A4;
+        arg0->velocity.y += arg0->gravity * gFrameTimeStep;
         func_15131958(&arg0->velocity, state->value);
-        changeX = (arg0->velocity.x - previous.x) * D_800BE9A8;
-        changeY = (arg0->velocity.y - previous.y) * D_800BE9A8;
-        changeZ = (arg0->velocity.z - previous.z) * D_800BE9A8;
-        arg0->offset.x += previous.x * D_800BE9A4 +
-            changeX * D_800BE9A4 * D_800BE9A4 * 0.5f;
-        arg0->offset.y += previous.y * D_800BE9A4 +
-            changeY * D_800BE9A4 * D_800BE9A4 * 0.5f;
-        arg0->offset.z += previous.z * D_800BE9A4 +
-            changeZ * D_800BE9A4 * D_800BE9A4 * 0.5f;
+        changeX = (arg0->velocity.x - previous.x) * gFrameTimeStepInverse;
+        changeY = (arg0->velocity.y - previous.y) * gFrameTimeStepInverse;
+        changeZ = (arg0->velocity.z - previous.z) * gFrameTimeStepInverse;
+        arg0->offset.x += previous.x * gFrameTimeStep +
+            changeX * gFrameTimeStep * gFrameTimeStep * 0.5f;
+        arg0->offset.y += previous.y * gFrameTimeStep +
+            changeY * gFrameTimeStep * gFrameTimeStep * 0.5f;
+        arg0->offset.z += previous.z * gFrameTimeStep +
+            changeZ * gFrameTimeStep * gFrameTimeStep * 0.5f;
     }
     return 1;
 }
@@ -215,12 +215,12 @@ void func_150D6E60(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
@@ -228,7 +228,7 @@ void func_150D6E60(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
         if ((temp_v1 == (s32)temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }
@@ -237,7 +237,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_150D6F0C(SpriteEffect *arg0, s32 arg1) {
-    struct127 *owner;
+    Actor *owner;
     Game103BE0LinkB *link;
 
     owner = ((Game103BE0LinkB *)(arg0 + 1))->owner;
@@ -250,7 +250,7 @@ s32 func_150D6F0C(SpriteEffect *arg0, s32 arg1) {
         arg0->halfHeight =
         link->f10 * sqrtf(link->f8);
     arg0->alpha = (s8) (u32) (link->f14 - ((link->f18 * link->f8) * link->f8));
-    link->f8 = (f32) (link->f8 + D_800BE9A4);
+    link->f8 = (f32) (link->f8 + gFrameTimeStep);
     if (link->fC < link->f8) {
         return 0;
     }
@@ -264,12 +264,12 @@ void func_150D7068(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
@@ -277,7 +277,7 @@ void func_150D7068(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
         if ((temp_v1 == (s32)temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }

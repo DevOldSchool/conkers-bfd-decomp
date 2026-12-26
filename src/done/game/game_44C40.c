@@ -6,22 +6,22 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 void func_1509BA04(s32);
 void func_1509C120(void);
 void func_150A00F0(void);
 
 void func_15017790(void) {
     func_1509C120();
-    func_100226F0(D_800D2E4C, 0x1B);
-    func_100226F0(D_800D2E50, 0x10);
-    func_100226F0(D_800D2E60, 9);
-    func_100226F0(gTaskStates, 0xCC);
+    bzero(gTaskDoneBits, 0x1B);
+    bzero(D_800D2E50, 0x10);
+    bzero(D_800D2E60, 9);
+    bzero(gTaskStates, 0xCC);
     D_800D2E44 = 0;
 }
 void func_150177F8(void) {
     func_1509BA04(1);
-    func_100226F0(&D_800D2F48, 0xC);
+    bzero(&D_800D2F48, 0xC);
     func_150A00F0();
     D_800D2DB0 = 999.0f;
     D_800D2E41 = 0xA;
@@ -43,31 +43,31 @@ void func_15017868(void) {
         do {
             node = func_1509B704(*(s16 *) ((u8 *) D_800D2F40 + offset));
             if ((node != 0) && (node->key & TASK_FLAG_PURGE_BETWEEN_SECTIONS)) {
-                node->scene = D_800BE9F0;
+                node->scene = gLevel;
             }
             index += 1;
             offset += 2;
         } while (index < (s32) D_800D2F3C);
     }
     func_1509BA04(0);
-    func_1509B4A0(*(s16 *) ((u8 *) &D_800BE9F0 + 2), 1);
+    func_1509B4A0(*(s16 *) ((u8 *) &gLevel + 2), 1);
 }
 
-void *func_10003C40(s32, s32, s32, s32);
-void func_15017B20(struct178 *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void func_15017B20(Zone *, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
 
 void func_15017930(s32 level) {
     s32 offset;
     u32 index;
     s32 type;
-    struct178 *entry;
+    Zone *entry;
     u32 count;
 
-    D_800D3094 = func_1502B7F0((s32 *)&D_800D3098, 3, 12, level, 5);
-    count = D_800D3094 / sizeof(struct178);
+    D_800D3094 = func_1502B7F0((s32 *)&gZones, 3, 12, level, 5);
+    count = D_800D3094 / sizeof(Zone);
     D_800D3094 = count;
-    func_15017B20(D_800D3098, count);
+    func_15017B20(gZones, count);
     D_800D3274 = 0;
     D_800D3270 = 0;
     index = 0;
@@ -75,8 +75,8 @@ void func_15017930(s32 level) {
         offset = 0;
         do {
             index++;
-            entry = (struct178 *)((u8 *)D_800D3098 + offset);
-            if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
+            entry = (Zone *)((u8 *)gZones + offset);
+            if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->subType == 2 || entry->subType == 0 || entry->subType == 6)) {
                 D_800D3274++;
             }
             // RULE-EXCEPTION: direct read beside its copy, the reference loads entry->kindAndShape again after the D_800D3274 store (0x15017A08 lbu $a0,0x15($v1)); assigning type before the first test scores 650 and testing without the local scores 20
@@ -84,31 +84,31 @@ void func_15017930(s32 level) {
             if (type == ZONE_KIND_SOUND || type == ZONE_KIND_TUNE_CHANNEL) {
                 entry->unk_20 = 0;
             }
-            offset += sizeof(struct178);
+            offset += sizeof(Zone);
         } while (index < D_800D3094);
     }
     if (D_800D3274 != 0) {
-        D_800D3270 = func_10003C40(D_800D3274 * 4, 1, 0, 0);
+        D_800D3270 = memory_alloc(D_800D3274 * 4, 1, 0, 0);
         if (D_800D3270 != NULL) {
-            struct178 **out = D_800D3270;
+            Zone **out = D_800D3270;
 
             index = 0;
             if (D_800D3094 != 0) {
                 offset = 0;
                 do {
                     index++;
-                    entry = (struct178 *)((u8 *)D_800D3098 + offset);
-                    if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->unk_17 == 2 || entry->unk_17 == 0 || entry->unk_17 == 6)) {
-                        *out = (struct178 *)(offset + (u32)D_800D3098);
+                    entry = (Zone *)((u8 *)gZones + offset);
+                    if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->subType == 2 || entry->subType == 0 || entry->subType == 6)) {
+                        *out = (Zone *)(offset + (u32)gZones);
                         out++;
                     }
-                    offset += sizeof(struct178);
+                    offset += sizeof(Zone);
                 } while (index < D_800D3094);
             }
         }
     }
-    func_100226F0(D_800D30F0, 0x180);
-    func_100226F0(D_800D30D0, 0x20);
+    bzero(D_800D30F0, 0x180);
+    bzero(D_800D30D0, 0x20);
 }
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -117,31 +117,31 @@ void func_150A7CB0(void *, f32, f32, f32);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
 
-void func_150A0D14(struct178 *);
-void func_15017FA4(struct178 *arg0, VolumeBounds *arg1);
-void func_15017B20(struct178 *arg0, s32 arg1) {
+void func_150A0D14(Zone *);
+void func_15017FA4(Zone *arg0, VolumeBounds *arg1);
+void func_15017B20(Zone *arg0, s32 arg1) {
     s32 i;
     s32 j;
-    struct178 *entry;
+    Zone *entry;
     u64 *outerBits;
     u64 *innerBits;
     u64 *dest;
     u64 outerMask;
     u64 innerMask;
 
-    D_800D309C = func_10003C40(arg1 * sizeof(VolumeBounds), 1, 1, 0);
+    D_800D309C = memory_alloc(arg1 * sizeof(VolumeBounds), 1, 1, 0);
     for (i = 0; i < arg1; i++) {
         func_150A0D14(arg0 + i);
         func_15017FA4(arg0 + i, &D_800D309C[i]);
     }
-    func_100226F0(D_800D30A0, 0x18);
+    bzero(D_800D30A0, 0x18);
     for (i = 0; i < arg1; i++) {
         entry = arg0 + i;
         if (((entry->kindAndShape & 3) == 3 || (entry->flags & 8)) && !(entry->flags & 4)) {
             D_800D30A0[i >> 6] |= (u64)1 << (i & 0x3F);
         }
     }
-    func_100226F0(D_800D30B8, 0x18);
+    bzero(D_800D30B8, 0x18);
     for (i = 0; i < arg1; i++) {
         entry = arg0 + i;
         if ((entry->kindAndShape & 3) != 3 && !(entry->flags & 8) && !(entry->flags & 4)) {
@@ -156,7 +156,7 @@ void func_15017B20(struct178 *arg0, s32 arg1) {
         if (*outerBits & outerMask) {
             innerMask = 1;
             dest = &D_800D309C[i].mask[0];
-            func_100226F0(D_800D309C[i].mask, 0x18);
+            bzero(D_800D309C[i].mask, 0x18);
             for (j = 0; j < arg1; j++) {
                 if (*innerBits & innerMask) {
                     if (((D_800D309C[j].minX >= D_800D309C[i].minX && D_800D309C[j].minX < D_800D309C[i].maxX) || (D_800D309C[j].minX < D_800D309C[i].minX && D_800D309C[i].minX < D_800D309C[j].maxX) ||
@@ -185,7 +185,7 @@ void func_15017B20(struct178 *arg0, s32 arg1) {
     }
 }
 
-void func_15017FA4(struct178 *arg0, VolumeBounds *arg1) {
+void func_15017FA4(Zone *arg0, VolumeBounds *arg1) {
     s32 i;
     s32 shape;
     s32 invalid;

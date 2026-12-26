@@ -39,7 +39,7 @@ typedef struct Game127060State {
     f32 positionZ;
 } Game127060State;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef struct Game127060Event {
     u8 flags;
     u8 pad1;
@@ -112,7 +112,7 @@ typedef struct Game127060BurstGlowShape {
     u8 pad5A[2];
 } Game127060BurstGlowShape;
 
-void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
+void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
     TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
@@ -123,10 +123,10 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
-    object = func_15149130(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, arg1, group);
+    object = timer_callback_object_create(0x46, -1, 0x4D, -1, 1, 0x33, 0x18, arg1, group);
     if (object != NULL) {
         data = (Game127060BurstData *)(object + 1);
-        func_10022EC0(data, &burst, sizeof(burst));
+        memcpy(data, &burst, sizeof(burst));
         {
             Game127060BurstSpark spark;
             Game127060BurstEffect sparkEffect;
@@ -166,8 +166,8 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
             spark.field2C = 160.0f;
             spark.field30 = 95.0f;
             spark.field34 = 207.5f;
-            sparkEffect.position = D_800A5480;
-            sparkEffect.field28 = D_800A5480;
+            sparkEffect.position = gVectorZero;
+            sparkEffect.field28 = gVectorZero;
             sparkEffect.field34 = 1.0f;
             sparkEffect.field38 = 1.0f;
             sparkEffect.field3C = 1.0f;
@@ -181,7 +181,7 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
                     ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
                 if (data->sparks[spark.index] != 0) {
-                    func_10022EC0(data->sparks[spark.index] + 1, &spark, sizeof(spark));
+                    memcpy(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
             }
         }
@@ -236,8 +236,8 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
             glowEffect.color[3] = 0xFF;
             glowEffect.width = 100.0f;
             glowEffect.height = 100.0f;
-            glowEffect.position = D_800A5480;
-            glowEffect.field28 = D_800A5480;
+            glowEffect.position = gVectorZero;
+            glowEffect.field28 = gVectorZero;
             glowEffect.field34 = 1.0f;
             glowEffect.field38 = 1.0f;
             glowEffect.field3C = 1.0f;
@@ -251,7 +251,7 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
             for (glow.index = 0; glow.index < 2; glow.index++) {
                 data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
                 if (data->glows[glow.index] != 0) {
-                    func_10022EC0(data->glows[glow.index] + 1, &glow, sizeof(glow));
+                    memcpy(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
             }
         }
@@ -271,7 +271,7 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
 void func_15145EA4(const f32 **, f32 **, s32, s32);
 
 void func_150FA1B8(TimedEffect *effect) {
-    struct127 *owner;
+    Actor *owner;
     Game127060BurstData *group;
     Vec3f first[2];
     Vec3f second[2];
@@ -432,11 +432,11 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151C329C(void *, u8, s32);
 f32 func_150ADA68(void);
 
-void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
+void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     Vec3f position;
     Game71820Hit hit;
 
@@ -528,7 +528,7 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
         drop.color0[2] = 0xFF;
         drop.field1C = 0xFF;
         drop.position = position;
-        drop.velocity = D_800A5480;
+        drop.velocity = gVectorZero;
         drop.field1E = 1;
         drop.field20 = 0xFF;
         drop.field22 = 1;
@@ -542,14 +542,14 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
         drop.field65 = 0;
         drop.field5C = 0;
         drop.field66 = 0xFF;
-        drop.direction = D_800A5480;
+        drop.direction = gVectorZero;
         drop.duration = 0x12C;
         drop.size0 = 0.0f;
         drop.size1 = 0.0f;
         drop.field54 = 0.0f;
         object = func_15130280(&drop, 1, 0, 0x14, arg2, group);
         if (object != NULL) {
-            func_10022EC0(&object->extra, &extra, sizeof(extra));
+            memcpy(&object->extra, &extra, sizeof(extra));
         }
     }
     func_151C329C(&position, arg2, group);
@@ -562,30 +562,30 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
 u8 D_80088B60 = 0;
 
 void func_150FAA40(u8 arg0, s32 group) {
-    struct { struct178 *first; struct178 *second; f32 value; } packet;
+    struct { Zone *first; Zone *second; f32 value; } packet;
     TimedEffect *temp_v0;
 
     if (D_80088B60 == 0) {
-        packet.first = &D_800D3098[35];
-        packet.second = &D_800D3098[34];
+        packet.first = &gZones[35];
+        packet.second = &gZones[34];
         packet.value = 0.0f;
-        temp_v0 = func_15149130(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, group);
+        temp_v0 = timer_callback_object_create(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, group);
         if (temp_v0 != 0) {
             D_80088B60 = 1;
         }
         if (temp_v0 != 0) {
-            func_10022EC0(temp_v0 + 1, &packet, 0xCU);
+            memcpy(temp_v0 + 1, &packet, 0xCU);
         }
     }
 }
 typedef struct Game127060Emission {
-    struct178 *first;
-    struct178 *second;
+    Zone *first;
+    Zone *second;
     f32 count;
 } Game127060Emission;
 
 f32 func_150ADA68(void);
-void func_1514470C(struct178 *, void *);
+void func_1514470C(Zone *, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 typedef struct Game127060Emitter {
     u8 unk_0;
@@ -608,7 +608,7 @@ void func_150FAAEC(Game127060Emitter *arg0) {
     Game127060Emission *emission;
 
     emission = &arg0->emission;
-    emission->count += (0.080000006f + func_150ADA68() * 0.18f) * D_800BE9A4;
+    emission->count += (0.080000006f + func_150ADA68() * 0.18f) * gFrameTimeStep;
     if (emission->count > 1.0f) {
         do {
             func_1514470C(emission->first, &first);
@@ -626,20 +626,20 @@ void func_150FAAEC(Game127060Emitter *arg0) {
 
 void func_150FACE4(void *arg0, s32 arg1, u8 arg2) {
     if ((arg2 == 0x4E) || (arg2 == 0x4F)) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 
 void func_150FAD28(void) {
     func_1515F170(8, 0);
     func_1515F170(0xB, 1);
-    func_151494E0(&D_800D3098[25], 0x30);
+    func_151494E0(&gZones[25], 0x30);
     func_151494E0(0, 0x4D);
 }
 void func_150FAD78(void) {
     func_1515F170(8, 1);
     func_1515F170(7, 0);
-    func_151494E0(&D_800D3098[25], 0x31);
+    func_151494E0(&gZones[25], 0x31);
     func_151494E0(0, 0x4C);
 }
 void func_150FADC8(BeamEffect *arg0, s32 arg1, u8 arg2) {
@@ -717,12 +717,12 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
         model.field3C = 0;
         model.field40 = 0;
         model.field41 = 1;
-        model.position = D_800A5480;
+        model.position = gVectorZero;
         model.field54 = 10;
         model.field56 = 25;
         object = (u8 *)func_15157010((s32)&model, 0, 1, 0, 0, 2, arg1, group);
         if (object != 0) {
-            func_10022EC0(object + 0x120, id, 2);
+            memcpy(object + 0x120, id, 2);
         }
         {
             Game127060Sprite sprite;
@@ -766,7 +766,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
                 sprite.kind = kinds[index];
                 effect = func_1515548C(&sprite, 14, 0, 0, 2, arg1, group);
                 if (effect != 0) {
-                    func_10022EC0(effect + 1, id, 2);
+                    memcpy(effect + 1, id, 2);
                 }
             }
         }

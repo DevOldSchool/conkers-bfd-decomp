@@ -14,7 +14,7 @@ void level_w1_poo_boss_init(void) {
     func_15195AA8(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
     func_15195AA8(D_800B0E00[0], D_80090298[21], 0, -1, 0, 0, 0, -3);
     func_15195AA8(D_800B0E04, D_80090298[21], 0, -1, 0, 1, 0, -3);
-    func_15149130(0x12C, -1, 0x3B, -1, 0, 0, 0, 0xFF, 1);
+    timer_callback_object_create(0x12C, -1, 0x3B, -1, 0, 0, 0, 0xFF, 1);
 }
 /* Call context: func_15177410: unique active project prototype */
 void func_15177410(u8, u8, s16, s16, s16, f32, u16, f32, s8, s8, u8, u8, u8, u8, u8, u8);

@@ -40,7 +40,7 @@ void func_150DFCA8(PlacedObject *arg0) {
     f32 temp_fa0;
     f32 var_fv0;
 
-    var_fv0 = arg0->spinY * (f32)D_800BE9E4;
+    var_fv0 = arg0->spinY * (f32)gFrameTicks;
     arg0->angleY += var_fv0;
     temp_fa0 = arg0->angleY;
     if (temp_fa0 < 11.0f) {
@@ -66,7 +66,7 @@ void func_150DFCA8(PlacedObject *arg0) {
     }
 }
 
-void func_150DFDA4(struct127 *arg0) {
+void func_150DFDA4(Actor *arg0) {
     f32 (*temp_v0)[4];
 
     temp_v0 = arg0->jointMatrices[1];

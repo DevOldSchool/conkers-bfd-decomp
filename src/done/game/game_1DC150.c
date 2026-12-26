@@ -32,7 +32,7 @@ void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 void *func_15136698(f32, f32, u8, u8, s16, void *, void *, u8, u8, u8, s32);
 
-void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
+void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     Game1DC150Hit hit;
     Game1DC150Params params;
     s16 angles[4];
@@ -106,7 +106,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
         for (;;) {
-            func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
+            math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
             pos.x += arg0->position.x;
             pos.z += arg0->position.z;
             top.x = pos.x;
@@ -120,9 +120,9 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
             }
             pos.y += 10.0f;
             if (func_150ADA20() & 1) {
-                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, arg2);
+                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, group);
             } else {
-                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, arg2);
+                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, group);
             }
             count--;
             if (count == 0) {
@@ -144,5 +144,5 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
         return;
     }
     base.y += 10.0f;
-    func_15136698((func_150ADA68() * 30.0f + 90.0f) * 0.001f, (func_150ADA68() * 103.0f + 103.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, arg2);
+    func_15136698((func_150ADA68() * 30.0f + 90.0f) * 0.001f, (func_150ADA68() * 103.0f + 103.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, group);
 }

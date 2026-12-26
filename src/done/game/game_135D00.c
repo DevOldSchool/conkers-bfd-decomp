@@ -31,7 +31,7 @@ typedef struct {
 } Game135D00LightWork;
 
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_15108850(PointLight *arg0) {
     MeshEffect *saved;
@@ -65,7 +65,7 @@ void func_15108850(PointLight *arg0) {
     first.descriptor.kind = 1;
     saved = func_1513B5E0(&first.descriptor, 1, 0x24, 0xFF, 1);
     if (saved != 0) {
-        func_10022EC0((u8 *)(saved + 1) + saved->verticesSize,
+        memcpy((u8 *)(saved + 1) + saved->verticesSize,
                       &first.parameters, 0x24);
         {
             LightEffect *lamp;
@@ -77,7 +77,7 @@ void func_15108850(PointLight *arg0) {
             light.settings.callbackSet = 0x13;
             lamp = func_1516037C(&light.settings, arg0, 4, 0xFF, 1);
             if (lamp != 0) {
-                func_10022EC0(lamp + 1, &light.owner, 4);
+                memcpy(lamp + 1, &light.owner, 4);
             }
         }
     }
@@ -112,7 +112,7 @@ void func_15108850(PointLight *arg0) {
         second.descriptor.kind = 1;
         object = func_1513B5E0(&second.descriptor, 1, 0x24, 0xFF, 1);
         if (object != 0) {
-            func_10022EC0((u8 *)(object + 1) + object->verticesSize,
+            memcpy((u8 *)(object + 1) + object->verticesSize,
                           &second.parameters, 0x24);
         }
     }
@@ -122,16 +122,16 @@ void func_15108850(PointLight *arg0) {
 f32 func_15047D60(f32);
 void func_15108B80(MeshEffect *);
 void func_15108BC0(MeshEffect *);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_15108AB4(MeshEffect *arg0) {
     Game135D00Parameters *temp_s0;
 
     temp_s0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * D_800BE9A4);
-    temp_s0->phaseZ += 0.0783f * D_800BE9A4;
-    temp_s0->phaseX = func_15144B68(temp_s0->phaseX);
-    temp_s0->phaseZ = func_15144B68(temp_s0->phaseZ);
+    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * gFrameTimeStep);
+    temp_s0->phaseZ += 0.0783f * gFrameTimeStep;
+    temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX);
+    temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ);
     temp_s0->angleX = func_15047D60(temp_s0->phaseX) * 7.1050005f;
     temp_s0->angleZ = func_15047D60(temp_s0->phaseZ) * 7.1050005f;
     func_15108B80(arg0);
@@ -144,7 +144,7 @@ void func_15108B80(MeshEffect *arg0) {
 
     temp_v0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
     if (temp_v0->track != 0x3E7) {
-        temp_v0->timer -= D_800BE9E4;
+        temp_v0->timer -= gFrameTicks;
         if (temp_v0->timer < 0) {
             temp_v0->track = 0x3E7;
         }
@@ -173,10 +173,10 @@ s32 func_15108C38(MeshEffect *arg0) {
     Game135D00Parameters *temp_s0;
 
     temp_s0 = (Game135D00Parameters *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * D_800BE9A4);
-    temp_s0->phaseZ = temp_s0->phaseZ + (0.0783f * D_800BE9A4);
-    temp_s0->phaseX = func_15144B68(temp_s0->phaseX);
-    temp_s0->phaseZ = func_15144B68(temp_s0->phaseZ);
+    temp_s0->phaseX = temp_s0->phaseX + (0.0857f * gFrameTimeStep);
+    temp_s0->phaseZ = temp_s0->phaseZ + (0.0783f * gFrameTimeStep);
+    temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX);
+    temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ);
     temp_s0->angleX = func_15047D60(temp_s0->phaseX) * 7.1050005f;
     temp_s0->angleZ = func_15047D60(temp_s0->phaseZ) * 7.1050005f;
     func_15108B80(arg0);
@@ -216,7 +216,7 @@ s32 func_15108D24(MeshEffect *arg0, s32 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    func_150A7790(matrix, (s32)arg0->matrices[D_800BE9C0]);
+    func_150A7790(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
     return 1;
 }
 
@@ -285,7 +285,7 @@ typedef struct Game135D00DispatchMessage {
  */
 Game135D00DispatchDescriptor D_80088C50 = { 0x38, 0x54 };
 Game135D00DispatchDescriptor D_80088C58 = { 0x38, 0x54 };
-void func_15169260(Game135D00DispatchDescriptor *, s32, Game135D00DispatchMessage *, u8);
+void effect_send_event(Game135D00DispatchDescriptor *, s32, Game135D00DispatchMessage *, u8);
 
 void func_15108FFC(s32 track, s32 time, u8 arg2) {
     Game135D00DispatchMessage message;
@@ -295,7 +295,7 @@ void func_15108FFC(s32 track, s32 time, u8 arg2) {
     message.track = track;
     message.time = time;
     message.unk_08 = arg2;
-    func_15169260(&descriptor, 2, &message, 0x1D);
+    effect_send_event(&descriptor, 2, &message, 0x1D);
 }
 void func_15109064(MeshEffect *arg0, void *arg1, u8 arg2) {
     Game135D00Parameters *temp_v0;
@@ -324,7 +324,7 @@ void func_151090DC(void) {
     Game135D00DispatchDescriptor sp18;
 
     sp18 = D_80088C58;
-    func_15169260(&sp18, 2, 0, 0x1E);
+    effect_send_event(&sp18, 2, 0, 0x1E);
 }
 typedef struct Game109120Vertex {
     s16 x, y, z, flag;
@@ -332,7 +332,7 @@ typedef struct Game109120Vertex {
     u8 color[4];
 } Game109120Vertex;
 
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf)
@@ -363,8 +363,8 @@ s32 func_15109120(MeshEffect *arg0, s16 arg1) {
     matrix[8] *= 0.157f;
     matrix[9] *= 0.157f;
     matrix[10] *= 0.157f;
-    func_150A7790(matrix, (s32)arg0->matrices[D_800BE9C0]);
-    camera = func_15144B34(arg1);
+    func_150A7790(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
+    camera = camera_get_position(arg1);
     cameraX = camera->x;
     if (0.0001f < fabsf(cameraX) || 0.0001f < fabsf(camera->y)) {
         f32 cameraZ = camera->z;
@@ -379,7 +379,7 @@ s32 func_15109120(MeshEffect *arg0, s16 arg1) {
     for (index = 0; index != 16; index++) {
         f32 textureS, textureT;
 
-        vertex = (Game109120Vertex *)arg0->vertices[D_800BE9C0][arg1] + index;
+        vertex = (Game109120Vertex *)arg0->vertices[gFrameBufferIndex][arg1] + index;
         x = vertex->x;
         y = vertex->y;
         z = vertex->z;

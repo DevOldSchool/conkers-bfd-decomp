@@ -153,7 +153,7 @@ typedef struct {
 } Game139410Record;
 
 extern Game139410Record *D_800D9E60[];
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 
 Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitude) {
     Vtx *vertices;
@@ -164,7 +164,7 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
     if ((s32)D_800D9E64 > 0) {
         return NULL;
     }
-    record = func_10003C40(0x14, 1, 0, 0);
+    record = memory_alloc(0x14, 1, 0, 0);
     if (record == NULL) {
         return NULL;
     }
@@ -179,7 +179,7 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
     if (count != 0) {
         record->primaryCount = count;
         record->primaryIndex = vertices - D_800B0E10[0];
-        record->primary = func_10003C40(count * 4, 1, 0, 0);
+        record->primary = memory_alloc(count * 4, 1, 0, 0);
         for (i = 0; i < count; i++) {
             record->primary[i].x = vertices[i].v.tc[0];
             record->primary[i].y = vertices[i].v.tc[1];
@@ -189,7 +189,7 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
     if (count != 0) {
         record->secondaryCount = count;
         record->secondaryIndex = vertices - D_800B0E10[1];
-        record->secondary = func_10003C40(count * 4, 1, 0, 0);
+        record->secondary = memory_alloc(count * 4, 1, 0, 0);
         for (i = 0; i < count; i++) {
             record->secondary[i].x = vertices[i].v.tc[0];
             record->secondary[i].y = vertices[i].v.tc[1];
@@ -215,7 +215,7 @@ void func_1510C8A8(void) {
         record = D_800D9E60[entry];
         if (record->disabled == 0) {
             if (record->primary != NULL) {
-                record->phase += record->rate * D_800BE9E4;
+                record->phase += record->rate * gFrameTicks;
                 // RULE-EXCEPTION: in-place update, the reference loads the base then adds the index into the same register (0x1510C960 lw $s2,0x0($s5); 0x1510C968 addu $s2,$s2,$t5; secondary 0x1510CA50/0x1510CA5C); the one-expression form scores 340
                 buffer = D_800B0E10[0];
                 buffer += record->primaryIndex;

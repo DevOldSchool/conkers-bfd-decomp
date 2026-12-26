@@ -15,12 +15,12 @@
 
 void func_150D4C2C(TrailEffect *arg0);
 
-void *func_1503195C(void *, s32, s32);
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3);
+void *actor_find_attachment(void *, s32, s32);
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3);
 s32 func_150D5124(SoundSource *, s32, u32 *, s32, s32 *, s32, u16 *);
 
 typedef struct Game100810Link {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the unique_id of the actor
     u8 active;
     u8 pad6[2];
@@ -84,11 +84,11 @@ typedef struct Game100810Effect {
     Game100810EffectLink effect;
 } Game100810Effect;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
-void func_150D3360(struct127 *actor, u8 arg1, s32 group) {
+void func_150D3360(Actor *actor, u8 arg1, s32 group) {
     Game100810Spawn spawn;
     Game100810Link owner;
     TrailEffect *object;
@@ -107,7 +107,7 @@ void func_150D3360(struct127 *actor, u8 arg1, s32 group) {
     owner.effects[1] = 0;
     owner.actor = actor;
     owner.actorKey = actor->unique_id;
-    owner.handle = func_1503195C(actor, (actor->id == 0x48) ? 0x7A : 0x79, 0);
+    owner.handle = actor_find_attachment(actor, (actor->id == 0x48) ? 0x7A : 0x79, 0);
     if (owner.handle == NULL) {
         return;
     }
@@ -126,7 +126,7 @@ void func_150D3360(struct127 *actor, u8 arg1, s32 group) {
         return;
     }
     link = object->data;
-    func_10022EC0(link, &owner, 0x1C);
+    memcpy(link, &owner, 0x1C);
     if (D_8008FD8C < 5) {
         func_1000FA64(0x5B3, link->actor->x_position, link->actor->y_position,
                       link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B3, 0xC, 0);
@@ -258,7 +258,7 @@ void func_150D3360(struct127 *actor, u8 arg1, s32 group) {
         spark.scales[2] = 1.0f;
         link->effects[1] = (struct Game100810Effect *)func_151407D0(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, group);
         if (link->effects[1] != 0) {
-            func_10022EC0(&link->effects[1]->effect, &sparkLink, 8);
+            memcpy(&link->effects[1]->effect, &sparkLink, 8);
         }
     }
 }
@@ -306,7 +306,7 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
 s32 func_150D3A68(Game100810Trail *arg0) {
     Game100810Link *link;
     Game100810TrailPoint *points;
-    struct127 *actor;
+    Actor *actor;
     s32 key;
     Vec3f prev;
     Vec3f delta;
@@ -323,7 +323,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
     if (actor->interaction_state == 0 || actor->unique_id != link->actorKey) {
         return 0;
     }
-    if (D_800BE9E4 > 0) {
+    if (gFrameTicks > 0) {
         prev = arg0->position;
         switch (func_150D4AE0(&arg0->position.x, &target.x, actor, key)) {
         case 0:
@@ -369,7 +369,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
         delta.x = arg0->position.x - prev.x;
         delta.y = arg0->position.y - prev.y;
         delta.z = arg0->position.z - prev.z;
-        length = func_15143E64(&delta);
+        length = vector_length(&delta);
         {
             Game100810TrailPoint *entry = &points[arg0->head];
 
@@ -394,18 +394,18 @@ s32 func_150D3A68(Game100810Trail *arg0) {
             sub = (link->effects[1] != NULL) ? &link->effects[1]->effect : NULL;
             oldMode = link->active;
             if (control->unk_84 != 0) {
-                if (actor->unk44 > 6.0f) {
+                if (actor->stickSpeed > 6.0f) {
                     link->active = 0;
-                } else if (actor->unk44 > 3.0f) {
+                } else if (actor->stickSpeed > 3.0f) {
                     link->active = 1;
                 } else {
                     link->active = 2;
                 }
-            } else if ((u8)(actor - D_800CC2D0) >= 4) {
+            } else if ((u8)(actor - gActors) >= 4) {
                 link->active = 1;
-            } else if (D_800BE728[(u8)(actor - D_800CC2D0)]->stick_y > 20) {
+            } else if (D_800BE728[(u8)(actor - gActors)]->stick_y > 20) {
                 link->active = 0;
-            } else if (D_800BE728[(u8)(actor - D_800CC2D0)]->stick_y < -20) {
+            } else if (D_800BE728[(u8)(actor - gActors)]->stick_y < -20) {
                 link->active = 2;
             } else {
                 link->active = 1;
@@ -419,7 +419,7 @@ s32 func_150D3A68(Game100810Trail *arg0) {
                     u8 *out;
 
                     if (func_1515C0F8((struct Game1890A0State *)actor, &out) == 0) {
-                        out = (u8 *)&D_800A5480;
+                        out = (u8 *)&gVectorZero;
                     }
                     func_150D4D58(&arg0->position, (Vec3f *)out, actor->yaw, arg0->unk_0C, arg0->group);
                 }
@@ -461,11 +461,11 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
     points = arg0->points;
     if (D_800C35EA[0] != 1) {
         if (func_1515C0F8((struct Game1890A0State *)link->actor, &object) != 0) {
-            volume = func_15143E64(object);
+            volume = vector_length(object);
         } else {
             volume = 0.0f;
         }
-    } else if (D_800DBFF0->unk5F0 & 4) {
+    } else if (gCameras->specialFlags & 4) {
         volume = 0.0f;
     } else {
         volume = 128.0f;
@@ -548,12 +548,12 @@ s32 func_150D3FD4(Game100810Trail *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void **, s16, s32, void **, u8 *);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     Game100810Link *link;
@@ -570,7 +570,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     u8 flag;
     f32 nextWidth;
     f32 curWidth;
-    struct127 *owner;
+    Actor *owner;
     Game100810TrailVertex *vtx;
     u8 created;
     s32 x, y, z;
@@ -603,13 +603,13 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
             v += 3;
         }
     }
-    camera = func_15144B34(arg2);
+    camera = camera_get_position(arg2);
     flag = 1;
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[120], 0, 0, 0, 0, 0x78, 0, 0, &flag, 0x3E);
-    gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-    gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-    gdl = func_1513F4E4(gdl, 0x55, &flag);
-    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+    gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
+    gdl = render_set_combine_mode(gdl, 0x55, &flag);
+    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
     previous = arg0->head - 1;
     if (previous < 0) {
         previous = arg0->capacity - 1;
@@ -727,23 +727,23 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
 
 void func_150D49C0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game100810Link *link;
-    struct127 *other;
+    Actor *other;
 
     link = arg0->data;
     if ((arg2 == 0) || (arg2 == 0x2E) || (arg2 == 3)) {
         other = arg1->subject.actor;
         if ((other == link->actor) || (arg1->unk_04.key == link->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         if (link->actor == arg1->subject.actor) {
             link->actor = arg1->unk_04.actor;
             link->actorKey = arg1->unk_09;
-            link->handle = func_1503195C(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
+            link->handle = actor_find_attachment(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
         } else if (link->actor == arg1->unk_04.actor) {
             link->actor = arg1->subject.actor;
             link->actorKey = arg1->unk_08;
-            link->handle = func_1503195C(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
+            link->handle = actor_find_attachment(link->actor, (link->actor->id == 0x48) ? 0x7A : 0x79, 0);
         }
     }
 }
@@ -758,7 +758,7 @@ const Vec3f D_800A09DC = { -283.44f, -23.267801f, -20.8778f };
 
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3) {
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3) {
     void *sp30[2];
     void *sp28[2];
 
@@ -800,10 +800,10 @@ void func_150D4C2C(TrailEffect *arg0) {
     sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5B4);
     sound_stop_dynamic((void *)&func_150D5124, temp_s0, 0x5BC);
     if (temp_s0->effects[0] != 0) {
-        func_1516972C(temp_s0->effects[0]);
+        effect_destroy(temp_s0->effects[0]);
     }
     if (temp_s0->effects[1] != 0) {
-        func_1516972C(temp_s0->effects[1]);
+        effect_destroy(temp_s0->effects[1]);
     }
 }
 
@@ -814,7 +814,7 @@ s32 func_150D4CC4(FlareBeamEffect *arg0) {
 
     flare = &arg0->flare;
     link->timer =
-        (s16)(link->timer - D_800BE9E4);
+        (s16)(link->timer - gFrameTicks);
     if (link->timer < 0) {
         arg0->beam.texture =
             (s8)D_800A09C0[func_150ADA20() & 3];
@@ -844,7 +844,7 @@ typedef struct {
 } Game100810Descriptor;
 
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
     Game100810Descriptor packet;
@@ -869,7 +869,7 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
     packet.colors[6] = 0xFF;
     packet.field1C = 0xFF;
     packet.position = *arg0;
-    packet.base = D_800A5480;
+    packet.base = gVectorZero;
     packet.field1E = 10;
     packet.field20 = 25;
     packet.field22 = 1;
@@ -894,7 +894,7 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
         packet.size1 = packet.size2 = (func_150ADA68() * 233.0f) + 199.0f;
         random1 = func_150ADA20();
         random0 = func_150ADA20();
-        func_15143794((random1 % 130U) + yaw, (random0 % 81U) - 64,
+        math_spherical_to_vector((random1 % 130U) + yaw, (random0 % 81U) - 64,
                       (func_150ADA68() * 10.0f) + 5.0f, &packet.velocity);
         packet.velocity.x -= arg1->x * speed;
         packet.velocity.z -= arg1->z * speed;
@@ -908,7 +908,7 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
     } while (count > 0);
 }
 
-void func_100111C8(u16);
+void sound_stop(u16);
 
 s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s32 arg5, u16 *arg6) {
     s32 target = 0;
@@ -916,7 +916,7 @@ s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s
     Game100810Link *state;
     s32 level;
     s32 currentPitch;
-    struct127 *owner;
+    Actor *owner;
 
     state = arg0->owner;
     level = arg0->value;
@@ -966,12 +966,12 @@ s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s
     }
     if (level != target) {
         if (level < target) {
-            level += D_800BE9E4 << 8;
+            level += gFrameTicks << 8;
             if (level > target) {
                 level = target;
             }
         } else {
-            level -= D_800BE9E4 << 8;
+            level -= gFrameTicks << 8;
             if (level < target) {
                 level = target;
             }
@@ -979,12 +979,12 @@ s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s
     }
     if (currentPitch != pitch) {
         if (currentPitch < pitch) {
-            currentPitch += D_800BE9E4 << 8;
+            currentPitch += gFrameTicks << 8;
             if (currentPitch > pitch) {
                 currentPitch = pitch;
             }
         } else {
-            currentPitch -= D_800BE9E4 * 8;
+            currentPitch -= gFrameTicks * 8;
             if (currentPitch < pitch) {
                 currentPitch = pitch;
             }
@@ -1009,7 +1009,7 @@ s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s
     *arg4 = (s16)currentPitch;
     if (*arg2 == 0) {
         if (arg0->handle != 0) {
-            func_100111C8(arg0->handle);
+            sound_stop(arg0->handle);
             arg0->handle = 0;
         }
         *arg6 = 0;

@@ -22,7 +22,7 @@ void func_151150BC(PlacedObject *arg0) {
     f32 angle;
     f32 full_turn = 360.0f;
 
-    arg0->spinZ = ((arg0->settings.w >> 16) * D_800BE9E4) * 0.00390625f;
+    arg0->spinZ = ((arg0->settings.w >> 16) * gFrameTicks) * 0.00390625f;
     arg0->angleZ = arg0->angleZ + arg0->spinZ;
     angle = arg0->angleZ;
     if (angle < 0.0f) {
@@ -38,7 +38,7 @@ void func_1511515C(PlacedObject *arg0) {
     f32 angle;
     f32 full_turn = 360.0f;
 
-    arg0->spinY = ((arg0->settings.w >> 16) * D_800BE9E4) * 0.00390625f;
+    arg0->spinY = ((arg0->settings.w >> 16) * gFrameTicks) * 0.00390625f;
     arg0->angleY = arg0->angleY + arg0->spinY;
     angle = arg0->angleY;
     if (angle < 0.0f) {
@@ -54,7 +54,7 @@ void func_151151FC(PlacedObject *arg0) {
     f32 angle;
     f32 full_turn = 360.0f;
 
-    arg0->spinX = ((arg0->settings.w >> 16) * D_800BE9E4) * 0.00390625f;
+    arg0->spinX = ((arg0->settings.w >> 16) * gFrameTicks) * 0.00390625f;
     arg0->angleX = arg0->angleX + arg0->spinX;
     angle = arg0->angleX;
     if (angle < 0.0f) {
@@ -76,10 +76,10 @@ void func_151152A8(PlacedObject *arg0) {
     }
     if (arg0->flags & 4) {
         if (arg0->unk_7C.w - arg0->y < (s16)arg0->settings.w) {
-            arg0->y -= (s16)(arg0->settings.w >> 16) * D_800BE9E4;
+            arg0->y -= (s16)(arg0->settings.w >> 16) * gFrameTicks;
         }
     } else {
-        arg0->y += (arg0->unk_7C.w - arg0->y) * 0.05f * D_800BE9E4;
+        arg0->y += (arg0->unk_7C.w - arg0->y) * 0.05f * gFrameTicks;
     }
 }
 f32 func_15047D60(f32);
@@ -94,7 +94,7 @@ void func_15115368(PlacedObject *actor) {
     start = actor->settings.w >> 24;
     delay = (s8)(actor->settings.w >> 8);
     if (actor->flags & 4) {
-        actor->unk_80.w += D_800BE9E4;
+        actor->unk_80.w += gFrameTicks;
     }
     if (actor->unk_80.w <= start) {
         if (!(actor->flags & 4) && actor->unk_80.w != 0) {
@@ -106,7 +106,7 @@ void func_15115368(PlacedObject *actor) {
         }
     } else {
         if (!(actor->flags & 4)) {
-            actor->unk_80.w += D_800BE9E4;
+            actor->unk_80.w += gFrameTicks;
         }
         elapsed = actor->unk_80.w - start - delay;
         if (actor->unk_84.w == 0) {
@@ -121,7 +121,7 @@ void func_15115368(PlacedObject *actor) {
                 if (actor->unk_7C.w == 0) {
                     actor->unk_7C.w = actor->y;
                 }
-                actor->y -= (s8)(actor->settings.w >> 16) * D_800BE9E4;
+                actor->y -= (s8)(actor->settings.w >> 16) * gFrameTicks;
                 if ((actor->settings.w & 0xFF) * 16 < actor->unk_7C.w - actor->y) {
                     actor->flags &= 0xFF9E;
                     actor->flags |= 0x20;
@@ -135,8 +135,8 @@ void func_15115368(PlacedObject *actor) {
                 f32 dx;
                 f32 dz;
 
-                dx = D_800CC2D0[0].x_position - actor->x;
-                dz = D_800CC2D0[0].z_position - actor->z;
+                dx = gActors[0].x_position - actor->x;
+                dz = gActors[0].z_position - actor->z;
                 // RULE-EXCEPTION: in-place square, the reference squares into the difference registers (mul.s $fv0,$fv0,$fv0 at 0x15115560); dist = dx * dx + dz * dz scores 230
                 dx *= dx;
                 dz *= dz;

@@ -29,8 +29,8 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     f32 blend;
 
     model = D_800C3FC0[index];
-    anim = D_800CC2D0[index].animationId.uh;
-    frame = D_800CC2D0[index].animation->animationTime;
+    anim = gActors[index].animationId.uh;
+    frame = gActors[index].animation->animationTime;
     position = (s16 *)(D_800C3FC4 + index * 6);
     if (anim == 0x3E || anim == 0x41 ||
         (anim == 0x138 && frame >= 36.0f) ||
@@ -66,7 +66,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     model[0].v.ob[2] = z;
 }
 
-ActorAttachment *func_1503195C(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void func_15036570(s32, void *, void *);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 struct GameC2350Owner;
@@ -83,35 +83,35 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     u8 *colors;
     s32 index;
 
-    if (D_800CC2D0[arg1].extension->availableAction != 2 &&
-        D_800CC2D0[arg1].extension->availableAction != 0x13) {
+    if (gActors[arg1].extension->availableAction != 2 &&
+        gActors[arg1].extension->availableAction != 0x13) {
         return arg0;
     }
-    effect = func_1503195C(&D_800CC2D0[arg1], 8, 0);
+    effect = actor_find_attachment(&gActors[arg1], 8, 0);
     if (effect == NULL) {
         return arg0;
     }
     if (arg1 > 0) {
         return arg0;
     }
-    colors = (u8 *)((Vtx *)effect->vertices[D_800BE9C0] + 0x30);
+    colors = (u8 *)((Vtx *)effect->vertices[gFrameBufferIndex] + 0x30);
     for (index = 0; index < 5; index++) {
         D_800C3FC0[arg1][index].v.cn[0] = colors[0xC];
         D_800C3FC0[arg1][index].v.cn[1] = colors[0xD];
         D_800C3FC0[arg1][index].v.cn[2] = colors[0xE];
     }
-    transform = D_800CC2D0[arg1].jointMatrices;
+    transform = gActors[arg1].jointMatrices;
     if (transform == NULL) {
         return arg0;
     }
     func_15036570(arg1, transform[9], transform[4]);
     { Game63A20Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80084350; }
-    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)D_800CC2D0[arg1].viewLights[arg2],
-                                                    D_800CC2D0[arg1].lightCounts[0], D_800CC2D0[arg1].lightCounts[1],
-                                                    (u8 *)D_800CC2D0[arg1].ambientLight + D_800BE9C0 * 8);
-    if ((D_800CC2D0[arg1].unk_66 & 0xC) == 0xC) {
+    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)gActors[arg1].viewLights[arg2],
+                                                    gActors[arg1].lightCounts[0], gActors[arg1].lightCounts[1],
+                                                    (u8 *)gActors[arg1].ambientLight + gFrameBufferIndex * 8);
+    if ((gActors[arg1].drawFlags & 0xC) == 0xC) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
-    } else if ((D_800CC2D0[arg1].unk_66 & 0xC) != 8 && !(effect->flags & 1)) {
+    } else if ((gActors[arg1].drawFlags & 0xC) != 8 && !(effect->flags & 1)) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     } else if (D_800DCD7C != 0) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
@@ -119,7 +119,7 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
         { Game63A20Command *command = arg0++; command->w0 = 0xD9FDFFFF; command->w1 = 0; }
     }
     arg0 = (Game63A20Command *)func_15094F70((s32)arg0, &D_800903BC, 0, NULL, 0, 0, 0, 2, 3);
-    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
+    { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
     { Game63A20Command *command = arg0++; command->w0 = 0x01001002; command->w1 = (u32)D_800C3FC0[arg1]; }
     { Game63A20Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)transform[4]; }
     { Game63A20Command *command = arg0++; command->w0 = 0x0100400A; command->w1 = (u32)(D_800C3FC0[arg1] + 1); }

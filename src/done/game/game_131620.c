@@ -21,7 +21,7 @@ typedef struct Game131620Effect {
 void func_15104170(s32 arg0, s32 arg1, s32 arg2) {
     Game131620Effect *effect;
 
-    effect = func_15167A68(0x64, 0, sizeof(*effect), 0, 0xFF, 1);
+    effect = effect_create(0x64, 0, sizeof(*effect), 0, 0xFF, 1);
     if (effect != 0) {
         effect->field_18 = 0xF;
         effect->field_1A = 0;
@@ -71,8 +71,8 @@ void func_151041E4(Game131620Effect *arg0) {
                 trigger = 1;
             }
         } else if (mode == 1) {
-            if (D_800BE9E4 < arg0->field_18) {
-                arg0->field_18 -= D_800BE9E4;
+            if (gFrameTicks < arg0->field_18) {
+                arg0->field_18 -= gFrameTicks;
             } else {
                 trigger = 1;
             }
@@ -81,7 +81,7 @@ void func_151041E4(Game131620Effect *arg0) {
             Game131620Actor *source = (Game131620Actor *)arg0->field_14;
             Game131620Actor *owner = (Game131620Actor *)arg0->field_10;
             arg0->field_1A = 1;
-            D_800BEA0C = 1;
+            gFrameTimeDivisor = 1;
             func_100176C4();
             func_10010F30(0x5B2, 0x7FFF, 0, 0, 0);
             func_10010F30(0x5B2, 0x7FFF, 127, -100, 0);
@@ -108,7 +108,7 @@ void func_151041E4(Game131620Effect *arg0) {
             arg0->field_18 -= D_800BEA08;
         } else {
             Game131620Actor *laterOwner = (Game131620Actor *)arg0->field_10;
-            D_800BEA0C = 0;
+            gFrameTimeDivisor = 0;
             func_1000E2F4(0);
             func_151254F4(laterOwner->camera318, laterOwner->index13F);
             laterOwner->camera318->targetFocusFollowFraction = 0.0f;
@@ -119,7 +119,7 @@ void func_151041E4(Game131620Effect *arg0) {
         s32 amount = arg0->field_1B;
         amount -= D_800BEA08 * 10;
         if (amount <= 0) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             func_151D66F0(0, 0);
         } else {
             func_151D66F0((amount * 210) >> 8, 2);

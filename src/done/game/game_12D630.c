@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_selected_particle_resource_groups.md
  */
 
-void func_15100180(struct127 *arg0) {
+void func_15100180(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -30,7 +30,7 @@ typedef struct {
     s16 field6;
 } Game12D630EffectPacket;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_151001B4(Game12D630Actor *actor) {
     Game12D630EffectPacket packet;
@@ -39,9 +39,9 @@ void func_151001B4(Game12D630Actor *actor) {
     packet.actor = actor;
     packet.field4 = actor->uniqueId;
     packet.field6 = 0;
-    effect = func_15149130(0x12C, -1, 0x4E, -1, 0, 0x3B, 8, 0xFF, 1);
+    effect = timer_callback_object_create(0x12C, -1, 0x4E, -1, 0, 0x3B, 8, 0xFF, 1);
     if (effect != 0) {
-        func_10022EC0(effect + 0x28, &packet, sizeof(packet));
+        memcpy(effect + 0x28, &packet, sizeof(packet));
     }
 }
 void func_15149514(s32, u8, s32, s32, s32);
@@ -55,7 +55,7 @@ void func_15100230(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
         if (arg1->unk_04.key == owner->actorKey) {
         hit:
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
@@ -63,13 +63,13 @@ void func_15100230(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 
 typedef struct Game12D630Payload {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the actor's unique_id
     s16 timer;              // goes down while the actor has a camera
 } Game12D630Payload;
 
 void func_151002BC(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game12D630Payload *temp_v0;
 
     temp_v0 = (Game12D630Payload *)(arg0 + 1);
@@ -79,6 +79,6 @@ void func_151002BC(TimedEffect *arg0) {
         return;
     }
     if ((s32)actor->camera != 0) {
-        temp_v0->timer = (s16) (temp_v0->timer - D_800BE9E4);
+        temp_v0->timer = (s16) (temp_v0->timer - gFrameTicks);
     }
 }

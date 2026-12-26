@@ -43,11 +43,11 @@ void func_150FCA30(void) {
     func_1000FA64(0x2B6, 0x5EF, 0x3B3, -0xA49, 0x6D60, 0x2328, 0x1B58,
                   D_1000EC24, 0x5A, 0, 0, 0);
     index = 0;
-    if (D_80082FA0 + 1 > 0) {
+    if (gViewLastIndex + 1 > 0) {
         do {
             func_15164F0C(4, (u8)index, 0, 0xFF, 1);
             index++;
-        } while (D_80082FA0 >= index);
+        } while (gViewLastIndex >= index);
     }
     spawn.field_0 = 1;
     spawn.field_2 = 0x64;
@@ -120,7 +120,7 @@ void func_150FCBC0(u8 arg0) {
                 do {
                     angle = D_800A1EE0[arg0][0] + func_150ADA20() % (D_800A1EE0[arg0][1] + 1);
                     particle.angle = angle - 40;
-                    func_15143874(angle, (f32)region[3], &particle.position.value0, &particle.position.value2);
+                    math_polar_to_xy(angle, (f32)region[3], &particle.position.value0, &particle.position.value2);
                     particle.position.value0 += (f32)region[0];
                     particle.position.value2 += (f32)region[2];
                     particle.position.value1 = (f32)region[1] + (f32)region[4] * func_150ADA68();

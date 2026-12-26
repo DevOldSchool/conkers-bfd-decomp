@@ -21,7 +21,7 @@ const f32 D_800A1A24[16] = {
     0.1f, 0.25f, 0.25f, 0.25f, 0.25f, 0.25f, 0.35f, 0.2f,
 };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct {
     f32 field00, field04, field08, field0C;
@@ -69,7 +69,7 @@ typedef struct Game121A20Actor {
 f32 func_150ADA68(void);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
 void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
@@ -85,7 +85,7 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
     delta.x = arg1->x - arg0->x;
     delta.y = arg1->y - arg0->y;
     delta.z = arg1->z - arg0->z;
-    if (func_15145128(&delta.x, &direction.x, &length, &inverse) != 0) {
+    if (vector_normalize(&delta.x, &direction.x, &length, &inverse) != 0) {
         motion.flags = (arg6 != 0 ? 1 : 0) | (arg7 != 0 ? 2 : 0);
         motion.duration = length * arg4;
         motion.position = *arg0;
@@ -141,7 +141,7 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         descriptor.field78 = arg7;
         result = func_1513264C(&descriptor, 3, 0xFF, 0, 0x28, arg8, group);
         if (result != NULL) {
-            func_10022EC0(result + 0x170, &motion, 0x28U);
+            memcpy(result + 0x170, &motion, 0x28U);
         }
     }
 }
@@ -151,7 +151,7 @@ void func_1514373C(f32, f32, f32 *, f32 *);
 s32 func_150F48D0(Game121A20Actor *arg0) {
     Game121A20Motion *motion = &arg0->motion;
 
-    motion->duration -= D_800BE9A4;
+    motion->duration -= gFrameTimeStep;
     if (motion->duration <= 0.0f) {
         return 0;
     }
@@ -161,23 +161,23 @@ s32 func_150F48D0(Game121A20Actor *arg0) {
         f32 horizontal;
 
         func_1514373C(motion->angle, motion->radius, &horizontal, &vertical);
-        motion->angle += motion->rate * D_800BE9A4;
-        motion->position.x += arg0->vel.x * D_800BE9A4;
-        motion->position.y += arg0->vel.y * D_800BE9A4;
-        motion->position.z += arg0->vel.z * D_800BE9A4;
+        motion->angle += motion->rate * gFrameTimeStep;
+        motion->position.x += arg0->vel.x * gFrameTimeStep;
+        motion->position.y += arg0->vel.y * gFrameTimeStep;
+        motion->position.z += arg0->vel.z * gFrameTimeStep;
         arg0->pos.x = motion->position.x + horizontal * motion->cosine;
         arg0->pos.y = motion->position.y + vertical;
         arg0->pos.z = motion->position.z - horizontal * motion->sine;
     }
-    arg0->rot.x += arg0->rotVel.x * D_800BE9A4;
-    arg0->rot.y += arg0->rotVel.y * D_800BE9A4;
-    arg0->rot.z += arg0->rotVel.z * D_800BE9A4;
+    arg0->rot.x += arg0->rotVel.x * gFrameTimeStep;
+    arg0->rot.y += arg0->rotVel.y * gFrameTimeStep;
+    arg0->rot.z += arg0->rotVel.z * gFrameTimeStep;
     // RULE-EXCEPTION: falls off the end, the reference sets no return value on the update path ($v0 still holds motion, reloaded at 0x150F4930); return 1 inserts li v0,1 at 0x150F49F4 (scores 200)
 }
 
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 void func_1000F9D4(s32, s32, s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_150F4A38(Game121A20Actor *arg0) {
     Game121A20Motion *nested = &arg0->motion;
@@ -188,11 +188,11 @@ s32 func_150F4A38(Game121A20Actor *arg0) {
         Vec3f delta;
         Vec3f *camera;
 
-        camera = func_15144B34(0);
+        camera = camera_get_position(0);
         delta.x = arg0->pos.x - camera->x;
         delta.y = arg0->pos.y - camera->y;
         delta.z = arg0->pos.z - camera->z;
-        distance = func_15143E64(&delta);
+        distance = vector_length(&delta);
     }
     if (nested->flags & 1) {
         if (distance < 500.0f) {
@@ -209,7 +209,7 @@ s32 func_150F4A38(Game121A20Actor *arg0) {
             func_1000F9D4(handle & 0xFFFF, (s16) (s32) arg0->pos.x,
                          (s16) (s32) arg0->pos.y, (s16) (s32) arg0->pos.z);
         } else if (distance < 200.0f) {
-            handle = func_10010F88(arg0->sound & 0xFFFF,
+            handle = sound_play(arg0->sound & 0xFFFF,
                 (u16) ((func_150ADA20() & 0x3FFF) + 0x4000), 0, 0, -1,
                 (s32) arg0->pos.x, (s32) arg0->pos.y, (s32) arg0->pos.z,
                 10000, 20000);
@@ -227,13 +227,13 @@ void func_150F4CFC(Game121A20Actor *arg0, u8 arg1, u8 arg2) {
         arg0->field71 = 0;
         nested->flags |= 5;
     } else if (arg2 == 0x4F) {
-        func_1516972C((u8 *)arg0);
+        effect_destroy((u8 *)arg0);
     }
 }
 
-void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
+void func_150F4D5C(Camera *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
     struct {
-        struct108 *field_0;
+        Camera *field_0;
         f32 field_4;
         s8 field_8;
         u8 field_9;
@@ -245,13 +245,13 @@ void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
     packet.field_4 = 0.0f;
     packet.field_8 = arg1;
     packet.field_9 = arg2;
-    temp_v0 = func_15149130(0x12C, -1, 0x56, -1, 0, 0, 0xC, (s32) arg3, group);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x56, -1, 0, 0, 0xC, (s32) arg3, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 0x28, &packet, 0xC);
+        memcpy(temp_v0 + 0x28, &packet, 0xC);
     }
 }
 typedef struct GameF4DECState {
-    struct108 *owner;
+    Camera *owner;
     f32 pending;
     s8 callback;
     u8 group;
@@ -284,17 +284,17 @@ void func_150F4DEC(TimedEffect *arg0) {
 
     state = (GameF4DECState *)(arg0 + 1);
     if (state->callback != -1 && D_80088B38[state->callback]() == 0) return;
-    state->pending += (0.051000003f + func_150ADA68() * 0.15300001f) * D_800BE9A4;
+    state->pending += (0.051000003f + func_150ADA68() * 0.15300001f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
-        camera = func_15144B34(state->owner->viewIndex);
+        camera = camera_get_position(state->owner->viewIndex);
         base = (state->owner->viewYaw + 180.0f) * 0.7111111f;
         do {
-            func_15143874(base + 0x15, func_150ADA68() * 381 + 254.0f, &first.x, &first.z);
+            math_polar_to_xy(base + 0x15, func_150ADA68() * 381 + 254.0f, &first.x, &first.z);
             first.y = func_150ADA68() * 212.0f + -133.0f;
             first.x += camera->x;
             first.y += camera->y;
             first.z += camera->z;
-            func_15143874(base - 0x15, func_150ADA68() * 381 + 254.0f, &second.x, &second.z);
+            math_polar_to_xy(base - 0x15, func_150ADA68() * 381 + 254.0f, &second.x, &second.z);
             second.y = func_150ADA68() * 212.0f + -133.0f;
             second.x += camera->x;
             second.y += camera->y;

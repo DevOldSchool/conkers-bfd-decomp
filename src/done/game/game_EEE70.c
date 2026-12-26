@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-s32 func_150C19C0(void *arg0, struct127 *arg1, u8 arg2) {
+s32 func_150C19C0(void *arg0, Actor *arg1, u8 arg2) {
     s32 index;
 
     switch (arg2) {
@@ -42,7 +42,7 @@ typedef struct GameEEE70SpawnPacket {
     u8 pad69;
     u8 field6A;
     u8 pad6B;
-    struct127 *owner;
+    Actor *owner;
     u8 actorKey;
     u8 pad71;
     s16 fadeTime, fadeRate;
@@ -53,7 +53,7 @@ void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 func_150ADA68(void);
 
-void func_150C1A40(struct127 *owner, s32 arg1, s32 arg2) {
+void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
     Vec3f position;
     f32 average;
     f32 radius;
@@ -108,8 +108,8 @@ void func_150C1A40(struct127 *owner, s32 arg1, s32 arg2) {
             do {
                 angle = func_150ADA20() & 0xFF;
                 speed = (func_150ADA68() * 0.9f + 0.1f) * 9.0f * average;
-                cosine = func_151423D8(angle - 0x40);
-                sine = func_151423D8(angle);
+                cosine = effect_cos_byte(angle - 0x40);
+                sine = effect_cos_byte(angle);
                 packet.lifetime = (func_150ADA20() & 0xF) + 0x1E;
                 packet.position.x = radius * cosine + position.x;
                 packet.position.y = owner->groundY + 2.0f;

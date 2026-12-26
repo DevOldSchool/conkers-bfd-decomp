@@ -20,7 +20,7 @@ void func_1509B4A0(s16 arg0, s32 arg1) {
     s32 index;
 
     context = arg1;
-    D_8003C8E0 = ACTIVITY_TASK;
+    gLastActivity = ACTIVITY_TASK;
     func_1509C120();
     func_15096970();
     for (index = 0; index < D_800D2F3C; index++) {
@@ -30,7 +30,7 @@ void func_1509B4A0(s16 arg0, s32 arg1) {
         func_1509B5AC(D_800D2F40[index], context);
     }
     func_1509C3A0();
-    D_8003C8E0 = 0;
+    gLastActivity = 0;
 }
 EventScript *func_1509B704(s16);                  /* extern */
 
@@ -46,29 +46,29 @@ void *func_1509B570(s32 arg0) {
 EventScript *func_1509B8FC(s16);
 void func_1509B810(EventScript *);
 void func_150ADAF0(u16 *, s32);
-void func_100226F0(void *, u16);
+void bzero(void *, u16);
 
 EventScript *func_1509B5AC(s32 arg0, s32 arg1) {
     EventScript *node;
 
     node = func_1509B704((s16)arg0);
-    if ((arg1 == 0) && (D_800D2E4C[arg0 >> 3] & (1 << (arg0 & 7)))) {
+    if ((arg1 == 0) && (gTaskDoneBits[arg0 >> 3] & (1 << (arg0 & 7)))) {
         return NULL;
     }
     if (node == NULL) {
         node = func_1509B8FC((s16)arg0);
         func_1509B810(node);
-        if (!(D_800D2E4C[(s32)(node->key & 0xFFFF03FF) >> 3] & (1 << ((node->key & 0xFFFF03FF) & 7)))) {
-            D_8003C8E0 = ACTIVITY_TASK_EXECUTE;
+        if (!(gTaskDoneBits[(s32)(node->key & 0xFFFF03FF) >> 3] & (1 << ((node->key & 0xFFFF03FF) & 7)))) {
+            gLastActivity = ACTIVITY_TASK_EXECUTE;
             func_150ADAF0(&node->key, 0);
-            D_8003C8E0 = 0;
+            gLastActivity = 0;
         }
         if ((arg1 == 0) || (node->key & TASK_FLAG_RUN_INIT_ONCE)) {
             node->key |= TASK_FLAG_INIT;
         }
     } else if (arg1 != 0) {
         if ((node->key & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && !(node->key & TASK_FLAG_KEEP_BSS)) {
-            func_100226F0((u8 *)node + node->bssOffset, node->bssSize);
+            bzero((u8 *)node + node->bssOffset, node->bssSize);
         }
     }
     return node;
@@ -88,7 +88,7 @@ EventScript *func_1509B704(s16 arg0) {
     }
     return 0;
 }
-void func_10004074(s32);
+void memory_free(s32);
 
 void func_1509B764(EventScript *arg0) {
     if (D_800D2F48.count == 1) {
@@ -108,7 +108,7 @@ void func_1509B764(EventScript *arg0) {
             arg0->next->prev = arg0->prev;
         }
     }
-    func_10004074((s32)arg0);
+    memory_free((s32)arg0);
     D_800D2F48.count -= 1;
 }
 void func_1509B810(EventScript *script) {
@@ -159,21 +159,21 @@ void func_1509B810(EventScript *script) {
     temp_v0->prev = script;
     D_800D2F48.count += 1;
 }
-EventScript *func_1502B5C8(void *, s32, ...);
+EventScript *asset_load(void *, s32, ...);
 void *func_1509B950(void *);
 
 EventScript *func_1509B8FC(s16 arg0) {
     EventScript *temp_v0;
     s32 sp18;
 
-    temp_v0 = func_1502B5C8(&sp18, 2, 0x14, arg0);
+    temp_v0 = asset_load(&sp18, 2, 0x14, arg0);
     temp_v0->key |= arg0;
-    temp_v0->scene = D_800BE9F0;
+    temp_v0->scene = gLevel;
     return func_1509B950(temp_v0);
 }
-void *func_10003C40(s32, s32, s32, s32);
-void func_10023A10(void *, void *, s32);
-void func_100226F0(void *, u16);
+void *memory_alloc(s32, s32, s32, s32);
+void bcopy(void *, void *, s32);
+void bzero(void *, u16);
 
 void *func_1509B950(void *arg) {
     EventScript *arg0 = arg;
@@ -184,14 +184,14 @@ void *func_1509B950(void *arg) {
     arg0->bssOffset = arg0->size + align;
     arg0->size = arg0->bssOffset + arg0->bssSize;
     arg0->size = (arg0->size - (((s32)arg0 + arg0->size) & 7)) + 8;
-    new = func_10003C40(arg0->size, 0xFF, 2, 0);
+    new = memory_alloc(arg0->size, 0xFF, 2, 0);
     if (new == NULL) {
         for (;;) {
         }
     }
-    func_10023A10(arg0, new, arg0->size);
-    func_100226F0((u8 *)new + new->bssOffset, new->bssSize);
-    func_10004074((s32)arg0);
+    bcopy(arg0, new, arg0->size);
+    bzero((u8 *)new + new->bssOffset, new->bssSize);
+    memory_free((s32)arg0);
     return new;
 }
 void func_1509C228(void);
@@ -220,16 +220,16 @@ void func_1509BA04(s32 arg0) {
             index = key >> 3;
             mask = 1 << (key & 7);
             next = node->next;
-            if ((*(index + D_800D2E4C) & mask) && arg0 == 0) {
+            if ((*(index + gTaskDoneBits) & mask) && arg0 == 0) {
                 func_1509B764(node);
                 gTaskStates[key] = 3;
             } else if (arg0 != 0 || (original & TASK_FLAG_PURGE) ||
-                       ((original & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && D_800BE9F0 != node->scene)) {
-                D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 1;
+                       ((original & TASK_FLAG_PURGE_BETWEEN_SECTIONS) && gLevel != node->scene)) {
+                gLastActivity = ACTIVITY_TASK_EXECUTE | 1;
                 func_150ADAF0(&node->key, 3);
-                D_8003C8E0 = 0;
+                gLastActivity = 0;
                 func_1509B764(node);
-                if (!(*(index + D_800D2E4C) & mask)) {
+                if (!(*(index + gTaskDoneBits) & mask)) {
                     gTaskStates[key] = 0;
                 } else {
                     gTaskStates[key] = 3;
@@ -253,7 +253,7 @@ void func_1509BBA0(s32 mode) {
 
     node = D_800D2F48.head;
     func_15096D08();
-    if ((D_800BE616 == 0) && (D_800BE9F0 != LEVEL_W1_VOLCANO_RACE) &&
+    if ((D_800BE616 == 0) && (gLevel != LEVEL_W1_VOLCANO_RACE) &&
         (func_1509BE40(0, 0x2000, 0x93) == 0) && (mode == 2)) {
         return;
     }
@@ -270,31 +270,31 @@ void func_1509BBA0(s32 mode) {
                 goto loop_tail;
             }
             if (mode == 4) {
-                if (D_800D2E4C[key >> 3] & (1 << (key & 7))) {
-                    D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 2;
+                if (gTaskDoneBits[key >> 3] & (1 << (key & 7))) {
+                    gLastActivity = ACTIVITY_TASK_EXECUTE | 2;
                     func_150ADAF0(&node->key, 4);
-                    D_8003C8E0 = 0;
+                    gLastActivity = 0;
                     gTaskStates[key] = 3;
                     node->key |= TASK_FLAG_PURGE;
                     node = node->next;
                     goto loop_tail;
                 }
-            } else if (!(D_800D2E4C[key >> 3] & (1 << (key & 7)))) {
+            } else if (!(gTaskDoneBits[key >> 3] & (1 << (key & 7)))) {
                 if (flags & TASK_FLAG_INIT) {
-                    D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 3;
+                    gLastActivity = ACTIVITY_TASK_EXECUTE | 3;
                     func_150ADAF0(&node->key, 1);
-                    D_8003C8E0 = 0;
+                    gLastActivity = 0;
                     marked = (flags = node->key &= 0xBFFF) & TASK_FLAG_PURGE;
                 }
                 if (marked != 0) {
                     node = node->next;
                     goto loop_tail;
                 }
-                if (!(flags & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) || (D_800BE9F0 == node->scene)) {
+                if (!(flags & TASK_FLAG_SUSPEND_BETWEEN_SECTIONS) || (gLevel == node->scene)) {
                     if (mode == 2 || ((mode == 1) && !(flags & TASK_FLAG_RUN_INIT_ONCE))) {
-                        D_8003C8E0 = ACTIVITY_TASK_EXECUTE | 4;
+                        gLastActivity = ACTIVITY_TASK_EXECUTE | 4;
                         func_150ADAF0(&node->key, mode);
-                        D_8003C8E0 = 0;
+                        gLastActivity = 0;
                     }
                     if (mode == 2) {
                         gTaskStates[key] = 1;
@@ -390,20 +390,20 @@ void func_1509C120(void) {
     void *old;
 
     n = func_150ADA20() & 3;
-    old = D_800D2E4C;
+    old = gTaskDoneBits;
     if (old == NULL || (func_150ADA20() & 4)) {
         for (i = 0; i <= n; i++) {
-            entries[i] = func_10003C40(0x1B, 0xFF, 2, 0);
+            entries[i] = memory_alloc(0x1B, 0xFF, 2, 0);
         }
         for (i = 0; i <= n; i++) {
             if (i != n) {
-                func_10004074((s32)entries[i]);
+                memory_free((s32)entries[i]);
             }
         }
-        D_800D2E4C = entries[n];
+        gTaskDoneBits = entries[n];
         if (old != NULL) {
-            func_10023A10(old, D_800D2E4C, 0x1B);
-            func_10004074((s32)old);
+            bcopy(old, gTaskDoneBits, 0x1B);
+            memory_free((s32)old);
         }
     }
 }
@@ -412,7 +412,7 @@ s32 func_1509BFB0(s32, s32, s32, ...);
 
 void func_1509C228(void) {
     if ((D_800D2E68 & 8) ||
-        (D_800D2E4C[TASK_LEAVE_POO_CABIN >> 3] & (1 << (TASK_LEAVE_POO_CABIN & 7)))) {
+        (gTaskDoneBits[TASK_LEAVE_POO_CABIN >> 3] & (1 << (TASK_LEAVE_POO_CABIN & 7)))) {
         func_1509BFB0(2, 0x2000, 0x36, 0, 1);
         return;
     }
@@ -420,7 +420,7 @@ void func_1509C228(void) {
 }
 
 s32 func_1509C2A4(void) {
-    if ((D_800BE9F0 == LEVEL_W2_MOLEHOLE) || (D_800BE9F0 == LEVEL_INTRO_CUTSCENE) || (D_800BE9F0 == LEVEL_HITS_TEST) || (D_800BE9F0 == LEVEL_W2_WARZONE) || (D_800BE9F0 == LEVEL_W2_MISSILE_SILO) || (D_800BE9F0 == LEVEL_W1_DOG_FISH_NURSERY) || (D_800BE9F0 == LEVEL_W3_ED_TEST) || (D_800BE9F0 == LEVEL_MARK_TEST) || (D_800BE9F0 == LEVEL_W5_THRONE_ROOM) || (D_800BE9F0 == LEVEL_WMP_HEIST) || (D_800BE9F0 == LEVEL_FRONTEND) || (D_800BE9F0 == LEVEL_PRESENT_CUTSCENE) || (D_800BE9F0 == LEVEL_FRONTEND_CUTSCENE) || (D_800BE9F0 == LEVEL_WFRONTEND_TABLE) || (D_800BE9F0 == LEVEL_WFRONTEND_HELL) || (D_800BE9F0 == LEVEL_WMP_TANK) || (D_800BE9F0 == LEVEL_GENERIC_CUTSCENES) || (D_800BE9F0 == LEVEL_WMP_ARENA) || (D_800BE9F0 == LEVEL_WMP_BEACH) || (D_800BE9F0 == LEVEL_WMP_MAIN_WAR) || (D_800BE9F0 == LEVEL_WMP_BEACH_WAR) || (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE) || (D_800BE9F0 == LEVEL_WMP_TUNNELS) || (D_800BE9F0 == LEVEL_W5_BLADE_BOARDROOM) || (D_800BE9F0 == LEVEL_WMP_HAUNTED_HOUSE) || (D_800BE9F0 == LEVEL_WMP_RAPTOR) || (D_800D2E44 != 0)) {
+    if ((gLevel == LEVEL_W2_MOLEHOLE) || (gLevel == LEVEL_INTRO_CUTSCENE) || (gLevel == LEVEL_HITS_TEST) || (gLevel == LEVEL_W2_WARZONE) || (gLevel == LEVEL_W2_MISSILE_SILO) || (gLevel == LEVEL_W1_DOG_FISH_NURSERY) || (gLevel == LEVEL_W3_ED_TEST) || (gLevel == LEVEL_MARK_TEST) || (gLevel == LEVEL_W5_THRONE_ROOM) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_FRONTEND) || (gLevel == LEVEL_PRESENT_CUTSCENE) || (gLevel == LEVEL_FRONTEND_CUTSCENE) || (gLevel == LEVEL_WFRONTEND_TABLE) || (gLevel == LEVEL_WFRONTEND_HELL) || (gLevel == LEVEL_WMP_TANK) || (gLevel == LEVEL_GENERIC_CUTSCENES) || (gLevel == LEVEL_WMP_ARENA) || (gLevel == LEVEL_WMP_BEACH) || (gLevel == LEVEL_WMP_MAIN_WAR) || (gLevel == LEVEL_WMP_BEACH_WAR) || (gLevel == LEVEL_WMP_VOLCANO_RACE) || (gLevel == LEVEL_WMP_TUNNELS) || (gLevel == LEVEL_W5_BLADE_BOARDROOM) || (gLevel == LEVEL_WMP_HAUNTED_HOUSE) || (gLevel == LEVEL_WMP_RAPTOR) || (D_800D2E44 != 0)) {
         return 0;
     }
     return 1;
@@ -429,7 +429,7 @@ s32 func_1509C2A4(void) {
 void func_1509C3A0(void) {
     if ((D_800D2E43 != 0) && (D_800D2E44 == 0) &&
         (func_1509C2A4() != 0)) {
-        D_800BE3DF = D_800BE9F4;
+        D_800BE3DF = gNextLevel;
         if (D_800C35C4 == 0) {
             func_15007718(D_8008FDA8);
         }
@@ -437,5 +437,5 @@ void func_1509C3A0(void) {
     }
 }
 s32 func_1509C414(s32 arg0) {
-    return ((D_800D2E4C[TASK_GAS_MASK >> 3] & (1 << (TASK_GAS_MASK & 7))) << 0xA) + arg0 + 0x1400;
+    return ((gTaskDoneBits[TASK_GAS_MASK >> 3] & (1 << (TASK_GAS_MASK & 7))) << 0xA) + arg0 + 0x1400;
 }

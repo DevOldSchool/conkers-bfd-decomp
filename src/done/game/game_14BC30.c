@@ -44,7 +44,7 @@ void func_1511E780(PlacedObject *arg0) {
             func_15114D24(arg0, sfx, 0x5DC0, 0xC8, 0x9C4, 0);
         }
     }
-    speed *= (f32) D_800BE9E4;
+    speed *= (f32) gFrameTicks;
     range = 70.0f;
     rate = 6.0f;
     switch (arg0->settings.w >> 16) {
@@ -121,7 +121,7 @@ void func_1511E780(PlacedObject *arg0) {
         arg0->unk_84.f += 0.01f;
         /* fallthrough */
     case 11:
-        arg0->unk_84.f += 0.04f * (f32) D_800BE9E4;
+        arg0->unk_84.f += 0.04f * (f32) gFrameTicks;
         arg0->angleZ = func_15047D60(arg0->unk_84.f) * 10.0f;
         if (arg0->unk_84.f > 12.566371f) {
             arg0->unk_84.f -= 12.566371f * ((func_150ADA20() & 4) + 1);
@@ -132,7 +132,7 @@ void func_1511E780(PlacedObject *arg0) {
         arg0->unk_84.f += 0.01f;
         /* fallthrough */
     case 13:
-        arg0->unk_84.f += 0.04f * (f32) D_800BE9E4;
+        arg0->unk_84.f += 0.04f * (f32) gFrameTicks;
         arg0->angleZ = 180.0 - func_15047D60(arg0->unk_84.f) * 10.0f;
         break;
     }
@@ -149,7 +149,7 @@ void func_1511EC50(PlacedObject *arg0) {
     if (arg0->unk_7C.w == 0) {
         arg0->unk_84.f = (f32)arg0->y;
     }
-    var_fv1 = (f32) D_800BE9E4 * 4.0f;
+    var_fv1 = (f32) gFrameTicks * 4.0f;
     if (arg0->settings.w != 0) {
         var_fv1 *= 0.25f;
     }
@@ -176,7 +176,7 @@ void func_1511ED84(PlacedObject *arg0) {
     if (arg0->unk_7C.w == 0) {
         arg0->unk_84.f = (f32)arg0->z;
     }
-    step = (f32) D_800BE9E4 * 4.0f;
+    step = (f32) gFrameTicks * 4.0f;
     direction = 1 - (arg0->objectId & 1);
     if (arg0->unk_80.w != 0) {
         if (direction & 1) {

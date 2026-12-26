@@ -30,9 +30,9 @@ void func_150D1C30(u8 *arg0) {
 
     state = (GameFF0E0Motion *)((TimedEffect *)arg0 + 1);
     if (arg0[0x6C] & 1) {
-        state->rotation[0] += state->velocity.x * D_800BE9A4;
-        state->rotation[1] += state->velocity.y * D_800BE9A4;
-        state->rotation[2] += state->velocity.z * D_800BE9A4;
+        state->rotation[0] += state->velocity.x * gFrameTimeStep;
+        state->rotation[1] += state->velocity.y * gFrameTimeStep;
+        state->rotation[2] += state->velocity.z * gFrameTimeStep;
         func_150A8050(matrix, state->rotation[0], state->rotation[1], state->rotation[2]);
         for (index = 0; index != 6; index++) {
             child = state->children[index];
@@ -85,9 +85,9 @@ void func_150D1F6C(TimedEffect *arg0, u8 *arg1, u8 arg2) {
             }
         }
     } else if (arg2 == 0x4E) {
-        ((GameFF0E0Motion *)(arg0 + 1))->velocity = D_800A5480;
+        ((GameFF0E0Motion *)(arg0 + 1))->velocity = gVectorZero;
     } else if (arg2 == 0x4F) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 void func_150D2054(TimedEffect *arg0);
@@ -102,7 +102,7 @@ void func_150D2054(TimedEffect *arg0) {
     do {
         temp_a0 = var_s1->children[var_s0];
         if (temp_a0 != 0) {
-            func_1516972C(temp_a0);
+            effect_destroy(temp_a0);
         }
         var_s0++;
     } while (var_s0 < 6);

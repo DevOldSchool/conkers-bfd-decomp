@@ -378,6 +378,7 @@ viRetraceMsg = 0x80037E00; // size:0x18
 viCounterMsg = 0x80037E18; // size:0x18
 retrace = 0x80037E30; // size:0x2
 __osEepPifRam = 0x800E0A30; // size:0x40
+osTvType = 0x80000300;
 
 // Named after labels in the debug ROM, docs/evidence/names/README.md.
 gSoundTunes = 0x800419A8; // size:0x4B0
@@ -394,3 +395,12 @@ sound_play_at_actor = 0x80010344; // type:func
 sound_stop_dynamic = 0x8000FD38; // type:func
 sequence_set_channel_mask = 0x80008988; // type:func
 gSoundHandles = 0x800425E0;
+gActors = 0x800CC2D0;
+gCameras = 0x800DBFF0;
+gViewLastIndex = 0x80082FA0;
+gFrameBufferIndex = 0x800BE9C0;
+gFrameTicks = 0x800BE9E4;
+gFrameTimeStep = 0x800BE9A4;
+gModelDescriptors = 0x800D1C90;
+gLastActivity = 0x8003C8E0;
+gLevel = 0x800BE9F0;

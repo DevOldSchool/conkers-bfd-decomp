@@ -32,7 +32,7 @@ void func_150A019C(void) {
 
     for (i = 0; i < 10; i++) {
         if (D_800D3010[i].active && D_800D3010[i].enabled == 1) {
-            D_800D3010[i].field_8 += D_800BE9E4;
+            D_800D3010[i].field_8 += gFrameTicks;
             if (D_800D3010[i].field_8 >= D_80088510[D_800D3010[i].kind]) {
                 D_800D3010[i].field_8 -= D_80088510[D_800D3010[i].kind];
                 D_800D3010[i].field_4++;

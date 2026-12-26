@@ -26,7 +26,7 @@ typedef struct GameA9260Anim {
 
 f32 func_1506AD30(void *, f32, u8);
 
-void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
+void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
     f32 time;
     s32 flags;
     u8 changed;
@@ -41,16 +41,16 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
     }
     if (arg2 != NULL) {
         if (D_800C35EA[0] == 0) {
-            if (D_800BE9A4 < 2.0f) {
-                arg1 = D_800BE9A4 * arg1;
+            if (gFrameTimeStep < 2.0f) {
+                arg1 = gFrameTimeStep * arg1;
             } else {
                 arg1 = arg1 + arg1;
             }
         } else {
-            arg1 = D_800BE9A4;
+            arg1 = gFrameTimeStep;
         }
     }
-    if (D_800BEA0C != 0) {
+    if (gFrameTimeDivisor != 0) {
         arg1 = 0.0f;
     }
     limit = arg0->end;
@@ -64,9 +64,9 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
     }
     flags = arg0->flags & 0x8000;
     if (arg2 != NULL) {
-        flags |= arg2->unkF4 & 0xE;
+        flags |= arg2->movementControl & 0xE;
         arg2->motionFlags &= 0xFFFB;
-        D_800C3E78 = arg2 - D_800CC2D0;
+        gDebugActorIndex = arg2 - gActors;
         D_800D154C = arg2;
     }
     changed = 0;
@@ -80,9 +80,9 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
         limit = arg0->end - 1.0f;
         if (limit <= time && arg0->time < limit && arg0->callback != NULL) {
             id = arg0->id;
-            if (arg2 != NULL && (arg2->unkF4 & 8)) {
+            if (arg2 != NULL && (arg2->movementControl & 8)) {
                 arg2->unk10C = 0;
-                arg2->unk_1C4 = 0;
+                arg2->events = 0;
                 arg0->speed = 0.0f;
             }
             if (D_800C35EA[0] == 0) {
@@ -98,7 +98,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
             arg2->facingAngle = arg2->moveAngle;
             arg2->targetAngle = arg2->moveAngle;
             arg0->time = arg0->start;
-            if (arg2->unkF4 & 4) {
+            if (arg2->movementControl & 4) {
                 arg2->unk21C = 0;
             }
         } else if (flags == 0 && (limit = arg0->end) <= time) {
@@ -108,23 +108,23 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
                 arg2->motionFlags |= 4;
             }
         } else if (flags != 0 && (limit = arg0->end - 1.0f) <= time) {
-            if ((arg2 != NULL && (arg2->unkF4 & 0xA)) || (arg0->flags & 0x8000)) {
+            if ((arg2 != NULL && (arg2->movementControl & 0xA)) || (arg0->flags & 0x8000)) {
                 arg0->time = limit;
             } else if (arg0->time < limit) {
                 arg0->time = limit;
-                if (arg2 != NULL && (arg2->unkF4 & 4)) {
+                if (arg2 != NULL && (arg2->movementControl & 4)) {
                     arg2->unk21C = 0;
                 }
             } else {
                 arg0->time = arg0->start;
                 if (arg2 != NULL) {
-                    arg2->unk138 = 0;
+                    arg2->specialCounter = 0;
                     arg2->motionFlags |= 2;
                 }
             }
-            if (arg2 != NULL && (arg2->unkF4 & 8)) {
+            if (arg2 != NULL && (arg2->movementControl & 8)) {
                 arg2->unk10C = 0;
-                arg2->unk_1C4 = 0;
+                arg2->events = 0;
                 arg0->speed = 0.0f;
             }
             if (arg0->time < 0.0f) {
@@ -142,7 +142,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
         }
     }
     if (arg0->countdown > 0) {
-        arg0->countdown -= arg0->step * D_800BE9E4;
+        arg0->countdown -= arg0->step * gFrameTicks;
     }
     if (arg2 != NULL) {
         if (changed) {
@@ -155,14 +155,14 @@ s32 func_150229E4(void *);
 
 void func_1507C22C(s32 arg0) {
     s32 i;
-    struct127 *entry;
+    Actor *entry;
     s32 animation;
 
     for (i = 0; i < 25; i++) {
-        entry = &D_800CC2D0[i];
+        entry = &gActors[i];
         if (entry->interaction_state == 0) continue;
-        if (entry->unk25C & 0x200) continue;
-        if ((arg0 != 0) && (entry->unk5 != 4)) continue;
+        if (entry->taskAttributes & 0x200) continue;
+        if ((arg0 != 0) && (entry->drawType != 4)) continue;
         if ((D_800C3638 != 0) && (D_800C3654[0] == 0) && (func_150229E4(entry) == 0)) continue;
         animation = (s32)entry->animation;
         if ((animation != 0) && (entry->visibleFlags != 0)) {
@@ -170,7 +170,7 @@ void func_1507C22C(s32 arg0) {
         }
     }
 }
-void func_1507C324(struct127 *arg0, struct127 *arg1) {
+void func_1507C324(Actor *arg0, Actor *arg1) {
     f32 temp_fv0;
     struct197 *animation;
     struct197 *temp_v1;

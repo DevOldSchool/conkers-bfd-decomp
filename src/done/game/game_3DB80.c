@@ -9,18 +9,18 @@
 
 /* The raw copy spans four consecutive words at sp+0x38..sp+0x47. */
 typedef struct Game3DB80Payload {
-    struct178 *object;
+    Zone *object;
     f32 field4;
     s32 field8;
     f32 fieldC;
 } Game3DB80Payload;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
-f32 func_15144598(struct178 *);
+f32 func_15144598(Zone *);
 
-s32 func_150106D0(struct178 *arg0) {
+s32 func_150106D0(Zone *arg0) {
     Game3DB80Payload payload;
     s32 temp_v0;
     TimedEffect *temp_v0_2;
@@ -34,9 +34,9 @@ s32 func_150106D0(struct178 *arg0) {
     if (temp_v0 == 0) {
         return 1;
     }
-    temp_v0_2 = func_15149130(0x12C, -1, 0x59, -1, 0, 0, 0x10, 0xFF, 0);
+    temp_v0_2 = timer_callback_object_create(0x12C, -1, 0x59, -1, 0, 0, 0x10, 0xFF, 0);
     if (temp_v0_2 != 0) {
-        func_10022EC0(temp_v0_2 + 1, &payload, sizeof(payload));
+        memcpy(temp_v0_2 + 1, &payload, sizeof(payload));
     }
     return 1;
 }

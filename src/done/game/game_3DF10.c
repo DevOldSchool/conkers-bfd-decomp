@@ -21,7 +21,7 @@ typedef struct {
     s16 half72, half74;
     u8 pad76[6];
 } Game3DF10Particle;
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 u32 osGetCount(void);
 void func_150E8854(void);
 void func_1510F800(s32);
@@ -125,12 +125,12 @@ void level_w2_lab_init(void) {
         motion.speedZ = values[3];
         owner = func_15132A4C(&particle, 3, 255, 0x18, 255, 1);
         if (owner != 0) {
-            func_10022EC0(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
+            memcpy(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
         }
         if (enabled[i] != 0) {
             effect = func_1513B5E0(&model, 0, 0x2C, 255, 1);
             if (effect != 0) {
-                func_10022EC0((u8 *)((MeshEffect *)effect + 1) + ((MeshEffect *)effect)->verticesSize, &motion, sizeof(motion));
+                memcpy((u8 *)((MeshEffect *)effect + 1) + ((MeshEffect *)effect)->verticesSize, &motion, sizeof(motion));
             }
             position[0] = (s32) positions[i].x;
             position[1] = (s32) positions[i].y;
@@ -142,9 +142,9 @@ void level_w2_lab_init(void) {
             light.timer = 300;
             light.callbackSet = 0;
             // RULE-EXCEPTION: interchangeable, effect is reused for the light result; the reference frame 0x1D0 holds one pointer home fewer than separate model and light results (a separate lightEffect local scores 596, frame 0x1D8); reusing owner or ticks also scores 0
-            effect = (void *) func_151602C0(&light, position, 12, 255, 255, 255, 255, 0, 4, 255, 1);
+            effect = (void *) light_effect_create(&light, position, 12, 255, 255, 255, 255, 0, 4, 255, 1);
             if (effect != 0) {
-                func_10022EC0((LightEffect *)effect + 1, &parent, 4);
+                memcpy((LightEffect *)effect + 1, &parent, 4);
             }
         }
     }

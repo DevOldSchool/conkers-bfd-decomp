@@ -25,7 +25,7 @@ struct Game13D350Command *func_15110544(struct Game13D350Command *, s32, s32, s3
 s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
 
-Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
+Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 level) {
     s32 left;
     f32 pitch;
     f32 yaw;
@@ -68,42 +68,42 @@ Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
     if (D_800C35EA[0] == 1 && D_800C3681 != 0) {
         return arg0;
     }
-    pitch = 360.0f - (D_800DBFF0[D_80082FA4].pitch + D_800DCDE0[D_80082FA4][1].x);
+    pitch = 360.0f - (gCameras[gViewCurrent].pitch + D_800DCDE0[gViewCurrent][1].x);
     while (pitch < -180.0f) {
         pitch += 360.0f;
     }
     while (pitch >= 180.0f) {
         pitch -= 360.0f;
     }
-    yaw = 360.0f - (D_800DBFF0[D_80082FA4].viewYaw + D_800DCDE0[D_80082FA4][1].y);
+    yaw = 360.0f - (gCameras[gViewCurrent].viewYaw + D_800DCDE0[gViewCurrent][1].y);
     while (yaw < 0.0f) {
         yaw += 360.0f;
     }
     while (yaw >= 360.0f) {
         yaw -= 360.0f;
     }
-    roll = D_800DBFF0[D_80082FA4].roll + D_800DCDE0[D_80082FA4][1].z;
+    roll = gCameras[gViewCurrent].roll + D_800DCDE0[gViewCurrent][1].z;
     while (roll < -180.0f) {
         roll += 360.0f;
     }
     while (roll >= 180.0f) {
         roll -= 360.0f;
     }
-    x = D_800DBFF0[D_80082FA4].position.x;
-    y = D_800DBFF0[D_80082FA4].position.y;
-    z = D_800DBFF0[D_80082FA4].position.z;
+    x = gCameras[gViewCurrent].position.x;
+    y = gCameras[gViewCurrent].position.y;
+    z = gCameras[gViewCurrent].position.z;
     if (D_800C3682 != 0) {
-        left = (s32)D_800BE628[D_80082FA4].left;
+        left = (s32)D_800BE628[gViewCurrent].left;
         return (Game13D350ViewWord *)func_15110544((struct Game13D350Command *)arg0,
-                                                   left, (s32)D_800BE628[D_80082FA4].top,
-                                                   (s32)(D_800BE628[D_80082FA4].right - 1.0f),
-                                                   (s32)D_800BE628[D_80082FA4].bottom, 0x16, 0x1C, 0x1B);
+                                                   left, (s32)D_800BE628[gViewCurrent].top,
+                                                   (s32)(D_800BE628[gViewCurrent].right - 1.0f),
+                                                   (s32)D_800BE628[gViewCurrent].bottom, 0x16, 0x1C, 0x1B);
     }
     visible = func_151108C4(x, y, z, pitch, yaw);
     if (visible != 0) {
         arg0 = (Game13D350ViewWord *)D_800891D8[D_800B0DF0->mode]((struct Game13D350Command *)arg0, x, y, z, pitch, yaw, roll, visible);
     }
-    arg0 = func_1501A490(arg0, D_80082FA4, 0, 0, 0, 0);
+    arg0 = func_1501A490(arg0, gViewCurrent, 0, 0, 0, 0);
     { Game13D350ViewWord *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x400; }
     return arg0;
 }
@@ -137,17 +137,17 @@ Game13D350Command *func_15110544(Game13D350Command *, s32, s32, s32, s32, s32, s
 Game13D350Command *func_151103C8(Game13D350Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
 
     arg0 = func_15110544(arg0,
-                         (s32)D_800BE628[D_80082FA4].left,
-                         (s32)D_800BE628[D_80082FA4].top,
-                         (s32)(D_800BE628[D_80082FA4].right - 1.0f),
-                         (s32)D_800BE628[D_80082FA4].bottom,
+                         (s32)D_800BE628[gViewCurrent].left,
+                         (s32)D_800BE628[gViewCurrent].top,
+                         (s32)(D_800BE628[gViewCurrent].right - 1.0f),
+                         (s32)D_800BE628[gViewCurrent].bottom,
                          D_800DBEA8[0], D_800DBEA8[1], D_800DBEA8[2]);
-    if (D_80082FA0 != 0 && D_80082FA4 == 0) {
+    if (gViewLastIndex != 0 && gViewCurrent == 0) {
         { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
         arg0 = func_1501A490(arg0, 0xFF, 0, 0, 0, 0);
         { Game13D350Command *command = arg0++; command->w0 = 0xF7000000; command->w1 = 0x10001; }
         arg0 = func_1501A6CC(arg0, 0, (D_800BE624 >> 1) - 6, D_800BE620, (D_800BE624 >> 1) + 6);
-        if (D_80082FA0 != 1) {
+        if (gViewLastIndex != 1) {
             arg0 = func_1501A6CC(arg0, (D_800BE620 >> 1) - 1, 0, (D_800BE620 >> 1) + 1, D_800BE624);
         }
     }
@@ -158,21 +158,21 @@ void *func_1501A680(void *);
 void *func_1501A6CC(void *, s32, s32, s32, s32);
 
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 0x1))
-Game13D350Command *func_15110544(Game13D350Command *arg0, s32 arg1, s32 arg2, s32 arg3,
-                                 s32 arg4, s32 arg5, s32 arg6, u8 arg7) {
+Game13D350Command *func_15110544(Game13D350Command *arg0, s32 ulx, s32 uly, s32 lrx,
+                                 s32 lry, s32 arg5, s32 arg6, u8 arg7) {
     { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     { Game13D350Command *command = arg0++; command->w0 = 0xEF302C0F; command->w1 = 4; }
     arg0 = func_1501A680(arg0);
     { Game13D350Command *command = arg0++; command->w0 = 0xF7000000; command->w1 = (GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1) << 16) | GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1); }
-    return func_1501A6CC(arg0, arg1, arg2, arg3, arg4);
+    return func_1501A6CC(arg0, ulx, uly, lrx, lry);
 }
 
 s32 func_15110600(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *temp_v0;
 
-    if ((D_800BE9F0 == 0x1B) || (D_800BE9F0 == 0x1E) ||
-        ((D_800BE9F0 == 0x31) &&
-         (D_800DBFF0->unk3D4->currentAction == 3))) {
+    if ((gLevel == LEVEL_W2_LIFTTUNNEL) || (gLevel == LEVEL_W2_FLAMETUNNEL) ||
+        ((gLevel == LEVEL_W1_ROCK_SOLID) &&
+         (gCameras->actorExtension->currentAction == 3))) {
         temp_v0 = D_800DBEA8;
         arg0 = (s32)func_15110544((void *)arg0, 2, 0, D_800BE620 - 2,
                                    D_800BE624, temp_v0[0], temp_v0[1], temp_v0[2]);
@@ -185,7 +185,7 @@ void *func_1501A680(void *);                        /* extern */
 void *func_1501A6CC(void *, s32, s32, s32, s32);    /* extern */
 
 Game13D350Command *func_151106A8(Game13D350Command *arg0) {
-    if (D_80082FA4 == 0) {
+    if (gViewCurrent == 0) {
         { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; }
         { Game13D350Command *command = arg0++; command->w0 = 0xEF302C0F; command->w1 = 4; }
         { Game13D350Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFE793C; }
@@ -195,12 +195,12 @@ Game13D350Command *func_151106A8(Game13D350Command *arg0) {
         { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(D_800BE620 - 2, 14, 10) | _SHIFTL(D_800BE624, 2, 10); command->w1 = _SHIFTL(2, 14, 10) | _SHIFTL(0, 2, 10); }
         { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; }
         arg0 = func_1501A680(arg0);
-        if (D_80082FA0 != 0) {
+        if (gViewLastIndex != 0) {
             { Game13D350Command *command = arg0++; command->w0 = _SHIFTL(0xE7, 24, 8); command->w1 = 0; }
             arg0 = func_1501A490(arg0, 0xFF, 0, 0, 0, 0);
             { Game13D350Command *command = arg0++; command->w0 = 0xF7000000; command->w1 = 0x10001; }
             arg0 = func_1501A6CC(arg0, 0, (D_800BE624 >> 1) - 6, D_800BE620, (D_800BE624 >> 1) + 6);
-            if (D_80082FA0 != 1) {
+            if (gViewLastIndex != 1) {
                 arg0 = func_1501A6CC(arg0, (D_800BE620 >> 1) - 1, 0, (D_800BE620 >> 1) + 1, D_800BE624);
             }
             if (D_800BEAC2 != 0) {
@@ -215,25 +215,25 @@ s32 func_150A29C8(u32, u32);
 s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 result;
 
-    switch (D_800BE9F0) {
-    case 0x6:
-    case 0x3B:
+    switch (gLevel) {
+    case LEVEL_THE_WINDMILL:
+    case LEVEL_W1_WINDMILL_EXPLODED:
         result = arg1 * 40.0f / 1800.0f + 200.0f;
         break;
-    case 0x14:
+    case LEVEL_W1_DINO_ARENA:
         result = arg1 * 22.0f / 1800.0f + 113.0f;
         break;
-    case 0xC:
+    case LEVEL_W1_BARN_OUTSIDE:
         result = arg1 * 90.0f / 1800.0f + 150.0f;
         break;
-    case 0x0:
+    case LEVEL_W1_BULL_PADDOCK:
         if (arg1 < 1600.0f && arg3 > 26.0f) {
             result = 0;
         } else {
             result = arg1 * 51.0f / 1800.0f + 134.0f;
         }
         break;
-    case 0x7:
+    case LEVEL_W1_DOG_FISH:
         if (arg2 < -1100.0f) {
             result = 0x140;
         } else if (arg3 > 20.0f) {
@@ -242,17 +242,17 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
             result = arg1 * 54.0f / 1800.0f + 167.0f;
         }
         break;
-    case 0x41:
+    case LEVEL_W3_HORROR_INTRO:
         result = 0x89;
         break;
-    case 0x3C:
+    case LEVEL_W3_HAUNTED_HOUSE:
         if (arg2 < -1650.0f || (arg0 > 3495.0f && arg0 < 4578.0f && arg2 < 2960.0f)) {
             result = 0x140;
         } else {
             result = 0;
         }
         break;
-    case 0xB: {
+    case LEVEL_W1_COG_LAND: {
         s32 flag = 0;
 
         if (func_150A29C8(0, 0x18) == 1) {
@@ -279,7 +279,7 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         }
     }
         break;
-    case 0x13:
+    case LEVEL_W2_HARBOUR:
         if (D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1)) {
             result = 0x140;
         } else if (arg1 < 1900.0f) {
@@ -288,19 +288,19 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
             result = 0x140;
         }
         break;
-    case 0x1C:
+    case LEVEL_W2_CANYON:
         result = arg1 * 34.0f / 1800.0f + 130.0f;
         break;
-    case 0xE:
+    case LEVEL_W2_TANK_FACTORY:
         result = 0xA5;
         break;
-    case 0x39:
+    case LEVEL_W5_BANK_ENTRANCE:
         result = 0x54;
         break;
-    case 0x2D:
+    case LEVEL_WMP_MAIN_WAR:
         result = arg1 * 53.0f / 1800.0f + 139.0f;
         break;
-    case 0x30:
+    case LEVEL_WMP_BEACH_WAR:
         result = arg1 * 53.0f / 1800.0f + 139.0f;
         break;
     default:
@@ -525,23 +525,23 @@ Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, 
     return arg0;
 }
 
-void func_10004074(s32);
+void memory_free(s32);
 void func_1510D694(s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
 
-void func_1511172C(s32 arg0) {
+void func_1511172C(s32 selection) {
     s32 i;
 
-    if (arg0 == 1) {
+    if (selection == 1) {
         D_800B0DF0->mode = 1;
         if (D_800DBE80 != 0) {
-            func_10004074((s32) D_800DBE80);
+            memory_free((s32) D_800DBE80);
         }
         func_15111858();
         return;
     }
-    if ((arg0 != D_800B0DF0->selection) && (D_800B0DF0->mode == 4)) {
+    if ((selection != D_800B0DF0->selection) && (D_800B0DF0->mode == 4)) {
         i = 0;
         if (D_80038080 != 0) {
             do {
@@ -549,13 +549,13 @@ void func_1511172C(s32 arg0) {
                 i++;
             } while (i != 0x168);
         }
-        func_10004074((s32) D_800DBE80);
-        D_800B0DF0->selection = (u8) arg0;
+        memory_free((s32) D_800DBE80);
+        D_800B0DF0->selection = (u8) selection;
         func_1502B7F0(&D_800DBE80, 2, 0xD, D_800B0DF0->selection);
     }
 }
-/* Call context: func_10003C40: unique active project prototype */
-void * func_10003C40(s32, s32, s32, s32);
+/* Call context: memory_alloc: unique active project prototype */
+void * memory_alloc(s32, s32, s32, s32);
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 f32 sqrtf(f32);
@@ -565,7 +565,7 @@ void func_15111858(void) {
     s32 var_s1;
     struct { u16 x, y, z; u8 kind, alpha; } *var_s0;
 
-    D_800DBE80 = func_10003C40(0xFA00, 1, 0, 0);
+    D_800DBE80 = memory_alloc(0xFA00, 1, 0, 0);
     var_s0 = D_800DBE80;
     for (var_s1 = 0; var_s1 < 8000; var_s1++) {
         f32 temp_fs0;
@@ -596,8 +596,8 @@ void func_15111858(void) {
     }
 }
 typedef struct Game13D350Panel {
-    u16 unk_0;
-    u16 unk_2;
+    u16 width;
+    u16 height;
     s16 unk_4;
     s16 unk_6;
     s16 unk_8;
@@ -653,7 +653,7 @@ Game13D350ViewDraw D_800891D8[] = {
 };
 
 Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
-                                 f32 arg6, s32 arg7) {
+                                 f32 arg6, s32 limit) {
     s32 i;
     s32 end;
     s32 start;
@@ -678,22 +678,22 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     u8 spF4[2] = { 0, 1 };
 
     { Game13D350Command *command = arg0++; command->w0 = 0xD7000002; command->w1 = -1; }
-    arg0 = func_1501A490(arg0, D_80082FA4, 0, 0, 0, 0);
+    arg0 = func_1501A490(arg0, gViewCurrent, 0, 0, 0, 0);
     arg0 = func_1501A680(arg0);
-    if (D_80082FA0 != 1) {
+    if (gViewLastIndex != 1) {
         fov = 80.0f;
     } else {
         fov = 95.0f;
     }
-    if (D_800BE9F0 == 0x41) {
+    if (gLevel == LEVEL_W3_HORROR_INTRO) {
         arg5 -= 119.0f;
         if (arg5 < 0.0f) {
             arg5 += 360.0f;
         }
-    } else if (D_800BE9F0 == 0x3C ||
-               (D_800BE9F0 == 0x13 && D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1))) {
-        arg0 = func_15110544(arg0, (s32)D_800BE628[D_80082FA4].left, (s32)D_800BE628[D_80082FA4].top, (s32)(D_800BE628[D_80082FA4].right - 1.0f),
-                             (s32)D_800BE628[D_80082FA4].bottom, 0, 0, 0);
+    } else if (gLevel == LEVEL_W3_HAUNTED_HOUSE ||
+               (gLevel == LEVEL_W2_HARBOUR && D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1))) {
+        arg0 = func_15110544(arg0, (s32)D_800BE628[gViewCurrent].left, (s32)D_800BE628[gViewCurrent].top, (s32)(D_800BE628[gViewCurrent].right - 1.0f),
+                             (s32)D_800BE628[gViewCurrent].bottom, 0, 0, 0);
     }
     color[0] = D_800B0DF0->color[0];
     color[1] = D_800B0DF0->color[1];
@@ -713,21 +713,21 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     { Game13D350Command *command = arg0++; command->w0 = 0xF2000000; command->w1 = 0x010F407C; }
     { Game13D350Command *command = arg0++; command->w0 = 0xF5000100; command->w1 = 0x06000000; }
     func_151102CC(sp184, arg4, arg5, arg6);
-    func_150A7A48(sp184, D_800BE628[D_80082FA4].matrix, sp144);
-    func_150A7790(sp144, (s32)(D_800DBEB0 + ((D_80082FA4 * 2 + D_800BE9C0) << 6)));
-    { Game13D350Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DBEB0 + ((D_80082FA4 * 2 + D_800BE9C0) << 6)); }
-    { Game13D350Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&D_80089470; }
-    { Game13D350Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[D_80082FA4].normalization; }
+    func_150A7A48(sp184, D_800BE628[gViewCurrent].matrix, sp144);
+    func_150A7790(sp144, (s32)(D_800DBEB0 + ((gViewCurrent * 2 + gFrameBufferIndex) << 6)));
+    { Game13D350Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DBEB0 + ((gViewCurrent * 2 + gFrameBufferIndex) << 6)); }
+    { Game13D350Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
+    { Game13D350Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[gViewCurrent].normalization; }
     textures = D_800891BC[D_800B0DF0->selection];
     vertexCount = 0;
     vertexBase = 0;
-    vertices = D_800DBE88[D_80082FA4][D_800BE9C0];
+    vertices = D_800DBE88[gViewCurrent][gFrameBufferIndex];
     lastTile = -1;
-    if (arg7 < 0) {
-        arg7 = 0;
+    if (limit < 0) {
+        limit = 0;
     }
-    end = (D_800BE9F0 == 0xC) ? 6 : 5;
-    start = (D_800BE9F0 != 0x19) ? 0 : 4;
+    end = (gLevel == LEVEL_W1_BARN_OUTSIDE) ? 6 : 5;
+    start = (gLevel != LEVEL_W1_VOLCANO_INSIDE) ? 0 : 4;
     for (i = start; i < end; i++) {
         switch (i) {
             case 0:
@@ -756,7 +756,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
                 }
                 break;
             case 5:
-                if (90.0f + fov < arg4 || arg4 < 90.0f - fov || arg7 < 300) {
+                if (90.0f + fov < arg4 || arg4 < 90.0f - fov || limit < 300) {
                     continue;
                 }
                 break;
@@ -770,8 +770,8 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
             kind = 0x7A;
         }
         slot = (i == 5) ? 0 : i;
-        arg0 = func_15110CFC(arg0, &vertices, textures[slot], 0, 2, panel->unk_0, panel->unk_2, 0x3C, 0x1E,
-                             panel->unk_4, panel->unk_6, panel->unk_8, kind, sp184, arg7, &vertexCount,
+        arg0 = func_15110CFC(arg0, &vertices, textures[slot], 0, 2, panel->width, panel->height, 0x3C, 0x1E,
+                             panel->unk_4, panel->unk_6, panel->unk_8, kind, sp184, limit, &vertexCount,
                              &vertexBase, slots, &lastTile, sp104, sp100, spFC, spF8, spF4, slot);
     }
     if (vertexCount != 0) {

@@ -53,7 +53,7 @@ typedef struct Game3F670Packet {
     u8 pad76[2];
 } Game3F670Packet;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 /* Read only here: the point whose x and z are looked up below; its y is not read. */
@@ -112,9 +112,9 @@ void func_150121C0(LightEffect *arg0) {
     packet.fadeRate = 0xFF;
     temp_v0 = func_15132A4C(&packet, 0, 0, 4, 0xFFU, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((u8 *)(temp_v0 + 1), &sp34, 4U);
+        memcpy((u8 *)(temp_v0 + 1), &sp34, 4U);
         for (var_s0 = 0; var_s0 < 2; var_s0++, var_s0 = (u8)var_s0) {
-            func_10022EC0(temp_v0->matrices[var_s0], &D_80089470, sizeof(Mtx));
+            memcpy(temp_v0->matrices[var_s0], &gMatrixIdentity, sizeof(Mtx));
         }
     }
 }

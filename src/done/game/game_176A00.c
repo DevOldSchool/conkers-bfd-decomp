@@ -74,7 +74,7 @@ typedef struct Game176A00Motion {
     f32 field4C;
 } Game176A00Motion;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
@@ -160,7 +160,7 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     result = func_1513D524(&packet, arg0->kindArg, 0xE, arg0->layerArg, arg1, flip | 2,
                            arg0->size + 0x50, arg4, group);
     if (result != NULL) {
-        func_10022EC0((u8 *)(result + 1), &motion, 0x50);
+        memcpy((u8 *)(result + 1), &motion, 0x50);
     }
     return result;
 }
@@ -172,13 +172,13 @@ s32 func_15149838(BeamEffect *arg0) {
     s32 minimumC;
 
     motion = (Game176A00Motion *)(arg0 + 1);
-    motion->timerA -= D_800BE9E4;
+    motion->timerA -= gFrameTicks;
     if (motion->timerA < 0) {
         motion->timerA = func_150ADA20() % (u32)motion->rangeA;
         motion->targetA = func_150ADA68() * (motion->maxA - motion->minA) + motion->minA;
     }
     arg0->width += (motion->targetA - arg0->width) * motion->factorA;
-    motion->timerB -= D_800BE9E4;
+    motion->timerB -= gFrameTicks;
     if (motion->timerB < 0) {
         motion->timerB = func_150ADA20() % (u32)motion->rangeB;
         if (func_150ADA20() & 3) {
@@ -188,7 +188,7 @@ s32 func_15149838(BeamEffect *arg0) {
         }
     }
     arg0->height += (motion->targetB - arg0->height) * motion->factorB;
-    motion->timerC -= D_800BE9E4;
+    motion->timerC -= gFrameTicks;
     if (motion->timerC < 0) {
         motion->timerC = func_150ADA20() % (u32)motion->rangeC;
         random = func_150ADA20();
@@ -255,8 +255,8 @@ s32 func_15149C58(BeamEffect *arg0) {
     height = arg0->height;
     arg0->width = (f32) (width - (width * temp_fv1));
     arg0->height = (f32) (height - (height * temp_fv1));
-    arg0->unk_4C.y += arg0->unk_4C.x * D_800BE9A4;
-    arg0->position.y += arg0->unk_4C.y * D_800BE9A4;
+    arg0->unk_4C.y += arg0->unk_4C.x * gFrameTimeStep;
+    arg0->position.y += arg0->unk_4C.y * gFrameTimeStep;
     if (((Game176A00Motion *)(arg0 + 1))->field4C < arg0->position.y) {
         return 0;
     }
@@ -265,7 +265,7 @@ s32 func_15149C58(BeamEffect *arg0) {
     }
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 typedef struct Game176A00QuadVertex {
@@ -294,8 +294,8 @@ void *func_15149D18(Game176A00QuadOwner *arg0, s16 arg1) {
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->templateData, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
         }
     } else {
         return 0;

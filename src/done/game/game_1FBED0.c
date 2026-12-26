@@ -23,10 +23,10 @@ s32 func_151CEA20(void *arg0) {
     {
         f32 previous = motion->velocity;
 
-        motion->velocity += motion->acceleration * D_800BE9A4;
-        motion->position += (previous + 0.5f * motion->acceleration * D_800BE9A4) * D_800BE9A4;
+        motion->velocity += motion->acceleration * gFrameTimeStep;
+        motion->position += (previous + 0.5f * motion->acceleration * gFrameTimeStep) * gFrameTimeStep;
     }
-    motion->fade += motion->fadeRate * D_800BE9A4;
+    motion->fade += motion->fadeRate * gFrameTimeStep;
     if (motion->fade > 1.0f) {
         motion->fade = 1.0f;
     }
@@ -59,9 +59,9 @@ typedef struct Game1FBED0Spawn {
 
 f32 func_150ADA68(void);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
-void *func_151CEAAC(struct127 *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void *func_151CEAAC(Actor *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     f32 random;
     struct {
         Game1FBED0Link link;
@@ -103,7 +103,7 @@ void *func_151CEAAC(struct127 *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     result = func_15147A80(locals.spawn.position, (void *)0x28, 0x28,
                            0, 0xF, 0xF, 0, 0, 0, arg3, group);
     if (result != 0) {
-        func_10022EC0(result->data, &locals.link, 0x28);
+        memcpy(result->data, &locals.link, 0x28);
     }
     return result;
 }

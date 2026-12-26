@@ -115,10 +115,10 @@ void func_1518B6B0(f32 arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
             yaw = func_150ADA20() & 0xFF;
             pitch = -0x10 - (func_150ADA20() & 0x1F);
             speed = (func_150ADA68() * 10.0f) + 5.0f;
-            sinYaw = func_151423D8(yaw - 0x40);
-            cosYaw = func_151423D8(yaw);
-            sinPitch = func_151423D8(pitch - 0x40);
-            cosPitch = func_151423D8(pitch);
+            sinYaw = effect_cos_byte(yaw - 0x40);
+            cosYaw = effect_cos_byte(yaw);
+            sinPitch = effect_cos_byte(pitch - 0x40);
+            cosPitch = effect_cos_byte(pitch);
             spread = func_150ADA68() * 20.0f;
             particle.field28 = (spread * sinYaw) + arg0;
             particle.field2C = arg1;

@@ -20,7 +20,7 @@ f32 func_150F34A0(s32 arg0, f32 arg1) {
 }
 
 void func_150585F0(u8 *, f32);
-void func_15059140(struct127 *);
+void func_15059140(Actor *);
 /* Raw callee overwrites a2 at 15059628 before reading it. */
 void func_1505959C(void *, s32);
 u8 func_150599C8(u8 *, u8, u16);
@@ -37,10 +37,10 @@ void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
-void func_150F34F4(struct127 *owner) {
+void func_150F34F4(Actor *owner) {
     u16 angle;
     f32 magnitude;
-    struct127 *rider;
+    Actor *rider;
     s32 index;
     f32 pitch;
     f32 speed;
@@ -57,17 +57,17 @@ void func_150F34F4(struct127 *owner) {
 
     floor = 0.0f;
     owner->unkAB = 1;
-    owner->unk80 = 1;
+    owner->counter2 = 1;
     owner->unk222 = 0;
-    D_800CC288 = D_800BE710[0];
+    D_800CC288 = gControllerPressed[0];
     D_800CC284 = D_800BE728[0];
-    if ((D_80082FA0 >= D_800C3E78) && (D_800DDE3C[D_800C3E78] != 0) && (D_800DDDC8[D_800C3E78] > 0.75f) && (D_800E0B94 != 2)) {
+    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (D_800DDDC8[gDebugActorIndex] > 0.75f) && (D_800E0B94 != 2)) {
         D_800CC284->stick_x = 0;
         D_800CC284->stick_y = 0;
         D_800CC284->button = 0;
         D_800CC288 = 0;
     }
-    owner->unkF8 |= 0x40;
+    owner->noShoveFlags |= 0x40;
     owner->fallStartY = owner->y_position;
     if (owner->unk103 != 0) {
         owner->unk103--;
@@ -80,13 +80,13 @@ void func_150F34F4(struct127 *owner) {
             s32 slot;
 
             slot = owner->carriedActor - 100;
-            rider = &D_800CC2D0[slot];
+            rider = &gActors[slot];
             rider->carrierActor = 0;
             rider->xz_velocity = owner->xz_velocity;
             rider->scriptKey = 0x21;
             rider->scriptCommand = 0;
             rider->stunned = 0;
-            rider->unkF8 &= ~0x400;
+            rider->noShoveFlags &= ~0x400;
             owner->carriedActor = 0;
         }
     } else if (owner->unk102 == 0) {
@@ -101,7 +101,7 @@ void func_150F34F4(struct127 *owner) {
         if (magnitude > 1.0f) {
             owner->targetAngle = angle;
         }
-        owner->unk44 = magnitude * 0.35f;
+        owner->stickSpeed = magnitude * 0.35f;
         owner->scriptKey = 7;
         owner->scriptCommand = 0;
         if ((D_800CC288 & 0xC000) || (owner->heightAboveGround > 100.0f)) {
@@ -113,7 +113,7 @@ void func_150F34F4(struct127 *owner) {
             if (owner->heightAboveGround > 30.0f) {
                 D_800D1580 = 0xFF010074;
                 func_1506E8D8();
-                func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
+                func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                 owner->carriedActor = D_800CC26D;
                 owner->unk102 = 1;
             }
@@ -140,8 +140,8 @@ void func_150F34F4(struct127 *owner) {
         } else {
             best = 1000.0f;
             for (i = 0; i < 25; i++) {
-                if ((D_800CC2D0[i].interaction_state != 0) && (D_800CC2D0[i].health != 0) && (D_800CC2D0[i].heightAboveGround == 0.0f) && (D_800CC2D0[i].scriptKey != 0x21) && ((D_800CC2D0[i].id == 0x9C) || (D_800CC2D0[i].id == 0x9D))) {
-                    dist = func_1505A6F8(D_800D154C, &D_800CC2D0[i]);
+                if ((gActors[i].interaction_state != 0) && (gActors[i].health != 0) && (gActors[i].heightAboveGround == 0.0f) && (gActors[i].scriptKey != 0x21) && ((gActors[i].id == 0x9C) || (gActors[i].id == 0x9D))) {
+                    dist = func_1505A6F8(D_800D154C, &gActors[i]);
                     if (dist < best) {
                         owner->unk222 = i;
                         best = dist;
@@ -250,28 +250,28 @@ void func_150F34F4(struct127 *owner) {
         }
         if (!(D_800CC284->button & 0x10)) {
             if ((D_800CC26D != 0) && (owner->carriedActor == 0)) {
-                if (D_800CC2D0[D_800CC26D - 100].heightAboveGround == 0.0f) {
-                    owner->y_position = D_800CC2D0[D_800CC26D - 100].y_position + 70.0f;
+                if (gActors[D_800CC26D - 100].heightAboveGround == 0.0f) {
+                    owner->y_position = gActors[D_800CC26D - 100].y_position + 70.0f;
                     owner->y_velocity = 20.0f;
-                    func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
+                    func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                     owner->carriedActor = D_800CC26D;
                     D_800D1580 = 0xFF010074;
                     func_1506E8D8();
                 }
             }
             if (owner->carriedActor != 0) {
-                if (owner->unk25C & 2) {
+                if (owner->taskAttributes & 2) {
                     s32 slot;
 
-                    owner->unk25C &= ~2;
+                    owner->taskAttributes &= ~2;
                     slot = owner->carriedActor - 100;
-                    rider = &D_800CC2D0[slot];
+                    rider = &gActors[slot];
                     rider->carrierActor = 0;
                     rider->xz_velocity = owner->xz_velocity;
                     rider->scriptKey = 0x21;
                     rider->scriptCommand = 0;
                     rider->stunned = 0;
-                    rider->unkF8 &= ~0x400;
+                    rider->noShoveFlags &= ~0x400;
                     owner->carriedActor = 0;
                     owner->y_velocity = 0.0f;
                     D_800D1580 = 0x76;
@@ -279,7 +279,7 @@ void func_150F34F4(struct127 *owner) {
                 }
             } else if ((D_800CC288 & 0x2000) && (owner->unk103 == 0)) {
                 count = 0;
-                if (D_800BE9F0 == LEVEL_W3_HAUNTED_HOUSE) {
+                if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
                     for (index = 0; index < 24; index++) {
                         if ((D_800CC5FC[index].interaction_state != 0) && (D_800CC5FC[index].id == 0x25)) {
                             count++;
@@ -327,7 +327,7 @@ void func_150F34F4(struct127 *owner) {
             owner->y_velocity = owner->pitch * -0.35f;
         }
         if (owner->unk86 != 0) {
-            owner->unk83 = 0;
+            owner->counter5 = 0;
             if ((fabsf(pitch) > 8.0f) || (owner->target_speed > 7.0f)) {
                 animSpeed = 1.0f;
             } else {

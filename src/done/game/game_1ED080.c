@@ -13,6 +13,6 @@ void func_151BFBD0(void *arg0) {
 
 void func_151BFBFC(void *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x57) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }

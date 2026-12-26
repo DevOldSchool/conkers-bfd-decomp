@@ -45,7 +45,7 @@ s8 func_150C5E0C(QuadEffect *arg0) {
         var_a2 = 0;
     }
     timer->unk4 = 0;
-    timer->unk14 = timer->unk14 - D_800BE9E4;
+    timer->unk14 = timer->unk14 - gFrameTicks;
     if (timer->unk14 < 0) {
         timer->unk14 = timer->unk16 + (func_150ADA20() % (u32) (timer->unk18 + 1));
         timer->unk10 = timer->unk8 + (timer->unkC * func_150ADA68());
@@ -74,11 +74,11 @@ typedef struct GameF3270Payload {
     BloodDripEffect *unk_04;  // from func_150C5F94
 } GameF3270Payload;
 
-s32 func_150C5F94(struct127 *, ActorStateEffect *);
+s32 func_150C5F94(Actor *, ActorStateEffect *);
 
 void func_150C5F40(ActorStateEffect *arg0) {
     GameF3270Payload *payload;
-    struct127 *actor;
+    Actor *actor;
 
     payload = (GameF3270Payload *)(arg0 + 1);
     actor = arg0->actor;
@@ -91,7 +91,7 @@ void func_150C5F40(ActorStateEffect *arg0) {
     }
 }
 s32 func_15045800(f32 *, u16, f32, void *);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct GameF3270SpawnPacket {
     s32 field_0;
@@ -120,7 +120,7 @@ typedef struct GameF3270RayPacket {
     f32 result;
 } GameF3270RayPacket;
 
-s32 func_150C5F94(struct127 *owner, ActorStateEffect *arg1) {
+s32 func_150C5F94(Actor *owner, ActorStateEffect *arg1) {
     GameF3270SpawnPacket packet;
     GameF3270RayPacket ray;
     void *spawned;
@@ -157,7 +157,7 @@ s32 func_150C5F94(struct127 *owner, ActorStateEffect *arg1) {
     packet.field_2D = 2;
     spawned = func_1513418C(&packet, 0xC, 0xFF, 0);
     if (spawned != 0) {
-        func_10022EC0((BloodDripEffect *)spawned + 1, &ray, 0xC);
+        memcpy((BloodDripEffect *)spawned + 1, &ray, 0xC);
     }
     return (s32)spawned;
 }
@@ -246,7 +246,7 @@ void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
-    if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
+    if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }
 s32 func_150C63EC(BloodDripEffect *arg0) {
     s32 var_v1;
@@ -313,7 +313,7 @@ u8 func_151D8E20(void);
 s32 func_150C6460(ActorStateEffect *effect) {
     void *result;
     Vec3f position;
-    struct127 *actor;
+    Actor *actor;
 
     result = 0;
     actor = effect->actor;
@@ -377,7 +377,7 @@ s32 func_150C6460(ActorStateEffect *effect) {
                                  0x20, effect->unk_0C, effect->link.group);
         result = particle;
         if (particle != 0) {
-            func_10022EC0(particle + 1, &state, 0x20);
+            memcpy(particle + 1, &state, 0x20);
         }
     }
     }

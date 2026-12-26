@@ -15,11 +15,11 @@ void level_w2_harbour_init(void) {
     Col *c = (Col *)&D_800D9950;
 
     c->unk[0] = c->unk[1] = c->unk[2] = 0;
-    ((PlacedObject *)func_151149AC(0xF6))->unk_7C.f = 2.0f;
+    ((PlacedObject *)placed_object_find_by_id(0xF6))->unk_7C.f = 2.0f;
     D_80088980 = 0;
 }
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game3D9A0Packet {
     void *owner;
@@ -30,20 +30,20 @@ typedef struct Game3D9A0Packet {
     s16 z;
 } Game3D9A0Packet;
 
-void func_15010538(struct127 *arg0) {
+void func_15010538(Actor *arg0) {
     func_15161E24(arg0, 2, 2, 0x12C, 0x1E, 0x64, 0xC8, 0xFF, 0xFF, 1);
     {
         Game3D9A0Packet packet;
         TimedEffect *object;
 
         packet.owner = arg0;
-        packet.type = ((struct127 *)packet.owner)->unique_id;
+        packet.type = ((Actor *)packet.owner)->unique_id;
         packet.x = 0;
         packet.y = 0;
         packet.z = 0;
-        object = func_15149130(0x12C, -1, 0x50, -1, 0, 0x3D, 0xC, 0xFF, 1);
+        object = timer_callback_object_create(0x12C, -1, 0x50, -1, 0, 0x3D, 0xC, 0xFF, 1);
         if (object != 0) {
-            func_10022EC0(object + 1, &packet, sizeof(packet));
+            memcpy(object + 1, &packet, sizeof(packet));
         }
     }
 }

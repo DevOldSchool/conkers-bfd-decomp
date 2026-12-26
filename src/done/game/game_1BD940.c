@@ -18,7 +18,7 @@ void func_151904BC(CharacterFireEffect *owner) {
     Game1BC650CreatePacket *sp18 = &owner->packet;
 
     if (sp18->child != 0) {
-        func_1516972C(sp18->child);
+        effect_destroy(sp18->child);
     }
     sound_stop_dynamic(&func_1518E298, owner, (s32)owner->list.actor);
     func_151D2B4C(sp18->record.model);
@@ -26,7 +26,7 @@ void func_151904BC(CharacterFireEffect *owner) {
 /* Call context: func_1516944C: unique active project prototype */
 void func_1516944C(s32, s8 *, u8);
 
-void func_15190518(struct127 *arg0) {
+void func_15190518(Actor *arg0) {
     struct {
         void *object;
         u8 kind;

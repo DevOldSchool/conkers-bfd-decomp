@@ -16,7 +16,7 @@ const u8 D_800A5FE0[15] = { 222, 162, 42, 56, 136, 204, 151, 193, 42, 189, 36, 9
 
 f32 func_15144A74(Vec3f *, Vec3f *);                  /* extern */
 s32 func_15144E80(void *, void *, void *, void *);  /* extern */
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);      /* extern */
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);      /* extern */
 
 typedef struct Game17CAF0Plane {
     u8 flags;               // 1: the normal has its length, 2: the tangents are made, 4: they have length 1
@@ -48,7 +48,7 @@ s32 func_1514F6E8(void *arg0) {
     var_v0 = ((Game17CAF0Plane *)arg0)->flags;
     temp_a0 = &((Game17CAF0Plane *)arg0)->normal.x;
     if (!(var_v0 & 1)) {
-        if (func_15145128(temp_a0, temp_a0, 0, 0) == 0) {
+        if (vector_normalize(temp_a0, temp_a0, 0, 0) == 0) {
             return 0;
         }
         ((Game17CAF0Plane *)arg0)->flags |= 1;
@@ -67,11 +67,11 @@ s32 func_1514F6E8(void *arg0) {
     }
     temp_a0_2 = &((Game17CAF0Plane *)arg0)->tangent0.x;
     if (!(var_v0 & 4)) {
-        if (func_15145128(temp_a0_2, temp_a0_2, 0, 0) == 0) {
+        if (vector_normalize(temp_a0_2, temp_a0_2, 0, 0) == 0) {
             return 0;
         }
         temp_a0_3 = &((Game17CAF0Plane *)arg0)->tangent1.x;
-        if (func_15145128(temp_a0_3, temp_a0_3, 0, 0) == 0) {
+        if (vector_normalize(temp_a0_3, temp_a0_3, 0, 0) == 0) {
             return 0;
         }
         ((Game17CAF0Plane *)arg0)->flags |= 4;
@@ -84,7 +84,7 @@ void func_1514F808(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) {
     f32 second;
     f32 first;
 
-    func_15143874((s16)(func_150ADA20() & 0xFF), arg0->spread * func_150ADA68(), &first, &second);
+    math_polar_to_xy((s16)(func_150ADA20() & 0xFF), arg0->spread * func_150ADA68(), &first, &second);
     arg2[0] = ((arg0->tangent0.x * first + arg0->tangent1.x * second) + arg0->normal.x) * arg1;
     arg2[1] = ((arg0->tangent0.y * first + arg0->tangent1.y * second) + arg0->normal.y) * arg1;
     arg2[2] = ((arg0->tangent0.z * first + arg0->tangent1.z * second) + arg0->normal.z) * arg1;
@@ -107,7 +107,7 @@ void func_1514F8F8(ParticleSpreadConfig *config, Vec3f *base,
     count = (func_150ADA20() % ((u32)config->streamCountRange + 1)) + config->streamCountBase;
     while (count != 0) {
         speed = func_150ADA68() * config->speedRange + config->speedBase;
-        func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * spread, &cone.first, &cone.second);
+        math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * spread, &cone.first, &cone.second);
         velocity.x = (axis0->x * cone.first + axis1->x * cone.second + base->x) * speed;
         velocity.y = (axis0->y * cone.first + axis1->y * cone.second + base->y) * speed;
         velocity.z = (axis0->z * cone.first + axis1->z * cone.second + base->z) * speed;
@@ -148,9 +148,9 @@ void func_1514FBFC(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
     } locals;
 
     if (func_15144E80(arg0->triangle.values, &locals.first, &locals.second, &locals.third)) {
-        func_15145128(&locals.first.x, &locals.first.x, &locals.out_58, &locals.out_54);
-        func_15145128(&locals.second.x, &locals.second.x, &locals.out_44, &locals.out_40);
-        func_15145128(&locals.third.x, &locals.third.x, &locals.out_30, &locals.out_2C);
+        vector_normalize(&locals.first.x, &locals.first.x, &locals.out_58, &locals.out_54);
+        vector_normalize(&locals.second.x, &locals.second.x, &locals.out_44, &locals.out_40);
+        vector_normalize(&locals.third.x, &locals.third.x, &locals.out_30, &locals.out_2C);
         if (func_15144A74(&locals.third, &arg0->axis) < 0.0f) {
             locals.third.x = -locals.third.x;
             locals.third.y = -locals.third.y;
@@ -280,7 +280,7 @@ void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3
     }
 }
 
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg3, s32 group) {
     s32 count;
@@ -289,7 +289,7 @@ void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg
     count = (func_150ADA20() % (u32)(config->countRange + 1)) + config->countBase;
     if (count != 0) {
         do {
-            func_15143794(
+            math_spherical_to_vector(
                 (s16)(arg0[0] + (func_150ADA20() % (u32)(arg0[1] + 1))),
                 (s16)(arg0[2] + (func_150ADA20() % (u32)(arg0[3] + 1))),
                 func_150ADA68() * config->directionRange + config->directionBase,
@@ -307,7 +307,7 @@ void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg
     }
 }
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game150400Config {
     s32 countBase, countRange;
@@ -398,12 +398,12 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
             particle.angles[0] = func_150ADA68() * 360.0f;
             particle.angles[1] = func_150ADA68() * 360.0f;
             particle.angles[2] = func_150ADA68() * 360.0f;
-            func_15143794(angle, pitch, func_150ADA68() * arg0->distanceRange + arg0->distanceBase, particle.velocity);
+            math_spherical_to_vector(angle, pitch, func_150ADA68() * arg0->distanceRange + arg0->distanceBase, particle.velocity);
             particle.rotationSpeed[0] = func_150ADA68() * (arg0->jitter + arg0->jitter) - arg0->jitter;
             particle.rotationSpeed[2] = func_150ADA68() * (arg0->jitter + arg0->jitter) - arg0->jitter;
             particle.gravity = func_150ADA68() * arg0->field20 + arg0->field1C;
             particle.life = (func_150ADA20() % (arg0->lifeRange + 1)) + arg0->lifeBase;
-            func_15143794(angle, pitch, arg0->offset, particle.position);
+            math_spherical_to_vector(angle, pitch, arg0->offset, particle.position);
             particle.position[0] += arg0->position[0];
             particle.position[1] += arg0->position[1];
             particle.position[2] += arg0->position[2];
@@ -417,7 +417,7 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
                 particle.field00 = arg0->field44 * particle.field08;
                 result = func_1513264C(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, group);
                 if ((s32)arg0->copySize > 0 && result != NULL) {
-                    func_10022EC0(result + 0x170, arg0->copySource, arg0->copySize);
+                    memcpy(result + 0x170, arg0->copySource, arg0->copySize);
                 }
             }
             count--;
@@ -437,7 +437,7 @@ typedef struct Game15080CConfig {
     u8 field40;
 } Game15080CConfig;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 
 void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32 arg3, void *arg4, u32 arg5, u8 callbackSet, u8 arg7,
                    s8 drawCallback, s32 arg9, f32 arg10, u8 arg11, u8 arg12, u8 arg13, s32 group) {
@@ -452,7 +452,7 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
     s16 yaw;
     s16 pitch;
 
-    used = func_10003C40(arg3, 2, 2, 1);
+    used = memory_alloc(arg3, 2, 2, 1);
     if (used == NULL) {
         return;
     }
@@ -497,8 +497,8 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
     while (count != 0) {
         yaw = func_150ADA20() % (arg0->yawRange + 1) + arg0->yawBase;
         pitch = func_150ADA20() % (arg0->pitchRange + 1) + arg0->pitchBase;
-        func_15143794(yaw, pitch, func_150ADA68() * arg0->speedRange + arg0->speedBase, desc.velocity);
-        func_15143794(yaw, pitch, arg10, desc.position);
+        math_spherical_to_vector(yaw, pitch, func_150ADA68() * arg0->speedRange + arg0->speedBase, desc.velocity);
+        math_spherical_to_vector(yaw, pitch, arg10, desc.position);
         desc.position[0] += arg0->position.x;
         desc.position[1] += arg0->position.y;
         desc.position[2] += arg0->position.z;
@@ -546,7 +546,7 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
         }
         result = func_1513264C(&desc, 3, 0xFF, arg9, arg5, arg13, group);
         if (arg4 != NULL && result != NULL) {
-            func_10022EC0(result + 0x170, arg4, arg5);
+            memcpy(result + 0x170, arg4, arg5);
         }
         count--;
     }
@@ -561,7 +561,7 @@ typedef struct Game150D1CConfig {
     u8 kind;
 } Game150D1CConfig;
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_15145C90(s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
@@ -576,7 +576,7 @@ void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 group) {
     count = (func_150ADA20() % (u32)(arg0->countRange + 1)) + arg0->countBase;
     if (count != 0) {
         do {
-            func_15143794((s16)((func_150ADA20() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
+            math_spherical_to_vector((s16)((func_150ADA20() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
                 (s16)((func_150ADA20() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
                 100.0f, &direction);
             if (func_150AC9C0(arg0->origin.x, arg0->origin.y, arg0->origin.z,
@@ -593,7 +593,7 @@ void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 group) {
     }
 }
 
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
 void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 group) {
@@ -611,7 +611,7 @@ void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 group) {
             angles.x = func_150ADA68() * 360.0f;
             angles.y = func_150ADA68() * 360.0f;
             angles.z = func_150ADA68() * 360.0f;
-            func_15143794(
+            math_spherical_to_vector(
                 (s16)((func_150ADA20() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
                 (s16)((func_150ADA20() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
                 func_150ADA68() * arg0->speedRange + arg0->speedBase,
@@ -697,7 +697,7 @@ typedef struct {
     f32 jitterZ;
 } Game1511FCMotion;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
@@ -737,9 +737,9 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
     packet.field47 = arg0->field5D;
     motion.field10 = arg0->field6C;
     if (func_15144E80(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
-        func_15145128(&basis1.x, &basis1.x, &magnitude1, &inverse1);
-        func_15145128(&basis2.x, &basis2.x, &magnitude2, &inverse2);
-        func_15145128(&basis3.x, &basis3.x, &magnitude3, &inverse3);
+        vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
+        vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
+        vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
         if (func_15144A74(&basis3, &arg0->normal) < 0.0f) {
             basis3.x = -basis3.x;
             basis3.y = -basis3.y;
@@ -753,7 +753,7 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
         if (count != 0) {
             do {
                 random = func_150ADA20();
-                func_15143874((s16)(random & 0xFF), func_150ADA68() * arg0->spread, &first, &second);
+                math_polar_to_xy((s16)(random & 0xFF), func_150ADA68() * arg0->spread, &first, &second);
                 speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
                 packet.field4 = func_150ADA68() * (f32)arg0->field3A + (f32)arg0->field38;
                 packet.scale[1] = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
@@ -772,7 +772,7 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
                                        (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
                                        arg0->maxLights, arg0->mask, 0x20, arg1, group);
                 if (result != NULL) {
-                    func_10022EC0((u8 *)(result + 1), &motion, sizeof(motion));
+                    memcpy((u8 *)(result + 1), &motion, sizeof(motion));
                 }
                 count--;
             } while (count != 0);
@@ -831,9 +831,9 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
 
     kind = arg1;
     if (func_15144E80(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
-        func_15145128(&basis1.x, &basis1.x, &magnitude1, &inverse1);
-        func_15145128(&basis2.x, &basis2.x, &magnitude2, &inverse2);
-        func_15145128(&basis3.x, &basis3.x, &magnitude3, &inverse3);
+        vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
+        vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
+        vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
         if (func_15144A74(&basis3, &arg0->normal) < 0.0f) {
             basis3.x = -basis3.x;
             basis3.y = -basis3.y;
@@ -855,7 +855,7 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
         if (count != 0) {
             do {
                 random = func_150ADA20();
-                func_15143874((s16)(random & 0xFF), func_150ADA68() * arg0->spread,
+                math_polar_to_xy((s16)(random & 0xFF), func_150ADA68() * arg0->spread,
                               &first, &second);
                 speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
                 motion.alpha = func_150ADA20() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
@@ -917,10 +917,10 @@ void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 group) {
         do {
             yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
             pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            sinePitch = func_151423D8(pitch);
-            cosinePitch = func_151423D8(pitch - 64);
-            sineYaw = func_151423D8(yaw);
-            cosineYaw = func_151423D8(yaw - 64);
+            sinePitch = effect_cos_byte(pitch);
+            cosinePitch = effect_cos_byte(pitch - 64);
+            sineYaw = effect_cos_byte(yaw);
+            cosineYaw = effect_cos_byte(yaw - 64);
             speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
             motion.alpha = func_150ADA20() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
             spawn.fade = func_150ADA20() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
@@ -990,9 +990,9 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
     if (func_15144E80(arg0->triangle, &basis1, &basis2, &basis3) == 0) {
         return;
     }
-    func_15145128(&basis1.x, &basis1.x, &magnitude1, &inverse1);
-    func_15145128(&basis2.x, &basis2.x, &magnitude2, &inverse2);
-    func_15145128(&basis3.x, &basis3.x, &magnitude3, &inverse3);
+    vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
+    vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
+    vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
     if (func_15144A74(&basis3, &arg0->normal) < 0.0f) {
         basis3.x = -basis3.x;
         basis3.y = -basis3.y;
@@ -1030,7 +1030,7 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
         do {
             speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
             random = func_150ADA20();
-            func_15143874((s16)(random & 0xFF), func_150ADA68() * arg0->spread, &first, &second);
+            math_polar_to_xy((s16)(random & 0xFF), func_150ADA68() * arg0->spread, &first, &second);
             packet.velocity.x = (basis1.x * first + basis2.x * second + basis3.x) * speed;
             packet.velocity.y = (basis1.y * first + basis2.y * second + basis3.y) * speed;
             packet.velocity.z = (basis1.z * first + basis2.z * second + basis3.z) * speed;
@@ -1110,13 +1110,13 @@ void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32
             packet.angles.x = func_150ADA68() * 360.0f;
             packet.angles.y = func_150ADA68() * 360.0f;
             packet.angles.z = func_150ADA68() * 360.0f;
-            func_15143794(yaw, pitch, func_150ADA68() * arg0->speedRange + arg0->speedBase,
+            math_spherical_to_vector(yaw, pitch, func_150ADA68() * arg0->speedRange + arg0->speedBase,
                           &packet.velocity);
             packet.rotationSpeedX = func_150ADA68() * (2.0f * arg0->spinRange) - arg0->spinRange;
             packet.rotationSpeedZ = func_150ADA68() * (2.0f * arg0->spinRange) - arg0->spinRange;
             packet.gravity = func_150ADA68() * arg0->gravityRange + arg0->gravityBase;
             packet.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            func_15143794(yaw, pitch, arg4, &packet.position);
+            math_spherical_to_vector(yaw, pitch, arg4, &packet.position);
             packet.position.x += arg0->position.x;
             packet.position.y += arg0->position.y;
             packet.position.z += arg0->position.z;
@@ -1226,7 +1226,7 @@ void func_15152520(Game152520Config *arg0, u8 arg1, s32 group) {
             motion.scale = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
             yaw = func_150ADA20();
             pitch = func_150ADA20();
-            func_15143794(yaw % (arg0->yawRange + 1) + arg0->yawBase,
+            math_spherical_to_vector(yaw % (arg0->yawRange + 1) + arg0->yawBase,
                           pitch % (arg0->pitchRange + 1) + arg0->pitchBase,
                           func_150ADA68() * arg0->speedRange + arg0->speedBase, &motion.direction);
             motion.velocity.x = func_150ADA68() * arg0->velocityRange.x + arg0->velocityBase.x;
@@ -1262,7 +1262,7 @@ typedef struct {
     f32 field28, field2C, field30;
 } Game152874Packet;
 
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_150CCEB0(Game152874Packet *, u8, u8);
 typedef void (*Game17CAF0ColorCallback)(Game17CAF0Color *);
 
@@ -1285,7 +1285,7 @@ void func_15152874(Game152874Config *arg0, u8 arg1, s32 arg2) {
         do {
             arg2 = func_150ADA20();
             randomPitch = func_150ADA20();
-            func_15143794(
+            math_spherical_to_vector(
                 ((u32)arg2 % (u32)(arg0->angleRange + 1)) + arg0->angleBase,
                 (randomPitch % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase,
                 func_150ADA68() * arg0->speedRange + arg0->speedBase,
@@ -1393,7 +1393,7 @@ void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 group) {
             spawn.lifetime = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
             motion.size = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
             motion.spread = func_150ADA68() * arg0->spreadRange + arg0->spreadBase;
-            func_15143794(
+            math_spherical_to_vector(
                 func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase,
                 func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase,
                 func_150ADA68() * arg0->speedRange + arg0->speedBase,
@@ -1475,10 +1475,10 @@ void func_15152F70(Game152F70Config *arg0, u8 arg1) {
         do {
             yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
             pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            sinePitch = func_151423D8(pitch);
-            cosinePitch = func_151423D8(pitch - 64);
-            sineYaw = func_151423D8(yaw);
-            cosineYaw = func_151423D8(yaw - 64);
+            sinePitch = effect_cos_byte(pitch);
+            cosinePitch = effect_cos_byte(pitch - 64);
+            sineYaw = effect_cos_byte(yaw);
+            cosineYaw = effect_cos_byte(yaw - 64);
             speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
             spawn.fade = func_150ADA20() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
             spawn.life = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
@@ -1558,10 +1558,10 @@ void func_15153298(Game153298Config *arg0, u8 arg1, s32 group) {
         do {
             yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
             pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            sinePitch = func_151423D8(pitch);
-            cosinePitch = func_151423D8(pitch - 64);
-            sineYaw = func_151423D8(yaw);
-            cosineYaw = func_151423D8(yaw - 64);
+            sinePitch = effect_cos_byte(pitch);
+            cosinePitch = effect_cos_byte(pitch - 64);
+            sineYaw = effect_cos_byte(yaw);
+            cosineYaw = effect_cos_byte(yaw - 64);
             speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
             packet.life = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
             horizontal = speed * sinePitch;
@@ -1615,7 +1615,7 @@ typedef struct {
     u8 pad64[2], priority, pad67[9];
 } Game153634Packet;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_15153634(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
     Game153634Packet packet;
@@ -1661,10 +1661,10 @@ void func_15153634(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
         do {
             yaw = (func_150ADA20() % (u32) (arg0->yawRange + 1)) + arg0->yawBase;
             pitch = (func_150ADA20() % (u32) (arg0->pitchRange + 1)) + arg0->pitchBase;
-            sinePitch = func_151423D8(pitch);
-            cosinePitch = func_151423D8(pitch - 0x40);
-            sineYaw = func_151423D8(yaw);
-            cosineYaw = func_151423D8(yaw - 0x40);
+            sinePitch = effect_cos_byte(pitch);
+            cosinePitch = effect_cos_byte(pitch - 0x40);
+            sineYaw = effect_cos_byte(yaw);
+            cosineYaw = effect_cos_byte(yaw - 0x40);
             speed = (func_150ADA68() * arg0->speedRange) + arg0->speedBase;
             packet.life = (func_150ADA20() % (u32) (arg0->lifeRange + 1)) + arg0->lifeBase;
             packet.field10 = (func_150ADA20() % (u32) (arg0->field18 + 1)) + arg0->field14;
@@ -1678,7 +1678,7 @@ void func_15153634(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
             packet.colors[7] = (func_150ADA20() % (u32) (arg0->alphaRange + 1)) + arg0->alphaBase;
             result = func_15130280(&packet, arg0->spawnKind, NULL, 4, arg2, group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extra, 4U);
+                memcpy(result + 1, &extra, 4U);
             }
             count -= 1;
         } while (count != 0);
@@ -1739,10 +1739,10 @@ void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
         do {
             yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
             pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            pitchSin = func_151423D8(pitch);
-            pitchCos = func_151423D8(pitch - 0x40);
-            yawSin = func_151423D8(yaw);
-            radius = func_151423D8(yaw - 0x40);
+            pitchSin = effect_cos_byte(pitch);
+            pitchCos = effect_cos_byte(pitch - 0x40);
+            yawSin = effect_cos_byte(yaw);
+            radius = effect_cos_byte(yaw - 0x40);
             p->direction.x = (10.0f * pitchSin) * radius;
             p->direction.y = -10.0f * pitchCos;
             p->direction.z = (10.0f * pitchSin) * yawSin;
@@ -1808,7 +1808,7 @@ void func_15153CCC(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 
     }
 }
 
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 typedef struct Game17CAF0AngleRanges {
     s16 yawBase, yawRange;
@@ -1823,7 +1823,7 @@ void func_15153F18(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *ar
     count = (func_150ADA20() % (u32)(arg1->countRange + 1)) + arg1->countBase;
     if (count != 0) {
         do {
-            func_15143794((s16)((func_150ADA20() % (u32)(arg0->yawRange + 1)) + arg0->yawBase),
+            math_spherical_to_vector((s16)((func_150ADA20() % (u32)(arg0->yawRange + 1)) + arg0->yawBase),
                 (s16)((func_150ADA20() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
                 func_150ADA68() * arg1->directionRange + arg1->directionBase, direction);
             func_151DA6F8(&arg1->position.x, direction,
@@ -1845,7 +1845,7 @@ typedef struct {
     u8 pad15[3];
 } Game1541B8Extra;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
@@ -1928,7 +1928,7 @@ void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
     descriptor.timer = 0x12C;
     result = func_15132A4C(&descriptor, 0, 0, 0x18, arg5, group);
     if (result != 0) {
-        func_10022EC0((u8 *)(result + 1), &extra, 0x18U);
+        memcpy((u8 *)(result + 1), &extra, 0x18U);
     }
     return result;
 }
@@ -1948,17 +1948,17 @@ s32 func_1515452C(ModelEffect *arg0) {
     {
         f32 elapsed = temp_v0->elapsed;
     arg0->alpha = (s8)(u32)(temp_v0->alpha - (temp_v0->decay * elapsed * elapsed));
-    temp_v0->elapsed += D_800BE9A4;
+    temp_v0->elapsed += gFrameTimeStep;
     if (temp_v0->duration < temp_v0->elapsed) {
         return 0;
     }
-    arg0->rotation.x += arg0->rotationSpeed.x * D_800BE9A4;
-    arg0->rotation.y += arg0->rotationSpeed.y * D_800BE9A4;
-    arg0->rotation.z += arg0->rotationSpeed.z * D_800BE9A4;
+    arg0->rotation.x += arg0->rotationSpeed.x * gFrameTimeStep;
+    arg0->rotation.y += arg0->rotationSpeed.y * gFrameTimeStep;
+    arg0->rotation.z += arg0->rotationSpeed.z * gFrameTimeStep;
     return 1;
     }
 }
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_151C5F44(s32, f32 *, f32, f32, u8, s16, f32, u8, s32, u8, s32);
 
 typedef struct {
@@ -1993,7 +1993,7 @@ void func_15154684(s16 *arg0, u8 arg1, s32 group) {
     count = (func_150ADA20() % (u32)(packet->field02 + 1)) + packet->field00;
     if (count > 0) {
         do {
-            func_15143794((s16)(func_150ADA20() & 0xFF),
+            math_spherical_to_vector((s16)(func_150ADA20() & 0xFF),
                 (s16)((func_150ADA20() % (u32)(packet->field0E + 1)) + packet->field0A),
                 (func_150ADA68() * packet->field14) + packet->field10, direction);
             func_151C5F44(packet->field04, direction,
@@ -2008,7 +2008,7 @@ void func_15154684(s16 *arg0, u8 arg1, s32 group) {
     }
 }
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 typedef struct Game17CAF0Pulse {
@@ -2075,7 +2075,7 @@ void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
     descriptor.timer = 0x12C;
     result = func_15132A4C(&descriptor, 0, 0, 0x14, arg4, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &payload, 0x14);
+        memcpy(result + 1, &payload, 0x14);
     }
     return result;
 }
@@ -2090,14 +2090,14 @@ s32 func_15154A88(ModelEffect *arg0) {
     scale = func_15047D60(pulse->angle);
     arg0->unk_18 = arg0->unk_1C = pulse->size * scale;
     arg0->alpha = (u32)(((u32)pulse->alpha & 0xFF) * scale);
-    pulse->timer -= D_800BE9A4;
+    pulse->timer -= gFrameTimeStep;
     if (pulse->timer <= 0.0f) {
         return 0;
     }
-    pulse->angle += pulse->angleSpeed * D_800BE9A4;
-    arg0->rotation.x += arg0->rotationSpeed.x * D_800BE9A4;
-    arg0->rotation.y += arg0->rotationSpeed.y * D_800BE9A4;
-    arg0->rotation.z += arg0->rotationSpeed.z * D_800BE9A4;
+    pulse->angle += pulse->angleSpeed * gFrameTimeStep;
+    arg0->rotation.x += arg0->rotationSpeed.x * gFrameTimeStep;
+    arg0->rotation.y += arg0->rotationSpeed.y * gFrameTimeStep;
+    arg0->rotation.z += arg0->rotationSpeed.z * gFrameTimeStep;
     return 1;
 }
 

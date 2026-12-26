@@ -502,7 +502,7 @@ void func_80009BE4(void *arg0) {
     AudioBufferState *record = arg0;
 
     if ((u32)arg0 & 1) {
-        D_8003C8E0 = ACTIVITY_AUDIO_TIMER | 4;
+        gLastActivity = ACTIVITY_AUDIO_TIMER | 4;
         func_850AD770();
         return;
     }

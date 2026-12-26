@@ -36,7 +36,7 @@ void *func_1510D970(s32 arg0, s32 arg1, s32 texture, s32 arg3, s32 flags) {
     if (arg3 & 1) {
         size = 0x13A;
     }
-    result = func_15167A68(0x4B, 0, size, 1, 0xFF, 1);
+    result = effect_create(0x4B, 0, size, 1, 0xFF, 1);
     if (result != 0) {
         for (i = 0; i < 2; i++) {
             ((Game13AE20RenderState *)result)->vtx[i][0].v.flag = 0;
@@ -204,7 +204,7 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
         alpha = arg0->alpha;
         opaque = alpha == 0xFF;
         if (!opaque) {
-            alpha += D_800BE9E4 * 5;
+            alpha += gFrameTicks * 5;
             if (alpha >= 0x100) {
                 alpha = 0xFF;
             }
@@ -221,8 +221,8 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
     v[0][2] = -100.0f;
     if (angle != 0) {
         swap = v[0][0];
-        sine = func_15048A40(angle);
-        cosine = func_150489B0(angle);
+        sine = math_sin_byte(angle);
+        cosine = math_cos_byte(angle);
         v[0][0] = v[0][2] * sine + v[0][0] * cosine;
         v[0][2] = v[0][2] * cosine - swap * sine;
     }
@@ -256,10 +256,10 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
     for (i = 0; i < 3; i++) {
         v[0][i] = v[0][i] * 100.0f * scale / sqA;
         v[1][i] = v[1][i] * 100.0f * scale / sqB;
-        arg0->vtx[D_800BE9C0][0].v.ob[i] = v[0][i];
-        arg0->vtx[D_800BE9C0][1].v.ob[i] = v[1][i];
-        arg0->vtx[D_800BE9C0][2].v.ob[i] = -v[0][i];
-        arg0->vtx[D_800BE9C0][3].v.ob[i] = -v[1][i];
+        arg0->vtx[gFrameBufferIndex][0].v.ob[i] = v[0][i];
+        arg0->vtx[gFrameBufferIndex][1].v.ob[i] = v[1][i];
+        arg0->vtx[gFrameBufferIndex][2].v.ob[i] = -v[0][i];
+        arg0->vtx[gFrameBufferIndex][3].v.ob[i] = -v[1][i];
     }
     arg0->visible = 1;
 }
@@ -284,8 +284,8 @@ Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState 
     s32 *cache = &D_800DD1B4;
 
     if (arg1->visible != 0) {
-        func_150A7D00(&arg1->matrices[D_800BE9C0], arg1->x, arg1->z, arg1->y);
-        { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&arg1->matrices[D_800BE9C0]; }
+        func_150A7D00(&arg1->matrices[gFrameBufferIndex], arg1->x, arg1->z, arg1->y);
+        { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&arg1->matrices[gFrameBufferIndex]; }
         if (D_800DD1B4 != arg1->texture) {
             *cache = arg1->texture;
             address = func_1510D0EC(D_80091770[arg1->texture], 0, 0x3E, 0);
@@ -298,7 +298,7 @@ Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState 
         alpha = arg1->alpha;
         switch (arg1->mode) {
         case 0:
-            opacity = func_1506196C((struct127 *)arg1->source, arg2);
+            opacity = func_1506196C((Actor *)arg1->source, arg2);
             break;
         case 1:
             source = (Game13AE20Source *)arg1->source;
@@ -312,7 +312,7 @@ Game13AE20Command *func_1510E120(Game13AE20Command *arg0, Game13AE20RenderState 
             { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
             { Game13AE20Command *command = arg0++; command->first = 0xFA000100; command->second = alpha & 0xFF; }
         }
-        { Game13AE20Command *command = arg0++; command->first = 0x01004008; command->second = (u32)arg1->vtx[D_800BE9C0]; }
+        { Game13AE20Command *command = arg0++; command->first = 0x01004008; command->second = (u32)arg1->vtx[gFrameBufferIndex]; }
         { Game13AE20Command *command = arg0++; command->first = 0x05000204; command->second = 0; }
         { Game13AE20Command *command = arg0++; command->first = 0x05000406; command->second = 0; }
         { Game13AE20Command *command = arg0++; command->first = 0xE7000000; command->second = 0; }
@@ -403,7 +403,7 @@ s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3) {
 }
 
 Game13AE20Command *func_1510E634(Game13AE20Command *arg0, s32 arg1, s32 arg2) {
-    { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&D_80089470; }
+    { Game13AE20Command *command = arg0++; command->first = 0xDA380003; command->second = (u32)&gMatrixIdentity; }
     return arg0;
 }
 

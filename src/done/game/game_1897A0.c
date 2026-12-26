@@ -13,7 +13,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
@@ -27,7 +27,7 @@ void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 gro
         return 0;
     }
     sp3C = temp_v0;
-    func_10022EC0(temp_v0->data, (void *)arg2, 0x3C);
+    memcpy(temp_v0->data, (void *)arg2, 0x3C);
     return sp3C;
 }
 
@@ -64,7 +64,7 @@ typedef struct Game1897A0TrailSettings {
     s16 widthDecayStart;    // with flag 8, width is multiplied by widthDecayFactor once the timer is below this
     u8 widthDecayPaused;
     u8 pad33;
-    f32 widthDecayFactor;   // D_800BE9E4 times per update
+    f32 widthDecayFactor;   // gFrameTicks times per update
     s8 callbackIndex;       // into D_8008B080, -1 for none
     s8 updateCallbackIndex; // into D_8008B084, -1 for none
 } Game1897A0TrailSettings;
@@ -86,10 +86,10 @@ s32 func_1515C388(TrailEffect *arg0) {
                 Game1897A0TrailPoint *point = points;
 
                 point += index;
-                point->position.x += settings->velocityX * D_800BE9A4;
-                point->position.y += point->velocityY * D_800BE9A4 + settings->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
-                point->position.z += settings->velocityZ * D_800BE9A4;
-                point->velocityY += settings->gravity * D_800BE9A4;
+                point->position.x += settings->velocityX * gFrameTimeStep;
+                point->position.y += point->velocityY * gFrameTimeStep + settings->gravity * gFrameTimeStep * gFrameTimeStep * 0.5f;
+                point->position.z += settings->velocityZ * gFrameTimeStep;
+                point->velocityY += settings->gravity * gFrameTimeStep;
                 index++;
                 if (index == arg0->capacity) {
                     index = 0;
@@ -137,7 +137,7 @@ s32 func_1515C534(TrailEffect *arg0) {
             }
         }
         if ((settings->flags & 8) && arg0->timer < settings->widthDecayStart && settings->widthDecayPaused == 0) {
-            count = D_800BE9E4;
+            count = gFrameTicks;
             if (count != 0) {
                 do {
                     settings->width *= settings->widthDecayFactor;
@@ -152,11 +152,11 @@ s32 func_1515C534(TrailEffect *arg0) {
     return 1;
 }
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 void func_151D5D60(void **, s16, s32, void **, u8 *);
@@ -190,7 +190,7 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
         if (vertices != NULL) {
             settings = arg0->data;
             changed = 1;
-            eye = &D_800DBFF0[viewport].position;
+            eye = &gCameras[viewport].position;
             points = arg0->points;
             func_151441A4(&red, &green, &blue, &alpha, settings->red, settings->green, settings->blue,
                           settings->intensity, settings->red2, settings->green2, settings->blue2,
@@ -199,11 +199,11 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
                           settings->intensity, settings->red2, settings->green2, settings->blue2,
                           settings->alpha, settings->blend, settings->alphaMode);
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[66], 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
-            gdl = func_1513F4E4(gdl, settings->combineMode, &changed);
-            gdl = func_15142B7C(gdl, settings->geometry, settings->geometryMask);
-            gdl = func_15142CF0(gdl, 0, 0, red, green, blue, alpha, &changed);
-            gdl = func_15142C10(gdl, red2, green2, blue2, alpha2, &changed);
-            gdl = func_15142FBC(gdl, ((settings->flags & 1) ? 0x100000 : 0) | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
+            gdl = render_set_combine_mode(gdl, settings->combineMode, &changed);
+            gdl = render_set_geometry_mode(gdl, settings->geometry, settings->geometryMask);
+            gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &changed);
+            gdl = render_set_env_color(gdl, red2, green2, blue2, alpha2, &changed);
+            gdl = render_set_other_mode(gdl, ((settings->flags & 1) ? 0x100000 : 0) | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
                                 D_800A4AC8[settings->renderMode][0] | D_800A4AC8[settings->renderMode][1], &changed);
             index = arg0->head - 1;
             index = (index < 0) ? arg0->capacity - 1 : index;
@@ -359,7 +359,7 @@ s32 func_1515D030(TrailEffect *arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_1515D088(struct178 *arg0) {
+s32 func_1515D088(Zone *arg0) {
     s32 temp_v0;
     struct { void *owner; f32 value; s8 selector; } packet;
 
@@ -370,9 +370,9 @@ s32 func_1515D088(struct178 *arg0) {
     }
     packet.owner = arg0;
     packet.value = 0.0f;
-    temp_v0 = (s32)func_151491F4(0x12C, -1, 0x11, 0, 0xD, 0xC, 0xFF, 1);
+    temp_v0 = (s32)timer_callback_object_create_without_draw_callback(0x12C, -1, 0x11, 0, 0xD, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((TimedEffect *)temp_v0 + 1, &packet, 0xC);
+        memcpy((TimedEffect *)temp_v0 + 1, &packet, 0xC);
     }
     return temp_v0;
 }
@@ -452,7 +452,7 @@ typedef struct Game1897A0EmitterOwner {
     Game1897A0EmitterState state28;
 } Game1897A0EmitterOwner;
 
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void func_15152B38(void *, u8, s32);
 f32 func_150ADA68();
 
@@ -517,7 +517,7 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
             descriptor.fields70[0] = -1;
             descriptor.fields70[1] = 0;
             random = func_150ADA20();
-            func_15143794((s16)(random & 0xFF),
+            math_spherical_to_vector((s16)(random & 0xFF),
                          (s16)(0x40 - (func_150ADA20() & 0x7F)),
                          (f32)state->origin[3], &descriptor.position8);
             descriptor.position8.x += (f32)state->origin[0];

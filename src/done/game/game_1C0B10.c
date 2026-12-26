@@ -25,7 +25,7 @@ typedef struct Game193660Packet {
 
 void func_15152520(void *, u8, s32);
 
-void func_15193660(struct127 *arg0, u8 arg1, s32 group) {
+void func_15193660(Actor *arg0, u8 arg1, s32 group) {
     Game193660Packet packet;
 
     if (arg0 != NULL && arg0->interaction_state != 0 && arg0->jointMatrices != NULL) {
@@ -96,7 +96,7 @@ typedef struct {
 
 void *func_15134DAC(void *, s32);
 
-void func_151937F4(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_151937F4(Actor *arg0, s32 arg1, s32 arg2) {
     Game1C0B10Packet packet;
 
     if ((arg0 != 0) && (arg0->interaction_state != 0)) {
@@ -140,7 +140,7 @@ typedef struct Game1938FCDescriptor {
     u8 colors[8];
     u8 field38;
     u8 pad39[3];
-    struct127 *owner;
+    Actor *owner;
     u8 generation, field41;
     u8 pad42[2];
     Vec3f position;

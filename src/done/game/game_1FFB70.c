@@ -23,7 +23,7 @@ typedef struct Game1FFB70Effect {
 void func_151D26C0(s16 arg0) {
     Game1FFB70Effect *temp_v0;
 
-    temp_v0 = func_15167A68(0x3C, 1, 0x18, 0, 0xFF, 1);
+    temp_v0 = effect_create(0x3C, 1, 0x18, 0, 0xFF, 1);
     temp_v0->opacity = 0;
     temp_v0->phase = 0;
     temp_v0->level = 0;
@@ -50,7 +50,7 @@ void func_151D275C(void *arg0) {
     s8 step;
     u16 temp_v1; // stored as s16 either way, but s32 here changes register allocation
 
-    p->level += D_800BE9E4 * (step = p->step);
+    p->level += gFrameTicks * (step = p->step);
     if (step > 0 && p->level >= 0xED) {
         temp_v1 = 0x128 - p->level;
         p->opacity = (s16)(temp_v1 * 4);
@@ -68,7 +68,7 @@ void func_151D275C(void *arg0) {
         p->phase = (s16)(p->phase - 0x100);
     }
     if (p->level >= 0x12D || p->level < 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 typedef struct GameD2830Command { u32 word0, word1; } GameD2830Command;

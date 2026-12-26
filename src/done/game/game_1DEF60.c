@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef struct Game1DEF60B1AB0Packet {
     void *owner;
     u8 type;
@@ -22,11 +22,11 @@ void func_151B1AB0(void *owner) {
 
     if ((s32)owner != 0) {
         packet.owner = owner;
-        packet.type = ((struct127 *)packet.owner)->unique_id;
+        packet.type = ((Actor *)packet.owner)->unique_id;
         packet.value = 0.0f;
-        temp_v0 = func_151491F4(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
+        temp_v0 = timer_callback_object_create_without_draw_callback(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
         if (temp_v0 != 0) {
-            func_10022EC0(temp_v0 + 1, &packet, 0xC);
+            memcpy(temp_v0 + 1, &packet, 0xC);
         }
     }
 }
@@ -37,7 +37,7 @@ typedef struct Game1DEF60Emitter {
     u8 field0C;
     u8 pad0D[0x1B];
     struct Game1DEF60Link {
-        struct127 *owner;
+        Actor *owner;
         f32 field04;
         f32 accum;
     } link;
@@ -72,7 +72,7 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
     Vec3f right;
 
     link = &arg0->link;
-    link->accum += (697.0f + func_150ADA68() * 342.0f) * 0.001f * D_800BE9A4;
+    link->accum += (697.0f + func_150ADA68() * 342.0f) * 0.001f * gFrameTimeStep;
     if (link->accum > 1.0f) {
         if (link->owner->jointMatrices != NULL) {
             {
@@ -122,14 +122,14 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
                     origin = (func_150ADA20() & 1) ? &left.x : &right.x;
                     heading = (link->owner->facingAngle >> 8) + 0x40;
                     yaw = func_150ADA20() % 100U + heading - 0x31;
-                    func_15143874(yaw, 36.0f, &descriptor.position[0], &descriptor.position[2]);
+                    math_polar_to_xy(yaw, 36.0f, &descriptor.position[0], &descriptor.position[2]);
                     /* The reference stores 0.0f to descriptor+0x34 here
                        (151B1E2C) before the origin copy below overwrites it. */
                     descriptor.position[1] = 0.0f;
                     descriptor.position[0] += origin[0];
                     descriptor.position[1] = origin[1];
                     descriptor.position[2] += origin[2];
-                    func_15143874(yaw, (func_150ADA68() * 1497.0f + 995.0f) * 0.01f,
+                    math_polar_to_xy(yaw, (func_150ADA68() * 1497.0f + 995.0f) * 0.01f,
                                   &descriptor.velocity[0], &descriptor.velocity[2]);
                     descriptor.velocity[1] = 0.0f;
                 }
@@ -142,7 +142,7 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
                 }
                 result = func_15130374(&descriptor, 1, 4, arg0->field0C, arg0->group);
                 if (result != NULL) {
-                    func_10022EC0(result + 0xA8, &spin, 4);
+                    memcpy(result + 0xA8, &spin, 4);
                 }
                 link->accum -= 1.0f;
             } while (link->accum > 1.0f);
@@ -162,12 +162,12 @@ void func_151B1FAC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
@@ -175,7 +175,7 @@ void func_151B1FAC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
         if ((temp_v1 == (s32)temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }

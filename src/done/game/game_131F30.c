@@ -32,20 +32,20 @@ typedef struct Game131F30Request {
 } Game131F30Request;
 
 void func_15104A80(PlacedObject *arg0) {
-    struct127 *selected;
+    Actor *selected;
     s32 mask;
     s32 index;
 
     selected = NULL;
     {
-        s32 player = arg0 - D_800DBEF4;
+        s32 player = arg0 - gPlacedObjects;
 
         mask = D_800DBF94[player];
 
         if (mask != 0) {
             for (index = 0; index < 0x19 && selected == NULL; index++) {
-                if ((D_800CC2D0[index].interaction_state != 0) && (mask & (1U << index))) {
-                    selected = &D_800CC2D0[index];
+                if ((gActors[index].interaction_state != 0) && (mask & (1U << index))) {
+                    selected = &gActors[index];
                 }
             }
         }
@@ -125,12 +125,12 @@ void func_15104C44(Game104C44Actor *arg0) {
 
     state = &arg0->state;
     if (state->timer >= 0) {
-        state->timer -= D_800BE9E4;
+        state->timer -= gFrameTicks;
         if (state->timer < 0) {
             sound_stop_dynamic(D_1000EF40, state->owner, 0);
         }
         if (func_151464B8(state->shape) == 0) {
-            state->pending += (0.19700001f + func_150ADA68() * 0.3f) * D_800BE9A4;
+            state->pending += (0.19700001f + func_150ADA68() * 0.3f) * gFrameTimeStep;
             if (state->pending > 1.0f) {
                 Game104C44Beam beam;
                 Vec3f point;
@@ -153,12 +153,12 @@ void func_15104C44(Game104C44Actor *arg0) {
                 beam.color[1] = 0xF2;
                 beam.color[2] = 0xFF;
                 do {
-                    func_15143874(func_150ADA20() & 0xFF, (func_150ADA68() * 0.5f + 0.5f) * state->radius, &point.x, &point.z);
+                    math_polar_to_xy(func_150ADA20() & 0xFF, (func_150ADA68() * 0.5f + 0.5f) * state->radius, &point.x, &point.z);
                     point.x += state->position.x;
                     point.z += state->position.z;
                     if (func_15046C80(&point.x, 0, state->position.y, &state->contactHeight) != 0) {
-                        func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &first.x, &first.z);
-                        func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &second.x, &second.z);
+                        math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &first.x, &first.z);
+                        math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &second.x, &second.z);
                         beam.axis0.x = state->position.x + first.x;
                         beam.axis0.z = state->position.z + first.z;
                         beam.contact.x = point.x;
@@ -241,13 +241,13 @@ void func_151050B0(TimedEffect *arg0) {
         return;
     }
     spark->owner->unk14 = 0;
-    spark->timer -= D_800BE9E4;
+    spark->timer -= gFrameTicks;
     if (spark->timer < 0) {
         func_151494E0(NULL, 0x39);
         func_151494E0(NULL, 0x4B);
     }
     if (func_151464B8(spark->shape) == 0) {
-        spark->pending += (0.040000003f + func_150ADA68() * 0.07f) * D_800BE9A4;
+        spark->pending += (0.040000003f + func_150ADA68() * 0.07f) * gFrameTimeStep;
         if (spark->pending > 1.0f) {
             burst.scales[0] = 10.0f;
             burst.scales[1] = 15.0f;
@@ -289,7 +289,7 @@ void func_151050B0(TimedEffect *arg0) {
 
 void func_1510550C(s32 arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x4B) {
-        func_1516972C((u8 *)arg0);
+        effect_destroy((u8 *)arg0);
     }
 }
 void func_15105548(TimedEffect *arg0, s32 *arg1, u8 arg2) {
@@ -426,7 +426,7 @@ typedef struct Game131F30Motion {
 } Game131F30Motion;
 
 void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
 
 void func_151058B4(TimedEffect *arg0) {
@@ -475,7 +475,7 @@ void func_151058B4(TimedEffect *arg0) {
                 func_151432BC(handle->shape, &spawn.position.x, &spawn.position.z, &upper, &lower);
                 spawn.lifetime = func_150ADA20() % 31U + 0x1E;
                 motion.size = func_150ADA68() * 10.13f + 7.3999996f;
-                func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 22U - 0x36,
+                math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 22U - 0x36,
                               func_150ADA68() * 20.0f + 30.0f, &motion.velocity);
                 motion.spread = func_150ADA68() * 1.4860001f + -3.048f;
                 func_1515C2F0(&spawn, NULL, (s32)m, 0,
@@ -510,7 +510,7 @@ void *func_15105C24(s32 arg0) {
     EffectLink *var_a0;
     EffectLink *(*table)[104];
 
-    table = D_800DCE50; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][D_800A5770[var_v0]];
+    table = gEffectLists; var_v0 = 0; loop_1: var_v1 = 0; loop_2: var_a0 = table[var_v1][D_800A5770[var_v0]];
     if (var_a0 != 0) {
 loop_3:
         if ((((Game131F30Effect *)var_a0)->unk_13 == 0x2E) &&

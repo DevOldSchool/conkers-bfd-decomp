@@ -30,7 +30,7 @@ void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
+s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
     s32 value;
     Vec3f start;
     Vec3f direction;
@@ -79,11 +79,11 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
         func_15145EA4(&input, &output, scratch, 1);
         if (func_150AC9C0(start.x, start.y, start.z, direction.x, direction.y, direction.z, NULL,
                           NULL, &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) != 0) {
-            void func_15143874(s16, f32, f32 *, f32 *);
+            void math_polar_to_xy(s16, f32, f32 *, f32 *);
 
             random = func_150ADA20();
             random1 = func_150ADA68();
-            func_15143874((s16)(random & 0xFF), random1 * 80.0f, &scatter[0], &scatter[1]);
+            math_polar_to_xy((s16)(random & 0xFF), random1 * 80.0f, &scatter[0], &scatter[1]);
             hit.x += scatter[0];
             hit.z += scatter[1];
             velocity = &offset;
@@ -101,7 +101,7 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
                               arg0, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&arg2)[3],
                               group);
         {
-            LightEffect *func_151602C0(LightSettings *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+            LightEffect *light_effect_create(LightSettings *, s32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
             light.flags = 3;
             light.updateCallback = -1;
@@ -111,7 +111,7 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
             scratch = func_150ADA20() % 13U + 90;
-            func_151602C0(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
+            light_effect_create(&light, lightPosition, scratch, 255, 255, 255, 255, 0, 0,
                           ((u8 *)&arg2)[3], group);
         }
         motion[1] = (func_150ADA68() * 2586.0f + 1758.0f) * 0.001f;
@@ -126,7 +126,7 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
     }
     return value;
 }
-s32 func_150EC3D4(struct127 *arg0, void *arg1) {
+s32 func_150EC3D4(Actor *arg0, void *arg1) {
     s32 temp_v0;
 
     if (arg0 == arg1) {

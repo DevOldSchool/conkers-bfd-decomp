@@ -50,7 +50,7 @@ static const JointLine D_800A9DF0[27] = {
     { 37, { 0.0f, 47.0f, -46.0f }, { 0.0f, 47.0f, -73.0f } },
 };
 
-void func_151AF4D0(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
+void func_151AF4D0(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     f32 sp44[3];
     f32 sp38[3];
     s32 temp_a2;

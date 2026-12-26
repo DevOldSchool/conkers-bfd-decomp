@@ -45,7 +45,7 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
     particle.fadeRate = 0x19;
     temp_v0 = func_1510F8CC(arg7);
     particle.texture = 0x5C;
-    switch (D_800BE9F0) {
+    switch (gLevel) {
     case LEVEL_W5_BANK:
         if (temp_v0 == 9) {
             return 0;
@@ -68,7 +68,7 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
     }
     particle.frame = 0;
     particle.frameSpeed = 0;
-    if (D_800BE9F0 == LEVEL_W5_BANK) {
+    if (gLevel == LEVEL_W5_BANK) {
         particle.alpha = (s32)alpha >> 1;
     } else {
         particle.alpha = alpha;
@@ -136,7 +136,7 @@ typedef struct Game12FDD0Effect {
     s16 fadeRate;
 } Game12FDD0Effect;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15103254(s32, s32, f32, s32, s32, u8, s32);
 
@@ -152,10 +152,10 @@ void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
         return 0;
     }
     extra.flags = 0;
-    extra.points[0] = D_800A5480;
-    extra.points[1] = D_800A5480;
+    extra.points[0] = gVectorZero;
+    extra.points[1] = gVectorZero;
     extra.unk_10 = arg1;
-    extra.owner.actor = (struct127 *) actor;
+    extra.owner.actor = (Actor *) actor;
     extra.part = part;
     extra.owner.actorKey = actor->kind;
     extra.matrixOffset = arg1 << 6;
@@ -185,7 +185,7 @@ void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
         0x16, ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0,
         arg10 + 0x30, arg12, group);
     if (result != 0) {
-        func_10022EC0((u8 *)(result + 1), &extra, 0x30);
+        memcpy((u8 *)(result + 1), &extra, 0x30);
     }
     func_15103254(lifetime, alpha, arg7, arg8, viewMask, arg12, group);
     return result;

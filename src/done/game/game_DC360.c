@@ -28,7 +28,7 @@ typedef struct GameDC360Options {
     u8 primMode, envMode;
 } GameDC360Options;
 
-void func_150AEEB0(struct127 *arg0, u8 arg1) {
+void func_150AEEB0(Actor *arg0, u8 arg1) {
     f32 speed;
     GameDC360Spawn spawn;
     GameDC360Motion motion;
@@ -58,10 +58,10 @@ void func_150AEEB0(struct127 *arg0, u8 arg1) {
         do {
             angle = func_150ADA20() & 0xFF;
             pitch = -(func_150ADA20() % 21U + 0x28);
-            sinPitch = func_151423D8(pitch);
-            cosPitch = func_151423D8(pitch - 0x40);
-            sinAngle = func_151423D8(angle);
-            cosAngle = func_151423D8(angle - 0x40);
+            sinPitch = effect_cos_byte(pitch);
+            cosPitch = effect_cos_byte(pitch - 0x40);
+            sinAngle = effect_cos_byte(angle);
+            cosAngle = effect_cos_byte(angle - 0x40);
             speed = func_150ADA68() * 5.0f + 10.0f;
             spawn.x = arg0->x_position + 100.0f * cosAngle;
             spawn.y = arg0->y_position + 15.0f * func_150ADA68();

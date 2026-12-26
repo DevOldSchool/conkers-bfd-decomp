@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-void *func_10003C40(s32, s32, s32, s32);
-void func_100226F0(void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void bzero(void *, s32);
 void func_15012C84(Vtx *, s32);
 void func_15012ED8(Gfx *);
 
@@ -28,11 +28,11 @@ void func_150127B0(void) {
             }
         }
         if (D_800B0DF0->flags & 2) {
-            for (i = 0; i < D_800DBEF0; i++) {
-                total += D_800DBEF4[i].vertexCount;
+            for (i = 0; i < gPlacedObjectCount; i++) {
+                total += gPlacedObjects[i].vertexCount;
             }
         }
-        D_800BE510[0] = func_10003C40(total * 3, 1, 0, 0);
+        D_800BE510[0] = memory_alloc(total * 3, 1, 0, 0);
         if (D_800BE510[0] == NULL) {
             D_800BE510[1] = NULL;
             return;
@@ -50,31 +50,31 @@ void func_150127B0(void) {
             }
         }
         if (D_800B0DF0->flags & 2) {
-            D_800BE524 = func_10003C40(D_800DBEF0 * 2, 1, 0, 0);
-            for (i = 0; i < D_800DBEF0; i++) {
-                if (D_800DBEF4[i].vertexCount != 0) {
+            D_800BE524 = memory_alloc(gPlacedObjectCount * 2, 1, 0, 0);
+            for (i = 0; i < gPlacedObjectCount; i++) {
+                if (gPlacedObjects[i].vertexCount != 0) {
                     D_800BE524[i] = D_800BE528;
-                    func_15012C84(D_800DBEF4[i].sourceVertices, D_800DBEF4[i].vertexCount);
+                    func_15012C84(gPlacedObjects[i].sourceVertices, gPlacedObjects[i].vertexCount);
                 } else {
                     D_800BE524[i] = 0xFFFF;
                 }
             }
         }
         if (D_800B0DF0->flags & 4) {
-            D_800BE520 = func_10003C40(D_800B0E38 * 4, 1, 0, 0);
-            func_100226F0(D_800BE520, D_800B0E38 * 4);
+            D_800BE520 = memory_alloc(D_800B0E38 * 4, 1, 0, 0);
+            bzero(D_800BE520, D_800B0E38 * 4);
             for (i = 0; i < D_800B0E38; i++) {
                 if (D_800B0E34[i] == 0) {
                     continue;
                 }
-                D_800BE520[i] = func_10003C40(D_800B0E34[i] * 4, 1, 0, 0);
+                D_800BE520[i] = memory_alloc(D_800B0E34[i] * 4, 1, 0, 0);
                 groups = D_800B0E30[i];
                 for (j = 0; j < D_800B0E34[i]; j++) {
-                    D_800BE520[i][j] = func_10003C40(groups[j].count * 3, 1, 0, 0);
+                    D_800BE520[i][j] = memory_alloc(groups[j].count * 3, 1, 0, 0);
                     if (i < 4) {
                         colors = D_800B0E10[i];
                     } else {
-                        colors = D_800DBEF4[i - 4].sourceVertices;
+                        colors = gPlacedObjects[i - 4].sourceVertices;
                     }
                     for (k = 0; k < groups[j].count; k++) {
                         D_800BE520[i][j][k][0] = colors[groups[j].indices[k]].v.cn[0];

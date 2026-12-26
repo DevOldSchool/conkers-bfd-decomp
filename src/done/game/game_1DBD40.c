@@ -74,11 +74,11 @@ void func_151AEAB4(f32 *arg0, s32 arg1, u8 arg2) {
 
     yaw = func_150ADA20() & 0xFF;
     pitch = (func_150ADA20() & 0x7F) - 0x3F;
-    yawSin = func_151423D8(yaw);
+    yawSin = effect_cos_byte(yaw);
     phase = yaw - 0x40;
-    yawCos = func_151423D8(phase);
-    pitchSin = func_151423D8(pitch);
-    pitchCos = func_151423D8(pitch - 0x40);
+    yawCos = effect_cos_byte(phase);
+    pitchSin = effect_cos_byte(pitch);
+    pitchCos = effect_cos_byte(pitch - 0x40);
     speed = ((func_150ADA68() * 80.0f) + 20.0f) * 0.1f;
     horizontal = speed * pitchSin;
     velocity[0] = horizontal * yawCos;

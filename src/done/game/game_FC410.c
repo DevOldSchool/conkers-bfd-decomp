@@ -24,7 +24,7 @@ void level_w1_inside_safe_update(s32 arg0) {
     f32 trig;
     f32 z;
 
-    source = func_151149AC(4);
+    source = placed_object_find_by_id(4);
     temp_fa0 = source->angleZ * 0.017453292f;
     trig = func_150AD78C(temp_fa0);
     temp_fv0 = func_150AD780(temp_fa0);

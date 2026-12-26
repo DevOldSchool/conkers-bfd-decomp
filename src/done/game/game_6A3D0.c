@@ -26,9 +26,9 @@ s32 model_load_descriptor_flat_textures(s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void func_1503D984(s32);
 s32 func_1503D804(s32);
-s32 func_1503D774(s32, void *);
+s32 model_load_bank11_defaults(s32, void *);
 s32 func_1503D660(s32, s32);
-void func_10004074(s32);
+void memory_free(s32);
 void func_1503DD1C(s32);
 
 /* Only the flags word of the caller's render node is read here. */
@@ -43,7 +43,7 @@ void asset_relocate_untagged_offset(s32 *, s32);
  * Install model-indexed geometry/draw/texture tables; this is a shared loader.
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-s32 func_1503CF20(s32 model, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
+s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
     Game6A3D0StreamHeader *header;
     s32 i;
     u32 size;
@@ -57,14 +57,14 @@ s32 func_1503CF20(s32 model, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
         return 0;
     }
     result = 0;
-    if (D_800D19A0[model] != 0) {
+    if (gModelVertices[model] != 0) {
         return 0;
     }
     header = (Game6A3D0StreamHeader *)func_1502B6BC(&size, 7, 0, 2, 1, model);
     if (header == NULL) {
         return 1;
     }
-    D_800D19A0[model] = (Vtx *)(header + 1);
+    gModelVertices[model] = (Vtx *)(header + 1);
     D_800C4020[model] = header->vertices;
     D_800C4488[model] = header->displayLists;
     D_800C48F0[model] = header->altDisplayLists;
@@ -105,7 +105,7 @@ s32 func_1503CF20(s32 model, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
         }
     }
     if (result == 0) {
-        result |= func_1503D774(model, NULL);
+        result |= model_load_bank11_defaults(model, NULL);
         if (result == 0) {
             result |= func_1503D660(model, 0);
         }
@@ -113,20 +113,20 @@ s32 func_1503CF20(s32 model, s32 arg1, void *arg2, s32 arg3, s32 arg4) {
     if (result != 0) {
         // RULE-EXCEPTION: value-neutral cast, the reference loads, tests and passes one copy in $a0 (0x1503D2B0-0x1503D2BC); without it a move $a0,$v0 is added
         if ((s32)D_800C6360[model] != 0) {
-            func_10004074((s32)D_800C6360[model]);
+            memory_free((s32)D_800C6360[model]);
         }
         func_1503DD1C(model);
         if (D_800C5C08[model] != 0) {
-            func_10004074((s32)D_800C5C08[model]);
+            memory_free((s32)D_800C5C08[model]);
             D_800C5C08[model] = 0;
         }
         if (D_800C6070[model] != 0) {
-            func_10004074((s32)D_800C6070[model]);
+            memory_free((s32)D_800C6070[model]);
             D_800C6070[model] = 0;
         }
-        if (D_800D19A0[model] != 0) {
-            func_10004074((s32)((Game6A3D0StreamHeader *)D_800D19A0[model] - 1));
-            D_800D19A0[model] = 0;
+        if (gModelVertices[model] != 0) {
+            memory_free((s32)((Game6A3D0StreamHeader *)gModelVertices[model] - 1));
+            gModelVertices[model] = 0;
         }
     }
     return result;
@@ -235,7 +235,7 @@ typedef struct Game6A3D0Resource {
     u8 padC[4];
 } Game6A3D0Resource;
 
-Game6A3D0Resource *func_1502B5C8(u32 *, s32, ...);
+Game6A3D0Resource *asset_load(u32 *, s32, ...);
 void func_1503D45C(s32 *, s32);
 void animation_routes_relocate_event_offsets(AnimationRoute *, s32);
 void func_1503D510(s32);
@@ -250,7 +250,7 @@ s32 func_1503D660(s32 modelIndex, s32 arg1) {
         return 0;
     }
     data = (void **)func_1503D5F0(modelIndex);
-    data = (void **)func_1502B5C8(&size, 2, 0xF, data);
+    data = (void **)asset_load(&size, 2, 0xF, data);
     if (data == 0) {
         *slot = 0;
         D_800C5A90[modelIndex] = 0;
@@ -276,27 +276,27 @@ s32 func_1503D660(s32 modelIndex, s32 arg1) {
 s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
 
 /* Semantic role: model_load_bank11_defaults.
- * The first relocated descriptor pointer becomes D_800D1C90[modelIndex].
+ * The first relocated descriptor pointer becomes gModelDescriptors[modelIndex].
  * See docs/evidence/assets/naming/actor_representation_asset_semantics.md.
  */
-s32 func_1503D774(s32 arg0, void *arg1) {
+s32 model_load_bank11_defaults(s32 arg0, void *arg1) {
     u32 sp2C;
     ModelDescriptor **v;
 
-    if (D_800D1C90[arg0] != NULL) {
+    if (gModelDescriptors[arg0] != NULL) {
         return 0;
     }
     v = (ModelDescriptor **)func_1502B6BC(&sp2C, 2, 0, 2, 0x11, arg0);
     if (v == NULL) {
-        D_800D1C90[arg0] = NULL;
+        gModelDescriptors[arg0] = NULL;
         return 2;
     } else {
-        D_800D1C90[arg0] = (ModelDescriptor *)v;
-        D_800D1C90[arg0] = *v;
+        gModelDescriptors[arg0] = (ModelDescriptor *)v;
+        gModelDescriptors[arg0] = *v;
     }
     return 0;
 }
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 
 s32 func_1503D804(s32 arg0) {
     s32 count;
@@ -316,11 +316,11 @@ s32 func_1503D804(s32 arg0) {
     if (D_800C6360[arg0] != 0) {
         return 0;
     }
-    source = D_800D19A0[arg0];
+    source = gModelVertices[arg0];
     if (selected != -1) {
         source += *(s32 *)((u8 *)D_800C4020[arg0] + selected * 4);
     }
-    if ((D_800C6360[arg0] = func_10003C40(count * sizeof(s16 [2]), 1, 0, 2)) == 0) {
+    if ((D_800C6360[arg0] = memory_alloc(count * sizeof(s16 [2]), 1, 0, 2)) == 0) {
         return 1;
     }
     destination = D_800C6360[arg0];
@@ -363,7 +363,7 @@ s32 func_1503DA3C(s32 arg0, s32 arg1) {
     u8 var_v1;
     Game6A3D0StreamHeader *temp_v1;
 
-    temp_v0 = D_800D19A0[arg0];
+    temp_v0 = gModelVertices[arg0];
     temp_v1 = (Game6A3D0StreamHeader *)temp_v0 - 1;
     if (temp_v0 == 0) {
         return 0xFF;
@@ -379,21 +379,21 @@ s32 func_1503DA3C(s32 arg0, s32 arg1) {
     }
     return var_v1;
 }
-s32 func_1503CF20(s32, s32, void *, s32, s32);
+s32 model_load_bank01_resources(s32, s32, void *, s32, s32);
 s32 func_150028BC(s32);
 s32 model_load_descriptor_flat_textures(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 
-s32 func_1503DA9C(struct127 *arg0, s32 model, s32 arg2, s32 arg3) {
+s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
     u8 *node;
     s32 i;
     s32 result;
     Gfx *dl;
 
     node = (u8 *)arg0->spawnRecord;
-    if (D_800D19A0[model] == 0) {
-        result = func_1503CF20(model, 0, node, arg3, arg0->unk_AC);
+    if (gModelVertices[model] == 0) {
+        result = model_load_bank01_resources(model, 0, node, arg3, arg0->unk_AC);
     } else {
         result = 0;
         if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (arg0->unk_AC & 1)) && D_800C5C08[model] == 0) {

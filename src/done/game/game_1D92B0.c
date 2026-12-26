@@ -7,7 +7,7 @@
 
 extern void func_1516944C(s32 arg0, s8 *arg1, u8 arg2, void *arg3);
 
-void func_151ABE00(struct127 *arg0) {
+void func_151ABE00(Actor *arg0) {
     struct {
         void *field0;
         u8 field8;

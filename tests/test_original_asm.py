@@ -119,6 +119,17 @@ class OriginalAssemblyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported US code overlay"):
             original_asm.reference_image(Path("."), entry)
 
+    def test_each_image_resolves_names_from_its_own_symbol_file(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            symbols = root / "config/symbols"
+            self.assertEqual({}, original_asm.declared_symbols(root, True))
+            symbols.mkdir(parents=True)
+            (symbols / "us.txt").write_text("memory_free = 0x80004074; // type:func\n")
+            (symbols / "game-us.txt").write_text("memory_free = 0x10004074; // type:func\n")
+            self.assertEqual({"memory_free": 0x80004074}, original_asm.declared_symbols(root, False))
+            self.assertEqual({"memory_free": 0x10004074}, original_asm.declared_symbols(root, True))
+
     def test_main_verifier_assembles_independent_full_span_and_rejects_changed_bytes(self):
         with tempfile.TemporaryDirectory() as temporary, ExitStack() as stack:
             root = Path(temporary)

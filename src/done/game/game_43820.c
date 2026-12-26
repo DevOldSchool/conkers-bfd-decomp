@@ -10,8 +10,8 @@ void func_15016370(void) {
     s32 i;
 
     for (i = 0; i < D_8008FD8C; i++) {
-        D_800CC2D0[i].extension->height = 0xB4;
-        D_800CC2D0[i].extension->width = 0x3C;
-        D_800CC2D0[i].extension->depth = 0x3C;
+        gActors[i].extension->height = 0xB4;
+        gActors[i].extension->width = 0x3C;
+        gActors[i].extension->depth = 0x3C;
     }
 }

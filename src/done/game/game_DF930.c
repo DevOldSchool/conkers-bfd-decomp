@@ -11,7 +11,7 @@ s32 func_150B2480(s32 arg0, s32 arg1) {
 }
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_150B2494(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
 
     position[0] = arg0->x_position;
@@ -54,11 +54,11 @@ s32 func_150B2570(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 directionSin;
     f32 pitchCos;
 
-    directionCos = func_151423D8((u8)(arg8 - 0x40));
-    directionSin = func_151423D8((u8)arg8);
+    directionCos = effect_cos_byte((u8)(arg8 - 0x40));
+    directionSin = effect_cos_byte((u8)arg8);
     angle = (func_150ADA20() % 21U) - 0x1E;
-    pitchCos = func_151423D8((u8)(angle - 0x40));
-    scale = func_151423D8((u8)angle);
+    pitchCos = effect_cos_byte((u8)(angle - 0x40));
+    scale = effect_cos_byte((u8)angle);
     scale = 10.0f * scale;
     particle.position[0] = arg2;
     particle.position[1] = arg3;

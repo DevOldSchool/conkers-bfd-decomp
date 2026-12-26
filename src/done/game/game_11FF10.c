@@ -17,35 +17,35 @@ const Vec3f D_800A195C = { 0.0f, 71.0f, 9.0f };
 void func_10010630(u16, void *, s32, s16, u16);
 void func_15060F28(u8 *, s32);
 void func_1507CD64(void *, s32);
-void *func_15083E90(u8);
-void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
+void *actor_find_by_id(u8);
+void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 
 void level_w3_haunted_house_update(s32 arg0) {
     PlacedObject *resource;
     s32 i;
     s32 index;
-    struct127 *actor;
+    Actor *actor;
 
     // RULE-EXCEPTION: two spellings of the player target pointer, the reference loads D_800CC5EC twice (0x150F2A84 lw $t6 and 0x150F2A94 lw $t7); one spelling shares the load and scores 3065
-    if (D_800CC2D0[0].extension != NULL) {
+    if (gActors[0].extension != NULL) {
         if (D_800CC5EC->deathStage == 0) {
             for (i = 0; i < 2; i++) {
-                resource = func_151149AC(0xFA - i);
-                index = resource - D_800DBEF4;
+                resource = placed_object_find_by_id(0xFA - i);
+                index = resource - gPlacedObjects;
                 if (D_800DBF94[index] & 1) {
                     if (D_800CC40C != 0) {
-                        func_15060F28((u8 *)&D_800CC2D0[D_800CC40C - 100], 0);
+                        func_15060F28((u8 *)&gActors[D_800CC40C - 100], 0);
                     }
                     D_800CC49A = 0;
-                    func_15136C3C(D_800CC2D0, 0, 0, 1, 1, 0, 0xFF, 1);
-                    func_10010630(0x627, D_800CC2D0, 0x6D60, 0x1F4, 0x3E8);
-                    func_15145A50((u8 *)D_800CC2D0);
-                    func_1507CD64(D_800CC2D0, 6);
+                    func_15136C3C(gActors, 0, 0, 1, 1, 0, 0xFF, 1);
+                    func_10010630(0x627, gActors, 0x6D60, 0x1F4, 0x3E8);
+                    func_15145A50((u8 *)gActors);
+                    func_1507CD64(gActors, 6);
                     break;
                 }
             }
-            actor = func_15083E90(0xE);
+            actor = actor_find_by_id(0xE);
             // RULE-EXCEPTION: reuse, i holds the scroll after the loop; the reference keeps both in $s0 (0x150F2AA4 or $s0,$zero,$zero; 0x150F2C0C lw $s0,0x2E4($v0)) with five saved registers; a separate scroll local scores 1393 (extra $s5), holding it in resource 1393, in index 1853
             if (actor != NULL) {
                 i = actor->unk2E4.w;
@@ -59,7 +59,7 @@ void level_w3_haunted_house_update(s32 arg0) {
         }
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef struct Game11FF10F2C8CPacket {
     void *owner;
     u8 type;
@@ -70,7 +70,7 @@ typedef struct Game11FF10F2C8CPacket {
     u8 padD[3];
 } Game11FF10F2C8CPacket;
 
-void func_150F2C8C(struct127 *owner) {
+void func_150F2C8C(Actor *owner) {
     Game11FF10F2C8CPacket packet;
     TimedEffect *temp_v0;
 
@@ -79,9 +79,9 @@ void func_150F2C8C(struct127 *owner) {
     packet.field5 = 0;
     packet.fieldC = 0;
     packet.value = 0.0f;
-    temp_v0 = func_15149130(0x12C, -1, 0x5C, -1, 0, 0x44, 0x10, 0xFF, 1);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x5C, -1, 0, 0x44, 0x10, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0x10);
+        memcpy(temp_v0 + 1, &packet, 0x10);
     }
 }
 typedef struct Game11FF10Spawn {
@@ -112,7 +112,7 @@ typedef struct Game11FF10Spawn {
 } Game11FF10Spawn;
 
 typedef struct Game11FF10Packet {
-    struct127 *owner;
+    Actor *owner;
     u8 type;
     f32 field8;
     f32 fieldC;
@@ -124,7 +124,7 @@ typedef struct Game11FF10Packet {
 } Game11FF10Packet;
 
 typedef struct Game11FF10Emitter {
-    struct127 *target;
+    Actor *target;
     u8 type;
     u8 field5;
     u8 pad6[2];
@@ -150,7 +150,7 @@ f32 func_150ADA68(void);
 
 void func_150F2D14(Game11FF10Owner *arg0) {
     Game11FF10Emitter *emitter;
-    struct127 *target;
+    Actor *target;
     Game11FF10Spawn spawn;
     Game11FF10Packet packet;
     BeamEffect *result;
@@ -172,10 +172,10 @@ void func_150F2D14(Game11FF10Owner *arg0) {
     }
     emitter->field5 = target->unk222;
     if (target->unk222) {
-        func_1502EA98(&D_800CC2D0[target->unk222], 0xFF, 0, 0, 0x50, 0, 0xF);
+        func_1502EA98(&gActors[target->unk222], 0xFF, 0, 0, 0x50, 0, 0xF);
     }
     if (target->jointMatrices != 0 && emitter->count > 0) {
-        emitter->timer += 0.148f * D_800BE9A4;
+        emitter->timer += 0.148f * gFrameTimeStep;
         if (emitter->timer > 1.0f) {
             do {
                 packet.owner = target;
@@ -214,7 +214,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     spawn.colors10[3] = 0xFF;
                     spawn.height = 0.0f;
                     spawn.width = 0.0f;
-                    spawn.field28 = D_800A5480;
+                    spawn.field28 = gVectorZero;
                     spawn.field34 = 1.0f;
                     spawn.field38 = 1.0f;
                     spawn.field3C = 1.0f;
@@ -230,7 +230,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     result = func_1513D2F0((s32)&spawn, (s32)&D_800A4AA0, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
                         arg0->fieldC, arg0->group);
                     if (result != NULL) {
-                        func_10022EC0(result + 1, &packet, 0x34);
+                        memcpy(result + 1, &packet, 0x34);
                     }
                 }
                 emitter->timer -= 1.0f;
@@ -252,7 +252,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_150F3214(BeamEffect *owner) {
-    struct127 *link;
+    Actor *link;
     Game11FF10Packet *slot;
     f32 scale;
 
@@ -268,7 +268,7 @@ s32 func_150F3214(BeamEffect *owner) {
     owner->width = scale;
     owner->alpha = (s8)(u32)(slot->alpha -
         ((slot->field18 * slot->field8) * slot->field8));
-    slot->field8 += D_800BE9A4;
+    slot->field8 += gFrameTimeStep;
     if (slot->fieldC < slot->field8) {
         return 0;
     }

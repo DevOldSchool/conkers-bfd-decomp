@@ -10,11 +10,11 @@
 void func_1505D2B8(void *, u8);
 s32 func_1507D754(u8 *);
 void func_15055B0C(u8 *, s32);
-void func_15053694(struct127 *);
+void func_15053694(Actor *);
 void func_150536D0(u8 *);
 void func_15060F28(u8 *, s32);
 
-s32 func_15053430(struct127 *owner) {
+s32 func_15053430(Actor *owner) {
     u8 flags;
     u8 index;
 
@@ -23,7 +23,7 @@ s32 func_15053430(struct127 *owner) {
         func_15060F28((u8 *)owner, 1);
         return 1;
     }
-    flags = D_800D1C90[index]->flags;
+    flags = gModelDescriptors[index]->flags;
     if (owner->unk10E != 0 && owner->unk10E < 0xF0) {
         func_1505D2B8(owner, 9);
     } else {
@@ -56,9 +56,9 @@ s32 func_15053430(struct127 *owner) {
 
 /* Call context: func_15060F28: unique active project prototype */
 void func_15060F28(u8 *, s32);
-s32 func_15053430(struct127 *);
+s32 func_15053430(Actor *);
 
-s32 func_150535F4(struct127 *owner) {
+s32 func_150535F4(Actor *owner) {
     u8 flags;
     u8 temp_v1;
 
@@ -68,7 +68,7 @@ s32 func_150535F4(struct127 *owner) {
             func_15060F28((u8 *)owner, 1);
             return 1;
         }
-        flags = D_800D1C90[temp_v1]->flags;
+        flags = gModelDescriptors[temp_v1]->flags;
         if ((flags & 0x10) ||
             ((flags & 8) && (owner->heightAboveGround == 0.0f)) ||
             (owner->unk10F == 0)) {
@@ -78,9 +78,9 @@ s32 func_150535F4(struct127 *owner) {
     return 0;
 }
 /* Call context: func_1506160C: unique active project prototype */
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 
-void func_15053694(struct127 *arg0) {
+void func_15053694(Actor *arg0) {
     arg0->interaction_state = 8;
     arg0->collisionRadius = 0;
     arg0->collisionHalfHeight = 0;

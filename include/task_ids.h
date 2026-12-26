@@ -3,7 +3,7 @@
 
 /*
  * Task numbers: the index into the task table gTaskTable, the bit in the flags
- * at D_800D2E4C and the low ten bits of an EventScript's key. The meaning
+ * at gTaskDoneBits and the low ten bits of an EventScript's key. The meaning
  * and order come from the debug ROM, whose task lister prints a label per task
  * from the string table at debugger address 0x1600AF0C.
  *

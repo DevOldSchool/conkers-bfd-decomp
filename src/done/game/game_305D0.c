@@ -28,8 +28,8 @@ void func_15003120(s32 arg0, s32 arg1, LevelColorGroup *arg2) {
         D_800B0E34[arg0] = i;
     }
 }
-void *func_10003C40(s32, s32, s32, s32);
-void func_100226F0(void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void bzero(void *, s32);
 void func_15003120(s32, s32, LevelColorGroup *);
 void func_150034B4(void);
 void func_150039BC(s32);
@@ -62,10 +62,10 @@ void func_150031EC(s32 level) {
     }
     func_150034B4();
     if (success != 0) {
-        D_800B0E30 = func_10003C40(count * 4, 1, 0, 0);
-        D_800B0E34 = func_10003C40(count, 1, 0, 0);
-        func_100226F0(D_800B0E34, count);
-        func_100226F0(D_800B0E30, count);
+        D_800B0E30 = memory_alloc(count * 4, 1, 0, 0);
+        D_800B0E34 = memory_alloc(count, 1, 0, 0);
+        bzero(D_800B0E34, count);
+        bzero(D_800B0E30, count);
         D_800B0E38 = count;
         for (index = 0; index < count; index++) {
             model = entries[index].model;
@@ -119,7 +119,7 @@ void func_150034B4(void) {
     }
     D_800D9F58 = 0xFFFF;
     D_800D9F5C = -1;
-    if ((D_800BE9F0 != LEVEL_W1_BARN_INSIDE) && (D_800BE9F0 != LEVEL_W1_VOLCANO_RACE)) {
+    if ((gLevel != LEVEL_W1_BARN_INSIDE) && (gLevel != LEVEL_W1_VOLCANO_RACE)) {
         D_800D9F60 = 0;
         return;
     }
@@ -619,9 +619,9 @@ const u16 D_80091D20[0x1E52] = {
     1246, 1529,
 };
 
-void func_10004074(s32);
-void *func_10003C40(s32, s32, s32, s32);
-void func_10004514(s32, s32, s32, s32);
+void memory_free(s32);
+void *memory_alloc(s32, s32, s32, s32);
+void rom_read(s32, s32, s32, s32);
 
 void func_15003570(void) {
     u8 *buffer;
@@ -631,7 +631,7 @@ void func_15003570(void) {
     s32 compressedSize;
     s32 header;
 
-    buffer = func_10003C40(0x10, 1, 2, 0);
+    buffer = memory_alloc(0x10, 1, 2, 0);
     romAddress = (u32)&D_1A37E0;
     for (i = 0; i < 0x1E52; i++) {
         compressedSize = D_80091D20[i];
@@ -643,12 +643,12 @@ void func_15003570(void) {
         }
         // RULE-EXCEPTION: compiler-deleted, the table read above and this sum are never used (only 0x10 bytes are loaded); they colour the size-table pointer before the output pointer (0x15003608 lhu $t6,0x0($s2), 0x15003630 sh $v1,-0x2($s3)); without the sum $s2 and $s3 swap (score 75), without the read too 85; a separate size local or compressedSize++ in the odd branch gives the same code
         compressedSize += odd;
-        func_10004514(romAddress, (s32)buffer, 0x10, 1);
+        rom_read(romAddress, (s32)buffer, 0x10, 1);
         header = (buffer[odd] << 24) + (buffer[odd + 1] << 16) + (buffer[odd + 2] << 8) + buffer[odd + 3];
         D_800B87A0[i] = header;
         romAddress += D_80091D20[i] + odd;
     }
-    func_10004074((s32)buffer);
+    memory_free((s32)buffer);
 }
 void func_150026E8(s32);
 s32 func_15002878(void);
@@ -672,23 +672,23 @@ void func_15003668(s32 level) {
     func_15001460((s8 *)D_800B0E00[3]);
     func_150026E8(1);
     func_150026C4(2);
-    for (index = 0; index < D_800DBEF0; index++) {
-        if ((D_800DBEF4[index].flags & 0x60) != 0x20) {
-            func_15002724((s32)D_800DBEF4[index].commands);
+    for (index = 0; index < gPlacedObjectCount; index++) {
+        if ((gPlacedObjects[index].flags & 0x60) != 0x20) {
+            func_15002724((s32)gPlacedObjects[index].commands);
         }
     }
     func_15002754();
     D_800D2C68 = 1;
     D_800D2C2C = 0;
-    for (index = 0; index < D_800DBEF0; index++) {
-        if ((D_800DBEF4[index].flags & 0x60) != 0x20) {
+    for (index = 0; index < gPlacedObjectCount; index++) {
+        if ((gPlacedObjects[index].flags & 0x60) != 0x20) {
             start = D_800DBE38;
-            D_800DBEF4[index].firstTriangle = D_800DBE38;
-            func_15001460((s8 *)D_800DBEF4[index].commands);
-            D_800DBEF4[index].triangleCount = D_800DBE38 - start;
+            gPlacedObjects[index].firstTriangle = D_800DBE38;
+            func_15001460((s8 *)gPlacedObjects[index].commands);
+            gPlacedObjects[index].triangleCount = D_800DBE38 - start;
         } else {
-            D_800DBEF4[index].firstTriangle = 0;
-            D_800DBEF4[index].triangleCount = 0;
+            gPlacedObjects[index].firstTriangle = 0;
+            gPlacedObjects[index].triangleCount = 0;
         }
     }
     func_150026E8(2);
@@ -718,7 +718,7 @@ void func_150038A0(void) {
 /* Descriptive role: flat_asset_find_cached_index.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
-s32 func_1500390C(s32 cachedAddress) {
+s32 flat_asset_find_cached_index(s32 cachedAddress) {
     s32 resourceIndex;
 
     for (resourceIndex = 0; resourceIndex < 0x1E52; resourceIndex++) {

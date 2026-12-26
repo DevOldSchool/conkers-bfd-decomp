@@ -23,17 +23,17 @@ typedef struct GameDAFA0Swayer {
 } GameDAFA0Swayer;
 
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);
+f32 math_wrap_two_pi(f32);
 
 /* Advances two phases by the frame step, wraps them and scales their sines into unk_20 and unk_28. */
 s32 func_150AE2A0(GameDAFA0Swayer *arg0) {
     GameDAFA0Sway *sway;
 
-    arg0->sway.phaseX += 0.065f * D_800BE9A4;
-    arg0->sway.phaseZ += 0.0484f * D_800BE9A4;
+    arg0->sway.phaseX += 0.065f * gFrameTimeStep;
+    arg0->sway.phaseZ += 0.0484f * gFrameTimeStep;
     sway = &arg0->sway;
-    sway->phaseX = func_15144B68(sway->phaseX);
-    sway->phaseZ = func_15144B68(sway->phaseZ);
+    sway->phaseX = math_wrap_two_pi(sway->phaseX);
+    sway->phaseZ = math_wrap_two_pi(sway->phaseZ);
     arg0->unk_20 = func_15047D60(sway->phaseX) * 3.0860002f;
     arg0->unk_28 = func_15047D60(sway->phaseZ) * 5.9140005f;
     return 1;
@@ -42,7 +42,7 @@ s32 func_150AE2A0(GameDAFA0Swayer *arg0) {
 s32 func_150AE35C(s32 arg0) {
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_15142914(void *, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
@@ -70,8 +70,8 @@ void *func_150AE36C(BeamEffect *arg0, s16 arg1) {
     result = vertices;
     if (vertices != 0) {
         if (created != 0) {
-            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
-            func_10022EC0((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
+            memcpy(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
+            memcpy((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
         }
         offset = arg1 * 4;
     } else {

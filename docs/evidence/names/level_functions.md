@@ -1,9 +1,8 @@
 # Functions of one level
 
-[Names and their evidence](README.md) · [Waiting names](waiting_names.md)
+[Names and their evidence](README.md) · [Function names](function_names.md)
 
-118 of the 121 names are applied; the three marked "waits" stand in a file with
-a pending function. The level names come from `include/level_ids.h` (see
+All 121 names are applied. The level names come from `include/level_ids.h` (see
 [constants](README.md#constants)).
 
 The scene header of each level (asset bank `15`, one record per level number)
@@ -166,13 +165,13 @@ have in common; the levels are listed.
 
 | Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150D1410` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_pre_update` (waits) | game_FE850.c |
+| 1 | `func_150D1410` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_pre_update` | game_FE850.c |
 
 ### `actorPostUpdateCallback`: `D_8008600C`
 
 | Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150D146C` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_post_update` (waits) | game_FE850.c |
+| 1 | `func_150D146C` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_post_update` | game_FE850.c |
 
 ### Drawing
 
@@ -183,5 +182,5 @@ have in common; the levels are listed.
 | `func_150C8600` | `level_w1_dino_arena_draw` | game_F5800.c |
 | `func_15100464` | `level_wmp_heist_draw` | game_12D7F0.c |
 | `func_150DFBD0` | `level_w2_harbour_draw` | game_10D080.c |
-| `func_150CF5E8` | `level_w1_poo_boss_draw` (waits) | game_FC9E0.c |
+| `func_150CF5E8` | `level_w1_poo_boss_draw` | game_FC9E0.c |
 | `func_150D765C` | `level_wmp_volcano_race_draw` | game_104AE0.c |

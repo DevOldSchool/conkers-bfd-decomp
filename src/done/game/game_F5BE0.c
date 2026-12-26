@@ -8,15 +8,15 @@
  */
 
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_151EFEB8(void *, s32);
+void guMtxL2F(void *, s32);
 void *func_15073118(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 
-s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150C8730(ActorAttachment *arg0, Actor *arg1) {
     s32 kind;
     struct197 *state;
     s32 base;
     u8 flag;
-    struct127 *object;
+    Actor *object;
     f32 *m;
     s32 offset;
     u8 transform[0x40];
@@ -36,11 +36,11 @@ s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
     }
     kind = arg1->animationId.uh;
     if ((kind == 0x14 && 10.0f < state->animationTime) || kind == 0x23) {
-        flag = D_800BE9C0;
+        flag = gFrameBufferIndex;
         base = (s32)arg0->matrices;
         offset = (flag == 0) << 6;
         base += offset;
-        func_151EFEB8(transform, base);
+        guMtxL2F(transform, base);
         m = (f32 *)transform;
         m[3] = 0.0f;
         m[7] = 0.0f;

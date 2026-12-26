@@ -28,7 +28,7 @@ extern Game156160Record D_800DC028[];
  */
 s16 D_80089550 = 0;
 
-void func_151298C0(struct108 *arg0, s32 arg1) {
+void func_151298C0(Camera *arg0, s32 arg1) {
     if (D_80089550 != 0) {
         D_800DC028[arg0->viewIndex].field_2 = 0;
         D_800DC028[arg0->viewIndex].field_4 = -1.0f;
@@ -37,7 +37,7 @@ void func_151298C0(struct108 *arg0, s32 arg1) {
 }
 void func_15049148(void *, f32, void *);
 void func_1504917C(void *, void *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_151236D0(u8 *);
@@ -45,7 +45,7 @@ void func_1512C150(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15129934(struct108 *actor) {
+void func_15129934(Camera *actor) {
     f32 x;
     Vec3f direction;
     f32 z;
@@ -56,11 +56,11 @@ void func_15129934(struct108 *actor) {
     f32 dy;
     f32 dz;
 
-    if (D_80089550 != 0 && actor->unk73C == 0) {
+    if (D_80089550 != 0 && actor->aiming == 0) {
         actor->unk_27C.x = actor->fixedPosition.x;
         actor->unk_27C.y = actor->fixedPosition.y;
         actor->unk_27C.z = actor->fixedPosition.z;
-        func_15048F90(&actor->unk_27C, &actor->lookAt, &direction);
+        vector_subtract(&actor->unk_27C, &actor->lookAt, &direction);
         func_1504917C(&direction, &direction);
         dx = actor->lookAt.x - actor->unk_27C.x;
         dy = actor->lookAt.y - actor->unk_27C.y;
@@ -78,7 +78,7 @@ void func_15129934(struct108 *actor) {
             actor->previousPosition.x = x;
             actor->positionVelocity.x = 0;
         } else {
-            func_150495B0(&actor->position.x, x, &actor->positionVelocity.x,
+            math_spring_to_target(&actor->position.x, x, &actor->positionVelocity.x,
                          1.0f, 3.0f, actor->timeStep);
         }
         if (actor->snapUpdates != 0) {
@@ -86,7 +86,7 @@ void func_15129934(struct108 *actor) {
             actor->previousPosition.y = y;
             actor->positionVelocity.y = 0;
         } else {
-            func_150495B0(&actor->position.y, y, &actor->positionVelocity.y,
+            math_spring_to_target(&actor->position.y, y, &actor->positionVelocity.y,
                          1.0f, 2.0f, actor->timeStep);
         }
         if (actor->snapUpdates != 0) {
@@ -94,11 +94,11 @@ void func_15129934(struct108 *actor) {
             actor->previousPosition.z = z;
             actor->positionVelocity.z = 0;
         } else {
-            func_150495B0(&actor->position.z, z, &actor->positionVelocity.z,
+            math_spring_to_target(&actor->position.z, z, &actor->positionVelocity.z,
                          1.0f, 3.0f, actor->timeStep);
         }
         func_1512C150(actor);
-        if (actor->snapUpdates != 0 || (actor->unk84 & 0x400000U) != 0 ||
+        if (actor->snapUpdates != 0 || (actor->availableModes & 0x400000U) != 0 ||
             func_150A3FC4(actor->position.x, actor->position.z,
                          actor->floorTriangle, &actor->floorVertices, &actor->unk35C) == 0) {
             func_1510E7A4(0, 0, &surface, (s32)&actor->waterY, (s32)&actor->attributes, 0,

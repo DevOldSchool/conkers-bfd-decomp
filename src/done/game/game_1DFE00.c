@@ -26,7 +26,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 typedef struct Game1DFE00Link {
-    struct127 *target;
+    Actor *target;
     u8 id;
     u8 bone;
     u8 pad6[2];
@@ -46,11 +46,11 @@ typedef struct Game1DFE00Beam {
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 void func_15143134(const f32 *, f32 *, s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151B2974(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
     Game1DFE00Link *link;
@@ -81,13 +81,13 @@ Gfx *func_151B2974(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
         func_15143134((f32 *)&link->start, (f32 *)&start, matrix);
         func_15143134((f32 *)&link->end, (f32 *)&end, matrix);
         flag = 1;
-        camera = &D_800DBFF0[arg2].position;
-        gdl = func_15142B7C(gdl, 0x200005, 0x60600);
+        camera = &gCameras[arg2].position;
+        gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
         gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
-        gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-        gdl = func_15142CF0(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-        gdl = func_1513F4E4(gdl, 0x2B, &flag);
-        gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &flag);
+        gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+        gdl = render_set_prim_color(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+        gdl = render_set_combine_mode(gdl, 0x2B, &flag);
+        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &flag);
         delta.x = end.x - start.x;
         toCamera.x = delta.x * 0.5f + start.x - camera->x;
         delta.y = end.y - start.y;
@@ -155,22 +155,22 @@ void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         temp_v1 = arg1->subject.address;
         actor = (s32)temp_v0[0].actor;
         if (temp_v1 == actor) {
-            temp_v0[0].actor = (struct127 *)arg1->unk_04.address;
+            temp_v0[0].actor = (Actor *)arg1->unk_04.address;
             temp_v0[0].actorKey = arg1->unk_09;
         } else if ((replacement = arg1->unk_04.address) == actor) {
-            temp_v0[0].actor = (struct127 *)temp_v1;
+            temp_v0[0].actor = (Actor *)temp_v1;
             temp_v0[0].actorKey = arg1->unk_08;
         }
         replacement = arg1->unk_04.address;
         temp_v1 = arg1->subject.address;
         actor = (s32)temp_v0[1].actor;
         if (temp_v1 == actor) {
-            temp_v0[1].actor = (struct127 *)replacement;
+            temp_v0[1].actor = (Actor *)replacement;
             temp_v0[1].actorKey = arg1->unk_09;
             return;
         }
         if (replacement == actor) {
-            temp_v0[1].actor = (struct127 *)temp_v1;
+            temp_v0[1].actor = (Actor *)temp_v1;
             temp_v0[1].actorKey = arg1->unk_08;
         }
     }

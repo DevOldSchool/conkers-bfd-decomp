@@ -112,7 +112,7 @@ void func_151321D0(Game15F680TransformState *arg0) {
         }
     }
     if ((arg0->flags60 & 0x80) && !dead) {
-        arg0->lifetime64 -= D_800BE9E4;
+        arg0->lifetime64 -= gFrameTicks;
         if (arg0->lifetime64 < 0) {
             dead = 1;
         }
@@ -134,7 +134,7 @@ void func_151321D0(Game15F680TransformState *arg0) {
         if (arg0->cleanup76 != 0) {
             D_8008997C[arg0->cleanup76](arg0);
         }
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 
@@ -166,7 +166,7 @@ typedef struct {
     ModelResourceNode *node;
 } Game15F680Owner;
 
-void func_100043B4(void *, s32);
+void memory_set_tag(void *, s32);
 void func_151325C8(ModelEffect *);
 
 void func_15132444(u8 *arg0) {
@@ -198,8 +198,8 @@ void func_15132444(u8 *arg0) {
                     D_800DC464 = node->prev;
                 }
             }
-            func_100043B4(owner->node->resource, 4);
-            func_100043B4(owner->node, 4);
+            memory_set_tag(owner->node->resource, 4);
+            memory_set_tag(owner->node, 4);
         }
     }
     func_151325C8((ModelEffect *)owner);
@@ -212,20 +212,20 @@ void func_15132570(void *arg0) {
 }
 void func_1513259C(void *arg0) {
     func_15132444(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
-void func_100043B4(void *, s32);
+void memory_set_tag(void *, s32);
 
 void func_151325C8(ModelEffect *arg0) {
     s32 i;
 
-    for (i = 0; i <= D_80082FA0; i++) {
+    for (i = 0; i <= gViewLastIndex; i++) {
         if ((s32)arg0->lights.lights[i] != 0) {
-            func_100043B4((void *)(s32)arg0->lights.lights[i], 4);
+            memory_set_tag((void *)(s32)arg0->lights.lights[i], 4);
         }
     }
     if ((s32)arg0->lights.ambient != 0) {
-        func_100043B4((void *)(s32)arg0->lights.ambient, 4);
+        memory_set_tag((void *)(s32)arg0->lights.ambient, 4);
     }
 }
 typedef struct Game15F680Source {
@@ -273,12 +273,12 @@ typedef struct {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void *func_10003C40(s32, s32, s32, s32);
-void func_10004074(void *);
-void *func_10022EC0(void *, const void *, u32);
+void *memory_alloc(s32, s32, s32, s32);
+void memory_free(void *);
+void *memcpy(void *, const void *, u32);
 s32 model_resource_load_by_lookup_selector(s32, struct ModelResourceNode *, void *);
 void *func_1515D480(s32);
-void func_15168A9C(void *);
+void effect_unlink(void *);
 
 void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
                     s32 group) {
@@ -289,15 +289,15 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
     if (D_800DC63C >= 0x12D) {
         return NULL;
     }
-    obj = func_15167A68((src->flags & 0x4000) ? 0x48 : 0x19, group, arg4 + 0x170, 1, arg5, (src->flags & 0x400000) ? 2 : 1);
+    obj = effect_create((src->flags & 0x4000) ? 0x48 : 0x19, group, arg4 + 0x170, 1, arg5, (src->flags & 0x400000) ? 2 : 1);
     if (obj == NULL) {
         return NULL;
     }
     if (D_800DC468[src->index] == 0) {
-        node = func_10003C40(0x10, 1, 2, (src->flags & 0x400000) ? 2 : 1);
+        node = memory_alloc(0x10, 1, 2, (src->flags & 0x400000) ? 2 : 1);
         if (node == NULL) {
-            func_15168A9C(obj);
-            func_10004074(obj);
+            effect_unlink(obj);
+            memory_free(obj);
             return NULL;
         }
         if (model_resource_load_by_lookup_selector(src->index, node, obj) != 0) {
@@ -311,8 +311,8 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             node->prev = NULL;
             node->index = src->index;
             if (src->flags & 0x100000) {
-                if (D_800BE9F0 == LEVEL_W1_WINDMILL_EXPLODED || D_800BE9F0 == LEVEL_THE_WINDMILL || D_800BE9F0 == LEVEL_W2_HARBOUR || D_800BE616 != 0 ||
-                    D_800BE9F0 == LEVEL_W1_BRONTO_CAVERN) {
+                if (gLevel == LEVEL_W1_WINDMILL_EXPLODED || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W2_HARBOUR || D_800BE616 != 0 ||
+                    gLevel == LEVEL_W1_BRONTO_CAVERN) {
                     node->keepLoaded = 0;
                 } else {
                     node->keepLoaded = 1;
@@ -321,9 +321,9 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
                 node->keepLoaded = 0;
             }
         } else {
-            func_15168A9C(obj);
-            func_10004074(obj);
-            func_10004074(node);
+            effect_unlink(obj);
+            memory_free(obj);
+            memory_free(node);
             return NULL;
         }
     } else {
@@ -339,14 +339,14 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             }
         }
         if (count <= 0) {
-            func_15168A9C(obj);
-            func_10004074(obj);
+            effect_unlink(obj);
+            memory_free(obj);
             return NULL;
         }
     }
     D_800DC468[src->index]++;
     obj->node = node;
-    func_10022EC0(obj->copy, src, 0x7C);
+    memcpy(obj->copy, src, 0x7C);
     obj->unk149 = 0;
     obj->unk134 = 0.0f;
     obj->unk138 = 0.0f;
@@ -372,7 +372,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
     }
     obj->unk164 = NULL;
     if (arg1 != 0) {
-        for (i = 0; i <= D_80082FA0; i++) {
+        for (i = 0; i <= gViewLastIndex; i++) {
             obj->resources[i] = func_1515D480(arg1);
         }
         obj->unk164 = func_1515D440();
@@ -399,9 +399,9 @@ void func_15132A88(Game15F680TransformState *arg0) {
             arg0->flags60 = temp_v0 | 0x200000;
             return;
         }
-        temp_v0_2 = D_8008998C[arg0->matrixCallback]((u8 *)arg0 + (D_800BE9C0 << 6) + 0x90, arg0);
+        temp_v0_2 = D_8008998C[arg0->matrixCallback]((u8 *)arg0 + (gFrameBufferIndex << 6) + 0x90, arg0);
         if (temp_v0_2 == -1) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         if (temp_v0_2 == 0) {
@@ -412,8 +412,8 @@ void func_15132A88(Game15F680TransformState *arg0) {
     }
 }
 
-s32 *func_15142B7C(s32 *, s32, s32);
-void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
+s32 *render_set_geometry_mode(s32 *, s32, s32);
+void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
 s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
 
@@ -446,21 +446,21 @@ s32 *func_15132B80(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
             gdl = D_800899A4[state->drawMode79](gdl, state, viewport);
         }
     }
-    gdl = func_15142C10(gdl, 0, 0, 0, state->alpha70, &enabled);
-    gdl = func_15142B7C(gdl,
+    gdl = render_set_env_color(gdl, 0, 0, 0, state->alpha70, &enabled);
+    gdl = render_set_geometry_mode(gdl,
         ((state->flags60 & 0x800) ? 0x20000 : 0) | ((state->flags60 & 0x1000) ? 0x400000 : 0) | 1 | 4 | 0x200000,
         ((state->flags60 & 0x800) ? 0 : 0x20000) | ((state->flags60 & 0x1000) ? 0 : 0x400000) | 0x600 | 0x10000 | 0x40000 | 0x80000);
     if (state->flags60 & 0x800) {
         gdl = (s32 *)func_151462C8((s32)gdl, state->field14C, state->field7A, state->actor, state->actorKey, viewport,
                                     &state->positionX, (state->flags60 & 0x1000) ? 1 : 0, state->ground);
     }
-    { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices90[D_800BE9C0]; }
+    { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices90[gFrameBufferIndex]; }
     { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDE000000; command->w1 = **state->displayList8C; }
     return gdl;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 s32 func_15044380(f32, f32, f32, void *, s32, s32);
 
 typedef struct {
@@ -496,20 +496,20 @@ s32 func_15132DDC(ModelEffect *arg0) {
     f32 speed;
 
     if (arg0->flags & 7) {
-        func_10022EC0(&prior, &arg0->position, 0xC);
+        memcpy(&prior, &arg0->position, 0xC);
     }
     if (arg0->flags & 8) {
-        arg0->velocity.y += arg0->gravity * D_800BE9A4;
+        arg0->velocity.y += arg0->gravity * gFrameTimeStep;
     }
     if (arg0->flags & 0x20) {
-        arg0->position.x += arg0->velocity.x * D_800BE9A4;
-        arg0->position.y += arg0->velocity.y * D_800BE9A4;
-        arg0->position.z += arg0->velocity.z * D_800BE9A4;
+        arg0->position.x += arg0->velocity.x * gFrameTimeStep;
+        arg0->position.y += arg0->velocity.y * gFrameTimeStep;
+        arg0->position.z += arg0->velocity.z * gFrameTimeStep;
     }
     if (arg0->flags & 0x40) {
-        arg0->rotation.x += arg0->rotationSpeed.x * D_800BE9A4;
-        arg0->rotation.y += arg0->rotationSpeed.y * D_800BE9A4;
-        arg0->rotation.z += arg0->rotationSpeed.z * D_800BE9A4;
+        arg0->rotation.x += arg0->rotationSpeed.x * gFrameTimeStep;
+        arg0->rotation.y += arg0->rotationSpeed.y * gFrameTimeStep;
+        arg0->rotation.z += arg0->rotationSpeed.z * gFrameTimeStep;
     }
     if (arg0->flags & 7) {
         test.x = arg0->position.x;
@@ -532,7 +532,7 @@ s32 func_15132DDC(ModelEffect *arg0) {
                     return 0;
                 }
                 if (arg0->flags & 0x10) {
-                    func_10022EC0(&arg0->origin, &arg0->position, 0xC);
+                    memcpy(&arg0->origin, &arg0->position, 0xC);
                 }
             }
             if (arg0->ground.active == 3) {
@@ -570,7 +570,7 @@ s32 func_15132DDC(ModelEffect *arg0) {
                         arg0->unk_148 |= 0x10;
                         arg0->unk_140 = speed;
                         arg0->unk_144 = 1.0f / speed;
-                        arg0->unk_14A = func_150484A0(probe.pos.x - arg0->position.x, probe.pos.z - arg0->position.z) * 40.743664f;
+                        arg0->unk_14A = math_atan2(probe.pos.x - arg0->position.x, probe.pos.z - arg0->position.z) * 40.743664f;
                     }
                 }
                 if (arg0->wallCallback != 0 &&
@@ -578,14 +578,14 @@ s32 func_15132DDC(ModelEffect *arg0) {
                     return 0;
                 }
                 if (arg0->flags & 0x10) {
-                    func_10022EC0(&arg0->origin, &arg0->position, 0xC);
+                    memcpy(&arg0->origin, &arg0->position, 0xC);
                 }
             }
         }
     }
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_151332DC(Game15F680TransformState *arg0) {
     s32 unused;
@@ -597,13 +597,13 @@ s32 func_151332DC(Game15F680TransformState *arg0) {
     arg0->scaleY = 1.0f;
     arg0->scaleZ = 1.0f;
     if (arg0->flags60 & 0x40) {
-        arg0->rotationX += arg0->rotationSpeedX * D_800BE9A4;
-        arg0->rotationY += arg0->rotationSpeedY * D_800BE9A4;
-        arg0->rotationZ += arg0->rotationSpeedZ * D_800BE9A4;
+        arg0->rotationX += arg0->rotationSpeedX * gFrameTimeStep;
+        arg0->rotationY += arg0->rotationSpeedY * gFrameTimeStep;
+        arg0->rotationZ += arg0->rotationSpeedZ * gFrameTimeStep;
     }
-    arg0->phase149 += (s32)(576.0f * arg0->field144) * D_800BE9E4;
+    arg0->phase149 += (s32)(576.0f * arg0->field144) * gFrameTicks;
     if (arg0->phase149 < 0x80) {
-        amplitude = func_151423D8((u8)(arg0->phase149 - 0x40));
+        amplitude = effect_cos_byte((u8)(arg0->phase149 - 0x40));
         amplitude = (1.0f - arg0->field14) * (1.0f - arg0->field144) * amplitude;
         if (arg0->flags148 & 8) {
             arg0->scaleX *= 1.0f + amplitude;
@@ -612,8 +612,8 @@ s32 func_151332DC(Game15F680TransformState *arg0) {
             arg0->positionY = arg0->origin[1] - amplitude * arg0->field10;
         }
         if (arg0->flags148 & 0x10) {
-            cosine = func_151423D8((u8)(arg0->angle14A - 0x40));
-            sine = func_151423D8((u8)arg0->angle14A);
+            cosine = effect_cos_byte((u8)(arg0->angle14A - 0x40));
+            sine = effect_cos_byte((u8)arg0->angle14A);
             arg0->scaleX *= 1.0f - amplitude;
             arg0->scaleY *= 1.0f + amplitude;
             arg0->scaleZ *= 1.0f - amplitude;
@@ -623,7 +623,7 @@ return_active:
             return 1;
         }
     } else {
-        func_10022EC0(&arg0->positionX, arg0->origin, 0xC);
+        memcpy(&arg0->positionX, arg0->origin, 0xC);
         arg0->phase149 = 0;
         arg0->flags148 &= 0xFFE7;
     }
@@ -649,7 +649,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
         // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)
         EffectEvent *event = arg1;
-        struct127 *cur = event->subject.actor;
+        Actor *cur = event->subject.actor;
 
         if (cur == arg0->actor) {
             arg0->actor = event->unk_04.actor;
@@ -659,7 +659,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
             arg0->actorKey = event->unk_08;
         }
     } else if (arg2 == 0) {
-        struct127 *cur = arg1->subject.actor;
+        Actor *cur = arg1->subject.actor;
 
         if (cur == arg0->actor ||
             arg1->unk_04.key == arg0->actorKey) {
@@ -705,7 +705,7 @@ s32 func_15133760(s32 arg0, Game15F680TransformState *arg1) {
 }
 
 s32 func_151337C0(ModelEffect *arg0) {
-    f32 *rate = &D_800BE9A4;
+    f32 *rate = &gFrameTimeStep;
 
     arg0->position.x += arg0->velocity.x * *rate;
     arg0->position.y += (arg0->velocity.y * *rate) + (arg0->gravity * *rate * *rate * 0.5f);
@@ -778,7 +778,7 @@ void func_150A7790(void *, s32);
 s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     f32 matrix[18];
     f32 (*jointMatrices)[4][4];
-    struct127 *actor;
+    Actor *actor;
 
     actor = arg1->actor;
     if ((actor == 0) || (actor->interaction_state == 0) ||
@@ -794,11 +794,11 @@ s32 func_15133A94(void *arg0, ModelEffect *arg1) {
         return 0;
     }
     if (D_800C3E90 != 0) {
-        func_10022EC0(arg0,
+        memcpy(arg0,
                       jointMatrices[*(u8 *)(arg1 + 1)],
                       0x40);
     } else {
-        func_10022EC0(matrix,
+        memcpy(matrix,
                       jointMatrices[*(u8 *)(arg1 + 1)],
                       0x40);
         matrix[3] = 0.0f;
@@ -838,12 +838,12 @@ s32 func_15133B98(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32
     return 1;
 }
 s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_15133C58(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     func_15133B98(arg0, arg1, arg2, arg3, arg4, arg5);
     if (func_150ADA20() & 1) {
-        func_10010F88((func_150ADA20() % 9U) + 0x2DE, 0x2EE0U, 0, 0, 0,
+        sound_play((func_150ADA20() % 9U) + 0x2DE, 0x2EE0U, 0, 0, 0,
                       arg1, arg2, arg3, 0x1F4, 0x3E8);
     }
     return 1;
@@ -851,7 +851,7 @@ s32 func_15133C58(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
 s32 func_15133D20(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     func_15133B98(arg0, arg1, arg2, arg3, arg4, arg5);
     if (func_150ADA20() & 1) {
-        func_10010F88((func_150ADA20() % 10U) + 0x1B8, 0x5DC0U, 0, 0, 0,
+        sound_play((func_150ADA20() % 10U) + 0x1B8, 0x5DC0U, 0, 0, 0,
                       (s32)arg1, (s32)arg2, (s32)arg3, 0x1F4, 0x3E8);
     }
     return 1;
@@ -863,17 +863,17 @@ void func_15133DE8(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
         temp_v0 = arg1->subject.address;
         if ((temp_v0 == (s32)arg0->actor) ||
             (arg0->actorKey == arg1->unk_04.key)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }
-void func_15169260(void *, s32, s32, u8);
+void effect_send_event(void *, s32, s32, u8);
 
 void func_15133E3C(s32 arg0, u8 arg1) {
     Func15133E3CData sp18;
 
     sp18 = D_800A3860;
-    func_15169260(&sp18, 2, arg0, arg1);
+    effect_send_event(&sp18, 2, arg0, arg1);
 }
 /* Call context: func_15133EEC: unique active project prototype */
 s32 func_15133EEC(s32, u16, u8, s32);

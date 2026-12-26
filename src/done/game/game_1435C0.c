@@ -76,6 +76,6 @@ void func_151162D4(PlacedObject *arg0) {
     step = (arg0->settings.w >> 16) & 0xFFFF;
     offset = func_15047C00((f32)arg0->unk_7C.w * 0.0054931640625f) * scale;
     arg0->yOffset = offset;
-    arg0->unk_7C.w += step * D_800BE9E4;
+    arg0->unk_7C.w += step * gFrameTicks;
     arg0->velocityY = ((f32)arg0->y + offset) - prev;
 }

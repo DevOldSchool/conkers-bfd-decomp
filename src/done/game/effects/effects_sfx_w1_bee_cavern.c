@@ -33,7 +33,7 @@ typedef struct {
     s16 field4;
 } BeeCavernEffectPacket;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150BDE90(s32 arg0, u8 arg1, s32 group) {
     BeeCavernEffectPacket packet;
@@ -41,9 +41,9 @@ void func_150BDE90(s32 arg0, u8 arg1, s32 group) {
 
     packet.field4 = 0;
     packet.owner = arg0;
-    effect = func_15149130(0x12C, -1, 0x4F, -1, 0, 0x3C, 8, arg1, group);
+    effect = timer_callback_object_create(0x12C, -1, 0x4F, -1, 0, 0x3C, 8, arg1, group);
     if (effect != 0) {
-        func_10022EC0(effect + 0x28, &packet, sizeof(packet));
+        memcpy(effect + 0x28, &packet, sizeof(packet));
     }
 }
 typedef struct {
@@ -74,7 +74,7 @@ void func_150BDF0C(TimedEffect *arg0) {
     ScreenEffect *effect;
     BeeCavernPayload payload;
 
-    ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= D_800BE9E4;
+    ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= gFrameTicks;
     if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
         spawn.field0 = func_150ADA68() * DROP_X_RANGE + DROP_X_BASE;
         spawn.field4 = DROP_START_Y;
@@ -104,7 +104,7 @@ void func_150BDF0C(TimedEffect *arg0) {
         spawn.field3C = 0x20;
         spawn.field40 = 0;
         spawn.field41 = 7;
-        spawn.sightRange = ((struct127 *)state->owner)->sightRange;
+        spawn.sightRange = ((Actor *)state->owner)->sightRange;
         spawn.field48 = 1.0f;
         spawn.field4C = 1.0f;
         spawn.field50 = 0.0f;
@@ -115,7 +115,7 @@ void func_150BDF0C(TimedEffect *arg0) {
         payload.field10 = func_150ADA68() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
         effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
         if (effect != 0) {
-            func_10022EC0(effect + 1, &payload, 0x58);
+            memcpy(effect + 1, &payload, 0x58);
         }
         state->field4 = (u32)func_150ADA20() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
     }
@@ -138,26 +138,26 @@ typedef struct BeeCavernMessage {
 void func_150BE150(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
     if (arg2 == 0x21) {
         if (arg1->actor == arg0->field_28) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0) {
         BeeCavernActor *actor = arg1->actor;
 
         if (actor->field_318 == arg0->field_28) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }
 
 s32 func_150BE1C4(void *arg0) {
-    ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((BeeCavernPayload *)((ScreenEffect *)arg0 + 1))->field10 * D_800BE9A4));
+    ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((BeeCavernPayload *)((ScreenEffect *)arg0 + 1))->field10 * gFrameTimeStep));
     if (((ScreenEffect *)arg0)->y > DROP_END_Y) {
         return 0;
     }
     return 1;
 }
 void func_1511650C(void *, s32, s32, f32);
-void func_100111C8(u16);
+void sound_stop(u16);
 
 void func_150BE210(PlacedObject *arg0) {
 
@@ -172,7 +172,7 @@ void func_150BE210(PlacedObject *arg0) {
             arg0->state &= 0xFFFC;
             arg0->state |= 3;
             arg0->spinY = 0.0f;
-            func_100111C8(arg0->sound);
+            sound_stop(arg0->sound);
             arg0->sound = 0;
         }
     }
@@ -200,7 +200,7 @@ void func_150BE2E8(PlacedObject *arg0) {
     temp_fs0 = (f32) arg0->settings.h[0] * 0.000061035156f;
     var_fs1 = (f32) arg0->settings.h[1] * 0.000061035156f;
     temp_fs0 -= temp_fs0 * 0.128f;
-    var_fs1 += temp_fs0 * (f32) D_800BE9E4;
+    var_fs1 += temp_fs0 * (f32) gFrameTicks;
     x = ((dest_x - temp_fv0) * var_fs1) + temp_fv0;
     y = ((dest_y - temp_fv1) * var_fs1) + temp_fv1;
     z = ((dest_z - temp_fa0) * var_fs1) + temp_fa0;
@@ -215,10 +215,10 @@ void func_150BE2E8(PlacedObject *arg0) {
 }
 
 void *func_150BE438(void *arg0, s32 arg1) {
-    struct127 *temp_v1;
+    Actor *temp_v1;
 
     *(s16 *)arg0 = 0x68;
-    temp_v1 = &D_800CC2D0[arg1];
+    temp_v1 = &gActors[arg1];
     ((GameCommand *)arg0)[0].value = temp_v1->unk2E8;
     ((GameCommand *)arg0)[1].opcode = 0xE;
     ((GameCommand *)arg0)[1].value = temp_v1->unk2E4.w;

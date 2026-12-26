@@ -46,7 +46,7 @@ void func_80012020(void) {
     f32 scale;
 
     selector = D_80042770;
-    if ((D_800DBFF0->unk5F0 & 1) && !(D_800B0DF0->unk_2A & 1)) {
+    if ((gCameras->specialFlags & 1) && !(D_800B0DF0->unk_2A & 1)) {
         selector = 1;
     }
     if (D_80042774 != 0) {
@@ -104,7 +104,7 @@ void func_80012020(void) {
             }
             break;
     }
-    D_80042798 += D_800BE9A4;
+    D_80042798 += gFrameTimeStep;
     if (volume != D_80042790 || D_80042794 != 1.0f) {
         scale = volume / 127.0f;
         for (i = 0; i < 3; i++) {

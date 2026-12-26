@@ -58,8 +58,8 @@ void level_w5_bank_camera_update(Game123FB0Actor *actor) {
 
     if (func_1509BE40(1, 0x4003, 6, 0x2000) && actor->child->enabled) {
         actor->flags |= 0xC0001000;
-        func_15048F90(D_800A1B80, actor->position, offset);
-        func_15048F90(D_800A1B80, D_800A1B8C, direction);
+        vector_subtract(D_800A1B80, actor->position, offset);
+        vector_subtract(D_800A1B80, D_800A1B8C, direction);
         inverseLength = 1.0f / func_150AD930(direction);
         func_1504917C(direction, normalized);
         projection = func_150AD900(normalized, offset) * inverseLength * 0.75f;

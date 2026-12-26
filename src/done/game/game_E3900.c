@@ -10,28 +10,28 @@
 
 void func_150B6450(s32 arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x4A) {
-        func_1516972C((u8 *)arg0);
+        effect_destroy((u8 *)arg0);
     }
 }
 
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_150B3F5C(GameE3900Spawn *, Vec3f *, s16);
 
 void func_150B648C(u8 arg0) {
     GameE3900Spawn spawn;
     Vec3f position;
     if (arg0 == 0) {
-        spawn.position.x = func_151423D8(0xAA) * 10.0f;
+        spawn.position.x = effect_cos_byte(0xAA) * 10.0f;
         spawn.position.y = 3.0f;
-        spawn.position.z = func_151423D8(0xEA) * 10.0f;
-        position.x = 1005.0f - func_151423D8(0xAA) * 150.0f;
+        spawn.position.z = effect_cos_byte(0xEA) * 10.0f;
+        position.x = 1005.0f - effect_cos_byte(0xAA) * 150.0f;
         position.y = 351.0f;
-        position.z = -1706.0f - func_151423D8(0xEA) * 150.0f;
+        position.z = -1706.0f - effect_cos_byte(0xEA) * 150.0f;
     } else if (arg0 == 1) {
-        func_15143794(-0x45, 0x1C, 9.349999f, &spawn.position);
+        math_spherical_to_vector(-0x45, 0x1C, 9.349999f, &spawn.position);
         position = D_8009FC3C[arg0];
     } else {
-        func_15143794(0x18, 0xF, 9.349999f, &spawn.position);
+        math_spherical_to_vector(0x18, 0xF, 9.349999f, &spawn.position);
         position = D_8009FC3C[arg0];
     }
     spawn.field10 = 4;
@@ -57,7 +57,7 @@ void func_150B648C(u8 arg0) {
 }
 
 s32 func_150B66DC(LightEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     s32 mode;
 
     actor = ((LightOwner *)(arg0 + 1))->actor;

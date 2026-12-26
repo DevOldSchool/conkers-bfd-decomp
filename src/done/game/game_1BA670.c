@@ -11,12 +11,12 @@
 typedef struct Game1BA670Node {
     EffectLink link;
     u8 padC[0xC];
-    struct127 *owner;
+    Actor *owner;
     u8 group;
 } Game1BA670Node;
 
 typedef struct Game1BA670Spawn {
-    struct127 *owner;
+    Actor *owner;
     u8 group;
     s16 duration;
     u8 enabled;
@@ -26,7 +26,7 @@ typedef struct Game1BA670Spawn {
 
 void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1);
 
-void *func_1518D1C0(struct127 *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
+void *func_1518D1C0(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
     s32 row;
 
@@ -35,12 +35,12 @@ void *func_1518D1C0(struct127 *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, 
     }
     if (arg3) {
         for (row = 0; row < 2; row++) {
-            Game1BA670Node *node = (Game1BA670Node *)D_800DCE50[row][0x21];
+            Game1BA670Node *node = (Game1BA670Node *)gEffectLists[row][0x21];
             D_800DD190++;
             while (node != NULL) {
                 D_800DD198[D_800DD190] = node->link.next;
                 if (node->owner == owner || node->group == owner->unique_id) {
-                    func_1516972C(node);
+                    effect_destroy(node);
                 }
                 node = (Game1BA670Node *)D_800DD198[D_800DD190];
             }
@@ -236,7 +236,7 @@ typedef struct Game1BA670State {
     u8 unk_0[0x10];
     s32 flags;
     u8 unk_14[4];
-    struct127 *owner;
+    Actor *owner;
     u8 group;
     u8 unk_1D;
     s16 timer;
@@ -260,7 +260,7 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(const f32 *, f32 *, s32);
 f32 func_150ADA68(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct JointEmitterEffect *);
 void func_1518D6E0(void *arg0) {
@@ -295,7 +295,7 @@ void func_1518D6E0(void *arg0) {
             state->scale = *state->link->unk_18 * 0.01f;
         }
         if (state->timerFlags & 1) {
-            state->timer -= D_800BE9E4;
+            state->timer -= gFrameTicks;
             if (state->timer < 0) {
                 if (state->callback != -1) {
                     kill = D_8008D628[state->callback]((struct JointEmitterEffect *)state);
@@ -305,7 +305,7 @@ void func_1518D6E0(void *arg0) {
             }
         }
         prev = NULL;
-        if (state->owner->hiddenViews & (1 << D_80082FA4)) {
+        if (state->owner->hiddenViews & (1 << gViewCurrent)) {
             if (!(state->mode & 1)) {
                 func_1518E308(state);
                 state->mode |= 1;
@@ -364,19 +364,19 @@ void func_1518D6E0(void *arg0) {
                                       &slot->effect->position.x,
                                       (s32)&state->owner->jointMatrices[emitter->points[index].bone]);
                     }
-                    slot->timer -= D_800BE9E4;
+                    slot->timer -= gFrameTicks;
                     if (slot->timer < 0) {
                         Game1BA670Motion *active = &slot->effect->motion;
 
                         active->velocity.x = (slot->effect->position.x -
-                                              slot->effect->previous.x) * D_800BE9A8;
+                                              slot->effect->previous.x) * gFrameTimeStepInverse;
                         if (active->velocity.x > 10.0f) {
                             active->velocity.x = 10.0f;
                         } else if (active->velocity.x < -10.0f) {
                             active->velocity.x = -10.0f;
                         }
                         active->velocity.z = (slot->effect->position.z -
-                                              slot->effect->previous.z) * D_800BE9A8;
+                                              slot->effect->previous.z) * gFrameTimeStepInverse;
                         if (active->velocity.z > 10.0f) {
                             active->velocity.z = 10.0f;
                         } else if (active->velocity.z < -10.0f) {
@@ -455,7 +455,7 @@ void func_1518D6E0(void *arg0) {
                         prev->effect = func_1513D524(&packet, def->kind, def->subKind, 0, def->layer, layer,
                                                      0x58, 0xFF, 0);
                         if (prev->effect != NULL) {
-                            func_10022EC0(&prev->effect->motion, &motion, 0x58);
+                            memcpy(&prev->effect->motion, &motion, 0x58);
                             prev->effect->flags |= 0x40000000;
                             if (emitter->mode == 2 || mode == 2) {
                                 switch (emitter->shape) {
@@ -471,10 +471,10 @@ void func_1518D6E0(void *arg0) {
                                     yaw = func_150ADA20() & 0xFF;
                                     pitch = func_150ADA20() & 0xFF;
                                     radius = func_150ADA68() * emitter->radius;
-                                    sinPitch = func_151423D8(pitch - 0x40);
-                                    cosPitch = func_151423D8(pitch);
-                                    sinYaw = func_151423D8(yaw - 0x40);
-                                    cosYaw = func_151423D8(yaw);
+                                    sinPitch = effect_cos_byte(pitch - 0x40);
+                                    cosPitch = effect_cos_byte(pitch);
+                                    sinYaw = effect_cos_byte(yaw - 0x40);
+                                    cosYaw = effect_cos_byte(yaw);
                                     prev->offset.x = radius * cosPitch * sinYaw;
                                     prev->offset.y = -radius * sinPitch;
                                     prev->offset.z = radius * cosPitch * cosYaw;
@@ -485,9 +485,9 @@ void func_1518D6E0(void *arg0) {
 
                                     angle = func_150ADA20() & 0xFF;
                                     radius = func_150ADA68() * emitter->radius;
-                                    prev->offset.x = func_151423D8(angle) * radius;
+                                    prev->offset.x = effect_cos_byte(angle) * radius;
                                     prev->offset.y = func_150ADA68() * emitter->height;
-                                    prev->offset.z = -func_151423D8(angle - 0x40) * radius;
+                                    prev->offset.z = -effect_cos_byte(angle - 0x40) * radius;
                                 } break;
                                 }
                                 prev->effect->position.x = state->position.x + prev->offset.x;
@@ -520,13 +520,13 @@ void func_1518D6E0(void *arg0) {
         kill = 1;
     }
     if (kill) {
-        func_1516972C(state);
+        effect_destroy(state);
     }
 }
 s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    struct127 *key;
+    Actor *key;
 
-    key = (struct127 *)((SoundSource *)arg0)->key;
+    key = (Actor *)((SoundSource *)arg0)->key;
     if ((key != 0) && (key->interaction_state != 0)) {
         ((SoundSource *)arg0)->x = (s16)(s32)key->x_position;
         ((SoundSource *)arg0)->y = (s16)(s32)key->y_position;
@@ -536,7 +536,7 @@ s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     return 1;
 }
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 
 void func_1518E308(Game1BA670State *arg0) {
     Game1BA670Slot *slot;
@@ -547,10 +547,10 @@ void func_1518E308(Game1BA670State *arg0) {
     arg0->field_24 = 0.0f;
     for (i = 0; i < 100; i++, slot++) {
         if (slot->effect != 0) {
-            func_1516972C(slot->effect);
+            effect_destroy(slot->effect);
         }
     }
-    func_100226F0(arg0->slots, sizeof(arg0->slots));
+    bzero(arg0->slots, sizeof(arg0->slots));
 }
 
 void func_1518E37C(Game1BA670State *arg0, u8 table) {
@@ -566,11 +566,11 @@ void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1) {
     if (arg0->owner->id == 0x96) {
         return 0;
     }
-    result = func_15167A68(0x21, 1, 0x9EC, 1, arg1, 1);
+    result = effect_create(0x21, 1, 0x9EC, 1, arg1, 1);
     if (result == 0) {
         return 0;
     }
-    func_10022EC0(&result->actor, arg0, 0xC);
+    memcpy(&result->actor, arg0, 0xC);
     result->unk_28 = 0;
     result->unk_2C = 8;
     result->unk_2D = 4;
@@ -582,7 +582,7 @@ void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1) {
     result->position.y = 0.0f;
     result->position.z = 0.0f;
     result->scale = 1.0f;
-    func_100226F0(result->slots, sizeof(result->slots));
+    bzero(result->slots, sizeof(result->slots));
     return result;
 }
 

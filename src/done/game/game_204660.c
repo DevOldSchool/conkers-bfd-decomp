@@ -26,7 +26,7 @@ const f32 D_800AB280[7][3] = {
 };
 const u8 D_800AB2D4[7] = { 15, 17, 15, 2, 6, 6, 14 };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_151D71B0(s16 initialTimer, u8 flags, u8 arg2, f32 arg3,
                   s32 arg4, u8 arg5, s32 group) {
@@ -46,11 +46,11 @@ s32 func_151D71B0(s16 initialTimer, u8 flags, u8 arg2, f32 arg3,
     packet.vector8[2] = 0.0f;
     packet.value14 = arg3;
     packet.field4 = arg2;
-    result = func_15149130((s16)initialTimer, -1, 0x42, -1,
+    result = timer_callback_object_create((s16)initialTimer, -1, 0x42, -1,
                             (s32)flags, 0x36, arg4 + 0x18,
                             (s32)arg5, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &packet, 0x18);
+        memcpy(result + 1, &packet, 0x18);
     }
     return (s32)result;
 }
@@ -59,7 +59,7 @@ void func_151D77C8();
 
 /* Whom a point follows; func_151D74B0 fills it in. */
 typedef struct Game204660FollowOwner {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 point;               // row of D_800AB280 and D_800AB2D4
     s8 check;               // row of D_8008FCA8, -1 for none
@@ -103,7 +103,7 @@ void func_151D7264(TimedEffect *owner) {
             delta.x = link->position.x - previous.x;
             delta.y = link->position.y - previous.y;
             delta.z = link->position.z - previous.z;
-            if (func_15143E64(&delta) < link->unk_14) {
+            if (vector_length(&delta) < link->unk_14) {
                 if (link->trail == NULL) {
                     func_151D7830(owner);
                 }
@@ -142,7 +142,7 @@ void func_151D7450(void *arg0) {
     func_15149368(arg0);
 }
 
-void func_151D747C(struct127 *arg0) {
+void func_151D747C(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -152,10 +152,10 @@ void func_151D747C(struct127 *arg0) {
     sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3D);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_151D71B0(s16, u8, u8, f32, s32, u8, s32);
 
-void func_151D74B0(struct127 *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
+void func_151D74B0(Actor *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
     Game204660FollowOwner packet;
     s32 temp_v0;
 
@@ -165,7 +165,7 @@ void func_151D74B0(struct127 *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
     packet.check = arg2;
     temp_v0 = func_151D71B0(0x12C, 0, 0, 12.0f, 8, (s32)arg3, group);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x40), &packet, 8);
+        memcpy((void *)(temp_v0 + 0x40), &packet, 8);
     }
 }
 void func_15149514(s32, u8, s32, s32, s32);
@@ -180,7 +180,7 @@ void func_151D7538(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
         if (arg1->unk_04.key == temp_a2->actorKey) {
         hit:
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
@@ -190,7 +190,7 @@ void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151D75C4(void *arg0) {
     Game204660FollowOwner *packet;
-    struct127 *object;
+    Actor *object;
     Game204660Follow *link;
 
     link = (Game204660Follow *)((TimedEffect *)arg0 + 1);
@@ -223,7 +223,7 @@ s32 func_151D75C4(void *arg0) {
 }
 s32 func_151D7724(TimedEffect *arg0) {
     Game204660Follow *state = (Game204660Follow *)(arg0 + 1);
-    struct127 *owner = ((Game204660Follow *)(arg0 + 1))->owner.actor;
+    Actor *owner = ((Game204660Follow *)(arg0 + 1))->owner.actor;
 
     if ((owner->hiddenParts & 2) || (owner->animationId.uh == 4) ||
         (owner->animationId.uh == 0xA) || (owner->animationId.uh == 0xC)) {
@@ -232,7 +232,7 @@ s32 func_151D7724(TimedEffect *arg0) {
     return 1;
 }
 s32 func_151D7770(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game204660Follow *temp_v0_2;
 
     actor = ((Game204660Follow *)(arg0 + 1))->owner.actor;
@@ -243,7 +243,7 @@ s32 func_151D7770(TimedEffect *arg0) {
     return 1;
 }
 s32 func_151D779C(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game204660Follow *temp_v0_2;
     u8 temp_t7;
 
@@ -261,7 +261,7 @@ void func_151D77C8(TimedEffect *arg0) {
     temp_v0 = &((Game204660Follow *)(arg0 + 1))->trail;
     if (*temp_v0 != 0) {
         temp_v1 = (*temp_v0)->data;
-        (*temp_v0)->unk_30 = 0;
+        (*temp_v0)->updateCallback2 = 0;
         (*temp_v0)->flags &= 0xFFFD;
         (*temp_v0)->flags |= 8;
         (*temp_v0)->flags |= 1;
@@ -316,7 +316,7 @@ void func_151D7830(TimedEffect *owner) {
                            owner->link.group);
     if (result != 0) {
         source = result->data;
-        func_10022EC0(source, &locals.link, 0x1C);
+        memcpy(source, &locals.link, 0x1C);
         ((Game204660Follow *)(owner + 1))->trail = result;
     }
 }
@@ -349,7 +349,7 @@ s32 func_151D792C(TrailEffect *arg0) {
                 index = arg0->capacity - 1;
             }
             point = &points[index];
-            func_151D8718(&point->position, &point->velocity, D_800BE9A4);
+            func_151D8718(&point->position, &point->velocity, gFrameTimeStep);
         }
     }
     if (arg0->count > 0) {
@@ -402,11 +402,11 @@ s32 func_151D7A38(Game204660Trail *trail) {
     }
     endpoint = ((Game204660Follow *)(owner + 1))->position;
     trail->position = endpoint;
-    state->phase += 0.25f * D_800BE9A4;
+    state->phase += 0.25f * gFrameTimeStep;
     phase = state->phase;
     if (phase > 1.0f) {
         reciprocal = 1.0f / phase;
-        time = state->time + D_800BE9A4;
+        time = state->time + gFrameTimeStep;
         position = state->previous;
         xDifference = endpoint.x - state->previous.x;
         yDifference = endpoint.y - state->previous.y;
@@ -487,7 +487,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
             delta.x = point->position.x - previous->x;
             delta.y = point->position.y - previous->y;
             delta.z = point->position.z - previous->z;
-            measuredLength = func_15143E64(&delta);
+            measuredLength = vector_length(&delta);
             total += measuredLength;
             point->value10 = measuredLength;
             if (total > 80.0f) {
@@ -513,7 +513,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
         } while (index != trail->start);
     }
     if (trail->count >= 2) {
-        state->angle += -41.0f * D_800BE9A4;
+        state->angle += -41.0f * gFrameTimeStep;
         state->angle = func_15144528(state->angle, 16383.0f, -16384.0f);
         walkDistance = 0.0f;
         walkIndex = trail->end;
@@ -569,9 +569,9 @@ typedef struct Game204660TrailVertex {
 
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     Game204660TrailState *state;
@@ -601,9 +601,9 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     }
     flag = 1;
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 0x3E);
-    gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-    gdl = func_1513F4E4(gdl, 0x4C, &flag);
-    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+    gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
+    gdl = render_set_combine_mode(gdl, 0x4C, &flag);
+    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
     if (trail->flags & 2) {
         index = trail->end - 1;
         if (index < 0) {
@@ -688,7 +688,7 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
         gSP1Triangle(gdl++, 0, 1, 2, 0);
         gSP1Triangle(gdl++, 1, 3, 2, 0);
         if (s < previousS) {
-            func_10022EC0(vtx, vtx - 2, 0x20);
+            memcpy(vtx, vtx - 2, 0x20);
             vtx[-2].s -= 0x8000;
             vtx++;
             vtx[-2].s -= 0x8000;

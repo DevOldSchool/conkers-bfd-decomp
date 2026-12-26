@@ -50,7 +50,7 @@ typedef struct Game1EBD00Object {
     Game1EBD00Trail trail;
 } Game1EBD00Object;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
@@ -66,7 +66,7 @@ s32 func_151BE850(Vec3f *arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
     if (arg4 >= 3) {
         return 0;
     }
-    if ((D_800D2E4C[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) || arg4 == 2) {
+    if ((gTaskDoneBits[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) || arg4 == 2) {
         Game1EBD00Packet packet;
         Game1EBD00Trail trail;
         Game1EBD00Shades shades;
@@ -90,7 +90,7 @@ s32 func_151BE850(Vec3f *arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         // RULE-EXCEPTION: value-neutral cast, the u8 narrowing of the flag ternary rotates the constant registers from li $t8,1 at 0x151BE974; without it 535, (u16) also scores 0 (interchangeable)
         packet.flags = (u8)(arg3 ? 0x10 : 0) | 0xE;
         packet.field01 = 1;
-        if (D_800BE9F0 == LEVEL_W1_DOG_FISH) {
+        if (gLevel == LEVEL_W1_DOG_FISH) {
             packet.field02 = 6;
         } else {
             packet.field02 = 2;
@@ -120,7 +120,7 @@ s32 func_151BE850(Vec3f *arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         packet.surface = surface;
         result = func_15157010((s32)&packet, 0, 1.0f, 3, 0xFF, 0x18, 0xFF, 1);
         if (result != 0) {
-            func_10022EC0(&((Game1EBD00Object *)result)->trail, &trail, 0x18);
+            memcpy(&((Game1EBD00Object *)result)->trail, &trail, 0x18);
         }
     } else {
         result = (s32)func_151BEEE0(rate, &arg0->x, 3, 0xFF, arg4, arg3, surface, 0xFF, 1);

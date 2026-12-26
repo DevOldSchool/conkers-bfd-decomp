@@ -14,7 +14,7 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* A size for each of the 69 levels: func_15001A08 passes it to func_10003C40, doubled when its
+/* A size for each of the 69 levels: func_15001A08 passes it to memory_alloc, doubled when its
  * cartridge check fails. */
 const s32 D_80091AF0[69] = {
     15000, 10000, 20000, 30000, 30000, 30000, 30000, 10000, 30000, 30000,

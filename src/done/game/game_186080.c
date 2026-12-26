@@ -9,13 +9,13 @@
 
 s32 func_15159370(void *, s8 *);
 
-u8 *func_15158BD0(struct127 *actor, u8 arg1, s32 arg2) {
+u8 *func_15158BD0(Actor *actor, u8 arg1, s32 arg2) {
     ActorStateEffect *effect;
 
     if (actor == 0) {
         return 0;
     }
-    effect = func_15167A68(0x2E, 0, arg2 + 0x58, 1, 0xFF, 1);
+    effect = effect_create(0x2E, 0, arg2 + 0x58, 1, 0xFF, 1);
     if (effect == 0) {
         return 0;
     }

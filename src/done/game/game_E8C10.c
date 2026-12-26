@@ -57,7 +57,7 @@ typedef struct GameE8C10Particle {
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-s32 func_150BB760(struct127 *actor) {
+s32 func_150BB760(Actor *actor) {
     GameE8C10Particle particle;
     f32 width;
     f32 height;
@@ -72,8 +72,8 @@ s32 func_150BB760(struct127 *actor) {
     if (actor != NULL && *(s32 *)actor != 0 && actor->jointMatrices != 0) {
         width = actor->collisionRadius;
         height = actor->collisionHalfHeight;
-        sine = func_151423D8(actor->moveAngle >> 8);
-        cosine = func_151423D8((actor->moveAngle >> 8) + 0x40);
+        sine = effect_cos_byte(actor->moveAngle >> 8);
+        cosine = effect_cos_byte((actor->moveAngle >> 8) + 0x40);
         offsetX = actor->xz_velocity * sine * 0.5f;
         offsetZ = actor->xz_velocity * cosine * 0.5f;
         particle.field56 = 1;
@@ -115,14 +115,14 @@ s32 func_150BB760(struct127 *actor) {
             f32 size;
 
             angle = func_150ADA20();
-            spreadSine = func_151423D8(angle);
-            spreadCosine = func_151423D8(angle - 0x40);
+            spreadSine = effect_cos_byte(angle);
+            spreadCosine = effect_cos_byte(angle - 0x40);
             distance = func_150ADA68() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
             heading = (actor->moveAngle >> 8) - (func_150ADA20() & 0x3F) - 0x20;
-            headingSine = func_151423D8(heading);
-            headingCosine = func_151423D8(heading - 0x40);
+            headingSine = effect_cos_byte(heading);
+            headingCosine = effect_cos_byte(heading - 0x40);
             speed = func_150ADA68() * 5.0f + 3.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
@@ -169,10 +169,10 @@ typedef struct GameE8C10EffectPacket {
 } GameE8C10EffectPacket;
 
 void func_1516865C(u8 *, u8, u8, u8, u8);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 func_150BBB5C(struct127 *arg0) {
+s32 func_150BBB5C(Actor *arg0) {
     GameE8C10Particle particle;
     s32 count;
     GameE8C10EffectPacket packet;
@@ -194,8 +194,8 @@ s32 func_150BBB5C(struct127 *arg0) {
         height = arg0->collisionHalfHeight;
         count = (func_150ADA20() & 3) + 6;
         total = (func_150ADA20() & 3) + 0xA;
-        sine = func_151423D8(arg0->moveAngle >> 8);
-        cosine = func_151423D8((arg0->moveAngle >> 8) + 0x40);
+        sine = effect_cos_byte(arg0->moveAngle >> 8);
+        cosine = effect_cos_byte((arg0->moveAngle >> 8) + 0x40);
         offsetX = arg0->xz_velocity * sine * 0.5f;
         offsetZ = arg0->xz_velocity * cosine * 0.5f;
         if (arg0->jointMatrices != 0) {
@@ -260,14 +260,14 @@ s32 func_150BBB5C(struct127 *arg0) {
             f32 sizeB;
 
             angle = func_150ADA20();
-            spreadSine = func_151423D8(angle);
-            spreadCosine = func_151423D8(angle - 0x40);
+            spreadSine = effect_cos_byte(angle);
+            spreadCosine = effect_cos_byte(angle - 0x40);
             distance = func_150ADA68() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
             heading = func_150ADA20();
-            headingSine = func_151423D8(heading);
-            headingCosine = func_151423D8(heading - 0x40);
+            headingSine = effect_cos_byte(heading);
+            headingCosine = effect_cos_byte(heading - 0x40);
             speed = func_150ADA68() * 4.0f + 2.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
@@ -302,8 +302,8 @@ s32 func_150BBB5C(struct127 *arg0) {
             distance = func_150ADA68() * width;
             speed = func_150ADA68() * 7.0f + 7.0f;
             angle = func_150ADA20() & 0xFF;
-            sine2 = func_151423D8(angle);
-            cosine2 = func_151423D8(angle - 0x40);
+            sine2 = effect_cos_byte(angle);
+            cosine2 = effect_cos_byte(angle - 0x40);
             position[0] = arg0->x_position + sine2 * distance;
             position[1] = arg0->y_position + func_150ADA68() * height + 5.0f;
             position[2] = arg0->z_position - cosine2 * distance;
@@ -363,10 +363,10 @@ s32 func_150BBB5C(struct127 *arg0) {
             speed = arg0->y_scale * (func_150ADA68() * 30.0f) + 10.0f;
             heading = func_150ADA20() & 0x7F;
             pitch = -0x20 - (func_150ADA20() & 0x1F);
-            headingSine = func_151423D8(heading);
-            headingCosine = func_151423D8(heading - 0x40);
-            pitchSine = func_151423D8(pitch);
-            pitchCosine = func_151423D8(pitch - 0x40);
+            headingSine = effect_cos_byte(heading);
+            headingCosine = effect_cos_byte(heading - 0x40);
+            pitchSine = effect_cos_byte(pitch);
+            pitchCosine = effect_cos_byte(pitch - 0x40);
             horizontal = speed * pitchSine;
             particle.velocityX = horizontal * headingCosine + offsetX;
             particle.velocityY = -speed * pitchCosine;
@@ -375,13 +375,13 @@ s32 func_150BBB5C(struct127 *arg0) {
             particle.rotationSpeedY = 30.0f - func_150ADA68() * 60.0f;
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
-        func_10010F88(0xAA, 0x6590, 0, 0, 0, arg0->x_position, arg0->y_position,
+        sound_play(0xAA, 0x6590, 0, 0, 0, arg0->x_position, arg0->y_position,
                       arg0->z_position, 0xC8, 0x7D0);
     }
 }
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 func_150BC488(struct127 *arg0) {
+s32 func_150BC488(Actor *arg0) {
     f32 width;
     s32 count;
     s32 ok;
@@ -438,14 +438,14 @@ s32 func_150BC488(struct127 *arg0) {
             f32 sizeB;
 
             angle = func_150ADA20();
-            spreadSine = func_151423D8(angle);
-            spreadCosine = func_151423D8(angle - 0x40);
+            spreadSine = effect_cos_byte(angle);
+            spreadCosine = effect_cos_byte(angle - 0x40);
             distance = func_150ADA68() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
             heading = func_150ADA20();
-            headingSine = func_151423D8(heading);
-            headingCosine = func_151423D8(heading - 0x40);
+            headingSine = effect_cos_byte(heading);
+            headingCosine = effect_cos_byte(heading - 0x40);
             speed = func_150ADA68() * 4.0f + 4.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
@@ -484,8 +484,8 @@ s32 func_150BC488(struct127 *arg0) {
 
                 speed = func_150ADA68() * 7.0f + 7.0f;
                 angle = func_150ADA20() & 0xFF;
-                sine = func_151423D8(angle);
-                cosine = func_151423D8(angle - 0x40);
+                sine = effect_cos_byte(angle);
+                cosine = effect_cos_byte(angle - 0x40);
                 position[0] = arg0->x_position;
                 position[1] = arg0->y_position + func_150ADA68() * 5.0f;
                 position[2] = arg0->z_position;
@@ -549,10 +549,10 @@ s32 func_150BC488(struct127 *arg0) {
                 speed = func_150ADA68() * 5.0f + 8.0f;
                 heading = func_150ADA20() & 0x7F;
                 pitch = 0x20 - (func_150ADA20() & 0x3F);
-                headingSine = func_151423D8(heading);
-                headingCosine = func_151423D8(heading - 0x40);
-                pitchSine = func_151423D8(pitch);
-                pitchCosine = func_151423D8(pitch - 0x40);
+                headingSine = effect_cos_byte(heading);
+                headingCosine = effect_cos_byte(heading - 0x40);
+                pitchSine = effect_cos_byte(pitch);
+                pitchCosine = effect_cos_byte(pitch - 0x40);
                 horizontal = speed * pitchSine;
                 particle.velocityX = horizontal * headingCosine;
                 particle.velocityY = -speed * pitchCosine;
@@ -564,7 +564,7 @@ s32 func_150BC488(struct127 *arg0) {
         }
     }
 }
-s32 func_150BCBBC(struct127 *arg0) {
+s32 func_150BCBBC(Actor *arg0) {
     f32 width;
     f32 height;
     s32 count;
@@ -620,8 +620,8 @@ s32 func_150BCBBC(struct127 *arg0) {
             f32 velocityZ;
 
             angle = func_150ADA20();
-            spreadSine = func_151423D8(angle);
-            spreadCosine = func_151423D8(angle - 0x40);
+            spreadSine = effect_cos_byte(angle);
+            spreadCosine = effect_cos_byte(angle - 0x40);
             distance = func_150ADA68() * width;
             spreadX = spreadSine * distance;
             spreadZ = -spreadCosine * distance;
@@ -632,8 +632,8 @@ s32 func_150BCBBC(struct127 *arg0) {
             } else {
                 heading = (u8)((arg0->moveAngle >> 8) + (s32)(8 - (func_150ADA20() & 0xF)) - 0x80);
             }
-            headingSine = func_151423D8(heading);
-            headingCosine = func_151423D8(heading - 0x40);
+            headingSine = effect_cos_byte(heading);
+            headingCosine = effect_cos_byte(heading - 0x40);
             speed = func_150ADA68() * 5.0f + 3.0f;
             velocityX = headingCosine * speed;
             velocityZ = headingSine * speed;
@@ -767,18 +767,18 @@ typedef struct GameE8C10SmokeObject {
     f32 scale;
 } GameE8C10SmokeObject;
 
-void *func_10022EC0(void *, const void *, u32);
-void func_15143794(s16, s16, f32, void *);
-void func_1514470C(struct178 *, Vec3f *);
+void *memcpy(void *, const void *, u32);
+void math_spherical_to_vector(s16, s16, f32, void *);
+void func_1514470C(Zone *, Vec3f *);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
 void func_150BD070(u8 owner, s32 list) {
-    struct178 *zones[2];
+    Zone *zones[2];
     const u8 ids[2] = { 0x4C, 0x4D };
 
-    zones[0] = &D_800D3098[ids[0]];
-    zones[1] = &D_800D3098[ids[1]];
+    zones[0] = &gZones[ids[0]];
+    zones[1] = &gZones[ids[1]];
     {
         GameE8C10Spawn spark;
         s16 count;
@@ -819,7 +819,7 @@ void func_150BD070(u8 owner, s32 list) {
             spark.rotationSpeed.x = (func_150ADA68() * 45.466003f) + -22.733002f;
             spark.rotationSpeed.z = (func_150ADA68() * 45.466003f) + -22.733002f;
             func_1514470C(zones[func_150ADA20() & 1], &spark.position);
-            func_15143794((func_150ADA20() % 31) - 84, (func_150ADA20() % 26) - 45,
+            math_spherical_to_vector((func_150ADA20() % 31) - 84, (func_150ADA20() % 26) - 45,
                           (func_150ADA68() * 21.800001f) + 30.2f, &spark.velocity);
             spark.gravity = (func_150ADA68() * 1.1290001f) + -1.909f;
             func_1513264C(&spark, 3, 0xFF, NULL, 0, owner, list);
@@ -850,7 +850,7 @@ void func_150BD070(u8 owner, s32 list) {
             smoke.fadeTime = 0x23;
             smoke.fadeRate = 7;
             smoke.field24 = 1.012537f;
-            smoke.offset = D_800A5480;
+            smoke.offset = gVectorZero;
             smoke.flags = 7 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x20000 | 0x800000;
             smoke.visibility = 0;
             smoke.field60 = 8;
@@ -868,12 +868,12 @@ void func_150BD070(u8 owner, s32 list) {
                 smoke.alpha = (func_150ADA20() % 101) + 155;
                 smoke.halfWidth = smoke.halfHeight = (func_150ADA68() * 755.0f) + 1262.0f;
                 func_1514470C(zones[func_150ADA20() & 1], &smoke.position);
-                func_15143794((func_150ADA20() % 41) - 89, (func_150ADA20() % 51) - 64,
+                math_spherical_to_vector((func_150ADA20() % 41) - 89, (func_150ADA20() % 51) - 64,
                               (func_150ADA68() * 45.600002f) + 18.800001f, &smoke.velocity);
                 smoke.gravity = (func_150ADA68() * 0.559f) + -0.777f;
                 object = func_15130280(&smoke, 1, NULL, 4, owner, list);
                 if (object != NULL) {
-                    func_10022EC0(&object->scale, &scale, sizeof(scale));
+                    memcpy(&object->scale, &scale, sizeof(scale));
                 }
                 count--;
             }
@@ -892,7 +892,7 @@ f32 func_150ADA68(void);
 void func_15143134(const f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
-void func_150BD740(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150BD740(Actor *arg0, u8 arg1, s32 arg2) {
     f32 pointsA[12];
     f32 pointsB[12];
     f32 pointsC[12];

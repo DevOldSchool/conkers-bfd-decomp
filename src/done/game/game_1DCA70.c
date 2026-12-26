@@ -18,7 +18,7 @@ void func_1504715C(void *, void *);
 static const f32 D_800AA0F0[3] = { -19.0f, 0.0f, 25.0f };
 static const f32 D_800AA0FC[3] = { 19.0f, 0.0f, 25.0f };
 
-s32 func_151AF5C0(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
+s32 func_151AF5C0(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
     const f32 *var_a0;
     s32 var_a2;
@@ -79,11 +79,11 @@ typedef struct Game1DCA70SprayTail {
 } Game1DCA70SprayTail;
 
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     u8 buffer[0x20];
     f32 ground;
@@ -108,7 +108,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
     if (func_151AF5C0(position, arg0, (s32)&ground, (u8)arg1) == 0) {
         return;
     }
-    if (D_800BE9F0 == LEVEL_W1_DINO_ARENA) {
+    if (gLevel == LEVEL_W1_DINO_ARENA) {
         func_150CCD90(position[2], &red, &green, &blue);
         r = red;
         g = green;
@@ -170,7 +170,7 @@ void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
             (arg0->facingAngle >> 8) - ((arg1 == 1) ? -10 : 10), 500.0f, 500.0f, 0,
             (s32)buffer, 1, 8, 0xFF, 0);
         if (result != NULL) {
-            func_10022EC0(&result->tail, &tail, 8);
+            memcpy(&result->tail, &tail, 8);
         }
     }
     count = (func_150ADA20() % 11U) + 5;
@@ -205,7 +205,7 @@ s32 func_151AFC08(BeamSprayEffect *arg0) {
             }
         }
         if (subrecord->duration < arg0->beam.timer) {
-            temp_fv0 = subrecord->scale * D_800BE9A4;
+            temp_fv0 = subrecord->scale * gFrameTimeStep;
             arg0->beam.width = (f32) (arg0->beam.width + temp_fv0);
             arg0->beam.height = (f32) (arg0->beam.height + temp_fv0);
         }
@@ -231,9 +231,9 @@ typedef struct Game1DCA70Particle {
     u8 pad64[0xC];
 } Game1DCA70Particle;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15130374(s32, u8, s32, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
 s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -272,7 +272,7 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.halfWidth = size;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
@@ -290,7 +290,7 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.94900006f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
+        memcpy(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }
@@ -300,7 +300,7 @@ s32 func_151AFEA4(SpriteEffect *arg0, s32 arg1) {
     s32 remaining;
 
     factor = (f32 *)(arg0 + 1);
-    remaining = D_800BE9E4;
+    remaining = gFrameTicks;
     while (remaining != 0) {
         arg0->velocity.x *= *factor;
         arg0->velocity.z *= *factor;

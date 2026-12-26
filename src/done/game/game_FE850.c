@@ -37,14 +37,14 @@ void func_150D13A0(GameFE850State *arg0) {
     arg0->field_148 = velocity_y * 0.95f;
     func_15059C84(arg0);
 }
-/* Call context: func_151149AC: unique active project prototype */
+/* Call context: placed_object_find_by_id: unique active project prototype */
 
-void func_150D1410(s32 arg0) {
+void level_w1_raptor_nest_actor_pre_update(s32 arg0) {
     PlacedObject *temp_v0;
 
-    temp_v0 = func_151149AC(0xF9U);
+    temp_v0 = placed_object_find_by_id(0xF9U);
     if (temp_v0 != 0) {
-        if (((arg0 - (s32)D_800CC2D0) / 0x32C) == 0) {
+        if (((arg0 - (s32)gActors) / 0x32C) == 0) {
             temp_v0->disabled = 1;
             return;
         }
@@ -52,10 +52,10 @@ void func_150D1410(s32 arg0) {
     }
 }
 
-void func_150D146C(s32 arg0) {
+void level_w1_raptor_nest_actor_post_update(s32 arg0) {
     PlacedObject *temp_v0;
 
-    temp_v0 = func_151149AC(0xF9U);
+    temp_v0 = placed_object_find_by_id(0xF9U);
     if (temp_v0 != 0) {
         temp_v0->disabled = 1;
     }

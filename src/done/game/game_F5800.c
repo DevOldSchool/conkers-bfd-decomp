@@ -23,7 +23,7 @@ void func_150C8350(void) {
                 target = -target;
             }
             diff = target - D_800BE4E0[i].speed;
-            step = D_800BE9E4 * 0x10;
+            step = gFrameTicks * 0x10;
             dist = diff < 0 ? -diff : diff;
             if (dist < step) {
                 D_800BE4E0[i].speed = target;

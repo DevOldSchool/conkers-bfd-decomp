@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_15144E80(void *, void *, void *, void *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void *func_15101F50(BeamEffect *arg0, s16 arg1) {
     Game12E540LinkState *state;
@@ -25,8 +25,8 @@ void *func_15101F50(BeamEffect *arg0, s16 arg1) {
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
-            func_10022EC0((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
+            memcpy(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40U);
+            memcpy((Vtx_t *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40U);
         }
     } else {
         return NULL;
@@ -39,8 +39,8 @@ void *func_15101F50(BeamEffect *arg0, s16 arg1) {
         if (func_15144E80(state->hit.data, &first, &second, NULL) == 0) {
             return NULL;
         }
-        func_15145128(&first.x, &first.x, NULL, NULL);
-        func_15145128(&second.x, &second.x, NULL, NULL);
+        vector_normalize(&first.x, &first.x, NULL, NULL);
+        vector_normalize(&second.x, &second.x, NULL, NULL);
         first.x *= arg0->width;
         first.y *= arg0->width;
         first.z *= arg0->width;
@@ -80,7 +80,7 @@ typedef struct Game12F400Animation {
     f32 alpha, targetAlpha, alphaBase, alphaRange, alphaTimer, alphaTimerRange, alphaBlend;
 } Game12F400Animation;
 
-f32 func_15144B68(f32);
+f32 math_wrap_two_pi(f32);
 f32 func_150ADA68(void);
 
 s32 func_151022AC(u8 *arg0) {
@@ -90,16 +90,16 @@ s32 func_151022AC(u8 *arg0) {
     SpriteEffect *child;
 
     state = (Game12F400Animation *)((BeamEffect *)arg0 + 1);
-    state->angle += state->rate * D_800BE9A4;
-    state->angle = func_15144B68(state->angle);
-    state->rotation += state->velocity * D_800BE9A4;
+    state->angle += state->rate * gFrameTimeStep;
+    state->angle = math_wrap_two_pi(state->angle);
+    state->rotation += state->velocity * gFrameTimeStep;
     while (state->rotation > 32767.0f) {
         state->rotation -= 65536.0f;
     }
     while (state->rotation < -32768.0f) {
         state->rotation += 65536.0f;
     }
-    state->timer -= D_800BE9A4;
+    state->timer -= gFrameTimeStep;
     if (state->timer < 0.0f) {
         state->timer = func_150ADA68() * state->timerRange;
         state->targetVelocity = func_150ADA68() * (2.0f * state->velocityRange) - state->velocityRange;
@@ -111,7 +111,7 @@ s32 func_151022AC(u8 *arg0) {
         scaleLink->width = scaleLink->height =
             (func_150ADA68() * 0.2f + 0.4f) * state->field38;
     }
-    state->alphaTimer -= D_800BE9A4;
+    state->alphaTimer -= gFrameTimeStep;
     if (state->alphaTimer < 0.0f) {
         state->alphaTimer = func_150ADA68() * state->alphaTimerRange;
         state->targetAlpha = func_150ADA68() * state->alphaRange + state->alphaBase;
@@ -137,7 +137,7 @@ s32 func_151022AC(u8 *arg0) {
 
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_151025F4(SpriteEffect *arg0, s32 arg1) {
     f32 second;
@@ -149,10 +149,10 @@ s32 func_151025F4(SpriteEffect *arg0, s32 arg1) {
     second = func_15047D60(state[7]);
     state[0] = state[4] * first + state[2];
     state[1] = state[5] * second + state[3];
-    state[6] += state[8] * D_800BE9A4;
-    state[7] += state[9] * D_800BE9A4;
-    state[6] = func_15144B68(state[6]);
-    state[7] = func_15144B68(state[7]);
+    state[6] += state[8] * gFrameTimeStep;
+    state[7] += state[9] * gFrameTimeStep;
+    state[6] = math_wrap_two_pi(state[6]);
+    state[7] = math_wrap_two_pi(state[7]);
     return 1;
 }
 typedef struct {
@@ -209,7 +209,7 @@ s32 func_151026BC(Game12F400Object *owner, s16 lifetime, u8 arg2, u8 aimed, u8 a
 }
 void func_151403A8();
 
-void func_151027E8(struct127 *arg0) {
+void func_151027E8(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
