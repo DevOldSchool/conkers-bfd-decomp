@@ -64,11 +64,11 @@ explains the separate canonical game-overlay build and checks required after
 source changes. A successful baseline build does not establish a C match or an
 original source-file boundary.
 
-Continue with [matching a function](../CONTRIBUTING.md#match-a-function) and the
-[workflow reference](decompilation-workflow.md). That reference owns starter
-generation, focused comparison, registration, integration and interactive watch
-mode; [acceptance and integration](../CONTRIBUTING.md#acceptance-and-integration)
-defines the required evidence.
+Continue with [changing the code](../CONTRIBUTING.md#change-the-code) and the
+[workflow reference](decompilation-workflow.md). That reference owns focused
+comparison, registration and integration; [acceptance and integration](../CONTRIBUTING.md#acceptance-and-integration)
+defines the required evidence. The [matching reference](matching-reference.md)
+covers functions that do not match yet.
 
 Follow [LEGAL.md](../LEGAL.md) for clean-room requirements and the conditions for
 reusing independently authored work from other decompilation projects, including

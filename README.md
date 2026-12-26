@@ -75,7 +75,8 @@ shared types, source-unit boundaries and batch verification in detail.
 
 | Area | Start here |
 | --- | --- |
-| Function matching and source integration | [Contributing](CONTRIBUTING.md) and [decompilation workflow](docs/decompilation-workflow.md) |
+| Naming, typing and changing matched C | [Contributing](CONTRIBUTING.md), [decompilation workflow](docs/decompilation-workflow.md) and [code rules](docs/code-rules.md) |
+| Pending or reopened functions | [Matching reference](docs/matching-reference.md) |
 | Current progress | [US objdiff report](https://decomp.dev/DevOldSchool/conkers-bfd-decomp/us?category=all) · [Local reports](docs/progress.md) |
 | Clean-room baseline and ROM profiles | [Bootstrap guide](docs/bootstrap.md) |
 | Asset extraction and format research | [RZIP and asset extraction](docs/rzip-assets.md) |

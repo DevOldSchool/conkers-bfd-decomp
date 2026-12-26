@@ -47,8 +47,10 @@ running a contributor's checkout: the Docker wrapper itself runs on the host.
 Configure the ROM once with `./conker setup --us /path/to/baserom.us.z64`.
 For function changes, use the normal [contribution workflow](../CONTRIBUTING.md):
 
-1. Run `./conker finish <function-id>` while matching each function. Require
-   independent full-span `CURRENT (0)` and the layout/progress/whitespace gates.
+1. Run `./conker diff <function-id>` for the matched functions the change can
+   reach, and `./conker finish <function-id>` for one you match again. Require
+   independent full-span `CURRENT (0)`; `finish` adds the layout, progress and
+   whitespace gates.
 2. Run one `./conker verify-batch <function-ids...>` for the finished group.
    This checks clean integration, tests, metadata and progress; require
    `BATCH_COMPLETE`. It does not replace the individual focused checks.

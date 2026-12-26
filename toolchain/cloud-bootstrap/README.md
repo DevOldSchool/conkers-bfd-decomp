@@ -1,6 +1,6 @@
 # Source-only cloud toolchain bootstrap
 
-Use [the cloud matching runbook](../../docs/cloud-matching.md) for setup,
+Use [the cloud setup guide](../../docs/cloud-matching.md) for setup,
 private ROM handling, parallel ownership, verification and recovery.
 
 This directory contains the nonsecret source of the September 2026 recovered

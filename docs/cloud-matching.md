@@ -1,9 +1,9 @@
-# Cloud matching and reset recovery
+# Cloud setup and recovery
 
 Setup, isolation and recovery for `DevOldSchool/conkers-bfd-decomp` in a cloud
 Linux executor. Read [AGENTS.md](../AGENTS.md), [CONTRIBUTING.md](../CONTRIBUTING.md)
 and any relevant checkout-local `.agents/skills/*/SKILL.md`; some checkouts have
-no such directory. Ordinary matching commands live in the
+no such directory. Ordinary commands live in the
 [workflow reference](decompilation-workflow.md).
 
 ## 1. Establish the checkout and ownership
@@ -148,27 +148,19 @@ do not invent a match. `rsp`, the main ROM build and the game-image build verify
 different outputs. Preserve logs, tested commit and tool pins. Neither the smoke
 diff nor `doctor` replaces the full baseline gates.
 
-## 4. Match efficiently without repeating exhausted work
+## 4. Work in the cloud
 
-Follow [matching a function](../CONTRIBUTING.md#match-a-function) and the
-[focused iteration reference](decompilation-workflow.md#focused-iteration).
-CONTRIBUTING.md owns attempt limits; AGENTS.md owns agent lookup budgets and
-terminal-action handling;
-[sustained manual matching](decompilation-workflow.md#sustained-manual-matching)
-owns hypothesis reuse and durable attempt records.
+Follow the [contribution rules](../CONTRIBUTING.md#change-the-code) as on any other
+machine. For matching work, the [matching reference](matching-reference.md) owns
+attempt limits and durable attempt records. A reset loses ignored files, so restore
+private attempt records and pending batch IDs separately from Git. If they are
+missing, say so rather than claiming an untried search.
 
-Before selecting hypotheses, read relevant `docs/evidence/` and prior ledgers
-under `build/us/manual-attempts/`. After a reset, restore private attempt records
-separately from Git. Check source, reference, declaration/header/toolchain and
-search-setting fingerprints before reusing results. If artifacts are missing,
-report that limit rather than claiming an untried search. Carry the relevant
-ledger, best artifacts and pending batch IDs across resets and worker handoffs.
+## 5. Parallel work, serialized acceptance
 
-## 5. Parallel source work, serialized acceptance
-
-The integrator assigns disjoint source families, target IDs, base commit,
-allowed files and hypothesis budgets. Each worker uses a separate checkout and
-returns a source-only patch plus evidence and attempts. Workers must not edit
+The integrator assigns disjoint source families, target IDs, base commit and
+allowed files, plus hypothesis budgets for matching work. Each worker uses a
+separate checkout and returns a source-only patch plus evidence and attempts. Workers must not edit
 shared headers, linker scripts, canonical JSON or generated progress, or run
 mutating commands in the integration checkout. Different workers must not edit
 targets in the same C file concurrently.
@@ -265,27 +257,3 @@ never include authentication material. Bundles omit ignored files, submodule
 working trees, login state and uncommitted work; record those gaps. After reset,
 verify artifact hashes and restored branch, initialize pinned submodules, restore
 toolchain/ROM privately, then rerun setup and baseline checks.
-
-## Diagnose persistent storage and address near-misses
-
-The [matching conversion audit](evidence/matching/matching_conversion_audit.md) records
-storage/address cases worth consulting before retrying a stable frame or
-temporary mismatch:
-
-- Preserve source/object hashes, compiler settings, raw span, full diff and
-  failed forms. Map each differing stack access; a larger frame need not shift
-  every object uniformly.
-- Separate loop-carried values and aggregate storage from recomputable
-  expressions/addresses. Debug homes can describe pre-optimization storage;
-  distinguish them from runtime spills and predict the instruction/home change.
-- Test the proposed source exactly, one relation at a time. Equivalent spellings
-  can change register allocation; inspect the predicted change as well as score.
-  Check control-flow form and declared storage separately: recovering one can
-  disturb the other, and identical declared homes do not prove identical frames.
-- Retain informative experiments and the best valid candidate under the normal
-  ledger/acceptance rules. Never add padding, dummy values, volatile accesses or
-  declaration permutations merely to consume bytes or force a frame. Stop when
-  source/assembly evidence supports no new hypothesis.
-
-These cases establish a diagnostic method, not a universal allocation formula
-or measured throughput guarantee.

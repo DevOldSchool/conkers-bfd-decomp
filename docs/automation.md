@@ -1,5 +1,8 @@
 # Matching automation
 
+> Every tracked US function matches, so these commands have no work until a function
+> is reopened or another target is activated.
+
 Use automation only when the task permits it. Manual-only work follows the
 [decompilation workflow](decompilation-workflow.md). Automation uses the same
 [acceptance gates](../CONTRIBUTING.md#acceptance-and-integration); saved reports
@@ -26,7 +29,7 @@ receive a probe capped at 32 variants. Structural mismatches skip search. For ra
 candidates that are ineligible for search, the proposed source and diagnostics
 are saved and canonical source is restored, even with `--defer-best`. Automation
 runs only the deterministic `permute` search; the randomized
-[`permute --randomized`](decompilation-workflow.md#focused-iteration) mode that
+[`permute --randomized`](matching-reference.md#focused-iteration) mode that
 drives `decomp-permuter` is manual-only for now and is not scheduled, fingerprinted
 or retried by `automate`.
 
@@ -49,7 +52,7 @@ the host restores source and deferred inventory metadata from the same snapshot.
 A focused exact candidate with failed layout retains a `finish`/`layout_gate`
 blocker and measured offset delta. Unlabeled retained instructions are not silently
 claimed as C or promoted to a new boundary. Use the supported
-[layout recovery](decompilation-workflow.md#focused-iteration) flow.
+[layout recovery](matching-reference.md#focused-iteration) flow.
 
 Permutation writes each improved `best.c` immediately. On exit 137/SIGKILL,
 automation restores or preserves project source, records the interruption and
@@ -78,7 +81,7 @@ entries without stage metadata are retried once.
 `--restart` explicitly retries saved outcomes in the selected scope; it does not
 discard pending batch verification. Identical nonmatching `permute` searches also
 reuse their saved result until source or search settings change. Keep manual
-hypotheses in the separate [attempt ledger](decompilation-workflow.md#durable-manual-attempt-ledger).
+hypotheses in the separate [attempt ledger](matching-reference.md#durable-manual-attempt-ledger).
 
 ```sh
 ./conker blockers --limit 20

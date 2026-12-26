@@ -59,7 +59,7 @@ claims; topic indexes do not replace them. A filename containing `raw`,
   and explain which later evidence supersedes an earlier conclusion.
 - Keep reproducible inputs, results and limitations in evidence. Put reusable
   commands in the owning guide and task progress/retry logs in local
-  [attempt ledgers](../decompilation-workflow.md#durable-manual-attempt-ledger).
+  [attempt ledgers](../matching-reference.md#durable-manual-attempt-ledger).
 - Treat source comments, manifests and canonical inventories as incoming
   references. Move referenced evidence through the relocation command below;
   do not hand-edit inventory state or leave placeholder copies at old paths.

@@ -84,4 +84,4 @@ array in `func_150D728C` could not contain a writer reaching byte 0x50.
 These source repairs preserve unknown bytes and original initialization limits;
 they are not padding added to force a frame. They do not establish a C match.
 Subsequent source work still requires independent full-span comparison and
-source-unit layout checks through the [ordinary focused gate](../../decompilation-workflow.md#match-one-function).
+source-unit layout checks through the [ordinary focused gate](../../decompilation-workflow.md#check-one-function).
