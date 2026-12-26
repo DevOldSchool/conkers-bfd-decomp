@@ -288,7 +288,7 @@ data with unmodified objdiff v3.8.1.** Production reporting is unchanged: its
 accepted report remains 100% matching code / 92.54237% matching data and 100%
 linked code/data. PR #102 remains a draft. Integration requires separate approval.
 
-The [saved evidence](us_debugger_relocation_trial.json) records the tested source
+The saved evidence (`us_debugger_relocation_trial.json`, in Git history) records the tested source
 revision, official binary checksum, input/output hashes, mutation results,
 independent linker proofs and full-report comparison. The prototype now lives
 in [`scripts/objdiff_candidate.py`](../../../scripts/objdiff_candidate.py); see

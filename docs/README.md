@@ -12,23 +12,22 @@ matches the work you intend to do.
   verification requirements for accepted changes.
 - [Clean-room bootstrap](bootstrap.md) documents ROM validation, the raw
   byte-identical baseline, and the active and future regional profiles.
-- [Cloud matching and reset recovery](cloud-matching.md) gives dot and other
-  contributors a reproducible cloud setup, isolated parallel workflow, and
-  verified checkpoint/push procedure.
 - [Continuous integration](ci.md) explains public checks and protected
   full-ROM verification.
 
 ## Code decompilation
 
 - [Decompilation workflow](decompilation-workflow.md) is the command guide for
-  selecting functions, producing C candidates, running focused diffs,
-  registering source units, integrating them, and verifying a batch.
+  changing matched C, sharing types and prototypes, running focused diffs,
+  registering and integrating source units, and verifying a batch.
 - [Code rules](code-rules.md) is the code-rule profile: what matched C must look
   like to count as matched under the rules, and the `./conker rules` checker.
-- [Matching automation](automation.md) covers authorized bounded runs, saved outcomes,
-  full scans, recovery and maintainer validation.
-- [Unattended matching rounds](automation-routines.md) covers the scheduled round driver,
-  the independent review and the auto-merge policy.
+- [Matching reference](matching-reference.md) covers turning raw assembly into matching
+  C: probes, compiler diagnostics, IDO idioms and the attempt ledger. It is for
+  `MATCH-PENDING` or reopened functions and future targets.
+- [Matching automation](automation.md) and
+  [unattended matching rounds](automation-routines.md) document automated matching,
+  which has no work while every US function matches.
 - [Objdiff comparison and report](objdiff.md) covers the published US code and data
   report, focused comparisons and their limits.
 - [Runtime tracing](runtime-tracing.md) covers the pinned Mupen64Plus debugger

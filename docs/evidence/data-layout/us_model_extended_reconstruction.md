@@ -5,7 +5,7 @@ stored bytes** and **683,040 decoded bytes**. All eight freshly encode with
 GNU gzip 1.12 level six. Their 134 nonempty parts include 26 newly supported
 combinations of existing native fields: **101 referenced normal tables and
 seven vertex-color descriptors**, plus primary or child face words and explicit
-small zero intervals. [The inventory](us_model_extended_reconstruction.json)
+small zero intervals. The inventory (`us_model_extended_reconstruction.json`, in Git history)
 records all stored/decoded hashes, extents, field counts, compression trials
 and remaining exclusions. The US ROM SHA-1 is
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`.

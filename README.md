@@ -38,9 +38,8 @@ The repository contains no ROMs or extracted game assets. Read
 
 ## Quick start
 
-Local builds use Docker for the pinned IDO-compatible toolchain on Linux,
-Intel macOS and Apple Silicon. Managed Linux executors can use the supported
-[cloud setup](docs/cloud-matching.md). `./conker` runs the image natively on
+Builds use Docker for the pinned IDO-compatible toolchain on Linux,
+Intel macOS and Apple Silicon. `./conker` runs the image natively on
 amd64 and arm64 hosts (Apple Silicon, ARM Linux, Windows on ARM); both build the
 same ROMs. Set `CONKER_PLATFORM=linux/amd64` or `linux/arm64` to override.
 
@@ -75,7 +74,8 @@ shared types, source-unit boundaries and batch verification in detail.
 
 | Area | Start here |
 | --- | --- |
-| Function matching and source integration | [Contributing](CONTRIBUTING.md) and [decompilation workflow](docs/decompilation-workflow.md) |
+| Naming, typing and changing matched C | [Contributing](CONTRIBUTING.md), [decompilation workflow](docs/decompilation-workflow.md) and [code rules](docs/code-rules.md) |
+| Pending or reopened functions | [Matching reference](docs/matching-reference.md) |
 | Current progress | [US objdiff report](https://decomp.dev/DevOldSchool/conkers-bfd-decomp/us?category=all) · [Local reports](docs/progress.md) |
 | Clean-room baseline and ROM profiles | [Bootstrap guide](docs/bootstrap.md) |
 | Asset extraction and format research | [RZIP and asset extraction](docs/rzip-assets.md) |

@@ -70,7 +70,7 @@ Focused tests cover EOF and block-boundary regression vectors, independent
 decoding, executable corruption, cache invalidation, compilation races,
 missing compilers, disjoint explicit encoder selections and Make prerequisites.
 Five encoder tests, 37 model-build tests and 33 Make tests pass.
-The [independent audit](us_bounded_compression.json) verifies 524 vertex
+The independent audit (`us_bounded_compression.json`, in Git history) verifies 524 vertex
 endpoint mutations, 12 joint mutations, 12 normal mutations, 11 procedural
 index mutations and 116 sprite-pixel mutations. All 28 model consumer endpoint
 mutations are rejected. Whole character, scene and sprite banks match the

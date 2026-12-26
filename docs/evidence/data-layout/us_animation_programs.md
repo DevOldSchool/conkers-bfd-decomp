@@ -56,7 +56,7 @@ record layouts, field names and limits are those of the two earlier families.
 The lane scripts named below (`verify.py`, `audit.py`, `byte33_flow.py`) ran
 from the round-43 working directory and are not tracked; the production modules
 are `scripts/animation_program_codec.py` and `scripts/animation_program_inputs.py`,
-and the audit figures are in [us_animation_programs.json](us_animation_programs.json).
+and the audit figures are in `us_animation_programs.json` (in Git history).
 That JSON is the round-43 snapshot: it predates the later rulings and still lists entries
 21, 40 and 119 as excluded.
 

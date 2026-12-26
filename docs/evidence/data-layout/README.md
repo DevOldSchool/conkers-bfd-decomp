@@ -228,7 +228,7 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [US switch table for game_1B8F40](game_1b8f40_jump_table.md)
 - [US game_1BC650 jump tables](game_1bc650_jump_tables.md)
 - [US game_1BF090 literal pool before its switch table](game_1bf090_literal_pool.md)
-- [US state-scale switch table](game_3ba70_jump_table.md) · [JSON](game_3ba70_jump_table.json) · [PATCH](game_3ba70_jump_table.patch)
+- [US state-scale switch table](game_3ba70_jump_table.md)
 - [US actor command dispatcher table](game_61490_jump_table.md)
 - [External jump table for func_1503453C (US)](game_61950_jump_table.md)
 - [Glyph switches and floating constants (US)](game_6ea90_glyph_rodata.md)
@@ -245,10 +245,6 @@ Jump tables, literal pools and private storage have their own proof requirements
 - [The zero words at main `0x226B0`: SDK `parameters.o`](main_text_zero_tail_226b0.md)
 - [Main unit initialized data](main_unit_data.md)
 - [US jump tables for the manual matching batch](manual_batch_jump_tables.md)
-
-## Supporting data
-
-- [main_init_2e50_integration_proposal.json](main_init_2e50_integration_proposal.json)
 
 These are scoped research records, not a fresh verification of the checkout.
 Keep new evidence with its topic and link it from this index; amend an existing
@@ -272,11 +268,11 @@ record when extending the same claim.
 - [US structured flat source images (storage property plus image review; RULING 7 image-review-only rows; no recovered consumer)](us_texture_structured_sources.md)
 - [US flat RGBA textures read from their own TMEM structure (measurement plus image review, no recovered consumer)](us_tmem_structure_textures.md) · [review table](us_tmem_structure_textures_review.md)
 
-- [US native character reconstruction](us_character_reconstruction.md) · [JSON](us_character_reconstruction.json)
+- [US native character reconstruction](us_character_reconstruction.md)
 
 - [US native character animation reconstruction](us_animation_reconstruction.md)
 
-- [US residual bank-02 animation clips](us_residual_animation_clips.md) · [JSON](us_residual_animation_clips.json): two clips whose frame segment outlasts the runtime duration, and the unrouted clips 82/0 and 83/18, each with a header variant pinned to it (maintainer rulings of 2026-12-24); for 83/18 a 16-bit field is measured and its width rule is inferred.
+- [US residual bank-02 animation clips](us_residual_animation_clips.md): two clips whose frame segment outlasts the runtime duration, and the unrouted clips 82/0 and 83/18, each with a header variant pinned to it (maintainer rulings of 2026-12-24); for 83/18 a 16-bit field is measured and its width rule is inferred.
 
 - [Extended US scene-model reconstruction](us_model_extended_reconstruction.md)
 
@@ -321,7 +317,7 @@ record when extending the same claim.
 - [US MP3 animation-command fields](us_mp3_cue_fields.md): native action and duration fields, the named `unconsumed_delimiter` (RULING 3, 2026-12-20) and `unconsumed_subtype` (RULING 4, 2026-12-20).
 - [US MP3 terminal zero stuffing and fill window](us_mp3_terminal_stuffing.md): alignment bits and unaddressable main data after the last granule, regenerated as zero from the typed frames (19,722 bytes); the fill window within reach of a further frame, generated from one typed `fill_word` rule under RULING 4 (110,463 bytes; nonzero, no consumer, no specification).
 - [US MP3 block residue](us_mp3_block_residue.md): 140,211 derived bytes in 459 ranges after the runtime stream end (125,653 before the terminal-stuffing child, 129,930 before the fill window, 140,121 before the ID3v1 artist fill), reflected from credited bytes; credited under the 2026-12-20 ruling (ROM-fitted rule, no consumer).
-- [US visibility row padding](us_visibility_padding.md) · [JSON](us_visibility_padding.json): bank-05 bitmaps 24, 46 and 58 with the set flags of skipped row padding as a typed `row_padding` field (13,372 bytes; RULING 4, 2026-12-20).
+- [US visibility row padding](us_visibility_padding.md): bank-05 bitmaps 24, 46 and 58 with the set flags of skipped row padding as a typed `row_padding` field (13,372 bytes; RULING 4, 2026-12-20).
 - [US duplicated model normals](us_duplicate_model_normals.md): bank-04 model 58, whose unexplained child prefix duplicates the primary model's 28 typed normal tables.
 - [US unreferenced model normals](us_unreferenced_model_normals.md): bank-04 models 5, 8, 32 and 37 whose declared normal table is unselected and all zero (1,520 bytes), and model 34, whose 38 unselected pairs with no located consumer are the named `unconsumed_normal_xy_s8` field (9,938 bytes; RULING 4, 2026-12-20).
 - [US short model normals](us_short_model_normals.md): bank-03 model 66, with an explicit 16-pair normal table verified against every loaded cache slot.

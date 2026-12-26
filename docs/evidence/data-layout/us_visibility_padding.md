@@ -7,7 +7,7 @@ its values are neither derived nor consumed. After being shown the ruling-gated
 round-43 items and told that accepting them loosens the credit standard, the
 maintainer directed that they be integrated. Credit for these three entries
 rests on that ruling, not on the standard that verified zero padding may be
-regenerated. Machine-readable facts: [us_visibility_padding.json](us_visibility_padding.json).
+regenerated. Machine-readable facts: `us_visibility_padding.json` (in Git history).
 
 Bank-05 entries 24, 46 and 58 are the visibility bitstreams of scenes 12, 23 and
 29. They occupy **13,372 stored bytes** (11,417 + 1,780 + 175) and were excluded

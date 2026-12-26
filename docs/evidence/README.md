@@ -53,13 +53,15 @@ claims; topic indexes do not replace them. A filename containing `raw`,
 ## Maintaining the collection
 
 - File a new claim in the narrowest existing topic and link it from that topic's
-  README. Keep companion JSON and patches beside the record they support.
+  README. Keep companion JSON beside the record it supports only when a tool reads
+  it or it holds facts the record does not. A file marked "in Git history" was
+  removed; `git log --diff-filter=D -- <path>` finds the commit.
 - Extend an existing record for the same claim. Prefer a stable subject name over
   new `continued`, `final` or session-date documents. Preserve rejected hypotheses
   and explain which later evidence supersedes an earlier conclusion.
 - Keep reproducible inputs, results and limitations in evidence. Put reusable
   commands in the owning guide and task progress/retry logs in local
-  [attempt ledgers](../decompilation-workflow.md#durable-manual-attempt-ledger).
+  [attempt ledgers](../matching-reference.md#durable-manual-attempt-ledger).
 - Treat source comments, manifests and canonical inventories as incoming
   references. Move referenced evidence through the relocation command below;
   do not hand-edit inventory state or leave placeholder copies at old paths.

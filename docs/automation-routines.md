@@ -1,5 +1,8 @@
 # Unattended matching rounds
 
+> Not in use. Every tracked US function matches, and no routine is scheduled. This
+> page documents the driver for as long as it is in the repository.
+
 Scheduled Claude Code routines keep function matching moving without a
 maintainer in the loop. Each round runs on the maintainer's machine through the
 desktop app's bridge environment, because matching needs the private US ROM,

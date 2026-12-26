@@ -72,4 +72,4 @@ remainder, which falls from 369,813 to 364,662 bytes.
 
 Tested base commit: `38f3c3348cf5dbeeb0a0b191f3f4576c85a97bc7`, with local
 uncommitted changes. The accepted report and source fingerprint are recorded
-in [the machine-readable evidence](us_mp3_layout.json).
+in the machine-readable evidence (`us_mp3_layout.json`, in Git history).

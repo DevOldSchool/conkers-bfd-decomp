@@ -134,5 +134,5 @@ extracting the current linked ELF reproduces the exact original ROM.
 
 The accepted report SHA-256 is
 `5f11e0b5669df08e73bce68de9f5165c7160fe9cdf42946a8e3699a07a56fef7`.
-See [machine-readable evidence](us_scene_headers.json) for consumer spans
+See machine-readable evidence (`us_scene_headers.json`, in Git history) for consumer spans
 and field-load evidence.

@@ -92,6 +92,6 @@ remain unchanged. Matched Data is 32,042,604 bytes (49.205086%); complete Data i
 - Source fingerprint: `f5240075bc9e483d9604b9cf927e9816da7c2b8a35eb259062729df780f17334`.
 - Report SHA-256: `76b503cae686a8968fd40deaa19d057b18a43be16bea877556f1551bc4cff53f`.
 
-The [part inventory](us_adpcm_reconstruction.json) records the frame bounds and
+The part inventory (`us_adpcm_reconstruction.json`, in Git history) records the frame bounds and
 hashes. Private validation logs and audits are under `build/adpcm-*`.
 Generated WAVs, frame plans, ROMs and reports remain ignored.

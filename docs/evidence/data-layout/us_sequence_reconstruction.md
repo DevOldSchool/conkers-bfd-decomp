@@ -84,7 +84,7 @@ mutations are rejected. All 149 division edits change reconstructed bytes;
 the retained reference plan no longer agrees with the edited events.
 
 Per-sequence ranges, hashes and event counts are in
-[the sequence inventory](us_sequence_reconstruction.json). Full ROM and native
+the sequence inventory (`us_sequence_reconstruction.json`, in Git history). Full ROM and native
 report acceptance are recorded below.
 
 

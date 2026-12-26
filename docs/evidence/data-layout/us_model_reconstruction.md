@@ -315,7 +315,7 @@ The new selection adds 142 models and 90,508 stored bytes to the reconstruction
 contract. The complete selection encodes 206,264 decoded bytes into 118,724
 stored bytes; decoded bytes are not a second report allocation. Per-entry ROM
 ranges, hashes, normal-table counts, suffix sizes and excluded-entry reasons
-are recorded in [the selection audit](us_model_normal_reconstruction.json).
+are recorded in the selection audit (`us_model_normal_reconstruction.json`, in Git history).
 
 Each admitted `DC38000E` command references a complete 64-byte table of 32
 signed X/Y byte pairs, using the [existing normal consumer
@@ -375,8 +375,8 @@ verification; publishing the PR does not publish the native report.
 
 The bank-09 selection adds 72 three-pair attachment models, totaling 88,208
 decoded bytes and 47,533 stored bytes. The complete 293-model selection contains
-294,472 decoded bytes and 166,257 stored bytes. The [attachment selection
-audit](us_model_attachment_reconstruction.json) records original ROM ranges,
+294,472 decoded bytes and 166,257 stored bytes. The attachment selection
+audit (`us_model_attachment_reconstruction.json`, in Git history) records original ROM ranges,
 hashes, part/joint counts, normal counts, explicit zero regions and the 83
 attachment entries excluded because their compression differs.
 
@@ -437,7 +437,7 @@ whose level-nine compression differed reproduce their complete original stored
 bytes with zlib level six. This adds 19 bank-03 direct models, 111 bank-09 direct
 models and 83 attachments: 415,128 decoded bytes and 204,013 stored bytes.
 The complete selection is 506 models, 709,600 decoded bytes and 370,270 stored
-bytes. Per-entry ranges and hashes are in the [selection audit](us_model_level6_reconstruction.json).
+bytes. Per-entry ranges and hashes are in the selection audit (`us_model_level6_reconstruction.json`, in Git history).
 
 The schema-two contract's optional `level6_entries` maps each bank to a sorted,
 unique subset of its selected entries. Those entries explicitly use raw DEFLATE
@@ -546,7 +546,7 @@ Five other fully structured containers (12, 19, 47, 52 and 60) still differ unde
 all checked zlib and GNU gzip levels 1 through 9; they remain unreconstructed.
 Bundles with unknown auxiliary regions also remain outside the selection.
 Per-container ranges, counts and hashes are recorded in
-`us_model_bundle_reconstruction.json`.
+`us_model_bundle_reconstruction.json` (in Git history).
 
 ### Bank-04 bundle acceptance, 11 October 2026
 
@@ -596,7 +596,7 @@ record has one matrix-slot byte, three verified zero reserved bytes and three
 finite native float coordinates. These arrays contain no meshes and are counted
 as asset units, not additional models. The full loader/consumer functions and
 twenty-entry selector table are checked. All 31 effect/emission assets reproduce
-28,134 stored bytes; their inventory is `us_model_aux_reconstruction.json`.
+28,134 stored bytes; their inventory is `us_model_aux_reconstruction.json` (in Git history).
 
 Bank-04 entry 28 adds a bundle containing 35 nonempty parts. Its primary model
 has six color-animation descriptors covering 202 vertex references. Each
@@ -611,7 +611,7 @@ The color bundle reconstructs 136,448 decoded bytes and freshly encodes to its
 52,563 original stored bytes using GNU gzip 1.12 level six. Twelve color/index
 field mutations change the decoded bytes, and four consumer endpoint mutations
 are rejected. The effect/emission consumers and selectors reject another 46
-endpoint mutations. `us_model_color_reconstruction.json` records the complete
+endpoint mutations. `us_model_color_reconstruction.json` (in Git history) records the complete
 bundle extent, hashes and consumer proof.
 
 The combined selection is 557 asset units: 517 standalone models, 20 bundles
@@ -656,7 +656,7 @@ This batch extends native bank-04 reconstruction to ten complete scene bundles:
 and **797,328 decoded bytes**, with 68 child tertiary tables. The combined
 selection is 567 asset units and 1,240,374 stored bytes. Per-bundle ROM extents,
 SHA-256 hashes and child table offsets/counts are recorded in
-[the companion inventory](us_model_child_tables.json).
+the companion inventory (`us_model_child_tables.json`, in Git history).
 
 The full loader at `150031EC` already pinned by `verify_consumers` walks every
 eight-byte bundle descriptor and relocates model header offsets `0x00`, `0x08`

@@ -16,7 +16,7 @@ Docker/build work.
 
 `./conker test` and `verify-batch` run the Python suite in the pinned toolchain
 container, which already has every test package. To run the suite directly on
-the host instead (as the Mac and Codex cloud setups do), use
+the host instead, use
 `./conker test --host`, `verify-batch --host-tests`, or set
 `CONKER_TEST_RUNNER=host`; host mode also requires the full pinned package set
 from `host-setup`. A `verify-batch` whose only changes are C, headers,
@@ -27,11 +27,10 @@ matching-relevant test modules; any tooling, asset or build-input change, or
 or asm-differ, so CI always also runs the full suite in Docker. Docker mode
 never falls back to the host.
 
-1. For local work, install Docker and run `./conker doctor`.
+1. Install Docker and run `./conker doctor`.
 2. Supply your own reviewed US ROM at `roms/baserom.us.z64`, then run
    `./conker setup --us roms/baserom.us.z64`. Setup checks `config/roms.json`.
-3. Follow [bootstrap](docs/bootstrap.md) to establish the raw baseline. Fresh or
-   reset cloud executors use [cloud setup and recovery](docs/cloud-matching.md).
+3. Follow [bootstrap](docs/bootstrap.md) to establish the raw baseline.
 
 US is the active target; EU/PAL does not gate progress. Read [LEGAL.md](LEGAL.md)
 for provenance requirements. ROMs, extracted assets and build outputs stay ignored.
@@ -39,23 +38,26 @@ Inspect `git status --short` once and preserve unrelated staged and unstaged wor
 Use an isolated worktree unless the user directs work on the current checkout;
 never share an implementation checkout between workers.
 
-## Match a function
+## What needs doing
 
-```sh
-./conker next --ready
-# Replace only the selected GLOBAL_ASM pragma with C at the same position.
-./conker finish <work-item-id>
-```
+Every tracked US function and data byte matches the ROM. What is left is to make
+the source readable without changing a byte:
 
-Obey the emitted `allowed-edit`, `target-file-dirty`, `source-unit-state`, required
-declarations and `post-match-action`. Stop when overlapping ownership is unclear.
-Read/claim an issue only when recorded; `issue: none recorded` needs no GitHub lookup.
+- name functions, globals, types and members, with evidence for each name;
+- replace private and partial structures with shared types;
+- document what functions and data do;
+- clear `RULE-EXCEPTION` notes and `MATCH-PENDING` functions.
 
-Confirm the edit succeeded and inspect its diff before running `finish` in a
-separate tool call. Shell preparation must stop on failure (`&&` or equivalent);
-inspect partial writes before retrying a failed helper. Record the reason for
-unchanged rechecks, and count them, compilation repairs and accidental duplicates
-separately from new hypotheses.
+## Change the code
+
+Follow [change matched C](docs/decompilation-workflow.md#change-matched-c): make one
+kind of change at a time, check the functions it can reach, build both images and
+finish with one clean batch. Naming follows the
+[naming ruling](docs/code-rules.md#naming), and renames go in their own commits.
+
+The bytes win. If a change moves a matched function, undo the part that moved it, or
+keep the old form with a `RULE-EXCEPTION` note. Never reshape a matched body to fit a
+new name or type.
 
 Use `types.h` aliases (the pinned SDK's `PR/ultratypes.h`) and existing structures;
 stock SDK types come from `lib/ultralib` headers such as `PR/os_message.h`, not
@@ -87,24 +89,11 @@ headers that is `include/globals.h`, outside its generated section), otherwise k
 `include/globals.h`. Check changed sources with `./conker rules --findings <path>`;
 the checker is report-only and does not gate CI.
 
-Use the latest `finish` diagnosis; run `diagnose-diff` only if evidence is stale
-or missing. After the initial candidate, the default ceiling is two targeted
-manual revisions and one eligible `permute --budget 32` search per distinct
-candidate/settings. Permutation requires task permission and an untried supported
-transformation that plausibly addresses a purely register-only diff. Classification
-alone does not justify search. Honor manual-only restrictions.
-
-Stop after two non-improving revisions unless a concrete new evidence-backed hypothesis and the
-task budget justify more. Never repeat an equivalent exhausted search; larger
-budgets require evidence or improvement. Exhaustion means `candidate`. When moving
-on is authorized, preserve the best candidate with `defer <id> --reason ...`; use `resume` or
-`reopen-match` for recovery. See the [manual ledger and sustained workflow](docs/decompilation-workflow.md#sustained-manual-matching).
-Carry exhausted hypotheses and task/function budgets across continuations; a lower
-score alone does not reset them. Record the expected assembly change and distinguish
-real snapshots/cursors from recomputable addresses in the [ledger](docs/decompilation-workflow.md#durable-manual-attempt-ledger).
-Immediately [annotate correctness-rejected attempts](docs/decompilation-workflow.md#durable-manual-attempt-ledger)
-as invalid with a concrete reason, also recorded in the ledger, before restoring
-or deferring. For continued groups, follow [sibling selection and reuse](docs/decompilation-workflow.md#selection-and-reuse).
+A function that is reopened or still `MATCH-PENDING` follows the
+[matching reference](docs/matching-reference.md), which owns function selection,
+attempt limits, permutation and the attempt ledger. For a `MATCH-PENDING` function,
+read the [record of the last pass](docs/evidence/matching/pending_functions_20261225.md)
+first and start only with new evidence.
 
 ## Acceptance and integration
 
@@ -124,7 +113,7 @@ or deferring. For continued groups, follow [sibling selection and reuse](docs/de
   `--completed-evidence`, which records the split when each half alone equals
   the ROM as a whole object) and `merge-source-units` when adjacent units
   prove to be one original object. See [registration and transitions](docs/decompilation-workflow.md#source-unit-boundaries-and-integration).
-- Follow `post-match-action` immediately: integrate when a reviewed raw unit enters
+- After matching a reopened function, follow `post-match-action` immediately: integrate when a reviewed raw unit enters
   mixed mode, then again when all members match. After integration run
   `./conker progress check` and `git -c core.whitespace=cr-at-eol diff --check`.
 - A focused zero followed by layout failure requires layout recovery. Fix failed
@@ -144,7 +133,7 @@ or deferring. For continued groups, follow [sibling selection and reuse](docs/de
   `make game-integrated-raw` must then link the GAME data image and verify it
   against the ROM. See the [linked GAME data image](docs/objdiff.md#linked-game-data-image).
 
-Finish each requested group with one clean gate; success is `BATCH_COMPLETE`:
+Finish each group of changed functions with one clean gate; success is `BATCH_COMPLETE`:
 
 ```sh
 ./conker verify-batch <work-item-id> [<work-item-id>...]
@@ -185,17 +174,21 @@ matching or enforce this local ROM evidence. The owner-approved main workflow
 verifies the US build after merge. See [CI and review policy](docs/ci.md).
 
 Keep changes narrow, reproducible and independently verified by the maintainer.
-For function work,
-report function/source, changed files, shared dependency required (yes/no), US
-focused diff, whitespace, status (`matched`/`candidate`/`blocked`) and attempts.
+For changes to matched C,
+report the functions and sources, whether a shared header or prototype changed, the
+batch result and both numbers of `./conker rules`. For matching work, report
+function/source, changed files, shared dependency required (yes/no), US focused
+diff, whitespace, status (`matched`/`candidate`/`blocked`) and attempts.
 For tooling or documentation changes, report the relevant checks instead.
 For timed work, report measured matching and end-to-end durations, including final
-audit/handoff; follow the [timing rules](docs/decompilation-workflow.md#measuring-improvement).
+audit/handoff; follow the [timing rules](docs/matching-reference.md#measuring-improvement).
 
 ## Task references
 
-- [Automation](docs/automation.md): bounded runs, saved outcomes, recovery and pilots;
-  use it only when the task permits automation.
+- [Matching reference](docs/matching-reference.md): reopened and `MATCH-PENDING`
+  functions, and how to find out why C does not match.
+- [Automation](docs/automation.md): automated matching runs; use it only when the task
+  permits automation.
 - [Library reconstruction](docs/library-track.md): prove text, relocations, data/rodata,
   BSS, archive ownership and full-image equality before `retire-library-units`;
   preserve the source evidence.

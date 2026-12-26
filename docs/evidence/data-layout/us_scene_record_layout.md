@@ -6,7 +6,7 @@ standard: the bytes are zero in the US ROM, but no native code reads them.
 After being shown the ruling-gated round-43 items and told that accepting them
 loosens the credit standard, the maintainer directed that they be integrated.
 Credit for the bytes below rests on that ruling, not on a native proof of
-their role. Machine-readable facts: [us_scene_record_layout.json](us_scene_record_layout.json).
+their role. Machine-readable facts: `us_scene_record_layout.json` (in Git history).
 
 **Update, maintainer ruling of 2026-12-24.** Later sections marked "2026-12-24"
 credit bytes that RULING 4 left raw. Those credits reverse the exclusions

@@ -27,7 +27,7 @@ complete.
 | `0xD42D88:0xD43068` | 736 | 83 / 18 | `models/raw/00D3CBA0` | 248-byte descriptor + 8 frames (61 bytes each) | rebuilt (second ruling of 2026-12-24); nothing plays it; a 16-bit field is measured, its width rule is inferred, and one header bit is named unknown |
 
 The original US ROM SHA-1 is `4cbadd3c4e0729dec46af64ad018050eada4f47a`. The research audit
-script reproduces every number below and wrote [the JSON record](us_residual_animation_clips.json);
+script reproduces every number below and wrote the JSON record (`us_residual_animation_clips.json`, in Git history);
 the research verification script rebuilt the spans from the JSON inputs (both scripts stayed in the
 round's scratch workspace; the production checks are in the modules and tests named below). The
 JSON record is the round-43 snapshot: it predates the rulings of 2026-12-23 and 2026-12-24 and

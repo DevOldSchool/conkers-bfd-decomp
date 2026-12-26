@@ -4,7 +4,7 @@ Bank 06 is reconstructed from 483 script sources across 50 populated scene
 slots. Its 542,048 stored bytes include fresh zlib level-6 compression and
 newly generated outer and inner directories. No encoded program bytes or raw
 backing supply the candidate. The independent inventory is
-[us_script_reconstruction.json](us_script_reconstruction.json).
+`us_script_reconstruction.json` (in Git history).
 
 ## Native format
 

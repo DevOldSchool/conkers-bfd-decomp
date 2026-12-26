@@ -1,8 +1,7 @@
 # Clean-room bootstrap
 
 This guide covers owned-ROM setup and the independently derived raw-assembly
-baseline. Start with [contributor setup and scope](../CONTRIBUTING.md#setup);
-fresh or reset cloud executors also need [cloud setup and recovery](cloud-matching.md).
+baseline. Start with [contributor setup and scope](../CONTRIBUTING.md#setup).
 
 ## Local ROM setup
 
@@ -15,7 +14,7 @@ Docker/build work.
 
 `./conker test` and `verify-batch` run the Python suite in the pinned toolchain
 container, which already has every test package. To run the suite directly on
-the host instead (as the Mac and Codex cloud setups do), use
+the host instead, use
 `./conker test --host`, `verify-batch --host-tests`, or set
 `CONKER_TEST_RUNNER=host`; host mode also requires the full pinned package set
 from `host-setup`. Host mode skips tests that need the container's MIPS binutils
@@ -64,11 +63,11 @@ explains the separate canonical game-overlay build and checks required after
 source changes. A successful baseline build does not establish a C match or an
 original source-file boundary.
 
-Continue with [matching a function](../CONTRIBUTING.md#match-a-function) and the
-[workflow reference](decompilation-workflow.md). That reference owns starter
-generation, focused comparison, registration, integration and interactive watch
-mode; [acceptance and integration](../CONTRIBUTING.md#acceptance-and-integration)
-defines the required evidence.
+Continue with [changing the code](../CONTRIBUTING.md#change-the-code) and the
+[workflow reference](decompilation-workflow.md). That reference owns focused
+comparison, registration and integration; [acceptance and integration](../CONTRIBUTING.md#acceptance-and-integration)
+defines the required evidence. The [matching reference](matching-reference.md)
+covers functions that do not match yet.
 
 Follow [LEGAL.md](../LEGAL.md) for clean-room requirements and the conditions for
 reusing independently authored work from other decompilation projects, including

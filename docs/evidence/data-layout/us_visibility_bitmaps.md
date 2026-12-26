@@ -7,7 +7,7 @@ entries are 4, 12, 14, 22, 38, 52, 54, 60, 72, 86, 88, 90, 96, 104, 110 and 120.
 
 The original codebook acceptance remains recorded in
 [the preceding evidence](us_visibility_reconstruction.md). The new
-[JSON evidence](us_visibility_bitmaps.json) contains per-scene dimensions,
+JSON evidence (`us_visibility_bitmaps.json`, in Git history) contains per-scene dimensions,
 complete native consumer hashes, independent decoding and mutation checks.
 
 ## Native meaning and dimensions

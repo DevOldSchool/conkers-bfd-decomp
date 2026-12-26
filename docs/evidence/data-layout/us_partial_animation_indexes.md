@@ -39,7 +39,7 @@ The later [residual animation clips](us_residual_animation_clips.md) contract re
 
 ## Validation
 
-[Machine-readable evidence](us_partial_animation_indexes.json) records exact
+Machine-readable evidence (`us_partial_animation_indexes.json`, in Git history) records exact
 ranges, prior parent hashes, native checks and the accepted report fingerprint.
 All 242 original descriptors agree with the native paired-segment parser and the
 source fields; all 726 field mutations change bytes or fail. The actual three
