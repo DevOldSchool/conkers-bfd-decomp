@@ -4642,41 +4642,6 @@ def next_function(args: argparse.Namespace | None = None) -> None:
                 "after source exclusions; no alternative was selected"
             )
     available.sort(key=lambda entry: (sizes[entry["symbol"]], entry["symbol"]))
-    import attempt_history
-    try:
-        history = attempt_history.load(ROOT)
-    except (ValueError, OSError) as error:
-        raise ProjectStateError(f"cannot read attempt history: {error}") from error
-    if history:
-        import automate
-        import automation_common
-        import call_signatures
-        seeds = automate.stage_fingerprint_seeds(automate.parse_args([]))
-        prototypes = call_signatures.signature_index(ROOT)
-        objects = automate.declaration_facts.object_evidence_index(ROOT)
-        saved = {item["symbol"]: item for item in history.get("functions", [])}
-        fresh = []
-        for entry in available:
-            prior = saved.get(entry["symbol"], {})
-            stage = prior.get("stage")
-            if prior.get("outcome") in attempt_history.REUSABLE and stage in seeds:
-                candidate = automation_common.RawCandidate(
-                    entry["symbol"], entry["regions"]["us"]["symbol"],
-                    entry["source"], sizes[entry["symbol"]])
-                fingerprint = automate.candidate_fingerprint(candidate, seeds[stage], prototypes=prototypes, objects=objects)
-                if prior.get("pool") == "raw" and prior.get("fingerprint") == fingerprint:
-                    continue
-            fresh.append(entry)
-            if one:
-                break
-        available = fresh
-        if not available:
-            if requested_function is not None:
-                raise ProjectStateError(
-                    f"requested function {requested_function!r} has an unchanged failed attempt; "
-                    "inspect saved evidence and the attempt budget; no alternative was selected"
-                )
-            raise ProjectStateError("no fresh raw candidates; inspect ./conker blockers or explicitly retry with automate --function ID --restart")
     if one:
         available = available[:1]
     if id_only:

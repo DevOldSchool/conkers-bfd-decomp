@@ -25,9 +25,6 @@ matches the work you intend to do.
 - [Matching reference](matching-reference.md) covers turning raw assembly into matching
   C: probes, compiler diagnostics, IDO idioms and the attempt ledger. It is for
   `MATCH-PENDING` or reopened functions and future targets.
-- [Matching automation](automation.md) and
-  [unattended matching rounds](automation-routines.md) document automated matching,
-  which has no work while every US function matches.
 - [Objdiff comparison and report](objdiff.md) covers the published US code and data
   report, focused comparisons and their limits.
 - [Runtime tracing](runtime-tracing.md) covers the pinned Mupen64Plus debugger

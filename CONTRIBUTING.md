@@ -187,8 +187,6 @@ audit/handoff; follow the [timing rules](docs/matching-reference.md#measuring-im
 
 - [Matching reference](docs/matching-reference.md): reopened and `MATCH-PENDING`
   functions, and how to find out why C does not match.
-- [Automation](docs/automation.md): automated matching runs; use it only when the task
-  permits automation.
 - [Library reconstruction](docs/library-track.md): prove text, relocations, data/rodata,
   BSS, archive ownership and full-image equality before `retire-library-units`;
   preserve the source evidence.

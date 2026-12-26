@@ -266,7 +266,7 @@ class SelectModulesTests(unittest.TestCase):
             self.assertIn(name, selected)
         for name in ("test_asset_build", "test_texture_build", "test_model_build", "test_model_assets",
                      "test_adpcm_build", "test_audio_assets", "test_soundtrack_preview", "test_mp3_bank",
-                     "test_font_assets", "test_main_queue_object_build", "test_automate"):
+                     "test_font_assets", "test_main_queue_object_build"):
             self.assertNotIn(name, selected)
         self.assertLess(len(selected), 90)
         for name in test_selection.MATCHING_SCRIPTS:

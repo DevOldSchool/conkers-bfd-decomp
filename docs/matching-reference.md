@@ -241,6 +241,14 @@ Each search initializes its own differ settings. Compiler-rejected variants may
 be skipped; scorer failures stop with `BLOCKED_TOOLING` and diagnostic evidence,
 preserving any already scored best candidate. If no candidate was scored, the
 command reports that explicitly and does not claim a saved best file.
+An unchanged nonmatching search reuses its saved result until source or search
+settings change.
+
+`permute --stack-shapes` is an opt-in search for a `stack-rows` residual, where
+`diagnose-diff` finds only stack-pointer-relative offsets that differ. It tries up
+to eight suffix scopes and scalar wrappers without inventing padding, and stops at
+the first compiled shape that does not improve. The September 2026 pilot produced no
+accepted match.
 
 `permute <work-item-id> --randomized [--seconds N] [--seed S]` is an opt-in
 alternative that drives the pinned `decomp-permuter` from the toolchain image
@@ -264,7 +272,6 @@ so restyle it afterwards while keeping `finish` at `CURRENT (0)`. An omitted
 tooling reuse the saved nonmatch like the deterministic search. The mode needs
 task permission like any permutation search and does not change the manual
 attempt ceilings; a plateaued randomized search is one exhausted hypothesis.
-`automate` does not use it.
 
 Two options narrow the randomized search:
 
@@ -1336,8 +1343,8 @@ contracts and recheck affected matches; typedef and macro changes need manual re
 Consult the ledger before `resume` or another search. Unchanged inputs and an
 exhausted hypothesis should be skipped. A changed fingerprint permits review,
 but does not by itself justify repeating the same failed approach: identify
-how the change addresses the remaining mismatch. Existing automation and
-permutation caches complement this ledger; they do not record every manual
+how the change addresses the remaining mismatch. The permutation cache
+complements this ledger; it does not record every manual
 hypothesis. Never edit inventory JSON or automatic cache records to maintain it.
 
 Follow the [manual attempt limits](#match-a-function) when
@@ -1443,10 +1450,3 @@ comments and `build/m2c/calls/<symbol>.json` flag local declaration order,
 argument counts and nearby result register reads after calls declared void.
 These are prompts to inspect the allowed source and raw calls. A register
 read alone cannot establish a signature or authorize a shared change.
-
-## Automation
-
-For authorized automated work, use the [automation reference](automation.md).
-It covers bounded runs, declaration recovery, saved outcomes, interruption recovery,
-full scans and experimental search. Automation retains the same focused and clean
-batch gates; manual-only tasks must not use it.

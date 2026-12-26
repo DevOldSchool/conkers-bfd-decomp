@@ -26,7 +26,6 @@ SCALAR_TYPES = WORD_TYPES | {'void', 's8', 'u8', 's16', 'u16', 's64', 'u64', 'f3
 ABI_MARKER = 'CONKER_ABI_DISCARDED_RETURN'
 SDK_ALIAS_MAP = 'config/game/us-sdk.ld'
 SDK_MEMORY_HEADER = 'lib/ultralib/include/compiler/ido/memory.h'
-SDK_ALIAS_INPUTS = (SDK_ALIAS_MAP, SDK_MEMORY_HEADER)
 
 
 def without_abi_declarations(text: str) -> str:
@@ -604,25 +603,6 @@ def header_owned_declarations(declarations, source: str, root: Path):
 
 def required_include_marker(header: str) -> str:
     return f'/* {REQUIRED_INCLUDE_MARKER}: "{header}" */'
-
-
-def add_initial_includes(source: str, headers) -> str:
-    """Insert includes after the initial include block, keeping newline style."""
-    headers = [header for header in headers if header not in initial_includes(source)]
-    if not headers:
-        return source
-    newline = '\r\n' if '\r\n' in source else '\n'
-    lines = source.splitlines(keepends=True)
-    position = 0
-    for index, line in enumerate(lines):
-        if TYPES_INCLUDE.match(line) or PROJECT_INCLUDE.match(line):
-            position = index + 1
-        elif line.strip():
-            break
-    added = ''.join(f'#include "{header}"{newline}' for header in headers)
-    if position and not lines[position - 1].endswith(('\n', '\r')):
-        added = newline + added
-    return ''.join(lines[:position]) + added + ''.join(lines[position:])
 
 
 @dataclass(frozen=True)

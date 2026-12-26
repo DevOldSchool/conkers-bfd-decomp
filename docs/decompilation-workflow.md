@@ -124,11 +124,10 @@ ownership test rejects duplicate local prototypes and missing includes for
 active C references; compiler and matching gates still establish type agreement
 and instruction preservation.
 
-The m2c starter and `prepare_starter` never redeclare a function owned by a
+The m2c starter never redeclares a function owned by a
 reviewed `*_functions.h` header. If the source does not already include that
 header in its initial include block, `next --ready` lists it under
-`required-includes` and automation adds the include after that block; add it
-the same way when editing by hand. Initially included header prototypes seed
+`required-includes`; add the include after that block. Initially included header prototypes seed
 call recovery as local declarations, and the flattened source context inlines
 guarded reviewed headers, so sources need no IDO preprocessing just for them.
 A recovered signature that disagrees with the header is omitted and reported as
@@ -186,6 +185,59 @@ or none, also when it is interrupted.
 - `--no-compile` plans without the gate and cannot be combined with `--apply`.
   Facts read from each unit, a few MB in all, are kept in
   `build/r4-convert/cache`; working copies of a killed run go at the next start.
+
+### Declaration and layout reports
+
+Two read-only reports help plan shared prototypes and types.
+
+```sh
+./conker declaration-conflicts
+./conker declaration-conflicts --json
+```
+
+The declaration conflict report lists externally visible symbols that compiled C
+declares differently in different files. It skips `#if 0` deferred candidates,
+macro bodies and `static` symbols, and writes
+`build/reports/declaration-conflicts.{md,json}`. Typedefs are resolved before
+comparison, so one name with different definitions still conflicts. K&R
+definitions keep their parameter declarations and are compared by their
+default-promoted calling contract (`u8`/`s16` become `s32`, `f32` becomes `f64`). Each symbol
+gets the weakest severity that reconciles its variants: qualifier, aggregate name,
+aggregate unverified, pointee, signedness, byte placeholder or incompatible.
+Differently named structs count as the same shape only when their computed MIPS
+o32 layouts match; otherwise compatibility is reported as unknown.
+
+Treat the report as an investigation aid. Its risk shortlist (MIPS o32 argument
+or return location changes, float/int values sharing a register, argument counts,
+array-vs-pointer, access or element widths) is a heuristic for review, not a
+verified or exhaustive defect count. Only leading floating-point arguments use
+`$f12`/`$f14`; a float after an integer argument travels in a general register.
+Whether a
+disagreement matters depends on how each site uses the symbol. A matched C
+definition is the strongest signature evidence; other conflicts need caller or
+assembly evidence before a shared declaration is chosen. The report is read-only
+and does not gate matching.
+
+```sh
+./conker struct-layouts
+./conker struct-layouts --json --min-copies 5
+```
+
+The struct layout report clusters live `struct`/`union` definitions under
+`src/game` and `include/` by identical MIPS o32 layout, using
+the same member rules as the declaration conflict report, and writes
+`build/reports/struct-layouts.{md,json}`. Field names never affect clustering;
+each cluster lists its copies, the names that agree or conflict at each offset,
+the matched functions whose parameters or locals spell a copy's type name (plus
+a looser count that includes casts), pad-only variants and layouts that begin
+with the cluster's shape. `--min-copies` (default 3) selects the clusters
+detailed in Markdown; the JSON keeps every cluster. Limits: `#if 0` deferred
+candidates are skipped, so counts differ from a raw grep; definitions with
+bitfields or member types the file cannot resolve have no layout and are listed
+separately; a type used only through another struct's member or by pointer
+arithmetic is not counted as a use; and a recurring layout (three floats,
+three words) is evidence for a shared header, not proof that the copies name
+the same game concept. The report is read-only and does not gate matching.
 
 ## Check one function
 

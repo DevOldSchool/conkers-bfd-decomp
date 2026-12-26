@@ -42,7 +42,6 @@ C_ONLY_FILES = ("config/game/us.yaml",)
 # ``conker`` stands for the shell entry points (conker, scripts/conker.sh).
 MATCHING_SCRIPTS = frozenset({
     "conker",
-    "attempt_history",
     "call_review",
     "call_signatures",
     "candidate_rewrites",
@@ -64,7 +63,6 @@ MATCHING_SCRIPTS = frozenset({
     "m2c",
     "m2c_context",
     "main_private_data",
-    "matching_blockers",
     "matching_callers",
     "matching_context",
     "matching_history",
