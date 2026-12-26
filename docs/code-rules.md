@@ -105,7 +105,8 @@ A rename alone never counts as a match.
   place: the order in a header can move a unit's storage.
 - Add `name = 0x<address>;` to `config/symbols/us.txt` (main) or
   `config/symbols/game-us.txt` (GAME), and to both for a global that both use.
-  The split, the link, `objdiff` and rule R2 take the address from there. Give a
+  The split, the link, the linked comparison proof, `objdiff` and rule R2 take
+  the address from there, so record the name once. Give a
   function `// type:func` and no size: the inventory's size includes trailing
   alignment, which `objdiff` would count as code.
 - In `progress/functions.json` change `regions.us.symbol` only. The work-item
