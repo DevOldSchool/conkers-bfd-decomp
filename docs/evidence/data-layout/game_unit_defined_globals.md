@@ -150,7 +150,9 @@ storage after the image. A listed unit without that storage fails the build as
 stale. `--verify` also rejects any linked GAME object, C or assembly, that
 names an address inside a static or a gap (`D_800BE5EC`) or reaches one from a
 neighbouring name plus an addend (`D_800BE5D8[14]`): a static is private to its
-unit, and a gap is only a gap while nothing refers to it.
+unit, and a gap is only a gap while nothing refers to it. A name that states no
+address counts with the address `config/symbols/game-us.txt` records for it,
+read as the link reads that file (the later of two records).
 
 asm-differ ignores the operand of a `.bss` relocation, so a wrong static offset
 still scores `CURRENT (0)` there. `finish` therefore accepts a function that
@@ -269,10 +271,12 @@ only that convention keeps the unit exposed.
 - The names of statics are the ones the C source uses: the ROM holds none. Their
   extents are those of the C types, which the object check enforces; that the
   C types are the original ones rests on the references.
-- The search for outside references resolves `D_` names and their relocation
-  addends. It does not see a bare literal address in raw assembly, a
-  displacement the code adds to a base address it already loaded, an index
-  known only at run time, or a name without an address in it.
+- The search for outside references resolves `D_` names, the names
+  `config/symbols/game-us.txt` records for an address, and their relocation
+  addends. It does not see the addend of a jump or call, a bare literal address
+  in raw assembly, a displacement the code adds to a base address it already
+  loaded, an index known only at run time, or a name that neither states an
+  address nor is recorded there.
 - A static-owning unit must have no `GLOBAL_ASM` member left. asm-processor adds
   its own local `.bss` symbols (`history:1`) to such an object, and the check
   rejects them.

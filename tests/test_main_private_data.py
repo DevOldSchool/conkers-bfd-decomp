@@ -41,12 +41,12 @@ def elf(entries, *, kind=2):
 
 
 def object_image(*, data=bytes(16), alignment=16, flags=3, addend=0, extra=False,
-                 data_relocations=(), bss=0):
-    strings = b"\0.data\0" + ai.SYMBOL.encode() + b"\0func_80023390\0func_800233C0\0"
+                 data_relocations=(), bss=0, callees=("func_80023390", "func_800233C0")):
+    strings = b"\0.data\0" + ai.SYMBOL.encode() + b"\0" + b"".join(name.encode() + b"\0" for name in callees)
     def symbol(name, value, size, info, section):
         return struct.pack(">IIIBBH", strings.index(name.encode() + b"\0"), value, size, info, 0, section)
     symbols = bytes(16) + symbol(".data", 0, len(data), 3, 3) + symbol(ai.SYMBOL, 0, 148, 0x12, 2)
-    symbols += symbol("func_80023390", 0, 0, 0x12, 0) + symbol("func_800233C0", 0, 0, 0x12, 0)
+    symbols += symbol(callees[0], 0, 0, 0x12, 0) + symbol(callees[1], 0, 0, 0x12, 0)
     words = [0] * 40
     relocations = []
     for offset, kind in ai.FLAG_RELOCATIONS.items():
@@ -275,6 +275,23 @@ class RelocatedAndBssTests(unittest.TestCase):
                 with self.subTest(name=name):
                     self.assertIsNone(private.candidate_sections(Object32(image), unit, rom))
 
+    def test_listed_target_may_carry_a_reviewed_name_of_the_listed_address(self):
+        rom = bytes(ai.DATA_ROM) + self.ROM_DATA
+        listed = [{"offset": "0x4", "symbol": "func_80023390"}]
+        record = lambda address: linked_aliases.ReviewedNames({"osFoo": address}, frozenset({"osFoo"}), frozenset())
+        with tempfile.TemporaryDirectory() as temporary:
+            unit = self.unit(Path(temporary), listed)
+            renamed = Object32(object_image(data=bytes(16), data_relocations=[(4, 3, 2)],
+                                            callees=("osFoo", "func_800233C0")))
+            self.assertEqual(private.candidate_sections(renamed, unit, rom, record(0x80023390)), frozenset({3}))
+            self.assertEqual(linked_aliases.definitions(renamed, private_sections=frozenset({3}),
+                                                        names=record(0x80023390)),
+                             {"osFoo": 0x80023390, "func_800233C0": 0x800233C0})
+            # No record, or a record of another address, is not the listed word.
+            for names in (None, linked_aliases.NO_NAMES, record(0x800233C0), record(0x80023394)):
+                with self.subTest(names=names):
+                    self.assertIsNone(private.candidate_sections(renamed, unit, rom, names))
+
     def test_listed_target_must_be_the_rom_word(self):
         rom = bytes(ai.DATA_ROM) + self.ROM_DATA
         with tempfile.TemporaryDirectory() as temporary:
@@ -398,6 +415,41 @@ class PrivateLinkedTests(unittest.TestCase):
             self.assertIsNotNone(pair)
             self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
             self.assertEqual(originals, (candidate.read_bytes(), reference.read_bytes()))
+
+    def symbols(self, root, records, name="us.txt"):
+        if records is not None:
+            (root / "config/symbols").mkdir(parents=True, exist_ok=True)
+            (root / "config/symbols" / name).write_text(records)
+
+    def test_named_callee_resolves_through_mains_reviewed_file(self):
+        for call, raw_call in (("jal osFoo", "jal func_80023390"), ("jal func_80023390", "jal osFoo"),
+                               ("jal osFoo", "jal osFoo")):
+            with self.subTest(call=call, raw_call=raw_call), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.symbols(root, "osFoo = 0x80023390; // type:func\n")
+                candidate = self.assemble(root, "candidate", mutation=(19, call))
+                reference = self.assemble(root, "reference", raw=True, mutation=(19, raw_call))
+                pair = self.prove(root, candidate, reference)
+                self.assertIsNotNone(pair)
+                self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+
+    def test_named_callee_without_or_against_its_record_gives_no_proof(self):
+        cases = (("no file", None, "us.txt"), ("only in GAME's file", "osFoo = 0x80023390;\n", "game-us.txt"),
+                 ("recorded twice", "osFoo = 0x80023390;\n" * 2, "us.txt"),
+                 ("wrong address", "osFoo = 0x80023394;\n", "us.txt"),
+                 ("off a word", "osFoo = 0x80023392;\n", "us.txt"))
+        for name, records, file in cases:
+            for call, raw_call in (("jal osFoo", "jal func_80023390"), ("jal func_80023390", "jal osFoo")):
+                with self.subTest(name=name, call=call), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    self.symbols(root, records, file)
+                    candidate = self.assemble(root, "candidate", mutation=(19, call))
+                    reference = self.assemble(root, "reference", raw=True, mutation=(19, raw_call))
+                    if (name, raw_call) == ("wrong address", "jal osFoo"):
+                        with self.assertRaisesRegex(ValueError, "raw reference"):
+                            self.prove(root, candidate, reference)
+                    else:
+                        self.assertIsNone(self.prove(root, candidate, reference))
 
     def test_wrong_code_padding_mmio_flag_addend_and_initializer_fail(self):
         cases = [{"mutation": (27, "lui $t1,0xa451")}, {"mutation": (32, "sw $t2,8($t3)")},

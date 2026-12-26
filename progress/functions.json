@@ -75103,7 +75103,7 @@
             "rom_sha1": "4cbadd3c4e0729dec46af64ad018050eada4f47a",
             "verified_revision": "working-tree"
           },
-          "size_bytes": 92,
+          "size_bytes": 84,
           "state": "matched",
           "symbol": "func_15178750",
           "vram": "0x15178750"

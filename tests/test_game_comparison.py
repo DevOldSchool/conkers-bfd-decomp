@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -31,10 +32,12 @@ class GameComparisonTests(unittest.TestCase):
     start = 0x15001010
     words = [0x3C02800F, 0x24428000, 0x03E00008, 0]
 
-    def metadata(self, root):
+    def metadata(self, root, renamed=None):
+        """``renamed`` maps a work-item ID to the name its member now carries."""
+        renamed = renamed or {}
         members = [{"symbol": f"func_{address:08X}", "source": self.source, "overlay": "game",
-                    "regions": {"us": {"symbol": f"func_{address:08X}", "vram": hex(address),
-                                        "size_bytes": 16}}}
+                    "regions": {"us": {"symbol": renamed.get(f"func_{address:08X}", f"func_{address:08X}"),
+                                        "vram": hex(address), "size_bytes": 16}}}
                    for address in (0x15001000, self.start, 0x15001020)]
         unit = {"source": self.source, "functions": [member["symbol"] for member in members],
                 "boundary_evidence": {"us": {"reviewed": True}},
@@ -75,7 +78,14 @@ class GameComparisonTests(unittest.TestCase):
         data[position:position + len(table)] = table
         path.write_bytes(data)
 
-    def prove(self, root, candidate, reference, *, raw=None, words=None, unit_words=None, start=None):
+    def symbols(self, root, records):
+        """Write GAME's reviewed symbol file; None leaves the fixture without one."""
+        if records is not None:
+            (root / "config/symbols").mkdir(parents=True, exist_ok=True)
+            (root / "config/symbols/game-us.txt").write_text(records)
+
+    def prove(self, root, candidate, reference, *, raw=None, words=None, unit_words=None, start=None,
+              symbol=None):
         words = words or self.words
         unit_words = unit_words or [0x03E00008, 0, 0, 0, *words, 0x0D400400, 0, 0x03E00008, 0]
         code = bytes(0x1000) + struct.pack(">" + "I" * len(unit_words), *unit_words)
@@ -85,7 +95,7 @@ class GameComparisonTests(unittest.TestCase):
             for i, word in enumerate(words)))
         with patch.object(rom_span, "game_code", return_value=(code, 0x15000000, "validated")):
             return linked_aliases.prepare_game(root, self.source, candidate, reference, assembly,
-                                               self.symbol, start or self.start, 16)
+                                               symbol or self.symbol, start or self.start, 16)
 
     def test_exact_endpoint_carry_and_complete_unit_with_real_defined_call(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -270,6 +280,199 @@ class GameComparisonTests(unittest.TestCase):
                 candidate, reference = self.objects(root)
                 with self.assertRaises(ValueError):
                     self.prove(root, candidate, reference)
+
+    # Names that state no address: an external global and function of the
+    # neighbor, and the three members under the names a unit may give them.
+    NAMED = "gLimit = 0x800E8000; // size:0x4\nosFoo = 0x10023580; // type:func\n"
+    NAMED_NEIGHBOR = "jal osFoo\nnop\njr $ra\nnop"
+    NAMED_UNIT = [0x03E00008, 0, 0, 0, 0x3C02800F, 0x24428000, 0x03E00008, 0, 0x0C008D60, 0, 0x03E00008, 0]
+    MEMBERS = {"func_15001000": "actor_reset", "func_15001010": "actor_step", "func_15001020": "actor_draw"}
+    MEMBER_RECORDS = ("actor_reset = 0x15001000; // type:func\nactor_step = 0x15001010; // type:func\n"
+                      "actor_draw = 0x15001020; // type:func\n")
+
+    def named_objects(self, root, body, raw_body, *, neighbor=None):
+        candidate, _ = self.objects(root, body=body, neighbor=neighbor or self.NAMED_NEIGHBOR)
+        return candidate, self.assemble(root, "raw", self.function(self.symbol, raw_body))
+
+    def test_named_external_function_and_global_resolve_through_games_reviewed_file(self):
+        for body, raw_body in ((self.body("gLimit"), self.body("D_800E8000")),
+                               (self.body("D_800E7FFC+4"), self.body("gLimit")),
+                               (self.body("gLimit"), self.body("0x800E8000"))):
+            with self.subTest(body=body, raw_body=raw_body), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root)
+                self.symbols(root, self.NAMED)
+                candidate, reference = self.named_objects(root, body, raw_body)
+                names = linked_aliases.reviewed_names(root, "game")
+                self.assertTrue(linked_aliases.game_eligible(candidate, reference, self.symbol, 16, names))
+                self.assertFalse(linked_aliases.game_eligible(candidate, reference, self.symbol, 16))
+                pair = self.prove(root, candidate, reference, unit_words=self.NAMED_UNIT)
+                self.assertIsNotNone(pair)
+                self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+                output = root / "build/us/linked-aliases" / self.symbol
+                self.assertEqual(struct.pack(">12I", *self.NAMED_UNIT), (output / "candidate.bin").read_bytes())
+                script = (output / "candidate.ld").read_text()
+                self.assertIn("osFoo = 0x10023580;", script)
+                self.assertEqual("gLimit" in body, "gLimit = 0x800E8000;" in script)
+                self.assertEqual("gLimit" in raw_body,
+                                 "gLimit = 0x800E8000;" in (output / "reference.ld").read_text())
+
+    def test_named_external_without_or_against_its_record_gives_no_proof(self):
+        records = {"no file": None, "function missing": "gLimit = 0x800E8000;\n",
+                   "global missing": "osFoo = 0x10023580; // type:func\n",
+                   "function twice": self.NAMED + "osFoo = 0x10023580; // type:func\n",
+                   "global twice": self.NAMED + "gLimit = 0x800E8000;\n",
+                   "wrong function": self.NAMED.replace("0x10023580", "0x10023584"),
+                   "wrong global": self.NAMED.replace("0x800E8000", "0x800E8004"),
+                   "function in main's region": self.NAMED.replace("0x10023580", "0x80023580"),
+                   "function off a word": self.NAMED.replace("0x10023580", "0x10023582")}
+        for name, text in records.items():
+            for body, raw_body in ((self.body("gLimit"), self.body("D_800E8000")),
+                                   (self.body("D_800E7FFC+4"), self.body("gLimit"))):
+                with self.subTest(name=name, body=body), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    self.metadata(root)
+                    self.symbols(root, text)
+                    candidate, reference = self.named_objects(root, body, raw_body)
+                    # Declined, refused against the ROM, or not linkable: never a pair.
+                    try:
+                        self.assertIsNone(self.prove(root, candidate, reference, unit_words=self.NAMED_UNIT))
+                    except ValueError as error:
+                        self.assertRegex(str(error), "raw-reference span differs")
+                        self.assertEqual(("wrong global", True), (name, "gLimit" in raw_body))
+                    except subprocess.CalledProcessError as error:
+                        self.assertIn("R_MIPS_26", error.stderr)
+                        self.assertEqual("function in main's region", name)
+
+    def test_wrong_record_of_a_name_only_the_reference_uses_is_refused_against_the_rom(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.metadata(root)
+            self.symbols(root, self.NAMED.replace("0x800E8000", "0x800E8004"))
+            candidate, reference = self.named_objects(
+                root, self.body("D_800E7FFC+4"), self.body("gLimit"), neighbor="jal func_10023580\nnop\njr $ra\nnop")
+            with self.assertRaisesRegex(ValueError, "raw-reference span differs"):
+                self.prove(root, candidate, reference, unit_words=self.NAMED_UNIT)
+
+    def test_mains_reviewed_file_is_never_read_for_game(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.metadata(root)
+            (root / "config/symbols").mkdir(parents=True)
+            (root / "config/symbols/us.txt").write_text(self.NAMED)
+            candidate, reference = self.named_objects(root, self.body("gLimit"), self.body("D_800E8000"))
+            self.assertIsNone(self.prove(root, candidate, reference, unit_words=self.NAMED_UNIT))
+
+    def member_objects(self, root, *, target=None, raw=None, labels=("actor_reset", "actor_step", "actor_draw")):
+        first, second, third = labels
+        candidate = self.assemble(root, "mixed", self.function(first, "jr $ra\nnop\nnop\nnop")
+                                  + self.function(second, target or self.body())
+                                  + self.function(third, f"jal {first}\nnop\njr $ra\nnop"))
+        reference = self.assemble(root, "raw", raw or self.function(second, self.body("D_800E8000")))
+        return candidate, reference
+
+    def test_renamed_members_are_placed_by_their_registered_addresses(self):
+        # The inventory places a member whatever it is called; the reviewed
+        # file may confirm the address, and a missing record changes nothing.
+        for records in (self.MEMBER_RECORDS, None):
+            with self.subTest(records=records), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root, self.MEMBERS)
+                self.symbols(root, records)
+                candidate, reference = self.member_objects(root)
+                pair = self.prove(root, candidate, reference, symbol="actor_step")
+                self.assertIsNotNone(pair)
+                self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+                output = root / "build/us/linked-aliases/actor_step"
+                self.assertEqual(48, len((output / "candidate.bin").read_bytes()))
+                # The callee is left to the linker, never assigned by name.
+                self.assertNotIn("actor_reset", (output / "candidate.ld").read_text())
+                _, _, _, addresses, _, _, spans = linked_aliases.game_context(
+                    root, self.source, "actor_step", self.start, 16)
+                self.assertEqual({"actor_reset": 0x15001000, "actor_step": 0x15001010, "actor_draw": 0x15001020},
+                                 addresses)
+                self.assertEqual({"actor_reset": 16, "actor_step": 16, "actor_draw": 16}, spans)
+
+    def test_renamed_member_called_by_the_raw_reference_needs_its_reviewed_record(self):
+        target = "lui $v0,%hi(D_800E7FFC+4)\naddiu $v0,$v0,%lo(D_800E7FFC+4)\njal actor_reset\nnop"
+        raw_target = target.replace("D_800E7FFC+4", "D_800E8000")
+        words = [0x3C02800F, 0x24428000, 0x0D400400, 0]
+        unit_words = [0x03E00008, 0, 0, 0, *words, 0x0D400400, 0, 0x03E00008, 0]
+        for records, proven in ((self.MEMBER_RECORDS, True), (None, False),
+                                (self.MEMBER_RECORDS.replace("actor_reset = 0x15001000; // type:func\n", ""), False)):
+            with self.subTest(records=records), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root, self.MEMBERS)
+                self.symbols(root, records)
+                candidate, reference = self.member_objects(
+                    root, target=target, raw=self.function("actor_step", raw_target))
+                pair = self.prove(root, candidate, reference, symbol="actor_step", words=words,
+                                  unit_words=unit_words)
+                self.assertEqual(proven, pair is not None)
+                if proven:
+                    output = root / "build/us/linked-aliases/actor_step"
+                    self.assertIn("actor_reset = 0x15001000;", (output / "reference.ld").read_text())
+                    self.assertNotIn("actor_reset", (output / "candidate.ld").read_text())
+
+    def test_unit_wide_raw_reference_resolves_renamed_callees_at_registered_addresses(self):
+        for first, proven in (("actor_reset", True), ("actor_other", False)):
+            with self.subTest(first=first), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root, self.MEMBERS)
+                self.symbols(root, self.MEMBER_RECORDS + "actor_other = 0x15001000; // type:func\n")
+                candidate, _ = self.member_objects(root)
+                reference = self.assemble(root, "raw", self.function(first, "jr $ra\nnop\nnop\nnop")
+                                          + self.function("actor_step", self.body("D_800E8000"))
+                                          + self.function("actor_draw", f"jal {first}\nnop\njr $ra\nnop"))
+                # A defined callee is no member under another name, whatever the file records.
+                self.assertEqual(proven, self.prove(root, candidate, reference, symbol="actor_step") is not None)
+
+    def test_renamed_member_against_its_record_or_registration_is_rejected(self):
+        duplicate = self.MEMBER_RECORDS + "actor_reset = 0x15001000; // type:func\n"
+        cases = {
+            "recorded elsewhere": (self.MEMBER_RECORDS.replace("0x15001000", "0x15001004"), self.MEMBERS),
+            "target recorded elsewhere": (self.MEMBER_RECORDS.replace("0x15001010", "0x15001014"), self.MEMBERS),
+            "recorded twice": (duplicate, self.MEMBERS),
+            "two members share a name": (self.MEMBER_RECORDS, {**self.MEMBERS, "func_15001020": "actor_reset"}),
+            "name states another address": (self.MEMBER_RECORDS, {**self.MEMBERS, "func_15001000": "func_15001004"}),
+            "name states an address in an unread form": (self.MEMBER_RECORDS,
+                                                         {**self.MEMBERS, "func_15001000": "D_15001000"}),
+        }
+        for name, (records, renamed) in cases.items():
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root, renamed)
+                self.symbols(root, records)
+                labels = tuple(renamed[identifier] for identifier in self.MEMBERS)
+                if len(set(labels)) != 3:
+                    labels = ("actor_reset", "actor_step", "actor_draw")
+                candidate, reference = self.member_objects(root, labels=labels)
+                with self.assertRaisesRegex(ValueError, "not contiguous and unambiguous"):
+                    self.prove(root, candidate, reference, symbol="actor_step")
+
+    def test_renamed_callee_resolves_only_where_the_inventory_registers_it(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.metadata(root, self.MEMBERS)
+            self.symbols(root, self.MEMBER_RECORDS)
+            candidate, _ = self.member_objects(root)
+            obj = Object32(candidate.read_bytes())
+            _, section = linked_aliases.function(obj, "actor_step", 16)
+            names = linked_aliases.reviewed_names(root, "game")
+            registered = {"actor_reset": 0x15001000}
+            for arguments, accepted in (((registered, section, 0x15001000), True),
+                                        (({}, section, 0x15001000), False),
+                                        (({"actor_reset": 0x15001004}, section, 0x15001000), False),
+                                        ((registered, section, 0x15001004), False)):
+                for table in (names, None):
+                    with self.subTest(arguments=arguments, table=table is not None):
+                        result = linked_aliases.game_definitions(obj, *arguments, names=table)
+                        self.assertEqual(accepted, result is not None)
+            # The reviewed file may not record the member anywhere else, nor twice.
+            moved = names._replace(addresses={**names.addresses, "actor_reset": 0x15001004})
+            refused = names._replace(refused=frozenset({"actor_reset"}))
+            for table in (moved, refused):
+                self.assertIsNone(linked_aliases.game_definitions(obj, registered, section, 0x15001000, names=table))
 
     def padding_objects(self, root, *, body="jr $ra\nnop", tail="", size=8,
                         prefix="jr $ra\nnop\nnop\nnop"):
@@ -1194,20 +1397,32 @@ class GameComparisonWorkflowTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("CONKER_ROM_TESTS") == "1" and diff.compile_c.IDO_CC.is_file(),
                      "opt-in integration tests require the pinned toolchain and reviewed US ROM")
 class RegisteredGameComparisonTests(unittest.TestCase):
-    def test_five_real_terminal_padding_spans_pass_strict_gate_without_source_changes(self):
+    # A name that states no address resolves through config/symbols/game-us.txt
+    # and a renamed member is placed by the inventory, so these cases hold in
+    # units with and without such names. The first five padding functions and
+    # func_15172C50 sit in units that call or read reviewed names, or have
+    # renamed members; the others in units where every name states an address.
+    no_proof = ("no linked proof: check that every name the unit refers to is recorded once in "
+                "config/symbols/game-us.txt, at the address the inventory registers for a member")
+
+    def test_real_terminal_padding_spans_pass_strict_gate_without_source_changes(self):
         root = diff.ROOT
         inventory = (root / "progress/functions.json").read_bytes()
-        for symbol in ("func_1507EB4C", "func_15141928", "func_1515D130",
-                       "func_151898C0", "func_1519EF04"):
+        for symbol in ("func_1507EB4C", "func_15141928", "func_1515D130", "func_151898C0", "func_1519EF04",
+                       "func_150440A0", "func_150F9950", "func_150FE7D4", "func_15104634", "func_1509E8A0"):
             with self.subTest(symbol=symbol):
                 source, _ = diff.find_work_item(symbol, "us", overlay="game")
                 original = source.read_bytes()
+                output = root / "build/us/linked-aliases" / symbol
+                # An earlier run's proof must not stand in for one declined now.
+                for name in ("candidate.bin", "candidate.o", "reference.o"):
+                    (output / name).unlink(missing_ok=True)
                 result = subprocess.run([sys.executable, "scripts/diff.py", "us", symbol,
                                          "--game", "--require-match"], cwd=root,
                                         capture_output=True, text=True)
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
                 self.assertIn("CURRENT (0)", result.stdout)
-                output = root / "build/us/linked-aliases" / symbol
+                self.assertTrue((output / "candidate.bin").is_file(), self.no_proof)
                 size = diff.expected_function_size("us", symbol)
                 _, _, _, _, start, extent, _ = linked_aliases.game_context(
                     root, source.relative_to(root).as_posix(), symbol, int(symbol[-8:], 16), size)
@@ -1219,6 +1434,41 @@ class RegisteredGameComparisonTests(unittest.TestCase):
                     self.assertEqual(size, len(obj.section(section)) - origin)
                 self.assertEqual(original, source.read_bytes())
         self.assertEqual(inventory, (root / "progress/functions.json").read_bytes())
+
+    def test_real_renamed_targets_pass_strict_gate_by_work_item_id(self):
+        # The target itself carries a reviewed name: level_the_windmill_camera_init
+        # needs the proof for terminal padding, level_w1_poo_boss_init for an alias.
+        root = diff.ROOT
+        inventory = json.loads((root / "progress/functions.json").read_text())["functions"]
+        for identifier in ("func_15005AF0", "func_150102D0"):
+            with self.subTest(identifier=identifier):
+                source, symbol, game = diff.find_work_item_by_id(identifier, "us")
+                self.assertTrue(game)
+                self.assertFalse(linked_aliases.states_address(symbol),
+                                 "the member states its address again: this case needs another renamed member")
+                start = int(next(entry for entry in inventory
+                                 if entry["symbol"] == identifier)["regions"]["us"]["vram"], 16)
+                output = root / "build/us/linked-aliases" / symbol
+                for name in ("candidate.bin", "candidate.o", "reference.o"):
+                    (output / name).unlink(missing_ok=True)
+                result = subprocess.run([sys.executable, "scripts/diff.py", "us", identifier,
+                                         "--auto-overlay", "--require-match"], cwd=root,
+                                        capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertIn("CURRENT (0)", result.stdout)
+                self.assertTrue((output / "candidate.bin").is_file(), self.no_proof)
+                size = diff.expected_function_size("us", symbol)
+                _, _, _, _, unit_start, extent, _ = linked_aliases.game_context(
+                    root, source.relative_to(root).as_posix(), symbol, start, size)
+                code, base, _ = rom_span.game_code(root)
+                self.assertEqual(code[unit_start-base:unit_start-base+extent], (output / "candidate.bin").read_bytes())
+                spans = []
+                for name in ("candidate.o", "reference.o"):
+                    obj = Object32((output / name).read_bytes())
+                    origin, section = linked_aliases.function(obj, symbol, size)
+                    spans.append(obj.section(section)[origin:origin + size])
+                self.assertEqual(code[start-base:start-base+size], spans[0])
+                self.assertEqual(spans[0], spans[1])
 
     def test_real_preceding_unit_cannot_claim_the_initializer_interval(self):
         root, symbol = diff.ROOT, "func_15172C50"
@@ -1245,14 +1495,24 @@ class RegisteredGameComparisonTests(unittest.TestCase):
                         linked_aliases.game_context(fixture, source, symbol, 0x15172C50, 88)
 
     def test_active_real_initializer_with_materialized_raw_neighbor(self):
-        root, symbol = diff.ROOT, "func_15172C50"
+        # Its unit reads gActors and gLevel, which only the reviewed file resolves.
+        self.materialized_raw_neighbor(
+            "func_15172C50", "func_15172CA8",
+            "542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96", (88, 800, 16))
+
+    def test_active_address_named_initializer_with_materialized_raw_neighbor(self):
+        self.materialized_raw_neighbor(
+            "func_151DD970", "func_151DD9E4",
+            "929743bdc88074f03ccfb3da7921024a45eaf2cd8b9fda55ccd5446a4d36733e", (116, 560, 16))
+
+    def materialized_raw_neighbor(self, symbol, neighbor, unit_digest, layout):
+        root = diff.ROOT
         source, _ = diff.find_work_item(symbol, "us", overlay="game")
         relative = source.relative_to(root)
         original = source.read_bytes()
         content = source.read_text()
         if diff.work_item_is_deferred(symbol):
             content = diff.activate_deferred_candidate(content, source, symbol)
-        neighbor = "func_15172CA8"
         start, end = project_state.c_function_span(content, neighbor)
         content = content[:start] + project_state.global_asm_pragma(relative.as_posix(), neighbor) + "\n" + content[end:]
         with tempfile.TemporaryDirectory(dir=root / "build") as temporary:
@@ -1285,38 +1545,47 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             self.assertIn("CURRENT (0)", result.stdout)
             output = fixture / "build/us/linked-aliases" / symbol
             self.assertIn("GLOBAL_ASM", (output / "source.c").read_text())
-            self.assertEqual("542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96",
-                             hashlib.sha256((output / "candidate.bin").read_bytes()).hexdigest())
+            self.assertTrue((output / "candidate.bin").is_file(), self.no_proof)
+            self.assertEqual(unit_digest, hashlib.sha256((output / "candidate.bin").read_bytes()).hexdigest())
             symbols, extent, alignment = layout_check.archived_object_layout((output / "mixed.o").read_bytes())
-            self.assertEqual((88, 800, 16), (symbols[neighbor], extent, alignment))
+            self.assertEqual(layout, (symbols[neighbor], extent, alignment))
         self.assertEqual(original, source.read_bytes())
 
-    def test_real_88_byte_initializer_and_held_jump_table_candidate(self):
-        for symbol in ("func_15172C50", "func_15002878"):
-            with self.subTest(symbol=symbol):
-                source, _ = diff.find_work_item(symbol, "us", overlay="game")
-                original = source.read_bytes()
-                inventory = (diff.ROOT / "progress/functions.json").read_bytes()
-                assembly = diff.ensure_reference_function("us", symbol, game_reference=True)
-                reference = diff.reference_object("us", symbol, game_reference=True, assembly=assembly)
-                deferred = symbol if diff.work_item_is_deferred(symbol) else None
-                candidate = diff.compile_candidate("us", source, deferred_symbol=deferred)
-                size = diff.expected_function_size("us", symbol)
-                pair = diff.prepare_game_comparison(source, candidate, reference, assembly, symbol,
-                                                    int(symbol[-8:], 16), size, deferred_symbol=deferred)
-                if symbol == "func_15002878":
-                    self.assertIsNone(pair)
-                    mixed = Object32((diff.ROOT / "build/us/linked-aliases" / symbol / "mixed.o").read_bytes())
-                    self.assertTrue(any("jtbl_" in item[1][0] for item in mixed.relocations.values()))
-                else:
-                    self.assertIsNotNone(pair)
-                    obj = Object32(pair[0].read_bytes())
-                    _, section = linked_aliases.function(obj, symbol, 88)
-                    self.assertEqual("276590b6fd1af72abb45e1b76d352b988397165f8e9a5e69598a41a213e8465a",
-                                     hashlib.sha256(obj.section(section)).hexdigest())
-                    unit = diff.ROOT / "build/us/linked-aliases" / symbol / "candidate.bin"
-                    self.assertEqual(800, unit.stat().st_size)
-                    self.assertEqual("542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96",
-                                     hashlib.sha256(unit.read_bytes()).hexdigest())
-                self.assertEqual(original, source.read_bytes())
-                self.assertEqual(inventory, (diff.ROOT / "progress/functions.json").read_bytes())
+    def test_real_88_byte_initializer_with_address_aliases(self):
+        # D_800DD2C0+0x10 against D_800DD2D0; two neighbors read gActors and gLevel.
+        self.real_initializer(
+            "func_15172C50", 88, "276590b6fd1af72abb45e1b76d352b988397165f8e9a5e69598a41a213e8465a",
+            800, "542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96")
+        script = (diff.ROOT / "build/us/linked-aliases/func_15172C50/candidate.ld").read_text()
+        reviewed = linked_aliases.reviewed_names(diff.ROOT, "game").addresses
+        named = {name: int(address, 16) for name, address in re.findall(r"^(\w+) = (0x[0-9A-F]{8});$", script, re.M)
+                 if not linked_aliases.states_address(name)}
+        self.assertTrue(named, "the unit refers to no reviewed name any more: this case needs another unit")
+        self.assertEqual({name: reviewed[name] for name in named}, named)
+
+    def test_real_116_byte_initializer_with_address_aliases(self):
+        self.real_initializer(
+            "func_151DD970", 116, "b15d7d7e36e1b9b865561c353dcfb4f0abe54fb80a8e7b369a7809a0da53c5b8",
+            560, "929743bdc88074f03ccfb3da7921024a45eaf2cd8b9fda55ccd5446a4d36733e")
+
+    def real_initializer(self, symbol, span, span_digest, unit_size, unit_digest):
+        source, _ = diff.find_work_item(symbol, "us", overlay="game")
+        original = source.read_bytes()
+        inventory = (diff.ROOT / "progress/functions.json").read_bytes()
+        assembly = diff.ensure_reference_function("us", symbol, game_reference=True)
+        reference = diff.reference_object("us", symbol, game_reference=True, assembly=assembly)
+        deferred = symbol if diff.work_item_is_deferred(symbol) else None
+        candidate = diff.compile_candidate("us", source, deferred_symbol=deferred)
+        size = diff.expected_function_size("us", symbol)
+        pair = diff.prepare_game_comparison(source, candidate, reference, assembly, symbol,
+                                            int(symbol[-8:], 16), size, deferred_symbol=deferred)
+        self.assertIsNotNone(pair, self.no_proof)
+        self.assertEqual(span, size)
+        obj = Object32(pair[0].read_bytes())
+        _, section = linked_aliases.function(obj, symbol, span)
+        self.assertEqual(span_digest, hashlib.sha256(obj.section(section)).hexdigest())
+        unit = diff.ROOT / "build/us/linked-aliases" / symbol / "candidate.bin"
+        self.assertEqual(unit_size, unit.stat().st_size)
+        self.assertEqual(unit_digest, hashlib.sha256(unit.read_bytes()).hexdigest())
+        self.assertEqual(original, source.read_bytes())
+        self.assertEqual(inventory, (diff.ROOT / "progress/functions.json").read_bytes())

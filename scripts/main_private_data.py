@@ -160,7 +160,16 @@ def unlinked_data(section: dict, rom: bytes) -> bytes:
     return bytes(payload)
 
 
-def candidate_sections(obj: Object32, unit: dict, rom: bytes) -> frozenset[int] | None:
+def target_address(name: str, names=None) -> int | None:
+    """The address a relocation target means: the one its name states, or the
+    one the reviewed symbol file records (linked_aliases.reviewed_names)."""
+    match = TARGET.fullmatch(name)
+    if match is not None:
+        return int(match[1], 16)
+    return names.addresses.get(name) if names is not None else None
+
+
+def candidate_sections(obj: Object32, unit: dict, rom: bytes, names=None) -> frozenset[int] | None:
     parsed = sections(obj.data, 1)
     indices = set()
     for record in unit["sections"]:
@@ -178,12 +187,15 @@ def candidate_sections(obj: Object32, unit: dict, rom: bytes) -> frozenset[int] 
         indices.add(index)
         # Every relocation in the section is listed, and nothing else is: a
         # word of type R_MIPS_32 against an undefined symbol with no addend.
+        # The source may call the target by a reviewed name; it is the listed
+        # address that counts, and the linked word is compared with the ROM.
         found = {offset: target for (where, offset), target in obj.relocations.items() if where == index}
         listed = relocated_words(record)
         if set(found) != set(listed):
             return None
         for offset, (kind, (name, value, _, target)) in found.items():
-            if kind != 2 or target != 0 or value != 0 or name != listed[offset][0]:
+            if (kind != 2 or target != 0 or value != 0
+                    or (name != listed[offset][0] and target_address(name, names) != listed[offset][1])):
                 return None
     # A unit's own .bss is admitted only with a reviewed address and size.
     bss = private_bss(unit)
@@ -203,22 +215,26 @@ def candidate_sections(obj: Object32, unit: dict, rom: bytes) -> frozenset[int] 
 
 
 def prepare(root: Path, source: str, candidate: Path, reference: Path, assembly: Path,
-            symbol: str, start: int, size: int, addresses: dict[str, int]) -> tuple[Path, Path] | None:
+            symbol: str, start: int, size: int, addresses: dict[str, int],
+            names=None) -> tuple[Path, Path] | None:
+    """``names`` are main's reviewed names (linked_aliases.reviewed_names), read here when not given."""
     import linked_aliases
 
     unit = mapping(root, source)
     if unit is None:
         return None
+    if names is None:
+        names = linked_aliases.reviewed_names(root, "main")
     current, raw = Object32(candidate.read_bytes()), Object32(reference.read_bytes())
     rom = validated_rom(root)
-    private = candidate_sections(current, unit, rom)
+    private = candidate_sections(current, unit, rom, names)
     if private is None:
         return None
     origin, text = linked_aliases.function(current, symbol, size, padding=True)
     definitions = linked_aliases.definitions(current, text_addresses=addresses,
                                              text_section=text, text_base=start - origin,
-                                             private_sections=private)
-    raw_definitions = linked_aliases.definitions(raw)
+                                             private_sections=private, names=names)
+    raw_definitions = linked_aliases.definitions(raw, names=names)
     if definitions is None or raw_definitions is None:
         return None
     code, base, _ = rom_span.main_code(root)
