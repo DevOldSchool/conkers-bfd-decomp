@@ -289,7 +289,8 @@ def raw_callee_path(root: Path, symbol: str, profile: str = 'us') -> Path | None
         return None
     entry = entries[0]
     try:
-        path = root / project_state.nonmatching_asm_path(entry['source'], entry['symbol'])
+        path = root / project_state.nonmatching_asm_path(
+            entry['source'], project_state.assembly_file_symbol(entry, profile))
     except (KeyError, ValueError):
         return None
     if not path.is_file():
