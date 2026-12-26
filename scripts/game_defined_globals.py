@@ -27,8 +27,9 @@ Usage:
   game_defined_globals.py --linker-script PATH   write the address assignments and section placements
   game_defined_globals.py --verify OBJECT... [--references OBJECT...]
                                                  check every object; unreviewed GAME storage fails, and so
-                                                 does an object of either list whose D_ references name or
-                                                 reach (symbol plus addend) another unit's static storage
+                                                 does an object of either list whose D_ labels or recorded
+                                                 names (config/symbols/game-us.txt) name or reach (symbol
+                                                 plus addend) another unit's static storage
 """
 
 from __future__ import annotations
@@ -44,10 +45,13 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from candidate_tables import Object32, TableEvidenceError
+import create_bootstrap_symbols
 import ido_mdebug
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = "config/game/us-defined-globals.json"
+# GAME's link takes the address of a name that states none from this file.
+SYMBOLS = "config/symbols/game-us.txt"
 # The startup-cleared GAME interval; see docs/evidence/matching/done_declaration_fixes.md.
 STORAGE_START, STORAGE_END = 0x800B0DC0, 0x800E9D00
 SYMBOL = re.compile(r"D_([0-9A-F]{8})")
@@ -295,6 +299,11 @@ def reviewed_definitions(obj: Object32, unit: str,
     return bss, addresses, offsets
 
 
+def holds_code(obj: Object32, section: int) -> bool:
+    """The symbol's section is one of instructions (SHF_EXECINSTR)."""
+    return 0 < section < len(obj.sections) and bool(obj.sections[section][2] & 4)
+
+
 def symbol_references(obj: Object32, selected):
     """Yield (location section, offset, symbol name, symbol value, addend, complete)
     for each relocation against a symbol ``selected`` accepts.
@@ -330,7 +339,8 @@ def symbol_references(obj: Object32, selected):
         elif kind == 6:
             lows.append((key, offset, value, (word & 0xFFFF ^ 0x8000) - 0x8000))
             unpaired.pop(key, None)
-        elif kind != 4 or section:  # A jump to an outside symbol reads no storage.
+        # A jump to an outside symbol, or to a function the object holds, reads no storage.
+        elif kind != 4 or (section and not holds_code(obj, section)):
             raise ValueError(f"{name or '.bss'} is referenced through unsupported relocation type {kind}")
     for (location, name), offset, value, low in lows:
         for high in sorted(highs.get((location, name), ())):
@@ -439,30 +449,57 @@ def linker_script(pins: dict[str, tuple[int, int, frozenset[str]]],
     return "\n".join(lines) + "\n"
 
 
-def named_static_storage(obj: Object32, reviewed_storage: dict[str, Storage]) -> list[str]:
-    """Address-bearing names, and references through them, that fall in a reviewed static or gap.
+def recorded_names(root: Path = ROOT) -> dict[str, int]:
+    """The address GAME's link gives each name that states none.
 
+    Read as create_bootstrap_symbols.named_symbols reads the file to write the
+    link's definitions: the later of two records counts, and a name whose
+    spelling states an address is left to its spelling. The focused proof's
+    reader (linked_aliases.reviewed_names) gives a name it refuses no address;
+    a check for forbidden references must not lose a name that way.
+    """
+    text = (root / SYMBOLS).read_text(encoding="utf-8")
+    recorded = {}
+    for match in create_bootstrap_symbols.RECORDED_PATTERN.finditer(text):
+        if create_bootstrap_symbols.SYMBOL_PATTERN.fullmatch(match["name"]) is None:
+            recorded[match["name"]] = int(match["address"], 16)
+    return recorded
+
+
+def named_static_storage(obj: Object32, reviewed_storage: dict[str, Storage],
+                         names: dict[str, int] | None = None) -> list[str]:
+    """Names with a known address, and references through them, that fall in a reviewed static or gap.
+
+    A D_<address> label states its address; ``names`` gives the address of each
+    name that states none (recorded_names: a renamed global is still a name for
+    its address).
     No other unit can name a static, and a gap is only a gap while nothing
     refers to it. An array element is a neighbouring name plus an addend. Not
     seen here: a bare literal address, a displacement the code adds to a loaded
-    base address, an index known only at run time, and a name without an address.
+    base address, an index known only at run time, and a name whose address
+    neither its spelling nor ``names`` gives.
     """
     spans = [(start, start + size, unit) for unit, storage in reviewed_storage.items()
              for start, size in [(start, size) for _, start, size in storage.statics] + list(storage.gaps)]
+    names = names or {}
 
     def owners(address: int) -> list[str]:
         return [unit for start, end, unit in spans if start <= address < end]
 
+    def stated(name: str) -> int | None:
+        match = SYMBOL.fullmatch(name)
+        return int(match[1], 16) if match is not None else names.get(name)
+
     found = set()
     for symbols in obj.symbols.values():
         for name, _, _, _ in symbols:
-            match = SYMBOL.fullmatch(name)
-            for unit in owners(int(match[1], 16)) if match is not None else ():
+            address = stated(name)
+            for unit in owners(address) if address is not None else ():
                 found.add(f"{name}: names a static or gap in the storage of {unit}")
-    for location, offset, name, _, addend, _ in symbol_references(obj, lambda name, _: SYMBOL.fullmatch(name)):
+    for location, offset, name, _, addend, _ in symbol_references(obj, lambda name, _: stated(name) is not None):
         if not addend:  # The name alone, reported above, or a high half without its low half.
             continue
-        address = int(name[2:], 16) + addend & 0xFFFFFFFF
+        address = stated(name) + addend & 0xFFFFFFFF
         for unit in owners(address):
             found.add(f"{name}: the reference at 0x{offset:X} in section {location} resolves to 0x{address:08X}, "
                       f"a static or gap in the storage of {unit}")
@@ -471,11 +508,13 @@ def named_static_storage(obj: Object32, reviewed_storage: dict[str, Storage]) ->
 
 def verify(paths: list[Path], pins: dict[str, tuple[int, int, frozenset[str]]],
            reviewed_storage: dict[str, Storage] | None = None,
-           references: list[Path] | None = None) -> list[str]:
+           references: list[Path] | None = None,
+           names: dict[str, int] | None = None) -> list[str]:
     """Check every linked GAME object; return the failures.
 
     ``references`` are the linked objects that define no C storage (assembly);
     they are only searched for references that contradict the static storage.
+    ``names`` are the addresses of the names that state none (recorded_names).
     """
     reviewed_storage = reviewed_storage or {}
     failures, defined, owners = [], {}, set()
@@ -491,7 +530,7 @@ def verify(paths: list[Path], pins: dict[str, tuple[int, int, frozenset[str]]],
                 if path.stem in owners:
                     raise ValueError("two objects share the name of a reviewed static storage unit")
                 owners.add(path.stem)
-            failures.extend(f"{path}: {name}" for name in named_static_storage(obj, reviewed_storage))
+            failures.extend(f"{path}: {name}" for name in named_static_storage(obj, reviewed_storage, names))
         except (ValueError, TableEvidenceError) as error:
             failures.append(f"{path}: {error}")
             continue
@@ -506,7 +545,7 @@ def verify(paths: list[Path], pins: dict[str, tuple[int, int, frozenset[str]]],
                     for unit in reviewed_storage if unit not in owners)
     for path in references or [] if reviewed_storage else []:
         try:
-            found = named_static_storage(Object32(path.read_bytes()), reviewed_storage)
+            found = named_static_storage(Object32(path.read_bytes()), reviewed_storage, names)
         except (ValueError, TableEvidenceError) as error:
             found = [str(error)]
         failures.extend(f"{path}: {name}" for name in found)
@@ -537,7 +576,12 @@ def main() -> int:
         arguments.linker_script.write_text(linker_script(pins, reviewed_storage))
         return 0
     if arguments.verify:
-        failures = verify(arguments.objects, pins, reviewed_storage, arguments.references)
+        try:
+            names = recorded_names()
+        except OSError as error:
+            print(f"error: {SYMBOLS}: {error}", file=sys.stderr)
+            return 1
+        failures = verify(arguments.objects, pins, reviewed_storage, arguments.references, names)
         for failure in failures:
             print(f"error: {failure}", file=sys.stderr)
         if not failures:
