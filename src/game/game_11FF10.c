@@ -16,7 +16,7 @@ const Vec3f D_800A195C = { 0.0f, 71.0f, 9.0f };
 
 void func_10010630(u16, void *, s32, s16, u16);
 void actor_remove(u8 *, s32);
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 void *actor_find_by_id(u8);
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
@@ -41,7 +41,7 @@ void level_w3_haunted_house_update(s32 arg0) {
                     func_15136C3C(gActors, 0, 0, 1, 1, 0, 0xFF, 1);
                     func_10010630(0x627, gActors, 0x6D60, 0x1F4, 0x3E8);
                     func_15145A50((u8 *)gActors);
-                    func_1507CD64(gActors, 6);
+                    player_die(gActors, 6);
                     break;
                 }
             }

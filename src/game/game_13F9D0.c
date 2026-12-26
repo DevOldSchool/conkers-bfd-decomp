@@ -226,7 +226,7 @@ void placed_object_update_visibility(s32 arg0) {
                 } else {
                     range = entry->range;
                 }
-                distances[slot] = view_test_box(record, &D_800D9C10[view << 6], entry->x, entry->y + entry->yOffset,
+                distances[slot] = view_test_box(record, &gViewMatricesFloat[view << 6], entry->x, entry->y + entry->yOffset,
                                                          entry->z, entry->width, entry->depth, range);
                 if (distances[slot] < 0) {
                     distances[slot] = -distances[slot];
@@ -486,7 +486,7 @@ s32 placed_object_draw(s32 arg0, PlacedObject *arg1, s32 arg2, s32 arg3, s32 arg
         arg0 = level_w1_poo_boss_draw(arg0);
     }
     if ((arg1->flags70 & 2) == 2) {
-        arg0 = func_150A50C0((s32)arg1->commands, arg0, D_800D9C10 + (arg3 << 6), 0, 0, (s32)arg1->vertices[gFrameBufferIndex] + 0xFF000000);
+        arg0 = func_150A50C0((s32)arg1->commands, arg0, gViewMatricesFloat + (arg3 << 6), 0, 0, (s32)arg1->vertices[gFrameBufferIndex] + 0xFF000000);
     } else {
         { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xDE000000; command->word1 = (u32)arg1->commands; }
     }

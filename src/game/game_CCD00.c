@@ -271,7 +271,7 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
         } else {
             value = 0;
         }
-        return func_1517EFAC(value);
+        return fade_is_opaque(value);
     }
     case 45:
         return D_800D2E40;

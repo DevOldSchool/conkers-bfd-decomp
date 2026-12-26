@@ -8,10 +8,10 @@
  */
 
 /* Call context: cutscene_start: unique active project prototype */
-/* Call context: func_15022190: unique active declaration in the allowed source */
+/* Call context: cutscene_set_origin: unique active declaration in the allowed source */
 /* Call context: func_150221E8: unique active declaration in the allowed source */
 void cutscene_start(s32, s32, s32, s32, s32);
-void func_15022190(s16, s16, s16, f32);
+void cutscene_set_origin(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 void func_1509C8FC(s32, s32);
 
@@ -23,7 +23,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
 
             value = gLevel;
             if (gEventArgumentCount == 6) {
-                func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
+                cutscene_set_origin(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             } else if (gEventArgumentCount == 3) {
                 if ((arg2[2] & 0xF000) == 0x2000) {
                     func_1509C8FC(arg2[2], 0);
@@ -40,7 +40,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
             s32 saved;
 
             if (gEventArgumentCount == 6) {
-                func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
+                cutscene_set_origin(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             }
             saved = gLevel;
             gLevel = LEVEL_GENERIC_CUTSCENES;
@@ -55,12 +55,12 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
             s32 flags;
             s32 extra;
 
-            // RULE-EXCEPTION: once-used copies, the reference reads arg2[2] and arg2[3] before the func_15022190 call and keeps them across it (0x1509C5E8 lw $t7,0x8($s0); 0x1509C5F4 sw $t7,0x30($sp); 0x1509C5F8 lw $v1,0xC($s0); 0x1509C664 lw $a3,0x30($sp)); passing arg2[2] and arg2[3] directly scores 1120
+            // RULE-EXCEPTION: once-used copies, the reference reads arg2[2] and arg2[3] before the cutscene_set_origin call and keeps them across it (0x1509C5E8 lw $t7,0x8($s0); 0x1509C5F4 sw $t7,0x30($sp); 0x1509C5F8 lw $v1,0xC($s0); 0x1509C664 lw $a3,0x30($sp)); passing arg2[2] and arg2[3] directly scores 1120
             flags = arg2[2];
             extra = arg2[3];
             value = gLevel;
             if (gEventArgumentCount == 8) {
-                func_15022190(arg2[4], arg2[5], arg2[6], arg2[7] * (1.0f / 65536.0f));
+                cutscene_set_origin(arg2[4], arg2[5], arg2[6], arg2[7] * (1.0f / 65536.0f));
             } else if (gEventArgumentCount == 5) {
                 value = arg2[4];
             }
@@ -138,9 +138,9 @@ s32 func_1509C7C8(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     }
 }
-/* Call context: func_15022190: unique active project prototype */
+/* Call context: cutscene_set_origin: unique active project prototype */
 /* Call context: func_150221E8: unique active project prototype */
-void func_15022190(s16, s16, s16, f32);
+void cutscene_set_origin(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 s32 *actor_find_by_spawn_index(s32);
 
@@ -159,6 +159,6 @@ void func_1509C8FC(s32 arg0, s32 arg1) {
             func_150221E8((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);
             return;
         }
-        func_15022190((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);
+        cutscene_set_origin((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);
     }
 }

@@ -63,7 +63,7 @@ void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
         memcpy(object + 0x28, packet, 0x60);
     }
 }
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
@@ -137,7 +137,7 @@ void func_150D2924(TimedEffect *arg0) {
             if (spark.field28 > 0.0f) {
                 BeamEffect *result;
 
-                func_1514373C(emitter->angle, record[3], &point[0], &point[2]);
+                math_polar_to_xz(emitter->angle, record[3], &point[0], &point[2]);
                 point[1] = record[4];
                 matrix_transform_point(emitter->matrix, point[0], point[1], point[2],
                               &spawn.unk_28.x, &spawn.unk_28.y, &spawn.unk_28.z);

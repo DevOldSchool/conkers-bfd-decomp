@@ -61,7 +61,7 @@ typedef struct Game14F130Camera {
     f32 speedVelocity, limitVelocity;
 } Game14F130Camera;
 
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 void func_1512E140(void *);
@@ -100,7 +100,7 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
         if (mode == 9 || mode == 0x38 || mode == 0x39 || mode == 0x37 || mode == 0x3B || mode == 0x12) {
             angle -= (f32) arg0->target->angle * 0.0054931640625f;
         }
-        func_15048758(&angle);
+        math_wrap_degrees_in_place(&angle);
         if (arg0->instant != 0) {
             if (arg0->target->yaw != 999.0f) {
                 arg0->yaw = arg0->target->yaw;

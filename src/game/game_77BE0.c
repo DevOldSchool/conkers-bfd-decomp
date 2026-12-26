@@ -136,20 +136,20 @@ void func_1504A730(void) {
             }
             p->extension->unk57 = 0;
             if (i < 4) {
-                D_800CC284 = gPlayerControllers[i];
+                gActorPad = gPlayerControllers[i];
             } else {
                 bzero(&sp5C, sizeof(OSContPad));
-                D_800CC284 = &sp5C;
+                gActorPad = &sp5C;
             }
         }
         if (p->camera != NULL) {
             if (p->camera->controlYaw == 999.0f) {
-                D_800CC280 = p->camera->yaw * 182.04445f;
+                gActorCameraYaw = p->camera->yaw * 182.04445f;
             } else {
-                D_800CC280 = p->camera->controlYaw * 182.04445f;
+                gActorCameraYaw = p->camera->controlYaw * 182.04445f;
             }
         } else {
-            D_800CC280 = 0;
+            gActorCameraYaw = 0;
         }
         if (p->playerIndex != 0xFF) {
             zone_check_actor(p);
@@ -170,7 +170,7 @@ void func_1504A730(void) {
                 speed = limit;
             }
             gActorTimeStep = p->timeScale * speed;
-            D_800CC264 = gActorTimeStep * 100.0f;
+            gActorTimeStepPercent = gActorTimeStep * 100.0f;
         }
         if (D_800CC27C >= 6) {
             D_800CC27C = 0;
@@ -254,10 +254,10 @@ void func_1504ADD0(void) {
             gActorCurrent = (Actor *)p;
             if (i < gPlayerCountWithBots) {
                 if (i < 4) {
-                    D_800CC284 = gPlayerControllers[i];
+                    gActorPad = gPlayerControllers[i];
                 } else {
                     bzero(&sp48, sizeof(OSContPad));
-                    D_800CC284 = &sp48;
+                    gActorPad = &sp48;
                 }
             }
             switch (p[4]) {
@@ -314,7 +314,7 @@ void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
 void func_15052408(void *);
 void func_15059444(s32);
 void actor_play_sound(s32, void *);
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 f32 func_1505210C(void *, f32, f32, f32 *, f32);
 void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 fabsf(f32);
@@ -340,8 +340,8 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
     ((Game77BE0Inner *)arg0->extension)->unk_68 = 0;
     arg0->unk_110 = 0;
     if (arg0->stunned == 0 && arg0->health != 0 && arg0->extension->aimState == 0) {
-        stick = D_800CC284->stick_x;
-        boost = D_800CC284->stick_y;
+        stick = gActorPad->stick_x;
+        boost = gActorPad->stick_y;
     } else {
         stick = 0;
         boost = 0;
@@ -420,9 +420,9 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
                         arg0->health = 0;
                         if (arg0->stunned != 0) {
                             arg0->gravity = 0.0f;
-                            func_1507CD64(arg0, 4);
+                            player_die(arg0, 4);
                         } else {
-                            func_1507CD64(arg0, 3);
+                            player_die(arg0, 3);
                         }
                     }
                 } else if (arg0->unkB2 > 1440 && arg0->unkB2 < 1500) {
@@ -486,7 +486,7 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
         }
         if (((Game77BE0Inner *)arg0->extension)->unk_21 == 0) {
             if ((stick + 8) / 18 != 0) {
-                arg0->moveAngle -= ((stick + 8) / 18 * D_800CC264 << 8) / 100;
+                arg0->moveAngle -= ((stick + 8) / 18 * gActorTimeStepPercent << 8) / 100;
                 arg0->unk7E = 23;
             }
             result = arg0->target_speed;
@@ -715,7 +715,7 @@ void func_1504BE2C(Game77BE0State *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
     }
     actor->unk_54 *= 0.5f;
     if (actor->unk_84 == 0x2C || actor->unk_84 == 0xE0) {
-        *arg3 = D_800CC284->stick_y >> 1;
+        *arg3 = gActorPad->stick_y >> 1;
     } else {
         if (!(random_u32() & 0x3F)) {
             actor->field_31C->unk_14 = random_u32() % 25000U - 0x30D4;
@@ -799,7 +799,7 @@ void func_1504C0E8(Actor *arg0, s32 arg1, f32 arg2) {
                 }
                 st = arg0->extension;
             }
-            pressed = D_800CC284->button & 0x2000;
+            pressed = gActorPad->button & 0x2000;
             if (pressed == 0 || D_800CC2B1 != 0 || st->currentAction != 0 || (st->transport & 0xF) == 1) {
                 if (arg0->xz_velocity > 4.0f) {
                     st->dwalk = 0;
@@ -872,7 +872,7 @@ void func_1504C0E8(Actor *arg0, s32 arg1, f32 arg2) {
             actor_play_animation((u8 *)arg0, anim & 0xFFFF, speed, blend, start, 0.0f, 0);
         }
     } else if (arg0->animationId.uh == 0x21 && D_800CC2B1 == 0 && arg0->stickSpeed == 0.0f &&
-               (D_800CC284->button & 0x2000)) {
+               (gActorPad->button & 0x2000)) {
         actor_play_animation((u8 *)arg0, 0x16, 1.5f, 6.0f, 0.0f, 0.0f, 0);
     }
 }
@@ -883,7 +883,7 @@ void func_1504C854(Game77BE0State *arg0) {
     Game77BE0TimerState *temp_v0;
     Game77BE0TimerState *temp_v0_2;
 
-    D_800CC288 = arg0->field_31C->field_8C;
+    gActorButtonsPressed = arg0->field_31C->field_8C;
     temp_v0 = arg0->field_31C;
     temp_v1 = temp_v0->field_8E;
     if (temp_v1 > 0) {
@@ -966,7 +966,7 @@ void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
 typedef void (*Game77BE0StateCallback)(Actor *);
 struct GameFE850State;
 
-void func_1504CB98(Actor *);
+void player_update(Actor *);
 void func_15052458(s32);
 void func_15052464(u8 *);
 void func_150528C8(Actor *);
@@ -1007,7 +1007,7 @@ s32 D_80086000 = 0;
 void (*D_80086004[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };
 void (*D_8008600C[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_post_update };
 Game77BE0StateCallback D_80086014[43] = {
-    NULL, func_1504CB98, func_15052590, (Game77BE0StateCallback)func_15053894,
+    NULL, player_update, func_15052590, (Game77BE0StateCallback)func_15053894,
     func_150538CC, (Game77BE0StateCallback)func_150548D8, (Game77BE0StateCallback)func_15052458, func_150B12FC,
     func_1505371C, (Game77BE0StateCallback)func_150B1484, func_150B19E0, (Game77BE0StateCallback)func_150B17DC,
     func_150528C8, func_150536E8, NULL, func_15052EF0,

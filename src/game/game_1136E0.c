@@ -29,7 +29,7 @@ typedef struct Game1136E0MotionActor {
     Game1136E0MotionState state;
 } Game1136E0MotionActor;
 
-f32 func_15144A74(void *, void *);
+f32 vec3f_dot(void *, void *);
 
 s8 func_150E6230(Game1136E0MotionActor *arg0) {
     s8 result;
@@ -44,7 +44,7 @@ s8 func_150E6230(Game1136E0MotionActor *arg0) {
             delta[0] = state->target[0] - arg0->position[0];
             delta[1] = state->target[1] - arg0->position[1];
             delta[2] = state->target[2] - arg0->position[2];
-            sign = (func_15144A74(delta, state->target) < 0.0f) ? -1.0f : 1.0f;
+            sign = (vec3f_dot(delta, state->target) < 0.0f) ? -1.0f : 1.0f;
             if (sign != state->previousSign) {
                 result = (state->callback != -1) ? D_80088A10[state->callback](arg0) : 0;
             }

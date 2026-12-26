@@ -187,7 +187,7 @@ void func_1503B9BC(s32 arg0) {
         } else {
             reset = 0;
         }
-        if (*(s32 *)D_800DBFF4 != 0 || actor->snapUpdates != 0) {
+        if (*(s32 *)gCameraSnapFrames != 0 || actor->snapUpdates != 0) {
             reset = 1;
         }
         if (reset) {

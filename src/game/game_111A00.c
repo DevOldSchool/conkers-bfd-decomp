@@ -194,7 +194,7 @@ void func_150E4928(PlacedObject *placedObject) {
 
             if (placedObject->materials != NULL) {
                 // RULE-EXCEPTION: reuse, index holds the actor index and then the surface index (as in func_150E42F8); a separate surface local scores 152 (frame 0x128)
-                index = selected - D_800DBE3C;
+                index = selected - gCollisionTriangles;
                 material = placedObject->materials[index - placedObject->firstTriangle];
             } else {
                 material = placedObject->material;
@@ -513,7 +513,7 @@ typedef struct Game111670Motion {
 } Game111670Motion;
 
 void func_15048F58(void *, void *, void *);
-void func_15049148(void *, f32, void *);
+void vector_scale(void *, f32, void *);
 f32 vector_dot(f32 *, f32 *);
 f32 vector_magnitude(void *);
 void func_15049350(Game111670Triangle);
@@ -550,12 +550,12 @@ s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused
             normal.z = -D_800CC218;
             mag = vector_magnitude(&normal);
             if (mag > 0.00001f) {
-                func_15049148(&normal, 1.0f / mag, unit);
+                vector_scale(&normal, 1.0f / mag, unit);
                 velocity[0] = motion->velocity[0];
                 velocity[1] = motion->velocity[1];
                 velocity[2] = motion->velocity[2];
                 dot = vector_dot(unit, velocity);
-                func_15049148(unit, 2.0f * dot, &normal);
+                vector_scale(unit, 2.0f * dot, &normal);
                 func_15048F58(velocity, &normal, &normal);
                 bounce = motion->bounce;
                 motion->velocity[0] = bounce * normal.x * 0.8f;

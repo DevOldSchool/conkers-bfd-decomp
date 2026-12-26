@@ -163,7 +163,7 @@ s32 func_15035714(s32 arg0, Actor *arg1, u8 *arg2, f32 arg3) {
     } else {
         var_fv1 = arg1->y_position + temp_fa0;
     }
-    if (view_test_box(sp28, &D_800D9C10,
+    if (view_test_box(sp28, &gViewMatricesFloat,
                       ((f32 (*)[4])arg2)[3][0], var_fv1,
                       ((f32 (*)[4])arg2)[3][2], temp_ft4, temp_ft5,
                       20000.0f) == 0) {
@@ -390,7 +390,7 @@ void *func_15035FE8(Game35D6CCommand *gfx, void *viewport) {
     return gfx;
 }
 void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 
 void func_15036148(void) {
     Actor *actor;
@@ -405,7 +405,7 @@ void func_15036148(void) {
             if (actor->interaction_state != 0 && (actor->drawType == 0 || actor->drawType == 1)) {
                 if (actor->waterY != -10000.0f && actor->waterY < actor->y_position &&
                     actor->groundY < actor->waterY && actor->heightAboveGround > 5.0f) {
-                    func_1507C3E0(actor, &height, &output1, &output2);
+                    actor_get_size(actor, &height, &output1, &output2);
                     if ((f32)height < actor->waterY - actor->groundY) {
                         func_15035808(1, index, actor->x_position, actor->waterY,
                                        actor->z_position, 0.0f, 0.0f, 100.0f,

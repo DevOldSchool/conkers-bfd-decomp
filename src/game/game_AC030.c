@@ -471,7 +471,7 @@ typedef struct GameAC030Playback {
 } GameAC030Playback;
 
 
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 
 void func_1507F640(void) {
     GameAC030Playback *playback;
@@ -497,7 +497,7 @@ void func_1507F640(void) {
         return;
     }
     if (!gActorCurrent->health) {
-        func_1507CD64(gActorCurrent, 0);
+        player_die(gActorCurrent, 0);
         return;
     }
     if (gActorCurrent->disable_run >= 250) {

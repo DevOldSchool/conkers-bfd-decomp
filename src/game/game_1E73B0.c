@@ -290,7 +290,7 @@ typedef struct Game1E73B0Particle {
     s32 field7C;
 } Game1E73B0Particle;
 
-void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1504715C(void *, void *);
 f32 random_fraction(void);
 void matrix_transform_offset(const f32 *, f32 *, s32);
@@ -357,7 +357,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
         {
             f32 unit;
 
-            func_1503F404(transform, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
+            actor_matrix_decompose(transform, (s32)&origin.x, (s32)&origin.y, (s32)&origin.z,
                           (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                           (s32)&size.x, (s32)&size.y, (s32)&size.z);
             {
@@ -545,7 +545,7 @@ void func_151BB044(Actor *arg0) {
                   0x2000, 0x320, 0xC8, (void *)&func_151BB0E0,
                   (s32)arg0, 0, 8, 0);
 }
-s32 func_1000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 s32 func_10010154(u16, Actor *, s32, s16, u16);
 s32 func_10010894(Actor *);
 void sound_stop(u16);
@@ -587,7 +587,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
             if ((changed & 2) && (state & 2)) {
                 next = 0x4A5;
             } else {
-                next = func_1000F568(0x4A3, 4);
+                next = sound_pick_variant(0x4A3, 4);
             }
             if (func_10010894(owner) == 0) {
                 func_10010154(next, owner, 0x6D60, 0x12C, 0x708);
@@ -693,7 +693,7 @@ s32 func_15145C90(s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 void func_15151D6C(void *, void *, void *, u32, u8, s32);
 void func_15055A2C(s32, f32, f32, f32, s32);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void func_151BBEE4(Vec3f *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
@@ -722,7 +722,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             if (func_15145C90(id) != 0) {
                 func_151BBFBC((s32)&surface, (s32)&hit, arg3, group);
             }
-            if (func_15144E80(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
+            if (triangle_get_normal(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
                 func_151C0644(&hit, arg3, group);
             }
             burst.axis.x = -delta.x;
@@ -791,7 +791,7 @@ typedef struct Game1E73B0Config {
 } Game1E73B0Config;
 
 void func_15055A2C(s32, f32, f32, f32, s32);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void func_1514FCE8(s16 *, u8, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_151BBEE4(Vec3f *, u8, s32);
@@ -860,7 +860,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             hit.y = ground;
             hit.z = probe.z;
             func_151BBFBC((s32)contact, (s32)&hit, arg3, group);
-            if (func_15144E80(contact, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
+            if (triangle_get_normal(contact, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
                 func_151C0644(&hit, arg3, group);
             }
         }

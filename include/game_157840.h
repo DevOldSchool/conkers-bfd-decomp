@@ -13,7 +13,7 @@
 extern u8 D_80089120[];
 extern f32 D_800895B0;
 extern DepthEncoding D_80089630[8];
-extern u8 D_800C3671;
+extern u8 gCutsceneIsGeneric;
 extern u8 D_800CBDD2;
 extern u8 D_800CBDD3;
 extern u8 D_800CBDD4;

@@ -129,8 +129,8 @@ s32 func_15159370(Actor *arg0, s8 *arg1) {
     }
     return var_v1;
 }
-/* Call context: func_1514ECE0: unique active declaration in the allowed source */
-s32 func_1514ECE0();
+/* Call context: attached_effect_find: unique active declaration in the allowed source */
+s32 attached_effect_find();
 
 u8 func_1515942C(Actor *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
     s32 actual;
@@ -145,7 +145,7 @@ u8 func_1515942C(Actor *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) 
     ActorStateEffect *temp_a1;
 
     var_t2 = 0;
-    if (func_1514ECE0(arg0->attachedEffects, 0x13, &sp38) == 0) {
+    if (attached_effect_find(arg0->attachedEffects, 0x13, &sp38) == 0) {
         return 0U;
     }
     temp_a1 = sp38->object;
@@ -185,7 +185,7 @@ u8 func_151596BC(SpriteEffect *, Vec3f *);
 u8 func_151D8E20(void);
 void func_151DBCBC(s32, f32, s16, s32, f32 *, u8, s32);
 s32 func_15046C00(f32 *, u16, f32, u8 *);
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 
 typedef struct {
     f32 size;
@@ -208,7 +208,7 @@ u8 func_15159594(SpriteEffect *arg0, Vec3f *arg1) {
             position[0] = arg0->position.x + arg0->offset.x;
             position[1] = arg1->y;
             position[2] = arg0->position.z + arg0->offset.z;
-            if (func_1514672C(position) == 0) {
+            if (vector_is_in_world(position) == 0) {
                 return 0;
             }
             found = func_15046C00(position, 0, arg0->position.y, (u8 *)&arg0->ground);
@@ -562,7 +562,7 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
     } else {
         if (arg4 != 0) collision = *arg4;
         else ((Game71820Hit *)&collision)->flags = 0;
-        if (func_1514672C(arg0) != 0) {
+        if (vector_is_in_world(arg0) != 0) {
             if (func_15046C00(arg0, 0, 19500.0, (u8 *)&collision) != 0) {
                 arg4 = &collision;
                 motion.limit = *(f32 *)&collision;
@@ -619,7 +619,7 @@ u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
     position[1] = arg1->y;
     position[2] = arg0->position.z + arg0->offset.z;
     if (-99999.9f == motion->limit) {
-        if (func_1514672C(position) == 0) {
+        if (vector_is_in_world(position) == 0) {
             return 0;
         }
         if (func_15046C00(position, 0, arg0->position.y, (u8 *)&arg0->ground) != 0) {
@@ -637,13 +637,13 @@ u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
     }
     return result;
 }
-s32 func_1514ECE0();
+s32 attached_effect_find();
 
 s32 func_1515A920(Actor *arg0, s32 *arg1) {
     AttachedEffect *sp1C;
     s32 temp_v1;
 
-    if (func_1514ECE0(arg0->attachedEffects, 0x13, &sp1C, arg0) == 0) {
+    if (attached_effect_find(arg0->attachedEffects, 0x13, &sp1C, arg0) == 0) {
         return 0;
     }
     temp_v1 = (s32)sp1C->object;

@@ -29,7 +29,7 @@ typedef struct Game135780Effect {
 } Game135780Effect;
 
 void *memcpy(void *, const void *, u32);
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 f32 random_fraction(void);
 
 void func_151082D0(Game135780Emitter *arg0) {
@@ -87,7 +87,7 @@ void func_151082D0(Game135780Emitter *arg0) {
                 extra[3] = extra[2] * 0.5f;
                 packet.halfWidth = (random_fraction() * 500.0f) + 600.0f;
                 packet.halfHeight = packet.halfWidth * 0.5f;
-                func_1514373C(2.0f * (random_fraction() * 3.1415927f), state->configuration[3], &packet.position.x, &packet.position.z);
+                math_polar_to_xz(2.0f * (random_fraction() * 3.1415927f), state->configuration[3], &packet.position.x, &packet.position.z);
                 packet.position.x += state->configuration[0];
                 packet.position.z += state->configuration[2];
                 packet.position.y = state->configuration[1] + (state->configuration[4] * random_fraction());

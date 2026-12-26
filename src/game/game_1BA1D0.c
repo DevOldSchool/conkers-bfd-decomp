@@ -7,10 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void *func_10003C6C(s32, s32, s32, s32, s32);
+void *memory_alloc_block(s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void func_15145DB4(void *, Vec3f *, Vec3f *, s32);
 
 void func_1518CD20(void *arg0, u8 arg1, s32 group) {
@@ -28,15 +28,15 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
 
     count = remaining = random_u32() % 11U + 25;
     if (count > 0) {
-        points = func_10003C6C((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
-        transformed = func_10003C6C((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
+        points = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
+        transformed = memory_alloc_block((count + 1) * sizeof(Vec3f), 3, 1, 0, 1);
         if (points == NULL || transformed == NULL) {
             return;
         }
         i = 0;
         if (count > 0) {
             do {
-                func_1514373C(random_fraction() * 3.1415927f + 3.1415927f, 114.0f, &points[i].x, &points[i].z);
+                math_polar_to_xz(random_fraction() * 3.1415927f + 3.1415927f, 114.0f, &points[i].x, &points[i].z);
                 points[i].x += 111.0f;
                 points[i].y = -90.0f;
                 i++;

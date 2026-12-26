@@ -10,7 +10,7 @@ f32 cosf(f32);
 f32 sinf(f32);
 s32 func_15060BA4(void *, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 void func_1508EE0C(u16, s32);
 void func_151D69B4(void *, void *);
 
@@ -43,7 +43,7 @@ void func_15119FC0(PlacedObject *arg0) {
                 distance = ((f32)arg0->x - gActors[i].x_position) * ((f32)arg0->x - gActors[i].x_position) +
                            ((f32)arg0->z - gActors[i].z_position) * ((f32)arg0->z - gActors[i].z_position);
                 if (distance < 6400.0f) {
-                    func_1507C3E0(&gActors[i], &height, &width, &depth);
+                    actor_get_size(&gActors[i], &height, &width, &depth);
                     arg0->flags = 0x31;
                     actorY = gActors[i].y_position;
                     if (actorY < (f32)arg0->y + 80.0f && (f32)arg0->y - 80.0f < actorY + (f32)height &&

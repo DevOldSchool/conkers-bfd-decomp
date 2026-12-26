@@ -132,7 +132,7 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
 
     effect = arg1;
     if (effect->kind != 0xC && effect->kind != 0x59 &&
-        func_1510AEE0((f32 *)(D_800D9C10 + (view << 6)),
+        func_1510AEE0((f32 *)(gViewMatricesFloat + (view << 6)),
                       effect->pos90, effect->pos92, effect->pos94,
                       gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, 0, 0) != 0) {
         if (effect->kind == 8 && (effect->phaseB2 & (1 << view))) {

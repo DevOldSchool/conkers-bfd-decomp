@@ -161,7 +161,7 @@ void func_1517B89C(s32 first, s32 last) {
     }
 }
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_10003C6C(s32, s32, s32, s32, s32);
+s32 memory_alloc_block(s32, s32, s32, s32, s32);
 void memory_set_tag(void *, s32);
 void rom_read(s32, s32, s32, s32);
 s32 math_approximate_length(s32, s32, s32);
@@ -300,9 +300,9 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                         s32 frame;
 
                         size = D_80095CE0[D_800DDBC0[slot]].frameSize * D_80095CE0[D_800DDBC0[slot]].frames;
-                        D_800DDA90[slot].buffer = func_10003C6C(D_800DDA90[slot].size, 1, 2, 1, 0);
+                        D_800DDA90[slot].buffer = memory_alloc_block(D_800DDA90[slot].size, 1, 2, 1, 0);
                         if (D_800DDA90[slot].buffer != 0) {
-                            D_800DD478[slot * 26] = func_10003C6C(size, 4, 1, 0, 0);
+                            D_800DD478[slot * 26] = memory_alloc_block(size, 4, 1, 0, 0);
                             if (D_800DD478[slot * 26] != 0) {
                                 rom_read((s32)D_800DDA90[slot].source, D_800DDA90[slot].buffer, D_800DDA90[slot].size, 1);
                                 D_800DDA90[slot].active = 1;

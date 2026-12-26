@@ -214,7 +214,7 @@ typedef struct Game1FC830ImpactBurst {
     u8 kind;
 } Game1FC830ImpactBurst;
 
-void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
@@ -233,7 +233,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
     position.y = owner->y_position + 200.0f;
     position.z = owner->z_position;
     if (owner->jointMatrices) {
-        func_1503F404((s32)owner->jointMatrices, (s32)&first.x, (s32)&first.y, (s32)&first.z,
+        actor_matrix_decompose((s32)owner->jointMatrices, (s32)&first.x, (s32)&first.y, (s32)&first.z,
                       (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                       (s32)&second.y, (s32)&second.z);
         {

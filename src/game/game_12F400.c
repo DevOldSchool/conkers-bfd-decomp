@@ -9,7 +9,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
@@ -36,7 +36,7 @@ void *func_15101F50(BeamEffect *arg0, s16 arg1) {
         if (!(state->flags & 1)) {
             return NULL;
         }
-        if (func_15144E80(state->hit.data, &first, &second, NULL) == 0) {
+        if (triangle_get_normal(state->hit.data, &first, &second, NULL) == 0) {
             return NULL;
         }
         vector_normalize(&first.x, &first.x, NULL, NULL);

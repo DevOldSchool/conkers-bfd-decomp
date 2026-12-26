@@ -256,7 +256,7 @@ void func_1511F788(PlacedObject *arg0) {
     base = (s16)(s32)((f32)arg0->y + arg0->yOffset);
     limit = arg0->settings.w;
     limit = limit * 60 / 60;
-    if (D_800BE9B4 != 0) {
+    if (gLevelStartKind != 0) {
         arg0->unk_7C.w = random_u32() & 0xFFFF;
     }
     angle = (f32)arg0->unk_7C.w * 0.005493164f;

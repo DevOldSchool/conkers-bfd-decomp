@@ -34,7 +34,7 @@ void func_15172D28(Actor *actor, s32 arg1) {
 
     func_15085430(actor, arg1, 1);
     actor->unk2F8 &= 0xFFEF;
-    if (D_800BE9B4 == 0) {
+    if (gLevelStartKind == 0) {
         extension = actor->extension;
         if (extension != 0) {
             extension->unk_56 = 3;

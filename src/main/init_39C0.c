@@ -25,7 +25,7 @@ typedef struct VideoMode {
         u32 vIntr;
     } fields[2];
 } VideoMode;
-s32 func_80003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 void func_80003ACC(s32, s32, s32);
 void osViSetMode(VideoMode *);
 void osViSwapBuffer(void *);
@@ -44,7 +44,7 @@ void func_800039C0(void) {
     gScreenHeight = 0xD8;
     D_800380A0 = (f32)gScreenWidth / 292.0f;
     D_800380A4 = (f32)gScreenHeight / 216.0f;
-    gDepthBuffer = (u16 *)func_80003C40(gScreenWidth * gScreenHeight * 2, 0xFF, 3, 0);
+    gDepthBuffer = (u16 *)memory_alloc(gScreenWidth * gScreenHeight * 2, 0xFF, 3, 0);
     func_80003ACC(0, 0, 0);
     func_85015FBC(gScreenWidth, gScreenHeight);
     osViSetMode(osTvType == 2 ? &D_8002ABE0 : &D_8002AB90);

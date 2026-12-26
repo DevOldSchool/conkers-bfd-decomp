@@ -319,12 +319,12 @@ void func_150FA1B8(TimedEffect *effect) {
         }
     }
 }
-void func_1515D4D4(s32, s32, s32, u8);
+void light_set_ambient(s32, s32, s32, u8);
 
 void func_150FA468(TimedEffect *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x4C) {
         arg0->tickCallback = -1;
-        func_1515D4D4(0, 0, 0, 0xFF);
+        light_set_ambient(0, 0, 0, 0xFF);
         return;
     }
     if (arg2 == 0x4D) {
@@ -337,7 +337,7 @@ void func_150FA468(TimedEffect *arg0, s32 arg1, u8 arg2) {
     }
     if (arg2 == 0x4F) {
         arg0->tickCallback = -1;
-        func_1515D4D4(0xFF, 0xFF, 0xFF, 0xFF);
+        light_set_ambient(0xFF, 0xFF, 0xFF, 0xFF);
     }
 }
 typedef struct {

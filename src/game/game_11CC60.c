@@ -44,17 +44,17 @@ void func_150EF860(BeamEffect *arg0) {
 
     for (i = 0; i < 2; i++) {
         if (children->unk_1C[i] != NULL) {
-            func_1516979C(children->unk_1C[i]);
+            effect_free_now(children->unk_1C[i]);
         }
     }
     if (children->unk_24 != NULL) {
-        func_1516979C(children->unk_24);
+        effect_free_now(children->unk_24);
     }
     if (children->unk_28 != NULL) {
-        func_1516979C(children->unk_28);
+        effect_free_now(children->unk_28);
     }
     if (children->unk_2C != NULL) {
-        func_1516979C(children->unk_2C);
+        effect_free_now(children->unk_2C);
     }
     func_1513CAA0(arg0);
 }

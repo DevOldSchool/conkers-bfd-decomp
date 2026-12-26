@@ -395,7 +395,7 @@ void func_151BF340(u8 arg0, s32 group) {
 }
 
 s32 fade_get_opacity(s32);
-s32 func_15181CC8(s32);
+s32 wipe_is_open(s32);
 
 void func_151BF81C(TimedEffect *arg0) {
     f32 amount;
@@ -408,8 +408,8 @@ void func_151BF81C(TimedEffect *arg0) {
     }
     if (!(animation->flags & 1)) {
         if (gCutsceneState[0] == 1) return;
-        if (func_15181CC8(0) == 0) return;
-        if (fade_get_opacity(0) != 0 || D_800BE9B4 != 0) return;
+        if (wipe_is_open(0) == 0) return;
+        if (fade_get_opacity(0) != 0 || gLevelStartKind != 0) return;
         animation->flags |= 1;
     }
     if (animation->timer < 20.570002f) {

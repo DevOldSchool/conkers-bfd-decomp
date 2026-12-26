@@ -71,7 +71,7 @@ void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
 
 f32 random_fraction(void);
 void func_151A8340(struct Game1D4E00Curve *, s16, s16, f32, s16);
-void func_151450B4(void *, void *, void *);
+void vec3f_cross(void *, void *, void *);
 typedef s32 (*Game1D4E00CurveCallback)(Game1D4E00Curve *);
 
 extern Game1D4E00CurveCallback D_8008F940[];
@@ -113,7 +113,7 @@ void func_151A7A90(void *arg0) {
             delta.y = self->descriptor.end.y - self->descriptor.start.y;
             delta.z = self->descriptor.end.z - self->descriptor.start.z;
             axis = self->descriptor.axis;
-            func_151450B4(&delta, &axis, &cross);
+            vec3f_cross(&delta, &axis, &cross);
             {
                 f32 (*point)[6];
                 f32 x;
@@ -343,7 +343,7 @@ void func_151A8584(s32 arg0) {
         D_8008F94C[state->field_5C](arg0);
     }
     func_151A8560(arg0);
-    func_15169804((void *)arg0);
+    effect_free_later((void *)arg0);
 }
 
 void func_151A85D4(s32 arg0) {

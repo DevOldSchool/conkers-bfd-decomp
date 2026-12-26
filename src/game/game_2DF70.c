@@ -374,14 +374,14 @@ void func_15001460(s8 *arg0) {
                 }
             }
             for (j = 0; j < 3; j++) {
-                D_800DBE3C[n][j] = verts[tri[t][j]];
+                gCollisionTriangles[n][j] = verts[tri[t][j]];
             }
-            D_800DBE40[n][0] = min[0];
-            D_800DBE40[n][2] = max[0];
-            D_800DBE40[n][1] = min[2];
-            D_800DBE40[n][3] = max[2];
-            D_800DBE44[n][0] = min[1];
-            D_800DBE44[n][1] = max[1];
+            gCollisionTriangleBounds[n][0] = min[0];
+            gCollisionTriangleBounds[n][2] = max[0];
+            gCollisionTriangleBounds[n][1] = min[2];
+            gCollisionTriangleBounds[n][3] = max[2];
+            gCollisionTriangleHeights[n][0] = min[1];
+            gCollisionTriangleHeights[n][1] = max[1];
             n++;
         }
     }
@@ -481,16 +481,16 @@ void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     collision_select_layer(arg0);
     D_800B0DD8 = 0xA;
     D_800B0DD4 = 0x200;
-    temp_v0 = (s16 *)memory_alloc((D_800DBE4C + 1) << 1, 1, 0, 0);
+    temp_v0 = (s16 *)memory_alloc((gCollisionTriangleCount + 1) << 1, 1, 0, 0);
     var_v1 = 0;
-    temp_v0[0] = (s16)D_800DBE4C;
-    if (D_800DBE4C > 0) {
+    temp_v0[0] = (s16)gCollisionTriangleCount;
+    if (gCollisionTriangleCount > 0) {
         var_a0 = temp_v0;
         do {
             var_a0[1] = (s16)var_v1;
             var_v1 += 1;
             var_a0 += 1;
-        } while (var_v1 < D_800DBE4C);
+        } while (var_v1 < gCollisionTriangleCount);
     }
     sp20 = temp_v0;
     temp_v0_2 = func_15001DE0(0, 0, 0x8000, 0x8000, 0, temp_v0);
@@ -523,16 +523,16 @@ void func_15001CEC(s32 arg0) {
     temp_v0[4] = 0;
     temp_v0[5] = 0;
     temp_v0[6] = 0;
-    temp_v0 = (s16 *)memory_alloc((D_800DBE4C + 1) << 1, 1, 0, 0);
+    temp_v0 = (s16 *)memory_alloc((gCollisionTriangleCount + 1) << 1, 1, 0, 0);
     var_v1 = 0;
-    temp_v0[0] = (s16)D_800DBE4C;
-    if (D_800DBE4C > 0) {
+    temp_v0[0] = (s16)gCollisionTriangleCount;
+    if (gCollisionTriangleCount > 0) {
         var_a0 = temp_v0;
         do {
             var_a0[1] = (s16)var_v1;
             var_v1 += 1;
             var_a0 += 1;
-        } while (var_v1 < D_800DBE4C);
+        } while (var_v1 < gCollisionTriangleCount);
     }
     sp20 = temp_v0;
     func_15002008(-0x8000, 0x8000, -0x8000, 0x8000, temp_v0);
@@ -616,7 +616,7 @@ void func_15002008(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s16 *arg4) {
     func_150492CC((f32)(arg1 - arg0), 32000.0f, (f32)(arg3 - arg2));
     for (i = 1; i <= count; i++) {
         index = (u16)arg4[i];
-        src = D_800DBE3C[index];
+        src = gCollisionTriangles[index];
         for (j = 0; j < 3; j++) {
             if ((u32)src[j] > 0x80000000U) {
                 tri[j].x = src[j][0] - (arg0 + arg1) / 2;
@@ -672,7 +672,7 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
     initialized = 0;
     for (i = 1; i < total; i++) {
         index = (u16)arg6[i];
-        src = D_800DBE3C[index];
+        src = gCollisionTriangles[index];
         for (j = 0; j < 3; j++) {
             if ((u32)src[j] > 0x80000000U) {
                 tri[j].x = src[j][0] - ((arg0 + arg1) >> 1);
@@ -692,18 +692,18 @@ s32 func_15002248(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 *arg4, s32 *arg5, 
                 // RULE-EXCEPTION: reuse, bound holds the minimum and then the maximum; two separate
                 // locals in place of bound and rejected score 70 (0x15002478 `sll $v1,$s6,2` takes
                 // $v0 and the minimum moves to $a0).
-                bound = (D_800DBE44[index][0] - lowMask) & highMask;
+                bound = (gCollisionTriangleHeights[index][0] - lowMask) & highMask;
                 if (bound < *arg4) {
                     *arg4 = bound;
                 }
-                bound = ((D_800DBE44[index][1] + lowMask) & highMask) + lowMask;
+                bound = ((gCollisionTriangleHeights[index][1] + lowMask) & highMask) + lowMask;
                 if (*arg5 < bound) {
                     *arg5 = bound;
                 }
             } else {
                 initialized = 1;
-                *arg4 = (D_800DBE44[index][0] - lowMask) & highMask;
-                *arg5 = ((D_800DBE44[index][1] + lowMask) & highMask) + lowMask;
+                *arg4 = (gCollisionTriangleHeights[index][0] - lowMask) & highMask;
+                *arg5 = ((gCollisionTriangleHeights[index][1] + lowMask) & highMask) + lowMask;
             }
         }
     }
@@ -772,7 +772,7 @@ void func_150026C4(s32 arg0) {
 }
 void func_150026E8(s32 arg0) {
     D_800DBE18[arg0] = D_800DBE38;
-    D_800DBE4C = D_800DBE38;
+    gCollisionTriangleCount = D_800DBE38;
     D_800B0DE4 += D_800DBE38;
 }
 void func_15002724(s32 arg0) {
@@ -781,13 +781,13 @@ void func_15002724(s32 arg0) {
 
 void func_15002754(void) {
     D_800B0DC0 = (D_800B0DC0 + 3) & ~3;
-    D_800DBDD8[D_800DBE50] = (s16 *(*)[3])D_800B0DC0;
+    D_800DBDD8[gCollisionLayer] = (s16 *(*)[3])D_800B0DC0;
     D_800B0DC0 += D_800DBE38 * 12;
-    D_800DBDE8[D_800DBE50] = D_800B0DC0;
+    D_800DBDE8[gCollisionLayer] = D_800B0DC0;
     D_800B0DC0 += D_800DBE38 * 8;
-    D_800DBDF8[D_800DBE50] = D_800B0DC0;
+    D_800DBDF8[gCollisionLayer] = D_800B0DC0;
     D_800B0DC0 += D_800DBE38 * 4;
-    collision_select_layer(D_800DBE50);
+    collision_select_layer(gCollisionLayer);
     D_800DBE38 = 0;
 }
 s32 func_150027F8(Gfx *arg0) {

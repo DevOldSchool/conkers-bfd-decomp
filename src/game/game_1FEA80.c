@@ -55,7 +55,7 @@ typedef struct {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-f32 func_15144528(f32, f32, f32);
+f32 math_wrap_range(f32, f32, f32);
 
 typedef struct Game1FEA80TrailActor {
     u8 pad00[0x10];
@@ -103,7 +103,7 @@ s32 func_151D15D0(Game1FEA80TrailActor *arg0) {
             current->texture = state->texture;
             current->alpha = 255;
             state->texture += current->length * 21.85f;
-            state->texture = func_15144528(state->texture, 8192.0f, 0.0f);
+            state->texture = math_wrap_range(state->texture, 8192.0f, 0.0f);
             if (length) {
                 current->direction.x = -body->velocityZ * current->inverseLength;
                 current->direction.z = body->velocityX * current->inverseLength;

@@ -365,7 +365,7 @@ void func_15179AB8(void) {
         } while (var_v1 >= 0);
     }
 }
-s32 func_1510F8D8(s32, s32, s32, s32 *);
+s32 collision_get_level_height(s32, s32, s32, s32 *);
 void func_1516865C(u8 *, u8, u8, u8, u8);
 
 void func_15179B14(s32 arg0) {
@@ -385,7 +385,7 @@ void func_15179B14(s32 arg0) {
         do {
             x = baseX + (s32)random_u32() % 500;
             z = baseZ + (s32)random_u32() % 500;
-            value = func_1510F8D8(x, 0x2710, z, 0);
+            value = collision_get_level_height(x, 0x2710, z, 0);
             if (sentinel != (f32)value) {
                 u8 packet[0xB0];
 

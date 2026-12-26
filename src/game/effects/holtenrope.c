@@ -549,7 +549,7 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
                         point->velocity.x = 0.0f;
                         point->velocity.y = 0.0f;
                         point->velocity.z = 0.0f;
-                    } else if (*(s32 *)D_800DBFF4 != 0) {
+                    } else if (*(s32 *)gCameraSnapFrames != 0) {
                         *(Vec3f *)point = pos;
                         point->velocity = gVectorZero;
                     } else {

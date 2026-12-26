@@ -311,7 +311,7 @@ s32 func_151D9450(void *arg0, void *arg1) {
     ((SpriteEffect *)arg1)->halfHeight = effect_cos_byte((u8)(motion->angleY - 0x40)) * motion->amplitudeY + motion->size;
     return 1;
 }
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
@@ -330,7 +330,7 @@ s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
         point.x = actor->position.x;
         point.y = arg1->y;
         point.z = actor->position.z;
-        if (func_1514672C(&point.x) == 0) return 0;
+        if (vector_is_in_world(&point.x) == 0) return 0;
         if (func_15046C80(&point.x, 0, actor->position.y, &actor->ground) != 0) {
             point.y = actor->ground.height + 2.0f;
             if (((Game1D9014Motion *)(actor + 1))->flags & 2) {
@@ -464,8 +464,8 @@ typedef struct {
 } Game2062D0Secondary;
 void *memcpy(void *, const void *, u32);
 void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
-f32 func_15144A74(Vec3f *, Vec3f *);
-s32 func_15144E80(void *, void *, void *, void *);
+f32 vec3f_dot(Vec3f *, Vec3f *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 
 void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
@@ -515,10 +515,10 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
     if (func_1513C650(&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
                       arg1, arg1, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
                       timed, mode, 0, arg9, group) != NULL && arg8 &&
-        func_15144E80((void *)arg3, &first, &second, &normal) != 0) {
+        triangle_get_normal((void *)arg3, &first, &second, &normal) != 0) {
         up = D_800AB3E8;
         vector_normalize(&normal, &normal, NULL, NULL);
-        if (func_15144A74(&normal, &up) < -0.5f) {
+        if (vec3f_dot(&normal, &up) < -0.5f) {
             u8 *object;
 
             secondary.timer = 0;

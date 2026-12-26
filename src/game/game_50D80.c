@@ -103,7 +103,7 @@ typedef struct Game50D80Record {
     s16 unk_6;
 } Game50D80Record;
 
-s32 func_15023BB0(u32 arg0, s32 arg1, s32 arg2, void **arg3, s32 arg4, s32 arg5,
+s32 cutscene_find_event(u32 arg0, s32 arg1, s32 arg2, void **arg3, s32 arg4, s32 arg5,
                   s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
     Game50D80Record **slot;
     Game50D80Record *record;
@@ -111,12 +111,12 @@ s32 func_15023BB0(u32 arg0, s32 arg1, s32 arg2, void **arg3, s32 arg4, s32 arg5,
     s32 time;
     u32 count;
 
-    slot = (Game50D80Record **)(D_800C3688 + arg10 * 0x78 + arg2 * 4);
+    slot = (Game50D80Record **)(gCutsceneEvents + arg10 * 0x78 + arg2 * 4);
     if (*slot != NULL) {
         time = (*slot)->value;
         record = *slot + 4;
         offset = (u8 *)record - (u8 *)*slot;
-        count = D_800C35D8[arg10][arg2];
+        count = gCutsceneEventCounts[arg10][arg2];
         while ((u32)(offset >> 3) < count) {
             if (record->step == 0 && record->kind == 0) {
                 time = record->value;
@@ -173,13 +173,13 @@ void func_15023DE0(void **arg0, void **arg1, s32 *arg2, s32 *arg3,
         *arg2 = 0;
     }
     *arg3 = gCutsceneLength[arg11];
-    slot = (Game50D80Record **)(D_800C3688 + arg11 * 0x78 + arg4 * 4);
+    slot = (Game50D80Record **)(gCutsceneEvents + arg11 * 0x78 + arg4 * 4);
     if (*slot == NULL) {
         return;
     }
     record = *slot + 4;
     offset = (u8 *)record - (u8 *)*slot;
-    count = D_800C35D8[arg11][arg4];
+    count = gCutsceneEventCounts[arg11][arg4];
     time = (*slot)->value;
     while ((u32)(offset >> 3) < count) {
         if (record->step == 0 && record->kind == 0) {
@@ -203,7 +203,7 @@ void func_15023DE0(void **arg0, void **arg1, s32 *arg2, s32 *arg3,
                 return;
             }
             offset = (u8 *)record - (u8 *)*slot;
-            count = D_800C35D8[arg11][arg4];
+            count = gCutsceneEventCounts[arg11][arg4];
             while (record->step == 0) {
                 if (record->kind == 0) {
                     time = record->value;
@@ -224,7 +224,7 @@ void func_15023DE0(void **arg0, void **arg1, s32 *arg2, s32 *arg3,
                         *arg2 = time;
                     }
                     offset = (u8 *)record - (u8 *)*slot;
-                    count = D_800C35D8[arg11][arg4];
+                    count = gCutsceneEventCounts[arg11][arg4];
                 } else if ((gCutsceneTime[arg11] < time) && (arg5 == record->kind) &&
                     ((arg6 == 0) || ((arg6 == 1) && (arg7 == record->value))) &&
                     ((arg8 == 0) || ((arg8 == 1) && (arg9 == record->field4)))) {
@@ -297,28 +297,28 @@ void func_150242F8(s32 mode, s32 owner) {
     if (D_800C3C8C == 2 || gCutsceneState[owner] != 1 || D_800C3C9A == 0) {
         return;
     }
-    D_800C3638 = 0;
+    gCutsceneActorsOnly = 0;
     queued = 0;
     for (track = 0; track < gCutsceneTrackCount[owner]; track++) {
-        if (*(Game50D80Record **)(D_800C3688 + owner * 0x78 + track * 4) == NULL) {
+        if (*(Game50D80Record **)(gCutsceneEvents + owner * 0x78 + track * 4) == NULL) {
             continue;
         }
         if (gCutscenePreviousTime[owner] != gCutsceneTime[owner]) {
-            record = *(Game50D80Record **)(D_800C3688 + owner * 0x78 + track * 4) + 4;
-            time = (*(Game50D80Record **)(D_800C3688 + owner * 0x78 + track * 4))->value;
-            while ((u32)(record - *(Game50D80Record **)(D_800C3688 + owner * 0x78 + track * 4)) < D_800C35D8[owner][track]) {
+            record = *(Game50D80Record **)(gCutsceneEvents + owner * 0x78 + track * 4) + 4;
+            time = (*(Game50D80Record **)(gCutsceneEvents + owner * 0x78 + track * 4))->value;
+            while ((u32)(record - *(Game50D80Record **)(gCutsceneEvents + owner * 0x78 + track * 4)) < gCutsceneEventCounts[owner][track]) {
                 if (record->step == 0 && record->kind == 0) {
                     time = record->value;
                 } else {
                     if (gCutsceneTime[owner] >= time && gCutscenePreviousTime[owner] < time) {
                         while (1) {
-                            if ((u32)(record - *(Game50D80Record **)(D_800C3688 + owner * 0x78 + track * 4)) >= D_800C35D8[owner][track]) {
+                            if ((u32)(record - *(Game50D80Record **)(gCutsceneEvents + owner * 0x78 + track * 4)) >= gCutsceneEventCounts[owner][track]) {
                                 break;
                             }
                             if ((mode == 0 && record->kind != 0x11) || (mode == 1 && record->kind == 0x11)) {
                                 // RULE-EXCEPTION: cast, the argument is the unsigned index the compare at 0x1502445C keeps in $v0 (sw $v0,0x10($sp) at 0x150244B0); without the cast it scores 1880
                                 func_150241B4((Game50D80QueueEntry *)D_800C3D50, &queued, (s32)record, track,
-                                              (u32)(record - *(Game50D80Record **)(D_800C3688 + owner * 0x78 + track * 4)), time, owner);
+                                              (u32)(record - *(Game50D80Record **)(gCutsceneEvents + owner * 0x78 + track * 4)), time, owner);
                             }
                             if (record->step != 0 || (record->step == 0 && record->kind == 0)) {
                                 break;
@@ -336,7 +336,7 @@ void func_150242F8(s32 mode, s32 owner) {
                             break;
                         }
                         record++;
-                        if ((u32)(record - *(Game50D80Record **)(D_800C3688 + owner * 0x78 + track * 4)) >= D_800C35D8[owner][track]) {
+                        if ((u32)(record - *(Game50D80Record **)(gCutsceneEvents + owner * 0x78 + track * 4)) >= gCutsceneEventCounts[owner][track]) {
                             break;
                         }
                     }
@@ -347,7 +347,7 @@ void func_150242F8(s32 mode, s32 owner) {
         }
     }
     func_15024130(queued, owner);
-    D_800C3638 = 1;
+    gCutsceneActorsOnly = 1;
     if (mode == 0) {
         D_800C35C0[owner] = 1;
     }
@@ -530,7 +530,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 if (record->field5 != 0) {
                     time = 0xFFFF;
                 } else {
-                    time = func_15023BB0((u32)record, record->kind, owner, &event, 0, 0, 0, 0, 0, 0, arg4) - arg3;
+                    time = cutscene_find_event((u32)record, record->kind, owner, &event, 0, 0, 0, 0, 0, 0, arg4) - arg3;
                 }
                 func_1507E7E4(actor, record->value, 3, time, record->field4);
             }
@@ -562,7 +562,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         if (actor == NULL) {
             return 1;
         }
-        rate = (func_15023BB0((u32)record, record->kind, owner, &event, 0, 0, 0, 0, 0, 0, arg4) - arg3) / 2;
+        rate = (cutscene_find_event((u32)record, record->kind, owner, &event, 0, 0, 0, 0, 0, 0, arg4) - arg3) / 2;
         if (rate >= 0x100) {
             rate = 0xFF;
         } else if (rate == 0) {
@@ -578,7 +578,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         }
         if (gCutsceneTrackChannels[arg4][record->value].kind == 1 && D_800C35F8 != record->value) {
             D_800C35F8 = record->value;
-            D_800DBFF4[0] = 4;
+            gCameraSnapFrames[0] = 4;
             gCameras->specialFlags |= 4;
         }
     } else if (record->kind == 9) {
@@ -824,7 +824,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 if (slot >= 4) {
                     slot = 3;
                 }
-                time = func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 1,
+                time = cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 1,
                                      record->field5, arg4) - arg3;
                 if (record->unk_6 != 0) {
                     time = 0x3E7;
@@ -943,7 +943,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 s32 time;
                 void *event;
 
-                time = func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
+                time = cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
                 func_150B7220(gCutsceneTrackStates[arg4][owner].unk_24, gCutsceneTrackStates[arg4][owner].unk_28, time, flag);
             }
         } else if (record->value == 0x45) {
@@ -951,7 +951,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             void *event;
 
             if (record->field4 == 0) {
-                time = func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
+                time = cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
                 func_151A4FD0(0, time, 0xFF, 0, 0, D_800BE9E8, 0, 0);
             }
         } else if (record->value == 0x49) {
@@ -1004,7 +1004,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             s32 alpha;
             u8 glow[3][3] = { { 0xFF, 0x00, 0x00 }, { 0x00, 0x35, 0x46 }, { 0xFF, 0xFF, 0xFF } };
 
-            time = func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
+            time = cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
             if (record->field4 == 0) {
                 if (record->unk_6 != 0) {
                     alpha = record->unk_6;
@@ -1021,7 +1021,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             void *event;
             s32 speed;
 
-            time = func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
+            time = cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 0, 0, 0, 0, arg4) - arg3;
             if (record->field4 == 0) {
                 if (record->unk_6 != 0) {
                     speed = record->unk_6;
@@ -1039,12 +1039,12 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 s32 start;
                 s32 fade;
 
-                end = func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 1, 1, 1, record->field5, arg4);
-                start = func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 1, 2, 1, record->field5, arg4) - arg3;
+                end = cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 1, 1, 1, record->field5, arg4);
+                start = cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 1, 2, 1, record->field5, arg4) - arg3;
                 if (event == NULL) {
                     start = 0;
                 }
-                fade = end - func_15023BB0((u32)record, record->kind, owner, &event, 1, record->value, 1, 3, 1, record->field5, arg4);
+                fade = end - cutscene_find_event((u32)record, record->kind, owner, &event, 1, record->value, 1, 3, 1, record->field5, arg4);
                 if (event == NULL) {
                     fade = 0;
                 }
@@ -1160,7 +1160,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             D_800BE9ED = record->field4;
         } else if (record->value == 0x81) {
             timer_display_set_enabled(record->field4 ^ 1);
-            D_800D2450 = record->unk_6 * 30;
+            gTimerDisplayTicks = record->unk_6 * 30;
         } else if (record->value == 0x82) {
             D_800C3C9D = record->field4;
             if (D_800C3C9D > 100) {
@@ -1218,7 +1218,7 @@ typedef struct Game50D80ActorView {
 
 void voice_play(s32, s32, s32);
 void * memcpy(void *, const void *, u32);
-s32 func_15023BB0(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
+s32 cutscene_find_event(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 void func_1507DE4C(void *);
 void func_150AF738(s16, u8, void *);
 void func_150B2494(void *, s32, s32);
@@ -1387,7 +1387,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             }
             voice_play(arg0->id, volume, 0x40);
         } else if (arg0->mode == 1) {
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 1, 2, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 1, 2, 0, 0, arg4) - arg3;
             if (arg0->value == 0) {
                 level = 0x10000;
             } else {
@@ -1428,7 +1428,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 { 255, 255, 255, 255, 255, 255 },
             };
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 if (arg0->value == 0) {
                     volume = 0x1000;
@@ -1456,7 +1456,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             s32 delta;
             void *handle;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_151B9BF0(3, 3, 0, 0, 0, 0x320, 0x4B0, 0x190, 0xC8, 0x66, 0x1C7, 2, delta, (s32) arg7, arg8, 0);
             }
@@ -1464,7 +1464,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             s32 delta;
             void *handle;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_151B9BF0(0x2F, 1, 0, 0, 0, 0x7D0, 0x3E8, 0x190, 0xC8, 0x400, 0x400, 6, delta, (s32) arg7, arg8, 0);
             }
@@ -1487,7 +1487,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
             s32 count;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 count = arg0->variant;
                 if (count == 0) {
@@ -1502,9 +1502,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 Vec3f from;
                 Vec3f to;
 
-                from.x = D_800C3868[arg4][track]->x;
-                from.y = D_800C3868[arg4][track]->y;
-                from.z = D_800C3868[arg4][track]->z;
+                from.x = gCutscenePaths[arg4][track]->x;
+                from.y = gCutscenePaths[arg4][track]->y;
+                from.z = gCutscenePaths[arg4][track]->z;
                 to.x = gCutsceneTrackStates[arg4][track].x;
                 to.y = gCutsceneTrackStates[arg4][track].y + gCutsceneTrackStates[arg4][track].height;
                 to.z = gCutsceneTrackStates[arg4][track].z;
@@ -1513,7 +1513,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 break;
             case 0:
             default:
-                func_150E1AB0(0, D_800C3868[arg4][track]->x, D_800C3868[arg4][track]->y, D_800C3868[arg4][track]->z, gCutsceneTrackStates[arg4][track].x, gCutsceneTrackStates[arg4][track].y + gCutsceneTrackStates[arg4][track].height, gCutsceneTrackStates[arg4][track].z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+                func_150E1AB0(0, gCutscenePaths[arg4][track]->x, gCutscenePaths[arg4][track]->y, gCutscenePaths[arg4][track]->z, gCutsceneTrackStates[arg4][track].x, gCutsceneTrackStates[arg4][track].y + gCutsceneTrackStates[arg4][track].height, gCutsceneTrackStates[arg4][track].z, 40.0f, 0.0f, 8.0f, 60.0f, 0x258, 0x23, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
                 break;
             }
         } else if (arg0->id == 0x1C) {
@@ -1537,7 +1537,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             s32 delta;
             void *handle;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 switch (arg0->value) {
                 case 0:
@@ -1607,7 +1607,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_15136A50((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, arg8, 0);
             }
         } else if (arg0->id == 0x60) {
@@ -1615,7 +1615,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_150CE150(arg5, delta, arg8, 0);
             }
         } else if (arg0->id == 0x65) {
@@ -1639,7 +1639,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 }
             }
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 1, 1, 1, arg0->variant, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 1, 1, 1, arg0->variant, arg4) - arg3;
                 switch (arg0->variant) {
                 case 1:
                     func_15109410(arg5, delta, -1, 0, 0.00071f, 0, arg8, 1);
@@ -1805,9 +1805,9 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     Vec3f from;
                     Vec3i to;
 
-                    from.x = D_800C3868[arg4][track]->x;
-                    from.y = D_800C3868[arg4][track]->y;
-                    from.z = D_800C3868[arg4][track]->z;
+                    from.x = gCutscenePaths[arg4][track]->x;
+                    from.y = gCutscenePaths[arg4][track]->y;
+                    from.z = gCutscenePaths[arg4][track]->z;
                     to.x = gCutsceneTrackStates[arg4][track].x;
                     to.y = gCutsceneTrackStates[arg4][track].y;
                     to.z = gCutsceneTrackStates[arg4][track].z;
@@ -1833,7 +1833,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_151B5240((arg0->mode != 0) ? 0x1388 : delta, arg8, 0);
             }
         } else if (arg0->id == 0x5D) {
@@ -1841,7 +1841,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_15192D48(arg5, delta, arg8, 0);
             }
         } else if (arg0->id == 0x5E) {
@@ -1851,7 +1851,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg0->variant == 1) {
                 func_151B09BC(arg5, 0, 0x3E8, arg8, 0);
             } else if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_151B09BC(arg5, 0, delta, arg8, 0);
             }
         } else if (arg0->id == 0x4C) {
@@ -1861,7 +1861,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             s32 count;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 if (arg5->id == 0x49 || arg5->id == 0x58) {
                     list = func_1519003C((u8 *) arg5, &count);
                     if (list != NULL && arg0->value < count) {
@@ -1876,7 +1876,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 {
                     // The packet lies below delta and handle, so it is declared in its own block (scores 120 beside them).
                     Game50D80Packet584 packet;
@@ -1897,7 +1897,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_150E9FE0(arg5, delta, (u8) arg8, 0);
             }
         } else if (arg0->id == 0x51) {
@@ -1905,7 +1905,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_150EA500(arg5, delta, (u8) arg8, 0);
             }
         } else if (arg0->id == 0x48) {
@@ -1914,7 +1914,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 1, arg0->variant, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 1, arg0->variant, arg4) - arg3;
                 offset[0] = (random_fraction() * 200.0f) + -100.0f;
                 offset[1] = (random_fraction() * 300.0f) + -150.0f;
                 func_151356D4(offset, (random_fraction() * 20.0f) + 10.0f, ((random_fraction() * 65.0f) + 35.0f) * 0.001f, ((random_fraction() * 160.0f) + 200.0f) * 0.001f, (random_u32() % 101) + 0x64, 0xFF, (random_u32() % 3) + 4, delta, 4, 0x40, arg8, 1);
@@ -1923,7 +1923,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             s32 delta;
             void *handle;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_150C7020((u8 *) arg5, delta, (u8) arg8, 1);
             }
@@ -1935,7 +1935,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             s32 delta;
             void *handle;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_150DB518((s32) arg7, (s32) &gCutsceneTrackStates[arg4][track].yaw, (s32) &gCutsceneTrackStates[arg4][track].unk_18, (s32) &gCutsceneTrackStates[arg4][track].unk_1C, (s32) &gCutsceneTrackStates[arg4][track].unk_20, delta, arg8, 0);
             }
@@ -1946,7 +1946,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             u8 kind;
             Game50D80Link *link;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 if (arg0->variant <= 0) {
                     mode = arg0->variant;
@@ -1971,7 +1971,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg5 == NULL) {
                 return 1;
             }
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_1516F2F8(arg5 - gActors, delta, delta, 0, arg8, 0);
             }
@@ -1982,7 +1982,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg5 == NULL) {
                 return 1;
             }
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 func_1516F1C0(arg5 - gActors, delta, arg8, 0);
             }
@@ -2407,7 +2407,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             if (arg5 == NULL) {
                 return 1;
             }
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             if (arg0->mode == 0) {
                 arg5->tileMotion = 1;
                 arg5->unk282 = delta;
@@ -2468,7 +2468,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             s32 delta;
             void *handle;
 
-            delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+            delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
             // RULE-EXCEPTION: empty test, the reference tests mode after the call and guards nothing; without it and the packet
             // scores 14620. rom-evidence: 0x15029A08 lb t9,4(s0); 0x15029A0C bnel t9,zero to the common return
             // RULE-EXCEPTION: unused local (ruling of 2026-12-25): the ROM
@@ -2485,7 +2485,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 return 1;
             }
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_1516ED68(arg5 - gActors, delta, arg8, 0);
             }
         } else if (arg0->id == 0x39) {
@@ -2493,7 +2493,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             void *handle;
 
             if (arg0->mode == 0) {
-                delta = func_15023BB0((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
+                delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
                 func_150C2804((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, arg8, 0);
             }
         } else if (arg0->id == 0x3A) {
@@ -2564,7 +2564,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
                 vol = arg0->unk_6 & 0xFF;
                 vol = (vol < 0) ? 0 : ((vol > 0xFF) ? 0xFF : vol);
             }
-            len = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&ptr, 1, arg0->value, 1, 1, 0, 0, owner) - arg3;
+            len = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&ptr, 1, arg0->value, 1, 1, 0, 0, owner) - arg3;
             if (arg0->kind == 6) {
                 len = 0xFFFF;
             } else if (ptr == NULL) {
@@ -2577,14 +2577,14 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
             fadeOut = 0;
             fadeIn = 0;
             if (arg0->kind == 10) {
-                t = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&ptr, 1, arg0->value, 1, 2, 0, 0, owner);
+                t = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&ptr, 1, arg0->value, 1, 2, 0, 0, owner);
                 if (ptr != NULL) {
                     t -= arg3;
                     if (t < len) {
                         fadeIn = t;
                     }
                 }
-                t = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&ptr, 1, arg0->value, 1, 3, 0, 0, owner);
+                t = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&ptr, 1, arg0->value, 1, 3, 0, 0, owner);
                 if (ptr != NULL) {
                     t -= arg3;
                     if (t < len) {
@@ -2627,14 +2627,14 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
         // RULE-EXCEPTION: empty test, the reference compares the field with 3 and guards nothing; without it scores 415
         } else if (arg0->field4 == 3) { // rom-evidence: 0x1502A008 li at,3; 0x1502A00C beq v0,at to the common return
         } else if (arg0->field4 == 4) {
-            delay = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec8, 1, arg0->value, 1, 5, 1, arg0->field5, owner) - arg3;
+            delay = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec8, 1, arg0->value, 1, 5, 1, arg0->field5, owner) - arg3;
             if (arg9 != 0) {
                 func_1000E588(arg0->value, arg0->unk_6, 1 << (arg0->field5 + 31));
             } else {
                 music_set_channel_volume(arg0->value, arg0->unk_6, 1 << (arg0->field5 + 31), delay);
             }
         } else if (arg0->field4 == 6) {
-            delay = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec8, 1, arg0->value, 1, 7, 0, 0, owner) - arg3;
+            delay = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec8, 1, arg0->value, 1, 7, 0, 0, owner) - arg3;
             if (delay < 2) {
                 delay = 1;
             }
@@ -2649,7 +2649,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
             return 1;
         }
         {
-            time = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec2, 0, 0, 0, 0, 0, 0, owner) - arg3;
+            time = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec2, 0, 0, 0, 0, 0, 0, owner) - arg3;
             if (arg0->field4 == 0) {
                 if (actor->animation == NULL) {
                     return 1;
@@ -2690,7 +2690,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
     } else if (arg0->kind == 5) {
         if (arg0->value == 1) {
             if (arg0->field4 == 0) {
-                time5 = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec5, 1, arg0->value, 0, 0, 0, 0, owner) - arg3;
+                time5 = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec5, 1, arg0->value, 0, 0, 0, 0, owner) - arg3;
                 if (arg9 != 0) {
                     time5 = 0;
                 }
@@ -2731,12 +2731,12 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
                 s32 end;
                 s32 total;
 
-                total = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec5C, 1, arg0->value, 1, 1, 1, arg0->field5, owner);
-                start = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec5C, 1, arg0->value, 1, 2, 1, arg0->field5, owner) - arg3;
+                total = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec5C, 1, arg0->value, 1, 1, 1, arg0->field5, owner);
+                start = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec5C, 1, arg0->value, 1, 2, 1, arg0->field5, owner) - arg3;
                 if (rec5C == NULL) {
                     start = 0;
                 }
-                end = total - func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec5C, 1, arg0->value, 1, 3, 1, arg0->field5, owner);
+                end = total - cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec5C, 1, arg0->value, 1, 3, 1, arg0->field5, owner);
                 if (rec5C == NULL) {
                     end = 0;
                 }
@@ -2769,7 +2769,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
             s32 time2D;
             Game50D80Record *rec2D;
 
-            time2D = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec2D, 1, arg0->value, 0, 0, 0, 0, owner) - arg3;
+            time2D = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec2D, 1, arg0->value, 0, 0, 0, 0, owner) - arg3;
             if (arg6 != NULL) {
                 if (arg0->field4 == 0) {
                     func_1518894C((s32)arg6, time2D, arg0->field5);
@@ -2788,7 +2788,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
                 s32 time57;
                 Game50D80Record *rec57;
 
-                time57 = func_15023BB0((u32)arg0, arg0->kind, arg1, (void **)&rec57, 1, arg0->value, 0, 0, 0, 0, owner) - arg3;
+                time57 = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec57, 1, arg0->value, 0, 0, 0, 0, owner) - arg3;
                 func_151557FC(0, time57, 0.0f);
             } else if (arg9 != 0) {
                 gDebugActorIndex = 0;

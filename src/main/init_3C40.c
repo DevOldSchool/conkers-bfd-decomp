@@ -9,10 +9,10 @@
 
 s32 osSetIntMask(s32);
 
-s32 func_80003C6C(s32, s32, s32, s32, s32);
+s32 memory_alloc_block(s32, s32, s32, s32, s32);
 
-s32 func_80003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return func_80003C6C(arg0, arg1, arg2, 0, arg3);
+s32 memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    return memory_alloc_block(arg0, arg1, arg2, 0, arg3);
 }
 
 /* Size of the largest free block. */
@@ -20,7 +20,7 @@ s32 D_8002AC30 = 0x10000000;
 void func_850AD770(void);
 void func_8000440C(void);
 
-s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     AllocatorBlock *allocated;
     AllocatorFreeBlock *block;
     u32 remainder;

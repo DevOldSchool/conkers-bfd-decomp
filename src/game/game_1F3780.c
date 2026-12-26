@@ -217,7 +217,7 @@ typedef struct Game1F3780EffectPacket {
 } Game1F3780EffectPacket;
 
 void func_150F7470(Vec3f *, Vec3f *, s32, Vec3f *, u8, s32, f32, f32, f32, u8 *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
-s32 func_1514ECE0(void *, s16, void **);
+s32 attached_effect_find(void *, s16, void **);
 
 typedef struct Game1F3780EffectState {
     u8 unk_00[0x10];
@@ -282,7 +282,7 @@ void func_151C6A28(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         Game1F3780EffectState *state;
         Game1F3780EffectPacket *original;
 
-        if (func_1514ECE0(arg0->attachedEffects, 0x1B, (void **)&entry) == 0) {
+        if (attached_effect_find(arg0->attachedEffects, 0x1B, (void **)&entry) == 0) {
             goto end;
         }
         if (!(entry->object->state.unk_74 & 1)) {

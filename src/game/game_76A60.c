@@ -36,7 +36,7 @@ void math_spring_to_target(f32 *arg0, f32 arg1, f32 *arg2, f32 arg3, f32 arg4, f
     }
 }
 f32 math_angle_difference(f32, f32);
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 f32 fabsf(f32);
 
 #pragma intrinsic(fabsf)
@@ -65,5 +65,5 @@ void math_spring_angle_to_target(f32 *arg0, f32 arg1, f32 *arg2, f32 arg3, f32 a
         *arg0 = arg1;
         *arg2 = 0;
     }
-    func_15048758(arg0);
+    math_wrap_degrees_in_place(arg0);
 }

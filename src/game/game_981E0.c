@@ -262,8 +262,8 @@ void func_1506B370(void) {
 }
 void func_1506B3B0(void) {
 }
-/* Call context: func_1505A630: unique active declaration in the allowed source */
-u16 func_1505A630(f32, f32, s32);
+/* Call context: math_heading: unique active declaration in the allowed source */
+u16 math_heading(f32, f32, s32);
 
 void func_1506B3B8(void) {
     s32 heading;
@@ -272,7 +272,7 @@ void func_1506B3B8(void) {
     u8 angle;
 
     index = 0;
-    heading = func_1505A630(gActors[0].x_position - gActorCurrent->x_position, gActorCurrent->z_position - gActors[0].z_position, 0);
+    heading = math_heading(gActors[0].x_position - gActorCurrent->x_position, gActorCurrent->z_position - gActors[0].z_position, 0);
     diff = gActorCurrent->facingAngle + (gActorCurrent->animationEndTurn << 8) - heading;
     angle = diff >> 8;
     if (angle & 0x80) {
@@ -308,7 +308,7 @@ void camera_shake(Camera *arg0, s32 arg1, s32 arg2);
 void func_1506B50C(void) {
     gActorCurrent->unk21C = 0;
 }
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 
 void func_1506B520(void) {
     f32 var_a2;
@@ -328,7 +328,7 @@ void func_1506B520(void) {
         actor_play_animation(gActorCurrent, var_v0 & 0xFFFF, var_a2, var_a3, 0.0f, 0.0f, 0);
         return;
     }
-    func_1507CD64(gActorCurrent, 1);
+    player_die(gActorCurrent, 1);
 }
 void func_1506B5A4(void) {
 }
@@ -584,7 +584,7 @@ void func_1506BF1C(void) {
         func_1506BF5C();
     }
 }
-s32 func_1000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 void func_10010630(u16, void *, u32, s32, s32);
 s32 func_10011EB8(s32, u16 *, s32);
 s32 func_1001147C(u16);
@@ -635,7 +635,7 @@ void func_1506BF5C(void) {
         }
         material = func_1510F8CC(gActorCurrent->groundMaterial);
         if (material == 12 && gActorCurrent->rootOffsetY > -17.0f) {
-            sound = func_1000F568(156, 2);
+            sound = sound_pick_variant(156, 2);
         } else if (-10000.0f != gActorCurrent->waterY && gActorCurrent->y_position <= gActorCurrent->waterY) {
             sound = func_10011EB8(8, NULL, sound);
             material = 8;
@@ -708,7 +708,7 @@ void func_1506C32C(void) {
             selector = (values[1] != 0) ? 2 : 0;
         }
         if (selector != 0) {
-            selector = func_1000F568(values[0], selector) - values[0];
+            selector = sound_pick_variant(values[0], selector) - values[0];
         }
         if (values[selector] != 0) {
             D_800D187C &= 0xFFFEF800;
@@ -728,7 +728,7 @@ u8 *actor_find_free(void);
 void actor_remove(u8 *, s32);
 void guMtxL2F(void *, s32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 s32 actor_add_attachment_set(void *, s32, f32, s32);
 s32 func_1505DADC(void *, u16 *, u8, u8, u8);
 f32 math_atan2(f32, f32);
@@ -847,14 +847,14 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
         actor->drawType = 5;
         for (i = 0; i <= gViewLastIndex; i++)
         {
-            actor->viewLights[i] = func_1515D480(1);
+            actor->viewLights[i] = light_alloc_array(1);
         }
 
         if (actor->viewLights[i - 1] != 0)
         {
             actor->lightCounts[0] = 1;
         }
-        actor->ambientLight = func_1515D440();
+        actor->ambientLight = light_alloc_ambient();
         switch (arg5)
         {
             case 2:
@@ -904,7 +904,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
     angle = ((s16) (arg0 * 182.04445f)) - 0x4000;
     if ((((((gMultiplayer != 0) && (!(arg9 & 1))) && (arg5 != 5)) && (arg5 != 9)) && (arg5 != 10)) && (arg5 != 4))
     {
-        heading = func_1505A630(arg1, arg2, 0);
+        heading = math_heading(arg1, arg2, 0);
         direction = heading;
         found = func_1505DADC(actor, &direction, heading >> 8, 0xFF, 0x14);
         index = found & 0xFF;
@@ -912,7 +912,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
         {
             target = &gActors[index];
             targetY = target->y_position;
-            time = func_1505A6F8(gActorCurrent, target) / arg1;
+            time = actor_distance_xz(gActorCurrent, target) / arg1;
             angle = direction;
             if ((arg5 == 2) || (arg5 == 18))
             {
@@ -924,11 +924,11 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
     }
     if (arg9 & 2)
     {
-        angle = func_1505A630(gActors[0].x_position - actor->x_position, actor->z_position - gActors[0].z_position, 0);
+        angle = math_heading(gActors[0].x_position - actor->x_position, actor->z_position - gActors[0].z_position, 0);
     }
     if (arg9 & 4)
     {
-        arg2 = ((gActors[0].y_position + 60.0f) - actor->y_position) / (func_1505A6F8(actor, gActors) / arg1);
+        arg2 = ((gActors[0].y_position + 60.0f) - actor->y_position) / (actor_distance_xz(actor, gActors) / arg1);
     }
     if (arg9 & 8)
     {
@@ -947,7 +947,7 @@ void *func_1506C460(f32 arg0, f32 arg1, f32 arg2, f32 gravity, u8 arg4, s32 arg5
         delta.x = destZ - actor->z_position;
         horizontal = sqrtf((delta.z * delta.z) + (delta.x * delta.x));
         pitch = math_atan2(height, horizontal) * 10430.378f;
-        angle = func_1505A630(delta.z, -delta.x, 0);
+        angle = math_heading(delta.z, -delta.x, 0);
         func_1505A184((s16) pitch, arg1, 0.0f, &arg1, &arg2, &unusedOut);
         arg2 = -arg2;
     }
@@ -1645,7 +1645,7 @@ s32 func_1506E46C(Actor *arg0, s32 *arg1, s32 arg2) {
 
             value &= 0x7FFF;
             if (shift) {
-                value = func_1000F568(value, shift);
+                value = sound_pick_variant(value, shift);
             }
         } else {
             return 0;
@@ -3655,7 +3655,7 @@ void func_150730D0(void) {
 }
 u8 *actor_find_free(void);
 void guMtxL2F(void *, s32);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 u8 *func_15158BD0(void *, u8, s32);
 
 u8 *func_15073118(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
@@ -3715,12 +3715,12 @@ u8 *func_15073118(Actor *arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     actor->unique_id = 0xFF - index;
     actor_add_attachment_set(actor, arg2, 1.0f, 0);
     for (i = 0; i <= gViewLastIndex; i++) {
-        actor->viewLights[i] = func_1515D480(1);
+        actor->viewLights[i] = light_alloc_array(1);
     }
     if (actor->viewLights[i - 1] != NULL) {
         actor->lightCounts[0] = 1;
     }
-    actor->ambientLight = func_1515D440();
+    actor->ambientLight = light_alloc_ambient();
     actor_attach_effect((s32)func_15158BD0(actor, 1, 0), (s32)actor, 0x13);
     return (u8 *)actor;
 }
@@ -4162,7 +4162,7 @@ void func_150746F0(void) {
             gActorCurrent->health = 0;
             if (actor->interaction_state == 1) {
                 actor->immune = 0xFF;
-                func_1507CD64(actor, 6);
+                player_die(actor, 6);
             }
         } else {
             state = actor->extension;
@@ -4389,9 +4389,9 @@ void func_15074F30(Actor *arg0, Actor *arg1, s32 arg2) {
     arg0->scriptKey = arg1->unk109;
     arg0->scriptCommand = 0;
 }
-/* Call context: func_1505A630: unique active project prototype */
+/* Call context: math_heading: unique active project prototype */
 /* Call context: func_15194408: unique active project prototype */
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 void func_15194408(s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -4401,7 +4401,7 @@ void func_15074F48(Actor *arg0, Actor *arg1, s32 arg2) {
 
     temp_fa0 = -2641.0f - arg0->x_position;
     temp_fa1 = arg0->z_position - 3039.0f;
-    arg1->moveAngle = func_1505A630(temp_fa0, temp_fa1, 0);
+    arg1->moveAngle = math_heading(temp_fa0, temp_fa1, 0);
     arg1->xz_velocity = (f32) (sqrtf((temp_fa0 * temp_fa0) + (temp_fa1 * temp_fa1)) * 0.03f);
     func_15194408((s32)arg0, (s32)arg1);
 }
@@ -4441,7 +4441,7 @@ void func_150750C4(Actor *arg0, Actor *arg1, s8 *arg2) {
     if (arg1->id != 0x53) {
         func_15145A50((u8 *)arg1);
         arg1->health = 0;
-        func_1507CD64(arg1, 8);
+        player_die(arg1, 8);
         *arg2 = 0x27;
     }
 }

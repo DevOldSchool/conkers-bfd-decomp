@@ -470,3 +470,7 @@ sound_play_with_pan = 0x80010F30; // type:func
 sound_update_listeners = 0x80011BB8; // type:func
 voice_play = 0x8001263C; // type:func
 voice_is_playing = 0x800127D0; // type:func
+gLevelStartKind = 0x800BE9B4;
+sound_pick_variant = 0x8000F568; // type:func
+memory_alloc_block = 0x80003C6C; // type:func
+memory_alloc = 0x80003C40; // type:func

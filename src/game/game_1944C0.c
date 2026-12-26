@@ -46,7 +46,7 @@ typedef struct Game1944C0Class {
 
 extern Game1944C0Class gEffectTypes[];
 
-void func_15167010(void) {
+void effect_call_init_callbacks(void) {
     Game1944C0Class *var_s0;
     Game1944C0Class *end;
     void (*func)(void);
@@ -275,7 +275,7 @@ typedef struct Game1944C0AllocatedEffect {
     u8 field_C;
 } Game1944C0AllocatedEffect;
 
-Game1944C0AllocatedEffect *func_10003C6C(s32, s32, s32, s32, u8);
+Game1944C0AllocatedEffect *memory_alloc_block(s32, s32, s32, s32, u8);
 void effect_link(void *, s32);
 
 void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
@@ -283,7 +283,7 @@ void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
     Game1944C0AllocatedEffect *sp24;
     Game1944C0AllocatedEffect *result;
 
-    effect = func_10003C6C(arg2, 1, arg3, 0, arg5);
+    effect = memory_alloc_block(arg2, 1, arg3, 0, arg5);
     result = effect;
     if (effect != 0) {
         effect->link.group = group;
@@ -794,7 +794,7 @@ void func_15168870(Game168870State *arg0) {
     }
 }
 void func_15168A2C(void *arg0) {
-    func_15168B10(arg0, 0);
+    effect_move_to_list(arg0, 0);
 }
 void effect_unlink(void *arg0);
 
@@ -837,7 +837,7 @@ void effect_unlink(void *arg0) {
         next->next = node->next;
     }
 }
-void func_15168B10(void *arg0, s32 arg1) {
+void effect_move_to_list(void *arg0, s32 arg1) {
     effect_unlink(arg0);
     effect_link(arg0, arg1);
 }
@@ -1084,7 +1084,7 @@ void effect_send_event(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
     }
 }
 
-void func_1516944C(s32 arg0, s8 *arg1, u8 arg2) {
+void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2) {
     EffectLink *node;
     s32 row;
 
@@ -1121,15 +1121,15 @@ void func_151695F0(Actor *arg0, u8 arg1) {
     descriptor.kind = arg0->unique_id;
     func_15169040((s32) &descriptor, arg1);
 }
-/* Call context: func_1516944C: unique active project prototype */
-void func_1516944C(s32, s8 *, u8);
+/* Call context: effect_send_event_to_type: unique active project prototype */
+void effect_send_event_to_type(s32, s8 *, u8);
 
 void func_1516962C(s32 arg0, Actor *arg1, u8 arg2) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg1;
     descriptor.kind = arg1->unique_id;
-    func_1516944C(arg0, (s8 *) &descriptor, arg2);
+    effect_send_event_to_type(arg0, (s8 *) &descriptor, arg2);
 }
 
 s32 func_15169668(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -1142,7 +1142,7 @@ void func_1516968C(void *arg0, u8 *arg1, u8 arg2) {
         effect_destroy(arg0);
     }
 }
-void func_151696DC(EffectLink *arg0) {
+void effect_leave_walks(EffectLink *arg0) {
     s32 i;
 
     for (i = 0; i < gEffectWalkDepth; i = (s8)(i + 1)) {
@@ -1158,13 +1158,13 @@ typedef struct Game1944C0DestroyRecord {
 
 extern Game1944C0DestroyRecord D_8008B4D0[];
 extern Game1944C0DestroyRecord D_8008B4D4[];
-void func_151696DC(EffectLink *);
+void effect_leave_walks(EffectLink *);
 
 void effect_destroy(void *arg0) {
     Game1944C0DestroyCallback callback;
     u8 type;
 
-    func_151696DC(arg0);
+    effect_leave_walks(arg0);
     type = *(u8 *)arg0;
     if (type >= 2) {
         callback = D_8008B4D0[type].callback;
@@ -1172,14 +1172,14 @@ void effect_destroy(void *arg0) {
             callback(arg0);
             return;
         }
-        func_15169804(arg0);
+        effect_free_later(arg0);
     }
 }
 
-void func_1516979C(void *arg0) {
+void effect_free_now(void *arg0) {
     Game1944C0DestroyCallback callback;
 
-    func_151696DC(arg0);
+    effect_leave_walks(arg0);
     callback = D_8008B4D4[*(u8 *)arg0].callback;
     if (callback != 0) {
         callback(arg0);
@@ -1187,8 +1187,8 @@ void func_1516979C(void *arg0) {
     }
     effect_free(arg0);
 }
-void func_15169804(void *arg0) {
-    func_15168B10(arg0, 1);
+void effect_free_later(void *arg0) {
+    effect_move_to_list(arg0, 1);
 }
 void effect_unlink(void *arg0);
 void memory_free(void *arg0);

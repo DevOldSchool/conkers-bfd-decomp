@@ -17,7 +17,7 @@ const f32 D_80099038[5] = { 21.717304f, -48.572906f, 37.104923f, -11.031849f, 1.
 const f32 D_8009904C[4] = { 0.0f, -3.184574f, 3.210297f, -0.607724f };
 const f32 D_8009905C[5] = { -19.107447f, 27.86013f, -11.065337f, 1.0f, 0.0f };
 
-void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_multiply(void *, void *, void *);
 void matrix_identity(void *);
 void matrix_rotate(void *, f32, f32, f32);
@@ -41,7 +41,7 @@ void func_15048B10(u8 *arg0, void *arg1) {
         f32 sp1D4;
     } locals;
 
-    func_1503E5F8(arg0, (s32)&locals.sp1D4, (s32)&locals.sp1D0,
+    matrix_decompose(arg0, (s32)&locals.sp1D4, (s32)&locals.sp1D0,
                   (s32)&locals.sp1CC, (s32)&locals.sp1BC,
                   (s32)&locals.sp1B8, (s32)&locals.sp1B4,
                   (s32)&locals.sp1C8, (s32)&locals.sp1C4,
@@ -197,7 +197,7 @@ s32 func_150490A8(void *arg0) {
     }
     return var_v1;
 }
-void func_15049148(void *arg0, f32 arg1, void *arg2) {
+void vector_scale(void *arg0, f32 arg1, void *arg2) {
     ((Vec3f *)arg2)->x = (f32) (((Vec3f *)arg0)->x * arg1);
     ((Vec3f *)arg2)->y = (f32) (((Vec3f *)arg0)->y * arg1);
     ((Vec3f *)arg2)->z = (f32) (((Vec3f *)arg0)->z * arg1);

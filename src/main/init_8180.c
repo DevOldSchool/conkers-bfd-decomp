@@ -32,7 +32,7 @@ void func_80017944(s32, s32);
 void *func_8502B020(s32 *, s32, ...);
 s32 func_8502B8E0(void *, s32, s32, ...);
 s32 func_8502B9B4(s32, ...);
-s32 func_80003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 void memory_free(void *);
 extern SequencePlayer *gSequencePlayers[];
 
@@ -66,18 +66,18 @@ void func_80008180(void) {
     driverConfig.waveBase = func_8502B020(0, 2, 0x17, 2);
     func_80008F90(&driverConfig, 0xC, &deviceConfig);
     bankSize = func_8502B9B4(2, 0x17, 0);
-    bankFile = (ALBankFile *)func_80003C40(bankSize, 0xFF, 2, 0);
+    bankFile = (ALBankFile *)memory_alloc(bankSize, 0xFF, 2, 0);
     func_8502B8E0(bankFile, bankSize, 2, 0x17, 0);
     bankAddress = (u32)func_8502B020(0, 2, 0x17, 1);
     waveBase = func_8502B020(0, 2, 0x17, 2);
     func_80012934(bankFile, waveBase, bankAddress);
     D_8003E368 = bankFile->bankArray[0];
     sequenceAddress = (u32)func_8502B020(0, 2, 0x17, 3);
-    header = (ALSeqFile *)func_80003C40(0x10, 1, 2, 0);
+    header = (ALSeqFile *)memory_alloc(0x10, 1, 2, 0);
     func_800046E4(sequenceAddress, header, 0x10);
     sequenceSize = header->seqCount * 8 + 4;
     memory_free(header);
-    D_8003CD40 = (ALSeqFile *)func_80003C40(sequenceSize, 0xFF, 2, 0);
+    D_8003CD40 = (ALSeqFile *)memory_alloc(sequenceSize, 0xFF, 2, 0);
     func_800046E4(sequenceAddress, D_8003CD40, (sequenceSize + 0xF) & ~0xF);
     alSeqFileNew(D_8003CD40, (u8 *)sequenceAddress);
     for (i = 0; i < 150; i++) {
@@ -321,7 +321,7 @@ s32 func_80008CE8(u8 arg0, s32 sequence) {
             D_8003CA48[arg0] = 0;
         }
         address = (s32)D_8003CD40->seqArray[sequence].offset;
-        D_8003CA48[arg0] = func_80003C40(D_8003C910[sequence], 0xFF, 2, 2);
+        D_8003CA48[arg0] = memory_alloc(D_8003C910[sequence], 0xFF, 2, 2);
         if (D_8003CA48[arg0] == 0) {
             return -1;
         }

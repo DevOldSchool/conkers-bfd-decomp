@@ -696,7 +696,7 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     } else if (kind != 8 && !(arg1->flags & 1)) {
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9BDFFFF; g->w1 = 0; }
         enabled = 0;
-    } else if (D_800DCD7C != 0) {
+    } else if (gAmbientLightChanged != 0) {
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9FFFFFF; g->w1 = 0x420000; }
     } else {
         { Game5D2C0Command *g = dl++; g->w0 = 0xD9BDFFFF; g->w1 = 0; }
@@ -2393,7 +2393,7 @@ s32 func_150334B8(ActorAttachment *arg0, Actor *arg1) {
     }
     return 0;
 }
-void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15048B10(u8 *, void *);
 void matrix_multiply(void *, void *, void *);
 void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
@@ -2443,7 +2443,7 @@ void *func_150335C8(Actor *arg0, Actor *arg1, s32 arg2, s32 joint, s32 arg4, s32
         spA4[11] = 0.0f;
         spA4[15] = 1.0f;
         matrix_multiply(spA4, spE4, sp64);
-        func_1503E5F8(sp64, (s32) &sp60, (s32) &sp5C, (s32) &sp58, (s32) &sp48, (s32) &sp44, (s32) &sp40, (s32) &sp54, (s32) &sp50, (s32) &sp4C);
+        matrix_decompose(sp64, (s32) &sp60, (s32) &sp5C, (s32) &sp58, (s32) &sp48, (s32) &sp44, (s32) &sp40, (s32) &sp54, (s32) &sp50, (s32) &sp4C);
         if (arg5 != 0) {
             sp58 = 0.0f;
             sp5C = 0.0f;

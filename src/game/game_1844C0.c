@@ -21,7 +21,7 @@ void matrix_identity();
 void *memcpy(void *, const void *, u32);
 /* Raw callee forwards full-width a0 and stores full-width a1. */
 s32 func_1503F62C(s32, s32, void *, void *, void **, void *, struct AttachedModel **);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 
 s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mask, s32 arg5, s32 arg6, s32 group) {
     s32 var_s0;
@@ -60,9 +60,9 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mas
     temp_v0->lights.ambient = 0;
     if (maxLights != 0) {
         for (var_s1 = 0; var_s1 <= gViewLastIndex; var_s1++) {
-            temp_v0->lights.lights[var_s1] = func_1515D480(maxLights);
+            temp_v0->lights.lights[var_s1] = light_alloc_array(maxLights);
         }
-        temp_v0->lights.ambient = func_1515D440();
+        temp_v0->lights.ambient = light_alloc_ambient();
     }
     return (s32) temp_v0;
 }
@@ -87,7 +87,7 @@ void func_15157248(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
     func_1518CA04(arg0->modelId);
     func_1503F7B8(arg0->model);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1515728C(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);

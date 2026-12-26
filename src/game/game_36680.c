@@ -27,15 +27,15 @@ const Game36680FourBytes D_80095B70 = { 0x02030405 }; // the bytes 2, 3, 4, 5
 const Game36680TwoBytes D_80095B74 = { 0x0001 }; // the bytes 0, 1
 
 void bzero(void *, s32);
-void func_1515D4D4(s32, s32, s32, u8);
+void light_set_ambient(s32, s32, s32, u8);
 
 void func_150091D0(void) {
     s32 i;
     gPointLights = NULL;
-    D_800DCD7C = 1;
+    gAmbientLightChanged = 1;
     D_800DCD80 = NULL;
     D_800DCD84 = NULL;
-    func_1515D4D4(0xFF, 0xFF, 0xFF, 0);
+    light_set_ambient(0xFF, 0xFF, 0xFF, 0);
     D_800DCD24[0] = 0;
     D_800DCD24[1] = 0;
     D_800DCD24[2] = 0;
@@ -95,7 +95,7 @@ void func_15009334(u32 index) {
         gZones[index].flags |= 4;
         switch (type) {
         case ZONE_KIND_LIGHT_CONTROL:
-            func_1515D4D4(bgr[2], bgr[1], bgr[0], 0);
+            light_set_ambient(bgr[2], bgr[1], bgr[0], 0);
             if (gZones[index].unk_20 != 0) {
                 func_1500AB5C(gZones[index].unk_20);
             }
@@ -895,15 +895,15 @@ void func_1500BEC0(void) {
         }
         gGroundSprites = memory_alloc(gSceneHeader->maxGroundSprites * sizeof(GroundSprite), 1, 2, 0);
         collision_select_layer(0);
-        if (D_800DBE5C != 0) {
-            for (i = 0; i < D_800DBE4C; i++) {
-                packed = D_800DBE5C[i];
+        if (gCollisionSurfaceFlags != 0) {
+            for (i = 0; i < gCollisionTriangleCount; i++) {
+                packed = gCollisionSurfaceFlags[i];
                 if (packed & 0xF0000) {
                     resource = ((packed >> 16) & 15) - 1;
                     variant = (packed >> 20) & 7;
                     gGroundSpriteCount = D_8008CEB8[D_8008CF00[D_800DDC80[resource]][variant].creator].create(
                         D_8008CF00[D_800DDC80[resource]][variant].value, (u8)variant, resource, ((packed >> 5) & 3) ^ 3,
-                        gGroundSpriteCount, &D_800DBE3C[i][0]);
+                        gGroundSpriteCount, &gCollisionTriangles[i][0]);
                     D_800BE478[resource]++;
                 }
             }

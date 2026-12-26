@@ -334,7 +334,7 @@ void func_8000F1A8(void) {
     func_800176EC();
     D_80041F60 = D_80041F61 = 0;
 }
-s32 func_80003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 void func_80011E88(s32);
 void func_80017780(u8, u16);
 
@@ -361,7 +361,7 @@ void func_8000F248(s32 mode) {
         D_80041FD9 = 0;
         D_80041FD8 = 0x3C;
     }
-    D_80041F5C = (u8 *)func_80003C40(0x6E2, 1, 0, 0);
+    D_80041F5C = (u8 *)memory_alloc(0x6E2, 1, 0, 0);
     bzero(D_80041F5C, 0x6E2);
     if (mode == 0x31) {
         D_80041FDC = 0x36B0;
@@ -431,7 +431,7 @@ s32 func_8000F4D8(u16 arg0) {
     return 0;
 }
 
-s32 func_8000F568(s32 base, s32 count) {
+s32 sound_pick_variant(s32 base, s32 count) {
     s32 mask;
     u32 initial;
     s32 choice;
@@ -1535,7 +1535,7 @@ const u16 D_8002C3D0[20] = {
     9000, 9000, 16382, 9000, 9000, 9000, 9000, 9000, 0, 0,
 };
 s32 func_8510F8CC(s32);
-s32 func_8000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 
 s32 func_80011EB8(s32 arg0, s16 *volume, s32 variant) {
     s32 sound;
@@ -1550,7 +1550,7 @@ s32 func_80011EB8(s32 arg0, s16 *volume, s32 variant) {
     }
     sound = D_8002C240[arg0][variant].base;
     if (D_8002C240[arg0][variant].count >= 2) {
-        sound = func_8000F568(sound, D_8002C240[arg0][variant].count);
+        sound = sound_pick_variant(sound, D_8002C240[arg0][variant].count);
     }
     return sound & 0xFFFF;
 }

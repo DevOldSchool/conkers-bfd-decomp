@@ -223,7 +223,7 @@ void func_150D7928(Actor *actor) {
         } else {
             for (i = 0; i != 2; i++) {
                 if (gActors[i].interaction_state == 1 && gActors[i].extension->currentAction == 0 && gActors[i].extension->actionStage == 0 &&
-                    ((1 << i) & D_800CC268) && gActors[i].y_velocity < 0.0f) {
+                    ((1 << i) & gActorTouchMask) && gActors[i].y_velocity < 0.0f) {
                     actor->owner = i;
                     lift = 39.0f;
                     if (type == 0x48) {

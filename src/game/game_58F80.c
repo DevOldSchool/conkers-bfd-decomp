@@ -201,7 +201,7 @@ void func_1502BEE4(void) {
 
 
 
-s32 func_150229E4(void *);
+s32 cutscene_controls_actor(void *);
 void *func_1510D970(s32, s32, s32, s32, s32);
 
 void func_1502C1A4(void) {
@@ -219,7 +219,7 @@ void func_1502C1A4(void) {
             if (actor->drawType != 3 && flag != 0xFF &&
                 actor->unk123 == 0 && (actor->drawFlags & 0x10) != 0x10 &&
                 actor->shadowSize != 0 && actor->parentIndexPlusOne == 0 &&
-                (D_800C3638 == 0 || D_800C3656[0] != 0 || func_150229E4(actor) != 0) &&
+                (gCutsceneActorsOnly == 0 || D_800C3656[0] != 0 || cutscene_controls_actor(actor) != 0) &&
                 (actor->unk88 == 0 || actor->rootOffsetY >= -150)) {
                 index = 0;
                 if (gViewLastIndex >= 0) {
@@ -443,8 +443,8 @@ s32 actor_draw(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
     s32 exceeded;
 
     original = gdl;
-    if (D_800C3638 != 0 && D_800C3656[0] == 0 &&
-        func_150229E4((&gActors[arg1])) == 0) {
+    if (gCutsceneActorsOnly != 0 && D_800C3656[0] == 0 &&
+        cutscene_controls_actor((&gActors[arg1])) == 0) {
         return gdl;
     }
     mask = 1 << viewport;
@@ -587,7 +587,7 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
     } else if (kind != 8) {
         { Game58F80Command *g = dl++; g->first = 0xD9BDFFFF; g->second = 0; }
         enabled = 0;
-    } else if (D_800DCD7C != 0) {
+    } else if (gAmbientLightChanged != 0) {
         { Game58F80Command *g = dl++; g->first = 0xD9FFFFFF; g->second = 0x420000; }
     } else {
         { Game58F80Command *g = dl++; g->first = 0xD9BDFFFF; g->second = 0; }
@@ -1122,7 +1122,7 @@ void actor_update_visibility(s32 arg0) {
     }
     prev = actor->hiddenViews;
     actor->hiddenViews |= 0xF;
-    if (D_800C3638 != 0 && D_800C3656[0] == 0 && func_150229E4(actor) == 0) {
+    if (gCutsceneActorsOnly != 0 && D_800C3656[0] == 0 && cutscene_controls_actor(actor) == 0) {
         return;
     }
     if (actor->playerIndex != 0xFF && !(gPlayerMask & (1 << actor->playerIndex))) {
@@ -1164,7 +1164,7 @@ void actor_update_visibility(s32 arg0) {
         GameRenderView *view;
         s32 reach;
         view = &gViews[i];
-        viewport = &D_800D9C10[i * 0x40];
+        viewport = &gViewMatricesFloat[i * 0x40];
         failed = 0;
         if (gCameras[i].actorExtension->firstPersonView != 0) {
             reach = 100000;
@@ -1719,7 +1719,7 @@ void actor_apply_representation_override(Actor *actor) {
     actor_assign_model(actor - gActors, selection, 0);
     actor->representationIndex = next;
     if (gCutsceneState[0] == 1) {
-        D_800C3638 = 0;
+        gCutsceneActorsOnly = 0;
     }
     if (old != gModelAnimationRoutes[selection]) {
         if (actor->animationId.uh >= D_800C5A90[selection]) {
@@ -1733,7 +1733,7 @@ void actor_apply_representation_override(Actor *actor) {
         }
     }
     if (gCutsceneState[0] == 1) {
-        D_800C3638 = 1;
+        gCutsceneActorsOnly = 1;
     }
     actor_restore_default_expression(actor);
 }

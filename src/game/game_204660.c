@@ -435,7 +435,7 @@ s32 func_151D7A38(Game204660Trail *trail) {
     }
     return 1;
 }
-f32 func_15144528(f32, f32, f32);
+f32 math_wrap_range(f32, f32, f32);
 
 s32 func_151D7CD0(Game204660Trail *trail) {
     f32 fraction;
@@ -503,7 +503,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
     }
     if (trail->count >= 2) {
         state->angle += -41.0f * gFrameTimeStep;
-        state->angle = func_15144528(state->angle, 16383.0f, -16384.0f);
+        state->angle = math_wrap_range(state->angle, 16383.0f, -16384.0f);
         walkDistance = 0.0f;
         walkIndex = trail->end;
         do {
@@ -515,7 +515,7 @@ s32 func_151D7CD0(Game204660Trail *trail) {
             walkPoint = &points[walkIndex];
             walkDistance += walkPoint->value10;
             phase = state->angle + walkDistance * 46.879997f;
-            walkPoint->value18 = func_15144528(phase,
+            walkPoint->value18 = math_wrap_range(phase,
                                                16383.0f, -16384.0f);
         } while (walkIndex != trail->start);
     }

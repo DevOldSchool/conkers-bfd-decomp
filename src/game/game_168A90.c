@@ -105,7 +105,7 @@ void memory_set_tag(void *arg0, s32 arg1);
 
 void func_1513B9A8(void *arg0) {
     memory_set_tag(((MeshEffect *)arg0)->model, 4);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513B9DC(void *arg0) {
     memory_set_tag(((MeshEffect *)arg0)->model, 4);

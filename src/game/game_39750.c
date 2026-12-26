@@ -12,7 +12,7 @@ void func_1500C2A0(void) {
     s32 i;
 
     for (i = 0; i < 233; i++) {
-        D_800DC468[i] = 0;
+        gModelResourceUsers[i] = 0;
     }
     D_800DC460 = 0;
     D_800DC464 = 0;

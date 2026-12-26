@@ -58,7 +58,7 @@ s32 fade_get_opacity(s32 arg0) {
 
 s32 fade_get_opacity(s32);
 
-s32 func_1517EFAC(s32 arg0) {
+s32 fade_is_opaque(s32 arg0) {
     if (fade_get_opacity(arg0) == 0xFF) {
         return 1;
     }
@@ -648,7 +648,7 @@ void func_151814FC(void) {
             wipe_set_center(0, x, y, z, i);
             x = ((f32 *)(gWipeCenters + i * 8))[0];
             y = ((f32 *)(gWipeCenters + i * 8))[1];
-            if (D_800BE9B4 != 0) {
+            if (gLevelStartKind != 0) {
                 rate = 1.0f;
             } else {
                 rate = 0.05f;
@@ -730,7 +730,7 @@ void func_151814FC(void) {
     }
 }
 
-s32 func_15181CC8(s32 arg0) {
+s32 wipe_is_open(s32 arg0) {
     if (gWipeLevels[arg0] == 0.0f) {
         return 1;
     }
@@ -752,7 +752,7 @@ void func_15181D00(s32 arg0, s32 arg1) {
     D_800DDE1C[arg0] = arg1;
 }
 
-void func_15181D70(s32 arg0) {
+void wipe_start_closing(s32 arg0) {
     f32 *temp_v1;
 
     gWipeSpeeds[arg0] = 0.01f;
@@ -776,7 +776,7 @@ void func_15181DC8(s32 arg0) {
     D_800DDE20[arg0] = 0;
 }
 
-void func_15181E18(s32 arg0) {
+void wipe_start_opening(s32 arg0) {
     ColorRgb *temp_v0;
     f32 *temp_v0_2;
 

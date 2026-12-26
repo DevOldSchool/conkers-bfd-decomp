@@ -178,7 +178,7 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
 }
 
 f32 sinf(f32);
-f32 func_15144528(f32, f32, f32);
+f32 math_wrap_range(f32, f32, f32);
 void *func_150E5FD0(Vec3f *, Vec3f *, f32, f32, f32, u8, s32, u8, u8, s16, s8);
 
 void func_150E6B84(Game113D60Effect *arg0) {
@@ -236,8 +236,8 @@ void func_150E6B84(Game113D60Effect *arg0) {
             emission->remaining -= 1.0f;
         } while (emission->remaining > 1.0f);
         period = 6.2831855f;
-        emission->phaseX = func_15144528(phaseX, period, 0.0f);
-        emission->phaseY = func_15144528(phaseY, period, 0.0f);
+        emission->phaseX = math_wrap_range(phaseX, period, 0.0f);
+        emission->phaseY = math_wrap_range(phaseY, period, 0.0f);
         emission->time = time;
     }
 }
@@ -271,12 +271,12 @@ void func_150E6F18(Vec3f *arg0) {
     arg0->y = (segment->end.y - segment->start.y) * t + segment->start.y;
     arg0->z = (segment->end.z - segment->start.z) * t + segment->start.z;
 }
-s32 func_1514ECE0();
+s32 attached_effect_find();
 
 void func_150E6FAC(f32 *arg0, Actor *arg1) {
     AttachedEffect *model;
 
-    if (func_1514ECE0(arg1->attachedEffects, 0x16, &model) != 0) {
+    if (attached_effect_find(arg1->attachedEffects, 0x16, &model) != 0) {
         Game1890A0Effect *node;
         f32 radius;
         s16 angle;

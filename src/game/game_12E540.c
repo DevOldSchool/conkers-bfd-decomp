@@ -54,19 +54,19 @@ void func_15101148(BeamEffect *arg0) {
 
     children = (Game12E540Children *)(arg0 + 1);
     if (children->unk_28 != NULL) {
-        func_1516979C(children->unk_28);
+        effect_free_now(children->unk_28);
     }
     if (children->unk_2C != NULL) {
-        func_1516979C(children->unk_2C);
+        effect_free_now(children->unk_2C);
     }
     if (children->unk_24 != NULL) {
-        func_1516979C(children->unk_24);
+        effect_free_now(children->unk_24);
     }
     if (children->unk_30 != NULL) {
-        func_1516979C(children->unk_30);
+        effect_free_now(children->unk_30);
     }
     if (children->unk_34 != NULL) {
-        func_1516979C(children->unk_34);
+        effect_free_now(children->unk_34);
     }
     func_1513CAA0(arg0);
 }

@@ -153,7 +153,7 @@ void func_1508F0D4(void) {
 
 void *memory_alloc(s32, s32, s32, s32);
 void guMtxL2F(void *, s32);
-void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -171,7 +171,7 @@ void func_1508F7BC(void) {
     node->next = D_800D245C;
     D_800D245C = node;
     guMtxL2F(matrix, (s32)&D_800D2590[D_800D2456][gFrameBufferIndex ^ 1]);
-    func_1503E5F8((u8 *)matrix, (s32)&node->position[0],
+    matrix_decompose((u8 *)matrix, (s32)&node->position[0],
                   (s32)&node->position[1], (s32)&node->position[2],
                   (s32)&node->rotation[0], (s32)&node->rotation[1],
                   (s32)&node->rotation[2], (s32)&unused, (s32)&unused,
@@ -1292,21 +1292,21 @@ Gfx *func_150918EC(Gfx *dl) {
             }
         }
     }
-    if ((D_8008FDC0 & 0x80) && D_800872A0 != NULL) {
+    if ((D_8008FDC0 & 0x80) && gRaceEntries != NULL) {
         total = D_800E0BE7;
         for (i = 0; i <= gViewLastIndex; i++) {
             y = (s32)gViews[i].top + 5;
             hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
-            if (D_800872A0[i].lastTime > 0) {
+            if (gRaceEntries[i].lastTime > 0) {
                 x = gViews[i].left;
-                func_150916B4(x + 0x17, y + 0x19, D_800872A0[i].lastTime, 0xC0);
+                func_150916B4(x + 0x17, y + 0x19, gRaceEntries[i].lastTime, 0xC0);
             }
             x = (s32)gViews[i].left + (width >> 1);
-            lap = D_800872A0[i].lap + 1;
+            lap = gRaceEntries[i].lap + 1;
             if (lap <= total) {
                 hud_queue_layout_at(x, y, 0xC1, "%s", gMenuTexts[D_800E0AC0[i] + 8]);
                 hud_queue_layout_at((s32)gViews[i].left + 0x1D, y + 0xE, 0xC1, "lap %d/%d", lap, total);
-                func_150916B4(x, (s32)gViews[i].bottom - 0xC, D_800872A0[i].elapsed, 0xC0);
+                func_150916B4(x, (s32)gViews[i].bottom - 0xC, gRaceEntries[i].elapsed, 0xC0);
             }
         }
     }
@@ -1425,7 +1425,7 @@ Gfx *timer_draw(Gfx *dl) {
     s32 address;
 
     digit = 4;
-    value = (D_800D2450 / 30) % 60;
+    value = (gTimerDisplayTicks / 30) % 60;
     do {
         address = flat_asset_load((s32)&D_11AD + value % 10, 0, 3, 0);
         if (address == 0x80000000) {
@@ -1433,7 +1433,7 @@ Gfx *timer_draw(Gfx *dl) {
         }
         { Gfx *packet = dl++; packet->words.w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(digit * 4, 0, 16); packet->words.w1 = address; }
         if (digit == 3) {
-            value = (D_800D2450 / 30) / 60;
+            value = (gTimerDisplayTicks / 30) / 60;
         } else {
             value /= 10;
         }

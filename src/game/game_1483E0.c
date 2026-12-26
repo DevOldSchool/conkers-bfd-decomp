@@ -276,7 +276,7 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         arg0->mode |= mode;
     }
     arg0->velocity = velocity;
-    if (D_800BE9B4 != 0 || angle != arg0->angle) {
+    if (gLevelStartKind != 0 || angle != arg0->angle) {
         arg0->angle = angle;
         sound = (arg0->flags >> 24) & 0xFF;
         if (sound != 0 && target != 0) {
@@ -716,7 +716,7 @@ void func_1511C638(PlacedObject *arg0) {
             func_15173C60(0, arg0->settings.w);
         }
     }
-    if (D_800BE9B4 != 0) {
+    if (gLevelStartKind != 0) {
         if (state == 3) {
             arg0->alpha = 0xFF;
             child->disabled = 1;
@@ -1363,7 +1363,7 @@ typedef struct Game1483E0SwayBoss {
 void bzero(void *, s32);
 void *func_1509B570(s32);
 void *actor_find_attachment(void *, s32, s32);
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 void func_151D6970(s32, s32);
 
 void func_1511DF6C(PlacedObject *arg0) {
@@ -1446,7 +1446,7 @@ void func_1511DF6C(PlacedObject *arg0) {
             }
             radius *= size;
             if (dist < radius * radius) {
-                func_1507C3E0(player, &height, &width, &depth);
+                actor_get_size(player, &height, &width, &depth);
                 if (arg0->y < player->ceilingY && player->y_position < arg0->y + radius &&
                     arg0->y - radius < player->y_position + height) {
                     arg0->unk_80.w = player->unique_id;

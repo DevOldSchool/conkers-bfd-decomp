@@ -120,7 +120,7 @@ void func_15191400(Game1BDC20Owner *);
 
 void func_15190840(void *arg0) {
     func_15191400(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 
 void func_1519086C(void *arg0) {
@@ -415,7 +415,7 @@ void func_15191400(Game1BDC20Owner *arg0) {
     }
     bzero(arg0->slots, 0x2D0);
 }
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
@@ -456,7 +456,7 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
         position[0] = arg0->position.x;
         position[1] = oldY - arg0->height;
         position[2] = arg0->position.z;
-        if (func_1514672C(position) == 0) {
+        if (vector_is_in_world(position) == 0) {
             return 0;
         }
         if (func_15046C80(position, 0, arg0->position.y - arg0->height, &motion->contact.groundY) != 0) {

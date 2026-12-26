@@ -44,7 +44,7 @@ void func_150E41C0(void) {
 s32 func_1510F8CC(s32);
 
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32); /* extern */
-s32 func_1510F8D8(s32, s32, s32, s32 *);        /* extern */
+s32 collision_get_level_height(s32, s32, s32, s32 *);        /* extern */
 
 void func_150E42F8(s32 arg0) {
     s32 x;
@@ -66,11 +66,11 @@ void func_150E42F8(s32 arg0) {
         y = 10000;
         x = ((s32)random_u32() % 500) + baseX;
         z = ((s32)random_u32() % 500) + baseZ;
-        y = func_1510F8D8(x, y, z, (s32 *)&surface);
+        y = collision_get_level_height(x, y, z, (s32 *)&surface);
         if ((limit != (f32) y) && (surface != NULL)) {
-            index = surface - D_800DBE3C;
-            if ((index >= 0) && (index < D_800DBE4C)) {
-                result = func_1510F8CC(D_800DBE5C[index]);
+            index = surface - gCollisionTriangles;
+            if ((index >= 0) && (index < gCollisionTriangleCount)) {
+                result = func_1510F8CC(gCollisionSurfaceFlags[index]);
                 if (result != 0) {
                     func_150E4550((f32) x, (f32) y, (f32) z, 0, result, (s32)surface, 0xFF);
                 }

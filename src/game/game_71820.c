@@ -23,11 +23,11 @@ void func_15044370(void) {
     D_800CBD9C = 0;
 }
 void collision_select_layer(s32);
-void func_15044660(Actor *, f32, f32, f32);
+void actor_set_collision_box(Actor *, f32, f32, f32);
 s32 actor_push_out_of_triangles(f32, f32, f32, Actor *, s32);
 void actor_find_ledge(f32, f32, f32, Actor *, s32);
 
-s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5) {
+s32 actor_collide_with_triangles(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5) {
     s32 index;
     s32 total;
     s32 saved_mode;
@@ -37,7 +37,7 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5
     D_800CBDF8 = -32768.0f;
     total = 0;
     actor->touchedIndexPlusOne = 0;
-    func_15044660(actor, arg0, arg1, arg2);
+    actor_set_collision_box(actor, arg0, arg1, arg2);
     saved_mode = D_800CBDD3;
     for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
         if (*active == 1 && (index != 3 || !(actor->noShoveFlags & 0x200))) {
@@ -85,16 +85,16 @@ void func_1504452C(s32 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
 void func_15044658(void) {
 
 }
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 
-void func_15044660(Actor *actor, f32 arg1, f32 arg2, f32 arg3) {
+void actor_set_collision_box(Actor *actor, f32 arg1, f32 arg2, f32 arg3) {
     s16 height;
     s16 width;
     s16 depth;
     s32 offset;
     s32 index;
 
-    func_1507C3E0(actor, &height, &width, &depth);
+    actor_get_size(actor, &height, &width, &depth);
     // RULE-EXCEPTION: uninitialised read, index is left unset for kinds 0x2C-0x2E and the reference loads it from a slot it never stores (0x150446CC lw $a3,0x20($sp)); initialising it scores 805
     if (actor->interaction_state == 0x2D || actor->interaction_state == 0x2E || actor->interaction_state == 0x2C) {
         D_800CBDDC = 0.0f;
@@ -387,8 +387,8 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
             arg2->points[copy_index * 3 + 2] = point[2];
         }
         {
-            s32 diff = candidate->tri - D_800DBE3C;
-            arg2->object = (s32)D_800DBE5C[diff];
+            s32 diff = candidate->tri - gCollisionTriangles;
+            arg2->object = (s32)gCollisionSurfaceFlags[diff];
         }
         arg2->flags |= 5;
         arg2->active = 1;
@@ -453,9 +453,9 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
             arg2->points[copy_index * 3 + 1] = point[1];
             arg2->points[copy_index * 3 + 2] = point[2];
         }
-        objects = D_800DBE5C;
+        objects = gCollisionSurfaceFlags;
         if (objects) {
-            s32 diff = candidate->tri - D_800DBE3C;
+            s32 diff = candidate->tri - gCollisionTriangles;
             arg2->object = objects[diff];
         } else {
             arg2->object = 0;
@@ -688,7 +688,7 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
+            s32 triangle_index = tri - gCollisionTriangles - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
             arg3->object = arg3->field20->material;
@@ -757,7 +757,7 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
+            s32 triangle_index = tri - gCollisionTriangles - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
             arg3->object = arg3->field20->material;
@@ -826,7 +826,7 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
+            s32 triangle_index = tri - gCollisionTriangles - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
             arg3->object = arg3->field20->material;
@@ -891,7 +891,7 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
         arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
-            s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
+            s32 triangle_index = tri - gCollisionTriangles - arg3->field20->firstTriangle;
             arg3->object = materials[triangle_index];
         } else {
             arg3->object = arg3->field20->material;

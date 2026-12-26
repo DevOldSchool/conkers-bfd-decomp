@@ -489,7 +489,7 @@ void func_15106E78(Game133190BeamInstance *arg0) {
 }
 void func_15106EF8(void *arg0) {
     func_15106E78(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_15106F24(void *arg0) {
     func_15106E78(arg0);

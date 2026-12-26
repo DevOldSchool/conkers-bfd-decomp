@@ -28,7 +28,7 @@ void func_1501B320(s32 arg0) {
     if (gPaused == 0) {
         if (gCameras[arg0].unk698 != 0) {
             rate = 0.1f;
-        } else if (*(s32 *)D_800DBFF4 != 0) {
+        } else if (*(s32 *)gCameraSnapFrames != 0) {
             rate = 1.0f;
         } else {
             rate = 0.03f;

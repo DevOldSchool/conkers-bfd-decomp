@@ -382,7 +382,7 @@ void func_15194B94(s32 arg0, Actor *arg1, s32 arg2) {
     func_151949F4(1, (Game1C1150ActorState *)arg0, (s32)arg1);
 }
 void func_15145A50(u8 *);
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 void func_15063B64(void *);
 
 void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
@@ -431,7 +431,7 @@ void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
     case 0xB4:
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50(arg1);
-        func_1507CD64(arg1, 6);
+        player_die(arg1, 6);
         if (((Actor *)arg1)->extension != NULL && ((Actor *)arg1)->extension->grenadeThrowStage != 0) {
             func_15063B64(arg1);
         }
@@ -514,7 +514,7 @@ void func_15194F48(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     func_151C0098(&position[0], arg1, 1, 0xFF, 1);
     func_15136C3C(arg1, 0, 0, 1, 0, 0, 0xFF, 1);
     func_15145A50((u8 *)arg1);
-    func_1507CD64((u8 *)arg1, 6);
+    player_die((u8 *)arg1, 6);
 }
 void *memcpy(void *, const void *, u32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
@@ -641,7 +641,7 @@ void func_151951E0(Game1C1150Actor *arg0) {
     Game1C1150Actor *child;
 
     arg0->health = 0;
-    func_1507CD64(arg0, 5);
+    player_die(arg0, 5);
     func_15194AB4((Actor *)arg0);
     arg0->state = 0x28;
     arg0->xzVelocity = -3.0f;
@@ -681,7 +681,7 @@ void func_151951E0(Game1C1150Actor *arg0) {
     func_150D10E4((u8 *)child, 1);
 }
 void func_15137610(void *, void *, void *, s32, u8, s32);
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 f32 random_fraction(void);
 
 typedef struct Game1C1150BoundsLocals {
@@ -701,7 +701,7 @@ void func_15195528(Actor *arg0, Actor *arg1, s32 arg2) {
     } else {
         angle = random_fraction() * 360.0f;
     }
-    func_1514373C(angle * 0.017453292f, 1.0f, &locals.direction.x, &locals.direction.z);
+    math_polar_to_xz(angle * 0.017453292f, 1.0f, &locals.direction.x, &locals.direction.z);
     locals.direction.y = 0.0f;
     locals.maximum.x = arg1->x_position + (locals.direction.x * 20.0f);
     locals.maximum.y = arg1->y_position + 50.0f;
@@ -724,7 +724,7 @@ void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
     if ((arg1->health == 0) && (arg1->playerIndex != 0xFF)) {
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50((u8 *)arg1);
-        func_1507CD64(arg1, 6);
+        player_die(arg1, 6);
     }
     if (arg0->id == 0x47) {
         arg0->health = 0;

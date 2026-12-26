@@ -60,7 +60,7 @@ void func_150000B0(void) {
     case 3:
         keep = 1;
     case 1:
-        if (D_800BE9B4 == 2) {
+        if (gLevelStartKind == 2) {
             func_1000DEC4();
         } else if (gPreviousLevel != LEVEL_WFRONTEND_HELL) {
             keep = 0;
@@ -186,7 +186,7 @@ void func_150000B0(void) {
     func_10017944(1, config.unk_D);
 }
 void func_15000940(s32);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 
 void func_150006E0(s32 level) {
     s32 i;
@@ -212,7 +212,7 @@ void func_150006E0(s32 level) {
     D_800D9B8C = 0xFF;
     D_800D9E20 = 0xB;
     for (i = 0; i <= gViewLastIndex; i++) {
-        D_800D9E10[i] = (s32)func_1515D480(D_800D9E20);
+        D_800D9E10[i] = (s32)light_alloc_array(D_800D9E20);
     }
     for (j = 0; j <= gViewLastIndex; j++) {
         for (i = 0; i < 2; i++) {

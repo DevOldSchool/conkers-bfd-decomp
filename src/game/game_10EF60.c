@@ -91,7 +91,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         effect->mode = arg13;
         if (effect->mode != 0) {
             if (owner == 0) {
-                func_1516979C(effect);
+                effect_free_now(effect);
                 return;
             }
             effect->fieldD2 = arg14;
@@ -132,7 +132,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15048F58(void *, void *, void *);
-void func_15049148(void *, f32, void *);
+void vector_scale(void *, f32, void *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 math_cos(f32);
 f32 math_sin(f32);
@@ -227,7 +227,7 @@ void func_150E1D14(void *arg0) {
                             delta[0] = effect->target_x - effect->x;
                             delta[1] = effect->target_y - effect->y;
                             delta[2] = effect->target_z - effect->z;
-                            func_15049148(D_800D9960[range].normal, 2.0f * vector_dot(D_800D9960[range].normal, delta), spray);
+                            vector_scale(D_800D9960[range].normal, 2.0f * vector_dot(D_800D9960[range].normal, delta), spray);
                             func_15048F58(delta, spray, spray);
                             spray[0] += effect->target_x;
                             spray[1] += effect->target_y;
@@ -263,9 +263,9 @@ void func_150E1D14(void *arg0) {
                             effect->target_y = hitY;
                             effect->target_z = hitZ;
                             hitAlpha = 1.0f;
-                            index = (u32)(hit - (s32)D_800DBE3C) / 12;
-                            if (index >= 0 && index < D_800DBE4C && D_800DBE5C != NULL) {
-                                surface = func_1510F8CC(D_800DBE5C[index]);
+                            index = (u32)(hit - (s32)gCollisionTriangles) / 12;
+                            if (index >= 0 && index < gCollisionTriangleCount && gCollisionSurfaceFlags != NULL) {
+                                surface = func_1510F8CC(gCollisionSurfaceFlags[index]);
                             }
                         }
                     }

@@ -85,7 +85,7 @@ void func_15142838(s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 typedef s32 (*Game15F680Update)(Game15F680TransformState *);
 typedef void (*Game15F680Cleanup)(Game15F680TransformState *);
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 
 void func_151321D0(Game15F680TransformState *arg0) {
     s32 result;
@@ -128,7 +128,7 @@ void func_151321D0(Game15F680TransformState *arg0) {
         }
     }
     if (!dead && !(arg0->flags60 & 0x80000)) {
-        dead = !func_1514672C(&arg0->positionX);
+        dead = !vector_is_in_world(&arg0->positionX);
     }
     if (dead) {
         if (arg0->cleanup76 != 0) {
@@ -175,10 +175,10 @@ void func_15132444(u8 *arg0) {
 
     owner = (Game15F680Owner *) arg0;
     D_800DC63C--;
-    D_800DC468[owner->index]--;
-    if (D_800DC468[owner->index] == 0) {
+    gModelResourceUsers[owner->index]--;
+    if (gModelResourceUsers[owner->index] == 0) {
         if (owner->node->keepLoaded != 0) {
-            D_800DC468[owner->index] = 1;
+            gModelResourceUsers[owner->index] = 1;
         } else {
             func_1510D630(*(struct Game13AAE0ValueList **) (D_800DC640 + (owner->index * 4)));
             node = owner->node;
@@ -208,7 +208,7 @@ void func_15132444(u8 *arg0);
 
 void func_15132570(void *arg0) {
     func_15132444(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513259C(void *arg0) {
     func_15132444(arg0);
@@ -268,7 +268,7 @@ void *memory_alloc(s32, s32, s32, s32);
 void memory_free(void *);
 void *memcpy(void *, const void *, u32);
 s32 model_resource_load_by_lookup_selector(s32, struct ModelResourceNode *, void *);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 void effect_unlink(void *);
 
 void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
@@ -284,7 +284,7 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
     if (obj == NULL) {
         return NULL;
     }
-    if (D_800DC468[src->modelIndex] == 0) {
+    if (gModelResourceUsers[src->modelIndex] == 0) {
         node = memory_alloc(0x10, 1, 2, (src->flags & 0x400000) ? 2 : 1);
         if (node == NULL) {
             effect_unlink(obj);
@@ -335,7 +335,7 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
             return NULL;
         }
     }
-    D_800DC468[src->modelIndex]++;
+    gModelResourceUsers[src->modelIndex]++;
     obj->node = node;
     memcpy(obj->copy, src, 0x7C);
     obj->unk149 = 0;
@@ -364,9 +364,9 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
     obj->unk164 = NULL;
     if (arg1 != 0) {
         for (i = 0; i <= gViewLastIndex; i++) {
-            obj->resources[i] = func_1515D480(arg1);
+            obj->resources[i] = light_alloc_array(arg1);
         }
-        obj->unk164 = func_1515D440();
+        obj->unk164 = light_alloc_ambient();
     }
     obj->flags &= ~0x200000;
     return obj;
@@ -452,7 +452,7 @@ s32 *func_15132B80(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
 void *memcpy(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 f32 math_atan2(f32, f32);
-s32 func_15044380(f32, f32, f32, void *, s32, s32);
+s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
 typedef struct {
     s16 v[9];
@@ -553,7 +553,7 @@ s32 func_15132DDC(ModelEffect *arg0) {
                 probe.floor180 = -10000.0f;
             }
             probe.fieldF8 = 0;
-            if (func_15044380(prior.x, prior.y, prior.z, &probe, 0, 0) != 0) {
+            if (actor_collide_with_triangles(prior.x, prior.y, prior.z, &probe, 0, 0) != 0) {
                 arg0->unk_148 |= 4;
                 if (arg0->flags & 0x10) {
                     speed = sqrtf(arg0->velocity.x * arg0->velocity.x + arg0->velocity.y * arg0->velocity.y + arg0->velocity.z * arg0->velocity.z);

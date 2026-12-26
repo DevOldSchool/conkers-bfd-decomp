@@ -16,7 +16,7 @@ typedef struct Game128D70Target {
 s32 *func_1507515C(s32);
 f32 random_fraction(void);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-void func_151450B4(void *, void *, void *);
+void vec3f_cross(void *, void *, void *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
                     u8, s8, s32, f32, u8, s8, s32, u8, s32);
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
@@ -113,7 +113,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         end.x -= position.x;
         end.y -= position.y;
         end.z -= position.z;
-        func_151450B4(&start, &end, &normal);
+        vec3f_cross(&start, &end, &normal);
         dx = position.x - point->x;
         dy = position.y - point->y;
         dz = position.z - point->z;

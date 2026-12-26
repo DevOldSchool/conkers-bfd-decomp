@@ -50,7 +50,7 @@ s32 func_15096A68(s32 arg0) {
         pose = &pose[((GameC3E20Command *)&D_800D2DC0)[arg0].pose & 0xFFF];
         D_800D2DB8 = actor->lookAt.y;
         D_800D2DB4 = 1;
-        D_800DBFF4[((GameC3E20Command *)&D_800D2DC0)[arg0].actor] = 3;
+        gCameraSnapFrames[((GameC3E20Command *)&D_800D2DC0)[arg0].actor] = 3;
         packet->unk_0 = 1;
         packet->unk_4 = 0;
         packet->position.x = pose->x;
@@ -180,7 +180,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         CameraPoint *pose = D_800DC020;
         pose = &pose[arg2[2] & 0xFFF];
         D_800D2DB4 = 1;
-        D_800DBFF4[arg0] = 3;
+        gCameraSnapFrames[arg0] = 3;
         packet->unk_0 = 1;
         packet->unk_4 = 0;
         packet->position.x = (f32)pose->x;

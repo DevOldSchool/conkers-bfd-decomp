@@ -33,7 +33,7 @@ void func_15005290(s32 resource, s32 mode) {
 
         D_800BE2B0[index] = (u16 *)memory_alloc(gScreenWidth * 2, 1, 2, 0);
         func_150054C4(view, index, resource, mode);
-        D_800DBFF4[index] = 0;
+        gCameraSnapFrames[index] = 0;
     }
     func_1512ABF8();
     func_1512D238();
@@ -124,7 +124,7 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     state->pitchOverride = 999.0f;
     state->rowDepths = D_800BE2B0[state->viewIndex];
     D_80089520 = 0;
-    D_800C3671 = 0;
+    gCutsceneIsGeneric = 0;
     D_80089524[state->viewIndex] = 0;
     D_80089534[state->viewIndex] = 0;
     state->blockedTicksLeft = 0x3C;

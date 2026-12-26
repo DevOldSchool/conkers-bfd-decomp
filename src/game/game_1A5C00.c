@@ -111,7 +111,7 @@ void swarm_update(Game1A5C00Emitter *arg0) {
         for (i = 0; i <= gViewLastIndex; i++) {
             // RULE-EXCEPTION: frame, the reference reserves homes at 0x84 and 0x80 that no instruction touches; without view and matrix the frame is 0xC0 not 0xC8 (score 10), with view only 32, with matrix only 72
             GameRenderView *view = &gViews[i];
-            u8 *matrix = &D_800D9C10[i * 0x40];
+            u8 *matrix = &gViewMatricesFloat[i * 0x40];
 
             if (view_test_box(view, matrix, arg0->x, arg0->y, arg0->z, 100.0f, 100.0f, 2500.0f)) {
                 mask |= 1 << i;

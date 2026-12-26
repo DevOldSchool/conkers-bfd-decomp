@@ -189,7 +189,7 @@ s32 game_update_message(void) {
                     placed_object_free_vertices();
                     func_1517CFC4();
                     display_list_submit(0, 1);
-                    D_800BE9B4 = 0;
+                    gLevelStartKind = 0;
                     if (gPaused != 0) {
                         D_800BEAC2 = 2;
                     } else if (D_800BEAC2 > 0) {
@@ -231,7 +231,7 @@ void func_1502378C(void);
 void func_1504A730(void);
 void func_15085ABC(s16);
 void func_1507C370(void);
-void func_1507C8FC(void);
+void player_update_deaths(void);
 
 void func_15018DFC(void) {
     zone_update_all(gFrameTicks);
@@ -246,7 +246,7 @@ void func_15018DFC(void) {
         func_15085ABC(gPlayerMask);
     }
     func_1507C370();
-    func_1507C8FC();
+    player_update_deaths();
 }
 s32 effect_draw_layer(s32, s32, s16, s32);
 union Game1A1E50DisplayCommand;
@@ -373,7 +373,7 @@ s32 level_update(void) {
     placed_object_reset_texture_binding_count();
     func_1509BA04(0);
     task_run_scripts(2);
-    D_800DCD27 = 0;
+    gAmbientLightPriority = 0;
     memory_age_blocks();
     cutscene_update(0);
     func_15034F20();
@@ -444,13 +444,13 @@ s32 level_update(void) {
     }
     return 1;
 }
-void func_15167010(void);
+void effect_call_init_callbacks(void);
 void func_1517ABB0(void);
 void func_1508F0A4(void);
 
 void func_15019414(void) {
     if (gPaused == 0) {
-        func_15167010();
+        effect_call_init_callbacks();
     }
     func_1517ABB0();
     if (gMultiplayer == 0) {
@@ -474,7 +474,7 @@ Gfx *func_15019464(Gfx *arg0, s16 viewport) {
         return arg0;
     }
     arg0 = (Gfx *)func_1510FEA0((s32)arg0, gLevel);
-    if ((func_1517EFAC(viewport) != 0) || (D_800D18A0 & (1 << viewport))) {
+    if ((fade_is_opaque(viewport) != 0) || (D_800D18A0 & (1 << viewport))) {
         return arg0;
     }
     return level_draw(func_1515D6D0(arg0, viewport), viewport);
@@ -496,7 +496,7 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
     if (D_80084480 != 0) {
         return arg0;
     }
-    if ((func_1517EFAC(view) != 0) || (D_800D18A0 & (1 << view))) {
+    if ((fade_is_opaque(view) != 0) || (D_800D18A0 & (1 << view))) {
         return arg0;
     }
     if (gViewLastIndex > 0) {
@@ -561,7 +561,7 @@ Gfx *func_150198FC(Gfx *gdl) {
     } else {
         D_80082F90 = 0;
     }
-    if (func_1517EFAC(0) == 0) {
+    if (fade_is_opaque(0) == 0) {
         gdl = func_15181EE0(func_15172F70(func_1517E28C(gdl, gLevel)));
     }
     gdl = func_1517F564(gdl);

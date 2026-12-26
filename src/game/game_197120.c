@@ -52,7 +52,7 @@ void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u
 void func_151718F0(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
 void func_1518CA04(s32);
 void collision_select_layer(s32);
-s32 func_1510F8D8(s32, s32, s32, s32 *);
+s32 collision_get_level_height(s32, s32, s32, s32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -84,7 +84,7 @@ void func_15169C70(Game197120Debris *arg0) {
         arg0->rotX = math_atan2(-arg0->velY, sqrtf((vx * vx) + (vz * vz))) * 57.295776f;
     }
     collision_select_layer(0);
-    height = func_1510F8D8((s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0) + arg0->floorOffset;
+    height = collision_get_level_height((s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0) + arg0->floorOffset;
     floor = height;
     if ((arg0->y < floor) && (arg0->velY < 0.0f)) {
         arg0->y = floor;
@@ -191,7 +191,7 @@ typedef struct Game197120SpawnPacket {
 } Game197120SpawnPacket;
 
 void collision_select_layer(s32);
-s32 func_1510F8D8(s32, s32, s32, s32 *);
+s32 collision_get_level_height(s32, s32, s32, s32 *);
 void func_15167AD8(void *, u8, s32);
 
 void func_1516A3F4(Game1944C0MovingEffect *arg0) {
@@ -205,7 +205,7 @@ void func_1516A3F4(Game1944C0MovingEffect *arg0) {
     limit = arg0->y + arg0->unk_2A;
     if (current >= limit) {
         collision_select_layer(0);
-        arg0->unk_14 = func_1510F8D8(arg0->x,
+        arg0->unk_14 = collision_get_level_height(arg0->x,
                                 arg0->y,
                                 arg0->z, 0);
         current = arg0->unk_14;
@@ -254,7 +254,7 @@ void func_1516A538(u8 *arg0) {
     }
 }
 void func_1516F94C(s32, s32);
-s32 func_1510F8D8(s32, s32, s32, s32 *);
+s32 collision_get_level_height(s32, s32, s32, s32 *);
 
 s32 func_1516A648(u8 *arg0) {
     s32 value;
@@ -281,7 +281,7 @@ s32 func_1516A648(u8 *arg0) {
     }
     ((Game19A8B0Motion *)arg0)->velocityY -= 0x12C;
     func_1516F864((Game19A8B0Motion *)arg0);
-    height = (s32)((u32)func_1510F8D8(((Game19A8B0Motion *)arg0)->x, ((Game19A8B0Motion *)arg0)->y,
+    height = (s32)((u32)collision_get_level_height(((Game19A8B0Motion *)arg0)->x, ((Game19A8B0Motion *)arg0)->y,
                            ((Game19A8B0Motion *)arg0)->z, 0) + 0xAU);
     ((Game19A8B0Motion *)arg0)->sizeHigh = height >> 8;
     /* Redundant for u8 storage; omitting it shifts IDO's later scratch registers. */

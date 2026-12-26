@@ -50,7 +50,7 @@ typedef struct Game1028F0Effect {
 
 f32 random_fraction(void);
 #define RAND_RANGE(min, range) ((min) + random_fraction() * (range))
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 
 void func_150D54C8(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;
@@ -80,7 +80,7 @@ void func_150D54C8(Game1028F0Effect *arg0) {
             if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
                 wind = &gVectorZero;
             }
-            func_1514373C(owner->yaw * 0.017453292f, 1.0f, &sinA, &cosA);
+            math_polar_to_xz(owner->yaw * 0.017453292f, 1.0f, &sinA, &cosA);
             px = cosA;
             pz = -sinA;
             particle.texture = 0x28;
@@ -181,7 +181,7 @@ s32 actor_get_fragment_effect_profile_index(void *);
 void func_10010630(u16, void *, s32, s32, s32);
 void func_15145A50(u8 *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 s32 func_15146078(f32 *, Vec3f *, Vec3f *);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151C0360(s32, s32, u8, s32);
@@ -258,14 +258,14 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
         fallback = 1;
         if (info.hit != 0) {
             fallback = 0;
-            if (func_15144E80(&info, &axisA, &axisB, &normal) != 0) {
-                // RULE-EXCEPTION: block, declaring func_15144A74 here closes a -g3 block after the negation, leaving the nop in the delay slot of b at 0x150D5D68; the file-scope prototype scores 265
-                f32 func_15144A74(Vec3f *, Vec3f *);
+            if (triangle_get_normal(&info, &axisA, &axisB, &normal) != 0) {
+                // RULE-EXCEPTION: block, declaring vec3f_dot here closes a -g3 block after the negation, leaving the nop in the delay slot of b at 0x150D5D68; the file-scope prototype scores 265
+                f32 vec3f_dot(Vec3f *, Vec3f *);
 
                 vector_normalize(&axisA, &axisA, &magnitudeA, &inverseA);
                 vector_normalize(&axisB, &axisB, &magnitudeB, &inverseB);
                 vector_normalize(&normal, &normal, &magnitudeN, &inverseN);
-                if (func_15144A74(&normal, &delta) > 0.0f) {
+                if (vec3f_dot(&normal, &delta) > 0.0f) {
                     normal.x = -normal.x;
                     normal.y = -normal.y;
                     normal.z = -normal.z;

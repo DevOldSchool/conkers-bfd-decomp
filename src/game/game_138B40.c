@@ -28,8 +28,8 @@ void view_update_projections(void) {
 
     for (i = 0; i <= gViewLastIndex; i++) {
         guMtxL2F(&sp4C, (s32)&gViews[i].matrices[gFrameBufferIndex]);
-        guMtxL2F(D_800D9C10 + i * 64, (s32)(gViewMatrices[gFrameBufferIndex] + (i << 6)));
-        matrix_multiply(D_800D9C10 + i * 64, &sp4C, gViewProjectionMatrices[i]);
+        guMtxL2F(gViewMatricesFloat + i * 64, (s32)(gViewMatrices[gFrameBufferIndex] + (i << 6)));
+        matrix_multiply(gViewMatricesFloat + i * 64, &sp4C, gViewProjectionMatrices[i]);
         view_update_planes(i);
     }
 }
@@ -116,7 +116,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
         }
     }
     collision_select_layer(0);
-    if (D_800DCD7C == 0) {
+    if (gAmbientLightChanged == 0) {
         gDma2p(gdl++, G_MOVEMEM, &D_800D9BD0[viewport][gFrameBufferIndex], 48, G_MV_LIGHT, G_MVO_L2);
     }
     gdl = (Gfx *)func_1515D914((s32)gdl, viewport, (s32)gCameras[viewport].position.x,
@@ -129,7 +129,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                 gDPPipeSync(gdl++);
                 if (D_800DBE62 != 0) {
                     if (gLevel != LEVEL_W1_DINO_ARENA && gLevel != LEVEL_WMP_VOLCANO_RACE && gLevel != LEVEL_W1_VOLCANO_RACE) {
-                        gdl = func_150A5378(D_800B0E00[0], gdl, D_800D9C10 + viewport * 64, 0, 0, 1 << viewport);
+                        gdl = func_150A5378(D_800B0E00[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 1 << viewport);
                     } else {
                         gSPDisplayList(gdl++, D_800B0E00[0]);
                     }
@@ -151,7 +151,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                     gSPDisplayList(gdl++, D_800B0E00[0]);
                 }
             } else if (D_800BEAAA != 0) {
-                gdl = func_150A50C0(D_800B0E00[0], gdl, D_800D9C10 + viewport * 64, 0, 0, 0);
+                gdl = func_150A50C0(D_800B0E00[0], gdl, gViewMatricesFloat + viewport * 64, 0, 0, 0);
             } else {
                 gSPDisplayList(gdl++, D_800B0E00[0]);
             }

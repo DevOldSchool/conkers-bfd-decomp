@@ -35,7 +35,7 @@ typedef struct Game7F710MotionObject {
 } Game7F710MotionObject;
 
 void actor_play_animation(Game7F710MotionObject *, u16, f32, f32, f32, f32, s32);
-void func_1505A770(Game7F710MotionObject *);
+void actor_apply_gravity(Game7F710MotionObject *);
 
 void func_15052260(Game7F710MotionObject *arg0) {
     Game7F710MotionController *controller;
@@ -60,7 +60,7 @@ void func_15052260(Game7F710MotionObject *arg0) {
         } else {
             actor_play_animation(arg0, 0x38, 1.0f, 6.0f, 0.0f, 0.0f, 0);
         }
-        func_1505A770(arg0);
+        actor_apply_gravity(arg0);
     }
     arg0->gravity = 6.2f;
     if (arg0->y < arg0->threshold) {

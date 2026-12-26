@@ -16,7 +16,7 @@
  */
 
 /* Four settings; game_447B0 and game_A9D90 pass the first and the fourth to each player as values 2 and 5. */
-s8 D_80087260 = 100;
+s8 gStartingLives = 100;
 s8 D_80087264 = 0;
 s8 D_80087268 = 0;
 s8 D_8008726C = 6;

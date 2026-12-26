@@ -12,7 +12,7 @@ typedef struct Game42DD0Range {
 } Game42DD0Range;
 
 extern Game42DD0Range gFontRomRanges[];
-u8 *func_10003C6C(s32, s32, s32, s32, s32);
+u8 *memory_alloc_block(s32, s32, s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
 void memory_free(s32);
 void font_decode_glyph(void *, s32, s32);
@@ -22,7 +22,7 @@ void font_load(s16 bank) {
     u8 *cursor;
     s32 index;
 
-    buffer = func_10003C6C(0x2800, 1, 2, 1, 0);
+    buffer = memory_alloc_block(0x2800, 1, 2, 1, 0);
     rom_read((s32)gFontRomRanges[bank].start, (s32)buffer, (s32)gFontRomRanges[bank].end - (s32)gFontRomRanges[bank].start, 1);
     cursor = buffer;
     index = 0;

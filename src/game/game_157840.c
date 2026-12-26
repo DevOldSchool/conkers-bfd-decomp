@@ -17,7 +17,7 @@
  * fewer, the storage moves; no other count does.
  * Evidence: docs/evidence/data-layout/game_unit_defined_globals.md */
 
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151236D0(u8 *);
@@ -129,7 +129,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
         ownerYaw = arg0->unk_3D4->unk_114;
     } else {
         hasOwner = 0;
-        func_1507C3E0(arg0->actor, &rotX, &rotY, &rotZ);
+        actor_get_size(arg0->actor, &rotX, &rotY, &rotZ);
         ownerYaw = rotX;
     }
     if (!arg0->unk_84 & 0x40) {
@@ -150,7 +150,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
     }
     func_151236D0((u8 *)arg0);
     if (!(arg0->unk_84 & 0x10)) {
-        if (arg0->actor->unk_102 == 0 && D_800C3671 == 0 && arg0->pathActive == 0 &&
+        if (arg0->actor->unk_102 == 0 && gCutsceneIsGeneric == 0 && arg0->pathActive == 0 &&
             arg0->actor->ceilingY < arg0->unk_35C) {
             func_15128774((Camera *)arg0, (Actor *)arg0->actor);
         }
@@ -178,7 +178,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
     if (arg0->actor->unk_137 != 0) {
         arg0->unk_35C = arg0->baseY = arg0->actor->yPosition;
     }
-    if (D_800C3671 != 0 || arg0->blend != 0) {
+    if (gCutsceneIsGeneric != 0 || arg0->blend != 0) {
         arg0->unk_35C = arg0->baseY = arg0->actor->groundY;
         return;
     }
@@ -194,7 +194,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
             arg0->railMagnitudeY < fabsf(arg0->baseY - arg0->actor->groundY)) {
             arg0->baseY = arg0->actor->groundY;
         }
-    } else if (D_800C3671 == 0 && !(arg0->unk_84 & 0x20000000)) {
+    } else if (gCutsceneIsGeneric == 0 && !(arg0->unk_84 & 0x20000000)) {
         if ((arg0->unk_84 & 0x10000000) &&
             arg0->baseY < arg0->actor->groundY) {
             arg0->unk_35C = arg0->baseY = arg0->actor->groundY;
@@ -479,7 +479,7 @@ void func_1512B100(Camera *arg0) {
 
     base = arg0;
     state = base->movementMode;
-    if ((state & ~0x100) && (gPaused == 0) && (D_800C3671 == 0)) {
+    if ((state & ~0x100) && (gPaused == 0) && (gCutsceneIsGeneric == 0)) {
         if (state != 0x40) {
             flags = base->availableModes;
             if ((flags & 8) && !(flags & 0x200) && (base->snapUpdates == 0)) {
@@ -715,7 +715,7 @@ typedef struct Game1512BB10Probe {
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151236D0(u8 *);
-s32 func_15044380(f32, f32, f32, void *, s32, s32);
+s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
 void func_1512BB10(Camera *camera) {
     s32 savedDD3;
@@ -807,7 +807,7 @@ void func_1512BB10(Camera *camera) {
         } else {
             D_800CBDD4 = 0;
         }
-        flags = func_15044380(camera->previousPosition.x, camera->previousPosition.y, camera->previousPosition.z, &probe, 0, 0);
+        flags = actor_collide_with_triangles(camera->previousPosition.x, camera->previousPosition.y, camera->previousPosition.z, &probe, 0, 0);
         D_800CBDD4 = savedDD4;
         D_800CBDD2 = 0;
         D_800CBDD3 = savedDD3;
@@ -920,8 +920,8 @@ typedef struct GameC20CActor {
     u8 pending;
 } GameC20CActor;
 
-void func_15048758(f32 *);
-void func_15049148(void *, f32, void *);
+void math_wrap_degrees_in_place(f32 *);
+void vector_scale(void *, f32, void *);
 void func_150491EC(void *, void *, void *);
 void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 
@@ -947,9 +947,9 @@ void func_1512C20C(GameC20CActor *arg0) {
             arg0->anchor.value[1] = 0.0f;
             func_150491EC(&arg0->anchor, &point, &direction);
             opposite = func_15048FC8(direction.value) - 180.0f;
-            func_15048758(&opposite);
+            math_wrap_degrees_in_place(&opposite);
             func_150491EC(&previous, &point, &unused);
-            func_15049148(&direction, arg0->radius, &direction);
+            vector_scale(&direction, arg0->radius, &direction);
             point.value[0] = direction.value[0] + arg0->anchor.value[0];
             point.value[1] = 0.0f;
             point.value[2] = direction.value[2] + arg0->anchor.value[2];
@@ -957,7 +957,7 @@ void func_1512C20C(GameC20CActor *arg0) {
                              (previous.value[0] - point.value[0]) * (previous.value[0] - point.value[0]));
             vector_subtract(&point, &previous, &direction);
             angle = func_15048FC8(direction.value);
-            func_15048758(&angle);
+            math_wrap_degrees_in_place(&angle);
             arg0->angle = angle;
             delta = math_angle_difference(opposite, angle);
             if (fabsf(delta) < 35.0f) {

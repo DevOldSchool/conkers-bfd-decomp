@@ -571,7 +571,7 @@ s32 func_151C87AC(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     }
     return 0;
 }
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 func_151451F0(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
@@ -600,7 +600,7 @@ s32 func_151C87E0(Actor *actor, BeamEffect *arg1) {
     } else {
         radius = 50.0f;
     }
-    func_1507C3E0(actor, &height, &width, &depth);
+    actor_get_size(actor, &height, &width, &depth);
     sample = height;
     if (sample == 0.0f) {
         return 0;
@@ -783,7 +783,7 @@ s32 func_151C8FCC(s32 arg0, Vec3f *arg1, Vec3f *arg2,
     return result;
 }
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void func_15145974(void *, f32 *, f32 *);
 
 typedef struct SightSpawnCommand {
@@ -807,7 +807,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
     SightSpawnCommands commands;
     s32 i;
 
-    if (func_15144E80(arg2, &vector0, &vector1, &vector2) != 0) {
+    if (triangle_get_normal(arg2, &vector0, &vector1, &vector2) != 0) {
         func_15145974(&vector2, &descriptor.rotation.y, &descriptor.rotation.x);
         descriptor.unk_00 = 1.0f;
         descriptor.unk_04 = 1.0f;
@@ -1876,7 +1876,7 @@ void func_151CBB6C(SightEffect20 *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 
 f32 func_151CC1D4(ScreenEffect *);
 
@@ -1889,7 +1889,7 @@ s32 func_151CBBE0(ScreenEffect *arg0) {
     if (value != state->value_28) {
         state->value_28 = value;
         offset = (value - state->value_18) * state->value_20 * 6.283186f;
-        func_1514373C(state->value_24 + offset,
+        math_polar_to_xz(state->value_24 + offset,
                       55.0f, &arg0->x, &arg0->y);
     }
     return 1;

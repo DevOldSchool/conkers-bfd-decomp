@@ -544,14 +544,14 @@ s32 func_151316DC(SpriteEffect *arg0, s32 arg1) {
     func_15131918(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
-void func_15131958(Vec3f *, f32);
+void vector_damp(Vec3f *, f32);
 
 s32 func_1513170C(SpriteEffect *arg0, s32 arg1) {
-    func_15131958(&arg0->velocity, *(f32 *)(arg0 + 1));
+    vector_damp(&arg0->velocity, *(f32 *)(arg0 + 1));
     return 1;
 }
 void func_1513173C(void *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513175C(void *arg0) {
     effect_free(arg0);
@@ -613,7 +613,7 @@ void func_15131918(Vec3f *arg0, f32 arg1) {
         } while (var_v0 > 0);
     }
 }
-void func_15131958(Vec3f *arg0, f32 arg1) {
+void vector_damp(Vec3f *arg0, f32 arg1) {
     s32 var_v0;
 
     var_v0 = gFrameTicks;
@@ -631,7 +631,7 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2);
 void func_151319A4(SpriteEffect *arg0, s32 arg1) {
     func_151319C4(arg0, arg1, (u8 *)(arg0 + 1));
 }
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
 s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
@@ -647,7 +647,7 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
         position[0] = arg0->position.x;
         position[1] = *(f32 *)(arg1 + 4);
         position[2] = arg0->position.z;
-        if (func_1514672C(position) == 0) {
+        if (vector_is_in_world(position) == 0) {
             return 0;
         }
         if (func_15046C80(position, 0,
@@ -664,11 +664,11 @@ s32 func_151319C4(SpriteEffect *arg0, s32 arg1, void *arg2) {
     }
     return result;
 }
-/* Call context: func_15131958: unique active project prototype */
+/* Call context: vector_damp: unique active project prototype */
 /* Call context: func_151319C4: unique active project prototype */
 
 void func_15131AFC(SpriteEffect *arg0, s32 arg1) {
-    func_15131958(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
+    vector_damp(&arg0->velocity, ((Game15D730FallPayload *)(arg0 + 1))->damping);
     func_151319C4(arg0, arg1, &((Game15D730FallPayload *)(arg0 + 1))->landing);
 }
 /* Call context: func_15131918: unique active project prototype */

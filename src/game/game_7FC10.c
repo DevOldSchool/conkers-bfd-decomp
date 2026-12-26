@@ -17,7 +17,7 @@ void func_15052760(Actor *arg0, s16 arg1) {
     s32 moveTurnStep;
 
     arg1 = (arg1 & 0xFFFF) - arg0->moveAngle;
-    var_v0 = (arg1 * 0x64) / (s16) D_800CC264;
+    var_v0 = (arg1 * 0x64) / (s16) gActorTimeStepPercent;
     temp_v1 = arg0->id;
     if (((temp_v1 == 0x29) || (temp_v1 != 8)) && !(arg0->unk22C & 8)) {
         var_fv0 = 0.08f;
@@ -57,7 +57,7 @@ void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15059140(u8 *);
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 void func_150D7790(u8 *, s32);
 
 void func_150528C8(Actor *actor) {
@@ -93,7 +93,7 @@ void func_150528C8(Actor *actor) {
     if (actor->id == 0x4F || actor->id == 0x83) {
         if (actor->unk251 == 1) {
             flag = 0;
-            actor->pitch = (u32)func_1505A630(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
+            actor->pitch = (u32)math_heading(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
         } else {
             mode = 1;
             if (gActors[actor->owner - 1].playerIndex == 0xFF) {

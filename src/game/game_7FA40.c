@@ -8,7 +8,7 @@
  */
 
 void func_1502178C(void *, s32, s32);
-s32 func_150229E4(void *);
+s32 cutscene_controls_actor(void *);
 void func_1504BB88(Actor *);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
@@ -29,7 +29,7 @@ void func_15052590(Actor *owner) {
         func_150AFC68(gDebugActorIndex, 3, 0x3FC, 6, 0xFF, 0);
         func_150AFC68(gDebugActorIndex, 2, 0x3FC, 6, 0xFF, 0);
     }
-    if ((gCutsceneState[0] != 1) || ((D_800C3654[0] != 0) && (func_150229E4(owner) == 0))) {
+    if ((gCutsceneState[0] != 1) || ((D_800C3654[0] != 0) && (cutscene_controls_actor(owner) == 0))) {
         func_15053750(owner);
         func_1504BB88(owner);
         owner->counter2 = 0xA;

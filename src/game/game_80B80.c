@@ -65,7 +65,7 @@ s32 func_1508855C(s32);
 void func_15087350(s32, s32, f32);
 void *func_150883B0(s32, s32, f32 *, s32 *);
 s32 func_15104634(f32, f32, f32, f32 *);
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 s32 func_15059B54(void *, u16);
 void func_15059C84(void *);
 s32 func_100107F8(void *);
@@ -73,7 +73,7 @@ s32 guRandom(void);
 s32 func_10010154(s32, void *, s32, s32, s32);
 f32 math_atan2(f32, f32);
 s8 func_1505DDA8(void *, s32, u16, f32);
-void func_1505A770(void *);
+void actor_apply_gravity(void *);
 void func_15058898(void *, f32);
 void func_1505B5F8(void *, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
@@ -85,7 +85,7 @@ void func_15174690(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1505C7D8(void *, s32);
 void *actor_find_by_id(u8);
 void func_1505A3A8(f32, void *, f32, f32, u8);
-void func_1505D6F0(void *, s32);
+void actor_collide_with_actors(void *, s32);
 void func_1506E6FC(void);
 void func_150D7120(void *, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
@@ -189,8 +189,8 @@ void func_150538CC(Actor *actor) {
                 dx = D_800D239C - actor->x_position;
                 dy = D_800D23A0 + 100.0f - actor->y_position;
                 dz = D_800D23A4 - actor->z_position;
-                D_800872A0[index].trackSide += (blend - D_800872A0[index].trackSide) * 0.125f;
-                D_800872A0[index].group = tracking;
+                gRaceEntries[index].trackSide += (blend - gRaceEntries[index].trackSide) * 0.125f;
+                gRaceEntries[index].group = tracking;
             } else {
                 actor->unk221 = other - gActors;
             }
@@ -204,7 +204,7 @@ void func_150538CC(Actor *actor) {
                 dy *= dist;
                 dz *= dist;
 
-                actor->moveAngle = func_1505A630(-dx, dz, 0);
+                actor->moveAngle = math_heading(-dx, dz, 0);
             }
             actor->x_position += dx;
             actor->y_position += dy;
@@ -239,7 +239,7 @@ void func_150538CC(Actor *actor) {
         if (actor->unk102 != 0) {
             actor->homingHalfAngle = 40;
         }
-        actor->targetAngle = func_1505A630(gActors[actor->homingTarget].x_position - actor->x_position,
+        actor->targetAngle = math_heading(gActors[actor->homingTarget].x_position - actor->x_position,
                               actor->z_position - gActors[actor->homingTarget].z_position, 0);
         if (((((actor->targetAngle - actor->moveAngle) >> 8) + actor->homingHalfAngle) & 0xFF) < actor->homingHalfAngle * 2) {
 
@@ -310,7 +310,7 @@ void func_150538CC(Actor *actor) {
     }
     actor->stunned = 1;
     if (actor->unk103 != 0) {
-        func_1505A770(actor);
+        actor_apply_gravity(actor);
     }
     D_800CC254 = actor->x_position;
     D_800CC258 = actor->y_position;
@@ -377,13 +377,13 @@ void func_150538CC(Actor *actor) {
                             actor->counter5 = 6;
 
                         }
-                        actor->moveAngle = func_1505A630(target->x_position - actor->x_position, actor->z_position - target->z_position, 0);
+                        actor->moveAngle = math_heading(target->x_position - actor->x_position, actor->z_position - target->z_position, 0);
                         actor->y_velocity *= 0.4f;
                     }
                 } else {
                     slot = actor->lastHitActor & 0x7F;
                     if (slot < 25) {
-                        actor->moveAngle = func_1505A630(actor->old_x_position - gActors[slot].x_position,
+                        actor->moveAngle = math_heading(actor->old_x_position - gActors[slot].x_position,
                                                      gActors[slot].z_position - actor->old_z_position, 0);
                     }
                     actor->y_velocity = 35.0f;
@@ -393,18 +393,18 @@ void func_150538CC(Actor *actor) {
         }
         if (mode == 0xF) {
             func_1505A3A8(0.0f, actor, 1.0f, 1.0f, 0);
-            func_1505D6F0(actor, gDebugActorIndex);
-            if (D_800CC268 >> 1 != 0) {
+            actor_collide_with_actors(actor, gDebugActorIndex);
+            if (gActorTouchMask >> 1 != 0) {
                 Actor *leader;
 
                 leader = actor_find_by_id(6);
                 bit = 1 << (leader - gActors);
-                if (D_800CC268 & bit) {
+                if (gActorTouchMask & bit) {
 
                     gActorEventParameter = 0xFF0100A7;
                     func_1506E6FC();
                     if (leader != NULL) {
-                        actor->moveAngle = func_1505A630(actor->x_position - leader->x_position, leader->z_position - actor->z_position, 0);
+                        actor->moveAngle = math_heading(actor->x_position - leader->x_position, leader->z_position - actor->z_position, 0);
                     }
                     actor->y_velocity = 38.0f;
                     actor->gravity = 5.0f;
@@ -639,7 +639,7 @@ void func_15054A94(Actor *actor) {
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 void func_1508B20C(f32, f32, f32, f32);
 s32 func_10010154(s32, void *, s32, s32, s32);
 
@@ -653,7 +653,7 @@ void func_15054F74(Actor *arg0) {
                 func_15052F9C(arg0, 50.0f, 0, 4, 0, 12, 0, 8, 0, 0);
                 return;
             }
-            if ((D_800CC268 & 1) && (arg0->taskAttributes & 0x400)) {
+            if ((gActorTouchMask & 1) && (arg0->taskAttributes & 0x400)) {
                 arg0->owner = 0;
                 func_1505327C((u8 *)arg0, 39.0f, 3.0f, 0x12, 0);
             }
@@ -672,7 +672,7 @@ void func_15054F74(Actor *arg0) {
         low = (s16)arg0->z_position + offsetZ;
         arg0->unk2EC = (high << 16) | (u16)low;
         if (arg0->animationId.uh != 15) {
-            target = func_1505A630(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
+            target = math_heading(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
         } else {
             target = arg0->facingAngle - 0x800;
         }
@@ -712,7 +712,7 @@ void func_1503192C(void *, s32, s32, s32);
 f32 math_atan2(f32, f32);
 void func_15058898(void *, f32);
 void func_15059C84(void *);
-void func_1505A770(void *);
+void actor_apply_gravity(void *);
 void func_1505B5F8(void *, f32);
 s32 func_1505C7D8(void *, s32);
 void func_1506E5FC(void);
@@ -783,7 +783,7 @@ void func_1505528C(Actor *actor) {
     }
     func_15059C84(actor);
     actor->stunned = 1;
-    func_1505A770(actor);
+    actor_apply_gravity(actor);
     x = actor->x_position;
     y = actor->y_position;
     z = actor->z_position;
@@ -928,7 +928,7 @@ void func_15055BF8(Actor *arg0) {
 void actor_fade(Actor *, u8, u8, u8, u8);
 s32 func_1506E46C(void *, s32 *, s32);
 void actor_play_sound();
-void func_1507CD64(u8 *, s32);
+void player_die(u8 *, s32);
 
 void func_15055C88(Actor *arg0) {
     s32 sp2C;
@@ -946,7 +946,7 @@ void func_15055C88(Actor *arg0) {
     arg0->gravity = 0.0f;
     arg0->y_velocity = 0.0f;
     arg0->xz_velocity = 0.0f;
-    func_1507CD64((u8 *)arg0, 9);
+    player_die((u8 *)arg0, 9);
 }
 void func_1506D538(void);
 

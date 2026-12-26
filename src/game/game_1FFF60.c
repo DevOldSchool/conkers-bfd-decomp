@@ -127,7 +127,7 @@ void func_151D2DCC(ListedParticleEffect *arg0) {
     if ((s32)obj->effect != 0) {
         effect_destroy((void *)(s32)obj->effect);
     }
-    func_15169804(obj);
+    effect_free_later(obj);
 }
 
 void func_151D2E14(ListedParticleEffect *arg0) {
@@ -135,7 +135,7 @@ void func_151D2E14(ListedParticleEffect *arg0) {
 
     func_151D2DAC(obj);
     if ((s32)obj->effect != 0) {
-        func_1516979C((void *)(s32)obj->effect);
+        effect_free_now((void *)(s32)obj->effect);
     }
     effect_free(obj);
 }
@@ -253,7 +253,7 @@ void func_151D3130(ParticleListEffect *arg0);
 
 void func_151D31F4(void *arg0) {
     func_151D3130(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_151D3220(void *arg0) {
     func_151D3130(arg0);

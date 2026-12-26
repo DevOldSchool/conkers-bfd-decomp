@@ -175,7 +175,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
     } else {
         skip = 1;
     }
-    if (D_800BE9B4 != 0) {
+    if (gLevelStartKind != 0) {
         spE4 = arg0->target;
         arg0->pos = spE4;
     }

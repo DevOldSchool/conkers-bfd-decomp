@@ -153,7 +153,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         target[1] = pos[1] + D_800DE010[1] * D_800DE03C;
         target[2] = pos[2] + D_800DE010[2] * D_800DE03C;
     }
-    if (*(s32 *)D_800DBFF4 != 0 || D_800DE038 >= 2) {
+    if (*(s32 *)gCameraSnapFrames != 0 || D_800DE038 >= 2) {
         D_800DDFB0[arg1][0] = target[0];
         D_800DDFB0[arg1][1] = target[1];
         D_800DDFB0[arg1][2] = target[2];
@@ -701,7 +701,7 @@ s32 shadow_collect_level_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 a
                 }
             }
         }
-        D_800D3690 = (s32)D_800DBE3C;
+        D_800D3690 = (s32)gCollisionTriangles;
         D_800D3694 = &bits[maximum >> 5] + 1;
         D_800DF0E8 = arg0 - arg2;
         D_800DF0EC = arg0 + arg2;
@@ -1000,7 +1000,7 @@ s32 shadow_collect_placed_object_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg
     }
     if (count != 0) {
         placed_object_build_vertices(count, D_800D37E0, 0);
-        D_800D3690 = (s32)D_800DBE3C;
+        D_800D3690 = (s32)gCollisionTriangles;
         D_800DF0E4 = count;
         arg6 += (func_150A5E44(D_800D37E0, arg3, arg4, arg5) - arg3) / 20;
     }

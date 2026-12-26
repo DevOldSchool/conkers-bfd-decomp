@@ -111,9 +111,9 @@ void func_150AF328(TimedEffect *arg0) {
 }
 
 /* Call context: func_15131828: unique active project prototype */
-/* Call context: func_15131958: unique active project prototype */
+/* Call context: vector_damp: unique active project prototype */
 void func_15131828(s32, s32, s32, s32);
-void func_15131958(void *, f32, s32);
+void vector_damp(void *, f32, s32);
 
 s32 func_150AF6E4(s32 arg0, s32 arg1) {
     SpriteSway *sp20;
@@ -122,7 +122,7 @@ s32 func_150AF6E4(s32 arg0, s32 arg1) {
     temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
     sp20 = temp_a2;
     func_15131828(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
-    func_15131958(&((SpriteEffect *)arg0)->velocity, temp_a2->damping, (s32)temp_a2);
+    vector_damp(&((SpriteEffect *)arg0)->velocity, temp_a2->damping, (s32)temp_a2);
     return 1;
 }
 struct ColourFramebufferEffect;

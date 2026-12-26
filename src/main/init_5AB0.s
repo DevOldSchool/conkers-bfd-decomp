@@ -108,7 +108,7 @@
 
 /* func_80005B04's frame. */
 .equ B04_FRAME,             0x20
-.equ B04_ARG5,              0x10            /* fifth argument of func_80003C6C */
+.equ B04_ARG5,              0x10            /* fifth argument of memory_alloc_block */
 .equ B04_SAVED_S0,          0x14
 .equ B04_SAVED_RA,          0x18
 
@@ -154,8 +154,8 @@ func_80005AB0:
  *   Inputs:   $a0 = number of pool pages wanted.
  *   Outputs:  D_8003BE70/74/78/7C/80/82 set; CP0 Context written with 0
  *             (its base field), Wired = 2.
- *   Calls:    func_80003C6C(bytes, 0xFF, 4, 1, 2) for the pool,
- *             func_80003C40(bytes, 0xFF, 0, 0) for the bitmap.
+ *   Calls:    memory_alloc_block(bytes, 0xFF, 4, 1, 2) for the pool,
+ *             memory_alloc(bytes, 0xFF, 0, 0) for the bitmap.
  *   Clobbers: $at, $v0, $v1, $a0-$a3, $t0, $t1 and whatever the callees do.
  * If the pool cannot be had, it tries again with the page count that
  * D_8003BE78 held on entry.
@@ -187,7 +187,7 @@ func_80005B3C:
     addiu      $a2, $zero, 0x4
     addiu      $a3, $zero, 0x1
     addiu      $t0, $zero, 0x2
-    jal        func_80003C6C
+    jal        memory_alloc_block
      sw         $t0, B04_ARG5($sp)
     bnez       $v0, .Lb04_pool_ok
      nop
@@ -205,7 +205,7 @@ func_80005B3C:
     sra        $a0, $a0, 3                          /* Bitmap bytes = (pages + 7) / 8. */
     addiu      $a1, $zero, 0xFF
     addiu      $a2, $zero, 0x0
-    jal        func_80003C40
+    jal        memory_alloc
      addiu      $a3, $zero, 0x0
     lui        $at, %hi(D_8003BE70)
     sw         $v0, %lo(D_8003BE70)($at)            /* First bitmap byte. */

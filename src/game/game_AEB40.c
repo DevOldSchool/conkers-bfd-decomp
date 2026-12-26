@@ -498,7 +498,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     if (flags & 8) {
         allowed = 1;
         for (i = 0; i <= gViewLastIndex; i++) {
-            if (view_test_box(&gViews[i], D_800D9C10 + i * 0x40, gSpawnRecords[arg0].x,
+            if (view_test_box(&gViews[i], gViewMatricesFloat + i * 0x40, gSpawnRecords[arg0].x,
                               gSpawnRecords[arg0].y + 150, gSpawnRecords[arg0].z, 150.0f, 150.0f,
                               20000.0f) != 0) {
                 allowed = 0;
@@ -649,7 +649,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
         actor_fade(actor, 4, 0, 0, 0);
     }
     actor->scriptKey = spawnRecord->scriptKey;
-    if ((arg1 < gPlayerCountWithBots) && (D_8008FE44[arg1] == -2)) {
+    if ((arg1 < gPlayerCountWithBots) && (gMenuSlotPlayers[arg1] == -2)) {
         actor->extension->computerControlled = 1;
         actor->scriptKey = 1;
     }
@@ -658,7 +658,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
 
         if (actor->playerIndex != 0xFF) {
             actor->team = func_151E5F64(actor->playerIndex);
-            actor->extension->grenade_count = D_800D2130;
+            actor->extension->grenade_count = gStartingGrenades;
             ((GameAEB40NestedState *)actor->extension)->unk_1AF = 0x40;
             ((GameAEB40NestedState *)actor->extension)->unk_1B0 = -1;
         }
@@ -770,7 +770,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
     func_15084C30(actor);
     return index + 1;
 }
-void *func_1515D480(s32);                              /* extern */
+void *light_alloc_array(s32);                              /* extern */
 
 void func_150832AC(Actor *arg0) {
     SpawnRecord *obj;
@@ -787,12 +787,12 @@ void func_150832AC(Actor *arg0) {
             mode = maxLights;
         }
         for (i = 0; i <= gViewLastIndex; i++) {
-            arg0->viewLights[i] = func_1515D480(mode);
+            arg0->viewLights[i] = light_alloc_array(mode);
         }
         if (arg0->viewLights[i - 1] != NULL) {
             arg0->lightCounts[0] = mode;
         }
-        arg0->ambientLight = func_1515D440();
+        arg0->ambientLight = light_alloc_ambient();
     }
 }
 typedef struct GameAEB40CommandState {
@@ -1114,25 +1114,25 @@ s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
         mode = 1;
     }
     for (index = 0; index <= gViewLastIndex; index++) {
-        actor->viewLights[index] = func_1515D480(1);
+        actor->viewLights[index] = light_alloc_array(1);
     }
     if (actor->viewLights[index - 1] != 0) {
         actor->lightCounts[0] = 1;
     }
-    actor->ambientLight = func_1515D440();
+    actor->ambientLight = light_alloc_ambient();
     if (gCutsceneState[0] == 1) {
         restore = 1;
     } else {
         restore = 0;
     }
     if (restore != 0) {
-        D_800C3638 = 0;
+        gCutsceneActorsOnly = 0;
     }
     actor_apply_character_defaults(actor, modelIndex, 0);
     actor_assign_model(actor - gActors, modelIndex, 1);
     func_150838EC(actor, arg7, mode, animationSpeed);
     if (restore != 0) {
-        D_800C3638 = 1;
+        gCutsceneActorsOnly = 1;
     }
     return (s32)actor;
 }

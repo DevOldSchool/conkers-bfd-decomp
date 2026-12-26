@@ -169,8 +169,8 @@ u8 func_15085420(Actor *arg0) {
     return ((GameB21B0Inner *)arg0->extension)->field_11B;
 }
 f32 func_1506AD30(void *, f32, u8);
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-void func_1505D6F0(u8 *, s32);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
+void actor_collide_with_actors(u8 *, s32);
 void func_15005818(void *, void *, Vec3f *);
 void func_15169040(s32, u8);
 
@@ -213,7 +213,7 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     actor->heightAboveGround = 0.0f;
     actor->groundY = actor->y_position;
     if (actor->extension != NULL) {
-        func_1507C3E0(actor, &((GameB21B0Inner *)actor->extension)->unk_114, &((GameB21B0Inner *)actor->extension)->unk_116, &((GameB21B0Inner *)actor->extension)->unk_118);
+        actor_get_size(actor, &((GameB21B0Inner *)actor->extension)->unk_114, &((GameB21B0Inner *)actor->extension)->unk_116, &((GameB21B0Inner *)actor->extension)->unk_118);
     }
     actor->fallStartY = actor->y_position;
     actor->unk2F8 &= ~0x10;
@@ -225,7 +225,7 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     if (actor->playerIndex != 0xFF) {
         ((GameB21B0Inner *)actor->extension)->unk_23 = group;
         if (gMultiplayer != 0 && D_800D18A8 != 0) {
-            func_1505D6F0((u8 *)actor, actor - gActors);
+            actor_collide_with_actors((u8 *)actor, actor - gActors);
         }
         if (actor->extension->currentAction == 0 && actor->extension->grenadeThrowStage != 4 && actor->extension->grenadeThrowStage != 7) {
             actor->counter5 = 0;

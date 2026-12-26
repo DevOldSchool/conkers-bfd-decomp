@@ -37,7 +37,7 @@ typedef struct Game174BF0Actor {
     u8 fieldF1;
 } Game174BF0Actor;
 u16 sound_start_at_position(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_1510F8D8(s32, s32, s32, s32 *);
+s32 collision_get_level_height(s32, s32, s32, s32 *);
 
 void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, s32 arg8) {
     f32 height;
@@ -91,10 +91,10 @@ void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
             actor->surfaceFlags = 0;
             if (arg8 & 1) {
                 actor->flags |= 0x80;
-                actor->baseHeight = (f32)func_1510F8D8(x, arg3, z, (s32 *)&surface);
+                actor->baseHeight = (f32)collision_get_level_height(x, arg3, z, (s32 *)&surface);
                 if (surface != NULL) {
-                    range = surface - D_800DBE3C;
-                    flags = ((u32 *)D_800DBE5C)[range];
+                    range = surface - gCollisionTriangles;
+                    flags = ((u32 *)gCollisionSurfaceFlags)[range];
                 } else {
                     flags = 0;
                 }
@@ -154,7 +154,7 @@ void func_15174FA4(s32 arg0, s32 group, s32 arg2, s32 arg3,
             actor->modelIndex = 7;
             count = collision_find_level_surfaces(x, z);
             if (count == 0) {
-                func_1516979C(actor);
+                effect_free_now(actor);
             } else {
                 minimum = gSurfaceCandidates[0].height;
                 for (i = 1; i < count; i++) {
@@ -229,7 +229,7 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
             z = (z < 0) ? z - minRange : z + minRange;
             z += homeZ;
             if (phase == 0 || (arg17 & 1)) {
-                actor->baseHeight = (f32)func_1510F8D8(x, homeY, z, (s32 *)&surface);
+                actor->baseHeight = (f32)collision_get_level_height(x, homeY, z, (s32 *)&surface);
             }
             if (phase == 0) {
                 y = (s32)actor->baseHeight;
@@ -290,8 +290,8 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
             if (arg17 & 1) {
                 actor->flags |= 0x80;
                 if (surface != NULL) {
-                    range = surface - D_800DBE3C;
-                    flags = ((u32 *)D_800DBE5C)[range];
+                    range = surface - gCollisionTriangles;
+                    flags = ((u32 *)gCollisionSurfaceFlags)[range];
                 } else {
                     flags = 0;
                 }
@@ -463,10 +463,10 @@ void func_15175958(Game174BF0Actor *actor) {
         }
     }
     if (actor->flags & 0x80) {
-        actor->baseHeight = func_1510F8D8(actor->x, actor->y, actor->z, (s32 *)&surface);
+        actor->baseHeight = collision_get_level_height(actor->x, actor->y, actor->z, (s32 *)&surface);
         if (surface != NULL) {
-            range = surface - D_800DBE3C;
-            flags = ((u32 *)D_800DBE5C)[range];
+            range = surface - gCollisionTriangles;
+            flags = ((u32 *)gCollisionSurfaceFlags)[range];
         } else {
             flags = 0;
         }
@@ -586,7 +586,7 @@ void func_15175958(Game174BF0Actor *actor) {
         D_800DDF60[actor->group] = (random_u32() & 0x3F) + 0x1E;
     }
     if ((actor->flags & 2) &&
-        func_1510AEE0((f32 *)D_800D9C10, actor->x, actor->y, actor->z, gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, NULL, NULL) != 0 &&
+        func_1510AEE0((f32 *)gViewMatricesFloat, actor->x, actor->y, actor->z, gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, NULL, NULL) != 0 &&
         (gPlayerState.unk_00 != 1 ||
          func_1510AEE0((f32 *)D_800D9C50, actor->x, actor->y, actor->z, gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, NULL, NULL) != 0)) {
         effect_destroy(actor);
@@ -834,7 +834,7 @@ void *func_151770C8(u32 *gdl, Game174BF0Actor *arg1, s16 arg2) {
     Game1770C8Packet packet;
     s32 culled;
 
-    culled = func_1510AEE0((f32 *)(D_800D9C10 + (arg2 << 6)),
+    culled = func_1510AEE0((f32 *)(gViewMatricesFloat + (arg2 << 6)),
                       arg1->x, arg1->y, arg1->z,
                       gNearPlane, 4000.0f, gViewScaleX, gViewScaleY, 0, 0);
     if (culled == 0) {

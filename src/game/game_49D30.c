@@ -166,17 +166,17 @@ void func_1501CE54(s32 arg0) {
     if (gCutsceneTrackCount[arg0] == 0) {
         return;
     }
-    codes = D_800C35D8[arg0];
+    codes = gCutsceneEventCounts[arg0];
     if (codes[0] >= 4) {
-        if (((Func1501CE54Entry *(*)[30])D_800C3688)[arg0][0]->unk12 != -0x270F) {
-            gCutsceneLength[arg0] = ((Func1501CE54Entry *(*)[30])D_800C3688)[arg0][0]->unk12;
+        if (((Func1501CE54Entry *(*)[30])gCutsceneEvents)[arg0][0]->unk12 != -0x270F) {
+            gCutsceneLength[arg0] = ((Func1501CE54Entry *(*)[30])gCutsceneEvents)[arg0][0]->unk12;
             return;
         }
     }
     found = 0;
     for (i = 0; i < gCutsceneTrackCount[arg0]; i++) {
-        if (((u16 *)D_800C35C8[arg0])[i] != 0 && codes[i] != 0) {
-            s16 score = ((Func1501CE54Entry *(*)[30])D_800C3688)[arg0][i]->unkA;
+        if (((u16 *)gCutscenePathPointCounts[arg0])[i] != 0 && codes[i] != 0) {
+            s16 score = ((Func1501CE54Entry *(*)[30])gCutsceneEvents)[arg0][i]->unkA;
             if (gCutsceneLength[arg0] < score) {
                 gCutsceneLength[arg0] = score;
                 found = 1;
@@ -187,7 +187,7 @@ void func_1501CE54(s32 arg0) {
         return;
     }
     for (i = 0; i < gCutsceneTrackCount[arg0]; i++) {
-        if (((u16 *)D_800C35C8[arg0])[i] != 0 && ((u16 **)&D_800C35D0)[arg0][i] != 0) {
+        if (((u16 *)gCutscenePathPointCounts[arg0])[i] != 0 && ((u16 **)&D_800C35D0)[arg0][i] != 0) {
             value = ((Func1501CE54Pair *(*)[30])D_800C3778)[arg0][i][((u16 **)&D_800C35D0)[arg0][i] - 1].unk6;
             if (gCutsceneLength[arg0] < value) {
                 gCutsceneLength[arg0] = value;
@@ -204,7 +204,7 @@ s32 func_1501CFF8(s32 arg0) {
     sum = 0;
     i = 0;
     if (gCutsceneTrackCount[arg0] > 0) {
-        entry = D_800C35D8[arg0];
+        entry = gCutsceneEventCounts[arg0];
         do {
             sum += *entry;
             i++;
@@ -237,7 +237,7 @@ void func_1501D044(s32 arg0) {
     D_800C365C[arg0] = 0;
     D_800C365E[arg0] = 0;
     D_800C3660[arg0] = 0;
-    D_800C3638 = 0;
+    gCutsceneActorsOnly = 0;
     D_800C3662 = 0;
     D_800C3C8C = 0;
     D_800C3C8D = 0;
@@ -353,10 +353,10 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
     }
     keys = (Game49D30LoadEntry *)gCutsceneResources[owner];
     counts = (u16 *)keys[0].value;
-    D_800C35C8[owner] = memory_alloc(counts[0] * 2, 1, 0, 0);
+    gCutscenePathPointCounts[owner] = memory_alloc(counts[0] * 2, 1, 0, 0);
     k = 1;
     for (i = 0; i < counts[0]; i++, k++) {
-        ((u16 *)D_800C35C8[owner])[i] = keys[k].packed >> 3;
+        ((u16 *)gCutscenePathPointCounts[owner])[i] = keys[k].packed >> 3;
     }
     size = counts[1];
     if (size < counts[0]) {
@@ -368,13 +368,13 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
     if (size < counts[0]) {
         size = counts[0];
     }
-    D_800C35D8[owner] = memory_alloc(size * 2, 1, 0, 0);
-    bzero(D_800C35D8[owner], size * 2);
+    gCutsceneEventCounts[owner] = memory_alloc(size * 2, 1, 0, 0);
+    bzero(gCutsceneEventCounts[owner], size * 2);
     D_800C35E0[owner] = memory_alloc(counts[3] * 4, 1, 0, 0);
     gCutsceneCurves[owner] = memory_alloc(counts[0] * sizeof(Game49D30Curve), 1, 0, 0);
     for (i = 0; i < counts[0]; i++) {
-        if (((u16 *)D_800C35C8[owner])[i] != 0) {
-            ((Game49D30Curve *)gCutsceneCurves[owner])[i].unk_4 = memory_alloc(((u16 *)D_800C35C8[owner])[i] * 4, 1, 0, 0);
+        if (((u16 *)gCutscenePathPointCounts[owner])[i] != 0) {
+            ((Game49D30Curve *)gCutsceneCurves[owner])[i].unk_4 = memory_alloc(((u16 *)gCutscenePathPointCounts[owner])[i] * 4, 1, 0, 0);
             ((Game49D30Curve *)gCutsceneCurves[owner])[i].unk_38 = memory_alloc(0x194, 1, 0, 0);
         }
     }
@@ -383,15 +383,15 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
         D_800C3960[owner][i] = memory_alloc(0x10, 1, 0, 0);
     }
     for (i = 0; i < counts[0]; i++) {
-        D_800C35D8[owner][i] = 0;
+        gCutsceneEventCounts[owner][i] = 0;
         ((u16 **)&D_800C35D0)[owner][i] = 0;
-        ((u16 *)D_800C35C8[owner])[i] = 0;
+        ((u16 *)gCutscenePathPointCounts[owner])[i] = 0;
     }
     gCutsceneTrackCount[owner] = counts[0];
     k = 1;
     for (i = 0; i < counts[0]; i++) {
-        ((u16 *)D_800C35C8[owner])[i] = keys[k].packed >> 3;
-        D_800C3868[owner][i] = (GameSpatialPoint *)keys[k].value;
+        ((u16 *)gCutscenePathPointCounts[owner])[i] = keys[k].packed >> 3;
+        gCutscenePaths[owner][i] = (GameSpatialPoint *)keys[k].value;
         k++;
     }
     gCutsceneTrackChannels[owner] = (GameTrackChannel *)keys[k].value;
@@ -402,8 +402,8 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
         k++;
     }
     for (i = 0; i < counts[2]; i++) {
-        D_800C35D8[owner][i] = keys[k].packed >> 3;
-        ((s32 (*)[30])D_800C3688)[owner][i] = keys[k].value;
+        gCutsceneEventCounts[owner][i] = keys[k].packed >> 3;
+        ((s32 (*)[30])gCutsceneEvents)[owner][i] = keys[k].value;
         k++;
     }
     for (i = 0; i < counts[3]; i++) {
@@ -424,7 +424,7 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
     }
     func_150238D0();
     gCutsceneState[owner] = 1;
-    D_800C3638 = 1;
+    gCutsceneActorsOnly = 1;
     func_15022234(owner);
     func_15022248(owner);
     if (gCutsceneTrackCount[owner] == 0) {
@@ -436,7 +436,7 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
     func_15022754(owner);
     func_15022528(owner);
     func_15020EC4(owner);
-    D_800DBFF4[0] = 4;
+    gCameraSnapFrames[0] = 4;
     func_1501DAAC(owner);
 }
 typedef struct Game49D30ColorEvent {
@@ -445,7 +445,7 @@ typedef struct Game49D30ColorEvent {
     s16 mode;
 } Game49D30ColorEvent;
 
-s32 func_15023BB0(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
+s32 cutscene_find_event(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 
 void func_1501DAAC(s32 arg0) {
     s32 i;
@@ -461,35 +461,35 @@ void func_1501DAAC(s32 arg0) {
     D_800C3C8E = 0;
     best = -1;
     for (i = 0; i < gCutsceneTrackCount[arg0]; i++) {
-        obj = ((s32 *)(D_800C3688 + arg0 * 0x78))[i];
+        obj = ((s32 *)(gCutsceneEvents + arg0 * 0x78))[i];
         if (obj != 0) {
             event = NULL;
-            func_15023BB0(obj + 0x18, 5, i, (void **)&event, 1, 0x1E, 0, 0, 0, 0, arg0);
+            cutscene_find_event(obj + 0x18, 5, i, (void **)&event, 1, 0x1E, 0, 0, 0, 0, arg0);
             if (event != NULL) {
                 D_800C3C99 = 1;
             }
             event = NULL;
-            func_15023BB0(obj + 0x18, 5, i, (void **)&event, 1, 0xE, 0, 0, 0, 0, arg0);
+            cutscene_find_event(obj + 0x18, 5, i, (void **)&event, 1, 0xE, 0, 0, 0, 0, arg0);
             if (event != NULL) {
                 gCutsceneUnskippable = 1;
             }
             event = NULL;
-            func_15023BB0(obj + 0x18, 5, i, (void **)&event, 1, 0x68, 0, 0, 0, 0, arg0);
+            cutscene_find_event(obj + 0x18, 5, i, (void **)&event, 1, 0x68, 0, 0, 0, 0, arg0);
             if (event != NULL) {
                 D_800C35AA = 1;
             }
             event = NULL;
-            func_15023BB0(obj + 0x18, 5, i, (void **)&event, 1, 0x44, 0, 0, 0, 0, arg0);
+            cutscene_find_event(obj + 0x18, 5, i, (void **)&event, 1, 0x44, 0, 0, 0, 0, arg0);
             if (event != NULL) {
                 D_800C35A9 = 1;
             }
             event = NULL;
-            result = func_15023BB0(obj + 0x18, 5, i, (void **)&event, 1, 0x77, 0, 0, 0, 0, arg0);
+            result = cutscene_find_event(obj + 0x18, 5, i, (void **)&event, 1, 0x77, 0, 0, 0, 0, arg0);
             if (event != NULL) {
                 D_800C3C8E = result;
             }
             event = NULL;
-            result = func_15023BB0(obj + 0x18, 5, i, (void **)&event, 1, 1, 1, 0, 0, 0, arg0);
+            result = cutscene_find_event(obj + 0x18, 5, i, (void **)&event, 1, 1, 1, 0, 0, 0, arg0);
             if ((event != NULL) && ((best == -1) || (result < best))) {
                 best = result;
                 if (event->mode == 1) {
@@ -506,7 +506,7 @@ void func_150242F8(s32, s32);
 void func_1501EC38(s32);
 void func_15020EC4(s32);
 void cutscene_end(s32, s32);
-s32 func_150229E4(Actor *);
+s32 cutscene_controls_actor(Actor *);
 void func_1502178C(void *, s32, s32);
 
 void func_1501DE18(s32 owner) {
@@ -522,7 +522,7 @@ void func_1501DE18(s32 owner) {
             continue;
         }
         gDebugActorIndex = i;
-        if (func_150229E4(&gActors[i]) != 0) {
+        if (cutscene_controls_actor(&gActors[i]) != 0) {
             func_1502178C(&gActors[i], owner, -1);
         }
     }
@@ -569,7 +569,7 @@ void cutscene_skip(s32 owner) {
     } while (var_v0 != end_v1);
     D_800C3663 = 0;
     func_1000E17C();
-    D_800DBFF4[0] = 4;
+    gCameraSnapFrames[0] = 4;
     D_800C3672 = 1;
 }
 s32 cutscene_is_watched(s32, s32);
@@ -695,7 +695,7 @@ void cutscene_free(s32 arg0) {
         index = 0;
         if ((s32)*count > 0) {
             do {
-                if (((u16 *)D_800C35C8[arg0])[index] != 0) {
+                if (((u16 *)gCutscenePathPointCounts[arg0])[index] != 0) {
                     memory_free(*(s32 *)((u8 *)gCutsceneCurves[arg0] + (index << 6) + 4));
                     memory_free(*(s32 *)((u8 *)gCutsceneCurves[arg0] + (index << 6) + 0x38));
                 }
@@ -718,13 +718,13 @@ void cutscene_free(s32 arg0) {
                 cursor++;
             } while (index < (s32)*count);
         }
-        memory_free((s32)D_800C35C8[arg0]);
+        memory_free((s32)gCutscenePathPointCounts[arg0]);
         memory_free(*(s32 *)((u8 *)&D_800C35D0 + arg0 * 4));
-        memory_free((s32)D_800C35D8[arg0]);
+        memory_free((s32)gCutsceneEventCounts[arg0]);
         memory_free((s32)D_800C35E0[arg0]);
-        D_800C35C8[arg0] = 0;
+        gCutscenePathPointCounts[arg0] = 0;
         *(s32 *)((u8 *)&D_800C35D0 + arg0 * 4) = 0;
-        D_800C35D8[arg0] = 0;
+        gCutsceneEventCounts[arg0] = 0;
         D_800C35E0[arg0] = 0;
         memory_free(D_800C3D50);
         D_800C3D50 = 0;
@@ -782,7 +782,7 @@ void cutscene_end(s32 arg0, s32 owner) {
         gCutsceneTime[owner] = D_800C3C8E;
         cutscene_mark_watched(gLevel, gCutsceneIndex[owner]);
         gCutsceneState[owner] = 0;
-        D_800C3638 = 0;
+        gCutsceneActorsOnly = 0;
         func_1501E73C(owner);
         func_150233E4();
         D_800C3662 = 0;
@@ -807,7 +807,7 @@ void cutscene_end(s32 arg0, s32 owner) {
                 // RULE-EXCEPTION: same-value store, the reference copies 0x25 into $a0 at 0x1501E980 (move a0,t0); without it scores 200
                 mode = 0x25;
             }
-            D_800C3671 = 0;
+            gCutsceneIsGeneric = 0;
             cutscene_start(mode, D_800C35C2 - 1, owner, D_800C3C90, D_800C3C94);
             if (D_800C35C3 == LEVEL_GENERIC_CUTSCENES) {
                 gLevel = previousMode;
@@ -819,7 +819,7 @@ void cutscene_end(s32 arg0, s32 owner) {
         }
         D_8008FD84 = 0;
         D_800C3670 = 0;
-        D_800C3671 = 0;
+        gCutsceneIsGeneric = 0;
     }
 }
 typedef struct {
@@ -847,7 +847,7 @@ void func_1501EA18(s32 arg0) {
     D_800C3600.unk_20 = 0.0f;
     D_800C3600.unk_24 = owner->pitch;
     D_800C3600.unk_28 = owner->yaw;
-    if (D_800C3671 == 0) {
+    if (gCutsceneIsGeneric == 0) {
         camera_push_command(owner, 7, &D_800C3600);
         if (D_800C3674 != 999.0f) {
             D_800C3600.returnYaw = D_800C3674;
@@ -859,7 +859,7 @@ void func_1501EA18(s32 arg0) {
             camera_push_command(owner, 0xA, &D_800C3600);
         }
     }
-    if (D_800C35C2 == 0 && D_800C3671 == 0) {
+    if (D_800C35C2 == 0 && gCutsceneIsGeneric == 0) {
         if (D_800C3680 == 0) {
             camera_push_command(owner, 6, (void *)arg0);
         } else {
@@ -872,7 +872,7 @@ void func_1501EA18(s32 arg0) {
     func_150227BC(arg0);
     // RULE-EXCEPTION: layout, the assignment and `do` must share a line (30 when split; same shape as game_58F80.c).
     actor = gActors; do {
-        if (actor->interaction_state != 0 && func_150229E4(actor) != 0) {
+        if (actor->interaction_state != 0 && cutscene_controls_actor(actor) != 0) {
             actor->unk_A4 = 0;
             actor->pitch = 0.0f;
             actor->roll = 0.0f;
@@ -900,7 +900,7 @@ typedef struct Game49D30Key {
 #define TRACK(set, track) (gCutsceneTrackStates[set][track])
 #define KEYS(set, track) (((Game49D30Key *(*)[30])D_800C3778)[set][track])
 #define KEY_COUNT(set, track) (((u16 **)&D_800C35D0)[set][track])
-#define ORIGIN(set, track) (D_800C3868[set][track])
+#define ORIGIN(set, track) (gCutscenePaths[set][track])
 #define CHANNEL_KIND(set, track) (gCutsceneTrackChannels[set][track].kind)
 
 void func_1501FC8C(s32, f32, f32 *, f32 *, f32 *, s32);
@@ -935,9 +935,9 @@ void func_1501EC38(s32 arg0) {
     if (gCutsceneState[arg0] != 1) {
         return;
     }
-    D_800C3638 = 0;
+    gCutsceneActorsOnly = 0;
     for (i = 0; i < gCutsceneTrackCount[arg0]; i++) {
-        if (((u16 *)D_800C35C8[arg0])[i] != 0) {
+        if (((u16 *)gCutscenePathPointCounts[arg0])[i] != 0) {
             TRACK(arg0, i).x = ORIGIN(arg0, i)->x;
             TRACK(arg0, i).y = ORIGIN(arg0, i)->y;
             TRACK(arg0, i).z = ORIGIN(arg0, i)->z;
@@ -1140,7 +1140,7 @@ void func_1501EC38(s32 arg0) {
                           &TRACK(arg0, i).z, arg0);
         }
     }
-    D_800C3638 = 1;
+    gCutsceneActorsOnly = 1;
 }
 void func_15020878(s32, s32, s32);
 void func_1501FFE8(void *, GameSpatialPoint *, s32, s32);
@@ -1158,7 +1158,7 @@ s32 func_1501F72C(s32 arg0, f32 arg1, f32 *arg2, s32 arg3, s32 *arg4) {
     f32 t;
 
     lo = 0;
-    hi = *(u16 *)((u8 *)D_800C35C8[arg3] + arg0 * 2) - 1;
+    hi = *(u16 *)((u8 *)gCutscenePathPointCounts[arg3] + arg0 * 2) - 1;
     if (hi >= 0) {
         times = *(f32 **)((u8 *)gCutsceneCurves[arg3] + (arg0 << 6) + 4);
         do {
@@ -1177,9 +1177,9 @@ s32 func_1501F72C(s32 arg0, f32 arg1, f32 *arg2, s32 arg3, s32 *arg4) {
     if (key != *((u8 *)gCutsceneCurves[arg3] + (arg0 << 6) + 0x3C)) {
         func_15020878(arg0, key, arg3);
     }
-    interp = D_800C3868[arg3][arg0][key].unk_6;
-    func_1501FFE8(points, D_800C3868[arg3][arg0], key,
-                  *(u16 *)((u8 *)D_800C35C8[arg3] + arg0 * 2));
+    interp = gCutscenePaths[arg3][arg0][key].unk_6;
+    func_1501FFE8(points, gCutscenePaths[arg3][arg0], key,
+                  *(u16 *)((u8 *)gCutscenePathPointCounts[arg3] + arg0 * 2));
     if (interp == 0) {
         hi = 100;
         lo = 0;
@@ -1232,7 +1232,7 @@ void func_1501FC8C(s32 arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, s32 arg5
     f32 numerator;
     f32 ratio;
 
-    if (*(u16 *)((u8 *)D_800C35C8[arg5] + (u32)arg0 * 2U) >= 2) {
+    if (*(u16 *)((u8 *)gCutscenePathPointCounts[arg5] + (u32)arg0 * 2U) >= 2) {
         if (arg1 > 100.0f) {
             arg1 = 100.0f;
         }
@@ -1241,7 +1241,7 @@ void func_1501FC8C(s32 arg0, f32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, s32 arg5
         }
         time = *(f32 *)((u8 *)gCutsceneCurves[arg5] + ((u32)arg0 << 6)) * arg1 * 0.01f;
         sample_index = func_1501F72C(arg0, time, positions, arg5, &key_index);
-        if (D_800C3868[arg5][arg0][key_index].unk_6 == 0) {
+        if (gCutscenePaths[arg5][arg0][key_index].unk_6 == 0) {
             times = *(f32 **)((u8 *)gCutsceneCurves[arg5] + ((u32)arg0 << 6) + 0x38) + sample_index;
             arg1 = times[1] - times[0];
             numerator = time - times[0];
@@ -1272,7 +1272,7 @@ void func_1501FE68(s32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
     s32 key;
     Vec3f points[4];
 
-    if (*(u16 *)((u8 *)D_800C35C8[arg3] + arg0 * 2) < 2) {
+    if (*(u16 *)((u8 *)gCutscenePathPointCounts[arg3] + arg0 * 2) < 2) {
         return;
     }
     if (arg1 > 100.0f) {
@@ -1283,12 +1283,12 @@ void func_1501FE68(s32 arg0, f32 arg1, f32 *arg2, s32 arg3) {
     }
     t = *(f32 *)((u8 *)gCutsceneCurves[arg3] + (arg0 << 6)) * arg1 * 0.01f;
     func_1501F72C(arg0, t, (f32 *)pos, arg3, &key);
-    if (D_800C3868[arg3][arg0][key].unk_6 == 0) {
+    if (gCutscenePaths[arg3][arg0][key].unk_6 == 0) {
         dx = pos[0].x - pos[1].x;
         dz = pos[0].z - pos[1].z;
     } else {
-        func_1501FFE8(points, D_800C3868[arg3][arg0], key,
-                      *(u16 *)((u8 *)D_800C35C8[arg3] + arg0 * 2));
+        func_1501FFE8(points, gCutscenePaths[arg3][arg0], key,
+                      *(u16 *)((u8 *)gCutscenePathPointCounts[arg3] + arg0 * 2));
         dx = points[2].x - points[1].x;
         dz = points[2].z - points[1].z;
     }
@@ -1354,13 +1354,13 @@ void func_15020388(s32 arg0, s32 arg1) {
     s32 kind;
     u8 cur;
 
-    if (((u16 *)D_800C35C8[arg1])[arg0] >= 2) {
+    if (((u16 *)gCutscenePathPointCounts[arg1])[arg0] >= 2) {
         ((Game49D30Curve *)gCutsceneCurves[arg1])[arg0].unk_3C[0] = 0xFF;
         total = 0.0f;
         cur = 0;
-        for (i = 0; i < ((u16 *)D_800C35C8[arg1])[arg0] - 1; i++) {
-            kind = D_800C3868[arg1][arg0][i].unk_6;
-            func_1501FFE8(pts, D_800C3868[arg1][arg0], i, ((u16 *)D_800C35C8[arg1])[arg0]);
+        for (i = 0; i < ((u16 *)gCutscenePathPointCounts[arg1])[arg0] - 1; i++) {
+            kind = gCutscenePaths[arg1][arg0][i].unk_6;
+            func_1501FFE8(pts, gCutscenePaths[arg1][arg0], i, ((u16 *)gCutscenePathPointCounts[arg1])[arg0]);
             ((Game49D30Curve *)gCutsceneCurves[arg1])[arg0].unk_4[i] = total;
             if (kind == 0) {
                 for (k = 0; k < 3; k++) {
@@ -1419,13 +1419,13 @@ void func_15020878(s32 arg0, s32 arg1, s32 arg2) {
     s32 interp;
     f32 dz;
 
-    if (arg1 >= ((u16 *)D_800C35C8[arg2])[arg0] - 1) {
+    if (arg1 >= ((u16 *)gCutscenePathPointCounts[arg2])[arg0] - 1) {
         return;
     }
     total = CURVE(arg2, arg0).unk_4[arg1];
-    interp = D_800C3868[arg2][arg0][arg1].unk_6;
+    interp = gCutscenePaths[arg2][arg0][arg1].unk_6;
     j = 0;
-    func_1501FFE8(points, D_800C3868[arg2][arg0], arg1, ((u16 *)D_800C35C8[arg2])[arg0]);
+    func_1501FFE8(points, gCutscenePaths[arg2][arg0], arg1, ((u16 *)gCutscenePathPointCounts[arg2])[arg0]);
     if (interp == 0) {
         for (i = 0; i < 3; i++) {
             c3[i] = -0.5f * points[0][i] + 1.5f * points[1][i] + -1.5f * points[2][i] + points[3][i] * 0.5f;
@@ -1500,7 +1500,7 @@ void func_15020EC4(s32 arg0) {
     if (gCutsceneState[arg0] != 1) {
         return;
     }
-    D_800C3638 = 0;
+    gCutsceneActorsOnly = 0;
     if (D_800C35F8 == 0xFF) {
         D_800C35F8 = func_15023264(arg0, gCutsceneTime[arg0]);
     }
@@ -1509,7 +1509,7 @@ void func_15020EC4(s32 arg0) {
             if (((u16 **)&D_800C35D0)[arg0][i] == 0) {
                 continue;
             }
-            if (((u16 *)D_800C35C8[arg0])[i] == 0) {
+            if (((u16 *)gCutscenePathPointCounts[arg0])[i] == 0) {
                 continue;
             }
             if (pass == 0) {
@@ -1525,7 +1525,7 @@ void func_15020EC4(s32 arg0) {
                     continue;
                 }
                 if (!(owner->movementMode & 0x40000)) {
-                    if (D_800C3671 == 0) {
+                    if (gCutsceneIsGeneric == 0) {
                         camera_push_command(owner, 5, (void *)arg0);
                     }
                     camera_process_commands(owner);
@@ -1620,7 +1620,7 @@ void func_15020EC4(s32 arg0) {
                     D_800C3600.unk_2C = field3C;
                     D_800C3600.unk_30 = field40;
                 }
-                if (D_800C3671 == 0) {
+                if (gCutsceneIsGeneric == 0) {
                     camera_push_command(owner, 7, &D_800C3600);
                 }
             } else if (gCutsceneTrackChannels[arg0][i].kind == 3) {
@@ -1672,7 +1672,7 @@ void func_15020EC4(s32 arg0) {
             }
         }
     }
-    D_800C3638 = 1;
+    gCutsceneActorsOnly = 1;
 }
 typedef struct {
     u8 pad0[5];
@@ -1747,7 +1747,7 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
     f32 yaw;
 
     if (gCutsceneState[arg1] == 1) {
-        D_800C3638 = 0;
+        gCutsceneActorsOnly = 0;
         if (arg2 != -1) {
             start = arg2;
             end = arg2 + 1;
@@ -1756,7 +1756,7 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
             end = gCutsceneTrackCount[arg1];
         }
         for (i = start; i < end; i++) {
-            if (((u16 *)D_800C35C8[arg1])[i] == 0) {
+            if (((u16 *)gCutscenePathPointCounts[arg1])[i] == 0) {
                 continue;
             }
             if (gCutsceneTrackChannels[arg1][i].kind != 2) {
@@ -1840,7 +1840,7 @@ void func_1502178C(void *arg0, s32 arg1, s32 arg2) {
             actor->prevY = actor->y;
             actor->prevZ = actor->z;
         }
-        D_800C3638 = 1;
+        gCutsceneActorsOnly = 1;
     }
 }
 
@@ -1854,7 +1854,7 @@ s32 func_15021DB8(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, s32 arg5
         return 0;
     }
     for (index = 0; index < gCutsceneTrackCount[arg5]; index++) {
-        if (((u16 *)D_800C35C8[arg5])[index] == 0) {
+        if (((u16 *)gCutscenePathPointCounts[arg5])[index] == 0) {
             continue;
         }
         if (gCutsceneTrackChannels[arg5][index].kind != 2 ||
@@ -1866,7 +1866,7 @@ s32 func_15021DB8(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, s32 arg5
             Game49D30Selection *selection;
             s32 slot;
 
-            selection = (Game49D30Selection *)(((u8 *(*)[30])D_800C3688)[arg5][index] + choices[2] * 8);
+            selection = (Game49D30Selection *)(((u8 *(*)[30])gCutsceneEvents)[arg5][index] + choices[2] * 8);
             slot = selection->index;
             arg3[0] = gCutsceneTrackStates[arg5][slot].x;
             arg3[1] = gCutsceneTrackStates[arg5][slot].y + (f32)selection->height;
@@ -1876,7 +1876,7 @@ s32 func_15021DB8(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4, s32 arg5
         if (choices[1] != 0xFF) {
             Game49D30Selection *selection;
 
-            selection = (Game49D30Selection *)(((u8 *(*)[30])D_800C3688)[arg5][index] + choices[1] * 8);
+            selection = (Game49D30Selection *)(((u8 *(*)[30])gCutsceneEvents)[arg5][index] + choices[1] * 8);
             if (selection->index == 0) {
                 *arg0 = gCutsceneTrackStates[arg5][index].unk_28;
                 *arg1 = gCutsceneTrackStates[arg5][index].unk_24;
@@ -1905,7 +1905,7 @@ s32 func_15022024(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
         return 0;
     }
     for (index = 0; index < gCutsceneTrackCount[arg3]; index++) {
-        if (((u16 *)D_800C35C8[arg3])[index] == 0) {
+        if (((u16 *)gCutscenePathPointCounts[arg3])[index] == 0) {
             continue;
         }
         if (gCutsceneTrackChannels[arg3][index].kind != 2 ||
@@ -1929,7 +1929,7 @@ s32 func_15022024(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     return 0;
 }
 
-void func_15022190(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
+void cutscene_set_origin(s16 arg0, s16 arg1, s16 arg2, f32 arg3) {
     D_800C3594 = arg3;
     D_800C358C.field_0 = arg0;
     D_800C358C.field_2 = arg1;
@@ -1971,7 +1971,7 @@ void func_150222E0(s32 arg0, s32 arg1) {
     Actor *sp24;
     GameTrackChannel *temp_v1;
 
-    if (*(u16 *)((u8 *)D_800C35C8[arg1] + (arg0 * 2)) != 0) {
+    if (*(u16 *)((u8 *)gCutscenePathPointCounts[arg1] + (arg0 * 2)) != 0) {
         temp_v1 = &gCutsceneTrackChannels[arg1][arg0];
         if (temp_v1->kind == 2) {
             temp_v0 = actor_find_by_id(temp_v1->index);
@@ -2003,7 +2003,7 @@ void func_15022398(s32 arg0, s32 arg1) {
     s32 id;
     s32 kind;
 
-    if (((u16 *)D_800C35C8[arg1])[arg0] != 0) {
+    if (((u16 *)gCutscenePathPointCounts[arg1])[arg0] != 0) {
         if (gCutsceneTrackChannels[arg1][arg0].kind == 2) {
             kind = gCutsceneTrackChannels[arg1][arg0].index;
             id = spawn_find_index_by_id(kind);
@@ -2044,7 +2044,7 @@ void func_15022528(s32 arg0) {
     countPtr = &gCutsceneTrackCount[arg0];
     count = *countPtr;
     for (i = 0; i < count; i++) {
-        if (((u16 **)&D_800C35D0)[arg0][i] == 0 || ((u16 *)D_800C35C8[arg0])[i] == 0) {
+        if (((u16 **)&D_800C35D0)[arg0][i] == 0 || ((u16 *)gCutscenePathPointCounts[arg0])[i] == 0) {
             continue;
         }
         if (gCutsceneTrackChannels[arg0][i].kind == 2) {
@@ -2076,7 +2076,7 @@ void func_150226BC(s32 arg0, s32 arg1) {
     PlacedObject *sp1C;
     GameTrackChannel *temp_v1;
 
-    if (*(u16 *)((u8 *)D_800C35C8[arg1] + (arg0 * 2)) != 0) {
+    if (*(u16 *)((u8 *)gCutscenePathPointCounts[arg1] + (arg0 * 2)) != 0) {
         temp_v1 = &gCutsceneTrackChannels[arg1][arg0];
         if (temp_v1->kind == 3) {
             temp_v0 = placed_object_find_by_id(temp_v1->index);
@@ -2119,7 +2119,7 @@ void func_15022848(s32 arg0) {
     u8 *temp_s2;
 
     if (gCutsceneState[arg0] == 1) {
-        D_800C3638 = 0;
+        gCutsceneActorsOnly = 0;
         temp_s2 = &gCutsceneTrackCount[arg0];
         var_s0 = 0;
         if ((s32)*temp_s2 > 0) {
@@ -2129,7 +2129,7 @@ void func_15022848(s32 arg0) {
                 var_s0 += 1;
             } while (var_s0 < (s32)*temp_s2);
         }
-        D_800C3638 = 1;
+        gCutsceneActorsOnly = 1;
     }
 }
 void actor_remove(u8 *, s32);
@@ -2164,7 +2164,7 @@ void func_15022998(s32 *arg0) {
     }
 }
 
-s32 func_150229E4(Actor *arg0) {
+s32 cutscene_controls_actor(Actor *arg0) {
     s32 set;
     s32 i;
     s32 owner;
@@ -2177,7 +2177,7 @@ s32 func_150229E4(Actor *arg0) {
     if (arg0->interaction_state == 0) {
         return 0;
     }
-    if (D_800C35C8[set] == NULL) {
+    if (gCutscenePathPointCounts[set] == NULL) {
         return 0;
     }
     if (arg0->drawType == 4) {
@@ -2190,7 +2190,7 @@ s32 func_150229E4(Actor *arg0) {
         team = arg0->unique_id;
     }
     for (i = 0; i < gCutsceneTrackCount[set]; i++) {
-        if ((((u16 *)D_800C35C8[set])[i] != 0) &&
+        if ((((u16 *)gCutscenePathPointCounts[set])[i] != 0) &&
             (gCutsceneTrackChannels[set][i].kind == 2) &&
             (gCutsceneTrackChannels[set][i].index == team)) {
             if (owner == 0) {
@@ -2206,7 +2206,7 @@ s32 func_15022B08(s32 arg0, s32 arg1) {
     s32 i;
 
     for (i = 0; i < gCutsceneTrackCount[arg1]; i++) {
-        if ((((u16 *)D_800C35C8[arg1])[i] != 0) &&
+        if ((((u16 *)gCutscenePathPointCounts[arg1])[i] != 0) &&
             (gCutsceneTrackChannels[arg1][i].index == gPlacedObjects[arg0].objectId)) {
             return 1;
         }
@@ -2237,13 +2237,13 @@ void func_15022BA4(s32 arg0) {
     GameSpatialPoint *origin;
 
     for (i = 0; i < gCutsceneTrackCount[arg0]; i++) {
-        if (((u16 *)D_800C35C8[arg0])[i] == 0) {
+        if (((u16 *)gCutscenePathPointCounts[arg0])[i] == 0) {
             continue;
         }
         if (gCutsceneTrackChannels[arg0][i].kind == 6) {
             if (D_800C3663 == 0) {
-                origin = D_800C3868[arg0][i];
-                func_15022190(origin->x, origin->y, origin->z, 0.0f);
+                origin = gCutscenePaths[arg0][i];
+                cutscene_set_origin(origin->x, origin->y, origin->z, 0.0f);
             }
             if (gCutsceneTrackChannels[arg0][i].index == 0) {
                 Game49D30PlacedActor *character = actor_find_by_id(gCutsceneTrackChannels[arg0][i].target);
@@ -2268,15 +2268,15 @@ void func_15022BA4(s32 arg0) {
             } else {
                 return;
             }
-            origin = D_800C3868[arg0][i];
+            origin = gCutscenePaths[arg0][i];
             dx = x - origin->x;
             dy = y - origin->y;
             dz = z - origin->z;
             for (j = 0; j < gCutsceneTrackCount[arg0]; j++) {
-                for (k = 0; k < ((u16 *)D_800C35C8[arg0])[j]; k++) {
-                    D_800C3868[arg0][j][k].x += dx;
-                    D_800C3868[arg0][j][k].y += dy;
-                    D_800C3868[arg0][j][k].z += dz;
+                for (k = 0; k < ((u16 *)gCutscenePathPointCounts[arg0])[j]; k++) {
+                    gCutscenePaths[arg0][j][k].x += dx;
+                    gCutscenePaths[arg0][j][k].y += dy;
+                    gCutscenePaths[arg0][j][k].z += dz;
                 }
             }
             return;
@@ -2294,12 +2294,12 @@ void func_15022BA4(s32 arg0) {
                 }
             }
             if (D_800C3663 == 0) {
-                origin = D_800C3868[arg0][i];
-                func_15022190(origin->x, origin->y, origin->z, value);
+                origin = gCutscenePaths[arg0][i];
+                cutscene_set_origin(origin->x, origin->y, origin->z, value);
             }
             angle = D_800C3594 - value;
             D_800C35A4 = angle;
-            origin = D_800C3868[arg0][i];
+            origin = gCutscenePaths[arg0][i];
             x = origin->x;
             y = origin->y;
             z = origin->z;
@@ -2308,17 +2308,17 @@ void func_15022BA4(s32 arg0) {
             dy = D_800C358C.field_2 - y;
             for (j = 0; j < gCutsceneTrackCount[arg0]; j++) {
                 // RULE-EXCEPTION: loop form, skip resets after k = 0 (move $t4,zero at 0x15023070); a separate skip = 0; before the loop scores 265
-                for (k = 0, skip = 0; k < ((u16 *)D_800C35C8[arg0])[j]; k++) {
-                    rx = D_800C3868[arg0][j][k].x - x;
-                    rz = D_800C3868[arg0][j][k].z - z;
+                for (k = 0, skip = 0; k < ((u16 *)gCutscenePathPointCounts[arg0])[j]; k++) {
+                    rx = gCutscenePaths[arg0][j][k].x - x;
+                    rz = gCutscenePaths[arg0][j][k].z - z;
                     nx = rx * sine + rz * cosine;
                     // RULE-EXCEPTION: reuse, rz holds the rotated z: the reference computes it into rz's $f12 (0x150230CC) before the first sh at 0x150230E0; a separate nz local is sunk past the stores and scores 7218 (frame 0xB0)
                     rz = -rx * cosine + rz * sine;
-                    D_800C3868[arg0][j][k].x = D_800C358C.field_0 + nx;
-                    D_800C3868[arg0][j][k].y += dy;
-                    D_800C3868[arg0][j][k].z = D_800C358C.field_4 + rz;
+                    gCutscenePaths[arg0][j][k].x = D_800C358C.field_0 + nx;
+                    gCutscenePaths[arg0][j][k].y += dy;
+                    gCutscenePaths[arg0][j][k].z = D_800C358C.field_4 + rz;
                 }
-                if (D_800C35D8[arg0][j] != 0 && ((Func1501CE54Entry *(*)[30])D_800C3688)[arg0][j]->unk_20 == 7) {
+                if (gCutsceneEventCounts[arg0][j] != 0 && ((Func1501CE54Entry *(*)[30])gCutsceneEvents)[arg0][j]->unk_20 == 7) {
                     skip = 1;
                 }
                 if (skip == 0) {
@@ -2334,7 +2334,7 @@ void func_15022BA4(s32 arg0) {
         }
     }
 }
-s32 func_15023BB0(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
+s32 cutscene_find_event(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_15023264(s32 arg0, s32 arg1) {
     s32 best;
@@ -2352,12 +2352,12 @@ s32 func_15023264(s32 arg0, s32 arg1) {
     bestDist = 99999;
     i = 0;
     if (count > 0) {
-        entries = (void **)(D_800C3688 + arg0 * 0x78);
+        entries = (void **)(gCutsceneEvents + arg0 * 0x78);
         do {
             entry = *entries;
             if (entry != 0) {
                 found = 0;
-                dist = func_15023BB0((u32)entry + 0x18, 3, i, &found, 0, 0, 0, 0, 0, 0, arg0);
+                dist = cutscene_find_event((u32)entry + 0x18, 3, i, &found, 0, 0, 0, 0, 0, 0, arg0);
                 if (found != 0 && dist < bestDist) {
                     bestDist = dist;
                     best = ((s16 *)found)[1];
@@ -2528,7 +2528,7 @@ void func_15061B4C(void);
 void func_1507E73C(Actor *);
 void func_1507FEA0(s32 *);
 void func_150627D4(void *);
-s32 func_150229E4(Actor *);
+s32 cutscene_controls_actor(Actor *);
 
 void func_1502378C(void) {
     Actor *actor = gActors;
@@ -2545,7 +2545,7 @@ void func_1502378C(void) {
         gDebugActorIndex = i;
         func_15022998((s32 *)actor);
         func_1507E73C(actor);
-        if (func_150229E4(actor) != 0) {
+        if (cutscene_controls_actor(actor) != 0) {
             func_1502178C((u8 *)actor, 0, -1);
             func_150627D4((u8 *)actor);
             func_1507FEA0((s32 *)actor);

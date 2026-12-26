@@ -16,7 +16,7 @@ void func_1518E4A0(JointEmitterEffect *arg0) {
 }
 void func_1518E4CC(void *arg0) {
     func_1518E4A0(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1518E4F8(void *arg0) {
     func_1518E4A0(arg0);

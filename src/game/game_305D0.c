@@ -694,7 +694,7 @@ void func_15003668(s32 level) {
     func_150026E8(2);
     D_800D2C68 = 0;
     gSurfaceCandidates[0].height = 0;
-    gSurfaceCandidates[0].tri = (s16 *(*)[3])((s32)D_800DBE3C << 8);
+    gSurfaceCandidates[0].tri = (s16 *(*)[3])((s32)gCollisionTriangles << 8);
     collision_select_layer(0);
     size = (func_15002878() + 7) & ~7;
     D_800D3668 = (u8 *)D_8003809C;
@@ -736,10 +736,10 @@ void func_150039BC(s32 arg0) {
     s32 v;
 
     v = arg0;
-    D_800DBE5C = (s32 *)v;
+    gCollisionSurfaceFlags = (s32 *)v;
     if (v != 0) {
         v = (s32)(((u32)v + 8U) & 0xFFFFFFFFFFFFFFFFu);
-        D_800DBE5C = (s32 *)v;
+        gCollisionSurfaceFlags = (s32 *)v;
     }
 }
 

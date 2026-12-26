@@ -11,7 +11,7 @@ void *memcpy(void *, const void *, u32);
 f32 random_fraction();
 
 
-void func_1516944C(s32 arg0, s8 *arg1, u8 arg2);
+void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2);
 
 typedef struct LightEntry {
     s32 unk0;
@@ -32,7 +32,7 @@ typedef struct LightCallData {
     s32 arg2;
 } LightCallData;
 
-PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_15163CF8(LightSwing *, LightEffect *);
 
@@ -42,7 +42,7 @@ LightEffect *light_effect_create(LightSettings *arg0, s32 *arg1, s32 range, s32 
     PointLight *allocated;
 
     result = 0;
-    allocated = func_1515D5F8(arg1[0], arg1[1], arg1[2], range, arg3, arg4,
+    allocated = point_light_create(arg1[0], arg1[1], arg1[2], range, arg3, arg4,
                               arg5, (u8)objectMask, (u8)disabled, 0);
     if (allocated != 0) {
         result = light_effect_create_with_light(arg0, allocated,
@@ -679,7 +679,7 @@ void func_151616D0(u8 arg0, u8 arg1, s32 arg2) {
 
     data.value = arg0;
     data.arg2 = arg2;
-    func_1516944C(0x35, (s8 *)&data, arg1);
+    effect_send_event_to_type(0x35, (s8 *)&data, arg1);
 }
 
 void func_15161714(LightEffect *arg0) {
@@ -699,7 +699,7 @@ void func_15161798(LightEffect *arg0) {
     func_151617E4(arg0);
 }
 void func_151617C4(LightEffect *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_151617E4(LightEffect *arg0) {
     effect_free(arg0);
@@ -893,7 +893,7 @@ void func_15162110(s32 arg0) {
 }
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
-void func_1515D4D4(s32, s32, s32, u8);
+void light_set_ambient(s32, s32, s32, u8);
 
 typedef struct Light235 { f32 unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C; } struct235;
 
@@ -902,7 +902,7 @@ void func_151621B8(TimedEffect *arg0) {
     f32 s;
 
     s = sinf(v1->unk18);
-    func_1515D4D4((u8)(v1->unk0 + (s * v1->unkC)), (u8)(v1->unk4 + (s * v1->unk10)),
+    light_set_ambient((u8)(v1->unk0 + (s * v1->unkC)), (u8)(v1->unk4 + (s * v1->unk10)),
                   (u8)(v1->unk8 + (s * v1->unk14)), 0);
     v1->unk18 += v1->unk1C * gFrameTimeStep;
     v1->unk18 = math_wrap_two_pi(v1->unk18);
@@ -1725,9 +1725,9 @@ void func_151645C4(u8 arg0) {
             point_light_set_group_disabled(0xA, 1);
             func_1511172C(4);
         case LEVEL_W5_BANK_ENTRANCE:
-            D_800DCD20[0] = D_800886F0[0];
-            D_800DCD20[1] = D_800886F0[1];
-            D_800DCD20[2] = D_800886F0[2];
+            gAmbientLightColor[0] = D_800886F0[0];
+            gAmbientLightColor[1] = D_800886F0[1];
+            gAmbientLightColor[2] = D_800886F0[2];
             gSceneHeader->color[0] = D_800886F4[0];
             gSceneHeader->color[1] = D_800886F4[1];
             gSceneHeader->color[2] = D_800886F4[2];
@@ -1745,9 +1745,9 @@ void func_151645C4(u8 arg0) {
     case LEVEL_W1_BARN_OUTSIDE:
     case LEVEL_W5_BANK_ENTRANCE:
         func_1511172C(6);
-        D_800DCD20[0] = D_800886F8[0];
-        D_800DCD20[1] = D_800886F8[1];
-        D_800DCD20[2] = D_800886F8[2];
+        gAmbientLightColor[0] = D_800886F8[0];
+        gAmbientLightColor[1] = D_800886F8[1];
+        gAmbientLightColor[2] = D_800886F8[2];
         gSceneHeader->color[0] = 0xFF;
         gSceneHeader->color[1] = 0xFF;
         gSceneHeader->color[2] = 0xFF;

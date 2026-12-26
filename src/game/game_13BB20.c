@@ -288,7 +288,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     base = hit->base;
                     if (layer != 3) {
                         if (arg12 != NULL && base == NULL) {
-                            arg12->groundTriangleIndex = hit->tri - D_800DBE3C;
+                            arg12->groundTriangleIndex = hit->tri - gCollisionTriangles;
                         }
                     } else if (arg12 != NULL) {
                         arg12->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[gActors[hit->id].id];
@@ -300,14 +300,14 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     *arg3 = -10000.0f;
                     base = NULL;
                     if (arg0 != NULL) {
-                        *arg0 = D_800DBE3C;
+                        *arg0 = gCollisionTriangles;
                     }
-                    surface = D_800DBE3C;
+                    surface = gCollisionTriangles;
                 }
-                index = surface - D_800DBE3C;
+                index = surface - gCollisionTriangles;
                 if (layer == 0 && arg5 != NULL) {
-                    if (D_800DBE5C != NULL) {
-                        *arg5 = D_800DBE5C[index];
+                    if (gCollisionSurfaceFlags != NULL) {
+                        *arg5 = gCollisionSurfaceFlags[index];
                     } else {
                         *arg5 = 0;
                     }
@@ -342,10 +342,10 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                         }
                         ceiling = height;
                         tri = gSurfaceCandidates[j].tri;
-                        index = tri - D_800DBE3C;
+                        index = tri - gCollisionTriangles;
                         if (layer == 0) {
-                            if (D_800DBE5C != NULL) {
-                                flags = D_800DBE5C[index];
+                            if (gCollisionSurfaceFlags != NULL) {
+                                flags = gCollisionSurfaceFlags[index];
                             } else {
                                 flags = 0;
                             }
@@ -502,7 +502,7 @@ s32 func_1510F8CC(s32 arg0) {
 }
 s32 collision_find_level_surfaces(s32, s32);                        /* extern */
 
-s32 func_1510F8D8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
+s32 collision_get_level_height(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     s32 count;
     s32 best;
     s32 i;

@@ -137,7 +137,7 @@ f32 sqrtf(f32);
 f32 cosf(f32);
 f32 sinf(f32);
 void func_15048F20(void *, void *, void *);
-void func_15049148(void *, f32, void *);
+void vector_scale(void *, f32, void *);
 void func_150491EC(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 Actor *actor_find_by_spawn_index(s32);
@@ -231,7 +231,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     other.y = gPathNodes[next].pos[1];
                     other.z = gPathNodes[next].pos[2];
                     func_150491EC(&pos, &other, &edge);
-                    func_15049148(&edge, vector_dot(&edge, &offset), &projection);
+                    vector_scale(&edge, vector_dot(&edge, &offset), &projection);
                     func_15048F20(&pos, &projection, &point);
                     dist = (actor->position.x - point.x) * (actor->position.x - point.x) +
                            (actor->position.y - point.y) * (actor->position.y - point.y) +

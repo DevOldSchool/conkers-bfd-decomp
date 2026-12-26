@@ -27,18 +27,18 @@ s32 func_15004FE0(s32 arg0) {
     source = NULL;
     i = 0;
     count = asset_load_path((s32 *)&source, 3, 0xC, arg0, 3) / 24U;
-    D_800C6650 = memory_alloc(count * sizeof(TargetPoint), 1, 1, 0);
+    gTargetPoints = memory_alloc(count * sizeof(TargetPoint), 1, 1, 0);
     D_800C6654 = count;
     while (count > 0) {
-        D_800C6650[i].x = source[i].x;
-        D_800C6650[i].y = source[i].y;
-        D_800C6650[i].z = source[i].z;
-        D_800C6650[i].flags = 0;
-        D_800C6650[i].radiusSquared = source[i].r * source[i].r;
-        D_800C6650[i].unk_0C = source[i].unk10;
-        D_800C6650[i].maxX = source[i].x + source[i].r;
-        D_800C6650[i].minX = source[i].x - source[i].r;
-        D_800C6650[i].unk_12 = source[i].unk14;
+        gTargetPoints[i].x = source[i].x;
+        gTargetPoints[i].y = source[i].y;
+        gTargetPoints[i].z = source[i].z;
+        gTargetPoints[i].flags = 0;
+        gTargetPoints[i].radiusSquared = source[i].r * source[i].r;
+        gTargetPoints[i].unk_0C = source[i].unk10;
+        gTargetPoints[i].maxX = source[i].x + source[i].r;
+        gTargetPoints[i].minX = source[i].x - source[i].r;
+        gTargetPoints[i].unk_12 = source[i].unk14;
         count--;
         i++;
     }

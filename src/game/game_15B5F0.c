@@ -80,7 +80,7 @@ void func_1512E140(Unk1512E140Actor *actor) {
     s32 clipped;
     f32 maxY;
 
-    if (D_800C3671 != 0) {
+    if (gCutsceneIsGeneric != 0) {
         return;
     }
     if (!(actor->movementMode & 0x100) && actor->pathActive != 0 && !(actor->pathFlags & 8)) {

@@ -484,7 +484,7 @@ f32 math_atan2(f32, f32);
 Vec3f *camera_get_position(s32);
 f32 func_15144C8C(f32, f32);
 void *memcpy(void *, const void *, u32);
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void func_150C2C00(GameEF410Emitter *arg0) {
     f32 *timer;
     Vec3f *vector;
@@ -521,7 +521,7 @@ void func_150C2C00(GameEF410Emitter *arg0) {
                     f32 firstScale;
                     f32 secondScale;
 
-                    func_1514373C(angle, random_fraction() * 1278.0f + 3900.0f,
+                    math_polar_to_xz(angle, random_fraction() * 1278.0f + 3900.0f,
                                   &packet.position[0], &packet.position[2]);
                     firstScale = (random_fraction() * 1991.0f + 1985.0f) * 0.001f;
                     secondScale = (random_fraction() * 1493.0f + 3000.0f) * 0.001f;
@@ -634,7 +634,7 @@ Gfx *func_150C3160(Gfx *gdl, Actor *arg1)
   return gdl;
 }
 void func_15059C84(void *);
-void func_1505A770(void *);
+void actor_apply_gravity(void *);
 void func_15058898(u8 *, f32);
 void func_1505B5F8(u8 *, f32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
@@ -664,7 +664,7 @@ void func_150C3230(Actor *actor) {
         actor->unk222 = 0;
     }
     func_15059C84(actor);
-    func_1505A770(actor);
+    actor_apply_gravity(actor);
     func_15058898((u8 *)actor, actor->old_y_position);
     func_1505B5F8((u8 *)actor, actor->groundY);
     if (actor->heightAboveGround == 0.0f) {
@@ -731,13 +731,13 @@ void func_150C3230(Actor *actor) {
     }
 }
 
-void func_1505A250(f32, f32, f32, f32 *, f32 *);
+void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void func_1505A3A8(f32, void *, f32, f32, u8);
 void func_15056B08(u8 *);
 void func_150562FC(u8 *);
 void func_15059140(u8 *);
-u16 func_1505A630(f32, f32, s32);
-u8 func_150599C8(u8 *, u8, u16);
+u16 math_heading(f32, f32, s32);
+u8 actor_turn_towards(u8 *, u8, u16);
 void func_15052490(void *, u16, f32, f32);
 void func_1506E5FC(void);
 void func_1506E8D8(void);
@@ -761,7 +761,7 @@ void func_150C3574(Actor *arg0) {
     rate = 0.5f;
     arg0->counter2 = 10;
     if (arg0->id == 0x25) {
-        func_1505A250(0.0f, 0.0f, 0.15f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
+        math_approach_xz(0.0f, 0.0f, 0.15f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
         speed = 0.1f;
         if (arg0->unk87 & 1) {
             arg0->unk224 = arg0->y_position;
@@ -801,7 +801,7 @@ void func_150C3574(Actor *arg0) {
     }
     arg0->unk87 *= 2;
     if (dist > 0.5f && arg0->carrierActor == 0) {
-        arg0->targetAngle = func_1505A630(arg0->x_position - arg0->old_x_position,
+        arg0->targetAngle = math_heading(arg0->x_position - arg0->old_x_position,
                                               arg0->old_z_position - arg0->z_position, 0);
     }
     angle = arg0->targetAngle;
@@ -810,7 +810,7 @@ void func_150C3574(Actor *arg0) {
     } else {
         heading = angle ^ 0x8000;
     }
-    func_150599C8((u8 *)arg0, 2, heading);
+    actor_turn_towards((u8 *)arg0, 2, heading);
     if (arg0->heightAboveGround > 30.0f) {
         arg0->stickSpeed *= 0.9f;
     } else {

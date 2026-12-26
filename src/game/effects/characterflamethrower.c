@@ -1808,7 +1808,7 @@ typedef struct CharacterFlamethrowerFlame {
 
 extern CharacterFlamethrowerGroups D_8008F8A0;
 void func_15183ACC(s32);
-s32 func_1510F8D8(s32, s32, s32, s32 *);
+s32 collision_get_level_height(s32, s32, s32, s32 *);
 
 s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
@@ -1868,14 +1868,14 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
                         continue;
                     }
                     func_15183ACC(5);
-                    func_15168B10(node, 0x18);
+                    effect_move_to_list(node, 0x18);
                     node->unk_ED = 5;
                     node->downVertices = D_800DDE80[5].downVertices;
                     node->unk_92 = 9;
                     node->unk_B8 = 40.0f;
                     node->unk_A8 = 40.0f;
                     node->unk_B4 = 0.0f;
-                    node->unk_C8 = func_1510F8D8(node->position.x, node->position.y, node->position.z, NULL);
+                    node->unk_C8 = collision_get_level_height(node->position.x, node->position.y, node->position.z, NULL);
                     node->unk_91 = 4;
                 }
                 node = (CharacterFlamethrowerFlame *)gEffectWalkNext[gEffectWalkDepth];
@@ -2610,7 +2610,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     return 1;
 }
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-f32 func_15144528(f32, f32, f32);
+f32 math_wrap_range(f32, f32, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1508B20C(f32, f32, f32, f32);
@@ -2791,7 +2791,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
         f32 coordinate;
 
         state->texture144 += state->unk40 * gFrameTimeStep;
-        state->texture144 = func_15144528(state->texture144, 16383.0f, -16384.0f);
+        state->texture144 = math_wrap_range(state->texture144, 16383.0f, -16384.0f);
         textureIndex = arg0->point_end;
         textureSum = 0.0f;
         do {
@@ -2799,7 +2799,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
             texturePoint = &points[textureIndex];
             textureSum += texturePoint->length;
             coordinate = state->texture144 + textureSum * state->unk44;
-            texturePoint->texture = func_15144528(coordinate, 16383.0f, -16384.0f);
+            texturePoint->texture = math_wrap_range(coordinate, 16383.0f, -16384.0f);
         } while (textureIndex != arg0->point_index);
     }
     if ((arg0->unk2C >= 3) && (!(state->flags150 & 0x20) || !(state->flags150 & 0x10)) && (limit <= state->spacing)) {
@@ -2978,7 +2978,7 @@ Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *gdl, s16 arg2) {
         dx = first->position.x - last->position.x;
         dy = first->position.y - last->position.y;
         dz = first->position.z - last->position.z;
-        if (view_test_box(&gViews[arg2], D_800D9C10 + arg2 * 0x40,
+        if (view_test_box(&gViews[arg2], gViewMatricesFloat + arg2 * 0x40,
                           (last->position.x + first->position.x) * 0.5f,
                           (last->position.y + first->position.y) * 0.5f,
                           (last->position.z + first->position.z) * 0.5f,

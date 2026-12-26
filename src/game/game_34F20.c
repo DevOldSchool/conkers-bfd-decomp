@@ -19,7 +19,7 @@ void func_1503FB08(void);
 void func_15089BB0(void);
 
 void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
-    D_800BE9B4 = 2;
+    gLevelStartKind = 2;
     func_1503FB08();
     gLevel = gNextLevel = arg2;
     func_15172C50(gLevelEntrances[0]);
@@ -98,7 +98,7 @@ void func_1510B070(s32);
 void func_1511F980(void);
 void func_15125690(void *, s32);
 void func_151732E0(s32);
-void func_15181E18(s32);
+void wipe_start_opening(s32);
 void func_15187F90(void);
 void func_151BF340(u8, s32);
 void func_151D8DE8(void);
@@ -131,8 +131,8 @@ void func_15007B3C(void) {
     s32 j;
     s32 count;
 
-    if (D_800BE9B4 == 0) {
-        D_800BE9B4 = 1;
+    if (gLevelStartKind == 0) {
+        gLevelStartKind = 1;
     }
     memory_free_temporary();
     func_15002FB4(gNextLevel);
@@ -290,7 +290,7 @@ void func_15007B3C(void) {
         if (enabled) {
             count = player_get_count();
             for (j = 0; j < count; j++) {
-                func_15181E18(j);
+                wipe_start_opening(j);
             }
         }
         D_800E0B99 = 0;
@@ -333,8 +333,8 @@ void func_1501D044(s32);
 void func_15008248(s32 level) {
     s32 i;
 
-    D_800C3638 = 0;
-    D_800C3671 = 0;
+    gCutsceneActorsOnly = 0;
+    gCutsceneIsGeneric = 0;
     D_800C3670 = 0;
     func_1501D044(0);
     func_1501D044(1);

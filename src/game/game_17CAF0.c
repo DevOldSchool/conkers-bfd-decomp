@@ -14,8 +14,8 @@
  */
 const u8 D_800A5FE0[15] = { 222, 162, 42, 56, 136, 204, 151, 193, 42, 189, 36, 9, 176, 170, 142 };
 
-f32 func_15144A74(Vec3f *, Vec3f *);                  /* extern */
-s32 func_15144E80(void *, void *, void *, void *);  /* extern */
+f32 vec3f_dot(Vec3f *, Vec3f *);                  /* extern */
+s32 triangle_get_normal(void *, void *, void *, void *);  /* extern */
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);      /* extern */
 
 typedef struct Game17CAF0Plane {
@@ -31,7 +31,7 @@ void func_1514F640(s32 arg0, u8 *arg1) {
 
     ((Game17CAF0Plane *)arg1)->flags = 2;
     ((Game17CAF0Plane *)arg1)->spread = (f32) ((ParticleSurfaceEmitter *)arg0)->spread;
-    if ((func_15144E80(&((ParticleSurfaceEmitter *)arg0)->triangle, &((Game17CAF0Plane *)arg1)->tangent0, &((Game17CAF0Plane *)arg1)->tangent1, &((Game17CAF0Plane *)arg1)->normal) != 0) && (func_15144A74(&((Game17CAF0Plane *)arg1)->normal, &((ParticleSurfaceEmitter *)arg0)->axis) < 0.0f)) {
+    if ((triangle_get_normal(&((ParticleSurfaceEmitter *)arg0)->triangle, &((Game17CAF0Plane *)arg1)->tangent0, &((Game17CAF0Plane *)arg1)->tangent1, &((Game17CAF0Plane *)arg1)->normal) != 0) && (vec3f_dot(&((Game17CAF0Plane *)arg1)->normal, &((ParticleSurfaceEmitter *)arg0)->axis) < 0.0f)) {
         ((Game17CAF0Plane *)arg1)->normal.x = (f32) -((Game17CAF0Plane *)arg1)->normal.x;
         ((Game17CAF0Plane *)arg1)->normal.y = (f32) -((Game17CAF0Plane *)arg1)->normal.y;
         ((Game17CAF0Plane *)arg1)->normal.z = (f32) -((Game17CAF0Plane *)arg1)->normal.z;
@@ -147,11 +147,11 @@ void func_1514FBFC(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
         Vec3f first;
     } locals;
 
-    if (func_15144E80(arg0->triangle.values, &locals.first, &locals.second, &locals.third)) {
+    if (triangle_get_normal(arg0->triangle.values, &locals.first, &locals.second, &locals.third)) {
         vector_normalize(&locals.first.x, &locals.first.x, &locals.out_58, &locals.out_54);
         vector_normalize(&locals.second.x, &locals.second.x, &locals.out_44, &locals.out_40);
         vector_normalize(&locals.third.x, &locals.third.x, &locals.out_30, &locals.out_2C);
-        if (func_15144A74(&locals.third, &arg0->axis) < 0.0f) {
+        if (vec3f_dot(&locals.third, &arg0->axis) < 0.0f) {
             locals.third.x = -locals.third.x;
             locals.third.y = -locals.third.y;
             locals.third.z = -locals.third.z;
@@ -674,11 +674,11 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
     packet.unk_46 = arg0->field5C;
     packet.unk_47 = arg0->field5D;
     motion.field10 = arg0->field6C;
-    if (func_15144E80(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
+    if (triangle_get_normal(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
         vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
         vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
         vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
-        if (func_15144A74(&basis3, &arg0->normal) < 0.0f) {
+        if (vec3f_dot(&basis3, &arg0->normal) < 0.0f) {
             basis3.x = -basis3.x;
             basis3.y = -basis3.y;
             basis3.z = -basis3.z;
@@ -751,11 +751,11 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
     u32 random;
 
     kind = arg1;
-    if (func_15144E80(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
+    if (triangle_get_normal(arg0->triangle, &basis1, &basis2, &basis3) != 0) {
         vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
         vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
         vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
-        if (func_15144A74(&basis3, &arg0->normal) < 0.0f) {
+        if (vec3f_dot(&basis3, &arg0->normal) < 0.0f) {
             basis3.x = -basis3.x;
             basis3.y = -basis3.y;
             basis3.z = -basis3.z;
@@ -877,13 +877,13 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
     f32 speed;
     u32 random;
 
-    if (func_15144E80(arg0->triangle.values, &basis1, &basis2, &basis3) == 0) {
+    if (triangle_get_normal(arg0->triangle.values, &basis1, &basis2, &basis3) == 0) {
         return;
     }
     vector_normalize(&basis1.x, &basis1.x, &magnitude1, &inverse1);
     vector_normalize(&basis2.x, &basis2.x, &magnitude2, &inverse2);
     vector_normalize(&basis3.x, &basis3.x, &magnitude3, &inverse3);
-    if (func_15144A74(&basis3, &arg0->normal) < 0.0f) {
+    if (vec3f_dot(&basis3, &arg0->normal) < 0.0f) {
         basis3.x = -basis3.x;
         basis3.y = -basis3.y;
         basis3.z = -basis3.z;

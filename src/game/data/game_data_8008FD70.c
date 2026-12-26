@@ -34,9 +34,9 @@
  *   D_8008FDBC: game_77BE0, game_80B80, game_A9D90, game_B2220, game_B4080, game_BC510, game_C4DC0, game_CB3D0,
  *     game_CCD00, game_215960.  D_8008FDC0, D_8008FDCC: game_BC510, game_215960.  D_8008FDC8: game_215960.
  *   gMenuState: game_B2220, game_B4080, game_BC510, game_215960.
- * From 0x8008FDE0 on, besides game_20B0D0: D_8008FDE8, D_8008FE2C and D_8008FE40: game_215960.
+ * From 0x8008FDE0 on, besides game_20B0D0: D_8008FDE8, D_8008FE2C and gJoinedPlayerCount: game_215960.
  *   D_8008FE1C: game_70200, game_BC510, game_215960.  D_8008FE20: game_70200, game_215960.
- *   D_8008FE30: game_33990.  D_8008FE44: game_AEB40, game_215960.
+ *   D_8008FE30: game_33990.  gMenuSlotPlayers: game_AEB40, game_215960.
  *   gOptionDefaults, gOptionMinimums, gOptionMaximums: game_20AE20.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
@@ -59,7 +59,7 @@ void func_151E83E8(void);
  * address taken. */
 s8 D_8008FD70 = 0;
 u8 D_8008FD74 = 8;
-s32 D_8008FD78 = 1000;
+s32 gMatchTicksLeft = 1000;
 s8 D_8008FD7C = 0;
 u8 D_8008FD80 = 0;
 s8 D_8008FD84 = 0;
@@ -110,9 +110,9 @@ s8 D_8008FE30 = 0;
 u8 D_8008FE34 = 0;
 f32 D_8008FE38 = 0.0f;
 f32 D_8008FE3C = 0.0f;
-s8 D_8008FE40 = 1;
+s8 gJoinedPlayerCount = 1;
 /* The 16 player slots: -1 free, -2 reserved. */
-s8 D_8008FE44[16] = { 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+s8 gMenuSlotPlayers[16] = { 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 /* The default, the lowest and the highest value of each of the 23 options; game_20AE20 reads all three. */
 s8 gOptionDefaults[23] = { 0, 0, 3, 10, 3, 0, 0, 5, 0, 0, 0, 0, 0, 5, 0, 0, 2, 1, 20, 0, 1, 0, 1 };
 s8 gOptionMinimums[23] = { 0, 0, 1, 2, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0 };

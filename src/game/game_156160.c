@@ -228,7 +228,7 @@ void camera_process_commands(Camera *camera) {
                     angle = shot->unk_24 * 0.017453292f;
                     offset.y = sinf(angle) * -offset.z;
                     offset.z = cosf(angle) * offset.z;
-                    if (D_800DBFF4[0] != 0) {
+                    if (gCameraSnapFrames[0] != 0) {
                         camera->yaw = shot->unk_28;
                         camera->viewYaw = shot->unk_28;
                         camera->yawRadians = camera->yaw * 0.017453292f;
@@ -261,7 +261,7 @@ void camera_process_commands(Camera *camera) {
                     D_800C3648 = shot->fovOffset;
                     view_set_field_of_view(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f, 0.0f);
                 }
-                if (D_800DBFF4[0] != 0) {
+                if (gCameraSnapFrames[0] != 0) {
                     func_1501B320(0);
                 }
                 if (gPaused == 0) {

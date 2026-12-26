@@ -143,7 +143,7 @@ void func_150634E4(void *);
 void func_15063570(void *);
 void *actor_find_child(void *, s32);
 s32 func_1507BB28(s32, s32);
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 void func_1507D1D8(void *);
 void player_lose_life(s32);
 void func_1507EB4C(Actor *, s32);
@@ -1010,10 +1010,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->sightRange = arg2[2];
         break;
     case 0x87:
-        func_1507CD64(actor, 0xF);
+        player_die(actor, 0xF);
         break;
     case 0x88:
-        func_1507CD64(actor, 9);
+        player_die(actor, 9);
         break;
     case 0x89:
         actor->sightDelay = arg2[2];
@@ -1062,7 +1062,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 u8 func_15085420(void *);
 u8 func_15085DA8(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
@@ -1071,7 +1071,7 @@ f32 func_15086D94(f32, f32, f32, f32, f32);
 u32 func_150A2AEC(u32, s32, s32 *);
 Zone *func_150A3194(s32, s32, s32, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-f32 func_15144BC8(f32);
+f32 math_wrap_degrees(f32);
 s8 func_151E564C(void);
 s32 func_151E565C(void);
 
@@ -1168,12 +1168,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         f32 angle;
 
         other = (Actor *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
-        yaw = func_1505A630(other->x_position - obj->x_position, obj->z_position - other->z_position, 0) + 0x4000;
+        yaw = math_heading(other->x_position - obj->x_position, obj->z_position - other->z_position, 0) + 0x4000;
         angle = yaw * 0.005493164f;
         return angle * 65536.0f;
     }
     case 0x9D: {
-        u16 yaw = func_1505A630(arg2[2] - obj->x_position, obj->z_position - arg2[3], 0) - 0x4000;
+        u16 yaw = math_heading(arg2[2] - obj->x_position, obj->z_position - arg2[3], 0) - 0x4000;
         f32 angle = yaw * 0.005493164f;
 
         return angle * 65536.0f;
@@ -1457,11 +1457,11 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         f32 facing;
 
         other = (Actor *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
-        angle = (func_1505A630(other->x_position - obj->x_position, obj->z_position - other->z_position, 0) + 0x4000) * 0.005493164f;
+        angle = (math_heading(other->x_position - obj->x_position, obj->z_position - other->z_position, 0) + 0x4000) * 0.005493164f;
         facing = obj->yaw;
-        target = func_15144BC8(angle);
-        diff = func_15144BC8(facing);
-        diff = func_15144BC8(diff - target);
+        target = math_wrap_degrees(angle);
+        diff = math_wrap_degrees(facing);
+        diff = math_wrap_degrees(diff - target);
         if (diff > 180.0f) {
             diff = -360.0f + diff;
         }
@@ -1480,8 +1480,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         dx = other->x_position - obj->x_position;
         dz = other->z_position - obj->z_position;
         dist = sqrtf(dx * dx + dz * dz);
-        angle = (u32)func_1505A630(dist, other->y_position - obj->y_position, 0) * 0.005493164f;
-        angle = func_15144BC8(angle);
+        angle = (u32)math_heading(dist, other->y_position - obj->y_position, 0) * 0.005493164f;
+        angle = math_wrap_degrees(angle);
         if (angle > 180.0f) {
             angle = -360.0f + angle;
         }

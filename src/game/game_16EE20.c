@@ -228,7 +228,7 @@ s32 func_1510F8CC(s32);
 s32 actor_get_effect_selector_callback_index(Actor *);
 s32 func_15141CC0(u32);
 void func_15141E38(Actor *, s32);
-s32 func_1514ECE0(void *, s16, void **);
+s32 attached_effect_find(void *, s16, void **);
 
 void func_15141A7C(Actor *actor, s32 arg1) {
     s32 result;
@@ -259,7 +259,7 @@ void func_15141A7C(Actor *actor, s32 arg1) {
         }
     }
     current = actor->attachedEffects;
-    while (func_1514ECE0(current, 0x1A, (void **)&current) != 0) {
+    while (attached_effect_find(current, 0x1A, (void **)&current) != 0) {
         TimedEffect *obj = current->object;
 
         // RULE-EXCEPTION: two names, the test reads current->object directly so the call reloads the handlerIndex of obj at 0x15141BA8 (lw $t4,0x28($v0)); testing it through obj scores 1643; direct read at the call index instead (test through obj) scores 20, an unused obj 1706; obj->timer may equally be read directly
@@ -371,7 +371,7 @@ void actor_request_timed_effect_handler(s32 actorAddress, s32 selectorCallbackIn
         }
     }
 }
-s32 func_1514ECE0(void *, s16, void **);
+s32 attached_effect_find(void *, s16, void **);
 void *memcpy(void *, const void *, u32);
 
 void func_15141E38(Actor *actor, s32 handlerIndex) {
@@ -380,7 +380,7 @@ void func_15141E38(Actor *actor, s32 handlerIndex) {
 
     current = actor->attachedEffects;
     found = NULL;
-    if (func_1514ECE0(current, 0x1A, (void **)&current) != 0) {
+    if (attached_effect_find(current, 0x1A, (void **)&current) != 0) {
         do {
             TimedEffect *obj;
             ActorEffectHandler *entry;
@@ -392,7 +392,7 @@ void func_15141E38(Actor *actor, s32 handlerIndex) {
                 obj->timer = entry->timer;
             }
             current = current->next;
-        } while (func_1514ECE0(current, 0x1A, (void **)&current) != 0);
+        } while (attached_effect_find(current, 0x1A, (void **)&current) != 0);
     }
     if (found == NULL) {
         TimedEffect *created;
@@ -1002,7 +1002,7 @@ void func_151436B4(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
 f32 cosf(f32);                             /* extern */
 f32 sinf(f32);                             /* extern */
 
-void func_1514373C(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
+void math_polar_to_xz(f32 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
     f32 sp1C;
     f32 temp_fv0;
 
@@ -1489,7 +1489,7 @@ s32 func_151444DC(s32 arg0, s32 arg1, s32 arg2) {
     }
     return arg0;
 }
-f32 func_15144528(f32 arg0, f32 arg1, f32 arg2) {
+f32 math_wrap_range(f32 arg0, f32 arg1, f32 arg2) {
     if (arg1 < arg0) {
         do {
             arg0 -= arg1 - arg2;
@@ -1631,7 +1631,7 @@ void func_1514470C(Zone *arg0, f32 *arg1) {
         return;
     }
 }
-f32 func_15144A74(Vec3f *arg0, Vec3f *arg1) {
+f32 vec3f_dot(Vec3f *arg0, Vec3f *arg1) {
     return arg0->x * arg1->x + arg0->y * arg1->y + arg0->z * arg1->z;
 }
 
@@ -1673,7 +1673,7 @@ f32 math_wrap_two_pi(f32 arg0) {
         return x;
     }
 }
-f32 func_15144BC8(f32 arg0) {
+f32 math_wrap_degrees(f32 arg0) {
     f32 var_fv1;
 
     var_fv1 = arg0;
@@ -1758,9 +1758,9 @@ s32 view_project_point(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     return 1;
 }
 
-void func_151450B4(Vec3f *, Vec3f *, Vec3f *);
+void vec3f_cross(Vec3f *, Vec3f *, Vec3f *);
 
-s32 func_15144E80(void *arg0, void *arg1, void *arg2, void *arg3) {
+s32 triangle_get_normal(void *arg0, void *arg1, void *arg2, void *arg3) {
     Vec3f vertices[3];
     Vec3f normal;
     Vec3f first_edge;
@@ -1799,12 +1799,12 @@ s32 func_15144E80(void *arg0, void *arg1, void *arg2, void *arg3) {
     second_edge.x = vertices[2].x - vertices[1].x;
     second_edge.y = vertices[2].y - vertices[1].y;
     second_edge.z = vertices[2].z - vertices[1].z;
-    func_151450B4(&first_edge, &second_edge, arg3);
-    func_151450B4(&first_edge, arg3, arg1);
+    vec3f_cross(&first_edge, &second_edge, arg3);
+    vec3f_cross(&first_edge, arg3, arg1);
     *(Vec3f *)arg2 = first_edge;
     return 1;
 }
-void func_151450B4(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+void vec3f_cross(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->x = arg0->y * arg1->z - arg0->z * arg1->y;
     arg2->y = arg0->z * arg1->x - arg0->x * arg1->z;
     arg2->z = arg0->x * arg1->y - arg0->y * arg1->x;
@@ -1855,7 +1855,7 @@ s32 func_151451F0(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f32 arg4,
     }
     return 0;
 }
-f32 func_15144A74(Vec3f *, Vec3f *);
+f32 vec3f_dot(Vec3f *, Vec3f *);
 
 s32 func_151452C4(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
                   Vec3f *arg4, Vec3f *arg5, f32 *arg6, f32 *arg7) {
@@ -1901,7 +1901,7 @@ s32 func_151452C4(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
         delta.x = arg4->x - ((Vec3f *)arg0)->x;
         delta.y = arg4->y - ((Vec3f *)arg0)->y;
         delta.z = arg4->z - ((Vec3f *)arg0)->z;
-        dot = func_15144A74(&delta, arg1);
+        dot = vec3f_dot(&delta, arg1);
     }
     if (dot < 0.0f) {
         return 0;
@@ -2311,8 +2311,8 @@ s32 func_15146078(f32 *direction, Vec3f *first,
         first->x = 1.0;
         ((f32 *)first)[first_axis] = 1.0;
         ((f32 *)first)[second_axis] = -direction[0] - direction[first_axis] / direction[second_axis];
-        func_151450B4(first, (Vec3f *)direction, second);
-        func_151450B4(second, (Vec3f *)direction, first);
+        vec3f_cross(first, (Vec3f *)direction, second);
+        vec3f_cross(second, (Vec3f *)direction, first);
         vector_normalize(first, first, &magnitude, &inverse);
         vector_normalize(second, second, &magnitude, &inverse);
     }
@@ -2448,7 +2448,7 @@ s32 func_1514654C(Actor *arg0, ActorAttachment *arg1, s32 arg2,
 
 
 
-s32 func_1514672C(struct17 *arg0) {
+s32 vector_is_in_world(struct17 *arg0) {
     f32 hi = 19500.0f;
     {
         f32 x = fabsf(arg0->unk0);

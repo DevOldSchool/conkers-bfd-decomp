@@ -13,14 +13,14 @@
 
 /* This unit's .data section, 0x800872A0-0x80087384 plus end-of-object padding
  * to 0x80087390, in address order. The definitions after func_1508DC24's
- * counter follow that function below. Other units declare D_800872A0,
+ * counter follow that function below. Other units declare gRaceEntries,
  * D_80087358 and D_80087380 extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-RaceEntry *D_800872A0 = NULL;
+RaceEntry *gRaceEntries = NULL;
 /* Unreferenced by native code; three zero words. */
 s32 D_800872A4[] = { 0, 0, 0 };
-/* Five-entry tables indexed by D_800E0BD0. */
+/* Five-entry tables indexed by gBotSkill. */
 f32 D_800872B0[] = { 1.5f, 1.2f, 0.8f, 0.4f, 0.15f };
 s16 D_800872C4[] = { -1, -1, 600, 240, 0 };
 s8 D_800872D0[] = { 80, 70, 60, 60, 45 };
@@ -31,7 +31,7 @@ s8 D_800872F0[] = { 30, 25, 20, 15, 15 };
 f32 D_800872F8[] = { 0.05f, 0.1f, 0.125f, 0.25f, 1.0f };
 /* Unreferenced by native code. */
 f32 D_8008730C[] = { 0.0f, 0.025f, 0.05f, 0.075f, 0.0f };
-/* Three ranges for each D_800E0BD0 value. */
+/* Three ranges for each gBotSkill value. */
 s16 D_80087320[] = {
     900, 300, 80,
     600, 300, 80,
@@ -183,12 +183,12 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     s32 length;
     u8 node;
 
-    D_800872A0 = NULL;
+    gRaceEntries = NULL;
     start = path_node_find_index_by_id(arg0);
     if (start == 255) {
         return;
     }
-    priority = D_800D23A8 * 255;
+    priority = gRaceReversed * 255;
     chosen = 255;
     current = &gPathNodes[start];
     priority &= 255;
@@ -197,8 +197,8 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
         if (node != 255) {
             candidate = &gPathNodes[node];
             if (candidate->type == 0 &&
-                ((D_800D23A8 == 0 && candidate->unk_F >= priority) ||
-                 (D_800D23A8 != 0 && priority >= candidate->unk_F))) {
+                ((gRaceReversed == 0 && candidate->unk_F >= priority) ||
+                 (gRaceReversed != 0 && priority >= candidate->unk_F))) {
                 priority = candidate->unk_F & 255;
                 chosen = node;
             }
@@ -224,11 +224,11 @@ void func_150870D0(s32 arg0, s32 arg1, s32 arg2) {
     D_800D2398 = arg1;
     arg1 += arg2;
     D_800D2394 = 0;
-    D_800872A0 = (RaceEntry *)memory_alloc(arg1 * sizeof(RaceEntry), 1, 0, 0);
+    gRaceEntries = (RaceEntry *)memory_alloc(arg1 * sizeof(RaceEntry), 1, 0, 0);
     index = 0;
     if (arg1 > 0) {
         do {
-            object = &D_800872A0[index];
+            object = &gRaceEntries[index];
             func_15088824(object);
             object->nodes[0] = backward;
             object->nodes[1] = start;
@@ -303,7 +303,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
     f32 scores[13];
 
     iterations = 0;
-    entries = D_800872A0;
+    entries = gRaceEntries;
     if (entries != NULL) {
         entry = &entries[arg0];
         actor = &gActors[entry->actor];
@@ -442,11 +442,11 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         if (arg0 == 0) {
             for (i = 0; i < D_800D2398; i++) {
                 order[i] = i;
-                scores[i] = D_800872A0[i].steps + D_800872A0[i].phase;
-                if (D_800872A0[i].place != 0x7F) {
-                    scores[i] += 30000.0f - D_800872A0[i].place * 1000.0f;
+                scores[i] = gRaceEntries[i].steps + gRaceEntries[i].phase;
+                if (gRaceEntries[i].place != 0x7F) {
+                    scores[i] += 30000.0f - gRaceEntries[i].place * 1000.0f;
                 }
-                index = D_800872A0[i].actor;
+                index = gRaceEntries[i].actor;
                 if (D_800D18A0 & (1 << index)) {
                     scores[i] -= 10000.0f;
                 }
@@ -469,7 +469,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                 }
             } while (sorted == 0);
             for (i = 0; i < D_800D2398; i++) {
-                D_800872A0[order[i]].rank = i + 1;
+                gRaceEntries[order[i]].rank = i + 1;
             }
         }
     }
@@ -483,9 +483,9 @@ void func_15087CC0(void) {
     Actor *temp_a1;
 
     D_800D23A9 = 0;
-    if (D_800872A0 != NULL) {
+    if (gRaceEntries != NULL) {
         for (var_s0 = 0; var_s0 < D_800D2398; var_s0++) {
-            temp_a0 = &D_800872A0[var_s0];
+            temp_a0 = &gRaceEntries[var_s0];
             temp_a1 = gActors;
             temp_a1 += temp_a0->actor;
             if (temp_a1->camera != NULL) {
@@ -506,8 +506,8 @@ void func_15087DCC(s32 arg0, s32 group) {
     RaceEntry *temp_v1;
     u8 temp_v0;
 
-    if (D_800872A0 != NULL) {
-        temp_v1 = &D_800872A0[arg0];
+    if (gRaceEntries != NULL) {
+        temp_v1 = &gRaceEntries[arg0];
         if (group != temp_v1->group) {
             if (group != 0) {
                 temp_v0 = func_150888A8((s32)temp_v1->nodes[0], temp_v1->nodes[1], 1);
@@ -518,8 +518,8 @@ void func_15087DCC(s32 arg0, s32 group) {
         }
     }
 }
-/* Call context: func_1505A630: unique active project prototype */
-u16 func_1505A630(f32, f32, s32);
+/* Call context: math_heading: unique active project prototype */
+u16 math_heading(f32, f32, s32);
 
 void func_15087E54(s32 arg0, Actor *arg1) {
     s32 angle;
@@ -527,9 +527,9 @@ void func_15087E54(s32 arg0, Actor *arg1) {
     u16 temp_t9;
     RaceEntry *temp_v0;
 
-    if (D_800872A0 != NULL) {
-        temp_v0 = &D_800872A0[arg0];
-        angle = (func_1505A630(temp_v0->directionZ, temp_v0->directionX, 0) + 0x4000);
+    if (gRaceEntries != NULL) {
+        temp_v0 = &gRaceEntries[arg0];
+        angle = (math_heading(temp_v0->directionZ, temp_v0->directionX, 0) + 0x4000);
         temp_t7 = angle;
         temp_t9 = temp_t7 - arg1->moveAngle;
         if (temp_t9 & 0x8000) {
@@ -541,16 +541,16 @@ void func_15087E54(s32 arg0, Actor *arg1) {
         }
     }
 }
-/* Call context: func_1505A630: unique active declaration in the allowed source */
+/* Call context: math_heading: unique active declaration in the allowed source */
 
 void func_15087EF0(s32 arg0, Actor *arg1) {
     union { RaceEntry *entry; s32 angle; } value;
     s32 temp_v0;
 
-    if (D_800872A0 != NULL) {
-        value.entry = &D_800872A0[arg0];
-        temp_v0 = func_1505A630(value.entry->directionZ, value.entry->directionX, 0);
-        if (D_800D23A8 == 0) {
+    if (gRaceEntries != NULL) {
+        value.entry = &gRaceEntries[arg0];
+        temp_v0 = math_heading(value.entry->directionZ, value.entry->directionX, 0);
+        if (gRaceReversed == 0) {
             if (value.entry->trackSide < 0.5f) {
                 value.angle = (temp_v0 + 0x4A00) & 0xFFFF;
             } else {
@@ -570,8 +570,8 @@ void func_15087EF0(s32 arg0, Actor *arg1) {
 void func_15087FC4(s32 arg0, s32 actor) {
     RaceEntry *entry;
 
-    if (D_800872A0 != NULL) {
-        entry = &D_800872A0[arg0];
+    if (gRaceEntries != NULL) {
+        entry = &gRaceEntries[arg0];
         entry->actor = actor;
     }
 }
@@ -579,8 +579,8 @@ void func_15087FC4(s32 arg0, s32 actor) {
 void func_15087FEC(s32 arg0, s32 arg1) {
     RaceEntry *entry;
 
-    if (D_800872A0 != NULL) {
-        entry = &D_800872A0[arg0];
+    if (gRaceEntries != NULL) {
+        entry = &gRaceEntries[arg0];
         entry->targetTrackSide = (f32) ((f32) arg1 * 0.00390625f);
     }
 }
@@ -615,10 +615,10 @@ s32 func_150880F8(s32 arg0, s32 scriptKey) {
     s8 state;
 
     result = 0;
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return 0;
     }
-    entry = &D_800872A0[arg0];
+    entry = &gRaceEntries[arg0];
     state = entry->state;
     actor = &gActors[entry->actor];
     if (state == 0) {
@@ -635,10 +635,10 @@ s32 func_150880F8(s32 arg0, s32 scriptKey) {
 s32 func_150881CC(u8 *arg0) {
     RaceEntry *entry;
 
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return 0;
     }
-    entry = &D_800872A0[(s32) arg0];
+    entry = &gRaceEntries[(s32) arg0];
     return (s32) (entry->trackSide * 256.0f);
 }
 
@@ -647,10 +647,10 @@ s32 func_15088218(s32 arg0) {
     s32 steps;
     s32 temp_v0;
 
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return 0;
     }
-    temp_a0 = &D_800872A0[arg0];
+    temp_a0 = &gRaceEntries[arg0];
     steps = temp_a0->steps;
     temp_v0 = steps * 0x10;
     temp_v0 += (s32) (temp_a0->phase * 16.0f);
@@ -659,19 +659,19 @@ s32 func_15088218(s32 arg0) {
 s32 func_15088270(s32 arg0) {
     RaceEntry *entry;
 
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return 0;
     }
-    entry = &D_800872A0[arg0];
+    entry = &gRaceEntries[arg0];
     return (s32) entry->speed;
 }
 s8 func_150882B0(s32 arg0) {
     RaceEntry *entry;
 
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return 0;
     }
-    entry = &D_800872A0[arg0];
+    entry = &gRaceEntries[arg0];
     return entry->lap;
 }
 
@@ -682,14 +682,14 @@ s32 func_150882E4(s32 arg0, s32 arg1) {
     s32 var_a3;
     s32 group;
 
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return 0x10;
     }
-    temp_v1 = &D_800872A0[arg0];
+    temp_v1 = &gRaceEntries[arg0];
     group = temp_v1->rank + arg1;
     var_a3 = 0;
     if (D_800D2398 > 0) {
-        var_a2 = D_800872A0;
+        var_a2 = gRaceEntries;
         do {
         if ((group == var_a2->rank) && (var_a3 != arg0)) {
             var_a0 = temp_v1->steps * 0x10 + (s32)(temp_v1->phase * 16.0f);
@@ -721,10 +721,10 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     s8 group;
     s8 self;
 
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return NULL;
     }
-    entry = &D_800872A0[arg0];
+    entry = &gRaceEntries[arg0];
     if (arg1 >= 0) {
         sign = -1.0f;
     } else {
@@ -744,7 +744,7 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     best = 10000.0f;
     for (i = 0; i < D_800D2398; i++) {
         // RULE-EXCEPTION: reuse, entry moves from the caller's entry to each candidate (0x15088498 addu $v1,$t2,$t7 rebuilds it in the prologue entry's register); a separate candidate pointer scores 200
-        entry = &D_800872A0[i];
+        entry = &gRaceEntries[i];
         if (self != entry->actor && (group == 0 || group == entry->group)) {
             x = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->x_position;
             z = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->z_position;
@@ -765,14 +765,14 @@ s32 func_1508855C(s32 arg0) {
     s32 i;
 
     index = (arg0 - (s32)gActors) / 0x32C;
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return -1;
     }
     if (index == 0) {
         return 0;
     }
     for (i = 1; i < D_800D2398 + D_800D2399; i++) {
-        if (index == D_800872A0[i].actor) {
+        if (index == gRaceEntries[i].actor) {
             return i;
         }
     }
@@ -784,12 +784,12 @@ void func_150885EC(s32 arg0, s32 arg1) {
     s32 actor;
     s32 sp20;
 
-    if (D_800872A0 != NULL) {
-        actor = D_800872A0[arg1].actor;
-        sp20 = D_800872A0[arg1].state;
-        bcopy(&D_800872A0[arg0], &D_800872A0[arg1], sizeof(RaceEntry));
-        D_800872A0[arg1].actor = actor;
-        D_800872A0[arg1].state = sp20;
+    if (gRaceEntries != NULL) {
+        actor = gRaceEntries[arg1].actor;
+        sp20 = gRaceEntries[arg1].state;
+        bcopy(&gRaceEntries[arg0], &gRaceEntries[arg1], sizeof(RaceEntry));
+        gRaceEntries[arg1].actor = actor;
+        gRaceEntries[arg1].state = sp20;
     }
 }
 void func_15088824(RaceEntry *);
@@ -799,7 +799,7 @@ s32 func_1508868C(u8 *arg0) {
     s32 var_v1;
     s32 var_v0;
 
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return -1;
     }
     var_v0 = 1;
@@ -809,9 +809,9 @@ s32 func_1508868C(u8 *arg0) {
             if (!(D_800D2394 & var_v0)) {
                 D_800D2394 |= var_v0;
                 var_v1 += D_800D2398;
-                func_15088824(&D_800872A0[var_v1]);
-                D_800872A0[var_v1].state = 1;
-                D_800872A0[var_v1].actor =
+                func_15088824(&gRaceEntries[var_v1]);
+                gRaceEntries[var_v1].state = 1;
+                gRaceEntries[var_v1].actor =
                     (s8)(((s32)arg0 - (s32)gActors) / 812);
                 return var_v1;
             }
@@ -826,17 +826,17 @@ s32 func_1508855C(s32);                             /* extern */
 void func_15088780(s32 arg0) {
     s32 temp_v0;
 
-    if (D_800872A0 != NULL) {
+    if (gRaceEntries != NULL) {
         temp_v0 = func_1508855C(arg0);
-        D_800872A0[temp_v0].actor = 0;
+        gRaceEntries[temp_v0].actor = 0;
         D_800D2394 &= ~(1 << (temp_v0 - D_800D2398));
     }
 }
 s32 func_150887F8(void) {
-    if (D_800872A0 == NULL) {
+    if (gRaceEntries == NULL) {
         return 0;
     }
-    return D_800872A0->cameraNodes[2] == 0xFF;
+    return gRaceEntries->cameraNodes[2] == 0xFF;
 }
 void func_15088824(RaceEntry *arg0) {
     arg0->nodes[0] = 0;
@@ -930,7 +930,7 @@ s32 func_15088A08(RaceEntry *entry, f32 arg1) {
         entry->nodes[2] = entry->nodes[3];
         entry->nodes[3] = func_150888A8(entry->nodes[1], entry->nodes[2], entry->group);
         changed = 1;
-        if (D_800D23A8 == 0) {
+        if (gRaceReversed == 0) {
             kind = gPathNodes[entry->nodes[1]].unk_F;
             if (kind == 5) {
                 D_800D2390 = 1;
@@ -1006,7 +1006,7 @@ s32 func_15088A08(RaceEntry *, f32);
 void func_15088F30(RaceEntry *, f32 *, f32 *, f32 *);
 f32 math_catmull_rom(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
-f32 func_15144BC8(f32);
+f32 math_wrap_degrees(f32);
 
 void func_15088D58(Actor *arg0) {
     RaceEntry *entry;
@@ -1026,7 +1026,7 @@ void func_15088D58(Actor *arg0) {
 
     index = func_1508855C((s32)arg0);
     if (index >= 0) {
-        entry = &D_800872A0[index];
+        entry = &gRaceEntries[index];
         entry->trackSide = 0.5f;
         entry->targetTrackSide = 0.5f;
         entry->phase = 0.5f;
@@ -1051,7 +1051,7 @@ void func_15088D58(Actor *arg0) {
         arg0->x_position = func_150498A4(xs, 0, entry->phase, &x_derivative);
         arg0->y_position = math_catmull_rom(ys, 0, entry->phase);
         arg0->z_position = func_150498A4(zs, 0, entry->phase, &z_derivative);
-        angle = func_15144BC8((f32)(func_1505A630(entry->directionZ, entry->directionX, 0) + 0x8000) * 0.005493164f);
+        angle = math_wrap_degrees((f32)(math_heading(entry->directionZ, entry->directionX, 0) + 0x8000) * 0.005493164f);
         arg0->yaw = angle;
         rotation = (s32)(short)(s32)(angle * 182.04445f) - 0x4000;
         arg0->facingAngle = rotation;
@@ -1178,7 +1178,7 @@ void func_150891E8(RaceEntry *arg0, void *arg1) {
                         nextNode = &gPathNodes[node->links[j]];
                         // The ROM unrolls this five-link loop by four. IDO sizes the body by
                         // operation count, and `== 0` / `!= 0` here make it too large for that.
-                        if ((!D_800D23A8 && nextNode->unk_F == 3) || (D_800D23A8 && nextNode->unk_F != 3)) {
+                        if ((!gRaceReversed && nextNode->unk_F == 3) || (gRaceReversed && nextNode->unk_F != 3)) {
                             arg0->cameraNextNode = node->links[j];
                         }
                     }
@@ -1282,7 +1282,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
         return;
     }
     if (arg0->cameraActive == 0) {
-        next = D_800D23A8 + 1;
+        next = gRaceReversed + 1;
         for (i = 0; i < gPathNodeCount; i++) {
             p = &gPathNodes[i];
             if (p->type == 6 && p->unk_F == next) {
@@ -1399,17 +1399,17 @@ s32 func_15089BC0(void) {
     gBotTable->actorCursor = 0;
     gBotTable->rankingCursor = 0;
     gBotTable->tableId = id;
-    gBotTable->playerCostScale = D_800872B0[D_800E0BD0];
+    gBotTable->playerCostScale = D_800872B0[gBotSkill];
     gBotTable->pointCount = 0;
     scales = D_800872F8;
     for (i = 0; i < 16; i++) {
         gBotTable->sightMasks[i] = 0;
-        gBotTable->aimRate[i] = scales[D_800E0BD0];
+        gBotTable->aimRate[i] = scales[gBotSkill];
         gBotTable->aimX[i] = 0.0f;
         gBotTable->aimY[i] = 0.0f;
         gBotTable->aimZ[i] = 0.0f;
     }
-    gBotTable->unk_0C = D_800872F0[D_800E0BD0];
+    gBotTable->unk_0C = D_800872F0[gBotSkill];
     return 0;
 }
 
@@ -1742,7 +1742,7 @@ s32 func_1508A6FC(void) {
                 }
                 if (state == 5) {
                     timers21C[i] = 0x1E;
-                    gBotTable->aimRate[i] = D_800872F8[D_800E0BD0];
+                    gBotTable->aimRate[i] = D_800872F8[gBotSkill];
                     gBotTable->aimX[i] = random_fraction() * 50.0f + actor->x_position;
                     gBotTable->aimY[i] = actor->y_position + 40.0f;
                     gBotTable->aimZ[i] = random_fraction() * 50.0f + actor->z_position;
@@ -1757,14 +1757,14 @@ s32 func_1508A6FC(void) {
             targeted:
                 idle = 0;
                 trigger = 0;
-                if (D_800872D0[D_800E0BD0] < timers29C[i]) {
+                if (D_800872D0[gBotSkill] < timers29C[i]) {
                     timers29C[i] = 0;
                     previous = -1;
                 }
                 if (timers29C[i] >= 0 && previous < 0) {
                     trigger = 1;
                 }
-                if (D_800872C4[D_800E0BD0] != -1 && timers21C[i] >= D_800872C4[D_800E0BD0]) {
+                if (D_800872C4[gBotSkill] != -1 && timers21C[i] >= D_800872C4[gBotSkill]) {
                     limit = 1;
                 }
                 gBotTable->aimSide[i] += (gBotTable->wantedAimSide[i] - gBotTable->aimSide[i]) >> 2;
@@ -1776,7 +1776,7 @@ s32 func_1508A6FC(void) {
                 if (timers29C[i] == 0) {
                     gBotTable->wantedAimSide[i] = 0;
                     gBotTable->wantedAimDrop[i] = 0;
-                    if (D_800872E8[D_800E0BD0] < (s32)(random_fraction() * 100.0f)) {
+                    if (D_800872E8[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
                         if (random_fraction() > 0.5f) {
                             gBotTable->wantedAimSide[i] = -50;
                         } else {
@@ -1791,7 +1791,7 @@ s32 func_1508A6FC(void) {
                 }
             }
             if (idle && gBotTable->tableId != 0xB8) {
-                timers29C[i] = -D_800872E0[D_800E0BD0];
+                timers29C[i] = -D_800872E0[gBotSkill];
             }
             hit = actor->unk22C & 0x200;
             actor->unk22C &= ~0x200;
@@ -2280,7 +2280,7 @@ void func_1508C1A4(s32 arg0, s32 arg1) {
             }
         } else if (from->type == 0x1F) {
             y0 = from->y + 80.0f;
-        } else if (to->inner->flag84 && D_800872C4[D_800E0BD0] != -1) {
+        } else if (to->inner->flag84 && D_800872C4[gBotSkill] != -1) {
             x0 = from->pointX;
             y0 = from->pointY;
             z0 = from->pointZ;
@@ -2297,7 +2297,7 @@ void func_1508C1A4(s32 arg0, s32 arg1) {
             }
         } else if (to->type == 0x1F) {
             y1 = to->y + 80.0f;
-        } else if (fromFlag && D_800872C4[D_800E0BD0] != -1) {
+        } else if (fromFlag && D_800872C4[gBotSkill] != -1) {
             x1 = to->pointX;
             y1 = to->pointY;
             z1 = to->pointZ;
@@ -2486,9 +2486,9 @@ typedef struct GameB4080CameraTarget {
 } GameB4080CameraTarget;
 
 f32 sinf(f32);
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 void func_150DA5EC(Actor *, f32);
-f32 func_15144BC8(f32);
+f32 math_wrap_degrees(f32);
 
 s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     GameB4080CameraTarget *target;
@@ -2563,7 +2563,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         }
         dx = 0.0f;
         dz = 0.0f;
-        if (gBotTable->tableId == 0xB9 || D_800E0BD0 >= 3) {
+        if (gBotTable->tableId == 0xB9 || gBotSkill >= 3) {
             switch (actor->extension->currentAction) {
             case 0x18:
             case 0x41:
@@ -2633,15 +2633,15 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             dx -= dz * side;
             dz += oldDx * side;
         }
-        wanted = (u32)func_1505A630(dx, -dz, 0) * 0.005493164f;
+        wanted = (u32)math_heading(dx, -dz, 0) * 0.005493164f;
         if (kind != 3) {
             current = ((GameB4080CameraLink *)actor->extension)->angles[0];
         } else {
             current = actor->yaw - 90.0f;
         }
-        wanted = func_15144BC8(wanted);
-        current = func_15144BC8(current);
-        yawDiff = func_15144BC8(current - wanted);
+        wanted = math_wrap_degrees(wanted);
+        current = math_wrap_degrees(current);
+        yawDiff = math_wrap_degrees(current - wanted);
         if (yawDiff > 180.0f) {
             // RULE-EXCEPTION: operand order, 0x1508D0AC add.s $fv1,$ft1,$fv0 adds to a loaded -360.0; `-= 360.0f` scores 2483 and `+= -360.0f` scores 10
             yawDiff = -360.0f + yawDiff;
@@ -2657,7 +2657,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         gBotTable->aimY[arg0] += rise * speed;
         // RULE-EXCEPTION: reuse, rise holds both height offsets (0x1508D128 and 0x1508D15C sub.s $fa1 use the argument register of 0x1508D1A8); passing the second one directly scores 1305
         rise = ((GameB4080CameraLink *)actor->extension)->height - gBotTable->aimY[arg0];
-        wanted = (u32)func_1505A630(dist, rise, 0) * 0.005493164f;
+        wanted = (u32)math_heading(dist, rise, 0) * 0.005493164f;
         // RULE-EXCEPTION: reuse, current holds the pitch heading here as it held the yaw heading above (0x1508D1F4 lwc1 $fa1,0x170($t6) takes the same register); a separate local scores 4322
         current = ((GameB4080CameraLink *)actor->extension)->angles[1];
         while (wanted > 180.0f) {
@@ -2666,7 +2666,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
         while (current > 180.0f) {
             current -= 360.0f;
         }
-        pitchDiff = func_15144BC8(current - wanted);
+        pitchDiff = math_wrap_degrees(current - wanted);
         while (pitchDiff > 180.0f) {
             pitchDiff -= 360.0f;
         }
@@ -2700,7 +2700,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
             out = &((GameB4080CameraLink *)actor->extension)->pitch;
             ((GameB4080CameraLink *)actor->extension)->angles[0] -= yawDiff;
             ((GameB4080CameraLink *)actor->extension)->angles[1] = wanted;
-            func_15048758(((GameB4080CameraLink *)actor->extension)->angles);
+            math_wrap_degrees_in_place(((GameB4080CameraLink *)actor->extension)->angles);
             ((GameB4080CameraLink *)actor->extension)->previous[0] = ((GameB4080CameraLink *)actor->extension)->angles[0];
             ((GameB4080CameraLink *)actor->extension)->previous[1] = ((GameB4080CameraLink *)actor->extension)->angles[1];
             ((GameB4080CameraLink *)actor->extension)->stickX = 0;
@@ -2742,7 +2742,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 ((GameB4080CameraLink *)actor->extension)->buttons = 0x2000;
                 if (mode == 1) {
                     actor->extension->heldButtonsTicks = 2;
-                    if (D_800872D8[D_800E0BD0] < gBotTable->fireTimers[arg0]) {
+                    if (D_800872D8[gBotSkill] < gBotTable->fireTimers[arg0]) {
                         ((GameB4080CameraLink *)actor->extension)->buttons &= ~0x2000;
                         actor->extension->heldButtonsTicks = 0;
                     }
@@ -2825,7 +2825,7 @@ s32 func_1508D850(s32 arg0) {
         range = 2;
     }
     // RULE-EXCEPTION: once-used copy, limit takes $v1 for lh v1 at 0x1508D950 (and lui v1 at 0x1508D888); the inline lookup scores 584 (first diff 0x1508D854 lui a3)
-    limit = D_80087320[D_800E0BD0 * 3 + range];
+    limit = D_80087320[gBotSkill * 3 + range];
     if (limit < timers[arg0]) {
         timers[arg0] = 0;
         if (gBotTable->sightMasks[arg0] & (0x10000 << targets[arg0])) {
@@ -2834,7 +2834,7 @@ s32 func_1508D850(s32 arg0) {
     }
     if (timers[arg0] == 0) {
         ((GameB4080TargetState *)self->extension)->active12A = 0;
-        if (D_800872E8[D_800E0BD0] < (s32)(random_fraction() * 100.0f)) {
+        if (D_800872E8[gBotSkill] < (s32)(random_fraction() * 100.0f)) {
             ((GameB4080TargetState *)self->extension)->active12A = 1;
         }
     }

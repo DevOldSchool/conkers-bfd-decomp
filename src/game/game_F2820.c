@@ -55,7 +55,7 @@ void *func_150C5370(void *arg0, s32 arg1) {
 }
 
 void func_150C5430(void *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_150C5450(void *arg0) {
     effect_free(arg0);

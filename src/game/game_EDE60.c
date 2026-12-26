@@ -17,7 +17,7 @@ void func_150C09B0(s32 arg0, s32 arg1, u8 arg2) {
 }
 void func_150C09F0(void *arg0) {
     func_150C0A48(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_150C0A1C(void *arg0) {
     func_150C0A48(arg0);

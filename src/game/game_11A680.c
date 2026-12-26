@@ -9,15 +9,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_resource_helpers.md
  */
 
-/* Call context: func_15144BC8: unique active project prototype */
-f32 func_15144BC8(f32);
+/* Call context: math_wrap_degrees: unique active project prototype */
+f32 math_wrap_degrees(f32);
 
 f32 func_150ED1D0(f32 arg0, f32 arg1) {
     f32 temp_fv0;
     f32 var_fv1;
 
-    arg0 = func_15144BC8(arg0);
-    temp_fv0 = func_15144BC8(func_15144BC8(arg1) - arg0);
+    arg0 = math_wrap_degrees(arg0);
+    temp_fv0 = math_wrap_degrees(math_wrap_degrees(arg1) - arg0);
     var_fv1 = temp_fv0;
     if (temp_fv0 > 180.0f) {
         var_fv1 = -360.0f + temp_fv0;
@@ -25,10 +25,10 @@ f32 func_150ED1D0(f32 arg0, f32 arg1) {
     return var_fv1;
 }
 
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 
 f32 func_150ED234(Actor *arg0, Actor *arg1) {
-    return func_150ED1D0((f32)(func_1505A630(arg1->x_position - arg0->x_position,
+    return func_150ED1D0((f32)(math_heading(arg1->x_position - arg0->x_position,
                                             arg0->z_position - arg1->z_position, 0) + 0x4000) * 0.005493164f,
                          arg0->yaw);
 }
@@ -299,9 +299,9 @@ void func_150ED748(Actor *arg0) {
     } else if (gDebugActorIndex < gPlayerCountWithBots) {
         func_1504C854((struct Game77BE0State *)arg0);
         if ((idx < 4) && (gPlayerControllers[idx]->button & 0x2000)) {
-            D_800CC288 = 0x2000;
+            gActorButtonsPressed = 0x2000;
         }
-        if (D_800CC288 & 0x2000) {
+        if (gActorButtonsPressed & 0x2000) {
             arg0->wantedAnimation = 1;
         }
     }
@@ -315,12 +315,12 @@ void func_150ED748(Actor *arg0) {
     }
     if (arg0->scriptKey == 0xD) {
         func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
-    } else if ((!gMultiplayer) && (D_800CC268 & 1)) {
+    } else if ((!gMultiplayer) && (gActorTouchMask & 1)) {
         if ((!gActors[arg0->owner].parentIndexPlusOne) && (!gActors[arg0->owner].extension->currentAction) && (arg0->taskAttributes & 0x400)) {
             if ((gActors[arg0->owner].stickSpeed > 15.0f) && (gActors[arg0->owner].y_velocity > 10.0f)) {
                 func_1505327C(arg0, 68.0f, 4.0f, 0xD, 5);
             } else if ((!gActors[arg0->owner].disable_run) && (gActors[arg0->owner].heightAboveGround > 70.0f) && (!gActors[arg0->owner].stunned) &&
-                       (func_1505A6F8(&gActors[arg0->owner], arg0) < 100.0f)) {
+                       (actor_distance_xz(&gActors[arg0->owner], arg0) < 100.0f)) {
                 func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
             }
         }

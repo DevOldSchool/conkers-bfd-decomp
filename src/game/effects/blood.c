@@ -326,7 +326,7 @@ s32 func_151346D0(s32 arg0, BloodDripEffect *arg1, s32 arg2) {
     return arg0;
 }
 void func_151346EC(void *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513470C(void *arg0) {
     effect_free(arg0);
@@ -710,7 +710,7 @@ void func_15134E48(void *arg0) {
     }
 }
 void func_151352EC(void *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513530C(void *arg0) {
     effect_free(arg0);
@@ -1796,7 +1796,7 @@ typedef struct Blood3783CHit {
 typedef void *(*Blood3783CSpawn)(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32,
                                  s32, s32, s32, f32, s32, s32, s32, s32);
 
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 void func_15145A50(void *);
 void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
@@ -1829,7 +1829,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     probe.x = position.x;
     probe.y = position.y + 100.0f;
     probe.z = position.z;
-    if (func_1514672C(&probe.x) == 0) {
+    if (vector_is_in_world(&probe.x) == 0) {
         return;
     }
     if (func_15046C80(&probe.x, 0, probe.y - 500.0f, &hit) != 0) {
@@ -2137,7 +2137,7 @@ typedef struct {
     s16 value72, value74;
     u8 pad76[6];
 } Blood38424Burst;
-void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *actor_find_attachment(void *, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
@@ -2149,7 +2149,7 @@ void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 
     Vec3f first;
     Vec3f second;
 
-    func_1503F404((s32)&parent->jointMatrices[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
+    actor_matrix_decompose((s32)&parent->jointMatrices[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
                   (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                   (s32)&second.y, (s32)&second.z);
     burst.scale.x = 1.0f;
@@ -2402,7 +2402,7 @@ typedef struct BloodParticlePacket {
     s32 soundHandle;
 } BloodParticlePacket;
 
-void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
@@ -2484,7 +2484,7 @@ void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
         u32 yaw;
         u32 pitch;
 
-        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -2705,7 +2705,7 @@ void func_15139768(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 g
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -2826,7 +2826,7 @@ void func_15139D74(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -3140,7 +3140,7 @@ void func_1513A6E0(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -3263,7 +3263,7 @@ void func_1513ABB8(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
@@ -3394,7 +3394,7 @@ void func_1513B0F8(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+    actor_matrix_decompose((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                   (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                   (s32)&second[0], (s32)&second[1], (s32)&second[2]);
     drop.field0 = 1.0f;

@@ -25,7 +25,7 @@ typedef struct ColourFramebufferEffect {
 } ColourFramebufferEffect;
 
 s32 fade_get_opacity(s32);
-s32 func_15181CC8(s32);
+s32 wipe_is_open(s32);
 
 void colour_framebuffer_run_effects(s32 arg0) {
     u8 row;
@@ -44,7 +44,7 @@ void colour_framebuffer_run_effects(s32 arg0) {
                 if ((effect->payload.unk_00 & 2) && gCutsceneState[0] == 1) {
                     enabled = 0;
                 }
-                if ((effect->payload.unk_00 & 8) && (func_15181CC8(0) == 0 || fade_get_opacity(0) != 0)) {
+                if ((effect->payload.unk_00 & 8) && (wipe_is_open(0) == 0 || fade_get_opacity(0) != 0)) {
                     enabled = 0;
                 }
                 if (enabled) {

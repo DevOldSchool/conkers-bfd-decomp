@@ -22,7 +22,7 @@ typedef struct Game113480Impact {
 void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
-f32 func_15144A74(Vec3f *, Vec3f *);
+f32 vec3f_dot(Vec3f *, Vec3f *);
 s32 func_15145C90(s32);
 
 void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u8 arg5, s32 group, u8 arg7, u8 alpha,
@@ -64,7 +64,7 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u
         offset.x = impact.point.x - packet.position.x;
         offset.y = impact.point.y - packet.position.y;
         offset.z = impact.point.z - packet.position.z;
-        if (func_15144A74(&offset, &impact.point) < 0.0f) {
+        if (vec3f_dot(&offset, &impact.point) < 0.0f) {
             impact.side = -1.0f;
         } else {
             impact.side = 1.0f;

@@ -231,7 +231,7 @@ typedef struct Game169510CornerRow {
 
 void func_1513FFF4(void *, u8, u8);
 void func_151400D0(Vtx_t *, Game169510CornerRow *);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with memcpy;
 // arg1 is null-tested, replaced by &gBeamDefaultColors and passed to func_151400D0.
@@ -268,9 +268,9 @@ void *func_1513C350(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 ex
     effect->lights.ambient = 0;
     if (maxLights != 0) {
         for (index = 0; index <= gViewLastIndex; index++) {
-            effect->lights.lights[index] = func_1515D480(maxLights);
+            effect->lights.lights[index] = light_alloc_array(maxLights);
         }
-        effect->lights.ambient = func_1515D440();
+        effect->lights.ambient = light_alloc_ambient();
     }
     if (arg7 != 0) {
         effect->unk_A4 = *(Vec3f *)arg7;
@@ -386,7 +386,7 @@ void *func_1513C804(QuadEffectParams *arg0, s32 arg1, u8 updateCallback, u8 expi
 }
 void func_1513C8D4(void *arg0) {
     func_1513C92C(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513C900(void *arg0) {
     func_1513C92C(arg0);
@@ -434,7 +434,7 @@ void func_1513CA48(u8 *arg0) {
 void func_1513CA6C(void *arg0) {
     func_1513CA48(arg0);
     func_1513CAD4(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1513CAA0(void *arg0) {
     func_1513CA48(arg0);
@@ -730,9 +730,9 @@ void *beam_effect_create_with_colors(BeamEffectParams *arg0, void *arg1, u8 arg2
     effect->attachment.ambient = 0;
     if (maxLights != 0) {
         for (index = 0; index <= gViewLastIndex; index++) {
-            effect->attachment.lights[index] = func_1515D480(maxLights);
+            effect->attachment.lights[index] = light_alloc_array(maxLights);
         }
-        effect->attachment.ambient = func_1515D440();
+        effect->attachment.ambient = light_alloc_ambient();
     }
     return effect;
 }
@@ -773,7 +773,7 @@ void *func_1513D668(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
                          arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, group);
 }
 s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
-s32 func_15144E80(void *arg0, void *arg1, void *arg2, void *arg3);
+s32 triangle_get_normal(void *arg0, void *arg1, void *arg2, void *arg3);
 s32 vector_normalize(Vec3f *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -863,7 +863,7 @@ s32 func_1513D6FC(void *arg0, s16 angle, f32 arg2, f32 arg3, s32 arg4, s32 arg5,
 
         cosB = effect_cos_byte(angle - 0x40);
         sinB = effect_cos_byte(angle);
-        if (func_15144E80((void *)arg5, &u, &v, &w) == 0) {
+        if (triangle_get_normal((void *)arg5, &u, &v, &w) == 0) {
             return 0;
         }
         if (vector_normalize(&u, &u, &length, &inverse) == 0) {
@@ -1113,7 +1113,7 @@ s32 func_1513E2AC(Game169510DrawOwner *owner, s32 arg1, s32 arg2, f32 arg3, f32 
     cosA = effect_cos_byte(arg8 - 0x40);
     sinA = effect_cos_byte(arg8);
     if (arg2 != 0) {
-        if (func_15144E80((void *)arg2, &u, &v, NULL) == 0) {
+        if (triangle_get_normal((void *)arg2, &u, &v, NULL) == 0) {
             return 0;
         }
         vector_normalize(&u, &u, NULL, NULL);

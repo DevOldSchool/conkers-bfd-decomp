@@ -22,7 +22,7 @@ typedef struct GameFE850State {
 
 void func_15059C84(GameFE850State *);
 void func_151467A4(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
-void func_1515D4D4(s32, s32, s32, u8);
+void light_set_ambient(s32, s32, s32, u8);
 
 void func_150D13A0(GameFE850State *arg0) {
     f32 velocity_x;
@@ -67,5 +67,5 @@ void func_150D149C(TimedEffect *arg0) {
     func_151467A4((f32 *)(arg0 + 1) + 2, 10.0f,
                   (f32 *)(arg0 + 1) + 1, 50.0f,
                   100.0f, 123.0f, 0.2489f, sp28);
-    func_1515D4D4((s32)*sp28, D_800DCD20[1], D_800DCD20[2], 0);
+    light_set_ambient((s32)*sp28, gAmbientLightColor[1], gAmbientLightColor[2], 0);
 }

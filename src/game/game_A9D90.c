@@ -36,7 +36,7 @@ void func_1507E1D0(Actor *, f32 *, f32 *, f32 *);
 s32 player_get_stat(s32, s16);
 void wipe_set_center(s32, f32, f32, f32, s32);
 
-void func_1507C8FC(void) {
+void player_update_deaths(void) {
     s32 i;
     f32 x;
     f32 y;
@@ -67,7 +67,7 @@ void func_1507C8FC(void) {
                     continue;
                 }
                 if (player->extension->deathStage == 12) {
-                    if (func_1517EFAC(i) != 0) {
+                    if (fade_is_opaque(i) != 0) {
                         player_lose_life(i);
                     }
                     continue;
@@ -124,7 +124,7 @@ void func_1507C8FC(void) {
         D_8008FDBC &= ~0x80;
     }
 }
-void func_15181D70(s32);
+void wipe_start_closing(s32);
 
 void func_1507CD0C(Actor *arg0) {
     s32 temp_a1;
@@ -134,7 +134,7 @@ void func_1507CD0C(Actor *arg0) {
     temp_lo = temp_a1 / 812;
     arg0->extension->deathStage = 3;
     if (temp_lo <= gViewLastIndex) {
-        func_15181D70(temp_lo);
+        wipe_start_closing(temp_lo);
     }
 }
 typedef struct GameA9D90ActorState {
@@ -149,13 +149,13 @@ typedef struct GameA9D90ActorState {
 
 void func_1504BAF0(void *);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
-void func_1507CD64(Actor *, s32);
+void player_die(Actor *, s32);
 void player_set_stat(s16, s16, s32);
 f32 random_fraction(void);
 void *func_150E7994(s16, f32, u8, s32);
 void func_15169040(s32, u8);
 
-void func_1507CD64(Actor *arg0, s32 arg1) {
+void player_die(Actor *arg0, s32 arg1) {
     s32 slot;
     s32 sound;
     s32 flag;
@@ -440,7 +440,7 @@ void player_lose_life(s32 arg0) {
         func_1509C3A0();
         D_800D18A8 = 1;
         player_set_stat(index.halves[1], 5, D_8008726C);
-        player_set_stat(index.halves[1], 2, D_80087260);
+        player_set_stat(index.halves[1], 2, gStartingLives);
         level_request_change(1, LEVEL_W5_THRONE_ROOM, 0, 0, 0);
     } else {
         D_800D18A0 |= 1U << arg0;
@@ -533,13 +533,13 @@ s32 func_1507D754(Actor *owner) {
         return 1;
     case 0x53:
         if (gMultiplayer != 0) {
-            func_1507CD64(owner, 0xA);
+            player_die(owner, 0xA);
             return 2;
         }
         break;
     case 0x90:
         if (gMultiplayer != 0 && gLevel == LEVEL_WMP_VOLCANO_RACE) {
-            func_1507CD64(owner, 8);
+            player_die(owner, 8);
             return 2;
         }
         break;
@@ -549,7 +549,7 @@ s32 func_1507D754(Actor *owner) {
         func_151BA518(owner, 0xFF, 1);
         func_15145A50((u8 *)owner);
         if (gMultiplayer != 0) {
-            func_1507CD64(owner, 6);
+            player_die(owner, 6);
             spawn = placed_object_find_by_id(owner->playerIndex + 0xB);
         } else {
             if (gLevel == LEVEL_W2_WARBOSS) {
@@ -713,7 +713,7 @@ void func_1507DF10(Actor *arg0, s32 arg1) {
     }
 }
 void cutscene_start(s32, s32, s32, s32, s32);
-void func_15022190(s16, s16, s16, f32);
+void cutscene_set_origin(s16, s16, s16, f32);
 void func_15084D70(s32, s32, s32, void *, void *, void *, void *, void *, void *, s32, s32 *);
 
 void func_1507DFE4(s32 arg0, s32 arg1) {
@@ -739,10 +739,10 @@ void func_1507DFE4(s32 arg0, s32 arg1) {
         if (sp38 == 1) {
             sp3C = 3;
 play:
-            func_15022190(sp5C[0], sp5C[1], sp5C[2], angle);
+            cutscene_set_origin(sp5C[0], sp5C[1], sp5C[2], angle);
             sp64 = gLevel;
             gLevel = LEVEL_GENERIC_CUTSCENES;
-            D_800C3671 = 1;
+            gCutsceneIsGeneric = 1;
             cutscene_start(LEVEL_GENERIC_CUTSCENES, sp3C, 0, 0, 0);
             D_800C3670 = 1;
             gLevel = sp64;

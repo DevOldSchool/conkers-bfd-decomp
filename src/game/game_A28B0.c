@@ -39,7 +39,7 @@ void func_15075548(void);
 void func_15075650(void);
 void actor_remove_attachment_set(void *arg0, s32 arg1);
 
-void func_15075400(s32 arg0) {
+void actor_script_skip_to(s32 arg0) {
     u8 count;
     u8 temp;
 
@@ -189,7 +189,7 @@ void func_15075938(void) {
         matched = 1;
     }
     if (matched != 0) {
-        func_15075400(gActorScriptArgument0);
+        actor_script_skip_to(gActorScriptArgument0);
     }
 }
 
@@ -199,7 +199,7 @@ void func_15075A50(void) {
 
     pathPointIndex = gActorCurrent->pathPointIndex;
     if (((gActorScriptArgument2 == 0) && (gActorScriptArgument1 == pathPointIndex)) || ((gActorScriptArgument2 == 1) && (gActorScriptArgument1 != pathPointIndex))) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 f32 fabsf(f32);
@@ -299,7 +299,7 @@ void func_15075E98(void) {
 
 void func_15075EB4(void) {
     if ((u32) (random_u32() % 100U) < (u8) gActorScriptArgument2) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 
@@ -382,7 +382,7 @@ void func_150762D4(void) {
 }
 void func_15076340(void) {
     if (gActorCurrent->hasHit == 0) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
     if (gActorScriptArgument1 != 0) {
         gActorCurrent->hasHit = 0;
@@ -492,19 +492,19 @@ void func_15076768(void) {
     }
     }
 }
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 
 void func_150767F4(void) {
     Actor *other;
     s32 angle;
 
     other = &gActors[gActorCurrent->unk222];
-    angle = func_1505A630(other->x_position - gActorCurrent->x_position,
+    angle = math_heading(other->x_position - gActorCurrent->x_position,
                         gActorCurrent->z_position - other->z_position, 0);
     if (((((u16) angle >> 8) -
            (*(u16 *)((u8 *)&D_800CC34A + gActorCurrent->unk222 * 0x32C) >> 8) +
           gActorScriptArgument1) & 0xFF) < gActorScriptArgument1 * 2) {
-        func_15075400(gActorScriptArgument0);
+        actor_script_skip_to(gActorScriptArgument0);
     }
 }
 
@@ -532,7 +532,7 @@ void func_150768DC(void) {
             if (distance < nearest) {
                 record = gModelDescriptors[gActorCurrent->id];
                 width = record->cone;
-                direction = func_1505A630(gActors[index].x_position - gActorCurrent->x_position,
+                direction = math_heading(gActors[index].x_position - gActorCurrent->x_position,
                     gActorCurrent->z_position - gActors[index].z_position, 0) >> 8;
                 if ((((gActorCurrent->moveAngle >> 8) + gActorCurrent->lookYaw -
                     direction + width / 2) & 0xFF) < width) {
@@ -668,7 +668,7 @@ void func_15076FA8(void) {
 
 void func_150770E4(void) {
     if (*(f32 *)((u8 *) &D_800CC30C + (gActorCurrent->unk222 * 0x32C)) < (f32)(u32)gActorScriptArgument2) {
-        func_15075400((s32) gActorScriptArgument3);
+        actor_script_skip_to((s32) gActorScriptArgument3);
     }
 }
 void func_15077174(void) {
@@ -769,7 +769,7 @@ void func_150774B4(void) {
     goalPathNode = gActorCurrent->goalPathNode;
     if ((gActorCurrent->pathNode == goalPathNode) || (goalPathNode == 0xFF)) {
         gActorCurrent->taskAttributes |= 0x800;
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
@@ -931,8 +931,8 @@ void func_150779D4(void) {
     if (gActorScriptArgument2 != 0) {
         var_v0 = gActorCurrent->unk222;
     }
-    if ((var_v0 != *(u8 *) &gDebugActorIndex) && ((temp_a1 = &gActors[var_v0], (temp_a1->interaction_state != 1)) || (temp_a1->parentIndexPlusOne == 0)) && ((distance = func_1505A6F8(gActorCurrent, temp_a1)) < (threshold = (f32) (gActorScriptArgument3 * 8)))) {
-        func_15075400((s32) gActorScriptArgument0);
+    if ((var_v0 != *(u8 *) &gDebugActorIndex) && ((temp_a1 = &gActors[var_v0], (temp_a1->interaction_state != 1)) || (temp_a1->parentIndexPlusOne == 0)) && ((distance = actor_distance_xz(gActorCurrent, temp_a1)) < (threshold = (f32) (gActorScriptArgument3 * 8)))) {
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 void func_15077AA0(void) {
@@ -1047,7 +1047,7 @@ void func_15077F64(void) {
     point = &gSpawnPaths[gActorCurrent->spawnIndex][gActorCurrent->pathPointIndex];
     x = (f32)point[1].x - gActorCurrent->x_position;
     z = gActorCurrent->z_position - (f32)point[1].z;
-    gActorCurrent->targetAngle = func_1505A630(x, z, 0);
+    gActorCurrent->targetAngle = math_heading(x, z, 0);
     angle = (gActorCurrent->targetAngle - gActorCurrent->moveAngle) >> 8;
     if (angle & 0x80) {
         angle = -angle;
@@ -1065,8 +1065,8 @@ void func_15078074(void) {
 
     temp_fs0 = (f32) (gActorScriptArgument3 * 8);
     for (var_s0 = 0, var_s1 = gActors; var_s0 < 0x19; var_s0++, var_s1 = (var_s1 + 1)) {
-        if ((var_s1->interaction_state != 0) && (var_s0 != gDebugActorIndex) && (func_1505A6F8(gActorCurrent, var_s1) < temp_fs0)) {
-            func_15075400((s32) gActorScriptArgument0);
+        if ((var_s1->interaction_state != 0) && (var_s0 != gDebugActorIndex) && (actor_distance_xz(gActorCurrent, var_s1) < temp_fs0)) {
+            actor_script_skip_to((s32) gActorScriptArgument0);
             return;
         }
     }
@@ -1075,7 +1075,7 @@ void func_1507813C(void) {
     s32 index = gActorCurrent->unk222;
 
     if (gActors[index].interaction_state == 0) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 void func_150781A4(void) {
@@ -1099,7 +1099,7 @@ void func_150781F4(void) {
     x = (f32)(gActorScriptArgument3 * 8);
     if (((gActorScriptArgument2 == 0) && (distance < x)) ||
         ((gActorScriptArgument2 != 0) && (x < distance))) {
-        func_15075400(gActorScriptArgument0);
+        actor_script_skip_to(gActorScriptArgument0);
     }
 }
 void func_150782CC(void) {
@@ -1107,7 +1107,7 @@ void func_150782CC(void) {
 }
 void func_150782E8(void) {
     if (((gActorScriptArgument2 == 0) && (gActorCurrent->unique_id == gActorScriptArgument1)) || ((gActorScriptArgument2 == 1) && (gActorCurrent->unique_id != gActorScriptArgument1))) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 
@@ -1126,7 +1126,7 @@ void func_1507839C(void) {
     f32 var_fv1;
 
     if (gActorScriptArgument2 == 0) {
-        var_fv0 = func_1505A6F8(gActorCurrent, &gActors[gActorCurrent->unk222]);
+        var_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->unk222]);
     } else if (gActorScriptArgument2 == 1) {
         var_fv0 = actor_distance(gActorCurrent, &gActors[gActorCurrent->unk222]);
     } else {
@@ -1137,11 +1137,11 @@ void func_1507839C(void) {
         var_fv1 = (f32) (gActorCurrent->sightRange * 8);
     }
     if (((gActorScriptArgument1 == 0) && (var_fv0 < var_fv1)) || ((gActorScriptArgument1 == 1) && (var_fv1 < var_fv0))) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 void func_15078520(void) {
-    func_15075400((s32) gActorScriptArgument0);
+    actor_script_skip_to((s32) gActorScriptArgument0);
 }
 f32 sinf(f32);
 f32 math_atan2(f32, f32);
@@ -1195,7 +1195,7 @@ void func_1507879C(void) {
     animationTime = state->animationTime;
     if (((gActorScriptArgument2 == 0) && (animationTime < (f32)(u32)gActorScriptArgument1)) ||
         ((gActorScriptArgument2 == 1) && ((f32)(u32)gActorScriptArgument1 < animationTime))) {
-        func_15075400(gActorScriptArgument0);
+        actor_script_skip_to(gActorScriptArgument0);
     }
 }
 void func_15078874(void) {
@@ -1205,17 +1205,17 @@ void func_15078890(void) {
     u32 mode = gActorScriptArgument2;
 
     if (((mode == 0) && (gActorCurrent->unk251 == gActorScriptArgument1)) || ((mode == 1) && (gActorCurrent->unk251 != gActorScriptArgument1))) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 
 void func_15078900(void) {
     if (gActorScriptArgument3 != 0) {
         if (gActorCurrent->unk222 == 0) {
-            func_15075400((s32) gActorScriptArgument0);
+            actor_script_skip_to((s32) gActorScriptArgument0);
         }
     } else if (((gActorScriptArgument2 == 0) && (gActorScriptArgument1 == *(&D_800CC521 + (gActorCurrent->unk222 * 0x32C)))) || ((gActorScriptArgument2 == 1) && (gActorScriptArgument1 != *(&D_800CC521 + (gActorCurrent->unk222 * 0x32C))))) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 
@@ -1330,7 +1330,7 @@ s32 func_15078A60(s32);
 
 void func_1507900C(void) {
     if (func_15078A60(0U) != 0) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 s32 func_15078A60(s32);                              /* extern */
@@ -1345,7 +1345,7 @@ void func_1507903C(void) {
 
 void func_15079090(void) {
     if (func_15078A60(gDebugActorIndex) != 0) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 s32 func_1507BB28(s32, s32);
@@ -1371,7 +1371,7 @@ void func_1507911C(void) {
         coordinate = (s32)gActors[index].x_position;
     }
     if (coordinate < threshold) {
-        func_15075400(gActorScriptArgument0);
+        actor_script_skip_to(gActorScriptArgument0);
     }
 }
 /* Semantic role: actor_script_set_representation_override.
@@ -1386,9 +1386,9 @@ void actor_script_set_representation_override(void) {
     }
     gActorCurrent->representationOverride = gActorScriptArgument0;
 }
-/* Call context: func_1505A630: unique active project prototype */
+/* Call context: math_heading: unique active project prototype */
 /* Call context: func_1505D024: unique active project prototype */
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 s32 func_1505D024();
 
 void func_15079228(void) {
@@ -1399,7 +1399,7 @@ void func_15079228(void) {
 
     f0 = gZones[gActorCurrent->unk251].x;
     f2 = gZones[gActorCurrent->unk251].z;
-    temp_v1 = func_1505A630(gActorCurrent->x_position - f0, f2 - gActorCurrent->z_position, 0);
+    temp_v1 = math_heading(gActorCurrent->x_position - f0, f2 - gActorCurrent->z_position, 0);
     a2 = temp_v1 & 0xFFFF;
     if (temp_v1 == 0) {
         a2 = 1;
@@ -1481,7 +1481,7 @@ void func_15079570(void) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    temp_fv0 = func_1505A6F8(gActorCurrent, &gActors[gActorCurrent->unk222]);
+    temp_fv0 = actor_distance_xz(gActorCurrent, &gActors[gActorCurrent->unk222]);
     gActorCurrent->stickSpeed = (f32) gActorCurrent->xz_velocity;
     temp_fv1 = 2.0f * (temp_fv0 / gActorCurrent->stickSpeed);
     gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * temp_fv1 * 0.5f);
@@ -1509,7 +1509,7 @@ void func_150796CC(void) {
             D_800CC3F5[index * 0x32C] = gActorScriptArgument1;
         }
     } else if (index != -1 && (&D_800CC3D4)[index * 0x32C] != 0) {
-        func_15075400(gActorScriptArgument1);
+        actor_script_skip_to(gActorScriptArgument1);
     }
 }
 void func_15079790(void) {
@@ -1581,8 +1581,8 @@ void func_15079A58(void) {
     D_800D2110[gActorCurrent->spawnIndex] = (gActorScriptArgument0 << 8) + gActorScriptArgument1;
 }
 
-/* Call context: func_1505A630: unique active declaration in the allowed source */
-u16 func_1505A630(f32, f32, s32);
+/* Call context: math_heading: unique active declaration in the allowed source */
+u16 math_heading(f32, f32, s32);
 
 s32 func_15079A98(s32 arg0) {
     GameSpatialPoint *temp_v0;
@@ -1590,7 +1590,7 @@ s32 func_15079A98(s32 arg0) {
 
     temp_v0 = gSpawnPaths[gActorCurrent->spawnIndex];
     temp_v1 = &gActors[arg0];
-    return func_1505A630((f32)temp_v0->x - temp_v1->x_position,
+    return math_heading((f32)temp_v0->x - temp_v1->x_position,
                   temp_v1->z_position - (f32)temp_v0->z,
                   0);
 }
@@ -1685,10 +1685,10 @@ void func_15079B30(void) {
         *counter -= gFrameTicks;
         break;
     case 5:
-        *counter -= D_800CC264;
+        *counter -= gActorTimeStepPercent;
         break;
     case 6:
-        *counter += D_800CC264;
+        *counter += gActorTimeStepPercent;
         break;
     }
 }
@@ -1800,7 +1800,7 @@ void func_1507A3CC(void) {
     gActorCurrent->sightHeight = gActorScriptArgument0;
 }
 
-s32 func_1507A3E8(void) {
+s32 actor_script_read_word(void) {
     return (((((gActorScriptArgument0 << 12) << 12) | ((gActorScriptArgument1 << 8) << 8)) | ((gActorScriptArgument2 << 4) << 4)) | (gActorScriptArgument3 & 0xFF));
 }
 void func_1507A428(void) {
@@ -1849,7 +1849,7 @@ void func_1507A528(void) {
         gActorCurrent->pathPointIndex = (u8) var_a1;
     }
 }
-/* Call context: func_1505A630: unique active declaration in the allowed source */
+/* Call context: math_heading: unique active declaration in the allowed source */
 
 void func_1507A620(void) {
     Actor *other;
@@ -1862,11 +1862,11 @@ void func_1507A620(void) {
         angle = state->targetAngle >> 8;
     } else {
         other = &gActors[angle];
-        angle = (gActorCurrent->facingAngle - func_1505A630(other->x_position - state->x_position,
+        angle = (gActorCurrent->facingAngle - math_heading(other->x_position - state->x_position,
                            state->z_position - other->z_position, 0)) >> 8;
     }
     if (((angle - gActorScriptArgument2) & 0xFF) < ((gActorScriptArgument3 - gActorScriptArgument2) & 0xFF)) {
-        func_15075400(gActorScriptArgument0);
+        actor_script_skip_to(gActorScriptArgument0);
     }
 }
 
@@ -1880,7 +1880,7 @@ void func_1507A71C(void) {
     flags = func_1507A6FC(gActorScriptArgument0);
     mask = (gActorScriptArgument1 << 8) | gActorScriptArgument2;
     if (((flags & 0xFFFF) & mask) == mask) {
-        func_15075400(gActorScriptArgument3);
+        actor_script_skip_to(gActorScriptArgument3);
     }
 }
 
@@ -1889,7 +1889,7 @@ void func_1507A774(void) {
 
     value = (gActorScriptArgument1 << 8) | gActorScriptArgument2;
     if (value == gLevel) {
-        func_15075400((s32)gActorScriptArgument0);
+        actor_script_skip_to((s32)gActorScriptArgument0);
     }
 }
 void func_1507A7C0(void) {
@@ -1903,7 +1903,7 @@ void func_1507A808(void) {
 }
 void func_1507A838(void) {
     if (gActorCurrent->health == gActorScriptArgument1) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 void camera_shake(Camera *arg0, s32 arg1, s32 arg2);
@@ -1914,7 +1914,7 @@ void func_1507A878(void) {
 
 void func_1507A8A8(void) {
     if ((D_800CC335 != 0) || (gMultiplayer != 0)) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 
@@ -1923,7 +1923,7 @@ void func_1507A8EC(void) {
         gActorScriptArgument2 ^= 1;
     }
     if (gActorScriptArgument2 != 0) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 void *actor_find_by_id(u8);
@@ -2006,17 +2006,17 @@ void func_1507AD30(void) {
 void func_1507AD60(void) {
     gActorCurrent->zoneSetId = gActorScriptArgument0;
 }
-s32 func_1507A3E8(void);
+s32 actor_script_read_word(void);
 void func_1507AD7C(void) {
     s32 mask;
 
-    mask = func_1507A3E8();
+    mask = actor_script_read_word();
     gActorCurrent->movementControl |= mask;
 }
 void func_1507ADAC(void) {
     s32 mask;
 
-    mask = ~func_1507A3E8();
+    mask = ~actor_script_read_word();
     gActorCurrent->movementControl = (s32) (gActorCurrent->movementControl & mask);
 }
 void func_1507ADE0(void) {
@@ -2117,10 +2117,10 @@ void func_1507B178(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 void func_1506BAD8(s32, s32);
 s32 func_1506E46C(Actor *, s32 *, s32);
-s32 func_1507A3E8(void);
+s32 actor_script_read_word(void);
 
 void func_1507B234(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 1) != 0) {
         func_1506BAD8(0x12C, 0x708);
     }
@@ -2129,7 +2129,7 @@ void func_1507B234(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B280(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 1) != 0) {
         func_1506BAD8(0x12C, 0xBB8);
     }
@@ -2139,7 +2139,7 @@ void func_1507B280(void) {
 void func_1506BA4C(s32, s32);
 
 void func_1507B2CC(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 0) != 0) {
         func_1506BA4C(0x12C, 0x708);
     }
@@ -2148,7 +2148,7 @@ void func_1507B2CC(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B318(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 0) != 0) {
         func_1506BA4C(0x12C, 0xBB8);
     }
@@ -2157,7 +2157,7 @@ void func_1507B318(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B364(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 1) != 0) {
         func_1506BAD8(0x2BC, 0xFA0);
     }
@@ -2166,7 +2166,7 @@ void func_1507B364(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B3B0(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 0) != 0) {
         func_1506BA4C(0x2BC, 0xFA0);
     }
@@ -2175,7 +2175,7 @@ void func_1507B3B0(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B3FC(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 1) != 0) {
         func_1506BAD8(0xBB8, 0x1F40);
     }
@@ -2184,7 +2184,7 @@ void func_1507B3FC(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B448(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 1) != 0) {
         func_1506BAD8(0xBE, 0x514);
     }
@@ -2193,7 +2193,7 @@ void func_1507B448(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B494(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 0) != 0) {
         func_1506BA4C(0xBE, 0x514);
     }
@@ -2202,7 +2202,7 @@ void func_1507B494(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B4E0(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 1) != 0) {
         func_1506BAD8(0x64, 0x320);
     }
@@ -2211,7 +2211,7 @@ void func_1507B4E0(void) {
 /* Call context: func_1506E46C: unique active project prototype */
 
 void func_1507B52C(void) {
-    gActorEventParameter = func_1507A3E8();
+    gActorEventParameter = actor_script_read_word();
     if (func_1506E46C(gActorCurrent, &gActorEventParameter, 0) != 0) {
         func_1506BA4C(0x64, 0x320);
     }
@@ -2225,7 +2225,7 @@ void func_1507B5C4(void) {
         gActorScriptArgument2 ^= 1;
     }
     if (gActorScriptArgument2 != 0) {
-        func_15075400((s32)gActorScriptArgument0);
+        actor_script_skip_to((s32)gActorScriptArgument0);
     }
 }
 void func_1507B630(void) {
@@ -2275,7 +2275,7 @@ void func_1507B7E8(void) {
         gActorScriptArgument1 ^= 1;
     }
     if (gActorScriptArgument1 != 0) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 typedef void (*GameA28B0Callback)(s32);
@@ -2300,7 +2300,7 @@ void func_1507B8F4(void) {
     ActorExtension *extension;
 
     if ((gMultiplayer != 0) && ((gActorScriptArgument1 != 0) || ((extension = gActorCurrent->extension, (extension != 0)) && (extension->computerControlled != 0)))) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 void func_1507B958(void) {
@@ -2319,7 +2319,7 @@ void func_1507B974(void) {
         gActorScriptArgument2 ^= 1;
     }
     if (gActorScriptArgument2 != 0) {
-        func_15075400((s32) gActorScriptArgument0);
+        actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
 void func_15060A9C();
@@ -2333,13 +2333,13 @@ void func_1507BA48(void) {
     }
     func_15060A9C(value, gActorCurrent);
 }
-s32 func_1507A3E8();                                /* extern */
+s32 actor_script_read_word();                                /* extern */
 
 void func_1507BAD0(void) {
-    gActorCurrent->unkFC = func_1507A3E8();
+    gActorCurrent->unkFC = actor_script_read_word();
 }
 void func_1507BAF8(void) {
-    gActorCurrent->impactSound = func_1507A3E8();
+    gActorCurrent->impactSound = actor_script_read_word();
 }
 void func_1507BB20(void) {
 }
@@ -2394,7 +2394,7 @@ typedef struct GameA28B0ScriptState {
 void func_1507BC14(GameA28B0ScriptState *state) {
     if ((state->timer != 0) && (state->command != 0)) {
         if (state->timer != 25500) {
-            state->timer -= D_800CC264;
+            state->timer -= gActorTimeStepPercent;
         }
         if ((state->timer >= 50000) || (state->timer == 0)) {
             state->timer = 0;

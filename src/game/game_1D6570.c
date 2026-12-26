@@ -247,7 +247,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 f32 random_fraction(void);
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
 void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
@@ -271,7 +271,7 @@ void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
         angleScale = 3.1415927f;
         do {
             random = random_fraction();
-            func_1514373C((random + random) * angleScale,
+            math_polar_to_xz((random + random) * angleScale,
                            random_fraction() * arg2,
                            &position[0], &position[2]);
             position[0] += arg0[0];

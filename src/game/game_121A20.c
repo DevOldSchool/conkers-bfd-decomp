@@ -126,8 +126,8 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         }
     }
 }
-/* Call context: func_1514373C: unique active project prototype */
-void func_1514373C(f32, f32, f32 *, f32 *);
+/* Call context: math_polar_to_xz: unique active project prototype */
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 
 s32 func_150F48D0(Game121A20Actor *arg0) {
     Game121A20Motion *motion = &arg0->motion;
@@ -141,7 +141,7 @@ s32 func_150F48D0(Game121A20Actor *arg0) {
         f32 vertical;
         f32 horizontal;
 
-        func_1514373C(motion->angle, motion->radius, &horizontal, &vertical);
+        math_polar_to_xz(motion->angle, motion->radius, &horizontal, &vertical);
         motion->angle += motion->rate * gFrameTimeStep;
         motion->position.x += arg0->vel.x * gFrameTimeStep;
         motion->position.y += arg0->vel.y * gFrameTimeStep;

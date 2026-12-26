@@ -23,8 +23,8 @@ typedef struct EffectLights {
     s32 maxLights;
     u8 count;
     u8 unk_05[3];
-    void *lights[4];        // from func_1515D480(maxLights), one per view
-    void *ambient;          // from func_1515D440()
+    void *lights[4];        // from light_alloc_array(maxLights), one per view
+    void *ambient;          // from light_alloc_ambient()
     s32 mask;
 } EffectLights;
 
@@ -824,7 +824,7 @@ typedef struct AttachedEffect {
     u8 unk_1E[2];
 } AttachedEffect;           // size 0x20
 
-/* The payload of sprites whose size func_15131828 makes swing. func_15131958 slows them down by `damping`. */
+/* The payload of sprites whose size func_15131828 makes swing. vector_damp slows them down by `damping`. */
 typedef struct SpriteSway {
     u8 phase[2];
     u8 phaseStep[2];

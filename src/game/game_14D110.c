@@ -146,7 +146,7 @@ typedef struct Game14D110Camera {
     ((kind) == 9 || (kind) == 0x38 || (kind) == 0x39 || (kind) == 0x37 || (kind) == 0x3B || \
      (kind) == 0x15 || (kind) == 0x26 || (kind) == 0x3A)
 
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 void func_151216F8(Camera *);
 void func_151C9BA0(Camera *, s32);
 f32 sqrtf(f32);
@@ -204,7 +204,7 @@ void func_1511FC60(Game14D110Camera *camera) {
         }
     }
     func_151216F8((Camera *)camera);
-    func_15048758(&turn->angle);
+    math_wrap_degrees_in_place(&turn->angle);
     if (turn->field4C != 0) {
         turn->unk_38 = turn->unk_50;
         turn->unk_3C = turn->unk_50;
@@ -255,7 +255,7 @@ void func_1511FC60(Game14D110Camera *camera) {
     camera->targetDistance = turn->unk_44;
 }
 
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 f32 math_angle_difference(f32, f32);
 void func_150491EC(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
@@ -457,7 +457,7 @@ void func_15120158(Game14D110Camera *arg0) {
                 turn->unk_38 += offset;
                 arg0->lastGunRecoil = (arg0->actor->model->unk_1A2 >> 8) * 1.0986328f;
             }
-            func_15048758(&turn->angle);
+            math_wrap_degrees_in_place(&turn->angle);
             if (kind == 0x34) {
                 turn->unk_38 = turn->unk_38 < -5.0f ? -5.0f : turn->unk_38 > 15.0f ? 15.0f : turn->unk_38;
             } else if (kind == 0x12) {

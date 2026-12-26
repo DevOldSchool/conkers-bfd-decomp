@@ -801,11 +801,11 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
         i = sIndex;
         bestIndex = -1;
         do {
-            if (height < D_800C6650[i].maxX && D_800C6650[i].minX < height && D_800C6650[i].flags == 0) {
-                radius = D_800C6650[i].radiusSquared;
-                x = D_800C6650[i].x;
-                y = D_800C6650[i].y;
-                z = D_800C6650[i].z;
+            if (height < gTargetPoints[i].maxX && gTargetPoints[i].minX < height && gTargetPoints[i].flags == 0) {
+                radius = gTargetPoints[i].radiusSquared;
+                x = gTargetPoints[i].x;
+                y = gTargetPoints[i].y;
+                z = gTargetPoints[i].z;
                 // RULE-EXCEPTION: in-place update, the ROM squares dz and dy in their own registers (0x15037D74 mul.s
                 // $fv0,$fv0,$fv0; 0x15037F48 likewise in the node loop); dx * dx + dz * dz + dy * dy scores 5139.
                 dz = gActors[ownerIndex].z_position - z;
@@ -889,8 +889,8 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
     if (state == 1) {
         func_1507E9E8((s32)record, result - 1);
     } else if (state == 2) {
-        if (D_800C6650[bestIndex].unk_12 != 0) {
-            func_1507E9E8((s32)record, D_800C6650[bestIndex].unk_12 - 1);
+        if (gTargetPoints[bestIndex].unk_12 != 0) {
+            func_1507E9E8((s32)record, gTargetPoints[bestIndex].unk_12 - 1);
         }
     } else if (state == 3) {
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
@@ -1223,7 +1223,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     }
     origYaw = yaw;
     origPitch = pitch;
-    if ((fade && !found) || D_800BE9B4 != 0) {
+    if ((fade && !found) || gLevelStartKind != 0) {
         func_15039ED0(arg4, &yaw, &pitch, &clampYaw, &clampPitch, origYaw, origPitch, arg3, arg6);
         block->yawSpeed[arg6] = 0.0f;
         block->pitchSpeed[arg6] = 0.0f;
@@ -1520,7 +1520,7 @@ void func_15039CC8(Game64120ControllerView *object) {
     if (block != 0) {
         type = object->type;
         if (((type == 0x53) && (object->animation == 0x15)) ||
-            (D_800BE9B4 != 0)) {
+            (gLevelStartKind != 0)) {
             for (index = 0; index < 3; index++) {
                 block->field30[index] = 0x28;
                 block->field33[index] = 0;
@@ -1583,7 +1583,7 @@ void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     }
 }
 s32 model_load_bank11_defaults(s32 arg0, void *arg1);
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 
 void func_1503A08C(Actor *actor) {
     f32 inv;
@@ -1691,7 +1691,7 @@ void func_1503A08C(Actor *actor) {
         actor->unk_1B6 = actor->unk_1A8 - az + bz;
     } else {
         height = (gModelDescriptors[actor->id] != NULL) ? gModelDescriptors[actor->id]->boxHeight : 0;
-        func_1507C3E0(actor, &h, &u1, &u2);
+        actor_get_size(actor, &h, &u1, &u2);
         actor->unk_1A4 = actor->x_position;
         actor->unk1A6 = actor->y_position + (h * 7) / 8;
         actor->unk_1A8 = actor->z_position;

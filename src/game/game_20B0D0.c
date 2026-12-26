@@ -215,12 +215,12 @@ void menu_update_in_play(void) {
         x = 0xC6;
         // One source line: the ROM schedules 0x151DDE84 before the branch at 0x151DDE90; split over lines it scores 120.
         if (gViewLastIndex > 0) { x = 0x64; }
-        if (D_8008FD78 > 0) {
-            D_8008FD78 -= gFrameTicksUnscaled;
+        if (gMatchTicksLeft > 0) {
+            gMatchTicksLeft -= gFrameTicksUnscaled;
         } else {
-            D_8008FD78 = 0;
+            gMatchTicksLeft = 0;
         }
-        seconds = D_8008FD78 / 60;
+        seconds = gMatchTicksLeft / 60;
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
         hud_queue_layout_at(0x87, x, 0x80, "%d:%02d", seconds / 60, seconds % 60);
     }
@@ -504,7 +504,7 @@ loaded:
     if (D_8008FD70 != 0) {
         for (j = D_8008FD70; j < 16 - D_8008FD70; j++) {
             i = j + D_8008FD70;
-            D_8008FE44[j] = D_8008FE44[i];
+            gMenuSlotPlayers[j] = gMenuSlotPlayers[i];
             D_800E0C00[j] = D_800E0C00[i];
         }
         D_8008FD70 = 0;
@@ -676,11 +676,11 @@ loaded:
                 D_800E0A95 = 0xFF;
                 gMenuState->setupScreen = 0;
                 gMenuState->cursor = 0;
-                D_8008FE40 = 1;
-                D_8008FE44[0] = 0;
+                gJoinedPlayerCount = 1;
+                gMenuSlotPlayers[0] = 0;
                 D_8008FE2C = 0;
                 for (i = 1; i < 16; i++) {
-                    D_8008FE44[i] = -1;
+                    gMenuSlotPlayers[i] = -1;
                 }
                 for (i = 0; i < 16; i++) {
                     D_800E0C00[i] = 0;
@@ -1316,7 +1316,7 @@ void func_151E0424(void) {
                 } else {
                     D_800E0B90[0] = 0;
                 }
-                D_8008FE40 = 1;
+                gJoinedPlayerCount = 1;
             } else {
                 D_800E0A96 = 2;
                 // RULE-EXCEPTION: same-value store, the reference repeats the 0xFFDF store (0x151E09B0..0x151E09BC lw/lhu/andi/sh); without it scores 898
@@ -1458,42 +1458,42 @@ void menu_update_join(void) {
     for (i = 1; i < 4; i++) {
         if (i < limit && alpha == 0xFF && (D_800BE930[i] & 0x1000)) {
             found = 0;
-            for (index = 0; index < D_8008FE40; index++) {
-                if (i == D_8008FE44[index]) {
-                    D_8008FE40--;
+            for (index = 0; index < gJoinedPlayerCount; index++) {
+                if (i == gMenuSlotPlayers[index]) {
+                    gJoinedPlayerCount--;
                     found = 1;
-                    for (j = index; j < D_8008FE40; j++) {
-                        D_8008FE44[j] = D_8008FE44[j + 1];
+                    for (j = index; j < gJoinedPlayerCount; j++) {
+                        gMenuSlotPlayers[j] = gMenuSlotPlayers[j + 1];
                         D_800E0B90[j] = D_800E0B90[j + 1];
                     }
                 }
             }
             if (!found) {
                 index = 0;
-                while (index < D_8008FE40 && D_8008FE44[index] < i) {
+                while (index < gJoinedPlayerCount && gMenuSlotPlayers[index] < i) {
                     index++;
                 }
-                for (j = D_8008FE40; j > index; j--) {
-                    D_8008FE44[j] = D_8008FE44[j - 1];
+                for (j = gJoinedPlayerCount; j > index; j--) {
+                    gMenuSlotPlayers[j] = gMenuSlotPlayers[j - 1];
                     D_800E0B90[j] = D_800E0B90[j - 1];
                 }
-                D_8008FE44[index] = i;
+                gMenuSlotPlayers[index] = i;
                 if (table != NULL) {
                     D_800E0B90[index] = table[i];
                 } else {
                     D_800E0B90[index] = i;
                 }
-                D_8008FE40++;
+                gJoinedPlayerCount++;
                 if (D_800E0BA0[i] != NULL) {
                     refresh = 1;
                 }
             }
         }
     }
-    for (i = 0; i < D_8008FE40; i++) {
+    for (i = 0; i < gJoinedPlayerCount; i++) {
         D_800E0C00[i] = i;
         if (D_800E0B8C != 0) {
-            index = D_8008FE44[i];
+            index = gMenuSlotPlayers[i];
             j = D_800E0B90[i];
             step = 1;
             if (gMenuState->playerButtons[index] & 8) {
@@ -1523,8 +1523,8 @@ void menu_update_join(void) {
             }
         }
     }
-    for (i = D_8008FE40; i < 0x10; i++) {
-        D_8008FE44[i] = -1;
+    for (i = gJoinedPlayerCount; i < 0x10; i++) {
+        gMenuSlotPlayers[i] = -1;
     }
     if (alpha == 0xFF) {
         if (gMenuState->buttons & 0x10) {
@@ -1570,16 +1570,16 @@ void menu_update_bots(void) {
     }
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
     limits = gCharacterLimits[D_8008FEE4[-D_800AB68C[gMenuState->rules].team - 1]];
-    limit = *(limits - 1 + D_8008FE40);
-    for (i = 0; i < D_8008FE40; i++) {
-        if (D_8008FE44[i] >= 0) {
-            if (gMenuState->playerButtons[D_8008FE44[i]] & 9) {
+    limit = *(limits - 1 + gJoinedPlayerCount);
+    for (i = 0; i < gJoinedPlayerCount; i++) {
+        if (gMenuSlotPlayers[i] >= 0) {
+            if (gMenuState->playerButtons[gMenuSlotPlayers[i]] & 9) {
                 D_8008FDA0++;
-                if (limit >= D_8008FE40 + D_8008FDA0) {
+                if (limit >= gJoinedPlayerCount + D_8008FDA0) {
                     sound_play_with_pan(0x4FF, 0x4650, 0x40, 0, 0);
                 }
             }
-            if (gMenuState->playerButtons[D_8008FE44[i]] & 6) {
+            if (gMenuState->playerButtons[gMenuSlotPlayers[i]] & 6) {
                 D_8008FDA0--;
                 if (D_8008FDA0 >= 0) {
                     sound_play_with_pan(0x4FF, 0x4650, 0x40, 0, 0);
@@ -1590,19 +1590,19 @@ void menu_update_bots(void) {
             }
         }
     }
-    if (limit < D_8008FE40 + D_8008FDA0) {
-        D_8008FDA0 = limit - D_8008FE40;
+    if (limit < gJoinedPlayerCount + D_8008FDA0) {
+        D_8008FDA0 = limit - gJoinedPlayerCount;
     }
-    limit = D_8008FE40 + D_8008FDA0;
+    limit = gJoinedPlayerCount + D_8008FDA0;
     if (limit < 2) {
         limit = 2;
     }
-    D_8008FDA0 = limit - D_8008FE40;
-    for (i = D_8008FE40; i < limit; i++) {
-        D_8008FE44[i] = -2;
+    D_8008FDA0 = limit - gJoinedPlayerCount;
+    for (i = gJoinedPlayerCount; i < limit; i++) {
+        gMenuSlotPlayers[i] = -2;
         D_800E0C00[i] = 0;
     }
-    for (i = limit; i < 16; i++) D_8008FE44[i] = -1;
+    for (i = limit; i < 16; i++) gMenuSlotPlayers[i] = -1;
     if (alpha == 0xFF && (gMenuState->buttons & 0x10)) {
         gMenuScreen = 7;
         D_8008FD74 = 8;
@@ -1614,11 +1614,11 @@ void menu_update_bots(void) {
         }
     }
     hud_queue_layout_at(0x94, 0x55, 1, "#", 0x1A);
-    x = 0xA1 - D_8008FE40 * 13 - D_8008FDA0 * 10;
+    x = 0xA1 - gJoinedPlayerCount * 13 - D_8008FDA0 * 10;
     for (i = 0; i < limit; i++) {
         hud_set_layout_position(x, 0x82);
-        if (D_8008FE44[i] >= 0) {
-            hud_queue_layout_at_current_position("#", D_8008FE44[i] + 1);
+        if (gMenuSlotPlayers[i] >= 0) {
+            hud_queue_layout_at_current_position("#", gMenuSlotPlayers[i] + 1);
             x += 0x1A;
         } else {
             hud_queue_layout_at_current_position("#", 5);
@@ -1689,7 +1689,7 @@ void menu_update_teams(void) {
     D_800E0BC8[1] = entry->colors[1];
     D_800E0BC8[2] = entry->colors[2];
     D_800E0BC8[3] = entry->colors[3];
-    if (D_8008FE40 < 3) {
+    if (gJoinedPlayerCount < 3) {
         minPlayers = entry->minPlayers;
         maxPlayers = entry->maxPlayers;
         teamSize = entry->teamSize;
@@ -1710,28 +1710,28 @@ void menu_update_teams(void) {
         counts[i] = 0;
         ys[i++] = 0x6E;
     }
-    for (i = 0; i < D_8008FE40; i++) {
+    for (i = 0; i < gJoinedPlayerCount; i++) {
         counts[D_800E0C00[i]]++;
     }
-    for (i = D_8008FE40; i < 16; i++) {
-        D_8008FE44[i] = -1;
+    for (i = gJoinedPlayerCount; i < 16; i++) {
+        gMenuSlotPlayers[i] = -1;
     }
-    for (i = 0; i < D_8008FE40; i++) {
-        if (D_8008FE44[i] >= 0) {
+    for (i = 0; i < gJoinedPlayerCount; i++) {
+        if (gMenuSlotPlayers[i] >= 0) {
             team = D_800E0C00[i];
-            if (gMenuState->playerButtons[D_8008FE44[i]] & 0xF) {
+            if (gMenuState->playerButtons[gMenuSlotPlayers[i]] & 0xF) {
                 sound = 0x4FF;
             }
-            if (gMenuState->playerButtons[D_8008FE44[i]] & 8) {
+            if (gMenuState->playerButtons[gMenuSlotPlayers[i]] & 8) {
                 D_800E0C00[i]++;
             }
-            if (gMenuState->playerButtons[D_8008FE44[i]] & 4) {
+            if (gMenuState->playerButtons[gMenuSlotPlayers[i]] & 4) {
                 D_800E0C00[i]--;
             }
-            if (gMenuState->playerButtons[D_8008FE44[i]] & 2) {
+            if (gMenuState->playerButtons[gMenuSlotPlayers[i]] & 2) {
                 D_8008FDA0++;
             }
-            if (gMenuState->playerButtons[D_8008FE44[i]] & 1) {
+            if (gMenuState->playerButtons[gMenuSlotPlayers[i]] & 1) {
                 D_8008FDA0--;
             }
             if (D_8008FDA0 < 0) {
@@ -1780,7 +1780,7 @@ void menu_update_teams(void) {
         } else if (gMenuState->buttons & 0x80) {
             D_8008FDC4--;
         }
-        if (D_8008FE40 >= 3) {
+        if (gJoinedPlayerCount >= 3) {
             D_8008FDC4 = 0;
         }
         range = D_800E0BB1;
@@ -1805,14 +1805,14 @@ void menu_update_teams(void) {
     }
     spacing = 0x128 / D_800E0BB0;
     x = spacing >> 1;
-    slot = D_8008FE40;
+    slot = gJoinedPlayerCount;
     for (i = 0; i < D_800E0BB0; i++) {
         xs[i] = x;
         x += spacing;
         // RULE-EXCEPTION: reuse, value holds the row count here as well (0x151E1DE0 lb $a0 loads rows[i] before counts[i], and its range decides $a0/$v0 at 0x151E1BB4); reading rows[i] in the test scores 390
         value = rows[i];
         while (counts[i] < value) {
-            D_8008FE44[slot] = -2;
+            gMenuSlotPlayers[slot] = -2;
             D_800E0C00[slot] = i;
             counts[i]++;
             slot++;
@@ -1868,8 +1868,8 @@ void menu_update_teams(void) {
             ys[team] += 0x18;
         }
         hud_set_layout_position(x, y);
-        if (D_8008FE44[i] >= 0) {
-            hud_queue_layout_at_current_position("#", D_8008FE44[i] + 1);
+        if (gMenuSlotPlayers[i] >= 0) {
+            hud_queue_layout_at_current_position("#", gMenuSlotPlayers[i] + 1);
             if (hasPicks != 0) {
                 hud_queue_layout_at_current_position("    :%d", picks[i] + 1);
             }
@@ -2008,10 +2008,10 @@ s32 func_151E24F0(s32 *arg0) {
                 used[i] = 0;
             }
             for (i = 0; i < 4; i++) {
-                if (D_8008FE44[i] >= 0) {
+                if (gMenuSlotPlayers[i] >= 0) {
                     count++;
-                    used[D_8008FE44[i]] = 1;
-                    mask |= 1 << D_8008FE44[i];
+                    used[gMenuSlotPlayers[i]] = 1;
+                    mask |= 1 << gMenuSlotPlayers[i];
                 }
             }
             available = gControllerConnectedMask;
@@ -2026,14 +2026,14 @@ s32 func_151E24F0(s32 *arg0) {
                 slot = 0;
                 if (arg0 == NULL) {
                     for (slot = 16; slot >= count * 2; slot--) {
-                        D_8008FE44[slot] = D_8008FE44[slot - count];
+                        gMenuSlotPlayers[slot] = gMenuSlotPlayers[slot - count];
                         D_800E0C00[slot] = D_800E0C00[slot - count];
                     }
                     slot = count;
                     for (i = 0; i < 4 && slot < count * 2; i++) {
                         if (used[i] == 0 && allowed[i] != 0) {
                             old = slot - count;
-                            D_8008FE44[slot] = i;
+                            gMenuSlotPlayers[slot] = i;
                             D_800E0C00[slot] = D_800E0C00[old];
                             D_800E0BCE[old] = slot;
                             gPlayerAppearances[slot] = 10;
@@ -2081,7 +2081,7 @@ void func_151E2834(void) {
         if (D_8008FD70) {
             for (slot = D_8008FD70; slot < 0x10 - D_8008FD70; slot++) {
                 i = slot + D_8008FD70;
-                D_8008FE44[slot] = D_8008FE44[i];
+                gMenuSlotPlayers[slot] = gMenuSlotPlayers[i];
                 D_800E0C00[slot] = D_800E0C00[i];
             }
         }
@@ -2106,21 +2106,21 @@ void func_151E2834(void) {
     D_8008FDC0 = D_800AB77C[mode->unk4];
     D_8008FDBC = D_800AB790[mode->unk4] | 1;
     if (flags & 0x80000) {
-        D_800D23A8 = D_800E0BE0[0x13];
+        gRaceReversed = D_800E0BE0[0x13];
     } else {
-        D_800D23A8 = 0;
+        gRaceReversed = 0;
     }
     if (flags & 8) {
-        D_8008FD78 = D_800E0BE0[3] * 3600;
+        gMatchTicksLeft = D_800E0BE0[3] * 3600;
     } else {
-        D_8008FD78 = 0;
+        gMatchTicksLeft = 0;
     }
     if (flags & 0x10000) {
-        D_800E0BD0 = D_800E0BE0[0x10];
+        gBotSkill = D_800E0BE0[0x10];
     } else {
-        D_800E0BD0 = 2;
+        gBotSkill = 2;
     }
-    if ((flags & 4) && D_8008FD78 == 0) {
+    if ((flags & 4) && gMatchTicksLeft == 0) {
         D_8008FDC0 |= 2;
         D_8008FDBC = (u16)D_8008FDBC & 0xFFFE;
     }
@@ -2130,17 +2130,17 @@ void func_151E2834(void) {
     if ((flags & 0x20000) && D_800E0BE0[0x11] != 0) {
         D_8008FDC0 |= 0x20;
     }
-    if ((D_8008FDC0 & 0x100) && D_8008FD78 != 0) {
+    if ((D_8008FDC0 & 0x100) && gMatchTicksLeft != 0) {
         D_8008FDC0 &= 0xFEFF;
         D_8008FDC0 |= 0x200;
     }
-    D_80087260 = D_800E0BE0[2];
-    D_800D2130 = 3;
+    gStartingLives = D_800E0BE0[2];
+    gStartingGrenades = 3;
     D_80087264 = 0;
     D_800D2132 = 0;
     D_80087268 = D_800E0BE0[4];
     if (D_800E0BE0[3] >= 3) {
-        D_80087260 = 99;
+        gStartingLives = 99;
     }
     if (mode->unk8 == 8) {
         // RULE-EXCEPTION: loop form, the reference's unrolled fill stores -4..-1(v1) in order from 0x151E2B8C and keeps mask in ra; a for loop scores 1256
@@ -2153,24 +2153,24 @@ void func_151E2834(void) {
     }
     mask = 1;
     D_8008FD88 = 1;
-    if (D_8008FE44[1] != -1) {
+    if (gMenuSlotPlayers[1] != -1) {
         mask |= 2;
-        gPlayerPads[1] = D_8008FE44[1];
+        gPlayerPads[1] = gMenuSlotPlayers[1];
         D_8008FD88++;
     }
-    if (D_8008FE44[2] != -1) {
+    if (gMenuSlotPlayers[2] != -1) {
         mask |= 4;
         D_8008FD88++;
-        gPlayerPads[2] = D_8008FE44[2];
+        gPlayerPads[2] = gMenuSlotPlayers[2];
     }
-    if (D_8008FE44[3] != -1) {
+    if (gMenuSlotPlayers[3] != -1) {
         mask |= 8;
-        gPlayerPads[3] = D_8008FE44[3];
+        gPlayerPads[3] = gMenuSlotPlayers[3];
         D_8008FD88++;
     }
     for (i = 4; i < 16; i++) {
         // RULE-EXCEPTION: loop form, with the test wrapped around the body the -1 constant takes s0 and the frame is 0x58 not 0x50 (score 2129)
-        if (D_8008FE44[i] == -1) {
+        if (gMenuSlotPlayers[i] == -1) {
             continue;
         }
         mask |= 1 << i;
@@ -2178,7 +2178,7 @@ void func_151E2834(void) {
     }
     if (mode->unk8 != 8) {
         if (D_800E0B8C != 0) {
-            for (i = 0; D_8008FE44[i] >= 0 && i != 4; i++) {
+            for (i = 0; gMenuSlotPlayers[i] >= 0 && i != 4; i++) {
                 gPlayerAppearances[i] = D_800AB57C[D_800E0B90[i]].appearance;
             }
             count = i;
@@ -2189,7 +2189,7 @@ void func_151E2834(void) {
             gPlayerAppearances[i] = mode->unk8;
             // RULE-EXCEPTION: loop form, as one else-if chain the -1 constant takes s0 and the frame is 0x58 not 0x50 (score 2129); a continue on the first arm alone also scores 0
             if (gMenuState->rules == 7) {
-                if (D_8008FE44[i] < -1) {
+                if (gMenuSlotPlayers[i] < -1) {
                     gPlayerAppearances[i] = 0xB;
                 }
                 continue;
@@ -2210,7 +2210,7 @@ void func_151E2834(void) {
             }
             if (D_800E0C00[i] != 0 && mode->unk8 == 4) {
                 gPlayerAppearances[i] = 3;
-            } else if (D_8008FE44[i] < -1 && mode->unk8 == 0xB) {
+            } else if (gMenuSlotPlayers[i] < -1 && mode->unk8 == 0xB) {
                 gPlayerAppearances[i] = (i & 3) + 0xC;
             }
         }
@@ -2220,7 +2220,7 @@ void func_151E2834(void) {
     D_800E0AA8 = 0;
     gPlayerCountWithBots = D_8008FD88;
     for (i = 0; i < D_8008FD88; i++) {
-        if (D_8008FE44[i] >= 0) {
+        if (gMenuSlotPlayers[i] >= 0) {
             gPlayerCount++;
             D_800E0AA8 |= 1 << D_800E0C00[i];
         }
@@ -2239,8 +2239,8 @@ void func_151E2834(void) {
         slot = 0;
         D_800E0AA9 = gPlayerCountWithBots;
         for (i = 0; i < D_8008FD88; i++) {
-            if (D_8008FE44[i] >= 0) {
-                D_800E0C00[i] = D_8008FE44[i];
+            if (gMenuSlotPlayers[i] >= 0) {
+                D_800E0C00[i] = gMenuSlotPlayers[i];
                 used |= 1 << D_800E0C00[i];
             } else {
                 while ((1 << slot) & used) {
@@ -2300,7 +2300,7 @@ void chapter_start(void) {
         gLevelEntrances[0] = D_800E0BD1;
     }
     D_8008FD70 = 0;
-    D_800D23A8 = 0;
+    gRaceReversed = 0;
     D_8008FDBC = 0;
     D_8008FDA8 = -1;
     gMenuScreen = 0;
@@ -2309,9 +2309,9 @@ void chapter_start(void) {
     gPlayerCount = 1;
     D_8008FD94 = 1;
     D_800BE618 = 1;
-    D_80087260 = 3;
+    gStartingLives = 3;
     if (gCheatFlags & 0x200) {
-        D_80087260 = 0x33;
+        gStartingLives = 0x33;
     }
     gPlayerAppearances[0] = 0;
     D_800D18A8 = 0;
@@ -2328,9 +2328,9 @@ extern void func_151F2D6C(s32 arg0, s32 arg1);
 extern void func_151E530C(void);
 
 void game_continue(void) {
-    D_80087260 = 3;
+    gStartingLives = 3;
     if (gCheatFlags & 0x200) {
-        D_80087260 = 0x33;
+        gStartingLives = 0x33;
     }
     gPlayerAppearances[0] = 0;
     gPlayerCountWithBots = 1;
@@ -2338,7 +2338,7 @@ void game_continue(void) {
     D_8008FD94 = 1;
     D_8008FDBC = 0;
     D_800BE618 = 1;
-    D_800D23A8 = 0;
+    gRaceReversed = 0;
     gMenuScreen = 0;
     D_800D2E40 = 0;
     level_request_change(6, (s32) gCheckpointLevel, (s32) gCheckpointEntrance, 0, 1);
@@ -2772,7 +2772,7 @@ void func_151E43DC(void) {
             // RULE-EXCEPTION: reuse, count first holds the no-player-joined flag; a separate flag local adds a named home below count and scores 61 (frame still 0x60, 0x151E43DC addiu sp,sp,-96)
             count = 1;
             for (i = 0; i < D_8008FD88; i++) {
-                if (D_8008FE44[i] >= 0 && D_800E0AC0[D_800E0C00[i]] == 1) {
+                if (gMenuSlotPlayers[i] >= 0 && D_800E0AC0[D_800E0C00[i]] == 1) {
                     count = 0;
                 }
             }
@@ -2807,7 +2807,7 @@ void func_151E43DC(void) {
             if (gMenuState->rules == 11 || gMenuState->rules == 12) {
                 y = 0x48;
                 for (i = 0; i < D_8008FD88; i++) {
-                    if (D_8008FE44[i] >= 0) {
+                    if (gMenuSlotPlayers[i] >= 0) {
                         // RULE-EXCEPTION: reuse, count holds the player's character here; a separate local scores 876, indexing D_800E0AC0[i] inline 1593
                         count = D_800E0AC0[i];
                         hud_queue_layout_at(0x58, y, 0x81, "       : %s", gMenuTexts[count + 0x5D]);
@@ -2822,7 +2822,7 @@ void func_151E43DC(void) {
         } else {
             count = 0;
             for (i = 0; i < D_8008FD88; i++) {
-                if (D_8008FE44[i] >= 0) {
+                if (gMenuSlotPlayers[i] >= 0) {
                     count++;
                 }
             }
@@ -2876,7 +2876,7 @@ void func_151E43DC(void) {
                 if (D_8008FD70 != 0) {
                     for (j = D_8008FD70; j < 16 - D_8008FD70; j++) {
                         i = j + D_8008FD70;
-                        D_8008FE44[j] = D_8008FE44[i];
+                        gMenuSlotPlayers[j] = gMenuSlotPlayers[i];
                         D_800E0C00[j] = D_800E0C00[i];
                     }
                     D_8008FD70 = 0;
@@ -3248,7 +3248,7 @@ s32 func_151E565C(void) {
     if (D_800E0C20 != 0) {
         return 1;
     }
-    if (D_800E0BE0[3] >= 3 && D_8008FD78 <= 0) {
+    if (D_800E0BE0[3] >= 3 && gMatchTicksLeft <= 0) {
         D_800E0AAA = -1;
         result = 1;
     }
@@ -3271,10 +3271,10 @@ s32 func_151E565C(void) {
             for (i = 0; i < gPlayerCount; i++) {
                 if (D_800E0AB0[i] != -1) {
                     D_800E0AC0[i] = D_800E0AB0[i];
-                } else if (D_800872A0[i].place == 0x7F) {
-                    D_800E0AC0[i] = D_800872A0[i].rank;
+                } else if (gRaceEntries[i].place == 0x7F) {
+                    D_800E0AC0[i] = gRaceEntries[i].rank;
                 } else {
-                    D_800E0AC0[i] = D_800872A0[i].place;
+                    D_800E0AC0[i] = gRaceEntries[i].place;
                 }
             }
         } else {
@@ -3437,7 +3437,7 @@ s8 player_get_count(void) {
     return gPlayerCount;
 }
 
-s32 func_1000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 
@@ -3515,7 +3515,7 @@ void func_151E5FF4(Actor *arg0, Actor *arg1, s32 arg2) {
                     }
                     if (sound != 0) {
                         if (variant != 0) {
-                            sound = func_1000F568(sound, variant);
+                            sound = sound_pick_variant(sound, variant);
                         }
                         func_10010558(sound, source, 0x6D60, 0x320, 0xBB8, 0);
                     }
@@ -3566,7 +3566,7 @@ void func_151E5FF4(Actor *arg0, Actor *arg1, s32 arg2) {
                     }
                     if (sound != 0) {
                         if (variant != 0) {
-                            sound = func_1000F568(sound, variant);
+                            sound = sound_pick_variant(sound, variant);
                         }
                         func_10010558(sound, source, 0x7D00, 0x258, 0x7D0, delay);
                     }
@@ -3617,7 +3617,7 @@ void func_151E5FF4(Actor *arg0, Actor *arg1, s32 arg2) {
                     }
                     if (sound != 0) {
                         if (variant != 0) {
-                            sound = func_1000F568(sound, variant);
+                            sound = sound_pick_variant(sound, variant);
                         }
                         func_10010558(sound, source, 0x7D00, 0x258, 0x7D0, delay);
                     }
@@ -3635,7 +3635,7 @@ void func_151E5FF4(Actor *arg0, Actor *arg1, s32 arg2) {
                     }
                     if (sound != 0) {
                         if (variant != 0) {
-                            sound = func_1000F568(sound, variant);
+                            sound = sound_pick_variant(sound, variant);
                         }
                         func_10010558(sound, source, 0x6D60, 0x320, 0xBB8, delay);
                     }

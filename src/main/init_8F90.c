@@ -536,7 +536,7 @@ void func_80009BE4(void *arg0) {
         record->prev = 0;
     }
 }
-s32 func_80003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 void memory_set_tag(void *, s32);
 void osInvalDCache(void *, s32);
 void osWritebackDCache(void *, s32);
@@ -626,7 +626,7 @@ void *func_80009CBC(void *arg0, s32 mode) {
             record->state = 0;
             if (D_8002AE50 < 0x28U) {
                 alignedSize = (size + 0xF) & ~0xF;
-                record->buffer = (void *)func_80003C40(alignedSize, 0xFF, 2, 0);
+                record->buffer = (void *)memory_alloc(alignedSize, 0xFF, 2, 0);
                 bzero(record->buffer, alignedSize);
             } else {
                 record->buffer = 0;

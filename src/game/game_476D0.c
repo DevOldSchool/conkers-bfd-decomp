@@ -179,8 +179,8 @@ void view_layout(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     gViews[arg0].aspect = gViews[arg0].width / gViews[arg0].height;
     gViews[arg0].field0C = gViews[arg0].width * 0.5f;
     gViews[arg0].field10 = gViews[arg0].height * 0.5f;
-    gViews[arg0].center_x = D_800BE668[arg1][arg0][0];
-    gViews[arg0].center_y = D_800BE668[arg1][arg0][1];
+    gViews[arg0].center_x = gViewCenters[arg1][arg0][0];
+    gViews[arg0].center_y = gViewCenters[arg1][arg0][1];
     gViews[arg0].left = gViews[arg0].center_x - gViews[arg0].field0C;
     gViews[arg0].top = gViews[arg0].center_y - gViews[arg0].field10;
     gViews[arg0].right = gViews[arg0].center_x + gViews[arg0].field0C;

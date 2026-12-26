@@ -93,7 +93,7 @@ s32 func_15191BE0(Actor *owner, Vec3f *arg1, u8 arg2,
 struct Game1BF090Packed;
 f32 random_fraction(void);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-s32 func_1514672C(f32 *);
+s32 vector_is_in_world(f32 *);
 s32 func_15046F84(f32 *, u16, f32, void *);
 void *func_1519203C(Vec3f *, Vec3f *, f32, s32, s32,
                     s32, f32, s32, f32, struct Game1BF090Packed *, s32, s32, s32);
@@ -120,7 +120,7 @@ void func_15191D54(u8 *arg0) {
         if (transform != NULL) {
             matrix_transform_offset((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
             if (payload->field60 > 0.0f) {
-                if (func_1514672C((f32 *)&position) == 0) {
+                if (vector_is_in_world((f32 *)&position) == 0) {
                     height = -9500.0f;
                 } else {
                     limit = -9500.0f;

@@ -34,7 +34,7 @@ typedef struct GameA9820Owner {
     f32 field_960;
 } GameA9820Owner;
 
-void func_1507C3E0(Actor *, s16 *, s16 *, s16 *);
+void actor_get_size(Actor *, s16 *, s16 *, s16 *);
 
 void func_1507C370(void) {
     Actor *actor;
@@ -47,7 +47,7 @@ void func_1507C370(void) {
         do {
             nested = (GameA9820Nested *)actor->extension;
             if (nested != 0) {
-                func_1507C3E0(actor, &nested->field_114, &nested->field_116,
+                actor_get_size(actor, &nested->field_114, &nested->field_116,
                               &nested->field_118);
             }
             index++;
@@ -56,7 +56,7 @@ void func_1507C370(void) {
     }
 }
 
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 void func_150492CC(f32, f32, f32);
 
 /*
@@ -65,7 +65,7 @@ void func_150492CC(f32, f32, f32);
  * MATCH-PENDING, not a natural match: the block marked "Deleted section" below is a placeholder. The notes in the body keep
  * this function pending in the rule checker. The rest of the code follows the ROM.
  */
-void func_1507C3E0(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
+void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
     f32 height;
     f32 width;
     f32 depth;
@@ -234,7 +234,7 @@ void func_1507C3E0(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
     }
     if (debug) {
         if (n) {
-            func_15048758(&unused);
+            math_wrap_degrees_in_place(&unused);
             corner[0][0] = s;
             func_150492CC(s, t, y);
         }

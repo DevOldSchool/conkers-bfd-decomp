@@ -37,7 +37,7 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
         return 0;
     }
     if (func_151ACB38(arg0, (s8 *)record->pad18) == 0) {
-        func_1516979C((u8 *)record);
+        effect_free_now((u8 *)record);
         return 0;
     }
     record->field1C = arg0;

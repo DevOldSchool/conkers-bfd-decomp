@@ -40,7 +40,7 @@ void func_150D2110(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
         memcpy(temp_v0 + 1, &packet, sizeof(packet));
     }
 }
-void func_1515D4D4(s32, s32, s32, u8);
+void light_set_ambient(s32, s32, s32, u8);
 
 void func_150D21CC(TimedEffect *arg0) {
     GameFF5C0Packet *packet;
@@ -52,7 +52,7 @@ void func_150D21CC(TimedEffect *arg0) {
     }
     if (packet->field4 <= packet->field8) {
         packet->field0 = 1;
-        func_1515D4D4(0xFF, 0xFF, 0xFF, 0xFF);
+        light_set_ambient(0xFF, 0xFF, 0xFF, 0xFF);
     } else {
         packet->field0 = 0;
     }

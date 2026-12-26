@@ -25,7 +25,7 @@ void func_15017300(s16 arg0, s16 arg1) {
             player_set_stat(i, 0, gPlayerAppearances[i]);
             D_800D2457 = D_800D2456 = 6;
             player_set_stat(i, 5, D_8008726C);
-            player_set_stat(i, 2, D_80087260);
+            player_set_stat(i, 2, gStartingLives);
             if (gMultiplayer != 0) {
                 player_set_stat(i, 9, D_80087264);
             }

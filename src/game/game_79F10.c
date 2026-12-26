@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_call_connected_beta_groups.md
  *
  * Original object compiled with a raised uopt size limit: at the default
- * -Olimit 1000 uopt leaves the 18,000-byte func_1504CB98 unoptimised (it warns
+ * -Olimit 1000 uopt leaves the 18,000-byte player_update unoptimised (it warns
  * "this procedure not optimized because it exceeds size threshold"), but the
  * raw body is optimised (0x1C0 frame, only $s0 and $f20 callee-saved, values
  * kept in registers across blocks). Approved 2026-12-17; evidence in the
@@ -153,7 +153,7 @@ void func_15051558(Actor *, f32, f32, u16);
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
-s32 func_1000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 void func_1502178C(void *, s32, s32);
 void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
 void func_1502EA50(Actor *);
@@ -166,12 +166,12 @@ void func_1505250C(void *, s32);
 void func_150585F0(u8 *, f32);
 void func_15059C84(void *);
 void func_1505A3A8(f32, void *, f32, f32, u8);
-f32 func_1505A5CC(void *);
-u16 func_1505A630(f32, f32, s32);
-void func_1505A770(void *);
+f32 controller_stick_magnitude(void *);
+u16 math_heading(f32, f32, s32);
+void actor_apply_gravity(void *);
 void func_1505B5F8(Actor *, f32);
 s32 func_1505D024(void *, s32, u16, s32);
-void func_1505D6F0(void *, s32);
+void actor_collide_with_actors(void *, s32);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void func_1506AF74(void);
 void func_1506B100(s32, f32, f32);
@@ -189,14 +189,14 @@ void func_1510E8BC(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f
 void func_151AE264(void *);
 s32 func_100107F8(void *);
 s32 func_10010894(void *, s32);
-s32 func_15044380(f32, f32, f32, void *, s32, s32);
+s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 f32 func_1504B0FC(void *, f32);
 void func_1504BC38(void *);
 void func_1504BE2C(void *, u16 *, f32 *, s8 *);
 void func_15052260(void *);
 void func_15055E50(void *, s32);
 void func_15056B08(void *);
-u8 func_150599C8(void *, u8, u16);
+u8 actor_turn_towards(void *, u8, u16);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 void func_1505A9AC(void *, f32);
 s32 func_1505C7D8(void *, s32);
@@ -204,7 +204,7 @@ void func_1505F298(void *, u16 *);
 void actor_play_sound(s32, void *);
 void func_15063168(void *);
 s32 func_1506E46C(void *, s32 *, s32);
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
@@ -212,12 +212,12 @@ s32 func_151279A0(Actor *, OSContPad *);
 
 /* Per-frame update of a player-controlled actor: reads the pad, picks heading and speed for the current state, moves the
  * actor against the world and starts the matching animations. */
-void func_1504CB98(Actor *arg0) {
+void player_update(Actor *arg0) {
     u16 prevHeading;
     u16 heading;
     u8 side;
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): slope holds the size of the turn
-    // left to the new heading, then the turn that func_150599C8 returns. The ROM shows it only through registers: at
+    // left to the new heading, then the turn that actor_turn_towards returns. The ROM shows it only through registers: at
     // 0x1504E8B4-0x1504E8D8 heading is in v0 and the amount in t1; a separate amount variable puts them in a0 and v0
     // (11 words differ).
     u8 slope;
@@ -249,40 +249,40 @@ void func_1504CB98(Actor *arg0) {
     animation = 0;
     tilt = 0;
     D_800CC28C = gControllerPressed[gDebugActorIndex];
-    D_800CC290 = D_800CC284->button;
+    gActorButtonsHeld = gActorPad->button;
     D_800CC2B1 = 0;
     D_800CC2B2 = 0;
     D_800CC2B4 = 4.0f;
     prevHeading = arg0->moveAngle;
     inputBlocked = 0;
-    savedInput = *D_800CC284;
+    savedInput = *gActorPad;
     D_800CC2BC = 1;
     ((Game79F10ActorState *)arg0->extension)->unk_1B3 = 0;
     if (arg0->extension->computerControlled != 0) {
         if (arg0->stunned == 0) {
             func_15056B08(arg0);
         }
-        savedInput = *D_800CC284;
-        D_800CC284->stick_x = ((Game79F10ActorState *)arg0->extension)->unk_85;
-        D_800CC284->stick_y = ((Game79F10ActorState *)arg0->extension)->unk_86;
-        D_800CC284->button = ((Game79F10ActorState *)arg0->extension)->unk_8A;
-        D_800CC288 = arg0->extension->pressedButtons;
+        savedInput = *gActorPad;
+        gActorPad->stick_x = ((Game79F10ActorState *)arg0->extension)->unk_85;
+        gActorPad->stick_y = ((Game79F10ActorState *)arg0->extension)->unk_86;
+        gActorPad->button = ((Game79F10ActorState *)arg0->extension)->unk_8A;
+        gActorButtonsPressed = arg0->extension->pressedButtons;
         heldButtons = ((Game79F10ActorState *)arg0->extension)->unk_8A;
         if (arg0->camera == NULL) {
-            func_151279A0(arg0, D_800CC284);
-            func_15121490(arg0, D_800CC284);
+            func_151279A0(arg0, gActorPad);
+            func_15121490(arg0, gActorPad);
         }
         func_1504C854(arg0);
     } else {
-        ((Game79F10ActorState *)arg0->extension)->unk_8A = D_800CC284->button;
-        D_800CC288 = gControllerPressed[gDebugActorIndex];
+        ((Game79F10ActorState *)arg0->extension)->unk_8A = gActorPad->button;
+        gActorButtonsPressed = gControllerPressed[gDebugActorIndex];
         heldButtons = ((Game79F10ActorState *)arg0->extension)->unk_8A;
     }
     if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
-        D_800CC284->stick_x = 0;
-        D_800CC284->stick_y = 0;
-        D_800CC284->button = 0;
-        D_800CC288 = 0;
+        gActorPad->stick_x = 0;
+        gActorPad->stick_y = 0;
+        gActorPad->button = 0;
+        gActorButtonsPressed = 0;
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
         // here, so its wording and position are a guess. The only effect is a stack slot: without it the two stores at
         // 0x150501D8 and 0x1505021C go to 0x60(sp) instead of 0x58(sp).
@@ -292,8 +292,8 @@ void func_1504CB98(Actor *arg0) {
         D_800CC2BC |= 2;
     }
     if ((arg0->stunned != 0) && (arg0->health != 0)) {
-        if (((((Game79F10ActorState *)arg0->extension)->unk_26 & 1) && (D_800CC288 & 0x8000)) ||
-            ((((Game79F10ActorState *)arg0->extension)->unk_26 & 2) && (func_1505A5CC(D_800CC284) > 15.0f))) {
+        if (((((Game79F10ActorState *)arg0->extension)->unk_26 & 1) && (gActorButtonsPressed & 0x8000)) ||
+            ((((Game79F10ActorState *)arg0->extension)->unk_26 & 2) && (controller_stick_magnitude(gActorPad) > 15.0f))) {
             arg0->unk10C = 0;
             arg0->actionPhase = 3;
             func_150585F0((u8 *) arg0, 0.05f);
@@ -310,7 +310,7 @@ void func_1504CB98(Actor *arg0) {
             func_1502EA50(arg0);
         }
         if (((gLevel == LEVEL_WMP_MAIN_WAR) || (gLevel == LEVEL_WMP_BEACH_WAR) || (gLevel == LEVEL_WMP_TUNNELS) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_WMP_RAPTOR)) &&
-            (D_800CC288 & 4) && !(D_800CC288 & 0xC000) && ((s32) arg0->heightAboveGround == 0) && (arg0->y_velocity < 0.0f) &&
+            (gActorButtonsPressed & 4) && !(gActorButtonsPressed & 0xC000) && ((s32) arg0->heightAboveGround == 0) && (arg0->y_velocity < 0.0f) &&
             (arg0->disable_run == 0) && (arg0->carriedActor == 0) && (arg0->extension->grenadeThrowStage == 0) && (arg0->extension->currentAction == 0) &&
             ((arg0->extension->availableAction & ~0x80) != 3) && (arg0->extension->grenade_count != 0)) {
             if ((arg0->id == 0x3B) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_WMP_RAPTOR)) {
@@ -320,22 +320,22 @@ void func_1504CB98(Actor *arg0) {
             }
         }
     }
-    arg0->extension->unk38 = D_800CC284->button;
-    if (D_800C3638 != 0) {
-        D_800CC284->stick_x = 0;
-        D_800CC284->stick_y = 0;
-        D_800CC284->button = 0;
-        D_800CC288 = 0;
+    arg0->extension->unk38 = gActorPad->button;
+    if (gCutsceneActorsOnly != 0) {
+        gActorPad->stick_x = 0;
+        gActorPad->stick_y = 0;
+        gActorPad->button = 0;
+        gActorButtonsPressed = 0;
         D_800CC2BC |= 4;
     }
     func_1507FEA0(arg0);
     func_1504BB88(arg0);
     func_1504BA38(arg0);
     if ((arg0->inputBlockTime != 0) || (arg0->unk2F8 & 0x10)) {
-        D_800CC284->stick_x = 0;
-        D_800CC284->stick_y = 0;
-        D_800CC284->button = 0;
-        D_800CC288 = 0;
+        gActorPad->stick_x = 0;
+        gActorPad->stick_y = 0;
+        gActorPad->button = 0;
+        gActorButtonsPressed = 0;
         inputBlocked = 1;
         D_800CC2BC |= 8;
     }
@@ -343,11 +343,11 @@ void func_1504CB98(Actor *arg0) {
         arg0->disable_run = 0x14;
         if ((arg0->stunned == 0) && (arg0->extension->deathStage == 0)) {
             if ((arg0->groundMaterial & 0x1F) == 0xE) {
-                func_1507CD64(arg0, 0xD);
+                player_die(arg0, 0xD);
             } else if ((arg0->groundMaterial & 0x1F) == 0x13) {
-                func_1507CD64(arg0, 0xD);
+                player_die(arg0, 0xD);
             } else {
-                func_1507CD64(arg0, 0);
+                player_die(arg0, 0);
             }
         }
     }
@@ -359,14 +359,14 @@ void func_1504CB98(Actor *arg0) {
 
             mode = arg0->extension->currentAction;
             D_800CC2BC |= 0x10;
-            heading = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0);
-            speed = func_1505A5CC(D_800CC284);
+            heading = math_heading(gActorPad->stick_x, gActorPad->stick_y, 0);
+            speed = controller_stick_magnitude(gActorPad);
             if (arg0->extension->transport == 2) {
                 s16 turn;
                 f32 lift;
 
-                turn = D_800CC284->stick_x * D_800CC264;
-                lift = D_800CC284->stick_y;
+                turn = gActorPad->stick_x * gActorTimeStepPercent;
+                lift = gActorPad->stick_y;
                 lift *= 0.6f;
                 if (lift > 45.0f) {
                     lift = 45.0f;
@@ -391,7 +391,7 @@ void func_1504CB98(Actor *arg0) {
                         speed = 0.0f;
                     }
                     func_15087E54(gDebugActorIndex, arg0);
-                    heading = arg0->moveAngle - D_800CC280;
+                    heading = arg0->moveAngle - gActorCameraYaw;
                 }
             }
             if (arg0->extension->transport == 0x81) {
@@ -402,11 +402,11 @@ void func_1504CB98(Actor *arg0) {
                 u16 offset;
 
                 base = 0x6000;
-                turn = D_800CC284->stick_x * D_800CC264;
+                turn = gActorPad->stick_x * gActorTimeStepPercent;
                 arg0->moveAngle -= turn / 8;
                 if (gLevel == LEVEL_THE_WINDMILL) {
                     speed = 42.0f;
-                    base = func_1505A630(2540.0f - arg0->x_position, arg0->z_position - -160.0f, 0);
+                    base = math_heading(2540.0f - arg0->x_position, arg0->z_position - -160.0f, 0);
                     high = 0xF000;
                     low = 0x8000;
                 } else {
@@ -421,7 +421,7 @@ void func_1504CB98(Actor *arg0) {
                 if (offset < low) {
                     arg0->moveAngle = base + low;
                 }
-                heading = arg0->moveAngle - D_800CC280;
+                heading = arg0->moveAngle - gActorCameraYaw;
                 arg0->targetAngle = arg0->moveAngle;
                 arg0->facingAngle = arg0->moveAngle;
             }
@@ -434,7 +434,7 @@ void func_1504CB98(Actor *arg0) {
                 // 0x1504F290-0x1504F2B8 loads its word twice and later registers change.
                 speed = 0.1;
                 arg0->facingAngle = (s32) (((Game79F10ActorState *)arg0->extension)->unk_16C * 182.04445f);
-                heading = arg0->facingAngle - D_800CC280;
+                heading = arg0->facingAngle - gActorCameraYaw;
                 if (arg0->extension->computerControlled != 0) {
                     arg0->moveAngle = arg0->facingAngle;
                 }
@@ -446,7 +446,7 @@ void func_1504CB98(Actor *arg0) {
                 tilt = yaw;
                 if ((gMultiplayer != 0) && ((arg0->id == 0x3B) || (arg0->id == 0x80)) &&
                     ((mode == 0x18) || (mode == 0x41) || (mode == 0x23) || (mode == 0x24)) &&
-                    (D_800CC284->button & 0x2000) && ((((Game79F10ActorState *)arg0->extension)->unk_109 == 3) || (((Game79F10ActorState *)arg0->extension)->unk_109 == 2))) {
+                    (gActorPad->button & 0x2000) && ((((Game79F10ActorState *)arg0->extension)->unk_109 == 3) || (((Game79F10ActorState *)arg0->extension)->unk_109 == 2))) {
                     s32 chance;
 
                     chance = 0;
@@ -458,9 +458,9 @@ void func_1504CB98(Actor *arg0) {
                             if ((mode == 0x23) && !(random_u32() & 7)) {
                                 actor_play_sound(0x586, arg0);
                             } else {
-                                actor_play_sound(func_1000F568(0x574, (mode == 0x23) ? 4 : 5), arg0);
+                                actor_play_sound(sound_pick_variant(0x574, (mode == 0x23) ? 4 : 5), arg0);
                             }
-                        } else if ((D_800CC284->button & 8) && !(random_u32() & 1)) {
+                        } else if ((gActorPad->button & 8) && !(random_u32() & 1)) {
                             actor_play_sound(0x532, arg0);
                         } else if ((((Game79F10ActorState *)arg0->extension)->unk_109 == 3) && (((Game79F10ActorState *)arg0->extension)->unk_108 == 0xA) && !(random_u32() & 3)) {
                             actor_play_sound(0x533, arg0);
@@ -481,12 +481,12 @@ void func_1504CB98(Actor *arg0) {
                 ((Game79F10ActorState *)arg0->extension)->unk_AF = 0;
             }
             if (((Game79F10ActorState *)arg0->extension)->unk_48 > 0) {
-                ((Game79F10ActorState *)arg0->extension)->unk_48 -= D_800CC264;
-                heading = arg0->moveAngle - D_800CC280;
+                ((Game79F10ActorState *)arg0->extension)->unk_48 -= gActorTimeStepPercent;
+                heading = arg0->moveAngle - gActorCameraYaw;
             }
             if (((Game79F10ActorState *)arg0->extension)->unk_46 > 0) {
-                ((Game79F10ActorState *)arg0->extension)->unk_46 -= D_800CC264;
-                if (D_800CC288 & 0xC000) {
+                ((Game79F10ActorState *)arg0->extension)->unk_46 -= gActorTimeStepPercent;
+                if (gActorButtonsPressed & 0xC000) {
                     if (arg0->heightAboveGround == 0.0f) {
                         gActorEventParameter = -0xFCFE90;
                         arg0->xz_velocity *= 0.4f;
@@ -500,7 +500,7 @@ void func_1504CB98(Actor *arg0) {
 
                     wave = ((D_800CC250 * 0xC) & 0xFF) * 0.024543693f;
                     if (speed < 5.0f) {
-                        heading = arg0->moveAngle - D_800CC280;
+                        heading = arg0->moveAngle - gActorCameraYaw;
                     }
                     speed = 28.0f;
                     ((Game79F10ActorState *)arg0->extension)->unk_3C = 4;
@@ -510,7 +510,7 @@ void func_1504CB98(Actor *arg0) {
                 }
             }
             if ((arg0->animationId.uh == 0xBF) || (arg0->animationId.uh == 0xC1)) {
-                tilt = D_800CC284->stick_y / 2;
+                tilt = gActorPad->stick_y / 2;
             }
             if (arg0->extension->currentAction == 0x38) {
                 tilt -= ((Game79F10ActorState *)arg0->extension)->unk_1A2 >> 8;
@@ -521,12 +521,12 @@ void func_1504CB98(Actor *arg0) {
             D_800CC2BC |= 0x20;
             if ((arg0->extension->currentAction == 2) || (arg0->extension->currentAction == 0x12) || (arg0->extension->currentAction == 0x13) ||
                 (arg0->extension->currentAction == 0x10) || (arg0->extension->currentAction == 0xA) || (arg0->extension->currentAction == 0x34) ||
-                ((D_800CC284->button & 0x10) && (arg0->extension->currentAction == 0x16)) || (arg0->extension->currentAction == 9) ||
+                ((gActorPad->button & 0x10) && (arg0->extension->currentAction == 0x16)) || (arg0->extension->currentAction == 9) ||
                 (arg0->extension->currentAction == 0x38) || (arg0->extension->currentAction == 0x39) || (arg0->extension->currentAction == 0x37) ||
                 (arg0->extension->currentAction == 0x3B) || (arg0->extension->currentAction == 0x15) || (arg0->extension->currentAction == 0x26) ||
                 (arg0->extension->currentAction == 0x3A)) {
                 if ((arg0->extension->currentAction == 0x10) || (arg0->extension->currentAction == 0x14) || (arg0->extension->currentAction == 0x3F)) {
-                    tilt = D_800CC284->stick_y / 2;
+                    tilt = gActorPad->stick_y / 2;
                 }
                 if ((arg0->extension->currentAction == 0xC) || (arg0->extension->currentAction == 0x16) || (arg0->extension->currentAction == 0x15) ||
                     (arg0->extension->currentAction == 0x38) || (arg0->extension->currentAction == 0x39) || (arg0->extension->currentAction == 0x37) ||
@@ -551,13 +551,13 @@ void func_1504CB98(Actor *arg0) {
                 }
             } else if ((arg0->extension->currentAction != 0x14) && (arg0->extension->currentAction != 0x3F)) {
                 D_800CC2BC |= 0x100;
-                D_800CC284->button &= ~0x2000;
-                D_800CC288 &= ~0x2000;
+                gActorPad->button &= ~0x2000;
+                gActorButtonsPressed &= ~0x2000;
             }
             if (arg0->extension->currentAction != 9) {
                 D_800CC2BC |= 0x200;
-                D_800CC284->button &= ~0x8000;
-                D_800CC288 &= ~0x8000;
+                gActorPad->button &= ~0x8000;
+                gActorButtonsPressed &= ~0x8000;
             }
         }
     }
@@ -574,14 +574,14 @@ void func_1504CB98(Actor *arg0) {
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
         // separate test here, so its wording and position are a guess. The only effect is a stack slot: without it the
         // value saved at 0x1504FDDC and 0x1504FE40 goes to 0x5C(sp) instead of 0x60(sp).
-        if (D_800CC284->button) {
+        if (gActorPad->button) {
         }
-        if (D_800CC284->button & mask) {
-            direction = D_800CC284->button & mask;
+        if (gActorPad->button & mask) {
+            direction = gActorPad->button & mask;
             if ((arg0->extension->firstPersonView == 0) && (arg0->extension->aimState == 0)) {
-                if (D_800CC284->stick_y > 5) {
+                if (gActorPad->stick_y > 5) {
                     direction |= 8;
-                } else if (D_800CC284->stick_y < -5) {
+                } else if (gActorPad->stick_y < -5) {
                     direction |= 4;
                 }
             }
@@ -597,11 +597,11 @@ void func_1504CB98(Actor *arg0) {
                 if (arg0->moveAngle != arg0->facingAngle) {
                     ((Game79F10ActorState *)arg0->extension)->unk_3C = 0;
                 }
-                arg0->facingAngle -= (D_800CC284->stick_x * D_800CC264) >> 4;
-                heading = arg0->facingAngle + angle - arg0->extension->aimYawOffset - D_800CC280;
+                arg0->facingAngle -= (gActorPad->stick_x * gActorTimeStepPercent) >> 4;
+                heading = arg0->facingAngle + angle - arg0->extension->aimYawOffset - gActorCameraYaw;
                 speed = 34.0f;
                 if (arg0->extension->firstPersonView != 0) {
-                    arg0->moveAngle = heading + D_800CC280;
+                    arg0->moveAngle = heading + gActorCameraYaw;
                 }
                 ((Game79F10ActorState *)arg0->extension)->unk_1B3 = 1;
             } else {
@@ -618,11 +618,11 @@ void func_1504CB98(Actor *arg0) {
         arg0->disable_run = 0;
         arg0->counter5 = 0;
         speed = 18.0f;
-        heading = arg0->moveAngle - D_800CC280;
-        D_800CC284->stick_x = 0;
-        D_800CC284->stick_y = 0;
-        D_800CC284->button = 0;
-        D_800CC288 = 0;
+        heading = arg0->moveAngle - gActorCameraYaw;
+        gActorPad->stick_x = 0;
+        gActorPad->stick_y = 0;
+        gActorPad->button = 0;
+        gActorButtonsPressed = 0;
         inputBlocked = 1;
         ((Game79F10ActorState *)arg0->extension)->unk_23 -= gFrameSteps;
         D_800CC2BC |= 0x40;
@@ -636,13 +636,13 @@ void func_1504CB98(Actor *arg0) {
     }
     arg0->previousWaterY = arg0->waterY;
     if (arg0->extension->computerControlled == 0) {
-        ((Game79F10ActorState *)arg0->extension)->unk_8A = D_800CC284->button;
-        arg0->extension->pressedButtons = D_800CC288;
+        ((Game79F10ActorState *)arg0->extension)->unk_8A = gActorPad->button;
+        arg0->extension->pressedButtons = gActorButtonsPressed;
     }
     if ((arg0->animationId.uh == 0) && (arg0->animation_speed == 0.0f)) {
         actor_play_animation(arg0, 0x24, 1.0f, 1.0f, 0.0f, 0.0f, 0);
     }
-    if (D_800CC284->stick_y == 0) {
+    if (gActorPad->stick_y == 0) {
         ((Game79F10ActorState *)arg0->extension)->unk_53 = 0;
     }
     if (arg0->unk137 == 0xFF) {
@@ -659,7 +659,7 @@ void func_1504CB98(Actor *arg0) {
             speed = arg0->stickSpeed;
         }
         if (speed > 0.0f) {
-            arg0->extension->wantedHeading = heading + D_800CC280;
+            arg0->extension->wantedHeading = heading + gActorCameraYaw;
             if (((Game79F10ActorState *)arg0->extension)->unk_32 & 2) {
                 if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0x2000) & 0xC000)) {
                     arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34;
@@ -667,7 +667,7 @@ void func_1504CB98(Actor *arg0) {
                 if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0xA000) & 0xC000)) {
                     arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34 + 0x8000;
                 }
-                heading = arg0->extension->wantedHeading - D_800CC280;
+                heading = arg0->extension->wantedHeading - gActorCameraYaw;
             }
         } else {
             arg0->extension->wantedHeading = arg0->facingAngle;
@@ -686,14 +686,14 @@ void func_1504CB98(Actor *arg0) {
             if (((Game79F10ActorState *)arg0->extension)->unk_21 == 0) {
                 speed = swimSpeed;
                 heading = arg0->moveAngle;
-                if (!(D_800CC284->button & 0x4000)) {
+                if (!(gActorPad->button & 0x4000)) {
                     if ((((Game79F10ActorState *)arg0->extension)->unk_22 <= 0) && (((arg0->waterY - 60.0f) - 30.0f) < arg0->y_position)) {
                         ((Game79F10ActorState *)arg0->extension)->unk_21 = 1;
                         arg0->disable_run = 0xC;
                     }
                 }
             } else {
-                if ((D_800CC288 & 0x4000) && (gMultiplayer == 0) && (gLevel != LEVEL_W1_TRAINING)) {
+                if ((gActorButtonsPressed & 0x4000) && (gMultiplayer == 0) && (gLevel != LEVEL_W1_TRAINING)) {
                     if ((arg0->camera != NULL) && (arg0->camera->movementMode != 0x100) && !(((Game79F10ActorState *)arg0->extension)->unk_20 & 1)) {
                         ((Game79F10ActorState *)arg0->extension)->unk_21 = 0;
                         ((Game79F10ActorState *)arg0->extension)->unk_22 = 0x76;
@@ -707,7 +707,7 @@ void func_1504CB98(Actor *arg0) {
                 arg0->speedPercent = 0x28;
             }
         } else {
-            heading += D_800CC280;
+            heading += gActorCameraYaw;
         }
         D_800CC27E = heading;
         arg0->stickSpeed = speed;
@@ -725,7 +725,7 @@ void func_1504CB98(Actor *arg0) {
         limit = 0.0f;
         if ((arg0->in_water != 0) && (((Game79F10ActorState *)arg0->extension)->unk_21 == 0)) {
             if ((arg0->stunned == 0) && (arg0->animationId.uh != 0x262)) {
-                limit = D_800CC284->stick_x / 2;
+                limit = gActorPad->stick_x / 2;
             }
         } else if ((arg0->extension->currentAction == 2) || (arg0->extension->currentAction == 0x13) || (arg0->extension->currentAction == 0xA) ||
                    (arg0->extension->currentAction == 0x34)) {
@@ -741,7 +741,7 @@ void func_1504CB98(Actor *arg0) {
                 bank = roll;
                 limit = bank;
             } else {
-                limit = D_800CC284->stick_y / 2;
+                limit = gActorPad->stick_y / 2;
             }
         } else {
             if (arg0->disable_run != 0xFF) {
@@ -770,14 +770,14 @@ void func_1504CB98(Actor *arg0) {
                 }
             }
             if (((arg0->carriedActor != 0) && (gActors[gActorCurrent->carriedActor - 100].id != 0x57)) || (arg0->extension->aimState != 0) ||
-                (D_800CC284->button & 0x2000)) {
+                (gActorPad->button & 0x2000)) {
                 limit = 0.0f;
             }
         }
         if (((Game79F10ActorState *)arg0->extension)->unk_17 != 0) {
             if (arg0->animationId.uh == 0x279) {
                 if (arg0->disable_run == 0) {
-                    if (D_800CC284->button & 0x8000) {
+                    if (gActorPad->button & 0x8000) {
                         arg0->gravity = 1.1f;
                     } else {
                         if (arg0->y_velocity > 0.0f) {
@@ -864,7 +864,7 @@ void func_1504CB98(Actor *arg0) {
                         }
                     }
                 }
-                step = (step * D_800CC264) / 100;
+                step = (step * gActorTimeStepPercent) / 100;
                 if (arg0->carriedActor >= 100) {
                     step = (step * 2) / 3;
                 } else if (arg0->unk_110 != 0) {
@@ -874,7 +874,7 @@ void func_1504CB98(Actor *arg0) {
                     step /= 4;
                 }
                 if (((Game79F10ActorState *)arg0->extension)->unk_3C != 0) {
-                    step = (((Game79F10ActorState *)arg0->extension)->unk_3C * D_800CC264) / 100;
+                    step = (((Game79F10ActorState *)arg0->extension)->unk_3C * gActorTimeStepPercent) / 100;
                 }
                 if (slope < step) {
                     step = slope;
@@ -906,17 +906,17 @@ void func_1504CB98(Actor *arg0) {
             Actor *target;
             target = actor_find_by_id(6);
             if (target != NULL) {
-                distance = func_1505A6F8(target, arg0);
+                distance = actor_distance_xz(target, arg0);
                 if (distance < 600.0f) {
                     deltaX = target->x_position - arg0->x_position;
-                    heading = func_1505A630(deltaX, arg0->z_position - target->z_position, 0);
+                    heading = math_heading(deltaX, arg0->z_position - target->z_position, 0);
                 } else {
                     ((Game79F10ActorState *)arg0->extension)->unk_3C = 5;
                 }
             }
         }
         if (arg0->extension->strafeUpdates == 0) {
-            slope = func_150599C8(arg0, turnMode, heading);
+            slope = actor_turn_towards(arg0, turnMode, heading);
         }
         if ((slope > 90) && (arg0->xz_velocity > 12.0f) && (arg0->in_water == 0) && (arg0->counter3 == 0)) {
             speed = 0.0f;
@@ -939,7 +939,7 @@ void func_1504CB98(Actor *arg0) {
             limit = 2.5f;
             if (arg0->animationId.uh == 0x16) {
                 limit = 3.2f;
-                if (D_800CC284->button & 0x2000) {
+                if (gActorPad->button & 0x2000) {
                     speed = 0.0f;
                 }
             } else if (arg0->carriedActor != 0) {
@@ -964,13 +964,13 @@ void func_1504CB98(Actor *arg0) {
             limit = 0.0f;
         }
         func_1505A3A8(speed, arg0, accel, limit, slope);
-        func_1505F298(arg0, D_800CC284);
+        func_1505F298(arg0, gActorPad);
     } else {
         if (arg0->in_water != 0) {
             func_1504B0FC(arg0, dip);
         }
         if (arg0->stunned != 0xFF) {
-            func_1506045C(arg0, D_800CC284->button, D_800CC288, arg0->heightAboveGround, 0);
+            func_1506045C(arg0, gActorPad->button, gActorButtonsPressed, arg0->heightAboveGround, 0);
             arg0->unk_54 = 0.0f;
             arg0->disable_run = 0;
             arg0->counter5 = 0;
@@ -998,7 +998,7 @@ void func_1504CB98(Actor *arg0) {
                     if (drop < 10.0f) {
                         drop = 10.0f;
                     }
-                    arg0->moveAngle += (D_800CC264 * 0x1400) / 100;
+                    arg0->moveAngle += (gActorTimeStepPercent * 0x1400) / 100;
                     bounce = (drop * 0.06f) + 6.0f;
                     arg0->y_velocity = bounce;
                     arg0->xz_velocity = 3.0f;
@@ -1029,28 +1029,28 @@ void func_1504CB98(Actor *arg0) {
 
                     // RULE-EXCEPTION: eight compiler-deleted tests (maintainer ruling 2026-12-22, MATCH-PENDING): they
                     // have no ROM trace of their own. The ROM has no instruction for them and does not show their
-                    // number, wording or position. They are here because the ROM keeps the address of D_800CC280 in a2
+                    // number, wording or position. They are here because the ROM keeps the address of gActorCameraYaw in a2
                     // from 0x1504E098 to 0x1504E33C. With bare address tests here, eight or nine give the ROM bytes;
                     // none, one to seven, ten and twelve do not, and neither do eight tests that read the value.
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    if (&D_800CC280) {
+                    if (&gActorCameraYaw) {
                     }
-                    heading += D_800CC280;
+                    heading += gActorCameraYaw;
                     arg0->counter2 = 1;
-                    func_150599C8(arg0, 6, heading);
+                    actor_turn_towards(arg0, 6, heading);
                     func_1505A184(heading, speed, 0.0f, &moveX, &moveZ, &moveY);
                     arg0->extraVelocity2X += (moveX - arg0->extraVelocity2X) * 0.1f;
                     arg0->extraVelocity2Z += (moveZ - arg0->extraVelocity2Z) * 0.1f;
@@ -1067,8 +1067,8 @@ void func_1504CB98(Actor *arg0) {
         f32 length;
         struct Game79F10Motion *motion;
 
-        stickX = D_800CC284->stick_x;
-        stickY = D_800CC284->stick_y;
+        stickX = gActorPad->stick_x;
+        stickY = gActorPad->stick_y;
         arg0->extension->jumpStage = 0;
         arg0->unk_54 = 0.0f;
         arg0->disable_run = 0xFF;
@@ -1107,7 +1107,7 @@ void func_1504CB98(Actor *arg0) {
         }
         arg0->fallStartY = arg0->y_position;
         arg0->extension->noCollisionTicks = 8;
-        arg0->moveAngle = arg0->facingAngle = arg0->targetAngle = arg0->moveAngle + ((stickX * D_800CC264) / 5);
+        arg0->moveAngle = arg0->facingAngle = arg0->targetAngle = arg0->moveAngle + ((stickX * gActorTimeStepPercent) / 5);
         actor_play_animation(arg0, (u16) climbAnimation, rate * 0.025f, 6.0f, 0.0f, 0.0f, 0);
     }
     if ((((Game79F10ActorState *)arg0->extension)->unk_95 != 0) && (arg0->stunned == 0) && (arg0->camera != NULL) && (arg0->camera->movementMode != 0x100)) {
@@ -1115,7 +1115,7 @@ void func_1504CB98(Actor *arg0) {
         Zone *point;
         f32 climb;
 
-        climb = D_800CC284->stick_y;
+        climb = gActorPad->stick_y;
         index = (((Game79F10ActorState *)arg0->extension)->unk_95 & ~0x80) - 1;
         point = &gZones[index];
         if ((arg0->in_water != 0) && (arg0->y_position < arg0->waterY)) {
@@ -1151,12 +1151,12 @@ void func_1504CB98(Actor *arg0) {
             arg0->z_position += (((Game79F10ActorState *)arg0->extension)->unk_2C - arg0->z_position) * 0.2f;
         }
         func_1502178C(arg0, 0, -1);
-        func_1505A770(arg0);
-        func_1505D6F0(arg0, gDebugActorIndex);
+        actor_apply_gravity(arg0);
+        actor_collide_with_actors(arg0, gDebugActorIndex);
         if ((D_800CC26C != 0) && (((Game79F10ActorState *)arg0->extension)->unk_8 <= 0) && (arg0->carriedActor == 0)) {
             u16 angle;
 
-            angle = func_1505A630(gActors[D_800CC26C].x_position - arg0->x_position, arg0->z_position - gActors[D_800CC26C].z_position, 0);
+            angle = math_heading(gActors[D_800CC26C].x_position - arg0->x_position, arg0->z_position - gActors[D_800CC26C].z_position, 0);
             if ((arg0->heightAboveGround == 0.0f) && (speed > 15.0f) && ((D_800CC27E - angle - 0x4000) & 0x8000)) {
                 f32 offsetX;
                 f32 offsetZ;
@@ -1252,7 +1252,7 @@ void func_1504CB98(Actor *arg0) {
             }
         }
     }
-    if ((gMultiplayer != 0) && (D_800CC268 != 0) && (((Game79F10ActorState *)arg0->extension)->unk_1AC != 0)) {
+    if ((gMultiplayer != 0) && (gActorTouchMask != 0) && (((Game79F10ActorState *)arg0->extension)->unk_1AC != 0)) {
         func_15063168(arg0);
     }
     arg0->yaw = (arg0->facingAngle + 0x4000) * 0.005493164f;
@@ -1292,7 +1292,7 @@ void func_1504CB98(Actor *arg0) {
             if (arg0->extension->transport == 2) {
                 D_800CBDD4 = 1;
             }
-            func_15044380(arg0->old_x_position, arg0->old_y_position, arg0->old_z_position, arg0, 1, 1);
+            actor_collide_with_triangles(arg0->old_x_position, arg0->old_y_position, arg0->old_z_position, arg0, 1, 1);
             D_800CBDD4 = 0;
             D_800CBDD3 = 0;
         } else {
@@ -1314,7 +1314,7 @@ void func_1504CB98(Actor *arg0) {
                     arg0->waterY = arg0->minWaterY;
                 }
             }
-            angle = func_1505A630(arg0->x_position - startX, startZ - arg0->z_position, 0);
+            angle = math_heading(arg0->x_position - startX, startZ - arg0->z_position, 0);
             difference = arg0->moveAngle - angle;
             if (arg0->extension->transport == 2) {
                 if ((difference > 0x1E00) && (difference < 0xE200)) {
@@ -1329,7 +1329,7 @@ void func_1504CB98(Actor *arg0) {
                         if ((arg0->health == 1) || ((difference > 0x5E00) && (difference < 0xA200))) {
                             arg0->health = 0;
                             func_150D5A6C(arg0, 0xFF, 1);
-                            func_1507CD64(arg0, 8);
+                            player_die(arg0, 8);
                         } else if (arg0->health != 0) {
                             if (gMultiplayer == 0) {
                                 gActorEventParameter = -0xFDFE2A;
@@ -1393,7 +1393,7 @@ void func_1504CB98(Actor *arg0) {
             if (ground == -10000.0f) {
                 arg0->health = 0;
                 func_150D5A6C(arg0, 0xFF, 1);
-                func_1507CD64(arg0, 8);
+                player_die(arg0, 8);
             }
             if (((Game79F10ActorState *)arg0->extension)->unk_50 <= 0) {
                 func_1504CA60(arg0);
@@ -1429,7 +1429,7 @@ void func_1504CB98(Actor *arg0) {
                 f32 edge;
                 f32 rate;
 
-                climb = D_800CC284->stick_y;
+                climb = gActorPad->stick_y;
                 index = (((Game79F10ActorState *)arg0->extension)->unk_95 & ~0x80) - 1;
                 point = &gZones[index];
                 if (((Game79F10ActorState *)arg0->extension)->unk_96 != 0) {
@@ -1560,7 +1560,7 @@ void func_1504CB98(Actor *arg0) {
             arg0->xz_velocity *= 0.5f;
             arg0->moveAngle = arg0->facingAngle;
             ((Game79F10ActorState *)arg0->extension)->unk_22 = 0;
-            if (D_800BE9B4 == 0) {
+            if (gLevelStartKind == 0) {
                 ((Game79F10ActorState *)arg0->extension)->unk_21 = 1;
                 arg0->unkB2 = 0;
             }
@@ -1592,7 +1592,7 @@ void func_1504CB98(Actor *arg0) {
             }
             if (arg0->health == 0) {
                 arg0->disable_run = 0xFF;
-                func_1507CD64(arg0, 4);
+                player_die(arg0, 4);
                 arg0->stunned = 0xFF;
             }
         }
@@ -1600,7 +1600,7 @@ void func_1504CB98(Actor *arg0) {
     func_1505250C(arg0, 1);
     if (arg0->rootOffsetY < -93) {
         arg0->health = 0;
-        func_1507CD64(arg0, 3);
+        player_die(arg0, 3);
     }
     if (arg0->attackMoveIndexPlusOne != 0) {
         func_1505C7D8(arg0, gDebugActorIndex);
@@ -1637,7 +1637,7 @@ void func_1504CB98(Actor *arg0) {
     }
     if ((arg0->unk100 & 1) && (arg0->extension->currentAction == 0) && (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
         (arg0->in_water == 0) && (arg0->stunned == 0) && (D_800CC2B1 == 0) && ((arg0->disable_run == 0) || (arg0->animationId.uh == 0x279)) &&
-        (((Game79F10ActorState *)arg0->extension)->unk_8 <= 0) && (arg0->heightAboveGround == 0.0f) && (D_800CC284->button & 0x2000)) {
+        (((Game79F10ActorState *)arg0->extension)->unk_8 <= 0) && (arg0->heightAboveGround == 0.0f) && (gActorPad->button & 0x2000)) {
         arg0->counter3 = 0;
         arg0->counter5 = 0;
         arg0->unk100 &= 0xFE;
@@ -1668,7 +1668,7 @@ void func_1504CB98(Actor *arg0) {
         ((Game79F10ActorState *)arg0->extension)->unk_0 = 2.0f * sqrtf((dx * dx) + (dz * dz));
         ((Game79F10ActorState *)arg0->extension)->unk_32 = 0;
         if ((arg0->extension->computerControlled != 0) || (inputBlocked != 0)) {
-            *D_800CC284 = savedInput;
+            *gActorPad = savedInput;
         }
         arg0->extension->previousButtons = heldButtons;
     }
@@ -1676,7 +1676,7 @@ void func_1504CB98(Actor *arg0) {
 
 void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
 f32 func_1505210C(Actor *, f32, f32, f32 *, f32);
-void func_1505A250(f32, f32, f32, f32 *, f32 *);
+void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
@@ -1772,9 +1772,9 @@ void func_150511E8(Actor *arg0) {
         length = 0.1f;
         z = 0.0f;
     }
-    func_1505A250(-x, -z, length, &arg0->extraVelocityX, &arg0->extraVelocityZ);
+    math_approach_xz(-x, -z, length, &arg0->extraVelocityX, &arg0->extraVelocityZ);
 }
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 // RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C), but func_15051558 passes anim un-narrowed (li a1,0xD0/0x101 then jal); a u16 prototype here scores 1520 (u16 anim too: 769)
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void func_1506E8D8(void);
@@ -1887,7 +1887,7 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
                     }
                     arg0->xz_velocity = 17.9f;
                 }
-                arg0->moveAngle = func_1505A630(arg1 - arg0->old_x_position, arg0->old_z_position - arg2, 0);
+                arg0->moveAngle = math_heading(arg1 - arg0->old_x_position, arg0->old_z_position - arg2, 0);
                 arg0->extraVelocityX = 0.0f;
                 arg0->extraVelocityZ = 0.0f;
                 arg0->extraVelocity2X = 0.0f;
@@ -1897,8 +1897,8 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
         if (D_800CC27C != 0 && arg0->heightAboveGround < 5.0f) {
             speed = 1.0f;
             arg0->disable_jump = gFrameSteps + 8;
-            arg0->slideHeading = func_1505A630(-nx, nz, 0);
-            angle = func_1505A630(arg0->x_position - arg0->old_x_position, arg0->old_z_position - arg0->z_position, 0);
+            arg0->slideHeading = math_heading(-nx, nz, 0);
+            angle = math_heading(arg0->x_position - arg0->old_x_position, arg0->old_z_position - arg0->z_position, 0);
             D_800CC27C = 1;
             if (arg0->unk_110 == 0) {
                 len = D_800990C0[D_800CC27C];
@@ -1931,11 +1931,11 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
                 len = D_800990E0[D_800CC27C];
             }
         }
-        func_1505A250(-nx, -nz, len, &arg0->extraVelocityX, &arg0->extraVelocityZ);
+        math_approach_xz(-nx, -nz, len, &arg0->extraVelocityX, &arg0->extraVelocityZ);
         arg0->extraVelocity2X += (0.0f - arg0->extraVelocity2X) * 0.15f;
         arg0->extraVelocity2Z += (0.0f - arg0->extraVelocity2Z) * 0.15f;
         if (arg0->unk_110 != 0) {
-            ((Game79F10ActorState *)arg0->extension)->unk_3E = func_1505A630(arg0->x_position - arg0->old_x_position, arg0->old_z_position - arg0->z_position, 0);
+            ((Game79F10ActorState *)arg0->extension)->unk_3E = math_heading(arg0->x_position - arg0->old_x_position, arg0->old_z_position - arg0->z_position, 0);
             if (arg0->animationId.uh == 0x28E || arg0->animationId.uh == 0x101 || arg0->animationId.uh == 0xD0) {
                 if (arg0->extension->actionStage != 1 && arg0->extension->actionStage != 3) {
                     arg0->counter5 = gFrameSteps + 1;
@@ -2020,7 +2020,7 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
         if (fabsf(arg0->pitch) < 35.0f && drop > 0.0f) {
             x += arg0->unk_54 * drop;
         }
-        func_1505A250(0.0f, 0.0f, 0.3f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
+        math_approach_xz(0.0f, 0.0f, 0.3f, &arg0->extraVelocityX, &arg0->extraVelocityZ);
     }
     arg0->roll += (x - arg0->roll) * rate;
 }

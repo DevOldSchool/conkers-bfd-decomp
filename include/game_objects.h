@@ -12,7 +12,7 @@
  * unit's static storage when the number of types in view changes.
  */
 
-/* One ping-pong texture animation of game_F5800.c, D_800BE4E0 points to ten of them. */
+/* One ping-pong texture animation of game_F5800.c, gTextureSwings points to ten of them. */
 typedef struct TextureSwing {
     u8  table;          // 0 or 1, index into D_80088810
     u8  pad01;
@@ -428,7 +428,7 @@ typedef u8 GlyphBitmap[224];
 
 /*
  * Current values of one track of a loaded path set. gCutsceneTrackStates holds one array per set; func_1501EC38 fills in the
- * position from the points at D_800C3868 and the rest from the keys. The kind in GameTrackChannel and the commands of
+ * position from the points at gCutscenePaths and the rest from the keys. The kind in GameTrackChannel and the commands of
  * the track decide what the later members drive.
  */
 typedef struct GameTrackState {
@@ -486,7 +486,7 @@ typedef struct TextResource {
     u32 codeBytes;
 } TextResource;
 
-/* A point of the level that func_150379DC can pick as a target; func_15004FE0 builds the array at D_800C6650, D_800C6654 entries. */
+/* A point of the level that func_150379DC can pick as a target; func_15004FE0 builds the array at gTargetPoints, D_800C6654 entries. */
 typedef struct TargetPoint {
     s16 x;
     s16 y;
@@ -532,7 +532,7 @@ typedef struct MatchSettings {
     /* 0x9 */ u8 scoreLimit;  // without teams, the match ends when one player has this many kills; 0 for none
 } MatchSettings;
 
-/* One racer on the track of a race; func_150870D0 allocates the array at D_800872A0: D_800D2398 racers, then D_800D2399 spare entries. */
+/* One racer on the track of a race; func_150870D0 allocates the array at gRaceEntries: D_800D2398 racers, then D_800D2399 spare entries. */
 typedef struct RaceEntry {
     /* 0x0 */ f32 trackSide;  // position across the track, 0 at the path node and 1 at its linked node; can lie outside that while state is 0
     /* 0x4 */ f32 targetTrackSide;  // value trackSide moves towards
@@ -589,7 +589,7 @@ typedef struct MotionTrail {
 } MotionTrail;
 
 /*
- * One light of the list at gPointLights, 0x34 bytes from func_1515D520. func_1515D914 picks the nearest ones for an object
+ * One light of the list at gPointLights, 0x34 bytes from point_light_alloc. func_1515D914 picks the nearest ones for an object
  * and leaves them in D_800D9E28. A position[0] of -0x8000 makes position[1] and position[2] the two halves of the
  * address of a Vec3f to follow.
  */

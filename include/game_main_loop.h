@@ -41,7 +41,7 @@ extern f32 gFrameTimeStep;
 extern f32 gFrameTimeStepInverse;
 extern s32 D_800BE9AC;
 extern s32 D_800BE9B0;
-extern u8 D_800BE9B4;
+extern u8 gLevelStartKind;
 extern f32 D_800BE9B8;
 extern f32 D_800BE9BC;
 extern u8 gFrameBufferIndex;
@@ -76,7 +76,7 @@ extern u8 D_800D9B18;
 extern LookAt D_800D9B90[2];
 extern u8 *gViewMatrices[2];
 extern s32 D_800DC9F0;
-extern u8 D_800DCD27;
+extern u8 gAmbientLightPriority;
 extern u8 gMenuScreen;
 
 #endif

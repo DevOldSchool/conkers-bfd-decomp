@@ -70,7 +70,7 @@ void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group) {
         func_1514FB98(&effect, arg3, group);
     }
 }
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void func_151C0644(s32, u8, s32);
 void func_151C0360(s32, s32, u8, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
@@ -86,7 +86,7 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
         Vec3f second;
         Vec3f third;
 
-        if (func_15144E80(arg0, &first, &second, &third) != 0 && third.y < 0.0f) {
+        if (triangle_get_normal(arg0, &first, &second, &third) != 0 && third.y < 0.0f) {
             func_151C0644((s32)arg1, arg4, group);
         }
     }

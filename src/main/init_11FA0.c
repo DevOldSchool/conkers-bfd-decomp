@@ -80,7 +80,7 @@ void func_80012020(void) {
         case 4:
             D_8004277C = 4;
             gains.values[1] = 127.0f;
-            if (D_800BE9B4 != 0) {
+            if (gLevelStartKind != 0) {
                 frequencies.values[1] = 400.0f;
             } else {
                 frequencies.values[1] = D_80042784 + (400.0f - D_80042784);

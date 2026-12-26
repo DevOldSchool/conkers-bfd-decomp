@@ -57,7 +57,7 @@ s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 fade_get_opacity(s32);
-s32 func_15181CC8(s32);
+s32 wipe_is_open(s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -95,7 +95,7 @@ Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     if ((sprite->flags & 0x40) && gCutsceneState[0] == 1) {
         return gdl;
     }
-    if ((sprite->flags & (1 << (player + 0xB))) && (func_15181CC8(player) == 0 || fade_get_opacity(player) > 200)) {
+    if ((sprite->flags & (1 << (player + 0xB))) && (wipe_is_open(player) == 0 || fade_get_opacity(player) > 200)) {
         return gdl;
     }
     texture = sprite->texture;

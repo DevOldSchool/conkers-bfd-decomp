@@ -376,7 +376,7 @@ void func_151D3FF4(f32 *arg0, u8 arg1, s32 group) {
                    0xFF, 0xA1, 0xA2, 0xFF, 0, 0, arg1, group);
 }
 f32 math_atan2(f32, f32);
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 
 void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Actor *arg2, void *actor,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
@@ -393,7 +393,7 @@ void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Actor *arg2, void *actor,
     } else {
         point = *arg0;
         if (actor != NULL) {
-            func_1507C3E0(actor, &height, NULL, NULL);
+            actor_get_size(actor, &height, NULL, NULL);
             point.y += height >> 1;
         }
         angle = 0;
@@ -417,7 +417,7 @@ void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     func_1505D1C4(arg0->x, arg0->y, arg0->z, arg4,
                   (arg2 - (s32)gActors) / 0x32C, var_v0, 0, 0);
 }
-void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
@@ -430,7 +430,7 @@ void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
     {
     f32 first[3];
     f32 second[3];
-    func_1503F404(arg2, (s32)&first[0], (s32)&first[1], (s32)&first[2],
+    actor_matrix_decompose(arg2, (s32)&first[0], (s32)&first[1], (s32)&first[2],
                   (s32)&packet.rotation.x, (s32)&packet.rotation.y,
                   (s32)&packet.rotation.z, (s32)&second[0],
                   (s32)&second[1], (s32)&second[2]);
@@ -685,7 +685,7 @@ void func_151D4C38(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 void func_15131828(s32, s32, s32, s32);
-void func_15131958(void *, f32, s32);
+void vector_damp(void *, f32, s32);
 
 s32 func_151D4D04(s32 arg0, s32 arg1) {
     SpriteSway *sp20;
@@ -694,7 +694,7 @@ s32 func_151D4D04(s32 arg0, s32 arg1) {
     temp_a2 = (SpriteSway *)((SpriteEffect *)arg0 + 1);
     sp20 = temp_a2;
     func_15131828(arg0, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->speed, (s32)temp_a2, (s32)((SpriteSway *)((SpriteEffect *)arg0 + 1))->phaseStep);
-    func_15131958(&((SpriteEffect *)arg0)->velocity, temp_a2->damping,
+    vector_damp(&((SpriteEffect *)arg0)->velocity, temp_a2->damping,
                   (s32)temp_a2);
     return 1;
 }
@@ -756,7 +756,7 @@ void func_151D5148(Actor *arg0) {
     }
     extension->attackCount = (s16)(extension->attackCount + 1);
 }
-void func_151450B4(void *, void *, void *);
+void vec3f_cross(void *, void *, void *);
 
 void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
                    void *arg5, void *arg6, void **arg7, void **arg8, void *arg9) {
@@ -771,8 +771,8 @@ void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
         f32 scale;
 
         base = &((Actor *)arg0)->extension->viewOrigin;
-        func_151450B4(arg2, arg3, &first);
-        func_151450B4(&first, arg4, &second);
+        vec3f_cross(arg2, arg3, &first);
+        vec3f_cross(&first, arg4, &second);
         if (arg9 != 0) {
             dx = ((Vec3f *)arg9)->x - base->x;
             dy = ((Vec3f *)arg9)->y - base->y;

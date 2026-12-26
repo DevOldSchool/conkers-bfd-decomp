@@ -40,7 +40,7 @@ void func_15158A20(struct Game185560RenderActor *);
 void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6);
 
 void *memcpy(void *, const void *, u32);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 
 void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
                     s32 arg4, u8 arg5, s32 group) {
@@ -67,9 +67,9 @@ void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
     temp_v0->attachments.ambient = 0;
     if (maxLights != 0) {
         for (var_s1 = 0; var_s1 <= gViewLastIndex; var_s1++) {
-            temp_v0->attachments.lights[var_s1] = func_1515D480(maxLights);
+            temp_v0->attachments.lights[var_s1] = light_alloc_array(maxLights);
         }
-        temp_v0->attachments.ambient = func_1515D440();
+        temp_v0->attachments.ambient = light_alloc_ambient();
     }
     return temp_v0;
 }
@@ -291,7 +291,7 @@ void func_15158A20(Game185560RenderActor *arg0) {
 }
 void func_15158AA4(void *arg0) {
     func_15158A20(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_15158AD0(void *arg0) {
     func_15158A20(arg0);

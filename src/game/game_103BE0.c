@@ -158,7 +158,7 @@ void func_150D6C98(Actor *arg0, Vec3f *arg1) {
     arg1->z = arg0->z_position;
 }
 
-void func_15131958(void *, f32);
+void vector_damp(void *, f32);
 
 s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
     Game103BE0LinkA *state;
@@ -177,7 +177,7 @@ s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
         f32 changeZ;
 
         arg0->velocity.y += arg0->gravity * gFrameTimeStep;
-        func_15131958(&arg0->velocity, state->value);
+        vector_damp(&arg0->velocity, state->value);
         changeX = (arg0->velocity.x - previous.x) * gFrameTimeStepInverse;
         changeY = (arg0->velocity.y - previous.y) * gFrameTimeStepInverse;
         changeZ = (arg0->velocity.z - previous.z) * gFrameTimeStepInverse;

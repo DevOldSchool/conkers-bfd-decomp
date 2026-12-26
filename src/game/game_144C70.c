@@ -648,7 +648,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
         }
     }
     arg0->unk_84.f = speed;
-    if (D_800BE9B4 != 0 || angle != arg0->angleY) {
+    if (gLevelStartKind != 0 || angle != arg0->angleY) {
         if (gCutsceneState[0] == 1 && func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
             angle = arg0->angleY;
         } else {
@@ -763,7 +763,7 @@ void func_15118F24(PlacedObject *arg0) {
         arg0->state |= mode;
     }
     arg0->unk_84.f = speed;
-    if (D_800BE9B4 != 0 || angle != arg0->angleZ) {
+    if (gLevelStartKind != 0 || angle != arg0->angleZ) {
         arg0->angleZ = angle;
         index = (arg0->settings.w >> 24) & 0xFF;
         if (index != 0 && openAngle != 0) {

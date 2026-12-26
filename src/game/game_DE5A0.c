@@ -10,10 +10,10 @@
  */
 
 /* Call context: func_1505A184: unique active project prototype */
-/* Call context: func_1505A630: unique active project prototype */
+/* Call context: math_heading: unique active project prototype */
 /* Call context: actor_play_animation: unique active project prototype */
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 
 void func_150B10F0(Actor *arg0) {
@@ -30,8 +30,8 @@ void func_150B10F0(Actor *arg0) {
     arg0->unk_178 = arg0->z_position;
     arg0->immune = 0x64;
     arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
-    if (func_1505A6F8(gActors, arg0) < 1100.0f) {
-        temp_fv0 = func_1505A6F8(arg0, gActors);
+    if (actor_distance_xz(gActors, arg0) < 1100.0f) {
+        temp_fv0 = actor_distance_xz(arg0, gActors);
         temp_ft4 = temp_fv0;
         temp_fv1 = arg0->y_position - gActors[0].y_position;
         if (temp_fv1 < 0.0f) {
@@ -41,7 +41,7 @@ void func_150B10F0(Actor *arg0) {
         }
         if ((temp_fv0 < temp_fv1) && (gActors[0].in_water == 1)) {
             temp_fv0_2 = 1100.0f - temp_ft4;
-            temp_v1 = func_1505A630(arg0->unk_174 - gActors[0].x_position, gActors[0].z_position - arg0->unk_178, 0) & 0xFFFF;
+            temp_v1 = math_heading(arg0->unk_174 - gActors[0].x_position, gActors[0].z_position - arg0->unk_178, 0) & 0xFFFF;
             if (850.0f < temp_fv0_2) {
                 D_800CC2E8 = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * gActorTimeStep);
             }
@@ -114,7 +114,7 @@ void func_150B1484(Actor *owner) {
             }
         }
         if (owner->unk223 == 14) {
-            f32 travelTime = func_1505A6F8(&gActors[owner->unk222], owner) / owner->xz_velocity;
+            f32 travelTime = actor_distance_xz(&gActors[owner->unk222], owner) / owner->xz_velocity;
 
             owner->y_velocity = (gActors[owner->unk222].y_position + (f32)owner->unk224 - owner->y_position) / travelTime;
             owner->gravity = 0.0f;
@@ -162,14 +162,14 @@ void func_150B1484(Actor *owner) {
 }
 /* Call context: func_15056B08: unique active declaration in the allowed source */
 /* Call context: func_1505A184: unique active declaration in the allowed source */
-/* Call context: func_1505A630: unique active declaration in the allowed source */
+/* Call context: math_heading: unique active declaration in the allowed source */
 /* Call context: math_sin: unique active project prototype */
 void func_15056B08(u8 *);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
-u16 func_1505A630(f32, f32, s32);
+u16 math_heading(f32, f32, s32);
 f32 math_sin(f32);
 
-void func_1505A770(void *);
+void actor_apply_gravity(void *);
 
 void func_150B17DC(Actor *arg0) {
     s32 sp3C;
@@ -192,7 +192,7 @@ void func_150B17DC(Actor *arg0) {
         t = arg0->unk7E;
         t *= 0.2f;
         temp_s0->pitch = math_sin(t) * 6.0f;
-        func_1505A770(arg0);
+        actor_apply_gravity(arg0);
         temp_s0->y_position = (arg0->y_position - 170.0f);
         temp_s0->carriedActor = (s8) (gDebugActorIndex + 0x64);
         func_1505A184(temp_s0->facingAngle, temp_s0->pitch * -7.0f, 0.0f, &sp34, &sp30, &sp2C);
@@ -205,13 +205,13 @@ void func_150B17DC(Actor *arg0) {
         temp_s0->extraVelocity2X = 0.0f;
         temp_s0->extraVelocity2Z = 0.0f;
     }
-    arg0->facingAngle = func_1505A630(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
+    arg0->facingAngle = math_heading(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
     arg0->yaw = (s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
 }
 void func_150562FC(u8 *);
 void func_150597FC(Actor *);
 void collision_select_layer(s32);
-s32 func_1510F8D8(s32, s32, s32, s32 *);
+s32 collision_get_level_height(s32, s32, s32, s32 *);
 
 void func_150B19E0(Actor *arg0) {
     f32 target;
@@ -267,7 +267,7 @@ void func_150B19E0(Actor *arg0) {
         particle.y = arg0->y_position;
         particle.z = arg0->z_position + cosine * radius;
         collision_select_layer(0);
-        particle.unk_04 = func_1510F8D8(particle.x, particle.y, particle.z, 0);
+        particle.unk_04 = collision_get_level_height(particle.x, particle.y, particle.z, 0);
         angle = gActors[0].moveAngle >> 8;
         speed = gActors[0].xz_velocity * 64.0f;
         particle.vx = math_cos_byte(angle) * speed;

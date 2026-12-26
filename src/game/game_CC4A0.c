@@ -137,17 +137,17 @@ u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5, s3
     }
     return arg2;
 }
-s32 func_1000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 
 void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 objectId, s32 arg4, s32 arg5) {
     void *sp24;
 
     sp24 = placed_object_find_by_id(objectId);
-    placed_object_play_sound(sp24, func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF),
+    placed_object_play_sound(sp24, sound_pick_variant(arg0, ((arg1 - arg0) + 1) & 0xFF),
                   arg2, arg4, arg5, 0);
 }
-s32 func_1000F568(s32, s32);
+s32 sound_pick_variant(s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
@@ -159,7 +159,7 @@ s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
     if (arg4 >= (u32)limit) {
         arg4 = (u32)(limit - 1);
     }
-    return sound_play(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
+    return sound_play(sound_pick_variant(arg0, ((arg1 - arg0) + 1) & 0xFF), arg2,
                    0, 0, 0,
                    entry->x, entry->y, entry->z,
                    (s32)arg4, limit);
@@ -168,7 +168,7 @@ s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
 s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 
 s32 func_1509F5A8(s32 arg0, s32 arg1, s32 arg2) {
-    return sound_play_with_pan(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), (u16)arg2, 0x40, 0, 0);
+    return sound_play_with_pan(sound_pick_variant(arg0, ((arg1 - arg0) + 1) & 0xFF), (u16)arg2, 0x40, 0, 0);
 }
 void func_1509F5F4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 result;

@@ -117,7 +117,7 @@ typedef struct {
     u8  pad51;
     /* 0x52 */ u8  strafeUpdates;  // set to 2 while C buttons are held, halved each update
     u8  pad53;
-    /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check func_15044380 is skipped; in 1/30 s
+    /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check actor_collide_with_triangles is skipped; in 1/30 s
     /* 0x55 */ s8  jumpGraceUpdates;  // set to 4 on the ground, 1 less each update; a jump can still start until it reaches 0
     u8  unk_56;
     u8  unk57;
@@ -173,9 +173,9 @@ typedef struct {
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];
-    /* 0x114 */ s16 height;  // world units, from func_1507C3E0
-    /* 0x116 */ s16 width;  // world units, from func_1507C3E0
-    /* 0x118 */ s16 depth;  // world units, from func_1507C3E0
+    /* 0x114 */ s16 height;  // world units, from actor_get_size
+    /* 0x116 */ s16 width;  // world units, from actor_get_size
+    /* 0x118 */ s16 depth;  // world units, from actor_get_size
     /* 0x11A */ u8  actionStage;  // 0 none, 1 starting, 2 ready, 3 ending (currentAction is then already 0); not every action uses it
     u8  unk_11B;  // group
     u8  pad11C[0x4];
@@ -218,7 +218,7 @@ typedef struct {
     /* 0x19E */ u16 attackDelay;  // 1/60 s until the next attack is allowed
     u16 unk1A0;
     u8  pad1A2[0x4];
-    /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by func_1507C3E0; one attachment type adds 0xAA
+    /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by actor_get_size; one attachment type adds 0xAA
     u8  pad1A8;  // game ticks that func_1504C8BC has kept back
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
@@ -556,7 +556,7 @@ struct Actor {
     /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per time step (gActorTimeStep), 256 per turn
     /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per time step (gActorTimeStep), 256 per turn
     /* 0x1E7 */ u8  moveTurnStepLow;  // low byte of moveTurnStep
-    /* 0x1E8 */ u8  faceTurnStepLow;  // low byte of faceTurnStep; func_150599C8 adds it to any step it is given
+    /* 0x1E8 */ u8  faceTurnStepLow;  // low byte of faceTurnStep; actor_turn_towards adds it to any step it is given
     u8  pad1E9;
     /* 0x1EA */ u16 maxTurnStepChange;  // how far a turn step may differ from the last one, per time step (gActorTimeStep), 65536 per turn; 0 for no limit
     /* 0x1EC */ u16 lastTurnStep;  // last signed turn of moveAngle, 65536 per turn
@@ -680,7 +680,7 @@ struct Actor {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, func_1514ECE0 finds, func_1514ED8C removes
+    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, func_1514ED8C removes
     u16 unk2F8;  // animation flags; wait animation?
     /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
     u8  unk2FB;
@@ -1053,7 +1053,7 @@ struct Camera {
     /* 0x950 */ f32 unk_950;  // height that unk_960 moves to
     /* 0x954 */ f32 unk_954;  // velocity of unk_95C
     /* 0x958 */ f32 unk_958;  // velocity of unk_960
-    /* 0x95C */ f32 unk_95C;  // width of the box that func_1507C3E0 returns
+    /* 0x95C */ f32 unk_95C;  // width of the box that actor_get_size returns
     /* 0x960 */ f32 unk_960;  // its height
     /* 0x964 */ f32 easedFollowRate;  // followRate while it changes slowly
     /* 0x968 */ f32 easedFollowResponse;  // followResponse while it changes slowly
@@ -1245,7 +1245,7 @@ typedef struct PlacedObject {
     u16 depth;
     u16 modelIndex;  // 0x8000 marks a shared level model
     u16 triangleCount;
-    u16 firstTriangle;  // in D_800DBE3C
+    u16 firstTriangle;  // in gCollisionTriangles
     s16 velocityX;
     s16 velocityY;
     s16 velocityZ;

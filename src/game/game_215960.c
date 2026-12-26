@@ -606,8 +606,8 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
         gDPSetOtherMode(arg0++, 0x2C3F, 0x504244);
         y = 0x48;
         for (i = 0; i < 4; i++) {
-            if (D_8008FE44[i] >= 0) {
-                frame = D_8008FE44[i] & 3;
+            if (gMenuSlotPlayers[i] >= 0) {
+                frame = gMenuSlotPlayers[i] & 3;
                 arg0 = func_151E86E4(arg0, 0x120, (y - 2) << 2, 0x160, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 y += 0x12;
             }
@@ -642,7 +642,7 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
     gDPSetCombine(arg0++, 0x12D225, 0xFFA7FFFF);
     loaded = 0;
     for (i = 0; i < 4; i++) {
-        if (D_8008FE44[i] >= 0 && gPlayerAppearances[i] != 10) {
+        if (gMenuSlotPlayers[i] >= 0 && gPlayerAppearances[i] != 10) {
             team = D_800E0C00[i];
             if (team != 0 || (team == 0 && showZero != 0)) { // RULE-EXCEPTION: redundant condition; the reference tests team twice (bnez s6 at 0x1EA4E8 and 0x1EA4F0), cf. game_50D80.c
                 if (!loaded) {
@@ -691,7 +691,7 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
                 }
                 hud_set_primary_rgba(D_800ABA90[team][0], D_800ABA90[team][1], D_800ABA90[team][2], alpha);
                 percent = 0;
-                frame = D_8008FE44[i] & 3;
+                frame = gMenuSlotPlayers[i] & 3;
                 arg0 = func_151E86E4(arg0, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 if (arg3 != 0) {
                     total = (*(ActorExtension **)((u8 *)&D_800CC5EC + i * 0x32C))->attackCount;
@@ -1402,10 +1402,10 @@ Game215960Command *menu_draw_join(Game215960Command *arg0) {
 
             found = -1;
             dir = 1;
-            for (j = 0; j < D_8008FE40; j++) {
-                if (i == D_8008FE44[j]) {
+            for (j = 0; j < gJoinedPlayerCount; j++) {
+                if (i == gMenuSlotPlayers[j]) {
                     found = j;
-                    j = D_8008FE40;
+                    j = gJoinedPlayerCount;
                     dir = -1;
                 }
             }
@@ -1447,7 +1447,7 @@ Game215960Command *menu_draw_join(Game215960Command *arg0) {
             }
             hud_set_primary_rgba(0xFF, 0xFF, 0xFF, D_800E0A95);
             hud_queue_layout_at(x, 0x41, 0x80, "#", i + 1);
-            if (remaining != 0 && found >= 0 && D_8008FE44[found] >= 0) {
+            if (remaining != 0 && found >= 0 && gMenuSlotPlayers[found] >= 0) {
                 remaining--;
                 hud_queue_layout_at(x, 0xA8, 0, "#", 0x38);
                 hud_queue_layout_at(x, 0xA2, 0x81, "%d", scores[index] + 1);

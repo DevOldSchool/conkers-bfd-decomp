@@ -35,7 +35,7 @@ void func_151298C0(Camera *arg0, s32 arg1) {
         D_800DC028[arg0->viewIndex].field_8 = 0.011111111f;
     }
 }
-void func_15049148(void *, f32, void *);
+void vector_scale(void *, f32, void *);
 void func_1504917C(void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
@@ -68,7 +68,7 @@ void func_15129934(Camera *actor) {
         distance = sqrtf(dx * dx + dy * dy + dz * dz);
         distance -= actor->fixedMaxDistance;
         if (distance < 0.0f) distance = 0.0f;
-        func_15049148(&direction, distance, &direction);
+        vector_scale(&direction, distance, &direction);
         x = actor->unk_27C.x + direction.x;
         if (actor->unk_704 & 0xF) y = actor->unk_27C.y;
         else y = actor->unk_27C.y + direction.y * 1.2f;

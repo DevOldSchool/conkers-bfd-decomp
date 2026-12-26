@@ -34,7 +34,7 @@ typedef struct GameCB3D0Query {
     s32 fourth;
 } GameCB3D0Query;
 
-void func_15181E18(s32);
+void wipe_start_opening(s32);
 void timer_display_set_enabled(s32);
 s32 func_15089BC0(void);
 s32 func_1508A1BC(void);
@@ -73,7 +73,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
 
     switch (arg1) {
     case 0:
-        func_15181E18(0);
+        wipe_start_opening(0);
         return 0;
     case 1:
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
@@ -81,7 +81,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         D_8008FDBC |= 0x80;
         break;
     case 2:
-        D_800D2450 = arg2->first;
+        gTimerDisplayTicks = arg2->first;
         break;
     case 3:
         timer_display_set_enabled(arg2->first);
@@ -211,7 +211,7 @@ s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 4:
         return func_1508C5B8(arg2->first, arg2->second);
     case 5:
-        return D_800E0BD0;
+        return gBotSkill;
     case 6:
         return func_15089F9C(arg2->first);
     case 7:

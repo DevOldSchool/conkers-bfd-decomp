@@ -89,7 +89,7 @@ void camera_update(Camera *arg0) {
     if (arg0->actorExtension != NULL && arg0->aiming != 3 && (arg0->movementMode != 0x100 || arg0->aiming != 0)) {
         arg0->actorContext = arg0->actorExtension->currentAction;
     }
-    if (D_800DBFF4[arg0->viewIndex] != 4) {
+    if (gCameraSnapFrames[arg0->viewIndex] != 4) {
         arg0->specialFlags &= ~4;
     }
     if (!(arg0->movementMode & 0x400000)) {
@@ -435,7 +435,7 @@ void func_15123A54(Camera *arg0) {
     saved_distance = arg0->targetDistance;
     arg0->distanceBlocked = 0;
     arg0->freeDistance = arg0->targetDistance;
-    if (D_800C3671 == 0) {
+    if (gCutsceneIsGeneric == 0) {
         if (arg0->maxDistance != 0.0f) {
             arg0->targetDistance = (arg0->maxDistance < arg0->targetDistance) ? arg0->maxDistance : arg0->targetDistance;
         }
@@ -785,7 +785,7 @@ void camera_apply_distance_preset(Camera *arg0) {
     arg0->targetHeight = gCameraDistancePresets[arg0->distancePreset][1];
     arg0->defaultHeight = arg0->targetHeight;
 }
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
 void func_1507E1D0(void *, f32 *, f32 *, f32 *);
 
 void func_15124C38(Camera *arg0, f32 *arg1) {
@@ -828,7 +828,7 @@ void func_15124C38(Camera *arg0, f32 *arg1) {
             s16 sp50;
             s16 sp4E;
 
-            func_1507C3E0(arg0->actor, &sp52, &sp50, &sp4E);
+            actor_get_size(arg0->actor, &sp52, &sp50, &sp4E);
             height = sp52;
         }
         if (arg0->actorExtension->deathStage != 0) {
@@ -856,7 +856,7 @@ void func_15124C38(Camera *arg0, f32 *arg1) {
                 target = arg0->actor->y_position + height * 0.25f;
             } else if (arg0->availableModes & 0x20000000) {
                 target = arg0->actor->groundY + height;
-            } else if ((D_800C3671 != 0) || (arg0->actor->unk137 != 0) ||
+            } else if ((gCutsceneIsGeneric != 0) || (arg0->actor->unk137 != 0) ||
                        (arg0->actor->animationId.uh == 0x194) ||
                        (arg0->actor->in_water == 1)) {
                 target = arg0->actor->y_position + height;
@@ -1073,7 +1073,7 @@ void func_15125608(f32 *arg0) {
 
 void func_15125628(void) {
     u8 v0;
-    u8 *p4 = D_800DBFF4;
+    u8 *p4 = gCameraSnapFrames;
     u8 *p5 = &D_800DBFF5;
     u8 *p6 = D_800DBFF6;
     u8 *p7 = &D_800DBFF6[1];
@@ -1099,7 +1099,7 @@ void func_15125628(void) {
 void func_15125690(Camera *arg0, s32 arg1) {
     u8 *temp_v0;
 
-    temp_v0 = &D_800DBFF4[arg0->viewIndex];
+    temp_v0 = &gCameraSnapFrames[arg0->viewIndex];
     if ((s32) *temp_v0 < arg1) {
         *temp_v0 = (u8) arg1;
     }
@@ -1210,7 +1210,7 @@ void func_15125A6C(Camera *arg0) {
             camera_push_command(arg0, 5, NULL);
             arg0->placedViewActive = 1U;
         }
-        *D_800DBFF4 = 3;
+        *gCameraSnapFrames = 3;
         D_800C3600.unk_0 = 1;
         D_800C3600.unk_4 = 0;
         angle = yaw * 0.017453292f;
@@ -1309,7 +1309,7 @@ void func_15125DB4(Camera *arg0) {
     if (arg0->availableModes & 0x200000) {
         arg0->pressedButtons &= ~0xF;
     }
-    if (D_800C3671 != 0 || (arg0->specialFlags & 0x80)) {
+    if (gCutsceneIsGeneric != 0 || (arg0->specialFlags & 0x80)) {
         arg0->pressedButtons &= ~0x1F;
         arg0->controller->button &= ~0x1F;
     }
@@ -1410,7 +1410,7 @@ void func_1512623C(Actor *arg0, ActorExtension *arg1, s32 arg2, f32 *arg3, f32 *
         *arg5 = arg0->z_position;
     }
 }
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);
 void func_151C9BA0(Camera *, s32);
@@ -1476,7 +1476,7 @@ s32 func_15126378(Camera *camera) {
         } else {
             angle = camera->actor->yaw - 90.0f;
         }
-        func_15048758(&angle);
+        math_wrap_degrees_in_place(&angle);
         radians = angle * 0.017453292f;
         camera_restore_mode(camera, CAMERA_SLOT_AIM);
         state->firstPersonView = 2;
@@ -1524,7 +1524,7 @@ s32 func_15126378(Camera *camera) {
         func_1510B32C(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f);
         gViews[camera->viewIndex].field84 = 1.0f;
         func_150627D4(camera->actor);
-        D_800DBFF4[camera->viewIndex] = 2;
+        gCameraSnapFrames[camera->viewIndex] = 2;
         if (mode == 0x24 || mode == 0x23) {
             func_1000FA64(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
                           (u32)(-camera->targetFovOffsetX * 10000.0f), 0, 0);
@@ -1576,7 +1576,7 @@ s32 func_15126378(Camera *camera) {
         }
         state->viewYawTarget -= dx;
         state->viewPitchTarget += dy;
-        func_15048758(&state->viewYawTarget);
+        math_wrap_degrees_in_place(&state->viewYawTarget);
         if (mode == 0x1F || mode == 0x29) {
             state->viewPitchTarget = (state->viewPitchTarget < -80.0f) ? -80.0f
                 : ((state->viewPitchTarget > 30.0f) ? 30.0f : state->viewPitchTarget);
@@ -1780,7 +1780,7 @@ s32 func_151277B0(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3,
     }
     return 0;
 }
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);
 
@@ -1839,7 +1839,7 @@ s32 func_151279A0(Actor *arg0, OSContPad *arg1) {
         }
         target->viewYawTarget -= (f32)arg1->stick_x * 0.025f;
         target->viewPitchTarget += (f32)arg1->stick_y * 0.025f;
-        func_15048758(&target->viewYawTarget);
+        math_wrap_degrees_in_place(&target->viewYawTarget);
         if (mode == 0x1F || mode == 0x29) {
             target->viewPitchTarget = target->viewPitchTarget < -20.0f ? -20.0f : target->viewPitchTarget > 80.0f ? 80.0f : target->viewPitchTarget;
         } else {
@@ -1885,7 +1885,7 @@ void func_15127EB8(Camera *arg0)
   func_1510B32C(arg0->viewIndex, 0.0f, 0.0f, 1.0f);
   gViews[arg0->viewIndex].field84 = 1.0f;
   func_150627D4(arg0->actor);
-  D_800DBFF4[arg0->viewIndex] = 2;
+  gCameraSnapFrames[arg0->viewIndex] = 2;
   v1 = arg0->actor;
   index = v1->parentIndexPlusOne;
   if (index)
