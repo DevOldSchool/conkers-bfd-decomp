@@ -5,7 +5,7 @@
 | Read this for | Page |
 | --- | --- |
 | Names from the SDK and from ROM strings, and how the others were found | this page |
-| Names that wait for the pending functions | [Waiting names](waiting_names.md) |
+| Functions and globals named from what the code does | [Function names](function_names.md) |
 | Functions that belong to one level | [Level functions](level_functions.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
@@ -26,13 +26,20 @@ layout, or the C was compared with the file. Paths are under `lib/ultralib/`.
 
 | Address | Was | Name | Evidence |
 | --- | --- | --- | --- |
+| `0x100226F0` | `func_100226F0` | `bzero` | `src/libc/bzero.s` |
+| `0x10022D10` | `func_10022D10` | `osInvalDCache` | `src/os/invaldcache.s` |
+| `0x10022EC0` | `func_10022EC0` | `memcpy` | `src/libc/string.c` |
 | `0x10022EEC` | `func_10022EEC` | `strlen` | `src/libc/string.c` |
 | `0x10023580` | `func_10023580` | `osSendMesg` | `src/os/sendmesg.c` |
 | `0x10023720` | `func_10023720` | `__osPiGetAccess` | `src/io/piacs.c` |
 | `0x10023764` | `func_10023764` | `__osPiRelAccess` | `src/io/piacs.c` |
+| `0x10023A10` | `func_10023A10` | `bcopy` | `src/libc/bcopy.s` |
+| `0x10023D20` | `func_10023D20` | `osWritebackDCache` | `src/os/writebackdcache.s` |
 | `0x10024770` | `func_10024770` | `osGetCount` | `src/os/getcount.s` |
+| `0x10024920` | `func_10024920` | `osPiStartDma` | `src/io/pidma.c` |
 | `0x10024A40` | `func_10024A40` | `osSetTimer` | `src/os/settimer.c` |
 | `0x10024C84` | `func_10024C84` | `osContGetReadData` | `src/io/contreaddata.c` |
+| `0x10024F10` | `func_10024F10` | `osWritebackDCacheAll` | `src/os/writebackdcacheall.s` |
 | `0x10025340` | `func_10025340` | `osContInit` | `src/io/controller.c` |
 | `0x10025750` | `func_10025750` | `__osSiGetAccess` | `src/io/siacs.c` |
 | `0x10025794` | `func_10025794` | `__osSiRelAccess` | `src/io/siacs.c` |
@@ -44,16 +51,23 @@ layout, or the C was compared with the file. Paths are under `lib/ultralib/`.
 | `0x10026968` | `func_10026968` | `__ll_mul` | `src/libc/ll.c` |
 | `0x15047F00` | `func_15047F00` | `guPerspectiveF` | `src/gu/perspective.c` |
 | `0x15048134` | `func_15048134` | `guPerspective` | `src/gu/perspective.c` |
+| `0x15048190` | `func_15048190` | `guRotateF` | `src/gu/rotate.c` |
+| `0x151DD3A0` | `func_151DD3A0` | `osEepromLongRead` | `src/io/conteeplongread.c` |
 | `0x151DD460` | `func_151DD460` | `osEepromProbe` | `src/io/conteepprobe.c` |
+| `0x151DD4E0` | `func_151DD4E0` | `osEepromWrite` | `src/io/conteepwrite.c` |
 | `0x151DD65C` | `func_151DD65C` | `__osPackEepWriteData` | `src/io/conteepwrite.c` |
 | `0x151DD710` | `func_151DD710` | `__osEepStatus` | `src/io/conteepwrite.c` |
+| `0x151EF610` | `func_151EF610` | `guRandom` | `src/gu/random.c` |
 | `0x151EF640` | `func_151EF640` | `osViSetSpecialFeatures` | `src/io/visetspecial.c` |
 | `0x151EF954` | `func_151EF954` | `guOrtho` | `src/gu/ortho.c` |
 | `0x151EFD00` | `func_151EFD00` | `guMtxF2L` | `src/mgu/mtxf2l.s` |
 | `0x151EFE00` | `func_151EFE00` | `guMtxIdentF` | `src/mgu/mtxidentf.s` |
+| `0x151EFE88` | `func_151EFE88` | `guMtxIdent` | `src/mgu/mtxident.s` |
+| `0x151EFEB8` | `func_151EFEB8` | `guMtxL2F` | `src/mgu/mtxl2f.s` |
 | `0x151EFF94` | `func_151EFF94` | `sprintf` | `src/libc/sprintf.c` |
 | `0x151F00E0` | `func_151F00E0` | `guMtxCatL` | `src/gu/mtxcatl.c` |
 | `0x151F0140` | `func_151F0140` | `guMtxXFMF` | `src/gu/mtxcatf.c` |
+| `0x80000300` | `D_80000300` | `osTvType` | `include/PR/os_system.h` |
 | `0x8000030C` | `D_8000030C` | `osResetType` | `include/PR/os_system.h` |
 | `0x80000310` | `D_80000310` | `osCicId` | `include/PR/os_system.h` |
 | `0x80002DB0` | `func_80002DB0` | `osAiSetNextBuffer` | `src/io/aisetnextbuf.c` |
@@ -149,6 +163,11 @@ layout, or the C was compared with the file. Paths are under `lib/ultralib/`.
 | `0x80042A58` | `D_80042A58` | `__osEepromTimer` | `src/io/controller.c` |
 | `0x80042A78` | `D_80042A78` | `__osEepromTimerQ` | `include/PRinternal/controller.h` |
 | `0x80042A90` | `D_80042A90` | `__osEepromTimerMsg` | `src/io/controller.c` |
+| `0x800C3E78` | `D_800C3E78` | `gDebugActorIndex` | debug ROM `0x195B0C`: `dc_glbl_CharNum` |
+| `0x800CC2D0` | `D_800CC2D0` | `gActors` | debug ROM `0x1957FF`: `movement_obj` |
+| `0x800D3098` | `D_800D3098` | `gZones` | debug ROM `0x1958B4`: `zones` |
+| `0x800DBEF4` | `D_800DBEF4` | `gPlacedObjects` | debug ROM `0x1958E8`: `db_Object_array` |
+| `0x800DBFF0` | `D_800DBFF0` | `gCameras` | debug ROM `0x195928`: `camera_global_Cameras` |
 | `0x800E0A30` | `D_800E0A30` | `__osEepPifRam` | `src/io/conteepread.c` |
 
 ## Struct members
@@ -164,54 +183,97 @@ against instructions of paired functions where one uses the member.
 
 | Struct | Offset | Was | Name | Label and its address |
 | --- | --- | --- | --- | --- |
-| actor, `struct127` | `0x268` | `unk_268` | `hitTriangleBounds` | `hit_box_array`, `0x195EB0` |
-| actor, `struct127` | `0x26C` | `unk_26C` | `hitTriangleHeights` | `hit_ylimit_array`, `0x195EC0` |
-| actor extension, `struct126` | `0x14` | `unk14` | `drunkWaistWobble` | `pssd_waist_wobble`, `0x195FCC` |
-| actor extension, `struct126` | `0x1C` | `unk_1C` | `waterRiseSpeed` | `water_up`, `0x196010` |
-| actor extension, `struct126` | `0x23` | `unk_23` | `doorWalkTimer` | `door_walkf_time`, `0x19602C` |
-| actor extension, `struct126` | `0x3C` | `unk_3C` | `turn` | `turn`, `0x1960C0` |
-| actor extension, `struct126` | `0x74` | `unk_74` | `contextA` | `context_a`, `0x196188` |
-| actor extension, `struct126` | `0x7A` | `unk_7A` | `contextZoneIndex` | `cont_zone_ind`, `0x1961DC` |
-| actor extension, `struct126` | `0x195` | `unk195` | `snipedTimer` | `being_sniped`, `0x196220` |
-| actor extension, `struct126` | `0x196` | `unk_196` | `snipedByActorIndex` | `being_s_char`, `0x196230` |
-| actor extension, `struct126` | `0x1AC` | `unk_1AC` | `onFire` | `on_fire`, `0x1962AC` |
-| actor extension, `struct126` | `0x1AE` | `unk_1AE` | `ammoCount` | `ammo_count`, `0x1962B4` |
-| camera, `struct108` | `0xDC` | `unkDC` | `motion` | `Motion`, `0x196BC4` |
-| camera, `struct108` | `0x238` | `unk238` | `lastFrame` | `LastFrame`, `0x196C60` |
-| camera, `struct108` | `0x240` | `unk240` | `specialMoveFlags` | `SpecialMove`, `0x196C88` |
-| camera, `struct108` | `0x24C` | `unk24C` | `distanceSpeedXZ` | `DistSpeedXZ`, `0x196CB8` |
-| camera, `struct108` | `0x250` | `unk250` | `distanceSpeedY` | `DistSpeedY`, `0x196CC4` |
-| camera, `struct108` | `0x26C` | `unk26C` | `slackenFactor` | `SlackenK`, `0x196D0C` |
-| camera, `struct108` | `0x274` | `unk_274` | `fixedTransitionStatus` | `FToFromStatus`, `0x196D28` |
-| camera, `struct108` | `0x38C` | `unk38C` | `addedPitch` | `AddOnPitch`, `0x196E0C` |
-| camera, `struct108` | `0x3CC` | `unk3CC` | `actorIndex` | `CharIndex`, `0x196EF0` |
-| camera, `struct108` | `0x3DC` | `unk_3DC` | `swimLockedYaw` | `SwimLockedRy`, `0x196F18` |
-| camera, `struct108` | `0x3E0` | `unk3E0` | `fixedZoneAngleRadians` | `FZoneAdjustAngleRad`, `0x196F28` |
-| camera, `struct108` | `0x5D0` | `unk_5D0` | `clampYAngle` | `ClampYAngle`, `0x196FC8` |
-| camera, `struct108` | `0x5D4` | `unk5D4` | `clampYTop` | `ClampYTop`, `0x196FD4` |
-| camera, `struct108` | `0x5D8` | `unk5D8` | `clampYBottom` | `ClampYBottom`, `0x196FE0` |
-| camera, `struct108` | `0x5DC` | `unk_5DC` | `panButtonYaw` | `PanButtonAddOn`, `0x196FF0` |
-| camera, `struct108` | `0x5F8` | `unk_5F8` | `sideHitsClear` | `SideHitsClear`, `0x19704C` |
-| camera, `struct108` | `0x5FA` | `unk5FA` | `verticalHitsCounter` | `UDHitsCounter`, `0x19705C` |
-| camera, `struct108` | `0x630` | `unk_630` | `autoRotateVelocity` | `AutoRotateAngleVel`, `0x1970B4` |
-| camera, `struct108` | `0x640` | `unk_640` | `attributes` | `Attributes`, `0x1970FC` |
-| camera, `struct108` | `0x67C` | `unk67C` | `nearPlane` | `NearPlane`, `0x19717C` |
-| camera, `struct108` | `0x738` | `unk_738` | `lastMagnitudesZone` | `LastMagsZoneConsider`, `0x1971E4` |
-| camera, `struct108` | `0x7BC` | `unk7BC` | `centerBias` | `CentreBias`, `0x19724C` |
-| camera, `struct108` | `0x7C0` | `unk_7C0` | `targetCenterBias` | `CentreBiasTarget`, `0x197258` |
-| camera, `struct108` | `0x7E6` | `unk7E6` | `alignBehindCounter` | `AlignBehindCounter`, `0x197310` |
-| camera, `struct108` | `0x7E8` | `unk7E8` | `cameraRadius` | `CameraRadius`, `0x197324` |
-| camera, `struct108` | `0x844` | `unk_844` | `ladderYawVelocity` | `LadderAngleVel`, `0x19739C` |
-| camera, `struct108` | `0x860` | `unk_860` | `deltaX` | `DeltaX`, `0x197418` |
-| camera, `struct108` | `0x864` | `unk_864` | `deltaY` | `DeltaY`, `0x197420` |
-| camera, `struct108` | `0x868` | `unk_868` | `deltaZ` | `DeltaZ`, `0x197428` |
-| camera, `struct108` | `0x8B4` | `unk_8B4` | `lastGunRecoil` | `LastGunRecoil`, `0x197440` |
-| camera, `struct108` | `0x8D0` | `unk_8D0` | `ropeDirection` | `RopeDirection`, `0x1974D0` |
-| camera, `struct108` | `0x8ED` | `unk8ED` | `holdUntilActorMoves` | `DontMoveTilCharacterDoes`, `0x197560` |
-| camera, `struct108` | `0x8F0` | `unk_8F0` | `railTargetX` | `RailWantedX`, `0x19757C` |
-| camera, `struct108` | `0x8F8` | `unk_8F8` | `railTargetY` | `RailWantedY`, `0x197598` |
-| camera, `struct108` | `0x900` | `unk_900` | `railTargetZ` | `RailWantedZ`, `0x1975B4` |
-| camera, `struct108` | `0x928` | `unk_928` | `railMagnitudeY` | `RailMagY`, `0x197648` |
+| actor, `Actor` | `0x5` | `unk5` | `drawType` | `drawtype`, `0x195B44` |
+| actor, `Actor` | `0x44` | `unk44` | `stickSpeed` | `stickspeed`, `0x195BC0` |
+| actor, `Actor` | `0x7C` | `unk7C` | `modAngle` | `mod_angle`, `0x195C30` |
+| actor, `Actor` | `0x80` | `unk80` | `counter2` | `count2`, `0x195C44` |
+| actor, `Actor` | `0x81` | `unk81` | `counter3` | `count3`, `0x195C4C` |
+| actor, `Actor` | `0x83` | `unk83` | `counter5` | `count5`, `0x195C5C` |
+| actor, `Actor` | `0xF4` | `unkF4` | `movementControl` | `mvmt_control`, `0x195CC4` |
+| actor, `Actor` | `0xF8` | `unkF8` | `noShoveFlags` | `noshove`, `0x195CB8` |
+| actor, `Actor` | `0x107` | `unk107` | `hasHit` | `ivehitit`, `0x195CF8` |
+| actor, `Actor` | `0x124` | `unk124` | `owner` | `owner`, `0x195D04` |
+| actor, `Actor` | `0x138` | `unk138` | `specialCounter` | `speccnt`, `0x195D2C` |
+| actor, `Actor` | `0x160` | `unk_160` | `shadowSize` | `shadow_size`, `0x195D8C` |
+| actor, `Actor` | `0x25C` | `unk25C` | `taskAttributes` | `task_attrib`, `0x195E54` |
+| actor, `Actor` | `0x264` | `unk_264` | `hitVertices` | `hit_vtx_array`, `0x195EA0` |
+| actor, `Actor` | `0x268` | `unk_268` | `hitTriangleBounds` | `hit_box_array`, `0x195EB0` |
+| actor, `Actor` | `0x26C` | `unk_26C` | `hitTriangleHeights` | `hit_ylimit_array`, `0x195EC0` |
+| actor extension, `ActorExtension` | `0x4` | `unk_4` | `duckTilt` | `duck_tilt`, `0x195F48` |
+| actor extension, `ActorExtension` | `0x8` | `unk8` | `drunkenness` | `pissed_up`, `0x195F54` |
+| actor extension, `ActorExtension` | `0xC` | `unkC` | `drunkStumble` | `pissed_stumble`, `0x195F80` |
+| actor extension, `ActorExtension` | `0xE` | `unkE` | `drunkWalk` | `pissed_walk`, `0x195F90` |
+| actor extension, `ActorExtension` | `0x10` | `unk_10` | `drunkAngle` | `pissed_angle`, `0x195FAC` |
+| actor extension, `ActorExtension` | `0x14` | `unk14` | `drunkWaistWobble` | `pssd_waist_wobble`, `0x195FCC` |
+| actor extension, `ActorExtension` | `0x16` | `unk16` | `hangover` | `pissed_hangover`, `0x195FE0` |
+| actor extension, `ActorExtension` | `0x17` | `unk_17` | `environmentSuit` | `env_suit`, `0x195FF0` |
+| actor extension, `ActorExtension` | `0x1A` | `unk_1A` | `injured` | `injured`, `0x195FFC` |
+| actor extension, `ActorExtension` | `0x1C` | `unk_1C` | `waterRiseSpeed` | `water_up`, `0x196010` |
+| actor extension, `ActorExtension` | `0x23` | `unk_23` | `doorWalkTimer` | `door_walkf_time`, `0x19602C` |
+| actor extension, `ActorExtension` | `0x24` | `unk24` | `gunBeforeReload` | `gun_before_reload`, `0x19603C` |
+| actor extension, `ActorExtension` | `0x26` | `unk26` | `breakStun` | `break_stun`, `0x196050` |
+| actor extension, `ActorExtension` | `0x27` | `unk27` | `jumpOnActor` | `jump_on_char`, `0x19605C` |
+| actor extension, `ActorExtension` | `0x32` | `unk_32` | `walkAttributes` | `walk_attrib`, `0x196094` |
+| actor extension, `ActorExtension` | `0x36` | `unk36` | `overEdge` | `over_edge`, `0x1960A0` |
+| actor extension, `ActorExtension` | `0x37` | `unk_37` | `dwalk` | `dwalk`, `0x1960AC` |
+| actor extension, `ActorExtension` | `0x3C` | `unk_3C` | `turn` | `turn`, `0x1960C0` |
+| actor extension, `ActorExtension` | `0x44` | `unk44` | `cameraJolt` | `camjolt`, `0x1960E0` |
+| actor extension, `ActorExtension` | `0x46` | `unk_46` | `bitten` | `bitten`, `0x1960E8` |
+| actor extension, `ActorExtension` | `0x4E` | `unk4E` | `transport` | `transport`, `0x196114` |
+| actor extension, `ActorExtension` | `0x4F` | `unk_4F` | `transportSurface` | `transport_surface`, `0x196120` |
+| actor extension, `ActorExtension` | `0x72` | `unk_72` | `contextExcludeTime` | `context_exclude_time`, `0x196170` |
+| actor extension, `ActorExtension` | `0x74` | `unk_74` | `contextA` | `context_a`, `0x196188` |
+| actor extension, `ActorExtension` | `0x7A` | `unk_7A` | `contextZoneIndex` | `cont_zone_ind`, `0x1961DC` |
+| actor extension, `ActorExtension` | `0x7B` | `unk_7B` | `instantContext` | `inst_context`, `0x1961EC` |
+| actor extension, `ActorExtension` | `0x195` | `unk195` | `snipedTimer` | `being_sniped`, `0x196220` |
+| actor extension, `ActorExtension` | `0x196` | `unk_196` | `snipedByActorIndex` | `being_s_char`, `0x196230` |
+| actor extension, `ActorExtension` | `0x198` | `unk198` | `aimState` | `AimState`, `0x19624C` |
+| actor extension, `ActorExtension` | `0x1AC` | `unk_1AC` | `onFire` | `on_fire`, `0x1962AC` |
+| actor extension, `ActorExtension` | `0x1AE` | `unk_1AE` | `ammoCount` | `ammo_count`, `0x1962B4` |
+| zone, `Zone` | `0x17` | `unk_17` | `subType` | `subTypeData`, `0x196770` |
+| camera, `Camera` | `0x84` | `unk84` | `availableModes` | `AvailableModes`, `0x196BB4` |
+| camera, `Camera` | `0xDC` | `unkDC` | `motion` | `Motion`, `0x196BC4` |
+| camera, `Camera` | `0x238` | `unk238` | `lastFrame` | `LastFrame`, `0x196C60` |
+| camera, `Camera` | `0x23E` | `unk23E` | `actorContext` | `CharContext`, `0x196C7C` |
+| camera, `Camera` | `0x240` | `unk240` | `specialMoveFlags` | `SpecialMove`, `0x196C88` |
+| camera, `Camera` | `0x24C` | `unk24C` | `distanceSpeedXZ` | `DistSpeedXZ`, `0x196CB8` |
+| camera, `Camera` | `0x250` | `unk250` | `distanceSpeedY` | `DistSpeedY`, `0x196CC4` |
+| camera, `Camera` | `0x26C` | `unk26C` | `slackenFactor` | `SlackenK`, `0x196D0C` |
+| camera, `Camera` | `0x274` | `unk_274` | `fixedTransitionStatus` | `FToFromStatus`, `0x196D28` |
+| camera, `Camera` | `0x38C` | `unk38C` | `addedPitch` | `AddOnPitch`, `0x196E0C` |
+| camera, `Camera` | `0x3CC` | `unk3CC` | `actorIndex` | `CharIndex`, `0x196EF0` |
+| camera, `Camera` | `0x3D4` | `unk3D4` | `actorExtension` | `mv`, `0x195A60` |
+| camera, `Camera` | `0x3DC` | `unk_3DC` | `swimLockedYaw` | `SwimLockedRy`, `0x196F18` |
+| camera, `Camera` | `0x3E0` | `unk3E0` | `fixedZoneAngleRadians` | `FZoneAdjustAngleRad`, `0x196F28` |
+| camera, `Camera` | `0x5D0` | `unk_5D0` | `clampYAngle` | `ClampYAngle`, `0x196FC8` |
+| camera, `Camera` | `0x5D4` | `unk5D4` | `clampYTop` | `ClampYTop`, `0x196FD4` |
+| camera, `Camera` | `0x5D8` | `unk5D8` | `clampYBottom` | `ClampYBottom`, `0x196FE0` |
+| camera, `Camera` | `0x5DC` | `unk_5DC` | `panButtonYaw` | `PanButtonAddOn`, `0x196FF0` |
+| camera, `Camera` | `0x5F0` | `unk5F0` | `specialFlags` | `SpecialFlags`, `0x19702C` |
+| camera, `Camera` | `0x5F8` | `unk_5F8` | `sideHitsClear` | `SideHitsClear`, `0x19704C` |
+| camera, `Camera` | `0x5FA` | `unk5FA` | `verticalHitsCounter` | `UDHitsCounter`, `0x19705C` |
+| camera, `Camera` | `0x630` | `unk_630` | `autoRotateVelocity` | `AutoRotateAngleVel`, `0x1970B4` |
+| camera, `Camera` | `0x640` | `unk_640` | `attributes` | `Attributes`, `0x1970FC` |
+| camera, `Camera` | `0x67C` | `unk67C` | `nearPlane` | `NearPlane`, `0x19717C` |
+| camera, `Camera` | `0x738` | `unk_738` | `lastMagnitudesZone` | `LastMagsZoneConsider`, `0x1971E4` |
+| camera, `Camera` | `0x73C` | `unk73C` | `aiming` | `DoingAim`, `0x1971FC` |
+| camera, `Camera` | `0x7BC` | `unk7BC` | `centerBias` | `CentreBias`, `0x19724C` |
+| camera, `Camera` | `0x7C0` | `unk_7C0` | `targetCenterBias` | `CentreBiasTarget`, `0x197258` |
+| camera, `Camera` | `0x7E6` | `unk7E6` | `alignBehindCounter` | `AlignBehindCounter`, `0x197310` |
+| camera, `Camera` | `0x7E8` | `unk7E8` | `cameraRadius` | `CameraRadius`, `0x197324` |
+| camera, `Camera` | `0x844` | `unk_844` | `ladderYawVelocity` | `LadderAngleVel`, `0x19739C` |
+| camera, `Camera` | `0x84A` | `unk_84A` | `aimTimeouts` | `AimTimeOuts`, `0x1973AC` |
+| camera, `Camera` | `0x84C` | `unk_84C` | `aimOnTarget` | `AimTargetOn`, `0x1973B8` |
+| camera, `Camera` | `0x860` | `unk_860` | `deltaX` | `DeltaX`, `0x197418` |
+| camera, `Camera` | `0x864` | `unk_864` | `deltaY` | `DeltaY`, `0x197420` |
+| camera, `Camera` | `0x868` | `unk_868` | `deltaZ` | `DeltaZ`, `0x197428` |
+| camera, `Camera` | `0x8B4` | `unk_8B4` | `lastGunRecoil` | `LastGunRecoil`, `0x197440` |
+| camera, `Camera` | `0x8D0` | `unk_8D0` | `ropeDirection` | `RopeDirection`, `0x1974D0` |
+| camera, `Camera` | `0x8ED` | `unk8ED` | `holdUntilActorMoves` | `DontMoveTilCharacterDoes`, `0x197560` |
+| camera, `Camera` | `0x8F0` | `unk_8F0` | `railTargetX` | `RailWantedX`, `0x19757C` |
+| camera, `Camera` | `0x8F8` | `unk_8F8` | `railTargetY` | `RailWantedY`, `0x197598` |
+| camera, `Camera` | `0x900` | `unk_900` | `railTargetZ` | `RailWantedZ`, `0x1975B4` |
+| camera, `Camera` | `0x928` | `unk_928` | `railMagnitudeY` | `RailMagY`, `0x197648` |
 | `SequenceRecordState` | `0x20` | `field20` | `jumpSync` | `jumpSync`, `0x1963E4` |
 | `SequenceRecordState` | `0x24` | `field24` | `jumpPoint` | `jumpPoint`, `0x1963CC` |
 | `SequenceRecordState` | `0x38` | `flags38` | `tuneOffChannels` | `tuneOffChannels`, `0x196378` |
@@ -225,41 +287,31 @@ The functions in `game_20A990.c`, `init_2DB0.c`, `init_2E50.c`, `init_30A0.c`,
 now use the parameter and local names of the same functions in
 `lib/ultralib/src/` (43 names, one file static and one member).
 
+## Types
+
+`struct127`, `struct126`, `struct178` and `struct108` are now `Actor`,
+`ActorExtension`, `Zone` and `Camera`. The members in the table above and the
+inspectors that print them say what each type is. The comments of the maintained
+assembly and older evidence pages still use the numbers.
+
 ## Constants
 
 | Header | Constants | Evidence |
 | --- | --- | --- |
 | `level_ids.h` | `LEVEL_*`, 69 levels | the debug ROM's task lister prints one name per level, string table at `0x1600B238`; the level column of the task table `gTaskTable` gives the same numbers |
 | `task_ids.h` | `TASK_*` and `TASK_FLAG_*` | the same lister, string table at `0x1600AF0C`; the header explains how debug numbers map to retail ones. Tasks 72 to 74 have no constant, because the debug names and titles disagree there |
-| `types.h` | `ZONE_KIND_*`, 26 kinds of `struct178.kindAndShape >> 2` | the zone inspector prints one label per kind |
-| `types.h` | `CAMERA_SLOT_*`, 20 save slots of `struct108` | the inspector labels the entries of `savedMovementMode` `MCache[NORMAL]` to `MCache[ON_LADDER]`. The code agrees: slot 1 is saved when aiming starts, 5 by the pause menu and 17 by a task command |
-| `activity_ids.h` | `ACTIVITY_*`, top byte of `D_8003C8E0` | the retail crash screen prints one label per number |
+| `types.h` | `ZONE_KIND_*`, 26 kinds of `Zone.kindAndShape >> 2` | the zone inspector prints one label per kind |
+| `types.h` | `CAMERA_SLOT_*`, 20 save slots of `Camera` | the inspector labels the entries of `savedMovementMode` `MCache[NORMAL]` to `MCache[ON_LADDER]`. The code agrees: slot 1 is saved when aiming starts, 5 by the pause menu and 17 by a task command |
+| `activity_ids.h` | `ACTIVITY_*`, top byte of `gLastActivity` | the retail crash screen prints one label per number |
 | `activity_ids.h` | `LOCKUP_*`, low byte of a main-code lockup | the same list of labels. Three numbers whose code fits the label are named |
 
-These files hold pending functions and still use plain level numbers:
-
-| File | Level numbers left |
-| --- | ---: |
-| `effects/blood.c` | 1 |
-| `game_13BB20.c` | 1 |
-| `game_13D350.c` | 23 |
-| `game_13F9D0.c` | 3 |
-| `game_1483E0.c` | 6 |
-| `game_14D110.c` | 3 |
-| `game_16EE20.c` | 12 |
-| `game_20B0D0.c` | 3, and the arguments `0x21`, `0x1D`, `0x25` of `func_1501C730` and `func_1501D348` |
-| `game_33990.c` | 1 |
-| `game_58F80.c` | 1 |
-| `game_77BE0.c` | 4 |
-| `game_79F10.c` | 10 |
-| `game_83300.c` | 15 |
-| `game_981E0.c` | 3 |
-| `game_BC510.c` | 4 |
+The units compare `gLevel` and `gNextLevel` with the level constants and pass them to
+`func_1501C730` and `func_1501D348`.
 
 ## Tuning values
 
 `func_150B3188` in `effects/pipeexplode.c` passes a label for each value to
-`func_151422DC`, and its locals follow the labels: `gravityBase` (`min grav`),
+`tuning_value_get`, and its locals follow the labels: `gravityBase` (`min grav`),
 `scaleBase` (`min scale`), `angleXZ` (`xz angle`) and `angleYZ` (`yz angle`).
 
 ## Names from what the code does
@@ -268,13 +320,14 @@ The maintainer approved these on 2026-12-26. The commits hold the full lists.
 
 | Group | Applied | Rule |
 | --- | ---: | --- |
-| Level functions | 118 | the scene header of a level selects the function; see [Level functions](level_functions.md) |
-| Other functions and globals | 28 | the body, or a reviewed comment at the function |
+| Level functions | 121 | the scene header of a level selects the function; see [Level functions](level_functions.md) |
+| Other functions and globals | 133 | the body, or a reviewed comment at the function; see [Function names](function_names.md) |
 | Effect packets | 2,813 | the constructor copies the packet into a named effect at a fixed offset; table below |
 | Callback rows of the effects | 21 | which table the number indexes, and when the code calls it |
 | Shared members | 443 | same offset and width as a named member of the full record, or copied from or to one |
-| Parameters | 1,231 | passed on or stored under one name only |
-| Locals | 168 | hold one named member only |
+| Packet and shared members of the units with pending functions | 274 | the same two rules |
+| Parameters | 1,426 | passed on or stored under one name only |
+| Locals | 224 | hold one named member only |
 
 Values were followed through the source by a script, chains of calls included.
 Generic names (`value`, `index`, `state`) were left out, and a name was dropped
@@ -306,9 +359,12 @@ A packet member is the effect member at its offset plus the copy offset.
 | `Game151D6CConfig` | `func_15151D6C` | each member is used as `rand * range + base` |
 | `Game15080CConfig` | `func_1515080C` | each member is used as `rand % (range + 1) + base` |
 
-Three members keep their old name because the struct already uses the new one:
-`Game1DEF60Billboard.kind`, `Game1FC830ImpactParticle.unk_1C` and
-`Game105FC0Spawn.count`. About 190 structs still describe the packets of these
+These members keep their old name because the struct uses the new one for
+another member: `Game1DEF60Billboard.kind` (`modes`),
+`Game1FC830ImpactParticle.unk_1C` (`scale`), `Game105FC0Spawn.count` (`flags`),
+and `flags34` of `Game1CE2F0SparkEmit` and `Game1CE2F0SparkTrailEmit` (`flags`).
+In `func_150ED748` and `func_1515FBC4` `arg0` stays, because a local is called
+`actor`. About 190 structs still describe the packets of these
 few constructors. One shared type per constructor would replace them.
 
 ## Recorded, but not applied
@@ -318,6 +374,7 @@ few constructors. One shared type per constructor would replace them.
 | `0x80000308` | `D_80000308` | `osRomBase` | a unit declares it with another type than the SDK header |
 | `0x10012844` | `func_10012844` | `alHeapDBAlloc` | a unit declares it with another type than the SDK header |
 | `0x10023790` | `func_10023790` | `osCreateMesgQueue` | a unit declares it with another type than the SDK header |
+| `0x10023440` | `func_10023440` | `osRecvMesg` | a unit declares it with another type than the SDK header |
 | `0x10027660` | `func_10027660` | `osPfsInit` | a unit declares it with another type than the SDK header |
 | `0x151EF040` | `func_151EF040` | `osPiReadIo` | a unit declares it with another type than the SDK header |
 | `0x80017A80` | `func_80017A80` | `alCSPGetState` | a unit declares it with another type than the SDK header |
@@ -341,7 +398,16 @@ few constructors. One shared type per constructor would replace them.
 | `0x1002682C` | `func_1002682C` | `__ull_rem` | debugger only: main links the name at its `0x8000xxxx` address |
 | `0x10026868` | `func_10026868` | `__ull_div` | debugger only: main links the name at its `0x8000xxxx` address |
 | `0x10026530` | `func_10026530` | `sqrtf` | `game_71820.c` also uses the compiler's own `sqrtf` |
-| `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it |
+| `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it; GAME uses the name for `0x10003C40` |
+
+These members of ours are open too:
+
+| Member | Name | Reason |
+| --- | --- | --- |
+| `Game14F8F0Actor.field36C` | `controller` | the exception note in `func_15122440` quotes it, and an open change edits that note |
+| `Game14F8F0Actor.field37C` | `yaw` | `yaw` is now the member at `0x3DC`, which should be `swimLockedYaw`, and the same note quotes it |
+| `ActorExtension.unk38` | none | the debug ROM labels it `old_keys` (`0x1960B4`), but no US code reads it, and `previousButtons` is at `0x88` |
+| `Game79F10ActorState.unk_34` | none | `func_1504CB98` copies it to `wantedHeading` when the two are close, so it is a second heading; what sets it is not known |
 
 ## Not decided
 

@@ -117,10 +117,13 @@ A rename alone never counts as a match.
   `0x1000xxxx` name is the only one, and `config/game/us-sdk.ld` binds it.
 - The line in the symbol file is the declaration that cites the evidence: put it
   under a comment that names the header, source or string.
+- Leave the maintained assembly (`src/main/*.s`, `src/game/*.s`) as it is. It keeps
+  the address labels, and the bootstrap symbols define them: for `init_71D0.s` in
+  main and for all of the GAME's files.
 - Compare the objects before and after. Only symbol names may differ.
 
 [Names](evidence/names/README.md) lists the names, their evidence and
-the ones that wait.
+the ones that are not applied.
 
 ## Running the checker
 
