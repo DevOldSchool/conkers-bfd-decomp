@@ -71,7 +71,7 @@ void func_150528C8(Actor *actor) {
 
     scale = actor->unk22B;
     angle = actor->moveAngle;
-    limit = D_800D2104[actor->spawnIndex]->y;
+    limit = gSpawnPaths[actor->spawnIndex]->y;
     mode = 0;
     flag = 1;
     if (actor->id == 0x4F && actor->parentIndexPlusOne && actor->jointMatrices) {
@@ -82,7 +82,7 @@ void func_150528C8(Actor *actor) {
     if (actor->id == 0xA) {
         targetY = gActors[actor->unk222].y_position + 80.0f;
     } else {
-        targetY = D_800D2104[actor->spawnIndex][actor->pathPointIndex + 1].y;
+        targetY = gSpawnPaths[actor->spawnIndex][actor->pathPointIndex + 1].y;
     }
     if (actor->unk224 != 0) {
         targetY = actor->unk224;
@@ -173,7 +173,7 @@ void func_150528C8(Actor *actor) {
     if (actor->id == 0x9E) {
         actor->unk2E4.w = 0;
     }
-    if ((D_800BE616 != 0 && gDebugActorIndex < D_8008FD90) || func_150535F4((u8 *)actor) == 0) {
+    if ((gMultiplayer != 0 && gDebugActorIndex < gPlayerCount) || func_150535F4((u8 *)actor) == 0) {
         func_1502178C(actor, 0, -1);
     }
 }

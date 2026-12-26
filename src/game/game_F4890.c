@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-void func_10010F30(s32, s32, s32, s32, s32);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
 
 s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
     f32 brightness;
@@ -27,7 +27,7 @@ s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
         return 0;
     } else {
         if (remaining < 60) {
-            random = func_150ADA20();
+            random = random_u32();
             remaining = arg0->unk_38;
             brightness = (f32)(random & 1U) * (((f32)remaining / 60.0f) * 0.25f);
         } else if (remaining < 300) {
@@ -54,7 +54,7 @@ s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
         arg0->unk_3C = (s32)(brightness * 255.0f);
         if (brightness != 0.0f) {
             if (arg0->hiddenParts != 2) {
-                func_10010F30((func_150ADA20() & 7U) + 0x44B, 0x7D00, 0x40, 0, 0);
+                sound_play_with_pan((random_u32() & 7U) + 0x44B, 0x7D00, 0x40, 0, 0);
             }
             arg0->hiddenParts = 2;
             if (arg1->unk2E4.w != 1) {

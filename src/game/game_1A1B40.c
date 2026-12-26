@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_compact_display_resource_pairs.md
  */
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 
 void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s32 vy, u8 arg7, s32 group) {
     f32 angle;
@@ -27,17 +27,17 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         y = gActors[arg0].y_position + 5.0f;
         z = gActors[arg0].z_position;
         angle = gActors[arg0].yaw * 0.017453292f;
-        x -= 10.0f * func_15047D60(angle);
-        z -= 10.0f * func_15047C00(angle);
+        x -= 10.0f * sinf(angle);
+        z -= 10.0f * cosf(angle);
         if (arg1 != 0) {
-            random[0] = func_150ADA20();
+            random[0] = random_u32();
             offset = random[0];
             x += (f32)(offset % arg1);
-            random[0] = func_150ADA20();
+            random[0] = random_u32();
             z += (f32)(random[0] % arg1);
         }
         if (arg3 != 0) {
-            arg2 += func_150ADA20() % arg3;
+            arg2 += random_u32() % arg3;
         }
         effect.source = D_8008CA4C[0];
         effect.unk_04 = arg2;

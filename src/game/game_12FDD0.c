@@ -67,8 +67,8 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
         sp5C = 0;
     }
     result = func_1513C650(&particle, 0, 0, arg2, arg3[0], arg3[1],
-        arg3[2], arg0, arg0, func_150ADA20() & 0xFF,
-        (func_150ADA20() & 1) + ((func_150ADA20() & 1) * 2), sp60, sp5C, 0,
+        arg3[2], arg0, arg0, random_u32() & 0xFF,
+        (random_u32() & 1) + ((random_u32() & 1) * 2), sp60, sp5C, 0,
         arg8, group);
     return result;
 }
@@ -115,7 +115,7 @@ typedef struct Game12FDD0Effect {
 } Game12FDD0Effect;
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15103254(s32, s32, f32, s32, s32, u8, s32);
 
 void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
@@ -159,8 +159,8 @@ void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
     effect.unk_46 = 0;
     effect.unk_47 = 7;
     effect.viewMask = viewMask;
-    result = func_1513D2F0((BeamEffectParams *)&effect, (s32)&D_800A4AA0, 0x29, 0, 0,
-        0x16, ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0,
+    result = beam_effect_create_with_colors((BeamEffectParams *)&effect, (s32)&gBeamDefaultColors, 0x29, 0, 0,
+        0x16, ((random_u32() & 1) ? 2 : 0) + 1, 0, 0,
         arg10 + 0x30, arg12, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), &extra, 0x30);

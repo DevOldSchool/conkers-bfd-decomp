@@ -30,7 +30,7 @@ typedef struct Game135780Effect {
 
 void *memcpy(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151082D0(Game135780Emitter *arg0) {
     f32 random;
@@ -40,7 +40,7 @@ void func_151082D0(Game135780Emitter *arg0) {
 
     state = &arg0->state;
     // RULE-EXCEPTION: once-used copy, random is read before the 0.03f/0.01f literal loads at 0x1510831C; inline scores 563, an unused f32 355
-    random = func_150ADA68();
+    random = random_fraction();
     state->accumulator = state->accumulator + (0.030000001f + random * 0.010000001f) * gFrameTimeStep;
     if (state->accumulator > 1.0f) {
         if (state->flags & 1) {
@@ -81,20 +81,20 @@ void func_151082D0(Game135780Emitter *arg0) {
             packet.blue2 = 0xFF;
             extra[4] = 0.0f;
             do {
-                extra[1] = (func_150ADA68() * 20.0f) + 30.0f;
+                extra[1] = (random_fraction() * 20.0f) + 30.0f;
                 extra[0] = extra[1];
                 extra[2] = extra[1] * 0.15f;
                 extra[3] = extra[2] * 0.5f;
-                packet.halfWidth = (func_150ADA68() * 500.0f) + 600.0f;
+                packet.halfWidth = (random_fraction() * 500.0f) + 600.0f;
                 packet.halfHeight = packet.halfWidth * 0.5f;
-                func_1514373C(2.0f * (func_150ADA68() * 3.1415927f), state->configuration[3], &packet.position.x, &packet.position.z);
+                func_1514373C(2.0f * (random_fraction() * 3.1415927f), state->configuration[3], &packet.position.x, &packet.position.z);
                 packet.position.x += state->configuration[0];
                 packet.position.z += state->configuration[2];
-                packet.position.y = state->configuration[1] + (state->configuration[4] * func_150ADA68());
+                packet.position.y = state->configuration[1] + (state->configuration[4] * random_fraction());
                 // RULE-EXCEPTION: split flag bits, the reference's temporaries from 0x15108588 (ori t9,v0,0xc000) need the two constants; | 0xC000 scores 50
-                packet.flags = ((func_150ADA20() & 1) ? 0x40 : 0) | 0x8000 | 0x4000;
-                packet.alpha = (func_150ADA20() & 0x7F) + 0x80;
-                spawned = func_15130280(&packet, 2, 0, 0x14, arg0->unk_C, arg0->group);
+                packet.flags = ((random_u32() & 1) ? 0x40 : 0) | 0x8000 | 0x4000;
+                packet.alpha = (random_u32() & 0x7F) + 0x80;
+                spawned = sprite_effect_create_with_ground(&packet, 2, 0, 0x14, arg0->unk_C, arg0->group);
                 if (spawned != NULL) {
                     memcpy(spawned->unk_A8, extra, 0x14);
                 }
@@ -107,7 +107,7 @@ void func_151082D0(Game135780Emitter *arg0) {
         }
     }
 }
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 s32 func_15108658(SpriteEffect *arg0, s32 arg1) {
     f32 *timer;
@@ -142,7 +142,7 @@ s32 func_15108658(SpriteEffect *arg0, s32 arg1) {
             return 0;
         }
         if (arg0->frame == 0x20000) {
-            if (func_150ADA68() < 0.051000003f) {
+            if (random_fraction() < 0.051000003f) {
                 timer[4] = 11.0f;
             }
         }

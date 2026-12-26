@@ -30,8 +30,8 @@ typedef struct Game1FBB80Object {
 } Game1FBB80Object;
 
 s32 func_1504530C(void *, f32, void *);
-f32 func_150ADA68(void);
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+f32 random_fraction(void);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
 
 void func_151CE6D0(Game1FBB80Object *arg0) {
@@ -40,7 +40,7 @@ void func_151CE6D0(Game1FBB80Object *arg0) {
     s16 mask;
 
     effect = &arg0->effect;
-    effect->accumulator += (5624.0f + func_150ADA68() * 3973.0f) * 1.0e-10f * gFrameTimeStep * effect->rate;
+    effect->accumulator += (5624.0f + random_fraction() * 3973.0f) * 1.0e-10f * gFrameTimeStep * effect->rate;
     if (effect->accumulator > 1.0f) {
         index = 0;
         mask = 0;
@@ -77,15 +77,15 @@ void func_151CE6D0(Game1FBB80Object *arg0) {
             packet.unk_47 = 7;
             packet.visibility = (s16 *)effect->owner;
             do {
-                packet.unk_28.x = (func_150ADA68() * 409.0f + -1308.0f) * 0.001f;
-                packet.unk_34.x = (func_150ADA68() * 121.0f + 23.0f) * 0.001f;
-                packet.width = func_150ADA68() * 25.0f + 10.0f;
-                packet.height = func_150ADA68() * 60.0f + 60.0f;
+                packet.unk_28.x = (random_fraction() * 409.0f + -1308.0f) * 0.001f;
+                packet.unk_34.x = (random_fraction() * 121.0f + 23.0f) * 0.001f;
+                packet.width = random_fraction() * 25.0f + 10.0f;
+                packet.height = random_fraction() * 60.0f + 60.0f;
                 func_151432BC(effect->shape, &packet.position.x, &packet.position.z, &upperHeight, &packet.position.y);
                 if (func_1504530C(&packet.position.x, upperHeight, &effect->ground) != 0) {
                     packet.position.y = effect->ground.height;
-                    packet.alpha = func_150ADA20() % 101U + 0x9B;
-                    func_1513D2F0(&packet, D_800A4AA0, 0x1C, 0, 0, 0x22, 0, 0, 0, 0, arg0->flags0C, arg0->flags01);
+                    packet.alpha = random_u32() % 101U + 0x9B;
+                    beam_effect_create_with_colors(&packet, gBeamDefaultColors, 0x1C, 0, 0, 0x22, 0, 0, 0, 0, arg0->flags0C, arg0->flags01);
                 }
                 effect->accumulator -= 1.0f;
             } while (effect->accumulator > 1.0f);

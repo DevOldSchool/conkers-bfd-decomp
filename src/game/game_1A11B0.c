@@ -11,8 +11,8 @@
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-Gfx *func_1501A490(Gfx *, s16, s32, s32, s32, s32);
-Gfx *func_1501A680(Gfx *);
+Gfx *view_set_scissor(Gfx *, s16, s32, s32, s32, s32);
+Gfx *render_set_color_image(Gfx *);
 
 Gfx *func_15173D00(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s16 arg6) {
     gDPPipeSync(arg0++);
@@ -23,16 +23,16 @@ Gfx *func_15173D00(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
     gDPSetTextureLUT(arg0++, G_TT_NONE);
     gDPSetColorDither(arg0++, G_CD_DISABLE);
     gDPSetAlphaDither(arg0++, G_AD_DISABLE);
-    gDPLoadTextureBlock(arg0++, D_800BE9C4 + arg2 * D_800BE620, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)D_800BE628[arg6].width, 1, 0,
+    gDPLoadTextureBlock(arg0++, gDepthBuffer + arg2 * gScreenWidth, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)gViews[arg6].width, 1, 0,
         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, arg4);
-    gDPSetScissor(arg0++, G_SC_NON_INTERLACE, 0, 0, (s32)D_800BE628[arg6].width, 1);
+    gDPSetScissor(arg0++, G_SC_NON_INTERLACE, 0, 0, (s32)gViews[arg6].width, 1);
     gSPTextureRectangle(arg0++, 0 << 2, 0 << 2, 3 << 2, 1 << 2, G_TX_RENDERTILE, arg1 << 5, 0, 4 << 10, 1 << 10);
-    gDPLoadTextureBlock(arg0++, D_8002AAE8[gFrameBufferIndex] + arg2 * D_800BE620, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)D_800BE628[arg6].width, 1, 0,
+    gDPLoadTextureBlock(arg0++, gFrameBuffers[gFrameBufferIndex] + arg2 * gScreenWidth, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)gViews[arg6].width, 1, 0,
         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, arg5);
     gSPTextureRectangle(arg0++, 0 << 2, 0 << 2, 3 << 2, 1 << 2, G_TX_RENDERTILE, arg1 << 5, 0, 4 << 10, 1 << 10);
-    arg0 = func_1501A490(func_1501A680(arg0), gViewCurrent, 0, 0, 0, 0);
+    arg0 = view_set_scissor(render_set_color_image(arg0), gViewCurrent, 0, 0, 0, 0);
     gDPSetTexturePersp(arg0++, G_TP_PERSP);
     return arg0;
 }
@@ -113,8 +113,8 @@ Gfx *func_151742EC(Gfx *arg0, s32 arg1) {
             sx = x;
             sy = y;
             D_800DD300[i] = z;
-            if (sx >= (s32)D_800BE628[arg1].left && sx < (s32)D_800BE628[arg1].right &&
-                sy >= (s32)D_800BE628[arg1].top && sy < (s32)D_800BE628[arg1].bottom) {
+            if (sx >= (s32)gViews[arg1].left && sx < (s32)gViews[arg1].right &&
+                sy >= (s32)gViews[arg1].top && sy < (s32)gViews[arg1].bottom) {
                 arg0 = func_15173D00(arg0, sx, sy, 1, (s32)pixel, (s32)colorPixel, arg1);
             }
         }

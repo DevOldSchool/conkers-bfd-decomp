@@ -82,7 +82,7 @@ typedef struct Game1FFF60Motion {
     Vec3i result;
 } Game1FFF60Motion;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void func_151D2C40(Game1FFF60Motion *arg0) {
     s32 frame;
@@ -96,7 +96,7 @@ void func_151D2C40(Game1FFF60Motion *arg0) {
         return;
     }
     frame = (s32)&source->jointMatrices[arg0->frame];
-    func_15143134(arg0->position, (f32 *)&position, frame);
+    matrix_transform_offset(arg0->position, (f32 *)&position, frame);
     if (arg0->flags & 1) {
         arg0->timer = (s16)(arg0->timer - gFrameTicks);
         if (arg0->timer < 0) {
@@ -247,7 +247,7 @@ void func_151D3130(ParticleListEffect *arg0) {
         effect_destroy(node);
         node = next;
     }
-    func_1514EDF0(arg0, arg0->actor);
+    actor_detach_effect(arg0, arg0->actor);
 }
 void func_151D3130(ParticleListEffect *arg0);
 

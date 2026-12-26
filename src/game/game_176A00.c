@@ -54,9 +54,9 @@ typedef struct Game176A00Motion {
 } Game176A00Motion;
 
 void *memcpy(void *, const void *, u32);
-void func_1510F800(s32);
-s32 func_1510FD20(s32, s32);
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+void collision_select_layer(s32);
+s32 spatial_tree_find_leaf(s32, s32);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 group) {
     BeamEffect *result;
@@ -68,8 +68,8 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     packet.position = arg0->position;
     if (arg2) {
         packet.flags |= 0x01000000;
-        func_1510F800(0);
-        packet.visibility = (s16 *)func_1510FD20(packet.position.x, packet.position.z);
+        collision_select_layer(0);
+        packet.visibility = (s16 *)spatial_tree_find_leaf(packet.position.x, packet.position.z);
     } else {
         packet.flags &= ~0x01000000;
         packet.visibility = 0;
@@ -83,7 +83,7 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         break;
     case 0:
     default:
-        if (func_150ADA20() & 1) {
+        if (random_u32() & 1) {
             packet.texture = 0x13;
         } else {
             packet.texture = 0x14;
@@ -131,19 +131,19 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     packet.height = 0.0f;
     motion.effect = arg0->effect;
     motion.field4C = arg0->field4C;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         flip = 1;
     } else {
         flip = 0;
     }
-    result = func_1513D524(&packet, arg0->kindArg, 0xE, arg0->layerArg, arg1, flip | 2,
+    result = beam_effect_create(&packet, arg0->kindArg, 0xE, arg0->layerArg, arg1, flip | 2,
                            arg0->size + 0x50, arg4, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &motion, 0x50);
     }
     return result;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_15149838(BeamEffect *arg0) {
     Game176A00Motion *motion;
@@ -153,24 +153,24 @@ s32 func_15149838(BeamEffect *arg0) {
     motion = (Game176A00Motion *)(arg0 + 1);
     motion->timerA -= gFrameTicks;
     if (motion->timerA < 0) {
-        motion->timerA = func_150ADA20() % (u32)motion->rangeA;
-        motion->targetA = func_150ADA68() * (motion->maxA - motion->minA) + motion->minA;
+        motion->timerA = random_u32() % (u32)motion->rangeA;
+        motion->targetA = random_fraction() * (motion->maxA - motion->minA) + motion->minA;
     }
     arg0->width += (motion->targetA - arg0->width) * motion->factorA;
     motion->timerB -= gFrameTicks;
     if (motion->timerB < 0) {
-        motion->timerB = func_150ADA20() % (u32)motion->rangeB;
-        if (func_150ADA20() & 3) {
-            motion->targetB = func_150ADA68() * (motion->maxB - motion->minB) + motion->minB;
+        motion->timerB = random_u32() % (u32)motion->rangeB;
+        if (random_u32() & 3) {
+            motion->targetB = random_fraction() * (motion->maxB - motion->minB) + motion->minB;
         } else {
-            motion->targetB = func_150ADA68() * (motion->alternateB - motion->maxB) + motion->maxB;
+            motion->targetB = random_fraction() * (motion->alternateB - motion->maxB) + motion->maxB;
         }
     }
     arg0->height += (motion->targetB - arg0->height) * motion->factorB;
     motion->timerC -= gFrameTicks;
     if (motion->timerC < 0) {
-        motion->timerC = func_150ADA20() % (u32)motion->rangeC;
-        random = func_150ADA20();
+        motion->timerC = random_u32() % (u32)motion->rangeC;
+        random = random_u32();
         minimumC = motion->minC;
         motion->targetC = random % (u32)(motion->maxC - minimumC + 1) + minimumC;
     }
@@ -245,7 +245,7 @@ s32 func_15149C58(BeamEffect *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct Game176A00QuadVertex {
     s16 x, y, z, flag;
@@ -269,7 +269,7 @@ void *func_15149D18(Game176A00QuadOwner *arg0, s16 arg1) {
     f32 offsetX;
     u8 fresh;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
@@ -279,8 +279,8 @@ void *func_15149D18(Game176A00QuadOwner *arg0, s16 arg1) {
     } else {
         return 0;
     }
-    offsetZ = D_800DD1D8[arg1] * arg0->scale;
-    offsetX = D_800DD1E8[arg1] * arg0->scale;
+    offsetZ = gViewYawSin[arg1] * arg0->scale;
+    offsetX = gViewYawCos[arg1] * arg0->scale;
     vertices[0].x = vertices[3].x = (s32)(arg0->x + offsetX);
     vertices[0].y = vertices[1].y = (s32)arg0->y;
     vertices[0].z = vertices[3].z = (s32)(arg0->z - offsetZ);
@@ -327,18 +327,18 @@ s32 func_15149EC4(void *arg0) {
     effect->position = *(Game176A00Position *)&((BeamEffect *)arg0)->position;
     effect->field16 = 0;
     effect->field18 = 0;
-    effect->field1C = (func_150ADA20() % 6U) + 8;
+    effect->field1C = (random_u32() % 6U) + 8;
     effect->field1A = effect->field1C;
     effect->field1E = 0;
     effect->field20 = 0;
-    effect->field22 = (func_150ADA20() % 201U) + 0x64;
-    effect->field24 = (func_150ADA20() % 5U) + 3;
+    effect->field22 = (random_u32() % 201U) + 0x64;
+    effect->field24 = (random_u32() % 5U) + 3;
     effect->field26 = 0x258;
     func_151429E0(3, &effect->field28, &effect->field29, &effect->field2A);
     func_151429E0(4, &effect->field2B, &effect->field2C, &effect->field2D);
     effect->field2E = 0xFF;
-    effect->field2F = (func_150ADA20() % 65U) + 0x5C;
-    effect->field30 = (func_150ADA20() % 3U) + 1;
+    effect->field2F = (random_u32() % 65U) + 0x5C;
+    effect->field30 = (random_u32() % 3U) + 1;
     effect->field31 = 0;
     func_1518CA80(effect, 1);
     return 0;

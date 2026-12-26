@@ -36,15 +36,15 @@ void *func_1518D1C0(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 
     if (arg3) {
         for (row = 0; row < 2; row++) {
             Game1BA670Node *node = (Game1BA670Node *)gEffectLists[row][0x21];
-            D_800DD190++;
+            gEffectWalkDepth++;
             while (node != NULL) {
-                D_800DD198[D_800DD190] = node->link.next;
+                gEffectWalkNext[gEffectWalkDepth] = node->link.next;
                 if (node->owner == owner || node->group == owner->unique_id) {
                     effect_destroy(node);
                 }
-                node = (Game1BA670Node *)D_800DD198[D_800DD190];
+                node = (Game1BA670Node *)gEffectWalkNext[gEffectWalkDepth];
             }
-            D_800DD190--;
+            gEffectWalkDepth--;
         }
     }
     spawn.owner = owner;
@@ -256,10 +256,10 @@ typedef struct Game1BA670State {
     Game1BA670Slot slots[100];
 } Game1BA670State;
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
-void func_15143134(const f32 *, f32 *, s32);
-f32 func_150ADA68(void);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
+f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 typedef void (*Game1BA670Callback)(s8 *, u8 *, s8 *, s8 *, s8 *, u8 *, s16 *);
 typedef s32 (*Game1BA670StateCallback)(struct JointEmitterEffect *);
@@ -347,7 +347,7 @@ void func_1518D6E0(void *arg0) {
                 state->position.y = state->owner->y_position + emitter->offsetY;
                 state->position.z = state->owner->z_position;
             } else if (emitter->mode == 2) {
-                func_150A7960(&state->owner->jointMatrices[emitter->bone], emitter->local.x, emitter->local.y,
+                matrix_transform_point(&state->owner->jointMatrices[emitter->bone], emitter->local.x, emitter->local.y,
                               emitter->local.z, &state->position.x, &state->position.y, &state->position.z);
             }
             slot = state->slots;
@@ -360,7 +360,7 @@ void func_1518D6E0(void *arg0) {
                         slot->effect->position.y = state->position.y + slot->offset.y;
                         slot->effect->position.z = state->position.z + slot->offset.z;
                     } else {
-                        func_15143134(&emitter->points[index].offset.x,
+                        matrix_transform_offset(&emitter->points[index].offset.x,
                                       &slot->effect->position.x,
                                       (s32)&state->owner->jointMatrices[emitter->points[index].bone]);
                     }
@@ -386,7 +386,7 @@ void func_1518D6E0(void *arg0) {
                         func_1513F680(slot->effect, active->def->color[0], active->def->color[1],
                                       active->def->color[2], active->def->color[3]);
                         slot->effect->unk_1C =
-                            func_150ADA20() % (active->def->lifeRange + 1) + active->def->lifeMin;
+                            random_u32() % (active->def->lifeRange + 1) + active->def->lifeMin;
                         slot->effect->flags |= 1;
                         slot->effect = NULL;
                         state->field_28--;
@@ -444,7 +444,7 @@ void func_1518D6E0(void *arg0) {
                     packet.alpha = 0xFF;
                     packet.intensity = 0xFF;
                     while (ok && free != 0 && !(state->field_24 < 1.0f) && state->field_28 < emitter->max) {
-                        u32 skip = func_150ADA20() % (free + 1);
+                        u32 skip = random_u32() % (free + 1);
 
                         while (skip--) {
                             first = prev;
@@ -452,7 +452,7 @@ void func_1518D6E0(void *arg0) {
                         }
                         D_8008D620[def->spawner](&packet.texture, &layer, (s8 *)&packet.color[0], (s8 *)&packet.color[1],
                                                  (s8 *)&packet.color[2], &packet.color[3], &packet.modes);
-                        prev->effect = func_1513D524((BeamEffectParams *)&packet, def->kind, def->subKind, 0, def->layer, layer,
+                        prev->effect = beam_effect_create((BeamEffectParams *)&packet, def->kind, def->subKind, 0, def->layer, layer,
                                                      0x58, 0xFF, 0);
                         if (prev->effect != NULL) {
                             memcpy(&prev->effect->motion, &motion, 0x58);
@@ -468,9 +468,9 @@ void func_1518D6E0(void *arg0) {
                                     f32 sinYaw;
                                     f32 cosYaw;
 
-                                    yaw = func_150ADA20() & 0xFF;
-                                    pitch = func_150ADA20() & 0xFF;
-                                    radius = func_150ADA68() * emitter->radius;
+                                    yaw = random_u32() & 0xFF;
+                                    pitch = random_u32() & 0xFF;
+                                    radius = random_fraction() * emitter->radius;
                                     sinPitch = effect_cos_byte(pitch - 0x40);
                                     cosPitch = effect_cos_byte(pitch);
                                     sinYaw = effect_cos_byte(yaw - 0x40);
@@ -483,10 +483,10 @@ void func_1518D6E0(void *arg0) {
                                     u8 angle;
                                     f32 radius;
 
-                                    angle = func_150ADA20() & 0xFF;
-                                    radius = func_150ADA68() * emitter->radius;
+                                    angle = random_u32() & 0xFF;
+                                    radius = random_fraction() * emitter->radius;
                                     prev->offset.x = effect_cos_byte(angle) * radius;
-                                    prev->offset.y = func_150ADA68() * emitter->height;
+                                    prev->offset.y = random_fraction() * emitter->height;
                                     prev->offset.z = -effect_cos_byte(angle - 0x40) * radius;
                                 } break;
                                 }
@@ -494,11 +494,11 @@ void func_1518D6E0(void *arg0) {
                                 prev->effect->position.y = state->position.y + prev->offset.y;
                                 prev->effect->position.z = state->position.z + prev->offset.z;
                             } else {
-                                func_15143134(&emitter->points[prev - state->slots].offset.x, &prev->effect->position.x,
+                                matrix_transform_offset(&emitter->points[prev - state->slots].offset.x, &prev->effect->position.x,
                                               (s32)&state->owner->jointMatrices[emitter->points[prev - state->slots].bone]);
                             }
                             prev->effect->previous = prev->effect->position;
-                            prev->timer = func_150ADA20() % (emitter->lifeRange + 1) + emitter->lifeMin;
+                            prev->timer = random_u32() % (emitter->lifeRange + 1) + emitter->lifeMin;
                             prev = prev->next;
                             first->next = prev;
                             state->field_28++;

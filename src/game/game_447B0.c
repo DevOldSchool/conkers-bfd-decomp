@@ -10,24 +10,24 @@ void bzero(void *arg0, s32 arg1);
 
 /* Call context: bzero: unique active declaration in the allowed source */
 /* Call context: func_1501748C: unique active declaration in the allowed source */
-/* Call context: func_15085710: unique active project prototype */
+/* Call context: player_set_stat: unique active project prototype */
 void func_1501748C(s16);
-void func_15085710(s16, s16, s32);
+void player_set_stat(s16, s16, s32);
 
 void func_15017300(s16 arg0, s16 arg1) {
     s32 i;
-    PlayerState *state = &D_800D2138;
+    PlayerState *state = &gPlayerState;
 
     bzero(state, 0x20C);
     state->unk_00 = arg0;
     for (i = 0; i < 16; i++) {
         if ((1 << i) & arg1) {
-            func_15085710(i, 0, D_80087270[i]);
+            player_set_stat(i, 0, gPlayerAppearances[i]);
             D_800D2457 = D_800D2456 = 6;
-            func_15085710(i, 5, D_8008726C);
-            func_15085710(i, 2, D_80087260);
-            if (D_800BE616 != 0) {
-                func_15085710(i, 9, D_80087264);
+            player_set_stat(i, 5, D_8008726C);
+            player_set_stat(i, 2, D_80087260);
+            if (gMultiplayer != 0) {
+                player_set_stat(i, 9, D_80087264);
             }
         }
         func_1501748C(arg1);
@@ -39,7 +39,7 @@ void func_1501748C(s16 arg0) {
 
 }
 void func_15017498(void) {
-    bzero(&D_800D2138, 0x20C);
+    bzero(&gPlayerState, 0x20C);
 }
 
 typedef struct Game447B0Record {

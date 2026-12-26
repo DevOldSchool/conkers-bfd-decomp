@@ -50,7 +50,7 @@ void func_1516D400(void) {
 
     for (i = 0; i < 4; i++) {
         if (D_800DD2A0[i] < 0xFF) {
-            v = D_800DD2A0[i] + D_800BE9A0;
+            v = D_800DD2A0[i] + gFrameSteps;
             if (v >= 0x100) {
                 v = 0xFF;
             }
@@ -151,7 +151,7 @@ typedef struct Game19A8B0Sprite {
     s32 unk_10;
 } Game19A8B0Sprite;
 
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 void *func_15095760(void *, Game19A8B0Sprite *);
 
@@ -181,7 +181,7 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *gdl, Game19A8B0Motion *arg1,
     if (image >= 0x10000000U) {
         image = resource->image.table[frame];
     }
-    gdl = (Game19A8B0Command *)func_15142E24((s32)gdl, (s32)resources[0], frame << 8,
+    gdl = (Game19A8B0Command *)render_load_texture((s32)gdl, (s32)resources[0], frame << 8,
         2, 0x100, 0x100, 0, 6, (s32)&sprite, (u8 *)&sync, 3);
     mode = resources[0]->format == 5 ? 2 : 1;
     if (mode != D_800DD1BC) {
@@ -198,7 +198,7 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *gdl, Game19A8B0Motion *arg1,
             { Game19A8B0Command *command = gdl++; command->word0 = 0xFC30B5FF; command->word1 = 0x5FFEFE38; }
         }
     }
-    gdl = render_set_other_mode(gdl, renderFlags | D_800D2C9C | 0x2000 | 0xC00, 0x5049DC, (u8 *)&sync);
+    gdl = render_set_other_mode(gdl, renderFlags | gTextureLutMode | 0x2000 | 0xC00, 0x5049DC, (u8 *)&sync);
     sprite.x = arg1->x;
     sprite.y = arg1->y;
     sprite.z = arg1->z;
@@ -297,7 +297,7 @@ typedef union Game19A8B0Velocity {
     u8 bytes[4];
 } Game19A8B0Velocity;
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
 void func_1516DB90(void *arg0) {
@@ -369,7 +369,7 @@ void func_1516DB90(void *arg0) {
         }
         for (i = 0; i < emitter->data[0x20]; i++) {
             if (emitter->data[0x1F] != 0) {
-                chance = func_150ADA20() & 0xFF;
+                chance = random_u32() & 0xFF;
                 if (emitter->flags & 4) {
                     // RULE-EXCEPTION: in-place update, the reference stores the raw count to the home before scaling it (0x1516DC98 sw $v0,0x104($sp); 0x1516DCC0 sw $t9,0x104($sp)); one expression scores 2425
                     threshold = emitter->data[0x1F];
@@ -408,10 +408,10 @@ void func_1516DB90(void *arg0) {
                     endY = D_800A6E30[emitter->x][4];
                     endZ = D_800A6E30[emitter->x][5];
                     if (D_800A6E30[emitter->x][6] != 0) {
-                        endZ += func_150ADA20() & D_800A6E30[emitter->x][6];
+                        endZ += random_u32() & D_800A6E30[emitter->x][6];
                     }
-                    func_150A7960(gActors[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], startX, startY, startZ, &startX, &startY, &startZ);
-                    func_150A7960(gActors[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], endX, endY, endZ, &endX, &endY, &endZ);
+                    matrix_transform_point(gActors[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], startX, startY, startZ, &startX, &startY, &startZ);
+                    matrix_transform_point(gActors[emitter->data[0x1B]].jointMatrices[emitter->data[0x23]], endX, endY, endZ, &endX, &endY, &endZ);
                     dx = (endX - startX) * 8.0f;
                     dy = (endY - startY) * 8.0f;
                     dz = (endZ - startZ) * 8.0f;
@@ -440,7 +440,7 @@ void func_1516DB90(void *arg0) {
                     // RULE-EXCEPTION: operand order, dy = magnitude * dy against dx *= magnitude below; dy *= magnitude scores 1225 (0x1516E18C lui $at,0x4F80 moves), magnitude * dx below scores 30 (0x1516E214 mul.s $f0,$f0,$f20)
                     dy = magnitude * dy;
                     velocityY = dy;
-                    func_150ADA20();
+                    random_u32();
                     x = x + dx * distance;
                     z = z + dz * distance;
                     dx *= magnitude;
@@ -453,24 +453,24 @@ void func_1516DB90(void *arg0) {
                     velocityZLow = velocity.bytes[3];
                 }
                 if (emitter->data[0x19] != 0) {
-                    angle = func_150ADA20();
+                    angle = random_u32();
                     cosine = math_sin_byte(angle);
                     sine = math_cos_byte(angle);
-                    magnitude = (u32)(emitter->data[0x19] * (func_150ADA20() & 0xFFFF)) * (1.0f / 65536.0f);
+                    magnitude = (u32)(emitter->data[0x19] * (random_u32() & 0xFFFF)) * (1.0f / 65536.0f);
                     x = x + magnitude * cosine;
                     z = z + magnitude * sine;
                 }
                 if (emitter->data[0x1A] != 0) {
-                    angle = func_150ADA20() & 0xFF;
+                    angle = random_u32() & 0xFF;
                     cosine = math_sin_byte(angle);
-                    magnitude = (u32)(emitter->data[0x1A] * (func_150ADA20() & 0xFFFF)) * (1.0f / 65536.0f);
+                    magnitude = (u32)(emitter->data[0x1A] * (random_u32() & 0xFFFF)) * (1.0f / 65536.0f);
                     offset = magnitude * cosine;
                     y += offset;
                 }
                 scaleX = emitter->scaleX;
                 scaleY = emitter->scaleY;
                 if (emitter->scaleTargetX != 0) {
-                    random = func_150ADA20() % emitter->scaleTargetX;
+                    random = random_u32() % emitter->scaleTargetX;
                 } else {
                     random = 0;
                 }
@@ -480,38 +480,38 @@ void func_1516DB90(void *arg0) {
                 } else {
                     scaleX += random;
                     if (emitter->scaleTargetY != 0) {
-                        scaleY += func_150ADA20() % emitter->scaleTargetY;
+                        scaleY += random_u32() % emitter->scaleTargetY;
                     }
                 }
                 if (!(emitter->flags & 8) && !(emitter->flags & 0x80)) {
                     velocityY = emitter->angle;
                     if (emitter->spread != 0) {
-                        velocityY += func_150ADA20() % emitter->spread;
+                        velocityY += random_u32() % emitter->spread;
                     }
                     velocityXHigh = emitter->data[0xA];
                     if (emitter->data[0x14] != 0) {
-                        velocityXHigh += func_150ADA20() % emitter->data[0x14];
+                        velocityXHigh += random_u32() % emitter->data[0x14];
                         if (velocityXHigh >= 0x100) {
                             velocityXHigh = 0xFF;
                         }
                     }
                     velocityXLow = emitter->data[0xB];
                     if (emitter->data[0x15] != 0) {
-                        velocityXLow += func_150ADA20() % emitter->data[0x15];
+                        velocityXLow += random_u32() % emitter->data[0x15];
                         if (velocityXLow >= 0x100) {
                             velocityXLow = 0xFF;
                         }
                     }
                     velocityZHigh = emitter->data[0xC];
                     if (emitter->data[0x16] != 0) {
-                        velocityZHigh += func_150ADA20() % emitter->data[0x16];
+                        velocityZHigh += random_u32() % emitter->data[0x16];
                         if (velocityZHigh >= 0x100) {
                             velocityZHigh = 0xFF;
                         }
                     }
                     velocityZLow = emitter->data[0xD];
                     if (emitter->data[0x17] != 0) {
-                        velocityZLow += func_150ADA20() % emitter->data[0x17];
+                        velocityZLow += random_u32() % emitter->data[0x17];
                         if (velocityZLow >= 0x100) {
                             velocityZLow = 0xFF;
                         }
@@ -1023,10 +1023,10 @@ void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 angle;
 
     mask = (arg0 & 0x40) ? 0x3F : 0x7F;
-    angle = func_150ADA20() & mask;
+    angle = random_u32() & mask;
     *arg2 = math_cos_byte(angle);
     cosine = math_sin_byte(angle);
-    angle = func_150ADA20() & 0xFF;
+    angle = random_u32() & 0xFF;
     sine = math_cos_byte(angle);
     other = math_sin_byte(angle);
     *arg1 = cosine * other;
@@ -1118,11 +1118,11 @@ void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4,
             // (score 6867).
             if (i) {
             }
-            rnd0 = func_150ADA20();
+            rnd0 = random_u32();
             size = (rnd0 & 0x1F) + 0xF;
-            rnd = func_150ADA20();
+            rnd = random_u32();
             life = rnd % lifeRange + baseLife;
-            rnd0 = func_150ADA20();
+            rnd0 = random_u32();
             func_1516D4E8((s16)x, (s16)y, (s16)z, 0xD, 0, colors.value[arg5][0], colors.value[arg5][1],
                 colors.value[arg5][2], 0, 0, 0, 0,
                 2, mxHi, mxLo, mzHi, mzLo, 0, 0, arg3, 0, 0, 0, (s16)life, (s16)life, size,
@@ -1182,7 +1182,7 @@ s32 func_151707E0(Game19A8B0Motion *arg0) {
     value = arg0->alpha;
     if (arg0->active != 0) {
         if (value == 0) {
-            arg0->active = (func_150ADA20() % 25U) + 0xC8;
+            arg0->active = (random_u32() % 25U) + 0xC8;
         }
         if (value != 0xFE) {
             value += (u32)gFrameTicks << 6;

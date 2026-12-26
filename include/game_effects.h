@@ -9,7 +9,7 @@
  * Effect objects. effect_create(type, group, size, ...) allocates one: a base
  * structure that belongs to the code which draws and updates that kind of
  * effect, followed at once by the payload of the unit that asked for it. The
- * payload of `effect` is therefore `effect + 1`. The class table D_8008B4A8
+ * payload of `effect` is therefore `effect + 1`. The class table gEffectTypes
  * has one row per type, and the allocation sizes below come from the calls in
  * the units named with each structure.
  *
@@ -38,7 +38,7 @@ typedef struct TimedEffect {
     s8 tickCallback;        // row of D_8008A4E8, -1 for none
     s8 drawCallback;        // row of D_8008A670, -1 for none
     u8 callbackSet;         // row of D_8008A688, D_8008A7B0 and D_8008A8D8
-    void *buffers[4];       // one vertex buffer per view, for draw callbacks that call func_151D5D60
+    void *buffers[4];       // one vertex buffer per view, for draw callbacks that call double_buffer_get
     u8 unk_24[4];
 } TimedEffect;              // size 0x28
 
@@ -104,7 +104,7 @@ typedef struct TrailEffect {
     u8 unk_9C[4];
 } TrailEffect;              // size 0xA0
 
-/* Argument of func_15147A80 and func_15147DA0, copied into a TrailEffect from `position` on. */
+/* Argument of trail_effect_create and trail_effect_create_with_motion, copied into a TrailEffect from `position` on. */
 typedef struct TrailEffectParams {
     Vec3f position;
     s16 timer;
@@ -125,7 +125,7 @@ typedef struct TrailMotionPoint {
 } TrailMotionPoint;
 
 /*
- * Payload of the trails that func_15147DA0 makes and game_175250.c moves and draws. The caller's own data, if any,
+ * Payload of the trails that trail_effect_create_with_motion makes and game_175250.c moves and draws. The caller's own data, if any,
  * follows at `motion + 1`. The callbacks receive the TrailEffect; 0 stands for none.
  */
 typedef struct TrailMotion {
@@ -146,12 +146,12 @@ typedef struct TrailMotion {
     u8 endCallback;         // row of D_8008A42C
     u8 hitCallback;         // row of D_8008A430
     u8 hitCallback3;        // row of D_8008A450, used instead when ground.active is 3
-    u8 unk_25;              // the ninth argument of func_15147DA0; nothing reads it
+    u8 unk_25;              // the ninth argument of trail_effect_create_with_motion; nothing reads it
     u8 unk_26[2];
     s32 renderFlags;
     s32 geometrySet;
     s32 geometryClear;
-    s32 renderMode;         // row of D_800A4AC8
+    s32 renderMode;         // row of gRenderModes
     s32 combineMode;        // row of D_800A4BA8
     s32 renderFlags2;
     s32 renderFlags3;
@@ -244,7 +244,7 @@ typedef struct BeamEffect {
     void *vertexBuffers[4];
 } BeamEffect;               // size 0x110
 
-/* What the makers of a LightEffect are given. func_1516037C copies the six bytes to `settings`. */
+/* What the makers of a LightEffect are given. light_effect_create_with_light copies the six bytes to `settings`. */
 typedef struct LightSettings {
     u8 flags;               // bit 0: count the timer down and end with it; bit 1: destroying the effect frees the light too
     s8 updateCallback;      // row of D_8008B0F0, -1 for none
@@ -254,7 +254,7 @@ typedef struct LightSettings {
 } LightSettings;
 
 /*
- * Type 0x35, effects/light.c. Moves or changes a light of the level: light_effect_create makes the light too, func_1516037C
+ * Type 0x35, effects/light.c. Moves or changes a light of the level: light_effect_create makes the light too, light_effect_create_with_light
  * is given one. What follows the object depends on the callbacks.
  */
 typedef struct LightEffect {
@@ -422,7 +422,7 @@ typedef struct MeshEffectParams {
     u8 unk_24;
     u8 unk_25;
     u8 unk_26[0xA];
-    s32 unk_30;             // unk_30 and unk_34 tell func_1502B6BC which model to load
+    s32 unk_30;             // unk_30 and unk_34 tell asset_load_relocated which model to load
     s32 unk_34;
     u8 kind;                // row of D_80089C44 and D_80089C54
     u8 viewMask;            // one bit per view
@@ -486,7 +486,7 @@ typedef struct ScreenEffect {
     s32 renderFlags;
     s32 geometrySet;
     s32 geometryClear;
-    s32 renderMode;         // row of D_800A4AC8
+    s32 renderMode;         // row of gRenderModes
     s32 combineMode;        // row of D_800A4BA8
     s32 renderFlags2;
     s32 renderFlags3;
@@ -508,7 +508,7 @@ typedef struct ScreenEffect {
  * here is the member of the effect with the same name. docs/evidence/names/README.md lists the makers.
  */
 
-/* Argument of func_15130280 and func_15130374, copied into a SpriteEffect from `geometrySet` on. */
+/* Argument of sprite_effect_create_with_ground and sprite_effect_create, copied into a SpriteEffect from `geometrySet` on. */
 typedef struct SpriteEffectParams {
     s32 geometrySet;
     s32 geometryClear;
@@ -590,7 +590,7 @@ typedef struct ModelEffectParams {
     s32 soundHandle;
 } ModelEffectParams;        // size 0x7C
 
-/* Argument of func_1513D2F0, func_1513D524, func_1513D594 and func_151407D0, copied into a BeamEffect from `texture` on. */
+/* Argument of beam_effect_create_with_colors, beam_effect_create, func_1513D594 and func_151407D0, copied into a BeamEffect from `texture` on. */
 typedef struct BeamEffectParams {
     u8 texture;
     u8 callbackSet;
@@ -647,7 +647,7 @@ typedef struct QuadEffectParams {
     u8 unk_26[2];
 } QuadEffectParams;         // size 0x28
 
-/* Argument of func_1515548C, copied into a ScreenEffect from `x` on. */
+/* Argument of screen_effect_create, copied into a ScreenEffect from `x` on. */
 typedef struct ScreenEffectParams {
     f32 x;
     f32 y;
@@ -666,7 +666,7 @@ typedef struct ScreenEffectParams {
     s32 renderFlags;
     s32 geometrySet;
     s32 geometryClear;
-    s32 renderMode;         // row of D_800A4AC8
+    s32 renderMode;         // row of gRenderModes
     s32 combineMode;        // row of D_800A4BA8
     s32 renderFlags2;
     s32 renderFlags3;
@@ -681,7 +681,7 @@ typedef struct ScreenEffectParams {
     f32 offsetT;
 } ScreenEffectParams;       // size 0x58
 
-/* Second argument of func_15147DA0, copied to the start of a TrailMotion. */
+/* Second argument of trail_effect_create_with_motion, copied to the start of a TrailMotion. */
 typedef struct TrailMotionParams {
     f32 width;              // from the middle to each edge
     Vec3f velocity;
@@ -695,12 +695,12 @@ typedef struct TrailMotionParams {
     s16 fadeOutRate;
 } TrailMotionParams;        // size 0x20
 
-/* Twelfth argument of func_15147DA0, copied into a TrailMotion from `renderFlags` on. */
+/* Twelfth argument of trail_effect_create_with_motion, copied into a TrailMotion from `renderFlags` on. */
 typedef struct TrailRenderParams {
     s32 renderFlags;
     s32 geometrySet;
     s32 geometryClear;
-    s32 renderMode;         // row of D_800A4AC8
+    s32 renderMode;         // row of gRenderModes
     s32 combineMode;        // row of D_800A4BA8
     s32 renderFlags2;
     s32 renderFlags3;
@@ -811,7 +811,7 @@ typedef struct UpdatedEffect {
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
 } UpdatedEffect;
-/* Type 0x24, game_179F30.c: func_1514EBA4 makes it and func_1514EC1C puts it in the list of the actor that `object`
+/* Type 0x24, game_179F30.c: func_1514EBA4 makes it and actor_attach_effect puts it in the list of the actor that `object`
  * follows, Actor.attachedEffects. */
 typedef struct AttachedEffect {
     EffectLink link;
@@ -1092,7 +1092,7 @@ typedef struct FlatQuadEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    u8 texture;             // row of D_80090B60
+    u8 texture;             // row of gTextureSources
     u8 flags;               // bit 0: count the timer down
     u8 unk_12;
     u8 unk_13;
@@ -1105,7 +1105,7 @@ typedef struct FlatQuadEffect {
     u8 unk_28;
     u8 primMode;            // see func_151441A4
     u8 envMode;             // see func_151442FC
-    u8 renderMode;          // row of D_800A4AC8
+    u8 renderMode;          // row of gRenderModes
     u8 unk_2C;
     u8 unk_2D[3];
     s32 geometrySet;
@@ -1410,7 +1410,7 @@ typedef struct Game1944C0MovingEffect {
     EffectLink link;
     u8 unk_0C[4];
     struct TextureSource *source;
-    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of render_set_combine_mode (high half); update callbacks use it their own way, see func_15168B44
+    s32 unk_14;             // with flag 0x100 the draw function reads a row of gRenderModes (low half) and the argument of render_set_combine_mode (high half); update callbacks use it their own way, see func_15168B44
     s32 unk_18;
     s16 frame, step;
     s16 x, y, z;

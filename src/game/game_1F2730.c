@@ -31,7 +31,7 @@ void *actor_find_attachment(void *, s32, s32);
 void func_151C56A4(Vec3f *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151C5280(Actor *owner, u8 arg1, s32 group) {
     Vec3f position;
@@ -65,7 +65,7 @@ void func_151C5280(Actor *owner, u8 arg1, s32 group) {
                 return;
             }
             func_151C56A4(&position, arg1, group);
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 func_151C5588((s32)owner, (s32)&position, 0x46, arg1, group);
             }
         } else {
@@ -79,15 +79,15 @@ void func_151C5280(Actor *owner, u8 arg1, s32 group) {
             position.y -= direction.y * -120.0f;
             position.z -= direction.z * -120.0f;
         }
-        random1 = func_150ADA68();
-        random2 = func_150ADA68();
-        random = func_150ADA20();
+        random1 = random_fraction();
+        random2 = random_fraction();
+        random = random_u32();
         if (owner->jointMatrices != 0) {
             alpha = 0xFF;
         } else {
             alpha = 0x80;
         }
-        if (D_800BE616 != 0) {
+        if (gMultiplayer != 0) {
             mode = -1;
         } else {
             mode = 2;
@@ -100,18 +100,18 @@ void func_151C5280(Actor *owner, u8 arg1, s32 group) {
     }
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151C5588(s32 actor, s32 arg1, s16 part, u8 arg3, s32 group) {
     f32 scale[2];
     f32 random_angle;
     u32 random[2];
 
-    scale[1] = ((func_150ADA68() * 1001.0f) + 604.0f) * 0.01f;
-    scale[0] = ((func_150ADA68() * 59.0f) + 141.0f) * 0.1f;
-    random[0] = func_150ADA20();
-    random[1] = func_150ADA20();
-    random_angle = func_150ADA68();
+    scale[1] = ((random_fraction() * 1001.0f) + 604.0f) * 0.01f;
+    scale[0] = ((random_fraction() * 59.0f) + 141.0f) * 0.1f;
+    random[0] = random_u32();
+    random[1] = random_u32();
+    random_angle = random_fraction();
     func_15102B38(actor, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
                   scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + 359.0f,
                   arg1, 0xFF, 0, part, arg3, group);
@@ -123,13 +123,13 @@ void func_151C56A4(Vec3f *arg0, u8 arg1, s32 group) {
 
     descriptor.flags = 3;
     descriptor.updateCallback = -1;
-    descriptor.timer = (func_150ADA20() % 3U) + 3;
+    descriptor.timer = (random_u32() % 3U) + 3;
     descriptor.callbackSet = 0;
     position[0] = (s32)arg0->x;
     position[1] = (s32)arg0->y;
     position[2] = (s32)arg0->z;
     light_effect_create(&descriptor, position,
-                  (func_150ADA20(arg0) & 1) + 6,
+                  (random_u32(arg0) & 1) + 6,
                   0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, group);
 }
 s32 func_15137C64(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, s32, s32);
@@ -151,8 +151,8 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     if (func_15137C64(handle, &origin, &forward, &right, &up, arg0, arg1, arg2) == 0) {
         return;
     }
-    func_151DC034(handle, func_150ADA68() * 24.0f + 168.0f, func_150ADA20() % 101U + 0x9B,
-                  (func_150ADA20() & 7) + 0xF, 1, arg6, group);
+    func_151DC034(handle, random_fraction() * 24.0f + 168.0f, random_u32() % 101U + 0x9B,
+                  (random_u32() & 7) + 0xF, 1, arg6, group);
     if (arg4 != 0) {
         /* These stand in the block, not above it: with them the compiler writes the unread 0.1f
          * at 0x800AAAD8. Evidence: docs/evidence/data-layout/game_rodata_literal_sub_pools.md */
@@ -161,15 +161,15 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         Vec3f offset;
         s16 i;
 
-        i = func_150ADA20() % 3U + 5;
+        i = random_u32() % 3U + 5;
         while (i != 0) {
-            dist = (func_150ADA68() * 33.0f + 60.0f) * 0.1f;
-            math_polar_to_xy(func_150ADA20() & 0xFF, dist, &cosv, &sinv);
+            dist = (random_fraction() * 33.0f + 60.0f) * 0.1f;
+            math_polar_to_xy(random_u32() & 0xFF, dist, &cosv, &sinv);
             offset.x = right.x * cosv + up.x * sinv;
             offset.y = right.y * cosv + up.y * sinv;
             offset.z = right.z * cosv + up.z * sinv;
-            func_151DA6F8(handle, &offset, func_150ADA68() * 0.162f + 0.193f, func_150ADA20() % 9U + 0x12,
-                          func_150ADA20() % 156U + 100, func_150ADA68() * 4.0f + 4.0f, 3, func_150ADA20() % 1U, 1.0f, 1.0f, 1, 1, 0,
+            func_151DA6F8(handle, &offset, random_fraction() * 0.162f + 0.193f, random_u32() % 9U + 0x12,
+                          random_u32() % 156U + 100, random_fraction() * 4.0f + 4.0f, 3, random_u32() % 1U, 1.0f, 1.0f, 1, 1, 0,
                           0x10, 0xF, 0, arg6, group);
             i--;
         }
@@ -178,13 +178,13 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         s32 j;
         Vec3f velocity;
 
-        for (j = func_150ADA20() % 6U + 5; j != 0; j--) {
-            dist = (func_150ADA68() * 150.0f + 200.0f) * 0.1f;
+        for (j = random_u32() % 6U + 5; j != 0; j--) {
+            dist = (random_fraction() * 150.0f + 200.0f) * 0.1f;
             velocity.x = forward.x * dist;
             velocity.y = forward.y * dist;
             velocity.z = forward.z * dist;
-            func_151D9014(&origin.x, &velocity.x, 1, func_150ADA68() * 0.68200004f + -0.41200003f, func_150ADA20() % 11U + 5,
-                          func_150ADA20() % 156U + 100, func_150ADA68() * 60.0f + 80.0f, 0, 1.0f, 1.0f,
+            func_151D9014(&origin.x, &velocity.x, 1, random_fraction() * 0.68200004f + -0.41200003f, random_u32() % 11U + 5,
+                          random_u32() % 156U + 100, random_fraction() * 60.0f + 80.0f, 0, 1.0f, 1.0f,
                           1, 0, 1, 0, arg6, group);
         }
     }
@@ -195,7 +195,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         SpriteEffect *result;
         s32 bits;
 
-        k = func_150ADA20() % 7U + 3;
+        k = random_u32() % 7U + 3;
         value = 0.950865f;
         packet.texture = 0x6C;
         packet.modes = 0x5103;
@@ -227,15 +227,15 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
         for (; k > 0; k--) {
-            math_spherical_to_vector(func_150ADA20() & 0xFF, -(func_150ADA20() & 0x3F), func_150ADA68() * 7.0f + 2.0f, &packet.velocity);
-            packet.gravity = (func_150ADA68() * 117.0f + -197.0f) * 0.001f;
+            math_spherical_to_vector(random_u32() & 0xFF, -(random_u32() & 0x3F), random_fraction() * 7.0f + 2.0f, &packet.velocity);
+            packet.gravity = (random_fraction() * 117.0f + -197.0f) * 0.001f;
             packet.flags &= ~0xC0;
-            bits = ((func_150ADA20() & 1) ? 0x80 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0);
+            bits = ((random_u32() & 1) ? 0x80 : 0) | ((random_u32() & 1) ? 0x40 : 0);
             packet.flags |= bits;
-            packet.alpha = func_150ADA20() % 66U + 0xBE;
-            packet.timer = func_150ADA20() % 45U + 0x2C;
-            packet.halfWidth = packet.halfHeight = func_150ADA68() * 122.0f + 77.0f;
-            result = func_15130280(&packet, 1, NULL, 4, arg6, group);
+            packet.alpha = random_u32() % 66U + 0xBE;
+            packet.timer = random_u32() % 45U + 0x2C;
+            packet.halfWidth = packet.halfHeight = random_fraction() * 122.0f + 77.0f;
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg6, group);
             if (result != NULL) {
                 memcpy(result + 1, &value, 4U);
             }
@@ -283,9 +283,9 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.frameSpeed = 0;
     packet.fadeTime = 0x14;
     packet.fadeRate = 0xC;
-    first_flag = (func_150ADA20() & 1) ? 0x40 : 0;
+    first_flag = (random_u32() & 1) ? 0x40 : 0;
     has_lifetime = (lifetime == -1) ? 0 : 1;
-    second_flag = (func_150ADA20() & 1) ? 0x80 : 0;
+    second_flag = (random_u32() & 1) ? 0x80 : 0;
     packet.flags = second_flag | has_lifetime | 2 | 4 | first_flag | 0x8000 | 0x4000 | 0x200 | 0x800000;
     packet.unk_60 = 8;
     packet.unk_61 = 6;
@@ -324,7 +324,7 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     }
     packet.halfHeight = arg6;
     packet.halfWidth = arg6;
-    result = func_15130280(&packet, 1, arg8, 0x10, arg9, group);
+    result = sprite_effect_create_with_ground(&packet, 1, arg8, 0x10, arg9, group);
     if (result != 0) {
         memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->damping, &value, 4U);
         memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->landing, &extra, 8U);

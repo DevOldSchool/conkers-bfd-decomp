@@ -25,7 +25,7 @@ typedef struct {
 typedef struct { u8 pad00[0x14]; Vec3f position; } Game1DC150Actor;
 void func_1504715C(void *, void *);
 s32 func_15046C80(void *, u16, f32, void *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 // The definition in game_2062D0.c takes the fourth argument as `s32` and casts it to `void *`. The ROM passes an address
 // here and needs the pointer form: with `s32` and a cast the address is computed early and spilled (score 750).
@@ -102,11 +102,11 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     params.values[5] = 11.8f;
     params.scale = 0.5f;
     func_15153F18(angles, &params.position, &hit, 255, 1);
-    count = func_150ADA20() % 6U + 7;
+    count = random_u32() % 6U + 7;
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
         for (;;) {
-            math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
+            math_polar_to_xy((s16)(random_u32() & 0xFF), random_fraction() * 59.0f + 90.0f, &pos.x, &pos.z);
             pos.x += arg0->position.x;
             pos.z += arg0->position.z;
             top.x = pos.x;
@@ -119,10 +119,10 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
                 return;
             }
             pos.y += 10.0f;
-            if (func_150ADA20() & 1) {
-                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, group);
+            if (random_u32() & 1) {
+                func_151D9B8C(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, group);
             } else {
-                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, group);
+                func_151DAB58(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
             }
             count--;
             if (count == 0) {
@@ -144,5 +144,5 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
         return;
     }
     base.y += 10.0f;
-    func_15136698((func_150ADA68() * 30.0f + 90.0f) * 0.001f, (func_150ADA68() * 103.0f + 103.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, group);
+    func_15136698((random_fraction() * 30.0f + 90.0f) * 0.001f, (random_fraction() * 103.0f + 103.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, hit.vertices, &base, 0, 1, arg1, group);
 }

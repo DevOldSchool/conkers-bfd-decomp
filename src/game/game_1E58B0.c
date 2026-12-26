@@ -33,7 +33,7 @@ const Game1E58B0VertexColor D_800AA490[4] = {
 const Game1E58B0ChoiceTable D_800AA4B8 = { { 96, 97, 98, 99 } };
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void *func_151B8400(void *arg0) {
     u8 *actor = arg0;
@@ -74,7 +74,7 @@ void *func_151B8400(void *arg0) {
     params.fadeTime = 0x32;
     params.fadeRate = 5;
 
-    result = func_1513D2F0(&params, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
+    result = beam_effect_create_with_colors(&params, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
                            0, 0, 0, 4, ((ModelEffect *)actor)->unk_0C, ((ModelEffect *)actor)->link.group);
     if (result != 0) {
         memcpy(result + 1, &saved_actor, 4);
@@ -130,7 +130,7 @@ void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
                     s32, s32, s32, s32, s32, s32, s32, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, BloodTrailEffect *arg6) {
@@ -146,22 +146,22 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     position[0] = arg0;
     position[1] = arg1;
     position[2] = arg2;
-    random0 = func_150ADA20();
-    random1 = func_150ADA20();
-    randomScale0 = func_150ADA68();
+    random0 = random_u32();
+    random1 = random_u32();
+    randomScale0 = random_fraction();
     math_spherical_to_vector((s16)(random0 & 0xFF), (s16)((random1 % 65U) - 0x20),
                    randomScale0 * 945.0f * 0.01f, velocity);
-    velocityScale = ((func_150ADA68() * 157.0f) + 604.0f) * 0.001f;
+    velocityScale = ((random_fraction() * 157.0f) + 604.0f) * 0.001f;
     zero[0] = 0.0f;
     zero[1] = 0.0f;
     zero[2] = 0.0f;
     velocity[0] += -arg3 * gFrameTimeStepInverse * velocityScale;
     velocity[1] += -arg4 * gFrameTimeStepInverse * velocityScale;
     velocity[2] += -arg5 * gFrameTimeStepInverse * velocityScale;
-    randomScale0 = func_150ADA68();
-    randomScale1 = func_150ADA68();
-    random0 = func_150ADA20();
-    random1 = func_150ADA20();
+    randomScale0 = random_fraction();
+    randomScale1 = random_fraction();
+    random0 = random_u32();
+    random1 = random_u32();
     func_151A26EC(position, zero, velocity, 1.0f,
                    ((randomScale0 * 157.0f) + -151.0f) * 0.001f,
                    (randomScale1 * 55.0f) + 75.0f,
@@ -177,7 +177,7 @@ void *func_151B8908(ModelEffect *arg0) {
     Game1E58B0ChoiceTable choices;
 
     choices = D_800AA4B8;
-    descriptor.texture = choices.values[func_150ADA20() & 3];
+    descriptor.texture = choices.values[random_u32() & 3];
     descriptor.modes = 0x1303;
     descriptor.geometrySet = 0x200005;
     descriptor.geometryClear = 0;
@@ -193,7 +193,7 @@ void *func_151B8908(ModelEffect *arg0) {
     descriptor.blue2 = 0xFF;
     descriptor.alpha = 0xFF;
     descriptor.intensity = 0xFF;
-    descriptor.halfWidth = descriptor.halfHeight = (func_150ADA68() * 500.0f) + 900.0f;
+    descriptor.halfWidth = descriptor.halfHeight = (random_fraction() * 500.0f) + 900.0f;
     descriptor.position = arg0->position;
     descriptor.offset = gVectorZero;
     descriptor.velocity = gVectorZero;
@@ -202,7 +202,7 @@ void *func_151B8908(ModelEffect *arg0) {
     descriptor.unk_22 = 1;
     descriptor.gravity = 0.0f;
     descriptor.unk_24 = 1.0f;
-    flags = ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
+    flags = ((random_u32() & 1) ? 0x40 : 0) | ((random_u32() & 1) ? 0x80 : 0);
     descriptor.flags = flags | 0x8000 | 0x4000 | 0x40000 | 0x800000;
     descriptor.unk_60 = 6;
     descriptor.unk_61 = 5;
@@ -212,6 +212,6 @@ void *func_151B8908(ModelEffect *arg0) {
     descriptor.callbackSet = 0;
     descriptor.visibility = 0;
     descriptor.viewMask = 0xFF;
-    return func_15130280(&descriptor, 1, 0, 0,
+    return sprite_effect_create_with_ground(&descriptor, 1, 0, 0,
                           arg0->unk_0C, arg0->link.group);
 }

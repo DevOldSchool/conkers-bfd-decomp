@@ -34,7 +34,7 @@ typedef struct GameAEB40Blend {
 } GameAEB40Blend;
 
 void bzero(void *, s32);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_1508114C(Actor *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
 s32 func_15081C20(void *arg0, void *arg1, Actor *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
 
@@ -119,7 +119,7 @@ void func_15081690(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
             map[actor->parentIndexPlusOne - 1] = i + 1;
         }
     }
-    if (arg9 == 0 && func_150AC9C0(arg1, arg2, arg3, arg4, arg5, arg6, &sp124, arg7->surface, &sp120, &sp11C, &sp118, &dist, &sp8C, &arg7->field_60, 0.0f) != 0 && dist < arg8) {
+    if (arg9 == 0 && collision_cast_ray(arg1, arg2, arg3, arg4, arg5, arg6, &sp124, arg7->surface, &sp120, &sp11C, &sp118, &dist, &sp8C, &arg7->field_60, 0.0f) != 0 && dist < arg8) {
         arg7->dist = dist;
         arg7->type = 1;
         arg7->hit.x = sp120;
@@ -239,7 +239,7 @@ s32 func_15081C20(void *arg0, void *arg1, Actor *arg2,
 void func_1507DF10(void *, s32);
 
 void func_15081E0C(Actor *arg0, u16 arg1, u8 arg2) {
-    if (D_800BE616 == 0) {
+    if (gMultiplayer == 0) {
         if (arg0->health != 0) {
             arg0->health = 7;
         }
@@ -258,7 +258,7 @@ void func_150B5C38(void *, u8, s32, void *);
 void func_150B6754(u8, s32);
 void func_1507DE4C(void *);
 void func_15060A9C(s32, void *);
-void func_15060A30(s32, void *);
+void actor_play_sound(s32, void *);
 void func_15138C80(void *, u8, s32);
 void func_15137610(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
@@ -361,7 +361,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
             func_150B6754(0xFF, 1);
         }
     } else if (arg1->type == 3) {
-        if (D_800BE616 == 0 && (actor->id == 0x9F || actor->id == 0xA0) && arg1->dist > 1000.0f) {
+        if (gMultiplayer == 0 && (actor->id == 0x9F || actor->id == 0xA0) && arg1->dist > 1000.0f) {
             far = 1;
         }
         if (arg1->field_58 == 10 && (actor->extension == NULL || ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
@@ -371,16 +371,16 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
                     ((GameAEB40NestedState *)actor->extension)->field_1AD = 1;
                 }
                 if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
-                    func_15060A9C((func_150ADA20() & 7) + 0x2E3, actor);
+                    func_15060A9C((random_u32() & 7) + 0x2E3, actor);
                 }
                 func_15138C80(actor, 0xFF, 1);
                 sound = 0x20;
                 if ((actor->id == 0x9F || actor->id == 0xA0) && actor->unk2EC != 0) {
                     sound = 0x3D;
                 }
-                func_15060A30(0xAA, actor);
+                actor_play_sound(0xAA, actor);
             } else {
-                func_15060A30(0x107, actor);
+                actor_play_sound(0x107, actor);
             }
             if (arg2 != 0xB && arg2 != 0xC && actor->health != 0) {
                 actor->health = 1;
@@ -433,8 +433,8 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     }
     return 2;
 }
-s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
-s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
+s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
+s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
 
 s32 func_150825C0(s32 arg0, s32 arg1) {
     f32 radius;
@@ -446,20 +446,20 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     f32 dx;
     f32 dz;
 
-    if (D_800D210C[arg0] != 0) {
+    if (gSpawnStates[arg0] != 0) {
         return 0;
     }
-    if (D_800D20FC[arg0].inactive == 1) {
+    if (gSpawnRecords[arg0].inactive == 1) {
         return 0;
     }
-    if (D_800D20FC[arg0].x == 0x7FFF) {
+    if (gSpawnRecords[arg0].x == 0x7FFF) {
         return 0;
     }
     if (D_800D2110[arg0]) {
-        D_800D2110[arg0] = (D_800BE9A0 >= D_800D2110[arg0]) ? 0 : D_800D2110[arg0] - D_800BE9A0;
+        D_800D2110[arg0] = (gFrameSteps >= D_800D2110[arg0]) ? 0 : D_800D2110[arg0] - gFrameSteps;
         return 0;
     }
-    flags = D_800D20FC[arg0].spawnFlags;
+    flags = gSpawnRecords[arg0].spawnFlags;
     if (arg0 >= 5) {
         mode = flags & 6;
         if (mode != 0) {
@@ -471,16 +471,16 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
                 radius = 7562500.0f;
             }
             blocked = 1;
-            for (i = 0; i < D_8008FD8C; i++) {
+            for (i = 0; i < gPlayerCountWithBots; i++) {
                 if (gActors[i].interaction_state == 0) {
                     continue;
                 }
                 if (gActors[i].playerIndex == 0xFF) {
                     continue;
                 }
-                if ((1 << gActors[i].playerIndex) & D_800D2138.playerMask) {
-                    dx = gActors[i].x_position - D_800D20FC[arg0].x;
-                    dz = gActors[i].z_position - D_800D20FC[arg0].z;
+                if ((1 << gActors[i].playerIndex) & gPlayerState.playerMask) {
+                    dx = gActors[i].x_position - gSpawnRecords[arg0].x;
+                    dz = gActors[i].z_position - gSpawnRecords[arg0].z;
                     // RULE-EXCEPTION: in-place update, the reference squares dx and dz in their own registers (0x150827C8 mul.s $f0,$f0,$f0); dx * dx + dz * dz scores 30
                     dx *= dx;
                     dz *= dz;
@@ -498,8 +498,8 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     if (flags & 8) {
         allowed = 1;
         for (i = 0; i <= gViewLastIndex; i++) {
-            if (func_150A6360(&D_800BE628[i], D_800D9C10 + i * 0x40, D_800D20FC[arg0].x,
-                              D_800D20FC[arg0].y + 150, D_800D20FC[arg0].z, 150.0f, 150.0f,
+            if (view_test_box(&gViews[i], D_800D9C10 + i * 0x40, gSpawnRecords[arg0].x,
+                              gSpawnRecords[arg0].y + 150, gSpawnRecords[arg0].z, 150.0f, 150.0f,
                               20000.0f) != 0) {
                 allowed = 0;
             }
@@ -508,7 +508,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
             return 0;
         }
     }
-    return func_15082A44(&D_800D20FC[arg0], arg0, 0, 0, 0);
+    return actor_spawn(&gSpawnRecords[arg0], arg0, 0, 0, 0);
 }
 s32 func_150825C0(s32, s32);
 
@@ -522,7 +522,7 @@ void func_1508295C(s32 level, s32 arg1, s32 arg2) {
         end = D_800D2101;
     } else {
         start = D_800D2101;
-        end = D_800D2100;
+        end = gSpawnRecordCount;
     }
     current = start;
     if (start < end) {
@@ -558,16 +558,16 @@ void func_150829D8(Actor *arg0) {
         }
     }
 }
-void func_1505F188(Actor *);
+void actor_reset(Actor *);
 void actor_load_representation_resources(u8 *, s32, s32);
 void *memory_alloc(s32, s32, s32, s32);
-void func_1506160C(Actor *, u8, u8, u8, u8);
+void actor_fade(Actor *, u8, u8, u8, u8);
 s32 func_151E5F64(s32);
 void actor_apply_character_defaults(Actor *, s32, SpawnRecord *);
 void actor_assign_model(s32, s32, s32);
 s32 func_150838EC(Actor *, s32, s32, f32);
 s32 func_1503DA9C(Actor *, s32, s32, s32);
-s32 func_15083568(s32, s32, f32, s32);
+s32 actor_add_attachment_set(s32, s32, f32, s32);
 s32 player_get_stat(s16, s16);
 struct GameAEB40CommandState;
 void func_15083384(struct GameAEB40CommandState *, s32);
@@ -575,9 +575,9 @@ void func_150832AC(Actor *);
 s32 func_15084CB0(s32);
 s32 func_1514D15C(Actor *);
 void func_15084C30(Actor *);
-u8 *func_1505ED34(void);
+u8 *actor_find_free(void);
 
-s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 model;
     s32 index;
     Actor *actor;
@@ -588,18 +588,18 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
     s32 kind;
     s32 found;
 
-    if (D_800D210C[arg1] & ~0x80) {
+    if (gSpawnStates[arg1] & ~0x80) {
         return 0;
     }
     model = spawnRecord->kind;
     if (arg4 != 0) {
         actor = &gActors[arg4 - 1];
-        func_1505F188(actor);
-    } else if ((arg1 != -1) && (arg1 < D_8008FD8C)) {
+        actor_reset(actor);
+    } else if ((arg1 != -1) && (arg1 < gPlayerCountWithBots)) {
         actor = &gActors[arg1];
-        func_1505F188(actor);
+        actor_reset(actor);
     } else {
-        actor = (Actor *)func_1505ED34();
+        actor = (Actor *)actor_find_free();
     }
     index = actor - gActors;
     if (index == 0x19) {
@@ -607,12 +607,12 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
     }
     if (arg1 != -1) {
         if (spawnRecord->spawnFlags & 0x21) {
-            D_800D210C[arg1] = index + 1;
+            gSpawnStates[arg1] = index + 1;
         } else {
-            D_800D210C[arg1] = index + 0x81;
+            gSpawnStates[arg1] = index + 0x81;
         }
         actor->spawnIndex = arg1;
-        if (arg1 < D_8008FD8C) {
+        if (arg1 < gPlayerCountWithBots) {
             actor->playerIndex = arg1;
         } else {
             actor->playerIndex = 0xFF;
@@ -620,7 +620,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
     }
     actor->spawnRecord = spawnRecord;
     actor_load_representation_resources((u8 *)spawnRecord, actor->spawnIndex, arg3);
-    if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
+    if ((index < gPlayerCountWithBots) || (model == 0x98) || (model == 0x28)) {
         actor->extension = (ActorExtension *)memory_alloc(0x1C0, 1, 0, 0);
         bzero(actor->extension, 0x1C0);
         ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
@@ -646,10 +646,10 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
     actor->old_z_position = actor->z_position;
     // RULE-EXCEPTION: redundant condition; the reference tests the flags three times (andi 0x6 at 0x15082D48, andi 0x4 at 0x15082D50, andi 0x2 at 0x15082D58), cf. game_215960.c
     if ((spawnRecord->spawnFlags & 6) || (spawnRecord->spawnFlags & 4) || (spawnRecord->spawnFlags & 2)) {
-        func_1506160C(actor, 4, 0, 0, 0);
+        actor_fade(actor, 4, 0, 0, 0);
     }
     actor->scriptKey = spawnRecord->scriptKey;
-    if ((arg1 < D_8008FD8C) && (D_8008FE44[arg1] == -2)) {
+    if ((arg1 < gPlayerCountWithBots) && (D_8008FE44[arg1] == -2)) {
         actor->extension->computerControlled = 1;
         actor->scriptKey = 1;
     }
@@ -712,7 +712,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
         func_1503DA9C(actor, actor->id, 0, 0);
     }
     if (spawnRecord->attachmentSet) {
-        func_15083568((s32)actor, spawnRecord->attachmentSet, 1.0f, 0);
+        actor_add_attachment_set((s32)actor, spawnRecord->attachmentSet, 1.0f, 0);
     }
     if (actor->playerIndex != 0xFF) {
         actor->health = player_get_stat(actor->playerIndex, 4);
@@ -726,7 +726,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
         actor->ambientLight = 0;
     }
     actor->soundTableIndex = func_15084CB0(model);
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         variant = func_151E5F64(actor->playerIndex);
         if (variant >= 4) {
             variant = 3;
@@ -801,7 +801,7 @@ typedef struct GameAEB40CommandState {
     u8 pad98[0x284];
     u8 *nested;
 } GameAEB40CommandState;
-s32 func_15083568(s32, s32, f32, s32);
+s32 actor_add_attachment_set(s32, s32, f32, s32);
 
 void func_15083384(GameAEB40CommandState *arg0, s32 arg1) {
     s32 command = -1;
@@ -872,7 +872,7 @@ void func_15083384(GameAEB40CommandState *arg0, s32 arg1) {
         break;
     }
     if (command != -1) {
-        func_15083568((s32)arg0, command, 0.0f, 0);
+        actor_add_attachment_set((s32)arg0, command, 0.0f, 0);
     }
 }
 typedef struct {
@@ -881,11 +881,11 @@ typedef struct {
     u8 pad5[3];
 } GameAEB40EntryList;
 
-extern GameAEB40EntryList D_80086CC4[];
-s32 func_15083AC8(s32, s32, s32, s32, s32, s32, s32, s32, f32);
-s32 func_15030AF4(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8 *, s32, s32, s32);
+extern GameAEB40EntryList gAttachmentSets[];
+s32 actor_spawn_child(s32, s32, s32, s32, s32, s32, s32, s32, f32);
+s32 attachment_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8 *, s32, s32, s32);
 
-s32 func_15083568(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
+s32 actor_add_attachment_set(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
     u8 *entry;
     s32 index;
     s32 result;
@@ -893,11 +893,11 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
 
     arg1 -= 1;
     result = 0;
-    entries = D_80086CC4[arg1].entries;
-    for (index = 0; index < D_80086CC4[arg1].count; index++) {
+    entries = gAttachmentSets[arg1].entries;
+    for (index = 0; index < gAttachmentSets[arg1].count; index++) {
         entry = entries + index * 0x10;
         if (entry[3] == 0) {
-            result = func_15083AC8(arg0, entry[1], entry[0], 0,
+            result = actor_spawn_child(arg0, entry[1], entry[0], 0,
                                     entry[2], entry[4], entry[5], entry[6], animationSpeed);
         } else {
             s32 special;
@@ -907,7 +907,7 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
             } else {
                 special = -1;
             }
-            result = func_15030AF4(arg0, entry[0], entry[1], entry[7],
+            result = attachment_create(arg0, entry[0], entry[1], entry[7],
                                    entry[4], entry[5], lifetime, arg1 + 1,
                                    entry[2], entry + 8, special,
                                    entry[0xE], entry[0xF]);
@@ -918,9 +918,9 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
 
 void func_150302F0(void *, s32);
 Actor *func_1505F0AC(s32);
-void func_15060F28(Actor *, s32);
+void actor_remove(Actor *, s32);
 
-void func_150836CC(Actor *arg0, s32 arg1) {
+void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
     s32 var_s1;
     Actor *temp_v0;
     GameAEB40EntryList *temp_s2;
@@ -928,7 +928,7 @@ void func_150836CC(Actor *arg0, s32 arg1) {
 
     func_150302F0(arg0, arg1);
     arg1 -= 1;
-    temp_s2 = &D_80086CC4[arg1];
+    temp_s2 = &gAttachmentSets[arg1];
     first = (s32)temp_s2->entries;
     var_s1 = 0;
     if ((s32)temp_s2->count > 0) {
@@ -938,7 +938,7 @@ void func_150836CC(Actor *arg0, s32 arg1) {
                 temp_v0 = func_1505F0AC(((GameAEB40Entry *)arg1)->unk_00);
                 if ((temp_v0 != NULL) &&
                     (temp_v0->parentIndexPlusOne == (((s32)(arg0 - gActors)) + 1))) {
-                    func_15060F28(temp_v0, 0);
+                    actor_remove(temp_v0, 0);
                 }
             }
             var_s1 += 1;
@@ -985,15 +985,15 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
 }
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_1505E650(Actor *, u16, f32, f32, f32, f32, s32);
+void actor_play_animation(Actor *, u16, f32, f32, f32, f32, s32);
 
-/* arg1 is a word that func_1505E650's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): func_15083AC8 passes it
- * unnarrowed (0x15083D60 lw $a1,0x54($sp)). arg3 is the f32 scale func_1505E650 takes. */
+/* arg1 is a word that actor_play_animation's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): actor_spawn_child passes it
+ * unnarrowed (0x15083D60 lw $a1,0x54($sp)). arg3 is the f32 scale actor_play_animation takes. */
 s32 func_150838EC(Actor *arg0, s32 arg1, s32 arg2, f32 animationSpeed) {
     u8 index;
 
     index = arg0->id;
-    if (D_800D1588[index] == 0) {
+    if (gModelAnimationRoutes[index] == 0) {
         return 0;
     }
     if (D_800C5A90[index] == 0) {
@@ -1004,7 +1004,7 @@ s32 func_150838EC(Actor *arg0, s32 arg1, s32 arg2, f32 animationSpeed) {
         return 1;
     }
     bzero(arg0->animation, 0x40);
-    func_1505E650(arg0, arg1, animationSpeed, 0.0f, 0.0f, 0.0f, arg2);
+    actor_play_animation(arg0, arg1, animationSpeed, 0.0f, 0.0f, 0.0f, arg2);
     return 0;
 }
 
@@ -1055,11 +1055,11 @@ void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *s
 }
 s32 func_1503D660(s32, s32);
 s32 model_load_bank11_defaults(s32, s32);
-u8 *func_1505ED34(void);
+u8 *actor_find_free(void);
 void func_150615DC(void *);
 void actor_assign_model(s32, s32, s32);
 
-s32 func_15083AC8(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
+s32 actor_spawn_child(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 animationSpeed) {
     Actor *parent;
     Actor *actor;
@@ -1070,7 +1070,7 @@ s32 func_15083AC8(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     parent = (Actor *)arg0;
     model_load_bank11_defaults(modelIndex, 0);
     func_1503D660(modelIndex, 0);
-    actor = (Actor *)func_1505ED34();
+    actor = (Actor *)actor_find_free();
     actor->unique_id = 0xFF - (actor - gActors);
     actor->unkAB = arg3;
     actor->interaction_state = arg4;
@@ -1120,7 +1120,7 @@ s32 func_15083AC8(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
         actor->lightCounts[0] = 1;
     }
     actor->ambientLight = func_1515D440();
-    if (D_800C35EA[0] == 1) {
+    if (gCutsceneState[0] == 1) {
         restore = 1;
     } else {
         restore = 0;
@@ -1144,14 +1144,14 @@ s32 func_15083DA0(void) {
 
     var_v1 = 1;
     var_v0 = 0;
-    if ((s32) D_800D2100 > 0) {
+    if ((s32) gSpawnRecordCount > 0) {
         do {
-            if (var_v1 == D_800D20FC[var_v0].id) {
+            if (var_v1 == gSpawnRecords[var_v0].id) {
                 var_v1 += 1;
                 var_v0 = 0;
             }
             var_v0 += 1;
-        } while (var_v0 < (s32) D_800D2100);
+        } while (var_v0 < (s32) gSpawnRecordCount);
     }
     if (var_v1 >= 0x100) {
         var_v1 = 0xFF;
@@ -1164,9 +1164,9 @@ s32 spawn_find_index_by_id(u8 arg0) {
     if (arg0 == 0) {
         return -1;
     }
-    for (i = 0; i < D_800D2100; i++) {
-        if (D_800D20FC[i].id == arg0) {
-            return (i + D_800D20FC) - D_800D20FC;
+    for (i = 0; i < gSpawnRecordCount; i++) {
+        if (gSpawnRecords[i].id == arg0) {
+            return (i + gSpawnRecords) - gSpawnRecords;
         }
     }
     return -1;
@@ -1437,7 +1437,7 @@ void func_15084558(Actor *arg0) {
                             if (entries[k] == list[i]) {
                                 freeShared = 0;
                             }
-                            if (D_800D1588[entries[k]] == D_800D1588[list[i]] && D_800D1588[entries[k]] != NULL) {
+                            if (gModelAnimationRoutes[entries[k]] == gModelAnimationRoutes[list[i]] && gModelAnimationRoutes[entries[k]] != NULL) {
                                 freeRoute = 0;
                             }
                             if (gModelDescriptors[entries[k]] == gModelDescriptors[list[i]] && gModelDescriptors[entries[k]] != NULL) {
@@ -1448,12 +1448,12 @@ void func_15084558(Actor *arg0) {
                 }
             }
             if (freeRoute) {
-                if (D_800D1588[list[i]] != NULL) {
-                    route = D_800D1588[list[i]];
+                if (gModelAnimationRoutes[list[i]] != NULL) {
+                    route = gModelAnimationRoutes[list[i]];
                     memory_set_tag((s32)((GameA28B0RouteHeader *)route - 1), 3);
                     for (k = 0; k < 187; k++) {
-                        if (route == D_800D1588[k]) {
-                            D_800D1588[k] = NULL;
+                        if (route == gModelAnimationRoutes[k]) {
+                            gModelAnimationRoutes[k] = NULL;
                         }
                     }
                 }
@@ -1468,9 +1468,9 @@ void func_15084558(Actor *arg0) {
             }
             if (freeShared) {
                 if (gModelVertices[list[i]] != NULL) {
-                    if (D_800C5C08[model] != NULL) {
-                        memory_free((s32)D_800C5C08[model]);
-                        D_800C5C08[model] = NULL;
+                    if (gModelVertexBatches[model] != NULL) {
+                        memory_free((s32)gModelVertexBatches[model]);
+                        gModelVertexBatches[model] = NULL;
                         memory_free((s32)D_800C6070[model]);
                         D_800C6070[model] = NULL;
                     }
@@ -1534,7 +1534,7 @@ void func_15084A18(void) {
         if (D_800D2040[i] == 0xFF || D_800D2040[i] == 0) {
             continue;
         }
-        if (D_800D2040[i] == 1 && gModelVertices[i] != NULL && D_800C5C08[i] == 0) {
+        if (D_800D2040[i] == 1 && gModelVertices[i] != NULL && gModelVertexBatches[i] == 0) {
             for (n = 0; n < 0x19; n++) {
                 actor = &gActors[n];
                 if (actor->interaction_state != 0) {
@@ -1573,7 +1573,7 @@ void func_15084C30(Actor *arg0) {
 
     if (arg0->id == 0x94) {
         local.ptr = arg0->animation;
-        value = (f32)(func_150ADA20() % (u32)(s32)local.ptr->duration);
+        value = (f32)(random_u32() % (u32)(s32)local.ptr->duration);
         local.ptr->animationTime = value;
     }
 }
@@ -1617,7 +1617,7 @@ u8 *D_80086CAC[] = {
     NULL, (u8 *)D_8009CDD0, (u8 *)D_8009CDE0, (u8 *)D_8009CDD8, (u8 *)D_8009CDE8, (u8 *)D_8009CDEC,
 };
 /* Command entry lists (16-byte entries) and their counts. */
-GameAEB40EntryList D_80086CC4[] = {
+GameAEB40EntryList gAttachmentSets[] = {
     { (u8 *)D_8009CDF0, 1 }, { (u8 *)D_8009CE20, 1 }, { (u8 *)D_8009CE30, 1 },
     { (u8 *)D_8009CE40, 1 }, { (u8 *)D_8009CE50, 1 }, { (u8 *)D_8009CE60, 1 },
     { (u8 *)D_8009CE70, 1 }, { (u8 *)D_8009CE80, 1 }, { (u8 *)D_8009CE90, 1 },

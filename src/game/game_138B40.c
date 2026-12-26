@@ -18,19 +18,19 @@ typedef struct {
     u32 words[0x10];
 } Game138B40Work;
 
-void func_150A7A48(void *, void *, void *);
+void matrix_multiply(void *, void *, void *);
 void guMtxL2F(void *, s32);
-void func_1501B22C(s32);
+void view_update_planes(s32);
 
-void func_1510B690(void) {
+void view_update_projections(void) {
     s16 i;
     Game138B40Work sp4C;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        guMtxL2F(&sp4C, (s32)&D_800BE628[i].matrices[gFrameBufferIndex]);
-        guMtxL2F(D_800D9C10 + i * 64, (s32)(D_800DC2A0[gFrameBufferIndex] + (i << 6)));
-        func_150A7A48(D_800D9C10 + i * 64, &sp4C, D_800D9D10[i]);
-        func_1501B22C(i);
+        guMtxL2F(&sp4C, (s32)&gViews[i].matrices[gFrameBufferIndex]);
+        guMtxL2F(D_800D9C10 + i * 64, (s32)(gViewMatrices[gFrameBufferIndex] + (i << 6)));
+        matrix_multiply(D_800D9C10 + i * 64, &sp4C, gViewProjectionMatrices[i]);
+        view_update_planes(i);
     }
 }
 
@@ -43,21 +43,21 @@ Game138B40Command *func_1510B7B4(Game138B40Command *arg0, s32 arg1) {
     { Game138B40Command *command = arg0++; command->word0 = 0xE7000000; command->word1 = 0; }
     { Game138B40Command *command = arg0++; command->word0 = 0xF9000000; command->word1 = 1; }
     { Game138B40Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (s32)&gMatrixIdentity; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDB0E0000; command->word1 = D_800BE628[arg1].normalization; }
+    { Game138B40Command *command = arg0++; command->word0 = 0xDB0E0000; command->word1 = gViews[arg1].normalization; }
     { Game138B40Command *command = arg0++; command->word0 = 0xDB040004; command->word1 = 3; }
     { Game138B40Command *command = arg0++; command->word0 = 0xDB04000C; command->word1 = 3; }
     { Game138B40Command *command = arg0++; command->word0 = 0xDB040014; command->word1 = 0xFFFD; }
     { Game138B40Command *command = arg0++; command->word0 = 0xDB04001C; command->word1 = 0xFFFD; }
     { Game138B40Command *command = arg0++; command->word0 = 0xD9EFFFFF; command->word1 = 0; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380007; command->word1 = (s32)&D_800BE628[arg1].matrices[gFrameBufferIndex]; }
-    { Game138B40Command *command = arg0++; command->word0 = 0xDA380005; command->word1 = (s32)(D_800DC2A0[gFrameBufferIndex] + (arg1 << 6)); }
+    { Game138B40Command *command = arg0++; command->word0 = 0xDA380007; command->word1 = (s32)&gViews[arg1].matrices[gFrameBufferIndex]; }
+    { Game138B40Command *command = arg0++; command->word0 = 0xDA380005; command->word1 = (s32)(gViewMatrices[gFrameBufferIndex] + (arg1 << 6)); }
     { Game138B40Command *command = arg0++; command->word0 = 0xEF082C3F; command->word1 = 0x552230; }
     return arg0;
 }
 
 void func_1510B958(s32 arg0) {
-    D_800D35E0 = D_800BE628[arg0].base_x + (((D_800BE628[arg0].value_x / D_800BE628[arg0].scale_x) - 1.0f) * -1.0f);
-    D_800D35E4 = D_800BE628[arg0].base_y + (((D_800BE628[arg0].value_y / D_800BE628[arg0].scale_y) - 1.0f) * -1.0f);
+    gViewScaleX = gViews[arg0].base_x + (((gViews[arg0].value_x / gViews[arg0].scale_x) - 1.0f) * -1.0f);
+    gViewScaleY = gViews[arg0].base_y + (((gViews[arg0].value_y / gViews[arg0].scale_y) - 1.0f) * -1.0f);
 }
 
 void func_1510CB10(s32);
@@ -68,7 +68,7 @@ Gfx *level_wmp_heist_draw(Gfx *);
 Gfx *level_w2_harbour_draw(Gfx *);
 Gfx *level_w1_poo_boss_draw(Gfx *);
 Gfx *level_wmp_volcano_race_draw(Gfx *);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
@@ -76,14 +76,14 @@ Gfx *func_1512E5F0(Gfx *, Camera *);
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Gfx *func_151742EC(Gfx *, s32);
 
-Gfx *func_1510B9D0(Gfx *gdl, s16 viewport) {
+Gfx *level_draw(Gfx *gdl, s16 viewport) {
     Camera *player;
     s32 skip;
 
     player = &gCameras[viewport];
     D_800BEBA0 = 1;
     skip = 0;
-    if (D_800C35EA[0] == 1 && D_800C3662 != 0) {
+    if (gCutsceneState[0] == 1 && D_800C3662 != 0) {
         skip = 1;
     }
     if (D_800D18A0 & (1 << viewport)) {
@@ -115,7 +115,7 @@ Gfx *func_1510B9D0(Gfx *gdl, s16 viewport) {
             break;
         }
     }
-    func_1510F800(0);
+    collision_select_layer(0);
     if (D_800DCD7C == 0) {
         gDma2p(gdl++, G_MOVEMEM, &D_800D9BD0[viewport][gFrameBufferIndex], 48, G_MV_LIGHT, G_MVO_L2);
     }

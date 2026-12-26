@@ -27,7 +27,7 @@ const u8 D_800A03A8[4] = { 1, 2, 3, 4 };
 void func_150C4AD8(struct TimedEffect *);
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct {
     Actor *owner;
@@ -72,16 +72,16 @@ void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
         parentData = (GameF15D0State *)(result + 1);
         memcpy(parentData, &state, 0x1C);
         choices = D_800A0340;
-        extra.phaseX = func_150ADA20() & 0xFF;
-        extra.phaseY = func_150ADA20() & 0xFF;
+        extra.phaseX = random_u32() & 0xFF;
+        extra.phaseY = random_u32() & 0xFF;
         packet.halfHeight = 700.0f;
         packet.halfWidth = 700.0f;
         extra.size = 700.0f;
-        extra.rateX = (func_150ADA20() % 6U) + 5;
-        extra.rateY = (func_150ADA20() % 6U) + 5;
-        extra.field08 = ((func_150ADA68() * 0.25f) + 0.2f) * extra.size;
-        extra.field0C = ((func_150ADA68() * 0.25f) + 0.2f) * extra.size;
-        packet.texture = *(choices.values + (func_150ADA20() & 3));
+        extra.rateX = (random_u32() % 6U) + 5;
+        extra.rateY = (random_u32() % 6U) + 5;
+        extra.field08 = ((random_fraction() * 0.25f) + 0.2f) * extra.size;
+        extra.field0C = ((random_fraction() * 0.25f) + 0.2f) * extra.size;
+        packet.texture = *(choices.values + (random_u32() & 3));
         packet.modes = 0x2203;
         packet.geometrySet = 0x200005;
         packet.geometryClear = 0;
@@ -102,8 +102,8 @@ void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
         packet.unk_22 = 1;
         packet.gravity = 0.0f;
         packet.unk_24 = 1.0f;
-        packet.flags = ((func_150ADA20() & 1) ? 0x40 : 0) |
-            ((func_150ADA20() & 1) ? 0x80 : 0) | 0x4000 | 0x8000;
+        packet.flags = ((random_u32() & 1) ? 0x40 : 0) |
+            ((random_u32() & 1) ? 0x80 : 0) | 0x4000 | 0x8000;
         packet.timer = 0x12C;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
@@ -117,14 +117,14 @@ void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
         packet.viewMask = 0xFF;
         packet.minSize = 0;
         packet.maxSize = 10000.0f;
-        parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, group);
+        parentData->child = sprite_effect_create_with_ground(&packet, 1U, NULL, 0x10, arg2, group);
         if (parentData->child != NULL) {
             memcpy(parentData->child + 1, &extra, 0x10U);
         }
     }
 }
-s32 func_150A29C8(u32, u32);
-void func_15143134(const f32 *, f32 *, s32);
+s32 zone_test_actor_by_index(u32, u32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_1514654C(void *, void *, s32, void **, void **, s32);
 s32 func_10010154(s32, void *, s32, s32, s32);
@@ -204,34 +204,34 @@ void func_150C44A4(TimedEffect *arg0) {
         offset.x = D_800A0350[index].x * scale;
         offset.y = D_800A0350[index].y * scale;
         offset.z = D_800A0350[index].z * scale;
-        func_15143134(&offset.x, &pos.x, (s32)&owner->jointMatrices[D_800A0374[index]]);
+        matrix_transform_offset(&offset.x, &pos.x, (s32)&owner->jointMatrices[D_800A0374[index]]);
     }
     if (state->child != NULL) {
         state->child->drawCallback = -1;
         state->child->position = pos;
     }
     enabled = 1;
-    if (gLevel == LEVEL_W1_BRONTO_CAVERN && func_150A29C8(owner - gActors, 0x4065) == 0) {
+    if (gLevel == LEVEL_W1_BRONTO_CAVERN && zone_test_actor_by_index(owner - gActors, 0x4065) == 0) {
         enabled = 0;
     }
     if (enabled) {
-        state->field08 += (0.12900001f + func_150ADA68() * 0.117000006f) * gFrameTimeStep;
+        state->field08 += (0.12900001f + random_fraction() * 0.117000006f) * gFrameTimeStep;
         while (state->field08 > 1.0f) {
             func_151C36D8(&pos, arg0->unk_0C, arg0->link.group);
             state->field08 -= 1.0f;
         }
     }
-    state->field10 += (0.13000001f + func_150ADA68() * 0.2f) * gFrameTimeStep;
+    state->field10 += (0.13000001f + random_fraction() * 0.2f) * gFrameTimeStep;
     if (state->field10 > 1.0f) {
         if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
             wind = &gVectorZero;
         }
         do {
-            math_spherical_to_vector(func_150ADA20() & 0xFF, (func_150ADA20() % 25U) - 0x40, func_150ADA68() * 2.5970001f + 4.8700004f, &vel);
+            math_spherical_to_vector(random_u32() & 0xFF, (random_u32() % 25U) - 0x40, random_fraction() * 2.5970001f + 4.8700004f, &vel);
             vel.x -= wind->x * 0.6f;
             vel.z -= wind->z * 0.6f;
-            func_151D9014(&pos.x, &vel.x, 0xC, func_150ADA68() * 0.25800002f + (-0.60800004f), (func_150ADA20() % 41U) + 0x3C, (func_150ADA20() % 56U) + 0xC8,
-                          func_150ADA68() * 160.0f + 121.0f, func_150ADA68() < 0.70000005f, 1.0f, 1.0f, 0, surface, 1, 1, arg0->unk_0C, arg0->link.group);
+            func_151D9014(&pos.x, &vel.x, 0xC, random_fraction() * 0.25800002f + (-0.60800004f), (random_u32() % 41U) + 0x3C, (random_u32() % 56U) + 0xC8,
+                          random_fraction() * 160.0f + 121.0f, random_fraction() < 0.70000005f, 1.0f, 1.0f, 0, surface, 1, 1, arg0->unk_0C, arg0->link.group);
             state->field10 -= 1.0f;
         } while (state->field10 > 1.0f);
     }

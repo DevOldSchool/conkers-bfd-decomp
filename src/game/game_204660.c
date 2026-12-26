@@ -186,7 +186,7 @@ void func_151D7538(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         func_15149514((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->actorKey, (s32) arg0);
     }
 }
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 func_151D75C4(void *arg0) {
     Game204660FollowOwner *packet;
@@ -213,7 +213,7 @@ s32 func_151D75C4(void *arg0) {
         link->flags &= ~1;
         return 1;
     }
-    func_15143134((f32 *)D_800AB280[packet->point], &link->position.x,
+    matrix_transform_offset((f32 *)D_800AB280[packet->point], &link->position.x,
                   (s32)&object->jointMatrices[D_800AB2D4[packet->point]]);
     link->flags |= 1;
     if (packet->check != -1) {
@@ -270,7 +270,7 @@ void func_151D77C8(TimedEffect *arg0) {
         *temp_v0 = 0;
     }
 }
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct Game204660Link {
     void *owner;
@@ -299,7 +299,7 @@ void func_151D7830(TimedEffect *owner) {
     locals.spawn.callbackSet = 0x12;
     locals.spawn.updateCallback3 = 4;
     locals.spawn.unk_18 = 0;
-    result = func_15147A80(&locals.spawn, (void *)0x20, 0x1C, 0xD,
+    result = trail_effect_create(&locals.spawn, (void *)0x20, 0x1C, 0xD,
                            0x10, 0x10, 0, 0, 0,
                            owner->unk_0C,
                            owner->link.group);
@@ -556,8 +556,8 @@ typedef struct Game204660TrailVertex {
     u8 r, g, b, a;
 } Game204660TrailVertex;
 
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
@@ -584,15 +584,15 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
     }
     points = trail->points;
     state = trail->state;
-    func_151D5D60(((TrailEffect *)trail)->buffers, arg2, (trail->capacity * 2 + 10) * sizeof(Game204660TrailVertex), (void **)&vtx, NULL);
+    double_buffer_get(((TrailEffect *)trail)->buffers, arg2, (trail->capacity * 2 + 10) * sizeof(Game204660TrailVertex), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
     flag = 1;
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 0x3E);
+    gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 0x3E);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
     gdl = render_set_combine_mode(gdl, 0x4C, &flag);
-    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+    gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[1][0] | gRenderModes[1][1], &flag);
     if (trail->flags & 2) {
         index = trail->end - 1;
         if (index < 0) {
@@ -617,8 +617,8 @@ Gfx *func_151D80C4(Game204660Trail *trail, Gfx *gdl, s16 arg2) {
         previousS = points[cursor].value18;
     }
     next = points[index].position;
-    xOffset = D_800DD1E8[arg2] * 5.5f;
-    zOffset = D_800DD1D8[arg2] * 5.5f;
+    xOffset = gViewYawCos[arg2] * 5.5f;
+    zOffset = gViewYawSin[arg2] * 5.5f;
     alpha = points[index].active;
     s = points[index].value18;
     if (trail->flags & 8) {

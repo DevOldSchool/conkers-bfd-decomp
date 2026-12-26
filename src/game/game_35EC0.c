@@ -9,7 +9,7 @@
 void *actor_find_by_id(u8);
 
 void func_15008A10(void) {
-    D_80088720 = actor_find_by_id(1);
+    gConkerActor = actor_find_by_id(1);
     D_80088724.x = 0.0f;
     D_80088724.y = 0.0f;
     D_80088724.z = 0.0f;
@@ -23,12 +23,12 @@ void func_15008A60(void) {
     D_800DDE40 = 0;
     for (i = 0; i < 4; i++) {
         D_800DDDAC[i] = 0;
-        D_800DDE28[i] = 0;
-        D_800DDDB0[i] = 0;
+        gFadeDurations[i] = 0;
+        gFadeTicks[i] = 0;
         D_800DDE1C[i] = 0;
         D_800DDE20[i] = 0;
-        D_800DDDC8[i] = 0.0f;
-        D_800DDDD8[i] = 0.0f;
+        gWipeLevels[i] = 0.0f;
+        gWipeSpeeds[i] = 0.0f;
         D_800DDE3C[i] = 0;
     }
     D_800DDE18 = 0;

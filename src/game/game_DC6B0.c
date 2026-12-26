@@ -21,12 +21,12 @@ void func_150AF200(s32 arg0, s32 arg1) {
 
     if (D_800CC3D4 == 0) {
         delta = (PlacedObject *)placed_object_find_by_id((u8)arg0) - gPlacedObjects;
-        if (D_800DBF94[delta] & 1) {
+        if (gPlacedObjectContactMasks[delta] & 1) {
             func_1505D024(gActors, 0x3F, 0x6E00, -1);
             return;
         }
         delta = (PlacedObject *)placed_object_find_by_id((u8)arg1) - gPlacedObjects;
-        if (D_800DBF94[delta] & 1) {
+        if (gPlacedObjectContactMasks[delta] & 1) {
             func_1505D024(gActors, 0x3F, 0xEE00, -1);
         }
     }
@@ -43,7 +43,7 @@ typedef struct GameAF328Extension {
     u8 field0, field1, field2, field3;
     f32 x, y, scale;
 } GameAF328Extension;
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
 void func_150AF328(TimedEffect *arg0) {
@@ -51,7 +51,7 @@ void func_150AF328(TimedEffect *arg0) {
     SpriteEffectParams packet;
 
     state = (GameAF328State *)(arg0 + 1);
-    state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * gFrameTimeStep;
+    state->counter += (1352.0f + random_fraction() * 1698.0f) * 0.0001f * gFrameTimeStep;
     if (state->counter > 1.0f) {
         GameAF328Extension extension;
         extension.scale = 0.97047f;
@@ -91,17 +91,17 @@ void func_150AF328(TimedEffect *arg0) {
         packet.velocity.z = 0.0f;
         do {
             SpriteEffect *result;
-            extension.field2 = func_150ADA20() % 5U + 4;
-            extension.field3 = func_150ADA20() % 5U + 4;
-            extension.x = func_150ADA68() * 11.0f;
-            extension.y = func_150ADA68() * 11.0f;
-            packet.gravity = func_150ADA68() * 0.172f + 0.098000005f;
+            extension.field2 = random_u32() % 5U + 4;
+            extension.field3 = random_u32() % 5U + 4;
+            extension.x = random_fraction() * 11.0f;
+            extension.y = random_fraction() * 11.0f;
+            packet.gravity = random_fraction() * 0.172f + 0.098000005f;
             packet.flags &= ~0xC0;
-            packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
-            packet.alpha = func_150ADA20() % 101U + 0x64;
-            packet.timer = func_150ADA20() % 51U + 0x50;
-            packet.halfWidth = packet.halfHeight = func_150ADA68() * 71.0f + 80.0f;
-            result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
+            packet.alpha = random_u32() % 101U + 0x64;
+            packet.timer = random_u32() % 51U + 0x50;
+            packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }
@@ -184,17 +184,17 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
     timers = &arg0->timers;
     timers->puff -= gFrameTicks;
     if (timers->puff < 0) {
-        puff.motion.x = func_150ADA68() * 280.0f + -140.0f;
-        puff.motion.y = func_150ADA68() * 50.0f;
-        puff.motion.speed = 2.0f * (func_150ADA68() * 3.1415927f);
-        puff.motion.angle = func_150ADA68() * 0.268f;
+        puff.motion.x = random_fraction() * 280.0f + -140.0f;
+        puff.motion.y = random_fraction() * 50.0f;
+        puff.motion.speed = 2.0f * (random_fraction() * 3.1415927f);
+        puff.motion.angle = random_fraction() * 0.268f;
         puff.packet.x = 0.0f;
         puff.packet.y = 0.0f;
-        func_150ADA68();
+        random_fraction();
         puff.packet.texture = 0xFF;
         puff.packet.halfWidth = 1.0f;
         puff.packet.halfHeight = 115.0f;
-        puff.packet.timer = func_150ADA20() % 71U + 20;
+        puff.packet.timer = random_u32() % 71U + 20;
         if (arg0->maxLifetime < puff.packet.timer) {
             puff.packet.timer = arg0->maxLifetime;
         }
@@ -205,7 +205,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.env[0] = 0xFF;
         puff.packet.env[1] = 0xFF;
         puff.packet.env[2] = 0xFF;
-        puff.packet.env[3] = func_150ADA20() % 71U + 40;
+        puff.packet.env[3] = random_u32() % 71U + 40;
         puff.packet.prim[0] = 0xFF;
         puff.packet.prim[1] = 0xFF;
         puff.packet.prim[2] = 0xFF;
@@ -221,30 +221,30 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.primMode = 0;
         puff.packet.envMode = 0xA;
         puff.packet.view = 0;
-        result = func_1515548C(&puff.packet, 6, 0, 0, 0x10, arg0->group, arg0->owner);
+        result = screen_effect_create(&puff.packet, 6, 0, 0, 0x10, arg0->group, arg0->owner);
         if (result != NULL) {
             memcpy(result + 1, &puff.motion, sizeof(puff.motion));
         }
-        timers->puff = func_150ADA20() % 41U + 45;
+        timers->puff = random_u32() % 41U + 45;
     }
     timers->spark -= gFrameTicks;
     if (timers->spark < 0) {
-        spark.x = func_150ADA68() * 280.0f + -140.0f;
-        spark.y = func_150ADA68() * 200.0f + -100.0f;
-        spark.halfWidth = spark.halfHeight = 2.0f * func_150ADA68() + 1.0f;
+        spark.x = random_fraction() * 280.0f + -140.0f;
+        spark.y = random_fraction() * 200.0f + -100.0f;
+        spark.halfWidth = spark.halfHeight = 2.0f * random_fraction() + 1.0f;
         spark.texture = func_151D8E6C();
-        spark.timer = func_150ADA20() % 7U + 5;
+        spark.timer = random_u32() % 7U + 5;
         if (arg0->maxLifetime < spark.timer) {
             spark.timer = arg0->maxLifetime;
         }
-        spark.flags = 1 | (func_150ADA20() ? 2 : 0) | (func_150ADA20() ? 4 : 0) | 0x20;
+        spark.flags = 1 | (random_u32() ? 2 : 0) | (random_u32() ? 4 : 0) | 0x20;
         spark.fadeTime = 1;
         spark.fadeRate = 0xFF;
         spark.eventCallback = 0;
         spark.env[0] = 0xFF;
         spark.env[1] = 0xFF;
         spark.env[2] = 0xFF;
-        spark.env[3] = func_150ADA20() % 121U + 80;
+        spark.env[3] = random_u32() % 121U + 80;
         spark.prim[0] = 0xFF;
         spark.prim[1] = 0xFF;
         spark.prim[2] = 0xFF;
@@ -260,12 +260,12 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.primMode = 0;
         spark.envMode = 7;
         spark.view = 0;
-        func_1515548C(&spark, 0, 0, 0, 0, arg0->group, arg0->owner);
-        timers->spark = func_150ADA20() % 11U + 3;
+        screen_effect_create(&spark, 0, 0, 0, 0, arg0->group, arg0->owner);
+        timers->spark = random_u32() % 11U + 3;
     }
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_150AFBF4(ScreenEffect *arg0) {
@@ -274,7 +274,7 @@ s32 func_150AFBF4(ScreenEffect *arg0) {
     temp_v1 = (f32 *)(arg0 + 1);
     temp_v1[2] = (temp_v1[3] * gFrameTimeStep) + temp_v1[2];
     temp_v1[2] = math_wrap_two_pi(temp_v1[2]);
-    arg0->x = (f32) (temp_v1[0] + (temp_v1[1] * func_15047D60(temp_v1[2])));
+    arg0->x = (f32) (temp_v1[0] + (temp_v1[1] * sinf(temp_v1[2])));
     return 1;
 }
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
@@ -287,17 +287,17 @@ void func_150AFDB0(void) {
     EffectLink *node;
 
     node = D_800DCE94;
-    D_800DD190++;
+    gEffectWalkDepth++;
     while (node != 0) {
-        D_800DD198[D_800DD190] = node->next;
+        gEffectWalkNext[gEffectWalkDepth] = node->next;
         if (gDebugActorIndex == ((Game19A8B0Emitter *)node)->data[0x1B]) {
             effect_destroy(node);
         }
-        node = D_800DD198[D_800DD190];
+        node = gEffectWalkNext[gEffectWalkDepth];
     }
-    D_800DD190--;
+    gEffectWalkDepth--;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, s16, u16, s8, s16, s16, s32, u8, u8, s32, u8, u8, f32, f32, f32, f32, f32, f32);
 void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u16, u8);
 
@@ -313,7 +313,7 @@ void func_150AFE64(s32 owner) {
     void *matrix[1];
     f32 (*matrices)[4][4];
 
-    matrices = D_800D154C->jointMatrices;
+    matrices = gActorCurrent->jointMatrices;
     if (matrices != NULL) {
         if (owner == 0) {
             index = 3;
@@ -324,16 +324,16 @@ void func_150AFE64(s32 owner) {
         near_x = 0.0f;
         near_y = 0.0f;
         near_z = -20.0f;
-        func_150A7960(matrix[0], 0.0f, 0.0f, -20.0f, &near_x, &near_y, &near_z);
+        matrix_transform_point(matrix[0], 0.0f, 0.0f, -20.0f, &near_x, &near_y, &near_z);
         far_x = 0.0f;
         far_y = 0.0f;
         far_z = -150.0f;
-        func_150A7960(matrix[0], 0.0f, 0.0f, -150.0f, &far_x, &far_y, &far_z);
+        matrix_transform_point(matrix[0], 0.0f, 0.0f, -150.0f, &far_x, &far_y, &far_z);
         func_150E1AB0(0, near_x, near_y, near_z, far_x, far_y, far_z,
                      40.0f, 0.0f, 2.0f, 120.0f, 60, 35,
                      0, 0, 0, 0, 0, 0, 0, 0, 0,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-        owner = (s32)D_800D154C;
+        owner = (s32)gActorCurrent;
         func_150E2DB4(owner, ((Actor *)owner)->unique_id,
                      (s16)index, -1, 0.0f, 0.0f, -39.0f,
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);

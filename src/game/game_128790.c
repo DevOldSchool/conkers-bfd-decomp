@@ -13,7 +13,7 @@ s32 func_150FB2E0(ScreenEffect *arg0) {
     return 1;
 }
 
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
 
@@ -43,7 +43,7 @@ void func_150FB324(Actor *owner, s32 arg1, s32 group) {
         outputs[1] = &result88.x;
         outputs[2] = &result7C.x;
         matrix = (s32)&owner->jointMatrices[14];
-        func_15145EA4(inputs, outputs, matrix, 3);
+        matrix_transform_offsets(inputs, outputs, matrix, 3);
         delta->x -= result88.x;
         delta->y -= result88.y;
         delta->z -= result88.z;

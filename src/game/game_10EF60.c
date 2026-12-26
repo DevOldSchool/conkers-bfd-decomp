@@ -133,11 +133,11 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15048F58(void *, void *, void *);
 void func_15049148(void *, f32, void *);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-f32 func_150AD780(f32);
-f32 func_150AD78C(f32);
-f32 func_150AD900(f32 *, f32 *);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+f32 math_cos(f32);
+f32 math_sin(f32);
+f32 vector_dot(f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32);
@@ -188,8 +188,8 @@ void func_150E1D14(void *arg0) {
                 range = effect->owner->playerIndex;
                 if (range != 0xFF) {
                     matrix = effect->owner->jointMatrices[effect->fieldE2];
-                    func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
-                    func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
+                    matrix_transform_point(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
+                    matrix_transform_point(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                     effect->fieldE3 = 3;
                 }
             }
@@ -201,9 +201,9 @@ void func_150E1D14(void *arg0) {
             effect->fieldD6 = effect->fieldD2;
             if (effect->owner != NULL && effect->owner->jointMatrices != NULL && effect->owner->unique_id == effect->fieldDA) {
                 matrix = effect->owner->jointMatrices[effect->fieldE2];
-                func_150A7960(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
+                matrix_transform_point(matrix, effect->fieldE4, effect->fieldE8, effect->fieldEC, &effect->x, &effect->y, &effect->z);
                 range = effect->owner->playerIndex;
-                func_150A7960(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
+                matrix_transform_point(matrix, effect->fieldF0, effect->fieldF4, effect->fieldF8, &effect->target_x, &effect->target_y, &effect->target_z);
                 hitAlpha = 0.0f;
                 if (effect->fieldFD-- == 0) {
                     effect->fieldFD = 2;
@@ -223,11 +223,11 @@ void func_150E1D14(void *arg0) {
                         effect->target_x = D_800D9960[range].x;
                         effect->target_y = D_800D9960[range].y;
                         effect->target_z = D_800D9960[range].z;
-                        if (D_800BE616 == 0 && guRandom() % 100 < D_800D9960[range].chance) {
+                        if (gMultiplayer == 0 && guRandom() % 100 < D_800D9960[range].chance) {
                             delta[0] = effect->target_x - effect->x;
                             delta[1] = effect->target_y - effect->y;
                             delta[2] = effect->target_z - effect->z;
-                            func_15049148(D_800D9960[range].normal, 2.0f * func_150AD900(D_800D9960[range].normal, delta), spray);
+                            func_15049148(D_800D9960[range].normal, 2.0f * vector_dot(D_800D9960[range].normal, delta), spray);
                             func_15048F58(delta, spray, spray);
                             spray[0] += effect->target_x;
                             spray[1] += effect->target_y;
@@ -257,7 +257,7 @@ void func_150E1D14(void *arg0) {
                         // multiplier here and again in the step below; the ROM frame (0x128) has no room for another local; without it 666 (frame 0x130).
                         length = sqrtf(hitX * hitX + hitY * hitY + hitZ * hitZ);
                         scale = 75.0f * speed / length;
-                        if (func_150AC9C0(effect->x, effect->y, effect->z, hitX * scale, hitY * scale, hitZ * scale, &hit, NULL,
+                        if (collision_cast_ray(effect->x, effect->y, effect->z, hitX * scale, hitY * scale, hitZ * scale, &hit, NULL,
                                           &hitX, &hitY, &hitZ, NULL, NULL, NULL, 0.0f) != 0) {
                             effect->target_x = hitX;
                             effect->target_y = hitY;
@@ -298,13 +298,13 @@ void func_150E1D14(void *arg0) {
         x = -1.0f;
         y = 0.0f;
         z = 0.0f;
-        s = func_150AD78C(effect->pitch);
-        c = func_150AD780(effect->pitch);
+        s = math_sin(effect->pitch);
+        c = math_cos(effect->pitch);
         dirZ = z;
         dirY = c * y - s * x;
         dirX = s * y + c * x;
-        s = func_150AD78C(effect->yaw);
-        c = func_150AD780(effect->yaw);
+        s = math_sin(effect->yaw);
+        c = math_cos(effect->yaw);
         x = c * dirZ + s * dirX;
         y = dirY;
         z = -s * dirZ + c * dirX;
@@ -362,7 +362,7 @@ typedef struct Game10EF60Owner {
     void *output;
 } Game10EF60Owner;
 
-s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
+s32 texture_source_load(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
@@ -437,9 +437,9 @@ Gfx *func_150E28DC(Gfx *gdl, Game10EF60Effect *arg1, s16 arg2) {
                 arg1->quads[gFrameBufferIndex][i].pos[j] = corners[i][j];
             }
         }
-        gdl = (Gfx *)func_15094F70((s32)gdl, D_8008CA4C[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)texture_source_load((s32)gdl, D_8008CA4C[arg1->material], 0, &owner, 0, 0, 0, 2, 3);
         flag = 0;
-        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
+        gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x504A50, &flag);
         gSPVertex(gdl++, arg1->quads[gFrameBufferIndex], 4, 0);
         gSP1Triangle(gdl++, 0, 1, 3, 0);
         gSP1Triangle(gdl++, 0, 3, 2, 0);

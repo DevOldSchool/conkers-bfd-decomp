@@ -10,7 +10,7 @@
 
 void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game1199D0Point {
     f32 x;
@@ -32,13 +32,13 @@ void func_150EC520(TimedEffect *arg0) {
 
     if (func_151464B8(((Game1199D0Spawner *)(arg0 + 1))->owner) == 0) {
         state = (Game1199D0Spawner *)(arg0 + 1);
-        state->accumulator += (9.04e-08f + func_150ADA68() * 9.87e-08f) * state->rate * gFrameTimeStep;
+        state->accumulator += (9.04e-08f + random_fraction() * 9.87e-08f) * state->rate * gFrameTimeStep;
         if (state->accumulator > 1.0f) {
             point.w = 0.0f;
             do {
                 TimedEffect *spawned;
                 func_151432BC(state->shape, &point.x, &point.z, &upper, &point.y);
-                spawned = timer_callback_object_create(func_150ADA20() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
+                spawned = timer_callback_object_create(random_u32() % 131U + 0x50, -1, 0x5A, -1, 1, 0, 0x10, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
                     memcpy(spawned + 1, &point, 0x10);
                 }
@@ -61,7 +61,7 @@ void func_150EC6B0(TimedEffect *arg0) {
     SpriteEffectParams packet;
 
     state = (GameEC6B0State *)(arg0 + 1);
-    state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * gFrameTimeStep;
+    state->counter += (1352.0f + random_fraction() * 1698.0f) * 0.0001f * gFrameTimeStep;
     if (state->counter > 1.0f) {
         GameEC6B0Extension extension;
         extension.z = 0.97047f;
@@ -101,17 +101,17 @@ void func_150EC6B0(TimedEffect *arg0) {
         packet.velocity.z = 0.0f;
         do {
             SpriteEffect *result;
-            extension.field2 = func_150ADA20() % 5U + 4;
-            extension.field3 = func_150ADA20() % 5U + 4;
-            extension.x = func_150ADA68() * 11.0f;
-            extension.y = func_150ADA68() * 11.0f;
-            packet.gravity = func_150ADA68() * 0.172f + 0.098000005f;
+            extension.field2 = random_u32() % 5U + 4;
+            extension.field3 = random_u32() % 5U + 4;
+            extension.x = random_fraction() * 11.0f;
+            extension.y = random_fraction() * 11.0f;
+            packet.gravity = random_fraction() * 0.172f + 0.098000005f;
             packet.flags &= ~0xC0;
-            packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
-            packet.alpha = func_150ADA20() % 101U + 0x64;
-            packet.timer = func_150ADA20() % 51U + 0x50;
-            packet.halfWidth = packet.halfHeight = func_150ADA68() * 80.0f + 92.0f;
-            result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
+            packet.alpha = random_u32() % 101U + 0x64;
+            packet.timer = random_u32() % 51U + 0x50;
+            packet.halfWidth = packet.halfHeight = random_fraction() * 80.0f + 92.0f;
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }
@@ -201,8 +201,8 @@ typedef struct Game1199D0Camera {
 
 /* Call context: math_spring_to_target: unique active project prototype */
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-s32 func_1509BE40(s32, s32, s32, ...);
-s32 func_1509BFB0(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
+s32 event_script_command(s32, s32, s32, ...);
 /* This unit's complete .data section, 0x80088AD0-0x80088AF4 plus end-of-object
  * padding to 0x80088B00.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
@@ -222,22 +222,22 @@ void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
     s32 width;
     s32 height;
 
-    if (func_1509BE40(1, 0x403B, 6, 0x2000) != 0) {
+    if (event_script_query(1, 0x403B, 6, 0x2000) != 0) {
         s32 mode;
 
-        func_1509BFB0(0, 0x4031, 1);
-        func_1509BFB0(0, 0x4032, 1);
-        func_1509BFB0(0, 0x4033, 1);
+        event_script_command(0, 0x4031, 1);
+        event_script_command(0, 0x4032, 1);
+        event_script_command(0, 0x4033, 1);
         arg0->flags = (s32) (arg0->flags | 0x80021200);
-        if (func_1509BE40(1, 0x4038, 6, 0x2000) != 0) {
+        if (event_script_query(1, 0x4038, 6, 0x2000) != 0) {
             D_80088ADC = 128.0f;
             D_80088AE0 = 255.0f;
             D_80088AE4 = 255.0f;
-        } else if (func_1509BE40(1, 0x4039, 6, 0x2000) != 0) {
+        } else if (event_script_query(1, 0x4039, 6, 0x2000) != 0) {
             D_80088ADC = 255.0f;
             D_80088AE0 = 128.0f;
             D_80088AE4 = 255.0f;
-        } else if (func_1509BE40(1, 0x403A, 6, 0x2000) != 0) {
+        } else if (event_script_query(1, 0x403A, 6, 0x2000) != 0) {
             D_80088ADC = 255.0f;
             D_80088AE0 = 255.0f;
             D_80088AE4 = 128.0f;
@@ -246,8 +246,8 @@ void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
             D_80088AE0 = 255.0f;
             D_80088AE4 = 255.0f;
         }
-        mode = func_1509BE40(0, 0x2007, 0xB7) | 0x2000;
-        if (func_1509BE40(1, 0x4010, 6, 0x2000) == 0) {
+        mode = event_script_query(0, 0x2007, 0xB7) | 0x2000;
+        if (event_script_query(1, 0x4010, 6, 0x2000) == 0) {
             arg0->field134 = 0;
             arg0->field190 = 0.0f;
             return;
@@ -256,9 +256,9 @@ void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
             return;
         }
         arg0->field134 = 1;
-        value = func_1509BE40(1, mode, 0x9C, 0x2000);
-        func_1509BFB0(1, 0x9000, 0x17, value);
-        width = func_1509BE40(1, mode, 0x9A, 0x2000);
+        value = event_script_query(1, mode, 0x9C, 0x2000);
+        event_script_command(1, 0x9000, 0x17, value);
+        width = event_script_query(1, mode, 0x9A, 0x2000);
         height = width >> 1;
         if (width < 900) {
             width = 900;
@@ -270,22 +270,22 @@ void level_w2_warboss_camera_update(Game1199D0Camera *arg0) {
         } else if (height > 231) {
             height = 231;
         }
-        func_1509BFB0(2, 0x9000, 8, width, height);
+        event_script_command(2, 0x9000, 8, width, height);
         arg0->field190 = 220.0f;
     } else {
         D_80088ADC = 255.0f;
         D_80088AE0 = 255.0f;
         D_80088AE4 = 255.0f;
-        func_1509BFB0(0, 0x4031, 0);
-        func_1509BFB0(0, 0x4032, 0);
-        func_1509BFB0(0, 0x4033, 0);
+        event_script_command(0, 0x4031, 0);
+        event_script_command(0, 0x4032, 0);
+        event_script_command(0, 0x4033, 0);
         arg0->flags &= 0x7FFDEDFF;
         arg0->flags |= 8;
     }
     math_spring_to_target(&D_80088AD0, D_80088ADC, &D_80088AE8, 4.0f, 6.0f, arg0->delta);
     math_spring_to_target(&D_80088AD4, D_80088AE0, &D_80088AEC, 4.0f, 6.0f, arg0->delta);
     math_spring_to_target(&D_80088AD8, D_80088AE4, &D_80088AF0, 4.0f, 6.0f, arg0->delta);
-    func_1509BFB0(1, 0x30F3, 0x12, (u32) D_80088AD0 & 0xFF);
-    func_1509BFB0(1, 0x30F4, 0x12, (u32) D_80088AD4 & 0xFF);
-    func_1509BFB0(1, 0x30F5, 0x12, (u32) D_80088AD8 & 0xFF);
+    event_script_command(1, 0x30F3, 0x12, (u32) D_80088AD0 & 0xFF);
+    event_script_command(1, 0x30F4, 0x12, (u32) D_80088AD4 & 0xFF);
+    event_script_command(1, 0x30F5, 0x12, (u32) D_80088AD8 & 0xFF);
 }

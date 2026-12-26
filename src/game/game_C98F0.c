@@ -7,10 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_descriptor_callback_families.md
  */
 
-/* Call context: func_1501D348: unique active project prototype */
+/* Call context: cutscene_start: unique active project prototype */
 /* Call context: func_15022190: unique active declaration in the allowed source */
 /* Call context: func_150221E8: unique active declaration in the allowed source */
-void func_1501D348(s32, s32, s32, s32, s32);
+void cutscene_start(s32, s32, s32, s32, s32);
 void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 void func_1509C8FC(s32, s32);
@@ -18,39 +18,39 @@ void func_1509C8FC(s32, s32);
 s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
-        if (D_800C35EA[0] == 0) {
+        if (gCutsceneState[0] == 0) {
             s32 value;
 
             value = gLevel;
-            if (D_800D3840 == 6) {
+            if (gEventArgumentCount == 6) {
                 func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
-            } else if (D_800D3840 == 3) {
+            } else if (gEventArgumentCount == 3) {
                 if ((arg2[2] & 0xF000) == 0x2000) {
                     func_1509C8FC(arg2[2], 0);
                 } else {
                     value = arg2[2];
                 }
             }
-            func_1501D348(value, arg0, 0, 0, 0);
+            cutscene_start(value, arg0, 0, 0, 0);
             return 1;
         }
         return 0;
     case 4:
-        if (D_800C35EA[0] == 0) {
+        if (gCutsceneState[0] == 0) {
             s32 saved;
 
-            if (D_800D3840 == 6) {
+            if (gEventArgumentCount == 6) {
                 func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             }
             saved = gLevel;
             gLevel = LEVEL_GENERIC_CUTSCENES;
-            func_1501D348(gLevel, arg0, 0, 0, 0);
+            cutscene_start(gLevel, arg0, 0, 0, 0);
             gLevel = saved;
             return 1;
         }
         return 0;
     case 3:
-        if (D_800C35EA[0] == 0) {
+        if (gCutsceneState[0] == 0) {
             s32 value;
             s32 flags;
             s32 extra;
@@ -59,12 +59,12 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
             flags = arg2[2];
             extra = arg2[3];
             value = gLevel;
-            if (D_800D3840 == 8) {
+            if (gEventArgumentCount == 8) {
                 func_15022190(arg2[4], arg2[5], arg2[6], arg2[7] * (1.0f / 65536.0f));
-            } else if (D_800D3840 == 5) {
+            } else if (gEventArgumentCount == 5) {
                 value = arg2[4];
             }
-            func_1501D348(value, arg0, 0, flags, extra);
+            cutscene_start(value, arg0, 0, flags, extra);
             return 1;
         }
         return 0;
@@ -76,9 +76,9 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
         D_800C35C2 = arg0 + 1;
         D_800C35C3 = value;
         D_800C3C99 = 1;
-        if (D_800D3840 == 6) {
+        if (gEventArgumentCount == 6) {
             func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
-        } else if (D_800D3840 == 3) {
+        } else if (gEventArgumentCount == 3) {
             s32 id;
 
             id = arg2[2];
@@ -93,12 +93,12 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     case 5:
         D_800C35C2 = arg0 + 1;
         D_800C35C3 = LEVEL_GENERIC_CUTSCENES;
-        if (D_800D3840 == 6) {
+        if (gEventArgumentCount == 6) {
             func_150221E8(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
         }
         break;
     case 6:
-        D_800C3C9C = 1;
+        gCutsceneUnskippable = 1;
         break;
     }
     // RULE-EXCEPTION: fall-off, cases 2/5/6/default reach 0x1509C7B4 with $v0 unset; a final return 0 adds move $v0,$zero and scores 1435
@@ -107,10 +107,10 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
 s32 func_1509C7C8(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
-        if (D_800C35C4 != 0) {
+        if (gPendingCutscene != 0) {
             return 0;
         }
-        if (D_800C35EA[0] == 0) {
+        if (gCutsceneState[0] == 0) {
             return 1;
         }
         if (arg0 == D_800C3C98) {
@@ -118,21 +118,21 @@ s32 func_1509C7C8(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 1;
     case 2:
-        if ((D_800C35EA[0] == 1) && (arg0 == D_800C3C98)) {
+        if ((gCutsceneState[0] == 1) && (arg0 == D_800C3C98)) {
             return 1;
         }
         return 0;
     case 3:
-        if ((D_800C35EA[0] == 1) && (arg0 == D_800C35E8[0])) {
+        if ((gCutsceneState[0] == 1) && (arg0 == gCutsceneIndex[0])) {
             return 1;
         }
         return 0;
     case 4:
-        return D_800C35EA[0] != 1;
+        return gCutsceneState[0] != 1;
     case 5:
         return D_800C3672;
     case 6:
-        if ((D_800C35EA[0] == 1) && (arg0 == D_800C35E8[0])) {
+        if ((gCutsceneState[0] == 1) && (arg0 == gCutsceneIndex[0])) {
             return 1;
         }
         return 0;

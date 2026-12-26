@@ -32,7 +32,7 @@ void func_1511AF30(PlacedObject *arg0) {
         }
         arg0->unk_80.f = 0.0f;
     } else {
-        roll = func_150ADA20() % 1000U;
+        roll = random_u32() % 1000U;
         if ((s32)roll < 0x1F4) {
             arg0->unk_84.f = (s32)roll * 5.0f * scale * 0.002f * 0.01f;
         }
@@ -44,7 +44,7 @@ void func_1511AF30(PlacedObject *arg0) {
 
 s32 func_15022B08(s32, s32);
 void func_1511F990(void *, s32);
-void func_15114D24(void *, s32, s32, s16, s32, s32);
+void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 void sound_stop(u16);
 
 /* unk_7C and unk_80 hold the closed x and z, the first with bit 31 set; unk_84 is the speed. */
@@ -64,7 +64,7 @@ void func_1511B07C(PlacedObject *arg0) {
     moveX = 0;
     strict = 0;
     sound = 0;
-    if (D_800C35EA[0] == 1) {
+    if (gCutsceneState[0] == 1) {
         if (func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
             return;
         }
@@ -151,7 +151,7 @@ void func_1511B07C(PlacedObject *arg0) {
         }
     }
     if (sound != 0) {
-        func_15114D24(arg0, sound, 0x7D00, 100, 0x9C4, 1);
+        placed_object_play_sound(arg0, sound, 0x7D00, 100, 0x9C4, 1);
     }
     speed = arg0->unk_84.f;
     if (state == 0 || state == 3) {
@@ -174,7 +174,7 @@ void func_1511B07C(PlacedObject *arg0) {
         if (targetX == arg0->x) {
             speed = 0.0f;
             if (mode == 0) {
-                func_15114D24(arg0, 0x4E, 0x7D00, 100, 0x9C4, 1);
+                placed_object_play_sound(arg0, 0x4E, 0x7D00, 100, 0x9C4, 1);
             }
         }
     } else if (targetY != arg0->z) {
@@ -193,7 +193,7 @@ void func_1511B07C(PlacedObject *arg0) {
         if (arg0->sound != 0) {
             sound_stop(arg0->sound);
             arg0->sound = 0;
-            func_15114D24(arg0, 0x4C8, 0x7D00, 100, 0x9C4, 1);
+            placed_object_play_sound(arg0, 0x4C8, 0x7D00, 100, 0x9C4, 1);
         }
     }
     arg0->unk_84.f = speed;
@@ -287,8 +287,8 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
     }
 }
 
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 
 typedef struct Game1483E0RotateVertex {
     s16 x, y, z;
@@ -341,8 +341,8 @@ void func_1511B7D4(Game1483E0RotateMesh *mesh) {
             dx = neighbors[pairs[1]]->x - mesh->x;
             angle = -neighbors[pairs[1]]->angle * 0.017453292f;
             dy = neighbors[pairs[1]]->y - mesh->y;
-            sine = func_15047D60(angle);
-            cosine = func_15047C00(angle);
+            sine = sinf(angle);
+            cosine = cosf(angle);
             // RULE-EXCEPTION: reuse, x, y and z hold the vertex while it is moved to the pivot, rotated and moved back (0x1511B924 subu $v1,$v1,$s2; 0x1511B92C subu $v0,$v0,$s1; 0x1511B964 addu $a1,$a1,$t7; 0x1511B99C addu $v0,$v0,$s1 update in place); one expression per coordinate scores 845 (x), 835 (y), 1511 (z), 590 (rotated x), 695 (rotated y)
             x = mesh->source[pairs[0]].x;
             y = mesh->source[pairs[0]].y;
@@ -485,7 +485,7 @@ void func_1511BE5C(PlacedObject *arg0) {
 }
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15060A30(s32, void *);
+void actor_play_sound(s32, void *);
 void func_150DDED0(void *);
 
 #define SQ(x) ((x) * (x))
@@ -534,7 +534,7 @@ void func_1511BEBC(PlacedObject *arg0) {
         pos[1] = arg0->y + -729.0f;
         pos[2] = arg0->z;
         if (mode != 3 && mode != 1) {
-            for (i = 0; i < D_8008FD8C; i++) {
+            for (i = 0; i < gPlayerCountWithBots; i++) {
                 player = &gCameras[i];
                 if (player->actorExtension->unk6B >= 4) {
                     continue;
@@ -554,7 +554,7 @@ void func_1511BEBC(PlacedObject *arg0) {
             }
         }
         if (actor == NULL && (mode == 2 || mode == 1)) {
-            for (i = 0; i < D_8008FD8C; i++) {
+            for (i = 0; i < gPlayerCountWithBots; i++) {
                 if (gActors[i].extension->unk6B != 0) {
                     actor = &gActors[i];
                     break;
@@ -563,7 +563,7 @@ void func_1511BEBC(PlacedObject *arg0) {
         }
         if (actor != NULL || mode == 2) {
             if (actor != NULL && count == 0) {
-                func_15060A30(0x16B, actor);
+                actor_play_sound(0x16B, actor);
             }
             if (flag4 == 0) {
                 mode = 2;
@@ -663,7 +663,7 @@ void func_1511BEBC(PlacedObject *arg0) {
 void func_1511C540(void) {
 
 }
-f32 func_15047D60(f32);                             /* extern */
+f32 sinf(f32);                             /* extern */
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 void func_1511C548(PlacedObject *arg0) {
@@ -671,8 +671,8 @@ void func_1511C548(PlacedObject *arg0) {
         f32 cosY;
         f32 sinX;
 
-        sinX = func_15047D60(arg0->unk_80.f);
-        cosY = func_15047D60(arg0->unk_84.f) * 16.0f;
+        sinX = sinf(arg0->unk_80.f);
+        cosY = sinf(arg0->unk_84.f) * 16.0f;
         arg0->angleX = sinX * 16.0f;
         arg0->angleZ = cosY;
         arg0->unk_80.f = arg0->unk_80.f + 0.073f * gFrameTimeStep;
@@ -685,7 +685,7 @@ void func_1511C548(PlacedObject *arg0) {
         arg0->angleZ = 8.0f;
     }
 }
-void func_10010F30(s32, s32, s32, s32, s32);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_150B2740(s32, u8);
 void func_15170F4C(u8 *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -739,25 +739,25 @@ void func_1511C638(PlacedObject *arg0) {
                 switch (child->settings.w & 0xFF) {
                 case 1:
                     func_15170F4C((u8 *)child, 0xFF, 0);
-                    func_10010F30(0x2BE, 0x7FFF, 0x40, 0, 0);
+                    sound_play_with_pan(0x2BE, 0x7FFF, 0x40, 0, 0);
                     break;
                 case 0:
-                    first = func_150ADA20() % 3;
+                    first = random_u32() % 3;
                     sounds = D_800A2F84;
-                    second = ((func_150ADA20() & 1) + first + 1) % 3;
+                    second = ((random_u32() & 1) + first + 1) % 3;
                     first = sounds.id[first];
                     second = sounds.id[second];
-                    func_10010F30(0x2B7, 0x7FFF, 0x40, 0, 0);
-                    func_10010F30(first, 0x7FFF, 0xA, 0, 0);
-                    func_10010F30(second, 0x7FFF, 0x36, 0, 0);
-                    first = func_150ADA20() % 5;
-                    second = ((func_150ADA20() & 3) + first + 1) % 5;
+                    sound_play_with_pan(0x2B7, 0x7FFF, 0x40, 0, 0);
+                    sound_play_with_pan(first, 0x7FFF, 0xA, 0, 0);
+                    sound_play_with_pan(second, 0x7FFF, 0x36, 0, 0);
+                    first = random_u32() % 5;
+                    second = ((random_u32() & 3) + first + 1) % 5;
                     func_1000FA64((u16)(first + 0x2B1), arg0->x, arg0->y,
                                   arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0x200, 0);
                     func_1000FA64((u16)(second + 0x2B1), arg0->x, arg0->y,
                                   arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0, 0);
-                    first = func_150ADA20() % 5;
-                    second = ((func_150ADA20() & 3) + first + 1) % 5;
+                    first = random_u32() % 5;
+                    second = ((random_u32() & 3) + first + 1) % 5;
                     func_1000FA64((u16)(first + 0x2B1), arg0->x, arg0->y,
                                   arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x300, 0);
                     func_1000FA64((u16)(second + 0x2B1), arg0->x, arg0->y,
@@ -1211,7 +1211,7 @@ void func_1511D9E4(Game1483E0Mesh *arg0) {
 }
 /* Call context: memory_alloc: unique active project prototype */
 void * memory_alloc(s32, s32, s32, s32);
-f32 func_15047C00(f32);                             /* extern */
+f32 cosf(f32);                             /* extern */
 
 void func_1511DBC4(PlacedObject *arg0) {
     s32 mode;
@@ -1232,7 +1232,7 @@ void func_1511DBC4(PlacedObject *arg0) {
         arg0->angleZ = 0.0f;
     } else if (mode == 3) {
         arg0->angleZ = 90.0f;
-        arg0->angleZ += func_15047C00(state->unk0 * 0.017453292f) * 0.5f;
+        arg0->angleZ += cosf(state->unk0 * 0.017453292f) * 0.5f;
         state->unk0 += 3.0f * gFrameTicks;
     } else if (mode == 2) {
         if (arg0->angleZ == 0.0f) {
@@ -1282,7 +1282,7 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
         break;
     case 0x3A:
         if (type_3B) {
-            sound = (func_150ADA20() & 1) + 0x53E;
+            sound = (random_u32() & 1) + 0x53E;
         } else if (type_80) {
             sound = 0x567;
         } else {
@@ -1312,7 +1312,7 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
         break;
     case 0x50:
     case 0x55:
-        sound = (func_150ADA20() & 1) + 0xB;
+        sound = (random_u32() & 1) + 0xB;
         break;
     case 0x52:
     case 0x58:
@@ -1414,16 +1414,16 @@ void func_1511DF6C(PlacedObject *arg0) {
         /* fallthrough */
     default:
         arg0->angleY += gFrameTicks * 1.52f;
-        waveX = func_15047C00(state->angleX * 0.0000958738f);
+        waveX = cosf(state->angleX * 0.0000958738f);
         arg0->angleX = 8.0f * waveX;
-        waveZ = func_15047C00(state->angleZ * 0.0000958738f);
+        waveZ = cosf(state->angleZ * 0.0000958738f);
         arg0->yOffset = 12.0f * waveZ;
         state->angleX += gFrameTicks * 507.0f;
         state->angleZ += gFrameTicks * 419.0f;
         break;
     }
     if (state->mode < 3 && !blocked) {
-        for (i = 0; i < D_8008FD8C; i++) {
+        for (i = 0; i < gPlayerCountWithBots; i++) {
             player = &gActors[i];
             if (player->interaction_state == 0 || player->health <= 0 || player->playerIndex == 0xFF) {
                 continue;
@@ -1473,7 +1473,7 @@ void func_1511DF6C(PlacedObject *arg0) {
             state->mode++;
             state->amplitude = 0.0f;
         }
-        arg0->scaleZ = func_15047C00(state->phase * 0.0000958738f) * state->amplitude + state->scale;
+        arg0->scaleZ = cosf(state->phase * 0.0000958738f) * state->amplitude + state->scale;
         arg0->scaleX = arg0->scaleY = arg0->scaleZ;
         state->phase += gFrameTicks * 0x1613;
     } else if (state->mode != 2 && state->mode == 3) { // RULE-EXCEPTION: redundant test, the reference compares mode with 2 before 3 (0x1511E6FC li $at,2; 0x1511E700 beq $v0,$at); the alternative is an empty mode-2 branch (also 0); mode == 3 alone scores 405

@@ -6,10 +6,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-/* Call context: func_150A7790: unique active declaration in the allowed source */
-/* Call context: func_150A8050: unique active declaration in the allowed source */
-void func_150A7790(void *, s32);
-void func_150A8050(void *, f32, f32, f32);
+/* Call context: matrix_to_fixed: unique active declaration in the allowed source */
+/* Call context: matrix_rotate: unique active declaration in the allowed source */
+void matrix_to_fixed(void *, s32);
+void matrix_rotate(void *, f32, f32, f32);
 
 typedef struct {
     f32 m[4][4];
@@ -18,7 +18,7 @@ typedef struct {
 void func_15043D90(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     Game71240Work sp18;
 
-    func_150A8050(&sp18, arg1, arg2, arg3);
+    matrix_rotate(&sp18, arg1, arg2, arg3);
     sp18.m[3][0] = arg7;
     sp18.m[3][1] = arg8;
     sp18.m[3][2] = arg9;
@@ -31,19 +31,19 @@ void func_15043D90(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     sp18.m[2][0] *= arg6;
     sp18.m[2][1] *= arg6;
     sp18.m[2][2] *= arg6;
-    func_150A7790(&sp18, arg0);
+    matrix_to_fixed(&sp18, arg0);
 }
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7790(void *, s32);
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_to_fixed(void *, s32);
 
 void func_15043E68(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     Game71240Work sp18;
 
-    func_150A8050(&sp18, arg1, arg2, arg3);
+    matrix_rotate(&sp18, arg1, arg2, arg3);
     sp18.m[3][0] = arg4;
     sp18.m[3][1] = arg5;
     sp18.m[3][2] = arg6;
-    func_150A7790(&sp18, arg0);
+    matrix_to_fixed(&sp18, arg0);
 }
 void func_15043EC8(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     arg0->m[3][0] = arg4;

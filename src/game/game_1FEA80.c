@@ -297,8 +297,8 @@ typedef struct Game1FEA80RibbonState {
 } Game1FEA80RibbonState;
 
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
@@ -326,15 +326,15 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
     }
     state = ((TrailEffect *)arg0)->data;
     points = ((TrailEffect *)arg0)->points;
-    func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (((TrailEffect *)arg0)->capacity * 2 + 10) * sizeof(Game1FEA80RibbonVertex), (void **)&vtx, NULL);
+    double_buffer_get(((TrailEffect *)arg0)->buffers, arg2, (((TrailEffect *)arg0)->capacity * 2 + 10) * sizeof(Game1FEA80RibbonVertex), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
     flag = 1;
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[188], 0, 0, 0, 0, 0xBC, 0, 0, &flag, 3);
+    gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[188], 0, 0, 0, 0, 0xBC, 0, 0, &flag, 3);
     gdl = render_set_geometry_mode(gdl, 0x220005, 0x1D0600);
     gdl = render_set_combine_mode(gdl, 0x4C, &flag);
-    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+    gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[1][0] | gRenderModes[1][1], &flag);
     previous = ((TrailEffect *)arg0)->head - 1;
     if (previous < 0) {
         previous = ((TrailEffect *)arg0)->capacity - 1;

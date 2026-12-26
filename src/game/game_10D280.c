@@ -64,7 +64,7 @@ typedef struct Game10D280Effect {
     u8 pad10[0x18];
     Game10D280EffectState state;
 } Game10D280Effect;
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
 
@@ -90,38 +90,38 @@ void func_150DFEFC(Game10D280Effect *arg0) {
         position[2] = parent->position[2];
         light.flags = 3;
         light.updateCallback = -1;
-        light.timer = func_150ADA20() % 11U + 5;
+        light.timer = random_u32() % 11U + 5;
         light.callbackSet = 0;
-        light_effect_create(&light, position, func_150ADA20() % 121U + 50,
+        light_effect_create(&light, position, random_u32() % 121U + 50,
                        255, 255, 255, 255, 0, 0, arg0->flags, arg0->kind);
-        state->lightTimer = func_150ADA20() % 81U + 69;
+        state->lightTimer = random_u32() % 81U + 69;
     }
     state->particleTimer -= gFrameTicks;
     if (state->particleTimer < 0) {
         s8 count;
 
-        count = func_150ADA20() % 3U + 2;
+        count = random_u32() % 3U + 2;
         do {
             color[0] = 0xAE;
             color[1] = 0xD2;
             color[2] = 0xFF;
-            color[3] = func_150ADA20() % 61U + 150;
-            yaw = func_150ADA20();
-            pitch = func_150ADA20();
+            color[3] = random_u32() % 61U + 150;
+            yaw = random_u32();
+            pitch = random_u32();
             func_15107700(parent, (s16)(yaw & 255), (s16)(pitch % 129U - 63),
-                           (s16)(func_150ADA20() % 21U + 10), 4, 40.0f,
-                           func_150ADA68() * 20.0f + 25.0f, 0, 2, color,
+                           (s16)(random_u32() % 21U + 10), 4, 40.0f,
+                           random_fraction() * 20.0f + 25.0f, 0, 2, color,
                            arg0->flags, arg0->kind);
             count--;
         } while (count > 0);
-        state->particleTimer = func_150ADA20() % 141U + 25;
+        state->particleTimer = random_u32() % 141U + 25;
     }
     state->ringTimer -= gFrameTicks;
     if (state->ringTimer < 0) {
-        pitch = func_150ADA20();
+        pitch = random_u32();
         func_15107B78(parent, (s16)(pitch & 255),
-                       (s16)((func_150ADA20() & 127) - 64), arg0->flags, arg0->kind);
-        state->ringTimer = func_150ADA20() % 26U + 15;
+                       (s16)((random_u32() & 127) - 64), arg0->flags, arg0->kind);
+        state->ringTimer = random_u32() % 26U + 15;
     }
 }
 

@@ -9,7 +9,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct Game177480Vertex {
     s16 x, y, z, flag;
@@ -33,7 +33,7 @@ void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
     f32 offsetX;
     u8 fresh;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
@@ -43,8 +43,8 @@ void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
     } else {
         return 0;
     }
-    offsetZ = D_800DD1D8[arg1] * arg0->scale;
-    offsetX = D_800DD1E8[arg1] * arg0->scale;
+    offsetZ = gViewYawSin[arg1] * arg0->scale;
+    offsetX = gViewYawCos[arg1] * arg0->scale;
     vertices[0].flag = 0;
     vertices[1].flag = 0;
     vertices[2].flag = 0;
@@ -57,7 +57,7 @@ void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
     vertices[1].z = vertices[2].z = (s32)(arg0->z + offsetZ);
     return result;
 }
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 typedef struct Game177480Interpolation {
     f32 high0, low0, target0;
@@ -84,24 +84,24 @@ s32 func_1514A19C(Game177480InterpolationOwner *arg0) {
 
     state->timer1 -= gFrameTicks;
     if (state->timer1 < 0) {
-        state->timer1 = func_150ADA20() % 6U;
-        if (func_150ADA20() & 3) {
-            state->target1 = func_150ADA68() * (state->split1 - state->low1) + state->low1;
+        state->timer1 = random_u32() % 6U;
+        if (random_u32() & 3) {
+            state->target1 = random_fraction() * (state->split1 - state->low1) + state->low1;
         } else {
-            state->target1 = func_150ADA68() * (state->high1 - state->split1) + state->split1;
+            state->target1 = random_fraction() * (state->high1 - state->split1) + state->split1;
         }
     }
     arg0->height += (state->target1 - arg0->height) * 0.359f;
     state->timer0 -= gFrameTicks;
     if (state->timer0 < 0) {
-        state->timer0 = func_150ADA20() % 17U;
-        state->target0 = func_150ADA68() * (state->high0 - state->low0) + state->low0;
+        state->timer0 = random_u32() % 17U;
+        state->target0 = random_fraction() * (state->high0 - state->low0) + state->low0;
     }
     arg0->scale += (state->target0 - arg0->scale) * 0.186f;
     state->timer2 -= gFrameTicks;
     if (state->timer2 < 0) {
-        state->timer2 = func_150ADA20() % 15U;
-        state->target2 = func_150ADA68() * (state->high2 - state->low2) + state->low2;
+        state->timer2 = random_u32() % 15U;
+        state->target2 = random_fraction() * (state->high2 - state->low2) + state->low2;
     }
     arg0->integer += (s32)((state->target2 - arg0->integer) * 0.231f);
     return 1;

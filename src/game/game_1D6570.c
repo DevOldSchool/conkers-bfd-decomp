@@ -69,7 +69,7 @@ typedef struct Game1D6570ParticleOwner {
     u8 field58;
 } Game1D6570ParticleOwner;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3) {
@@ -84,8 +84,8 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
     } random;
 
     choices = D_8008F9A4;
-    size = func_150ADA68() * 50.0f + 50.0f;
-    particle.texture = choices.values[func_150ADA20() % 3U];
+    size = random_fraction() * 50.0f + 50.0f;
+    particle.texture = choices.values[random_u32() % 3U];
     particle.callbackSet = 0;
     particle.unk_16 = 0;
     particle.unk_17 = 7;
@@ -100,9 +100,9 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
     particle.blue = 0;
     particle.colorAlpha = 0xFF;
     particle.unk_18 = 0x3B0002;
-    random.first = func_150ADA20();
-    random.second = func_150ADA20();
-    random.third = func_150ADA20();
+    random.first = random_u32();
+    random.second = random_u32();
+    random.third = random_u32();
     result = func_1513C650(&particle, 1, 0, (s32)&arg0->field58,
                   arg1[0], arg1[1], arg1[2], size, size,
                   random.first & 0xFF, (random.third & 1) + (random.second & 1),
@@ -198,7 +198,7 @@ typedef struct Game1D6570Payload {
 } Game1D6570Payload;
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_1514B8E4(s32, f32 *, s16, s32, s32, f32, f32, f32,
     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 
@@ -220,16 +220,16 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 random1;
 
     emitter = &arg0->emitter;
-    position[0] = func_150ADA68() * emitter->field8 + emitter->field0;
-    position[1] = func_150ADA68() * emitter->fieldC + emitter->field4;
-    payload.field0 = func_150ADA68() * emitter->field24 + emitter->field20;
-    payload.field4 = func_150ADA20() % (u32)(emitter->field16 + 1) + emitter->field14;
-    random1 = func_150ADA20();
-    random2 = func_150ADA20();
+    position[0] = random_fraction() * emitter->field8 + emitter->field0;
+    position[1] = random_fraction() * emitter->fieldC + emitter->field4;
+    payload.field0 = random_fraction() * emitter->field24 + emitter->field20;
+    payload.field4 = random_u32() % (u32)(emitter->field16 + 1) + emitter->field14;
+    random1 = random_u32();
+    random2 = random_u32();
     if (emitter->flags28 & 1) {
         kind = 0x71;
     } else {
-        if (func_150ADA20() & 1) {
+        if (random_u32() & 1) {
             choice = 0x13;
         } else {
             choice = 0x14;
@@ -246,7 +246,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         memcpy((Game1D6570RisingBeam *)result + 1, &payload, 8);
     }
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_1514373C(f32, f32, f32 *, f32 *);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
@@ -270,9 +270,9 @@ void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
     if (arg4 > 0) {
         angleScale = 3.1415927f;
         do {
-            random = func_150ADA68();
+            random = random_fraction();
             func_1514373C((random + random) * angleScale,
-                           func_150ADA68() * arg2,
+                           random_fraction() * arg2,
                            &position[0], &position[2]);
             position[0] += arg0[0];
             position[2] += arg0[2];

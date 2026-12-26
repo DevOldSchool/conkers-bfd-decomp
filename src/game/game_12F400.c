@@ -10,7 +10,7 @@
 
 void *memcpy(void *, const void *, u32);
 s32 func_15144E80(void *, void *, void *, void *);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void *func_15101F50(BeamEffect *arg0, s16 arg1) {
@@ -21,7 +21,7 @@ void *func_15101F50(BeamEffect *arg0, s16 arg1) {
     Vec3f second;
     u8 fresh;
 
-    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -81,7 +81,7 @@ typedef struct Game12F400Animation {
 } Game12F400Animation;
 
 f32 math_wrap_two_pi(f32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_151022AC(u8 *arg0) {
     Game12F400Animation *state;
@@ -101,20 +101,20 @@ s32 func_151022AC(u8 *arg0) {
     }
     state->timer -= gFrameTimeStep;
     if (state->timer < 0.0f) {
-        state->timer = func_150ADA68() * state->timerRange;
-        state->targetVelocity = func_150ADA68() * (2.0f * state->velocityRange) - state->velocityRange;
+        state->timer = random_fraction() * state->timerRange;
+        state->targetVelocity = random_fraction() * (2.0f * state->velocityRange) - state->velocityRange;
     }
     state->velocity += (state->targetVelocity - state->velocity) * state->velocityBlend;
     state->field38 += (state->field3C - state->field38) * state->field40;
     if (state->linked28 != NULL) {
         scaleLink = state->linked28;
         scaleLink->width = scaleLink->height =
-            (func_150ADA68() * 0.2f + 0.4f) * state->field38;
+            (random_fraction() * 0.2f + 0.4f) * state->field38;
     }
     state->alphaTimer -= gFrameTimeStep;
     if (state->alphaTimer < 0.0f) {
-        state->alphaTimer = func_150ADA68() * state->alphaTimerRange;
-        state->targetAlpha = func_150ADA68() * state->alphaRange + state->alphaBase;
+        state->alphaTimer = random_fraction() * state->alphaTimerRange;
+        state->targetAlpha = random_fraction() * state->alphaRange + state->alphaBase;
     }
     state->alpha += (state->targetAlpha - state->alpha) * state->alphaBlend;
     arg0[0x5C] = state->alpha;
@@ -126,17 +126,17 @@ s32 func_151022AC(u8 *arg0) {
     }
     if (state->linked2C != NULL) {
         particleLink = (LightEffect *)state->linked2C;
-        particleLink->light->range = (func_150ADA20() & 3) + 2;
+        particleLink->light->range = (random_u32() & 3) + 2;
     }
     if (state->linked34 != NULL) {
         child = state->linked34;
-        child->halfWidth = child->halfHeight = func_150ADA68() * 10.0f + 120.0f;
+        child->halfWidth = child->halfHeight = random_fraction() * 10.0f + 120.0f;
     }
     return 1;
 }
 
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_151025F4(SpriteEffect *arg0, s32 arg1) {
@@ -145,8 +145,8 @@ s32 func_151025F4(SpriteEffect *arg0, s32 arg1) {
     f32 first;
 
     state = (f32 *)(arg0 + 1);
-    first = func_15047D60(state[6]);
-    second = func_15047D60(state[7]);
+    first = sinf(state[6]);
+    second = sinf(state[7]);
     state[0] = state[4] * first + state[2];
     state[1] = state[5] * second + state[3];
     state[6] += state[8] * gFrameTimeStep;

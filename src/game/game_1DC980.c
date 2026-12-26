@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void func_15143134(const f32 *, f32 *, s32);
-f32 func_150ADA68(void);
+void matrix_transform_offset(const f32 *, f32 *, s32);
+f32 random_fraction(void);
 void func_15135DD0(f32 *, f32 *, f32, u8, s32);
 
 /* A joint and the two ends of a line in its space. */
@@ -62,10 +62,10 @@ void func_151AF4D0(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         if ((jointMatrices != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
             line = &D_800A9DF0[arg1];
             temp_a2 = (s32)jointMatrices[line->joint];
-            func_15143134((f32 *)line->start, sp44, temp_a2);
-            func_15143134((f32 *)line->end, sp38, temp_a2);
+            matrix_transform_offset((f32 *)line->start, sp44, temp_a2);
+            matrix_transform_offset((f32 *)line->end, sp38, temp_a2);
             func_15135DD0(sp44, sp38,
-                          ((func_150ADA68() * 170.0f) + 71.0f) * 0.01f,
+                          ((random_fraction() * 170.0f) + 71.0f) * 0.01f,
                           arg2, group);
         }
     }

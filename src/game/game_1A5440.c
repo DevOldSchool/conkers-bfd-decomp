@@ -138,14 +138,14 @@ void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg
     data.unk_2F = alpha;
     data.field44 = 0;
     for (i = 0; i < count; i++) {
-        angle = func_150ADA20() & 0xFF;
+        angle = random_u32() & 0xFF;
         cosine = math_sin_byte(angle);
         sine = math_cos_byte(angle);
-        radius = (u16)func_150ADA20() * 50.0f * (1.0f / 65536.0f);
+        radius = (u16)random_u32() * 50.0f * (1.0f / 65536.0f);
         sx = x + radius * cosine;
         sz = z + radius * sine;
-        sy = (u8)func_150ADA20() + y - 78;
-        data.field3B = (func_150ADA20() & 7) + 7;
+        sy = (u8)random_u32() + y - 78;
+        data.field3B = (random_u32() & 7) + 7;
         data.field1C = 0;
         data.unk_0E = 0;
         data.field20 = sx;
@@ -217,7 +217,7 @@ void func_15178268(Game1A5440Actor *arg0) {
     count = arg0->data.field18 & 0xF;
     if (count == 0) {
         goal = func_150490A8(&delta);
-        goal += (func_150ADA20() & 0x1F) - 15;
+        goal += (random_u32() & 0x1F) - 15;
         if (!boost) {
             count = 10;
         } else {
@@ -253,8 +253,8 @@ void func_15178268(Game1A5440Actor *arg0) {
     arg0->data.field26 = sine;
     arg0->data.field28 = -sine2 * scale;
     arg0->data.field2A = angle;
-    speed = (func_150ADA20() & 0x7F) + 100;
-    if ((func_150ADA20() & 0x3F) + (y + 50.0f) < arg0->data.field22) {
+    speed = (random_u32() & 0x7F) + 100;
+    if ((random_u32() & 0x3F) + (y + 50.0f) < arg0->data.field22) {
         arg0->data.field32 = -speed;
     } else {
         arg0->data.field32 = speed;

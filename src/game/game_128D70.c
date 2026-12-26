@@ -14,8 +14,8 @@ typedef struct Game128D70Target {
 } Game128D70Target;
 
 s32 *func_1507515C(s32);
-f32 func_150ADA68(void);
-void func_15145EA4(f32 **, f32 **, s32, s32);
+f32 random_fraction(void);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void func_151450B4(void *, void *, void *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
                     u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -78,7 +78,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         inputs[2] = (f32 *)&D_800A1E80[side];
         transform = (s32)&arg0->jointMatrices[D_800A1E34[side]];
     } else {
-        offset.x = (13.0f - (1.0f + func_150ADA68() * 6.0f)) * (side ? -1 : 1);
+        offset.x = (13.0f - (1.0f + random_fraction() * 6.0f)) * (side ? -1 : 1);
         offset.y = D_800A1DEC[side].y;
         offset.z = D_800A1DEC[side].z;
         inputs[0] = (f32 *)&D_800A1DD4[side];
@@ -97,7 +97,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         outputs[1] = &target.x;
     }
     outputs[2] = &end.x;
-    func_15145EA4(inputs, outputs, transform, aiming ? 3 : 2);
+    matrix_transform_offsets(inputs, outputs, transform, aiming ? 3 : 2);
     if (aiming) {
         Vec3f normal;
         f32 dx;
@@ -151,31 +151,31 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         }
         func_151C229C(&position, aiming ? NULL : &target, aiming ? (s32)&hit : 0,
                       aiming ? &direction : NULL, aiming ? 1 : 0, 0, 252.0f, 0.003968254f,
-                      func_150ADA68() * 20.0f + 75.0f, func_150ADA68() * 250.0f + 502.0f, 50.0f,
-                      func_150ADA20() % 31U + 0xE1, actor != NULL ? (u8 *)actor : (u8 *)arg0, 1, 1,
-                      D_800BE616 ? 0 : 1, 0x32, 0, 1, kind, 0x2C, arg2, mask, 0, 0, arg4, group);
+                      random_fraction() * 20.0f + 75.0f, random_fraction() * 250.0f + 502.0f, 50.0f,
+                      random_u32() % 31U + 0xE1, actor != NULL ? (u8 *)actor : (u8 *)arg0, 1, 1,
+                      gMultiplayer ? 0 : 1, 0x32, 0, 1, kind, 0x2C, arg2, mask, 0, 0, arg4, group);
     }
     if ((arg0->hiddenViews & 0xF) != 0xF) {
-        if (!(func_150ADA20() & 7)) {
+        if (!(random_u32() & 7)) {
             LightSettings light;
             s32 lightPosition[3];
 
             light.flags = 3;
             light.updateCallback = -1;
-            light.timer = func_150ADA20() % 5U + 4;
+            light.timer = random_u32() % 5U + 4;
             light.callbackSet = 0;
             lightPosition[0] = position.x;
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
-            light_effect_create(&light, lightPosition, func_150ADA20() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
+            light_effect_create(&light, lightPosition, random_u32() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
                           0xFF, 0, 0, arg4, group);
         }
-        if (!(func_150ADA20() & 1)) {
+        if (!(random_u32() & 1)) {
             f32 values[2];
             u8 flashMask;
 
-            values[1] = func_150ADA68() * 2.4350002f + 3.5340002f;
-            values[0] = func_150ADA68() * 43.4f + 48.4f;
+            values[1] = random_fraction() * 2.4350002f + 3.5340002f;
+            values[0] = random_fraction() * 43.4f + 48.4f;
             if (!aiming || actor->camera == NULL) {
                 flashMask = 0xFF;
             } else {
@@ -185,8 +185,8 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
                           arg0->id == 0x23 ? D_800A1E34[side] : D_800A1DD0[side],
                           (Vec3f *)(arg0->id == 0x23 ? &D_800A1E38[side] : &D_800A1DD4[side]),
                           (Vec3f *)(arg0->id == 0x23 ? &D_800A1E50[side] : &D_800A1DEC[side]),
-                          values, func_150ADA20() % 3U + 4, func_150ADA20() % 101U + 0x9B,
-                          func_150ADA68() * 1012.0f + 1497.0f, (s32)&position, flashMask, 0, -1,
+                          values, random_u32() % 3U + 4, random_u32() % 101U + 0x9B,
+                          random_fraction() * 1012.0f + 1497.0f, (s32)&position, flashMask, 0, -1,
                           arg4, group);
         }
     }
@@ -200,10 +200,10 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
             sprite.x = 59.0f;
         }
         sprite.y = 68.0f;
-        sprite.halfWidth = func_150ADA68() * 20.0f + 40.0f;
-        sprite.halfHeight = func_150ADA68() * 20.0f + 80.0f;
+        sprite.halfWidth = random_fraction() * 20.0f + 40.0f;
+        sprite.halfHeight = random_fraction() * 20.0f + 80.0f;
         sprite.texture = 0x80;
-        sprite.timer = (func_150ADA20() & 3) + 5;
+        sprite.timer = (random_u32() & 3) + 5;
         // RULE-EXCEPTION: flag spelling, | 0x39 renumbers the temporaries (ori $t4,$v1,0x39 at 0x150FC248) and scores
         // 2020; | 1 | 0x38 and | 1 | 8 | 0x30 also 2020; the reverse order of the four bits also scores 0
         sprite.flags = (side ? 2 : 0) | 1 | 8 | 0x10 | 0x20;
@@ -213,7 +213,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         sprite.env[0] = 0xFF;
         sprite.env[1] = 0xFF;
         sprite.env[2] = 0xFF;
-        sprite.env[3] = func_150ADA20() % 56U + 0xC8;
+        sprite.env[3] = random_u32() % 56U + 0xC8;
         sprite.prim[0] = 0xFF;
         sprite.prim[1] = 0xFF;
         sprite.prim[2] = 0xFF;
@@ -229,7 +229,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         sprite.primMode = 0;
         sprite.envMode = 7;
         sprite.view = actor->camera->viewIndex;
-        func_1515548C(&sprite, 0, 0, 0, 0, 0, group);
+        screen_effect_create(&sprite, 0, 0, 0, 0, 0, group);
         pair.side = side;
         pair.player = actor->camera;
         func_1515572C((s32)&pair, 0x37);
@@ -357,7 +357,7 @@ void func_150FC614(TimedEffect *arg0) {
     actor = *(Actor **)(arg0 + 1);
     if (actor->interaction_state == 0 ||
         (owner = (Game128D70Owner *)(arg0 + 1), actor->id == 0xFF) ||
-        actor->unique_id != owner->type || D_800C35EA[0] == 1) {
+        actor->unique_id != owner->type || gCutsceneState[0] == 1) {
         arg0->timer = -1;
         return;
     }
@@ -377,20 +377,20 @@ void func_150FC614(TimedEffect *arg0) {
                     state->attackCount += 1;
                 }
             }
-            owner->value += 4.0f + func_150ADA68() * 4.0f;
+            owner->value += 4.0f + random_fraction() * 4.0f;
         } while (owner->value < 0.0f);
     }
     if (owner->player != -1) {
         owner->field14 -= gFrameTicks;
         if (owner->field14 < 0) {
             event.flags = 1;
-            func_150ADA20();
+            random_u32();
             event.timer = 0x1E;
             event.viewMask = 1 << owner->player;
-            event.strength = (func_150ADA20() % 6U) + 3;
+            event.strength = (random_u32() % 6U) + 3;
             event.updateCallback = -1;
             func_151D8868(&event, 0, arg0->unk_0C, arg0->link.group);
-            func_150ADA20();
+            random_u32();
             owner->field14 = 0xFA;
         }
     }

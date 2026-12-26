@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_resource_helpers.md
  */
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 
 void func_150E41C0(void) {
     s32 x;
@@ -26,13 +26,13 @@ void func_150E41C0(void) {
     y = (s32)gCameras->position.y;
     z = (s32)gCameras->position.z;
     angle = gCameras->pitchRadians;
-    trig = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    trig = sinf(angle);
+    cosine = cosf(angle);
     horizontal = 500.0f * trig;
     depth = -500.0f * cosine;
     angle = gCameras->viewYawRadians;
-    trig = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    trig = sinf(angle);
+    cosine = cosf(angle);
     x = (s32)((f32)x + (zero + (depth * trig)));
     z = (s32)((f32)z + ((depth * cosine) - zero));
     y = (s32)((f32)y + horizontal);
@@ -64,8 +64,8 @@ void func_150E42F8(s32 arg0) {
     baseZ = (s32) D_800D99F0[2];
     for (i = 0; i < arg0; i++) {
         y = 10000;
-        x = ((s32)func_150ADA20() % 500) + baseX;
-        z = ((s32)func_150ADA20() % 500) + baseZ;
+        x = ((s32)random_u32() % 500) + baseX;
+        z = ((s32)random_u32() % 500) + baseZ;
         y = func_1510F8D8(x, y, z, (s32 *)&surface);
         if ((limit != (f32) y) && (surface != NULL)) {
             index = surface - D_800DBE3C;

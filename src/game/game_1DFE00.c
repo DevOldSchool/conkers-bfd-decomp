@@ -43,9 +43,9 @@ typedef struct Game1DFE00Beam {
     Game1DFE00Link link;
 } Game1DFE00Beam;
 
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-void func_15143134(const f32 *, f32 *, s32);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+void matrix_transform_offset(const f32 *, f32 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
@@ -73,21 +73,21 @@ Gfx *func_151B2974(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
         done = 1;
     }
     if (!done && link->target->jointMatrices != NULL) {
-        func_151D5D60(arg1->buffers, arg2, 4 * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(arg1->buffers, arg2, 4 * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx == NULL) {
             return gdl;
         }
         matrix = (s32)&link->target->jointMatrices[link->bone];
-        func_15143134((f32 *)&link->start, (f32 *)&start, matrix);
-        func_15143134((f32 *)&link->end, (f32 *)&end, matrix);
+        matrix_transform_offset((f32 *)&link->start, (f32 *)&start, matrix);
+        matrix_transform_offset((f32 *)&link->end, (f32 *)&end, matrix);
         flag = 1;
         camera = &gCameras[arg2].position;
         gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
-        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+        gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
         gdl = render_set_prim_color(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
         gdl = render_set_combine_mode(gdl, 0x2B, &flag);
-        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &flag);
+        gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[5][0] | gRenderModes[5][1], &flag);
         delta.x = end.x - start.x;
         toCamera.x = delta.x * 0.5f + start.x - camera->x;
         delta.y = end.y - start.y;

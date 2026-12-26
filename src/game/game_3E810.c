@@ -15,8 +15,8 @@ void level_w5_bank_entrance_init(void) {
     func_15008E10(2);
     func_15008E10(3);
     if (gTaskDoneBits[TASK_HARBOUR_RETURN >> 3] & (1 << (TASK_HARBOUR_RETURN & 7))) {
-        D_800B0DF0->color[0] = 0x30;
-        D_800B0DF0->color[1] = 0x38;
-        D_800B0DF0->color[2] = 0x5F;
+        gSceneHeader->color[0] = 0x30;
+        gSceneHeader->color[1] = 0x38;
+        gSceneHeader->color[2] = 0x5F;
     }
 }

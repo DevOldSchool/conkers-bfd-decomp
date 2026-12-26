@@ -141,7 +141,7 @@ typedef struct Game11CC60Spark {
     Game11CC60Parent *parent;
 } Game11CC60Spark;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 func_150EFA4C(Game11CC60Spark *arg0) {
     Game11CC60Parent *parent;
@@ -162,7 +162,7 @@ s32 func_150EFA4C(Game11CC60Spark *arg0) {
             arg0->end = beam->end;
             arg0->distance = link->distance;
             arg0->inverse = link->inverse;
-            func_15143134(D_800A1620[slot], &arg0->offset.x,
+            matrix_transform_offset(D_800A1620[slot], &arg0->offset.x,
                           (s32)&actor->jointMatrices[D_800A1638[slot]]);
             arg0->offset.x -= arg0->start.x;
             arg0->offset.y -= arg0->start.y;

@@ -28,26 +28,26 @@ void level_w1_bronto_cavern_init(void) {
     spark.y = -1770.0f;
     spark.z = -1278.0f;
     spark.size = 400.0f;
-    result = timer_callback_object_create_without_draw_callback(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
+    result = timer_callback_object_create_without_draw_callback(random_u32() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &spark, 0x10);
     }
     spark.x = 7207.0f;
     spark.y = -1412.0f;
     spark.z = -1733.0f;
-    result = timer_callback_object_create_without_draw_callback(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
+    result = timer_callback_object_create_without_draw_callback(random_u32() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &spark, 0x10);
     }
     spark.y = 1412.0f;
-    result = timer_callback_object_create_without_draw_callback(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
+    result = timer_callback_object_create_without_draw_callback(random_u32() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &spark, 0x10);
     }
     spark.x = 9776.0f;
     spark.y = 1770.0f;
     spark.z = -1278.0f;
-    result = timer_callback_object_create_without_draw_callback(func_150ADA20() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
+    result = timer_callback_object_create_without_draw_callback(random_u32() % 51U + 25, 5, -1, 1, 0, 0x10, 0xFF, 0);
     if (result != NULL) {
         memcpy(result + 1, &spark, 0x10);
     }

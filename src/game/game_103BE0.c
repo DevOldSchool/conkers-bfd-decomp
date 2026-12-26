@@ -30,7 +30,7 @@ typedef struct {
     Game103BE0LinkB link;
 } Game103BE0Particle;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_150D6C98(Actor *, Vec3f *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *memcpy(void *, const void *, u32);
@@ -45,7 +45,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     u32 random1;
     u32 random0;
 
-    count = func_150ADA20() % 11U + 15;
+    count = random_u32() % 11U + 15;
     linkA.owner = owner;
     linkA.id = owner->uniqueId;
     linkA.value = 0.871118f;
@@ -80,19 +80,19 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     packet.offset.z = 0.0f;
     packet.unk_24 = 1.062733f;
     do {
-        packet.alpha = func_150ADA20() % 156U + 100;
-        packet.unk_22 = packet.timer = func_150ADA20() % 14U + 8;
-        packet.halfWidth = packet.halfHeight = func_150ADA68() * 207.0f + 238.0f;
-        random1 = func_150ADA20();
-        random0 = func_150ADA20();
+        packet.alpha = random_u32() % 156U + 100;
+        packet.unk_22 = packet.timer = random_u32() % 14U + 8;
+        packet.halfWidth = packet.halfHeight = random_fraction() * 207.0f + 238.0f;
+        random1 = random_u32();
+        random0 = random_u32();
         math_spherical_to_vector((s16)(random1 & 0xFF), (s16)(random0 % 36U - 25),
-                      func_150ADA68() * 30.0f + 25.0f, &packet.velocity);
-        packet.gravity = func_150ADA68() * 0;
+                      random_fraction() * 30.0f + 25.0f, &packet.velocity);
+        packet.gravity = random_fraction() * 0;
         packet.flags &= ~0xC0;
-        random1 = (func_150ADA20() & 1) ? 0x80 : 0;
-        random0 = (func_150ADA20() & 1) ? 0x40 : 0;
+        random1 = (random_u32() & 1) ? 0x80 : 0;
+        random0 = (random_u32() & 1) ? 0x40 : 0;
         packet.flags |= (s32)(random0 | random1);
-        p = func_15130280(&packet, 1, 0, 0xC, arg1, group);
+        p = sprite_effect_create_with_ground(&packet, 1, 0, 0xC, arg1, group);
         if (p != 0) {
             memcpy(&p->link, &linkA, 0xC);
         }
@@ -105,8 +105,8 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         linkB.id = owner->uniqueId;
         linkB.f8 = 0.0f;
         linkB.f10 = 2392.16f;
-        linkB.fC = func_150ADA68() * 3.0f + 9.0f;
-        linkB.f14 = func_150ADA68() * 80.0f + 100.0f;
+        linkB.fC = random_fraction() * 3.0f + 9.0f;
+        linkB.f14 = random_fraction() * 80.0f + 100.0f;
         linkB.f18 = linkB.f14 / (linkB.fC * linkB.fC);
         packetB.alpha = linkB.f14;
         packetB.texture = 0x79;
@@ -129,8 +129,8 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packetB.fadeRate = 0xFF;
         packetB.unk_22 = 1;
         packetB.unk_24 = 1.0f;
-        random1 = (func_150ADA20() & 1) ? 0x40 : 0;
-        random0 = (func_150ADA20() & 1) ? 0x80 : 0;
+        random1 = (random_u32() & 1) ? 0x40 : 0;
+        random0 = (random_u32() & 1) ? 0x80 : 0;
         packetB.flags = random0 | 0x4C000 | random1;
         packetB.unk_60 = 6;
         packetB.unk_61 = 6;
@@ -145,7 +145,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packetB.halfHeight = 0.0f;
         packetB.halfWidth = 0.0f;
         packetB.gravity = 0.0f;
-        particle = func_15130280(&packetB, 1, 0, 0x1C, arg1, group);
+        particle = sprite_effect_create_with_ground(&packetB, 1, 0, 0x1C, arg1, group);
         if (particle != 0) {
             memcpy(&particle->link, &linkB, 0x1C);
         }

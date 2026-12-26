@@ -11,17 +11,17 @@ void func_1509BA04(s32);
 void func_1509C120(void);
 void func_150A00F0(void);
 
-void func_15017790(void) {
+void task_reset_all(void) {
     func_1509C120();
     bzero(gTaskDoneBits, 0x1B);
     bzero(D_800D2E50, 0x10);
-    bzero(D_800D2E60, 9);
+    bzero(gKnownActions, 9);
     bzero(gTaskStates, 0xCC);
     D_800D2E44 = 0;
 }
 void func_150177F8(void) {
     func_1509BA04(1);
-    bzero(&D_800D2F48, 0xC);
+    bzero(&gEventScripts, 0xC);
     func_150A00F0();
     D_800D2DB0 = 999.0f;
     D_800D2E41 = 0xA;
@@ -29,8 +29,8 @@ void func_150177F8(void) {
     D_800D3858 = 0;
     D_800D2E44 = 0;
 }
-void func_1509B4A0(s16, s32);
-EventScript *func_1509B704(s16);
+void task_start_level_list(s16, s32);
+EventScript *task_find_script(s16);
 
 void func_15017868(void) {
     s32 index;
@@ -39,23 +39,23 @@ void func_15017868(void) {
 
     index = 0;
     offset = 0;
-    if ((s32) D_800D2F3C > 0) {
+    if ((s32) gLevelTaskCount > 0) {
         do {
-            node = func_1509B704(*(s16 *) ((u8 *) D_800D2F40 + offset));
+            node = task_find_script(*(s16 *) ((u8 *) gLevelTasks + offset));
             if ((node != 0) && (node->key & TASK_FLAG_PURGE_BETWEEN_SECTIONS)) {
                 node->scene = gLevel;
             }
             index += 1;
             offset += 2;
-        } while (index < (s32) D_800D2F3C);
+        } while (index < (s32) gLevelTaskCount);
     }
     func_1509BA04(0);
-    func_1509B4A0(*(s16 *) ((u8 *) &gLevel + 2), 1);
+    task_start_level_list(*(s16 *) ((u8 *) &gLevel + 2), 1);
 }
 
 void *memory_alloc(s32, s32, s32, s32);
 void func_15017B20(Zone *, s32);
-s32 func_1502B7F0(s32 *, s32, ...);
+s32 asset_load_path(s32 *, s32, ...);
 
 void func_15017930(s32 level) {
     s32 offset;
@@ -64,14 +64,14 @@ void func_15017930(s32 level) {
     Zone *entry;
     u32 count;
 
-    D_800D3094 = func_1502B7F0((s32 *)&gZones, 3, 12, level, 5);
-    count = D_800D3094 / sizeof(Zone);
-    D_800D3094 = count;
+    gZoneCount = asset_load_path((s32 *)&gZones, 3, 12, level, 5);
+    count = gZoneCount / sizeof(Zone);
+    gZoneCount = count;
     func_15017B20(gZones, count);
     D_800D3274 = 0;
     D_800D3270 = 0;
     index = 0;
-    if (D_800D3094 != 0) {
+    if (gZoneCount != 0) {
         offset = 0;
         do {
             index++;
@@ -85,7 +85,7 @@ void func_15017930(s32 level) {
                 entry->unk_20 = 0;
             }
             offset += sizeof(Zone);
-        } while (index < D_800D3094);
+        } while (index < gZoneCount);
     }
     if (D_800D3274 != 0) {
         D_800D3270 = memory_alloc(D_800D3274 * 4, 1, 0, 0);
@@ -93,7 +93,7 @@ void func_15017930(s32 level) {
             Zone **out = D_800D3270;
 
             index = 0;
-            if (D_800D3094 != 0) {
+            if (gZoneCount != 0) {
                 offset = 0;
                 do {
                     index++;
@@ -103,7 +103,7 @@ void func_15017930(s32 level) {
                         out++;
                     }
                     offset += sizeof(Zone);
-                } while (index < D_800D3094);
+                } while (index < gZoneCount);
             }
         }
     }
@@ -111,11 +111,11 @@ void func_15017930(s32 level) {
     bzero(D_800D30D0, 0x20);
 }
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A7A48(void *, void *, void *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_multiply(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
-void func_150A7DA0(void *, f32, f32, f32);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_translate(void *, f32, f32, f32);
+void matrix_rotate(void *, f32, f32, f32);
 
 void func_150A0D14(Zone *);
 void func_15017FA4(Zone *arg0, VolumeBounds *arg1);
@@ -129,10 +129,10 @@ void func_15017B20(Zone *arg0, s32 arg1) {
     u64 outerMask;
     u64 innerMask;
 
-    D_800D309C = memory_alloc(arg1 * sizeof(VolumeBounds), 1, 1, 0);
+    gZoneBounds = memory_alloc(arg1 * sizeof(VolumeBounds), 1, 1, 0);
     for (i = 0; i < arg1; i++) {
         func_150A0D14(arg0 + i);
-        func_15017FA4(arg0 + i, &D_800D309C[i]);
+        func_15017FA4(arg0 + i, &gZoneBounds[i]);
     }
     bzero(D_800D30A0, 0x18);
     for (i = 0; i < arg1; i++) {
@@ -152,21 +152,21 @@ void func_15017B20(Zone *arg0, s32 arg1) {
     outerMask = 1;
     for (i = 0; i < arg1; i++) {
         innerBits = D_800D30B8;
-        D_800D309C[i].count = 0;
+        gZoneBounds[i].count = 0;
         if (*outerBits & outerMask) {
             innerMask = 1;
-            dest = &D_800D309C[i].mask[0];
-            bzero(D_800D309C[i].mask, 0x18);
+            dest = &gZoneBounds[i].mask[0];
+            bzero(gZoneBounds[i].mask, 0x18);
             for (j = 0; j < arg1; j++) {
                 if (*innerBits & innerMask) {
-                    if (((D_800D309C[j].minX >= D_800D309C[i].minX && D_800D309C[j].minX < D_800D309C[i].maxX) || (D_800D309C[j].minX < D_800D309C[i].minX && D_800D309C[i].minX < D_800D309C[j].maxX) ||
-                         (D_800D309C[i].minX < D_800D309C[j].maxX && D_800D309C[j].maxX < D_800D309C[i].maxX)) &&
-                        ((D_800D309C[j].minY >= D_800D309C[i].minY && D_800D309C[j].minY < D_800D309C[i].maxY) || (D_800D309C[j].minY < D_800D309C[i].minY && D_800D309C[i].minY < D_800D309C[j].maxY) ||
-                         (D_800D309C[i].minY < D_800D309C[j].maxY && D_800D309C[j].maxY < D_800D309C[i].maxY)) &&
-                        ((D_800D309C[j].minZ >= D_800D309C[i].minZ && D_800D309C[j].minZ < D_800D309C[i].maxZ) || (D_800D309C[j].minZ < D_800D309C[i].minZ && D_800D309C[i].minZ < D_800D309C[j].maxZ) ||
-                         (D_800D309C[i].minZ < D_800D309C[j].maxZ && D_800D309C[j].maxZ < D_800D309C[i].maxZ))) {
+                    if (((gZoneBounds[j].minX >= gZoneBounds[i].minX && gZoneBounds[j].minX < gZoneBounds[i].maxX) || (gZoneBounds[j].minX < gZoneBounds[i].minX && gZoneBounds[i].minX < gZoneBounds[j].maxX) ||
+                         (gZoneBounds[i].minX < gZoneBounds[j].maxX && gZoneBounds[j].maxX < gZoneBounds[i].maxX)) &&
+                        ((gZoneBounds[j].minY >= gZoneBounds[i].minY && gZoneBounds[j].minY < gZoneBounds[i].maxY) || (gZoneBounds[j].minY < gZoneBounds[i].minY && gZoneBounds[i].minY < gZoneBounds[j].maxY) ||
+                         (gZoneBounds[i].minY < gZoneBounds[j].maxY && gZoneBounds[j].maxY < gZoneBounds[i].maxY)) &&
+                        ((gZoneBounds[j].minZ >= gZoneBounds[i].minZ && gZoneBounds[j].minZ < gZoneBounds[i].maxZ) || (gZoneBounds[j].minZ < gZoneBounds[i].minZ && gZoneBounds[i].minZ < gZoneBounds[j].maxZ) ||
+                         (gZoneBounds[i].minZ < gZoneBounds[j].maxZ && gZoneBounds[j].maxZ < gZoneBounds[i].maxZ))) {
                         *dest |= innerMask;
-                        D_800D309C[i].count++;
+                        gZoneBounds[i].count++;
                     }
                 }
                 innerMask <<= 1;
@@ -202,21 +202,21 @@ void func_15017FA4(Zone *arg0, VolumeBounds *arg1) {
         invalid = 1;
         break;
     case 0:
-        func_150A7DA0(rotation, 0.0f, 1.0f, 0.0f);
+        matrix_translate(rotation, 0.0f, 1.0f, 0.0f);
         func_150A7CB0(transform, arg0->halfWidth, arg0->height * 0.5f, arg0->halfWidth);
-        func_150A7A48(rotation, transform, transform);
-        func_150A8050(rotation, arg0->pitch, arg0->yaw, 0.0f);
-        func_150A7A48(transform, rotation, transform);
+        matrix_multiply(rotation, transform, transform);
+        matrix_rotate(rotation, arg0->pitch, arg0->yaw, 0.0f);
+        matrix_multiply(transform, rotation, transform);
         break;
     case 1:
         func_150A7CB0(transform, arg0->halfWidth, arg0->halfWidth, arg0->halfWidth);
         break;
     case 2:
-        func_150A7DA0(rotation, 0.0f, 1.0f, 0.0f);
+        matrix_translate(rotation, 0.0f, 1.0f, 0.0f);
         func_150A7CB0(transform, arg0->halfWidth, arg0->height * 0.5f, arg0->halfDepth);
-        func_150A7A48(rotation, transform, transform);
-        func_150A8050(rotation, arg0->pitch, arg0->yaw, 0.0f);
-        func_150A7A48(transform, rotation, transform);
+        matrix_multiply(rotation, transform, transform);
+        matrix_rotate(rotation, arg0->pitch, arg0->yaw, 0.0f);
+        matrix_multiply(transform, rotation, transform);
         break;
     }
     minZ = 0;
@@ -242,7 +242,7 @@ void func_15017FA4(Zone *arg0, VolumeBounds *arg1) {
             } else {
                 signZ = -1.0f;
             }
-            func_150A7960(transform, signX, signY, signZ, &x, &y, &z);
+            matrix_transform_point(transform, signX, signY, signZ, &x, &y, &z);
             if (x < minX) {
                 minX = x;
             } else if (maxX < x) {

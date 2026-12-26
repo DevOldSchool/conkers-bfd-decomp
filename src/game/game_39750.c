@@ -20,8 +20,8 @@ void func_1500C2A0(void) {
 }
 u32 osGetCount(void);
 void func_15008340(void *, f32 *, f32 *, f32 *, f32 *);
-void func_1510F800(s32);
-void *func_1510FD20(s32, s32);
+void collision_select_layer(s32);
+void *spatial_tree_find_leaf(s32, s32);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -66,7 +66,7 @@ void func_1500C2F0(void *arg0, f32 arg1) {
             func_15008340(arg0, &particle.position.x, &particle.position.z, &high, &low);
             range = high - low;
             ticks = osGetCount();
-            y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
+            y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
             particle.velocity.y = y;
             {
                 f32 above = fabsf(y - high);
@@ -77,34 +77,34 @@ void func_1500C2F0(void *arg0, f32 arg1) {
                 below = fabsf(y - low);
                 dist = (below < above) ? below : above;
                 ticks = osGetCount();
-                particle.gravity = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
+                particle.gravity = ((f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
             }
             ticks = osGetCount();
-            particle.velocity.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
+            particle.velocity.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
             ticks = osGetCount();
-            particle.velocity.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
+            particle.velocity.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
             ticks = osGetCount();
-            particle.rotation.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotation.y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotation.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotationSpeed.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.rotationSpeed.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.modelIndex = resources[(func_150ADA20() * ticks) % 9];
+            particle.modelIndex = resources[(random_u32() * ticks) % 9];
             if (particle.modelIndex == 0x4B || particle.modelIndex == 0x48 || particle.modelIndex == 0x4E ||
                 particle.modelIndex == 0x4F || particle.modelIndex == 0x50 || particle.modelIndex == 0x51) {
                 ticks = osGetCount();
-                particle.unk_08 = particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+                particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
             } else {
                 ticks = osGetCount();
-                particle.unk_08 = particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+                particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             }
-            func_1510F800(0);
-            particle.visibility = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
+            collision_select_layer(0);
+            particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
@@ -112,9 +112,9 @@ void func_1500C2F0(void *arg0, f32 arg1) {
 }
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-#define RANDF() ((f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * inv)
+#define RANDF() ((f32)((osGetCount() * random_u32()) & 0xFFFF) * inv)
 
 typedef struct Game39750SparkExtra {
     f32 size;
@@ -184,7 +184,7 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
                     u32 bit40;
 
                     size = RANDF() * 350.0f + 50.0f;
-                    if (func_150ADA20() & 1) {
+                    if (random_u32() & 1) {
                         packet.texture = 0x58;
                         packet.halfHeight = size;
                         packet.halfWidth = size;
@@ -195,13 +195,13 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
                         packet.halfWidth = size * 0.7f;
                         extra.size = size * 0.7f;
                     }
-                    packet.alpha = (osGetCount() * func_150ADA20()) % 101 + 50;
-                    extra.bytes4[2] = ((osGetCount() * func_150ADA20()) & 3) + 2;
-                    extra.bytes4[3] = ((osGetCount() * func_150ADA20()) & 3) + 2;
+                    packet.alpha = (osGetCount() * random_u32()) % 101 + 50;
+                    extra.bytes4[2] = ((osGetCount() * random_u32()) & 3) + 2;
+                    extra.bytes4[3] = ((osGetCount() * random_u32()) & 3) + 2;
                     extra.rangeX = (RANDF() * 0.25f + 0.2f) * extra.size;
                     extra.rangeZ = (RANDF() * 0.25f + 0.2f) * extra.size;
-                    bit40 = (func_150ADA20() & 1) ? 0x40 : 0;
-                    packet.flags = bit40 | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x4000 | 0x8000 | 0x10000 | 0x20000;
+                    bit40 = (random_u32() & 1) ? 0x40 : 0;
+                    packet.flags = bit40 | ((random_u32() & 1) ? 0x80 : 0) | 0x4000 | 0x8000 | 0x10000 | 0x20000;
                     func_15008340(arg0, &packet.position.x, &packet.position.z, &top, &bottom);
                     range = top - bottom;
                     y = RANDF() * (range * 0.5f) + (bottom + range * 0.25f);
@@ -215,9 +215,9 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
             }
             packet.velocity.x = 2.0f * RANDF() * 3.1415927f;
             packet.velocity.z = RANDF() * 0.013f + 0.0050000004f;
-            func_1510F800(0);
-            packet.visibility = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
-            result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);
+            collision_select_layer(0);
+            packet.visibility = spatial_tree_find_leaf((s32)packet.position.x, (s32)packet.position.z);
+            result = sprite_effect_create_with_ground(&packet, 2, NULL, 0x1C, 0xFF, 1);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 0x1C);
             }
@@ -285,10 +285,10 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
             effect.unk_28.x = RANDF() * 360.0f;
             effect.unk_28.y = RANDF() * 360.0f;
             effect.unk_28.z = RANDF() * 360.0f;
-            effect.alpha = (osGetCount() * func_150ADA20()) % 156 + 100;
-            func_1510F800(0);
-            effect.visibility = func_1510FD20(effect.position.x, effect.position.z);
-            result = func_1513D2F0(&effect, D_800A4AA0, 0x23, 0, 0, 0x1E, 0, 3, 0xFF, 0x1C, 0xFF, 1);
+            effect.alpha = (osGetCount() * random_u32()) % 156 + 100;
+            collision_select_layer(0);
+            effect.visibility = spatial_tree_find_leaf(effect.position.x, effect.position.z);
+            result = beam_effect_create_with_colors(&effect, gBeamDefaultColors, 0x23, 0, 0, 0x1E, 0, 3, 0xFF, 0x1C, 0xFF, 1);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), extra, 0x1C);
             }
@@ -336,7 +336,7 @@ void func_1500D3AC(void *arg0, f32 arg1) {
             func_15008340(arg0, &particle.position.x, &particle.position.z, &high, &low);
             range = high - low;
             ticks = osGetCount();
-            y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
+            y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
             particle.velocity.y = y;
             {
                 f32 above = fabsf(y - high);
@@ -347,26 +347,26 @@ void func_1500D3AC(void *arg0, f32 arg1) {
                 below = fabsf(y - low);
                 dist = (below < above) ? below : above;
                 ticks = osGetCount();
-                particle.gravity = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
+                particle.gravity = ((f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
             }
             ticks = osGetCount();
-            particle.velocity.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
+            particle.velocity.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
             ticks = osGetCount();
-            particle.velocity.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
+            particle.velocity.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
             ticks = osGetCount();
-            particle.rotation.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotation.y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotation.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotationSpeed.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.rotationSpeed.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.unk_08 = particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
-            func_1510F800(0);
-            particle.visibility = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
+            particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+            collision_select_layer(0);
+            particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
@@ -412,7 +412,7 @@ void func_1500D8C8(void *arg0, f32 arg1) {
             func_15008340(arg0, &particle.position.x, &particle.position.z, &high, &low);
             range = high - low;
             ticks = osGetCount();
-            y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
+            y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
             particle.velocity.y = y;
             {
                 f32 above = fabsf(y - high);
@@ -423,39 +423,39 @@ void func_1500D8C8(void *arg0, f32 arg1) {
                 below = fabsf(y - low);
                 dist = (below < above) ? below : above;
                 ticks = osGetCount();
-                particle.gravity = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
+                particle.gravity = ((f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
             }
             ticks = osGetCount();
-            particle.velocity.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
+            particle.velocity.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
             ticks = osGetCount();
-            particle.velocity.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
+            particle.velocity.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
             ticks = osGetCount();
-            particle.rotation.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotation.y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.y = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotation.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.rotationSpeed.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.x = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.rotationSpeed.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.z = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.modelIndex = resources[(func_150ADA20() * ticks) % 14];
+            particle.modelIndex = resources[(random_u32() * ticks) % 14];
             ticks = osGetCount();
-            particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+            particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
             particle.unk_08 = particle.unk_0C;
             if (particle.modelIndex == 0x39) {
                 particle.unk_08 *= 0.35f;
                 particle.unk_0C *= 0.35f;
             }
-            func_1510F800(0);
-            particle.visibility = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
+            collision_select_layer(0);
+            particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
     }
 }
-#define RANDF_LIT() ((f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 1.5259022e-05f)
+#define RANDF_LIT() ((f32)((osGetCount() * random_u32()) & 0xFFFF) * 1.5259022e-05f)
 
 void func_1500DE88(Zone *arg0, f32 arg1) {
     f32 count;
@@ -515,15 +515,15 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
                     packet.halfHeight = size;
                     packet.halfWidth = size;
                     extra.size = size;
-                    packet.alpha = (osGetCount() * func_150ADA20()) % 71 + 50;
-                    extra.bytes4[2] = (osGetCount() * func_150ADA20()) % 3;
-                    extra.bytes4[3] = (osGetCount() * func_150ADA20()) % 3;
+                    packet.alpha = (osGetCount() * random_u32()) % 71 + 50;
+                    extra.bytes4[2] = (osGetCount() * random_u32()) % 3;
+                    extra.bytes4[3] = (osGetCount() * random_u32()) % 3;
                     extra.rangeX = (RANDF_LIT() * 0.15f + 0.3f) * extra.size;
                     extra.rangeZ = (RANDF_LIT() * 0.15f + 0.3f) * extra.size;
-                    bit40 = (func_150ADA20() & 1) ? 0x40 : 0;
-                    packet.flags = bit40 | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x4000 | 0x8000 | 0x20000 | 0x800000;
-                    packet.red2 = (osGetCount() * func_150ADA20()) % 56 + 80;
-                    packet.red = (osGetCount() * func_150ADA20()) % 46 + 180;
+                    bit40 = (random_u32() & 1) ? 0x40 : 0;
+                    packet.flags = bit40 | ((random_u32() & 1) ? 0x80 : 0) | 0x4000 | 0x8000 | 0x20000 | 0x800000;
+                    packet.red2 = (osGetCount() * random_u32()) % 56 + 80;
+                    packet.red = (osGetCount() * random_u32()) % 46 + 180;
                     func_15008340(arg0, &packet.position.x, &packet.position.z, &top, &bottom);
                     range = top - bottom;
                     y = RANDF_LIT() * (range * 0.5f) + (bottom + range * 0.25f);
@@ -537,9 +537,9 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
             }
             packet.velocity.x = 2.0f * RANDF_LIT() * 3.1415927f;
             packet.velocity.z = RANDF_LIT() * 0.010000001f + 0.002f;
-            func_1510F800(0);
-            packet.visibility = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
-            result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);
+            collision_select_layer(0);
+            packet.visibility = spatial_tree_find_leaf((s32)packet.position.x, (s32)packet.position.z);
+            result = sprite_effect_create_with_ground(&packet, 2, NULL, 0x1C, 0xFF, 1);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 0x1C);
             }

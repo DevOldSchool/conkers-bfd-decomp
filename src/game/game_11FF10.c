@@ -15,7 +15,7 @@ const Vec3f D_800A1950 = { 0.0f, 24.0f, 11.0f };
 const Vec3f D_800A195C = { 0.0f, 71.0f, 9.0f };
 
 void func_10010630(u16, void *, s32, s16, u16);
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 void func_1507CD64(void *, s32);
 void *actor_find_by_id(u8);
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
@@ -33,9 +33,9 @@ void level_w3_haunted_house_update(s32 arg0) {
             for (i = 0; i < 2; i++) {
                 resource = placed_object_find_by_id(0xFA - i);
                 index = resource - gPlacedObjects;
-                if (D_800DBF94[index] & 1) {
+                if (gPlacedObjectContactMasks[index] & 1) {
                     if (D_800CC40C != 0) {
-                        func_15060F28((u8 *)&gActors[D_800CC40C - 100], 0);
+                        actor_remove((u8 *)&gActors[D_800CC40C - 100], 0);
                     }
                     D_800CC49A = 0;
                     func_15136C3C(gActors, 0, 0, 1, 1, 0, 0xFF, 1);
@@ -116,10 +116,10 @@ typedef struct Game11FF10Owner {
     Game11FF10Emitter emitter;
 } Game11FF10Owner;
 
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 s32 func_15146078(void *, void *, void *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150F2D14(Game11FF10Owner *arg0) {
     Game11FF10Emitter *emitter;
@@ -129,7 +129,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
     BeamEffect *result;
 
     emitter = &arg0->emitter;
-    if (D_800C35EA[0] == 1) {
+    if (gCutsceneState[0] == 1) {
         return;
     }
     target = emitter->target;
@@ -154,9 +154,9 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                 packet.owner = target;
                 packet.type = target->unique_id;
                 packet.field8 = 0.0f;
-                packet.fieldC = func_150ADA68() * 6.0f + 13.0f;
+                packet.fieldC = random_fraction() * 6.0f + 13.0f;
                 packet.field10 = 58.14f;
-                packet.alpha = func_150ADA68() * 40.0f + 60.0f;
+                packet.alpha = random_fraction() * 40.0f + 60.0f;
                 packet.field18 = packet.alpha / (packet.fieldC * packet.fieldC);
                 {
                     f32 *srcs[2];
@@ -167,7 +167,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     srcs[1] = &D_800A195C.x;
                     dsts[0] = &spawn.position.x;
                     dsts[1] = &dir.x;
-                    func_15145EA4(srcs, dsts, (s32)&target->jointMatrices[15], 2);
+                    matrix_transform_offsets(srcs, dsts, (s32)&target->jointMatrices[15], 2);
                     dir.x -= spawn.position.x;
                     dir.y -= spawn.position.y;
                     dir.z -= spawn.position.z;
@@ -200,7 +200,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     spawn.unk_50 = 0;
                     spawn.fadeTime = 1;
                     spawn.fadeRate = 0xFF;
-                    result = func_1513D2F0(&spawn, (s32)&D_800A4AA0, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
+                    result = beam_effect_create_with_colors(&spawn, (s32)&gBeamDefaultColors, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
                         arg0->fieldC, arg0->group);
                     if (result != NULL) {
                         memcpy(result + 1, &packet, 0x34);
@@ -220,7 +220,7 @@ void func_150F3194(s32 arg0, s32 arg1, u8 arg2) {
 void func_150F31D4(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, (s32) arg2, arg0 + 0x110, arg0 + 0x114, arg0);
 }
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -235,7 +235,7 @@ s32 func_150F3214(BeamEffect *owner) {
         link->jointMatrices == 0) {
         return 0;
     }
-    func_15143134(&D_800A1950.x, &owner->position.x, (s32)&link->jointMatrices[15]);
+    matrix_transform_offset(&D_800A1950.x, &owner->position.x, (s32)&link->jointMatrices[15]);
     scale = slot->field10 * sqrtf(slot->field8);
     owner->height = scale;
     owner->width = scale;

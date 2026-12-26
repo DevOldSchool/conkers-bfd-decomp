@@ -39,7 +39,7 @@ void func_151AB930(Actor *arg0) {
     }
 }
 void func_1504715C(void *, void *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 void func_151AB9C8(TimedEffect *arg0) {
@@ -59,7 +59,7 @@ void func_151AB9C8(TimedEffect *arg0) {
         invalid = 1;
     }
     if (!invalid) {
-        state->field_C += (state->field_10 + func_150ADA68() * state->field_14) * gFrameTimeStep;
+        state->field_C += (state->field_10 + random_fraction() * state->field_14) * gFrameTimeStep;
         if (state->field_C > 1.0f) {
             func_1504715C(surface, state->field_0);
             do {
@@ -72,13 +72,13 @@ void func_151AB9C8(TimedEffect *arg0) {
                     s16 yaw;
                     s16 pitch;
 
-                    yaw = func_150ADA20() & 0xFF;
-                    pitch = (func_150ADA20() % 46U) - 0x3F;
+                    yaw = random_u32() & 0xFF;
+                    pitch = (random_u32() % 46U) - 0x3F;
                     sinePitch = effect_cos_byte(pitch);
                     cosinePitch = effect_cos_byte(pitch - 0x40);
                     sineYaw = effect_cos_byte(yaw);
                     cosineYaw = effect_cos_byte(yaw - 0x40);
-                    speed = (func_150ADA68() * 713.0f + 500.0f) * 0.01f;
+                    speed = (random_fraction() * 713.0f + 500.0f) * 0.01f;
                     position[0] = ((Actor *)state->field_0)->x_position + 30.0f * sinePitch * cosineYaw;
                     position[1] = ((Actor *)state->field_0)->y_position - 75.0f * cosinePitch;
                     position[2] = ((Actor *)state->field_0)->z_position + 30.0f * sinePitch * sineYaw;
@@ -87,8 +87,8 @@ void func_151AB9C8(TimedEffect *arg0) {
                     velocity[2] = speed * sinePitch * sineYaw;
                 }
                 func_151D9014(position, velocity, state->field_18,
-                    func_150ADA68() * 0.5f + -1.0f, func_150ADA20() % 26U + 0x20,
-                    func_150ADA20() % 101U + 0x64, func_150ADA68() * 34.0f + 52.0f,
+                    random_fraction() * 0.5f + -1.0f, random_u32() % 26U + 0x20,
+                    random_u32() % 101U + 0x64, random_fraction() * 34.0f + 52.0f,
                     1, 1.0f, 1.0f, 1, surface, 1, 0, arg0->unk_0C, arg0->link.group);
                 state->field_C -= 1.0f;
             } while (state->field_C > 1.0f);

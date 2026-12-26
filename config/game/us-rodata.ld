@@ -553,7 +553,7 @@ SECTIONS
         *game_75C90.o(.rodata)
     }
 
-    /* Two empty strings, 51-entry format switch table, then func_15043384's 30000.0f literal. */
+    /* Two empty strings, 51-entry format switch table, then hud_draw_queued_layouts's 30000.0f literal. */
     .game_rodata_70200 0x80098B90 (INFO) : SUBALIGN(4)
     {
         *game_70200.o(.rodata)
@@ -604,7 +604,7 @@ SECTIONS
     /* func_15194FF4 switch tables: docs/evidence/data-layout/game_1c1150_jump_tables.md. */
     /* func_151951E0 literal: docs/evidence/data-layout/game_rodata_literal_sub_pools.md. */
     /* Reviewed manual switch tables: docs/evidence/data-layout/manual_batch_jump_tables.md. */
-    /* func_1501C57C switch tables: docs/evidence/data-layout/game_48fd0_jump_tables.md. */
+    /* save_process_request switch tables: docs/evidence/data-layout/game_48fd0_jump_tables.md. */
     .game_rodata_48fd0 0x80096960 (INFO) : SUBALIGN(4) { *game_48FD0.o(.rodata) }
     .game_rodata_49be0 0x800969A0 (INFO) : SUBALIGN(4) { *game_49BE0.o(.rodata) }
     .game_rodata_cd860 0x8009F550 (INFO) : SUBALIGN(4) { *game_CD860.o(.rodata) }
@@ -1591,7 +1591,7 @@ ASSERT(SIZEOF(.game_rodata_fd1d0) == 0xC, "game_FD1D0 prompt literal extent chan
 ASSERT(SIZEOF(.game_rodata_1a20a0) == 0x4C, "game_1A20A0 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1a48c0) == 0x14, "game_1A48C0 vertex effect literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1a5440) == 0x4, "game_1A5440 func_15178268 literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1a5c00) == 0x4, "game_1A5C00 func_151787AC literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1a5c00) == 0x4, "game_1A5C00 swarm_update literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1199d0) == 0x20, "game_1199D0 smoke literal extent changed")
 ASSERT(SIZEOF(.game_rodata_11a680) == 0x60, "game_11A680 trajectory and camera-aim literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1570e0) == 0x30, "game_1570E0 func_15129C30 literal extent changed")

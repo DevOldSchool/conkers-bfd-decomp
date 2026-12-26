@@ -7,7 +7,7 @@
  */
 
 s32 func_150DF8C0(s32);
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 /* The spin speed func_150DFCA8 turns towards below angle 11 and, negated, above angle 55. The function loads the
  * second word and negates it in code, so the words are a constant object and not literals.
@@ -30,7 +30,7 @@ void *level_w2_harbour_draw(Game10D080Command *arg0) {
         } else {
             source = D_80090324[8];
         }
-        result = func_1510D0EC(source, workspace, 3, 0);
+        result = flat_asset_load(source, workspace, 3, 0);
         { Game10D080Command *command = arg0++; command->w0 = ((segment * 4) & 0xFFFF) | 0xDB060000; command->w1 = result; }
     }
     return arg0;

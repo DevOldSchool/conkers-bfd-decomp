@@ -9,12 +9,12 @@
  */
 
 f32 func_15144AA8(s32);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_151D6E60(AnimatedModelEffect *arg0) {
     f32 scale;
 
-    func_150A8050(arg0->matrices[gFrameBufferIndex],
+    matrix_rotate(arg0->matrices[gFrameBufferIndex],
                    0.0f, func_15144AA8(0) + 25.0f, 0.0f);
     scale = 0.551f;
     arg0->matrices[gFrameBufferIndex][12] =
@@ -34,8 +34,8 @@ s32 func_151D6E60(AnimatedModelEffect *arg0) {
     arg0->matrices[gFrameBufferIndex][10] *= scale;
     return 1;
 }
-void func_15042D78(u8);
-void func_150432CC(s32, s32);
+void hud_set_layout_flags(u8);
+void hud_attach_layout_to_object(s32, s32);
 
 typedef struct Game204310Object {
     s32 interactionState;
@@ -59,7 +59,7 @@ typedef struct Game204310Actor {
     Game204310Entry *unk_48;
 } Game204310Actor;
 
-// RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset after jal func_15042E3C (0x151D70B4); return 1 inserts li $v0,1 (scores 200)
+// RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset after jal hud_queue_layout_at_current_position (0x151D70B4); return 1 inserts li $v0,1 (scores 200)
 s32 func_151D7000(Game204310Actor *arg0) {
     s16 limit;
     Game204310Entry *entry;
@@ -80,10 +80,10 @@ s32 func_151D7000(Game204310Actor *arg0) {
     } else {
         value = 0xFF;
     }
-    func_150432CC((s32)object, 0x109);
-    func_1504332C(0x32, 0x7D, 0x1C, value);
-    func_15042D78(0x81);
-    func_15042E3C(D_800AB254, entry->unk_08);
+    hud_attach_layout_to_object((s32)object, 0x109);
+    hud_set_primary_rgba(0x32, 0x7D, 0x1C, value);
+    hud_set_layout_flags(0x81);
+    hud_queue_layout_at_current_position(D_800AB254, entry->unk_08);
 }
 void func_15169850(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 

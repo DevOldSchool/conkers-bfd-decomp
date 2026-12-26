@@ -24,36 +24,36 @@ typedef struct ColourFramebufferEffect {
     u8 pad16[2];
 } ColourFramebufferEffect;
 
-s32 func_1517EF00(s32);
+s32 fade_get_opacity(s32);
 s32 func_15181CC8(s32);
 
-void func_1515FDA0(s32 arg0) {
+void colour_framebuffer_run_effects(s32 arg0) {
     u8 row;
 
     for (row = 0; row < 2; row++) {
         ColourFramebufferEffect *effect = (ColourFramebufferEffect *)gEffectLists[row][0x34];
 
-        D_800DD190++;
+        gEffectWalkDepth++;
         while (effect != NULL) {
-            D_800DD198[D_800DD190] = effect->link.next;
+            gEffectWalkNext[gEffectWalkDepth] = effect->link.next;
             if (effect->payload.unk_00 & 4) {
                 effect->payload.unk_00 &= ~4;
             } else if (effect->payload.unk_02 != -1) {
                 u8 enabled = 1;
 
-                if ((effect->payload.unk_00 & 2) && D_800C35EA[0] == 1) {
+                if ((effect->payload.unk_00 & 2) && gCutsceneState[0] == 1) {
                     enabled = 0;
                 }
-                if ((effect->payload.unk_00 & 8) && (func_15181CC8(0) == 0 || func_1517EF00(0) != 0)) {
+                if ((effect->payload.unk_00 & 8) && (func_15181CC8(0) == 0 || fade_get_opacity(0) != 0)) {
                     enabled = 0;
                 }
                 if (enabled) {
-                    D_8008B0D8[effect->payload.unk_02](effect, arg0);
+                    gColourFramebufferCallbacks[effect->payload.unk_02](effect, arg0);
                 }
             }
-            effect = (ColourFramebufferEffect *)D_800DD198[D_800DD190];
+            effect = (ColourFramebufferEffect *)gEffectWalkNext[gEffectWalkDepth];
         }
-        D_800DD190--;
+        gEffectWalkDepth--;
     }
 }
 
@@ -146,7 +146,7 @@ void func_15160274(s32 arg0, u8 arg1) {
 s32 func_151600D8(u8 *);
 s32 func_150CE200(void *);
 void func_150CE450(void *, s32);
-void func_151CB110(void *, void *);
+void sight_warp_apply(void *, void *);
 void func_150AF790(s32, s32);
 void func_151CB49C(void *, EffectEvent *, u8);
 void func_150CE694(void *, void *, u8);
@@ -155,9 +155,9 @@ s32 (*D_8008B0D0[])(void *) = {
     (ColourFramebufferCallback)func_151600D8,
     func_150CE200,
 };
-void (*D_8008B0D8[])(ColourFramebufferEffect *, s32) = {
+void (*gColourFramebufferCallbacks[])(ColourFramebufferEffect *, s32) = {
     (void (*)(ColourFramebufferEffect *, s32))func_150CE450,
-    (void (*)(ColourFramebufferEffect *, s32))func_151CB110,
+    (void (*)(ColourFramebufferEffect *, s32))sight_warp_apply,
     (void (*)(ColourFramebufferEffect *, s32))func_150AF790,
 };
 void (*D_8008B0E4[])(void *, s32, u8) = {

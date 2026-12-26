@@ -23,16 +23,16 @@ s32 func_1509EFF0(s32 arg0, s32 *arg1) {
     s32 flag;
     s32 kind;
 
-    if (D_800D3840 == 1) {
+    if (gEventArgumentCount == 1) {
         result = func_1509F6B0(arg0, 0x7FFF, 0, 0x40);
     } else {
         kind = arg1[1];
         switch (kind) {
         case 1:
             pan = 0x40;
-            if (D_800D3840 >= 4) {
+            if (gEventArgumentCount >= 4) {
                 volume = arg1[3];
-                if (D_800D3840 == 5) {
+                if (gEventArgumentCount == 5) {
                     pan = arg1[4];
                 }
             } else {
@@ -56,7 +56,7 @@ s32 func_1509EFF0(s32 arg0, s32 *arg1) {
             break;
         case 2:
             flag = 0;
-            if (D_800D3840 >= 7 && arg1[6] != 0) {
+            if (gEventArgumentCount >= 7 && arg1[6] != 0) {
                 flag = 1;
             }
             func_1509F5F4(arg0 & 0xFFF, arg1[2], arg1[3] & 0xFFF, arg1[4], arg1[5], flag);
@@ -129,7 +129,7 @@ u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5, s3
         }
         count = arg1 - arg0 + 1;
         do {
-            pick = func_150ADA20() % count;
+            pick = random_u32() % count;
         } while (!((1 << pick) & arg2));
         if (sound_play_at_actor((u16)(pick + arg0), result, arg3, arg5, arg6) != 0) {
             arg2 ^= 1 << pick;
@@ -138,13 +138,13 @@ u32 func_1509F354(s32 arg0, s32 arg1, u32 arg2, u32 arg3, s32 arg4, s32 arg5, s3
     return arg2;
 }
 s32 func_1000F568(s32, s32);
-void func_15114D24(void *, s32, s32, s16, s32, s32);
+void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 
 void func_1509F47C(s32 arg0, s32 arg1, s32 arg2, s32 objectId, s32 arg4, s32 arg5) {
     void *sp24;
 
     sp24 = placed_object_find_by_id(objectId);
-    func_15114D24(sp24, func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF),
+    placed_object_play_sound(sp24, func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF),
                   arg2, arg4, arg5, 0);
 }
 s32 func_1000F568(s32, s32);
@@ -164,11 +164,11 @@ s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
                    entry->x, entry->y, entry->z,
                    (s32)arg4, limit);
 }
-/* Call context: func_10010F30: unique active project prototype */
-s32 func_10010F30(s32, s32, s32, s32, s32);
+/* Call context: sound_play_with_pan: unique active project prototype */
+s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 
 s32 func_1509F5A8(s32 arg0, s32 arg1, s32 arg2) {
-    return func_10010F30(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), (u16)arg2, 0x40, 0, 0);
+    return sound_play_with_pan(func_1000F568(arg0, ((arg1 - arg0) + 1) & 0xFF), (u16)arg2, 0x40, 0, 0);
 }
 void func_1509F5F4(s32 arg0, u32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 result;
@@ -199,11 +199,11 @@ void func_1509F660(s32 arg0, s32 arg1) {
         func_100109D0(temp_v0);
     }
 }
-/* Call context: func_10010F30: unique active project prototype */
-s32 func_10010F30(s32, s32, s32, s32, s32);
+/* Call context: sound_play_with_pan: unique active project prototype */
+s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 
 s32 func_1509F6B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return func_10010F30(arg0, (u16)arg1, (u8)arg3, (s16)arg2, 0);
+    return sound_play_with_pan(arg0, (u16)arg1, (u8)arg3, (s16)arg2, 0);
 }
 s32 actor_find_by_spawn_index(s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);

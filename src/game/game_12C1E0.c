@@ -34,7 +34,7 @@ const Vec3f D_800A2080[2][6] = {
     },
 };
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_150FF288(void *);
 void func_150FF2AC(void *, void *, void *, void *);
 void func_150FF2D4(u8 *, void *, f32 *, void *, void *, f32 *, s32, s32,
@@ -78,10 +78,10 @@ void func_150FED30(Actor *owner, s32 arg1, s32 group) {
         func_150FF2D4(&valid, points, position, hit, normal, direction,
                      (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
                      (s32)&value0, (s32)&value1, endpoint, (f32 *)owner, lookup);
-        random0 = func_150ADA68();
-        random1 = func_150ADA68();
-        randomWord = func_150ADA20();
-        if (D_800BE616 != 0) {
+        random0 = random_fraction();
+        random1 = random_fraction();
+        randomWord = random_u32();
+        if (gMultiplayer != 0) {
             kind = 0x35;
         } else {
             kind = 0x1A;
@@ -169,7 +169,7 @@ void func_150FF084(Actor *owner, s32 arg1, s32 group) {
                         (s32)&value0, (s32)&value1, endpoint, (f32 *)owner, lookup);
         func_150F7470(position, direction, value0, value1, value1 == 0 ? 0 : 1, 0,
                         54.000004f, 0.018518517f, 300.0f, owner, 1, 1, 1, 0,
-                        0x1A, 1, ((u32)func_150ADA20() % 5U) + 0x327, 0,
+                        0x1A, 1, ((u32)random_u32() % 5U) + 0x327, 0,
                         *(u8 *)((u8 *)&arg1 + 3), group);
         if (valid != 0) {
             func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
@@ -229,8 +229,8 @@ void func_150FF2D4(u8 *arg0, void *arg1, f32 *arg2, void *arg3,
                    arg10, arg11, arg12);
 }
 
-f32 func_150ADA68(void);
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+f32 random_fraction(void);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
     u8 index;
@@ -256,18 +256,18 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
     packet.unk_47 = 7;
     packet.viewMask = 0xFF;
     packet.visibility = 0;
-    packet.timer = (func_150ADA20() & 3) + 3;
+    packet.timer = (random_u32() & 3) + 3;
     for (index = 0; index < 6; index++) {
-        packet.width = func_150ADA68() * 11.1f + 5.0f;
-        packet.height = func_150ADA68() * 0.9990001f + 2.483f;
+        packet.width = random_fraction() * 11.1f + 5.0f;
+        packet.height = random_fraction() * 0.9990001f + 2.483f;
         packet.unk_28 = ((Vec3f *)arg1)[index];
-        packet.alpha = ((u32)func_150ADA20() % 156U) + 0x64;
-        if (func_150ADA20() & 1) {
+        packet.alpha = ((u32)random_u32() % 156U) + 0x64;
+        if (random_u32() & 1) {
             variant = 2;
         } else {
             variant = 0;
         }
-        func_1513D2F0(&packet, &D_800A4AA0, 0, 0, 0, 0x1B,
+        beam_effect_create_with_colors(&packet, &gBeamDefaultColors, 0, 0, 0, 0x1B,
                       variant + 1, 0, 0, 0, arg2, group);
     }
 }
@@ -296,7 +296,7 @@ s32 func_150FF6E0(Vec3f *arg0, void *arg1, Vec3f *arg2, Vec3f *arg3,
     void *output[10];
     u8 index;
 
-    variant = func_150ADA20() & 1;
+    variant = random_u32() & 1;
     input[0] = &D_800A2050;
     input[1] = &D_800A2068;
     input[2] = &D_800A2074;

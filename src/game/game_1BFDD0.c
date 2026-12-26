@@ -53,8 +53,8 @@ typedef struct Game1BFDD0Emitter {
     s8 expiredCallback;
 } Game1BFDD0Emitter;
 
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
-f32 func_150ADA68(void);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
+f32 random_fraction(void);
 
 void func_151929A4(TimedEffect *arg0) {
     SpriteEffect *result;
@@ -67,7 +67,7 @@ void func_151929A4(TimedEffect *arg0) {
     Vec3f *velocity;
 
     packet = (Game1BFDD0Packet *)(arg0 + 1);
-    packet->value += (312.0f + func_150ADA68() * 599.0f) * 0.001f * gFrameTimeStep;
+    packet->value += (312.0f + random_fraction() * 599.0f) * 0.001f * gFrameTimeStep;
     if ((packet->value > 1.0f) && (func_1515C0F8((void *)packet->owner, (u8 **)&velocity) != 0)) {
         emitter.texture = 0x29;
         emitter.modes = 0xE03;
@@ -96,10 +96,10 @@ void func_151929A4(TimedEffect *arg0) {
         extra = 0.95000005f;
         scale = -1.516f;
         do {
-            side = func_150ADA20() & 1;
-            emitter.timer = func_150ADA20() % 31U + 0x14;
-            emitter.alpha = func_150ADA20() % 156U + 0x64;
-            speed = func_150ADA68() * 150.0f + 100.0f;
+            side = random_u32() & 1;
+            emitter.timer = random_u32() % 31U + 0x14;
+            emitter.alpha = random_u32() % 156U + 0x64;
+            speed = random_fraction() * 150.0f + 100.0f;
             emitter.halfWidth = speed;
             emitter.halfHeight = speed;
             if (side != 0) {
@@ -112,16 +112,16 @@ void func_151929A4(TimedEffect *arg0) {
             emitter.z += packet->owner->z_position;
             emitter.y = packet->owner->groundY + 20.0f;
             emitter.flags &= ~0xC0;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emitter.flags |= 0x40;
             }
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emitter.flags |= 0x80;
             }
             emitter.velocityX = velocity->x * scale;
             emitter.velocityY = velocity->y * scale;
             emitter.velocityZ = velocity->z * scale;
-            result = func_15130374((SpriteEffectParams *)&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create((SpriteEffectParams *)&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 4);
             }

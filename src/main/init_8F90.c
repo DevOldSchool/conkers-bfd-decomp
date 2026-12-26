@@ -70,8 +70,8 @@ typedef struct {
     s32 values[2][66];
 } AudioEffectParameters;
 
-u8 D_8002AE40 = 0;
-u32 D_8002AE44 = 0;
+u8 gAudioStarted = 0;
+u32 gAudioFrameCount = 0;
 u32 D_8002AE48 = 0;
 s32 D_8002AE4C = 0;
 u32 D_8002AE50 = 0;
@@ -106,7 +106,7 @@ void D_10009B2C(void *);
 void D_10009B90(void *);
 void D_10009B4C(void *);
 void bzero(void *, s32);
-extern AudioTaskRecord *D_8003E390[3];
+extern AudioTaskRecord *gAudioTaskRecords[3];
 extern AudioDmaNode D_800406B8[];
 extern AudioBufferState D_80040AC8[];
 
@@ -137,14 +137,14 @@ void func_80008F90(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc) {
     c->retain = D_10009B90;
     c->releaseNow = D_10009B4C;
     fsize = (f32)amc->frames * c->outputRate / 30.0f;
-    D_80040F8C = (s32)fsize;
-    if (D_80040F8C < fsize) {
-        D_80040F8C++;
+    gAudioFrameSamples = (s32)fsize;
+    if (gAudioFrameSamples < fsize) {
+        gAudioFrameSamples++;
     }
-    D_80040F8C = (D_80040F8C / 184) * 184 + 184;
-    D_80040F88 = D_80040F8C - 184;
-    D_80040F90 = D_80040F8C + 0x54;
-    D_80040F84 = 0;
+    gAudioFrameSamples = (gAudioFrameSamples / 184) * 184 + 184;
+    gAudioShortFrameSamples = gAudioFrameSamples - 184;
+    D_80040F90 = gAudioFrameSamples + 0x54;
+    gAudioShortFrameCooldown = 0;
     {
         AudioEffectParameters effects = D_8002AE54;
 
@@ -189,27 +189,27 @@ void func_80008F90(AudioDriverConfig *c, s32 pri, AudioDeviceConfig *amc) {
         ((AudioWorkSlots *)D_8003E388)->tasks[i]->completion.record = ((AudioWorkSlots *)D_8003E388)->tasks[i];
         ((AudioWorkSlots *)D_8003E388)->tasks[i]->buffer = alHeapDBAlloc(0, 0, c->heap, 1, D_80040F90 * 4);
     }
-    osCreateMesgQueue(&D_8003E608, D_8003E620, 8);
-    osCreateMesgQueue(&D_8003E5D0, D_8003E5E8, 8);
+    osCreateMesgQueue(&gAudioCompletionQueue, D_8003E620, 8);
+    osCreateMesgQueue(&gAudioQueue, D_8003E5E8, 8);
     osCreateMesgQueue(&D_80041298, D_800412B0, 0x20);
     osCreateMesgQueue(&D_800416F0, D_80041708, 0x28);
     func_800037F0((OSThread *)D_8003E3A0, 4, D_10009400, 0, &D_800406A0, pri);
-    D_8002AE40 = 1;
+    gAudioStarted = 1;
     osStartThread((OSThread *)D_8003E3A0);
 }
 void osStopThread(OSThread *);
 
 void func_800093CC(void) {
-    if (D_8002AE40 != 0) {
+    if (gAudioStarted != 0) {
         osStopThread((OSThread *)D_8003E3A0);
     }
 }
 
-void func_800051C8(SchedulerClient *, OSMesgQueue *);
-s32 func_800095A0(AudioTaskRecord *, AudioTaskRecord *);
+void scheduler_add_client(SchedulerClient *, OSMesgQueue *);
+s32 audio_make_frame(AudioTaskRecord *, AudioTaskRecord *);
 void func_80018E0C(void *);
 
-void func_80009400(s32 arg0) {
+void audio_thread(s32 arg0) {
     u32 done;
     AudioTaskRecord *previous;
     void *message;
@@ -224,10 +224,10 @@ void func_80009400(s32 arg0) {
     cadence = 0;
     first = 1;
     client.flags = 0;
-    func_800051C8(&client, &D_8003E5D0);
+    scheduler_add_client(&client, &gAudioQueue);
     while (done == 0) {
-        osRecvMesg(&D_8003E5D0, &message, 1);
-        if (D_8002AC5C != 0) {
+        osRecvMesg(&gAudioQueue, &message, 1);
+        if (gShuttingDown != 0) {
             *(s16 *)message = 4;
         }
         type = *(s16 *)message;
@@ -237,9 +237,9 @@ void func_80009400(s32 arg0) {
                 cadence = 0;
             }
             if (cadence == 0 &&
-                func_800095A0(D_8003E390[D_8002AE44 % 3U], previous) != 0) {
+                audio_make_frame(gAudioTaskRecords[gAudioFrameCount % 3U], previous) != 0) {
                 if (first == 0) {
-                    osRecvMesg(&D_8003E608, &message, 1);
+                    osRecvMesg(&gAudioCompletionQueue, &message, 1);
                     previous = ((AudioCompletionMessage *)message)->record;
                 }
                 first = 0;
@@ -256,7 +256,7 @@ void func_80009400(s32 arg0) {
     }
     func_80018E0C(D_8003E640);
     for (;;) {
-        osRecvMesg(&D_8003E5D0, &message, 1);
+        osRecvMesg(&gAudioQueue, &message, 1);
     }
 }
 u32 osVirtualToPhysical(void *);
@@ -266,7 +266,7 @@ void func_8000A03C(void);
 Acmd *func_80019498(Acmd *, s32 *, s16 *, s32);
 void osWritebackDCacheAll(void);
 
-s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
+s32 audio_make_frame(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     s16 *audioPtr;
     Acmd *cmdp;
     s32 cmdLen;
@@ -281,13 +281,13 @@ s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     if (lastInfo != NULL) {
         osAiSetNextBuffer(lastInfo->adjustedBuffer, lastInfo->samples << 2);
     }
-    if (samplesLeft >= 0xF9 && D_80040F84 == 0) {
-        info->samples = D_80040F88;
-        D_80040F84 = 2;
+    if (samplesLeft >= 0xF9 && gAudioShortFrameCooldown == 0) {
+        info->samples = gAudioShortFrameSamples;
+        gAudioShortFrameCooldown = 2;
     } else {
-        info->samples = D_80040F8C;
-        if (D_80040F84 != 0) {
-            D_80040F84--;
+        info->samples = gAudioFrameSamples;
+        if (gAudioShortFrameCooldown != 0) {
+            gAudioShortFrameCooldown--;
         }
     }
     end = (u32)audioPtr + (info->samples << 2);
@@ -303,7 +303,7 @@ s32 func_800095A0(AudioTaskRecord *info, AudioTaskRecord *lastInfo) {
     }
     t = &info->scheduler;
     t->next = NULL;
-    t->completionQueue = &D_8003E608;
+    t->completionQueue = &gAudioCompletionQueue;
     t->completionMessage = &info->completion;
     t->flags = 2;
     t->framebuffer = NULL;
@@ -355,7 +355,7 @@ s32 func_800097CC(s32 addr, s32 len, void *state) {
         if (dmaPtr->address > addr) {
             break;
         } else if (addrEnd <= buffEnd) {
-            dmaPtr->frame = D_8002AE44;
+            dmaPtr->frame = gAudioFrameCount;
             foundBuffer = dmaPtr->buffer + addr - dmaPtr->address;
             return (s32)osVirtualToPhysical(foundBuffer);
         }
@@ -398,7 +398,7 @@ s32 func_800097CC(s32 addr, s32 len, void *state) {
     delta = addr & 1;
     addr -= delta;
     dmaPtr->address = addr;
-    dmaPtr->frame = D_8002AE44;
+    dmaPtr->frame = gAudioFrameCount;
     osPiStartDma(&D_80040F98[D_8002AE48++], 1, 0, addr, foundBuffer, 0x800,
                   &D_80041298);
     return (s32)(osVirtualToPhysical(foundBuffer) + delta);
@@ -433,7 +433,7 @@ void func_800099BC(void) {
     if (record != 0) {
         do {
             next = record->next;
-            if (record->frame + 1 < D_8002AE44) {
+            if (record->frame + 1 < gAudioFrameCount) {
                 if (record == (AudioDmaNode *)D_80040F78.field4) {
                     D_80040F78.field4 = (s32)next;
                 }
@@ -467,7 +467,7 @@ void func_800099BC(void) {
         } while (next != 0);
     }
     D_8002AE48 = 0;
-    D_8002AE44++;
+    gAudioFrameCount++;
 }
 void func_80009B2C(void *arg0) {
     if (((u32)arg0 & 1) == 0) {

@@ -31,7 +31,7 @@ void func_1515D4D4(s32, s32, s32, u8);
 
 void func_150091D0(void) {
     s32 i;
-    D_800DCD78 = NULL;
+    gPointLights = NULL;
     D_800DCD7C = 1;
     D_800DCD80 = NULL;
     D_800DCD84 = NULL;
@@ -57,11 +57,11 @@ void func_150092DC(void) {
     u32 var_s0;
 
     var_s0 = 0;
-    if (D_800D3094 != 0) {
+    if (gZoneCount != 0) {
         do {
             func_15009334(var_s0);
             var_s0 += 1;
-        } while (var_s0 < D_800D3094);
+        } while (var_s0 < gZoneCount);
     }
 }
 
@@ -162,7 +162,7 @@ void func_15009628(PointLight *light, s32 arg1) {
     descriptor.updateCallback = -1;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = packed.bytes[arg1 - 3];
-    func_1516037C(&descriptor, light, 0, 0xFF, 1);
+    light_effect_create_with_light(&descriptor, light, 0, 0xFF, 1);
 }
 
 void func_1500969C(PointLight *light, u8 arg1) {
@@ -182,7 +182,7 @@ void func_150096C4(PointLight *light, s32 arg1) {
     descriptor.updateCallback = -1;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = packed.bytes[arg1 - 8];
-    func_1516037C(&descriptor, light, 0, 0xFF, 1);
+    light_effect_create_with_light(&descriptor, light, 0, 0xFF, 1);
 }
 
 
@@ -266,7 +266,7 @@ void func_15009A38(PointLight *light, s32 arg1) {
     sp20.updateCallback = -1;
     sp20.timer = 0x12C;
     sp20.callbackSet = D_80095B6C[arg1 - 0x45];
-    func_1516037C(&sp20, light, 0, 0xFF, 1);
+    light_effect_create_with_light(&sp20, light, 0, 0xFF, 1);
 }
 LightEffect *func_15162FAC(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4, s8 arg5, u8 arg6, s32 arg7);
 
@@ -289,7 +289,7 @@ typedef struct Game36680LightParameters {
 } Game36680LightParameters;
 
 s32 func_15187EC0(s32, f32, u8, u8, u8, u8, u8, u8);
-/* These callers consume the allocation pointer left by func_1516037C. */
+/* These callers consume the allocation pointer left by light_effect_create_with_light. */
 LightEffect *func_1516387C(PointLight *, u8, s8, s16, u8, s32, u8, s32);
 
 void func_15009BD0(PointLight *light, s32 arg1) {
@@ -469,7 +469,7 @@ void func_1500A6D8(PointLight *light, s32 arg1) {
         descriptor.updateCallback = 0x17;
         descriptor.timer = 0x12C;
         descriptor.callbackSet = 0;
-        result = func_1516037C(&descriptor, light, 0x18, 255, 1);
+        result = light_effect_create_with_light(&descriptor, light, 0x18, 255, 1);
         if (result != 0) {
             memcpy(result + 1, &attachment, 0x18);
         }
@@ -505,7 +505,7 @@ void func_1500A7E8(PointLight *light, s32 arg1) {
         descriptor.updateCallback = 0x17;
         descriptor.timer = 0x12C;
         descriptor.callbackSet = 0;
-        result = func_1516037C(&descriptor, light, 0x18, 255, 1);
+        result = light_effect_create_with_light(&descriptor, light, 0x18, 255, 1);
         if (result != 0) {
             memcpy(result + 1, &attachment, 0x18);
         }
@@ -544,13 +544,13 @@ void func_1500A990(s32 arg0) {
     parameters[4] = 30.0f;
     parameters[5] = 50.0f;
     seed = osGetCount();
-    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
+    fraction = (f32)((random_u32() * seed) & 0xFFFFU) * 1.5259022e-05f;
     parameters[6] = (fraction + fraction) * 3.1415927f;
     seed = osGetCount();
-    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
+    fraction = (f32)((random_u32() * seed) & 0xFFFFU) * 1.5259022e-05f;
     parameters[7] = (fraction + fraction) * 3.1415927f;
     seed = osGetCount();
-    fraction = (f32)((func_150ADA20() * seed) & 0xFFFFU) * 1.5259022e-05f;
+    fraction = (f32)((random_u32() * seed) & 0xFFFFU) * 1.5259022e-05f;
     parameters[8] = (fraction + fraction) * 3.1415927f;
     parameters[9] = -0.13700001f;
     parameters[10] = 0.048f;
@@ -666,36 +666,36 @@ u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
                   s16 arg5, s32 arg6, u8 arg7, s32 arg8) {
     s16 scale;
 
-    if (arg0 >= D_800B0DF0->maxGroundSprites - 1) {
-        return D_800B0DF0->maxGroundSprites - 1;
+    if (arg0 >= gSceneHeader->maxGroundSprites - 1) {
+        return gSceneHeader->maxGroundSprites - 1;
     }
-    D_800DDD18[arg0].x = arg3;
-    D_800DDD18[arg0].y = arg4;
-    D_800DDD18[arg0].z = arg5;
+    gGroundSprites[arg0].x = arg3;
+    gGroundSprites[arg0].y = arg4;
+    gGroundSprites[arg0].z = arg5;
     if (D_800DDBD0[arg1] >= 2) {
         if ((1 << arg1) & D_800DDC00) {
-            D_800DDD18[arg0].phase = (arg1 << 2) + (arg8 & 1);
+            gGroundSprites[arg0].phase = (arg1 << 2) + (arg8 & 1);
         } else {
             // RULE-EXCEPTION: operand order, 0x1500AFE8 addu $t6,$t3,$t5 adds arg0 & 3 first; (arg1 << 2) + (arg0 & 3) scores 400
-            D_800DDD18[arg0].phase = (arg0 & 3) + (arg1 << 2);
+            gGroundSprites[arg0].phase = (arg0 & 3) + (arg1 << 2);
         }
     } else {
-        D_800DDD18[arg0].phase = 0x3C;
+        gGroundSprites[arg0].phase = 0x3C;
     }
-    D_800DDD18[arg0].type = (arg2 << 5) | arg1;
-    D_800DDD18[arg0].variant = arg7;
-    D_800DDD18[arg0].texture = D_800DDBC0[arg1];
+    gGroundSprites[arg0].type = (arg2 << 5) | arg1;
+    gGroundSprites[arg0].variant = arg7;
+    gGroundSprites[arg0].texture = D_800DDBC0[arg1];
     if (arg6 != 0) {
         // RULE-EXCEPTION: redundant + arg6 - arg6, reference performs it (0x1500B07C addu $t2,$t8,$a3; 0x1500B084 subu $a0,$t2,$a3); without it scores 4635
         scale = guRandom() % arg6 + arg6 - arg6 + 0x100;
-        D_800DDD18[arg0].width = (D_800BE438[arg1][0] * scale) >> 10;
+        gGroundSprites[arg0].width = (D_800BE438[arg1][0] * scale) >> 10;
         if (D_80095CE0[D_800DDBC0[arg1]].flags & 4) {
             scale = scale + (guRandom() % arg6) * 4;
         }
-        D_800DDD18[arg0].height = (D_800BE438[arg1][1] * scale) >> 10;
+        gGroundSprites[arg0].height = (D_800BE438[arg1][1] * scale) >> 10;
     } else {
-        D_800DDD18[arg0].width = D_800BE438[arg1][0] >> 2;
-        D_800DDD18[arg0].height = D_800BE438[arg1][1] >> 2;
+        gGroundSprites[arg0].width = D_800BE438[arg1][0] >> 2;
+        gGroundSprites[arg0].height = D_800BE438[arg1][1] >> 2;
     }
     return arg0 + 1;
 }
@@ -869,11 +869,11 @@ void func_1500BE68(void) {
     D_800DDD1C = 0;
     D_8008CEB0 = 0;
     D_800DDC04 = D_800DDC00 = D_800DDC08 = 0;
-    D_800DDD20 = 0;
+    gGroundSpriteCount = 0;
     func_1500BE40(0);
 }
 void func_1500AD84(s32, s32, s32);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 void func_1517B89C(s32, s32);
 
 void func_1500BEC0(void) {
@@ -886,33 +886,33 @@ void func_1500BEC0(void) {
     u8 *frames;
 
     func_1500BE68();
-    if (D_800B0DF0->maxGroundSprites != 0 && (gLevel != LEVEL_THE_WINDMILL || D_80038080 != 0) && gLevel != LEVEL_FRONTEND) {
+    if (gSceneHeader->maxGroundSprites != 0 && (gLevel != LEVEL_THE_WINDMILL || D_80038080 != 0) && gLevel != LEVEL_FRONTEND) {
         i = 0;
         choice = (Game36680ResourceChoice *)D_800BE4A0;
         for (; i < 15; i++) {
             func_1500AD84(i, choice->id, choice->flags);
             choice++;
         }
-        D_800DDD18 = memory_alloc(D_800B0DF0->maxGroundSprites * sizeof(GroundSprite), 1, 2, 0);
-        func_1510F800(0);
+        gGroundSprites = memory_alloc(gSceneHeader->maxGroundSprites * sizeof(GroundSprite), 1, 2, 0);
+        collision_select_layer(0);
         if (D_800DBE5C != 0) {
             for (i = 0; i < D_800DBE4C; i++) {
                 packed = D_800DBE5C[i];
                 if (packed & 0xF0000) {
                     resource = ((packed >> 16) & 15) - 1;
                     variant = (packed >> 20) & 7;
-                    D_800DDD20 = D_8008CEB8[D_8008CF00[D_800DDC80[resource]][variant].creator].create(
+                    gGroundSpriteCount = D_8008CEB8[D_8008CF00[D_800DDC80[resource]][variant].creator].create(
                         D_8008CF00[D_800DDC80[resource]][variant].value, (u8)variant, resource, ((packed >> 5) & 3) ^ 3,
-                        D_800DDD20, &D_800DBE3C[i][0]);
+                        gGroundSpriteCount, &D_800DBE3C[i][0]);
                     D_800BE478[resource]++;
                 }
             }
         }
-        for (i = 0; i < D_800DDD20; i++) {
-            D_800DDD18[i].touched = 0;
+        for (i = 0; i < gGroundSpriteCount; i++) {
+            gGroundSprites[i].touched = 0;
         }
         D_8008CEB4 = 0;
-        func_1517B89C(0, D_800DDD20 - 1);
+        func_1517B89C(0, gGroundSpriteCount - 1);
         for (i = 0, phase = D_800DDC90; i != 60; i++, phase++) {
             resource = i >> 2;
             frames = &D_800DDBD0[resource];

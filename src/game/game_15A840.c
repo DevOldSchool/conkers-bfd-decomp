@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void func_1508EF80(f32 *, f32 *, f32, f32 *);
+void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 
 typedef struct Game15A840State {
     u8 pad0[0x14];
@@ -32,7 +32,7 @@ typedef struct Game15A840Owner {
     Game15A840State state;
 } Game15A840Owner;
 
-void func_1512D390(Game15A840Owner *arg0) {
+void camera_orbit_from_buttons(Game15A840Owner *arg0) {
     Game15A840State *state;
     u16 input;
     f32 value;
@@ -64,13 +64,13 @@ void func_1512D390(Game15A840Owner *arg0) {
                 state->counter = 0x14;
                 return;
             }
-            func_1508EF80(arg0->vector, arg0->target,
+            vector_rotate_about_point(arg0->vector, arg0->target,
                          (state->rate * gFrameTimeStep) / 2.5f, arg0->vector);
         }
     } else {
         if (state->rate != 0.0f) {
             state->rate -= state->rate * 0.2f * gFrameTimeStep;
-            func_1508EF80(arg0->vector, arg0->target,
+            vector_rotate_about_point(arg0->vector, arg0->target,
                          (state->rate * gFrameTimeStep) / 2.5f, arg0->vector);
         }
     }

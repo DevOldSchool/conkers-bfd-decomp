@@ -12,10 +12,10 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6210.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/view_test_box_current.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6354.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6360.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/view_test_box.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6500.s")
 typedef struct GameD36C0CodeEntry {
     u16 byte_offset;
@@ -28,7 +28,7 @@ typedef struct GameD36C0TreeNode {
     s16 one_offset;
 } GameD36C0TreeNode;
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/func_150A6760.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D36C0/visibility_decode_row.s")
 
 /*
  * This unit's .rodata section, 0x8009F6A0-0x8009F6A4 plus end-of-object

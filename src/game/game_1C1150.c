@@ -18,8 +18,8 @@ void func_151C329C(f32 *, u8, s32);
 void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 u32 osGetCount(void);
-void func_150A11C4(void *);
-s32 func_150A1DA0(Actor *, Zone *, s32);
+void zone_check_actor(void *);
+s32 zone_test_actor(Actor *, Zone *, s32);
 
 void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
     f32 pos[3];
@@ -36,8 +36,8 @@ void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
         u32 end;
 
         sum = 0;
-        p = (u32)func_150A11C4;
-        end = (u32)func_150A1DA0;
+        p = (u32)zone_check_actor;
+        end = (u32)zone_test_actor;
         while (p < end) {
             sum ^= *(s32 *)p;
             p += 4;
@@ -294,7 +294,7 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         config.chance = 0.5f;
         func_15153F18(&angles, &config, (s32)scratch, 0xFF, 1);
         event.flags = 1;
-        event.timer = func_150ADA20() % 11U + 0x14;
+        event.timer = random_u32() % 11U + 0x14;
         event.strength = 8;
         event.updateCallback = -1;
         event.viewMask = 1;
@@ -318,8 +318,8 @@ typedef struct Game1C1150ActorState {
 void func_15104170(s32, s32, s32);
 
 void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
-    if ((D_8008FD90 == 1) && (arg1->field_127 == 0) &&
-        (D_800E9D00 & 8) && (arg1->timer_state->timer == 0)) {
+    if ((gPlayerCount == 1) && (arg1->field_127 == 0) &&
+        (gCheatFlags & 8) && (arg1->timer_state->timer == 0)) {
         func_15104170(arg0, (s32)arg1, arg2);
         arg1->timer_state->timer = 0x4B0;
     }
@@ -332,8 +332,8 @@ void func_15194A68(s32 arg0, s32 arg1, s32 arg2) {
     func_15138BC0(arg1, 0xFF, 1);
     func_151949F4(0, (Game1C1150ActorState *)arg0, arg1);
 }
-/* Call context: func_15083568: unique active project prototype */
-s32 func_15083568(void *, s32, s32, s32);
+/* Call context: actor_add_attachment_set: unique active project prototype */
+s32 actor_add_attachment_set(void *, s32, s32, s32);
 
 void func_15194AB4(Actor *arg0) {
     s32 var_a1;
@@ -351,7 +351,7 @@ void func_15194AB4(Actor *arg0) {
         break;
     }
     if (var_a1 != -1) {
-        func_15083568(arg0, var_a1, 0x3F800000, 0);
+        actor_add_attachment_set(arg0, var_a1, 0x3F800000, 0);
     }
 }
 void func_15138120(void *, s32, u8);
@@ -454,7 +454,7 @@ void func_1514B364(f32 *, void *, u8, s32);
 void effect_impact_lava(s32 arg0, Actor *owner, s32 arg2) {
     u8 sp2C[0x24];
 
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         func_15194DA4(arg0, (s32)owner, arg2);
     } else {
         func_1518D1C0((Game1C1150Event *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
@@ -488,9 +488,9 @@ void func_15194EA8(s32 arg0, Actor *actor, s32 arg2) {
 
     locals.sp37 = 0;
     if (actor->camera != 0) {
-        locals.sp2C = func_150ADA20();
+        locals.sp2C = random_u32();
         func_15182670(0xFF, 0xFF, 0xFF, 0xFF,
-                      (func_150ADA20() % 11U) + 0x23,
+                      (random_u32() % 11U) + 0x23,
                       actor->camera->viewIndex,
                       0xFF, 1);
     }
@@ -562,7 +562,7 @@ void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
     case 0xB1:
     case 0xB2:
     case 0xB4:
-        if (D_800BE616 != 0) {
+        if (gMultiplayer != 0) {
             info.period = 125;
             info.elapsed = 5;
             if (arg0->id == 0xFF &&
@@ -633,7 +633,7 @@ typedef struct Game1C1150Actor {
     u8 health;
 } Game1C1150Actor;
 
-u8 *func_1505ED34(void);
+u8 *actor_find_free(void);
 s32 func_150838EC(u8 *, s32, s32, f32);
 void func_150D10E4(u8 *, u8);
 
@@ -645,11 +645,11 @@ void func_151951E0(Game1C1150Actor *arg0) {
     func_15194AB4((Actor *)arg0);
     arg0->state = 0x28;
     arg0->xzVelocity = -3.0f;
-    arg0->unk_BC = -10.0f - (f32)(func_150ADA20() % 5U);
-    arg0->unk_148 = (f32)(func_150ADA20() % 10U) - 5.0f;
+    arg0->unk_BC = -10.0f - (f32)(random_u32() % 5U);
+    arg0->unk_148 = (f32)(random_u32() % 10U) - 5.0f;
     arg0->yVelocity = 0.0f;
     arg0->gravity = 0.0f;
-    child = (Game1C1150Actor *)func_1505ED34();
+    child = (Game1C1150Actor *)actor_find_free();
     child->state = 0x28;
     child->id = arg0->id;
     child->immune = 0xFF;
@@ -664,15 +664,15 @@ void func_151951E0(Game1C1150Actor *arg0) {
     child->xzScale = arg0->xzScale;
     child->yScale = arg0->yScale;
     child->xzVelocity = 10.0f;
-    child->unk_BC = (f32)(func_150ADA20() % 5U) + 10.0f;
-    child->unk_148 = (f32)(func_150ADA20() % 10U) - 5.0f;
+    child->unk_BC = (f32)(random_u32() % 5U) + 10.0f;
+    child->unk_148 = (f32)(random_u32() % 10U) - 5.0f;
     child->textureIndex[0] = arg0->textureIndex[0];
     child->textureIndex[1] = arg0->textureIndex[1];
     child->textureIndex[2] = arg0->textureIndex[2];
     child->textureIndex[3] = arg0->textureIndex[3];
     child->textureIndex[4] = arg0->textureIndex[4];
     child->textureIndex[5] = arg0->textureIndex[5];
-    child->moveAngle += (f32)(func_150ADA20() % 10922U) - 5461.3335f;
+    child->moveAngle += (f32)(random_u32() % 10922U) - 5461.3335f;
     child->yaw = (arg0->moveAngle + 0x4000) * 0.005493164f;
     child->unk_F8 = arg0->unk_F8;
     child->hiddenJoints |= 0x0FFF0000;
@@ -682,7 +682,7 @@ void func_151951E0(Game1C1150Actor *arg0) {
 }
 void func_15137610(void *, void *, void *, s32, u8, s32);
 void func_1514373C(f32, f32, f32 *, f32 *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game1C1150BoundsLocals {
     Vec3f direction;
@@ -699,7 +699,7 @@ void func_15195528(Actor *arg0, Actor *arg1, s32 arg2) {
     } else if (arg1 != 0) {
         angle = arg1->yaw - 90.0f;
     } else {
-        angle = func_150ADA68() * 360.0f;
+        angle = random_fraction() * 360.0f;
     }
     func_1514373C(angle * 0.017453292f, 1.0f, &locals.direction.x, &locals.direction.z);
     locals.direction.y = 0.0f;
@@ -737,7 +737,7 @@ void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
     Game205C90EffectParams packet;
 
     packet.flags = 1;
-    packet.timer = (func_150ADA20() % 11U) + 0x14;
+    packet.timer = (random_u32() % 11U) + 0x14;
     packet.strength = 8;
     packet.updateCallback = -1;
     packet.viewMask = 1;

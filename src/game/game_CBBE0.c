@@ -14,10 +14,10 @@ typedef struct GameCBBE0Args {
     s32 value2;
 } GameCBBE0Args;
 
-void func_1000D96C(s32, s32, s32);
-void func_1000DF68(s32, s32, s32);
-void func_1000DE1C(s32, s32);
-s32 func_1000E46C(s32, s32, s32, s32);
+void music_change(s32, s32, s32);
+void music_set_volume(s32, s32, s32);
+void music_stop(s32, s32);
+s32 music_set_channel_volume(s32, s32, s32, s32);
 s32 func_1000E654(s32, s32, s32, s32);
 void func_1000E054(s32, s32);
 
@@ -27,31 +27,31 @@ s32 func_1509E730(s32 arg0, u32 kind, GameCBBE0Args *args) {
 
     switch (kind) {
     case 0:
-        func_1000D96C(arg0 & 0xFFF, args->value0, args->value1);
+        music_change(arg0 & 0xFFF, args->value0, args->value1);
         return 1;
     case 2:
-        func_1000DF68(arg0 & 0xFFF, args->value0, 0);
+        music_set_volume(arg0 & 0xFFF, args->value0, 0);
         return 1;
     case 5:
-        func_1000DF68(arg0 & 0xFFF, args->value0, 1);
+        music_set_volume(arg0 & 0xFFF, args->value0, 1);
         return 1;
     case 1:
-        func_1000DE1C(arg0 & 0xFFF, args->value0);
+        music_stop(arg0 & 0xFFF, args->value0);
         return 1;
     case 3:
-        if (D_800D3840 == 5) {
-            return func_1000E46C(arg0 & 0xFFF, args->value0, args->value1, args->value2);
+        if (gEventArgumentCount == 5) {
+            return music_set_channel_volume(arg0 & 0xFFF, args->value0, args->value1, args->value2);
         }
-        return func_1000E46C(arg0 & 0xFFF, args->value0, args->value1, 0x3C);
+        return music_set_channel_volume(arg0 & 0xFFF, args->value0, args->value1, 0x3C);
     case 4:
         value = arg0 & 0xFFF;
-        if (D_800D3840 == 5) {
+        if (gEventArgumentCount == 5) {
             return func_1000E654(arg0 & 0xFFF, args->value0, args->value1, args->value2 & 0xFFF);
         }
         return func_1000E654(value, args->value0, args->value1, value);
     case 6:
         mode = 1;
-        if (D_800D3840 == 3) {
+        if (gEventArgumentCount == 3) {
             mode = args->value0;
         }
         func_1000E054(arg0 & 0xFFF, mode);

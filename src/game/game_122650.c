@@ -24,23 +24,23 @@ s32 func_150F51BC(void) {
     }
     return 0;
 }
-void func_10010F30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void sound_play_with_pan(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void level_w3_horror_intro_update(s32 arg0) {
     s32 state = D_800CC454 & 0x1F;
 
     if ((state == 3) || (state == 4)) {
         if (gFrameTicks < D_80088B44) {
-            if (D_800C35EA[0] == 1) {
+            if (gCutsceneState[0] == 1) {
                 return;
             }
             D_80088B44 -= gFrameTicks;
         } else {
-            D_80088B44 = (func_150ADA20() & 0x3F) + 0xC0;
-            func_10010F30(
+            D_80088B44 = (random_u32() & 0x3F) + 0xC0;
+            sound_play_with_pan(
                 0xF,
                 0x4650,
-                ((func_150ADA20() & 0x3F) + 0x20) & 0xFF,
+                ((random_u32() & 0x3F) + 0x20) & 0xFF,
                 0,
                 0
             );

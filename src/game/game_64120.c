@@ -205,7 +205,7 @@ void func_15036CE8(void) {
             }
             break;
         }
-        if (D_800C35EA[0] == 1 && D_800C3FFA == 0) {
+        if (gCutsceneState[0] == 1 && D_800C3FFA == 0) {
             D_800C3FFA = 1;
             return;
         }
@@ -215,7 +215,7 @@ void func_15036CE8(void) {
             mode = 7;
             last = 0;
             first = 1;
-            if (D_800D154C->unk2F8 & 0x100) {
+            if (gActorCurrent->unk2F8 & 0x100) {
                 block->field3A[0] = 0x2D;
                 block->field40[0] = 0x40;
             } else {
@@ -230,7 +230,7 @@ void func_15036CE8(void) {
             // RULE-EXCEPTION: compiler-deleted, dead store; value is not read on this path, but the constant fill for the stores below then follows the mode load (0x15036E38 addiu $v1,$zero,0xC between lui $at and 0x15036E3C lwc1 $fv0); without it the fill precedes it (score 200)
             value = -99999.0f;
         }
-        if (D_800C3FFA == 0 && !(D_800D154C->unk2F8 & 0x100)) {
+        if (D_800C3FFA == 0 && !(gActorCurrent->unk2F8 & 0x100)) {
             D_800C3FE8[0] = -99999.0f;
             D_800C3FE8[1] = -99999.0f;
             D_800C3FE8[2] = -99999.0f;
@@ -418,7 +418,7 @@ void func_15036F34(void) {
         modeB = 3;
         break;
     case 0x8A:
-        if (D_800BE616 != 0) {
+        if (gMultiplayer != 0) {
             return;
         }
         modeA = 4;
@@ -748,7 +748,7 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
     D_800C3FD0[0] = -99999.0f;
     D_800C3FD0[1] = -99999.0f;
     D_800C3FD0[2] = -99999.0f;
-    if (D_800C35EA[0] == 1 || D_800C35EA[1] == 1) {
+    if (gCutsceneState[0] == 1 || gCutsceneState[1] == 1) {
         return;
     }
     record = &gActors[ownerIndex];
@@ -919,7 +919,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
     found = -1;
     includeSameType = 1;
     excludedType = -1;
-    if (D_800C35EA[0] == 1 || D_800C35EA[1] == 1) {
+    if (gCutsceneState[0] == 1 || gCutsceneState[1] == 1) {
         output[0] = -99999.0f;
         output[1] = -99999.0f;
         output[2] = -99999.0f;
@@ -1051,8 +1051,8 @@ void func_15049C40(void *, void *);
 void func_15049CB8(f32 matrix[4][4], f32 *result);
 void func_15049EDC(f32 *q0, f32 *q1, f32 t, f32 *out);
 void func_1504A140(f32 *q, f32 m[4][4]);
-void func_150A7A48(void *, void *, void *);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_multiply(void *, void *, void *);
+void matrix_rotate(void *, f32, f32, f32);
 
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -1159,7 +1159,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     block->field36[arg6] = flag;
     if (block->field33[arg6] < 2) {
         if (block->field30[arg6] > 0) {
-            if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
+            if (gPaused == 0 && gFrameTimeDivisor == 0) {
                 block->field30[arg6]--;
             }
             if (block->field30[arg6] == 0) {
@@ -1276,7 +1276,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         yaw = origYaw;
         pitch = origPitch;
     }
-    if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
+    if (gPaused == 0 && gFrameTimeDivisor == 0) {
         f32 deltaYaw;
         f32 deltaPitch;
 
@@ -1285,7 +1285,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         rateY = rate->pitchBlend;
         limitX = rate->yawStep;
         limitY = rate->pitchStep;
-        if (D_800C35EA[0] == 1) {
+        if (gCutsceneState[0] == 1) {
             rateY = rateX = 1.0f;
             limitY = limitX = 5.0f;
         }
@@ -1360,24 +1360,24 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     totalPitch = block->field40[arg6] + pitch;
     switch (arg12) {
     case 0:
-        func_150A8050(rotA, 0.0f, 0.0f, roll);
-        func_150A8050(rotC, -totalPitch, totalYaw, 0.0f);
+        matrix_rotate(rotA, 0.0f, 0.0f, roll);
+        matrix_rotate(rotC, -totalPitch, totalYaw, 0.0f);
         break;
     case 2:
-        func_150A8050(rotA, 0.0f, 0.0f, -totalPitch);
-        func_150A8050(rotC, roll, totalYaw, 0.0f);
+        matrix_rotate(rotA, 0.0f, 0.0f, -totalPitch);
+        matrix_rotate(rotC, roll, totalYaw, 0.0f);
         break;
     case 1:
-        func_150A8050(rotA, 0.0f, 0.0f, totalPitch);
-        func_150A8050(rotC, roll, totalYaw, 0.0f);
+        matrix_rotate(rotA, 0.0f, 0.0f, totalPitch);
+        matrix_rotate(rotC, roll, totalYaw, 0.0f);
         break;
     case 3:
-        func_150A8050(rotA, 0.0f, 0.0f, -totalPitch);
-        func_150A8050(rotC, -totalYaw, roll, 0.0f);
+        matrix_rotate(rotA, 0.0f, 0.0f, -totalPitch);
+        matrix_rotate(rotC, -totalYaw, roll, 0.0f);
         break;
     }
-    func_150A7A48(rotA, rotC, rotB);
-    func_150A7A48(rotB, m1, result);
+    matrix_multiply(rotA, rotC, rotB);
+    matrix_multiply(rotB, m1, result);
     result[3][0] = m0[3][0];
     result[3][1] = m0[3][1];
     result[3][2] = m0[3][2];
@@ -1411,7 +1411,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
         scale[2] = 1.0f;
     }
     if (arg9 != 0) {
-        func_150A7A48(rotB, m0, rotA);
+        matrix_multiply(rotB, m0, rotA);
         bcopy(rotA, m0, 0x40);
     } else {
         bcopy(result, m0, 0x40);
@@ -1435,7 +1435,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     }
     block->first[arg6] = yaw;
     block->second[arg6] = pitch;
-    if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0 && block->field33[arg6] > 0) {
+    if (gPaused == 0 && gFrameTimeDivisor == 0 && block->field33[arg6] > 0) {
         block->field33[arg6]--;
     }
     if (!unset) {
@@ -1717,9 +1717,9 @@ void func_1503A60C(void) {
     temp_v0[3][2] = gActors[gDebugActorIndex].unk_178;
 }
 
-void func_150A7BC0(void *);
+void matrix_identity(void *);
 void func_150A7CB0(void *, f32, f32, f32);
-void func_150A7A48(void *, void *, void *);
+void matrix_multiply(void *, void *, void *);
 void bcopy(void *, void *, s32);
 
 void func_1503A678(void) {
@@ -1758,9 +1758,9 @@ void func_1503A678(void) {
     original[0] = (*motion)[3][0];
     original[1] = (*motion)[3][1];
     original[2] = (*motion)[3][2];
-    func_150A7BC0(transform);
+    matrix_identity(transform);
     func_150A7CB0(transform, scale[0], scale[1], scale[2]);
-    func_150A7A48(motion, transform, transformed);
+    matrix_multiply(motion, transform, transformed);
     bcopy(transformed, motion, 0x40);
     (*motion)[3][0] = original[0];
     (*motion)[3][1] = original[1];
@@ -1929,7 +1929,7 @@ void func_1503A830(Actor *record) {
         } else if (record->tileMotion == 1) {
             if (record->unk278 == 0) {
                 record->unk278 = 1;
-                record->unk287 += func_150ADA20() % 20;
+                record->unk287 += random_u32() % 20;
             }
             if (record->unk282 < 174) {
                 speed = record->unk282 / 6 + 1;

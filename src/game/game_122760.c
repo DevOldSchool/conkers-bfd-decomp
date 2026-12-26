@@ -11,10 +11,10 @@ typedef struct Game122760State {
     s32 flags;
 } Game122760State;
 
-s32 func_1509BE40(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
 
 void level_w5_bank_entrance_camera_update(Game122760State *arg0) {
-    if (func_1509BE40(1, 0x401C, 6, 0x9000) != 0) {
+    if (event_script_query(1, 0x401C, 6, 0x9000) != 0) {
         arg0->flags |= 0x80000000;
     } else {
         arg0->flags &= 0x7FFFFFFF;

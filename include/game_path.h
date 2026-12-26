@@ -3,6 +3,6 @@
 
 #include "types.h"
 
-extern GameSpatialPoint **D_800D2104;
+extern GameSpatialPoint **gSpawnPaths;
 
 #endif

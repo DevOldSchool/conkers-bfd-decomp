@@ -78,13 +78,13 @@ s32 func_1514F6E8(void *arg0) {
     }
     return 1;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_1514F808(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) {
     f32 second;
     f32 first;
 
-    math_polar_to_xy((s16)(func_150ADA20() & 0xFF), arg0->spread * func_150ADA68(), &first, &second);
+    math_polar_to_xy((s16)(random_u32() & 0xFF), arg0->spread * random_fraction(), &first, &second);
     arg2[0] = ((arg0->tangent0.x * first + arg0->tangent1.x * second) + arg0->normal.x) * arg1;
     arg2[1] = ((arg0->tangent0.y * first + arg0->tangent1.y * second) + arg0->normal.y) * arg1;
     arg2[2] = ((arg0->tangent0.z * first + arg0->tangent1.z * second) + arg0->normal.z) * arg1;
@@ -104,17 +104,17 @@ void func_1514F8F8(ParticleSpreadConfig *config, Vec3f *base,
     base->x *= 1000.0f;
     base->y *= 1000.0f;
     base->z *= 1000.0f;
-    count = (func_150ADA20() % ((u32)config->streamCountRange + 1)) + config->streamCountBase;
+    count = (random_u32() % ((u32)config->streamCountRange + 1)) + config->streamCountBase;
     while (count != 0) {
-        speed = func_150ADA68() * config->speedRange + config->speedBase;
-        math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * spread, &cone.first, &cone.second);
+        speed = random_fraction() * config->speedRange + config->speedBase;
+        math_polar_to_xy((s16)(random_u32() & 0xFF), random_fraction() * spread, &cone.first, &cone.second);
         velocity.x = (axis0->x * cone.first + axis1->x * cone.second + base->x) * speed;
         velocity.y = (axis0->y * cone.first + axis1->y * cone.second + base->y) * speed;
         velocity.z = (axis0->z * cone.first + axis1->z * cone.second + base->z) * speed;
         func_151A2AD4(&config->position, &velocity,
-            func_150ADA68() * config->sizeRange + config->sizeBase,
-            func_150ADA68() * config->growthRange + config->growthBase,
-            (func_150ADA20() % ((u32)config->countRange + 1)) + config->countBase,
+            random_fraction() * config->sizeRange + config->sizeBase,
+            random_fraction() * config->growthRange + config->growthBase,
+            (random_u32() % ((u32)config->countRange + 1)) + config->countBase,
             config->scatterRadius, config->damping, config->gravityBase, config->gravityRange,
             config->lifeBase, config->lifeRange, config->alphaBase, config->alphaRange,
             config->fadeSteps, config->trackSteps, config->callbackIndex, arg5, arg6);
@@ -203,15 +203,15 @@ void func_1514FCE8(s16 *arg0, u8 arg1, s32 arg2) {
     s32 count;
 
     config = (Game17CAF0RangeConfig *)arg0;
-    count = (func_150ADA20() % (u32)(config->countRange + 1)) + config->countBase;
+    count = (random_u32() % (u32)(config->countRange + 1)) + config->countBase;
     while (count != 0) {
         func_151A2A14((s32)&config->position,
-            (s16)((func_150ADA20() % (u32)(config->firstRange + 1)) + config->firstBase),
-            (s16)((func_150ADA20() % (u32)(config->secondRange + 1)) + config->secondBase),
-            (func_150ADA68() * config->field20) + config->field1C,
-            (func_150ADA68() * config->field28) + config->field24,
-            (func_150ADA68() * config->field30) + config->field2C,
-            (func_150ADA20() % (u32)(config->field38 + 1)) + config->field34,
+            (s16)((random_u32() % (u32)(config->firstRange + 1)) + config->firstBase),
+            (s16)((random_u32() % (u32)(config->secondRange + 1)) + config->secondBase),
+            (random_fraction() * config->field20) + config->field1C,
+            (random_fraction() * config->field28) + config->field24,
+            (random_fraction() * config->field30) + config->field2C,
+            (random_u32() % (u32)(config->field38 + 1)) + config->field34,
             config->speed, config->drag, config->field44, config->field48,
             config->lifeBase, config->lifeRange, config->field50,
             config->field52, config->fadeSteps, config->trackSteps,
@@ -260,20 +260,20 @@ void func_1514FF44(void *arg0, Game17CAF0ParticleConfig *arg1, s32 arg2, u8 arg3
     f32 direction[3];
 
     if (func_1514F6E8(arg0) != 0) {
-        count = (func_150ADA20() % (u32)(arg1->countRange + 1)) + arg1->countBase;
+        count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
         if (count != 0) {
             do {
                 func_1514F808(arg0,
-                    func_150ADA68() * arg1->directionRange + arg1->directionBase,
+                    random_fraction() * arg1->directionRange + arg1->directionBase,
                     direction);
                 func_151D9014(&arg1->position.x, direction, arg1->kind,
-                    func_150ADA68() * arg1->speedRange + arg1->speedBase,
-                    (func_150ADA20() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
-                    (func_150ADA20() % (u32)(arg1->alphaRange + 1)) + arg1->alphaBase,
-                    func_150ADA68() * arg1->sizeRange + arg1->sizeBase,
-                    func_150ADA68() < arg1->variantChance,
+                    random_fraction() * arg1->speedRange + arg1->speedBase,
+                    (random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
+                    (random_u32() % (u32)(arg1->alphaRange + 1)) + arg1->alphaBase,
+                    random_fraction() * arg1->sizeRange + arg1->sizeBase,
+                    random_fraction() < arg1->variantChance,
                     1.4f, 1.4f, 1, (void *)arg2, arg1->flag,
-                    func_150ADA68() < arg1->flagChance, arg3, group);
+                    random_fraction() < arg1->flagChance, arg3, group);
                 count--;
             } while (count != 0);
         }
@@ -286,22 +286,22 @@ void func_15150178(s16 *arg0, Game17CAF0ParticleConfig *config, s32 arg2, u8 arg
     s32 count;
     Vec3f direction;
 
-    count = (func_150ADA20() % (u32)(config->countRange + 1)) + config->countBase;
+    count = (random_u32() % (u32)(config->countRange + 1)) + config->countBase;
     if (count != 0) {
         do {
             math_spherical_to_vector(
-                (s16)(arg0[0] + (func_150ADA20() % (u32)(arg0[1] + 1))),
-                (s16)(arg0[2] + (func_150ADA20() % (u32)(arg0[3] + 1))),
-                func_150ADA68() * config->directionRange + config->directionBase,
+                (s16)(arg0[0] + (random_u32() % (u32)(arg0[1] + 1))),
+                (s16)(arg0[2] + (random_u32() % (u32)(arg0[3] + 1))),
+                random_fraction() * config->directionRange + config->directionBase,
                 &direction);
             func_151D9014(&config->position.x, &direction.x, config->kind,
-                func_150ADA68() * config->speedRange + config->speedBase,
-                config->lifeBase + (func_150ADA20() % (u32)(config->lifeRange + 1)),
-                config->alphaBase + (func_150ADA20() % (u32)(config->alphaRange + 1)),
-                func_150ADA68() * config->sizeRange + config->sizeBase,
-                func_150ADA68() < config->variantChance,
+                random_fraction() * config->speedRange + config->speedBase,
+                config->lifeBase + (random_u32() % (u32)(config->lifeRange + 1)),
+                config->alphaBase + (random_u32() % (u32)(config->alphaRange + 1)),
+                random_fraction() * config->sizeRange + config->sizeBase,
+                random_fraction() < config->variantChance,
                 1.4f, 1.4f, 1, (void *)arg2, config->flag,
-                func_150ADA68() < config->flagChance, arg3, group);
+                random_fraction() < config->flagChance, arg3, group);
             count--;
         } while (count != 0);
     }
@@ -359,27 +359,27 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
     particle.fadeTime = 0xC;
     particle.fadeRate = 0x15;
     particle.soundHandle = 0;
-    count = (func_150ADA20() % (arg0->countRange + 1)) + arg0->countBase;
+    count = (random_u32() % (arg0->countRange + 1)) + arg0->countBase;
     if (count != 0) {
         do {
-            angle = arg1[0] + func_150ADA20() % (arg1[1] + 1);
-            pitch = arg1[2] + func_150ADA20() % (arg1[3] + 1);
-            if (func_150ADA68() < arg0->chance) {
+            angle = arg1[0] + random_u32() % (arg1[1] + 1);
+            pitch = arg1[2] + random_u32() % (arg1[3] + 1);
+            if (random_fraction() < arg0->chance) {
                 particle.updateCallback = 0xD;
                 particle.groundCallback = arg0->groundCallback;
             } else {
                 particle.updateCallback = 8;
                 particle.groundCallback = 0;
             }
-            particle.unk_04 = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-            particle.rotation.x = func_150ADA68() * 360.0f;
-            particle.rotation.y = func_150ADA68() * 360.0f;
-            particle.rotation.z = func_150ADA68() * 360.0f;
-            math_spherical_to_vector(angle, pitch, func_150ADA68() * arg0->distanceRange + arg0->distanceBase, &particle.velocity.x);
-            particle.rotationSpeed.x = func_150ADA68() * (arg0->jitter + arg0->jitter) - arg0->jitter;
-            particle.rotationSpeed.z = func_150ADA68() * (arg0->jitter + arg0->jitter) - arg0->jitter;
-            particle.gravity = func_150ADA68() * arg0->field20 + arg0->field1C;
-            particle.timer = (func_150ADA20() % (arg0->lifeRange + 1)) + arg0->lifeBase;
+            particle.unk_04 = random_fraction() * arg0->speedRange + arg0->speedBase;
+            particle.rotation.x = random_fraction() * 360.0f;
+            particle.rotation.y = random_fraction() * 360.0f;
+            particle.rotation.z = random_fraction() * 360.0f;
+            math_spherical_to_vector(angle, pitch, random_fraction() * arg0->distanceRange + arg0->distanceBase, &particle.velocity.x);
+            particle.rotationSpeed.x = random_fraction() * (arg0->jitter + arg0->jitter) - arg0->jitter;
+            particle.rotationSpeed.z = random_fraction() * (arg0->jitter + arg0->jitter) - arg0->jitter;
+            particle.gravity = random_fraction() * arg0->field20 + arg0->field1C;
+            particle.timer = (random_u32() % (arg0->lifeRange + 1)) + arg0->lifeBase;
             math_spherical_to_vector(angle, pitch, arg0->offset, &particle.position.x);
             particle.position.x += arg0->position[0];
             particle.position.y += arg0->position[1];
@@ -387,9 +387,9 @@ void func_15150400(Game150400Config *arg0, s16 *arg1, u8 arg2, s32 group) {
             {
                 s32 index;
 
-                index = func_150ADA20() % arg0->kindCount;
+                index = random_u32() % arg0->kindCount;
                 particle.modelIndex = arg0->kinds[index];
-                particle.unk_0C = (arg0->sizeBase + func_150ADA68() * arg0->sizeRange) * arg0->scales[index];
+                particle.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg0->scales[index];
                 particle.unk_08 = particle.unk_0C;
                 particle.unk_00 = arg0->field44 * particle.unk_08;
                 result = func_1513264C(&particle, (arg0->flags & 1) ? 3 : 0, 0xFF, arg0->field34, arg0->copySize, arg2, group);
@@ -438,7 +438,7 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
         flagA = arg11 ? 0x4000 : 0;
         // RULE-EXCEPTION: layout, flagB, flagC and the flags store must share a line; split, lui $at,0x1 at 0x15150904 drops into the beqz delay slot at 0x15150908 (120 split, 120 with any two of the three joined)
         flagB = arg7 ? 0x80 : 0; flagC = arg12 ? 0x100000 : 0; desc.flags = flagC | 0x68 | flagB | (1 << 13) | (1 << 12) | (1 << 11) | (1 << 8) | 0x10000 | flagA;
-        count = func_150ADA20() % (arg0->countRange + 1) + arg0->countBase;
+        count = random_u32() % (arg0->countRange + 1) + arg0->countBase;
         if (arg3 < count) {
             count = arg3;
         }
@@ -459,24 +459,24 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
     desc.fadeRate = 0x15;
     desc.drawCallback = drawCallback;
     while (count != 0) {
-        yaw = func_150ADA20() % (arg0->yawRange + 1) + arg0->yawBase;
-        pitch = func_150ADA20() % (arg0->pitchRange + 1) + arg0->pitchBase;
-        math_spherical_to_vector(yaw, pitch, func_150ADA68() * arg0->speedRange + arg0->speedBase, &desc.velocity.x);
+        yaw = random_u32() % (arg0->yawRange + 1) + arg0->yawBase;
+        pitch = random_u32() % (arg0->pitchRange + 1) + arg0->pitchBase;
+        math_spherical_to_vector(yaw, pitch, random_fraction() * arg0->speedRange + arg0->speedBase, &desc.velocity.x);
         math_spherical_to_vector(yaw, pitch, arg10, &desc.position.x);
         desc.position.x += arg0->position.x;
         desc.position.y += arg0->position.y;
         desc.position.z += arg0->position.z;
-        desc.rotation.x = func_150ADA68() * 360.0f;
-        desc.rotation.y = func_150ADA68() * 360.0f;
-        desc.rotation.z = func_150ADA68() * 360.0f;
-        desc.rotationSpeed.x = func_150ADA68() * (arg0->spinRange + arg0->spinRange) - arg0->spinRange;
-        desc.rotationSpeed.z = func_150ADA68() * (arg0->spinRange + arg0->spinRange) - arg0->spinRange;
-        desc.gravity = func_150ADA68() * arg0->gravityRange + arg0->gravityBase;
-        desc.timer = func_150ADA20() % (arg0->lifeRange + 1) + arg0->lifeBase;
+        desc.rotation.x = random_fraction() * 360.0f;
+        desc.rotation.y = random_fraction() * 360.0f;
+        desc.rotation.z = random_fraction() * 360.0f;
+        desc.rotationSpeed.x = random_fraction() * (arg0->spinRange + arg0->spinRange) - arg0->spinRange;
+        desc.rotationSpeed.z = random_fraction() * (arg0->spinRange + arg0->spinRange) - arg0->spinRange;
+        desc.gravity = random_fraction() * arg0->gravityRange + arg0->gravityBase;
+        desc.timer = random_u32() % (arg0->lifeRange + 1) + arg0->lifeBase;
         {
             s32 skip;
 
-            skip = func_150ADA20() % remaining;
+            skip = random_u32() % remaining;
             i = 0;
             done = 0;
 
@@ -495,11 +495,11 @@ void func_1515080C(Game15080CConfig *arg0, const s32 *arg1, const f32 *arg2, s32
                 }
             } while (done == 0);
             desc.modelIndex = arg1[i];
-            desc.unk_08 = desc.unk_0C = (arg0->sizeBase + func_150ADA68() * arg0->sizeRange) * arg2[i];
+            desc.unk_08 = desc.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[i];
             remaining--;
             used[i] = 1;
         }
-        if (func_150ADA68() < arg0->chance) {
+        if (random_fraction() < arg0->chance) {
             desc.flags |= 1;
             desc.groundCallback = arg0->unk_40;
             desc.updateCallback = 0xD;
@@ -524,7 +524,7 @@ typedef struct Game150D1CConfig {
     s16 lifeBase, lifeRange;
     u8 kind;
 } Game150D1CConfig;
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_15145C90(s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
@@ -537,19 +537,19 @@ void func_15150D1C(Game150D1CConfig *arg0, u8 arg1, s32 group) {
     f32 distance;
     s32 surface;
 
-    count = (func_150ADA20() % (u32)(arg0->countRange + 1)) + arg0->countBase;
+    count = (random_u32() % (u32)(arg0->countRange + 1)) + arg0->countBase;
     if (count != 0) {
         do {
-            math_spherical_to_vector((s16)((func_150ADA20() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
-                (s16)((func_150ADA20() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
+            math_spherical_to_vector((s16)((random_u32() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
+                (s16)((random_u32() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
                 100.0f, &direction);
-            if (func_150AC9C0(arg0->origin.x, arg0->origin.y, arg0->origin.z,
+            if (collision_cast_ray(arg0->origin.x, arg0->origin.y, arg0->origin.z,
                     direction.x, direction.y, direction.z, 0, triangle,
                     &point.x, &point.y, &point.z, &distance, &surface, 0, 0.0f) != 0 &&
                 func_15145C90(surface) != 0 && distance < arg0->maxDistance) {
-                func_151D9B8C(arg0->kind, func_150ADA68() * arg0->sizeRange + arg0->sizeBase,
-                    (func_150ADA20() % 156U) + 100, triangle, &point.x,
-                    (func_150ADA20() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
+                func_151D9B8C(arg0->kind, random_fraction() * arg0->sizeRange + arg0->sizeBase,
+                    (random_u32() % 156U) + 100, triangle, &point.x,
+                    (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
                     1, 1, 1, arg1, group);
             }
             count--;
@@ -569,25 +569,25 @@ void func_15150F90(ParticleBurstConfig *arg0, u8 arg1, u8 arg2, s32 group) {
 
     width = arg0->spin + arg0->spin;
     spin.y = 0.0f;
-    count = (func_150ADA20() % (u32)(arg0->countRange + 1)) + arg0->countBase;
+    count = (random_u32() % (u32)(arg0->countRange + 1)) + arg0->countBase;
     if (count != 0) {
         do {
-            angles.x = func_150ADA68() * 360.0f;
-            angles.y = func_150ADA68() * 360.0f;
-            angles.z = func_150ADA68() * 360.0f;
+            angles.x = random_fraction() * 360.0f;
+            angles.y = random_fraction() * 360.0f;
+            angles.z = random_fraction() * 360.0f;
             math_spherical_to_vector(
-                (s16)((func_150ADA20() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
-                (s16)((func_150ADA20() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
-                func_150ADA68() * arg0->speedRange + arg0->speedBase,
+                (s16)((random_u32() % (u32)(arg0->angleRange + 1)) + arg0->angleBase),
+                (s16)((random_u32() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
+                random_fraction() * arg0->speedRange + arg0->speedBase,
                 &velocity);
-            spin.x = func_150ADA68() * width - arg0->spin;
-            spin.z = func_150ADA68() * width - arg0->spin;
+            spin.x = random_fraction() * width - arg0->spin;
+            spin.z = random_fraction() * width - arg0->spin;
             func_1518A3C0(&arg0->position, &angles,
-                func_150ADA68() * arg0->scaleRange + arg0->scaleBase,
+                random_fraction() * arg0->scaleRange + arg0->scaleBase,
                 &velocity, &spin,
-                func_150ADA68() * arg0->gravityRange + arg0->gravityBase,
+                random_fraction() * arg0->gravityRange + arg0->gravityBase,
                 arg0->damping, arg0->kind,
-                (func_150ADA20() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
+                (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase,
                 arg1, 0, arg2, group);
             count--;
         } while (count != 0);
@@ -636,7 +636,7 @@ typedef struct {
 } Game1511FCMotion;
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
     BeamEffect *result;
@@ -687,27 +687,27 @@ void func_151511FC(Game1511FCConfig *arg0, u8 arg1, s32 group) {
         basis3.x *= 1000.0f;
         basis3.y *= 1000.0f;
         basis3.z *= 1000.0f;
-        count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+        count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
         if (count != 0) {
             do {
-                random = func_150ADA20();
-                math_polar_to_xy((s16)(random & 0xFF), func_150ADA68() * arg0->spread, &first, &second);
-                speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-                packet.timer = func_150ADA68() * (f32)arg0->field3A + (f32)arg0->field38;
-                packet.height = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
+                random = random_u32();
+                math_polar_to_xy((s16)(random & 0xFF), random_fraction() * arg0->spread, &first, &second);
+                speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+                packet.timer = random_fraction() * (f32)arg0->field3A + (f32)arg0->field38;
+                packet.height = random_fraction() * arg0->scaleRange + arg0->scaleBase;
                 packet.width = packet.height;
-                packet.unk_28.x = func_150ADA68() * 360.0f;
-                packet.unk_28.y = func_150ADA68() * 360.0f;
-                packet.unk_28.z = func_150ADA68() * 360.0f;
-                packet.alpha = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+                packet.unk_28.x = random_fraction() * 360.0f;
+                packet.unk_28.y = random_fraction() * 360.0f;
+                packet.unk_28.z = random_fraction() * 360.0f;
+                packet.alpha = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
                 motion.velocity.x = (basis1.x * first + basis2.x * second + basis3.x) * speed;
                 motion.velocity.y = (basis1.y * first + basis2.y * second + basis3.y) * speed;
                 motion.velocity.z = (basis1.z * first + basis2.z * second + basis3.z) * speed;
-                motion.duration = func_150ADA68() * arg0->durationRange + arg0->durationBase;
-                motion.jitterX = func_150ADA68() * (2.0f * arg0->jitter) - arg0->jitter;
-                motion.jitterZ = func_150ADA68() * (2.0f * arg0->jitter) - arg0->jitter;
-                result = func_1513D2F0(&packet, D_800A4AA0, 0x19, 0, 0, 0x17,
-                                       (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
+                motion.duration = random_fraction() * arg0->durationRange + arg0->durationBase;
+                motion.jitterX = random_fraction() * (2.0f * arg0->jitter) - arg0->jitter;
+                motion.jitterZ = random_fraction() * (2.0f * arg0->jitter) - arg0->jitter;
+                result = beam_effect_create_with_colors(&packet, gBeamDefaultColors, 0x19, 0, 0, 0x17,
+                                       (random_u32() & 1) * 2 + (random_u32() & 1),
                                        arg0->maxLights, arg0->mask, 0x20, arg1, group);
                 if (result != NULL) {
                     memcpy((u8 *)(result + 1), &motion, sizeof(motion));
@@ -772,22 +772,22 @@ void func_15151670(Game151670Config *arg0, u8 arg1, s32 group) {
         motion.fadeOutRate = arg0->field9E;
         spawn.position = arg0->position;
         spawn.unk_18 = arg0->fieldA0;
-        count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+        count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
         if (count != 0) {
             do {
-                random = func_150ADA20();
-                math_polar_to_xy((s16)(random & 0xFF), func_150ADA68() * arg0->spread,
+                random = random_u32();
+                math_polar_to_xy((s16)(random & 0xFF), random_fraction() * arg0->spread,
                               &first, &second);
-                speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-                motion.alpha = func_150ADA20() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
-                spawn.capacity = func_150ADA20() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-                spawn.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-                motion.width = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
-                motion.gravity = func_150ADA68() * arg0->growthRange + arg0->growthBase;
+                speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+                motion.alpha = random_u32() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
+                spawn.capacity = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
+                spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+                motion.width = random_fraction() * arg0->sizeRange + arg0->sizeBase;
+                motion.gravity = random_fraction() * arg0->growthRange + arg0->growthBase;
                 motion.velocity.x = (basis1.x * first + basis2.x * second + basis3.x) * speed;
                 motion.velocity.y = (basis1.y * first + basis2.y * second + basis3.y) * speed;
                 motion.velocity.z = (basis1.z * first + basis2.z * second + basis3.z) * speed;
-                func_15147DA0(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
+                trail_effect_create_with_motion(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
                              arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
                              arg0->callbacks[5], arg0->field74, arg0->field78,
                              &arg0->render, 0, kind, group);
@@ -833,26 +833,26 @@ void func_15151A38(Game151A38Config *arg0, u8 arg1, s32 group) {
     motion.fadeOutStart = arg0->field80;
     motion.fadeOutRate = arg0->field82;
     spawn.unk_18 = arg0->field84;
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     if (count != 0) {
         do {
-            yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
+            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
             sinePitch = effect_cos_byte(pitch);
             cosinePitch = effect_cos_byte(pitch - 64);
             sineYaw = effect_cos_byte(yaw);
             cosineYaw = effect_cos_byte(yaw - 64);
-            speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-            motion.alpha = func_150ADA20() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
-            spawn.capacity = func_150ADA20() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-            spawn.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            motion.width = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
+            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+            motion.alpha = random_u32() % (u32)(arg0->alphaRange + 1) + arg0->alphaBase;
+            spawn.capacity = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
+            spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            motion.width = random_fraction() * arg0->sizeRange + arg0->sizeBase;
             horizontal = speed * sinePitch;
-            motion.gravity = func_150ADA68() * arg0->growthRange + arg0->growthBase;
+            motion.gravity = random_fraction() * arg0->growthRange + arg0->growthBase;
             motion.velocity.x = horizontal * cosineYaw;
             motion.velocity.y = -speed * cosinePitch;
             motion.velocity.z = horizontal * sineYaw;
-            func_15147DA0(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
+            trail_effect_create_with_motion(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
                          arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
                          arg0->callbacks[5], arg0->field58, arg0->field5C,
                          &arg0->render, 0, arg1, group);
@@ -899,7 +899,7 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
     packet.position = arg0->position;
     packet.rotationSpeed.y = 0.0f;
     packet.flags = 0x29E8;
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.alpha = 0xFF;
@@ -918,27 +918,27 @@ void func_15151D6C(Game151D6CConfig *arg0, s32 *arg1, f32 *arg2, u32 arg3, u8 ar
     packet.fadeRate = 21;
     if (count != 0) {
         do {
-            speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-            random = func_150ADA20();
-            math_polar_to_xy((s16)(random & 0xFF), func_150ADA68() * arg0->spread, &first, &second);
+            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+            random = random_u32();
+            math_polar_to_xy((s16)(random & 0xFF), random_fraction() * arg0->spread, &first, &second);
             packet.velocity.x = (basis1.x * first + basis2.x * second + basis3.x) * speed;
             packet.velocity.y = (basis1.y * first + basis2.y * second + basis3.y) * speed;
             packet.velocity.z = (basis1.z * first + basis2.z * second + basis3.z) * speed;
-            packet.rotation.x = func_150ADA68() * 360.0f;
-            packet.rotation.y = func_150ADA68() * 360.0f;
-            packet.rotation.z = func_150ADA68() * 360.0f;
+            packet.rotation.x = random_fraction() * 360.0f;
+            packet.rotation.y = random_fraction() * 360.0f;
+            packet.rotation.z = random_fraction() * 360.0f;
             {
                 u32 index;
 
-                index = func_150ADA20() % arg3;
+                index = random_u32() % arg3;
                 packet.modelIndex = arg1[index];
-                packet.unk_0C = (arg0->sizeBase + func_150ADA68() * arg0->sizeRange) * arg2[index];
+                packet.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[index];
                 packet.unk_08 = packet.unk_0C;
             }
-            packet.rotationSpeed.x = func_150ADA68() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.rotationSpeed.z = func_150ADA68() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.gravity = func_150ADA68() * arg0->gravityRange + arg0->gravityBase;
-            packet.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            packet.rotationSpeed.x = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
+            packet.rotationSpeed.z = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
+            packet.gravity = random_fraction() * arg0->gravityRange + arg0->gravityBase;
+            packet.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
             func_15132A4C(&packet, 3, 0xFF, 0, arg4, group);
             count--;
         } while (count != 0);
@@ -983,20 +983,20 @@ void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32
     packet.actorKey = 0;
     packet.fadeTime = 12;
     packet.fadeRate = 21;
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     if (count != 0) {
         do {
-            yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-            packet.rotation.x = func_150ADA68() * 360.0f;
-            packet.rotation.y = func_150ADA68() * 360.0f;
-            packet.rotation.z = func_150ADA68() * 360.0f;
-            math_spherical_to_vector(yaw, pitch, func_150ADA68() * arg0->speedRange + arg0->speedBase,
+            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
+            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+            packet.rotation.x = random_fraction() * 360.0f;
+            packet.rotation.y = random_fraction() * 360.0f;
+            packet.rotation.z = random_fraction() * 360.0f;
+            math_spherical_to_vector(yaw, pitch, random_fraction() * arg0->speedRange + arg0->speedBase,
                           &packet.velocity);
-            packet.rotationSpeed.x = func_150ADA68() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.rotationSpeed.z = func_150ADA68() * (2.0f * arg0->spinRange) - arg0->spinRange;
-            packet.gravity = func_150ADA68() * arg0->gravityRange + arg0->gravityBase;
-            packet.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            packet.rotationSpeed.x = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
+            packet.rotationSpeed.z = random_fraction() * (2.0f * arg0->spinRange) - arg0->spinRange;
+            packet.gravity = random_fraction() * arg0->gravityRange + arg0->gravityBase;
+            packet.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
             math_spherical_to_vector(yaw, pitch, arg4, &packet.position);
             packet.position.x += arg0->position.x;
             packet.position.y += arg0->position.y;
@@ -1004,9 +1004,9 @@ void func_15152190(Game152190Config *arg0, const s32 *arg1, const f32 *arg2, u32
             {
                 u32 index;
 
-                index = func_150ADA20() % arg3;
+                index = random_u32() % arg3;
                 packet.modelIndex = arg1[index];
-                packet.unk_0C = (arg0->sizeBase + func_150ADA68() * arg0->sizeRange) * arg2[index];
+                packet.unk_0C = (arg0->sizeBase + random_fraction() * arg0->sizeRange) * arg2[index];
                 packet.unk_08 = packet.unk_0C;
             }
             func_15132A4C(&packet, 3, 0xFF, 0, arg6, group);
@@ -1097,25 +1097,25 @@ void func_15152520(Game152520Config *arg0, u8 arg1, s32 group) {
     descriptor.field54 = arg0->field72;
     descriptor.field56 = arg0->field74;
     motion.mode = arg0->mode;
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     if (count != 0) {
         do {
-            descriptor.life = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            motion.angles.x = func_150ADA68() * 360.0f;
-            motion.angles.y = func_150ADA68() * 360.0f;
-            motion.angles.z = func_150ADA68() * 360.0f;
-            motion.scale = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
-            yaw = func_150ADA20();
-            pitch = func_150ADA20();
+            descriptor.life = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            motion.angles.x = random_fraction() * 360.0f;
+            motion.angles.y = random_fraction() * 360.0f;
+            motion.angles.z = random_fraction() * 360.0f;
+            motion.scale = random_fraction() * arg0->scaleRange + arg0->scaleBase;
+            yaw = random_u32();
+            pitch = random_u32();
             math_spherical_to_vector(yaw % (arg0->yawRange + 1) + arg0->yawBase,
                           pitch % (arg0->pitchRange + 1) + arg0->pitchBase,
-                          func_150ADA68() * arg0->speedRange + arg0->speedBase, &motion.direction);
-            motion.velocity.x = func_150ADA68() * arg0->velocityRange.x + arg0->velocityBase.x;
-            motion.velocity.y = func_150ADA68() * arg0->velocityRange.y + arg0->velocityBase.y;
-            motion.velocity.z = func_150ADA68() * arg0->velocityRange.z + arg0->velocityBase.z;
-            motion.size = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
+                          random_fraction() * arg0->speedRange + arg0->speedBase, &motion.direction);
+            motion.velocity.x = random_fraction() * arg0->velocityRange.x + arg0->velocityBase.x;
+            motion.velocity.y = random_fraction() * arg0->velocityRange.y + arg0->velocityBase.y;
+            motion.velocity.z = random_fraction() * arg0->velocityRange.z + arg0->velocityBase.z;
+            motion.size = random_fraction() * arg0->sizeRange + arg0->sizeBase;
             func_15157898(&descriptor, &motion, arg0->field3C,
-                func_150ADA68() * arg0->field44 + arg0->field40,
+                random_fraction() * arg0->field44 + arg0->field40,
                 0, 0, 0, arg1, group);
             count--;
         } while (count != 0);
@@ -1157,24 +1157,24 @@ void func_15152874(Game152874Config *arg0, u8 arg1, s32 arg2) {
     u8 priority;
 
     mode = arg1;
-    count = (func_150ADA20() % (u32)(arg0->countRange + 1)) + arg0->countBase;
+    count = (random_u32() % (u32)(arg0->countRange + 1)) + arg0->countBase;
     packet.position = arg0->position;
     packet.field18 = arg0->field24;
     packet.field30 = arg0->field48;
     priority = arg2;
     if (count != 0) {
         do {
-            arg2 = func_150ADA20();
-            randomPitch = func_150ADA20();
+            arg2 = random_u32();
+            randomPitch = random_u32();
             math_spherical_to_vector(
                 ((u32)arg2 % (u32)(arg0->angleRange + 1)) + arg0->angleBase,
                 (randomPitch % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase,
-                func_150ADA68() * arg0->speedRange + arg0->speedBase,
+                random_fraction() * arg0->speedRange + arg0->speedBase,
                 &packet.direction);
-            packet.field1C = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
-            packet.lifetime = (func_150ADA20() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase;
-            packet.field28 = func_150ADA68() * arg0->field40 + arg0->field38;
-            packet.field2C = func_150ADA68() * arg0->field44 + arg0->field3C;
+            packet.field1C = random_fraction() * arg0->scaleRange + arg0->scaleBase;
+            packet.lifetime = (random_u32() % (u32)(arg0->lifeRange + 1)) + arg0->lifeBase;
+            packet.field28 = random_fraction() * arg0->field40 + arg0->field38;
+            packet.field2C = random_fraction() * arg0->field44 + arg0->field3C;
             if (arg0->colorIndex != -1) {
                 D_8008AC60[arg0->colorIndex](&packet.color);
             } else {
@@ -1195,8 +1195,8 @@ void func_15152ABC(Game17CAF0Color *arg0) {
         u8 *unused;
     } locals;
 
-    locals.color = (((func_150ADA20() % 5U) & 0xFF) * 3) + D_800A5FE0;
-    arg0->alpha = (func_150ADA20() % 101U) + 0x9B;
+    locals.color = (((random_u32() % 5U) & 0xFF) * 3) + D_800A5FE0;
+    arg0->alpha = (random_u32() % 101U) + 0x9B;
     arg0->red = locals.color[0];
     arg0->green = locals.color[1];
     arg0->blue = locals.color[2];
@@ -1230,7 +1230,7 @@ void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 group) {
     Game152B38Motion motion;
     Game152B38Motion *motionPtr;
 
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     spawn.position = arg0->position;
     spawn.flags = arg0->kind;
     spawn.callbackSet = 10;
@@ -1251,24 +1251,24 @@ void func_15152B38(Game152B38Config *arg0, u8 arg1, s32 group) {
     motionPtr = &motion;
     if (count != 0) {
         do {
-            spawn.capacity = func_150ADA20() % (u32)(arg0->burstRange + 1) + arg0->burstBase;
-            spawn.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            motion.size = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
-            motion.spread = func_150ADA68() * arg0->spreadRange + arg0->spreadBase;
+            spawn.capacity = random_u32() % (u32)(arg0->burstRange + 1) + arg0->burstBase;
+            spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            motion.size = random_fraction() * arg0->sizeRange + arg0->sizeBase;
+            motion.spread = random_fraction() * arg0->spreadRange + arg0->spreadBase;
             math_spherical_to_vector(
-                func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase,
-                func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase,
-                func_150ADA68() * arg0->speedRange + arg0->speedBase,
+                random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase,
+                random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase,
+                random_fraction() * arg0->speedRange + arg0->speedBase,
                 &motion.velocity);
-            motion.field17 = arg0->colorBase[0] + func_150ADA20() % (u32)(arg0->colorRange[0] + 1);
-            motion.field18 = arg0->colorBase[1] + func_150ADA20() % (u32)(arg0->colorRange[1] + 1);
-            motion.field19 = arg0->colorBase[2] + func_150ADA20() % (u32)(arg0->colorRange[2] + 1);
-            motion.field1A = arg0->colorBase[3] + func_150ADA20() % (u32)(arg0->colorRange[3] + 1);
-            motion.field1B = arg0->fadeBase[0] + func_150ADA20() % (u32)(arg0->fadeRange[0] + 1);
-            motion.field1C = arg0->fadeBase[1] + func_150ADA20() % (u32)(arg0->fadeRange[1] + 1);
-            motion.field1D = arg0->fadeBase[2] + func_150ADA20() % (u32)(arg0->fadeRange[2] + 1);
-            motion.field1E = arg0->fadeBase[3] + func_150ADA20() % (u32)(arg0->fadeRange[3] + 1);
-            motion.field1F = arg0->unk_55 + func_150ADA20() % (u32)(arg0->unk_56 + 1);
+            motion.field17 = arg0->colorBase[0] + random_u32() % (u32)(arg0->colorRange[0] + 1);
+            motion.field18 = arg0->colorBase[1] + random_u32() % (u32)(arg0->colorRange[1] + 1);
+            motion.field19 = arg0->colorBase[2] + random_u32() % (u32)(arg0->colorRange[2] + 1);
+            motion.field1A = arg0->colorBase[3] + random_u32() % (u32)(arg0->colorRange[3] + 1);
+            motion.field1B = arg0->fadeBase[0] + random_u32() % (u32)(arg0->fadeRange[0] + 1);
+            motion.field1C = arg0->fadeBase[1] + random_u32() % (u32)(arg0->fadeRange[1] + 1);
+            motion.field1D = arg0->fadeBase[2] + random_u32() % (u32)(arg0->fadeRange[2] + 1);
+            motion.field1E = arg0->fadeBase[3] + random_u32() % (u32)(arg0->fadeRange[3] + 1);
+            motion.field1F = arg0->unk_55 + random_u32() % (u32)(arg0->unk_56 + 1);
             func_1515C2F0((TrailEffectParams *)&spawn, NULL, (s32)motionPtr, 0, arg1, group);
             count--;
         } while (count != 0);
@@ -1312,24 +1312,24 @@ void func_15152F70(Game152F70Config *arg0, u8 arg1) {
     flags.renderFlags3 = 32;
     flags.primMode = 0;
     flags.envMode = 9;
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     if (count != 0) {
         do {
-            yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
+            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
             sinePitch = effect_cos_byte(pitch);
             cosinePitch = effect_cos_byte(pitch - 64);
             sineYaw = effect_cos_byte(yaw);
             cosineYaw = effect_cos_byte(yaw - 64);
-            speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-            spawn.capacity = func_150ADA20() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-            spawn.timer = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            motion.width = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
-            motion.gravity = func_150ADA68() * arg0->growthRange + arg0->growthBase;
+            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+            spawn.capacity = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
+            spawn.timer = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            motion.width = random_fraction() * arg0->sizeRange + arg0->sizeBase;
+            motion.gravity = random_fraction() * arg0->growthRange + arg0->growthBase;
             motion.velocity.x = (speed * sinePitch) * cosineYaw;
             motion.velocity.y = -speed * cosinePitch;
             motion.velocity.z = (speed * sinePitch) * sineYaw;
-            func_15147DA0(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
+            trail_effect_create_with_motion(&spawn, &motion, 0, arg0->callbacks[0], arg0->callbacks[1],
                          arg0->callbacks[2], arg0->callbacks[3], arg0->callbacks[4],
                          arg0->callbacks[5], 0, 0, &flags, 0, (u8)arg1, 1);
             count--;
@@ -1379,25 +1379,25 @@ void func_15153298(Game153298Config *arg0, u8 arg1, s32 group) {
     packet.frame = 0;
     packet.step = arg0->field2E;
     packet.source = (void *)arg0->flags;
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     if (count != 0) {
         do {
-            yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
+            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
             sinePitch = effect_cos_byte(pitch);
             cosinePitch = effect_cos_byte(pitch - 64);
             sineYaw = effect_cos_byte(yaw);
             cosineYaw = effect_cos_byte(yaw - 64);
-            speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-            packet.lifetime = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+            packet.lifetime = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
             horizontal = speed * sinePitch;
             packet.vx = (s32)(horizontal * cosineYaw);
             packet.vy = (s32)(-speed * cosinePitch);
             packet.vz = (s32)(horizontal * sineYaw);
-            packet.gravity = func_150ADA20() % (u32)(arg0->sizeRange + 1) + arg0->sizeBase;
-            packet.fade = func_150ADA20() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
-            packet.scaleX = func_150ADA20() % (u32)(arg0->field32 + 1) + arg0->field30;
-            packet.scaleY = func_150ADA20() % (u32)(arg0->field36 + 1) + arg0->field34;
+            packet.gravity = random_u32() % (u32)(arg0->sizeRange + 1) + arg0->sizeBase;
+            packet.fade = random_u32() % (u32)(arg0->fadeRange + 1) + arg0->fadeBase;
+            packet.scaleX = random_u32() % (u32)(arg0->field32 + 1) + arg0->field30;
+            packet.scaleY = random_u32() % (u32)(arg0->field36 + 1) + arg0->field34;
             func_15167D84(&packet, 0, 0, -1, arg1, group);
             count--;
         } while (count != 0);
@@ -1438,7 +1438,7 @@ void func_15153634(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
     s32 count;
     SpriteEffect *result;
 
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     extra = arg0->extra;
     packet.texture = arg0->kind;
     packet.modes = arg0->variant;
@@ -1466,24 +1466,24 @@ void func_15153634(Game153634Config *arg0, u8 priority, u8 arg2, s32 group) {
     packet.viewMask = priority;
     if (count != 0) {
         do {
-            yaw = (func_150ADA20() % (u32) (arg0->yawRange + 1)) + arg0->yawBase;
-            pitch = (func_150ADA20() % (u32) (arg0->pitchRange + 1)) + arg0->pitchBase;
+            yaw = (random_u32() % (u32) (arg0->yawRange + 1)) + arg0->yawBase;
+            pitch = (random_u32() % (u32) (arg0->pitchRange + 1)) + arg0->pitchBase;
             sinePitch = effect_cos_byte(pitch);
             cosinePitch = effect_cos_byte(pitch - 0x40);
             sineYaw = effect_cos_byte(yaw);
             cosineYaw = effect_cos_byte(yaw - 0x40);
-            speed = (func_150ADA68() * arg0->speedRange) + arg0->speedBase;
-            packet.timer = (func_150ADA20() % (u32) (arg0->lifeRange + 1)) + arg0->lifeBase;
-            packet.frameSpeed = (func_150ADA20() % (u32) (arg0->field18 + 1)) + arg0->field14;
-            packet.halfHeight = (func_150ADA68() * arg0->sizeRange) + arg0->sizeBase;
+            speed = (random_fraction() * arg0->speedRange) + arg0->speedBase;
+            packet.timer = (random_u32() % (u32) (arg0->lifeRange + 1)) + arg0->lifeBase;
+            packet.frameSpeed = (random_u32() % (u32) (arg0->field18 + 1)) + arg0->field14;
+            packet.halfHeight = (random_fraction() * arg0->sizeRange) + arg0->sizeBase;
             horizontal = speed * sinePitch;
             packet.halfWidth = packet.halfHeight;
             packet.velocity.x = horizontal * cosineYaw;
             packet.velocity.y = -speed * cosinePitch;
             packet.velocity.z = horizontal * sineYaw;
-            packet.gravity = (func_150ADA68() * arg0->growthRange) + arg0->growthBase;
-            packet.alpha = (func_150ADA20() % (u32) (arg0->alphaRange + 1)) + arg0->alphaBase;
-            result = func_15130280(&packet, arg0->spawnKind, NULL, 4, arg2, group);
+            packet.gravity = (random_fraction() * arg0->growthRange) + arg0->growthBase;
+            packet.alpha = (random_u32() % (u32) (arg0->alphaRange + 1)) + arg0->alphaBase;
+            result = sprite_effect_create_with_ground(&packet, arg0->spawnKind, NULL, 4, arg2, group);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 4U);
             }
@@ -1528,7 +1528,7 @@ void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
     f32 pitchSin, pitchCos, yawSin;
     f32 radius;
 
-    count = func_150ADA20() % (u32)(arg0->countRange + 1) + arg0->countBase;
+    count = random_u32() % (u32)(arg0->countRange + 1) + arg0->countBase;
     p->position = arg0->position;
     p->firstColor.red = arg0->firstColor.red;
     p->firstColor.green = arg0->firstColor.green;
@@ -1544,8 +1544,8 @@ void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
     p->fadeRate = arg0->fadeRate;
     if (count != 0) {
         do {
-            yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-            pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+            yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
+            pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
             pitchSin = effect_cos_byte(pitch);
             pitchCos = effect_cos_byte(pitch - 0x40);
             yawSin = effect_cos_byte(yaw);
@@ -1553,11 +1553,11 @@ void func_151539B4(Game1539B4Config *arg0, u8 arg1) {
             p->direction.x = (10.0f * pitchSin) * radius;
             p->direction.y = -10.0f * pitchCos;
             p->direction.z = (10.0f * pitchSin) * yawSin;
-            p->speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-            p->size = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
-            p->lifetime = func_150ADA20() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
-            p->scale = func_150ADA68() * arg0->scaleRange + arg0->scaleBase;
-            p->mode = func_150ADA20() % (u32)(arg0->modeRange + 1) + arg0->modeBase;
+            p->speed = random_fraction() * arg0->speedRange + arg0->speedBase;
+            p->size = random_fraction() * arg0->sizeRange + arg0->sizeBase;
+            p->lifetime = random_u32() % (u32)(arg0->lifeRange + 1) + arg0->lifeBase;
+            p->scale = random_fraction() * arg0->scaleRange + arg0->scaleBase;
+            p->mode = random_u32() % (u32)(arg0->modeRange + 1) + arg0->modeBase;
             func_15156190((s32)p, arg0->kind, 0, arg1, 0);
             count--;
         } while (count != 0);
@@ -1580,17 +1580,17 @@ void func_15153CCC(void *arg0, Game153CCCConfig *arg1, void *arg2, u8 arg3, s32 
     f32 direction[3];
 
     if (func_1514F6E8(arg0) != 0) {
-        count = (func_150ADA20() % (u32)(arg1->countRange + 1)) + arg1->countBase;
+        count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
         if (count != 0) {
             do {
-                func_1514F808(arg0, func_150ADA68() * arg1->directionRange + arg1->directionBase, direction);
+                func_1514F808(arg0, random_fraction() * arg1->directionRange + arg1->directionBase, direction);
                 func_151DA6F8(&arg1->position.x, direction,
-                    func_150ADA68() * arg1->scaleRange + arg1->scaleBase,
-                    (func_150ADA20() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
-                    (func_150ADA20() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
-                    func_150ADA68() * arg1->magnitudeRange + arg1->magnitudeBase,
-                    (func_150ADA20() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
-                    func_150ADA68() < arg1->chance, 1.7f, 1.7f, 1,
+                    random_fraction() * arg1->scaleRange + arg1->scaleBase,
+                    (random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase,
+                    (random_u32() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
+                    random_fraction() * arg1->magnitudeRange + arg1->magnitudeBase,
+                    (random_u32() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
+                    random_fraction() < arg1->chance, 1.7f, 1.7f, 1,
                     arg1->kind, arg2, arg1->unk_3C, arg1->unk_3E,
                     arg1->unk_40, arg3, group);
                 count--;
@@ -1606,19 +1606,19 @@ void func_15153F18(Game17CAF0AngleRanges *arg0, Game153CCCConfig *arg1, void *ar
     s32 count;
     f32 direction[3];
 
-    count = (func_150ADA20() % (u32)(arg1->countRange + 1)) + arg1->countBase;
+    count = (random_u32() % (u32)(arg1->countRange + 1)) + arg1->countBase;
     if (count != 0) {
         do {
-            math_spherical_to_vector((s16)((func_150ADA20() % (u32)(arg0->yawRange + 1)) + arg0->yawBase),
-                (s16)((func_150ADA20() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
-                func_150ADA68() * arg1->directionRange + arg1->directionBase, direction);
+            math_spherical_to_vector((s16)((random_u32() % (u32)(arg0->yawRange + 1)) + arg0->yawBase),
+                (s16)((random_u32() % (u32)(arg0->pitchRange + 1)) + arg0->pitchBase),
+                random_fraction() * arg1->directionRange + arg1->directionBase, direction);
             func_151DA6F8(&arg1->position.x, direction,
-                func_150ADA68() * arg1->scaleRange + arg1->scaleBase,
-                (s16)((func_150ADA20() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase),
-                (func_150ADA20() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
-                func_150ADA68() * arg1->magnitudeRange + arg1->magnitudeBase,
-                (func_150ADA20() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
-                func_150ADA68() < arg1->chance, 1.7f, 1.7f, 1,
+                random_fraction() * arg1->scaleRange + arg1->scaleBase,
+                (s16)((random_u32() % (u32)(arg1->lifeRange + 1)) + arg1->lifeBase),
+                (random_u32() % (u32)(arg1->modeRange + 1)) + arg1->modeBase,
+                random_fraction() * arg1->magnitudeRange + arg1->magnitudeBase,
+                (random_u32() % (u32)(arg1->variantRange + 1)) + arg1->variantBase,
+                random_fraction() < arg1->chance, 1.7f, 1.7f, 1,
                 arg1->kind, arg2, arg1->unk_3C, arg1->unk_3E, arg1->unk_40,
                 arg3, group);
             count--;
@@ -1662,13 +1662,13 @@ void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
     if (arg4) {
         descriptor.rotation.x = 0.0f;
     } else {
-        descriptor.rotation.x = func_150ADA68() * 360.0f;
+        descriptor.rotation.x = random_fraction() * 360.0f;
     }
-    descriptor.rotation.y = func_150ADA68() * 360.0f;
+    descriptor.rotation.y = random_fraction() * 360.0f;
     if (arg4) {
         descriptor.rotation.z = 0.0f;
     } else {
-        descriptor.rotation.z = func_150ADA68() * 360.0f;
+        descriptor.rotation.z = random_fraction() * 360.0f;
     }
     descriptor.scale.x = 1.0f;
     descriptor.scale.y = 1.0f;
@@ -1680,17 +1680,17 @@ void *func_151541B8(void *arg0, f32 duration, f32 arg2, f32 alpha,
     if (arg4) {
         descriptor.rotationSpeed.x = 0.0f;
     } else {
-        descriptor.rotationSpeed.x = func_150ADA68() * 8.512f + -4.256f;
+        descriptor.rotationSpeed.x = random_fraction() * 8.512f + -4.256f;
     }
     if (arg4) {
-        descriptor.rotationSpeed.y = func_150ADA68() * 8.512f + -4.256f;
+        descriptor.rotationSpeed.y = random_fraction() * 8.512f + -4.256f;
     } else {
         descriptor.rotationSpeed.y = 0.0f;
     }
     if (arg4) {
         descriptor.rotationSpeed.z = 0.0f;
     } else {
-        descriptor.rotationSpeed.z = func_150ADA68() * 8.512f + -4.256f;
+        descriptor.rotationSpeed.z = random_fraction() * 8.512f + -4.256f;
     }
     descriptor.gravity = 0.0f;
     descriptor.flags = 0x100140;
@@ -1776,19 +1776,19 @@ void func_15154684(s16 *arg0, u8 arg1, s32 group) {
     f32 direction[3];
     s32 count;
 
-    count = (func_150ADA20() % (u32)(packet->field02 + 1)) + packet->field00;
+    count = (random_u32() % (u32)(packet->field02 + 1)) + packet->field00;
     if (count > 0) {
         do {
-            math_spherical_to_vector((s16)(func_150ADA20() & 0xFF),
-                (s16)((func_150ADA20() % (u32)(packet->field0E + 1)) + packet->field0A),
-                (func_150ADA68() * packet->field14) + packet->field10, direction);
+            math_spherical_to_vector((s16)(random_u32() & 0xFF),
+                (s16)((random_u32() % (u32)(packet->field0E + 1)) + packet->field0A),
+                (random_fraction() * packet->field14) + packet->field10, direction);
             func_151C5F44(packet->field04, direction,
-                (func_150ADA68() * packet->field1C) + packet->field18,
+                (random_fraction() * packet->field1C) + packet->field18,
                 packet->field20,
-                (func_150ADA20() % (u32)(packet->field25 + 1)) + packet->field24,
-                (func_150ADA20() % (u32)(packet->field28 + 1)) + packet->field26,
-                func_150ADA68() * packet->field30 + packet->field2C,
-                func_150ADA68() < packet->field34, packet->field38, arg1, group);
+                (random_u32() % (u32)(packet->field25 + 1)) + packet->field24,
+                (random_u32() % (u32)(packet->field28 + 1)) + packet->field26,
+                random_fraction() * packet->field30 + packet->field2C,
+                random_fraction() < packet->field34, packet->field38, arg1, group);
             count--;
         } while (count > 0);
     }
@@ -1824,9 +1824,9 @@ void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
     descriptor.unk_04 = 1.0f;
     payload.alpha = alpha;
     payload.angleSpeed = 3.1415927f / timer;
-    descriptor.rotation.x = func_150ADA68() * 360.0f;
-    descriptor.rotation.y = func_150ADA68() * 360.0f;
-    random = func_150ADA68();
+    descriptor.rotation.x = random_fraction() * 360.0f;
+    descriptor.rotation.y = random_fraction() * 360.0f;
+    random = random_fraction();
     descriptor.scale.x = 1.0f;
     descriptor.scale.y = 1.0f;
     descriptor.scale.z = 1.0f;
@@ -1835,10 +1835,10 @@ void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
     descriptor.velocity.x = 0.0f;
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
-    random = func_150ADA68();
+    random = random_fraction();
     descriptor.rotationSpeed.y = 0.0f;
     descriptor.rotationSpeed.x = (random * 26.296001f) + -13.148001f;
-    descriptor.rotationSpeed.z = func_150ADA68() * 26.296001f + -13.148001f;
+    descriptor.rotationSpeed.z = random_fraction() * 26.296001f + -13.148001f;
     descriptor.gravity = 0.0f;
     descriptor.flags = 0x140;
     descriptor.modelIndex = 0x55;
@@ -1865,15 +1865,15 @@ void *func_15154884(Vec3f *arg0, f32 timer, f32 arg2,
     }
     return result;
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 
 s32 func_15154A88(ModelEffect *arg0) {
     f32 scale;
     Game17CAF0Pulse *pulse;
 
     pulse = (Game17CAF0Pulse *)(arg0 + 1);
-    scale = func_15047D60(pulse->angle);
+    scale = sinf(pulse->angle);
     arg0->unk_18 = arg0->unk_1C = pulse->size * scale;
     arg0->alpha = (u32)(((u32)pulse->alpha & 0xFF) * scale);
     pulse->timer -= gFrameTimeStep;

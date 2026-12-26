@@ -23,7 +23,7 @@ typedef struct GameEB020State {
 
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
-void *func_15072208(void *, s32);
+void *actor_find_child(void *, s32);
 
 void func_150BDB70(Actor *owner) {
     s32 var_a1;
@@ -49,7 +49,7 @@ void func_150BDB70(Actor *owner) {
     owner->unk2E8 = 0;
     owner->forcedHiddenViews = 0;
     owner->unk2E4.w = owner->unk2E4.w - (owner->unk2E4.w >> 3);
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         owner->drawFlags &= 0xFFDF;
     }
     if (owner->carriedActor != 0) {
@@ -76,7 +76,7 @@ void func_150BDB70(Actor *owner) {
         func_15052F9C(owner, 100.0f, sp50, 4, 0, var_t0, 0, 0, 0, 0);
         return;
     }
-    if ((var_a1 == owner->scriptKey) && (~D_800D18A0 & D_800CC268) && (func_15072208(owner, 0) == 0)) {
+    if ((var_a1 == owner->scriptKey) && (~D_800D18A0 & D_800CC268) && (actor_find_child(owner, 0) == 0)) {
         mask = ~D_800D18A0 & D_800CC268;
         for (i = 0; i < 0x19; i++) {
             while (!((1 << i) & mask) && (i < 0x19)) {

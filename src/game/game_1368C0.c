@@ -113,9 +113,9 @@ void *func_15109410(Actor *arg0, s16 arg1, s8 arg2, s8 arg3,
     return result;
 }
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 vector_normalize(void *, void *, f32 *, f32 *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game1368C0Effect {
     u8 unk_00[0xE];
@@ -151,22 +151,22 @@ void func_151094FC(Game1368C0Effect *arg0) {
         if (state->zero > 1.0f) {
             do {
                 // RULE-EXCEPTION: reuse, random holds each of the three draws; a separate local per draw scores 215 (frame 0xd0), multiplying the call directly 20 (mul.s operand order)
-                random = func_150ADA68();
+                random = random_fraction();
                 remaining = D_800A2504[6] * random;
                 for (index = 0; D_800A2504[index] < remaining; index++) {
                     remaining -= D_800A2504[index];
                 }
-                random = func_150ADA68();
+                random = random_fraction();
                 segment = &D_800A24B0[index];
                 local.x = ((segment[1].x - segment->x) * random) + segment->x;
                 local.y = ((segment[1].y - segment->y) * random) + segment->y;
                 local.z = ((segment[1].z - segment->z) * random) + segment->z;
                 transform = (s32)&source->jointMatrices[9];
-                func_15143134(&local.x, &position.x, transform);
-                func_15143134(&segment->x, &first.x, transform);
-                func_15143134(&segment[1].x, &second.x, transform);
-                func_15143134(&D_800A2520[index].x, &third.x, transform);
-                random = func_150ADA68();
+                matrix_transform_offset(&local.x, &position.x, transform);
+                matrix_transform_offset(&segment->x, &first.x, transform);
+                matrix_transform_offset(&segment[1].x, &second.x, transform);
+                matrix_transform_offset(&D_800A2520[index].x, &third.x, transform);
+                random = random_fraction();
                 direction.x = (((third.x - second.x) * random) + second.x) - first.x;
                 direction.y = (((third.y - second.y) * random) + second.y) - first.y;
                 direction.z = (((third.z - second.z) * random) + second.z) - first.z;
@@ -193,9 +193,9 @@ typedef struct Game1368C0EmitterOwner {
     u8 fieldC;
 } Game1368C0EmitterOwner;
 
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void func_15152B38(Game152B38Config *, u8, s32);
-f32 func_150ADA68();
+f32 random_fraction();
 
 void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, s32 arg4, Vec3f *arg5) {
@@ -205,12 +205,12 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     s32 flag80;
     s32 flag40;
 
-    speed = (func_150ADA68() * 851.0f + 525.0f) * 0.001f;
+    speed = (random_fraction() * 851.0f + 525.0f) * 0.001f;
     spawn.texture = 0x2B;
     spawn.modes = 0x4401;
     spawn.geometrySet = 0x200005;
     spawn.geometryClear = 0x20000;
-    spawn.timer = (func_150ADA20() & 0xF) + 0xA;
+    spawn.timer = (random_u32() & 0xF) + 0xA;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
     spawn.red = 0xFF;
@@ -222,7 +222,7 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     spawn.blue2 = 0xFF;
     spawn.alpha = 0xFF;
     spawn.intensity = 0xFF;
-    spawn.halfWidth = spawn.halfHeight = func_150ADA68() * 25.0f + 35.0f;
+    spawn.halfWidth = spawn.halfHeight = random_fraction() * 25.0f + 35.0f;
     spawn.position = *arg1;
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
@@ -235,12 +235,12 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     spawn.unk_22 = 1;
     spawn.gravity = 0.0f;
     spawn.unk_24 = 1.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         flag40 = 0x40;
     } else {
         flag40 = 0;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         flag80 = 0x80;
     } else {
         flag80 = 0;
@@ -252,7 +252,7 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 4;
-    func_15130374(&spawn, 1, 0, arg0->fieldC, arg0->group);
+    sprite_effect_create(&spawn, 1, 0, arg0->fieldC, arg0->group);
     descriptor.countBase = 1;
     descriptor.countRange = 4;
     descriptor.position = *arg1;
@@ -323,14 +323,14 @@ void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     ModelEffectParams burst;
 
     parent = arg0->parent;
-    speed = (func_150ADA68() * 4611.0f + 1581.0f) * 0.001f;
+    speed = (random_fraction() * 4611.0f + 1581.0f) * 0.001f;
     burst.unk_00 = 1.0f;
     burst.unk_04 = 1.0f;
-    size = func_150ADA68();
+    size = random_fraction();
     burst.unk_08 = burst.unk_0C = (size * 3522.0f + 4599.0f) * 0.000001f;
-    burst.rotation.x = func_150ADA68() * 360.0f;
-    burst.rotation.y = func_150ADA68() * 360.0f;
-    burst.rotation.z = func_150ADA68() * 360.0f;
+    burst.rotation.x = random_fraction() * 360.0f;
+    burst.rotation.y = random_fraction() * 360.0f;
+    burst.rotation.z = random_fraction() * 360.0f;
     burst.scale.x = 1.0f;
     burst.scale.y = 1.0f;
     burst.scale.z = 1.0f;
@@ -338,13 +338,13 @@ void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     burst.velocity.x = arg5->x * speed;
     burst.velocity.y = arg5->y * speed;
     burst.velocity.z = arg5->z * speed;
-    burst.rotationSpeed.x = (func_150ADA68() * 24546.0f + -12273.0f) * 0.001f;
+    burst.rotationSpeed.x = (random_fraction() * 24546.0f + -12273.0f) * 0.001f;
     burst.rotationSpeed.y = 0.0f;
-    burst.rotationSpeed.z = (func_150ADA68() * 24546.0f + -12273.0f) * 0.001f;
-    burst.gravity = (func_150ADA68() * 124.0f + -231.0f) * 0.001f;
+    burst.rotationSpeed.z = (random_fraction() * 24546.0f + -12273.0f) * 0.001f;
+    burst.gravity = (random_fraction() * 124.0f + -231.0f) * 0.001f;
     burst.flags = 0x29E8;
-    burst.timer = ((u32)func_150ADA20() % 15U) + 20;
-    if (func_150ADA20() & 1) burst.modelIndex = 0x23;
+    burst.timer = ((u32)random_u32() % 15U) + 20;
+    if (random_u32() & 1) burst.modelIndex = 0x23;
     else burst.modelIndex = 0x24;
     burst.callbackSet = 0;
     burst.visibility = 0;
@@ -407,7 +407,7 @@ s32 func_15109ED4(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
     /* Preserve the existing s32 return ABI for the target pointer bits. */
     return (s32)value;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void placed_object_build_transform(void *, void *);
 
 typedef struct Game1368C0Owner9FB8 {
@@ -440,24 +440,24 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
 
                 placed_object_build_transform(matrix, state->source);
                 // RULE-EXCEPTION: reuse, random holds each of the three draws; a separate local per draw scores 215 (frame 0x118), multiplying the call directly 20 (mul.s operand order)
-                random = func_150ADA68();
+                random = random_fraction();
                 remaining = D_800A2504[6] * random;
                 for (index = 0; D_800A2504[index] < remaining; index++) {
                     remaining -= D_800A2504[index];
                 }
-                random = func_150ADA68();
+                random = random_fraction();
                 segment = &D_800A2568[index];
                 x = ((segment[1].x - segment->x) * random) + segment->x;
                 y = ((segment[1].y - segment->y) * random) + segment->y;
                 z = ((segment[1].z - segment->z) * random) + segment->z;
-                func_150A7960(matrix, x, y, z, &position.x, &position.y, &position.z);
-                func_150A7960(matrix, segment->x, segment->y, segment->z,
+                matrix_transform_point(matrix, x, y, z, &position.x, &position.y, &position.z);
+                matrix_transform_point(matrix, segment->x, segment->y, segment->z,
                     &first.x, &first.y, &first.z);
-                func_150A7960(matrix, segment[1].x, segment[1].y, segment[1].z,
+                matrix_transform_point(matrix, segment[1].x, segment[1].y, segment[1].z,
                     &second.x, &second.y, &second.z);
-                func_150A7960(matrix, D_800A25BC[index].x, D_800A25BC[index].y, D_800A25BC[index].z,
+                matrix_transform_point(matrix, D_800A25BC[index].x, D_800A25BC[index].y, D_800A25BC[index].z,
                     &third.x, &third.y, &third.z);
-                random = func_150ADA68();
+                random = random_fraction();
                 direction.x = (((third.x - second.x) * random) + second.x) - first.x;
                 direction.y = (((third.y - second.y) * random) + second.y) - first.y;
                 direction.z = (((third.z - second.z) * random) + second.z) - first.z;
@@ -532,13 +532,13 @@ void func_1510A40C(TimedEffect *arg0) {
         arg0->timer = -1;
         return;
     }
-    state->zero += (state->value_1 + func_150ADA68() * state->value_2) * gFrameTimeStep;
+    state->zero += (state->value_1 + random_fraction() * state->value_2) * gFrameTimeStep;
     if (state->zero > 1.0f && source->jointMatrices != NULL) {
         transform = (s32)&source->jointMatrices[9];
-        func_15143134(&D_800A2604.x, &origins[0].x, transform);
-        func_15143134(&D_800A2610.x, &origins[1].x, transform);
-        func_15143134(&D_800A261C.x, &directions[0].x, transform);
-        func_15143134(&D_800A2628.x, &directions[1].x, transform);
+        matrix_transform_offset(&D_800A2604.x, &origins[0].x, transform);
+        matrix_transform_offset(&D_800A2610.x, &origins[1].x, transform);
+        matrix_transform_offset(&D_800A261C.x, &directions[0].x, transform);
+        matrix_transform_offset(&D_800A2628.x, &directions[1].x, transform);
         directions[0].x -= origins[0].x;
         directions[0].y -= origins[0].y;
         directions[0].z -= origins[0].z;
@@ -578,25 +578,25 @@ void func_1510A40C(TimedEffect *arg0) {
         spawn.gravity = 0.0f;
         packet = &spawn;
         do {
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 spawn.flags |= 0x40;
             } else {
                 spawn.flags &= ~0x40;
             }
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 spawn.flags |= 0x80;
             } else {
                 spawn.flags &= ~0x80;
             }
-            index = func_150ADA20() & 1;
-            speed = (func_150ADA68() * 203.0f + 96.0f) * 0.001f;
-            spawn.timer = (func_150ADA20() & 0xF) + 0x14;
-            spawn.halfWidth = spawn.halfHeight = func_150ADA68() * 60.0f + 60.0f;
+            index = random_u32() & 1;
+            speed = (random_fraction() * 203.0f + 96.0f) * 0.001f;
+            spawn.timer = (random_u32() & 0xF) + 0x14;
+            spawn.halfWidth = spawn.halfHeight = random_fraction() * 60.0f + 60.0f;
             spawn.position = origins[index];
             spawn.velocity.x = directions[index].x * speed;
             spawn.velocity.y = directions[index].y * speed;
             spawn.velocity.z = directions[index].z * speed;
-            created = func_15130374(packet, 1, 4, arg0->unk_0C, arg0->link.group);
+            created = sprite_effect_create(packet, 1, 4, arg0->unk_0C, arg0->link.group);
             if (created != NULL) {
                 memcpy(created + 1, &extra, 4);
             }

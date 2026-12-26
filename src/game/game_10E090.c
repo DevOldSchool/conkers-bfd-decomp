@@ -23,7 +23,7 @@ void func_150E0BE0(Actor *actor) {
     if (actor->unk87 != 0) {
         counter = actor->counter5;
         if (counter < 0x64) {
-            updated = (s32)counter + D_800BE9A0;
+            updated = (s32)counter + gFrameSteps;
             actor->counter5 = updated;
             counter = updated & 0xFF;
         }
@@ -40,10 +40,10 @@ void func_150E0BE0(Actor *actor) {
         }
     } else {
         if (actor->counter5 >= 0x3D) {
-            D_800D1580 = 0xFF020133;
-            D_800D154C = gActors;
+            gActorEventParameter = 0xFF020133;
+            gActorCurrent = gActors;
             func_1506E8D8();
-            D_800D154C = actor;
+            gActorCurrent = actor;
         }
         actor->counter5 = 0;
     }

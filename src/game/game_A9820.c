@@ -43,7 +43,7 @@ void func_1507C370(void) {
 
     actor = gActors;
     index = 0;
-    if (D_8008FD8C > 0) {
+    if (gPlayerCountWithBots > 0) {
         do {
             nested = (GameA9820Nested *)actor->extension;
             if (nested != 0) {
@@ -52,7 +52,7 @@ void func_1507C370(void) {
             }
             index++;
             actor++;
-        } while (index < D_8008FD8C);
+        } while (index < gPlayerCountWithBots);
     }
 }
 
@@ -188,7 +188,7 @@ void func_1507C3E0(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) {
             scale = FALSE;
             break;
         case 0x53:
-            if (D_800BE616 != 0) {
+            if (gMultiplayer != 0) {
                 width = depth = 150.0f;
                 height = 300.0f;
             } else {

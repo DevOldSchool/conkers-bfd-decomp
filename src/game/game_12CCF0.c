@@ -21,7 +21,7 @@ const Vec3f D_800A2148 = { -1.0f, -38.0f, 38.0f };
 const Vec3f D_800A2154 = { -26.0f, -23.0f, 51.0f };
 const Game12CCF0Colors D_800A2160 = { { 96, 97, 98, 99 } };
 
-void func_15145EA4(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
 /* This unit's complete .data section, one byte at 0x80088BB0 plus alignment to
  * 0x80088BC0. game_981E0 also reads it.
@@ -29,7 +29,7 @@ void func_15145EA4(s32 *, s32 *, s32, s32);
  */
 u8 D_80088BB0 = 9;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_150FFCC8(void *, void *, void *, void *, void *);
 void func_150FFC3C(Actor *);
 void func_151D5148(void *);
@@ -53,13 +53,13 @@ void func_150FF840(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
     func_151D5148(actor);
     if (actor->jointMatrices != 0 && (actor->hiddenViews & 15) != 15) {
         func_151D3F14(&position, arg3, group);
-        motion[1] = (func_150ADA68() * 3400.0f + 4800.0f) * 0.001f;
-        motion[0] = (func_150ADA68() * 220.0f + 320.0f) * 0.1f;
-        random1 = func_150ADA20();
-        random2 = func_150ADA20();
+        motion[1] = (random_fraction() * 3400.0f + 4800.0f) * 0.001f;
+        motion[0] = (random_fraction() * 220.0f + 320.0f) * 0.1f;
+        random1 = random_u32();
+        random2 = random_u32();
         func_15102B38((s32)actor, D_80088BB0, (s32)&D_800A2130, (s32)&D_800A213C,
                      motion, random1 % 3U + 4, (random2 & 127) + 128,
-                     func_150ADA68() * 450.0f + 780.0f, (s32)&position,
+                     random_fraction() * 450.0f + 780.0f, (s32)&position,
                      255, 0, -1, arg3, group);
         func_150FFD84(&position.x, &direction.x, arg3, group);
     }
@@ -108,7 +108,7 @@ void func_150FFBDC(Actor *arg0, s32 arg1, s32 arg2) {
 
     sp1C = &D_800A2130;
     sp18 = arg2;
-    func_15145EA4((s32 *) &sp1C, &sp18,
+    matrix_transform_offsets((s32 *) &sp1C, &sp18,
                   (s32)&arg0->jointMatrices[D_80088BB0], 1);
 }
 void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
@@ -118,9 +118,9 @@ void func_150FFC3C(Actor *arg0) {
 
     if (arg0->camera != 0) {
         packet.flags = 1;
-        packet.timer = (s16)((func_150ADA20(arg0) % 11U) + 0x14);
+        packet.timer = (s16)((random_u32(arg0) % 11U) + 0x14);
         packet.viewMask = (s8)(1 << arg0->camera->viewIndex);
-        packet.strength = (s8)((func_150ADA20(arg0) & 1) + 7);
+        packet.strength = (s8)((random_u32(arg0) & 1) + 7);
         packet.updateCallback = -1;
         func_151D8868(&packet, 0, 0xFF, 1);
     }
@@ -175,7 +175,7 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     Vec3f angles;
     Game12CCF0Colors colors;
 
-    count = (func_150ADA20() % 9U) + 0xA;
+    count = (random_u32() % 9U) + 0xA;
     packet.modes = 0x2203;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
@@ -214,20 +214,20 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     y -= 0x8A;
     do {
         colors = D_800A2160;
-        packet.texture = colors.value[func_150ADA20() & 3];
-        packet.timer = (func_150ADA20() % 13U) + 0xA;
-        packet.color1[3] = (func_150ADA20() % 101U) + 0x9B;
-        packet.halfWidth = packet.halfHeight = (func_150ADA68() * 155.0f) + 75.0f;
-        random1 = func_150ADA20();
-        random0 = func_150ADA20();
+        packet.texture = colors.value[random_u32() & 3];
+        packet.timer = (random_u32() % 13U) + 0xA;
+        packet.color1[3] = (random_u32() % 101U) + 0x9B;
+        packet.halfWidth = packet.halfHeight = (random_fraction() * 155.0f) + 75.0f;
+        random1 = random_u32();
+        random0 = random_u32();
         math_spherical_to_vector((random1 % 21U) + x, (random0 % 21U) + y,
-                      (func_150ADA68() * 20.0f) + 20.0f, &packet.velocity);
-        packet.gravity = func_150ADA68() * 0.62100005f + -0.657f;
+                      (random_fraction() * 20.0f) + 20.0f, &packet.velocity);
+        packet.gravity = random_fraction() * 0.62100005f + -0.657f;
         packet.flags &= ~0xC0;
-        random1 = (func_150ADA20() & 1) ? 0x80 : 0;
-        random0 = (func_150ADA20() & 1) ? 0x40 : 0;
+        random1 = (random_u32() & 1) ? 0x80 : 0;
+        random0 = (random_u32() & 1) ? 0x40 : 0;
         packet.flags |= (s32)(random0 | random1);
-        func_15130280((SpriteEffectParams *)&packet, 1, NULL, 0, arg2, group);
+        sprite_effect_create_with_ground((SpriteEffectParams *)&packet, 1, NULL, 0, arg2, group);
         count--;
     } while (count > 0);
 }

@@ -20,8 +20,8 @@ typedef struct Game113480Impact {
 } Game113480Impact;
 
 void *memcpy(void *, const void *, u32);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 func_15144A74(Vec3f *, Vec3f *);
 s32 func_15145C90(s32);
 
@@ -57,7 +57,7 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u
     impact.flags = 0;
     impact.variant = arg10;
     if ((arg7 != 0) &&
-        (func_150AC9C0(arg0->x, arg0->y, arg0->z, arg1->x, arg1->y, arg1->z, impact.surface, &impact.surfaceIndex,
+        (collision_cast_ray(arg0->x, arg0->y, arg0->z, arg1->x, arg1->y, arg1->z, impact.surface, &impact.surfaceIndex,
                        &impact.point.x, &impact.point.y, &impact.point.z, NULL, &hitObject, NULL, 0.0f) != 0) &&
         (func_15145C90(hitObject) != 0)) {
         impact.flags |= 1;
@@ -70,17 +70,17 @@ void *func_150E5FD0(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 width, f32 height, u
             impact.side = 1.0f;
         }
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         flipY = 2;
     } else {
         flipY = 0;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         flipX = 1;
     } else {
         flipX = 0;
     }
-    result = func_1513D524(&packet, 0xF, 0x15, 0, 0xF, flipX | flipY, 0x30, arg5, group);
+    result = beam_effect_create(&packet, 0xF, 0x15, 0, 0xF, flipX | flipY, 0x30, arg5, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &impact, 0x30);
     }

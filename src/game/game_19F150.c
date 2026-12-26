@@ -79,8 +79,8 @@ void func_15171D4C(f32 positionX, f32 arg1, f32 positionZ, s16 arg3,
 }
 Game19F150Object *func_15171CA0(s16, u16, u8, s32, s32, s32, u8, s32);
 s32 func_151725FC(Vtx_t *, s32, f32, f32, f32, f32, s32, u8);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 void func_1510E82C(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32);
 
 void func_15171F04(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
@@ -139,7 +139,7 @@ typedef struct Game1720C4Owner {
     void *unk_10;
 } Game1720C4Owner;
 
-s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
+s32 texture_source_load(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
@@ -171,7 +171,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
             frame = 0;
         }
         if (data != D_800DD1B4 || frame != D_800DD1B8) {
-            gdl = (Gfx *)func_15094F70((s32)gdl, descriptor, arg1->field_52, &owner, 0, 0, 0, 2, 3);
+            gdl = (Gfx *)texture_source_load((s32)gdl, descriptor, arg1->field_52, &owner, 0, 0, 0, 2, 3);
             D_800DD1B4 = data;
             D_800DD1B8 = frame;
         }
@@ -214,7 +214,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
         }
         // RULE-EXCEPTION: uninitialised read, when cycle == wantCycle the reference loads modeH and modeL from homes it never stored on that path (0x151721E8 beq $t0,$v1 to 0x151722BC lw $t5,0x84($sp); 0x151722DC lw $a2,0x80($sp)); initialising both to 0 scores 3738
         // RULE-EXCEPTION: cast, changed is a word (0x151720E4 sw $t6,0x8C($sp); 0x151721EC lw $t3,0x8C($sp)) passed as the callee's u8 * (0x151721D8 addiu $a3,$sp,0x8C); a u8 changed scores 1005
-        gdl = render_set_other_mode(gdl, modeH | G_TP_PERSP | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_DISABLE, modeL, (u8 *)&changed);
+        gdl = render_set_other_mode(gdl, modeH | G_TP_PERSP | gTextureLutMode | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_DISABLE, modeL, (u8 *)&changed);
         if (!(arg1->field_59 & 8)) {
             if (descriptor->format == 0) {
                 if (arg1->field_56 != 0) {
@@ -363,8 +363,8 @@ s32 func_151725FC(Vtx_t *vtx, s32 surface, f32 posX, f32 posY, f32 posZ, f32 yaw
     }
     yawDelta = yaw - 225.0f;
     yawAngle = yawDelta * 0.017453292f;
-    rotCos = func_15047C00(yawAngle);
-    rotSin = func_15047D60(yawAngle);
+    rotCos = cosf(yawAngle);
+    rotSin = sinf(yawAngle);
     if (format == 0x10) {
         centerV = centerU = 256.0f;
         uvTable = D_800A6FF0;
@@ -395,8 +395,8 @@ s32 func_15172B20(s32 vtx, f32 positionX, f32 arg2, f32 positionZ, f32 yaw,
     f32 sp44;
     s32 sp40;
 
-    sp50 = func_15047C00((yaw - 90.0f) * 0.017453292f);
-    cosv = func_15047D60((yaw - 90.0f) * 0.017453292f);
+    sp50 = cosf((yaw - 90.0f) * 0.017453292f);
+    cosv = sinf((yaw - 90.0f) * 0.017453292f);
     scale = (f32)arg5;
     positionX += scale * cosv;
     positionZ += scale * sp50;

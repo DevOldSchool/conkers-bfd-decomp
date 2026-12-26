@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
 
 void func_150F2230(Actor *arg0, u8 arg1, s32 group) {
@@ -20,9 +20,9 @@ void func_150F2230(Actor *arg0, u8 arg1, s32 group) {
     vector[0] = 0.0f;
     vector[1] = 0.0f;
     vector[2] = 0.0f;
-    math_polar_to_xy((s16)(func_150ADA20() & 0xFF), 100.0f,
+    math_polar_to_xy((s16)(random_u32() & 0xFF), 100.0f,
                   &vector[0], &vector[2]);
-    func_15143134(&vector[0], &transformed[0],
+    matrix_transform_offset(&vector[0], &transformed[0],
                   (s32)&arg0->jointMatrices[0x13]);
     func_151C329C(&transformed[0], arg1, group);
 }

@@ -8,7 +8,7 @@
 
 void memory_free(s32);
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_1502B7F0(s32 *, s32, ...);
+s32 asset_load_path(s32 *, s32, ...);
 
 typedef struct {
     f32 x;
@@ -26,7 +26,7 @@ s32 func_15004FE0(s32 arg0) {
 
     source = NULL;
     i = 0;
-    count = func_1502B7F0((s32 *)&source, 3, 0xC, arg0, 3) / 24U;
+    count = asset_load_path((s32 *)&source, 3, 0xC, arg0, 3) / 24U;
     D_800C6650 = memory_alloc(count * sizeof(TargetPoint), 1, 1, 0);
     D_800C6654 = count;
     while (count > 0) {

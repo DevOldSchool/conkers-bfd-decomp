@@ -24,12 +24,12 @@ void func_150BA4C0(Actor *arg0, u8 arg1, s32 group) {
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
     packet.field_8 = 0.0f;
-    temp_v0 = timer_callback_object_create((s16) ((func_150ADA20() % 9U) + 0xF), -1, 0x52, -1, 1, 0x3F, 0xC, (s32) arg1, group);
+    temp_v0 = timer_callback_object_create((s16) ((random_u32() % 9U) + 0xF), -1, 0x52, -1, 1, 0x3F, 0xC, (s32) arg1, group);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &packet, 0xC);
     }
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1518A3C0(void *, f32 *, f32, f32 *, f32 *, f32, f32, u8, s16, u8, s32, u8, s32);
 
@@ -56,34 +56,34 @@ void func_150BA55C(TimedEffect *arg0) {
         return;
     }
     if (owner->jointMatrices != NULL) {
-        packet->field_8 += (0.3143f + func_150ADA68() * 0.58100003f) * gFrameTimeStep;
+        packet->field_8 += (0.3143f + random_fraction() * 0.58100003f) * gFrameTimeStep;
         if (packet->field_8 > 1.0f) {
             size = (owner->xz_scale + owner->y_scale) * 0.5f;
             heading = (owner->moveAngle >> 8) - 0x40;
             func_1515C244(owner, position, &radius, &unusedOutput);
             growth[1] = 0.0f;
             do {
-                randomYaw = func_150ADA20();
+                randomYaw = random_u32();
                 math_spherical_to_vector((s16)((randomYaw % 127U) + heading - 0x3F),
-                              (s16)(func_150ADA20() % 31U - 0x32), radius, spawnPosition);
+                              (s16)(random_u32() % 31U - 0x32), radius, spawnPosition);
                 spawnPosition[1] *= owner->collisionHeightOverRadius;
                 spawnPosition[0] += position[0];
                 spawnPosition[1] += position[1];
                 spawnPosition[2] += position[2];
-                angles[0] = func_150ADA68() * 360.0f;
-                angles[1] = func_150ADA68() * 360.0f;
-                angles[2] = func_150ADA68() * 360.0f;
-                speed = func_150ADA68() * 0.094000004f + 0.051000003f;
+                angles[0] = random_fraction() * 360.0f;
+                angles[1] = random_fraction() * 360.0f;
+                angles[2] = random_fraction() * 360.0f;
+                speed = random_fraction() * 0.094000004f + 0.051000003f;
                 velocity[0] = (spawnPosition[0] - position[0]) * speed;
                 velocity[1] = (spawnPosition[1] - position[1]) * speed;
                 velocity[2] = (spawnPosition[2] - position[2]) * speed;
-                growth[0] = func_150ADA68() * 18.645f + -9.3225f;
-                growth[2] = func_150ADA68() * 18.645f + -9.3225f;
-                randomSize = func_150ADA68();
+                growth[0] = random_fraction() * 18.645f + -9.3225f;
+                growth[2] = random_fraction() * 18.645f + -9.3225f;
+                randomSize = random_fraction();
                 func_1518A3C0(spawnPosition, angles,
                               (randomSize * 0.080000006f + 0.1f) * size,
-                              velocity, growth, func_150ADA68() * 0.324f + -0.563f,
-                              0.944854f, 7, func_150ADA20() % 41U + 0x3C,
+                              velocity, growth, random_fraction() * 0.324f + -0.563f,
+                              0.944854f, 7, random_u32() % 41U + 0x3C,
                               0, 0, arg0->unk_0C, arg0->link.group);
                 packet->field_8 -= 1.0f;
             } while (packet->field_8 > 1.0f);

@@ -22,10 +22,10 @@ typedef struct Game71820Bounds {
 void func_15044370(void) {
     D_800CBD9C = 0;
 }
-void func_1510F800(s32);
+void collision_select_layer(s32);
 void func_15044660(Actor *, f32, f32, f32);
-s32 func_150AB1F0(f32, f32, f32, Actor *, s32);
-void func_150AC3E4(f32, f32, f32, Actor *, s32);
+s32 actor_push_out_of_triangles(f32, f32, f32, Actor *, s32);
+void actor_find_ledge(f32, f32, f32, Actor *, s32);
 
 s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5) {
     s32 index;
@@ -41,9 +41,9 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5
     saved_mode = D_800CBDD3;
     for (active = &D_80089123, index = 3; index >= 0; index--, active--) {
         if (*active == 1 && (index != 3 || !(actor->noShoveFlags & 0x200))) {
-            func_1510F800(index);
+            collision_select_layer(index);
             if (D_800DBE62 == 0) continue;
-            total += func_150AB1F0(arg0, arg1, arg2, actor, arg4);
+            total += actor_push_out_of_triangles(arg0, arg1, arg2, actor, arg4);
         }
     }
     active = D_80089120;
@@ -51,16 +51,16 @@ s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5
     if (arg5 != 0) {
         do {
             if (*active == 1) {
-                func_1510F800(index);
+                collision_select_layer(index);
                 if (D_800DBE62 != 0) {
-                    func_150AC3E4(arg0, arg1, arg2, actor, 0);
+                    actor_find_ledge(arg0, arg1, arg2, actor, 0);
                 }
             }
             index++;
             active++;
         } while (index != 3);
     }
-    func_1510F800(0);
+    collision_select_layer(0);
     D_800CBDD3 = saved_mode;
     return total;
 }
@@ -117,7 +117,7 @@ void func_15044660(Actor *actor, f32 arg1, f32 arg2, f32 arg3) {
         offset = 20;
         D_800CBDD8 = height - offset;
         D_800CBDDC = offset + D_800CBDD8 * 0.5f;
-    } else if (index >= 0 && index < D_8008FD8C && actor->heightAboveGround != 0.0f) {
+    } else if (index >= 0 && index < gPlayerCountWithBots && actor->heightAboveGround != 0.0f) {
         D_800CBDD8 = height;
         D_800CBDDC = height >> 1;
     } else if (actor->id == 0x25) {
@@ -321,7 +321,7 @@ void func_15044DA0(void) {
 /* Call context: func_1505D024: unique active project prototype */
 
 void func_15044DE8(void) {
-    if ((gActors[0].stunned == 0) && (gActors[0].immune == 0) && (D_800C35EA[0] != 1)) {
+    if ((gActors[0].stunned == 0) && (gActors[0].immune == 0) && (gCutsceneState[0] != 1)) {
         func_1505D024(gActors, 4, gActors[0].facingAngle, -1);
     }
 }
@@ -336,9 +336,9 @@ void func_15044E88(void) {
     }
 }
 
-s32 func_150A3A70(s32, s32);
-void func_1510F800(s32);
-s32 func_150A4FA0(s32, s32);
+s32 collision_find_level_surfaces(s32, s32);
+void collision_select_layer(s32);
+s32 collision_find_actor_surfaces(s32, s32);
 
 s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     s32 count;
@@ -352,11 +352,11 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     }
     arg2->height = 99999.9f;
     best = -1;
-    func_1510F800(0);
-    count = func_150A3A70((s32)arg0->x, (s32)arg0->z);
+    collision_select_layer(0);
+    count = collision_find_level_surfaces((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -375,7 +375,7 @@ s32 func_15044ED0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         u32 copy_index;
         s32 offset;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         copy_index = 0;
         index = (u32)candidate->base;
@@ -414,15 +414,15 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     }
     arg2->height = -10000.0f;
     best = -1;
-    func_1510F800(0);
+    collision_select_layer(0);
     D_800DBE68 = arg0->x;
     D_800DBE6C = arg0->y;
     D_800DBE70 = arg0->z;
     D_800DBE74 = arg1;
-    count = func_150A3A70((s32)arg0->x, (s32)arg0->z);
+    count = collision_find_level_surfaces((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -442,7 +442,7 @@ s32 func_150450CC(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         s32 offset;
         s32 *objects;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         copy_index = 0;
         index = (u32)candidate->base;
@@ -498,11 +498,11 @@ s32 func_15045384(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     }
     arg2->height = 99999.9f;
     best = -1;
-    func_1510F800(3);
-    count = func_150A4FA0((s32)arg0->x, (s32)arg0->z);
+    collision_select_layer(3);
+    count = collision_find_actor_surfaces((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -523,7 +523,7 @@ s32 func_15045384(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         s32 updated_flags;
         s32 active;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
@@ -558,11 +558,11 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     }
     arg2->height = -10000.0f;
     best = -1;
-    func_1510F800(3);
-    count = func_150A4FA0((s32)arg0->x, (s32)arg0->z);
+    collision_select_layer(3);
+    count = collision_find_actor_surfaces((s32)arg0->x, (s32)arg0->z);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
 
         do {
             height = (f32)scan->height * 0.00390625f;
@@ -583,7 +583,7 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
         s32 updated_flags;
         s32 active;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
@@ -607,10 +607,10 @@ s32 func_1504554C(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     return 0;
 }
 s32 func_150A6500(s16, s16, s32, u16);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 
 void func_15045714(Vec3f *arg0, u16 arg1, s32 *arg2, s32 arg3) {
-    func_1510F800(2);
+    collision_select_layer(2);
     *arg2 = func_150A6500((s16)(s32)arg0->x, (s16)(s32)arg0->z, arg3, arg1);
 }
 s32 func_15045F8C(Vec3f *, f32, void *, Game71820Hit *); /* extern */
@@ -640,8 +640,8 @@ s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
         return 1;
     }
 }
-s32 func_150A43E0(s32, s32, s32, void *);
-void func_150A44F0(s32, void *, s32);
+s32 collision_find_placed_object_surfaces(s32, s32, s32, void *);
+void placed_object_build_vertices(s32, void *, s32);
 
 u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
     s32 count;
@@ -651,11 +651,11 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
 
     arg3->height = 99999.9f;
     best = -1;
-    func_150A44F0(*arg2, D_800D37E0, 0);
-    count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
+    placed_object_build_vertices(*arg2, D_800D37E0, 0);
+    count = collision_find_placed_object_surfaces((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((arg0->y <= height) && (height < arg3->height)) {
@@ -674,7 +674,7 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         s32 *materials;
         u32 surface_index;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
@@ -720,11 +720,11 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
 
     arg3->height = -10000.0f;
     best = -1;
-    func_150A44F0(*arg2, D_800D37E0, 0);
-    count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
+    placed_object_build_vertices(*arg2, D_800D37E0, 0);
+    count = collision_find_placed_object_surfaces((s32)arg0->x, (s32)arg0->z, *arg2, D_800D37E0);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((height <= arg0->y) && (arg3->height < height)) {
@@ -743,7 +743,7 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         s32 *materials;
         u32 surface_index;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
@@ -789,11 +789,11 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
 
     arg3->height = 99999.9f;
     best = -1;
-    func_150A44F0(*arg2, D_800D3830, 0);
-    count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *arg2, D_800D3830);
+    placed_object_build_vertices(*arg2, D_800D3830, 0);
+    count = collision_find_placed_object_surfaces((s32)arg0->x, (s32)arg0->z, *arg2, D_800D3830);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((arg0->y <= height) && (height < arg3->height)) {
@@ -812,7 +812,7 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         u8 *base;
         s32 *materials;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
@@ -854,11 +854,11 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
 
     arg3->height = -10000.0f;
     best = -1;
-    func_150A44F0(*(s32 *)arg2, D_800D3830, 0);
-    count = func_150A43E0((s32)arg0->x, (s32)arg0->z, *(s32 *)arg2, D_800D3830);
+    placed_object_build_vertices(*(s32 *)arg2, D_800D3830, 0);
+    count = collision_find_placed_object_surfaces((s32)arg0->x, (s32)arg0->z, *(s32 *)arg2, D_800D3830);
     scan_index = 0;
     if (count > 0) {
-        SurfaceCandidate *scan = D_800D3300;
+        SurfaceCandidate *scan = gSurfaceCandidates;
         do {
             height = (f32)scan->height * 0.00390625f;
             if ((height <= arg0->y) && (arg3->height < height)) {
@@ -877,7 +877,7 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
         u8 *base;
         s32 *materials;
 
-        candidate = &D_800D3300[best];
+        candidate = &gSurfaceCandidates[best];
         tri = candidate->tri;
         base = candidate->base;
         copy_index = 0;
@@ -1157,13 +1157,13 @@ s32 func_15046F84(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
         return 1;
     }
 }
-extern s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
+extern s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 
 s32 func_15047004(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
     if ((arg2->flags & 4) &&
-        (func_150A3FC4(arg0->x, arg0->z, 0, arg2->points, &sp24) != 0)) {
+        (collision_triangle_height(arg0->x, arg0->z, 0, arg2->points, &sp24) != 0)) {
         if ((arg1 <= sp24) && (sp24 <= arg0->y)) {
             arg2->height = sp24;
             arg2->flags = (u8)(arg2->flags | 2);
@@ -1177,7 +1177,7 @@ s32 func_150470B0(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
     if ((arg2->flags & 4) &&
-        (func_150A3FC4(arg0->x, arg0->z, 0, arg2->points, &sp24) != 0)) {
+        (collision_triangle_height(arg0->x, arg0->z, 0, arg2->points, &sp24) != 0)) {
         if ((sp24 <= arg1) && (arg0->y <= sp24)) {
             arg2->height = sp24;
             arg2->flags = (u8)(arg2->flags | 2);
@@ -1268,7 +1268,7 @@ typedef struct Game71820Matrix {
     f32 elements[16];
 } Game71820Matrix;
 
-void func_150A7BC0(Game71820Matrix *);
+void matrix_identity(Game71820Matrix *);
 f32 func_10026530(f32);
 
 void func_15047390(Game71820Matrix *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
@@ -1281,7 +1281,7 @@ void func_15047390(Game71820Matrix *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4
     f32 len;
     f32 mag;
 
-    func_150A7BC0(arg0);
+    matrix_identity(arg0);
     x = arg4 - arg1;
     y = arg5 - arg2;
     z = arg6 - arg3;
@@ -1334,16 +1334,16 @@ void func_15047390(Game71820Matrix *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4
 }
 
 void func_15047390(Game71820Matrix *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-void func_150A7790(void *, s32);
+void matrix_to_fixed(void *, s32);
 
 void func_15047688(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9) {
     Game71820Matrix matrix;
 
     func_15047390(&matrix, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9);
-    func_150A7790(&matrix, arg0);
+    matrix_to_fixed(&matrix, arg0);
 }
-/* Call context: func_150A7BC0: unique active project prototype */
-void func_150A7BC0(Game71820Matrix *);
+/* Call context: matrix_identity: unique active project prototype */
+void matrix_identity(Game71820Matrix *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_15047700(Game71820Matrix *, LookAt *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -1358,7 +1358,7 @@ void func_15047700(Game71820Matrix *arg0, LookAt *arg1, f32 xEye, f32 yEye, f32 
     f32 yRight;
     f32 zRight;
 
-    func_150A7BC0(arg0);
+    matrix_identity(arg0);
     xLook = xAt - xEye;
     yLook = yAt - yEye;
     zLook = zAt - zEye;
@@ -1446,5 +1446,5 @@ void func_15047B80(s32 arg0, s32 arg1, f32 xEye, f32 yEye, f32 zEye, f32 xAt, f3
     Game71820Matrix matrix;
 
     func_15047700(&matrix, (LookAt *)arg1, xEye, yEye, zEye, xAt, yAt, zAt, xUp, yUp, zUp);
-    func_150A7790(&matrix, arg0);
+    matrix_to_fixed(&matrix, arg0);
 }

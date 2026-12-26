@@ -10,25 +10,25 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-s32 func_1509BE40(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
 void camera_push_command(void *, s32, void *);
-ViewCommand *func_1512D604(u8 *);
-s32 func_1512D6B0(void *);
+ViewCommand *camera_command_next(u8 *);
+s32 camera_command_is_empty(void *);
 void func_1512D6F0(Camera *);
 void func_151C9ED4(void *);
 void func_151C9BA0(Camera *, s32);
 void func_15127EB8(void *);
 void func_15126138(u8 *);
 void func_1512E8E0(void *);
-void func_150A09D0(s32);
-void func_150A11C4(void *);
+void zone_update_all(s32);
+void zone_check_actor(void *);
 void func_151287E0(void *, f32 *, f32 *);
 void func_151283B8(void *);
 void func_15127FEC(void *, s32, f32);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 f32 math_angle_difference(f32, f32);
-void func_1510B128(s32, f32, f32, f32, f32);
+void view_set_field_of_view(s32, f32, f32, f32, f32);
 void func_1501B320(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_151236D0(u8 *);
@@ -43,12 +43,12 @@ s32 D_80089524[] = { 0, 0, 0, 0 };
 s32 D_80089534[] = { 0, 0, 0, 0 };
 Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
 
-void func_15128CB0(Camera *camera) {
+void camera_process_commands(Camera *camera) {
     ViewCommand *command;
 
     camera->zoneCommandReceived = 0;
-    if (camera->heldZone != 0 && func_1512D6B0(camera) != 0) {
-        if (func_1509BE40(1, camera->heldZone, 6, 0x9000) != 0 && camera->lastMagnitudesZone != 0) {
+    if (camera->heldZone != 0 && camera_command_is_empty(camera) != 0) {
+        if (event_script_query(1, camera->heldZone, 6, 0x9000) != 0 && camera->lastMagnitudesZone != 0) {
             camera_push_command(camera, 1, &gZones[camera->heldZone & 0xFFF]);
             camera->zoneIndex = camera->heldZone & 0xFFF;
         } else {
@@ -56,18 +56,18 @@ void func_15128CB0(Camera *camera) {
             camera->lastMagnitudesZone = 0;
         }
     }
-    if (func_1512D6B0(camera) != 0) {
+    if (camera_command_is_empty(camera) != 0) {
         if (camera->movementMode & 1) {
-            func_151239CC(camera, CAMERA_SLOT_FIXED);
+            camera_restore_mode(camera, CAMERA_SLOT_FIXED);
         }
     } else {
-        while (func_1512D6B0(camera) == 0) {
-            command = func_1512D604((u8 *)camera);
+        while (camera_command_is_empty(camera) == 0) {
+            command = camera_command_next((u8 *)camera);
             switch (command->type) {
             case 5:
                 camera->actorContext = camera->actorExtension->currentAction;
                 if (camera->actorContext == 0) {
-                    func_151239CC(camera, CAMERA_SLOT_AIM);
+                    camera_restore_mode(camera, CAMERA_SLOT_AIM);
                     camera->actorExtension->aimState = 0;
                     camera->actorExtension->firstPersonView = 0;
                     camera->sideHitsClear = 1;
@@ -87,7 +87,7 @@ void func_15128CB0(Camera *camera) {
                     camera->aimOnTarget = 0;
                 }
                 D_800DC010[command->data.index] = gCameras[camera->viewIndex];
-                func_15123934(camera, 0x40000, 0, 0, CAMERA_SLOT_CUTSCENE);
+                camera_save_mode(camera, 0x40000, 0, 0, CAMERA_SLOT_CUTSCENE);
                 camera->specialFlags |= 4;
                 camera->returnYaw = -1.0f;
                 break;
@@ -103,7 +103,7 @@ void func_15128CB0(Camera *camera) {
                         angle = D_800D2DB0;
                         D_800D2DB0 = 999.0f;
                     }
-                    func_151239CC(camera, CAMERA_SLOT_CUTSCENE);
+                    camera_restore_mode(camera, CAMERA_SLOT_CUTSCENE);
                     if (D_800C3672 != 0) {
                         camera->blend.endYaw = 999.0f;
                         camera->blend.duration = 0;
@@ -111,7 +111,7 @@ void func_15128CB0(Camera *camera) {
                     }
                     if (camera->blend.duration == 0) {
                         gCameras[camera->viewIndex] = D_800DC010[command->data.index];
-                        camera->controller = D_800BE728[camera->viewIndex];
+                        camera->controller = gPlayerControllers[camera->viewIndex];
                         camera->pressedButtons = gControllerPressed[camera->viewIndex];
                         camera->actorContext = camera->actorExtension->currentAction;
                         camera->snapUpdates = 1;
@@ -150,8 +150,8 @@ void func_15128CB0(Camera *camera) {
                         camera->savedPosition = camera->position;
                         camera->previousLookAt = camera->lookAt;
                         camera->previousPosition = camera->position;
-                        func_150A09D0(gFrameTicks);
-                        func_150A11C4(&gActors[camera->viewIndex]);
+                        zone_update_all(gFrameTicks);
+                        zone_check_actor(&gActors[camera->viewIndex]);
                         func_1512E8E0(camera);
                         func_151287E0(camera, NULL, NULL);
                         func_151283B8(camera);
@@ -163,7 +163,7 @@ void func_15128CB0(Camera *camera) {
                         camera->snapUpdates = 1;
                         camera->targetFocusFollowFraction = 1.0f;
                     } else {
-                        camera->controller = D_800BE728[camera->viewIndex];
+                        camera->controller = gPlayerControllers[camera->viewIndex];
                         camera->pressedButtons = gControllerPressed[camera->viewIndex];
                         func_15127FEC(camera, D_800C367C, D_800C3678);
                         camera->snapUpdates = 0;
@@ -226,8 +226,8 @@ void func_15128CB0(Camera *camera) {
                     }
                     camera->roll = shot->unk_20;
                     angle = shot->unk_24 * 0.017453292f;
-                    offset.y = func_15047D60(angle) * -offset.z;
-                    offset.z = func_15047C00(angle) * offset.z;
+                    offset.y = sinf(angle) * -offset.z;
+                    offset.z = cosf(angle) * offset.z;
                     if (D_800DBFF4[0] != 0) {
                         camera->yaw = shot->unk_28;
                         camera->viewYaw = shot->unk_28;
@@ -240,8 +240,8 @@ void func_15128CB0(Camera *camera) {
                     yaw = camera->yaw;
                     yaw += math_angle_difference(camera->yaw, shot->unk_28) * scale;
                     yaw *= 0.017453292f;
-                    offset.x = func_15047D60(yaw) * offset.z;
-                    offset.z = func_15047C00(yaw) * offset.z;
+                    offset.x = sinf(yaw) * offset.z;
+                    offset.z = cosf(yaw) * offset.z;
                     offset.x += shot->position.x;
                     offset.y += shot->position.y;
                     offset.z += shot->position.z;
@@ -257,14 +257,14 @@ void func_15128CB0(Camera *camera) {
                     camera->yawOffset = 0.0f;
                     camera->addedPitch = 0.0f;
                 }
-                if (D_800C35EA[shot->unk_4] == 1) {
+                if (gCutsceneState[shot->unk_4] == 1) {
                     D_800C3648 = shot->fovOffset;
-                    func_1510B128(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f, 0.0f);
+                    view_set_field_of_view(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f, 0.0f);
                 }
                 if (D_800DBFF4[0] != 0) {
                     func_1501B320(0);
                 }
-                if (D_800BEAC0 == 0) {
+                if (gPaused == 0) {
                     func_1510E7A4((s32)&camera->floorTriangle, (s32)&camera->floorVertices, &surface,
                                  (s32)&camera->waterY, (s32)&camera->attributes, 0, camera->position.x,
                                  camera->position.y, camera->position.z, camera->position.y, 0, 0, -10000.0f,

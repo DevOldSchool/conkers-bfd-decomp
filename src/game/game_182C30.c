@@ -61,7 +61,7 @@ void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
         effect->fieldE = (s16)arg1;
     }
 }
-void func_10010F30(s32, s32, s32, s32, s32);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
 PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_1515589C(Game182C30Effect *arg0) {
@@ -85,7 +85,7 @@ void func_1515589C(Game182C30Effect *arg0) {
             kind != 0x2C && owner[0x197] == 0 && kind != 0 && kind != 0x1F && actor->in_water == 0) {
             arg0->field11 = 1;
             arg0->fieldE = 0x78;
-            func_10010F30(0x1EB, 0x7FFF, 0x40, 0, 0);
+            sound_play_with_pan(0x1EB, 0x7FFF, 0x40, 0, 0);
         } else if (arg0->field14 != NULL) {
             func_1515F10C(arg0->field14);
             arg0->field14 = NULL;

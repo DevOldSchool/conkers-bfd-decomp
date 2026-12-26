@@ -144,7 +144,7 @@ Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *
     gdl = render_set_prim_color(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &sync);
     gdl = render_set_combine_mode(gdl, arg1->combine, &sync);
     gdl = render_set_other_mode(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags2C | arg1->flags30,
-                        D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
+                        gRenderModes[arg1->presetIndex][0] | gRenderModes[arg1->presetIndex][1], &sync);
     flags = arg1->flags;
     if (flags & 2) {
         if (flags & 4) {
@@ -172,15 +172,15 @@ typedef struct Game185560TransformArgs {
     f32 field104;
 } Game185560TransformArgs;
 
-void func_150A7790(void *, s32);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_to_fixed(void *, s32);
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_1515858C(s32 arg0, Game185560TransformArgs *arg1) {
     f32 *rotation;
     f32 matrix[4][4];
 
     rotation = &arg1->fieldF8;
-    func_150A8050(matrix, rotation[0], rotation[1], rotation[2]);
+    matrix_rotate(matrix, rotation[0], rotation[1], rotation[2]);
     matrix[3][0] = arg1->field48;
     matrix[3][1] = arg1->field4C;
     matrix[3][2] = arg1->field50;
@@ -193,7 +193,7 @@ s32 func_1515858C(s32 arg0, Game185560TransformArgs *arg1) {
     matrix[2][0] *= rotation[3];
     matrix[2][1] *= rotation[3];
     matrix[2][2] *= rotation[3];
-    func_150A7790(matrix, arg0);
+    matrix_to_fixed(matrix, arg0);
     return 1;
 }
 
@@ -272,7 +272,7 @@ s32 func_15158920(s32 arg0, Game185560TransformArgs *arg1) {
     matrix.values[8] *= scale;
     matrix.values[9] *= scale;
     matrix.values[10] *= scale;
-    func_150A7790(&matrix, node);
+    matrix_to_fixed(&matrix, node);
     return 1;
 }
 void memory_set_tag(void *, s32);

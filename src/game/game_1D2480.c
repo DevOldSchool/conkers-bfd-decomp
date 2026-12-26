@@ -85,7 +85,7 @@ typedef struct Game1D2480Command {
     u32 w1;
 } Game1D2480Command;
 
-Game1D2480Command *func_1501A490(Game1D2480Command *, s16, s32, s32, s32, s32);
+Game1D2480Command *view_set_scissor(Game1D2480Command *, s16, s32, s32, s32, s32);
 Game1D2480Command *render_set_other_mode(Game1D2480Command *, s32, s32, u8 *);
 
 void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
@@ -101,14 +101,14 @@ void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
     { Game1D2480Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     { Game1D2480Command *command = gdl++; command->w0 = 0xFC119623; command->w1 = 0xFF2FFFFF; }
     { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(1, 8, 8) | _SHIFTL(0, 0, 8); command->w1 = _SHIFTL((u8)arg1->field_15, 24, 8) | _SHIFTL((u8)arg1->field_16, 16, 8) | _SHIFTL((u8)arg1->field_17, 8, 8) | _SHIFTL(0xFF, 0, 8); }
-    func_1501A490(gdl, arg2, 0, 0, 0, 3);
+    view_set_scissor(gdl, arg2, 0, 0, 0, 3);
     sync = 0;
     gdl = render_set_other_mode(gdl, 0xC00, 0x0F0A4004, &sync);
-    width = D_800BE628[(u8)arg1->field_1A].width;
-    height = D_800BE628[(u8)arg1->field_1A].height;
+    width = gViews[(u8)arg1->field_1A].width;
+    height = gViews[(u8)arg1->field_1A].height;
     for (pass = 0; pass < 2; pass++) {
         if (pass == 0) {
-            left = D_800BE628[(u8)arg1->field_1A].left;
+            left = gViews[(u8)arg1->field_1A].left;
             rows = 8;
             columns = (width > 256) ? 256 : width;
         } else {
@@ -117,15 +117,15 @@ void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
             }
             columns = width - 256;
             rows = 0x36;
-            left = D_800BE628[(u8)arg1->field_1A].left + 256.0f;
+            left = gViews[(u8)arg1->field_1A].left + 256.0f;
         }
-        y = D_800BE628[(u8)arg1->field_1A].top;
-        while (y < D_800BE628[(u8)arg1->field_1A].top + height) {
-            if (D_800BE628[(u8)arg1->field_1A].top + height < y + rows) {
-                rows = D_800BE628[(u8)arg1->field_1A].top + height - y;
+        y = gViews[(u8)arg1->field_1A].top;
+        while (y < gViews[(u8)arg1->field_1A].top + height) {
+            if (gViews[(u8)arg1->field_1A].top + height < y + rows) {
+                rows = gViews[(u8)arg1->field_1A].top + height - y;
             }
             { Game1D2480Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->w1 = (u32)D_8002AAE8[gFrameBufferIndex]; }
+            { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(gScreenWidth - 1, 0, 12); command->w1 = (u32)gFrameBuffers[gFrameBufferIndex]; }
             { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((columns * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(2, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(2, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); }
             { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xF4, 24, 8) | _SHIFTL(left << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL((left + columns - 1) << 2, 12, 12) | _SHIFTL(((y + rows) - 1) << 2, 0, 12); }
             { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((columns * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(2, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(2, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); }

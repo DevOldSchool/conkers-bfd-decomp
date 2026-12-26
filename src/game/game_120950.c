@@ -31,8 +31,8 @@ void func_1506E5FC(void);
 void func_1506E8D8(void);
 f32 func_150F34A0(s32, f32);
 
-void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
-/* Raw callee consumes global D_800D1580, not incoming arguments. */
+void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
+/* Raw callee consumes global gActorEventParameter, not incoming arguments. */
 void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
@@ -60,8 +60,8 @@ void func_150F34F4(Actor *owner) {
     owner->counter2 = 1;
     owner->unk222 = 0;
     D_800CC288 = gControllerPressed[0];
-    D_800CC284 = D_800BE728[0];
-    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (D_800DDDC8[gDebugActorIndex] > 0.75f) && (D_800E0B94 != 2)) {
+    D_800CC284 = gPlayerControllers[0];
+    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
         D_800CC284->stick_x = 0;
         D_800CC284->stick_y = 0;
         D_800CC284->button = 0;
@@ -111,7 +111,7 @@ void func_150F34F4(Actor *owner) {
         func_15052590(owner);
         if (D_800CC26D != 0) {
             if (owner->heightAboveGround > 30.0f) {
-                D_800D1580 = 0xFF010074;
+                gActorEventParameter = 0xFF010074;
                 func_1506E8D8();
                 func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                 owner->carriedActor = D_800CC26D;
@@ -135,13 +135,13 @@ void func_150F34F4(Actor *owner) {
         }
         if (owner->carriedActor != 0) {
             if (!(D_800CC284->button & 0x10)) {
-                owner->y_position -= 16.0f * D_800D1550;
+                owner->y_position -= 16.0f * gActorTimeStep;
             }
         } else {
             best = 1000.0f;
             for (i = 0; i < 25; i++) {
                 if ((gActors[i].interaction_state != 0) && (gActors[i].health != 0) && (gActors[i].heightAboveGround == 0.0f) && (gActors[i].scriptKey != 0x21) && ((gActors[i].id == 0x9C) || (gActors[i].id == 0x9D))) {
-                    dist = func_1505A6F8(D_800D154C, &gActors[i]);
+                    dist = func_1505A6F8(gActorCurrent, &gActors[i]);
                     if (dist < best) {
                         owner->unk222 = i;
                         best = dist;
@@ -163,8 +163,8 @@ void func_150F34F4(Actor *owner) {
         }
         // RULE-EXCEPTION: reuse, limit holds the stick value before its fabsf clamp (reference 0x150F3AA8 cvt.s.w $f12 shares limit's $f12 at 0x150F3D14); a separate stick local scores 28
         limit = D_800CC284->stick_x;
-        owner->roll += (limit - owner->roll) * (0.2f * D_800D1550);
-        owner->moveAngle -= (s16) (owner->roll * D_800D1550 * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
+        owner->roll += (limit - owner->roll) * (0.2f * gActorTimeStep);
+        owner->moveAngle -= (s16) (owner->roll * gActorTimeStep * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
         owner->unk7E = 0x19;
         func_150599C8((u8 *) owner, 8, owner->moveAngle);
         owner->target_speed = 0.0f;
@@ -255,7 +255,7 @@ void func_150F34F4(Actor *owner) {
                     owner->y_velocity = 20.0f;
                     func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                     owner->carriedActor = D_800CC26D;
-                    D_800D1580 = 0xFF010074;
+                    gActorEventParameter = 0xFF010074;
                     func_1506E8D8();
                 }
             }
@@ -274,7 +274,7 @@ void func_150F34F4(Actor *owner) {
                     rider->noShoveFlags &= ~0x400;
                     owner->carriedActor = 0;
                     owner->y_velocity = 0.0f;
-                    D_800D1580 = 0x76;
+                    gActorEventParameter = 0x76;
                     func_1506E8D8();
                 }
             } else if ((D_800CC288 & 0x2000) && (owner->unk103 == 0)) {
@@ -286,7 +286,7 @@ void func_150F34F4(Actor *owner) {
                         }
                     }
                     if (count < 5) {
-                        D_800D1580 = 6;
+                        gActorEventParameter = 6;
                         owner->unk103 = 4;
                         func_15073FA0();
                     }
@@ -298,13 +298,13 @@ void func_150F34F4(Actor *owner) {
             if ((D_800CC284->button & 0x4000) || (owner->unk86 != 0) || (owner->carriedActor != 0)) {
                 if (owner->carriedActor != 0) {
                     if (owner->y_velocity < -10.0f) {
-                        D_800D1580 = 0xFF0100A7;
+                        gActorEventParameter = 0xFF0100A7;
                         func_1506E5FC();
-                        D_800D1580 = 0xFF060372;
+                        gActorEventParameter = 0xFF060372;
                         func_1506E8D8();
                     }
                 } else if (owner->y_position < 0.0f) {
-                    D_800D1580 = 0xFF010072;
+                    gActorEventParameter = 0xFF010072;
                     func_1506E8D8();
                 }
                 if (owner->carriedActor == 0) {
@@ -352,6 +352,6 @@ void func_150F34F4(Actor *owner) {
             animSpeed += 0.2f;
         }
         // RULE-EXCEPTION: value-neutral mask, plain anim scores 240 (0x150F430C li $v0,15 keeps anim out of $a1); most units and the callee draft declare arg1 s32
-        func_1505E650(owner, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
+        actor_play_animation(owner, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
     }
 }

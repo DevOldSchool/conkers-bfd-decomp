@@ -150,7 +150,7 @@ void func_150EB614(PlacedObject *arg0) {
         }
     }
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_150E83AC(void *, s16, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_151D5514(void *, u8, s32);
@@ -160,11 +160,11 @@ void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150EB8C4(void) {
     func_15164F0C(2, D_800BE9EB, NULL, 255, 1);
-    func_150E83AC((Vec3f *)&D_800A149C, (s16)(func_150ADA20() % 62U + 120), 255, 1);
+    func_150E83AC((Vec3f *)&D_800A149C, (s16)(random_u32() % 62U + 120), 255, 1);
     func_151D5514((Vec3f *)&D_800A1490, 255, 1);
     func_151D3FF4((f32 *)&D_800A1490.x, 255, 1);
-    func_151541B8((Vec3f *)&D_800A1490, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
-                 (f32)(func_150ADA20() % 56U + 200), 0.0f, 255, 1);
+    func_151541B8((Vec3f *)&D_800A1490, random_fraction() * 4.0f + 12.0f, 1.6409999f,
+                 (f32)(random_u32() % 56U + 200), 0.0f, 255, 1);
     {
         ModelEffectParams packet;
         u8 index;
@@ -198,12 +198,12 @@ void func_150EB8C4(void) {
         packet.soundHandle = 0;
         for (index = 0; index < 4; index++) {
             packet.position = D_800A14A8[index];
-            math_spherical_to_vector((s16)(func_150ADA20() % 26U + 45), (s16)((func_150ADA20() & 15) - 25),
-                         func_150ADA68() * 30.0f + 15.0f, &packet.velocity);
-            packet.rotationSpeed.x = func_150ADA68() * 15.108001f + -7.5540004f;
-            packet.rotationSpeed.z = func_150ADA68() * 15.108001f + -7.5540004f;
-            packet.gravity = func_150ADA68() * 0.61700004f + -1.621f;
-            packet.timer = func_150ADA20() % 51U + 50;
+            math_spherical_to_vector((s16)(random_u32() % 26U + 45), (s16)((random_u32() & 15) - 25),
+                         random_fraction() * 30.0f + 15.0f, &packet.velocity);
+            packet.rotationSpeed.x = random_fraction() * 15.108001f + -7.5540004f;
+            packet.rotationSpeed.z = random_fraction() * 15.108001f + -7.5540004f;
+            packet.gravity = random_fraction() * 0.61700004f + -1.621f;
+            packet.timer = random_u32() % 51U + 50;
             packet.modelIndex = D_800A14D8[index];
             func_1513264C(&packet, 3, 255, 0, 0, 255, 1);
         }
@@ -224,10 +224,10 @@ void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     position.y = ((s16 *)arg0)[1];
     position.z = ((s16 *)arg0)[2];
     step = ((s16 *)arg0)[4] * 0.5f;
-    func_150E83AC(&position, (s16)((func_150ADA20() % 101U) + 0x12C),
+    func_150E83AC(&position, (s16)((random_u32() % 101U) + 0x12C),
                   arg1, group);
     event.flags = 1;
-    event.timer = (func_150ADA20() % 21U) + 0xF;
+    event.timer = (random_u32() % 21U) + 0xF;
     event.strength = 0;
     event.updateCallback = -1;
     event.viewMask = 1;
@@ -238,9 +238,9 @@ void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     do {
         func_151D3FF4(&position, arg1, group);
         func_151D5514(&position, arg1, group);
-        random = func_150ADA68();
+        random = random_fraction();
         func_151541B8(&position, random * 4.0f + 12.0f, scale,
-                     (f32)((func_150ADA20() % 56U) + 0xC8), 0.0f, arg1, group);
+                     (f32)((random_u32() % 56U) + 0xC8), 0.0f, arg1, group);
         index++;
         position.y += step;
     } while (index < 2);

@@ -17,10 +17,10 @@ typedef struct {
 
 s32 memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
-s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
-s32 func_15086D48(s32);
+f32 cosf(f32);
+f32 sinf(f32);
+s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
+s32 path_node_find_index_by_id(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -41,7 +41,7 @@ void func_1511EF40(PlacedObject *arg0) {
         motion->timer -= gFrameTicks;
         if (motion->timer <= 0) {
             actor = &gCameras[arg0->unk_84.w];
-            func_151239CC(actor, CAMERA_SLOT_CUTSCENE);
+            camera_restore_mode(actor, CAMERA_SLOT_CUTSCENE);
         }
     }
     if (arg0->unk_80.w == 1) {
@@ -49,7 +49,7 @@ void func_1511EF40(PlacedObject *arg0) {
         arg0->x = (s32)player->x_position;
         arg0->y = (s16)player->y_position + 100;
         arg0->z = (s32)player->z_position;
-        func_15086CBC(func_15086D48(0x28), &x, &y, &z);
+        path_node_get_position(path_node_find_index_by_id(0x28), &x, &y, &z);
         motion->dx = (x - player->x_position) * 0.5f;
         dx = motion->dx;
         motion->dz = (z - player->z_position) * 0.5f;
@@ -66,7 +66,7 @@ void func_1511EF40(PlacedObject *arg0) {
         if (gViewLastIndex >= arg0->unk_84.w) {
             actor = &gCameras[arg0->unk_84.w];
             if (actor->movementMode != 0x400000) {
-                func_15123934(actor, 0x400000, 0, actor->angleOffsetPreset, CAMERA_SLOT_CUTSCENE);
+                camera_save_mode(actor, 0x400000, 0, actor->angleOffsetPreset, CAMERA_SLOT_CUTSCENE);
             }
             actor->lookAt.x = arg0->x;
             actor->lookAt.y = arg0->y;
@@ -78,8 +78,8 @@ void func_1511EF40(PlacedObject *arg0) {
             motion->timer = 60;
         }
         angle = (motion->angle * 3.1415927f) / 180.0f;
-        arg0->y = (s32)(func_15047C00(angle) * motion->radius + motion->y);
-        dx = func_15047D60(angle);
+        arg0->y = (s32)(cosf(angle) * motion->radius + motion->y);
+        dx = sinf(angle);
         arg0->x = (s32)(motion->x + motion->dx * dx);
         arg0->z = (s32)(motion->z + motion->dz * dx);
         motion->angle += (f32)gFrameTicks;
@@ -87,12 +87,12 @@ void func_1511EF40(PlacedObject *arg0) {
             motion->angle = 90.0f;
             arg0->unk_80.w = 0;
             arg0->disabled = 1;
-            if (gViewLastIndex >= arg0->unk_84.w) func_151239CC(actor, CAMERA_SLOT_CUTSCENE);
+            if (gViewLastIndex >= arg0->unk_84.w) camera_restore_mode(actor, CAMERA_SLOT_CUTSCENE);
         }
     }
 }
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void placed_object_build_transform();
 
 void func_1511F31C(PlacedObject *arg0) {
@@ -108,7 +108,7 @@ void func_1511F31C(PlacedObject *arg0) {
         object = placed_object_find_by_id(type);
         if (object != 0) {
             placed_object_build_transform(transform, object);
-            func_150A7960(transform, -3.0f, 223.0f, 549.0f, &x, &y, &z);
+            matrix_transform_point(transform, -3.0f, 223.0f, 549.0f, &x, &y, &z);
             arg0->x = (s16)(s32)x;
             arg0->y = (s16)(s32)y;
             arg0->z = (s16)(s32)z;
@@ -244,7 +244,7 @@ void func_1511F768(PlacedObject *arg0, Actor *arg1) {
         arg0->unk_80.w = 1;
     }
 }
-f32 func_15047C00(f32);
+f32 cosf(f32);
 
 void func_1511F788(PlacedObject *arg0) {
     s32 state;
@@ -257,10 +257,10 @@ void func_1511F788(PlacedObject *arg0) {
     limit = arg0->settings.w;
     limit = limit * 60 / 60;
     if (D_800BE9B4 != 0) {
-        arg0->unk_7C.w = func_150ADA20() & 0xFFFF;
+        arg0->unk_7C.w = random_u32() & 0xFFFF;
     }
     angle = (f32)arg0->unk_7C.w * 0.005493164f;
-    bob = func_15047C00(angle) * 25.0f;
+    bob = cosf(angle) * 25.0f;
     arg0->yOffset = bob;
     arg0->unk_7C.w += gFrameTicks * 10;
     state = arg0->unk_80.w;

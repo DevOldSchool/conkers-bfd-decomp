@@ -51,29 +51,29 @@ void func_151875E0(f32 arg0, f32 arg1, f32 arg2, s32 speed,
         owner->scaleX = scaleX;
         for (i = 0; i < 12; i++) {
             if (i < 4) {
-                owner->children[i].rotationX = 7U - (func_150ADA20() & 15U);
+                owner->children[i].rotationX = 7U - (random_u32() & 15U);
                 owner->children[i].rotationY = 0.0f;
-                owner->children[i].rotationZ = (func_150ADA20() & 63U) + (i * 90 - 30);
+                owner->children[i].rotationZ = (random_u32() & 63U) + (i * 90 - 30);
                 owner->children[i].mode = 0;
             } else if (i < 8) {
                 owner->children[i].rotationX = 0.0f;
-                owner->children[i].rotationY = (func_150ADA20() & 63U) + (i * 90 - 570);
-                owner->children[i].rotationZ = 7U - (func_150ADA20() & 15U);
+                owner->children[i].rotationY = (random_u32() & 63U) + (i * 90 - 570);
+                owner->children[i].rotationZ = 7U - (random_u32() & 15U);
                 owner->children[i].mode = 0;
             } else {
-                owner->children[i].rotationX = (func_150ADA20() & 63U) + (i * 90 - 30);
-                owner->children[i].rotationY = 97U - (func_150ADA20() & 15U);
+                owner->children[i].rotationX = (random_u32() & 63U) + (i * 90 - 30);
+                owner->children[i].rotationY = 97U - (random_u32() & 15U);
                 owner->children[i].rotationZ = 0.0f;
                 owner->children[i].mode = 1;
             }
             if (speed >= 4) {
-                owner->children[i].speed = func_150ADA20() % (u32)(speed >> 2) + speed;
+                owner->children[i].speed = random_u32() % (u32)(speed >> 2) + speed;
             } else {
                 owner->children[i].speed = (f32)speed;
             }
-            owner->children[i].translation = func_150ADA20() & 15U;
+            owner->children[i].translation = random_u32() & 15U;
             owner->children[i].elapsed = 0;
-            owner->children[i].duration = duration - (func_150ADA20() & arg5);
+            owner->children[i].duration = duration - (random_u32() & arg5);
         }
     }
 }
@@ -137,10 +137,10 @@ Vtx D_8008D538[] = {
     { { { 625, -31, -31 }, 0, { 0, 0 }, { 255, 255, 255, 255 } } },
 };
 
-void func_150A7790(void *, s32);
-void func_150A7A48(void *, void *, void *);
-void func_150A7DA0(void *, f32, f32, f32);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_to_fixed(void *, s32);
+void matrix_multiply(void *, void *, void *);
+void matrix_translate(void *, f32, f32, f32);
+void matrix_rotate(void *, f32, f32, f32);
 void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z);
 void guMtxF2L(f32 *, void *);
 
@@ -150,7 +150,7 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
     f32 rotation[4][4];
 
     if (arg1->timer >= 0) {
-        func_150A7DA0(matrix, arg1->x, arg1->y, arg1->z);
+        matrix_translate(matrix, arg1->x, arg1->y, arg1->z);
         guMtxF2L(&matrix[0][0], arg1->fixed[gFrameBufferIndex]);
         for (index = 0, offset = 0; index != 12; index++, offset += 0xA0) {
             Game1B4A90Child *child;
@@ -159,7 +159,7 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
             // RULE-EXCEPTION: compiler-deleted, dead initialiser orders loadMatrix before duration so duration gets a1 at 0x15187C30 (lh a1,150(v0)); without it 40 (other initial values such as cursor also score 0)
             Game1B4A90Command *loadMatrix = NULL;
             { Game1B4A90Command *command = cursor++; command->opcode = 0xDA380003; command->value = (u32)arg1->fixed[gFrameBufferIndex]; }
-            func_150A7DA0(matrix,
+            matrix_translate(matrix,
                 ((Game1B4A90Child *)((u8 *)arg1->children + offset))->translation, 0.0f, 0.0f);
             matrix[0][0] *= arg1->scaleX;
             matrix[1][1] *= arg1->scaleYZ;
@@ -167,13 +167,13 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
             {
                 child = (Game1B4A90Child *)((u8 *)arg1->children + offset);
                 if (child->mode == 0) {
-                    func_150A8050(rotation, child->rotationX, child->rotationY, child->rotationZ);
+                    matrix_rotate(rotation, child->rotationX, child->rotationY, child->rotationZ);
                 } else {
                     func_15187D6C(rotation, child->rotationX, child->rotationY, child->rotationZ);
                 }
             }
-            func_150A7A48(matrix, rotation, matrix);
-            func_150A7790(matrix, (s32)arg1->children[index].fixed[gFrameBufferIndex]);
+            matrix_multiply(matrix, rotation, matrix);
+            matrix_to_fixed(matrix, (s32)arg1->children[index].fixed[gFrameBufferIndex]);
             {
                 s32 alpha;
                 {
@@ -194,8 +194,8 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
     return cursor;
 }
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 void guMtxIdentF(void *);
 
 void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z) {
@@ -205,12 +205,12 @@ void func_15187D6C(f32 matrix[4][4], f32 x, f32 y, f32 z) {
     x *= D_8008D578;
     y *= D_8008D578;
     z *= D_8008D578;
-    sx = func_15047D60(x);
-    cx = func_15047C00(x);
-    sy = func_15047D60(y);
-    cy = func_15047C00(y);
-    sz = func_15047D60(z);
-    cz = func_15047C00(z);
+    sx = sinf(x);
+    cx = cosf(x);
+    sy = sinf(y);
+    cy = cosf(y);
+    sz = sinf(z);
+    cz = cosf(z);
     guMtxIdentF(matrix);
     matrix[1][2] = sx;
     matrix[0][0] = cy * cz - sx * sy * sz;

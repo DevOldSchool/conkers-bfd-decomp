@@ -12,7 +12,7 @@ typedef struct GameFEFF0State {
     s32 flags;
 } GameFEFF0State;
 
-s32 func_1509BE40(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
 
 void func_151467A4(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
 void func_1515D4D4(s32, s32, s32, u8);
@@ -28,7 +28,7 @@ void func_150D1B40(TimedEffect *arg0) {
 }
 
 void level_w1_rock_solid_camera_update(GameFEFF0State *arg0) {
-    if (func_1509BE40(1, 0x402C, 6, 0x2000) != 0) {
+    if (event_script_query(1, 0x402C, 6, 0x2000) != 0) {
         arg0->flags |= 0x10;
     } else {
         arg0->flags &= ~0x10;

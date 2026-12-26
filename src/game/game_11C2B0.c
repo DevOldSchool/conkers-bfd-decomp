@@ -55,7 +55,7 @@ const Vec3f D_800A174C[2][4][2] = {
 const u8 D_800A180C[2][2] = { { 22, 26 }, { 9, 6 } };
 const Game11D830Flags D_800A1810 = { 0x0402 };
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 typedef struct Game11C2B0Actor {
     u8 unk_0[0x3B];
     u8 group;
@@ -74,11 +74,11 @@ void func_150EEE00(Actor *arg0, u8 slot) {
     if (!(D_800A163C[slot] & ((ActorFlags *)arg0)->flags)) {
         func_150EEF80((Game11C2B0Actor *)arg0, slot, 0xFF, 1);
         if (arg0->jointMatrices != 0) {
-            func_15143134(&D_800A15F0[slot].x, work.transformed,
+            matrix_transform_offset(&D_800A15F0[slot].x, work.transformed,
                            (s32)&arg0->jointMatrices[D_800A1638[slot]]);
             work.descriptor.flags = 3;
             work.descriptor.updateCallback = -1;
-            work.descriptor.timer = (func_150ADA20() % 3U) + 4;
+            work.descriptor.timer = (random_u32() % 3U) + 4;
             work.descriptor.callbackSet = 0;
             work.position[0] = (s32)work.transformed[0];
             work.position[1] = (s32)work.transformed[1];
@@ -142,13 +142,13 @@ typedef struct Game11C2B0Attach {
     u8 index;
 } Game11C2B0Attach;
 
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_151A7950(void *, s32, u8, s32);
 void *actor_find_by_id(u8);
 s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
 LightEffect *func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     Game11C2B0Beam *result;
@@ -163,8 +163,8 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     if (slot >= 2) {
         return NULL;
     }
-    link.phase10 = func_150ADA68() * 6.2831855f;
-    link.phase14 = func_150ADA68() * 6.2831855f;
+    link.phase10 = random_fraction() * 6.2831855f;
+    link.phase14 = random_fraction() * 6.2831855f;
     link.actor = (Actor *)arg0;
     link.group = arg0->group;
     link.target = actor_find_by_id(0x12);
@@ -201,7 +201,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     spawn.unk_50 = 0;
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, group);
+    result = beam_effect_create_with_colors(&spawn, gBeamDefaultColors, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, group);
     if (result != NULL) {
         memcpy(&result->link, &link, sizeof(link));
         // RULE-EXCEPTION: block, opened after the link copy so the FP stores are not sunk past it (no block or a block opened before the copy scores 509); dest is declared inside it, reached first as &result->link (dest at function scope scores 13, pair's home moves from 0x64 to 0x60)
@@ -263,7 +263,7 @@ typedef struct Game11C2B0Hit {
     u8 pad5A[0xA];
 } Game11C2B0Hit;
 
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
@@ -292,7 +292,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
     }
     link->flags &= ~1;
     if (actor->jointMatrices != NULL) {
-        func_15143134(&D_800A15F0[link->slot].x, &arg0->start.x,
+        matrix_transform_offset(&D_800A15F0[link->slot].x, &arg0->start.x,
                       (s32)&actor->jointMatrices[D_800A1638[link->slot]]);
         arg0->end.x = target->x_position;
         arg0->end.y = target->y_position;
@@ -307,11 +307,11 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
     link->phase10 += 0.16000001f * gFrameTimeStep;
     angle = math_wrap_two_pi(link->phase10);
     link->phase10 = angle;
-    arg0->width = func_15047D60(angle) * 5.0f + 16.0f;
+    arg0->width = sinf(angle) * 5.0f + 16.0f;
     link->phase14 += 0.16000001f * gFrameTimeStep;
     angle = math_wrap_two_pi(link->phase14);
     link->phase14 = angle;
-    arg0->alpha = func_15047D60(angle) * 25.0f + 230.0f;
+    arg0->alpha = sinf(angle) * 25.0f + 230.0f;
     if (link->flags & 1) {
         if (link->light != NULL) {
             link->light->light->disabled = 0;

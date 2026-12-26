@@ -26,14 +26,14 @@ void level_w1_u_bend_update(s32 arg0) {
     if (gActors[0].extension->deathStage == 0) {
         do {
             index = (PlacedObject *)placed_object_find_by_id(0xFA - i) - gPlacedObjects;
-            if (D_800DBF94[index] & 1) {
+            if (gPlacedObjectContactMasks[index] & 1) {
                 func_151951E0((u8 *)gActors);
                 func_10010154(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
             }
             i++;
         } while (i != 3);
         index = (PlacedObject *)placed_object_find_by_id(0xFB) - gPlacedObjects;
-        if (D_800DBF94[index] & 1) {
+        if (gPlacedObjectContactMasks[index] & 1) {
             func_10010154(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
             func_15136C3C(gActors, 1, 1, 1, 1, 0, 0xFF, 1);
             func_15145A50((u8 *)gActors);
@@ -102,10 +102,10 @@ void func_150D10E4(u8 *arg0, u8 arg1) {
     packet.value34 = 0.35085f;
     func_15134DAC(&packet.id, 0);
 }
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 s32 func_150D11B4(BloodSprayEffect *arg0) {
-    arg0->unk_74 = (f32) (((func_150ADA68() * 150.0f) + 350.0f) * 0.001f);
+    arg0->unk_74 = (f32) (((random_fraction() * 150.0f) + 350.0f) * 0.001f);
     return 1;
 }
 
@@ -132,8 +132,8 @@ void func_150D1204(Vec3f *arg0, Vec3f *arg1,
     delta[1] = (endY - start.y) * arg5->unk74;
     delta[2] = (endZ - start.z) * arg5->unk74;
     func_151DB5D0(0, &start, delta,
-                  func_150ADA68() * 61.0f + 60.0f, 1.035714f, 0.970408f,
-                  func_150ADA68() * 0.157f + -0.080000006f,
-                  (func_150ADA20() & 0xF) + 0x23, (func_150ADA20() % 156U) + 0x64,
+                  random_fraction() * 61.0f + 60.0f, 1.035714f, 0.970408f,
+                  random_fraction() * 0.157f + -0.080000006f,
+                  (random_u32() & 0xF) + 0x23, (random_u32() % 156U) + 0x64,
                   0x1E, 8, 0, arg5->unkC, arg5->group);
 }

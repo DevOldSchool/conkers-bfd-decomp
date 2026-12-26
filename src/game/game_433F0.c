@@ -6,9 +6,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-s8 func_151E5FAC(void);
+s8 player_get_count(void);
 
-void func_15015F40(s16 arg0, s32 arg1) {
+void multiplayer_update_flag(s16 arg0, s32 arg1) {
     switch (arg1) {
         case 0x1A:
         case 0x24:
@@ -18,11 +18,11 @@ void func_15015F40(s16 arg0, s32 arg1) {
         case 0x33:
         case 0x34:
         case 0x3F:
-            D_800BE616 = 1;
-            D_800BE9E8 = func_151E5FAC() - 1;
+            gMultiplayer = 1;
+            D_800BE9E8 = player_get_count() - 1;
             break;
         default:
-            D_800BE616 = 0;
+            gMultiplayer = 0;
             D_800BE9E8 = arg0 - 1;
             break;
     }

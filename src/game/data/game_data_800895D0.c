@@ -10,11 +10,11 @@
  * its own.
  * Candidates: game_15ABA0 or another unit linked from game_157840 to
  * game_15D6E0 without .data of its own, or an object of its own.
- * Read by: game_15ABA0 (func_1512D748).
+ * Read by: game_15ABA0 (camera_shake).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Nine camera shake presets of ten bytes: func_1512D748 converts them, in this order, to the four
+/* Nine camera shake presets of ten bytes: camera_shake converts them, in this order, to the four
  * frequencies, the rise, fall, hold and release times and the peak and sustain levels of a CameraShake. */
 u8 D_800895D0[9][10] = {
     { 5, 5, 5, 5, 30, 20, 30, 30, 7, 3 },

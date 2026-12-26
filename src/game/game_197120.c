@@ -51,7 +51,7 @@ void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void func_151718F0(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
 void func_1518CA04(s32);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -83,7 +83,7 @@ void func_15169C70(Game197120Debris *arg0) {
         vz = arg0->velZ;
         arg0->rotX = math_atan2(-arg0->velY, sqrtf((vx * vx) + (vz * vz))) * 57.295776f;
     }
-    func_1510F800(0);
+    collision_select_layer(0);
     height = func_1510F8D8((s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0) + arg0->floorOffset;
     floor = height;
     if ((arg0->y < floor) && (arg0->velY < 0.0f)) {
@@ -146,8 +146,8 @@ void func_15169C70(Game197120Debris *arg0) {
             func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 15.0f, arg0->z,
                           20.0f, 0x32, 0.00045776367f, 0, 4, arg0->field_C, arg0->group);
             if (arg0->kind == 2) {
-                if (func_150ADA20() & 0x8000) {
-                    arg0->spinX = ((f32)((s32)func_150ADA20() >> 16) * 0.00015258789f) + 40.0f;
+                if (random_u32() & 0x8000) {
+                    arg0->spinX = ((f32)((s32)random_u32() >> 16) * 0.00015258789f) + 40.0f;
                 }
             } else if (arg0->kind == 5) {
                 func_151709B4(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
@@ -190,7 +190,7 @@ typedef struct Game197120SpawnPacket {
     u8 field_15;
 } Game197120SpawnPacket;
 
-void func_1510F800(s32);
+void collision_select_layer(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 void func_15167AD8(void *, u8, s32);
 
@@ -204,7 +204,7 @@ void func_1516A3F4(Game1944C0MovingEffect *arg0) {
     current = arg0->unk_14;
     limit = arg0->y + arg0->unk_2A;
     if (current >= limit) {
-        func_1510F800(0);
+        collision_select_layer(0);
         arg0->unk_14 = func_1510F8D8(arg0->x,
                                 arg0->y,
                                 arg0->z, 0);
@@ -242,9 +242,9 @@ void func_1516A538(u8 *arg0) {
     s32 alpha;
 
     if (((Game1944C0AnimatedEffect *)arg0)->frame >= 0x300) {
-        type = func_150ADA20(arg0) % 3U;
+        type = random_u32(arg0) % 3U;
         alpha = ((Game1944C0AnimatedEffect *)arg0)->unk_25;
-        angle = func_150ADA20(arg0) % 360U;
+        angle = random_u32(arg0) % 360U;
         func_15171D4C((f32)((Game1944C0AnimatedEffect *)arg0)->x,
                       (f32)(((Game1944C0AnimatedEffect *)arg0)->y - 0xA),
                       (f32)((Game1944C0AnimatedEffect *)arg0)->z, 0x64, 0,

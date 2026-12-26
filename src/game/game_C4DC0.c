@@ -68,7 +68,7 @@ typedef struct GameC4DC0Owner {
 
 
 
-s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
+s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
 s32 spawn_find_index_by_id(s32);
 void *actor_find_by_id(u8);
 
@@ -83,8 +83,8 @@ s32 func_15097910(s32 arg0, s32 *arg1) {
     if (result != -1) {
         entry = actor_find_by_id(((u8 *)&selector)[3]);
         if (entry == 0) {
-            D_800D20FC[result].inactive = 0;
-            if (func_15082A44(&D_800D20FC[result], result, 0, 0, 0) == 0) {
+            gSpawnRecords[result].inactive = 0;
+            if (actor_spawn(&gSpawnRecords[result], result, 0, 0, 0) == 0) {
                 return -1;
             }
             index = spawn_find_index_by_id(((u8 *)&selector)[3]);
@@ -98,7 +98,7 @@ s32 func_15097910(s32 arg0, s32 *arg1) {
     }
     return result;
 }
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 s32 func_15053430(u8 *);
 u8 *actor_find_by_spawn_index(s32);
 
@@ -109,53 +109,53 @@ s32 func_150979CC(s32 arg0, s32 *arg1) {
     if (object == NULL) {
         return 0;
     }
-    if (arg0 < D_800D2100) {
-        D_800D20FC[arg0].inactive = 1;
+    if (arg0 < gSpawnRecordCount) {
+        gSpawnRecords[arg0].inactive = 1;
     }
-    if (D_800D3840 == 2) {
+    if (gEventArgumentCount == 2) {
         if (arg1[1] == 0) {
-            func_15060F28(object, 0);
+            actor_remove(object, 0);
         } else {
             func_15053430(object);
         }
     } else {
-        func_15060F28(object, 0);
+        actor_remove(object, 0);
     }
     return 0xF423F;
 }
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
-void func_15042D78(u8);
-void func_150432CC(s32, s32);
-void func_150432FC(s16, s16);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+void hud_set_layout_flags(u8);
+void hud_attach_layout_to_object(s32, s32);
+void hud_set_layout_position(s16, s16);
+f32 cosf(f32);
+f32 sinf(f32);
 s32 func_15048AD0(s32, s32);
 void func_1504BAF0(void *);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505959C(void *, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
-void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
-void func_1506160C(Actor *, u8, u8, u8, u8);
+void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
+void actor_fade(Actor *, u8, u8, u8, u8);
 void func_15063254(void *, s32, s32, f32);
 void func_15063404(void *);
 void func_150634E4(void *);
 void func_15063570(void *);
-void *func_15072208(void *, s32);
+void *actor_find_child(void *, s32);
 s32 func_1507BB28(s32, s32);
 void func_1507CD64(void *, s32);
 void func_1507D1D8(void *);
-void func_1507D4F8(s32);
+void player_lose_life(s32);
 void func_1507EB4C(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
-s32 func_15083568(s32, s32, f32, s32);
-void func_150836CC(void *, s32);
+s32 actor_add_attachment_set(s32, s32, f32, s32);
+void actor_remove_attachment_set(void *, s32);
 s32 func_15084000(s32);
 void func_15085410(void *, s32);
-void func_15085710(s16, s16, s32);
+void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s16, s16);
-s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
-s32 func_15086D48(s32);
+s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
+s32 path_node_find_index_by_id(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1514DE94(Actor *);
 void func_15172D28(void *, s32);
@@ -184,8 +184,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x5E:
         break;
     case 7:
-        D_800D154C = actor;
-        func_1504BAF0(D_800D154C);
+        gActorCurrent = actor;
+        func_1504BAF0(gActorCurrent);
         return 1;
     case 2:
         actor->taskAttributes |= 8;
@@ -218,9 +218,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 9:
-        point = func_15086D48(arg2[2]);
+        point = path_node_find_index_by_id(arg2[2]);
         if (point != -1) {
-            func_15086CBC(point, &actor->x_position, &actor->y_position, &actor->z_position);
+            path_node_get_position(point, &actor->x_position, &actor->y_position, &actor->z_position);
         }
         return 1;
     case 0xC:
@@ -247,8 +247,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x14:
         actor->scriptKey = arg2[2];
-        D_800D154C = actor;
-        gDebugActorIndex = D_800D154C - gActors;
+        gActorCurrent = actor;
+        gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
@@ -274,17 +274,17 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x66:
-        func_150432CC((s32)actor, arg2[2]);
+        hud_attach_layout_to_object((s32)actor, arg2[2]);
         break;
     case 0x67: {
         s32 value;
 
         value = arg2[2];
-        func_15042D78(0);
+        hud_set_layout_flags(0);
         switch (gViewLastIndex) {
         case 2:
         case 3:
-            func_150432FC((value & 1) * 150 + 10, (value >> 1) * 115);
+            hud_set_layout_position((value & 1) * 150 + 10, (value >> 1) * 115);
             break;
         }
     }
@@ -293,8 +293,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 index;
 
         index = actor - gActors;
-        if (index >= 0 && index < D_8008FD8C) {
-            func_15085710(index, 10, arg2[2]);
+        if (index >= 0 && index < gPlayerCountWithBots) {
+            player_set_stat(index, 10, arg2[2]);
         }
         D_800BE3E4 = player_get_stat(index, 6);
     }
@@ -303,8 +303,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 index;
 
         index = actor - gActors;
-        if (index >= 0 && index < D_8008FD8C) {
-            func_15085710(index, 9, arg2[2]);
+        if (index >= 0 && index < gPlayerCountWithBots) {
+            player_set_stat(index, 9, arg2[2]);
         }
         D_800BE3E4 = player_get_stat(index, 6);
     }
@@ -314,12 +314,12 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 index;
 
         value = arg2[2];
-        if (D_800BE616 == 0 && (D_800E9D00 & 0x200)) {
+        if (gMultiplayer == 0 && (gCheatFlags & 0x200)) {
             value = 0x33;
         }
         index = actor - gActors;
-        if (index >= 0 && index < D_8008FD8C) {
-            func_15085710(index, 2, value);
+        if (index >= 0 && index < gPlayerCountWithBots) {
+            player_set_stat(index, 2, value);
         }
     }
         break;
@@ -327,8 +327,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 index;
 
         index = actor - gActors;
-        if (index >= 0 && index < D_8008FD8C) {
-            func_15085710(index, 3, arg2[2]);
+        if (index >= 0 && index < gPlayerCountWithBots) {
+            player_set_stat(index, 3, arg2[2]);
         }
     }
         break;
@@ -341,13 +341,13 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (arg2[2] < 0) {
             actor->goalPathNode = 0xFF;
         } else {
-            actor->goalPathNode = func_15086D48(arg2[2]);
+            actor->goalPathNode = path_node_find_index_by_id(arg2[2]);
         }
         actor->pathNode = 0xFF;
         actor->taskAttributes &= ~0x800;
         actor->scriptKey = arg2[3];
-        D_800D154C = actor;
-        gDebugActorIndex = D_800D154C - gActors;
+        gActorCurrent = actor;
+        gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
@@ -355,21 +355,21 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (arg2[2] < 0) {
             actor->goalPathNode = 0xFF;
         } else {
-            actor->goalPathNode = func_15086D48(arg2[2]);
+            actor->goalPathNode = path_node_find_index_by_id(arg2[2]);
         }
         break;
     case 0x5C:
         if (arg2[2] < 0) {
             actor->pathNode = 0xFF;
         } else {
-            actor->pathNode = func_15086D48(arg2[2]);
+            actor->pathNode = path_node_find_index_by_id(arg2[2]);
         }
         break;
     case 0x5D:
         if (arg2[2] < 0) {
             actor->unk212[0] = 0xFF;
         } else {
-            actor->unk212[0] = func_15086D48(arg2[2]);
+            actor->unk212[0] = path_node_find_index_by_id(arg2[2]);
         }
         break;
     case 0xB:
@@ -439,7 +439,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x20:
         actor->health = arg2[2];
-        if (D_800D3840 == 4) {
+        if (gEventArgumentCount == 4) {
             D_800D2456 = actor->health;
             D_800D2457 = D_800D2456;
         }
@@ -459,12 +459,12 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->disable_run = arg2[2];
         break;
     case 0x21:
-        func_15085710(arg0, (s16)arg2[2], arg2[3]);
+        player_set_stat(arg0, (s16)arg2[2], arg2[3]);
         break;
     case 0x22: {
         s32 i;
 
-        for (i = 0; i < D_800D3840 - 2; i++) {
+        for (i = 0; i < gEventArgumentCount - 2; i++) {
             if (arg2[i + 2] != 0x78000000) {
                 actor->unk_2D8[i] = arg2[i + 2] * (1.0f / 65536.0f);
             }
@@ -474,7 +474,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x23: {
         s32 i;
 
-        for (i = 0; i < D_800D3840 - 2; i++) {
+        for (i = 0; i < gEventArgumentCount - 2; i++) {
             if (arg2[i + 2] != 0x7FFFFFFF) {
                 /* unk2E4, unk2E8 and unk2EC are three consecutive script words */
                 (&actor->unk2E4.w)[i] = arg2[i + 2];
@@ -506,7 +506,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x27:
         func_15080620(arg0, 1, arg2[2], 0);
-        if (D_800D3840 == 3 && arg2[2] == 0) {
+        if (gEventArgumentCount == 3 && arg2[2] == 0) {
             actor->extension->currentAction = 0;
         }
         break;
@@ -537,7 +537,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x2E:
         gControllerPressed[arg2[2]] = arg2[3];
-        D_800BE728[arg2[2]]->button = arg2[3];
+        gPlayerControllers[arg2[2]]->button = arg2[3];
         break;
     case 0x56:
         actor->parentIndexPlusOne = arg2[2];
@@ -545,14 +545,14 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x2F: {
         Actor *other;
 
-        other = func_15072208(actor, arg2[2]);
+        other = actor_find_child(actor, arg2[2]);
         if (other != NULL) {
             switch (arg2[3]) {
             case 0:
                 func_15062BDC(actor, arg2[4] * (1.0f / 65536.0f), arg2[5] * (1.0f / 65536.0f));
                 break;
             case 1:
-                func_1505E650(other, (u16)arg2[4], arg2[5] * (1.0f / 65536.0f), arg2[6] * (1.0f / 65536.0f), 0.0f, 0.0f, 0);
+                actor_play_animation(other, (u16)arg2[4], arg2[5] * (1.0f / 65536.0f), arg2[6] * (1.0f / 65536.0f), 0.0f, 0.0f, 0);
                 break;
             case 2:
                 other->scriptCommand = 0;
@@ -581,10 +581,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         x = gCameras->position.x;
         z = gCameras->position.z;
-        x -= func_15047D60(gCameras->viewYawRadians) * 1800.0f;
-        z -= func_15047C00(gCameras->viewYawRadians) * 1800.0f;
-        x += func_150ADA20() % 800 - 400;
-        z += func_150ADA20() % 800 - 400;
+        x -= sinf(gCameras->viewYawRadians) * 1800.0f;
+        z -= cosf(gCameras->viewYawRadians) * 1800.0f;
+        x += random_u32() % 800 - 400;
+        z += random_u32() % 800 - 400;
         if (x < arg2[2]) {
             x = arg2[2] + (arg2[2] - x);
         } else if (arg2[3] < x) {
@@ -603,8 +603,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     }
         break;
     case 0x35:
-        D_800D154C = actor;
-        gDebugActorIndex = D_800D154C - gActors;
+        gActorCurrent = actor;
+        gDebugActorIndex = gActorCurrent - gActors;
         actor->scriptCommand = (struct216 *)func_1507BB28(0, arg2[2]);
         actor->unk21C = 0;
         break;
@@ -633,7 +633,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x3B:
         ((struct GameC4DC0Owner *)actor->extension)->unk_32 |= arg2[2];
-        if (D_800D3840 == 4) {
+        if (gEventArgumentCount == 4) {
             ((struct GameC4DC0Owner *)actor->extension)->unk_34 = arg2[3];
         }
         break;
@@ -674,21 +674,21 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->animationRateControlLow = arg2[2] & 0xFF;
         break;
     case 0x43:
-        D_800D2104[actor->spawnIndex][arg2[2] + 1].x = arg2[3];
-        D_800D2104[actor->spawnIndex][arg2[2] + 1].y = arg2[4];
-        D_800D2104[actor->spawnIndex][arg2[2] + 1].z = arg2[5];
+        gSpawnPaths[actor->spawnIndex][arg2[2] + 1].x = arg2[3];
+        gSpawnPaths[actor->spawnIndex][arg2[2] + 1].y = arg2[4];
+        gSpawnPaths[actor->spawnIndex][arg2[2] + 1].z = arg2[5];
         break;
     case 0x44: {
         f32 px;
         f32 py;
         f32 pz;
 
-        point = func_15086D48(arg2[3]);
+        point = path_node_find_index_by_id(arg2[3]);
         if (point != -1) {
-            func_15086CBC(point, &px, &py, &pz);
-            D_800D2104[actor->spawnIndex][arg2[2] + 1].x = px;
-            D_800D2104[actor->spawnIndex][arg2[2] + 1].y = py;
-            D_800D2104[actor->spawnIndex][arg2[2] + 1].z = pz;
+            path_node_get_position(point, &px, &py, &pz);
+            gSpawnPaths[actor->spawnIndex][arg2[2] + 1].x = px;
+            gSpawnPaths[actor->spawnIndex][arg2[2] + 1].y = py;
+            gSpawnPaths[actor->spawnIndex][arg2[2] + 1].z = pz;
         }
         break;
     }
@@ -715,9 +715,9 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x4B: {
         // RULE-EXCEPTION: block, the declaration keeps lw $a1,0x8($s0) after mfc1 $a2,$fv0 (0x1509919C, 0x150991A0); without the block it moves ahead of the mfc1 and scores 80 (20 is the relocation-only baseline); any declaration works, an anim copy would add a frame slot
-        s32 func_15083568(s32, s32, f32, s32);
+        s32 actor_add_attachment_set(s32, s32, f32, s32);
 
-        func_15083568((s32)actor, arg2[2], 0.0f, 0);
+        actor_add_attachment_set((s32)actor, arg2[2], 0.0f, 0);
         break;
     }
     case 0x4C: {
@@ -725,7 +725,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 anim;
 
         anim = arg2[2];
-        func_150836CC(actor, anim);
+        actor_remove_attachment_set(actor, anim);
         break;
     }
     case 0x4D: {
@@ -768,20 +768,20 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         ((struct GameC4DC0Owner *)actor->extension)->unk_4A = arg2[2];
         break;
     case 0x54: {
-        // RULE-EXCEPTION: once-used copy, the reference loads arg2[2] (0x150992B0 lw $t0,0x8($s0)) before the D_800D3840 test; reading it at the call scores 719 (unused declaration 655)
+        // RULE-EXCEPTION: once-used copy, the reference loads arg2[2] (0x150992B0 lw $t0,0x8($s0)) before the gEventArgumentCount test; reading it at the call scores 719 (unused declaration 655)
         s32 kind;
         s32 index;
         s32 value;
 
         kind = arg2[2];
-        if (D_800D3840 == 3) {
+        if (gEventArgumentCount == 3) {
             index = 1;
             value = 0;
         } else {
             index = 2;
             value = arg2[3];
         }
-        func_1506160C(actor, index, kind, value, 0);
+        actor_fade(actor, index, kind, value, 0);
     }
         break;
     case 0x57:
@@ -795,7 +795,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         index = actor - gActors;
         if (index < 4) {
-            D_800BE728[index]->button |= 0x4000;
+            gPlayerControllers[index]->button |= 0x4000;
             gControllerPressed[index] |= 0x4000;
         }
     }
@@ -869,11 +869,11 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             arg2[7] = hi;
         }
         dist = func_15048AD0((f32)arg2[6], (f32)arg2[7]);
-        dist = arg2[6] + func_150ADA20() % dist;
-        range = arg2[4] + func_150ADA20() % (arg2[5] - arg2[4]);
+        dist = arg2[6] + random_u32() % dist;
+        range = arg2[4] + random_u32() % (arg2[5] - arg2[4]);
         angle = dist * 0.017453292f;
-        actor->x_position = arg2[2] + func_15047D60(angle) * -(f32)range;
-        actor->z_position = arg2[3] + func_15047C00(angle) * -(f32)range;
+        actor->x_position = arg2[2] + sinf(angle) * -(f32)range;
+        actor->z_position = arg2[3] + cosf(angle) * -(f32)range;
     }
         break;
     case 0x73:
@@ -908,11 +908,11 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         case 0: {
             s32 index;
 
-            func_15083568((s32)actor, 0x79, 0.0f, 0);
+            actor_add_attachment_set((s32)actor, 0x79, 0.0f, 0);
             index = actor - gActors;
-            if (index < D_8008FD90) {
+            if (index < gPlayerCount) {
                 actor->extension->transport = 2;
-                func_1505E650(actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+                actor_play_animation(actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
             }
             break;
         }
@@ -939,7 +939,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             func_151D6BFC(actor, 0xFF, 1);
             break;
         case 5:
-            func_1505E650(actor, 0x16, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+            actor_play_animation(actor, 0x16, 1.0f, 0.0f, 0.0f, 0.0f, 0);
             break;
         }
         break;
@@ -1004,7 +1004,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->extension->transport = arg2[2];
         break;
     case 0x85:
-        func_1507D4F8(actor - gActors);
+        player_lose_life(actor - gActors);
         break;
     case 0x86:
         actor->sightRange = arg2[2];
@@ -1033,7 +1033,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         index = actor - gActors;
         if (gViewLastIndex >= index) {
-            func_1517EE40(arg2[2], arg2[3], arg2[4], arg2[5], arg2[6], index);
+            fade_start(arg2[2], arg2[3], arg2[4], arg2[5], arg2[6], index);
         }
         break;
     }
@@ -1045,7 +1045,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         id = (actor - gActors) + 1;
         for (i = 0; i < 25; i++) {
             if (gActors[i].interaction_state != 0 && id == gActors[i].owner && gActors[i].drawType == 5) {
-                func_15060F28((u8 *)&gActors[i], 0);
+                actor_remove((u8 *)&gActors[i], 0);
             }
         }
     }
@@ -1070,7 +1070,7 @@ s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 f32 func_15086D94(f32, f32, f32, f32, f32);
 u32 func_150A2AEC(u32, s32, s32 *);
 Zone *func_150A3194(s32, s32, s32, s32, s32);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_15144BC8(f32);
 s8 func_151E564C(void);
 s32 func_151E565C(void);
@@ -1217,7 +1217,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xAB:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_79;
     case 0xAC:
-        result = func_150A2AEC(obj - gActors, D_800D3840 - 2, &arg2[2]);
+        result = func_150A2AEC(obj - gActors, gEventArgumentCount - 2, &arg2[2]);
         if (result != -1) {
             return result | 0x4000;
         }
@@ -1258,13 +1258,13 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xB8:
         return obj->lookYaw;
     case 0xB9: {
-        s32 x = D_800D2104[obj->spawnIndex][arg2[2]].x;
-        s32 z = D_800D2104[obj->spawnIndex][arg2[2]].z;
+        s32 x = gSpawnPaths[obj->spawnIndex][arg2[2]].x;
+        s32 z = gSpawnPaths[obj->spawnIndex][arg2[2]].z;
 
         return (x << 16) | (z & 0xFFFF);
     }
     case 0xBA:
-        return D_800D2104[obj->spawnIndex][arg2[2]].y;
+        return gSpawnPaths[obj->spawnIndex][arg2[2]].y;
     case 0xBB:
         if (obj->parentIndexPlusOne != 0) {
             return gActors[obj->parentIndexPlusOne - 1].spawnIndex;
@@ -1305,12 +1305,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             if (obj->pathNode == 0xFF) {
                 return 0xFF;
             }
-            return D_800D2350[obj->pathNode].id;
+            return gPathNodes[obj->pathNode].id;
         }
         if (obj->goalPathNode == 0xFF) {
             return 0xFF;
         }
-        return D_800D2350[obj->goalPathNode].id;
+        return gPathNodes[obj->goalPathNode].id;
     case 0xC8: {
         f32 x;
         f32 y;
@@ -1322,14 +1322,14 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         if (obj->pathNode == 0xFF || obj->goalPathNode == 0xFF) {
             return 0;
         }
-        found = func_15086CBC(obj->pathNode, &x, &y, &z);
+        found = path_node_get_position(obj->pathNode, &x, &y, &z);
         if (found != 0) {
             x -= obj->x_position;
             y -= obj->y_position;
             z -= obj->z_position;
             dist = (s32)sqrtf(x * x + y * y + z * z) + obj->goalPathDistance;
             if (obj->pathNode != obj->goalPathNode) {
-                found = func_15086CBC(obj->goalPathNode, &x, &y, &z);
+                found = path_node_get_position(obj->goalPathNode, &x, &y, &z);
                 if (found != 0) {
                     x -= obj->x_position;
                     y -= obj->y_position;
@@ -1351,13 +1351,13 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         u8 none = 0xFF;
 
         if (obj->pathNode != 0xFF) {
-            return D_800D2350[obj->pathNode].id;
+            return gPathNodes[obj->pathNode].id;
         }
         D_8008729C = obj->unk212[1];
         result = func_15086098(obj->x_position, obj->y_position, obj->z_position, 0, 0, &none, &none);
         obj->unk212[1] = result;
         if (result != 0xFF) {
-            return D_800D2350[result].id;
+            return gPathNodes[result].id;
         }
         return 0xFF;
     }
@@ -1379,7 +1379,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         dy = other->y_position - obj->y_position;
         dz = other->z_position - obj->z_position;
         dist = sqrtf(dx * dx + dy * dy + dz * dz);
-        if (func_150AC9C0(obj->x_position, obj->y_position + 100.0f, obj->z_position, dx, dy, dz, NULL, NULL, &hitX, &hitY, &hitZ, &hitDist, NULL, NULL, 0.0f) == 0) {
+        if (collision_cast_ray(obj->x_position, obj->y_position + 100.0f, obj->z_position, dx, dy, dz, NULL, NULL, &hitX, &hitY, &hitZ, &hitDist, NULL, NULL, 0.0f) == 0) {
             return dist;
         }
         if (dist < hitDist) {
@@ -1412,7 +1412,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         n = arg2[2];
         count = 0;
         for (i = 0; i < n; i++) {
-            list[count] = func_15086D48(arg2[i + 3]);
+            list[count] = path_node_find_index_by_id(arg2[i + 3]);
             if (list[count] != 0xFF) {
                 count++;
             }
@@ -1428,7 +1428,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
                 func_15086364(node, count, extra, list, &extra);
             }
             if (D_80087298 != 0xFF) {
-                n = D_800D2350[D_80087298].id;
+                n = gPathNodes[D_80087298].id;
             }
         }
         return n;
@@ -1440,8 +1440,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         f32 z;
         s32 point;
 
-        point = func_15086D48(arg2[2]);
-        if (func_15086CBC(point, &x, &y, &z) != 0) {
+        point = path_node_find_index_by_id(arg2[2]);
+        if (path_node_get_position(point, &x, &y, &z) != 0) {
             x -= obj->x_position;
             z -= obj->z_position;
             dist = sqrtf(x * x + z * z);
@@ -1573,7 +1573,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xC6: {
         s32 index = obj - gActors;
 
-        if (index >= 0 && index < D_8008FD8C) {
+        if (index >= 0 && index < gPlayerCountWithBots) {
             return player_get_stat(index, 6);
         }
         break;
@@ -1606,8 +1606,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 0xE7: {
-        GameSpatialPoint *points = D_800D2104[obj->spawnIndex];
-        s32 count = D_800D2108[obj->spawnIndex];
+        GameSpatialPoint *points = gSpawnPaths[obj->spawnIndex];
+        s32 count = gSpawnPathLengths[obj->spawnIndex];
         s32 best = -1;
         s32 x;
         s32 z;
@@ -1628,14 +1628,14 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             z = target->z_position;
             maxDist = 100000000;
             minDist = -1;
-            if (D_800D3840 >= 4) {
+            if (gEventArgumentCount >= 4) {
                 // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds each range
                 // here, then the x delta and the squared distance in the loop; the ROM keeps all of them in v1 (lw at
                 // 0x1509B004 and 0x1509B01C, subu at 0x1509B054, addu at 0x1509B06C) but stores none, so it does not
                 // show that they share one local; a separate range local scores 55.
                 dist = arg2[3];
                 minDist = dist * dist;
-                if (D_800D3840 >= 5) {
+                if (gEventArgumentCount >= 5) {
                     dist = arg2[4];
                     maxDist = dist * dist;
                 }

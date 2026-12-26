@@ -28,11 +28,11 @@ void func_150A70C0(Vtx *, s32, f32 *, u8 *, Vtx *);
 void func_150A71C8(Vtx *, s32, f32 *, u8 *, u8 *, Vtx *);
 void func_150A7360(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
 void func_150A751C(Vtx *, s32, f32 *, u8 *, u8 *, f32 *, Vtx *);
-void func_150A7960(f32 (*)[4], f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(f32 (*)[4], f32, f32, f32, f32 *, f32 *, f32 *);
 void placed_object_build_transform(f32 (*)[4], Game1A48C0Object *);
 void *memory_alloc(s32, s32, s32, s32);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 f32 math_atan2(f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -109,8 +109,8 @@ void func_15177410(u8 flags, u8 objectId, s16 x, s16 y, s16 z, f32 angle, u16 ra
         }
         if ((flags & 0x10) == 0x10) {
             rad = -angle * 0.017453292f;
-            cosine = func_15047D60(rad);
-            sine = func_15047C00(rad);
+            cosine = sinf(rad);
+            sine = cosf(rad);
             value = angle * 0.7111111f;
         }
         for (i = 0; i < object->vertexCount; i++) {
@@ -221,7 +221,7 @@ void func_15177A94(void) {
                 } else {
                     placed_object_build_transform(transform, object);
                     for (j = 0; j < object->vertexCount; j++) {
-                        func_150A7960(transform, object->baseVertices[j].v.ob[0],
+                        matrix_transform_point(transform, object->baseVertices[j].v.ob[0],
                                       object->vertices[gFrameBufferIndex][j].v.ob[1], object->baseVertices[j].v.ob[2],
                                       &x, &y, &z);
                         object->vertices[gFrameBufferIndex][j].v.ob[0] = x;

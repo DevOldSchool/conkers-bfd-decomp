@@ -12,16 +12,16 @@ void func_151DD970(void) {
     s32 i;
 
     for (i = 0; i < 23; i++) {
-        D_800E0BE0[i] = D_8008FE54[i];
+        D_800E0BE0[i] = gOptionDefaults[i];
     }
 }
 
-void func_151DD9E4(void) {
+void options_reset_invalid(void) {
     s32 i;
 
     for (i = 0; i < 23; i++) {
-        if (D_800E0BE0[i] < D_8008FE6C[i] || D_8008FE84[i] < D_800E0BE0[i]) {
-            D_800E0BE0[i] = D_8008FE54[i];
+        if (D_800E0BE0[i] < gOptionMinimums[i] || gOptionMaximums[i] < D_800E0BE0[i]) {
+            D_800E0BE0[i] = gOptionDefaults[i];
         }
     }
 }

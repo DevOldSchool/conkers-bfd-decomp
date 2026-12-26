@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
@@ -25,19 +25,19 @@ s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     position[0] = arg2;
     position[1] = arg3;
     position[2] = arg4;
-    random_speed = func_150ADA68();
+    random_speed = random_fraction();
     math_spherical_to_vector(arg9, arg8, (random_speed * 5.3f) + 4.4f, velocity);
-    random_float0 = func_150ADA68();
-    random_int0 = func_150ADA20();
-    random_int1 = func_150ADA20();
-    random_float1 = func_150ADA68();
-    random_int2 = func_150ADA20();
+    random_float0 = random_fraction();
+    random_int0 = random_u32();
+    random_int1 = random_u32();
+    random_float1 = random_fraction();
+    random_int2 = random_u32();
     func_151DA6F8(position, velocity, (random_float0 * 0) + 0.68f, (s16) ((random_int0 % 20U) + 0x1F), (random_int1 % 101U) + 0x9B, (random_float1 * 2.33f) + 6.7f, (random_int2 & 1) + 3, 1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg14, 1);
     return 1;
 }
 void func_1504715C(void *, void *);
 s32 actor_get_fragment_effect_profile_index(void *);
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 
 /* The point of func_151B01B8's effect in the space of its joint.
@@ -65,7 +65,7 @@ void func_151B01B8(Actor *arg0, Actor *arg1) {
         if (effectProfileIndex != 0x63) {
             if (D_800A3FD8[effectProfileIndex].variant != 2) {
                 shade = (arg0->facingAngle >> 8) + 0x40;
-                func_15143134(D_800AA120, &config.position, (s32)&arg0->jointMatrices[6]);
+                matrix_transform_offset(D_800AA120, &config.position, (s32)&arg0->jointMatrices[6]);
                 config.countBase = 0xA;
                 config.countRange = 0x14;
                 angles.yawBase = shade - 0x68;
@@ -149,7 +149,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
     config.directionRange = 11.8f;
     config.chance = 0.5f;
     func_15153F18(&angles, &config, (s32)&hit, 0xFF, 1);
-    count = func_150ADA20() % 6U + 0xC;
+    count = random_u32() % 6U + 0xC;
     probe.object = 0;
     probe.flags = 0;
     probe.active = 0;
@@ -158,7 +158,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
         for (;;) {
-            math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 100.0f + 110.0f, &pos.x, &pos.z);
+            math_polar_to_xy((s16)(random_u32() & 0xFF), random_fraction() * 100.0f + 110.0f, &pos.x, &pos.z);
             pos.x += arg0->position.x;
             pos.z += arg0->position.z;
             top.x = pos.x;
@@ -171,10 +171,10 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
                 return;
             }
             pos.y += 10.0f;
-            if (func_150ADA20() & 1) {
-                func_151D9B8C(0, func_150ADA68() * 4.5f + 15.0f, func_150ADA68() * 100 + 155, probe.points, &pos.x, 0x64, 0, 1, 0, arg1, group);
+            if (random_u32() & 1) {
+                func_151D9B8C(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, probe.points, &pos.x, 0x64, 0, 1, 0, arg1, group);
             } else {
-                func_151DAB58(0, func_150ADA68() * 5.9f + 6.1f, func_150ADA68() * 100 + 155, &pos.x, 1, arg1, group);
+                func_151DAB58(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
             }
             count--;
             if (count == 0) {
@@ -204,7 +204,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
             return;
         }
         base.y += 10.0f;
-        func_15136698((func_150ADA68() * 40.0f + 120.0f) * 0.001f, (func_150ADA68() * 123.0f + 123.0f) * 0.00001f, func_150ADA20() % 101U + 0x9B, func_150ADA20() % 101U + 0x64, func_150ADA20() % 56U + 0x46, (s32)baseProbe.points, &base, 0, 1, arg1, group);
+        func_15136698((random_fraction() * 40.0f + 120.0f) * 0.001f, (random_fraction() * 123.0f + 123.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, (s32)baseProbe.points, &base, 0, 1, arg1, group);
     }
 }
 void *memcpy(void *, const void *, u32);
@@ -300,7 +300,7 @@ typedef struct Game1DD500Mount {
     /* 0x04 */ Vec3f offset;
 } Game1DD500Mount; /* size 0x10 */
 
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_151B1918(TimedEffect *);
 
 /* Joint and joint-space point of the eleven nodes of func_151B0B88's list. */
@@ -360,7 +360,7 @@ void func_151B0B88(TimedEffect *arg0) {
 
                 if (node->object != NULL) {
                     node->object->unk_40 = node->object->position;
-                    func_15143134(list->owner->id == 0x36 ? &D_800AA1DC[i].offset : &D_800AA12C[i].offset,
+                    matrix_transform_offset(list->owner->id == 0x36 ? &D_800AA1DC[i].offset : &D_800AA12C[i].offset,
                                   &node->object->position,
                                   list->owner->id == 0x36 ? (s32)&list->owner->jointMatrices[D_800AA1DC[i].joint] : (s32)&list->owner->jointMatrices[D_800AA12C[i].joint]);
                     node->state -= gFrameTicks;
@@ -391,7 +391,7 @@ void func_151B0B88(TimedEffect *arg0) {
                 }
             }
             if (count != 0) {
-                list->time += func_150ADA68() * 307.0f * 0.001f * gFrameTimeStep;
+                list->time += random_fraction() * 307.0f * 0.001f * gFrameTimeStep;
                 if (list->time > 1.0f) {
                     BeamEffectParams packet;
                     Game1DD500SparkMotion motion;
@@ -399,7 +399,7 @@ void func_151B0B88(TimedEffect *arg0) {
                     last->next = head;
                     packet.texture = D_800AB310[list->kind];
                     packet.modes = 0x1001;
-                    packet.timer = func_150ADA20() % 51 + 0x34;
+                    packet.timer = random_u32() % 51 + 0x34;
                     packet.frame = 0;
                     packet.frameSpeed = 0;
                     packet.red = 0;
@@ -416,7 +416,7 @@ void func_151B0B88(TimedEffect *arg0) {
                     packet.unk_28.y = 0.0f;
                     packet.unk_28.z = 0.0f;
                     motion.field25 = list->kind;
-                    motion.field24 = func_150ADA20() & 1;
+                    motion.field24 = random_u32() & 1;
                     packet.width = 0.0f;
                     packet.height = 0.0f;
                     motion.field14 = 5.0f;
@@ -428,24 +428,24 @@ void func_151B0B88(TimedEffect *arg0) {
                         s32 index;
                         BeamEffect *result;
 
-                        skip = func_150ADA20() % count;
+                        skip = random_u32() % count;
                         while (skip--) {
                             last = head;
                             head = head->next;
                         }
                         index = head - list->nodes;
-                        packet.intensity = func_150ADA20() % 101 + 100;
-                        packet.alpha = func_150ADA20() % 101 + 0x9B;
-                        motion.field12 = func_150ADA20() % 5 + 4;
-                        motion.field13 = func_150ADA20() % 5 + 4;
-                        motion.fieldC = (func_150ADA68() * 506.0f + -703.0f) * 0.001f;
-                        func_15143134(&D_800AA12C[index].offset, &packet.position, (s32)&list->owner->jointMatrices[D_800AA12C[index].joint]);
+                        packet.intensity = random_u32() % 101 + 100;
+                        packet.alpha = random_u32() % 101 + 0x9B;
+                        motion.field12 = random_u32() % 5 + 4;
+                        motion.field13 = random_u32() % 5 + 4;
+                        motion.fieldC = (random_fraction() * 506.0f + -703.0f) * 0.001f;
+                        matrix_transform_offset(&D_800AA12C[index].offset, &packet.position, (s32)&list->owner->jointMatrices[D_800AA12C[index].joint]);
                         packet.unk_28 = packet.position;
-                        result = func_1513D524(&packet, 0x11, 0, 0, 0x10, ((func_150ADA20() % 1) ? 1 : 0) | 2, 0x28, arg0->unk_0C, arg0->link.group);
+                        result = beam_effect_create(&packet, 0x11, 0, 0, 0x10, ((random_u32() % 1) ? 1 : 0) | 2, 0x28, arg0->unk_0C, arg0->link.group);
                         head->object = result;
                         if (result != NULL) {
                             memcpy(result + 1, &motion, sizeof(motion));
-                            head->state = func_150ADA20() % 31 + 20;
+                            head->state = random_u32() % 31 + 20;
                             head = head->next;
                             count--;
                             last->next = head;
@@ -511,7 +511,7 @@ s32 func_151B118C(BeamEffect *arg0) {
             effectPosition[1] = arg0->ground.height + 5.0f;
             effectPosition[2] = collisionPosition[2];
             effectSize = ((motion->field14 + motion->field1C * 0.5f) + (motion->field18 + motion->field20 * 0.5f)) * 0.5f;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 func_151D9B8C(motion->field25, effectSize * 1.7f, arg0->alpha, arg0->ground.points,
                               effectPosition, 0x64, 0, 1, 0, arg0->unk_0C, arg0->link.group);
             } else {
@@ -538,9 +538,9 @@ s32 func_151B1478(BeamEffect *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+f32 cosf(f32);
+f32 sinf(f32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 void *func_151B14AC(BeamEffect *arg0, s16 arg1) {
     Vtx *vertices;
@@ -556,7 +556,7 @@ void *func_151B14AC(BeamEffect *arg0, s16 arg1) {
     f32 angle;
     u8 fresh;
 
-    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     base = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -567,8 +567,8 @@ void *func_151B14AC(BeamEffect *arg0, s16 arg1) {
         return NULL;
     }
     sign = -1.0f;
-    negativeWidth = (D_800DD1E8[arg1] * (arg0->unk_40.x - arg0->position.x) -
-             (arg0->unk_40.z - arg0->position.z) * D_800DD1D8[arg1]) * gFrameTimeStepInverse;
+    negativeWidth = (gViewYawCos[arg1] * (arg0->unk_40.x - arg0->position.x) -
+             (arg0->unk_40.z - arg0->position.z) * gViewYawSin[arg1]) * gFrameTimeStepInverse;
     if (negativeWidth < 0.0f) {
         sign = 1.0f;
         negativeWidth = -negativeWidth;
@@ -576,30 +576,30 @@ void *func_151B14AC(BeamEffect *arg0, s16 arg1) {
     angle = sqrtf(negativeWidth) * 0.25f;
     if (1.5707964f < angle) angle = 1.5707964f;
     angle *= sign;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     widthCos = arg0->width * cosine;
     widthSin = arg0->width * sine;
     heightCos = arg0->height * cosine;
     heightSin = arg0->height * sine;
     negativeWidth = -widthCos;
-    vertices[0].v.ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * negativeWidth);
+    vertices[0].v.ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * negativeWidth);
     vertices[0].v.ob[1] = (s32)(arg0->position.y + widthSin);
-    vertices[0].v.ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * negativeWidth);
+    vertices[0].v.ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * negativeWidth);
     vertices[0].v.flag = 0;
-    vertices[1].v.ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * widthCos);
+    vertices[1].v.ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * widthCos);
     vertices[1].v.ob[1] = (s32)(arg0->position.y - widthSin);
-    vertices[1].v.ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * widthCos);
+    vertices[1].v.ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * widthCos);
     vertices[1].v.flag = 0;
     cosine = widthCos - heightSin;
-    vertices[2].v.ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * cosine);
+    vertices[2].v.ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * cosine);
     vertices[2].v.ob[1] = (s32)(arg0->position.y - widthSin - heightCos);
-    vertices[2].v.ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * cosine);
+    vertices[2].v.ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * cosine);
     vertices[2].v.flag = 0;
     cosine = -(widthCos + heightSin);
-    vertices[3].v.ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * cosine);
+    vertices[3].v.ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * cosine);
     vertices[3].v.ob[1] = (s32)(arg0->position.y + widthSin - heightCos);
-    vertices[3].v.ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * cosine);
+    vertices[3].v.ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * cosine);
     vertices[3].v.flag = 0;
     return base;
 }

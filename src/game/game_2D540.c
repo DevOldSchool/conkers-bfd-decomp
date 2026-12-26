@@ -12,12 +12,12 @@
 void func_15000090(void) {
     func_1000DEC4();
 }
-void func_1000D96C(s32, s32, s32);
-void func_1000DE1C(s32, s32);
-void func_1000DF68(s32, s32, s32);
-void func_1000E2F4(s32);
+void music_change(s32, s32, s32);
+void music_stop(s32, s32);
+void music_set_volume(s32, s32, s32);
+void music_set_paused(s32);
 void func_1000E40C(s32, s32);
-s32 func_1000E46C(s32, s32, s32, s32);
+s32 music_set_channel_volume(s32, s32, s32, s32);
 s32 func_1000B548(s32 *);
 void func_10017944(s32, s32);
 
@@ -32,9 +32,9 @@ void func_150000B0(void) {
 
     playing = 0;
     keep = 0;
-    D_80041F00 = 0;
-    if (D_800B0DF0) {
-        config = D_800B0DF0->music;
+    gMusicPaused = 0;
+    if (gSceneHeader) {
+        config = gSceneHeader->music;
     } else {
         config.mode = 1;
         config.tracks[0].volume = 0;
@@ -62,7 +62,7 @@ void func_150000B0(void) {
     case 1:
         if (D_800BE9B4 == 2) {
             func_1000DEC4();
-        } else if (D_800BE9F8 != LEVEL_WFRONTEND_HELL) {
+        } else if (gPreviousLevel != LEVEL_WFRONTEND_HELL) {
             keep = 0;
             config.tracks[0].id = -1;
             config.tracks[1].id = -1;
@@ -94,23 +94,23 @@ void func_150000B0(void) {
             config.tracks[1].id = 0;
         }
     }
-    func_1000E2F4(0);
+    music_set_paused(0);
     if (!keep) {
         for (i = 0; i < 3; i++) {
             if (ids[i] != -1) {
                 if (config.tracks[0].id == ids[i]) {
-                    func_1000E46C(config.tracks[0].id, 0, config.tracks[0].fade, 0);
-                    func_1000E46C(config.tracks[0].id, 100, config.tracks[0].fade ^ 0xFFFF, 0);
+                    music_set_channel_volume(config.tracks[0].id, 0, config.tracks[0].fade, 0);
+                    music_set_channel_volume(config.tracks[0].id, 100, config.tracks[0].fade ^ 0xFFFF, 0);
                     func_1000E40C(config.tracks[0].id, config.tracks[0].volume);
-                    func_1000DF68(config.tracks[0].id, 0x7FFF, 0);
+                    music_set_volume(config.tracks[0].id, 0x7FFF, 0);
                     ids[i] = -1;
                     config.tracks[0].id = -1;
                     active--;
                 } else if (config.tracks[1].id == ids[i]) {
-                    func_1000E46C(config.tracks[1].id, 0, config.tracks[1].fade, 0);
-                    func_1000E46C(config.tracks[1].id, 100, config.tracks[1].fade ^ 0xFFFF, 0);
+                    music_set_channel_volume(config.tracks[1].id, 0, config.tracks[1].fade, 0);
+                    music_set_channel_volume(config.tracks[1].id, 100, config.tracks[1].fade ^ 0xFFFF, 0);
                     func_1000E40C(config.tracks[1].id, config.tracks[1].volume);
-                    func_1000DF68(config.tracks[1].id, 0x7FFF, 0);
+                    music_set_volume(config.tracks[1].id, 0x7FFF, 0);
                     ids[i] = -1;
                     config.tracks[1].id = -1;
                     active--;
@@ -129,7 +129,7 @@ void func_150000B0(void) {
         j = active - playing;
         for (i = 2; i >= 0 && j != 0; i--) {
             if (ids[i] != -1) {
-                func_1000DE1C(ids[i], 4);
+                music_stop(ids[i], 4);
                 ids[i] = -1;
                 j--;
             }
@@ -144,18 +144,18 @@ void func_150000B0(void) {
         }
         if (j == -1) {
             if (config.tracks[0].id > 0) {
-                func_1000D96C(config.tracks[0].id, 0, 0);
+                music_change(config.tracks[0].id, 0, 0);
             }
         } else {
             if (config.tracks[0].id > 0) {
-                func_1000D96C(config.tracks[0].id, ids[j], 5);
+                music_change(config.tracks[0].id, ids[j], 5);
             } else {
-                func_1000DE1C(ids[j], 4);
+                music_stop(ids[j], 4);
             }
             ids[j] = -1;
         }
         if (config.tracks[0].id > 0) {
-            func_1000E46C(config.tracks[0].id, 0, config.tracks[0].fade, 0);
+            music_set_channel_volume(config.tracks[0].id, 0, config.tracks[0].fade, 0);
             func_1000E40C(config.tracks[0].id, config.tracks[0].volume);
         }
     }
@@ -168,18 +168,18 @@ void func_150000B0(void) {
         }
         if (j == -1) {
             if (config.tracks[1].id > 0) {
-                func_1000D96C(config.tracks[1].id, 0, 0);
+                music_change(config.tracks[1].id, 0, 0);
             }
         } else {
             if (config.tracks[1].id > 0) {
-                func_1000D96C(config.tracks[1].id, ids[j], 5);
+                music_change(config.tracks[1].id, ids[j], 5);
             } else {
-                func_1000DE1C(ids[j], 4);
+                music_stop(ids[j], 4);
             }
             ids[j] = -1;
         }
         if (config.tracks[1].id > 0) {
-            func_1000E46C(config.tracks[1].id, 0, config.tracks[1].fade, 0);
+            music_set_channel_volume(config.tracks[1].id, 0, config.tracks[1].fade, 0);
             func_1000E40C(config.tracks[1].id, config.tracks[1].volume);
         }
     }
@@ -194,9 +194,9 @@ void func_150006E0(s32 level) {
     u8 *first;
     u8 *second;
 
-    D_800D9B20 = (f32)(u32)D_800B0DF0->nearPlane;
-    D_800D9B1C = (f32)(u32)D_800B0DF0->farPlane;
-    D_800D3670 = 100.0f - D_800D9B1C;
+    gNearPlane = (f32)(u32)gSceneHeader->nearPlane;
+    gFarPlane = (f32)(u32)gSceneHeader->farPlane;
+    D_800D3670 = 100.0f - gFarPlane;
     func_15000940(level);
     for (j = 0; j < 4; j++) {
         for (i = 0; i < 3; i++) {

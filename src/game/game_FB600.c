@@ -95,8 +95,8 @@ typedef struct GameFB600Actor {
     GameFB600Remap remap;
 } GameFB600Actor;
 
-void func_15143134(const f32 *, f32 *, s32);
-s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
+void matrix_transform_offset(const f32 *, f32 *, s32);
+s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 
 s32 func_150CE200(GameFB600Actor *arg0) {
     GameFB600Remap *remap;
@@ -115,8 +115,8 @@ s32 func_150CE200(GameFB600Actor *arg0) {
     if (remap->object->jointMatrices == NULL) {
         remap->flags &= 0xFFFE;
     } else {
-        func_15143134(D_800A07F0, transformed, (s32)&remap->object->jointMatrices[52]);
-        if (func_15144CEC(transformed, remap->center, &projectedZ, &projectedW, &scale, gViewCurrent)) {
+        matrix_transform_offset(D_800A07F0, transformed, (s32)&remap->object->jointMatrices[52]);
+        if (view_project_point(transformed, remap->center, &projectedZ, &projectedW, &scale, gViewCurrent)) {
             f32 width = remap->width * scale;
             f32 height = remap->height * scale;
 
@@ -209,16 +209,16 @@ void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
             rowMapping = &remap->rows[row];
             if (row != remap->bottom &&
                 (rowMapping[1] == rowMapping[0])) {
-                memcpy((void *)(pixels + ((row * D_800BE620 + start) * 2)),
-                    (void *)(pixels + (((row + 1) * D_800BE620 + start) * 2)), (end - start) * 2 + 2);
+                memcpy((void *)(pixels + ((row * gScreenWidth + start) * 2)),
+                    (void *)(pixels + (((row + 1) * gScreenWidth + start) * 2)), (end - start) * 2 + 2);
             } else {
                 pixelIndex = end;
                 if ((s32)end >= (s32)start) {
                     rowMapping = &remap->rows[row];
                     pixelCursor = remap->columns;
                     do {
-                        *(u16 *)(pixels + row * D_800BE620 * 2 + pixelIndex * 2) =
-                            ((u16 *)((u8 *)pixels + pixelCursor[pixelIndex] * 2))[*rowMapping * D_800BE620];
+                        *(u16 *)(pixels + row * gScreenWidth * 2 + pixelIndex * 2) =
+                            ((u16 *)((u8 *)pixels + pixelCursor[pixelIndex] * 2))[*rowMapping * gScreenWidth];
                         pixelIndex--;
                     } while ((s32)pixelIndex >= (s32)remap->left);
                 }

@@ -30,10 +30,10 @@ typedef struct {
     u8 pad6CC[0x70]; s16 state73C;
 } GameF52B0Camera;
 void func_151254F4(void *, s32);
-void func_15124B18(void *);
+void camera_apply_distance_preset(void *);
 void *actor_find_by_id(u8);
-s32 func_1509BE40(s32, s32, s32, ...);
-s32 func_1509BFB0(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
+s32 event_script_command(s32, s32, s32, ...);
 
 void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
     s32 sp34;
@@ -43,20 +43,20 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
     f32 var_fv1;
     GameF52B0Actor *temp_v0;
 
-    sp34 = func_1509BE40(0, func_1509BE40(0, 0x2010, 0xB7) | 0x2000, 0xBC);
-    sp30 = func_1509BE40(0, 0x2000, 0xBB);
-    sp2C = func_1509BE40(0, func_1509BE40(0, 0x2010, 0xB7) | 0x2000, 0xBB);
-    if (func_1509BE40(0, 0x5000 | TASK_DINING_DINO, 0x1A) == 0) {
+    sp34 = event_script_query(0, event_script_query(0, 0x2010, 0xB7) | 0x2000, 0xBC);
+    sp30 = event_script_query(0, 0x2000, 0xBB);
+    sp2C = event_script_query(0, event_script_query(0, 0x2010, 0xB7) | 0x2000, 0xBB);
+    if (event_script_query(0, 0x5000 | TASK_DINING_DINO, 0x1A) == 0) {
         if ((sp30 != -1) && (sp34 == 0)) {
-            if (func_15123934(arg0, arg0->mode, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
+            if (camera_save_mode(arg0, arg0->mode, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
                 arg0->flags = (s32) (arg0->flags | 0x01000000);
                 func_151254F4(arg0, D_800CC335 - 1);
                 arg0->target = 0.0f;
             }
         } else {
             if ((sp30 != -1) && (sp34 != 0)) {
-                func_151239CC(arg0, CAMERA_SLOT_ZONES);
-                if (func_15123934(arg0, 8, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
+                camera_restore_mode(arg0, CAMERA_SLOT_ZONES);
+                if (camera_save_mode(arg0, 8, 0, arg0->player, CAMERA_SLOT_TRANSPORT) != 0) {
                     func_151254F4(arg0, D_800CC335 - 1);
                     arg0->flags = (s32) (arg0->flags & ~4);
                     arg0->target = 0.0f;
@@ -68,7 +68,7 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
                 arg0->height = 800.0f;
                 return;
             }
-            if (func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
+            if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
                 func_151254F4(arg0, 0);
                 arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
                 arg0->stateData[0x198] = 0;
@@ -80,17 +80,17 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
             arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
         }
     } else {
-        if (func_1509BE40(0, 0x5000 | TASK_UGGA_BOSS, 0x1A) == 0) {
+        if (event_script_query(0, 0x5000 | TASK_UGGA_BOSS, 0x1A) == 0) {
             f32 temp_fv0;
             if (*arg0->buttons & 4) {
                 arg0->distance = 20.0f;
             }
-            if (func_1509BE40(0, 0x2000, 0x93) == 0) {
+            if (event_script_query(0, 0x2000, 0x93) == 0) {
                 arg0->distance = 0.0f;
                 return;
             }
-            func_1509BFB0(1, 0x9000, 0x17, func_1509BE40(1, func_1509BE40(0, 0x2011, 0xB7) | 0x2000, 0x9C, 0x2000));
-            temp_fv0 = ((f32) func_1509BE40(1, func_1509BE40(0, 0x2011, 0xB7) | 0x2000, 0x9A, 0x2000) - 300.0f) / 900.0f;
+            event_script_command(1, 0x9000, 0x17, event_script_query(1, event_script_query(0, 0x2011, 0xB7) | 0x2000, 0x9C, 0x2000));
+            temp_fv0 = ((f32) event_script_query(1, event_script_query(0, 0x2011, 0xB7) | 0x2000, 0x9A, 0x2000) - 300.0f) / 900.0f;
             var_fv1 = (temp_fv0 < 0.0f) ? 0.0f : ((temp_fv0 > 1.0f) ? 1.0f : temp_fv0);
             if (sp34 == 0) {
                 arg0->rangeB = 200.0f;
@@ -103,8 +103,8 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
                 arg0->rangeB = temp_fv0_2;
                 arg0->rangeA = temp_fv0_2;
             }
-            func_1509BFB0(2, 0x9000, 6, 1, 0x20000);
-            func_1509BFB0(2, 0x9000, 6, 0, 4);
+            event_script_command(2, 0x9000, 6, 1, 0x20000);
+            event_script_command(2, 0x9000, 6, 0, 4);
             if (sp2C != -1) {
                 arg0->current = 0.0f;
             }
@@ -119,7 +119,7 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
                     }
                 }
             }
-            if (func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
+            if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
                 arg0->flags5F0 = (s32) (arg0->flags5F0 & ~0x200);
                 func_151254F4(arg0, 0);
                 arg0->flags = (s32) (arg0->flags & 0xFEFFFFFF);
@@ -129,14 +129,14 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
                     arg0->target = 0.0f;
                 }
             }
-        } else if ((func_151239CC(arg0, CAMERA_SLOT_TRANSPORT) != 0) || (D_80088800 == 0)) {
+        } else if ((camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) || (D_80088800 == 0)) {
             arg0->flags = (s32) (arg0->flags | 4);
             D_80088800 = 1;
             func_151254F4(arg0, 0);
             arg0->stateData[0x198] = 0;
             arg0->state73C = 0;
             arg0->state = 3;
-            func_15124B18(arg0);
+            camera_apply_distance_preset(arg0);
             arg0->distance = 0.0f;
             if (arg0->locked == 0) {
                 arg0->target = 0.0f;

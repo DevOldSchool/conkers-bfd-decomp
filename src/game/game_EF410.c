@@ -203,7 +203,7 @@ void func_150C2290(u8 arg0) {
     packet.shorts98[1] = 0x15;
     func_15151A38(packet.floats, arg0, 1);
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
 void func_150C2424(u8 arg0) {
@@ -214,7 +214,7 @@ void func_150C2424(u8 arg0) {
         8500.0f,
         -490.0f,
         328.0f,
-        (func_150ADA68() * 8.0f) + 8.0f,
+        (random_fraction() * 8.0f) + 8.0f,
         1,
         0,
         0.0f,
@@ -228,7 +228,7 @@ void func_150C2424(u8 arg0) {
         8117.0f,
         -560.0f,
         -580.0f,
-        (func_150ADA68() * 3.0f) + 4.0f,
+        (random_fraction() * 3.0f) + 4.0f,
         3,
         0,
         0.0f,
@@ -258,7 +258,7 @@ s32 func_150C2558(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 
     packet.floats[0] = arg2;
     packet.floats[1] = arg3;
-    packet.floats[2] = (arg4 + 15.0f) - func_150ADA68() * 30.0f;
+    packet.floats[2] = (arg4 + 15.0f) - random_fraction() * 30.0f;
     packet.shorts[0] = 1;
     packet.shorts[1] = 0;
     packet.shorts[2] = (s32)(packet.floats[2] * 0.07012195f) - 0x40;
@@ -383,14 +383,14 @@ void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp6C[0] = arg0;
     sp6C[1] = arg1;
     sp6C[2] = arg2;
-    temp_fv1 = ((func_150ADA68() * 112.0f) + 247.0f) * 0.001f;
+    temp_fv1 = ((random_fraction() * 112.0f) + 247.0f) * 0.001f;
     sp60[0] = -arg3 * temp_fv1;
     sp60[1] = -arg4 * temp_fv1;
     sp60[2] = -arg5 * temp_fv1;
-    sp4C = func_150ADA68();
-    sp50 = func_150ADA20();
-    sp54 = func_150ADA20();
-    random_float = func_150ADA68();
+    sp4C = random_fraction();
+    sp50 = random_u32();
+    sp54 = random_u32();
+    random_float = random_fraction();
     func_151D9014(sp6C, sp60, 6, (sp4C * 0.27f) + -0.31f,
                    (sp50 & 0xF) + 0x19, (sp54 % 101U) + 0x9B,
                    (random_float * 119.0f) + 129.0f, 0, 1.0f, 1.0f,
@@ -445,11 +445,11 @@ void func_150C29F0(GameEF410Emitter *arg0) {
     f32 waveZ;
     f32 radius;
 
-    angle = func_150ADA20() & 0xFF;
+    angle = random_u32() & 0xFF;
     waveX = effect_cos_byte(angle - 0x40);
     waveZ = effect_cos_byte(angle);
     position = arg0->field28;
-    radius = position[2] * func_150ADA68();
+    radius = position[2] * random_fraction();
     packet.field20 = 0x6231; packet.field22 = 0x1A4D;
     packet.color26[0] = 0;
     packet.color26[1] = 0;
@@ -461,7 +461,7 @@ void func_150C29F0(GameEF410Emitter *arg0) {
     packet.field2A = 1;
     packet.field2E = 0;
     packet.field2F = 1;
-    packet.field24 = (func_150ADA20() % 201U) + 100;
+    packet.field24 = (random_u32() % 201U) + 100;
     packet.field34 = 0xF;
     packet.field38 = 0.0f;
     packet.field40 = 0.045f;
@@ -470,15 +470,15 @@ void func_150C29F0(GameEF410Emitter *arg0) {
     packet.position[1] = position[3];
     packet.position[2] = position[1] + radius * waveZ;
     packet.field3C = 10000.0f;
-    firstScale = func_150ADA68() * 0.5f + 1.0f;
-    secondScale = func_150ADA68() * 0.5f + 1.0f;
+    firstScale = random_fraction() * 0.5f + 1.0f;
+    secondScale = random_fraction() * 0.5f + 1.0f;
     packet.field0C = 22.6f * firstScale;
     packet.field14 = 13.786f * firstScale;
     packet.field10 = 57.969f * secondScale;
     packet.field18 = 42.714f * secondScale;
     packet.field1C = 118.763f * secondScale;
     func_15149550(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->group);
-    arg0->timerE = (func_150ADA20() % 51U) + 25;
+    arg0->timerE = (random_u32() % 51U) + 25;
 }
 f32 math_atan2(f32, f32);
 Vec3f *camera_get_position(s32);
@@ -494,7 +494,7 @@ void func_150C2C00(GameEF410Emitter *arg0) {
     f32 angle;
 
     timer = &arg0->field28[0];
-    *timer += func_150ADA68() * 20.0f * 1.0e-09f * gFrameTimeStep * 36447764.0f;
+    *timer += random_fraction() * 20.0f * 1.0e-09f * gFrameTimeStep * 36447764.0f;
     if (*timer > 1.0f) {
         vector = camera_get_position(gViewCurrent);
         distance = vector->x * vector->x + vector->z * vector->z;
@@ -516,23 +516,23 @@ void func_150C2C00(GameEF410Emitter *arg0) {
             packet.field40 = 0.045f;
             packet.field44 = 0.7f;
             do {
-                angle = func_150ADA68() * 5.8659425f + 0.957204f;
+                angle = random_fraction() * 5.8659425f + 0.957204f;
                 if (func_15144C8C(math_atan2(vector->x, vector->z), angle) < 0.4f) {
                     f32 firstScale;
                     f32 secondScale;
 
-                    func_1514373C(angle, func_150ADA68() * 1278.0f + 3900.0f,
+                    func_1514373C(angle, random_fraction() * 1278.0f + 3900.0f,
                                   &packet.position[0], &packet.position[2]);
-                    firstScale = (func_150ADA68() * 1991.0f + 1985.0f) * 0.001f;
-                    secondScale = (func_150ADA68() * 1493.0f + 3000.0f) * 0.001f;
+                    firstScale = (random_fraction() * 1991.0f + 1985.0f) * 0.001f;
+                    secondScale = (random_fraction() * 1493.0f + 3000.0f) * 0.001f;
                     packet.field0C = 22.6f * firstScale;
                     packet.field14 = 13.786f * firstScale;
                     packet.field10 = 57.969f * secondScale;
                     packet.field18 = 42.714f * secondScale;
                     packet.field1C = 118.763f * secondScale;
-                    packet.field24 = func_150ADA20() % 151U + 50;
-                    packet.field38 = func_150ADA68() * 500.0f * 0.001f;
-                    packet.field2C = func_150ADA20() % 156U + 100;
+                    packet.field24 = random_u32() % 151U + 50;
+                    packet.field38 = random_fraction() * 500.0f * 0.001f;
+                    packet.field2C = random_u32() % 156U + 100;
                     created = func_15149550(packet.position, 10, 1, 0, arg0->fieldC, arg0->group);
                     if (created != 0) {
                         memcpy(&created->unk_160, &angle, 4U);
@@ -637,10 +637,10 @@ void func_15059C84(void *);
 void func_1505A770(void *);
 void func_15058898(u8 *, f32);
 void func_1505B5F8(u8 *, f32);
-void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
+void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void func_1507C324(void *, void *);
 void func_1508B20C(f32, f32, f32, f32);
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
 
 typedef struct GameEF410Release {
@@ -686,7 +686,7 @@ void func_150C3230(Actor *actor) {
     } else {
         mode = 0;
     }
-    func_1505E650(actor, mode, 0.0f, 0.0f, 0.0f, 0.0f, 0);
+    actor_play_animation(actor, mode, 0.0f, 0.0f, 0.0f, 0.0f, 0);
     if (actor->parentIndexPlusOne != 0) {
         func_1507C324(actor, &gActors[actor->parentIndexPlusOne - 1]);
     }
@@ -700,12 +700,12 @@ void func_150C3230(Actor *actor) {
         } else {
             linked = NULL;
         }
-        if (D_800BE616 == 0 && D_800C35EA[0] == 0 && actor->parentIndexPlusOne == 0) {
+        if (gMultiplayer == 0 && gCutsceneState[0] == 0 && actor->parentIndexPlusOne == 0) {
             actor->unk2E4.w = 0;
         }
         if (gFrameTicks < actor->unk2E4.w) {
             actor->unk2E4.w -= gFrameTicks;
-            if (D_800BE616 != 0) {
+            if (gMultiplayer != 0) {
                 func_1508B20C(actor->x_position, actor->y_position, actor->z_position, 900.0f);
             }
         } else {
@@ -720,13 +720,13 @@ void func_150C3230(Actor *actor) {
                     linked->health = 1;
                 }
             }
-            if (D_800BE616 != 0) {
+            if (gMultiplayer != 0) {
                 reason = 0xB;
             } else {
                 reason = 0xE;
             }
             func_1506AC8C(actor, reason, &release);
-            func_15060F28((u8 *)actor, 1);
+            actor_remove((u8 *)actor, 1);
         }
     }
 }
@@ -791,10 +791,10 @@ void func_150C3574(Actor *arg0) {
         arg0->xz_velocity = dist * 2.0f;
     }
     if (arg0->unk87 == 4) {
-        D_800D1580 = 0xFF020133;
-        D_800D154C = gActors;
+        gActorEventParameter = 0xFF020133;
+        gActorCurrent = gActors;
         func_1506E8D8();
-        D_800D154C = arg0;
+        gActorCurrent = arg0;
         arg0->extraVelocityX = arg0->unk_BC;
         arg0->extraVelocityZ = arg0->unk148;
         arg0->xz_velocity = 0.0f;
@@ -825,11 +825,11 @@ void func_150C3574(Actor *arg0) {
         func_100109D0((s32)arg0);
     } else if (func_100107F8((u8 *)arg0) == 0) {
         if (arg0->id == 0xAC) {
-            D_800D1580 = 0x630;
+            gActorEventParameter = 0x630;
         } else if (arg0->id == 0x25) {
-            D_800D1580 = 0x67A;
+            gActorEventParameter = 0x67A;
         } else {
-            D_800D1580 = 0x62A;
+            gActorEventParameter = 0x62A;
         }
         func_1506E5FC();
     } else {
@@ -847,7 +847,7 @@ void func_150C3574(Actor *arg0) {
     }
 }
 void func_15059140(u8 *);
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
 void func_150C1660(f32, f32, f32, u8);
 void func_150C3D5C(Actor *);
@@ -900,7 +900,7 @@ void func_150C3994(Actor *actor) {
         actor->hasHit != 0 || actor->health == 0) {
         func_150C3D5C(actor);
         func_10010630(0x93, actor, 0x7D00, 0xC8, 0x9C4);
-        func_15060F28((u8 *)actor, 1);
+        actor_remove((u8 *)actor, 1);
     }
 }
 s32 func_150C3D48(s32 arg0) {
@@ -945,11 +945,11 @@ void func_150C3D5C(Actor *arg0) {
                    0, 255, 10, 0x578, 0x190, 1, 1, 0, 1, 0, 0, 0, 0, 0, 255, 0);
     light.flags = 3;
     light.updateCallback = -1;
-    light.timer = func_150ADA20() % 11U + 10;
+    light.timer = random_u32() % 11U + 10;
     light.callbackSet = 0;
     position[0] = arg0->x_position;
     position[1] = arg0->y_position;
     position[2] = arg0->z_position;
-    light_effect_create(&light, position, func_150ADA20() % 52U + 40,
+    light_effect_create(&light, position, random_u32() % 52U + 40,
                    255, 255, 90, 255, 0, 0, 255, 1);
 }

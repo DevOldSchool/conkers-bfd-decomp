@@ -11,10 +11,10 @@
  * tables and literals, not after them.
  * Candidates: an object of its own between game_AEB40 and game_B21B0, which
  * are adjacent in link order.
- * Read by: game_AEB40 (the entries: func_15083568, func_150836CC; the model
- * lists, through the pointer actor_apply_character_defaults stores in the actor: func_15082A44,
+ * Read by: game_AEB40 (the entries: actor_add_attachment_set, actor_remove_attachment_set; the model
+ * lists, through the pointer actor_apply_character_defaults stores in the actor: actor_spawn,
  * func_15084044, func_150843AC, actor_load_representation_resources, func_15084558, actor_get_override_or_base_representation_model,
- * func_15084A18), game_5D2C0 (func_15030AF4), game_981E0 (func_1506BF5C),
+ * func_15084A18), game_5D2C0 (attachment_create), game_981E0 (func_1506BF5C),
  * game_58F80 (actor_update_distance_representation, actor_apply_representation_override) and game_AB760 (actor_get_expression_action_table and
  * its callers).
  * Evidence: docs/evidence/data-layout/game_data_files.md
@@ -28,7 +28,7 @@ const u8 D_8009CDE0[6] = { 58, 58, 58, 58, 58, 61 };
 const u8 D_8009CDE8[2] = { 84, 104 };
 const u8 D_8009CDEC[3] = { 90, 90, 90 };
 
-/* The 178 entries behind the 175 lists of D_80086CC4, in address order. */
+/* The 178 entries behind the 175 lists of gAttachmentSets, in address order. */
 const GameAEB40Entry D_8009CDF0[1] = { { 12, 15, 0, 1, 0, 0, 0, 0, { 0, 0, 0 }, 0, 0 } };
 const GameAEB40Entry D_8009CE00[1] = { { 12, 10, 0, 1, 0, 0, 0, 0, { 0, 0, 0 }, 0, 0 } };
 const GameAEB40Entry D_8009CE10[1] = { { 12, 15, 0, 1, 0, 0, 0, 0, { 15, 0, 0 }, 0, 0 } };
@@ -214,5 +214,5 @@ const GameAEB40Entry D_8009D8E0[1] = { { 126, 11, 0, 1, 0, 0, 0, 0, { 0, 0, 0 },
 const GameAEB40Entry D_8009D8F0[1] = { { 128, 2, 0, 1, 0, 0, 0, 0, { 0, 0, 0 }, 0, 0 } };
 const GameAEB40Entry D_8009D900[1] = { { 130, 14, 0, 1, 0, 0, 0, 0, { 0, 0, 0 }, 0, 0 } };
 
-/* Five list numbers of D_80086CC4 (1-based) that actor_get_expression_action_table returns. */
+/* Five list numbers of gAttachmentSets (1-based) that actor_get_expression_action_table returns. */
 const u8 D_8009D910[5] = { 5, 6, 7, 10, 11 };

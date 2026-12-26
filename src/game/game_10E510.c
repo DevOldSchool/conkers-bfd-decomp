@@ -31,8 +31,8 @@ typedef struct Game10E510Payload1060 {
 } Game10E510Payload1060;
 
 void *memcpy(void *, const void *, u32);
-void func_1510F800(s32);
-s32 func_1510FD20(s32, s32);
+void collision_select_layer(s32);
+s32 spatial_tree_find_leaf(s32, s32);
 
 s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
     TimedEffect *result;
@@ -49,8 +49,8 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
     if (payload.object == 0) {
         return 0;
     }
-    func_1510F800(0);
-    payload.value = func_1510FD20(payload.object->x, payload.object->z);
+    collision_select_layer(0);
+    payload.value = spatial_tree_find_leaf(payload.object->x, payload.object->z);
     payload.zero = 0.0f;
     result = timer_callback_object_create(0x12C, -1, 0x1F, -1, 0, 0x1F, 0x10, arg1, group);
     if (result != 0) {
@@ -58,9 +58,9 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
     }
     return (s32)result;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_15145CD0(Game10E510Object1060 *, f32 **, f32 **, s32);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_150E114C(TimedEffect *arg0) {
     Game10E510Payload1060 *payload;
@@ -71,7 +71,7 @@ void func_150E114C(TimedEffect *arg0) {
     f32 offset[3];
 
     payload = (Game10E510Payload1060 *)(arg0 + 1);
-    payload->zero += (204.0f + func_150ADA68() * 159.0f) * 0.001f * gFrameTimeStep;
+    payload->zero += (204.0f + random_fraction() * 159.0f) * 0.001f * gFrameTimeStep;
     if (payload->zero > 1.0f) {
         i = 0;
         mask = 0;
@@ -131,21 +131,21 @@ void func_150E114C(TimedEffect *arg0) {
             f32 speed;
 
             descriptor.flags &= ~0xC0;
-            second = (func_150ADA20() & 1) ? 0x80 : 0;
-            descriptor.flags |= ((func_150ADA20() & 1) ? 0x40 : 0) | second;
+            second = (random_u32() & 1) ? 0x80 : 0;
+            descriptor.flags |= ((random_u32() & 1) ? 0x40 : 0) | second;
             descriptor.offset.x = 0.0f;
             descriptor.offset.y = 0.0f;
             descriptor.offset.z = 0.0f;
             descriptor.alpha = 0xFF;
-            descriptor.timer = (func_150ADA20() % 17U) + 0x32;
-            size = func_150ADA68() * 165.0f + 357.0f;
+            descriptor.timer = (random_u32() % 17U) + 0x32;
+            size = random_fraction() * 165.0f + 357.0f;
             descriptor.halfWidth = size;
             descriptor.halfHeight = size;
-            speed = (func_150ADA68() * 195.0f + 356.0f) * 0.001f;
+            speed = (random_fraction() * 195.0f + 356.0f) * 0.001f;
             descriptor.velocity.x = offset[0] * speed;
             descriptor.velocity.y = offset[1] * speed;
             descriptor.velocity.z = offset[2] * speed;
-            object = func_15130374(&descriptor, 1, 4, arg0->unk_0C, arg0->link.group);
+            object = sprite_effect_create(&descriptor, 1, 4, arg0->unk_0C, arg0->link.group);
             if (object != NULL) {
                 memcpy(object + 1, &extra, 4);
             }

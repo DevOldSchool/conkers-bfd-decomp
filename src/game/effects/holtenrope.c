@@ -79,8 +79,8 @@ typedef s32 (*HoltenRopeRenderCallback)(HoltenRopeEffect *, u32 *, u32 *, u32 *,
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
@@ -112,7 +112,7 @@ Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     if (flags & 2) {
         return gdl;
     }
-    func_151D5D60(arg1->resetState, arg2, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
+    double_buffer_get(arg1->resetState, arg2, 25 * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx != NULL) {
         point = arg1->points;
         camera = &gCameras[arg2].position;
@@ -140,9 +140,9 @@ Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
             gdl = render_set_env_color(gdl, primR, primG, primB, primA, &flag);
             gdl = render_set_prim_color(gdl, 0, 0, envR, envG, envB, envA, &flag);
             gdl = render_set_combine_mode(gdl, combine, &flag);
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
-            gdl = render_set_other_mode(gdl, renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
-                                 D_800A4AC8[blend][0] | D_800A4AC8[blend][1], &flag);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+            gdl = render_set_other_mode(gdl, renderFlags | 0x80000 | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                 gRenderModes[blend][0] | gRenderModes[blend][1], &flag);
         }
         cur = *(Vec3f *)&point[0];
         next = *(Vec3f *)&point[1];
@@ -276,11 +276,11 @@ s32 func_151B3A7C(u8 *arg0) {
     effect->flags &= ~2;
     return 1;
 }
-/* Call context: func_15047D60: unique active project prototype */
+/* Call context: sinf: unique active project prototype */
 /* Call context: math_atan2: unique active project prototype */
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_atan2(f32, f32);
-f32 func_15047C00(f32);                             /* extern */
+f32 cosf(f32);                             /* extern */
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
@@ -324,8 +324,8 @@ s32 func_151B3CF0(HoltenRopeEffect *arg0) {
         angle = heading - 3.1415927f;
         for (i = 0; i < 10; i++, angle += 0.34906587f) {
             HoltenRopePoint *point = &arg0->points[i];
-            f32 s = func_15047D60(angle);
-            f32 c = func_15047C00(angle);
+            f32 s = sinf(angle);
+            f32 c = cosf(angle);
 
             point->x = (r * c * nz) + mid.x;
             point->y = (r * s) + mid.y;
@@ -360,7 +360,7 @@ s32 func_151B3F28(HoltenRopeEffect *arg0, Vec3f *arg1, u8 arg2) {
     }
     return result;
 }
-/* Call context: func_15047D60: unique active project prototype */
+/* Call context: sinf: unique active project prototype */
 s32 func_151B3A7C(u8 *);
 
 s32 func_151B3FDC(HoltenRopeEffect *arg0) {
@@ -426,8 +426,8 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
         angle = 0.0f;
         for (i = 0; i < 10; i++, angle += 0.34906587f) {
             HoltenRopePoint *point = &arg0->points[i];
-            f32 sinA = func_15047D60(angle);
-            f32 cosA = func_15047C00(angle);
+            f32 sinA = sinf(angle);
+            f32 cosA = cosf(angle);
             f32 c = r * cosA;
             f32 s = h * sinA;
             f32 t = (c * ux) - (s * uy);
@@ -532,9 +532,9 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
                 for (i = 0, angle = 0.0f, dampAngle = 0.0f; i < 10; i++) {
                     point = &arg0->points[i];
                     prev = *(Vec3f *)point;
-                    s = func_15047D60(angle);
-                    c = func_15047C00(angle);
-                    damp = func_15047D60(dampAngle);
+                    s = sinf(angle);
+                    c = cosf(angle);
+                    damp = sinf(dampAngle);
                     v = r * c;
                     t = h * s;
                     w = (v * ux) - (t * uy);
@@ -607,7 +607,7 @@ typedef struct HoltenRopePair {
     f32 secondaryVector[3];
 } HoltenRopePair;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 arg3) {
     f32 *input;
@@ -630,7 +630,7 @@ s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 ar
     } else {
         input = arg1->secondaryVector;
     }
-    func_15143134(input, arg2,
+    matrix_transform_offset(input, arg2,
                   arg3 ? (s32)&primary->jointMatrices[arg1->primaryOffset]
                        : (s32)&secondary->jointMatrices[arg1->secondaryOffset]);
     return 1;

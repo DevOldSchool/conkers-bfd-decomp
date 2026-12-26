@@ -119,7 +119,7 @@ const Game113D60Segment *D_80088A44[6] = {
 };
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     const Game113D60Source *source;
@@ -129,9 +129,9 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     Game113D60Emission emission;
     TimedEffect *result;
 
-    if ((arg0 != 0) && ((D_800C35EA[0] != 1) || (D_800C35E8[0] != 9))) {
+    if ((arg0 != 0) && ((gCutsceneState[0] != 1) || (gCutsceneIndex[0] != 9))) {
         source = &D_800A1190[arg3];
-        if ((func_150ADA68() < source->chance) && (source->start != -1)) {
+        if ((random_fraction() < source->chance) && (source->start != -1)) {
             if (source->end != -1) {
                 D_80088A2C[source->end](&end, arg0);
             } else {
@@ -160,15 +160,15 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                     emission.amplitudeY = 0.0f;
                     emission.phaseY = 0.0f;
                 }
-                emission.rate = func_150ADA68() * 0.15f + 0.2f;
+                emission.rate = random_fraction() * 0.15f + 0.2f;
                 emission.remaining = 0.0f;
                 emission.position = start;
                 emission.time = 0.0f;
-                emission.scale = (func_150ADA68() * 100.0f + 150.0f) * 0.1f;
+                emission.scale = (random_fraction() * 100.0f + 150.0f) * 0.1f;
                 emission.duration = source->duration;
                 emission.durationRange = source->durationRange;
                 emission.color = source->color;
-                result = timer_callback_object_create_without_draw_callback(func_150ADA68() * 70.0f + 30.0f, -1, 0xF, 1, 0xB, 0x44, 0xFF, 1);
+                result = timer_callback_object_create_without_draw_callback(random_fraction() * 70.0f + 30.0f, -1, 0xF, 1, 0xB, 0x44, 0xFF, 1);
                 if (result != NULL) {
                     memcpy(result + 1, &emission, 0x44);
                 }
@@ -177,7 +177,7 @@ void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     }
 }
 
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 func_15144528(f32, f32, f32);
 void *func_150E5FD0(Vec3f *, Vec3f *, f32, f32, f32, u8, s32, u8, u8, s16, s8);
 
@@ -216,14 +216,14 @@ void func_150E6B84(Game113D60Effect *arg0) {
         phaseStepX = speedX * inverse;
         phaseStepY = speedY * inverse;
         do {
-            sineX = func_15047D60(phaseX);
-            sineY = func_15047D60(phaseY);
+            sineX = sinf(phaseX);
+            sineY = sinf(phaseY);
             func_151436B4(emission->x + sineX * emission->amplitudeX,
                 emission->y + sineY * emission->amplitudeY, 5.0f, &direction);
-            randomX = func_150ADA68();
-            randomY = func_150ADA68();
-            randomColor = func_150ADA20();
-            randomDuration = func_150ADA20();
+            randomX = random_fraction();
+            randomY = random_fraction();
+            randomColor = random_u32();
+            randomDuration = random_u32();
             func_150E5FD0(&emission->position, &direction, emission->scale,
                 (randomX * 300.0f + 100.0f) * factor,
                 (randomY * 700.0f + 300.0f) * factor,
@@ -245,13 +245,13 @@ void func_150E6B84(Game113D60Effect *arg0) {
 void func_150E6E34(Vec3f *arg0) {
     const Game113D60Segment *segment;
 
-    if (func_150ADA68() < 0.56322235f) {
+    if (random_fraction() < 0.56322235f) {
         segment = D_80088A3C;
     } else {
         segment = D_80088A40;
     }
     {
-        f32 r = func_150ADA68();
+        f32 r = random_fraction();
 
         arg0->x = (segment->end.x - segment->start.x) * r + segment->start.x;
         arg0->y = (segment->end.y - segment->start.y) * r + segment->start.y;
@@ -261,11 +261,11 @@ void func_150E6E34(Vec3f *arg0) {
 void func_1514470C(Zone *, f32 *);
 
 void func_150E6ED8(Vec3f *arg0) {
-    func_1514470C(D_800D9A20[func_150ADA20() & 1], &arg0->x);
+    func_1514470C(D_800D9A20[random_u32() & 1], &arg0->x);
 }
 void func_150E6F18(Vec3f *arg0) {
-    const Game113D60Segment *segment = D_80088A44[func_150ADA20() % 6U];
-    f32 t = func_150ADA68();
+    const Game113D60Segment *segment = D_80088A44[random_u32() % 6U];
+    f32 t = random_fraction();
 
     arg0->x = (segment->end.x - segment->start.x) * t + segment->start.x;
     arg0->y = (segment->end.y - segment->start.y) * t + segment->start.y;
@@ -283,8 +283,8 @@ void func_150E6FAC(f32 *arg0, Actor *arg1) {
         f32 cosine;
         f32 sine;
 
-        radius = func_150ADA68() * 100.0f + 80.0f;
-        angle = func_150ADA20() & 0xFF;
+        radius = random_fraction() * 100.0f + 80.0f;
+        angle = random_u32() & 0xFF;
         cosine = effect_cos_byte(angle - 0x40);
         sine = effect_cos_byte(angle);
         node = model->object;
@@ -312,36 +312,36 @@ void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *ar
     f32 temp_fv1;
 
     arg3->x = math_atan2(arg2->x, arg2->z);
-    arg3->amplitudeX = (f32) (func_150ADA68() * 0.09f);
-    arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);
-    arg3->speedX = (f32) (func_150ADA68() * 0.5f);
+    arg3->amplitudeX = (f32) (random_fraction() * 0.09f);
+    arg3->phaseX = (f32) (random_fraction() * 6.2831855f);
+    arg3->speedX = (f32) (random_fraction() * 0.5f);
     temp_fv1 = arg2->x;
     temp_ft4 = arg2->z;
     arg3->y = (math_atan2(sqrtf((temp_fv1 * temp_fv1) + (temp_ft4 * temp_ft4)), arg2->y) - 1.5707964f);
-    arg3->amplitudeY = (f32) (func_150ADA68() * 0.07f);
-    arg3->phaseY = (f32) (func_150ADA68() * 6.2831855f);
-    arg3->speedY = (f32) (func_150ADA68() * 0.5f);
+    arg3->amplitudeY = (f32) (random_fraction() * 0.07f);
+    arg3->phaseY = (f32) (random_fraction() * 6.2831855f);
+    arg3->speedY = (f32) (random_fraction() * 0.5f);
 }
 
 void func_150E71E4(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3) {
     arg3->x = math_atan2(arg2->x, arg2->z);
     arg3->amplitudeX = (f32) 0.47123894f;
-    arg3->phaseX = (f32) (func_150ADA68() * 6.2831855f);
-    arg3->speedX = (f32) (func_150ADA68() * 0.2f);
+    arg3->phaseX = (f32) (random_fraction() * 6.2831855f);
+    arg3->speedX = (f32) (random_fraction() * 0.2f);
     arg3->y = (f32) -0.5654867f;
     arg3->amplitudeY = (f32) 0.31415927f;
-    arg3->phaseY = (f32) (func_150ADA68() * 6.2831855f);
-    arg3->speedY = (f32) (func_150ADA68() * 0.15f);
+    arg3->phaseY = (f32) (random_fraction() * 6.2831855f);
+    arg3->speedY = (f32) (random_fraction() * 0.15f);
 }
 
-void func_10010F30(s32, s32, s32, s32, s32);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_150E75A0(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void func_150E76D0(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150E7290(s32 arg0, s32 arg1, s32 group) {
-    if (func_150ADA68() < 0.0042f) {
+    if (random_fraction() < 0.0042f) {
         s32 pair[2] = { 4, 5 };
         f32 position[2];
         Game205C90EffectParams event;
@@ -351,34 +351,34 @@ void func_150E7290(s32 arg0, s32 arg1, s32 group) {
         u32 random;
         f32 scale;
 
-        if (func_150ADA68() < 0.75000006f) {
-            position[0] = func_150ADA68() * 300.0f + -150.0f;
-            position[1] = func_150ADA68() * 200.0f + -100.0f;
-            scale = func_150ADA68();
-            random = func_150ADA20();
-            choice = func_150ADA20() & 1;
+        if (random_fraction() < 0.75000006f) {
+            position[0] = random_fraction() * 300.0f + -150.0f;
+            position[1] = random_fraction() * 200.0f + -100.0f;
+            scale = random_fraction();
+            random = random_u32();
+            choice = random_u32() & 1;
             if (choice) flags2 = 2;
             else flags2 = 0;
-            if (func_150ADA20() & 1) flags4 = 4;
+            if (random_u32() & 1) flags4 = 4;
             else flags4 = 0;
             func_150E75A0(position, (scale * 150.0f + 200.0f) * 0.1f,
                 (s16)(random % 201U + 0x1F4), (u8)(flags4 | flags2) | 9,
-                (func_150ADA20() % 26U + 0x64), 0xFF, 0x40, 3,
+                (random_u32() % 26U + 0x64), 0xFF, 0x40, 3,
                 (s32)pair, 2, *((u8 *)&arg1 + 3), group);
         } else {
-            scale = func_150ADA68();
-            flags4 = func_150ADA20();
+            scale = random_fraction();
+            flags4 = random_u32();
             func_150E76D0((scale * 100.0f + 150.0f) * 0.1f,
                 (s16)(flags4 % 201U + 0x1F4), 9,
-                (u8)(func_150ADA20() % 26U + 0x64), 0xFF, 0x40, 3,
+                (u8)(random_u32() % 26U + 0x64), 0xFF, 0x40, 3,
                 (s32)pair, 2, *((u8 *)&arg1 + 3), group);
         }
-        func_10010F30(0x360, 0x7FFF, 0, 0, 0);
+        sound_play_with_pan(0x360, 0x7FFF, 0, 0, 0);
         func_15164F0C(1, *((u8 *)&arg0 + 3), 0, *((u8 *)&arg1 + 3), group);
         event.flags = 1;
-        event.timer = func_150ADA20() % 26U + 0x19;
+        event.timer = random_u32() % 26U + 0x19;
         event.viewMask = 1;
-        event.strength = func_150ADA20() % 6U + 3;
+        event.strength = random_u32() % 6U + 3;
         event.updateCallback = -1;
         func_151D8868(&event, 0, 0xFF, 0);
     }
@@ -471,7 +471,7 @@ void func_150E75A0(void *arg0, f32 arg1, s16 lifetime, u8 arg3, u8 envAlpha,
     rectangle.combineMode = 0x3C;
     rectangle.renderFlags2 = 0x80;
     rectangle.renderFlags3 = 0x20;
-    func_1515548C(&rectangle, 0, arg8, arg9, 0, arg10, group);
+    screen_effect_create(&rectangle, 0, arg8, arg9, 0, arg10, group);
 }
 
 void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
@@ -480,7 +480,7 @@ void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
     ScreenEffectParams rectangle;
     u8 selector;
 
-    random = func_150ADA20();
+    random = random_u32();
     selector = random & 3;
     rectangle.halfHeight = arg0;
     rectangle.halfWidth = arg0;
@@ -512,8 +512,8 @@ void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
     case 1: {
         s32 horizontal[3] = { 0x48, 0x49, 0x4A };
 
-        rectangle.texture = horizontal[func_150ADA20() % 3U];
-        rectangle.y = func_150ADA68() * 160.0f + -80.0f;
+        rectangle.texture = horizontal[random_u32() % 3U];
+        rectangle.y = random_fraction() * 160.0f + -80.0f;
         switch (selector) {
         case 0:
             rectangle.flags |= 2;
@@ -528,8 +528,8 @@ void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
     case 3: {
         s32 vertical[3] = { 0x45, 0x46, 0x47 };
 
-        rectangle.texture = vertical[func_150ADA20() % 3U];
-        rectangle.x = func_150ADA68() * 260.0f + -130.0f;
+        rectangle.texture = vertical[random_u32() % 3U];
+        rectangle.x = random_fraction() * 260.0f + -130.0f;
         switch (selector) {
         case 2:
             rectangle.flags |= 4;
@@ -541,7 +541,7 @@ void func_150E76D0(f32 arg0, s16 lifetime, u8 arg2, u8 envAlpha, u8 arg4,
         }
     } break;
     }
-    func_1515548C(&rectangle, 0, arg7, arg8, 0, arg9, group);
+    screen_effect_create(&rectangle, 0, arg7, arg8, 0, arg9, group);
 }
 
 typedef struct Game114B80CurveHeader {
@@ -549,7 +549,7 @@ typedef struct Game114B80CurveHeader {
     s16 count, index;
 } Game114B80CurveHeader;
 
-void func_1512D748(Camera *, s32, s32);
+void camera_shake(Camera *, s32, s32);
 f32 func_15142A80(f32);
 f32 func_15142AC0(f32);
 f32 func_15142B04(f32);
@@ -576,9 +576,9 @@ void *func_150E7994(s16 arg0, f32 rate, u8 arg2, s32 group) {
     if (arg0 < 2) {
         return NULL;
     }
-    func_1512D748(&gCameras[D_800BE9E8], 0, 1);
+    camera_shake(&gCameras[D_800BE9E8], 0, 1);
     cue.flags = 1;
-    cue.timer = func_150ADA20() % 11U + 0x1E;
+    cue.timer = random_u32() % 11U + 0x1E;
     cue.strength = 8;
     cue.updateCallback = -1;
     cue.viewMask = 1;
@@ -591,13 +591,13 @@ void *func_150E7994(s16 arg0, f32 rate, u8 arg2, s32 group) {
     if (result != NULL) {
         memcpy(result + 1, &header, 0xC);
         points[0][0] = -146.0f;
-        points[0][1] = func_150ADA68() * 160.0f - 80.0f;
+        points[0][1] = random_fraction() * 160.0f - 80.0f;
         points[1][0] = -50.0f;
-        points[1][1] = func_150ADA68() * 160.0f - 80.0f;
+        points[1][1] = random_fraction() * 160.0f - 80.0f;
         points[2][0] = 50.0f;
-        points[2][1] = func_150ADA68() * 160.0f - 80.0f;
+        points[2][1] = random_fraction() * 160.0f - 80.0f;
         points[3][0] = 146.0f;
-        points[3][1] = func_150ADA68() * 160.0f - 80.0f;
+        points[3][1] = random_fraction() * 160.0f - 80.0f;
         t = -1.0f;
         dst = ((Game113D60CurvePayload *)(result + 1))->points[0];
         for (i = 0; i < arg0; i++) {
@@ -647,15 +647,15 @@ void func_150E7C9C(Game114B80PointEffect *arg0) {
     while ((queue->pending > 1.0f) && (queue->index != queue->count)) {
         point[0] = queue->points[queue->index * 2];
         point[1] = queue->points[queue->index * 2 + 1];
-        fraction = func_150ADA68();
-        flip2 = (func_150ADA20() & 1) ? 4 : 0;
-        flip1 = (func_150ADA20() & 1) ? 2 : 0;
+        fraction = random_fraction();
+        flip2 = (random_u32() & 1) ? 4 : 0;
+        flip1 = (random_u32() & 1) ? 2 : 0;
         flags = flip1 | flip2;
         func_150E75A0(point, fraction * 12.0f + 30.0f, 0x12C,
                       flags,
-                      (u8)(u32)(func_150ADA68() * 25.0f + 100.0f),
+                      (u8)(u32)(random_fraction() * 25.0f + 100.0f),
                       0xFF, 1, 0xFF, 0, 0, arg0->mode, arg0->group);
-        func_10010F30(0x360, 0x7FFF, (u32)(point[0] * 0.43150684f + 64.0f) & 0xFF, 0, 0);
+        sound_play_with_pan(0x360, 0x7FFF, (u32)(point[0] * 0.43150684f + 64.0f) & 0xFF, 0, 0);
         queue->pending -= 1.0f;
         queue->index++;
     }
@@ -697,8 +697,8 @@ void *func_150E7FEC(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u
         alphaMode = 0;
         alpha = 0;
     }
-    result = func_1513C650(&local, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, func_150ADA20() & 0xFF,
-                           (func_150ADA20() & 1) + ((func_150ADA20() & 1) * 2), alphaMode, alpha, 0, arg10, group);
+    result = func_1513C650(&local, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, random_u32() & 0xFF,
+                           (random_u32() & 1) + ((random_u32() & 1) * 2), alphaMode, alpha, 0, arg10, group);
     return result;
 }
 
@@ -752,7 +752,7 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
         effect.field48 = 0.73f;
         func_1514FCE8(&effect.field00, arg1, group);
         event.flags = 1;
-        event.timer = ((u32)func_150ADA20() % 11U) + 0x1E;
+        event.timer = ((u32)random_u32() % 11U) + 0x1E;
         event.strength = 8;
         event.updateCallback = -1;
         event.viewMask = 1;
@@ -794,7 +794,7 @@ void func_150E8470(TimedEffect *arg0) {
     GameE8470State *state;
 
     state = (GameE8470State *)(arg0 + 1);
-    state->pending += (0.099999994f + func_150ADA68() * 0.0879f) * gFrameTimeStep;
+    state->pending += (0.099999994f + random_fraction() * 0.0879f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         f32 speedScale;
         packet.texture = 0x6C;
@@ -833,20 +833,20 @@ void func_150E8470(TimedEffect *arg0) {
         packet.velocity.y = 0.0f;
         packet.velocity.z = 0.0f;
         do {
-            extension.field2 = (u32)func_150ADA20() % 5U + 4;
-            extension.field3 = (u32)func_150ADA20() % 5U + 4;
-            extension.field4 = func_150ADA68() * 13.0f;
-            extension.field8 = func_150ADA68() * 13.0f;
-            packet.gravity = (func_150ADA68() * 40.0f + 68.0f) * speedScale;
+            extension.field2 = (u32)random_u32() % 5U + 4;
+            extension.field3 = (u32)random_u32() % 5U + 4;
+            extension.field4 = random_fraction() * 13.0f;
+            extension.field8 = random_fraction() * 13.0f;
+            packet.gravity = (random_fraction() * 40.0f + 68.0f) * speedScale;
             packet.flags &= ~0xC0;
-            firstFlip = (func_150ADA20() & 1) ? 0x80 : 0;
-            if (func_150ADA20() & 1) secondFlip = 0x40;
+            firstFlip = (random_u32() & 1) ? 0x80 : 0;
+            if (random_u32() & 1) secondFlip = 0x40;
             else secondFlip = 0;
             packet.flags = (u32)packet.flags | (u32)(secondFlip | firstFlip);
-            packet.alpha = (u32)func_150ADA20() % 156U + 0x64;
-            packet.timer = (u32)func_150ADA20() % 34U + 0x8D;
-            packet.halfWidth = packet.halfHeight = func_150ADA68() * 71.0f + 80.0f;
-            result = func_15130280(&packet, 1, NULL, 0xC, arg0->unk_0C, arg0->link.group);
+            packet.alpha = (u32)random_u32() % 156U + 0x64;
+            packet.timer = (u32)random_u32() % 34U + 0x8D;
+            packet.halfWidth = packet.halfHeight = random_fraction() * 71.0f + 80.0f;
+            result = sprite_effect_create_with_ground(&packet, 1, NULL, 0xC, arg0->unk_0C, arg0->link.group);
             if (result != NULL) memcpy(result + 1, &extension, 0xC);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);
@@ -881,7 +881,7 @@ void func_150E8930();
 void func_150E88C0(Game115D70State *arg0) {
     arg0->timer_28 -= gFrameTimeStep;
     if (arg0->timer_28 < 0.0f) {
-        arg0->timer_28 = (func_150ADA68() * 337.0f) + 201.0f;
+        arg0->timer_28 = (random_fraction() * 337.0f) + 201.0f;
         func_150E8930(arg0);
     }
 }
@@ -902,9 +902,9 @@ void func_150E8930(void) {
     effect_send_event(&sp30, 2, 0, 0x1B);
     func_15164F0C(0, D_800BE9EB, 0, 0xFF, 1);
     sp28.flags = 1;
-    sp28.timer = (func_150ADA20() % 21U) + 0x14;
+    sp28.timer = (random_u32() % 21U) + 0x14;
     sp28.viewMask = 1;
-    sp28.strength = (func_150ADA20() % 6U) + 3;
+    sp28.strength = (random_u32() % 6U) + 3;
     sp28.updateCallback = -1;
     func_151D8868(&sp28, 0, 0xFF, 1);
     active = D_800DCDC4;
@@ -915,10 +915,10 @@ void func_150E8930(void) {
     if (active != NULL) {
         func_150E90DC();
     }
-    func_10010F30(0x4C8, 0x7FFF, 0x40,
-                   (s16)(0x200 - (func_150ADA20() & 0x400)), 0);
-    func_10010F30(0x4CD, 0x5DC0, 0x40,
-                   (s16)(0x200 - (func_150ADA20() & 0x400)), 0);
+    sound_play_with_pan(0x4C8, 0x7FFF, 0x40,
+                   (s16)(0x200 - (random_u32() & 0x400)), 0);
+    sound_play_with_pan(0x4CD, 0x5DC0, 0x40,
+                   (s16)(0x200 - (random_u32() & 0x400)), 0);
 }
 
 typedef struct Game115F30Packet {
@@ -934,7 +934,7 @@ void func_150E8A80(void) {
     packet.field_0 = 1.2e-07f;
     packet.field_4 = 3.2e-07f;
     packet.field_8 = 0.0f;
-    temp_v0 = timer_callback_object_create((s16) ((func_150ADA20() % 41U) + 0x1E), -1, 0x33, -1, 1, 0, 0xC, 0xFF, 1);
+    temp_v0 = timer_callback_object_create((s16) ((random_u32() % 41U) + 0x1E), -1, 0x33, -1, 1, 0, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 0x28, &packet, 0xC);
     }
@@ -956,9 +956,9 @@ void func_150E8B1C(TimedEffect *arg0) {
 
     reference = (f32 *)camera_get_position(D_800BE9E8);
     state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + func_150ADA68() * state[1]) * gFrameTimeStep * D_800DCD90;
+    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * D_800DCD90;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
-        selection = func_150ADA68() * D_800DCD90;
+        selection = random_fraction() * D_800DCD90;
         node = D_800DCDC4;
         weight = node->area;
         while (weight < selection) {
@@ -975,7 +975,7 @@ void func_150E8B1C(TimedEffect *arg0) {
             packet[3] = 0.31712f;
             packet[4] = 1.04651f;
             packet[5] = 0.0f;
-            result = (s32)timer_callback_object_create((s16)((func_150ADA20() % 13U) + 5),
+            result = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
                                   -1, 0x34, -1, 1, 0, 0x18,
                                   arg0->unk_0C, arg0->link.group);
             if (result == 0) {
@@ -985,13 +985,13 @@ void func_150E8B1C(TimedEffect *arg0) {
         }
     }
 }
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_150E8D5C(TimedEffect *arg0) {
     f32 *state;
 
     state = (f32 *)(arg0 + 1);
-    state[5] += (state[3] + func_150ADA68() * state[4]) * gFrameTimeStep;
+    state[5] += (state[3] + random_fraction() * state[4]) * gFrameTimeStep;
     if (state[5] > 1.0f) {
         SpriteEffectParams descriptor;
         u8 *result;
@@ -1023,27 +1023,27 @@ void func_150E8D5C(TimedEffect *arg0) {
         descriptor.velocity.z = 0.0f;
         do {
             spin = 0.9701f;
-            descriptor.unk_22 = descriptor.timer = (func_150ADA20() & 0xF) + 0x28;
-            descriptor.alpha = func_150ADA20() % 119U + 100;
-            descriptor.halfWidth = descriptor.halfHeight = func_150ADA68() * 59.0f + 80.0f;
-            descriptor.unk_24 = (func_150ADA68() * 3727.0f + 99979.0f) * 0.00001f;
+            descriptor.unk_22 = descriptor.timer = (random_u32() & 0xF) + 0x28;
+            descriptor.alpha = random_u32() % 119U + 100;
+            descriptor.halfWidth = descriptor.halfHeight = random_fraction() * 59.0f + 80.0f;
+            descriptor.unk_24 = (random_fraction() * 3727.0f + 99979.0f) * 0.00001f;
             descriptor.flags &= ~0xC0;
-            flip = (func_150ADA20() & 1) ? 0x80 : 0;
-            descriptor.flags |= ((func_150ADA20() & 1) ? 0x40 : 0) | flip;
+            flip = (random_u32() & 1) ? 0x80 : 0;
+            descriptor.flags |= ((random_u32() & 1) ? 0x40 : 0) | flip;
             descriptor.red2 = 0x44;
             descriptor.green2 = 0x3C;
             descriptor.blue2 = 0x27;
             descriptor.red = 0xF;
             descriptor.green = 0x11;
             descriptor.blue = 5;
-            yaw = func_150ADA68();
-            pitch = func_150ADA68();
-            func_151436B4(yaw * 6.2831855f, pitch * 6.2831855f, func_150ADA68() * 20.0f, &descriptor.position.x);
+            yaw = random_fraction();
+            pitch = random_fraction();
+            func_151436B4(yaw * 6.2831855f, pitch * 6.2831855f, random_fraction() * 20.0f, &descriptor.position.x);
             descriptor.position.x += state[0];
             descriptor.position.y += state[1];
             descriptor.position.z += state[2];
-            descriptor.velocity.y = (func_150ADA68() * 471.0f + -1242.0f) * 0.01f;
-            result = func_15130374(&descriptor, 0, 4, arg0->unk_0C, arg0->link.group);
+            descriptor.velocity.y = (random_fraction() * 471.0f + -1242.0f) * 0.01f;
+            result = sprite_effect_create(&descriptor, 0, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 0xA8, &spin, 4);
             }
@@ -1058,7 +1058,7 @@ void func_150E90DC(void) {
     packet.field_0 = 2e-07f;
     packet.field_4 = 1.5e-07f;
     packet.field_8 = 0.0f;
-    temp_v0 = timer_callback_object_create((s16) ((func_150ADA20() % 26U) + 5), -1, 0x36, -1, 1, 0, 0xC, 0xFF, 1);
+    temp_v0 = timer_callback_object_create((s16) ((random_u32() % 26U) + 5), -1, 0x36, -1, 1, 0, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 0x28, &packet, 0xC);
     }
@@ -1083,9 +1083,9 @@ void func_150E9178(TimedEffect *arg0) {
 
     reference = (f32 *)camera_get_position(D_800BE9E8);
     state = (f32 *)(arg0 + 1);
-    state[2] += (state[0] + func_150ADA68() * state[1]) * gFrameTimeStep * D_800DCD90;
+    state[2] += (state[0] + random_fraction() * state[1]) * gFrameTimeStep * D_800DCD90;
     for (; state[2] > 1.0f; state[2] -= 1.0f) {
-        selection = func_150ADA68() * D_800DCD90;
+        selection = random_fraction() * D_800DCD90;
         node = D_800DCDC4;
         weight = node->area;
         while (weight < selection) {
@@ -1106,7 +1106,7 @@ void func_150E9178(TimedEffect *arg0) {
             packet.bytes[0x34] = 0;
             packet.bytes[0x35] = 0;
             packet.integers[14] = 0;
-            result = (s32)timer_callback_object_create((s16)((func_150ADA20() % 13U) + 5),
+            result = (s32)timer_callback_object_create((s16)((random_u32() % 13U) + 5),
                                   -1, 0x37, -1, 1, 0, 0x3C,
                                   arg0->unk_0C, arg0->link.group);
             if (result == 0) {
@@ -1132,7 +1132,7 @@ void func_150E93DC(Game115F30Emitter *arg0) {
     f32 *state;
 
     state = arg0->unk_28;
-    state[5] += (state[3] + func_150ADA68() * state[4]) * gFrameTimeStep;
+    state[5] += (state[3] + random_fraction() * state[4]) * gFrameTimeStep;
     if (state[5] > 1.0f) {
         ModelEffectParams particle;
         u8 *result;
@@ -1168,21 +1168,21 @@ void func_150E93DC(Game115F30Emitter *arg0) {
         particle.fadeRate = 0xFF;
         do {
             // RULE-EXCEPTION: % 1U, the reference keeps the zero index in a register (0x150E9534 or $s1,$zero,$zero; 0x150E9554 sll $t4,$s1,2); index = 0 after the call scores 3148
-            index = func_150ADA20() % 1U;
+            index = random_u32() % 1U;
             particle.modelIndex = D_800A12F0[index];
-            particle.unk_08 = particle.unk_0C = D_800A12F4[index] * ((func_150ADA68() * 351.0f) + 400.0f) * 0.001f;
-            particle.rotation.x = func_150ADA68() * 360.0f;
-            particle.rotation.y = func_150ADA68() * 360.0f;
-            particle.rotation.z = func_150ADA68() * 360.0f;
-            particle.gravity = ((func_150ADA68() * 423.0f) + -1401.0f) * 0.001f;
-            func_150ADA20();
+            particle.unk_08 = particle.unk_0C = D_800A12F4[index] * ((random_fraction() * 351.0f) + 400.0f) * 0.001f;
+            particle.rotation.x = random_fraction() * 360.0f;
+            particle.rotation.y = random_fraction() * 360.0f;
+            particle.rotation.z = random_fraction() * 360.0f;
+            particle.gravity = ((random_fraction() * 423.0f) + -1401.0f) * 0.001f;
+            random_u32();
             particle.timer = 100;
-            particle.rotationSpeed.x = ((func_150ADA68() * 27374.0f) + -13687.0f) * 0.001f;
-            particle.rotationSpeed.z = ((func_150ADA68() * 27374.0f) + -13687.0f) * 0.001f;
-            random0 = func_150ADA68();
-            random1 = func_150ADA68();
+            particle.rotationSpeed.x = ((random_fraction() * 27374.0f) + -13687.0f) * 0.001f;
+            particle.rotationSpeed.z = ((random_fraction() * 27374.0f) + -13687.0f) * 0.001f;
+            random0 = random_fraction();
+            random1 = random_fraction();
             func_151436B4(random0 * 6.2831855f, random1 * 6.2831855f,
-                          func_150ADA68() * 50.0f, &particle.position.x);
+                          random_fraction() * 50.0f, &particle.position.x);
             particle.position.x += state[0];
             particle.position.y += state[1];
             particle.position.z += state[2];
@@ -1222,7 +1222,7 @@ s32 func_150E971C(Game115F30Owner *arg0) {
     timing = &arg0->field170;
     if (arg0->field3C < *timing) {
         if ((((s32 *)timing)[1] & 0x1F) == 0xA) {
-            scale = func_150ADA68() * 20.0f + 20.0f;
+            scale = random_fraction() * 20.0f + 20.0f;
             effect.texture = 0xB;
             effect.flags = 0x9701;
             effect.timer = 100;
@@ -1240,7 +1240,7 @@ s32 func_150E971C(Game115F30Owner *arg0) {
             effect.unk_17 = 7;
             effect.fadeTime = 0x14;
             effect.fadeRate = 0xC;
-            random = func_150ADA20();
+            random = random_u32();
             func_1513C73C(&effect, 0, 0, (s32)(timing + 2),
                           arg0->field38, *timing + 5.0f, arg0->field40,
                           scale, scale, random & 0xFF, 0, 0,

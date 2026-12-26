@@ -27,23 +27,23 @@ void func_150D26F0(TimedEffect *arg0) {
     if (((GameFFBA0Timer *)(arg0 + 1))->flags & 1) {
         if ((state->countdown -= gFrameTicks) < 0) {
             func_150D278C(state->arg, state->data, arg0->unk_0C, arg0->link.group);
-            state->countdown = state->baseDelay + (func_150ADA20() % (u32)(state->delayRange + 1));
+            state->countdown = state->baseDelay + (random_u32() % (u32)(state->delayRange + 1));
         }
     }
 }
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
     u8 packet[0x60];
     u8 *object;
 
     *(s32 *)(packet + 0) = arg0;
-    *(f32 *)(packet + 4) = (2.0f * func_150ADA68()) * 3.1415927f;
-    *(f32 *)(packet + 8) = (func_150ADA68() * 0.4f) + 0.3f;
+    *(f32 *)(packet + 4) = (2.0f * random_fraction()) * 3.1415927f;
+    *(f32 *)(packet + 8) = (random_fraction() * 0.4f) + 0.3f;
     *(f32 *)(packet + 0xC) = 1.0f / *(f32 *)(packet + 8);
-    *(f32 *)(packet + 0x10) = (func_150ADA68() * 0.13000001f) + 0.3f;
-    if (func_150ADA20() & 1) {
+    *(f32 *)(packet + 0x10) = (random_fraction() * 0.13000001f) + 0.3f;
+    if (random_u32() & 1) {
         *(f32 *)(packet + 0x10) = -*(f32 *)(packet + 0x10);
     }
     *(f32 *)(packet + 0x14) = 0.0f;
@@ -52,20 +52,20 @@ void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
     {
         const u8 choices[9] = { 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0xFF, 0x00 };
 
-        object = (u8 *)choices + (((func_150ADA20() % 3U) & 0xFF) * 3);
+        object = (u8 *)choices + (((random_u32() % 3U) & 0xFF) * 3);
         packet[0x5C] = object[0];
         packet[0x5D] = object[1];
         packet[0x5E] = object[2];
     }
-    object = timer_callback_object_create((s16)((func_150ADA20() % 101U) + 0x64), -1,
+    object = timer_callback_object_create((s16)((random_u32() % 101U) + 0x64), -1,
                            0x32, -1, 1, 0, 0x60, arg2, group);
     if (object != 0) {
         memcpy(object + 0x28, packet, 0x60);
     }
 }
 void func_1514373C(f32, f32, f32 *, f32 *);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 typedef struct GameFFBA0Emitter {
     s16 *record;
@@ -139,18 +139,18 @@ void func_150D2924(TimedEffect *arg0) {
 
                 func_1514373C(emitter->angle, record[3], &point[0], &point[2]);
                 point[1] = record[4];
-                func_150A7960(emitter->matrix, point[0], point[1], point[2],
+                matrix_transform_point(emitter->matrix, point[0], point[1], point[2],
                               &spawn.unk_28.x, &spawn.unk_28.y, &spawn.unk_28.z);
-                spawn.width = func_150ADA68() * 25.0f + 50.0f;
-                spark.field0 = spark.field8 = func_150ADA68() * 1024.0f + -2560.0f + 2048.0f;
-                spark.fieldC = func_150ADA68() * 1024.0f + 1536.0f + 2048.0f;
+                spawn.width = random_fraction() * 25.0f + 50.0f;
+                spark.field0 = spark.field8 = random_fraction() * 1024.0f + -2560.0f + 2048.0f;
+                spark.fieldC = random_fraction() * 1024.0f + 1536.0f + 2048.0f;
                 spark.field4 = spark.fieldC;
-                spark.field10 = func_150ADA68() * 768.0f + 768.0f;
-                spark.field14 = func_150ADA68() * 768.0f + 768.0f;
-                spark.field20 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
-                spark.field24 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
+                spark.field10 = random_fraction() * 768.0f + 768.0f;
+                spark.field14 = random_fraction() * 768.0f + 768.0f;
+                spark.field20 = (random_fraction() * 80.0f + 50.0f) * 0.001f;
+                spark.field24 = (random_fraction() * 80.0f + 50.0f) * 0.001f;
                 spawn.alpha = spark.field2C * spark.field28;
-                result = func_1513D2F0(&spawn, &D_800A4AA0, 0, 0x26, 0, 0x1F, 0, 0, 0, 0x30,
+                result = beam_effect_create_with_colors(&spawn, &gBeamDefaultColors, 0, 0x26, 0, 0x1F, 0, 0, 0, 0x30,
                                        arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
                     memcpy(result + 1, &spark, 0x30);
@@ -174,9 +174,9 @@ typedef struct GameFFBA0BeamVertex {
     u8 color[4];
 } GameFFBA0BeamVertex;
 
-void func_150AD8B0(f32 *, f32 *, f32 *);
+void vector_cross(f32 *, f32 *, f32 *);
 Vec3f *camera_get_position(s32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct GameFFBA0Beam {
     u8 pad0[0x2C];
@@ -203,7 +203,7 @@ void *func_150D2D6C(GameFFBA0Beam *arg0, s16 arg1) {
     f32 *texture;
     u8 fresh;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -227,7 +227,7 @@ void *func_150D2D6C(GameFFBA0Beam *arg0, s16 arg1) {
     view.x = middle.x - camera->x;
     view.y = middle.y - camera->y;
     view.z = middle.z - camera->z;
-    func_150AD8B0(&delta.x, &view.x, &side.x);
+    vector_cross(&delta.x, &view.x, &side.x);
     lengthSquared = side.x * side.x + side.y * side.y + side.z * side.z;
     if (lengthSquared != 0.0f) {
         f32 scale = arg0->width / sqrtf(lengthSquared);
@@ -265,8 +265,8 @@ void *func_150D2D6C(GameFFBA0Beam *arg0, s16 arg1) {
     vertices->flag = 0;
     return result;
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_150D317C(BeamEffect *arg0) {
@@ -277,8 +277,8 @@ s32 func_150D317C(BeamEffect *arg0) {
     temp_s0 = (GameFFBA0Spark *)(arg0 + 1);
     temp_s0->field18 = math_wrap_two_pi(((GameFFBA0Spark *)(arg0 + 1))->field18);
     temp_s0->field1C = math_wrap_two_pi(temp_s0->field1C);
-    temp_s0->field0 = temp_s0->field8 + temp_s0->field10 * func_15047D60(temp_s0->field18);
-    temp_s0->field4 = temp_s0->fieldC + temp_s0->field14 * func_15047D60(temp_s0->field1C);
+    temp_s0->field0 = temp_s0->field8 + temp_s0->field10 * sinf(temp_s0->field18);
+    temp_s0->field4 = temp_s0->fieldC + temp_s0->field14 * sinf(temp_s0->field1C);
     temp_s0->field28 = (f32) (temp_s0->field28 - gFrameTimeStep);
     arg0->alpha = (s8) (u32) (temp_s0->field2C * temp_s0->field28);
     if (temp_s0->field28 > 0.0f) {

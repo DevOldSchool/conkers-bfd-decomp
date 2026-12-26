@@ -9,10 +9,10 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
-void func_15143134(const f32 *, f32 *, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game1C02A0Payload {
     EffectOwner owner;
@@ -31,7 +31,7 @@ void func_15192DF0(TimedEffect *arg0) {
     s16 base;
 
     data = (Game1C02A0Payload *)(arg0 + 1);
-    data->pending += (792.0f + func_150ADA68() * 1202.0f) * 0.001f * gFrameTimeStep;
+    data->pending += (792.0f + random_fraction() * 1202.0f) * 0.001f * gFrameTimeStep;
     if (data->pending > 1.0f) {
         owner = *(Actor **)data;
         if (owner->jointMatrices == 0) {
@@ -65,31 +65,31 @@ void func_15192DF0(TimedEffect *arg0) {
             packet.unk_24 = 1.02f;
             factor = 0.9709f;
             do {
-                angle = (func_150ADA20() % 51U) - 0x82;
-                offset[0] = func_150ADA68() * 20.0f + 30.0f;
-                offset[1] = func_150ADA68() * 60.0f + -20.0f;
+                angle = (random_u32() % 51U) - 0x82;
+                offset[0] = random_fraction() * 20.0f + 30.0f;
+                offset[1] = random_fraction() * 60.0f + -20.0f;
                 offset[2] = 0.0f;
-                if (func_150ADA20() & 1) {
+                if (random_u32() & 1) {
                     offset[0] = -offset[0];
                     angle = angle + base;
                 } else {
                     angle = base - angle;
                 }
-                packet.timer = (func_150ADA20() % 11U) + 0x1E;
-                packet.alpha = (func_150ADA20() % 101U) + 0x64;
-                packet.halfWidth = packet.halfHeight = func_150ADA68() * 150.0f + 100.0f;
-                func_15143134(offset, &packet.position.x, (s32)&data->owner.actor->jointMatrices[1]);
-                random = func_150ADA20();
+                packet.timer = (random_u32() % 11U) + 0x1E;
+                packet.alpha = (random_u32() % 101U) + 0x64;
+                packet.halfWidth = packet.halfHeight = random_fraction() * 150.0f + 100.0f;
+                matrix_transform_offset(offset, &packet.position.x, (s32)&data->owner.actor->jointMatrices[1]);
+                random = random_u32();
                 math_spherical_to_vector(angle, (s16)((random % 28U) - 0x19),
-                              func_150ADA68() * 3998.0f * 0.001f, &packet.velocity.x);
+                              random_fraction() * 3998.0f * 0.001f, &packet.velocity.x);
                 packet.flags &= ~0xC0;
-                if (func_150ADA20() & 1) {
+                if (random_u32() & 1) {
                     packet.flags |= 0x40;
                 }
-                if (func_150ADA20() & 1) {
+                if (random_u32() & 1) {
                     packet.flags |= 0x80;
                 }
-                spawned = func_15130374(&packet, 1, 4, arg0->unk_0C, arg0->link.group);
+                spawned = sprite_effect_create(&packet, 1, 4, arg0->unk_0C, arg0->link.group);
                 if (spawned != NULL) {
                     memcpy(spawned + 1, &factor, 4);
                 }

@@ -27,9 +27,9 @@ void func_15000AC0(void) {
 }
 
 s32 memory_alloc(s32, s32, s32, s32);
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 void func_15111858(void);
-s32 func_1502B7F0(void **, s32, ...);
+s32 asset_load_path(void **, s32, ...);
 
 void func_15000AD0(s32 level) {
     s32 mode;
@@ -44,13 +44,13 @@ void func_15000AD0(s32 level) {
     u32 *table;
     s32 count;
 
-    D_800DBEA8[0] = D_800B0DF0->color[0];
-    D_800DBEA8[1] = D_800B0DF0->color[1];
-    D_800DBEA8[2] = D_800B0DF0->color[2];
-    if (D_800BE616 != 0 && D_800B0DF0->mode == 4) {
-        D_800B0DF0->mode = 2;
+    D_800DBEA8[0] = gSceneHeader->color[0];
+    D_800DBEA8[1] = gSceneHeader->color[1];
+    D_800DBEA8[2] = gSceneHeader->color[2];
+    if (gMultiplayer != 0 && gSceneHeader->mode == 4) {
+        gSceneHeader->mode = 2;
     }
-    mode = D_800B0DF0->mode;
+    mode = gSceneHeader->mode;
     if (mode == 4) {
         if (gViewLastIndex != 1) {
             count = 0x130;
@@ -58,13 +58,13 @@ void func_15000AD0(s32 level) {
             count = 0x1C0;
         }
         for (i = 0; i <= gViewLastIndex; i++) {
-            D_800DBE88[i][0] = (Vtx *) memory_alloc(count * (2 * sizeof(Vtx)), 1, 2, 0);
-            D_800DBE88[i][1] = D_800DBE88[i][0] + count;
+            gSkyVertices[i][0] = (Vtx *) memory_alloc(count * (2 * sizeof(Vtx)), 1, 2, 0);
+            gSkyVertices[i][1] = gSkyVertices[i][0] + count;
         }
-        func_1502B7F0(&D_800DBE80, 2, 0xD, D_800B0DF0->selection);
+        asset_load_path(&D_800DBE80, 2, 0xD, gSceneHeader->selection);
         if (D_80038080 != 0) {
             for (i = 0; i < 0x168; i++) {
-                func_1510D0EC(*D_800891BC[D_800B0DF0->selection] + i, NULL, 0x3F, 0);
+                flat_asset_load(*D_800891BC[gSceneHeader->selection] + i, NULL, 0x3F, 0);
             }
         }
         D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 2, 0);
@@ -249,29 +249,29 @@ void func_15000AD0(s32 level) {
         }
         D_800DBEB0 = (u8 *) memory_alloc((gViewLastIndex + 1) * 0x80, 1, 1, 0);
         for (i = 0; i <= gViewLastIndex; i++) {
-            D_800DBE88[i][0] = (Vtx *) memory_alloc(8 * sizeof(Vtx), 1, 1, 0);
-            D_800DBE88[i][1] = D_800DBE88[i][0] + 4;
+            gSkyVertices[i][0] = (Vtx *) memory_alloc(8 * sizeof(Vtx), 1, 1, 0);
+            gSkyVertices[i][1] = gSkyVertices[i][0] + 4;
             for (k = 0; k < 2; k++) {
-                D_800DBE88[i][k][0].v.ob[0] = -0x6D6;
-                D_800DBE88[i][k][0].v.ob[1] = 0x6D6;
-                D_800DBE88[i][k][0].v.ob[2] = -1000;
-                D_800DBE88[i][k][0].v.flag = 0;
-                D_800DBE88[i][k][0].v.tc[0] = 0x2000;
-                D_800DBE88[i][k][1].v.ob[0] = 0x6D6;
-                D_800DBE88[i][k][1].v.ob[1] = 0x6D6;
-                D_800DBE88[i][k][1].v.ob[2] = -1000;
-                D_800DBE88[i][k][1].v.flag = 0;
-                D_800DBE88[i][k][1].v.tc[0] = 0x2000;
-                D_800DBE88[i][k][2].v.ob[0] = 0x6D6;
-                D_800DBE88[i][k][2].v.ob[1] = -0x6D6;
-                D_800DBE88[i][k][2].v.ob[2] = -1000;
-                D_800DBE88[i][k][2].v.flag = 0;
-                D_800DBE88[i][k][2].v.tc[0] = 0x2000;
-                D_800DBE88[i][k][3].v.ob[0] = -0x6D6;
-                D_800DBE88[i][k][3].v.ob[1] = -0x6D6;
-                D_800DBE88[i][k][3].v.ob[2] = -1000;
-                D_800DBE88[i][k][3].v.flag = 0;
-                D_800DBE88[i][k][3].v.tc[0] = 0x2000;
+                gSkyVertices[i][k][0].v.ob[0] = -0x6D6;
+                gSkyVertices[i][k][0].v.ob[1] = 0x6D6;
+                gSkyVertices[i][k][0].v.ob[2] = -1000;
+                gSkyVertices[i][k][0].v.flag = 0;
+                gSkyVertices[i][k][0].v.tc[0] = 0x2000;
+                gSkyVertices[i][k][1].v.ob[0] = 0x6D6;
+                gSkyVertices[i][k][1].v.ob[1] = 0x6D6;
+                gSkyVertices[i][k][1].v.ob[2] = -1000;
+                gSkyVertices[i][k][1].v.flag = 0;
+                gSkyVertices[i][k][1].v.tc[0] = 0x2000;
+                gSkyVertices[i][k][2].v.ob[0] = 0x6D6;
+                gSkyVertices[i][k][2].v.ob[1] = -0x6D6;
+                gSkyVertices[i][k][2].v.ob[2] = -1000;
+                gSkyVertices[i][k][2].v.flag = 0;
+                gSkyVertices[i][k][2].v.tc[0] = 0x2000;
+                gSkyVertices[i][k][3].v.ob[0] = -0x6D6;
+                gSkyVertices[i][k][3].v.ob[1] = -0x6D6;
+                gSkyVertices[i][k][3].v.ob[2] = -1000;
+                gSkyVertices[i][k][3].v.flag = 0;
+                gSkyVertices[i][k][3].v.tc[0] = 0x2000;
             }
         }
     } else if (mode == 1) {
@@ -466,7 +466,7 @@ void func_15001B8C(u16 arg0) {
     *(D_800B0DE0 + 1) = low;
     D_800B0DE0 += 2;
 }
-void func_1510F800();
+void collision_select_layer();
 void *func_15001DE0(s32, s32, s32, s32, s32, s16 *);
 void func_15002560(void *, void *);
 void memory_free(s32);
@@ -478,7 +478,7 @@ void func_15001BC8(s32 arg0, s16 *arg1, s16 *arg2) {
     s32 var_v1;
     void *temp_v0_2;
 
-    func_1510F800(arg0);
+    collision_select_layer(arg0);
     D_800B0DD8 = 0xA;
     D_800B0DD4 = 0x200;
     temp_v0 = (s16 *)memory_alloc((D_800DBE4C + 1) << 1, 1, 0, 0);
@@ -513,7 +513,7 @@ void func_15001CEC(s32 arg0) {
     s16 *var_a0;
     s32 var_v1;
 
-    func_1510F800(arg0);
+    collision_select_layer(arg0);
     temp_v0 = func_15001B10();
     D_800DBE08[arg0] = temp_v0;
     temp_v0[0] = -0x8000;
@@ -768,7 +768,7 @@ void func_150025FC(void) {
 
 void func_150026C4(s32 arg0) {
     D_800DBE38 = 0;
-    func_1510F800(arg0);
+    collision_select_layer(arg0);
 }
 void func_150026E8(s32 arg0) {
     D_800DBE18[arg0] = D_800DBE38;
@@ -787,7 +787,7 @@ void func_15002754(void) {
     D_800B0DC0 += D_800DBE38 * 8;
     D_800DBDF8[D_800DBE50] = D_800B0DC0;
     D_800B0DC0 += D_800DBE38 * 4;
-    func_1510F800(D_800DBE50);
+    collision_select_layer(D_800DBE50);
     D_800DBE38 = 0;
 }
 s32 func_150027F8(Gfx *arg0) {
@@ -850,34 +850,34 @@ s32 func_150028BC(s32 arg0) {
     u32 matrix;
 
     matrix = 0;
-    if (D_800C5C08[arg0] != 0) {
+    if (gModelVertexBatches[arg0] != 0) {
         return 0;
     }
     n = 1;
     count = 0;
     for (i = 0; i < n; i++) {
-        cmd = (ConkerGfx *)D_800C4488[arg0][i];
+        cmd = (ConkerGfx *)gModelDisplayLists[arg0][i];
         for (j = 0; *(s8 *)&cmd[j] != -0x21; j++) {
             if (*(s8 *)&cmd[j] == 1) {
                 count++;
             }
         }
     }
-    D_800C5C08[arg0] = (ModelVertexBatch *) memory_alloc(count * sizeof(ModelVertexBatch), 1, 0, 2);
-    if (D_800C5C08[arg0] == 0) {
+    gModelVertexBatches[arg0] = (ModelVertexBatch *) memory_alloc(count * sizeof(ModelVertexBatch), 1, 0, 2);
+    if (gModelVertexBatches[arg0] == 0) {
         return 1;
     }
     D_800C6070[arg0] = (s32 (*)[3]) memory_alloc(D_800C5918[arg0] * sizeof(s32 [3]), 1, 0, 2);
     if (D_800C6070[arg0] == 0) {
-        memory_free((s32) D_800C5C08[arg0]);
-        D_800C5C08[arg0] = 0;
+        memory_free((s32) gModelVertexBatches[arg0]);
+        gModelVertexBatches[arg0] = 0;
         return 1;
     }
     nBatch = 0;
     nTri = 0;
     base = gModelVertices[arg0];
     for (i = 0; i < n; i++) {
-        list = (ConkerGfx *)D_800C4488[arg0][i];
+        list = (ConkerGfx *)gModelDisplayLists[arg0][i];
         for (j = 0; *(s8 *)&list[j] != -0x21; j++) {
             cmd = &list[j];
             op = *(u8 *)cmd;
@@ -894,13 +894,13 @@ s32 func_150028BC(s32 arg0) {
                     verts[k + start] = addr + (k << 4);
                 }
                 if (nBatch != 0 &&
-                    base + offset == D_800C5C08[arg0][nBatch - 1].vertices + D_800C5C08[arg0][nBatch - 1].count &&
-                    matrix == D_800C5C08[arg0][nBatch - 1].matrix) {
-                    D_800C5C08[arg0][nBatch - 1].count += count;
+                    base + offset == gModelVertexBatches[arg0][nBatch - 1].vertices + gModelVertexBatches[arg0][nBatch - 1].count &&
+                    matrix == gModelVertexBatches[arg0][nBatch - 1].matrix) {
+                    gModelVertexBatches[arg0][nBatch - 1].count += count;
                 } else {
-                    D_800C5C08[arg0][nBatch].vertices = base + offset;
-                    D_800C5C08[arg0][nBatch].matrix = matrix;
-                    D_800C5C08[arg0][nBatch].count = count;
+                    gModelVertexBatches[arg0][nBatch].vertices = base + offset;
+                    gModelVertexBatches[arg0][nBatch].matrix = matrix;
+                    gModelVertexBatches[arg0][nBatch].count = count;
                     nBatch++;
                 }
             } else if (op == 0xDA) {
@@ -955,12 +955,12 @@ s32 func_150028BC(s32 arg0) {
         if (j >= D_800C5EF8[arg0]) {
             break;
         }
-        if (D_800C5C08[arg0][j].vertices < D_800C5C08[arg0][j - 1].vertices) {
+        if (gModelVertexBatches[arg0][j].vertices < gModelVertexBatches[arg0][j - 1].vertices) {
             ModelVertexBatch tmp;
 
-            tmp = D_800C5C08[arg0][j];
-            D_800C5C08[arg0][j] = D_800C5C08[arg0][j - 1];
-            D_800C5C08[arg0][j - 1] = tmp;
+            tmp = gModelVertexBatches[arg0][j];
+            gModelVertexBatches[arg0][j] = gModelVertexBatches[arg0][j - 1];
+            gModelVertexBatches[arg0][j - 1] = tmp;
             if (j >= 2) {
                 j--;
             }
@@ -976,7 +976,7 @@ void func_15002F40(s32 level) {
         D_800DBE64 = 150.0f;
         return;
     }
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         D_800DBE64 = 85.0f;
         return;
     }
@@ -987,7 +987,7 @@ s32 func_15002FA0(s32 arg0) {
     return arg0 ^ 0xF0F0F0F0;
 }
 
-s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
+s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void func_150AD770(void);
 void func_151EF040(s32, s32 *);
 
@@ -1001,14 +1001,14 @@ void func_15002FB4(s32 level) {
     } sp2CState;
     u8 lookupCount;
 
-    sp3C = (Game2DF70SceneRecord *)func_1502B6BC(&sp34, 0, &sp38, 2, 0x15, level);
+    sp3C = (Game2DF70SceneRecord *)asset_load_relocated(&sp34, 0, &sp38, 2, 0x15, level);
     if ((sp38 != 0) && ((sp3C->headerSize << 8) != 0)) {
-        D_800B0DF0 = sp3C->header;
+        gSceneHeader = sp3C->header;
         if (sp34 == 0) {
             gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
             func_150AD770();
         }
-        if (D_800B0DF0 == 0) {
+        if (gSceneHeader == 0) {
             gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_EMPTY_LEVEL_INFO;
             func_150AD770();
         }
@@ -1016,18 +1016,18 @@ void func_15002FB4(s32 level) {
     func_151EF040(func_15002FA0(0x40F0FAAC), &sp2CState.value);
     sp2CState.value = func_15002FA0(sp2CState.value);
     if (sp2CState.value != -0x184FF0F7) {
-        D_800B0DF0->lookupCount = (u8)((u32)D_800B0DF0->lookupCount >> 1);
+        gSceneHeader->lookupCount = (u8)((u32)gSceneHeader->lookupCount >> 1);
     }
-    lookupCount = D_800B0DF0->lookupCount;
+    lookupCount = gSceneHeader->lookupCount;
     if (lookupCount != 0) {
-        D_800D2F3C = lookupCount;
-        D_800D2F40 = sp3C->lookupIds;
+        gLevelTaskCount = lookupCount;
+        gLevelTasks = sp3C->lookupIds;
     } else {
-        D_800D2F3C = 0;
-        D_800D2F40 = 0;
+        gLevelTaskCount = 0;
+        gLevelTasks = 0;
     }
-    if ((D_8008FD90 >= 2) && (D_800B0DF0->mode == 4)) {
-        D_800B0DF0->mode = 2;
+    if ((gPlayerCount >= 2) && (gSceneHeader->mode == 4)) {
+        gSceneHeader->mode = 2;
     }
 }
 

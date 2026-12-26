@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_state_callback_helper_groups.md
  */
 
-MeshModel *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
+MeshModel *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void *memcpy(void *, const void *, u32);
 
@@ -24,7 +24,7 @@ void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 grou
     u32 sp60;
     s32 sp5C;
 
-    header = func_1502B6BC(&sp60, 0, &sp5C, 2, arg0->unk_30, arg0->unk_34);
+    header = asset_load_relocated(&sp60, 0, &sp5C, 2, arg0->unk_30, arg0->unk_34);
     // RULE-EXCEPTION: block scope, the reference loads gViewLastIndex's address (0x1513B644) before storing the call result (sw v0,0x70); without this block (kind at function scope) the store comes first (score 330). Declaring itemSize here instead also scores 0
     {
         // RULE-EXCEPTION: named local, the reference sets a0 to 0x38 (0x1513B658) ahead of the size multiply; the closest form without it (itemSize declared in the block, conditional in the call) scores 290
@@ -95,10 +95,10 @@ Game168A90Command *func_1513B83C(Game168A90Command *arg0, MeshEffect *arg1, s16 
     { Game168A90Command *command = arg0++; command->word0 = 0xDE000000; command->word1 = arg1->displayList; }
     return arg0;
 }
-void func_150A7B80(void *);
+void matrix_identity_fixed(void *);
 
 s32 func_1513B968(MeshEffect *arg0, s16 arg1) {
-    func_150A7B80(arg0->matrices[gFrameBufferIndex]);
+    matrix_identity_fixed(arg0->matrices[gFrameBufferIndex]);
     return 1;
 }
 void memory_set_tag(void *arg0, s32 arg1);
@@ -210,7 +210,7 @@ static const Game168A90Range D_800A4A2C[9] = {
     { 108, 16 },
     { 124, 16 },
 };
-f32 func_15047D60(f32);
+f32 sinf(f32);
 Vec3f *camera_get_position(s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
@@ -223,8 +223,8 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
 
     func_1513B968(owner, arg1);
     state = (Game168A90Vector5 *)((u8 *)(owner + 1) + owner->verticesSize);
-    width = func_15047D60(state->field_0C) * 1.21f + 2.854f;
-    height = func_15047D60(state->field_10) * 1.9940001f + 8.328f;
+    width = sinf(state->field_0C) * 1.21f + 2.854f;
+    height = sinf(state->field_10) * 1.9940001f + 8.328f;
     position = camera_get_position(arg1);
     wrapX = state->field_00 - (f32)(s32)(state->field_00 * 0.0009765625f) * 1024.0f;
     wrapY = state->field_04 - (f32)(s32)(state->field_04 * 0.0009765625f) * 1024.0f;
@@ -259,8 +259,8 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
     return 1;
 }
 
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_1513BEB0(MeshEffect *arg0) {
@@ -272,7 +272,7 @@ s32 func_1513BEB0(MeshEffect *arg0) {
     temp_fv0 = math_wrap_two_pi(temp_s0->field_08);
     temp_s0->field_08 = temp_fv0;
     temp_s0->field_00 = temp_s0->field_00 + (1.9f * gFrameTimeStep);
-    temp_s0->field_04 = func_15047D60(temp_fv0) * 77.3f;
+    temp_s0->field_04 = sinf(temp_fv0) * 77.3f;
     temp_s0->field_0C = temp_s0->field_0C + (0.019000001f * gFrameTimeStep);
     temp_s0->field_10 = temp_s0->field_10 + (0.010000001f * gFrameTimeStep);
     temp_s0->field_0C = math_wrap_two_pi(temp_s0->field_0C);

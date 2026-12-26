@@ -51,8 +51,8 @@ void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
         effect->pos94 = arg3;
         effect->speedA2 = arg4;
         range = arg7;
-        effect->speedA0 = (func_150ADA20() % range) - (range >> 1);
-        effect->speedA4 = (func_150ADA20() % range) - (range >> 1);
+        effect->speedA0 = (random_u32() % range) - (range >> 1);
+        effect->speedA4 = (random_u32() % range) - (range >> 1);
         if (arg6 == 5) {
             effect->pos90 += effect->speedA0 * 4;
             effect->pos92 -= effect->speedA2 * 4;
@@ -62,10 +62,10 @@ void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
         effect->pos98 = 0;
         effect->pos9A = 0;
         range = arg8;
-        effect->inc9C = (func_150ADA20() % range) - (range >> 1);
-        effect->inc9D = (func_150ADA20() % range) - (range >> 1);
-        effect->inc9E = (func_150ADA20() % range) - (range >> 1);
-        effect->fieldA8 = (s32)((func_150ADA20() & 0x7F) + 0x8C) * 0.01f;
+        effect->inc9C = (random_u32() % range) - (range >> 1);
+        effect->inc9D = (random_u32() % range) - (range >> 1);
+        effect->inc9E = (random_u32() % range) - (range >> 1);
+        effect->fieldA8 = (s32)((random_u32() & 0x7F) + 0x8C) * 0.01f;
         effect->timerA6 = arg5;
         effect->field9F = arg0;
         effect->stateAC = arg6;
@@ -91,9 +91,9 @@ void func_1517A1EC(Game1A7490Motion *arg0) {
     if (arg0->timerA6 < arg0->stateAC) {
         u32 random;
 
-        random = func_150ADA20() % arg0->divisorAE;
+        random = random_u32() % arg0->divisorAE;
         arg0->speedA0 += -((arg0->speedA0 < 0) ? -1 : 1) * random;
-        random = func_150ADA20() % arg0->divisorAE;
+        random = random_u32() % arg0->divisorAE;
         arg0->speedA4 += -((arg0->speedA4 < 0) ? -1 : 1) * random;
     }
     timer = arg0->timerA6;
@@ -134,7 +134,7 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
     if (effect->kind != 0xC && effect->kind != 0x59 &&
         func_1510AEE0((f32 *)(D_800D9C10 + (view << 6)),
                       effect->pos90, effect->pos92, effect->pos94,
-                      D_800D9B20, D_800D9B1C, D_800D35E0, D_800D35E4, 0, 0) != 0) {
+                      gNearPlane, gFarPlane, gViewScaleX, gViewScaleY, 0, 0) != 0) {
         if (effect->kind == 8 && (effect->phaseB2 & (1 << view))) {
             effect->phaseB2 |= 0x10 << view;
         }
@@ -163,7 +163,7 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
         } else {
             mode = 0x504240;
         }
-        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, mode, &flag);
+        gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, mode, &flag);
     }
     { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_8008CDF0; }
     return gdl;
@@ -188,19 +188,19 @@ void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
             effect->pos90 = arg2;
             effect->pos94 = arg4;
             effect->pos96 = 0x5A;
-            effect->pos98 = func_150ADA20() % 360U;
+            effect->pos98 = random_u32() % 360U;
             effect->pos9A = 0;
             effect->speedA0 = 0;
             effect->speedA4 = 0;
             effect->field9F = arg1;
-            random = (func_150ADA20() % 80U) + 100;
+            random = (random_u32() % 80U) + 100;
             effect->fieldA8 = (f32)random * 0.01f;
             effect->speedA2 = (s32)(arg0 * 0.4f);
-            random = func_150ADA20() % (u32)divisor;
+            random = random_u32() % (u32)divisor;
             half = (s32)(arg0 * 0.5f);
             effect->inc9C = random - half;
-            effect->inc9D = (func_150ADA20() % (u32)divisor) - half;
-            effect->inc9E = (func_150ADA20() % (u32)divisor) - half;
+            effect->inc9D = (random_u32() % (u32)divisor) - half;
+            effect->inc9E = (random_u32() % (u32)divisor) - half;
             effect->timerA6 = 0;
             effect->fadeB3 = 0xFF;
         }
@@ -260,13 +260,13 @@ typedef struct {
     void *output;
 } Game1A7490Owner;
 
-s32 func_15094F70();
+s32 texture_source_load();
 
 s32 func_1517A9A8(s32 arg0, s32 arg1) {
     Game1A7490Owner owner;
 
     if (D_800DD1B0 != arg1) {
-        arg0 = func_15094F70(arg0, &D_80090614, arg1 << 8, &owner, 0, 0, 0, 2, 3);
+        arg0 = texture_source_load(arg0, &D_80090614, arg1 << 8, &owner, 0, 0, 0, 2, 3);
         D_800DD1B0 = arg1;
     }
     return arg0;
@@ -284,12 +284,12 @@ void func_1517AA20(f32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         divisor = (s32)(arg0 * 8.0f);
         arg0 *= 0.5f;
         for (i = 0; i < arg4; i++) {
-            offsetX = func_150ADA20() & 0x3F;
-            offsetZ = func_150ADA20() & 0x3F;
+            offsetX = random_u32() & 0x3F;
+            offsetZ = random_u32() & 0x3F;
             offsetX -= 0x20;
             offsetZ -= 0x20;
-            position = (f32)((u32)(func_150ADA20() % (u32)divisor) >> 4) + arg0;
-            func_1517A644(position, func_150ADA20() & 1, arg1 + offsetX, arg2,
+            position = (f32)((u32)(random_u32() % (u32)divisor) >> 4) + arg0;
+            func_1517A644(position, random_u32() & 1, arg1 + offsetX, arg2,
                           arg3 + offsetZ);
         }
     }

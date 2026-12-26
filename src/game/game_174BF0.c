@@ -152,7 +152,7 @@ typedef struct Game174BF0Allocation {
     u8 pad9C[4];
 } Game174BF0Allocation;
 
-void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
+void *trail_effect_create(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    Game174BF0Packet *arg8, u8 arg9, s32 group) {
     Game174BF0Allocation *allocation;

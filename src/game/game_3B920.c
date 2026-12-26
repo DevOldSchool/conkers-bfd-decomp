@@ -16,7 +16,7 @@ void func_15012370(void);
 void func_150127B0(void);
 void func_151645C4(s32);
 void func_151732E0(s32);
-void func_151872B0(s32);
+void shadow_init_level(s32);
 void func_1519582C(void);
 void osViSetSpecialFeatures(s32);
 void func_15008B90(void);
@@ -28,8 +28,8 @@ void func_15178EB0(void);
 void func_1500E470(s32 level) {
     u8 initializer;
 
-    D_800DD190 = -1;
-    bzero(D_800DD198, sizeof(D_800DD198));
+    gEffectWalkDepth = -1;
+    bzero(gEffectWalkNext, sizeof(gEffectWalkNext));
     D_800DD404 = 0xFF;
     D_800DD405 = 0;
     D_800DD406 = 0;
@@ -53,14 +53,14 @@ void func_1500E470(s32 level) {
     func_15008BE0();
     func_15008B90();
     func_1500E5C0();
-    initializer = D_800B0DF0->initializer;
+    initializer = gSceneHeader->initializer;
     if (initializer != 0) {
         D_80082D90[initializer]();
     }
     func_1500ABA0(level);
     func_1500BEC0();
     func_1500AC14();
-    func_151872B0(level);
+    shadow_init_level(level);
     func_15178EB0();
     func_15012FE0();
     initializer = (gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
@@ -69,7 +69,7 @@ void func_1500E470(s32 level) {
 
 /*
  * This unit's .data section, 0x80082D90-0x80082E28 plus end-of-object padding to 0x80082E30:
- * the scene initializers func_1500E470 calls by D_800B0DF0->initializer (index 0 is unused).
+ * the scene initializers func_1500E470 calls by gSceneHeader->initializer (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80082D90[])(void) = {

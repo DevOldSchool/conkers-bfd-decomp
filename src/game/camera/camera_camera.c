@@ -11,21 +11,21 @@
  */
 
 /* Target distance and default height of each distance preset (Camera.distancePreset), which
- * func_15124B18 reads. The presets in use are 1 to 3. That function turns preset 0 into 4 and then
+ * camera_apply_distance_preset reads. The presets in use are 1 to 3. That function turns preset 0 into 4 and then
  * reads a fifth row, which is past this table: the two words there are the first two literals of
  * this unit.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const f32 D_800A34B0[4][2] = { { 267.0f, 100.0f }, { 247.0f, 100.0f }, { 370.0f, 185.0f }, { 530.0f, 400.0f } };
+const f32 gCameraDistancePresets[4][2] = { { 267.0f, 100.0f }, { 247.0f, 100.0f }, { 370.0f, 185.0f }, { 530.0f, 400.0f } };
 
 s32 player_get_stat(s16, s16);
-void func_15122C5C(Camera *);
-void func_15123568(Camera *);
+void camera_update(Camera *);
+void camera_update_zoom(Camera *);
 
 void func_1512C490(void *);
 
-void func_15122AE0(void) {
-    f32 scale = (f32)D_800BEA08 * 0.016666668f;
+void camera_update_all(void) {
+    f32 scale = (f32)gFrameTicksUnscaled * 0.016666668f;
     s32 i;
     Camera *camera;
 
@@ -33,19 +33,19 @@ void func_15122AE0(void) {
         camera = &gCameras[i];
         if (player_get_stat((s16)i, 0) != 0 || i == 0) {
             camera->timeStep = scale;
-            if (D_800BEAC0 == 0 || D_800C35EA[0] != 0 || D_800D2DB4 != 0) {
-                func_151239CC(camera, CAMERA_SLOT_PAUSE);
-                func_15122C5C(camera);
+            if (gPaused == 0 || gCutsceneState[0] != 0 || D_800D2DB4 != 0) {
+                camera_restore_mode(camera, CAMERA_SLOT_PAUSE);
+                camera_update(camera);
             } else {
-                func_15123934(camera, 0x2000, 0, camera->angleOffsetPreset, CAMERA_SLOT_PAUSE);
+                camera_save_mode(camera, 0x2000, 0, camera->angleOffsetPreset, CAMERA_SLOT_PAUSE);
                 func_1512C490(camera);
             }
         }
     }
-    D_800894B0++;
+    gCameraFrameCount++;
 }
 void func_15097798(s32);
-void func_1510B128(s32, f32, f32, f32, f32);
+void view_set_field_of_view(s32, f32, f32, f32, f32);
 void func_15123508(Camera *);
 void func_15125394(Camera *);
 void func_15125594(Camera *);
@@ -61,11 +61,11 @@ void func_1512C200(s32);
 void func_15130230(void *, void *);
 
 void func_151287E0(void *, void *, void *);
-void func_15128CB0(void *);
+void camera_process_commands(void *);
 void func_1512BB10(void *);
 void func_1512C068(void *);
 void func_1512C20C(void *);
-void func_1512D390(void *);
+void camera_orbit_from_buttons(void *);
 void func_1512D980(Camera *);
 void func_1512E8E0(void *);
 void func_15125A6C(Camera *);
@@ -75,7 +75,7 @@ void func_151284C4();
 void func_1512317C(Camera *);
 void func_15125924(Camera *);
 
-void func_15122C5C(Camera *arg0) {
+void camera_update(Camera *arg0) {
     f32 var_fv0;
     f32 blend;
     f32 x;
@@ -96,7 +96,7 @@ void func_15122C5C(Camera *arg0) {
         arg0->lookAt = arg0->savedLookAt;
         arg0->position = arg0->savedPosition;
     }
-    arg0->controller = D_800BE728[arg0->viewIndex];
+    arg0->controller = gPlayerControllers[arg0->viewIndex];
     arg0->pressedButtons = gControllerPressed[arg0->viewIndex];
     arg0->previousPosition = arg0->position;
     arg0->unk358 = arg0->unk35C;
@@ -116,10 +116,10 @@ void func_15122C5C(Camera *arg0) {
     } else {
         var_fv0 = 0.0f;
     }
-    func_1510B128(arg0->viewIndex, arg0->fovOffsetX, arg0->fovOffsetY, D_800BE628[arg0->viewIndex].field84, var_fv0);
+    view_set_field_of_view(arg0->viewIndex, arg0->fovOffsetX, arg0->fovOffsetY, gViews[arg0->viewIndex].field84, var_fv0);
     func_15097798(arg0->viewIndex);
     func_15125A6C(arg0);
-    func_15128CB0(arg0);
+    camera_process_commands(arg0);
     func_15125DB4(arg0);
     if (arg0->actorExtension->deathStage != 0 && arg0->actorExtension->firstPersonView != 0) {
         func_15127EB8(arg0);
@@ -139,7 +139,7 @@ void func_15122C5C(Camera *arg0) {
         if (!(flags & 0x08000000) && !(flags & 0x400)) {
             func_1512E8E0(arg0);
         }
-        func_15123568(arg0);
+        camera_update_zoom(arg0);
         func_1512C200((s32)arg0);
         func_15125924(arg0);
         func_151283B8(arg0);
@@ -151,7 +151,7 @@ void func_15122C5C(Camera *arg0) {
         }
         func_15123508(arg0);
         if ((arg0->availableModes & 2) && arg0->actorExtension->deathStage == 0) {
-            func_1512D390(arg0);
+            camera_orbit_from_buttons(arg0);
         }
         func_15125594(arg0);
         func_151256BC(arg0);
@@ -229,12 +229,12 @@ void func_1512317C(Camera *camera) {
         other->onFire != 0;
     if ((camera->controller->button & 0x10) && blocked == 0) {
         if ((camera->pressedButtons & 0x10) &&
-            func_15123934(camera, 0x100, 4, camera->angleOffsetPreset, CAMERA_SLOT_AIM) != 0) {
+            camera_save_mode(camera, 0x100, 4, camera->angleOffsetPreset, CAMERA_SLOT_AIM) != 0) {
             func_1511FC60(camera);
         }
     } else {
         if (camera->movementMode == 0x100 && camera->aiming == 0) {
-            func_151239CC(camera, CAMERA_SLOT_AIM);
+            camera_restore_mode(camera, CAMERA_SLOT_AIM);
             camera->actorExtension->aimState = 0;
             camera->actorExtension->firstPersonView = 0;
             status = &camera->controller->button;
@@ -270,14 +270,14 @@ void func_15123508(Camera *arg0) {
         }
     }
 }
-void func_15124B18(Camera *);
+void camera_apply_distance_preset(Camera *);
 void func_15125608(f32 *);
 
-void func_15123568(Camera *arg0) {
+void camera_update_zoom(Camera *arg0) {
     if (arg0->actorExtension->deathStage == 4 && arg0->movementMode != 0x40 && arg0->pathActive == 0) {
         arg0->targetCenterBias = 999.0f;
         arg0->distancePreset = 1;
-        func_15124B18(arg0);
+        camera_apply_distance_preset(arg0);
         arg0->targetSideOffset = 0.0f;
         arg0->targetVerticalOffset = 0.0f;
         return;
@@ -301,7 +301,7 @@ void func_15123568(Camera *arg0) {
                     arg0->distancePreset = 3;
                 }
             } while (!((1 << arg0->distancePreset) & arg0->allowedPresets));
-            func_15124B18(arg0);
+            camera_apply_distance_preset(arg0);
             func_15125608((f32 *)arg0);
             arg0->distanceChangeTicks = 0x14;
         }
@@ -370,7 +370,7 @@ void func_151236D0(Camera *arg0) {
             return;
         }
         func_1515BA54(arg0->viewIndex);
-        func_15124B18(arg0);
+        camera_apply_distance_preset(arg0);
         return;
     }
     if (arg0->specialFlags & 1) {
@@ -381,7 +381,7 @@ void func_151236D0(Camera *arg0) {
 }
 void func_15125394(Camera *);
 
-s32 func_15123934(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPreset, s32 slot) {
+s32 camera_save_mode(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPreset, s32 slot) {
     Camera *camera = arg0;
 
     if (camera->savedSlotUsed[slot] == 0) {
@@ -401,7 +401,7 @@ s32 func_15123934(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPrese
     }
     return 0;
 }
-s32 func_151239CC(void *arg0, s32 slot) {
+s32 camera_restore_mode(void *arg0, s32 slot) {
     if (((Camera *)arg0)->savedSlotUsed[slot] != 0) {
         ((Camera *)arg0)->movementModeIndex = ((Camera *)arg0)->savedMovementModeIndex[slot];
         ((Camera *)arg0)->movementMode = ((Camera *)arg0)->savedMovementMode[slot];
@@ -410,23 +410,23 @@ s32 func_151239CC(void *arg0, s32 slot) {
         ((Camera *)arg0)->angleOffsetPreset = ((Camera *)arg0)->savedAngleOffsetPreset[slot];
         ((Camera *)arg0)->distancePreset = ((Camera *)arg0)->savedDistancePreset[slot];
         ((Camera *)arg0)->allowedPresets = ((Camera *)arg0)->savedAllowedPresets[slot];
-        func_15124B18(arg0);
+        camera_apply_distance_preset(arg0);
         ((Camera *)arg0)->savedSlotUsed[slot] = 0;
         return 1;
     }
     return 0;
 }
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 void func_1504917C(void *, void *);
-void func_15049688(void *, f32, void *, f32, f32, f32);
-void func_150AD8B0(f32 *, f32 *, f32 *);
-f32 func_150AD900(f32 *, f32 *);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
+void vector_cross(f32 *, f32 *, f32 *);
+f32 vector_dot(f32 *, f32 *);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
 void func_15123A54(Camera *arg0) {
     f32 angle;
@@ -453,7 +453,7 @@ void func_15123A54(Camera *arg0) {
                     arg0->recenterYawVelocity = 0.0f;
                 } else if ((arg0->controller->button & 4) || arg0->recenterHeldTicks) {
                     if (arg0->recenterHeldTicks && (arg0->controller->button & 4)) {
-                        arg0->recenterHeldTicks += D_800BEA08;
+                        arg0->recenterHeldTicks += gFrameTicksUnscaled;
                         arg0->recenterHeldTicks = (arg0->recenterHeldTicks >= 0x10) ? 0xF : arg0->recenterHeldTicks;
                     }
                     if (arg0->recenterHeldTicks == 0xF) {
@@ -461,17 +461,17 @@ void func_15123A54(Camera *arg0) {
                         arg0->distanceChangeTicks = 0x14;
                         arg0->targetDistance = 300.0f;
                         arg0->targetHeight = 150.0f;
-                        func_15049688(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->recenterYawVelocity, 1.5f, 2.0f, arg0->timeStep);
+                        math_spring_angle_to_target(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->recenterYawVelocity, 1.5f, 2.0f, arg0->timeStep);
                         if (!(arg0->controller->button & 4)) {
                             arg0->recenterHeldTicks = 0;
                         }
                     } else {
-                        func_15049688(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->recenterYawVelocity, 2.0f, 4.0f, arg0->timeStep);
+                        math_spring_angle_to_target(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->recenterYawVelocity, 2.0f, 4.0f, arg0->timeStep);
                     }
                     arg0->yawRadians = arg0->yaw * 0.017453292f;
                     if ((arg0->recenterHeldTicks < 0xF) && !(arg0->controller->button & 4)) {
                         if (arg0->actorMoved == 0) {
-                            arg0->recenterTicks -= D_800BEA08;
+                            arg0->recenterTicks -= gFrameTicksUnscaled;
                             if (arg0->recenterTicks <= 0) {
                                 arg0->recenterHeldTicks = 0;
                             } else if (fabsf(arg0->yaw - (arg0->actor->yaw - 180.0f)) <= 2.0f) {
@@ -482,7 +482,7 @@ void func_15123A54(Camera *arg0) {
                         }
                     }
                 } else if (arg0->recenterDistanceSet != 0) {
-                    func_15124B18(arg0);
+                    camera_apply_distance_preset(arg0);
                     arg0->recenterDistanceSet = 0;
                     arg0->recenterHeldTicks = 0;
                 }
@@ -493,16 +493,16 @@ void func_15123A54(Camera *arg0) {
         angle = arg0->yawRadians;
         if (gFrameTimeDivisor != 0) {
             // RULE-EXCEPTION: R17 `* 1`, the reference multiplies by 1.0f (15123D90 mul.s $ft1, $ft0, $ft2 with $ft0 = 0x3F800000)
-            arg0->yaw += 1 * arg0->spinDirection * D_800BEA08;
+            arg0->yaw += 1 * arg0->spinDirection * gFrameTicksUnscaled;
             angle = arg0->yawRadians = arg0->yaw * 0.017453292f;
-        } else if (func_150ADA20() & 1) {
+        } else if (random_u32() & 1) {
             arg0->spinDirection = -1.0f;
         } else {
             arg0->spinDirection = 1.0f;
         }
         if ((arg0->actorExtension->climbZone != 0) && (arg0->specialFlags & 0x40)) {
             angle = arg0->actor->yaw + 180.0f;
-            func_15049688(&arg0->yaw, angle, &arg0->ladderYawVelocity, 2.0f, 4.0f, arg0->timeStep);
+            math_spring_angle_to_target(&arg0->yaw, angle, &arg0->ladderYawVelocity, 2.0f, 4.0f, arg0->timeStep);
             angle = arg0->yawRadians = arg0->yaw * 0.017453292f;
             arg0->targetDistance = 530.0f;
         }
@@ -532,13 +532,13 @@ void func_15123A54(Camera *arg0) {
                 f32 vertex_b[3];
                 f32 vertex_c[3];
 
-                direction[0] = func_15047D60(arg0->yawRadians);
+                direction[0] = sinf(arg0->yawRadians);
                 direction[1] = 0.0f;
-                forward_z = func_15047C00(arg0->yawRadians);
+                forward_z = cosf(arg0->yawRadians);
                 direction[2] = forward_z;
-                if ((func_150AC9C0(arg0->focus.x, arg0->focus.y + 140.0f, arg0->focus.z, direction[0], direction[1], forward_z, 0, triangle, &hit_x, &hit_y, &hit_z, &hit_distance, 0, 0, arg0->targetDistance + 30.0f) != 0) && (hit_distance < arg0->targetDistance)) {
-                    offset_x = arg0->targetDistance * func_15047D60(arg0->yawRadians + 3.1415927f);
-                    offset_z = arg0->targetDistance * func_15047C00(arg0->yawRadians + 3.1415927f);
+                if ((collision_cast_ray(arg0->focus.x, arg0->focus.y + 140.0f, arg0->focus.z, direction[0], direction[1], forward_z, 0, triangle, &hit_x, &hit_y, &hit_z, &hit_distance, 0, 0, arg0->targetDistance + 30.0f) != 0) && (hit_distance < arg0->targetDistance)) {
+                    offset_x = arg0->targetDistance * sinf(arg0->yawRadians + 3.1415927f);
+                    offset_z = arg0->targetDistance * cosf(arg0->yawRadians + 3.1415927f);
                     vertex_a[0] = triangle[0];
                     vertex_a[1] = triangle[1];
                     vertex_a[2] = triangle[2];
@@ -550,10 +550,10 @@ void func_15123A54(Camera *arg0) {
                     vertex_c[2] = triangle[8];
                     vector_subtract(vertex_a, vertex_b, edge_a);
                     vector_subtract(vertex_a, vertex_c, edge_b);
-                    func_150AD8B0(edge_b, edge_a, normal);
+                    vector_cross(edge_b, edge_a, normal);
                     func_1504917C(normal, normal);
-                    if (0.325322f < func_150AD900(direction, normal)) {
-                        if (func_150AC9C0(arg0->focus.x - offset_x, arg0->focus.y + 140.0f, arg0->focus.z - offset_z, offset_x, 0.0f, offset_z, 0, side_triangle, &side_hit_x, &side_hit_y, &side_hit_z, &side_hit_distance, 0, 0, arg0->targetDistance + 30.0f) != 0) {
+                    if (0.325322f < vector_dot(direction, normal)) {
+                        if (collision_cast_ray(arg0->focus.x - offset_x, arg0->focus.y + 140.0f, arg0->focus.z - offset_z, offset_x, 0.0f, offset_z, 0, side_triangle, &side_hit_x, &side_hit_y, &side_hit_z, &side_hit_distance, 0, 0, arg0->targetDistance + 30.0f) != 0) {
                             f32 hit_spread = sqrtf((side_hit_x - hit_x) * (side_hit_x - hit_x) + (side_hit_z - hit_z) * (side_hit_z - hit_z));
                             if ((hit_spread < 1.0f) || (arg0->specialFlags & 0x10) || ((mode = arg0->actorContext) == 0xC) || (mode == 9) || (mode == 0x38) || (mode == 0x39) || (mode == 0x37) || (mode == 0x3B) || (mode == 0x12) || (mode == 0x15) || (mode == 0x26) || (mode == 0x3A) || (arg0->snapUpdates != 0)) {
                                 old_distance = arg0->targetDistance;
@@ -602,7 +602,7 @@ void func_15123A54(Camera *arg0) {
                 if ((arg0->distanceChangeTicks != 0) || (arg0->movementMode & 0x100) || ((arg0->movementMode & 0x80) && (arg0->controller->button & 0x10))) {
                     arg0->followRate = 6.0f;
                     arg0->followResponse = 10.0f;
-                } else if ((D_800BE616 != 0) || (arg0->availableModes & 0x200000)) {
+                } else if ((gMultiplayer != 0) || (arg0->availableModes & 0x200000)) {
                     if (arg0->movementMode & 0x40) {
                         arg0->targetFollowRate = 1.0f;
                         arg0->targetFollowResponse = 2.0f;
@@ -626,7 +626,7 @@ void func_15123A54(Camera *arg0) {
                 }
                 if (gFrameTimeDivisor == 0) {
                     if (arg0->distanceBlocked != 0) {
-                        if ((arg0->aiming != 0) || (D_800BE616 != 0)) {
+                        if ((arg0->aiming != 0) || (gMultiplayer != 0)) {
                             math_spring_to_target(&arg0->distance, arg0->targetDistance, &arg0->distanceVelocity, 8.0f, 10.0f, arg0->timeStep);
                         } else {
                             math_spring_to_target(&arg0->distance, arg0->targetDistance, &arg0->distanceVelocity, 6.0f, 8.0f, arg0->timeStep);
@@ -640,11 +640,11 @@ void func_15123A54(Camera *arg0) {
                     math_spring_to_target(&arg0->distance, 200.0f, &arg0->distanceVelocity, 0.5f, 1.0f, arg0->timeStep);
                 }
             }
-            arg0->position.x = (func_15047D60(angle) * arg0->distance) + arg0->lookAt.x;
-            arg0->position.z = func_15047C00(angle) * arg0->distance + arg0->lookAt.z;
+            arg0->position.x = (sinf(angle) * arg0->distance) + arg0->lookAt.x;
+            arg0->position.z = cosf(angle) * arg0->distance + arg0->lookAt.z;
             arg0->distance = sqrtf((arg0->position.x - arg0->lookAt.x) * (arg0->position.x - arg0->lookAt.x) + (arg0->position.z - arg0->lookAt.z) * (arg0->position.z - arg0->lookAt.z));
             if ((2.0f * arg0->targetDistance) < arg0->distance) {
-                if ((arg0->controller->button & 3) && (D_800BE616 == 0)) {
+                if ((arg0->controller->button & 3) && (gMultiplayer == 0)) {
                     arg0->controller->button &= 0xFFFC;
                     arg0->pressedButtons &= 0xFFFC;
                 }
@@ -663,8 +663,8 @@ void func_15124770(Camera *arg0, s32 secondActorIndex) {
         arg0->secondActor = 0;
     }
 }
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_15125594(Camera *);
 
@@ -727,8 +727,8 @@ void func_151247C0(Camera *camera) {
                 math_spring_to_target(&camera->focusSideOffset, camera->targetFocusSideOffset, &camera->focusSideOffsetVelocity,
                     4.0f, 6.0f, camera->timeStep);
             }
-            offset_x = camera->focusSideOffset * func_15047D60(camera->yawRadians - 1.5707964f);
-            offset_z = camera->focusSideOffset * func_15047C00(camera->yawRadians - 1.5707964f);
+            offset_x = camera->focusSideOffset * sinf(camera->yawRadians - 1.5707964f);
+            offset_z = camera->focusSideOffset * cosf(camera->yawRadians - 1.5707964f);
             camera->focus.x += offset_x;
             camera->focus.z += offset_z;
         }
@@ -737,18 +737,18 @@ void func_151247C0(Camera *camera) {
         func_15125594(camera);
     }
 }
-f32 func_15047C00(f32);                             /* extern */
-f32 func_15047D60(f32);                             /* extern */
+f32 cosf(f32);                             /* extern */
+f32 sinf(f32);                             /* extern */
 
 void func_15124AB4(Camera *arg0) {
-    arg0->unk668 = -func_15047D60(arg0->pitchRadians);
-    arg0->unk66C = func_15047C00(arg0->pitchRadians);
-    arg0->unk664 = arg0->unk66C * func_15047D60(arg0->yawRadians);
-    arg0->unk66C = arg0->unk66C * func_15047C00(arg0->yawRadians);
+    arg0->unk668 = -sinf(arg0->pitchRadians);
+    arg0->unk66C = cosf(arg0->pitchRadians);
+    arg0->unk664 = arg0->unk66C * sinf(arg0->yawRadians);
+    arg0->unk66C = arg0->unk66C * cosf(arg0->yawRadians);
 }
 
 
-void func_15124B18(Camera *arg0) {
+void camera_apply_distance_preset(Camera *arg0) {
     s32 temp_t8;
 
     if (arg0->distancePreset == 0) {
@@ -781,8 +781,8 @@ void func_15124B18(Camera *arg0) {
         arg0->targetDistance = 194.0f;
         return;
     }
-    arg0->targetDistance = D_800A34B0[arg0->distancePreset][0];
-    arg0->targetHeight = D_800A34B0[arg0->distancePreset][1];
+    arg0->targetDistance = gCameraDistancePresets[arg0->distancePreset][0];
+    arg0->targetHeight = gCameraDistancePresets[arg0->distancePreset][1];
     arg0->defaultHeight = arg0->targetHeight;
 }
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
@@ -1044,7 +1044,7 @@ void func_151254F4(Camera *arg0, s32 arg1) {
     arg0->viewYawRadians = arg0->viewYaw * scale;
     arg0->pitchRadians = arg0->pitch * scale;
     func_15124AB4(arg0);
-    func_151239CC(arg0, CAMERA_SLOT_AIM);
+    camera_restore_mode(arg0, CAMERA_SLOT_AIM);
     arg0->actorExtension->aimState = 0;
     arg0->aiming = 0;
     arg0->actor = &gActors[(u32)arg1];
@@ -1104,7 +1104,7 @@ void func_15125690(Camera *arg0, s32 arg1) {
         *temp_v0 = (u8) arg1;
     }
 }
-void func_1508EF80(f32 *, f32 *, f32, f32 *);
+void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 
 void func_151256BC(Camera *arg0) {
     f32 bound;
@@ -1118,13 +1118,13 @@ void func_151256BC(Camera *arg0) {
 
     flags = arg0->movementMode;
     if ((flags & 0x80000) || ((arg0->specialFlags & 8) && !(flags & 0x40000))) {
-        random_bits = func_150ADA20() % 3U;
+        random_bits = random_u32() % 3U;
         bound = 6.2831855f;
         arg0->swayPhase += ((f32)random_bits + (f32)random_bits) * 0.017453292f * gFrameTimeStep;
         while (bound < arg0->swayPhase) {
             arg0->swayPhase -= bound;
         }
-        arg0->roll += ((func_15047D60(arg0->swayPhase) * 4.0f - arg0->roll) * 0.04f);
+        arg0->roll += ((sinf(arg0->swayPhase) * 4.0f - arg0->roll) * 0.04f);
         factor = arg0->roll * 0.05f;
         if (arg0->movementMode & 0x80000) {
             first_scale = 4.0f;
@@ -1135,18 +1135,18 @@ void func_151256BC(Camera *arg0) {
         }
         first = &arg0->position.x;
         second = &arg0->lookAt.x;
-        func_1508EF80(first, second, factor * first_scale, first);
-        func_1508EF80(second, first, factor * second_scale, second);
+        vector_rotate_about_point(first, second, factor * first_scale, first);
+        vector_rotate_about_point(second, first, factor * second_scale, second);
         return;
     }
     if (arg0->swayPhase != 0.0f) {
         arg0->swayPhase = arg0->swayPhase - arg0->swayPhase * 0.08f;
         first = &arg0->position.x;
         second = &arg0->lookAt.x;
-        arg0->roll += ((func_15047D60(arg0->swayPhase) * 4.0f - arg0->roll) * 0.04f);
+        arg0->roll += ((sinf(arg0->swayPhase) * 4.0f - arg0->roll) * 0.04f);
         factor = arg0->roll * 0.05f;
-        func_1508EF80(first, second, factor, first);
-        func_1508EF80(second, first, factor * 20.0f, second);
+        vector_rotate_about_point(first, second, factor, first);
+        vector_rotate_about_point(second, first, factor * 20.0f, second);
     }
 }
 
@@ -1168,9 +1168,9 @@ void func_15125924(Camera *arg0) {
          arg0->actor->unk102 != 0)) {
         if ((func_15125490(arg0) != 0) &&
             (type == 0) && (value == 0)) {
-            if ((func_15123934(arg0, 0x80, 1, 1, CAMERA_SLOT_SFLY) != 0) &&
+            if ((camera_save_mode(arg0, 0x80, 1, 1, CAMERA_SLOT_SFLY) != 0) &&
                 (arg0->zoneCommandApplied == 0)) {
-                func_15124B18(arg0);
+                camera_apply_distance_preset(arg0);
                 arg0->specialFlags |= 0x1000;
             }
         } else {
@@ -1178,7 +1178,7 @@ void func_15125924(Camera *arg0) {
             f32 difference;
 
             if (arg0->movementMode & 0x80) {
-                func_151239CC(arg0, CAMERA_SLOT_SFLY);
+                camera_restore_mode(arg0, CAMERA_SLOT_SFLY);
                 arg0->targetVerticalOffset = 0.0f;
             }
             flags = arg0->specialFlags;
@@ -1214,13 +1214,13 @@ void func_15125A6C(Camera *arg0) {
         D_800C3600.unk_0 = 1;
         D_800C3600.unk_4 = 0;
         angle = yaw * 0.017453292f;
-        trig = func_15047D60(angle);
+        trig = sinf(angle);
         offsetAngle = (yaw - 90.0f) * 0.017453292f;
-        offsetSin = func_15047D60(offsetAngle);
+        offsetSin = sinf(offsetAngle);
         D_800C3614 = (offsetSin * 46.0f) + (arg0->actor->x_position + (138.0f * trig));
         D_800C3618 = arg0->actor->y_position + 96.0f;
-        trig = func_15047C00(angle);
-        offsetCos = func_15047C00(offsetAngle);
+        trig = cosf(angle);
+        offsetCos = cosf(offsetAngle);
         D_800C361C = (offsetCos * 46.0f) + (arg0->actor->z_position + (138.0f * trig));
         D_800C3600.unk_20 = 0.0f;
         D_800C3624 = -180.0f;
@@ -1236,7 +1236,7 @@ void func_15125A6C(Camera *arg0) {
     }
 }
 
-s32 func_1509BFB0(s32, s32, s32, ...);
+s32 event_script_command(s32, s32, s32, ...);
 
 void func_15125C40(Camera *arg0) {
     s32 isSpecial;
@@ -1250,10 +1250,10 @@ void func_15125C40(Camera *arg0) {
     if (isActive != 0) {
         if (arg0->forcedButtonDelay == 0) {
             if (isSpecial != 0) {
-                func_1509BFB0(3, 0x9000, 0x18,
+                event_script_command(3, 0x9000, 0x18,
                               (s32)arg0->actor->yaw, 0, 0xFA);
             } else if (mode == 0x1A) {
-                func_1509BFB0(3, 0x9000, 0x18, 0, 0, 0xFA);
+                event_script_command(3, 0x9000, 0x18, 0, 0, 0xFA);
             }
             arg0->specialFlags |= 2;
             arg0->controller->button |= 0x10;
@@ -1262,8 +1262,8 @@ void func_15125C40(Camera *arg0) {
         }
     } else {
         if ((arg0->specialFlags & 2) && (isActive == 0)) {
-            func_1509BFB0(1, 0x9000, 0x10, 0);
-            func_1509BFB0(1, 0x9000, 0xF, 0);
+            event_script_command(1, 0x9000, 0x10, 0);
+            event_script_command(1, 0x9000, 0xF, 0);
             arg0->specialFlags &= ~2;
         }
         arg0->forcedButtonDelay = 2;
@@ -1282,7 +1282,7 @@ void func_15125DB4(Camera *arg0) {
     if (mode != 0) {
         if (mode == 2 || mode == 0x12 || mode == 0x13 || mode == 0xA || mode == 0x34 || mode == 0x10 || mode == 0xF) {
             if (mode == 0xF) {
-                func_1509BFB0(3, 0x9000, 0x18, 0x25, 0x13, 0x1E0);
+                event_script_command(3, 0x9000, 0x18, 0x25, 0x13, 0x1E0);
             }
             arg0->controller->button |= 0x10;
             arg0->pressedButtons |= 0x10;
@@ -1367,7 +1367,7 @@ void func_15126138(Camera *camera) {
     func_15124C38(camera, 0);
 }
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void func_1512623C(Actor *arg0, ActorExtension *arg1, s32 arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, s32 arg6) {
@@ -1397,7 +1397,7 @@ void func_1512623C(Actor *arg0, ActorExtension *arg1, s32 arg2, f32 *arg3, f32 *
             // RULE-EXCEPTION: byte offset, the reference loads the field into $a2 and adds to it there (0x151262D0 lw $a2,0x1D4($s0); 0x151262EC addu $a2,$a2,$t1); &jointMatrices[mode] in one step loads it into $t0
             arg2 = (s32)arg0->jointMatrices;
             arg2 += mode << 6;
-            func_15143134(&input.x, &output.x, (saved_result = result, arg2));
+            matrix_transform_offset(&input.x, &output.x, (saved_result = result, arg2));
             result = saved_result;
             *arg3 = output.x;
             *arg4 = output.y;
@@ -1440,9 +1440,9 @@ s32 func_15126378(Camera *camera) {
     f32 dx;
 
     state = camera->actorExtension;
-    aspect = D_800BE628[camera->viewIndex].scale_y / D_800BE628[camera->viewIndex].scale_x;
-    min_zoom = -(D_800BE628[camera->viewIndex].scale_x - 5.0f);
-    zoom_step = D_800BE628[camera->viewIndex].scale_x * 0.02f;
+    aspect = gViews[camera->viewIndex].scale_y / gViews[camera->viewIndex].scale_x;
+    min_zoom = -(gViews[camera->viewIndex].scale_x - 5.0f);
+    zoom_step = gViews[camera->viewIndex].scale_x * 0.02f;
     mode = camera->actorContext;
     if ((mode == 0xC && camera->actor->animationId.uh != 0x76) || mode == 0x1B) {
         camera->pressedButtons |= 0x10;
@@ -1478,16 +1478,16 @@ s32 func_15126378(Camera *camera) {
         }
         func_15048758(&angle);
         radians = angle * 0.017453292f;
-        func_151239CC(camera, CAMERA_SLOT_AIM);
+        camera_restore_mode(camera, CAMERA_SLOT_AIM);
         state->firstPersonView = 2;
         func_151C9BA0(camera, mode);
         // RULE-EXCEPTION: reload, the reference reloads camera->actorExtension (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
         func_1512623C(player, camera->actorExtension, mode, &camera->position.x, &camera->position.y, &camera->position.z,
                       camera->specialFlags & 0x10);
-        camera->lookAt.x = camera->position.x + func_15047D60(radians) * 100.0f;
+        camera->lookAt.x = camera->position.x + sinf(radians) * 100.0f;
         // RULE-EXCEPTION: reload, the reference reloads camera->actorExtension (lw t8,0x3D4(s0)) at 0x151266B0; state here scores 1160
         camera->lookAt.y = camera->actor->y_position + camera->actorExtension->height * 0.75f;
-        camera->lookAt.z = camera->position.z + func_15047C00(radians) * 100.0f;
+        camera->lookAt.z = camera->position.z + cosf(radians) * 100.0f;
         state->viewOrigin = camera->position;
         state->unk_18C = camera->yaw;
         state->unk_160 = camera->position;
@@ -1522,7 +1522,7 @@ s32 func_15126378(Camera *camera) {
         camera->targetFovOffsetX = state->viewZoomX;
         camera->targetFovOffsetY = state->viewZoomY;
         func_1510B32C(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f);
-        D_800BE628[camera->viewIndex].field84 = 1.0f;
+        gViews[camera->viewIndex].field84 = 1.0f;
         func_150627D4(camera->actor);
         D_800DBFF4[camera->viewIndex] = 2;
         if (mode == 0x24 || mode == 0x23) {
@@ -1587,10 +1587,10 @@ s32 func_15126378(Camera *camera) {
             state->viewPitchTarget = (state->viewPitchTarget < -80.0f) ? -80.0f
                 : ((state->viewPitchTarget > 80.0f) ? 80.0f : state->viewPitchTarget);
         }
-        func_15049688(&state->viewYaw, state->viewYawTarget, &state->viewYawSpeed, 6.0f, 8.0f, camera->timeStep);
-        func_15049688(&state->viewPitch, state->viewPitchTarget, &state->viewPitchSpeed, 6.0f, 8.0f, camera->timeStep);
-        // RULE-EXCEPTION: always-true test, the reference compares mode with 0x29 at 0x15127060 and 0x1F at 0x1512706C before reading D_800BE616; without the test 3999
-        if (mode != 0x16 && mode != 0xC && (mode != 0x29 || mode != 0x1F || D_800BE616 != 0) &&
+        math_spring_angle_to_target(&state->viewYaw, state->viewYawTarget, &state->viewYawSpeed, 6.0f, 8.0f, camera->timeStep);
+        math_spring_angle_to_target(&state->viewPitch, state->viewPitchTarget, &state->viewPitchSpeed, 6.0f, 8.0f, camera->timeStep);
+        // RULE-EXCEPTION: always-true test, the reference compares mode with 0x29 at 0x15127060 and 0x1F at 0x1512706C before reading gMultiplayer; without the test 3999
+        if (mode != 0x16 && mode != 0xC && (mode != 0x29 || mode != 0x1F || gMultiplayer != 0) &&
             (buttons & 0xC) != 0xC) {
             // RULE-EXCEPTION: redundant test, the reference re-tests mode == 0xC (beq t1,v0) at 0x151270A4; without it 535
             if ((buttons & 8) && min_zoom < camera->targetFovOffsetX && mode != 0xC) {
@@ -1624,11 +1624,11 @@ s32 func_15126378(Camera *camera) {
         state->viewZoomX = camera->targetFovOffsetX;
         state->viewZoomY = camera->targetFovOffsetY;
         dir.x = 1.0f;
-        x = func_15047C00(state->viewPitch * -0.017453292f) * dir.x;
-        dir.y = func_15047D60(state->viewPitch * -0.017453292f) * dir.x;
+        x = cosf(state->viewPitch * -0.017453292f) * dir.x;
+        dir.y = sinf(state->viewPitch * -0.017453292f) * dir.x;
         dir.x = x;
-        x = func_15047C00(state->viewYaw * -0.017453292f) * dir.x;
-        dir.z = func_15047D60(state->viewYaw * -0.017453292f) * dir.x;
+        x = cosf(state->viewYaw * -0.017453292f) * dir.x;
+        dir.z = sinf(state->viewYaw * -0.017453292f) * dir.x;
         dir.x = x;
         camera->lookAt.x = camera->position.x + dir.x;
         camera->lookAt.y = camera->position.y + dir.y;
@@ -1640,15 +1640,15 @@ s32 func_15126378(Camera *camera) {
         state->viewOrigin = camera->position;
         state->viewDirection = dir;
         vector_subtract(&state->viewOrigin, &state->viewTarget, &state->viewDirection);
-        D_800BE628[camera->viewIndex].field84 = -0.94f * ratio + 1.0f;
-        func_1510B128(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY,
-                      D_800BE628[camera->viewIndex].field84, 71.0f * ratio + 54.0f);
+        gViews[camera->viewIndex].field84 = -0.94f * ratio + 1.0f;
+        view_set_field_of_view(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY,
+                      gViews[camera->viewIndex].field84, 71.0f * ratio + 54.0f);
         return 1;
     }
     // RULE-EXCEPTION: fall-off end, the reference leaves status in v0 (or v0,a0 at 0x15126B98) when status is neither 0 nor 2; return status scores 605
 }
 void sound_stop(u16);
-void func_10010F30(s32, s32, s32, s32, s32);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_151CC290(s32);
 /* This unit's complete .data section, two three-id rows at
  * 0x800894E0-0x800894EC plus end-of-object padding to 0x800894F0.
@@ -1699,14 +1699,14 @@ s32 func_15127520(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
             }
             arg0->handle = 0;
             *arg6 = D_800894E0[index][1];
-            func_10010F30(D_800894E0[index][1], 0x4E20, 0x40, 0, 0);
+            sound_play_with_pan(D_800894E0[index][1], 0x4E20, 0x40, 0, 0);
             arg0->flags &= ~0x80;
             flags = arg0->flags;
         } else {
             flags = arg0->flags;
             if (flags & 0x80) {
                 func_151CC290((s32)state);
-                func_10010F30(D_800894E0[index][2], 0x4E20, 0x40, 0, 0);
+                sound_play_with_pan(D_800894E0[index][2], 0x4E20, 0x40, 0, 0);
                 flags = arg0->flags;
             }
         }
@@ -1781,7 +1781,7 @@ s32 func_151277B0(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3,
     return 0;
 }
 void func_15048758(f32 *);
-void func_15049688(void *, f32, void *, f32, f32, f32);
+void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);
 
 s32 func_151279A0(Actor *arg0, OSContPad *arg1) {
@@ -1829,8 +1829,8 @@ s32 func_151279A0(Actor *arg0, OSContPad *arg1) {
         point.z = arg0->z_position;
         origin = point;
         // RULE-EXCEPTION: reuse and dead stores, point's home holds the eye and then these two values, overwritten before any read (0x15127B20 swc1 $ft0,0x64($sp); 0x15127BAC swc1 $ft4,0x64($sp); 0x15127BDC swc1 $ft3,0x6C($sp)); a separate eye Vec3f scores 328 with frame 0x80
-        point.x = func_15047D60(angle) * 100.0f + origin.x;
-        point.z = func_15047C00(angle) * 100.0f + origin.z;
+        point.x = sinf(angle) * 100.0f + origin.x;
+        point.z = cosf(angle) * 100.0f + origin.z;
         origin.y += arg0->y_position - arg0->old_y_position;
         if (!(buttons & 0x10) || mode == 0) {
             target->firstPersonView = 0;
@@ -1845,15 +1845,15 @@ s32 func_151279A0(Actor *arg0, OSContPad *arg1) {
         } else {
             target->viewPitchTarget = target->viewPitchTarget < -80.0f ? -80.0f : target->viewPitchTarget > 80.0f ? 80.0f : target->viewPitchTarget;
         }
-        func_15049688(&target->viewYaw, target->viewYawTarget, &target->viewYawSpeed, 6.0f, 8.0f, scale);
-        func_15049688(&target->viewPitch, target->viewPitchTarget, &target->viewPitchSpeed, 6.0f, 8.0f, scale);
+        math_spring_angle_to_target(&target->viewYaw, target->viewYawTarget, &target->viewYawSpeed, 6.0f, 8.0f, scale);
+        math_spring_angle_to_target(&target->viewPitch, target->viewPitchTarget, &target->viewPitchSpeed, 6.0f, 8.0f, scale);
         // RULE-EXCEPTION: in-place update, direction.x holds 1.0f and is then rotated in place (0x15127D80 swc1 $ft3,0x48($sp); 0x15127D94 lwc1 $ft5,0x48($sp); 0x15127DC8 swc1 $fv1,0x48($sp)); the 1.0f literal form scores 2029
         direction.x = 1.0f;
-        horizontal = func_15047C00(target->viewPitch * -0.017453292f) * direction.x;
-        direction.y = func_15047D60(target->viewPitch * -0.017453292f) * direction.x;
+        horizontal = cosf(target->viewPitch * -0.017453292f) * direction.x;
+        direction.y = sinf(target->viewPitch * -0.017453292f) * direction.x;
         direction.x = horizontal;
-        horizontal = func_15047C00(target->viewYaw * -0.017453292f) * direction.x;
-        direction.z = func_15047D60(target->viewYaw * -0.017453292f) * direction.x;
+        horizontal = cosf(target->viewYaw * -0.017453292f) * direction.x;
+        direction.z = sinf(target->viewYaw * -0.017453292f) * direction.x;
         direction.x = horizontal;
         point.x = origin.x + horizontal;
         point.y = origin.y + direction.y;
@@ -1875,7 +1875,7 @@ void func_15127EB8(Camera *arg0)
   Actor *v0;
   Actor *v1;
   u8 index;
-  func_151239CC(arg0, CAMERA_SLOT_AIM);
+  camera_restore_mode(arg0, CAMERA_SLOT_AIM);
   arg0->actorExtension->firstPersonView = 0;
   func_151C9ED4(arg0);
   arg0->fovOffsetX = 0.0f;
@@ -1883,7 +1883,7 @@ void func_15127EB8(Camera *arg0)
   arg0->targetFovOffsetX = 0.0f;
   arg0->targetFovOffsetY = 0.0f;
   func_1510B32C(arg0->viewIndex, 0.0f, 0.0f, 1.0f);
-  D_800BE628[arg0->viewIndex].field84 = 1.0f;
+  gViews[arg0->viewIndex].field84 = 1.0f;
   func_150627D4(arg0->actor);
   D_800DBFF4[arg0->viewIndex] = 2;
   v1 = arg0->actor;
@@ -1957,7 +1957,7 @@ s32 func_15128030(Camera *arg0) {
         } else {
             state->fraction = 1.0f - (f32)arg0->blendTicksLeft / state->duration;
         }
-        func_15123568(arg0);
+        camera_update_zoom(arg0);
         state->endDistance = arg0->targetDistance;
         arg0->blendEndHeight = arg0->targetHeight;
         state->endLookAt.x = arg0->actor->x_position;
@@ -2127,7 +2127,7 @@ void func_1512868C(Camera *arg0) {
     arg0->angleOffsetPreset = 1;
     arg0->availableModes = 0xE;
     arg0->distancePreset = 3;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
     temp_v0 = arg0->viewIndex;
     temp_v1 = &gActors[temp_v0];
     arg0->actor = temp_v1;

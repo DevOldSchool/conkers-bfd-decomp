@@ -11,4 +11,4 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D5250/func_150A7DA0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D5250/matrix_translate.s")

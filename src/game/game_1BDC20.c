@@ -133,8 +133,8 @@ typedef struct Game1BDC20Effect {
     Game1BDC20Spawn spawn;
 } Game1BDC20Effect;
 
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
-void func_15143134(const f32 *, f32 *, s32);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 
 void func_15190898(void *arg0) {
@@ -180,7 +180,7 @@ void func_15190898(void *arg0) {
             for (i = 0, slot = self->slots; i < emitter->count; i++, slot++) {
                 if (slot->particle != NULL) {
                     slot->particle->previous = slot->particle->position;
-                    func_15143134((f32 *)&emitter->points[i].offset[0], &slot->particle->position.x,
+                    matrix_transform_offset((f32 *)&emitter->points[i].offset[0], &slot->particle->position.x,
                                   (s32)&self->spawn.actor->jointMatrices[emitter->points[i].joint]);
                     slot->timer -= gFrameTicks;
                     if (slot->timer < 0) {
@@ -195,7 +195,7 @@ void func_15190898(void *arg0) {
                         state->velocity[1] = 0.0f;
                         state->velocity[2] = vz;
                         func_1513F680(slot->particle, 0xD, 0x12, 0, 0xD);
-                        slot->particle->delay = (func_150ADA20() % (u32)(delay->range + 1)) + delay->base;
+                        slot->particle->delay = (random_u32() % (u32)(delay->range + 1)) + delay->base;
                         slot->particle->flags |= 1;
                         slot->particle = NULL;
                         self->count--;
@@ -256,28 +256,28 @@ void func_15190898(void *arg0) {
                         motion.unk_21 = 0;
                         motion.unk_22 = 0;
                         do {
-                            skip = func_150ADA20() % alive;
+                            skip = random_u32() % alive;
                             while (skip--) {
                                 tail = head;
                                 head = head->next;
                             }
                             index = head - self->slots;
-                            packet.alpha = (func_150ADA20() % 101) + 100;
+                            packet.alpha = (random_u32() % 101) + 100;
                             packet.width = 0.0f;
                             packet.height = 0.0f;
                             motion.low = shape->low;
                             motion.high = shape->high;
-                            motion.sizeA = (func_150ADA20() % 5) + 4;
-                            motion.sizeB = (func_150ADA20() % 5) + 4;
-                            func_15143134((f32 *)&emitter->points[index].offset[0], &packet.position.x,
+                            motion.sizeA = (random_u32() % 5) + 4;
+                            motion.sizeB = (random_u32() % 5) + 4;
+                            matrix_transform_offset((f32 *)&emitter->points[index].offset[0], &packet.position.x,
                                           (s32)&self->spawn.actor->jointMatrices[emitter->points[index].joint]);
                             packet.unk_28 = packet.position;
                             if (self->spawn.actor->waterY < packet.position.y - motion.low.y - motion.high.y) {
-                                flags = ((func_150ADA20() % 1) ? 1 : 0) | (D_800AB404[self->owner] ? 0 : 2);
-                                head->particle = func_1513D524(&packet, 0xC, 0, 0, 0xD, flags, 0x60, 0xFF, 0);
+                                flags = ((random_u32() % 1) ? 1 : 0) | (D_800AB404[self->owner] ? 0 : 2);
+                                head->particle = beam_effect_create(&packet, 0xC, 0, 0, 0xD, flags, 0x60, 0xFF, 0);
                                 if (head->particle != NULL) {
                                     memcpy(&head->particle->motion, &motion, 0x60);
-                                    head->timer = (func_150ADA20() % (u32)(emitter->lifeRange + 1)) + emitter->lifeBase;
+                                    head->timer = (random_u32() % (u32)(emitter->lifeRange + 1)) + emitter->lifeBase;
                                     alive--;
                                     head = head->next;
                                     tail->next = head;
@@ -325,9 +325,9 @@ s32 func_15190F9C(BeamEffect *arg0) {
     arg0->height += ((state->low.y + state->high.y * second) - arg0->height) * 0.5f;
     return 1;
 }
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+f32 cosf(f32);
+f32 sinf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -346,7 +346,7 @@ void *func_1519108C(BeamEffect *arg0, s16 arg1) {
     f32 angle;
     u8 fresh;
 
-    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     base = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
@@ -357,8 +357,8 @@ void *func_1519108C(BeamEffect *arg0, s16 arg1) {
         return 0;
     }
     sign = -1.0f;
-    x = (D_800DD1E8[arg1] * (arg0->unk_40.x - arg0->position.x) -
-         (arg0->unk_40.z - arg0->position.z) * D_800DD1D8[arg1]) * gFrameTimeStepInverse;
+    x = (gViewYawCos[arg1] * (arg0->unk_40.x - arg0->position.x) -
+         (arg0->unk_40.z - arg0->position.z) * gViewYawSin[arg1]) * gFrameTimeStepInverse;
     if (x < 0.0f) {
         sign = 1.0f;
         x = -x;
@@ -366,28 +366,28 @@ void *func_1519108C(BeamEffect *arg0, s16 arg1) {
     angle = ((Game1BDC20Motion *)(arg0 + 1))->dragB * sqrtf(x);
     if (1.5707964f < angle) angle = 1.5707964f;
     angle *= sign;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     widthCos = arg0->width * cosine;
     widthSin = arg0->width * sine;
     heightCos = arg0->height * cosine;
     heightSin = arg0->height * sine;
     neg = -widthCos;
-    vertices[0].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * neg);
+    vertices[0].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * neg);
     vertices[0].ob[1] = (s32)(arg0->position.y + widthSin);
-    vertices[0].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * neg);
+    vertices[0].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * neg);
     vertices[0].flag = 0;
-    vertices[1].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * widthCos);
+    vertices[1].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * widthCos);
     vertices[1].ob[1] = (s32)(arg0->position.y - widthSin);
-    vertices[1].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * widthCos);
+    vertices[1].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * widthCos);
     vertices[1].flag = 0;
-    vertices[2].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * (widthCos - heightSin));
+    vertices[2].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * (widthCos - heightSin));
     vertices[2].ob[1] = (s32)(arg0->position.y - widthSin - heightCos);
-    vertices[2].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * (widthCos - heightSin));
+    vertices[2].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * (widthCos - heightSin));
     vertices[2].flag = 0;
-    vertices[3].ob[0] = (s32)(arg0->position.x + D_800DD1E8[arg1] * -(widthCos + heightSin));
+    vertices[3].ob[0] = (s32)(arg0->position.x + gViewYawCos[arg1] * -(widthCos + heightSin));
     vertices[3].ob[1] = (s32)(arg0->position.y + widthSin - heightCos);
-    vertices[3].ob[2] = (s32)(arg0->position.z - D_800DD1D8[arg1] * -(widthCos + heightSin));
+    vertices[3].ob[2] = (s32)(arg0->position.z - gViewYawSin[arg1] * -(widthCos + heightSin));
     vertices[3].flag = 0;
     return base;
 }
@@ -409,7 +409,7 @@ void func_15191400(Game1BDC20Owner *arg0) {
             state->velocity[2] = 0.0f;
             delay = &D_800A9D40[state->shape];
             func_1513F680(entry->particle, 0xD, 0x12, 0, 0xD);
-            entry->particle->delay = (func_150ADA20() % (u32)(delay->range + 1)) + delay->base;
+            entry->particle->delay = (random_u32() % (u32)(delay->range + 1)) + delay->base;
             entry->particle->flags |= 1;
         }
     }
@@ -464,9 +464,9 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
             if (motion->contact.surface == 3) {
                 func_151DBCBC(motion->owner, arg0->width * arg0->height * 0.25f,
                              arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->group);
-            } else if (func_150ADA20() & 1) {
+            } else if (random_u32() & 1) {
                 func_151D9B8C(motion->owner, arg0->width * arg0->height * 0.15f,
-                             arg0->alpha, (s32)motion->contact.unk_4, position, func_150ADA20() % 41U + 0x50,
+                             arg0->alpha, (s32)motion->contact.unk_4, position, random_u32() % 41U + 0x50,
                              1, 1, 0, arg0->unk_C, arg0->group);
             } else {
                 func_151DAB58(motion->owner, arg0->width * arg0->height * 0.05f,

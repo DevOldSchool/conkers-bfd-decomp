@@ -27,7 +27,7 @@ s32 func_15159184(Actor *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
-        if (D_800C35EA[0] != 1) {
+        if (gCutsceneState[0] != 1) {
             var_v1 = 0;
         } else if ((arg0->waterY - 75.0f) < arg0->y_position) {
             var_v1 = 1;
@@ -98,7 +98,7 @@ s32 func_15159370(Actor *arg0, s8 *arg1) {
     u8 temp_v0_2;
 
     var_v1 = 0;
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         *(u8 *)arg1 = 0;
         var_v1 = 1;
     }
@@ -262,7 +262,7 @@ u8 func_151596BC(SpriteEffect *arg0, Vec3f *arg1) {
     return result;
 }
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_151303BC(SpriteEffectParams *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
@@ -304,24 +304,24 @@ void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     particle.velocity = *(Vec3f *)arg1;
-    if (func_150ADA20() & 1) particle.flags |= 0x40;
-    if (func_150ADA20() & 1) particle.flags |= 0x80;
-    particle.timer = (func_150ADA20() % 25U) + 0x1E;
+    if (random_u32() & 1) particle.flags |= 0x40;
+    if (random_u32() & 1) particle.flags |= 0x80;
+    particle.timer = (random_u32() % 25U) + 0x1E;
     particle.fadeTime = 0x1E;
     particle.fadeRate = 8;
-    particle.alpha = (func_150ADA20() % 101U) + 0x64;
-    particle.halfHeight = func_150ADA68() * 20.0f + 49.0f;
+    particle.alpha = (random_u32() % 101U) + 0x64;
+    particle.halfHeight = random_fraction() * 20.0f + 49.0f;
     particle.halfWidth = particle.halfHeight;
     motion.size = particle.halfHeight;
-    motion.step0 = (func_150ADA20() % 5U) + 4;
-    motion.step1 = (func_150ADA20() % 5U) + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.step2 = (func_150ADA20() % 5U) + 4;
-    motion.step3 = (func_150ADA20() % 5U) + 4;
-    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    particle.gravity = (func_150ADA68() * 254.0f + 108.0f) * 0.001f;
+    motion.step0 = (random_u32() % 5U) + 4;
+    motion.step1 = (random_u32() % 5U) + 4;
+    motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.step2 = (random_u32() % 5U) + 4;
+    motion.step3 = (random_u32() % 5U) + 4;
+    motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    particle.gravity = (random_fraction() * 254.0f + 108.0f) * 0.001f;
     result = func_151303BC(&particle, 2, 0x28);
     if (result != NULL) {
         memcpy(result + 1, &motion, 0x28);
@@ -351,10 +351,10 @@ typedef struct {
     f32 angle, spin;
 } Game159C08Motion;
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+f32 sinf(f32);
+f32 cosf(f32);
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 func_151454BC(u8, f32, void *);
 
 void func_15159C08(TimedEffect *arg0) {
@@ -366,7 +366,7 @@ void func_15159C08(TimedEffect *arg0) {
     if (!func_151454BC(D_800BE9EB, 3000.0f, emitter)) {
         return;
     }
-    emitter[10] += (emitter[11] + func_150ADA68() * emitter[12]) * gFrameTimeStep;
+    emitter[10] += (emitter[11] + random_fraction() * emitter[12]) * gFrameTimeStep;
     if (emitter[10] > 1.0f) {
         f32 angle;
         f32 radius;
@@ -405,24 +405,24 @@ void func_15159C08(TimedEffect *arg0) {
         motion.phase1 = 0;
         particle.gravity = 0.0f;
         do {
-            angle = func_150ADA68() * 6.2831855f;
-            radius = emitter[7] * func_150ADA68();
-            x = func_15047D60(angle) * radius;
-            z = func_15047C00(angle) * radius;
-            func_150A8050(matrix, emitter[8], emitter[9], 0.0f);
-            func_150A7960(matrix, x, 0.0f, z, &motion.offset.x, &motion.offset.y, &motion.offset.z);
-            motion.angle = func_150ADA68() * 6.2831855f;
-            motion.spin = (func_150ADA68() * 320.0f + -160.0f) * 0.001f;
+            angle = random_fraction() * 6.2831855f;
+            radius = emitter[7] * random_fraction();
+            x = sinf(angle) * radius;
+            z = cosf(angle) * radius;
+            matrix_rotate(matrix, emitter[8], emitter[9], 0.0f);
+            matrix_transform_point(matrix, x, 0.0f, z, &motion.offset.x, &motion.offset.y, &motion.offset.z);
+            motion.angle = random_fraction() * 6.2831855f;
+            motion.spin = (random_fraction() * 320.0f + -160.0f) * 0.001f;
             {
                 f32 dist;
                 f32 spread;
                 s32 duration;
                 SpriteEffect *result;
 
-                speed = (func_150ADA68() * 161.0f + 446.0f) * 0.01f;
+                speed = (random_fraction() * 161.0f + 446.0f) * 0.01f;
                 inv = 1.0f / speed;
                 dist = emitter[6] * inv;
-                spread = (func_150ADA68() * 6596.0f + 2402.0f) * 0.1f * inv;
+                spread = (random_fraction() * 6596.0f + 2402.0f) * 0.1f * inv;
                 particle.velocity.x = emitter[3] * speed;
                 particle.velocity.y = emitter[4] * speed;
                 particle.velocity.z = emitter[5] * speed;
@@ -435,16 +435,16 @@ void func_15159C08(TimedEffect *arg0) {
                 particle.fadeRate = 255 / duration;
                 particle.flags &= ~0xC0;
                 particle.fadeTime = duration;
-                if (func_150ADA20() & 1) particle.flags |= 0x40;
-                if (func_150ADA20() & 1) particle.flags |= 0x80;
-                particle.alpha = (func_150ADA20() % 51U) + 0x7C;
-                particle.halfHeight = func_150ADA68() * 100.0f + 240.0f;
+                if (random_u32() & 1) particle.flags |= 0x40;
+                if (random_u32() & 1) particle.flags |= 0x80;
+                particle.alpha = (random_u32() % 51U) + 0x7C;
+                particle.halfHeight = random_fraction() * 100.0f + 240.0f;
                 particle.halfWidth = particle.halfHeight;
                 motion.size = particle.halfHeight;
-                motion.step0 = (func_150ADA20() % 5U) + 4;
-                motion.step1 = (func_150ADA20() % 5U) + 4;
-                motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-                motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
+                motion.step0 = (random_u32() % 5U) + 4;
+                motion.step1 = (random_u32() % 5U) + 4;
+                motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+                motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
                 result = func_151303BC(&particle, 2, 0x24);
                 if (result != NULL) {
                     memcpy(result + 1, &motion, 0x24);
@@ -455,9 +455,9 @@ void func_15159C08(TimedEffect *arg0) {
     }
 }
 
-/* Call context: func_15047D60: unique active project prototype */
+/* Call context: sinf: unique active project prototype */
 /* Call context: effect_cos_byte: unique active project prototype */
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_1515A11C(SpriteEffect *arg0, s32 arg1) {
@@ -476,7 +476,7 @@ s32 func_1515A11C(SpriteEffect *arg0, s32 arg1) {
 
         motion->angle += motion->spin * gFrameTimeStep;
         motion->angle = math_wrap_two_pi(motion->angle);
-        angle = func_15047D60(motion->angle);
+        angle = sinf(motion->angle);
         arg0->offset.x = motion->offset.x * angle;
         arg0->offset.y = motion->offset.y * angle;
         arg0->offset.z = motion->offset.z * angle;
@@ -520,9 +520,9 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
     particle.intensity = 0xFF;
     particle.unk_22 = 0;
     particle.unk_24 = 0.0f;
-    if (func_150ADA20() & 1) first = 0x40;
+    if (random_u32() & 1) first = 0x40;
     else first = 0;
-    particle.flags = ((func_150ADA20() & 1) ? 0x80 : 0) | 0x1007 | first | 0x8000 | 0x4000;
+    particle.flags = ((random_u32() & 1) ? 0x80 : 0) | 0x1007 | first | 0x8000 | 0x4000;
     particle.unk_60 = 6;
     particle.unk_61 = 8;
     if (((u8 *)&arg8)[3] != 0) particle.updateCallback = 0x15;
@@ -538,19 +538,19 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
     motion.size = arg5;
     particle.halfWidth = arg5;
     particle.halfHeight = arg5;
-    motion.phase0 = func_150ADA20() & 0xFF;
-    motion.phase1 = func_150ADA20() & 0xFF;
-    motion.step0 = func_150ADA20() % 5U + 4;
-    motion.step1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    amount = func_150ADA68() * 0.25f;
+    motion.phase0 = random_u32() & 0xFF;
+    motion.phase1 = random_u32() & 0xFF;
+    motion.step0 = random_u32() % 5U + 4;
+    motion.step1 = random_u32() % 5U + 4;
+    motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    amount = random_fraction() * 0.25f;
     motion.phase2 = 0;
     motion.phase3 = 0;
     motion.amount1 = (amount + 0.15f) * motion.size;
-    motion.step2 = func_150ADA20() % 5U + 4;
-    motion.step3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
+    motion.step2 = random_u32() % 5U + 4;
+    motion.step3 = random_u32() % 5U + 4;
+    motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
     particle.velocity = *(Vec3f *)arg1;
     particle.callbackSet = 0;
     particle.timer = ((s16 *)&arg6)[1];
@@ -569,7 +569,7 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
             } else motion.limit = 10000.0f;
         } else motion.limit = 10000.0f;
     }
-    result = func_15130280(&particle, 2, (struct Game15D730CopyBlock *)arg4,
+    result = sprite_effect_create_with_ground(&particle, 2, (struct Game15D730CopyBlock *)arg4,
                            0x24, ((u8 *)&arg9)[3], group);
     if (result != 0) {
         memcpy(result + 1, &motion, 0x24);
@@ -603,7 +603,7 @@ s32 func_1515A60C(SpriteEffect *arg0, Vec3f *arg1) {
     return 1;
 }
 s32 func_1515A60C(SpriteEffect *, Vec3f *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
     Game1865D0A238Motion *motion = (Game1865D0A238Motion *)(arg0 + 1);
@@ -630,7 +630,7 @@ u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
         position[1] = motion->limit;
         result = 0;
     }
-    if (result == 0 && func_150ADA68() < 0.2f && arg0->ground.active == 3) {
+    if (result == 0 && random_fraction() < 0.2f && arg0->ground.active == 3) {
         func_151DBCBC(func_151D8E20() & 0xFF, motion->size * 0.2f,
                       arg0->alpha, (s32)arg0->ground.points, position,
                       arg0->unk_0C, arg0->link.group);
@@ -753,7 +753,7 @@ void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 scale, s32 a
     spawn.input = *arg1;
     spawn.scale = scale;
     spawn.copied = arg0->copied;
-    result = timer_callback_object_create((s16)((func_150ADA20() % (u32)(range->range + 1)) + range->base), -1, 0x3F, -1, 1, 0, 0x3C,
+    result = timer_callback_object_create((s16)((random_u32() % (u32)(range->range + 1)) + range->base), -1, 0x3F, -1, 1, 0, 0x3C,
                           arg0->valueC, arg0->group);
     if (result != 0) {
         memcpy(result + 1, &spawn, 0x3C);
@@ -779,7 +779,7 @@ void func_1515AB88(TimedEffect *arg0) {
     Game1865D0AB88State *state;
 
     state = (Game1865D0AB88State *)(arg0 + 1);
-    state->pending += (state->rateBase + func_150ADA68() * state->rateRange) * gFrameTimeStep;
+    state->pending += (state->rateBase + random_fraction() * state->rateRange) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         s32 first;
 
@@ -823,24 +823,24 @@ void func_1515AB88(TimedEffect *arg0) {
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
         do {
-            motion.step0 = func_150ADA20() % 5U + 4;
-            motion.step1 = func_150ADA20() % 5U + 4;
-            motion.size = packet.halfWidth = packet.halfHeight = func_150ADA68() * state->sizeRange + state->sizeBase;
-            motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-            motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-            motion.step2 = func_150ADA20() % 5U + 4;
-            motion.step3 = func_150ADA20() % 5U + 4;
-            motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-            motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-            packet.gravity = func_150ADA68() * state->rotationRange + state->rotationBase;
-            packet.alpha = func_150ADA20() % (u32)(state->alphaRange + 1) + state->alphaBase;
-            if (func_150ADA20() & 1) {
+            motion.step0 = random_u32() % 5U + 4;
+            motion.step1 = random_u32() % 5U + 4;
+            motion.size = packet.halfWidth = packet.halfHeight = random_fraction() * state->sizeRange + state->sizeBase;
+            motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+            motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+            motion.step2 = random_u32() % 5U + 4;
+            motion.step3 = random_u32() % 5U + 4;
+            motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+            motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+            packet.gravity = random_fraction() * state->rotationRange + state->rotationBase;
+            packet.alpha = random_u32() % (u32)(state->alphaRange + 1) + state->alphaBase;
+            if (random_u32() & 1) {
                 first = 0x40;
             } else {
                 first = 0;
             }
-            packet.flags = ((func_150ADA20() & 1) ? 0x80 : 0) | 6 | first | 0x1000 | 0x2000 | 0x4000 | 0x8000;
-            result = func_15130280(&packet, 2, NULL, 0x28, arg0->unk_0C, arg0->link.group);
+            packet.flags = ((random_u32() & 1) ? 0x80 : 0) | 6 | first | 0x1000 | 0x2000 | 0x4000 | 0x8000;
+            result = sprite_effect_create_with_ground(&packet, 2, NULL, 0x28, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &motion, sizeof(motion));
             }

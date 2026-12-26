@@ -36,7 +36,7 @@ void func_150C8350(void) {
                 D_800BE4E0[i].speed = D_800BE4E0[i].speed + step * sign;
             }
         }
-        D_800BE4E0[i].pos += D_800BE4E0[i].speed * D_800BE4E0[i].dir * D_800BE9A0;
+        D_800BE4E0[i].pos += D_800BE4E0[i].speed * D_800BE4E0[i].dir * gFrameSteps;
         pos = D_800BE4E0[i].pos;
         if (pos >= 0x500) {
             D_800BE4E0[i].pos = pos - 0x500;
@@ -71,12 +71,12 @@ void func_150C851C(s32 target) {
         range = ((s32)(target * 0x32) >> 8) + 0x32; base = (s32)(target * 0x12C) >> 8;
         for (i = 0; i < 10; i++) {
             target = base;
-            target += func_150ADA20() % (u32)range;
+            target += random_u32() % (u32)range;
             D_800BE4E0[i].target = target;
         }
     }
 }
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 typedef struct GameF5800Command {
     u32 w0;
@@ -104,7 +104,7 @@ GameF5800Command *level_w1_dino_arena_draw(GameF5800Command *arg0) {
         if (((TextureSwing *)((u8 *)D_800BE4E0 + record_offset))->table >= 2) {
             ((TextureSwing *)((u8 *)D_800BE4E0 + record_offset))->table = 0;
         }
-        result = func_1510D0EC(tables.entries[((TextureSwing *)((u8 *)D_800BE4E0 + record_offset))->table][variant], workspace, 3, 0);
+        result = flat_asset_load(tables.entries[((TextureSwing *)((u8 *)D_800BE4E0 + record_offset))->table][variant], workspace, 3, 0);
         { GameF5800Command *command = arg0++; command->w0 = (command_offset & 0xFFFF) | 0xDB060000; command->w1 = result; }
     }
     return arg0;

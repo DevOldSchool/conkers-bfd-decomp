@@ -43,20 +43,20 @@ void func_1519CFA0(Game1CA420Actor *arg0) {
     arg0->flags &= ~2;
     packet->flags = (packet->flags |= 1) | 4;
 }
-/* Call context: func_1514EDF0: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
 void func_1519CFD0(TrailEffect *arg0) {
     void **temp_v0;
 
     temp_v0 = (void **)arg0->data;
-    func_1514EDF0(arg0, *temp_v0);
+    actor_detach_effect(arg0, *temp_v0);
     func_151478F4(arg0);
 }
-/* Call context: func_1514EDF0: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
 void func_1519D000(TrailEffect *arg0) {
     void **temp_v0;
 
     temp_v0 = (void **)arg0->data;
-    func_1514EDF0(arg0, *temp_v0);
+    actor_detach_effect(arg0, *temp_v0);
     func_15147928(arg0);
 }
 
@@ -143,7 +143,7 @@ typedef struct Game1CA420TrailData {
 struct Game1CA420Transform;
 s32 func_1519E304(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 group) {
     struct {
@@ -196,7 +196,7 @@ s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 gro
         locals.spawn.flags |= 4;
     }
     locals.spawn.callbackSet = 4;
-    result = func_15147A80(&locals.spawn, (void *)0x60, 0x24, 3, 3, 3,
+    result = trail_effect_create(&locals.spawn, (void *)0x60, 0x24, 3, 3, 3,
                            0, 0, 0, arg4, group);
     if (result != 0) {
         memcpy(result->packet, &locals.data, sizeof(locals.data));
@@ -349,7 +349,7 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
         if (effect != NULL) {
             memcpy(&effect->link, &link, sizeof(link));
             if (func_1514ED3C(((Game1CA420TrailOwner *)data->owner)->links, arg0, NULL) != 0) {
-                func_1514EC1C((s32)effect, (s32)data->owner, 0x11);
+                actor_attach_effect((s32)effect, (s32)data->owner, 0x11);
             }
         }
         return 1;
@@ -397,7 +397,7 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
             particle->angle = angle;
             particle->fade = data->fade;
             particle->delay = data->delay;
-            data->shade += data->field48 + func_150ADA20() % (u32)(data->field4A + 1);
+            data->shade += data->field48 + random_u32() % (u32)(data->field4A + 1);
             particle->active = 0xFF;
             particle->velocity.y += data->field24 * time;
             particle->position.x += particle->velocity.x * time;
@@ -462,12 +462,12 @@ typedef struct Game1CA420Vertex {
     u8 r, g, b, a;
 } Game1CA420Vertex;
 
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
     Game1CA420Vertex *vtx;
@@ -489,7 +489,7 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
     s32 cursor;
 
     if (arg0->count >= 2) {
-        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Game1CA420Vertex), (void **)&vtx, NULL);
+        double_buffer_get(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Game1CA420Vertex), (void **)&vtx, NULL);
         if (vtx != NULL) {
             data = arg0->data;
             particles = arg0->particles;
@@ -531,11 +531,11 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
                     remaining--;
                 } while (remaining != 0 && cursor != arg0->tail);
             }
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             gdl = render_set_env_color(gdl, data->field40, data->field40, data->field40, 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 6, &flag);
             gdl = render_set_geometry_mode(gdl, 1, 0x160600);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -543,8 +543,8 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
                 }
                 position = arg0->current;
                 previousShade = particles[index].shade;
-                previousWidthX = particles[index].angle * D_800DD1E8[arg2];
-                previousWidthZ = particles[index].angle * D_800DD1D8[arg2];
+                previousWidthX = particles[index].angle * gViewYawCos[arg2];
+                previousWidthZ = particles[index].angle * gViewYawSin[arg2];
                 previousAlpha = (particles[index].fade * particles[index].active) >> 8;
             } else {
                 previous = arg0->tail - 1;
@@ -556,16 +556,16 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
                     index = arg0->capacity - 1;
                 }
                 position = particles[previous].position;
-                previousWidthX = particles[previous].angle * D_800DD1E8[arg2];
+                previousWidthX = particles[previous].angle * gViewYawCos[arg2];
                 previousShade = particles[previous].shade;
-                previousWidthZ = particles[previous].angle * D_800DD1D8[arg2];
+                previousWidthZ = particles[previous].angle * gViewYawSin[arg2];
                 previousAlpha = (particles[previous].fade * particles[previous].active) >> 8;
             }
             next = particles[index].position;
             alpha = (particles[index].fade * particles[index].active) >> 8;
             shade = particles[index].shade;
-            widthX = particles[index].angle * D_800DD1E8[arg2];
-            widthZ = particles[index].angle * D_800DD1D8[arg2];
+            widthX = particles[index].angle * gViewYawCos[arg2];
+            widthZ = particles[index].angle * gViewYawSin[arg2];
             vtx->x = position.x + previousWidthX;
             vtx->y = position.y;
             vtx->z = position.z - previousWidthZ;
@@ -631,9 +631,9 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
                     position = particles[previous].position;
                     next = particles[index].position;
                     alpha = (particles[index].fade * particles[index].active) >> 8;
-                    widthX = particles[index].angle * D_800DD1E8[arg2];
+                    widthX = particles[index].angle * gViewYawCos[arg2];
                     shade = particles[index].shade;
-                    widthZ = particles[index].angle * D_800DD1D8[arg2];
+                    widthZ = particles[index].angle * gViewYawSin[arg2];
                 }
             } while (previous != arg0->head);
         }
@@ -683,7 +683,7 @@ typedef struct Game1CA420Transform {
     f32 position[3];
 } Game1CA420Transform;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 func_1519E304(Game1CA420Transform *arg0, f32 *arg1,
                     f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
@@ -694,7 +694,7 @@ s32 func_1519E304(Game1CA420Transform *arg0, f32 *arg1,
     if (matrix == NULL) {
         return 0;
     }
-    func_15143134(arg0->position, transformed, (s32)matrix + (arg0->index << 6));
+    matrix_transform_offset(arg0->position, transformed, (s32)matrix + (arg0->index << 6));
     arg1[0] = ((transformed[0] - arg2) * arg5) + arg2;
     arg1[1] = ((transformed[1] - arg3) * arg5) + arg3;
     arg1[2] = ((transformed[2] - arg4) * arg5) + arg4;
@@ -738,7 +738,7 @@ void func_1519E464(TimedEffect *arg0) {
                                arg0->flags & 1, arg0->unk_0C, arg0->link.group);
         if (locals.result != 0) {
             if (func_1514ED3C(locals.link->actor->attachedEffects, arg0, 0) != 0) {
-                func_1514EC1C(locals.result, (s32)locals.link->actor, 0x10);
+                actor_attach_effect(locals.result, (s32)locals.link->actor, 0x10);
             }
         }
     }
@@ -855,14 +855,14 @@ void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 /* Call context: func_1514933C: unique active project prototype */
-/* Call context: func_1514EDF0: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
 
 void func_1519E8CC(TimedEffect *arg0) {
-    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_1514933C(arg0);
 }
 void func_1519E8F8(TimedEffect *arg0) {
-    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_15149368(arg0);
 }
 /* Call context: func_1514933C: unique active project prototype */

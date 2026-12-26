@@ -60,9 +60,9 @@ const f32 D_800AAD94[5][2] = {
     { 0.04f, 0.032258064f },
 };
 
-void func_150A8050(void *, f32, f32, f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
+void matrix_rotate(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 typedef struct SightBeamState {
     f32 field00;            // x of the point, centre + sine * radius
@@ -128,8 +128,8 @@ s32 func_151C71A0(Zone *arg0) {
     origin.x = arg0->x;
     origin.y = arg0->y;
     origin.z = arg0->z;
-    func_150A8050(matrix, arg0->pitch, arg0->yaw, 0.0f);
-    func_150A7960(matrix, 0.0f, (f32)arg0->height, 0.0f,
+    matrix_rotate(matrix, arg0->pitch, arg0->yaw, 0.0f);
+    matrix_transform_point(matrix, 0.0f, (f32)arg0->height, 0.0f,
                   &end.x, &end.y, &end.z);
     end.x += origin.x;
     end.y += origin.y;
@@ -143,11 +143,11 @@ s32 func_151C71A0(Zone *arg0) {
     reverse.x = -direction.x;
     reverse.y = -direction.y;
     reverse.z = -direction.z;
-    hit = func_150AC9C0(middle.x, middle.y, middle.z,
+    hit = collision_cast_ray(middle.x, middle.y, middle.z,
                          reverse.x, reverse.y, reverse.z, 0,
                          triangle1, &point1[0], &point1[1], &point1[2],
                          &distance1, &object1, 0, 0.0f);
-    secondHit = func_150AC9C0(middle.x, middle.y, middle.z,
+    secondHit = collision_cast_ray(middle.x, middle.y, middle.z,
                        direction.x, direction.y, direction.z, 0,
                        triangle2, &point2[0], &point2[1], &point2[2],
                        &distance2, &object2, 0, 0.0f);
@@ -175,9 +175,9 @@ s32 func_151C71A0(Zone *arg0) {
 }
 
 
-void func_1510F800(s32);
-void *func_1510FD20(s32, s32);
-f32 func_150ADA68(void);
+void collision_select_layer(s32);
+void *spatial_tree_find_leaf(s32, s32);
+f32 random_fraction(void);
 void func_151C9198(ModelEffect **, Vec3f *, void *, s32, s32, u8, u8, u8, s32);
 void *func_1513D4B8(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
@@ -195,9 +195,9 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     SightBeamState beam;
     s32 position[3];
 
-    func_1510F800(0);
-    beam.area0 = func_1510FD20((s32)start[0], (s32)start[2]);
-    beam.area1 = func_1510FD20((s32)end[0], (s32)end[2]);
+    collision_select_layer(0);
+    beam.area0 = spatial_tree_find_leaf((s32)start[0], (s32)start[2]);
+    beam.area1 = spatial_tree_find_leaf((s32)end[0], (s32)end[2]);
     if (beam.area0 == NULL || beam.area1 == NULL) {
         return NULL;
     }
@@ -216,14 +216,14 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     beam.field80 = arg11;
     beam.field82 = arg12;
     beam.field84 = arg10 + arg11;
-    beam.field00 = beam.field08 = func_150ADA68() * 1024.0f + -2560.0f + 2048.0f;
-    beam.field04 = beam.field0C = func_150ADA68() * 1024.0f + 1536.0f + 2048.0f;
-    beam.field10 = func_150ADA68() * 768.0f + 768.0f;
-    beam.field14 = func_150ADA68() * 768.0f + 768.0f;
-    beam.field18 = func_150ADA68() * 6.2831855f;
-    beam.field1C = func_150ADA68() * 6.2831855f;
-    beam.field20 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
-    beam.field24 = (func_150ADA68() * 80.0f + 50.0f) * 0.001f;
+    beam.field00 = beam.field08 = random_fraction() * 1024.0f + -2560.0f + 2048.0f;
+    beam.field04 = beam.field0C = random_fraction() * 1024.0f + 1536.0f + 2048.0f;
+    beam.field10 = random_fraction() * 768.0f + 768.0f;
+    beam.field14 = random_fraction() * 768.0f + 768.0f;
+    beam.field18 = random_fraction() * 6.2831855f;
+    beam.field1C = random_fraction() * 6.2831855f;
+    beam.field20 = (random_fraction() * 80.0f + 50.0f) * 0.001f;
+    beam.field24 = (random_fraction() * 80.0f + 50.0f) * 0.001f;
     {
         f32 back[3];
 
@@ -297,7 +297,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     descriptor.intensity = 0xFF;
     descriptor.unk_46 = 0;
     descriptor.unk_47 = 6;
-    effect = func_1513D4B8(&descriptor, &D_800A4AA0, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, group);
+    effect = func_1513D4B8(&descriptor, &gBeamDefaultColors, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, group);
     if (effect != NULL) {
         SightBeamState *state;
 
@@ -339,7 +339,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
         }
         if (state->light != 0) {
             func_1000FA64(0x4D0, position[0], position[1], position[2], 0x1F40, 0xFA, 0x64,
-                          func_151C87AC, (s32)state, 0, 8, func_150ADA20() & 0xFF);
+                          func_151C87AC, (s32)state, 0, 8, random_u32() & 0xFF);
         }
     }
     return effect;
@@ -349,7 +349,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 Vec3f *camera_get_position(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct SightBeamVertex {
     s16 x, y, z, flag;
@@ -379,7 +379,7 @@ void *func_151C7E98(BeamEffect *arg0, s16 arg1) {
             return NULL;
         }
     }
-    func_151D5D60(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->vertexBuffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -436,7 +436,7 @@ void *func_151C7E98(BeamEffect *arg0, s16 arg1) {
     vertices->flag = 0;
     return result;
 }
-f32 func_150AD78C(f32);
+f32 math_sin(f32);
 f32 math_wrap_two_pi(f32);
 
 s32 func_151C82D0(BeamEffect *arg0) {
@@ -466,8 +466,8 @@ s32 func_151C82D0(BeamEffect *arg0) {
         state->field1C += state->field24 * gFrameTimeStep;
         state->field18 = math_wrap_two_pi(state->field18);
         state->field1C = math_wrap_two_pi(state->field1C);
-        state->field00 = func_150AD78C(state->field18) * state->field10 + state->field08;
-        state->field04 = func_150AD78C(state->field1C) * state->field14 + state->field0C;
+        state->field00 = math_sin(state->field18) * state->field10 + state->field08;
+        state->field04 = math_sin(state->field1C) * state->field14 + state->field0C;
         light = state->light;
         if (light != NULL) {
             light->light->disabled = 0;
@@ -513,7 +513,7 @@ s32 func_151C82D0(BeamEffect *arg0) {
         object3->flags &= 0xFFFDFFFF;
     }
     if (state->flags & 8) {
-        arg0->alpha = (u32)(func_150AD78C(state->field98) * 112.5f + 142.5f);
+        arg0->alpha = (u32)(math_sin(state->field98) * 112.5f + 142.5f);
         state->field98 = math_wrap_two_pi(state->field98 + state->field9C * gFrameTimeStep);
     }
     return 1;
@@ -634,7 +634,7 @@ s32 func_151C87E0(Actor *actor, BeamEffect *arg1) {
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
@@ -685,18 +685,18 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
     position[2] = arg1->position.z;
     light.flags = 3;
     light.updateCallback = -1;
-    light.timer = (func_150ADA20() % 9) + 0x11;
+    light.timer = (random_u32() % 9) + 0x11;
     light.callbackSet = 0;
-    light_effect_create(&light, position, (func_150ADA20() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
+    light_effect_create(&light, position, (random_u32() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
                   arg1->unk_0C, arg1->link.group);
     position[0] = arg1->unk_40.x;
     position[1] = arg1->unk_40.y;
     position[2] = arg1->unk_40.z;
-    light_effect_create(&light, position, (func_150ADA20() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
+    light_effect_create(&light, position, (random_u32() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
                   arg1->unk_0C, arg1->link.group);
-    func_150E7FEC((func_150ADA68() * 101.0f) + 55.0f, ((func_150ADA20() % 66) + 0xBE) & 0xFF,
+    func_150E7FEC((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
                   (s32)&state->triangle0, (s32)&arg1->position, -1, 1, 1, 0, 0, 0, arg1->unk_0C, 0);
-    func_150E7FEC((func_150ADA68() * 101.0f) + 55.0f, ((func_150ADA20() % 66) + 0xBE) & 0xFF,
+    func_150E7FEC((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
                   (s32)&state->triangle1, (s32)&arg1->unk_40, -1, 1, 1, 0, 0, 0, arg1->unk_0C, 0);
     if (actor != NULL) {
         func_15164F0C(2, actor->camera->viewIndex, NULL, arg1->unk_0C,
@@ -711,10 +711,10 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
     if (actor != NULL) {
         func_1505D024(actor, D_800AAC30[state->field94], 0, -1);
     }
-    sound_play(0x2F5, 0x7FFF, (s16)(func_150ADA20() % 500), 0, 0, arg1->position.x,
+    sound_play(0x2F5, 0x7FFF, (s16)(random_u32() % 500), 0, 0, arg1->position.x,
                   arg1->position.y, arg1->position.z, 0x7D0, 0x898);
     func_1000FA64(0x2F6, arg1->unk_40.x, arg1->unk_40.y, arg1->unk_40.z,
-                  0x7FFF, 0x898, 0x7D0, D_1000EC24, 5, 0, 0, func_150ADA20() % 500);
+                  0x7FFF, 0x898, 0x7D0, D_1000EC24, 5, 0, 0, random_u32() % 500);
     effect_destroy(arg1);
 }
 void *memcpy(void *, const void *, u32);
@@ -963,7 +963,7 @@ void func_151C95D8(BeamEffect *arg0) {
     }
     func_1513CAA0(arg0);
 }
-s32 func_151C96DC(FlareBeamEffect *arg0, s32 arg1) {
+s32 sight_beam_is_on(FlareBeamEffect *arg0, s32 arg1) {
     SightBeamState *temp_v0;
 
     temp_v0 = &(*(SightBeamEffect **)(arg0 + 1))->beam;
@@ -989,7 +989,7 @@ typedef struct EffectsSightTransform {
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(EffectsSightTransform *, Actor *);
 void func_150E83AC(void *, s16, u8, s32);
@@ -1028,19 +1028,19 @@ void func_151C9740(Actor *arg0, u8 arg1, s32 group) {
             hit = 1;
             impact.y = collision.values[0];
             impact.z = query.z;
-            func_150E7FEC(func_150ADA68() * 125.0f + 204.0f,
-                (func_150ADA20() % 101U + 0x9B) & 0xFF,
+            func_150E7FEC(random_fraction() * 125.0f + 204.0f,
+                (random_u32() % 101U + 0x9B) & 0xFF,
                 (s32)&collision.values[1], (s32)&impact,
-                func_150ADA20() % 302U + 0x1F4, 0, 1, 0, 0, 0, arg1, 0);
+                random_u32() % 302U + 0x1F4, 0, 1, 0, 0, 0, arg1, 0);
         }
     }
     func_151D5404(&origin, 506.0f, 1013.0f, 0.000987166888f, 0xF, 0x14, arg1, group);
     func_151D5334(&origin, 506.0f, 1013.0f, 0.000987166888f, 5, arg1, group);
     func_151D5514(&origin, arg1, group);
     func_151D3FF4(&origin.x, arg1, group);
-    func_150E83AC(hit ? &impact.x : &origin.x, (s16)(func_150ADA20() % 62U + 0x78), arg1, group);
-    func_151541B8(&origin, 2.0f * func_150ADA68() + 8.0f, 2.4641099f,
-        (f32)(func_150ADA20() % 56U + 0xC8), 0.0f, arg1, group);
+    func_150E83AC(hit ? &impact.x : &origin.x, (s16)(random_u32() % 62U + 0x78), arg1, group);
+    func_151541B8(&origin, 2.0f * random_fraction() + 8.0f, 2.4641099f,
+        (f32)(random_u32() % 56U + 0xC8), 0.0f, arg1, group);
     if (!airborne) {
         func_15136C3C(arg0, 0, 0, 1, 0, 0, arg1, group);
     }
@@ -1259,7 +1259,7 @@ void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.env[1] = D_800AAC90[arg1].g;
     spawn.env[2] = D_800AAC90[arg1].b;
     spawn.env[3] = D_800AAC90[arg1].a;
-    object = func_1515548C(&spawn, 8, 0, 0, 0x58, arg4, 1);
+    object = screen_effect_create(&spawn, 8, 0, 0, 0x58, arg4, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1270,7 +1270,7 @@ void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.env[1] = D_800AACE0[arg1].g;
     spawn.env[2] = D_800AACE0[arg1].b;
     spawn.env[3] = D_800AACE0[arg1].a;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1323,14 +1323,14 @@ void func_151CA6A0(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 3);
     spawn.x = 25.0f;
     spawn.y = 25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = -25.0f;
     spawn.y = 25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1338,14 +1338,14 @@ void func_151CA6A0(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = -25.0f;
     spawn.y = -25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = 25.0f;
     spawn.y = -25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1376,7 +1376,7 @@ void func_151CA6A0(Camera *camera, u8 arg1) {
         }
         // RULE-EXCEPTION: loop form, i = 0 comes before the angle store (0x151CAA50 or $s0,$zero,$zero ahead of swc1 0x68); payload.value_24 = 0.0f as its own statement before the for scores 65
         for (i = 0, payload.value_24 = 0.0f; i < 12; i++) {
-            ring = func_1515548C(&spawn, 7, 0, 0, 0x58, 0xFF, 1);
+            ring = screen_effect_create(&spawn, 7, 0, 0, 0x58, 0xFF, 1);
             if (ring != NULL) {
                 memcpy(ring + 1, &payload, 0x58);
             }
@@ -1463,7 +1463,7 @@ void func_151CAB78(Camera *arg0, u8 arg1) {
     spawn.y = 0.0f;
     spawn.view = arg0->viewIndex;
     mode = arg1 ? 4 : 0;
-    object = func_1515548C(&spawn, mode, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, mode, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1520,14 +1520,14 @@ void func_151CAD28(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 3);
     spawn.x = 25.0f;
     spawn.y = 25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = -25.0f;
     spawn.y = 25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1535,18 +1535,18 @@ void func_151CAD28(Camera *camera, u8 arg1) {
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = -25.0f;
     spawn.y = -25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = 25.0f;
     spawn.y = -25.0f;
-    object = func_1515548C(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, arg1 ? 4 : 0, 0, 0, 0x58, 0xFF, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
-    if (D_800BE616 == 0) {
+    if (gMultiplayer == 0) {
         struct {
             s8 type, color, flags;
             u8 unk_03;
@@ -1563,9 +1563,9 @@ void func_151CAD28(Camera *camera, u8 arg1) {
         SightWarpEffect *effect;
 
         warp.owner = camera;
-        warp.screen = &D_800BE628[camera->viewIndex];
+        warp.screen = &gViews[camera->viewIndex];
         warp.x = (s32)(warp.screen->center_x - 12.0f);
-        warp.y = (s32)(warp.screen->center_y - 12.0f) * D_800BE620;
+        warp.y = (s32)(warp.screen->center_y - 12.0f) * gScreenWidth;
         icon.type = 0xE;
         icon.color = -1;
         icon.flags = 1;
@@ -1596,11 +1596,11 @@ f32 func_15145A0C(f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_151CB110(SightWarpObject *arg0, void *arg1) {
+void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
     SightWarpState *state;
     GameRenderView *screen;
 
-    if (D_800BEAC0 != 0 || D_800BEAC1 != 0) {
+    if (gPaused != 0 || gPauseRequested != 0) {
         return;
     }
     if (D_800BEAC2 != 0) {
@@ -1620,7 +1620,7 @@ void func_151CB110(SightWarpObject *arg0, void *arg1) {
             memcpy(state->pixels + destination, (u16 *)arg1 + source, 0x30);
             row++;
             destination += 0x18;
-            source += D_800BE620;
+            source += gScreenWidth;
         } while (row != 0x18);
     }
     {
@@ -1634,8 +1634,8 @@ void func_151CB110(SightWarpObject *arg0, void *arg1) {
         for (y = -1.0f; y < 0.0f; y += 0.083333336f) {
             radius = func_15145A0C(fabsf(y), 1.0f, 1.0f);
             if (radius) {
-                dst[1] = (s32)(screen->center_y + y * 12.0f) * D_800BE620;
-                dst[3] = (s32)(screen->center_y - y * 12.0f) * D_800BE620;
+                dst[1] = (s32)(screen->center_y + y * 12.0f) * gScreenWidth;
+                dst[3] = (s32)(screen->center_y - y * 12.0f) * gScreenWidth;
                 inverse = 1.0f / radius;
                 x = -radius;
                 while (x < 0.0f) {
@@ -1775,13 +1775,13 @@ void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.y = 91.0f;
     payload.unk18 = D_800AAD6C[3][gViewLastIndex == 1];
     payload.unk20 = D_800AAD94[3][gViewLastIndex == 1];
-    object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     spawn.env[3] = 0;
     spawn.texture = 0x7C;
-    object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1791,13 +1791,13 @@ void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     payload.side = 1;
     spawn.x = -88.0f;
     spawn.y = 91.0f;
-    object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     spawn.env[3] = 0;
     spawn.texture = 0x7C;
-    object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
+    object = screen_effect_create(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -1819,8 +1819,8 @@ void func_151CB918(ScreenEffect *arg0, SightSideEvent *arg1, u8 arg2) {
         payload->unk14 = 0.0f;
     }
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 func_151CC1D4(ScreenEffect *);
 
 s32 func_151CB970(ScreenEffect *arg0) {
@@ -1836,7 +1836,7 @@ s32 func_151CB970(ScreenEffect *arg0) {
     temp_fv1 = (1.0f - (current - temp_v1->unk18) * temp_v1->unk20) * 75.0f;
     if (temp_v1->mode & 1) {
         temp_fa0 = 91.0f + temp_fv1;
-        arg0->y = (func_15047D60(temp_v1->unk10) * ((112.0f + temp_fv1) - temp_fa0)) + temp_fa0;
+        arg0->y = (sinf(temp_v1->unk10) * ((112.0f + temp_fv1) - temp_fa0)) + temp_fa0;
         temp_v1->unk10 = temp_v1->unk10 + (0.505f * gFrameTimeStep);
         if (3.1415927f <= temp_v1->unk10) {
             arg0->y = temp_fa0;
@@ -1932,7 +1932,7 @@ f32 func_151CC1D4(ScreenEffect *arg0) {
     f32 upper;
 
     if (state->flags & 4) {
-        f32 scale = D_800C3958[0][state->value_54].unk_28 * 0.01f;
+        f32 scale = gCutsceneTrackStates[0][state->value_54].unk_28 * 0.01f;
 
         value = state->value_18 + (state->value_1C - state->value_18) * scale;
         lower = state->value_18;
@@ -2015,7 +2015,7 @@ void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.halfWidth = 28.0f;
     spawn.halfHeight = 4.2f;
     spawn.y = -37.0f;
-    object = func_1515548C(&spawn, 9, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 9, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2026,7 +2026,7 @@ void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.halfWidth = 4.2f;
     spawn.halfHeight = 28.0f;
     spawn.x = -37.0f;
-    object = func_1515548C(&spawn, 9, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 9, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2103,7 +2103,7 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.halfHeight = 12.0f;
     spawn.halfWidth = 12.0f;
     spawn.texture = 100;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2113,14 +2113,14 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.halfWidth = 7.0f;
     spawn.x = 55.0f;
     spawn.y = 0.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = -55.0f;
     spawn.y = 0.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2128,14 +2128,14 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = 0.0f;
     spawn.y = 55.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = 0.0f;
     spawn.y = -55.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2145,28 +2145,28 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.halfWidth = 6.0f;
     spawn.x = 44.0f;
     spawn.y = 44.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 2);
     spawn.x = -44.0f;
     spawn.y = 44.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.x = -44.0f;
     spawn.y = -44.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     SIGHT_SET_CORNER(spawn.flags, 1);
     spawn.x = 44.0f;
     spawn.y = -44.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2255,7 +2255,7 @@ void func_151CCD1C(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue) {
     spawn.texture = 0xB4;
     spawn.halfWidth = 65.0f;
     spawn.halfHeight = 65.0f;
-    object = func_1515548C(&spawn, 0, 0, 0, 0x58, 0xFF, 1);
+    object = screen_effect_create(&spawn, 0, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
         memcpy(object + 1, &payload, 0x58);
     }
@@ -2266,7 +2266,7 @@ void func_151CCE94(Camera *arg0) {
     SightEffect20 *object;
     Camera *owner;
 
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         owner = arg0;
         object = (SightEffect20 *)func_151A4FD0(0, 0, 0, 0xFF, 0, arg0->viewIndex, 1, 4);
         if (object != NULL) {
@@ -2368,7 +2368,7 @@ void func_151CCF08(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
         for (slot = 0; slot < PANELS_PER_ROW; slot++) {
             spawn.x = slot * PANEL_WIDTH + PANEL_WIDTH * 0.5f - PANEL_ROW_WIDTH * 0.5f;
             spawn.texture = colors.values[slot];
-            object = func_1515548C(&spawn, 0xB, 0, 0, 0x58, arg3, 1);
+            object = screen_effect_create(&spawn, 0xB, 0, 0, 0x58, arg3, 1);
             if (object != NULL) {
                 memcpy(object + 1, &payload, 0x58);
             }

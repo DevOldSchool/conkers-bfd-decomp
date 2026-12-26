@@ -25,19 +25,19 @@ void func_15005290(s32 resource, s32 mode) {
     count = gViewLastIndex + 1;
     gCameras = (Camera *)memory_alloc(count * 0x9A0, 1, 1, 0);
     matrix_bytes = count << 6;
-    D_800DC2B0 = (ViewCommandQueue *)memory_alloc(count * 0xB0, 1, 0, 0);
-    D_800DC2A0[0] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
-    D_800DC2A0[1] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
+    gViewCommandQueues = (ViewCommandQueue *)memory_alloc(count * 0xB0, 1, 0, 0);
+    gViewMatrices[0] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
+    gViewMatrices[1] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
     for (index = 0; index <= (u32)gViewLastIndex; index++) {
         Camera *view = &gCameras[index];
 
-        D_800BE2B0[index] = (u16 *)memory_alloc(D_800BE620 * 2, 1, 2, 0);
+        D_800BE2B0[index] = (u16 *)memory_alloc(gScreenWidth * 2, 1, 2, 0);
         func_150054C4(view, index, resource, mode);
         D_800DBFF4[index] = 0;
     }
     func_1512ABF8();
     func_1512D238();
-    D_800894B0 = 0;
+    gCameraFrameCount = 0;
     D_800DC010 = (Camera *)memory_alloc(gViewLastIndex * 0x9A0 + 0x9A0, 1, 2, 0);
 }
 
@@ -45,7 +45,7 @@ void bzero(void *, s32);
 void func_15005A60(void *, s16);
 void func_15085430(void *, s32, s32);
 void func_15124AB4(void *);
-void func_15124B18(Camera *);
+void camera_apply_distance_preset(Camera *);
 void func_15125394(void *);
 void func_15125924(Camera *);
 void func_1512D66C(void *);
@@ -62,11 +62,11 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     state->snapUpdates = 1;
     state->viewIndex = index;
     for (i = 0; i < 0x15; i++) {
-        func_151239CC(view, i);
+        camera_restore_mode(view, i);
         state->savedDistancePreset[i] = 0x3E7;
     }
-    state->clampYTop = ((f32)D_800BE624 * 60.0f) / 216.0f;
-    state->clampYBottom = ((f32)D_800BE624 * 40.0f) / 216.0f;
+    state->clampYTop = ((f32)gScreenHeight * 60.0f) / 216.0f;
+    state->clampYBottom = ((f32)gScreenHeight * 40.0f) / 216.0f;
     actorIndex = state->viewIndex;
     actor = &gActors[actorIndex];
     state->movementMode = 1;
@@ -83,11 +83,11 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     state->distancePreset = 3;
     state->controlYawFraction = 1.0f;
     state->pitchOffset = 0.0f;
-    func_15124B18(view);
+    camera_apply_distance_preset(view);
     state->cameraPointIndex = -1;
     state->verticalHitsCounter = 1;
     state->collisionFree = 1;
-    state->nearPlane = (f32)(u32)D_800B0DF0->nearPlane;
+    state->nearPlane = (f32)(u32)gSceneHeader->nearPlane;
     state->previousActorPosition.x = state->focus.x;
     state->previousActorPosition.y = state->focus.y;
     state->previousActorPosition.z = state->focus.z;
@@ -138,7 +138,7 @@ void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32,
 void func_1512523C(void *);
 void func_15125330(void *);
 void camera_push_command(void *, s32, void *);
-void func_15124B18(Camera *);
+void camera_apply_distance_preset(Camera *);
 
 void func_15005818(Camera *view, Actor *actor, Vec3f *position) {
     f32 distance;
@@ -166,12 +166,12 @@ void func_15005818(Camera *view, Actor *actor, Vec3f *position) {
     view->targetDistance = distance;
     view->savedLookAt = view->lookAt;
     view->savedPosition = view->position;
-    func_15124B18(view);
+    camera_apply_distance_preset(view);
     func_15125330(view);
     func_1512523C(view);
     func_15123070(view);
     view->specialFlags |= 4;
-    if (gLevel != LEVEL_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
+    if (gLevel != LEVEL_WFRONTEND_TABLE && gCutsceneState[0] != 1) {
         camera_push_command(view, 5, NULL);
         D_800C3600.returnYaw = view->yaw;
         camera_push_command(view, 8, &D_800C3600);

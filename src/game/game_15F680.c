@@ -302,7 +302,7 @@ void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params
             node->prev = NULL;
             node->index = src->modelIndex;
             if (src->flags & 0x100000) {
-                if (gLevel == LEVEL_W1_WINDMILL_EXPLODED || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W2_HARBOUR || D_800BE616 != 0 ||
+                if (gLevel == LEVEL_W1_WINDMILL_EXPLODED || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W2_HARBOUR || gMultiplayer != 0 ||
                     gLevel == LEVEL_W1_BRONTO_CAVERN) {
                     node->keepLoaded = 0;
                 } else {
@@ -664,7 +664,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
         callback(arg0, arg1, arg2);
     }
 }
-s32 *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
+s32 *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, s32, s32, void *);
 void func_15168E54(s8 *, s32);
 
@@ -679,7 +679,7 @@ s32 model_resource_load_by_lookup_selector(s32 arg0, ModelResourceNode *arg1, vo
     u32 sp2C;
     s32 sp28;
 
-    arg1->resource = func_1502B6BC(&sp2C, 0, &sp28, 2, 9, D_800A3880[arg0]);
+    arg1->resource = asset_load_relocated(&sp2C, 0, &sp28, 2, 9, D_800A3880[arg0]);
     if (arg1->resource == NULL) {
         return 0;
     }
@@ -764,7 +764,7 @@ s32 func_15133A50(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     arg0->rotationSpeed.z = 0.0f;
     return 1;
 }
-void func_150A7790(void *, s32);
+void matrix_to_fixed(void *, s32);
 
 s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     f32 matrix[18];
@@ -784,7 +784,7 @@ s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     if ((actor->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    if (D_800C3E90 != 0) {
+    if (gActorMatricesFixed != 0) {
         memcpy(arg0,
                       jointMatrices[*(u8 *)(arg1 + 1)],
                       0x40);
@@ -796,7 +796,7 @@ s32 func_15133A94(void *arg0, ModelEffect *arg1) {
         matrix[7] = 0.0f;
         matrix[11] = 0.0f;
         matrix[15] = 1.0f;
-        func_150A7790(matrix, (s32)arg0);
+        matrix_to_fixed(matrix, (s32)arg0);
     }
     return 1;
 }
@@ -833,16 +833,16 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_15133C58(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     func_15133B98(arg0, arg1, arg2, arg3, arg4, arg5);
-    if (func_150ADA20() & 1) {
-        sound_play((func_150ADA20() % 9U) + 0x2DE, 0x2EE0U, 0, 0, 0,
+    if (random_u32() & 1) {
+        sound_play((random_u32() % 9U) + 0x2DE, 0x2EE0U, 0, 0, 0,
                       arg1, arg2, arg3, 0x1F4, 0x3E8);
     }
     return 1;
 }
 s32 func_15133D20(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     func_15133B98(arg0, arg1, arg2, arg3, arg4, arg5);
-    if (func_150ADA20() & 1) {
-        sound_play((func_150ADA20() % 10U) + 0x1B8, 0x5DC0U, 0, 0, 0,
+    if (random_u32() & 1) {
+        sound_play((random_u32() % 10U) + 0x1B8, 0x5DC0U, 0, 0, 0,
                       (s32)arg1, (s32)arg2, (s32)arg3, 0x1F4, 0x3E8);
     }
     return 1;
@@ -869,7 +869,7 @@ void func_15133E3C(s32 arg0, u8 arg1) {
 /* Call context: func_15133EEC: unique active project prototype */
 s32 func_15133EEC(s32, u16, u8, s32);
 
-/* What func_15133EEC draws with: a row of D_80090B60, a segment and a frame. */
+/* What func_15133EEC draws with: a row of gTextureSources, a segment and a frame. */
 typedef struct Game15F680TextureUse {
     u16 texture;
     u8 segment;
@@ -897,7 +897,7 @@ typedef struct Game15F680TextureLocals {
     u8 mode;
 } Game15F680TextureLocals;
 
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
     s32 source;
@@ -906,10 +906,10 @@ s32 func_15133EEC(s32 arg0, u16 arg1, u8 arg2, s32 arg3) {
     s32 result;
     s32 offset;
 
-    source = *D_80090B60[arg1].image.table;
-    mode = D_80090B60[arg1].format;
-    count = D_80090B60[arg1].size;
-    result = func_1510D0EC(source, &offset, arg3, 0);
+    source = *gTextureSources[arg1].image.table;
+    mode = gTextureSources[arg1].format;
+    count = gTextureSources[arg1].size;
+    result = flat_asset_load(source, &offset, arg3, 0);
     { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL(arg2 * 4, 0, 16); command->w1 = result; }
     if (mode == 2) {
         { Game15F680Command *command = (Game15F680Command *)arg0; arg0 += sizeof(Game15F680Command); command->w0 = _SHIFTL(0xDB, 24, 8) | _SHIFTL(6, 16, 8) | _SHIFTL((arg2 + 1) * 4, 0, 16); command->w1 = result + offset - (count == 1 ? 0x200 : 0x20); }

@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_table_selected_collections.md
  */
 
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 
 typedef struct Game11F890Wave {
@@ -22,39 +22,39 @@ typedef struct Game11F890Wave {
 } Game11F890Wave;
 s32 func_150F23E0(ModelEffect *arg0) {
     Game11F890Wave *wave = (Game11F890Wave *)(arg0 + 1);
-    arg0->rotation.x = wave->amplitude_x * func_15047D60(wave->phase_x);
-    arg0->rotation.z = wave->amplitude_z * func_15047D60(wave->phase_z);
+    arg0->rotation.x = wave->amplitude_x * sinf(wave->phase_x);
+    arg0->rotation.z = wave->amplitude_z * sinf(wave->phase_z);
     wave->phase_x = math_wrap_two_pi(wave->phase_x + wave->rate_x * gFrameTimeStep);
     wave->phase_z = math_wrap_two_pi(wave->phase_z + wave->rate_z * gFrameTimeStep);
     return 1;
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_150F2480(MeshEffect *arg0) {
     MeshSwing *temp_s0;
 
     temp_s0 = (MeshSwing *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_s0->angleX = temp_s0->amplitudeX * func_15047D60(temp_s0->phaseX);
-    temp_s0->angleZ = temp_s0->amplitudeZ * func_15047D60(temp_s0->phaseZ);
+    temp_s0->angleX = temp_s0->amplitudeX * sinf(temp_s0->phaseX);
+    temp_s0->angleZ = temp_s0->amplitudeZ * sinf(temp_s0->phaseZ);
     temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX + (temp_s0->speedX * gFrameTimeStep));
     temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ + (temp_s0->speedZ * gFrameTimeStep));
     return 1;
 }
-void func_150A7790(void *, s32);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_to_fixed(void *, s32);
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_150F2518(MeshEffect *arg0, s32 arg1) {
     f32 matrix[4][4];
     MeshSwing *source;
 
     source = (MeshSwing *)((s32)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    func_150A8050(matrix, source->angleX, 0.0f, source->angleZ);
+    matrix_rotate(matrix, source->angleX, 0.0f, source->angleZ);
     matrix[3][0] = source->position.x;
     matrix[3][1] = source->position.y;
     matrix[3][2] = source->position.z;
-    func_150A7790(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
+    matrix_to_fixed(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
     return 1;
 }
 typedef struct Game11F890Work {
@@ -64,8 +64,8 @@ typedef struct Game11F890Work {
     f32 position_z;
 } Game11F890Work;
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_150F25A0(LightEffect *arg0) {
     ModelEffect *source;
@@ -76,12 +76,12 @@ s32 func_150F25A0(LightEffect *arg0) {
     Game11F890Work work;
 
     source = *link;
-    func_150A8050(&work, source->rotation.x * 3.0f, 0.0f,
+    matrix_rotate(&work, source->rotation.x * 3.0f, 0.0f,
                   source->rotation.z * 3.0f);
     work.position_x = (*link)->position.x;
     work.position_y = (*link)->position.y;
     work.position_z = (*link)->position.z;
-    func_150A7960(&work, 0.0f, -495.0f, 0.0f,
+    matrix_transform_point(&work, 0.0f, -495.0f, 0.0f,
                   &output_x, &output_y, &output_z);
     arg0->light->position[0] = (s32)output_x;
     arg0->light->position[1] = (s32)output_y;

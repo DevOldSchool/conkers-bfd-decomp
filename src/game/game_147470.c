@@ -6,8 +6,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
  */
 
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 s32 func_15060BA4(void *, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
@@ -27,16 +27,16 @@ void func_15119FC0(PlacedObject *arg0) {
         if (arg0->unk_80.w == 0) {
             arg0->unk_80.w = arg0->y;
         }
-        arg0->angleX = func_15047D60(arg0->unk_7C.f) * 15.0f;
+        arg0->angleX = sinf(arg0->unk_7C.f) * 15.0f;
         arg0->angleY = arg0->unk_7C.f * 19.098593f;
-        arg0->angleZ = func_15047C00(arg0->unk_7C.f) * 15.0f;
+        arg0->angleZ = cosf(arg0->unk_7C.f) * 15.0f;
         arg0->unk_7C.f += 0.08726647f * gFrameTimeStep;
         if (18.849556f <= arg0->unk_7C.f) {
             arg0->unk_7C.f -= 18.849556f;
         }
-        arg0->y = (s32)(func_15047C00(arg0->unk_7C.f + arg0->unk_7C.f) * 10.0f) + arg0->unk_80.w + 10;
+        arg0->y = (s32)(cosf(arg0->unk_7C.f + arg0->unk_7C.f) * 10.0f) + arg0->unk_80.w + 10;
         if (arg0->unk_84.w == 0) {
-            for (i = 0; i < D_8008FD8C; i++) {
+            for (i = 0; i < gPlayerCountWithBots; i++) {
                 if (gActors[i].interaction_state == 0 || gActors[i].playerIndex == 0xFF || arg0->settings.w < 0) {
                     continue;
                 }

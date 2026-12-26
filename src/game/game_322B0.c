@@ -20,6 +20,6 @@ void func_15004E00(void) {
 void * memory_alloc(s32, s32, s32, s32);
 
 void func_15004E80(void) {
-    D_800C3E80[0] = memory_alloc((D_800C3E7C = D_800B0DF0->matrixCount) << 6, 1, 3, 0);
+    D_800C3E80[0] = memory_alloc((D_800C3E7C = gSceneHeader->matrixCount) << 6, 1, 3, 0);
     D_800C3E84 = memory_alloc(D_800C3E7C << 6, 1, 3, 0);
 }

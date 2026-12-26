@@ -43,14 +43,14 @@ RomRange D_8002AAD0[2] = { { (s32)&D_42450, (s32)&D_19EA88 } };
 u8 D_8002AAE0 = 0;
 u8 D_8002AAE4 = 0;
 /* The two framebuffers, allocated below. */
-u16 *D_8002AAE8[2] = { 0, 0 };
+u16 *gFrameBuffers[2] = { 0, 0 };
 
 void queue_message(OSThread *, s32, void *, s32, void *, s32);
 void configure_task(s32, s32);
 void osCreateViManager(s32);
 void func_80003920(void);
 void func_80003930(void);
-void func_80003BD0(void);
+void memory_init(void);
 s32 func_80003C40(s32, s32, s32, s32);
 s32 func_80003C6C(s32, s32, s32, s32, s32);
 void func_80004470(void);
@@ -93,7 +93,7 @@ void func_80001050(void) {
 void func_800010F8(s32 arg0) {
     func_80004470();
     queue_message(&D_80031AE0, 3, &D_10001194, arg0, &task_queue, 10);
-    if ((D_8002AC5C == 0) && (osCicId == 0x17D9)) {
+    if ((gShuttingDown == 0) && (osCicId == 0x17D9)) {
         start_task(&D_80031AE0);
     }
     osSetThreadPri(&task_queue, 0);
@@ -116,17 +116,17 @@ void func_80001194(s32 arg0) {
     if (osResetType == 0) {
         queue_start(queue_end, clear_size);
     } else {
-        queue_start(&D_800E9D10, 0x80400000 - (s32)&D_800E9D10);
+        queue_start(&gHeapStart, 0x80400000 - (s32)&gHeapStart);
     }
     osInvalICache(queue_end, clear_size);
     osInvalDCache(queue_end, clear_size);
     func_80003920();
     func_80003930();
-    func_80003BD0();
+    memory_init();
     func_8000709C();
     framebufferSize = 0x1ECC0;
-    D_8002AAE8[0] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
-    D_8002AAE8[1] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
+    gFrameBuffers[0] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
+    gFrameBuffers[1] = (u16 *)func_80003C6C(framebufferSize, 0xFF, 3, 1, 0);
     osCreateViManager(0xFE);
     offset = (s32)&D_42450;
     rom_read(offset, D_80082B20, 0x10U, 1);

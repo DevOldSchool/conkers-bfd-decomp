@@ -138,13 +138,13 @@ typedef struct Game150BF21CObj {
     f32 unk124;
 } Game150BF21CObj;
 
-void func_15114D24(void *, s32, s32, s16, s32, s32);
+void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 void func_15114F04(s32, s32, s32);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A7A48(void *, void *, void *);
-void func_150A7DA0(void *, f32, f32, f32);
+f32 cosf(f32);
+f32 sinf(f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_multiply(void *, void *, void *);
+void matrix_translate(void *, f32, f32, f32);
 void func_15043F6C(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -168,9 +168,9 @@ void func_150BF21C(Game150BF21CObj *arg0) {
     spE4 = arg0->pos;
     scale = 0.0f;
     rate = step;
-    if (D_800C35EA[0] == 0) {
+    if (gCutsceneState[0] == 0) {
         skip = 0;
-    } else if (D_800C35E8[0] == 1) {
+    } else if (gCutsceneIndex[0] == 1) {
         skip = 0;
     } else {
         skip = 1;
@@ -188,7 +188,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
             if (scale < 0.0f) {
                 scale = 0.0f;
             }
-            func_15114D24(arg0, -1, 0x7D00, 0x1F4, 0x7D0, 0);
+            placed_object_play_sound(arg0, -1, 0x7D00, 0x1F4, 0x7D0, 0);
         } else {
             rate = 0.2f;
             arg0->phase = 0.0f;
@@ -201,7 +201,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
                 if (vel < 6.0f) {
                     vel += 0.5f;
                 }
-                func_15114D24(arg0, 0xB9, 0x7D00, 0x1F4, 0x7D0, 1);
+                placed_object_play_sound(arg0, 0xB9, 0x7D00, 0x1F4, 0x7D0, 1);
             }
             arg0->vel = vel;
             if (fabsf(vel) < fabsf(diff)) {
@@ -215,7 +215,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
                 arg0->flags &= ~3;
                 arg0->flags |= 2;
                 if (arg0->unk74 == 0) {
-                    func_15114D24(arg0, 0xB9, 0x3E80, 0x3E8, 0xFA0, 0);
+                    placed_object_play_sound(arg0, 0xB9, 0x3E80, 0x3E8, 0xFA0, 0);
                 }
                 func_15114F04((s32)arg0, 0x3E80, vel * 500.0f);
             } else {
@@ -226,24 +226,24 @@ void func_150BF21C(Game150BF21CObj *arg0) {
                 arg0->unk124 = 0.0f;
                 arg0->flags &= ~3;
                 arg0->flags |= 3;
-                func_15114D24(arg0, -1, 0, 0, 0, 0);
+                placed_object_play_sound(arg0, -1, 0, 0, 0, 0);
             }
             arg0->pos = spE4;
             arg0->vel = vel;
         }
-        arg0->x += (scale * 3.0f * func_15047D60(arg0->phase) - arg0->x) * rate;
-        arg0->y += (scale * 4.0f * func_15047D60(arg0->phase * 1.1f) - arg0->y) * rate;
-        arg0->z += (scale * 3.0f * func_15047C00(arg0->phase) - arg0->z) * rate;
+        arg0->x += (scale * 3.0f * sinf(arg0->phase) - arg0->x) * rate;
+        arg0->y += (scale * 4.0f * sinf(arg0->phase * 1.1f) - arg0->y) * rate;
+        arg0->z += (scale * 3.0f * cosf(arg0->phase) - arg0->z) * rate;
     } else {
         spE4 = 0.0f;
     }
-    func_150A7DA0(mtx1, 0.0f, spE4, 0.0f);
+    matrix_translate(mtx1, 0.0f, spE4, 0.0f);
     func_15043F6C(mtx2, arg0->x, arg0->y, arg0->z, arg0->sx, arg0->sy, arg0->sz, arg0->rx, arg0->ry, arg0->rz);
-    func_150A7A48(mtx1, mtx2, mtx1);
+    matrix_multiply(mtx1, mtx2, mtx1);
     src = arg0->src;
     dst = arg0->dst[gFrameBufferIndex];
     for (i = 0; i < arg0->count; i++) {
-        func_150A7960(mtx1, src->x, src->y, src->z, &spE8, &spE4, &spE0);
+        matrix_transform_point(mtx1, src->x, src->y, src->z, &spE8, &spE4, &spE0);
         dst->x = spE8;
         dst->y = spE4;
         dst->z = spE0;
@@ -251,7 +251,7 @@ void func_150BF21C(Game150BF21CObj *arg0) {
         dst++;
     }
 }
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 s32 func_150825C0(s32, s32);
 s32 spawn_find_index_by_id(u8);
 void *actor_find_by_id(u8);
@@ -266,7 +266,7 @@ void func_150BF760(u8 *arg0) {
     s32 index;
     f32 ratio = 0.0f;
 
-    if (D_800C35EA[0] != 1 || D_800C35E8[0] == 1) {
+    if (gCutsceneState[0] != 1 || gCutsceneIndex[0] == 1) {
         func_1511B51C(arg0);
         if (((PlacedObject *)arg0)[1].unk_84.p == 0) {
             ((PlacedObject *)arg0)[1].unk_84.p = func_15195FB0((PlacedObject *)arg0, D_80090298[8], 1, -1, 0, 0, -8);
@@ -280,11 +280,11 @@ void func_150BF760(u8 *arg0) {
         ((PlacedObject *)arg0)[1].angleZ = 0.0f;
         if (mode == 2) {
             if (ratio <= 0.75f) {
-                ((PlacedObject *)arg0)[1].angleZ = -func_15047D60(ratio * 3.1415927f * 1.3333333f) * 10.0f;
+                ((PlacedObject *)arg0)[1].angleZ = -sinf(ratio * 3.1415927f * 1.3333333f) * 10.0f;
             }
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
-                D_800D20FC[index].inactive = 0;
+                gSpawnRecords[index].inactive = 0;
                 func_150825C0(index, 0);
                 actor = actor_find_by_id(0x14);
             }
@@ -294,22 +294,22 @@ void func_150BF760(u8 *arg0) {
             }
         } else if (mode == 3) {
             if (actor != 0 && ratio >= 1.0f) {
-                func_15060F28((u8 *)actor, 0);
+                actor_remove((u8 *)actor, 0);
             }
         } else if (mode == 0) {
             if (ratio >= 0.25f) {
-                ((PlacedObject *)arg0)[1].angleZ = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
+                ((PlacedObject *)arg0)[1].angleZ = sinf(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor != 0 && ratio >= 1.0f) {
-                func_15060F28((u8 *)actor, 0);
+                actor_remove((u8 *)actor, 0);
             }
         } else if (mode == 1) {
             if (ratio >= 0.25f) {
-                ((PlacedObject *)arg0)[1].angleZ = func_15047D60(ratio * 4.1887894f - 4.1887894f) * 10.0f;
+                ((PlacedObject *)arg0)[1].angleZ = sinf(ratio * 4.1887894f - 4.1887894f) * 10.0f;
             }
             if (actor == 0) {
                 index = spawn_find_index_by_id(0x14);
-                D_800D20FC[index].inactive = 0;
+                gSpawnRecords[index].inactive = 0;
                 func_150825C0(index, 0);
                 actor = actor_find_by_id(0x14);
             }
@@ -750,13 +750,13 @@ typedef struct GameEC420CollisionPacket {
     f32 *basePointer;
 } GameEC420CollisionPacket;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
 
 s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     s32 enabled;
 
-    if (func_150ADA68() < *(f32 *)(arg0 + 1)) {
+    if (random_fraction() < *(f32 *)(arg0 + 1)) {
         {
             GameEC420CollisionPacket packet;
 

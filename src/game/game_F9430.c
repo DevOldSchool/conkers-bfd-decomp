@@ -50,11 +50,11 @@ typedef struct GameF9430RadialDesc {
     u8 unk_2E[2];
 } GameF9430RadialDesc;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
@@ -79,7 +79,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
     }
     func_1504715C(&ground, arg0);
     entry = &D_800A0640[arg1];
-    func_15143134(entry->unk_04, &position.x, (s32)&arg0->jointMatrices[entry->unk_01]);
+    matrix_transform_offset(entry->unk_04, &position.x, (s32)&arg0->jointMatrices[entry->unk_01]);
     {
         f32 probe[3];
 
@@ -124,14 +124,14 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         colors[3][4] = 0;
         packet.texture = entry->unk_00;
         packet.modes = 0x2601;
-        packet.timer = (func_150ADA20() % 51U) + 0x84;
+        packet.timer = (random_u32() % 51U) + 0x84;
         packet.frame = 0;
         packet.frameSpeed = 0;
         packet.red = 0xFF;
         packet.green = 0xFF;
         packet.blue = 0xFF;
         packet.colorAlpha = 0xFF;
-        packet.width = packet.height = (func_150ADA68() * entry->unk_1C) + entry->unk_18;
+        packet.width = packet.height = (random_fraction() * entry->unk_1C) + entry->unk_18;
         packet.position.x = position.x;
         packet.position.y = position.y + 10.0f;
         packet.flags = 0x1C0001;
@@ -142,12 +142,12 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         packet.unk_28.y = 0.0f;
         packet.unk_28.z = 0.0f;
         packet.position.z = position.z;
-        packet.alpha = (func_150ADA20() % (entry->unk_11 + 1)) + entry->unk_10;
+        packet.alpha = (random_u32() % (entry->unk_11 + 1)) + entry->unk_10;
         packet.intensity = 0xFF;
         packet.unk_46 = 0;
         packet.unk_47 = 6;
-        tail.duration = packet.timer - (func_150ADA20() % (entry->unk_14 + 1)) - entry->unk_12;
-        tail.scale = ((func_150ADA68() * entry->unk_24) + entry->unk_20) * packet.width;
+        tail.duration = packet.timer - (random_u32() % (entry->unk_14 + 1)) - entry->unk_12;
+        tail.scale = ((random_fraction() * entry->unk_24) + entry->unk_20) * packet.width;
         result = func_1513D668(&packet, (s32)colors, 0, 0x18, 0, 0,
                                (arg0->facingAngle >> 8) + entry->unk_28, 500.0f, 500.0f, 0,
                                (s32)buffer, 1, 8, arg3, group);
@@ -158,8 +158,8 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
     {
         s16 dustCount;
 
-        dustCount = (func_150ADA20() % 1U) + 0x29;
-        func_1514C678(position.x, position.y, position.z, (func_150ADA68() * 50.0f) + 80.0f,
+        dustCount = (random_u32() % 1U) + 0x29;
+        func_1514C678(position.x, position.y, position.z, (random_fraction() * 50.0f) + 80.0f,
                       0, 0xFF, dustCount, 0x11, 0, 0.0f, 0, arg3);
     }
     {
@@ -187,11 +187,11 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         s16 debrisCount;
         u8 rgb[3];
 
-        debrisCount = (func_150ADA20() % 14U) + 0xF;
+        debrisCount = (random_u32() % 14U) + 0xF;
         rgb[0] = r;
         rgb[1] = g;
         rgb[2] = b;
-        func_1514C678(position.x, position.y, position.z, (func_150ADA68() * 70.0f) + 70.0f,
+        func_1514C678(position.x, position.y, position.z, (random_fraction() * 70.0f) + 70.0f,
                       0, 0xFF, debrisCount, 0x12, 0, 0.0f, (s32)rgb, arg3);
     }
     func_151D5404(&position, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
@@ -219,9 +219,9 @@ s32 func_150CC638(BeamSprayEffect *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -237,7 +237,7 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.timer = (func_150ADA20() & 0xF) + 0x14;
+    packet.timer = (random_u32() & 0xF) + 0x14;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red2 = 0xB0;
@@ -247,25 +247,25 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.green = 0xB;
     packet.blue = 0x6A;
     packet.colorAlpha = 0xFF;
-    packet.alpha = (func_150ADA20() % 156U) + 0x64;
+    packet.alpha = (random_u32() % 156U) + 0x64;
     packet.intensity = 0xFF;
     packet.unk_60 = 3;
     packet.unk_61 = 3;
-    size = (func_150ADA68() * 401.0f) + 300.0f;
+    size = (random_fraction() * 401.0f) + 300.0f;
     packet.halfWidth = size;
     packet.halfHeight = size;
     packet.position.x = arg2;
     packet.position.y = arg3;
     packet.position.z = arg4;
-    sp24 = func_150ADA20();
-    magnitude = ((func_150ADA68() * 200.0f) + 350.0f) * 0.1f;
+    sp24 = random_u32();
+    magnitude = ((random_fraction() * 200.0f) + 350.0f) * 0.1f;
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x19), magnitude, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x40;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x80;
     }
     packet.updateCallback = 8;
@@ -275,7 +275,7 @@ s32 func_150CC6B8(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.unk_22 = 0x1B;
     packet.unk_24 = 1.04f;
     sp2C = 0.901f;
-    temp_v0 = func_15130374(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
+    temp_v0 = sprite_effect_create(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &sp2C, 4U);
     }
@@ -319,20 +319,20 @@ s32 func_150CCA7C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modelIndex = 0x20;
     packet.position.z = arg4;
     packet.unk_04 = 0.2f;
-    random = func_150ADA20();
-    magnitude = func_150ADA68();
+    random = random_u32();
+    magnitude = random_fraction();
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16)((random % 44U) - 0x3F),
                  ((magnitude * 200.0f) + 300.0f) * 0.1f,
                  &packet.velocity.x);
-    packet.rotationSpeed.x = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.rotationSpeed.z = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.timer = (func_150ADA20() % 51U) + 0x32;
-    packet.gravity = ((func_150ADA68() * 1500.0f) + -3500.0f) * 0.001f;
-    size = (func_150ADA68() * 500.0f) + 100.0f;
+    packet.rotationSpeed.x = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
+    packet.rotationSpeed.z = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
+    packet.timer = (random_u32() % 51U) + 0x32;
+    packet.gravity = ((random_fraction() * 1500.0f) + -3500.0f) * 0.001f;
+    size = (random_fraction() * 500.0f) + 100.0f;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.unk_08 = packet.unk_0C = size * 0.001f;
-    packet.alpha = (func_150ADA20() % 101U) + 0x9B;
+    packet.alpha = (random_u32() % 101U) + 0x9B;
     packet.updateCallback = 3;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;

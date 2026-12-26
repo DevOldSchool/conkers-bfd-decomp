@@ -30,13 +30,13 @@ typedef struct GameE4FF0Packet {
 
 void func_150B82D0(f32 *, f32 *, f32 *, f32 *, u8, s32);
 void func_150B85C0(Vec3f *, f32 *, f32 *, u8, s32);
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, void *);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(GameE4FF0Packet *, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
@@ -69,9 +69,9 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         return;
     }
     if (arg0->jointMatrices != NULL) {
-        func_15142314((void *)(s32)arg0->jointMatrices, 4, &targets[0].x);
-        func_15142314((void *)(s32)arg0->jointMatrices, 5, &targets[1].x);
-        func_15142314((void *)(s32)arg0->jointMatrices, 0, &origin.x);
+        matrix_get_position((void *)(s32)arg0->jointMatrices, 4, &targets[0].x);
+        matrix_get_position((void *)(s32)arg0->jointMatrices, 5, &targets[1].x);
+        matrix_get_position((void *)(s32)arg0->jointMatrices, 0, &origin.x);
     } else {
         origin.x = arg0->x_position;
         origin.y = arg0->y_position;
@@ -92,9 +92,9 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
 
         if (arg0->jointMatrices != NULL) {
             matrix = (s32)&arg0->jointMatrices[2];
-            func_15143134(&D_8009FD30.x, &pos.x, matrix);
-            func_15143134(&D_8009FD3C.x, &b.x, matrix);
-            func_15143134(&D_8009FD48.x, &c.x, matrix);
+            matrix_transform_offset(&D_8009FD30.x, &pos.x, matrix);
+            matrix_transform_offset(&D_8009FD3C.x, &b.x, matrix);
+            matrix_transform_offset(&D_8009FD48.x, &c.x, matrix);
             {
                 f32 dx;
                 f32 dz;
@@ -129,7 +129,7 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         func_1504715C(hit, arg0);
         if (func_15046C80(&probe, 0, pos.y - 2000.0f, hit) != 0) {
             probe.y = hit[0];
-            func_1514C678(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (func_150ADA20() % 11U) + 30, 0x19, 0, 0.0f, 0, arg1);
+            func_1514C678(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (random_u32() % 11U) + 30, 0x19, 0, 0.0f, 0, arg1);
         }
         particle.modelIndex = 0;
         particle.timer = 300;
@@ -177,9 +177,9 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         particle.unk_08 = 3.0f * scaleA;
         particle.unk_0C = 3.0f * scaleB;
         for (i = 0; i < 2; i++) {
-            speed = func_150ADA68() * 30.0f * arg0->y_scale + 10.0f;
-            yaw = func_150ADA20() & 0x7F;
-            pitch = -0x20 - (func_150ADA20() & 0x1F);
+            speed = random_fraction() * 30.0f * arg0->y_scale + 10.0f;
+            yaw = random_u32() & 0x7F;
+            pitch = -0x20 - (random_u32() & 0x1F);
             sinYaw = effect_cos_byte(yaw);
             cosYaw = effect_cos_byte(yaw - 0x40);
             sinPitch = effect_cos_byte(pitch);
@@ -189,8 +189,8 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
             particle.velocity.x = horiz * cosYaw + offsetX;
             particle.velocity.y = -speed * cosPitch;
             particle.velocity.z = horiz * sinYaw + offsetZ;
-            particle.rotationSpeed.x = 30.0f - func_150ADA68() * 60.0f;
-            particle.rotationSpeed.y = 30.0f - func_150ADA68() * 60.0f;
+            particle.rotationSpeed.x = 30.0f - random_fraction() * 60.0f;
+            particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
             func_15132A4C(&particle, 3, 2, 0, arg1, 0);
             scale = ((arg0->xz_scale + arg0->y_scale) * 0.5f) / 0.96f;
             packet.position = targets[i];
@@ -240,7 +240,7 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         }
     }
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1518A3C0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, f32, u8, s16, u8, s32, u8, s32);
 
@@ -253,37 +253,37 @@ void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5
     f32 acceleration[3];
     s32 count;
 
-    count = (func_150ADA20() % 26U) + 0x23;
+    count = (random_u32() % 26U) + 0x23;
     if (count > 0) {
         do {
-            yaw = func_150ADA20() & 0xFF;
-            pitch = (func_150ADA20() % 61U) - 0x3F;
+            yaw = random_u32() & 0xFF;
+            pitch = (random_u32() % 61U) - 0x3F;
             math_spherical_to_vector(yaw, pitch, *arg2, position);
             position[1] *= *arg3;
             position[0] += arg0[0];
             position[1] += arg0[1];
             position[2] += arg0[2];
-            rotation[0] = func_150ADA68() * 360.0f;
-            rotation[1] = func_150ADA68() * 360.0f;
-            rotation[2] = func_150ADA68() * 360.0f;
+            rotation[0] = random_fraction() * 360.0f;
+            rotation[1] = random_fraction() * 360.0f;
+            rotation[2] = random_fraction() * 360.0f;
             math_spherical_to_vector(yaw, pitch,
-                           (func_150ADA68() * 1221.0f + 1806.0f) * 0.00999999978f,
+                           (random_fraction() * 1221.0f + 1806.0f) * 0.00999999978f,
                            velocity);
-            acceleration[0] = (func_150ADA68() * 3140.0f + -1570.0f) * 0.00999999978f;
+            acceleration[0] = (random_fraction() * 3140.0f + -1570.0f) * 0.00999999978f;
             acceleration[1] = 0.0f;
-            acceleration[2] = (func_150ADA68() * 3140.0f + -1570.0f) * 0.00999999978f;
+            acceleration[2] = (random_fraction() * 3140.0f + -1570.0f) * 0.00999999978f;
             func_1518A3C0(position, rotation,
-                           (func_150ADA68() * 104.0f + 78.0f) * 0.001f,
+                           (random_fraction() * 104.0f + 78.0f) * 0.001f,
                            velocity, acceleration,
-                           (func_150ADA68() * 633.0f + -1064.0f) * 0.001f,
-                           0.94253397f, 1, (func_150ADA20() % 51U) + 0x4B,
+                           (random_fraction() * 633.0f + -1064.0f) * 0.001f,
+                           0.94253397f, 1, (random_u32() % 51U) + 0x4B,
                            0, 0, 0xFF, 1);
             count--;
         } while (count != 0);
     }
 }
 
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     SpriteEffectParams descriptor;
@@ -294,7 +294,7 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.modes = 0xE03;
     descriptor.geometrySet = 0x200005;
     descriptor.geometryClear = 0;
-    descriptor.timer = (func_150ADA20() % 11U) + 0x23;
+    descriptor.timer = (random_u32() % 11U) + 0x23;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
     descriptor.red2 = 0xB0;
@@ -304,7 +304,7 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.green = 0xB;
     descriptor.blue = 0x6A;
     descriptor.colorAlpha = 0xFF;
-    descriptor.alpha = (func_150ADA20() % 51U) + 0x64;
+    descriptor.alpha = (random_u32() % 51U) + 0x64;
     descriptor.intensity = 0xFF;
     descriptor.unk_60 = 3;
     descriptor.unk_61 = 3;
@@ -318,8 +318,8 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.velocity.y = 0.0f;
     descriptor.velocity.z = 0.0f;
     descriptor.gravity = 0.0f;
-    first = (func_150ADA20() & 1) ? 0x40 : 0;
-    second = (func_150ADA20() & 1) ? 0x80 : 0;
+    first = (random_u32() & 1) ? 0x40 : 0;
+    second = (random_u32() & 1) ? 0x80 : 0;
     descriptor.flags = second | 0xE01 | first | 0x8000 | 0x4000;
     descriptor.updateCallback = -1;
     descriptor.expiredCallback = -1;
@@ -329,9 +329,9 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
     descriptor.unk_24 = 1.009518f;
-    func_15130374(&descriptor, 1, 0, arg3, group);
+    sprite_effect_create(&descriptor, 1, 0, arg3, group);
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
 s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -349,7 +349,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.geometrySet = 0x200005;
     descriptor.geometryClear = 0;
     extra = 0.917241f;
-    descriptor.timer = (func_150ADA20() & 0xF) + 0x19;
+    descriptor.timer = (random_u32() & 0xF) + 0x19;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
     descriptor.red2 = 0xB0;
@@ -359,11 +359,11 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.green = 0xB;
     descriptor.blue = 0x6A;
     descriptor.colorAlpha = 0xFF;
-    descriptor.alpha = (func_150ADA20() % 71U) + 0x3C;
+    descriptor.alpha = (random_u32() % 71U) + 0x3C;
     descriptor.intensity = 0xFF;
     descriptor.unk_60 = 3;
     descriptor.unk_61 = 3;
-    descriptor.halfWidth = descriptor.halfHeight = (func_150ADA68() * 15738.0f + 24699.0f) * 0.01f;
+    descriptor.halfWidth = descriptor.halfHeight = (random_fraction() * 15738.0f + 24699.0f) * 0.01f;
     descriptor.position.x = arg2;
     descriptor.position.y = arg3;
     descriptor.position.z = arg4;
@@ -371,12 +371,12 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.offset.y = 0.0f;
     descriptor.offset.z = 0.0f;
     angle = arg8;
-    math_polar_to_xy(angle, (func_150ADA68() * 154.0f + 205.0f) * 0.1f,
+    math_polar_to_xy(angle, (random_fraction() * 154.0f + 205.0f) * 0.1f,
                    &descriptor.velocity.x, &descriptor.velocity.z);
     descriptor.velocity.y = 0.0f;
     descriptor.gravity = 0.0f;
-    first = (func_150ADA20() & 1) ? 0x40 : 0;
-    if (func_150ADA20() & 1) {
+    first = (random_u32() & 1) ? 0x40 : 0;
+    if (random_u32() & 1) {
         second = 0x80;
     } else {
         second = 0;
@@ -390,7 +390,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
     descriptor.unk_24 = 1.033333f;
-    object = func_15130374(&descriptor, 1, 4, (u8)arg14, 1);
+    object = sprite_effect_create(&descriptor, 1, 4, (u8)arg14, 1);
     if (object != 0) {
         memcpy(object + 1, &extra, 4);
     }

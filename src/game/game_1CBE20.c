@@ -169,7 +169,7 @@ s32 func_1519ED24(void *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
     BeamEffectParams packet;
@@ -208,7 +208,7 @@ void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
     packet.unk_50 = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    result = func_1513D2F0(&packet, (s32)&D_800A4AA0, 0x27, 0, 0,
+    result = beam_effect_create_with_colors(&packet, (s32)&gBeamDefaultColors, 0x27, 0, 0,
                           0x17, 0, 3, 0xFF, 4, arg3, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), &owner, 4);

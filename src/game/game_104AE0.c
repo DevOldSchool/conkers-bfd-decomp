@@ -16,7 +16,7 @@ void level_wmp_volcano_race_update(s32 arg0) {
         D_800D9910 += gFrameTicks << 6;
     }
 }
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 /* This unit's .data section, 0x80088900-0x80088908 plus end-of-object padding
  * to 0x80088910 (partial: the zero block at 0x800888F0 stays outside).
@@ -40,7 +40,7 @@ Gfx *level_wmp_volcano_race_draw(Gfx *gdl) {
         if (i >= 4) {
             var_s2 = 1;
         }
-        temp_v0 = func_1510D0EC(table.entries[var_s2][(base + i * 13) % 5], sp60, 3, 0);
+        temp_v0 = flat_asset_load(table.entries[var_s2][(base + i * 13) % 5], sp60, 3, 0);
         gSPSegment(gdl++, i + 2, temp_v0);
     }
     return gdl;
@@ -296,7 +296,7 @@ void func_150D7928(Actor *actor) {
         } else {
             actor->modelOffsetY = 44.0f;
         }
-        if (0.2f < speed && actor->heightAboveGround < 10.0f && actor->health != 0 && D_800C35EA[0] != 1) {
+        if (0.2f < speed && actor->heightAboveGround < 10.0f && actor->health != 0 && gCutsceneState[0] != 1) {
             volume = 1000.0f * speed;
             if (volume > 0x4650) {
                 volume = 0x4650;

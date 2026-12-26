@@ -53,10 +53,10 @@ void func_15154C90(ScreenEffect *arg0) {
         effect_destroy(arg0);
     }
 }
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
-s32 func_1517EF00(s32);
+s32 fade_get_opacity(s32);
 s32 func_15181CC8(s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -64,7 +64,7 @@ Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_15154D80(Gfx *gdl, ScreenEffect *sprite, s16 player) {
+Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     s32 dsdx;
     u8 sync;
     f32 xl;
@@ -88,19 +88,19 @@ Gfx *func_15154D80(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     GameRenderView *view;
 
     sync = 1;
-    view = &D_800BE628[gViewCurrent];
+    view = &gViews[gViewCurrent];
     if ((sprite->flags & 0x10) && player != sprite->view) {
         return gdl;
     }
-    if ((sprite->flags & 0x40) && D_800C35EA[0] == 1) {
+    if ((sprite->flags & 0x40) && gCutsceneState[0] == 1) {
         return gdl;
     }
-    if ((sprite->flags & (1 << (player + 0xB))) && (func_15181CC8(player) == 0 || func_1517EF00(player) > 200)) {
+    if ((sprite->flags & (1 << (player + 0xB))) && (func_15181CC8(player) == 0 || fade_get_opacity(player) > 200)) {
         return gdl;
     }
     texture = sprite->texture;
     if (texture != 0xFF) {
-        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[texture], 0, (sprite->flags & 0x200) ? 0 : 2, 0, 0,
+        gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[texture], 0, (sprite->flags & 0x200) ? 0 : 2, 0, 0,
                              texture, 0, 0, &sync, (sprite->flags & 0x400) ? 0x3E : 3);
     }
     gdl = render_set_geometry_mode(gdl, sprite->geometrySet, sprite->geometryClear);
@@ -115,8 +115,8 @@ Gfx *func_15154D80(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     gdl = render_set_env_color(gdl, red2, green2, blue2, alpha2, &sync);
     gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &sync);
     gdl = render_set_combine_mode(gdl, sprite->combineMode, &sync);
-    gdl = render_set_other_mode(gdl, sprite->renderFlags | D_800D2C9C | 0x2000 | 0xC00 | sprite->renderFlags2 | sprite->renderFlags3,
-                        D_800A4AC8[sprite->renderMode][0] | D_800A4AC8[sprite->renderMode][1], &sync);
+    gdl = render_set_other_mode(gdl, sprite->renderFlags | gTextureLutMode | 0x2000 | 0xC00 | sprite->renderFlags2 | sprite->renderFlags3,
+                        gRenderModes[sprite->renderMode][0] | gRenderModes[sprite->renderMode][1], &sync);
     x = view->center_x + sprite->x * view->spriteScaleX;
     y = view->center_y + sprite->y * view->spriteScaleY;
     width = sprite->halfWidth * view->spriteScaleX;
@@ -125,8 +125,8 @@ Gfx *func_15154D80(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     yl = (y - height) * 4.0f;
     xh = (x + width) * 4.0f;
     yh = (y + height) * 4.0f;
-    texWidth = D_80090B60[sprite->texture].width;
-    texHeight = D_80090B60[sprite->texture].height;
+    texWidth = gTextureSources[sprite->texture].width;
+    texHeight = gTextureSources[sprite->texture].height;
     dx = xh - xl + 1.0f;
     dy = yh - yl + 1.0f;
     if (sprite->flags & 0x80) {
@@ -146,7 +146,7 @@ Gfx *func_15154D80(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     s = 0;
     t = 0;
     if (sprite->flags & 2) {
-        s = (D_80090B60[sprite->texture].width - 1) << 5;
+        s = (gTextureSources[sprite->texture].width - 1) << 5;
         dsdx = -dsdx & 0xFFFF;
     }
     if (sprite->flags & 4) {
@@ -155,9 +155,9 @@ Gfx *func_15154D80(Gfx *gdl, ScreenEffect *sprite, s16 player) {
         // makes the test fold: without the cast, or without the test, 0x151550CC lhu $a2 (texture width) loads $a1
         // instead and the height at 0x151550EC takes $a2 (score 40). `(u32) height >= 0` around the assignment, and
         // the ternary and if/else forms of the same test, give the same bytes.
-        if ((u32) D_80090B60[sprite->texture].height < 0) {
+        if ((u32) gTextureSources[sprite->texture].height < 0) {
         }
-        t = (D_80090B60[sprite->texture].height - 1) << 5;
+        t = (gTextureSources[sprite->texture].height - 1) << 5;
         dtdy = -dtdy & 0xFFFF;
     }
     if (sprite->flags & 0x100) {
@@ -188,7 +188,7 @@ typedef struct Game182140SpritePacket {
     u8 unk_16[0x42];
 } Game182140SpritePacket;
 
-ScreenEffect *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
+ScreenEffect *screen_effect_create(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
     ScreenEffect *sprite;
     Game182140Extent extent;
 

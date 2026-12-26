@@ -11,7 +11,7 @@ void func_1507E2B0(Actor *actor) {
     s32 timer;
     s32 timestep;
 
-    if ((actor->id != 0x2B) && (D_800C35EA[0] != 1)) {
+    if ((actor->id != 0x2B) && (gCutsceneState[0] != 1)) {
         if ((actor->playerIndex != 0xFF) && (actor->extension->deathStage != 0)) {
             actor->blinkControl[0] = 1;
             actor->blinkControl[1] = 1;
@@ -39,7 +39,7 @@ void func_1507E2B0(Actor *actor) {
             actor->blinkControl[0] ^= 1;
             actor->blinkControl[1] ^= 1;
             if (actor->blinkControl[0] == 0) {
-                actor->blinkTimer = (func_150ADA20() % 140U) + 0xA;
+                actor->blinkTimer = (random_u32() % 140U) + 0xA;
                 return;
             }
             actor->blinkTimer = 1;
@@ -302,7 +302,7 @@ u8 *actor_get_expression_action_table(Actor *actor, s32 *countOut) {
     return 0;
 }
 u8 *actor_get_expression_action_table(Actor *, s32 *);
-s32 func_15083568(void *, s32, f32, s32);
+s32 actor_add_attachment_set(void *, s32, f32, s32);
 
 /* Descriptive role: actor_dispatch_expression_action.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
@@ -313,7 +313,7 @@ void actor_dispatch_expression_action(Actor *actor, s32 actionSelector, s32 acti
     if (actionSelector != 0) {
         actionIds = actor_get_expression_action_table(actor, 0);
         if (actionIds != 0) {
-            func_15083568(actor, actionIds[actionSelector - 1], (f32)actionParameterRaw * 0.001f, 0);
+            actor_add_attachment_set(actor, actionIds[actionSelector - 1], (f32)actionParameterRaw * 0.001f, 0);
         }
     }
 }

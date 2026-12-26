@@ -471,13 +471,13 @@ ResourceDescriptor gTaskTable[204] = {
 };
 
 /* Resource descriptor name accessor; unnamed records return NULL. */
-const char *func_1509CA10(s32 descriptor_index) {
+const char *task_get_name(s32 descriptor_index) {
     return gTaskTable[descriptor_index].name;
 }
-u16 func_1509CA30(s32 arg0) {
+u16 task_get_level(s32 arg0) {
     return gTaskTable[arg0].field_8;
 }
-s32 func_1509CA50(s32 arg0) {
+s32 task_get_entrance(s32 arg0) {
     return gTaskTable[arg0].field_A & 0xFFF;
 }
 s32 func_1509CA78(s32 arg0) {
@@ -507,13 +507,13 @@ s32 func_1509CB68(void) {
     return count;
 }
 
-s32 func_1509CBD4(s32 arg0) {
+s32 task_check_dependencies(s32 arg0) {
     const u16 *deps = gTaskTable[arg0].dependencies;
     s32 i;
     s32 r;
 
     for (i = 0; deps[i] != 0xFFFF; i++) {
-        r = func_1509CBD4(deps[i]);
+        r = task_check_dependencies(deps[i]);
         if (!(gTaskDoneBits[deps[i] >> 3] & (1 << (deps[i] & 7))) || r == 0) {
             return 0;
         }
@@ -583,7 +583,7 @@ void func_1509CE64(s32 arg0, void (*arg1)(s32)) {
         gTaskDoneBits[*deps >> 3] |= 1 << (*deps & 7);
     }
 }
-s32 func_1502B6BC(u32 *, s32, u32 *, s32, ...);
+s32 asset_load_relocated(u32 *, s32, u32 *, s32, ...);
 
 typedef struct GameC9EC0Reloc {
     s32 offset;
@@ -596,7 +596,7 @@ typedef struct GameC9EC0Resource {
     s32 unk_04;
 } GameC9EC0Resource;
 
-/* What one resource entry points to; func_1509CF28 drops the top four bits of count and halves the rest. */
+/* What one resource entry points to; chapter_load_tasks drops the top four bits of count and halves the rest. */
 typedef struct GameC9EC0Data {
     s16 *unk_00;
     s32 unk_04;
@@ -604,7 +604,7 @@ typedef struct GameC9EC0Data {
     u32 count;
 } GameC9EC0Data;
 
-u8 func_1509CF28(s32 arg0, s32 *arg1) {
+u8 chapter_load_tasks(s32 arg0, s32 *arg1) {
     u8 *base;
     u32 index;
     s32 done;
@@ -613,7 +613,7 @@ u8 func_1509CF28(s32 arg0, s32 *arg1) {
     GameC9EC0Data *resource;
 
     count = 0;
-    base = D_800D2FB0 = (u8 *)func_1502B6BC(0, 0, &count, 3, 8, 0, arg0);
+    base = D_800D2FB0 = (u8 *)asset_load_relocated(0, 0, &count, 3, 8, 0, arg0);
     if (base == NULL) {
         *arg1 = 0;
         return 0;
@@ -638,13 +638,13 @@ u8 func_1509CF28(s32 arg0, s32 *arg1) {
 }
 void memory_free(s32 arg0);
 
-void func_1509D054(void) {
+void chapter_free_tasks(void) {
     if (D_800D2FB0 != 0) {
         memory_free((s32)D_800D2FB0);
         D_800D2FB0 = 0;
     }
 }
-s32 func_1509D08C(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
+s32 chapter_get_task(s32 arg0, s32 arg1, s32 *arg2, s32 *arg3) {
     u8 *base;
     u8 *entry;
     GameC9EC0Data *resource;

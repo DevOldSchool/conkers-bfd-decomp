@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons.md
  */
 
-s32 func_1509BE40(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
 
 typedef struct GameFE9E0Rider {
     u8 pad0[0x3C];
@@ -55,7 +55,7 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
             fraction = actor->rider->speed;
             fraction = (fraction < 0.0f) ? 0.0f : ((fraction > 170.0f) ? 170.0f : fraction);
             fraction *= 0.005882353f;
-            if (func_15123934(actor, 8, 0, actor->angleOffsetPreset, CAMERA_SLOT_TRANSPORT)) {
+            if (camera_save_mode(actor, 8, 0, actor->angleOffsetPreset, CAMERA_SLOT_TRANSPORT)) {
                 actor->flags |= 0x01300080;
                 actor->flags &= ~6;
                 actor->distancePreset = 1;
@@ -64,9 +64,9 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
             actor->targetDistance = -194.0f * fraction + 280.0f;
             actor->defaultHeight = actor->targetHeight = 34.0f * fraction + 75.0f;
             if (gLevel == LEVEL_W1_VOLCANO_RACE) {
-                result = func_1509BE40(4, actor->viewIndex | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
+                result = event_script_query(4, actor->viewIndex | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
             } else {
-                result = func_1509BE40(5, actor->viewIndex | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
+                result = event_script_query(5, actor->viewIndex | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
             }
             if (result) {
                 actor->flags |= 0x10000000;
@@ -85,13 +85,13 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
                 // rom-evidence: lwc1/swc1 reload and re-store of height at 0x150D1770
                 actor->height = actor->height;
             }
-        } else if (func_151239CC(actor, CAMERA_SLOT_TRANSPORT)) {
+        } else if (camera_restore_mode(actor, CAMERA_SLOT_TRANSPORT)) {
             actor->height = 0.0f;
             actor->width = 0.0f;
             actor->targetVerticalOffset = 0.0f;
         }
         if (gLevel == LEVEL_W1_VOLCANO_RACE) {
-            if (func_1509BE40(1, 0x4039, 6, 0x9000)) {
+            if (event_script_query(1, 0x4039, 6, 0x9000)) {
                 actor->flags |= 0x1000;
                 return;
             }

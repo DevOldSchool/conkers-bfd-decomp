@@ -23,8 +23,8 @@ const f32 D_800A0500[5][2] = {
 };
 
 void *memcpy(void *, const void *, u32);
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 
 typedef struct GameF5D80RingVertexPair {
     Vtx_t v[2];
@@ -99,8 +99,8 @@ void *func_150C88D0(GameF5D80RadialDesc *arg0, s32 arg1, u8 arg2, s32 group) {
         if (effect->segments > 0) {
             index = 0;
             do {
-                effect->unk_360[index][0] = func_15047D60(angle);
-                effect->unk_360[index][1] = func_15047C00(angle);
+                effect->unk_360[index][0] = sinf(angle);
+                effect->unk_360[index][1] = cosf(angle);
                 index++;
                 angle += effect->spacing;
             } while (index < effect->segments);
@@ -142,7 +142,7 @@ void func_150C8A68(GameF5D80RadialEffect *arg0) {
             arg0->pending += arg0->emissionRate * gFrameTimeStep * (6.2831855f * arg0->radius);
             while (arg0->pending > 1.0f) {
                 bias = gCameras[gViewCurrent].viewYaw * 0.7111111f;
-                angle = func_150ADA20() % 81U + bias - 0x28;
+                angle = random_u32() % 81U + bias - 0x28;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
                 position[0] = arg0->x + cosine * arg0->radius;
@@ -172,7 +172,7 @@ typedef struct GameF5D80List {
 } GameF5D80List;
 
 extern GameF5D80List D_80088820;
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -201,12 +201,12 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
         gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
         gdl = render_set_prim_color(gdl, 0xF2, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
         gdl = render_set_combine_mode(gdl, 0x21, &changed);
-        mode = D_800A4AC8[14][0] | D_800A4AC8[14][1];
+        mode = gRenderModes[14][0] | gRenderModes[14][1];
         gdl = render_set_other_mode(gdl, 0x1DACA0, mode, &changed);
     }
-    // RULE-EXCEPTION: frame, texture has its own home; passing *D_80090B60[67].image.table directly makes the frame 0x1B0 not 0x1B8 (0x150C8DB8 addiu sp,sp,-440) and scores 148
-    texture = *D_80090B60[67].image.table;
-    image = func_1510D0EC(texture, &size, 3, 0);
+    // RULE-EXCEPTION: frame, texture has its own home; passing *gTextureSources[67].image.table directly makes the frame 0x1B0 not 0x1B8 (0x150C8DB8 addiu sp,sp,-440) and scores 148
+    texture = *gTextureSources[67].image.table;
+    image = flat_asset_load(texture, &size, 3, 0);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetTextureImage(gdl++, G_IM_FMT_CI, G_IM_SIZ_16b, 1, image);
     gDPSetTile(gdl++, G_IM_FMT_CI, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
@@ -400,8 +400,8 @@ typedef struct GameF5D80Emitter {
     f32 scale;
 } GameF5D80Emitter;
 
-f32 func_150ADA68(void);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+f32 random_fraction(void);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
@@ -416,7 +416,7 @@ void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     packet.modes = 0xC01;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.timer = func_150ADA20() % 81U + 25;
+    packet.timer = random_u32() % 81U + 25;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.unk_60 = 5;
@@ -428,28 +428,28 @@ void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
     packet.red2 = 0;
     packet.green2 = 0;
     packet.blue2 = 0;
-    packet.alpha = func_150ADA20() % 156U + 100;
+    packet.alpha = random_u32() % 156U + 100;
     packet.intensity = 0xFF;
-    packet.halfWidth = packet.halfHeight = func_150ADA68() * 500.0f + 500.0f;
+    packet.halfWidth = packet.halfHeight = random_fraction() * 500.0f + 500.0f;
     packet.position = *arg1;
     packet.offset.x = 0.0f;
     packet.offset.y = 0.0f;
     packet.offset.z = 0.0f;
-    packet.gravity = (func_150ADA68() * 550.0f + -1416.0f) * 0.001f;
+    packet.gravity = (random_fraction() * 550.0f + -1416.0f) * 0.001f;
     packet.fadeTime = 20;
     packet.fadeRate = 12;
     packet.unk_22 = 0;
     packet.unk_24 = 1.0f;
-    flip0 = (func_150ADA20() & 1) ? 0x40 : 0;
-    flip1 = (func_150ADA20() & 1) ? 0x80 : 0;
+    flip0 = (random_u32() & 1) ? 0x40 : 0;
+    flip1 = (random_u32() & 1) ? 0x80 : 0;
     packet.flags = 7 | flip1 | flip0 | 0x200;
     packet.updateCallback = -1;
     packet.expiredCallback = -1;
-    angle = func_150ADA20() % 11U - 18;
-    fraction = func_150ADA68();
+    angle = random_u32() % 11U - 18;
+    fraction = random_fraction();
     magnitude = (f32)fraction * (arg0->scale * 0.24300002f) + arg0->scale * 0.961f;
     math_spherical_to_vector(arg2, angle, magnitude, &packet.velocity);
-    func_15130374(&packet, 1, 0, arg0->mode, arg0->group);
+    sprite_effect_create(&packet, 1, 0, arg0->mode, arg0->group);
 }
 typedef struct GameF5D80Wave {
     u8 pad00[0x10];
@@ -513,24 +513,24 @@ void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
     packet.scale.y = 1.0f;
     packet.scale.z = 1.0f;
     packet.flags = 0x29E8;
-    packet.rotation.x = func_150ADA68() * 360.0f;
-    packet.rotation.y = func_150ADA68() * 360.0f;
-    packet.rotation.z = func_150ADA68() * 360.0f;
+    packet.rotation.x = random_fraction() * 360.0f;
+    packet.rotation.y = random_fraction() * 360.0f;
+    packet.rotation.z = random_fraction() * 360.0f;
     packet.modelIndex = 0x20;
     packet.unk_04 = 0.2f;
     packet.rotationSpeed.y = 0.0f;
     packet.unk_00 = 1.0f;
-    math_spherical_to_vector(arg2, (s16)((func_150ADA20() % 26U) - 0x2D),
-                 ((func_150ADA68() * 81.0f) + 60.0f) * arg0->scale * 0.01f,
+    math_spherical_to_vector(arg2, (s16)((random_u32() % 26U) - 0x2D),
+                 ((random_fraction() * 81.0f) + 60.0f) * arg0->scale * 0.01f,
                  &packet.velocity.x);
-    packet.rotationSpeed.x = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.rotationSpeed.z = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.timer = (func_150ADA20() % 41U) + 0x28;
-    packet.gravity = ((func_150ADA68() * 1533.0f) + -2500.0f) * 0.001f;
-    packet.unk_08 = packet.unk_0C = ((func_150ADA68() * 400.0f) + 199.0f) * 0.001f;
+    packet.rotationSpeed.x = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
+    packet.rotationSpeed.z = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
+    packet.timer = (random_u32() % 41U) + 0x28;
+    packet.gravity = ((random_fraction() * 1533.0f) + -2500.0f) * 0.001f;
+    packet.unk_08 = packet.unk_0C = ((random_fraction() * 400.0f) + 199.0f) * 0.001f;
     packet.callbackSet = 0;
     packet.visibility = 0;
-    packet.alpha = (func_150ADA20() % 101U) + 0x9B;
+    packet.alpha = (random_u32() % 101U) + 0x9B;
     packet.updateCallback = 7;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
@@ -559,12 +559,12 @@ s32 func_150CA07C(ModelEffect *arg0) {
     arg0->rotation.z += arg0->rotationSpeed.z * *rate;
     return 1;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
-void func_1512D748(Camera *, s32, s32);
+void camera_shake(Camera *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
 void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(Vec3f *);
@@ -590,7 +590,7 @@ void func_150CA150(Actor *arg0) {
     hit = 0;
     if (arg0 != NULL) {
         func_1504715C(&ground, arg0);
-        func_1512D748(&gCameras[D_800BE9E8], 7, 1);
+        camera_shake(&gCameras[D_800BE9E8], 7, 1);
         pos.x = arg0->x_position;
         pos.y = arg0->y_position + 100.0f;
         pos.z = arg0->z_position;
@@ -651,15 +651,15 @@ void func_150CA150(Actor *arg0) {
             angle = -0x40 - (arg0->facingAngle >> 8);
             sine = effect_cos_byte(angle);
             cosine = effect_cos_byte(angle - 0x40);
-            fraction = func_150ADA68();
+            fraction = random_fraction();
             // RULE-EXCEPTION: frame, the reference reserves a home at 0x98 that no instruction touches; radius alone gives frame 0x160 (score 2135), an unused f32 size scores 1250; radius = size = also scores 0
             size = radius = (fraction * 96.0f + 352.0f) * 0.5f;
             sprite.flags = 0x701;
-            func_150ADA20();
+            random_u32();
             sprite.timer = 0x408;
             sprite.frame = 0;
             sprite.frameSpeed = 0;
-            selectorRoll = func_150ADA20();
+            selectorRoll = random_u32();
             sprite.alpha = selectorRoll % 41U + 0xB4;
             sprite.intensity = 0xFF;
             sprite.red = 0xFF;
@@ -706,12 +706,12 @@ void func_150CA150(Actor *arg0) {
                           -1.0f * radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             func_150CA930(&pos);
-            countRoll = func_150ADA20();
+            countRoll = random_u32();
             count = countRoll % 21U + 0xA;
             color[0] = r;
             color[1] = g;
             color[2] = b;
-            func_1514C678(pos.x, pos.y, pos.z, func_150ADA68() * 81.0f + 150.0f,
+            func_1514C678(pos.x, pos.y, pos.z, random_fraction() * 81.0f + 150.0f,
                           0, 0xFF, count, 0x14, 0, 0.0f, (s32)color, 0xFF);
         }
     }
@@ -720,11 +720,11 @@ void func_150CA150(Actor *arg0) {
 void func_150CA930(Vec3f *arg0) {
     s16 sp3E;
 
-    sp3E = (s16)((func_150ADA20() % 21U) + 0xA);
+    sp3E = (s16)((random_u32() % 21U) + 0xA);
     func_1514C678(arg0->x,
                   arg0->y,
                   arg0->z,
-                  (func_150ADA68() * 59.0f) + 170.0f,
+                  (random_fraction() * 59.0f) + 170.0f,
                   0, 0xFF, (s32)sp3E, 0x13, 0, 0.0f, 0, 0xFF);
 }
 s32 func_150CA9D0(QuadEffect *arg0) {
@@ -741,7 +741,7 @@ s32 func_150CA9D0(QuadEffect *arg0) {
     return 1;
 }
 
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -758,7 +758,7 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.timer = (func_150ADA20() % 26U) + 0x19;
+    packet.timer = (random_u32() % 26U) + 0x19;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red2 = 0xB0;
@@ -768,25 +768,25 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.green = 0xB;
     packet.blue = 0x6A;
     packet.colorAlpha = 0xFF;
-    packet.alpha = (func_150ADA20() % 156U) + 0x64;
+    packet.alpha = (random_u32() % 156U) + 0x64;
     packet.intensity = 0xFF;
     packet.unk_60 = 3;
     packet.unk_61 = 3;
-    size = (func_150ADA68() * 401.0f) + 800.0f;
+    size = (random_fraction() * 401.0f) + 800.0f;
     packet.halfWidth = size;
     packet.halfHeight = size;
     packet.position.x = arg2;
     packet.position.y = arg3;
     packet.position.z = arg4;
-    sp24 = func_150ADA20();
-    fraction = func_150ADA68();
+    sp24 = random_u32();
+    fraction = random_fraction();
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 12U) - 0x15), ((fraction * 300.0f) + 498.0f) * 0.1f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x40;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x80;
     }
     packet.updateCallback = 9;
@@ -796,7 +796,7 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.unk_22 = 0x20;
     packet.unk_24 = 1.04f;
     sp2C = 0.95100003f;
-    temp_v0 = func_15130374(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
+    temp_v0 = sprite_effect_create(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &sp2C, 4U);
     }
@@ -840,18 +840,18 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.params.unk_00 = 1.0f;
     packet.params.modelIndex = 0x20;
     packet.params.unk_04 = 0.2f;
-    random = func_150ADA20();
-    fraction = func_150ADA68();
+    random = random_u32();
+    fraction = random_fraction();
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16)((random % 21U) - 0x28),
                  ((fraction * 204.0f) + 500.0f) * 0.1f, &packet.params.velocity.x);
-    packet.params.rotationSpeed.x = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.params.rotationSpeed.z = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.params.timer = (func_150ADA20() % 51U) + 0x32;
-    packet.params.gravity = ((func_150ADA68() * 1008.0f) + -3085.0f) * 0.001f;
-    packet.params.unk_08 = packet.params.unk_0C = ((func_150ADA68() * 601.0f) + 200.0f) * 0.001f;
+    packet.params.rotationSpeed.x = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
+    packet.params.rotationSpeed.z = ((random_fraction() * 260.0f) + -130.0f) * 0.1f;
+    packet.params.timer = (random_u32() % 51U) + 0x32;
+    packet.params.gravity = ((random_fraction() * 1008.0f) + -3085.0f) * 0.001f;
+    packet.params.unk_08 = packet.params.unk_0C = ((random_fraction() * 601.0f) + 200.0f) * 0.001f;
     packet.params.callbackSet = 0;
     packet.params.visibility = 0;
-    packet.params.alpha = (func_150ADA20() % 76U) + 0xB4;
+    packet.params.alpha = (random_u32() % 76U) + 0xB4;
     packet.params.updateCallback = 4;
     packet.params.updateCallback2 = 0;
     packet.params.groundCallback = 0;

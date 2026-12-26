@@ -9,7 +9,7 @@
  *
  */
 
-void func_150AD8B0(f32 *, f32 *, f32 *);
+void vector_cross(f32 *, f32 *, f32 *);
 
 s32 func_1510E670(s32 arg0) {
     s16 *(*tri)[3];
@@ -22,8 +22,8 @@ s32 func_1510E670(s32 arg0) {
     f32 normal[3];
     f32 normal_y;
 
-    tri = D_800D3300[arg0].tri;
-    base = D_800D3300[arg0].base;
+    tri = gSurfaceCandidates[arg0].tri;
+    base = gSurfaceCandidates[arg0].base;
     if (tri != NULL) {
         v0 = (s16 *)((s32)(*tri)[0] + base);
         v1 = (s16 *)((s32)(*tri)[1] + base);
@@ -34,7 +34,7 @@ s32 func_1510E670(s32 arg0) {
         edge2[0] = v2[0] - v0[0];
         edge2[1] = v2[1] - v0[1];
         edge2[2] = v2[2] - v0[2];
-        func_150AD8B0(edge1, edge2, normal);
+        vector_cross(edge1, edge2, normal);
         normal_y = normal[1];
         if (normal_y < 0.0f) {
             return 0;
@@ -87,11 +87,11 @@ void func_1510E8BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f
                   (s32)arg10, (Actor *)arg11, -10000.0f, 20000.0f, arg14);
 }
 s32 func_150A6568(s16, s16, s32 *, u16, s32, s32, s32, s32);
-s32 func_150A3A70(s32, s32);
-s32 func_150A43E0(s32, s32, s32, void *);
-void func_150A44F0(s32, void *, s32);
-s32 func_150A4FA0(s32, s32);
-void func_1510F800(s32);
+s32 collision_find_level_surfaces(s32, s32);
+s32 collision_find_placed_object_surfaces(s32, s32, s32, void *);
+void placed_object_build_vertices(s32, void *, s32);
+s32 collision_find_actor_surfaces(s32, s32);
+void collision_select_layer(s32);
 
 void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, f32 *arg4, s32 *arg5, s16 *arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, s32 arg11, Actor *arg12, f32 arg13, f32 arg14, s32 arg15) {
     s32 j;
@@ -171,22 +171,22 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
             }
             x = arg7;
             z = arg9;
-            func_1510F800(layer);
+            collision_select_layer(layer);
             if (layer == 2) {
                 s32 list;
                 s32 floorList;
                 s32 floorIndex;
 
                 list = func_150A6568(x, z, &floorList, arg11, x, z, arg13, arg14);
-                func_150A44F0(list, D_800D37E0, 0);
+                placed_object_build_vertices(list, D_800D37E0, 0);
                 if (arg4 != NULL) {
-                    func_150A44F0(floorList, &D_800D3830, 0);
+                    placed_object_build_vertices(floorList, &D_800D3830, 0);
                     floorIndex = 0;
-                    count = func_150A43E0(x, z, floorList, &D_800D3830);
+                    count = collision_find_placed_object_surfaces(x, z, floorList, &D_800D3830);
                     if (count != 0) {
                         top = -10000.0f;
                         for (j = 0; j < count; j++) {
-                            height = D_800D3300[j].height * 0.00390625f;
+                            height = gSurfaceCandidates[j].height * 0.00390625f;
                             if (top < height && height < ceiling) {
                                 floorIndex = j;
                                 top = height;
@@ -199,7 +199,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                         u8 *floorBase;
                         s16 *vertex;
 
-                        floorHit = &D_800D3300[floorIndex];
+                        floorHit = &gSurfaceCandidates[floorIndex];
                         floorTri = floorHit->tri;
                         floorBase = floorHit->base;
                         for (j = 0; j < 3; j++) {
@@ -210,11 +210,11 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                         }
                     }
                 }
-                count = func_150A43E0(x, z, list, D_800D37E0);
+                count = collision_find_placed_object_surfaces(x, z, list, D_800D37E0);
             } else if (layer == 3) {
-                count = func_150A4FA0(x, z);
+                count = collision_find_actor_surfaces(x, z);
             } else {
-                count = func_150A3A70(x, z);
+                count = collision_find_level_surfaces(x, z);
             }
             total += count;
             if (first) {
@@ -225,7 +225,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
             }
             found = 0;
             for (j = 0; j < count; j++) {
-                height = D_800D3300[j].height / 256.0f;
+                height = gSurfaceCandidates[j].height / 256.0f;
                 if (arg15 == 0 && searchFallback && *arg3 == -10000.0f && (fallbackHeight == -10000.0f || height < fallbackHeight)) {
                     if (func_1510E670(j)) {
                         fallback = 1;
@@ -278,7 +278,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     *arg6 = bestLayer;
                 }
                 if (bestIndex != -1) {
-                    hit = &D_800D3300[bestIndex];
+                    hit = &gSurfaceCandidates[bestIndex];
                     searchFallback = 0;
                     *arg3 = hit->height / 256.0f;
                     if (*arg3 < -10000.0f) {
@@ -312,7 +312,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                         *arg5 = 0;
                     }
                 } else if (layer == 2 && arg5 != NULL) {
-                    D_800DBE60 = D_800D3300[bestIndex].id + 1;
+                    D_800DBE60 = gSurfaceCandidates[bestIndex].id + 1;
                     if (gPlacedObjects[D_800DBE60 - 1].materials != NULL) {
                         *arg5 = gPlacedObjects[D_800DBE60 - 1].materials[index - gPlacedObjects[D_800DBE60 - 1].firstTriangle];
                     } else {
@@ -322,7 +322,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     *arg5 = 0;
                 }
                 if (layer == 3) {
-                    platform = D_800D3300[bestIndex].id + 1;
+                    platform = gSurfaceCandidates[bestIndex].id + 1;
                 }
             }
             if (count >= 2) {
@@ -335,13 +335,13 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     low = floorHeight;
                 }
                 for (j = 0; j < count; j++) {
-                    height = D_800D3300[j].height / 256.0f;
+                    height = gSurfaceCandidates[j].height / 256.0f;
                     if (low < height && height < ceiling) {
                         if (func_1510E670(j)) {
                             continue;
                         }
                         ceiling = height;
-                        tri = D_800D3300[j].tri;
+                        tri = gSurfaceCandidates[j].tri;
                         index = tri - D_800DBE3C;
                         if (layer == 0) {
                             if (D_800DBE5C != NULL) {
@@ -352,7 +352,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                         } else if (layer == 2) {
                             s32 group;
 
-                            group = D_800D3300[j].id + 1;
+                            group = gSurfaceCandidates[j].id + 1;
                             if (gPlacedObjects[group - 1].materials != NULL) {
                                 flags = gPlacedObjects[group - 1].materials[index - gPlacedObjects[group - 1].firstTriangle];
                             } else {
@@ -395,7 +395,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
             gPlacedObjects[D_800DBE60 - 1].flags |= 0x84;
             actorIndex = arg12 - gActors;
             mask = 1 << actorIndex;
-            D_800DBF94[D_800DBE60 - 1] |= mask;
+            gPlacedObjectContactMasks[D_800DBE60 - 1] |= mask;
         }
         if (platform != 0 && arg8 - *arg3 < 10.0f) {
             arg12->platformIndexPlusOne = platform;
@@ -414,22 +414,22 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
     }
     D_800DBE58 = ceiling;
 }
-s32 func_150A43E0(s32, s32, s32, void *);
-void func_150A44F0(s32, void *, s32);
-void func_150A64C8(s16, s16, void *, s32);
-void func_1510F800(s32);
+s32 collision_find_placed_object_surfaces(s32, s32, s32, void *);
+void placed_object_build_vertices(s32, void *, s32);
+void placed_object_list_at_point(s16, s16, void *, s32);
+void collision_select_layer(s32);
 
 f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
     f32 result;
     s32 output;
     s32 found;
 
-    func_1510F800(2);
-    func_150A64C8((s32)arg0, (s32)arg2, &output, (s32)arg1);
-    func_150A44F0(output, &D_800D3830, 0);
-    found = func_150A43E0((s32)arg0, (s32)arg2, output, &D_800D3830);
+    collision_select_layer(2);
+    placed_object_list_at_point((s32)arg0, (s32)arg2, &output, (s32)arg1);
+    placed_object_build_vertices(output, &D_800D3830, 0);
+    found = collision_find_placed_object_surfaces((s32)arg0, (s32)arg2, output, &D_800D3830);
     if (found != 0) {
-        result = D_800D3300[0].height * 0.00390625f;
+        result = gSurfaceCandidates[0].height * 0.00390625f;
     } else {
         result = -10000.0f;
     }
@@ -444,7 +444,7 @@ s32 func_1510F720(s32 arg0, s32 arg1, s32 arg2, void **arg3) {
     s32 count;
     SpatialNode *node;
 
-    node = D_800DBE48;
+    node = gSpatialTree;
     count = 0;
     while (node != NULL) {
         d = GAME13BB20_ABS(node->x - arg0);
@@ -471,7 +471,7 @@ s32 func_1510F720(s32 arg0, s32 arg1, s32 arg2, void **arg3) {
 }
 void func_150A49F4(s32);
 
-void func_1510F800(s32 arg0) {
+void collision_select_layer(s32 arg0) {
     func_150A49F4(arg0);
 }
 s32 func_1510E388(s16 **, s16 (*arg1)[3], f32 *, f32 *);
@@ -500,7 +500,7 @@ void func_1510F820(void *arg0, void *arg1, f32 *arg2, f32 *arg3, s32 arg4,
 s32 func_1510F8CC(s32 arg0) {
     return arg0 & 0x1F;
 }
-s32 func_150A3A70(s32, s32);                        /* extern */
+s32 collision_find_level_surfaces(s32, s32);                        /* extern */
 
 s32 func_1510F8D8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     s32 count;
@@ -510,30 +510,30 @@ s32 func_1510F8D8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3) {
     f32 bestDiff;
     f32 diff;
 
-    func_1510F800(0);
-    count = func_150A3A70(arg0, arg2);
+    collision_select_layer(0);
+    count = collision_find_level_surfaces(arg0, arg2);
     if (count == 0) {
         return -10000;
     }
     best = 0;
     target = arg1;
-    bestDiff = target - D_800D3300[0].height * 0.00390625f;
+    bestDiff = target - gSurfaceCandidates[0].height * 0.00390625f;
     for (i = 1; i < count; i++) {
-        diff = target - D_800D3300[i].height * 0.00390625f;
+        diff = target - gSurfaceCandidates[i].height * 0.00390625f;
         if ((bestDiff >= 0.0f && diff < bestDiff && diff >= 0.0f) || (bestDiff < 0.0f && bestDiff < diff)) {
             bestDiff = diff;
             best = i;
         }
     }
     if (arg3 != NULL) {
-        *arg3 = (s32)D_800D3300[best].tri;
+        *arg3 = (s32)gSurfaceCandidates[best].tri;
     }
-    return D_800D3300[best].height * 0.00390625f;
+    return gSurfaceCandidates[best].height * 0.00390625f;
 }
 
-SpatialNode *func_1510FD20(s32, s32);
-s32 func_1510FE30(SpatialNode *);
-void func_150A6760(s32);
+SpatialNode *spatial_tree_find_leaf(s32, s32);
+s32 spatial_tree_leaf_index(SpatialNode *);
+void visibility_decode_row(s32);
 void func_150F33F8(s32);
 
 void func_1510FC34(s32 arg0) {
@@ -547,23 +547,23 @@ void func_1510FC34(s32 arg0) {
     z = (s32)gCameras[arg0].position.z;
     D_800DBDCC = (f32)x;
     D_800DBDD0 = (f32)z;
-    node = func_1510FD20(x, z);
+    node = spatial_tree_find_leaf(x, z);
     D_800DBDC8 = node;
-    index = func_1510FE30(node);
+    index = spatial_tree_leaf_index(node);
     D_800DBDC4 = index;
     if (index != D_800DBE30[arg0]) {
         D_800DBE30[arg0] = index;
-        func_150A6760(arg0);
+        visibility_decode_row(arg0);
     }
     if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
         func_150F33F8(arg0);
     }
 }
-SpatialNode *func_1510FD20(s32 arg0, s32 arg1) {
+SpatialNode *spatial_tree_find_leaf(s32 arg0, s32 arg1) {
     SpatialNode *node;
     s32 off;
 
-    node = D_800DBE48;
+    node = gSpatialTree;
     while (node != NULL) {
         off = node->childOffset;
         if (off != 0) {
@@ -593,12 +593,12 @@ SpatialNode *func_1510FD20(s32 arg0, s32 arg1) {
     }
     return NULL;
 }
-s32 func_1510FE30(SpatialNode *arg0) {
+s32 spatial_tree_leaf_index(SpatialNode *arg0) {
     s16 offset;
     s32 index;
     SpatialNode *node;
 
-    node = D_800DBE48;
+    node = gSpatialTree;
     index = 0;
     while (node != 0) {
         if (node == arg0) {

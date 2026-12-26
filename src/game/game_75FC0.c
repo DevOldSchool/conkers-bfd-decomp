@@ -18,9 +18,9 @@ const f32 D_8009904C[4] = { 0.0f, -3.184574f, 3.210297f, -0.607724f };
 const f32 D_8009905C[5] = { -19.107447f, 27.86013f, -11.065337f, 1.0f, 0.0f };
 
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_150A7A48(void *, void *, void *);
-void func_150A7BC0(void *);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_multiply(void *, void *, void *);
+void matrix_identity(void *);
+void matrix_rotate(void *, f32, f32, f32);
 
 void func_15048B10(u8 *arg0, void *arg1) {
     struct {
@@ -46,16 +46,16 @@ void func_15048B10(u8 *arg0, void *arg1) {
                   (s32)&locals.sp1B8, (s32)&locals.sp1B4,
                   (s32)&locals.sp1C8, (s32)&locals.sp1C4,
                   (s32)&locals.sp1C0);
-    func_150A7BC0(locals.spB4);
+    matrix_identity(locals.spB4);
     *(f32 *)(locals.spB4 + 0x30) = -locals.sp1D4;
     *(f32 *)(locals.spB4 + 0x34) = -locals.sp1D0;
     *(f32 *)(locals.spB4 + 0x38) = -locals.sp1CC;
-    func_150A8050(locals.sp174, -locals.sp1BC, 0.0f, 0.0f);
-    func_150A8050(locals.sp134, 0.0f, -locals.sp1B8, 0.0f);
-    func_150A8050(locals.spF4, 0.0f, 0.0f, -locals.sp1B4);
-    func_150A7A48(locals.spB4, locals.spF4, locals.sp74);
-    func_150A7A48(locals.sp74, locals.sp134, locals.sp34);
-    func_150A7A48(locals.sp34, locals.sp174, arg1);
+    matrix_rotate(locals.sp174, -locals.sp1BC, 0.0f, 0.0f);
+    matrix_rotate(locals.sp134, 0.0f, -locals.sp1B8, 0.0f);
+    matrix_rotate(locals.spF4, 0.0f, 0.0f, -locals.sp1B4);
+    matrix_multiply(locals.spB4, locals.spF4, locals.sp74);
+    matrix_multiply(locals.sp74, locals.sp134, locals.sp34);
+    matrix_multiply(locals.sp34, locals.sp174, arg1);
 }
 /*
  * This unit's .data from 0x80085FD0 to 0x80085FF0: the constants of func_15048C30's
@@ -202,13 +202,13 @@ void func_15049148(void *arg0, f32 arg1, void *arg2) {
     ((Vec3f *)arg2)->y = (f32) (((Vec3f *)arg0)->y * arg1);
     ((Vec3f *)arg2)->z = (f32) (((Vec3f *)arg0)->z * arg1);
 }
-f32 func_150AD930();                                /* extern */
+f32 vector_magnitude();                                /* extern */
 
 void func_1504917C(void *arg0, void *arg1) {
     f32 temp_fv0;
     f32 var_fv1;
 
-    temp_fv0 = func_150AD930();
+    temp_fv0 = vector_magnitude();
     var_fv1 = temp_fv0;
     if (temp_fv0 != 0.0f) {
         var_fv1 = 1.0f / temp_fv0;

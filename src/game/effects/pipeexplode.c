@@ -74,14 +74,14 @@ typedef struct PipeExplodeMessage {
     u8 unk_1[3];
 } PipeExplodeMessage;
 
-void func_1512D748(Camera *, s32, s32);
+void camera_shake(Camera *, s32, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void func_151539B4(void *, u8);
 void func_15152F70(void *, u8);
 void *func_150B3F5C(void *, Vec3f *, s16);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150B2740(u8 arg0, u8 arg1) {
     PipeExplodeSmoke smoke;
@@ -89,8 +89,8 @@ void func_150B2740(u8 arg0, u8 arg1) {
     s16 count;
     PipeExplodeBurst burst;
 
-    func_1512D748(&gCameras[D_800BE9E8], 7, 1);
-    smoke.count = (func_150ADA20() & 1) + 3;
+    camera_shake(&gCameras[D_800BE9E8], 7, 1);
+    smoke.count = (random_u32() & 1) + 3;
     smoke.position = D_8009F920[arg0].position;
     smoke.radius = 170.0f;
     smoke.speedBase = 16.2f;
@@ -116,12 +116,12 @@ void func_150B2740(u8 arg0, u8 arg1) {
     smoke.rollBase = -5.0f;
     smoke.rollRange = 10.0f;
     func_151A6F00(&smoke.count, 0, arg1, 1);
-    count = (func_150ADA20() & 1) + 1;
+    count = (random_u32() & 1) + 1;
     while (count--) {
-        size = func_150ADA68() * 73.0f + 31.0f;
+        size = random_fraction() * 73.0f + 31.0f;
         func_1514C858(D_8009F920[arg0].position.x, D_8009F920[arg0].position.y, D_8009F920[arg0].position.z,
                       size, D_8009F920[arg0].angle + 0x40, 0, 0xFF,
-                      func_150ADA20() % 3U + 4, 9, 0, 0.009615385f, 0, arg1);
+                      random_u32() % 3U + 4, 9, 0, 0.009615385f, 0, arg1);
     }
     burst.countBase = 0x1E;
     burst.countRange = 0xF;
@@ -245,7 +245,7 @@ void func_150B2740(u8 arg0, u8 arg1) {
     }
 }
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -273,7 +273,7 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position.y = arg3;
     packet.position.z = arg4;
     packet.unk_04 = 0.2f;
-    magnitude = func_150ADA68() * 31.0f + 18.0f;
+    magnitude = random_fraction() * 31.0f + 18.0f;
     cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)) - 0x40);
     sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)));
     cosTilt = effect_cos_byte((s16)((s16)(48.0f * cosYaw) - 0x14) - 0x40);
@@ -281,13 +281,13 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.velocity.x = magnitude * sinTilt * cosPitch;
     packet.velocity.y = -magnitude * cosTilt;
     packet.velocity.z = magnitude * sinTilt * sinPitch;
-    packet.rotationSpeed.x = func_150ADA68() * 80.0f + -40.0f;
+    packet.rotationSpeed.x = random_fraction() * 80.0f + -40.0f;
     packet.rotationSpeed.y = 0.0f;
-    packet.rotationSpeed.z = func_150ADA68() * 80.0f + -40.0f;
+    packet.rotationSpeed.z = random_fraction() * 80.0f + -40.0f;
     packet.timer = 100;
-    packet.gravity = func_150ADA68() * -1.7520001f + -0.837f;
+    packet.gravity = random_fraction() * -1.7520001f + -0.837f;
     packet.unk_00 = 1.0f;
-    size = func_150ADA68() * 72.5f + 29.800001f;
+    size = random_fraction() * 72.5f + 29.800001f;
     packet.modelIndex = 0x1C;
     packet.callbackSet = 0;
     packet.unk_08 = size;
@@ -368,7 +368,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position.y = arg3;
     packet.position.z = arg4;
     packet.unk_04 = 0.2f;
-    magnitude = func_150ADA68() * speedRange + speedBase;
+    magnitude = random_fraction() * speedRange + speedBase;
     cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)) - 0x40);
     sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)));
     cosAngleYZ = effect_cos_byte((s16)((s16)(angleYZ * cosYaw) - 0x14) - 0x40);
@@ -376,12 +376,12 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.velocity.x = magnitude * sinAngleYZ * cosPitch;
     packet.velocity.y = -magnitude * cosAngleYZ;
     packet.velocity.z = magnitude * sinAngleYZ * sinPitch;
-    packet.rotationSpeed.x = func_150ADA68() * 4.0f + -2.0f;
+    packet.rotationSpeed.x = random_fraction() * 4.0f + -2.0f;
     packet.rotationSpeed.y = 0.0f;
-    packet.rotationSpeed.z = func_150ADA68() * 4.0f + -2.0f;
+    packet.rotationSpeed.z = random_fraction() * 4.0f + -2.0f;
     packet.timer = life + 0x20;
-    packet.gravity = func_150ADA68() * gravityRange + gravityBase;
-    size = func_150ADA68() * scaleRange + scaleBase;
+    packet.gravity = random_fraction() * gravityRange + gravityBase;
+    size = random_fraction() * scaleRange + scaleBase;
     packet.unk_08 = size;
     packet.unk_00 = size * 0.1f;
     packet.modelIndex = 0x1C;
@@ -463,8 +463,8 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
     points = arg0->points;
     kinds = D_80088700;
     parent->update = 4;
-    size = func_150ADA68() * 50.0f + 50.0f;
-    particle.texture = kinds.kind[func_150ADA20() % 3U];
+    size = random_fraction() * 50.0f + 50.0f;
+    particle.texture = kinds.kind[random_u32() % 3U];
     particle.frame = 0;
     particle.frameSpeed = 0;
     particle.flags = 0x11;
@@ -478,8 +478,8 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
     particle.unk_18 = 0x30002;
     /* The disabled option flags leave these copied bytes unused. */
     func_1513C73C(&particle, 1, 0, arg5, points[arg0->tail].position.x, arg4,
-                  points[arg0->tail].position.z, size, size, func_150ADA20() & 0xFF,
-                  (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
+                  points[arg0->tail].position.z, size, size, random_u32() & 0xFF,
+                  (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
     {
         TrailEffectParams trail;
         TrailMotionParams motion;
@@ -508,9 +508,9 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
         motion.width = parent->width * 0.75f;
         motion.gravity = parent->gravity;
         motion.velocity.x = parent->velocityX;
-        motion.velocity.y = func_150ADA68() * 15.0f + 15.0f;
+        motion.velocity.y = random_fraction() * 15.0f + 15.0f;
         motion.velocity.z = parent->velocityZ;
-        func_15147DA0(&trail, &motion, 0, 1, 7, 0, 0, 0, 0, 0, 0, &render, 0,
+        trail_effect_create_with_motion(&trail, &motion, 0, 1, 7, 0, 0, 0, 0, 0, 0, &render, 0,
                       arg0->unk_0C, arg0->link.group);
     }
     return 1;

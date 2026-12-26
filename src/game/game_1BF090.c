@@ -91,8 +91,8 @@ s32 func_15191BE0(Actor *owner, Vec3f *arg1, u8 arg2,
     return (s32)effect;
 }
 struct Game1BF090Packed;
-f32 func_150ADA68(void);
-void func_15143134(const f32 *, f32 *, s32);
+f32 random_fraction(void);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 func_1514672C(f32 *);
 s32 func_15046F84(f32 *, u16, f32, void *);
 void *func_1519203C(Vec3f *, Vec3f *, f32, s32, s32,
@@ -114,11 +114,11 @@ void func_15191D54(u8 *arg0) {
         ((TimedEffect *)arg0)->timer = -1;
         return;
     }
-    payload->zero += (payload->start + func_150ADA68() * payload->end) * gFrameTimeStep;
+    payload->zero += (payload->start + random_fraction() * payload->end) * gFrameTimeStep;
     if (payload->zero > 1.0f) {
         transform = owner->jointMatrices;
         if (transform != NULL) {
-            func_15143134((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
+            matrix_transform_offset((f32 *)&payload->origin, (f32 *)&position, (s32)((u8 *)transform + payload->radius));
             if (payload->field60 > 0.0f) {
                 if (func_1514672C((f32 *)&position) == 0) {
                     height = -9500.0f;
@@ -130,16 +130,16 @@ void func_15191D54(u8 *arg0) {
                 height = -9500.0f;
             }
             do {
-                limit = func_150ADA68();
+                limit = random_fraction();
                 enabled = (limit < payload->field60) ? 1 : 0;
                 ((f32 *)&direction)[0] = 0.0f;
                 ((f32 *)&direction)[1] = 0.0f;
                 ((f32 *)&direction)[2] = 0.0f;
                 func_1519203C(&position, &direction,
-                    func_150ADA68() * payload->scaleY + payload->scaleX,
-                    (s16)(func_150ADA20() % (u32)(payload->field52 + 1) + payload->field50),
-                    func_150ADA20() % (u32)(payload->field55 + 1) + payload->field54,
-                    0xFF, func_150ADA68() * payload->field5C + payload->scaleZ,
+                    random_fraction() * payload->scaleY + payload->scaleX,
+                    (s16)(random_u32() % (u32)(payload->field52 + 1) + payload->field50),
+                    random_u32() % (u32)(payload->field55 + 1) + payload->field54,
+                    0xFF, random_fraction() * payload->field5C + payload->scaleZ,
                     enabled, height, (struct Game1BF090Packed *)(payload->scratch + 4),
                     payload->field64, arg0[0xC], arg0[1]);
                 payload->zero -= 1.0f;
@@ -167,8 +167,8 @@ typedef struct Game1BF090Fragment {
     u8 kind;
 } Game1BF090Fragment;
 
-f32 func_150ADA68(void);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+f32 random_fraction(void);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void *func_1519203C(Vec3f *position, Vec3f *direction,
                     f32 speed, s32 lifetime, s32 mode, s32 group,
@@ -202,12 +202,12 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     spawn.gravity = speed;
     spawn.unk_22 = 1;
     spawn.unk_24 = 1.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         first = 0x40;
     } else {
         first = 0;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         second = 0x80;
     } else {
         second = 0;
@@ -222,20 +222,20 @@ void *func_1519203C(Vec3f *position, Vec3f *direction,
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 3;
-    fragment.random[0] = func_150ADA20() & 0xFF;
-    fragment.random[1] = func_150ADA20() & 0xFF;
+    fragment.random[0] = random_u32() & 0xFF;
+    fragment.random[1] = random_u32() & 0xFF;
     spawn.texture = D_8008FCD0[((u8 *)&kind)[3]]();
     spawn.halfHeight = scale;
     spawn.halfWidth = scale;
     fragment.scale = scale;
-    fragment.random[2] = func_150ADA20() % 6U + 5;
-    fragment.random[3] = func_150ADA20() % 6U + 5;
-    fragment.scaleX = (func_150ADA68() * 0.25f + 0.2f) * fragment.scale;
-    fragment.scaleY = (func_150ADA68() * 0.25f + 0.2f) * fragment.scale;
+    fragment.random[2] = random_u32() % 6U + 5;
+    fragment.random[3] = random_u32() % 6U + 5;
+    fragment.scaleX = (random_fraction() * 0.25f + 0.2f) * fragment.scale;
+    fragment.scaleY = (random_fraction() * 0.25f + 0.2f) * fragment.scale;
     fragment.height = height;
     fragment.body = *body;
     fragment.kind = ((u8 *)&kind)[3];
-    effect = func_15130374(&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
+    effect = sprite_effect_create(&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
     if (effect != 0) {
         memcpy(effect + 1, &fragment, 0x28U);
     }
@@ -284,7 +284,7 @@ typedef struct Game1BF090Effect {
 
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_15192358(s32 arg0, s32 arg1) {
     u8 result;
@@ -309,17 +309,17 @@ s32 func_15192358(s32 arg0, s32 arg1) {
                       ((Game1BF090Effect *)arg0)->index, (s32)emitter->data, (f32 *)&position,
                       100, 0, 1, 0, ((Game1BF090Effect *)arg0)->mode,
                       ((Game1BF090Effect *)arg0)->group);
-        angle_random = func_150ADA68();
-        speed_random = func_150ADA68();
-        size_random = func_150ADA68();
+        angle_random = random_fraction();
+        speed_random = random_fraction();
+        size_random = random_fraction();
         factor = 0.001f;
         func_151436B4(angle_random * 6.2831855f,
                       (speed_random * 1000.0f + -1207.0f) * factor,
                       (size_random * 3557.0f + 5336.0f) * factor,
                       (f32 *)&direction);
-        size_random = func_150ADA68();
-        duration_random = func_150ADA20();
-        count_random = func_150ADA20();
+        size_random = random_fraction();
+        duration_random = random_u32();
+        count_random = random_u32();
         factor = 1.0f;
         func_151DA6F8((f32 *)&position, (f32 *)&direction, size_random * 0.20600002f + 0.20600002f,
                       (s16)(duration_random % 21U + 35), ((Game1BF090Effect *)arg0)->index,

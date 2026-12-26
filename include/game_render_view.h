@@ -38,8 +38,8 @@ typedef struct GameRenderView {
     /* 0x7C */ f32 tangentPerPixelX;  // tangent of half the base field of view / half the width
     /* 0x80 */ f32 tangentPerPixelY;  // tangent of half the base field of view / half the height
     f32 field84;
-    // the normals of the four side planes of the view, set by func_1501B22C from half of value_x and value_y;
-    // func_150A6360 tests a box against them
+    // the normals of the four side planes of the view, set by view_update_planes from half of value_x and value_y;
+    // view_test_box tests a box against them
     Vec3f unk_88;
     Vec3f unk_94;
     Vec3f unk_A0;
@@ -51,6 +51,6 @@ typedef struct GameRenderView {
     Mtx matrices[2];
 } GameRenderView;
 
-extern GameRenderView *D_800BE628;
+extern GameRenderView *gViews;
 
 #endif

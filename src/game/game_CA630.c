@@ -112,7 +112,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
         if (object != NULL) {
-            func_1514EC1C((s32)func_150F6DE4(object), (s32)object, 0x1B);
+            actor_attach_effect((s32)func_150F6DE4(object), (s32)object, 0x1B);
         }
     }
         break;
@@ -376,13 +376,13 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         return;
     case 0x28:
         if (arg1 == 2) {
-            func_1515F170(4, 1);
-            func_1515F170(5, 0);
+            point_light_set_group_disabled(4, 1);
+            point_light_set_group_disabled(5, 0);
             return;
         }
         if (arg1 == 3) {
-            func_1515F170(4, 0);
-            func_1515F170(5, 1);
+            point_light_set_group_disabled(4, 0);
+            point_light_set_group_disabled(5, 1);
             return;
         }
         return;

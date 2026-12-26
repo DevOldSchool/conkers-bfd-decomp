@@ -13,10 +13,10 @@ typedef struct Game33410State {
     s16 distancePreset;
 } Game33410State;
 
-void func_15124B18(void *);
+void camera_apply_distance_preset(void *);
 
 void level_w1_u_bend_camera_init(Game33410State *arg0) {
     arg0->distancePreset = 2;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
     arg0->flags84 |= 0x4000;
 }

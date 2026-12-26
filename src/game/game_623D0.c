@@ -17,13 +17,13 @@ void func_15034F20(void) {
     D_800C3F00 = 0;
 }
 void bcopy(void *, void *, s32);
-void func_150A7A48(void *, void *, void *);
+void matrix_multiply(void *, void *, void *);
 void guMtxF2L(void *, void *);
 void guMtxL2F(void *, void *);
 void func_15034728(void *);
-void func_150A7BC0(void *);
-void func_150A8050(void *, f32, f32, f32);
-s32 func_150AD960(s32, s32, s32, s32);
+void matrix_identity(void *);
+void matrix_rotate(void *, f32, f32, f32);
+s32 math_approximate_distance(s32, s32, s32, s32);
 
 void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointMatrices)[4][4], s32 arg5,
                    f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11, f32 arg12,
@@ -37,7 +37,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
     f32 temp[4][4];
     f32 (*saved)[4][4];
 
-    func_150A7BC0(flip);
+    matrix_identity(flip);
     if (arg2 == 1 || arg2 == 0) {
         flip[1][1] = -1.0f;
         for (i = 0; i < arg5; i++) {
@@ -51,7 +51,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
                 arg3[i][3][3] = 1.0f;
                 src = (void *)((i << 6) + (u8 *)arg3);
             }
-            func_150A7A48(src, flip, jointMatrices[i]);
+            matrix_multiply(src, flip, jointMatrices[i]);
             jointMatrices[i][3][1] = src[3][1] - 2.0f * (src[3][1] - arg7);
             if (arg18 != 0) {
                 bcopy((i << 6) + (u8 *)jointMatrices, temp, 0x40);
@@ -79,8 +79,8 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
         }
     } else if (arg2 == 2) {
         flip[0][0] = -1.0f;
-        func_150A8050(rotA, 0.0f, -arg10, 0.0f);
-        func_150A8050(rotB, 0.0f, arg10, 0.0f);
+        matrix_rotate(rotA, 0.0f, -arg10, 0.0f);
+        matrix_rotate(rotB, 0.0f, arg10, 0.0f);
         for (i = 0; i < arg5; i++) {
             if (arg17 != 0) {
                 guMtxL2F(temp, (i << 6) + (u8 *)arg3);
@@ -96,9 +96,9 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
             jointMatrices[i][3][0] -= arg6;
             jointMatrices[i][3][1] -= arg7;
             jointMatrices[i][3][2] -= arg8;
-            func_150A7A48(jointMatrices[i], rotA, jointMatrices[i]);
-            func_150A7A48(jointMatrices[i], flip, jointMatrices[i]);
-            func_150A7A48(jointMatrices[i], rotB, jointMatrices[i]);
+            matrix_multiply(jointMatrices[i], rotA, jointMatrices[i]);
+            matrix_multiply(jointMatrices[i], flip, jointMatrices[i]);
+            matrix_multiply(jointMatrices[i], rotB, jointMatrices[i]);
             jointMatrices[i][3][0] += arg6;
             jointMatrices[i][3][1] += arg7;
             jointMatrices[i][3][2] += arg8;
@@ -107,7 +107,7 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
                 guMtxF2L(temp, (i << 6) + (u8 *)jointMatrices);
             }
         }
-        dist = func_150AD960(arg6, arg8, arg11, arg13);
+        dist = math_approximate_distance(arg6, arg8, arg11, arg13);
         if (arg15 < dist) {
             arg1[4] = 0;
         } else if (dist < arg14) {
@@ -137,7 +137,7 @@ void *func_150356C8(void) {
     D_800C3F00 = count + 1;
     return ((u8)D_800C3F00 * 0xC) - 0xC + D_800C3F08;
 }
-s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
+s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
 
 s32 func_15035714(s32 arg0, Actor *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;
@@ -149,7 +149,7 @@ s32 func_15035714(s32 arg0, Actor *arg1, u8 *arg2, f32 arg3) {
     s32 index;
     f32 delta;
 
-    sp28 = D_800BE628;
+    sp28 = gViews;
     index = arg1->id;
     radius = (f32)(u32)gModelDescriptors[index]->radius;
     temp_ft4 = radius;
@@ -163,7 +163,7 @@ s32 func_15035714(s32 arg0, Actor *arg1, u8 *arg2, f32 arg3) {
     } else {
         var_fv1 = arg1->y_position + temp_fa0;
     }
-    if (func_150A6360(sp28, &D_800D9C10,
+    if (view_test_box(sp28, &D_800D9C10,
                       ((f32 (*)[4])arg2)[3][0], var_fv1,
                       ((f32 (*)[4])arg2)[3][2], temp_ft4, temp_ft5,
                       20000.0f) == 0) {
@@ -186,7 +186,7 @@ typedef struct Game623D0Entry {
 
 void func_1502D54C(s32, void *);
 s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
-s32 func_150AD9A0(s32, s32, s32);
+s32 math_approximate_length(s32, s32, s32);
 s32 memory_alloc(s32, s32, s32, s32);
 
 
@@ -232,8 +232,8 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
         return;
     }
 
-    limit = (D_800C35EA[0] == 1) ? 10000 : limit;
-    distance = func_150AD9A0(gCameras->position.x - actor->x_position,
+    limit = (gCutsceneState[0] == 1) ? 10000 : limit;
+    distance = math_approximate_length(gCameras->position.x - actor->x_position,
                               gCameras->position.y - actor->y_position,
                               gCameras->position.z - actor->z_position);
     if (distance > limit) {
@@ -277,7 +277,7 @@ void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
     D_800C3E88 = (void *)((f32 (*)[4])D_800C3E88 + bones * 4);
     D_800C3E7A += bones;
 
-    part = D_800C3EE0;
+    part = gActorAttachments;
     while (part != NULL) {
         next = part->next;
         if ((gActors + index)->unique_id != part->actorId || part->opacity == 0) {
@@ -363,7 +363,7 @@ Gfx *func_15035D6C(Gfx *gdl, ActorAttachment *arg1, s32 r, s32 g, s32 b) {
     return gdl;
 }
 
-void *func_1502CCFC(void *, s32, void *, s32, s32, s32 *, s32, s32);
+void *actor_draw_model(void *, s32, void *, s32, s32, s32 *, s32, s32);
 
 void *func_15035FE8(Game35D6CCommand *gfx, void *viewport) {
     Game623D0Entry *entry;
@@ -385,7 +385,7 @@ void *func_15035FE8(Game35D6CCommand *gfx, void *viewport) {
         colors[1] = entry->field6;
         colors[2] = entry->field7;
         colors[3] = 0xFF;
-        gfx = func_1502CCFC(gfx, entry->field8, viewport, entry->word, entry->field4, colors, 0, 1);
+        gfx = actor_draw_model(gfx, entry->field8, viewport, entry->word, entry->field4, colors, 0, 1);
     }
     return gfx;
 }

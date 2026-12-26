@@ -7,7 +7,7 @@
  */
 
 void func_15004F00(void) {
-    D_800C3EE0 = 0;
+    gActorAttachments = 0;
 }
 void func_15004F10(void) {
     D_800C4000 = 0xF;

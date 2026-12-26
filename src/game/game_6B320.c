@@ -161,10 +161,10 @@ void func_1503E260(s32 arg0) {
 }
 /* Call context: bcopy: unique active project prototype */
 /* Call context: func_1503E5F8: unique active declaration in the allowed source */
-/* Call context: func_150A7A48: unique active declaration in the allowed source */
+/* Call context: matrix_multiply: unique active declaration in the allowed source */
 void bcopy(void *, void *, s32);
 void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_150A7A48(void *, void *, void *);
+void matrix_multiply(void *, void *, void *);
 
 void func_150499A0(void *, void *);
 f32 sqrtf(f32);
@@ -194,7 +194,7 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, DetachedPart *arg3, s32 arg4) {
         matrix[0][3] = 0.0f;
         matrix[2][3] = 0.0f;
         matrix[3][3] = 1.0f;
-        func_150A7A48((u8 *)matrix, inverse, (u8 *)matrix);
+        matrix_multiply((u8 *)matrix, inverse, (u8 *)matrix);
     }
     func_1503E5F8((u8 *)matrix, (s32)&arg3->startPos[0], (s32)&arg3->startPos[1], (s32)&arg3->startPos[2],
                   (s32)&arg3->startRot[0], (s32)&arg3->startRot[1], (s32)&arg3->startRot[2],
@@ -226,10 +226,10 @@ f32 math_atan2(f32, f32);
  * overwrites its other reconstructed parameter before every read. */
 f32 func_150487E0(f32);
 void func_15049148(void *, f32, void *);
-f32 func_150AD780(f32);
-void func_150AD8B0(f32 *, f32 *, f32 *);
-f32 func_150AD900(f32 *, f32 *);
-f32 func_150AD930(f32 *);
+f32 math_cos(f32);
+void vector_cross(f32 *, f32 *, f32 *);
+f32 vector_dot(f32 *, f32 *);
+f32 vector_magnitude(f32 *);
 
 void func_1503E5F8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7,
@@ -250,7 +250,7 @@ void func_1503E5F8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     *(f32 *)arg3 = matrix[3][2];
     epsilon = 0.0001f;
     for (i = 0; i < 3; i++) {
-        length = func_150AD930(matrix[i]);
+        length = vector_magnitude(matrix[i]);
         if (length == 0.0f) {
             length = epsilon;
         }
@@ -263,8 +263,8 @@ void func_1503E5F8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
         }
         func_15049148(matrix[i], 1.0f / length, matrix[i]);
     }
-    func_150AD8B0(matrix[1], matrix[2], cross);
-    if (func_150AD900(matrix[0], cross) < 0.0f) {
+    vector_cross(matrix[1], matrix[2], cross);
+    if (vector_dot(matrix[0], cross) < 0.0f) {
         *(f32 *)arg7 = -*(f32 *)arg7;
         *(f32 *)arg8 = -*(f32 *)arg8;
         *(f32 *)arg9 = -*(f32 *)arg9;
@@ -275,7 +275,7 @@ void func_1503E5F8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
         }
     }
     angle_y = func_150487E0(-matrix[0][2]);
-    if (func_150AD780(angle_y) != 0.0f) {
+    if (math_cos(angle_y) != 0.0f) {
         angle_x = math_atan2(matrix[1][2], matrix[2][2]);
         angle_z = math_atan2(matrix[0][1], matrix[0][0]);
     } else {
@@ -288,13 +288,13 @@ void func_1503E5F8(u8 *arg0, s32 arg1, s32 arg2, s32 arg3,
     *(f32 *)arg6 = angle_z * scale;
 }
 /* Call context: func_15043EC8: matched US definition in src/game/game_71240.c */
-/* Call context: func_150A7A48: unique active project prototype */
+/* Call context: matrix_multiply: unique active project prototype */
 void func_15043EC8(void *, f32, f32, f32, f32, f32, f32);
-void func_150A7A48(void *, void *, void *);
+void matrix_multiply(void *, void *, void *);
 
 void func_150A7CB0(void *, f32, f32, f32);
-void func_150A7DA0(void *, f32, f32, f32);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_translate(void *, f32, f32, f32);
+void matrix_rotate(void *, f32, f32, f32);
 
 void func_1503E82C(s32 arg0) {
     s32 count;
@@ -314,14 +314,14 @@ void func_1503E82C(s32 arg0) {
             bone = gActors[arg0].jointMatrices[i];
             parentIndex = D_80084454[D_800C6660[arg0].kind][i];
             if (parentIndex != -1) {
-                func_150A7DA0(matrix, D_800C6660[arg0].parts[i].pos[0], D_800C6660[arg0].parts[i].pos[1], D_800C6660[arg0].parts[i].pos[2]);
-                func_150A7A48(matrix, gActors[arg0].jointMatrices[parentIndex], matrix);
-                func_150A8050(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
-                func_150A7A48(bone, matrix, bone);
+                matrix_translate(matrix, D_800C6660[arg0].parts[i].pos[0], D_800C6660[arg0].parts[i].pos[1], D_800C6660[arg0].parts[i].pos[2]);
+                matrix_multiply(matrix, gActors[arg0].jointMatrices[parentIndex], matrix);
+                matrix_rotate(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
+                matrix_multiply(bone, matrix, bone);
                 func_150A7CB0(matrix, D_800C6660[arg0].parts[i].scale[0], D_800C6660[arg0].parts[i].scale[1], D_800C6660[arg0].parts[i].scale[2]);
-                func_150A7A48(matrix, bone, bone);
+                matrix_multiply(matrix, bone, bone);
             } else {
-                func_150A8050(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
+                matrix_rotate(bone, D_800C6660[arg0].parts[i].rot[0], D_800C6660[arg0].parts[i].rot[1], D_800C6660[arg0].parts[i].rot[2]);
                 func_15043EC8(bone, D_800C6660[arg0].parts[i].scale[0], D_800C6660[arg0].parts[i].scale[1], D_800C6660[arg0].parts[i].scale[2], D_800C6660[arg0].parts[i].pos[0], D_800C6660[arg0].parts[i].pos[1], D_800C6660[arg0].parts[i].pos[2]);
             }
         }
@@ -374,14 +374,14 @@ void func_1503EB78(DetachedPart *arg0, f32 arg1, f32 arg2, s32 arg3) {
     scale[0] = scale[2] = arg1;
     scale[1] = arg2;
     for (i = 0; i < 3; i++) {
-        arg0->velocity[i] *= (f32)(s32)((func_150ADA20() & mask) + base) * scale[i] + 2.0f;
+        arg0->velocity[i] *= (f32)(s32)((random_u32() & mask) + base) * scale[i] + 2.0f;
     }
     for (i = 0; i < 3; i++) {
-        arg0->spin[i] = (f32)(s32)((func_150ADA20() & 0xFF) - 0x80) * 0.03125f;
+        arg0->spin[i] = (f32)(s32)((random_u32() & 0xFF) - 0x80) * 0.03125f;
     }
     arg0->gravity = -0.3f;
 }
-void func_1510F800(s32);
+void collision_select_layer(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
 void func_1503ECA0(s32 arg0) {
@@ -396,7 +396,7 @@ void func_1503ECA0(s32 arg0) {
     DetachedPart *particle;
     s32 count;
 
-    func_1510F800(0);
+    collision_select_layer(0);
     slot = &D_800C6660[arg0];
     index = 0;
     count = D_80098914[slot->kind];
@@ -441,7 +441,7 @@ void func_1503ECA0(s32 arg0) {
 void func_1503EEB8(void) {
 
 }
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 void func_1503ECA0(s32);
 
 void func_1503EEC0(s32 arg0) {
@@ -454,7 +454,7 @@ void func_1503EEC0(s32 arg0) {
     timer -= gFrameTicks;
     temp_v1->timer = timer;
     if (timer <= 0) {
-        func_15060F28((u8 *)&gActors[arg0], 1);
+        actor_remove((u8 *)&gActors[arg0], 1);
     }
 }
 s32 func_1503EF4C(s32 arg0, s32 arg1, s32 arg2) {
@@ -484,7 +484,7 @@ void func_1503EFC4(s32 arg0) {
     count = D_80098914[slot->kind];
     for (i = 0; i < count; i++) {
         slot->parts[i].velocity[1] =
-            (f32)((s32)(func_150ADA20() % 20U) - 5);
+            (f32)((s32)(random_u32() % 20U) - 5);
     }
 }
 /* Call context: func_1503EB78: unique active project prototype */
@@ -563,7 +563,7 @@ void func_1503F404(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     u8 sp30[0x40];
 
-    if (D_800C3E90 != 0) {
+    if (gActorMatricesFixed != 0) {
         guMtxL2F(sp30, arg0);
     } else {
         memcpy(sp30, (void *)arg0, 0x40U);

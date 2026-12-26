@@ -11,7 +11,7 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D52A0/func_150A7DF0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D52A0/matrix_rotate_fixed.s")
 
 /*
  * This unit's .rodata section, 0x8009F6B0-0x8009F6B4 plus end-of-object

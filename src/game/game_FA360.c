@@ -65,8 +65,8 @@ typedef struct GameFA360DriftInit {
 } GameFA360DriftInit;
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+f32 random_fraction(void);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
     BeamEffect *result;
@@ -84,9 +84,9 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
     packet.color[3] = 0xFF;
     packet.range = arg0->range;
     packet.position = arg0->position;
-    packet.unk_28.x = func_150ADA68() * 360.0f;
-    packet.unk_28.y = func_150ADA68() * 360.0f;
-    packet.unk_28.z = func_150ADA68() * 360.0f;
+    packet.unk_28.x = random_fraction() * 360.0f;
+    packet.unk_28.y = random_fraction() * 360.0f;
+    packet.unk_28.z = random_fraction() * 360.0f;
     packet.flags = 0xC03E1;
     packet.unk_34.x = 0.0f;
     packet.unk_34.y = 0.0f;
@@ -99,16 +99,16 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
     drift.minVy = arg0->minVy;
     drift.drag = arg0->drag;
     drift.gravity = arg0->gravity;
-    drift.offsetX = (func_150ADA68() * 20000.0f + -10000.0f) * 0.001f;
-    drift.offsetY = (func_150ADA68() * 20000.0f + -10000.0f) * 0.001f;
-    drift.offsetZ = (func_150ADA68() * 20000.0f + -10000.0f) * 0.001f;
+    drift.offsetX = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
+    drift.offsetY = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
+    drift.offsetZ = (random_fraction() * 20000.0f + -10000.0f) * 0.001f;
     drift.swayAngle = 0.0f;
-    drift.swaySpeed = (func_150ADA68() * 206.0f + 58.0f) * 0.001f;
-    drift.swayRadius = func_150ADA68() * 360.0f;
+    drift.swaySpeed = (random_fraction() * 206.0f + 58.0f) * 0.001f;
+    drift.swayRadius = random_fraction() * 360.0f;
     drift.phase = 0.0f;
-    drift.phaseSpeed = func_150ADA68() * 1210.0f * 0.0001f;
-    drift.phaseScale = (func_150ADA68() * 12960.0f + 15241.0f) * 0.0001f;
-    result = func_1513D524((BeamEffectParams *)&packet, 0x13, 0x1E, 0, 0x11, 0, 0x40, arg1, group);
+    drift.phaseSpeed = random_fraction() * 1210.0f * 0.0001f;
+    drift.phaseScale = (random_fraction() * 12960.0f + 15241.0f) * 0.0001f;
+    result = beam_effect_create((BeamEffectParams *)&packet, 0x13, 0x1E, 0, 0x11, 0, 0x40, arg1, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &drift, 0x40);
     }
@@ -146,7 +146,7 @@ typedef struct GameFA360Drifter {
     GameFA360Drift drift;
 } GameFA360Drifter;
 
-f32 func_15047D60(f32);
+f32 sinf(f32);
 
 s32 func_150CD17C(GameFA360Drifter *arg0) {
     GameFA360Drift *drift;
@@ -173,7 +173,7 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
         drift->vy = drift->minVy;
     }
     if (drift->vy < 0.0f) {
-        wave = func_15047D60(drift->phase);
+        wave = sinf(drift->phase);
         angle = drift->phaseScale * wave + 1.5707964f;
         func_151436B4(drift->swayRadius, angle, drift->swayAngle, arg0->sway);
         period = 6.2831855f;
@@ -192,9 +192,9 @@ s32 func_150CD17C(GameFA360Drifter *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(void *, f32, f32, f32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 typedef struct GameFA360Billboard {
     u8 unk_0[0x2C];
@@ -223,7 +223,7 @@ void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
     {
         u8 fresh;
 
-        func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+        double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
         result = vertices;
         if (vertices != 0) {
             if (fresh != 0) {
@@ -246,7 +246,7 @@ void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
     coords[3][0] = arg0->width;
     coords[3][1] = -arg0->height;
     coords[3][2] = 0.0f;
-    func_150A8050(matrix, arg0->rx, arg0->ry, arg0->rz);
+    matrix_rotate(matrix, arg0->rx, arg0->ry, arg0->rz);
     translation = matrix[3];
     translation[0] = arg0->x;
     translation[1] = arg0->y;
@@ -259,7 +259,7 @@ void *func_150CD59C(GameFA360Billboard *arg0, s16 arg1) {
     for (index = 0; index < 4; index++) {
         f32 *point = coords[index];
 
-        func_150A7960(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
+        matrix_transform_point(matrix, point[0], point[1], 0.0f, &point[0], &point[1], &point[2]);
         vertices->x = (s32)point[0];
         vertices->y = (s32)point[1];
         vertices->z = (s32)point[2];
@@ -282,7 +282,7 @@ typedef struct {
 } GameFA360Particle;
 typedef struct { f32 values[5]; } GameFA360Angles;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_1514373C(f32, f32, f32 *, f32 *);
 void func_15152874(GameFA360Particle *, u8, s32);
 f32 fabsf(f32);
@@ -314,8 +314,8 @@ void func_150CD7F8(TimedEffect *arg0) {
         particle.field48 = -10.1175995f;
         do {
             angles = D_80088874;
-            index = func_150ADA20() % 5U;
-            angle = func_150ADA68() * 0.59999996f;
+            index = random_u32() % 5U;
+            angle = random_fraction() * 0.59999996f;
             angle += angles.values[index];
             yaw = gCameras[gViewCurrent].viewYaw - 180.0f;
             while (yaw > 360.0f) {
@@ -327,7 +327,7 @@ void func_150CD7F8(TimedEffect *arg0) {
             yaw *= 0.017453292f;
             diff = angle - yaw;
             if (fabsf(diff) < 0.39269912f) {
-                random = func_150ADA68();
+                random = random_fraction();
                 particle.position.y = 1613.5835f * random + 2411.0085f + 500.0f;
                 func_1514373C(angle, random * (10426.68 - 8400.0) + 8400.0,
                               &particle.position.x, &particle.position.z);

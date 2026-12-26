@@ -11,10 +11,10 @@
 
 /* Call context: func_1505A184: unique active project prototype */
 /* Call context: func_1505A630: unique active project prototype */
-/* Call context: func_1505E650: unique active project prototype */
+/* Call context: actor_play_animation: unique active project prototype */
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
-void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
+void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 
 void func_150B10F0(Actor *arg0) {
     f32 temp_fv0;
@@ -43,14 +43,14 @@ void func_150B10F0(Actor *arg0) {
             temp_fv0_2 = 1100.0f - temp_ft4;
             temp_v1 = func_1505A630(arg0->unk_174 - gActors[0].x_position, gActors[0].z_position - arg0->unk_178, 0) & 0xFFFF;
             if (850.0f < temp_fv0_2) {
-                D_800CC2E8 = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * D_800D1550);
+                D_800CC2E8 = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * gActorTimeStep);
             }
             func_1505A184(temp_v1 - 0x3000, (temp_fv0_2 * 0.045f) + 5.0f, 0.0f, &sp50, &sp4C, &sp48);
             gActors[0].extraVelocityX = sp50;
             gActors[0].extraVelocityZ = sp4C;
         }
     }
-    func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
+    actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
@@ -66,7 +66,7 @@ void func_150B12FC(Actor *owner) {
     original = owner->moveAngle;
     owner->counter2 = 0xA;
     {
-        f32 height = (f32)D_800D2104[owner->spawnIndex]->y;
+        f32 height = (f32)gSpawnPaths[owner->spawnIndex]->y;
 
         func_15058EA4(owner, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
@@ -105,7 +105,7 @@ void func_150B1484(Actor *owner) {
     if (owner->stunned == 0) {
         f32 height;
 
-        height = (f32)D_800D20FC[owner->spawnIndex].y + 210.0f;
+        height = (f32)gSpawnRecords[owner->spawnIndex].y + 210.0f;
         if (!(owner->unk22C & 8)) {
             if (owner->unk223 != 3) {
                 owner->pitch = owner->y_velocity * -0.5f;
@@ -125,7 +125,7 @@ void func_150B1484(Actor *owner) {
             offset = owner->unk224;
             if (offset != 0) {
                 if (offset == 10000) {
-                    height = (f32)D_800D2104[owner->spawnIndex][owner->pathPointIndex + 1].y;
+                    height = (f32)gSpawnPaths[owner->spawnIndex][owner->pathPointIndex + 1].y;
                 } else {
                     if (owner->id == 0x50 || owner->id == 5 || owner->id == 0xAD || owner->id == 0xAE || owner->id == 0xAF) {
                         height = (f32)(offset * 8);
@@ -139,7 +139,7 @@ void func_150B1484(Actor *owner) {
                 if (owner->id == 0x44) {
                     positive = 3.0f;
                     range = 12.0f;
-                    height = (f32)D_800D2104[owner->spawnIndex][owner->pathPointIndex + 1].y;
+                    height = (f32)gSpawnPaths[owner->spawnIndex][owner->pathPointIndex + 1].y;
                 } else {
                     positive = 5.0f;
                     range = 35.0f;
@@ -163,11 +163,11 @@ void func_150B1484(Actor *owner) {
 /* Call context: func_15056B08: unique active declaration in the allowed source */
 /* Call context: func_1505A184: unique active declaration in the allowed source */
 /* Call context: func_1505A630: unique active declaration in the allowed source */
-/* Call context: func_150AD78C: unique active project prototype */
+/* Call context: math_sin: unique active project prototype */
 void func_15056B08(u8 *);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
-f32 func_150AD78C(f32);
+f32 math_sin(f32);
 
 void func_1505A770(void *);
 
@@ -191,15 +191,15 @@ void func_150B17DC(Actor *arg0) {
     } else {
         t = arg0->unk7E;
         t *= 0.2f;
-        temp_s0->pitch = func_150AD78C(t) * 6.0f;
+        temp_s0->pitch = math_sin(t) * 6.0f;
         func_1505A770(arg0);
         temp_s0->y_position = (arg0->y_position - 170.0f);
         temp_s0->carriedActor = (s8) (gDebugActorIndex + 0x64);
         func_1505A184(temp_s0->facingAngle, temp_s0->pitch * -7.0f, 0.0f, &sp34, &sp30, &sp2C);
         temp_s0->x_position = (arg0->x_position + sp34);
         temp_s0->z_position = (arg0->z_position + sp30);
-        temp_s0->facingAngle = (u16)(temp_s0->facingAngle + (D_800BE9A0 << 8));
-        arg0->unk7E = (u8)(arg0->unk7E + D_800BE9A0);
+        temp_s0->facingAngle = (u16)(temp_s0->facingAngle + (gFrameSteps << 8));
+        arg0->unk7E = (u8)(arg0->unk7E + gFrameSteps);
         temp_s0->in_water = 0;
         temp_s0->xz_velocity = 0.0f;
         temp_s0->extraVelocity2X = 0.0f;
@@ -210,7 +210,7 @@ void func_150B17DC(Actor *arg0) {
 }
 void func_150562FC(u8 *);
 void func_150597FC(Actor *);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
 void func_150B19E0(Actor *arg0) {
@@ -252,12 +252,12 @@ void func_150B19E0(Actor *arg0) {
     func_15059140(arg0);
     func_150597FC(arg0);
     target = 0.0f;
-    func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
+    actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
     func_1502178C(arg0, 0, -1);
-    if (arg0->carrierActor != 0 && (func_150ADA20() & 0xFF) < 40U) {
-        cosine = (f32)(func_150ADA20() % 40U);
+    if (arg0->carrierActor != 0 && (random_u32() & 0xFF) < 40U) {
+        cosine = (f32)(random_u32() % 40U);
         radius = arg0->xz_scale * cosine;
-        angle = func_150ADA20();
+        angle = random_u32();
         sine = math_cos_byte(angle);
         cosine = math_sin_byte(angle);
         particle.frame = 0;
@@ -266,7 +266,7 @@ void func_150B19E0(Actor *arg0) {
         particle.x = arg0->x_position + sine * radius;
         particle.y = arg0->y_position;
         particle.z = arg0->z_position + cosine * radius;
-        func_1510F800(0);
+        collision_select_layer(0);
         particle.unk_04 = func_1510F8D8(particle.x, particle.y, particle.z, 0);
         angle = gActors[0].moveAngle >> 8;
         speed = gActors[0].xz_velocity * 64.0f;
@@ -276,7 +276,7 @@ void func_150B19E0(Actor *arg0) {
         particle.callback = 7;
         particle.vy = 0;
         particle.gravity = -80;
-        random = func_150ADA20() & 0xFF;
+        random = random_u32() & 0xFF;
         particle.unk_2B = random;
         particle.scaleX = (random << 12) / 5100 + 0xCC;
         particle.scaleY = (random << 12) / 12750 + 0x51;

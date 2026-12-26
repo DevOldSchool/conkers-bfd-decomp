@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 typedef struct Game1BC650Interpolation {
     f32 high0, low0, target0;
@@ -32,24 +32,24 @@ s32 func_1518F1A0(Game1BC650InterpolationOwner *arg0) {
 
     state->timer1 -= gFrameTicks;
     if (state->timer1 < 0) {
-        state->timer1 = func_150ADA20() % 6U;
-        if (func_150ADA20() & 3) {
-            state->target1 = func_150ADA68() * (state->split1 - state->low1) + state->low1;
+        state->timer1 = random_u32() % 6U;
+        if (random_u32() & 3) {
+            state->target1 = random_fraction() * (state->split1 - state->low1) + state->low1;
         } else {
-            state->target1 = func_150ADA68() * (state->high1 - state->split1) + state->split1;
+            state->target1 = random_fraction() * (state->high1 - state->split1) + state->split1;
         }
     }
     arg0->height += (state->target1 - arg0->height) * 0.359f;
     state->timer0 -= gFrameTicks;
     if (state->timer0 < 0) {
-        state->timer0 = func_150ADA20() % 17U;
-        state->target0 = func_150ADA68() * (state->high0 - state->low0) + state->low0;
+        state->timer0 = random_u32() % 17U;
+        state->target0 = random_fraction() * (state->high0 - state->low0) + state->low0;
     }
     arg0->scale += (state->target0 - arg0->scale) * 0.186f;
     state->timer2 -= gFrameTicks;
     if (state->timer2 < 0) {
-        state->timer2 = func_150ADA20() % 15U;
-        state->target2 = func_150ADA68() * (state->high2 - state->low2) + state->low2;
+        state->timer2 = random_u32() % 15U;
+        state->target2 = random_fraction() * (state->high2 - state->low2) + state->low2;
     }
     arg0->integer += (s32)((state->target2 - arg0->integer) * 0.231f);
     return 1;
@@ -69,11 +69,11 @@ s32 func_1518F384(u8 *arg0) {
     } *state = (struct RangeState *)((BeamEffect *)arg0 + 1);
 
     if (((struct RangeState *)((BeamEffect *)arg0 + 1))->firstReady == 0) {
-        state->firstValue = func_150ADA68() * (state->firstHigh - state->firstLow) + state->firstLow;
+        state->firstValue = random_fraction() * (state->firstHigh - state->firstLow) + state->firstLow;
         state->firstReady = 1;
     }
     if (state->secondReady == 0) {
-        state->secondValue = func_150ADA68() * (state->secondHigh - state->secondLow) + state->secondLow;
+        state->secondValue = random_fraction() * (state->secondHigh - state->secondLow) + state->secondLow;
         state->secondReady = 1;
     }
     ((BeamEffect *)arg0)->height += (state->secondValue - ((BeamEffect *)arg0)->height) * 0.359f;
@@ -197,7 +197,7 @@ extern void func_1518F8E0(void *arg0);
 s32 func_1518F7C4(ParticleListEffect *parent) {
     Game1BC650CreatePacket *p = (Game1BC650CreatePacket *)(parent + 1);
 
-    p->zero += (p->record.rate + (func_150ADA68() * p->record.rateRange)) * gFrameTimeStep;
+    p->zero += (p->record.rate + (random_fraction() * p->record.rateRange)) * gFrameTimeStep;
     func_1518F8E0(parent);
     if (p->field58 != -1) {
         return D_8008D67C[p->field58](parent);
@@ -217,10 +217,10 @@ void func_1518F89C(ParticleListEffect *parent) {
     f32 *temp_v0;
 
     temp_v0 = (f32 *)(parent + 1);
-    *temp_v0 = temp_v0[3] + (temp_v0[4] * func_150ADA68());
+    *temp_v0 = temp_v0[3] + (temp_v0[4] * random_fraction());
     func_1518F8E0(parent);
 }
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void *func_1514B8E4(Vec3f *, f32 *, s16, u8, Vec3f *, f32, f32, f32,
                     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
 void *func_151D2BA4(void *, void *, s32, u8, s32);
@@ -262,21 +262,21 @@ void func_1518F8E0(void *parent) {
             do {
                 if (((CharacterFireEffect *)parent)->list.count < state->record.limit) {
                     model = state->record.model;
-                    entry = (Game1BC650JointPoint *)D_800E0990[model] + func_150ADA20() % (u16)D_800E0968[model];
-                    sizes[0] = state->record.width + state->record.widthRange * func_150ADA68();
-                    sizes[1] = state->record.height + state->record.heightRange * func_150ADA68();
-                    func_15143134(&entry->position.x, (f32 *)&position, (s32)&source->jointMatrices[entry->joint]);
+                    entry = (Game1BC650JointPoint *)D_800E0990[model] + random_u32() % (u16)D_800E0968[model];
+                    sizes[0] = state->record.width + state->record.widthRange * random_fraction();
+                    sizes[1] = state->record.height + state->record.heightRange * random_fraction();
+                    matrix_transform_offset(&entry->position.x, (f32 *)&position, (s32)&source->jointMatrices[entry->joint]);
                     effect = func_1514B8E4(&position, sizes, -1,
-                        state->record.frame + func_150ADA20() % (u32)(state->record.frameRange + 1),
+                        state->record.frame + random_u32() % (u32)(state->record.frameRange + 1),
                         &gVectorZero, 0.0f, 1.0f, state->record.unk_4C,
-                        0, 0x23, 0, (func_150ADA20() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
+                        0, 0x23, 0, (random_u32() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
                         ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
                     if (effect != NULL) {
                         motion.source = source;
                         motion.owner = source->unique_id;
                         motion.position = entry->position;
                         motion.frame = entry->joint;
-                        motion.duration = state->record.duration + func_150ADA20() % (u32)(state->record.durationRange + 1);
+                        motion.duration = state->record.duration + random_u32() % (u32)(state->record.durationRange + 1);
                         motion.enabled = 1;
                         if (state->record.flags & 1) motion.callback = 1;
                         else motion.callback = 0;
@@ -379,11 +379,11 @@ void func_1518FC84(Game1BC650Emitter *arg0, f32 *arg1) {
     object->transform.velocity[2] = settings->params.scale * (arg1[2] - arg0->pos[2]);
     transform = &object->transform;
     params = &settings->params;
-    transform->value = params->base + params->range * func_150ADA68();
+    transform->value = params->base + params->range * random_fraction();
     transform->height = params->height;
     object->unk_6C = params->unk_40;
     object->unk_6E = params->unk_42;
-    object->timer = params->minTime + func_150ADA20() % (u32)(params->timeRange + 1);
+    object->timer = params->minTime + random_u32() % (u32)(params->timeRange + 1);
     if (params->flags & 1) {
         object->unk_70 = 0x21;
     } else {

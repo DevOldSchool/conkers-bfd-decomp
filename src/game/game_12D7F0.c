@@ -25,7 +25,7 @@ void level_wmp_heist_update(s32 arg0) {
         var_s2 = 0;
         do {
             var_s0 = *var_s1 != 0 ? 0x46 : 0x23;
-            if ((func_150ADA20() % 1000U) < var_s0) {
+            if ((random_u32() % 1000U) < var_s0) {
                 temp_s0 = &sp44.bytes[var_s2];
                 if ((*var_s1 ^= 1) != 0) {
                     func_151616D0(*temp_s0, 0x18, 0);
@@ -45,7 +45,7 @@ typedef struct Game12D7F0Command {
     u32 w1;
 } Game12D7F0Command;
 
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 Game12D7F0Command *level_wmp_heist_draw(Game12D7F0Command *arg0) {
     s32 workspace[4];
@@ -55,14 +55,14 @@ Game12D7F0Command *level_wmp_heist_draw(Game12D7F0Command *arg0) {
     s32 command;
 
     phase = D_800DD405 >> 2;
-    value = func_1510D0EC(D_80090324[phase % 3], workspace, 3, 0);
+    value = flat_asset_load(D_80090324[phase % 3], workspace, 3, 0);
     { Game12D7F0Command *slot = arg0++; slot->w0 = 0xDB060008; slot->w1 = value; }
-    value = func_1510D0EC(D_80090324[(phase + 1) % 3], workspace, 3, 0);
+    value = flat_asset_load(D_80090324[(phase + 1) % 3], workspace, 3, 0);
     { Game12D7F0Command *slot = arg0++; slot->w0 = 0xDB06000C; slot->w1 = value; }
     selector = D_800BE500;
     command = 0x10;
     do {
-        value = func_1510D0EC(D_80090324[selector[0] + 3], workspace, 3, 0);
+        value = flat_asset_load(D_80090324[selector[0] + 3], workspace, 3, 0);
         { Game12D7F0Command *slot = arg0++; slot->w0 = 0xDB060000 | (command & 0xFFFF); slot->w1 = value; }
         command += 4;
         selector++;
