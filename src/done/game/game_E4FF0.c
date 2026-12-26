@@ -15,35 +15,6 @@ const Vec3f D_8009FD30 = { 0.0f, 0.0f, 0.0f };
 const Vec3f D_8009FD3C = { 0.0f, 83.0f, 0.0f };
 const Vec3f D_8009FD48 = { 136.0f, -88.0f, 0.0f };
 
-typedef struct GameE4FF0Particle {
-    f32 size;
-    f32 field4;
-    f32 width;
-    f32 height;
-    Vec3f angles;
-    Vec3f scale;
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f rotationSpeed;
-    f32 gravity;
-    s32 flags;
-    s16 life;
-    s16 kind;
-    u8 callbackSet;
-    u8 pad59[3];
-    s32 visibility;
-    u8 bytes60[9];
-    u8 pad69;
-    u8 field6A;
-    u8 pad6B;
-    s32 actor;
-    u8 actorKey;
-    u8 pad71;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 pad76[6];
-} GameE4FF0Particle;
-
 typedef struct GameE4FF0Packet {
     Vec3f position;
     f32 floats[6];
@@ -63,7 +34,7 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, void *);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(GameE4FF0Packet *, u8, s32);
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
@@ -78,7 +49,7 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
     f32 cosYaw;
     f32 sinPitch;
     f32 cosPitch;
-    GameE4FF0Particle particle;
+    ModelEffectParams particle;
     f32 sinA;
     f32 cosA;
     f32 scaleA;
@@ -160,28 +131,28 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
             probe.y = hit[0];
             func_1514C678(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (func_150ADA20() % 11U) + 30, 0x19, 0, 0.0f, 0, arg1);
         }
-        particle.kind = 0;
-        particle.life = 300;
-        particle.field4 = 0.6f;
-        particle.angles.x = arg0->pitch;
-        particle.angles.y = arg0->yaw;
-        particle.angles.z = arg0->roll;
+        particle.modelIndex = 0;
+        particle.timer = 300;
+        particle.unk_04 = 0.6f;
+        particle.rotation.x = arg0->pitch;
+        particle.rotation.y = arg0->yaw;
+        particle.rotation.z = arg0->roll;
         particle.scale.x = 1.0f;
         particle.scale.y = 1.0f;
         particle.scale.z = 1.0f;
         particle.flags = 0x197D;
         particle.callbackSet = 0;
         particle.visibility = 0;
-        particle.bytes60[0] = 0xFF;
-        particle.bytes60[1] = 1;
-        particle.bytes60[2] = 0;
-        particle.bytes60[3] = 1;
-        particle.bytes60[4] = 0;
-        particle.bytes60[5] = 1;
-        particle.bytes60[6] = 0;
-        particle.bytes60[7] = 0;
-        particle.bytes60[8] = 0;
-        particle.field6A = 0;
+        particle.alpha = 0xFF;
+        particle.updateCallback = 1;
+        particle.updateCallback2 = 0;
+        particle.groundCallback = 1;
+        particle.unk_64 = 0;
+        particle.wallCallback = 1;
+        particle.expiredCallback = 0;
+        particle.unk_67 = 0;
+        particle.matrixCallback = 0;
+        particle.unk_6A = 0;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -202,9 +173,9 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         if (scaleB < 0.5f) {
             scaleB = 0.5f;
         }
-        particle.size = (28.0f * scaleB + 28.0f * scaleA) * 0.5f;
-        particle.width = 3.0f * scaleA;
-        particle.height = 3.0f * scaleB;
+        particle.unk_00 = (28.0f * scaleB + 28.0f * scaleA) * 0.5f;
+        particle.unk_08 = 3.0f * scaleA;
+        particle.unk_0C = 3.0f * scaleB;
         for (i = 0; i < 2; i++) {
             speed = func_150ADA68() * 30.0f * arg0->y_scale + 10.0f;
             yaw = func_150ADA20() & 0x7F;
@@ -312,42 +283,10 @@ void func_150B82D0(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, u8 arg4, s32 arg5
     }
 }
 
-typedef struct GameE4FF0Descriptor {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 color14[4];
-    u8 color18[4];
-    u8 intensity;
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    u8 field60;
-    u8 field61;
-    s8 updateCallback;
-    s8 expiredCallback;
-    s8 drawCallback;
-    s8 callbackSet;
-    u8 pad66[0xA];
-} GameE4FF0Descriptor;
-
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
-    GameE4FF0Descriptor descriptor;
+    SpriteEffectParams descriptor;
     s32 second;
     s32 first;
 
@@ -358,17 +297,17 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.timer = (func_150ADA20() % 11U) + 0x23;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.color18[0] = 0xB0;
-    descriptor.color18[1] = 0xA0;
-    descriptor.color18[2] = 0x2A;
-    descriptor.color14[0] = 0x40;
-    descriptor.color14[1] = 0xB;
-    descriptor.color14[2] = 0x6A;
-    descriptor.color14[3] = 0xFF;
-    descriptor.color18[3] = (func_150ADA20() % 51U) + 0x64;
+    descriptor.red2 = 0xB0;
+    descriptor.green2 = 0xA0;
+    descriptor.blue2 = 0x2A;
+    descriptor.red = 0x40;
+    descriptor.green = 0xB;
+    descriptor.blue = 0x6A;
+    descriptor.colorAlpha = 0xFF;
+    descriptor.alpha = (func_150ADA20() % 51U) + 0x64;
     descriptor.intensity = 0xFF;
-    descriptor.field60 = 3;
-    descriptor.field61 = 3;
+    descriptor.unk_60 = 3;
+    descriptor.unk_61 = 3;
     descriptor.halfWidth = *arg2 * 20.0f;
     descriptor.halfHeight = *arg1 * 20.0f;
     descriptor.position = *arg0;
@@ -386,11 +325,11 @@ void func_150B85C0(Vec3f *arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     descriptor.expiredCallback = -1;
     descriptor.fadeTime = 0x19;
     descriptor.fadeRate = 0xA;
-    descriptor.field22 = 0x28;
+    descriptor.unk_22 = 0x28;
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
-    descriptor.field24 = 1.009518f;
-    func_15130374((s32)&descriptor, 1, 0, arg3, group);
+    descriptor.unk_24 = 1.009518f;
+    func_15130374(&descriptor, 1, 0, arg3, group);
 }
 f32 func_150ADA68(void);
 void *memcpy(void *, const void *, u32);
@@ -400,7 +339,7 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     f32 extra;
     s16 angle;
-    GameE4FF0Descriptor descriptor;
+    SpriteEffectParams descriptor;
     SpriteEffect *object;
     s32 second;
     s32 first;
@@ -413,17 +352,17 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.timer = (func_150ADA20() & 0xF) + 0x19;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.color18[0] = 0xB0;
-    descriptor.color18[1] = 0xA0;
-    descriptor.color18[2] = 0x2A;
-    descriptor.color14[0] = 0x40;
-    descriptor.color14[1] = 0xB;
-    descriptor.color14[2] = 0x6A;
-    descriptor.color14[3] = 0xFF;
-    descriptor.color18[3] = (func_150ADA20() % 71U) + 0x3C;
+    descriptor.red2 = 0xB0;
+    descriptor.green2 = 0xA0;
+    descriptor.blue2 = 0x2A;
+    descriptor.red = 0x40;
+    descriptor.green = 0xB;
+    descriptor.blue = 0x6A;
+    descriptor.colorAlpha = 0xFF;
+    descriptor.alpha = (func_150ADA20() % 71U) + 0x3C;
     descriptor.intensity = 0xFF;
-    descriptor.field60 = 3;
-    descriptor.field61 = 3;
+    descriptor.unk_60 = 3;
+    descriptor.unk_61 = 3;
     descriptor.halfWidth = descriptor.halfHeight = (func_150ADA68() * 15738.0f + 24699.0f) * 0.01f;
     descriptor.position.x = arg2;
     descriptor.position.y = arg3;
@@ -447,11 +386,11 @@ s32 func_150B879C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     descriptor.expiredCallback = -1;
     descriptor.fadeTime = 0x1C;
     descriptor.fadeRate = 9;
-    descriptor.field22 = 0x19;
+    descriptor.unk_22 = 0x19;
     descriptor.drawCallback = -1;
     descriptor.callbackSet = 0;
-    descriptor.field24 = 1.033333f;
-    object = func_15130374((s32)&descriptor, 1, 4, (u8)arg14, 1);
+    descriptor.unk_24 = 1.033333f;
+    object = func_15130374(&descriptor, 1, 4, (u8)arg14, 1);
     if (object != 0) {
         memcpy(object + 1, &extra, 4);
     }

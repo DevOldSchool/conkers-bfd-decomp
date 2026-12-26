@@ -31,39 +31,13 @@ typedef struct {
     /* 0x59 */ u8 unk59;
 } Sub150FD514;
 
-typedef struct Game12A460Packet {
-    u8 texture;
-    s8 callbackSet;
-    s16 modes;
-    s16 timer;
-    u8 unk_6[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 colour[4];
-    f32 scale[2];
-    Vec3f position;
-    Vec3f rotation;
-    f32 size[3];
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 unk_46;
-    u8 unk_47;
-    s32 visibility;
-    u8 viewMask;
-    u8 unk_4D[3];
-    s32 unk_50;
-    s16 fadeTime;
-    s16 fadeRate;
-} Game12A460Packet;
-
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 s32 func_1505D024(void *, s32, u16, s32);
 f32 func_150ADA68(void);
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
 void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
     Game71820Hit hit;
@@ -71,7 +45,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
     u8 grounded;
     s8 flag;
     Vec3f top;
-    Game12A460Packet packet;
+    BeamEffectParams packet;
     Sub150FD514 effect;
     BeamEffect *object;
 
@@ -117,16 +91,16 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
         packet.timer = 0x12C;
         packet.frame = 0;
         packet.frameSpeed = 0;
-        packet.colour[0] = 0xFF;
-        packet.colour[1] = 0;
-        packet.colour[2] = 0;
-        packet.colour[3] = 0xFF;
+        packet.red = 0xFF;
+        packet.green = 0;
+        packet.blue = 0;
+        packet.colorAlpha = 0xFF;
         packet.alpha = 0xFF;
-        packet.scale[0] = 0.0f;
-        packet.scale[1] = 1500.0f;
+        packet.width = 0.0f;
+        packet.height = 1500.0f;
         packet.position = pos;
-        packet.rotation = gVectorZero;
-        packet.size[1] = 0.0f;
+        packet.unk_28 = gVectorZero;
+        packet.unk_34.y = 0.0f;
         packet.flags = 0x24EC0008;
         packet.intensity = 0xFF;
         packet.unk_46 = 0;
@@ -136,9 +110,9 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
         packet.unk_50 = 0;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.size[0] = 1.0f;
-        packet.size[2] = 1.0f;
-        object = func_1513D2F0((s32)&packet, (s32)&D_800A1EEC, 0, 0x2B, 0, 0x24, 0, 0, 0, 0x5C, arg1, group);
+        packet.unk_34.x = 1.0f;
+        packet.unk_34.z = 1.0f;
+        object = func_1513D2F0(&packet, (s32)&D_800A1EEC, 0, 0x2B, 0, 0x24, 0, 0, 0, 0x5C, arg1, group);
         if (object != NULL) {
             Sub150FD514 *data = (Sub150FD514 *)(object + 1);
 
@@ -157,7 +131,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 data->unk24 = func_1516284C(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, group);
             }
             if (grounded) {
-                Game12A460Packet glow;
+                BeamEffectParams glow;
 
                 glow.texture = 3;
                 glow.callbackSet = 0;
@@ -165,20 +139,20 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 glow.timer = 0x12C;
                 glow.frame = 0;
                 glow.frameSpeed = 0;
-                glow.colour[0] = 0xFF;
-                glow.colour[1] = 0;
-                glow.colour[2] = 0;
-                glow.colour[3] = 0xFF;
+                glow.red = 0xFF;
+                glow.green = 0;
+                glow.blue = 0;
+                glow.colorAlpha = 0xFF;
                 glow.alpha = 0xFF;
-                glow.scale[0] = 1.0f;
-                glow.scale[1] = 1.0f;
+                glow.width = 1.0f;
+                glow.height = 1.0f;
                 glow.position.x = pos.x;
                 glow.position.y = pos.y + 5.0f;
                 glow.position.z = pos.z;
-                glow.rotation = gVectorZero;
-                glow.size[0] = 1.0f;
-                glow.size[1] = 1.0f;
-                glow.size[2] = 1.0f;
+                glow.unk_28 = gVectorZero;
+                glow.unk_34.x = 1.0f;
+                glow.unk_34.y = 1.0f;
+                glow.unk_34.z = 1.0f;
                 glow.flags = 0x04EC0008;
                 glow.intensity = 0xFF;
                 glow.unk_46 = 0;
@@ -188,7 +162,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 glow.unk_50 = 0;
                 glow.fadeTime = 1;
                 glow.fadeRate = 0xFF;
-                data->unk28 = func_1513D594((s32)&glow, (s32)&D_800A4AA0, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
+                data->unk28 = func_1513D594(&glow, (s32)&D_800A4AA0, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
             }
         }
     }

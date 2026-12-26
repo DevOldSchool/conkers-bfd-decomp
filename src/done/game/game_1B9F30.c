@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1B9F30.c
@@ -20,56 +21,37 @@ typedef struct Game1B9F30Input {
     u8 callback_flags;
 } Game1B9F30Input;
 
-typedef struct Game1B9F30Packet {
-    TextureSource *resource;
-    s32 packed_delta;
-    s32 field8;
-    s16 frame, step;
-    s16 x, y, z;
-    s16 vx, vz, field1A;
-    u8 fraction_x, fraction_z, fraction_y, callback;
-    s16 vy, gravity, scaleX, scaleY, lifetime;
-    s8 fade;
-    u8 callback_flags;
-    u8 color0[3];
-    u8 alpha;
-    u8 color1[3];
-    u8 pad33;
-    s16 flags;
-    u8 pad36[2];
-} Game1B9F30Packet;
-
 void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
-    Game1B9F30Packet packet;
+    Game1944C0MovingEffectParams packet;
     u8 brightness;
 
     brightness = arg0->brightness;
-    packet.color0[0] = (arg0->color0[0] * brightness) >> 8;
-    packet.color0[1] = (arg0->color0[1] * brightness) >> 8;
-    packet.color0[2] = (arg0->color0[2] * brightness) >> 8;
-    packet.color1[0] = (arg0->color1[0] * brightness) >> 8;
-    packet.color1[1] = (arg0->color1[1] * brightness) >> 8;
-    packet.color1[2] = (arg0->color1[2] * brightness) >> 8;
+    packet.red = (arg0->color0[0] * brightness) >> 8;
+    packet.green = (arg0->color0[1] * brightness) >> 8;
+    packet.blue = (arg0->color0[2] * brightness) >> 8;
+    packet.env0 = (arg0->color1[0] * brightness) >> 8;
+    packet.env1 = (arg0->color1[1] * brightness) >> 8;
+    packet.env2 = (arg0->color1[2] * brightness) >> 8;
     packet.lifetime = arg0->lifetime;
     packet.alpha = arg0->alpha;
     packet.fade = arg0->callback;
-    packet.resource = D_8008CA4C[0];
+    packet.source = D_8008CA4C[0];
     packet.frame = 0;
     packet.step = 0x100;
     if (arg1 == 1) {
         packet.x = (s32)arg0->x;
         packet.y = (s32)arg0->y;
         packet.z = (s32)arg0->z;
-        packet.fraction_x = (u16)(s32)(arg0->x * 256.0f);
-        packet.fraction_y = (u16)(s32)(arg0->y * 256.0f);
-        packet.fraction_z = (u16)(s32)(arg0->z * 256.0f);
+        packet.fx = (u16)(s32)(arg0->x * 256.0f);
+        packet.fy = (u16)(s32)(arg0->y * 256.0f);
+        packet.fz = (u16)(s32)(arg0->z * 256.0f);
     } else {
         packet.x = arg0->integer_x;
         packet.y = arg0->integer_y;
         packet.z = arg0->integer_z;
-        packet.fraction_x = arg0->fraction_x;
-        packet.fraction_y = arg0->fraction_y;
-        packet.fraction_z = arg0->fraction_z;
+        packet.fx = arg0->fraction_x;
+        packet.fy = arg0->fraction_y;
+        packet.fz = arg0->fraction_z;
     }
     packet.vx = arg0->vx;
     packet.vz = arg0->vz;
@@ -79,11 +61,11 @@ void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
     packet.flags = 1;
     packet.scaleX = arg0->scaleX;
     packet.scaleY = arg0->scaleY;
-    packet.packed_delta = arg0->delta_high << 16;
-    packet.packed_delta += arg0->delta_low;
-    packet.callback_flags = arg0->callback_flags;
-    packet.field1A = 0;
-    packet.field8 = 0;
+    packet.unk_04 = arg0->delta_high << 16;
+    packet.unk_04 += arg0->delta_low;
+    packet.unk_2B = arg0->callback_flags;
+    packet.unk_1A = 0;
+    packet.unk_08 = 0;
     func_15167D84(&packet, 0, 0, -1, 0xFF, 1);
 }
 typedef struct Game1B9F30State {

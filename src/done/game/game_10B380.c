@@ -41,30 +41,10 @@ void func_150DDF88(TimedEffect *arg0) {
 }
 f32 func_150ADA68();
 
-typedef struct {
-    s32 field_00;
-    s16 field_04;
-    s8 field_06;
-    u8 pad_07;
-    s32 field_08;
-    s32 field_0C;
-    u8 field_10;
-    u8 field_11;
-    u8 field_12;
-    u8 field_13;
-    u8 field_14;
-    u8 field_15;
-    u8 pad_16[2];
-    s32 field_18;
-    u32 pad_1C;
-    /* func_1513C350 copies the complete 0x28-byte descriptor. */
-    u8 unknown_20[8];
-} Game10B380Packet;
-
 s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
     TrailMotion *motion;
     TrailMotionPoint *points;
-    Game10B380Packet packet;
+    QuadEffectParams packet;
     f32 sp5C;
 
     motion = arg0->data;
@@ -73,31 +53,31 @@ s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     motion->update = 4;
     switch (func_150ADA20() & 1) {
     case 0:
-        packet.field_06 = 0x1D;
+        packet.texture = 0x1D;
         break;
     case 1:
-        packet.field_06 = 0x1E;
+        packet.texture = 0x1E;
         break;
     }
-    packet.field_08 = 0;
-    packet.field_0C = 0;
-    packet.field_00 = 0x11;
-    packet.field_04 = 0x64;
-    packet.field_10 = 0xFF;
-    packet.field_11 = 0xFF;
-    packet.field_12 = 0;
-    packet.field_13 = 0;
-    packet.field_14 = 0;
-    packet.field_15 = 0xFF;
-    packet.field_18 = 0x30002;
-    func_1513C73C((s32)&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.flags = 0x11;
+    packet.timer = 0x64;
+    packet.alpha = 0xFF;
+    packet.intensity = 0xFF;
+    packet.red = 0;
+    packet.green = 0;
+    packet.blue = 0;
+    packet.colorAlpha = 0xFF;
+    packet.unk_18 = 0x30002;
+    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 
 s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
     TrailMotion *motion;
     TrailMotionPoint *points;
-    Game10B380Packet packet;
+    QuadEffectParams packet;
     f32 sp5C;
 
     motion = arg0->data;
@@ -106,24 +86,24 @@ s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     motion->update = 4;
     switch (func_150ADA20() & 1) {
     case 0:
-        packet.field_06 = 0x1B;
+        packet.texture = 0x1B;
         break;
     case 1:
-        packet.field_06 = 0x1C;
+        packet.texture = 0x1C;
         break;
     }
-    packet.field_08 = 0;
-    packet.field_0C = 0;
-    packet.field_00 = 0x11;
-    packet.field_04 = 0x64;
-    packet.field_10 = 0xFF;
-    packet.field_11 = 0xFF;
-    packet.field_12 = 0;
-    packet.field_13 = 0;
-    packet.field_14 = 0;
-    packet.field_15 = 0xAA;
-    packet.field_18 = 0x30002;
-    func_1513C73C((s32)&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.flags = 0x11;
+    packet.timer = 0x64;
+    packet.alpha = 0xFF;
+    packet.intensity = 0xFF;
+    packet.red = 0;
+    packet.green = 0;
+    packet.blue = 0;
+    packet.colorAlpha = 0xAA;
+    packet.unk_18 = 0x30002;
+    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 typedef struct Game10B380Object {

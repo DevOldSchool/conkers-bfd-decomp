@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12C1E0.c
@@ -228,29 +229,12 @@ void func_150FF2D4(u8 *arg0, void *arg1, f32 *arg2, void *arg3,
                    arg10, arg11, arg12);
 }
 
-typedef struct Game12C1E0Particle {
-    u8 texture, callbackSet;
-    u16 modes;
-    s16 duration;
-    u8 pad6[2];
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    f32 width, height;
-    Vec3i position, direction;
-    f32 zeroX, zeroY, zeroZ;
-    u32 flags;
-    u8 alpha, intensity, field46, field47;
-    s32 visibility;
-    u8 viewMask;
-    u8 tail[0xB];
-} Game12C1E0Particle;
-
 f32 func_150ADA68(void);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
     u8 index;
-    Game12C1E0Particle packet;
+    BeamEffectParams packet;
     s32 variant;
 
     packet.texture = 0x5F;
@@ -262,21 +246,21 @@ void func_150FF474(void *arg0, void *arg1, u8 arg2, s32 group) {
     packet.green = 0xFF;
     packet.blue = 0xFF;
     packet.colorAlpha = 0xFF;
-    packet.position = *(Vec3i *)arg0;
-    packet.zeroX = 0.0f;
-    packet.zeroY = 0.0f;
-    packet.zeroZ = 0.0f;
+    packet.position = *(Vec3f *)arg0;
+    packet.unk_34.x = 0.0f;
+    packet.unk_34.y = 0.0f;
+    packet.unk_34.z = 0.0f;
     packet.flags = 0x40CC0009;
     packet.intensity = 0xFF;
-    packet.field46 = 0;
-    packet.field47 = 7;
+    packet.unk_46 = 0;
+    packet.unk_47 = 7;
     packet.viewMask = 0xFF;
     packet.visibility = 0;
-    packet.duration = (func_150ADA20() & 3) + 3;
+    packet.timer = (func_150ADA20() & 3) + 3;
     for (index = 0; index < 6; index++) {
         packet.width = func_150ADA68() * 11.1f + 5.0f;
         packet.height = func_150ADA68() * 0.9990001f + 2.483f;
-        packet.direction = ((Vec3i *)arg1)[index];
+        packet.unk_28 = ((Vec3f *)arg1)[index];
         packet.alpha = ((u32)func_150ADA20() % 156U) + 0x64;
         if (func_150ADA20() & 1) {
             variant = 2;

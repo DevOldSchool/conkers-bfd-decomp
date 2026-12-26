@@ -126,18 +126,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
     }
 }
 
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-
-typedef struct Game1CD4C0Spawn {
-    Vec3f position;
-    s16 duration;
-    s16 flags;
-    s32 callbackSet;
-    u8 updateCallback3;
-    u8 capacity;
-    u8 pad16[2];
-    s32 zero;
-} Game1CD4C0Spawn;
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct Game1CD4C0Data {
     f32 values[18];
@@ -153,7 +142,7 @@ typedef struct Game1CD4C0Element {
 
 s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group) {
     Game1CD4C0Element *result;
-    Game1CD4C0Spawn spawn;
+    TrailEffectParams spawn;
     Game1CD4C0Data data;
     f32 vertical;
 
@@ -162,7 +151,7 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group
     spawn.position.x = arg0->x;
     spawn.position.y = arg0->y + arg0->delta;
     spawn.position.z = arg0->z;
-    spawn.duration = 0x12C;
+    spawn.timer = 0x12C;
     spawn.flags = 0x34;
     spawn.callbackSet = 0xB;
     data.values[17] = arg0->y;
@@ -185,7 +174,7 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group
     data.values[15] = -16384.0f;
     data.values[8] = 0.0f;
     data.shade = shade;
-    spawn.zero = 0;
+    spawn.unk_18 = 0;
     spawn.updateCallback3 = 7;
     result = func_15147A80(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, group);
     if (result != 0) {

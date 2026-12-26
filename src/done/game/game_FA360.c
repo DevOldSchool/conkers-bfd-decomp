@@ -28,22 +28,22 @@ typedef struct GameFA360Emitter {
 
 typedef struct GameFA360Packet {
     s8 texture;
-    u8 pad1;
+    u8 callbackSet;
     s16 modes;
-    s16 life;
+    s16 timer;
     u8 pad6[2];
     s32 frame;
     s32 frameSpeed;
     u8 color[4];
     GameFA360Range range;
     Vec3f position;
-    Vec3f direction;
-    Vec3f scale;
+    Vec3f unk_28;
+    Vec3f unk_34;
     s32 flags;
     u8 alpha;
     u8 intensity;
-    u8 field46;
-    u8 field47;
+    u8 unk_46;
+    u8 unk_47;
     u8 pad48[0x10];
 } GameFA360Packet;
 
@@ -66,7 +66,7 @@ typedef struct GameFA360DriftInit {
 
 void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
-void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
     BeamEffect *result;
@@ -75,7 +75,7 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
 
     packet.texture = 0x57;
     packet.modes = 0x2D03;
-    packet.life = arg0->life;
+    packet.timer = arg0->life;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.color[0] = arg0->color[0];
@@ -84,17 +84,17 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
     packet.color[3] = 0xFF;
     packet.range = arg0->range;
     packet.position = arg0->position;
-    packet.direction.x = func_150ADA68() * 360.0f;
-    packet.direction.y = func_150ADA68() * 360.0f;
-    packet.direction.z = func_150ADA68() * 360.0f;
+    packet.unk_28.x = func_150ADA68() * 360.0f;
+    packet.unk_28.y = func_150ADA68() * 360.0f;
+    packet.unk_28.z = func_150ADA68() * 360.0f;
     packet.flags = 0xC03E1;
-    packet.scale.x = 0.0f;
-    packet.scale.y = 0.0f;
-    packet.scale.z = 0.0f;
+    packet.unk_34.x = 0.0f;
+    packet.unk_34.y = 0.0f;
+    packet.unk_34.z = 0.0f;
     packet.alpha = arg0->alpha;
     packet.intensity = 0xFF;
-    packet.field46 = 0;
-    packet.field47 = 6;
+    packet.unk_46 = 0;
+    packet.unk_47 = 6;
     drift.velocity = arg0->velocity;
     drift.minVy = arg0->minVy;
     drift.drag = arg0->drag;
@@ -108,7 +108,7 @@ void *func_150CCEB0(GameFA360Emitter *arg0, u8 arg1, u8 group) {
     drift.phase = 0.0f;
     drift.phaseSpeed = func_150ADA68() * 1210.0f * 0.0001f;
     drift.phaseScale = (func_150ADA68() * 12960.0f + 15241.0f) * 0.0001f;
-    result = func_1513D524(&packet, 0x13, 0x1E, 0, 0x11, 0, 0x40, arg1, group);
+    result = func_1513D524((BeamEffectParams *)&packet, 0x13, 0x1E, 0, 0x11, 0, 0x40, arg1, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &drift, 0x40);
     }

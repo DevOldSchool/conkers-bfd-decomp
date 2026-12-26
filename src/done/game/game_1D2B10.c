@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D2B10.c
@@ -237,29 +238,11 @@ void sound_stop(u16, void *);
 void func_151A5D2C(u16 arg0, void *arg1) {
     sound_stop(arg0, arg1);
 }
-typedef struct Game1D2B10Effect {
-    s32 flags;
-    s16 duration;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 step;
-    u8 alpha, intensity, red, green;
-    u8 blue, colorAlpha, field16, field17;
-    s32 field18;
-    u8 pad1C[4];
-    u8 viewMask;
-    u8 pad21;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 pad26[2];
-} Game1D2B10Effect;
-
-void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 
 void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, u8 arg7, s32 group) {
     s32 visible;
-    Game1D2B10Effect effect;
+    QuadEffectParams effect;
 
     if (arg4 <= 0) {
         return 0;
@@ -270,20 +253,20 @@ void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, 
     effect.callbackSet = 0;
     visible = (arg4 == -1) ? 0 : 1;
     effect.flags = (arg5 ? 0x400 : 0) | visible | 0x1000 | 0x200 | 0x100 | 0x2000 | 0x8000 | 0x20000;
-    effect.duration = (arg4 == -1) ? 0x12C : arg4 + 0x14;
+    effect.timer = (arg4 == -1) ? 0x12C : arg4 + 0x14;
     effect.frame = 0;
-    effect.step = (arg4 == -1) ? 0 : 0x140000 / (arg4 + 0x14);
+    effect.frameSpeed = (arg4 == -1) ? 0 : 0x140000 / (arg4 + 0x14);
     effect.alpha = alpha;
     effect.intensity = 0xFF;
     effect.red = 0xFF;
     effect.green = 0x83;
     effect.blue = 0x1E;
     effect.colorAlpha = 0xFF;
-    effect.field18 = (arg6 ? 2 : 3) + 0x440000;
-    effect.field16 = 0;
-    effect.field17 = 6;
+    effect.unk_18 = (arg6 ? 2 : 3) + 0x440000;
+    effect.unk_16 = 0;
+    effect.unk_17 = 6;
     effect.viewMask = 0xFF;
-    return func_1513C650((s32)&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, func_150ADA20() & 0xFF,
+    return func_1513C650(&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, func_150ADA20() & 0xFF,
                          (func_150ADA20() & 1) + (func_150ADA20() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, arg7, group);
 }
 
@@ -339,22 +322,6 @@ void func_151A5F70(TimedEffect *arg0, void *arg1, u8 arg2) {
         }
     }
 }
-typedef struct Game1D3420Spawn {
-    u8 texture, callbackSet;
-    s16 modes, life;
-    u8 reserved6[2];
-    s32 frame, frameSpeed;
-    u8 colors[4];
-    f32 width, height;
-    f32 position[3], angles[3], scale[3];
-    s32 flags;
-    u8 alpha, intensity, mode46, mode47;
-    s32 visibility;
-    u8 unused50, inactive51[3];
-    s32 unk_50;
-    s16 fadeTime, fadeRate;
-} Game1D3420Spawn;
-
 typedef struct Game1D3420Extension {
     void *owner;
     f32 angle, velocity, scale;
@@ -368,7 +335,7 @@ typedef struct Game1D3420Effect {
     Game1D3420Extension extension;
 } Game1D3420Effect;
 
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
@@ -377,7 +344,7 @@ s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
 void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
-    Game1D3420Spawn spawn;
+    BeamEffectParams spawn;
     Game1D3420Extension extension;
     Game1D3420Effect *result;
 
@@ -394,32 +361,32 @@ void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled,
     spawn.texture = 0x6B;
     spawn.callbackSet = 10;
     spawn.modes = 0x4C03;
-    spawn.life = 240;
+    spawn.timer = 240;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
-    spawn.colors[0] = 255;
-    spawn.colors[1] = 255;
-    spawn.colors[2] = 255;
-    spawn.colors[3] = 255;
+    spawn.red = 255;
+    spawn.green = 255;
+    spawn.blue = 255;
+    spawn.colorAlpha = 255;
     spawn.width = owner->radius;
     spawn.height = owner->height;
-    spawn.position[0] = owner->position[0];
-    spawn.position[1] = owner->position[1];
-    spawn.position[2] = owner->position[2];
+    spawn.position.x = owner->position[0];
+    spawn.position.y = owner->position[1];
+    spawn.position.z = owner->position[2];
     spawn.flags = 0x01EC0009;
     spawn.alpha = 255;
     spawn.intensity = 255;
-    spawn.mode46 = 0;
-    spawn.mode47 = 0;
-    spawn.visibility = visibility;
-    spawn.unused50 = 255;
-    spawn.angles[0] = 0.0f;
-    spawn.angles[1] = 0.0f;
-    spawn.angles[2] = 0.0f;
-    spawn.scale[0] = 1.0f;
-    spawn.scale[1] = 1.0f;
-    spawn.scale[2] = 1.0f;
-    result = func_1513D2F0((s32)&spawn, (s32)D_800A4AA0,
+    spawn.unk_46 = 0;
+    spawn.unk_47 = 0;
+    spawn.visibility = (s16 *)visibility;
+    spawn.viewMask = 255;
+    spawn.unk_28.x = 0.0f;
+    spawn.unk_28.y = 0.0f;
+    spawn.unk_28.z = 0.0f;
+    spawn.unk_34.x = 1.0f;
+    spawn.unk_34.y = 1.0f;
+    spawn.unk_34.z = 1.0f;
+    result = func_1513D2F0(&spawn, (s32)D_800A4AA0,
         0, 0x28, 0, 0x20, 0, 0, 0, 0x1C, arg4, group);
     if (result != NULL) {
         Game1D3420Extension *payload = &result->extension;

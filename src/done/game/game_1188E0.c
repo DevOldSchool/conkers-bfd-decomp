@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1188E0.c
@@ -149,31 +150,12 @@ void func_150EB614(PlacedObject *arg0) {
         }
     }
 }
-/* The constructor copies the full 0x7C-byte descriptor. */
-typedef struct Game1188E0Particle {
-    f32 field0, field4, field8, fieldC;
-    Vec3f angles, scale, position, velocity, rotationSpeed;
-    f32 gravity;
-    s32 flags;
-    s16 timer, field56;
-    u8 callbackSet, pad59[3];
-    s32 visibility;
-    u8 alpha, updateCallback, updateCallback2, groundCallback;
-    u8 field64, wallCallback, expiredCallback, field67;
-    u8 matrixCallback, pad69, field6A, pad6B;
-    s32 actor;
-    u8 actorKey, pad71;
-    s16 fadeTime, fadeRate;
-    u8 pad76[2];
-    s32 soundHandle;
-} Game1188E0Particle;
-
 f32 func_150ADA68(void);
 void func_150E83AC(void *, s16, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_151D5514(void *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150EB8C4(void) {
@@ -184,14 +166,14 @@ void func_150EB8C4(void) {
     func_151541B8((Vec3f *)&D_800A1490, func_150ADA68() * 4.0f + 12.0f, 1.6409999f,
                  (f32)(func_150ADA20() % 56U + 200), 0.0f, 255, 1);
     {
-        Game1188E0Particle packet;
+        ModelEffectParams packet;
         u8 index;
 
-        packet.fieldC = 1.0f;
-        packet.field8 = 1.0f;
-        packet.field0 = 9.0f;
-        packet.field4 = 0.43500003f;
-        packet.angles = gVectorZero;
+        packet.unk_0C = 1.0f;
+        packet.unk_08 = 1.0f;
+        packet.unk_00 = 9.0f;
+        packet.unk_04 = 0.43500003f;
+        packet.rotation = gVectorZero;
         packet.rotationSpeed.y = 0.0f;
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
@@ -203,12 +185,12 @@ void func_150EB8C4(void) {
         packet.updateCallback = 13;
         packet.updateCallback2 = 0;
         packet.groundCallback = 12;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
+        packet.unk_67 = 0;
         packet.matrixCallback = 2;
-        packet.field6A = 2;
+        packet.unk_6A = 2;
         packet.actor = 0;
         packet.actorKey = 0;
         packet.fadeTime = 25;
@@ -222,29 +204,19 @@ void func_150EB8C4(void) {
             packet.rotationSpeed.z = func_150ADA68() * 15.108001f + -7.5540004f;
             packet.gravity = func_150ADA68() * 0.61700004f + -1.621f;
             packet.timer = func_150ADA20() % 51U + 50;
-            packet.field56 = D_800A14D8[index];
+            packet.modelIndex = D_800A14D8[index];
             func_1513264C(&packet, 3, 255, 0, 0, 255, 1);
         }
     }
 }
 
-typedef struct Game1188E0Event {
-    u8 flags;
-    u8 pad1;
-    s16 duration;
-    u8 strength;
-    u8 viewMask;
-    s8 updateCallback;
-    u8 pad7;
-} Game1188E0Event;
-
-void *func_151D8868(void *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     Vec3f position;
     f32 random;
     f32 step;
-    Game1188E0Event event;
+    Game205C90EffectParams event;
     f32 scale;
     u8 index;
 
@@ -255,7 +227,7 @@ void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     func_150E83AC(&position, (s16)((func_150ADA20() % 101U) + 0x12C),
                   arg1, group);
     event.flags = 1;
-    event.duration = (func_150ADA20() % 21U) + 0xF;
+    event.timer = (func_150ADA20() % 21U) + 0xF;
     event.strength = 0;
     event.updateCallback = -1;
     event.viewMask = 1;

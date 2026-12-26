@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_135780.c
@@ -12,26 +13,6 @@ typedef struct Game135780EmitterState {
     s16 *configuration;
     u8 flags;
 } Game135780EmitterState;
-
-typedef struct Game135780SpawnPacket {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 life;
-    s32 frame;
-    s32 frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    u8 red2, green2, blue2, alpha;
-    u8 intensity, texture;
-    s16 fadeTime, fadeRate, short22;
-    f32 scale, halfWidth, halfHeight;
-    f32 x, y, z;
-    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
-    s32 flags;
-    s32 visibility;
-    s8 mode60, mode61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 tail66[0xA];
-} Game135780SpawnPacket;
 
 typedef struct Game135780Emitter {
     u8 unk_0;
@@ -53,7 +34,7 @@ f32 func_150ADA68(void);
 
 void func_151082D0(Game135780Emitter *arg0) {
     f32 random;
-    Game135780SpawnPacket packet;
+    SpriteEffectParams packet;
     f32 extra[5];
     Game135780EmitterState *state;
 
@@ -77,24 +58,24 @@ void func_151082D0(Game135780Emitter *arg0) {
             packet.colorAlpha = 0xFF;
             packet.intensity = 0xFF;
             packet.fadeTime = 1;
-            packet.offsetX = 0.0f;
-            packet.offsetY = 0.0f;
-            packet.offsetZ = 0.0f;
-            packet.velocityX = 0.0f;
-            packet.velocityY = 0.0f;
-            packet.velocityZ = 0.0f;
+            packet.offset.x = 0.0f;
+            packet.offset.y = 0.0f;
+            packet.offset.z = 0.0f;
+            packet.velocity.x = 0.0f;
+            packet.velocity.y = 0.0f;
+            packet.velocity.z = 0.0f;
             packet.gravity = 0.0f;
             packet.fadeRate = 0xFF;
-            packet.short22 = 1;
-            packet.scale = 1.0f;
-            packet.mode60 = 6;
-            packet.mode61 = 6;
+            packet.unk_22 = 1;
+            packet.unk_24 = 1.0f;
+            packet.unk_60 = 6;
+            packet.unk_61 = 6;
             packet.updateCallback = 0x18;
             packet.expiredCallback = -1;
             packet.drawCallback = -1;
             packet.callbackSet = 0;
             packet.visibility = 0;
-            packet.life = 0x12C;
+            packet.timer = 0x12C;
             packet.red2 = 0xFF;
             packet.green2 = 0xFF;
             packet.blue2 = 0xFF;
@@ -106,10 +87,10 @@ void func_151082D0(Game135780Emitter *arg0) {
                 extra[3] = extra[2] * 0.5f;
                 packet.halfWidth = (func_150ADA68() * 500.0f) + 600.0f;
                 packet.halfHeight = packet.halfWidth * 0.5f;
-                func_1514373C(2.0f * (func_150ADA68() * 3.1415927f), state->configuration[3], &packet.x, &packet.z);
-                packet.x += state->configuration[0];
-                packet.z += state->configuration[2];
-                packet.y = state->configuration[1] + (state->configuration[4] * func_150ADA68());
+                func_1514373C(2.0f * (func_150ADA68() * 3.1415927f), state->configuration[3], &packet.position.x, &packet.position.z);
+                packet.position.x += state->configuration[0];
+                packet.position.z += state->configuration[2];
+                packet.position.y = state->configuration[1] + (state->configuration[4] * func_150ADA68());
                 // RULE-EXCEPTION: split flag bits, the reference's temporaries from 0x15108588 (ori t9,v0,0xc000) need the two constants; | 0xC000 scores 50
                 packet.flags = ((func_150ADA20() & 1) ? 0x40 : 0) | 0x8000 | 0x4000;
                 packet.alpha = (func_150ADA20() & 0x7F) + 0x80;

@@ -40,44 +40,9 @@ typedef struct Game127060State {
 } Game127060State;
 
 void *memcpy(void *, const void *, u32);
-typedef struct Game127060Event {
-    u8 flags;
-    u8 pad1;
-    s16 duration;
-    u8 strength;
-    u8 viewMask;
-    s8 updateCallback;
-    u8 pad7;
-} Game127060Event;
-void *func_151D8868(void *, s32, u8, s32);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-
-typedef struct Game127060BurstEffect {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 lifetime;
-    u8 pad06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f field28;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    s32 visibility;
-    u8 viewMask;
-    u8 pad4D[0xB];
-} Game127060BurstEffect;
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game127060BurstGlowShape {
     f32 field00;
@@ -129,7 +94,7 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
         memcpy(data, &burst, sizeof(burst));
         {
             Game127060BurstSpark spark;
-            Game127060BurstEffect sparkEffect;
+            BeamEffectParams sparkEffect;
 
             spark.field58 = 0;
             spark.field54 = (arg0->xz_scale + arg0->y_scale) * 0.5f;
@@ -153,13 +118,13 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
             sparkEffect.texture = 0x5F;
             sparkEffect.callbackSet = 8;
             sparkEffect.modes = 0x2203;
-            sparkEffect.lifetime = 0x12C;
+            sparkEffect.timer = 0x12C;
             sparkEffect.frame = 0;
             sparkEffect.frameSpeed = 0;
-            sparkEffect.color[0] = 0xFF;
-            sparkEffect.color[1] = 0xFF;
-            sparkEffect.color[2] = 0xFF;
-            sparkEffect.color[3] = 0xFF;
+            sparkEffect.red = 0xFF;
+            sparkEffect.green = 0xFF;
+            sparkEffect.blue = 0xFF;
+            sparkEffect.colorAlpha = 0xFF;
             spark.field14 = 0.1042563f;
             spark.field20 = 0.5197371f;
             spark.field1C = 0.34404588f;
@@ -167,15 +132,15 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
             spark.field30 = 95.0f;
             spark.field34 = 207.5f;
             sparkEffect.position = gVectorZero;
-            sparkEffect.field28 = gVectorZero;
-            sparkEffect.field34 = 1.0f;
-            sparkEffect.field38 = 1.0f;
-            sparkEffect.field3C = 1.0f;
+            sparkEffect.unk_28 = gVectorZero;
+            sparkEffect.unk_34.x = 1.0f;
+            sparkEffect.unk_34.y = 1.0f;
+            sparkEffect.unk_34.z = 1.0f;
             sparkEffect.flags = 0x40EC0000;
             sparkEffect.alpha = 0;
             sparkEffect.intensity = 0xFF;
-            sparkEffect.field46 = 0;
-            sparkEffect.field47 = 7;
+            sparkEffect.unk_46 = 0;
+            sparkEffect.unk_47 = 7;
             sparkEffect.visibility = 0;
             for (spark.index = 0; spark.index < 2; spark.index++) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
@@ -187,7 +152,7 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
         }
         {
             Game127060BurstGlowShape shape;
-            Game127060BurstEffect glowEffect;
+            BeamEffectParams glowEffect;
             Game127060BurstGlow glow;
 
             glow.field00 = 0;
@@ -227,25 +192,25 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
             glowEffect.texture = 0x60;
             glowEffect.callbackSet = 3;
             glowEffect.modes = 0x2203;
-            glowEffect.lifetime = 0x12C;
+            glowEffect.timer = 0x12C;
             glowEffect.frame = 0;
             glowEffect.frameSpeed = 0;
-            glowEffect.color[0] = 0xFF;
-            glowEffect.color[1] = 0xFF;
-            glowEffect.color[2] = 0xFF;
-            glowEffect.color[3] = 0xFF;
+            glowEffect.red = 0xFF;
+            glowEffect.green = 0xFF;
+            glowEffect.blue = 0xFF;
+            glowEffect.colorAlpha = 0xFF;
             glowEffect.width = 100.0f;
             glowEffect.height = 100.0f;
             glowEffect.position = gVectorZero;
-            glowEffect.field28 = gVectorZero;
-            glowEffect.field34 = 1.0f;
-            glowEffect.field38 = 1.0f;
-            glowEffect.field3C = 1.0f;
+            glowEffect.unk_28 = gVectorZero;
+            glowEffect.unk_34.x = 1.0f;
+            glowEffect.unk_34.y = 1.0f;
+            glowEffect.unk_34.z = 1.0f;
             glowEffect.flags = 0xCD2002;
             glowEffect.alpha = 0xFF;
             glowEffect.intensity = 0xFF;
-            glowEffect.field46 = 0;
-            glowEffect.field47 = 7;
+            glowEffect.unk_46 = 0;
+            glowEffect.unk_47 = 7;
             glowEffect.visibility = 0;
             glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {
@@ -257,10 +222,10 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
         }
     }
     {
-        Game127060Event event;
+        Game205C90EffectParams event;
 
         event.flags = 1;
-        event.duration = 0x46;
+        event.timer = 0x46;
         event.viewMask = 1;
         event.strength = 8;
         event.updateCallback = -1;
@@ -376,16 +341,6 @@ void func_150FA468(TimedEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 typedef struct {
-    Vec3f position;
-    f32 field0C, field10, field14, field18, field1C, field20;
-    s16 field24, field26, field28, field2A, field2C, field2E, field30, field32;
-    u8 mode;
-    u8 pad35[3];
-    f32 field38;
-    s16 field3C, field3E;
-    s32 field40;
-} Game127060Spray;
-typedef struct {
     s16 direction[4];
     Vec3f position;
     s16 field0C, field0E;
@@ -403,25 +358,6 @@ typedef struct {
     f32 field3C;
 } Game127060Splash;
 typedef struct {
-    s32 flags, field4;
-    s16 kind, duration;
-    s32 fieldC, field10;
-    u8 color0[4], color1[4];
-    u8 field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, size0, size1;
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f direction;
-    f32 field54;
-    s32 flags58;
-    s32 field5C;
-    u8 field60, field61, field62;
-    s8 field63, field64;
-    u8 field65, field66;
-    u8 pad67[9];
-} Game127060Drop;
-typedef struct {
     f32 field0, field4, field8, fieldC, field10;
 } Game127060DropExtra;
 typedef struct {
@@ -430,7 +366,7 @@ typedef struct {
 } Game127060DropObject;
 void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
-void func_15153F18(s16 *, void *, void *, u8, s32);
+void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 void func_151C329C(void *, u8, s32);
@@ -446,34 +382,34 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     func_15143134(&D_800A1CFC[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
     func_1504715C(&hit, arg0);
     {
-        Game127060Spray spray;
-        s16 angles[4];
+        Game153CCCConfig spray;
+        Game17CAF0AngleRanges angles;
 
         spray.position = position;
-        spray.field24 = 9;
-        spray.field26 = 6;
-        angles[0] = 0;
-        angles[1] = 0xFF;
-        angles[2] = -0x28;
-        angles[3] = 0x32;
-        spray.field0C = 4.0f;
-        spray.field28 = 3;
-        spray.field2A = 1;
-        spray.field2C = 0x1E;
-        spray.field2E = 0x32;
-        spray.field30 = 100;
-        spray.field32 = 100;
-        spray.field3C = 0x10;
-        spray.field3E = 0xF;
-        spray.field40 = 0;
-        spray.field10 = 3.8799999f;
-        spray.field14 = 0.694f;
-        spray.field18 = 0.45000002f;
-        spray.field1C = 12.0f;
-        spray.field20 = 13.900001f;
-        spray.field38 = 1.0f;
-        spray.mode = 1;
-        func_15153F18(angles, &spray.position, &hit, arg2, group);
+        spray.countBase = 9;
+        spray.countRange = 6;
+        angles.yawBase = 0;
+        angles.yawRange = 0xFF;
+        angles.pitchBase = -0x28;
+        angles.pitchRange = 0x32;
+        spray.magnitudeBase = 4.0f;
+        spray.variantBase = 3;
+        spray.variantRange = 1;
+        spray.lifeBase = 0x1E;
+        spray.lifeRange = 0x32;
+        spray.modeBase = 100;
+        spray.modeRange = 100;
+        spray.unk_3C = 0x10;
+        spray.unk_3E = 0xF;
+        spray.unk_40 = 0;
+        spray.magnitudeRange = 3.8799999f;
+        spray.scaleBase = 0.694f;
+        spray.scaleRange = 0.45000002f;
+        spray.directionBase = 12.0f;
+        spray.directionRange = 13.900001f;
+        spray.chance = 1.0f;
+        spray.kind = 1;
+        func_15153F18(&angles, &spray, &hit, arg2, group);
     }
     {
         Game127060Splash splash;
@@ -503,7 +439,7 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         func_15150178(splash.direction, &splash.position.x, (s32)&hit, arg2, group);
     }
     {
-        Game127060Drop drop;
+        SpriteEffectParams drop;
         Game127060DropExtra extra;
         Game127060DropObject *object;
 
@@ -512,41 +448,41 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         extra.field4 = func_150ADA68() * 3.0f + 10.0f;
         extra.fieldC = func_150ADA68() * 100.0f + 100.0f;
         extra.field10 = extra.fieldC / (extra.field4 * extra.field4);
-        drop.color1[3] = extra.fieldC;
-        drop.field1D = 0x79;
-        drop.kind = 0x4403;
-        drop.flags = 0x200005;
-        drop.field4 = 0;
-        drop.fieldC = 0;
-        drop.field10 = 0;
-        drop.color1[0] = 0xDC;
-        drop.color1[1] = 0xDC;
-        drop.color1[2] = 0xFF;
-        drop.color0[3] = 0xFF;
-        drop.color0[0] = 0xFF;
-        drop.color0[1] = 0xFF;
-        drop.color0[2] = 0xFF;
-        drop.field1C = 0xFF;
+        drop.alpha = extra.fieldC;
+        drop.texture = 0x79;
+        drop.modes = 0x4403;
+        drop.geometrySet = 0x200005;
+        drop.geometryClear = 0;
+        drop.frame = 0;
+        drop.frameSpeed = 0;
+        drop.red2 = 0xDC;
+        drop.green2 = 0xDC;
+        drop.blue2 = 0xFF;
+        drop.colorAlpha = 0xFF;
+        drop.red = 0xFF;
+        drop.green = 0xFF;
+        drop.blue = 0xFF;
+        drop.intensity = 0xFF;
         drop.position = position;
+        drop.offset = gVectorZero;
+        drop.fadeTime = 1;
+        drop.fadeRate = 0xFF;
+        drop.unk_22 = 1;
+        drop.unk_24 = 1.0f;
+        drop.flags = 0x4C000 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
+        drop.unk_60 = 6;
+        drop.unk_61 = 6;
+        drop.updateCallback = 0x27;
+        drop.expiredCallback = -1;
+        drop.drawCallback = -1;
+        drop.callbackSet = 0;
+        drop.visibility = 0;
+        drop.viewMask = 0xFF;
         drop.velocity = gVectorZero;
-        drop.field1E = 1;
-        drop.field20 = 0xFF;
-        drop.field22 = 1;
-        drop.field24 = 1.0f;
-        drop.flags58 = 0x4C000 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
-        drop.field60 = 6;
-        drop.field61 = 6;
-        drop.field62 = 0x27;
-        drop.field63 = -1;
-        drop.field64 = -1;
-        drop.field65 = 0;
-        drop.field5C = 0;
-        drop.field66 = 0xFF;
-        drop.direction = gVectorZero;
-        drop.duration = 0x12C;
-        drop.size0 = 0.0f;
-        drop.size1 = 0.0f;
-        drop.field54 = 0.0f;
+        drop.timer = 0x12C;
+        drop.halfWidth = 0.0f;
+        drop.halfHeight = 0.0f;
+        drop.gravity = 0.0f;
         object = func_15130280(&drop, 1, 0, 0x14, arg2, group);
         if (object != NULL) {
             memcpy(&object->extra, &extra, sizeof(extra));
@@ -667,17 +603,6 @@ typedef struct {
     s16 field54, field56;
 } Game127060Model;
 
-typedef struct {
-    f32 x, y, width, height;
-    u8 kind, pad11;
-    s16 id, flags, field16, field18;
-    u8 field1A, colors[9];
-    s32 field24, field28, field2C, field30, field34, field38, field3C;
-    u8 field40, field41, pad42[2];
-    u8 field44, pad45[3];
-    f32 field48, field4C, field50, field54;
-} Game127060Sprite;
-
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 
 void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
@@ -725,45 +650,45 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
             memcpy(object + 0x120, id, 2);
         }
         {
-            Game127060Sprite sprite;
+            ScreenEffectParams sprite;
             u8 index;
             const s16 kinds[8] = { 0xCE, 0xC5, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4, 0xC4 };
             ScreenEffect *effect;
 
             sprite.flags = 0x29;
-            sprite.field16 = 10;
-            sprite.field18 = 25;
-            sprite.colors[0] = 0xFF;
-            sprite.colors[1] = 0xFF;
-            sprite.colors[2] = 0xFF;
-            sprite.colors[3] = 0xFF;
-            sprite.colors[4] = 0xFF;
-            sprite.colors[5] = 0xFF;
-            sprite.id = arg0;
-            sprite.width = 16.0f;
-            sprite.height = 16.0f;
-            sprite.field1A = 0;
-            sprite.colors[6] = 0xFF;
-            sprite.colors[7] = 0xFF;
-            sprite.colors[8] = 0xFF;
-            sprite.field24 = 0;
-            sprite.field28 = 0x200405;
-            sprite.field2C = 0x60200;
-            sprite.field40 = 0;
-            sprite.field41 = 7;
-            sprite.field30 = 25;
-            sprite.field34 = 0x22;
-            sprite.field38 = 0x80;
-            sprite.field3C = 0x20;
-            sprite.field44 = 0;
-            sprite.field48 = 1.0f;
-            sprite.field4C = 1.0f;
-            sprite.field50 = 0.0f;
-            sprite.field54 = 0.0f;
+            sprite.fadeTime = 10;
+            sprite.fadeRate = 25;
+            sprite.env[0] = 0xFF;
+            sprite.env[1] = 0xFF;
+            sprite.env[2] = 0xFF;
+            sprite.env[3] = 0xFF;
+            sprite.prim[0] = 0xFF;
+            sprite.prim[1] = 0xFF;
+            sprite.timer = arg0;
+            sprite.halfWidth = 16.0f;
+            sprite.halfHeight = 16.0f;
+            sprite.eventCallback = 0;
+            sprite.prim[2] = 0xFF;
+            sprite.prim[3] = 0xFF;
+            sprite.unk_23 = 0xFF;
+            sprite.renderFlags = 0;
+            sprite.geometrySet = 0x200405;
+            sprite.geometryClear = 0x60200;
+            sprite.primMode = 0;
+            sprite.envMode = 7;
+            sprite.renderMode = 25;
+            sprite.combineMode = 0x22;
+            sprite.renderFlags2 = 0x80;
+            sprite.renderFlags3 = 0x20;
+            sprite.view = 0;
+            sprite.scaleS = 1.0f;
+            sprite.scaleT = 1.0f;
+            sprite.offsetS = 0.0f;
+            sprite.offsetT = 0.0f;
             sprite.y = 62.0f;
             for (index = 0; index < 8; index++) {
                 sprite.x = -65.0f + index * 24.75f;
-                sprite.kind = kinds[index];
+                sprite.texture = kinds[index];
                 effect = func_1515548C(&sprite, 14, 0, 0, 2, arg1, group);
                 if (effect != 0) {
                     memcpy(effect + 1, id, 2);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_E5E90.c
@@ -37,31 +38,6 @@ typedef struct GameE5E90Object {
     s32 mask;
 } GameE5E90Object;
 
-typedef struct GameE5E90Descriptor {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 lifetime;
-    u8 pad06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f acceleration;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    u8 pad48[8];
-    s32 field50;
-    s16 fadeTime;
-    s16 fadeRate;
-} GameE5E90Descriptor;
-
 typedef struct GameE5E90Particle {
     u8 pad000[0x128];
     f32 field128[2];
@@ -87,11 +63,11 @@ void *memcpy(void *, const void *, u32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 f32 func_150ADA68(void);
-void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
+void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE5E90Burst *, u8, s32);
 
 s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    GameE5E90Descriptor descriptor;
+    BeamEffectParams descriptor;
     GameE5E90Particle *object;
     f32 rate;
 
@@ -103,32 +79,32 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.texture = 4;
             descriptor.callbackSet = 0;
             descriptor.modes = 0x3B02;
-            descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
+            descriptor.timer = (func_150ADA20() % 31U) + 0x28;
             descriptor.frame = 0;
             descriptor.frameSpeed = 0;
-            descriptor.color[0] = 0xFF;
-            descriptor.color[1] = 0xFF;
-            descriptor.color[2] = 0xFF;
-            descriptor.color[3] = 0xFF;
+            descriptor.red = 0xFF;
+            descriptor.green = 0xFF;
+            descriptor.blue = 0xFF;
+            descriptor.colorAlpha = 0xFF;
             descriptor.width = descriptor.height =
                 (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
             descriptor.flags = 0x0C5C0001;
             descriptor.alpha = 0xFF;
             descriptor.intensity = 0xFF;
-            descriptor.field46 = 0;
-            descriptor.field47 = 7;
+            descriptor.unk_46 = 0;
+            descriptor.unk_47 = 7;
             descriptor.position.x = arg1;
-            descriptor.velocity.x = 0.0f;
-            descriptor.velocity.y = 0.0f;
-            descriptor.velocity.z = 0.0f;
-            descriptor.acceleration.x = 0.0f;
-            descriptor.acceleration.y = 0.0f;
-            descriptor.acceleration.z = 0.0f;
+            descriptor.unk_28.x = 0.0f;
+            descriptor.unk_28.y = 0.0f;
+            descriptor.unk_28.z = 0.0f;
+            descriptor.unk_34.x = 0.0f;
+            descriptor.unk_34.y = 0.0f;
+            descriptor.unk_34.z = 0.0f;
             descriptor.position.y = arg4;
             descriptor.position.z = arg3;
             rate = (func_150ADA68() * 80.0f + 50.0f) * 1e-05f;
-            descriptor.field50 = arg0->field128;
-            object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
+            descriptor.unk_50 = arg0->field128;
+            object = func_1513D594(&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                    (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
                                    func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
                                    arg5, arg0->maxLights, arg0->mask, 0, 8,
@@ -260,7 +236,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
             Vec3f hit;
             GameE5E90Surface surface;
             s32 id;
-            GameE5E90Descriptor descriptor;
+            BeamEffectParams descriptor;
             GameE5E90Particle *object;
             f32 rate;
 
@@ -278,30 +254,30 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.texture = 4;
                     descriptor.callbackSet = 0;
                     descriptor.modes = 0x3B02;
-                    descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
+                    descriptor.timer = (func_150ADA20() % 31U) + 0x28;
                     descriptor.frame = 0;
                     descriptor.frameSpeed = 0;
-                    descriptor.color[0] = 0xFF;
-                    descriptor.color[1] = 0xFF;
-                    descriptor.color[2] = 0xFF;
-                    descriptor.color[3] = 0xFF;
+                    descriptor.red = 0xFF;
+                    descriptor.green = 0xFF;
+                    descriptor.blue = 0xFF;
+                    descriptor.colorAlpha = 0xFF;
                     descriptor.width = descriptor.height =
                         (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
                     descriptor.position = hit;
                     descriptor.flags = 0x0C5C0001;
                     descriptor.alpha = 0xFF;
                     descriptor.intensity = 0xFF;
-                    descriptor.field46 = 0;
-                    descriptor.field47 = 7;
-                    descriptor.velocity.x = 0.0f;
-                    descriptor.velocity.y = 0.0f;
-                    descriptor.velocity.z = 0.0f;
-                    descriptor.acceleration.x = 0.0f;
-                    descriptor.acceleration.y = 0.0f;
-                    descriptor.acceleration.z = 0.0f;
+                    descriptor.unk_46 = 0;
+                    descriptor.unk_47 = 7;
+                    descriptor.unk_28.x = 0.0f;
+                    descriptor.unk_28.y = 0.0f;
+                    descriptor.unk_28.z = 0.0f;
+                    descriptor.unk_34.x = 0.0f;
+                    descriptor.unk_34.y = 0.0f;
+                    descriptor.unk_34.z = 0.0f;
                     rate = (func_150ADA68() * 80.0f + 50.0f) * 1e-05f;
-                    descriptor.field50 = arg0->field128;
-                    object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
+                    descriptor.unk_50 = arg0->field128;
+                    object = func_1513D594(&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                            (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
                                            func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
                                            (s32)&surface, arg0->maxLights, arg0->mask, 0, 8,

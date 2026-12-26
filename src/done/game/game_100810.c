@@ -30,33 +30,6 @@ typedef struct Game100810Link {
     f32 field18;
 } Game100810Link;
 
-typedef struct Game100810Spawn {
-    Vec3f position;
-    s16 life;
-    u16 flags;
-    s32 callbackSet;
-    u8 updateCallback3;
-    u8 capacity;
-    s32 field18;
-} Game100810Spawn;
-
-typedef struct Game100810EffectDescriptor {
-    u8 texture, callbackSet;
-    u16 modes;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 frame, frameSpeed;
-    u8 colors[4];
-    f32 width, height;
-    Vec3f position, direction;
-    f32 scales[3];
-    u32 flags;
-    u8 channels[4];
-    s32 visibility;
-    u8 viewMask;
-    u8 pad4D[0xB];
-} Game100810EffectDescriptor;
-
 typedef struct Game100810EffectParameters {
     f32 values[9];
     s32 handles[4];
@@ -85,18 +58,18 @@ typedef struct Game100810Effect {
 } Game100810Effect;
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 void func_150D3360(Actor *actor, u8 arg1, s32 group) {
-    Game100810Spawn spawn;
+    TrailEffectParams spawn;
     Game100810Link owner;
     TrailEffect *object;
     Vec3f direction;
     Game100810Link *link;
 
     spawn.capacity = 0x19;
-    spawn.life = 0x12C;
+    spawn.timer = 0x12C;
     spawn.flags = 0x12;
     spawn.callbackSet = 0xF;
     spawn.updateCallback3 = 1;
@@ -139,7 +112,7 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
     }
     {
         Game100810EffectParameters glowParameters;
-        Game100810EffectDescriptor glow;
+        BeamEffectParams glow;
 
         glowParameters.values[0] = 200.0f;
         glowParameters.values[1] = 40.0f;
@@ -173,32 +146,32 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         glow.texture = 0x15;
         glow.callbackSet = 3;
         glow.modes = 0x5503;
-        glow.lifetime = 0x12C;
+        glow.timer = 0x12C;
         glow.frame = 0;
         glow.frameSpeed = 0;
-        glow.colors[0] = 0xFF;
-        glow.colors[1] = 0xFF;
-        glow.colors[2] = 0xFF;
-        glow.colors[3] = 0xFF;
+        glow.red = 0xFF;
+        glow.green = 0xFF;
+        glow.blue = 0xFF;
+        glow.colorAlpha = 0xFF;
         glow.width = 100.0f;
         glow.height = 100.0f;
         glow.position = spawn.position;
-        glow.direction = direction;
-        glow.scales[0] = 1.0f;
-        glow.scales[1] = 1.0f;
-        glow.scales[2] = 1.0f;
+        glow.unk_28 = direction;
+        glow.unk_34.x = 1.0f;
+        glow.unk_34.y = 1.0f;
+        glow.unk_34.z = 1.0f;
         glow.flags = 0xCD2006;
-        glow.channels[0] = 0xFF;
-        glow.channels[1] = 0xFF;
-        glow.channels[2] = 0;
-        glow.channels[3] = 6;
+        glow.alpha = 0xFF;
+        glow.intensity = 0xFF;
+        glow.unk_46 = 0;
+        glow.unk_47 = 6;
         glow.visibility = 0;
         glow.viewMask = 0xFF;
         link->effects[0] = (struct Game100810Effect *)func_151407D0(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, group);
     }
     {
         Game100810EffectParameters sparkParameters;
-        Game100810EffectDescriptor spark;
+        BeamEffectParams spark;
         Game100810EffectLink sparkLink;
 
         sparkLink.timer = 0;
@@ -235,27 +208,27 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         spark.texture = D_800A09C0[func_150ADA20() & 3];
         spark.callbackSet = 3;
         spark.modes = 0x2203;
-        spark.lifetime = 0x12C;
+        spark.timer = 0x12C;
         spark.frame = 0;
         spark.frameSpeed = 0;
-        spark.colors[0] = 0xFF;
-        spark.colors[1] = 0xFF;
-        spark.colors[2] = 0xFF;
-        spark.colors[3] = 0xFF;
+        spark.red = 0xFF;
+        spark.green = 0xFF;
+        spark.blue = 0xFF;
+        spark.colorAlpha = 0xFF;
         spark.width = 100.0f;
         spark.height = 100.0f;
         spark.position = spawn.position;
-        spark.direction = direction;
+        spark.unk_28 = direction;
         spark.flags = 0xCD2006;
-        spark.channels[0] = 0xFF;
-        spark.channels[1] = 0xFF;
-        spark.channels[2] = 0;
-        spark.channels[3] = 7;
+        spark.alpha = 0xFF;
+        spark.intensity = 0xFF;
+        spark.unk_46 = 0;
+        spark.unk_47 = 7;
         spark.visibility = 0;
         spark.viewMask = 0xFF;
-        spark.scales[0] = 1.0f;
-        spark.scales[1] = 1.0f;
-        spark.scales[2] = 1.0f;
+        spark.unk_34.x = 1.0f;
+        spark.unk_34.y = 1.0f;
+        spark.unk_34.z = 1.0f;
         link->effects[1] = (struct Game100810Effect *)func_151407D0(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, group);
         if (link->effects[1] != 0) {
             memcpy(&link->effects[1]->effect, &sparkLink, 8);
@@ -827,27 +800,11 @@ s32 func_150D4CC4(FlareBeamEffect *arg0) {
     return 1;
 }
 
-typedef struct {
-    s32 field00, field04;
-    s16 field08, field0A;
-    s32 field0C, field10;
-    u8 colors[8];
-    u8 field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 scale, size1, size2;
-    Vec3f position, base, velocity;
-    f32 field54;
-    s32 flags, field5C;
-    u8 field60, field61;
-    s8 field62, field63, field64;
-    u8 field65, field66, pad67[9];
-} Game100810Descriptor;
-
 f32 func_150ADA68(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
-    Game100810Descriptor packet;
+    SpriteEffectParams packet;
     u32 random1;
     u32 random0;
     s32 count;
@@ -855,50 +812,50 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 group) {
     f32 speed;
 
     count = (func_150ADA20() % 11U) + 10;
-    packet.field08 = 0x2203;
-    packet.field00 = 0x200005;
-    packet.field04 = 0;
-    packet.field0C = 0;
-    packet.field10 = 0;
-    packet.colors[0] = 0xFF;
-    packet.colors[1] = 0xFF;
-    packet.colors[2] = 0xFF;
-    packet.colors[3] = 0xFF;
-    packet.colors[4] = 0xFF;
-    packet.colors[5] = 0xFF;
-    packet.colors[6] = 0xFF;
-    packet.field1C = 0xFF;
+    packet.modes = 0x2203;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.red = 0xFF;
+    packet.green = 0xFF;
+    packet.blue = 0xFF;
+    packet.colorAlpha = 0xFF;
+    packet.red2 = 0xFF;
+    packet.green2 = 0xFF;
+    packet.blue2 = 0xFF;
+    packet.intensity = 0xFF;
     packet.position = *arg0;
-    packet.base = gVectorZero;
-    packet.field1E = 10;
-    packet.field20 = 25;
-    packet.field22 = 1;
+    packet.offset = gVectorZero;
+    packet.fadeTime = 10;
+    packet.fadeRate = 25;
+    packet.unk_22 = 1;
     packet.flags = 0x4C207;
-    packet.field60 = 0;
-    packet.field61 = 7;
-    packet.field62 = -1;
-    packet.field63 = -1;
-    packet.field64 = -1;
-    packet.field65 = 0;
-    packet.field5C = 0;
-    packet.field66 = 0xFF;
-    packet.scale = 1.0f;
+    packet.unk_60 = 0;
+    packet.unk_61 = 7;
+    packet.updateCallback = -1;
+    packet.expiredCallback = -1;
+    packet.drawCallback = -1;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.viewMask = 0xFF;
+    packet.unk_24 = 1.0f;
     yaw = arg2 * 182.04445f;
     yaw >>= 8;
     yaw += 0x40;
     do {
         speed = func_150ADA68() * 0.223f + 0.80500007f;
-        packet.field1D = D_800A09C0[func_150ADA20() & 3];
-        packet.field0A = (func_150ADA20() % 18U) + 27;
-        packet.colors[7] = (func_150ADA20() % 156U) + 100;
-        packet.size1 = packet.size2 = (func_150ADA68() * 233.0f) + 199.0f;
+        packet.texture = D_800A09C0[func_150ADA20() & 3];
+        packet.timer = (func_150ADA20() % 18U) + 27;
+        packet.alpha = (func_150ADA20() % 156U) + 100;
+        packet.halfWidth = packet.halfHeight = (func_150ADA68() * 233.0f) + 199.0f;
         random1 = func_150ADA20();
         random0 = func_150ADA20();
         math_spherical_to_vector((random1 % 130U) + yaw, (random0 % 81U) - 64,
                       (func_150ADA68() * 10.0f) + 5.0f, &packet.velocity);
         packet.velocity.x -= arg1->x * speed;
         packet.velocity.z -= arg1->z * speed;
-        packet.field54 = func_150ADA68() * 0.646f + -0.794f;
+        packet.gravity = func_150ADA68() * 0.646f + -0.794f;
         packet.flags &= ~0xC0;
         random1 = (func_150ADA20() & 1) ? 0x80 : 0;
         random0 = (func_150ADA20() & 1) ? 0x40 : 0;

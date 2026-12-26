@@ -7,54 +7,37 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-typedef struct {
-    f32 x, y, z;
-    s16 life, flags;
-    s32 active;
-    u8 pad14, count, pad16[6];
-} GameEEB70Position;
-
-typedef struct {
-    f32 first, x, y, z, second;
-    u8 pad14[4], color[4], pad1C[4];
-} GameEEB70Motion;
-
-typedef struct {
-    s32 zero, one, flags, kind, first, second, third;
-    u8 mode, count, pad1E[2];
-} GameEEB70Descriptor;
-
 f32 func_150ADA68(void);
 
 s32 func_150C16C0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
     s32 count;
-    GameEEB70Position position;
-    GameEEB70Motion motion;
-    GameEEB70Descriptor descriptor;
+    TrailEffectParams position;
+    TrailMotionParams motion;
+    TrailRenderParams descriptor;
     f32 speed, angleSin, angleCos, directionSin, directionCos;
     s16 angle;
 
-    descriptor.one = 1;
-    descriptor.flags = 0x160600;
-    descriptor.kind = 3;
-    descriptor.first = 0x10;
+    descriptor.geometrySet = 1;
+    descriptor.geometryClear = 0x160600;
+    descriptor.renderMode = 3;
+    descriptor.combineMode = 0x10;
     count = 1;
-    descriptor.zero = 0;
-    descriptor.second = 0x80;
-    descriptor.third = 0x20;
-    descriptor.mode = 0;
-    descriptor.count = 9;
-    position.active = 1;
+    descriptor.renderFlags = 0;
+    descriptor.renderFlags2 = 0x80;
+    descriptor.renderFlags3 = 0x20;
+    descriptor.primMode = 0;
+    descriptor.envMode = 9;
+    position.callbackSet = 1;
     position.flags = 1;
-    motion.color[1] = 10;
-    motion.color[2] = 0xFF;
-    motion.color[0] = 40;
-    motion.color[3] = 0xFF;
-    position.x = arg2;
-    position.y = arg3;
-    position.z = arg4;
+    motion.texture = 10;
+    motion.intensity = 0xFF;
+    motion.flags = 40;
+    motion.alpha = 0xFF;
+    position.position.x = arg2;
+    position.position.y = arg3;
+    position.position.z = arg4;
     do {
         angle = (func_150ADA20() % 13U) - 63;
         angleSin = effect_cos_byte(angle);
@@ -62,13 +45,13 @@ s32 func_150C16C0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
         directionSin = effect_cos_byte(arg8);
         directionCos = effect_cos_byte(arg8 - 64);
         speed = func_150ADA68() * 17.4f + 25.5f;
-        position.count = func_150ADA20() % 9U + 5;
-        position.life = (func_150ADA20() & 0x3F) + 90;
-        motion.first = func_150ADA68() * 20.2f + 24.7f;
-        motion.second = func_150ADA68() * 0.2f + 0.4f;
-        motion.x = speed * angleSin * directionCos;
-        motion.y = -speed * angleCos;
-        motion.z = speed * angleSin * directionSin;
+        position.capacity = func_150ADA20() % 9U + 5;
+        position.timer = (func_150ADA20() & 0x3F) + 90;
+        motion.width = func_150ADA68() * 20.2f + 24.7f;
+        motion.gravity = func_150ADA68() * 0.2f + 0.4f;
+        motion.velocity.x = speed * angleSin * directionCos;
+        motion.velocity.y = -speed * angleCos;
+        motion.velocity.z = speed * angleSin * directionSin;
         func_15147DA0(&position, &motion, 0, 1, 5, 0, 0, 0, 0, 0, 0,
                       &descriptor, 0, arg14, 0);
         count--;

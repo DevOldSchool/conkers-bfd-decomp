@@ -47,18 +47,6 @@ void func_150BDE90(s32 arg0, u8 arg1, s32 group) {
     }
 }
 typedef struct {
-    f32 field0, field4, field8, fieldC;
-    u8 field10, pad11;
-    s16 field12;
-    u16 field14, field16, field18;
-    u8 field1A, field1B, field1C, field1D, field1E;
-    u8 field1F, field20, field21, field22, field23;
-    s32 field24, field28, field2C, field30, field34, field38, field3C;
-    u8 field40, field41, pad42[2], sightRange, pad45[3];
-    f32 field48, field4C, field50, field54;
-} BeeCavernSpawn;
-
-typedef struct {
     void *owner;
     u8 pad4[8];
     u8 fieldC, fieldD, padE[2];
@@ -70,45 +58,45 @@ f32 func_150ADA68(void);
 
 void func_150BDF0C(TimedEffect *arg0) {
     BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 1);
-    BeeCavernSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *effect;
     BeeCavernPayload payload;
 
     ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= gFrameTicks;
     if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
-        spawn.field0 = func_150ADA68() * DROP_X_RANGE + DROP_X_BASE;
-        spawn.field4 = DROP_START_Y;
-        spawn.field8 = func_150ADA68() * DROP_HALF_WIDTH_RANGE + DROP_HALF_WIDTH_BASE;
-        spawn.fieldC = func_150ADA68() * DROP_HALF_HEIGHT_RANGE + DROP_HALF_HEIGHT_BASE;
-        spawn.field10 = 0xAB;
-        spawn.field12 = 1000;
-        spawn.field14 = 0x31;
-        spawn.field16 = 1;
-        spawn.field18 = 0xFF;
-        spawn.field1A = 7;
-        spawn.field1B = 0xFF;
-        spawn.field1C = 0xFF;
-        spawn.field1D = 0xFF;
-        spawn.field1E = (u32)func_150ADA20() % DROP_ALPHA_COUNT + DROP_ALPHA_BASE;
-        spawn.field1F = 0xFF;
-        spawn.field20 = 0xFF;
-        spawn.field21 = 0xFF;
-        spawn.field22 = 0xFF;
-        spawn.field23 = 0xFF;
-        spawn.field24 = 0;
-        spawn.field28 = 0x200004;
-        spawn.field2C = 0x1F0601;
-        spawn.field30 = 3;
-        spawn.field34 = 0x22;
-        spawn.field38 = 0x80;
-        spawn.field3C = 0x20;
-        spawn.field40 = 0;
-        spawn.field41 = 7;
-        spawn.sightRange = ((Actor *)state->owner)->sightRange;
-        spawn.field48 = 1.0f;
-        spawn.field4C = 1.0f;
-        spawn.field50 = 0.0f;
-        spawn.field54 = 0.0f;
+        spawn.x = func_150ADA68() * DROP_X_RANGE + DROP_X_BASE;
+        spawn.y = DROP_START_Y;
+        spawn.halfWidth = func_150ADA68() * DROP_HALF_WIDTH_RANGE + DROP_HALF_WIDTH_BASE;
+        spawn.halfHeight = func_150ADA68() * DROP_HALF_HEIGHT_RANGE + DROP_HALF_HEIGHT_BASE;
+        spawn.texture = 0xAB;
+        spawn.timer = 1000;
+        spawn.flags = 0x31;
+        spawn.fadeTime = 1;
+        spawn.fadeRate = 0xFF;
+        spawn.eventCallback = 7;
+        spawn.env[0] = 0xFF;
+        spawn.env[1] = 0xFF;
+        spawn.env[2] = 0xFF;
+        spawn.env[3] = (u32)func_150ADA20() % DROP_ALPHA_COUNT + DROP_ALPHA_BASE;
+        spawn.prim[0] = 0xFF;
+        spawn.prim[1] = 0xFF;
+        spawn.prim[2] = 0xFF;
+        spawn.prim[3] = 0xFF;
+        spawn.unk_23 = 0xFF;
+        spawn.renderFlags = 0;
+        spawn.geometrySet = 0x200004;
+        spawn.geometryClear = 0x1F0601;
+        spawn.renderMode = 3;
+        spawn.combineMode = 0x22;
+        spawn.renderFlags2 = 0x80;
+        spawn.renderFlags3 = 0x20;
+        spawn.primMode = 0;
+        spawn.envMode = 7;
+        spawn.view = ((Actor *)state->owner)->sightRange;
+        spawn.scaleS = 1.0f;
+        spawn.scaleT = 1.0f;
+        spawn.offsetS = 0.0f;
+        spawn.offsetT = 0.0f;
         payload.owner = (void *)state->owner;
         payload.fieldD = 0;
         payload.fieldC = 0;
@@ -236,48 +224,19 @@ typedef struct BeeCavernHit {
     u8 field1C, field1D, pad1E[2];
     void *field20;
 } BeeCavernHit;
-typedef struct BeeCavernPrimary {
-    s32 countBase, countRange;
-    Vec3i position;
-    s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, gravityBase, gravityRange;
-    s16 timer, timerRange;
-    f32 sizeBase, sizeRange, spinRange, chance;
-    s8 kind;
-    u8 pad41[3];
-} BeeCavernPrimary;
-typedef struct BeeCavernSecondary {
-    s32 countBase, countRange;
-    Vec3i position;
-    s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, gravityBase, gravityRange;
-    s16 timer, timerRange;
-    f32 sizeBase, sizeRange, spinRange;
-} BeeCavernSecondary;
-typedef struct BeeCavernParticles {
-    Vec3i position;
-    f32 magnitudeBase, magnitudeRange, scaleBase, scaleRange, directionBase, directionRange;
-    s16 countBase, countRange, variantBase, variantRange;
-    s16 lifeBase, lifeRange, modeBase, modeRange;
-    s8 kind;
-    u8 pad35[3];
-    f32 chance;
-    s16 field3C, field3E;
-    s32 field40;
-} BeeCavernParticles;
 void func_1504715C(void *, void *);
-void func_1515080C(void *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
-void func_15153F18(s16 *, void *, void *, u8, s32);
+void func_1515080C(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
+void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
+void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 
 void func_150BE494(void *arg0, u8 arg1, s32 group) {
-    Vec3i position;
+    Vec3f position;
     f32 upper;
     f32 lower;
     f32 radius;
     BeeCavernHit hit;
-    BeeCavernPrimary primary;
-    BeeCavernSecondary secondary;
+    Game15080CConfig primary;
+    Game152190Config secondary;
 
     if (arg0 != NULL) {
         radius = (((BeeCavernBounds *)arg0)->lower + ((BeeCavernBounds *)arg0)->upper) * 0.5f;
@@ -294,13 +253,13 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         primary.speedRange = 9.0f;
         primary.gravityBase = -1.3260001f;
         primary.gravityRange = 0.441f;
-        primary.timer = 0x4B;
-        primary.timerRange = 0x28;
+        primary.lifeBase = 0x4B;
+        primary.lifeRange = 0x28;
         primary.sizeBase = radius;
         primary.sizeRange = 0.0f;
         primary.spinRange = 14.098001f;
         primary.chance = 1.0f;
-        primary.kind = 0xB;
+        primary.unk_40 = 0xB;
         func_1515080C(&primary, D_800A0010, D_800A0038, 10, NULL, 0, 0, 1, -1, &hit, 55.0f, 0, 0, arg1, group);
         secondary.countBase = 0x11;
         secondary.countRange = 9;
@@ -311,8 +270,8 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         secondary.yawRange = 0xFF;
         secondary.pitchBase = -0x3F;
         secondary.pitchRange = 0x4B;
-        secondary.timer = 0x28;
-        secondary.timerRange = 0x14;
+        secondary.lifeBase = 0x28;
+        secondary.lifeRange = 0x14;
         secondary.gravityBase = -0.8f;
         secondary.gravityRange = 0.303f;
         secondary.sizeBase = 0.15100001f;
@@ -320,26 +279,26 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
         secondary.spinRange = 29.787f;
         func_15152190(&secondary, D_800A0060, D_800A0064, 1, 10.0f, 0, arg1, group);
         {
-            BeeCavernParticles particles;
-            s16 angles[4];
+            Game153CCCConfig particles;
+            Game17CAF0AngleRanges angles;
 
             particles.position = position;
             particles.magnitudeBase = 6.9f;
             particles.countBase = 4;
             particles.countRange = 3;
-            angles[0] = 0;
-            angles[1] = 0xFF;
-            angles[2] = -0x2B;
-            angles[3] = 0x1A;
+            angles.yawBase = 0;
+            angles.yawRange = 0xFF;
+            angles.pitchBase = -0x2B;
+            angles.pitchRange = 0x1A;
             particles.variantBase = 3;
             particles.variantRange = 3;
             particles.lifeBase = 0x1E;
             particles.lifeRange = 0x14;
             particles.modeBase = 0x9B;
             particles.modeRange = 0x64;
-            particles.field3C = 0x10;
-            particles.field3E = 0xF;
-            particles.field40 = 0;
+            particles.unk_3C = 0x10;
+            particles.unk_3E = 0xF;
+            particles.unk_40 = 0;
             particles.kind = 0;
             particles.magnitudeRange = 14.900001f;
             particles.scaleBase = 1.281f;
@@ -347,11 +306,11 @@ void func_150BE494(void *arg0, u8 arg1, s32 group) {
             particles.directionBase = 15.7f;
             particles.directionRange = 18.9f;
             particles.chance = 0.5f;
-            func_15153F18(angles, &particles, &hit, arg1, group);
+            func_15153F18(&angles, &particles, &hit, arg1, group);
             particles.kind = 2;
-            func_15153F18(angles, &particles, &hit, arg1, group);
+            func_15153F18(&angles, &particles, &hit, arg1, group);
             particles.kind = 0xA;
-            func_15153F18(angles, &particles, &hit, arg1, group);
+            func_15153F18(&angles, &particles, &hit, arg1, group);
         }
     }
 }

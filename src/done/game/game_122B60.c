@@ -159,34 +159,6 @@ void func_150F5C08(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
         memcpy(temp_v0 + 0x28, (void **)&packet, 0xC);
     }
 }
-typedef struct Game122B60SparkPacket {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 lifetime;
-    s32 frame;
-    s32 frameSpeed;
-    u8 colors[10];
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field_22;
-    f32 scale;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    s8 bytes[6];
-    u8 viewMask;
-    u8 pad67;
-    s16 minSize;
-    u8 pad6A[2];
-    f32 maxSize;
-} Game122B60SparkPacket;
-
 f32 func_150ADA68(void);
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
@@ -198,7 +170,7 @@ typedef struct Game122B60Payload {
 void func_150F5C98(TimedEffect *arg0) {
     Game122B60Payload *state;
     Actor *actor;
-    Game122B60SparkPacket packet;
+    SpriteEffectParams packet;
     f32 tail;
     Vec3f start;
     Vec3f end;
@@ -223,49 +195,49 @@ void func_150F5C98(TimedEffect *arg0) {
     if (actor->jointMatrices != NULL) {
         state->pending += (0.26000002f + func_150ADA68() * 0.19500001f) * gFrameTimeStep;
         if (state->pending > 1.0f) {
-            packet.colors[0] = 0xFF;
-            packet.colors[1] = 0xFF;
-            packet.colors[2] = 0xFF;
-            packet.colors[4] = 0xB4;
-            packet.colors[5] = 0xB4;
-            packet.colors[6] = 0xB4;
+            packet.red = 0xFF;
+            packet.green = 0xFF;
+            packet.blue = 0xFF;
+            packet.red2 = 0xB4;
+            packet.green2 = 0xB4;
+            packet.blue2 = 0xB4;
             sources[0] = (u8 *)&D_800A1B00;
             sources[1] = (u8 *)&D_800A1B0C;
             targets[0] = &start;
             targets[1] = &end;
             func_15145EA4((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);
-            packet.colors[9] = 0x6C;
+            packet.texture = 0x6C;
             packet.modes = 0x5103;
             packet.geometrySet = 0x200005;
             packet.geometryClear = 0x9F0600;
             packet.frame = 0;
             packet.frameSpeed = 0;
-            packet.colors[3] = 0xFF;
-            packet.colors[8] = 0xFF;
+            packet.colorAlpha = 0xFF;
+            packet.intensity = 0xFF;
             dx = end.x - start.x;
             dy = end.y - start.y;
             dz = end.z - start.z;
             packet.offset = gVectorZero;
             packet.flags = 0x84CE07;
-            packet.bytes[0] = 8;
-            packet.bytes[1] = 6;
-            packet.bytes[2] = 0x10;
-            packet.bytes[3] = -1;
-            packet.bytes[4] = -1;
-            packet.bytes[5] = 0;
+            packet.unk_60 = 8;
+            packet.unk_61 = 6;
+            packet.updateCallback = 0x10;
+            packet.expiredCallback = -1;
+            packet.drawCallback = -1;
+            packet.callbackSet = 0;
             packet.visibility = 0;
             packet.viewMask = 0xFF;
             packet.minSize = 1000;
             packet.maxSize = 1000.0f;
             tail = 0.973034f;
-            packet.scale = 1.022472f;
+            packet.unk_24 = 1.022472f;
             do {
                 n = (s16)(func_150ADA20() % 21U + 20);
-                packet.field_22 = n;
+                packet.unk_22 = n;
                 packet.fadeTime = n;
                 packet.fadeRate = 255 / n;
-                packet.lifetime = n;
-                packet.colors[7] = func_150ADA20() % 26U + 8;
+                packet.timer = n;
+                packet.alpha = func_150ADA20() % 26U + 8;
                 packet.halfWidth = packet.halfHeight = func_150ADA68() * 70.0f + 148.0f;
                 packet.gravity = func_150ADA68() * 0.21900001f + 0.086f;
                 scale = func_150ADA68() * 0.041f + 0.078f;

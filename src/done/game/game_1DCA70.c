@@ -49,28 +49,6 @@ s32 func_151AF5C0(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
 s32 func_151AF6C0(s32 arg0, s32 arg1) {
     return 0xC;
 }
-typedef struct Game1DCA70Spray {
-    u8 field0;
-    u8 pad1;
-    s16 kind;
-    s16 duration;
-    u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
-    u8 color[4];
-    f32 size0;
-    f32 size1;
-    f32 position[3];
-    f32 rotation[3];
-    f32 scale[3];
-    s32 flags;
-    u8 field44;
-    u8 field45;
-    u8 field46;
-    u8 field47;
-    u8 pad48[0x10];
-} Game1DCA70Spray;
-
 /* The local that func_151AF6D4 copies a BeamSprayTail from; its frame has 4 bytes more. */
 typedef struct Game1DCA70SprayTail {
     s16 duration;
@@ -91,7 +69,7 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     f32 green;
     f32 blue;
     Game1DCA70SprayTail tail;
-    Game1DCA70Spray packet;
+    BeamEffectParams packet;
     BeamSprayEffect *result;
     s16 colors[4][5];
     s16 count;
@@ -138,35 +116,35 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     colors[3][2] = b;
     colors[3][3] = 0xB4;
     colors[3][4] = 0;
-    packet.field0 = 0x50;
-    packet.kind = 0x2502;
-    packet.duration = (func_150ADA20() % 61U) + 0x58;
-    packet.field8 = 0;
-    packet.fieldC = 0;
-    packet.color[0] = 0xFF;
-    packet.color[1] = 0xFF;
-    packet.color[2] = 0xFF;
-    packet.color[3] = 0xFF;
-    packet.size0 = packet.size1 = ((func_150ADA68() * 21.0f) + 91.0f) * 0.001f;
+    packet.texture = 0x50;
+    packet.modes = 0x2502;
+    packet.timer = (func_150ADA20() % 61U) + 0x58;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
+    packet.red = 0xFF;
+    packet.green = 0xFF;
+    packet.blue = 0xFF;
+    packet.colorAlpha = 0xFF;
+    packet.width = packet.height = ((func_150ADA68() * 21.0f) + 91.0f) * 0.001f;
     packet.flags = 0x401C0001;
-    packet.scale[0] = 1.0f;
-    packet.scale[1] = 1.0f;
-    packet.scale[2] = 1.0f;
-    packet.position[0] = position[0];
-    packet.rotation[0] = 0.0f;
-    packet.rotation[1] = 0.0f;
-    packet.rotation[2] = 0.0f;
-    packet.position[1] = ground;
-    packet.position[2] = position[2];
-    packet.field44 = (func_150ADA20() % 41U) + 0x50;
-    packet.field45 = 0xFF;
-    tail.duration = packet.duration - (func_150ADA20() % 6U) - 8;
-    tail.scale = ((func_150ADA68() * 40.0f) + 51.0f) * packet.size0 * 0.001f;
-    packet.field46 = 0;
-    packet.field47 = 6;
+    packet.unk_34.x = 1.0f;
+    packet.unk_34.y = 1.0f;
+    packet.unk_34.z = 1.0f;
+    packet.position.x = position[0];
+    packet.unk_28.x = 0.0f;
+    packet.unk_28.y = 0.0f;
+    packet.unk_28.z = 0.0f;
+    packet.position.y = ground;
+    packet.position.z = position[2];
+    packet.alpha = (func_150ADA20() % 41U) + 0x50;
+    packet.intensity = 0xFF;
+    tail.duration = packet.timer - (func_150ADA20() % 6U) - 8;
+    tail.scale = ((func_150ADA68() * 40.0f) + 51.0f) * packet.width * 0.001f;
+    packet.unk_46 = 0;
+    packet.unk_47 = 6;
     {
         result = func_1513D668(
-            (s32)&packet, (s32)colors, 0, 0x16, 0, 0,
+            &packet, (s32)colors, 0, 0x16, 0, 0,
             (arg0->facingAngle >> 8) - ((arg1 == 1) ? -10 : 10), 500.0f, 500.0f, 0,
             (s32)buffer, 1, 8, 0xFF, 0);
         if (result != NULL) {
@@ -212,27 +190,8 @@ s32 func_151AFC08(BeamSprayEffect *arg0) {
     }
     return 1;
 }
-typedef struct Game1DCA70Particle {
-    s32 geometrySet, geometryClear;
-    s16 modes, duration;
-    s32 frame, frameSpeed;
-    u8 color0[4], color1[4];
-    u8 intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    f32 position[3];
-    u8 pad3C[0xC];
-    f32 velocity[3];
-    f32 gravity;
-    s32 flags;
-    u8 pad5C[4];
-    u8 field60, field61, updateCallback;
-    s8 expiredCallback;
-    u8 pad64[0xC];
-} Game1DCA70Particle;
-
 void *memcpy(void *, const void *, u32);
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
@@ -240,7 +199,7 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     SpriteEffect *temp_v0;
-    Game1DCA70Particle packet;
+    SpriteEffectParams packet;
     f32 size;
     f32 sp2C;
     f32 fraction;
@@ -250,24 +209,24 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.duration = (func_150ADA20() & 0xF) + 0x19;
+    packet.timer = (func_150ADA20() & 0xF) + 0x19;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.color1[0] = 0xB0;
-    packet.color1[1] = 0xA0;
-    packet.color1[2] = 0x2A;
-    packet.color0[0] = 0x40;
-    packet.color0[1] = 0xB;
-    packet.color0[2] = 0x6A;
-    packet.color0[3] = 0xFF;
-    packet.color1[3] = (func_150ADA20() % 156U) + 0x64;
+    packet.red2 = 0xB0;
+    packet.green2 = 0xA0;
+    packet.blue2 = 0x2A;
+    packet.red = 0x40;
+    packet.green = 0xB;
+    packet.blue = 0x6A;
+    packet.colorAlpha = 0xFF;
+    packet.alpha = (func_150ADA20() % 156U) + 0x64;
     packet.intensity = 0xFF;
-    packet.field60 = 3;
-    packet.field61 = 3;
+    packet.unk_60 = 3;
+    packet.unk_61 = 3;
     packet.halfHeight = (func_150ADA68() * 202.0f) + 101.0f;
-    packet.position[0] = arg2;
-    packet.position[1] = arg3;
-    packet.position[2] = arg4;
+    packet.position.x = arg2;
+    packet.position.y = arg3;
+    packet.position.z = arg4;
     size = packet.halfHeight;
     packet.halfWidth = size;
     sp24 = func_150ADA20();
@@ -285,10 +244,10 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.expiredCallback = -1;
     packet.fadeTime = 0xF;
     packet.fadeRate = 0x11;
-    packet.field22 = 0x19;
-    packet.field24 = 1.04f;
+    packet.unk_22 = 0x19;
+    packet.unk_24 = 1.04f;
     sp2C = 0.94900006f;
-    temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
+    temp_v0 = func_15130374(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &sp2C, 4U);
     }

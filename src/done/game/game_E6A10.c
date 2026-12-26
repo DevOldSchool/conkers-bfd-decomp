@@ -84,30 +84,6 @@ typedef struct GameE6A10Splash {
     u8 pad150[0x18];
     s32 mask;
 } GameE6A10Splash;
-typedef struct GameE6A10Descriptor {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 lifetime;
-    u8 pad06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f acceleration;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    u8 pad48[8];
-    s32 field50;
-    s16 fadeTime;
-    s16 fadeRate;
-} GameE6A10Descriptor;
 typedef struct GameE6A10Particle {
     u8 pad000[0x128];
     f32 field128[2];
@@ -132,7 +108,7 @@ void *memcpy(void *, const void *, u32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void *actor_find_by_id(u8);
 f32 func_150ADA68(void);
-void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
+void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE6A10Burst *, u8, s32);
 
 s32 func_150B963C(GameE6A10Splash *arg0) {
@@ -180,7 +156,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 if (func_15046C80(&probe.x, 0, arg0->origin.y - 2000.0f, &arg0->floorY) != 0) {
                     probe.y = arg0->floorY;
                     {
-                    GameE6A10Descriptor descriptor;
+                    BeamEffectParams descriptor;
                     GameE6A10Particle *object;
                     f32 rate;
 
@@ -189,29 +165,29 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     descriptor.texture = 4;
                     descriptor.callbackSet = 0;
                     descriptor.modes = 0x3B02;
-                    descriptor.lifetime = (func_150ADA20() % 31U) + 0x28;
+                    descriptor.timer = (func_150ADA20() % 31U) + 0x28;
                     descriptor.frame = 0;
                     descriptor.frameSpeed = 0;
-                    descriptor.color[0] = 0xFF;
-                    descriptor.color[1] = 0xFF;
-                    descriptor.color[2] = 0xFF;
-                    descriptor.color[3] = 0xFF;
+                    descriptor.red = 0xFF;
+                    descriptor.green = 0xFF;
+                    descriptor.blue = 0xFF;
+                    descriptor.colorAlpha = 0xFF;
                     descriptor.width = descriptor.height = (func_150ADA68() * 25.0f + 25.0f) * 0.001f;
                     descriptor.position = probe;
                     descriptor.flags = 0x0C5C0001;
                     descriptor.alpha = 0xFF;
                     descriptor.intensity = 0xFF;
-                    descriptor.field46 = 0;
-                    descriptor.field47 = 7;
-                    descriptor.velocity.x = 0.0f;
-                    descriptor.velocity.y = 0.0f;
-                    descriptor.velocity.z = 0.0f;
-                    descriptor.acceleration.x = 0.0f;
-                    descriptor.acceleration.y = 0.0f;
-                    descriptor.acceleration.z = 0.0f;
+                    descriptor.unk_46 = 0;
+                    descriptor.unk_47 = 7;
+                    descriptor.unk_28.x = 0.0f;
+                    descriptor.unk_28.y = 0.0f;
+                    descriptor.unk_28.z = 0.0f;
+                    descriptor.unk_34.x = 0.0f;
+                    descriptor.unk_34.y = 0.0f;
+                    descriptor.unk_34.z = 0.0f;
                     rate = (func_150ADA68() * 80.0f + 50.0f) * 0.00001f;
-                    descriptor.field50 = arg0->field128;
-                    object = func_1513D594((s32)&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
+                    descriptor.unk_50 = arg0->field128;
+                    object = func_1513D594(&descriptor, (s32)D_800A4AA0, 0x18, 0, 0,
                                            (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), func_150ADA20() & 0xFF,
                                            500.0f, 500.0f, 0, (s32)arg0->field114, arg0->maxLights,
                                            arg0->mask, 0, 8, arg0->field0C, arg0->group);
@@ -310,46 +286,27 @@ s32 func_150B9D14(void *arg0, GameE6A10TransformCommand *arg1) {
     return 1;
 }
 
-typedef struct GameE6A10SpawnPacket {
-    s32 kind;
-    s16 duration;
-    u8 count;
-    u8 pad_7;
-    s32 field_8;
-    s32 field_C;
-    u8 field_10;
-    u8 field_11;
-    u8 field_12;
-    u8 field_13;
-    u8 field_14;
-    u8 field_15;
-    s16 pad_16;
-    s32 flags;
-    u8 pad_1C[8];
-} GameE6A10SpawnPacket;
-
 void func_150B9D8C(Game1C0840Effect *arg0) {
     s32 unused0;
-    s32 unused1;
-    GameE6A10SpawnPacket packet;
+    QuadEffectParams packet;
     s32 random2;
 
     if (arg0->packet.frame == -1) {
         s32 random1;
         s32 random0;
 
-        packet.count = 4;
-        packet.field_8 = 0;
-        packet.field_C = 0;
-        packet.kind = 0x11;
-        packet.duration = 0x64;
-        packet.field_10 = 0xFF;
-        packet.field_11 = arg0->packet.unk_80;
-        packet.field_12 = 0;
-        packet.field_13 = 0;
-        packet.field_14 = 0;
-        packet.field_15 = 0xFF;
-        packet.flags = 0x30001;
+        packet.texture = 4;
+        packet.frame = 0;
+        packet.frameSpeed = 0;
+        packet.flags = 0x11;
+        packet.timer = 0x64;
+        packet.alpha = 0xFF;
+        packet.intensity = arg0->packet.unk_80;
+        packet.red = 0;
+        packet.green = 0;
+        packet.blue = 0;
+        packet.colorAlpha = 0xFF;
+        packet.unk_18 = 0x30001;
         random0 = func_150ADA20();
         random1 = func_150ADA20();
         random2 = func_150ADA20();

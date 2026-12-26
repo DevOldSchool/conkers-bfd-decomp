@@ -84,33 +84,6 @@ void func_150F2C8C(Actor *owner) {
         memcpy(temp_v0 + 1, &packet, 0x10);
     }
 }
-typedef struct Game11FF10Spawn {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 colors10[4];
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f field28;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    s32 visibility;
-    u8 viewMask;
-    s32 field50;
-    s16 fadeTime;
-    s16 fadeRate;
-} Game11FF10Spawn;
-
 typedef struct Game11FF10Packet {
     Actor *owner;
     u8 type;
@@ -143,7 +116,7 @@ typedef struct Game11FF10Owner {
     Game11FF10Emitter emitter;
 } Game11FF10Owner;
 
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15145EA4(f32 **, f32 **, s32, s32);
 s32 func_15146078(void *, void *, void *);
 f32 func_150ADA68(void);
@@ -151,7 +124,7 @@ f32 func_150ADA68(void);
 void func_150F2D14(Game11FF10Owner *arg0) {
     Game11FF10Emitter *emitter;
     Actor *target;
-    Game11FF10Spawn spawn;
+    BeamEffectParams spawn;
     Game11FF10Packet packet;
     BeamEffect *result;
 
@@ -208,26 +181,26 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     spawn.timer = 0x12C;
                     spawn.frame = 0;
                     spawn.frameSpeed = 0;
-                    spawn.colors10[0] = 0xD5;
-                    spawn.colors10[1] = 0xDB;
-                    spawn.colors10[2] = 0xFF;
-                    spawn.colors10[3] = 0xFF;
+                    spawn.red = 0xD5;
+                    spawn.green = 0xDB;
+                    spawn.blue = 0xFF;
+                    spawn.colorAlpha = 0xFF;
                     spawn.height = 0.0f;
                     spawn.width = 0.0f;
-                    spawn.field28 = gVectorZero;
-                    spawn.field34 = 1.0f;
-                    spawn.field38 = 1.0f;
-                    spawn.field3C = 1.0f;
+                    spawn.unk_28 = gVectorZero;
+                    spawn.unk_34.x = 1.0f;
+                    spawn.unk_34.y = 1.0f;
+                    spawn.unk_34.z = 1.0f;
                     spawn.flags = 0x4EC0000;
                     spawn.intensity = 0xFF;
-                    spawn.field46 = 0;
-                    spawn.field47 = 6;
+                    spawn.unk_46 = 0;
+                    spawn.unk_47 = 6;
                     spawn.visibility = 0;
                     spawn.viewMask = 0xFF;
-                    spawn.field50 = 0;
+                    spawn.unk_50 = 0;
                     spawn.fadeTime = 1;
                     spawn.fadeRate = 0xFF;
-                    result = func_1513D2F0((s32)&spawn, (s32)&D_800A4AA0, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
+                    result = func_1513D2F0(&spawn, (s32)&D_800A4AA0, 0x26, 0, 0, 0x25, 0, 0, 0, 0x34,
                         arg0->fieldC, arg0->group);
                     if (result != NULL) {
                         memcpy(result + 1, &packet, 0x34);

@@ -209,34 +209,15 @@ void func_15147040(Actor *arg0, s32 arg1, s32 arg2) {
     func_1514C678(coordinates[0], coordinates[1], *(s32 *)&coordinates[2], func_150ADA68() * 11.0f,
                   0, 0xFF, sp42, 0x16, 0, 0.0f, 0, 0xFF);
 }
-typedef struct Game173D40Particle {
-    s32 geometrySet, geometryClear;
-    s16 modes, duration;
-    s32 frame, frameSpeed;
-    u8 color0[4], color1[4];
-    u8 intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    f32 position[3];
-    u8 pad3C[0xC];
-    f32 velocity[3];
-    f32 gravity;
-    s32 flags;
-    u8 pad5C[4];
-    u8 field60, field61, updateCallback;
-    s8 expiredCallback;
-    u8 pad64[0xC];
-} Game173D40Particle;
-
 void *memcpy(void *, const void *, u32);
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
 s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
-    Game173D40Particle packet;
+    SpriteEffectParams packet;
     SpriteEffect *temp_v0;
     f32 sp2C;
     f32 fraction;
@@ -246,24 +227,24 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.duration = (func_150ADA20() & 0xFU) + 0x14;
+    packet.timer = (func_150ADA20() & 0xFU) + 0x14;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.color1[0] = 0xB0;
-    packet.color1[1] = 0xA0;
-    packet.color1[2] = 0x2A;
-    packet.color0[0] = 0x40;
-    packet.color0[1] = 0xB;
-    packet.color0[2] = 0x6A;
-    packet.color0[3] = 0xFF;
-    packet.color1[3] = (func_150ADA20() % 101U) + 0x64;
+    packet.red2 = 0xB0;
+    packet.green2 = 0xA0;
+    packet.blue2 = 0x2A;
+    packet.red = 0x40;
+    packet.green = 0xB;
+    packet.blue = 0x6A;
+    packet.colorAlpha = 0xFF;
+    packet.alpha = (func_150ADA20() % 101U) + 0x64;
     packet.intensity = 0xFF;
-    packet.field60 = 3;
-    packet.field61 = 3;
+    packet.unk_60 = 3;
+    packet.unk_61 = 3;
     packet.halfHeight = (func_150ADA68() * 95.0f) + 101.0f;
-    packet.position[0] = arg2;
-    packet.position[1] = arg3;
-    packet.position[2] = arg4;
+    packet.position.x = arg2;
+    packet.position.y = arg3;
+    packet.position.z = arg4;
     packet.halfWidth = packet.halfHeight;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
@@ -280,10 +261,10 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.expiredCallback = -1;
     packet.fadeTime = 0x14;
     packet.fadeRate = 0xC;
-    packet.field22 = 0x1B;
-    packet.field24 = 1.02f;
+    packet.unk_22 = 0x1B;
+    packet.unk_24 = 1.02f;
     sp2C = 0.94000006f;
-    temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
+    temp_v0 = func_15130374(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &sp2C, 4U);
     }

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3E890.c
@@ -16,27 +17,15 @@ typedef struct {
     u8 colors[4];
     u8 mode;
 } Game3E890SceneParameters;
-typedef struct {
-    u8 kind, mode;
-    s16 texture, lifetime;
-    u8 pad06[2];
-    s32 field08, field0C;
-    u8 color[4];
-    f32 sizes[2];
-    f32 position[3], target[3], scales[3];
-    s32 flags;
-    u8 channels[4];
-    u8 pad48[0x10]; /* func_1513D524 copies the complete 0x58-byte packet. */
-} Game3E890SceneDescriptor;
 typedef struct { f32 values[7]; } Game3E890SceneExtra;
 
 void *memcpy(void *, const void *, u32);
-s32 func_151407D0(void *, u32, Game3E890SceneDescriptor *,
+s32 func_151407D0(void *, u32, BeamEffectParams *,
                   u8, u8, u8, u8, s8, u8, s32);
 
 void level_w5_throne_room_init(void) {
     Game3E890SceneParameters parameters;
-    Game3E890SceneDescriptor descriptor;
+    BeamEffectParams descriptor;
     Game3E890SceneExtra extra;
     s32 result;
 
@@ -46,33 +35,33 @@ void level_w5_throne_room_init(void) {
     extra.values[4] = 0.0f;
     extra.values[5] = 7.0f;
     extra.values[6] = 0.7023f;
-    descriptor.position[2] = 2337.0f;
-    descriptor.target[2] = 2220.0f;
+    descriptor.position.z = 2337.0f;
+    descriptor.unk_28.z = 2220.0f;
     parameters.values[4] = 0.41f;
-    descriptor.kind = 3;
-    descriptor.texture = 0x3403;
-    descriptor.lifetime = 0x12C;
-    descriptor.color[0] = 0xE6;
+    descriptor.texture = 3;
+    descriptor.modes = 0x3403;
+    descriptor.timer = 0x12C;
+    descriptor.red = 0xE6;
     extra.values[3] = 1.0f;
-    descriptor.field08 = 0;
-    descriptor.field0C = 0;
-    descriptor.color[1] = 0x64;
-    descriptor.color[2] = 0;
-    descriptor.color[3] = 0xFF;
-    descriptor.sizes[0] = 100.0f;
-    descriptor.sizes[1] = 100.0f;
-    descriptor.position[0] = 520.0f;
-    descriptor.position[1] = 72.0f;
-    descriptor.target[0] = 520.0f;
-    descriptor.target[1] = 72.0f;
-    descriptor.scales[0] = 1.0f;
-    descriptor.scales[1] = 1.0f;
-    descriptor.scales[2] = 1.0f;
+    descriptor.frame = 0;
+    descriptor.frameSpeed = 0;
+    descriptor.green = 0x64;
+    descriptor.blue = 0;
+    descriptor.colorAlpha = 0xFF;
+    descriptor.width = 100.0f;
+    descriptor.height = 100.0f;
+    descriptor.position.x = 520.0f;
+    descriptor.position.y = 72.0f;
+    descriptor.unk_28.x = 520.0f;
+    descriptor.unk_28.y = 72.0f;
+    descriptor.unk_34.x = 1.0f;
+    descriptor.unk_34.y = 1.0f;
+    descriptor.unk_34.z = 1.0f;
     descriptor.flags = 0xD2012;
-    descriptor.channels[1] = 0xFF;
-    descriptor.channels[0] = 0xFF;
-    descriptor.channels[2] = 0;
-    descriptor.channels[3] = 6;
+    descriptor.intensity = 0xFF;
+    descriptor.alpha = 0xFF;
+    descriptor.unk_46 = 0;
+    descriptor.unk_47 = 6;
     parameters.values[1] = 175.5f;
     parameters.values[0] = 175.5f;
     parameters.values[3] = 115.4f;
@@ -91,32 +80,32 @@ void level_w5_throne_room_init(void) {
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
-    descriptor.position[0] = -520.0f;
-    descriptor.target[0] = -520.0f;
-    descriptor.position[1] = 72.0f;
-    descriptor.target[1] = 72.0f;
-    descriptor.position[2] = 2337.0f;
-    descriptor.target[2] = 2220.0f;
+    descriptor.position.x = -520.0f;
+    descriptor.unk_28.x = -520.0f;
+    descriptor.position.y = 72.0f;
+    descriptor.unk_28.y = 72.0f;
+    descriptor.position.z = 2337.0f;
+    descriptor.unk_28.z = 2220.0f;
     result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
-    descriptor.position[1] = 70.0f;
-    descriptor.target[1] = 70.0f;
-    descriptor.position[2] = 926.0f;
-    descriptor.target[2] = 926.0f;
-    descriptor.position[0] = -710.0f;
-    descriptor.target[0] = -584.0f;
+    descriptor.position.y = 70.0f;
+    descriptor.unk_28.y = 70.0f;
+    descriptor.position.z = 926.0f;
+    descriptor.unk_28.z = 926.0f;
+    descriptor.position.x = -710.0f;
+    descriptor.unk_28.x = -584.0f;
     result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
     }
-    descriptor.position[0] = 506.0f;
-    descriptor.target[0] = 506.0f;
-    descriptor.position[1] = 47.0f;
-    descriptor.target[1] = 47.0f;
-    descriptor.position[2] = -339.0f;
-    descriptor.target[2] = -208.0f;
+    descriptor.position.x = 506.0f;
+    descriptor.unk_28.x = 506.0f;
+    descriptor.position.y = 47.0f;
+    descriptor.unk_28.y = 47.0f;
+    descriptor.position.z = -339.0f;
+    descriptor.unk_28.z = -208.0f;
     result = func_151407D0(&parameters, 0x7C, &descriptor, 0, 0x20, 0, 0, -1, 0xFF, 1);
     if (result != 0) {
         memcpy((void *)(result + 0x170), &extra, 0x1CU);
@@ -133,27 +122,13 @@ typedef struct Game3E890Motion {
     s8 active;
 } Game3E890Motion;
 
-typedef struct Game3E890Effect {
-    u8 texture, callbackSet;
-    s16 modes, lifetime;
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    f32 width, height;
-    Vec3f position, second;
-    f32 scaleX, scaleY, scaleZ;
-    s32 flags;
-    u8 alpha, intensity, field46, field47;
-    s32 visibility;
-    u8 unk_4C[0xC]; /* func_1513D2F0 copies the 0x58-byte descriptor */
-} Game3E890Effect;
-
 typedef struct Game3E890Object {
     u8 unk_00[0x28];
     Game3E890Controller controller;
 } Game3E890Object;
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_1501175C(Actor *owner, u8 arg1, s32 group) {
     Game3E890Object *created;
@@ -170,7 +145,7 @@ void func_1501175C(Actor *owner, u8 arg1, s32 group) {
         memcpy(state, &controller, 0x10);
         {
             Game3E890Motion motion;
-            Game3E890Effect effect;
+            BeamEffectParams effect;
             struct {
                 LightSettings settings;
                 s32 position[3];
@@ -199,7 +174,7 @@ void func_1501175C(Actor *owner, u8 arg1, s32 group) {
             effect.texture = 0x5F;
             effect.callbackSet = 9;
             effect.modes = 0x2203;
-            effect.lifetime = 0x12C;
+            effect.timer = 0x12C;
             effect.frame = 0;
             effect.frameSpeed = 0;
             effect.red = 0xFF;
@@ -213,15 +188,15 @@ void func_1501175C(Actor *owner, u8 arg1, s32 group) {
             motion.field30 = 95.0f;
             motion.field34 = 207.5f;
             effect.position = gVectorZero;
-            effect.second = gVectorZero;
-            effect.scaleX = 1.0f;
-            effect.scaleY = 1.0f;
-            effect.scaleZ = 1.0f;
+            effect.unk_28 = gVectorZero;
+            effect.unk_34.x = 1.0f;
+            effect.unk_34.y = 1.0f;
+            effect.unk_34.z = 1.0f;
             effect.flags = 0x40EC0000;
             effect.alpha = 0;
             effect.intensity = 0xFF;
-            effect.field46 = 0;
-            effect.field47 = 7;
+            effect.unk_46 = 0;
+            effect.unk_47 = 7;
             effect.visibility = 0;
             mode = (func_150ADA20() & 1) ? 2 : 0;
             state->effect = func_1513D2F0(&effect, &D_800A4AA0, 0, 0x25, 0,

@@ -107,43 +107,14 @@ void effect_impact_fire_imp(void *arg0, Game1C1150Event *owner, s32 arg2) {
             break;
     }
 }
-typedef struct Game194408Packet {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
-    f32 position[3];
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    s16 field2C;
-    s16 field2E;
-    s16 field30;
-    s16 field32;
-    s16 field34;
-    s16 field36;
-    s16 field38;
-    s16 field3A;
-    u8 field3C;
-    u8 pad3D[3];
-    f32 field40;
-    s16 field44;
-    s16 field46;
-    s32 field48;
-} Game194408Packet;
-
 void func_1504715C(void *, void *);
-void func_15153F18(s16 *, void *, s32, u8, s32);
+void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 void *func_151AE7B0(void *, f32, s16, u8, s32);
 
 void func_15194408(s32 arg0, Actor *arg1) {
-    struct {
-        u8 scratch[0x24];
-        Game194408Packet packet;
-    } locals;
+    Game153CCCConfig config;
+    Game17CAF0AngleRanges angles;
+    u8 scratch[0x24];
 
     switch (arg1->id) {
     case 0:
@@ -161,35 +132,35 @@ void func_15194408(s32 arg0, Actor *arg1) {
 
 spawn:
     func_151AE7B0(arg1, 0.6f, 0x5A, 0xFF, 1);
-    func_1504715C(locals.scratch, arg1);
-    locals.packet.position[0] = arg1->x_position;
-    locals.packet.position[1] = arg1->y_position + 50.0f;
-    locals.packet.position[2] = arg1->z_position;
-    locals.packet.field14 = 6.0f;
-    locals.packet.field2C = 0xC;
-    locals.packet.field2E = 5;
-    locals.packet.field02 = 0xFF;
-    locals.packet.field04 = -0x3F;
-    locals.packet.field00 = 0;
-    locals.packet.field06 = 0x23;
-    locals.packet.field30 = 3;
-    locals.packet.field32 = 2;
-    locals.packet.field34 = 0x1E;
-    locals.packet.field36 = 0x1E;
-    locals.packet.field38 = 0x64;
-    locals.packet.field3A = 0x64;
-    locals.packet.field44 = 0x10;
-    locals.packet.field46 = 0xF;
-    locals.packet.field48 = 0;
-    locals.packet.field3C = 0;
-    locals.packet.field18 = 3.0f;
-    locals.packet.field1C = 0.21f;
-    locals.packet.field20 = 0.406f;
-    locals.packet.field24 = 13.0f;
-    locals.packet.field28 = 8.0f;
-    locals.packet.field40 = 0.3f;
-    func_15153F18(&locals.packet.field00, &locals.packet.position,
-                   (s32)locals.scratch, 0xFF, 1);
+    func_1504715C(scratch, arg1);
+    config.position.x = arg1->x_position;
+    config.position.y = arg1->y_position + 50.0f;
+    config.position.z = arg1->z_position;
+    config.magnitudeBase = 6.0f;
+    config.countBase = 0xC;
+    config.countRange = 5;
+    angles.yawRange = 0xFF;
+    angles.pitchBase = -0x3F;
+    angles.yawBase = 0;
+    angles.pitchRange = 0x23;
+    config.variantBase = 3;
+    config.variantRange = 2;
+    config.lifeBase = 0x1E;
+    config.lifeRange = 0x1E;
+    config.modeBase = 0x64;
+    config.modeRange = 0x64;
+    config.unk_3C = 0x10;
+    config.unk_3E = 0xF;
+    config.unk_40 = 0;
+    config.kind = 0;
+    config.magnitudeRange = 3.0f;
+    config.scaleBase = 0.21f;
+    config.scaleRange = 0.406f;
+    config.directionBase = 13.0f;
+    config.directionRange = 8.0f;
+    config.chance = 0.3f;
+    func_15153F18(&angles, &config,
+                   (s32)scratch, 0xFF, 1);
 }
 extern void func_150C7020(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
 
@@ -203,7 +174,8 @@ s32 actor_get_fragment_effect_profile_index(void *);
 void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
     Vec3f position;
     s16 angle;
-    Game194408Packet packet;
+    Game153CCCConfig config;
+    Game17CAF0AngleRanges angles;
 
     angle = (((Actor *)arg0)->facingAngle >> 8) - 0x40;
     position.x = ((Actor *)arg1)->x_position;
@@ -219,35 +191,35 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
         if (slot != 0x63) {
             kind = D_800A3FD8[slot].variant;
             if (kind != 2) {
-                *(Vec3f *)packet.position = position;
-                packet.field14 = 6.7f;
-                packet.field2C = 0xF;
-                packet.field2E = 0xC;
-                packet.field18 = 2.33f;
-                packet.field1C = 0.68f;
-                packet.field20 = 0.0f;
-                packet.field24 = 4.4f;
-                packet.field00 = angle - 0x40;
-                packet.field02 = 0x80;
-                packet.field04 = -0xA0;
-                packet.field06 = 0x20;
-                packet.field30 = 3;
-                packet.field32 = 1;
-                packet.field34 = 0x1F;
-                packet.field36 = 0x13;
-                packet.field38 = 0x9B;
-                packet.field3A = 0x64;
-                packet.field44 = 0x10;
-                packet.field46 = 0xF;
-                packet.field48 = 0;
-                packet.field28 = 5.3f;
-                packet.field40 = 0.5f;
+                config.position = position;
+                config.magnitudeBase = 6.7f;
+                config.countBase = 0xF;
+                config.countRange = 0xC;
+                config.magnitudeRange = 2.33f;
+                config.scaleBase = 0.68f;
+                config.scaleRange = 0.0f;
+                config.directionBase = 4.4f;
+                angles.yawBase = angle - 0x40;
+                angles.yawRange = 0x80;
+                angles.pitchBase = -0xA0;
+                angles.pitchRange = 0x20;
+                config.variantBase = 3;
+                config.variantRange = 1;
+                config.lifeBase = 0x1F;
+                config.lifeRange = 0x13;
+                config.modeBase = 0x9B;
+                config.modeRange = 0x64;
+                config.unk_3C = 0x10;
+                config.unk_3E = 0xF;
+                config.unk_40 = 0;
+                config.directionRange = 5.3f;
+                config.chance = 0.5f;
                 if (kind == 1) {
-                    packet.field3C = 1;
+                    config.kind = 1;
                 } else {
-                    packet.field3C = 0;
+                    config.kind = 0;
                 }
-                func_15153F18(&packet.field00, packet.position, (s32)scratch, 0xFF, 1);
+                func_15153F18(&angles, &config, (s32)scratch, 0xFF, 1);
                 func_151B4CD0(arg1, 0xFF, 1);
             }
         }
@@ -270,17 +242,7 @@ void func_15194794(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
             break;
     }
 }
-typedef struct {
-    u8 field_0;
-    u8 pad1;
-    s16 value;
-    u8 field_4;
-    u8 field_5;
-    s8 field_6;
-    u8 pad7;
-} Game1C1150EventPacket;
-
-void *func_151D8868(Game1C1150EventPacket *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     Vec3f position;
@@ -300,41 +262,42 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     position.y = ((Actor *)arg1)->y_position + 95.0f;
     position.z = ((Actor *)arg1)->z_position;
     {
-        Game194408Packet packet;
+        Game153CCCConfig config;
+        Game17CAF0AngleRanges angles;
         u8 scratch[0x24];
-        Game1C1150EventPacket event;
+        Game205C90EffectParams event;
 
         func_1504715C(scratch, arg1);
-        *(Vec3f *)packet.position = position;
-        packet.field2C = 0xF;
-        packet.field2E = 0xA;
-        packet.field02 = 0xFF;
-        packet.field04 = -0x3F;
-        packet.field00 = 0;
-        packet.field06 = 0x39;
-        packet.field30 = 3;
-        packet.field32 = 2;
-        packet.field34 = 0x46;
-        packet.field36 = 0x16;
-        packet.field38 = 0x9B;
-        packet.field3A = 0x64;
-        packet.field44 = 0x10;
-        packet.field46 = 0xF;
-        packet.field48 = 0;
-        packet.field3C = 0;
-        packet.field18 = 5.0f;
-        packet.field24 = 5.0f;
-        packet.field14 = 10.0f;
-        packet.field1C = 0.675f;
-        packet.field20 = 0.231f;
-        packet.field28 = 25.1f;
-        packet.field40 = 0.5f;
-        func_15153F18(&packet.field00, packet.position, (s32)scratch, 0xFF, 1);
-        event.field_0 = 1;
-        event.value = func_150ADA20() % 11U + 0x14;
-        event.field_4 = 8;
-        event.field_6 = -1;
-        event.field_5 = 1;
+        config.position = position;
+        config.countBase = 0xF;
+        config.countRange = 0xA;
+        angles.yawRange = 0xFF;
+        angles.pitchBase = -0x3F;
+        angles.yawBase = 0;
+        angles.pitchRange = 0x39;
+        config.variantBase = 3;
+        config.variantRange = 2;
+        config.lifeBase = 0x46;
+        config.lifeRange = 0x16;
+        config.modeBase = 0x9B;
+        config.modeRange = 0x64;
+        config.unk_3C = 0x10;
+        config.unk_3E = 0xF;
+        config.unk_40 = 0;
+        config.kind = 0;
+        config.magnitudeRange = 5.0f;
+        config.directionBase = 5.0f;
+        config.magnitudeBase = 10.0f;
+        config.scaleBase = 0.675f;
+        config.scaleRange = 0.231f;
+        config.directionRange = 25.1f;
+        config.chance = 0.5f;
+        func_15153F18(&angles, &config, (s32)scratch, 0xFF, 1);
+        event.flags = 1;
+        event.timer = func_150ADA20() % 11U + 0x14;
+        event.strength = 8;
+        event.updateCallback = -1;
+        event.viewMask = 1;
         func_151D8868(&event, 0, 0xFF, 0);
     }
 }
@@ -768,16 +731,15 @@ void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
     }
 }
 
-
-void *func_151D8868(Game1C1150EventPacket *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
-    Game1C1150EventPacket packet;
+    Game205C90EffectParams packet;
 
-    packet.field_0 = 1;
-    packet.value = (func_150ADA20() % 11U) + 0x14;
-    packet.field_4 = 8;
-    packet.field_6 = -1;
-    packet.field_5 = 1;
+    packet.flags = 1;
+    packet.timer = (func_150ADA20() % 11U) + 0x14;
+    packet.strength = 8;
+    packet.updateCallback = -1;
+    packet.viewMask = 1;
     func_151D8868(&packet, 0, 0xFF, 0);
 }

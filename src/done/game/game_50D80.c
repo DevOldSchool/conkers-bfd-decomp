@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_path.h"
 #include "globals.h"
+#include "game_effects.h"
 #include "game_view.h"
 
 /*
@@ -1291,7 +1292,7 @@ void func_151C5588(s32, s32, s16, u8, s32);
 void func_151C56A4(Vec3f *, u8, s32);
 void func_151CC290(s32);
 void func_151D5648(f32 *, u8, s32);
-void * func_151D8868(u8 *, s32, u8, s32);
+void * func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 void func_151DC8BC(void *, s16, u8, u8, u8, s32);
 void func_151F2BA8(void);
 void func_151F2BE8(void);
@@ -1313,7 +1314,7 @@ void func_15136404(void *, f32, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void func_15138C80(void *, u8, s32);
 s32 func_1514654C(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
-void func_15153F18(s16 *, f32 *, s32, u8, s32);
+void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 void func_15193660(void *, u8, s32);
 void func_1519EA78(f32 *, u16, f32, u8, s32);
 void func_151A6F00(Game50D80Smoke *, u8, u8, s32);
@@ -1337,16 +1338,6 @@ typedef struct Game50D80Packet6D4 {
     s8 unk14;
     u8 pad15[0x3];
 } Game50D80Packet6D4;
-
-typedef struct Game50D80Packet5D0 {
-    u8 unk00;
-    u8 pad01[0x1];
-    s16 unk02;
-    s8 unk04;
-    s8 unk05;
-    s8 unk06;
-    u8 pad07[0x1];
-} Game50D80Packet5D0;
 
 typedef struct Game50D80Packet584 {
     void * unk00;
@@ -1380,36 +1371,6 @@ typedef struct Game50D80Packet644 {
     s8 unk0A;
     u8 pad0B[0x1];
 } Game50D80Packet644;
-
-typedef struct Game50D80Packet194 {
-    s16 unk00;
-    s16 unk02;
-    s16 unk04;
-    s16 unk06;
-    f32 unk08;
-    f32 unk0C;
-    f32 unk10;
-    f32 unk14;
-    f32 unk18;
-    f32 unk1C;
-    f32 unk20;
-    f32 unk24;
-    f32 unk28;
-    s16 unk2C;
-    s16 unk2E;
-    s16 unk30;
-    s16 unk32;
-    s16 unk34;
-    s16 unk36;
-    s16 unk38;
-    s16 unk3A;
-    s8 unk3C;
-    u8 pad3D[0x3];
-    f32 unk40;
-    s16 unk44;
-    s16 unk46;
-    s32 unk48;
-} Game50D80Packet194;
 
 s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s32 arg4, Actor *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
     if (arg0->type == 0xB) {
@@ -1855,14 +1816,14 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 }
                 case 26:
                 {
-                    Game50D80Packet5D0 packet;
+                    Game205C90EffectParams packet;
 
-                    packet.unk00 = 1;
-                    packet.unk02 = delta;
-                    packet.unk04 = 8;
-                    packet.unk05 = 1;
-                    packet.unk06 = -1;
-                    func_151D8868(&packet.unk00, 0, arg8, 1);
+                    packet.flags = 1;
+                    packet.timer = delta;
+                    packet.strength = 8;
+                    packet.viewMask = 1;
+                    packet.updateCallback = -1;
+                    func_151D8868(&packet, 0, arg8, 1);
                     break;
                 }
                 }
@@ -2223,14 +2184,14 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 break;
             case 17:
             {
-                Game50D80Packet5D0 packet;
+                Game205C90EffectParams packet;
 
-                packet.unk00 = 1;
-                packet.unk02 = 0x32;
-                packet.unk04 = 8;
-                packet.unk05 = 1;
-                packet.unk06 = -1;
-                func_151D8868(&packet.unk00, 0, arg8, 1);
+                packet.flags = 1;
+                packet.timer = 0x32;
+                packet.strength = 8;
+                packet.viewMask = 1;
+                packet.updateCallback = -1;
+                func_151D8868(&packet, 0, arg8, 1);
                 break;
             }
             case 18:
@@ -2339,35 +2300,36 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             smoke.unk_50 = 8.0f;
             func_151A6F00(&smoke, 1, arg8, 1);
         } else if (arg0->id == 0x4F) {
-            Game50D80Packet194 packet;
+            Game153CCCConfig config;
+            Game17CAF0AngleRanges angles;
 
-            packet.unk08 = arg7->x;
-            packet.unk0C = arg7->y;
-            packet.unk10 = arg7->z;
-            packet.unk14 = 2.9f;
-            packet.unk18 = 17.0f;
-            packet.unk1C = 2.5f;
-            packet.unk20 = 0.577f;
-            packet.unk24 = 25.0f;
-            packet.unk28 = 20.2f;
-            packet.unk2C = 0xF;
-            packet.unk2E = 0xA;
-            packet.unk00 = -0x14;
-            packet.unk02 = 0x31;
-            packet.unk04 = -0x34;
-            packet.unk06 = 0x2B;
-            packet.unk30 = 3;
-            packet.unk32 = 4;
-            packet.unk34 = 0x28;
-            packet.unk36 = 0x1E;
-            packet.unk38 = 0x64;
-            packet.unk3A = 0x64;
-            packet.unk3C = 0;
-            packet.unk40 = 0.5f;
-            packet.unk44 = 0x10;
-            packet.unk46 = 0xF;
-            packet.unk48 = 0;
-            func_15153F18(&packet.unk00, &packet.unk08, 0, arg8, 1);
+            config.position.x = arg7->x;
+            config.position.y = arg7->y;
+            config.position.z = arg7->z;
+            config.magnitudeBase = 2.9f;
+            config.magnitudeRange = 17.0f;
+            config.scaleBase = 2.5f;
+            config.scaleRange = 0.577f;
+            config.directionBase = 25.0f;
+            config.directionRange = 20.2f;
+            config.countBase = 0xF;
+            config.countRange = 0xA;
+            angles.yawBase = -0x14;
+            angles.yawRange = 0x31;
+            angles.pitchBase = -0x34;
+            angles.pitchRange = 0x2B;
+            config.variantBase = 3;
+            config.variantRange = 4;
+            config.lifeBase = 0x28;
+            config.lifeRange = 0x1E;
+            config.modeBase = 0x64;
+            config.modeRange = 0x64;
+            config.kind = 0;
+            config.chance = 0.5f;
+            config.unk_3C = 0x10;
+            config.unk_3E = 0xF;
+            config.unk_40 = 0;
+            func_15153F18(&angles, &config, 0, arg8, 1);
         } else if (arg0->id == 0x24) {
             Vec3f pos;
             s32 count;

@@ -7,53 +7,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-typedef struct Game1B81D0SplashParticle {
-    f32 field0;
-    f32 field4;
-    f32 field8;
-    f32 fieldC;
-    f32 rotationX;
-    f32 rotationY;
-    f32 rotationZ;
-    f32 scaleX;
-    f32 scaleY;
-    f32 scaleZ;
-    f32 positionX;
-    f32 positionY;
-    f32 positionZ;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 rotationSpeedX;
-    f32 rotationSpeedY;
-    f32 rotationSpeedZ;
-    f32 gravity;
-    s32 flags;
-    s16 timer;
-    s16 field56;
-    u8 callbackSet;
-    u8 pad59[0x3];
-    s32 visibility;
-    u8 alpha;
-    u8 updateCallback;
-    u8 updateCallback2;
-    u8 groundCallback;
-    u8 field64;
-    u8 wallCallback;
-    u8 expiredCallback;
-    u8 field67;
-    u8 matrixCallback;
-    u8 pad69[0x1];
-    u8 field6A;
-    u8 pad6B[0x1];
-    s32 actor;
-    u8 actorKey;
-    u8 pad71[0x1];
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 pad76[0x6];
-} Game1B81D0SplashParticle;
-
 typedef struct Game1B81D0RingSpawn {
     f32 x, y, z;
     s16 integer_x, integer_y, integer_z;
@@ -84,13 +37,13 @@ typedef struct Game1B81D0Splash {
 } Game1B81D0Splash;
 
 f32 func_150ADA68(void);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void func_1518CA80();
 
 s32 func_1518AD20(Game1B81D0Splash *arg0) {
     f32 *ground;
-    Game1B81D0SplashParticle particle;
+    ModelEffectParams particle;
     Game1B81D0RingSpawn ring;
     f32 size;
     u8 angle;
@@ -108,29 +61,29 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
     if (arg0->height < arg0->ground) {
         s16 count;
 
-        particle.field56 = arg0->kind;
+        particle.modelIndex = arg0->kind;
         particle.timer = 0x32;
-        particle.scaleX = 1.0f;
-        particle.scaleY = 1.0f;
-        particle.scaleZ = 1.0f;
+        particle.scale.x = 1.0f;
+        particle.scale.y = 1.0f;
+        particle.scale.z = 1.0f;
         particle.flags = 0x9E8;
-        particle.field4 = 0.4f;
-        particle.rotationSpeedZ = 0.0f;
+        particle.unk_04 = 0.4f;
+        particle.rotationSpeed.z = 0.0f;
         particle.gravity = -1.3f;
-        particle.positionX = arg0->x;
-        particle.positionY = *ground;
-        particle.positionZ = arg0->z;
+        particle.position.x = arg0->x;
+        particle.position.y = *ground;
+        particle.position.z = arg0->z;
         particle.callbackSet = 0;
         particle.visibility = 0;
         particle.alpha = 0xFF;
         particle.updateCallback = 1;
         particle.groundCallback = 0;
-        particle.field64 = 0;
+        particle.unk_64 = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.field67 = 0;
+        particle.unk_67 = 0;
         particle.matrixCallback = 0;
-        particle.field6A = 2;
+        particle.unk_6A = 2;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
@@ -146,17 +99,17 @@ s32 func_1518AD20(Game1B81D0Splash *arg0) {
             cos_pitch = effect_cos_byte(pitch - 0x40);
             sin_pitch = effect_cos_byte(pitch);
             horizontal = speed * sin_pitch;
-            particle.field0 = size;
-            particle.field8 = size;
-            particle.fieldC = size;
-            particle.velocityX = horizontal * cos_angle;
-            particle.velocityY = -speed * cos_pitch;
-            particle.velocityZ = horizontal * sin_angle;
-            particle.rotationX = func_150ADA68() * 360.0f;
-            particle.rotationY = func_150ADA68() * 360.0f;
-            particle.rotationZ = func_150ADA68() * 360.0f;
-            particle.rotationSpeedX = 25.0f - func_150ADA68() * 50.0f;
-            particle.rotationSpeedY = 25.0f - func_150ADA68() * 50.0f;
+            particle.unk_00 = size;
+            particle.unk_08 = size;
+            particle.unk_0C = size;
+            particle.velocity.x = horizontal * cos_angle;
+            particle.velocity.y = -speed * cos_pitch;
+            particle.velocity.z = horizontal * sin_angle;
+            particle.rotation.x = func_150ADA68() * 360.0f;
+            particle.rotation.y = func_150ADA68() * 360.0f;
+            particle.rotation.z = func_150ADA68() * 360.0f;
+            particle.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
+            particle.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
             if (0.25f < size) {
                 particle.updateCallback2 = 2;
             } else {
@@ -237,53 +190,6 @@ extern void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32
 void func_1518B264(void *arg0, f32 arg1, f32 arg2, s32 arg3, u8 arg4) {
     func_1518B2A8(arg0, arg1, arg2, arg3, 4, 0xFF, arg4);
 }
-typedef struct Game1B81D0Particle {
-    f32 field0;
-    f32 field4;
-    f32 field8;
-    f32 fieldC;
-    f32 rotationX;
-    f32 rotationY;
-    f32 rotationZ;
-    f32 scaleX;
-    f32 scaleY;
-    f32 scaleZ;
-    f32 positionX;
-    f32 positionY;
-    f32 positionZ;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 rotationSpeedX;
-    f32 rotationSpeedY;
-    f32 rotationSpeedZ;
-    f32 gravity;
-    s32 flags;
-    s16 timer;
-    s16 field56;
-    u8 callbackSet;
-    u8 pad59[0x3];
-    s32 visibility;
-    u8 alpha;
-    u8 updateCallback;
-    u8 updateCallback2;
-    u8 groundCallback;
-    u8 field64;
-    u8 wallCallback;
-    u8 expiredCallback;
-    u8 field67;
-    u8 matrixCallback;
-    u8 pad69[0x1];
-    u8 field6A;
-    u8 pad6B[0x1];
-    s32 actor;
-    u8 actorKey;
-    u8 pad71[0x1];
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 pad76[0x6];
-} Game1B81D0Particle;
-
 typedef struct Game1B81D0Ground {
     f32 height;
     u8 pad4[0x14];
@@ -296,10 +202,10 @@ typedef struct Game1B81D0Ground {
 
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, u8 arg6) {
-    Game1B81D0Particle particle;
+    ModelEffectParams particle;
     Game1B81D0Ground ground;
     u16 angle;
     f32 spread;
@@ -311,7 +217,7 @@ void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, 
     ModelEffect *spawned;
 
     if (arg0 != NULL) {
-        particle.field56 = arg4;
+        particle.modelIndex = arg4;
         ground.field18 = 0;
         ground.field1C = 0;
         ground.field1D = 0;
@@ -323,63 +229,63 @@ void func_1518B2A8(f32 *arg0, f32 arg1, f32 arg2, s32 arg3, u16 arg4, s32 arg5, 
         particle.alpha = 0xFF;
         particle.updateCallback = 1;
         particle.groundCallback = 0;
-        particle.field64 = 0;
+        particle.unk_64 = 0;
         particle.wallCallback = 0;
         particle.expiredCallback = 0;
-        particle.field67 = 0;
+        particle.unk_67 = 0;
         particle.matrixCallback = 0;
-        particle.field6A = 2;
+        particle.unk_6A = 2;
         particle.actor = 0;
         particle.actorKey = 0;
         particle.fadeTime = 1;
         particle.fadeRate = 0xFF;
-        particle.scaleX = 1.0f;
-        particle.scaleY = 1.0f;
-        particle.scaleZ = 1.0f;
+        particle.scale.x = 1.0f;
+        particle.scale.y = 1.0f;
+        particle.scale.z = 1.0f;
         ground.height = 99999.9f;
-        particle.rotationSpeedZ = 0.0f;
-        particle.velocityX = 0.0f;
-        particle.velocityY = 0.0f;
-        particle.velocityZ = 0.0f;
-        particle.field4 = 0.4f;
+        particle.rotationSpeed.z = 0.0f;
+        particle.velocity.x = 0.0f;
+        particle.velocity.y = 0.0f;
+        particle.velocity.z = 0.0f;
+        particle.unk_04 = 0.4f;
         particle.gravity = -1.3f;
         for (; arg3 > 0; arg3--) {
             angle = func_150ADA20() & 0xFF;
             spread = func_150ADA68() * arg1;
-            particle.field8 = arg2;
-            particle.fieldC = arg2;
-            particle.field0 = arg2;
-            particle.rotationX = func_150ADA68() * 360.0f;
-            particle.rotationY = func_150ADA68() * 360.0f;
-            particle.rotationZ = func_150ADA68() * 360.0f;
-            particle.positionX = arg0[0] + effect_cos_byte(angle) * spread;
-            particle.positionY = arg0[1] + arg1 - func_150ADA68() * 2.0f * arg1;
-            particle.positionZ = arg0[2] - effect_cos_byte(angle - 0x40) * spread;
-            particle.rotationSpeedX = 25.0f - func_150ADA68() * 50.0f;
-            particle.rotationSpeedY = 25.0f - func_150ADA68() * 50.0f;
-            if (func_15046C80(&particle.positionX, 0, -10000.0f, &ground) != 0) {
+            particle.unk_08 = arg2;
+            particle.unk_0C = arg2;
+            particle.unk_00 = arg2;
+            particle.rotation.x = func_150ADA68() * 360.0f;
+            particle.rotation.y = func_150ADA68() * 360.0f;
+            particle.rotation.z = func_150ADA68() * 360.0f;
+            particle.position.x = arg0[0] + effect_cos_byte(angle) * spread;
+            particle.position.y = arg0[1] + arg1 - func_150ADA68() * 2.0f * arg1;
+            particle.position.z = arg0[2] - effect_cos_byte(angle - 0x40) * spread;
+            particle.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
+            particle.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
+            if (func_15046C80(&particle.position.x, 0, -10000.0f, &ground) != 0) {
                 particle.updateCallback2 = 2;
                 spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg6, 0);
                 if (spawned != NULL) {
                     *(f32 *)(spawned + 1) = ground.height;
                 }
                 count = (func_150ADA20() & 3) + 1;
-                baseX = particle.positionX;
-                baseY = arg2 * 16.0f + particle.positionY;
-                baseZ = particle.positionZ;
+                baseX = particle.position.x;
+                baseY = arg2 * 16.0f + particle.position.y;
+                baseZ = particle.position.z;
                 for (; count > 0; count--) {
                     angle = func_150ADA20() & 0xFF;
                     spread = func_150ADA68() * arg2 * 16.0f;
                     scale = func_150ADA68() * 0.3f + 0.1f;
-                    particle.field0 = particle.field8 = particle.fieldC = scale;
-                    particle.rotationX = func_150ADA68() * 360.0f;
-                    particle.rotationY = func_150ADA68() * 360.0f;
-                    particle.rotationZ = func_150ADA68() * 360.0f;
-                    particle.positionX = effect_cos_byte(angle) * spread + baseX;
-                    particle.positionY = func_150ADA68() * 25.0f + baseY;
-                    particle.positionZ = baseZ - effect_cos_byte(angle - 0x40) * spread;
-                    particle.rotationSpeedX = 25.0f - func_150ADA68() * 50.0f;
-                    particle.rotationSpeedY = 25.0f - func_150ADA68() * 50.0f;
+                    particle.unk_00 = particle.unk_08 = particle.unk_0C = scale;
+                    particle.rotation.x = func_150ADA68() * 360.0f;
+                    particle.rotation.y = func_150ADA68() * 360.0f;
+                    particle.rotation.z = func_150ADA68() * 360.0f;
+                    particle.position.x = effect_cos_byte(angle) * spread + baseX;
+                    particle.position.y = func_150ADA68() * 25.0f + baseY;
+                    particle.position.z = baseZ - effect_cos_byte(angle - 0x40) * spread;
+                    particle.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
+                    particle.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
                     particle.updateCallback2 = 3;
                     spawned = func_15132A4C(&particle, 3, 0xFF, 4, arg6, 0);
                     if (spawned != NULL) {

@@ -20,34 +20,6 @@ void func_151D6970(s32 owner, s32 arg1) {
         func_150D6730(owner, 0xFF, 1);
     }
 }
-typedef struct Game203E20Primary {
-    s16 field00;
-    s16 field02;
-    s16 field04;
-    s16 field06;
-    f32 position[3];
-    f32 field14;
-    f32 field18;
-    f32 field1C;
-    f32 field20;
-    f32 field24;
-    f32 field28;
-    s16 field2C;
-    s16 field2E;
-    s16 field30;
-    s16 field32;
-    s16 field34;
-    s16 field36;
-    s16 field38;
-    s16 field3A;
-    u8 field3C;
-    u8 pad3D[3];
-    f32 field40;
-    s16 field44;
-    s16 field46;
-    s32 field48;
-} Game203E20Primary;
-
 typedef struct {
     s16 field00;
     s16 field02;
@@ -77,41 +49,42 @@ typedef struct {
 } Game203E20Secondary;
 
 void func_1504715C(void *, void *);
-void func_15153F18(s16 *, void *, void *, u8, s32);
+void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, void *, u8, s32);
 
 void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
     struct { u32 words[9]; } hit;
-    Game203E20Primary primary;
+    Game153CCCConfig config;
+    Game17CAF0AngleRanges angles;
 
     func_1504715C(&hit, arg1);
-    primary.position[0] = (f32)arg0->x;
-    primary.position[1] = (f32)arg0->y;
-    primary.position[2] = (f32)arg0->z;
-    primary.field14 = 2.49f;
-    primary.field2C = 3;
-    primary.field2E = 3;
-    primary.field02 = 0xFF;
-    primary.field04 = -0x2B;
-    primary.field06 = 0x20;
-    primary.field00 = 0;
-    primary.field30 = 3;
-    primary.field32 = 2;
-    primary.field34 = 0x28;
-    primary.field36 = 0x14;
-    primary.field38 = 0x9B;
-    primary.field3A = 0x64;
-    primary.field44 = 0x10;
-    primary.field46 = 0xF;
-    primary.field48 = 0;
-    primary.field3C = 9;
-    primary.field18 = 2.03f;
-    primary.field1C = 0.60800004f;
-    primary.field20 = 0.257f;
-    primary.field24 = 17.0f;
-    primary.field28 = 3.5f;
-    primary.field40 = 0.4f;
-    func_15153F18(&primary.field00, &primary.position[0], &hit, 0xFF, 1);
+    config.position.x = (f32)arg0->x;
+    config.position.y = (f32)arg0->y;
+    config.position.z = (f32)arg0->z;
+    config.magnitudeBase = 2.49f;
+    config.countBase = 3;
+    config.countRange = 3;
+    angles.yawRange = 0xFF;
+    angles.pitchBase = -0x2B;
+    angles.pitchRange = 0x20;
+    angles.yawBase = 0;
+    config.variantBase = 3;
+    config.variantRange = 2;
+    config.lifeBase = 0x28;
+    config.lifeRange = 0x14;
+    config.modeBase = 0x9B;
+    config.modeRange = 0x64;
+    config.unk_3C = 0x10;
+    config.unk_3E = 0xF;
+    config.unk_40 = 0;
+    config.kind = 9;
+    config.magnitudeRange = 2.03f;
+    config.scaleBase = 0.60800004f;
+    config.scaleRange = 0.257f;
+    config.directionBase = 17.0f;
+    config.directionRange = 3.5f;
+    config.chance = 0.4f;
+    func_15153F18(&angles, &config, &hit, 0xFF, 1);
     {
         Game203E20Secondary secondary;
 

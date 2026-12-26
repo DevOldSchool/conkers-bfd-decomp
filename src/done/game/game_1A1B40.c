@@ -8,18 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_compact_display_resource_pairs.md
  */
 
-typedef struct Game1A1B40Effect {
-    TextureSource *resource;
-    s32 value, parameter;
-    s16 frame, step, x, y, z, vx, vz, field1A;
-    u8 pad1C[3];
-    u8 callback;
-    s16 vy, gravity, scaleX, scaleY, lifetime;
-    u8 fade, field2B, red, green, blue, alpha;
-    u8 pad30[4];
-    s16 flags;
-} Game1A1B40Effect;
-
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 
@@ -32,7 +20,7 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
     s32 random[1];
     // RULE-EXCEPTION: once-used copy, the reference copies the first result to $v1 as well (0x1517477C or $v1,$v0) and its overflow check reads $v1; reading random[0] directly scores 415
     s32 offset;
-    Game1A1B40Effect effect;
+    Game1944C0MovingEffectParams effect;
 
     if (gActors[arg0].in_water == 0 && gActors[arg0].waterY == -10000.0f) {
         x = gActors[arg0].x_position;
@@ -51,9 +39,9 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         if (arg3 != 0) {
             arg2 += func_150ADA20() % arg3;
         }
-        effect.resource = D_8008CA4C[0];
-        effect.value = arg2;
-        effect.parameter = arg5;
+        effect.source = D_8008CA4C[0];
+        effect.unk_04 = arg2;
+        effect.unk_08 = arg5;
         effect.frame = 0;
         effect.step = 0x100;
         effect.x = x;
@@ -61,7 +49,7 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         effect.z = z;
         effect.vx = 0;
         effect.vz = 0;
-        effect.field1A = 0;
+        effect.unk_1A = 0;
         effect.callback = 5;
         effect.vy = vy;
         effect.gravity = 0;
@@ -69,7 +57,7 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
         effect.scaleY = arg4;
         effect.lifetime = 0x200;
         effect.fade = 0;
-        effect.field2B = 0;
+        effect.unk_2B = 0;
         effect.red = 0xFF;
         effect.green = 0xFF;
         effect.blue = 0xFF;

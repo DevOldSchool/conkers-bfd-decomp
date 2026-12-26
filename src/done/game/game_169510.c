@@ -235,7 +235,7 @@ void *func_1515D480(s32);
 
 // arg0 and arg1 are pointers: arg0 is read through and copied with memcpy;
 // arg1 is null-tested, replaced by &D_800A4AA0 and passed to func_151400D0.
-void *func_1513C350(void *arg0, void *arg1, u8 updateCallback, u8 expiredCallback,
+void *func_1513C350(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 expiredCallback,
                      s32 arg4, s32 maxLights, s32 mask, void *arg7,
                      s32 arg8, s32 arg9, s32 group) {
     QuadEffect *effect;
@@ -246,7 +246,7 @@ void *func_1513C350(void *arg0, void *arg1, u8 updateCallback, u8 expiredCallbac
     if (arg1 == NULL) {
         arg1 = &D_800A4AA0;
     }
-    kind = (*(s32 *)arg0 & 0x40000) ? 0x4A : 0x1B;
+    kind = (arg0->flags & 0x40000) ? 0x4A : 0x1B;
     effect = effect_create(kind, group, arg8 + 0xB0, 1,
                            ((u8 *)&arg9)[3], 1);
     if (effect == 0) {
@@ -277,12 +277,12 @@ void *func_1513C350(void *arg0, void *arg1, u8 updateCallback, u8 expiredCallbac
     }
     return effect;
 }
-void *func_1513C350(void *, void *, u8, u8, s32, s32, s32, void *, s32, s32, s32);
+void *func_1513C350(QuadEffectParams *, void *, u8, u8, s32, s32, s32, void *, s32, s32, s32);
 typedef struct Game169510DrawOwner Game169510DrawOwner;
 
 void func_1513E13C(struct Game169510DrawOwner *, f32, f32, f32, f32, f32, u8);
 
-void *func_1513C4EC(s32 arg0, s32 arg1, register u8 updateCallback, register u8 expiredCallback, f32 arg4,
+void *func_1513C4EC(QuadEffectParams *arg0, s32 arg1, register u8 updateCallback, register u8 expiredCallback, f32 arg4,
     f32 arg5, f32 arg6, f32 width, f32 depth, u8 angle, u8 arg10, s32 maxLights,
     s32 mask, s32 arg13, u8 arg14, s32 group) {
     void *temp_v0;
@@ -295,7 +295,7 @@ void *func_1513C4EC(s32 arg0, s32 arg1, register u8 updateCallback, register u8 
     packet.first = arg4;
     packet.second = arg5;
     packet.third = arg6;
-    temp_v0 = func_1513C350((void *)arg0, (void *)arg1, updateCallback, expiredCallback,
+    temp_v0 = func_1513C350(arg0, (void *)arg1, updateCallback, expiredCallback,
         (s32)arg10, maxLights, mask, &packet, arg13, (s32)arg14, group);
     if (temp_v0 == 0) {
         return 0;
@@ -307,7 +307,7 @@ void *func_1513C4EC(s32 arg0, s32 arg1, register u8 updateCallback, register u8 
 // arg1 is a pointer: it reaches func_1513C350 unchanged in a1 (jal at 0x1513C5F8), which
 // substitutes &D_800A4AA0 when it is null (0x1513C380..0x1513C38C) and hands it to
 // func_151400D0 (0x1513C404), which reads through it; func_150CA150 passes a stack array.
-void *func_1513C5B0(void *arg0, void *arg1, u8 updateCallback, u8 expiredCallback, f32 arg4,
+void *func_1513C5B0(QuadEffectParams *arg0, void *arg1, u8 updateCallback, u8 expiredCallback, f32 arg4,
     f32 arg5, f32 arg6, f32 width, f32 depth, u8 angle, u8 arg10,
     s32 arg11, u8 arg12, s32 group) {
     void *temp_v0;
@@ -324,7 +324,7 @@ void *func_1513C5B0(void *arg0, void *arg1, u8 updateCallback, u8 expiredCallbac
 }
 s32 func_1513E2AC(struct Game169510DrawOwner *, s32, s32, f32, f32, f32, f32, f32, u8);
 
-void *func_1513C650(s32 arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
+void *func_1513C650(QuadEffectParams *arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 maxLights,
     s32 mask, s32 arg13, u8 arg14, s32 group) {
     void *object;
@@ -337,7 +337,7 @@ void *func_1513C650(s32 arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f
     packet.x = arg4;
     packet.y = arg5;
     packet.z = arg6;
-    object = func_1513C350((void *)arg0, NULL, updateCallback, expiredCallback, (s32)arg10, maxLights,
+    object = func_1513C350(arg0, NULL, updateCallback, expiredCallback, (s32)arg10, maxLights,
                            mask, &packet, arg13, (s32)arg14, group);
     if (object == 0) {
         return 0;
@@ -350,12 +350,12 @@ void *func_1513C650(s32 arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f
     return object;
 }
 
-void *func_1513C73C(s32 arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
+void *func_1513C73C(QuadEffectParams *arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f32 arg4,
     f32 arg5, f32 arg6, f32 arg7, f32 arg8, u8 arg9, u8 arg10, s32 arg11,
     u8 arg12, s32 group) {
     void *temp_v0;
 
-    temp_v0 = func_1513C350((void *)arg0, NULL, updateCallback, expiredCallback, (s32)arg10,
+    temp_v0 = func_1513C350(arg0, NULL, updateCallback, expiredCallback, (s32)arg10,
                             0, 0, 0, arg11, (s32)arg12, group);
     if (temp_v0 == 0) {
         return 0;
@@ -367,12 +367,12 @@ void *func_1513C73C(s32 arg0, u8 updateCallback, u8 expiredCallback, s32 arg3, f
     }
     return temp_v0;
 }
-void *func_1513C804(s32 arg0, s32 arg1, u8 updateCallback, u8 expiredCallback, s32 arg4,
+void *func_1513C804(QuadEffectParams *arg0, s32 arg1, u8 updateCallback, u8 expiredCallback, s32 arg4,
                     f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9,
                     u8 arg10, u8 arg11, s32 arg12, u8 arg13, s32 group) {
     void *result;
 
-    result = func_1513C350((void *)arg0, NULL, updateCallback, expiredCallback, arg11, 0, 0, 0, arg12,
+    result = func_1513C350(arg0, NULL, updateCallback, expiredCallback, arg11, 0, 0, 0, arg12,
                            arg13, group);
     if (result == 0) {
         return 0;
@@ -649,38 +649,12 @@ void func_1513CFE4(BeamEffect *arg0) {
         if (expired != 0) effect_destroy(arg0);
     }
 }
-typedef struct Game169510EffectDescriptor {
-    u8 texture;
-    u8 callbackSet;
-    u16 modes;
-    u8 unk_04[4];
-    s32 frame;
-    s32 frameSpeed;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 unk_14[8];
-    f32 position[3];
-    u8 unk_28[0x18];
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 colorMode;
-    u8 alphaMode;
-    s16 *visibility;
-    u8 viewportMask;
-    u8 unk_4D[3];
-    s32 transformMode;
-    u8 unk_54[4];
-} Game169510EffectDescriptor;
-
 typedef struct Game169510Effect {
     EffectLink link;
     u8 padC[4];
     s32 active;
     s32 state;
-    Game169510EffectDescriptor descriptor;
+    BeamEffectParams descriptor;
     u8 type;
     u8 variant;
     u8 flag72;
@@ -702,7 +676,7 @@ typedef struct Game169510Effect {
 
 void bzero(void *, s32);
 
-void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
+void *func_1513D2F0(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     u8 arg5, u8 arg6, s32 maxLights, s32 mask, s32 arg9, u8 arg10, s32 group) {
     Game169510Effect *effect;
     u8 *cursor;
@@ -712,7 +686,7 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     s32 count;
     void *allocation;
 
-    flags = ((Game169510EffectDescriptor *)arg0)->flags;
+    flags = arg0->flags;
     if (flags & 0x800000) {
         kind = 0x56;
     } else if (flags & 0x02000000) {
@@ -763,17 +737,17 @@ void *func_1513D2F0(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4,
     return effect;
 }
 
-void *func_1513D4B8(void *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
+void *func_1513D4B8(BeamEffectParams *arg0, void *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     return func_1513D2F0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, 0, 0, arg7, arg8, group);
 }
 
-void *func_1513D524(void *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 group) {
+void *func_1513D524(BeamEffectParams *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s32 arg6, u8 arg7, s32 group) {
     return func_1513D2F0(arg0, &D_800A4AA0, arg1, arg2, arg3, arg4, arg5,
                   0, 0, arg6, arg7, group);
 }
 s32 func_1513D6FC(void *, s16, f32, f32, s32, s32, s32);
 
-void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
+void *func_1513D594(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
                     u8 arg5, s16 angle, f32 arg7, f32 arg8, s32 arg9,
                     s32 arg10, s32 maxLights, s32 mask, u8 arg13, s32 arg14,
                     u8 arg15, s32 group) {
@@ -783,7 +757,7 @@ void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     if (arg1 == 0) {
         arg1 = (s32)&D_800A4AA0;
     }
-    temp_v0 = func_1513D2F0((void *)arg0, (void *)arg1, arg2, arg3, arg4, 0xC, arg5,
+    temp_v0 = func_1513D2F0(arg0, (void *)arg1, arg2, arg3, arg4, 0xC, arg5,
                             maxLights, mask, arg14 + 0x18, arg15, group);
     sp3C = temp_v0;
     if ((temp_v0 != 0) &&
@@ -794,7 +768,7 @@ void *func_1513D594(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4,
     }
     return (void *)sp3C;
 }
-void *func_1513D668(s32 arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s16 angle, f32 arg7, f32 arg8, s32 arg9, s32 arg10, u8 arg11, s32 arg12, u8 arg13, s32 group) {
+void *func_1513D668(BeamEffectParams *arg0, s32 arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5, s16 angle, f32 arg7, f32 arg8, s32 arg9, s32 arg10, u8 arg11, s32 arg12, u8 arg13, s32 group) {
     return func_1513D594(arg0, arg1, arg2, arg3, (s32)arg4, (s32)arg5, (s32)angle,
                          arg7, arg8, arg9, arg10, 0, 0, (s32)arg11, arg12, (s32)arg13, group);
 }
@@ -940,7 +914,7 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
 
     if (owner->active & 1) {
         changed = 1;
-        if ((owner->descriptor.flags & 8) && !(owner->descriptor.viewportMask & (1 << viewport))) {
+        if ((owner->descriptor.flags & 8) && !(owner->descriptor.viewMask & (1 << viewport))) {
             if (owner->instances[viewport] != 0) {
                 memory_set_tag((void *)owner->instances[viewport], 2);
                 owner->instances[viewport] = 0;
@@ -966,18 +940,18 @@ Gfx *func_1513DB00(Gfx *gdl, Game169510Effect *owner, s16 viewport) {
             }
             return gdl;
         }
-        mode = (owner->descriptor.flags & 0x04000000) ? owner->descriptor.transformMode : 0;
+        mode = (owner->descriptor.flags & 0x04000000) ? owner->descriptor.unk_50 : 0;
         gdl = (Gfx *)func_151462C8((s32)gdl, (u8 *)&owner->attachment, 0, 0, 0, viewport,
-                                   owner->descriptor.position, 2,
+                                   &owner->descriptor.position.x, 2,
                                    mode);
         func_151441A4(&red, &green, &blue, &alpha, owner->descriptor.red, owner->descriptor.green,
                       owner->descriptor.blue, owner->descriptor.colorAlpha, 255, 255, 255,
                       owner->descriptor.alpha, owner->descriptor.intensity,
-                      (owner->descriptor.flags & 0x40000) ? owner->descriptor.colorMode : 4);
+                      (owner->descriptor.flags & 0x40000) ? owner->descriptor.unk_46 : 4);
         func_151442FC(&red2, &green2, &blue2, &alpha2, owner->descriptor.red, owner->descriptor.green,
                       owner->descriptor.blue, owner->descriptor.colorAlpha, 255, 255, 255,
                       owner->descriptor.alpha, owner->descriptor.intensity,
-                      (owner->descriptor.flags & 0x80000) ? owner->descriptor.alphaMode : 5);
+                      (owner->descriptor.flags & 0x80000) ? owner->descriptor.unk_47 : 5);
         geometry = 0;
         if (savedFlags & 0x4000) {
             geometry = 0x200;

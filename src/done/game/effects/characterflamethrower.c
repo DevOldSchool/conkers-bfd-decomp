@@ -819,7 +819,7 @@ static const CharacterFlamethrowerJetTemplate D_800A87A0[7] = {
     },
 };
 void func_15143134(const f32 *, f32 *, s32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *func_15196438(Actor *owner, s32 arg1, u8 arg2, s32 group) {
@@ -892,7 +892,7 @@ void *func_15196438(Actor *owner, s32 arg1, u8 arg2, s32 group) {
     spawn.position[1] = local.unk20.y;
     spawn.position[2] = local.unk20.z;
     local.unk3C = 0.0f;
-    result = func_15147A80(&spawn, (void *)0x90, 0x24, 2, 2, 2, 0, 0, 0,
+    result = func_15147A80((TrailEffectParams *)&spawn, (void *)0x90, 0x24, 2, 2, 2, 0, 0, 0,
                            arg2, group);
     if (result != NULL) {
         jet = result->data;
@@ -1568,28 +1568,7 @@ typedef struct CharacterFlamethrowerFlamePoint {
     u8 pad22[2];
 } CharacterFlamethrowerFlamePoint;
 
-
-typedef struct CharacterFlamethrowerFlamePacket {
-    s8 texture;
-    u8 pad1;
-    s16 modes;
-    s16 life;
-    u8 pad6[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 width;
-    f32 height;
-    Vec3f start;
-    Vec3f end;
-    Vec3f scale;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 pad46[0x12];
-} CharacterFlamethrowerFlamePacket;
-
-void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 typedef struct CharacterFlamethrowerFlameObject {
     u8 unk_000[0x110];
@@ -1601,7 +1580,7 @@ void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerFlamePoint *points;
     CharacterFlamethrowerFlamePoint *current;
     const CharacterFlamethrowerFlameStyle *style;
-    CharacterFlamethrowerFlamePacket packet;
+    BeamEffectParams packet;
     CharacterFlamethrowerFlameMotion motion;
     s32 nextIndex;
     u16 angleA;
@@ -1646,23 +1625,23 @@ void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
         motion.field10 = style->height * 2.919177f;
         motion.field14 = style->height * 8.116549f;
         motion.field1E = 0;
-        packet.scale.x = 1.0f;
-        packet.scale.z = 1.0f;
+        packet.unk_34.x = 1.0f;
+        packet.unk_34.z = 1.0f;
         packet.flags = 0x40000001;
         packet.alpha = 0xFF;
         packet.intensity = 0xFF;
         packet.height = (motion.fieldC + motion.field10) * 0.5f;
         motion.height = packet.height;
-        packet.scale.y = 0.0f;
+        packet.unk_34.y = 0.0f;
         if (func_150ADA20() & 1) {
             packet.texture = 0x13;
         } else {
             packet.texture = 0x14;
         }
-        packet.color[0] = 0;
-        packet.color[1] = 0;
-        packet.color[2] = 0;
-        packet.color[3] = 0x68;
+        packet.red = 0;
+        packet.green = 0;
+        packet.blue = 0;
+        packet.colorAlpha = 0x68;
         packet.modes = 0x301;
         // RULE-EXCEPTION: byte stride, the reference adds points first (0x1519836C addu $s2,$s1,$t6); &points[nextIndex] scores 10
         next = (CharacterFlamethrowerFlamePoint *)((u8 *)points + nextIndex * sizeof(*points));
@@ -1676,16 +1655,16 @@ void func_15198110(CharacterFlamethrowerActor *arg0, s32 arg1) {
             cosB = effect_cos_byte(angleB - 0x40);
             sinB = effect_cos_byte(angleB);
             radius = next->radius * 0.8f;
-            packet.life = func_150ADA20() % (style->lifeRange + 1) + style->life;
+            packet.timer = func_150ADA20() % (style->lifeRange + 1) + style->life;
             offset.x = radius * sinB * cosA;
             offset.y = -radius * cosB;
             offset.z = radius * sinB * sinA;
-            packet.start.x = next->position.x + offset.x;
-            packet.start.y = next->position.y + offset.y;
-            packet.start.z = next->position.z + offset.z;
-            packet.end.x = current->position.x + offset.x;
-            packet.end.y = current->position.y + offset.y;
-            packet.end.z = current->position.z + offset.z;
+            packet.position.x = next->position.x + offset.x;
+            packet.position.y = next->position.y + offset.y;
+            packet.position.z = next->position.z + offset.z;
+            packet.unk_28.x = current->position.x + offset.x;
+            packet.unk_28.y = current->position.y + offset.y;
+            packet.unk_28.z = current->position.z + offset.z;
             result = func_1513D524(&packet, 0xA, 0xB, 0, 9, ((func_150ADA20() & 1) ? 1 : 0) | 2, 0x5C, 0xFF, 0);
             if (result != NULL) {
                 memcpy(&result->motion, &motion, sizeof(motion));
@@ -1941,27 +1920,14 @@ void func_15198D7C(s32 arg0) {
 
 }
 
-typedef struct {
-    s32 words[7];
-    s8 callback, endCallback;
-    u8 pad1E[2];
-} CharacterFlamethrowerBurstFlags;
-typedef struct {
-    f32 size;
-    Vec3f velocity;
-    f32 growth;
-    f32 unk_14;
-    u8 red, green, blue, alpha;
-    s16 unk_1C, unk_1E;
-} CharacterFlamethrowerBurstMotion;
 f32 func_150ADA68(void);
 
 void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
-    CharacterFlamethrowerBurstFlags flags;
+    TrailRenderParams flags;
     f32 speed;
     f32 cosine1;
     CharacterFlamethrowerJetSpawn spawn;
-    CharacterFlamethrowerBurstMotion motion;
+    TrailMotionParams motion;
     f32 sine1;
     f32 cosine2;
     f32 z;
@@ -1977,20 +1943,20 @@ void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     state = (CharacterFlamethrowerJet *)arg0->state;
     preset = &D_800A8728[state->unk74];
     spawn.flags = 1;
-    motion.green = 10;
-    motion.blue = 255;
-    motion.red = 40;
+    motion.texture = 10;
+    motion.intensity = 255;
+    motion.flags = 40;
     motion.alpha = 130;
     *(Vec3f *)spawn.position = *(Vec3f *)arg0->position;
-    flags.words[0] = 0;
-    flags.words[1] = 1;
-    flags.words[2] = 0x160600;
-    flags.words[3] = 3;
-    flags.words[4] = 16;
-    flags.words[5] = 128;
-    flags.words[6] = 32;
-    flags.callback = 0;
-    flags.endCallback = 9;
+    flags.renderFlags = 0;
+    flags.geometrySet = 1;
+    flags.geometryClear = 0x160600;
+    flags.renderMode = 3;
+    flags.combineMode = 16;
+    flags.renderFlags2 = 128;
+    flags.renderFlags3 = 32;
+    flags.primMode = 0;
+    flags.envMode = 9;
     do {
         speed = func_150ADA68() * preset->speedRange + preset->speed;
         rnd = func_150ADA20();
@@ -2006,46 +1972,16 @@ void func_15198D88(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         z = arg1->z + preset->radius * sine2 * sine1;
         spawn.capacity = func_150ADA20() % (u32)(preset->fadeRange + 1) + preset->fade;
         spawn.timer = func_150ADA20() % (u32)(preset->lifeRange + 1) + preset->life;
-        motion.size = func_150ADA68() * preset->sizeRange + preset->size;
-        motion.growth = func_150ADA68() * preset->growthRange + preset->growth;
+        motion.width = func_150ADA68() * preset->sizeRange + preset->size;
+        motion.gravity = func_150ADA68() * preset->growthRange + preset->growth;
         motion.velocity.x = (x - arg0->position[0]) * speed;
         motion.velocity.y = (y - arg0->position[1]) * speed;
         motion.velocity.z = (z - arg0->position[2]) * speed;
-        func_15147DA0(&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0,
+        func_15147DA0((TrailEffectParams *)&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0,
                      arg0->unkC, arg0->group);
         state->unk7C -= 1.0f;
     } while (state->unk7C > 1.0f);
 }
-
-typedef struct CharacterFlamethrowerEmission {
-    void *texture;
-    char pad4[8]; /* Read only with flags 0x100 or negative size; absent here. */
-    s16 frame;
-    s16 frame_rate;
-    s16 position[3];
-    s16 velocity_x;
-    s16 velocity_z;
-    char pad1A[2];
-    u8 fraction_x;
-    u8 fraction_y;
-    u8 fraction_z;
-    s8 callback;
-    s16 velocity_y;
-    s16 acceleration;
-    s16 width;
-    s16 height;
-    s16 lifetime;
-    s8 fade;
-    char pad2B;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    u8 environment[3];
-    char pad33;
-    u16 flags;
-    char pad36[2];
-} CharacterFlamethrowerEmission;
 
 f32 func_150ADA68(void);
 /* Actor kinds that the flame searches accept. */
@@ -2053,7 +1989,7 @@ static const u8 D_800A8A9C[6] = { 6, 7, 8, 9, 10, 11 };
 
 void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
     f32 speed;
-    CharacterFlamethrowerEmission packet;
+    Game1944C0MovingEffectParams packet;
     f32 cosine1;
     f32 sine1;
     f32 cosine2;
@@ -2069,24 +2005,24 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
 
     state = (CharacterFlamethrowerJet *)arg0->state;
     preset = &D_800A8770[state->unk80];
-    packet.position[0] = arg0->position[0];
-    packet.position[1] = arg0->position[1];
-    packet.position[2] = arg0->position[2];
-    packet.fraction_x = 0;
-    packet.fraction_z = 0;
-    packet.fraction_y = 0;
+    packet.x = arg0->position[0];
+    packet.y = arg0->position[1];
+    packet.z = arg0->position[2];
+    packet.fx = 0;
+    packet.fy = 0;
+    packet.fz = 0;
     packet.red = 0xFF;
     packet.green = 0xFF;
     packet.blue = 0xFF;
-    packet.environment[0] = 0;
-    packet.environment[1] = 0;
-    packet.environment[2] = 0;
+    packet.env0 = 0;
+    packet.env1 = 0;
+    packet.env2 = 0;
     packet.alpha = 0xFF;
     packet.callback = -1;
     packet.flags = 0x12;
     packet.frame = 0;
-    packet.frame_rate = 0;
-    packet.texture = &D_80090514;
+    packet.step = 0;
+    packet.source = &D_80090514;
     packet.lifetime = 300;
     do {
         speed = func_150ADA68() * preset->speed_range + preset->speed;
@@ -2101,12 +2037,12 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         x = arg1->x + preset->radius * sine2 * cosine1;
         y = arg1->y - preset->radius * cosine2;
         z = arg1->z + preset->radius * sine2 * sine1;
-        packet.velocity_x = (x - arg0->position[0]) * speed;
-        packet.velocity_y = (y - arg0->position[1]) * speed;
-        packet.velocity_z = (z - arg0->position[2]) * speed;
-        packet.acceleration = func_150ADA20() % (u32)(preset->acceleration_range + 1) + preset->acceleration;
+        packet.vx = (x - arg0->position[0]) * speed;
+        packet.vy = (y - arg0->position[1]) * speed;
+        packet.vz = (z - arg0->position[2]) * speed;
+        packet.gravity = func_150ADA20() % (u32)(preset->acceleration_range + 1) + preset->acceleration;
         packet.fade = func_150ADA20() % (u32)(preset->fade_range + 1) + preset->fade;
-        packet.width = packet.height = func_150ADA20() % (u32)(preset->size_range + 1) + preset->size;
+        packet.scaleX = packet.scaleY = func_150ADA20() % (u32)(preset->size_range + 1) + preset->size;
         func_15167D84(&packet, 0, 0, -1, arg0->unkC, arg0->group);
         state->unk88 -= 1.0f;
     } while (state->unk88 > 1.0f);
@@ -2204,24 +2140,12 @@ typedef struct {
     u8 flags, field151;
     s16 field152;
 } CharacterFlamethrowerInitialState;
-typedef struct {
-    union {
-        Vec3f vector;
-        f32 values[3];
-    } position;
-    s16 lifetime;
-    u16 kind;
-    s32 flags;
-    u8 mode, id;
-    u8 pad16[6];
-} CharacterFlamethrowerFullSpawn;
-
 void func_15145EA4(s32 *, s32 *, s32, s32);
 LightEffect *func_1519C09C(s32, f32 *, u8, u8, u8, u8, u8, s32);
 
 void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 group) {
     CharacterFlamethrowerActor *result;
-    CharacterFlamethrowerFullSpawn spawn;
+    TrailEffectParams spawn;
     CharacterFlamethrowerInitialState initial;
     Actor *owner;
     Vec3f *inputs[2];
@@ -2232,11 +2156,11 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 gro
     if (owner->jointMatrices == NULL) {
         return NULL;
     }
-    spawn.id = arg1->kind;
-    spawn.lifetime = 0x12C;
-    spawn.kind = 0x12;
-    spawn.flags = 0xE;
-    spawn.mode = 0;
+    spawn.capacity = arg1->kind;
+    spawn.timer = 0x12C;
+    spawn.flags = 0x12;
+    spawn.callbackSet = 0xE;
+    spawn.updateCallback3 = 0;
     initial.seed = arg1->seed;
     inputs[0] = &initial.seed.first;
     inputs[1] = &initial.seed.second;
@@ -2251,7 +2175,7 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 gro
         s32 flag32;
         s32 flags;
 
-        spawn.position.vector = initial.firstPosition;
+        spawn.position = initial.firstPosition;
         initial.field128 = 0.0f;
         initial.field12C = 0.0f;
         initial.size = (f32)(u32)initial.seed.size;
@@ -2285,7 +2209,7 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 gro
                 D_8008F8A4[initial.seed.initialize](result);
             }
             if (arg1->flags & 1) {
-                state->unk148 = func_1519C09C((s32)result, spawn.position.values,
+                state->unk148 = func_1519C09C((s32)result, &spawn.position.x,
                                    arg1->red, arg1->green, arg1->blue, arg1->alpha,
                                    arg2, group);
             } else {
@@ -2421,58 +2345,9 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-typedef struct CharacterFlamethrowerSmokeParticle {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 lifetime;
-    s32 frame;
-    s32 frameSpeed;
-    u8 colors[10];
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 unk_22;
-    f32 scale;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 gravity;
-    u32 flags;
-    s32 visibility;
-    s8 bytes[6];
-    u8 viewMask;
-    u8 unk_67;
-    s16 minSize;
-    u8 unk_6A[2];
-    f32 maxSize;
-} CharacterFlamethrowerSmokeParticle;
-
-typedef struct CharacterFlamethrowerSmokeSpawn {
-    Vec3f position;
-    s16 life;
-    s16 flags;
-    s32 callbackSet;
-    s8 updateCallback3;
-    u8 capacity;
-    u8 unk_16[2];
-    s32 unk_18;
-} CharacterFlamethrowerSmokeSpawn;
-
-typedef struct CharacterFlamethrowerFlashEvent {
-    u8 flags;
-    u8 unk_1;
-    s16 duration;
-    u8 strength;
-    u8 viewMask;
-    s8 updateCallback;
-    u8 unk_7;
-} CharacterFlamethrowerFlashEvent;
-
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_15146078(f32 *, Vec3f *, Vec3f *);
-void *func_151D8868(u8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
@@ -2591,32 +2466,32 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     if (identity->jointMatrices && (identity->hiddenViews & 0xF) != 0xF) {
         state->unk_138 += (state->smoke.rate + func_150ADA68() * state->smoke.rate_range) * gFrameTimeStep;
         if (state->unk_138 > 1.0f) {
-            CharacterFlamethrowerSmokeSpawn spawn;
-            CharacterFlamethrowerBurstMotion motion;
-            CharacterFlamethrowerBurstFlags flags;
+            TrailEffectParams spawn;
+            TrailMotionParams motion;
+            TrailRenderParams flags;
 
-            flags.words[1] = 0x200005;
-            flags.words[2] = 0x1F0600;
-            flags.words[3] = 3;
-            flags.words[4] = 0x22;
-            flags.words[0] = 0;
-            flags.words[5] = 0x80;
-            flags.words[6] = 0x20;
-            flags.callback = 0;
-            flags.endCallback = 7;
+            flags.geometrySet = 0x200005;
+            flags.geometryClear = 0x1F0600;
+            flags.renderMode = 3;
+            flags.combineMode = 0x22;
+            flags.renderFlags = 0;
+            flags.renderFlags2 = 0x80;
+            flags.renderFlags3 = 0x20;
+            flags.primMode = 0;
+            flags.envMode = 7;
             spawn.flags = 0x15;
             spawn.callbackSet = 1;
             spawn.updateCallback3 = -1;
-            motion.red = 0x68;
-            motion.green = 0xA;
-            motion.blue = 0xFF;
+            motion.flags = 0x68;
+            motion.texture = 0xA;
+            motion.intensity = 0xFF;
             motion.unk_14 = -10000.0f;
-            motion.unk_1C = state->smoke.unk_40;
-            motion.unk_1E = state->smoke.unk_42;
+            motion.fadeOutStart = state->smoke.unk_40;
+            motion.fadeOutRate = state->smoke.unk_42;
             do {
                 spawn.capacity = func_150ADA20() % (state->smoke.fade_range + 1) + state->smoke.fade;
-                spawn.life = func_150ADA20() % (state->smoke.life_range + 1) + state->smoke.life;
-                motion.size = func_150ADA68() * state->smoke.size_range + state->smoke.size;
+                spawn.timer = func_150ADA20() % (state->smoke.life_range + 1) + state->smoke.life;
+                motion.width = func_150ADA68() * state->smoke.size_range + state->smoke.size;
                 {
                     Vec3f direction;
                     Vec3f basis1;
@@ -2636,7 +2511,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
                         motion.velocity.x = (basis1.x * cone1 + basis2.x * cone2 + direction.x) * speed;
                         motion.velocity.y = (basis1.y * cone1 + basis2.y * cone2 + direction.y) * speed;
                         motion.velocity.z = (basis1.z * cone1 + basis2.z * cone2 + direction.z) * speed;
-                        motion.growth = func_150ADA68() * state->smoke.growth_range + state->smoke.growth;
+                        motion.gravity = func_150ADA68() * state->smoke.growth_range + state->smoke.growth;
                         motion.alpha = func_150ADA68() * state->smoke.alpha_range + state->smoke.alpha;
                         func_15147DA0(&spawn, &motion, 0, 1, 0, 0, 0, 0, 0, 0, 0, &flags, 0, arg0->unkC, arg0->group);
                     }
@@ -2648,21 +2523,21 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     if (identity->jointMatrices && (identity->hiddenViews & 0xF) != 0xF) {
         state->unk_13C += (state->particle.rate + func_150ADA68() * state->particle.rate_range) * gFrameTimeStep;
         if (state->unk_13C > 1.0f) {
-            CharacterFlamethrowerSmokeParticle particle;
+            SpriteEffectParams particle;
 
-            particle.colors[9] = 0x28;
+            particle.texture = 0x28;
             particle.modes = 0x2203;
             particle.geometrySet = 0x200005;
             particle.geometryClear = 0x1F0600;
             particle.frame = 0;
             particle.frameSpeed = 0;
-            particle.colors[0] = 0xFF;
-            particle.colors[1] = 0xFF;
-            particle.colors[2] = 0xFF;
-            particle.colors[3] = 0xFF;
-            particle.colors[4] = 0xFF;
-            particle.colors[5] = 0xFF;
-            particle.colors[6] = 0xFF;
+            particle.red = 0xFF;
+            particle.green = 0xFF;
+            particle.blue = 0xFF;
+            particle.colorAlpha = 0xFF;
+            particle.red2 = 0xFF;
+            particle.green2 = 0xFF;
+            particle.blue2 = 0xFF;
             particle.position = first;
             particle.offset.x = 0.0f;
             particle.offset.y = 0.0f;
@@ -2670,17 +2545,17 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
             particle.fadeTime = state->particle.fadeTime;
             particle.fadeRate = state->particle.fadeRate;
             particle.unk_22 = 1;
-            particle.scale = 1.0f;
+            particle.unk_24 = 1.0f;
             particle.flags = 0xC207;
-            particle.bytes[0] = 6;
-            particle.bytes[1] = 8;
-            particle.bytes[2] = -1;
-            particle.bytes[3] = -1;
-            particle.bytes[4] = -1;
-            particle.bytes[5] = 0;
+            particle.unk_60 = 6;
+            particle.unk_61 = 8;
+            particle.updateCallback = -1;
+            particle.expiredCallback = -1;
+            particle.drawCallback = -1;
+            particle.callbackSet = 0;
             do {
-                particle.lifetime = func_150ADA20() % (state->particle.life_range + 1) + state->particle.life;
-                particle.colors[7] = func_150ADA20() % (state->particle.alpha_range + 1) + state->particle.alpha;
+                particle.timer = func_150ADA20() % (state->particle.life_range + 1) + state->particle.life;
+                particle.alpha = func_150ADA20() % (state->particle.alpha_range + 1) + state->particle.alpha;
                 particle.halfWidth = particle.halfHeight = func_150ADA68() * state->particle.size_range + state->particle.size;
                 {
                     Vec3f direction2;
@@ -2721,14 +2596,14 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     if ((state->flags150 & 8) && identity->camera != NULL) {
         state->unk_152 -= gFrameTicks;
         if (state->unk_152 < 0) {
-            CharacterFlamethrowerFlashEvent event;
+            Game205C90EffectParams event;
 
             event.flags = 1;
-            event.duration = func_150ADA20() % 21U + 20;
+            event.timer = func_150ADA20() % 21U + 20;
             event.viewMask = 1 << identity->camera->viewIndex;
             event.strength = func_150ADA20() % 7U + 2;
             event.updateCallback = -1;
-            func_151D8868((u8 *)&event, 0, arg0->unkC, arg0->group);
+            func_151D8868(&event, 0, arg0->unkC, arg0->group);
             state->unk_152 = func_150ADA20() % 21U + 120;
         }
     }
@@ -2737,7 +2612,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_15144528(f32, f32, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1508B20C(f32, f32, f32, f32);
 
 typedef struct CharacterFlamethrowerSparkMotion {
@@ -2757,27 +2632,27 @@ typedef struct CharacterFlamethrowerSpark {
 } CharacterFlamethrowerSpark;
 
 typedef struct CharacterFlamethrowerSparkPacket {
-    u8 kind;
-    u8 mode;
-    s16 flags;
-    s16 lifetime;
+    u8 texture;
+    u8 callbackSet;
+    s16 modes;
+    s16 timer;
     u8 pad06[2];
-    s32 unk08;
-    s32 unk0C;
+    s32 frame;
+    s32 frameSpeed;
     u8 color[4];
-    f32 unk14;
-    f32 unk18;
-    Vec3f start;
-    Vec3f end;
+    f32 width;
+    f32 height;
+    Vec3f position;
+    Vec3f unk_28;
     f32 unk34;
     f32 unk38;
     f32 unk3C;
-    s32 unk40;
-    u8 unk44;
-    u8 unk45;
-    u8 unk46;
-    u8 unk47;
-    s32 unk48;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;
+    u8 unk_46;
+    u8 unk_47;
+    s32 visibility;
 } CharacterFlamethrowerSparkPacket;
 
 s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
@@ -2969,35 +2844,35 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
                 }
                 prior = current;
             } while ((j != arg0->point_index) && (found == 0));
-            packet.unk08 = 0;
-            packet.unk0C = 0;
+            packet.frame = 0;
+            packet.frameSpeed = 0;
             motion.unk1C = state->kind.emitter.unk78;
             motion.unk20 = state->kind.emitter.unk7C;
             motion.unk24 = state->kind.emitter.unk8C;
             motion.unk28 = state->kind.emitter.unk80;
             motion.unk2A = state->kind.emitter.unk82;
-            packet.flags = 0x2203;
+            packet.modes = 0x2203;
             packet.color[0] = 0xFF;
             packet.unk38 = 0.0f;
-            packet.mode = 0;
+            packet.callbackSet = 0;
             packet.color[1] = 0xFF;
             packet.color[2] = 0xFF;
             packet.color[3] = 0xFF;
             packet.unk34 = 1.0f;
             packet.unk3C = 1.0f;
-            packet.unk40 = 0x40CC05E1;
-            packet.unk45 = 0xFF;
-            packet.unk46 = 0;
-            packet.unk47 = 7;
-            packet.unk48 = 0;
+            packet.flags = 0x40CC05E1;
+            packet.intensity = 0xFF;
+            packet.unk_46 = 0;
+            packet.unk_47 = 7;
+            packet.visibility = 0;
             headPoint = &points[head];
             nextPoint = &points[next];
             do {
                 a = func_150ADA68() * state->kind.emitter.unk60 + state->kind.emitter.unk58;
                 b = func_150ADA68() * state->kind.emitter.unk64 + state->kind.emitter.unk5C;
                 speed = func_150ADA68() * state->kind.emitter.unk6C + state->kind.emitter.unk68;
-                packet.unk14 = 24.222889f * a;
-                packet.unk18 = 3.4404585f * b;
+                packet.width = 24.222889f * a;
+                packet.height = 3.4404585f * b;
                 motion.velocity.x = nextPoint->velocity.x * speed;
                 motion.velocity.y = nextPoint->velocity.y * speed;
                 motion.velocity.z = nextPoint->velocity.z * speed;
@@ -3006,21 +2881,21 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
                 motion.origin_velocity.z = headPoint->velocity.z * speed;
                 motion.unk18 = func_150ADA68() * state->kind.emitter.unk74 + state->kind.emitter.unk70;
                 if (func_150ADA20() & 1) {
-                    packet.kind = 0x13;
+                    packet.texture = 0x13;
                 } else {
-                    packet.kind = 0x14;
+                    packet.texture = 0x14;
                 }
-                packet.lifetime = func_150ADA20() % (state->kind.emitter.life_range + 1) + state->kind.emitter.life;
+                packet.timer = func_150ADA20() % (state->kind.emitter.life_range + 1) + state->kind.emitter.life;
                 math_spherical_to_vector(func_150ADA20() & 0xFF, (func_150ADA20() & 0x7F) - 0x3F, size, &offset);
-                packet.start.x = position.x + offset.x;
-                packet.start.y = position.y + offset.y;
-                packet.start.z = position.z + offset.z;
-                packet.end.x = packet.start.x + direction.x;
-                packet.end.y = packet.start.y + direction.y;
-                packet.end.z = packet.start.z + direction.z;
-                packet.unk44 = func_150ADA20() % (state->kind.emitter.unk89 + 1) + state->kind.emitter.unk88;
+                packet.position.x = position.x + offset.x;
+                packet.position.y = position.y + offset.y;
+                packet.position.z = position.z + offset.z;
+                packet.unk_28.x = packet.position.x + direction.x;
+                packet.unk_28.y = packet.position.y + direction.y;
+                packet.unk_28.z = packet.position.z + direction.z;
+                packet.alpha = func_150ADA20() % (state->kind.emitter.unk89 + 1) + state->kind.emitter.unk88;
                 mode = ((func_150ADA20() & 1) ? 1 : 0) | 2;
-                spark = func_1513D2F0(&packet, D_800A4AA0, 0x1F, 0x22, 0, 0x1A, mode, 0, 0, 0x2C, arg0->unkC, arg0->group);
+                spark = func_1513D2F0((BeamEffectParams *)&packet, D_800A4AA0, 0x1F, 0x22, 0, 0x1A, mode, 0, 0, 0x2C, arg0->unkC, arg0->group);
                 if (spark != NULL) {
                     memcpy(&spark->motion, &motion, sizeof(motion));
                 }

@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_render_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/effects/effects_sight.c
@@ -63,22 +64,6 @@ void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-typedef struct Sight8FCCVector { s32 words[3]; } Sight8FCCVector;
-typedef struct Sight8FCCDescriptor {
-    u8 texture, callbackSet;
-    u16 modes;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 frame, frameSpeed;
-    u8 colors[4];
-    f32 width, height;
-    Sight8FCCVector position, direction;
-    f32 scales[3];
-    u32 flags;
-    u8 channels[4];
-    s32 visibility;
-    u8 pad4C[0xC];
-} Sight8FCCDescriptor;
 typedef struct SightBeamState {
     f32 field00;            // x of the point, centre + sine * radius
     f32 field04;
@@ -193,11 +178,11 @@ s32 func_151C71A0(Zone *arg0) {
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 f32 func_150ADA68(void);
-void func_151C9198(ModelEffect **, Sight8FCCVector *, void *, s32, s32, u8, u8, u8, s32);
-void *func_1513D4B8(void *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void func_151C9198(ModelEffect **, Vec3f *, void *, s32, s32, u8, u8, u8, s32);
+void *func_1513D4B8(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8, u8, s32);
+s32 func_151C8FCC(s32, Vec3f *, Vec3f *, u8, u8, u8, s32, u8, u8, s32);
 s32 func_151C87AC(SoundSource *, s32, s32, s32, s32, s32, s16 *);
 
 SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
@@ -206,7 +191,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
                                u8 arg15, u8 arg16, u8 arg17, u8 arg18, f32 arg19, f32 arg20, u8 arg21,
                                u8 arg22, s32 group) {
     SightBeamEffect *effect;
-    Sight8FCCDescriptor descriptor;
+    BeamEffectParams descriptor;
     SightBeamState beam;
     s32 position[3];
 
@@ -242,15 +227,15 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     {
         f32 back[3];
 
-        descriptor.scales[0] = end[0] - start[0];
-        descriptor.scales[1] = end[1] - start[1];
-        descriptor.scales[2] = end[2] - start[2];
-        back[0] = -descriptor.scales[0];
-        back[1] = -descriptor.scales[1];
-        back[2] = -descriptor.scales[2];
-        func_151C9198(beam.effects0, (Sight8FCCVector *)start, triangle0, (s32)back, (s32)beam.area0,
+        descriptor.unk_34.x = end[0] - start[0];
+        descriptor.unk_34.y = end[1] - start[1];
+        descriptor.unk_34.z = end[2] - start[2];
+        back[0] = -descriptor.unk_34.x;
+        back[1] = -descriptor.unk_34.y;
+        back[2] = -descriptor.unk_34.z;
+        func_151C9198(beam.effects0, (Vec3f *)start, triangle0, (s32)back, (s32)beam.area0,
                       red < blue, arg15, arg22, 0);
-        func_151C9198(beam.effects1, (Sight8FCCVector *)end, triangle1, (s32)descriptor.scales,
+        func_151C9198(beam.effects1, (Vec3f *)end, triangle1, (s32)&descriptor.unk_34.x,
                       (s32)beam.area1, red < blue, arg15, arg22, 0);
         if (beam.effects0[0] == NULL || beam.effects0[1] == NULL || beam.effects0[2] == NULL ||
             beam.effects1[0] == NULL || beam.effects1[1] == NULL || beam.effects1[2] == NULL) {
@@ -281,9 +266,9 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     if (light) {
         LightSettings lightDesc;
 
-        position[0] = descriptor.scales[0] * 0.5f + start[0];
-        position[1] = descriptor.scales[1] * 0.5f + start[1];
-        position[2] = descriptor.scales[2] * 0.5f + start[2];
+        position[0] = descriptor.unk_34.x * 0.5f + start[0];
+        position[1] = descriptor.unk_34.y * 0.5f + start[1];
+        position[2] = descriptor.unk_34.z * 0.5f + start[2];
         lightDesc.flags = 2;
         lightDesc.updateCallback = 2;
         lightDesc.timer = 300;
@@ -296,22 +281,22 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
     descriptor.texture = 0x59;
     descriptor.callbackSet = 6;
     descriptor.modes = 0x5A03;
-    descriptor.lifetime = 300;
+    descriptor.timer = 300;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.colors[0] = red;
-    descriptor.colors[1] = green;
-    descriptor.colors[2] = blue;
-    descriptor.colors[3] = 0xFF;
+    descriptor.red = red;
+    descriptor.green = green;
+    descriptor.blue = blue;
+    descriptor.colorAlpha = 0xFF;
     descriptor.width = 0.0f;
     descriptor.height = 20.0f;
-    descriptor.position = *(Sight8FCCVector *)start;
-    descriptor.direction = *(Sight8FCCVector *)end;
+    descriptor.position = *(Vec3f *)start;
+    descriptor.unk_28 = *(Vec3f *)end;
     descriptor.flags = (gLevel == LEVEL_W5_BANK ? 0 : 0x02000000) | 0x6C0000 | 0x40000000;
-    descriptor.channels[0] = 0xFF;
-    descriptor.channels[1] = 0xFF;
-    descriptor.channels[2] = 0;
-    descriptor.channels[3] = 6;
+    descriptor.alpha = 0xFF;
+    descriptor.intensity = 0xFF;
+    descriptor.unk_46 = 0;
+    descriptor.unk_47 = 6;
     effect = func_1513D4B8(&descriptor, &D_800A4AA0, 0x1A, 0, 0, 0x18, 0, 0xA0, arg22, group);
     if (effect != NULL) {
         SightBeamState *state;
@@ -327,7 +312,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
             Vec3f from1;
             Vec3f to1;
 
-            direction = *(Vec3f *)descriptor.scales;
+            direction = descriptor.unk_34;
             if (vector_normalize(&direction.x, &direction.x, &length, &inverse) != 0 && arg16) {
                 from0.x = direction.x * 20.0f + start[0];
                 from0.y = direction.y * 20.0f + start[1];
@@ -341,11 +326,11 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
                 to1.x = from1.x - direction.x * 500.0f;
                 to1.y = from1.y - direction.y * 500.0f;
                 to1.z = from1.z - direction.z * 500.0f;
-                state->field34 = (FlareBeamEffect *)func_151C8FCC((s32)effect, (Sight8FCCVector *)&from0,
-                                               (Sight8FCCVector *)&to0, red, green, blue,
+                state->field34 = (FlareBeamEffect *)func_151C8FCC((s32)effect, &from0,
+                                               &to0, red, green, blue,
                                                (s32)beam.area0, arg15, arg22, group);
-                state->field38 = (FlareBeamEffect *)func_151C8FCC((s32)effect, (Sight8FCCVector *)&from1,
-                                               (Sight8FCCVector *)&to1, red, green, blue,
+                state->field38 = (FlareBeamEffect *)func_151C8FCC((s32)effect, &from1,
+                                               &to1, red, green, blue,
                                                (s32)beam.area1, arg15, arg22, group);
             } else {
                 state->field34 = NULL;
@@ -651,7 +636,7 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 void *func_15164F0C(u8, u8, void *, u8, s32);
-void *func_151D8868(s8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -661,13 +646,7 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
     ParticleSurfaceEmitter burst;
     s32 position[3];
     LightSettings light;
-    struct {
-        s8 field0;
-        s16 field2;
-        s8 field4;
-        s8 field5;
-        s8 field6;
-    } event;
+    Game205C90EffectParams event;
 
     burst.spread = 491.0f;
     burst.config.speedBase = 0.0605f;
@@ -722,12 +701,12 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
     if (actor != NULL) {
         func_15164F0C(2, actor->camera->viewIndex, NULL, arg1->unk_0C,
                       arg1->link.group);
-        event.field0 = 1;
-        event.field2 = 0x28;
-        event.field5 = 1;
-        event.field4 = 8;
-        event.field6 = -1;
-        func_151D8868(&event.field0, 0, 0xFF, 0);
+        event.flags = 1;
+        event.timer = 0x28;
+        event.viewMask = 1;
+        event.strength = 8;
+        event.updateCallback = -1;
+        func_151D8868(&event, 0, 0xFF, 0);
     }
     if (actor != NULL) {
         func_1505D024(actor, D_800AAC30[state->field94], 0, -1);
@@ -750,16 +729,16 @@ typedef struct Sight8FCCParameters {
     u8 states[5];
 } Sight8FCCParameters;
 
-s32 func_151C8FCC(s32 arg0, Sight8FCCVector *arg1, Sight8FCCVector *arg2,
+s32 func_151C8FCC(s32 arg0, Vec3f *arg1, Vec3f *arg2,
                   u8 arg3, u8 arg4, u8 arg5, s32 visibility, u8 arg7,
                   u8 arg8, s32 group) {
     s32 result;
     Sight8FCCParameters parameters;
-    Sight8FCCDescriptor descriptor;
+    BeamEffectParams descriptor;
     s32 owner;
 
     descriptor.position = *arg1;
-    descriptor.direction = *arg2;
+    descriptor.unk_28 = *arg2;
     owner = arg0;
     parameters.values[0] = 30.1f;
     parameters.values[1] = 30.1f;
@@ -771,23 +750,23 @@ s32 func_151C8FCC(s32 arg0, Sight8FCCVector *arg1, Sight8FCCVector *arg2,
     parameters.values[7] = 0.3f;
     descriptor.texture = 0x15;
     descriptor.modes = 0x3403;
-    descriptor.lifetime = 0x12C;
+    descriptor.timer = 0x12C;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.colors[0] = arg3;
-    descriptor.colors[1] = arg4;
-    descriptor.colors[2] = arg5;
-    descriptor.colors[3] = 0xFF;
+    descriptor.red = arg3;
+    descriptor.green = arg4;
+    descriptor.blue = arg5;
+    descriptor.colorAlpha = 0xFF;
     descriptor.width = 0.0f;
     descriptor.height = 0.0f;
-    descriptor.scales[0] = 1.0f;
-    descriptor.scales[1] = 1.0f;
-    descriptor.scales[2] = 1.0f;
+    descriptor.unk_34.x = 1.0f;
+    descriptor.unk_34.y = 1.0f;
+    descriptor.unk_34.z = 1.0f;
     descriptor.flags = (arg7 ? 0x01000000 : 0) | 0x024D2006 | 0x40000000;
-    descriptor.channels[1] = 0xFF;
-    descriptor.channels[0] = 0xFF;
-    descriptor.channels[2] = 0;
-    descriptor.channels[3] = 6;
+    descriptor.intensity = 0xFF;
+    descriptor.alpha = 0xFF;
+    descriptor.unk_46 = 0;
+    descriptor.unk_47 = 6;
     descriptor.callbackSet = 3;
     parameters.states[0] = 0;
     parameters.states[1] = 0;
@@ -795,7 +774,7 @@ s32 func_151C8FCC(s32 arg0, Sight8FCCVector *arg1, Sight8FCCVector *arg2,
     parameters.states[3] = 0;
     parameters.multiplier = 1.0f;
     parameters.states[4] = 0;
-    descriptor.visibility = visibility;
+    descriptor.visibility = (s16 *)visibility;
     parameters.values[8] = 0.000001f;
     result = func_151407D0(&parameters, 100, &descriptor, 0, 0, 0, 0, 1, arg8, group);
     if (result != 0) {
@@ -803,31 +782,9 @@ s32 func_151C8FCC(s32 arg0, Sight8FCCVector *arg1, Sight8FCCVector *arg2,
     }
     return result;
 }
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 func_15144E80(void *, void *, void *, void *);
 void func_15145974(void *, f32 *, f32 *);
-
-/* func_1513264C copies all 0x7C bytes into the spawned effect. */
-typedef struct SightSpawnDescriptor {
-    f32 scale0, scale1, field08, field0C;
-    f32 pitch, yaw, roll;
-    f32 scale[3];
-    Sight8FCCVector position;
-    f32 motion[7];
-    s32 flags;
-    s16 lifetime, kind;
-    s8 callbackSet;
-    u8 pad59[3];
-    s32 visibility;
-    u8 channels[8];
-    s8 matrixCallback, drawCallback, field6A;
-    u8 pad6B;
-    s32 actor;
-    s8 actorKey;
-    u8 pad71;
-    s16 fadeTime, fadeRate;
-    u8 pad76[6];
-} SightSpawnDescriptor;
 
 typedef struct SightSpawnCommand {
     s16 id;
@@ -842,48 +799,48 @@ typedef struct SightSpawnCommands {
     SightSpawnCommand entries[2];
 } SightSpawnCommands;
 
-void func_151C9198(ModelEffect **arg0, Sight8FCCVector *arg1,
+void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
                    void *arg2, s32 arg3, s32 visibility, u8 arg5, u8 arg6, u8 arg7, s32 group) {
-    Sight8FCCVector vector0, vector1, vector2;
-    SightSpawnDescriptor descriptor;
+    Vec3f vector0, vector1, vector2;
+    ModelEffectParams descriptor;
     ModelEffect *result;
     SightSpawnCommands commands;
     s32 i;
 
     if (func_15144E80(arg2, &vector0, &vector1, &vector2) != 0) {
-        func_15145974(&vector2, &descriptor.yaw, &descriptor.pitch);
-        descriptor.scale0 = 1.0f;
-        descriptor.scale1 = 1.0f;
-        descriptor.scale[0] = 1.0f;
-        descriptor.scale[1] = 1.0f;
-        descriptor.scale[2] = 1.0f;
-        descriptor.field0C = 0.4f;
-        descriptor.pitch += 90.0f;
-        descriptor.field08 = 0.4f;
-        descriptor.roll = 0.0f;
+        func_15145974(&vector2, &descriptor.rotation.y, &descriptor.rotation.x);
+        descriptor.unk_00 = 1.0f;
+        descriptor.unk_04 = 1.0f;
+        descriptor.scale.x = 1.0f;
+        descriptor.scale.y = 1.0f;
+        descriptor.scale.z = 1.0f;
+        descriptor.unk_0C = 0.4f;
+        descriptor.rotation.x += 90.0f;
+        descriptor.unk_08 = 0.4f;
+        descriptor.rotation.z = 0.0f;
         descriptor.position = *arg1;
-        descriptor.motion[0] = 0.0f;
-        descriptor.motion[1] = 0.0f;
-        descriptor.motion[2] = 0.0f;
-        descriptor.motion[3] = 0.0f;
-        descriptor.motion[4] = 0.0f;
-        descriptor.motion[5] = 0.0f;
-        descriptor.motion[6] = 0.0f;
+        descriptor.velocity.x = 0.0f;
+        descriptor.velocity.y = 0.0f;
+        descriptor.velocity.z = 0.0f;
+        descriptor.rotationSpeed.x = 0.0f;
+        descriptor.rotationSpeed.y = 0.0f;
+        descriptor.rotationSpeed.z = 0.0f;
+        descriptor.gravity = 0.0f;
         descriptor.flags = (arg6 ? 0x400 : 0) | 0x800 | 0x100 | 0x10000 | 0x4000 | 0x40000 | 0x80000;
-        descriptor.lifetime = 0x12C;
-        descriptor.kind = 0x36;
+        descriptor.timer = 0x12C;
+        descriptor.modelIndex = 0x36;
         descriptor.callbackSet = 0;
-        descriptor.visibility = visibility;
-        descriptor.channels[0] = 0xFF;
-        descriptor.channels[1] = 0;
-        descriptor.channels[2] = 0;
-        descriptor.channels[3] = 0;
-        descriptor.channels[4] = 0;
-        descriptor.channels[5] = 0;
-        descriptor.channels[6] = 0;
-        descriptor.channels[7] = 0;
+        descriptor.visibility = (s16 *)visibility;
+        descriptor.alpha = 0xFF;
+        descriptor.updateCallback = 0;
+        descriptor.updateCallback2 = 0;
+        descriptor.groundCallback = 0;
+        descriptor.unk_64 = 0;
+        descriptor.wallCallback = 0;
+        descriptor.expiredCallback = 0;
+        descriptor.unk_67 = 0;
         descriptor.matrixCallback = 2;
-        descriptor.field6A = 0;
+        descriptor.unk_6A = 0;
         descriptor.actor = 0;
         descriptor.actorKey = 0;
         descriptor.fadeTime = 1;
@@ -909,7 +866,7 @@ void func_151C9198(ModelEffect **arg0, Sight8FCCVector *arg1,
             commands.entries[0].id = 0x8B;
             commands.entries[1].id = 0x8C;
         }
-        descriptor.kind = 0x37;
+        descriptor.modelIndex = 0x37;
         descriptor.matrixCallback = 0;
         result = func_15132A4C(&descriptor, 3, 0xFF, 0x14, arg7, group);
         arg0[1] = result;
@@ -919,7 +876,7 @@ void func_151C9198(ModelEffect **arg0, Sight8FCCVector *arg1,
             }
             memcpy(arg0[1] + 1, &commands, 0x14);
         }
-        descriptor.kind = 0x38;
+        descriptor.modelIndex = 0x38;
         if (arg5) {
             commands.entries[0].id = 0x89;
             commands.entries[1].id = 0x8A;
@@ -1250,29 +1207,8 @@ typedef struct SightTwinPayload {
     u8 reserved_55[3];
 } SightTwinPayload;
 
-typedef struct SightTwinSpawn {
-    f32 x, y, z, halfHeight;
-    u8 texture;
-    u8 reserved_11;
-    s16 lifetime;
-    u16 flags;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 value_1A, envRed, envGreen, envBlue;
-    u8 envAlpha, primRed, primGreen, primBlue, primAlpha, value_23;
-    s32 renderFlags;
-    u32 geometrySet;
-    s32 geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
-    u8 primMode, envMode;
-    u8 reserved_42[2];
-    u8 view;
-    u8 reserved_45[3];
-    f32 scaleS, scaleT, offsetS, offsetT;
-} SightTwinSpawn;
-
-
 void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
-    SightTwinSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
     s32 flags;
@@ -1286,15 +1222,15 @@ void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     payload.owner = camera;
     flags = arg3 == -1 ? 0 : 4;
     payload.flags = flags;
-    spawn.lifetime = 300;
+    spawn.timer = 300;
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    spawn.value_1A = 7;
-    spawn.primRed = 0xFF;
-    spawn.primGreen = 0xFF;
-    spawn.primBlue = 0xFF;
-    spawn.primAlpha = 0xFF;
-    spawn.value_23 = 0xFF;
+    spawn.eventCallback = 7;
+    spawn.prim[0] = 0xFF;
+    spawn.prim[1] = 0xFF;
+    spawn.prim[2] = 0xFF;
+    spawn.prim[3] = 0xFF;
+    spawn.unk_23 = 0xFF;
     payload.value_54 = arg3;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
@@ -1305,7 +1241,7 @@ void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.envMode = 0xA;
     spawn.view = camera->viewIndex;
     spawn.x = D_800AAD58[arg1];
-    spawn.z = D_800AAD30[arg1];
+    spawn.halfWidth = D_800AAD30[arg1];
     spawn.y = 0.0f;
     spawn.halfHeight = D_800AAD44[arg1];
     spawn.texture = 0xFF;
@@ -1319,21 +1255,21 @@ void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     payload.value_20 = D_800AAD94[arg1][gViewLastIndex == 1];
     payload.value_1C = 0.0f;
     payload.selector = 3;
-    spawn.envRed = D_800AAC90[arg1].r;
-    spawn.envGreen = D_800AAC90[arg1].g;
-    spawn.envBlue = D_800AAC90[arg1].b;
-    spawn.envAlpha = D_800AAC90[arg1].a;
+    spawn.env[0] = D_800AAC90[arg1].r;
+    spawn.env[1] = D_800AAC90[arg1].g;
+    spawn.env[2] = D_800AAC90[arg1].b;
+    spawn.env[3] = D_800AAC90[arg1].a;
     object = func_1515548C(&spawn, 8, 0, 0, 0x58, arg4, 1);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     payload.selector = 0;
-    spawn.z = D_800AAD30[arg1] + 2.0f;
+    spawn.halfWidth = D_800AAD30[arg1] + 2.0f;
     spawn.halfHeight = D_800AAD44[arg1] + 2.0f;
-    spawn.envRed = D_800AACE0[arg1].r;
-    spawn.envGreen = D_800AACE0[arg1].g;
-    spawn.envBlue = D_800AACE0[arg1].b;
-    spawn.envAlpha = D_800AACE0[arg1].a;
+    spawn.env[0] = D_800AACE0[arg1].r;
+    spawn.env[1] = D_800AACE0[arg1].g;
+    spawn.env[2] = D_800AACE0[arg1].b;
+    spawn.env[3] = D_800AACE0[arg1].a;
     object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
@@ -1344,14 +1280,14 @@ void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
 #define SIGHT_SET_CORNER(flags, corner) ((flags) &= ~6, (flags) |= (corner) << 1)
 
 void func_151CA6A0(Camera *camera, u8 arg1) {
-    SightTwinSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
 
     payload.selector = 0;
     payload.flags = 0;
     spawn.halfHeight = 25.0f;
-    spawn.z = 25.0f;
+    spawn.halfWidth = 25.0f;
     payload.owner = camera;
     payload.value_04 = 0.0f;
     payload.value_08 = 130.0f;
@@ -1360,20 +1296,20 @@ void func_151CA6A0(Camera *camera, u8 arg1) {
     } else {
         spawn.texture = 0x5D;
     }
-    spawn.lifetime = 300;
+    spawn.timer = 300;
     spawn.flags = (1 << (camera->viewIndex + 11)) | 0x50;
     spawn.fadeTime = 1;
     spawn.fadeRate = 255;
-    spawn.value_1A = 7;
-    spawn.envRed = 0;
-    spawn.envGreen = 255;
-    spawn.envBlue = 0;
-    spawn.envAlpha = 130;
-    spawn.primRed = 255;
-    spawn.primGreen = 255;
-    spawn.primBlue = 255;
-    spawn.primAlpha = 255;
-    spawn.value_23 = 255;
+    spawn.eventCallback = 7;
+    spawn.env[0] = 0;
+    spawn.env[1] = 255;
+    spawn.env[2] = 0;
+    spawn.env[3] = 130;
+    spawn.prim[0] = 255;
+    spawn.prim[1] = 255;
+    spawn.prim[2] = 255;
+    spawn.prim[3] = 255;
+    spawn.unk_23 = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1421,7 +1357,7 @@ void func_151CA6A0(Camera *camera, u8 arg1) {
         spawn.x = 0.0f;
         spawn.y = 0.0f;
         spawn.halfHeight = 3.0f;
-        spawn.z = 3.0f;
+        spawn.halfWidth = 3.0f;
         spawn.texture = 0x99;
         spawn.flags = (1 << (camera->viewIndex + 11)) | 0x50;
         spawn.renderMode = 8;
@@ -1475,40 +1411,7 @@ void func_151CAACC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
 void *memcpy(void *, const void *, u32);
 
 void func_151CAB78(Camera *arg0, u8 arg1) {
-    struct {
-        f32 x;
-        f32 y;
-        f32 width;
-        f32 height;
-        u8 type;
-        u8 pad11;
-        s16 angle;
-        s16 flags;
-        s16 count;
-        s16 color;
-        u8 mode;
-        u8 arg1;
-        u8 arg2;
-        u8 arg3;
-        u8 time;
-        u8 color0;
-        u8 color1;
-        u8 color2;
-        u8 color3;
-        u8 color4;
-        s32 field24;
-        s32 field28;
-        s32 field2C;
-        s32 field30;
-        s32 field34;
-        s32 field38;
-        s32 field3C;
-        u8 field40;
-        u8 field41;
-        u8 pad42[2];
-        u8 field44;
-        u8 pad45[0x13];
-    } spawn;
+    ScreenEffectParams spawn;
     struct {
         Camera *owner;
         f32 zero;
@@ -1530,35 +1433,35 @@ void func_151CAB78(Camera *arg0, u8 arg1) {
     } else {
         multiplier = 1.0f;
     }
-    spawn.type = 100;
-    spawn.angle = 300;
-    spawn.height = multiplier * 12.0f;
-    spawn.width = spawn.height;
+    spawn.texture = 100;
+    spawn.timer = 300;
+    spawn.halfHeight = multiplier * 12.0f;
+    spawn.halfWidth = spawn.halfHeight;
     spawn.flags = (1 << (arg0->viewIndex + 11)) | 0x50;
-    spawn.count = 1;
-    spawn.color = 255;
-    spawn.mode = 7;
-    spawn.arg1 = 255;
-    spawn.arg2 = 200;
-    spawn.time = 130;
-    spawn.color0 = 255;
-    spawn.color1 = 255;
-    spawn.arg3 = 0;
-    spawn.color2 = 255;
-    spawn.color3 = 255;
-    spawn.color4 = 255;
-    spawn.field24 = 0;
-    spawn.field28 = 0x200004;
-    spawn.field2C = 0x1F0601;
-    spawn.field30 = 8;
-    spawn.field34 = 0x44;
-    spawn.field38 = 0x80;
-    spawn.field3C = 0x20;
-    spawn.field40 = 0;
-    spawn.field41 = 10;
+    spawn.fadeTime = 1;
+    spawn.fadeRate = 255;
+    spawn.eventCallback = 7;
+    spawn.env[0] = 255;
+    spawn.env[1] = 200;
+    spawn.env[3] = 130;
+    spawn.prim[0] = 255;
+    spawn.prim[1] = 255;
+    spawn.env[2] = 0;
+    spawn.prim[2] = 255;
+    spawn.prim[3] = 255;
+    spawn.unk_23 = 255;
+    spawn.renderFlags = 0;
+    spawn.geometrySet = 0x200004;
+    spawn.geometryClear = 0x1F0601;
+    spawn.renderMode = 8;
+    spawn.combineMode = 0x44;
+    spawn.renderFlags2 = 0x80;
+    spawn.renderFlags3 = 0x20;
+    spawn.primMode = 0;
+    spawn.envMode = 10;
     spawn.x = 0.0f;
     spawn.y = 0.0f;
-    spawn.field44 = arg0->viewIndex;
+    spawn.view = arg0->viewIndex;
     mode = arg1 ? 4 : 0;
     object = func_1515548C(&spawn, mode, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
@@ -1574,14 +1477,14 @@ typedef struct SightWarpEffect {
 } SightWarpEffect;
 
 void func_151CAD28(Camera *camera, u8 arg1) {
-    SightTwinSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
 
     payload.selector = 0;
     payload.flags = 0;
     spawn.halfHeight = 25.0f;
-    spawn.z = 25.0f;
+    spawn.halfWidth = 25.0f;
     payload.owner = camera;
     payload.value_04 = 0.0f;
     payload.value_08 = 130.0f;
@@ -1590,20 +1493,20 @@ void func_151CAD28(Camera *camera, u8 arg1) {
     } else {
         spawn.texture = 0x65;
     }
-    spawn.lifetime = 300;
+    spawn.timer = 300;
     spawn.flags = (1 << (camera->viewIndex + 11)) | 0x50;
     spawn.fadeTime = 1;
     spawn.fadeRate = 255;
-    spawn.value_1A = 7;
-    spawn.envRed = 0;
-    spawn.envGreen = 255;
-    spawn.envAlpha = 130;
-    spawn.primRed = 255;
-    spawn.primGreen = 255;
-    spawn.envBlue = 0;
-    spawn.primBlue = 255;
-    spawn.primAlpha = 255;
-    spawn.value_23 = 255;
+    spawn.eventCallback = 7;
+    spawn.env[0] = 0;
+    spawn.env[1] = 255;
+    spawn.env[3] = 130;
+    spawn.prim[0] = 255;
+    spawn.prim[1] = 255;
+    spawn.env[2] = 0;
+    spawn.prim[2] = 255;
+    spawn.prim[3] = 255;
+    spawn.unk_23 = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1814,47 +1717,8 @@ typedef struct SightCrosshairPayload {
     u8 pad55[3];
 } SightCrosshairPayload;
 
-typedef struct SightCrosshairSpawn {
-    f32 x;
-    f32 y;
-    f32 halfWidth;
-    f32 halfHeight;
-    u8 texture;
-    u8 pad11;
-    s16 timer;
-    u16 flags;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 mode;
-    u8 envRed;
-    u8 envGreen;
-    u8 envBlue;
-    u8 envAlpha;
-    u8 primRed;
-    u8 primGreen;
-    u8 primBlue;
-    u8 primAlpha;
-    u8 color4;
-    s32 renderFlags;
-    s32 geometrySet;
-    s32 geometryClear;
-    s32 renderMode;
-    s32 combineMode;
-    s32 renderFlags2;
-    s32 renderFlags3;
-    u8 primMode;
-    u8 envMode;
-    u8 pad42[2];
-    u8 view;
-    u8 pad45[3];
-    f32 scaleS;
-    f32 scaleT;
-    f32 offsetS;
-    f32 offsetT;
-} SightCrosshairSpawn;
-
 void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
-    SightCrosshairSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightCrosshairPayload payload;
     s32 flags;
@@ -1884,15 +1748,15 @@ void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.flags = flags | 0x32 | (1 << (camera->viewIndex + 11));
     spawn.fadeTime = 1;
     spawn.fadeRate = 255;
-    spawn.mode = 7;
-    spawn.envRed = 255;
-    spawn.envGreen = 255;
-    spawn.envBlue = 255;
-    spawn.primRed = 255;
-    spawn.primGreen = 255;
-    spawn.primBlue = 255;
-    spawn.primAlpha = 255;
-    spawn.color4 = 255;
+    spawn.eventCallback = 7;
+    spawn.env[0] = 255;
+    spawn.env[1] = 255;
+    spawn.env[2] = 255;
+    spawn.prim[0] = 255;
+    spawn.prim[1] = 255;
+    spawn.prim[2] = 255;
+    spawn.prim[3] = 255;
+    spawn.unk_23 = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -1904,7 +1768,7 @@ void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     spawn.envMode = 7;
     spawn.view = camera->viewIndex;
     payload.side = 0;
-    spawn.envAlpha = 255;
+    spawn.env[3] = 255;
     spawn.texture = 0x7B;
     payload.unk1C = 0.0f;
     spawn.x = 88.0f;
@@ -1915,14 +1779,14 @@ void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
-    spawn.envAlpha = 0;
+    spawn.env[3] = 0;
     spawn.texture = 0x7C;
     object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
     spawn.flags &= 0xFFFD;
-    spawn.envAlpha = 255;
+    spawn.env[3] = 255;
     spawn.texture = 0x7B;
     payload.side = 1;
     spawn.x = -88.0f;
@@ -1931,7 +1795,7 @@ void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     if (object != NULL) {
         memcpy(object + 1, &payload, 0x58);
     }
-    spawn.envAlpha = 0;
+    spawn.env[3] = 0;
     spawn.texture = 0x7C;
     object = func_1515548C(&spawn, 5, 0, 0, 0x58, arg4, 0);
     if (object != NULL) {
@@ -2109,7 +1973,7 @@ void func_151CC2BC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 
 void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
-    SightTwinSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
 
@@ -2119,21 +1983,21 @@ void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.offsetS = 0.0f;
     spawn.offsetT = 0.0f;
     payload.owner = camera;
-    spawn.lifetime = 0x12C;
+    spawn.timer = 0x12C;
     payload.value_08 = 130.0f;
     spawn.flags = (1 << (camera->viewIndex + 0xB)) | ((arg4 ? 0x40 : 0) | 0x10 | 0x80 | 0x100 | 0x200);
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    spawn.value_1A = 7;
-    spawn.envRed = envRed;
-    spawn.envGreen = envGreen;
-    spawn.envBlue = envBlue;
-    spawn.envAlpha = 0x82;
-    spawn.primRed = 0xFF;
-    spawn.primGreen = 0xFF;
-    spawn.primBlue = 0xFF;
-    spawn.primAlpha = 0xFF;
-    spawn.value_23 = 0xFF;
+    spawn.eventCallback = 7;
+    spawn.env[0] = envRed;
+    spawn.env[1] = envGreen;
+    spawn.env[2] = envBlue;
+    spawn.env[3] = 0x82;
+    spawn.prim[0] = 0xFF;
+    spawn.prim[1] = 0xFF;
+    spawn.prim[2] = 0xFF;
+    spawn.prim[3] = 0xFF;
+    spawn.unk_23 = 0xFF;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -2148,7 +2012,7 @@ void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.x = 0.0f;
     spawn.scaleS = 0.2f;
     spawn.scaleT = 1.0f;
-    spawn.z = 28.0f;
+    spawn.halfWidth = 28.0f;
     spawn.halfHeight = 4.2f;
     spawn.y = -37.0f;
     object = func_1515548C(&spawn, 9, 0, 0, 0x58, arg5, 1);
@@ -2159,7 +2023,7 @@ void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.y = 0.0f;
     spawn.scaleS = 1.0f;
     spawn.scaleT = 0.2f;
-    spawn.z = 4.2f;
+    spawn.halfWidth = 4.2f;
     spawn.halfHeight = 28.0f;
     spawn.x = -37.0f;
     object = func_1515548C(&spawn, 9, 0, 0, 0x58, arg5, 1);
@@ -2201,7 +2065,7 @@ s32 func_151CC77C(ScreenEffect *arg0) {
 }
 
 void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
-    SightTwinSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
 
@@ -2209,21 +2073,21 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     payload.selector = 0;
     payload.flags = 0;
     payload.owner = camera;
-    spawn.lifetime = 300;
+    spawn.timer = 300;
     payload.value_08 = 130.0f;
     spawn.flags = ((arg4 ? 0x40 : 0) | 0x10) | (1 << (camera->viewIndex + 0xB));
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    spawn.value_1A = 7;
-    spawn.envRed = envRed;
-    spawn.envGreen = envGreen;
-    spawn.envBlue = envBlue;
-    spawn.envAlpha = 180;
-    spawn.primRed = 0xFF;
-    spawn.primGreen = 0xFF;
-    spawn.primBlue = 0xFF;
-    spawn.primAlpha = 0xFF;
-    spawn.value_23 = 0xFF;
+    spawn.eventCallback = 7;
+    spawn.env[0] = envRed;
+    spawn.env[1] = envGreen;
+    spawn.env[2] = envBlue;
+    spawn.env[3] = 180;
+    spawn.prim[0] = 0xFF;
+    spawn.prim[1] = 0xFF;
+    spawn.prim[2] = 0xFF;
+    spawn.prim[3] = 0xFF;
+    spawn.unk_23 = 0xFF;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -2237,7 +2101,7 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.y = 0.0f;
     spawn.view = camera->viewIndex;
     spawn.halfHeight = 12.0f;
-    spawn.z = 12.0f;
+    spawn.halfWidth = 12.0f;
     spawn.texture = 100;
     object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
     if (object != NULL) {
@@ -2246,7 +2110,7 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.texture = 0x9D;
     SIGHT_SET_CORNER(spawn.flags, 0);
     spawn.halfHeight = 7.0f;
-    spawn.z = 7.0f;
+    spawn.halfWidth = 7.0f;
     spawn.x = 55.0f;
     spawn.y = 0.0f;
     object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
@@ -2278,7 +2142,7 @@ void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, 
     spawn.texture = 0x9E;
     SIGHT_SET_CORNER(spawn.flags, 3);
     spawn.halfHeight = 6.0f;
-    spawn.z = 6.0f;
+    spawn.halfWidth = 6.0f;
     spawn.x = 44.0f;
     spawn.y = 44.0f;
     object = func_1515548C(&spawn, 0, 0, 0, 0x58, arg5, 1);
@@ -2353,7 +2217,7 @@ typedef struct SightEffectSpawn {
 void *memcpy(void *, const void *, u32);
 
 void func_151CCD1C(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue) {
-    SightTwinSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
 
@@ -2361,21 +2225,21 @@ void func_151CCD1C(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue) {
     payload.selector = 0;
     payload.flags = 0;
     payload.owner = camera;
-    spawn.lifetime = 0x12C;
+    spawn.timer = 0x12C;
     payload.value_08 = 130.0f;
     spawn.flags = (1 << (camera->viewIndex + 0xB)) | 0x50;
     spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    spawn.value_1A = 7;
-    spawn.envRed = envRed;
-    spawn.envGreen = envGreen;
-    spawn.envBlue = envBlue;
-    spawn.envAlpha = 0xB4;
-    spawn.primRed = 0xFF;
-    spawn.primGreen = 0xFF;
-    spawn.primBlue = 0xFF;
-    spawn.primAlpha = 0xFF;
-    spawn.value_23 = 0xFF;
+    spawn.eventCallback = 7;
+    spawn.env[0] = envRed;
+    spawn.env[1] = envGreen;
+    spawn.env[2] = envBlue;
+    spawn.env[3] = 0xB4;
+    spawn.prim[0] = 0xFF;
+    spawn.prim[1] = 0xFF;
+    spawn.prim[2] = 0xFF;
+    spawn.prim[3] = 0xFF;
+    spawn.unk_23 = 0xFF;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;
@@ -2389,7 +2253,7 @@ void func_151CCD1C(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue) {
     spawn.y = 0.0f;
     spawn.view = camera->viewIndex;
     spawn.texture = 0xB4;
-    spawn.z = 65.0f;
+    spawn.halfWidth = 65.0f;
     spawn.halfHeight = 65.0f;
     object = func_1515548C(&spawn, 0, 0, 0, 0x58, 0xFF, 1);
     if (object != 0) {
@@ -2429,45 +2293,6 @@ typedef struct SightPanelPayload {
     u8 pad55[3];
 } SightPanelPayload;
 
-typedef struct SightPanelSpawn {
-    f32 x;
-    f32 y;
-    f32 halfWidth;
-    f32 halfHeight;
-    u8 texture;
-    u8 pad11;
-    s16 timer;
-    u16 flags;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 mode;
-    u8 envRed;
-    u8 envGreen;
-    u8 envBlue;
-    u8 envAlpha;
-    u8 primRed;
-    u8 primGreen;
-    u8 primBlue;
-    u8 primAlpha;
-    u8 color4;
-    s32 renderFlags;
-    s32 geometrySet;
-    s32 geometryClear;
-    s32 renderMode;
-    s32 combineMode;
-    s32 renderFlags2;
-    s32 renderFlags3;
-    u8 primMode;
-    u8 envMode;
-    u8 pad42[2];
-    u8 view;
-    u8 pad45[3];
-    f32 scaleS;
-    f32 scaleT;
-    f32 offsetS;
-    f32 offsetT;
-} SightPanelSpawn;
-
 extern SightPanelColors D_8008FC28;
 
 /* The two rows of panels that func_151CCF08 places, one at the top and one at the bottom of the screen. */
@@ -2479,7 +2304,7 @@ extern SightPanelColors D_8008FC28;
 #define BOTTOM_PANEL_Y 92.0f
 
 void func_151CCF08(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
-    SightPanelSpawn spawn;
+    ScreenEffectParams spawn;
     ScreenEffect *object;
     SightPanelPayload payload;
     s32 mode;
@@ -2501,16 +2326,16 @@ void func_151CCF08(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
     spawn.flags = (arg1 ? 0x40 : 0) | 0x20 | 0x10;
     spawn.fadeTime = 1;
     spawn.fadeRate = 255;
-    spawn.mode = 7;
-    spawn.envRed = 255;
-    spawn.envGreen = 255;
-    spawn.envBlue = 255;
-    spawn.envAlpha = 255;
-    spawn.primRed = 255;
-    spawn.primGreen = 255;
-    spawn.primBlue = 255;
-    spawn.primAlpha = 255;
-    spawn.color4 = 255;
+    spawn.eventCallback = 7;
+    spawn.env[0] = 255;
+    spawn.env[1] = 255;
+    spawn.env[2] = 255;
+    spawn.env[3] = 255;
+    spawn.prim[0] = 255;
+    spawn.prim[1] = 255;
+    spawn.prim[2] = 255;
+    spawn.prim[3] = 255;
+    spawn.unk_23 = 255;
     spawn.renderFlags = 0;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 0x1F0601;

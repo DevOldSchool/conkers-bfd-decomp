@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1EC390.c
@@ -8,10 +9,10 @@
  */
 
 typedef struct Game1EC390Spawn {
-    f32 scale0;
-    f32 scale4;
-    f32 scale8;
-    f32 scaleC;
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
     f32 rotationX;
     f32 rotationY;
     f32 rotationZ;
@@ -21,31 +22,31 @@ typedef struct Game1EC390Spawn {
     Vec3f position;
     f32 zeros[7];
     s32 flags;
-    s16 lifetime;
-    s16 kind;
+    s16 timer;
+    s16 modelIndex;
     u8 callbackSet;
-    u8 pad59[3];
+    u8 unk_59[3];
     s32 visibility;
     u8 alpha;
     u8 updateCallback;
     u8 updateCallback2;
     u8 groundCallback;
-    u8 zero64;
+    u8 unk_64;
     u8 wallCallback;
     u8 expiredCallback;
-    u8 zero67;
+    u8 unk_67;
     u8 matrixCallback;
-    u8 pad69;
-    u8 zero6A;
-    u8 pad6B;
+    u8 drawCallback;
+    u8 unk_6A;
+    u8 unk_6B;
     s32 actor;
     u8 actorKey;
-    u8 pad71;
+    u8 unk_71;
     s16 fadeTime;
     s16 fadeRate;
 } Game1EC390Spawn;
 
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
                    u8 arg3, u8 arg4, u8 arg5, s32 visibility,
@@ -65,10 +66,10 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         u8 *transform;
         s32 i;
 
-        spawn.scale0 = 1.0f;
-        spawn.scale4 = 1.0f;
-        spawn.scaleC = scale;
-        spawn.scale8 = scale;
+        spawn.unk_00 = 1.0f;
+        spawn.unk_04 = 1.0f;
+        spawn.unk_0C = scale;
+        spawn.unk_08 = scale;
         spawn.rotationX = 0.0f;
         spawn.rotationY = rotationY;
         spawn.rotationZ = 0.0f;
@@ -89,8 +90,8 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
             flags = 0;
         }
         spawn.flags = flags | 0x1D00 | 0x80000 | 0x40000;
-        spawn.lifetime = 0x12C;
-        spawn.kind = 0x26;
+        spawn.timer = 0x12C;
+        spawn.modelIndex = 0x26;
         spawn.callbackSet = selectors.values[arg4];
         spawn.visibility = visibility;
         spawn.alpha = 0xFF;
@@ -101,17 +102,17 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         }
         spawn.updateCallback2 = 0;
         spawn.groundCallback = 0;
-        spawn.zero64 = 0;
+        spawn.unk_64 = 0;
         spawn.wallCallback = 0;
         spawn.expiredCallback = 0;
-        spawn.zero67 = 0;
+        spawn.unk_67 = 0;
         spawn.matrixCallback = 2;
-        spawn.zero6A = 0;
+        spawn.unk_6A = 0;
         spawn.actor = 0;
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
         spawn.fadeRate = 0xFF;
-        object = func_15132A4C(&spawn, arg2, arg3, 0, arg7, group);
+        object = func_15132A4C((ModelEffectParams *)&spawn, arg2, arg3, 0, arg7, group);
         if (object != 0) {
             for (i = 0; i < 2; i++) {
                 transform = object + 0x90 + i * 0x40;
@@ -243,17 +244,6 @@ typedef struct Game1EC390Model {
     s16 field54, field56;
 } Game1EC390Model;
 
-typedef struct Game1EC390Sprite {
-    f32 x, y, halfWidth, halfHeight;
-    u8 texture, unk_11;
-    s16 timer, flags, fadeTime, fadeRate;
-    u8 field1A, colors[9];
-    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
-    u8 primMode, envMode, unk_42[2];
-    u8 view, unk_45[3];
-    f32 scaleS, scaleT, offsetS, offsetT;
-} Game1EC390Sprite;
-
 typedef struct Game1EC390Placement {
     Vec3f position;
     f32 scaleX;
@@ -350,7 +340,7 @@ void func_151BF340(u8 arg0, s32 group) {
         }
         {
             u8 i;
-            Game1EC390Sprite sprite;
+            ScreenEffectParams sprite;
             Game1EC390Kinds kinds;
 
             kinds = D_800AA8B4;
@@ -364,16 +354,16 @@ void func_151BF340(u8 arg0, s32 group) {
             sprite.flags = 0x20;
             sprite.fadeTime = 1;
             sprite.fadeRate = 0xFF;
-            sprite.colors[0] = 0xFF;
-            sprite.colors[1] = 0xFF;
-            sprite.colors[2] = 0xFF;
-            sprite.colors[3] = 0xFF;
-            sprite.field1A = 0;
-            sprite.colors[4] = 0xFF;
-            sprite.colors[5] = 0xFF;
-            sprite.colors[6] = 0xFF;
-            sprite.colors[7] = 0xFF;
-            sprite.colors[8] = 0xFF;
+            sprite.env[0] = 0xFF;
+            sprite.env[1] = 0xFF;
+            sprite.env[2] = 0xFF;
+            sprite.env[3] = 0xFF;
+            sprite.eventCallback = 0;
+            sprite.prim[0] = 0xFF;
+            sprite.prim[1] = 0xFF;
+            sprite.prim[2] = 0xFF;
+            sprite.prim[3] = 0xFF;
+            sprite.unk_23 = 0xFF;
             sprite.renderFlags = 0;
             sprite.geometrySet = 0x200004;
             sprite.geometryClear = 0x9F0601;

@@ -73,28 +73,6 @@ typedef struct Game133190BeamInstance {
     s32 vertexBytes;
 } Game133190BeamInstance;
 
-typedef struct Game133190EndpointDescriptor {
-    u32 geometrySet;
-    s32 geometryClear;
-    u16 modes;
-    s16 lifetime;
-    s32 frame, frameSpeed;
-    u8 primary[4], secondary[4];
-    u8 intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 scale, halfWidth, halfHeight;
-    Vec3f position, offset, velocity;
-    f32 gravity;
-    u32 flags;
-    s32 visibility;
-    u8 mode0, mode1;
-    s8 updateCallback, expiredCallback, drawCallback;
-    u8 callbackSet, viewMask, pad67;
-    s16 minSize;
-    u8 pad6A[2];
-    f32 maxSize;
-} Game133190EndpointDescriptor;
-
 void func_15106214(Game133190BeamInstance *);
 void *memcpy(void *, const void *, u32);
 void bzero(void *, s32);
@@ -122,33 +100,33 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
     bzero(result->cleared, 0x10);
     result->vertexBytes = (result->beam.count + 2) * 3 * sizeof(Vtx);
     {
-        Game133190EndpointDescriptor descriptor;
+        SpriteEffectParams descriptor;
         s16 flipX;
 
         descriptor.texture = 0x2B;
         descriptor.modes = 0x4404;
         descriptor.geometrySet = 0x200005;
         descriptor.geometryClear = 0;
-        descriptor.lifetime = 0x12C;
+        descriptor.timer = 0x12C;
         descriptor.frame = 0;
         descriptor.frameSpeed = 0;
-        descriptor.primary[0] = 0xFF;
-        descriptor.primary[1] = 0xFF;
-        descriptor.primary[2] = 0xFF;
-        descriptor.primary[3] = 0xFF;
-        descriptor.secondary[0] = arg0->color.bytes[0];
-        descriptor.secondary[1] = arg0->color.bytes[1];
-        descriptor.secondary[2] = arg0->color.bytes[2];
-        descriptor.secondary[3] = arg0->color.bytes[3];
+        descriptor.red = 0xFF;
+        descriptor.green = 0xFF;
+        descriptor.blue = 0xFF;
+        descriptor.colorAlpha = 0xFF;
+        descriptor.red2 = arg0->color.bytes[0];
+        descriptor.green2 = arg0->color.bytes[1];
+        descriptor.blue2 = arg0->color.bytes[2];
+        descriptor.alpha = arg0->color.bytes[3];
         descriptor.intensity = 0xFF;
         descriptor.offset = gVectorZero;
         descriptor.velocity = gVectorZero;
         descriptor.fadeTime = 1;
         descriptor.fadeRate = 0xFF;
-        descriptor.field22 = 1;
+        descriptor.unk_22 = 1;
         descriptor.flags = 0xC000;
-        descriptor.mode0 = 6;
-        descriptor.mode1 = 6;
+        descriptor.unk_60 = 6;
+        descriptor.unk_61 = 6;
         descriptor.updateCallback = -1;
         descriptor.expiredCallback = -1;
         descriptor.drawCallback = -1;
@@ -157,7 +135,7 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
         descriptor.viewMask = 0xFF;
         descriptor.minSize = 0;
         descriptor.gravity = 0.0f;
-        descriptor.scale = 1.0f;
+        descriptor.unk_24 = 1.0f;
         descriptor.maxSize = 1000000.0f;
         descriptor.halfHeight = arg0->scale * 0.07692308f * 200.0f;
         descriptor.halfWidth = descriptor.halfHeight;

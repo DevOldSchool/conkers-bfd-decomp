@@ -41,24 +41,6 @@ typedef struct {
 } GameF15D0State;
 
 typedef struct {
-    s32 flags, field04;
-    s16 kind, life;
-    s32 field0C, field10;
-    u8 colors[10];
-    s16 field1E, field20, field22;
-    f32 size, width, height;
-    Vec3f position, direction, velocity;
-    f32 field54;
-    s32 flags58, field5C;
-    u8 mode60, mode61, mode62;
-    s8 mode63, mode64;
-    u8 mode65, mode66, pad67;
-    s16 field68;
-    u8 pad6A[2];
-    f32 field6C;
-} GameF15D0Packet;
-
-typedef struct {
     u8 phaseX, phaseY;
     s8 rateX, rateY;
     f32 size, field08, field0C;
@@ -68,7 +50,7 @@ void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     GameF15D0State state;
     TimedEffect *result;
     GameF15D0State *parentData;
-    GameF15D0Packet packet;
+    SpriteEffectParams packet;
     GameF15D0Extra extra;
     GameF15D0Choices choices;
 
@@ -92,49 +74,49 @@ void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
         choices = D_800A0340;
         extra.phaseX = func_150ADA20() & 0xFF;
         extra.phaseY = func_150ADA20() & 0xFF;
-        packet.height = 700.0f;
-        packet.width = 700.0f;
+        packet.halfHeight = 700.0f;
+        packet.halfWidth = 700.0f;
         extra.size = 700.0f;
         extra.rateX = (func_150ADA20() % 6U) + 5;
         extra.rateY = (func_150ADA20() % 6U) + 5;
         extra.field08 = ((func_150ADA68() * 0.25f) + 0.2f) * extra.size;
         extra.field0C = ((func_150ADA68() * 0.25f) + 0.2f) * extra.size;
-        packet.colors[9] = *(choices.values + (func_150ADA20() & 3));
-        packet.kind = 0x2203;
-        packet.flags = 0x200005;
-        packet.field04 = 0;
-        packet.field0C = 0;
-        packet.field10 = 0;
-        packet.colors[0] = 0;
-        packet.colors[1] = 0;
-        packet.colors[2] = 0;
-        packet.colors[3] = 0xFF;
-        packet.colors[4] = 0;
-        packet.colors[5] = 0;
-        packet.colors[6] = 0;
-        packet.colors[7] = 0xFF;
-        packet.colors[8] = 0xFF;
+        packet.texture = *(choices.values + (func_150ADA20() & 3));
+        packet.modes = 0x2203;
+        packet.geometrySet = 0x200005;
+        packet.geometryClear = 0;
+        packet.frame = 0;
+        packet.frameSpeed = 0;
+        packet.red = 0;
+        packet.green = 0;
+        packet.blue = 0;
+        packet.colorAlpha = 0xFF;
+        packet.red2 = 0;
+        packet.green2 = 0;
+        packet.blue2 = 0;
+        packet.alpha = 0xFF;
+        packet.intensity = 0xFF;
         packet.position = gVectorZero;
-        packet.direction = gVectorZero;
+        packet.offset = gVectorZero;
         packet.velocity = gVectorZero;
-        packet.field22 = 1;
-        packet.field54 = 0.0f;
-        packet.size = 1.0f;
-        packet.flags58 = ((func_150ADA20() & 1) ? 0x40 : 0) |
+        packet.unk_22 = 1;
+        packet.gravity = 0.0f;
+        packet.unk_24 = 1.0f;
+        packet.flags = ((func_150ADA20() & 1) ? 0x40 : 0) |
             ((func_150ADA20() & 1) ? 0x80 : 0) | 0x4000 | 0x8000;
-        packet.life = 0x12C;
-        packet.field1E = 1;
-        packet.field20 = 0xFF;
-        packet.mode60 = 6;
-        packet.mode61 = 8;
-        packet.mode64 = -1;
-        packet.mode62 = 0x26;
-        packet.mode63 = -1;
-        packet.mode65 = 0;
-        packet.field5C = 0;
-        packet.mode66 = 0xFF;
-        packet.field68 = 0;
-        packet.field6C = 10000.0f;
+        packet.timer = 0x12C;
+        packet.fadeTime = 1;
+        packet.fadeRate = 0xFF;
+        packet.unk_60 = 6;
+        packet.unk_61 = 8;
+        packet.drawCallback = -1;
+        packet.updateCallback = 0x26;
+        packet.expiredCallback = -1;
+        packet.callbackSet = 0;
+        packet.visibility = 0;
+        packet.viewMask = 0xFF;
+        packet.minSize = 0;
+        packet.maxSize = 10000.0f;
         parentData->child = func_15130280(&packet, 1U, NULL, 0x10, arg2, group);
         if (parentData->child != NULL) {
             memcpy(parentData->child + 1, &extra, 0x10U);

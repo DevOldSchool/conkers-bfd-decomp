@@ -24,14 +24,13 @@ Two local caller representations retain the complete object:
 
 | Caller | Current source type | Recorded raw object interval |
 | --- | --- | --- |
-| `func_15154884` | `Game154884Descriptor` in [game_17CAF0.c](../../../src/game/game_17CAF0.c) | `SP+0x40..SP+0xBB` |
-| `func_150BB498` | `GameE8710Packet` in [game_E8710.c](../../../src/done/game/game_E8710.c) | `SP+0x2C..SP+0xA7`; address formed at `150BB6C4`, forwarding call at `150BB6D8` |
+| `func_15154884` | `ModelEffectParams` in [game_17CAF0.c](../../../src/done/game/game_17CAF0.c) | `SP+0x40..SP+0xBB` |
+| `func_150BB498` | `ModelEffectParams` in [game_E8710.c](../../../src/done/game/game_E8710.c) | `SP+0x2C..SP+0xA7`; address formed at `150BB6C4`, forwarding call at `150BB6D8` |
 
-Both types end with `u8 unknown76[6]`, covering offsets `0x76..0x7B` and giving
-the full 0x7C extent. The former two-byte tail described only 0x78 bytes and
-left part of the provider's copy outside the standalone object. The current
-callers do not initialize the unknown tail; no field semantics or extra writes
-were invented to explain it.
+Both once had a struct of their own with a two-byte tail, which described only
+0x78 bytes and left part of the provider's copy outside the object. The shared
+[ModelEffectParams](../../../include/game_effects.h) has the full 0x7C bytes. No
+extra writes were invented for members that the callers leave unset.
 
 This is distinct from the 0x70-byte descriptor consumed by `func_15130280`.
 Descriptor extents follow each actual forwarding chain, not a common name or

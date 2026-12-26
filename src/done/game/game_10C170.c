@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_view.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_10C170.c
@@ -24,49 +25,13 @@ typedef struct Game10C170Smoke {
     u8 unk_5A[2];
 } Game10C170Smoke;
 
-typedef struct Game10C170Packet {
-    f32 unk_0;
-    f32 unk_4;
-    f32 unk_8;
-    f32 unk_C;
-    Vec3f rotation;
-    f32 scaleX;
-    f32 scaleY;
-    f32 scaleZ;
-    Vec3f position;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 rotationSpeedX;
-    f32 rotationSpeedY;
-    f32 rotationSpeedZ;
-    f32 gravity;
-    s32 flags;
-    s16 timer;
-    s16 unk_56;
-    u8 callbackSet;
-    u8 unk_59[3];
-    s32 visibility;
-    u8 unk_60[9];
-    u8 drawCallback;
-    u8 unk_6A;
-    u8 unk_6B;
-    s32 actor;
-    u8 actorKey;
-    u8 unk_71;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 unk_76[2];
-    s32 soundHandle;
-} Game10C170Packet;
-
 typedef struct Game10C170Effect {
     u8 unk_0[0x28];
     Vec3f position;
 } Game10C170Effect;
 
 void *memcpy(void *, const void *, u32);
-void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
@@ -125,54 +90,54 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
 
     bias = (s32)(gCameras[gViewCurrent].viewYaw * 0.7111111f);
     {
-        Game10C170Packet packet;
+        ModelEffectParams packet;
         s32 i;
         Game10C170Smoke smoke;
         u8 index;
 
-        packet.unk_0 = 15.0f;
-        packet.unk_4 = 0.2f;
-        packet.unk_C = 1.0f;
-        packet.unk_8 = 1.0f;
+        packet.unk_00 = 15.0f;
+        packet.unk_04 = 0.2f;
+        packet.unk_0C = 1.0f;
+        packet.unk_08 = 1.0f;
         packet.rotation = gVectorZero;
-        packet.scaleX = 1.0f;
-        packet.scaleY = 1.0f;
-        packet.scaleZ = 1.0f;
-        packet.rotationSpeedY = 0.0f;
+        packet.scale.x = 1.0f;
+        packet.scale.y = 1.0f;
+        packet.scale.z = 1.0f;
+        packet.rotationSpeed.y = 0.0f;
         packet.flags = 0x29E9;
         packet.callbackSet = 0;
         packet.visibility = 0;
-        packet.unk_60[0] = 0xFF;
-        packet.unk_60[1] = 0xD;
-        packet.unk_60[2] = 0;
-        packet.unk_60[3] = 0xA;
-        packet.unk_60[4] = 0;
-        packet.unk_60[5] = 0;
-        packet.unk_60[6] = 0;
-        packet.unk_60[7] = 0;
-        packet.unk_60[8] = 2;
+        packet.alpha = 0xFF;
+        packet.updateCallback = 0xD;
+        packet.updateCallback2 = 0;
+        packet.groundCallback = 0xA;
+        packet.unk_64 = 0;
+        packet.wallCallback = 0;
+        packet.expiredCallback = 0;
+        packet.unk_67 = 0;
+        packet.matrixCallback = 2;
         packet.unk_6A = 2;
         packet.actor = 0;
         packet.actorKey = 0;
         packet.fadeTime = 0x23;
         packet.fadeRate = 7;
         packet.soundHandle = 0;
-        packet.velocityX = 0.0f;
-        packet.velocityZ = 0.0f;
+        packet.velocity.x = 0.0f;
+        packet.velocity.z = 0.0f;
         for (i = 0; i < 15; i++) {
             index = D_800A0EC8[i];
             packet.position.x = arg0[0] + D_800A0D60[i].x;
             packet.position.y = arg0[1] + D_800A0D60[i].y;
             packet.position.z = arg0[2] + D_800A0D60[i].z;
-            packet.velocityY = D_80088960[index] + func_150ADA68() * D_8008896C[index];
-            packet.rotationSpeedX = D_800A0E8C[i] * D_800A0E50[i] * 0.019000001f;
-            packet.rotationSpeedZ = D_800A0E8C[i] * D_800A0E14[i] * 0.019000001f;
+            packet.velocity.y = D_80088960[index] + func_150ADA68() * D_8008896C[index];
+            packet.rotationSpeed.x = D_800A0E8C[i] * D_800A0E50[i] * 0.019000001f;
+            packet.rotationSpeed.z = D_800A0E8C[i] * D_800A0E14[i] * 0.019000001f;
             packet.gravity = func_150ADA68() * 0.208f + -1.0320001f;
             packet.timer = func_150ADA20() % 111U + 0x82;
             if (func_150ADA20() & 1) {
-                packet.unk_56 = 0xC4;
+                packet.modelIndex = 0xC4;
             } else {
-                packet.unk_56 = 0xC5;
+                packet.modelIndex = 0xC5;
             }
             func_1513264C(&packet, 3, 0xFF, 0, 0, arg1, group);
         }

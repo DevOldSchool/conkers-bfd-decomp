@@ -14,13 +14,13 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void *func_1515C2F0(void *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+void *func_1515C2F0(TrailEffectParams *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
     TrailEffect *temp_v0;
     TrailEffect *sp3C;
 
-    ((TrailEffectParams *)arg0)->callbackSet = 0xA;
+    arg0->callbackSet = 0xA;
     temp_v0 = func_15147A80(arg0, (void *)((s32)arg1 + 0x40), 0x10, 8, 8, 8, 0, 0,
                             arg3, arg4, group);
     if (temp_v0 == 0) {
@@ -377,36 +377,6 @@ s32 func_1515D088(Zone *arg0) {
     return temp_v0;
 }
 
-typedef struct Game1897A0EmitterParticle {
-    s32 countBase;
-    s32 countRange;
-    Vec3f position8;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spreadBase;
-    f32 spreadRange;
-    f32 speedBase;
-    f32 speedRange;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    s32 burstBase;
-    s32 burstRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    s16 kind;
-    u8 fields42[23];
-    s32 flags;
-    s32 mode;
-    s16 duration;
-    s16 period;
-    s16 repeat;
-    u8 field6A;
-    f32 scale;
-    s8 fields70[4];
-} Game1897A0EmitterParticle;
-
 typedef struct Game1897A0EmitterSettings {
     f32 field0;
     f32 field4;
@@ -453,13 +423,13 @@ typedef struct Game1897A0EmitterOwner {
 } Game1897A0EmitterOwner;
 
 void math_spherical_to_vector(s16, s16, f32, void *);
-void func_15152B38(void *, u8, s32);
+void func_15152B38(Game152B38Config *, u8, s32);
 f32 func_150ADA68();
 
 void func_1515D130(Game1897A0EmitterOwner *arg0) {
     const Game1897A0EmitterSettings *settings;
     Game1897A0EmitterState *state;
-    Game1897A0EmitterParticle descriptor;
+    Game152B38Config descriptor;
     s32 random;
 
     settings = &D_800A64A0[arg0->state28.selector];
@@ -484,45 +454,45 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
             descriptor.lifeBase = settings->lifeBase;
             descriptor.lifeRange = settings->lifeRange;
             descriptor.kind = 1;
-            descriptor.fields42[0] = 0xC;
-            descriptor.fields42[1] = 2;
-            descriptor.fields42[2] = 3;
-            descriptor.fields42[3] = 0xB4;
-            descriptor.fields42[4] = 0;
-            descriptor.fields42[5] = 0;
-            descriptor.fields42[6] = 0x9B;
-            descriptor.fields42[7] = 0x32;
-            descriptor.fields42[8] = 0x64;
-            descriptor.fields42[9] = 0;
-            descriptor.fields42[10] = 0x64;
-            descriptor.fields42[11] = 0xFF;
-            descriptor.fields42[12] = 0xFF;
-            descriptor.fields42[13] = 0xFF;
-            descriptor.fields42[14] = 0xFF;
-            descriptor.fields42[15] = 0;
-            descriptor.fields42[16] = 0;
-            descriptor.fields42[17] = 0;
-            descriptor.fields42[18] = 0;
-            descriptor.fields42[19] = 0xFF;
-            descriptor.fields42[20] = 0;
-            descriptor.fields42[21] = 1;
-            descriptor.fields42[22] = 0x24;
+            descriptor.unk_42 = 0xC;
+            descriptor.unk_43 = 2;
+            descriptor.unk_44 = 3;
+            descriptor.colorBase[0] = 0xB4;
+            descriptor.colorBase[1] = 0;
+            descriptor.colorBase[2] = 0;
+            descriptor.colorBase[3] = 0x9B;
+            descriptor.colorRange[0] = 0x32;
+            descriptor.colorRange[1] = 0x64;
+            descriptor.colorRange[2] = 0;
+            descriptor.colorRange[3] = 0x64;
+            descriptor.fadeBase[0] = 0xFF;
+            descriptor.fadeBase[1] = 0xFF;
+            descriptor.fadeBase[2] = 0xFF;
+            descriptor.fadeBase[3] = 0xFF;
+            descriptor.fadeRange[0] = 0;
+            descriptor.fadeRange[1] = 0;
+            descriptor.fadeRange[2] = 0;
+            descriptor.fadeRange[3] = 0;
+            descriptor.unk_55 = 0xFF;
+            descriptor.unk_56 = 0;
+            descriptor.unk_57 = 1;
+            descriptor.unk_58 = 0x24;
             descriptor.flags = 0x200005;
             descriptor.mode = 0x60600;
             descriptor.duration = settings->duration;
             descriptor.period = settings->period;
             descriptor.repeat = settings->repeat;
-            descriptor.field6A = 0;
+            descriptor.unk_6A = 0;
             descriptor.scale = settings->scale;
-            descriptor.fields70[0] = -1;
-            descriptor.fields70[1] = 0;
+            descriptor.unk_70 = -1;
+            descriptor.unk_71 = 0;
             random = func_150ADA20();
             math_spherical_to_vector((s16)(random & 0xFF),
                          (s16)(0x40 - (func_150ADA20() & 0x7F)),
-                         (f32)state->origin[3], &descriptor.position8);
-            descriptor.position8.x += (f32)state->origin[0];
-            descriptor.position8.y += (f32)state->origin[1];
-            descriptor.position8.z += (f32)state->origin[2];
+                         (f32)state->origin[3], &descriptor.position);
+            descriptor.position.x += (f32)state->origin[0];
+            descriptor.position.y += (f32)state->origin[1];
+            descriptor.position.z += (f32)state->origin[2];
             func_15152B38(&descriptor, arg0->fieldC, arg0->group);
             state->accumulator -= 1.0f;
         } while (state->accumulator > 1.0f);

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12DAB0.c
@@ -18,54 +19,6 @@ typedef struct Game12DAB0Owner {
     u8 pad03C[0x318 - 0x3C];
     Game12DAB0Holder *holder;
 } Game12DAB0Owner;
-
-typedef struct Game12DAB0Descriptor {
-    u8 texture, callbackSet;
-    u16 modes;
-    s16 lifetime;
-    u8 pad06[2];
-    s32 frame, frameSpeed;
-    u8 colors[4];
-    f32 width, height;
-    Vec3f position, direction;
-    f32 scales[3];
-    u32 flags;
-    u8 channels[4];
-    s32 visibility;
-    u8 pad4C[0xC];
-} Game12DAB0Descriptor;
-
-typedef struct Game12DAB0ParticleDescriptor {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 lifetime;
-    s32 frame;
-    s32 frameSpeed;
-    u8 color14[4];
-    u8 color18[4];
-    u8 intensity;
-    s8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    f32 position[3];
-    f32 offset[3];
-    f32 velocity[3];
-    f32 gravity;
-    u32 flags;
-    s32 visibility;
-    s8 field60;
-    s8 field61;
-    s8 updateCallback;
-    s8 expiredCallback;
-    s8 drawCallback;
-    s8 callbackSet;
-    u8 pad66[0xA];
-} Game12DAB0ParticleDescriptor;
 
 typedef struct Game12DAB0RingParameters {
     f32 values[9];
@@ -173,9 +126,9 @@ typedef struct Game12DAB0Beam {
 void *memcpy(void *, const void *, u32);
 s32 func_10010F30(s32, u16, u8, s16, s32);
 f32 func_150ADA68(void);
-void *func_15130374(void *, u8, s32, u8, s32);
-void *func_1513D4B8(void *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
-s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *func_1513D4B8(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
+s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 /*
  * Spawns a beam effect for an actor plus its attached glow, light, spark, ring and puff
@@ -186,7 +139,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
                               s16 lifetime, u8 red, u8 green, u8 blue, f32 arg8, f32 arg9,
                               f32 arg10, f32 arg11, u8 aimed, u8 arg13, s32 group) {
     Game12DAB0Beam *beam;
-    Game12DAB0Descriptor descriptor;
+    BeamEffectParams descriptor;
     Game12DAB0BeamState state;
     u8 hasLifetime;
     Game12DAB0BeamState *data;
@@ -238,36 +191,36 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     descriptor.texture = 0x59;
     descriptor.callbackSet = 1;
     descriptor.modes = 0x3103;
-    descriptor.lifetime = lifetime;
+    descriptor.timer = lifetime;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.colors[0] = red;
-    descriptor.colors[1] = green;
-    descriptor.colors[2] = blue;
-    descriptor.colors[3] = 0xFF;
+    descriptor.red = red;
+    descriptor.green = green;
+    descriptor.blue = blue;
+    descriptor.colorAlpha = 0xFF;
     descriptor.width = 100.0f;
     descriptor.height = 100.0f;
     descriptor.position.x = 0.0f;
     descriptor.position.y = 0.0f;
     descriptor.position.z = 0.0f;
-    descriptor.direction.x = 0.0f;
-    descriptor.direction.y = 0.0f;
-    descriptor.direction.z = 0.0f;
-    descriptor.scales[0] = 1.0f;
-    descriptor.scales[1] = 1.0f;
-    descriptor.scales[2] = 1.0f;
+    descriptor.unk_28.x = 0.0f;
+    descriptor.unk_28.y = 0.0f;
+    descriptor.unk_28.z = 0.0f;
+    descriptor.unk_34.x = 1.0f;
+    descriptor.unk_34.y = 1.0f;
+    descriptor.unk_34.z = 1.0f;
     descriptor.flags = (hasLifetime ? 1 : 0) | 0x40000 | 0x80000 | 0x200000 | 0x400000 |
                          0x80000000;
-    descriptor.channels[0] = 0xFF;
-    descriptor.channels[1] = 0xFF;
-    descriptor.channels[2] = 0;
-    descriptor.channels[3] = 6;
+    descriptor.alpha = 0xFF;
+    descriptor.intensity = 0xFF;
+    descriptor.unk_46 = 0;
+    descriptor.unk_47 = 6;
     if ((beam = func_1513D4B8(&descriptor, &D_800A4AA0, 0x15, 0x1F, 0, 0x12, 0,
                               sizeof(Game12DAB0BeamState), arg13, group)) != NULL) {
         data = &beam->state;
         memcpy(data, &state, sizeof(Game12DAB0BeamState));
         {
-            Game12DAB0Descriptor glowDescriptor;
+            BeamEffectParams glowDescriptor;
             Game12DAB0GlowState glow;
             LightSettings light;
             s32 position[3];
@@ -278,29 +231,29 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             glowDescriptor.texture = 3;
             glowDescriptor.callbackSet = 2;
             glowDescriptor.modes = 0x3201;
-            glowDescriptor.lifetime = lifetime;
+            glowDescriptor.timer = lifetime;
             glowDescriptor.frame = 0;
             glowDescriptor.frameSpeed = 0;
-            glowDescriptor.colors[0] = red;
-            glowDescriptor.colors[1] = green;
-            glowDescriptor.colors[2] = blue;
-            glowDescriptor.colors[3] = 0xFF;
+            glowDescriptor.red = red;
+            glowDescriptor.green = green;
+            glowDescriptor.blue = blue;
+            glowDescriptor.colorAlpha = 0xFF;
             glowDescriptor.height = 0.0f;
             glowDescriptor.width = 0.0f;
             glowDescriptor.position.x = 0.0f;
             glowDescriptor.position.y = 0.0f;
             glowDescriptor.position.z = 0.0f;
-            glowDescriptor.direction.x = 0.0f;
-            glowDescriptor.direction.y = 0.0f;
-            glowDescriptor.direction.z = 0.0f;
-            glowDescriptor.scales[0] = 1.0f;
-            glowDescriptor.scales[1] = 1.0f;
-            glowDescriptor.scales[2] = 1.0f;
+            glowDescriptor.unk_28.x = 0.0f;
+            glowDescriptor.unk_28.y = 0.0f;
+            glowDescriptor.unk_28.z = 0.0f;
+            glowDescriptor.unk_34.x = 1.0f;
+            glowDescriptor.unk_34.y = 1.0f;
+            glowDescriptor.unk_34.z = 1.0f;
             glowDescriptor.flags = (hasLifetime ? 1 : 0) | 0x40000 | 0x80000 | 0x400000;
-            glowDescriptor.channels[0] = 0xFF;
-            glowDescriptor.channels[1] = 0xFF;
-            glowDescriptor.channels[2] = 0;
-            glowDescriptor.channels[3] = 6;
+            glowDescriptor.alpha = 0xFF;
+            glowDescriptor.intensity = 0xFF;
+            glowDescriptor.unk_46 = 0;
+            glowDescriptor.unk_47 = 6;
             if ((data->glow = func_1513D4B8(&glowDescriptor, &D_800A4AA0, 0, 0, 0, 0x13, 0,
                                             sizeof(Game12DAB0GlowState), arg13, group)) != NULL) {
                 memcpy(&data->glow->state, &glow, sizeof(Game12DAB0GlowState));
@@ -320,7 +273,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             }
         }
         {
-            Game12DAB0ParticleDescriptor sparkDescriptor;
+            SpriteEffectParams sparkDescriptor;
             Game12DAB0SparkState spark;
 
             spark.state = 0;
@@ -336,39 +289,39 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             sparkDescriptor.texture = 0x2B;
             sparkDescriptor.modes = 0x3303;
             sparkDescriptor.geometrySet = 0x200005;
-            sparkDescriptor.lifetime = lifetime;
+            sparkDescriptor.timer = lifetime;
             sparkDescriptor.geometryClear = 0;
             sparkDescriptor.frame = 0;
             sparkDescriptor.frameSpeed = 0;
-            sparkDescriptor.color14[0] = 0xFF;
-            sparkDescriptor.color14[1] = 0xFF;
-            sparkDescriptor.color14[2] = 0xFF;
-            sparkDescriptor.color14[3] = 0xFF;
-            sparkDescriptor.color18[0] = red;
-            sparkDescriptor.color18[1] = green;
-            sparkDescriptor.color18[2] = blue;
-            sparkDescriptor.color18[3] = 0xFF;
+            sparkDescriptor.red = 0xFF;
+            sparkDescriptor.green = 0xFF;
+            sparkDescriptor.blue = 0xFF;
+            sparkDescriptor.colorAlpha = 0xFF;
+            sparkDescriptor.red2 = red;
+            sparkDescriptor.green2 = green;
+            sparkDescriptor.blue2 = blue;
+            sparkDescriptor.alpha = 0xFF;
             sparkDescriptor.intensity = 0xFF;
             sparkDescriptor.halfHeight = 0.0f;
             sparkDescriptor.halfWidth = 0.0f;
-            sparkDescriptor.position[0] = 0.0f;
-            sparkDescriptor.position[1] = 0.0f;
-            sparkDescriptor.position[2] = 0.0f;
-            sparkDescriptor.offset[0] = 0.0f;
-            sparkDescriptor.offset[1] = 0.0f;
-            sparkDescriptor.offset[2] = 0.0f;
-            sparkDescriptor.velocity[0] = 0.0f;
-            sparkDescriptor.velocity[1] = 0.0f;
-            sparkDescriptor.velocity[2] = 0.0f;
+            sparkDescriptor.position.x = 0.0f;
+            sparkDescriptor.position.y = 0.0f;
+            sparkDescriptor.position.z = 0.0f;
+            sparkDescriptor.offset.x = 0.0f;
+            sparkDescriptor.offset.y = 0.0f;
+            sparkDescriptor.offset.z = 0.0f;
+            sparkDescriptor.velocity.x = 0.0f;
+            sparkDescriptor.velocity.y = 0.0f;
+            sparkDescriptor.velocity.z = 0.0f;
             sparkDescriptor.gravity = 0.0f;
             sparkDescriptor.fadeTime = 1;
             sparkDescriptor.fadeRate = 0xFF;
-            sparkDescriptor.field22 = 1;
-            sparkDescriptor.field24 = 1.0f;
+            sparkDescriptor.unk_22 = 1;
+            sparkDescriptor.unk_24 = 1.0f;
             sparkDescriptor.flags = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
                                       ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
-            sparkDescriptor.field60 = 6;
-            sparkDescriptor.field61 = 6;
+            sparkDescriptor.unk_60 = 6;
+            sparkDescriptor.unk_61 = 6;
             sparkDescriptor.updateCallback = 0xB;
             sparkDescriptor.expiredCallback = -1;
             sparkDescriptor.drawCallback = 0;
@@ -380,7 +333,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
         }
         {
             Game12DAB0RingParameters ring;
-            Game12DAB0Descriptor ringDescriptor;
+            BeamEffectParams ringDescriptor;
             Game12DAB0Link ringLink;
 
             ringLink.parent = beam;
@@ -388,30 +341,30 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             ringDescriptor.texture = 3;
             ringDescriptor.callbackSet = 3;
             ringDescriptor.modes = 0x3403;
-            ringDescriptor.lifetime = lifetime;
+            ringDescriptor.timer = lifetime;
             ringDescriptor.frame = 0;
             ringDescriptor.frameSpeed = 0;
-            ringDescriptor.colors[0] = red;
-            ringDescriptor.colors[1] = green;
-            ringDescriptor.colors[2] = blue;
-            ringDescriptor.colors[3] = 0xFF;
+            ringDescriptor.red = red;
+            ringDescriptor.green = green;
+            ringDescriptor.blue = blue;
+            ringDescriptor.colorAlpha = 0xFF;
             ringDescriptor.width = 100.0f;
             ringDescriptor.height = 100.0f;
             ringDescriptor.position.x = 0.0f;
             ringDescriptor.position.y = 0.0f;
             ringDescriptor.position.z = 0.0f;
-            ringDescriptor.direction.x = 0.0f;
-            ringDescriptor.direction.y = 0.0f;
-            ringDescriptor.direction.z = 500.0f;
-            ringDescriptor.scales[0] = 1.0f;
-            ringDescriptor.scales[1] = 1.0f;
-            ringDescriptor.scales[2] = 1.0f;
+            ringDescriptor.unk_28.x = 0.0f;
+            ringDescriptor.unk_28.y = 0.0f;
+            ringDescriptor.unk_28.z = 500.0f;
+            ringDescriptor.unk_34.x = 1.0f;
+            ringDescriptor.unk_34.y = 1.0f;
+            ringDescriptor.unk_34.z = 1.0f;
             ringDescriptor.flags = (hasLifetime ? 1 : 0) | 0x2 | 0x10 | 0x2000 | 0x20000 |
                                      0x40000 | 0x80000 | 0x400000;
-            ringDescriptor.channels[1] = 0xFF;
-            ringDescriptor.channels[0] = 0xFF;
-            ringDescriptor.channels[2] = 0;
-            ringDescriptor.channels[3] = 6;
+            ringDescriptor.intensity = 0xFF;
+            ringDescriptor.alpha = 0xFF;
+            ringDescriptor.unk_46 = 0;
+            ringDescriptor.unk_47 = 6;
             ring.values[3] = 0.0f;
             ring.values[2] = 0.0f;
             ring.values[7] = 0.0f;
@@ -433,7 +386,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             }
         }
         {
-            Game12DAB0ParticleDescriptor puffDescriptor;
+            SpriteEffectParams puffDescriptor;
             Game12DAB0Link puffLink;
 
             puffLink.state = 0;
@@ -441,39 +394,39 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             puffDescriptor.texture = 0x15;
             puffDescriptor.modes = 0x3203;
             puffDescriptor.geometrySet = 0x200005;
-            puffDescriptor.lifetime = lifetime;
+            puffDescriptor.timer = lifetime;
             puffDescriptor.geometryClear = 0;
             puffDescriptor.frame = 0;
             puffDescriptor.frameSpeed = 0;
-            puffDescriptor.color14[0] = 0xFF;
-            puffDescriptor.color14[1] = 0xFF;
-            puffDescriptor.color14[2] = 0xFF;
-            puffDescriptor.color14[3] = 0xFF;
-            puffDescriptor.color18[0] = red;
-            puffDescriptor.color18[1] = green;
-            puffDescriptor.color18[2] = blue;
-            puffDescriptor.color18[3] = 0xFF;
+            puffDescriptor.red = 0xFF;
+            puffDescriptor.green = 0xFF;
+            puffDescriptor.blue = 0xFF;
+            puffDescriptor.colorAlpha = 0xFF;
+            puffDescriptor.red2 = red;
+            puffDescriptor.green2 = green;
+            puffDescriptor.blue2 = blue;
+            puffDescriptor.alpha = 0xFF;
             puffDescriptor.intensity = 0xFF;
             puffDescriptor.halfHeight = 125.0f;
             puffDescriptor.halfWidth = 125.0f;
-            puffDescriptor.position[0] = 0.0f;
-            puffDescriptor.position[1] = 0.0f;
-            puffDescriptor.position[2] = 0.0f;
-            puffDescriptor.offset[0] = 0.0f;
-            puffDescriptor.offset[1] = 0.0f;
-            puffDescriptor.offset[2] = 0.0f;
-            puffDescriptor.velocity[0] = 0.0f;
-            puffDescriptor.velocity[1] = 0.0f;
-            puffDescriptor.velocity[2] = 0.0f;
+            puffDescriptor.position.x = 0.0f;
+            puffDescriptor.position.y = 0.0f;
+            puffDescriptor.position.z = 0.0f;
+            puffDescriptor.offset.x = 0.0f;
+            puffDescriptor.offset.y = 0.0f;
+            puffDescriptor.offset.z = 0.0f;
+            puffDescriptor.velocity.x = 0.0f;
+            puffDescriptor.velocity.y = 0.0f;
+            puffDescriptor.velocity.z = 0.0f;
             puffDescriptor.gravity = 0.0f;
             puffDescriptor.fadeTime = 1;
             puffDescriptor.fadeRate = 0xFF;
-            puffDescriptor.field22 = 1;
-            puffDescriptor.field24 = 1.0f;
+            puffDescriptor.unk_22 = 1;
+            puffDescriptor.unk_24 = 1.0f;
             puffDescriptor.flags = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
                                      ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
-            puffDescriptor.field60 = 6;
-            puffDescriptor.field61 = 6;
+            puffDescriptor.unk_60 = 6;
+            puffDescriptor.unk_61 = 6;
             puffDescriptor.updateCallback = -1;
             puffDescriptor.expiredCallback = -1;
             puffDescriptor.drawCallback = 1;

@@ -31,42 +31,6 @@ typedef struct Game124260Spawn {
     u8 pad75[3];
 } Game124260Spawn;
 
-typedef struct Game124260Descriptor {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 duration;
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    u8 secondary[4];
-    u8 opacity;
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    u8 field60;
-    u8 field61;
-    s8 updateCallback;
-    s8 expiredCallback;
-    u8 drawCallback;
-    u8 callbackSet;
-    u8 viewMask;
-    u8 pad67;
-    s16 minSize;
-    u8 pad6A[2];
-    f32 maxSize;
-} Game124260Descriptor;
-
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game124260Owner {
@@ -113,19 +77,19 @@ void *func_150F6DE4(Game124260Owner *owner) {
         memcpy(target, &spawn, sizeof(spawn));
         // RULE-EXCEPTION: block, descriptor is scoped after the spawn copy so addiu $s0,$sp,0x3C stays at 0x150F6E90; declared in the if body scores 600
         {
-            Game124260Descriptor descriptor;
+            SpriteEffectParams descriptor;
 
             descriptor.modes = 0x4417;
             descriptor.geometrySet = 0x200004;
             descriptor.geometryClear = 0;
-            descriptor.duration = 300;
+            descriptor.timer = 300;
             descriptor.frame = 0;
             descriptor.frameSpeed = 0;
-            descriptor.color[0] = 255;
-            descriptor.color[1] = 255;
-            descriptor.color[2] = 255;
-            descriptor.color[3] = 255;
-            descriptor.opacity = 255;
+            descriptor.red = 255;
+            descriptor.green = 255;
+            descriptor.blue = 255;
+            descriptor.colorAlpha = 255;
+            descriptor.intensity = 255;
             descriptor.halfHeight = 1511.0f;
             descriptor.halfWidth = 1511.0f;
             descriptor.position = gVectorZero;
@@ -133,10 +97,10 @@ void *func_150F6DE4(Game124260Owner *owner) {
             descriptor.velocity = gVectorZero;
             descriptor.fadeTime = 1;
             descriptor.fadeRate = 255;
-            descriptor.field22 = 1;
+            descriptor.unk_22 = 1;
             descriptor.flags = 0x64C000;
-            descriptor.field60 = 8;
-            descriptor.field61 = 6;
+            descriptor.unk_60 = 8;
+            descriptor.unk_61 = 6;
             descriptor.updateCallback = -1;
             descriptor.expiredCallback = -1;
             descriptor.drawCallback = 3;
@@ -145,18 +109,18 @@ void *func_150F6DE4(Game124260Owner *owner) {
             descriptor.viewMask = 255;
             descriptor.minSize = 10;
             descriptor.texture = 100;
-            descriptor.secondary[0] = 0;
-            descriptor.secondary[1] = 0;
-            descriptor.secondary[2] = 255;
-            descriptor.secondary[3] = 255;
+            descriptor.red2 = 0;
+            descriptor.green2 = 0;
+            descriptor.blue2 = 255;
+            descriptor.alpha = 255;
             descriptor.gravity = 0.0f;
-            descriptor.field24 = 1.0f;
+            descriptor.unk_24 = 1.0f;
             descriptor.maxSize = 20.0f;
             target->children[0] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
-            descriptor.secondary[0] = 255;
-            descriptor.secondary[1] = 0;
-            descriptor.secondary[2] = 0;
-            descriptor.secondary[3] = 255;
+            descriptor.red2 = 255;
+            descriptor.green2 = 0;
+            descriptor.blue2 = 0;
+            descriptor.alpha = 255;
             target->children[1] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
         }
     }

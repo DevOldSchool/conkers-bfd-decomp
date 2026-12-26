@@ -3,6 +3,7 @@
 
 /* Include types.h first. */
 #include "game_collision.h"
+#include "game_objects.h"
 
 /*
  * Effect objects. effect_create(type, group, size, ...) allocates one: a base
@@ -83,7 +84,7 @@ typedef struct TrailEffect {
     s16 timer;
     u16 flags;              // bit 0: count the timer down
     s32 callbackSet;        // row of D_8008A2F0, D_8008A340 and D_8008A390
-    s8 updateCallback3;              // row of D_8008A284, -1 for none
+    s8 updateCallback3;     // row of D_8008A284, -1 for none
     u8 capacity;            // points in the ring
     u8 unk_26[2];
     s32 unk_28;
@@ -103,13 +104,13 @@ typedef struct TrailEffect {
     u8 unk_9C[4];
 } TrailEffect;              // size 0xA0
 
-/* Argument of func_15147A80, which copies it into the effect from `position` on. The callers use templates of their own. */
+/* Argument of func_15147A80 and func_15147DA0, copied into a TrailEffect from `position` on. */
 typedef struct TrailEffectParams {
     Vec3f position;
     s16 timer;
     u16 flags;              // 0x40: effect type 0x4D instead of 0x22
     s32 callbackSet;
-    s8 updateCallback3;              // row of D_8008A284, -1 for none
+    s8 updateCallback3;     // row of D_8008A284, -1 for none
     u8 capacity;
     u8 unk_16[2];
     s32 unk_18;
@@ -300,7 +301,7 @@ typedef struct ModelEffect {
     f32 gravity;
     s32 flags;
     s16 timer;
-    u16 unk_66;
+    u16 modelIndex;         // of the model resource that func_1513264C loads
     u8 callbackSet;         // row of D_800899B0, D_800899D4 and D_800899F8
     u8 unk_69[3];
     s16 *visibility;
@@ -501,6 +502,307 @@ typedef struct ScreenEffect {
     u8 unk_68;              // the low four bits: row of D_8008ACC8
     u8 unk_69[7];
 } ScreenEffect;             // size 0x70
+
+/*
+ * What the makers of the effects above are given: each copies its packet into the effect, so a member
+ * here is the member of the effect with the same name. docs/evidence/names/README.md lists the makers.
+ */
+
+/* Argument of func_15130280 and func_15130374, copied into a SpriteEffect from `geometrySet` on. */
+typedef struct SpriteEffectParams {
+    s32 geometrySet;
+    s32 geometryClear;
+    u16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 red2;
+    u8 green2;
+    u8 blue2;
+    u8 alpha;
+    u8 intensity;           // of the first colour
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
+    s16 unk_22;
+    f32 unk_24;
+    f32 halfWidth;
+    f32 halfHeight;
+    Vec3f position;
+    Vec3f offset;
+    Vec3f velocity;
+    f32 gravity;
+    u32 flags;
+    s16 *visibility;
+    u8 unk_60;
+    u8 unk_61;
+    s8 updateCallback;
+    s8 expiredCallback;
+    s8 drawCallback;
+    u8 callbackSet;
+    u8 viewMask;
+    u8 unk_67;
+    s16 minSize;
+    u8 unk_6A[2];
+    f32 maxSize;
+} SpriteEffectParams;       // size 0x70
+
+/* Argument of func_1513264C and func_15132A4C, copied into a ModelEffect from `unk_10` on. */
+typedef struct ModelEffectParams {
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
+    Vec3f rotation;
+    Vec3f scale;
+    Vec3f position;
+    Vec3f velocity;
+    Vec3f rotationSpeed;
+    f32 gravity;
+    s32 flags;
+    s16 timer;
+    u16 modelIndex;         // of the model resource that func_1513264C loads
+    u8 callbackSet;
+    u8 unk_59[3];
+    s16 *visibility;
+    u8 alpha;
+    u8 updateCallback;
+    u8 updateCallback2;
+    u8 groundCallback;
+    u8 unk_64;
+    u8 wallCallback;
+    u8 expiredCallback;
+    u8 unk_67;
+    u8 matrixCallback;
+    s8 drawCallback;
+    u8 unk_6A;
+    u8 unk_6B;
+    struct Actor *actor;
+    u8 actorKey;            // the actor's unique_id
+    u8 unk_71;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 unk_76[2];
+    s32 soundHandle;
+} ModelEffectParams;        // size 0x7C
+
+/* Argument of func_1513D2F0, func_1513D524, func_1513D594 and func_151407D0, copied into a BeamEffect from `texture` on. */
+typedef struct BeamEffectParams {
+    u8 texture;
+    u8 callbackSet;
+    u16 modes;
+    s16 timer;
+    u8 unk_06;
+    u8 unk_07;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    f32 width;
+    f32 height;
+    Vec3f position;
+    Vec3f unk_28;
+    Vec3f unk_34;
+    s32 flags;
+    u8 alpha;
+    u8 intensity;           // of the colour
+    u8 unk_46;
+    u8 unk_47;
+    s16 *visibility;
+    u8 viewMask;
+    u8 unk_4D[3];
+    s32 unk_50;
+    s16 fadeTime;
+    s16 fadeRate;
+} BeamEffectParams;         // size 0x58
+
+/* Argument of func_1513C350, func_1513C650 and func_1513C73C, copied into a QuadEffect from `flags` on. */
+typedef struct QuadEffectParams {
+    s32 flags;
+    s16 timer;
+    u8 texture;
+    u8 callbackSet;
+    s32 frame;
+    s32 frameSpeed;
+    u8 alpha;
+    u8 intensity;           // of the colour
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 colorAlpha;
+    u8 unk_16;
+    u8 unk_17;
+    s32 unk_18;
+    s32 unk_1C;
+    u8 viewMask;            // one bit per view
+    u8 unk_21;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 unk_26[2];
+} QuadEffectParams;         // size 0x28
+
+/* Argument of func_1515548C, copied into a ScreenEffect from `x` on. */
+typedef struct ScreenEffectParams {
+    f32 x;
+    f32 y;
+    f32 halfWidth;
+    f32 halfHeight;
+    u8 texture;
+    u8 unk_11;
+    s16 timer;
+    u16 flags;
+    s16 fadeTime;
+    s16 fadeRate;
+    u8 eventCallback;
+    u8 env[4];
+    u8 prim[4];
+    u8 unk_23;
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;         // row of D_800A4AC8
+    s32 combineMode;        // row of D_800A4BA8
+    s32 renderFlags2;
+    s32 renderFlags3;
+    s8 primMode;
+    s8 envMode;
+    u8 unk_42[2];
+    u8 view;
+    u8 unk_45[3];
+    f32 scaleS;
+    f32 scaleT;
+    f32 offsetS;
+    f32 offsetT;
+} ScreenEffectParams;       // size 0x58
+
+/* Second argument of func_15147DA0, copied to the start of a TrailMotion. */
+typedef struct TrailMotionParams {
+    f32 width;              // from the middle to each edge
+    Vec3f velocity;
+    f32 gravity;
+    f32 unk_14;
+    u8 flags;               // 0x40: fade out at the end
+    u8 texture;             // row of D_80091564
+    u8 intensity;           // of the env colour
+    u8 alpha;
+    s16 fadeOutStart;
+    s16 fadeOutRate;
+} TrailMotionParams;        // size 0x20
+
+/* Twelfth argument of func_15147DA0, copied into a TrailMotion from `renderFlags` on. */
+typedef struct TrailRenderParams {
+    s32 renderFlags;
+    s32 geometrySet;
+    s32 geometryClear;
+    s32 renderMode;         // row of D_800A4AC8
+    s32 combineMode;        // row of D_800A4BA8
+    s32 renderFlags2;
+    s32 renderFlags3;
+    s8 primMode;            // see func_151441A4
+    s8 envMode;             // see func_151442FC
+    u8 unk_1E[2];
+} TrailRenderParams;        // size 0x20
+
+/* First argument of func_15153F18: the direction of the pieces, each angle `rand % (range + 1) + base`. */
+typedef struct Game17CAF0AngleRanges {
+    s16 yawBase, yawRange;
+    s16 pitchBase, pitchRange;
+} Game17CAF0AngleRanges;
+
+/*
+ * What the emitters of game_17CAF0.c are given. Each pair of members gives a value for every particle:
+ * `rand % (range + 1) + base`, or `rand * range + base` in func_15151D6C.
+ */
+
+/* Argument of func_15152190. */
+typedef struct Game152190Config {
+    s32 countBase, countRange;
+    Vec3f position;
+    s16 yawBase, yawRange, pitchBase, pitchRange;
+    f32 speedBase, speedRange, gravityBase, gravityRange;
+    s16 lifeBase, lifeRange;
+    f32 sizeBase, sizeRange, spinRange;
+} Game152190Config;         // size 0x3C
+
+/* Argument of func_15152B38. */
+typedef struct Game152B38Config {
+    s32 countBase, countRange;
+    Vec3f position;
+    f32 sizeBase, sizeRange, spreadBase, spreadRange, speedBase, speedRange;
+    s16 yawBase, yawRange, pitchBase, pitchRange;
+    s32 burstBase, burstRange;
+    s16 lifeBase, lifeRange;
+    u16 kind;
+    u8 unk_42, unk_43, unk_44;
+    u8 colorBase[4], colorRange[4], fadeBase[4], fadeRange[4];
+    u8 unk_55, unk_56, unk_57, unk_58;
+    u8 unk_59[3];
+    s32 flags, mode;
+    s16 duration, period, repeat;
+    u8 unk_6A, unk_6B;
+    f32 scale;
+    s8 unk_70, unk_71, unk_72, unk_73;
+} Game152B38Config;         // size 0x74
+
+/* Second argument of func_15153F18. */
+typedef struct Game153CCCConfig {
+    Vec3f position;
+    f32 magnitudeBase, magnitudeRange;
+    f32 scaleBase, scaleRange;
+    f32 directionBase, directionRange;
+    s16 countBase, countRange;
+    s16 variantBase, variantRange;
+    s16 lifeBase, lifeRange;
+    s16 modeBase, modeRange;
+    u8 kind;
+    u8 unk_35[3];
+    f32 chance;
+    s16 unk_3C, unk_3E;
+    s32 unk_40;
+} Game153CCCConfig;         // size 0x44
+
+/* Argument of func_15151D6C. */
+typedef struct Game151D6CConfig {
+    s32 countBase, countRange;
+    Vec3f position;
+    Vec3f normal;
+    ParticleTriangle triangle;
+    f32 spread;
+    f32 speedBase, speedRange, gravityBase, gravityRange;
+    s16 lifeBase, lifeRange;
+    f32 sizeBase, sizeRange, spinRange;
+} Game151D6CConfig;         // size 0x58
+
+/* Argument of func_1515080C. */
+typedef struct Game15080CConfig {
+    s32 countBase, countRange;
+    Vec3f position;
+    s16 yawBase, yawRange;
+    s16 pitchBase, pitchRange;
+    f32 speedBase, speedRange;
+    f32 gravityBase, gravityRange;
+    s16 lifeBase, lifeRange;
+    f32 sizeBase, sizeRange;
+    f32 spinRange, chance;
+    u8 unk_40;
+} Game15080CConfig;         // size 0x44
+
+/* Argument of func_151D8868, copied into the type 0x3F effect of game_205C90.c from `flags` on. */
+typedef struct Game205C90EffectParams {
+    u8 flags;               // bit 0: count the timer down
+    u8 unk_01;
+    s16 timer;
+    u8 strength;            // what func_1501C010 gets for each view of viewMask
+    u8 viewMask;            // one bit per view
+    s8 updateCallback;      // row of D_8008FCC0, -1 for none
+    u8 unk_07;
+} Game205C90EffectParams;   // size 8
 
 /* How types 0x21, 0x2E, 0x30, 0x32 and 0x46 begin, as far as func_1514E89C needs it. */
 typedef struct UpdatedEffect {
@@ -1130,6 +1432,30 @@ typedef struct Game1944C0MovingEffect {
     s8 endCallback;
     u8 unk_49[7];
 } Game1944C0MovingEffect;   // size 0x50
+
+/* Argument of func_15167D84, copied into a Game1944C0MovingEffect from `source` on. */
+typedef struct Game1944C0MovingEffectParams {
+    struct TextureSource *source;
+    s32 unk_04;
+    s32 unk_08;
+    s16 frame, step;
+    s16 x, y, z;
+    s16 vx, vz;
+    s16 unk_1A;             // an update callback's own
+    u8 fx, fz, fy;
+    s8 callback;
+    s16 vy, gravity;
+    s16 scaleX, scaleY;
+    s16 lifetime;
+    s8 fade;
+    u8 unk_2B;
+    u8 red, green, blue;
+    u8 alpha;
+    u8 env0, env1, env2;
+    u8 unk_33;
+    u16 flags;
+    u8 unk_36[2];
+} Game1944C0MovingEffectParams; // size 0x38
 
 /* What func_1518F5D0 makes: the list effect with its settings. */
 typedef struct CharacterFireEffect {

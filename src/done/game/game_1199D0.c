@@ -47,33 +47,18 @@ void func_150EC520(TimedEffect *arg0) {
         }
     }
 }
-typedef struct GameEC6B0Packet {
-    u32 geometrySet, geometryClear;
-    s16 modes, timer;
-    u32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    u8 red2, green2, blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    Vec3i position;
-    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
-    u32 flags;
-    u8 pad5C[4];
-    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 pad66[0xA];
-} GameEC6B0Packet;
 typedef struct GameEC6B0Extension {
     u8 field0, field1, field2, field3;
     f32 x, y, z;
 } GameEC6B0Extension;
 typedef struct GameEC6B0State {
-    Vec3i position;
+    Vec3f position;
     f32 counter;
 } GameEC6B0State;
 
 void func_150EC6B0(TimedEffect *arg0) {
     GameEC6B0State *state;
-    GameEC6B0Packet packet;
+    SpriteEffectParams packet;
 
     state = (GameEC6B0State *)(arg0 + 1);
     state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * gFrameTimeStep;
@@ -86,8 +71,8 @@ void func_150EC6B0(TimedEffect *arg0) {
         packet.fadeTime = 0x46;
         packet.fadeRate = 3;
         packet.flags = 0x80DE07;
-        packet.field60 = 8;
-        packet.field61 = 6;
+        packet.unk_60 = 8;
+        packet.unk_61 = 6;
         extension.field0 = 0;
         extension.field1 = 0;
         packet.geometryClear = 0;
@@ -97,7 +82,7 @@ void func_150EC6B0(TimedEffect *arg0) {
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.field22 = 0x46;
+        packet.unk_22 = 0x46;
         packet.red = 0x47;
         packet.green = 0xC2;
         packet.blue = 0;
@@ -106,14 +91,14 @@ void func_150EC6B0(TimedEffect *arg0) {
         packet.green2 = 0x49;
         packet.blue2 = 0;
         packet.intensity = 0xFF;
-        packet.field24 = 1.021029f;
+        packet.unk_24 = 1.021029f;
         packet.position = state->position;
-        packet.offsetX = 0.0f;
-        packet.offsetY = 0.0f;
-        packet.offsetZ = 0.0f;
-        packet.velocityX = 0.0f;
-        packet.velocityY = 0.0f;
-        packet.velocityZ = 0.0f;
+        packet.offset.x = 0.0f;
+        packet.offset.y = 0.0f;
+        packet.offset.z = 0.0f;
+        packet.velocity.x = 0.0f;
+        packet.velocity.y = 0.0f;
+        packet.velocity.z = 0.0f;
         do {
             SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;

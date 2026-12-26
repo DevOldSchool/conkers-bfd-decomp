@@ -121,22 +121,6 @@ void *func_150C0AC0(AttachedEffectPacket *arg0, u8 arg1, s32 group) {
     allocated->unk_14 = 0;
     return allocated;
 }
-typedef struct GameEDE60Packet {
-    u32 geometrySet, geometryClear;
-    s16 modes, timer;
-    u32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    u8 red2, green2, blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    Vec3f position;
-    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
-    u32 flags;
-    u8 pad5C[4];
-    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 pad66[0xA];
-} GameEDE60Packet;
-
 f32 func_150ADA68(void);
 
 void func_150C0C38(GameEDE60Emitter *arg0) {
@@ -144,7 +128,7 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
     u8 kill;
     Vec3f position;
     s32 i;
-    GameEDE60Packet packet;
+    SpriteEffectParams packet;
     void *owner;
     f32 sinv;
     f32 cosv;
@@ -190,15 +174,15 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                 packet.frameSpeed = 0;
                 packet.colorAlpha = 0xFF;
                 packet.intensity = 0xFF;
-                packet.velocityX = 0.0f;
-                packet.velocityY = 0.0f;
-                packet.velocityZ = 0.0f;
+                packet.velocity.x = 0.0f;
+                packet.velocity.y = 0.0f;
+                packet.velocity.z = 0.0f;
                 packet.gravity = 0.0f;
                 packet.fadeTime = 0x1E;
                 packet.fadeRate = 8;
                 packet.flags = 0x80DE01;
-                packet.field60 = 8;
-                packet.field61 = 6;
+                packet.unk_60 = 8;
+                packet.unk_61 = 6;
                 packet.updateCallback = -1;
                 packet.expiredCallback = 0;
                 packet.drawCallback = -1;
@@ -219,14 +203,14 @@ void func_150C0C38(GameEDE60Emitter *arg0) {
                     packet.alpha = func_150ADA20() % 121U + 0x50;
                     packet.halfWidth = packet.halfHeight = func_150ADA68() * 17.0f + 67.0f;
                     packet.position = position;
-                    packet.offsetX = radius * sinv;
-                    packet.offsetY = 0.0f;
-                    packet.offsetZ = radius * cosv;
+                    packet.offset.x = radius * sinv;
+                    packet.offset.y = 0.0f;
+                    packet.offset.z = radius * cosv;
                     packet.flags &= ~0xC0;
                     flip = func_150ADA20() & 1 ? 0x80 : 0;
                     packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | flip;
-                    packet.timer = packet.field22 = func_150ADA20() % 22U + 0x46;
-                    packet.field24 = 1.035227f;
+                    packet.timer = packet.unk_22 = func_150ADA20() % 22U + 0x46;
+                    packet.unk_24 = 1.035227f;
                     arg0->entries[index].resource = func_15130280(&packet, 1, NULL, 4, arg0->field0C, arg0->group);
                     if (arg0->entries[index].resource != NULL) {
                         memcpy((SpriteEffect *)arg0->entries[index].resource + 1, &owner, 4);

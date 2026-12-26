@@ -72,30 +72,11 @@ void func_1519EA04(Game1CBE20Effect *arg0) {
     }
 }
 
-typedef struct Game1CBE20ParticleConfig {
-    s32 countBase;
-    s32 countRange;
-    Vec3i position;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    f32 speedBase;
-    f32 speedRange;
-    f32 gravityBase;
-    f32 gravityRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spinRange;
-} Game1CBE20ParticleConfig;
+void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
-
-void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
+void func_1519EA78(Vec3f *arg0, u16 arg1, f32 arg2, u8 arg3,
                    s32 group) {
-    Game1CBE20ParticleConfig config;
+    Game152190Config config;
     s32 local_arg1;
     f32 local_arg2;
 
@@ -121,75 +102,53 @@ void func_1519EA78(Vec3i *arg0, u16 arg1, f32 arg2, u8 arg3,
                   group);
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 
 void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
-    struct {
-        f32 *owner;
-        f32 values[13];
-        Vec3f copy38;
-        Vec3f copy44;
-        f32 field50;
-        s32 field54;
-        s16 field58;
-        u16 field5A;
-        u8 field5C;
-        u8 pad5D[3];
-        s32 field60;
-        u8 bytes64[9];
-        u8 pad6D;
-        u8 field6E;
-        u8 pad6F;
-        s32 field70;
-        u8 field74;
-        u8 pad75;
-        s16 field76;
-        s16 field78;
-        u8 pad7A[2];
-        s32 field7C;
-    } packet;
+    ModelEffectParams params;
+    f32 *owner;
     ModelEffect *result;
 
-    packet.owner = arg0;
-    packet.values[0] = 1.0f;
-    packet.values[1] = 1.0f;
-    packet.values[2] = arg0[6] * 0.1f;
-    packet.values[3] = arg0[7] * 0.1f;
-    packet.values[4] = arg0[3];
-    packet.values[5] = arg0[4];
-    packet.values[6] = arg0[5];
-    packet.values[7] = 1.0f;
-    packet.values[8] = 1.0f;
-    packet.values[9] = 1.0f;
-    packet.values[10] = arg0[0];
-    packet.values[11] = arg0[1];
-    packet.values[12] = arg0[2];
-    packet.copy38 = gVectorZero;
-    packet.copy44 = gVectorZero;
-    packet.field50 = 0.0f;
-    packet.field54 = 0x980;
-    packet.field58 = arg2;
-    packet.field5A = arg1;
-    packet.field5C = 0;
-    packet.field60 = 0;
-    packet.bytes64[0] = 0xFF;
-    packet.bytes64[1] = 0x15;
-    packet.bytes64[2] = 0;
-    packet.bytes64[3] = 0;
-    packet.bytes64[4] = 0;
-    packet.bytes64[5] = 0;
-    packet.bytes64[6] = 0;
-    packet.bytes64[7] = 0;
-    packet.bytes64[8] = 2;
-    packet.field6E = 0;
-    packet.field70 = 0;
-    packet.field74 = 0;
-    packet.field76 = 1;
-    packet.field78 = 0xFF;
-    packet.field7C = 0;
-    result = func_1513264C(&packet.values[0], 3, 0xFF, 0, 4, arg3, group);
+    owner = arg0;
+    params.unk_00 = 1.0f;
+    params.unk_04 = 1.0f;
+    params.unk_08 = arg0[6] * 0.1f;
+    params.unk_0C = arg0[7] * 0.1f;
+    params.rotation.x = arg0[3];
+    params.rotation.y = arg0[4];
+    params.rotation.z = arg0[5];
+    params.scale.x = 1.0f;
+    params.scale.y = 1.0f;
+    params.scale.z = 1.0f;
+    params.position.x = arg0[0];
+    params.position.y = arg0[1];
+    params.position.z = arg0[2];
+    params.velocity = gVectorZero;
+    params.rotationSpeed = gVectorZero;
+    params.gravity = 0.0f;
+    params.flags = 0x980;
+    params.timer = arg2;
+    params.modelIndex = arg1;
+    params.callbackSet = 0;
+    params.visibility = 0;
+    params.alpha = 0xFF;
+    params.updateCallback = 0x15;
+    params.updateCallback2 = 0;
+    params.groundCallback = 0;
+    params.unk_64 = 0;
+    params.wallCallback = 0;
+    params.expiredCallback = 0;
+    params.unk_67 = 0;
+    params.matrixCallback = 2;
+    params.unk_6A = 0;
+    params.actor = 0;
+    params.actorKey = 0;
+    params.fadeTime = 1;
+    params.fadeRate = 0xFF;
+    params.soundHandle = 0;
+    result = func_1513264C(&params, 3, 0xFF, 0, 4, arg3, group);
     if (result != 0) {
-        memcpy(result + 1, &packet.owner, 4);
+        memcpy(result + 1, &owner, 4);
     }
 }
 
@@ -209,34 +168,11 @@ s32 func_1519ED24(void *arg0) {
     ((ModelEffect *)arg0)->position.z = temp_v1->unk8;
     return 1;
 }
-typedef struct Game1CBE20SpawnPacket {
-    s8 texture;
-    s8 callbackSet;
-    s16 modes;
-    s16 timer;
-    u8 pad6[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 colour[4];
-    f32 values[11];
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    s32 visibility;
-    u8 viewMask;
-    u8 pad4D[3];
-    s32 field50;
-    s16 fadeTime;
-    s16 fadeRate;
-} Game1CBE20SpawnPacket;
-
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
-    Game1CBE20SpawnPacket packet;
+    BeamEffectParams packet;
     f32 *owner;
     BeamEffect *result;
 
@@ -247,32 +183,32 @@ void func_1519ED84(f32 *arg0, s32 texture, s16 timer, u8 arg3, s32 group) {
     packet.timer = timer;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.colour[0] = 0xFF;
-    packet.colour[1] = 0xFF;
-    packet.colour[2] = 0xFF;
-    packet.colour[3] = 0xFF;
-    packet.values[0] = arg0[6] * 10.0f;
-    packet.values[1] = arg0[7] * 10.0f;
-    packet.values[2] = arg0[0];
-    packet.values[3] = arg0[1];
-    packet.values[4] = arg0[2];
-    packet.values[5] = arg0[3];
-    packet.values[6] = arg0[4];
-    packet.values[7] = arg0[5];
-    packet.values[8] = 1.0f;
-    packet.values[9] = 1.0f;
-    packet.values[10] = 1.0f;
+    packet.red = 0xFF;
+    packet.green = 0xFF;
+    packet.blue = 0xFF;
+    packet.colorAlpha = 0xFF;
+    packet.width = arg0[6] * 10.0f;
+    packet.height = arg0[7] * 10.0f;
+    packet.position.x = arg0[0];
+    packet.position.y = arg0[1];
+    packet.position.z = arg0[2];
+    packet.unk_28.x = arg0[3];
+    packet.unk_28.y = arg0[4];
+    packet.unk_28.z = arg0[5];
+    packet.unk_34.x = 1.0f;
+    packet.unk_34.y = 1.0f;
+    packet.unk_34.z = 1.0f;
     packet.flags = 0x045C0081;
     packet.alpha = 0xFF;
     packet.intensity = 0xFF;
-    packet.field46 = 0;
-    packet.field47 = 7;
+    packet.unk_46 = 0;
+    packet.unk_47 = 7;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.field50 = 0;
+    packet.unk_50 = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    result = func_1513D2F0((s32)&packet, (s32)&D_800A4AA0, 0x27, 0, 0,
+    result = func_1513D2F0(&packet, (s32)&D_800A4AA0, 0x27, 0, 0,
                           0x17, 0, 3, 0xFF, 4, arg3, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), &owner, 4);

@@ -60,25 +60,6 @@ void func_151A90C0(s32 arg0, s32 arg1) {
         memcpy((ScatterEffect *)result + 1, payload, 1);
     }
 }
-typedef struct Game1D6570Particle {
-    s32 flags;
-    s16 timer;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 frameSpeed;
-    u8 alpha;
-    u8 intensity;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 field16;
-    u8 field17;
-    s32 field18;
-    u8 pad1C[0xC];
-} Game1D6570Particle;
-
 typedef struct Game1D6570ParticleOwner {
     u8 pad0;
     u8 group;
@@ -89,11 +70,11 @@ typedef struct Game1D6570ParticleOwner {
 } Game1D6570ParticleOwner;
 
 f32 func_150ADA68(void);
-void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3) {
     void *result;
-    Game1D6570Particle particle;
+    QuadEffectParams particle;
     f32 size;
     Game1D6570Choices choices;
     struct {
@@ -106,8 +87,8 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
     size = func_150ADA68() * 50.0f + 50.0f;
     particle.texture = choices.values[func_150ADA20() % 3U];
     particle.callbackSet = 0;
-    particle.field16 = 0;
-    particle.field17 = 7;
+    particle.unk_16 = 0;
+    particle.unk_17 = 7;
     particle.frame = 0;
     particle.frameSpeed = 0;
     particle.flags = 0x1701;
@@ -118,11 +99,11 @@ void func_151A91AC(Game1D6570ParticleOwner *arg0, f32 *arg1, s32 arg2, s32 arg3)
     particle.green = 0;
     particle.blue = 0;
     particle.colorAlpha = 0xFF;
-    particle.field18 = 0x3B0002;
+    particle.unk_18 = 0x3B0002;
     random.first = func_150ADA20();
     random.second = func_150ADA20();
     random.third = func_150ADA20();
-    result = func_1513C650((s32)&particle, 1, 0, (s32)&arg0->field58,
+    result = func_1513C650(&particle, 1, 0, (s32)&arg0->field58,
                   arg1[0], arg1[1], arg1[2], size, size,
                   random.first & 0xFF, (random.third & 1) + (random.second & 1),
                   3, 0xFF, 0, arg0->fieldC, arg0->group);

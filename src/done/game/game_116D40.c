@@ -1,82 +1,43 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_116D40.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_loader_transfer_emission_groups.md
  */
 
-typedef struct Game116D40Spawn {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 colors14[9];
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position30;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    s8 fields60[6];
-    u8 fields66[0xA];
-} Game116D40Spawn;
-
-typedef struct Game116D40Burst {
-    f32 first, second, width, height;
-    Vec3f angles, scale, position, velocity, rotationSpeed;
-    f32 gravity;
-    s32 flags;
-    s16 life, kind;
-    u8 callbackSet, pad59[3];
-    s32 visibility;
-    u8 colors[9], pad69, variant, pad6B;
-    void *parent;
-    u8 parentKind, pad71;
-    s16 fadeTime, fadeRate;
-    u8 pad76[10];
-} Game116D40Burst;
-
 f32 func_150ADA68(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_15130374(s32, u8, s32, u8, s32);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group) {
-    Game116D40Spawn spawn;
-    Game116D40Burst burst;
+    SpriteEffectParams spawn;
+    s32 i;
+    ModelEffectParams burst;
     LightSettings flash;
     Vec3i pos;
-    s32 i;
 
-    spawn.fadeTime = spawn.field22 = spawn.timer = (func_150ADA20() % 31U) + 20;
-    spawn.fadeRate = 0xFF / spawn.field22;
-    spawn.colors14[7] = 0xFF;
+    spawn.fadeTime = spawn.unk_22 = spawn.timer = (func_150ADA20() % 31U) + 20;
+    spawn.fadeRate = 0xFF / spawn.unk_22;
+    spawn.alpha = 0xFF;
     spawn.halfWidth = spawn.halfHeight = (func_150ADA68() * 608.0f + 808.0f) * arg2;
-    spawn.field24 = (func_150ADA68() * 18.0f + 1016.0f) * 0.001f;
+    spawn.unk_24 = (func_150ADA68() * 18.0f + 1016.0f) * 0.001f;
     spawn.texture = 0x16;
     spawn.modes = 0x2001;
     spawn.geometrySet = 0x200005;
     spawn.geometryClear = 0;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
-    spawn.colors14[3] = 0xFF;
-    spawn.colors14[8] = 0xFF;
+    spawn.colorAlpha = 0xFF;
+    spawn.intensity = 0xFF;
     spawn.flags = 0x800E05;
-    spawn.fields60[0] = 3;
-    spawn.fields60[1] = 3;
-    spawn.fields60[2] = -1;
-    spawn.fields60[3] = -1;
+    spawn.unk_60 = 3;
+    spawn.unk_61 = 3;
+    spawn.updateCallback = -1;
+    spawn.expiredCallback = -1;
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
     spawn.offset.z = 0.0f;
@@ -86,50 +47,50 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group) {
     if (func_150ADA20() & 1) {
         spawn.flags |= 0x80;
     }
-    spawn.colors14[4] = 0xFF;
-    spawn.colors14[5] = 0x8E;
-    spawn.colors14[6] = 0x13;
-    spawn.colors14[0] = 0x2F;
-    spawn.colors14[1] = 0;
-    spawn.colors14[2] = 0;
-    spawn.position30 = *(Vec3f *)arg0;
+    spawn.red2 = 0xFF;
+    spawn.green2 = 0x8E;
+    spawn.blue2 = 0x13;
+    spawn.red = 0x2F;
+    spawn.green = 0;
+    spawn.blue = 0;
+    spawn.position = *(Vec3f *)arg0;
     spawn.velocity = *(Vec3f *)arg1;
     spawn.gravity = 0.0f;
-    func_15130374((s32)&spawn, 0, 0, arg3, group);
+    func_15130374(&spawn, 0, 0, arg3, group);
     i = (func_150ADA20() & 7) + 5;
     burst.flags = 0x21E8;
-    burst.kind = 0x1B;
-    burst.first = 0.0f;
-    burst.angles.x = 0.0f;
-    burst.angles.y = 0.0f;
-    burst.angles.z = 0.0f;
+    burst.modelIndex = 0x1B;
+    burst.unk_00 = 0.0f;
+    burst.rotation.x = 0.0f;
+    burst.rotation.y = 0.0f;
+    burst.rotation.z = 0.0f;
     burst.rotationSpeed.y = 0.0f;
     burst.callbackSet = 0;
     burst.visibility = 0;
-    burst.colors[1] = 1;
-    burst.colors[2] = 0;
-    burst.colors[3] = 0;
-    burst.colors[4] = 0;
-    burst.colors[5] = 0;
-    burst.colors[6] = 0;
-    burst.colors[7] = 0;
-    burst.colors[8] = 0;
-    burst.variant = 2;
-    burst.parent = NULL;
-    burst.parentKind = 0;
+    burst.updateCallback = 1;
+    burst.updateCallback2 = 0;
+    burst.groundCallback = 0;
+    burst.unk_64 = 0;
+    burst.wallCallback = 0;
+    burst.expiredCallback = 0;
+    burst.unk_67 = 0;
+    burst.matrixCallback = 0;
+    burst.unk_6A = 2;
+    burst.actor = NULL;
+    burst.actorKey = 0;
     burst.fadeTime = 0x14;
     burst.fadeRate = 0xC;
     burst.scale.x = 1.0f;
     burst.scale.y = 1.0f;
     burst.scale.z = 1.0f;
-    burst.second = 0.2f;
+    burst.unk_04 = 0.2f;
     for (; i > 0; i--) {
         burst.position = *(Vec3f *)arg0;
-        burst.life = (func_150ADA20() % 41U) + 29;
-        burst.colors[0] = (func_150ADA20() % 76U) + 180;
+        burst.timer = (func_150ADA20() % 41U) + 29;
+        burst.alpha = (func_150ADA20() % 76U) + 180;
         math_spherical_to_vector((s16)(func_150ADA20() & 0xFF), (s16)-(func_150ADA20() % 65U),
                       (func_150ADA68() * 2031.0f + 1641.0f) * 0.01f, &burst.velocity);
-        burst.width = burst.height = (func_150ADA68() * 3047.0f + 1016.0f) * 0.0001f * arg2;
+        burst.unk_08 = burst.unk_0C = (func_150ADA68() * 3047.0f + 1016.0f) * 0.0001f * arg2;
         burst.gravity = (func_150ADA68() * 99.0f + -206.0f) * 0.01f;
         burst.rotationSpeed.x = func_150ADA68() * 101.0f + -49.0f;
         burst.rotationSpeed.z = func_150ADA68() * 101.0f + -49.0f;

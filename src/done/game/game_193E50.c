@@ -66,35 +66,6 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) 
         func_1517E05C(arg0, arg1, arg2);
     }
 }
-typedef struct EffectDescriptor193E50 {
-    TextureSource *resource;
-    s32 field04;
-    s32 field08;
-    s16 frame;
-    s16 step;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 vx;
-    s16 vz;
-    s16 field1A;
-    u8 pad1C[3];
-    u8 callback;
-    s16 vy;
-    s16 gravity;
-    s16 scaleX;
-    s16 scaleY;
-    s16 lifetime;
-    u8 fade;
-    u8 field2B;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    u8 pad30[4];
-    s16 flags;
-} EffectDescriptor193E50;
-
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
@@ -108,15 +79,15 @@ void func_15166B50(void *arg0) {
 
     if (--object[0xD0] == 5) {
         f32 scale = 4000.0f;
-        EffectDescriptor193E50 effect;
+        Game1944C0MovingEffectParams effect;
 
-        effect.resource = D_8008CA4C[0];
-        effect.field04 = 0;
-        effect.field08 = 4;
+        effect.source = D_8008CA4C[0];
+        effect.unk_04 = 0;
+        effect.unk_08 = 4;
         effect.frame = 0;
         effect.vx = 0;
         effect.vz = 0;
-        effect.field1A = 0;
+        effect.unk_1A = 0;
         effect.callback = 5;
         effect.vy = 0;
         effect.gravity = 0;
@@ -124,7 +95,7 @@ void func_15166B50(void *arg0) {
         effect.scaleY = (s32) (((Game193E50Effect *)object)->scale * scale);
         effect.lifetime = 0x200;
         effect.fade = 0;
-        effect.field2B = 0;
+        effect.unk_2B = 0;
         effect.red = 0xFF;
         effect.green = 0xFF;
         effect.blue = 0xFF;

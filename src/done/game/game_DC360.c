@@ -9,33 +9,19 @@
 
 f32 func_150ADA68(void);
 
-typedef struct GameDC360Spawn {
-    f32 x, y, z;
-    s16 lifetime, flags;
-    s32 callbackSet;
-    u8 updateCallback3, capacity;
-} GameDC360Spawn;
-
-typedef struct GameDC360Motion {
-    f32 width, vx, vy, vz, gravity;
-    u8 pad14[4];
-    u8 flags, texture, intensity, alpha;
-    u8 pad1C[4];
-} GameDC360Motion;
-
-typedef struct GameDC360Options {
-    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
-    u8 primMode, envMode;
-} GameDC360Options;
-
 void func_150AEEB0(Actor *arg0, u8 arg1) {
+    TrailEffectParams spawn;
+    TrailMotionParams motion;
+    s32 count;
+    s32 active;
+    TrailRenderParams options;
     f32 speed;
-    GameDC360Spawn spawn;
-    GameDC360Motion motion;
-    s32 count, active;
-    GameDC360Options options;
-    f32 sinAngle, cosAngle, cosPitch, sinPitch;
-    u8 angle, pitch;
+    f32 sinAngle;
+    f32 cosAngle;
+    f32 cosPitch;
+    f32 sinPitch;
+    u8 angle;
+    u8 pitch;
 
     count = 30;
     active = 1;
@@ -63,16 +49,16 @@ void func_150AEEB0(Actor *arg0, u8 arg1) {
             sinAngle = effect_cos_byte(angle);
             cosAngle = effect_cos_byte(angle - 0x40);
             speed = func_150ADA68() * 5.0f + 10.0f;
-            spawn.x = arg0->x_position + 100.0f * cosAngle;
-            spawn.y = arg0->y_position + 15.0f * func_150ADA68();
-            spawn.z = arg0->z_position + 100.0f * sinAngle;
+            spawn.position.x = arg0->x_position + 100.0f * cosAngle;
+            spawn.position.y = arg0->y_position + 15.0f * func_150ADA68();
+            spawn.position.z = arg0->z_position + 100.0f * sinAngle;
             spawn.capacity = func_150ADA20() % 7U + 3;
-            spawn.lifetime = func_150ADA20() % 26U + 0x23;
+            spawn.timer = func_150ADA20() % 26U + 0x23;
             motion.width = func_150ADA68() * 6.0f + 2.0f;
             motion.gravity = func_150ADA68() + 1.0f;
-            motion.vx = speed * sinPitch * cosAngle;
-            motion.vy = -speed * cosPitch;
-            motion.vz = speed * sinPitch * sinAngle;
+            motion.velocity.x = speed * sinPitch * cosAngle;
+            motion.velocity.y = -speed * cosPitch;
+            motion.velocity.z = speed * sinPitch * sinAngle;
             if (func_15147DA0(&spawn, &motion, 0, 1, 3, 0, 0, 0, 0, 0, 0,
                              &options, 0, arg1, 0) == 0) {
                 active = 0;

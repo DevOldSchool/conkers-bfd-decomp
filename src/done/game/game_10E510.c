@@ -58,47 +58,15 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
     }
     return (s32)result;
 }
-typedef struct Game10E510Descriptor {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 lifetime;
-    s32 frame;
-    s32 frameSpeed;
-    u8 color14[4];
-    u8 color18[4];
-    u8 intensity;
-    s8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    f32 position[3];
-    f32 offset[3];
-    f32 velocity[3];
-    f32 gravity;
-    u32 flags;
-    s32 visibility;
-    s8 field60;
-    s8 field61;
-    s8 updateCallback;
-    s8 expiredCallback;
-    s8 drawCallback;
-    s8 callbackSet;
-    u8 pad66[0xA];
-} Game10E510Descriptor;
-
 f32 func_150ADA68(void);
 void func_15145CD0(Game10E510Object1060 *, f32 **, f32 **, s32);
-void *func_15130374(void *, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_150E114C(TimedEffect *arg0) {
     Game10E510Payload1060 *payload;
     s32 i;
     s16 mask;
-    Game10E510Descriptor descriptor;
+    SpriteEffectParams descriptor;
     f32 extra;
     f32 offset[3];
 
@@ -126,8 +94,8 @@ void func_150E114C(TimedEffect *arg0) {
             descriptor.fadeTime = 0x21;
             descriptor.fadeRate = 7;
             descriptor.flags = 0x1CE05;
-            descriptor.field60 = 6;
-            descriptor.field61 = 8;
+            descriptor.unk_60 = 6;
+            descriptor.unk_61 = 8;
             descriptor.updateCallback = 0x10;
             descriptor.expiredCallback = -1;
             descriptor.geometryClear = 0;
@@ -136,25 +104,25 @@ void func_150E114C(TimedEffect *arg0) {
             descriptor.gravity = 0.0f;
             descriptor.drawCallback = -1;
             descriptor.callbackSet = 0;
-            descriptor.field22 = 0x27;
-            descriptor.color14[0] = 0xDD;
-            descriptor.color14[1] = 0xD3;
-            descriptor.color14[2] = 0xCD;
-            descriptor.color14[3] = 0xFF;
-            descriptor.color18[0] = 0x57;
-            descriptor.color18[1] = 0x55;
-            descriptor.color18[2] = 0x5A;
+            descriptor.unk_22 = 0x27;
+            descriptor.red = 0xDD;
+            descriptor.green = 0xD3;
+            descriptor.blue = 0xCD;
+            descriptor.colorAlpha = 0xFF;
+            descriptor.red2 = 0x57;
+            descriptor.green2 = 0x55;
+            descriptor.blue2 = 0x5A;
             descriptor.intensity = 0xFF;
             extra = 0.962339f;
-            descriptor.field24 = 1.011462f;
+            descriptor.unk_24 = 1.011462f;
             sources[0] = D_800A0FE4[payload->index];
             sources[1] = D_800A0FFC[payload->index];
-            targets[0] = descriptor.position;
+            targets[0] = &descriptor.position.x;
             targets[1] = offset;
             func_15145CD0(payload->object, sources, targets, 2);
-            offset[0] -= descriptor.position[0];
-            offset[1] -= descriptor.position[1];
-            offset[2] -= descriptor.position[2];
+            offset[0] -= descriptor.position.x;
+            offset[1] -= descriptor.position.y;
+            offset[2] -= descriptor.position.z;
         }
         do {
             SpriteEffect *object;
@@ -165,18 +133,18 @@ void func_150E114C(TimedEffect *arg0) {
             descriptor.flags &= ~0xC0;
             second = (func_150ADA20() & 1) ? 0x80 : 0;
             descriptor.flags |= ((func_150ADA20() & 1) ? 0x40 : 0) | second;
-            descriptor.offset[0] = 0.0f;
-            descriptor.offset[1] = 0.0f;
-            descriptor.offset[2] = 0.0f;
-            descriptor.color18[3] = 0xFF;
-            descriptor.lifetime = (func_150ADA20() % 17U) + 0x32;
+            descriptor.offset.x = 0.0f;
+            descriptor.offset.y = 0.0f;
+            descriptor.offset.z = 0.0f;
+            descriptor.alpha = 0xFF;
+            descriptor.timer = (func_150ADA20() % 17U) + 0x32;
             size = func_150ADA68() * 165.0f + 357.0f;
             descriptor.halfWidth = size;
             descriptor.halfHeight = size;
             speed = (func_150ADA68() * 195.0f + 356.0f) * 0.001f;
-            descriptor.velocity[0] = offset[0] * speed;
-            descriptor.velocity[1] = offset[1] * speed;
-            descriptor.velocity[2] = offset[2] * speed;
+            descriptor.velocity.x = offset[0] * speed;
+            descriptor.velocity.y = offset[1] * speed;
+            descriptor.velocity.z = offset[2] * speed;
             object = func_15130374(&descriptor, 1, 4, arg0->unk_0C, arg0->link.group);
             if (object != NULL) {
                 memcpy(object + 1, &extra, 4);

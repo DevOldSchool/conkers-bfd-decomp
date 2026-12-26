@@ -316,25 +316,6 @@ void func_1514B034(Vec3f *arg0, u8 arg1, s32 group) {
     }
 }
 
-typedef struct Game1514B364Burst {
-    s32 countBase, countRange;
-    Vec3f position;
-    f32 sizeBase, sizeRange, spreadBase, spreadRange, speedBase, speedRange;
-    s16 yawBase, yawRange, pitchBase, pitchRange;
-    s32 burstBase, burstRange;
-    s16 lifeBase, lifeRange;
-    u16 kind;
-    u8 field42, field43, field44;
-    u8 colorBase[4], colorRange[4], fadeBase[4], fadeRange[4];
-    u8 field55, field56, field57, field58;
-    u8 pad59[3];
-    s32 flags, mode;
-    s16 duration, period, repeat;
-    u8 field6A, pad6B;
-    f32 scale;
-    s8 field70, field71, field72, field73;
-} Game1514B364Burst;
-
 typedef struct Game1514B364Debris {
     Vec3f position;
     f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
@@ -345,42 +326,8 @@ typedef struct Game1514B364Debris {
     u8 blue, alpha;
 } Game1514B364Debris;
 
-typedef struct Game1514B364Packet {
-    s8 type;
-    s8 mode;
-    s16 flags;
-    s16 duration;
-    u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    f32 scaleX;
-    f32 scaleY;
-    Vec3f position;
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 magnitude;
-    f32 field38;
-    f32 field3C;
-    s32 field40;
-    u8 selector;
-    u8 flag45;
-    u8 flag46;
-    u8 flag47;
-    s32 field48;
-    u8 field4C;
-    u8 pad4D[3];
-    s32 field50;
-    s16 field54;
-    s16 field56;
-} Game1514B364Packet;
-
 s32 func_15046C80(f32 *, u16, f32, void *);
-void func_15152B38(void *, u8, s32);
+void func_15152B38(Game152B38Config *, u8, s32);
 void func_15152F70(void *, u8);
 
 void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
@@ -389,9 +336,9 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
     position = *arg0;
     {
         Vec3f probe;
-        Game1514B364Burst burst;
+        Game152B38Config burst;
         Game1514B364Debris debris;
-        Game1514B364Packet packet;
+        BeamEffectParams packet;
 
         probe.x = arg0->x;
         probe.y = arg0->y + 200.0f;
@@ -414,9 +361,9 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             burst.lifeBase = 0x1E;
             burst.lifeRange = 0x1E;
             burst.kind = 1;
-            burst.field42 = 0xC;
-            burst.field43 = 2;
-            burst.field44 = 3;
+            burst.unk_42 = 0xC;
+            burst.unk_43 = 2;
+            burst.unk_44 = 3;
             burst.colorBase[0] = 0xB4;
             burst.colorBase[1] = 0;
             burst.colorBase[2] = 0;
@@ -433,21 +380,21 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             burst.fadeRange[1] = 0;
             burst.fadeRange[2] = 0;
             burst.fadeRange[3] = 0;
-            burst.field55 = 0xFF;
-            burst.field56 = 0;
-            burst.field57 = 1;
-            burst.field58 = 0x24;
+            burst.unk_55 = 0xFF;
+            burst.unk_56 = 0;
+            burst.unk_57 = 1;
+            burst.unk_58 = 0x24;
             burst.flags = 0x200005;
             burst.mode = 0x60600;
             burst.duration = 0x14;
             burst.period = 0xC;
             burst.repeat = 1;
-            burst.field6A = 0;
+            burst.unk_6A = 0;
             burst.scale = 1.0;
-            burst.field70 = -1;
-            burst.field71 = 0;
-            burst.field72 = -1;
-            burst.field73 = -1;
+            burst.unk_70 = -1;
+            burst.unk_71 = 0;
+            burst.unk_72 = -1;
+            burst.unk_73 = -1;
             burst.position = position;
             func_15152B38(&burst, arg2, group);
             debris.position = position;
@@ -481,32 +428,32 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             func_1514B034(&position, arg2, group);
             {
                 f32 height = position.y + 10.0f;
-                packet.type = 0x38;
-                packet.flags = 1;
-                packet.duration = 0x32;
-                packet.field8 = 0;
-                packet.fieldC = 0x6666;
-                packet.alpha = 0xFF;
-                packet.scaleX = 1.0f;
-                packet.scaleY = 1.0f;
+                packet.texture = 0x38;
+                packet.modes = 1;
+                packet.timer = 0x32;
+                packet.frame = 0;
+                packet.frameSpeed = 0x6666;
+                packet.colorAlpha = 0xFF;
+                packet.width = 1.0f;
+                packet.height = 1.0f;
                 packet.position.x = position.x;
                 packet.position.y = height;
                 packet.position.z = position.z;
-                packet.field28 = 0.0f;
-                packet.field2C = 0.0f;
-                packet.field30 = 0.0f;
-                packet.field38 = 1.0f;
-                packet.field3C = 1.0f;
-                packet.field40 = 0x400C0001;
-                packet.magnitude = 0.2f;
-                packet.selector = func_150ADA20() % 101U + 0x64;
-                packet.flag45 = 0xFF;
-                packet.flag46 = 0;
-                packet.flag47 = 6;
+                packet.unk_28.x = 0.0f;
+                packet.unk_28.y = 0.0f;
+                packet.unk_28.z = 0.0f;
+                packet.unk_34.y = 1.0f;
+                packet.unk_34.z = 1.0f;
+                packet.flags = 0x400C0001;
+                packet.unk_34.x = 0.2f;
+                packet.alpha = func_150ADA20() % 101U + 0x64;
+                packet.intensity = 0xFF;
+                packet.unk_46 = 0;
+                packet.unk_47 = 6;
                 packet.red = func_150ADA20() % 51U + 0xB4;
                 packet.green = func_150ADA20() % 101U;
                 packet.blue = func_150ADA20() % 1U;
-                func_1513D668((s32)&packet, 0, 0x12, 0x1D, 0,
+                func_1513D668(&packet, 0, 0x12, 0x1D, 0,
                               (func_150ADA20() & 1) + (func_150ADA20() & 1),
                               func_150ADA20() & 0xFF, 100.0f, 100.0f, 0, arg1 + 4,
                               0, 0, arg2, group);
@@ -552,30 +499,14 @@ s32 func_1514B8B0(BeamEffect *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-
-typedef struct {
-    s8 kind, mode;
-    u16 texture;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 field8, fieldC;
-    u8 color[4];
-    f32 field14, field18;
-    Vec3f position, origin, scale;
-    s32 flags;
-    u8 field44, field45, field46, field47;
-    s32 field48;
-    u8 pad4C[8];
-    s16 field54, field56;
-} Game177B50Descriptor;
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
                      Vec3f *arg4, f32 arg5, f32 arg6, f32 arg7,
                      u8 arg8, u8 arg9, u8 arg10, s32 arg11, u8 arg12,
                      s16 arg13, s16 arg14, s32 arg15, u8 arg16, s32 group) {
     BeamEffect *result;
-    Game177B50Descriptor particle;
+    BeamEffectParams particle;
     Game177B50Motion motion;
     s32 flag1;
     s32 timed;
@@ -592,7 +523,7 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
     motion.values[7] = 0.0f;
     motion.values[8] = 0.0f;
     motion.values[12] = 0.0f;
-    particle.fieldC = 0x3E3F;
+    particle.frameSpeed = 0x3E3F;
     motion.values[13] = 15935.0f;
     motion.values[11] = 15935.0f;
     motion.velocity.y = arg6;
@@ -602,43 +533,43 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
     motion.values[0] = arg1[0] * 15.045272f;
     motion.values[2] = arg1[0] * 5.8676558f;
     motion.values[4] = arg1[0] * 12.111444f;
-    particle.field14 = 0.0f;
+    particle.width = 0.0f;
     motion.values[1] = arg1[1] * 0.396174f;
     motion.values[3] = arg1[1] * 0.1042563f;
     motion.values[6] = arg1[1] * 0.5197371f;
     motion.values[5] = arg1[1] * 0.34404588f;
-    particle.field18 = 0.0f;
-    particle.mode = 0;
-    particle.kind = arg11;
-    particle.texture = 0x2203;
-    if (lifetime == -1) particle.lifetime = 300;
-    else particle.lifetime = lifetime;
-    particle.field8 = 0;
-    particle.color[0] = 255;
-    particle.color[1] = 255;
-    particle.color[2] = 255;
-    particle.color[3] = 255;
+    particle.height = 0.0f;
+    particle.callbackSet = 0;
+    particle.texture = arg11;
+    particle.modes = 0x2203;
+    if (lifetime == -1) particle.timer = 300;
+    else particle.timer = lifetime;
+    particle.frame = 0;
+    particle.red = 255;
+    particle.green = 255;
+    particle.blue = 255;
+    particle.colorAlpha = 255;
     particle.position = *arg0;
-    particle.origin.x = arg0->x;
-    particle.origin.y = arg0->y + 100.0f;
-    particle.origin.z = arg0->z;
-    particle.scale.x = 1.0f;
-    particle.scale.y = 1.0f;
-    particle.scale.z = 1.0f;
+    particle.unk_28.x = arg0->x;
+    particle.unk_28.y = arg0->y + 100.0f;
+    particle.unk_28.z = arg0->z;
+    particle.unk_34.x = 1.0f;
+    particle.unk_34.y = 1.0f;
+    particle.unk_34.z = 1.0f;
     flag1 = (arg12 & 1) ? 0x800000 : 0;
     timed = (lifetime == -1) ? 0 : 1;
     flag2 = (arg12 & 2) ? 0x2000000 : 0;
     particle.flags = flag2 | timed | 0x40000 | 0x80000 | 0x200000 | 0x400000 | flag1 | 0x40000000;
-    particle.field44 = arg3;
-    particle.field45 = 255;
-    particle.field46 = 0;
-    particle.field47 = 7;
-    particle.field48 = 0;
-    particle.field54 = arg13;
-    particle.field56 = arg14;
+    particle.alpha = arg3;
+    particle.intensity = 255;
+    particle.unk_46 = 0;
+    particle.unk_47 = 7;
+    particle.visibility = 0;
+    particle.fadeTime = arg13;
+    particle.fadeRate = arg14;
     if (func_150ADA20() & 1) flag2 = 1;
     else flag2 = 0;
-    result = func_1513D2F0((s32)&particle, (s32)D_800A4AA0, arg8, arg9, arg10,
+    result = func_1513D2F0(&particle, (s32)D_800A4AA0, arg8, arg9, arg10,
                            0x1C, flag2 | 2, 0, 0, arg15 + 0x50, arg16, group);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &motion, 0x50);

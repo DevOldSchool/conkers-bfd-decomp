@@ -1,61 +1,44 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E34C0.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_compact_display_resource_pairs.md
  */
 
-typedef struct {
-    f32 field0, field4, field8, fieldC;
-    Vec3f rotation, scale, position, velocity, acceleration;
-    f32 field4C;
-    u32 flags;
-    s16 lifetime;
-    u16 resource;
-    u8 field58, pad59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63, field64, field65, field66, field67;
-    u8 field68, pad69, field6A, pad6B;
-    s32 field6C;
-    u8 field70, pad71;
-    s16 step;
-    u16 rate;
-    u8 tail76[6];
-} Game1B6010Spawn;
-
 void *memcpy(void *, const void *, u32);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
                    f32 arg5, s16 arg6, u8 arg7, s32 arg8, f32 arg9,
                    u8 arg10, u8 arg11, u8 arg12, s32 group) {
     ModelEffect *result;
-    Game1B6010Spawn spawn;
+    ModelEffectParams spawn;
     f32 extra[2];
     s32 step;
 
     extra[1] = arg2;
     extra[0] = 0.0f;
-    spawn.fieldC = arg2;
-    spawn.field8 = arg2;
-    spawn.field0 = 8.1f * arg2;
-    spawn.field4 = arg9;
+    spawn.unk_0C = arg2;
+    spawn.unk_08 = arg2;
+    spawn.unk_00 = 8.1f * arg2;
+    spawn.unk_04 = arg9;
     spawn.rotation = *arg3;
     spawn.scale.x = 1.0f;
     spawn.scale.y = 1.0f;
     spawn.scale.z = 1.0f;
     spawn.position = *arg0;
     spawn.flags = 0x3900;
-    spawn.field4C = arg5;
+    spawn.gravity = arg5;
     if (arg6 == -1) {
-        spawn.lifetime = 300;
+        spawn.timer = 300;
         step = 0x100 >> arg10;
     } else {
         step = 0x100 >> arg10;
-        spawn.lifetime = arg6 + step;
+        spawn.timer = arg6 + step;
         spawn.flags = 0x3980;
     }
     if (arg1 != 0) {
@@ -67,33 +50,33 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
         spawn.velocity.z = 0.0f;
     }
     if (arg4 != 0) {
-        spawn.acceleration = *arg4;
+        spawn.rotationSpeed = *arg4;
         spawn.flags |= 0x40;
     } else {
-        spawn.acceleration.x = 0.0f;
-        spawn.acceleration.y = 0.0f;
-        spawn.acceleration.z = 0.0f;
+        spawn.rotationSpeed.x = 0.0f;
+        spawn.rotationSpeed.y = 0.0f;
+        spawn.rotationSpeed.z = 0.0f;
     }
     if (arg11 != 0) {
         spawn.flags |= 1;
     }
-    spawn.resource = 3;
-    spawn.field58 = 0;
-    spawn.field5C = 0;
-    spawn.field60 = arg7;
-    spawn.field61 = 6;
-    spawn.field62 = 0;
-    spawn.field63 = 6;
-    spawn.field64 = 0;
-    spawn.field65 = 0;
-    spawn.field66 = 0;
-    spawn.field67 = 0;
-    spawn.field68 = 2;
-    spawn.field6A = 0;
-    spawn.field6C = 0;
-    spawn.field70 = 0;
-    spawn.step = step;
-    spawn.rate = 0xFF / step;
+    spawn.modelIndex = 3;
+    spawn.callbackSet = 0;
+    spawn.visibility = 0;
+    spawn.alpha = arg7;
+    spawn.updateCallback = 6;
+    spawn.updateCallback2 = 0;
+    spawn.groundCallback = 6;
+    spawn.unk_64 = 0;
+    spawn.wallCallback = 0;
+    spawn.expiredCallback = 0;
+    spawn.unk_67 = 0;
+    spawn.matrixCallback = 2;
+    spawn.unk_6A = 0;
+    spawn.actor = 0;
+    spawn.actorKey = 0;
+    spawn.fadeTime = step;
+    spawn.fadeRate = 0xFF / step;
     result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1), extra, sizeof(extra));

@@ -56,7 +56,7 @@ void func_150B3EE8(GameE1280State *arg0) {
     func_15147928(arg0);
 }
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct {
@@ -67,32 +67,27 @@ typedef struct {
     f32 combined;
     u8 flag_b;
     f32 zero_b;
-    Vec3f position;
-    s16 mode;
-    s16 subtype;
-    s32 number;
-    u8 pad6C;
-    u8 color;
 } GameE1280Packet;
 
 void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
-    Vec3f *position = arg1;
+    TrailEffectParams params;
     GameE1280Packet packet;
     TrailEffect *result;
+    Vec3f *position = arg1;
 
     memcpy(&packet, arg0, 0x40);
     packet.flag_a = 0;
     packet.zero_a = 0.0f;
-    packet.color = color;
-    packet.subtype = 2;
-    packet.mode = 0x1F4;
+    params.capacity = color;
+    params.flags = 2;
+    params.timer = 0x1F4;
     packet.combined = arg0->field14 + arg0->field18;
     packet.zero_b = 0.0f;
     packet.flag_b = 0;
     packet.combined_copy = packet.combined;
-    packet.position = *position;
-    packet.number = 9;
-    result = func_15147A80(&packet.position, (void *)0x58, 0x24,
+    params.position = *position;
+    params.callbackSet = 9;
+    result = func_15147A80(&params, (void *)0x58, 0x24,
                            7, 7, 7, 0, 0, 0, 0xFF, 1);
     if (result != 0) {
         func_1000FA64(0x221, position->x, position->y, position->z, 0x61A8, 0xFA0, 0x258,
@@ -498,41 +493,6 @@ void func_150B5060(TrailEffect *arg0) {
 }
 f32 func_150ADA68(void);
 
-typedef struct GameE1280TrailHeader {
-    Vec3f position;
-    s16 life;
-    u16 flags;
-    s32 callbackSet;
-    u8 unused14;
-    u8 capacity;
-    u8 unused16[6];
-} GameE1280TrailHeader;
-
-typedef struct GameE1280TrailParameters {
-    f32 width;
-    Vec3f velocity;
-    f32 gravity;
-    u8 unused14[4];
-    u8 flags;
-    u8 texture;
-    u8 intensity;
-    u8 alpha;
-    u8 unused1C[4];
-} GameE1280TrailParameters;
-
-typedef struct GameE1280TrailStyle {
-    s32 renderFlags;
-    s32 geometrySet;
-    s32 geometryClear;
-    s32 renderMode;
-    s32 combineMode;
-    s32 renderFlags2;
-    s32 renderFlags3;
-    s8 colorMode;
-    s8 alphaMode;
-    u8 padding[2];
-} GameE1280TrailStyle;
-
 typedef struct GameE1280TrailPreset {
     f32 radius;
     f32 speed;
@@ -554,10 +514,10 @@ typedef struct GameE1280TrailPreset {
 const GameE1280TrailPreset D_8009FBF0[1] = { { 5.0f, 2.0f, 3.0f, 20.0f, 20.0f, 1.7f, 0.605f, 70, 0, 4, 3 } };
 
 void func_150B5088(TrailEffect *arg0) {
-    GameE1280TrailStyle style;
+    TrailRenderParams style;
     GameE1280TimedState *state;
-    GameE1280TrailHeader header;
-    GameE1280TrailParameters parameters;
+    TrailEffectParams header;
+    TrailMotionParams parameters;
     f32 x;
     f32 y;
     f32 z;
@@ -579,8 +539,8 @@ void func_150B5088(TrailEffect *arg0) {
     style.combineMode = 0x10;
     style.renderFlags2 = 0x80;
     style.renderFlags3 = 0x20;
-    style.colorMode = 0;
-    style.alphaMode = 9;
+    style.primMode = 0;
+    style.envMode = 9;
     header.flags = 1;
     parameters.texture = 6;
     parameters.intensity = state->color24;
@@ -599,7 +559,7 @@ void func_150B5088(TrailEffect *arg0) {
         y = state->direction.y - preset->radius * cosine2;
         z = state->direction.z + preset->radius * sine2 * sine1;
         header.capacity = func_150ADA20() % (u32)(preset->capacityRange + 1) + preset->capacity;
-        header.life = func_150ADA20() % (u32)(preset->lifeRange + 1) + preset->life;
+        header.timer = func_150ADA20() % (u32)(preset->lifeRange + 1) + preset->life;
         parameters.width = func_150ADA68() * preset->widthRange + preset->width;
         parameters.gravity = func_150ADA68() * preset->gravityRange + preset->gravity;
         parameters.velocity.x = speed * x;

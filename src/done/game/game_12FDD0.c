@@ -8,35 +8,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-typedef struct Game12FDD0Particle {
-    s32 flags;
-    s16 lifetime;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 frameSpeed;
-    u8 alpha;
-    u8 intensity;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 field16;
-    u8 field17;
-    s32 field18;
-    u8 pad1C[6];
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 pad26[2];
-} Game12FDD0Particle;
-
 s32 func_1510F8CC(s32);
-void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32,
+void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32,
     u8, u8, s32, s32, s32, u8, s32);
 
 void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     void *result;
-    Game12FDD0Particle particle;
+    QuadEffectParams particle;
     s32 sp60;
     s32 sp5C;
     s32 temp_v0;
@@ -62,9 +40,9 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
     particle.callbackSet = 0;
     particle.flags = ((lifetime == -1) ? 0 : 1) | 0x100 | 0x200 | 0x400 | 0x1000 | 0x8000 | 0x20000;
     if (lifetime == -1) {
-        particle.lifetime = 0x12C;
+        particle.timer = 0x12C;
     } else {
-        particle.lifetime = lifetime;
+        particle.timer = lifetime;
     }
     particle.frame = 0;
     particle.frameSpeed = 0;
@@ -78,9 +56,9 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
     particle.green = 0;
     particle.red = 0;
     particle.colorAlpha = 0xFF;
-    particle.field18 = (arg6 ? 2 : 1) + 0x3B0000;
-    particle.field16 = 0;
-    particle.field17 = 7;
+    particle.unk_18 = (arg6 ? 2 : 1) + 0x3B0000;
+    particle.unk_16 = 0;
+    particle.unk_17 = 7;
     if (arg5 != 0) {
         sp60 = 3;
         sp5C = 0xFF;
@@ -88,7 +66,7 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
         sp60 = 0;
         sp5C = 0;
     }
-    result = func_1513C650((s32)&particle, 0, 0, arg2, arg3[0], arg3[1],
+    result = func_1513C650(&particle, 0, 0, arg2, arg3[0], arg3[1],
         arg3[2], arg0, arg0, func_150ADA20() & 0xFF,
         (func_150ADA20() & 1) + ((func_150ADA20() & 1) * 2), sp60, sp5C, 0,
         arg8, group);
@@ -112,32 +90,32 @@ typedef struct Game12FDD0Effect {
     u8 texture;
     u8 callbackSet;
     s16 modes;
-    s16 lifetime;
+    s16 timer;
     u8 pad6[2];
     s32 frame;
     s32 frameSpeed;
     u8 color[4];
     Game12FDD0Copy2 size;
-    Game12FDD0Copy3 field1C;
-    Game12FDD0Copy3 field28;
+    Game12FDD0Copy3 position;
+    Game12FDD0Copy3 unk_28;
     f32 field34;
     f32 field38;
     f32 field3C;
     s32 flags;
     u8 alpha;
     u8 intensity;
-    u8 field46;
-    u8 field47;
+    u8 unk_46;
+    u8 unk_47;
     u8 pad48[4];
     u8 viewMask;
-    u8 pad4D[3];
-    s32 field50;
+    u8 unk_4D[3];
+    s32 unk_50;
     s16 fadeTime;
     s16 fadeRate;
 } Game12FDD0Effect;
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15103254(s32, s32, f32, s32, s32, u8, s32);
 
 void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
@@ -162,7 +140,7 @@ void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
     effect.texture = 0x5F;
     effect.callbackSet = 5;
     effect.modes = 0x2203;
-    effect.lifetime = lifetime;
+    effect.timer = lifetime;
     effect.frame = 0;
     effect.frameSpeed = 0;
     effect.color[0] = 0xFF;
@@ -170,18 +148,18 @@ void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
     effect.color[2] = 0xFF;
     effect.color[3] = 0xFF;
     effect.size = *arg4;
-    effect.field1C = *arg2;
-    effect.field28 = *arg3;
+    effect.position = *arg2;
+    effect.unk_28 = *arg3;
     effect.flags = 0x40CC0009;
     effect.field34 = 0.0f;
     effect.field38 = 0.0f;
     effect.field3C = 0.0f;
     effect.alpha = alpha;
     effect.intensity = 0xFF;
-    effect.field46 = 0;
-    effect.field47 = 7;
+    effect.unk_46 = 0;
+    effect.unk_47 = 7;
     effect.viewMask = viewMask;
-    result = func_1513D2F0((s32)&effect, (s32)&D_800A4AA0, 0x29, 0, 0,
+    result = func_1513D2F0((BeamEffectParams *)&effect, (s32)&D_800A4AA0, 0x29, 0, 0,
         0x16, ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0,
         arg10 + 0x30, arg12, group);
     if (result != 0) {

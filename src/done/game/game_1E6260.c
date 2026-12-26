@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E6260.c
@@ -24,21 +25,21 @@ void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E6260Particle {
-    f32 field00, field04, field08, field0C;
+    f32 unk_00, unk_04, unk_08, unk_0C;
     f32 rotation[3], scale[3];
     Vec3f position;
     f32 velocity[3];
     f32 rotationSpeedX, rotationSpeedY, rotationSpeedZ, gravity;
     s32 flags;
-    s16 lifetime, kind;
+    s16 timer, modelIndex;
     u8 callbackSet, unk_59[3];
     void *visibility;
     u8 channels[8];
-    u8 matrixCallback, drawCallback, field6A, unk_6B;
+    u8 matrixCallback, drawCallback, unk_6A, unk_6B;
     s32 actor;
     u8 actorKey, unk_71;
     s16 fadeTime, fadeRate;
@@ -64,29 +65,6 @@ typedef struct Game1E6260Light {
     s8 field59;
     u8 unk_5A[6];
 } Game1E6260Light;
-
-typedef struct Game1E6260Beam {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 timer;
-    u8 unk_06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f second;
-    f32 velocity[3];
-    s32 flags;
-    u8 alpha, intensity, color2, color3;
-    void *visibility;
-    u8 viewMask;
-    u8 unk_4D[3];
-    s32 unk_50;
-    s32 unk_54;
-} Game1E6260Beam;
 
 typedef struct {
     f32 out;
@@ -123,8 +101,8 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     osc.phase = func_150ADA68() * 6.2831855f;
     osc.speed = 0.088f;
     osc.targetSpeed = 0.088f;
-    particle.field00 = 1.0f;
-    particle.field04 = 1.0f;
+    particle.unk_00 = 1.0f;
+    particle.unk_04 = 1.0f;
     particle.scale[0] = 1.0f;
     particle.scale[1] = 1.0f;
     particle.scale[2] = 1.0f;
@@ -134,11 +112,11 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     particle.rotation[0] = 0.0f;
     particle.rotation[1] = 0.0f;
     particle.rotation[2] = 0.0f;
-    particle.field0C = D_800AA528[arg1];
-    particle.field08 = particle.field0C;
+    particle.unk_0C = D_800AA528[arg1];
+    particle.unk_08 = particle.unk_0C;
     particle.position = D_800AA4E0[arg1];
-    particle.lifetime = 0x12C;
-    particle.kind = 0x22;
+    particle.timer = 0x12C;
+    particle.modelIndex = 0x22;
     particle.velocity[0] = 0.0f;
     particle.velocity[1] = 0.0f;
     particle.velocity[2] = 0.0f;
@@ -164,12 +142,12 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     particle.channels[6] = 0;
     particle.channels[7] = 0;
     particle.matrixCallback = 4;
-    particle.field6A = 2;
+    particle.unk_6A = 2;
     particle.actor = 0;
     particle.actorKey = 0;
     particle.fadeTime = 1;
     particle.fadeRate = 0xFF;
-    result = func_15132A4C(&particle, 3, 0xFF, 0x24, arg2, group);
+    result = func_15132A4C((ModelEffectParams *)&particle, 3, 0xFF, 0x24, arg2, group);
     if (result != 0) {
         memcpy(&result->osc, &osc, sizeof(osc));
         // RULE-EXCEPTION: block, link is scoped after the osc copy so sw $zero,268($sp) stays after sw $v1,264($sp) (0x151B8FA8); declared in the if body scores 18 (both blocks removed 138)
@@ -190,7 +168,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
                 // RULE-EXCEPTION: block, light/beam/target scoped after the link copy (0x151B9010 lw $t4,68($sp)); declared in the if body scores 120
                 {
                     Game1E6260Light light;
-                    Game1E6260Beam beam;
+                    BeamEffectParams beam;
                     Game1E6260Link *target = &object->link;
 
                     light.field00[1] = D_800AA528[arg1] * 43.3f;
@@ -235,17 +213,17 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
                     light.field1C = 0.6f;
                     light.field20 = 0.000001f;
                     beam.position = particle.position;
-                    beam.second.x = particle.position.x;
-                    beam.second.y = particle.position.y - 500.0f;
-                    beam.second.z = particle.position.z;
-                    beam.velocity[0] = 1.0f;
-                    beam.velocity[1] = 1.0f;
-                    beam.velocity[2] = 1.0f;
+                    beam.unk_28.x = particle.position.x;
+                    beam.unk_28.y = particle.position.y - 500.0f;
+                    beam.unk_28.z = particle.position.z;
+                    beam.unk_34.x = 1.0f;
+                    beam.unk_34.y = 1.0f;
+                    beam.unk_34.z = 1.0f;
                     beam.flags = 0x01CD2006;
                     beam.alpha = 0xFF;
                     beam.intensity = 0xFF;
-                    beam.color2 = 0;
-                    beam.color3 = 6;
+                    beam.unk_46 = 0;
+                    beam.unk_47 = 6;
                     beam.visibility = particle.visibility;
                     beam.viewMask = 0xFF;
                     target->handle = func_151407D0(&light, 0x60, &beam, 0, 0, 0, 0, -1, arg2, group);

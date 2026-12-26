@@ -5,6 +5,7 @@
 #endif
 #include <PR/mbi.h>
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_175250.c
@@ -12,22 +13,15 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-typedef struct {
-    s32 values[7];
-    s8 unk_1C;
-    s8 unk_1D;
-    u8 unk_1E[2];
-} Struct15147DA0;
-
-void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 update, s32 callback,
+void *func_15147DA0(TrailEffectParams *arg0, TrailMotionParams *arg1, s32 arg2, s32 update, s32 callback,
                     s32 endCallback, s32 hitCallback, s32 hitCallback3, s32 arg8, s32 arg9,
-                    s32 arg10, void *arg11, s32 arg12, u8 arg13, s32 group) {
+                    s32 arg10, TrailRenderParams *arg11, s32 arg12, u8 arg13, s32 group) {
     TrailEffect *effect;
     TrailMotion *motion;
 
-    ((TrailEffectParams *)arg0)->callbackSet = 1;
+    arg0->callbackSet = 1;
     effect = func_15147A80(arg0, (void *)(arg2 + 0x48), 0x14, 1, 0, 1,
                            arg9, arg10, arg12, arg13, group);
     if (effect == 0) {
@@ -41,7 +35,7 @@ void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 update, s32 callback,
     motion->hitCallback = hitCallback;
     motion->hitCallback3 = hitCallback3;
     motion->unk_25 = arg8;
-    *(Struct15147DA0 *)&motion->renderFlags = *(Struct15147DA0 *)arg11;
+    *(TrailRenderParams *)&motion->renderFlags = *arg11;
     return effect;
 }
 typedef s32 (*Game175250Callback)();
@@ -473,36 +467,22 @@ typedef struct Game175250PrimaryPacket {
     s16 timer;
     s16 flags;
     s32 callbackSet;
-    u8 pad14;
+    u8 updateCallback3;
     s8 capacity;
-    u8 pad16[2];
+    u8 unk_16[2];
 } Game175250PrimaryPacket;
-
-typedef struct Game175250SecondaryPacket {
-    f32 width;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 gravity;
-    u8 pad14[4];
-    u8 flags;
-    u8 texture;
-    u8 intensity;
-    u8 alpha;
-    u8 pad1C[4];
-} Game175250SecondaryPacket;
 
 void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                     s32 arg5, s32 arg6, f32 arg7, s16 timer, f32 width,
                     f32 gravity, u8 arg11) {
     f32 amount;
     Game175250PrimaryPacket primary;
-    Game175250SecondaryPacket secondary;
+    TrailMotionParams secondary;
     f32 channel0;
     f32 channel1;
     f32 channel2;
     f32 channel3;
-    Struct15147DA0 colors;
+    TrailRenderParams colors;
 
     channel0 = effect_cos_byte((u8)arg6);
     channel1 = effect_cos_byte((u8)(arg6 - 0x40));
@@ -524,23 +504,23 @@ void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     secondary.width = width;
     secondary.gravity = gravity;
     amount = arg7 * channel0;
-    secondary.velocityX = amount * channel3;
-    secondary.velocityY = -arg7 * channel1;
+    secondary.velocity.x = amount * channel3;
+    secondary.velocity.y = -arg7 * channel1;
     secondary.alpha = 0xFF;
-    secondary.velocityZ = amount * channel2;
+    secondary.velocity.z = amount * channel2;
     primary.capacity = arg4 + 3;
     primary.timer = timer;
 
-    colors.values[0] = 0;
-    colors.values[1] = 1;
-    colors.values[2] = 0x160600;
-    colors.values[3] = 3;
-    colors.values[4] = 0x10;
-    colors.values[5] = 0x80;
-    colors.values[6] = 0x20;
-    colors.unk_1C = 0;
-    colors.unk_1D = 9;
-    func_15147DA0(&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+    colors.renderFlags = 0;
+    colors.geometrySet = 1;
+    colors.geometryClear = 0x160600;
+    colors.renderMode = 3;
+    colors.combineMode = 0x10;
+    colors.renderFlags2 = 0x80;
+    colors.renderFlags3 = 0x20;
+    colors.primMode = 0;
+    colors.envMode = 9;
+    func_15147DA0((TrailEffectParams *)&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
                   &colors, 0, arg11, 1);
 }
 s32 func_151490C8(TrailEffect *arg0) {

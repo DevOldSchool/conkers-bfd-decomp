@@ -46,63 +46,49 @@ GameFC9E0Command *level_w1_poo_boss_draw(GameFC9E0Command *arg0) {
 void *memcpy(void *, const void *, u32);
 
 void func_150CF680(s16 arg0, u8 arg1, s32 group) {
+    ScreenEffectParams params;
     struct {
-        struct {
-            u8 mode;
-            f32 x, y, z;
-        } motion;
-        struct {
-            f32 x, y;
-            f32 scaleX, scaleY;
-            u8 selector;
-            s16 lifetime, flags, field16, field18;
-            u8 color0, color1, color2, color3, color4;
-            u8 color5, color6, color7, color8, color9;
-            s32 field24, field28, field2C, field30, field34, field38, field3C;
-            u8 field40, field41;
-            u8 pad42[2];
-            s8 field44;
-            f32 field48, field4C, field50, field54;
-        } packet;
-    } spawn;
+        u8 mode;
+        f32 x, y, z;
+    } motion;
     ScreenEffect *result;
 
-    spawn.motion.mode = 0;
-    spawn.motion.x = 0.0f;
-    spawn.motion.y = spawn.packet.x = -300.0f;
-    spawn.motion.z = 0.0f;
-    spawn.packet.y = 72.0f;
-    spawn.packet.scaleX = spawn.packet.scaleY = 7.5f;
-    spawn.packet.selector = 0xC1;
-    spawn.packet.lifetime = arg0;
-    spawn.packet.flags = 0x31;
-    spawn.packet.field16 = 1;
-    spawn.packet.field18 = 0xFF;
-    spawn.packet.color0 = 8;
-    spawn.packet.color1 = 0xFF;
-    spawn.packet.color2 = 0xFF;
-    spawn.packet.color3 = 0xFF;
-    spawn.packet.color4 = 0xFF;
-    spawn.packet.color5 = 0xFF;
-    spawn.packet.color6 = 0xFF;
-    spawn.packet.color7 = 0xFF;
-    spawn.packet.color8 = 0xFF;
-    spawn.packet.color9 = 0xFF;
-    spawn.packet.field24 = 0;
-    spawn.packet.field28 = 0x200004;
-    spawn.packet.field2C = 0x9F0601;
-    spawn.packet.field40 = 0;
-    spawn.packet.field41 = 0xA;
-    spawn.packet.field30 = 0x17;
-    spawn.packet.field34 = 0x44;
-    spawn.packet.field38 = 0x80;
-    spawn.packet.field3C = 0x20;
-    spawn.packet.field44 = gViewLastIndex;
-    spawn.packet.field48 = spawn.packet.field4C = 1.0f;
-    spawn.packet.field50 = spawn.packet.field54 = 0.0f;
-    result = func_1515548C(&spawn.packet, 0xC, 0, 0, 0x10, arg1, group);
+    motion.mode = 0;
+    motion.x = 0.0f;
+    motion.y = params.x = -300.0f;
+    motion.z = 0.0f;
+    params.y = 72.0f;
+    params.halfWidth = params.halfHeight = 7.5f;
+    params.texture = 0xC1;
+    params.timer = arg0;
+    params.flags = 0x31;
+    params.fadeTime = 1;
+    params.fadeRate = 0xFF;
+    params.eventCallback = 8;
+    params.env[0] = 0xFF;
+    params.env[1] = 0xFF;
+    params.env[2] = 0xFF;
+    params.env[3] = 0xFF;
+    params.prim[0] = 0xFF;
+    params.prim[1] = 0xFF;
+    params.prim[2] = 0xFF;
+    params.prim[3] = 0xFF;
+    params.unk_23 = 0xFF;
+    params.renderFlags = 0;
+    params.geometrySet = 0x200004;
+    params.geometryClear = 0x9F0601;
+    params.primMode = 0;
+    params.envMode = 0xA;
+    params.renderMode = 0x17;
+    params.combineMode = 0x44;
+    params.renderFlags2 = 0x80;
+    params.renderFlags3 = 0x20;
+    params.view = gViewLastIndex;
+    params.scaleS = params.scaleT = 1.0f;
+    params.offsetS = params.offsetT = 0.0f;
+    result = func_1515548C(&params, 0xC, 0, 0, 0x10, arg1, group);
     if (result != NULL) {
-        memcpy(result + 1, &spawn.motion, sizeof(spawn.motion));
+        memcpy(result + 1, &motion, sizeof(motion));
     }
 }
 f32 func_15047D60(f32);
@@ -116,15 +102,15 @@ typedef struct GameFC9E0SpawnPacket {
     GameFC9E0Position2 position;
     f32 halfWidth, halfHeight;
     s8 texture;
-    u8 pad11;
-    s16 lifetime, flags, fadeTime, fadeRate;
-    u8 color0, envRed, envGreen, envBlue, envAlpha;
-    u8 primRed, primGreen, primBlue, primAlpha, color9;
+    u8 unk_11;
+    s16 timer, flags, fadeTime, fadeRate;
+    u8 eventCallback, envRed, envGreen, envBlue, envAlpha;
+    u8 primRed, primGreen, primBlue, primAlpha, unk_23;
     s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
     s8 primMode, envMode;
-    u8 pad42[2];
+    u8 unk_42[2];
     s8 view;
-    u8 pad45[3];
+    u8 unk_45[3];
     f32 scaleS, scaleT, offsetS, offsetT;
 } GameFC9E0SpawnPacket;
 
@@ -167,7 +153,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             packet.position = arg0->position;
             packet.fadeTime = 0xC;
             packet.fadeRate = 0x15;
-            packet.color0 = 0;
+            packet.eventCallback = 0;
             packet.envRed = 0xFF;
             packet.envGreen = 0xFF;
             packet.envBlue = 0xFF;
@@ -175,7 +161,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             packet.primGreen = 0xFF;
             packet.primBlue = 0xFF;
             packet.primAlpha = 0xFF;
-            packet.color9 = 0xFF;
+            packet.unk_23 = 0xFF;
             packet.renderFlags = 0;
             packet.geometrySet = 0x200004;
             packet.geometryClear = 0x9F0601;
@@ -198,7 +184,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
                 math_polar_to_xy((random % 65U) - 0xA0, func_150ADA68() * 2 + 2.5f, &motion.x, &motion.y);
                 motion.z = func_150ADA68() * 0.333f + 0.404f;
                 packet.halfWidth = packet.halfHeight = func_150ADA68() * 1.79f + 1.6999999f;
-                packet.lifetime = func_150ADA20() % 26U + 0x1E;
+                packet.timer = func_150ADA20() % 26U + 0x1E;
                 flags = (func_150ADA20() & 1) ? 2 : 0;
                 // RULE-EXCEPTION: reuse, the reference keeps the raw random and the 4/0 flag in $s0 (0x150CFA38 or s0,v0; 0x150CFAE8 addiu s0,zero,4); a separate u32 local scores 1707 with frame 0x110
                 random = (func_150ADA20() & 1) ? 4 : 0;

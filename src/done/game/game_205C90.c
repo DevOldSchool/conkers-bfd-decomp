@@ -50,14 +50,14 @@ s32 func_1517EF00(s32);
 void *memcpy(void *, const void *, u32);
 void func_1501C010(u8, u8);
 
-void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 group) {
+void *func_151D8868(Game205C90EffectParams *arg0, s32 arg1, u8 arg2, s32 group) {
     u8 i;
     u8 *result;
 
     if (D_800E0B94 != 0) {
         return 0;
     }
-    if (func_151D87E0(arg0[5]) == 0) {
+    if (func_151D87E0(arg0->viewMask) == 0) {
         return 0;
     }
     if (D_800BEAC0 != 0 || D_800BEAC1 != 0 || D_800BEAC2 != 0 || D_800BEAC3 != 0) {
@@ -67,7 +67,7 @@ void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 group) {
         u8 slot;
 
         for (slot = 0; slot <= gViewLastIndex; slot++) {
-            if (arg0[5] & (1 << slot)) {
+            if (arg0->viewMask & (1 << slot)) {
                 if (func_15181CC8(slot) == 0 || func_1517EF00(slot) != 0) {
                     return 0;
                 }
@@ -81,10 +81,10 @@ void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 group) {
     memcpy(result + 0xE, arg0, 8);
     for (i = 0; i < 4; i++) {
         if (result[0x13] & (1 << i)) {
-            func_1501C010(i, arg0[4]);
+            func_1501C010(i, arg0->strength);
         }
     }
-    result[0x16] = arg0[4];
+    result[0x16] = arg0->strength;
     return result;
 }
 void func_1501C17C(u8);

@@ -339,33 +339,91 @@ Two functions take the word order of a string that they pass to
 
 ### Packets and their effects
 
-A packet member is the effect member at its offset plus the copy offset.
+A packet member is the effect member at its offset plus the copy offset. Each
+constructor has one shared packet type in [game_effects.h](../../../include/game_effects.h),
+and its members carry the names of the effect's members. The one difference is
+`TrailMotionParams.velocity`, a `Vec3f`: `TrailMotion` keeps `velocityX` to
+`velocityZ`, because a pending unit uses them.
 
-| Effect | Constructor | Copy |
-| --- | --- | --- |
-| `SpriteEffect` | `func_15130280`, `func_15130374` | 0x70 bytes to `0x10` |
-| `ModelEffect` | `func_1513264C`, `func_15132A4C` | 0x7C bytes to `0x10` |
-| `BeamEffect` | `func_1513D2F0`, `func_1513D524`, `func_1513D594`, `func_151407D0` (`arg2`) | 0x58 bytes to `0x18` |
-| `QuadEffect` | `func_1513C350`, `func_1513C650`, `func_1513C73C` | 0x28 bytes to `0x18` |
-| `ScreenEffect` | `func_1515548C` | 0x58 bytes to `0x10` |
-| `TrailEffect` | `func_15147A80`, `func_15147DA0`, `func_1515C2F0` | 0x1C bytes to `0x10` |
-| `TrailMotion` | `func_15147DA0` (`arg1`) | 0x20 bytes to `0x0` |
-| `TrailMotion` render flags | `func_15147DA0` (`arg11`) | 0x20 bytes to `0x28` |
-| `Game1944C0MovingEffect` | `func_15167D84` | 0x38 bytes to `0x10` |
-| `Game205C90Effect` | `func_151D8868` | 8 bytes to `0xE` |
-| `Game152190Config` | `func_15152190` | each member is used as `rand % (range + 1) + base` |
-| `Game152B38Config` | `func_15152B38` | each member is used as `rand % (range + 1) + base` |
-| `Game153CCCConfig` | `func_15153F18` (`arg1`) | each member is used as `rand % (range + 1) + base` |
-| `Game151D6CConfig` | `func_15151D6C` | each member is used as `rand * range + base` |
-| `Game15080CConfig` | `func_1515080C` | each member is used as `rand % (range + 1) + base` |
+| Effect | Constructor | Packet type | Copy |
+| --- | --- | --- | --- |
+| `SpriteEffect` | `func_15130280`, `func_15130374` | `SpriteEffectParams` | 0x70 bytes to `0x10` |
+| `ModelEffect` | `func_1513264C`, `func_15132A4C` | `ModelEffectParams` | 0x7C bytes to `0x10` |
+| `BeamEffect` | `func_1513D2F0`, `func_1513D524`, `func_1513D594`, `func_151407D0` (`arg2`) | `BeamEffectParams` | 0x58 bytes to `0x18` |
+| `QuadEffect` | `func_1513C350`, `func_1513C650`, `func_1513C73C` | `QuadEffectParams` | 0x28 bytes to `0x18` |
+| `ScreenEffect` | `func_1515548C` | `ScreenEffectParams` | 0x58 bytes to `0x10` |
+| `TrailEffect` | `func_15147A80`, `func_15147DA0`, `func_1515C2F0` | `TrailEffectParams` | 0x1C bytes to `0x10` |
+| `TrailMotion` | `func_15147DA0` (`arg1`) | `TrailMotionParams` | 0x20 bytes to `0x0` |
+| `TrailMotion` render flags | `func_15147DA0` (`arg11`) | `TrailRenderParams` | 0x20 bytes to `0x28` |
+| `Game1944C0MovingEffect` | `func_15167D84` | `Game1944C0MovingEffectParams` | 0x38 bytes to `0x10` |
+| `Game205C90Effect` | `func_151D8868` | `Game205C90EffectParams` | 8 bytes to `0xE` |
+| - | `func_15152190` | `Game152190Config` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15152B38` | `Game152B38Config` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15153F18` (`arg0`) | `Game17CAF0AngleRanges` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15153F18` (`arg1`) | `Game153CCCConfig` | each member is used as `rand % (range + 1) + base` |
+| - | `func_15151D6C` | `Game151D6CConfig` | each member is used as `rand * range + base` |
+| - | `func_1515080C` | `Game15080CConfig` | each member is used as `rand % (range + 1) + base` |
 
-These members keep their old name because the struct uses the new one for
-another member: `Game1DEF60Billboard.kind` (`modes`),
-`Game1FC830ImpactParticle.unk_1C` (`scale`), `Game105FC0Spawn.count` (`flags`),
-and `flags34` of `Game1CE2F0SparkEmit` and `Game1CE2F0SparkTrailEmit` (`flags`).
-In `func_150ED748` and `func_1515FBC4` `arg0` stays, because a local is called
-`actor`. About 190 structs still describe the packets of these
-few constructors. One shared type per constructor would replace them.
+`ModelEffect.modelIndex` got its name here: `func_1513264C` gives it to
+`model_resource_load_by_lookup_selector`.
+
+The callers' own structs are gone except for these. Their members have the
+shared names, and the call casts them. With the shared type the object changes.
+
+| Struct | Unit | Size | Why it stays |
+| --- | --- | --- | --- |
+| `CharacterFlamethrowerJetSpawn` | `effects/characterflamethrower.c` | 0x18 of 0x1C | the full size changes the stack frame |
+| `Game131F30Spawn` | `game_131F30.c` | 0x18 of 0x1C | the same |
+| `Game152B38Spawn` | `game_17CAF0.c` | 0x18 of 0x1C | the same |
+| `Game175250PrimaryPacket` | `game_175250.c` | 0x18 of 0x1C | the same |
+| `CharacterFlamethrowerSparkPacket` | `effects/characterflamethrower.c` | 0x4C of 0x58 | the same |
+| `Game12CCF0Particle` | `game_12CCF0.c` | 0x68 of 0x70 | the same |
+| `Game1BFDD0Emitter` | `game_1BFDD0.c` | 0x64 of 0x70 | the same |
+| `GameBAFECPacket` | `game_E8090.c` | 0x64 of 0x70 | the same |
+| `Game1E6260Particle` | `game_1E6260.c` | 0x78 of 0x7C | the same |
+| `Game1EC390Spawn` | `game_1EC390.c` | 0x78 of 0x7C | the same |
+| `Game200930TransformPacket` | `game_200930.c` | 0x78 of 0x7C | the same |
+| `GameEEE70SpawnPacket` | `game_EEE70.c` | 0x78 of 0x7C | the same |
+| `Game1BA670Packet` | `game_1BA670.c` | 0x58 | the shared type changes the stack frame |
+| `Game12FDD0Effect` | `game_12FDD0.c` | 0x58 | `width` and `height` are copied as one struct |
+| `GameFA360Packet` | `game_FA360.c` | 0x58 | `width` and `height` are copied as one struct |
+| `Game183640SpriteDescriptor` | `game_183640.c` | 0x70 | `halfWidth` and `halfHeight` are copied as one struct |
+| `Game114740Rectangle` | `game_113D60.c` | 0x58 | `x` and `y` are copied as one struct |
+| `GameFC9E0SpawnPacket` | `game_FC9E0.c` | 0x58 | `x` and `y` are copied as one struct |
+| `Game1136E0Descriptor` | `game_1136E0.c` | 0x30 | the shared type and 8 more bytes that the frame needs |
+| `GameE8C10Spawn` | `game_E8C10.c` | 0x80 | the shared type and 4 more bytes that the frame needs |
+| `GameF5D80EffectPacket` | `game_F5D80.c` | 0x80 | the same |
+| `GameF8590EffectPacket` | `game_F8590.c` | 0x80 | the same |
+
+The constructor reads the full size, so the short structs cannot be what the
+source had. They mark functions whose locals are not the original ones yet: five
+others of this kind took the shared type once their locals were declared in
+another order.
+
+These units have a pending function and keep their own structs until it is
+settled. `func_1515548C` and `func_15167D84` are defined in two of them
+(`game_182140.c`, `game_1944C0.c`), so their prototypes still take `void *`.
+
+| Packet type | Units |
+| --- | --- |
+| `SpriteEffectParams` | `game_1CE2F0.c`, `game_1E37D0.c` |
+| `ModelEffectParams` | `effects/blood.c`, `game_1E73B0.c` |
+| `BeamEffectParams` | `effects/blood.c` |
+| `QuadEffectParams` | `effects/blood.c`, `game_16EE20.c` |
+| `ScreenEffectParams` | `effects/blood.c` |
+| `TrailEffectParams` | `game_1B9210.c`, `game_1CC440.c`, `game_1E37D0.c`, `game_1E73B0.c` |
+| `TrailMotionParams`, `TrailRenderParams` | `game_1B9210.c` |
+| `Game1944C0MovingEffectParams` | `game_1CE2F0.c` |
+| `Game205C90EffectParams` | `game_16EE20.c` |
+| `Game152190Config` | `effects/blood.c`, `game_1E73B0.c` |
+| `Game152B38Config` | `game_1CE2F0.c` |
+| `Game153CCCConfig`, `Game17CAF0AngleRanges` | `effects/blood.c`, `game_16EE20.c`, `game_1DC150.c` |
+| `Game151D6CConfig` | `game_1E73B0.c` |
+| `Game15080CConfig` | `effects/blood.c` |
+
+`flags34` of `Game1CE2F0SparkEmit` and `Game1CE2F0SparkTrailEmit` keeps its old
+name, because those structs use `flags` for another member. In `func_150ED748` and
+`func_1515FBC4` `arg0` stays, because a local is called `actor`.
 
 ## Recorded, but not applied
 
@@ -419,6 +477,7 @@ These members of ours are open too:
 - `func_15169804`: moves an effect to type 1; what type 1 means is not known.
 - `D_800BE616`: set for eight level numbers. It behaves like a multiplayer flag.
 - `func_1513264C`, `func_15132A4C`, `func_1513C350`, `func_15130280`: effect
-  constructors whose arguments are not identified.
+  constructors. The packet is known (see above), the other arguments are not
+  identified.
 - `func_151DCEF0`, `func_151DCFD8`: Rare's own EEPROM writer and its wait; the
   SDK's `osEepromLongWrite` is another function.

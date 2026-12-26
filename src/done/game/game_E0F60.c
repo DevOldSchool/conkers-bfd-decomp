@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 #include "game_view.h"
 
 /*
@@ -16,19 +17,10 @@ typedef struct GameE0F60Position {
     s16 fieldE;
 } GameE0F60Position;
 
-typedef struct GameE0F60Packet {
-    s8 field0;
-    u8 pad1;
-    s16 field2;
-    s8 field4;
-    s8 field5;
-    s8 field6;
-} GameE0F60Packet;
-
 void func_1512D748(Camera *, s32, s32);
 void func_15143134(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
-void *func_151D8868(s8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 /* The point func_150B3AB0 passes to func_15143134, which reads three floats.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -37,7 +29,7 @@ static const f32 D_8009FBC0[3] = { 58.0f, -30.0f, 0.0f };
 
 void func_150B3AB0(Actor *arg0, u8 arg1) {
     GameE0F60Position position;
-    GameE0F60Packet packet;
+    Game205C90EffectParams packet;
 
     if (arg0 != 0 && arg0->jointMatrices != NULL) {
         func_1512D748(&gCameras[D_800BE9E8], 6, 1);
@@ -47,12 +39,12 @@ void func_150B3AB0(Actor *arg0, u8 arg1) {
                        position.fieldE, 0, 0xFF,
                        (func_150ADA20() % 31U) + 0x28, 8, 0, 0.0f, 0,
                        arg1);
-        packet.field0 = 1;
-        packet.field2 = (func_150ADA20() & 0xF) + 0xC;
-        packet.field4 = (func_150ADA20() & 3) + 5;
-        packet.field6 = -1;
-        packet.field5 = 1;
-        func_151D8868(&packet.field0, 0, arg1, 0);
+        packet.flags = 1;
+        packet.timer = (func_150ADA20() & 0xF) + 0xC;
+        packet.strength = (func_150ADA20() & 3) + 5;
+        packet.updateCallback = -1;
+        packet.viewMask = 1;
+        func_151D8868(&packet, 0, arg1, 0);
         func_151D3FF4(&position.x, arg1, 0);
     }
 }

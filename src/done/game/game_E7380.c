@@ -18,28 +18,6 @@ typedef struct GameE7380Triangle {
     s16 words[9];
 } GameE7380Triangle;
 
-typedef struct GameE7380Particle {
-    s32 flags;
-    s16 lifetime;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 frameSpeed;
-    u8 alpha;
-    u8 intensity;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 field16;
-    u8 field17;
-    s32 field18;
-    u8 pad1C[6];
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 pad26[2];
-} GameE7380Particle;
-
 typedef struct GameE7380Spray {
     s16 countBase;
     s16 countRange;
@@ -76,7 +54,7 @@ typedef struct GameE7380Spray {
 
 s32 func_150A3058(s32, s16, s16, s16);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 s32 func_15145C90(s32);
 f32 func_150ADA68(void);
 void func_151511FC(GameE7380Spray *, u8, s32);
@@ -115,7 +93,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
             Vec3f hit;
             GameE7380Triangle triangle;
             s32 surface;
-            GameE7380Particle particle;
+            QuadEffectParams particle;
             GameE7380Spray spray;
 
             y = actor->position.y + 80.0f;
@@ -131,7 +109,7 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
                 particle.texture = 6;
                 particle.callbackSet = 0;
                 particle.flags = 0x9F01;
-                particle.lifetime = (func_150ADA20() % 51U) + 100;
+                particle.timer = (func_150ADA20() % 51U) + 100;
                 particle.frame = 0;
                 particle.frameSpeed = 0;
                 particle.alpha = (func_150ADA20() % 101U) + 155;
@@ -140,12 +118,12 @@ void func_150B9ED0(void *arg0, f32 arg1, f32 arg2, u8 arg3, s32 group) {
                 particle.green = 0xFF;
                 particle.blue = 0xFF;
                 particle.colorAlpha = 0xFF;
-                particle.field18 = 0x3B0002;
-                particle.field16 = 0;
-                particle.field17 = 7;
+                particle.unk_18 = 0x3B0002;
+                particle.unk_16 = 0;
+                particle.unk_17 = 7;
                 particle.fadeTime = 0x19;
                 particle.fadeRate = 0xA;
-                result = func_1513C650((s32)&particle, 0, 0, (s32)&triangle, hit.x, hit.y, hit.z,
+                result = func_1513C650(&particle, 0, 0, (s32)&triangle, hit.x, hit.y, hit.z,
                     func_150ADA68() * 20.0f + 40.0f, func_150ADA68() * 20.0f + 40.0f,
                     func_150ADA20() & 0xFF,
                     (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1), 3, 0xFF, 0, arg3, group);

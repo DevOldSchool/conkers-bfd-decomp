@@ -301,22 +301,12 @@ void func_15105548(TimedEffect *arg0, s32 *arg1, u8 arg2) {
         temp_v0->timer = 0x12C;
     }
 }
-typedef struct Game131F30Surface { s16 values[9]; } Game131F30Surface;
-typedef struct Game131F30Descriptor {
-    s32 countBase, countRange;
-    Vec3f position, normal;
-    Game131F30Surface surface;
-    u8 pad32[2];
-    f32 spread, speedBase, speedRange, gravityBase, gravityRange;
-    s16 duration, lifeRange;
-    f32 sizeBase, sizeRange, spinRange;
-} Game131F30Descriptor;
 typedef struct Game131F30Part {
     u8 pad0[0x30];
     Vec3f position;
     u8 pad3C[0x24];
     Vec3f velocity;
-    Game131F30Surface surface;
+    ParticleTriangle surface;
     u8 pad7E[0xA];
     s32 flags;
 } Game131F30Part;
@@ -328,7 +318,7 @@ typedef struct Game131F30Emitter {
 s32 func_15102920(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 void func_151C329C(void *, u8, s32);
-void func_15151D6C(Game131F30Descriptor *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
+void func_15151D6C(Game151D6CConfig *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
 
 void func_1510558C(Game131F30Emitter *arg0) {
     Game131F30Part *part;
@@ -336,7 +326,7 @@ void func_1510558C(Game131F30Emitter *arg0) {
     struct {
         Game131F30Factor factor;
         Game131F30Color color;
-        Game131F30Descriptor descriptor;
+        Game151D6CConfig descriptor;
     } work;
     u32 lifetime;
     u32 random;
@@ -367,10 +357,10 @@ void func_1510558C(Game131F30Emitter *arg0) {
             work.descriptor.normal.x = -part->velocity.x;
             work.descriptor.normal.y = -part->velocity.y;
             work.descriptor.normal.z = -part->velocity.z;
-            work.descriptor.surface = part->surface;
+            work.descriptor.triangle = part->surface;
             work.descriptor.spread = 614.0f;
             work.descriptor.speedBase = 0.009000001f;
-            work.descriptor.duration = 15;
+            work.descriptor.lifeBase = 15;
             work.descriptor.lifeRange = 15;
             work.descriptor.speedRange = 0.010000001f;
             work.descriptor.gravityBase = -0.90400004f;
@@ -407,7 +397,7 @@ typedef struct Game131F30Handle {
 
 typedef struct Game131F30Spawn {
     Vec3f position;
-    s16 lifetime, flags;
+    s16 timer, flags;
     s32 callbackSet;
     s8 updateCallback3, capacity;
 } Game131F30Spawn;
@@ -427,7 +417,7 @@ typedef struct Game131F30Motion {
 
 void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
+void *func_1515C2F0(TrailEffectParams *, void *, s32, s32, u8, s32);
 
 void func_151058B4(TimedEffect *arg0) {
     f32 count;
@@ -473,12 +463,12 @@ void func_151058B4(TimedEffect *arg0) {
                 motion.field1A = func_150ADA20() % 101U + 0x9B;
                 spawn.capacity = (func_150ADA20() & 3) + 3;
                 func_151432BC(handle->shape, &spawn.position.x, &spawn.position.z, &upper, &lower);
-                spawn.lifetime = func_150ADA20() % 31U + 0x1E;
+                spawn.timer = func_150ADA20() % 31U + 0x1E;
                 motion.size = func_150ADA68() * 10.13f + 7.3999996f;
                 math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 22U - 0x36,
                               func_150ADA68() * 20.0f + 30.0f, &motion.velocity);
                 motion.spread = func_150ADA68() * 1.4860001f + -3.048f;
-                func_1515C2F0(&spawn, NULL, (s32)m, 0,
+                func_1515C2F0((TrailEffectParams *)&spawn, NULL, (s32)m, 0,
                               arg0->unk_0C, arg0->link.group);
                 count -= 1.0f;
             } while (count > 1.0f);

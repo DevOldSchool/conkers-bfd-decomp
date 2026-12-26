@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1ED0F0.c
@@ -331,24 +332,6 @@ typedef struct {
     s32 filter;
 } Game1ED0F0UpdateState;
 
-typedef struct {
-    f32 field0, field4, field8, fieldC;
-    Vec3f rotation, scale, position, velocity, acceleration;
-    f32 field4C;
-    u32 flags;
-    s16 lifetime;
-    u16 resource;
-    u8 field58, pad59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63, field64, field65, field66, field67;
-    u8 field68, pad69, field6A, pad6B;
-    s32 field6C;
-    u8 field70, pad71;
-    s16 step;
-    u16 rate;
-    u8 tail76[6];
-} Game1ED0F0Spawn;
-
 void func_151C1798(Actor *arg0, f32 *arg1);
 s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
@@ -359,7 +342,7 @@ f32 func_15047D60(f32);
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 void *func_151B8908(ModelEffect *);
 void *func_151B8400(void *);
@@ -454,7 +437,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                       hasTarget ? &targetPosition : NULL, hasTarget ? &targetDirection : NULL,
                       arg0, (s32)arg2, &hitPosition, &traceDistance, &hit, handle) != 0) {
         Game1ED0F0UpdateState state;
-        Game1ED0F0Spawn spawn;
+        ModelEffectParams spawn;
         ModelEffect *actor;
         Game1ED0F0UpdateState *actorState;
 
@@ -462,10 +445,10 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
         state.light = NULL;
         state.trace = trace;
         state.positionTarget = NULL;
-        spawn.field0 = 1.0f;
-        spawn.field4 = 1.0f;
-        spawn.field8 = 0.047000002f;
-        spawn.fieldC = 0.047000002f;
+        spawn.unk_00 = 1.0f;
+        spawn.unk_04 = 1.0f;
+        spawn.unk_08 = 0.047000002f;
+        spawn.unk_0C = 0.047000002f;
         spawn.rotation.x = 0.0f;
         spawn.rotation.y = 0.0f;
         spawn.rotation.z = 0.0f;
@@ -473,11 +456,11 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
         spawn.scale.y = 1.0f;
         spawn.scale.z = 1.0f;
         spawn.position = position;
-        spawn.field4C = 0.0f;
+        spawn.gravity = 0.0f;
         spawn.flags = 0x500920;
-        spawn.lifetime = 300;
-        spawn.resource = 0x2F;
-        spawn.field58 = 1;
+        spawn.timer = 300;
+        spawn.modelIndex = 0x2F;
+        spawn.callbackSet = 1;
         state.object = arg0;
         state.query = *arg2;
         state.timer = traceDistance * 0.005f;
@@ -491,26 +474,26 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
         spawn.velocity.z = state.trace.normal.z * 200.0f;
         func_15145974(&spawn.velocity, &spawn.rotation.y, &spawn.rotation.x);
         spawn.rotation.z = 0.0f;
-        spawn.acceleration.x = 0.0f;
-        spawn.acceleration.y = 0.0f;
-        spawn.acceleration.z = 0.0f;
+        spawn.rotationSpeed.x = 0.0f;
+        spawn.rotationSpeed.y = 0.0f;
+        spawn.rotationSpeed.z = 0.0f;
         state.kind = arg3;
         state.lifetime = state.trace.distance * 0.005f;
-        spawn.field5C = 0;
-        spawn.field60 = 0xFF;
-        spawn.field61 = 0xA;
-        spawn.field62 = 0;
-        spawn.field63 = 0;
-        spawn.field64 = 0;
-        spawn.field65 = 0;
-        spawn.field66 = 0;
-        spawn.field67 = 0;
-        spawn.field68 = 2;
-        spawn.field6A = 2;
-        spawn.field6C = 0;
-        spawn.field70 = 0;
-        spawn.step = 1;
-        spawn.rate = 0xFF;
+        spawn.visibility = 0;
+        spawn.alpha = 0xFF;
+        spawn.updateCallback = 0xA;
+        spawn.updateCallback2 = 0;
+        spawn.groundCallback = 0;
+        spawn.unk_64 = 0;
+        spawn.wallCallback = 0;
+        spawn.expiredCallback = 0;
+        spawn.unk_67 = 0;
+        spawn.matrixCallback = 2;
+        spawn.unk_6A = 2;
+        spawn.actor = 0;
+        spawn.actorKey = 0;
+        spawn.fadeTime = 1;
+        spawn.fadeRate = 0xFF;
         actor = func_15132A4C(&spawn, 3, 0xFF, sizeof(state), arg4, group);
         if (actor != NULL) {
             LightSettings particle;
@@ -905,26 +888,17 @@ void func_151C1D5C(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
     arg3->start = *arg1;
     arg3->distance = distance;
 }
-typedef struct {
-    s8 field_0;
-    s8 pad1;
-    s16 field_2;
-    s8 field_4;
-    s8 field_5;
-    s8 field_6;
-} Game1ED0F0EventPacket;
-
-void *func_151D8868(s8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_151C1FB8(Actor *arg0) {
-    Game1ED0F0EventPacket packet;
+    Game205C90EffectParams packet;
 
     if (arg0->camera != 0) {
-        packet.field_0 = 1;
-        packet.field_2 = (func_150ADA20(arg0) & 7) + 0xD;
-        packet.field_5 = 1 << arg0->camera->viewIndex;
-        packet.field_4 = (func_150ADA20(arg0) % 3U) + 6;
-        packet.field_6 = -1;
-        func_151D8868(&packet.field_0, 0, 0xFF, 1);
+        packet.flags = 1;
+        packet.timer = (func_150ADA20(arg0) & 7) + 0xD;
+        packet.viewMask = 1 << arg0->camera->viewIndex;
+        packet.strength = (func_150ADA20(arg0) % 3U) + 6;
+        packet.updateCallback = -1;
+        func_151D8868(&packet, 0, 0xFF, 1);
     }
 }
