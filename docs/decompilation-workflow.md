@@ -289,11 +289,12 @@ relocations are resolved and case targets compared with the checksum-validated
 ROM. Unsupported dispatches fail closed; layout and clean-batch verification
 remain required.
 
-US game candidates with different address-bearing data aliases may use linked comparison.
+US game candidates that spell one data address in two ways (two `D_<address>`
+labels, or a label and a reviewed name such as `gLevel`) may use linked comparison.
 This includes a raw reference that spells the address as a bare `lui`/`addiu`
 literal pair (splat loses the pairing across a branch) where the candidate has a
-`D_<address>` relocation or a relocation against the unit's own `.rodata`, which the
-proof places only at its reviewed address and compares with the ROM.
+relocation against a `D_<address>` label, a reviewed data name or the unit's own
+`.rodata`, which the proof places only at its reviewed address and compares with the ROM.
 Both original objects are linked independently at the registered address; their
 entire registered spans must equal each other and the checksum-validated ROM before
 those bytes enter the same bounded asm-differ gate. Same-unit functions may be
@@ -325,6 +326,42 @@ split-rodata units and other data sections stay symbolic. Unsupported relocation
 be proven (such as an unregistered symbol inside one), retain symbolic
 comparison; original objects still supply switch-table evidence. Watch
 mode remains symbolic and requires a fresh `finish` afterward.
+
+The proof needs one address for every external symbol of the candidate object and
+of the raw reference (`scripts/linked_aliases.py`):
+
+- A name that states its address resolves to it: `D_<address>`, `func_<address>`
+  and, in a GAME HI16/LO16 pair, `jtbl_<address>_game`. The symbol file is never
+  consulted for such a name.
+- Any other name (`gLevel`, `osSendMesg`, `actor_update`) resolves only through the
+  overlay's reviewed symbol file, the one its raw reference is split with and its
+  link reads: `config/symbols/us.txt` for main and the debugger,
+  `config/symbols/game-us.txt` for GAME. The two files give main's functions
+  different addresses (GAME calls them at `0x1000xxxx`), so an overlay never
+  reads the other's file.
+- A name gets no address, and the proof is declined, when the file does not
+  record it, records it twice (the build would silently use the later line), or
+  records it at another address than `progress/functions.json` registers for that
+  function. So is a label the file records at another address than it spells.
+  A declined proof leaves the symbolic comparison, which keeps the mismatch.
+- A member of the unit under proof is placed by its registered `vram`, whatever
+  it is called. The member intervals must still tile the reviewed unit exactly, a
+  member named `func_<address>` must be named for its own address, and a defined
+  callee must stand where the inventory registers it; the linker resolves it, and
+  no name assigns it. The debugger path is narrower: a same-unit callee there
+  must still be named `func_<address>` (no debugger function is renamed).
+- Alias eligibility treats a reviewed name without `type:func` as a data address,
+  like a `D_<address>` label.
+
+The symbol file only says which address a name means; it cannot produce a match.
+The raw reference linked with those addresses must equal the checksum-validated ROM
+(the gate stops with `BLOCKED_TOOLING` otherwise), and the candidate must equal
+both. Every address bit a relocation encodes is therefore compared with the ROM.
+A `jal` encodes a word address within the caller's 256 MB region: the proof refuses
+an unaligned target, and `ld` rejects one in another region. Record a renamed
+symbol once, as the [naming ruling](code-rules.md#naming) describes; a proof that
+a rename leaves declined shows as `CURRENT (n)` or `BLOCKED_TOOLING` when the
+matched function is put through `./conker diff` or `finish` again.
 
 Reviewed GAME units also support terminal alignment padding when a focused
 compilation omits ASM siblings and therefore produces fewer padding bytes. The

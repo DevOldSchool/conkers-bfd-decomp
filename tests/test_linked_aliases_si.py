@@ -140,6 +140,35 @@ class SiLiteralTests(unittest.TestCase):
                                        relocations=[(0, kind, symbols[-1][0])]))
             self.assertIsNone(linked_aliases.si_definitions(obj, SYMBOL, START, SIZE))
 
+    def test_named_external_resolves_only_through_the_reviewed_table(self):
+        names = linked_aliases.ReviewedNames({"__osViCurr": 0x800A5F10, "osFoo": 0x80023580, "osOdd": 0x80023582},
+                                             frozenset({"osFoo", "osOdd"}), frozenset({"gRefused", "D_800A5F20"}))
+        for name, kind, opcode, expected in (("__osViCurr", 5, 0x3C0E0000, 0x800A5F10),
+                                             ("__osViCurr", 2, 0, 0x800A5F10),
+                                             ("osFoo", 4, 0x0C000000, 0x80023580),
+                                             ("osOdd", 4, 0x0C000000, None),   # A jal encodes a word address.
+                                             ("gUnknown", 5, 0x3C0E0000, None),
+                                             ("gRefused", 5, 0x3C0E0000, None),
+                                             ("D_800A5F20", 5, 0x3C0E0000, None),
+                                             ("D_800A5F10_end", 5, 0x3C0E0000, None)):
+            words = [opcode] + [0] * 23
+            obj = Object32(object_bytes(words, origin=ORIGIN, symbols=[(name, 0, 0, 0)],
+                                       relocations=[(0, kind, name)]))
+            with self.subTest(name=name, kind=kind):
+                self.assertEqual(None if expected is None else {name: expected},
+                                 linked_aliases.si_definitions(obj, SYMBOL, START, SIZE, names=names))
+                # Without the table only a label that states its address resolves.
+                self.assertEqual({name: 0x800A5F20} if name == "D_800A5F20" else None,
+                                 linked_aliases.si_definitions(obj, SYMBOL, START, SIZE))
+
+    def test_defined_callee_is_never_placed_by_the_reviewed_table(self):
+        names = linked_aliases.ReviewedNames({"debugger_step": 0x160019B4}, frozenset({"debugger_step"}), frozenset())
+        words = [0] * 24
+        words[ORIGIN // 4 + 2] = 0x0C000000
+        obj = Object32(object_bytes(words, origin=ORIGIN, symbols=[("debugger_step", 0x40, 4, 1)],
+                                   relocations=[(ORIGIN + 8, 4, "debugger_step")]))
+        self.assertIsNone(linked_aliases.si_definitions(obj, SYMBOL, START, SIZE, names=names))
+
     def prepare_fixture(self, *, overlay="debugger", current_bytes=ROM, raw_bytes=ROM,
                         candidate=None, raw=None, force_old=None):
         normal_candidate, normal_raw = pair(outside_call=True)

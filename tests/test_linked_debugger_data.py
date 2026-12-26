@@ -120,6 +120,73 @@ class CandidateMismatchTests(unittest.TestCase):
                 with patch.object(linked, 'sections', return_value={'.text': (text, b'0' * 8), '.data': (data, b'0' * 8)}):
                     self.assertIsNotNone(linked.context(root, obj, 'f', 16))
 
+class ReviewedNameTests(unittest.TestCase):
+    """An external that states no address resolves only through the reviewed names."""
+
+    def context(self, relocations, words, names=None):
+        import json, tempfile
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'config/profiles').mkdir(parents=True)
+            (root / 'config/profiles/us.yaml').write_text('{}')
+            (root / 'progress').mkdir()
+            entry = {'symbol': 'f', 'overlay': 'debugger', 'source': 'src/f.c',
+                     'regions': {'us': {'symbol': 'f', 'vram': '0x10'}}}
+            unit = {'source': 'src/f.c', 'functions': ['f'], 'boundary_evidence': {'us': {'reviewed': True}},
+                    'regions': {'us': {'start': '0x10', 'end': '0x18'}}}
+            (root / 'progress/functions.json').write_text(json.dumps({'functions': [entry]}))
+            (root / 'progress/source_units.json').write_text(json.dumps({'source_units': [unit]}))
+            null = [0] * 10
+            text = [0, 1, 6, 0, 0, 8, 0, 0, 4, 0]
+            data = [0, 1, 2, 0, 8, 8, 0, 0, 4, 0]
+            obj = SimpleNamespace(data=b'elf', sections=[null, text, data], relocations=relocations,
+                                  word=lambda section, offset: words[offset])
+            mappings = [{'source': 'src/f.c', 'input': '.data', 'start': 32, 'end': 40}]
+            parsed = {'.text': (text, b'0' * 8), '.data': (data, b'0' * 8)}
+            with patch.object(linked.data_boundaries, 'debugger_source_mappings', return_value=mappings), \
+                 patch.object(linked.debugger_layout, 'load', return_value={'origin': 0}), \
+                 patch.object(linked.layout_check, 'archived_object_layout', return_value=({}, 8, 4)), \
+                 patch.object(linked.layout_check, 'validate_layout'), \
+                 patch.object(linked, 'sections', return_value=parsed):
+                return linked.context(root, obj, 'f', 16, names)
+
+    def names(self, refused=(), **addresses):
+        import linked_aliases
+        return linked_aliases.ReviewedNames(addresses, frozenset(n for n in addresses if n.startswith('os')),
+                                            frozenset(refused))
+
+    def test_named_global_and_function_take_their_recorded_addresses(self):
+        pair = {(1, 0): (5, ('__osViCurr', 0, 0, 0)), (1, 4): (6, ('__osViCurr', 0, 0, 0))}
+        words = {0: 0x3C080000, 4: 0x25080000}
+        names = self.names(__osViCurr=0x800A5F10, osFoo=0x80023580)
+        self.assertEqual({'__osViCurr': 0x800A5F10}, self.context(pair, words, names)['definitions'])
+        call = {(1, 0): (4, ('osFoo', 0, 0, 0))}
+        self.assertEqual({'osFoo': 0x80023580}, self.context(call, {0: 0x0C000000}, names)['definitions'])
+        # A label that states its address never needs the table.
+        label = {(1, 0): (4, ('func_80023580', 0, 0, 0))}
+        self.assertEqual({'func_80023580': 0x80023580}, self.context(label, {0: 0x0C000000})['definitions'])
+
+    def test_unrecorded_unaligned_or_offset_names_are_a_mismatch(self):
+        pair = {(1, 0): (5, ('__osViCurr', 0, 0, 0)), (1, 4): (6, ('__osViCurr', 0, 0, 0))}
+        words = {0: 0x3C080000, 4: 0x25080000}
+        call = {(1, 0): (4, ('osFoo', 0, 0, 0))}
+        for name, relocations, values, names in (
+                ('no table', pair, words, None),
+                ('name not recorded', pair, words, self.names(osFoo=0x80023580)),
+                ('call target off a word', call, {0: 0x0C000000}, self.names(osFoo=0x80023582)),
+                ('name recorded twice', pair, words, self.names(refused=['__osViCurr'])),
+                ('label recorded against its spelling', {(1, 0): (4, ('func_80023580', 0, 0, 0))},
+                 {0: 0x0C000000}, self.names(refused=['func_80023580'])),
+                # Like a func_ label, a reviewed function name takes no addend.
+                ('call with an addend', call, {0: 0x0C000001}, self.names(osFoo=0x80023580))):
+            with self.subTest(name=name), self.assertRaises(linked.CandidateMismatch):
+                self.context(relocations, values, names)
+        # A reviewed data name may carry an offset; the linked bytes decide.
+        offset = {0: 0x3C080000, 4: 0x25080040}
+        self.assertIsNotNone(self.context(pair, offset, self.names(__osViCurr=0x800A5F10)))
+
+
 class CandidateFallbackTests(unittest.TestCase):
     def test_legacy_si_candidate_error_falls_back_to_symbolic_diff(self):
         import linked_aliases

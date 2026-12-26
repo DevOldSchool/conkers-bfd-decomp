@@ -35,12 +35,15 @@ class MainComparisonTests(unittest.TestCase):
                         "-o", str(output), str(source)], check=True, capture_output=True)
         return output
 
-    def metadata(self, root, *, target=None, start=None, size=16, prefix=16, extent=32):
-        target, start = target or self.symbol, start or self.start
+    def metadata(self, root, *, target=None, start=None, size=16, prefix=16, extent=32, renamed=None):
+        """``renamed`` maps a work-item ID to the name its member now carries."""
+        target, start, renamed = target or self.symbol, start or self.start, renamed or {}
         members = [{"symbol": "func_80001000", "source": self.source,
-                    "regions": {"us": {"symbol": "func_80001000", "vram": "0x80001000", "size_bytes": prefix}}},
+                    "regions": {"us": {"symbol": renamed.get("func_80001000", "func_80001000"),
+                                        "vram": "0x80001000", "size_bytes": prefix}}},
                    {"symbol": target, "source": self.source,
-                    "regions": {"us": {"symbol": target, "vram": hex(start), "size_bytes": size}}}]
+                    "regions": {"us": {"symbol": renamed.get(target, target), "vram": hex(start),
+                                        "size_bytes": size}}}]
         unit = {"source": self.source, "functions": [member["symbol"] for member in members],
                 "boundary_evidence": {"us": {"reviewed": True}},
                 "regions": {"us": {"start": "0x1000", "end": hex(0x1000 + extent)}}}
@@ -52,9 +55,15 @@ class MainComparisonTests(unittest.TestCase):
         symbol = symbol or self.symbol
         return f".globl {symbol}\n{symbol}:\n{body}\n.size {symbol},{size if size is not None else '.-'+symbol}\n"
 
-    def mixed(self, root, body, *, symbol=None, prefix=16, tail="", size=None):
-        return self.assemble(root, "candidate", self.function("nop\n" * (prefix // 4), symbol="func_80001000")
+    def mixed(self, root, body, *, symbol=None, prefix=16, tail="", size=None, first="func_80001000"):
+        return self.assemble(root, "candidate", self.function("nop\n" * (prefix // 4), symbol=first)
                              + self.function(body, symbol=symbol, size=size) + tail)
+
+    def symbols(self, root, records, name="us.txt"):
+        """Write a reviewed symbol file; None leaves the fixture without one."""
+        if records is not None:
+            (root / "config/symbols").mkdir(parents=True, exist_ok=True)
+            (root / "config/symbols" / name).write_text(records)
 
     def prove(self, root, candidate, reference, words, *, symbol=None, start=None, raw=None):
         symbol, start = symbol or self.symbol, start or self.start
@@ -101,6 +110,137 @@ class MainComparisonTests(unittest.TestCase):
             self.assertIsNone(linked_aliases.definitions(parsed))
             self.assertIsNone(linked_aliases.definitions(parsed, text_addresses={"func_80001000": 0x80001004},
                                                         text_section=1, text_base=0x80001000))
+
+    NAMED = "gThing = 0x800E0A70; // size:0x4\nosFoo = 0x80023580; // type:func\n"
+    NAMED_WORDS = [0x3C02800E, 0x24420A70, 0x0C008D60, 0]
+    # (candidate data, reference data, candidate callee, reference callee)
+    SPELLINGS = (("gThing", "D_800E0A70", "osFoo", "func_80023580"),
+                 ("D_800E0A30+0x40", "gThing", "func_80023580", "osFoo"),
+                 ("gThing", "0x800E0A70", "osFoo", "osFoo"))
+
+    def named_pair(self, root, spelling):
+        body = lambda data, callee: f"lui $v0,%hi({data})\naddiu $v0,$v0,%lo({data})\njal {callee}\nnop"
+        return (self.mixed(root, body(spelling[0], spelling[2])),
+                self.assemble(root, "reference", self.function(body(spelling[1], spelling[3]))))
+
+    def test_named_external_function_and_global_resolve_through_mains_reviewed_file(self):
+        for spelling in self.SPELLINGS:
+            with self.subTest(spelling=spelling), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root)
+                self.symbols(root, self.NAMED)
+                candidate, reference = self.named_pair(root, spelling)
+                names = linked_aliases.reviewed_names(root, "main")
+                self.assertTrue(linked_aliases.main_eligible(candidate, reference, self.symbol, 16, names))
+                self.assertFalse(linked_aliases.main_eligible(candidate, reference, self.symbol, 16))
+                pair = self.prove(root, candidate, reference, self.NAMED_WORDS)
+                self.assertIsNotNone(pair)
+                self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+                output = root / "build/us/linked-aliases" / self.symbol
+                for name, used in (("candidate", spelling[0::2]), ("reference", spelling[1::2])):
+                    script = (output / (name + ".ld")).read_text()
+                    self.assertEqual("gThing" in used, "gThing = 0x800E0A70;" in script, name)
+                    self.assertEqual("osFoo" in used, "osFoo = 0x80023580;" in script, name)
+
+    def test_named_external_without_or_against_its_record_gives_no_proof(self):
+        records = {"no file": None, "function missing": "gThing = 0x800E0A70;\n",
+                   "global missing": "osFoo = 0x80023580; // type:func\n",
+                   "function twice": self.NAMED + "osFoo = 0x80023580; // type:func\n",
+                   "global twice": self.NAMED + "gThing = 0x800E0A70;\n",
+                   "wrong function": self.NAMED.replace("0x80023580", "0x80023584"),
+                   "wrong global": self.NAMED.replace("0x800E0A70", "0x800E0A74"),
+                   "function as game calls it": self.NAMED.replace("0x80023580", "0x10023580"),
+                   "function off a word": self.NAMED.replace("0x80023580", "0x80023582")}
+        refused = {("wrong function", 1), ("wrong function", 2), ("wrong global", 1)}
+        for name, text in records.items():
+            for index, spelling in enumerate(self.SPELLINGS):
+                with self.subTest(name=name, spelling=spelling), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary)
+                    self.metadata(root)
+                    self.symbols(root, text)
+                    candidate, reference = self.named_pair(root, spelling)
+                    # Declined, refused against the ROM, or not linkable: never a pair.
+                    try:
+                        self.assertIsNone(self.prove(root, candidate, reference, self.NAMED_WORDS))
+                        self.assertNotIn((name, index), refused)
+                    except ValueError as error:
+                        self.assertRegex(str(error), "raw-reference span differs")
+                        self.assertIn((name, index), refused)
+                    except subprocess.CalledProcessError as error:
+                        self.assertIn("R_MIPS_26", error.stderr)
+                        self.assertEqual("function as game calls it", name)
+
+    def test_games_reviewed_file_is_never_read_for_main(self):
+        for spelling in self.SPELLINGS:
+            with self.subTest(spelling=spelling), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root)
+                self.symbols(root, self.NAMED, "game-us.txt")
+                candidate, reference = self.named_pair(root, spelling)
+                self.assertIsNone(self.prove(root, candidate, reference, self.NAMED_WORDS))
+
+    def test_renamed_members_are_placed_by_their_registered_addresses(self):
+        renamed = {"func_80001000": "osPrefix", self.symbol: "osTarget"}
+        records = "osPrefix = 0x80001000; // type:func\nosTarget = 0x80001010; // type:func\n"
+        body = "jal osPrefix\nnop\njr $ra\nnop"
+        words = [0x0C000400, 0, 0x03E00008, 0]
+        # The candidate's callee is left to the linker at its registered
+        # address; the raw reference names it and needs the reviewed record.
+        for text, raw_callee, proven in ((records, "osPrefix", True), (records, "func_80001000", True),
+                                         (None, "func_80001000", True), (None, "osPrefix", False)):
+            with self.subTest(text=text, raw_callee=raw_callee), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root, renamed=renamed)
+                self.symbols(root, text)
+                candidate = self.mixed(root, body, symbol="osTarget", first="osPrefix")
+                reference = self.assemble(root, "reference", self.function(
+                    body.replace("osPrefix", raw_callee), symbol="osTarget"))
+                pair = self.prove(root, candidate, reference, words, symbol="osTarget")
+                self.assertEqual(proven, pair is not None)
+                if proven:
+                    self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
+                    output = root / "build/us/linked-aliases/osTarget"
+                    self.assertNotIn("osPrefix", (output / "candidate.ld").read_text())
+                    self.assertEqual(raw_callee == "osPrefix",
+                                     "osPrefix = 0x80001000;" in (output / "reference.ld").read_text())
+                    wrong_callee = self.mixed(root, body.replace("osPrefix", "osPrefix+4"),
+                                              symbol="osTarget", first="osPrefix")
+                    self.assertIsNone(self.prove(root, wrong_callee, reference, words, symbol="osTarget"))
+
+    def test_renamed_member_against_its_record_is_rejected(self):
+        renamed = {"func_80001000": "osPrefix"}
+        body = "jal osPrefix\nnop\njr $ra\nnop"
+        for name, records in (("recorded elsewhere", "osPrefix = 0x80001004; // type:func\n"),
+                              ("recorded twice", "osPrefix = 0x80001000; // type:func\n" * 2)):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                self.metadata(root, renamed=renamed)
+                self.symbols(root, records)
+                candidate = self.mixed(root, body, first="osPrefix")
+                reference = self.assemble(root, "reference", self.function(body.replace("osPrefix", "func_80001000")))
+                with self.assertRaisesRegex(ValueError, "ambiguous source-unit member"):
+                    self.prove(root, candidate, reference, [0x0C000400, 0, 0x03E00008, 0])
+
+    def test_renamed_callee_resolves_only_where_the_inventory_registers_it(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            candidate = self.mixed(root, "jal osPrefix\nnop\njr $ra\nnop", first="osPrefix")
+            parsed = Object32(candidate.read_bytes())
+            placed = {"text_section": 1, "text_base": 0x80001000}
+            record = lambda address: linked_aliases.ReviewedNames({"osPrefix": address}, frozenset({"osPrefix"}),
+                                                                 frozenset())
+            self.assertEqual({}, linked_aliases.definitions(parsed, text_addresses={"osPrefix": 0x80001000}, **placed))
+            self.assertEqual({}, linked_aliases.definitions(parsed, text_addresses={"osPrefix": 0x80001000},
+                                                            names=record(0x80001000), **placed))
+            # Unregistered, registered elsewhere, recorded elsewhere, or refused.
+            self.assertIsNone(linked_aliases.definitions(parsed, names=record(0x80001000)))
+            self.assertIsNone(linked_aliases.definitions(parsed, text_addresses={}, names=record(0x80001000), **placed))
+            self.assertIsNone(linked_aliases.definitions(parsed, text_addresses={"osPrefix": 0x80001004}, **placed))
+            self.assertIsNone(linked_aliases.definitions(parsed, text_addresses={"osPrefix": 0x80001000},
+                                                         names=record(0x80001004), **placed))
+            self.assertIsNone(linked_aliases.definitions(
+                parsed, text_addresses={"osPrefix": 0x80001000}, **placed,
+                names=linked_aliases.ReviewedNames({}, frozenset(), frozenset({"osPrefix"}))))
 
     def test_real_mixed_alignment_tail_preserves_short_symbol_extent(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -204,6 +344,20 @@ class MainComparisonFreshnessTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "one function"):
             linked_aliases.function(obj, "func_test", 16)
 
+    def test_mains_reviewed_symbol_file_is_a_proof_input(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with patch.object(diff, "ROOT", root), \
+                    patch.object(layout_check, "failure_inputs", side_effect=lambda *_: {"source": "same"}):
+                seen = [diff.main_comparison_inputs("src/main/unit.c")]
+                (root / "config/symbols").mkdir(parents=True)
+                for records in ("osFoo = 0x80023580;\n", "osFoo = 0x80023584;\n"):
+                    (root / "config/symbols/us.txt").write_text(records)
+                    seen.append(diff.main_comparison_inputs("src/main/unit.c"))
+            self.assertEqual({"source": "same"}, seen[0])
+            self.assertEqual({"source", "config/symbols/us.txt"}, set(seen[1]))
+            self.assertNotEqual(seen[1], seen[2])
+
     def test_fresh_mixed_compile_and_stale_source_fail_closed(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -267,36 +421,47 @@ class MainComparisonFreshnessTests(unittest.TestCase):
                      "opt-in integration tests require the pinned toolchain and reviewed US ROM")
 class RegisteredMainComparisonTests(unittest.TestCase):
     def test_registered_candidates_with_live_source_and_rom(self):
-        for suffix in ("3330", "57E0", "F248", "390C", "5948", "440C", "56A0"):
-            symbol = "func_8000" + suffix
-            with self.subTest(symbol=symbol):
-                source, _ = diff.find_work_item(symbol, "us")
+        # Work-item IDs: func_80003330 is registered under the name osSpTaskLoad.
+        # 3330, 57E0 and F248 need the proof for a literal or addend alias, the
+        # others for a short extent. The first five sit in units that call or
+        # read names only config/symbols/us.txt resolves.
+        inventory = json.loads((diff.ROOT / "progress/functions.json").read_text())["functions"]
+        for identifier in ("func_80003330", "func_800057E0", "func_8000F248", "func_80005948",
+                           "func_8000440C", "func_8000390C", "func_800127D0", "func_8000B060",
+                           "func_800056A0"):
+            with self.subTest(identifier=identifier):
+                source, symbol, game = diff.find_work_item_by_id(identifier, "us")
+                self.assertFalse(game)
+                # The inventory registers the address; the name need not state it.
+                start = int(next(entry for entry in inventory
+                                 if entry["symbol"] == identifier)["regions"]["us"]["vram"], 16)
                 assembly = diff.ensure_reference_function("us", symbol)
                 reference = diff.reference_object("us", symbol, assembly=assembly)
                 size = diff.expected_function_size("us", symbol)
-                deferred = symbol if diff.work_item_is_deferred(symbol) else None
-                if suffix == "56A0" and deferred is None:
+                deferred = identifier if diff.work_item_is_deferred(identifier) else None
+                if identifier == "func_800056A0" and deferred is None:
                     continue  # The historical negative applies only to its preserved candidate.
                 candidate = diff.compile_candidate("us", source, deferred_symbol=deferred)
                 pair = diff.prepare_main_comparison(source, candidate, reference, assembly, symbol,
-                                                    int(symbol[-8:], 16), size, deferred_symbol=deferred)
-                if suffix == "56A0":
+                                                    start, size, deferred_symbol=deferred)
+                if identifier == "func_800056A0":
                     self.assertIsNone(pair)
                     directory = diff.write_settings("us", source)
                     # Live C neighbors can change the focused diagnostic. The
                     # invariant is rejection of the real mixed layout/span.
                     mixed = diff.ROOT / "build/us/linked-aliases" / symbol / "mixed.o"
-                    function, unit = layout_check.load_work_item(symbol, "us")
+                    function, unit = layout_check.load_work_item(identifier, "us")
                     with self.assertRaisesRegex(layout_check.LayoutMismatch, "delta -12"):
                         layout_check.validate_layout(function, unit, *layout_check.archived_object_layout(mixed.read_bytes()), "us")
                     result = subprocess.run(diff.asm_diff_command(mixed, reference, symbol, size, require_match=True),
                                             cwd=directory, capture_output=True, text=True, check=True)
                     self.assertEqual(600, diff.current_difference_count(result.stdout))
                 else:
-                    self.assertIsNotNone(pair)
+                    self.assertIsNotNone(pair, "no linked proof: check that every name the unit refers to "
+                                               "is recorded once in config/symbols/us.txt")
                     self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
                     code, base, _ = rom_span.main_code(diff.ROOT)
-                    expected = rom_span.raw_span(assembly.read_text(), int(symbol[-8:], 16), size, code, base)
+                    expected = rom_span.raw_span(assembly.read_text(), start, size, code, base)
                     obj = Object32(pair[0].read_bytes())
                     _, section = linked_aliases.function(obj, symbol, size)
                     self.assertEqual(expected, obj.section(section))
