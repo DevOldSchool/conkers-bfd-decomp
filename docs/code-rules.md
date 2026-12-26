@@ -121,6 +121,10 @@ A rename alone never counts as a match.
   the address labels, and the bootstrap symbols define them: for `init_71D0.s` in
   main and for all of the GAME's files.
 - Compare the objects before and after. Only symbol names may differ.
+- A name that original assembly uses changes the text a fresh split makes, and the
+  recorded hash of that routine goes stale. A worktree that keeps the old text does
+  not show it: refresh the split, then run
+  `./conker verify-original-asm <id>... --refresh` for the routines concerned.
 
 [Names](evidence/names/README.md) lists the names, their evidence and
 the ones that are not applied.

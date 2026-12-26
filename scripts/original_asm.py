@@ -57,8 +57,8 @@ def validate_source(root: Path, entry: dict, *, allow_stale_hash: bool = False) 
 
 def declared_symbols(root: Path, game_reference: bool) -> dict[str, int]:
     """Named addresses from the reviewed US symbol file used by the raw split."""
-    path = root / "config/symbols/us.txt"
-    if game_reference or not path.is_file():
+    path = root / "config/symbols" / ("game-us.txt" if game_reference else "us.txt")
+    if not path.is_file():
         return {}
     pattern = r"^([A-Za-z_.$][\w.$]*)\s*=\s*(0x[0-9A-Fa-f]+);"
     return {name: int(address, 16) for name, address in re.findall(pattern, path.read_text(), re.M)}
@@ -114,7 +114,7 @@ def verify(root: Path, entry: dict, *, refresh: bool = False) -> dict:
                 if local and not base <= int(local[1], 16) < base + len(code):
                     raise ValueError(f"original assembly local target is outside {entry['overlay']} CPU text: {name}")
                 if match is None and local is None and name in declared and not value:
-                    # Canonical SDK names replace D_ labels in the raw split.
+                    # Declared names replace D_ and func_ labels in the raw split.
                     symbols[name] = declared[name]
                     continue
                 if (match is None and local is None) or value:
