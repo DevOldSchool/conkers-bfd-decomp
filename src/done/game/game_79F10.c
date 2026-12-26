@@ -67,7 +67,7 @@ typedef struct Game79F10ActorState {
     s8 unk_30;
     u8 unk_31;
     u16 unk_32;
-    u16 wantedHeading;
+    u16 unk_34;
     u8 unk_36;
     u8 pad37[0x1];
     s32 unk_38;
@@ -661,11 +661,11 @@ void func_1504CB98(Actor *arg0) {
         if (speed > 0.0f) {
             arg0->extension->wantedHeading = heading + D_800CC280;
             if (((Game79F10ActorState *)arg0->extension)->unk_32 & 2) {
-                if (!((((Game79F10ActorState *)arg0->extension)->wantedHeading - arg0->extension->wantedHeading + 0x2000) & 0xC000)) {
-                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->wantedHeading;
+                if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0x2000) & 0xC000)) {
+                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34;
                 }
-                if (!((((Game79F10ActorState *)arg0->extension)->wantedHeading - arg0->extension->wantedHeading + 0xA000) & 0xC000)) {
-                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->wantedHeading + 0x8000;
+                if (!((((Game79F10ActorState *)arg0->extension)->unk_34 - arg0->extension->wantedHeading + 0xA000) & 0xC000)) {
+                    arg0->extension->wantedHeading = ((Game79F10ActorState *)arg0->extension)->unk_34 + 0x8000;
                 }
                 heading = arg0->extension->wantedHeading - D_800CC280;
             }
