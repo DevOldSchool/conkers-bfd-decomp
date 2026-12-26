@@ -348,7 +348,6 @@ class RepositorySafetyTests(unittest.TestCase):
 
         self.assertIn("diagnose-diff <work-item-id>", script)
         self.assertIn("permute <work-item-id> [--budget N]", script)
-        self.assertIn("automate [--limit N | --all | --function ID]", script)
         self.assertIn("reopen-match <work-item-id> --reason <text>", script)
 
         permute_case = script.split("    permute)", 1)[1].split("        ;;", 1)[0]
@@ -362,34 +361,6 @@ class RepositorySafetyTests(unittest.TestCase):
         self.assertLess(
             permute_case.index("finish"), permute_case.index("rollback-permutation")
         )
-
-    def test_unified_automation_uses_public_authoritative_gates(self) -> None:
-        dispatch = (ROOT / "scripts" / "conker.sh").read_text(encoding="utf-8")
-        automation_case = dispatch.split("    automate)", 1)[1].split(
-            "        ;;", 1
-        )[0]
-        automation = (ROOT / "scripts" / "automate.py").read_text(
-            encoding="utf-8"
-        )
-
-        self.assertIn("automate [--limit N | --all | --function ID]", dispatch)
-        self.assertIn('python3 scripts/automate.py "$@"', automation_case)
-        self.assertIn("generate_starter(candidate.identifier)", automation)
-        self.assertIn('"finish", candidate.identifier', automation)
-        self.assertIn('"verify-batch", *matched', automation)
-        self.assertNotIn('"diff", candidate.identifier', automation)
-        self.assertIn('"diagnose-diff", candidate.identifier', automation)
-        self.assertIn('"permute",', automation)
-        self.assertIn("source.write_bytes(original)", automation)
-        self.assertIn("write_report(", automation)
-        self.assertIn("reconcile_pending_batch(", automation)
-        self.assertIn("candidate_fingerprint(", automation)
-        self.assertIn("save_failure_artifacts(", automation)
-        self.assertIn("--analyze", automation)
-        self.assertIn("--verbose", automation)
-        self.assertIn("command_log", automation)
-        self.assertIn("repair_compile_diagnostics", automation)
-        self.assertIn("stage_fingerprint", automation)
 
     def test_docker_access_is_checked_before_image_download(self) -> None:
         script = (ROOT / "scripts" / "conker.sh").read_text(encoding="utf-8")

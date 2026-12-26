@@ -11,8 +11,7 @@ from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'scripts'))
 import call_signatures as calls
 import m2c
-import automate
-import automation_common
+import candidate_rewrites
 
 
 # Synthetic instructions; these fixtures are not copied ROM bytes.
@@ -258,7 +257,7 @@ func_151F0000 = other_sdk_function;
         self.assertEqual(1, run.call_count)
         self.assertIn(SDK_DECLARATION, output)
         self.assertIn('verified SDK alias memcpy=', output)
-        prepared = automate.candidate_rewrites.prepare_starter(
+        prepared = candidate_rewrites.prepare_starter(
             output, 'func_wrapper', self.source.read_text(), root=self.root)
         self.assertEqual((SDK_DECLARATION,), prepared.declarations)
         self.assertEqual('#include "types.h"\n', self.source.read_text())
@@ -298,7 +297,7 @@ func_151F0000 = other_sdk_function;
         self.assertEqual(0, status)
         self.assertNotIn(declaration, output)
         self.assertIn(REPAIRED, output)
-        prepared = automate.candidate_rewrites.prepare_starter(
+        prepared = candidate_rewrites.prepare_starter(
             output, 'func_wrapper', source, root=self.root)
         self.assertEqual((), prepared.declarations)
         self.assertEqual(source, self.source.read_text())
@@ -357,22 +356,6 @@ func_151F0000 = other_sdk_function;
             path.unlink()
             self.assertEqual((declaration,), m2c.starter_declarations(command, recovery))
             self.assertEqual((declaration,), m2c.starter_declarations(['m2c', 'input.s'], recovery))
-
-    def test_header_context_tool_changes_invalidate_saved_starters_and_later_stages(self):
-        tool = self.root / 'scripts/m2c_context.py'
-        tool.parent.mkdir()
-        tool.write_text('# original header provenance rules\n')
-        with patch.object(automate, 'ROOT', self.root):
-            args = automate.parse_args(['--all'])
-            before = automate.stage_fingerprint_seeds(args)
-            fingerprint = automate.automation_fingerprint()
-            tool.write_text('# revised header provenance rules\n')
-            after = automate.stage_fingerprint_seeds(args)
-            self.assertNotEqual(fingerprint, automate.automation_fingerprint())
-        self.assertEqual(before['inventory'], after['inventory'])
-        for stage in ('m2c', 'declarations', 'prepare', 'compile', 'diff', 'permute', 'finish'):
-            with self.subTest(stage=stage):
-                self.assertNotEqual(before[stage], after[stage])
 
     def write_guarded_header(self, *declarations):
         (self.root / 'include/example_functions.h').write_text(
@@ -446,13 +429,13 @@ func_151F0000 = other_sdk_function;
                       ready)
         record = json.loads((self.root / 'build/m2c/calls/func_wrapper.json').read_text())
         self.assertEqual(['example_functions.h'], record['required_includes'])
-        prepared = automate.candidate_rewrites.prepare_starter(
+        prepared = candidate_rewrites.prepare_starter(
             output, 'func_wrapper', source, root=self.root)
         self.assertEqual((), prepared.declarations)
         self.assertEqual(('example_functions.h',), prepared.includes)
-        updated = automate.candidate_source(automate.automation_common.replace_target_pragma(
-            source.encode(), 'src/game/example.c', 'func_wrapper',
-            automate.candidate_block(prepared)), prepared).decode()
+        updated = calls.add_initial_includes(source.replace(
+            '#pragma GLOBAL_ASM("asm/nonmatchings/example/func_wrapper.s")',
+            prepared.definition), prepared.includes)
         self.assertTrue(updated.startswith('#include "types.h"\n#include "example_functions.h"\n\n'
                                            'typedef struct Local'))
         self.assertIn(REPAIRED.strip(), updated)
@@ -461,12 +444,12 @@ func_151F0000 = other_sdk_function;
         self.write_guarded_header('void func_target(void *, s32, s32);')
         source = '#include "types.h"\n#pragma GLOBAL_ASM("asm/nonmatchings/example/func_wrapper.s")\n'
         starter = 'void func_target(void *, s32, s32);\n\n' + REPAIRED
-        prepared = automate.candidate_rewrites.prepare_starter(
+        prepared = candidate_rewrites.prepare_starter(
             starter, 'func_wrapper', source, root=self.root)
         self.assertEqual((), prepared.declarations)
         self.assertEqual(('example_functions.h',), prepared.includes)
         conflicting = 'void func_target(s32);\n\n' + REPAIRED
-        prepared = automate.candidate_rewrites.prepare_starter(
+        prepared = candidate_rewrites.prepare_starter(
             conflicting, 'func_wrapper', source, root=self.root)
         self.assertEqual((), prepared.declarations)
         self.assertTrue(any('ABI review required' in note for note in prepared.evidence))
@@ -484,22 +467,13 @@ func_151F0000 = other_sdk_function;
             with self.subTest(source=source):
                 self.assertEqual(expected, calls.add_initial_includes(source, ['x_functions.h']))
 
-    def test_sdk_inputs_invalidate_saved_raw_and_deferred_stage_results(self):
-        mapping, header = self.write_sdk()
-        with patch.object(automate, 'ROOT', self.root):
-            args = automate.parse_args(['--all'])
-            for path in (mapping, header):
-                before = automate.stage_fingerprint_seeds(args)
-                path.write_text(path.read_text() + '\n/* updated SDK evidence */\n')
-                after = automate.stage_fingerprint_seeds(args)
-                self.assertEqual(before['inventory'], after['inventory'])
-                for stage in ('m2c', 'declarations', 'prepare', 'compile', 'diff', 'permute', 'finish'):
-                    self.assertNotEqual(before[stage], after[stage])
-            snapshot = calls.signature_index(self.root)
-            before = calls.dependency_digest(self.root, SDK_CALL)
-            self.assertEqual(before, calls.dependency_digest(self.root, SDK_CALL, snapshot))
-            mapping.write_text('memcpy = 0x10023000;\n')
-            self.assertNotEqual(before, calls.dependency_digest(self.root, SDK_CALL))
+    def test_sdk_map_change_changes_the_dependency_digest(self):
+        mapping, _ = self.write_sdk()
+        snapshot = calls.signature_index(self.root)
+        before = calls.dependency_digest(self.root, SDK_CALL)
+        self.assertEqual(before, calls.dependency_digest(self.root, SDK_CALL, snapshot))
+        mapping.write_text('memcpy = 0x10023000;\n')
+        self.assertNotEqual(before, calls.dependency_digest(self.root, SDK_CALL))
 
     def test_sdk_placeholder_resolution_preserves_known_type_and_arity_checks(self):
         self.write_sdk()
@@ -676,26 +650,6 @@ func_151F0000 = other_sdk_function;
         with patch.object(m2c, 'ROOT', self.root), patch.object(m2c.subprocess, 'run', side_effect=results):
             output, status = m2c.generate_with_call_context(['m2c', 'input.s'], WRAPPER, 'func_wrapper', self.source, 'us')
         self.assertEqual(('failure', 1), (output, status))
-
-    def test_resume_fingerprint_tracks_callee_and_prototype_changes(self):
-        path = self.write_raw()
-        wrapper = self.root/'asm/nonmatchings/example/func_wrapper.s'
-        wrapper.write_text(WRAPPER)
-        candidate = automate.automation_common.RawCandidate('func_wrapper', 'func_wrapper', 'src/game/example.c', 36)
-        with patch.object(automate, 'ROOT', self.root):
-            before = automate.candidate_fingerprint(candidate, 'seed')
-            path.write_text(path.read_text().replace('0x27($t0)', '0x28($t0)'))
-            self.assertNotEqual(before, automate.candidate_fingerprint(candidate, 'seed'))
-            args = automate.parse_args(['--all'])
-            seeds = automate.stage_fingerprint_seeds(args)
-            baseline = automate.candidate_fingerprint(candidate, seeds['declarations'])
-            other = self.root/'src/game/other.c'
-            other.write_text('void unrelated(s32);')
-            self.assertEqual(baseline, automate.candidate_fingerprint(candidate, seeds['declarations']))
-            self.source.write_text('void func_target(void *, s32, s32);')
-            changed = automate.stage_fingerprint_seeds(args)
-            self.assertNotEqual(baseline, automate.candidate_fingerprint(candidate, changed['declarations']))
-        self.assertEqual(seeds, changed)
 
 
 if __name__ == '__main__':

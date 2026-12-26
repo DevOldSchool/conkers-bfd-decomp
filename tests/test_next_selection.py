@@ -10,7 +10,6 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import attempt_history
 import project_state
 
 
@@ -37,7 +36,6 @@ class NextSelectionTests(unittest.TestCase):
             (project_state, "validate_project", ({}, self.functions)),
             (project_state, "load_json", {}),
             (project_state, "validate_source_units", []),
-            (attempt_history, "load", {}),
         ):
             patcher = patch.object(target, name, return_value=value)
             patcher.start()
@@ -118,24 +116,6 @@ class NextSelectionTests(unittest.TestCase):
         with self.assertRaisesRegex(project_state.ProjectStateError, "cannot determine function size for: func_a"):
             self.select("--one", "--function", "func_b")
 
-    def test_explicit_function_preserves_attempt_freshness_without_fallback(self) -> None:
-        import automate
-        import call_signatures
-        attempt_history.load.return_value = {"functions": [{
-            "symbol": "func_b", "stage": "test", "outcome": "skipped",
-            "pool": "raw", "fingerprint": "unchanged",
-        }]}
-        with (
-            patch.object(automate, "stage_fingerprint_seeds", return_value={"test": "seed"}),
-            patch.object(automate, "candidate_fingerprint", return_value="unchanged") as fingerprint,
-            patch.object(call_signatures, "signature_index", return_value={}),
-            patch.object(automate.declaration_facts, "object_evidence_index", return_value={}),
-        ):
-            with self.assertRaisesRegex(project_state.ProjectStateError, "unchanged failed attempt"):
-                self.select("--one", "--id-only", "--function", "func_b")
-            fingerprint.return_value = "new-inputs"
-            self.assertEqual("func_b\n", self.select("--one", "--id-only", "--function", "func_b"))
-
     def test_exclusions_match_only_exact_inventory_source_paths(self) -> None:
         for value in ("src/game", "src/game/", "src/game/a", "src/game/a.c*",
                       "a.c", "./src/game/a.c", "src/game/a.c.extra"):
@@ -158,7 +138,6 @@ class NextSelectionTests(unittest.TestCase):
                                 "--exclude-source", "src/game/b.c",
                                 "--exclude-source", "src/game/a.c.extra")
                 details.assert_not_called()
-        attempt_history.load.assert_not_called()
 
     def test_exclusions_preserve_eligibility_and_full_context(self) -> None:
         for state, extra in (
@@ -181,27 +160,6 @@ class NextSelectionTests(unittest.TestCase):
         del self.functions[0]["regions"]["us"]["size_bytes"]
         with self.assertRaisesRegex(project_state.ProjectStateError, "cannot determine function size for: func_a"):
             self.select("--one", "--exclude-source", "src/game/a.c")
-
-    def test_exclusions_preserve_attempt_freshness_and_fail_closed(self) -> None:
-        import automate
-        import call_signatures
-        attempt_history.load.return_value = {"functions": [{
-            "symbol": "func_b", "stage": "test", "outcome": "skipped",
-            "pool": "raw", "fingerprint": "unchanged",
-        }]}
-        with (
-            patch.object(automate, "stage_fingerprint_seeds", return_value={"test": "seed"}),
-            patch.object(automate, "candidate_fingerprint", return_value="unchanged") as fingerprint,
-            patch.object(call_signatures, "signature_index", return_value={}),
-            patch.object(automate.declaration_facts, "object_evidence_index", return_value={}),
-        ):
-            self.assertEqual("func_similar\n", self.select(
-                "--one", "--id-only", "--exclude-source", "src/game/a.c",
-            ))
-            self.assertEqual("func_b", fingerprint.call_args.args[0].c_symbol)
-            with self.assertRaisesRegex(project_state.ProjectStateError, "no fresh raw candidates"):
-                self.select("--one", "--details", "--exclude-source", "src/game/a.c",
-                            "--exclude-source", "src/game/a.c.extra")
 
 
 class ReadySelectionShellTests(unittest.TestCase):

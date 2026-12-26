@@ -4,24 +4,11 @@ from pathlib import Path
 import sys
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-import automate
 import diff
 import permute
 
 
 class CandidateStackTests(unittest.TestCase):
-    def test_stack_option_invalidates_diff_and_search_cache_only_when_enabled(self):
-        ordinary = automate.parse_args([])
-        pilot = automate.parse_args(["--stack-shapes"])
-        self.assertFalse(ordinary.stack_shapes)
-        self.assertTrue(pilot.stack_shapes)
-        self.assertNotEqual(automate.run_fingerprint("tool", ordinary),
-                            automate.run_fingerprint("tool", pilot))
-        before, after = automate.stage_fingerprint_seeds(ordinary), automate.stage_fingerprint_seeds(pilot)
-        self.assertNotEqual(before["diff"], after["diff"])
-        self.assertNotEqual(before["permute"], after["permute"])
-        self.assertEqual(before["m2c"], after["m2c"])
-
     def test_stack_classification_requires_same_registers_and_only_sp_offset(self):
         for mnemonic, base, current, expected in (
             ('sw', 'sw v0,0x24(sp)', 'sw v0,0x20(sp)', True),
@@ -35,15 +22,6 @@ class CandidateStackTests(unittest.TestCase):
             row = {side: {'mnemonic': mnemonic, 'text': [{'text': text, 'format': 'stack'}]}
                    for side, text in [('base', base), ('current', current)]}
             self.assertEqual(expected, diff.is_stack_difference(row), (base, current))
-
-    def test_stack_evidence_routes_separately_without_relaxing_other_operands(self):
-        counts = {'register-only': 3, 'operand-or-constant': 2,
-                  'opcode-or-control-flow': 0, 'missing-or-extra': 0}
-        self.assertEqual(8, automate.Diagnosis(17, counts, 2).search_budget(250, stack_shapes=True))
-        self.assertEqual(2, automate.Diagnosis(17, counts, 2).search_budget(2, stack_shapes=True))
-        self.assertIsNone(automate.Diagnosis(17, counts, 2).search_budget(250))
-        self.assertIsNone(automate.Diagnosis(17, counts, 1).search_budget(250))
-        self.assertIsNone(automate.Diagnosis(17, counts).search_budget(250))
 
     def test_guarded_aggregate_gets_suffix_scope(self):
         source = ('void f(int guard) {\n    Vec local;\n'

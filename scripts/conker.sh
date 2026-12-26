@@ -112,7 +112,6 @@ Getting started
                                  Compare GAME candidate pools and switch entries with the US ROM.
   matching-context <id>          Retrieve bounded contract/storage matching hypotheses.
   matching-callers <callee>...   List possible matched direct callers needing review.
-  blockers [--limit N] [--json]  Rank saved declaration and placeholder blockers (read-only).
   declaration-conflicts [--out DIR] [--limit N] [--json]
                                  Report symbols declared differently across compiled C files
                                  (read-only; writes build/reports/declaration-conflicts.*).
@@ -137,13 +136,6 @@ Getting started
                                  Turn fixed-offset accesses into members of the shared structures
                                  (R4). Reports what passes the byte and warning gate and why the
                                  rest stays; only --apply edits src/ and include/. Needs host clang.
-  automate [--limit N | --all | --function ID] [--max-attempts N] [--rewrite-budget N]
-           [--exhaustive] [--stack-shapes] (opt-in storage-shape pilot)
-           [--defer-best] [--skip-final-build] [--report PATH] [--restart] [--verbose] [--model-tokens N]
-           [--analyze]
-                                 Process raw and deferred ASM-to-C candidates. --function runs one
-                                 eligible work item; --all considers the complete active US inventory
-                                 with compact output. --analyze performs a non-mutating preflight.
   defer <work-item-id> --reason <text>
                                  Measure and record its score, preserve its C candidate,
                                  restore GLOBAL_ASM, and skip selection.
@@ -1042,9 +1034,6 @@ case "$command" in
             python3 "$state_tool" next "$@"
         fi
         ;;
-    blockers)
-        python3 scripts/matching_blockers.py "$@"
-        ;;
     declaration-conflicts)
         python3 scripts/declaration_conflicts.py "$@"
         ;;
@@ -1116,9 +1105,6 @@ case "$command" in
             ensure_warm_container
         fi
         (cd "$repo_root" && CONKER_WARM_CONTAINER="$warm_container_name" python3 scripts/r4_convert.py "$@")
-        ;;
-    automate)
-        python3 scripts/automate.py "$@"
         ;;
     defer)
         [[ $# -ge 3 ]] || die "usage: ./conker defer <work-item-id> --reason <text>"

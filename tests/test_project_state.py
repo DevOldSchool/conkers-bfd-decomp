@@ -440,7 +440,6 @@ class ProjectStateTests(unittest.TestCase):
             patch.object(project_state, "validate_project", return_value=({}, functions)),
             patch.object(project_state, "load_json", return_value={}),
             patch.object(project_state, "validate_source_units", return_value=[unit]),
-            patch("attempt_history.load", return_value={}),
             redirect_stdout(output),
         ):
             project_state.next_function()
