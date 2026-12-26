@@ -289,6 +289,25 @@ class StuffingBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'backing differs'):
             stuffing.reviewed_stream(original + b'X', stream)
 
+    def test_a_repeated_review_walks_the_stream_once_and_gives_each_caller_its_own_lists(self):
+        from unittest.mock import patch
+        _, original, stream, expected = self.contract(coded=9, flush=0)
+        stuffing._reviewed_window.cache_clear()
+        with patch.object(codec, 'review_window', wraps=codec.review_window) as walk:
+            first = stuffing.reviewed_stream(original, stream)
+            self.assertEqual(first, expected)
+            first['ranges'][0][0] += 1; first['ranges'].clear()       # A caller's edits stay its own.
+            self.assertEqual(stuffing.reviewed_stream(bytearray(original), stream), expected)
+            walk.assert_called_once()
+            # The contract is still checked on every call, and a refused stream is walked and refused each time.
+            with self.assertRaisesRegex(ValueError, 'backing differs'):
+                stuffing.reviewed_stream(original, dict(stream, original_sha256=stuffing.sha256(b'other')))
+            refused = bytearray(original); refused[codec.review(original)[-1][1] - 1] ^= 1
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError, 'not zero stuffing'):
+                    stuffing.reviewed_stream(refused, {'entry': 7, 'original_sha256': stuffing.sha256(refused)})
+            self.assertEqual(walk.call_count, 3)
+
     def test_typed_edits_fail_exact_reconstruction(self):
         records, original, stream, expected = self.contract(flush=0)
         changed = copy.deepcopy(records)

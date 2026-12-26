@@ -6,8 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts import (rzip_gzip, texture_assets as t, texture_build as build, texture_catalog,
+from scripts import (rzip_gzip, texture_assets as t, texture_build as build,
                      texture_pinned_storage as storage)
+import rom_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
@@ -97,10 +98,10 @@ class CitedTileTests(unittest.TestCase):
 class RomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rom = ROM.read_bytes()
+        cls.rom = rom_fixtures.read_rom(ROM)
         if hashlib.sha1(cls.rom).hexdigest() != ROM_SHA1:
             raise unittest.SkipTest('unexpected ROM')
-        cls.layout, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
+        cls.layout, cls.entries, _ = rom_fixtures.runtime_context(ROM, cls.rom)
         cls.by_id = {entry.index: (ordinal, entry) for ordinal, entry in enumerate(cls.entries)}
         cls.contracts = storage.load(ROOT, cls.rom, cls.entries, {})
         cls.payload = cls.by_id[2687][1].data

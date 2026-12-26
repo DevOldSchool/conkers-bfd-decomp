@@ -7,6 +7,7 @@ from unittest import mock
 
 from scripts import texture_assets as t, texture_indexed_sources as sources
 from scripts import texture_mip_chain as chain
+import rom_fixtures
 
 
 def grey(level, alpha=1):
@@ -529,9 +530,9 @@ ROM = ROOT / 'roms/baserom.us.z64'
 @unittest.skipUnless(ROM.is_file(), 'US reference ROM is not available')
 class RomTests(unittest.TestCase):
     def test_every_reviewed_row_meets_its_contract_and_reproduces_its_zlib_stream(self):
-        from scripts import rzip_archive, rzip_pack, texture_catalog
+        from scripts import rzip_archive, rzip_pack
         rom, _ = rzip_archive.read_rom(ROM)
-        layout, entries, _ = texture_catalog.runtime_context(ROM, rom)
+        layout, entries, _ = rom_fixtures.runtime_context(ROM, rom)
         contracts = sources.load(ROOT, rom, entries)
         self.assertEqual(sorted(contracts), sorted(sources.image_table()))
         by_id = {entry.index: entry for entry in entries}

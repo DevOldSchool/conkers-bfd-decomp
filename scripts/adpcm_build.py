@@ -1,6 +1,7 @@
 """Rebuild complete native ADPCM samples from PCM WAVs and semantic encoding plans."""
 from __future__ import annotations
 
+from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
@@ -162,6 +163,21 @@ def packed_sample(directory, expected):
     return parts, before
 
 
+# The encoder is most of a fresh build, so a batch of this many samples goes to
+# worker processes. Below it, starting them costs more than it saves.
+POOL_MINIMUM = 32
+
+
+def packed_samples(jobs):
+    """Yield ``packed_sample(directory, expected)`` for each job, in the order given."""
+    if len(jobs) < POOL_MINIMUM or job_count() == 1:
+        for directory, expected in jobs:
+            yield packed_sample(directory, expected)
+        return
+    with ProcessPoolExecutor(max_workers=job_count()) as workers:
+        yield from workers.map(packed_sample, *zip(*jobs), chunksize=8)
+
+
 def recover_inputs(sample, root=ROOT):
     input_directory(sample)
     _, selected = reviewed_samples(root)
@@ -225,19 +241,24 @@ def build_parts(root=ROOT):
             receipt = {}
     except (OSError, ValueError):
         receipt = {}
-    candidates = []
+    prepared = []
     for expected, plan, wav in selected:
         directory = root / input_directory(expected['sample'])
         if not directory.exists():
             texture_build.publish_inputs(directory, input_files(expected, plan, wav))
         hashes = input_hashes(directory, expected)
-        parts = cached_sample(root, expected, hashes, receipt)
-        if parts is None:
-            parts, hashes = packed_sample(directory, expected)
-        for part, raw in parts:
-            if raw != rom[part['rom_start']:part['rom_end']]:
-                raise ValueError('ADPCM part differs from independent original ROM bytes')
-        candidates.append((expected, directory, parts, hashes))
+        prepared.append((expected, directory, hashes, cached_sample(root, expected, hashes, receipt)))
+    candidates = []
+    # Closing the generator stops its workers as soon as the last sample is taken, or on an error.
+    with closing(packed_samples([(directory, expected) for expected, directory, _, parts in prepared
+                                 if parts is None])) as fresh:
+        for expected, directory, hashes, parts in prepared:
+            if parts is None:
+                parts, hashes = next(fresh)
+            for part, raw in parts:
+                if raw != rom[part['rom_start']:part['rom_end']]:
+                    raise ValueError('ADPCM part differs from independent original ROM bytes')
+            candidates.append((expected, directory, parts, hashes))
     asset_inputs.check_batch_sources(candidates, input_hashes, 'ADPCM')
     if encoder_fingerprint() != fingerprint:
         raise ValueError('ADPCM encoder changed during batch encoding')

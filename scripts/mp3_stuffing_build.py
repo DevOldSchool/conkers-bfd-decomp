@@ -9,6 +9,7 @@ prove both extents and checks every fresh encode against the ranges reviewed
 from original framing.
 """
 from __future__ import annotations
+import functools
 import hashlib
 import json
 from pathlib import Path
@@ -51,6 +52,18 @@ def verify_consumers(rom, layout):
     return checked_spans(game.code, layout['game_vram'], GAME_SPANS)
 
 
+@functools.lru_cache(maxsize=4)
+def _reviewed_window(original):
+    """``codec.review_window`` of one stream, kept for the few streams reviewed last.
+
+    One build reviews a stream several times in a row: before and after its
+    inputs are read, when it is packed and when it is reported. The review
+    walks every frame and depends on nothing but these bytes.
+    """
+    ranges, fill = codec.review_window(original)
+    return tuple((start, end) for start, end in ranges), fill
+
+
 def reviewed_stream(original, stream):
     """Credited ranges, their digest and the window's fill, from checked original framing.
 
@@ -61,7 +74,8 @@ def reviewed_stream(original, stream):
     """
     if sha256(original) != stream['original_sha256']:
         raise ValueError('stuffing backing differs from the checked MP3 stream')
-    ranges, fill = codec.review_window(original)
+    kept, fill = _reviewed_window(bytes(original))
+    ranges = [list(pair) for pair in kept]  # The caller's own lists; the kept ones never change.
     return {'entry': stream['entry'], 'stream_sha256': stream['original_sha256'], 'ranges': ranges,
             'fields_sha256': sha256(b''.join(original[start:end] for start, end in ranges)),
             'window': fill is not False, 'fill_word': None if fill is False else fill}

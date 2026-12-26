@@ -255,7 +255,7 @@ class ProfileConfigTests(unittest.TestCase):
         profile = repository / 'config/profiles/us.yaml'
         dependencies = profile_config.profile_dependencies(profile)
         with chdir(self.root), \
-             patch.object(profile_config.yaml, 'safe_load', wraps=yaml.safe_load) as parse:
+             patch.object(profile_config.yaml, 'load', wraps=yaml.load) as parse:  # Every loader goes through it.
             tokens = profile_config.make_assets(profile)
         self.assertEqual(parse.call_count, len(dependencies))
         self.assertEqual(len([t for t in tokens if t.startswith('dep=')]), len(dependencies))

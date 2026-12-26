@@ -141,6 +141,26 @@ class AdpcmIncrementalTests(unittest.TestCase):
         self.assertIn('recover-adpcm --sample 0', error)
         self.assertIn('recover-adpcm --all', error)
 
+    def test_a_large_batch_is_encoded_by_workers_and_a_small_one_here(self):
+        import multiprocessing
+        from concurrent.futures import ProcessPoolExecutor
+        jobs = [(self.inputs, self.expected)] * 3
+        serial = [build.packed_sample(directory, expected) for directory, expected in jobs]
+        self.assertEqual(serial[0][0], [(self.expected['parts'][0], self.packed)])
+        with patch.object(build, 'ProcessPoolExecutor', wraps=ProcessPoolExecutor) as pool:
+            self.assertEqual(list(build.packed_samples(jobs)), serial)
+            self.assertEqual(list(build.packed_samples([])), [])
+            pool.assert_not_called()
+            with patch.object(build, 'POOL_MINIMUM', 3), patch.object(build, 'job_count', return_value=1):
+                self.assertEqual(list(build.packed_samples(jobs)), serial)
+            pool.assert_not_called()
+            with patch.object(build, 'POOL_MINIMUM', 3), patch.object(build, 'job_count', return_value=2):
+                self.assertEqual(list(build.packed_samples(jobs)), serial)
+            pool.assert_called_once_with(max_workers=2)
+        # The encoder is importable and its result picklable where workers are spawned, not forked.
+        with ProcessPoolExecutor(max_workers=2, mp_context=multiprocessing.get_context('spawn')) as workers:
+            self.assertEqual(list(workers.map(build.packed_sample, *zip(*jobs))), serial)
+
     def test_sample_decode_workers_are_equivalent_under_spawn(self):
         import multiprocessing
         from concurrent.futures import ProcessPoolExecutor

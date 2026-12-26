@@ -360,6 +360,30 @@ class SpectralBuildTests(unittest.TestCase):
             self.assertTrue(unit['complete'])
 
 
+    def test_batch_reports_each_worker_ranges_and_reads_every_source_again_before_publishing(self):
+        from concurrent.futures import ThreadPoolExecutor
+        self.install_stuffing_stream()
+        part = self.root / 'build/us/mp3-spectral/parts' / (build.part_name(0) + '.bin')
+        candidate = build.reported_candidate
+        def edited_after_packing(task):
+            result = candidate(task)
+            with (self.directory / 'stream.json').open('a') as file: file.write(' ')
+            return result
+        with patch.object(build, 'reviewed_streams', return_value=(self.original, [(self.expected, self.original)])), \
+                patch.object(build.mp3_bank, 'build_bank'), \
+                patch.object(build, 'ProcessPoolExecutor', ThreadPoolExecutor):   # workers must see the patched inventory
+            proof = build.build_parts(self.root)
+            self.assertEqual(part.read_bytes(), self.original)
+            ranges = build.report_ranges(self.original, self.expected)
+            self.assertEqual(proof['streams'][0]['rom_ranges'], [[6 + a, 6 + z] for a, z in ranges])
+            self.assertEqual(proof['reconstructed_bytes'], sum(z - a for a, z in ranges))
+            part.unlink()
+            with patch.object(build, 'reported_candidate', side_effect=edited_after_packing), \
+                    self.assertRaisesRegex(ValueError, 'MPEG spectral inputs changed during batch packing'):
+                build.build_parts(self.root)
+        self.assertFalse(part.exists(), 'nothing is published from a batch whose sources changed')
+
+
 class SpectralReviewTests(unittest.TestCase):
     def test_invalid_huffman_selection_and_code_have_useful_errors(self):
         for book in (4, 14, -1, 100, True):

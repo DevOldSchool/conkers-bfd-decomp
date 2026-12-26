@@ -5,8 +5,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts import (rzip_gzip, texture_assets as t, texture_build, texture_catalog, texture_native,
+from scripts import (rzip_gzip, texture_assets as t, texture_build, texture_native,
                      texture_pinned_sources as pinned, texture_row_pitch as pitch, texture_rgba16)
+import rom_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
@@ -82,10 +83,10 @@ class HalfwordRowTests(unittest.TestCase):
 class RomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rom = ROM.read_bytes()
+        cls.rom = rom_fixtures.read_rom(ROM)
         if hashlib.sha1(cls.rom).hexdigest() != ROM_SHA1:
             raise unittest.SkipTest('unexpected ROM')
-        cls.layout, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
+        cls.layout, cls.entries, _ = rom_fixtures.runtime_context(ROM, cls.rom)
         cls.by_id = {entry.index: (ordinal, entry) for ordinal, entry in enumerate(cls.entries)}
         cls.game = pinned.h.parse_game_archive(cls.rom[cls.layout['game_start']:cls.layout['game_end']])
         cls.contracts = pinned.load(ROOT, cls.rom, cls.entries, KNOWN)

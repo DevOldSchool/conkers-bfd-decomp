@@ -16,6 +16,7 @@ from scripts import texture_row_pitch
 from scripts import (texture_ci8_sources as ci8, texture_indexed_sources as indexed,
                      texture_mip_chain as chain, texture_structured_sources as structured,
                      texture_tmem_structure as tmem)
+import rom_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
@@ -95,9 +96,7 @@ class TableTests(unittest.TestCase):
 class RomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from scripts import texture_catalog
-        rom = ROM.read_bytes()
-        _, entries, _ = texture_catalog.runtime_context(ROM, rom)
+        _, entries, _ = rom_fixtures.runtime_context(ROM, rom_fixtures.read_rom(ROM))
         cls.payloads = {entry.index: entry.data for entry in entries}
 
     def test_new_mip_rows_regenerate_under_exactly_their_layout(self):

@@ -6,8 +6,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts import (rzip_gzip, rzip_pack, texture_assets as t, texture_build, texture_catalog,
+from scripts import (model_assets, rzip_gzip, rzip_pack, texture_assets as t, texture_build,
                      texture_mip_chain as chain, texture_authored_chains as chains)
+import rom_fixtures
 
 ROM = Path(__file__).resolve().parents[1] / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
@@ -60,11 +61,13 @@ class SyntheticTests(unittest.TestCase):
 class RomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rom = ROM.read_bytes()
+        cls.rom = rom_fixtures.read_rom(ROM)
         if hashlib.sha1(cls.rom).hexdigest() != ROM_SHA1:
             raise unittest.SkipTest('unexpected ROM')
         cls.root = ROM.parents[1]
-        cls.layout, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
+        cls.layout, cls.entries, _ = rom_fixtures.runtime_context(ROM, cls.rom)
+        # Each forged row reloads the family, and every load parses the same model bank.
+        rom_fixtures.share(cls, model_assets, 'load_model_bundles', 'parse_character_model_geometry')
         cls.contracts = chains.load(cls.root, cls.rom, cls.entries, {1707: TWIN_1707})
 
     def test_every_row_is_admitted_and_rebuilds_with_zlib(self):

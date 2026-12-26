@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from scripts import texture_assets as t
 from scripts import texture_unreferenced as unreferenced
+import rom_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
@@ -158,9 +159,12 @@ class UnreferencedTextureTests(unittest.TestCase):
     def test_original_rom_records_equal_their_classified_twins(self):
         from scripts import texture_catalog
         from scripts import texture_unreferenced_inputs as inputs
-        rom = ROM.read_bytes()
-        _, entries, _ = texture_catalog.runtime_context(ROM, rom)
-        classified = inputs.classified_contracts(ROOT, rom, entries)
+        rom = rom_fixtures.read_rom(ROM)
+        _, entries, _ = rom_fixtures.runtime_context(ROM, rom)
+        # classified_contracts builds the whole extended catalog; here it takes the shared one.
+        with patch.object(texture_catalog, 'load_extended', rom_fixtures.load_extended), \
+                patch.object(t, 'load_profile_textures', rom_fixtures.load_profile_textures):
+            classified = inputs.classified_contracts(ROOT, rom, entries)
         payloads = {entry.index: entry.data for entry in entries}
         contracts = unreferenced.load(ROOT, rom, entries, classified)
         self.assertEqual(tuple(contracts), unreferenced.RESOURCE_IDS)
