@@ -232,8 +232,50 @@ them from elsewhere. Splat had printed `func_15008BE0` as an interior label
 because of the call. Both are declared as `type:func size:0x8` in
 `config/symbols/game-us.txt`. No instruction word or source changed.
 
-The function inventory was not changed: `split-game-function` and
+The function inventory was not changed then: `split-game-function` and
 `correct-game-span` refuse a unit that is already integrated as C.
 `func_15008BB0` therefore stays registered with 64 bytes (the empty function
-and eight bytes of padding included), and `func_15178750` with 92 bytes, which
-overlap the separately registered `func_151787A4`.
+and eight bytes of padding included). `func_15178750` stayed registered with
+92 bytes, which overlapped the separately registered `func_151787A4`, until
+the correction below.
+
+### Span of `func_15178750` corrected
+
+`func_15178750` and `func_151787A4` were registered together when
+`game_1A5C00.c` was mapped: the stub with its own eight bytes, the parent with
+the 92 bytes of an index that still counted the stub as its tail. The
+registered parent therefore ended at `0x151787AC`, eight bytes past the start
+of the next member. The focused comparison cuts a span at the next registered
+function, so the parent kept scoring `CURRENT (0)` over its real 84 bytes. The
+complete-unit linked proof does not cut it: it requires the members to tile
+the unit's interval, and it answered "game comparison member spans are not
+contiguous and unambiguous" for the two functions of the unit that need it,
+`func_15178DA4` and `func_15178E14` (exit 3 from
+`scripts/diff.py us <id> --auto-overlay --require-match`).
+
+The retail code fixes the span at 84 bytes. The parent's own epilogue
+(`addiu $sp, $sp, 0x18; jr $ra; nop`) ends at `0x151787A0` and both of its
+branches stay inside it. No `j`, `jal` or branch instruction in the GAME code
+targets the `jr $ra; nop` at `0x151787A4`; the only reference to it is the
+data word at `0x8008CB6C`, the third entry of the table `D_8008CB64` whose
+entries `func_1516706C` (`src/game/game_1944C0.c`) calls in turn.
+
+`correct-game-span` refuses a completed unit, so the parent's match was
+reopened first:
+
+```sh
+./conker reopen-match func_15178750 --reason "<the overlap>"
+./conker correct-game-span func_15178750
+./conker resume func_15178750
+./conker finish func_15178750
+./conker progress integrate func_15178750
+```
+
+`reopen-match` returns the unit to mixed C/ASM and keeps the C.
+`correct-game-span` then shortens the span from 92 to 84 bytes, `finish`
+proves the 84 bytes again (`CURRENT (0)`), and `progress integrate` rebuilds
+the GAME image byte-identically and records the unit as complete C. The only
+lasting change is the parent's `size_bytes`; no source line, map entry, label
+or unit boundary changed. The nine members now tile `0x178750:0x178E50`, and
+all nine score `CURRENT (0)` through the strict focused gate, `func_15178DA4`
+and `func_15178E14` through the linked proof.
