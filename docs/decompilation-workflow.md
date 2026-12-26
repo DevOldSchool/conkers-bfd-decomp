@@ -124,7 +124,7 @@ ownership test rejects duplicate local prototypes and missing includes for
 active C references; compiler and matching gates still establish type agreement
 and instruction preservation.
 
-The m2c starter and `prepare_starter` never redeclare a function owned by a
+The m2c starter never redeclares a function owned by a
 reviewed `*_functions.h` header. If the source does not already include that
 header in its initial include block, `next --ready` lists it under
 `required-includes`; add the include after that block. Initially included header prototypes seed

@@ -924,7 +924,7 @@ def generate_with_call_context(command: list[str], assembly: str, symbol: str,
     includes: list[str] = []
     conflicts: list[str] = []
     if result.returncode == 0 and recovery.declarations:
-        # Retain missing declarations for next/prepare_starter, while reusing
+        # Retain missing declarations for next, while reusing
         # prototypes already supplied by an initial included header.
         emitted = starter_declarations(command, recovery, context_fallback=context_fallback,
                                        source_text=source_text)
