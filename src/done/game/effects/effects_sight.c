@@ -2470,15 +2470,13 @@ typedef struct SightPanelSpawn {
 
 extern SightPanelColors D_8008FC28;
 
-/*
- * The names are the original ones. The ECTS build of func_151CCF08 (0x151B82D0) asks its tuning menu for
- * each value and gives it the text "#define WIDTH %f\n" and so on, with this file's name; the retail
- * values stand in the same places.
- */
-#define WIDTH 286.0f
-#define HEIGHT 32.0f
-#define TOP_POSITION -90.0f
-#define BOTTOM_POSITION 92.0f
+/* The two rows of panels that func_151CCF08 places, one at the top and one at the bottom of the screen. */
+#define PANELS_PER_ROW 4
+#define PANEL_WIDTH 71.5f
+#define PANEL_HEIGHT 32.0f
+#define PANEL_ROW_WIDTH (PANELS_PER_ROW * PANEL_WIDTH)
+#define TOP_PANEL_Y -90.0f
+#define BOTTOM_PANEL_Y 92.0f
 
 void func_151CCF08(struct108 *camera, u8 arg1, s8 arg2, u8 arg3) {
     SightPanelSpawn spawn;
@@ -2527,14 +2525,14 @@ void func_151CCF08(struct108 *camera, u8 arg1, s8 arg2, u8 arg3) {
     spawn.scaleT = 1.0f;
     spawn.offsetS = 0.0f;
     spawn.offsetT = 0.0f;
-    spawn.halfWidth = WIDTH * 0.25f * 0.5f;
-    spawn.halfHeight = HEIGHT * 0.5f;
+    spawn.halfWidth = PANEL_WIDTH * 0.5f;
+    spawn.halfHeight = PANEL_HEIGHT * 0.5f;
     for (side = 0; side < 2; side++) {
         colors = D_8008FC28;
         if (side) {
-            spawn.y = BOTTOM_POSITION;
+            spawn.y = BOTTOM_PANEL_Y;
         } else {
-            spawn.y = TOP_POSITION;
+            spawn.y = TOP_PANEL_Y;
         }
         spawn.flags |= side ? 4 : 0;
         if (side) {
@@ -2542,8 +2540,8 @@ void func_151CCF08(struct108 *camera, u8 arg1, s8 arg2, u8 arg3) {
         } else {
             payload.side = 4;
         }
-        for (slot = 0; slot < 4; slot++) {
-            spawn.x = slot * (WIDTH * 0.25f) + WIDTH * 0.25f * 0.5f - WIDTH * 0.5f;
+        for (slot = 0; slot < PANELS_PER_ROW; slot++) {
+            spawn.x = slot * PANEL_WIDTH + PANEL_WIDTH * 0.5f - PANEL_ROW_WIDTH * 0.5f;
             spawn.texture = colors.values[slot];
             object = func_1515548C(&spawn, 0xB, 0, 0, 0x58, arg3, 1);
             if (object != NULL) {

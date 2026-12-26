@@ -256,18 +256,10 @@ These files hold pending functions and still use plain level numbers:
 | `game_981E0.c` | 3 |
 | `game_BC510.c` | 4 |
 
-## Tuning constants
+## Tuning values
 
-The ECTS ROM passes the source text of each constant, with its value, to a
-tuning function. The retail code uses the same values in the same places.
-
-| File | Constants | ECTS function |
-| --- | --- | --- |
-| `effects_sfx_w1_bee_cavern.c` | `MINIMUM_FRAMES_TIL_SCREENSPLAT`, `FRAMES_TIL_SCREENSPLAT_RANGE`, `POSITION_S_RANGE`, `POSITION_T`, `MINIMUM_WIDTH`, `WIDTH_RANGE`, `MINIMUM_HEIGHT`, `HEIGHT_RANGE`, `MINIMUM_ALPHA`, `ALPHA_RANGE`, `MINIMUM_SPEED`, `SPEED_RANGE`, `BOTTOM_OF_SCREEN` | `0x150B6C1C`, `0x150B7250` |
-| `effects_sight.c` | `WIDTH`, `HEIGHT`, `TOP_POSITION`, `BOTTOM_POSITION` | `0x151B82D0` |
-
-`func_150B3188` in `effects/pipeexplode.c` passes a label for each value to the
-tuning function, and its locals follow the labels: `gravityBase` (`min grav`),
+`func_150B3188` in `effects/pipeexplode.c` passes a label for each value to
+`func_151422DC`, and its locals follow the labels: `gravityBase` (`min grav`),
 `scaleBase` (`min scale`), `angleXZ` (`xz angle`) and `angleYZ` (`yz angle`).
 
 ## Names from what the code does
@@ -353,8 +345,6 @@ few constructors. One shared type per constructor would replace them.
 
 ## Not decided
 
-- `effects_sfx_<level>.c` as the name of the units that hold the functions of one
-  level: [Level functions](level_functions.md#lead-names-of-the-source-units).
 - `lib/libultrare` names for the audio functions (`sndp_*`, `mp3_*`, `osc_*`,
   `alSurround_*`, `n_al*`, `n_eqpower`) stay out of the game code.
 

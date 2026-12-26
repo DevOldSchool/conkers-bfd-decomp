@@ -10,23 +10,23 @@
  */
 
 /*
- * The names are the original ones. The ECTS build of func_150BDF0C and func_150BE1C4 (0x150B6C1C and
- * 0x150B7250) asks its tuning menu for each value and gives it the text "#define  POSITION_T %f \n" and so
- * on, with this file's name; the retail values stand in the same places.
+ * The drops of func_150BDF0C: each starts above the screen at a random place, falls at its own speed and ends when
+ * func_150BE1C4 finds it below the screen. A _BASE and a _RANGE give a random value, a _COUNT the number of whole ones.
  */
-#define MINIMUM_FRAMES_TIL_SCREENSPLAT 25
-#define FRAMES_TIL_SCREENSPLAT_RANGE 150
-#define POSITION_S_RANGE 135.0f
-#define POSITION_T -120.0f
-#define MINIMUM_WIDTH 3.0f
-#define WIDTH_RANGE 10.0f
-#define MINIMUM_HEIGHT 9.0f
-#define HEIGHT_RANGE 17.0f
-#define MINIMUM_ALPHA 100
-#define ALPHA_RANGE 155
-#define MINIMUM_SPEED 2.513f
-#define SPEED_RANGE 4.064f
-#define BOTTOM_OF_SCREEN 120.0f
+#define DROP_X_BASE -135.0f
+#define DROP_X_RANGE 270.0f
+#define DROP_START_Y -120.0f
+#define DROP_END_Y 120.0f
+#define DROP_HALF_WIDTH_BASE 3.0f
+#define DROP_HALF_WIDTH_RANGE 10.0f
+#define DROP_HALF_HEIGHT_BASE 9.0f
+#define DROP_HALF_HEIGHT_RANGE 17.0f
+#define DROP_ALPHA_BASE 100
+#define DROP_ALPHA_COUNT 156U
+#define DROP_SPEED_BASE 2.513f
+#define DROP_SPEED_RANGE 4.064f
+#define DROP_DELAY_BASE 25
+#define DROP_DELAY_COUNT 151U
 
 typedef struct {
     s32 owner;
@@ -76,10 +76,10 @@ void func_150BDF0C(TimedEffect *arg0) {
 
     ((BeeCavernEffectPacket *)(arg0 + 1))->field4 -= D_800BE9E4;
     if (((BeeCavernEffectPacket *)(arg0 + 1))->field4 < 0) {
-        spawn.field0 = func_150ADA68() * (POSITION_S_RANGE + POSITION_S_RANGE) + -POSITION_S_RANGE;
-        spawn.field4 = POSITION_T;
-        spawn.field8 = func_150ADA68() * WIDTH_RANGE + MINIMUM_WIDTH;
-        spawn.fieldC = func_150ADA68() * HEIGHT_RANGE + MINIMUM_HEIGHT;
+        spawn.field0 = func_150ADA68() * DROP_X_RANGE + DROP_X_BASE;
+        spawn.field4 = DROP_START_Y;
+        spawn.field8 = func_150ADA68() * DROP_HALF_WIDTH_RANGE + DROP_HALF_WIDTH_BASE;
+        spawn.fieldC = func_150ADA68() * DROP_HALF_HEIGHT_RANGE + DROP_HALF_HEIGHT_BASE;
         spawn.field10 = 0xAB;
         spawn.field12 = 1000;
         spawn.field14 = 0x31;
@@ -89,7 +89,7 @@ void func_150BDF0C(TimedEffect *arg0) {
         spawn.field1B = 0xFF;
         spawn.field1C = 0xFF;
         spawn.field1D = 0xFF;
-        spawn.field1E = (u32)func_150ADA20() % (ALPHA_RANGE + 1) + MINIMUM_ALPHA;
+        spawn.field1E = (u32)func_150ADA20() % DROP_ALPHA_COUNT + DROP_ALPHA_BASE;
         spawn.field1F = 0xFF;
         spawn.field20 = 0xFF;
         spawn.field21 = 0xFF;
@@ -112,12 +112,12 @@ void func_150BDF0C(TimedEffect *arg0) {
         payload.owner = (void *)state->owner;
         payload.fieldD = 0;
         payload.fieldC = 0;
-        payload.field10 = func_150ADA68() * SPEED_RANGE + MINIMUM_SPEED;
+        payload.field10 = func_150ADA68() * DROP_SPEED_RANGE + DROP_SPEED_BASE;
         effect = func_1515548C(&spawn, 10, 0, 0, 0x58, arg0->unk_0C, 0);
         if (effect != 0) {
             func_10022EC0(effect + 1, &payload, 0x58);
         }
-        state->field4 = (u32)func_150ADA20() % (FRAMES_TIL_SCREENSPLAT_RANGE + 1) + MINIMUM_FRAMES_TIL_SCREENSPLAT;
+        state->field4 = (u32)func_150ADA20() % DROP_DELAY_COUNT + DROP_DELAY_BASE;
     }
 }
 
@@ -151,7 +151,7 @@ void func_150BE150(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
 
 s32 func_150BE1C4(void *arg0) {
     ((ScreenEffect *)arg0)->y = (f32) (((ScreenEffect *)arg0)->y + (((BeeCavernPayload *)((ScreenEffect *)arg0 + 1))->field10 * D_800BE9A4));
-    if (((ScreenEffect *)arg0)->y > BOTTOM_OF_SCREEN) {
+    if (((ScreenEffect *)arg0)->y > DROP_END_Y) {
         return 0;
     }
     return 1;
