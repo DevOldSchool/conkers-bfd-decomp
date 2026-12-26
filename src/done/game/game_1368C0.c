@@ -82,7 +82,7 @@ typedef struct Game1368C0Spawn9410 {
     u8 pad12[2];
 } Game1368C0Spawn9410;
 
-void *func_15109410(struct127 *arg0, s16 arg1, s8 arg2, s8 arg3,
+void *func_15109410(Actor *arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *result;
     Game1368C0Spawn9410 spawn;
@@ -126,7 +126,7 @@ typedef struct Game1368C0Effect {
 
 void func_151094FC(Game1368C0Effect *arg0) {
     s32 callback;
-    struct127 *source;
+    Actor *source;
     Vec3f position;
     Vec3f first;
     Vec3f second;
@@ -553,7 +553,7 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
 }
 
 typedef struct Game1368C0Locals {
-    struct127 *source;
+    Actor *source;
     u8 type;
     u8 pad5[3];
     f32 zero;
@@ -562,7 +562,7 @@ typedef struct Game1368C0Locals {
     s32 saved;
 } Game1368C0Locals;
 
-void *func_1510A344(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void *func_1510A344(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *value;
     struct {
         void *source;
@@ -590,7 +590,7 @@ void *func_1510A344(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
 
 void func_1510A40C(TimedEffect *arg0) {
     Game1368C0Locals *state;
-    struct127 *source;
+    Actor *source;
     Vec3f origins[2];
     Vec3f directions[2];
     s32 transform;

@@ -9,9 +9,9 @@
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 
-void func_1512E4B0(struct108 *state) {
+void func_1512E4B0(Camera *state) {
     s16 angle;
-    struct127 *temp_v0;
+    Actor *temp_v0;
     s32 var_a1;
 
     var_a1 = 0;

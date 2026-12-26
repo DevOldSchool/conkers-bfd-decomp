@@ -58,11 +58,11 @@ f32 func_15086BD0(s32 arg0, s32 arg1) {
 void func_15086C68(void) {
 
 }
-struct178 *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+Zone *func_150A3194(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 // Returns func_150A3194's result: v0 stays live after the jal at 0x15086CA4 and
 // func_15086098 tests it at 0x1508611C and passes it on at 0x15086120.
-struct178 *func_15086C70(s32 arg0) {
+Zone *func_15086C70(s32 arg0) {
     s32 z;
 
     z = D_800D2350[arg0].pos[2];
@@ -262,7 +262,7 @@ s32 func_15088A08(RaceEntry *, f32);
 void func_15088F30(RaceEntry *, f32 *, f32 *, f32 *);
 f32 func_150497E0(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
-s32 func_1508802C(RaceEntry *, struct127 *, s32);
+s32 func_1508802C(RaceEntry *, Actor *, s32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 sqrtf(f32);
@@ -286,7 +286,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
     f32 ys[4];
     f32 zs[4];
     RaceEntry *entry;
-    struct127 *actor;
+    Actor *actor;
     s8 iterations;
     s8 moved;
     RaceEntry copy;
@@ -480,7 +480,7 @@ void func_150896EC(RaceEntry *, void *, s32);
 void func_15087CC0(void) {
     s32 var_s0;
     RaceEntry *temp_a0;
-    struct127 *temp_a1;
+    Actor *temp_a1;
 
     D_800D23A9 = 0;
     if (D_800872A0 != NULL) {
@@ -521,7 +521,7 @@ void func_15087DCC(s32 arg0, s32 group) {
 /* Call context: func_1505A630: unique active project prototype */
 u16 func_1505A630(f32, f32, s32);
 
-void func_15087E54(s32 arg0, struct127 *arg1) {
+void func_15087E54(s32 arg0, Actor *arg1) {
     s32 angle;
     u16 temp_t7;
     u16 temp_t9;
@@ -543,7 +543,7 @@ void func_15087E54(s32 arg0, struct127 *arg1) {
 }
 /* Call context: func_1505A630: unique active declaration in the allowed source */
 
-void func_15087EF0(s32 arg0, struct127 *arg1) {
+void func_15087EF0(s32 arg0, Actor *arg1) {
     union { RaceEntry *entry; s32 angle; } value;
     s32 temp_v0;
 
@@ -586,8 +586,8 @@ void func_15087FEC(s32 arg0, s32 arg1) {
 }
 s32 func_1507BB28(s32, s32);
 
-s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 scriptKey) {
-    struct126 *object;
+s32 func_1508802C(RaceEntry *arg0, Actor *arg1, s32 scriptKey) {
+    ActorExtension *object;
 
     object = arg1->extension;
     if (object->deathStage != 0) {
@@ -610,7 +610,7 @@ s32 func_1508802C(RaceEntry *arg0, struct127 *arg1, s32 scriptKey) {
 
 s32 func_150880F8(s32 arg0, s32 scriptKey) {
     RaceEntry *entry;
-    struct127 *actor;
+    Actor *actor;
     s32 result;
     s8 state;
 
@@ -708,7 +708,7 @@ s32 func_150882E4(s32 arg0, s32 arg1) {
 
 void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     RaceEntry *entry;
-    struct127 *winner;
+    Actor *winner;
     f32 best;
     f32 baseline;
     f32 dz;
@@ -733,10 +733,10 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
     // RULE-EXCEPTION: reuse, arg0 holds the own actor's address after the entry index is consumed (0x1508844C addu $a0,$t4,$t8 builds it in arg0's register); a separate actor pointer scores 20, reusing arg1 190, i 145
     arg0 = (s32)((u8 *)gActors + entry->actor * 0x32C);
     group = entry->group;
-    self = ((struct127 *)arg0)->owner - 1;
+    self = ((Actor *)arg0)->owner - 1;
     // RULE-EXCEPTION: reuse, x and z hold the own actor's position here and each candidate's in the loop (0x15088450/0x150884C8 lwc1 $fv1 and 0x15088454/0x150884CC lwc1 $fa0 share registers); separate candidate locals change the frame to 0x28 and score 2373
-    x = ((struct127 *)arg0)->x_position;
-    z = ((struct127 *)arg0)->z_position;
+    x = ((Actor *)arg0)->x_position;
+    z = ((Actor *)arg0)->z_position;
     dx = entry->directionX * sign;
     dz = entry->directionZ * sign;
     baseline = -(dx * x + dz * z);
@@ -746,14 +746,14 @@ void *func_150883B0(s32 arg0, s32 arg1, f32 *arg2, s32 *arg3) {
         // RULE-EXCEPTION: reuse, entry moves from the caller's entry to each candidate (0x15088498 addu $v1,$t2,$t7 rebuilds it in the prologue entry's register); a separate candidate pointer scores 200
         entry = &D_800872A0[i];
         if (self != entry->actor && (group == 0 || group == entry->group)) {
-            x = ((struct127 *)((u8 *)gActors + entry->actor * 0x32C))->x_position;
-            z = ((struct127 *)((u8 *)gActors + entry->actor * 0x32C))->z_position;
+            x = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->x_position;
+            z = ((Actor *)((u8 *)gActors + entry->actor * 0x32C))->z_position;
             distance = dx * x + dz * z + baseline;
             if (distance > 0.0f && distance < best) {
                 best = distance;
                 *arg2 = entry->trackSide;
                 *arg3 = entry->group;
-                winner = (struct127 *)((u8 *)gActors + entry->actor * 0x32C);
+                winner = (Actor *)((u8 *)gActors + entry->actor * 0x32C);
             }
         }
     }
@@ -1008,7 +1008,7 @@ f32 func_150497E0(f32 *, s32, f32);
 f32 func_150498A4(f32 *, s32, f32, f32 *);
 f32 func_15144BC8(f32);
 
-void func_15088D58(struct127 *arg0) {
+void func_15088D58(Actor *arg0) {
     RaceEntry *entry;
     f32 angle;
     f32 x_derivative;
@@ -1427,8 +1427,8 @@ s32 func_15089F9C(s32 arg0) {
     f32 best;
     f32 distance;
     f32 value;
-    struct127 *other;
-    struct127 *actor;
+    Actor *other;
+    Actor *actor;
     f32 dx;
     f32 dz;
 
@@ -1495,8 +1495,8 @@ s32 func_1508A1BC(void) {
     s32 *links;
     s32 *costs;
     f32 dx;
-    struct127 *other;
-    struct127 *me;
+    Actor *other;
+    Actor *me;
 
     cursor = D_800D23B0->unk_E64;
     mask = D_800D23B0->unk_14;
@@ -1603,7 +1603,7 @@ f32 func_150ADA68(void);
 s32 func_1508A6FC(void) {
     s32 i;
     s32 bit;
-    struct127 *actor;
+    Actor *actor;
     s32 team;
     s32 added;
     s32 node;
@@ -1747,7 +1747,7 @@ s32 func_1508A6FC(void) {
                     D_800D23B0->aimY[i] = actor->y_position + 40.0f;
                     D_800D23B0->aimZ[i] = func_150ADA68() * 50.0f + actor->z_position;
                     if (targets[i] - 2 >= 2) {
-                        struct127 *other;
+                        Actor *other;
 
                         other = &gActors[targets[i] - 2];
                         D_800D23B0->aimX[i] += (other->x_position - actor->x_position) * 0.5f;
@@ -1821,7 +1821,7 @@ s32 func_1508A6FC(void) {
         half = (s32)(D_800BE628->right - D_800BE628->left) >> 1;
         func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
         for (index = 0; index <= gViewLastIndex; index++) {
-            struct127 *entry = &gActors[index];
+            Actor *entry = &gActors[index];
 
             if (entry->team == 0) {
                 func_15042D94((s32)(D_800BE628[index].left + half), (s32)(D_800BE628[index].top + 6.0f), 1, (u8 *)"%d",
@@ -1910,7 +1910,7 @@ void func_1508B3F8(void) {
     s32 node;
     s32 *nodes;
     PathNode *point;
-    struct127 *actor;
+    Actor *actor;
     f32 best;
     f32 x;
     f32 y;
@@ -2058,8 +2058,8 @@ s32 func_1508B9BC(void) {
     if (winner != -1) {
         f32 dx;
         f32 dz;
-        struct127 *actor;
-        struct127 *other;
+        Actor *actor;
+        Actor *other;
 
         actor = &gActors[current];
         other = &gActors[winner];
@@ -2417,8 +2417,8 @@ s32 func_1508C9CC(void) {
     s8 current;
     s32 found;
     s32 scanned;
-    struct127 *actor;
-    struct126 *object;
+    Actor *actor;
+    ActorExtension *object;
 
     scanned = 0;
     found = -1;
@@ -2487,7 +2487,7 @@ typedef struct GameB4080CameraTarget {
 
 f32 func_15047D60(f32);
 void func_15048758(f32 *);
-void func_150DA5EC(struct127 *, f32);
+void func_150DA5EC(Actor *, f32);
 f32 func_15144BC8(f32);
 
 s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -2516,8 +2516,8 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     s32 kind;
     s32 hasVehicle;
     s32 turned;
-    struct108 *vehicle;
-    struct127 *actor;
+    Camera *vehicle;
+    Actor *actor;
 
     headAim = 1;
     turned = 0;
@@ -2797,13 +2797,13 @@ s32 func_1508D850(s32 arg0) {
     s32 *targets;
     s32 *timers;
     s32 index;
-    struct127 *other;
+    Actor *other;
     f32 dx;
     f32 dz;
     f32 dist;
     s32 range;
     s16 limit;
-    struct127 *self;
+    Actor *self;
 
     targets = D_800D23B0->targetActors;
     timers = D_800D23B0->fireTimers;
@@ -2861,7 +2861,7 @@ s32 func_1508DA1C(void) {
     }
 }
 s32 func_1508DAEC(s32 arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     s32 current;
     s32 value;
 
@@ -2918,15 +2918,15 @@ typedef struct GameB4080Marker {
     s32 owner;
 } GameB4080Marker;
 
-void func_1502EA0C(struct127 *, s32, s32, s32, s32, s32);
-void func_1502EA50(struct127 *);
+void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
+void func_1502EA50(Actor *);
 void func_15030158(ActorAttachment *, s32);
-s32 func_15033E28(struct127 *, ActorAttachment **);
-void func_15060F28(struct127 *, s32);
+s32 func_15033E28(Actor *, ActorAttachment **);
+void func_15060F28(Actor *, s32);
 void func_15080620(s32, s32, s32, s32);
-s32 func_15083568(struct127 *, s32, f32, s32);
+s32 func_15083568(Actor *, s32, f32, s32);
 s32 func_1508E780(s32);
-void func_151027E8(struct127 *);
+void func_151027E8(Actor *);
 
 /* Per-frame multiplayer update: refreshes each player's carried-item effects, then
  * the item markers' delay, respawn and pickup timers. */
@@ -2961,8 +2961,8 @@ s32 func_1508DC24(void) {
     s32 *posY;
     s32 *posZ;
     ActorAttachment *list[10];
-    struct127 *actor;
-    struct127 *other;
+    Actor *actor;
+    Actor *other;
     s32 k;
     s32 n;
     static s8 D_80087340 = 0;
@@ -3318,7 +3318,7 @@ s32 func_1508E780(s32 arg0) {
     }
 }
 void func_15085710(s16, s16, s32);
-void func_15062800(struct127 *, struct127 *);
+void func_15062800(Actor *, Actor *);
 
 /* Resource returned by func_1509B570 for the current scene: per-slot actor links. */
 typedef struct GameB4080SlotLinks {
@@ -3328,11 +3328,11 @@ typedef struct GameB4080SlotLinks {
 } GameB4080SlotLinks;
 
 s32 func_1508E89C(s32 arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     s32 saved;
     GameB4080SlotLinks *links;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x40 that no instruction touches; without this local the frame is 0x48 not 0x50 (score 138)
-    struct127 *otherActor;
+    Actor *otherActor;
     u8 other;
 
     if (D_800D18A4[arg0] >= 0x33) {

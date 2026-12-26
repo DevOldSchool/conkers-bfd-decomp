@@ -34,7 +34,7 @@ void func_151163C0(PlacedObject *object) {
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_15116888(s32, s32, s32, struct127 *);
+s32 func_15116888(s32, s32, s32, Actor *);
 void sound_stop(u16);
 void func_1511515C(void *);
 f32 fabsf(f32);
@@ -162,7 +162,7 @@ void func_1511650C(Game143870Spinner *arg0, s32 arg1, s32 arg2, f32 arg3) {
     }
 }
 
-s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, struct127 *arg3) {
+s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, Actor *arg3) {
     s32 x;
     s32 z;
     s32 bearing;

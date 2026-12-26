@@ -147,8 +147,8 @@ typedef struct Game14D110Camera {
      (kind) == 0x15 || (kind) == 0x26 || (kind) == 0x3A)
 
 void func_15048758(f32 *);
-void func_151216F8(struct108 *);
-void func_151C9BA0(struct108 *, s32);
+void func_151216F8(Camera *);
+void func_151C9BA0(Camera *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -185,7 +185,7 @@ void func_1511FC60(Game14D110Camera *camera) {
     if (CAMERA_KIND_IS_SPECIAL(kind)) {
         turn->unk_38 = 0.0f;
         turn->unk_3C = 0.0f;
-        func_151C9BA0((struct108 *)camera, kind);
+        func_151C9BA0((Camera *)camera, kind);
         camera->unk_84C = 1;
     } else if (kind == 2 || kind == 0x13) {
         turn->unk_38 = 0.0f;
@@ -203,7 +203,7 @@ void func_1511FC60(Game14D110Camera *camera) {
             turn->unk_3C = 0.0f;
         }
     }
-    func_151216F8((struct108 *)camera);
+    func_151216F8((Camera *)camera);
     func_15048758(&turn->angle);
     if (turn->field4C != 0) {
         turn->unk_38 = turn->unk_50;
@@ -260,9 +260,9 @@ f32 math_angle_difference(f32, f32);
 void func_150491EC(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_151218C4(struct108 *);
+void func_151218C4(Camera *);
 void func_15123A54(void *);
 void func_15125594(void *);
 void func_1512E140(void *);
@@ -312,11 +312,11 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             arg0->targetVerticalOffset = 20.0f;
             arg0->targetSideOffset = 0.0f;
-            func_151216F8((struct108 *)arg0);
+            func_151216F8((Camera *)arg0);
         }
     }
     arg0->unk_35C = arg0->baseY = arg0->lookAt.y;
-    func_1506160C((struct127 *)arg0->actor, 2, 0xFF, 0x20, arg0->viewIndex);
+    func_1506160C((Actor *)arg0->actor, 2, 0xFF, 0x20, arg0->viewIndex);
     distance = turn->unk_44;
     if (arg0->unk_73C == 1) {
         s32 inside;
@@ -403,7 +403,7 @@ void func_15120158(Game14D110Camera *arg0) {
         }
         if (CAMERA_KIND_IS_SPECIAL(kind)) {
             if (arg0->unk_84C == 0) {
-                func_151C9BA0((struct108 *)arg0, kind);
+                func_151C9BA0((Camera *)arg0, kind);
                 arg0->unk_84C = 1;
             }
         } else if (arg0->unk_84C != 0) {
@@ -507,7 +507,7 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             turn->unk_40 = turn->unk_3C;
         }
-        func_151218C4((struct108 *)arg0);
+        func_151218C4((Camera *)arg0);
     } else if (arg0->unk_73C == 3) {
         f32 difference;
 
@@ -644,7 +644,7 @@ void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
     }
 }
 
-void func_151216F8(struct108 *arg0) {
+void func_151216F8(Camera *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->actorContext;
@@ -700,10 +700,10 @@ void func_151216F8(struct108 *arg0) {
     arg0->targetVerticalOffset = 25.0f;
     arg0->targetFocusSideOffset = 0.0f;
 }
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 void func_151C9ED4(void *);
 
-void func_151218C4(struct108 *arg0) {
+void func_151218C4(Camera *arg0) {
     Game14D110State *turn = &((Game14D110Camera *)arg0)->turn;
 
     if (arg0->controller->button & 0x10) {

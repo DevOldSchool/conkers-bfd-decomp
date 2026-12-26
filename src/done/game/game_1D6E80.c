@@ -18,7 +18,7 @@ s32 func_15045800(Vec3f *, u16, f32, void *);
 void func_151ABE40(Vec3f *, void *, s32, s32, s32);
 
 void func_151A99D0(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -42,7 +42,7 @@ void func_10010FFC(s32, s32, s32, s32, s32, void *);
 void func_151ABE00(void *);
 
 void func_151A9AA4(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -68,7 +68,7 @@ void func_151A9AA4(ActorStateEffect *arg0) {
 }
 
 void func_151A9BA0(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -99,10 +99,10 @@ typedef struct Game1D6E80Slot {
     u8 *effectB;
 } Game1D6E80Slot;
 
-void func_151AA264(struct127 *, Game71820Hit *);
+void func_151AA264(Actor *, Game71820Hit *);
 
 void func_151A9CA0(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
     Vec3f position;
 
     object = arg0->actor;
@@ -127,7 +127,7 @@ void func_151A9CA0(ActorStateEffect *arg0) {
 }
 
 void func_151A9DC0(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -150,10 +150,10 @@ void func_151A9DC0(ActorStateEffect *arg0) {
         }
     }
 }
-void func_151AA264(struct127 *, Game71820Hit *);
+void func_151AA264(Actor *, Game71820Hit *);
 
 void func_151A9EC0(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -180,7 +180,7 @@ void func_151A9EC0(ActorStateEffect *arg0) {
 }
 
 void func_151A9FC8(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -202,7 +202,7 @@ void func_151A9FC8(ActorStateEffect *arg0) {
 }
 
 void func_151AA09C(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -229,8 +229,8 @@ void func_15147D64(void *, u8);
 void func_1519F3B8(void *);
 
 void func_151AA17C(ActorStateEffect *effect) {
-    struct127 *actor;
-    struct { struct127 *actor; u8 key; } message;
+    Actor *actor;
+    struct { Actor *actor; u8 key; } message;
 
     actor = effect->actor;
     message.actor = actor;
@@ -246,8 +246,8 @@ void func_151AA1F0(void) {
     func_1519F400();
 }
 void func_151AA210(ActorStateEffect *effect) {
-    struct127 *actor;
-    struct { struct127 *actor; u8 key; } message;
+    Actor *actor;
+    struct { Actor *actor; u8 key; } message;
 
     actor = effect->actor;
     message.actor = actor;
@@ -257,7 +257,7 @@ void func_151AA210(ActorStateEffect *effect) {
     func_1519F3B8(effect);
 }
 
-void func_151AA264(struct127 *arg0, Game71820Hit *arg1) {
+void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
     struct {
         s32 field00;
         s32 field04;
@@ -300,7 +300,7 @@ void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    f32 arg4, s32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
-    struct127 *object;
+    Actor *object;
     s32 reference;
 
     object = arg6->actor;
@@ -363,7 +363,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
-void *func_151AA48C(struct127 *arg0, ActorStateEffect *effect) {
+void *func_151AA48C(Actor *arg0, ActorStateEffect *effect) {
     Game1D6E80SpawnDesc desc;
     BloodSprayEffect *result;
     Game1D6E80SpawnLocals link;
@@ -525,7 +525,7 @@ f32 func_151AAA4C(u8 *arg0) {
     state->angle += state->angleSpeed * (u32)gFrameTicks;
     return result;
 }
-void *func_151AA48C(struct127 *, struct ActorStateEffect *);
+void *func_151AA48C(Actor *, struct ActorStateEffect *);
 s32 func_151AB2C4(s32, struct ActorStateEffect *);
 
 void func_151AAABC(ActorStateEffect *arg0) {
@@ -539,7 +539,7 @@ void func_151AAABC(ActorStateEffect *arg0) {
 
         spawn->active = 1;
     } else {
-        slot->effectA = func_151AA48C((struct127 *)id, arg0);
+        slot->effectA = func_151AA48C((Actor *)id, arg0);
     }
     if (slot->effectB != NULL) {
         Game1D6E80SpawnLocals *effect = (Game1D6E80SpawnLocals *)(slot->effectB + 0x58);
@@ -614,7 +614,7 @@ s32 func_1504697C(void *, u16, f32, void *);
 void func_1504715C(void *, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 
-void func_151AABC4(struct127 *arg0, s32 arg1) {
+void func_151AABC4(Actor *arg0, s32 arg1) {
     Vec3f joint;
     Game1D6E80ImpactHit hit;
     f32 height;
@@ -720,7 +720,7 @@ void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 void func_151AADF8(ActorStateEffect *effect) {
-    struct127 *object;
+    Actor *object;
     Game1D6E80Slot *sub;
 
     object = effect->actor;
@@ -833,7 +833,7 @@ s32 func_151AB180(QuadEffect *arg0) {
 }
 
 void func_151AB1C4(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
 
     object = arg0->actor;
     {
@@ -1079,7 +1079,7 @@ typedef struct Game1D6E80Event {
 } Game1D6E80Event;
 
 void func_151AB854(ActorStateEffect *arg0) {
-    struct127 *object;
+    Actor *object;
     Game1D6E80Event event;
     s32 type;
 

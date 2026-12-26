@@ -55,7 +55,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150DAE70(struct127 *arg0, s32 arg1, u8 arg2, s32 group) {
+void func_150DAE70(Actor *arg0, s32 arg1, u8 arg2, s32 group) {
     s32 transform;
     Vec3f first;
     Vec3f second;

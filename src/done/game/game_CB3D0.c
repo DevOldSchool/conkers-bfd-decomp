@@ -142,7 +142,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 25:
         scale = 0.000015258789f;
         {
-            struct108 *view = gCameras;
+            Camera *view = gCameras;
 
             math_spring_to_target(&D_800D2FD8[arg2->first], arg2->second * scale,
                           &D_800D2FC0[arg2->first], arg2->third * scale,
@@ -152,7 +152,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 26:
         scale = 0.000015258789f;
         {
-            struct108 *view = gCameras;
+            Camera *view = gCameras;
 
             func_15049688(&D_800D2FD8[arg2->first], arg2->second * scale,
                           &D_800D2FC0[arg2->first], arg2->third * scale,

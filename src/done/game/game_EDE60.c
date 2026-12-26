@@ -67,7 +67,7 @@ typedef struct GameEDE60Emitter {
     s32 unk_14;
     Vec3f *source;
     u8 pad1C[4];
-    struct127 *target;
+    Actor *target;
     u8 field24;
     u8 pad25[3];
     f32 rate;

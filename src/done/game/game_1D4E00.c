@@ -462,7 +462,7 @@ s32 func_15146078(void *, void *, void *);
 
 s32 func_151A87F8(Game1D4E00Beam *arg0) {
     Game1D4E00OwnerData *data;
-    struct127 *owner;
+    Actor *owner;
 
     data = arg0->owner_data;
     owner = data->owner;

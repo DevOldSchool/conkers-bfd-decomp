@@ -28,7 +28,7 @@ void func_151D5514(f32 *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(f32 *, f32, f32, f32, u8, u8, s32);
 
-void func_151A6C90(struct127 *arg0, u8 arg1, s32 group) {
+void func_151A6C90(Actor *arg0, u8 arg1, s32 group) {
     Vec3f position;
     Game1D4140Smoke smoke;
 

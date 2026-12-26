@@ -147,7 +147,7 @@ typedef struct Game1199D0SpawnParams {
     u8 padA[2];
 } Game1199D0SpawnParams;
 
-void func_150ECA68(struct127 *actor, u8 arg1, u8 arg2, u8 arg3,
+void func_150ECA68(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
                    u8 arg4, u8 arg5, s16 arg6, u8 arg7, s32 group) {
     Game1199D0SpawnParams params;
     TimedEffect *result;
@@ -170,7 +170,7 @@ void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {
 }
 
 typedef struct Game1199D0Params {
-    struct127 *actor;
+    Actor *actor;
     u8 field_4;
     u8 field_5;
     u8 field_6;
@@ -188,7 +188,7 @@ typedef struct Game1199D0State {
 
 void func_150ECB8C(Game1199D0State *arg0) {
     Game1199D0Params *params = &arg0->params;
-    struct127 *actor = arg0->params.actor;
+    Actor *actor = arg0->params.actor;
 
     if ((actor->interaction_state == 0) || (actor->unique_id != params->field_4)) {
         arg0->field_E = -1;
@@ -197,7 +197,7 @@ void func_150ECB8C(Game1199D0State *arg0) {
     func_1502EA98(actor, params->field_5, params->field_6, params->field_7,
                   params->field_8, 0, params->field_9);
 }
-void func_150ECA68(struct127 *, u8, u8, u8, u8, u8, s16, u8, s32);
+void func_150ECA68(Actor *, u8, u8, u8, u8, u8, s16, u8, s32);
 
 void func_150ECC00(void *actor, u8 arg1, s32 group) {
     func_151C9AC0(actor, arg1, group);

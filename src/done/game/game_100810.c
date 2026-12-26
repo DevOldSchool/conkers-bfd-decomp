@@ -16,11 +16,11 @@
 void func_150D4C2C(TrailEffect *arg0);
 
 void *actor_find_attachment(void *, s32, s32);
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3);
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3);
 s32 func_150D5124(SoundSource *, s32, u32 *, s32, s32 *, s32, u16 *);
 
 typedef struct Game100810Link {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the unique_id of the actor
     u8 active;
     u8 pad6[2];
@@ -88,7 +88,7 @@ void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
-void func_150D3360(struct127 *actor, u8 arg1, s32 group) {
+void func_150D3360(Actor *actor, u8 arg1, s32 group) {
     Game100810Spawn spawn;
     Game100810Link owner;
     TrailEffect *object;
@@ -306,7 +306,7 @@ void func_150D4D58(Vec3f *arg0, Vec3f *arg1, f32 arg2, u8 arg3, s32 arg4);
 s32 func_150D3A68(Game100810Trail *arg0) {
     Game100810Link *link;
     Game100810TrailPoint *points;
-    struct127 *actor;
+    Actor *actor;
     s32 key;
     Vec3f prev;
     Vec3f delta;
@@ -570,7 +570,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
     u8 flag;
     f32 nextWidth;
     f32 curWidth;
-    struct127 *owner;
+    Actor *owner;
     Game100810TrailVertex *vtx;
     u8 created;
     s32 x, y, z;
@@ -727,7 +727,7 @@ Gfx *func_150D4300(Game100810Trail *arg0, Gfx *gdl, s16 arg2) {
 
 void func_150D49C0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game100810Link *link;
-    struct127 *other;
+    Actor *other;
 
     link = arg0->data;
     if ((arg2 == 0) || (arg2 == 0x2E) || (arg2 == 3)) {
@@ -758,7 +758,7 @@ const Vec3f D_800A09DC = { -283.44f, -23.267801f, -20.8778f };
 
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
-s32 func_150D4AE0(f32 *arg0, f32 *arg1, struct127 *arg2, s32 arg3) {
+s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3) {
     void *sp30[2];
     void *sp28[2];
 
@@ -916,7 +916,7 @@ s32 func_150D5124(SoundSource *arg0, s32 arg1, u32 *arg2, s32 arg3, s32 *arg4, s
     Game100810Link *state;
     s32 level;
     s32 currentPitch;
-    struct127 *owner;
+    Actor *owner;
 
     state = arg0->owner;
     level = arg0->value;

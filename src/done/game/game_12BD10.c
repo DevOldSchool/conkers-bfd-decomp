@@ -29,7 +29,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(fabsf)
 #pragma intrinsic(sqrtf)
 
-void func_150FE860(struct127 *owner, s32 arg1, s32 group) {
+void func_150FE860(Actor *owner, s32 arg1, s32 group) {
     Vec3f position;
     Vec3f direction;
     Vec3f right;
@@ -89,7 +89,7 @@ void func_150FE860(struct127 *owner, s32 arg1, s32 group) {
         }
     }
 }
-void func_150FEBC8(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150FEBC8(Actor *arg0, s32 arg1, s32 arg2) {
     s32 matrix;
     s32 source;
     s32 destination;

@@ -43,7 +43,7 @@ s32 func_15096A68(s32 arg0) {
     switch (((GameC3E20Command *)&D_800D2DC0)[arg0].state) {
     case 1: {
         CameraPacket *packet = &D_800C3600;
-        struct108 *actor;
+        Camera *actor;
 
         actor = &gCameras[((GameC3E20Command *)&D_800D2DC0)[arg0].actor];
         pose = D_800DC020;
@@ -71,7 +71,7 @@ s32 func_15096A68(s32 arg0) {
     }
         break;
     case 2: {
-        struct108 *actor;
+        Camera *actor;
 
         actor = &gCameras[((GameC3E20Command *)&D_800D2DC0)[arg0].actor];
         ((GameC3E20Command *)&D_800D2DC0)[arg0].timer -= D_800BE9A0;
@@ -116,10 +116,10 @@ s32 func_15084000(s32);
 void func_151254F4(void *, s32);
 void func_15124770(void *, s32);
 void func_1512A390(void *);
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 
 s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
-    struct108 *actor;
+    Camera *actor;
 
     actor = &gCameras[arg0];
     if (gViewLastIndex < arg0) {
@@ -310,7 +310,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_1509759C(s32 arg0, s32 arg1, s32 *arg2) {
-    struct108 *view;
+    Camera *view;
     s32 result;
     f32 direction[3];
     f32 offset[3];
@@ -364,7 +364,7 @@ fail:
 void func_1504917C(void *, void *);
 
 void func_15097798(s32 arg0) {
-    struct108 *view;
+    Camera *view;
     f32 direction[5];
 
     view = &gCameras[arg0];

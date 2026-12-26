@@ -54,7 +54,7 @@ void func_1500EE94(void *owner) {
 
     packet.owner = owner;
     packet.value = 0.0f;
-    packet.type = ((struct178 *)owner)->disabled;
+    packet.type = ((Zone *)owner)->disabled;
     temp_v0 = timer_callback_object_create(0x12C, -1, 0x46, -1, 0, 0x39, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &packet, 0xC);

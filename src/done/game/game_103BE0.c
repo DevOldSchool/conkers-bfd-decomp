@@ -47,7 +47,7 @@ typedef struct {
 } Game103BE0Particle;
 
 f32 func_150ADA68(void);
-void func_150D6C98(struct127 *, Vec3f *);
+void func_150D6C98(Actor *, Vec3f *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *memcpy(void *, const void *, u32);
 
@@ -79,7 +79,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     packet.colors[1] = 0x4B;
     packet.colors[2] = 0x4B;
     packet.field1C = 0xFF;
-    func_150D6C98((struct127 *)owner, &packet.position);
+    func_150D6C98((Actor *)owner, &packet.position);
     packet.field1E = 0xF;
     packet.field20 = 0x11;
     packet.flags = 0x84DE01;
@@ -139,7 +139,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
         packetB.colors[1] = 0xFF;
         packetB.colors[2] = 0xFF;
         packetB.field1C = 0xFF;
-        func_150D6C98((struct127 *)owner, &packetB.position);
+        func_150D6C98((Actor *)owner, &packetB.position);
         packetB.base = gVectorZero;
         packetB.field1E = 1;
         packetB.field20 = 0xFF;
@@ -168,7 +168,7 @@ void func_150D6730(Game103BE0Owner *owner, u8 arg1, s32 group) {
     }
 }
 
-void func_150D6C98(struct127 *arg0, Vec3f *arg1) {
+void func_150D6C98(Actor *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
     arg1->y = (arg0->y_position + 60.0f);
     arg1->z = arg0->z_position;
@@ -178,7 +178,7 @@ void func_15131958(void *, f32);
 
 s32 func_150D6CC4(SpriteEffect *arg0, s32 arg1) {
     Game103BE0LinkA *state;
-    struct127 *object;
+    Actor *object;
 
     state = (Game103BE0LinkA *)(arg0 + 1);
     object = state->owner;
@@ -215,12 +215,12 @@ void func_150D6E60(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {
@@ -237,7 +237,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_150D6F0C(SpriteEffect *arg0, s32 arg1) {
-    struct127 *owner;
+    Actor *owner;
     Game103BE0LinkB *link;
 
     owner = ((Game103BE0LinkB *)(arg0 + 1))->owner;
@@ -264,12 +264,12 @@ void func_150D7068(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {

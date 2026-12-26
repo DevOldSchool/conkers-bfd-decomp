@@ -16,9 +16,9 @@
  */
 
 /* Two actors that func_150B963C of game_E6A10 keeps up to date, and a position between them. */
-struct127 *D_80088720 = NULL;
+Actor *D_80088720 = NULL;
 Vec3f D_80088724 = { 0.0f, 0.0f, 0.0f };
-struct127 *D_80088730 = NULL;
+Actor *D_80088730 = NULL;
 /* Sounds that func_150B89E0 and func_150B8F44 of game_E5E90 play: one of two at random, then a third. */
 s32 D_80088734[2] = { 156, 157 };
 s32 D_8008873C = 161;

@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_state_lifecycle_groups.md
  */
 
-s32 func_150A1DA0(struct127 *, struct178 *, s32);
+s32 func_150A1DA0(Actor *, Zone *, s32);
 s32 func_1000E46C(s32, s32, s32, s32);
 void func_1000FC18(s32, s16, s16, s16, s32);
-void func_150A23E4(struct178 *);
+void func_150A23E4(Zone *);
 
 void func_150A09D0(s32 arg0) {
     u32 index;
@@ -66,7 +66,7 @@ void func_150A09D0(s32 arg0) {
                 s32 actorIndex;
 
                 for (actorIndex = 0; actorIndex <= gViewLastIndex; actorIndex++) {
-                    struct108 *actor = &gCameras[actorIndex];
+                    Camera *actor = &gCameras[actorIndex];
 
                     actor->keepOutX = gZones[index].x;
                     actor->keepOutY = gZones[index].y;
@@ -84,7 +84,7 @@ void func_150A09D0(s32 arg0) {
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
-void func_150A0D14(struct178 *arg0) {
+void func_150A0D14(Zone *arg0) {
     f32 temp_fs0;
 
     temp_fs0 = arg0->pitch * 0.017453292f;
@@ -101,26 +101,26 @@ void func_150A0D8C(void) {
     u32 zoneIndex;
     s32 offset;
     s32 actorIndex;
-    struct127 *actor;
-    struct178 *zone;
+    Actor *actor;
+    Zone *zone;
     s16 vertical;
     s32 distance;
     f32 edge;
 
-    for (zoneIndex = 0, offset = 0; zoneIndex < D_800D3094; zoneIndex++, offset += sizeof(struct178)) {
-        zone = (struct178 *)((u8 *)gZones + offset);
+    for (zoneIndex = 0, offset = 0; zoneIndex < D_800D3094; zoneIndex++, offset += sizeof(Zone)) {
+        zone = (Zone *)((u8 *)gZones + offset);
         if (zone->disabled == 0 && (zone->kindAndShape >> 2) == ZONE_KIND_REFLECTION) {
             for (actorIndex = 0; actorIndex != 25; actorIndex++) {
                 actor = gActors + actorIndex;
                 if (actor->interaction_state == 0) {
                     continue;
                 }
-                if ((actor->drawType == 0 || actor->drawType == 1) && func_150A1DA0(actor, (struct178 *)(offset + (u32)gZones), 1) == 0) {
-                    zone = (struct178 *)((u8 *)gZones + offset);
+                if ((actor->drawType == 0 || actor->drawType == 1) && func_150A1DA0(actor, (Zone *)(offset + (u32)gZones), 1) == 0) {
+                    zone = (Zone *)((u8 *)gZones + offset);
                     vertical = actor->y_position - zone->y;
                     if (zone->subType == 0) {
                         distance = func_150AD9A0((s16)(actor->x_position - zone->x), vertical, (s16)(actor->z_position - zone->z));
-                        zone = (struct178 *)((u8 *)gZones + offset);
+                        zone = (Zone *)((u8 *)gZones + offset);
                         if (distance < zone->halfWidth) {
                             edge = zone->halfWidth * 0.2f;
                             if (edge > 100.0f) {
@@ -140,9 +140,9 @@ s32 func_150A1040(s32 arg0) {
     return arg0 + 0x400;
 }
 
-void func_150A104C(struct108 *arg0, struct178 **arg1, s32 arg2) {
-    struct127 actor;
-    struct178 *entry;
+void func_150A104C(Camera *arg0, Zone **arg1, s32 arg2) {
+    Actor actor;
+    Zone *entry;
 
     actor.x_position = arg0->position.x;
     actor.y_position = arg0->position.y;
@@ -202,17 +202,17 @@ void __osPiGetAccess(void);
 void __osPiRelAccess(void);
 void osPiRawReadIo(s32, s32 *);
 void func_1501D348(s32, s32, s32, s32, s32);
-void func_15055C88(struct127 *);
-void func_15080500(struct127 *, struct178 *, s32, s32, s32);
+void func_15055C88(Actor *);
+void func_15080500(Actor *, Zone *, s32, s32, s32);
 void func_150806A8(s32);
-void func_150829D8(struct127 *);
-void func_150A104C(struct108 *, struct178 **, s32);
-void func_150A24C0(struct178 *, s32);
+void func_150829D8(Actor *);
+void func_150A104C(Camera *, Zone **, s32);
+void func_150A24C0(Zone *, s32);
 void camera_push_command(void *, s32, void *);
-void func_151AE06C(struct127 *, void *);
+void func_151AE06C(Actor *, void *);
 
-void func_150A25D4(struct178 *, struct127 *, s32, s64);
-void func_150A11C4(struct127 *actor) {
+void func_150A25D4(Zone *, Actor *, s32, s64);
+void func_150A11C4(Actor *actor) {
     u32 i;
     u32 base;
     u64 *current;
@@ -242,7 +242,7 @@ void func_150A11C4(struct127 *actor) {
     if (camera == NULL) {
         slot = 0xFF;
     } else if (D_800D3274 != 0) {
-        func_150A104C((struct108 *)camera, D_800D3270, D_800D3274);
+        func_150A104C((Camera *)camera, D_800D3270, D_800D3274);
     }
     x = actor->x_position;
     y = actor->y_position;
@@ -440,7 +440,7 @@ void func_150A11C4(struct127 *actor) {
                         // branch at 0x150A1BDC, but the ROM loads it below (0x150A1BE8) and leaves the delay slot at
                         // 0x150A1BF8 empty. The compare below reloads the zone table (0x150A1BC8). The table comes first in the
                         // address sum at 0x150A1BB8 (addu $v0,$t5,$s0); (&gZones[i]) here puts the index first and swaps the operands
-                        struct178 *zone = &gZones[0] + i;
+                        Zone *zone = &gZones[0] + i;
 
                         func_15172E7C(actor, zone->subType, zone->unk_18.w);
                         if (gLevel != gZones[i].subType) {
@@ -485,7 +485,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 /* A zero result means the actor is in the zone or has crossed its plane. */
-s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
+s32 func_150A1DA0(Actor *actor, Zone *zone, s32 useRadius) {
     s16 x, y, z, margin;
     s16 prevX, prevY, prevZ;
     f32 cos, sin;
@@ -590,8 +590,8 @@ s32 func_150A1DA0(struct127 *actor, struct178 *zone, s32 useRadius) {
     return 1;
 }
 
-void func_150A23E4(struct178 *arg0) {
-    struct178 *zone = arg0;
+void func_150A23E4(Zone *arg0) {
+    Zone *zone = arg0;
 
     if (zone->unk_20 == 0) {
         s32 flags;
@@ -618,8 +618,8 @@ void func_150A23E4(struct178 *arg0) {
 }
 s32 func_15183290(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150A24C0(struct178 *arg0, s32 arg1) {
-    struct178 *zone = arg0;
+void func_150A24C0(Zone *arg0, s32 arg1) {
+    Zone *zone = arg0;
     s32 mode;
     s32 low18;
     s32 half18;
@@ -661,7 +661,7 @@ void func_151C8674(void *, s32);
 void func_1515F270(void *, void *);
 void func_151CE51C(void *, void *);
 
-void func_150A25D4(struct178 *event, struct127 *actor, s32 slot, s64 prevBits) {
+void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
     u8 *color;
 
     switch (event->subType) {
@@ -719,7 +719,7 @@ void func_150A25D4(struct178 *event, struct127 *actor, s32 slot, s64 prevBits) {
 }
 s32 func_150A1DA0();
 
-void func_150A278C(struct127 *actor) {
+void func_150A278C(Actor *actor) {
     u32 index;
 
     if (actor->parentIndexPlusOne == 0) {
@@ -836,8 +836,8 @@ s32 func_150A2CA4(s32 arg0) {
 }
 
 s32 func_150A2D84(s32 arg0, s32 arg1) {
-    struct108 *source;
-    struct127 actor;
+    Camera *source;
+    Actor actor;
 
     source = &gCameras[arg0];
     arg1 &= 0xFFF;
@@ -855,7 +855,7 @@ s32 func_150A2D84(s32 arg0, s32 arg1) {
 }
 
 /* Test which side of the rotated zone plane contains the point. */
-s32 func_150A2E4C(struct178 *zone, f32 x, f32 y, f32 z) {
+s32 func_150A2E4C(Zone *zone, f32 x, f32 y, f32 z) {
     f32 sin;
     f32 cos;
     f32 originalX;
@@ -881,10 +881,10 @@ s32 func_150A2E4C(struct178 *zone, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-s32 func_150A2E4C(struct178 *, f32, f32, f32);
+s32 func_150A2E4C(Zone *, f32, f32, f32);
 
 s32 func_150A2EE4(s32 arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
 
     arg1 &= 0xFFF;
     if (D_800D3094 < (u32)arg1) {
@@ -898,7 +898,7 @@ s32 func_150A2EE4(s32 arg0, s32 arg1) {
 }
 
 s32 func_150A2FA4(s32 arg0, s32 arg1) {
-    struct108 *actor;
+    Camera *actor;
 
     actor = &gCameras[arg0];
     arg1 &= 0xFFF;
@@ -912,7 +912,7 @@ s32 func_150A2FA4(s32 arg0, s32 arg1) {
 }
 s32 func_150A3058(s32 arg0, s16 x, s16 y, s16 z) {
     u32 i;
-    struct127 actor;
+    Actor actor;
 
     actor.x_position = (f32)x;
     actor.old_x_position = (f32)x;
@@ -931,9 +931,9 @@ s32 func_150A3058(s32 arg0, s16 x, s16 y, s16 z) {
     }
     return 0;
 }
-struct178 *func_150A3194(s32 arg0, s32 arg1, s32 x, s32 y, s32 z) {
+Zone *func_150A3194(s32 arg0, s32 arg1, s32 x, s32 y, s32 z) {
     u32 i;
-    struct127 actor;
+    Actor actor;
 
     actor.x_position = (f32)x;
     actor.old_x_position = (f32)x;
@@ -953,10 +953,10 @@ struct178 *func_150A3194(s32 arg0, s32 arg1, s32 x, s32 y, s32 z) {
     return NULL;
 }
 
-s32 func_150A1DA0(struct127 *, struct178 *, s32); /* extern */
+s32 func_150A1DA0(Actor *, Zone *, s32); /* extern */
 
-s32 func_150A32B4(struct178 *zone, s32 x, s32 y, s32 z) {
-    struct127 actor;
+s32 func_150A32B4(Zone *zone, s32 x, s32 y, s32 z) {
+    Actor actor;
 
     actor.x_position = (f32)x;
     actor.y_position = (f32)y;

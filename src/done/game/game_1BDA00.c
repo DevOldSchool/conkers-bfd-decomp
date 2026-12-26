@@ -26,7 +26,7 @@ s32 func_1505D024(void *, s32, u16, s32);
 s32 func_151905BC(CharacterFireEffect *arg0) {
     s32 period;
     CharacterFireDamage *temp_s0;
-    struct126 *extension;
+    ActorExtension *extension;
 
     temp_s0 = (CharacterFireDamage *)(arg0 + 1);
     ((CharacterFireDamage *)(arg0 + 1))->elapsed += gFrameTicks;
@@ -46,7 +46,7 @@ s32 func_151905BC(CharacterFireEffect *arg0) {
     return 1;
 }
 void func_151906C4(CharacterFireEffect *arg0) {
-    struct126 *leaf = arg0->list.actor->extension;
+    ActorExtension *leaf = arg0->list.actor->extension;
 
     if (leaf) {
         leaf->onFire = 0;

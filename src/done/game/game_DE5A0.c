@@ -15,7 +15,7 @@ void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 func_1505A630(f32, f32, s32);
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_150B10F0(struct127 *arg0) {
+void func_150B10F0(Actor *arg0) {
     f32 temp_fv0;
     f32 sp50;
     f32 sp4C;
@@ -55,9 +55,9 @@ void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15056B08(u8 *);
-void func_15059140(struct127 *);
+void func_15059140(Actor *);
 
-void func_150B12FC(struct127 *owner) {
+void func_150B12FC(Actor *owner) {
     s16 delta;
     s16 original;
     f32 target;
@@ -93,7 +93,7 @@ void func_150B12FC(struct127 *owner) {
 void func_15052760(void *, s16);
 void func_150585F0(u8 *, f32);
 
-void func_150B1484(struct127 *owner) {
+void func_150B1484(Actor *owner) {
     u16 original;
     f32 positive;
     f32 range;
@@ -170,9 +170,9 @@ f32 func_150AD78C(f32);
 
 void func_1505A770(void *);
 
-void func_150B17DC(struct127 *arg0) {
+void func_150B17DC(Actor *arg0) {
     s32 sp3C;
-    struct127 *temp_s0;
+    Actor *temp_s0;
     f32 sp34;
     f32 sp30;
     f32 sp2C;
@@ -208,7 +208,7 @@ void func_150B17DC(struct127 *arg0) {
     arg0->yaw = (s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
 }
 void func_150562FC(u8 *);
-void func_150597FC(struct127 *);
+void func_150597FC(Actor *);
 void func_1510F800(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
@@ -231,7 +231,7 @@ typedef struct {
     u8 unknown36[2];
 } GameDE5A0Particle;
 
-void func_150B19E0(struct127 *arg0) {
+void func_150B19E0(Actor *arg0) {
     f32 target;
     f32 radius;
     f32 speed;

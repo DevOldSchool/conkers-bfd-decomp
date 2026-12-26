@@ -72,7 +72,7 @@ s32 func_150C682C(QuadEffect *arg0) {
     func_1513F6C0(arg0, 0, 0);
     return 0;
 }
-s32 func_150C68C4(struct127 *, struct ActorStateEffect *);
+s32 func_150C68C4(Actor *, struct ActorStateEffect *);
 
 void func_150C6870(ActorStateEffect *arg0) {
     s32 temp_a2;
@@ -116,7 +116,7 @@ typedef struct GameF3BA0RayPacket {
     f32 result;
 } GameF3BA0RayPacket;
 
-s32 func_150C68C4(struct127 *owner, ActorStateEffect *arg1) {
+s32 func_150C68C4(Actor *owner, ActorStateEffect *arg1) {
     GameF3BA0SpawnPacket packet;
     GameF3BA0RayPacket ray;
     void *spawned;
@@ -318,7 +318,7 @@ GameF3BA0Vector D_800887E0 = { { 0.0f, 0.0f, 0.0f } };
 s32 func_150C6D90(void *owner) {
     void *result;
     GameF3BA0Vector position;
-    struct127 *actor;
+    Actor *actor;
 
     result = 0;
     actor = ((ActorStateEffect *)owner)->actor;

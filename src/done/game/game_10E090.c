@@ -10,11 +10,11 @@ void func_1502178C(void *, s32, s32);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
-void func_15059140(struct127 *);
+void func_15059140(Actor *);
 u8 func_150599C8(u8 *, u8, u16);
 void func_1506E8D8(void);
 
-void func_150E0BE0(struct127 *actor) {
+void func_150E0BE0(Actor *actor) {
     s32 counter;
     u16 updated;
 

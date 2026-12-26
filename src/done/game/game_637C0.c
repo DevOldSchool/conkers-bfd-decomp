@@ -16,7 +16,7 @@ void func_15036310(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     f32 position[3];
     f32 direction[3];
     f32 side[3];
-    struct127 *actor;
+    Actor *actor;
     f32 swap;
 
     actor = &gActors[arg1];

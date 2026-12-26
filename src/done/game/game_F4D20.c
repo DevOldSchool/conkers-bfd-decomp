@@ -160,7 +160,7 @@ void func_150C7C90(GameF4D20State7C90 *arg0) {
 void * actor_find_by_id(u8);
 
 void func_150C7D7C(PlacedObject *arg0) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
     temp_v0 = actor_find_by_id(0xCU);
     arg0->x = (s16)(s32)(temp_v0->x_position - 30.0f);

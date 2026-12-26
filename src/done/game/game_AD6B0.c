@@ -15,7 +15,7 @@ const s32 D_8009BD10[5] = { 0, 1, 2, 3, 4 };
 void func_15080200(void) {
     D_800D1930 = D_800D1928 = D_800D192C = 0;
 }
-void func_15080430(struct127 *, s32, s32);
+void func_15080430(Actor *, s32, s32);
 s32 func_100126E8(u8 *, s32);
 
 void func_15080228(void) {
@@ -41,7 +41,7 @@ void func_15080228(void) {
 }
 s32 guRandom(void);
 
-void func_15080348(struct127 *arg0) {
+void func_15080348(Actor *arg0) {
     s32 var_v1;
     s32 countdown;
 
@@ -71,10 +71,10 @@ void func_15080348(struct127 *arg0) {
         D_800427F0 = 0;
     }
 }
-void actor_set_expression(struct127 *, s32, s32);
-s32 actor_get_expression_count(struct127 *);
+void actor_set_expression(Actor *, s32, s32);
+s32 actor_get_expression_count(Actor *);
 
-void func_15080430(struct127 *actor, s32 expressionIndex, s32 morphDurationOverride) {
+void func_15080430(Actor *actor, s32 expressionIndex, s32 morphDurationOverride) {
     s32 active;
 
     if (actor != 0) {

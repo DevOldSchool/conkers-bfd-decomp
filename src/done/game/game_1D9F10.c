@@ -24,7 +24,7 @@ typedef struct Game1D9F10Record {
     f32 field28;
 } Game1D9F10Record;
 
-s32 func_151ACB38(struct127 *, s8 *);
+s32 func_151ACB38(Actor *, s8 *);
 
 Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
     Game1D9F10Record *record;
@@ -41,14 +41,14 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
         return 0;
     }
     record->field1C = arg0;
-    record->field20 = ((struct127 *)arg0)->unique_id;
+    record->field20 = ((Actor *)arg0)->unique_id;
     record->field24 = ((s32)arg0 - (s32)gActors) / 0x32C;
     record->field28 = arg1;
     record->field10 = 1;
     record->field14 = 0;
     return record;
 }
-s32 func_151ACB38(struct127 *arg0, s8 *arg1) {
+s32 func_151ACB38(Actor *arg0, s8 *arg1) {
     u8 result;
 
     result = 0;
@@ -514,7 +514,7 @@ typedef struct Game1D9F10Event {
     u8 type;
 } Game1D9F10Event;
 
-s32 func_151ACB38(struct127 *, s8 *);
+s32 func_151ACB38(Actor *, s8 *);
 void func_151AE0E4(void *, u8);
 void func_151AE264(void *);
 
@@ -523,7 +523,7 @@ void func_151AE06C(Game1D9F10Actor *rider, Game1D9F10Event *arg1) {
     u8 type;
     s32 active_type;
 
-    if (func_151ACB38((struct127 *)rider, &matched) != 0) {
+    if (func_151ACB38((Actor *)rider, &matched) != 0) {
         type = arg1->type;
         active_type = rider->nested->active_type;
         if (active_type == 0) {
@@ -553,27 +553,27 @@ void func_151AE0E4(void *rider, u8 arg1) {
         }
     }
     if (record->field52 != 0 ||
-        ((struct127 *)rider)->health == 0 ||
-        ((struct127 *)rider)->stunned != 0) {
+        ((Actor *)rider)->health == 0 ||
+        ((Actor *)rider)->stunned != 0) {
         return;
     }
     func_151AE2BC(&((Game1D9F10Actor *)rider)->nested->progress, record,
-                   ((struct127 *)rider)->x_position,
-                   ((struct127 *)rider)->y_position,
-                   ((struct127 *)rider)->z_position);
+                   ((Actor *)rider)->x_position,
+                   ((Actor *)rider)->y_position,
+                   ((Actor *)rider)->z_position);
     count = 140.0f / record->step;
     index = (f32)(record->count - count - 1) * ((Game1D9F10Actor *)rider)->nested->progress;
     point[0] = record->points[index].position[0];
     point[1] = record->points[index].position[1];
     point[2] = record->points[index].position[2];
-    dist = (point[0] - ((struct127 *)rider)->x_position) * (point[0] - ((struct127 *)rider)->x_position) +
-           (point[1] - ((struct127 *)rider)->y_position) * (point[1] - ((struct127 *)rider)->y_position) +
-           (point[2] - ((struct127 *)rider)->z_position) * (point[2] - ((struct127 *)rider)->z_position);
+    dist = (point[0] - ((Actor *)rider)->x_position) * (point[0] - ((Actor *)rider)->x_position) +
+           (point[1] - ((Actor *)rider)->y_position) * (point[1] - ((Actor *)rider)->y_position) +
+           (point[2] - ((Actor *)rider)->z_position) * (point[2] - ((Actor *)rider)->z_position);
     if (dist > 10000.0f) {
         return;
     }
     ((Game1D9F10Actor *)rider)->nested->active_type = arg1;
-    ((struct127 *)rider)->disable_jump = 0x12;
+    ((Actor *)rider)->disable_jump = 0x12;
     ((Game1D9F10Actor *)rider)->nested->model = record;
     record->rider = rider;
 }
@@ -583,9 +583,9 @@ void func_151AE264(void *arg0) {
     Game1D9F10Line *model;
 
     model = ((Game1D9F10Actor *)arg0)->nested->model;
-    temp_fv0 = ((struct127 *)arg0)->xz_velocity * 0.89f;
+    temp_fv0 = ((Actor *)arg0)->xz_velocity * 0.89f;
     model->field4C = temp_fv0;
-    model->unk_50 = ((struct127 *)arg0)->moveAngle >> 8;
+    model->unk_50 = ((Actor *)arg0)->moveAngle >> 8;
     model->frame = ((Game1D9F10Actor *)arg0)->nested->frame;
     model->field52 = 0x14;
     model->rider = 0;

@@ -80,7 +80,7 @@ void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, void *, u8, s32);
 
-void func_151D69B4(PlacedObject *arg0, struct127 *arg1) {
+void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
     struct { u32 words[9]; } hit;
     Game203E20Primary primary;
 
@@ -172,7 +172,7 @@ s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
 void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
-void func_151D6BFC(struct127 *owner, u8 arg1, s32 group) {
+void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
     Game203E20Spawn packet;
     void *state;
 

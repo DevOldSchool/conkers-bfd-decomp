@@ -61,7 +61,7 @@ f32 func_150ADA68(void);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void *func_151CEAAC(struct127 *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void *func_151CEAAC(Actor *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     f32 random;
     struct {
         Game1FBED0Link link;

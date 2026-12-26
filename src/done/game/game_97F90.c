@@ -51,7 +51,7 @@ typedef struct Func1506AC0CPacket {
     u8 field_4;
 } Func1506AC0CPacket;
 
-void func_1506AC0C(struct127 *arg0, s32 arg1) {
+void func_1506AC0C(Actor *arg0, s32 arg1) {
     Func1506AC0CPacket sp20;
 
     sp20.field_0 = arg0;
@@ -68,9 +68,9 @@ void func_1506AC8C(void *arg0, s32 arg1, s32 arg2) {
     void (*callback)(void *, s32);
 
     if ((arg1 >= 0) && (arg1 < 0xF)) {
-        D_800D1560[0] = ((struct127 *)arg0)->old_x_position;
-        D_800D1560[1] = ((struct127 *)arg0)->old_y_position;
-        D_800D1560[2] = ((struct127 *)arg0)->old_z_position;
+        D_800D1560[0] = ((Actor *)arg0)->old_x_position;
+        D_800D1560[1] = ((Actor *)arg0)->old_y_position;
+        D_800D1560[2] = ((Actor *)arg0)->old_z_position;
         D_800D1570[0] = D_800CC254;
         D_800D1570[1] = D_800CC258;
         D_800D1570[2] = D_800CC25C;

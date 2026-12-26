@@ -106,8 +106,8 @@ void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-s32 func_1518FDC4(struct127 *, s8 *, u8);
-s32 func_1518F5D0(struct127 *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
+s32 func_1518FDC4(Actor *, s8 *, u8);
+s32 func_1518F5D0(Actor *, s32, s16, s8, s8, s8, u8, s32, u8, s32);
 
  s32 func_1518F51C(void *owner, u8 arg1, s16 duration, s8 arg3,
                   s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
@@ -139,11 +139,11 @@ typedef struct Game1BC650Spawn {
 } Game1BC650Spawn;
 
 void *memcpy(void *, const void *, u32);
-LightEffect *func_1519021C(s32, struct127 *, u8, s16, u8, s32);
+LightEffect *func_1519021C(s32, Actor *, u8, s16, u8, s32);
 void func_151D2AB0(s32);
 void *func_151D2F00(void *, s32, u8, s32);
 
-s32 func_1518F5D0(struct127 *owner, s32 arg1, s16 duration, s8 arg3,
+s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
                    s8 arg4, s8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     Game1BC650Spawn spawn;
     s8 enabled;
@@ -246,7 +246,7 @@ typedef struct Game1BC650JointPoint {
 } Game1BC650JointPoint;
 
 void func_1518F8E0(void *parent) {
-    struct127 *source;
+    Actor *source;
     Game1BC650CreatePacket *state;
     f32 sizes[2];
     Vec3f position;
@@ -392,7 +392,7 @@ void func_1518FC84(Game1BC650Emitter *arg0, f32 *arg1) {
     object->unk_71 = 0x24;
     object->flags |= 0x8000001;
 }
-s32 func_1518FDC4(struct127 *arg0, s8 *arg1, u8 arg2) {
+s32 func_1518FDC4(Actor *arg0, s8 *arg1, u8 arg2) {
 
     switch ((s32)arg0->id) {
     case 0x87:
@@ -647,7 +647,7 @@ typedef struct Game19021CLocals {
 
 void *memcpy(void *, const void *, u32);
 
-LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
+LightEffect *func_1519021C(s32 arg0, Actor *arg1, u8 arg2, s16 arg3, u8 arg4,
                    s32 group) {
     Game19021CLocals locals;
     LightEffect *result;

@@ -63,7 +63,7 @@ typedef struct FootSpawned {
 } FootSpawned;
 
 /* Raw callers select foot 0 or 1 and supply the active actor. */
-void func_150C1260(struct127 *owner, u8 arg1) {
+void func_150C1260(Actor *owner, u8 arg1) {
     Vec3f position;
     s32 joint;
     f32 scale;

@@ -66,7 +66,7 @@ void func_150DFCA8(PlacedObject *arg0) {
     }
 }
 
-void func_150DFDA4(struct127 *arg0) {
+void func_150DFDA4(Actor *arg0) {
     f32 (*temp_v0)[4];
 
     temp_v0 = arg0->jointMatrices[1];

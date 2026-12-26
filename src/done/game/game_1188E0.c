@@ -45,7 +45,7 @@ s32 D_80088AB0[] = { 45, 46, 47, 48, 49, 50, 51, 52 };
 s32 func_150EB484(Vec3f *arg0, f32 *arg1, void *arg2) {
     s32 i;
     s32 id;
-    struct127 *spawned = actor_find_by_id(9);
+    Actor *spawned = actor_find_by_id(9);
 
     if (spawned != 0) {
         for (i = 0; i < 4; i++) {

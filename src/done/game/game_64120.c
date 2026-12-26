@@ -165,7 +165,7 @@ void func_15038620(s32, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, s32, s32,
 f32 D_800C3FE8[3];
 
 void func_15036CE8(void) {
-    struct127 *record;
+    Actor *record;
     s32 first;
     Game64120InitBlock *block;
     f32 value;
@@ -615,7 +615,7 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     f32 z;
     f32 angle;
     f32 elevation;
-    struct127 *record;
+    Actor *record;
 
     if (arg8 != 0) {
         arg6[0] = arg3;
@@ -652,7 +652,7 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
 }
 
 s32 func_15037880(s32 arg0, f32 *arg1) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
     f32 temp_fv0;
     f32 temp_fv1;
     s32 temp_t8;
@@ -705,7 +705,7 @@ typedef struct Game64120FlagNode {
     u16 unk_66;
 } Game64120FlagNode;
 
-ActorAttachment *func_150319CC(s32, struct127 *);
+ActorAttachment *func_150319CC(s32, Actor *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 void func_1507E9E8(s32, s32);
 void *actor_find_by_id(u8);
@@ -726,7 +726,7 @@ const u16 *D_80084380[] = {
 
 void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s32 preferredType, s32 arg6) {
     static u32 sIndex = 0;
-    struct127 *record;
+    Actor *record;
     s32 result;
     s16 height;
     s32 state;
@@ -1081,7 +1081,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     s32 step;
     Game64120Link *target;
     s32 found;
-    struct127 *record;
+    Actor *record;
     s32 fade;
     s32 blendMode;
     f32 factor;
@@ -1460,9 +1460,9 @@ const Game64120Entry *func_15039A54(s32 arg0, s32 arg1) {
 
 void func_15039A78(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 arg4, f32 arg5, s32 arg6) {
     const Game64120Entry *b;
-    struct108 *obj;
+    Camera *obj;
 
-    obj = *(struct108 **)((u8 *)&D_800CC5E8 + arg6 * 0x32C);
+    obj = *(Camera **)((u8 *)&D_800CC5E8 + arg6 * 0x32C);
     b = func_15039A54(arg6, 0);
     if ((obj != NULL) && (obj->movementMode != 0x100)) {
         if (((b->unk_00 + b->unk_10) < *arg0) || (*arg0 < (b->unk_04 - b->unk_10))) {
@@ -1585,7 +1585,7 @@ void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
 s32 model_load_bank11_defaults(s32 arg0, void *arg1);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
-void func_1503A08C(struct127 *actor) {
+void func_1503A08C(Actor *actor) {
     f32 inv;
     f32 (*v)[4][4];
     f32 x;
@@ -1708,7 +1708,7 @@ void func_1503A08C(struct127 *actor) {
 
 void func_1503A60C(void) {
     f32 (*temp_v0)[4];
-    struct127 *temp_v1;
+    Actor *temp_v1;
 
     temp_v0 = gActors[gDebugActorIndex].jointMatrices[1];
     temp_v1 = &gActors[gDebugActorIndex];
@@ -1726,7 +1726,7 @@ void func_1503A678(void) {
     f32 factor;
     f32 inverse;
     f32 scale[3];
-    struct127 *record;
+    Actor *record;
     f32 (*motion)[4][4];
     u8 transform[0x40];
     u8 transformed[0x40];
@@ -1781,7 +1781,7 @@ void func_1503A7F0(void) {
 
 s32 func_15022024(f32 *, f32 *, s32, s32);
 
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 
 #define APPROACH(cur, target, step)                         \
     {                                                       \
@@ -1793,7 +1793,7 @@ ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
         }                                                   \
     }
 
-void func_1503A830(struct127 *record) {
+void func_1503A830(Actor *record) {
     s32 type;
     s32 joint;
     s32 mode;

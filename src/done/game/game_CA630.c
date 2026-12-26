@@ -36,7 +36,7 @@ void func_150FAA40(u8, s32);
 void func_15108120(void *, u8, s32);
 void func_150ECC00(void *, u8, s32);
 void func_150FAD78(void);
-void func_150FCFD4(struct127 *, u8, s32);
+void func_150FCFD4(Actor *, u8, s32);
 void func_150E0300(void);
 void func_151557FC(s32, s32, f32);
 void *func_150F6DE4(void *);
@@ -146,7 +146,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 33: {
-        struct127 *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        Actor *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
         Vec3f position;
 
         if (object != NULL) {
@@ -272,7 +272,7 @@ void func_150EB8C4(void);
 void func_150F9720(u8);
 
 s32 func_1509D780(s32 arg0, s32 *arg1) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
     switch (arg0) {
     case 41:

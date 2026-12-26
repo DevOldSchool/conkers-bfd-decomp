@@ -151,7 +151,7 @@ s32 func_1000F568(s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_1509F4E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u32 arg4) {
-    struct178 *entry;
+    Zone *entry;
     s32 limit;
 
     entry = &gZones[arg3];
@@ -209,12 +209,12 @@ s32 actor_find_by_spawn_index(s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_1509F6E8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
 
-    temp_v0 = (struct127 *)actor_find_by_spawn_index(arg1);
+    temp_v0 = (Actor *)actor_find_by_spawn_index(arg1);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -229,9 +229,9 @@ void func_1509F77C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 temp_a0;
     s32 temp_a1;
     s32 temp_a2;
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
-    temp_v0 = (struct127 *)actor_find_by_spawn_index(arg1);
+    temp_v0 = (Actor *)actor_find_by_spawn_index(arg1);
     temp_a0 = (s32)temp_v0->x_position;
     temp_a1 = (s32)temp_v0->y_position;
     temp_a2 = (s32)temp_v0->z_position;

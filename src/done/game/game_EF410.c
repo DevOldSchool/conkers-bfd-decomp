@@ -600,7 +600,7 @@ s32 func_150C308C(void *arg0) {
     }
     return 1;
 }
-Gfx *func_150C3160(Gfx *gdl, struct127 *arg1)
+Gfx *func_150C3160(Gfx *gdl, Actor *arg1)
 {
   s32 new_var2;
   f32 t;
@@ -649,10 +649,10 @@ typedef struct GameEF410Release {
     s32 index;
 } GameEF410Release;
 
-void func_150C3230(struct127 *actor) {
+void func_150C3230(Actor *actor) {
     u32 index;
     s32 mode;
-    struct127 *linked;
+    Actor *linked;
     s32 reason;
     GameEF410Release release;
 
@@ -747,7 +747,7 @@ void func_1001091C(u8 *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150C3574(struct127 *arg0) {
+void func_150C3574(Actor *arg0) {
     f32 speed;
     f32 dist;
     f32 x;
@@ -850,13 +850,13 @@ void func_15059140(u8 *);
 void func_15060F28(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
 void func_150C1660(f32, f32, f32, u8);
-void func_150C3D5C(struct127 *);
+void func_150C3D5C(Actor *);
 void func_15188810(u8 *, s32, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 
-void func_150C3994(struct127 *actor) {
+void func_150C3994(Actor *actor) {
     if (actor->interaction_state == 0x14) {
         if (actor->unk2E4.w == 0) {
             func_151B9BF0(0x2F, 1, actor->x_position, actor->y_position + 30.0f,
@@ -912,7 +912,7 @@ void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void func_1516D99C(s16, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8, s32, s32, s32, s32, s32, u8, s32);
 
-void func_150C3D5C(struct127 *arg0) {
+void func_150C3D5C(Actor *arg0) {
     s32 check;
     void (*readCode)(s32, s32 *);
     u32 *code;

@@ -25,7 +25,7 @@ s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505327C(u8 *, f32, f32, s32, s32);
 void *func_15072208(void *, s32);
 
-void func_150BDB70(struct127 *owner) {
+void func_150BDB70(Actor *owner) {
     s32 var_a1;
     s32 sp58;
     s32 var_t0;
@@ -33,7 +33,7 @@ void func_150BDB70(struct127 *owner) {
     f32 var_fv0;
     s32 mask;
     s32 i;
-    struct127 *other;
+    Actor *other;
 
     var_a1 = 1;
     if (owner->id == 0x23) {
@@ -53,7 +53,7 @@ void func_150BDB70(struct127 *owner) {
         owner->drawFlags &= 0xFFDF;
     }
     if (owner->carriedActor != 0) {
-        struct127 *actor = &gActors[owner->carriedActor - 100];
+        Actor *actor = &gActors[owner->carriedActor - 100];
 
         if (actor->camera != NULL) {
             owner->forcedHiddenViews = 1 << actor->camera->viewIndex;

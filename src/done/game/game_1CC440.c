@@ -105,7 +105,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
-    struct127 *state;
+    Actor *state;
     f32 *data;
     f32 dx;
     f32 dz;
@@ -196,7 +196,7 @@ u8 func_151D8E20(void);
 s32 func_1519EF90(u8 *, u8, u8 *);
 
 s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
-    struct127 *actor;
+    Actor *actor;
     u32 mode;
     Game1CC440Spawn spawn;
     Game1CC440Config config;
@@ -393,7 +393,7 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
     Game1CC440Config *config;
     Game1CC440TrailPoint *base;
     Game1CC440Node *node;
-    struct127 *target;
+    Actor *target;
     s32 found;
     f32 dx;
     f32 dy;
@@ -825,12 +825,12 @@ void func_151A084C(TimedEffect *arg0) {
     struct Lookup { Game1CC440Node *node; u8 mode; };
     struct Lookup *lookup;
     Game1CC440NodeData *data;
-    struct127 *object;
+    Actor *object;
     u8 done;
 
     done = 0;
     lookup = (struct Lookup *)(arg0 + 1);
-    object = (struct127 *)lookup->node->field18;
+    object = (Actor *)lookup->node->field18;
     data = &lookup->node->data58;
     if (object->interaction_state == 0) {
         done = 1;
@@ -890,7 +890,7 @@ void func_151A0950(Game1CC440State *arg0, Game1CC440Lookup *arg1, u8 arg2) {
 }
 
 void func_151A09B4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    struct127 *actor;
+    Actor *actor;
 
     actor = (*(ActorStateEffect **)(arg0 + 1))->actor;
     if ((arg2 == 0) && ((actor == arg1->subject.actor) ||

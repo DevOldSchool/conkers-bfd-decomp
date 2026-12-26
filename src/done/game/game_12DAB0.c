@@ -197,7 +197,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     } else {
         hasLifetime = TRUE;
     }
-    state.index = (struct127 *)owner - gActors;
+    state.index = (Actor *)owner - gActors;
     if (owner->holder != NULL) {
         state.team = owner->holder->team;
     } else {

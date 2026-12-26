@@ -32,7 +32,7 @@ const u8 *D_80087240[7] = {
  * this bank-02 animation-resource model index separately at actor +6.
  * See docs/evidence/assets/naming/actor_animation_model_group_semantics.md.
  */
-s32 actor_get_animation_model_representative(struct127 *arg0) {
+s32 actor_get_animation_model_representative(Actor *arg0) {
     s32 i;
     s32 j;
     s32 value;

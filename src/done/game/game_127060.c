@@ -112,7 +112,7 @@ typedef struct Game127060BurstGlowShape {
     u8 pad5A[2];
 } Game127060BurstGlowShape;
 
-void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
+void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
     TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
@@ -271,7 +271,7 @@ void func_150F9BB0(struct127 *arg0, u8 arg1, s32 group) {
 void func_15145EA4(const f32 **, f32 **, s32, s32);
 
 void func_150FA1B8(TimedEffect *effect) {
-    struct127 *owner;
+    Actor *owner;
     Game127060BurstData *group;
     Vec3f first[2];
     Vec3f second[2];
@@ -436,7 +436,7 @@ void *memcpy(void *, const void *, u32);
 void func_151C329C(void *, u8, s32);
 f32 func_150ADA68(void);
 
-void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
+void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     Vec3f position;
     Game71820Hit hit;
 
@@ -562,7 +562,7 @@ void func_150FA520(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
 u8 D_80088B60 = 0;
 
 void func_150FAA40(u8 arg0, s32 group) {
-    struct { struct178 *first; struct178 *second; f32 value; } packet;
+    struct { Zone *first; Zone *second; f32 value; } packet;
     TimedEffect *temp_v0;
 
     if (D_80088B60 == 0) {
@@ -579,13 +579,13 @@ void func_150FAA40(u8 arg0, s32 group) {
     }
 }
 typedef struct Game127060Emission {
-    struct178 *first;
-    struct178 *second;
+    Zone *first;
+    Zone *second;
     f32 count;
 } Game127060Emission;
 
 f32 func_150ADA68(void);
-void func_1514470C(struct178 *, void *);
+void func_1514470C(Zone *, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 typedef struct Game127060Emitter {
     u8 unk_0;

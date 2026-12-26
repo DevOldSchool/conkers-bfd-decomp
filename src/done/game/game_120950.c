@@ -20,7 +20,7 @@ f32 func_150F34A0(s32 arg0, f32 arg1) {
 }
 
 void func_150585F0(u8 *, f32);
-void func_15059140(struct127 *);
+void func_15059140(Actor *);
 /* Raw callee overwrites a2 at 15059628 before reading it. */
 void func_1505959C(void *, s32);
 u8 func_150599C8(u8 *, u8, u16);
@@ -37,10 +37,10 @@ void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
-void func_150F34F4(struct127 *owner) {
+void func_150F34F4(Actor *owner) {
     u16 angle;
     f32 magnitude;
-    struct127 *rider;
+    Actor *rider;
     s32 index;
     f32 pitch;
     f32 speed;

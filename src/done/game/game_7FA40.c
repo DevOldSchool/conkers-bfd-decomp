@@ -9,18 +9,18 @@
 
 void func_1502178C(void *, s32, s32);
 s32 func_150229E4(void *);
-void func_1504BB88(struct127 *);
+void func_1504BB88(Actor *);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
-void func_15059140(struct127 *);
+void func_15059140(Actor *);
 void func_150AFC68(s32, s32, s32, s32, u8, s32);
-void func_15053750(struct127 *);
+void func_15053750(Actor *);
 void func_15054F74(u8 *);
 void func_150562FC(u8 *);
 void func_150597FC();
 
-void func_15052590(struct127 *owner) {
+void func_15052590(Actor *owner) {
     s32 flags;
 
     flags = owner->taskAttributes;

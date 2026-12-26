@@ -9,10 +9,10 @@
 
 s32 func_15080738(s32);
 
-void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
-    struct126 *extension;
+void func_15080500(u8 *arg0, Zone *arg1, s32 arg2, s32 arg3, s32 arg4) {
+    ActorExtension *extension;
 
-    if ((arg0 != 0) && (((struct127 *)arg0)->interaction_state != 0) && (((struct127 *)arg0)->playerIndex != 0xFF)) {
+    if ((arg0 != 0) && (((Actor *)arg0)->interaction_state != 0) && (((Actor *)arg0)->playerIndex != 0xFF)) {
         if ((arg3 == 0x2B) || (arg3 == 0x2C)) {
             D_800D1940 = arg3;
             D_800D199C = arg1;
@@ -26,15 +26,15 @@ void func_15080500(u8 *arg0, struct178 *arg1, s32 arg2, s32 arg3, s32 arg4) {
             }
         }
         if (arg2 == 0) {
-            extension = ((struct127 *)arg0)->extension;
+            extension = ((Actor *)arg0)->extension;
             if (!(extension->contextA & 0x80)) {
                 extension->contextA = arg3;
             }
         } else {
-            extension = ((struct127 *)arg0)->extension;
+            extension = ((Actor *)arg0)->extension;
             if (!(extension->availableAction & 0x80)) {
                 extension->availableAction = arg3;
-                ((struct127 *)arg0)->extension->contextZoneIndex = arg1 - gZones;
+                ((Actor *)arg0)->extension->contextZoneIndex = arg1 - gZones;
             }
         }
     }
@@ -45,10 +45,10 @@ void func_15080620(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg2 |= 0x80;
     }
     if (arg1 == 0) {
-        (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->contextA = arg2;
+        (*(ActorExtension **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->contextA = arg2;
         return;
     }
-    (*(struct126 **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
+    (*(ActorExtension **)((u8 *)&D_800CC5EC + arg0 * 0x32C))->availableAction = arg2;
 }
 typedef struct GameAD9B0Nested {
     u8 pad0[0x74];
@@ -57,7 +57,7 @@ typedef struct GameAD9B0Nested {
 } GameAD9B0Nested;
 
 void func_150806A8(s32 arg0) {
-    struct127 *actor;
+    Actor *actor;
     GameAD9B0Nested *nested;
     u8 value_74;
     u8 value_75;

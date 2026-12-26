@@ -22,7 +22,7 @@ void func_151B1AB0(void *owner) {
 
     if ((s32)owner != 0) {
         packet.owner = owner;
-        packet.type = ((struct127 *)packet.owner)->unique_id;
+        packet.type = ((Actor *)packet.owner)->unique_id;
         packet.value = 0.0f;
         temp_v0 = timer_callback_object_create_without_draw_callback(0x3C, -1, 0x15, 1, 0x11, 0xC, 0xFF, 1);
         if (temp_v0 != 0) {
@@ -37,7 +37,7 @@ typedef struct Game1DEF60Emitter {
     u8 field0C;
     u8 pad0D[0x1B];
     struct Game1DEF60Link {
-        struct127 *owner;
+        Actor *owner;
         f32 field04;
         f32 accum;
     } link;
@@ -162,12 +162,12 @@ void func_151B1FAC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if (temp_t6 == 0) {

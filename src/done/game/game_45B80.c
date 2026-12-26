@@ -280,7 +280,7 @@ void func_1517F448(s32);
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
 void func_1501B640(s32);
 void func_15018F80(s16 arg0) {
-    struct108 *sp24;
+    Camera *sp24;
 
     sp24 = &gCameras[arg0];
     gLastActivity = ACTIVITY_MAIN_UPDATE;
@@ -488,7 +488,7 @@ Gfx *func_15035FE8(s32, s32);
 Gfx *func_15188D00(Gfx *, s32, s16);
 
 Gfx *func_150195A0(Gfx *arg0, s16 view) {
-    struct108 *sp2C = &gCameras[view];
+    Camera *sp2C = &gCameras[view];
 
     if (D_800BEAC0 != 0) {
         return arg0;

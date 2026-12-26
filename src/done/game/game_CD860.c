@@ -18,7 +18,7 @@ typedef struct GameCD860Query {
     s32 flag;
 } GameCD860Query;
 
-struct127 *actor_find_by_spawn_index(s32);
+Actor *actor_find_by_spawn_index(s32);
 s32 func_150A29C8(u32, u32);
 s32 func_150A2D84(s32, s32);
 s32 func_150A2EE4(s32, s32);
@@ -76,7 +76,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         type = arg2->value & 0xF000;
         switch (type) {
         case 0x2000: {
-            struct127 *actor;
+            Actor *actor;
 
             actor = actor_find_by_spawn_index(id);
             if (actor == 0) {
@@ -124,7 +124,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
     }
     case 11:
     case 12: {
-        struct127 *actor;
+        Actor *actor;
         s32 index;
 
         actor = gActors;
@@ -145,7 +145,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 id;
         s32 result;
         s32 type;
-        struct127 *actor;
+        Actor *actor;
 
         id = arg2->value & 0xFFFF0FFF;
         type = arg2->value & 0xF000;

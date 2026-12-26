@@ -724,7 +724,7 @@ void func_151076A4(TimedEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 typedef struct Game133190Owner {
-    struct127 *owner;
+    Actor *owner;
     u8 kind;                // the unique_id of owner
     u8 pad5;
     s16 first;
@@ -734,11 +734,11 @@ typedef struct Game133190Owner {
 
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_15107A20(struct127 *, s16, s16, Vec3f *, void *);
+void func_15107A20(Actor *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
 
-Game133190BeamInstance *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3,
+Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
                               s32 arg4, f32 width, f32 scale, s16 lower,
                               s16 upper, Game133190Color *arg9, u8 arg10, s32 group) {
     Game133190Owner owner;
@@ -797,12 +797,12 @@ void func_151078E4(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     holder = (s32)arg0->holder;
     func_15169850(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
 }
-void func_15107A20(struct127 *, s16, s16, Vec3f *, void *);
+void func_15107A20(Actor *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
     Game133190Owner *owner;
-    struct127 *actor;
+    Actor *actor;
     Vec3f previous;
 
     owner = (Game133190Owner *)arg0->holder;
@@ -826,7 +826,7 @@ s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4) {
+void func_15107A20(Actor *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4) {
     f32 sp2C[3];
     f32 sp28;
     f32 sp24;
@@ -864,7 +864,7 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
 void math_spherical_to_vector(s16, s16, f32, void *);
 void func_151C329C(f32 *, u8, s32);
 
-void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
+void func_15107B78(Actor *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
     f32 result[3];
     f32 offsets[3];
     f32 temp_1;
@@ -881,7 +881,7 @@ void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
     }
 }
 typedef struct Game133190Attachment {
-    struct127 *owner;
+    Actor *owner;
     u8 kind;                // the unique_id of owner
     u8 pad5[3];
     Vec3f offset;
@@ -889,9 +889,9 @@ typedef struct Game133190Attachment {
     u8 pad15[3];
 } Game133190Attachment;
 
-void func_15107F54(struct127 *, u8, f32 *, f32 *);
+void func_15107F54(Actor *, u8, f32 *, f32 *);
 
-Game133190BeamInstance *func_15107C1C(struct127 *owner, u8 transform, f32 *arg2,
+Game133190BeamInstance *func_15107C1C(Actor *owner, u8 transform, f32 *arg2,
                                s16 arg3, s16 arg4, s16 life, s32 arg6,
                                f32 width, f32 scale, s16 lower, s16 upper,
                                Game133190Color *arg11, u8 arg12, s32 group) {
@@ -950,11 +950,11 @@ Game133190BeamInstance *func_15107C1C(struct127 *owner, u8 transform, f32 *arg2,
     }
     return result;
 }
-void func_15107F54(struct127 *, u8, f32 *, f32 *);
+void func_15107F54(Actor *, u8, f32 *, f32 *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107E48(Game133190BeamInstance *arg0, s8 *arg1) {
-    struct127 *actor;
+    Actor *actor;
     Game133190Attachment *attachment;
     Vec3f previous;
 
@@ -978,7 +978,7 @@ s32 func_15107E48(Game133190BeamInstance *arg0, s8 *arg1) {
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_15107F54(struct127 *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
+void func_15107F54(Actor *arg0, u8 arg1, f32 *arg2, f32 *arg3) {
     func_15143134(arg2, arg3, (s32)&arg0->jointMatrices[arg1]);
 }
 void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {

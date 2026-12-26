@@ -53,7 +53,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     if (D_800A3FD8[classification].variant == 2) {
         return 0;
     }
-    func_1516962C(0x28, (struct127 *)arg0, 0x16);
+    func_1516962C(0x28, (Actor *)arg0, 0x16);
     packet.field0 = 0;
     packet.field4 = 0;
     packet.field8 = arg0->uniqueId;

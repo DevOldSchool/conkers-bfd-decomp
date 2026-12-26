@@ -37,7 +37,7 @@ typedef struct Game1B8F40Spawn {
     s8 field1A;
 } Game1B8F40Spawn;
 
-Game1B8F40Effect *func_1518BA90(struct127 *owner, u8 arg1, s32 group) {
+Game1B8F40Effect *func_1518BA90(Actor *owner, u8 arg1, s32 group) {
     EffectLink *(*block)[104];
     Game1B8F40Spawn spawn;
     Game1B8F40Node *node;
@@ -93,7 +93,7 @@ Game1B8F40Effect *func_1518BA90(struct127 *owner, u8 arg1, s32 group) {
     return func_1518BCD0(&spawn, arg1, group);
 }
 
-void func_1518BBF4(struct127 *owner) {
+void func_1518BBF4(Actor *owner) {
     EffectLink *(*block)[104];
     EffectLink *(*end)[104];
 

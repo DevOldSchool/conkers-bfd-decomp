@@ -28,7 +28,7 @@ typedef struct GameDC360Options {
     u8 primMode, envMode;
 } GameDC360Options;
 
-void func_150AEEB0(struct127 *arg0, u8 arg1) {
+void func_150AEEB0(Actor *arg0, u8 arg1) {
     f32 speed;
     GameDC360Spawn spawn;
     GameDC360Motion motion;

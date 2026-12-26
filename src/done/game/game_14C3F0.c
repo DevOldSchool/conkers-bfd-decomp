@@ -25,10 +25,10 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 void func_1511EF40(PlacedObject *arg0) {
-    struct127 *player;
+    Actor *player;
     f32 x, y, z, angle;
     Game11EF40Motion *motion;
-    struct108 *actor;
+    Camera *actor;
     f32 dx;
 
     if (arg0->unk_7C.p == NULL) {
@@ -239,7 +239,7 @@ void func_1511F4D0(Game14C3F0Entry *arg0) {
     arg0->unk_73 |= state;
 }
 
-void func_1511F768(PlacedObject *arg0, struct127 *arg1) {
+void func_1511F768(PlacedObject *arg0, Actor *arg1) {
     if (arg0->unk_80.w == 0) {
         arg0->unk_80.w = 1;
     }

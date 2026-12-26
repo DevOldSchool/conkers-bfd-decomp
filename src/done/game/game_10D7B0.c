@@ -25,7 +25,7 @@ void func_150E0300(void) {
     }
 }
 
-void func_150E0348(struct127 *arg0, u8 arg1, s32 group) {
+void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
     struct {
         s32 sp18;
         s32 sp1C;
@@ -127,7 +127,7 @@ f32 func_150ADA68(void);
 
 #define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
 
-void func_150E06D8(struct127 *actor, u8 arg1, u8 arg2, s32 group) {
+void func_150E06D8(Actor *actor, u8 arg1, u8 arg2, s32 group) {
     s32 position[3];
     f32 dimensions[3];
     s32 *source;

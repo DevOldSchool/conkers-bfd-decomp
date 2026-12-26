@@ -36,7 +36,7 @@ typedef struct Game10EF60Effect {
     s16 fieldD2, fieldD4, fieldD6;
     s16 material;
     u8 fieldDA, fieldDB;
-    struct127 *owner;
+    Actor *owner;
     s16 timeout;
     u8 fieldE2, fieldE3;
     f32 fieldE4, fieldE8, fieldEC, fieldF0, fieldF4, fieldF8;
@@ -86,7 +86,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
         effect->fieldFC = arg20;
         effect->fieldFD = 0;
         effect->fieldFE = arg21;
-        effect->owner = (struct127 *)owner;
+        effect->owner = (Actor *)owner;
         effect->material = material;
         effect->mode = arg13;
         if (effect->mode != 0) {
@@ -476,7 +476,7 @@ void func_150E2F90(s32 arg0, s32 arg1, s16 arg2) {
     func_150E2DA4(arg0, (s32) arg2);
 }
 void func_150E2FC0(Game10EF60Effect *arg0, EffectEvent *arg1, u8 arg2) {
-    struct127 *owner;
+    Actor *owner;
 
     if (arg2 == 0x2D) {
         owner = arg1->subject.actor;

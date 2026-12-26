@@ -9,7 +9,7 @@
 
 s32 func_15159370(void *, s8 *);
 
-u8 *func_15158BD0(struct127 *actor, u8 arg1, s32 arg2) {
+u8 *func_15158BD0(Actor *actor, u8 arg1, s32 arg2) {
     ActorStateEffect *effect;
 
     if (actor == 0) {

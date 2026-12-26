@@ -77,11 +77,11 @@ void func_15158D00(ActorStateEffect *arg0) {
     func_1514EDF0(arg0, arg0->actor);
     effect_free(arg0);
 }
-s32 func_15159084(struct127 *, u8);
-s32 func_15159120(struct127 *, u8);
-s32 func_15159184(struct127 *, u8);
+s32 func_15159084(Actor *, u8);
+s32 func_15159120(Actor *, u8);
+s32 func_15159184(Actor *, u8);
 s32 func_15159230(void *, void *, u8);
-s32 func_151592B8(struct127 *, u8);
+s32 func_151592B8(Actor *, u8);
 
 void func_15158D2C(ActorStateEffect *arg0) {
     s32 index;
@@ -151,7 +151,7 @@ void func_15158FA4(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2) {
         } else if (arg0->actor == arg1->unk_04.actor) {
             ActorStateEffect *dst = arg0;
 
-            dst->actor = (struct127 *)temp_v0;
+            dst->actor = (Actor *)temp_v0;
             dst->actorKey = arg1->unk_08;
         }
     } else if (temp_v0 == 4) {
@@ -162,7 +162,7 @@ void func_15158FA4(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-s32 func_15159084(struct127 *arg0, u8 arg1) {
+s32 func_15159084(Actor *arg0, u8 arg1) {
     s32 flags;
     s32 result;
 

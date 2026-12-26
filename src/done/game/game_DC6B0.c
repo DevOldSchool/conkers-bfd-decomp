@@ -33,7 +33,7 @@ void func_150AF200(s32 arg0, s32 arg1) {
 }
 extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
 
-void func_150AF2E0(void *arg0, struct178 *arg1) {
+void func_150AF2E0(void *arg0, Zone *arg1) {
     s32 temp_v0;
 
     temp_v0 = arg1->y;
@@ -368,7 +368,7 @@ void func_150AFE64(s32 owner) {
                      0, 0, 0, 0, 0, 0, 0, 0, 0,
                      0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         owner = (s32)D_800D154C;
-        func_150E2DB4(owner, ((struct127 *)owner)->unique_id,
+        func_150E2DB4(owner, ((Actor *)owner)->unique_id,
                      (s16)index, -1, 0.0f, 0.0f, -39.0f,
                      0.0f, 0.0f, -150.0f, 3, 255, 4, 0);
     }
@@ -523,7 +523,7 @@ typedef struct GameDC6B0Emission {
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_150B0348(struct127 *arg0, s32 arg1, s32 group) {
+void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     Vec3f position;
     GameDC6B0Burst burst;
     GameDC6B0Emission emission;

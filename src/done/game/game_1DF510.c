@@ -26,7 +26,7 @@ void bzero(void *, s32);
 void *memcpy(void *, const void *, u32);
 s32 actor_find_by_id(u8, void *);
 
-void func_151B2060(struct127 *actor) {
+void func_151B2060(Actor *actor) {
     s32 id;
     Game1DF510Grip packet;
     u8 *object;
@@ -35,7 +35,7 @@ void func_151B2060(struct127 *actor) {
         packet.actor = actor;
         packet.actorKey = actor->unique_id;
         id = actor_find_by_id(1, actor);
-        packet.other = (struct127 *)id;
+        packet.other = (Actor *)id;
         packet.otherKey = 1;
         packet.state = 0;
         bzero(packet.effects, 0xC);
@@ -52,8 +52,8 @@ void func_151B2690();
 
 void func_151B2100(void *owner) {
     Game1DF510Grip *temp_v1;
-    struct127 *temp_a1;
-    struct127 *actor;
+    Actor *temp_a1;
+    Actor *actor;
     u8 previous_state;
     s16 state;
 
@@ -111,8 +111,8 @@ void func_151B22C8(void *arg0) {
     func_15149368(arg0);
 }
 s32 func_151B22F4(TimedEffect *arg0) {
-    struct127 *owner;
-    struct127 *entry;
+    Actor *owner;
+    Actor *entry;
 
     owner = ((Game1DF510Grip *)(arg0 + 1))->actor;
     entry = ((Game1DF510Grip *)(arg0 + 1))->other;
@@ -150,8 +150,8 @@ typedef struct Game1DF510Request {
 } Game1DF510Request;
 
 void func_151B2348(void *owner) {
-    struct127 *actor;
-    struct127 *other;
+    Actor *actor;
+    Actor *other;
     Game1DF510Grip *slots;
     Game1DF510Request request;
     Game1DF510Pair pair;
@@ -234,7 +234,7 @@ void func_151B2348(void *owner) {
 }
 
 void func_151B2690(void *owner) {
-    struct127 *actor;
+    Actor *actor;
     Game1DF510Grip *slots;
     Game1DF510Request request;
     Game1DF510Pair pair;

@@ -48,13 +48,13 @@ typedef struct GameDDB60Particles {
     s16 field3C, field3E;
     s32 field40;
 } GameDDB60Particles;
-s16 func_15143E24(struct127 *);
+s16 func_15143E24(Actor *);
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, void *, u8, s32);
 void func_151C329C(void *, u8, s32);
 
-void func_150B06B0(GameDDB60Actor *arg0, struct127 *arg1, u8 arg2, s32 group) {
+void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
     Vec3f position;
     s8 angle;
     GameDDB60Hit hit;

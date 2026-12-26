@@ -9,8 +9,8 @@
 s32 player_get_stat(s16, s16);
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void level_wmp_raptor_camera_update(struct108 *arg0) {
-    struct108 *state;
+void level_wmp_raptor_camera_update(Camera *arg0) {
+    Camera *state;
 
     state = arg0;
     if (player_get_stat(state->actor->playerIndex, 1) == 9) {

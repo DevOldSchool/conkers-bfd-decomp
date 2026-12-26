@@ -11,12 +11,12 @@ void func_1503E5F8(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void guMtxL2F(void *, s32);
 void *func_15073118(void *, s32, s32, f32, f32, f32, f32, f32, f32, f32, s32);
 
-s32 func_150C8730(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150C8730(ActorAttachment *arg0, Actor *arg1) {
     s32 kind;
     struct197 *state;
     s32 base;
     u8 flag;
-    struct127 *object;
+    Actor *object;
     f32 *m;
     s32 offset;
     u8 transform[0x40];

@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families.md
  */
 
-s32 func_15159120(struct127 *arg0, u8 arg1) {
+s32 func_15159120(Actor *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
@@ -23,7 +23,7 @@ s32 func_15159120(struct127 *arg0, u8 arg1) {
     return var_v1;
 }
 
-s32 func_15159184(struct127 *arg0, u8 arg1) {
+s32 func_15159184(Actor *arg0, u8 arg1) {
     s32 var_v1;
 
     if ((arg1 == 2) || (arg1 == 3)) {
@@ -43,7 +43,7 @@ s32 func_15159184(struct127 *arg0, u8 arg1) {
     }
     return var_v1;
 }
-s32 func_15159230(struct127 *arg0, Vec3f *arg1, u8 arg2) {
+s32 func_15159230(Actor *arg0, Vec3f *arg1, u8 arg2) {
     s32 var_v1;
 
     if ((arg0->x_position != arg1->x) || (arg0->y_position != arg1->y) || (arg0->z_position != arg1->z)) {
@@ -63,7 +63,7 @@ s32 func_15159230(struct127 *arg0, Vec3f *arg1, u8 arg2) {
  */
 u16 D_8008B040 = 0x3B3C;
 
-s32 func_151592B8(struct127 *arg0, u8 arg1) {
+s32 func_151592B8(Actor *arg0, u8 arg1) {
     s32 var_v1;
     s32 var_v0;
     union { u16 value; u8 bytes[2]; } data;
@@ -92,7 +92,7 @@ s32 func_151592B8(struct127 *arg0, u8 arg1) {
     return var_v1;
 }
 
-s32 func_15159370(struct127 *arg0, s8 *arg1) {
+s32 func_15159370(Actor *arg0, s8 *arg1) {
     u8 var_v1;
     u8 temp_v0;
     u8 temp_v0_2;
@@ -132,7 +132,7 @@ s32 func_15159370(struct127 *arg0, s8 *arg1) {
 /* Call context: func_1514ECE0: unique active declaration in the allowed source */
 s32 func_1514ECE0();
 
-u8 func_1515942C(struct127 *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
+u8 func_1515942C(Actor *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) {
     s32 actual;
     AttachedEffect *sp38;
     u8 var_t2;
@@ -656,7 +656,7 @@ u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
 }
 s32 func_1514ECE0();
 
-s32 func_1515A920(struct127 *arg0, s32 *arg1) {
+s32 func_1515A920(Actor *arg0, s32 *arg1) {
     AttachedEffect *sp1C;
     s32 temp_v1;
 
@@ -698,7 +698,7 @@ void *func_151A8B20(void *, s16, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 /* An entry of D_8008F984: func_151A9060 calls it with the trigger zone and the number of the entry. */
-void func_1515A974(struct178 *zone, s32 arg1) {
+void func_1515A974(Zone *zone, s32 arg1) {
     typedef struct { u8 bytes[4]; } Byte4;
     typedef struct { s32 words[10]; } Copy40;
     Game1865D0A974Descriptor descriptor;

@@ -22,7 +22,7 @@ typedef struct {
     u8 field_18;
 } Game1D8DE0Packet;
 
-void func_151AB930(struct127 *arg0) {
+void func_151AB930(Actor *arg0) {
     TimedEffect *temp_v0;
     Game1D8DE0Packet packet;
 
@@ -53,9 +53,9 @@ void func_151AB9C8(TimedEffect *arg0) {
     state = (Game1D8DE0Packet *)(arg0 + 1);
     if (*(s32 *)state->field_0 == 0) {
         invalid = 1;
-    } else if (((struct127 *)state->field_0)->unique_id != state->field_4) {
+    } else if (((Actor *)state->field_0)->unique_id != state->field_4) {
         invalid = 1;
-    } else if (((struct127 *)state->field_0)->animationId.uh != state->field_8) {
+    } else if (((Actor *)state->field_0)->animationId.uh != state->field_8) {
         invalid = 1;
     }
     if (!invalid) {
@@ -79,9 +79,9 @@ void func_151AB9C8(TimedEffect *arg0) {
                     sineYaw = effect_cos_byte(yaw);
                     cosineYaw = effect_cos_byte(yaw - 0x40);
                     speed = (func_150ADA68() * 713.0f + 500.0f) * 0.01f;
-                    position[0] = ((struct127 *)state->field_0)->x_position + 30.0f * sinePitch * cosineYaw;
-                    position[1] = ((struct127 *)state->field_0)->y_position - 75.0f * cosinePitch;
-                    position[2] = ((struct127 *)state->field_0)->z_position + 30.0f * sinePitch * sineYaw;
+                    position[0] = ((Actor *)state->field_0)->x_position + 30.0f * sinePitch * cosineYaw;
+                    position[1] = ((Actor *)state->field_0)->y_position - 75.0f * cosinePitch;
+                    position[2] = ((Actor *)state->field_0)->z_position + 30.0f * sinePitch * sineYaw;
                     velocity[0] = speed * sinePitch * cosineYaw;
                     velocity[1] = -speed * cosinePitch;
                     velocity[2] = speed * sinePitch * sineYaw;
@@ -109,10 +109,10 @@ void func_151ABD54(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (arg2 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (struct struct127 *)arg1->subject.address;
+            temp_v0->actor = (struct Actor *)arg1->subject.address;
             temp_v0->actorKey = arg1->unk_08;
         }
     }

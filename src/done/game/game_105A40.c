@@ -42,7 +42,7 @@ void *func_150E7FEC(f32, u8, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
 
-void func_150D85AC(struct127 *arg0) {
+void func_150D85AC(Actor *arg0) {
     f32 position[3];
 
     position[0] = arg0->x_position;

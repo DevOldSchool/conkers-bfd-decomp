@@ -195,7 +195,7 @@ typedef struct Game39750SparkExtra {
     f32 unused;
 } Game39750SparkExtra;
 
-void func_1500C8D0(struct178 *arg0, f32 arg1) {
+void func_1500C8D0(Zone *arg0, f32 arg1) {
     f32 count;
     f32 inv;
 
@@ -295,7 +295,7 @@ void func_1500C8D0(struct178 *arg0, f32 arg1) {
     }
 }
 
-void func_1500CE4C(struct178 *arg0, f32 arg1) {
+void func_1500CE4C(Zone *arg0, f32 arg1) {
     f32 count;
     f32 inv;
 
@@ -526,7 +526,7 @@ void func_1500D8C8(void *arg0, f32 arg1) {
 }
 #define RANDF_LIT() ((f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * 1.5259022e-05f)
 
-void func_1500DE88(struct178 *arg0, f32 arg1) {
+void func_1500DE88(Zone *arg0, f32 arg1) {
     f32 count;
     f32 y;
 

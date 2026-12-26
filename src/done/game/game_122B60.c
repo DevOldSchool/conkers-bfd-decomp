@@ -20,7 +20,7 @@ const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
 void func_150F631C(TimedEffect *);
 void *memcpy(void *, const void *, u32);
 
-s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
+s32 func_150F56B0(ActorAttachment *attachment, Actor *actor) {
     struct197 *animation;
     f32 weight;
     s32 frame;
@@ -79,7 +79,7 @@ typedef struct Game122B60Command {
     u32 w1;
 } Game122B60Command;
 
-s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150F5A54(ActorAttachment *arg0, Actor *arg1) {
     struct197 *animation;
     Game122B60Command *commands;
     s32 remaining;
@@ -142,7 +142,7 @@ s32 func_150F5A54(ActorAttachment *arg0, struct127 *arg1) {
     commands[index].w0 = (value & 0xFFF) | 0xF2002000;
     return 0;
 }
-void func_150F5C08(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void func_150F5C08(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     struct {
         void *field_0;
         u8 field_4;
@@ -197,7 +197,7 @@ typedef struct Game122B60Payload {
 
 void func_150F5C98(TimedEffect *arg0) {
     Game122B60Payload *state;
-    struct127 *actor;
+    Actor *actor;
     Game122B60SparkPacket packet;
     f32 tail;
     Vec3f start;
@@ -305,7 +305,7 @@ void func_150F6138(s32 arg0, s32 arg1, u8 arg2) {
 void func_15145EA4(s32 *, s32 *, s32, s32);
 
 void func_150F6178(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game3E890Controller *entry;
     Vec3f vector0;
     Vec3f vector1;

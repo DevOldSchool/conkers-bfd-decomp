@@ -49,8 +49,8 @@ s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
-void func_150FE0B8(struct127 *, Vec3f *, u8, s32);
-void func_150FE288(struct127 *);
+void func_150FE0B8(Actor *, Vec3f *, u8, s32);
+void func_150FE288(Actor *);
 /* This unit's .data section, one byte at 0x80088B80 plus alignment to
  * 0x80088B90 (partial: the start is the nearest boundary).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
@@ -71,17 +71,17 @@ void func_150FDF38(void *actor, u8 arg1, s32 group,
     if (actor == 0) {
         return;
     }
-    if (((struct127 *)actor)->jointMatrices != NULL) {
+    if (((Actor *)actor)->jointMatrices != NULL) {
         locals.source_ptr = &D_800A1F70;
         locals.target_ptr = &D_800A1F88;
         locals.input_ptr = &locals.input;
         locals.output_ptr = &locals.output;
         func_15145EA4((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
-                      (s32)&((struct127 *)actor)->jointMatrices[D_80088B80], 2);
+                      (s32)&((Actor *)actor)->jointMatrices[D_80088B80], 2);
     } else {
-        locals.input.x = ((struct127 *)actor)->x_position;
-        locals.input.y = ((struct127 *)actor)->y_position + 56.0f;
-        locals.input.z = ((struct127 *)actor)->z_position;
+        locals.input.x = ((Actor *)actor)->x_position;
+        locals.input.y = ((Actor *)actor)->y_position + 56.0f;
+        locals.input.z = ((Actor *)actor)->z_position;
         locals.output = locals.input;
     }
     func_151D3E6C(actor, &locals.input, &locals.output,
@@ -98,7 +98,7 @@ void func_150FDF38(void *actor, u8 arg1, s32 group,
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150FE0B8(struct127 *actor, Vec3f *arg1, u8 arg2, s32 group) {
+void func_150FE0B8(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
     f32 values[2];
     u8 mask;
     u8 *object;
@@ -140,7 +140,7 @@ typedef struct {
 
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_150FE288(struct127 *arg0) {
+void func_150FE288(Actor *arg0) {
     Game12B250EventPacket packet;
 
     if (arg0->camera != 0) {

@@ -74,11 +74,11 @@ typedef struct GameF3270Payload {
     BloodDripEffect *unk_04;  // from func_150C5F94
 } GameF3270Payload;
 
-s32 func_150C5F94(struct127 *, ActorStateEffect *);
+s32 func_150C5F94(Actor *, ActorStateEffect *);
 
 void func_150C5F40(ActorStateEffect *arg0) {
     GameF3270Payload *payload;
-    struct127 *actor;
+    Actor *actor;
 
     payload = (GameF3270Payload *)(arg0 + 1);
     actor = arg0->actor;
@@ -120,7 +120,7 @@ typedef struct GameF3270RayPacket {
     f32 result;
 } GameF3270RayPacket;
 
-s32 func_150C5F94(struct127 *owner, ActorStateEffect *arg1) {
+s32 func_150C5F94(Actor *owner, ActorStateEffect *arg1) {
     GameF3270SpawnPacket packet;
     GameF3270RayPacket ray;
     void *spawned;
@@ -313,7 +313,7 @@ u8 func_151D8E20(void);
 s32 func_150C6460(ActorStateEffect *effect) {
     void *result;
     Vec3f position;
-    struct127 *actor;
+    Actor *actor;
 
     result = 0;
     actor = effect->actor;

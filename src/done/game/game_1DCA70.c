@@ -18,7 +18,7 @@ void func_1504715C(void *, void *);
 static const f32 D_800AA0F0[3] = { -19.0f, 0.0f, 25.0f };
 static const f32 D_800AA0FC[3] = { 19.0f, 0.0f, 25.0f };
 
-s32 func_151AF5C0(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
+s32 func_151AF5C0(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
     const f32 *var_a0;
     s32 var_a2;
@@ -83,7 +83,7 @@ void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     u8 buffer[0x20];
     f32 ground;

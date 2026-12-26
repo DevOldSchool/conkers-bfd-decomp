@@ -338,11 +338,11 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
     }
     return gdl;
 }
-struct178 *func_1515EB84(s32, s32, s32, s32, LevelPointLink *);
+Zone *func_1515EB84(s32, s32, s32, s32, LevelPointLink *);
 void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
 
 void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 arg6) {
-    struct178 *result;
+    Zone *result;
     s32 i;
     s32 value;
     u8 tint[3];
@@ -386,7 +386,7 @@ void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 
 
 void func_1515E43C(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4,
                    u8 *arg5, u8 *arg6, u8 *arg7) {
-    struct178 *temp_v0;
+    Zone *temp_v0;
 
     temp_v0 = func_1515EB84(arg0, y, arg2, 0, D_800DCD84);
     if (temp_v0 != 0) {
@@ -488,11 +488,11 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
     color[2] = value;
 }
 
-s32 func_150A1DA0(struct127 *, struct178 *, s32);
+s32 func_150A1DA0(Actor *, Zone *, s32);
 
-struct178 *func_1515EB84(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
-    struct127 actor;
-    struct178 *entry;
+Zone *func_1515EB84(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
+    Actor actor;
+    Zone *entry;
 
     actor.x_position = (f32)arg0;
     actor.y_position = (f32)y;
@@ -671,7 +671,7 @@ void func_1515F170(s32 arg0, u8 disabled) {
         } while (var_v0 != 0);
     }
 }
-f32 func_15144598(struct178 *);
+f32 func_15144598(Zone *);
 extern void *func_10003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 WeightedZone *func_1515F1B0(s32 zone) {
@@ -681,14 +681,14 @@ WeightedZone *func_1515F1B0(s32 zone) {
     if (var_v1 == 0) {
         return 0;
     }
-    var_v1->zone = (struct178 *)zone;
+    var_v1->zone = (Zone *)zone;
     if (zone != 0) {
-        var_v1->volume = func_1514462C((struct178 *)zone);
+        var_v1->volume = func_1514462C((Zone *)zone);
     } else {
         var_v1->volume = 0.0f;
     }
     if (zone != 0) {
-        var_v1->area = func_15144598((struct178 *)zone);
+        var_v1->area = func_15144598((Zone *)zone);
     } else {
         var_v1->area = 0.0f;
     }
@@ -700,7 +700,7 @@ void func_1515F25C(WeightedZone **arg0, WeightedZone *arg1) {
     *arg0 = arg1;
 }
 
-void func_1515F270(struct127 *arg0, struct178 *arg1) {
+void func_1515F270(Actor *arg0, Zone *arg1) {
     void (*temp_v1)(void *, void *);
     s32 temp_v0;
 
@@ -714,7 +714,7 @@ void func_1515F270(struct127 *arg0, struct178 *arg1) {
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
-void func_1515F2B8(struct127 *actor, s32 arg1) {
+void func_1515F2B8(Actor *actor, s32 arg1) {
     func_1505D024(actor, 0x6001D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0State {
@@ -738,7 +738,7 @@ void func_1515F2E8(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
     }
 }
 
-void func_1515F338(struct127 *arg0, s32 arg1) {
+void func_1515F338(Actor *arg0, s32 arg1) {
     u8 r;
     u8 g;
     u8 b;
@@ -829,19 +829,19 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
         }
     }
 }
-void func_1515FB94(struct127 *actor, s32 arg1) {
+void func_1515FB94(Actor *actor, s32 arg1) {
     func_1505D024(actor, 0x6002D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
-    struct127 *actor_98;
+    Actor *actor_98;
 } Game18A8F0LookupResult;
 
 Game18A8F0LookupResult *func_15105C24(s32);
 
-void func_1515FBC4(struct127 *arg0, s32 arg1) {
+void func_1515FBC4(Actor *arg0, s32 arg1) {
     Game18A8F0LookupResult *result;
-    struct127 *actor = 0;
+    Actor *actor = 0;
     s32 actor_index;
 
     result = func_15105C24(arg1);
@@ -860,12 +860,12 @@ s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 void func_1515FC34(s32 actor, s32 arg1) {
     func_1505D024((void *)actor, 0x33, 0xC000, -1);
 }
-void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 void func_1507CD64(u8 *, s32);
 s32 func_150AD960(s16, s16, s32, s32);
 
-void func_1515FC60(struct127 *actor, struct178 *arg1) {
+void func_1515FC60(Actor *actor, Zone *arg1) {
     s32 distance;
     f32 limit;
     f32 scaled;

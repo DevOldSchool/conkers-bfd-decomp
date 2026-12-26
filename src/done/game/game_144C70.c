@@ -197,7 +197,7 @@ typedef struct Game144C70MotionState {
     f32 unk84;
 } Game144C70MotionState;
 
-void func_15117D3C(PlacedObject *arg0, struct127 *arg1) {
+void func_15117D3C(PlacedObject *arg0, Actor *arg1) {
     s32 lo;
     s32 motion;
 
@@ -251,7 +251,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     s32 i;
     f32 speed;
     f32 accel;
-    struct127 *actor;
+    Actor *actor;
     Game144C70NestedState *nested;
     f32 dy;
     f32 dz;
@@ -260,13 +260,13 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     s32 sound;
     f32 radius;
     f32 scale;
-    struct127 *found;
+    Actor *found;
     f32 top;
     f32 x;
     f32 y;
     f32 z;
     f32 pos[3];
-    struct127 *other;
+    Actor *other;
     s32 state;
     s32 started;
     s32 flag4;
@@ -773,7 +773,7 @@ void func_15118F24(PlacedObject *arg0) {
         }
     }
 }
-void func_151193AC(PlacedObject *arg0, struct127 *arg1) {
+void func_151193AC(PlacedObject *arg0, Actor *arg1) {
     s32 temp_v0;
 
     if ((arg1->interaction_state == 1) && (arg1->parentIndexPlusOne == 0)) {
@@ -972,7 +972,7 @@ void func_151196D4(Game144C70VertexState *arg0) {
     }
 }
 s32 guRandom(void);
-struct127 *func_1505EFD0(s32);
+Actor *func_1505EFD0(s32);
 
 void func_15119938(Game144C70VertexState *arg0) {
     f32 dist;
@@ -981,7 +981,7 @@ void func_15119938(Game144C70VertexState *arg0) {
     s32 offset;
     s32 i;
     f32 *pair;
-    struct127 *player;
+    Actor *player;
     f32 posX;
     f32 posY;
     f32 posZ;

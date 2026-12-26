@@ -14,9 +14,9 @@ s32 func_1509BE40(s32, s32, s32, ...);
 void camera_push_command(void *, s32, void *);
 ViewCommand *func_1512D604(u8 *);
 s32 func_1512D6B0(void *);
-void func_1512D6F0(struct108 *);
+void func_1512D6F0(Camera *);
 void func_151C9ED4(void *);
-void func_151C9BA0(struct108 *, s32);
+void func_151C9BA0(Camera *, s32);
 void func_15127EB8(void *);
 void func_15126138(u8 *);
 void func_1512E8E0(void *);
@@ -43,7 +43,7 @@ s32 D_80089524[] = { 0, 0, 0, 0 };
 s32 D_80089534[] = { 0, 0, 0, 0 };
 Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
 
-void func_15128CB0(struct108 *camera) {
+void func_15128CB0(Camera *camera) {
     ViewCommand *command;
 
     camera->zoneCommandReceived = 0;

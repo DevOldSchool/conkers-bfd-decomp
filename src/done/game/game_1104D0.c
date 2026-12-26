@@ -39,7 +39,7 @@ SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     object->source.z = arg11;
     object->speed = speed;
     object->startY = y;
-    object->targetActor = (struct127 *)targetActor;
+    object->targetActor = (Actor *)targetActor;
     object->unk_40 = arg6;
     object->overrunTimer = 0;
     object->soundHandle = 0;

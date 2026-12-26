@@ -382,7 +382,7 @@ typedef struct Game50D80Object {
 } Game50D80Object;
 
 typedef struct Game50D80ActorRef {
-    struct127 *actor;
+    Actor *actor;
     u8 type;
 } Game50D80ActorRef;
 
@@ -390,7 +390,7 @@ void func_10011FB0(s32);
 void func_15023440(TextSlot *, s32);
 TextSlot *func_150234A4(s32, s32);
 void func_1501C730(s32, s32, s32, s32, s32);
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 s32 func_15053430(u8 *);
 void func_1505959C(void *, s32, void *);
 void func_15060F28(u8 *, s32);
@@ -425,15 +425,15 @@ s32 func_1519D030(void *, s32, s16, u8, u8, s32);
 void func_151A9390(u8, u8, void *, f32 *, f32, f32, s16, u8, s32);
 s32 func_151BE850(Vec3f *, f32, u8, u8, u8, s32, s32);
 void func_151C970C(s32, void *);
-void func_151C9DE8(struct108 *, u8, s8, u8, s32);
+void func_151C9DE8(Camera *, u8, s8, u8, s32);
 void func_151C9ED4(void *);
 void func_151CD35C(s32);
 void func_151CD394(s32);
 void func_151DE7D4(void);
 void func_151E53E8(s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1507E7E4(struct127 *, u8, u8, u16, s32);
-void func_1507EB4C(struct127 *, s32);
+void func_1507E7E4(Actor *, u8, u8, u16, s32);
+void func_1507EB4C(Actor *, s32);
 void func_150B7220(s32, s32, s32, s32);
 void *func_1516A7B0(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
@@ -447,7 +447,7 @@ void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
 u8 D_80084110[6] = { 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF };
 
 s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 arg4,
-                  struct127 *actor, Game50D80Object *object, void *state, s32 flag) {
+                  Actor *actor, Game50D80Object *object, void *state, s32 flag) {
     if (D_800E0BF4 != 0 && (record->kind == 7 || record->kind == 0xE || record->kind == 0xF ||
                             record->kind == 0x10 || record->kind == 0x12)) {
         s32 index;
@@ -1209,7 +1209,7 @@ typedef struct Game50D80Link {
     s16 kind;
 } Game50D80Link;
 
-/* struct127 view: attachedEffects as the list of effect links */
+/* Actor view: attachedEffects as the list of effect links */
 typedef struct Game50D80ActorView {
     u8 pad0[0x2F4];
     Game50D80Link *links;
@@ -1221,7 +1221,7 @@ s32 func_15023BB0(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
 void func_1507DE4C(void *);
 void func_150AF738(s16, u8, void *);
 void func_150B2494(void *, s32, s32);
-void func_150BAA14(struct127 *, u8, s32);
+void func_150BAA14(Actor *, u8, s32);
 void func_150BEF7C(s32);
 void func_150C1F60(u8);
 void func_150C2290(u8);
@@ -1277,13 +1277,13 @@ void func_15177F90(u8, s32, u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1518B264(void *, f32, f32, s32, u8);
 void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
 void func_1518B6B0(f32, f32, f32, u8, s32);
-s32 func_151925C4(struct127 *, s16, u8, s32);
+s32 func_151925C4(Actor *, s16, u8, s32);
 s32 func_15192D48(void *, s16, u8, s32);
 void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
 void func_1519EB8C(f32 *, u16, s16, u8, s32);
 void func_1519ED84(f32 *, s32, s16, u8, s32);
-void func_151A0A10(struct127 *, s16, u8, s32);
-void func_151A3390(struct127 *, u8);
+void func_151A0A10(Actor *, s16, u8, s32);
+void func_151A3390(Actor *, u8);
 void func_151AF4D0(void *, u8, u8, s32);
 s32 func_151B5240(s16, u8, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
@@ -1411,7 +1411,7 @@ typedef struct Game50D80Packet194 {
     s32 unk48;
 } Game50D80Packet194;
 
-s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s32 arg4, struct127 *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
+s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s32 arg4, Actor *arg5, void *arg6, Vec3f *arg7, s32 arg8) {
     if (arg0->type == 0xB) {
         s32 volume;
         s32 level;
@@ -2570,7 +2570,7 @@ void func_15188AD0(s32);
 void func_151557FC(s32, s32, f32);
 void func_15155F90(void);
 s32 func_150238D8(Game50D80FadeOwner *, s32, u32 *, s32, s32, s32, s16 *);
-s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner, struct127 *actor, void *arg6, f32 *arg7, s32 arg8, s32 arg9) {
+s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner, Actor *actor, void *arg6, f32 *arg7, s32 arg8, s32 arg9) {
     s32 vol;
     s32 len;
     Game50D80Fade *snd;
@@ -2842,11 +2842,11 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
 
 
 void *actor_find_by_id(u8);
-s32 func_150265CC(Game50D80CommandFields *, s32, s32, s32, s32, struct127 *, void *, Vec3f *, s32);
-s32 func_15029BB8(Game50D80Record *, s32, s32, s32, s32, struct127 *, void *, f32 *, s32, s32);
+s32 func_150265CC(Game50D80CommandFields *, s32, s32, s32, s32, Actor *, void *, Vec3f *, s32);
+s32 func_15029BB8(Game50D80Record *, s32, s32, s32, s32, Actor *, void *, f32 *, s32, s32);
 
 void func_1502A8A0(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner) {
-    struct127 *actor;
+    Actor *actor;
     void *object;
     void *state;
     GameTrackChannel *entry;

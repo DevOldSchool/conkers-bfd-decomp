@@ -17,7 +17,7 @@
 
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 
-void func_1504CA60(struct127 *arg0) {
+void func_1504CA60(Actor *arg0) {
     f32 horizontal;
     f32 vertical;
 
@@ -149,19 +149,19 @@ typedef struct Game79F10Motion {
 } Game79F10Motion;
 
 void func_1506045C(void *, s32, s32, f32, s32);
-void func_15051558(struct127 *, f32, f32, u16);
+void func_15051558(Actor *, f32, f32, u16);
 f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
 s32 func_1000F568(s32, s32);
 void func_1502178C(void *, s32, s32);
-void func_1502EA0C(struct127 *, s32, s32, s32, s32, s32);
-void func_1502EA50(struct127 *);
+void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
+void func_1502EA50(Actor *);
 void func_1504BA38(void *);
-void func_1504BB88(struct127 *);
+void func_1504BB88(Actor *);
 void func_1504C0E8(u8 *, s32, f32);
 void func_1504C9E4(void *, s8, u8);
-void func_1504CA60(struct127 *);
+void func_1504CA60(Actor *);
 void func_1505250C(void *, s32);
 void func_150585F0(u8 *, f32);
 void func_15059C84(void *);
@@ -169,7 +169,7 @@ void func_1505A3A8(f32, void *, f32, f32, u8);
 f32 func_1505A5CC(void *);
 u16 func_1505A630(f32, f32, s32);
 void func_1505A770(void *);
-void func_1505B5F8(struct127 *, f32);
+void func_1505B5F8(Actor *, f32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1505D6F0(void *, s32);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
@@ -181,7 +181,7 @@ void func_1506E8D8(void);
 void func_1506E9D8(void);
 s32 func_15083568(s32, s32, f32, s32);
 void * actor_find_by_id(u8);
-void func_15087E54(s32, struct127 *);
+void func_15087E54(s32, Actor *);
 s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 f32 func_150AD78C(f32);
 void func_150D7790(u8 *, s32);
@@ -208,11 +208,11 @@ void func_1507CD64(void *, s32);
 void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
 void func_15121490(void *, u16 *);
-s32 func_151279A0(struct127 *, OSContPad *);
+s32 func_151279A0(Actor *, OSContPad *);
 
 /* Per-frame update of a player-controlled actor: reads the pad, picks heading and speed for the current state, moves the
  * actor against the world and starts the matching animations. */
-void func_1504CB98(struct127 *arg0) {
+void func_1504CB98(Actor *arg0) {
     u16 prevHeading;
     u16 heading;
     u8 side;
@@ -903,7 +903,7 @@ void func_1504CB98(struct127 *arg0) {
             turnMode = 0x14;
         } else if ((((Game79F10ActorState *)arg0->extension)->unk_17 != 0) && (arg0->carriedActor == 0)) {
             f32 deltaX;
-            struct127 *target;
+            Actor *target;
             target = actor_find_by_id(6);
             if (target != NULL) {
                 distance = func_1505A6F8(target, arg0);
@@ -1112,7 +1112,7 @@ void func_1504CB98(struct127 *arg0) {
     }
     if ((((Game79F10ActorState *)arg0->extension)->unk_95 != 0) && (arg0->stunned == 0) && (arg0->camera != NULL) && (arg0->camera->movementMode != 0x100)) {
         s32 index;
-        struct178 *point;
+        Zone *point;
         f32 climb;
 
         climb = D_800CC284->stick_y;
@@ -1423,7 +1423,7 @@ void func_1504CB98(struct127 *arg0) {
             if ((arg0->stunned == 0) && (arg0->camera != NULL) && (arg0->camera->movementMode != 0x100)) {
                 s32 index;
                 s32 climbAnimation;
-                struct178 *point;
+                Zone *point;
                 f32 climb;
                 f32 top;
                 f32 edge;
@@ -1675,7 +1675,7 @@ void func_1504CB98(struct127 *arg0) {
 }
 
 void func_1510F820(void *, void *, f32 *, f32 *, f32 *, f32 *, f32 *);
-f32 func_1505210C(struct127 *, f32, f32, f32 *, f32);
+f32 func_1505210C(Actor *, f32, f32, f32 *, f32);
 void func_1505A250(f32, f32, f32, f32 *, f32 *);
 f32 fabsf(f32);
 f32 sqrtf(f32);
@@ -1688,7 +1688,7 @@ f32 sqrtf(f32);
  * rise (0x800992E0), and the 1 compared with |x| and |z| stays in $f16 while
  * the 1.0f stored to x and z is built again. Equal spellings merge them; which
  * use had which spelling is not known. */
-void func_150511E8(struct127 *arg0) {
+void func_150511E8(Actor *arg0) {
     f32 x;
     f32 z;
     f32 normalX;
@@ -1778,9 +1778,9 @@ u16 func_1505A630(f32, f32, s32);
 // RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C), but func_15051558 passes anim un-narrowed (li a1,0xD0/0x101 then jal); a u16 prototype here scores 1520 (u16 anim too: 769)
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 void func_1506E8D8(void);
-void func_15087EF0(s32, struct127 *);
+void func_15087EF0(s32, Actor *);
 
-void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
+void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
     f32 x;
     f32 z;
     f32 rate;
@@ -2029,7 +2029,7 @@ f32 math_atan2(f32, f32);
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
-f32 func_1505210C(struct127 *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
+f32 func_1505210C(Actor *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
     f32 sp34;
     f32 sp2C;
     f32 temp_fa0;

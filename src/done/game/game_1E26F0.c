@@ -44,18 +44,18 @@ s32 func_151B5240(s16 initialTimer, u8 arg1, s32 group) {
     return temp_v0;
 }
 typedef struct {
-    struct127 *first;
-    struct127 *second;
+    Actor *first;
+    Actor *second;
     u8 firstFlag;
     u8 secondFlag;
 } Game1E26F0Pair;
 
 typedef struct {
     Vtx_t vertices[2][44];
-    struct127 *first;
+    Actor *first;
     u8 firstFlag;
     u8 pad585[3];
-    struct127 *second;
+    Actor *second;
     u8 secondFlag;
     u8 pad58D[3];
     f32 width;

@@ -10,11 +10,11 @@
 void func_1505D2B8(void *, u8);
 s32 func_1507D754(u8 *);
 void func_15055B0C(u8 *, s32);
-void func_15053694(struct127 *);
+void func_15053694(Actor *);
 void func_150536D0(u8 *);
 void func_15060F28(u8 *, s32);
 
-s32 func_15053430(struct127 *owner) {
+s32 func_15053430(Actor *owner) {
     u8 flags;
     u8 index;
 
@@ -56,9 +56,9 @@ s32 func_15053430(struct127 *owner) {
 
 /* Call context: func_15060F28: unique active project prototype */
 void func_15060F28(u8 *, s32);
-s32 func_15053430(struct127 *);
+s32 func_15053430(Actor *);
 
-s32 func_150535F4(struct127 *owner) {
+s32 func_150535F4(Actor *owner) {
     u8 flags;
     u8 temp_v1;
 
@@ -78,9 +78,9 @@ s32 func_150535F4(struct127 *owner) {
     return 0;
 }
 /* Call context: func_1506160C: unique active project prototype */
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 
-void func_15053694(struct127 *arg0) {
+void func_15053694(Actor *arg0) {
     arg0->interaction_state = 8;
     arg0->collisionRadius = 0;
     arg0->collisionHalfHeight = 0;

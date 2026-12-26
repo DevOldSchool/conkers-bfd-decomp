@@ -146,9 +146,9 @@ s32 *actor_find_by_spawn_index(s32);
 
 void func_1509C8FC(s32 arg0, s32 arg1) {
     f32 var_fv0;
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
-    temp_v0 = (struct127 *)actor_find_by_spawn_index(arg0 & 0xFFF);
+    temp_v0 = (Actor *)actor_find_by_spawn_index(arg0 & 0xFFF);
     if (temp_v0 != 0) {
         if (gCameras->movementMode & 0x100) {
             var_fv0 = gCameras->unk_760;

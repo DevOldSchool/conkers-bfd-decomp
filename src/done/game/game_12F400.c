@@ -209,7 +209,7 @@ s32 func_151026BC(Game12F400Object *owner, s16 lifetime, u8 arg2, u8 aimed, u8 a
 }
 void func_151403A8();
 
-void func_151027E8(struct127 *arg0) {
+void func_151027E8(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;

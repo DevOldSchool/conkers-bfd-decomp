@@ -41,14 +41,14 @@ typedef struct Game130CB0Record {
     s32 flags;
     u8 pad14[4];
     s32 remaining;
-    struct127 *source;
+    Actor *source;
     u8 pad20[4];
     u16 field24;
 } Game130CB0Record;
 s32 func_15103910(void *arg0, s32 *arg1, u32 *arg2, s32 *arg3, s32 *arg4, s32 *arg5, u16 *arg6) {
     s16 remaining;
     Game130CB0Record *record;
-    struct127 *source;
+    Actor *source;
 
     record = arg0;
     source = record->source;
@@ -96,7 +96,7 @@ s32 func_15103AA0(void *arg0, s32 *arg1, u32 *arg2, s32 *arg3,
                   s32 *arg4, s32 *arg5, u16 *arg6) {
     u32 remaining;
     Game130CB0Record *record;
-    struct127 *source;
+    Actor *source;
 
     record = arg0;
     source = record->source;
@@ -143,7 +143,7 @@ s32 func_15103910(void *, s32 *, u32 *, s32 *, s32 *, s32 *, u16 *);
 s32 func_15103AA0(void *, s32 *, u32 *, s32 *, s32 *, s32 *, u16 *);
 
 void func_15103C14(s32 arg0, s32 arg1, u32 arg2, s32 arg3, s32 arg4) {
-    struct127 *actor;
+    Actor *actor;
     s32 special;
 
     special = 0;

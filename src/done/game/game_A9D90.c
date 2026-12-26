@@ -13,7 +13,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void func_1507C8E0(struct127 *arg0, s32 deathStageTicks) {
+void func_1507C8E0(Actor *arg0, s32 deathStageTicks) {
     arg0->extension->deathStage = 2;
     arg0->extension->deathStageTicks = deathStageTicks;
 }
@@ -29,10 +29,10 @@ typedef struct GameA9D90Status {
     s16 elapsed;
 } GameA9D90Status;
 
-void func_1506160C(struct127 *, u8, u8, u8, u8);
-void func_1507CD0C(struct127 *);
+void func_1506160C(Actor *, u8, u8, u8, u8);
+void func_1507CD0C(Actor *);
 void func_1507D4F8(s32);
-void func_1507E1D0(struct127 *, f32 *, f32 *, f32 *);
+void func_1507E1D0(Actor *, f32 *, f32 *, f32 *);
 s32 player_get_stat(s32, s16);
 void func_1517F814(s32, f32, f32, f32, s32);
 
@@ -41,7 +41,7 @@ void func_1507C8FC(void) {
     f32 x;
     f32 y;
     f32 z;
-    struct127 *player;
+    Actor *player;
 
     if (D_800BEAC0 == 0) {
         player = gActors;
@@ -126,7 +126,7 @@ void func_1507C8FC(void) {
 }
 void func_15181D70(s32);
 
-void func_1507CD0C(struct127 *arg0) {
+void func_1507CD0C(Actor *arg0) {
     s32 temp_a1;
     s32 temp_lo;
 
@@ -149,13 +149,13 @@ typedef struct GameA9D90ActorState {
 
 void func_1504BAF0(void *);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
-void func_1507CD64(struct127 *, s32);
+void func_1507CD64(Actor *, s32);
 void func_15085710(s16, s16, s32);
 f32 func_150ADA68(void);
 void *func_150E7994(s16, f32, u8, s32);
 void func_15169040(s32, u8);
 
-void func_1507CD64(struct127 *arg0, s32 arg1) {
+void func_1507CD64(Actor *arg0, s32 arg1) {
     s32 slot;
     s32 sound;
     s32 flag;
@@ -318,16 +318,16 @@ void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
     func_1509BFB0(3, temp_v0 | 0x2000, arg1, arg2, arg3, arg4);
 }
-void func_150054C4(struct108 *, u32, s16, s32);
+void func_150054C4(Camera *, u32, s16, s32);
 void func_15060F28(u8 *, s32);
 void func_15085430(void *, s32, s32);
 void func_15085710(s16, s16, s32);
 s32 player_get_stat(s32, s16);
 void func_15181DC8(s32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
-void func_15088D58(struct127 *);
+void func_15088D58(Actor *);
 
-void func_1507D1D8(struct127 *actor) {
+void func_1507D1D8(Actor *actor) {
     s32 value;
     s32 saved;
     s8 player;
@@ -400,12 +400,12 @@ void func_1507D1D8(struct127 *actor) {
 void func_1501C730(s32, s32, s32, s32, s32);
 s32 player_get_stat(s32, s16);
 void func_1509C3A0(void);
-void func_1507D1D8(struct127 *);
+void func_1507D1D8(Actor *);
 void func_15085710(s16, s16, s32);
 
 void func_1507D4F8(s32 arg0) {
-    struct127 *actor;
-    struct127 *actor2;
+    Actor *actor;
+    Actor *actor2;
     union {
         s32 word;
         s16 halves[2];
@@ -417,7 +417,7 @@ void func_1507D4F8(s32 arg0) {
     index.word = (s16)arg0;
     if (player_get_stat(index.word, 3) != 0) {
         func_15085710(index.halves[1], 5, D_8008726C);
-        actor = (struct127 *)((s32)gActors + arg0 * 0x32C);
+        actor = (Actor *)((s32)gActors + arg0 * 0x32C);
         actor->unkB2 = 0;
         if (D_800BE616 != 0) {
             if (D_800E0C20 == 0) {
@@ -445,7 +445,7 @@ void func_1507D4F8(s32 arg0) {
     } else {
         D_800D18A0 |= 1U << arg0;
     }
-    actor2 = (struct127 *)((s32)gActors + arg0 * 0x32C);
+    actor2 = (Actor *)((s32)gActors + arg0 * 0x32C);
     if (actor2->extension->computerControlled == 0) {
         D_8008FD94 -= 1;
     }
@@ -487,12 +487,12 @@ void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 void func_151A6C90(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
-void func_151C9740(struct127 *, u8, s32);
+void func_151C9740(Actor *, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
 void func_151D22B0(void *, u8, s32);
 
-s32 func_1507D754(struct127 *owner) {
+s32 func_1507D754(Actor *owner) {
     GameA9D90Spawn *spawn;
     s32 *target;
 
@@ -662,7 +662,7 @@ GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
 }
 void func_150836CC(void *, s32);
 
-void func_1507DE4C(struct127 *arg0) {
+void func_1507DE4C(Actor *arg0) {
     s32 temp_v0;
 
     if (arg0->interaction_state == 1) {
@@ -682,7 +682,7 @@ void func_1507DE4C(struct127 *arg0) {
         arg0->hiddenJoints |= 0xFF8;
     }
 }
-void func_1507DF10(struct127 *arg0, s32 arg1) {
+void func_1507DF10(Actor *arg0, s32 arg1) {
     switch (arg1) {
     case 9:
         arg0->hiddenParts = (arg0->hiddenParts | 0x20);
@@ -772,7 +772,7 @@ s32 func_1507E114(s32 arg0) {
 
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_1507E1D0(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void func_1507E1D0(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     if (arg0->jointMatrices != 0) {
         f32 (*jointMatrices)[4][4];
         Vec3f input;

@@ -487,7 +487,7 @@ f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
 void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     f32 dx, dz, distance, delta;
     s32 i;
 
@@ -617,12 +617,12 @@ typedef struct GameF5D80Sprite {
 
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
 void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(Vec3f *);
 
-void func_150CA150(struct127 *arg0) {
+void func_150CA150(Actor *arg0) {
     Vec3f pos;
     f32 red;
     f32 green;

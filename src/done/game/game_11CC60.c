@@ -60,7 +60,7 @@ void func_150EF860(BeamEffect *arg0) {
 }
 /* Event 0x43: an actor and one of its effects. */
 typedef struct Game11CC60SlotEvent {
-    struct struct127 *actor;
+    struct Actor *actor;
     u8 actorKey;
     u8 slot;
 } Game11CC60SlotEvent;
@@ -83,19 +83,19 @@ void func_150EF910(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (arg2 == 0x2D) {
         if ((s32)children->owners[0].actor == arg1->subject.address) {
-            children->owners[0].actor = (struct127 *)arg1->unk_04.address;
+            children->owners[0].actor = (Actor *)arg1->unk_04.address;
             children->owners[0].actorKey = arg1->unk_09;
         } else if ((s32)children->owners[0].actor == arg1->unk_04.address) {
-            children->owners[0].actor = (struct127 *)arg1->subject.address;
+            children->owners[0].actor = (Actor *)arg1->subject.address;
             children->owners[0].actorKey = arg1->unk_08;
         }
         if ((s32)children->owners[1].actor == arg1->subject.address) {
-            children->owners[1].actor = (struct127 *)arg1->unk_04.address;
+            children->owners[1].actor = (Actor *)arg1->unk_04.address;
             children->owners[1].actorKey = arg1->unk_09;
         } else if ((s32)children->owners[1].actor == arg1->unk_04.address) {
             s32 actor = arg1->subject.address;
 
-            children->owners[1].actor = (struct127 *)actor;
+            children->owners[1].actor = (Actor *)actor;
             children->owners[1].actorKey = arg1->unk_08;
         }
     } else if (arg2 == 0x43) {
@@ -105,7 +105,7 @@ void func_150EF910(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 typedef struct Game11CC60Link {
-    struct127 *actor;
+    Actor *actor;
     u8 unk_4[9];
     u8 slot;
     u8 unk_E[0xA];
@@ -152,7 +152,7 @@ s32 func_150EFA4C(Game11CC60Spark *arg0) {
     beam = parent->beam;
     link = &beam->link;
     if (link->flags & 1) {
-        struct127 *actor = link->actor;
+        Actor *actor = link->actor;
 
         if (actor->jointMatrices) {
             u8 slot;

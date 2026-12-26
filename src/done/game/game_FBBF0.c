@@ -29,7 +29,7 @@ u16 func_1505A630(f32, f32, s32);
 f32 func_1505A5CC(void *);                          /* extern */
 void func_15063168(void *);                        /* extern */
 
-void func_150CE740(struct127 *arg0) {
+void func_150CE740(Actor *arg0) {
     GameFBBF0State *owner;
     u16 sp42;
     u16 facingAngle;

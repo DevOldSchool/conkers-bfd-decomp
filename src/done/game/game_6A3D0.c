@@ -385,7 +385,7 @@ s32 model_load_descriptor_flat_textures(s32);
 s32 func_15084044(void *, s32);
 void func_1510CE60(s32, s32, s32, s32, void *);
 
-s32 func_1503DA9C(struct127 *arg0, s32 model, s32 arg2, s32 arg3) {
+s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
     u8 *node;
     s32 i;
     s32 result;

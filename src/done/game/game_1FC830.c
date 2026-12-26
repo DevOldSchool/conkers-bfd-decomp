@@ -43,11 +43,11 @@ typedef struct Game1FC830Ribbon {
     u8 unk_2F[0x55];
     u8 unk_84[0x10];
     Game1FC830RibbonPoint *points;
-    struct127 **target;
+    Actor **target;
 } Game1FC830Ribbon;
 
 Gfx *func_151CF380(Game1FC830Ribbon *arg0, Gfx *gdl, s16 arg2) {
-    struct127 **state;
+    Actor **state;
     Vec3f next;
     Vec3f first;
     s32 index;
@@ -160,8 +160,8 @@ f32 func_15144AA8(s32);
 Vec3f *camera_get_position(s32);
 void *memcpy(void *, const void *, u32);
 
-void func_151CF898(struct127 *arg0, f32 arg1, f32 arg2) {
-    struct108 *entity;
+void func_151CF898(Actor *arg0, f32 arg1, f32 arg2) {
+    Camera *entity;
     Vec3f position;
     f32 *camera;
     f32 yaw;
@@ -244,7 +244,7 @@ void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
 void func_1504715C(Game71820Hit *, void *);
 void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
-void func_151CFA4C(struct127 *owner, u8 arg1, s32 group) {
+void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
     Vec3f angles;
     Vec3f position;
     Vec3f first;
@@ -378,7 +378,7 @@ void func_151CFA4C(struct127 *owner, u8 arg1, s32 group) {
     }
 }
 
-void func_151D0024(struct127 *arg0) {
+void func_151D0024(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -392,7 +392,7 @@ void *memcpy(void *, const void *, u32);
 
 /* The payload of the beam that lasts as long as the actor's animation. */
 typedef struct Game1FC830Beam {
-    struct127 *owner;
+    Actor *owner;
     u8 ownerId;
     u8 unk_05;
     u16 animation;
@@ -401,7 +401,7 @@ typedef struct Game1FC830Beam {
     u8 index;
 } Game1FC830Beam;           // size 0x10
 
-void func_151D0058(struct127 *owner, u8 arg1, u8 arg2, s32 group) {
+void func_151D0058(Actor *owner, u8 arg1, u8 arg2, s32 group) {
     struct {
         Game1FC830Beam beam;
         u32 unused;
@@ -421,7 +421,7 @@ void func_151D0058(struct127 *owner, u8 arg1, u8 arg2, s32 group) {
     }
 }
 void func_151D0128(TimedEffect *arg0) {
-    struct127 *owner;
+    Actor *owner;
 
     owner = ((Game1FC830Beam *)(arg0 + 1))->owner;
     if (((Game1FC830Beam *)(arg0 + 1))->animation != owner->animationId.uh) {
@@ -449,7 +449,7 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
     Vec3f *pos;
     f32 lenSq;
     f32 inv;
-    struct127 *owner;
+    Actor *owner;
     Vec3f perp;
     f32 w;
     Vec3f start;
@@ -583,7 +583,7 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
 
 void func_151D08F0(void *arg0, u8 *arg1, u8 arg2) {
     EffectOwner *temp_v0;
-    struct127 *actor;
+    Actor *actor;
 
     temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
     if ((arg2 == 0) || (arg2 == 0x18)) {
@@ -708,7 +708,7 @@ s32 func_1514F6E8(void *);
 void func_1514F808(u8 *, f32, f32 *);
 void *func_151CEAAC(void *, s32, u8, u8, s32);
 
-void func_151D09A8(struct127 *arg0, u8 arg1, s32 group) {
+void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
     Vec3f position;
     Vec3f offset;
     Game71820Hit frame;
@@ -872,7 +872,7 @@ typedef struct Game1FC830ParticlePacket {
     u8 tail_pad[4];
 } Game1FC830ParticlePacket;
 
-void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
+void func_151D0F60(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     Game1FC830ParticlePacket packet;
     register void *result;
 
@@ -891,23 +891,23 @@ void func_151D0F60(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
         memcpy((TimedEffect *)result + 1, &packet, 0x38);
     }
 }
-s32 func_151D1074(struct127 *arg0, Vec3f *arg1) {
+s32 func_151D1074(Actor *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
     arg1->y = (arg0->groundY + 8.0f);
     arg1->z = arg0->z_position;
     return 1;
 }
-s32 func_151D10E4(struct127 *arg0, s32 arg1, u8 arg2);
+s32 func_151D10E4(Actor *arg0, s32 arg1, u8 arg2);
 
-void func_151D10A4(struct127 *arg0, s32 arg1) {
+void func_151D10A4(Actor *arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 0);
 }
-void func_151D10C4(struct127 *arg0, s32 arg1) {
+void func_151D10C4(Actor *arg0, s32 arg1) {
     func_151D10E4(arg0, arg1, 1);
 }
 void func_15143134(const f32 *, f32 *, s32);
 
-s32 func_151D10E4(struct127 *arg0, s32 arg1, u8 arg2) {
+s32 func_151D10E4(Actor *arg0, s32 arg1, u8 arg2) {
     if (arg0->jointMatrices == NULL) {
         return 0;
     }
@@ -924,7 +924,7 @@ typedef struct Game1FC830TrailOwner {
 
 void func_151D1138(TimedEffect *arg0) {
     Game1FC830ParticlePacket *packet;
-    struct127 *actor;
+    Actor *actor;
     u8 failed;
     s32 mode;
 
@@ -1016,7 +1016,7 @@ void func_151D1448(TimedEffect *arg0) {
         f32 extent;
         f32 source_value;
     } packet;
-    struct127 *state;
+    Actor *state;
     TrailEffect *result;
 
     link = (Game1FC830ParticlePacket *)(arg0 + 1);
@@ -1039,7 +1039,7 @@ void func_151D1448(TimedEffect *arg0) {
         packet.height = 40.0f;
         packet.extent = 180.0f;
     }
-    packet.source_value = ((struct127 *)link->object)->xz_scale;
+    packet.source_value = ((Actor *)link->object)->xz_scale;
     packet.value = 0x19;
     packet.position = link->callback_position;
     packet.type = 0x12C;

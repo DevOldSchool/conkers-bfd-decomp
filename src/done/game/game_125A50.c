@@ -277,7 +277,7 @@ void func_150F892C(Game125A50Owner *arg0) {
 
     count = 0;
     {
-        struct127 *actor;
+        Actor *actor;
         s32 i;
 
         actor = gActors;

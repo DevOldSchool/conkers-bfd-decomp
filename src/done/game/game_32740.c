@@ -10,7 +10,7 @@
 
 s32 memory_alloc(s32 size, s32 pool, s32 flags, s32 alignment);
 s32 asset_load(u32 *size, s32 count, ...);
-void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode);
+void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode);
 void func_1512ABF8(void);
 void func_1512D238(void);
 
@@ -23,13 +23,13 @@ void func_15005290(s32 resource, s32 mode) {
     D_800DC020 = (CameraPoint *)asset_load(&resource_size, 3, 0xC, resource, 8);
     D_80089550 = resource_size / 24U;
     count = gViewLastIndex + 1;
-    gCameras = (struct108 *)memory_alloc(count * 0x9A0, 1, 1, 0);
+    gCameras = (Camera *)memory_alloc(count * 0x9A0, 1, 1, 0);
     matrix_bytes = count << 6;
     D_800DC2B0 = (ViewCommandQueue *)memory_alloc(count * 0xB0, 1, 0, 0);
     D_800DC2A0[0] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
     D_800DC2A0[1] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
     for (index = 0; index <= (u32)gViewLastIndex; index++) {
-        struct108 *view = &gCameras[index];
+        Camera *view = &gCameras[index];
 
         D_800BE2B0[index] = (u16 *)memory_alloc(D_800BE620 * 2, 1, 2, 0);
         func_150054C4(view, index, resource, mode);
@@ -38,25 +38,25 @@ void func_15005290(s32 resource, s32 mode) {
     func_1512ABF8();
     func_1512D238();
     D_800894B0 = 0;
-    D_800DC010 = (struct108 *)memory_alloc(gViewLastIndex * 0x9A0 + 0x9A0, 1, 2, 0);
+    D_800DC010 = (Camera *)memory_alloc(gViewLastIndex * 0x9A0 + 0x9A0, 1, 2, 0);
 }
 
 void bzero(void *, s32);
 void func_15005A60(void *, s16);
 void func_15085430(void *, s32, s32);
 void func_15124AB4(void *);
-void func_15124B18(struct108 *);
+void func_15124B18(Camera *);
 void func_15125394(void *);
-void func_15125924(struct108 *);
+void func_15125924(Camera *);
 void func_1512D66C(void *);
-void func_1512D6F0(struct108 *);
-void func_151298C0(struct108 *, s32, void *);
+void func_1512D6F0(Camera *);
+void func_151298C0(Camera *, s32, void *);
 
-void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
-    struct108 *state = view;
+void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
+    Camera *state = view;
     u16 i;
     s32 actorIndex;
-    struct127 *actor;
+    Actor *actor;
 
     bzero(view, 0x9A0);
     state->snapUpdates = 1;
@@ -138,9 +138,9 @@ void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32,
 void func_1512523C(void *);
 void func_15125330(void *);
 void camera_push_command(void *, s32, void *);
-void func_15124B18(struct108 *);
+void func_15124B18(Camera *);
 
-void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
+void func_15005818(Camera *view, Actor *actor, Vec3f *position) {
     f32 distance;
 
     view->snapUpdates = 1;

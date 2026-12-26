@@ -71,7 +71,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void *func_151C62D0(struct127 *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg5, s32 group) {
+void *func_151C62D0(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg5, s32 group) {
     Vec3f position;
     Vec3f direction;
     Vec3f start;
@@ -194,17 +194,17 @@ void *func_151C62D0(struct127 *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8
 }
 void func_151C69CC();
 
-void func_151C6974(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_151C6974(Actor *arg0, s32 arg1, s32 arg2) {
     func_151C69CC(arg0, arg2, 0, arg2);
 }
-void func_151C69A0(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_151C69A0(Actor *arg0, s32 arg1, s32 arg2) {
     func_151C69CC(arg0, arg2, 1, arg2);
 }
 void func_15143134(const f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_151C69CC(arg0, arg1, arg2)
-struct127 *arg0;
+Actor *arg0;
 s32 arg1;
 u8 arg2;
 {
@@ -245,7 +245,7 @@ typedef struct Game1F3780EffectEntry {
 } Game1F3780EffectEntry;
 
 
-void func_151C6A28(struct127 *arg0, u8 arg1, u8 arg2, s32 group) {
+void func_151C6A28(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     Vec3f first;
     Vec3f second;
     Vec3f third;

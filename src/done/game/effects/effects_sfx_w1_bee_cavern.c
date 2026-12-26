@@ -104,7 +104,7 @@ void func_150BDF0C(TimedEffect *arg0) {
         spawn.field3C = 0x20;
         spawn.field40 = 0;
         spawn.field41 = 7;
-        spawn.sightRange = ((struct127 *)state->owner)->sightRange;
+        spawn.sightRange = ((Actor *)state->owner)->sightRange;
         spawn.field48 = 1.0f;
         spawn.field4C = 1.0f;
         spawn.field50 = 0.0f;
@@ -215,7 +215,7 @@ void func_150BE2E8(PlacedObject *arg0) {
 }
 
 void *func_150BE438(void *arg0, s32 arg1) {
-    struct127 *temp_v1;
+    Actor *temp_v1;
 
     *(s16 *)arg0 = 0x68;
     temp_v1 = &gActors[arg1];

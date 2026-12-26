@@ -35,7 +35,7 @@ typedef struct {
 
 void *func_15134DAC(void *, s32);
 
-void func_150F6890(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
+void func_150F6890(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game123D40Packet packet;
 
     packet.field0 = arg0->unique_id;

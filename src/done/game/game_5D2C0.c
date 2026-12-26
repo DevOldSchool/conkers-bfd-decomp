@@ -55,7 +55,7 @@ void bcopy(void *, void *, s32);
 s32 func_1502FE10(s32, void *, void *, void **, void *, s32, s32);
 s32 func_1503F62C(s32, s32, void *, void *, void **, void *, AttachedModel **);
 
-s32 func_1502FFD8(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_1502FFD8(ActorAttachment *arg0, Actor *arg1) {
     void *sp3C;
     s32 kind;
     s32 size;
@@ -155,7 +155,7 @@ void func_15030158(ActorAttachment *attachment, s32 arg1) {
     }
     memory_free((s32)attachment);
 }
-s32 func_15030310(struct127 *arg0, s32 arg1, s32 arg2);
+s32 func_15030310(Actor *arg0, s32 arg1, s32 arg2);
 
 void func_150302F0(void *arg0, s32 arg1) {
     func_15030310(arg0, arg1, 0xFF);
@@ -163,7 +163,7 @@ void func_150302F0(void *arg0, s32 arg1) {
 /* Call context: func_15030158: unique active declaration in the allowed source */
 void func_15030158(ActorAttachment *, s32);
 
-s32 func_15030310(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_15030310(Actor *arg0, s32 arg1, s32 arg2) {
     ActorAttachment *ptr;
     ActorAttachment *next;
     s32 found;
@@ -193,7 +193,7 @@ s32 func_15030310(struct127 *arg0, s32 arg1, s32 arg2) {
 }
 void func_15030158(ActorAttachment *, s32);
 
-s32 func_150303E4(struct127 *arg0) {
+s32 func_150303E4(Actor *arg0) {
     s32 var_s1;
     ActorAttachment *temp_s0;
     ActorAttachment *var_a0;
@@ -218,8 +218,8 @@ s32 func_150303E4(struct127 *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void *actor_find_by_id(u8);
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
-s32 func_15031070(ActorAttachment *, struct127 *, s32 *, s32 *);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
+s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
 void guMtxL2F(void *, s32);
 void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 void func_150A7A48(void *, void *, void *);
@@ -230,7 +230,7 @@ void func_1503F4B0(AttachedModel *);
 void func_15030468(void) {
     ActorAttachment *node;
     ActorAttachment *next;
-    struct127 *object;
+    Actor *object;
     ActorAttachment *parent;
     s32 result;
     s32 i;
@@ -419,10 +419,10 @@ void func_15030468(void) {
     }
 }
 
-s32 func_1502FFD8(ActorAttachment *, struct127 *);
-void func_15031A50(ActorAttachment *, struct127 *);
+s32 func_1502FFD8(ActorAttachment *, Actor *);
+void func_15031A50(ActorAttachment *, Actor *);
 
-ActorAttachment *func_15030AF4(struct127 *arg0, s32 arg1, s32 joint, s32 flags,
+ActorAttachment *func_15030AF4(Actor *arg0, s32 arg1, s32 joint, s32 flags,
                            s32 arg4, s32 arg5, s32 lifetime, s32 arg7,
                            s32 callback, u16 *arg9, s32 animationSet, s32 parentId,
                            s32 parentJoint) {
@@ -538,13 +538,13 @@ typedef struct Game5D2C0Command {
     u32 w0;
     u32 w1;
 } Game5D2C0Command;
-s32 func_150311C4(Game5D2C0Command *, ActorAttachment *, struct127 *, s32, s32);
+s32 func_150311C4(Game5D2C0Command *, ActorAttachment *, Actor *, s32, s32);
 
 s32 func_15030E08(s32 gdl, s32 viewport, s32 arg2) {
     s32 temp_v0_2;
     s32 temp_v1;
     ActorAttachment *temp_s2;
-    struct127 *temp_v0;
+    Actor *temp_v0;
     ActorAttachment *var_s0;
 
     var_s0 = D_800C3EE0;
@@ -583,7 +583,7 @@ s32 func_15030E08(s32 gdl, s32 viewport, s32 arg2) {
 }
 /* Call context: func_150311C4: unique active project prototype */
 
-s32 func_15030F94(s32 gdl, struct127 *arg1, s32 viewport, s32 arg3) {
+s32 func_15030F94(s32 gdl, Actor *arg1, s32 viewport, s32 arg3) {
     ActorAttachment *temp_s1;
     ActorAttachment *var_s0;
 
@@ -602,9 +602,9 @@ s32 func_15030F94(s32 gdl, struct127 *arg1, s32 viewport, s32 arg3) {
     }
     return gdl;
 }
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 
-s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) {
+s32 func_15031070(ActorAttachment *arg0, Actor *arg1, s32 *arg2, s32 *arg3) {
     if (arg0->model != 0) {
         if (arg0->model->matricesReady == 0) {
             return 0;
@@ -633,7 +633,7 @@ s32 func_15031070(ActorAttachment *arg0, struct127 *arg1, s32 *arg2, s32 *arg3) 
     return 1;
 }
 #define SHL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
-void func_1502CC34(struct127 *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
+void func_1502CC34(Actor *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 void func_1502D54C(s32, void *);
 void func_1502D630(void *, s32 *, s32);
 void func_150832AC(u8 *);
@@ -642,7 +642,7 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32,
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Game5D2C0Command *func_15035D6C(Game5D2C0Command *, ActorAttachment *, s32, s32, s32);
 
-s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, s32 viewport, s32 arg4) {
+s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
     s32 matrix;
     s32 parent;
     s32 scale;
@@ -754,9 +754,9 @@ s32 func_150311C4(Game5D2C0Command *dl, ActorAttachment *arg1, struct127 *arg2, 
     }
     return (s32)dl;
 }
-ActorAttachment *actor_find_attachment(struct127 *arg0, s32 arg1, s32 arg2);
+ActorAttachment *actor_find_attachment(Actor *arg0, s32 arg1, s32 arg2);
 
-void func_1503192C(struct127 *arg0, s32 arg1, s32 opacity, s32 arg3) {
+void func_1503192C(Actor *arg0, s32 arg1, s32 opacity, s32 arg3) {
     ActorAttachment *temp_v0;
 
     temp_v0 = actor_find_attachment(arg0, arg1, arg3);
@@ -765,7 +765,7 @@ void func_1503192C(struct127 *arg0, s32 arg1, s32 opacity, s32 arg3) {
     }
 }
 
-ActorAttachment *actor_find_attachment(struct127 *arg0, s32 arg1, s32 arg2) {
+ActorAttachment *actor_find_attachment(Actor *arg0, s32 arg1, s32 arg2) {
     s32 key;
     ActorAttachment *var_v1;
     ActorAttachment *next;
@@ -789,7 +789,7 @@ ActorAttachment *actor_find_attachment(struct127 *arg0, s32 arg1, s32 arg2) {
     }
     return 0;
 }
-ActorAttachment *func_150319CC(s32 arg0, struct127 *arg1) {
+ActorAttachment *func_150319CC(s32 arg0, Actor *arg1) {
     u8 key;
     ActorAttachment *next;
     ActorAttachment *cursor;
@@ -820,14 +820,14 @@ ActorAttachment *func_150319CC(s32 arg0, struct127 *arg1) {
     return 0;
 }
 s32 player_get_stat(s16, s16);
-void func_150D5440(struct127 *, u8, s32);
-void func_150D3360(struct127 *, u8, s32);
+void func_150D5440(Actor *, u8, s32);
+void func_150D3360(Actor *, u8, s32);
 void func_151001B4();
 void func_151BD828(void *, u8, s32);
 
-void func_15031A50(ActorAttachment *arg0, struct127 *arg1) {
+void func_15031A50(ActorAttachment *arg0, Actor *arg1) {
     s32 type = arg0->type;
-    struct126 *node;
+    ActorExtension *node;
 
     switch (type) {
     case 0x37:
@@ -889,7 +889,7 @@ void func_151D4668(void *);
 void func_151D747C(void *);
 
 void func_15031C14(ActorAttachment *attachment) {
-    struct127 *object;
+    Actor *object;
     GameCoreMessage first;
     GameCoreMessage second;
 
@@ -955,7 +955,7 @@ void func_15031C14(ActorAttachment *attachment) {
         }
     }
 }
-s32 func_15031E2C(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15031E2C(ActorAttachment *arg0, Actor *arg1) {
     s32 var_v0;
 
     var_v0 = arg0->unk_38;
@@ -970,7 +970,7 @@ s32 func_15031E2C(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15031E7C(ActorAttachment *arg0, Actor *arg1) {
     struct197 *object;
     Game5D2C0Command *commands;
     f32 factor;
@@ -1014,7 +1014,7 @@ s32 func_15031E7C(ActorAttachment *arg0, struct127 *arg1) {
 
 void func_1505E060(struct197 *);
 
-s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15031FC8(ActorAttachment *arg0, Actor *arg1) {
     struct197 *linked;
     s32 id;
     s32 kind;
@@ -2234,7 +2234,7 @@ s32 func_15031FC8(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-s32 func_150331B8(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150331B8(ActorAttachment *arg0, Actor *arg1) {
     struct197 *animation;
     AttachedModel *state;
     s32 temp_t7;
@@ -2260,7 +2260,7 @@ s32 func_150331B8(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-s32 func_1503327C(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_1503327C(ActorAttachment *arg0, Actor *arg1) {
     AttachedModel *model;
 
     model = arg0->model;
@@ -2277,7 +2277,7 @@ s32 func_1503327C(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-s32 func_15033328(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15033328(ActorAttachment *arg0, Actor *arg1) {
     if (D_800C35EA[0] == 1) {
         return 0;
     }
@@ -2292,8 +2292,8 @@ s32 func_15033328(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-s32 func_150333A8(ActorAttachment *arg0, struct127 *arg1) {
-    struct126 *extension;
+s32 func_150333A8(ActorAttachment *arg0, Actor *arg1) {
+    ActorExtension *extension;
 
     if (D_800C35EA[0] == 1) {
         return 0;
@@ -2313,7 +2313,7 @@ s32 func_150333A8(ActorAttachment *arg0, struct127 *arg1) {
     return 0;
 }
 
-s32 func_15033440(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15033440(ActorAttachment *arg0, Actor *arg1) {
     u8 temp_v0;
 
     temp_v0 = arg0->type;
@@ -2333,7 +2333,7 @@ s32 func_15033440(ActorAttachment *arg0, struct127 *arg1) {
     }
     return 0;
 }
-s32 func_150334B8(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150334B8(ActorAttachment *arg0, Actor *arg1) {
     s32 w1;
     s32 temp_t0;
     s32 temp_t2;
@@ -2400,7 +2400,7 @@ void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 void guMtxL2F(void *, s32);
 s32 func_15083568(s32, s32, f32, s32);
 
-void *func_150335C8(struct127 *arg0, struct127 *arg1, s32 arg2, s32 joint, s32 arg4, s32 arg5) {
+void *func_150335C8(Actor *arg0, Actor *arg1, s32 arg2, s32 joint, s32 arg4, s32 arg5) {
     ActorAttachment *sp164;
     u8 sp124[0x40];
     f32 spE4[16];
@@ -2454,7 +2454,7 @@ void *func_150335C8(struct127 *arg0, struct127 *arg1, s32 arg2, s32 joint, s32 a
     }
     return 0;
 }
-s32 func_1503378C(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_1503378C(ActorAttachment *arg0, Actor *arg1) {
     u16 temp_v0;
 
     temp_v0 = arg1->animationId.uh;
@@ -2464,7 +2464,7 @@ s32 func_1503378C(ActorAttachment *arg0, struct127 *arg1) {
     return 1;
 }
 
-s32 func_150337E4(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150337E4(ActorAttachment *arg0, Actor *arg1) {
     arg0->unk_38 += gFrameTicks;
     if (arg0->unk_38 >= 0x10) {
         arg0->unk_38 = 0;
@@ -2476,11 +2476,11 @@ s32 func_150337E4(ActorAttachment *arg0, struct127 *arg1) {
 void func_151027E8(void *);
 s32 func_151026BC(void *, s16, s32, u8, u8, s32);
 
-s32 func_15033838(ActorAttachment *arg0, struct127 *owner) {
+s32 func_15033838(ActorAttachment *arg0, Actor *owner) {
     s32 mode;
     s32 valid;
-    struct126 *object;
-    struct126 *object2;
+    ActorExtension *object;
+    ActorExtension *object2;
 
     valid = 0;
     if (arg0->id == 0x16) {
@@ -2518,11 +2518,11 @@ s32 func_15033838(ActorAttachment *arg0, struct127 *owner) {
     }
     return 0;
 }
-s32 func_150334B8(ActorAttachment *, struct127 *);
+s32 func_150334B8(ActorAttachment *, Actor *);
 void sound_stop_dynamic(void *, void *, s32);
 s32 func_15033BDC();
 
-s32 func_150339C8(ActorAttachment *attachment, struct127 *arg1) {
+s32 func_150339C8(ActorAttachment *attachment, Actor *arg1) {
     func_150334B8(attachment, arg1);
     if (D_800C35EA[0] != 1) {
         if (gFrameTimeDivisor != 0) {
@@ -2544,7 +2544,7 @@ s32 func_150339C8(ActorAttachment *attachment, struct127 *arg1) {
 void func_1508B20C(f32, f32, f32, s32);
 s32 func_15033BDC();
 
-s32 func_15033AD8(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15033AD8(ActorAttachment *arg0, Actor *arg1) {
     s32 temp_v0;
 
     if (D_800BE616 != 0) {
@@ -2575,7 +2575,7 @@ typedef struct {
     s16 z;
     u8 pad_8[0x10];
     ActorAttachment *owner;
-    struct127 *actor;
+    Actor *actor;
     u8 pad_20[4];
     u16 sound;
 } GameCoreSoundHandle;
@@ -2586,8 +2586,8 @@ void sound_stop(s32, void *);
 s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
                   s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
     ActorAttachment *owner;
-    struct127 *actor;
-    struct126 *child;
+    Actor *actor;
+    ActorExtension *child;
     s32 sound;
     s32 previousSound;
     u16 handle;
@@ -2637,14 +2637,14 @@ s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
     }
     return 1;
 }
-s32 func_15033E00(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15033E00(ActorAttachment *arg0, Actor *arg1) {
     if (arg1->drawType == 3) {
         return 1;
     }
     return 0;
 }
 
-s32 func_15033E28(struct127 *arg0, ActorAttachment **arg1) {
+s32 func_15033E28(Actor *arg0, ActorAttachment **arg1) {
     s32 var_v1;
     ActorAttachment *temp_v0;
     ActorAttachment *var_a0;
@@ -2667,7 +2667,7 @@ s32 func_15033E28(struct127 *arg0, ActorAttachment **arg1) {
     return var_v1;
 }
 
-ActorAttachment *func_15033E84(struct127 *arg0) {
+ActorAttachment *func_15033E84(Actor *arg0) {
     ActorAttachment *temp_v0;
     ActorAttachment *var_v1;
 
@@ -2699,8 +2699,8 @@ void func_15033EC4(s32 arg0, s32 arg1) {
     }
 }
 
-s32 func_15033F0C(ActorAttachment *arg0, struct127 *arg1) {
-    struct126 *extension;
+s32 func_15033F0C(ActorAttachment *arg0, Actor *arg1) {
+    ActorExtension *extension;
 
     if (D_800C35EA[0] == 1) {
         return 0;
@@ -2712,9 +2712,9 @@ s32 func_15033F0C(ActorAttachment *arg0, struct127 *arg1) {
     }
     return 0;
 }
-s32 func_15033F70(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_15033F70(ActorAttachment *arg0, Actor *arg1) {
     u8 currentAction;
-    struct126 *extension;
+    ActorExtension *extension;
 
     if (D_800C35EA[0] == 1) {
         return 0;

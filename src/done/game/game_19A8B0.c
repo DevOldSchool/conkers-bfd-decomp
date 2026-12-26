@@ -980,7 +980,7 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     s32 kind;
     s16 upper;
     s16 lower;
-    struct127 *actor;
+    Actor *actor;
     s32 mode;
     s32 index;
     s32 flags;

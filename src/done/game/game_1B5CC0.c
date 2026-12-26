@@ -15,7 +15,7 @@ void bzero(void *, s32);
 void func_15188A58(MotionTrail *, MotionTrail **);
 void bcopy(void *, void *, s32);
 
-void func_15188810(struct127 *actor, s32 timer, s32 maxStep) {
+void func_15188810(Actor *actor, s32 timer, s32 maxStep) {
     MotionTrail *var_s0;
     s32 count;
     s32 size;
@@ -413,7 +413,7 @@ s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
     s32 total;
     s32 rate;
     s32 stride;
-    struct127 *actor;
+    Actor *actor;
     s32 step;
     s32 phase;
     s32 model;

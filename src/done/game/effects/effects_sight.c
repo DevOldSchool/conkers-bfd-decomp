@@ -90,7 +90,7 @@ typedef struct SightBeamState {
     f32 field1C;
     f32 field20;            // speed of the angle
     f32 field24;
-    struct178 *target;
+    Zone *target;
     LightEffect *light;
     u8 unk_30[4];
     FlareBeamEffect *field34;  // made by func_151C8FCC
@@ -106,7 +106,7 @@ typedef struct SightBeamState {
     s16 field82;
     s16 field84;
     u8 flags;
-    struct178 *owner;
+    Zone *owner;
     SpatialNode *area0;
     SpatialNode *area1;
     u8 field94;
@@ -119,11 +119,11 @@ typedef struct SightBeamEffect {
     SightBeamState beam;
 } SightBeamEffect;
 
-SightBeamEffect *func_151C756C(f32 *, s16 *, f32 *, s16 *, struct178 *, struct178 *,
+SightBeamEffect *func_151C756C(f32 *, s16 *, f32 *, s16 *, Zone *, Zone *,
                   u8, u8, u8, u8, s16, s16, s16, u8, u8, u8,
                   u8, u8, u8, f32, f32, u8, u8, s32);
 
-s32 func_151C71A0(struct178 *arg0) {
+s32 func_151C71A0(Zone *arg0) {
     Vec3f origin;
     Vec3f end;
     Vec3f direction;
@@ -201,7 +201,7 @@ s32 func_151C8FCC(s32, Sight8FCCVector *, Sight8FCCVector *, u8, u8, u8, s32, u8
 s32 func_151C87AC(SoundSource *, s32, s32, s32, s32, s32, s16 *);
 
 SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triangle1,
-                               struct178 *owner, struct178 *target, u8 red, u8 green,
+                               Zone *owner, Zone *target, u8 red, u8 green,
                                u8 blue, u8 light, s16 arg10, s16 arg11, s16 arg12, u8 arg13, u8 arg14,
                                u8 arg15, u8 arg16, u8 arg17, u8 arg18, f32 arg19, f32 arg20, u8 arg21,
                                u8 arg22, s32 group) {
@@ -458,7 +458,7 @@ s32 func_151C82D0(BeamEffect *arg0) {
     SightBeamState *state = (SightBeamState *)(arg0 + 1);
     s16 period;
     LightEffect *light;
-    struct178 *secondary;
+    Zone *secondary;
     ModelEffect *object;
     ModelEffect *object1;
     ModelEffect *object2;
@@ -547,8 +547,8 @@ void func_151C8674(void *arg0, s32 arg1) {
         func_151403A8(&message.owner, 0x20, arg0);
     }
 }
-s32 func_151C87E0(struct127 *, BeamEffect *);
-void func_151C899C(struct127 *, BeamEffect *);
+s32 func_151C87E0(Actor *, BeamEffect *);
+void func_151C899C(Actor *, BeamEffect *);
 
 void func_151C86AC(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     SightBeamState *state = (SightBeamState *)(arg0 + 1);
@@ -590,7 +590,7 @@ void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 func_151451F0(void *, void *, Vec3f *, f32, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 func_151C87E0(struct127 *actor, BeamEffect *arg1) {
+s32 func_151C87E0(Actor *actor, BeamEffect *arg1) {
     f32 half;
     f32 radius;
     f32 sample;
@@ -656,7 +656,7 @@ s32 func_1505D024(void *, s32, u16, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
-void func_151C899C(struct127 *actor, BeamEffect *arg1) {
+void func_151C899C(Actor *actor, BeamEffect *arg1) {
     SightBeamState *state = (SightBeamState *)(arg1 + 1);
     ParticleSurfaceEmitter burst;
     s32 position[3];
@@ -1034,14 +1034,14 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(EffectsSightTransform *, struct127 *);
+void func_1504715C(EffectsSightTransform *, Actor *);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 void func_151D5514(void *, u8, s32);
 
-void func_151C9740(struct127 *arg0, u8 arg1, s32 group) {
+void func_151C9740(Actor *arg0, u8 arg1, s32 group) {
     Vec3f origin;
     Vec3f impact;
     u8 hit;
@@ -1095,10 +1095,10 @@ void func_151C9740(struct127 *arg0, u8 arg1, s32 group) {
 }
 
 
-void func_1504715C(EffectsSightTransform *, struct127 *);
+void func_1504715C(EffectsSightTransform *, Actor *);
 void func_151ABE40(Vec3f *, EffectsSightTransform *, s32, s32, s32);
 
-void func_151C9AC0(struct127 *arg0, u8 arg1, s32 group) {
+void func_151C9AC0(Actor *arg0, u8 arg1, s32 group) {
     Vec3f position;
     EffectsSightTransform transform;
 
@@ -1109,7 +1109,7 @@ void func_151C9AC0(struct127 *arg0, u8 arg1, s32 group) {
     func_151ABE40(&position, &transform, 2, arg1, group);
 }
 s32 func_151C9B30(LightEffect *arg0) {
-    struct127 *actor = ((LightOwner *)(arg0 + 1))->actor;
+    Actor *actor = ((LightOwner *)(arg0 + 1))->actor;
 
     if (actor->expression == 0) {
         arg0->light->disabled = 0;
@@ -1121,7 +1121,7 @@ s32 func_151C9B30(LightEffect *arg0) {
 s32 func_151C9B64(FlareBeamEffect *arg0, s8 *arg1) {
     s32 var_v0;
     s32 temp_t7;
-    struct127 *target;
+    Actor *target;
 
     var_v0 = 1;
     temp_t7 = 1;
@@ -1134,19 +1134,19 @@ s32 func_151C9B64(FlareBeamEffect *arg0, s8 *arg1) {
     }
     return var_v0;
 }
-void func_151CA6A0(struct108 *, u8);
-void func_151CAD28(struct108 *, u8);
-void func_151CCE94(struct108 *);
-void func_151CCD1C(struct108 *, u8, u8, u8);
-void func_151C9DE8(struct108 *, u8, s8, u8, s32);
-void func_151CAB78(struct108 *, u8);
-void func_151C9F38(struct108 *, u8, u8, s8, u8);
-void func_151CB5FC(struct108 *, u8, u8, s8, u8);
-void func_151CC524(struct108 *, u8, u8, u8, u8, u8);
-void func_151CC840(struct108 *, u8, u8, u8, u8, u8);
+void func_151CA6A0(Camera *, u8);
+void func_151CAD28(Camera *, u8);
+void func_151CCE94(Camera *);
+void func_151CCD1C(Camera *, u8, u8, u8);
+void func_151C9DE8(Camera *, u8, s8, u8, s32);
+void func_151CAB78(Camera *, u8);
+void func_151C9F38(Camera *, u8, u8, s8, u8);
+void func_151CB5FC(Camera *, u8, u8, s8, u8);
+void func_151CC524(Camera *, u8, u8, u8, u8, u8);
+void func_151CC840(Camera *, u8, u8, u8, u8, u8);
 void func_151C9ED4(void *);
 
-void func_151C9BA0(struct108 *camera, s32 arg1) {
+void func_151C9BA0(Camera *camera, s32 arg1) {
     s32 index;
     s32 kind;
 
@@ -1203,9 +1203,9 @@ void func_151C9BA0(struct108 *camera, s32 arg1) {
     }
 }
 void func_150BDE90(s32, u8, s32);
-void func_151CCF08(struct108 *, u8, s8, u8);
+void func_151CCF08(Camera *, u8, s8, u8);
 
-void func_151C9DE8(struct108 *camera, u8 arg1, s8 arg2, u8 arg3, s32 group) {
+void func_151C9DE8(Camera *camera, u8 arg1, s8 arg2, u8 arg3, s32 group) {
     func_151C9F38(camera, 4, arg1, arg2, arg3);
     func_151CC524(camera, 0, 0x32, 0xFF, arg1, arg3);
     func_151CC840(camera, 0, 0x32, 0xFF, arg1, arg3);
@@ -1231,7 +1231,7 @@ void func_151C9ED4(void *arg0) {
 }
 
 typedef struct SightTwinPayload {
-    struct108 *owner;
+    Camera *owner;
     f32 value_04;
     f32 value_08;
     u8 flags;
@@ -1271,7 +1271,7 @@ typedef struct SightTwinSpawn {
 } SightTwinSpawn;
 
 
-void func_151C9F38(struct108 *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
+void func_151C9F38(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     SightTwinSpawn spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -1343,7 +1343,7 @@ void func_151C9F38(struct108 *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
 // RULE-EXCEPTION: |= 0 from SIGHT_SET_CORNER(..., 0), the or temporary numbers 0x151CC9DC (lbu $t7,0xF7($sp)); plain &= ~6 for corner 0 scores 390, ^=/+= macros score 1478/1893
 #define SIGHT_SET_CORNER(flags, corner) ((flags) &= ~6, (flags) |= (corner) << 1)
 
-void func_151CA6A0(struct108 *camera, u8 arg1) {
+void func_151CA6A0(Camera *camera, u8 arg1) {
     SightTwinSpawn spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -1461,7 +1461,7 @@ void func_151CAACC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else if (arg2 == 0) {
-        struct127 *actor = arg1->subject.actor;
+        Actor *actor = arg1->subject.actor;
 
         if (actor->camera == ((SightTwinPayload *)(arg0 + 1))->owner) {
             effect_destroy(arg0);
@@ -1474,7 +1474,7 @@ void func_151CAACC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void *memcpy(void *, const void *, u32);
 
-void func_151CAB78(struct108 *arg0, u8 arg1) {
+void func_151CAB78(Camera *arg0, u8 arg1) {
     struct {
         f32 x;
         f32 y;
@@ -1510,7 +1510,7 @@ void func_151CAB78(struct108 *arg0, u8 arg1) {
         u8 pad45[0x13];
     } spawn;
     struct {
-        struct108 *owner;
+        Camera *owner;
         f32 zero;
         f32 scale;
         u8 bytes[2];
@@ -1573,7 +1573,7 @@ typedef struct SightWarpEffect {
     u8 unk_30[0x480];
 } SightWarpEffect;
 
-void func_151CAD28(struct108 *camera, u8 arg1) {
+void func_151CAD28(Camera *camera, u8 arg1) {
     SightTwinSpawn spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -1652,7 +1652,7 @@ void func_151CAD28(struct108 *camera, u8 arg1) {
             u8 unk_07;
         } icon;
         struct {
-            struct108 *owner;
+            Camera *owner;
             GameRenderView *screen;
             void *pixels;
             s32 x, y;
@@ -1677,7 +1677,7 @@ void func_151CAD28(struct108 *camera, u8 arg1) {
 }
 
 typedef struct SightWarpState {
-    struct108 *owner;
+    Camera *owner;
     GameRenderView *screen;
     u16 *pixels;
     s32 rowOffset;
@@ -1760,7 +1760,7 @@ void func_151CB110(SightWarpObject *arg0, void *arg1) {
 
 typedef struct SightEffect {
     u8 pad0[0x18];
-    struct108 *owner;
+    Camera *owner;
 } SightEffect;
 
 void func_151CB49C(SightEffect *arg0, EffectEvent *arg1, u8 arg2) {
@@ -1769,7 +1769,7 @@ void func_151CB49C(SightEffect *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else if (arg2 == 0) {
-        struct127 *actor = arg1->subject.actor;
+        Actor *actor = arg1->subject.actor;
 
         if (actor->camera == arg0->owner) {
             effect_destroy(arg0);
@@ -1780,7 +1780,7 @@ void func_151CB49C(SightEffect *arg0, EffectEvent *arg1, u8 arg2) {
 void func_151CB510(ScreenEffect *arg0) {
     f32 temp_fv1;
     f32 var_fv0;
-    struct108 *owner;
+    Camera *owner;
     SightTwinPayload *var_v0;
 
     owner = ((SightTwinPayload *)(arg0 + 1))->owner;
@@ -1797,7 +1797,7 @@ void func_151CB510(ScreenEffect *arg0) {
     arg0->env[3] = (s8)(u32)var_v0->value_04;
 }
 typedef struct SightCrosshairPayload {
-    struct108 *owner;
+    Camera *owner;
     f32 unk4;
     f32 unk8;
     u8 mode;
@@ -1853,7 +1853,7 @@ typedef struct SightCrosshairSpawn {
     f32 offsetT;
 } SightCrosshairSpawn;
 
-void func_151CB5FC(struct108 *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
+void func_151CB5FC(Camera *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
     SightCrosshairSpawn spawn;
     ScreenEffect *object;
     SightCrosshairPayload payload;
@@ -1942,7 +1942,7 @@ void func_151CB5FC(struct108 *camera, u8 arg1, u8 arg2, s8 arg3, u8 arg4) {
 typedef struct SightSideEvent {
     u8 side;
     u8 unk_01[3];
-    struct108 *owner;
+    Camera *owner;
 } SightSideEvent;
 
 void func_151CB918(ScreenEffect *arg0, SightSideEvent *arg1, u8 arg2) {
@@ -1996,7 +1996,7 @@ s32 func_151CB970(ScreenEffect *arg0) {
 }
 typedef struct SightEffect20 {
     u8 pad0[0x20];
-    struct108 *owner;
+    Camera *owner;
 } SightEffect20;
 
 void func_151CBB6C(SightEffect20 *arg0, EffectEvent *arg1, u8 arg2) {
@@ -2005,7 +2005,7 @@ void func_151CBB6C(SightEffect20 *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else if (arg2 == 0) {
-        struct127 *actor = arg1->subject.actor;
+        Actor *actor = arg1->subject.actor;
 
         if (actor->camera == arg0->owner) {
             effect_destroy(arg0);
@@ -2108,7 +2108,7 @@ void func_151CC2BC(ScreenEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-void func_151CC524(struct108 *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
+void func_151CC524(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
     SightTwinSpawn spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -2170,9 +2170,9 @@ void func_151CC524(struct108 *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg
 void func_15145974(void *, f32 *, f32 *);
 
 s32 func_151CC77C(ScreenEffect *arg0) {
-    struct108 *owner;
-    struct126 *extension;
-    struct127 *actor;
+    Camera *owner;
+    ActorExtension *extension;
+    Actor *actor;
     ScreenEffect *saved_arg0;
     f32 sp24;
     f32 sp20;
@@ -2200,7 +2200,7 @@ s32 func_151CC77C(ScreenEffect *arg0) {
     return 1;
 }
 
-void func_151CC840(struct108 *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
+void func_151CC840(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg4, u8 arg5) {
     SightTwinSpawn spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -2308,7 +2308,7 @@ void func_151CC840(struct108 *camera, u8 envRed, u8 envGreen, u8 envBlue, u8 arg
     }
 }
 typedef struct SightEffectPayload {
-    struct108 *owner;
+    Camera *owner;
     f32 zero;
     f32 scale;
     u8 bytes[2];
@@ -2352,7 +2352,7 @@ typedef struct SightEffectSpawn {
 
 void *memcpy(void *, const void *, u32);
 
-void func_151CCD1C(struct108 *camera, u8 envRed, u8 envGreen, u8 envBlue) {
+void func_151CCD1C(Camera *camera, u8 envRed, u8 envGreen, u8 envBlue) {
     SightTwinSpawn spawn;
     ScreenEffect *object;
     SightTwinPayload payload;
@@ -2398,9 +2398,9 @@ void func_151CCD1C(struct108 *camera, u8 envRed, u8 envGreen, u8 envBlue) {
 }
 void *memcpy(void *, const void *, u32);
 
-void func_151CCE94(struct108 *arg0) {
+void func_151CCE94(Camera *arg0) {
     SightEffect20 *object;
-    struct108 *owner;
+    Camera *owner;
 
     if (D_800BE616 != 0) {
         owner = arg0;
@@ -2415,7 +2415,7 @@ typedef struct SightPanelColors {
 } SightPanelColors;
 
 typedef struct SightPanelPayload {
-    struct108 *owner;
+    Camera *owner;
     f32 unk4;
     f32 unk8;
     u8 mode;
@@ -2478,7 +2478,7 @@ extern SightPanelColors D_8008FC28;
 #define TOP_PANEL_Y -90.0f
 #define BOTTOM_PANEL_Y 92.0f
 
-void func_151CCF08(struct108 *camera, u8 arg1, s8 arg2, u8 arg3) {
+void func_151CCF08(Camera *camera, u8 arg1, s8 arg2, u8 arg3) {
     SightPanelSpawn spawn;
     ScreenEffect *object;
     SightPanelPayload payload;

@@ -25,7 +25,7 @@ typedef struct Game3DC30Packet {
 void *memcpy(void *, const void *, u32);
 void func_150DE32C(s32, s32, s32);
 
-typedef struct Game3DC30Temp { s16 unk0; s16 pad2; struct178 *unk4; struct178 *unk8; } Game3DC30Temp;
+typedef struct Game3DC30Temp { s16 unk0; s16 pad2; Zone *unk4; Zone *unk8; } Game3DC30Temp;
 
 void level_w2_canyon_init(void) {
     Game3DC30Temp tmp;

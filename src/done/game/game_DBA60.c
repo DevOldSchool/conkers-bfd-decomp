@@ -74,7 +74,7 @@ typedef struct GameDBA60Emitter {
     u8 field0C;
     u8 pad0D[0x1B];
     struct GameDBA60Link {
-        struct127 *owner;
+        Actor *owner;
         u8 ownerId;
         u8 attachPoint;
     } link;
@@ -122,7 +122,7 @@ f32 func_150ADA68(void);
 
 void func_150AE790(GameDBA60Emitter *arg0) {
     struct GameDBA60Link *link;
-    struct127 *owner;
+    Actor *owner;
     GameDBA60Spawn spawn;
     GameDBA60Motion motion;
     s32 count;
@@ -224,7 +224,7 @@ void func_15001A08(void);
 void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
 
-void func_150AEB9C(struct127 *owner) {
+void func_150AEB9C(Actor *owner) {
     u32 *cursor;
     u32 end;
     u32 checksum;
@@ -331,12 +331,12 @@ void func_150AEDF8(void *arg0, void *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)((TimedEffect *)arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
-            temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->unk_04.address;
+            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->unk_04.address;
             temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
         } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct127 *)((EffectEvent *)arg1)->subject.address;
+            dst->actor = (Actor *)((EffectEvent *)arg1)->subject.address;
             dst->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     } else if (temp_t6 == 0) {

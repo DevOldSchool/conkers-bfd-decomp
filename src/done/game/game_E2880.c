@@ -11,7 +11,7 @@
 void *memcpy(void *, const void *, u32);
 void func_151D2AB0(s32);
 
-void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
+void *func_150B53D0(Actor *arg0, s16 arg1, u8 arg2, s32 group) {
     struct {
         void *owner;
         u8 selector;
@@ -50,7 +50,7 @@ void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
     return locals.result;
 }
 typedef struct {
-    struct127 *owner;
+    Actor *owner;
     u8 selector;
     u8 pad[3];
     f32 first;
@@ -66,7 +66,7 @@ void func_150B54A8(TimedEffect *arg0) {
     u32 second;
     u8 color[4];
     GameE2880Emitter *state;
-    struct127 *owner;
+    Actor *owner;
 
     state = (GameE2880Emitter *)(arg0 + 1);
     owner = state->owner;
@@ -123,10 +123,10 @@ void func_150B5840(u8 *arg0, u8 *arg1, u8 arg2) {
         }
     } else if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
-            temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->unk_04.address;
+            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->unk_04.address;
             temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
         } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
-            temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->subject.address;
+            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->subject.address;
             temp_v0->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }

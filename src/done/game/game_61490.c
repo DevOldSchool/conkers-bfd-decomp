@@ -16,10 +16,10 @@ void *func_150BE438(void *, s32);
 GameCommand *func_150B58F0(GameCommand *, s32);
 GameCommand *func_150F1B48(GameCommand *, s32);
 s32 func_1503DA3C(s32, s32);
-s16 *func_15034860(GameCommand *, struct127 *, s32, s32);
+s16 *func_15034860(GameCommand *, Actor *, s32, s32);
 
 void func_15033FE0(GameCommand *arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     s32 first;
     GameCommand *cursor;
 
@@ -68,8 +68,8 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
 }
 
 GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
-    struct127 *actor = &gActors[arg1];
-    struct126 *nested = actor->extension;
+    Actor *actor = &gActors[arg1];
+    ActorExtension *nested = actor->extension;
 
     if (nested != 0 && !(actor->unk2F8 & 0x80)) {
         s16 scaled = (s32)(actor->unk_54 * 182.04445f);
@@ -103,7 +103,7 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
 }
 
 GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
 
     actor = &gActors[arg1];
     if (actor->aimPitch != 0) {
@@ -114,7 +114,7 @@ GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
     return arg0;
 }
 GameCommand *func_150343B0(GameCommand *arg0, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
 
     actor = &gActors[arg1];
     if (actor->aimPitch != 0) {

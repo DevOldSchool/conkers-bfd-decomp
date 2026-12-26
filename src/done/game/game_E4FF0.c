@@ -70,7 +70,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
 
-void func_150B7B40(struct127 *arg0, u8 arg1, s32 group) {
+void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
     Vec3f targets[2];
     Vec3f origin;
     f32 speed;

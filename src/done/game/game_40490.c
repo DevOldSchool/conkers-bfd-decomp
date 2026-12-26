@@ -7,14 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-typedef s32 (*Game40490SimpleCallback)(struct178 *);
+typedef s32 (*Game40490SimpleCallback)(Zone *);
 
 void func_15012FE0(void) {
     D_800BE570 = 0;
     D_800BE574 = 0;
     D_800BE575 = 0;
 }
-typedef void (*Game40490DispatchCallback)(struct178 *, void *);
+typedef void (*Game40490DispatchCallback)(Zone *, void *);
 
 void func_15013000(void) {
     D_800DCDC4 = NULL;
@@ -23,7 +23,7 @@ void func_15013000(void) {
         u32 i;
 
         for (i = 0; i < D_800D3094; i++) {
-            struct178 *base = gZones;
+            Zone *base = gZones;
             s32 index = base[i].kindAndShape;
             Game40490DispatchCallback callback = D_80082E30[(index >> 2) & 0xFF];
 
@@ -95,16 +95,16 @@ f32 fabsf(f32);
  * func_15013FC4 and func_15015300 (two entries, bounds-checked).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 func_1501370C(struct178 *);
-s32 func_1501396C(struct178 *);
-s32 func_15014144(struct178 *);
-s32 func_150142EC(struct178 *);
-s32 func_150144B8(struct178 *);
-s32 func_1501474C(struct178 *);
-s32 func_15014B60(struct178 *);
-s32 func_15014F6C(struct178 *);
-s32 func_150130B4(struct178 *arg0);
-void (*D_80082E30[])(struct178 *, void *) = {
+s32 func_1501370C(Zone *);
+s32 func_1501396C(Zone *);
+s32 func_15014144(Zone *);
+s32 func_150142EC(Zone *);
+s32 func_150144B8(Zone *);
+s32 func_1501474C(Zone *);
+s32 func_15014B60(Zone *);
+s32 func_15014F6C(Zone *);
+s32 func_150130B4(Zone *arg0);
+void (*D_80082E30[])(Zone *, void *) = {
     NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
     NULL, NULL, (Game40490DispatchCallback)func_1501370C, NULL, NULL, NULL, NULL,
     (Game40490DispatchCallback)func_150130B4, (Game40490DispatchCallback)func_15014144,
@@ -112,7 +112,7 @@ void (*D_80082E30[])(struct178 *, void *) = {
     (Game40490DispatchCallback)func_1501474C, (Game40490DispatchCallback)func_15014B60,
     (Game40490DispatchCallback)func_15014F6C, NULL, NULL,
 };
-s32 func_150130B4(struct178 *arg0) {
+s32 func_150130B4(Zone *arg0) {
     Game40490SceneParameters parameters;
     Game40490SceneDescriptor descriptor;
     s32 index;
@@ -266,7 +266,7 @@ s32 func_150130B4(struct178 *arg0) {
     }
     return 1;
 }
-s32 func_1501370C(struct178 *arg0) {
+s32 func_1501370C(Zone *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
@@ -277,7 +277,7 @@ s32 func_1501370C(struct178 *arg0) {
     }
     return 1;
 }
-s32 func_1501374C(struct178 *arg0) {
+s32 func_1501374C(Zone *arg0) {
     arg0->flags |= 4;
     func_1515D088(arg0);
     return 1;
@@ -298,7 +298,7 @@ typedef struct Game40490BeamPacket {
     f32 field30;
 } Game40490BeamPacket;
 
-s32 func_15013778(struct178 *arg0) {
+s32 func_15013778(Zone *arg0) {
     s32 result;
     Game40490BeamPacket packet;
     f32 matrix[4][4];
@@ -335,7 +335,7 @@ s32 func_15013778(struct178 *arg0) {
     }
     return 1;
 }
-s32 func_1501396C(struct178 *arg0) {
+s32 func_1501396C(Zone *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
@@ -347,7 +347,7 @@ s32 func_1501396C(struct178 *arg0) {
     return 1;
 }
 typedef struct Game40490EmitterPacket {
-    struct178 *object;
+    Zone *object;
     f32 radiusSq;
     f32 scale;
     f32 zeroC;
@@ -373,7 +373,7 @@ typedef struct Game40490EmitterPacket {
 void func_1510F800(s32);
 s32 func_1510FD20();
 
-s32 func_150139AC(struct178 *arg0) {
+s32 func_150139AC(Zone *arg0) {
     Game40490EmitterPacket packet;
     s32 index;
     TimedEffect *effect;
@@ -436,10 +436,10 @@ s32 func_150139AC(struct178 *arg0) {
     }
     return 1;
 }
-typedef void (*Game40490Callback)(struct178 *, f32);
+typedef void (*Game40490Callback)(Zone *, f32);
 
 
-s32 func_15013C38(struct178 *state) {
+s32 func_15013C38(Zone *state) {
     Game40490Callback callback;
     f32 callback_value;
     s32 index;
@@ -493,7 +493,7 @@ s32 func_15013D38(Game40490DispatchState *arg0) {
 }
 void *func_15149550(f32 *, u8, u8, s32, u8, s32);
 
-s32 func_15013DE8(struct178 *arg0) {
+s32 func_15013DE8(Zone *arg0) {
     struct {
         f32 position[3];
         f32 offsets[5];
@@ -550,7 +550,7 @@ s32 func_15013F9C(s32 arg0) {
     func_151CD2C0(arg0, 0xFF, 1);
     return 1;
 }
-s32 func_15013FC4(struct178 *arg0) {
+s32 func_15013FC4(Zone *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
@@ -562,7 +562,7 @@ s32 func_15013FC4(struct178 *arg0) {
     return 1;
 }
 
-s32 func_15014004(struct178 *arg0) {
+s32 func_15014004(Zone *arg0) {
     s32 index;
 
     index = arg0->unk_1C.w;
@@ -576,7 +576,7 @@ s32 func_15014004(struct178 *arg0) {
     return 1;
 }
 
-s32 func_15014040(struct178 *arg0) {
+s32 func_15014040(Zone *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->unk_18.w;
@@ -607,7 +607,7 @@ typedef struct Game4049014094Packet {
     u8 unk_2D[7];
 } Game4049014094Packet;
 
-s32 func_15014094(struct178 *zone) {
+s32 func_15014094(Zone *zone) {
     Game4049014094Packet packet;
     u8 *temp_v0;
 
@@ -626,7 +626,7 @@ s32 func_15014094(struct178 *zone) {
 }
 void func_151A9390(s32, u8, void *, s32, f32, f32, s16, u8, s32);
 
-s32 func_15014144(struct178 *arg0) {
+s32 func_15014144(Zone *arg0) {
     s32 flags;
     s32 bit0;
     s32 bit1;
@@ -652,7 +652,7 @@ typedef struct Game4049014210Packet {
     u8 pad9[3];
 } Game4049014210Packet;
 
-s32 func_15014220(struct178 *zone) {
+s32 func_15014220(Zone *zone) {
     Game4049014210Packet packet;
     TimedEffect *temp_v0;
 
@@ -667,7 +667,7 @@ s32 func_15014220(struct178 *zone) {
     return 1;
 }
 
-s32 func_150142AC(struct178 *arg0) {
+s32 func_150142AC(Zone *arg0) {
     s32 temp_v1;
 
     temp_v1 = arg0->unk_18.ub[3];
@@ -687,7 +687,7 @@ typedef struct Game40490ScaledPacket {
     f32 zero;
 } Game40490ScaledPacket;
 
-s32 func_150142EC(struct178 *zone) {
+s32 func_150142EC(Zone *zone) {
     Game40490ScaledPacket packet;
     f32 factor;
     f32 low0;
@@ -735,7 +735,7 @@ typedef struct Game40490144B8Packet {
 f32 math_atan2(f32, f32);
 void func_15145974(void *, f32 *, f32 *);
 
-s32 func_150144B8(struct178 *zone) {
+s32 func_150144B8(Zone *zone) {
     Game40490144B8Packet packet;
     register u32 value;
     struct { f32 direction[3]; f32 matrix[16]; } scratch;
@@ -791,14 +791,14 @@ typedef struct Game40490PlanePacket {
     s8 bytes[4];
 } Game40490PlanePacket;
 
-s32 func_1501474C(struct178 *arg) {
+s32 func_1501474C(Zone *arg) {
     Game40490PlanePacket packet;
     TimedEffect *result;
     Game40490PlanePoint corners[4];
     f32 s;
     f32 c;
     f32 z;
-    struct178 *arg0;
+    Zone *arg0;
     f32 x;
 
     // RULE-EXCEPTION: copy, a pointer local puts x at 56(sp) (swc1 $f14,56($sp)); with the parameter it is at 60(sp)
@@ -851,7 +851,7 @@ typedef struct Game4049014B60Packet {
     s8 active;
 } Game4049014B60Packet;
 
-s32 func_15014B60(struct178 *zone) {
+s32 func_15014B60(Zone *zone) {
     Game4049014B60Packet packet;
     TimedEffect *result;
     s32 i;
@@ -912,9 +912,9 @@ typedef struct {
 
 void func_150A8050(f32 *, f32, f32, f32);
 
-s32 func_15014F6C(struct178 *arg0) {
+s32 func_15014F6C(Zone *arg0) {
     typedef struct {
-        struct178 *unk0;
+        Zone *unk0;
         s32 unk4;
         s32 unk8;
         s32 unkC;
@@ -976,7 +976,7 @@ typedef struct Game40490SpawnPacket {
     s32 value10;
 } Game40490SpawnPacket;
 
-s32 func_15015104(struct178 *arg0) {
+s32 func_15015104(Zone *arg0) {
     Game40490SpawnPacket packet;
     TimedEffect *result;
     s32 present;
@@ -1025,7 +1025,7 @@ typedef struct Game40490LargeSpawnPacket {
     s32 value44;
 } Game40490LargeSpawnPacket;
 
-s32 func_150151D4(struct178 *arg0) {
+s32 func_150151D4(Zone *arg0) {
     Game40490LargeSpawnPacket packet;
     TimedEffect *result;
 
@@ -1052,7 +1052,7 @@ s32 func_150151D4(struct178 *arg0) {
     }
     return 1;
 }
-s32 func_15015300(struct178 *arg0) {
+s32 func_15015300(Zone *arg0) {
     void (*temp_v1)(void);
     s32 temp_v0;
 
@@ -1076,7 +1076,7 @@ typedef struct Game15354Packet {
     s32 zero;
 } Game15354Packet;
 
-void func_15015354(struct178 *zone) {
+void func_15015354(Zone *zone) {
     Game15354Packet packet;
     TimedEffect *result;
     Vec3f origin;
@@ -1135,7 +1135,7 @@ void func_15015354(struct178 *zone) {
 }
 
 
-s32 func_15015644(struct178 *arg0, void *arg1) {
+s32 func_15015644(Zone *arg0, void *arg1) {
     struct { void *owner; f32 value; s32 index; s8 flag; } packet;
     TimedEffect *temp_v0;
 
@@ -1167,7 +1167,7 @@ void func_151ACBD4(Game40490BoundsRequest *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_150156F4(struct178 *arg0) {
+s32 func_150156F4(Zone *arg0) {
     Vec3f points[2];
     f32 matrix[4][4];
     Game40490BoundsRequest request;
@@ -1203,11 +1203,11 @@ s32 func_150156F4(struct178 *arg0) {
     return 1;
 }
 
-s32 (*D_80082EA0[])(struct178 *) = {
+s32 (*D_80082EA0[])(Zone *) = {
     NULL, NULL, NULL, NULL, NULL, func_1501374C, func_15013778, NULL,
     (Game40490SimpleCallback)func_151C71A0, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,
 };
-s32 (*D_80082ECC[])(struct178 *) = {
+s32 (*D_80082ECC[])(Zone *) = {
     NULL, NULL, NULL, func_150139AC, (Game40490SimpleCallback)func_151A9060, func_150156F4,
     func_150151D4, NULL, (Game40490SimpleCallback)func_15013C38,
     (Game40490SimpleCallback)func_150150A4, (Game40490SimpleCallback)func_150106D0, NULL, NULL,
@@ -1221,7 +1221,7 @@ Game40490Callback D_80082F28[] = {
     (Game40490Callback)func_1500CE4C, (Game40490Callback)func_1500D3AC,
     (Game40490Callback)func_1500D8C8, (Game40490Callback)func_1500DE88,
 };
-s32 (*D_80082F40[])(struct178 *) = {
+s32 (*D_80082F40[])(Zone *) = {
     (Game40490SimpleCallback)func_15014004, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
     func_15015104, (Game40490SimpleCallback)func_15015300, NULL, NULL,
     (Game40490SimpleCallback)func_15015300, (Game40490SimpleCallback)func_15011D60, NULL, NULL,

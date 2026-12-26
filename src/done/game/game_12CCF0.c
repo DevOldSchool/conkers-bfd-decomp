@@ -31,15 +31,15 @@ u8 D_80088BB0 = 9;
 
 f32 func_150ADA68(void);
 void func_150FFCC8(void *, void *, void *, void *, void *);
-void func_150FFC3C(struct127 *);
+void func_150FFC3C(Actor *);
 void func_151D5148(void *);
 void func_150FFD84(f32 *, f32 *, u8, s32);
-void func_150FFB6C(Vec3f *, void *, struct127 *, s32);
+void func_150FFB6C(Vec3f *, void *, Actor *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_15081E78(void *, void *, u32);
 
-void func_150FF840(struct127 *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
+void func_150FF840(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
     Vec3f position, direction, third, fourth;
     f32 motion[2];
     Vec3f end, middle, start;
@@ -93,7 +93,7 @@ void func_150FF840(struct127 *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
 
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 
-void func_150FFB6C(Vec3f *arg0, void *arg1, struct127 *arg2, s32 arg3) {
+void func_150FFB6C(Vec3f *arg0, void *arg1, Actor *arg2, s32 arg3) {
     s32 actor_index;
     u16 actor_id;
 
@@ -102,7 +102,7 @@ void func_150FFB6C(Vec3f *arg0, void *arg1, struct127 *arg2, s32 arg3) {
     func_1505D1C4(arg0->x, arg0->y, arg0->z, arg3 | 0x60000,
                   actor_index, actor_id, 0, (s32)arg1);
 }
-void func_150FFBDC(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150FFBDC(Actor *arg0, s32 arg1, s32 arg2) {
     s32 *sp1C;
     s32 sp18;
 
@@ -113,7 +113,7 @@ void func_150FFBDC(struct127 *arg0, s32 arg1, s32 arg2) {
 }
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_150FFC3C(struct127 *arg0) {
+void func_150FFC3C(Actor *arg0) {
     struct {
         s8 field_0;
         s8 pad1;
@@ -141,7 +141,7 @@ void func_150FFCC8(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4) {
 }
 void func_15081E0C(void *, u16, u8);
 
-void func_150FFD2C(s32 arg0, struct127 *arg1, s32 arg2) {
+void func_150FFD2C(s32 arg0, Actor *arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_v0 = arg1->id;

@@ -231,9 +231,9 @@ void func_150F4CFC(Game121A20Actor *arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
+void func_150F4D5C(Camera *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
     struct {
-        struct108 *field_0;
+        Camera *field_0;
         f32 field_4;
         s8 field_8;
         u8 field_9;
@@ -251,7 +251,7 @@ void func_150F4D5C(struct108 *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
     }
 }
 typedef struct GameF4DECState {
-    struct108 *owner;
+    Camera *owner;
     f32 pending;
     s8 callback;
     u8 group;

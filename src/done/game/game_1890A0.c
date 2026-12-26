@@ -110,7 +110,7 @@ void func_1515BF7C(Game1890A0Effect *arg0) {
 
 void func_1515BFA8(Game1890A0Effect *arg0) {
     s32 var_a1;
-    struct127 *actor;
+    Actor *actor;
 
     var_a1 = 0;
     if (arg0->flags & 1) {
@@ -168,7 +168,7 @@ void func_1515C158(void) {
         }
     }
 }
-void func_1515C1A0(struct127 *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
+void func_1515C1A0(Actor *arg0, Vec3f *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
@@ -192,19 +192,19 @@ void func_1515C244(void *arg0, void *arg1, f32 *arg2, f32 *arg3) {
     u8 temp_v0;
     f32 fallback;
 
-    temp_v0 = ((struct127 *)arg0)->id;
+    temp_v0 = ((Actor *)arg0)->id;
     if (((s32) temp_v0 < 0xBB) && (temp_v0 != 0xFF)) {
-        *arg2 = (f32)((struct127 *)arg0)->collisionRadius;
-        *arg3 = (f32)((struct127 *)arg0)->collisionHalfHeight;
-        ((Vec3f *)arg1)->x = ((struct127 *)arg0)->x_position;
-        ((Vec3f *)arg1)->y = ((struct127 *)arg0)->y_position + (f32)((struct127 *)arg0)->collisionCenterY;
-        ((Vec3f *)arg1)->z = ((struct127 *)arg0)->z_position;
+        *arg2 = (f32)((Actor *)arg0)->collisionRadius;
+        *arg3 = (f32)((Actor *)arg0)->collisionHalfHeight;
+        ((Vec3f *)arg1)->x = ((Actor *)arg0)->x_position;
+        ((Vec3f *)arg1)->y = ((Actor *)arg0)->y_position + (f32)((Actor *)arg0)->collisionCenterY;
+        ((Vec3f *)arg1)->z = ((Actor *)arg0)->z_position;
         return;
     }
     fallback = 1.0f;
     *arg2 = fallback;
     *arg3 = fallback;
-    ((Vec3f *)arg1)->x = ((struct127 *)arg0)->x_position;
-    ((Vec3f *)arg1)->y = ((struct127 *)arg0)->y_position;
-    ((Vec3f *)arg1)->z = ((struct127 *)arg0)->z_position;
+    ((Vec3f *)arg1)->x = ((Actor *)arg0)->x_position;
+    ((Vec3f *)arg1)->y = ((Actor *)arg0)->y_position;
+    ((Vec3f *)arg1)->z = ((Actor *)arg0)->z_position;
 }

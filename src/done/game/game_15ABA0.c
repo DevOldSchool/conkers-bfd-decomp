@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-void func_1512D6F0(struct108 *arg0) {
+void func_1512D6F0(Camera *arg0) {
     CameraShake *temp_v0;
 
     temp_v0 = &D_800DC2C0[arg0->viewIndex];
@@ -20,7 +20,7 @@ void func_1512D6F0(struct108 *arg0) {
     temp_v0->elapsed = -1.0f;
 }
 
-void func_1512D748(struct108 *view, s32 preset_index, s32 mode) {
+void func_1512D748(Camera *view, s32 preset_index, s32 mode) {
     CameraShake *envelope;
     u8 *preset;
     f32 sustain;
@@ -71,7 +71,7 @@ void func_1512D748(struct108 *view, s32 preset_index, s32 mode) {
 /* Call context: func_1512D6F0: unique active declaration in the allowed source */
 f32 func_15047D60(f32);
 
-void func_1512D980(struct108 *view) {
+void func_1512D980(Camera *view) {
     CameraShake *envelope;
     f32 sign;
 

@@ -12,7 +12,7 @@ void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 s32 func_15046C80(f32 *, u16, f32, f32 *);
 void func_1504715C(f32 *, void *);
 
-void func_150CDBB0(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150CDBB0(Actor *arg0, u8 arg1, s32 arg2) {
     f32 position[3];
 
     if (arg0 == 0) {

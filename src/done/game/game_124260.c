@@ -10,7 +10,7 @@
 
 void func_150F739C(TimedEffect *arg0);
 
-void func_150F6DB0(struct127 *arg0) {
+void func_150F6DB0(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -212,12 +212,12 @@ void func_150F706C(Game124260Root *arg0) {
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
             }
-            if (func_1506196C(*(struct127 **)state->pad10, 0) < 255) {
+            if (func_1506196C(*(Actor **)state->pad10, 0) < 255) {
                 ((Game124260Child *)state->children[0])->mode = -1;
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
             }
-            func_1502EA98(*(struct127 **)state->pad10, 255, 0, 0, 127, 0, 16);
+            func_1502EA98(*(Actor **)state->pad10, 255, 0, 0, 127, 0, 16);
             ((Game124260Child *)state->children[0])->mode = 3;
             ((Game124260Child *)state->children[1])->mode = -1;
         }

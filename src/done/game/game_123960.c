@@ -12,7 +12,7 @@ void func_150F64B0(void *arg0) {
     func_151411C4(arg0);
 }
 typedef struct Game123960Effect {
-    struct127 *actor;
+    Actor *actor;
     u8 generation;
     u8 pad05;
     s16 timer;
@@ -31,7 +31,7 @@ f32 func_150ADA68(void);
 
 void func_150F64DC(Game123960Object *arg0) {
     Game123960Effect *effect;
-    struct127 *actor;
+    Actor *actor;
     s8 count;
 
     actor = arg0->effect.actor;

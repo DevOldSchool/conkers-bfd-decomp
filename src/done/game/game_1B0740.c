@@ -26,12 +26,12 @@ void func_151838B0(s32);
 void func_15183974(s32);
 void func_151839F0(s32, s32);
 void func_15183ACC(s32);
-s32 func_15184118(struct127 *);
+s32 func_15184118(Actor *);
 
 s32 func_15183290(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 range, s32 heightRange,
                   s32 minRange, s32 arg10) {
     s32 i;
-    struct127 *target;
+    Actor *target;
 
     for (i = 0; i < 4; i++) {
         if (D_800DDF5C[i] == 0) {
@@ -287,8 +287,8 @@ void func_15183D28(void) {
         }
     }
 }
-s32 func_15184118(struct127 *arg0) {
-    struct126 *extension;
+s32 func_15184118(Actor *arg0) {
+    ActorExtension *extension;
 
     extension = arg0->extension;
     if ((extension != 0) && (extension->unk57 != 0)) {

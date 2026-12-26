@@ -73,7 +73,7 @@ typedef struct Game1BDC20Slot {
 } Game1BDC20Slot;
 
 typedef struct Game1BDC20Spawn {
-    struct127 *actor;
+    Actor *actor;
     u8 id;
     u8 unk_5;
     s16 life;
@@ -514,7 +514,7 @@ s32 func_1519187C(Game1BDC20Particle *arg0) {
 }
 
 void func_151918BC(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game1BDC20Spawn *temp_a0;
     u8 var_v0;
 

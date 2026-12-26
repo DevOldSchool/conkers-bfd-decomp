@@ -59,7 +59,7 @@ void func_151D77C8();
 
 /* Whom a point follows; func_151D74B0 fills it in. */
 typedef struct Game204660FollowOwner {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 point;               // row of D_800AB280 and D_800AB2D4
     s8 check;               // row of D_8008FCA8, -1 for none
@@ -142,7 +142,7 @@ void func_151D7450(void *arg0) {
     func_15149368(arg0);
 }
 
-void func_151D747C(struct127 *arg0) {
+void func_151D747C(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -155,7 +155,7 @@ void func_151D747C(struct127 *arg0) {
 void *memcpy(void *, const void *, u32);
 s32 func_151D71B0(s16, u8, u8, f32, s32, u8, s32);
 
-void func_151D74B0(struct127 *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
+void func_151D74B0(Actor *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
     Game204660FollowOwner packet;
     s32 temp_v0;
 
@@ -190,7 +190,7 @@ void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151D75C4(void *arg0) {
     Game204660FollowOwner *packet;
-    struct127 *object;
+    Actor *object;
     Game204660Follow *link;
 
     link = (Game204660Follow *)((TimedEffect *)arg0 + 1);
@@ -223,7 +223,7 @@ s32 func_151D75C4(void *arg0) {
 }
 s32 func_151D7724(TimedEffect *arg0) {
     Game204660Follow *state = (Game204660Follow *)(arg0 + 1);
-    struct127 *owner = ((Game204660Follow *)(arg0 + 1))->owner.actor;
+    Actor *owner = ((Game204660Follow *)(arg0 + 1))->owner.actor;
 
     if ((owner->hiddenParts & 2) || (owner->animationId.uh == 4) ||
         (owner->animationId.uh == 0xA) || (owner->animationId.uh == 0xC)) {
@@ -232,7 +232,7 @@ s32 func_151D7724(TimedEffect *arg0) {
     return 1;
 }
 s32 func_151D7770(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game204660Follow *temp_v0_2;
 
     actor = ((Game204660Follow *)(arg0 + 1))->owner.actor;
@@ -243,7 +243,7 @@ s32 func_151D7770(TimedEffect *arg0) {
     return 1;
 }
 s32 func_151D779C(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game204660Follow *temp_v0_2;
     u8 temp_t7;
 

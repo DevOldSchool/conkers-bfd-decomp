@@ -26,7 +26,7 @@ void func_151904BC(CharacterFireEffect *owner) {
 /* Call context: func_1516944C: unique active project prototype */
 void func_1516944C(s32, s8 *, u8);
 
-void func_15190518(struct127 *arg0) {
+void func_15190518(Actor *arg0) {
     struct {
         void *object;
         u8 kind;

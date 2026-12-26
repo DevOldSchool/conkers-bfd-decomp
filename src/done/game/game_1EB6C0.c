@@ -51,7 +51,7 @@ void *func_1513FAB4(void *arg0, u8 arg1, Game169510RibbonScale *arg2, s16 arg3);
 
 void *func_151BE4B8(BeamEffect *owner, s16 arg1) {
     Game127060BurstSpark *state;
-    struct127 *linked;
+    Actor *linked;
     Game169510RibbonScale scale;
 
     linked = ((Game127060BurstSpark *)(owner + 1))->owner;
@@ -82,12 +82,12 @@ void func_151BE558(void *arg0, void *arg1, u8 arg2) {
     temp_v0 = &((Game1EB6C0SpritePayload *)((SpriteEffect *)arg0 + 1))->owner;
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
-            temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->unk_04.address;
+            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->unk_04.address;
             temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
         } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct127 *)((EffectEvent *)arg1)->subject.address;
+            dst->actor = (Actor *)((EffectEvent *)arg1)->subject.address;
             dst->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     } else if (temp_t6 == 0) {

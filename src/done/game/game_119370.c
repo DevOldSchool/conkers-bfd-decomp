@@ -30,7 +30,7 @@ void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
+s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
     s32 value;
     Vec3f start;
     Vec3f direction;
@@ -126,7 +126,7 @@ s32 func_150EBEC0(struct127 *arg0, s32 arg1, s32 arg2, s32 group) {
     }
     return value;
 }
-s32 func_150EC3D4(struct127 *arg0, void *arg1) {
+s32 func_150EC3D4(Actor *arg0, void *arg1) {
     s32 temp_v0;
 
     if (arg0 == arg1) {

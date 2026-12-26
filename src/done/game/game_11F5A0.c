@@ -16,7 +16,7 @@ void level_w2_warboss_update(s32 arg0) {
     s32 sp4C;
     s32 sp48;
     s32 sp44;
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
     temp_v0 = &gActors[arg0];
     temp_fv1 = temp_v0->x_position;

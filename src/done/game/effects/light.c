@@ -297,7 +297,7 @@ void func_15160954(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
 }
 /* Payload of update row 5: the light follows a point of a joint. More may follow it. */
 typedef struct LightJoint {
-    struct127 *actor;
+    Actor *actor;
     u8 uniqueId;
     u8 joint;
     u8 unk_06[2];
@@ -306,7 +306,7 @@ typedef struct LightJoint {
     u8 eventCallback;       // row of D_8008B374 with callbackSet 0x10
 } LightJoint;
 
-LightEffect *func_15160A58(struct127 *actor, u8 joint, const void *arg2, u8 flags, s16 timer, s32 range, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
+LightEffect *func_15160A58(Actor *actor, u8 joint, const void *arg2, u8 flags, s16 timer, s32 range, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 argA, s8 argB, s32 argC, u8 argD, u8 argE, s32 argF) {
     LightEffect *v0;
     struct {
         s32 position[3];
@@ -344,9 +344,9 @@ u8 func_15160B74(LightEffect *arg0) {
     u8 result;
     s8 selector;
     LightJoint *slot;
-    struct127 *entity;
+    Actor *entity;
 
-    entity = *(struct127 **)(arg0 + 1);
+    entity = *(Actor **)(arg0 + 1);
     result = 1;
     slot = (LightJoint *)(arg0 + 1);
     if (entity->interaction_state == 0) {
@@ -379,7 +379,7 @@ u8 func_15160B74(LightEffect *arg0) {
 }
 /* Payload of update row 6: the light sits where a ray from a joint hits. */
 typedef struct LightRay {
-    struct127 *actor;
+    Actor *actor;
     u8 uniqueId;
     u8 joint;
     u8 unk_06[2];
@@ -392,7 +392,7 @@ typedef struct LightRay {
 } LightRay;
 
 
-LightEffect *func_15160CDC(struct127 *actor, u8 joint, void *arg2, void *arg3, f32 rangeScale,
+LightEffect *func_15160CDC(Actor *actor, u8 joint, void *arg2, void *arg3, f32 rangeScale,
                   u8 flags, s16 timer, s32 range, s32 arg8, s32 arg9,
                   s32 arg10, u8 arg11, u8 eventCallback, u8 arg13, u8 arg14,
                   s32 group) {
@@ -427,7 +427,7 @@ LightEffect *func_15160CDC(struct127 *actor, u8 joint, void *arg2, void *arg3, f
     return result;
 }
 typedef struct LightRayHit {
-    struct127 *object;
+    Actor *object;
     f32 distance;
     Vec3f position;
     u8 pad14[0x45];
@@ -441,10 +441,10 @@ void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, 
 
 s32 func_15160E30(LightEffect *arg0) {
     u8 type;
-    struct127 *entity;
+    Actor *entity;
     LightRay *payload;
 
-    entity = *(struct127 **)(arg0 + 1);
+    entity = *(Actor **)(arg0 + 1);
     payload = (LightRay *)(arg0 + 1);
     if (entity->interaction_state == 0) {
         return 0;
@@ -494,7 +494,7 @@ s32 func_15160E30(LightEffect *arg0) {
             return 1;
         }
         if ((payload->flags & 2) && type >= 2) {
-            struct127 *object = hit.object;
+            Actor *object = hit.object;
 
             if (object->id == 0x9E) {
                 object->unk2E4.w = 1;
@@ -788,7 +788,7 @@ s32 func_15161A68(LightEffect *arg0) {
     }
     return 1;
 }
-LightEffect *func_15161E24(struct127 *actor, u8 eventCallback, u8 flags, s16 timer,
+LightEffect *func_15161E24(Actor *actor, u8 eventCallback, u8 flags, s16 timer,
                  s32 range, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 group) {
     LightEffect *result;
     LightSettings descriptor;
@@ -1431,7 +1431,7 @@ s32 func_15163B98(LightEffect *arg0) {
     return 1;
 }
 
-LightEffect *func_15163BE8(struct127 *actor, u8 arg1, s32 arg2) {
+LightEffect *func_15163BE8(Actor *actor, u8 arg1, s32 arg2) {
     LightEffect *var_v1;
     f32 values[4];
 
@@ -1485,7 +1485,7 @@ void func_15163DEC(LightEffect *arg0, LightFlicker *arg1) {
         (s8)(u32)state->range;
 }
 s32 func_15163F50(LightEffect *arg0, LightOwner *arg1) {
-    struct127 *actor;
+    Actor *actor;
 
     actor = arg1->actor;
     if (actor->interaction_state == 0) {
@@ -1511,7 +1511,7 @@ void func_15163FEC(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_t6 = arg2;
     temp_v0 = (LightOwner *)(arg0 + 1);
     if (temp_t6 == 0) {
-        struct127 *actor = arg1->subject.actor;
+        Actor *actor = arg1->subject.actor;
 
         if ((actor == temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->uniqueId)) {
@@ -1539,8 +1539,8 @@ void func_15145CD0(PlacedObject *, void **, f32 **, s32);
 void func_151640C0(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     LightOwner *record;
     LightOwner *own = (LightOwner *)(arg0 + 1);
-    struct127 *recordOwner;
-    struct127 *owner;
+    Actor *recordOwner;
+    Actor *owner;
     u8 recordType;
     u8 ownType;
 
@@ -1564,7 +1564,7 @@ void func_15164134(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_t6 = arg2;
     temp_v0 = (LightOwner *)(arg0 + 1);
     if (temp_t6 == 0) {
-        struct127 *actor = arg1->subject.actor;
+        Actor *actor = arg1->subject.actor;
 
         if ((actor == temp_v0->actor) ||
             (arg1->unk_04.key == temp_v0->uniqueId)) {

@@ -63,7 +63,7 @@ typedef struct Game11C2B0Actor {
 
 void *func_150EEF80(struct Game11C2B0Actor *, u8, u8, s32);
 
-void func_150EEE00(struct127 *arg0, u8 slot) {
+void func_150EEE00(Actor *arg0, u8 slot) {
     typedef struct { u8 beforeFlags[0x94]; s32 flags; } ActorFlags;
     struct {
         s32 position[3];
@@ -91,7 +91,7 @@ void func_150EEE00(struct127 *arg0, u8 slot) {
 }
 void func_151403A8(void *, u8);
 
-void func_150EEF40(struct127 *arg0, u8 arg1) {
+void func_150EEF40(Actor *arg0, u8 arg1) {
     struct {
         void *field0;
         u8 field4;
@@ -195,7 +195,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     }
     link.phase10 = func_150ADA68() * 6.2831855f;
     link.phase14 = func_150ADA68() * 6.2831855f;
-    link.actor = (struct127 *)arg0;
+    link.actor = (Actor *)arg0;
     link.group = arg0->group;
     link.target = actor_find_by_id(0x12);
     link.targetGroup = 0x12;
@@ -301,8 +301,8 @@ s32 func_1505D024(void *, s32, u16, s32);
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {
     Game11C2B0Link *link;
-    struct127 *actor;
-    struct127 *target;
+    Actor *actor;
+    Actor *target;
     s16 *position;
     Game11C2B0Hit hit;
     f32 angle;
@@ -363,7 +363,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
     }
     return 1;
 }
-s32 func_150EF784(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_150EF784(Actor *arg0, s32 arg1, s32 arg2) {
     if (arg0->id == 0x28) {
         return 1;
     }

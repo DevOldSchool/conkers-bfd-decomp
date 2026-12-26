@@ -193,7 +193,7 @@ Game215960Command *func_151E89A0(Game215960Command *arg0, s32 arg1, s32 arg2) {
     s32 x;
     s32 y;
     s32 i;
-    struct127 *player;
+    Actor *player;
     Game215960Link *owner;
     s32 score;
     s32 spacing;
@@ -529,7 +529,7 @@ Game215960Command *func_151E9D18(Game215960Command *arg0, s32 arg1, s32 arg2) {
             red = player_get_stat(0, 6);
             blue = player_get_stat(1, 6);
         } else if (flags & 0x100) {
-            struct127 *player = gActors;
+            Actor *player = gActors;
 
             for (i = 0; i < D_8008FD8C; i++) {
                 score = player_get_stat(i, 3);
@@ -694,7 +694,7 @@ Game215960Command *func_151EA15C(Game215960Command *arg0, s32 arg1, s32 arg2, s3
                 frame = D_8008FE44[i] & 3;
                 arg0 = func_151E86E4(arg0, (x + 8) << 2, (y - 2) << 2, (x + 0x18) << 2, (y + 0xE) << 2, 0, (frame & 1) << 9, (frame >> 1) << 9, 0x400, 0x400);
                 if (arg3 != 0) {
-                    total = (*(struct126 **)((u8 *)&D_800CC5EC + i * 0x32C))->attackCount;
+                    total = (*(ActorExtension **)((u8 *)&D_800CC5EC + i * 0x32C))->attackCount;
                 } else {
                     total = D_8008FDD4->players[i].attackCount;
                 }
@@ -1869,7 +1869,7 @@ Game215960Command *func_151EE184(Game215960Command *arg0) {
     s32 width;
     s32 height;
     s32 descent;
-    struct127 *actor;
+    Actor *actor;
 
     sound = 0;
     if (D_80090138 == NULL) {

@@ -27,7 +27,7 @@ f32 func_150ED1D0(f32 arg0, f32 arg1) {
 
 u16 func_1505A630(f32, f32, s32);
 
-f32 func_150ED234(struct127 *arg0, struct127 *arg1) {
+f32 func_150ED234(Actor *arg0, Actor *arg1) {
     return func_150ED1D0((f32)(func_1505A630(arg1->x_position - arg0->x_position,
                                             arg0->z_position - arg1->z_position, 0) + 0x4000) * 0.005493164f,
                          arg0->yaw);
@@ -41,7 +41,7 @@ f32 math_atan2(f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
-f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
+f32 func_150ED298(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 (*transform)[4][4];
     f32 dx;
     f32 discriminant;
@@ -113,11 +113,11 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     return result;
 }
 
-void func_150ED578(struct127 *arg0) {
+void func_150ED578(Actor *arg0) {
     u8 var_v0;
-    struct126 *extension;
-    struct108 *camera;
-    struct127 *temp_v1;
+    ActorExtension *extension;
+    Camera *camera;
+    Actor *temp_v1;
 
     extension = arg0->extension;
     if ((extension != 0) && (extension->computerControlled == 0)) {
@@ -139,7 +139,7 @@ void func_150ED578(struct127 *arg0) {
 }
 void func_15062FC0(void *, s32, s32, s32, s32, s32, s32, s32);
 
-void func_150ED638(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_150ED638(Actor *arg0, s32 arg1, s32 arg2) {
     s32 temp;
     s32 width;
 
@@ -167,7 +167,7 @@ s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_150ED748(struct127 *arg0) {
+void func_150ED748(Actor *arg0) {
     s32 other;
     s8 camera;
     s32 active;
@@ -224,7 +224,7 @@ void func_150ED748(struct127 *arg0) {
         }
     }
     if (hasPad) {
-        struct127 *actor;
+        Actor *actor;
         OSContPad *pad;
         s32 flags;
         u16 buttons;
@@ -375,7 +375,7 @@ void func_150ED748(struct127 *arg0) {
         if (arg0->extension->targetIndex >= 0) {
             f32 dx;
             f32 dz;
-            struct127 *target;
+            Actor *target;
             f32 radius;
             f32 angle;
             f32 offsetX;
@@ -417,7 +417,7 @@ void func_150ED748(struct127 *arg0) {
         f32 step;
         f32 dz;
         f32 limit;
-        struct127 *target;
+        Actor *target;
         f32 best;
         s32 i;
         s32 bestIndex;
@@ -515,8 +515,8 @@ void func_150ED748(struct127 *arg0) {
             Vec3f normal;
             f32 hitDist;
             f32 hitTime;
-            struct108 *cam;
-            struct126 *state;
+            Camera *cam;
+            ActorExtension *state;
 
             cam = &gCameras[camera - 1];
             state = cam->actorExtension;
@@ -609,9 +609,9 @@ void func_150ED748(struct127 *arg0) {
 void func_151254F4(void *, s32);
 void func_1517F488(s32, s32, s32, s32, s32, s32);
 
-void func_150EEC84(struct127 *arg0) {
+void func_150EEC84(Actor *arg0) {
     u8 *temp_v1;
-    struct108 *camera;
+    Camera *camera;
     s32 var_a1;
     arg0->drawType = 3;
     arg0->collisionRadius = 0;
@@ -636,7 +636,7 @@ void func_150EEC84(struct127 *arg0) {
 }
 void func_151045E0(s32, s32, s32);
 
-void func_150EEDA8(struct127 *actor) {
+void func_150EEDA8(Actor *actor) {
     if (actor->drawType != 3) {
         func_151045E0((s32)actor, 0xF, 0x437A0000);
         actor->drawType = 3;

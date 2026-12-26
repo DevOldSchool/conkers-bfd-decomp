@@ -66,7 +66,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
     model[0].v.ob[2] = z;
 }
 
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void func_15036570(s32, void *, void *);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 struct GameC2350Owner;

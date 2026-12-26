@@ -66,12 +66,12 @@ PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_1515589C(Game182C30Effect *arg0) {
     u32 index;
-    struct127 *actor;
+    Actor *actor;
     u8 *owner;
     s32 kind;
     s32 timer;
 
-    actor = (struct127 *)((u8 *)gActors + (u8)arg0->field10 * 0x32C);
+    actor = (Actor *)((u8 *)gActors + (u8)arg0->field10 * 0x32C);
     index = (u8)arg0->field10;
     switch (arg0->field11) {
     case 0:
@@ -151,7 +151,7 @@ void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     u8 state;
-    struct127 *actor;
+    Actor *actor;
     f32 angle;
     u8 index;
     f32 height;
@@ -236,14 +236,14 @@ void *func_15155FD4(s32 arg0) {
 
 void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
     if (arg2 == 0) {
-        s32 index = (struct127 *)arg1[0] - gActors;
+        s32 index = (Actor *)arg1[0] - gActors;
 
         if (index >= 0 && index < 25 && index == arg0[0x10]) {
             effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
-        s32 first = (struct127 *)arg1[0] - gActors;
-        s32 second = (struct127 *)arg1[1] - gActors;
+        s32 first = (Actor *)arg1[0] - gActors;
+        s32 second = (Actor *)arg1[1] - gActors;
 
         if (first >= 0 && first < 25 && second >= 0 && second < 25) {
             if (first == arg0[0x10]) {

@@ -204,7 +204,7 @@ s32 func_15178C9C(u8 arg0, s32 arg1) {
     s32 temp_ft2;
     s32 temp_ft3;
     s32 temp_ft4;
-    struct127 *temp_a2;
+    Actor *temp_a2;
     Game1A5C00Emitter *temp_v0;
 
     temp_v0 = func_15178B98(arg0);

@@ -21,12 +21,12 @@ void func_151C4AB0(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
         temp_v1 = arg1->subject.address;
         if (temp_v1 == (s32)temp_v0->owner.actor) {
-            temp_v0->owner.actor = (struct127 *) (s32) arg1->unk_04.address;
+            temp_v0->owner.actor = (Actor *) (s32) arg1->unk_04.address;
             temp_v0->owner.actorKey = arg1->unk_09;
             return;
         }
         if ((s32)temp_v0->owner.actor == arg1->unk_04.address) {
-            temp_v0->owner.actor = (struct127 *) temp_v1;
+            temp_v0->owner.actor = (Actor *) temp_v1;
             temp_v0->owner.actorKey = arg1->unk_08;
         }
     }

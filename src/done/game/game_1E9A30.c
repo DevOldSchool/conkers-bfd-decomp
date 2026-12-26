@@ -13,7 +13,7 @@
  */
 
 s32 func_151BC580(BloodTrailEffect *arg0) {
-    struct127 *actor = ((EffectOwner *)(arg0 + 1))->actor;
+    Actor *actor = ((EffectOwner *)(arg0 + 1))->actor;
     s32 result = 1;
 
     if (actor->interaction_state == 0) {
@@ -35,10 +35,10 @@ void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
         temp_v0 = (EffectOwner *)(arg0 + 1);
         if (arg2 == 0x2D) {
             if ((s32)temp_v0->actor == arg1->subject.address) {
-                temp_v0->actor = (struct127 *)arg1->unk_04.address;
+                temp_v0->actor = (Actor *)arg1->unk_04.address;
                 temp_v0->actorKey = arg1->unk_09;
             } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-                temp_v0->actor = (struct127 *)arg1->subject.address;
+                temp_v0->actor = (Actor *)arg1->subject.address;
                 temp_v0->actorKey = arg1->unk_08;
             }
         }
@@ -102,7 +102,7 @@ s32 func_151BC64C(TrailEffect *actor) {
 }
 
 typedef struct Game1E9A30TrailPart {
-    struct127 *unk_0;
+    Actor *unk_0;
     u8 unk_4;
     u8 unk_5[3];
     Vec3f unk_8;
@@ -114,7 +114,7 @@ typedef struct Game1E9A30TrailPart {
 s32 func_151BC794(TrailEffect *arg0) {
     Game1E9A30TrailPart *part;
     Game1E9A30Trail *entries;
-    struct127 *header;
+    Actor *header;
     Vec3f delta;
     f32 distance;
 
@@ -378,12 +378,12 @@ void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     } else if (arg2 == 0x2D) {
         value = arg1->subject.address;
         if (value == (s32)target->unk_0) {
-            target->unk_0 = (struct127 *)arg1->unk_04.address;
+            target->unk_0 = (Actor *)arg1->unk_04.address;
             target->unk_4 = arg1->unk_09;
             return;
         }
         if ((s32)target->unk_0 == arg1->unk_04.address) {
-            target->unk_0 = (struct127 *)value;
+            target->unk_0 = (Actor *)value;
             target->unk_4 = arg1->unk_08;
         }
     }
@@ -392,12 +392,12 @@ void func_151BD21C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
 typedef struct Game1E9A30Light {
     LightEffect light;
     u8 target[0x10];
-    struct127 *actor;
+    Actor *actor;
     u8 uniqueId;
 } Game1E9A30Light;
 
 s32 func_151BD2BC(LightEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
 
     actor = ((Game1E9A30Light *)arg0)->actor;
     if (actor->interaction_state == 0) {
@@ -441,7 +441,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
-void func_151BD2F8(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_151BD2F8(Actor *arg0, s32 arg1, s32 arg2) {
     Game1E9A30Spawn spawn;
     BloodSprayEffect *result;
 
@@ -519,7 +519,7 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
     SpriteEffect *spawned;
     Game1E9A30Owner owner;
     // RULE-EXCEPTION: once-used copy, obj holds arg5->actor in $v0 at 0x151BD460 (lw $v0,0x1C($s0)) and its home sizes the 0xB8 frame; reading arg5->actor directly scores 895 with frame 0xB0
-    struct127 *obj = arg5->actor;
+    Actor *obj = arg5->actor;
 
     if ((obj->hiddenViews & 0xF) != 0xF) {
         particle.texture = 0x29;
@@ -585,7 +585,7 @@ f32 func_151BD750(BloodSprayEffect *arg0) {
 s32 func_1513170C(SpriteEffect *, s32);
 
 void func_151BD79C(SpriteEffect *arg0, s32 arg1) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
     temp_v0 = ((Game1E9A30Payload *)(arg0 + 1))->owner.object;
     if ((temp_v0->interaction_state != 0) && (temp_v0->id != 0xFF)) {
@@ -596,7 +596,7 @@ void func_151BD79C(SpriteEffect *arg0, s32 arg1) {
     func_1513170C(arg0, arg1);
 }
 
-void func_151BD7F4(struct127 *arg0) {
+void func_151BD7F4(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -668,7 +668,7 @@ typedef struct Game1E9A30BurstGlowShape {
     u8 pad5A[2];
 } Game1E9A30BurstGlowShape;
 
-void func_151BD828(struct127 *owner, u8 arg1, s32 group) {
+void func_151BD828(Actor *owner, u8 arg1, s32 group) {
     TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
@@ -818,7 +818,7 @@ void func_15145EA4(f32 **, f32 **, s32, s32);
 
 void func_151BDD8C(TimedEffect *arg0) {
     Game127060BurstData *data = (Game127060BurstData *)(arg0 + 1);
-    struct127 *owner = data->owner;
+    Actor *owner = data->owner;
 
     if ((owner->interaction_state == 0) || (owner->unique_id != data->id)) {
         arg0->timer = -1;

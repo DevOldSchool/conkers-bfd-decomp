@@ -49,7 +49,7 @@ typedef struct Game1B9210Emitter {
     f32 riseRange;
     s16 countRange;
     s16 angleRange;
-    struct127 *model;
+    Actor *model;
     u8 unk_28;
     u8 color;
     u8 unk_2A;
@@ -82,7 +82,7 @@ void func_1518BD60(u8 *arg0) {
     u8 index;
     TrailEffect *trail;
     Game1B9210TrailLink *link;
-    struct127 *model;
+    Actor *model;
 
     for (index = 0; index < 2; index++) {
         emitter->timers[index] -= gFrameTicks;

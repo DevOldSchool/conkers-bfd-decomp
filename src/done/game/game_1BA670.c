@@ -11,12 +11,12 @@
 typedef struct Game1BA670Node {
     EffectLink link;
     u8 padC[0xC];
-    struct127 *owner;
+    Actor *owner;
     u8 group;
 } Game1BA670Node;
 
 typedef struct Game1BA670Spawn {
-    struct127 *owner;
+    Actor *owner;
     u8 group;
     s16 duration;
     u8 enabled;
@@ -26,7 +26,7 @@ typedef struct Game1BA670Spawn {
 
 void *func_1518E3C4(Game1BA670Spawn *arg0, u8 arg1);
 
-void *func_1518D1C0(struct127 *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
+void *func_1518D1C0(Actor *owner, s16 arg1, s16 duration, u8 arg3, u8 arg4, s32 arg5, const void *arg6) {
     Game1BA670Spawn spawn;
     s32 row;
 
@@ -236,7 +236,7 @@ typedef struct Game1BA670State {
     u8 unk_0[0x10];
     s32 flags;
     u8 unk_14[4];
-    struct127 *owner;
+    Actor *owner;
     u8 group;
     u8 unk_1D;
     s16 timer;
@@ -524,9 +524,9 @@ void func_1518D6E0(void *arg0) {
     }
 }
 s32 func_1518E298(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    struct127 *key;
+    Actor *key;
 
-    key = (struct127 *)((SoundSource *)arg0)->key;
+    key = (Actor *)((SoundSource *)arg0)->key;
     if ((key != 0) && (key->interaction_state != 0)) {
         ((SoundSource *)arg0)->x = (s16)(s32)key->x_position;
         ((SoundSource *)arg0)->y = (s16)(s32)key->y_position;

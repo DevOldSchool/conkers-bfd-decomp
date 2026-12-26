@@ -20,7 +20,7 @@ typedef struct Game184150Matrix {
 
 s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 kind;
-    struct127 *actor;
+    Actor *actor;
     s32 count;
     s32 i;
     f32 x;
@@ -722,8 +722,8 @@ void *memory_alloc(s32, s32, s32, s32);
 s32 func_151873E4(s32, s32, s32, s32, s32, s32, s32);
 void memory_free(void *);
 void *memcpy(void *, const void *, u32);
-s32 func_1503DA9C(struct127 *, s32, s32, s32);
-u8 actor_get_override_or_last_automatic_model(struct127 *, s32 *);
+s32 func_1503DA9C(Actor *, s32, s32, s32);
+u8 actor_get_override_or_last_automatic_model(Actor *, s32 *);
 
 /* Rare's packed four-triangle command (0x10): twelve 5-bit vertex indices, the third split across the words. */
 #define gSP4Triangles(pkt, v00, v01, v02, v10, v11, v12, v20, v21, v22, v30, v31, v32)          \

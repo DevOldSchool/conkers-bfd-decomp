@@ -249,7 +249,7 @@ void *func_150DBD70(u8 arg0) {
     case 2:
     case 3:
     case 4: {
-        struct127 *actor = actor_find_by_id(6);
+        Actor *actor = actor_find_by_id(6);
 
         if (actor == 0) {
             return 0;

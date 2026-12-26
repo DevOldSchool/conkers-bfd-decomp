@@ -43,7 +43,7 @@ typedef struct Game14F8F0Actor {
     u8 pad3A0[0x20];
     Vec3f velocity;
     u8 pad3CC[4];
-    struct127 *owner;
+    Actor *owner;
     u8 pad3D4[8];
     f32 yaw;
     u8 pad3E0[8];
@@ -110,7 +110,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
         D_800894C0 = pitch;
     }
     pitch *= 0.017453292f;
-    func_15123070((struct108 *)arg0);
+    func_15123070((Camera *)arg0);
     if (*arg0->field36C & 0x10) {
         offset.x = 150.0f;
     } else {

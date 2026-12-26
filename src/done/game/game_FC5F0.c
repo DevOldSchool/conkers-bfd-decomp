@@ -29,7 +29,7 @@ typedef struct GameFC5F0Payload {
 
 void func_150CF140(u8 *arg0) {
     u8 angle;
-    struct127 *owner;
+    Actor *owner;
     Vec3f origin;
     f32 radius;
     GameFC5F0Surface surface;
@@ -78,10 +78,10 @@ void func_150CF484(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (arg2 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
-            temp_v0->actor = (struct struct127 *)arg1->subject.address;
+            temp_v0->actor = (struct Actor *)arg1->subject.address;
             temp_v0->actorKey = arg1->unk_08;
         }
     }

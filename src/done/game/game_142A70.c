@@ -185,7 +185,7 @@ void func_1511575C(PlacedObject *arg0) {
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
-void func_15115E0C(PlacedObject *arg0, struct127 *arg1) {
+void func_15115E0C(PlacedObject *arg0, Actor *arg1) {
     f32 sp1C;
     f32 temp_fa0;
     f32 temp_fa1;
@@ -200,7 +200,7 @@ void func_15115E0C(PlacedObject *arg0, struct127 *arg1) {
         arg0->unk_80.f = (arg0->unk_80.f - ((temp_fv0 * temp_fa1) + (sp1C * temp_fa0)));
     }
 }
-void func_15115EDC(PlacedObject *arg0, struct127 *arg1) {
+void func_15115EDC(PlacedObject *arg0, Actor *arg1) {
     f32 temp_fa0;
     f32 f;
     f32 temp_fv0;

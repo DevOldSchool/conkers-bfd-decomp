@@ -15,13 +15,13 @@ typedef struct GameE2E00Owner5950 {
     u8 padD;
     s16 result;
     u8 pad10[0x18];
-    struct127 *target;
+    Actor *target;
     u8 field_2C;
 } GameE2E00Owner5950;
 
 f32 func_150ADA68(void);
 void func_150B5A3C(void *, u8, s32);
-void func_150B60E0(struct127 *, f32 *);
+void func_150B60E0(Actor *, f32 *);
 
 /* Five values for each spawn kind of func_150B648C of game_E3900: three factors and two integers. The reader does
  * not bound the kind; three rows each are what fits up to the next table. No function of this unit reads them;
@@ -39,7 +39,7 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x34 that no instruction touches; without this local the frame is 0x30 not 0x38 (score 61); an unused or once-used roll also scores 0
     f32 roll;
     f32 position[3];
-    struct127 *target;
+    Actor *target;
 
     target = arg0->target;
     if ((target->interaction_state == 0) || (target->unique_id != arg0->field_2C)) {
@@ -318,6 +318,6 @@ void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
 /* Call context: func_15143134: unique active project prototype */
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_150B60E0(struct127 *arg0, f32 *arg1) {
+void func_150B60E0(Actor *arg0, f32 *arg1) {
     func_15143134(&D_8009FC30.x, arg1, (s32)&arg0->jointMatrices[5]);
 }

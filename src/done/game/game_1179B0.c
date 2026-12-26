@@ -28,7 +28,7 @@ typedef struct {
 } Game1179B0Packet;
 
 
-void func_150EA500(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
+void func_150EA500(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game1179B0Packet packet;
     s32 mode;
 

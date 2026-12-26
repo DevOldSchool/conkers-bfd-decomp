@@ -31,7 +31,7 @@ typedef struct ColourFramebufferEffect {
 
 ColourFramebufferEffect *func_1515FF74(void *, s32, u8, s32);
 
-void *func_150CE150(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
+void *func_150CE150(Actor *arg0, s16 arg1, u8 arg2, s32 group) {
     struct {
         s8 field0;
         s8 field1;
@@ -73,7 +73,7 @@ void *func_150CE150(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
 }
 
 typedef struct GameFB600Remap {
-    struct127 *object;
+    Actor *object;
     u8 generation;
     u8 pad5[3];
     f32 width;
@@ -235,12 +235,12 @@ void func_150CE694(void *arg0, void *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)((ColourFramebufferEffect *)arg0 + 1);
     if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {
-            temp_v0->actor = (struct127 *)((EffectEvent *)arg1)->unk_04.address;
+            temp_v0->actor = (Actor *)((EffectEvent *)arg1)->unk_04.address;
             temp_v0->actorKey = ((EffectEvent *)arg1)->unk_09;
         } else if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct127 *)((EffectEvent *)arg1)->subject.address;
+            dst->actor = (Actor *)((EffectEvent *)arg1)->subject.address;
             dst->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     } else if (temp_t6 == 0) {

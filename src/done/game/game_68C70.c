@@ -66,7 +66,7 @@ typedef struct Game68C70Target {
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
 
-void func_1503B7C0(struct127 *arg0) {
+void func_1503B7C0(Actor *arg0) {
     ((Game68C70Nested *)arg0->extension)->field_11C = memory_alloc(0x50, 1, 0, 0);
     bzero(((Game68C70Nested *)arg0->extension)->field_11C, 0x50);
     ((Game68C70Nested *)arg0->extension)->field_11C->field_44 = 30.0f;
@@ -127,7 +127,7 @@ f32 sqrtf(f32);
 
 // Moves a character's five-point chain (joints 24 to 27): bob, steering, sway, then one constrained update per point.
 void func_1503B9BC(s32 arg0) {
-    struct127 *actor;
+    Actor *actor;
     s32 i;
     s32 j;
     f32 dir[3];
@@ -467,7 +467,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     f32 length;
     f32 normal[3];
     f32 x, y, z, nextX, nextY, nextZ;
-    struct127 *body;
+    Actor *body;
     f32 inverse;
     f32 scale;
     f32 (*bones)[4][4];

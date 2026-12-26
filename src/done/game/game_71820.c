@@ -23,11 +23,11 @@ void func_15044370(void) {
     D_800CBD9C = 0;
 }
 void func_1510F800(s32);
-void func_15044660(struct127 *, f32, f32, f32);
-s32 func_150AB1F0(f32, f32, f32, struct127 *, s32);
-void func_150AC3E4(f32, f32, f32, struct127 *, s32);
+void func_15044660(Actor *, f32, f32, f32);
+s32 func_150AB1F0(f32, f32, f32, Actor *, s32);
+void func_150AC3E4(f32, f32, f32, Actor *, s32);
 
-s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, struct127 *actor, s32 arg4, s32 arg5) {
+s32 func_15044380(f32 arg0, f32 arg1, f32 arg2, Actor *actor, s32 arg4, s32 arg5) {
     s32 index;
     s32 total;
     s32 saved_mode;
@@ -87,7 +87,7 @@ void func_15044658(void) {
 }
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
-void func_15044660(struct127 *actor, f32 arg1, f32 arg2, f32 arg3) {
+void func_15044660(Actor *actor, f32 arg1, f32 arg2, f32 arg3) {
     s16 height;
     s16 width;
     s16 depth;
@@ -247,7 +247,7 @@ void func_15044A28(void) {
     }
 }
 s32 func_15044B78(TriggerVolume *arg0) {
-    struct127 *global;
+    Actor *global;
     f32 angle_sin;
     f32 angle_cos;
     f32 delta_x;

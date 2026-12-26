@@ -30,7 +30,7 @@ void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 typedef struct {
-    struct127 *owner;
+    Actor *owner;
     u8 ownerId, pad05[3];
     f32 field08;
     SpriteEffect *child;
@@ -64,7 +64,7 @@ typedef struct {
     f32 size, field08, field0C;
 } GameF15D0Extra;
 
-void func_150C4120(struct127 *owner, s16 arg1, u8 arg2, s32 group) {
+void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     GameF15D0State state;
     TimedEffect *result;
     GameF15D0State *parentData;
@@ -153,7 +153,7 @@ void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void 
 
 void func_150C44A4(TimedEffect *arg0) {
     GameF15D0State *state;
-    struct127 *owner;
+    Actor *owner;
     Vec3f pos;
     Vec3f offset;
     f32 ratio;

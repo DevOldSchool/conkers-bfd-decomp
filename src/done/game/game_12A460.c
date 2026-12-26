@@ -12,7 +12,7 @@ void func_150FCFB0(s32 arg0) {
     func_15103828();
 }
 typedef struct {
-    /* 0x00 */ struct127 *actor;
+    /* 0x00 */ Actor *actor;
     /* 0x04 */ u8 unk4;
     /* 0x08 */ f32 width;
     /* 0x0C */ f32 unkC;
@@ -65,7 +65,7 @@ void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
-void func_150FCFD4(struct127 *actor, u8 arg1, s32 group) {
+void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
     Game71820Hit hit;
     Vec3f pos;
     u8 grounded;
@@ -204,13 +204,13 @@ f32 math_wrap_two_pi(f32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
 s32 func_150FD514(BeamEffect *arg0) {
-    struct127 *obj;
+    Actor *obj;
     Sub150FD514 *sub;
     f32 z;
     f32 x;
     f32 pos[3];
 
-    obj = *(struct127 **)(arg0 + 1);
+    obj = *(Actor **)(arg0 + 1);
     if (obj != NULL) {
         sub = (Sub150FD514 *)(arg0 + 1);
         if (obj->interaction_state == 0 || obj->unique_id != sub->unk4) {
@@ -284,12 +284,12 @@ void func_150FDB0C(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     temp_v0 = (EffectOwner *)(arg0 + 1);
     if (arg2 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     } else if (arg2 == 0) {

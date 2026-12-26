@@ -13,7 +13,7 @@ typedef struct Game129DE0Payload {
     void *child;
 } Game129DE0Payload;
 
-s32 func_150FC930(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_150FC930(Actor *arg0, s32 arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_v0 = arg0->id;

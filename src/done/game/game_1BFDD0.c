@@ -10,7 +10,7 @@
 
 void *memcpy(void *, const void *, u32);
 typedef struct Game1BFDD0Packet {
-    struct127 *owner;
+    Actor *owner;
     u8 type;
     u8 pad5[3];
     f32 value;
@@ -24,7 +24,7 @@ void func_15192920(void *owner) {
         return;
     }
     packet.owner = owner;
-    packet.type = ((struct127 *)owner)->unique_id;
+    packet.type = ((Actor *)owner)->unique_id;
     packet.value = 0.0f;
     result = timer_callback_object_create_without_draw_callback(0x23, -1, 0x14, 1, 0x10, 0xC, 0xFF, 1);
     if (result != 0) {
@@ -131,7 +131,7 @@ void func_151929A4(TimedEffect *arg0) {
 }
 
 
-s32 func_15192D48(struct127 *owner, s16 initialTimer, u8 arg2, s32 group) {
+s32 func_15192D48(Actor *owner, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *result;
     Game1BFDD0Packet packet;
 

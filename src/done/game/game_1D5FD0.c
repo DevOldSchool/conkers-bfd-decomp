@@ -9,7 +9,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-f32 func_15144598(struct178 *);
+f32 func_15144598(Zone *);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
 

@@ -162,10 +162,10 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     }
     return 1;
 }
-void func_15085410(struct127 *arg0, s32 arg1) {
+void func_15085410(Actor *arg0, s32 arg1) {
     ((GameB21B0Inner *)arg0->extension)->field_11B = arg1;
 }
-u8 func_15085420(struct127 *arg0) {
+u8 func_15085420(Actor *arg0) {
     return ((GameB21B0Inner *)arg0->extension)->field_11B;
 }
 f32 func_1506AD30(void *, f32, u8);
@@ -174,7 +174,7 @@ void func_1505D6F0(u8 *, s32);
 void func_15005818(void *, void *, Vec3f *);
 void func_15169040(s32, u8);
 
-void func_15085430(struct127 *actor, s32 arg1, s32 arg2) {
+void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     s16 position[3];
     Vec3f spawn;
     u8 pitch;
@@ -184,7 +184,7 @@ void func_15085430(struct127 *actor, s32 arg1, s32 arg2) {
     void *previous;
     s32 previousIndex;
     struct {
-        struct127 *object;
+        Actor *object;
         u8 kind;
     } descriptor;
 

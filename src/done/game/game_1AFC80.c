@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
  */
 
-s32 func_15182FDC(struct127 *, s32, s32);
+s32 func_15182FDC(Actor *, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -142,7 +142,7 @@ f32 func_15182F58(s32 arg0, s32 arg1) {
 void func_150A8050(void *, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
+s32 func_15182FDC(Actor *actor, s32 arg1, s32 arg2) {
     f32 deltaX;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0xa8 that no instruction touches; without this local the frame is 0xa8 not 0xb0 (score 163)
     f32 position;

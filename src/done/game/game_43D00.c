@@ -99,7 +99,7 @@ void func_150169A0(s32 level) {
     // loop-entry load only when the locals of this loop open a block here; at function scope they score 340
     {
         s32 i;
-        struct127 *player;
+        Actor *player;
 
         for (i = 0; i < D_8008FD8C; i++) {
             if ((1 << i) & gPlayerMask) {

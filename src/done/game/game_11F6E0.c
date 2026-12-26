@@ -9,7 +9,7 @@
 void func_15143134(const f32 *, f32 *, s32);
 void func_151C329C(f32 *, u8, s32);
 
-void func_150F2230(struct127 *arg0, u8 arg1, s32 group) {
+void func_150F2230(Actor *arg0, u8 arg1, s32 group) {
     f32 vector[3];
     f32 transformed[3];
 

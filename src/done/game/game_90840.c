@@ -113,16 +113,16 @@ typedef struct Game90840Inner {
 
 u16 func_1505A630(f32, f32, s32);
 
-s16 func_15063390(struct127 *arg0) {
-    struct127 *other = &gActors[arg0->unk222];
+s16 func_15063390(Actor *arg0) {
+    Actor *other = &gActors[arg0->unk222];
 
     return func_1505A630(other->x_position - arg0->x_position, arg0->z_position - other->z_position, 0);
 }
 s32 func_15083568(void *, s32, f32, s32);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
 
-void func_15063404(struct127 *arg0) {
-    struct127 *temp_v0;
+void func_15063404(Actor *arg0) {
+    Actor *temp_v0;
 
     temp_v0 = &gActors[arg0 - gActors];
     temp_v0->extension->currentAction = 9;
@@ -138,8 +138,8 @@ void func_15063404(struct127 *arg0) {
 
 void func_150836CC(void *, s32);
 
-void func_150634E4(struct127 *arg0) {
-    struct127 *temp_v0;
+void func_150634E4(Actor *arg0) {
+    Actor *temp_v0;
 
     temp_v0 = &gActors[arg0 - gActors];
     temp_v0->extension->currentAction = 0;
@@ -150,8 +150,8 @@ void func_150634E4(struct127 *arg0) {
     arg0->disable_run = 0;
     arg0->counter5 = 0;
 }
-void func_15063570(struct127 *arg0) {
-    struct127 *actor;
+void func_15063570(Actor *arg0) {
+    Actor *actor;
 
     actor = &gActors[arg0 - gActors];
     actor->extension->currentAction = 0x3B;
@@ -165,8 +165,8 @@ void func_15063570(struct127 *arg0) {
 
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_15063628(struct127 *arg0, f32 arg1) {
-    struct126 *inner = arg0->extension;
+void func_15063628(Actor *arg0, f32 arg1) {
+    ActorExtension *inner = arg0->extension;
 
     func_15081690(arg0, inner->viewOrigin.x, inner->viewOrigin.y, inner->viewOrigin.z,
                   inner->viewDirection.x, inner->viewDirection.y, inner->viewDirection.z,
@@ -174,9 +174,9 @@ void func_15063628(struct127 *arg0, f32 arg1) {
     func_150636A4(arg0);
 }
 
-void func_150636A4(struct127 *arg0) {
-    struct126 *extension;
-    struct127 *actor;
+void func_150636A4(Actor *arg0) {
+    ActorExtension *extension;
+    Actor *actor;
 
     actor = ((Game1F1F60Hit *)arg0->extension->unk_B0)->actor;
     if (actor != NULL) {
@@ -187,24 +187,24 @@ void func_150636A4(struct127 *arg0) {
         }
     }
 }
-void func_15063628(struct127 *, f32);
-void func_15063FA0(struct127 *, s32);
-void func_151D57F8(struct127 *, s32);
-s32 func_15081E78(struct127 *, void *, u32);
+void func_15063628(Actor *, f32);
+void func_15063FA0(Actor *, s32);
+void func_151D57F8(Actor *, s32);
+s32 func_15081E78(Actor *, void *, u32);
 s32 func_10010894(void *);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 void func_150FFCC8(void *, void *, void *, void *, void *);
 void func_150FFD84(f32 *, f32 *, u8, s32);
 
 void func_150636F0(void) {
-    struct127 *actor;
+    Actor *actor;
     s32 index;
     s32 action;
     f32 position[3];
     f32 direction[3];
     f32 side[3];
     f32 up[3];
-    struct126 *requests;
+    ActorExtension *requests;
     void *resource;
 
     D_800CC2B0 = 0;
@@ -293,7 +293,7 @@ void func_150636F0(void) {
     } while (index != 0x19);
 }
 
-s16 func_150639BC(struct127 *arg0) {
+s16 func_150639BC(Actor *arg0) {
     D_800CC2B2 = (arg0->facingAngle - arg0->extension->aimYawOffset) - func_15063390(arg0);
     if (D_800CC2B2 >= 0x3E81) {
         D_800CC2B2 = 0x3E80;
@@ -304,7 +304,7 @@ s16 func_150639BC(struct127 *arg0) {
     return D_800CC2B2;
 }
 
-s32 func_15063A38(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_15063A38(Actor *arg0, s32 arg1, s32 arg2) {
     s16 temp_v1;
     u16 temp_t0;
     u16 temp_t3;
@@ -336,17 +336,17 @@ s32 func_15063A38(struct127 *arg0, s32 arg1, s32 arg2) {
     }
     return 0;
 }
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void func_1506AC8C(void *, s32, void *);
 void func_15143134(const f32 *, f32 *, s32);
 
 typedef struct Game90840ActionPacket {
-    struct127 *actor;
+    Actor *actor;
     f32 position[3];
     s32 actorIndex;
 } Game90840ActionPacket;
 
-void func_15063B64(struct127 *actor) {
+void func_15063B64(Actor *actor) {
     s32 animation;
     Game90840ActionPacket packet;
     s32 count;
@@ -375,7 +375,7 @@ void func_15063B64(struct127 *actor) {
         actor->extension->actionStage = 0;
     }
 }
-struct127 *func_15063C60(struct127 *arg0, s32 arg1) {
+Actor *func_15063C60(Actor *arg0, s32 arg1) {
     s32 index;
 
     for (index = 0; index < 25; index++) {
@@ -387,7 +387,7 @@ struct127 *func_15063C60(struct127 *arg0, s32 arg1) {
     }
     return 0;
 }
-s32 func_15063E84(struct127 *arg0, u16 arg1, u16 arg2, s32 currentAction, s32 arg4) {
+s32 func_15063E84(Actor *arg0, u16 arg1, u16 arg2, s32 currentAction, s32 arg4) {
     if ((arg4 & 0x4000) &&
         (arg0->heightAboveGround == 0.0f) &&
         (arg0->y_velocity <= 0.0f)) {
@@ -440,7 +440,7 @@ void *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32,
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15063FA0(struct127 *arg0, s32 arg1) {
+void func_15063FA0(Actor *arg0, s32 arg1) {
     f32 horizontal;
     f32 verticalVelocity;
     f32 unusedDirection;
@@ -494,7 +494,7 @@ void func_15063FA0(struct127 *arg0, s32 arg1) {
 }
 s32 func_1505DADC(void *, u16 *, u8, u8, u8);
 
-u16 func_150641D8(struct127 *arg0, u16 arg1, u16 arg2, u16 arg3) {
+u16 func_150641D8(Actor *arg0, u16 arg1, u16 arg2, u16 arg3) {
     u16 selected;
     s32 target;
     u16 output;
@@ -529,15 +529,15 @@ typedef struct Game90840Joint {
 } Game90840Joint;
 
 void func_15074664(void);
-struct127 *func_1505F0AC(s32);
+Actor *func_1505F0AC(s32);
 void func_15060A30(s32, void *);
 void func_1505A250(f32, f32, f32, f32 *, f32 *);
 
-void func_150642AC(struct127 *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
+void func_150642AC(Actor *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
     s32 anim;
     f32 speed;
     f32 blend;
-    struct127 *other;
+    Actor *other;
 
     anim = 0;
     speed = 1.0f;
@@ -743,10 +743,10 @@ void func_150649A0(u32 arg0, u32 arg1) {
 }
 void func_150649A0(u32, u32);
 
-void func_15064A14(struct127 *arg0) {
-    struct127 *actor;
+void func_15064A14(Actor *arg0) {
+    Actor *actor;
     s32 animation;
-    struct126 *other;
+    ActorExtension *other;
 
     actor = &gActors[arg0->parentIndexPlusOne] - 1;
     animation = 0xF;
@@ -798,11 +798,11 @@ s32 func_1504C078(void);
 s32 func_1504C0B8(void);
 void func_1506E5FC(void);
 
-s32 func_15064B94(struct127 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
+s32 func_15064B94(Actor *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
     s32 anim;
     f32 blend;
     f32 speed;
-    struct126 *inner;
+    ActorExtension *inner;
 
     anim = 0;
     blend = 4.0f;
@@ -1159,7 +1159,7 @@ s32 func_1000F568(s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 s32 func_10010894(void *);
 s32 func_100109D0(void *);
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 f32 math_angle_difference(f32, f32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
@@ -1173,7 +1173,7 @@ void func_15080828(s32);
 void func_15080BE8(void);
 s32 func_15080CF4(void);
 s32 func_15083568(void *, s32, f32, s32);
-struct127 *actor_find_by_id(u8);
+Actor *actor_find_by_id(u8);
 void func_150D8B88(void *);
 void *func_150DBD70(u8);
 void func_1514F568(void *);
@@ -1185,8 +1185,8 @@ s32 func_1000FF90(void *, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010720(u16, void *, s32, s32, s32, s32);
 s32 func_10010A3C(void *);
-void func_1507E7E4(struct127 *, u8, u8, u16, s32);
-void func_1507EB4C(struct127 *, s32);
+void func_1507E7E4(Actor *, u8, u8, u16, s32);
+void func_1507EB4C(Actor *, s32);
 void func_150FC438(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -1195,7 +1195,7 @@ s32 func_151037DC(s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32 desired, s32 flag,
+s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32 desired, s32 flag,
                   s32 expired, s32 special) {
     s32 anim;
     f32 speed;
@@ -1599,7 +1599,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
         }
         break;
     case 8: {
-        struct127 *other;
+        Actor *other;
 
         other = &gActors[actor->parentIndexPlusOne] - 1;
         actor->disable_jump = 0x14;
@@ -2194,7 +2194,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
         break;
     case 0x11:
         if (pressed & 0x4000) {
-            struct127 *bomb = actor_find_by_id(7);
+            Actor *bomb = actor_find_by_id(7);
 
             bomb->unk2E4.w = 1;
         }
@@ -2277,7 +2277,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
                 blend = 0;
             }
             if (pressed & 0x4000) {
-                struct127 *ball;
+                Actor *ball;
 
                 ball = actor_find_by_id(6);
                 ball->xz_velocity = 80.0f;
@@ -2758,7 +2758,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
         }
         break;
     case 0x1B: {
-        struct127 *other;
+        Actor *other;
         s32 mode;
         s32 pressAnim;
         s32 quietAnim;
@@ -2907,7 +2907,7 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
     }
         break;
     case 0x3A: {
-        struct127 *spawned;
+        Actor *spawned;
         s32 kind;
         s16 angle;
         f32 x;
@@ -2937,9 +2937,9 @@ s32 func_15065A5C(struct127 *actor, s32 held, s32 pressed, f32 delay, s32 reset,
             if (actor->extension->grenadeThrowStage == 5) {
                 if (desired != actor->extension->currentAction) {
                     if (kind == 0x89) {
-                        spawned = (struct127 *)func_15083568(actor, 0x86, 1.0f, 0);
+                        spawned = (Actor *)func_15083568(actor, 0x86, 1.0f, 0);
                     } else {
-                        spawned = (struct127 *)func_15083568(actor, 0x9F, 1.0f, 0);
+                        spawned = (Actor *)func_15083568(actor, 0x9F, 1.0f, 0);
                     }
                     if (spawned != NULL) {
                         actor->extension->currentAction = desired;

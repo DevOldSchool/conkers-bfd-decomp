@@ -10,8 +10,8 @@
 
 s32 func_1509BE40(s32, s32, s32, ...);
 
-void level_w1_windmill_exploded_camera_update(struct108 *arg0) {
-    struct127 *state;
+void level_w1_windmill_exploded_camera_update(Camera *arg0) {
+    Actor *state;
 
     if (func_1509BE40(1, 0x4054, 6, 0x9000) != 0) {
         arg0->availableModes |= 0x10000;
@@ -136,11 +136,11 @@ void func_150B1F90(TimedEffect *arg0) {
     }
 }
 
-void level_w1_barn_arena_camera_update(struct108 *arg0) {
+void level_w1_barn_arena_camera_update(Camera *arg0) {
     s32 sp24;
     s32 sp20;
     s32 first;
-    struct108 *state;
+    Camera *state;
 
     state = arg0;
     first = func_1509BE40(0, 0x2007, 0xB7);

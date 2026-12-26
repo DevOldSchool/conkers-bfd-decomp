@@ -75,7 +75,7 @@ static const f32 D_800AA120[3] = { 0.0f, -12.0f, 96.0f };
  * position/transform. Model bytes 83/165 or an absent arg1 select profile 4
  * locally, before the descriptor-variant checks.
  */
-void func_151B01B8(struct127 *arg0, struct127 *arg1) {
+void func_151B01B8(Actor *arg0, Actor *arg1) {
     Game1DD500Impact packet;
     u8 shade;
     Game71820Hit hit;
@@ -257,7 +257,7 @@ typedef struct Game1DD500Node {
 } Game1DD500Node;
 
 typedef struct Game1DD500Packet {
-    struct127 *owner;
+    Actor *owner;
     u8 id;
     s32 count;
     Game1DD500Node nodes[11];
@@ -265,7 +265,7 @@ typedef struct Game1DD500Packet {
     u8 kind;
 } Game1DD500Packet;
 
-void *func_151B09BC(struct127 *arg0, struct127 *arg1, s16 arg2, u8 arg3, s32 group) {
+void *func_151B09BC(Actor *arg0, Actor *arg1, s16 arg2, u8 arg3, s32 group) {
     TimedEffect *result;
     Game1DD500Packet packet;
     s32 classification;
@@ -682,7 +682,7 @@ void func_151B1918(TimedEffect *arg0) {
     }
 }
 void func_151B19A4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    struct127 *actor;
+    Actor *actor;
     EffectOwner *owner;
 
     actor = ((EffectOwner *)(arg0 + 1))->actor;

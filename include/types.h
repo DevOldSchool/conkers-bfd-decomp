@@ -19,8 +19,8 @@
  * docs/decompilation-workflow.md).
  */
 
-typedef struct struct108 struct108;
-typedef struct struct127 struct127;
+typedef struct Camera Camera;
+typedef struct Actor Actor;
 typedef struct struct216 struct216;
 
 struct FLOAT {
@@ -234,11 +234,11 @@ typedef struct {
     u8  pad1B5[0x3];
     /* 0x1B8 */ f32 turretPitch;  // degrees relative to the vehicle, -20 to 80, positive is up
     /* 0x1BC */ f32 turretYaw;  // degrees relative to the vehicle, 0 to 360
-} struct126;
+} ActorExtension;
 
 /*
  * One spawn record, 48 bytes. D_800D20FC holds D_800D2100 of them: five for the players, then bank 0E's list of
- * the current scene. func_15082A44 builds an actor from one and keeps its address in struct127.spawnRecord.
+ * the current scene. func_15082A44 builds an actor from one and keeps its address in Actor.spawnRecord.
  * Evidence: docs/evidence/data-layout/us_spawn_records.md
  */
 typedef struct SpawnRecord {
@@ -328,7 +328,7 @@ struct struct216 {
 };
 
 /* The debug ROM's inspector labels some of these members: docs/evidence/names/README.md. */
-struct struct127 {
+struct Actor {
     /* 0x00 */  s32 interaction_state;
     /* 0x04 */  u8  id; // bank-01 model index; not an actor-instance ID
     u8  drawType;  // kind
@@ -692,15 +692,15 @@ struct struct127 {
     /* 0x301 */ u8  lightCounts[0x3];  // [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared D_800DCD40 is one of them)
     /* 0x304 */ void *viewLights[4];  // light buffers, one per view, 0x60 bytes per light
     /* 0x314 */ void *ambientLight;  // ambient light, 8 bytes per frame buffer
-    /* 0x318 */ struct108 *camera;
-    /* 0x31C */ struct126 *extension;  // extra 0x1C0-byte state; NULL for most actors
+    /* 0x318 */ Camera *camera;
+    /* 0x31C */ ActorExtension *extension;  // extra 0x1C0-byte state; NULL for most actors
     u8  pad320[0x4];
     /* 0x324 */ void *lookJoints;  // up to three joints that turn to a look target: yaw, pitch and speeds of each, 0x48 bytes; NULL if the model has none
     s8  unk_328;  // team + 1, 0 if none
     u8  pad329[0x3];
 };
 
-/* Blend of a view between two camera set-ups, part of struct108. */
+/* Blend of a view between two camera set-ups, part of Camera. */
 typedef struct CameraBlend {
     /* 0x0 */ u16 stage;  // 0 no blend, 1 to be set up, 2 running
     /* 0x4 */ Vec3f startLookAt;  // lookAt at the start, taken from focus
@@ -746,7 +746,7 @@ enum {
 
 /* Camera of one view; func_15005290 allocates one per view behind gCameras. The
  * debug ROM's inspector labels some of the members: docs/evidence/names/README.md. */
-struct struct108 {
+struct Camera {
     /* 0x000 */ u16 movementModeIndex;  // number of the bit set in movementMode
     /* 0x002 */ u16 savedMovementModeIndex[21];  // one per save slot
     /* 0x02C */ s32 movementMode;  // one bit; selects the function that moves the camera
@@ -780,7 +780,7 @@ struct struct108 {
     /* 0x240 */ s32 specialMoveFlags;
     /* 0x244 */ s16 secondActorIndex;  // 0 when there is none
     /* 0x246 */ u8  pad246[0x2];
-    /* 0x248 */ struct127 *secondActor;  // focus is the middle of this and actor
+    /* 0x248 */ Actor *secondActor;  // focus is the middle of this and actor
     /* 0x24C */ f32 distanceSpeedXZ;
     /* 0x250 */ f32 distanceSpeedY;
     /* 0x254 */ u8  pad254[0x4];
@@ -846,8 +846,8 @@ struct struct108 {
     /* 0x3C0 */ Vec3f positionVelocity;  // units per second; velocity of position in movementMode 0x40, 0x80 and 0x800000
     /* 0x3CC */ s16 actorIndex;
     /* 0x3CE */ u8  pad3CE[0x2];
-    /* 0x3D0 */ struct127 *actor;  // the actor the camera follows
-    /* 0x3D4 */ struct126 *actorExtension;  // extension of that actor
+    /* 0x3D0 */ Actor *actor;  // the actor the camera follows
+    /* 0x3D4 */ ActorExtension *actorExtension;  // extension of that actor
     /* 0x3D8 */ u8  pad3D8[0x4];
     /* 0x3DC */ f32 swimLockedYaw;
     /* 0x3E0 */ f32 fixedZoneAngleRadians;
@@ -1123,7 +1123,7 @@ enum {
 };
 
 /* One trigger zone of the current level's zone table. The shape (kindAndShape & 3) is 0 cylinder, 1 sphere, 2 box, 3 plane. */
-typedef struct struct178 {
+typedef struct Zone {
     /* 0x0 */ s16 x;
     /* 0x2 */ s16 y;  // base of a cylinder, box or plane; centre of a sphere
     /* 0x4 */ s16 z;
@@ -1150,7 +1150,7 @@ typedef struct struct178 {
     /* 0x28 */ f32 cosPitch;
     /* 0x2C */ f32 sinYaw;
     /* 0x30 */ f32 cosYaw;
-} struct178;
+} Zone;
 
 /* One exponent of the packed 16-bit z-buffer format: z = base + (mantissa << shift). */
 typedef struct DepthEncoding {
@@ -1261,7 +1261,7 @@ typedef struct PlacedObject {
     u8  state;  // the lower two bits are the state, the others flags
     u16 sound;
     u8  unk_76[0x2];
-    void (*contact)(struct PlacedObject *, struct127 *);
+    void (*contact)(struct PlacedObject *, Actor *);
     // the halfwords of all three are read by lh in func_150BE2E8, 0x150BE2F4 to 0x150BE31C
     union {
         s32 w;

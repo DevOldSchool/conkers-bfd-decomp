@@ -269,7 +269,7 @@ void *actor_find_attachment(void *, s32, s32);
 u8 func_1515942C(void *, s16, s16, s16, s16, s16);
 s32 func_1507FFD8(void *);
 s32 func_1507F4C0(s32);
-void func_1507FF94(struct127 *);
+void func_1507FF94(Actor *);
 
 void func_1507EFD0(void) {
     GameAC030AnimationState *state;
@@ -414,9 +414,9 @@ s32 func_1507F4C0(s32 arg0) {
     random = func_150ADA20(range);
     return (random % range) + base;
 }
-void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
+void func_1505E650(Actor *, u16, f32, f32, f32, f32, s32);
 
-void func_1507F54C(struct127 *arg0) {
+void func_1507F54C(Actor *arg0) {
     s32 id;
     s32 index;
 
@@ -653,7 +653,7 @@ void func_1507FC2C(void *arg0) {
     struct197 *light;
     s32 changed;
 
-    animation = &((GameAC030NestedState *)((struct127 *)arg0)->extension)->animation;
+    animation = &((GameAC030NestedState *)((Actor *)arg0)->extension)->animation;
     if (animation->sequence != 0) {
         group = animation->sequence;
         index = animation->frame;
@@ -665,7 +665,7 @@ void func_1507FC2C(void *arg0) {
     if (flags & 0x10) {
         fade = D_800418B0[D_800419A0][0];
         if (fade >= 0.0f) {
-            light = ((struct127 *)arg0)->animation;
+            light = ((Actor *)arg0)->animation;
             light->animationTime = light->duration * (32768.0f - fade) / 32768.0f;
         }
     }
@@ -673,9 +673,9 @@ void func_1507FC2C(void *arg0) {
     if (flags != old) {
         changed = flags ^ old;
         if ((changed & flags & 1) == 1) {
-            ((struct127 *)arg0)->unk2F8 |= 1;
+            ((Actor *)arg0)->unk2F8 |= 1;
         } else if ((changed & old & 1) == 1) {
-            ((struct127 *)arg0)->unk2F8 &= 0xFFFE;
+            ((Actor *)arg0)->unk2F8 &= 0xFFFE;
         }
         if ((changed & flags & 2) == 2) {
             func_1000E7A0(1, 0);
@@ -701,9 +701,9 @@ void func_1507FC2C(void *arg0) {
 
 
 void func_1507FC2C(void *);
-void func_1507FF94(struct127 *);
+void func_1507FF94(Actor *);
 
-void func_1507FEA0(struct127 *arg0) {
+void func_1507FEA0(Actor *arg0) {
     GameAC030AnimationState *anim;
     u8 cooldown;
     u16 timer;
@@ -744,7 +744,7 @@ void func_1507FEA0(struct127 *arg0) {
 }
 void func_15191B8C();
 
-void func_1507FF94(struct127 *arg0) {
+void func_1507FF94(Actor *arg0) {
     struct {
         void *object;
         u8 kind;
@@ -770,12 +770,12 @@ typedef struct GameAC030TargetGroups {
     s32 entries[3];
 } GameAC030TargetGroups;
 
-struct178 *func_150A3194(s32, s32, s32, s32, s32);
+Zone *func_150A3194(s32, s32, s32, s32, s32);
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);
 extern GameAC030TargetGroups D_80086C50;
 
 s32 func_1507FFD8(void *arg0) {
-    struct178 *found;
+    Zone *found;
     f32 z;
     f32 limit;
     GameAC030TargetGroups groups;
@@ -814,7 +814,7 @@ s32 func_1507FFD8(void *arg0) {
                     squared += (z - ((GameAC030Position *)arg0)->position[2]) *
                                (z - ((GameAC030Position *)arg0)->position[2]);
                     if (squared < limit &&
-                        func_15037698((struct127 *)arg0 - gActors, 0, 0, x, y, z,
+                        func_15037698((Actor *)arg0 - gActors, 0, 0, x, y, z,
                                       output, 90.0f, 0, 0) != 0) {
                         return 1;
                     }

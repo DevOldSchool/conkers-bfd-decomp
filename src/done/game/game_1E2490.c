@@ -28,7 +28,7 @@ typedef struct Game1E2490EffectPacket {
 } Game1E2490EffectPacket;
 
 
-void *func_151B4FE0(struct127 *arg0, u8 arg1, s32 group) {
+void *func_151B4FE0(Actor *arg0, u8 arg1, s32 group) {
     void *result;
     Game1E2490EffectPacket packet;
 

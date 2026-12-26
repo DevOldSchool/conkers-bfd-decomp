@@ -36,7 +36,7 @@ typedef struct {
 } Game1F4350Packet;
 
 
-void func_151C6EA0(struct127 *arg0, u8 arg1, s32 group) {
+void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
     Game1F4350Packet packet;
     ModelEffect *result;
 
@@ -82,7 +82,7 @@ void func_151C6EA0(struct127 *arg0, u8 arg1, s32 group) {
 s32 func_15142A5C(void *);          /* extern */
 
 s32 func_151C7038(ModelEffect *arg0) {
-    struct127 *target;
+    Actor *target;
 
     target = arg0->actor;
     if (target->animationId.uh != 0xE9) {

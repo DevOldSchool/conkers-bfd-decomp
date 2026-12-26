@@ -649,7 +649,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
         // RULE-EXCEPTION: copy, a pointer local here puts index at 24(sp) (sw $v0,24($sp)); with arg1 it is at 28(sp)
         EffectEvent *event = arg1;
-        struct127 *cur = event->subject.actor;
+        Actor *cur = event->subject.actor;
 
         if (cur == arg0->actor) {
             arg0->actor = event->unk_04.actor;
@@ -659,7 +659,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
             arg0->actorKey = event->unk_08;
         }
     } else if (arg2 == 0) {
-        struct127 *cur = arg1->subject.actor;
+        Actor *cur = arg1->subject.actor;
 
         if (cur == arg0->actor ||
             arg1->unk_04.key == arg0->actorKey) {
@@ -778,7 +778,7 @@ void func_150A7790(void *, s32);
 s32 func_15133A94(void *arg0, ModelEffect *arg1) {
     f32 matrix[18];
     f32 (*jointMatrices)[4][4];
-    struct127 *actor;
+    Actor *actor;
 
     actor = arg1->actor;
     if ((actor == 0) || (actor->interaction_state == 0) ||

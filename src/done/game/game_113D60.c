@@ -91,7 +91,7 @@ const f32 D_800A12F4[1] = { 0.1f };
 void func_150E6E34(Vec3f *arg0);
 void func_150E6ED8(Vec3f *arg0);
 void func_150E6F18(Vec3f *arg0);
-void func_150E6FAC(f32 *arg0, struct127 *arg1);
+void func_150E6FAC(f32 *arg0, Actor *arg1);
 void func_150E70CC(f32 *arg0, f32 *arg1);
 void func_150E70EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *arg3);
 void func_150E71E4(Vec3f *, Vec3f *, Vec3f *, struct Game113D60Emission *);
@@ -258,7 +258,7 @@ void func_150E6E34(Vec3f *arg0) {
         arg0->z = (segment->end.z - segment->start.z) * r + segment->start.z;
     }
 }
-void func_1514470C(struct178 *, f32 *);
+void func_1514470C(Zone *, f32 *);
 
 void func_150E6ED8(Vec3f *arg0) {
     func_1514470C(D_800D9A20[func_150ADA20() & 1], &arg0->x);
@@ -273,7 +273,7 @@ void func_150E6F18(Vec3f *arg0) {
 }
 s32 func_1514ECE0();
 
-void func_150E6FAC(f32 *arg0, struct127 *arg1) {
+void func_150E6FAC(f32 *arg0, Actor *arg1) {
     AttachedEffect *model;
 
     if (func_1514ECE0(arg1->attachedEffects, 0x16, &model) != 0) {
@@ -579,7 +579,7 @@ typedef struct Game114B80CurveHeader {
     s16 count, index;
 } Game114B80CurveHeader;
 
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 f32 func_15142A80(f32);
 f32 func_15142AC0(f32);
 f32 func_15142B04(f32);

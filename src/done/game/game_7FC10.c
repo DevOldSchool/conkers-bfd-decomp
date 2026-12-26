@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-void func_15052760(struct127 *arg0, s16 arg1) {
+void func_15052760(Actor *arg0, s16 arg1) {
     f32 roll;
     f32 var_fv0;
     s8 direction;
@@ -51,7 +51,7 @@ typedef struct Game7FC10Rider {
 } Game7FC10Rider;
 
 void func_1502178C(void *, s32, s32);
-void func_1504CA60(struct127 *);
+void func_1504CA60(Actor *);
 s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
@@ -60,7 +60,7 @@ void func_15059140(u8 *);
 u16 func_1505A630(f32, f32, s32);
 void func_150D7790(u8 *, s32);
 
-void func_150528C8(struct127 *actor) {
+void func_150528C8(Actor *actor) {
     f32 targetY;
     f32 scale;
     f32 width;

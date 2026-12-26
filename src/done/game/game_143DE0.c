@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-void func_15116930(PlacedObject *arg0, struct127 *arg1) {
+void func_15116930(PlacedObject *arg0, Actor *arg1) {
     u8 flags;
 
     if (arg0->flags & 4) {

@@ -130,8 +130,8 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
     D_800D2354 = sqrtf(best);
     return found;
 }
-struct178 *func_15086C70(s32);
-s32 func_150A32B4(struct178 *, s32, s32, s32);
+Zone *func_15086C70(s32);
+s32 func_150A32B4(Zone *, s32, s32, s32);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 
 s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
@@ -139,7 +139,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     PathNode *other;
     s32 node;
     s32 result;
-    struct178 *target;
+    Zone *target;
     s32 best;
     s32 i;
     s32 link;

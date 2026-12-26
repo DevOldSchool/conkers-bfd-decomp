@@ -43,9 +43,9 @@ typedef struct Game191C30Object {
 
 void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 group) {
     Game191C30Object *sp24;
-    struct108 *camera;
-    struct127 *actor;
-    struct126 *extension;
+    Camera *camera;
+    Actor *actor;
+    ActorExtension *extension;
 
     camera = &gCameras[arg0->owner];
     actor = camera->actor;

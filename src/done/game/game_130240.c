@@ -12,7 +12,7 @@ void *actor_find_attachment(void *, s32, s32);
 s32 func_1514654C(void *, s32, s32, void **, void **, s32);
 
 s32 func_15102D90(void *arg0) {
-    struct127 *owner;
+    Actor *owner;
     Game130240Link *link;
     void *sources[2];
     void *targets[2];

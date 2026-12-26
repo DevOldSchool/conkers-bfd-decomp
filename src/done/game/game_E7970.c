@@ -17,7 +17,7 @@ typedef struct GameE7970Packet {
     f32 field_8;
 } GameE7970Packet;
 
-void func_150BA4C0(struct127 *arg0, u8 arg1, s32 group) {
+void func_150BA4C0(Actor *arg0, u8 arg1, s32 group) {
     GameE7970Packet packet;
     TimedEffect *temp_v0;
 
@@ -45,7 +45,7 @@ void func_150BA55C(TimedEffect *arg0) {
     f32 spawnPosition[3];
     f32 angles[3];
     f32 velocity[3];
-    struct127 *owner;
+    Actor *owner;
     f32 randomSize;
     f32 speed;
 

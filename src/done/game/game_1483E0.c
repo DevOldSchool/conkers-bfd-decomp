@@ -494,9 +494,9 @@ void func_1511BEBC(PlacedObject *arg0) {
     f32 pos[3];
     s16 target;
     s32 i;
-    struct108 *player;
-    struct127 *obj;
-    struct127 *actor;
+    Camera *player;
+    Actor *obj;
+    Actor *actor;
     s32 mode;
     f32 dy;
     f32 dz;
@@ -1258,7 +1258,7 @@ void func_1511DBC4(PlacedObject *arg0) {
 void func_10010630(u16, void *, s32, s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 
-void func_1511DD98(PlacedObject *arg0, struct127 *arg1) {
+void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
     s32 sound;
     s32 volume;
     s32 type_3B;
@@ -1376,7 +1376,7 @@ void func_1511DF6C(PlacedObject *arg0) {
     s16 depth;
     u8 blocked;
     s32 attack;
-    struct127 *player;
+    Actor *player;
     f32 size;
     f32 waveX;
     f32 waveZ;

@@ -16,7 +16,7 @@ const f32 D_8009F868[2] = { 0.0f, 1.079f };
 
 f32 func_150ADA68();                                /* extern */
 
-void func_150B0A60(struct127 *arg0, struct127 *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5) {
+void func_150B0A60(Actor *arg0, Actor *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5) {
     f32 roll;
     f32 spread;
 
@@ -46,7 +46,7 @@ void func_150B0A60(struct127 *arg0, struct127 *arg1, f32 *arg2, f32 *arg3, f32 *
     arg4[1] += arg1->waterY;
     arg4[2] += arg0->z_position;
 }
-extern void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2);
+extern void func_150B0C58(Actor *arg0, u8 arg1, s32 arg2);
 
 void func_150B0C34(void *owner) {
     func_150B0C58(owner, 0xFF, 1);
@@ -59,7 +59,7 @@ typedef struct GameDDF10B0C58Packet {
     f32 value;
 } GameDDF10B0C58Packet;
 
-void func_150B0C58(struct127 *owner, u8 arg1, s32 group) {
+void func_150B0C58(Actor *owner, u8 arg1, s32 group) {
     GameDDF10B0C58Packet packet;
     TimedEffect *temp_v0;
 
@@ -74,17 +74,17 @@ void func_150B0C58(struct127 *owner, u8 arg1, s32 group) {
 void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
-void func_150B0A60(struct127 *, struct127 *, f32 *, f32 *, f32 *, s16 *);
+void func_150B0A60(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
 void func_1514373C(f32, f32, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
 void func_150B0D20(u8 *arg0) {
     f32 randomSize;
-    struct127 *owner;
+    Actor *owner;
     f32 randomAlpha;
     GameDDF10B0C58Packet *state;
-    struct127 *player;
+    Actor *player;
     s32 big;
     f32 forward[2], side[2];
     const Vec3f *motion;

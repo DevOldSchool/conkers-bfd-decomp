@@ -152,7 +152,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
     if (!(arg0->unk_84 & 0x10)) {
         if (arg0->actor->unk_102 == 0 && D_800C3671 == 0 && arg0->pathActive == 0 &&
             arg0->actor->ceilingY < arg0->unk_35C) {
-            func_15128774((struct108 *)arg0, (struct127 *)arg0->actor);
+            func_15128774((Camera *)arg0, (Actor *)arg0->actor);
         }
     }
     if (arg0->unk_35C == -10000.0f) {
@@ -393,7 +393,7 @@ typedef struct Game157840Owner {
     u16 *rowDepths;
 } Game157840Owner;
 
-s32 func_1512B53C(struct108 *);
+s32 func_1512B53C(Camera *);
 void func_1512B1B8(Game157840Owner *, s32, s32, s32);
 s32 func_1512B730(Game157840Owner *, f32 *, f32 *);
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
@@ -417,7 +417,7 @@ void func_1512AD54(Game157840Owner *arg0) {
     Vec3f target;
 
     height = arg0->lookAt.y;
-    if (func_1512B53C((struct108 *)arg0) != 0) {
+    if (func_1512B53C((Camera *)arg0) != 0) {
         return;
     }
     if (!(arg0->unk_084 & 0x10)) {
@@ -472,8 +472,8 @@ void func_1512AD54(Game157840Owner *arg0) {
     arg0->unk_698 = 0;
 }
 
-void func_1512B100(struct108 *arg0) {
-    struct108 *base;
+void func_1512B100(Camera *arg0) {
+    Camera *base;
     s32 state;
     s32 flags;
 
@@ -546,7 +546,7 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 func_1512B53C(struct108 *arg0) {
+s32 func_1512B53C(Camera *arg0) {
     if (arg0->clearDepthFrames != 0) {
         s32 i;
 
@@ -708,7 +708,7 @@ typedef struct Game1512BB10Probe {
     u8 pad184[4];
     s32 groundTriangle;
     u8 pad18C[0x18C];
-    struct108 *owner;
+    Camera *owner;
     u8 pad31C[0x10];
 } Game1512BB10Probe;
 
@@ -717,7 +717,7 @@ void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32,
 void func_151236D0(u8 *);
 s32 func_15044380(f32, f32, f32, void *, s32, s32);
 
-void func_1512BB10(struct108 *camera) {
+void func_1512BB10(Camera *camera) {
     s32 savedDD3;
     s32 flag;
     Game1512BB10Probe probe;
@@ -844,11 +844,11 @@ void func_1512BB10(struct108 *camera) {
     func_151236D0((u8 *)camera);
 }
 void func_15123A54(u8 *);
-void func_1512C150(struct108 *);
+void func_1512C150(Camera *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1512C068(struct108 *arg0) {
+void func_1512C068(Camera *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -877,7 +877,7 @@ void func_1512C068(struct108 *arg0) {
 }
 f32 math_angle_difference(f32, f32);                        /* extern */
 
-void func_1512C150(struct108 *arg0) {
+void func_1512C150(Camera *arg0) {
     f32 temp_fv0;
 
     arg0->controlYawFraction = (arg0->controlYawFraction + 0.006f);

@@ -937,7 +937,7 @@ Gfx *func_150918EC(Gfx *dl) {
     s8 showCross;
     s8 lap;
     s16 rows[33];
-    struct127 *racer;
+    Actor *racer;
 
     flags.barMode = 0;
     showCross = 0;
@@ -1462,7 +1462,7 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
     f32 dx;
     f32 dz;
     s32 i;
-    struct127 *actor;
+    Actor *actor;
     s32 dsdx;
     s32 radius;
     s32 size;
@@ -1504,9 +1504,9 @@ Gfx *func_15093B58(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
             f32 pz;
             s32 sx;
             s32 sy;
-            struct127 *target;
-            struct108 *camera;
-            struct108 *view;
+            Actor *target;
+            Camera *camera;
+            Camera *view;
 
             x = ((s32)(D_800BE628 + i)->right - rows[7] - radius) * 4;
             y = (rows[21] + (s32)(D_800BE628 + i)->top + radius) * 4;

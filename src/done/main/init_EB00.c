@@ -1444,7 +1444,7 @@ void func_80011BB8(void) {
 
     if ((D_80041F60 == 0) && (D_80041F61 == 0)) {
         for (index = 0; index <= gViewLastIndex; index++) {
-            struct108 *current = &gCameras[index];
+            Camera *current = &gCameras[index];
 
             if ((gViewLastIndex != 0) || (current->movementMode & 0x80000)) {
                 D_80041F68[index].x0 = (s32)current->position.x;

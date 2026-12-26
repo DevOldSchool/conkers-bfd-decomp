@@ -32,7 +32,7 @@ typedef struct Game131F30Request {
 } Game131F30Request;
 
 void func_15104A80(PlacedObject *arg0) {
-    struct127 *selected;
+    Actor *selected;
     s32 mask;
     s32 index;
 

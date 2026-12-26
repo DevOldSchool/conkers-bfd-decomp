@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
-void func_1507E2B0(struct127 *actor) {
+void func_1507E2B0(Actor *actor) {
     s32 timer;
     s32 timestep;
 
@@ -52,11 +52,11 @@ void func_1507E2B0(struct127 *actor) {
  * Evidence: docs/evidence/assets/naming/lady_cog_eye_part_semantics.md.
  * Naming only: the excluded candidate remains unmatched.
  */
-void actor_update_lady_cog_eye_parts(struct127 *actor) {
+void actor_update_lady_cog_eye_parts(Actor *actor) {
     s32 i;
     s32 eyePartStates[2];
     u8 modelIndex;
-    struct127 *actorBytes;
+    Actor *actorBytes;
 
     actorBytes = actor;
     modelIndex = actorBytes->id;
@@ -94,16 +94,16 @@ void actor_update_lady_cog_eye_parts(struct127 *actor) {
     }
 }
 void func_150302F0(void *, s32);
-void actor_apply_current_expression(struct127 *, s32);
-ModelExpression *actor_get_expression_record(struct127 *, s32);
-void actor_dispatch_expression_action(struct127 *, s32, s32);
-s32 actor_get_expression_count(struct127 *);
-u8 *actor_get_expression_action_table(struct127 *, s32 *);
+void actor_apply_current_expression(Actor *, s32);
+ModelExpression *actor_get_expression_record(Actor *, s32);
+void actor_dispatch_expression_action(Actor *, s32, s32);
+s32 actor_get_expression_count(Actor *);
+u8 *actor_get_expression_action_table(Actor *, s32 *);
 
 /* Descriptive role: actor_set_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void actor_set_expression(struct127 *actor, s32 expressionIndex, s32 morphDurationOverride) {
+void actor_set_expression(Actor *actor, s32 expressionIndex, s32 morphDurationOverride) {
     ModelExpression *previousExpression;
     u8 *actionIds;
 
@@ -127,7 +127,7 @@ void actor_set_expression(struct127 *actor, s32 expressionIndex, s32 morphDurati
 /* Semantic role: actor_apply_current_expression, including its action and selectors.
  * See docs/evidence/assets/naming/character_expression_semantics.md; keep the linked symbol stable.
  */
-void actor_apply_current_expression(struct127 *actor, s32 morphDurationOverride) {
+void actor_apply_current_expression(Actor *actor, s32 morphDurationOverride) {
     ModelExpression *expressionRecord;
     u8 value;
 
@@ -163,7 +163,7 @@ void actor_apply_current_expression(struct127 *actor, s32 morphDurationOverride)
 /* Descriptive role: actor_can_update_blink.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-s32 actor_can_update_blink(struct127 *actor) {
+s32 actor_can_update_blink(Actor *actor) {
     s32 representationModelIndex;
     u8 expressionIndex;
 
@@ -188,7 +188,7 @@ s32 actor_can_update_blink(struct127 *actor) {
 /* The expression timer retains its 0xFFFE/0xFFFF sentinel meanings; 0xFFFE also skips the blink update.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void func_1507E73C(struct127 *actor) {
+void func_1507E73C(Actor *actor) {
     s32 t;
 
     if (actor->drawType != 2) {
@@ -213,7 +213,7 @@ void func_1507E73C(struct127 *actor) {
         }
     }
 }
-void func_1507E7E4(struct127 *actor, u8 expression, u8 priority, u16 timer, s32 morphDuration) {
+void func_1507E7E4(Actor *actor, u8 expression, u8 priority, u16 timer, s32 morphDuration) {
     ModelExpression *previous;
 
     if ((expression == actor->expression) && (priority == actor->expressionPriority) &&
@@ -247,7 +247,7 @@ typedef struct GameAB760ValueRecord {
 /* Descriptive role: actor_get_expression_record.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-ModelExpression *actor_get_expression_record(struct127 *actor, s32 expressionIndex) {
+ModelExpression *actor_get_expression_record(Actor *actor, s32 expressionIndex) {
     s32 expressionAddress;
     GameAB760ValueRecord *descriptor;
 
@@ -263,7 +263,7 @@ ModelExpression *actor_get_expression_record(struct127 *actor, s32 expressionInd
 /* Descriptive role: actor_get_expression_count.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-s32 actor_get_expression_count(struct127 *actor) {
+s32 actor_get_expression_count(Actor *actor) {
     GameAB760ValueRecord *descriptor;
     s32 modelIndex;
     s32 defaultsModelIndex;
@@ -289,7 +289,7 @@ void func_1507E9E8(s32 arg0, s32 arg1) {
 /* Descriptive role: actor_get_expression_action_table.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-u8 *actor_get_expression_action_table(struct127 *actor, s32 *countOut) {
+u8 *actor_get_expression_action_table(Actor *actor, s32 *countOut) {
     if (actor_get_override_or_base_representation_model(actor) == 0) {
         if (countOut != 0) {
             *countOut = 5;
@@ -301,13 +301,13 @@ u8 *actor_get_expression_action_table(struct127 *actor, s32 *countOut) {
     }
     return 0;
 }
-u8 *actor_get_expression_action_table(struct127 *, s32 *);
+u8 *actor_get_expression_action_table(Actor *, s32 *);
 s32 func_15083568(void *, s32, f32, s32);
 
 /* Descriptive role: actor_dispatch_expression_action.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void actor_dispatch_expression_action(struct127 *actor, s32 actionSelector, s32 actionParameterRaw) {
+void actor_dispatch_expression_action(Actor *actor, s32 actionSelector, s32 actionParameterRaw) {
     u8 *actionIds;
 
     if (actionSelector != 0) {
@@ -317,12 +317,12 @@ void actor_dispatch_expression_action(struct127 *actor, s32 actionSelector, s32 
         }
     }
 }
-void func_1507E7E4(struct127 *, u8, u8, u16, s32);
+void func_1507E7E4(Actor *, u8, u8, u16, s32);
 
 /* Descriptive role: actor_restore_default_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void actor_restore_default_expression(struct127 *actor) {
+void actor_restore_default_expression(Actor *actor) {
     func_1507E7E4(actor, actor->defaultExpression, 3, 0xFFFF, 0xA);
     actor->expressionPriority = 0;
     actor->expressionTimer = 0;
@@ -335,16 +335,16 @@ void actor_restore_default_expression(struct127 *actor) {
         actor->blinkControl[1] = 0;
     }
 }
-void func_1507EB4C(struct127 *arg0, s32 arg1);
+void func_1507EB4C(Actor *arg0, s32 arg1);
 
 /* Descriptive role: actor_set_default_expression_zero.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void actor_set_default_expression_zero(struct127 *actor) {
+void actor_set_default_expression_zero(Actor *actor) {
     func_1507EB4C(actor, 0);
 }
 
-void func_1507EB4C(struct127 *actor, s32 defaultExpression) {
+void func_1507EB4C(Actor *actor, s32 defaultExpression) {
     if (defaultExpression != actor->defaultExpression) {
         actor->defaultExpression = (u8)defaultExpression;
         actor_restore_default_expression(actor);

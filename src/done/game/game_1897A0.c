@@ -359,7 +359,7 @@ s32 func_1515D030(TrailEffect *arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_1515D088(struct178 *arg0) {
+s32 func_1515D088(Zone *arg0) {
     s32 temp_v0;
     struct { void *owner; f32 value; s8 selector; } packet;
 

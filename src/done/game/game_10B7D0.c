@@ -24,7 +24,7 @@ typedef struct {
 } Game10B7D0Lookup8;
 
 void func_150A2864(u32, s32);
-s32 func_150A32B4(struct178 *, s32, s32, s32);
+s32 func_150A32B4(Zone *, s32, s32, s32);
 extern Game10B7D0Lookup8 D_80088950;
 extern Game10B7D0Lookup8 D_80088958;
 

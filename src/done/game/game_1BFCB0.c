@@ -17,7 +17,7 @@ typedef void (*Game1BFCB0Handler)(void *arg0);
 extern s32 func_151928B0(void *arg0, s32 *arg1);
 extern s32 func_1510F8CC(s32 arg0);
 
-void func_15192800(struct127 *arg0, s32 arg1) {
+void func_15192800(Actor *arg0, s32 arg1) {
     s32 sp2C;
     Game1BFCB0Handler callback;
     s32 temp_v0;

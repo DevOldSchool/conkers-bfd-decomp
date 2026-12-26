@@ -7,7 +7,7 @@
 
 void func_15124B18(void *arg0);
 
-void level_w2_harbour_camera_update(struct108 *arg0) {
+void level_w2_harbour_camera_update(Camera *arg0) {
     arg0->availableModes &= ~0x4000;
     arg0->availableModes |= 4;
     arg0->availableModes &= ~0x1010;

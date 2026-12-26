@@ -68,7 +68,7 @@ typedef struct Game1EF500TrailExt {
     Vec3f drift;            // what accel moves towards (func_151C436C)
     Game1F1F60Hit path;     // what lies ahead: path.start is the start and path.end the direction
     f32 lifetime;           // func_151C455C ends the effect when it is used up
-    struct127 *owner;
+    Actor *owner;
     u8 ownerId;
     u8 pad95[3];
     f32 scale;
@@ -118,7 +118,7 @@ typedef struct Game1EF500TrailSpawn {
 } Game1EF500TrailSpawn;
 
 void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
-                    f32 scale, f32 arg7, f32 width, f32 height, f32 arg10, u8 alpha, struct127 *owner,
+                    f32 scale, f32 arg7, f32 width, f32 height, f32 arg10, u8 alpha, Actor *owner,
                     u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, s8 arg19,
                     s32 arg20, f32 arg21, u8 viewMask, s8 arg23, s32 arg24, u8 arg25, s32 group) {
     BeamEffect *result;
@@ -247,7 +247,7 @@ extern Game1C2734Sound D_8008FBE8[];
 s8 func_151C2734(BeamEffect *arg0) {
     s8 success;
     Game1EF500TrailExt *state;
-    struct108 *selected;
+    Camera *selected;
     s32 sound;
     u32 random;
     s32 index;
@@ -401,7 +401,7 @@ void *func_151C2AD0(BeamEffect *arg0, s16 arg1) {
     vertices->flag = 0;
     return base;
 }
-s32 func_151C2E4C(struct127 *arg0, struct127 *arg1) {
+s32 func_151C2E4C(Actor *arg0, Actor *arg1) {
     if (arg0 == arg1) {
         return 0;
     }
@@ -413,7 +413,7 @@ s32 func_151C2E4C(struct127 *arg0, struct127 *arg1) {
     }
     return 1;
 }
-s32 func_151C2E94(struct127 *arg0, struct127 *arg1) {
+s32 func_151C2E94(Actor *arg0, Actor *arg1) {
     if (arg0 == arg1) {
         return 0;
     }
@@ -1013,7 +1013,7 @@ void func_151C436C(BeamEffect *arg0, Game1EF500TrailExt *arg1, s32 arg2) {
 // RULE-EXCEPTION: copy, ext has a home in the frame of 0xE0 bytes (0x151C43E0 addiu $sp,$sp,-0xE0); with arg1 alone it is 0xD8
 u8 func_151C43E0(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
     u8 result;
-    struct127 *object;
+    Actor *object;
     Game1EF500TrailExt *ext = arg1;
     u8 flags;
     f32 limit;

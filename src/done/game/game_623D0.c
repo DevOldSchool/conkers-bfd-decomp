@@ -121,11 +121,11 @@ void func_15034F30(u8 *arg0, u8 *arg1, s32 arg2, f32 (*arg3)[4][4], f32 (*jointM
     } else {
         return;
     }
-    if (arg0 != NULL && ((struct127 *)arg0)->hiddenJoints != 0) {
-        saved = ((struct127 *)arg0)->jointMatrices;
-        ((struct127 *)arg0)->jointMatrices = jointMatrices;
+    if (arg0 != NULL && ((Actor *)arg0)->hiddenJoints != 0) {
+        saved = ((Actor *)arg0)->jointMatrices;
+        ((Actor *)arg0)->jointMatrices = jointMatrices;
         func_15034728(arg0);
-        ((struct127 *)arg0)->jointMatrices = saved;
+        ((Actor *)arg0)->jointMatrices = saved;
     }
 }
 
@@ -139,7 +139,7 @@ void *func_150356C8(void) {
 }
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 
-s32 func_15035714(s32 arg0, struct127 *arg1, u8 *arg2, f32 arg3) {
+s32 func_15035714(s32 arg0, Actor *arg1, u8 *arg2, f32 arg3) {
     f32 temp_fa0;
     f32 temp_ft4;
     f32 temp_ft5;
@@ -185,7 +185,7 @@ typedef struct Game623D0Entry {
 } Game623D0Entry;
 
 void func_1502D54C(s32, void *);
-s32 func_15031070(ActorAttachment *, struct127 *, s32 *, s32 *);
+s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
 s32 func_150AD9A0(s32, s32, s32);
 s32 memory_alloc(s32, s32, s32, s32);
 
@@ -193,7 +193,7 @@ s32 memory_alloc(s32, s32, s32, s32);
 /* Queue reflected matrices and colour for an actor and its attachments. */
 void func_15035808(s32 mode, s32 index, f32 x, f32 y, f32 z, f32 pitch, f32 yaw,
                    f32 nearDist, f32 farDist, f32 alpha) {
-    struct127 *actor;
+    Actor *actor;
     Game623D0Entry *entry;
     s32 color[3];
     s32 matrix;
@@ -393,7 +393,7 @@ void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
 void func_15036148(void) {
-    struct127 *actor;
+    Actor *actor;
     s16 height;
     s16 output1;
     s16 output2;

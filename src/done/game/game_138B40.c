@@ -72,12 +72,12 @@ void func_1510F800(s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
-Gfx *func_1512E5F0(Gfx *, struct108 *);
+Gfx *func_1512E5F0(Gfx *, Camera *);
 u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 Gfx *func_151742EC(Gfx *, s32);
 
 Gfx *func_1510B9D0(Gfx *gdl, s16 viewport) {
-    struct108 *player;
+    Camera *player;
     s32 skip;
 
     player = &gCameras[viewport];

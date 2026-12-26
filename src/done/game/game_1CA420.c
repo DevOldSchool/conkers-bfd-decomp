@@ -686,7 +686,7 @@ void func_1519E1F4(void *owner, void *arg1, u8 arg2) {
 }
 
 typedef struct Game1CA420Transform {
-    struct127 *actor;
+    Actor *actor;
     u8 generation;
     u8 index;
     u8 flags;
@@ -721,7 +721,7 @@ void func_1519E3BC(void *owner, s16 initialTimer, u8 arg2, s32 group) {
     timer_callback_object_create_without_draw_callback(initialTimer, 6, -1, 1, 3, 0, arg2, group);
 }
 typedef struct Game1CA420OwnerLink {
-    struct127 *actor;
+    Actor *actor;
     u8 generation;
     u8 pad5[3];
     s32 value;
@@ -855,12 +855,12 @@ void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
-            temp_v0->actor = (struct struct127 *)arg1->unk_04.address;
+            temp_v0->actor = (struct Actor *)arg1->unk_04.address;
             temp_v0->actorKey = arg1->unk_09;
         } else if ((s32)temp_v0->actor == arg1->unk_04.address) {
             EffectOwner *dst = temp_v0;
 
-            dst->actor = (struct struct127 *)arg1->subject.address;
+            dst->actor = (struct Actor *)arg1->subject.address;
             dst->actorKey = arg1->unk_08;
         }
     }

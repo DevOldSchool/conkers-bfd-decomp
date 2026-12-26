@@ -19,15 +19,15 @@
 const f32 D_800A34B0[4][2] = { { 267.0f, 100.0f }, { 247.0f, 100.0f }, { 370.0f, 185.0f }, { 530.0f, 400.0f } };
 
 s32 player_get_stat(s16, s16);
-void func_15122C5C(struct108 *);
-void func_15123568(struct108 *);
+void func_15122C5C(Camera *);
+void func_15123568(Camera *);
 
 void func_1512C490(void *);
 
 void func_15122AE0(void) {
     f32 scale = (f32)D_800BEA08 * 0.016666668f;
     s32 i;
-    struct108 *camera;
+    Camera *camera;
 
     for (i = 0; gViewLastIndex >= i; i = (s16)(i + 1)) {
         camera = &gCameras[i];
@@ -46,14 +46,14 @@ void func_15122AE0(void) {
 }
 void func_15097798(s32);
 void func_1510B128(s32, f32, f32, f32, f32);
-void func_15123508(struct108 *);
-void func_15125394(struct108 *);
-void func_15125594(struct108 *);
-void func_151256BC(struct108 *);
-void func_15126138(struct108 *);
-void func_15127EB8(struct108 *);
-void func_151283B8(struct108 *);
-s32 func_15128540(struct108 *);
+void func_15123508(Camera *);
+void func_15125394(Camera *);
+void func_15125594(Camera *);
+void func_151256BC(Camera *);
+void func_15126138(Camera *);
+void func_15127EB8(Camera *);
+void func_151283B8(Camera *);
+s32 func_15128540(Camera *);
 void func_15128680(s32);
 void func_1512B100(void *);
 void func_1512C150(void *);
@@ -66,16 +66,16 @@ void func_1512BB10(void *);
 void func_1512C068(void *);
 void func_1512C20C(void *);
 void func_1512D390(void *);
-void func_1512D980(struct108 *);
+void func_1512D980(Camera *);
 void func_1512E8E0(void *);
-void func_15125A6C(struct108 *);
-void func_15125DB4(struct108 *);
+void func_15125A6C(Camera *);
+void func_15125DB4(Camera *);
 void func_15125C40();
 void func_151284C4();
-void func_1512317C(struct108 *);
-void func_15125924(struct108 *);
+void func_1512317C(Camera *);
+void func_15125924(Camera *);
 
-void func_15122C5C(struct108 *arg0) {
+void func_15122C5C(Camera *arg0) {
     f32 var_fv0;
     f32 blend;
     f32 x;
@@ -176,7 +176,7 @@ void func_15122C5C(struct108 *arg0) {
     }
 }
 
-void func_15123070(struct108 *arg0) {
+void func_15123070(Camera *arg0) {
     f32 temp_f0;
     struct17 tmp;
 
@@ -203,9 +203,9 @@ void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_1511FC60(void *);
 s32 func_15125490(void *);
 
-void func_1512317C(struct108 *camera) {
-    struct127 *target;
-    struct126 *other;
+void func_1512317C(Camera *camera) {
+    Actor *target;
+    ActorExtension *other;
     u16 *status;
     s32 first_flag;
     s32 second_flag;
@@ -260,7 +260,7 @@ void func_1512317C(struct108 *camera) {
         }
     }
 }
-void func_15123508(struct108 *arg0) {
+void func_15123508(Camera *arg0) {
     if (arg0->availableModes & 2) {
         if ((arg0->pressedButtons & 2) && (arg0->unk698 == 0)) {
             arg0->unk6B0 = -1;
@@ -270,10 +270,10 @@ void func_15123508(struct108 *arg0) {
         }
     }
 }
-void func_15124B18(struct108 *);
+void func_15124B18(Camera *);
 void func_15125608(f32 *);
 
-void func_15123568(struct108 *arg0) {
+void func_15123568(Camera *arg0) {
     if (arg0->actorExtension->deathStage == 4 && arg0->movementMode != 0x40 && arg0->pathActive == 0) {
         arg0->targetCenterBias = 999.0f;
         arg0->distancePreset = 1;
@@ -314,9 +314,9 @@ void func_1515BA54(s16);
 void func_1515BA80(s16);
 void func_1515BAAC(s16);
 
-void func_151236D0(struct108 *arg0) {
+void func_151236D0(Camera *arg0) {
     s32 isSet;
-    struct126 *ptr;
+    ActorExtension *ptr;
 
     ptr = arg0->actorExtension;
     isSet = arg0->specialFlags & 1;
@@ -379,10 +379,10 @@ void func_151236D0(struct108 *arg0) {
     }
     func_1515BA10(arg0->viewIndex);
 }
-void func_15125394(struct108 *);
+void func_15125394(Camera *);
 
 s32 func_15123934(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPreset, s32 slot) {
-    struct108 *camera = arg0;
+    Camera *camera = arg0;
 
     if (camera->savedSlotUsed[slot] == 0) {
         camera->savedMovementModeIndex[slot] = camera->movementModeIndex;
@@ -402,16 +402,16 @@ s32 func_15123934(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPrese
     return 0;
 }
 s32 func_151239CC(void *arg0, s32 slot) {
-    if (((struct108 *)arg0)->savedSlotUsed[slot] != 0) {
-        ((struct108 *)arg0)->movementModeIndex = ((struct108 *)arg0)->savedMovementModeIndex[slot];
-        ((struct108 *)arg0)->movementMode = ((struct108 *)arg0)->savedMovementMode[slot];
-        ((struct108 *)arg0)->motion = ((struct108 *)arg0)->unkE0[slot];
-        ((struct108 *)arg0)->availableModes = ((struct108 *)arg0)->unk88[slot];
-        ((struct108 *)arg0)->angleOffsetPreset = ((struct108 *)arg0)->savedAngleOffsetPreset[slot];
-        ((struct108 *)arg0)->distancePreset = ((struct108 *)arg0)->savedDistancePreset[slot];
-        ((struct108 *)arg0)->allowedPresets = ((struct108 *)arg0)->savedAllowedPresets[slot];
+    if (((Camera *)arg0)->savedSlotUsed[slot] != 0) {
+        ((Camera *)arg0)->movementModeIndex = ((Camera *)arg0)->savedMovementModeIndex[slot];
+        ((Camera *)arg0)->movementMode = ((Camera *)arg0)->savedMovementMode[slot];
+        ((Camera *)arg0)->motion = ((Camera *)arg0)->unkE0[slot];
+        ((Camera *)arg0)->availableModes = ((Camera *)arg0)->unk88[slot];
+        ((Camera *)arg0)->angleOffsetPreset = ((Camera *)arg0)->savedAngleOffsetPreset[slot];
+        ((Camera *)arg0)->distancePreset = ((Camera *)arg0)->savedDistancePreset[slot];
+        ((Camera *)arg0)->allowedPresets = ((Camera *)arg0)->savedAllowedPresets[slot];
         func_15124B18(arg0);
-        ((struct108 *)arg0)->savedSlotUsed[slot] = 0;
+        ((Camera *)arg0)->savedSlotUsed[slot] = 0;
         return 1;
     }
     return 0;
@@ -428,7 +428,7 @@ void func_150AD8B0(f32 *, f32 *, f32 *);
 f32 func_150AD900(f32 *, f32 *);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-void func_15123A54(struct108 *arg0) {
+void func_15123A54(Camera *arg0) {
     f32 angle;
     f32 saved_distance;
 
@@ -654,7 +654,7 @@ void func_15123A54(struct108 *arg0) {
     }
 }
 
-void func_15124770(struct108 *arg0, s32 secondActorIndex) {
+void func_15124770(Camera *arg0, s32 secondActorIndex) {
     if (secondActorIndex != 0) {
         arg0->secondActorIndex = secondActorIndex;
         arg0->secondActor = &gActors[secondActorIndex];
@@ -666,11 +666,11 @@ void func_15124770(struct108 *arg0, s32 secondActorIndex) {
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-void func_15125594(struct108 *);
+void func_15125594(Camera *);
 
-void func_151247C0(struct108 *camera) {
-    struct127 *target;
-    struct126 *extension;
+void func_151247C0(Camera *camera) {
+    Actor *target;
+    ActorExtension *extension;
     s32 state;
     f32 offset_x;
     f32 offset_z;
@@ -740,7 +740,7 @@ void func_151247C0(struct108 *camera) {
 f32 func_15047C00(f32);                             /* extern */
 f32 func_15047D60(f32);                             /* extern */
 
-void func_15124AB4(struct108 *arg0) {
+void func_15124AB4(Camera *arg0) {
     arg0->unk668 = -func_15047D60(arg0->pitchRadians);
     arg0->unk66C = func_15047C00(arg0->pitchRadians);
     arg0->unk664 = arg0->unk66C * func_15047D60(arg0->yawRadians);
@@ -748,7 +748,7 @@ void func_15124AB4(struct108 *arg0) {
 }
 
 
-void func_15124B18(struct108 *arg0) {
+void func_15124B18(Camera *arg0) {
     s32 temp_t8;
 
     if (arg0->distancePreset == 0) {
@@ -788,7 +788,7 @@ void func_15124B18(struct108 *arg0) {
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 void func_1507E1D0(void *, f32 *, f32 *, f32 *);
 
-void func_15124C38(struct108 *arg0, f32 *arg1) {
+void func_15124C38(Camera *arg0, f32 *arg1) {
     f32 target;
     f32 factor;
     f32 height;
@@ -915,7 +915,7 @@ void func_15124C38(struct108 *arg0, f32 *arg1) {
 
 f32 math_atan2(f32, f32);                        /* extern */
 
-void func_1512523C(struct108 *arg0) {
+void func_1512523C(Camera *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -941,7 +941,7 @@ void func_1512523C(struct108 *arg0) {
     arg0->pitchRadians = arg0->pitch * 0.017453292f;
 }
 
-void func_15125330(struct108 *arg0) {
+void func_15125330(Camera *arg0) {
     f32 vector[3];
     f32 temp_fv0;
 
@@ -952,7 +952,7 @@ void func_15125330(struct108 *arg0) {
     arg0->yaw = temp_fv0;
     arg0->yawRadians = temp_fv0 * 0.017453292f;
 }
-void func_15125394(struct108 *arg0) {
+void func_15125394(Camera *arg0) {
     s32 var_v0;
     s32 movementMode;
     s32 mask;
@@ -967,13 +967,13 @@ void func_15125394(struct108 *arg0) {
     }
     arg0->movementModeIndex = var_v0;
 }
-void func_15124AB4(struct108 *);
-void func_1512523C(struct108 *);
-void func_15125330(struct108 *);
-void func_15127EB8(struct108 *);
+void func_15124AB4(Camera *);
+void func_1512523C(Camera *);
+void func_15125330(Camera *);
+void func_15127EB8(Camera *);
 void func_1512C490(void *);
 
-s32 func_151253CC(struct108 *arg0) {
+s32 func_151253CC(Camera *arg0) {
     f32 value;
     f32 scale;
 
@@ -1037,7 +1037,7 @@ s32 func_15125490(void *arg0) {
     }
 }
 
-void func_151254F4(struct108 *arg0, s32 arg1) {
+void func_151254F4(Camera *arg0, s32 arg1) {
     f32 scale;
 
     scale = 0.01745329238474369f;
@@ -1051,7 +1051,7 @@ void func_151254F4(struct108 *arg0, s32 arg1) {
     arg0->focusFollowFraction = 0.0f;
 }
 
-void func_15125594(struct108 *arg0) {
+void func_15125594(Camera *arg0) {
     f32 yaw;
     f32 yawOffset;
 
@@ -1096,7 +1096,7 @@ void func_15125628(void) {
     }
 }
 
-void func_15125690(struct108 *arg0, s32 arg1) {
+void func_15125690(Camera *arg0, s32 arg1) {
     u8 *temp_v0;
 
     temp_v0 = &D_800DBFF4[arg0->viewIndex];
@@ -1106,7 +1106,7 @@ void func_15125690(struct108 *arg0, s32 arg1) {
 }
 void func_1508EF80(f32 *, f32 *, f32, f32 *);
 
-void func_151256BC(struct108 *arg0) {
+void func_151256BC(Camera *arg0) {
     f32 bound;
     f32 factor;
     f32 first_scale;
@@ -1150,10 +1150,10 @@ void func_151256BC(struct108 *arg0) {
     }
 }
 
-void func_15125924(struct108 *arg0) {
+void func_15125924(Camera *arg0) {
     s32 type;
     s32 value;
-    struct126 *target;
+    ActorExtension *target;
 
     target = arg0->actorExtension;
     if (target != 0) {
@@ -1194,7 +1194,7 @@ void func_15125924(struct108 *arg0) {
 
 void camera_push_command(void *, s32, void *);
 
-void func_15125A6C(struct108 *arg0) {
+void func_15125A6C(Camera *arg0) {
     u8 mode;
     f32 offsetCos;
     f32 offsetSin;
@@ -1238,7 +1238,7 @@ void func_15125A6C(struct108 *arg0) {
 
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void func_15125C40(struct108 *arg0) {
+void func_15125C40(Camera *arg0) {
     s32 isSpecial;
     s32 isActive;
     s32 mode;
@@ -1270,7 +1270,7 @@ void func_15125C40(struct108 *arg0) {
     }
 }
 
-void func_15125DB4(struct108 *arg0) {
+void func_15125DB4(Camera *arg0) {
     s32 mode;
 
     mode = arg0->actorContext;
@@ -1337,11 +1337,11 @@ void func_15125DB4(struct108 *arg0) {
     }
 }
 void func_151220D0(void *);
-void func_151247C0(struct108 *);
-void func_15124C38(struct108 *, f32 *);
+void func_151247C0(Camera *);
+void func_15124C38(Camera *, f32 *);
 
-void func_15126138(struct108 *camera) {
-    struct127 *target;
+void func_15126138(Camera *camera) {
+    Actor *target;
 
     func_151247C0(camera);
     target = camera->actor;
@@ -1369,7 +1369,7 @@ void func_15126138(struct108 *camera) {
 
 void func_15143134(const f32 *, f32 *, s32);
 
-void func_1512623C(struct127 *arg0, struct126 *arg1, s32 arg2, f32 *arg3, f32 *arg4,
+void func_1512623C(Actor *arg0, ActorExtension *arg1, s32 arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, s32 arg6) {
     s32 saved_result;
     Vec3f input;
@@ -1413,13 +1413,13 @@ void func_1512623C(struct127 *arg0, struct126 *arg1, s32 arg2, f32 *arg3, f32 *a
 void func_15048758(f32 *);
 void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);
-void func_151C9BA0(struct108 *, s32);
+void func_151C9BA0(Camera *, s32);
 s32 func_15127520(SoundSource *, s32, s32, s32, s32, s32, u16 *);
 s32 func_151277B0(SoundSource *, s32, s32, s32, s32, s32, u16 *);
 
-s32 func_15126378(struct108 *camera) {
-    struct126 *state;
-    struct127 *player;
+s32 func_15126378(Camera *camera) {
+    ActorExtension *state;
+    Actor *player;
     f32 ratio;
     f32 aspect;
     f32 min_zoom;
@@ -1661,7 +1661,7 @@ u16 D_800894E0[][3] = {
 
 s32 func_15127520(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
-    struct108 *state;
+    Camera *state;
     u32 index;
     s32 flags;
     s32 changed;
@@ -1721,7 +1721,7 @@ void sound_stop(u16);
 s32 func_151277B0(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
-    struct108 *owner;
+    Camera *owner;
     u32 timer;
     u32 current;
     s32 changed;
@@ -1784,8 +1784,8 @@ void func_15048758(f32 *);
 void func_15049688(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);
 
-s32 func_151279A0(struct127 *arg0, OSContPad *arg1) {
-    struct126 *target;
+s32 func_151279A0(Actor *arg0, OSContPad *arg1) {
+    ActorExtension *target;
     s32 mode;
     Vec3f point;
     Vec3f origin;
@@ -1870,10 +1870,10 @@ void func_150627D4(void *);
 void func_1510B32C(s32, f32, f32, f32);
 void func_151C9ED4(void *);
 
-void func_15127EB8(struct108 *arg0)
+void func_15127EB8(Camera *arg0)
 {
-  struct127 *v0;
-  struct127 *v1;
+  Actor *v0;
+  Actor *v1;
   u8 index;
   func_151239CC(arg0, CAMERA_SLOT_AIM);
   arg0->actorExtension->firstPersonView = 0;
@@ -1902,7 +1902,7 @@ void func_15127EB8(struct108 *arg0)
 }
 extern void func_1512A390(void);
 
-void func_15127FEC(struct108 *arg0, s32 arg1, f32 arg2) {
+void func_15127FEC(Camera *arg0, s32 arg1, f32 arg2) {
     arg0->blend.stage = 1;
     arg0->blend.startLookAt.x = arg0->focus.x;
     arg0->blend.startLookAt.y = arg0->focus.y;
@@ -1910,11 +1910,11 @@ void func_15127FEC(struct108 *arg0, s32 arg1, f32 arg2) {
     func_1512A390();
 }
 f32 func_15048720(f32, f32, f32);
-void func_15124C38(struct108 *, f32 *);
-void func_15125594(struct108 *);
+void func_15124C38(Camera *, f32 *);
+void func_15125594(Camera *);
 void func_151287E0(void *, void *, void *);
 
-s32 func_15128030(struct108 *arg0) {
+s32 func_15128030(Camera *arg0) {
     CameraBlend *state;
     s32 done;
     f32 dx;
@@ -2007,7 +2007,7 @@ void func_15122440();
 void func_15129934();
 void func_1512DEA4();
 
-void func_151283B8(struct108 *camera) {
+void func_151283B8(Camera *camera) {
     switch (camera->movementMode) {
         case 0x80:
             func_15122440(camera);
@@ -2041,9 +2041,9 @@ void func_151283B8(struct108 *camera) {
     }
 }
 
-void func_151284C4(struct108 *arg0) {
+void func_151284C4(Camera *arg0) {
     u8 snapUpdates;
-    struct127 *target;
+    Actor *target;
 
     func_1512C490(arg0);
     target = arg0->actor;
@@ -2059,17 +2059,17 @@ void func_151284C4(struct108 *arg0) {
         func_15128774(arg0, arg0->actor);
     }
 }
-s32 func_151253CC(struct108 *);
-s32 func_15128030(struct108 *);
+s32 func_151253CC(Camera *);
+s32 func_15128030(Camera *);
 void func_1512A360(void *);
-void func_151256BC(struct108 *);
-void func_151236D0(struct108 *);
+void func_151256BC(Camera *);
+void func_151236D0(Camera *);
 void func_1512E4B0(u8 *);
 void func_151219D0(u8 *);
 void func_1512D380(s32);
-s32 func_15126378(struct108 *);
+s32 func_15126378(Camera *);
 
-s32 func_15128540(struct108 *camera) {
+s32 func_15128540(Camera *camera) {
     s32 movementMode;
 
     if (func_151253CC(camera) != 0) {
@@ -2114,10 +2114,10 @@ s32 func_15128540(struct108 *camera) {
 void func_15128680(s32 arg0) {
 
 }
-void func_1512868C(struct108 *arg0) {
+void func_1512868C(Camera *arg0) {
     s32 var_v1;
     s32 temp_v0;
-    struct127 *temp_v1;
+    Actor *temp_v1;
 
     for (var_v1 = 0; var_v1 < 0x15; var_v1++) {
         arg0->savedSlotUsed[var_v1] = 0;
@@ -2143,9 +2143,9 @@ void func_1512868C(struct108 *arg0) {
     arg0->aiming = 0;
 }
 
-void func_15128774(struct108 *arg0, struct127 *arg1) {
-    struct108 *camera = arg0;
-    struct127 *object = arg1;
+void func_15128774(Camera *arg0, Actor *arg1) {
+    Camera *camera = arg0;
+    Actor *object = arg1;
     f32 coordinate;
 
     camera->unk35C = object->groundY;

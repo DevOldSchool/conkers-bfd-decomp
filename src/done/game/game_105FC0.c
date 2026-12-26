@@ -22,7 +22,7 @@ void func_150DA484(struct TrailEffect *);
 void sound_stop(s32 arg0, u16 arg1);
 void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
 
-void func_150D8B10(struct127 *arg0, Vec3f *arg1) {
+void func_150D8B10(Actor *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
     arg1->y = (arg0->y_position + 20.0f);
     arg1->z = arg0->z_position;
@@ -65,12 +65,12 @@ void func_150D8B3C(void *, void *);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 guRandom(void);
 
-void func_150D8B88(struct127 *owner) {
+void func_150D8B88(Actor *owner) {
     Game105FC0Spawn spawn;
     TrailEffect *object;
     Game105FC0Payload payload;
     Vec3f position;
-    struct126 *entity;
+    ActorExtension *entity;
 
     if (owner->extension != 0) {
         if (gLevel == LEVEL_W2_BOILERROOM) {
@@ -243,7 +243,7 @@ s32 func_150D8FAC(Game105FC0State *arg0) {
     if (owner->interactionState == 0 || owner->uniqueId != data->kind) {
         return 0;
     }
-    func_150D8B10((struct127 *)owner, &position);
+    func_150D8B10((Actor *)owner, &position);
     func_150D8B3C(owner, &velocity);
     arg0->origin = position;
     if (data->flags & 1) {
@@ -493,7 +493,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
                         } else {
                             func_1505D024(target, 0xE0036,
                                           ((u16)(math_atan2(direction.x, direction.z) * 10430.378f) - 0x4000) | 1,
-                                          (struct127 *)owner - gActors);
+                                          (Actor *)owner - gActors);
                         }
                     }
                     record->position = hit.position;
@@ -797,7 +797,7 @@ void func_150DA50C(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void func_15147D64(void *, u8);
 
-void func_150DA5EC(struct127 *arg0, f32 arg1) {
+void func_150DA5EC(Actor *arg0, f32 arg1) {
     struct {
         void *object;
         u8 type;

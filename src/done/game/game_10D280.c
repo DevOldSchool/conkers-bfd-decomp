@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-s32 func_150DFDD0(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150DFDD0(ActorAttachment *arg0, Actor *arg1) {
     f32 timer;
     f32 intensity;
     s32 index;

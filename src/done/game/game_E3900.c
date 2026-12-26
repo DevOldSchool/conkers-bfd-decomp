@@ -57,7 +57,7 @@ void func_150B648C(u8 arg0) {
 }
 
 s32 func_150B66DC(LightEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     s32 mode;
 
     actor = ((LightOwner *)(arg0 + 1))->actor;

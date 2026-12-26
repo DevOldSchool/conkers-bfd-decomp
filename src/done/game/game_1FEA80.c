@@ -189,7 +189,7 @@ s32 func_151D197C(Game1FEA80TrailActor *arg0) {
     state = arg0->state;
     points = arg0->points;
     if (state->owner != NULL) {
-        struct127 *model = (struct127 *)state->owner->body.model;
+        Actor *model = (Actor *)state->owner->body.model;
 
         state->ownerScale = model->xz_scale;
     }

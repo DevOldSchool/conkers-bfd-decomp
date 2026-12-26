@@ -708,7 +708,7 @@ void func_151DF1BC(void) {
     u32 buttons;
     s32 alpha;
     s32 animation;
-    struct127 *actor;
+    Actor *actor;
 
     actor = actor_find_by_id(9);
     if (D_800E0A96 != -1) {
@@ -1367,7 +1367,7 @@ void func_151E09DC(void) {
 }
 void func_15060F28(u8 *, s32);
 void func_151E7F60(s32, s32);
-struct127 *D_800E0BA0[4];
+Actor *D_800E0BA0[4];
 void func_151E0B70(void) {
     s32 fade;
     s32 alpha;
@@ -3441,8 +3441,8 @@ s32 func_1000F568(s32, s32);
 void func_10010558(u16, void *, s32, s32, s32, s32);
 void func_10010630(u16, void *, s32, s32, s32);
 
-void func_151E5FF4(struct127 *arg0, struct127 *arg1, s32 arg2) {
-    struct127 *source;
+void func_151E5FF4(Actor *arg0, Actor *arg1, s32 arg2) {
+    Actor *source;
     s32 count;
     s32 index;
     s32 victim;
@@ -3745,7 +3745,7 @@ s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 
 void func_151E6C1C(s32 arg0) {
-    struct108 *camera;
+    Camera *camera;
     s32 i;
     s32 k;
     s32 n;
@@ -4172,7 +4172,7 @@ void func_151E7F60(s32 arg0, s32 arg1) {
     const Game20F9A0SpawnPosition *position;
     s32 model;
     s32 positionId;
-    struct127 *actor;
+    Actor *actor;
 
     if (D_800E0BA0[arg0] != NULL) {
         func_15060F28((u8 *)D_800E0BA0[arg0], 1);

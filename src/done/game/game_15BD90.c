@@ -87,8 +87,8 @@ typedef struct Game15BD90Actor {
     u8 unk388[0x14];
     f32 yawRadians;
     u8 unk3A0[0x30];
-    struct127 *target;
-    struct126 *unk3D4;
+    Actor *target;
+    ActorExtension *unk3D4;
     u8 unk3D8[0x204];
     f32 panButtonYaw;
     u8 unk5E0[0x10];
@@ -140,7 +140,7 @@ void func_15048F20(void *, void *, void *);
 void func_15049148(void *, f32, void *);
 void func_150491EC(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-struct127 *actor_find_by_spawn_index(s32);
+Actor *actor_find_by_spawn_index(s32);
 s32 spawn_find_index_by_id(u8);
 s32 func_15085DF8(f32, f32, f32, s8, s8);
 f32 func_150AD780(f32);
@@ -341,7 +341,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     actor->unk27C.x = actor->fixedPosition.x;
                     actor->unk27C.y = actor->fixedPosition.y;
                     actor->unk27C.z = actor->fixedPosition.z;
-                    func_15128774((struct108 *)actor, actor->target);
+                    func_15128774((Camera *)actor, actor->target);
                     actor->snapUpdates = 1;
                 }
             } else {
@@ -364,7 +364,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             return;
         }
         if (command->type == 0xA || command->type == 0xE) {
-            struct127 *target;
+            Actor *target;
             f32 dist;
 
             id = spawn_find_index_by_id(command->unk1C);
@@ -673,7 +673,7 @@ void func_1512FE00(Game15BD90Actor *arg0, s32 arg1) {
         arg0->flags &= ~8;
         break;
     case 30:
-        func_15128774((struct108 *)arg0, arg0->target);
+        func_15128774((Camera *)arg0, arg0->target);
         break;
     }
 }

@@ -43,7 +43,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void func_151B6320(struct127 *arg0, u8 arg1, s32 group) {
+void func_151B6320(Actor *arg0, u8 arg1, s32 group) {
     TrailEffect *result;
     u8 local[0x48];
 
@@ -483,7 +483,7 @@ void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
             return;
         }
         if ((s32)target->actor == arg1->unk_04.address) {
-            target->actor = (struct127 *)value;
+            target->actor = (Actor *)value;
             target->actorKey = arg1->unk_08;
         }
     }
@@ -522,7 +522,7 @@ typedef struct Game1E37D0ParticleSpawn {
 
 f32 func_150ADA68(void);
 
-void func_151B7144(struct127 *arg0, u8 arg1, s32 group) {
+void func_151B7144(Actor *arg0, u8 arg1, s32 group) {
     Game1E37D0ParticleSpawn spawn;
     s32 secondFlag;
     s32 firstFlag;
@@ -731,7 +731,7 @@ typedef struct {
 s32 func_151B7678(TrailEffect *arg0, f32 *arg1) {
     Game1E37D0RingState *container;
     EffectOwner *temp_v1;
-    struct127 *actor;
+    Actor *actor;
 
     container = arg0->data;
     temp_v1 = (EffectOwner *)container->data;

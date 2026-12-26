@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-s32 func_151C6290(struct127 *arg0, s32 arg1, s32 arg2) {
+s32 func_151C6290(Actor *arg0, s32 arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_v0 = arg0->id;

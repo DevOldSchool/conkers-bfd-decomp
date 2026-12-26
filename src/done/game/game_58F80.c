@@ -21,7 +21,7 @@ void *func_150368C4(s32, s32, s32);
 s32 func_15030E08(s32, s32, s32);
 
 Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 viewport) {
-    struct127 *actor;
+    Actor *actor;
     s32 index;
     s32 active;
 
@@ -65,16 +65,16 @@ void func_1502DF38(s32, s32);
 void func_1502C608(s32);
 void func_1502E4C4(s32);
 void func_1502F264(s32);
-void actor_apply_representation_override(struct127 *);
+void actor_apply_representation_override(Actor *);
 void func_1503A08C(void *);
 void func_1503A830(void *);
 void func_1503DF48(s32);
 void func_150A4B04(void *);
 s32 func_1517AD00(s32, s32, s32);
 void func_1502EEF4(s32);
-void func_1502EAFC(struct127 *);
+void func_1502EAFC(Actor *);
 
-void func_1502BD84(struct127 *actor, s32 arg1) {
+void func_1502BD84(Actor *actor, s32 arg1) {
     s32 type;
 
     type = actor->drawType;
@@ -123,9 +123,9 @@ void func_1502BD84(struct127 *actor, s32 arg1) {
 }
 void bzero(void *, s32);
 void func_1503F964(void);
-void func_1502BD84(struct127 *, s32);
+void func_1502BD84(Actor *, s32);
 void func_1502F3C8(void);
-void func_1502F948(struct127 *);
+void func_1502F948(Actor *);
 void func_15030468(void);
 void func_1507C22C(s32);
 
@@ -133,8 +133,8 @@ void func_1502BEE4(void) {
     s32 i;
     s32 j;
     s32 active;
-    struct127 *actor;
-    struct127 *owner;
+    Actor *actor;
+    Actor *owner;
     s16 flag;
     u8 ordered[25];
     u8 depth[25];
@@ -209,7 +209,7 @@ void func_1502C1A4(void) {
     s32 needed;
     s32 flag;
     u8 *effect;
-    struct127 *actor;
+    Actor *actor;
 
     actor = gActors; do {
         flag = actor->interaction_state;
@@ -360,7 +360,7 @@ void actor_assign_model(s32, s32, s32);
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
 void actor_update_distance_representation(s32 arg0, s16 arg1, s32 arg2) {
-    struct108 *view;
+    Camera *view;
     f32 delta;
     f32 distance;
     s32 selected;
@@ -368,9 +368,9 @@ void actor_update_distance_representation(s32 arg0, s16 arg1, s32 arg2) {
     s32 model;
     f32 ranges[4];
     u8 modelId;
-    struct127 *actor;
+    Actor *actor;
 
-    actor = (struct127 *)((u32)gActors + arg0 * 0x32C);
+    actor = (Actor *)((u32)gActors + arg0 * 0x32C);
     view = gCameras + arg1;
     if (actor->representationOverride == 0 && actor->drawType != 7) {
         ranges[0] = 500.0f;
@@ -429,7 +429,7 @@ void actor_update_distance_representation(s32 arg0, s16 arg1, s32 arg2) {
 
 void actor_update_distance_representation(s32, s16, s32);
 void func_1502D54C(s32, void *);
-void func_1502D630(struct127 *, s32 *, s32);
+void func_1502D630(Actor *, s32 *, s32);
 void *func_1502CCFC(Game58F80Command *, s32, void *, s32, s32, s32 *, s32, s32);
 u8 actor_get_override_or_last_automatic_model(void *, s32 *);
 
@@ -488,9 +488,9 @@ s32 func_1502C974(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
     return gdl;
 }
 
-void func_1502EC34(struct127 *, s32 *, s32 *, s32 *, s32 *);
+void func_1502EC34(Actor *, s32 *, s32 *, s32 *, s32 *);
 
-void func_1502CC34(struct127 *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5, s32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9, s32 *arg10, s32 *arg11, s32 *arg12, s32 *arg13) {
+void func_1502CC34(Actor *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5, s32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9, s32 *arg10, s32 *arg11, s32 *arg12, s32 *arg13) {
     u8 *first;
     u8 *second;
 
@@ -526,7 +526,7 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32,
 void guMtxIdent(void *);
 
 void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
-    struct127 *actor;
+    Actor *actor;
     s32 i;
     s32 lod;
     s32 model;
@@ -670,7 +670,7 @@ void func_1502D54C(s32 arg0, void *arg1) {
 }
 void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
-void func_1502D630(struct127 *arg0, s32 *arg1, s32 arg2) {
+void func_1502D630(Actor *arg0, s32 *arg1, s32 arg2) {
     f32 far;
     f32 near;
     f32 step;
@@ -736,7 +736,7 @@ typedef struct Game58F80Anim {
     Game58F80AnimTrack unk_40[2];
 } Game58F80Anim;
 
-void func_1502D824(Game58F80Anim *model, struct127 *actor, s32 output) {
+void func_1502D824(Game58F80Anim *model, Actor *actor, s32 output) {
     s32 index;
     s32 wrap;
     u32 width;
@@ -966,9 +966,9 @@ void func_1502DF38(s32 arg0, s32 arg1) {
     s32 j;
     s32 max;
     s32 visible;
-    struct127 *owner;
-    struct127 *child;
-    struct127 *actor;
+    Actor *owner;
+    Actor *child;
+    Actor *actor;
 
     actor = (&gActors[arg0]);
     if (actor->xz_scale == 0.0f) {
@@ -1092,10 +1092,10 @@ void func_1502E474(void) {
 void func_1502E9FC(s32, s32);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 s32 func_1503F904(void *, s32, s32);
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 
 void func_1502E4C4(s32 arg0) {
-    struct127 *actor;
+    Actor *actor;
     s32 i;
     s32 bit;
     s32 max;
@@ -1229,27 +1229,27 @@ void func_1502E4C4(s32 arg0) {
 }
 void func_1502E9FC(s32 arg0, s32 arg1) {
 }
-void func_1502EA0C(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+void func_1502EA0C(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     arg0->unk_A4 = 4;
     arg0->unk_A5 = 0;
     arg0->unk_A6 = arg5;
     arg0->unk_A0.w = (arg4 << 0x18) | (arg1 << 0x10) | (arg2 << 8) | arg3;
     arg0->unk_A7 = 0xFF;
 }
-void func_1502EA50(struct127 *arg0) {
+void func_1502EA50(Actor *arg0) {
     arg0->unk_A4 = 5;
 }
-void func_1502EA60(struct127 *arg0, s32 arg1) {
+void func_1502EA60(Actor *arg0, s32 arg1) {
     arg0->unk_A4 = 2;
     arg0->unk_A5 = 0xFF;
     arg0->unk_A6 = arg1;
 }
-void func_1502EA7C(struct127 *arg0, s32 arg1) {
+void func_1502EA7C(Actor *arg0, s32 arg1) {
     arg0->unk_A4 = 3;
     arg0->unk_A5 = 0xFF;
     arg0->unk_A6 = arg1;
 }
-void func_1502EA98(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void func_1502EA98(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     u8 temp_v0;
 
     temp_v0 = arg0->unk_A4;
@@ -1265,7 +1265,7 @@ void func_1502EA98(struct127 *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
     arg0->unk_A4 = 6U;
 }
 
-void func_1502EAFC(struct127 *arg0) {
+void func_1502EAFC(Actor *arg0) {
     switch (arg0->unk_A4) {
     case 2:
     case 3: {
@@ -1320,7 +1320,7 @@ void func_1502EAFC(struct127 *arg0) {
 }
 f32 func_15047C00(f32);
 
-void func_1502EC34(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
+void func_1502EC34(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     f32 value;
     u32 packed;
 
@@ -1387,7 +1387,7 @@ s32 func_1502EE8C(s32 arg0, s32 arg1) {
     }
     return r;
 }
-void actor_update_lady_cog_eye_parts(struct127 *);
+void actor_update_lady_cog_eye_parts(Actor *);
 
 void func_1502EEF4(s32 arg0) {
     u8 state;
@@ -1417,12 +1417,12 @@ typedef struct Game58F80TileCommand {
     u32 word1;
 } Game58F80TileCommand;
 
-ModelExpression *actor_get_expression_record(struct127 *, s32);
+ModelExpression *actor_get_expression_record(Actor *, s32);
 
 void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
     ModelTexture *tiles;
     u8 selected[2];
-    struct127 *actor;
+    Actor *actor;
     ModelExpression *record;
     u8 kind;
     s32 index;
@@ -1467,8 +1467,8 @@ void *func_1502F01C(Game58F80Command *arg0, s32 arg1) {
 }
 
 void func_1502F264(s32 arg0) {
-    struct127 *actor = (struct127 *)((u32)gActors + arg0 * 0x32C);
-    struct127 *parent;
+    Actor *actor = (Actor *)((u32)gActors + arg0 * 0x32C);
+    Actor *parent;
     f32 (*transform)[4][4];
     u8 *src;
     u8 *dst;
@@ -1512,7 +1512,7 @@ void func_1502F264(s32 arg0) {
     }
 }
 
-void func_1502F490(struct127 *, f32 *, f32 *, f32 *, s32);
+void func_1502F490(Actor *, f32 *, f32 *, f32 *, s32);
 
 void func_1502F3C8(void) {
     s32 i;
@@ -1535,7 +1535,7 @@ void func_1502F3C8(void) {
 }
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
+void func_1502F490(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
     f32 delta[3];
     f32 hit[3];
     s32 idx[3];
@@ -1626,7 +1626,7 @@ void func_1502F490(struct127 *arg0, f32 *arg1, f32 *arg2, f32 *arg3, s32 arg4) {
 extern void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void bcopy(void *arg0, void *arg1, s32 arg2);
 
-void func_1502F948(struct127 *arg0) {
+void func_1502F948(Actor *arg0) {
     s32 temp_v1;
     f32 (*temp_v0)[4][4];
 
@@ -1648,7 +1648,7 @@ void func_1502F948(struct127 *arg0) {
 void *func_150C3160(void *, void *);
 
 void *func_1502F9FC(Game58F80Command *dl, s32 arg1) {
-    struct127 *actor;
+    Actor *actor;
     ModelTexture **table;
     ModelTexture *extent;
     s32 kind;
@@ -1697,7 +1697,7 @@ void func_1505E650(void *, u16, f32, f32, f32, f32, s32);
  * Rejected nonzero selectors remain stored and still inhibit automatic choice.
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
-void actor_apply_representation_override(struct127 *actor) {
+void actor_apply_representation_override(Actor *actor) {
     s32 next;
     AnimationRoute *old;
     s32 selection;

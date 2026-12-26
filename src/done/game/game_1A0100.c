@@ -29,8 +29,8 @@ void func_15172CA8(s32 arg0) {
 }
 void func_15085430(void *, s32, s32);
 
-void func_15172D28(struct127 *actor, s32 arg1) {
-    struct126 *extension;
+void func_15172D28(Actor *actor, s32 arg1) {
+    ActorExtension *extension;
 
     func_15085430(actor, arg1, 1);
     actor->unk2F8 &= 0xFFEF;
@@ -64,7 +64,7 @@ void func_15172D80(s32 arg0) {
         }
     }
 }
-void func_15172E7C(struct127 *actor, s32 arg1, s32 arg2) {
+void func_15172E7C(Actor *actor, s32 arg1, s32 arg2) {
     s32 slot;
 
     slot = actor->playerIndex;

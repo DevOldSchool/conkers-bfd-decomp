@@ -155,7 +155,7 @@ void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
     extra.points[0] = gVectorZero;
     extra.points[1] = gVectorZero;
     extra.unk_10 = arg1;
-    extra.owner.actor = (struct127 *) actor;
+    extra.owner.actor = (Actor *) actor;
     extra.part = part;
     extra.owner.actorKey = actor->kind;
     extra.matrixOffset = arg1 << 6;

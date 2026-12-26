@@ -28,7 +28,7 @@ typedef struct SpawnPoint {
     s16 x;
     s16 y;
     s16 z;
-    u8  pitch;          // 1/256 turns, goes to struct127.pitch
+    u8  pitch;          // 1/256 turns, goes to Actor.pitch
     u8  heading;        // 1/256 turns
     f32 cameraX;        // first position of the actor's camera
     f32 cameraY;
@@ -110,7 +110,7 @@ typedef struct FlyerPreset {
 /* Callbacks of one kind of placed object, D_80088C90 holds them. */
 typedef struct PlacedObjectBehavior {
     void (*update)(PlacedObject *);
-    void (*contact)(PlacedObject *, struct127 *);
+    void (*contact)(PlacedObject *, Actor *);
     s32 contactForAllActors; // goes to PlacedObject.contactForAllActors
 } PlacedObjectBehavior;
 
@@ -260,7 +260,7 @@ typedef struct ActorAttachment {
 } ActorAttachment;
 
 /* Callback of an attachment type; a non-zero result removes the node. */
-typedef s32 (*AttachmentCallback)(ActorAttachment *, struct127 *);
+typedef s32 (*AttachmentCallback)(ActorAttachment *, Actor *);
 
 /* One command for a view; camera_push_command queues it, func_15128CB0 runs it. */
 typedef struct ViewCommand {
@@ -268,7 +268,7 @@ typedef struct ViewCommand {
     union {
         void *pointer;
         s32 index;
-        struct178 *point;
+        Zone *point;
         CameraPacket *packet;
         f32 *value;
     } data;
@@ -285,7 +285,7 @@ typedef struct ViewCommandQueue {
 /* Lists D_800DCD80 (kind 15) and D_800DCD84 (kind 24) of level points that set a colour. */
 typedef struct LevelPointLink {
     struct LevelPointLink *next;
-    struct178 *point;
+    Zone *point;
 } LevelPointLink;
 
 /* Box around a point that acts on the player; list D_800CBE00, 0x20 bytes, func_150448D0 makes it. */
@@ -333,7 +333,7 @@ typedef struct TextDescriptor {
 /* One expression of a model. */
 typedef struct ModelExpression {
     u8 blinkCode[2];
-    u8 morph;               // to struct127.unk_134
+    u8 morph;               // to Actor.unk_134
     u8 morphDuration;
     u8 actionSelector;
     u8 unk_05;
@@ -582,7 +582,7 @@ typedef struct MotionTrail {
     s32 buffer;  // two frames of length steps, one 0x40 byte matrix per bone of an actor or one per object
     struct MotionTrail *next;
     union {
-        struct127 *actor;
+        Actor *actor;
         PlacedObject *object;
     }   owner;
     /* 0x14 */ s32 hiddenParts;  // replaces the actor's hiddenParts while the trail is drawn
@@ -612,7 +612,7 @@ typedef struct PointLight {
 
 /* One trigger zone in the list at D_800DCDC4; an effect picks a zone at random, weighted by area. */
 typedef struct WeightedZone {
-    struct178 *zone;
+    Zone *zone;
     f32 volume;
     f32 area;
     struct WeightedZone *next;

@@ -561,7 +561,7 @@ f32 fabsf(f32);
 
 void func_151814FC(void) {
     s32 i;
-    struct127 *player;
+    Actor *player;
 
     for (i = 0; i <= gViewLastIndex; i++) {
         if (D_800DDE20[i] != 0) {
@@ -615,7 +615,7 @@ void func_151814FC(void) {
                 }
             }
         } else if (D_800DDE3C[i] != 0) {
-            struct127 *actor;
+            Actor *actor;
             f32 x;
             f32 y;
             f32 z;

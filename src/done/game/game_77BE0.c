@@ -74,7 +74,7 @@ void func_1504AF10(Game77BE0AttachmentActor *, s32, s32);
 void func_15060F28(u8 *, s32);
 void func_15061B4C(void);
 void func_1507D4F8(s32);
-void func_1507E73C(struct127 *);
+void func_1507E73C(Actor *);
 void func_15080C64(void);
 void func_1508295C(s32, s32, s32);
 void func_15085710(s16, s16, s32);
@@ -83,7 +83,7 @@ void func_150A278C(void *);
 
 void func_1504A730(void) {
     s32 i;
-    struct127 *p;
+    Actor *p;
     s32 result;
     OSContPad sp5C;
     f32 limit;
@@ -251,7 +251,7 @@ void func_1504ADD0(void) {
                 continue;
             }
             gDebugActorIndex = i;
-            D_800D154C = (struct127 *)p;
+            D_800D154C = (Actor *)p;
             if (i < D_8008FD8C) {
                 if (i < 4) {
                     D_800CC284 = D_800BE728[i];
@@ -298,7 +298,7 @@ void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
                 return;
             }
             gPlacedObjects[index].transformSource =
-                ((struct127 *)arg0 - gActors) + 0x64;
+                ((Actor *)arg0 - gActors) + 0x64;
             if (arg1 != 0) {
                 gPlacedObjects[index].transformSource = 0;
                 return;
@@ -321,7 +321,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 
-f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
+f32 func_1504B0FC(Actor *arg0, f32 arg1) {
     s8 boost;
     // RULE-EXCEPTION: uninitialised read, target is stored only in the in_water == 1 branch (0x1504B2B4-0x1504B2D4 swc1 0x70($sp)) but 0x1504B80C lwc1 $ft5,0x70($sp) reads it on the other path too; target = 0.0f scores 6147
     f32 target;
@@ -509,7 +509,7 @@ f32 func_1504B0FC(struct127 *arg0, f32 arg1) {
     return result;
 }
 
-void func_1504BA38(struct127 *arg0) {
+void func_1504BA38(Actor *arg0) {
     u8 i;
     s8 *entry;
 
@@ -531,10 +531,10 @@ void func_1504BA38(struct127 *arg0) {
 void func_1506EBC0(void);
 void func_1507490C(void);
 
-void func_1504BAF0(struct127 *arg0) {
+void func_1504BAF0(Actor *arg0) {
     s16 temp_v0;
     u8 temp_v0_2;
-    struct127 *temp_v1;
+    Actor *temp_v1;
 
     temp_v0 = (s16)(arg0->carriedActor - 0x64);
     if (temp_v0 >= 0) {
@@ -547,10 +547,10 @@ void func_1504BAF0(struct127 *arg0) {
     }
     func_1506EBC0();
 }
-extern void func_1504BAF0(struct127 *arg0);
+extern void func_1504BAF0(Actor *arg0);
 extern void func_1505E650(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6);
 
-void func_1504BB88(struct127 *arg0) {
+void func_1504BB88(Actor *arg0) {
     s32 var_v0;
 
     var_v0 = arg0->taskAttributes;
@@ -684,7 +684,7 @@ void func_1504BE2C(Game77BE0State *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
     D_800CC2B4 = 16.0f;
     if (actor->field_31C->unk_16 != 0) {
         if (actor->field_31C->unk_16 == 0) {
-            actor_set_default_expression_zero((struct127 *)actor);
+            actor_set_default_expression_zero((Actor *)actor);
             actor->field_31C->unk_8 = 0;
         }
     }
@@ -734,7 +734,7 @@ void func_1504BE2C(Game77BE0State *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
 void func_1507F640(void);
 
 s32 func_1504C078(void) {
-    struct126 *extension;
+    ActorExtension *extension;
 
     extension = D_800D154C->extension;
     if (extension->unk58 != 1) {
@@ -753,14 +753,14 @@ s32 func_1504C0B8(void) {
 void func_15064A14(void *);
 s32 func_15064B94(u8 *, f32, f32, s32, f32);
 
-void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
+void func_1504C0E8(Actor *arg0, s32 arg1, f32 arg2) {
     f32 blend;
     f32 start;
     f32 vel;
     s32 pressed;
     f32 speed;
     s32 anim;
-    struct126 *st;
+    ActorExtension *st;
 
     f32 diff;
 
@@ -901,27 +901,27 @@ void func_1504C854(Game77BE0State *arg0) {
 }
 
 s32 func_1504C8BC(void *arg0) {
-    struct126 *extension;
+    ActorExtension *extension;
 
-    extension = ((struct127 *)arg0)->extension;
+    extension = ((Actor *)arg0)->extension;
     if (extension == 0) {
         return 1;
     }
-    if (((struct127 *)arg0)->jointMatrices != NULL || gLevel == LEVEL_WMP_VOLCANO_RACE || ((struct127 *)arg0)->interaction_state == 0x25) {
+    if (((Actor *)arg0)->jointMatrices != NULL || gLevel == LEVEL_WMP_VOLCANO_RACE || ((Actor *)arg0)->interaction_state == 0x25) {
         extension->pad1A8 = 0;
         return 1;
     }
-    if ((((struct127 *)arg0)->playerIndex & 1) == D_800CC2B8) {
+    if ((((Actor *)arg0)->playerIndex & 1) == D_800CC2B8) {
         if (extension->pad1A8 != 0) {
             D_800CC2BA = (s16)gFrameTicks;
-            gFrameTicks += (u32)((struct127 *)arg0)->extension->pad1A8;
+            gFrameTicks += (u32)((Actor *)arg0)->extension->pad1A8;
             gFrameTimeStep = (f32)gFrameTicks * 0.5f;
             if (gFrameTimeStep != 0.0f) {
                 gFrameTimeStepInverse = 1.0f / gFrameTimeStep;
             } else {
                 gFrameTimeStepInverse = 0.0f;
             }
-            ((struct127 *)arg0)->extension->pad1A8 = 0;
+            ((Actor *)arg0)->extension->pad1A8 = 0;
             return 2;
         }
         return 1;
@@ -929,7 +929,7 @@ s32 func_1504C8BC(void *arg0) {
     extension->pad1A8 += (u32)gFrameTicks;
     return 0;
 }
-void func_1504C9E4(struct127 *arg0, s8 aimPitch, u8 arg2) {
+void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
     s32 diff;
     s32 old;
     s32 step;
@@ -963,45 +963,45 @@ void func_1504C9E4(struct127 *arg0, s8 aimPitch, u8 arg2) {
  * index past it, so they cannot reach this dispatch.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-typedef void (*Game77BE0StateCallback)(struct127 *);
+typedef void (*Game77BE0StateCallback)(Actor *);
 struct GameFE850State;
 
-void func_1504CB98(struct127 *);
+void func_1504CB98(Actor *);
 void func_15052458(s32);
 void func_15052464(u8 *);
-void func_150528C8(struct127 *);
-void func_15052EF0(struct127 *);
-void func_150536E8(struct127 *);
-void func_1505371C(struct127 *);
+void func_150528C8(Actor *);
+void func_15052EF0(Actor *);
+void func_150536E8(Actor *);
+void func_1505371C(Actor *);
 void func_15053894(u8 *);
-void func_150538CC(struct127 *);
+void func_150538CC(Actor *);
 void func_150548D8(s32);
-void func_150548E4(struct127 *);
-void func_15054A0C(struct127 *);
-void func_15054A94(struct127 *);
-void func_1505528C(struct127 *);
-void func_15055B64(struct127 *);
-void func_15055BF8(struct127 *);
-void func_15055D48(struct127 *);
-void func_150B10F0(struct127 *);
-void func_150B12FC(struct127 *);
+void func_150548E4(Actor *);
+void func_15054A0C(Actor *);
+void func_15054A94(Actor *);
+void func_1505528C(Actor *);
+void func_15055B64(Actor *);
+void func_15055BF8(Actor *);
+void func_15055D48(Actor *);
+void func_150B10F0(Actor *);
+void func_150B12FC(Actor *);
 void func_150B1484(u8 *);
 void func_150B17DC(u8 *);
-void func_150B19E0(struct127 *);
-void func_150BDB70(struct127 *);
-void func_150C3230(struct127 *);
+void func_150B19E0(Actor *);
+void func_150BDB70(Actor *);
+void func_150C3230(Actor *);
 void func_150C3574(u8 *);
 void func_150C3994(u8 *);
-void func_150CE740(struct127 *);
+void func_150CE740(Actor *);
 void func_150D13A0(struct GameFE850State *);
 void level_w1_raptor_nest_actor_pre_update(s32);
 void level_w1_raptor_nest_actor_post_update(s32);
-void func_150D7928(struct127 *);
-void func_150E0BE0(struct127 *);
-void func_150ED748(struct127 *);
-void func_150EEC84(struct127 *);
-void func_150EEDA8(struct127 *);
-void func_150F34F4(struct127 *);
+void func_150D7928(Actor *);
+void func_150E0BE0(Actor *);
+void func_150ED748(Actor *);
+void func_150EEC84(Actor *);
+void func_150EEDA8(Actor *);
+void func_150F34F4(Actor *);
 
 s32 D_80086000 = 0;
 void (*D_80086004[2])(void *) = { NULL, (void (*)(void *))level_w1_raptor_nest_actor_pre_update };

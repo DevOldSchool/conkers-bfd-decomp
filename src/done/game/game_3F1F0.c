@@ -43,7 +43,7 @@ typedef struct Game3F1F0Descriptor {
 
 void bzero(void *arg0, s32 arg1);
 void *memcpy(void *, const void *, u32);
-struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3);
+Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3);
 
 s32 func_15011D60(void *owner) {
     Game3F1F0State state;
@@ -74,12 +74,12 @@ s32 func_15011D60(void *owner) {
     state.unk34 = 0.0f;
     state.unk38 = 0.0f;
     {
-        struct178 *position;
+        Zone *position;
 
         descriptor.unk15 = 3;
         descriptor.unk17 = 0x15;
         descriptor.index = state.index;
-        position = func_151438D8(0, D_800D3094, 0x11A0, (struct178 *)&descriptor);
+        position = func_151438D8(0, D_800D3094, 0x11A0, (Zone *)&descriptor);
         if (position != 0) {
             state.positionX = position->x;
             state.positionZ = position->z;

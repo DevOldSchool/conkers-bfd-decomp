@@ -58,23 +58,23 @@ s32 func_150BEAA8(s32 arg0, s32 arg1);
 s32 func_150BED28(s32 arg0, s32 arg1);
 void func_15146BB8(s32 arg0, s32 arg1, s32 arg2);
 void func_15146BD8(s32 arg0, s32 arg1, s32 arg2);
-void func_15146A98(struct127 *arg0, s32 arg1, s32 arg2);
-void func_15146D60(struct127 *arg0, s32 arg1, s32 arg2);
+void func_15146A98(Actor *arg0, s32 arg1, s32 arg2);
+void func_15146D60(Actor *arg0, s32 arg1, s32 arg2);
 void func_15146E84(void *arg0, s32 arg1, s32 arg2);
-void func_15147040(struct127 *arg0, s32 arg1, s32 arg2);
-void func_15147318(struct127 *arg0, s32 arg1, s32 arg2);
+void func_15147040(Actor *arg0, s32 arg1, s32 arg2);
+void func_15147318(Actor *arg0, s32 arg1, s32 arg2);
 void func_150C1A40(GameEEE70State *arg0, s32 arg1, s32 arg2);
-void func_150D8A34(struct127 *arg0, s32 arg1, s32 arg2);
-void func_150BAA14(struct127 *arg0, u8 arg1, s32 arg2);
-void func_150B2494(struct127 *arg0, s32 arg1, s32 arg2);
-void func_150CB1F4(struct127 *arg0, s32 arg1, s32 arg2);
-void func_151AF6D4(struct127 *arg0, s32 arg1, s32 arg2);
-void func_150EB090(struct127 *arg0, s32 arg1, s32 arg2);
+void func_150D8A34(Actor *arg0, s32 arg1, s32 arg2);
+void func_150BAA14(Actor *arg0, u8 arg1, s32 arg2);
+void func_150B2494(Actor *arg0, s32 arg1, s32 arg2);
+void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2);
+void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2);
+void func_150EB090(Actor *arg0, s32 arg1, s32 arg2);
 void func_150F2390(void *arg0, s32 arg1, void *arg2);
-void func_15147478(struct127 *arg0, s32 arg1, s32 arg2);
-void func_151475D8(struct127 *arg0, s32 arg1, s32 arg2);
-void func_150BEACC(struct127 *arg0, s32 arg1, s32 arg2);
-void func_150BED4C(struct127 *arg0, s32 arg1, s32 arg2);
+void func_15147478(Actor *arg0, s32 arg1, s32 arg2);
+void func_151475D8(Actor *arg0, s32 arg1, s32 arg2);
+void func_150BEACC(Actor *arg0, s32 arg1, s32 arg2);
+void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2);
 
 /*
  * This unit's .data, 0x8008A080-0x8008A1CB, plus four zero bytes to 0x8008A1D0.
@@ -225,12 +225,12 @@ void func_151419D0(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 s32 func_1510F8CC(s32);
-s32 actor_get_effect_selector_callback_index(struct127 *);
+s32 actor_get_effect_selector_callback_index(Actor *);
 s32 func_15141CC0(u32);
-void func_15141E38(struct127 *, s32);
+void func_15141E38(Actor *, s32);
 s32 func_1514ECE0(void *, s16, void **);
 
-void func_15141A7C(struct127 *actor, s32 arg1) {
+void func_15141A7C(Actor *actor, s32 arg1) {
     s32 result;
     ActorEffectHandler *entry;
     AttachedEffect *current;
@@ -275,7 +275,7 @@ void func_15141A7C(struct127 *actor, s32 arg1) {
  * default 11 is the null slot. A selected callback returns a separate
  * D_8008A0B4 effect-handler index, or -1 when no handler is selected.
  */
-s32 actor_get_effect_selector_callback_index(struct127 *actor) {
+s32 actor_get_effect_selector_callback_index(Actor *actor) {
     switch (actor->id) {
     case MODEL_COW:
         return 0xA;
@@ -352,7 +352,7 @@ s32 func_15141CC0(u32 arg0) {
         return 9;
     }
 }
-void func_15141E38(struct127 *, s32);
+void func_15141E38(Actor *, s32);
 
 /*
  * Descriptive role: actor_request_timed_effect_handler.
@@ -367,14 +367,14 @@ void actor_request_timed_effect_handler(s32 actorAddress, s32 selectorCallbackIn
         (D_800BE616 == 0) && (D_8008A084[selectorCallbackIndex] != NULL) && (effectHandlerIndex != -1)) {
         handlerRecord = &D_8008A0B4[effectHandlerIndex];
         if ((handlerRecord->handler != NULL) && (handlerRecord->timer > 0)) {
-            func_15141E38((struct127 *)actorAddress, effectHandlerIndex);
+            func_15141E38((Actor *)actorAddress, effectHandlerIndex);
         }
     }
 }
 s32 func_1514ECE0(void *, s16, void **);
 void *memcpy(void *, const void *, u32);
 
-void func_15141E38(struct127 *actor, s32 handlerIndex) {
+void func_15141E38(Actor *actor, s32 handlerIndex) {
     AttachedEffect *found;
     AttachedEffect *current;
 
@@ -587,8 +587,8 @@ f32 effect_cos_byte(u8 arg0) {
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);
 
-struct127 *func_15142444(u8 arg0, struct127 *arg1) {
-    struct127 *temp_v0;
+Actor *func_15142444(u8 arg0, Actor *arg1) {
+    Actor *temp_v0;
 
     if (arg0 == 0xFF) {
         if (arg1->jointMatrices != NULL) {
@@ -729,7 +729,7 @@ void func_151429E0(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
     *arg2 = entry->green;
     *arg3 = entry->blue;
 }
-s32 func_15142A5C(struct127 *arg0) {
+s32 func_15142A5C(Actor *arg0) {
     s16 *state = (s16 *)arg0->animation;
 
     if (state[0x1E] > 0) {
@@ -1056,9 +1056,9 @@ void math_polar_to_xy(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
 
 void func_15143D18(s32 *, s32 *, s32, s32);
 
-struct178 *func_151438D8(s32 arg0, s32 arg1, u16 arg2, struct178 *arg3) {
+Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3) {
     s32 i;
-    struct178 *result;
+    Zone *result;
     u16 flags;
     u16 matched;
 
@@ -1225,8 +1225,8 @@ s32 func_15143DA8(s32 *arg0, s32 arg1, s32 arg2) {
 s32 func_15143E08(u16 *arg0) {
     return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
 }
-s16 func_15143E24(struct127 *arg0) {
-    struct126 *extension;
+s16 func_15143E24(Actor *arg0) {
+    ActorExtension *extension;
 
     extension = arg0->extension;
     if (extension != 0) {
@@ -1254,7 +1254,7 @@ typedef struct Game143E94Packet {
 } Game143E94Packet;
 
 s32 func_150A29C8(u32, u32);
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 void *func_151D8868(Game143E94Packet *, s32, u8, s32);
 
 
@@ -1503,7 +1503,7 @@ f32 func_15144528(f32 arg0, f32 arg1, f32 arg2) {
     return arg0;
 }
 
-f32 func_15144598(struct178 *arg0) {
+f32 func_15144598(Zone *arg0) {
     f32 var_fv1;
     s16 halfWidth;
     s32 temp_t6;
@@ -1525,7 +1525,7 @@ f32 func_15144598(struct178 *arg0) {
     return var_fv1;
 }
 
-f32 func_1514462C(struct178 *arg0) {
+f32 func_1514462C(Zone *arg0) {
     s16 v0;
     f32 f0;
     f32 f2;
@@ -1548,7 +1548,7 @@ f32 func_1514462C(struct178 *arg0) {
     }
     return f2;
 }
-void func_1514470C(struct178 *arg0, f32 *arg1) {
+void func_1514470C(Zone *arg0, f32 *arg1) {
     f32 halfDepth;
     f32 height;
     f32 halfWidth;
@@ -2058,11 +2058,11 @@ void func_15145974(Vec3f *arg0, f32 *arg1, f32 *arg2) {
 f32 func_15145A0C(f32 arg0, f32 arg1, f32 arg2) {
     return D_800A548C[(s32) (arg0 * arg2 * 100.0f)] * arg1;
 }
-void func_15053694(struct127 *);
+void func_15053694(Actor *);
 
-void func_15145A50(struct127 *arg0) {
+void func_15145A50(Actor *arg0) {
     s32 temp_v0;
-    struct126 *extension;
+    ActorExtension *extension;
 
     arg0->drawType = 3;
     if (gLevel != LEVEL_WMP_VOLCANO_RACE) {
@@ -2322,7 +2322,7 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32,
                    s32, void *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 
-s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, struct127 *arg3,
+s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
                    u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
     s32 model;
     s32 data;
@@ -2377,7 +2377,7 @@ u8 func_151464B8(s16 *arg0) {
 }
 extern void func_15169040(s32 arg0, u8 arg1);
 
-void func_15146508(struct127 *arg0, struct127 *arg1) {
+void func_15146508(Actor *arg0, Actor *arg1) {
     struct {
         void *field0;
         void *field4;
@@ -2391,11 +2391,11 @@ void func_15146508(struct127 *arg0, struct127 *arg1) {
     sp1C.field9 = arg1->unique_id;
     func_15169040((s32) &sp1C, 0x2D);
 }
-s32 func_15031070(ActorAttachment *, struct127 *, s32 *, s32 *);
-ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
+s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
+ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void func_15145EA4(const f32 **, f32 **, s32, s32);
 
-s32 func_1514654C(struct127 *arg0, ActorAttachment *arg1, s32 arg2,
+s32 func_1514654C(Actor *arg0, ActorAttachment *arg1, s32 arg2,
                    const f32 **arg3, f32 **arg4, s32 arg5) {
     f32 (*base)[4][4];
     s32 matrix;

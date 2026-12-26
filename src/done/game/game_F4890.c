@@ -9,7 +9,7 @@
 
 void func_10010F30(s32, s32, s32, s32, s32);
 
-s32 func_150C73E0(ActorAttachment *arg0, struct127 *arg1) {
+s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
     f32 brightness;
     f32 quarter;
     f32 frac;

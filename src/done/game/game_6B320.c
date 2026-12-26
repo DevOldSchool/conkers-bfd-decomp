@@ -40,7 +40,7 @@ void func_1503DF0C(s32, s32, s32, s32);
 void func_1503DE70(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_a0;
 
-    temp_a0 = (struct127 *)arg0 - gActors;
+    temp_a0 = (Actor *)arg0 - gActors;
     if (arg2 != -1) {
         func_1503DF0C(temp_a0, arg1, (&D_8008446C[arg1][arg2])->first, (&D_8008446C[arg1][arg2])->second);
         return;
@@ -67,7 +67,7 @@ void func_1503DF48(s32 arg0) {
     DetachedPartSlot *slot;
     DetachedPart *allocated;
     DetachedPart *particle;
-    struct127 *actor;
+    Actor *actor;
     s8 *list;
     s32 state;
     s32 count;
@@ -179,7 +179,7 @@ void func_1503E3C4(s32 arg0, s32 arg1, s32 arg2, DetachedPart *arg3, s32 arg4) {
     f32 temp_ft4;
     f32 temp_fv0;
     f32 var_fv1;
-    struct127 *temp_s1;
+    Actor *temp_s1;
 
     temp_s1 = &gActors[arg0];
     bcopy(&temp_s1->jointMatrices[arg1 + arg2], matrix, 0x40);
@@ -511,7 +511,7 @@ void func_1503F108(s32 arg0) {
 s32 func_1503EF4C(s32, s32, s32);
 
 void func_1503F16C(s32 arg0) {
-    struct127 *entity;
+    Actor *entity;
 
     *(s16 *)((u8 *)&D_800C666C + arg0 * 0x10) = 0x12C;
     if (func_1503EF4C(2, 0, arg0) != 0) {
@@ -533,7 +533,7 @@ void func_1503E260(s32);
 
 void func_1503F2B0(s32 arg0) {
     DetachedPartSlot *slot;
-    struct127 *entity;
+    Actor *entity;
 
     func_1503ECA0(arg0);
     slot = &D_800C6660[arg0];

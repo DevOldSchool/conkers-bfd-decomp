@@ -50,9 +50,9 @@ s32 func_151CD2C0(void *arg0, u8 arg1, s32 group) {
     Game1FA770Packet packet;
 
     packet.field_0 = arg0;
-    packet.field_4 = ((struct178 *)arg0)->unk_18.w;
+    packet.field_4 = ((Zone *)arg0)->unk_18.w;
     packet.field_8 = 0;
-    packet.field_C = (s8) ((struct178 *)arg0)->unk_1C.w;
+    packet.field_C = (s8) ((Zone *)arg0)->unk_1C.w;
     result = (s32)timer_callback_object_create(0x12C, -1, -1, -1, 0, 0x1E, 0x10, (s32) arg1, group);
     if (result != 0) {
         memcpy((void *)(result + 0x28), &packet, 0x10);
@@ -110,7 +110,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
 
         if ((id == *arg1) && (state->handle == 0)) {
             state->handle = (void *)func_151CD4C0(state->object, state->shade, id, arg0->field_C, arg0->group);
-            ((struct178 *)state->object)->disabled = 0;
+            ((Zone *)state->object)->disabled = 0;
         }
     } else if (event == 0x18) {
         if (state->id == *arg1) {
@@ -122,7 +122,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
         }
     } else if ((event == 0x23) && (state->id == *arg1)) {
         state->handle = 0;
-        ((struct178 *)state->object)->disabled = 1;
+        ((Zone *)state->object)->disabled = 1;
     }
 }
 
@@ -596,7 +596,7 @@ typedef struct {
     u8 unkC[0x10];
 } Game1FA770TrailPoint;
 
-void func_151CE51C(struct127 *actor, struct178 *arg1) {
+void func_151CE51C(Actor *actor, Zone *arg1) {
     f32 position[3];
     f32 radius;
     f32 height;

@@ -66,10 +66,10 @@ void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game1E73B0Bound {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the unique_id of the actor
 } Game1E73B0Bound;
-void *func_151B9F00(struct127 *actor, u8 arg1, s32 group) {
+void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
     MeshEffect *result;
     MeshEffectParams request;
     Game1E73B0Bound head;
@@ -133,7 +133,7 @@ typedef struct Game1E73B0Point {
 } Game1E73B0Point;
 s32 func_151BA084(MeshEffect *actor, s16 viewport) {
     Game1E73B0Bound *head;
-    struct127 *source;
+    Actor *source;
     f32 (*transforms)[4][4];
     f32 matrix[4][4];
     s32 i;
@@ -157,7 +157,7 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
             return 0;
         }
     } else {
-        struct127 *player = gActors;
+        Actor *player = gActors;
 
         if (player->camera != NULL && player->extension != NULL && player->extension->firstPersonView != 0 &&
             viewport == player->camera->viewIndex) {
@@ -219,7 +219,7 @@ s32 func_151BA084(MeshEffect *actor, s16 viewport) {
 
 void func_151BA468(MeshEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1E73B0Bound *slot;
-    struct127 *owner;
+    Actor *owner;
 
     slot = (Game1E73B0Bound *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
     owner = slot->actor;
@@ -229,7 +229,7 @@ void func_151BA468(MeshEffect *arg0, EffectEvent *arg1, u8 arg2) {
             effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
-        struct127 *first = arg1->subject.actor;
+        Actor *first = arg1->subject.actor;
 
         if (first == slot->actor) {
             slot->actor = arg1->unk_04.actor;
@@ -297,7 +297,7 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_1514FCE8(s16 *, u8, s32);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 
-void func_151BA518(struct127 *arg0, u8 arg1, s32 group) {
+void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
     Game1E73B0Effect effect;
     Game71820Hit hit;
     Vec3f rotation;
@@ -528,7 +528,7 @@ typedef struct Game1E73B0SoundRecord {
     /* 0x08 */ u8 pad08[8];
     /* 0x10 */ u32 flags;
     /* 0x14 */ u8 pad14[4];
-    /* 0x18 */ struct127 *owner;
+    /* 0x18 */ Actor *owner;
     /* 0x1C */ u32 key;
     /* 0x20 */ u8 pad20[4];
     /* 0x24 */ u16 handle;
@@ -537,7 +537,7 @@ typedef struct Game1E73B0SoundRecord {
 s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
-void func_151BB044(struct127 *arg0) {
+void func_151BB044(Actor *arg0) {
     func_1000FA64(0x4A7,
                   (s16)(s32)arg0->x_position,
                   (s16)(s32)arg0->y_position,
@@ -546,15 +546,15 @@ void func_151BB044(struct127 *arg0) {
                   (s32)arg0, 0, 8, 0);
 }
 s32 func_1000F568(s32, s32);
-s32 func_10010154(u16, struct127 *, s32, s16, u16);
-s32 func_10010894(struct127 *);
+s32 func_10010154(u16, Actor *, s32, s16, u16);
+s32 func_10010894(Actor *);
 void sound_stop(u16);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
-    struct127 *owner = record->owner;
+    Actor *owner = record->owner;
     s32 state;
     s32 prev;
     s32 next;
@@ -937,7 +937,7 @@ void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
                   (func_150ADA20() % 205U) + 0x12B,
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
-void func_151BC074(struct127 *actor) {
+void func_151BC074(Actor *actor) {
     if (actor != 0) {
         func_15160CDC(actor, 1, (void *)&D_800AA760, (void *)&D_800AA76C, 0.017699f, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
     }

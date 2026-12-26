@@ -26,7 +26,7 @@ typedef struct GameA9260Anim {
 
 f32 func_1506AD30(void *, f32, u8);
 
-void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
+void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
     f32 time;
     s32 flags;
     u8 changed;
@@ -155,7 +155,7 @@ s32 func_150229E4(void *);
 
 void func_1507C22C(s32 arg0) {
     s32 i;
-    struct127 *entry;
+    Actor *entry;
     s32 animation;
 
     for (i = 0; i < 25; i++) {
@@ -170,7 +170,7 @@ void func_1507C22C(s32 arg0) {
         }
     }
 }
-void func_1507C324(struct127 *arg0, struct127 *arg1) {
+void func_1507C324(Actor *arg0, Actor *arg1) {
     f32 temp_fv0;
     struct197 *animation;
     struct197 *temp_v1;

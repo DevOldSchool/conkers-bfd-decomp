@@ -178,7 +178,7 @@ void func_15178268(Game1A5440Actor *arg0) {
     s32 speed;
     Game1A5440Vec delta;
     s32 side;
-    struct108 *view;
+    Camera *view;
     f32 cosine2;
     f32 sine2;
     f32 scale;

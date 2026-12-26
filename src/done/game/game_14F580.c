@@ -9,7 +9,7 @@
 
 void func_15122980(void *);
 
-void func_151220D0(struct108 *camera) {
+void func_151220D0(Camera *camera) {
     f32 vector[3];
     f32 temp_fv0;
 
@@ -32,7 +32,7 @@ void func_1512E140(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15122170(struct108 *camera) {
+void func_15122170(Camera *camera) {
     f32 deltaZ;
     f32 deltaX;
     f32 distance;

@@ -46,15 +46,15 @@ Gfx *level_wmp_volcano_race_draw(Gfx *gdl) {
     return gdl;
 }
 void func_10010154(s32, void *, s32, s32, s32);
-struct127 *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+Actor *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
 s32 func_1508855C(s32);
 void func_150885EC(s32, s32);
 
-void func_150D7790(struct127 *arg0, s32 arg1) {
+void func_150D7790(Actor *arg0, s32 arg1) {
     s32 new_id;
     s32 old_id;
     s32 variant;
-    struct127 *created;
+    Actor *created;
 
     /* Keep field reads inline: named pointer/value locals change IDO stack layout. */
     variant = 0;
@@ -105,7 +105,7 @@ typedef struct Game104AE0State {
     u8 unk_79[0xA1];
     u8 unk_11A;
 } Game104AE0State;
-ActorAttachment *func_15033E84(struct127 *);
+ActorAttachment *func_15033E84(Actor *);
 void func_15052490(void *, u16, f32, f32);
 void func_1505327C(void *, f32, f32, s32, s32);
 s32 func_150535F4(void *);
@@ -122,12 +122,12 @@ s32 func_100107F8(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_150D7928(struct127 *actor) {
+void func_150D7928(Actor *actor) {
     f32 turn;
     u8 target;
     u8 type;
     f32 speed;
-    struct127 *other;
+    Actor *other;
     s32 variant;
     u16 old;
     f32 minSpeed;

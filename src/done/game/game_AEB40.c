@@ -35,8 +35,8 @@ typedef struct GameAEB40Blend {
 
 void bzero(void *, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-s32 func_1508114C(struct127 *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
-s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
+s32 func_1508114C(Actor *, void *, void *, void *, void *, void *, f32 *, s32 *, s32 *, s32 *, void *);
+s32 func_15081C20(void *arg0, void *arg1, Actor *arg2, s32 arg3, s32 arg4, f32 *arg5, f32 *arg6);
 
 typedef struct {
     f32 x;
@@ -45,7 +45,7 @@ typedef struct {
 } Vec3fAEB40;
 
 typedef struct {
-    struct127 *actor;
+    Actor *actor;
     f32 dist;
     Vec3fAEB40 hit;
     Vec3fAEB40 normal;
@@ -62,7 +62,7 @@ typedef struct {
     s32 field_60;
 } HitAEB40;
 
-void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, HitAEB40 *arg7, f32 arg8, s32 arg9, s32 arg10, s32 arg11, s8 arg12, s32 arg13, s32 arg14) {
+void func_15081690(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, HitAEB40 *arg7, f32 arg8, s32 arg9, s32 arg10, s32 arg11, s8 arg12, s32 arg13, s32 arg14) {
     f32 sp124;
     f32 sp120;
     f32 sp11C;
@@ -73,7 +73,7 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
     s32 sp108;
     s32 sp104;
     s32 sp100;
-    struct127 *actor;
+    Actor *actor;
     s32 i;
     s32 best;
     s32 self;
@@ -189,7 +189,7 @@ void func_15081690(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_normalize(void *, void *, f32 *, f32 *);
 
-s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2,
+s32 func_15081C20(void *arg0, void *arg1, Actor *arg2,
                    s32 arg3, s32 arg4, f32 *arg5, f32 *arg6) {
     f32 world[3];
 
@@ -238,7 +238,7 @@ s32 func_15081C20(void *arg0, void *arg1, struct127 *arg2,
 }
 void func_1507DF10(void *, s32);
 
-void func_15081E0C(struct127 *arg0, u16 arg1, u8 arg2) {
+void func_15081E0C(Actor *arg0, u16 arg1, u8 arg2) {
     if (D_800BE616 == 0) {
         if (arg0->health != 0) {
             arg0->health = 7;
@@ -264,12 +264,12 @@ void func_15137610(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 
-s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
+s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 sound;
     f32 yaw;
     f32 pitch;
     u8 collide;
-    struct127 *actor;
+    Actor *actor;
     s32 effect2;
     s32 alive;
     s32 far;
@@ -406,7 +406,7 @@ s32 func_15081E78(struct127 *arg0, HitAEB40 *arg1, u32 arg2) {
             break;
         }
         if (effect2 != 0 && actor->health < 2) {
-            struct127 spawn;
+            Actor spawn;
 
             spawn.x_position = arg1->hit.x;
             spawn.y_position = arg1->hit.y;
@@ -533,7 +533,7 @@ void func_1508295C(s32 level, s32 arg1, s32 arg2) {
     }
 }
 
-void func_150829D8(struct127 *arg0) {
+void func_150829D8(Actor *arg0) {
     arg0->noShoveFlags &= 0xF7FFFFFD;
     arg0->noShoveFlags |= 4;
     if ((arg0->extension != 0) && (((GameAEB40NestedState *)arg0->extension)->field_56 == 0)) {
@@ -558,29 +558,29 @@ void func_150829D8(struct127 *arg0) {
         }
     }
 }
-void func_1505F188(struct127 *);
+void func_1505F188(Actor *);
 void actor_load_representation_resources(u8 *, s32, s32);
 void *memory_alloc(s32, s32, s32, s32);
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 s32 func_151E5F64(s32);
-void actor_apply_character_defaults(struct127 *, s32, SpawnRecord *);
+void actor_apply_character_defaults(Actor *, s32, SpawnRecord *);
 void actor_assign_model(s32, s32, s32);
-s32 func_150838EC(struct127 *, s32, s32, f32);
-s32 func_1503DA9C(struct127 *, s32, s32, s32);
+s32 func_150838EC(Actor *, s32, s32, f32);
+s32 func_1503DA9C(Actor *, s32, s32, s32);
 s32 func_15083568(s32, s32, f32, s32);
 s32 player_get_stat(s16, s16);
 struct GameAEB40CommandState;
 void func_15083384(struct GameAEB40CommandState *, s32);
-void func_150832AC(struct127 *);
+void func_150832AC(Actor *);
 s32 func_15084CB0(s32);
-s32 func_1514D15C(struct127 *);
-void func_15084C30(struct127 *);
+s32 func_1514D15C(Actor *);
+void func_15084C30(Actor *);
 u8 *func_1505ED34(void);
 
 s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 model;
     s32 index;
-    struct127 *actor;
+    Actor *actor;
     s32 count;
     s32 i;
     GameAEB40Blend *alloc;
@@ -599,7 +599,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
         actor = &gActors[arg1];
         func_1505F188(actor);
     } else {
-        actor = (struct127 *)func_1505ED34();
+        actor = (Actor *)func_1505ED34();
     }
     index = actor - gActors;
     if (index == 0x19) {
@@ -621,7 +621,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
     actor->spawnRecord = spawnRecord;
     actor_load_representation_resources((u8 *)spawnRecord, actor->spawnIndex, arg3);
     if ((index < D_8008FD8C) || (model == 0x98) || (model == 0x28)) {
-        actor->extension = (struct126 *)memory_alloc(0x1C0, 1, 0, 0);
+        actor->extension = (ActorExtension *)memory_alloc(0x1C0, 1, 0, 0);
         bzero(actor->extension, 0x1C0);
         ((GameAEB40NestedState *)actor->extension)->unk_1B8 = 5.0f;
     }
@@ -772,7 +772,7 @@ s32 func_15082A44(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 ar
 }
 void *func_1515D480(s32);                              /* extern */
 
-void func_150832AC(struct127 *arg0) {
+void func_150832AC(Actor *arg0) {
     SpawnRecord *obj;
     s32 i;
     u8 maxLights;
@@ -917,12 +917,12 @@ s32 func_15083568(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetime) {
 }
 
 void func_150302F0(void *, s32);
-struct127 *func_1505F0AC(s32);
-void func_15060F28(struct127 *, s32);
+Actor *func_1505F0AC(s32);
+void func_15060F28(Actor *, s32);
 
-void func_150836CC(struct127 *arg0, s32 arg1) {
+void func_150836CC(Actor *arg0, s32 arg1) {
     s32 var_s1;
-    struct127 *temp_v0;
+    Actor *temp_v0;
     GameAEB40EntryList *temp_s2;
     s32 first;
 
@@ -957,7 +957,7 @@ s32 actor_get_animation_model_representative(void *);
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
 void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
-    struct127 *state;
+    Actor *state;
 
     state = &gActors[arg0];
     state->id = arg1;
@@ -985,11 +985,11 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
 }
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_1505E650(struct127 *, u16, f32, f32, f32, f32, s32);
+void func_1505E650(Actor *, u16, f32, f32, f32, f32, s32);
 
 /* arg1 is a word that func_1505E650's u16 parameter narrows (0x1508398C lhu $a1,0x2E($sp)): func_15083AC8 passes it
  * unnarrowed (0x15083D60 lw $a1,0x54($sp)). arg3 is the f32 scale func_1505E650 takes. */
-s32 func_150838EC(struct127 *arg0, s32 arg1, s32 arg2, f32 animationSpeed) {
+s32 func_150838EC(Actor *arg0, s32 arg1, s32 arg2, f32 animationSpeed) {
     u8 index;
 
     index = arg0->id;
@@ -1011,7 +1011,7 @@ s32 func_150838EC(struct127 *arg0, s32 arg1, s32 arg2, f32 animationSpeed) {
 /* Semantic role: actor_apply_character_defaults (shared, not character-specific).
  * See docs/evidence/assets/naming/character_semantic_naming.md; keep the linked symbol stable.
  */
-void actor_apply_character_defaults(struct127 *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
+void actor_apply_character_defaults(Actor *actor, s32 modelIndex, SpawnRecord *spawnRecord) {
     u16 spawnOverride;
     s32 value;
     ModelDescriptor *defaults;
@@ -1061,16 +1061,16 @@ void actor_assign_model(s32, s32, s32);
 
 s32 func_15083AC8(s32 arg0, s32 parentJoint, s32 modelIndex, s32 arg3,
     s32 arg4, s32 arg5, s32 arg6, s32 arg7, f32 animationSpeed) {
-    struct127 *parent;
-    struct127 *actor;
+    Actor *parent;
+    Actor *actor;
     s32 mode;
     s32 index;
     u32 restore;
 
-    parent = (struct127 *)arg0;
+    parent = (Actor *)arg0;
     model_load_bank11_defaults(modelIndex, 0);
     func_1503D660(modelIndex, 0);
-    actor = (struct127 *)func_1505ED34();
+    actor = (Actor *)func_1505ED34();
     actor->unique_id = 0xFF - (actor - gActors);
     actor->unkAB = arg3;
     actor->interaction_state = arg4;
@@ -1195,7 +1195,7 @@ s32 func_15083FB0(u8 arg0) {
 
     temp_v0 = actor_find_by_id(arg0);
     if (temp_v0 != 0) {
-        return (s32) ((struct127 *)temp_v0 - gActors);
+        return (s32) ((Actor *)temp_v0 - gActors);
     }
     return -1;
 }
@@ -1213,7 +1213,7 @@ s32 func_15084000(s32 arg0) {
 void memory_free(s32);
 void bcopy(void *, void *, s32);
 
-s32 func_15084044(struct127 *arg0, s32 arg1) {
+s32 func_15084044(Actor *arg0, s32 arg1) {
     SpawnRecord *config;
     s32 mode;
     s32 size;
@@ -1298,9 +1298,9 @@ s32 func_15084044(struct127 *arg0, s32 arg1) {
     }
     return failed;
 }
-void func_150843AC(struct127 *, s32);
+void func_150843AC(Actor *, s32);
 
-void func_1508434C(struct127 *arg0) {
+void func_1508434C(Actor *arg0) {
     s32 index;
     s32 count;
 
@@ -1318,7 +1318,7 @@ void func_1508434C(struct127 *arg0) {
 }
 void memory_set_tag(s32, s32);
 
-void func_150843AC(struct127 *arg0, s32 arg1) {
+void func_150843AC(Actor *arg0, s32 arg1) {
     s32 i;
     s32 resource;
     u8 resource_index;
@@ -1390,8 +1390,8 @@ typedef struct GameAEB40ModelHeader {
     /* 0xC */ s32 expressionBytes;
 } GameAEB40ModelHeader;
 
-void func_15084558(struct127 *arg0) {
-    struct127 *other;
+void func_15084558(Actor *arg0) {
+    Actor *other;
     u8 *entries;
     u8 n;
     s32 self;
@@ -1489,7 +1489,7 @@ void func_15084558(struct127 *arg0) {
  * Nonzero selectors are one-based; no sentinel or bounds normalization occurs.
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
-s32 actor_get_override_or_base_representation_model(struct127 *actor) {
+s32 actor_get_override_or_base_representation_model(Actor *actor) {
     u8 representationOverrideSelector;
 
     representationOverrideSelector = actor->representationOverride;
@@ -1504,7 +1504,7 @@ s32 actor_get_override_or_base_representation_model(struct127 *actor) {
  * Optionally output that ordinal; no sentinel or bounds normalization occurs.
  * See docs/evidence/assets/naming/actor_representation_selection_semantics.md.
  */
-u8 actor_get_override_or_last_automatic_model(struct127 *arg0, s32 *arg1) {
+u8 actor_get_override_or_last_automatic_model(Actor *arg0, s32 *arg1) {
     s32 index;
 
     if (arg0->representationOverride) {
@@ -1528,7 +1528,7 @@ void func_15084A18(void) {
     s32 j;
     s32 k;
     ModelTexture *entry;
-    struct127 *actor;
+    Actor *actor;
 
     for (i = 0; i < 0xBB; i++) {
         if (D_800D2040[i] == 0xFF || D_800D2040[i] == 0) {
@@ -1564,7 +1564,7 @@ void func_15084A18(void) {
     }
 }
 
-void func_15084C30(struct127 *arg0) {
+void func_15084C30(Actor *arg0) {
     struct {
         u32 pad;
         struct197 *ptr;
@@ -1592,7 +1592,7 @@ s32 func_15084CB0(s32 arg0) {
     return result;
 }
 
-typedef s32 (*GameAEB40Filter)(struct127 *, void *, s32);
+typedef s32 (*GameAEB40Filter)(Actor *, void *, s32);
 
 /* Model index lists and command entry lists in this unit's .rodata. */
 
@@ -1603,7 +1603,7 @@ typedef s32 (*GameAEB40Filter)(struct127 *, void *, s32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 /* Hit filters func_15081690 calls by index; handlers of later units. */
-s32 (*D_80086C90[5])(struct127 *, void *, s32) = {
+s32 (*D_80086C90[5])(Actor *, void *, s32) = {
     (GameAEB40Filter)func_150FC930,
     (GameAEB40Filter)func_150FF6B4,
     (GameAEB40Filter)func_151C6290,

@@ -20,7 +20,7 @@ void func_1516CC58(TextBoxEffect *arg0);
 
 void func_1516AA70(TextBoxEffect *arg0) {
     TextCallback callback;
-    struct108 *player;
+    Camera *player;
     s32 width;
     s32 height;
     s32 depth;

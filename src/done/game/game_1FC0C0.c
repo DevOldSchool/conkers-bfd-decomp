@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-s32 func_151CEC10(Vec3f *arg0, struct127 *arg1, void *arg2) {
+s32 func_151CEC10(Vec3f *arg0, Actor *arg1, void *arg2) {
     s32 var_v0;
 
     var_v0 = 1;
@@ -95,7 +95,7 @@ s32 func_151CEC54(TrailObj *arg0) {
     }
     if (gFrameTicks > 0) {
         prev = arg0->pos;
-        if (func_151CEC10((Vec3f *)&arg0->pos, (struct127 *)sub, unk8) != 0) {
+        if (func_151CEC10((Vec3f *)&arg0->pos, (Actor *)sub, unk8) != 0) {
             if (!(arg0->flags & 4)) {
                 prev = arg0->pos;
             } else if (!(info->flags & 1)) {

@@ -61,7 +61,7 @@ typedef struct Game1EBFD0Owner {
 } Game1EBFD0Owner;
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
-s32 func_151BEE94(struct127 *);
+s32 func_151BEE94(Actor *);
 void func_15085710(s16, s16, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 void func_151BF340(u8, s32);
@@ -73,7 +73,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
 
     ready = 1;
     {
-        struct127 *actor;
+        Actor *actor;
         Game1EBFD0Event *event;
         f32 distance;
         f32 radius;
@@ -120,11 +120,11 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 }
             }
             actor++;
-        } while (actor != (struct127 *)&D_800D1548);
+        } while (actor != (Actor *)&D_800D1548);
     }
     return ready;
 }
-s32 func_151BEE94(struct127 *arg0) {
+s32 func_151BEE94(Actor *arg0) {
     if (arg0->playerIndex == 0xFF) {
         return 0;
     }

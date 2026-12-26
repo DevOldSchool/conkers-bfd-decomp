@@ -54,18 +54,18 @@ void func_15017868(void) {
 }
 
 void *memory_alloc(s32, s32, s32, s32);
-void func_15017B20(struct178 *, s32);
+void func_15017B20(Zone *, s32);
 s32 func_1502B7F0(s32 *, s32, ...);
 
 void func_15017930(s32 level) {
     s32 offset;
     u32 index;
     s32 type;
-    struct178 *entry;
+    Zone *entry;
     u32 count;
 
     D_800D3094 = func_1502B7F0((s32 *)&gZones, 3, 12, level, 5);
-    count = D_800D3094 / sizeof(struct178);
+    count = D_800D3094 / sizeof(Zone);
     D_800D3094 = count;
     func_15017B20(gZones, count);
     D_800D3274 = 0;
@@ -75,7 +75,7 @@ void func_15017930(s32 level) {
         offset = 0;
         do {
             index++;
-            entry = (struct178 *)((u8 *)gZones + offset);
+            entry = (Zone *)((u8 *)gZones + offset);
             if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->subType == 2 || entry->subType == 0 || entry->subType == 6)) {
                 D_800D3274++;
             }
@@ -84,25 +84,25 @@ void func_15017930(s32 level) {
             if (type == ZONE_KIND_SOUND || type == ZONE_KIND_TUNE_CHANNEL) {
                 entry->unk_20 = 0;
             }
-            offset += sizeof(struct178);
+            offset += sizeof(Zone);
         } while (index < D_800D3094);
     }
     if (D_800D3274 != 0) {
         D_800D3270 = memory_alloc(D_800D3274 * 4, 1, 0, 0);
         if (D_800D3270 != NULL) {
-            struct178 **out = D_800D3270;
+            Zone **out = D_800D3270;
 
             index = 0;
             if (D_800D3094 != 0) {
                 offset = 0;
                 do {
                     index++;
-                    entry = (struct178 *)((u8 *)gZones + offset);
+                    entry = (Zone *)((u8 *)gZones + offset);
                     if ((entry->kindAndShape >> 2) == ZONE_KIND_CHARACTER_FLAGS && (entry->subType == 2 || entry->subType == 0 || entry->subType == 6)) {
-                        *out = (struct178 *)(offset + (u32)gZones);
+                        *out = (Zone *)(offset + (u32)gZones);
                         out++;
                     }
-                    offset += sizeof(struct178);
+                    offset += sizeof(Zone);
                 } while (index < D_800D3094);
             }
         }
@@ -117,12 +117,12 @@ void func_150A7CB0(void *, f32, f32, f32);
 void func_150A7DA0(void *, f32, f32, f32);
 void func_150A8050(void *, f32, f32, f32);
 
-void func_150A0D14(struct178 *);
-void func_15017FA4(struct178 *arg0, VolumeBounds *arg1);
-void func_15017B20(struct178 *arg0, s32 arg1) {
+void func_150A0D14(Zone *);
+void func_15017FA4(Zone *arg0, VolumeBounds *arg1);
+void func_15017B20(Zone *arg0, s32 arg1) {
     s32 i;
     s32 j;
-    struct178 *entry;
+    Zone *entry;
     u64 *outerBits;
     u64 *innerBits;
     u64 *dest;
@@ -185,7 +185,7 @@ void func_15017B20(struct178 *arg0, s32 arg1) {
     }
 }
 
-void func_15017FA4(struct178 *arg0, VolumeBounds *arg1) {
+void func_15017FA4(Zone *arg0, VolumeBounds *arg1) {
     s32 i;
     s32 shape;
     s32 invalid;

@@ -198,7 +198,7 @@ void func_15179600(s32 arg0, s32 arg1) {
     s32 base_x;
     s32 base_y;
     s32 base_z;
-    struct108 *camera;
+    Camera *camera;
     void *effect;
     s32 random;
     s32 spD0;

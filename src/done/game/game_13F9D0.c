@@ -330,7 +330,7 @@ void func_15113218(void) {
     Game13F9D0Transform matrix;
     PlacedObject *motion;
     s32 view;
-    struct127 *actor;
+    Actor *actor;
     f32 (*parent)[4];
     f32 translation[3];
 
@@ -636,12 +636,12 @@ s32 placed_object_first_actor_mask_index(PlacedObject *placedObject) {
     }
     return 0;
 }
-void func_1511473C(struct127 *, s32);
+void func_1511473C(Actor *, s32);
 
 void func_15114188(void) {
     s32 index;
     s32 bit;
-    struct127 *actor;
+    Actor *actor;
 
     for (index = 0; index < gPlacedObjectCount; index++) {
         if (D_800DBF94[index] != 0) {
@@ -722,7 +722,7 @@ void func_15114348(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 }
 void func_15114348(s32, f32 *, f32 *, f32 *);
 
-void func_1511473C(struct127 *arg0, s32 arg1) {
+void func_1511473C(Actor *arg0, s32 arg1) {
     if (arg0 == 0 || arg1 >= gPlacedObjectCount) {
         return;
     }

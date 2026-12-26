@@ -9,7 +9,7 @@
 
 /*
  * Actor fields used by func_15034860; the full actor is 0x32C bytes
- * (see struct127 in include/types.h).
+ * (see Actor in include/types.h).
  */
 typedef struct Game61D10Actor {
     u8 pad0[4];
@@ -218,8 +218,8 @@ void func_15034EB4(void *arg0, s32 arg1, s32 arg2) {
 
     if (D_800C3EF0 != 0) {
         tmp2 = arg0;
-        jointMatrices = ((struct127 *)arg0)->jointMatrices;
-        tmp3 = &((struct127 *)tmp2)->xz_scale;
+        jointMatrices = ((Actor *)arg0)->jointMatrices;
+        tmp3 = &((Actor *)tmp2)->xz_scale;
         temp_a2 = &jointMatrices[arg1];
         temp_v0 = &jointMatrices[arg2];
         tmp4 = &D_800C3EF0;

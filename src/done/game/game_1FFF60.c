@@ -66,7 +66,7 @@ void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
 }
 typedef struct Game1FFF60Motion {
     u8 pad0[0x10];
-    struct127 *source;
+    Actor *source;
     u8 owner;
     u8 pad15[3];
     f32 position[3];
@@ -87,7 +87,7 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_151D2C40(Game1FFF60Motion *arg0) {
     s32 frame;
     Vec3i position;
-    struct127 *source;
+    Actor *source;
 
     source = arg0->source;
     if ((source->interaction_state == 0) || (source->id == 0xFF) || (source->unique_id != arg0->owner) ||
@@ -161,7 +161,7 @@ void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
             return;
         }
         if ((s32)((ListedParticleEffect *)arg0)->actor == ((EffectEvent *)arg1)->unk_04.address) {
-            ((ListedParticleEffect *)arg0)->actor = (struct127 *)temp_v0;
+            ((ListedParticleEffect *)arg0)->actor = (Actor *)temp_v0;
             ((ListedParticleEffect *)arg0)->actorKey = ((EffectEvent *)arg1)->unk_08;
         }
     }
@@ -184,7 +184,7 @@ void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 group) {
 }
 
 void func_151D2F90(ParticleListEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     s32 flags;
     u8 previousMode;
     u8 currentMode;

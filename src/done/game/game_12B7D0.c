@@ -49,8 +49,8 @@ s32 func_150FE320(void *owner, u8 arg1, s32 group) {
 
 void func_15145EA4(s32 *, s32 *, s32, s32);
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
-void func_150FE604(struct127 *, Vec3f *, u8, s32);
-void func_150FE7D4(struct127 *);
+void func_150FE604(Actor *, Vec3f *, u8, s32);
+void func_150FE7D4(Actor *);
 /* This unit's complete .data section, 0x80088B90-0x80088B95 plus end-of-object
  * padding to 0x80088BA0. game_981E0 also reads D_80088B90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
@@ -72,17 +72,17 @@ void func_150FE49C(void *actor, u8 arg1, s32 group,
     if (actor == 0) {
         return;
     }
-    if (((struct127 *)actor)->jointMatrices != NULL) {
+    if (((Actor *)actor)->jointMatrices != NULL) {
         locals.source_ptr = &D_800A1FC8;
         locals.target_ptr = &D_800A1FD4;
         locals.input_ptr = &locals.input;
         locals.output_ptr = &locals.output;
         func_15145EA4((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
-                      (s32)&((struct127 *)actor)->jointMatrices[D_80088B94], 2);
+                      (s32)&((Actor *)actor)->jointMatrices[D_80088B94], 2);
     } else {
-        locals.input.x = ((struct127 *)actor)->x_position;
-        locals.input.y = ((struct127 *)actor)->y_position + 70.0f;
-        locals.input.z = ((struct127 *)actor)->z_position;
+        locals.input.x = ((Actor *)actor)->x_position;
+        locals.input.y = ((Actor *)actor)->y_position + 70.0f;
+        locals.input.z = ((Actor *)actor)->z_position;
         locals.output = locals.input;
     }
     func_151D3E6C(actor, &locals.input, &locals.output, 0x23);
@@ -98,7 +98,7 @@ void func_150FE49C(void *actor, u8 arg1, s32 group,
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_150FE604(struct127 *actor, Vec3f *arg1, u8 arg2, s32 group) {
+void func_150FE604(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
     f32 values[2];
     u8 mask;
     u8 *object;
@@ -133,7 +133,7 @@ void func_150FE794(s32 arg0, s32 arg1, s32 arg2) {
 }
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_150FE7D4(struct127 *arg0) {
+void func_150FE7D4(Actor *arg0) {
     struct {
         s8 field_0;
         s8 pad1;

@@ -237,7 +237,7 @@ void func_15143134(const f32 *, f32 *, s32);
 
 /* What lies behind the state with update callback 1; func_1514D564 makes it. It begins like an EffectOwner. */
 typedef struct GameF2820Joint {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 joint;
     u8 unk_06[2];
@@ -247,7 +247,7 @@ typedef struct GameF2820Joint {
 s32 func_150C5BD4(GameF2820State *arg0) {
     f32 (*jointMatrices)[4][4];
     GameF2820Joint *temp_v0;
-    struct127 *actor;
+    Actor *actor;
 
     temp_v0 = (GameF2820Joint *)(arg0 + 1);
     if (temp_v0->actor->interaction_state == 0) {
@@ -298,10 +298,10 @@ void func_150C5D0C(GameF2820State *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (temp_v0 == 0x2D) {
         if ((s32)temp_a3->actor == arg1->subject.address) {
-            temp_a3->actor = (struct127 *)arg1->unk_04.address;
+            temp_a3->actor = (Actor *)arg1->unk_04.address;
             temp_a3->actorKey = arg1->unk_09;
         } else if ((s32)temp_a3->actor == arg1->unk_04.address) {
-            temp_a3->actor = (struct127 *)arg1->subject.address;
+            temp_a3->actor = (Actor *)arg1->subject.address;
             temp_a3->actorKey = arg1->unk_08;
         }
     }

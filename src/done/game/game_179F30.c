@@ -24,7 +24,7 @@ enum {
     ACTION_SELECTOR_68 = 68
 };
 
-s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+s32 func_1514CA80(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     u8 flags = 0;
 
     switch (arg0->id) {
@@ -376,9 +376,9 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     return flags;
 }
 void *func_15155FD4(s32);
-s32 func_1514CA80(struct127 *, s32 *, s32 *, s32 *);
+s32 func_1514CA80(Actor *, s32 *, s32 *, s32 *);
 
-s32 func_1514D15C(struct127 *arg0) {
+s32 func_1514D15C(Actor *arg0) {
     s32 first;
     s32 second;
     s32 third;
@@ -426,7 +426,7 @@ s32 func_1514D15C(struct127 *arg0) {
     }
     return 1;
 }
-s32 func_1514D310(struct127 *arg0) {
+s32 func_1514D310(Actor *arg0) {
     AttachedEffect *node;
     AttachedEffect *next;
     s16 sentinel;
@@ -450,7 +450,7 @@ s32 func_1514D310(struct127 *arg0) {
 }
 s32 func_1514D4B8(s16, s16);
 
-s32 func_1514D3B0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
+s32 func_1514D3B0(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     s32 result;
     AttachedEffect *node;
 
@@ -509,7 +509,7 @@ typedef struct {
     u8 pad55[3];
 } Game179F30SetupTail;
 
-void func_1514D564(struct127 *arg0) {
+void func_1514D564(Actor *arg0) {
     Game179F30SetupTail tail;
     s32 temp_v0;
     Game179F30SetupHead head;
@@ -593,7 +593,7 @@ typedef struct {
         s8 sp123;
 } Game179F30D64CSetup;
 
-void func_1514D64C(struct127 *actor) {
+void func_1514D64C(Actor *actor) {
     s32 allocated;
     Game179F30D64CSetup setup;
 
@@ -813,28 +813,28 @@ void func_1514DC38(void *owner) {
 void func_1514DC5C(void *arg0) {
     func_151D0F60(arg0, 0, 0xFF, 1);
 }
-void func_1514DC84(struct127 *arg0) {
+void func_1514DC84(Actor *arg0) {
     arg0->hiddenParts |= 2;
 }
-void func_1514DC98(struct127 *arg0) {
+void func_1514DC98(Actor *arg0) {
     arg0->hiddenParts |= 0x710;
 }
-void actor_request_attachment_actions_35_and_68(struct127 *arg0);
+void actor_request_attachment_actions_35_and_68(Actor *arg0);
 
 void *func_15083568(void *, s32, s32, s32);
 
 /* Descriptive role: actor_request_attachment_actions_35_and_68.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
-void actor_request_attachment_actions_35_and_68(struct127 *parentActor) {
+void actor_request_attachment_actions_35_and_68(Actor *parentActor) {
     parentActor->hiddenJoints = 0x6000;
     func_15083568(parentActor, ACTION_SELECTOR_35, 0x3F800000, 0);
     func_15083568(parentActor, ACTION_SELECTOR_68, 0x3F800000, 0);
 }
 void *func_15083568(void *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_1514DCF4(struct127 *arg0) {
-    struct126 *extension;
+void func_1514DCF4(Actor *arg0) {
+    ActorExtension *extension;
 
     extension = arg0->extension;
     if (extension != 0) {
@@ -885,7 +885,7 @@ void func_1514DE88(s32 arg0) {
 
 }
 
-void func_1514DE94(struct127 *actor) {
+void func_1514DE94(Actor *actor) {
     void *effect;
 
     func_15160CDC(actor, 0xC, (void *)&D_800A58AC, (void *)&D_800A58B8, 0.008333f,
@@ -901,12 +901,12 @@ void func_1514DE94(struct127 *actor) {
 }
 /* Call context: func_15083FB0: unique active project prototype */
 
-void func_1514DFD0(struct127 *arg0) {
+void func_1514DFD0(Actor *arg0) {
     arg0->parentIndexPlusOne = (s8) (func_15083FB0(9U) + 1);
     arg0->unk101 = (u8)(arg0->unk101 | 0x34);
 }
 
-void func_1514E00C(struct127 *actor) {
+void func_1514E00C(Actor *actor) {
     struct {
         f32 sp2C;
         f32 sp30;
@@ -1006,7 +1006,7 @@ void func_1514E00C(struct127 *actor) {
     func_151D74B0(actor, 5, -1, 0xFF, 1);
 }
 
-void func_1514E194(struct127 *actor) {
+void func_1514E194(Actor *actor) {
     struct {
         f32 sp2C;
         f32 sp30;
@@ -1106,7 +1106,7 @@ void func_1514E194(struct127 *actor) {
     func_151D74B0(actor, 5, -1, 0xFF, 1);
 }
 
-void func_1514E31C(struct127 *actor) {
+void func_1514E31C(Actor *actor) {
     struct {
         f32 sp5C;
         f32 sp60;
@@ -1435,8 +1435,8 @@ s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
     if (arg0 != 0) {
         var_t0 = func_1514EBA4((void *)arg0, arg2, 0);
         if (var_t0 != 0) {
-            var_t0->next = ((struct127 *)arg1)->attachedEffects;
-            ((struct127 *)arg1)->attachedEffects = var_t0;
+            var_t0->next = ((Actor *)arg1)->attachedEffects;
+            ((Actor *)arg1)->attachedEffects = var_t0;
             var_t0->previous = 0;
             if (var_t0->next != 0) {
                 var_t0->next->previous = var_t0;
@@ -1492,7 +1492,7 @@ s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
     }
     return var_v1;
 }
-s32 func_1514ED8C(AttachedEffect *arg0, struct127 *arg1) {
+s32 func_1514ED8C(AttachedEffect *arg0, Actor *arg1) {
     s32 sp1C;
     AttachedEffect *temp_v0;
     AttachedEffect *temp_v0_2;
@@ -1514,7 +1514,7 @@ s32 func_1514ED8C(AttachedEffect *arg0, struct127 *arg1) {
 }
 /* Call context: func_1514ED8C: unique active project prototype */
 
-void func_1514EDF0(void *arg0, struct127 *arg1) {
+void func_1514EDF0(void *arg0, Actor *arg1) {
     s32 temp_v0;
     AttachedEffect *var_s1;
 
@@ -1534,7 +1534,7 @@ void func_1514EDF0(void *arg0, struct127 *arg1) {
 }
 void *func_1515BE50(void *, s32, u8, s32);
 
-void func_1514EE70(struct127 *arg0) {
+void func_1514EE70(Actor *arg0) {
     struct {
         void *field_0;
         u8 field_4;
@@ -1618,7 +1618,7 @@ typedef struct {
     u8 pad1F;
 } Game179F30EECCAttachment;
 
-void func_1514EECC(struct127 *arg0) {
+void func_1514EECC(Actor *arg0) {
     LightEffect *effect;
 
     effect = func_15160A58(arg0, 1, (Vec3f *)&D_800A5934, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF, 0, 3, 0, 0, 0xFF, 1);
@@ -1701,9 +1701,9 @@ s32 func_1514F130(LightEffect *arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 void func_151BB044(void *);
-void func_151BC074(struct127 *);
+void func_151BC074(Actor *);
 void func_151BD2F8(void *, s32, s32);
-void *func_151B9F00(struct127 *, u8, s32);
+void *func_151B9F00(Actor *, u8, s32);
 
 void func_1514F194(void *actor) {
     void *effect;
@@ -1725,7 +1725,7 @@ void func_1514F194(void *actor) {
     }
 }
 
-void func_1514F308(struct127 *actor) {
+void func_1514F308(Actor *actor) {
     Vec3f sp54;
     Vec3f sp48;
 
@@ -1741,7 +1741,7 @@ typedef struct Game179F30F3CCPacket {
     f32 value;
 } Game179F30F3CCPacket;
 
-void func_1514F3CC(struct127 *actor) {
+void func_1514F3CC(Actor *actor) {
     Game179F30F3CCPacket packet;
     TimedEffect *temp_v0;
 
@@ -1777,7 +1777,7 @@ void func_150C4120(u8 *, s16, u8, s32);
 void func_1514F568(void *owner) {
     func_150C4120(owner, -1, 0xFF, 1);
 }
-void func_1501175C(struct127 *, u8, s32);
+void func_1501175C(Actor *, u8, s32);
 
 void func_1514F590(void *owner) {
     func_1501175C(owner, 0xFF, 1);
@@ -1790,7 +1790,7 @@ typedef struct Game179F30Actor {
 
 void *func_150C0AC0(AttachedEffectPacket *, u8, s32);
 
-void func_1514F5CC(struct127 *actor) {
+void func_1514F5CC(Actor *actor) {
     AttachedEffectPacket packet;
 
     packet.field_0 = 0;
@@ -1808,8 +1808,8 @@ typedef void (*Game179F30Action)(void *);
 typedef void (*Game179F30Signal)(s32);
 typedef s32 (*Game179F30Query)(s32, s32, s32);
 
-void func_150F0938(struct127 *);
-void func_15010538(struct127 *);
+void func_150F0938(Actor *);
+void func_15010538(Actor *);
 void func_150B0C34(void *);
 void func_150F2C8C(void *);
 void func_1501214C(void *);

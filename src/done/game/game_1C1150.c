@@ -19,7 +19,7 @@ void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 u32 osGetCount(void);
 void func_150A11C4(void *);
-s32 func_150A1DA0(struct127 *, struct178 *, s32);
+s32 func_150A1DA0(Actor *, Zone *, s32);
 
 void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
     f32 pos[3];
@@ -139,7 +139,7 @@ void func_1504715C(void *, void *);
 void func_15153F18(s16 *, void *, s32, u8, s32);
 void *func_151AE7B0(void *, f32, s16, u8, s32);
 
-void func_15194408(s32 arg0, struct127 *arg1) {
+void func_15194408(s32 arg0, Actor *arg1) {
     struct {
         u8 scratch[0x24];
         Game194408Packet packet;
@@ -195,7 +195,7 @@ extern void func_150C7020(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
 
 void func_15194588(s32 arg0, s32 arg1, s32 arg2) {
     func_150C7020(arg0, 0x1F4, 0xFF, 1);
-    func_15194408(arg0, (struct127 *)arg1);
+    func_15194408(arg0, (Actor *)arg1);
 }
 
 s32 actor_get_fragment_effect_profile_index(void *);
@@ -205,10 +205,10 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
     s16 angle;
     Game194408Packet packet;
 
-    angle = (((struct127 *)arg0)->facingAngle >> 8) - 0x40;
-    position.x = ((struct127 *)arg1)->x_position;
-    position.y = (f32)((f64)((struct127 *)arg1)->y_position + 270.0);
-    position.z = ((struct127 *)arg1)->z_position;
+    angle = (((Actor *)arg0)->facingAngle >> 8) - 0x40;
+    position.x = ((Actor *)arg1)->x_position;
+    position.y = (f32)((f64)((Actor *)arg1)->y_position + 270.0);
+    position.z = ((Actor *)arg1)->z_position;
     {
         u8 scratch[0x24];
         s32 slot;
@@ -296,9 +296,9 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     default:
         return;
     }
-    position.x = ((struct127 *)arg1)->x_position;
-    position.y = ((struct127 *)arg1)->y_position + 95.0f;
-    position.z = ((struct127 *)arg1)->z_position;
+    position.x = ((Actor *)arg1)->x_position;
+    position.y = ((Actor *)arg1)->y_position + 95.0f;
+    position.z = ((Actor *)arg1)->z_position;
     {
         Game194408Packet packet;
         u8 scratch[0x24];
@@ -372,7 +372,7 @@ void func_15194A68(s32 arg0, s32 arg1, s32 arg2) {
 /* Call context: func_15083568: unique active project prototype */
 s32 func_15083568(void *, s32, s32, s32);
 
-void func_15194AB4(struct127 *arg0) {
+void func_15194AB4(Actor *arg0) {
     s32 var_a1;
     u8 temp_v0;
 
@@ -410,7 +410,7 @@ void func_15194B1C(void *arg0) {
 }
 void func_15194B1C(void *);
 
-void func_15194B94(s32 arg0, struct127 *arg1, s32 arg2) {
+void func_15194B94(s32 arg0, Actor *arg1, s32 arg2) {
     if (arg1->id == 0x53) {
         func_151942B0(arg0, (s32)arg1, arg2);
         return;
@@ -423,18 +423,18 @@ void func_1507CD64(void *, s32);
 void func_15063B64(void *);
 
 void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
-    switch (((struct127 *)arg1)->id) {
+    switch (((Actor *)arg1)->id) {
     case 0x16:
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50(arg1);
         /* fallthrough */
     case 0x7C:
-        if (((struct127 *)arg1)->parentIndexPlusOne != 0) {
-            s32 index = ((struct127 *)arg1)->parentIndexPlusOne - 1;
-            struct127 *actor = &gActors[index];
+        if (((Actor *)arg1)->parentIndexPlusOne != 0) {
+            s32 index = ((Actor *)arg1)->parentIndexPlusOne - 1;
+            Actor *actor = &gActors[index];
             actor->scriptKey = 0xA;
             actor->scriptCommand = 0;
-            ((struct127 *)arg1)->parentIndexPlusOne = 0;
+            ((Actor *)arg1)->parentIndexPlusOne = 0;
         }
         return;
     case 0x0:
@@ -469,26 +469,26 @@ void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50(arg1);
         func_1507CD64(arg1, 6);
-        if (((struct127 *)arg1)->extension != NULL && ((struct127 *)arg1)->extension->grenadeThrowStage != 0) {
+        if (((Actor *)arg1)->extension != NULL && ((Actor *)arg1)->extension->grenadeThrowStage != 0) {
             func_15063B64(arg1);
         }
         break;
     }
 }
 /* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
-void func_15194FF4(struct127 *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
+void func_15194FF4(Actor *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
 
 void func_15194D80(s32 arg0, s32 owner, s32 arg2) {
-    func_15194FF4((struct127 *)arg0, owner, 0);
+    func_15194FF4((Actor *)arg0, owner, 0);
 }
 /* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
 
 void func_15194DA4(s32 arg0, s32 owner, s32 arg2) {
-    func_15194FF4((struct127 *)arg0, owner, 1);
+    func_15194FF4((Actor *)arg0, owner, 1);
 }
 void func_1514B364(f32 *, void *, u8, s32);
 
-void effect_impact_lava(s32 arg0, struct127 *owner, s32 arg2) {
+void effect_impact_lava(s32 arg0, Actor *owner, s32 arg2) {
     u8 sp2C[0x24];
 
     if (D_800BE616 != 0) {
@@ -516,7 +516,7 @@ void func_15194E54(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
 }
 void func_15182670(u8, u8, u8, u8, s16, u8, u8, s32);
 
-void func_15194EA8(s32 arg0, struct127 *actor, s32 arg2) {
+void func_15194EA8(s32 arg0, Actor *actor, s32 arg2) {
     struct {
         u32 sp2C;
         u8 pad30[7];
@@ -557,7 +557,7 @@ void *memcpy(void *, const void *, u32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 void func_15190518(void *);
 
-void func_15194FF4(struct127 *arg0, s32 owner, u8 arg2) {
+void func_15194FF4(Actor *arg0, s32 owner, u8 arg2) {
     s32 result;
     CharacterFireDamage info;
     s32 enabled;
@@ -614,10 +614,10 @@ void func_15194FF4(struct127 *arg0, s32 owner, u8 arg2) {
             result = func_1518F51C((void *)owner, 0, 250, (s8)first, (s8)second,
                                   8, (u8)enabled, (arg2 ? 12 : 0), 255, 1);
             if (result != 0 && arg2) {
-                struct126 *state;
+                ActorExtension *state;
 
                 memcpy((CharacterFireEffect *)result + 1, &info, sizeof(info));
-                state = *(struct126 **)(owner + 0x31C);
+                state = *(ActorExtension **)(owner + 0x31C);
                 if (state != 0) {
                     state->onFire = 1;
                 }
@@ -679,7 +679,7 @@ void func_151951E0(Game1C1150Actor *arg0) {
 
     arg0->health = 0;
     func_1507CD64(arg0, 5);
-    func_15194AB4((struct127 *)arg0);
+    func_15194AB4((Actor *)arg0);
     arg0->state = 0x28;
     arg0->xzVelocity = -3.0f;
     arg0->unk_BC = -10.0f - (f32)(func_150ADA20() % 5U);
@@ -727,7 +727,7 @@ typedef struct Game1C1150BoundsLocals {
     Vec3f maximum;
 } Game1C1150BoundsLocals;
 
-void func_15195528(struct127 *arg0, struct127 *arg1, s32 arg2) {
+void func_15195528(Actor *arg0, Actor *arg1, s32 arg2) {
     f32 angle;
     Game1C1150BoundsLocals locals;
 
@@ -757,7 +757,7 @@ void func_15195650(u8 *arg0, s32 arg1, s32 arg2) {
     func_151B01B8(arg0, (void *) arg1);
     func_151B09BC(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
 }
-void func_15195698(struct127 *arg0, struct127 *arg1, s32 arg2) {
+void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
     if ((arg1->health == 0) && (arg1->playerIndex != 0xFF)) {
         func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50((u8 *)arg1);

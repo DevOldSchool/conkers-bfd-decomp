@@ -39,11 +39,11 @@ typedef struct Game1D0840LaunchPacket {
 } Game1D0840LaunchPacket;
 
 void *func_151A3504(void *, u8);
-void func_151A4590(struct127 *, u8);
-void func_151A499C(struct127 *, u8);
+void func_151A4590(Actor *, u8);
+void func_151A499C(Actor *, u8);
 void func_10010154(s32, void *, s32, s32, s32);
 
-void func_151A3390(struct127 *arg0, u8 arg1) {
+void func_151A3390(Actor *arg0, u8 arg1) {
     Game1D0840LaunchPacket packet;
     f32 origin[3];
 
@@ -592,7 +592,7 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     return gdl;
 }
 
-void func_151A4590(struct127 *arg0, u8 arg1) {
+void func_151A4590(Actor *arg0, u8 arg1) {
     struct {
         s32 zero0;
         s32 zero4;
@@ -770,7 +770,7 @@ s32 func_151A4900(u8 *arg0, s32 arg1) {
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game1D0840EffectPacket {
-    struct127 *field_0;
+    Actor *field_0;
     u8 field_4;
     u8 pad5[3];
     f32 field_8;
@@ -783,7 +783,7 @@ typedef struct Game1D0840EffectPacket {
     u8 stack_pad[4];
 } Game1D0840EffectPacket;
 
-void func_151A499C(struct127 *arg0, u8 arg1) {
+void func_151A499C(Actor *arg0, u8 arg1) {
     Game1D0840EffectPacket packet;
     TimedEffect *temp_v0;
 
@@ -924,13 +924,13 @@ void func_151A4A38(TimedEffect *object) {
     }
 }
 typedef struct Game1D0840Target {
-    struct127 *actor;
+    Actor *actor;
     u8 key;
 } Game1D0840Target;
 
 void func_151A4CE0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1D0840Target *target;
-    struct127 *actor;
+    Actor *actor;
 
     target = arg0->data;
     if (arg2 == 0) {
@@ -970,7 +970,7 @@ void func_151A4D88(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 typedef struct Game1D0840TransformRequest {
-    struct127 *source;
+    Actor *source;
     u8 pad4;
     u8 transformIndex;
     u8 pad6[2];
@@ -981,7 +981,7 @@ void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
     f32 (*jointMatrices)[4][4];
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
     temp_v0 = arg0->source;
     jointMatrices = temp_v0->jointMatrices;
@@ -1006,7 +1006,7 @@ void func_151A4E9C(TrailEffect *arg0) {
 extern void *func_151A3504(void *arg0, u8 arg1);
 
 typedef struct {
-    struct127 *target;
+    Actor *target;
     u8 id;
 } Game1D0840Link;
 
@@ -1022,7 +1022,7 @@ typedef struct Game1D0840LinkState {
 void func_151A4ECC(Game1D0840LinkState *arg0) {
     Game1D0840Link *link;
     u8 dirty;
-    struct127 *target;
+    Actor *target;
 
     dirty = 0;
     link = &arg0->link;

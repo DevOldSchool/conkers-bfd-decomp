@@ -57,7 +57,7 @@ typedef struct GameE8C10Particle {
 f32 func_150ADA68(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-s32 func_150BB760(struct127 *actor) {
+s32 func_150BB760(Actor *actor) {
     GameE8C10Particle particle;
     f32 width;
     f32 height;
@@ -172,7 +172,7 @@ void func_1516865C(u8 *, u8, u8, u8, u8);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 func_150BBB5C(struct127 *arg0) {
+s32 func_150BBB5C(Actor *arg0) {
     GameE8C10Particle particle;
     s32 count;
     GameE8C10EffectPacket packet;
@@ -381,7 +381,7 @@ s32 func_150BBB5C(struct127 *arg0) {
 }
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
-s32 func_150BC488(struct127 *arg0) {
+s32 func_150BC488(Actor *arg0) {
     f32 width;
     s32 count;
     s32 ok;
@@ -564,7 +564,7 @@ s32 func_150BC488(struct127 *arg0) {
         }
     }
 }
-s32 func_150BCBBC(struct127 *arg0) {
+s32 func_150BCBBC(Actor *arg0) {
     f32 width;
     f32 height;
     s32 count;
@@ -769,12 +769,12 @@ typedef struct GameE8C10SmokeObject {
 
 void *memcpy(void *, const void *, u32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void func_1514470C(struct178 *, Vec3f *);
+void func_1514470C(Zone *, Vec3f *);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
 void func_150BD070(u8 owner, s32 list) {
-    struct178 *zones[2];
+    Zone *zones[2];
     const u8 ids[2] = { 0x4C, 0x4D };
 
     zones[0] = &gZones[ids[0]];
@@ -892,7 +892,7 @@ f32 func_150ADA68(void);
 void func_15143134(const f32 *, f32 *, s32);
 void func_1514C470(f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, u8);
 
-void func_150BD740(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_150BD740(Actor *arg0, u8 arg1, s32 arg2) {
     f32 pointsA[12];
     f32 pointsB[12];
     f32 pointsC[12];

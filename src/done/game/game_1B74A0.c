@@ -137,7 +137,7 @@ s32 func_1518A324(FlareBeamEffect *arg0, s8 *arg1) {
     return var_v0;
 }
 void func_1518A360(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    struct127 *temp_v1;
+    Actor *temp_v1;
     Game18A094Inner *temp_v0;
 
     temp_v0 = (Game18A094Inner *)(arg0 + 1);

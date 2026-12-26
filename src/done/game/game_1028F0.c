@@ -25,7 +25,7 @@ typedef struct Game1028F0D5440Packet {
     f32 value;
 } Game1028F0D5440Packet;
 
-void func_150D5440(struct127 *owner, u8 arg1, s32 group) {
+void func_150D5440(Actor *owner, u8 arg1, s32 group) {
     Game1028F0D5440Packet packet;
     TimedEffect *temp_v0;
 
@@ -82,7 +82,7 @@ void func_1514373C(f32, f32, f32 *, f32 *);
 
 void func_150D54C8(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;
-    struct127 *owner;
+    Actor *owner;
     Game1028F0Particle particle;
     f32 cosA;
     f32 sinA;
@@ -175,7 +175,7 @@ void func_150D54C8(Game1028F0Effect *arg0) {
 }
 void func_150D596C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1028F0D5440Packet *state;
-    struct127 *other;
+    Actor *other;
 
     state = (Game1028F0D5440Packet *)(arg0 + 1);
     if ((arg2 == 0) || (arg2 == 0x2F) || (arg2 == 3)) {
@@ -255,7 +255,7 @@ void func_150D6434(s32, u8, s32);
 void func_150D65F0(s32, s32, u8, s32);
 void func_150D66A4(u8, u8, s32);
 
-void func_150D5A6C(struct127 *owner, u8 arg1, s32 group) {
+void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     Vec3f pos;
     Vec3f delta;
     Vec3f hitPos;

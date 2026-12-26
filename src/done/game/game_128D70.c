@@ -37,7 +37,7 @@ typedef struct Game128D70Sprite {
 
 typedef struct Game128D70Target {
     u8 side;
-    struct108 *player;
+    Camera *player;
 } Game128D70Target;
 
 s32 *func_1507515C(s32);
@@ -49,7 +49,7 @@ void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_1515572C(s32, u8);
 
-void func_150FB8C0(struct127 *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
+void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
     static const u8 D_800A1DD0[2] = { 5, 7 };
     static const Vec3f D_800A1DD4[2] = { { 13.0f, 0.0f, 200.0f }, { -13.0f, 0.0f, 200.0f } };
     static const Vec3f D_800A1DEC[2] = { { 13.0f, 0.0f, 300.0f }, { -13.0f, 0.0f, 300.0f } };
@@ -60,7 +60,7 @@ void func_150FB8C0(struct127 *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 gro
     static const Vec3f D_800A1E50[2] = { { 0.0f, 0.0f, 300.0f }, { 0.0f, 0.0f, 300.0f } };
     static const Vec3f D_800A1E68[2] = { { 50.0f, 0.0f, 200.0f }, { -50.0f, 0.0f, 200.0f } };
     static const Vec3f D_800A1E80[2] = { { 0.0f, 50.0f, 220.0f }, { 0.0f, 50.0f, 220.0f } };
-    struct127 *actor;
+    Actor *actor;
     u8 aiming;
     Vec3f position;
     Vec3f target;
@@ -82,7 +82,7 @@ void func_150FB8C0(struct127 *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 gro
         actor = NULL;
         aiming = 0;
     } else {
-        actor = (struct127 *)func_1507515C((s32)arg0);
+        actor = (Actor *)func_1507515C((s32)arg0);
         if (actor == NULL || actor->extension == NULL) {
             return;
         }
@@ -269,15 +269,15 @@ void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
 /* What func_151C229C (game_1EF500) puts behind its beam, 0xB0 bytes, as far as it is used here. */
 typedef struct Game128D70Shot {
     u8 unk_00[0x90];
-    struct127 *owner;       // who fired it
+    Actor *owner;       // who fired it
     u8 ownerId;             // the unique_id of owner
 } Game128D70Shot;
 
 void func_150FC368(BeamEffect *arg0) {
     u8 var_v0;
-    struct127 *owner;
-    struct126 *extension;
-    struct108 *camera;
+    Actor *owner;
+    ActorExtension *extension;
+    Camera *camera;
 
     owner = ((Game128D70Shot *)(arg0 + 1))->owner;
     if ((owner == 0) || (owner->interaction_state == 0) || (owner->id == 0xFF) || (owner->unique_id != ((Game128D70Shot *)(arg0 + 1))->ownerId) || (extension = owner->extension, (extension == 0)) || (extension->computerControlled != 0) || (owner->playerIndex == 0xFF) || (camera = owner->camera, (camera == 0))) {
@@ -289,7 +289,7 @@ void func_150FC368(BeamEffect *arg0) {
 }
 
 typedef struct Game128D70Owner {
-    struct127 *owner;
+    Actor *owner;
     u8 type;
     u8 pad5[3];
     f32 value;
@@ -300,7 +300,7 @@ typedef struct Game128D70Owner {
     s16 field14;
     s8 player;
     u8 pad17;
-    struct127 *other;
+    Actor *other;
     u8 otherType;
     u8 field1D;
     u8 pad1E[2];
@@ -321,10 +321,10 @@ typedef struct Game128D70Effect {
 void *memcpy(void *, const void *, u32);
 void *func_15164780(u8 *, s32, u8, s32);
 
-void func_150FC438(struct127 *arg0, struct127 *arg1, u8 arg2, u8 arg3) {
+void func_150FC438(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
     Game128D70Owner owner;
     u8 *object;
-    struct108 *player;
+    Camera *player;
     Game128D70Effect effect;
     Game128D70Owner *result;
 
@@ -376,12 +376,12 @@ void func_150FC438(struct127 *arg0, struct127 *arg1, u8 arg2, u8 arg3) {
 void *func_151D8868(s8 *, s32, u8, s32);
 
 void func_150FC614(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game128D70Owner *owner;
     s8 event[8];
-    struct126 *state;
+    ActorExtension *state;
 
-    actor = *(struct127 **)(arg0 + 1);
+    actor = *(Actor **)(arg0 + 1);
     if (actor->interaction_state == 0 ||
         (owner = (Game128D70Owner *)(arg0 + 1), actor->id == 0xFF) ||
         actor->unique_id != owner->type || D_800C35EA[0] == 1) {
@@ -450,25 +450,25 @@ void func_150FC818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         first = arg1->subject.address;
         current = (s32)state->owner;
         if (first == current) {
-            state->owner = (struct127 *)arg1->unk_04.address;
+            state->owner = (Actor *)arg1->unk_04.address;
             state->type = arg1->unk_09;
             return;
         }
         second = arg1->unk_04.address;
         if (second == current) {
-            state->owner = (struct127 *)first;
+            state->owner = (Actor *)first;
             state->type = arg1->unk_08;
             return;
         }
         current = (s32)state->other;
         if (current != 0) {
             if (first == current) {
-                state->other = (struct127 *)second;
+                state->other = (Actor *)second;
                 state->otherType = arg1->unk_09;
                 return;
             }
             if (second == current) {
-                state->other = (struct127 *)first;
+                state->other = (Actor *)first;
                 state->otherType = arg1->unk_08;
             }
         }

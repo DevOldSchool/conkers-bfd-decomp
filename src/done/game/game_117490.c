@@ -37,7 +37,7 @@ typedef struct {
     s8 end;
 } Game117490Descriptor;
 
-s32 func_150E9FE0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
+s32 func_150E9FE0(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     Game117490Descriptor descriptor;
     s32 result;
     u8 copy[0x10];

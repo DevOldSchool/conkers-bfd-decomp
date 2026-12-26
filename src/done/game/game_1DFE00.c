@@ -26,7 +26,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 typedef struct Game1DFE00Link {
-    struct127 *target;
+    Actor *target;
     u8 id;
     u8 bone;
     u8 pad6[2];
@@ -155,22 +155,22 @@ void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         temp_v1 = arg1->subject.address;
         actor = (s32)temp_v0[0].actor;
         if (temp_v1 == actor) {
-            temp_v0[0].actor = (struct127 *)arg1->unk_04.address;
+            temp_v0[0].actor = (Actor *)arg1->unk_04.address;
             temp_v0[0].actorKey = arg1->unk_09;
         } else if ((replacement = arg1->unk_04.address) == actor) {
-            temp_v0[0].actor = (struct127 *)temp_v1;
+            temp_v0[0].actor = (Actor *)temp_v1;
             temp_v0[0].actorKey = arg1->unk_08;
         }
         replacement = arg1->unk_04.address;
         temp_v1 = arg1->subject.address;
         actor = (s32)temp_v0[1].actor;
         if (temp_v1 == actor) {
-            temp_v0[1].actor = (struct127 *)replacement;
+            temp_v0[1].actor = (Actor *)replacement;
             temp_v0[1].actorKey = arg1->unk_09;
             return;
         }
         if (replacement == actor) {
-            temp_v0[1].actor = (struct127 *)temp_v1;
+            temp_v0[1].actor = (Actor *)temp_v1;
             temp_v0[1].actorKey = arg1->unk_08;
         }
     }

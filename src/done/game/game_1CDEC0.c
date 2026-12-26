@@ -20,7 +20,7 @@ typedef struct {
     f32 field_10;
 } Game1CDEC0Packet;
 
-void func_151A0A10(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void func_151A0A10(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *temp_v0_2;
     Game1CDEC0Packet packet;
     s32 temp_v0;

@@ -16,21 +16,21 @@ typedef struct Game80B80State {
     u8 unk_120;
 } Game80B80State;
 
-void func_150536D0(struct127 *arg0) {
+void func_150536D0(Actor *arg0) {
     arg0->interaction_state = 0xD;
     arg0->collisionRadius = 0;
     arg0->collisionHalfHeight = 0;
 }
-void func_150536E8(struct127 *arg0) {
+void func_150536E8(Actor *arg0) {
     arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
 }
-void func_1505371C(struct127 *arg0) {
+void func_1505371C(Actor *arg0) {
     arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15053750(struct127 *arg0) {
+void func_15053750(Actor *arg0) {
     f32 delta;
     f32 limit;
 
@@ -93,10 +93,10 @@ void func_150D728C(void *, void *, f32 *, u8, s32);
 void func_15088780(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_150538CC(struct127 *actor) {
+void func_150538CC(Actor *actor) {
     s8 done;
     u16 elapsed;
-    struct127 *other;
+    Actor *other;
     f32 prevY;
     s32 mode;
     s32 flags;
@@ -120,7 +120,7 @@ void func_150538CC(struct127 *actor) {
     f32 length;
     f32 inverse;
     s32 result;
-    struct127 *owner;
+    Actor *owner;
     s32 slot;
     s32 found;
 
@@ -368,7 +368,7 @@ void func_150538CC(struct127 *actor) {
                 flags |= 8;
                 actor->xz_velocity *= 0.3f;
                 if (mode == 0xF) {
-                    struct127 *target;
+                    Actor *target;
 
                     target = actor_find_by_id(6);
                     if (target != NULL) {
@@ -395,7 +395,7 @@ void func_150538CC(struct127 *actor) {
             func_1505A3A8(0.0f, actor, 1.0f, 1.0f, 0);
             func_1505D6F0(actor, gDebugActorIndex);
             if (D_800CC268 >> 1 != 0) {
-                struct127 *leader;
+                Actor *leader;
 
                 leader = actor_find_by_id(6);
                 bit = 1 << (leader - gActors);
@@ -472,8 +472,8 @@ void func_150548D8(s32 arg0) {
 }
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 
-void func_150548E4(struct127 *arg0) {
-    struct127 *other;
+void func_150548E4(Actor *arg0) {
+    Actor *other;
     s32 i;
     s32 sfx;
 
@@ -492,7 +492,7 @@ void func_150548E4(struct127 *arg0) {
         }
     }
 }
-void func_15054A0C(struct127 *arg0) {
+void func_15054A0C(Actor *arg0) {
     struct197 *animation;
 
     animation = arg0->animation;
@@ -500,7 +500,7 @@ void func_15054A0C(struct127 *arg0) {
         func_15060F28((u8 *)arg0, 0);
     }
 }
-void func_15054A5C(struct127 *arg0, struct127 *arg1) {
+void func_15054A5C(Actor *arg0, Actor *arg1) {
     arg1->extension->actionStage = 0;
     func_151027E8(arg1);
     func_15060F28((u8 *)arg0, 0);
@@ -512,16 +512,16 @@ void func_1507C324(void *, void *);
 s32 func_151026BC(void *, s16, u8, u8, u8, s32);
 void func_15188810(u8 *, s32, s32);
 
-void func_15054A94(struct127 *actor) {
+void func_15054A94(Actor *actor) {
     struct197 *anim;
-    struct127 *other;
+    Actor *other;
     struct197 *otherAnim;
     s32 motion;
     s32 attach;
     s32 action;
     s32 hold;
     s32 enter;
-    struct126 *state;
+    ActorExtension *state;
     s32 index;
     u8 ready;
 
@@ -643,7 +643,7 @@ u16 func_1505A630(f32, f32, s32);
 void func_1508B20C(f32, f32, f32, f32);
 s32 func_10010154(s32, void *, s32, s32, s32);
 
-void func_15054F74(struct127 *arg0) {
+void func_15054F74(Actor *arg0) {
     s32 kind;
 
     kind = arg0->id;
@@ -702,7 +702,7 @@ void func_15054F74(struct127 *arg0) {
     }
 }
 
-void func_15055260(struct127 *arg0, struct127 *arg1, s32 joint) {
+void func_15055260(Actor *arg0, Actor *arg1, s32 joint) {
     func_150335C8(arg0, arg1, 0x4D, joint, 0, 0);
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -717,11 +717,11 @@ void func_1505B5F8(void *, f32);
 s32 func_1505C7D8(void *, s32);
 void func_1506E5FC(void);
 s32 func_15081574(s32, f32, f32, void **, s32, s32);
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 void func_1514AD9C(Vec3f *, s32, s32);
 void func_151DCDE0(void *, u8, s32);
 
-void func_1505528C(struct127 *actor) {
+void func_1505528C(Actor *actor) {
     f32 x;
     f32 y;
     f32 z;
@@ -891,7 +891,7 @@ void func_15055A2C(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
 /* Call context: func_1505E650: unique active project prototype */
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_15055B0C(struct127 *arg0, s32 arg1) {
+void func_15055B0C(Actor *arg0, s32 arg1) {
     arg0->interaction_state = 0x27;
     func_1505E650((u8 *)arg0, (s32)arg0->animationId.uh, 0.0, 0.0f, 0.0f, 0.0f, 0);
     arg0->collisionRadius = 0;
@@ -900,7 +900,7 @@ void func_15055B0C(struct127 *arg0, s32 arg1) {
 }
 /* Call context: func_15060F28: unique active project prototype */
 
-void func_15055B64(struct127 *arg0) {
+void func_15055B64(Actor *arg0) {
     u16 temp_v0;
 
     arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
@@ -917,7 +917,7 @@ void func_15055B64(struct127 *arg0) {
 }
 /* Call context: func_15060F28: unique active project prototype */
 
-void func_15055BF8(struct127 *arg0) {
+void func_15055BF8(Actor *arg0) {
     arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
     arg0->noShoveFlags = (arg0->noShoveFlags | 0x01000000);
     arg0->y_position = (arg0->y_position - gFrameTimeStep);
@@ -925,12 +925,12 @@ void func_15055BF8(struct127 *arg0) {
         func_15060F28((u8 *)arg0, 0);
     }
 }
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 s32 func_1506E46C(void *, s32 *, s32);
 void func_15060A30();
 void func_1507CD64(u8 *, s32);
 
-void func_15055C88(struct127 *arg0) {
+void func_15055C88(Actor *arg0) {
     s32 sp2C;
 
     sp2C = 0x2007E4;
@@ -950,7 +950,7 @@ void func_15055C88(struct127 *arg0) {
 }
 void func_1506D538(void);
 
-void func_15055D48(struct127 *arg0) {
+void func_15055D48(Actor *arg0) {
     f32 scale;
 
     arg0->extension->overEdge += D_800BE9A0;

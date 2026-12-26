@@ -33,7 +33,7 @@ void func_151C5588(s32, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 func_150ADA68(void);
 
-void func_151C5280(struct127 *owner, u8 arg1, s32 group) {
+void func_151C5280(Actor *owner, u8 arg1, s32 group) {
     Vec3f position;
     Vec3f endpoint;
     Vec3f direction;

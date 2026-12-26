@@ -81,7 +81,7 @@ void *memcpy(void *, const void *, u32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
 
-void func_150CBF80(struct127 *arg0, u8 arg1, s32 group, u8 arg3) {
+void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
     Vec3f position;
     const GameF9430Emitter *entry;
     f32 red;

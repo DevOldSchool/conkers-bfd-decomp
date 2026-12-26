@@ -25,7 +25,7 @@ typedef struct GameE0F60Packet {
     s8 field6;
 } GameE0F60Packet;
 
-void func_1512D748(struct108 *, s32, s32);
+void func_1512D748(Camera *, s32, s32);
 void func_15143134(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_151D8868(s8 *, s32, u8, s32);
@@ -35,7 +35,7 @@ void *func_151D8868(s8 *, s32, u8, s32);
  */
 static const f32 D_8009FBC0[3] = { 58.0f, -30.0f, 0.0f };
 
-void func_150B3AB0(struct127 *arg0, u8 arg1) {
+void func_150B3AB0(Actor *arg0, u8 arg1) {
     GameE0F60Position position;
     GameE0F60Packet packet;
 

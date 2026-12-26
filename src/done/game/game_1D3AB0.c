@@ -25,7 +25,7 @@ typedef struct {
 } Game1D3AB0Descriptor;
 
 typedef struct {
-    struct178 *trigger;     // its place is the centre, halfWidth the radius
+    Zone *trigger;     // its place is the centre, halfWidth the radius
     f32 angle;
     f32 speed;
     u8 pad0C[4];

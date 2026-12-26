@@ -5,9 +5,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-s32 func_150A3504(struct178 *arg0, f32 *arg1, f32 *arg2, f32 *arg3);
+s32 func_150A3504(Zone *arg0, f32 *arg1, f32 *arg2, f32 *arg3);
 
-s32 func_150A34B0(struct178 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+s32 func_150A34B0(Zone *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 var_v0;
 
     if (arg0->disabled == 1) {
@@ -27,7 +27,7 @@ f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
 
 
-s32 func_150A3504(struct178 *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+s32 func_150A3504(Zone *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 i;
     f32 t;
     f32 tmin;

@@ -18,14 +18,14 @@ void func_10010630(u16, void *, s32, s16, u16);
 void func_15060F28(u8 *, s32);
 void func_1507CD64(void *, s32);
 void *actor_find_by_id(u8);
-void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 
 void level_w3_haunted_house_update(s32 arg0) {
     PlacedObject *resource;
     s32 i;
     s32 index;
-    struct127 *actor;
+    Actor *actor;
 
     // RULE-EXCEPTION: two spellings of the player target pointer, the reference loads D_800CC5EC twice (0x150F2A84 lw $t6 and 0x150F2A94 lw $t7); one spelling shares the load and scores 3065
     if (gActors[0].extension != NULL) {
@@ -70,7 +70,7 @@ typedef struct Game11FF10F2C8CPacket {
     u8 padD[3];
 } Game11FF10F2C8CPacket;
 
-void func_150F2C8C(struct127 *owner) {
+void func_150F2C8C(Actor *owner) {
     Game11FF10F2C8CPacket packet;
     TimedEffect *temp_v0;
 
@@ -112,7 +112,7 @@ typedef struct Game11FF10Spawn {
 } Game11FF10Spawn;
 
 typedef struct Game11FF10Packet {
-    struct127 *owner;
+    Actor *owner;
     u8 type;
     f32 field8;
     f32 fieldC;
@@ -124,7 +124,7 @@ typedef struct Game11FF10Packet {
 } Game11FF10Packet;
 
 typedef struct Game11FF10Emitter {
-    struct127 *target;
+    Actor *target;
     u8 type;
     u8 field5;
     u8 pad6[2];
@@ -150,7 +150,7 @@ f32 func_150ADA68(void);
 
 void func_150F2D14(Game11FF10Owner *arg0) {
     Game11FF10Emitter *emitter;
-    struct127 *target;
+    Actor *target;
     Game11FF10Spawn spawn;
     Game11FF10Packet packet;
     BeamEffect *result;
@@ -252,7 +252,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
 s32 func_150F3214(BeamEffect *owner) {
-    struct127 *link;
+    Actor *link;
     Game11FF10Packet *slot;
     f32 scale;
 

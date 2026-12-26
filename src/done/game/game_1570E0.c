@@ -167,7 +167,7 @@ void func_15129C30(Game1570E0Camera *arg0) {
 
 void func_151E6C1C(s32);
 
-void func_1512A360(struct108 *arg0) {
+void func_1512A360(Camera *arg0) {
     func_151E6C1C(arg0->viewIndex);
 }
 

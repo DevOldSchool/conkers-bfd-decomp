@@ -4,6 +4,6 @@
 #include "types.h"
 
 /* 0x9A0-byte camera/view owners; each actor links back through offset 0x318. */
-extern struct108 *gCameras;
+extern Camera *gCameras;
 
 #endif

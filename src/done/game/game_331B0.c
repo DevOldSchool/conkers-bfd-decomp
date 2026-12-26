@@ -8,7 +8,7 @@
 
 void func_15124B18(void *arg0);
 
-void level_wmp_war_camera_init(struct108 *arg0) {
+void level_wmp_war_camera_init(Camera *arg0) {
     arg0->movementMode = 8;
     arg0->availableModes |= 0x300000;
     arg0->availableModes &= ~4;

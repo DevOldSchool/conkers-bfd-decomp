@@ -34,8 +34,8 @@ void func_1503453C(s32 arg0) {
     }
 }
 void func_15034EB4(void *, s32, s32);
-void func_150DFDA4(struct127 *);
-void func_150F1A00(struct127 *);
+void func_150DFDA4(Actor *);
+void func_150F1A00(Actor *);
 void func_15036310(s32, s32, s32, s32);
 
 void func_150345E4(s32 arg0) {
@@ -67,7 +67,7 @@ void func_150345E4(s32 arg0) {
     }
 }
 
-void func_15034728(struct127 *arg0) {
+void func_15034728(Actor *arg0) {
     s32 count;
     s32 i;
     s32 row;
@@ -96,8 +96,8 @@ void func_15034728(struct127 *arg0) {
 }
 
 void func_150347E8(void) {
-    struct127 *actor;
-    struct127 *end;
+    Actor *actor;
+    Actor *end;
 
     if (D_800BEAC0 == 0) {
         actor = gActors;

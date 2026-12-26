@@ -205,7 +205,7 @@ typedef struct Game12E540Trail {
 } Game12E540Trail;
 
 typedef struct Game12E540BeamState {
-    struct127 *owner;
+    Actor *owner;
     u8 id;
     u8 unk_5[3];
     Vec3f start;
@@ -242,7 +242,7 @@ typedef struct Game12E540Beam {
 s8 func_15101378(Game12E540Beam *arg0) {
     s8 result;
     Game12E540BeamState *state;
-    struct127 *owner;
+    Actor *owner;
     u8 mode;
     Game12E540Hit hitData;
     Vec3f delta;

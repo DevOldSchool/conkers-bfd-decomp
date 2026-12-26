@@ -9,7 +9,7 @@
 
 /* The raw copy spans four consecutive words at sp+0x38..sp+0x47. */
 typedef struct Game3DB80Payload {
-    struct178 *object;
+    Zone *object;
     f32 field4;
     s32 field8;
     f32 fieldC;
@@ -18,9 +18,9 @@ typedef struct Game3DB80Payload {
 void *memcpy(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
-f32 func_15144598(struct178 *);
+f32 func_15144598(Zone *);
 
-s32 func_150106D0(struct178 *arg0) {
+s32 func_150106D0(Zone *arg0) {
     Game3DB80Payload payload;
     s32 temp_v0;
     TimedEffect *temp_v0_2;

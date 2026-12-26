@@ -93,7 +93,7 @@ typedef struct CharacterFlamethrowerParticleEmitter {
 } CharacterFlamethrowerParticleEmitter;
 
 typedef struct CharacterFlamethrowerState {
-    struct127 *identity;
+    Actor *identity;
     u8 generation;
     u8 joint;
     u8 flags6;
@@ -602,7 +602,7 @@ void func_15196318(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
     }
 }
 typedef struct CharacterFlamethrowerJet {
-    struct127 *owner;
+    Actor *owner;
     u8 unk4;
     u8 unk5;
     u8 unk6;
@@ -822,7 +822,7 @@ void func_15143134(const f32 *, f32 *, s32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void *func_15196438(struct127 *owner, s32 arg1, u8 arg2, s32 group) {
+void *func_15196438(Actor *owner, s32 arg1, u8 arg2, s32 group) {
     s8 kind;
     CharacterFlamethrowerJetSpawn spawn;
     CharacterFlamethrowerJet local;
@@ -1523,12 +1523,12 @@ void *func_15197C10(CharacterFlamethrowerBeam *arg0, s16 arg1) {
 }
 typedef union CharacterFlamethrowerEvent {
     struct {
-        struct127 *identity;
+        Actor *identity;
         u8 generation;
     } removed;
     struct {
-        struct127 *first;
-        struct127 *second;
+        Actor *first;
+        Actor *second;
         u8 first_generation;
         u8 second_generation;
     } replaced;
@@ -1554,7 +1554,7 @@ void func_15198054(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent
         }
         key = (s32)event->replaced.second ^ key;
         if (key == 0) {
-            state->identity = (struct127 *)actor;
+            state->identity = (Actor *)actor;
             state->generation = event->replaced.first_generation;
         }
     }
@@ -1707,7 +1707,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerPoint *points;
     s32 index;
-    struct127 *actor;
+    Actor *actor;
     Vec3f position;
     f32 radius;
     f32 height;
@@ -1755,7 +1755,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
 s32 func_151987CC(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerPoint *points;
-    struct127 *actor;
+    Actor *actor;
     s32 index;
     s32 i;
     Vec3f position;
@@ -1834,8 +1834,8 @@ s32 func_1510F8D8(s32, s32, s32, s32 *);
 s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerRibbonNode *points;
-    struct127 *identity;
-    struct126 *control;
+    Actor *identity;
+    ActorExtension *control;
     CharacterFlamethrowerFlame *node;
     s32 index;
     s32 i;
@@ -2122,7 +2122,7 @@ void func_151993B4(CharacterFlamethrowerActor *arg0) {
 
 void func_151993E4(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    struct127 *identity;
+    Actor *identity;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -2148,7 +2148,7 @@ void func_151993E4(CharacterFlamethrowerActor *arg0) {
 }
 void func_1519944C(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    struct127 *identity;
+    Actor *identity;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -2173,7 +2173,7 @@ void func_1519944C(CharacterFlamethrowerActor *arg0) {
     }
 }
 typedef struct {
-    struct127 *owner;
+    Actor *owner;
     u8 generation, joint, flags, pad07;
     Vec3f first, second;
     u8 pad20[0x14];
@@ -2223,7 +2223,7 @@ void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 gro
     CharacterFlamethrowerActor *result;
     CharacterFlamethrowerFullSpawn spawn;
     CharacterFlamethrowerInitialState initial;
-    struct127 *owner;
+    Actor *owner;
     Vec3f *inputs[2];
     Vec3f *outputs[2];
     CharacterFlamethrowerState *state;
@@ -2322,7 +2322,7 @@ void func_1519986C(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent
         }
         key = (s32)event->replaced.second ^ key;
         if (key == 0) {
-            state->identity = (struct127 *)actor;
+            state->identity = (Actor *)actor;
             state->generation = event->replaced.first_generation;
         }
     }
@@ -2477,7 +2477,7 @@ void *func_151D8868(u8 *, s32, u8, s32);
 s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerMovingPoint *points;
-    struct127 *identity;
+    Actor *identity;
     Vec3f first;
     Vec3f second;
     Vec3f third;
@@ -2710,7 +2710,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     }
     state->unk_151 += gFrameTicks;
     if (state->unk_151 >= 0x3D) {
-        struct127 *owner;
+        Actor *owner;
 
         owner = state->identity;
         if (owner != NULL && owner->extension != NULL) {
@@ -2784,7 +2784,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerMovingPoint *points;
     f32 limit;
-    struct127 *identity;
+    Actor *identity;
     Vec3f *end;
     s32 last;
     Vec3f hit;
@@ -3270,7 +3270,7 @@ void func_1519BE1C(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3) {
 }
 void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    struct127 *identity;
+    Actor *identity;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -3296,7 +3296,7 @@ void func_1519BEB8(CharacterFlamethrowerActor *arg0) {
 }
 void func_1519BF20(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *temp_v0;
-    struct127 *identity;
+    Actor *identity;
     s32 var_a1;
     s32 var_a2;
     u8 *var_t0;
@@ -3560,7 +3560,7 @@ void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
 }
 s32 func_1519C910(CharacterFlamethrowerActor *arg0) {
     register CharacterFlamethrowerState *temp_v0 = arg0->state;
-    register struct127 *identity = temp_v0->identity;
+    register Actor *identity = temp_v0->identity;
     u16 temp_a1 = identity->animationId.uh;
 
     if ((temp_a1 != temp_v0->unk158) && (temp_a1 != temp_v0->unk15C)) {
@@ -3584,7 +3584,7 @@ typedef union {
     CharacterFlamethrowerSetup setup;
     struct {
         s32 field000;
-        struct127 *field004;
+        Actor *field004;
         u8 field008;
         s8 field009;
         u8 pad00A[0x2];
@@ -3685,7 +3685,7 @@ void *func_151994B8(s32, CharacterFlamethrowerSetup *, u8, s32);
 void func_1519C9C4(void *arg0) {
     void *result;
     CharacterFlamethrowerPreset preset;
-    struct127 *owner;
+    Actor *owner;
     CharacterFlamethrowerState *state;
     f32 firstScale;
     f32 secondScale;
@@ -3789,7 +3789,7 @@ void func_1519C9C4(void *arg0) {
     }
 }
 void func_1519CD64(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
 
     actor = ((EffectOwner *)(arg0 + 1))->actor;
     if ((actor->interaction_state == 0) || (actor->id == 0xFF) || (actor->unique_id != ((EffectOwner *)(arg0 + 1))->actorKey)) {
@@ -3815,7 +3815,7 @@ void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
     s32 index;
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerTrailPoint *point;
-    struct127 *identity;
+    Actor *identity;
     f32 *previous;
 
     state = arg0->state;

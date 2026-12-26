@@ -8,7 +8,7 @@
 s32 func_1509BE40(s32, s32, s32, ...);
 s32 func_1509BFB0(s32, s32, s32, ...);
 
-void level_w1_dog_fish_camera_update(struct108 *arg0) {
+void level_w1_dog_fish_camera_update(Camera *arg0) {
     if (func_1509BE40(1, 0x403F, 6, 0x2000) != 0) {
         arg0->availableModes |= 0x01000000;
     } else {

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-void func_1505E0C4(struct127 *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
+void func_1505E0C4(Actor *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
                    f32, f32, f32, f32, s32);
 
 void *memory_alloc(s32, s32, s32, s32);

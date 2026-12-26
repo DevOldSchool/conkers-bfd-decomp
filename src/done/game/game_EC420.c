@@ -260,7 +260,7 @@ void func_1511B51C(void *);
 /* This object also turns the next object of the list. */
 
 void func_150BF760(u8 *arg0) {
-    struct127 *actor;
+    Actor *actor;
     struct197 *motion;
     s32 mode;
     s32 index;
@@ -512,10 +512,10 @@ typedef struct GameEC420Spawn {
     f32 field68;
 } GameEC420Spawn;
 
-void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15153634(GameEC420Spawn *, u8, u8, s32);
 
-void func_150BFFE0(struct127 *arg0) {
+void func_150BFFE0(Actor *arg0) {
     f32 position[3];
     GameEC420Spawn spawn;
 

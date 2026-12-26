@@ -41,7 +41,7 @@ s32 func_1518ABD0(void *, void *, u8);
  */
 void *D_80088750 = NULL;
 
-void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
+void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
     f32 position[3];
     s32 type;
     s32 angle;

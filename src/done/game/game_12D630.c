@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_selected_particle_resource_groups.md
  */
 
-void func_15100180(struct127 *arg0) {
+void func_15100180(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -63,13 +63,13 @@ void func_15100230(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 
 typedef struct Game12D630Payload {
-    struct127 *actor;
+    Actor *actor;
     u8 actorKey;            // the actor's unique_id
     s16 timer;              // goes down while the actor has a camera
 } Game12D630Payload;
 
 void func_151002BC(TimedEffect *arg0) {
-    struct127 *actor;
+    Actor *actor;
     Game12D630Payload *temp_v0;
 
     temp_v0 = (Game12D630Payload *)(arg0 + 1);

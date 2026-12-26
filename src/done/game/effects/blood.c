@@ -110,7 +110,7 @@ enum {
  * profile, or 99 when unsupported. The profile indexes D_800A3FD8,
  * D_80089A20 and D_800A3F14; it is not a bank or model ID.
  */
-s32 actor_get_fragment_effect_profile_index(struct127 *arg0) {
+s32 actor_get_fragment_effect_profile_index(Actor *arg0) {
     switch (arg0->id) {
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM:
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM_VARIANT:
@@ -191,7 +191,7 @@ void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 group) {
     BloodDripEffect *sp24;
     f32 (*jointMatrices)[4][4];
     u8 flags;
-    struct127 *actor;
+    Actor *actor;
     f32 one;
     f32 denominator;
     f32 zero;
@@ -563,7 +563,7 @@ typedef struct BloodSpray {
     u8 unk_14[4];
     u8 unk18;
     u8 unk_19[3];
-    struct127 *owner;
+    Actor *owner;
     u8 unk20;
     u8 unk_21[3];
     Vec3f unk24;
@@ -1532,7 +1532,7 @@ void func_151A9834(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
 void func_151C61A0(s32, s32, u8, s32);
 void func_1513A48C(Vec3i *, u8, s32);
 
-void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
+void func_15136C3C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                    u8 arg5, u8 arg6, s32 group) {
     Vec3f position;
     f32 unused0;
@@ -1701,7 +1701,7 @@ void func_15136F50(Vec3f *, Vec3f *, Vec3f *, u8, u8, s32);
 void func_151C329C(void *, u8, s32);
 void func_151C577C(Vec3f *, Vec3f *, Vec3f *, u8, u8, u8, u8, s32);
 
-void func_15137610(struct127 *arg0, Vec3f *arg1, Vec3f *arg2,
+void func_15137610(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
                    Vec3f *arg3, u8 arg4, s32 group) {
     s32 mode;
 
@@ -1819,7 +1819,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     if (arg0 == NULL) {
         return;
     }
-    kind = actor_get_fragment_effect_profile_index((struct127 *)arg0);
+    kind = actor_get_fragment_effect_profile_index((Actor *)arg0);
     if (kind == 0x63) {
         return;
     }
@@ -1974,7 +1974,7 @@ void func_15143134(const f32 *, f32 *, s32);
  * (+0x74 & 0xF) is 0xF; otherwise returns one. The descriptor's fourth word
  * contains packed selector/variant data, not another offset component.
  */
-s32 actor_transform_effect_profile_offset(struct127 *actor, s32 effectProfileIndex, f32 *outPosition) {
+s32 actor_transform_effect_profile_offset(Actor *actor, s32 effectProfileIndex, f32 *outPosition) {
     f32 (*actorMatrices)[4][4];
 
     actorMatrices = actor->jointMatrices;
@@ -1989,11 +1989,11 @@ s32 actor_transform_effect_profile_offset(struct127 *actor, s32 effectProfileInd
 }
 void *func_15134DAC(void *, s32);
 
-void func_15138120(struct127 *arg0, s32 arg1, u8 arg2) {
+void func_15138120(Actor *arg0, s32 arg1, u8 arg2) {
     struct {
         u8 color;
         u8 pad01[3];
-        struct127 *owner;
+        Actor *owner;
         s8 type;
         u8 pad09[3];
         f32 values[6];
@@ -2132,7 +2132,7 @@ typedef struct {
     u8 byte58, pad59[3];
     s32 word5C;
     u8 colors[9], pad69, variant, pad6B;
-    struct127 *parent;
+    Actor *parent;
     u8 parentKind, pad71;
     s16 value72, value74;
     u8 pad76[6];
@@ -2143,7 +2143,7 @@ void *actor_find_attachment(void *, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_15138424(struct127 *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 group) {
+void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 group) {
     Vec3f angles;
     Blood38424Burst burst;
     Vec3f first;
@@ -2288,24 +2288,24 @@ s32 func_151389A8(ModelEffect *arg0, s32 arg1, s32 arg2,
     }
     return 1;
 }
-s32 actor_get_fragment_effect_profile_index(struct127 *);
-void func_15138120(struct127 *, s32, u8);
+s32 actor_get_fragment_effect_profile_index(Actor *);
+void func_15138120(Actor *, s32, u8);
 void func_151382E0(f32 *, s32, void *, u8, s32);
-void func_15138424(struct127 *, f32 *, s32, void *, u8, s32);
+void func_15138424(Actor *, f32 *, s32, void *, u8, s32);
 
 void func_15138BC0(s32 arg0, u8 arg1, s32 group) {
     s32 sp50[4];
     u8 sp28[0x20];
     s32 temp_v0;
     u8 *a1p = &arg1;
-    temp_v0 = actor_get_fragment_effect_profile_index((struct127 *)arg0);
+    temp_v0 = actor_get_fragment_effect_profile_index((Actor *)arg0);
     if (temp_v0 != 0x63) {
-        sp28[0x1F] = actor_transform_effect_profile_offset((struct127 *)arg0, temp_v0, (f32 *)sp50);
-        func_15138120((struct127 *)arg0, temp_v0, 1);
+        sp28[0x1F] = actor_transform_effect_profile_offset((Actor *)arg0, temp_v0, (f32 *)sp50);
+        func_15138120((Actor *)arg0, temp_v0, 1);
         if (sp28[0x1F] != 0) {
             func_1504715C(sp28 - 8, (void *)arg0);
             func_151382E0((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, group);
-            func_15138424((struct127 *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, group);
+            func_15138424((Actor *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, group);
         }
     }
 }
@@ -2316,15 +2316,15 @@ typedef struct {
 
 void func_1504715C(void *, void *);
 void func_151382E0(f32 *, s32, void *, u8, s32);
-void func_15138E98(struct127 *, f32 *, u8, void *, u8, s32);
-void func_15139768(struct127 *, f32 *, f32, void *, u8, s32);
-void func_15139D74(struct127 *, f32 *, void *, u8, s32);
-void func_1513A6E0(struct127 *, f32 *, void *, u8, s32);
-void func_1513ABB8(struct127 *, f32 *, u8, void *, u8, s32);
-void func_1513B0F8(struct127 *, f32 *, void *, u8, s32);
-void func_1513A594(struct127 *, f32 *, void *, u8, s32);
+void func_15138E98(Actor *, f32 *, u8, void *, u8, s32);
+void func_15139768(Actor *, f32 *, f32, void *, u8, s32);
+void func_15139D74(Actor *, f32 *, void *, u8, s32);
+void func_1513A6E0(Actor *, f32 *, void *, u8, s32);
+void func_1513ABB8(Actor *, f32 *, u8, void *, u8, s32);
+void func_1513B0F8(Actor *, f32 *, void *, u8, s32);
+void func_1513A594(Actor *, f32 *, void *, u8, s32);
 
-void func_15138C80(struct127 *actor, u8 arg1, s32 group) {
+void func_15138C80(Actor *actor, u8 arg1, s32 group) {
     s32 kind;
     Vec3f position;
     u8 valid;
@@ -2406,7 +2406,7 @@ void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
-void func_15138E98(struct127 *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
+void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2617,7 +2617,7 @@ s32 func_15139578(ModelEffect *arg0, s32 arg1, s32 arg2,
 
 s32 func_151C5F44(f32 *, Vec3f *, f32, f32, u8, s16, f32, u8, void *, u8, s32);
 
-void func_15139768(struct127 *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 group) {
+void func_15139768(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2749,7 +2749,7 @@ void func_15139768(struct127 *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s
     }
 }
 
-void func_15139D74(struct127 *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void func_15139D74(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3005,7 +3005,7 @@ void func_1513A48C(Vec3i *arg0, u8 arg1, s32 group) {
     func_15152190(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
                   (s32)arg1, group);
 }
-void func_1513A594(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void func_1513A594(Actor *arg0, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     func_1513A5E0((s32)arg1, arg3, group);
     // RULE-EXCEPTION: return-only guard, the reference tests jointMatrices at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
     if (arg0->jointMatrices == NULL) {
@@ -3063,7 +3063,7 @@ void func_1513A5E0(s32 arg0, u8 arg1, s32 group) {
                   arg1, group);
 }
 
-void func_1513A6E0(struct127 *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void func_1513A6E0(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3186,7 +3186,7 @@ void func_1513A6E0(struct127 *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) 
     }
 }
 
-void func_1513ABB8(struct127 *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
+void func_1513ABB8(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3319,7 +3319,7 @@ void func_1513B0B8(ModelEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_1513B0F8(struct127 *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void func_1513B0F8(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f rotation;
     BloodParticlePacket spawn;

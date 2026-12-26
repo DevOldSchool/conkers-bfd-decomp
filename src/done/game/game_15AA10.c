@@ -7,7 +7,7 @@
  */
 
 void camera_push_command(void *arg0, s32 arg1, void *arg2) {
-    struct108 *view = arg0;
+    Camera *view = arg0;
 
     D_800DC2B0[view->viewIndex].commands[D_800DC2B0[view->viewIndex].writeIndex].type = arg1;
     D_800DC2B0[view->viewIndex].commands[D_800DC2B0[view->viewIndex].writeIndex].data.pointer = arg2;
@@ -18,7 +18,7 @@ void camera_push_command(void *arg0, s32 arg1, void *arg2) {
 }
 
 ViewCommand *func_1512D604(u8 *arg0) {
-    struct108 *view = (struct108 *)arg0;
+    Camera *view = (Camera *)arg0;
     ViewCommand *result;
 
     result = &D_800DC2B0[view->viewIndex].commands[D_800DC2B0[view->viewIndex].readIndex++];
@@ -28,14 +28,14 @@ ViewCommand *func_1512D604(u8 *arg0) {
     return result;
 }
 void func_1512D66C(void *arg0) {
-    struct108 *view = arg0;
+    Camera *view = arg0;
 
     D_800DC2B0[view->viewIndex].readIndex = 0;
     D_800DC2B0[view->viewIndex].writeIndex = 0;
 }
 
 s32 func_1512D6B0(void *arg0) {
-    struct108 *view = arg0;
+    Camera *view = arg0;
 
     return D_800DC2B0[view->viewIndex].readIndex == D_800DC2B0[view->viewIndex].writeIndex;
 }

@@ -28,7 +28,7 @@ extern Game156160Record D_800DC028[];
  */
 s16 D_80089550 = 0;
 
-void func_151298C0(struct108 *arg0, s32 arg1) {
+void func_151298C0(Camera *arg0, s32 arg1) {
     if (D_80089550 != 0) {
         D_800DC028[arg0->viewIndex].field_2 = 0;
         D_800DC028[arg0->viewIndex].field_4 = -1.0f;
@@ -45,7 +45,7 @@ void func_1512C150(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15129934(struct108 *actor) {
+void func_15129934(Camera *actor) {
     f32 x;
     Vec3f direction;
     f32 z;

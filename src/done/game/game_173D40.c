@@ -11,7 +11,7 @@
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
-s32 func_15146890(f32 *arg0, struct127 *arg1, s32 arg2, u8 arg3) {
+s32 func_15146890(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     f32 position[3];
     s32 var_a1;
 
@@ -63,7 +63,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 6: {
         const s32 ids[5] = { 0x401D, 0x401E, 0x401F, 0x4020, 0x4021 };
 
-        if (func_150A2AEC((struct127 *)arg1 - gActors, 5, (s32 *)ids,
+        if (func_150A2AEC((Actor *)arg1 - gActors, 5, (s32 *)ids,
                           (s32)arg1) == -1) {
             return -1;
         }
@@ -75,7 +75,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
 }
 void func_15150F90(ParticleBurstConfig *, u8, u8, s32);
 
-void func_15146A98(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15146A98(Actor *arg0, s32 arg1, s32 arg2) {
     Vec3f position;
     ParticleBurstConfig effect;
 
@@ -134,7 +134,7 @@ void func_15146BF8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 void func_15141F78(s32, void *, f32, s32, f32 *, u8);
 
-void func_15146D60(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15146D60(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
@@ -154,7 +154,7 @@ typedef struct Game146E84Work {
 
 
 
-s32 func_15146890(f32 *, struct127 *, s32, u8);
+s32 func_15146890(f32 *, Actor *, s32, u8);
 f32 func_150ADA68(void);
 u8 func_151D8E20(void);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16,
@@ -165,7 +165,7 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     u8 kind;
     f32 copy[3];
 
-    if (((struct127 *)arg0)->jointMatrices == NULL) {
+    if (((Actor *)arg0)->jointMatrices == NULL) {
         return;
     }
     if (func_15146890(work.position, arg0,
@@ -193,11 +193,11 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
                    func_150ADA20() % 101U + 0x64,
                    copy, 1, 0xFF, 1);
 }
-s32 func_15146890(f32 *, struct127 *, s32, u8);
+s32 func_15146890(f32 *, Actor *, s32, u8);
 f32 func_150ADA68(void);
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-void func_15147040(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15147040(Actor *arg0, s32 arg1, s32 arg2) {
     f32 coordinates[3];
     s16 sp42;
 
@@ -290,7 +290,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     return 1;
 }
 
-void func_15147318(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15147318(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
@@ -308,7 +308,7 @@ void func_15147318(struct127 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_15147478(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_15147478(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 
@@ -326,7 +326,7 @@ void func_15147478(struct127 *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-void func_151475D8(struct127 *arg0, s32 arg1, s32 arg2) {
+void func_151475D8(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
     s32 work[9];
 

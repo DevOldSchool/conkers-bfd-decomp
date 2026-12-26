@@ -10,29 +10,29 @@
 /* Call context: func_1505E650: unique active project prototype */
 void func_1505E650(u8 *, u16, f32, f32, f32, f32, s32);
 
-void func_15052EF0(struct127 *arg0) {
+void func_15052EF0(Actor *arg0) {
     arg0->immune = 0x64;
     arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
 void func_15052F58(s32 arg0, s32 scriptKey) {
-    struct127 *temp_v0;
+    Actor *temp_v0;
 
     temp_v0 = &gActors[arg0];
     temp_v0->carriedActor = 0;
     temp_v0->scriptCommand = 0;
     temp_v0->scriptKey = scriptKey;
 }
-ActorAttachment *func_15033E84(struct127 *);
+ActorAttachment *func_15033E84(Actor *);
 void func_1506E5FC(void);
 s32 func_15083568(s32, s32, f32, s32);
 void func_15060F28(u8 *, s32);
-void func_1506160C(struct127 *, u8, u8, u8, u8);
+void func_1506160C(Actor *, u8, u8, u8, u8);
 
-s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4,
+s32 func_15052F9C(Actor *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4,
                   s32 scriptKey, s32 immune, s32 hitRuleSet, s32 arg8, s32 arg9) {
-    struct127 *actor;
+    Actor *actor;
     s32 subtype;
     s32 removeOwner;
     ActorAttachment *info;
@@ -108,11 +108,11 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4
     // RULE-EXCEPTION: falls off the end, the reference sets no return value before its epilogue at 0x1505326C, but func_150D7928 tests $v0 right after the call (beql at 0x150D7CC0)
 }
 
-void func_1505327C(struct127 *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 arg4) {
+void func_1505327C(Actor *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 arg4) {
     f32 (*source)[4];
-    struct127 *actor;
+    Actor *actor;
     Vec3f position;
-    struct126 *object;
+    ActorExtension *object;
 
     actor = &gActors[arg0->owner];
     if (actor->disable_run != 0 || actor->stunned != 0) {

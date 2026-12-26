@@ -191,7 +191,7 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
         }
     }
 }
-s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3) {
+s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3) {
     u8 i;
 
     for (i = 0; i < arg2; i++) {
@@ -349,7 +349,7 @@ typedef struct {
     u8 tail76[6];
 } Game1ED0F0Spawn;
 
-void func_151C1798(struct127 *arg0, f32 *arg1);
+void func_151C1798(Actor *arg0, f32 *arg1);
 s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
 s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
@@ -369,7 +369,7 @@ void *func_15102B38(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, 
 void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
 void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2);
 
-void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
+void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                    u8 arg3, u8 arg4, s32 group) {
     Game1ED0F0Trace trace;
     f32 traceDistance;
@@ -382,7 +382,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
     Vec3f targetDirection;
     s32 handle;
     Vec3f *riderPosition;
-    struct108 *mount;
+    Camera *mount;
 
     traceDistance = 0.0f;
     if (D_800BE616 != 0) {
@@ -424,7 +424,7 @@ void func_151C0698(struct127 *arg0, struct127 *arg1, Game1ED0F0Query *arg2,
         }
     }
     if ((arg0->extension != NULL && arg0->extension->firstPersonView != 0) || arg1 != NULL) {
-        struct127 *source;
+        Actor *source;
         Vec3f *sourcePosition;
 
         source = (arg1 != NULL) ? arg1 : arg0;
@@ -744,7 +744,7 @@ void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 
 void func_15143134(const f32 *, f32 *, s32); /* extern */
 
-void func_151C1798(struct127 *arg0, f32 *arg1) {
+void func_151C1798(Actor *arg0, f32 *arg1) {
     s32 index;
     u8 type;
 
@@ -792,9 +792,9 @@ void func_151C1860(Vec3f *arg0, u8 arg1, s32 group) {
                    (func_150ADA20(arg0) % 11U) + 5,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
-s32 func_151C02E4(struct127 *arg0, struct127 *arg1, s32 arg2, void **arg3);
+s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3);
 
-void func_151C1940(struct127 *arg0, struct127 *arg1, s32 *arg2) {
+void func_151C1940(Actor *arg0, Actor *arg1, s32 *arg2) {
     func_151C02E4(arg0, arg1, *arg2, (void **)&arg2[1]);
 }
 
@@ -916,7 +916,7 @@ typedef struct {
 
 void *func_151D8868(s8 *, s32, u8, s32);
 
-void func_151C1FB8(struct127 *arg0) {
+void func_151C1FB8(Actor *arg0) {
     Game1ED0F0EventPacket packet;
 
     if (arg0->camera != 0) {

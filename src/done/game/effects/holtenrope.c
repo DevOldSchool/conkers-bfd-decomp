@@ -595,12 +595,12 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
     return result;
 }
 typedef struct HoltenRopePair {
-    struct127 *primary;
+    Actor *primary;
     u8 primaryIndex;
     u8 primaryOffset;
     u8 pad6[2];
     f32 primaryVector[3];
-    struct127 *secondary;
+    Actor *secondary;
     u8 secondaryIndex;
     u8 secondaryOffset;
     u8 pad1A[2];
@@ -611,8 +611,8 @@ void func_15143134(const f32 *, f32 *, s32);
 
 s32 func_151B47D8(HoltenRopeEffect *arg0, HoltenRopePair *arg1, f32 *arg2, u8 arg3) {
     f32 *input;
-    struct127 *primary;
-    struct127 *secondary;
+    Actor *primary;
+    Actor *secondary;
 
     primary = arg1->primary;
     secondary = arg1->secondary;
@@ -673,7 +673,7 @@ s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg
     *arg13 = 0x2B;
     return 1;
 }
-void func_1502EC34(struct127 *, s32 *, s32 *, s32 *, s32 *);
+void func_1502EC34(Actor *, s32 *, s32 *, s32 *, s32 *);
 
 u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
                  u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
@@ -683,7 +683,7 @@ u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
     HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x5C that no instruction touches; without link the named homes sit one word higher (target at 0x5C not 0x58, score 44)
     HoltenRopeLink *link = &effect->link;
-    struct127 *target = link->target;
+    Actor *target = link->target;
     s32 value0;
     s32 value1;
     s32 value2;
