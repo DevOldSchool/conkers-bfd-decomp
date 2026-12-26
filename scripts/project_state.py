@@ -221,7 +221,7 @@ def assembly_file_symbol(entry: dict, profile: str) -> str:
     """Name in an entry's GLOBAL_ASM line: retained original assembly has its
     symbol, which can be a semantic name, and pending C keeps the work item's id."""
     region = entry["regions"][profile]
-    return region["symbol"] if region["state"] == "original_asm" else entry["symbol"]
+    return region["symbol"] if region.get("state") == "original_asm" else entry["symbol"]
 
 
 def global_asm_pragma(source: str, symbol: str) -> str:
