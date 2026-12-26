@@ -4371,44 +4371,40 @@ void func_1505F298(Actor *actor, Game83300Input *input) {
                             func_151C6EA0((u8 *)actor, 0xFF, 1);
                         }
                     }
+                    goto dispatch;
                 } else {
                     state->unk_31 += gFrameSteps;
-                    // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
-                    // test here, so its wording and position are a guess; `anim != 0`, or a deleted store guarded by
-                    // the test, gives the same bytes. Without it 0x150602AC addu $t6,$v0,$t5 adds
-                    // $a1 instead (score 10).
-                    if (anim == 0) {
-                    }
-                    if (actor->extension->jumpStage < 13) {
-                        actor->y_velocity = 8.0f;
-                    }
-                    if (actor->extension->jumpStage < 17) {
-                        actor->animation_speed += 0.25f;
-                    } else {
-                        actor->animation_speed += (0.6f - actor->animation_speed) * 0.1f;
-                    }
-                    anim = 0xE9;
-                    rate = actor->animation_speed;
-                    ((struct Game83300ActorState *)actor->extension)->unk_3C = 6;
-                    if ((!(input->buttons & 0x8000) && actor->extension->jumpStage >= 19) || actor->extension->jumpStage >= 62) {
-                        actor->disable_run = 0xFF;
-                        actor->unk100 = 0x55;
-                        actor->extension->jumpStage = 0;
-                        actor->gravity = 4.5f;
-                        func_1506AF74();
-                        anim = 0;
-                    } else {
-                        actor->counter2 = 1;
-                        actor->speedPercent = 0x4B;
-                        actor->counter5 = 1;
-                        if (actor->y_velocity < -8.0f) {
-                            actor->y_velocity = -8.0f;
-                        }
+                }
+                if (actor->extension->jumpStage < 13) {
+                    actor->y_velocity = 8.0f;
+                }
+                if (actor->extension->jumpStage < 17) {
+                    actor->animation_speed += 0.25f;
+                } else {
+                    actor->animation_speed += (0.6f - actor->animation_speed) * 0.1f;
+                }
+                anim = 0xE9;
+                rate = actor->animation_speed;
+                ((struct Game83300ActorState *)actor->extension)->unk_3C = 6;
+                if ((!(input->buttons & 0x8000) && actor->extension->jumpStage >= 19) || actor->extension->jumpStage >= 62) {
+                    actor->disable_run = 0xFF;
+                    actor->unk100 = 0x55;
+                    actor->extension->jumpStage = 0;
+                    actor->gravity = 4.5f;
+                    func_1506AF74();
+                    anim = 0;
+                } else {
+                    actor->counter2 = 1;
+                    actor->speedPercent = 0x4B;
+                    actor->counter5 = 1;
+                    if (actor->y_velocity < -8.0f) {
+                        actor->y_velocity = -8.0f;
                     }
                 }
             }
         }
     }
+dispatch:
     if (anim != 0) {
         actor_play_animation(actor, anim, rate, speed, 0.0f, 0.0f, 0);
     }

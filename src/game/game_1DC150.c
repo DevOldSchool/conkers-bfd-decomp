@@ -41,11 +41,15 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     Vec3f pos;
     Vec3f base;
     Vec3f baseTop;
-    // RULE-EXCEPTION: frame, the reference reserves 72 bytes at sp+0x74..0xBB that no instruction touches; without these
-    // locals the frame is 0x118, not 0x160 (score 3603). The ROM shows only the size: any unused 72-byte local gives the
-    // same bytes. Two 0x24 surface records are a guess from the near-twin func_151B03B8, which declares and uses them.
-    Game1DC150Hit probe;
-    Game1DC150Hit baseProbe;
+    // RULE-EXCEPTION: frame, the US frame is 0x160 and leaves sp+0x74..0xBB untouched. The debug build uses
+    // six vectors at the same offsets from the entry sp in a path absent from US (0x151B23F8-0x151B2954).
+    // The types here are inferred. Removing the six vectors shrinks the frame to 0x118.
+    Vec3f offsetPos;
+    Vec3f offsetTop;
+    Vec3f spawnPos;
+    Vec3f velocity;
+    Vec3f rotation;
+    Vec3f rotationSpeed;
 
     if (arg0 == NULL) {
         return;
@@ -54,7 +58,8 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING), all 20 empty `hit.kind` tests
     // below: the ROM shows no test here, so their wording, number and position are a guess (21 tests, or 20 empty tests
     // of `arg1`, give the same bytes). They only raise the basic-block count that uopt weighs callee-saved registers
-    // by; without them &hit, the angle, 100.0f and 155.0f take saved registers the ROM does not use (score 7472).
+    // by. Removing them grows the frame to 0x178 as &hit, the angle, 100.0f and 155.0f take extra saved
+    // registers (score 7472).
     if (hit.kind == 0) {}
     if (hit.kind == 1) {}
     if (hit.kind == 2) {}

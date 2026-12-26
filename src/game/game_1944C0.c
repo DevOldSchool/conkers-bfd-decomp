@@ -529,11 +529,12 @@ typedef struct Game1944C0DrawParams {
     u8 flags;
 } Game1944C0DrawParams;
 void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
-    u32 texture;
+    u32 image;
     Game1944C0DrawParams params;
     s32 scale;
     f32 angle;
     u8 changed;
+    s32 red;
     s32 green;
     s32 blue;
     s32 alpha;
@@ -543,7 +544,6 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     s32 cycle;
     s32 base;
     f32 pitch;
-    u32 image;
 
     params.flags = 0;
     if (arg1->flags & 4) {
@@ -552,23 +552,23 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     if (arg1->flags & 8) {
         params.flags |= 2;
     }
-    // RULE-EXCEPTION: dead image lookup (maintainer ruling 2026-12-26, MATCH-PENDING): nothing reads image, so the compiler
-    // deletes this copy of the lookup below. The ruling keeps it pending because the index 0 is a guess. Without it gdl
-    // loses $s1 (0x1516811C sw $s1,0x38($sp)) and 0x1516813C lui $v1,0x1000 leaves the entry block for the compare at
-    // 0x15168190.
+    // RULE-EXCEPTION: dead image lookup (maintainer ruling 2026-12-26, MATCH-PENDING). The next selection
+    // overwrites this one. The index follows the signed frame shift at 0x151681AC, as in func_15167C58.
+    // Without this lookup the comparison constant moves from $v1 at 0x1516813C to $at at 0x1516817C
+    // (score 1410). The ROM cannot show whether the source selected an image twice.
     image = arg1->source->image.id;
     if (image >= 0x10000000U) {
-        image = arg1->source->image.table[0];
+        image = arg1->source->image.table[arg1->frame >> 8];
     }
     {
-        u32 table;
+        u32 texture;
 
         changed = 1;
-        table = arg1->source->image.id;
-        if (table < 0x10000000U) {
-            texture = table;
+        image = arg1->source->image.id;
+        if (image < 0x10000000U) {
+            texture = image;
         } else {
-            texture = ((u32 *)table)[arg1->frame >> 8];
+            texture = ((u32 *)image)[arg1->frame >> 8];
         }
         gdl = (void *)render_load_texture((s32)gdl, arg1->source, arg1->frame << 8, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
     }
@@ -642,7 +642,8 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     green = arg1->green;
     blue = arg1->blue;
     alpha = arg1->alpha;
-    gdl = render_set_prim_color(gdl, 1, 0, arg1->red, green, blue, alpha, &changed);
+    red = arg1->red;
+    gdl = render_set_prim_color(gdl, 1, 0, red, green, blue, alpha, &changed);
     if (arg1->flags & 1) {
         envRed = arg1->env0;
         envGreen = arg1->env1;
