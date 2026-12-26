@@ -188,28 +188,28 @@ s32 actor_can_update_blink(struct127 *actor) {
 /* The expression timer retains its 0xFFFE/0xFFFF sentinel meanings; 0xFFFE also skips the blink update.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void func_1507E73C(struct127 *arg0) {
+void func_1507E73C(struct127 *actor) {
     s32 t;
 
-    if (arg0->drawType != 2) {
-        if (arg0->expressionTimer != 0) {
-            t = arg0->expressionTimer;
+    if (actor->drawType != 2) {
+        if (actor->expressionTimer != 0) {
+            t = actor->expressionTimer;
             if (t == 0xFFFE) {
                 return;
             }
             if (t != 0xFFFF) {
                 if (gFrameTicks < t) {
-                    arg0->expressionTimer = t - gFrameTicks;
+                    actor->expressionTimer = t - gFrameTicks;
                 } else {
-                    arg0->expressionTimer = 0;
+                    actor->expressionTimer = 0;
                 }
             }
         }
-        if (actor_can_update_blink(arg0) != 0) {
-            func_1507E2B0(arg0);
+        if (actor_can_update_blink(actor) != 0) {
+            func_1507E2B0(actor);
         }
-        if ((arg0->expressionTimer == 0) && (arg0->expression != arg0->defaultExpression)) {
-            actor_restore_default_expression(arg0);
+        if ((actor->expressionTimer == 0) && (actor->expression != actor->defaultExpression)) {
+            actor_restore_default_expression(actor);
         }
     }
 }
@@ -344,9 +344,9 @@ void actor_set_default_expression_zero(struct127 *actor) {
     func_1507EB4C(actor, 0);
 }
 
-void func_1507EB4C(struct127 *arg0, s32 arg1) {
-    if (arg1 != arg0->defaultExpression) {
-        arg0->defaultExpression = (u8)arg1;
-        actor_restore_default_expression(arg0);
+void func_1507EB4C(struct127 *actor, s32 defaultExpression) {
+    if (defaultExpression != actor->defaultExpression) {
+        actor->defaultExpression = (u8)defaultExpression;
+        actor_restore_default_expression(actor);
     }
 }

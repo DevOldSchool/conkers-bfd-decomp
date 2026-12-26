@@ -195,10 +195,10 @@ void func_15075938(void) {
 
 
 void func_15075A50(void) {
-    u8 temp_v0;
+    u8 pathPointIndex;
 
-    temp_v0 = D_800D154C->pathPointIndex;
-    if (((D_800D1892 == 0) && (D_800D1891 == temp_v0)) || ((D_800D1892 == 1) && (D_800D1891 != temp_v0))) {
+    pathPointIndex = D_800D154C->pathPointIndex;
+    if (((D_800D1892 == 0) && (D_800D1891 == pathPointIndex)) || ((D_800D1892 == 1) && (D_800D1891 != pathPointIndex))) {
         func_15075400((s32) D_800D1890);
     }
 }
@@ -457,10 +457,10 @@ void func_15076678(void) {
     D_800D154C->noShoveFlags &= ~mask;
 }
 void func_150766D0(void) {
-    f32 temp_fv0;
+    f32 heightAboveGround;
 
-    temp_fv0 = D_800D154C->heightAboveGround;
-    if (((temp_fv0 > 0.0f) && (D_800D1890 == 0)) || (((f32) (D_800D1890 * 0x32) < temp_fv0) && (D_800D1890 != 0))) {
+    heightAboveGround = D_800D154C->heightAboveGround;
+    if (((heightAboveGround > 0.0f) && (D_800D1890 == 0)) || (((f32) (D_800D1890 * 0x32) < heightAboveGround) && (D_800D1890 != 0))) {
         D_800D154C->unk21C = 0x63;
         D_800D154C->scriptCommand -= 1;
     }
@@ -764,10 +764,10 @@ void func_15077404(void) {
     }
 }
 void func_150774B4(void) {
-    u8 temp_v1;
+    u8 goalPathNode;
 
-    temp_v1 = D_800D154C->goalPathNode;
-    if ((D_800D154C->pathNode == temp_v1) || (temp_v1 == 0xFF)) {
+    goalPathNode = D_800D154C->goalPathNode;
+    if ((D_800D154C->pathNode == goalPathNode) || (goalPathNode == 0xFF)) {
         D_800D154C->taskAttributes |= 0x800;
         func_15075400((s32) D_800D1890);
     }
@@ -1188,13 +1188,13 @@ void func_15078544(void) {
 }
 
 void func_1507879C(void) {
-    f32 value;
+    f32 animationTime;
     struct197 *state;
 
     state = *(struct197 **)((u8 *)&D_800CC5A0 + D_800D154C->unk222 * 0x32C);
-    value = state->animationTime;
-    if (((D_800D1892 == 0) && (value < (f32)(u32)D_800D1891)) ||
-        ((D_800D1892 == 1) && ((f32)(u32)D_800D1891 < value))) {
+    animationTime = state->animationTime;
+    if (((D_800D1892 == 0) && (animationTime < (f32)(u32)D_800D1891)) ||
+        ((D_800D1892 == 1) && ((f32)(u32)D_800D1891 < animationTime))) {
         func_15075400(D_800D1890);
     }
 }
@@ -1221,12 +1221,12 @@ void func_15078900(void) {
 
 void func_15078A08(void) {
     struct197 *temp_a0;
-    struct197 *temp_v0;
+    struct197 *animation;
 
-    temp_v0 = D_800D154C->animation;
+    animation = D_800D154C->animation;
     temp_a0 = *(struct197 **)((u8 *)&D_800CC5A0 + (D_800D154C->unk222 * 0x32C));
-    temp_v0->animationTime = temp_a0->animationTime;
-    temp_v0->previousAnimationTime = temp_a0->previousAnimationTime;
+    animation->animationTime = temp_a0->animationTime;
+    animation->previousAnimationTime = temp_a0->previousAnimationTime;
 }
 
 s32 func_15078A60(s32 arg0) {
@@ -2229,15 +2229,15 @@ void func_1507B5C4(void) {
     }
 }
 void func_1507B630(void) {
-    GameA28B0NestedState *temp_v1;
+    GameA28B0NestedState *extension;
 
     if ((D_800D154C->disable_run == 0) && (D_800D154C->heightAboveGround == 0.0f)) {
         if (D_800D154C->extension->currentAction != 0) {
             D_800D1890 ^= 1;
         }
         if (D_800D1890 != 0) {
-            temp_v1 = (GameA28B0NestedState *)D_800D154C->extension;
-            ((struct126 *)temp_v1)->pressedButtons = (u16) (((struct126 *)temp_v1)->pressedButtons | 0x4000);
+            extension = (GameA28B0NestedState *)D_800D154C->extension;
+            ((struct126 *)extension)->pressedButtons = (u16) (((struct126 *)extension)->pressedButtons | 0x4000);
             D_800D154C->extension->pressedButtonsTicks = 0;
         }
     } else {
@@ -2297,9 +2297,9 @@ void func_1507B884(void) {
     }
 }
 void func_1507B8F4(void) {
-    struct126 *temp_v0;
+    struct126 *extension;
 
-    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((temp_v0 = D_800D154C->extension, (temp_v0 != 0)) && (temp_v0->computerControlled != 0)))) {
+    if ((D_800BE616 != 0) && ((D_800D1891 != 0) || ((extension = D_800D154C->extension, (extension != 0)) && (extension->computerControlled != 0)))) {
         func_15075400((s32) D_800D1890);
     }
 }
@@ -2308,12 +2308,12 @@ void func_1507B958(void) {
 }
 void func_1507B974(void) {
     struct127 *var_v1;
-    s32 temp_a0;
+    s32 parentIndexPlusOne;
 
-    temp_a0 = D_800D154C->parentIndexPlusOne;
+    parentIndexPlusOne = D_800D154C->parentIndexPlusOne;
     var_v1 = D_800D154C;
-    if (temp_a0 != 0) {
-        var_v1 = (struct127 *) ((temp_a0 * 0x32C - 0x32C) + (u8 *)gActors);
+    if (parentIndexPlusOne != 0) {
+        var_v1 = (struct127 *) ((parentIndexPlusOne * 0x32C - 0x32C) + (u8 *)gActors);
     }
     if (D_800D1891 == D_800D2104[var_v1->spawnIndex][var_v1->pathPointIndex + D_800D1893].unk_6) {
         D_800D1892 ^= 1;

@@ -115,12 +115,12 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
 
 void func_150ED578(struct127 *arg0) {
     u8 var_v0;
-    struct126 *temp_v0;
-    struct108 *temp_v0_2;
+    struct126 *extension;
+    struct108 *camera;
     struct127 *temp_v1;
 
-    temp_v0 = arg0->extension;
-    if ((temp_v0 != 0) && (temp_v0->computerControlled == 0)) {
+    extension = arg0->extension;
+    if ((extension != 0) && (extension->computerControlled == 0)) {
         if (D_800BE616 != 0) {
             var_v0 = arg0->playerIndex;
         } else {
@@ -129,9 +129,9 @@ void func_150ED578(struct127 *arg0) {
         if ((D_800BE728[var_v0]->button & 0x10) != 0) {
             temp_v1 = &gActors[var_v0];
             if (temp_v1->extension->firstPersonView != 0) {
-                temp_v0_2 = temp_v1->camera;
-                if (temp_v0_2 != 0) {
-                    arg0->forcedHiddenViews |= (1 << temp_v0_2->viewIndex);
+                camera = temp_v1->camera;
+                if (camera != 0) {
+                    arg0->forcedHiddenViews |= (1 << camera->viewIndex);
                 }
             }
         }
@@ -611,37 +611,37 @@ void func_1517F488(s32, s32, s32, s32, s32, s32);
 
 void func_150EEC84(struct127 *arg0) {
     u8 *temp_v1;
-    struct108 *temp_s0;
+    struct108 *camera;
     s32 var_a1;
     arg0->drawType = 3;
     arg0->collisionRadius = 0;
     arg0->immune = 0xFF;
     arg0->unk_328 = 0;
     if (arg0->camera != NULL) {
-        temp_s0 = arg0->camera;
+        camera = arg0->camera;
         var_a1 = 0;
-        if (temp_s0->viewIndex == 3) {
+        if (camera->viewIndex == 3) {
             var_a1 = 1;
         }
-        func_151254F4(temp_s0, var_a1);
+        func_151254F4(camera, var_a1);
         arg0->extension->currentAction = 0x29;
         gControllerPads[var_a1].button &= 0xFFEF;
         temp_v1 = (u8 *)&gActors[var_a1];
-        temp_v1[0x2FC] |= 1 << temp_s0->viewIndex;
+        temp_v1[0x2FC] |= 1 << camera->viewIndex;
         if (temp_v1[0x10A] != 0) {
-            func_1517F488(0xFF, 0, 0, 0xB4, 0x14, temp_s0->viewIndex);
+            func_1517F488(0xFF, 0, 0, 0xB4, 0x14, camera->viewIndex);
             temp_v1[0x10A] = 0;
         }
     }
 }
 void func_151045E0(s32, s32, s32);
 
-void func_150EEDA8(struct127 *arg0) {
-    if (arg0->drawType != 3) {
-        func_151045E0((s32)arg0, 0xF, 0x437A0000);
-        arg0->drawType = 3;
-        arg0->collisionRadius = 0;
-        arg0->immune = 0xFF;
+void func_150EEDA8(struct127 *actor) {
+    if (actor->drawType != 3) {
+        func_151045E0((s32)actor, 0xF, 0x437A0000);
+        actor->drawType = 3;
+        actor->collisionRadius = 0;
+        actor->immune = 0xFF;
     }
-    func_15052590(arg0);
+    func_15052590(actor);
 }

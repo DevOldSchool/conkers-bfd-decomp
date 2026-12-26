@@ -674,27 +674,27 @@ void func_1504BC38(Game77BE0State *arg0) {
 
 f32 func_150AD78C(f32);
 
-void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
+void func_1504BE2C(Game77BE0State *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
     // RULE-EXCEPTION: constant-only local; see the compiler-deleted test on it below
     s32 swayHeading = FALSE;
     f32 sway;
     f32 phase;
 
-    phase = arg0->field_31C->unk_B * 0.024543693f;
+    phase = actor->field_31C->unk_B * 0.024543693f;
     D_800CC2B4 = 16.0f;
-    if (arg0->field_31C->unk_16 != 0) {
-        if (arg0->field_31C->unk_16 == 0) {
-            actor_set_default_expression_zero((struct127 *)arg0);
-            arg0->field_31C->unk_8 = 0;
+    if (actor->field_31C->unk_16 != 0) {
+        if (actor->field_31C->unk_16 == 0) {
+            actor_set_default_expression_zero((struct127 *)actor);
+            actor->field_31C->unk_8 = 0;
         }
     }
-    if (arg0->field_31C->unk_E == 0) {
-        arg0->field_31C->unk_E = 0xA6;
+    if (actor->field_31C->unk_E == 0) {
+        actor->field_31C->unk_E = 0xA6;
     }
-    arg0->field_31C->unk_3C = 5;
-    if (*arg2 > 4.0f && arg0->unk_84 == 0xAA) {
-        arg0->field_31C->unk_3C = 1;
-        arg0->field_31C->unk_10 = *arg1;
+    actor->field_31C->unk_3C = 5;
+    if (*arg2 > 4.0f && actor->unk_84 == 0xAA) {
+        actor->field_31C->unk_3C = 1;
+        actor->field_31C->unk_10 = *arg1;
     }
     sway = func_150AD78C(phase);
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test or heading
@@ -705,47 +705,47 @@ void func_1504BE2C(Game77BE0State *arg0, u16 *arg1, f32 *arg2, s8 *arg3) {
     if (swayHeading) {
         *arg1 += sway;
     }
-    arg0->field_31C->unk_B += 2;
-    if (arg0->field_31C->unk_16 != 0) {
-        arg0->unk_AA = 0x19;
-    } else if (arg0->unk_84 == 0xA7) {
-        arg0->unk_AA = 0x32;
+    actor->field_31C->unk_B += 2;
+    if (actor->field_31C->unk_16 != 0) {
+        actor->unk_AA = 0x19;
+    } else if (actor->unk_84 == 0xA7) {
+        actor->unk_AA = 0x32;
     } else {
-        arg0->unk_AA = 0x20;
+        actor->unk_AA = 0x20;
     }
-    arg0->unk_54 *= 0.5f;
-    if (arg0->unk_84 == 0x2C || arg0->unk_84 == 0xE0) {
+    actor->unk_54 *= 0.5f;
+    if (actor->unk_84 == 0x2C || actor->unk_84 == 0xE0) {
         *arg3 = D_800CC284->stick_y >> 1;
     } else {
         if (!(func_150ADA20() & 0x3F)) {
-            arg0->field_31C->unk_14 = func_150ADA20() % 25000U - 0x30D4;
+            actor->field_31C->unk_14 = func_150ADA20() % 25000U - 0x30D4;
         }
-        D_800CC2B2 = arg0->field_31C->unk_14;
-        if (arg0->field_31C->unk_16 != 0) {
+        D_800CC2B2 = actor->field_31C->unk_14;
+        if (actor->field_31C->unk_16 != 0) {
             D_800CC2B2 /= 3;
         }
     }
-    if (D_800C35EA[0] == 0 && arg0->field_31C->unk_16 == 0) {
-        arg0->unk_282 = 0x1E;
-        arg0->unk_276 = 0;
+    if (D_800C35EA[0] == 0 && actor->field_31C->unk_16 == 0) {
+        actor->unk_282 = 0x1E;
+        actor->unk_276 = 0;
     }
 }
 
 void func_1507F640(void);
 
 s32 func_1504C078(void) {
-    struct126 *temp_v0;
+    struct126 *extension;
 
-    temp_v0 = D_800D154C->extension;
-    if (temp_v0->unk58 != 1) {
-        temp_v0->unk59 = 0;
+    extension = D_800D154C->extension;
+    if (extension->unk58 != 1) {
+        extension->unk59 = 0;
         func_1507F640();
     }
     return 0x3E7;
 }
 
 s32 func_1504C0B8(void) {
-    if ((gLevel == 0x1B) || (gLevel == 0x1E)) {
+    if ((gLevel == LEVEL_W2_LIFTTUNNEL) || (gLevel == LEVEL_W2_FLAMETUNNEL)) {
         return 0x18B;
     }
     return 0x1B;
@@ -826,7 +826,7 @@ void func_1504C0E8(struct127 *arg0, s32 arg1, f32 arg2) {
                     anim = 0x8B;
                     arg0->speedPercent = 0x4B;
                 } else if (vel > 14.0f) {
-                    anim = (gLevel != 4) ? 2 : 0x1B2;
+                    anim = (gLevel != LEVEL_W2_OUTSIDE_MOLEHOLE) ? 2 : 0x1B2;
                     speed = vel / 23.0f + 0.8f;
                 } else if (vel > 6.0f || (arg2 < 1.0f && arg0->xz_velocity > 1.0f)) {
                     anim = 1;
@@ -901,18 +901,18 @@ void func_1504C854(Game77BE0State *arg0) {
 }
 
 s32 func_1504C8BC(void *arg0) {
-    struct126 *temp_v1;
+    struct126 *extension;
 
-    temp_v1 = ((struct127 *)arg0)->extension;
-    if (temp_v1 == 0) {
+    extension = ((struct127 *)arg0)->extension;
+    if (extension == 0) {
         return 1;
     }
-    if (((struct127 *)arg0)->jointMatrices != NULL || gLevel == 0x33 || ((struct127 *)arg0)->interaction_state == 0x25) {
-        temp_v1->pad1A8 = 0;
+    if (((struct127 *)arg0)->jointMatrices != NULL || gLevel == LEVEL_WMP_VOLCANO_RACE || ((struct127 *)arg0)->interaction_state == 0x25) {
+        extension->pad1A8 = 0;
         return 1;
     }
     if ((((struct127 *)arg0)->playerIndex & 1) == D_800CC2B8) {
-        if (temp_v1->pad1A8 != 0) {
+        if (extension->pad1A8 != 0) {
             D_800CC2BA = (s16)gFrameTicks;
             gFrameTicks += (u32)((struct127 *)arg0)->extension->pad1A8;
             gFrameTimeStep = (f32)gFrameTicks * 0.5f;
@@ -926,15 +926,15 @@ s32 func_1504C8BC(void *arg0) {
         }
         return 1;
     }
-    temp_v1->pad1A8 += (u32)gFrameTicks;
+    extension->pad1A8 += (u32)gFrameTicks;
     return 0;
 }
-void func_1504C9E4(struct127 *arg0, s8 arg1, u8 arg2) {
+void func_1504C9E4(struct127 *arg0, s8 aimPitch, u8 arg2) {
     s32 diff;
     s32 old;
     s32 step;
 
-    diff = ((arg0->aimPitch - arg1) & 0xFF);
+    diff = ((arg0->aimPitch - aimPitch) & 0xFF);
     if (diff != 0) {
         step = 3;
         if (arg2 == 0x10) {
@@ -946,9 +946,9 @@ void func_1504C9E4(struct127 *arg0, s8 arg1, u8 arg2) {
         } else {
             arg0->aimPitch -= step;
         }
-        diff = (arg0->aimPitch - arg1) & 0xFF;
+        diff = (arg0->aimPitch - aimPitch) & 0xFF;
         if ((old ^ diff) & 0x80) {
-            arg0->aimPitch = arg1;
+            arg0->aimPitch = aimPitch;
         }
     }
 }

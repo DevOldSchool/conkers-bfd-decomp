@@ -230,7 +230,7 @@ s32 func_15141CC0(u32);
 void func_15141E38(struct127 *, s32);
 s32 func_1514ECE0(void *, s16, void **);
 
-void func_15141A7C(struct127 *arg0, s32 arg1) {
+void func_15141A7C(struct127 *actor, s32 arg1) {
     s32 result;
     ActorEffectHandler *entry;
     AttachedEffect *current;
@@ -240,31 +240,31 @@ void func_15141A7C(struct127 *arg0, s32 arg1) {
     }
     // RULE-EXCEPTION: block, a block-scoped local keeps lw $a0,0x2F4($s2) out of the delay slots the reference leaves as nop (0x15141AD0, 0x15141B24, 0x15141B48); function-scope index scores 1179 (which local the block declares is not determined: result or entry there also score 0)
     {
-        s32 index = actor_get_effect_selector_callback_index(arg0);
+        s32 index = actor_get_effect_selector_callback_index(actor);
 
         if (D_8008A084[index] != NULL) {
-            result = D_8008A084[index](func_15141CC0(func_1510F8CC(arg0->groundMaterial)), arg0);
+            result = D_8008A084[index](func_15141CC0(func_1510F8CC(actor->groundMaterial)), actor);
 
             if (result != -1) {
                 entry = &D_8008A0B4[result];
                 if (entry->handler != NULL) {
                     if (entry->timer > 0) {
-                        func_15141E38(arg0, result);
+                        func_15141E38(actor, result);
                     } else {
                         // The ROM passes a fourth argument here, the effect index (or $a3,$v0,$zero at 0x15141B08, kept to the jalr at 0x15141B58); the loop below passes three.
-                        entry->handler(arg0, arg1, 0, result);
+                        entry->handler(actor, arg1, 0, result);
                     }
                 }
             }
         }
     }
-    current = arg0->attachedEffects;
+    current = actor->attachedEffects;
     while (func_1514ECE0(current, 0x1A, (void **)&current) != 0) {
         TimedEffect *obj = current->object;
 
         // RULE-EXCEPTION: two names, the test reads current->object directly so the call reloads the handlerIndex of obj at 0x15141BA8 (lw $t4,0x28($v0)); testing it through obj scores 1643; direct read at the call index instead (test through obj) scores 20, an unused obj 1706; obj->timer may equally be read directly
         if (D_8008A0B4[((Game16EE20ActorTimer *)((TimedEffect *)current->object + 1))->handlerIndex].handler != NULL) {
-            D_8008A0B4[((Game16EE20ActorTimer *)(obj + 1))->handlerIndex].handler(arg0, arg1, obj->timer);
+            D_8008A0B4[((Game16EE20ActorTimer *)(obj + 1))->handlerIndex].handler(actor, arg1, obj->timer);
         }
         current = current->next;
     }
@@ -313,16 +313,16 @@ s32 actor_get_effect_selector_callback_index(struct127 *actor) {
 }
 
 s32 func_15141CC0(u32 arg0) {
-    if (gLevel == 0x2F) {
+    if (gLevel == LEVEL_W2_LAB) {
         return 6;
     }
-    if (gLevel == 0x42) {
+    if (gLevel == LEVEL_W1_BRONTO_THROAT) {
         return 7;
     }
-    if (gLevel == 0x27) {
+    if (gLevel == LEVEL_W1_BEE_CAVERN) {
         return 8;
     }
-    if (gLevel == 0x19) {
+    if (gLevel == LEVEL_W1_VOLCANO_INSIDE) {
         return 5;
     }
     switch (arg0) {
@@ -337,12 +337,12 @@ s32 func_15141CC0(u32 arg0) {
     case 2:
     case 8:
     case 12:
-        if (gLevel == 2) {
+        if (gLevel == LEVEL_W1_BRONTO_CAVERN) {
             return 7;
         }
         return 4;
     case 5:
-        if (gLevel == 0x14) {
+        if (gLevel == LEVEL_W1_DINO_ARENA) {
             return 5;
         }
         return 9;
@@ -374,11 +374,11 @@ void actor_request_timed_effect_handler(s32 actorAddress, s32 selectorCallbackIn
 s32 func_1514ECE0(void *, s16, void **);
 void *memcpy(void *, const void *, u32);
 
-void func_15141E38(struct127 *arg0, s32 arg1) {
+void func_15141E38(struct127 *actor, s32 handlerIndex) {
     AttachedEffect *found;
     AttachedEffect *current;
 
-    current = arg0->attachedEffects;
+    current = actor->attachedEffects;
     found = NULL;
     if (func_1514ECE0(current, 0x1A, (void **)&current) != 0) {
         do {
@@ -386,8 +386,8 @@ void func_15141E38(struct127 *arg0, s32 arg1) {
             ActorEffectHandler *entry;
 
             obj = current->object;
-            if (arg1 == ((Game16EE20ActorTimer *)(obj + 1))->handlerIndex) {
-                entry = &D_8008A0B4[arg1];
+            if (handlerIndex == ((Game16EE20ActorTimer *)(obj + 1))->handlerIndex) {
+                entry = &D_8008A0B4[handlerIndex];
                 found = current;
                 obj->timer = entry->timer;
             }
@@ -398,14 +398,14 @@ void func_15141E38(struct127 *arg0, s32 arg1) {
         TimedEffect *created;
         Game16EE20ActorTimer packet;
 
-        packet.handlerIndex = arg1;
-        packet.owner.actor = arg0;
-        packet.owner.actorKey = arg0->unique_id;
-        created = timer_callback_object_create((s16)D_8008A0B4[arg1].timer, -1, -1, -1,
+        packet.handlerIndex = handlerIndex;
+        packet.owner.actor = actor;
+        packet.owner.actorKey = actor->unique_id;
+        created = timer_callback_object_create((s16)D_8008A0B4[handlerIndex].timer, -1, -1, -1,
                                1, 0x32, 0xC, 0xFF, 1);
         if (created != NULL) {
             memcpy(created + 1, &packet, sizeof(packet));
-            func_1514EC1C((s32)created, (s32)arg0, 0x1A);
+            func_1514EC1C((s32)created, (s32)actor, 0x1A);
         }
     }
 }
@@ -809,7 +809,7 @@ s32 func_15142E24(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
         if (*arg9 == 1) {
             *arg9 = 0;
         }
-        if ((gLevel == 0x18) || (gLevel == 0x13) || (gLevel == 6) || (gLevel == 0x3B) || (gLevel == 2) || (D_800BE616 != 0)) {
+        if ((gLevel == LEVEL_W5_THRONE_ROOM) || (gLevel == LEVEL_W2_HARBOUR) || (gLevel == LEVEL_THE_WINDMILL) || (gLevel == LEVEL_W1_WINDMILL_EXPLODED) || (gLevel == LEVEL_W1_BRONTO_CAVERN) || (D_800BE616 != 0)) {
             arg10 = 3;
         }
         arg0 = func_15094FE8(arg0, arg1, arg2 >> 8, arg8, 0, 0, 0, arg3, arg4, arg5, arg10);
@@ -1226,11 +1226,11 @@ s32 func_15143E08(u16 *arg0) {
     return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
 }
 s16 func_15143E24(struct127 *arg0) {
-    struct126 *temp_v1;
+    struct126 *extension;
 
-    temp_v1 = arg0->extension;
-    if (temp_v1 != 0) {
-        return (s16)((arg0->facingAngle - temp_v1->aimYawOffset) >> 8);
+    extension = arg0->extension;
+    if (extension != 0) {
+        return (s16)((arg0->facingAngle - extension->aimYawOffset) >> 8);
     }
     return (s16)((s32)arg0->facingAngle >> 8);
 }
@@ -1505,7 +1505,7 @@ f32 func_15144528(f32 arg0, f32 arg1, f32 arg2) {
 
 f32 func_15144598(struct178 *arg0) {
     f32 var_fv1;
-    s16 temp_v0;
+    s16 halfWidth;
     s32 temp_t6;
 
     temp_t6 = arg0->kindAndShape & 3;
@@ -1518,8 +1518,8 @@ f32 func_15144598(struct178 *arg0) {
         break;
     case 0:
     case 1:
-        temp_v0 = arg0->halfWidth;
-        var_fv1 = (f32) (temp_v0 * temp_v0) * 3.1415927f;
+        halfWidth = arg0->halfWidth;
+        var_fv1 = (f32) (halfWidth * halfWidth) * 3.1415927f;
         break;
     }
     return var_fv1;
@@ -1636,20 +1636,20 @@ f32 func_15144A74(Vec3f *arg0, Vec3f *arg1) {
 }
 
 f32 func_15144AA8(s32 arg0) {
-    f32 var_fv1;
+    f32 viewYaw;
 
-    var_fv1 = gCameras[arg0].viewYaw;
-    if (var_fv1 > 360.0f) {
+    viewYaw = gCameras[arg0].viewYaw;
+    if (viewYaw > 360.0f) {
         do {
-            var_fv1 -= 360.0f;
-        } while (var_fv1 > 360.0f);
+            viewYaw -= 360.0f;
+        } while (viewYaw > 360.0f);
     }
-    if (var_fv1 < 0.0f) {
+    if (viewYaw < 0.0f) {
         do {
-            var_fv1 += 360.0f;
-        } while (var_fv1 < 0.0f);
+            viewYaw += 360.0f;
+        } while (viewYaw < 0.0f);
     }
-    return var_fv1;
+    return viewYaw;
 }
 
 Vec3f *camera_get_position(s32 arg0) {
@@ -2062,15 +2062,15 @@ void func_15053694(struct127 *);
 
 void func_15145A50(struct127 *arg0) {
     s32 temp_v0;
-    struct126 *temp_v0_2;
+    struct126 *extension;
 
     arg0->drawType = 3;
-    if (gLevel != 0x33) {
+    if (gLevel != LEVEL_WMP_VOLCANO_RACE) {
         if ((D_800BE616 != 0) || (temp_v0 = arg0->interaction_state, (temp_v0 == 5)) || (temp_v0 == 1) || (temp_v0 == 0x15)) {
-            temp_v0_2 = arg0->extension;
+            extension = arg0->extension;
             arg0->interaction_state = 5;
-            if (temp_v0_2 != NULL) {
-                temp_v0_2->currentAction = 0;
+            if (extension != NULL) {
+                extension->currentAction = 0;
             }
         } else {
             func_15053694(arg0);
@@ -2322,12 +2322,12 @@ s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32,
                    s32, void *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 
-s32 func_151462C8(s32 arg0, EffectLights *arg1, u8 arg2, struct127 *arg3,
-                   u8 arg4, s16 arg5, f32 *arg6, u8 arg7, s32 arg8) {
+s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, struct127 *arg3,
+                   u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
     s32 model;
     s32 data;
 
-    model = (s32)arg1->lights[arg5];
+    model = (s32)arg1->lights[viewport];
     if (model != 0) {
         data = (s32)arg1->ambient;
         if (data != 0) {
@@ -2343,17 +2343,17 @@ s32 func_151462C8(s32 arg0, EffectLights *arg1, u8 arg2, struct127 *arg3,
             }
             switch (arg2) {
                 case 1:
-                    arg0 = func_1515E544(arg0, (s32)arg3->viewLights[arg5],
+                    gdl = func_1515E544(gdl, (s32)arg3->viewLights[viewport],
                         arg3->lightCounts[0], arg3->lightCounts[1], arg3->ambientLight);
                     break;
                 case 2:
-                    arg0 = func_1515E544(arg0, D_800D9E10[arg5],
+                    gdl = func_1515E544(gdl, D_800D9E10[viewport],
                         D_800D9E20, D_800D9E21,
-                        &D_800D9BD0[arg5][gFrameBufferIndex]);
+                        &D_800D9BD0[viewport][gFrameBufferIndex]);
                     break;
                 default:
                 case 0:
-                    arg0 = func_1515D914(arg0, arg5, (s32)arg6[0],
+                    gdl = func_1515D914(gdl, viewport, (s32)arg6[0],
                         (s32)arg6[1], (s32)arg6[2], arg8, model,
                         arg1->maxLights, data, &arg1->count, arg1->mask,
                         0, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), 0);
@@ -2361,7 +2361,7 @@ s32 func_151462C8(s32 arg0, EffectLights *arg1, u8 arg2, struct127 *arg3,
             }
         }
     }
-    return arg0;
+    return gdl;
 }
 
 u8 func_151464B8(s16 *arg0) {

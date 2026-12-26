@@ -514,7 +514,7 @@ void func_1511BEBC(PlacedObject *arg0) {
     flag4 = arg0->state & 4;
     flag8 = arg0->state & 8;
     speed = arg0->unk_84.f;
-    if (gLevel == 10) {
+    if (gLevel == LEVEL_W2_BOILERROOM) {
         radiusSq = SQ(arg0->scaleZ * 100.0f);
         if (arg0->unk_7C.w == 0) {
             if (arg0->y == 0) {
@@ -700,7 +700,7 @@ void func_1511C638(PlacedObject *arg0) {
 
     state = arg0->state & 3;
     child = &arg0[1];
-    if (gLevel == 4) {
+    if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
         other = &arg0[2];
     } else {
         other = NULL;
@@ -858,9 +858,9 @@ void func_1511CB44(Game1483E0Flame *arg0) {
     s32 wave_t;
 
     rate = 0.0f;
-    if (gLevel == 4) {
+    if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
         mode = 0;
-    } else if (gLevel == 0x13) {
+    } else if (gLevel == LEVEL_W2_HARBOUR) {
         mode = 1;
         if (arg0->kind == 0xFE) {
             rate = 0.453f;
@@ -916,7 +916,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
         }
         state->pulsing = 0;
         state->pulse = 0;
-        if (gLevel == 4) {
+        if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (arg0->kind != 0xF2) {
                 if (arg0->kind == 0xF1) {
                     state->pulse_offset = 0;
@@ -1399,7 +1399,7 @@ void func_1511DF6C(PlacedObject *arg0) {
         break;
     case 0x54:
         attack = 0x17;
-        if (gLevel == 0x2D) {
+        if (gLevel == LEVEL_WMP_MAIN_WAR) {
             Game1483E0SwayBoss *boss = func_1509B570(0xBA);
 
             if (boss != NULL) {

@@ -20,7 +20,7 @@ void func_150064E0(void) {
     do {
         (*table)[index++] = 0;
     } while (index < 69);
-    D_800BE3DF = 0x18;
+    D_800BE3DF = LEVEL_W5_THRONE_ROOM;
     D_800BE3E8 = 0;
     D_800D2E45 = 1;
 }

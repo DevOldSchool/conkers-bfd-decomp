@@ -61,10 +61,10 @@ PointLight *func_1515D520(void) {
 }
 PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
-PointLight *func_1515D5AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9) {
-    return func_1515D5F8(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, (u8) (s32) arg9);
+PointLight *func_1515D5AC(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32 arg5, s32 arg6, s32 objectMask, s32 disabled, u8 group) {
+    return func_1515D5F8(arg0, arg1, arg2, range, arg4, arg5, arg6, objectMask, disabled, (u8) (s32) group);
 }
-PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, u8 arg9) {
+PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32 arg5, s32 arg6, s32 objectMask, s32 disabled, u8 group) {
     PointLight *temp_v0;
 
     temp_v0 = func_1515D520();
@@ -73,14 +73,14 @@ PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 
         temp_v0->color[0] = arg4;
         temp_v0->color[1] = arg5;
         temp_v0->color[2] = arg6;
-        temp_v0->objectMask = arg7;
-        temp_v0->disabled = arg8;
-        temp_v0->group = arg9;
+        temp_v0->objectMask = objectMask;
+        temp_v0->disabled = disabled;
+        temp_v0->group = group;
         temp_v0->hiddenViews = 0;
         temp_v0->position[0] = arg0;
         temp_v0->position[1] = arg1;
         temp_v0->position[2] = arg2;
-        temp_v0->range = arg3;
+        temp_v0->range = range;
         temp_v0->unk_2C[0] = 0x7F;
         temp_v0->unk_2C[1] = 0;
         temp_v0->unk_2C[2] = 0;
@@ -341,7 +341,7 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
 struct178 *func_1515EB84(s32, s32, s32, s32, LevelPointLink *);
 void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
 
-void func_1515E278(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 arg6) {
+void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 arg6) {
     struct178 *result;
     s32 i;
     s32 value;
@@ -354,7 +354,7 @@ void func_1515E278(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s
     s32 scale;
     u8 level;
 
-    result = func_1515EB84(arg0, arg1, arg2, arg3, D_800DCD80);
+    result = func_1515EB84(arg0, y, arg2, arg3, D_800DCD80);
     if (result != NULL) {
         arg4[0] = result->unk_18.w & 0xFF;
         arg4[1] = (result->unk_18.w >> 8) & 0xFF;
@@ -367,7 +367,7 @@ void func_1515E278(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s
         }
     }
     if (arg6 & 0x10) {
-        func_1515E43C(arg0, arg1, arg2, arg3, colorA, colorB, &amountA, &amountB);
+        func_1515E43C(arg0, y, arg2, arg3, colorA, colorB, &amountA, &amountB);
         out = arg4;
         for (i = 0; i < 3; i++) {
             level = (((0xFF - *out) * amountA) >> 8) + *out;
@@ -384,11 +384,11 @@ void func_1515E278(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s
     }
 }
 
-void func_1515E43C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 *arg4,
+void func_1515E43C(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4,
                    u8 *arg5, u8 *arg6, u8 *arg7) {
     struct178 *temp_v0;
 
-    temp_v0 = func_1515EB84(arg0, arg1, arg2, 0, D_800DCD84);
+    temp_v0 = func_1515EB84(arg0, y, arg2, 0, D_800DCD84);
     if (temp_v0 != 0) {
         arg4[0] = temp_v0->unk_18.w & 0xFF;
         arg4[1] = (temp_v0->unk_18.w >> 8) & 0xFF;
@@ -490,14 +490,14 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
 
 s32 func_150A1DA0(struct127 *, struct178 *, s32);
 
-struct178 *func_1515EB84(s32 arg0, s32 arg1, s32 arg2, s32 arg3, LevelPointLink *arg4) {
+struct178 *func_1515EB84(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
     struct127 actor;
     struct178 *entry;
 
     actor.x_position = (f32)arg0;
-    actor.y_position = (f32)arg1;
-    actor.groundY = (f32)arg1;
-    actor.old_y_position = (f32)arg1;
+    actor.y_position = (f32)y;
+    actor.groundY = (f32)y;
+    actor.old_y_position = (f32)y;
     actor.old_x_position = (f32)arg0;
     actor.z_position = (f32)arg2;
     actor.old_z_position = (f32)arg2;
@@ -658,14 +658,14 @@ void func_1515F10C(PointLight *arg0) {
     }
     memory_free((s32)var_a1);
 }
-void func_1515F170(s32 arg0, u8 arg1) {
+void func_1515F170(s32 arg0, u8 disabled) {
     PointLight *var_v0;
 
     var_v0 = D_800DCD78;
     if (var_v0 != 0) {
         do {
             if (arg0 == var_v0->group) {
-                var_v0->disabled = arg1;
+                var_v0->disabled = disabled;
             }
             var_v0 = var_v0->next;
         } while (var_v0 != 0);
@@ -674,21 +674,21 @@ void func_1515F170(s32 arg0, u8 arg1) {
 f32 func_15144598(struct178 *);
 extern void *func_10003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-WeightedZone *func_1515F1B0(s32 arg0) {
+WeightedZone *func_1515F1B0(s32 zone) {
     WeightedZone *var_v1;
 
     var_v1 = func_10003C6C(0x10, 1, 2, 0, 1);
     if (var_v1 == 0) {
         return 0;
     }
-    var_v1->zone = (struct178 *)arg0;
-    if (arg0 != 0) {
-        var_v1->volume = func_1514462C((struct178 *)arg0);
+    var_v1->zone = (struct178 *)zone;
+    if (zone != 0) {
+        var_v1->volume = func_1514462C((struct178 *)zone);
     } else {
         var_v1->volume = 0.0f;
     }
-    if (arg0 != 0) {
-        var_v1->area = func_15144598((struct178 *)arg0);
+    if (zone != 0) {
+        var_v1->area = func_15144598((struct178 *)zone);
     } else {
         var_v1->area = 0.0f;
     }
@@ -714,8 +714,8 @@ void func_1515F270(struct127 *arg0, struct178 *arg1) {
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
-void func_1515F2B8(struct127 *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6001D, arg0->facingAngle, -1);
+void func_1515F2B8(struct127 *actor, s32 arg1) {
+    func_1505D024(actor, 0x6001D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0State {
     u8 pad_0[0x3B];
@@ -829,8 +829,8 @@ void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
         }
     }
 }
-void func_1515FB94(struct127 *arg0, s32 arg1) {
-    func_1505D024(arg0, 0x6002D, arg0->facingAngle, -1);
+void func_1515FB94(struct127 *actor, s32 arg1) {
+    func_1505D024(actor, 0x6002D, actor->facingAngle, -1);
 }
 typedef struct Game18A8F0LookupResult {
     u8 pad0[0x98];
@@ -857,34 +857,34 @@ void func_1515FBC4(struct127 *arg0, s32 arg1) {
 }
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
-void func_1515FC34(s32 arg0, s32 arg1) {
-    func_1505D024((void *)arg0, 0x33, 0xC000, -1);
+void func_1515FC34(s32 actor, s32 arg1) {
+    func_1505D024((void *)actor, 0x33, 0xC000, -1);
 }
 void func_15136C3C(struct127 *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
 void func_1507CD64(u8 *, s32);
 s32 func_150AD960(s16, s16, s32, s32);
 
-void func_1515FC60(struct127 *arg0, struct178 *arg1) {
+void func_1515FC60(struct127 *actor, struct178 *arg1) {
     s32 distance;
     f32 limit;
     f32 scaled;
 
-    if (arg0->extension != 0 && arg0->extension->deathStage == 0) {
+    if (actor->extension != 0 && actor->extension->deathStage == 0) {
         if (arg1->unk_1C.w != 0) {
             scaled = (f32)arg1->unk_1C.w * 0.01f;
             distance = func_150AD960(arg1->x, arg1->z,
-                                     (s32)arg0->x_position,
-                                     (s32)arg0->z_position);
-            limit = (f32)arg1->halfWidth * scaled - (f32)arg0->collisionRadius;
+                                     (s32)actor->x_position,
+                                     (s32)actor->z_position);
+            limit = (f32)arg1->halfWidth * scaled - (f32)actor->collisionRadius;
             if ((f32)distance < limit) {
                 return;
             }
         }
-        func_1505D024(arg0, 0x2F, 0, -1);
-        func_15136C3C(arg0, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50((u8 *)arg0);
-        func_1507CD64((u8 *)arg0, 6);
+        func_1505D024(actor, 0x2F, 0, -1);
+        func_15136C3C(actor, 1, 1, 1, 1, 0, 0xFF, 1);
+        func_15145A50((u8 *)actor);
+        func_1507CD64((u8 *)actor, 6);
     }
 }
 

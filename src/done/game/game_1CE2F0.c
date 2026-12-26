@@ -702,7 +702,7 @@ void *func_15130374(void *, u8, s32, u8, s32);
 s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
                   f32 field54, f32 size, s16 duration, u8 alpha, s16 fadeSteps,
                   s16 trackSteps, s16 trackCurrent, s8 callbackIndex, u8 red,
-                  u8 green, u8 blue, u8 mode, s32 arg16) {
+                  u8 green, u8 blue, u8 mode, s32 group) {
     Game1CE2F0ParticleMotion motion;
     u8 *result;
     Game1CE2F0Particle packet;
@@ -752,7 +752,7 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
     packet.callbackSet = 2;
-    result = func_15130374(&packet, 1, 0x10, mode, arg16);
+    result = func_15130374(&packet, 1, 0x10, mode, group);
     if (result != NULL) {
         /* The ROM copies 8 bytes from the drag field, overlapping the track copy. */
         memcpy(result + 0xA8, &motion, 8);
@@ -778,21 +778,21 @@ void func_151A2960(SpriteEffect *arg0, s32 arg1) {
 }
 void func_151A2C24(Vec3f *, Vec3f *, s16, s16, f32, f32, f32, s32,
     f32, f32, f32, f32, s16, s16, s16, s16, s16, s16, s8, u8, s32, u8);
-void func_151A2A14(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6,
-    f32 arg7, f32 arg8, f32 arg9, f32 arg10, s16 arg11, s16 arg12, s16 arg13,
-    s16 arg14, s16 arg15, s16 arg16, s8 arg17, u8 arg18, s32 arg19) {
-    func_151A2C24(arg0, NULL, arg1, arg2, arg3, arg4, arg5, arg6,
-        arg7, arg8, arg9, arg10, arg11, arg12, arg13,
-        arg14, arg15, arg16, arg17, arg18, arg19, 1);
+void func_151A2A14(Vec3f *position, s16 arg1, s16 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6,
+    f32 speed, f32 drag, f32 arg9, f32 arg10, s16 lifeBase, s16 lifeRange, s16 arg13,
+    s16 arg14, s16 fadeSteps, s16 trackSteps, s8 eventIndex, u8 arg18, s32 arg19) {
+    func_151A2C24(position, NULL, arg1, arg2, arg3, arg4, arg5, arg6,
+        speed, drag, arg9, arg10, lifeBase, lifeRange, arg13,
+        arg14, fadeSteps, trackSteps, eventIndex, arg18, arg19, 1);
 }
 
-void func_151A2AD4(Vec3f *arg0, Vec3f *arg1, f32 arg2, f32 arg3, s32 arg4,
-    f32 arg5, f32 arg6, f32 arg7, f32 arg8, s16 arg9, s16 arg10,
-    s16 arg11, s16 arg12, s16 arg13, s16 arg14, s8 arg15, u8 arg16,
+void func_151A2AD4(Vec3f *position, Vec3f *origin, f32 arg2, f32 arg3, s32 arg4,
+    f32 speed, f32 drag, f32 arg7, f32 arg8, s16 lifeBase, s16 lifeRange,
+    s16 arg11, s16 arg12, s16 fadeSteps, s16 trackSteps, s8 eventIndex, u8 arg16,
     s32 arg17) {
-    func_151A2C24(arg0, arg1, 0, 0, 0.0f, arg2, arg3, arg4,
-        arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13,
-        arg14, arg15, arg16, arg17, 0);
+    func_151A2C24(position, origin, 0, 0, 0.0f, arg2, arg3, arg4,
+        speed, drag, arg7, arg8, lifeBase, lifeRange, arg11, arg12, fadeSteps,
+        trackSteps, eventIndex, arg16, arg17, 0);
 }
 /* One event-function type for the emitter callbacks: func_151A2C24 calls
    either through a single jalr with A1/A2 halfwords and A3 float bits. */
@@ -819,8 +819,8 @@ typedef struct Game1CE2F0EmitColors {
 extern Game1CE2F0EmitColors D_8008F8E8;
 
 void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
-    f32 arg5, f32 arg6, s32 count, f32 speed, f32 arg9, f32 arg10, f32 arg11,
-    s16 lifeBase, s16 lifeRange, s16 arg14, s16 arg15, s16 arg16, s16 arg17,
+    f32 arg5, f32 arg6, s32 count, f32 speed, f32 drag, f32 arg10, f32 arg11,
+    s16 lifeBase, s16 lifeRange, s16 arg14, s16 arg15, s16 fadeSteps, s16 trackSteps,
     s8 eventIndex, u8 owner, s32 list, u8 useAngles) {
     s16 minLife;
     u32 randA;
@@ -839,10 +839,10 @@ void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
     } else {
         emit = func_151A2BD0;
     }
-    if (arg16 < arg17) {
-        minLife = arg16;
+    if (fadeSteps < trackSteps) {
+        minLife = fadeSteps;
     } else {
-        minLife = arg17;
+        minLife = trackSteps;
     }
     t = 0.0f;
     step = 1.0f / count;
@@ -863,9 +863,9 @@ void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
         } else {
             randB = -1;
         }
-        func_151A26EC(position, &angles, &offset, arg9, (roll * arg11) + arg10,
+        func_151A26EC(position, &angles, &offset, drag, (roll * arg11) + arg10,
             (arg6 * t) + arg5, life + minLife, (randA % (u32)(arg15 + 1)) + arg14,
-            arg16, arg17, randB, eventIndex, colors.rgb[pick][0], colors.rgb[pick][1],
+            fadeSteps, trackSteps, randB, eventIndex, colors.rgb[pick][0], colors.rgb[pick][1],
             colors.rgb[pick][2], owner, list);
         t += step;
         count--;

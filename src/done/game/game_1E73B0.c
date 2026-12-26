@@ -69,16 +69,16 @@ typedef struct Game1E73B0Bound {
     struct127 *actor;
     u8 actorKey;            // the unique_id of the actor
 } Game1E73B0Bound;
-void *func_151B9F00(struct127 *arg0, u8 arg1, s32 arg2) {
+void *func_151B9F00(struct127 *actor, u8 arg1, s32 group) {
     MeshEffect *result;
     MeshEffectParams request;
     Game1E73B0Bound head;
 
-    if (arg0 == 0) {
+    if (actor == 0) {
         return 0;
     }
-    head.actor = arg0;
-    head.actorKey = arg0->unique_id;
+    head.actor = actor;
+    head.actorKey = actor->unique_id;
     request.flags = 2;
     request.updateCallback = -1;
     request.renderCallback = 3;
@@ -87,7 +87,7 @@ void *func_151B9F00(struct127 *arg0, u8 arg1, s32 arg2) {
     request.unk_34 = 0x1AD;
     request.viewMask = 0xFF;
     {
-        s32 actor_index = arg0 - gActors;
+        s32 actor_index = actor - gActors;
 
         if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
             if (D_8008FD90 == 2) {
@@ -111,7 +111,7 @@ void *func_151B9F00(struct127 *arg0, u8 arg1, s32 arg2) {
     request.unk_1C = 0x80;
     request.unk_20 = 0x20;
     request.kind = 2;
-    result = func_1513B5E0(&request, 1, 8, arg1, arg2);
+    result = func_1513B5E0(&request, 1, 8, arg1, group);
     if (result != 0) {
         memcpy((u8 *)(result + 1) + result->verticesSize,
                       &head, 8);
@@ -297,7 +297,7 @@ void func_15143134(const f32 *, f32 *, s32);
 void func_1514FCE8(s16 *, u8, s32);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 
-void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_151BA518(struct127 *arg0, u8 arg1, s32 group) {
     Game1E73B0Effect effect;
     Game71820Hit hit;
     Vec3f rotation;
@@ -350,7 +350,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
     } else {
         effect.field58 = 0;
     }
-    func_1514FCE8(&effect.field00, arg1, arg2);
+    func_1514FCE8(&effect.field00, arg1, group);
     if (arg0->jointMatrices != NULL && (arg0->hiddenViews & 0xF) != 0xF) {
         func_1504715C(&hit, arg0);
         transform = (s32)&arg0->jointMatrices[1];
@@ -415,7 +415,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     packet.angles.x += 109.0f;
                     packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                     packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
 
                     unit = 0.001f;
 
@@ -436,7 +436,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                     packet.angles = rotation;
                     packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                     packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                    func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
 
                     packet.field56 = 0x29;
                     for (i = 0; i != 4; i++) {
@@ -458,7 +458,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.angles = rotation;
                             packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
 
@@ -485,7 +485,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.angles.z += D_800AA660[j].z;
                             packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
 
@@ -512,7 +512,7 @@ void func_151BA518(struct127 *arg0, u8 arg1, s32 arg2) {
                             packet.angles.z += D_800AA6D8[k].z;
                             packet.rotationSpeed.x = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
                             packet.rotationSpeed.z = ((func_150ADA68() * 28864.0f) + -14432.0f) * unit;
-                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, arg2);
+                            func_1513264C(&packet, 3, 0xFF, &hit, 0, arg1, group);
                         }
                     }
                 }
@@ -698,7 +698,7 @@ void func_151BBEE4(Vec3f *, u8, s32);
 void func_151BBFBC(s32, s32, u8, s32);
 void func_151C0644(void *, u8, s32);
 
-void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
+void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     ParticleTriangle surface;
     Vec3f hit;
     Vec3f delta;
@@ -713,17 +713,17 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         delta.x = arg2[0] - arg1[0];
         delta.y = arg2[1] - arg1[1];
         delta.z = arg2[2] - arg1[2];
-        func_151C05A4(arg1, arg3, arg4);
-        func_151C05F0(arg1, arg3, arg4);
-        func_151C04F8(arg1, arg3, arg4);
-        func_151BBEE4((Vec3f *)arg1, arg3, arg4);
+        func_151C05A4(arg1, arg3, group);
+        func_151C05F0(arg1, arg3, group);
+        func_151C04F8(arg1, arg3, group);
+        func_151BBEE4((Vec3f *)arg1, arg3, group);
         if (func_150AC9C0(arg1[0], arg1[1], arg1[2], delta.x, delta.y, delta.z, NULL, surface.values,
                           &hit.x, &hit.y, &hit.z, NULL, &id, NULL, 0.0f) != 0) {
             if (func_15145C90(id) != 0) {
-                func_151BBFBC((s32)&surface, (s32)&hit, arg3, arg4);
+                func_151BBFBC((s32)&surface, (s32)&hit, arg3, group);
             }
             if (func_15144E80(&surface, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
-                func_151C0644(&hit, arg3, arg4);
+                func_151C0644(&hit, arg3, group);
             }
             burst.axis.x = -delta.x;
             burst.axis.y = -delta.y;
@@ -752,7 +752,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             burst.config.damping = 0.88000005f;
             burst.config.gravityBase = -0.39800003f;
             burst.config.gravityRange = 0.39100003f;
-            func_1514FBFC(&burst, arg3, arg4);
+            func_1514FBFC(&burst, arg3, group);
             {
             const s32 indices[9] = { 4, 4, 7, 8, 24, 25, 29, 30, 32 };
             const f32 factors[9] = { 1.0f, 1.0f, 0.15f, 0.15f, 1.0f, 1.0f, 0.097f, 1.0f, 0.2f };
@@ -775,7 +775,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             spray.sizeBase = 0.499f;
             spray.sizeRange = 0.70100003f;
             spray.spinRange = 21.502f;
-            func_15151D6C(&spray, (void *)indices, (void *)factors, 9, arg3, arg4);
+            func_15151D6C(&spray, (void *)indices, (void *)factors, 9, arg3, group);
             }
         }
     }
@@ -800,7 +800,7 @@ void func_151C0644(void *, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
-void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
+void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
     Vec3f center;
     Game1E73B0Effect effect;
     f32 contact[8];
@@ -815,11 +815,11 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         center.x = (arg2[0] + arg1[0]) * 0.5f;
         center.y = (arg2[1] + arg1[1]) * 0.5f;
         center.z = (arg2[2] + arg1[2]) * 0.5f;
-        func_151C04F8(&center.x, arg3, arg4);
-        func_151C05A4(&center.x, arg3, arg4);
-        func_151C05F0(&center.x, arg3, arg4);
+        func_151C04F8(&center.x, arg3, group);
+        func_151C05A4(&center.x, arg3, group);
+        func_151C05F0(&center.x, arg3, group);
         func_15055A2C(1, center.x, center.y, center.z, 0);
-        func_151BBEE4(&center, arg3, arg4);
+        func_151BBEE4(&center, arg3, group);
         effect.field00 = 0;
         effect.field02 = 0xFF;
         effect.field04 = -0x40;
@@ -850,7 +850,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
         } else {
             effect.field58 = 0;
         }
-        func_1514FCE8(&effect.field00, arg3, arg4);
+        func_1514FCE8(&effect.field00, arg3, group);
         func_1504715C(&ground, (void *)arg0);
         probe.x = center.x;
         probe.y = center.y + 100.0f;
@@ -859,9 +859,9 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             hit.x = probe.x;
             hit.y = ground;
             hit.z = probe.z;
-            func_151BBFBC((s32)contact, (s32)&hit, arg3, arg4);
+            func_151BBFBC((s32)contact, (s32)&hit, arg3, group);
             if (func_15144E80(contact, &normal, &tangent, &facing) != 0 && facing.y < 0.0f) {
-                func_151C0644(&hit, arg3, arg4);
+                func_151C0644(&hit, arg3, group);
             }
         }
         {
@@ -885,7 +885,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 arg4) {
             config.sizeBase = 0.24800001f;
             config.sizeRange = 0.09900001f;
             config.spinRange = 22.859001f;
-            func_15152190(&config, first, second, 3, 0.0f, 1, arg3, arg4);
+            func_15152190(&config, first, second, 3, 0.0f, 1, arg3, group);
         }
     }
 }
@@ -902,7 +902,7 @@ const Vec3f D_800AA79C = { -45.0f, -58.0f, -300.0f };
 const Game1EB6C0Choices D_800AA7A8 = { { 96, 97, 98, 99 } };
 
 
-void func_151BBEE4(Vec3f *arg0, u8 arg1, s32 arg2) {
+void func_151BBEE4(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -915,7 +915,7 @@ void func_151BBEE4(Vec3f *arg0, u8 arg1, s32 arg2) {
     position[2] = (s32)arg0->z;
     light_effect_create(&descriptor, position,
                   (func_150ADA20() % 21U) + 0x1E,
-                  0xFF, 0x61, 0x36, 0xFF, 0, 0, arg1, arg2);
+                  0xFF, 0x61, 0x36, 0xFF, 0, 0, arg1, group);
 }
 
 f32 func_150ADA68(void);
@@ -937,9 +937,9 @@ void func_151BBFBC(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
                   (func_150ADA20() % 205U) + 0x12B,
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
-void func_151BC074(struct127 *arg0) {
-    if (arg0 != 0) {
-        func_15160CDC(arg0, 1, (void *)&D_800AA760, (void *)&D_800AA76C, 0.017699f, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
+void func_151BC074(struct127 *actor) {
+    if (actor != 0) {
+        func_15160CDC(actor, 1, (void *)&D_800AA760, (void *)&D_800AA76C, 0.017699f, 2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
     }
 }
 typedef struct Game1E73B0Owner {
@@ -990,15 +990,15 @@ typedef struct Game1E73B0GlowPayload {
     Game1E73B0Link link;
 } Game1E73B0GlowPayload;
 
-void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
+void func_151BC104(Game1E73B0Owner *owner, u8 arg1, s32 group) {
     if (gViewLastIndex < 2 && D_8008FD8C < 5) {
         BloodTrailEffect *spark_result;
         Game1E73B0Spark spark;
         Game1E73B0Link sparkLink;
 
-        spark.x = &arg0->x;
-        spark.y = &arg0->y;
-        spark.z = &arg0->z;
+        spark.x = &owner->x;
+        spark.y = &owner->y;
+        spark.z = &owner->z;
         spark.duration = 0x12C;
         spark.size = 15.0f;
         spark.scale = 0.30339998f * D_800DCA24;
@@ -1006,9 +1006,9 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         spark.field17 = 4;
         spark.field18 = 1;
         spark.field19 = 0;
-        sparkLink.owner = arg0;
-        sparkLink.id = arg0->id;
-        spark_result = func_15134908(&spark, 8, arg1, arg2);
+        sparkLink.owner = owner;
+        sparkLink.id = owner->id;
+        spark_result = func_15134908(&spark, 8, arg1, group);
         if (spark_result != NULL) {
             memcpy(spark_result + 1, &sparkLink, 8);
         }
@@ -1025,30 +1025,30 @@ void func_151BC104(Game1E73B0Owner *arg0, u8 arg1, s32 arg2) {
         } glow;
 
         spawn.capacity = 0x28;
-        spawn.position.x = arg0->x;
-        spawn.position.y = arg0->y;
-        spawn.position.z = arg0->z;
+        spawn.position.x = owner->x;
+        spawn.position.y = owner->y;
+        spawn.position.z = owner->z;
         spawn.duration = 0x12C;
         spawn.flags = 6;
         spawn.callbackSet = 0xC;
-        track.owner = arg0;
-        track.id = arg0->id;
+        track.owner = owner;
+        track.id = owner->id;
         track.position = spawn.position;
         track.field14 = 0.0f;
         track.field18 = 0.0f;
         track.field20 = -16384.0f;
         track.field1C = -16384.0f;
-        track_result = func_15147A80(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, arg1, arg2);
+        track_result = func_15147A80(&spawn, (void *)0x28, 0x14, 0xA, 0xA, 0xA, 0, 0, 0, arg1, group);
         if (track_result != NULL) {
             memcpy(track_result->data, &track, 0x24);
         }
-        glowLink.owner = arg0;
-        glowLink.id = arg0->id;
+        glowLink.owner = owner;
+        glowLink.id = owner->id;
         glow.settings.flags = 2;
         glow.settings.updateCallback = 0xE;
         glow.settings.timer = 0x12C;
         glow.settings.callbackSet = 0x1F;
-        glow_result = func_15163414(&glow.settings, &arg0->x, &arg0->y, &arg0->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, arg2);
+        glow_result = func_15163414(&glow.settings, &owner->x, &owner->y, &owner->z, 0, 0, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 8, arg1, group);
         if (glow_result != 0) {
             memcpy(&((Game1E73B0GlowPayload *)(glow_result + 1))->link, &glowLink, 8);
         }

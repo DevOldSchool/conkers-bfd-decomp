@@ -337,25 +337,25 @@ void *func_15094F40(void *);
 void *func_15096934(void *);
 void func_1518CA04(s32);
 
-Gfx *func_1508FD38(register Gfx *arg0) {
+Gfx *func_1508FD38(register Gfx *gdl) {
     Gfx *original;
     s32 index;
     s32 step;
     s32 overflow;
     s16 rows[33];
 
-    original = arg0;
-    if (gLevel == 0x1D) return arg0;
-    { Gfx *packet0 = arg0++; packet0->words.w0 = 0xDB0E0000; packet0->words.w1 = D_800D2454; }
-    { Gfx *packet1 = arg0++; packet1->words.w0 = 0xDA380007; packet1->words.w1 = (u32)D_800D23D0; }
+    original = gdl;
+    if (gLevel == LEVEL_FRONTEND) return gdl;
+    { Gfx *packet0 = gdl++; packet0->words.w0 = 0xDB0E0000; packet0->words.w1 = D_800D2454; }
+    { Gfx *packet1 = gdl++; packet1->words.w0 = 0xDA380007; packet1->words.w1 = (u32)D_800D23D0; }
     if (D_800BE616 != 0) {
-        arg0 = func_150918EC(arg0);
-        overflow = D_800BEBA4 < arg0 - *(D_800BE9C8 + gFrameBufferIndex) ? 1 : 0;
+        gdl = func_150918EC(gdl);
+        overflow = D_800BEBA4 < gdl - *(D_800BE9C8 + gFrameBufferIndex) ? 1 : 0;
         if (overflow != 0) return original;
-        return arg0;
+        return gdl;
     }
-    if (D_800D2458 != 0) arg0 = func_150938BC(arg0);
-    if (D_800C35EA[0] == 1) return arg0;
+    if (D_800D2458 != 0) gdl = func_150938BC(gdl);
+    if (D_800C35EA[0] == 1) return gdl;
     if (D_8008CD00 != 0) {
         step = 0x400;
         if (D_8008FE1C != 1.0f) {
@@ -364,20 +364,20 @@ Gfx *func_1508FD38(register Gfx *arg0) {
         } else {
             for (index = 0; index < 33; index++) *(rows + index) = index;
         }
-        arg0 = func_15093B58(arg0, step, rows, 0x2C30, 1);
+        gdl = func_15093B58(gdl, step, rows, 0x2C30, 1);
     }
-    if (D_800D2428.x != (f32)D_8009DCB4[0]) arg0 = func_150900F0(arg0, 0);
+    if (D_800D2428.x != (f32)D_8009DCB4[0]) gdl = func_150900F0(gdl, 0);
     else if (D_800D2588 != 0) {
         func_1518CA04(0xB8);
         D_800D2588 = 0;
     }
-    arg0 = func_150911F4(arg0);
-    arg0 = func_15094F40(arg0);
-    arg0 = func_15090630(arg0);
-    arg0 = func_15096934(arg0);
-    overflow = D_800BEBA4 < arg0 - *(D_800BE9C8 + gFrameBufferIndex) ? 1 : 0;
+    gdl = func_150911F4(gdl);
+    gdl = func_15094F40(gdl);
+    gdl = func_15090630(gdl);
+    gdl = func_15096934(gdl);
+    overflow = D_800BEBA4 < gdl - *(D_800BE9C8 + gFrameBufferIndex) ? 1 : 0;
     if (overflow != 0) return original;
-    return arg0;
+    return gdl;
 }
 s32 func_1518C900(s32);
 void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
@@ -848,7 +848,7 @@ Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
     return arg0;
 }
 
-void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 flagsRaw) {
     s32 seconds;
     s32 minutes;
     s32 shift;
@@ -871,14 +871,14 @@ void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         } else {
             shift = 0;
         }
-        func_15042D94(arg0 - shift - 8, arg1, arg3, "%d", minutes);
+        func_15042D94(arg0 - shift - 8, arg1, flagsRaw, "%d", minutes);
         rem = seconds % 60;
-        func_15042D94(arg0, arg1, arg3, ":%02d", rem);
-        func_15042D94(arg0 + 0x10, arg1, arg3, ":%02d", hundredths);
+        func_15042D94(arg0, arg1, flagsRaw, ":%02d", rem);
+        func_15042D94(arg0 + 0x10, arg1, flagsRaw, ":%02d", hundredths);
     } else {
-        func_15042D94(arg0 - 8, arg1, arg3, "--");
-        func_15042D94(arg0, arg1, arg3, ": --");
-        func_15042D94(arg0 + 0x10, arg1, arg3, ": --");
+        func_15042D94(arg0 - 8, arg1, flagsRaw, "--");
+        func_15042D94(arg0, arg1, flagsRaw, ": --");
+        func_15042D94(arg0 + 0x10, arg1, flagsRaw, ": --");
     }
 }
 
@@ -1076,7 +1076,7 @@ Gfx *func_150918EC(Gfx *dl) {
                         adjust = -3;
                         break;
                     default:
-                        if (gLevel == 0x1A) {
+                        if (gLevel == LEVEL_WMP_HEIST) {
                             icon = 4;
                             adjust = 4;
                         } else {
@@ -1258,8 +1258,8 @@ Gfx *func_150918EC(Gfx *dl) {
                 x = ((s32)D_800BE628[i].right - 15) << 2;
                 y = ((s32)D_800BE628[i].top + 5) << 2;
                 switch (gLevel) {
-                case 0x1A:
-                case 0x3F:
+                case LEVEL_WMP_HEIST:
+                case LEVEL_WMP_RAPTOR:
                     rowA = 11;
                     rowB = 14;
                     tileS = 0x200;

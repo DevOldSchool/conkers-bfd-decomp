@@ -555,7 +555,7 @@ void func_1510FC34(s32 arg0) {
         D_800DBE30[arg0] = index;
         func_150A6760(arg0);
     }
-    if (gLevel == 0x3C) {
+    if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
         func_150F33F8(arg0);
     }
 }

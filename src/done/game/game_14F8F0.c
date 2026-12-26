@@ -194,32 +194,32 @@ f32 math_angle_difference(f32, f32);
 void func_15123A54(void *);
 void func_1512E140(void *);
 
-void func_15122980(Game14F8F0Actor *arg0) {
+void func_15122980(Game14F8F0Actor *camera) {
     f32 sp44[3];
     f32 sp38[3];
     f32 sp34;
     f32 sp30;
 
-    if (arg0->state != 4) {
-        vector_subtract(&arg0->origin, arg0->second, sp44);
-        vector_subtract(&arg0->origin, &arg0->first, sp38);
+    if (camera->state != 4) {
+        vector_subtract(&camera->origin, camera->second, sp44);
+        vector_subtract(&camera->origin, &camera->first, sp38);
         sp34 = func_15048FC8(sp44);
         sp30 = func_15048FC8(sp38);
-        if (arg0->enabled == 0) {
-            arg0->targetYawTurnFraction = 0.0f;
-        } else if ((arg0->flags & 0x100000) ||
-                   ((arg0->relativeYaw > 180.0f) &&
-                    (arg0->relativeYaw < 270.0f))) {
-            arg0->targetYawTurnFraction = 0.75f;
+        if (camera->enabled == 0) {
+            camera->targetYawTurnFraction = 0.0f;
+        } else if ((camera->flags & 0x100000) ||
+                   ((camera->relativeYaw > 180.0f) &&
+                    (camera->relativeYaw < 270.0f))) {
+            camera->targetYawTurnFraction = 0.75f;
         } else {
-            arg0->targetYawTurnFraction = 0.5f;
+            camera->targetYawTurnFraction = 0.5f;
         }
-        math_spring_to_target(&arg0->yawTurnFraction, arg0->targetYawTurnFraction,
-                        &arg0->yawTurnFractionVelocity, 1.0f, 2.0f, arg0->timeStep);
-        arg0->field37C += math_angle_difference(sp34, sp30) * arg0->yawTurnFraction;
-        arg0->yawRadians = arg0->field37C * 0.017453292f;
+        math_spring_to_target(&camera->yawTurnFraction, camera->targetYawTurnFraction,
+                        &camera->yawTurnFractionVelocity, 1.0f, 2.0f, camera->timeStep);
+        camera->field37C += math_angle_difference(sp34, sp30) * camera->yawTurnFraction;
+        camera->yawRadians = camera->field37C * 0.017453292f;
     }
-    func_15123A54(arg0);
-    func_1512E140(arg0);
-    func_1512A390(arg0);
+    func_15123A54(camera);
+    func_1512E140(camera);
+    func_1512A390(camera);
 }

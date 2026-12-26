@@ -248,7 +248,7 @@ Gfx *func_1516C934(Gfx *, TextBoxEffect *, u8, u8, u8, u8);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 
-Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
+Gfx *func_1516B6BC(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
     Game197F20Sprite sprite;
     // RULE-EXCEPTION: frame, the reference reserves a home at 0x80($sp) that no instruction touches; without this local score
     // 204. Reading arg1->width directly in both scaleX expressions with the local unused gives the same bytes, so where it is
@@ -259,7 +259,7 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     s32 dim;
     s32 scale;
     s32 full;
-    Gfx *original = arg0;
+    Gfx *original = gdl;
     // RULE-EXCEPTION: compiler-deleted reads (ruling of 2026-12-25): texWidth and texHeight are read here
     // and never used. The ROM has no instruction for these reads; it only reserves two homes that no instruction touches
     // (frame 0x98) and keeps the converted D_8009055C[0].width and .height in $f0 and $f2 and the camera width in $f14. The same reads
@@ -274,10 +274,10 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
         dim = 0;
     }
     if (arg1->unk_E == 0) {
-        return arg0;
+        return gdl;
     }
     if (D_800E0BDC == 0) {
-        return arg0;
+        return gdl;
     }
     D_800D2DA8 = D_800D2DA9 = D_800D2DAA = 0;
     scale = D_800E0BDC + 1;
@@ -290,18 +290,18 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     offsetY = D_8009057C.height * (arg1->height / D_8009055C[0].height) * 0.5f * arg1->unk_28;
     arg1->drawX = func_15047C00(arg1->angle + 3.1415927f) * (arg1->width * 0.5f) * 1.15f * arg1->unk_28 + arg1->outX - offsetX;
     arg1->drawY = func_15047D60(arg1->angle + 3.1415927f) * (arg1->height * 0.5f) * 1.04f * arg1->unk_28 + arg1->outY - offsetY;
-    gDPPipeSync(arg0++);
-    gDPSetCombine(arg0++, 0x30B261, 0xFF67FFFF);
-    gDPSetOtherMode(arg0++, 0x2C0F, D_800A4AC8[25][0] | D_800A4AC8[25][1] | 4);
+    gDPPipeSync(gdl++);
+    gDPSetCombine(gdl++, 0x30B261, 0xFF67FFFF);
+    gDPSetOtherMode(gdl++, 0x2C0F, D_800A4AC8[25][0] | D_800A4AC8[25][1] | 4);
     if (arg1->config->flags & 2) {
         sprite.alpha = arg1->unk_1B[0] * 64.0f / 255.0f;
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
     if (dim == 0) {
-        arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->drawX + 5.0f, arg1->drawY + -5.0f);
+        gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->drawX + 5.0f, arg1->drawY + -5.0f);
     }
     if (arg1->angle > 0.0f && arg1->angle < 3.1415927f) {
         sprite.flip &= ~2;
@@ -313,7 +313,7 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     } else {
         sprite.flip &= ~1;
     }
-    full = (D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+    full = (D_800BEBA4 < gdl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
@@ -321,37 +321,37 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
         if (arg1->state == 1) {
             arg1->unk_70 = arg1->x;
         }
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[1] * 64.0f / 255.0f;
         sprite.alpha = (sprite.alpha * scale) >> 8;
         if (arg1->angle > 1.5707964f) {
             arg1->unk_70 += ((arg1->outX + offsetX) - arg1->unk_70) * 0.3f;
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->unk_70, arg1->outY - offsetY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
         } else {
             arg1->unk_70 += ((arg1->outX - offsetX) - arg1->unk_70) * 0.3f;
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->unk_70, arg1->outY - offsetY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
         }
         sprite.scaleX /= 2;
         sprite.scaleY /= 2;
         sprite.alpha = arg1->unk_1B[2] * 64.0f / 255.0f;
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX - 2.5f, arg1->outY + -2.5f);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX - 2.5f, arg1->outY + -2.5f);
         } else {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX + 2.5f, arg1->outY + -2.5f);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX + 2.5f, arg1->outY + -2.5f);
         }
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
         if (dim == 0) {
             if (arg1->angle > 1.5707964f) {
-                arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, (arg1->outX + offsetX) - 2.5f, (arg1->outY - offsetY) + -2.5f);
+                gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, (arg1->outX + offsetX) - 2.5f, (arg1->outY - offsetY) + -2.5f);
             } else {
-                arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, (arg1->outX - offsetX) + 2.5f, (arg1->outY - offsetY) + -2.5f);
+                gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, (arg1->outX - offsetX) + 2.5f, (arg1->outY - offsetY) + -2.5f);
             }
         }
     }
-    full = (D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+    full = (D_800BEBA4 < gdl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
@@ -369,9 +369,9 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
         sprite.alpha = 0xFF;
     }
     sprite.alpha = (sprite.alpha * scale) >> 8;
-    gDPPipeSync(arg0++);
-    gDPSetCombine(arg0++, 0x30B261, 0xFF67FFFF);
-    gDPSetOtherMode(arg0++, 0x2C0F, D_800A4AC8[25][0] | D_800A4AC8[25][1] | 4);
+    gDPPipeSync(gdl++);
+    gDPSetCombine(gdl++, 0x30B261, 0xFF67FFFF);
+    gDPSetOtherMode(gdl++, 0x2C0F, D_800A4AC8[25][0] | D_800A4AC8[25][1] | 4);
     if (arg1->angle > 0.0f && arg1->angle < 3.1415927f) {
         sprite.flip &= ~2;
     } else {
@@ -385,33 +385,33 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     sprite.scaleX = (arg1->width / D_8009055C[0].width) * 2355.2f * arg1->unk_28;
     sprite.scaleY = (arg1->height / D_8009055C[0].height) * 4259.84f * arg1->unk_28;
     if (arg1->config->flags & 2) {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[1];
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->unk_70, arg1->outY - offsetY);
+        gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
         sprite.scaleX /= 2;
         sprite.scaleY /= 2;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[2];
         sprite.alpha = (sprite.alpha * scale) >> 8;
         if (arg1->angle > 1.5707964f) {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX, arg1->outY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX, arg1->outY);
         } else {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX, arg1->outY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX, arg1->outY);
         }
     } else if (arg1->config->flags & 8) {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009059C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009059C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
         } else {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
         }
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
         } else {
-            arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
         }
     }
     width = arg1->width;
@@ -420,16 +420,16 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     if (arg1->config->flags & 2) {
         sprite.alpha = arg1->unk_1B[0];
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        arg0 = (Gfx *)func_15094F70((s32)arg0, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, &D_8009056C, 0, &sprite, 0, 0, 0, 2, 3);
     } else {
-        arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
+        gdl = (Gfx *)func_15094F70((s32)gdl, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
-    arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
-    full = (D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+    gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
+    full = (D_800BEBA4 < gdl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
-    return func_1516C934(arg0, arg1, 0, 0, 0, (arg1->unk_1A * scale) >> 8);
+    return func_1516C934(gdl, arg1, 0, 0, 0, (arg1->unk_1A * scale) >> 8);
 }
 
 u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2) {
@@ -471,7 +471,7 @@ u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2) {
 }
 Gfx *func_150417AC(Gfx *, f32, f32, const u8 *, u8, u8, u8, u8, f32, f32, s32);
 
-Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8 arg5) {
+Gfx *func_1516C934(Gfx *gdl, TextBoxEffect *arg1, u8 red, u8 green, u8 blue, u8 alpha) {
     Gfx *original;
     s32 index;
     u8 line[80];
@@ -487,7 +487,7 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
     // RULE-EXCEPTION: interchangeable, the reference keeps this copy in $t0 (0x1516C98C move $t0,$s2) and the newline loop
     // reads through it (0x1516C9EC lw $t9,0x24($t0)); without the copy the frame is 0x118 instead of 0x120
     text = arg1;
-    original = arg0;
+    original = gdl;
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
     // so its wording and position are a guess; `arg1 != NULL` or a flags test gives the same bytes. Without it
     // 0x1516C994 li $s7,10 moves up to 0x1516C94C and 0x1516C9F0 addu $v0,$t9,$s3 disappears (score 802)
@@ -498,13 +498,13 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
 
         x = arg1->screenX - arg1->unk_30;
         y = arg1->screenY - arg1->unk_34;
-        gSPDisplayList(arg0++, D_800859A0);
+        gSPDisplayList(gdl++, D_800859A0);
         first = 1;
         while (text->text[index] == '\n') {
             index++;
         }
         do {
-            if ((D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0) {
+            if ((D_800BEBA4 < gdl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0) {
                 return original;
             }
             // RULE-EXCEPTION: interchangeable, 0x1516CA4C adds the index first (addu $a0,$s3,$v1);
@@ -538,11 +538,11 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
                     offset = 0.0f;
                 }
                 if (flags & 0x40000) {
-                    arg0 = func_150417AC(arg0, x + offset + 1.0f, y, line, 255, 255, 255, arg5, 4096.0f, 4096.0f, count);
+                    gdl = func_150417AC(gdl, x + offset + 1.0f, y, line, 255, 255, 255, alpha, 4096.0f, 4096.0f, count);
                 } else if (!(flags & 4)) {
-                    arg0 = func_150417AC(arg0, x + offset + 1.0f, y, line, 0, 0, 0, arg5, 4096.0f, 4096.0f, count);
+                    gdl = func_150417AC(gdl, x + offset + 1.0f, y, line, 0, 0, 0, alpha, 4096.0f, 4096.0f, count);
                 } else {
-                    arg0 = func_150417AC(arg0, x + offset, y, line, arg2, arg3, arg4, arg5, 4096.0f, 4096.0f, count);
+                    gdl = func_150417AC(gdl, x + offset, y, line, red, green, blue, alpha, 4096.0f, 4096.0f, count);
                 }
                 count = 0;
                 y += spacing;
@@ -550,7 +550,7 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
                 count++;
             }
         } while (text->text[index++] != '\0');
-        return arg0;
+        return gdl;
     }
 }
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);

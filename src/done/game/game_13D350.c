@@ -25,7 +25,7 @@ struct Game13D350Command *func_15110544(struct Game13D350Command *, s32, s32, s3
 s32 func_151108C4(f32, f32, f32, f32, f32);
 void *func_1501A490(void *, s16, s32, s32, s32, s32);
 
-Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 arg1) {
+Game13D350ViewWord *func_1510FEA0(Game13D350ViewWord *arg0, s32 level) {
     s32 left;
     f32 pitch;
     f32 yaw;
@@ -158,20 +158,20 @@ void *func_1501A680(void *);
 void *func_1501A6CC(void *, s32, s32, s32, s32);
 
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xF800) | (((g) << 3) & 0x7C0) | (((b) >> 2) & 0x3E) | ((a) & 0x1))
-Game13D350Command *func_15110544(Game13D350Command *arg0, s32 arg1, s32 arg2, s32 arg3,
-                                 s32 arg4, s32 arg5, s32 arg6, u8 arg7) {
+Game13D350Command *func_15110544(Game13D350Command *arg0, s32 ulx, s32 uly, s32 lrx,
+                                 s32 lry, s32 arg5, s32 arg6, u8 arg7) {
     { Game13D350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     { Game13D350Command *command = arg0++; command->w0 = 0xEF302C0F; command->w1 = 4; }
     arg0 = func_1501A680(arg0);
     { Game13D350Command *command = arg0++; command->w0 = 0xF7000000; command->w1 = (GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1) << 16) | GPACK_RGBA5551((u8)arg5, (u8)arg6, arg7, 1); }
-    return func_1501A6CC(arg0, arg1, arg2, arg3, arg4);
+    return func_1501A6CC(arg0, ulx, uly, lrx, lry);
 }
 
 s32 func_15110600(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 *temp_v0;
 
-    if ((gLevel == 0x1B) || (gLevel == 0x1E) ||
-        ((gLevel == 0x31) &&
+    if ((gLevel == LEVEL_W2_LIFTTUNNEL) || (gLevel == LEVEL_W2_FLAMETUNNEL) ||
+        ((gLevel == LEVEL_W1_ROCK_SOLID) &&
          (gCameras->actorExtension->currentAction == 3))) {
         temp_v0 = D_800DBEA8;
         arg0 = (s32)func_15110544((void *)arg0, 2, 0, D_800BE620 - 2,
@@ -216,24 +216,24 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 result;
 
     switch (gLevel) {
-    case 0x6:
-    case 0x3B:
+    case LEVEL_THE_WINDMILL:
+    case LEVEL_W1_WINDMILL_EXPLODED:
         result = arg1 * 40.0f / 1800.0f + 200.0f;
         break;
-    case 0x14:
+    case LEVEL_W1_DINO_ARENA:
         result = arg1 * 22.0f / 1800.0f + 113.0f;
         break;
-    case 0xC:
+    case LEVEL_W1_BARN_OUTSIDE:
         result = arg1 * 90.0f / 1800.0f + 150.0f;
         break;
-    case 0x0:
+    case LEVEL_W1_BULL_PADDOCK:
         if (arg1 < 1600.0f && arg3 > 26.0f) {
             result = 0;
         } else {
             result = arg1 * 51.0f / 1800.0f + 134.0f;
         }
         break;
-    case 0x7:
+    case LEVEL_W1_DOG_FISH:
         if (arg2 < -1100.0f) {
             result = 0x140;
         } else if (arg3 > 20.0f) {
@@ -242,17 +242,17 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
             result = arg1 * 54.0f / 1800.0f + 167.0f;
         }
         break;
-    case 0x41:
+    case LEVEL_W3_HORROR_INTRO:
         result = 0x89;
         break;
-    case 0x3C:
+    case LEVEL_W3_HAUNTED_HOUSE:
         if (arg2 < -1650.0f || (arg0 > 3495.0f && arg0 < 4578.0f && arg2 < 2960.0f)) {
             result = 0x140;
         } else {
             result = 0;
         }
         break;
-    case 0xB: {
+    case LEVEL_W1_COG_LAND: {
         s32 flag = 0;
 
         if (func_150A29C8(0, 0x18) == 1) {
@@ -279,7 +279,7 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         }
     }
         break;
-    case 0x13:
+    case LEVEL_W2_HARBOUR:
         if (D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1)) {
             result = 0x140;
         } else if (arg1 < 1900.0f) {
@@ -288,19 +288,19 @@ s32 func_151108C4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4) {
             result = 0x140;
         }
         break;
-    case 0x1C:
+    case LEVEL_W2_CANYON:
         result = arg1 * 34.0f / 1800.0f + 130.0f;
         break;
-    case 0xE:
+    case LEVEL_W2_TANK_FACTORY:
         result = 0xA5;
         break;
-    case 0x39:
+    case LEVEL_W5_BANK_ENTRANCE:
         result = 0x54;
         break;
-    case 0x2D:
+    case LEVEL_WMP_MAIN_WAR:
         result = arg1 * 53.0f / 1800.0f + 139.0f;
         break;
-    case 0x30:
+    case LEVEL_WMP_BEACH_WAR:
         result = arg1 * 53.0f / 1800.0f + 139.0f;
         break;
     default:
@@ -530,10 +530,10 @@ void func_1510D694(s32);
 void func_15111858(void);
 s32 func_1502B7F0(void **, s32, ...);
 
-void func_1511172C(s32 arg0) {
+void func_1511172C(s32 selection) {
     s32 i;
 
-    if (arg0 == 1) {
+    if (selection == 1) {
         D_800B0DF0->mode = 1;
         if (D_800DBE80 != 0) {
             memory_free((s32) D_800DBE80);
@@ -541,7 +541,7 @@ void func_1511172C(s32 arg0) {
         func_15111858();
         return;
     }
-    if ((arg0 != D_800B0DF0->selection) && (D_800B0DF0->mode == 4)) {
+    if ((selection != D_800B0DF0->selection) && (D_800B0DF0->mode == 4)) {
         i = 0;
         if (D_80038080 != 0) {
             do {
@@ -550,7 +550,7 @@ void func_1511172C(s32 arg0) {
             } while (i != 0x168);
         }
         memory_free((s32) D_800DBE80);
-        D_800B0DF0->selection = (u8) arg0;
+        D_800B0DF0->selection = (u8) selection;
         func_1502B7F0(&D_800DBE80, 2, 0xD, D_800B0DF0->selection);
     }
 }
@@ -653,7 +653,7 @@ Game13D350ViewDraw D_800891D8[] = {
 };
 
 Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
-                                 f32 arg6, s32 arg7) {
+                                 f32 arg6, s32 limit) {
     s32 i;
     s32 end;
     s32 start;
@@ -685,13 +685,13 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     } else {
         fov = 95.0f;
     }
-    if (gLevel == 0x41) {
+    if (gLevel == LEVEL_W3_HORROR_INTRO) {
         arg5 -= 119.0f;
         if (arg5 < 0.0f) {
             arg5 += 360.0f;
         }
-    } else if (gLevel == 0x3C ||
-               (gLevel == 0x13 && D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1))) {
+    } else if (gLevel == LEVEL_W3_HAUNTED_HOUSE ||
+               (gLevel == LEVEL_W2_HARBOUR && D_800C35EA[0] == 1 && (D_800C35E8[0] == 2 || D_800C35E8[0] == 1))) {
         arg0 = func_15110544(arg0, (s32)D_800BE628[gViewCurrent].left, (s32)D_800BE628[gViewCurrent].top, (s32)(D_800BE628[gViewCurrent].right - 1.0f),
                              (s32)D_800BE628[gViewCurrent].bottom, 0, 0, 0);
     }
@@ -723,11 +723,11 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
     vertexBase = 0;
     vertices = D_800DBE88[gViewCurrent][gFrameBufferIndex];
     lastTile = -1;
-    if (arg7 < 0) {
-        arg7 = 0;
+    if (limit < 0) {
+        limit = 0;
     }
-    end = (gLevel == 0xC) ? 6 : 5;
-    start = (gLevel != 0x19) ? 0 : 4;
+    end = (gLevel == LEVEL_W1_BARN_OUTSIDE) ? 6 : 5;
+    start = (gLevel != LEVEL_W1_VOLCANO_INSIDE) ? 0 : 4;
     for (i = start; i < end; i++) {
         switch (i) {
             case 0:
@@ -756,7 +756,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
                 }
                 break;
             case 5:
-                if (90.0f + fov < arg4 || arg4 < 90.0f - fov || arg7 < 300) {
+                if (90.0f + fov < arg4 || arg4 < 90.0f - fov || limit < 300) {
                     continue;
                 }
                 break;
@@ -771,7 +771,7 @@ Game13D350Command *func_15111AF4(Game13D350Command *arg0, f32 arg1, f32 arg2, f3
         }
         slot = (i == 5) ? 0 : i;
         arg0 = func_15110CFC(arg0, &vertices, textures[slot], 0, 2, panel->width, panel->height, 0x3C, 0x1E,
-                             panel->unk_4, panel->unk_6, panel->unk_8, kind, sp184, arg7, &vertexCount,
+                             panel->unk_4, panel->unk_6, panel->unk_8, kind, sp184, limit, &vertexCount,
                              &vertexBase, slots, &lastTile, sp104, sp100, spFC, spF8, spF4, slot);
     }
     if (vertexCount != 0) {

@@ -278,7 +278,7 @@ typedef struct Game1944C0AllocatedEffect {
 Game1944C0AllocatedEffect *func_10003C6C(s32, s32, s32, s32, u8);
 void effect_link(void *, s32);
 
-void *effect_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
+void *effect_create(s32 arg0, s32 group, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
     Game1944C0AllocatedEffect *effect;
     Game1944C0AllocatedEffect *sp24;
     Game1944C0AllocatedEffect *result;
@@ -286,7 +286,7 @@ void *effect_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, u8 arg5) {
     effect = func_10003C6C(arg2, 1, arg3, 0, arg5);
     result = effect;
     if (effect != 0) {
-        effect->link.group = arg1;
+        effect->link.group = group;
         sp24 = effect;
         effect_link(result, arg0);
         result = sp24;
@@ -302,10 +302,10 @@ typedef struct Game1944C0Effect28 {
 
 void bcopy(void *, void *, s32);
 
-void func_15167AD8(void *arg0, u8 arg1, s32 arg2) {
+void func_15167AD8(void *arg0, u8 arg1, s32 group) {
     Game1944C0Effect28 *effect;
 
-    effect = effect_create(3, arg2, sizeof(*effect), 0, arg1, 1);
+    effect = effect_create(3, group, sizeof(*effect), 0, arg1, 1);
     if (effect != 0) {
         bcopy(arg0, effect->payload, sizeof(effect->payload));
         effect->payload[0x13] = 0xFF;
@@ -403,14 +403,14 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
 }
 /* Call context: bcopy: unique active project prototype */
 
-void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 arg3, u8 arg4, s32 arg5) {
-    Game1944C0MovingEffect *v0 = effect_create(arg1 == 0 ? 5 : 0x42, arg5, arg2 + sizeof(Game1944C0MovingEffect), 0, arg4, 1);
+void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 endCallback, u8 arg4, s32 group) {
+    Game1944C0MovingEffect *v0 = effect_create(arg1 == 0 ? 5 : 0x42, group, arg2 + sizeof(Game1944C0MovingEffect), 0, arg4, 1);
 
     if (v0 == 0) {
         return v0;
     }
     bcopy(arg0, &v0->source, 0x38);
-    v0->endCallback = arg3;
+    v0->endCallback = endCallback;
     return v0;
 }
 
@@ -724,11 +724,11 @@ typedef struct Game1944C0EffectB8 {
     u8 payload[0xA8];
 } Game1944C0EffectB8;
 
-Game1944C0EffectB8 *func_15168800(void *arg0, u8 arg1, s32 arg2) {
+Game1944C0EffectB8 *func_15168800(void *arg0, u8 arg1, s32 group) {
     Game1944C0EffectB8 *effect;
     Game1944C0EffectB8 *sp24;
 
-    effect = effect_create(0xE, arg2, sizeof(*effect), 1, arg1, 1);
+    effect = effect_create(0xE, group, sizeof(*effect), 1, arg1, 1);
     if (effect == 0) {
         return 0;
     }
@@ -880,11 +880,11 @@ typedef struct Game1944C0RenderState {
 } Game1944C0RenderState;
 
 void func_15168BAC(Game1944C0RenderState *arg0) {
-    u8 temp_v0;
+    u8 callback;
 
-    temp_v0 = arg0->callback;
-    if (temp_v0 != 0) {
-        D_8008CA20[temp_v0]();
+    callback = arg0->callback;
+    if (callback != 0) {
+        D_8008CA20[callback]();
     }
 }
 typedef struct Game1944C0State {
@@ -899,11 +899,11 @@ typedef struct Game1944C0Effect {
 
 void bcopy(void *, void *, s32);
 
-void func_15168BE4(Game1944C0State *arg0, u8 arg1, s32 arg2) {
+void func_15168BE4(Game1944C0State *arg0, u8 arg1, s32 group) {
     Game1944C0Effect *effect;
 
     if (arg0->active_effect != 0) {
-        effect = effect_create(0x10, arg2, 0xF0, 1, arg1, 1);
+        effect = effect_create(0x10, group, 0xF0, 1, arg1, 1);
         if (effect != 0) {
             bcopy(arg0, effect->payload, sizeof(effect->payload));
         }
@@ -914,7 +914,7 @@ typedef struct Game1944C0Command {
 } Game1944C0Command;
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-void *func_15168C4C(Game1944C0Command *arg0, Game1944C0RenderState *arg1, s32 arg2) {
+void *func_15168C4C(Game1944C0Command *gdl, Game1944C0RenderState *arg1, s32 arg2) {
     Game1944C0Command *result;
     s32 texture;
     u8 loaded;
@@ -922,27 +922,27 @@ void *func_15168C4C(Game1944C0Command *arg0, Game1944C0RenderState *arg1, s32 ar
     func_15043D90((s32)arg1->matrices[gFrameBufferIndex], arg1->field9C, arg1->fieldA0, arg1->fieldA4,
                    arg1->valuesC0[0], arg1->valuesC0[1], arg1->valuesC0[2],
                    arg1->values90[0], arg1->values90[1], arg1->values90[2]);
-    { Game1944C0Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { Game1944C0Command *command = arg0++; command->w0 = 0xFA000000; command->w1 = _SHIFTL(0, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(arg1->alpha, 0, 8); }
+    { Game1944C0Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
+    { Game1944C0Command *command = gdl++; command->w0 = 0xFA000000; command->w1 = _SHIFTL(0, 24, 8) | _SHIFTL(0, 16, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(arg1->alpha, 0, 8); }
     D_800DD1C6 = arg1->alpha;
     D_800DD1C4 = 0;
     D_800DD1C2 = D_800DD1C4;
     D_800DD1C0 = D_800DD1C2;
-    { Game1944C0Command *command = arg0++; command->w0 = 0xFB000000; command->w1 = 0; }
-    { Game1944C0Command *command = arg0++; command->w0 = _SHIFTL(0xF2, 24, 8) | _SHIFTL(2, 12, 12) | _SHIFTL(arg1->tile, 0, 12); command->w1 = 0x7E0FE; }
+    { Game1944C0Command *command = gdl++; command->w0 = 0xFB000000; command->w1 = 0; }
+    { Game1944C0Command *command = gdl++; command->w0 = _SHIFTL(0xF2, 24, 8) | _SHIFTL(2, 12, 12) | _SHIFTL(arg1->tile, 0, 12); command->w1 = 0x7E0FE; }
     switch (arg1->kind) {
     case 1: texture = 0x552230; break;
     case 2: texture = 0x504A50; break;
     }
     loaded = 0;
-    result = render_set_other_mode(arg0, 0x8ACA0, texture, &loaded);
-    arg0 = result;
+    result = render_set_other_mode(gdl, 0x8ACA0, texture, &loaded);
+    gdl = result;
     if (arg1->mode == 1) {
-        { Game1944C0Command *command = arg0++; command->w0 = 0xFC123824; command->w1 = 0xFF73FFFF; }
+        { Game1944C0Command *command = gdl++; command->w0 = 0xFC123824; command->w1 = 0xFF73FFFF; }
     }
-    { Game1944C0Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32)arg1->matrices[gFrameBufferIndex]; }
-    { Game1944C0Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = arg1->displayList; }
-    return arg0;
+    { Game1944C0Command *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)arg1->matrices[gFrameBufferIndex]; }
+    { Game1944C0Command *command = gdl++; command->w0 = 0xDE000000; command->w1 = arg1->displayList; }
+    return gdl;
 }
 void func_15168E34(s32 *arg0, s32 arg1) {
     s32 temp_v0;

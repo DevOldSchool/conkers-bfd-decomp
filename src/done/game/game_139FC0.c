@@ -184,7 +184,7 @@ void func_10006240(s32, void *, s32);
 u8 *flat_asset_rom_address(s32);
 u8 *func_10003C6C(s32, s32, s32, s32, s32);
 
-s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
+s32 func_1510D0EC(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
     s32 resourceSize;
     s32 romAddress;
     u8 *output;
@@ -192,19 +192,19 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     u8 *buffer;
     s32 decoderState;
 
-    if (arg0 < D_800D9F58) {
-        D_800D9F58 = arg0;
+    if (resourceIndex < D_800D9F58) {
+        D_800D9F58 = resourceIndex;
     }
-    if (D_800D9F5C < arg0) {
-        D_800D9F5C = arg0;
+    if (D_800D9F5C < resourceIndex) {
+        D_800D9F5C = resourceIndex;
     }
-    if (arg0 >= 0x1E52 || arg0 < 0) {
+    if (resourceIndex >= 0x1E52 || resourceIndex < 0) {
         return 0x80000000;
     }
-    resourceSize = D_80091D20[arg0];
+    resourceSize = D_80091D20[resourceIndex];
     if (resourceSize == 0) {
-        D_800B0E58[arg0] = 0x80000000;
-    } else if (D_800B0E58[arg0] == -1) {
+        D_800B0E58[resourceIndex] = 0x80000000;
+    } else if (D_800B0E58[resourceIndex] == -1) {
         D_800DBDBA = 5;
         decoderState = D_8003809C;
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
@@ -215,7 +215,7 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
         if (arg2 == 0x3F) {
             arg2 = 0x3E;
         }
-        romAddress = (s32)flat_asset_rom_address(arg0);
+        romAddress = (s32)flat_asset_rom_address(resourceIndex);
         if (romAddress & 1) {
             romAddress--;
             odd = 1;
@@ -232,8 +232,8 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
         rom_read(romAddress, (s32)buffer, (resourceSize + odd + 15) & ~15, 1);
         // RULE-EXCEPTION: reuse (maintainer ruling 2026-12-22, MATCH-PENDING), resourceSize holds the unpacked size after the
         // packed size, here and in the *arg1 block below; the reload at 0x1510D1E4 (lw $a0) needs it. Separate locals for both
-        // uses score 283 (frame 0x58); passing D_800B87A0[arg0] directly here scores 468.
-        resourceSize = D_800B87A0[arg0];
+        // uses score 283 (frame 0x58); passing D_800B87A0[resourceIndex] directly here scores 468.
+        resourceSize = D_800B87A0[resourceIndex];
         output = func_10003C6C(resourceSize, 1, 1, 0, 2);
         if (output == NULL) {
             memory_free((s32)buffer);
@@ -243,24 +243,24 @@ s32 func_1510D0EC(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
         memory_free((s32)buffer);
         // RULE-EXCEPTION: pointer read through its address, output is stored at 0x1510D2A0 and reloaded at 0x1510D2C0 and
         // 0x1510D2D4; (s32)output scores 400
-        D_800B0E58[arg0] = *(s32 *)&output;
-        D_800D9F68[arg0] = 0;
+        D_800B0E58[resourceIndex] = *(s32 *)&output;
+        D_800D9F68[resourceIndex] = 0;
     }
     if (arg1 != NULL) {
         // RULE-EXCEPTION: reuse, resourceSize holds the unpacked size again (lhu $a0 at 0x1510D30C); a direct
-        // *arg1 = D_800B87A0[arg0] scores 115, a separate local 268 (frame 0x58).
-        resourceSize = D_800B87A0[arg0];
+        // *arg1 = D_800B87A0[resourceIndex] scores 115, a separate local 268 (frame 0x58).
+        resourceSize = D_800B87A0[resourceIndex];
         *arg1 = resourceSize;
     }
-    if (D_800BC448[arg0] < arg2) {
-        D_800BC448[arg0] = arg2;
+    if (D_800BC448[resourceIndex] < arg2) {
+        D_800BC448[resourceIndex] = arg2;
     }
     if (arg3 != 0) {
-        if (D_800D9F68[arg0] < 0xFF) {
-            D_800D9F68[arg0]++;
+        if (D_800D9F68[resourceIndex] < 0xFF) {
+            D_800D9F68[resourceIndex]++;
         }
     }
-    return D_800B0E58[arg0];
+    return D_800B0E58[resourceIndex];
 }
 
 /* Descriptive role: flat_asset_rom_address.

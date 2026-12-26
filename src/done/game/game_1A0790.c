@@ -21,8 +21,8 @@ typedef struct Game1A0790Output {
 void func_151733E4(s32, s32, s32, s32, s32);
 extern Game1A0790Output D_8008CC70[];
 
-void func_151732E0(s32 arg0) {
-    s8 temp_a0;
+void func_151732E0(s32 level) {
+    s8 fogPreset;
 
     if ((D_800B0DF0->unk_3C == D_800B0DF0->unk_40) && (D_800B0DF0->unk_3C == 0)) {
         D_800B0DF0->unk_40 = 0x64;
@@ -39,12 +39,12 @@ void func_151732E0(s32 arg0) {
     D_8008CC70[0].fieldE = D_800B0DF0->farPlane;
     if (D_800B0DF0->fogPreset != -1) {
         D_800DD2E0 = 1;
-        temp_a0 = D_800B0DF0->fogPreset;
-        func_151733E4((s32)temp_a0, (s32)temp_a0, arg0, 0, -1);
+        fogPreset = D_800B0DF0->fogPreset;
+        func_151733E4((s32)fogPreset, (s32)fogPreset, level, 0, -1);
         return;
     }
     D_800DD2E0 = 0;
-    func_151733E4(0, 0, arg0, 0, -1);
+    func_151733E4(0, 0, level, 0, -1);
 }
 
 // RULE-EXCEPTION: unreachable tail after the return (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test,
@@ -151,16 +151,16 @@ void func_151733E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 
 
-void func_151738C4(s32 arg0) {
+void func_151738C4(s32 level) {
     if (D_800B0DF0->fogPreset == -1) {
         if (gCameras->specialFlags & 1) {
-            func_151733E4(6, 6, arg0, 0, -1);
+            func_151733E4(6, 6, level, 0, -1);
             D_800DBEA8[0] = D_800DD2E4[0];
             D_800DBEA8[1] = D_800DD2E4[1];
             D_800DBEA8[2] = D_800DD2E4[2];
             return;
         }
-        func_151733E4(0, 0, arg0, 0, -1);
+        func_151733E4(0, 0, level, 0, -1);
         D_800DBEA8[0] = D_800B0DF0->color[0];
         D_800DBEA8[1] = D_800B0DF0->color[1];
         D_800DBEA8[2] = D_800B0DF0->color[2];

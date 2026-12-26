@@ -724,7 +724,7 @@ const u16 *D_80084380[] = {
     D_80098038, D_80097F38, D_80097F48, D_80097F54, D_80097F58, D_80098040, D_8009803C, D_80098048,
 };
 
-void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, s32 arg6) {
+void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s32 preferredType, s32 arg6) {
     static u32 sIndex = 0;
     struct127 *record;
     s32 result;
@@ -742,30 +742,30 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
     f32 y;
     f32 z;
 
-    arg0[0] = -99999.0f;
-    arg0[1] = -99999.0f;
-    arg0[2] = -99999.0f;
+    output[0] = -99999.0f;
+    output[1] = -99999.0f;
+    output[2] = -99999.0f;
     D_800C3FD0[0] = -99999.0f;
     D_800C3FD0[1] = -99999.0f;
     D_800C3FD0[2] = -99999.0f;
     if (D_800C35EA[0] == 1 || D_800C35EA[1] == 1) {
         return;
     }
-    record = &gActors[arg3];
-    if (gActors[arg3].camera != NULL && gActors[arg3].camera->movementMode == 0x100 &&
-        gActors[arg3].camera->aiming != 0) {
+    record = &gActors[ownerIndex];
+    if (gActors[ownerIndex].camera != NULL && gActors[ownerIndex].camera->movementMode == 0x100 &&
+        gActors[ownerIndex].camera->aiming != 0) {
         Vec3f lockPos;
 
-        lockPos = ((struct Game64120Link *)gActors[arg3].camera)->unk_740;
-        arg0[0] = lockPos.x;
-        arg0[1] = lockPos.y;
-        arg0[2] = lockPos.z;
+        lockPos = ((struct Game64120Link *)gActors[ownerIndex].camera)->unk_740;
+        output[0] = lockPos.x;
+        output[1] = lockPos.y;
+        output[2] = lockPos.z;
         return;
     }
-    if (func_15037880(arg3, arg0) != 0) {
+    if (func_15037880(ownerIndex, output) != 0) {
         return;
     }
-    if (arg3 == 0 && gActors[arg3].animationId.uh == 0x81) {
+    if (ownerIndex == 0 && gActors[ownerIndex].animationId.uh == 0x81) {
         ActorAttachment *actor;
         AttachedModel *inner;
         struct Game71240TransformSource *source;
@@ -782,15 +782,15 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
             } else {
                 func_15043FF0(&target, source);
             }
-            if (func_15037698(arg3, arg1, arg2, target.x, target.y, target.z, arg0, arg4, 0, arg6) != 0) {
+            if (func_15037698(ownerIndex, arg1, arg2, target.x, target.y, target.z, output, arg4, 0, arg6) != 0) {
                 return;
             }
         }
     }
-    height = gActors[arg3].x_position;
+    height = gActors[ownerIndex].x_position;
     state = 0;
     best = 1600000000.0f;
-    result = func_150380C0(arg0, arg1, arg2, arg3, arg4, arg5, &best, 0, 0, 0, arg6);
+    result = func_150380C0(output, arg1, arg2, ownerIndex, arg4, preferredType, &best, 0, 0, 0, arg6);
     if (result != 0 && best != 1600000000.0f) {
         state = 1;
     }
@@ -808,14 +808,14 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
                 z = D_800C6650[i].z;
                 // RULE-EXCEPTION: in-place update, the ROM squares dz and dy in their own registers (0x15037D74 mul.s
                 // $fv0,$fv0,$fv0; 0x15037F48 likewise in the node loop); dx * dx + dz * dz + dy * dy scores 5139.
-                dz = gActors[arg3].z_position - z;
+                dz = gActors[ownerIndex].z_position - z;
                 dz *= dz;
-                dy = gActors[arg3].y_position - y;
+                dy = gActors[ownerIndex].y_position - y;
                 dy *= dy;
                 dx = height - x;
                 dist = dx * dx + dz + dy;
                 if (dist < radius && dist < best &&
-                    func_15037698(arg3, arg1, arg2, x, y + 50.0f, z, arg0, arg4, 0, arg6) != 0) {
+                    func_15037698(ownerIndex, arg1, arg2, x, y + 50.0f, z, output, arg4, 0, arg6) != 0) {
                     bestIndex = i;
                     best = dist;
                 }
@@ -870,14 +870,14 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
                         z = point[2];
                         y = point[1];
                         x = point[0];
-                        dz = gActors[arg3].z_position - z;
+                        dz = gActors[ownerIndex].z_position - z;
                         dz *= dz;
-                        dy = gActors[arg3].y_position - y;
+                        dy = gActors[ownerIndex].y_position - y;
                         dy *= dy;
                         dx = height - x;
                         dist = dx * dx + dz + dy;
                         if (dist < range && dist < best &&
-                            func_15037698(arg3, arg1, arg2, x, y, z, arg0, arg4, 0, arg6) != 0) {
+                            func_15037698(ownerIndex, arg1, arg2, x, y, z, output, arg4, 0, arg6) != 0) {
                             state = 3;
                             best = dist;
                         }
@@ -1585,7 +1585,7 @@ void func_15039ED0(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3,
 s32 model_load_bank11_defaults(s32 arg0, void *arg1);
 void func_1507C3E0(void *, s16 *, s16 *, s16 *);
 
-void func_1503A08C(struct127 *arg0) {
+void func_1503A08C(struct127 *actor) {
     f32 inv;
     f32 (*v)[4][4];
     f32 x;
@@ -1605,17 +1605,17 @@ void func_1503A08C(struct127 *arg0) {
     s16 u2;
     s32 height;
 
-    if (arg0->id == 0xFF) {
+    if (actor->id == 0xFF) {
         return;
     }
-    if (arg0->jointMatrices != NULL && gModelDescriptors[arg0->id] != NULL) {
-        if (model_load_bank11_defaults(arg0->id, NULL) != 0) {
+    if (actor->jointMatrices != NULL && gModelDescriptors[actor->id] != NULL) {
+        if (model_load_bank11_defaults(actor->id, NULL) != 0) {
             return;
         }
         // RULE-EXCEPTION: in-place update, v takes jointMatrices and then steps by block; one expression scores 365 (register-only from 0x1503A0CC sll $t6,$v0,2; 0x1503A0F8 lw $v0,0x1D4($s0) loads jointMatrices into $t4)
-        v = arg0->jointMatrices;
-        v += gModelDescriptors[arg0->id]->boxMatrix;
-        len = gModelDescriptors[arg0->id]->boxHalfWidth * arg0->y_scale;
+        v = actor->jointMatrices;
+        v += gModelDescriptors[actor->id]->boxMatrix;
+        len = gModelDescriptors[actor->id]->boxHalfWidth * actor->y_scale;
         if (len) {
             x = (*v)[0][0];
             y = (*v)[0][1];
@@ -1635,7 +1635,7 @@ void func_1503A08C(struct127 *arg0) {
         } else {
             ax = ay = az = 0.0f;
         }
-        k = gModelDescriptors[arg0->id]->boxHeight * arg0->y_scale;
+        k = gModelDescriptors[actor->id]->boxHeight * actor->y_scale;
         if (k) {
             // RULE-EXCEPTION: reuse, x/y/z hold each axis vector in turn; separate components for this vector grow the frame to 0x80 (addiu sp,sp,-0x70 at 0x1503A08C) and score 1235
             x = (*v)[1][0];
@@ -1656,7 +1656,7 @@ void func_1503A08C(struct127 *arg0) {
         y = (*v)[2][1];
         z = (*v)[2][2];
         // RULE-EXCEPTION: reuse, k holds the radius length after the height length; a separate local grows the frame to 0x78 (addiu sp,sp,-0x70 at 0x1503A08C) and scores 261, holding it in len scores 1350 and in inv 1500
-        k = gModelDescriptors[arg0->id]->boxFront * arg0->y_scale;
+        k = gModelDescriptors[actor->id]->boxFront * actor->y_scale;
         if (k) {
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
@@ -1666,43 +1666,43 @@ void func_1503A08C(struct127 *arg0) {
             y *= m;
             z *= m;
             inv = 127.0f / k;
-            arg0->unk_1B8[0] = x * inv;
-            arg0->unk_1B8[1] = y * inv;
-            arg0->unk_1B8[2] = z * inv;
+            actor->unk_1B8[0] = x * inv;
+            actor->unk_1B8[1] = y * inv;
+            actor->unk_1B8[2] = z * inv;
         } else {
             m = sqrtf(x * x + y * y + z * z);
             if (m) {
                 m = 127.0f / m;
             }
-            arg0->unk_1B8[0] = x * m;
-            arg0->unk_1B8[1] = y * m;
-            arg0->unk_1B8[2] = z * m;
+            actor->unk_1B8[0] = x * m;
+            actor->unk_1B8[1] = y * m;
+            actor->unk_1B8[2] = z * m;
             x = y = z = 0.0f;
         }
-        arg0->unk_1A4 = (*v)[3][0] + x;
-        arg0->unk1A6 = (*v)[3][1] + y;
-        arg0->unk_1A8 = (*v)[3][2] + z;
-        arg0->unk_1AA = (*v)[3][1] + by;
-        arg0->unk_1AC = arg0->unk_1A4 + ax + bx;
-        arg0->unk_1AE = arg0->unk1A6 + ay + by;
-        arg0->unk_1B0 = arg0->unk_1A8 + az + bz;
-        arg0->unk_1B2 = arg0->unk_1A4 - ax + bx;
-        arg0->unk_1B4 = arg0->unk1A6 - ay + by;
-        arg0->unk_1B6 = arg0->unk_1A8 - az + bz;
+        actor->unk_1A4 = (*v)[3][0] + x;
+        actor->unk1A6 = (*v)[3][1] + y;
+        actor->unk_1A8 = (*v)[3][2] + z;
+        actor->unk_1AA = (*v)[3][1] + by;
+        actor->unk_1AC = actor->unk_1A4 + ax + bx;
+        actor->unk_1AE = actor->unk1A6 + ay + by;
+        actor->unk_1B0 = actor->unk_1A8 + az + bz;
+        actor->unk_1B2 = actor->unk_1A4 - ax + bx;
+        actor->unk_1B4 = actor->unk1A6 - ay + by;
+        actor->unk_1B6 = actor->unk_1A8 - az + bz;
     } else {
-        height = (gModelDescriptors[arg0->id] != NULL) ? gModelDescriptors[arg0->id]->boxHeight : 0;
-        func_1507C3E0(arg0, &h, &u1, &u2);
-        arg0->unk_1A4 = arg0->x_position;
-        arg0->unk1A6 = arg0->y_position + (h * 7) / 8;
-        arg0->unk_1A8 = arg0->z_position;
-        arg0->unk_1AA = arg0->unk1A6 + height * arg0->y_scale;
-        arg0->unk_1AC = arg0->unk_1A4;
-        arg0->unk_1AE = arg0->unk_1AA;
-        arg0->unk_1B0 = arg0->unk_1A8;
-        arg0->unk_1B2 = arg0->unk_1A4;
-        arg0->unk_1B4 = arg0->unk_1AA;
-        arg0->unk_1B6 = arg0->unk_1A8;
-        arg0->lookYaw = 0;
+        height = (gModelDescriptors[actor->id] != NULL) ? gModelDescriptors[actor->id]->boxHeight : 0;
+        func_1507C3E0(actor, &h, &u1, &u2);
+        actor->unk_1A4 = actor->x_position;
+        actor->unk1A6 = actor->y_position + (h * 7) / 8;
+        actor->unk_1A8 = actor->z_position;
+        actor->unk_1AA = actor->unk1A6 + height * actor->y_scale;
+        actor->unk_1AC = actor->unk_1A4;
+        actor->unk_1AE = actor->unk_1AA;
+        actor->unk_1B0 = actor->unk_1A8;
+        actor->unk_1B2 = actor->unk_1A4;
+        actor->unk_1B4 = actor->unk_1AA;
+        actor->unk_1B6 = actor->unk_1A8;
+        actor->lookYaw = 0;
     }
 }
 
@@ -2129,21 +2129,21 @@ void func_1503A830(struct127 *record) {
 s32 func_15037880(s32, f32 *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
 
-void func_1503B708(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
-                   s32 arg5, f32 *arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
+void func_1503B708(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
+                   s32 preferredType, f32 *bestDistance, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
     f32 *scratch;
     f32 value;
 
     scratch = D_800C3FD0;
     value = -99999.0f;
-    arg0[0] = value;
-    arg0[1] = value;
-    arg0[2] = value;
+    output[0] = value;
+    output[1] = value;
+    output[2] = value;
     scratch[0] = value;
     scratch[1] = value;
     scratch[2] = value;
-    if (func_15037880(arg3, arg0) == 0) {
-        func_150380C0(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7,
+    if (func_15037880(ownerIndex, output) == 0) {
+        func_150380C0(output, arg1, arg2, ownerIndex, arg4, preferredType, bestDistance, arg7,
                       arg8, arg9, arg10);
     }
 }

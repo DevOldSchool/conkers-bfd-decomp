@@ -845,14 +845,14 @@ void func_15114B94(u32 arg0) {
     }
 }
 s32 func_15114CC4(void *arg0, s32 arg1, s32 *arg2, s32 arg3) {
-    PlacedObject *temp_v1;
+    PlacedObject *owner;
 
-    temp_v1 = ((SoundSource *)arg0)->owner;
-    if ((temp_v1 != 0) && ((*arg2 != 0) || (((SoundSource *)arg0)->key == 0))) {
+    owner = ((SoundSource *)arg0)->owner;
+    if ((owner != 0) && ((*arg2 != 0) || (((SoundSource *)arg0)->key == 0))) {
         ((SoundSource *)arg0)->key = 1;
-        ((SoundSource *)arg0)->x = temp_v1->x;
-        ((SoundSource *)arg0)->y = temp_v1->y;
-        ((SoundSource *)arg0)->z = temp_v1->z;
+        ((SoundSource *)arg0)->x = owner->x;
+        ((SoundSource *)arg0)->y = owner->y;
+        ((SoundSource *)arg0)->z = owner->z;
         return 0;
     }
     return 1;
@@ -914,7 +914,7 @@ void func_15114F44(s32 arg0, s32 arg1, s32 arg2) {
     s32 j;
     s16 *(*entries)[3];
 
-    if ((gLevel == 0x12) || (gLevel == 0x36) || (gLevel == 0x13)) {
+    if ((gLevel == LEVEL_W1_INSIDE_SAFE) || (gLevel == LEVEL_W5_BANK) || (gLevel == LEVEL_W2_HARBOUR)) {
         for (i = 0; i < 2; i++) {
             entries = D_800DBDD8[i];
             for (j = 0; j < D_800DBE18[i]; j++) {

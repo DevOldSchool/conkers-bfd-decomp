@@ -61,12 +61,12 @@ void func_1516D400(void) {
 
 TriggerVolume *func_150448D0(s32, s32, s32, s32, s32, s32, s32, s16 *, s16 *);
 
-void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 arg23, s16 arg24, u8 arg25, s16 arg26, s32 arg27, s32 arg28, u8 arg29, s32 arg30) {
+void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 alpha, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 velocityXHigh, u8 velocityXLow, u8 velocityZHigh, u8 velocityZLow, u8 xFraction, u8 zFraction, u8 arg19, u8 arg20, u8 arg21, u8 arg22, s16 scaleX, s16 scaleY, u8 active, s16 velocityY, s32 arg27, s32 action, u8 arg29, s32 group) {
     Game19A8B0Motion *result;
     s32 kind;
 
     kind = arg27 ? 0x67 : 0x12;
-    result = effect_create(kind, arg30, 0x34, 0, arg29, 1);
+    result = effect_create(kind, group, 0x34, 0, arg29, 1);
     if (result != 0) {
         result->x = arg0;
         result->y = arg1;
@@ -76,28 +76,28 @@ void func_1516D4E8(s16 arg0, s16 arg1, s16 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         result->pad1A[2] = arg5;
         result->pad1A[3] = arg6;
         result->pad1A[4] = arg7;
-        result->alpha = arg8;
+        result->alpha = alpha;
         result->pad20[0] = arg9;
         result->pad20[1] = arg10;
         result->pad20[2] = arg11;
         result->kind = arg12;
-        result->scaleX = arg23;
-        result->scaleY = arg24;
-        result->active = arg25;
-        result->velocityY = arg26;
+        result->scaleX = scaleX;
+        result->scaleY = scaleY;
+        result->active = active;
+        result->velocityY = velocityY;
         result->yFraction = 0;
-        result->velocityXHigh = arg13;
-        result->velocityXLow = arg14;
-        result->velocityZHigh = arg15;
-        result->velocityZLow = arg16;
-        result->xFraction = arg17;
-        result->zFraction = arg18;
+        result->velocityXHigh = velocityXHigh;
+        result->velocityXLow = velocityXLow;
+        result->velocityZHigh = velocityZHigh;
+        result->velocityZLow = velocityZLow;
+        result->xFraction = xFraction;
+        result->zFraction = zFraction;
         result->sizeHigh = arg19;
         result->sizeLow = arg20;
         result->unk_2E = arg21;
         result->unk_2F = arg22;
-        if (arg28 != 0) {
-            result->link = func_150448D0(-1, 0, arg28, 0x14, 0x14, 0x14, 0, &result->x, &result->scaleX);
+        if (action != 0) {
+            result->link = func_150448D0(-1, 0, action, 0x14, 0x14, 0x14, 0, &result->x, &result->scaleX);
             return;
         }
         result->link = 0;
@@ -155,7 +155,7 @@ s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 void *func_15095760(void *, Game19A8B0Sprite *);
 
-Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1, s32 arg2) {
+Game19A8B0Command *func_1516D738(Game19A8B0Command *gdl, Game19A8B0Motion *arg1, s32 arg2) {
     Game19A8B0Sprite sprite;
     TextureSource *resources[2];
     s32 sync;
@@ -181,24 +181,24 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1
     if (image >= 0x10000000U) {
         image = resource->image.table[frame];
     }
-    arg0 = (Game19A8B0Command *)func_15142E24((s32)arg0, (s32)resources[0], frame << 8,
+    gdl = (Game19A8B0Command *)func_15142E24((s32)gdl, (s32)resources[0], frame << 8,
         2, 0x100, 0x100, 0, 6, (s32)&sprite, (u8 *)&sync, 3);
     mode = resources[0]->format == 5 ? 2 : 1;
     if (mode != D_800DD1BC) {
         if (sync == 0) {
-            { Game19A8B0Command *command = arg0++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
+            { Game19A8B0Command *command = gdl++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
             sync = 1;
         }
         D_800DD1BC = mode;
         if (mode == 1) {
             renderFlags = 0;
-            { Game19A8B0Command *command = arg0++; command->word0 = 0xFC30B261; command->word1 = 0x5566FF7F; }
+            { Game19A8B0Command *command = gdl++; command->word0 = 0xFC30B261; command->word1 = 0x5566FF7F; }
         } else {
             renderFlags = 0x100000;
-            { Game19A8B0Command *command = arg0++; command->word0 = 0xFC30B5FF; command->word1 = 0x5FFEFE38; }
+            { Game19A8B0Command *command = gdl++; command->word0 = 0xFC30B5FF; command->word1 = 0x5FFEFE38; }
         }
     }
-    arg0 = render_set_other_mode(arg0, renderFlags | D_800D2C9C | 0x2000 | 0xC00, 0x5049DC, (u8 *)&sync);
+    gdl = render_set_other_mode(gdl, renderFlags | D_800D2C9C | 0x2000 | 0xC00, 0x5049DC, (u8 *)&sync);
     sprite.x = arg1->x;
     sprite.y = arg1->y;
     sprite.z = arg1->z;
@@ -217,15 +217,15 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1
         D_800DD1CA = green;
         D_800DD1CC = blue;
         if (sync == 0) {
-            { Game19A8B0Command *command = arg0++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
+            { Game19A8B0Command *command = gdl++; command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
         }
-        { Game19A8B0Command *command = arg0++; command->word0 = 0xFB000000; command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(0, 0, 8); }
+        { Game19A8B0Command *command = gdl++; command->word0 = 0xFB000000; command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(0, 0, 8); }
     }
-    return func_15095760(arg0, &sprite);
+    return func_15095760(gdl, &sprite);
 }
 
 // arg41 is a u8: lbu 0xC7($sp) + slti 4 at 0x1516DB40 and sb 3 to its home at 0x1516DB54; func_1516FE1C stores it as its own li 1 at 0x1516FF30.
-void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, u8 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 arg48) {
+void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, s32 arg15, s32 arg16, s32 arg17, s32 arg18, s32 arg19, s32 arg20, s32 arg21, s32 arg22, s32 arg23, s32 arg24, s32 arg25, s32 arg26, s32 arg27, s32 arg28, s32 arg29, s32 arg30, s32 arg31, s32 arg32, s32 arg33, s32 arg34, s32 arg35, s32 arg36, s32 arg37, s32 arg38, s32 arg39, s32 arg40, u8 arg41, s32 arg42, s32 arg43, s32 arg44, s32 arg45, s32 arg46, u8 arg47, s32 group) {
     s32 var_a0;
     u16 timer;
     Game19A8B0Emitter *temp_v0;
@@ -235,7 +235,7 @@ void func_1516D99C(s16 arg0, s16 arg1, s16 arg2, s32 arg3, s32 arg4, s32 arg5, s
     } else {
         var_a0 = 0x11;
     }
-    temp_v0 = effect_create(var_a0, arg48, 0x4C, 0, (u8) (s32) arg47, 1U);
+    temp_v0 = effect_create(var_a0, group, 0x4C, 0, (u8) (s32) arg47, 1U);
     if (temp_v0 != 0) {
         temp_v0->x = arg0;
         temp_v0->y = arg1;
@@ -547,12 +547,12 @@ void func_1516DB90(void *arg0) {
         effect_destroy(emitter);
     }
 }
-void func_1516E778(u32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void func_1516E778(u32 arg0, s32 arg1, s32 arg2, u8 arg3, s32 group) {
     func_1516D99C((s16)(arg0 >> 16), (s16)(arg0 & 0xFFFF), 0, (u8) arg2,
         0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0,
         8, 8, 1, 0, 0, 0, 0, 0x155, 0x155, 0x155, 0x155, arg1,
         0x1E, 0, 0xFF, 0x28, 0x168, 0x18, 0x21, 4, 0, 1,
-        0, 0, 0, 0, 0, arg3, arg4);
+        0, 0, 0, 0, 0, arg3, group);
 }
 
 s32 func_1516E8CC(Game19A8B0Motion *arg0) {
@@ -650,7 +650,7 @@ s32 func_1516ECAC(Game19A8B0Motion *arg0) {
     return 0;
 }
 
-void func_1516ED68(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_1516ED68(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     s32 state;
 
     state = (&D_800CC2D4)[arg0 * 0x32C];
@@ -661,16 +661,16 @@ void func_1516ED68(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 8,
         0, 0, 0, 0, 0, 0, 0, 0x124, 0x124, 0, 0, arg1,
         0, 0, arg0, 0xC, 0, 0, 0x81, 2, 0, 1,
-        0, 0, 0, 5, 0, arg2, arg3);
+        0, 0, 0, 5, 0, arg2, group);
 }
-void func_1516EED4(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_1516EED4(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     if (arg0 < 4 && D_800DD2A0[arg0] >= arg1) {
         D_800DD2A0[arg0] = 0;
         func_1516D99C(0, 0, 0, 4, 0, 0xFF, 0xFF, 0xFF,
             0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
             0, 0, 0, 0, 0, 0, 0, 0x200, 0x200, 0, 0, 0x1E,
             0, 0, arg0, 0x14, 0, 0, 0x81, 8, 0, 1,
-            0, 0, 0, 0xC, 0, arg2, arg3);
+            0, 0, 0, 0xC, 0, arg2, group);
     }
 }
 typedef struct Game19A8B0Table {
@@ -731,39 +731,39 @@ s32 func_1516F024(Game19A8B0Motion *arg0) {
     return 0;
 }
 
-void func_1516F1C0(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_1516F1C0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     func_1516D99C(2, 0, 0, 0x2D, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 1,
         0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, arg1,
         0xA, 0xA, arg0, 0x3C, 0, 0, 0x81, 4, 0, 1,
-        0, 0, 0, 4, 2, arg2, arg3);
+        0, 0, 0, 4, 2, arg2, group);
 }
-void func_1516F2F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5) {
+void func_1516F2F8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
     func_1516D99C(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 2,
         0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, arg1,
         4, 4, (u8) arg0, 0x10, 0, 0, 0x81, 4, 0, 1,
-        0, 0, 0, 1, 0, arg4, arg5);
+        0, 0, 0, 1, 0, arg4, group);
     func_1516D99C(3, 0, 0, 0x2B, 0, 0xFF, 0xFF, 0xFF,
         0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 3,
         0, 0, 0, 0, 0, 0, 0, 0x50, 0x50, 0, 0, 7,
         4, 4, (u8) arg0, arg2, 0, 0, 0x81, 5, 0, 1,
-        0, 0, 0, 1, arg3, arg4, arg5);
+        0, 0, 0, 1, arg3, arg4, group);
 }
 
-void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7, s32 arg8, u8 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, u8 arg15, s32 arg16) {
+void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7, s32 arg8, u8 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14, u8 arg15, s32 group) {
     func_1516D99C(arg0, arg1, arg2, 0xD, 0, 0x67, 0x17, 0xD,
         0, 0, 0x12, 0, 2, arg4, 0, arg6, 0, 0, 0, arg10,
         0, 0, 0, 0, 0, 0, 0, (s16)((arg7 << 12) / 4096), (s16)((arg7 << 12) / 4096),
         (s16)((arg8 << 12) / 4096), (s16)((arg8 << 12) / 4096), (u16)arg3, arg9,
         0x14, 0xFF, 0x10, (s16)arg5, 0xC8, 1, 0, 0, 1,
-        0, 0, 0, 0, 0, arg15, arg16);
+        0, 0, 0, 0, 0, arg15, group);
     func_1516D99C(arg0, arg1, arg2,
         0xD, 0, 0x67, 0x17, 0xD, 0, 0, 0x12, 0, 2,
         arg4, 0, arg6, 0, 0, 0, arg11, 0, 0, 0, 0, 0, 0, 0,
         (s16)((arg7 << 12) / 4096), (s16)((arg7 << 12) / 4096), (s16)((arg8 << 12) / 4096), (s16)((arg8 << 12) / 4096),
         (u16)arg3, arg9, 0x14, 0xFF, 0x10, (s16)arg5,
-        0xC8, 1, 6, 0, 1, 0, 0, 0, 0, 0, arg15, arg16);
+        0xC8, 1, 6, 0, 1, 0, 0, 0, 0, 0, arg15, group);
     func_1000FA64(7, arg0, arg1, arg2,
         0x36B0, 0x3E8, 0x64, &D_1000EBC4, arg3, 0, 0, 0);
 }
@@ -825,13 +825,13 @@ void func_1516F94C(s32 arg0, s32 arg1) {
 }
 void func_1516F984(Game19A8B0Motion *arg0, s32 arg1) {
     s32 temp_t6;
-    s32 temp_v0;
+    s32 velocityY;
 
     func_1516F94C((s32)arg0, arg1);
     temp_t6 = arg1;
-    temp_v0 = arg0->velocityY;
-    temp_v0 = (temp_v0 * temp_t6) >> 8;
-    arg0->velocityY = (s16)temp_v0;
+    velocityY = arg0->velocityY;
+    velocityY = (velocityY * temp_t6) >> 8;
+    arg0->velocityY = (s16)velocityY;
 }
 s32 func_1516F9C4(Game19A8B0Motion *arg0) {
     s32 alpha;
@@ -865,12 +865,12 @@ s32 func_1516F9C4(Game19A8B0Motion *arg0) {
     func_1516F984(arg0, 0xF0);
     return 0;
 }
-void func_1516FA88(s16 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, s32 arg5) {
+void func_1516FA88(s16 arg0, s16 arg1, s16 arg2, s32 arg3, u8 arg4, s32 group) {
     func_1516D99C(arg0, arg1, arg2, 0x1B, 0, 0xFF, 0xFF, 0xFF,
         0, 0xFF, 0xFF, 0xFF, 3, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0x400, 0x400, 0, 0, 2,
         0, 0, 0xFF, 0xF, 0, 0, 9, 0, 0xFF, 0xA, 0x5A,
-        5, arg3, 0, 0, arg4, arg5);
+        5, arg3, 0, 0, arg4, group);
 }
 typedef struct Game19A8B0Color {
     u8 pad0[0x14];
@@ -976,7 +976,7 @@ s32 func_1516FD50(Game19A8B0Motion *arg0) {
     return 0;
 }
 
-void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 group) {
     s32 kind;
     s16 upper;
     s16 lower;
@@ -1010,7 +1010,7 @@ void func_1516FE1C(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
             0, 0, 0, flags, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             0xAA, 0xAA, 0xAA, 0xAA, arg1 & 0xFFFF, 0x1E, 0,
             arg0 & 0xFF, 0x1E, 0x168, 0x18, mode & 0xFFFF, 4,
-            0, 1, 0, 0, 0, kind, 0, arg2, arg3);
+            0, 1, 0, 0, 0, kind, 0, arg2, group);
         index++;
     } while (index != 2);
 }
@@ -1049,7 +1049,7 @@ extern Game19A8B0Float3 D_8008CC00;
 extern Game19A8B0Color3 D_8008CC0C;
 
 void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 arg5,
-                   s32 arg6, s32 arg7, u8 arg8, s32 arg9) {
+                   s32 arg6, s32 arg7, u8 arg8, s32 group) {
     s32 i;
     s32 j;
     s32 k;
@@ -1126,12 +1126,12 @@ void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4,
             func_1516D4E8((s16)x, (s16)y, (s16)z, 0xD, 0, colors.value[arg5][0], colors.value[arg5][1],
                 colors.value[arg5][2], 0, 0, 0, 0,
                 2, mxHi, mxLo, mzHi, mzLo, 0, 0, arg3, 0, 0, 0, (s16)life, (s16)life, size,
-                rnd0 % sizeRange + sizeBase, 0, 0, arg8, arg9);
+                rnd0 % sizeRange + sizeBase, 0, 0, arg8, group);
         }
     }
 }
 
-void func_15170500(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
+void func_15170500(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
     f32 x;
     f32 y;
     f32 z;
@@ -1162,13 +1162,13 @@ void func_15170500(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s3
         vx = (s32) (x * 256.0f);
         vz = (s32) (z * 256.0f);
         vy = (s32) (y * 256.0f);
-        func_1516D4E8((s16) arg0, (s16) arg1, (s16) arg2, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 1, 0x200, 0x166, 0xFF, vy - 0x32, 0, 0, (u8) (s32) arg5, arg6);
+        func_1516D4E8((s16) arg0, (s16) arg1, (s16) arg2, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 1, 0x200, 0x166, 0xFF, vy - 0x32, 0, 0, (u8) (s32) arg5, group);
         return;
     }
     vx = (s32) (x * 256.0f);
     vz = (s32) (z * 256.0f);
     vy = (s32) (y * 256.0f);
-    func_1516D99C((s16) arg0, (s16) arg1, (s16) arg2, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x200, 0x166, 0, 0, 0x14, 0, 0, 0xFF, 0xFF, vy - 0x32, 0xC8, 9, 1, 0, 1, 0x32, 0x14, 0, 0, 0, (u8) (s32) arg5, arg6);
+    func_1516D99C((s16) arg0, (s16) arg1, (s16) arg2, 0x2A, 0, 0xFF, 0xFF, 0xFF, 0, 0, 0, 0, 6, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x200, 0x166, 0, 0, 0x14, 0, 0, 0xFF, 0xFF, vy - 0x32, 0xC8, 9, 1, 0, 1, 0x32, 0x14, 0, 0, 0, (u8) (s32) arg5, group);
 }
 
 
@@ -1222,7 +1222,7 @@ s32 func_151707E0(Game19A8B0Motion *arg0) {
 }
 
 
-void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s32 arg6) {
+void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s32 group) {
     s32 i;
     f32 x;
     f32 y;
@@ -1242,7 +1242,7 @@ void func_151709B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, u8 arg5, s3
         vx = (s32)x;
         vz = (s32)z;
         vy = (s32)y;
-        func_1516D4E8(sx, sy, sz, 0x2F, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 0, 7, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0x200, 0x200, 0x28, vy, 0, 0, arg5, arg6);
+        func_1516D4E8(sx, sy, sz, 0x2F, 0, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0, 0, 7, vx >> 8, vx & 0xFF, vz >> 8, vz & 0xFF, 0, 0, 0, 0, 0, 0, 0x200, 0x200, 0x28, vy, 0, 0, arg5, group);
     }
 }
 

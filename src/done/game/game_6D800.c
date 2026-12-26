@@ -248,10 +248,10 @@ void func_150403C8(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
             case (s8) G_MOVEWORD: {
                 u32 index = (cmd->words.w0 >> 16) & 0xFF;
                 s32 offset = cmd->words.w0 & 0xFFFF;
-                u32 value = cmd->words.w1;
+                u32 w1 = cmd->words.w1;
 
                 if (index == G_MW_SEGMENT) {
-                    D_800C6860[offset / 4] = value;
+                    D_800C6860[offset / 4] = w1;
                 }
             } break;
             case -0x2D:
@@ -493,7 +493,7 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
     s32 i;
     s32 depth;
     u32 type;
-    u32 value;
+    u32 w1;
     u32 vtxSegment;
     Vtx *vtx;
 
@@ -537,9 +537,9 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
             case (u8) G_MOVEWORD:
                 type = (cmd->words.w0 >> 16) & 0xFF;
                 offset = cmd->words.w0 & 0xFFFF;
-                value = cmd->words.w1;
+                w1 = cmd->words.w1;
                 if (type == G_MW_SEGMENT) {
-                    D_800C6860[offset >> 2] = value;
+                    D_800C6860[offset >> 2] = w1;
                 }
                 cmd++;
                 break;

@@ -195,7 +195,7 @@ void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 u8 func_151D8E20(void);
 s32 func_1519EF90(u8 *, u8, u8 *);
 
-s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
+s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
     struct127 *actor;
     u32 mode;
     Game1CC440Spawn spawn;
@@ -204,9 +204,9 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     u8 color_id;
     u8 *color;
 
-    actor = arg0->field18;
+    actor = owner->field18;
     color_id = func_151D8E20();
-    config.owner = arg0;
+    config.owner = owner;
     spawn.flags = 0x42;
     spawn.duration = 0x12C;
     spawn.capacity = 0xA;
@@ -245,20 +245,20 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     config.color[1] = color[1];
     config.color[2] = color[2];
     result = func_15147A80(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
-                           (s32)&arg0->unk_34, 0xFF, 1);
+                           (s32)&owner->unk_34, 0xFF, 1);
     if (result != 0) {
         memcpy(result->link98, &config, 0x50U);
     }
     return (s32)result;
 }
 
-void func_1519F3B8(ActorStateEffect *arg0) {
+void func_1519F3B8(ActorStateEffect *effect) {
     Game1CC440Attachments *temp_v1;
 
-    temp_v1 = (Game1CC440Attachments *)(arg0 + 1);
-    temp_v1->field0 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)arg0, 6);
+    temp_v1 = (Game1CC440Attachments *)(effect + 1);
+    temp_v1->field0 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)effect, 6);
     temp_v1->field4 = 0;
-    temp_v1->field8 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)arg0, 7);
+    temp_v1->field8 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)effect, 7);
     temp_v1->fieldC = 0;
 }
 void func_1519F48C(Game1CC440State *);
@@ -575,7 +575,7 @@ Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
+Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *gdl, s16 arg2) {
     Game1CC440Vertex *vtx;
     Game1CC440Config *config;
     Game1CC440TrailPoint *points;
@@ -643,12 +643,12 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
                     remaining--;
                 } while (remaining != 0 && cursor != arg0->head);
             }
-            arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[57], 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
-            arg1 = render_set_geometry_mode(arg1, 1, 0x160600);
-            arg1 = render_set_env_color(arg1, config->color[0], config->color[1], config->color[2], 0xFF, &flag);
-            arg1 = render_set_prim_color(arg1, 0, 0, 0xFF, 0xFF, 0xFF, 0, &flag);
-            arg1 = render_set_combine_mode(arg1, 7, &flag);
-            arg1 = render_set_other_mode(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[57], 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
+            gdl = render_set_geometry_mode(gdl, 1, 0x160600);
+            gdl = render_set_env_color(gdl, config->color[0], config->color[1], config->color[2], 0xFF, &flag);
+            gdl = render_set_prim_color(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0, &flag);
+            gdl = render_set_combine_mode(gdl, 7, &flag);
+            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -777,11 +777,11 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
                 vtx->a = 0;
                 vtx->flags = 0;
                 vtx++;
-                gSPVertex(arg1++, vtx - 6, 6, 0);
-                gSP1Triangle(arg1++, 0, 3, 4, 0);
-                gSP1Triangle(arg1++, 0, 4, 1, 0);
-                gSP1Triangle(arg1++, 1, 4, 5, 0);
-                gSP1Triangle(arg1++, 1, 5, 2, 0);
+                gSPVertex(gdl++, vtx - 6, 6, 0);
+                gSP1Triangle(gdl++, 0, 3, 4, 0);
+                gSP1Triangle(gdl++, 0, 4, 1, 0);
+                gSP1Triangle(gdl++, 1, 4, 5, 0);
+                gSP1Triangle(gdl++, 1, 5, 2, 0);
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess (`!=` and `>` give the same bytes); the form follows sibling
                 // func_1519D9F4, which compares its two shades at the same place. Without it curTexture is not kept in $t2
@@ -815,7 +815,7 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
             } while (previous != arg0->tail);
         }
     }
-    return arg1;
+    return gdl;
 }
 /* Call context: func_151A0928: unique active project prototype */
 void func_151A0928(TimedEffect *);
@@ -890,11 +890,11 @@ void func_151A0950(Game1CC440State *arg0, Game1CC440Lookup *arg1, u8 arg2) {
 }
 
 void func_151A09B4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
-    struct127 *temp_v0;
+    struct127 *actor;
 
-    temp_v0 = (*(ActorStateEffect **)(arg0 + 1))->actor;
-    if ((arg2 == 0) && ((temp_v0 == arg1->subject.actor) ||
-        (arg1->unk_04.key == temp_v0->unique_id))) {
+    actor = (*(ActorStateEffect **)(arg0 + 1))->actor;
+    if ((arg2 == 0) && ((actor == arg1->subject.actor) ||
+        (arg1->unk_04.key == actor->unique_id))) {
         func_151A0928(arg0);
         effect_destroy(arg0);
     }

@@ -188,7 +188,7 @@ typedef struct Game182140SpritePacket {
     u8 unk_16[0x42];
 } Game182140SpritePacket;
 
-ScreenEffect *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 arg6) {
+ScreenEffect *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
     ScreenEffect *sprite;
     Game182140Extent extent;
 
@@ -199,7 +199,7 @@ ScreenEffect *func_1515548C(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u
             return NULL;
         }
     }
-    sprite = effect_create((((Game182140SpritePacket *)arg0)->flags & 0x20) ? 0x57 : 0x5D, arg6, arg4 + sizeof(ScreenEffect), 1, arg5, 1);
+    sprite = effect_create((((Game182140SpritePacket *)arg0)->flags & 0x20) ? 0x57 : 0x5D, group, arg4 + sizeof(ScreenEffect), 1, arg5, 1);
     if (sprite == NULL) {
         return NULL;
     }

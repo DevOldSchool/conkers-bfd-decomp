@@ -309,11 +309,11 @@ void func_1504CB98(struct127 *arg0) {
             ((Game79F10ActorState *)arg0->extension)->unk_1B1 = 0;
             func_1502EA50(arg0);
         }
-        if (((gLevel == 0x2D) || (gLevel == 0x30) || (gLevel == 0x34) || (gLevel == 0x1A) || (gLevel == 0x3F)) &&
+        if (((gLevel == LEVEL_WMP_MAIN_WAR) || (gLevel == LEVEL_WMP_BEACH_WAR) || (gLevel == LEVEL_WMP_TUNNELS) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_WMP_RAPTOR)) &&
             (D_800CC288 & 4) && !(D_800CC288 & 0xC000) && ((s32) arg0->heightAboveGround == 0) && (arg0->y_velocity < 0.0f) &&
             (arg0->disable_run == 0) && (arg0->carriedActor == 0) && (arg0->extension->grenadeThrowStage == 0) && (arg0->extension->currentAction == 0) &&
             ((arg0->extension->availableAction & ~0x80) != 3) && (arg0->extension->grenade_count != 0)) {
-            if ((arg0->id == 0x3B) || (gLevel == 0x1A) || (gLevel == 0x3F)) {
+            if ((arg0->id == 0x3B) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_WMP_RAPTOR)) {
                 arg0->extension->grenadeThrowStage = 5;
             } else {
                 arg0->extension->grenadeThrowStage = 1;
@@ -404,7 +404,7 @@ void func_1504CB98(struct127 *arg0) {
                 base = 0x6000;
                 turn = D_800CC284->stick_x * D_800CC264;
                 arg0->moveAngle -= turn / 8;
-                if (gLevel == 6) {
+                if (gLevel == LEVEL_THE_WINDMILL) {
                     speed = 42.0f;
                     base = func_1505A630(2540.0f - arg0->x_position, arg0->z_position - -160.0f, 0);
                     high = 0xF000;
@@ -693,7 +693,7 @@ void func_1504CB98(struct127 *arg0) {
                     }
                 }
             } else {
-                if ((D_800CC288 & 0x4000) && (D_800BE616 == 0) && (gLevel != 0x29)) {
+                if ((D_800CC288 & 0x4000) && (D_800BE616 == 0) && (gLevel != LEVEL_W1_TRAINING)) {
                     if ((arg0->camera != NULL) && (arg0->camera->movementMode != 0x100) && !(((Game79F10ActorState *)arg0->extension)->unk_20 & 1)) {
                         ((Game79F10ActorState *)arg0->extension)->unk_21 = 0;
                         ((Game79F10ActorState *)arg0->extension)->unk_22 = 0x76;
@@ -1457,7 +1457,7 @@ void func_1504CB98(struct127 *arg0) {
                         }
                     }
                     arg0->groundMaterial &= ~0x1F;
-                    if (gLevel == 0x23) {
+                    if (gLevel == LEVEL_W2_WARBOSS) {
                         arg0->groundMaterial |= 9;
                     } else {
                         arg0->groundMaterial |= 3;

@@ -175,51 +175,51 @@ s32 actor_get_fragment_effect_profile_index(struct127 *arg0) {
     }
 }
 s32 func_1513416C(QuadEffect *arg0) {
-    short temp_v0;
+    short timer;
 
-    temp_v0 = arg0->timer;
-    if (temp_v0 < 0x20) {
-        arg0->alpha = (char)(temp_v0 * 8);
+    timer = arg0->timer;
+    if (timer < 0x20) {
+        arg0->alpha = (char)(timer * 8);
     }
     return 1;
 }
 void *memcpy(void *, const void *, u32);
 void func_15143134(const f32 *, f32 *, s32);
 
-void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 group) {
     void *temp_v0;
     BloodDripEffect *sp24;
-    f32 (*temp_v1)[4][4];
-    u8 temp_a0;
-    struct127 *temp_v0_2;
+    f32 (*jointMatrices)[4][4];
+    u8 flags;
+    struct127 *actor;
     f32 one;
     f32 denominator;
     f32 zero;
 
-    temp_v0 = effect_create(0x28, arg3, arg1 + 0x58, 1, (s32)arg2, 1);
+    temp_v0 = effect_create(0x28, group, arg1 + 0x58, 1, (s32)arg2, 1);
     if (temp_v0 == (void *)0) {
         return (void *)0;
     }
     sp24 = temp_v0;
     memcpy(sp24->unk_10, arg0, 0x30);
-    temp_a0 = sp24->flags;
-    if (temp_a0 & 2) {
-        temp_v0_2 = sp24->actor;
-        if ((temp_v0_2->interaction_state == 0) ||
-            (temp_v0_2->unique_id != sp24->actorKey)) {
+    flags = sp24->flags;
+    if (flags & 2) {
+        actor = sp24->actor;
+        if ((actor->interaction_state == 0) ||
+            (actor->unique_id != sp24->actorKey)) {
             effect_destroy(sp24);
             return (void *)0;
         }
-        temp_v1 = temp_v0_2->jointMatrices;
-        if ((temp_v1 != 0) && ((temp_v0_2->hiddenViews & 0xF) != 0xF)) {
+        jointMatrices = actor->jointMatrices;
+        if ((jointMatrices != 0) && ((actor->hiddenViews & 0xF) != 0xF)) {
             func_15143134(&sp24->offset.x,
                           &sp24->previous.x,
-                          (s32)temp_v1[sp24->joint]);
+                          (s32)jointMatrices[sp24->joint]);
         } else {
-            sp24->flags = temp_a0 | 8;
+            sp24->flags = flags | 8;
         }
     } else {
-        sp24->flags = temp_a0 | 0x18;
+        sp24->flags = flags | 0x18;
     }
     sp24->inverseDiameter = 1.0f / (sp24->radius + sp24->radius);
     sp24->accumulator = 0.0f;
@@ -413,13 +413,13 @@ void func_151348F0(f32 arg0, f32 arg1, s32 arg2, s32 arg3) {
 
 }
 
-void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 group) {
     void *v0;
     f32 **pp;
     f32 f0;
     f32 f18;
 
-    v0 = effect_create(0x2A, arg3, arg1 + 0x40, 1, arg2, 1);
+    v0 = effect_create(0x2A, group, arg1 + 0x40, 1, arg2, 1);
     if (v0 == 0) {
         return 0;
     }
@@ -987,7 +987,7 @@ typedef struct {
 extern Blood356D4Kinds D_80089BA0;
 extern Blood356D4Kinds D_80089BA8;
 
-void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s16 arg6, s16 arg7, s16 arg8, s16 arg9, u8 arg10, s32 arg11) {
+void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 alpha, u8 endAlpha, s16 arg6, s16 lifetime, s16 duration, s16 period, u8 arg10, s32 group) {
     ScreenEffect *result;
     Blood356D4Particle particle;
     Blood356D4Motion motion;
@@ -1011,11 +1011,11 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
     particle.width = arg1;
     particle.height = arg1;
     particle.texture = kinds.value[func_150ADA20() & 1];
-    particle.lifetime = arg7;
+    particle.lifetime = lifetime;
     flip = (func_150ADA20() & 1) ? 2 : 0;
     particle.flags = ((particle.texture == 0x3A) ? ((func_150ADA20() & 1) ? 4 : 0) : 0) | 9 | flip;
-    particle.duration = arg8;
-    particle.period = arg9;
+    particle.duration = duration;
+    particle.period = period;
     particle.mode = 2;
     particle.red = 0xFF;
     particle.green = 0xFF;
@@ -1033,9 +1033,9 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
     particle.field34 = 0x3C;
     particle.field38 = 0x80;
     particle.field3C = 0x20;
-    particle.alpha = arg4;
-    particle.endAlpha = arg5;
-    result = func_1515548C(&particle, 3, (s32)&data, 1, 0x18, arg10, arg11);
+    particle.alpha = alpha;
+    particle.endAlpha = endAlpha;
+    result = func_1515548C(&particle, 3, (s32)&data, 1, 0x18, arg10, group);
     if (result != NULL) {
         memcpy(result + 1, &motion, 0x18);
         scale = (particle.width + particle.height) * 0.5f;
@@ -1048,12 +1048,12 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
         spark.red = 0xFF;
         spark.green = 0xFF;
         spark.blue = 0xFF;
-        spark.alpha = arg4;
+        spark.alpha = alpha;
         spark.maximum = 0xFF;
         spark.endRed = 0xFF;
         spark.endGreen = 0xFF;
         spark.endBlue = 0xFF;
-        spark.endAlpha = arg5;
+        spark.endAlpha = endAlpha;
         spark.zero24 = 0;
         spark.zero28 = 0;
         spark.zero2C = 0;
@@ -1088,7 +1088,7 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
             if (func_150ADA20() & 1) {
                 spark.flags |= 4;
             }
-            func_1515548C(&spark, 0, 0, 0, 0, arg10, arg11);
+            func_1515548C(&spark, 0, 0, 0, 0, arg10, group);
             count -= 1.0f;
         }
     }
@@ -1153,7 +1153,7 @@ void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 f32 func_150ADA68(void);
 
-void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 arg4) {
+void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 group) {
     Vec3f direction;
     s32 drops;
     Vec3f position;
@@ -1185,7 +1185,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 arg4) {
             life = (func_150ADA20() % 52) + 0x63;
             func_151DB5D0(0, arg0, &velocity.x, (func_150ADA68() * 50.0f) + 30.0f, (func_150ADA68() * 0) + 1.01f,
                           1.0f, func_150ADA68() * 0.041f, life, (func_150ADA20() % 156) + 0x64, life,
-                          0xFF / life, 1, arg3, arg4);
+                          0xFF / life, 1, arg3, group);
         }
     } else {
         {
@@ -1206,7 +1206,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 arg4) {
                 }
                 func_151DA6F8(arg0, &offset.x, func_150ADA68() * 1.013f, (func_150ADA20() % 21) + 0x14,
                               (func_150ADA20() % 101) + 0x64, (func_150ADA68() * 4.2000003f) + 1.9f,
-                              (func_150ADA20() % 3) + 3, 0, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg3, arg4);
+                              (func_150ADA20() % 3) + 3, 0, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg3, group);
             }
         }
         {
@@ -1226,7 +1226,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 arg4) {
                 }
                 func_151D9014(arg0, &spread.x, 0, (func_150ADA68() * 0.147f) + -0.30200002f,
                               (func_150ADA20() % 52) + 0x1F, (func_150ADA20() % 101) + 0x9B,
-                              (func_150ADA68() * 50.0f) + 50.0f, 0, 1.0f, 1.0f, 0, 0, 1, 0, arg3, arg4);
+                              (func_150ADA68() * 50.0f) + 50.0f, 0, 1.0f, 1.0f, 0, 0, 1, 0, arg3, group);
             }
         }
     }
@@ -1306,7 +1306,7 @@ typedef struct {
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32,
                     s32, s32, s32, s32, u8, s32, u8, s32);
 
-void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, void *arg6, u8 arg7, u8 arg8, u8 arg9, s32 arg10) {
+void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, void *arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
     u8 *result;
     Blood36698Descriptor descriptor;
     f32 rate;
@@ -1362,7 +1362,7 @@ void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, vo
     result = func_1513D594((s32)&descriptor, 0, 0, 0x1A, 0,
                           (random1 & 1) + (random0 & 1),
                           func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
-                          arg5, option, intensity, 0, 4, arg9, arg10);
+                          arg5, option, intensity, 0, 4, arg9, group);
     if (result != 0) {
         memcpy(result + 0x128, &rate, 4);
     }
@@ -1397,7 +1397,7 @@ typedef struct {
 
 
 void func_15136918(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
-                   void *arg5, f32 *arg6, u8 arg7, s32 arg8) {
+                   void *arg5, f32 *arg6, u8 arg7, s32 group) {
     Blood6918Packet packet;
     f32 *position;
     f32 scale;
@@ -1424,13 +1424,13 @@ void func_15136918(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
         packet.field04 = arg3 + 0x20;
     }
     func_1513C73C((s32) &packet.field00, 0xD, 0, (s32) arg5, position[0], position[1],
-                  position[2], scale, scale, arg4, 0, 0, arg7, arg8);
+                  position[2], scale, scale, arg4, 0, 0, arg7, group);
 }
 s32 func_15136A1C(QuadEffect *arg0) {
-    s16 temp_v0 = arg0->timer;
+    s16 timer = arg0->timer;
 
-    if (temp_v0 < 0x20) {
-        s32 temp_v1 = temp_v0 * 8;
+    if (timer < 0x20) {
+        s32 temp_v1 = timer * 8;
         if (temp_v1 < arg0->alpha) {
             arg0->alpha = temp_v1;
         }
@@ -1438,7 +1438,7 @@ s32 func_15136A1C(QuadEffect *arg0) {
     return 1;
 }
 
-void func_15136A50(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
+void func_15136A50(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
     struct {
         s32 x;
         s32 y;
@@ -1463,7 +1463,7 @@ void func_15136A50(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 arg5) {
     packet.mode = 2;
     packet.sentinel = -1;
 
-    func_15134908(&packet.x, 0, arg4, arg5);
+    func_15134908(&packet.x, 0, arg4, group);
 }
 f32 func_150ADA68(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
@@ -1533,7 +1533,7 @@ void func_151C61A0(s32, s32, u8, s32);
 void func_1513A48C(Vec3i *, u8, s32);
 
 void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
-                   u8 arg5, u8 arg6, s32 arg7) {
+                   u8 arg5, u8 arg6, s32 group) {
     Vec3f position;
     f32 unused0;
     f32 unused1;
@@ -1559,7 +1559,7 @@ void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                           ? D_800A3F14[kind] - 2
                           : D_800A3F14[kind],
                       halfHeight, kind, D_800A3F64[kind], (u8 *)arg0, &hit, arg6,
-                      arg7);
+                      group);
     }
     if (D_800A3FD8[kind].variant == 2) {
         return;
@@ -1583,7 +1583,7 @@ void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         } else {
             spray.kind = 0;
         }
-        func_15150D1C(&spray, arg6, arg7);
+        func_15150D1C(&spray, arg6, group);
     }
     if (arg2 != 0) {
         if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind]) ||
@@ -1593,13 +1593,13 @@ void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
             heavy = 0;
         }
         func_151A9834(&position, position.y - 300.0f, 300.0f, &hit,
-                      (func_150ADA20() % 6U) + 0x12, 0, &heavy, arg6, arg7);
+                      (func_150ADA20() % 6U) + 0x12, 0, &heavy, arg6, group);
     }
     if (arg4 != 0) {
         if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind])) {
-            func_151C61A0((s32)&position, (s32)&hit, arg6, arg7);
+            func_151C61A0((s32)&position, (s32)&hit, arg6, group);
         } else {
-            func_1513A48C((Vec3i *)&position, arg6, arg7);
+            func_1513A48C((Vec3i *)&position, arg6, group);
         }
     }
 }
@@ -1608,7 +1608,7 @@ void func_151DC034(Vec3f *, f32, u8, s16, u8, u8, s32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
 
-void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 arg5) {
+void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 group) {
     Vec3f start;
     Vec3f end;
     Vec3f dir;
@@ -1631,7 +1631,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
         break;
     }
     func_151DC034(&start, (func_150ADA68() * 192) + 192, (func_150ADA20() % 101U) + 0x9B,
-                  (func_150ADA20() & 7) + 0xF, kind, arg4, arg5);
+                  (func_150ADA20() & 7) + 0xF, kind, arg4, group);
     {
         f32 sprayZ;
         f32 sprayX;
@@ -1648,7 +1648,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
             spraySpeed = func_150ADA68();
             func_151DB5D0(kind, &end, &sprayVelocity.x, (spraySpeed * 80) + 120, 1.033618f, 0.959544f,
                           func_150ADA68() * 0, (func_150ADA20() % 31U) + 0x1E, (func_150ADA20() % 156U) + 0x64,
-                          0x2E, 5, 0, arg4, arg5);
+                          0x2E, 5, 0, arg4, group);
         }
     }
     if (splat != 0) {
@@ -1671,7 +1671,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
             dropScale = func_150ADA68();
             func_151DA6F8(&start.x, &dropVelocity.x, 0.0f, (dropSize % 6U) + 8, 0xFF,
                           (dropScale * 1.3000001f) + 1.9f, (func_150ADA20() % 3U) + 4, 0,
-                          1.0f, 1.0f, 1, kind, 0, 0x10, 0xF, 0, arg4, arg5);
+                          1.0f, 1.0f, 1, kind, 0, 0x10, 0xF, 0, arg4, group);
         }
     }
     if ((drip != 0) && (D_800BE616 != 0)) {
@@ -1691,7 +1691,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
                                NULL, vertices, &position.x, &position.y, &position.z, &height, &surface, NULL, 0.0f) != 0) &&
                 (func_15145C90(surface) != 0) && (height < 1999.0f)) {
                 func_151D9B8C(kind, (func_150ADA68() * 16) + 25, (func_150ADA20() % 156U) + 0x64,
-                              vertices, &position.x, (func_150ADA20() % 101U) + 0x64, 1, 1, 1, arg4, arg5);
+                              vertices, &position.x, (func_150ADA20() % 101U) + 0x64, 1, 1, 1, arg4, group);
             }
         }
     }
@@ -1702,7 +1702,7 @@ void func_151C329C(void *, u8, s32);
 void func_151C577C(Vec3f *, Vec3f *, Vec3f *, u8, u8, u8, u8, s32);
 
 void func_15137610(struct127 *arg0, Vec3f *arg1, Vec3f *arg2,
-                   Vec3f *arg3, u8 arg4, s32 arg5) {
+                   Vec3f *arg3, u8 arg4, s32 group) {
     s32 mode;
 
     if (arg0 != 0) {
@@ -1723,7 +1723,7 @@ void func_15137610(struct127 *arg0, Vec3f *arg1, Vec3f *arg2,
             case 0xA6:
             case 0xB2:
             case 0xB4:
-                func_151036B4(arg1, arg4, arg5);
+                func_151036B4(arg1, arg4, group);
                 mode = 2;
                 break;
             case 0x28:
@@ -1772,17 +1772,17 @@ void func_15137610(struct127 *arg0, Vec3f *arg1, Vec3f *arg2,
     }
     switch (mode) {
         case 1:
-            func_151C577C(arg1, arg2, arg3, 1, 1, 1, arg4, arg5);
+            func_151C577C(arg1, arg2, arg3, 1, 1, 1, arg4, group);
             return;
         case 2:
-            func_151C329C(arg1, arg4, arg5);
+            func_151C329C(arg1, arg4, group);
             return;
         case 3:
-            func_15136F50(arg1, arg2, arg3, 1, arg4, arg5);
+            func_15136F50(arg1, arg2, arg3, 1, arg4, group);
             return;
         default:
         case 0:
-            func_15136F50(arg1, arg2, arg3, 0, arg4, arg5);
+            func_15136F50(arg1, arg2, arg3, 0, arg4, group);
             return;
     }
 }
@@ -1801,7 +1801,7 @@ void func_15145A50(void *);
 void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 
-void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
+void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     Vec3f position;
     f32 unused0;
     f32 unused1;
@@ -1845,16 +1845,16 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
     }
     func_1513A24C(&position, D_80089A20[kind] + 2, D_800A3C30,
                   D_800A3F14[kind] - 2, halfHeight, kind, D_800A3F64[kind],
-                  (u8 *)arg0, &hit, arg1, arg2);
+                  (u8 *)arg0, &hit, arg1, group);
     if (D_800A3FD8[kind].variant != 2) {
-        func_1513A48C((Vec3i *)&position, arg1, arg2);
+        func_1513A48C((Vec3i *)&position, arg1, group);
         if (heavy != 0) {
             func_15136698(((func_150ADA68() * 25.0f) + 75.0f) * 0.001f,
                           ((func_150ADA68() * 106.0f) + 75.0f) * 0.00001f,
                           (func_150ADA20() % 101U) + 0x9B,
                           (func_150ADA20() % 101U) + 0x64,
                           (func_150ADA20() % 56U) + 0xCB, (s32)hit.geometry,
-                          &probe, 1, 1, arg1, arg2);
+                          &probe, 1, 1, arg1, group);
             if (func_150ADA20() & 1) {
                 spawn = func_151B5BF0;
             } else {
@@ -1874,7 +1874,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
             spin.z = 0.0f;
             spawn(&origin, &velocity,
                   ((func_150ADA68() * 101.0f) + 600.0f) * 0.001f, &rotation,
-                  &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, arg1, arg2);
+                  &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, arg1, group);
         }
     }
     func_15145A50(arg0);
@@ -1882,7 +1882,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 func_15146078(void *, void *, void *);
 
-s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2,
+s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
                     s32 arg3, s32 arg4, Vec3f *arg5,
                     Vec3f *arg6, Vec3f *arg7) {
     f32 sp2C;
@@ -1901,16 +1901,16 @@ s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2,
         return 0;
     }
     if (arg7 == 0) {
-        arg2->x = arg1->x - arg0->x;
-        arg2->y = arg1->y - arg0->y;
-        arg2->z = arg1->z - arg0->z;
-        if (vector_normalize(arg2, arg2, &sp2C, &sp28) == 0) {
+        direction->x = arg1->x - arg0->x;
+        direction->y = arg1->y - arg0->y;
+        direction->z = arg1->z - arg0->z;
+        if (vector_normalize(direction, direction, &sp2C, &sp28) == 0) {
             return 0;
         }
     } else {
-        *arg2 = *arg7;
+        *direction = *arg7;
     }
-    if (func_15146078(arg2, (void *)arg3, (void *)arg4) == 0) {
+    if (func_15146078(direction, (void *)arg3, (void *)arg4) == 0) {
         return 2;
     }
     return 1;
@@ -2084,7 +2084,7 @@ typedef struct Blood382E0Packet {
 
 void func_15153F18(s16 *, void *, void *, u8, s32);
 
-void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 group) {
     Blood382E0Packet packet;
     s32 kind;
 
@@ -2119,7 +2119,7 @@ void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 arg4) {
             packet.field_3C = 0;
         }
         func_15153F18(&packet.field_00, &packet.position, arg2,
-                       arg3, arg4);
+                       arg3, group);
     }
 }
 typedef struct {
@@ -2143,13 +2143,13 @@ void *actor_find_attachment(void *, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
-void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_15138424(struct127 *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 group) {
     Vec3f angles;
     Blood38424Burst burst;
     Vec3f first;
     Vec3f second;
 
-    func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
+    func_1503F404((s32)&parent->jointMatrices[0xC], (s32)&first.x, (s32)&first.y, (s32)&first.z,
                   (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                   (s32)&second.y, (s32)&second.z);
     burst.scale.x = 1.0f;
@@ -2168,7 +2168,7 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
     burst.field44 = 0.0f;
     burst.life = (func_150ADA20() % 51U) + 0xFA;
     burst.kind = D_800A3FD8[arg2].kind;
-    burst.height = ((arg0->xz_scale + arg0->y_scale) * 0.5f) *
+    burst.height = ((parent->xz_scale + parent->y_scale) * 0.5f) *
                    ((&D_800A40C8 == &D_800A3FD8[arg2]) ? 0.6f : 1.0f);
     burst.width = burst.height;
     burst.field4C = ((func_150ADA68() * 292.0f) + -1099.0f) * 0.001f;
@@ -2190,11 +2190,11 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
     burst.colors[7] = 0;
     burst.colors[8] = 2;
     burst.variant = 1;
-    burst.parent = arg0;
-    burst.parentKind = arg0->unique_id;
+    burst.parent = parent;
+    burst.parentKind = parent->unique_id;
     burst.value72 = 0xC;
     burst.value74 = 0x15;
-    func_1513264C(&burst, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
+    func_1513264C(&burst, 3, 0xFF, (s32)arg3, 0, arg4, group);
     if (&D_800A4018 == &D_800A3FD8[arg2]) {
         Blood38424Ids3 checks = D_800A4118;
         u8 i;
@@ -2203,7 +2203,7 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
         i = 0;
         found = 0;
         while (i < 3 && found == 0) {
-            if (actor_find_attachment(arg0, checks.value[i], 0) != NULL) {
+            if (actor_find_attachment(parent, checks.value[i], 0) != NULL) {
                 found = 1;
             } else {
                 i++;
@@ -2213,7 +2213,7 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
             Blood38424Ids3 sounds = D_800A4124;
 
             burst.kind = sounds.value[i];
-            func_15132A4C(&burst, 3, 0xFF, 0, arg4, arg5);
+            func_15132A4C(&burst, 3, 0xFF, 0, arg4, group);
         }
     } else if (&D_800A4028 == &D_800A3FD8[arg2]) {
         Blood38424Ids4 masks = D_800A4130;
@@ -2221,9 +2221,9 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
         Blood38424Ids4 kinds = D_800A4140;
 
         for (i = 0; i < 4; i++) {
-            if (!(arg0->hiddenParts & masks.value[i])) {
+            if (!(parent->hiddenParts & masks.value[i])) {
                 burst.kind = kinds.value[i];
-                func_15132A4C(&burst, 3, 0xFF, 0, arg4, arg5);
+                func_15132A4C(&burst, 3, 0xFF, 0, arg4, group);
             }
         }
     } else if (&D_800A4038 == &D_800A3FD8[arg2]) {
@@ -2232,9 +2232,9 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
         Blood38424Ids2 kinds = D_800A4158;
 
         for (i = 0; i < 2; i++) {
-            if (!(arg0->hiddenParts & masks.value[i])) {
+            if (!(parent->hiddenParts & masks.value[i])) {
                 burst.kind = kinds.value[i];
-                func_15132A4C(&burst, 3, 0xFF, 0, arg4, arg5);
+                func_15132A4C(&burst, 3, 0xFF, 0, arg4, group);
             }
         }
     }
@@ -2293,7 +2293,7 @@ void func_15138120(struct127 *, s32, u8);
 void func_151382E0(f32 *, s32, void *, u8, s32);
 void func_15138424(struct127 *, f32 *, s32, void *, u8, s32);
 
-void func_15138BC0(s32 arg0, u8 arg1, s32 arg2) {
+void func_15138BC0(s32 arg0, u8 arg1, s32 group) {
     s32 sp50[4];
     u8 sp28[0x20];
     s32 temp_v0;
@@ -2304,8 +2304,8 @@ void func_15138BC0(s32 arg0, u8 arg1, s32 arg2) {
         func_15138120((struct127 *)arg0, temp_v0, 1);
         if (sp28[0x1F] != 0) {
             func_1504715C(sp28 - 8, (void *)arg0);
-            func_151382E0((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, arg2);
-            func_15138424((struct127 *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, arg2);
+            func_151382E0((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, group);
+            func_15138424((struct127 *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, group);
         }
     }
 }
@@ -2324,49 +2324,49 @@ void func_1513ABB8(struct127 *, f32 *, u8, void *, u8, s32);
 void func_1513B0F8(struct127 *, f32 *, void *, u8, s32);
 void func_1513A594(struct127 *, f32 *, void *, u8, s32);
 
-void func_15138C80(struct127 *arg0, u8 arg1, s32 arg2) {
+void func_15138C80(struct127 *actor, u8 arg1, s32 group) {
     s32 kind;
     Vec3f position;
     u8 valid;
     BloodHitRecord hit;
 
-    kind = actor_get_fragment_effect_profile_index(arg0);
+    kind = actor_get_fragment_effect_profile_index(actor);
     if (kind != 0x63) {
-        valid = actor_transform_effect_profile_offset(arg0, kind, &position.x);
-        func_15138120(arg0, kind, 1);
+        valid = actor_transform_effect_profile_offset(actor, kind, &position.x);
+        func_15138120(actor, kind, 1);
         if (valid != 0) {
-            func_1504715C(&hit, arg0);
-            func_151382E0(&position.x, kind, &hit, arg1, arg2);
+            func_1504715C(&hit, actor);
+            func_151382E0(&position.x, kind, &hit, arg1, group);
             switch (kind) {
             case 16:
-                func_1513B0F8(arg0, &position.x, &hit, arg1, arg2);
+                func_1513B0F8(actor, &position.x, &hit, arg1, group);
                 return;
             case 17:
-                func_151036B4(&position.x, arg1, arg2);
+                func_151036B4(&position.x, arg1, group);
                 return;
             case 0:
             case 7:
-                func_1513A6E0(arg0, &position.x, &hit, arg1, arg2);
+                func_1513A6E0(actor, &position.x, &hit, arg1, group);
                 return;
             case 3:
-                func_15138E98(arg0, &position.x, 1, &hit, arg1, arg2);
+                func_15138E98(actor, &position.x, 1, &hit, arg1, group);
                 return;
             case 5:
             case 6:
-                func_15138E98(arg0, &position.x, 0, &hit, arg1, arg2);
+                func_15138E98(actor, &position.x, 0, &hit, arg1, group);
                 return;
             case 15:
-                func_15139768(arg0, &position.x, 0.6f, &hit, arg1, arg2);
+                func_15139768(actor, &position.x, 0.6f, &hit, arg1, group);
                 return;
             case 2:
-                func_15139768(arg0, &position.x, 1.0f, &hit, arg1, arg2);
+                func_15139768(actor, &position.x, 1.0f, &hit, arg1, group);
                 return;
             case 4:
-                func_1513A594(arg0, &position.x, &hit, arg1, arg2);
+                func_1513A594(actor, &position.x, &hit, arg1, group);
                 return;
             case 8:
             case 9:
-                func_1513ABB8(arg0, &position.x, kind == 9, &hit, arg1, arg2);
+                func_1513ABB8(actor, &position.x, kind == 9, &hit, arg1, group);
                 return;
             case 10:
             case 11:
@@ -2378,7 +2378,7 @@ void func_15138C80(struct127 *arg0, u8 arg1, s32 arg2) {
             case 12:
             case 13:
             default:
-                func_15139D74(arg0, &position.x, &hit, arg1, arg2);
+                func_15139D74(actor, &position.x, &hit, arg1, group);
                 break;
             }
         }
@@ -2406,7 +2406,7 @@ void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 
-void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_15138E98(struct127 *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2421,7 +2421,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -2452,8 +2452,8 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         burst.field67 = 0;
         burst.matrixCallback = 5;
         burst.field6A = 1;
-        burst.owner = arg0;
-        burst.actorKey = arg0->unique_id;
+        burst.owner = owner;
+        burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
@@ -2461,19 +2461,19 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 continue;
             }
             burst.field56 = D_800A4168[i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
+            result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->hiddenViews & 0xF) == 0xF) {
+    if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg4, arg5);
+    func_1513A5E0((s32)arg1, arg4, group);
     {
         f32 first[3];
         f32 second[3];
@@ -2484,12 +2484,12 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         u32 yaw;
         u32 pitch;
 
-        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -2504,8 +2504,8 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
-        packet.owner = arg0;
-        packet.actorKey = arg0->unique_id;
+        packet.owner = owner;
+        packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
         packet.fadeRate = 0x15;
         packet.flags = 0x1039E9;
@@ -2515,7 +2515,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4160[index] & bit)) {
                 packet.field56 = D_800A4178[j];
-                func_15143134(&D_800A4188[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
+                func_15143134(&D_800A4188[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -2524,7 +2524,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.gravity = func_150ADA68() * 0.208f + -0.708f;
                 packet.timer = func_150ADA20() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
+                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
             }
         }
         if (arg2 == 0) {
@@ -2532,7 +2532,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         }
         spray.field0 = 1.0f;
         spray.field4 = 0.64900005f;
-        spray.field8 = spray.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        spray.field8 = spray.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         spray.angles = position;
         spray.scale.x = 1.0f;
         spray.scale.y = 1.0f;
@@ -2547,8 +2547,8 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         spray.expiredCallback = 0;
         spray.field67 = 0;
         spray.field6A = 1;
-        spray.owner = arg0;
-        spray.actorKey = arg0->unique_id;
+        spray.owner = owner;
+        spray.actorKey = owner->unique_id;
         spray.fadeTime = 0xC;
         spray.fadeRate = 0x15;
         spray.flags = 0x1039E9;
@@ -2556,7 +2556,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         spray.matrixCallback = 2;
         spray.groundCallback = 0xB;
         spray.field56 = 0x48;
-        func_15143134(&D_800A41B8.x, &spray.position.x, (s32)&arg0->jointMatrices[0xC]);
+        func_15143134(&D_800A41B8.x, &spray.position.x, (s32)&owner->jointMatrices[0xC]);
         yaw = func_150ADA20();
         pitch = func_150ADA20();
         math_spherical_to_vector((u8)yaw, (s16)(pitch % 16U - 0x3C), func_150ADA68() * 7.1499996f + 10.889999f,
@@ -2565,7 +2565,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         spray.rotationSpeed.z = func_150ADA68() * 48.158f + -24.079f;
         spray.gravity = func_150ADA68() * 0.323f + -1.4210001f;
         spray.timer = func_150ADA20() % 61U + 100;
-        func_1513264C(&spray, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
+        func_1513264C(&spray, 3, 0xFF, (s32)arg3, 0, arg4, group);
     }
 }
 
@@ -2617,7 +2617,7 @@ s32 func_15139578(ModelEffect *arg0, s32 arg1, s32 arg2,
 
 s32 func_151C5F44(f32 *, Vec3f *, f32, f32, u8, s16, f32, u8, void *, u8, s32);
 
-void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_15139768(struct127 *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2632,7 +2632,7 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f * arg2;
+        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f * arg2;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -2660,27 +2660,27 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         burst.field67 = 0;
         burst.matrixCallback = 5;
         burst.field6A = 1;
-        burst.owner = arg0;
+        burst.owner = owner;
         burst.scale.x = 1.0f;
         burst.scale.y = 1.0f;
         burst.scale.z = 1.0f;
-        burst.actorKey = arg0->unique_id;
+        burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
             if (D_800A41C4[index] & mask) {
                 burst.field56 = D_800A41C8[i];
-                result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
+                result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, group);
                 if (result != NULL) {
                     memcpy((u8 *)(result + 1), tag, 1);
                 }
             }
         }
     }
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->hiddenViews & 0xF) == 0xF) {
+    if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
     {
@@ -2694,7 +2694,7 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
                           &direction);
             func_151C5F44(arg1, &direction, func_150ADA68() * 0.117000006f + -0.19700001f, 0.950865f,
                           func_150ADA20() % 66U + 0xBE, func_150ADA20() % 45U + 0x2C, func_150ADA68() * 20.0f + 50.0f,
-                          0, arg3, arg4, arg5);
+                          0, arg3, arg4, group);
             count--;
         }
     }
@@ -2705,12 +2705,12 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f * arg2;
+        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f * arg2;
         packet.angles = position;
         packet.rotationSpeed.y = 0.0f;
         packet.callbackSet = 0;
@@ -2722,11 +2722,11 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
-        packet.owner = arg0;
+        packet.owner = owner;
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
         packet.scale.z = 1.0f;
-        packet.actorKey = arg0->unique_id;
+        packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
         packet.fadeRate = 0x15;
         packet.flags = 0x1039E9;
@@ -2736,20 +2736,20 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A41C4[index] & bit)) {
                 packet.field56 = D_800A41D8[j];
-                func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
+                func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
                 math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 35U - 0x54, func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.rotationSpeed.x = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.gravity = func_150ADA68() * 0.208f + -0.708f;
                 packet.timer = func_150ADA20() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
+                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
             }
         }
     }
 }
 
-void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_15139D74(struct127 *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2764,7 +2764,7 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -2795,8 +2795,8 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         burst.field67 = 0;
         burst.matrixCallback = 5;
         burst.field6A = 1;
-        burst.owner = arg0;
-        burst.actorKey = arg0->unique_id;
+        burst.owner = owner;
+        burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 3; i++, mask <<= 1) {
@@ -2804,19 +2804,19 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 continue;
             }
             burst.field56 = D_800A421C[i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, arg4);
+            result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->hiddenViews & 0xF) == 0xF) {
+    if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg3, arg4);
+    func_1513A5E0((s32)arg1, arg3, group);
     {
         f32 first[3];
         f32 second[3];
@@ -2826,12 +2826,12 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -2846,8 +2846,8 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
-        packet.owner = arg0;
-        packet.actorKey = arg0->unique_id;
+        packet.owner = owner;
+        packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
         packet.fadeRate = 0x15;
         packet.flags = 0x1039E9;
@@ -2857,7 +2857,7 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         for (j = 0, bit = 1; j < 3; j++, bit <<= 1) {
             if (!(D_800A4218[index] & bit)) {
                 packet.field56 = D_800A4228[j];
-                func_15143134(&D_800A4234[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
+                func_15143134(&D_800A4234[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -2866,7 +2866,7 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.gravity = func_150ADA68() * 0.208f + -0.708f;
                 packet.timer = func_150ADA20() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, arg4);
+                func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
             }
         }
     }
@@ -2895,7 +2895,7 @@ void func_1515080C(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *,
 
 void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, u8 *arg7, void *arg8,
-                   u8 arg9, s32 arg10) {
+                   u8 arg9, s32 group) {
     BloodA24CDescriptor descriptor;
     BloodA24CHeader header;
     s32 mode;
@@ -2922,7 +2922,7 @@ void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
     descriptor.spinRange = 16.102001f;
     if (arg5 != 1) {
         if (arg5 != 0xD) {
-            if (arg5 == 0x13 && gLevel == 0x3C) {
+            if (arg5 == 0x13 && gLevel == LEVEL_W3_HAUNTED_HOUSE) {
                 descriptor.probability = 0.0f;
             }
         } else {
@@ -2957,7 +2957,7 @@ void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
             enabled = 0;
         }
         func_1515080C(&descriptor, arg1, arg2, arg3, &header, 0xC,
-                      6, 1, mode, arg8, 5.0f, 1, enabled, arg9, arg10);
+                      6, 1, mode, arg8, 5.0f, 1, enabled, arg9, group);
     }
     func_15133E3C(0, 0x45);
 }
@@ -2983,7 +2983,7 @@ typedef struct {
 
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_1513A48C(Vec3i *arg0, u8 arg1, s32 arg2) {
+void func_1513A48C(Vec3i *arg0, u8 arg1, s32 group) {
     BloodA48CConfig config;
 
     config.field_0 = 8;
@@ -3003,10 +3003,10 @@ void func_1513A48C(Vec3i *arg0, u8 arg1, s32 arg2) {
     config.field_28 = 0.254f;
     config.field_38 = 23.446001f;
     func_15152190(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
-                  (s32)arg1, arg2);
+                  (s32)arg1, group);
 }
-void func_1513A594(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
-    func_1513A5E0((s32)arg1, arg3, arg4);
+void func_1513A594(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+    func_1513A5E0((s32)arg1, arg3, group);
     // RULE-EXCEPTION: return-only guard, the reference tests jointMatrices at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
     if (arg0->jointMatrices == NULL) {
         return;
@@ -3040,7 +3040,7 @@ typedef struct {
 
 void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_1513A5E0(s32 arg0, u8 arg1, s32 arg2) {
+void func_1513A5E0(s32 arg0, u8 arg1, s32 group) {
     BloodA5E0Config config;
 
     config.field_0 = 7;
@@ -3060,10 +3060,10 @@ void func_1513A5E0(s32 arg0, u8 arg1, s32 arg2) {
     config.field_28 = 0.272f;
     config.field_38 = 20.187f;
     func_15152190(&config, D_800A4268, D_800A4270, 2, 0.0f, 1,
-                  arg1, arg2);
+                  arg1, group);
 }
 
-void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_1513A6E0(struct127 *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3078,7 +3078,7 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -3109,8 +3109,8 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         burst.field67 = 0;
         burst.matrixCallback = 5;
         burst.field6A = 1;
-        burst.owner = arg0;
-        burst.actorKey = arg0->unique_id;
+        burst.owner = owner;
+        burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 4; i++, mask <<= 1) {
@@ -3118,19 +3118,19 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 continue;
             }
             burst.field56 = D_800A4280[i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, arg4);
+            result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->hiddenViews & 0xF) == 0xF) {
+    if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg3, arg4);
+    func_1513A5E0((s32)arg1, arg3, group);
     {
         f32 first[3];
         f32 second[3];
@@ -3140,12 +3140,12 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -3160,8 +3160,8 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
-        packet.owner = arg0;
-        packet.actorKey = arg0->unique_id;
+        packet.owner = owner;
+        packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
         packet.fadeRate = 0x15;
         packet.flags = 0x1039E9;
@@ -3171,7 +3171,7 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
         for (j = 0, bit = 1; j < 4; j++, bit <<= 1) {
             if (!(D_800A4278[index] & bit)) {
                 packet.field56 = D_800A4290[j];
-                func_15143134(&D_800A42A0[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
+                func_15143134(&D_800A42A0[j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3180,13 +3180,13 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.gravity = func_150ADA68() * 0.208f + -0.708f;
                 packet.timer = func_150ADA20() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, arg4);
+                func_1513264C(&packet, 3, 0xFF, (s32)arg2, 0, arg3, group);
             }
         }
     }
 }
 
-void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 arg5) {
+void func_1513ABB8(struct127 *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3201,7 +3201,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         tag[0] = 0xC;
         burst.field0 = 1.0f;
         burst.field4 = 1.0f;
-        burst.field8 = burst.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        burst.field8 = burst.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         burst.angles.x = 0.0f;
         burst.angles.y = 0.0f;
         burst.angles.z = 0.0f;
@@ -3232,8 +3232,8 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         burst.field67 = 0;
         burst.matrixCallback = 5;
         burst.field6A = 1;
-        burst.owner = arg0;
-        burst.actorKey = arg0->unique_id;
+        burst.owner = owner;
+        burst.actorKey = owner->unique_id;
         burst.fadeTime = 0xC;
         burst.fadeRate = 0x15;
         for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
@@ -3241,19 +3241,19 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 continue;
             }
             burst.field56 = D_800A42D4[arg2][i];
-            result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
+            result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, group);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->hiddenViews & 0xF) == 0xF) {
+    if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg4, arg5);
+    func_1513A5E0((s32)arg1, arg4, group);
     {
         f32 first[3];
         f32 second[3];
@@ -3263,12 +3263,12 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         u8 j;
         u8 bit;
 
-        func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+        func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                       (s32)&position.x, (s32)&position.y, (s32)&position.z,
                       (s32)&second[0], (s32)&second[1], (s32)&second[2]);
         packet.field0 = 1.0f;
         packet.field4 = 0.64900005f;
-        packet.field8 = packet.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+        packet.field8 = packet.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
         packet.angles = position;
         packet.scale.x = 1.0f;
         packet.scale.y = 0.0f;
@@ -3283,8 +3283,8 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         packet.expiredCallback = 0;
         packet.field67 = 0;
         packet.field6A = 1;
-        packet.owner = arg0;
-        packet.actorKey = arg0->unique_id;
+        packet.owner = owner;
+        packet.actorKey = owner->unique_id;
         packet.fadeTime = 0xC;
         packet.fadeRate = 0x15;
         packet.flags = 0x1039E9;
@@ -3294,7 +3294,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         for (j = 0, bit = 1; j < 2; j++, bit <<= 1) {
             if (!(D_800A42D0[index] & bit)) {
                 packet.field56 = D_800A42E4[arg2][j];
-                func_15143134(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
+                func_15143134(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)&owner->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
                 math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
@@ -3303,7 +3303,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 packet.rotationSpeed.z = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.gravity = func_150ADA68() * 0.208f + -0.708f;
                 packet.timer = func_150ADA20() % 101U + 60;
-                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, arg5);
+                func_1513264C(&packet, 3, 0xFF, (s32)arg3, 0, arg4, group);
             }
         }
     }
@@ -3319,7 +3319,7 @@ void func_1513B0B8(ModelEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
+void func_1513B0F8(struct127 *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f rotation;
     BloodParticlePacket spawn;
@@ -3333,7 +3333,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     f32 second[3];
     BloodParticlePacket drop;
 
-    func_151036B4((Vec3i *)arg1, arg3, arg4);
+    func_151036B4((Vec3i *)arg1, arg3, group);
     {
         u32 random = func_150ADA20();
 
@@ -3342,7 +3342,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     tag = 0xC;
     spawn.field0 = 1.0f;
     spawn.field4 = 1.0f;
-    spawn.field8 = spawn.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+    spawn.field8 = spawn.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
     spawn.angles.x = 0.0f;
     spawn.angles.y = 0.0f;
     spawn.angles.z = 0.0f;
@@ -3373,8 +3373,8 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     spawn.field67 = 0;
     spawn.matrixCallback = 5;
     spawn.field6A = 1;
-    spawn.owner = arg0;
-    spawn.actorKey = arg0->unique_id;
+    spawn.owner = owner;
+    spawn.actorKey = owner->unique_id;
     spawn.fadeTime = 0xC;
     spawn.fadeRate = 0x15;
     for (i = 0, mask = 1; i < 2; i++, mask <<= 1) {
@@ -3382,24 +3382,24 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             ModelEffect *particle;
 
             spawn.field56 = D_800A4328[i];
-            particle = func_15132A4C(&spawn, 3, 0xFF, 1, arg3, arg4);
+            particle = func_15132A4C(&spawn, 3, 0xFF, 1, arg3, group);
             if (particle != NULL) {
                 memcpy((u8 *)(particle + 1), &tag, 1);
             }
         }
     }
-    if (arg0->jointMatrices == NULL) {
+    if (owner->jointMatrices == NULL) {
         return;
     }
-    if ((arg0->hiddenViews & 0xF) == 0xF) {
+    if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1503F404((s32)&arg0->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
+    func_1503F404((s32)&owner->jointMatrices[0xC], (s32)&first[0], (s32)&first[1], (s32)&first[2],
                   (s32)&rotation.x, (s32)&rotation.y, (s32)&rotation.z,
                   (s32)&second[0], (s32)&second[1], (s32)&second[2]);
     drop.field0 = 1.0f;
     drop.field4 = 0.64900005f;
-    drop.field8 = drop.fieldC = (arg0->xz_scale + arg0->y_scale) * 0.5f;
+    drop.field8 = drop.fieldC = (owner->xz_scale + owner->y_scale) * 0.5f;
     drop.angles = rotation;
     drop.scale.x = 1.0f;
     drop.scale.y = 2.0f;
@@ -3414,8 +3414,8 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
     drop.expiredCallback = 0;
     drop.field67 = 0;
     drop.field6A = 1;
-    drop.owner = arg0;
-    drop.actorKey = arg0->unique_id;
+    drop.owner = owner;
+    drop.actorKey = owner->unique_id;
     drop.fadeTime = 0xC;
     drop.fadeRate = 0x15;
     drop.flags = 0x1039E9;
@@ -3427,7 +3427,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             u32 random;
 
             drop.field56 = D_800A4330[i];
-            func_15143134(D_800A4338[i], &drop.position.x, (s32)&arg0->jointMatrices[0xC]);
+            func_15143134(D_800A4338[i], &drop.position.x, (s32)&owner->jointMatrices[0xC]);
             yaw = func_150ADA20();
             pitch = func_150ADA20();
             math_spherical_to_vector((u8)yaw, (pitch % 35U) - 0x54, (func_150ADA68() * 6.12f) + 3.0f, &drop.velocity);
@@ -3436,7 +3436,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             drop.gravity = (func_150ADA68() * 0.208f) + -0.708f;
             random = func_150ADA20();
             drop.timer = (random % 101U) + 0x3C;
-            func_1513264C(&drop, 3, 0xFF, (s32)arg2, 0, arg3, arg4);
+            func_1513264C(&drop, 3, 0xFF, (s32)arg2, 0, arg3, group);
         }
     }
 }

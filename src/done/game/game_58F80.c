@@ -20,7 +20,7 @@ s32 func_1502C974(s32, s32, s32, s32, s32);
 void *func_150368C4(s32, s32, s32);
 s32 func_15030E08(s32, s32, s32);
 
-Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 arg2) {
+Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 viewport) {
     struct127 *actor;
     s32 index;
     s32 active;
@@ -40,22 +40,22 @@ Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 arg2) 
             if (!((actor->groundMaterial >> 9) & 1)) continue;
         } else if (mode == 1) {
             if (actor->drawType == 7 || actor->drawType == 1) continue;
-            if (actor->drawType == 0 && func_1506196C(actor, arg2) < 0xFF) continue;
+            if (actor->drawType == 0 && func_1506196C(actor, viewport) < 0xFF) continue;
         } else if (mode == 2 && actor->drawType != 2) {
             if (actor->drawType == 7 || (actor->drawType != 0 && actor->drawType != 1)) continue;
-            if (actor->drawType == 0 && func_1506196C(actor, arg2) == 0xFF) continue;
+            if (actor->drawType == 0 && func_1506196C(actor, viewport) == 0xFF) continue;
         }
         if (actor->drawType == 2) {
             commands = func_1502C408(commands, index);
         } else {
-            commands = (Game58F80Command *)func_1502C974((s32)commands, index, arg2, mode, 0);
-            if (index == 0) commands = func_150368C4((s32)commands, index, arg2);
+            commands = (Game58F80Command *)func_1502C974((s32)commands, index, viewport, mode, 0);
+            if (index == 0) commands = func_150368C4((s32)commands, index, viewport);
         }
     }
     gLastActivity = 0x01FFFFFF;
-    if (mode == 1) commands = (Game58F80Command *)func_15030E08((s32)commands, arg2, 0);
-    else if (mode == 2) commands = (Game58F80Command *)func_15030E08((s32)commands, arg2, 1);
-    else if (mode == 6) commands = (Game58F80Command *)func_15030E08((s32)commands, arg2, 2);
+    if (mode == 1) commands = (Game58F80Command *)func_15030E08((s32)commands, viewport, 0);
+    else if (mode == 2) commands = (Game58F80Command *)func_15030E08((s32)commands, viewport, 1);
+    else if (mode == 6) commands = (Game58F80Command *)func_15030E08((s32)commands, viewport, 2);
     { Game58F80Command *closing = commands++; closing->first = 0xDE000000; closing->second = (u32)D_80084190; }
     gLastActivity = 0;
     return commands;
@@ -74,52 +74,52 @@ s32 func_1517AD00(s32, s32, s32);
 void func_1502EEF4(s32);
 void func_1502EAFC(struct127 *);
 
-void func_1502BD84(struct127 *arg0, s32 arg1) {
+void func_1502BD84(struct127 *actor, s32 arg1) {
     s32 type;
 
-    type = arg0->drawType;
-    arg0->jointMatrices = 0;
+    type = actor->drawType;
+    actor->jointMatrices = 0;
     if (type == 5) {
         func_1502DF38(arg1, 1);
         return;
     }
-    if (arg0->id == 0xFF || type == 3) {
+    if (actor->id == 0xFF || type == 3) {
         return;
     }
     if (type == 2) {
         func_1502C608(arg1);
         return;
     }
-    if (arg0->representationOverride != 0) {
-        actor_apply_representation_override(arg0);
+    if (actor->representationOverride != 0) {
+        actor_apply_representation_override(actor);
     }
     func_1502E4C4(arg1);
     func_1502DF38(arg1, 0);
-    func_1503A08C(arg0);
-    if (arg0->jointMatrices == 0) {
-        arg0->motionFlags = 2;
+    func_1503A08C(actor);
+    if (actor->jointMatrices == 0) {
+        actor->motionFlags = 2;
     } else {
         func_150345E4(arg1);
-        func_1503A830(arg0);
+        func_1503A830(actor);
     }
     if (D_800C666F[arg1 * 0x10] != 0) {
         func_1503DF48(arg1);
     }
-    if (arg0->interaction_state == 0) {
+    if (actor->interaction_state == 0) {
         return;
     }
     func_1502EEF4(arg1);
     func_1502F264(arg1);
-    if (arg0->unk_A4 != 0) {
-        func_1502EAFC(arg0);
+    if (actor->unk_A4 != 0) {
+        func_1502EAFC(actor);
     }
-    if (arg0->noShoveFlags & 0x4000) {
-        func_150A4B04(arg0);
+    if (actor->noShoveFlags & 0x4000) {
+        func_150A4B04(actor);
     }
-    if (arg0->morphBlend == 0) {
+    if (actor->morphBlend == 0) {
         return;
     }
-    func_1517AD00(arg0->unk_134, arg0->unk_135, arg1);
+    func_1517AD00(actor->unk_134, actor->unk_135, arg1);
 }
 void bzero(void *, s32);
 void func_1503F964(void);
@@ -433,7 +433,7 @@ void func_1502D630(struct127 *, s32 *, s32);
 void *func_1502CCFC(Game58F80Command *, s32, void *, s32, s32, s32 *, s32, s32);
 u8 actor_get_override_or_last_automatic_model(void *, s32 *);
 
-s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 func_1502C974(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
     s32 selected;
     s32 opacity;
     s32 color[4];
@@ -442,36 +442,36 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 original;
     s32 exceeded;
 
-    original = arg0;
+    original = gdl;
     if (D_800C3638 != 0 && D_800C3656[0] == 0 &&
         func_150229E4((&gActors[arg1])) == 0) {
-        return arg0;
+        return gdl;
     }
-    mask = 1 << arg2;
+    mask = 1 << viewport;
     if (mask == (gActors[arg1].hiddenViews & mask)) {
-        return arg0;
+        return gdl;
     }
-    if (func_1506196C((&gActors[arg1]), arg2) == 0) {
-        return arg0;
+    if (func_1506196C((&gActors[arg1]), viewport) == 0) {
+        return gdl;
     }
     if (gActors[arg1].jointMatrices == 0) {
-        return arg0;
+        return gdl;
     }
     if (arg3 != 4 && arg3 != 5 && arg3 != 3) {
-        actor_update_distance_representation(arg1, arg2, arg3);
+        actor_update_distance_representation(arg1, viewport, arg3);
         selected = gActors[arg1].representationIndex;
     } else {
         actor_get_override_or_last_automatic_model((&gActors[arg1]), &selected);
     }
     func_1502D54C(arg1, color);
     if (D_800B0DF0->fogEnd != 0) {
-        func_1502D630((&gActors[arg1]), color, arg2);
+        func_1502D630((&gActors[arg1]), color, viewport);
     } else {
         color[3] = 0xFF;
     }
-    opacity = func_1506196C((&gActors[arg1]), arg2);
+    opacity = func_1506196C((&gActors[arg1]), viewport);
     if (opacity < 0xFF && gActors[arg1].camera != NULL && gActors[arg1].camera->movementMode == 0x100 &&
-        arg2 != gActors[arg1].playerIndex) {
+        viewport != gActors[arg1].playerIndex) {
         opacity = 0xFF;
     }
     if (arg3 == 4) {
@@ -480,12 +480,12 @@ s32 func_1502C974(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     } else {
         model = (s32)gActors[arg1].jointMatrices;
     }
-    arg0 = (s32)func_1502CCFC((void *)arg0, arg1, (void *)arg2, model, opacity, color, arg3, arg4);
-    exceeded = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+    gdl = (s32)func_1502CCFC((void *)gdl, arg1, (void *)viewport, model, opacity, color, arg3, arg4);
+    exceeded = (D_800BEBA4 < (Gfx *)gdl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (exceeded) {
         return original;
     }
-    return arg0;
+    return gdl;
 }
 
 void func_1502EC34(struct127 *, s32 *, s32 *, s32 *, s32 *);
@@ -525,7 +525,7 @@ s32 func_15030F94(s32, void *, s32, s32);
 s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
 void guMtxIdent(void *);
 
-void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
+void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
     struct127 *actor;
     s32 i;
     s32 lod;
@@ -562,7 +562,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
     dl = func_1502F9FC(func_1502F01C(dl, arg1), arg1);
     { Game58F80Command *g = dl++; g->first = 0xDB06000C; g->second = arg3; }
     { Game58F80Command *g = dl++; g->first = 0xDB060004; g->second = (s32)actor->unk_28C[lod][view] - 0x38; }
-    func_1502CC34(actor, (s32)arg2, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
+    func_1502CC34(actor, (s32)viewport, arg4, arg5, &primR, &primG, &primB, &envR, &envG, &envB, &fogR, &fogG, &fogB, &fogA);
     if (arg6 == 5) {
         { Game58F80Command *g = dl++; g->first = 0xDB060020; g->second = (u32)D_800832C0; }
     } else if (arg6 == 3) {
@@ -602,7 +602,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
         if (D_800D9900 != 0) {
             flags |= 8;
         }
-        dl = (Game58F80Command *)func_1515D914((s32)dl, (s32)arg2, (s32)actor->x_position, (s32)actor->y_position, (s32)actor->z_position, actor->groundMaterial, (s32)actor->viewLights[(s32)arg2], actor->lightCounts[0], (s32)actor->ambientLight + gFrameBufferIndex * 8, &actor->lightCounts[1], 2, (s32)actor->ambientColor, flags, (s32)D_800D9E28);
+        dl = (Game58F80Command *)func_1515D914((s32)dl, (s32)viewport, (s32)actor->x_position, (s32)actor->y_position, (s32)actor->z_position, actor->groundMaterial, (s32)actor->viewLights[(s32)viewport], actor->lightCounts[0], (s32)actor->ambientLight + gFrameBufferIndex * 8, &actor->lightCounts[1], 2, (s32)actor->ambientColor, flags, (s32)D_800D9E28);
     }
     mode = -1;
     for (i = 0; i < D_800C4778[model]; i++) {
@@ -641,7 +641,7 @@ void *func_1502CCFC(Game58F80Command *dl, s32 arg1, void *arg2, s32 arg3, s32 ar
     func_1502FD70(actor);
     actor->unk_2FE = 1;
     if (arg6 == 0) {
-        dl = (Game58F80Command *)func_15030F94((s32)dl, actor, (s32)arg2, 1);
+        dl = (Game58F80Command *)func_15030F94((s32)dl, actor, (s32)viewport, 1);
     }
     if (arg7 != 0) {
         { Game58F80Command *g = dl++; g->first = 0xDE000000; g->second = (u32)D_80084190; }
@@ -1104,7 +1104,7 @@ void func_1502E4C4(s32 arg0) {
     f32 limit;
     f32 base;
     ModelDescriptor **slot;
-    u16 value;
+    u16 minDrawDistance;
     s32 failed;
     s32 dist;
     s32 range;
@@ -1151,13 +1151,13 @@ void func_1502E4C4(s32 arg0) {
     if (actor->unk101 & 0x80) {
         base = 0.0f;
     } else {
-        value = (*slot)->minDrawDistance;
-        if (value == 0) {
+        minDrawDistance = (*slot)->minDrawDistance;
+        if (minDrawDistance == 0) {
             base = actor->collisionRadius;
-        } else if (value == 1) {
+        } else if (minDrawDistance == 1) {
             base = 0.0f;
         } else {
-            base = value * actor->xz_scale;
+            base = minDrawDistance * actor->xz_scale;
         }
     }
     for (i = 0; i <= gViewLastIndex; i++) {
@@ -1755,7 +1755,7 @@ void func_1502FD70(void *arg0) {
     u8 id = actor->id;
     u8 *slot;
 
-    if ((D_80038080 == 0) && (gLevel == 0x1D)) {
+    if ((D_80038080 == 0) && (gLevel == LEVEL_FRONTEND)) {
         D_800D2040[id] = 2;
         return;
     }
