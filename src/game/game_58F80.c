@@ -15,7 +15,7 @@
  */
 
 typedef struct Game58F80Command { u32 first, second; } Game58F80Command;
-void *func_1502C408(void *, s32);
+Gfx *func_1502C408(Gfx *, s32);
 s32 func_1502C974(s32, s32, s32, s32, s32);
 void *func_150368C4(s32, s32, s32);
 s32 func_15030E08(s32, s32, s32);
@@ -46,7 +46,7 @@ Game58F80Command *func_1502BAD0(Game58F80Command *commands, s32 mode, s16 viewpo
             if (actor->drawType == 0 && func_1506196C(actor, viewport) == 0xFF) continue;
         }
         if (actor->drawType == 2) {
-            commands = func_1502C408(commands, index);
+            commands = (Game58F80Command *)func_1502C408((Gfx *)commands, index);
         } else {
             commands = (Game58F80Command *)func_1502C974((s32)commands, index, viewport, mode, 0);
             if (index == 0) commands = func_150368C4((s32)commands, index, viewport);
@@ -284,7 +284,7 @@ typedef struct Game58F80Sprite {
 s32 func_15094F70();
 void *func_15095760(void *, s16 *);
 
-void *func_1502C408(void *arg0, s32 arg1) {
+Gfx *func_1502C408(Gfx *gdl, s32 arg1) {
     Game58F80Sprite sprite;
     s32 width;
     s32 height;
@@ -296,26 +296,23 @@ void *func_1502C408(void *arg0, s32 arg1) {
     s32 half;
 
     if (D_800BEAC0 != 0) {
-        return arg0;
+        return gdl;
     }
     alpha = gActors[arg1].opacity;
     scale = gActors[arg1].spriteSize;
     angle = gActors[arg1].spriteFrame;
     if (alpha == 0) {
-        return arg0;
+        return gdl;
+    } else {
+        height = width = scale * 19;
+        if (gActors[arg1].interaction_state == 3) {
+            height = width = scale * 15;
+        }
+        texture = func_1502C3BC(arg1);
+        gSPDisplayList(gdl++, D_800873D0);
+        gDPPipeSync(gdl++);
     }
-    height = width = scale * 19;
-    if (gActors[arg1].interaction_state == 3) {
-        height = width = scale * 15;
-    }
-    texture = func_1502C3BC(arg1);
-    // RULE-EXCEPTION: layout, these two command blocks stay on one line each; the multi-line form scores 180
-    { Game58F80Command *opening = arg0; arg0 = opening + 1; opening->first = 0xDE000000; opening->second = (u32)D_800873D0; }
-    { Game58F80Command *sync = arg0; arg0 = sync + 1; sync->first = 0xE7000000; sync->second = 0; }
-    // RULE-EXCEPTION: empty test, compiler-deleted block boundary before the call: without it the actor base lands in $t1 not $t0 from 0x1502C458 (score 2902); `arg0 != NULL` also scores 0
-    if (arg0 == NULL) {
-    }
-    arg0 = (void *)func_15094F70(arg0, D_8008CA4C[texture], angle, &sprite, 0, 0, 0, 2, 3);
+    gdl = (Gfx *)func_15094F70((s32)gdl, D_8008CA4C[texture], angle, &sprite, 0, 0, 0, 2, 3);
     sprite.x = gActors[arg1].x_position;
     half = scale / 2;
     sprite.y = gActors[arg1].y_position + half;
@@ -324,10 +321,9 @@ void *func_1502C408(void *arg0, s32 arg1) {
     sprite.width = width;
     sprite.height = height;
     sprite.z = gActors[arg1].z_position;
-    arg0 = func_15095760(arg0, &sprite.x);
-    // RULE-EXCEPTION: layout, the multi-line form of this block scores 60
-    { Game58F80Command *closing = arg0; arg0 = closing + 1; closing->first = 0xDE000000; closing->second = (u32)D_80087408; }
-    return arg0;
+    gdl = func_15095760(gdl, &sprite.x);
+    gSPDisplayList(gdl++, D_80087408);
+    return gdl;
 }
 
 void func_1502C608(s32 arg0) {

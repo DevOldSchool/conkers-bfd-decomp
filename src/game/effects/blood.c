@@ -768,52 +768,36 @@ void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 void func_1513555C(BloodSprayEffect *, EffectEvent *, u8);
 void func_151355B8(struct102 *, s32 *, u8);
 
-/* The first five bytes of a Blood347CCEvent, as event 0 reads them below. */
-typedef struct BloodRemoved {
-    s32 node;
-    u8 side;
-} BloodRemoved;
-
-typedef struct BloodTarget {
-    u8 unk_0[0x18];
-    u8 field18;
-    u8 unk_19[3];
-    s32 field1C;
-    u8 unk_20[0x30];
-    u8 field50;
-} BloodTarget;
-
 void func_15135480(void *arg0, s32 *arg1, u8 arg2) {
-    BloodTarget *target = arg0;
-    Blood347CCEvent *message = (Blood347CCEvent *)arg1;
-    BloodRemoved *removed = (BloodRemoved *)arg1;
+    BloodSprayEffect *spray = arg0;
+    EffectEvent *removed;
 
     if (arg2 == 0x2D) {
-        if (target->field1C == message->field00) {
-            target->field1C = message->field04.word;
-            target->field18 = message->field09;
-        } else if (target->field1C == message->field04.word) {
-            target->field1C = message->field00;
-            target->field18 = message->field08;
+        EffectEvent *event = (EffectEvent *)arg1;
+
+        if (spray->actor == event->subject.actor) {
+            spray->actor = event->unk_04.actor;
+            spray->actorKey = event->unk_09;
+        } else if (spray->actor == event->unk_04.actor) {
+            spray->actor = event->subject.actor;
+            spray->actorKey = event->unk_08;
         }
     }
-    switch (target->field50) {
+    switch (spray->callbackSet) {
     case 1:
         func_151355B8(arg0, arg1, arg2);
         break;
     case 2:
-        func_1513555C(arg0, (EffectEvent *)arg1, arg2);
+        func_1513555C(spray, (EffectEvent *)arg1, arg2);
         break;
     default:
         if (arg2 == 0) {
-            if ((target->field1C == removed->node) || (target->field18 == removed->side)) {
-                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no
-                // test here, so its wording and position are a guess; without it 0x151354A0 lw $v1,0x0($a1) loads to
-                // $v0 instead, and 0x15135524 lw $v0,0x1C($a0) moves behind the node load into $t2 (score 85)
-                if (target->field1C == 0) {
-                }
-                effect_destroy(arg0);
-            }
+            removed = (EffectEvent *)arg1;
+        } else {
+            break;
+        }
+        if (((s32)spray->actor == removed->subject.address) || (spray->actorKey == removed->unk_04.key)) {
+            effect_destroy(spray);
         }
         break;
     }
