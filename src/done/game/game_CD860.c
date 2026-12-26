@@ -18,7 +18,7 @@ typedef struct GameCD860Query {
     s32 flag;
 } GameCD860Query;
 
-struct127 *func_1505EEF4(s32);
+struct127 *actor_find_by_spawn_index(s32);
 s32 func_150A29C8(u32, u32);
 s32 func_150A2D84(s32, s32);
 s32 func_150A2EE4(s32, s32);
@@ -59,7 +59,7 @@ s32 func_150A03B0(s32 arg0, s32 arg1, s32 *arg2) {
             }
             var_a0 = var_v0;
         }
-        func_151C970C(var_a0, &D_800D3098[arg0]);
+        func_151C970C(var_a0, &gZones[arg0]);
         break;
     }
     return 0;
@@ -78,11 +78,11 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         case 0x2000: {
             struct127 *actor;
 
-            actor = func_1505EEF4(id);
+            actor = actor_find_by_spawn_index(id);
             if (actor == 0) {
                 return 0;
             }
-            result = func_150A29C8(actor - D_800CC2D0, arg0);
+            result = func_150A29C8(actor - gActors, arg0);
         }
             break;
         case 0x9000:
@@ -118,8 +118,8 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 x;
         s32 z;
 
-        x = D_800D3098[arg0].x;
-        z = D_800D3098[arg0].z;
+        x = gZones[arg0].x;
+        z = gZones[arg0].z;
         return (x << 16) | (z & 0xFFFF);
     }
     case 11:
@@ -127,7 +127,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         struct127 *actor;
         s32 index;
 
-        actor = D_800CC2D0;
+        actor = gActors;
         for (index = 0; index < 25; index++, actor++) {
             if (arg2->value == actor->interaction_state && func_150A29C8(index, arg0) == 0) {
                 if (arg1 == 11) {
@@ -139,7 +139,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return 0;
     }
     case 7:
-        return D_800D3098[arg0].disabled;
+        return gZones[arg0].disabled;
     case 13: {
         s32 value;
         s32 id;
@@ -151,8 +151,8 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         type = arg2->value & 0xF000;
         switch (type) {
         case 0x2000:
-            actor = func_1505EEF4(id);
-            result = func_150A2EE4(actor - D_800CC2D0, arg0);
+            actor = actor_find_by_spawn_index(id);
+            result = func_150A2EE4(actor - gActors, arg0);
             break;
         case 0x9000:
             result = func_150A2FA4(id, arg0);
@@ -161,7 +161,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return result;
     }
     case 14:
-        return D_800D3098[arg0].y;
+        return gZones[arg0].y;
     case 15:
         if (func_150A2CA4(arg0) == -1) {
             return 0;
@@ -177,7 +177,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
                         return 1;
                     }
                     if (arg2->flag != 0) {
-                        if (D_800CC2D0[index].extension->currentAction != 3 &&
+                        if (gActors[index].extension->currentAction != 3 &&
                             func_150A2D84(index, arg2->value & 0xFFFF0FFF) == 0) {
                             return 1;
                         }
@@ -191,20 +191,20 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         return 1;
     case 17:
         if (arg2->value == 0) {
-            return D_800D3098[arg0].unk_17;
+            return gZones[arg0].unk_17;
         }
         if (arg2->value == 1) {
-            return D_800D3098[arg0].unk_18.w;
+            return gZones[arg0].unk_18.w;
         }
         if (arg2->value == 2) {
-            return D_800D3098[arg0].unk_1C.w;
+            return gZones[arg0].unk_1C.w;
         }
         if (arg2->value == 3) {
-            return D_800D3098[arg0].unk_20;
+            return gZones[arg0].unk_20;
         }
         break;
     case 18:
-        return D_800D3098[arg0].yaw;
+        return gZones[arg0].yaw;
     }
     return 0;
 }

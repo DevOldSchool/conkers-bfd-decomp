@@ -30,7 +30,7 @@ s32 func_1518C900(s32); /* extern */
 Game182C30Effect *func_15155780(s32 arg0, s32 arg1) {
     Game182C30Effect *effect;
 
-    effect = func_15167A68(0x50, 0, 0xA0, 1, arg1, 1);
+    effect = effect_create(0x50, 0, 0xA0, 1, arg1, 1);
     if (effect == 0) {
         return effect;
     }
@@ -71,11 +71,11 @@ void func_1515589C(Game182C30Effect *arg0) {
     s32 kind;
     s32 timer;
 
-    actor = (struct127 *)((u8 *)D_800CC2D0 + (u8)arg0->field10 * 0x32C);
+    actor = (struct127 *)((u8 *)gActors + (u8)arg0->field10 * 0x32C);
     index = (u8)arg0->field10;
     switch (arg0->field11) {
     case 0:
-        owner = (u8 *)D_800CC2D0[index].extension;
+        owner = (u8 *)gActors[index].extension;
         if (owner != NULL) {
             kind = owner[0x75];
         } else {
@@ -93,31 +93,31 @@ void func_1515589C(Game182C30Effect *arg0) {
         break;
     case 1:
         timer = arg0->fieldE;
-        timer -= D_800BE9E4;
-        if (timer <= 0 || D_800CC2D0[index].extension->availableAction == 0) {
+        timer -= gFrameTicks;
+        if (timer <= 0 || gActors[index].extension->availableAction == 0) {
             arg0->field11 = 2;
             timer = 0;
         }
         arg0->fieldE = timer;
-        arg0->field12 += D_800BE9E4 * 2;
+        arg0->field12 += gFrameTicks * 2;
         if (arg0->field14 != NULL) {
             f32 height;
 
-            if (D_800CC2D0[index].extension->availableAction == 5) {
+            if (gActors[index].extension->availableAction == 5) {
                 height = 85.0f;
             } else {
                 height = 0.0f;
             }
             arg0->field14->position[0] = actor->x_position;
             arg0->field14->position[1] =
-                (actor->y_position + 160.0f + arg0->field98 + height) + func_15048A40(arg0->field12) * 15.0f;
+                (actor->y_position + 160.0f + arg0->field98 + height) + math_sin_byte(arg0->field12) * 15.0f;
             arg0->field14->position[2] = actor->z_position;
         } else {
             arg0->field14 = func_1515D5F8(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
         }
         break;
     case 2:
-        if (D_800CC2D0[index].extension->availableAction == 0) {
+        if (gActors[index].extension->availableAction == 0) {
             arg0->field11 = 0;
         }
         if (arg0->field14 != NULL) {
@@ -127,18 +127,18 @@ void func_1515589C(Game182C30Effect *arg0) {
         break;
     case 3:
         timer = arg0->fieldE;
-        timer -= D_800BE9E4;
+        timer -= gFrameTicks;
         if (timer <= 0) {
             arg0->field11 = 2;
             arg0->fieldE = 0;
             break;
         }
         arg0->fieldE = timer;
-        arg0->field12 += D_800BE9E4 * 2;
+        arg0->field12 += gFrameTicks * 2;
         if (arg0->field14 != NULL) {
             arg0->field14->position[0] = actor->x_position;
             arg0->field14->position[1] =
-                (actor->y_position + 160.0f) + func_15048A40(arg0->field12) * 15.0f;
+                (actor->y_position + 160.0f) + math_sin_byte(arg0->field12) * 15.0f;
             arg0->field14->position[2] = actor->z_position;
         } else {
             arg0->field14 = func_1515D5F8(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
@@ -159,20 +159,20 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     state = arg1->field11;
     index = arg1->field10;
     if (state == 1 || state == 3) {
-        actor = &D_800CC2D0[index];
+        actor = &gActors[index];
         if (actor->extension->availableAction == 5) {
             height = 85.0f;
         } else {
             height = 0.0f;
         }
-        angle = D_800DBFF0[arg2].viewYaw;
+        angle = gCameras[arg2].viewYaw;
         gdl = func_15096934(gdl);
-        func_15043D90((s32)&arg1->matrices[D_800BE9C0],
+        func_15043D90((s32)&arg1->matrices[gFrameBufferIndex],
             0.0f, angle, 0.0f, 2.25f, 2.25f, 2.25f,
             actor->x_position,
-            (actor->y_position + 160.0f + height + arg1->field98) + func_15048A40(arg1->field12) * 15.0f,
+            (actor->y_position + 160.0f + height + arg1->field98) + math_sin_byte(arg1->field12) * 15.0f,
             actor->z_position);
-        gSPMatrix(gdl++, &arg1->matrices[D_800BE9C0], G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+        gSPMatrix(gdl++, &arg1->matrices[gFrameBufferIndex], G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
         gSPClearGeometryMode(gdl++, G_ZBUFFER);
         gSPDisplayList(gdl++, *D_800E03E0);
         gSPSetGeometryMode(gdl++, G_ZBUFFER);
@@ -198,7 +198,7 @@ void * func_15155FD4(s32);
 void func_15155F3C(void) {
     Game182C30Effect *effect;
 
-    effect = func_15155FD4(D_800C3E78);
+    effect = func_15155FD4(gDebugActorIndex);
     if (effect != 0) {
         if (effect->field11 == 2) {
             effect->field11 = 0;
@@ -214,7 +214,7 @@ void *func_15155FD4(s32);                           /* extern */
 void func_15155F90(void) {
     Game182C30Effect *temp_v0;
 
-    temp_v0 = func_15155FD4(D_800C3E78);
+    temp_v0 = func_15155FD4(gDebugActorIndex);
     if ((temp_v0 != 0) && (temp_v0->field11 == 3)) {
         temp_v0->field11 = 1U;
     }
@@ -225,7 +225,7 @@ void *func_15155FD4(s32 arg0) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        for (node = D_800DCE50[i][80]; node != 0; node = node->next) {
+        for (node = gEffectLists[i][80]; node != 0; node = node->next) {
             if (arg0 == ((Game182C30Effect *)node)->field10) {
                 return node;
             }
@@ -236,14 +236,14 @@ void *func_15155FD4(s32 arg0) {
 
 void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
     if (arg2 == 0) {
-        s32 index = (struct127 *)arg1[0] - D_800CC2D0;
+        s32 index = (struct127 *)arg1[0] - gActors;
 
         if (index >= 0 && index < 25 && index == arg0[0x10]) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
-        s32 first = (struct127 *)arg1[0] - D_800CC2D0;
-        s32 second = (struct127 *)arg1[1] - D_800CC2D0;
+        s32 first = (struct127 *)arg1[0] - gActors;
+        s32 second = (struct127 *)arg1[1] - gActors;
 
         if (first >= 0 && first < 25 && second >= 0 && second < 25) {
             if (first == arg0[0x10]) {
@@ -263,6 +263,6 @@ void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Gfx D_8008AD30[] = {
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPEndDisplayList(),
 };

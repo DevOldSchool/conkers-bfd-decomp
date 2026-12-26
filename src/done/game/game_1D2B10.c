@@ -95,7 +95,7 @@ void func_151A5660(TimedEffect *arg0) {
     if (emitter->shape != NULL && func_151464B8(emitter->shape) != 0) {
         return;
     }
-    emitter->pending += emitter->scale * emitter->rate * D_800BE9A4;
+    emitter->pending += emitter->scale * emitter->rate * gFrameTimeStep;
     if (emitter->pending > 1.0f) {
         particle.field20 = 0x6231;
         particle.field22 = 0x1A4D;
@@ -120,8 +120,8 @@ void func_151A5660(TimedEffect *arg0) {
                 f32 z;
 
                 angle = emitter->region->rotation * 0.7111111f;
-                cosine = func_151423D8(angle - 0x40);
-                sine = func_151423D8(angle);
+                cosine = effect_cos_byte(angle - 0x40);
+                sine = effect_cos_byte(angle);
                 x = func_150ADA68() * (2.0f * emitter->region->radiusX) + -emitter->region->radiusX;
                 z = func_150ADA68() * (2.0f * emitter->region->radiusZ) + -emitter->region->radiusZ;
                 particle.position.x = emitter->region->x + (x * sine + z * cosine);
@@ -136,8 +136,8 @@ void func_151A5660(TimedEffect *arg0) {
                 f32 x;
 
                 angle = func_150ADA20() & 0xFF;
-                cosine = func_151423D8(angle - 0x40);
-                sine = func_151423D8(angle);
+                cosine = effect_cos_byte(angle - 0x40);
+                sine = effect_cos_byte(angle);
                 x = func_150ADA68() * emitter->region->radiusX;
                 particle.position.x = emitter->region->x + x * sine;
                 particle.position.z = emitter->region->z - x * cosine;
@@ -151,8 +151,8 @@ void func_151A5660(TimedEffect *arg0) {
                 f32 x;
 
                 angle = func_150ADA20() & 0xFF;
-                cosine = func_151423D8(angle - 0x40);
-                sine = func_151423D8(angle);
+                cosine = effect_cos_byte(angle - 0x40);
+                sine = effect_cos_byte(angle);
                 x = func_150ADA68() * emitter->region->radiusX;
                 particle.position.x = emitter->region->x + x * sine;
                 particle.position.z = emitter->region->z - x * cosine;
@@ -231,11 +231,11 @@ void func_151A5CEC(TimedEffect *arg0) {
     }
     func_15149368(arg0);
 }
-/* Call context: func_100111C8: unique active project prototype */
-void func_100111C8(u16, void *);
+/* Call context: sound_stop: unique active project prototype */
+void sound_stop(u16, void *);
 
 void func_151A5D2C(u16 arg0, void *arg1) {
-    func_100111C8(arg0, arg1);
+    sound_stop(arg0, arg1);
 }
 typedef struct Game1D2B10Effect {
     s32 flags;
@@ -369,7 +369,7 @@ typedef struct Game1D3420Effect {
 } Game1D3420Effect;
 
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
@@ -424,7 +424,7 @@ void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled,
     if (result != NULL) {
         Game1D3420Extension *payload = &result->extension;
 
-        func_10022EC0(payload, &extension, 0x1C);
+        memcpy(payload, &extension, 0x1C);
         if (arg2 != 0) {
             LightSettings light;
             s32 position[3];
@@ -481,8 +481,8 @@ Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
     result = vertices;
     if (vertices != NULL) {
         if (fresh) {
-            func_10022EC0(owner->buffers[arg1], owner->template, 0x40);
-            func_10022EC0(owner->buffers[arg1] + 4, owner->template, 0x40);
+            memcpy(owner->buffers[arg1], owner->template, 0x40);
+            memcpy(owner->buffers[arg1] + 4, owner->template, 0x40);
         }
     } else {
         return NULL;

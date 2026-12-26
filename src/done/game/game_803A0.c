@@ -19,7 +19,7 @@ void func_15052EF0(struct127 *arg0) {
 void func_15052F58(s32 arg0, s32 scriptKey) {
     struct127 *temp_v0;
 
-    temp_v0 = &D_800CC2D0[arg0];
+    temp_v0 = &gActors[arg0];
     temp_v0->carriedActor = 0;
     temp_v0->scriptCommand = 0;
     temp_v0->scriptKey = scriptKey;
@@ -45,7 +45,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4
             subtype = info->id;
         }
     }
-    actor = &D_800CC2D0[arg0->unk124];
+    actor = &gActors[arg0->unk124];
     if (arg8 != 0 || (actor->y_position < arg0->y_position + arg1 * arg0->y_scale && actor->y_velocity < 0.0f)) {
         arg0->carriedActor = arg0->unk124 + 100;
         if (arg9 != 0) {
@@ -76,7 +76,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4
                 arg0->y_scale = 0.75f;
                 actor->y_position = arg0->y_position;
                 mode = 1;
-                if (D_800BE9F0 == LEVEL_THE_WINDMILL) {
+                if (gLevel == LEVEL_THE_WINDMILL) {
                     mode = 0x81;
                 }
             }
@@ -87,7 +87,7 @@ s32 func_15052F9C(struct127 *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4
             actor->unk83 = 0;
             actor->disable_run = 0;
         } else {
-            actor->parentIndexPlusOne = D_800C3E78 + 1;
+            actor->parentIndexPlusOne = gDebugActorIndex + 1;
             actor->parentJoint = parentJoint;
             actor->unk101 |= arg3;
             actor->disable_run = 0;
@@ -114,7 +114,7 @@ void func_1505327C(struct127 *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 ar
     Vec3f position;
     struct126 *object;
 
-    actor = &D_800CC2D0[arg0->unk124];
+    actor = &gActors[arg0->unk124];
     if (actor->disable_run != 0 || actor->stunned != 0) {
         return;
     }
@@ -129,15 +129,15 @@ void func_1505327C(struct127 *arg0, f32 arg1, f32 gravity, s32 scriptKey, s32 ar
         arg0->scriptKey = scriptKey;
         arg0->scriptCommand = 0;
         func_1505E650((u8 *)actor, 0x32, 1.3f, 4.0f, 0.0f, 0.0f, 0);
-        D_800CC2D0[arg0->unk124].extension->pullTicks = 0x46;
-        D_800CC2D0[arg0->unk124].extension->pullX = arg0->x_position;
-        D_800CC2D0[arg0->unk124].extension->pullZ = arg0->z_position;
+        gActors[arg0->unk124].extension->pullTicks = 0x46;
+        gActors[arg0->unk124].extension->pullX = arg0->x_position;
+        gActors[arg0->unk124].extension->pullZ = arg0->z_position;
         if (arg0->jointMatrices != NULL && arg4 != -1) {
             source = arg0->jointMatrices[arg4];
             func_15043FF0(&position, (struct Game71240TransformSource *)source);
-            D_800CC2D0[arg0->unk124].extension->pullX = position.x;
-            D_800CC2D0[arg0->unk124].extension->pullZ = position.z;
+            gActors[arg0->unk124].extension->pullX = position.x;
+            gActors[arg0->unk124].extension->pullZ = position.z;
         }
-        D_800CC2D0[arg0->unk124].extension->unk27 = 1;
+        gActors[arg0->unk124].extension->unk27 = 1;
     }
 }

@@ -47,7 +47,7 @@ typedef struct Game1B6DB0Effect {
     u8 field70;
 } Game1B6DB0Effect;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
 
@@ -56,9 +56,9 @@ void func_15189900(void *arg0, u8 arg1) {
     s32 var_v0;
     Game1B6DB0Effect *effect;
 
-    effect = func_15167A68(0x1A, 1, 0x78, 1, 0xFF, 1);
+    effect = effect_create(0x1A, 1, 0x78, 1, 0xFF, 1);
     if (effect != 0) {
-        func_10022EC0(&effect->field10, arg0, 0x50);
+        memcpy(&effect->field10, arg0, 0x50);
         func_1510F800(0);
         effect->field6C = (s16 *)func_1510FD20(
             (s32)(effect->field18 + (effect->field24 * 0.5f)),
@@ -115,13 +115,13 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
 
     effect = arg0;
     if (effect->field6C == NULL || func_151464B8(effect->field6C) == 0) {
-        effect->field60 -= D_800BE9E4;
+        effect->field60 -= gFrameTicks;
         if (effect->field60 < 0) {
             effect->field60 += 50;
             found = 0;
-            for (i = 0; i <= D_80082FA0 && found == 0; i++) {
+            for (i = 0; i <= gViewLastIndex && found == 0; i++) {
                 player = D_800BE630[i];
-                values = &D_800DBFF0[player].position.x;
+                values = &gCameras[player].position.x;
                 dx = values[0] - arg0->field18;
                 dy = values[1] - arg0->field1C;
                 dz = values[2] - arg0->field20;
@@ -133,7 +133,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                 return;
             }
         }
-        effect->field64 += (effect->field38 + func_150ADA68() * effect->field3C) * D_800BE9A4;
+        effect->field64 += (effect->field38 + func_150ADA68() * effect->field3C) * gFrameTimeStep;
         if (effect->field64 > 1.0f) {
             height = effect->field68;
             spawn.callbackSet = 1;
@@ -173,10 +173,10 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                     yaw = effect->field10 - func_150ADA20() % (u32)(effect->field12 * 2 + 1) - -effect->field12;
                     pitch = func_150ADA20() % (u32)(effect->field16 + 1) + effect->field14;
                     speed = func_150ADA68() * effect->field34 + effect->field30;
-                    sinYaw = func_151423D8(yaw);
-                    cosYaw = func_151423D8(yaw - 0x40);
-                    sinPitch = func_151423D8(pitch);
-                    cosPitch = func_151423D8(pitch - 0x40);
+                    sinYaw = effect_cos_byte(yaw);
+                    cosYaw = effect_cos_byte(yaw - 0x40);
+                    sinPitch = effect_cos_byte(pitch);
+                    cosPitch = effect_cos_byte(pitch - 0x40);
                     horizontal = speed * sinPitch;
                     motion.vx = horizontal * cosYaw;
                     motion.vy = -speed * cosPitch;
@@ -194,7 +194,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                                          0, 0, 0, 0, 0, 0, &options, 0, effect->field0C, effect->group);
                 if (particle != NULL) {
                     values = particle->data;
-                    func_10022EC0(&values[18], &height, 4);
+                    memcpy(&values[18], &height, 4);
                 }
                 effect->field64 -= 1.0f;
             } while (effect->field64 > 1.0f);

@@ -13,7 +13,7 @@ s32 func_150BB260(f32 *arg0, s32 arg1) {
     f32 *damping;
 
     damping = &arg0[0x2A];
-    for (count = D_800BE9E4; count != 0; count--) {
+    for (count = gFrameTicks; count != 0; count--) {
         arg0[0x16] *= *damping;
         arg0[0x18] *= *damping;
     }
@@ -108,8 +108,8 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     GameE8710Packet packet;
     f32 temp_fv1;
 
-    spB8 = func_151423D8((u8)(arg8 - 0x40));
-    spB4 = func_151423D8((u8) arg8);
+    spB8 = effect_cos_byte((u8)(arg8 - 0x40));
+    spB4 = effect_cos_byte((u8) arg8);
     packet.flags = 0x9E8;
     packet.rotationZ = packet.rotationY = packet.rotationX = 0.0f;
     packet.scaleZ = packet.scaleY = packet.scaleX = 1.0f;
@@ -118,8 +118,8 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.positionZ = positionZ;
     packet.field4 = 0.2f;
     spBE = (func_150ADA20() % 13U) - 0x34;
-    spB0 = func_151423D8((u8)(spBE - 0x40));
-    spAC = func_151423D8((u8) spBE);
+    spB0 = effect_cos_byte((u8)(spBE - 0x40));
+    spAC = effect_cos_byte((u8) spBE);
     temp_fv1 = (func_150ADA68() * 9.0f) + 3.0f;
     temp_fa0 = temp_fv1 * spAC;
     packet.velocityX = temp_fa0 * spB8;

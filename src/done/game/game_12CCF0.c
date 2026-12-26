@@ -97,7 +97,7 @@ void func_150FFB6C(Vec3f *arg0, void *arg1, struct127 *arg2, s32 arg3) {
     s32 actor_index;
     u16 actor_id;
 
-    actor_index = arg2 - D_800CC2D0;
+    actor_index = arg2 - gActors;
     actor_id = arg2->facingAngle;
     func_1505D1C4(arg0->x, arg0->y, arg0->z, arg3 | 0x60000,
                   actor_index, actor_id, 0, (s32)arg1);
@@ -169,7 +169,7 @@ typedef struct Game12CCF0Particle {
     u8 pad67;
 } Game12CCF0Particle;
 
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void func_15145974(void *, f32 *, f32 *);
 
 void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
@@ -197,7 +197,7 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     packet.color1[2] = 0xFF;
     packet.field1C = 0xFF;
     packet.position = *(Vec3f *)arg0;
-    packet.field3C = D_800A5480;
+    packet.field3C = gVectorZero;
     packet.field1E = 7;
     packet.field20 = 0x24;
     packet.field22 = 1;
@@ -227,7 +227,7 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
         packet.size0 = packet.size1 = (func_150ADA68() * 155.0f) + 75.0f;
         random1 = func_150ADA20();
         random0 = func_150ADA20();
-        func_15143794((random1 % 21U) + x, (random0 % 21U) + y,
+        math_spherical_to_vector((random1 % 21U) + x, (random0 % 21U) + y,
                       (func_150ADA68() * 20.0f) + 20.0f, &packet.field48);
         packet.field54 = func_150ADA68() * 0.62100005f + -0.657f;
         packet.flags58 &= ~0xC0;

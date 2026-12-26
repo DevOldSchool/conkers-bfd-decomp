@@ -60,7 +60,7 @@ void func_151169B4(PlacedObject *arg0) {
         current = &arg0->x;
         target = &arg0->unk_7C.w;
         previous = &arg0->velocityX;
-        step = (step * D_800BE9E4) >> 1;
+        step = (step * gFrameTicks) >> 1;
         for (i = 0; i < 3; i++) {
             previous[i] = current[i];
             if (current[i] != target[i]) {
@@ -115,7 +115,7 @@ void func_15116BAC(PlacedObject *arg0) {
     current = &arg0->x;
     target = &arg0->unk_7C.w;
     delta = &arg0->velocityX;
-    step = (rate * D_800BE9E4) >> 1;
+    step = (rate * gFrameTicks) >> 1;
     for (i = 0; i < 3; i++) {
         delta[i] = current[i];
         if (current[i] != target[i]) {
@@ -148,7 +148,7 @@ void func_15116BAC(PlacedObject *arg0) {
 
 void func_15116D7C(PlacedObject *arg0) {
     f32 step = arg0->settings.w * 0.00390625f;
-    f32 rate = D_800BE9E4;
+    f32 rate = gFrameTicks;
     f32 *vel = &arg0->spinX;
     f32 *target = &arg0->unk_7C.f;
     f32 *rot = &arg0->angleX;
@@ -198,8 +198,8 @@ typedef struct Game143DE0Morph {
     s32 current;
 } Game143DE0Morph;
 
-s32 func_10003C40(s32, s32, s32, s32);
-void func_10004514(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
+void rom_read(s32, s32, s32, s32);
 
 void func_15116EA4(Game143DE0Morph *arg0) {
     s32 size;
@@ -224,8 +224,8 @@ void func_15116EA4(Game143DE0Morph *arg0) {
     size = D_8002AAD0[bank].end - D_8002AAD0[bank].start;
     step = arg0->animation >> 16;
     if (arg0->buffer == 0) {
-        arg0->buffer = func_10003C40(size, 1, 2, 0);
-        func_10004514(D_8002AAD0[bank].start, arg0->buffer, size, 1);
+        arg0->buffer = memory_alloc(size, 1, 2, 0);
+        rom_read(D_8002AAD0[bank].start, arg0->buffer, size, 1);
     }
     position = frames * (current * 0.000015259022f);
     frame = position;
@@ -243,9 +243,9 @@ void func_15116EA4(Game143DE0Morph *arg0) {
         to = from;
     }
     for (i = 0; i < count; i++) {
-        arg0->vertices[D_800BE9C0][i].x = arg0->unk_10 + ((f32)from[i * 3] + ((f32)to[i * 3] - (f32)from[i * 3]) * fraction);
-        arg0->vertices[D_800BE9C0][i].z = arg0->unk_12 + ((f32)from[i * 3 + 2] + ((f32)to[i * 3 + 2] - (f32)from[i * 3 + 2]) * fraction);
-        arg0->vertices[D_800BE9C0][i].y = arg0->unk_14 + ((f32)from[i * 3 + 1] + ((f32)to[i * 3 + 1] - (f32)from[i * 3 + 1]) * fraction);
+        arg0->vertices[gFrameBufferIndex][i].x = arg0->unk_10 + ((f32)from[i * 3] + ((f32)to[i * 3] - (f32)from[i * 3]) * fraction);
+        arg0->vertices[gFrameBufferIndex][i].z = arg0->unk_12 + ((f32)from[i * 3 + 2] + ((f32)to[i * 3 + 2] - (f32)from[i * 3 + 2]) * fraction);
+        arg0->vertices[gFrameBufferIndex][i].y = arg0->unk_14 + ((f32)from[i * 3 + 1] + ((f32)to[i * 3 + 1] - (f32)from[i * 3 + 1]) * fraction);
     }
     if (arg0->target < current) {
         current -= step;
@@ -271,7 +271,7 @@ typedef struct Game143DE0Motion {
 
 
 
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_15114D24(s32, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -294,8 +294,8 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
                 func_15114D24((s32)arg0, D_80089260[arg0->packedTarget >> 10][0], 0x5DC0, 0xC8, 0x9C4, 0);
             }
         }
-        angle += velocity * (f32)D_800BE9E4;
-        delta = func_15048A70(angle, target);
+        angle += velocity * (f32)gFrameTicks;
+        delta = math_angle_difference(angle, target);
         magnitude = fabsf(delta);
         if (delta > 0.0f) {
             velocity += magnitude * acceleration;

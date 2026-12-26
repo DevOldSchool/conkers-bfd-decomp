@@ -13,7 +13,7 @@
  * Candidates: game_A9260, linked between game_A28B0 and game_A9820 without
  * .rodata or .data of its own, or an object of its own; neither game_A9260
  * nor its neighbours refer to the data.
- * Read by: game_75E60 (func_150489B0), game_16EE20 (func_151423D8) and the
+ * Read by: game_75E60 (math_cos_byte), game_16EE20 (effect_cos_byte) and the
  * assembly unit game_D4450 for the quarter wave; game_83300 (func_1505C1E4 for
  * the rule sets and D_8009A6D8; func_1505D2B8 for D_8009A6D8; func_1505C1A4,
  * func_1505D024 and the functions they hand the default move set to).
@@ -24,7 +24,7 @@
 
 /* A quarter wave of 65 steps, from 1 down to 0. The readers mirror the index for the other three
  * quarters. */
-const f32 D_8009A220[65] = {
+const f32 gMathCosTable[65] = {
     1.0f, 0.9996988f, 0.9987954f, 0.9972904f, 0.9951847f,
     0.9924795f, 0.9891765f, 0.9852775f, 0.9807852f, 0.9757021f,
     0.9700312f, 0.963776f, 0.9569403f, 0.9495281f, 0.941544f,

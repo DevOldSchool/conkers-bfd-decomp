@@ -56,7 +56,7 @@ void func_150B6C90(void) {
     s32 i;
 
     if (D_800D9894 != 0) {
-        func_1516972C(D_800D9894);
+        effect_destroy(D_800D9894);
     }
     D_800D9894 = func_151A4FD0(0, 0, 0xFF, 0, 0, D_800BE9E8, 0, 0);
     D_800D9890 = 3;
@@ -107,14 +107,14 @@ void func_150B6D78(void) {
     void *temp_a0;
 
     if (D_800D9894 != 0) {
-        func_1516972C(D_800D9894);
+        effect_destroy(D_800D9894);
         D_800D9894 = 0;
     }
     var_s1 = (var_s0 = D_800D9898, &D_800D9898[10]);
     do {
         temp_a0 = *var_s0;
         if (temp_a0 != 0) {
-            func_1516972C(temp_a0);
+            effect_destroy(temp_a0);
             *var_s0 = 0;
         }
         var_s0 += 1;
@@ -123,7 +123,7 @@ void func_150B6D78(void) {
 }
 
 void func_150B6DFC(Game196DB0RenderEffect *arg0) {
-    arg0->scale_s = (s16)(arg0->scale_s + (D_800BE9E4 * 0x30));
+    arg0->scale_s = (s16)(arg0->scale_s + (gFrameTicks * 0x30));
     if (arg0->scale_s >= 0x801) {
         arg0->scale_s = -0xC00;
     }
@@ -136,8 +136,8 @@ void func_150B6E3C(GameE4070Effect *effect) {
 
     // RULE-EXCEPTION: write-only store, dist is never read but the ternary arms assign it so |y - target| is computed in f0 (0x150B6E64 lwc1 $f2,48(a0); 0x150B6E84 sub.s $f0,$f2,$f12); the arms without the assignments score 210
     if (effect->cycles == 0 || effect->phase != effect->target_phase ||
-        (effect->y < (f32)effect->target_y ? (dist = -(effect->y - (f32)effect->target_y)) : (dist = effect->y - (f32)effect->target_y)) > (f32)(D_800BE9E4 * 3)) {
-        effect->y -= (f32)(D_800BE9E4 * 3);
+        (effect->y < (f32)effect->target_y ? (dist = -(effect->y - (f32)effect->target_y)) : (dist = effect->y - (f32)effect->target_y)) > (f32)(gFrameTicks * 3)) {
+        effect->y -= (f32)(gFrameTicks * 3);
         if (effect->y <= 140.0f) {
             effect->phase += 0x100;
             if (effect->phase >= (effect->frame_count << 8)) {
@@ -160,7 +160,7 @@ void func_150B6E3C(GameE4070Effect *effect) {
         if (effect->target_y == 170) {
             // RULE-EXCEPTION: in-place, the reference loads the opacity straight into its accumulator and adds in place (0x150B6FC4 lbu v1,69(a0); addu v1,v1,t3); the joined form scores 150
             opacity = effect->opacity;
-            opacity += D_800BE9E4 * 8;
+            opacity += gFrameTicks * 8;
             if (opacity >= 0x100) {
                 effect->cycles++;
                 if (effect->cycles == 3) {
@@ -197,13 +197,13 @@ void func_150B709C(GameE4070Effect *arg0) {
     var_v0 = arg0->target_phase;
     if (var_v0 == 0x1E) {
         var_v1 = arg0->opacity;
-        var_v1 += D_800BE9E4 * 8;
+        var_v1 += gFrameTicks * 8;
         if (var_v1 >= 0x100) {
             var_v1 = 0;
         }
         arg0->opacity = (u8) var_v1;
     }
-    var_v0 += D_800BE9E4 * 2;
+    var_v0 += gFrameTicks * 2;
     if (var_v0 >= 0x1F) {
         var_v0 = 0x1E;
     }
@@ -217,14 +217,14 @@ void func_150B71A8(void *arg0) {
 
     limit = 0x1000;
     if (limit != ((Game196DB0RenderEffect *)arg0)->width) {
-        ((Game196DB0RenderEffect *)arg0)->width = (s16) (((Game196DB0RenderEffect *)arg0)->width + ((u32)D_800BE9E4 << 8));
+        ((Game196DB0RenderEffect *)arg0)->width = (s16) (((Game196DB0RenderEffect *)arg0)->width + ((u32)gFrameTicks << 8));
         if (((Game196DB0RenderEffect *)arg0)->width >= 0x1001) {
             ((Game196DB0RenderEffect *)arg0)->width = limit;
         }
     } else {
         height = ((Game196DB0RenderEffect *)arg0)->height;
         if (limit != height) {
-            ((Game196DB0RenderEffect *)arg0)->height = (s16) (height + ((u32)D_800BE9E4 << 8));
+            ((Game196DB0RenderEffect *)arg0)->height = (s16) (height + ((u32)gFrameTicks << 8));
             if (((Game196DB0RenderEffect *)arg0)->height >= 0x1001) {
                 ((Game196DB0RenderEffect *)arg0)->height = limit;
             }
@@ -361,7 +361,7 @@ void func_150B7484(void) {
     descriptor.field28 = 0x51;
     descriptor.field2A = 0x51;
     if (D_800D9898[0] != 0) {
-        func_1516972C(D_800D9898[0]);
+        effect_destroy(D_800D9898[0]);
     }
     D_800D9898[0] = func_15169968(&descriptor);
     D_800D9890 = 3;
@@ -370,7 +370,7 @@ void func_150B7560(void) {
     GameE4070Descriptor descriptor;
 
     if (D_800D9898[0] != 0) {
-        func_1516972C(D_800D9898[0]);
+        effect_destroy(D_800D9898[0]);
         D_800D9898[0] = 0;
     }
     descriptor.position[2] = 0x4D;
@@ -396,7 +396,7 @@ void func_150B7560(void) {
     descriptor.scale_x = 60.0f;
     descriptor.scale_y = 60.0f;
     if (D_800D9898[3] != 0) {
-        func_1516972C(D_800D9898[3]);
+        effect_destroy(D_800D9898[3]);
     }
     D_800D9898[3] = func_15169968(&descriptor);
     D_800D9890 = 3;
@@ -438,7 +438,7 @@ void func_150B76BC(s32 arg0, s32 arg1) {
     descriptor.field28 = 0x51;
     descriptor.field2A = 0x51;
     if (D_800D9898[arg1] != 0) {
-        func_1516972C(D_800D9898[arg1]);
+        effect_destroy(D_800D9898[arg1]);
     }
     D_800D9898[arg1] = func_15169968(&descriptor);
 }
@@ -447,7 +447,7 @@ void func_150B77A8(void) {
     GameE4070Descriptor descriptor;
 
     if (D_800D9898[1] != 0) {
-        func_1516972C(D_800D9898[1]);
+        effect_destroy(D_800D9898[1]);
         D_800D9898[1] = 0;
     }
     descriptor.scale_x = 60.0f;
@@ -474,7 +474,7 @@ void func_150B77A8(void) {
     descriptor.field28 = 0x1000;
     descriptor.field2A = 0x1000;
     if (D_800D9898[4] != 0) {
-        func_1516972C(D_800D9898[4]);
+        effect_destroy(D_800D9898[4]);
     }
     D_800D9898[4] = func_15169968(&descriptor);
     descriptor.field24 = 0;
@@ -487,7 +487,7 @@ void func_150B77A8(void) {
     descriptor.resource = &D_800918E8;
     descriptor.field38 = 1;
     if (D_800D9898[8] != 0) {
-        func_1516972C(D_800D9898[8]);
+        effect_destroy(D_800D9898[8]);
     }
     D_800D9898[8] = func_15169968(&descriptor);
     D_800D9890 = 3;
@@ -497,7 +497,7 @@ void func_150B791C(void) {
     GameE4070Descriptor descriptor;
 
     if (D_800D9898[2] != 0) {
-        func_1516972C(D_800D9898[2]);
+        effect_destroy(D_800D9898[2]);
         D_800D9898[2] = 0;
     }
     descriptor.scale_x = 230.0f;
@@ -527,7 +527,7 @@ void func_150B791C(void) {
     descriptor.field28 = 0x1000;
     descriptor.field2A = 0x1000;
     if (D_800D9898[5] != 0) {
-        func_1516972C(D_800D9898[5]);
+        effect_destroy(D_800D9898[5]);
     }
     D_800D9898[5] = func_15169968(&descriptor);
     descriptor.position[1] = 0x100;
@@ -536,7 +536,7 @@ void func_150B791C(void) {
     descriptor.field0C = (s32)descriptor.scale_y;
     descriptor.field35 = 0xFF;
     if (D_800D9898[6] != 0) {
-        func_1516972C(D_800D9898[5]);
+        effect_destroy(D_800D9898[5]);
     }
     D_800D9898[6] = func_15169968(&descriptor);
     descriptor.position[1] = 0x200;
@@ -545,7 +545,7 @@ void func_150B791C(void) {
     descriptor.field0C = (s32)descriptor.scale_y;
     descriptor.field35 = 0x80;
     if (D_800D9898[7] != 0) {
-        func_1516972C(D_800D9898[5]);
+        effect_destroy(D_800D9898[5]);
     }
     D_800D9898[7] = func_15169968(&descriptor);
     descriptor.position[0] = 0;
@@ -560,7 +560,7 @@ void func_150B791C(void) {
     descriptor.scale_x = 230.0f;
     descriptor.scale_y = 170.0f;
     if (D_800D9898[9] != 0) {
-        func_1516972C(D_800D9898[9]);
+        effect_destroy(D_800D9898[9]);
     }
     D_800D9898[9] = func_15169968(&descriptor);
     D_800D9890 = 3;

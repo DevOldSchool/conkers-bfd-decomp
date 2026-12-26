@@ -95,7 +95,7 @@ typedef struct Game1CC440AttachmentOwner {
 } Game1CC440AttachmentOwner;
 
 
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 /* Call context: func_15143E08: unique active project prototype */
 s32 func_15143E08(u16 *);
 f32 sqrtf(f32);
@@ -130,8 +130,8 @@ s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
         u8 angle;
 
         angle = func_15143E08((u16 *)state);
-        dirX = func_151423D8(angle);
-        dirZ = func_151423D8(angle - 0x40);
+        dirX = effect_cos_byte(angle);
+        dirZ = effect_cos_byte(angle - 0x40);
     }
     if (arg1 == 6) {
         dist = data[4];
@@ -190,7 +190,7 @@ typedef struct Game1CC440Spawn {
     u8 pad16[2];
 } Game1CC440Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 u8 func_151D8E20(void);
 s32 func_1519EF90(u8 *, u8, u8 *);
@@ -247,7 +247,7 @@ s32 func_1519F1C8(Game1CC440Node *arg0, u8 arg1) {
     result = func_15147A80(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
                            (s32)&arg0->unk_34, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0(result->link98, &config, 0x50U);
+        memcpy(result->link98, &config, 0x50U);
     }
     return (s32)result;
 }
@@ -279,12 +279,12 @@ void func_1519F400(ActorStateEffect *arg0) {
     temp_a0 = temp_s0->field4;
     if (temp_a0 != 0) {
         func_151A0928((TimedEffect *)temp_a0);
-        func_1516972C(temp_s0->field4);
+        effect_destroy(temp_s0->field4);
     }
     temp_a0 = temp_s0->fieldC;
     if (temp_a0 != 0) {
         func_151A0928((TimedEffect *)temp_a0);
-        func_1516972C(temp_s0->fieldC);
+        effect_destroy(temp_s0->fieldC);
     }
 }
 void func_1519F48C(Game1CC440State *arg0) {
@@ -336,14 +336,14 @@ s32 func_1519F4F0(TrailEffect *arg0) {
             expired = 0;
             if (index < 0) index = arg0->capacity - 1;
             point = base + index;
-            point->life = (u32)point->life - (u32)D_800BE9E4;
+            point->life = (u32)point->life - (u32)gFrameTicks;
             if (point->life < 0) expired = 1;
             point->alpha = 255;
-            if (point->delay > 0) point->delay = (u32)point->delay - (u32)D_800BE9E4;
-            else point->size = (u32)point->size - (u32)config->field34 * (u32)D_800BE9E4;
-            point->fieldC += config->field3C * D_800BE9A4;
-            point->x += point->velocity.x * D_800BE9A4;
-            point->z += point->velocity.z * D_800BE9A4;
+            if (point->delay > 0) point->delay = (u32)point->delay - (u32)gFrameTicks;
+            else point->size = (u32)point->size - (u32)config->field34 * (u32)gFrameTicks;
+            point->fieldC += config->field3C * gFrameTimeStep;
+            point->x += point->velocity.x * gFrameTimeStep;
+            point->z += point->velocity.z * gFrameTimeStep;
             {
                 Vec3f probe;
                 probe.x = point->x;
@@ -367,7 +367,7 @@ s32 func_1519F4F0(TrailEffect *arg0) {
             }
         } while (index != arg0->tail);
     }
-    config->field46 = (u32)config->field46 + (u32)config->field48 * (u32)D_800BE9E4;
+    config->field46 = (u32)config->field46 + (u32)config->field48 * (u32)gFrameTicks;
     if (arg0->count > 0) {
         arg0->unk_54.x = base[arg0->tail].x;
         arg0->unk_54.y = base[arg0->tail].y;
@@ -433,9 +433,9 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
         attachments = &((Game1CC440AttachmentOwner *)config->owner)->attachments;
         spawn.object = config->owner;
         spawn.mode = arg0->mode;
-        result = func_151491F4(0x12C, -1, 0xB, 0, 6, 8, 0xFF, 0);
+        result = timer_callback_object_create_without_draw_callback(0x12C, -1, 0xB, 0, 6, 8, 0xFF, 0);
         if (result != NULL) {
-            func_10022EC0(&((Game1CC440Spawned *)result)->params, &spawn, 8);
+            memcpy(&((Game1CC440Spawned *)result)->params, &spawn, 8);
         }
         if (arg0->mode == 6) {
             attachments->field4 = result;
@@ -468,7 +468,7 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
         f32 inv;
 
         inv = 1.0f / config->fieldC;
-        scale = config->field1C + D_800BE9A4;
+        scale = config->field1C + gFrameTimeStep;
         decrement = scale * inv;
         position = config->position;
         fieldC = config->field38 + config->field3C * scale;
@@ -569,11 +569,11 @@ typedef struct Game1CC440Vertex {
 
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
     Game1CC440Vertex *vtx;
@@ -644,11 +644,11 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *arg1, s16 arg2) {
                 } while (remaining != 0 && cursor != arg0->head);
             }
             arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[57], 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
-            arg1 = func_15142B7C(arg1, 1, 0x160600);
-            arg1 = func_15142C10(arg1, config->color[0], config->color[1], config->color[2], 0xFF, &flag);
-            arg1 = func_15142CF0(arg1, 0, 0, 0xFF, 0xFF, 0xFF, 0, &flag);
-            arg1 = func_1513F4E4(arg1, 7, &flag);
-            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            arg1 = render_set_geometry_mode(arg1, 1, 0x160600);
+            arg1 = render_set_env_color(arg1, config->color[0], config->color[1], config->color[2], 0xFF, &flag);
+            arg1 = render_set_prim_color(arg1, 0, 0, 0xFF, 0xFF, 0xFF, 0, &flag);
+            arg1 = render_set_combine_mode(arg1, 7, &flag);
+            arg1 = render_set_other_mode(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -896,6 +896,6 @@ void func_151A09B4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if ((arg2 == 0) && ((temp_v0 == arg1->subject.actor) ||
         (arg1->unk_04.key == temp_v0->unique_id))) {
         func_151A0928(arg0);
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }

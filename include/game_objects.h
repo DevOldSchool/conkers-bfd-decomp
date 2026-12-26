@@ -39,7 +39,7 @@ typedef struct SpawnPoint {
     u8  pad17;
 } SpawnPoint;
 
-/* Bounding box of one trigger volume of D_800D3098, D_800D309C points to one per volume. */
+/* Bounding box of one trigger volume of gZones, D_800D309C points to one per volume. */
 typedef struct VolumeBounds {
     u64 mask[3];        // one bit per volume that overlaps this one
     u8  count;          // bits set in mask; func_150A11C4 remembers the volume with the lowest count
@@ -552,9 +552,9 @@ typedef struct RaceEntry {
     u8  nodes[4];  // the node behind, the last one passed, the next two
     s8  group;
     s8  state;
-    s8  actor;  // entry of D_800CC2D0
-    s8  frames;  // D_800BE9E4 of the previous call
-    s8  nextFrames;  // D_800BE9E4 of this call
+    s8  actor;  // entry of gActors
+    s8  frames;  // gFrameTicks of the previous call
+    s8  nextFrames;  // gFrameTicks of this call
     f32 cameraPhase;
     f32 cameraX;
     f32 cameraY;
@@ -618,7 +618,7 @@ typedef struct WeightedZone {
     struct WeightedZone *next;
 } WeightedZone;
 
-/* One fragment profile, 0x10 bytes. func_15134070 maps an actor's model to one of the 20 at D_800A3FD8. */
+/* One fragment profile, 0x10 bytes. actor_get_fragment_effect_profile_index maps an actor's model to one of the 20 at D_800A3FD8. */
 typedef struct FragmentProfile {
     f32 offset[3];  // origin of the fragments, in the space of joint 12
     u16 kind;  // model selector of the burst made by func_15138424
@@ -846,7 +846,7 @@ typedef struct ParticleBurstConfig {
 
 /* One entry of the per-view lists D_80089240: a placed object to draw. */
 typedef struct PlacedDrawEntry {
-    u16 index;          // into D_800DBEF4
+    u16 index;          // into gPlacedObjects
     u16 viewDepth;      // |z| in view space from func_150A6360; func_151137D4 is given it and does not read it
 } PlacedDrawEntry;
 

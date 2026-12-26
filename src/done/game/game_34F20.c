@@ -21,7 +21,7 @@ void func_15089BB0(void);
 void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     D_800BE9B4 = 2;
     func_1503FB08();
-    D_800BE9F0 = D_800BE9F4 = arg2;
+    gLevel = gNextLevel = arg2;
     func_15172C50(D_800DD2C0[0]);
     func_15008230();
     func_15005270();
@@ -135,8 +135,8 @@ void func_15007B3C(void) {
         D_800BE9B4 = 1;
     }
     func_10004308();
-    func_15002FB4(D_800BE9F4);
-    switch (D_800BE9F4) {
+    func_15002FB4(gNextLevel);
+    switch (gNextLevel) {
     case LEVEL_WMP_HEIST:
     case LEVEL_WMP_TANK:
     case LEVEL_WMP_BEACH:
@@ -146,22 +146,22 @@ void func_15007B3C(void) {
     case LEVEL_WMP_TUNNELS:
     case LEVEL_WMP_RAPTOR:
         value = 0x103;
-        if (D_800BE9F4 == LEVEL_WMP_TANK) {
+        if (gNextLevel == LEVEL_WMP_TANK) {
             value = 0xF3;
         }
-        if (D_800BE9F4 == LEVEL_WMP_VOLCANO_RACE) {
+        if (gNextLevel == LEVEL_WMP_VOLCANO_RACE) {
             value -= 8;
         }
-        if (D_800BE9F4 == LEVEL_WMP_RAPTOR) {
+        if (gNextLevel == LEVEL_WMP_RAPTOR) {
             value -= 8;
         }
-        if (D_800BE9F4 == LEVEL_WMP_TUNNELS) {
+        if (gNextLevel == LEVEL_WMP_TUNNELS) {
             value += 8;
         }
         break;
     case LEVEL_W2_HARBOUR:
         value = 0xEB;
-        if (!(D_800D2E4C[TASK_BEACH_ASSAULT >> 3] & (1 << (TASK_BEACH_ASSAULT & 7)))) {
+        if (!(gTaskDoneBits[TASK_BEACH_ASSAULT >> 3] & (1 << (TASK_BEACH_ASSAULT & 7)))) {
             value = D_800B0DF0->unk_11 + 0xEB;
         }
         break;
@@ -182,13 +182,13 @@ void func_15007B3C(void) {
     if (D_800E0B94 == 2) {
         resource = D_800E0BD1;
     }
-    D_800BE9F8 = D_800BE9F0;
-    D_800BE9F0 = D_800BE9F4;
+    D_800BE9F8 = gLevel;
+    gLevel = gNextLevel;
     func_150091D0();
     func_15187F90();
     D_800BE619 = 0;
     D_800BE61A = 0;
-    D_800BEA0C = 0;
+    gFrameTimeDivisor = 0;
     func_150081E4();
     if (D_800BE9ED != 0) {
         func_10003ACC(0xFF, 0xFF, 0xFF);
@@ -196,15 +196,15 @@ void func_15007B3C(void) {
     } else {
         func_10003ACC(0, 0, 0);
     }
-    if ((D_800BE616 == 0) && !(D_800D2E4C[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
+    if ((D_800BE616 == 0) && !(gTaskDoneBits[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
         D_800D2457 = D_800D2456 = 3;
         func_15085710(0, 5, 3);
     }
-    func_15002F40(D_800BE9F0);
+    func_15002F40(gLevel);
     func_1501C53C();
     func_15015E80();
     func_150162B0();
-    func_15017930(D_800BE9F0);
+    func_15017930(gLevel);
     func_15016500();
     func_1501A220(D_800BE9E8, 1);
     func_15012F90();
@@ -217,52 +217,52 @@ void func_15007B3C(void) {
     func_15004F00();
     func_15004E80();
     func_15017868();
-    func_151732E0(D_800BE9F0);
+    func_151732E0(gLevel);
     func_1502AAF0();
-    func_1502AAF8(D_800BE9F0);
-    func_150031EC(D_800BE9F0);
-    func_150039E0(D_800BE9F0, 1);
+    func_1502AAF8(gLevel);
+    func_150031EC(gLevel);
+    func_150039E0(gLevel, 1);
     func_15004574();
     func_1511F980();
-    func_15003668(D_800BE9F0);
+    func_15003668(gLevel);
     func_150038A0();
-    func_150039B0(D_800BE9F0);
-    func_15017578(D_800BE9F0);
-    func_150045C4(D_800BE9F0);
-    func_15008248(D_800BE9F0);
+    func_150039B0(gLevel);
+    func_15017578(gLevel);
+    func_150045C4(gLevel);
+    func_15008248(gLevel);
     func_150000B0();
-    func_1000F248(D_800BE9F0);
-    func_100125CC(D_800BE9F0);
+    func_1000F248(gLevel);
+    func_100125CC(gLevel);
     func_10011FEC();
     func_1501BB20();
     func_15008870(1);
     func_15008930(1);
-    func_15016690(D_800BE9F0);
-    func_150169A0(D_800BE9F0);
-    func_15005290(D_800BE9F0, resource);
+    func_15016690(gLevel);
+    func_150169A0(gLevel);
+    func_15005290(gLevel, resource);
     func_15016370();
-    func_150006E0(D_800BE9F0);
+    func_150006E0(gLevel);
     func_1510B070(0);
-    for (i = 0; i <= D_80082FA0; i++) {
-        func_15125690(&D_800DBFF0[i], 1);
+    for (i = 0; i <= gViewLastIndex; i++) {
+        func_15125690(&gCameras[i], 1);
     }
-    func_1500E70C(D_800BE9F0);
-    func_150163D0(D_800BE9F0);
+    func_1500E70C(gLevel);
+    func_150163D0(gLevel);
     func_150092DC();
-    func_15000AD0(D_800BE9F0);
-    if (D_800BE9F0 == LEVEL_FRONTEND) {
+    func_15000AD0(gLevel);
+    if (gLevel == LEVEL_FRONTEND) {
         func_151E81EC();
     }
-    func_1500E470(D_800BE9F0);
-    func_15009150(D_800BE9F0);
-    func_15085B70((void *)D_800BE9F0);
+    func_1500E470(gLevel);
+    func_15009150(gLevel);
+    func_15085B70((void *)gLevel);
     func_15008DD0();
     func_1501B640(0);
     func_15080200();
-    D_800BE9E4 = 2;
+    gFrameTicks = 2;
     func_15015910();
     func_15004F10();
-    func_1501748C(D_800D2340);
+    func_1501748C(gPlayerMask);
     func_1500C1E0();
     func_15004E00();
     func_15004D50();
@@ -298,16 +298,16 @@ void func_15007B3C(void) {
     func_15017640();
     func_1501CC3C();
     for (i = 0; i < 25; i++) {
-        if ((D_800CC2D0[i].interaction_state != 0) && (D_800CC2D0[i].playerIndex != 0xFF)) {
-            func_150A11C4(&D_800CC2D0[i]);
+        if ((gActors[i].interaction_state != 0) && (gActors[i].playerIndex != 0xFF)) {
+            func_150A11C4(&gActors[i]);
         }
     }
-    if ((D_800D18A8 != 0) && (D_800BE9F0 != LEVEL_WFRONTEND_HELL)) {
+    if ((D_800D18A8 != 0) && (gLevel != LEVEL_WFRONTEND_HELL)) {
         D_800D18A8 = 0;
         func_151BF340(0xFF, 1);
     }
     func_1509C3A0();
-    D_800BE9F4 = D_800BE9F0;
+    gNextLevel = gLevel;
     func_151D8DE8();
 }
 
@@ -358,6 +358,6 @@ void func_150082CC(void) {
             D_800C35EA[0] = 2;
         }
         D_800C35C4 = 0;
-        func_1501D348(D_800BE9F0, index, 0, D_800C3C90, D_800C3C94);
+        func_1501D348(gLevel, index, 0, D_800C3C90, D_800C3C94);
     }
 }

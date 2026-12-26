@@ -32,7 +32,7 @@ const Game1E58B0VertexColor D_800AA490[4] = {
 };
 const Game1E58B0ChoiceTable D_800AA4B8 = { { 96, 97, 98, 99 } };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 typedef struct Game1E58B0SpawnPacket {
@@ -113,7 +113,7 @@ void *func_151B8400(void *arg0) {
     result = func_1513D2F0((s32)&packet, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
                            0, 0, 0, 4, ((ModelEffect *)actor)->unk_0C, ((ModelEffect *)actor)->link.group);
     if (result != 0) {
-        func_10022EC0(result + 1, &saved_actor, 4);
+        memcpy(result + 1, &saved_actor, 4);
     }
     return result;
 }
@@ -124,9 +124,9 @@ s32 func_151B85AC(void *arg0) {
     temp_v0 = *(ModelEffect **)((BeamEffect *)arg0 + 1);
     if (temp_v0 != 0) {
         ((BeamEffect *)arg0)->position = temp_v0->position;
-        ((BeamEffect *)arg0)->unk_40.x += ((BeamEffect *)arg0)->unk_4C.x * D_800BE9A4;
-        ((BeamEffect *)arg0)->unk_40.y += ((BeamEffect *)arg0)->unk_4C.y * D_800BE9A4;
-        ((BeamEffect *)arg0)->unk_40.z += ((BeamEffect *)arg0)->unk_4C.z * D_800BE9A4;
+        ((BeamEffect *)arg0)->unk_40.x += ((BeamEffect *)arg0)->unk_4C.x * gFrameTimeStep;
+        ((BeamEffect *)arg0)->unk_40.y += ((BeamEffect *)arg0)->unk_4C.y * gFrameTimeStep;
+        ((BeamEffect *)arg0)->unk_40.z += ((BeamEffect *)arg0)->unk_4C.z * gFrameTimeStep;
     } else {
         ((BeamEffect *)arg0)->flags |= 1;
     }
@@ -163,7 +163,7 @@ void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
     packet.extra = 0;
     return func_15134908(&packet, 0, arg1, group);
 }
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32,
                     s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
@@ -185,15 +185,15 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     random0 = func_150ADA20();
     random1 = func_150ADA20();
     randomScale0 = func_150ADA68();
-    func_15143794((s16)(random0 & 0xFF), (s16)((random1 % 65U) - 0x20),
+    math_spherical_to_vector((s16)(random0 & 0xFF), (s16)((random1 % 65U) - 0x20),
                    randomScale0 * 945.0f * 0.01f, velocity);
     velocityScale = ((func_150ADA68() * 157.0f) + 604.0f) * 0.001f;
     zero[0] = 0.0f;
     zero[1] = 0.0f;
     zero[2] = 0.0f;
-    velocity[0] += -arg3 * D_800BE9A8 * velocityScale;
-    velocity[1] += -arg4 * D_800BE9A8 * velocityScale;
-    velocity[2] += -arg5 * D_800BE9A8 * velocityScale;
+    velocity[0] += -arg3 * gFrameTimeStepInverse * velocityScale;
+    velocity[1] += -arg4 * gFrameTimeStepInverse * velocityScale;
+    velocity[2] += -arg5 * gFrameTimeStepInverse * velocityScale;
     randomScale0 = func_150ADA68();
     randomScale1 = func_150ADA68();
     random0 = func_150ADA20();
@@ -257,8 +257,8 @@ void *func_151B8908(ModelEffect *arg0) {
     descriptor.fields14[8] = 0xFF;
     descriptor.halfWidth = descriptor.halfHeight = (func_150ADA68() * 500.0f) + 900.0f;
     descriptor.position = arg0->position;
-    descriptor.offset = D_800A5480;
-    descriptor.velocity = D_800A5480;
+    descriptor.offset = gVectorZero;
+    descriptor.velocity = gVectorZero;
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
     descriptor.field22 = 1;

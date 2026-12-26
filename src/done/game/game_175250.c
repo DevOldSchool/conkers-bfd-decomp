@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parametric_elements.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct {
@@ -34,7 +34,7 @@ void *func_15147DA0(void *arg0, void *arg1, s32 arg2, s32 update, s32 callback,
         return 0;
     }
     motion = effect->data;
-    func_10022EC0(motion, arg1, 0x20);
+    memcpy(motion, arg1, 0x20);
     motion->update = update;
     motion->callback = callback;
     motion->endCallback = endCallback;
@@ -108,16 +108,16 @@ typedef struct Game175250Color {
 } Game175250Color;
 
 void func_151D5D60(void **, s16, s32, void **, u8 *);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 u32 func_1514306C(s32, s32, s32, u8);
 s32 func_150950D4(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     TrailMotion *motion;
@@ -145,11 +145,11 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
         }
         // RULE-EXCEPTION: redundant test, the reference tests vtx again after the early return (0x151480CC beqz $v0); without it scores 1840
         if (vtx != NULL) {
-            if (D_800BE9C0 != 0) {
+            if (gFrameBufferIndex != 0) {
                 vtx += arg0->capacity * 2 - 2;
             }
             flag = 1;
-            camera = func_15144B34(arg2);
+            camera = camera_get_position(arg2);
             points = arg0->points;
             texture = func_1514306C(0, motion->texture, 0, 2);
             if (texture != D_800DD1B0) {
@@ -161,11 +161,11 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
                           motion->alpha, motion->intensity, motion->primMode);
             func_151442FC(&second.red, &second.green, &second.blue, &second.alpha, 0, 0, 0, 0, 0, 0, 0,
                           motion->alpha, motion->intensity, motion->envMode);
-            gdl = func_15142B7C(gdl, motion->geometrySet, motion->geometryClear);
-            gdl = func_15142C10(gdl, second.red, second.green, second.blue, second.alpha, &flag);
-            gdl = func_15142CF0(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &flag);
-            gdl = func_1513F4E4(gdl, motion->combineMode, &flag);
-            gdl = func_15142FBC(gdl, motion->renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->renderFlags2 | motion->renderFlags3,
+            gdl = render_set_geometry_mode(gdl, motion->geometrySet, motion->geometryClear);
+            gdl = render_set_env_color(gdl, second.red, second.green, second.blue, second.alpha, &flag);
+            gdl = render_set_prim_color(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &flag);
+            gdl = render_set_combine_mode(gdl, motion->combineMode, &flag);
+            gdl = render_set_other_mode(gdl, motion->renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->renderFlags2 | motion->renderFlags3,
                                  D_800A4AC8[motion->renderMode][0] | D_800A4AC8[motion->renderMode][1], &flag);
             previous = arg0->head - 1;
             if (previous < 0) {
@@ -301,10 +301,10 @@ s32 func_151488C4(TrailEffect *arg0) {
         do {
             point = (TrailMotionPoint *)((u32)points + index * 0x14);
             index++;
-            point->velocityY -= motion->gravity * D_800BE9A4;
-            point->position.x += motion->velocityX * D_800BE9A4;
-            point->position.y += point->velocityY * D_800BE9A4;
-            point->position.z += motion->velocityZ * D_800BE9A4;
+            point->velocityY -= motion->gravity * gFrameTimeStep;
+            point->position.x += motion->velocityX * gFrameTimeStep;
+            point->position.y += point->velocityY * gFrameTimeStep;
+            point->position.z += motion->velocityZ * gFrameTimeStep;
             if (index == arg0->capacity) {
                 index = 0;
             }
@@ -361,10 +361,10 @@ s32 func_15148AF4(TrailEffect *arg0) {
             var_a1 = arg0->capacity - 1;
         }
         point = (TrailMotionPoint *)((s32)records + (var_a1 * 0x14));
-        point->velocityY = (f32) (point->velocityY - (motion->gravity * D_800BE9A4));
-        point->position.x = (f32) (point->position.x + (motion->velocityX * D_800BE9A4));
-        point->position.y = (f32) (point->position.y + (point->velocityY * D_800BE9A4));
-        point->position.z = (f32) (point->position.z + (motion->velocityZ * D_800BE9A4));
+        point->velocityY = (f32) (point->velocityY - (motion->gravity * gFrameTimeStep));
+        point->position.x = (f32) (point->position.x + (motion->velocityX * gFrameTimeStep));
+        point->position.y = (f32) (point->position.y + (point->velocityY * gFrameTimeStep));
+        point->position.z = (f32) (point->position.z + (motion->velocityZ * gFrameTimeStep));
     } while (var_a1 != arg0->tail);
     return 1;
 }
@@ -391,10 +391,10 @@ s32 func_15148BA4(TrailEffect *arg0) {
         if (index < 0) {
             index = arg0->capacity - 1;
         }
-        ((TrailMotionPoint *)((u32)points + index * 0x14))->velocityY -= motion->gravity * D_800BE9A4;
-        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.x += motion->velocityX * D_800BE9A4;
-        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.y += ((TrailMotionPoint *)((u32)points + index * 0x14))->velocityY * D_800BE9A4;
-        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.z += motion->velocityZ * D_800BE9A4;
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->velocityY -= motion->gravity * gFrameTimeStep;
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.x += motion->velocityX * gFrameTimeStep;
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.y += ((TrailMotionPoint *)((u32)points + index * 0x14))->velocityY * gFrameTimeStep;
+        ((TrailMotionPoint *)((u32)points + index * 0x14))->position.z += motion->velocityZ * gFrameTimeStep;
     } while (index != arg0->tail);
     if (motion->flags & 0x17) {
         if (((TrailMotionPoint *)((u32)points + arg0->tail * 0x14))->position.y < oldPosition.y) {
@@ -504,10 +504,10 @@ void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     f32 channel3;
     Struct15147DA0 colors;
 
-    channel0 = func_151423D8((u8)arg6);
-    channel1 = func_151423D8((u8)(arg6 - 0x40));
-    channel2 = func_151423D8((u8)arg5);
-    channel3 = func_151423D8((u8)(arg5 - 0x40));
+    channel0 = effect_cos_byte((u8)arg6);
+    channel1 = effect_cos_byte((u8)(arg6 - 0x40));
+    channel2 = effect_cos_byte((u8)arg5);
+    channel3 = effect_cos_byte((u8)(arg5 - 0x40));
 
     primary.callbackSet = 1;
     primary.flags = 1;

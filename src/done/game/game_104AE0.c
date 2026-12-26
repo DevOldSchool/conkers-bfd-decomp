@@ -13,7 +13,7 @@
 
 void level_wmp_volcano_race_update(s32 arg0) {
     if (arg0 == 0) {
-        D_800D9910 += D_800BE9E4 << 6;
+        D_800D9910 += gFrameTicks << 6;
     }
 }
 s32 func_1510D0EC(s32, s32 *, s32, s32);
@@ -80,7 +80,7 @@ void func_150D7790(struct127 *arg0, s32 arg1) {
     created = func_1506C460(arg0->yaw, 310.0f, 0.0f, 0.0f,
                              ((variant * 0x1E) + 0x1E), 0xD, 0.0f, 1.0f, 0, 1, variant == 0);
     if (created != 0) {
-        created->unk124 = D_800C3E78 + 1;
+        created->unk124 = gDebugActorIndex + 1;
     }
     if (created != 0 && ((variant * 0x1E) + 0x1E) != 0x1E) {
         created->unk221 = -1;
@@ -155,8 +155,8 @@ void func_150D7928(struct127 *actor) {
     if (actor->collisionRadius != 0) {
         actor->unk90 = actor->collisionRadius;
     }
-    if (actor->carriedActor != 0 && D_800CC2D0[target].extension->unk4E != 0) {
-        other = &D_800CC2D0[target];
+    if (actor->carriedActor != 0 && gActors[target].extension->unk4E != 0) {
+        other = &gActors[target];
         heading = other->facingAngle;
         actor->collisionRadius = 0;
         actor->groundY = other->groundY;
@@ -193,18 +193,18 @@ void func_150D7928(struct127 *actor) {
         actor->moveAngle = old;
         actor->xz_velocity = other->xz_velocity;
         if (actor->attackMoveIndexPlusOne != 0) {
-            func_1505C7D8(actor, D_800C3E78);
+            func_1505C7D8(actor, gDebugActorIndex);
         }
     } else {
         actor->unk21C = actor->facingAngle;
         if (actor->carriedActor != 0) {
-            if (D_800CC2D0[target].stunned != 0) {
+            if (gActors[target].stunned != 0) {
                 actor->target_speed = 15.0f;
                 actor->y_velocity = 80.0f;
             }
             actor->carriedActor = 0;
         }
-        target = D_800C3E78;
+        target = gDebugActorIndex;
         actor->parentIndexPlusOne = 0;
         actor->collisionRadius = actor->unk90;
         func_1505A3A8(0.0f, actor, 0.0f, 0.5f, 1);
@@ -215,19 +215,19 @@ void func_150D7928(struct127 *actor) {
         turn = (actor->roll - actor->unk44) * 0.8f;
         if (actor->scriptKey == 4) {
             if (type == 0x48) {
-                D_800CC2D0[0].zoneSetId = 1;
+                gActors[0].zoneSetId = 1;
             }
             if (func_15052F9C(actor, 50.0f, 0x17, 4, 0, 5, 0, 0, 0, 0) != 0) {
                 return;
             }
         } else {
             for (i = 0; i != 2; i++) {
-                if (D_800CC2D0[i].interaction_state == 1 && D_800CC2D0[i].extension->currentAction == 0 && D_800CC2D0[i].extension->actionStage == 0 &&
-                    ((1 << i) & D_800CC268) && D_800CC2D0[i].y_velocity < 0.0f) {
+                if (gActors[i].interaction_state == 1 && gActors[i].extension->currentAction == 0 && gActors[i].extension->actionStage == 0 &&
+                    ((1 << i) & D_800CC268) && gActors[i].y_velocity < 0.0f) {
                     actor->unk124 = i;
                     lift = 39.0f;
                     if (type == 0x48) {
-                        D_800CC2D0[i].stunned = 0;
+                        gActors[i].stunned = 0;
                         lift = 0.0f;
                     }
                     func_1505327C(actor, lift, 3.0f, 4, -1);
@@ -244,7 +244,7 @@ void func_150D7928(struct127 *actor) {
             actor->unkF8 |= 0x10000;
             func_15058EA4(actor, base + 10.0f, 1.2f, base, -1.1f, 4.0f, -4.0f);
             if (actor->carriedActor != 0) {
-                D_800CC2D0[actor->unk124].rootOffsetY = 0x1E;
+                gActors[actor->unk124].rootOffsetY = 0x1E;
             }
             actor->roll = -actor->y_velocity;
             actor->yaw = actor->facingAngle * 0.005493164f;
@@ -259,14 +259,14 @@ void func_150D7928(struct127 *actor) {
             actor->unk102 = 0;
         }
         if (actor->unk102 >= 0xB) {
-            other = &D_800CC2D0[target];
+            other = &gActors[target];
             if (other->heightAboveGround == 0.0f || actor->in_water != 0 ||
                 (actor->unk124 != 0 && ((Game104AE0State *)other->extension)->unk_4F == 2)) {
                 if (actor->carriedActor != 0) {
-                    D_800CC2D0[actor->unk124].rootOffsetY = 0;
-                    D_800CC2D0[actor->unk124].extension->unk4E = 0;
-                    D_800CC2D0[actor->unk124].in_water = 0;
-                    D_800CC2D0[actor->unk124].gravity = 4.0f;
+                    gActors[actor->unk124].rootOffsetY = 0;
+                    gActors[actor->unk124].extension->unk4E = 0;
+                    gActors[actor->unk124].in_water = 0;
+                    gActors[actor->unk124].gravity = 4.0f;
                 }
                 func_100109D0((s32)actor);
                 func_10010FFC(0, 0x51, 0x6D60, 0, 0, actor);
@@ -292,7 +292,7 @@ void func_150D7928(struct127 *actor) {
         }
         if (actor->carriedActor != 0) {
             actor->modelOffsetY = (s16)(fabsf(actor->roll * 0.7f) + 44.0f);
-            D_800CC2D0[actor->unk124].rootOffsetY = (s16)(actor->modelOffsetY + 44) * actor->y_scale;
+            gActors[actor->unk124].rootOffsetY = (s16)(actor->modelOffsetY + 44) * actor->y_scale;
         } else {
             actor->modelOffsetY = 44.0f;
         }

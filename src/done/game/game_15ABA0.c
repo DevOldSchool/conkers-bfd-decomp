@@ -101,12 +101,12 @@ void func_1512D980(struct108 *view) {
             if (envelope->state == 0 && envelope->mode != 0) {
                 envelope->state = 1;
             }
-            envelope->amplitude += envelope->rate[0] * D_800BE9A4;
+            envelope->amplitude += envelope->rate[0] * gFrameTimeStep;
         } else if (envelope->elapsed <= envelope->threshold[1]) {
             if (envelope->state == 1 && envelope->mode != 0) {
                 envelope->state = 2;
             }
-            envelope->amplitude -= envelope->rate[1] * D_800BE9A4;
+            envelope->amplitude -= envelope->rate[1] * gFrameTimeStep;
         } else if (envelope->elapsed <= envelope->threshold[2]) {
             if (envelope->state == 2 && envelope->mode != 0) {
                 envelope->state = 3;
@@ -115,7 +115,7 @@ void func_1512D980(struct108 *view) {
             if (envelope->state == 3 && envelope->mode != 0) {
                 envelope->state = 4;
             }
-            envelope->amplitude -= envelope->rate[3] * D_800BE9A4;
+            envelope->amplitude -= envelope->rate[3] * gFrameTimeStep;
         } else {
             func_1512D6F0(view);
         }

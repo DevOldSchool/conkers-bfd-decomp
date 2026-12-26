@@ -110,7 +110,7 @@ typedef struct {
     LightSettings descriptor;
 } Game97AA0Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_1506A864(void *arg0, s32 arg1) {
     LightEffect *result;
@@ -127,11 +127,11 @@ void func_1506A864(void *arg0, s32 arg1) {
     spawn.descriptor.callbackSet = 5;
     spawn.values[1] = 80.0f;
     spawn.values[3] = 0.1021f;
-    result = func_151602C0(&spawn.descriptor,
+    result = light_effect_create(&spawn.descriptor,
                                    spawn.position, 0, 0xFF, 0xFF, 0x5A,
                                    0xFF, 0, 0x10, 0xFF, 1);
     if (result != 0) {
-        func_10022EC0(result + 1, spawn.values, 0x10);
+        memcpy(result + 1, spawn.values, 0x10);
     }
 }
 void func_1506A968(struct127 *arg0, s32 arg1) {
@@ -152,7 +152,7 @@ void func_1506AA08(void *arg0, s32 arg1) {
     func_151B7144(arg0, 0xFF, 1);
     func_151B6320(arg0, 0xFF, 1);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1506AA48(void *actor, void *arg1) {
     typedef struct { s32 words[2]; } Copy2;
     TimedEffect *temp_v0;
@@ -161,8 +161,8 @@ void func_1506AA48(void *actor, void *arg1) {
     packet.owner.actor = actor;
     packet.owner.actorKey = ((struct127 *)actor)->unique_id;
     *(Copy2 *)packet.animations = *(Copy2 *)arg1;
-    temp_v0 = func_15149130(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
+    temp_v0 = timer_callback_object_create(0xA, 7, 0x23, -1, 1, 0x21, 0x10, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0x10);
+        memcpy(temp_v0 + 1, &packet, 0x10);
     }
 }

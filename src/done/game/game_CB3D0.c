@@ -35,7 +35,7 @@ typedef struct GameCB3D0Query {
 } GameCB3D0Query;
 
 void func_15181E18(s32);
-void func_15093818(s32);
+void timer_display_set_enabled(s32);
 s32 func_15089BC0(void);
 s32 func_1508A1BC(void);
 s32 func_1508A6FC(void);
@@ -58,9 +58,9 @@ void func_15087FEC(s32, s32);
 void func_15087FC4(s32, s32);
 s32 func_150880F8(s32, s32);
 void func_1508B1D4(s32);
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 void func_15060F28(u8 *, s32);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
 
 s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
@@ -84,7 +84,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         D_800D2450 = arg2->first;
         break;
     case 3:
-        func_15093818(arg2->first);
+        timer_display_set_enabled(arg2->first);
         return 0;
     case 4:
         return func_15089BC0();
@@ -142,9 +142,9 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 25:
         scale = 0.000015258789f;
         {
-            struct108 *view = D_800DBFF0;
+            struct108 *view = gCameras;
 
-            func_150495B0(&D_800D2FD8[arg2->first], arg2->second * scale,
+            math_spring_to_target(&D_800D2FD8[arg2->first], arg2->second * scale,
                           &D_800D2FC0[arg2->first], arg2->third * scale,
                           arg2->fourth * scale, view->timeStep);
         }
@@ -152,7 +152,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 26:
         scale = 0.000015258789f;
         {
-            struct108 *view = D_800DBFF0;
+            struct108 *view = gCameras;
 
             func_15049688(&D_800D2FD8[arg2->first], arg2->second * scale,
                           &D_800D2FC0[arg2->first], arg2->third * scale,
@@ -160,7 +160,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         }
         return D_800D2FD8[arg2->first] * 65536.0f;
     case 24:
-        actor = func_15083E90(arg2->first);
+        actor = actor_find_by_id(arg2->first);
 
         if (actor != 0) {
             func_15060F28(actor, 0);
@@ -240,7 +240,7 @@ s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 21:
         return (s32)(D_800D2FD8[arg2->first] * 65536.0f);
     case 18: {
-        GameCB3D0Position *actor = func_15083E90(arg2->first);
+        GameCB3D0Position *actor = actor_find_by_id(arg2->first);
 
         if (actor != 0) {
             s32 dx = (s32)actor->x;
@@ -251,7 +251,7 @@ s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         return 0;
     }
     case 19: {
-        GameCB3D0Position *actor = func_15083E90(arg2->first);
+        GameCB3D0Position *actor = actor_find_by_id(arg2->first);
 
         if (actor != 0) {
             return (s16)(s32)actor->y;

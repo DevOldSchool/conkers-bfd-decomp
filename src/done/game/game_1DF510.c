@@ -22,9 +22,9 @@ const Vec3f D_800AA374 = { -27.0f, 42.0f, 0.0f };
 
 void func_151B222C();
 
-void func_100226F0(void *, s32);
-void *func_10022EC0(void *, const void *, u32);
-s32 func_15083E90(u8, void *);
+void bzero(void *, s32);
+void *memcpy(void *, const void *, u32);
+s32 actor_find_by_id(u8, void *);
 
 void func_151B2060(struct127 *actor) {
     s32 id;
@@ -34,15 +34,15 @@ void func_151B2060(struct127 *actor) {
     if (actor != 0) {
         packet.actor = actor;
         packet.actorKey = actor->unique_id;
-        id = func_15083E90(1, actor);
+        id = actor_find_by_id(1, actor);
         packet.other = (struct127 *)id;
         packet.otherKey = 1;
         packet.state = 0;
-        func_100226F0(packet.effects, 0xC);
+        bzero(packet.effects, 0xC);
         packet.line = 0;
-        object = func_151491F4(0x12C, -1, 0x16, 0, 0x12, 0x20, 0xFF, 1);
+        object = timer_callback_object_create_without_draw_callback(0x12C, -1, 0x16, 0, 0x12, 0x20, 0xFF, 1);
         if (object != 0) {
-            func_10022EC0(object + 0x28, &packet, 0x20);
+            memcpy(object + 0x28, &packet, 0x20);
         }
     }
 }
@@ -91,14 +91,14 @@ void func_151B222C(TimedEffect *arg0) {
     do {
         effect = slots->effects[i];
         if (effect != 0) {
-            func_1516972C(effect);
+            effect_destroy(effect);
         }
         i++;
     } while (i < 3);
 
     effect = slots->line;
     if (effect != 0) {
-        func_1516972C(effect);
+        effect_destroy(effect);
     }
 }
 
@@ -116,7 +116,7 @@ s32 func_151B22F4(TimedEffect *arg0) {
 
     owner = ((Game1DF510Grip *)(arg0 + 1))->actor;
     entry = ((Game1DF510Grip *)(arg0 + 1))->other;
-    if ((entry->parentIndexPlusOne == ((owner - D_800CC2D0) + 1)) && (entry->parentJoint == 1)) {
+    if ((entry->parentIndexPlusOne == ((owner - gActors) + 1)) && (entry->parentJoint == 1)) {
         return 1;
     }
     return 2;
@@ -188,7 +188,7 @@ void func_151B2348(void *owner) {
     slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
     slots->effects[2] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[2] != NULL) {
-        func_10022EC0(&((HoltenRopeEffect *)slots->effects[2])->link, &pair, 0x30U);
+        memcpy(&((HoltenRopeEffect *)slots->effects[2])->link, &pair, 0x30U);
     }
     pair.active = 1;
     pair.first.actor = other;
@@ -209,7 +209,7 @@ void func_151B2348(void *owner) {
     request.angle = 170.0f;
     slots->effects[1] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {
-        func_10022EC0(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
+        memcpy(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
     }
     pair.active = 0;
     pair.first.actor = other;
@@ -229,7 +229,7 @@ void func_151B2348(void *owner) {
     request.drawIndex = 0;
     slots->effects[0] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[0] != NULL) {
-        func_10022EC0(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
+        memcpy(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
     }
 }
 
@@ -271,7 +271,7 @@ void func_151B2690(void *owner) {
     slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
     slots->effects[1] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {
-        func_10022EC0(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
+        memcpy(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
     }
     pair.active = 0;
     pair.first.offset = D_800AA32C;
@@ -279,7 +279,7 @@ void func_151B2690(void *owner) {
     request.drawIndex = 1;
     slots->effects[0] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[0] != NULL) {
-        func_10022EC0(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
+        memcpy(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
     }
     line.anchor.actor = actor;
     line.anchor.generation = actor->unique_id;
@@ -288,8 +288,8 @@ void func_151B2690(void *owner) {
     line.end = D_800AA374;
     line.radius = 5.0f;
     line.owner = owner;
-    slots->line = func_15149130(0x12C, -1, -1, 0, 0, 0x13, 0x28, 0xFF, 1);
+    slots->line = timer_callback_object_create(0x12C, -1, -1, 0, 0, 0x13, 0x28, 0xFF, 1);
     if (slots->line != NULL) {
-        func_10022EC0((TimedEffect *)slots->line + 1, &line, 0x28U);
+        memcpy((TimedEffect *)slots->line + 1, &line, 0x28U);
     }
 }

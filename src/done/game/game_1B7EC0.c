@@ -49,12 +49,12 @@ void func_1518AA10(Game1B7EC0RadialEffect *arg0) {
         if (node->field1C != 0) {
             D_8008D5C0[node->field1C](node->field10);
         }
-        func_1516972C(node);
+        effect_destroy(node);
         arg0->field_1C -= 1;
         return;
     }
     if (arg0->field_24 & 1) {
-        arg0->field_22 = timer - D_800BE9E4;
+        arg0->field_22 = timer - gFrameTicks;
     }
 }
 typedef struct Game1B7EC0Effect {
@@ -70,7 +70,7 @@ void *func_1518AADC(s32 arg0, s16 arg1, u8 arg2) {
     s32 temp_t8;
     Game1B7EC0RadialEffect *temp_v0;
 
-    temp_v0 = func_15167A68(0x1D, 0, 0x28, 1, 0xFF, 1);
+    temp_v0 = effect_create(0x1D, 0, 0x28, 1, 0xFF, 1);
     if (temp_v0 == 0) {
         return 0;
     }
@@ -88,7 +88,7 @@ void *func_1518AADC(s32 arg0, s16 arg1, u8 arg2) {
 void *func_1518AB60(s32 arg0, u8 arg1) {
     Game1B7EC0Effect *effect;
 
-    effect = func_15167A68(0x1E, 0, sizeof(Game1B7EC0Effect), 1, 0xFF, 1);
+    effect = effect_create(0x1E, 0, sizeof(Game1B7EC0Effect), 1, 0xFF, 1);
     if (effect == 0) {
         return 0;
     }
@@ -140,7 +140,7 @@ s32 func_1518ABD0(Game1B7EC0RadialEffect *arg0, s32 arg1, u8 arg2) {
         if (oldTail->field1C != 0) {
             D_8008D5C0[oldTail->field1C](oldTail->field10);
         }
-        func_1516972C(oldTail);
+        effect_destroy(oldTail);
     }
     return 1;
 }

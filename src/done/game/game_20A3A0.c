@@ -27,7 +27,7 @@ s32 func_151DCEF0(OSMesgQueue *arg0, u8 arg1, s32 arg2, s32 arg3) {
     return osSetTimer(&__osEepromTimer, value, 0ULL, &__osEepromTimerQ, &__osEepromTimerMsg);
 }
 s32 func_10023440(u8 *, s32, s32);
-s32 func_151DD4E0(OSMesgQueue *, u8, u8 *);
+s32 osEepromWrite(OSMesgQueue *, u8, u8 *);
 
 s32 func_151DCFD8(s32 arg0) {
     u64 value;
@@ -41,7 +41,7 @@ s32 func_151DCFD8(s32 arg0) {
             D_800E0A2C = 0;
             return 0;
         }
-        if (func_151DD4E0(D_800E0A20, D_800E0A24, (u8 *)D_800E0A28) != 0) {
+        if (osEepromWrite(D_800E0A20, D_800E0A24, (u8 *)D_800E0A28) != 0) {
             D_800E0A20 = 0;
             D_800E0A2C = 0;
             return 0;

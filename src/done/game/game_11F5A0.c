@@ -18,22 +18,22 @@ void level_w2_warboss_update(s32 arg0) {
     s32 sp44;
     struct127 *temp_v0;
 
-    temp_v0 = &D_800CC2D0[arg0];
+    temp_v0 = &gActors[arg0];
     temp_fv1 = temp_v0->x_position;
     temp_fv0 = temp_v0->z_position;
     temp_fv1 *= temp_fv1;
     temp_fv0 *= temp_fv0;
     temp_fv1 = temp_fv1 * temp_fv1 + temp_fv0 * temp_fv0;
     if (D_800D98F0 != 0) {
-        if (D_800BE9E4 < (s32)D_800D98F0) {
-            D_800D98F0 -= D_800BE9E4;
+        if (gFrameTicks < (s32)D_800D98F0) {
+            D_800D98F0 -= gFrameTicks;
             return;
         }
         D_800D98F0 = 0;
         return;
     }
     if (6760000.0f < temp_fv1) {
-        func_100114D0(0, (s32)D_800CC2D0[arg0].y_position, 0, 0x7FFF,
+        func_100114D0(0, (s32)gActors[arg0].y_position, 0, 0x7FFF,
                        0x4E20, 0x4A38, &sp4C, &sp48, &sp44);
         sp4C += 0x80;
         D_800D98F0 = (func_150ADA20() & 0x7F) + 0x80;

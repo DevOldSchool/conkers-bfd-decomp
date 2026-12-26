@@ -25,13 +25,13 @@ void func_150D26F0(TimedEffect *arg0) {
     GameFFBA0Timer *state = (GameFFBA0Timer *)(arg0 + 1);
 
     if (((GameFFBA0Timer *)(arg0 + 1))->flags & 1) {
-        if ((state->countdown -= D_800BE9E4) < 0) {
+        if ((state->countdown -= gFrameTicks) < 0) {
             func_150D278C(state->arg, state->data, arg0->unk_0C, arg0->link.group);
             state->countdown = state->baseDelay + (func_150ADA20() % (u32)(state->delayRange + 1));
         }
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
@@ -48,7 +48,7 @@ void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
     }
     *(f32 *)(packet + 0x14) = 0.0f;
     *(f32 *)(packet + 0x18) = 0.0f;
-    func_10022EC0(packet + 0x1C, arg1, 0x40);
+    memcpy(packet + 0x1C, arg1, 0x40);
     {
         const u8 choices[9] = { 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0xFF, 0x00 };
 
@@ -57,10 +57,10 @@ void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
         packet[0x5D] = object[1];
         packet[0x5E] = object[2];
     }
-    object = func_15149130((s16)((func_150ADA20() % 101U) + 0x64), -1,
+    object = timer_callback_object_create((s16)((func_150ADA20() % 101U) + 0x64), -1,
                            0x32, -1, 1, 0, 0x60, arg2, group);
     if (object != 0) {
-        func_10022EC0(object + 0x28, packet, 0x60);
+        memcpy(object + 0x28, packet, 0x60);
     }
 }
 void func_1514373C(f32, f32, f32 *, f32 *);
@@ -127,8 +127,8 @@ void func_150D2924(TimedEffect *arg0) {
     s16 *record;
     GameFFBA0Spark spark;
 
-    emitter->counter += emitter->rate * D_800BE9A4;
-    emitter->age += D_800BE9A4;
+    emitter->counter += emitter->rate * gFrameTimeStep;
+    emitter->age += gFrameTimeStep;
     if (emitter->counter > 1.0f) {
         f32 point[3];
 
@@ -180,7 +180,7 @@ void func_150D2924(TimedEffect *arg0) {
                 result = func_1513D2F0(&spawn, &D_800A4AA0, 0, 0x26, 0, 0x1F, 0, 0, 0, 0x30,
                                        arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
-                    func_10022EC0(result + 1, &spark, 0x30);
+                    memcpy(result + 1, &spark, 0x30);
                 }
             }
             emitter->angle += emitter->spin;
@@ -202,7 +202,7 @@ typedef struct GameFFBA0BeamVertex {
 } GameFFBA0BeamVertex;
 
 void func_150AD8B0(f32 *, f32 *, f32 *);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 typedef struct GameFFBA0Beam {
@@ -234,14 +234,14 @@ void *func_150D2D6C(GameFFBA0Beam *arg0, s16 arg1) {
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
         }
     } else {
         return NULL;
     }
     texture = arg0->texture;
-    camera = func_15144B34(arg1);
+    camera = camera_get_position(arg1);
     delta.x = arg0->end.x - arg0->start.x;
     delta.y = arg0->end.y - arg0->start.y;
     delta.z = arg0->end.z - arg0->start.z;
@@ -294,19 +294,19 @@ void *func_150D2D6C(GameFFBA0Beam *arg0, s16 arg1) {
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_150D317C(BeamEffect *arg0) {
     GameFFBA0Spark *temp_s0;
 
-    ((GameFFBA0Spark *)(arg0 + 1))->field18 += ((GameFFBA0Spark *)(arg0 + 1))->field20 * D_800BE9A4;
-    ((GameFFBA0Spark *)(arg0 + 1))->field1C += ((GameFFBA0Spark *)(arg0 + 1))->field24 * D_800BE9A4;
+    ((GameFFBA0Spark *)(arg0 + 1))->field18 += ((GameFFBA0Spark *)(arg0 + 1))->field20 * gFrameTimeStep;
+    ((GameFFBA0Spark *)(arg0 + 1))->field1C += ((GameFFBA0Spark *)(arg0 + 1))->field24 * gFrameTimeStep;
     temp_s0 = (GameFFBA0Spark *)(arg0 + 1);
-    temp_s0->field18 = func_15144B68(((GameFFBA0Spark *)(arg0 + 1))->field18);
-    temp_s0->field1C = func_15144B68(temp_s0->field1C);
+    temp_s0->field18 = math_wrap_two_pi(((GameFFBA0Spark *)(arg0 + 1))->field18);
+    temp_s0->field1C = math_wrap_two_pi(temp_s0->field1C);
     temp_s0->field0 = temp_s0->field8 + temp_s0->field10 * func_15047D60(temp_s0->field18);
     temp_s0->field4 = temp_s0->fieldC + temp_s0->field14 * func_15047D60(temp_s0->field1C);
-    temp_s0->field28 = (f32) (temp_s0->field28 - D_800BE9A4);
+    temp_s0->field28 = (f32) (temp_s0->field28 - gFrameTimeStep);
     arg0->alpha = (s8) (u32) (temp_s0->field2C * temp_s0->field28);
     if (temp_s0->field28 > 0.0f) {
         return 1;

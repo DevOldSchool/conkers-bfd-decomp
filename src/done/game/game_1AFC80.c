@@ -12,7 +12,7 @@
  */
 
 s32 func_15182FDC(struct127 *, s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -38,9 +38,9 @@ void func_151827D0(void) {
         for (sample = 1; sample < 39; sample++) {
             contributions[sample] = 0;
             for (actorIndex = 0; actorIndex < 4; actorIndex++) {
-                if (D_800CC2D0[actorIndex].interaction_state != 0) {
-                    contribution = func_15182FDC(&D_800CC2D0[actorIndex], sample, bank);
-                    if (D_800CC2D0[actorIndex].animationId.uh == 75) {
+                if (gActors[actorIndex].interaction_state != 0) {
+                    contribution = func_15182FDC(&gActors[actorIndex], sample, bank);
+                    if (gActors[actorIndex].animationId.uh == 75) {
                         contribution *= 2;
                     }
                     contributions[sample] += contribution;
@@ -76,16 +76,16 @@ void func_151827D0(void) {
             if (moving != 0 && D_8008D050[D_800DDE54[bank]].timer == 0) {
                 D_8008D050[D_800DDE54[bank]].timer = (func_150ADA20() & 0x3F) + 180;
                 if (D_800DDE54[bank] == 2 || D_800DDE54[bank] == 3) {
-                    func_10010F88((func_150ADA20() & 8) + 0x507, 0x5DC0U, 0, 0, 0,
-                                  D_800CC2D0[lastActor - 1].x_position, D_800CC2D0[lastActor - 1].y_position, D_800CC2D0[lastActor - 1].z_position, 300, 800);
+                    sound_play((func_150ADA20() & 8) + 0x507, 0x5DC0U, 0, 0, 0,
+                                  gActors[lastActor - 1].x_position, gActors[lastActor - 1].y_position, gActors[lastActor - 1].z_position, 300, 800);
                 } else {
-                    func_10010F88(15, 0x5DC0U, 0, 0, 0,
-                                  D_800CC2D0[lastActor - 1].x_position, D_800CC2D0[lastActor - 1].y_position, D_800CC2D0[lastActor - 1].z_position, 300, 800);
+                    sound_play(15, 0x5DC0U, 0, 0, 0,
+                                  gActors[lastActor - 1].x_position, gActors[lastActor - 1].y_position, gActors[lastActor - 1].z_position, 300, 800);
                 }
             } else if (moving == 0) {
                 if (D_8008D050[D_800DDE54[bank]].timer != 0) {
                     if (D_8008D050[D_800DDE54[bank]].timer != 0) {
-                        D_8008D050[D_800DDE54[bank]].timer -= D_800BE9E4;
+                        D_8008D050[D_800DDE54[bank]].timer -= gFrameTicks;
                     }
                 }
             }
@@ -106,9 +106,9 @@ void func_15182C5C(PlacedObject *water) {
     Vtx *vertices;
 
     bank = water->settings.w;
-    vertices = water->vertices[D_800BE9C0];
+    vertices = water->vertices[gFrameBufferIndex];
     func_150A8050(matrix, 0.0f, -D_8008D050[D_800DDE54[bank]].yaw, 0.0f);
-    for (i = 0; i < D_800DBEF4[D_8008D050[D_800DDE54[bank]].placement].vertexCount; i++) {
+    for (i = 0; i < gPlacedObjects[D_8008D050[D_800DDE54[bank]].placement].vertexCount; i++) {
         position = func_15182F58(water->sourceVertices[i].v.ob[2], bank);
         sample = position;
         next = sample + 1;
@@ -162,9 +162,9 @@ s32 func_15182FDC(struct127 *actor, s32 arg1, s32 arg2) {
         return 0;
     }
     index = D_8008D050[D_800DDE54[arg2]].placement;
-    originX = D_800DBEF4[index].x;
-    originY = D_800DBEF4[index].y;
-    originZ = D_800DBEF4[index].z;
+    originX = gPlacedObjects[index].x;
+    originY = gPlacedObjects[index].y;
+    originZ = gPlacedObjects[index].z;
     if (actor->y_position < D_800DDE60[arg2][arg1].height * 0.0625f + originY - 300.0f || D_800DDE60[arg2][arg1].height * 0.0625f + originY + 300.0f < actor->y_position) {
         return 0;
     }

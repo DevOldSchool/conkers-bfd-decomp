@@ -13,7 +13,7 @@
  */
 const f32 D_800A07F0[3] = { 0.0f, -49.0f, -2.0f };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct ColourFramebufferPayload {
     u8 unk_00;
@@ -67,9 +67,9 @@ void *func_150CE150(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
     payload.type = arg0->unique_id;
     effect = func_1515FF74(&descriptor, 0x8F0, arg2, group);
     if (effect != NULL) {
-        return func_10022EC0(effect + 1, &payload, 0x8F0);
+        return memcpy(effect + 1, &payload, 0x8F0);
     }
-    // RULE-EXCEPTION: falling off the end, the effect == NULL path (beqz $v0 at 0x150CE1D8) reaches jr $ra with no move to $v0; `effect = func_10022EC0(...); return effect;` scores 410 and a plain appended `return effect;` scores 615
+    // RULE-EXCEPTION: falling off the end, the effect == NULL path (beqz $v0 at 0x150CE1D8) reaches jr $ra with no move to $v0; `effect = memcpy(...); return effect;` scores 410 and a plain appended `return effect;` scores 615
 }
 
 typedef struct GameFB600Remap {
@@ -116,7 +116,7 @@ s32 func_150CE200(GameFB600Actor *arg0) {
         remap->flags &= 0xFFFE;
     } else {
         func_15143134(D_800A07F0, transformed, (s32)&remap->object->jointMatrices[52]);
-        if (func_15144CEC(transformed, remap->center, &projectedZ, &projectedW, &scale, D_80082FA4)) {
+        if (func_15144CEC(transformed, remap->center, &projectedZ, &projectedW, &scale, gViewCurrent)) {
             f32 width = remap->width * scale;
             f32 height = remap->height * scale;
 
@@ -151,7 +151,7 @@ s32 func_150CE200(GameFB600Actor *arg0) {
     return 1;
 }
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
     s16 *columnCursor;
@@ -209,7 +209,7 @@ void func_150CE450(GameFB600Actor *arg0, s32 pixels) {
             rowMapping = &remap->rows[row];
             if (row != remap->bottom &&
                 (rowMapping[1] == rowMapping[0])) {
-                func_10022EC0((void *)(pixels + ((row * D_800BE620 + start) * 2)),
+                memcpy((void *)(pixels + ((row * D_800BE620 + start) * 2)),
                     (void *)(pixels + (((row + 1) * D_800BE620 + start) * 2)), (end - start) * 2 + 2);
             } else {
                 pixelIndex = end;
@@ -248,7 +248,7 @@ void func_150CE694(void *arg0, void *arg1, u8 arg2) {
 
         if ((temp_v1 == (s32)temp_v0->actor) ||
             (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C((u8 *)arg0);
+            effect_destroy((u8 *)arg0);
         }
     }
 }

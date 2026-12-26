@@ -36,7 +36,7 @@ void func_15124B18(u8 *);
 void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
     s32 flags;
 
-    if (!(D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
+    if (!(gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         if (func_1509BE40(0, 0x2000, 0xBB) != -1) {
             if (func_15123934(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->flags84 |= 0x01000000;
@@ -47,7 +47,7 @@ void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
         }
     }
     arg0->flags84 &= ~0x4000;
-    if (!(D_800D2E4C[TASK_THE_SAD_BEES_HIVE >> 3] & (1 << (TASK_THE_SAD_BEES_HIVE & 7)))) {
+    if (!(gTaskDoneBits[TASK_THE_SAD_BEES_HIVE >> 3] & (1 << (TASK_THE_SAD_BEES_HIVE & 7)))) {
         if (func_1509BE40(1, 0x2000, 0x95, func_1509BE40(0, 0x2014, 0xB7) | 0x2000) != 0) {
             arg0->flags84 |= 0x01000000;
             flags = arg0->flags2C;
@@ -162,10 +162,10 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                 for (; count != 0; count--) {
                     angle = func_150ADA20() & 0xFF;
                     pitch = func_150ADA20() % 51U;
-                    sinAngle = func_151423D8(angle);
-                    cosAngle = func_151423D8(angle - 0x40);
-                    sinPitch = func_151423D8(pitch);
-                    cosPitch = func_151423D8(pitch - 0x40);
+                    sinAngle = effect_cos_byte(angle);
+                    cosAngle = effect_cos_byte(angle - 0x40);
+                    sinPitch = effect_cos_byte(pitch);
+                    cosPitch = effect_cos_byte(pitch - 0x40);
                     speed = func_150ADA68() * 0.5f + 18.8f;
                     spawn.capacity = 4;
                     spawn.lifetime = (func_150ADA20() & 0xF) + 0x23;
@@ -242,11 +242,11 @@ void func_150AEB9C(struct127 *owner) {
             checksum <<= 1;
         }
         if (checksum != 0xB4E42D60) {
-            D_800DCE50[0][35] = NULL;
-            D_800DCE50[1][35] = NULL;
+            gEffectLists[0][35] = NULL;
+            gEffectLists[1][35] = NULL;
         }
         for (i = 0; i < D_800886E0[set].count; i++) {
-            GameDBA60Emitter *effect = func_151491F4(D_800886E0[set].entries[i].initialTimer, 0, -1, 1, 0x27, 8, 0xFF, 0);
+            GameDBA60Emitter *effect = timer_callback_object_create_without_draw_callback(D_800886E0[set].entries[i].initialTimer, 0, -1, 1, 0x27, 8, 0xFF, 0);
             if (effect != NULL) {
                 struct GameDBA60Link *link = &effect->link;
 
@@ -264,12 +264,12 @@ void func_150AEB9C(struct127 *owner) {
 void func_150AECCC(void *arg0) {
     Game1C0840Effect *effect = arg0;
 
-    effect->packet.unk_86 += effect->packet.unk_84 * D_800BE9E4;
+    effect->packet.unk_86 += effect->packet.unk_84 * gFrameTicks;
     if (effect->packet.unk_86 >= 0x1401) {
         effect->packet.unk_86 = 0x1400;
     }
     effect->packet.y -= (effect->packet.unk_86 >> 8);
-    effect->packet.halfHeight += D_800BE9E4;
+    effect->packet.halfHeight += gFrameTicks;
     if (effect->packet.halfHeight >= 0x1A) {
         effect->packet.halfHeight = 0x19;
     }
@@ -279,7 +279,7 @@ void func_150AED4C(Game1944C0MovingEffect *arg0) {
     s32 value;
     s32 limit;
 
-    arg0->scaleX += arg0->unk_14 * (u32)D_800BE9E4;
+    arg0->scaleX += arg0->unk_14 * (u32)gFrameTicks;
     value = arg0->scaleX;
     limit = arg0->unk_2A;
     if (limit < value) {
@@ -321,7 +321,7 @@ s32 func_150AEDD8(GameDBA60Object *arg0) {
 
     return 1;
 }
-/* Call context: func_1516972C: unique active declaration in the allowed source */
+/* Call context: effect_destroy: unique active declaration in the allowed source */
 
 void func_150AEDF8(void *arg0, void *arg1, u8 arg2) {
     s32 temp_t6;
@@ -344,7 +344,7 @@ void func_150AEDF8(void *arg0, void *arg1, u8 arg2) {
 
         if ((temp_v1 == (s32)temp_v0->actor) ||
             (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }

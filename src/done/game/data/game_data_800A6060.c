@@ -14,6 +14,6 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Three effect kinds: func_15158078 passes the list with its length, 3, to func_15169260, and func_1509DBBC
+/* Three effect kinds: func_15158078 passes the list with its length, 3, to effect_send_event, and func_1509DBBC
  * walks the effect lists of all three. */
 const s32 D_800A6060[3] = { 54, 76, 91 };

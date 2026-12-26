@@ -21,14 +21,14 @@ void func_15147740(TrailEffect *arg0) {
 
     done = 0;
     if (arg0->flags & 1) {
-        arg0->timer -= D_800BE9E4;
+        arg0->timer -= gFrameTicks;
         if (arg0->timer < 0) {
             done = 1;
         }
     }
     type = arg0->updateCallback;
     if (type >= 0xF) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     behaviour = type;
@@ -39,7 +39,7 @@ void func_15147740(TrailEffect *arg0) {
     }
     effect = arg0->unk_30;
     if (effect >= 0x12) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     if (effect != 0 && done == 0) {
@@ -50,7 +50,7 @@ void func_15147740(TrailEffect *arg0) {
     if (arg0->flags & 0x10) {
         light = arg0->updateCallback3;
         if (light < -1 || light >= 8) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         if (light != -1 && done == 0) {
@@ -60,7 +60,7 @@ void func_15147740(TrailEffect *arg0) {
         }
     }
     if (done != 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 void func_151478D0(u8 *arg0) {
@@ -76,20 +76,20 @@ void func_151478F4(void *arg0) {
 void func_15147928(void *arg0) {
     func_151478D0(arg0);
     func_1514795C(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
-void func_100043B4(void *, s32);
+void memory_set_tag(void *, s32);
 
 void func_1514795C(TrailEffect *arg0) {
     s32 i;
 
-    for (i = 0; i <= D_80082FA0; i++) {
+    for (i = 0; i <= gViewLastIndex; i++) {
         if ((s32)arg0->lights.lights[i] != 0) {
-            func_100043B4((void *)(s32)arg0->lights.lights[i], 4);
+            memory_set_tag((void *)(s32)arg0->lights.lights[i], 4);
         }
     }
     if ((s32)arg0->lights.ambient != 0) {
-        func_100043B4((void *)(s32)arg0->lights.ambient, 4);
+        memory_set_tag((void *)(s32)arg0->lights.ambient, 4);
     }
 }
 typedef struct Game174BF0State {
@@ -120,8 +120,8 @@ void func_15147A30(Game174BF0State *arg0) {
     }
     D_8008A340[temp_v0]();
 }
-void *func_10022EC0(void *, const void *, u32);
-void func_100226F0(void *, s32);
+void *memcpy(void *, const void *, u32);
+void bzero(void *, s32);
 void *func_1515D480(s32);
 
 typedef struct Game174BF0Packet {
@@ -162,13 +162,13 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
 
     size = arg0->capacity * arg2;
     type = (arg0->flags & 0x40) ? 0x4D : 0x22;
-    allocation = func_15167A68(type, group, arg1 + size + 0xA0, 1, arg9, 1);
+    allocation = effect_create(type, group, arg1 + size + 0xA0, 1, arg9, 1);
     if (allocation == NULL) {
         return NULL;
     }
     allocation->start = (TrailEffect *)allocation + 1;
     allocation->end = (u8 *)allocation->start + arg1;
-    func_10022EC0(allocation->header, arg0, 0x1C);
+    memcpy(allocation->header, arg0, 0x1C);
     allocation->state2C = 0;
     allocation->state2D = 0;
     allocation->state2E = 0;
@@ -188,7 +188,7 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
     }
     allocation->list = NULL;
     if (arg6 != 0) {
-        for (i = 0; i <= D_80082FA0; i++) {
+        for (i = 0; i <= gViewLastIndex; i++) {
             allocation->slots[i] = func_1515D480(arg6);
         }
         allocation->list = func_1515D440();
@@ -196,7 +196,7 @@ void *func_15147A80(TrailEffectParams *arg0, s32 arg1, s32 arg2, s32 arg3,
     allocation->position[0] = 0.0f;
     allocation->position[1] = 0.0f;
     allocation->position[2] = 0.0f;
-    func_100226F0(allocation->storage, 0x10);
+    bzero(allocation->storage, 0x10);
     return allocation;
 }
 s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
@@ -207,7 +207,7 @@ s32 func_15147C4C(s32 gdl, TrailEffect *arg1, s16 viewport) {
     gdl = func_151462C8(gdl, &arg1->lights.maxLights, 0, 0, 0, viewport, &arg1->unk_54, 2, (arg1->flags & 0x20) ? arg1->unk_28 : 0);
     index = arg1->drawCallback;
     if (index >= 0x13) {
-        func_1516972C(arg1);
+        effect_destroy(arg1);
         return gdl;
     }
     if (index != 0) {
@@ -224,10 +224,10 @@ void func_15147D1C(TrailEffect *arg0, s32 arg1, u8 arg2) {
         temp_v0(arg0, arg1, arg2);
     }
 }
-void func_15169260(void *, s32, s32, u8);
+void effect_send_event(void *, s32, s32, u8);
 
 void func_15147D64(s32 arg0, u8 arg1) {
-    func_15169260(&D_800A5760, 2, arg0, arg1);
+    effect_send_event(&D_800A5760, 2, arg0, arg1);
 }
 
 typedef s32 (*Game174BF0Update)(TrailEffect *, s32);
@@ -337,7 +337,7 @@ s32 func_151CDE20(u8 *, s32, s16);
  */
 Gfx D_8008A1D0[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };

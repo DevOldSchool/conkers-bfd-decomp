@@ -12,8 +12,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_code_selected_segments.md
  */
 
-f32 func_150484A0(f32, f32);
-f32 func_15048A70(f32, f32);
+f32 math_atan2(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_10010F30(s32, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -79,9 +79,9 @@ void func_15112520(Game13F9D0Camera *arg0) {
     static s16 D_80089234 = 0;
 
     params = arg0->params;
-    dx = D_800CC2D0[0].x_position - (f32)arg0->x;
-    dy = (D_800CC2D0[0].y_position + 65.0f) - (f32)arg0->y;
-    dz = D_800CC2D0[0].z_position - (f32)arg0->z;
+    dx = gActors[0].x_position - (f32)arg0->x;
+    dy = (gActors[0].y_position + 65.0f) - (f32)arg0->y;
+    dz = gActors[0].z_position - (f32)arg0->z;
     D_800DBEC0 = dx * dx + dy * dy + dz * dz;
     if (params->range * params->range < D_800DBEC0) {
         pitch = params->pitch;
@@ -89,8 +89,8 @@ void func_15112520(Game13F9D0Camera *arg0) {
         if (pitch < 0.0f) pitch += 360.0f;
         speed = params->farSpeed;
     } else {
-        yaw = func_150484A0(dx, dz);
-        pitch = func_150484A0(dy, sqrtf(dx * dx + dz * dz));
+        yaw = math_atan2(dx, dz);
+        pitch = math_atan2(dy, sqrtf(dx * dx + dz * dz));
         yaw *= 57.295776f;
         pitch *= 57.295776f;
         if (pitch < 0.0f) {
@@ -103,7 +103,7 @@ void func_15112520(Game13F9D0Camera *arg0) {
         } else if (yaw >= 360.0f) {
             yaw -= 360.0f;
         }
-        diff = func_15048A70(params->yaw, yaw);
+        diff = math_angle_difference(params->yaw, yaw);
         if (pitch > 180.0f) pitch -= 360.0f;
         if (params->yawMax + params->yawMargin < diff || diff < params->yawMin - params->yawMargin) {
             yaw = params->yaw;
@@ -126,7 +126,7 @@ void func_15112520(Game13F9D0Camera *arg0) {
         }
         if (pitch < 0.0f) pitch += 360.0f;
     }
-    turn = func_15048A70(arg0->yaw, yaw);
+    turn = math_angle_difference(arg0->yaw, yaw);
     // RULE-EXCEPTION: reuse, diff holds |turn| here; a separate local moves the spill homes down 4 (0x151125EC swc1 $f8,64(sp) becomes 60(sp)) and scores 68; reusing dx or dz instead also scores 0 (interchangeable)
     diff = fabsf(turn);
     if (params->maxTurn < diff) {
@@ -140,7 +140,7 @@ void func_15112520(Game13F9D0Camera *arg0) {
         arg0->yaw -= 360.0f;
     }
     // RULE-EXCEPTION: reuse, turn holds the pitch turn here; a separate local moves the spill homes down 4 (0x151125EC swc1 $f8,64(sp) becomes 60(sp)) and scores 68 (both separate: frame 0x68, 122); reusing diff or yaw instead also scores 0 (interchangeable)
-    turn = func_15048A70(arg0->pitch, 360.0f - pitch);
+    turn = math_angle_difference(arg0->pitch, 360.0f - pitch);
     arg0->pitch += turn * speed;
     if (D_80089234 == 0 && fabsf(turn) > 4.0f) D_80089234 = -1;
     if (arg0->pitch < 0.0f) {
@@ -167,7 +167,7 @@ PlacedDrawEntry **D_80089240[4] = { &D_800DBED0[0], &D_800DBED4, &D_800DBED8, &D
 u8 **D_80089250[2] = { &D_800DBEE0, &D_800DBEE4 };
 s32 func_15022B08(s32, s32);
 s32 func_1503F800(void *, s16, s16, s32, s32);
-s32 func_150859AC(s16, s16);
+s32 player_get_stat(s16, s16);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 
 void func_15112A80(s32 arg0) {
@@ -185,25 +185,25 @@ void func_15112A80(s32 arg0) {
     s32 alpha;
     s32 count;
 
-    for (view = 0; view <= D_80082FA0; view++) {
+    for (view = 0; view <= gViewLastIndex; view++) {
         GameRenderView *record;
 
         drawCount = &D_800DBEE8[view];
         record = &D_800BE628[view];
-        if (func_150859AC(view, 0) == 0) {
+        if (player_get_stat(view, 0) == 0) {
             continue;
         }
         // RULE-EXCEPTION: pointer local aliasing a global, the count is cleared through D_800DBEE8[view] while drawCount reads it below; clearing through *drawCount scores 180 (0x15113000 lw t0,0(s8) moves after the count store)
         D_800DBEE8[view] = 0;
-        for (index = 0; index < D_800DBEF0;) {
-            count = D_800DBEF4[index].flags70 >> 4;
+        for (index = 0; index < gPlacedObjectCount;) {
+            count = gPlacedObjects[index].flags70 >> 4;
             end = index + count;
             // RULE-EXCEPTION: named complement mask, a loop invariant that only sizes the frame (reference slot 0xec unused); the inline ~(1 << view) without this local scores 149 (frame 0xe8 vs 0xf0)
             clear = ~(1 << view);
             mask = 0;
             start = index;
             for (; index <= end; index++) {
-                entry = &D_800DBEF4[index];
+                entry = &gPlacedObjects[index];
                 entry->viewMask &= clear;
                 if (entry->disabled == 1 || (entry->flags70 & 8) || !(entry->flags & 1) || entry->alpha == 0) {
                     continue;
@@ -217,7 +217,7 @@ void func_15112A80(s32 arg0) {
                     }
                 }
                 slot = index - start;
-                if (D_800DBFF0[view].unk3D4->firstPersonView != 0) {
+                if (gCameras[view].unk3D4->firstPersonView != 0) {
                     range = D_800D9B1C;
                 } else if (entry->range == 0) {
                     range = D_800D9B1C;
@@ -240,7 +240,7 @@ void func_15112A80(s32 arg0) {
                     continue;
                 }
                 if (distances[slot] < range - 200) {
-                    s32 step = D_800BE9E4 * 10;
+                    s32 step = gFrameTicks * 10;
                     if (entry->fadeRange != 0) {
                         if (distances[slot] < entry->fadeRange) {
                             if (step < entry->viewAlpha[view]) {
@@ -271,7 +271,7 @@ void func_15112A80(s32 arg0) {
             if (mask != 0) {
                 for (index = start; index <= end; index++) {
                     slot = index - start;
-                    D_800DBEF4[index].viewMask |= 1 << view;
+                    gPlacedObjects[index].viewMask |= 1 << view;
                     (*D_80089240[view])[*drawCount].index = index;
                     (*D_80089240[view])[*drawCount].viewDepth = distances[slot];
                     (*drawCount)++;
@@ -284,11 +284,11 @@ void func_15112A80(s32 arg0) {
 void func_15113180(void) {
     s32 index;
 
-    for (index = 0; index < D_800DBEF0; index++) {
-        D_800DBEF4[index].viewMask &= ~0x40;
-        if (((D_800DBEF4[index].viewMask & 0xF) || ((D_800DBEF4[index].flags70 & 4) == 4)) &&
-            (D_800DBEF4[index].update != NULL)) {
-            D_800DBEF4[index].viewMask |= 0x40;
+    for (index = 0; index < gPlacedObjectCount; index++) {
+        gPlacedObjects[index].viewMask &= ~0x40;
+        if (((gPlacedObjects[index].viewMask & 0xF) || ((gPlacedObjects[index].flags70 & 4) == 4)) &&
+            (gPlacedObjects[index].update != NULL)) {
+            gPlacedObjects[index].viewMask |= 0x40;
         }
     }
 }
@@ -315,12 +315,12 @@ void *func_151733D8(void *, s32);
 s32 func_151137D4(s32, PlacedObject *, s32, s32, s32, s32);
 s32 func_1515E544(s32, s32, u8, u8, void *);
 
-s32 func_150859AC(s16, s16);
+s32 player_get_stat(s16, s16);
 void func_150A7790(void *, s32);
 void func_150A7B80(void *);
 void func_150A7CB0(Game13F9D0Matrix *, f32, f32, f32);
 void func_150442C0(f32 [4][4], f32, f32, f32);
-void func_1511490C(Game13F9D0Transform *, PlacedObject *);
+void placed_object_build_transform(Game13F9D0Transform *, PlacedObject *);
 
 void func_15113218(void) {
     s32 i;
@@ -334,16 +334,16 @@ void func_15113218(void) {
     f32 (*parent)[4];
     f32 translation[3];
 
-    for (view = 0; view <= D_80082FA0; view++) {
-        visible = func_150859AC(view, 0);
+    for (view = 0; view <= gViewLastIndex; view++) {
+        visible = player_get_stat(view, 0);
         if (visible == 0) {
             continue;
         }
         for (i = 0; i < D_800DBEE8[view]; i++) {
             index = (*D_80089240[view])[i].index;
-            motion = &D_800DBEF4[index];
+            motion = &gPlacedObjects[index];
             if ((motion->flags70 & 1) == 1) {
-                func_150A7B80(*D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6));
+                func_150A7B80(*D_80089250[gFrameBufferIndex] + ((*D_80089240[view])[i].index << 6));
                 continue;
             }
             if (motion->transformSource == 3) {
@@ -353,11 +353,11 @@ void func_15113218(void) {
                 // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                 s32 dest;
 
-                func_1511490C(&matrix, motion);
-                dest = (s32)(*D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6));
+                placed_object_build_transform(&matrix, motion);
+                dest = (s32)(*D_80089250[gFrameBufferIndex] + ((*D_80089240[view])[i].index << 6));
                 func_150A7790(&matrix, dest);
             } else if (motion->transformSource >= 0x65 && motion->transformSource < 0x7D) {
-                actor = &D_800CC2D0[motion->transformSource - 100];
+                actor = &gActors[motion->transformSource - 100];
                 if (actor->jointMatrices == NULL) {
                     // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
                     s32 dest;
@@ -366,7 +366,7 @@ void func_15113218(void) {
                     matrix.position_x = actor->x_position;
                     matrix.position_y = actor->y_position;
                     matrix.position_z = actor->z_position;
-                    dest = (s32)(*D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6));
+                    dest = (s32)(*D_80089250[gFrameBufferIndex] + ((*D_80089240[view])[i].index << 6));
                     func_150A7790(&matrix, dest);
                 } else {
                     // RULE-EXCEPTION: frame, the reference reserves three homes 0x64..0x6C below translation that no instruction touches; without this block local the frame is 0xD0 not 0xD8 (score 199), one function-scope dest scores 291
@@ -383,11 +383,11 @@ void func_15113218(void) {
                     motion->x = matrix.position_x;
                     motion->y = matrix.position_y;
                     motion->z = matrix.position_z;
-                    dest = (s32)(*D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6));
+                    dest = (s32)(*D_80089250[gFrameBufferIndex] + ((*D_80089240[view])[i].index << 6));
                     func_150A7790(&matrix, dest);
                 }
             } else {
-                func_150A7790(&D_800DBF08[D_800BE9C0 << 6], (s32)(*D_80089250[D_800BE9C0] + ((*D_80089240[view])[i].index << 6)));
+                func_150A7790(&D_800DBF08[gFrameBufferIndex << 6], (s32)(*D_80089250[gFrameBufferIndex] + ((*D_80089240[view])[i].index << 6)));
             }
         }
     }
@@ -415,11 +415,11 @@ Game13F9D0Command *func_151135C4(Game13F9D0Command *arg0, s32 arg1, s16 arg2) {
     { Game13F9D0Command *command = arg0++; command->word0 = 0xD9FFFFFF; command->word1 = 0x20000; }
     viewOffset = arg2 * 4;
     table = (PlacedDrawEntry ***)((u8 *)D_80089240 + viewOffset);
-    arg0 = (Game13F9D0Command *)func_1515E544((s32)arg0, *(s32 *)((u8 *)D_800D9E10 + viewOffset), D_800D9E20, D_800D9E21, &D_800D9BD0[arg2][D_800BE9C0]);
+    arg0 = (Game13F9D0Command *)func_1515E544((s32)arg0, *(s32 *)((u8 *)D_800D9E10 + viewOffset), D_800D9E20, D_800D9E21, &D_800D9BD0[arg2][gFrameBufferIndex]);
     for (index = 0; index < D_800DBEE8[arg2]; index++) {
-        arg0 = (Game13F9D0Command *)func_151137D4((s32)arg0, &D_800DBEF4[(**table)[index].index], (s32)(*D_80089250[D_800BE9C0] + ((**table)[index].index << 6)), arg2, (**table)[index].viewDepth, flags);
+        arg0 = (Game13F9D0Command *)func_151137D4((s32)arg0, &gPlacedObjects[(**table)[index].index], (s32)(*D_80089250[gFrameBufferIndex] + ((**table)[index].index << 6)), arg2, (**table)[index].viewDepth, flags);
     }
-    { Game13F9D0Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&D_80089470; }
+    { Game13F9D0Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&gMatrixIdentity; }
     { Game13F9D0Command *command = arg0++; command->word0 = 0xD9AFFDFF; command->word1 = 0; }
     { Game13F9D0Command *command = arg0++; command->word0 = 0xD9FFFFFF; command->word1 = 0x20000; }
     return arg0;
@@ -428,7 +428,7 @@ s32 func_1511FC2C(s32, f32, f32, f32, f32, s32);
 s32 func_1511FC44(s32, f32, f32, f32, s32);
 s32 func_1510CDB8(s32, s32, s32, s32);
 s32 func_1510D8C0(s32, PlacedObject *);
-s32 func_150CF5E8(s32);
+s32 level_w1_poo_boss_draw(s32);
 s32 func_150A50C0(s32, s32, u8 *, s32, s32, s32);
 
 s32 func_151137D4(s32 arg0, PlacedObject *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
@@ -479,27 +479,27 @@ s32 func_151137D4(s32 arg0, PlacedObject *arg1, s32 arg2, s32 arg3, s32 arg4, s3
     if (arg5 == 0) {
         { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9FFFFFF; command->word1 = 0x110000; }
     }
-    { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xDB060004; command->word1 = (u32)arg1->vertices[D_800BE9C0]; }
+    { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xDB060004; command->word1 = (u32)arg1->vertices[gFrameBufferIndex]; }
     { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xDA380003; command->word1 = arg2; }
     { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9F7FFFF; command->word1 = 0; }
     if (arg1->effectFlags & 0x200) {
-        arg0 = func_150CF5E8(arg0);
+        arg0 = level_w1_poo_boss_draw(arg0);
     }
     if ((arg1->flags70 & 2) == 2) {
-        arg0 = func_150A50C0((s32)arg1->commands, arg0, D_800D9C10 + (arg3 << 6), 0, 0, (s32)arg1->vertices[D_800BE9C0] + 0xFF000000);
+        arg0 = func_150A50C0((s32)arg1->commands, arg0, D_800D9C10 + (arg3 << 6), 0, 0, (s32)arg1->vertices[gFrameBufferIndex] + 0xFF000000);
     } else {
         { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xDE000000; command->word1 = (u32)arg1->commands; }
     }
     { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9EEFFFF; command->word1 = 0;
       command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xE7000000; command->word1 = 0; }
-    overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
+    overflow = (D_800BEBA4 < (Gfx *)arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (overflow != 0) {
         return start;
     }
     return arg0;
 }
 s32 func_15022B08(s32, s32);
-s32 func_150859AC(s16, s16);
+s32 player_get_stat(s16, s16);
 void *func_1510D970(s32, s32, s32, s32, s32);
 
 void func_15113C88(void) {
@@ -510,11 +510,11 @@ void func_15113C88(void) {
     void *callback;
     PlacedObject *entry;
 
-    for (index = 0; index < D_800DBEF0; index++) {
+    for (index = 0; index < gPlacedObjectCount; index++) {
         blocked = 0;
-        entry = &D_800DBEF4[index];
-        for (player = 0; player < D_80082FA0; player++) {
-            if ((func_150859AC((s16)player, 0) == 0) || (entry->viewAlpha[player] != 0)) {
+        entry = &gPlacedObjects[index];
+        for (player = 0; player < gViewLastIndex; player++) {
+            if ((player_get_stat((s16)player, 0) == 0) || (entry->viewAlpha[player] != 0)) {
                 continue;
             }
             blocked = 1;
@@ -535,7 +535,7 @@ void func_15113C88(void) {
         } else {
             callback = entry->shadow;
             if (callback != 0) {
-                func_1516972C(callback);
+                effect_destroy(callback);
                 entry->shadow = 0;
             }
         }
@@ -562,11 +562,11 @@ void func_15113E54(s32 arg0) {
 
     x = 0;
     y = 0;
-    count = D_800DBEF0 - D_800DBF98;
+    count = gPlacedObjectCount - D_800DBF98;
     z = 0;
     w = 0;
     for (i = 0; i < count; i++) {
-        actor = &D_800DBEF4[i];
+        actor = &gPlacedObjects[i];
         if (((actor->viewMask & 0x40) == 0x40) && (actor->disabled == 0)) {
             actor->update(actor);
         }
@@ -576,7 +576,7 @@ void func_15113E54(s32 arg0) {
             for (j = 0; j < ((Game13F9D0Group *)D_800D23C0)[i].count; j++) {
                 value = ((Game13F9D0Group *)D_800D23C0)[i].entries[j];
                 if ((value >> 12) == 2) {
-                    actor = &D_800DBEF4[value & 0xFFF];
+                    actor = &gPlacedObjects[value & 0xFFF];
                     if (((actor->viewMask & 0x40) == 0x40) && (actor->disabled == 0)) {
                         if (j != 0) {
                             actor->velocityX = x;
@@ -602,12 +602,12 @@ void func_15113E54(s32 arg0) {
  * Require flag 0x80; -1 accepts that flag without consulting the actor mask.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-s32 func_15114050(PlacedObject *placedObject, s32 actorIndexOrAny) {
+s32 placed_object_test_actor_mask(PlacedObject *placedObject, s32 actorIndexOrAny) {
     if (placedObject->flags & 0x80) {
         if (actorIndexOrAny == -1) {
             return 1;
         }
-        if (D_800DBF94[placedObject - D_800DBEF4] &
+        if (D_800DBF94[placedObject - gPlacedObjects] &
             (1 << actorIndexOrAny)) {
             return 1;
         }
@@ -618,14 +618,14 @@ s32 func_15114050(PlacedObject *placedObject, s32 actorIndexOrAny) {
  * Require flag 0x80 and scan bits 0..31; zero also represents no set bit.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-s32 func_151140C4(PlacedObject *placedObject) {
+s32 placed_object_first_actor_mask_index(PlacedObject *placedObject) {
     s32 actorIndex;
     u32 actorMask;
     u32 actorBit;
 
     actorIndex = 0;
     if (placedObject->flags & 0x80) {
-        actorMask = D_800DBF94[placedObject - D_800DBEF4];
+        actorMask = D_800DBF94[placedObject - gPlacedObjects];
         for (; actorIndex < 32; actorIndex++) {
             actorBit = actorMask;
             actorBit &= 1U << actorIndex;
@@ -643,28 +643,28 @@ void func_15114188(void) {
     s32 bit;
     struct127 *actor;
 
-    for (index = 0; index < D_800DBEF0; index++) {
+    for (index = 0; index < gPlacedObjectCount; index++) {
         if (D_800DBF94[index] != 0) {
             for (bit = 0; bit < 25 && D_800DBF94[index] != 0; bit++) {
                 if (D_800DBF94[index] & (1 << bit)) {
                     D_800DBF94[index] ^= 1 << bit;
-                    if (D_800DBEF4[index].contact != NULL) {
-                        actor = &D_800CC2D0[bit];
-                        if (D_800DBEF4[index].contactForAllActors != 0 || actor->playerIndex != 0xFF) {
-                            D_800DBEF4[index].contact(&D_800DBEF4[index], actor);
+                    if (gPlacedObjects[index].contact != NULL) {
+                        actor = &gActors[bit];
+                        if (gPlacedObjects[index].contactForAllActors != 0 || actor->playerIndex != 0xFF) {
+                            gPlacedObjects[index].contact(&gPlacedObjects[index], actor);
                         }
                     }
-                    if ((D_800DBEF4[index].flags & 4) == 4 &&
-                        !(D_800DBEF4[index].flags & 8)) {
-                        func_1511473C(&D_800CC2D0[bit], index);
+                    if ((gPlacedObjects[index].flags & 4) == 4 &&
+                        !(gPlacedObjects[index].flags & 8)) {
+                        func_1511473C(&gActors[bit], index);
                     }
                 }
             }
-            D_800DBEF4[index].flags &= ~0x8C;
+            gPlacedObjects[index].flags &= ~0x8C;
         }
     }
 }
-void func_15048190(f32 (*)[4], f32, f32, f32, f32);
+void guRotateF(f32 (*)[4], f32, f32, f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7A48(void *, void *, void *);
 
@@ -688,34 +688,34 @@ void func_15114348(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     axes[2][0] = 0.0f;
     axes[2][1] = 0.0f;
     axes[2][2] = 1.0f;
-    dx = *arg1 - D_800DBEF4[arg0].x;
-    dy = *arg2 - D_800DBEF4[arg0].y;
-    dz = *arg3 - D_800DBEF4[arg0].z;
-    if (D_800DBEF4[arg0].angleX != 0.0f) {
+    dx = *arg1 - gPlacedObjects[arg0].x;
+    dy = *arg2 - gPlacedObjects[arg0].y;
+    dz = *arg3 - gPlacedObjects[arg0].z;
+    if (gPlacedObjects[arg0].angleX != 0.0f) {
         /* Double literals needed: 1.0f/0.0f reuse the axes constants (CURRENT 345). */
-        func_15048190(matrix, D_800DBEF4[arg0].angleX, 1.0, 0.0, 0.0);
+        guRotateF(matrix, gPlacedObjects[arg0].angleX, 1.0, 0.0, 0.0);
         func_150A7960(matrix, axes[1][0], axes[1][1], axes[1][2], &axes[1][0], &axes[1][1], &axes[1][2]);
         func_150A7960(matrix, axes[2][0], axes[2][1], axes[2][2], &axes[2][0], &axes[2][1], &axes[2][2]);
     }
-    if (D_800DBEF4[arg0].angleZ != 0.0f) {
-        func_15048190(matrix, D_800DBEF4[arg0].angleZ, axes[2][0], axes[2][1], axes[2][2]);
+    if (gPlacedObjects[arg0].angleZ != 0.0f) {
+        guRotateF(matrix, gPlacedObjects[arg0].angleZ, axes[2][0], axes[2][1], axes[2][2]);
         func_150A7960(matrix, axes[1][0], axes[1][1], axes[1][2], &axes[1][0], &axes[1][1], &axes[1][2]);
         func_150A7960(matrix, axes[0][0], axes[0][1], axes[0][2], &axes[0][0], &axes[0][1], &axes[0][2]);
     }
-    if (D_800DBEF4[arg0].angleY != 0.0f) {
-        func_15048190(matrix, D_800DBEF4[arg0].angleY, axes[1][0], axes[1][1], axes[1][2]);
+    if (gPlacedObjects[arg0].angleY != 0.0f) {
+        guRotateF(matrix, gPlacedObjects[arg0].angleY, axes[1][0], axes[1][1], axes[1][2]);
         func_150A7960(matrix, axes[0][0], axes[0][1], axes[0][2], &axes[0][0], &axes[0][1], &axes[0][2]);
         func_150A7960(matrix, axes[2][0], axes[2][1], axes[2][2], &axes[2][0], &axes[2][1], &axes[2][2]);
     }
-    func_15048190(matrix, D_800DBEF4[arg0].spinX, axes[0][0], axes[0][1], axes[0][2]);
-    func_15048190(rotation, D_800DBEF4[arg0].spinZ, axes[2][0], axes[2][1], axes[2][2]);
+    guRotateF(matrix, gPlacedObjects[arg0].spinX, axes[0][0], axes[0][1], axes[0][2]);
+    guRotateF(rotation, gPlacedObjects[arg0].spinZ, axes[2][0], axes[2][1], axes[2][2]);
     func_150A7A48(matrix, rotation, matrix);
-    func_15048190(rotation, D_800DBEF4[arg0].spinY, axes[1][0], axes[1][1], axes[1][2]);
+    guRotateF(rotation, gPlacedObjects[arg0].spinY, axes[1][0], axes[1][1], axes[1][2]);
     func_150A7A48(matrix, rotation, matrix);
     func_150A7960(matrix, dx, dy, dz, &rx, &ry, &rz);
-    rx = D_800DBEF4[arg0].velocityX + (rx - dx);
-    ry = D_800DBEF4[arg0].velocityY + (ry - dy);
-    rz = D_800DBEF4[arg0].velocityZ + (rz - dz);
+    rx = gPlacedObjects[arg0].velocityX + (rx - dx);
+    ry = gPlacedObjects[arg0].velocityY + (ry - dy);
+    rz = gPlacedObjects[arg0].velocityZ + (rz - dz);
     *arg1 += rx;
     *arg2 += ry;
     *arg3 += rz;
@@ -723,12 +723,12 @@ void func_15114348(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 void func_15114348(s32, f32 *, f32 *, f32 *);
 
 void func_1511473C(struct127 *arg0, s32 arg1) {
-    if (arg0 == 0 || arg1 >= D_800DBEF0) {
+    if (arg0 == 0 || arg1 >= gPlacedObjectCount) {
         return;
     }
     func_15114348(arg1, &arg0->x_position, &arg0->y_position, &arg0->z_position);
-    arg0->moveAngle += D_800DBEF4[arg1].spinY * 182.04445f;
-    if ((arg0->unk137 != 0) && ((arg1 + 1) == D_800CBDA0[((s32)(arg0 - D_800CC2D0))])) {
+    arg0->moveAngle += gPlacedObjects[arg1].spinY * 182.04445f;
+    if ((arg0->unk137 != 0) && ((arg1 + 1) == D_800CBDA0[((s32)(arg0 - gActors))])) {
         arg0->facingAngle = arg0->moveAngle;
     }
 }
@@ -741,7 +741,7 @@ void func_150A8050(void *, f32, f32, f32);
  * Compose placement-derived X/Y/Z rotations, expressed in degrees.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-void func_151148A8(Game13F9D0Transform *orientation, PlacedObject *placedObject) {
+void placed_object_build_orientation(Game13F9D0Transform *orientation, PlacedObject *placedObject) {
     Game13F9D0Transform xzRotation;
 
     func_150A8050(orientation, 0.0f, placedObject->angleY, 0.0f);
@@ -754,11 +754,11 @@ void func_150A7CB0(Game13F9D0Matrix *, f32, f32, f32);
  * Add the vertical offset to Y; pass the placement scale floats to the scale matrix.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-void func_1511490C(Game13F9D0Transform *transform,
+void placed_object_build_transform(Game13F9D0Transform *transform,
                    PlacedObject *placedObject) {
     Game13F9D0Matrix scaleMatrix;
 
-    func_151148A8(transform, placedObject);
+    placed_object_build_orientation(transform, placedObject);
     transform->position_x = (f32)placedObject->x;
     transform->position_y = (f32)placedObject->y + placedObject->yOffset;
     transform->position_z = (f32)placedObject->z;
@@ -769,21 +769,21 @@ void func_1511490C(Game13F9D0Transform *transform,
  * Return the first matching object address; zero ID or no match returns zero.
  * See docs/evidence/assets/naming/placed_object_helper_semantics.md.
  */
-void *func_151149AC(u8 objectId) {
+void *placed_object_find_by_id(u8 objectId) {
     s32 index;
 
     if (objectId == 0) {
         return NULL;
     }
-    for (index = 0; index < D_800DBEF0; index++) {
-        if (objectId == D_800DBEF4[index].objectId) {
-            return &D_800DBEF4[index];
+    for (index = 0; index < gPlacedObjectCount; index++) {
+        if (objectId == gPlacedObjects[index].objectId) {
+            return &gPlacedObjects[index];
         }
     }
     return NULL;
 }
-/* Call context: func_10004074: unique active project prototype */
-void func_10004074(s32);
+/* Call context: memory_free: unique active project prototype */
+void memory_free(s32);
 
 void func_15114A1C(void) {
     s32 i;
@@ -793,14 +793,14 @@ void func_15114A1C(void) {
     // the ROM shows no test here, so their wording, constant and position are a guess; without them 0x15114A1C
     // addiu $sp,$sp,-0x40 becomes -0x38, because one register fewer is saved: the ROM saves and restores $s3
     // (0x15114A38, 0x15114B74) without ever using it.
-    for (i = 0; i < D_800DBEF0; i++) {
-        if ((D_800DBEF4[i].flags70 & 1) != 1) {
+    for (i = 0; i < gPlacedObjectCount; i++) {
+        if ((gPlacedObjects[i].flags70 & 1) != 1) {
             handle = D_800DBEF8[i];
             if (handle != 0) {
-                if (D_800DBEF4[i].transformSource != 3 && !(D_800DBEF4[i].viewMask & 0x80)) {
+                if (gPlacedObjects[i].transformSource != 3 && !(gPlacedObjects[i].viewMask & 0x80)) {
                     if (i == 5) {
                     }
-                    func_10004074((s32)handle);
+                    memory_free((s32)handle);
                     if (i == 5) {
                     }
                     D_800DBEF8[i] = 0;
@@ -809,13 +809,13 @@ void func_15114A1C(void) {
                 } else {
                     if (i == 5) {
                     }
-                    func_10004074((s32)handle);
+                    memory_free((s32)handle);
                     if (i == 5) {
                     }
                     D_800DBEF8[i] = 0;
                 }
             }
-        } else if (!(D_800DBEF4[i].viewMask & 0x80)) {
+        } else if (!(gPlacedObjects[i].viewMask & 0x80)) {
             D_800DBEF8[i] = 0;
         }
     }
@@ -824,23 +824,23 @@ void func_15114A1C(void) {
 void func_15114B94(u32 arg0) {
     u32 threshold;
 
-    if (arg0 < D_800DBEF0) {
-        if (D_800DBEF4[arg0].shadow != NULL) {
-            func_1516972C(D_800DBEF4[arg0].shadow);
-            D_800DBEF4[arg0].shadow = NULL;
+    if (arg0 < gPlacedObjectCount) {
+        if (gPlacedObjects[arg0].shadow != NULL) {
+            effect_destroy(gPlacedObjects[arg0].shadow);
+            gPlacedObjects[arg0].shadow = NULL;
         }
-        D_800DBEF4[arg0].flags70 |= 8;
-        D_800DBEF4[arg0].disabled = 1;
+        gPlacedObjects[arg0].flags70 |= 8;
+        gPlacedObjects[arg0].disabled = 1;
     }
-    arg0 = D_800DBEF0 - 1;
-    threshold = D_800DBEF0 - D_800DBF98;
-    while (D_800DBEF0 != 0 && (D_800DBEF4[arg0].flags70 & 8)) {
+    arg0 = gPlacedObjectCount - 1;
+    threshold = gPlacedObjectCount - D_800DBF98;
+    while (gPlacedObjectCount != 0 && (gPlacedObjects[arg0].flags70 & 8)) {
         if (arg0 >= threshold && D_800DBF98 != 0) {
             D_800DBF98--;
         } else {
             threshold--;
         }
-        D_800DBEF0--;
+        gPlacedObjectCount--;
         arg0--;
     }
 }
@@ -858,7 +858,7 @@ s32 func_15114CC4(void *arg0, s32 arg1, s32 *arg2, s32 arg3) {
     return 1;
 }
 u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_100111C8(u16);
+void sound_stop(u16);
 void func_1001123C(u16);
 s32 func_1001147C(u16);
 
@@ -871,7 +871,7 @@ void func_15114D24(PlacedObject *arg0, s32 arg1, s32 arg2,
     }
     if (arg1 == -1) {
         if (arg0->sound != 0) {
-            func_100111C8(arg0->sound);
+            sound_stop(arg0->sound);
             arg0->sound = 0;
         }
         return;
@@ -914,7 +914,7 @@ void func_15114F44(s32 arg0, s32 arg1, s32 arg2) {
     s32 j;
     s16 *(*entries)[3];
 
-    if ((D_800BE9F0 == 0x12) || (D_800BE9F0 == 0x36) || (D_800BE9F0 == 0x13)) {
+    if ((gLevel == 0x12) || (gLevel == 0x36) || (gLevel == 0x13)) {
         for (i = 0; i < 2; i++) {
             entries = D_800DBDD8[i];
             for (j = 0; j < D_800DBE18[i]; j++) {
@@ -922,7 +922,7 @@ void func_15114F44(s32 arg0, s32 arg1, s32 arg2) {
                     (((s32)entries[j][1] & 0xF0000000) != 0x80000000) ||
                     (((s32)entries[j][2] & 0xF0000000) != 0x80000000) ||
                     ((s32)entries[j][0] & 3) || ((s32)entries[j][1] & 3) || ((s32)entries[j][2] & 3)) {
-                    D_8003C8E0 = 0x0C00005A;
+                    gLastActivity = 0x0C00005A;
                     func_150AD770();
                 }
             }

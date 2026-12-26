@@ -29,7 +29,7 @@ typedef struct BloodA24CLookup {
  * tables and string literals in source order, so the second run is defined after func_15135670.
  * Only the profiles are not defined here.
  *
- * First run, indexed by the profile number func_15134070 gives an actor's model (0 to 19): D_80089A20
+ * First run, indexed by the profile number actor_get_fragment_effect_profile_index gives an actor's model (0 to 19): D_80089A20
  * points to the 20 lists of fragment model ids, D_800A3F14 gives their lengths and D_800A3F64 the
  * variant passed on with each; D_800A3C30 holds the fragment scales, all 1.0 (func_15136C3C,
  * func_1513783C; game_1028F0 reads the lists and lengths as well).
@@ -110,7 +110,7 @@ enum {
  * profile, or 99 when unsupported. The profile indexes D_800A3FD8,
  * D_80089A20 and D_800A3F14; it is not a bank or model ID.
  */
-s32 func_15134070(struct127 *arg0) {
+s32 actor_get_fragment_effect_profile_index(struct127 *arg0) {
     switch (arg0->id) {
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM:
     case MODEL_SHC_SOLDIER_DECORATED_UNIFORM_VARIANT:
@@ -183,7 +183,7 @@ s32 func_1513416C(QuadEffect *arg0) {
     }
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_15143134(const f32 *, f32 *, s32);
 
 void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
@@ -196,18 +196,18 @@ void *func_1513418C(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     f32 denominator;
     f32 zero;
 
-    temp_v0 = func_15167A68(0x28, arg3, arg1 + 0x58, 1, (s32)arg2, 1);
+    temp_v0 = effect_create(0x28, arg3, arg1 + 0x58, 1, (s32)arg2, 1);
     if (temp_v0 == (void *)0) {
         return (void *)0;
     }
     sp24 = temp_v0;
-    func_10022EC0(sp24->unk_10, arg0, 0x30);
+    memcpy(sp24->unk_10, arg0, 0x30);
     temp_a0 = sp24->flags;
     if (temp_a0 & 2) {
         temp_v0_2 = sp24->actor;
         if ((temp_v0_2->interaction_state == 0) ||
             (temp_v0_2->unique_id != sp24->actorKey)) {
-            func_1516972C(sp24);
+            effect_destroy(sp24);
             return (void *)0;
         }
         temp_v1 = temp_v0_2->jointMatrices;
@@ -247,7 +247,7 @@ void func_151342BC(BloodDripEffect *drip) {
 
     dead = 0;
     if (drip->flags & 4) {
-        drip->timer -= D_800BE9E4;
+        drip->timer -= gFrameTicks;
         if (drip->timer < 0) {
             dead = 1;
         }
@@ -261,7 +261,7 @@ void func_151342BC(BloodDripEffect *drip) {
     } else {
         if (flags & 2) {
             if ((drip->actor->interaction_state == 0) || (drip->actor->interaction_state == 8) || (drip->actor->unique_id != drip->actorKey)) {
-                func_1516972C(drip);
+                effect_destroy(drip);
                 return;
             }
             bones = drip->actor->jointMatrices;
@@ -271,7 +271,7 @@ void func_151342BC(BloodDripEffect *drip) {
             }
             target = (s32)bones[drip->joint];
         } else if (!(flags & 0x10)) {
-            index = D_800BE9C0 ? 0 : 1;
+            index = gFrameBufferIndex ? 0 : 1;
             target = drip->unk_10[index];
         } else {
             return;
@@ -283,7 +283,7 @@ void func_151342BC(BloodDripEffect *drip) {
     deltaZ = source[2] - position[2];
     distance = sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
     scale = drip->inverseDiameter * distance + 1.0f;
-    drip->accumulator += scale * D_800BE9A4 * drip->rate;
+    drip->accumulator += scale * gFrameTimeStep * drip->rate;
     if (drip->accumulator > 7.0f) {
         drip->accumulator = 7.0f;
     }
@@ -318,7 +318,7 @@ void func_151342BC(BloodDripEffect *drip) {
         }
     }
     if (dead) {
-        func_1516972C(drip);
+        effect_destroy(drip);
     }
 }
 s32 func_151346D0(s32 arg0, BloodDripEffect *arg1, s32 arg2) {
@@ -329,7 +329,7 @@ void func_151346EC(void *arg0) {
     func_15169804(arg0);
 }
 void func_1513470C(void *arg0) {
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 
 void func_1513472C(BloodDripEffect *arg0) {
@@ -383,17 +383,17 @@ void func_151347CC(Blood347CCState *arg0, Blood347CCEvent *arg1, u8 arg2) {
     if ((arg2 == 0) || (arg2 == 3)) {
         if ((arg1->field00 == arg0->field1C) ||
             (arg0->field18 == arg1->field04.bytes[0])) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (temp_v0 == 0x11) {
         if ((arg0->field3D == 5) &&
             ((arg1->field00 == arg0->field1C) ||
              (arg0->field18 == arg1->field04.bytes[0]))) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (temp_v0 == 0x16) {
         if ((s32)arg1 == arg0->field1C) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (temp_v0 == 0x2D) {
         temp_v0 = arg1->field00;
@@ -419,12 +419,12 @@ void *func_15134908(void *arg0, s32 arg1, u8 arg2, s32 arg3) {
     f32 f0;
     f32 f18;
 
-    v0 = func_15167A68(0x2A, arg3, arg1 + 0x40, 1, arg2, 1);
+    v0 = effect_create(0x2A, arg3, arg1 + 0x40, 1, arg2, 1);
     if (v0 == 0) {
         return 0;
     }
     *((u8 *)(((s32)arg0) + 0x16)) |= 2;
-    func_10022EC0(((u8 *)v0) + 0x10, arg0, 0x1C);
+    memcpy(((u8 *)v0) + 0x10, arg0, 0x1C);
     f0 = *((f32 *)(((u8 *)v0) + 0x1C));
     pp = (f32 **)(((u8 *)v0) + 0x10);
     f18 = 1.0f / (f0 + f0);
@@ -452,7 +452,7 @@ void func_151349D0(BloodTrailEffect *trail) {
     position[2] = *trail->z;
     if (trail->flags & 4) {
         if ((trail->callback != -1) && (D_80089B18[trail->callback](trail) == 0)) {
-            func_1516972C(trail);
+            effect_destroy(trail);
             return;
         }
     }
@@ -468,7 +468,7 @@ void func_151349D0(BloodTrailEffect *trail) {
         deltaZ = trail->previous.z - position[2];
         distance = sqrtf(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
         scale = trail->inverseDiameter * distance + 1.0f;
-        trail->accumulator += scale * D_800BE9A4 * trail->rate;
+        trail->accumulator += scale * gFrameTimeStep * trail->rate;
         if (trail->accumulator > 7.0f) {
             trail->accumulator = 7.0f;
         }
@@ -492,9 +492,9 @@ void func_151349D0(BloodTrailEffect *trail) {
     }
     trail->previous = *(Vec3f *)position;
     if (trail->flags & 1) {
-        trail->lifetime -= D_800BE9E4;
+        trail->lifetime -= gFrameTicks;
         if (trail->lifetime < 0) {
-            func_1516972C(trail);
+            effect_destroy(trail);
         }
     }
 }
@@ -517,22 +517,22 @@ s32 func_15134CEC(ScreenEffect *arg0) {
     s32 temp_v1;
 
     temp_v1 = arg0->env[3];
-    ((BloodScreenDrip *)(arg0 + 1))->velocityY = (f32) (((BloodScreenDrip *)(arg0 + 1))->velocityY + (0.125f * D_800BE9A4));
-    ((BloodScreenDrip *)(arg0 + 1))->heightSpeed = (f32) (((BloodScreenDrip *)(arg0 + 1))->heightSpeed + (0.08f * D_800BE9A4));
-    arg0->y += ((BloodScreenDrip *)(arg0 + 1))->velocityY * D_800BE9A4;
-    arg0->halfHeight += ((BloodScreenDrip *)(arg0 + 1))->heightSpeed * D_800BE9A4;
+    ((BloodScreenDrip *)(arg0 + 1))->velocityY = (f32) (((BloodScreenDrip *)(arg0 + 1))->velocityY + (0.125f * gFrameTimeStep));
+    ((BloodScreenDrip *)(arg0 + 1))->heightSpeed = (f32) (((BloodScreenDrip *)(arg0 + 1))->heightSpeed + (0.08f * gFrameTimeStep));
+    arg0->y += ((BloodScreenDrip *)(arg0 + 1))->velocityY * gFrameTimeStep;
+    arg0->halfHeight += ((BloodScreenDrip *)(arg0 + 1))->heightSpeed * gFrameTimeStep;
     if (arg0->y > 130.0f) {
         return 0;
     }
-    temp_v1 -= D_800BE9E4 * 2;
+    temp_v1 -= gFrameTicks * 2;
     if (temp_v1 < 0) {
         return 0;
     }
     arg0->env[3] = (u8) temp_v1;
     return 1;
 }
-/* Call context: func_10022EC0: unique active declaration in the allowed source */
-/* Call context: func_15167A68: unique active declaration in the allowed source */
+/* Call context: memcpy: unique active declaration in the allowed source */
+/* Call context: effect_create: unique active declaration in the allowed source */
 void *func_15134DAC(void *arg0, s32 arg1) {
     void *v1;
     void *v0;
@@ -540,11 +540,11 @@ void *func_15134DAC(void *arg0, s32 arg1) {
     s16 t9;
     f32 f0;
 
-    v1 = func_15167A68(0x29, 0, arg1 + 0x80, 1, 0xFF, 1);
+    v1 = effect_create(0x29, 0, arg1 + 0x80, 1, 0xFF, 1);
     if (v1 == 0) {
         return 0;
     }
-    func_10022EC0((void *)((s32)v1 + 0x18), arg0, 0x3C);
+    memcpy((void *)((s32)v1 + 0x18), arg0, 0x3C);
     t8 = arg0;
     v0 = v1;
     f0 = 0.0f;
@@ -614,7 +614,7 @@ void func_15134E48(void *arg0) {
         if (remove == 0) {
             if ((spray->owner->jointMatrices != NULL) && ((spray->owner->hiddenViews & 0xF) != 0xF)) {
                 bone = (u8 *)&spray->owner->jointMatrices[spray->unk20];
-                spray->unk54 -= D_800BE9E4;
+                spray->unk54 -= gFrameTicks;
                 if (spray->unk54 < -spray->unk40) {
                     spray->unk54 = spray->unk3E;
                     func_15135424((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&spray->unk58, (s32)&spray->unk64);
@@ -627,7 +627,7 @@ void func_15134E48(void *arg0) {
                     if (spray->unk48 != -1) {
                         spray->unk74 = D_80089B5C[spray->unk48](spray);
                     }
-                    spray->unk70 += spray->unk4C * D_800BE9A4;
+                    spray->unk70 += spray->unk4C * gFrameTimeStep;
                     if (spray->unk70 > 1.0f) {
                         Vec3f target1;
                         Vec3f target2;
@@ -652,7 +652,7 @@ void func_15134E48(void *arg0) {
                         f32 stepEZ;
 
                         inv = 1.0f / spray->unk70;
-                        progress = spray->unk78 + D_800BE9A4;
+                        progress = spray->unk78 + gFrameTimeStep;
                         step = progress * inv;
                         pos1 = spray->unk58;
                         pos2 = spray->unk64;
@@ -669,12 +669,12 @@ void func_15134E48(void *arg0) {
                         stepEX = ex * inv;
                         stepEY = ey * inv;
                         stepEZ = ez * inv;
-                        scale1.x = dx * D_800BE9A8;
-                        scale1.y = dy * D_800BE9A8;
-                        scale1.z = dz * D_800BE9A8;
-                        scale2.x = ex * D_800BE9A8;
-                        scale2.y = ey * D_800BE9A8;
-                        scale2.z = ez * D_800BE9A8;
+                        scale1.x = dx * gFrameTimeStepInverse;
+                        scale1.y = dy * gFrameTimeStepInverse;
+                        scale1.z = dz * gFrameTimeStepInverse;
+                        scale2.x = ex * gFrameTimeStepInverse;
+                        scale2.y = ey * gFrameTimeStepInverse;
+                        scale2.z = ez * gFrameTimeStepInverse;
                         do {
                             if (spray->unk47 != -1) {
                                 D_80089B38[spray->unk47](&pos1, &pos2, &scale1, &scale2, progress, spray);
@@ -699,25 +699,25 @@ void func_15134E48(void *arg0) {
             remove = 1;
         }
         if (spray->unk3C & 2) {
-            spray->unk42 -= D_800BE9E4;
+            spray->unk42 -= gFrameTicks;
             if (spray->unk42 < 0) {
                 remove = 1;
             }
         }
     }
     if (remove != 0) {
-        func_1516972C(spray);
+        effect_destroy(spray);
     }
 }
 void func_151352EC(void *arg0) {
     func_15169804(arg0);
 }
 void func_1513530C(void *arg0) {
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 /* extern */
 
-void func_100111C8(u16 arg0);
+void sound_stop(u16 arg0);
 void func_1513532C(BloodSprayEffect *arg0) {
     void (**tbl)(BloodSprayEffect *) = D_80089B70;
     s32 idx = arg0->callbackSet;
@@ -730,7 +730,7 @@ void func_1513532C(BloodSprayEffect *arg0) {
     }
     tmp = arg0->unk_44;
     if (tmp != 0) {
-        func_100111C8(tmp);
+        sound_stop(tmp);
         arg0->unk_44 = 0;
     }
     tbl[idx](arg0);
@@ -748,7 +748,7 @@ void func_151353A8(BloodSprayEffect *arg0) {
     }
     tmp = arg0->unk_44;
     if (tmp != 0) {
-        func_100111C8(tmp);
+        sound_stop(tmp);
         arg0->unk_44 = 0;
     }
     tbl[idx](arg0);
@@ -812,7 +812,7 @@ void func_15135480(void *arg0, s32 *arg1, u8 arg2) {
                 // $v0 instead, and 0x15135524 lw $v0,0x1C($a0) moves behind the node load into $t2 (score 85)
                 if (target->field1C == 0) {
                 }
-                func_1516972C(arg0);
+                effect_destroy(arg0);
             }
         }
         break;
@@ -823,17 +823,17 @@ void func_1513555C(BloodSprayEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (((arg2 == 0) || (arg2 == 0x12)) &&
         ((arg0->actor == arg1->subject.actor) ||
          (arg0->actorKey == arg1->unk_04.key))) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
-/* Call context: func_1516972C: unique active declaration in the allowed source */
+/* Call context: effect_destroy: unique active declaration in the allowed source */
 
 void func_151355B8(struct102 *arg0, s32 *arg1, u8 arg2) {
     switch (arg2) {
     case 0:
         if ((arg1[0] == *(s32 *)((s32)arg0 + 0x1C)) ||
             (*(u8 *)((s32)arg1 + 4) == *(u8 *)((s32)arg0 + 0x18))) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
         break;
     case 3:
@@ -854,11 +854,11 @@ s32 func_15135658(f32 *arg0) {
 }
 
 f32 func_15135670(s32 arg0) {
-    return (f32)func_151422DC(0, "power", 0, 0x7D0, 0x3E8,
+    return (f32)tuning_value_get(0, "power", 0, 0x7D0, 0x3E8,
                              "../Effects/Blood/blood.c", 0xB7A) * 0.001f;
 }
 
-/* The 20 fragment profiles; func_15134070 maps an actor's model to one of them.
+/* The 20 fragment profiles; actor_get_fragment_effect_profile_index maps an actor's model to one of them.
  * Eight elements also have a name of their own (D_800A3FF8 and the others in include/globals.h): declarations
  * without a definition, which the link places at the address in the name, the start of the element noted here.
  * They stay because the ROM loads the address of each compared element on its own; written &D_800A3FD8[n], the
@@ -1037,7 +1037,7 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
     particle.endAlpha = arg5;
     result = func_1515548C(&particle, 3, (s32)&data, 1, 0x18, arg10, arg11);
     if (result != NULL) {
-        func_10022EC0(result + 1, &motion, 0x18);
+        memcpy(result + 1, &motion, 0x18);
         scale = (particle.width + particle.height) * 0.5f;
         count = (func_150ADA68() * 300.0f + 100.0f) * arg1 * 0.001f;
         spark.lifetime = 0x32;
@@ -1074,8 +1074,8 @@ void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 a
                 f32 distance;
 
                 angle = func_150ADA20() & 0xFF;
-                cosine = func_151423D8(angle - 0x40);
-                sine = func_151423D8(angle);
+                cosine = effect_cos_byte(angle - 0x40);
+                sine = effect_cos_byte(angle);
                 distance = (func_150ADA68() * 300.0f + 1300.0f) * scale * 0.001f;
                 spark.position.x = arg0->x + distance * sine;
                 spark.position.y = arg0->y + distance * cosine;
@@ -1116,18 +1116,18 @@ s32 func_15135BF8(ScreenEffect *arg0) {
 
     motion = (Blood135BF8Motion *)(arg0 + 1);
     if (motion->timer > 0) {
-        motion->timer -= D_800BE9E4;
-        arg0->x += motion->velocity.x * D_800BE9A4;
-        arg0->y += motion->velocity.y * D_800BE9A4;
-        arg0->halfWidth += motion->spin * D_800BE9A4;
-        arg0->halfHeight += motion->spin * D_800BE9A4;
+        motion->timer -= gFrameTicks;
+        arg0->x += motion->velocity.x * gFrameTimeStep;
+        arg0->y += motion->velocity.y * gFrameTimeStep;
+        arg0->halfWidth += motion->spin * gFrameTimeStep;
+        arg0->halfHeight += motion->spin * gFrameTimeStep;
     } else {
         Blood135BF8Vec2 average;
 
         average = motion->velocity;
-        arg0->y += motion->velocity.y * D_800BE9A4 +
-                                 motion->gravity * D_800BE9A4 * D_800BE9A4 * 0.5f;
-        motion->velocity.y += motion->gravity * D_800BE9A4;
+        arg0->y += motion->velocity.y * gFrameTimeStep +
+                                 motion->gravity * gFrameTimeStep * gFrameTimeStep * 0.5f;
+        motion->velocity.y += motion->gravity * gFrameTimeStep;
         average.x += motion->velocity.x;
         average.y += motion->velocity.y;
         average.x *= 0.5f;
@@ -1135,8 +1135,8 @@ s32 func_15135BF8(ScreenEffect *arg0) {
         {
             f32 spin = fabsf(average.x) * motion->spinScale;
 
-            arg0->halfWidth += spin * D_800BE9A4;
-            arg0->halfHeight += spin * D_800BE9A4;
+            arg0->halfWidth += spin * gFrameTimeStep;
+            arg0->halfHeight += spin * gFrameTimeStep;
         }
     }
     if (arg0->x > 200.0f || arg0->x < -200.0f ||
@@ -1146,7 +1146,7 @@ s32 func_15135BF8(ScreenEffect *arg0) {
     return inBounds;
 }
 s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
@@ -1199,7 +1199,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 arg4) {
 
                     offsetSpeed = ((func_150ADA68() * 618.0f) + 201.0f) * 0.001f;
                     offsetAngle = func_150ADA20();
-                    func_15143794(offsetAngle & 0xFF, (func_150ADA20() & 0x7F) - 0x3F, arg2, &offset);
+                    math_spherical_to_vector(offsetAngle & 0xFF, (func_150ADA20() & 0x7F) - 0x3F, arg2, &offset);
                     offset.x += direction.x * offsetSpeed;
                     offset.y += direction.y * offsetSpeed;
                     offset.z += direction.z * offsetSpeed;
@@ -1219,7 +1219,7 @@ void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 arg4) {
 
                     spreadSpeed = func_150ADA68() * 200.0f * 0.001f;
                     angle = func_150ADA20();
-                    func_15143794(angle & 0xFF, (func_150ADA20() & 0x7F) - 0x3F, arg2, &spread);
+                    math_spherical_to_vector(angle & 0xFF, (func_150ADA20() & 0x7F) - 0x3F, arg2, &spread);
                     spread.x += direction.x * spreadSpeed;
                     spread.y += direction.y * spreadSpeed;
                     spread.z += direction.z * spreadSpeed;
@@ -1266,7 +1266,7 @@ void func_15136404(Blood364Actor *actor, f32 radius, u8 kind, s32 mode) {
         count = ((func_150ADA68() * 305.0f) + 108.0f) * 0.000001f * scale;
         func_1504715C(&hit, actor);
         while (count > 1.0f) {
-            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * radius, &probe.x, &probe.z);
+            math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * radius, &probe.x, &probe.z);
             probe.x += actor->position.x;
             probe.z += actor->position.z;
             probe.y = actor->position.y + 500.0f;
@@ -1364,7 +1364,7 @@ void *func_15136698(f32 arg0, f32 arg1, u8 arg2, u8 arg3, s16 arg4, s32 arg5, vo
                           func_150ADA20() & 0xFF, 500.0f, 500.0f, 0,
                           arg5, option, intensity, 0, 4, arg9, arg10);
     if (result != 0) {
-        func_10022EC0(result + 0x128, &rate, 4);
+        memcpy(result + 0x128, &rate, 4);
     }
     return result;
 }
@@ -1379,8 +1379,8 @@ s32 func_151368A8(struct102 *arg0) {
             *(u8 *)((s32)arg0 + 0x5C) = value;
         }
     }
-    *(f32 *)((s32)arg0 + 0x2C) += *ptr * D_800BE9A4;
-    *(f32 *)((s32)arg0 + 0x30) += *ptr * D_800BE9A4;
+    *(f32 *)((s32)arg0 + 0x2C) += *ptr * gFrameTimeStep;
+    *(f32 *)((s32)arg0 + 0x30) += *ptr * gFrameTimeStep;
     return 1;
 }
 typedef struct {
@@ -1548,7 +1548,7 @@ void func_15136C3C(struct127 *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     }
     halfHeight = (arg0->xz_scale + arg0->y_scale) * 0.5f;
     func_1515C244(arg0, &position, &unused0, &unused1);
-    kind = func_15134070(arg0);
+    kind = actor_get_fragment_effect_profile_index(arg0);
     if (kind == 0x63) {
         return;
     }
@@ -1641,7 +1641,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
 
         for (count = (func_150ADA20() & 3) + 4; count > 0; count--) {
             sprayScale = (func_150ADA68() * 0.0929f) + 0.0643f;
-            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 50, &sprayX, &sprayZ);
+            math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 50, &sprayX, &sprayZ);
             sprayVelocity.x = ((dir.x * 100) + (side.x * sprayX) + (up.x * sprayZ)) * sprayScale;
             sprayVelocity.y = ((dir.y * 100) + (side.y * sprayX) + (up.y * sprayZ)) * sprayScale;
             sprayVelocity.z = ((dir.z * 100) + (side.z * sprayX) + (up.z * sprayZ)) * sprayScale;
@@ -1663,7 +1663,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
         i = (func_150ADA20() & 3) + 4;
         for (; i != 0; i--) {
             dropAngle = func_150ADA20();
-            func_15143874(dropAngle & 0xFF, (func_150ADA68() * 2) + 6, &dropX, &dropZ);
+            math_polar_to_xy(dropAngle & 0xFF, (func_150ADA68() * 2) + 6, &dropX, &dropZ);
             dropVelocity.x = (side.x * dropX) + (up.x * dropZ);
             dropVelocity.y = (side.y * dropX) + (up.y * dropZ);
             dropVelocity.z = (side.z * dropX) + (up.z * dropZ);
@@ -1683,7 +1683,7 @@ void func_15136F50(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s32 
         s32 surface;
 
         for (count = (func_150ADA20() & 3) + 3; count != 0; count--) {
-            func_15143874(func_150ADA20() & 0xFF, func_150ADA68() * 140, &splatX, &splatZ);
+            math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 140, &splatX, &splatZ);
             if ((func_150AC9C0(end.x, end.y, end.z,
                                (dir.x * 100) + (side.x * splatX) + (up.x * splatZ),
                                (dir.y * 100) + (side.y * splatX) + (up.y * splatZ),
@@ -1819,7 +1819,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
     if (arg0 == NULL) {
         return;
     }
-    kind = func_15134070((struct127 *)arg0);
+    kind = actor_get_fragment_effect_profile_index((struct127 *)arg0);
     if (kind == 0x63) {
         return;
     }
@@ -1879,7 +1879,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 arg2) {
     }
     func_15145A50(arg0);
 }
-s32 func_15145128(Vec3f *, Vec3f *, f32 *, f32 *);
+s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 func_15146078(void *, void *, void *);
 
 s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2,
@@ -1904,7 +1904,7 @@ s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2,
         arg2->x = arg1->x - arg0->x;
         arg2->y = arg1->y - arg0->y;
         arg2->z = arg1->z - arg0->z;
-        if (func_15145128(arg2, arg2, &sp2C, &sp28) == 0) {
+        if (vector_normalize(arg2, arg2, &sp2C, &sp28) == 0) {
             return 0;
         }
     } else {
@@ -1974,7 +1974,7 @@ void func_15143134(const f32 *, f32 *, s32);
  * (+0x74 & 0xF) is 0xF; otherwise returns one. The descriptor's fourth word
  * contains packed selector/variant data, not another offset component.
  */
-s32 func_151380B4(struct127 *actor, s32 effectProfileIndex, f32 *outPosition) {
+s32 actor_transform_effect_profile_offset(struct127 *actor, s32 effectProfileIndex, f32 *outPosition) {
     f32 (*actorMatrices)[4][4];
 
     actorMatrices = actor->jointMatrices;
@@ -2138,8 +2138,8 @@ typedef struct {
     u8 pad76[6];
 } Blood38424Burst;
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15143794(s16, s16, f32, void *);
-void *func_1503195C(void *, s32, s32);
+void math_spherical_to_vector(s16, s16, f32, void *);
+void *actor_find_attachment(void *, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
@@ -2173,7 +2173,7 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
     burst.width = burst.height;
     burst.field4C = ((func_150ADA68() * 292.0f) + -1099.0f) * 0.001f;
     burst.position = *(Vec3f *)arg1;
-    func_15143794(func_150ADA20() & 0xFF, (func_150ADA20() % 21U) - 0x53,
+    math_spherical_to_vector(func_150ADA20() & 0xFF, (func_150ADA20() % 21U) - 0x53,
                   (func_150ADA68() * 8.0f) + 9.0f, &burst.velocity);
     burst.angles = angles;
     burst.field40 = ((func_150ADA68() * 24496.0f) + -12248.0f) * 0.001f;
@@ -2203,7 +2203,7 @@ void func_15138424(struct127 *arg0, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s3
         i = 0;
         found = 0;
         while (i < 3 && found == 0) {
-            if (func_1503195C(arg0, checks.value[i], 0) != NULL) {
+            if (actor_find_attachment(arg0, checks.value[i], 0) != NULL) {
                 found = 1;
             } else {
                 i++;
@@ -2288,7 +2288,7 @@ s32 func_151389A8(ModelEffect *arg0, s32 arg1, s32 arg2,
     }
     return 1;
 }
-s32 func_15134070(struct127 *);
+s32 actor_get_fragment_effect_profile_index(struct127 *);
 void func_15138120(struct127 *, s32, u8);
 void func_151382E0(f32 *, s32, void *, u8, s32);
 void func_15138424(struct127 *, f32 *, s32, void *, u8, s32);
@@ -2298,9 +2298,9 @@ void func_15138BC0(s32 arg0, u8 arg1, s32 arg2) {
     u8 sp28[0x20];
     s32 temp_v0;
     u8 *a1p = &arg1;
-    temp_v0 = func_15134070((struct127 *)arg0);
+    temp_v0 = actor_get_fragment_effect_profile_index((struct127 *)arg0);
     if (temp_v0 != 0x63) {
-        sp28[0x1F] = func_151380B4((struct127 *)arg0, temp_v0, (f32 *)sp50);
+        sp28[0x1F] = actor_transform_effect_profile_offset((struct127 *)arg0, temp_v0, (f32 *)sp50);
         func_15138120((struct127 *)arg0, temp_v0, 1);
         if (sp28[0x1F] != 0) {
             func_1504715C(sp28 - 8, (void *)arg0);
@@ -2330,9 +2330,9 @@ void func_15138C80(struct127 *arg0, u8 arg1, s32 arg2) {
     u8 valid;
     BloodHitRecord hit;
 
-    kind = func_15134070(arg0);
+    kind = actor_get_fragment_effect_profile_index(arg0);
     if (kind != 0x63) {
-        valid = func_151380B4(arg0, kind, &position.x);
+        valid = actor_transform_effect_profile_offset(arg0, kind, &position.x);
         func_15138120(arg0, kind, 1);
         if (valid != 0) {
             func_1504715C(&hit, arg0);
@@ -2463,7 +2463,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
             burst.field56 = D_800A4168[i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
             if (result != NULL) {
-                func_10022EC0((u8 *)(result + 1), tag, 1);
+                memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -2518,7 +2518,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 func_15143134(&D_800A4188[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
-                func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
+                math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
@@ -2559,7 +2559,7 @@ void func_15138E98(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
         func_15143134(&D_800A41B8.x, &spray.position.x, (s32)&arg0->jointMatrices[0xC]);
         yaw = func_150ADA20();
         pitch = func_150ADA20();
-        func_15143794((u8)yaw, (s16)(pitch % 16U - 0x3C), func_150ADA68() * 7.1499996f + 10.889999f,
+        math_spherical_to_vector((u8)yaw, (s16)(pitch % 16U - 0x3C), func_150ADA68() * 7.1499996f + 10.889999f,
                       &spray.velocity);
         spray.field40.x = func_150ADA68() * 48.158f + -24.079f;
         spray.field40.z = func_150ADA68() * 48.158f + -24.079f;
@@ -2672,7 +2672,7 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
                 burst.field56 = D_800A41C8[i];
                 result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
                 if (result != NULL) {
-                    func_10022EC0((u8 *)(result + 1), tag, 1);
+                    memcpy((u8 *)(result + 1), tag, 1);
                 }
             }
         }
@@ -2690,7 +2690,7 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
         while (count > 0) {
             Vec3f direction;
 
-            func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 71U - 0x3C, func_150ADA68() * 6.0f + 6.0f,
+            math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 71U - 0x3C, func_150ADA68() * 6.0f + 6.0f,
                           &direction);
             func_151C5F44(arg1, &direction, func_150ADA68() * 0.117000006f + -0.19700001f, 0.950865f,
                           func_150ADA20() % 66U + 0xBE, func_150ADA20() % 45U + 0x2C, func_150ADA68() * 20.0f + 50.0f,
@@ -2737,7 +2737,7 @@ void func_15139768(struct127 *arg0, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s3
             if (!(D_800A41C4[index] & bit)) {
                 packet.field56 = D_800A41D8[j];
                 func_15143134(&D_800A41E8[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
-                func_15143794(func_150ADA20() & 0xFF, func_150ADA20() % 35U - 0x54, func_150ADA68() * 6.12f + 3.0f,
+                math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 35U - 0x54, func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
@@ -2806,7 +2806,7 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             burst.field56 = D_800A421C[i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, arg4);
             if (result != NULL) {
-                func_10022EC0((u8 *)(result + 1), tag, 1);
+                memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -2860,7 +2860,7 @@ void func_15139D74(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 func_15143134(&D_800A4234[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
-                func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
+                math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
@@ -2922,7 +2922,7 @@ void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
     descriptor.spread = 16.102001f;
     if (arg5 != 1) {
         if (arg5 != 0xD) {
-            if (arg5 == 0x13 && D_800BE9F0 == 0x3C) {
+            if (arg5 == 0x13 && gLevel == 0x3C) {
                 descriptor.probability = 0.0f;
             }
         } else {
@@ -3120,7 +3120,7 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             burst.field56 = D_800A4280[i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg3, arg4);
             if (result != NULL) {
-                func_10022EC0((u8 *)(result + 1), tag, 1);
+                memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -3174,7 +3174,7 @@ void func_1513A6E0(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
                 func_15143134(&D_800A42A0[j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
-                func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
+                math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
@@ -3243,7 +3243,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
             burst.field56 = D_800A42D4[arg2][i];
             result = func_15132A4C(&burst, 3, 0xFF, 1, arg4, arg5);
             if (result != NULL) {
-                func_10022EC0((u8 *)(result + 1), tag, 1);
+                memcpy((u8 *)(result + 1), tag, 1);
             }
         }
     }
@@ -3297,7 +3297,7 @@ void func_1513ABB8(struct127 *arg0, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32
                 func_15143134(&D_800A42F4[arg2][j].x, &packet.position.x, (s32)&arg0->jointMatrices[0xC]);
                 yaw = func_150ADA20();
                 pitch = func_150ADA20();
-                func_15143794((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
+                math_spherical_to_vector((u8)yaw, (s16)(pitch % 35U - 0x54), func_150ADA68() * 6.12f + 3.0f,
                               &packet.velocity);
                 packet.field40.x = func_150ADA68() * 30.746002f + -15.373001f;
                 packet.field40.z = func_150ADA68() * 30.746002f + -15.373001f;
@@ -3384,7 +3384,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             spawn.field56 = D_800A4328[i];
             particle = func_15132A4C(&spawn, 3, 0xFF, 1, arg3, arg4);
             if (particle != NULL) {
-                func_10022EC0((u8 *)(particle + 1), &tag, 1);
+                memcpy((u8 *)(particle + 1), &tag, 1);
             }
         }
     }
@@ -3430,7 +3430,7 @@ void func_1513B0F8(struct127 *arg0, f32 *arg1, void *arg2, u8 arg3, s32 arg4) {
             func_15143134(D_800A4338[i], &drop.position.x, (s32)&arg0->jointMatrices[0xC]);
             yaw = func_150ADA20();
             pitch = func_150ADA20();
-            func_15143794((u8)yaw, (pitch % 35U) - 0x54, (func_150ADA68() * 6.12f) + 3.0f, &drop.velocity);
+            math_spherical_to_vector((u8)yaw, (pitch % 35U) - 0x54, (func_150ADA68() * 6.12f) + 3.0f, &drop.velocity);
             drop.field40.x = (func_150ADA68() * 30.746002f) + -15.373001f;
             drop.field40.z = (func_150ADA68() * 30.746002f) + -15.373001f;
             drop.field4C = (func_150ADA68() * 0.208f) + -0.708f;

@@ -6,16 +6,16 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_single_function_units_up_to_256_bytes.md
  */
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 
 void func_15004F30(void) {
-    func_100226F0(D_800D19A0, 0x2EC);
-    func_100226F0(D_800D1C90, 0x2EC);
-    func_100226F0(D_800D1F80, 0xBB);
-    func_100226F0(D_800D2040, 0xBB);
-    func_100226F0(D_800D1588, 0x2EC);
-    func_100226F0(D_800C5A90, 0x176);
-    func_100226F0(D_800C5C08, 0x2EC);
-    func_100226F0(D_800C6070, 0x2EC);
-    func_100226F0(D_800C6360, 0x2EC);
+    bzero(gModelVertices, 0x2EC);
+    bzero(gModelDescriptors, 0x2EC);
+    bzero(D_800D1F80, 0xBB);
+    bzero(D_800D2040, 0xBB);
+    bzero(D_800D1588, 0x2EC);
+    bzero(D_800C5A90, 0x176);
+    bzero(D_800C5C08, 0x2EC);
+    bzero(D_800C6070, 0x2EC);
+    bzero(D_800C6360, 0x2EC);
 }

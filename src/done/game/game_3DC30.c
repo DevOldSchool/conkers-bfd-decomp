@@ -22,7 +22,7 @@ typedef struct Game3DC30Packet {
     s32 second;
 } Game3DC30Packet;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_150DE32C(s32, s32, s32);
 
 typedef struct Game3DC30Temp { s16 unk0; s16 pad2; struct178 *unk4; struct178 *unk8; } Game3DC30Temp;
@@ -38,14 +38,14 @@ void level_w2_canyon_init(void) {
         D_800E0934 = callback;
     }
     tmp.unk0 = 0;
-    tmp.unk4 = &D_800D3098[72];
-    tmp.unk8 = &D_800D3098[73];
-    temp_v0 = func_15149130(300, -1, 94, -1, 0, 0, 12, 255, 1);
+    tmp.unk4 = &gZones[72];
+    tmp.unk8 = &gZones[73];
+    temp_v0 = timer_callback_object_create(300, -1, 94, -1, 0, 0, 12, 255, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(&temp_v0->unk28, &tmp, 12);
+        memcpy(&temp_v0->unk28, &tmp, 12);
     }
-    if ((D_800D2E4C[TASK_CANYON_LOCK >> 3] & (1 << (TASK_CANYON_LOCK & 7))) != 0) {
-        func_15149130(5, 9, -1, -1, 1, 0, 0, 255, 1);
+    if ((gTaskDoneBits[TASK_CANYON_LOCK >> 3] & (1 << (TASK_CANYON_LOCK & 7))) != 0) {
+        timer_callback_object_create(5, 9, -1, -1, 1, 0, 0, 255, 1);
     }
 }
 typedef struct Game3DC30PositionBlock {

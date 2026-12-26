@@ -13,7 +13,7 @@
 
 MeshModel *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 void func_1510CE60(s32, s32, s32, s32, void *);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
     MeshEffect *result;
@@ -25,29 +25,29 @@ void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 grou
     s32 sp5C;
 
     header = func_1502B6BC(&sp60, 0, &sp5C, 2, arg0->unk_30, arg0->unk_34);
-    // RULE-EXCEPTION: block scope, the reference loads D_80082FA0's address (0x1513B644) before storing the call result (sw v0,0x70); without this block (kind at function scope) the store comes first (score 330). Declaring itemSize here instead also scores 0
+    // RULE-EXCEPTION: block scope, the reference loads gViewLastIndex's address (0x1513B644) before storing the call result (sw v0,0x70); without this block (kind at function scope) the store comes first (score 330). Declaring itemSize here instead also scores 0
     {
         // RULE-EXCEPTION: named local, the reference sets a0 to 0x38 (0x1513B658) ahead of the size multiply; the closest form without it (itemSize declared in the block, conditional in the call) scores 290
         s32 kind;
 
         itemSize = header->displayList - (s32)header->vertices;
-        total = itemSize * 2 * (D_80082FA0 + 1);
+        total = itemSize * 2 * (gViewLastIndex + 1);
         kind = arg1 ? 0x54 : 0x38;
-        result = func_15167A68(kind, group, arg2 + total + sizeof(MeshEffect), 2, arg3, 1);
+        result = effect_create(kind, group, arg2 + total + sizeof(MeshEffect), 2, arg3, 1);
         if (result == NULL) {
             return NULL;
         }
-        func_10022EC0(&result->params, arg0, sizeof(MeshEffectParams));
+        memcpy(&result->params, arg0, sizeof(MeshEffectParams));
         result->model = header;
         {
             // RULE-EXCEPTION: integer cursor, the reference keeps itemSize * 2 apart from the cursor (v1 spilled at 0x50 across the calls); a u8 * cursor scores 1264 (frame 0x70)
             u32 buffer;
 
-            for (i = 0, buffer = (u32)(result + 1); i < D_80082FA0 + 1; i++) {
+            for (i = 0, buffer = (u32)(result + 1); i < gViewLastIndex + 1; i++) {
                 result->vertices[0][i] = (void *)buffer;
                 result->vertices[1][i] = (u8 *)buffer + itemSize;
-                func_10022EC0((void *)buffer, header->vertices, itemSize);
-                func_10022EC0(result->vertices[1][i], header->vertices, itemSize);
+                memcpy((void *)buffer, header->vertices, itemSize);
+                memcpy(result->vertices[1][i], header->vertices, itemSize);
                 buffer += itemSize * 2;
             }
         }
@@ -64,7 +64,7 @@ void func_1513B798(void *arg0) {
     u8 ret = 0;
 
     if ((object->params.flags & 1) != 0) {
-        object->params.timer -= D_800BE9E4;
+        object->params.timer -= gFrameTicks;
         if (object->params.timer < 0) {
             ret = 1;
         }
@@ -73,7 +73,7 @@ void func_1513B798(void *arg0) {
         ret = 1;
     }
     if (ret) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 typedef s32 (*Game168A90RenderCallback)(void *, s16);
@@ -90,26 +90,26 @@ Game168A90Command *func_1513B83C(Game168A90Command *arg0, MeshEffect *arg1, s16 
     if (arg1->params.renderCallback != -1 && D_80089C28[arg1->params.renderCallback](arg1, arg2) == 0) {
         return arg0;
     }
-    { Game168A90Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)arg1->matrices[D_800BE9C0]; }
-    { Game168A90Command *command = arg0++; command->word0 = 0xDB060004; command->word1 = (u32)arg1->vertices[D_800BE9C0][arg2]; }
+    { Game168A90Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)arg1->matrices[gFrameBufferIndex]; }
+    { Game168A90Command *command = arg0++; command->word0 = 0xDB060004; command->word1 = (u32)arg1->vertices[gFrameBufferIndex][arg2]; }
     { Game168A90Command *command = arg0++; command->word0 = 0xDE000000; command->word1 = arg1->displayList; }
     return arg0;
 }
 void func_150A7B80(void *);
 
 s32 func_1513B968(MeshEffect *arg0, s16 arg1) {
-    func_150A7B80(arg0->matrices[D_800BE9C0]);
+    func_150A7B80(arg0->matrices[gFrameBufferIndex]);
     return 1;
 }
-void func_100043B4(void *arg0, s32 arg1);
+void memory_set_tag(void *arg0, s32 arg1);
 
 void func_1513B9A8(void *arg0) {
-    func_100043B4(((MeshEffect *)arg0)->model, 4);
+    memory_set_tag(((MeshEffect *)arg0)->model, 4);
     func_15169804(arg0);
 }
 void func_1513B9DC(void *arg0) {
-    func_100043B4(((MeshEffect *)arg0)->model, 4);
-    func_15169824(arg0);
+    memory_set_tag(((MeshEffect *)arg0)->model, 4);
+    effect_free(arg0);
 }
 typedef void (*Func_1513BA10)(void *);
 
@@ -136,7 +136,7 @@ void func_1513BA78(void *arg0, void *arg1, u8 arg2) {
 s32 func_1513BAD4(s32 arg0, s32 arg1) {
     return 0;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
 
 typedef struct Game168A90Vector5 {
@@ -176,9 +176,9 @@ void *func_1513BAE8(void) {
     ret = func_1513B5E0(&sp38, 1, 0x14, 0xFF, 1);
     if (ret != NULL) {
         if (ret->verticesSize != 0x1180) {
-            func_1516972C(ret);
+            effect_destroy(ret);
         } else {
-            func_10022EC0((u8 *)(ret + 1) + ret->verticesSize, &sp24, 0x14);
+            memcpy((u8 *)(ret + 1) + ret->verticesSize, &sp24, 0x14);
         }
     }
     return ret;
@@ -211,7 +211,7 @@ static const Game168A90Range D_800A4A2C[9] = {
     { 124, 16 },
 };
 f32 func_15047D60(f32);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
 
@@ -225,7 +225,7 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
     state = (Game168A90Vector5 *)((u8 *)(owner + 1) + owner->verticesSize);
     width = func_15047D60(state->field_0C) * 1.21f + 2.854f;
     height = func_15047D60(state->field_10) * 1.9940001f + 8.328f;
-    position = func_15144B34(arg1);
+    position = camera_get_position(arg1);
     wrapX = state->field_00 - (f32)(s32)(state->field_00 * 0.0009765625f) * 1024.0f;
     wrapY = state->field_04 - (f32)(s32)(state->field_04 * 0.0009765625f) * 1024.0f;
     for (i = 0; i < 9; i++) {
@@ -245,7 +245,7 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
             Game168A90Vertex *vertex;
             f32 vx, vy, vz, deltaX, deltaY, deltaZ;
 
-            vertex = (Game168A90Vertex *)owner->vertices[D_800BE9C0][arg1] + j;
+            vertex = (Game168A90Vertex *)owner->vertices[gFrameBufferIndex][arg1] + j;
             vx = vertex->x;
             vy = vertex->y;
             vz = vertex->z;
@@ -261,22 +261,22 @@ s32 func_1513BBFC(MeshEffect *owner, s16 arg1) {
 
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_1513BEB0(MeshEffect *arg0) {
     f32 temp_fv0;
     Game168A90Vector5 *temp_s0;
 
     temp_s0 = (Game168A90Vector5 *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
-    temp_s0->field_08 = temp_s0->field_08 + (0.037f * D_800BE9A4);
-    temp_fv0 = func_15144B68(temp_s0->field_08);
+    temp_s0->field_08 = temp_s0->field_08 + (0.037f * gFrameTimeStep);
+    temp_fv0 = math_wrap_two_pi(temp_s0->field_08);
     temp_s0->field_08 = temp_fv0;
-    temp_s0->field_00 = temp_s0->field_00 + (1.9f * D_800BE9A4);
+    temp_s0->field_00 = temp_s0->field_00 + (1.9f * gFrameTimeStep);
     temp_s0->field_04 = func_15047D60(temp_fv0) * 77.3f;
-    temp_s0->field_0C = temp_s0->field_0C + (0.019000001f * D_800BE9A4);
-    temp_s0->field_10 = temp_s0->field_10 + (0.010000001f * D_800BE9A4);
-    temp_s0->field_0C = func_15144B68(temp_s0->field_0C);
-    temp_s0->field_10 = func_15144B68(temp_s0->field_10);
+    temp_s0->field_0C = temp_s0->field_0C + (0.019000001f * gFrameTimeStep);
+    temp_s0->field_10 = temp_s0->field_10 + (0.010000001f * gFrameTimeStep);
+    temp_s0->field_0C = math_wrap_two_pi(temp_s0->field_0C);
+    temp_s0->field_10 = math_wrap_two_pi(temp_s0->field_10);
     if (temp_s0->field_00 > 4096.0f) {
         do {
             temp_s0->field_00 = temp_s0->field_00 - 4096.0f;
@@ -322,7 +322,7 @@ Gfx D_80089BC0[] = {
     gsDPSetTextureConvert(G_TC_FILT),
     gsDPSetColorDither(G_CD_NOISE),
     gsDPSetAlphaDither(G_AD_NOISE),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };

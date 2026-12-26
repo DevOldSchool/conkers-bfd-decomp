@@ -19,8 +19,8 @@
 const f32 D_800AA400[3] = { -3.0f, 11.0f, -4.0f };
 const f32 D_800AA40C[3] = { 0.0f, -5.0f, -7.0f };
 
-void *func_10022EC0(void *, const void *, u32);
-s32 func_15083E90(u8);
+void *memcpy(void *, const void *, u32);
+s32 actor_find_by_id(u8);
 
 s32 func_151B5240(s16 initialTimer, u8 arg1, s32 group) {
     s32 temp_v0;
@@ -29,17 +29,17 @@ s32 func_151B5240(s16 initialTimer, u8 arg1, s32 group) {
 
     packet[0x584] = 0x17;
     packet[0x58C] = 0x16;
-    *(s32 *)(packet + 0x580) = func_15083E90(0x17);
-    *(s32 *)(packet + 0x588) = func_15083E90(packet[0x58C]);
+    *(s32 *)(packet + 0x580) = actor_find_by_id(0x17);
+    *(s32 *)(packet + 0x588) = actor_find_by_id(packet[0x58C]);
     temp_fv0 = 250.0f;
     *(f32 *)(packet + 0x598) = temp_fv0;
     *(f32 *)(packet + 0x590) = 18.0f;
     *(f32 *)(packet + 0x594) = 0.0f;
     *(f32 *)(packet + 0x5A0) = 0.9f;
     *(f32 *)(packet + 0x59C) = 1.0f / temp_fv0;
-    temp_v0 = func_15149130(initialTimer, -1, -1, 1, 1, 0x15, 0x5A8, arg1, group);
+    temp_v0 = timer_callback_object_create(initialTimer, -1, -1, 1, 1, 0x15, 0x5A8, arg1, group);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0x28), packet, 0x5A8);
+        memcpy((void *)(temp_v0 + 0x28), packet, 0x5A8);
     }
     return temp_v0;
 }
@@ -67,11 +67,11 @@ typedef struct {
 f32 func_15047D60(f32);
 void func_15143134(const f32 *, f32 *, s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -112,18 +112,18 @@ Gfx *func_151B5328(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
         func_15143134(D_800AA400, &start.x, (s32)&state->first->jointMatrices[D_8008FB80]);
         func_15143134(D_800AA40C, &end.x, (s32)&state->second->jointMatrices[D_8008FB84]);
         changed = 1;
-        vtx = state->vertices[D_800BE9C0];
-        pos = &D_800DBFF0[arg2].position;
-        gdl = func_15142B7C(gdl, 0x200005, 0x60600);
+        vtx = state->vertices[gFrameBufferIndex];
+        pos = &gCameras[arg2].position;
+        gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
         gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[86], 0, 0, 0, 0, 0x56, 0, 0, &changed, 3);
-        gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
-        gdl = func_15142CF0(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
-        gdl = func_1513F4E4(gdl, 0x2E, &changed);
-        gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &changed);
+        gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
+        gdl = render_set_prim_color(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
+        gdl = render_set_combine_mode(gdl, 0x2E, &changed);
+        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &changed);
         dir.x = end.x - start.x;
         dir.y = end.y - start.y;
         dir.z = end.z - start.z;
-        length = func_15143E64(&dir);
+        length = vector_length(&dir);
         dx = dir.x * 0.5f + start.x - pos->x;
         dy = dir.y * 0.5f + start.y - pos->y;
         dz = dir.z * 0.5f + start.z - pos->z;
@@ -243,7 +243,7 @@ void func_151B5A9C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
         if (current == (s32)state->first || current == (s32)state->second ||
             arg1->unk_04.key == state->firstFlag || arg1->unk_04.key == state->secondFlag) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }

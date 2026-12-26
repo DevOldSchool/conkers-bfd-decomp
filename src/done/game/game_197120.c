@@ -46,7 +46,7 @@ typedef struct Game197120Debris {
     s8 state;      /* 0xEC */
 } Game197120Debris;
 
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_151709B4(s32, s32, s32, s32, f32, u8, s32);
 void func_15171200(s32, s32, f32, f32, f32, f32, f32, f32, f32, s32, s32, f32, u8, s32);
 void func_151718F0(f32, f32, f32, f32, s32, f32, s32, s32, u8, s32);
@@ -65,7 +65,7 @@ void func_15169C70(Game197120Debris *arg0) {
     s32 alpha;
     s32 height;
 
-    dt = (f32)D_800BE9E4;
+    dt = (f32)gFrameTicks;
     arg0->x += arg0->velX * dt;
     arg0->z += arg0->velZ * dt;
     arg0->rotX += arg0->spinX * dt;
@@ -74,14 +74,14 @@ void func_15169C70(Game197120Debris *arg0) {
     arg0->velY += -0.5f * dt;
     arg0->y += arg0->velY * dt;
     if (arg0->flags & 1) {
-        arg0->phase += D_800BE9E4 * 8;
-        arg0->scale = ((func_15048A40(arg0->phase) * 0.4f) + 1.0f) * arg0->baseScale;
+        arg0->phase += gFrameTicks * 8;
+        arg0->scale = ((math_sin_byte(arg0->phase) * 0.4f) + 1.0f) * arg0->baseScale;
     }
     if (arg0->flags & 2) {
-        arg0->rotY = func_150484A0(arg0->velX, arg0->velZ) * 57.295776f;
+        arg0->rotY = math_atan2(arg0->velX, arg0->velZ) * 57.295776f;
         vx = arg0->velX;
         vz = arg0->velZ;
-        arg0->rotX = func_150484A0(-arg0->velY, sqrtf((vx * vx) + (vz * vz))) * 57.295776f;
+        arg0->rotX = math_atan2(-arg0->velY, sqrtf((vx * vx) + (vz * vz))) * 57.295776f;
     }
     func_1510F800(0);
     height = func_1510F8D8((s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0) + arg0->floorOffset;
@@ -96,14 +96,14 @@ void func_15169C70(Game197120Debris *arg0) {
             func_151718F0(arg0->x, (arg0->y - (f32)(u32)arg0->floorOffset) + 15.0f, arg0->z,
                           30.0f, 0x28, 0.0030517578f, 0, 0xA, arg0->field_C, arg0->group);
             func_1518CA04(arg0->sound);
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         if (arg0->kind == 4) {
             func_15171200(3, 0xB, arg0->x, arg0->y, arg0->z, arg0->velY * arg0->bounce,
                           0.5f, 0.7f, 40.0f, 2, 0x3C, -0.5f, arg0->field_C, arg0->group);
             func_1518CA04(arg0->sound);
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         if (arg0->kind == 3) {
@@ -112,7 +112,7 @@ void func_15169C70(Game197120Debris *arg0) {
             func_151709B4(arg0->x, arg0->y + 10.0f, arg0->z, 4, arg0->velY * 200.0f,
                           arg0->field_C, arg0->group);
             func_1518CA04(arg0->sound);
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         if (arg0->kind == 6) {
@@ -129,7 +129,7 @@ void func_15169C70(Game197120Debris *arg0) {
         }
         if (arg0->kind == 8) {
             func_1518CA04(arg0->sound);
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         arg0->velX *= arg0->friction;
@@ -159,15 +159,15 @@ void func_15169C70(Game197120Debris *arg0) {
     }
     timer = arg0->timer;
     if (timer != 0) {
-        timer -= D_800BE9E4;
+        timer -= gFrameTicks;
         if (timer <= 0) {
             arg0->state = 2;
             timer = 1;
             alpha = arg0->alpha;
-            alpha -= D_800BE9E4 * 4;
+            alpha -= gFrameTicks * 4;
             if (alpha <= 0) {
                 func_1518CA04(arg0->sound);
-                func_1516972C(arg0);
+                effect_destroy(arg0);
                 return;
             }
             arg0->alpha = alpha;
@@ -263,14 +263,14 @@ s32 func_1516A648(u8 *arg0) {
     value = ((Game19A8B0Motion *)arg0)->alpha;
     if (((Game19A8B0Motion *)arg0)->active != 0) {
         if (value != 0xFF) {
-            value = (s32)((u32)value + (u32)D_800BE9E4 * 0x10U);
+            value = (s32)((u32)value + (u32)gFrameTicks * 0x10U);
             if (value >= 0x100) {
                 value = 0xFF;
             }
             ((Game19A8B0Motion *)arg0)->alpha = value;
         }
     } else if (value != 0) {
-        value = (s32)((u32)value - (u32)D_800BE9E4 * 4U);
+        value = (s32)((u32)value - (u32)gFrameTicks * 4U);
         if (value < 0) {
             value = 0;
         }

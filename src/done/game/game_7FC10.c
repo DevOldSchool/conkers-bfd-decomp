@@ -75,12 +75,12 @@ void func_150528C8(struct127 *actor) {
     mode = 0;
     flag = 1;
     if (actor->id == 0x4F && actor->parentIndexPlusOne && actor->jointMatrices) {
-        actor->y_position = D_800CC2D0[actor->parentIndexPlusOne].y_position + D_800CC2D0[actor->parentIndexPlusOne - 1].y_scale * 284.0f;
+        actor->y_position = gActors[actor->parentIndexPlusOne].y_position + gActors[actor->parentIndexPlusOne - 1].y_scale * 284.0f;
     }
     actor->unkF8 |= 0x10000;
     actor->unk80 = 10;
     if (actor->id == 0xA) {
-        targetY = D_800CC2D0[actor->unk222].y_position + 80.0f;
+        targetY = gActors[actor->unk222].y_position + 80.0f;
     } else {
         targetY = D_800D2104[actor->spawnIndex][actor->pathPointIndex + 1].y;
     }
@@ -88,7 +88,7 @@ void func_150528C8(struct127 *actor) {
         targetY = actor->unk224;
     }
     if (actor->unk223 == 0xE || actor->unk223 == 3) {
-        targetY = D_800CC2D0[actor->unk222].y_position - 40.0f;
+        targetY = gActors[actor->unk222].y_position - 40.0f;
     }
     if (actor->id == 0x4F || actor->id == 0x83) {
         if (actor->unk251 == 1) {
@@ -96,13 +96,13 @@ void func_150528C8(struct127 *actor) {
             actor->pitch = (u32)func_1505A630(actor->xz_velocity, actor->y_velocity, 0) * -0.005493164f;
         } else {
             mode = 1;
-            if (D_800CC2D0[actor->unk124 - 1].playerIndex == 0xFF) {
+            if (gActors[actor->unk124 - 1].playerIndex == 0xFF) {
                 actor->pitch *= 0.2f;
             }
         }
     }
     if (actor->id == 8) {
-        targetY = D_800CC2D0[actor->unk222].y_position - 40.0f;
+        targetY = gActors[actor->unk222].y_position - 40.0f;
         if (actor->unk224 != 0) {
             targetY = actor->unk224;
         }
@@ -120,7 +120,7 @@ void func_150528C8(struct127 *actor) {
         f32 delta;
         f32 tolerance;
 
-        tolerance = scale * D_800BE9A4;
+        tolerance = scale * gFrameTimeStep;
         delta = targetY - actor->y_position;
         if (delta < tolerance && -tolerance < delta) {
             actor->y_position += delta * 0.15f;
@@ -133,8 +133,8 @@ void func_150528C8(struct127 *actor) {
         f32 speed;
 
         if (actor->extension != NULL) {
-            if (D_800BE9E4 < ((Game7FC10Rider *)actor->extension)->unk_12C) {
-                ((Game7FC10Rider *)actor->extension)->unk_12C -= D_800BE9E4;
+            if (gFrameTicks < ((Game7FC10Rider *)actor->extension)->unk_12C) {
+                ((Game7FC10Rider *)actor->extension)->unk_12C -= gFrameTicks;
                 if (actor->health > 0) {
                     actor->xz_velocity = 254.0f;
                 }
@@ -173,7 +173,7 @@ void func_150528C8(struct127 *actor) {
     if (actor->id == 0x9E) {
         actor->unk2E4.w = 0;
     }
-    if ((D_800BE616 != 0 && D_800C3E78 < D_8008FD90) || func_150535F4((u8 *)actor) == 0) {
+    if ((D_800BE616 != 0 && gDebugActorIndex < D_8008FD90) || func_150535F4((u8 *)actor) == 0) {
         func_1502178C(actor, 0, -1);
     }
 }

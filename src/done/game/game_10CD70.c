@@ -11,7 +11,7 @@
 s32 func_150DF8C0(s32 arg0) {
     Game10CD70Indices indices = D_80088984;
 
-    if (D_800D3098[indices.values[arg0]].disabled != 0) {
+    if (gZones[indices.values[arg0]].disabled != 0) {
         return 1;
     }
     return 0;
@@ -22,7 +22,7 @@ typedef struct Game10CD70Actor {
     f32 x, y, z;
 } Game10CD70Actor;
 
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 void func_150A2864(u32, s32);
 void func_150A3444(s32, s16, s16, s16);
 void func_151749A0(s32, s32);
@@ -48,7 +48,7 @@ void level_w2_harbour_update(s32 arg0) {
         actorId = 6;
         slot = 3;
         for (iteration = 0; iteration < 2; iteration++) {
-            actor = func_15083E90(actorId);
+            actor = actor_find_by_id(actorId);
             if (actor != NULL) {
                 func_150A2864(slot, 0);
                 x = actor->x;
@@ -67,7 +67,7 @@ void level_w2_harbour_update(s32 arg0) {
             index = -1;
             if (active != 0) {
                 if (*scroll < 0x60) {
-                    *scroll += D_800BE9E4;
+                    *scroll += gFrameTicks;
                     if (*scroll > 0x60) {
                         *scroll = 0x60;
                     }
@@ -96,7 +96,7 @@ void level_w2_harbour_update(s32 arg0) {
                     if (active != 0) {
                         horizontal = commands[index].words.w0 & 0xFFF;
                         vertical = (commands[index].words.w0 >> 12) & 0xFFF;
-                        horizontal += (*scroll / 16) * D_800BE9E4;
+                        horizontal += (*scroll / 16) * gFrameTicks;
                     } else {
                         horizontal = 2;
                         vertical = 2;

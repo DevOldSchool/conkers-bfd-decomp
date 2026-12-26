@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_narrow_effect_record_cores.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct GameE7970Packet {
     void *field_0;
@@ -24,13 +24,13 @@ void func_150BA4C0(struct127 *arg0, u8 arg1, s32 group) {
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
     packet.field_8 = 0.0f;
-    temp_v0 = func_15149130((s16) ((func_150ADA20() % 9U) + 0xF), -1, 0x52, -1, 1, 0x3F, 0xC, (s32) arg1, group);
+    temp_v0 = timer_callback_object_create((s16) ((func_150ADA20() % 9U) + 0xF), -1, 0x52, -1, 1, 0x3F, 0xC, (s32) arg1, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0xC);
+        memcpy(temp_v0 + 1, &packet, 0xC);
     }
 }
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1518A3C0(void *, f32 *, f32, f32 *, f32 *, f32, f32, u8, s16, u8, s32, u8, s32);
 
 void func_150BA55C(TimedEffect *arg0) {
@@ -56,7 +56,7 @@ void func_150BA55C(TimedEffect *arg0) {
         return;
     }
     if (owner->jointMatrices != NULL) {
-        packet->field_8 += (0.3143f + func_150ADA68() * 0.58100003f) * D_800BE9A4;
+        packet->field_8 += (0.3143f + func_150ADA68() * 0.58100003f) * gFrameTimeStep;
         if (packet->field_8 > 1.0f) {
             size = (owner->xz_scale + owner->y_scale) * 0.5f;
             heading = (owner->moveAngle >> 8) - 0x40;
@@ -64,7 +64,7 @@ void func_150BA55C(TimedEffect *arg0) {
             growth[1] = 0.0f;
             do {
                 randomYaw = func_150ADA20();
-                func_15143794((s16)((randomYaw % 127U) + heading - 0x3F),
+                math_spherical_to_vector((s16)((randomYaw % 127U) + heading - 0x3F),
                               (s16)(func_150ADA20() % 31U - 0x32), radius, spawnPosition);
                 spawnPosition[1] *= owner->collisionHeightOverRadius;
                 spawnPosition[0] += position[0];

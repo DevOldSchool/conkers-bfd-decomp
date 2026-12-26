@@ -20,7 +20,7 @@ void func_15008870(s32 arg0) {
 
     for (row = 0; row < 2; row++) {
         for (column = start; column < end; column++) {
-            D_800DCE50[row][column] = NULL;
+            gEffectLists[row][column] = NULL;
         }
     }
 }

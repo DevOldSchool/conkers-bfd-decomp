@@ -55,7 +55,7 @@ void func_151787A4(void) {
 
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -108,7 +108,7 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
         s32 i;
 
         mask = 0;
-        for (i = 0; i <= D_80082FA0; i++) {
+        for (i = 0; i <= gViewLastIndex; i++) {
             // RULE-EXCEPTION: frame, the reference reserves homes at 0x84 and 0x80 that no instruction touches; without view and matrix the frame is 0xC0 not 0xC8 (score 10), with view only 32, with matrix only 72
             GameRenderView *view = &D_800BE628[i];
             u8 *matrix = &D_800D9C10[i * 0x40];
@@ -123,7 +123,7 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
         u16 handle = arg0->handle;
 
         if (handle == 0) {
-            arg0->handle = func_10010F88(0x4A2, 10000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 100, 800);
+            arg0->handle = sound_play(0x4A2, 10000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 100, 800);
         } else {
             func_1000F91C(handle, 10000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 100, 800);
         }
@@ -144,7 +144,7 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
     if (distSq > 10000) {
         limit = 1600;
         if (arg0->volume != limit) {
-            arg0->volume += D_800BE9E4 + 40;
+            arg0->volume += gFrameTicks + 40;
             if (arg0->volume > limit) {
                 arg0->volume = limit;
             }
@@ -152,7 +152,7 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
     } else {
         limit = 800;
         if (arg0->volume != limit) {
-            arg0->volume -= D_800BE9E4 + 40;
+            arg0->volume -= gFrameTicks + 40;
             if (arg0->volume < limit) {
                 arg0->volume = limit;
             }
@@ -209,7 +209,7 @@ s32 func_15178C9C(u8 arg0, s32 arg1) {
 
     temp_v0 = func_15178B98(arg0);
     if (temp_v0 != 0) {
-        temp_a2 = &D_800CC2D0[arg1];
+        temp_a2 = &gActors[arg1];
         temp_ft4 = (s32)(temp_a2->x_position -
                              (f32)temp_v0->x);
         temp_ft3 = (s32)(temp_a2->y_position -
@@ -235,22 +235,22 @@ typedef struct Game1A5C00Node {
     Game1A5C00Owner *owner_14;
 } Game1A5C00Node;
 
-void func_100111C8(s32, Game1A5C00Node *);
+void sound_stop(s32, Game1A5C00Node *);
 
 void func_15178DA4(Game1A5C00Owner *arg0) {
     Game1A5C00Node *next;
     Game1A5C00Node *node;
 
-    node = (Game1A5C00Node *)D_800DCE50[0][0x3B];
-    func_100111C8(arg0->field_2E, node);
+    node = (Game1A5C00Node *)gEffectLists[0][0x3B];
+    sound_stop(arg0->field_2E, node);
     while (node != 0) {
         next = node->next_8;
         if (arg0 == node->owner_14) {
-            func_1516972C((u8 *)node);
+            effect_destroy((u8 *)node);
         }
         node = next;
     }
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 void *func_15178B98(u8);
 

@@ -30,11 +30,11 @@ void level_w3_horror_intro_update(s32 arg0) {
     s32 state = D_800CC454 & 0x1F;
 
     if ((state == 3) || (state == 4)) {
-        if (D_800BE9E4 < D_80088B44) {
+        if (gFrameTicks < D_80088B44) {
             if (D_800C35EA[0] == 1) {
                 return;
             }
-            D_80088B44 -= D_800BE9E4;
+            D_80088B44 -= gFrameTicks;
         } else {
             D_80088B44 = (func_150ADA20() & 0x3F) + 0xC0;
             func_10010F30(

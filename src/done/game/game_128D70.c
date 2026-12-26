@@ -171,7 +171,7 @@ void func_150FB8C0(struct127 *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 gro
             // the temporaries are renumbered and the score is 1695
             mask = ~(1U << actor->camera->viewIndex) & 0xFF;
         }
-        if (D_800BE9F0 == LEVEL_WMP_TUNNELS || D_800BE9F0 == LEVEL_W2_MACHINEGUNNEST) {
+        if (gLevel == LEVEL_WMP_TUNNELS || gLevel == LEVEL_W2_MACHINEGUNNEST) {
             kind = 5;
         } else {
             kind = 4;
@@ -194,7 +194,7 @@ void func_150FB8C0(struct127 *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 gro
             lightPosition[0] = position.x;
             lightPosition[1] = position.y;
             lightPosition[2] = position.z;
-            func_151602C0(&light, lightPosition, func_150ADA20() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
+            light_effect_create(&light, lightPosition, func_150ADA20() % 31U + 0x46, 0xFF, 0xFF, 0xFF,
                           0xFF, 0, 0, arg4, group);
         }
         if (!(func_150ADA20() & 1)) {
@@ -318,7 +318,7 @@ typedef struct Game128D70Effect {
     f32 field20, field24, field28, field2C, field30, field34;
 } Game128D70Effect;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15164780(u8 *, s32, u8, s32);
 
 void func_150FC438(struct127 *arg0, struct127 *arg1, u8 arg2, u8 arg3) {
@@ -347,10 +347,10 @@ void func_150FC438(struct127 *arg0, struct127 *arg1, u8 arg2, u8 arg3) {
     } else {
         owner.otherType = 0xFF;
     }
-    object = func_15149130(0x12C, -1, 0x27, -1, 0, 0x25, 0x20, 0xFF, 1);
+    object = timer_callback_object_create(0x12C, -1, 0x27, -1, 0, 0x25, 0x20, 0xFF, 1);
     result = (Game128D70Owner *)((u32)object + 0x28U);
     if (object != 0) {
-        func_10022EC0(result, &owner, 0x20);
+        memcpy(result, &owner, 0x20);
         if (arg1 != 0 && arg1->camera != 0) {
             effect.kind = 4;
             effect.field1 = -1;
@@ -392,7 +392,7 @@ void func_150FC614(TimedEffect *arg0) {
         arg0->timer = -1;
         return;
     }
-    owner->value -= D_800BE9A4;
+    owner->value -= gFrameTimeStep;
     if (owner->value < 0.0f) {
         do {
             func_150FB8C0(actor, owner->side, -owner->value, owner->mode,
@@ -408,7 +408,7 @@ void func_150FC614(TimedEffect *arg0) {
         } while (owner->value < 0.0f);
     }
     if (owner->player != -1) {
-        owner->field14 -= D_800BE9E4;
+        owner->field14 -= gFrameTicks;
         if (owner->field14 < 0) {
             event[0] = 1;
             func_150ADA20();
@@ -435,13 +435,13 @@ void func_150FC818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         current = (s32)state->owner;
         if ((current == first) ||
             ((subtype = arg1->unk_04.key) == state->type)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         current = (s32)state->other;
         if ((current != 0) &&
             ((first == current) || (subtype == state->otherType))) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         s32 first;

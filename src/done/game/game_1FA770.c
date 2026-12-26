@@ -35,7 +35,7 @@ const Vec3f D_800AAF84 = { 0.0f, -26.0f, -20.0f };
 const Vec3f D_800AAF90 = { 0.0f, 29.0f, 131.0f };
 const Vec3f D_800AAF9C[2] = { { 100.0f, 8.0f, -20.0f }, { -100.0f, 8.0f, -20.0f } };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game1FA770Packet {
     void *field_0;
@@ -53,9 +53,9 @@ s32 func_151CD2C0(void *arg0, u8 arg1, s32 group) {
     packet.field_4 = ((struct178 *)arg0)->unk_18.w;
     packet.field_8 = 0;
     packet.field_C = (s8) ((struct178 *)arg0)->unk_1C.w;
-    result = (s32)func_15149130(0x12C, -1, -1, -1, 0, 0x1E, 0x10, (s32) arg1, group);
+    result = (s32)timer_callback_object_create(0x12C, -1, -1, -1, 0, 0x1E, 0x10, (s32) arg1, group);
     if (result != 0) {
-        func_10022EC0((void *)(result + 0x28), &packet, 0x10);
+        memcpy((void *)(result + 0x28), &packet, 0x10);
     }
     return result;
 }
@@ -189,7 +189,7 @@ s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group
     spawn.updateCallback3 = 7;
     result = func_15147A80(&spawn, (void *)0x50, 0x1C, 9, 9, 9, 0, 0, 0, arg3, group);
     if (result != 0) {
-        func_10022EC0(result->data, &data, 0x50);
+        memcpy(result->data, &data, 0x50);
     }
     return (s32)result;
 }
@@ -231,11 +231,11 @@ s32 func_151CD674(TrailEffect *actor) {
             }
             particle = &particles[cursor];
             velocity = particle->velocity;
-            step = D_800BE9A4;
+            step = gFrameTimeStep;
             travel = velocity * step;
             squared = step * step;
             particle->position.y = particle->position.y + (travel + acceleration * squared);
-            particle->velocity = (f32)velocity + gravity * D_800BE9A4;
+            particle->velocity = (f32)velocity + gravity * gFrameTimeStep;
             if (particle->position.y < owner->values[17]) {
                 if (cursor != actor->tail) {
                     do {
@@ -256,7 +256,7 @@ s32 func_151CD674(TrailEffect *actor) {
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
 f32 func_150ADA68();                                /* extern */
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 typedef struct Game1FA770Position {
     f32 x, z;
@@ -321,20 +321,20 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
 
     owner = arg0->owner;
     particles = arg0->particles;
-    owner->angleX += owner->spinX * D_800BE9A4;
-    owner->angleZ += owner->spinZ * D_800BE9A4;
-    owner->angleX = func_15144B68(owner->angleX);
-    owner->angleZ = func_15144B68(owner->angleZ);
-    owner->phaseAngle += owner->phaseSpin * D_800BE9A4;
-    owner->phaseAngle = func_15144B68(owner->phaseAngle);
-    owner->steps += 0.273013f * D_800BE9A4;
-    owner->targetAngle += (10220.0f + func_150ADA68() * 9434.0f) * 0.01f * D_800BE9A4;
+    owner->angleX += owner->spinX * gFrameTimeStep;
+    owner->angleZ += owner->spinZ * gFrameTimeStep;
+    owner->angleX = math_wrap_two_pi(owner->angleX);
+    owner->angleZ = math_wrap_two_pi(owner->angleZ);
+    owner->phaseAngle += owner->phaseSpin * gFrameTimeStep;
+    owner->phaseAngle = math_wrap_two_pi(owner->phaseAngle);
+    owner->steps += 0.273013f * gFrameTimeStep;
+    owner->targetAngle += (10220.0f + func_150ADA68() * 9434.0f) * 0.01f * gFrameTimeStep;
     while (owner->targetAngle >= 16384.0f) {
         owner->targetAngle -= 16384.0f;
     }
     if (owner->steps > 1.0f) {
         inv = 1.0f / owner->steps;
-        y = owner->y + D_800BE9A4;
+        y = owner->y + gFrameTimeStep;
         stepY = -(y * inv);
         position = owner->position;
         dx = func_15047D60(owner->angleX) * owner->radiusX + arg0->position.x - owner->position.x;
@@ -354,9 +354,9 @@ s32 func_151CD7BC(Game1FA770Trail *arg0) {
             particle->phase = phase;
             particle->alpha = 0xFF;
             particle->angle = angle;
-            step = D_800BE9A4;
+            step = gFrameTimeStep;
             particle->position.y += -3.772f * step + -0.12750001f * (step * step);
-            particle->velocity += -0.25500003f * D_800BE9A4;
+            particle->velocity += -0.25500003f * gFrameTimeStep;
             arg0->head++;
             if (arg0->head == arg0->capacity) {
                 arg0->head = 0;
@@ -435,9 +435,9 @@ s32 func_151CDB94(TrailEffect *arg0) {
 }
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 /*
  * Draws the trail as a ribbon of quads, two vertices per particle.
@@ -467,9 +467,9 @@ Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
             points = trail->particles;
             changed = 1;
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[D_800AAEE0[owner->texture]], 0, 0, 0, 0, D_800AAEE0[owner->texture], 0, 0, &changed, 3);
-            gdl = func_1513F4E4(gdl, 0x4E, &changed);
-            gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
+            gdl = render_set_combine_mode(gdl, 0x4E, &changed);
+            gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
+            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
             if ((trail->flags & 2) != 0) {
                 if ((index = trail->head - 1) < 0) {
                     index = trail->capacity - 1;
@@ -539,7 +539,7 @@ Gfx *func_151CDE20(Game1FA770Trail *trail, Gfx *gdl, s16 view) {
                 gSP1Triangle(gdl++, 0, 1, 2, 0);
                 gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (points[previous].angle < points[index].angle) {
-                    func_10022EC0(vtx, vtx - 2, 2 * sizeof(Vtx_t));
+                    memcpy(vtx, vtx - 2, 2 * sizeof(Vtx_t));
                     vtx[-2].tc[1] -= 0x4000;
                     vtx++;
                     vtx[-2].tc[1] -= 0x4000;
@@ -653,7 +653,7 @@ void *func_151CE634(s32 arg0) {
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
-            for (node = D_800DCE50[j][D_800A5760[i]]; node != 0; node = node->next) {
+            for (node = gEffectLists[j][D_800A5760[i]]; node != 0; node = node->next) {
                 if (((Game1FA770Trail *)node)->unk_20 == 0xB) {
                     Game1FA770Owner *owner = ((Game1FA770Trail *)node)->owner;
 

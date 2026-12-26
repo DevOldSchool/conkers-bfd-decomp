@@ -17,9 +17,9 @@ s32 func_150C7670(void *arg0) {
     }
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_150C773C(void *arg0, s32 arg1) {
-    func_10022EC0(arg0, &D_80089470, sizeof(Mtx));
+    memcpy(arg0, &gMatrixIdentity, sizeof(Mtx));
     return 1;
 }

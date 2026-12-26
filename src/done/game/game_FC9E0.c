@@ -11,7 +11,7 @@
 extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
 
 void func_150CF530(s32 arg0) {
-    func_151CF898(&D_800CC2D0[0], D_800CC2D0[0].y_position + 300.0f, -10000.0f);
+    func_151CF898(&gActors[0], gActors[0].y_position + 300.0f, -10000.0f);
 }
 /* This unit's complete .data section, four zero words at 0x80088890-0x800888A0.
  * game_FE340 also updates them.
@@ -26,7 +26,7 @@ void level_w1_poo_boss_update(s32 arg0) {
     s32 count;
     s32 temp_v1;
 
-    count = D_800BE9E4;
+    count = gFrameTicks;
     D_80088890 += count * 0x1A;
     temp_v1 = count * 0x1C;
     D_80088894 -= temp_v1;
@@ -38,12 +38,12 @@ typedef struct GameFC9E0Command {
     u32 w1;
 } GameFC9E0Command;
 
-GameFC9E0Command *func_150CF5E8(GameFC9E0Command *arg0) {
+GameFC9E0Command *level_w1_poo_boss_draw(GameFC9E0Command *arg0) {
     { GameFC9E0Command *command = arg0++; command->w0 = 0xF2000000 | (((D_80088890 >> 7) & 0xFFF) << 12) | ((D_80088894 >> 7) & 0xFFF); command->w1 = 0x47E47E; }
     { GameFC9E0Command *command = arg0++; command->w0 = 0xF2000000 | (((D_80088898 >> 7) & 0xFFF) << 12) | ((D_8008889C >> 7) & 0xFFF); command->w1 = 0x0147E47E; }
     return arg0;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150CF680(s16 arg0, u8 arg1, s32 group) {
     struct {
@@ -97,12 +97,12 @@ void func_150CF680(s16 arg0, u8 arg1, s32 group) {
     spawn.packet.field34 = 0x44;
     spawn.packet.field38 = 0x80;
     spawn.packet.field3C = 0x20;
-    spawn.packet.field44 = D_80082FA0;
+    spawn.packet.field44 = gViewLastIndex;
     spawn.packet.field48 = spawn.packet.field4C = 1.0f;
     spawn.packet.field50 = spawn.packet.field54 = 0.0f;
     result = func_1515548C(&spawn.packet, 0xC, 0, 0, 0x10, arg1, group);
     if (result != NULL) {
-        func_10022EC0(result + 1, &spawn.motion, sizeof(spawn.motion));
+        memcpy(result + 1, &spawn.motion, sizeof(spawn.motion));
     }
 }
 f32 func_15047D60(f32);
@@ -157,7 +157,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
 
     state = &arg0->state;
     if (state->flags & 1) {
-        state->phase += 0.19000001f * D_800BE9A4;
+        state->phase += 0.19000001f * gFrameTimeStep;
         phase = state->phase;
         if (phase >= 1.0f) {
             state->phase = 1.0f;
@@ -189,13 +189,13 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
             packet.scaleT = 1.0f;
             packet.offsetT = 0.0f;
             packet.offsetS = 0.0f;
-            packet.view = D_80082FA0;
+            packet.view = gViewLastIndex;
             for (; i > 0; i--) {
                 packet.envAlpha = func_150ADA20() % 101U + 0x9B;
                 packet.texture = D_8008FCD0[2]();
                 random = func_150ADA20();
                 // RULE-EXCEPTION: int literal, the reference keeps 2.0f live in $f20 (0x150CF9DC lui $at,0x4000; mtc1 $at,$f20); 2.0f scores 2105 with frame 0x100
-                func_15143874((random % 65U) - 0xA0, func_150ADA68() * 2 + 2.5f, &motion.x, &motion.y);
+                math_polar_to_xy((random % 65U) - 0xA0, func_150ADA68() * 2 + 2.5f, &motion.x, &motion.y);
                 motion.z = func_150ADA68() * 0.333f + 0.404f;
                 packet.halfWidth = packet.halfHeight = func_150ADA68() * 1.79f + 1.6999999f;
                 packet.lifetime = func_150ADA20() % 26U + 0x1E;
@@ -206,7 +206,7 @@ s32 func_150CF800(GameFC9E0Actor *arg0) {
                 packet.flags = random | 1 | flags | 8 | 0x10 | 0x20;
                 result = func_1515548C(&packet, 0xD, 0, 0, 0x10, arg0->unk_C, arg0->group);
                 if (result != NULL) {
-                    func_10022EC0(result + 1, &motion, 0x10);
+                    memcpy(result + 1, &motion, 0x10);
                 }
             }
             phase = state->phase;

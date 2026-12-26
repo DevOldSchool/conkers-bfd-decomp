@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150A29C8(u32, u32);
 void func_151827D0(void);
 
@@ -17,8 +17,8 @@ void level_w1_training_update(s32 arg0) {
 
     func_151827D0();
     if (D_800D98F0 != 0) {
-        if (D_800BE9E4 < (s32)D_800D98F0) {
-            D_800D98F0 -= D_800BE9E4;
+        if (gFrameTicks < (s32)D_800D98F0) {
+            D_800D98F0 -= gFrameTicks;
             return;
         }
         D_800D98F0 = 0;
@@ -40,8 +40,8 @@ void level_w1_training_update(s32 arg0) {
     if (selected != 0) {
         D_800D98F0 = (func_150ADA20() & 0x7F) + 0x80;
         random = func_150ADA20();
-        func_10010F88((random % 3U) + 0x6C, 0x5DC0U, 0, 0, 0,
-                      D_800D3098[selected].x, D_800D3098[selected].y,
-                      D_800D3098[selected].z, 0x320, 0x5DC);
+        sound_play((random % 3U) + 0x6C, 0x5DC0U, 0, 0, 0,
+                      gZones[selected].x, gZones[selected].y,
+                      gZones[selected].z, 0x320, 0x5DC);
     }
 }

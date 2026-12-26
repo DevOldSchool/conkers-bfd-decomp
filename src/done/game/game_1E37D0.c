@@ -40,7 +40,7 @@ typedef struct {
     u8 pad46[2];
 } Game1E37D0Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_151B6320(struct127 *arg0, u8 arg1, s32 arg2) {
@@ -65,7 +65,7 @@ void func_151B6320(struct127 *arg0, u8 arg1, s32 arg2) {
     result = func_15147A80(&local[0x30], (void *)0x30, 0x1C, 0xB,
                            0xB, 0xB, 0, 0, 0, arg1, arg2);
     if (result != 0) {
-        func_10022EC0(result->data, local, 0x2C);
+        memcpy(result->data, local, 0x2C);
     }
 }
 typedef struct Game1B6420Record {
@@ -114,7 +114,7 @@ s32 func_151B6420(Game1B6420Actor *actor) {
                 index = actor->capacity - 1;
             }
             record = &records[index];
-            record->countdown -= D_800BE9A4;
+            record->countdown -= gFrameTimeStep;
             if (record->countdown < 0.0f && index != actor->head) {
                 do {
                     actor->head++;
@@ -236,15 +236,15 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
     delta.x = arg0->position.x - state->position.x;
     delta.y = arg0->position.y - state->position.y;
     delta.z = arg0->position.z - state->position.z;
-    dist = func_15143E64(&delta);
-    state->distance += dist * 0.003722f * D_800BE9A4;
+    dist = vector_length(&delta);
+    state->distance += dist * 0.003722f * gFrameTimeStep;
     state->speed += dist * 4.409548f;
     if (state->distance > 1.0f) {
         f32 rollDelta;
         f32 rollStep;
 
         inv = 1.0f / state->distance;
-        height = state->height + D_800BE9A4;
+        height = state->height + gFrameTimeStep;
         position = state->position;
         startRoll = state->roll;
         roll = startRoll;
@@ -296,12 +296,12 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
     Vtx_t *vtx;
@@ -326,13 +326,13 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *arg1, s16 arg2) {
         func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             records = arg0->records;
-            camera = func_15144B34(arg2);
+            camera = camera_get_position(arg2);
             flag = 1;
             arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
-            arg1 = func_15142C10(arg1, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-            arg1 = func_1513F4E4(arg1, 0x4E, &flag);
-            arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
-            arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+            arg1 = render_set_env_color(arg1, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+            arg1 = render_set_combine_mode(arg1, 0x4E, &flag);
+            arg1 = render_set_geometry_mode(arg1, 0x200005, 0x1F0600);
+            arg1 = render_set_other_mode(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -639,7 +639,7 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
     initial.data = 0;
     initial.selector = arg1;
     config.kind = 0x14;
-    config.position = D_800A5480;
+    config.position = gVectorZero;
     config.lifetime = 0x12C;
     config.count = 0x14;
     config.flags = 0x10;
@@ -648,7 +648,7 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
                            0, 0, 0, arg3, arg4);
     if (result != 0) {
         state = result->state;
-        func_10022EC0(state, &initial, 0xC);
+        memcpy(state, &initial, 0xC);
         state->data = ((Game1E37D0RingBlock *)state)->data;
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
         // here, so its wording and position are a guess (other deleted tests also match) and firstFlag is not set yet.
@@ -656,9 +656,9 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
         // it state takes $v1 (score 15).
         if (firstFlag == 0) {
         }
-        func_10022EC0(((Game1E37D0RingBlock *)state)->data, arg0, arg2);
+        memcpy(((Game1E37D0RingBlock *)state)->data, arg0, arg2);
         if (D_8008FB90[arg1](result, &result->position) == 0) {
-            func_1516972C(result);
+            effect_destroy(result);
             return 0;
         }
         choices = D_800AA460;
@@ -681,8 +681,8 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
         size = func_150ADA68();
         packet.sizeX = packet.sizeY = size * 800.0f + 1700.0f;
         *(Vec3f *)packet.position = config.position;
-        *(Vec3f *)packet.velocity = D_800A5480;
-        *(Vec3f *)packet.acceleration = D_800A5480;
+        *(Vec3f *)packet.velocity = gVectorZero;
+        *(Vec3f *)packet.acceleration = gVectorZero;
         packet.width = 1;
         packet.height = 0xFF;
         packet.duration = 1;
@@ -791,7 +791,7 @@ s32 func_151B77F4(Game1E37D0RingObject *arg0) {
 
     state = arg0->state;
     entries = arg0->entries;
-    if (D_800BE9E4 > 0) {
+    if (gFrameTicks > 0) {
         previous = arg0->position;
         if (D_8008FB90[state->selector](arg0, &arg0->position) == 0) {
             return 0;
@@ -802,7 +802,7 @@ s32 func_151B77F4(Game1E37D0RingObject *arg0) {
         delta.x = arg0->position.x - previous.x;
         delta.y = arg0->position.y - previous.y;
         delta.z = arg0->position.z - previous.z;
-        distance = func_15143E64(&delta);
+        distance = vector_length(&delta);
         {
             Game1E37D0RingEntry *entry = &entries[arg0->head];
 
@@ -932,12 +932,12 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *arg1, s16 arg2) {
     if (vtx == NULL) {
         return arg1;
     }
-    camera = func_15144B34(arg2);
+    camera = camera_get_position(arg2);
     flag = 1;
     arg1 = (Gfx *)func_15142E24((s32)arg1, (s32)&D_80090B60[120], 0, 0, 0, 0, 0x78, 0, 0, &flag, 3);
-    arg1 = func_15142B7C(arg1, 0x200005, 0x1F0600);
-    arg1 = func_1513F4E4(arg1, 0x56, &flag);
-    arg1 = func_15142FBC(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    arg1 = render_set_geometry_mode(arg1, 0x200005, 0x1F0600);
+    arg1 = render_set_combine_mode(arg1, 0x56, &flag);
+    arg1 = render_set_other_mode(arg1, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
     previous = arg0->head - 1;
     if (previous < 0) {
         previous = arg0->capacity - 1;
@@ -1063,7 +1063,7 @@ void func_151B8318(void *arg0, void *arg1, u8 arg2) {
         value = ((EffectEvent *)arg1)->subject.address;
         if ((value == (s32)((EffectOwner *)temp_v1)->actor) ||
             (((EffectEvent *)arg1)->unk_04.key == ((EffectOwner *)temp_v1)->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }

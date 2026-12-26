@@ -82,8 +82,8 @@ typedef struct GameE5E90Burst {
     s32 field84;
 } GameE5E90Burst;
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_10022EC0(void *, const void *, u32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void *memcpy(void *, const void *, u32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(void *, f32, f32, f32);
 f32 func_150ADA68(void);
@@ -135,7 +135,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                                    arg0->field0C, arg0->group);
             if (object != NULL) {
                 /* The original copies 8 bytes from the 4-byte rate local. */
-                func_10022EC0(object->field128, &rate, 8);
+                memcpy(object->field128, &rate, 8);
             }
             {
                 GameE5E90Burst burst;
@@ -187,7 +187,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                 burst.field84 = arg0->field128;
                 func_15151A38(&burst, arg0->field0C, arg0->group);
             }
-            func_10010F88(D_80088734[func_150ADA20() & 1], 0x7D00, 0, 0, 0,
+            sound_play(D_80088734[func_150ADA20() & 1], 0x7D00, 0, 0, 0,
                           arg0->origin.x, arg4 + 25.0f, arg0->origin.z, 1000, 4000);
             return 0;
         }
@@ -197,7 +197,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
         arg0->spin.x *= arg0->damping;
         arg0->spin.y *= arg0->damping;
         arg0->spin.z *= arg0->damping;
-        func_10010F88(D_8008873C, 0x7D00, 0, 0, 0, arg0->origin.x, arg0->origin.y,
+        sound_play(D_8008873C, 0x7D00, 0, 0, 0, arg0->origin.x, arg0->origin.y,
                       arg0->origin.z, 1000, 4000);
     } else {
         f32 matrix[4][4];
@@ -308,7 +308,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                                            arg0->field0C, arg0->group);
                     if (object != NULL) {
                         /* The original copies 8 bytes from the 4-byte rate local. */
-                        func_10022EC0(object->field128, &rate, 8);
+                        memcpy(object->field128, &rate, 8);
                     }
                     break;
                 }
@@ -363,7 +363,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                 }
             }
         }
-        func_10010F88(D_80088734[func_150ADA20() & 1], 0x7D00, 0, 0, 0,
+        sound_play(D_80088734[func_150ADA20() & 1], 0x7D00, 0, 0, 0,
                       arg0->origin.x, arg0->origin.y, arg0->origin.z, 1000, 4000);
         return 0;
     }
@@ -378,7 +378,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
     arg0->spin.x *= arg0->damping;
     arg0->spin.y *= arg0->damping;
     arg0->spin.z *= arg0->damping;
-    func_10010F88(D_8008873C, 0xFA00, 0, 0, 0, arg1->position.x, arg1->position.y,
+    sound_play(D_8008873C, 0xFA00, 0, 0, 0, arg1->position.x, arg1->position.y,
                   arg1->position.z, 1000, 4000);
     return 1;
 }

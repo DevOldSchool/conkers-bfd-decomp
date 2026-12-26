@@ -43,7 +43,7 @@ s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
                           (locals.sp7C * 10.0f) + 25.0f,
                           (locals.sp80 * 201.0f) + 601.0f, 50.0f,
                           (random % 56U) + 0xC8, owner, 1, 1, 0, 0xFF,
-                          1, 1, 0, D_800BE9F0 == LEVEL_WMP_BEACH ? 0x27 : 0x1A,
+                          1, 1, 0, gLevel == LEVEL_WMP_BEACH ? 0x27 : 0x1A,
                           0.0f, 0xFF, -1, 0, arg1, group);
 }
 
@@ -85,7 +85,7 @@ void func_150FDF38(void *actor, u8 arg1, s32 group,
         locals.output = locals.input;
     }
     func_151D3E6C(actor, &locals.input, &locals.output,
-                   D_800BE9F0 == LEVEL_WMP_BEACH ? 0x28 : 0x1E);
+                   gLevel == LEVEL_WMP_BEACH ? 0x28 : 0x1E);
     func_151D3F14(&locals.input, arg1, group);
     func_150FE0B8(actor, &locals.input, arg1, group);
     func_150FE288(actor);

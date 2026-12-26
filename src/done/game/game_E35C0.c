@@ -55,7 +55,7 @@ void func_150B6110(GameE35C0Object *arg0) {
         }
     } else {
         effect = &arg0->effect;
-        effect->accumulator += (0.15f + func_150ADA68() * 0.155f) * D_800BE9A4;
+        effect->accumulator += (0.15f + func_150ADA68() * 0.155f) * gFrameTimeStep;
         if (effect->accumulator > 1.0f) {
             GameE35C0Descriptor descriptor;
             Vec3f first;

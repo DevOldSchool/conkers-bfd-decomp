@@ -14,7 +14,7 @@ s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 s32 __osEepStatus(OSMesgQueue *, OSContStatus *);
 void __osPackEepWriteData(u8, const u8 *);
 
-s32 func_151DD4E0(OSMesgQueue *mq, u8 address, u8 *buffer) {
+s32 osEepromWrite(OSMesgQueue *mq, u8 address, u8 *buffer) {
     typedef struct { u8 bytes[12]; } Packet12;
     typedef struct { u16 type; u8 status; u8 err; } Status;
     s32 ret;
@@ -151,7 +151,7 @@ s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data) {
 
 void func_151DD8C0(void) {
     typedef struct { s8 x; s8 y; u16 time; u16 buttons; } Game20A990PadRecord;
-    OSContPad *input = D_800BE748;
+    OSContPad *input = gControllerPads;
     Game20A990PadRecord *e;
     s32 idx;
     s32 next;
@@ -166,12 +166,12 @@ void func_151DD8C0(void) {
     D_800E0BD2 = 0;
     if (idx < 0x1F3) {
         next = e[1].time;
-        if (D_800BE9E4 < next) {
-            D_800E0BD2 = next - D_800BE9E4;
+        if (gFrameTicks < next) {
+            D_800E0BD2 = next - gFrameTicks;
         }
     }
     time = e->time;
-    D_800BE9E4 = time;
+    gFrameTicks = time;
     D_800E0A74 = idx + 1;
     if (D_800E0A74 >= 0x1F3) {
         D_800E0A74 = 0x1F3;

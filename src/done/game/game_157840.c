@@ -23,7 +23,7 @@ void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32,
 void func_151236D0(u8 *);
 void func_1512523C(void *);
 s32 func_15125490(void *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -142,7 +142,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
                       arg0->positionX, arg0->unk_35C, arg0->positionZ, arg0->previousPositionY,
                       0, 0, -10000.0f, arg0->positionY, 1);
     }
-    if (D_800BE9F0 == LEVEL_W2_TANKTUNNEL) {
+    if (gLevel == LEVEL_W2_TANKTUNNEL) {
         arg0->waterY = arg0->waterYOverride = -10000.0f;
     }
     if (arg0->waterYOverride != -10000.0f) {
@@ -248,7 +248,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
             arg0->targetBaseYOffset = 0.0f;
         }
         arg0->targetBaseYOffset = CLAMP(arg0->targetBaseYOffset, -300.0f, 300.0f);
-        func_150495B0(&arg0->baseYOffset, arg0->targetBaseYOffset, &arg0->baseYOffsetVelocity, 1.0f, 1.5f, arg0->timeStep);
+        math_spring_to_target(&arg0->baseYOffset, arg0->targetBaseYOffset, &arg0->baseYOffsetVelocity, 1.0f, 1.5f, arg0->timeStep);
         arg0->baseY = (arg0->focusY + arg0->baseYOffset) + ownerYaw * 0.85f;
         arg0->baseY = CAMERA_MAX(arg0->baseY, arg0->actor->groundY + arg0->targetHeight);
         arg0->baseY = CAMERA_MAX(arg0->baseY, arg0->unk_35C + 50.0f);
@@ -276,7 +276,7 @@ typedef struct Game157840Record {
     s16 unk_06;
 } Game157840Record;
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 /* This unit's .data section, 0x80089590-0x800895B4 plus end-of-object padding
  * to 0x800895C0 (partial: the block at 0x800895C0 stays outside).
  * camera_camera also reads D_800895B0.
@@ -315,18 +315,18 @@ void func_1512ABF8(void) {
         column = 0;
         while (column < 4) {
             D_800DC200[row][column] = D_80089590[column];
-            if ((D_80082FA0 > 0) && (D_80082FA0 < 4)) {
+            if ((gViewLastIndex > 0) && (gViewLastIndex < 4)) {
                 D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.5f;
                 D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.5f;
             }
-            if ((D_800BE9F0 == LEVEL_W2_LIFTTUNNEL) || (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL)) {
+            if ((gLevel == LEVEL_W2_LIFTTUNNEL) || (gLevel == LEVEL_W2_FLAMETUNNEL)) {
                 D_800DC200[row][column].unk_00 = D_800DC200[row][column].unk_00 * 0.75f;
                 D_800DC200[row][column].unk_02 = D_800DC200[row][column].unk_02 * 0.75f;
             }
             column++;
         }
     }
-    func_100226F0(&D_800DC0C0, 0x130);
+    bzero(&D_800DC0C0, 0x130);
 }
 typedef struct Game157840ModeInfo {
     u8 unk_00[0xAD];
@@ -398,7 +398,7 @@ void func_1512B1B8(Game157840Owner *, s32, s32, s32);
 s32 func_1512B730(Game157840Owner *, f32 *, f32 *);
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1508EF80(f32 *, f32 *, f32, f32 *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 /* Defined here with func_1512AD54's static after them: docs/evidence/data-layout/game_unit_defined_globals.md. */
@@ -455,9 +455,9 @@ void func_1512AD54(Game157840Owner *arg0) {
                 rate *= 1.2f;
                 limit *= 1.2f;
             }
-            func_150495B0(&arg0->position.x, target.x, &arg0->swingVelocity.x, rate, limit, arg0->timeStep);
-            func_150495B0(&arg0->position.y, target.y, &arg0->swingVelocity.y, rate, limit, arg0->timeStep);
-            func_150495B0(&arg0->position.z, target.z, &arg0->swingVelocity.z, rate, limit, arg0->timeStep);
+            math_spring_to_target(&arg0->position.x, target.x, &arg0->swingVelocity.x, rate, limit, arg0->timeStep);
+            math_spring_to_target(&arg0->position.y, target.y, &arg0->swingVelocity.y, rate, limit, arg0->timeStep);
+            math_spring_to_target(&arg0->position.z, target.z, &arg0->swingVelocity.z, rate, limit, arg0->timeStep);
             arg0->sideHitsClear = 0;
         }
     } else {
@@ -629,7 +629,7 @@ s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, f32 *arg2) {
         if ((first == 2) && (second == 2)) {
             if (arg0->actor->unk_AD != 1) {
                 if (arg0->unk_3D4->unk_120 == 0) {
-                    arg0->blockedTicksLeft -= D_800BE9E4;
+                    arg0->blockedTicksLeft -= gFrameTicks;
                     if (arg0->blockedTicksLeft < 0) {
                         arg0->blockedTicksLeft = 0;
                     }
@@ -673,7 +673,7 @@ s32 func_1512B730(Game157840Owner *arg0, f32 *arg1, f32 *arg2) {
         arg0->blockedTicksLeft = 0x3C;
     }
     if (arg0->closeUpTicks != 0) {
-        arg0->closeUpTicks -= D_800BE9E4;
+        arg0->closeUpTicks -= gFrameTicks;
         if (arg0->closeUpTicks < 0) {
             arg0->closeUpTicks = 0;
         }
@@ -712,7 +712,7 @@ typedef struct Game1512BB10Probe {
     u8 pad31C[0x10];
 } Game1512BB10Probe;
 
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151236D0(u8 *);
 s32 func_15044380(f32, f32, f32, void *, s32, s32);
@@ -742,7 +742,7 @@ void func_1512BB10(struct108 *camera) {
         } else if (camera->targetDistance > 580.0f) {
             camera->unk_94C = 70.0f;
             camera->unk_950 = 140.0f;
-        } else if (D_800BE9F0 == LEVEL_W1_ROCK_SOLID && camera->unk23E == 3) {
+        } else if (gLevel == LEVEL_W1_ROCK_SOLID && camera->unk23E == 3) {
             flag = 1;
             camera->unk_94C = 20.0f;
             camera->unk_950 = 50.0f;
@@ -769,9 +769,9 @@ void func_1512BB10(struct108 *camera) {
             camera->unk_958 = 0.0f;
             camera->unk_960 = camera->unk_950;
         } else {
-            func_150495B0(&camera->unk_95C, camera->unk_94C, &camera->unk_954, 4.0f, 6.0f,
+            math_spring_to_target(&camera->unk_95C, camera->unk_94C, &camera->unk_954, 4.0f, 6.0f,
                           camera->timeStep);
-            func_150495B0(&camera->unk_960, camera->unk_950, &camera->unk_958, 4.0f, 6.0f,
+            math_spring_to_target(&camera->unk_960, camera->unk_950, &camera->unk_958, 4.0f, 6.0f,
                           camera->timeStep);
         }
         probe.type = 0x2D;
@@ -788,7 +788,7 @@ void func_1512BB10(struct108 *camera) {
         probe.floor180 = camera->baseY;
         probe.yVelocity = 0.0f;
         probe.yaw = camera->yaw;
-        if ((camera->unk84 & 0x80000000) || D_800BE9F0 == LEVEL_W1_U_BEND) {
+        if ((camera->unk84 & 0x80000000) || gLevel == LEVEL_W1_U_BEND) {
             D_80089120[2] = 0;
         }
         if (camera->unk84 & 0x10000) {
@@ -829,7 +829,7 @@ void func_1512BB10(struct108 *camera) {
             }
         }
         camera->position.z = probe.z;
-        if (D_800BE9F0 != LEVEL_W2_LIFTTUNNEL && flags != 0 && camera->movementMode != 0x100) {
+        if (gLevel != LEVEL_W2_LIFTTUNNEL && flags != 0 && camera->movementMode != 0x100) {
             f32 height;
             func_1510E8BC(0, 0, &height, 0, 0, 0, camera->position.x, camera->position.y,
                           camera->position.z, camera->previousPosition.y, 0, 0, -10000.0f,
@@ -875,7 +875,7 @@ void func_1512C068(struct108 *arg0) {
     }
     func_1512C150(arg0);
 }
-f32 func_15048A70(f32, f32);                        /* extern */
+f32 math_angle_difference(f32, f32);                        /* extern */
 
 void func_1512C150(struct108 *arg0) {
     f32 temp_fv0;
@@ -892,7 +892,7 @@ void func_1512C150(struct108 *arg0) {
         arg0->specialMoveFlags = (arg0->specialMoveFlags & ~2);
         return;
     }
-    temp_fv0 = func_15048A70(arg0->controlYaw,
+    temp_fv0 = math_angle_difference(arg0->controlYaw,
                             arg0->yaw);
     arg0->controlYaw =
         arg0->controlYaw + (temp_fv0 * arg0->controlYawFraction);
@@ -955,11 +955,11 @@ void func_1512C20C(GameC20CActor *arg0) {
             point.value[2] = direction.value[2] + arg0->anchor.value[2];
             distance = sqrtf((previous.value[2] - point.value[2]) * (previous.value[2] - point.value[2]) +
                              (previous.value[0] - point.value[0]) * (previous.value[0] - point.value[0]));
-            func_15048F90(&point, &previous, &direction);
+            vector_subtract(&point, &previous, &direction);
             angle = func_15048FC8(direction.value);
             func_15048758(&angle);
             arg0->angle = angle;
-            delta = func_15048A70(opposite, angle);
+            delta = math_angle_difference(opposite, angle);
             if (fabsf(delta) < 35.0f) {
                 if (delta <= 0.0f) {
                     delta = 5.0f;

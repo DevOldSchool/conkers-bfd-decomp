@@ -31,23 +31,23 @@ typedef struct GameF2820State {
     u8 unk_C4[4];
 } GameF2820State;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void *func_150C5370(void *arg0, s32 arg1) {
     GameF2820State *object;
 
-    object = func_15167A68(0x46, 0, arg1 + 0xC8, 1, 0xFF, 1);
+    object = effect_create(0x46, 0, arg1 + 0xC8, 1, 0xFF, 1);
     if (object == 0) {
         return 0;
     }
-    func_10022EC0(object->pos, arg0, 0x24);
+    memcpy(object->pos, arg0, 0x24);
     {
         f32 delta[3];
 
         delta[0] = object->pos[0] - object->prev[0];
         delta[1] = object->pos[1] - object->prev[1];
         delta[2] = object->pos[2] - object->prev[2];
-        object->fieldC0 = func_15143E64(delta);
+        object->fieldC0 = vector_length(delta);
     }
     object->field10 = 1;
     object->field14 = 0;
@@ -58,7 +58,7 @@ void func_150C5430(void *arg0) {
     func_15169804(arg0);
 }
 void func_150C5450(void *arg0) {
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 
 void func_150C5470(GameF2820State *arg0) {
@@ -125,22 +125,22 @@ void func_150C5568(GameF2820State *arg0) {
             delta.y = arg0->pos[1] - arg0->prev[1];
             delta.z = arg0->pos[2] - arg0->prev[2];
             if (delta.x != prevX || delta.y != prevY || delta.z != prevZ) {
-                arg0->fieldC0 = func_15143E64(&delta);
+                arg0->fieldC0 = vector_length(&delta);
             }
         }
         if (removed) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142CF0(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
     GameF2820State *obj = arg1;
@@ -156,20 +156,20 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
 
     if (obj->field10 & 1) {
         flag = 1;
-        vtx = obj->vtx[D_800BE9C0];
-        camera = &D_800DBFF0[arg2].position;
-        gdl = func_15142B7C(gdl, 1, 0x600);
+        vtx = obj->vtx[gFrameBufferIndex];
+        camera = &gCameras[arg2].position;
+        gdl = render_set_geometry_mode(gdl, 1, 0x600);
         gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
-        if (D_800DBFF0[arg2].unk5F0 & 1) {
-            gdl = func_15142C10(gdl, D_800D9B78[arg2][0], D_800D9B78[arg2][1], D_800D9B78[arg2][2], 0xFF, &flag);
-            gdl = func_15142CF0(gdl, 0xF2, 0, D_800D9B68[arg2][0], D_800D9B68[arg2][1], D_800D9B68[arg2][2], 0xFF, &flag);
-            gdl = func_1513F4E4(gdl, 0x1E, &flag);
+        if (gCameras[arg2].unk5F0 & 1) {
+            gdl = render_set_env_color(gdl, D_800D9B78[arg2][0], D_800D9B78[arg2][1], D_800D9B78[arg2][2], 0xFF, &flag);
+            gdl = render_set_prim_color(gdl, 0xF2, 0, D_800D9B68[arg2][0], D_800D9B68[arg2][1], D_800D9B68[arg2][2], 0xFF, &flag);
+            gdl = render_set_combine_mode(gdl, 0x1E, &flag);
         } else {
-            gdl = func_15142C10(gdl, 0, 0, 0, 0, &flag);
-            gdl = func_15142CF0(gdl, 0, 0, 0, 0, 0, 0, &flag);
-            gdl = func_1513F4E4(gdl, 0x13, &flag);
+            gdl = render_set_env_color(gdl, 0, 0, 0, 0, &flag);
+            gdl = render_set_prim_color(gdl, 0, 0, 0, 0, 0, 0, &flag);
+            gdl = render_set_combine_mode(gdl, 0x13, &flag);
         }
-        gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
         delta.x = obj->prev[0] - obj->pos[0];
         delta.y = obj->prev[1] - obj->pos[1];
         delta.z = obj->prev[2] - obj->pos[2];
@@ -294,7 +294,7 @@ void func_150C5D0C(GameF2820State *arg0, EffectEvent *arg1, u8 arg2) {
     if (temp_v0 == 0) {
         if (arg1->subject.address == (s32)temp_a3->actor ||
             (arg1->unk_04.key == temp_a3->actorKey)) {
-            func_1516972C((u8 *)arg0);
+            effect_destroy((u8 *)arg0);
         }
     } else if (temp_v0 == 0x2D) {
         if ((s32)temp_a3->actor == arg1->subject.address) {
@@ -319,7 +319,7 @@ s32 (*D_80088760[])(u8 *) = {
 
 Gfx D_80088768[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsDPSetConvert(0, 0, 0, 0, 0, 255),
     gsSPEndDisplayList(),

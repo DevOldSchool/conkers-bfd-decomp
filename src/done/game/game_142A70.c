@@ -75,8 +75,8 @@ void func_151155C0(PlacedObject *arg0) {
     arg0->velocityY = arg0->y - start;
 }
 u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_100111C8(u16);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+void sound_stop(u16);
 
 void func_1511575C(PlacedObject *arg0) {
     u8 speed;
@@ -135,9 +135,9 @@ void func_1511575C(PlacedObject *arg0) {
                 alpha = 0;
                 timer = -100;
                 if (handle != 0) {
-                    func_100111C8(handle);
+                    sound_stop(handle);
                     handle = 0;
-                    func_10010F88(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
+                    sound_play(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
                 }
             } else if (soundId && handle == 0) {
                 handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
@@ -162,9 +162,9 @@ void func_1511575C(PlacedObject *arg0) {
             timer--;
             alpha = 0xFF;
             if (handle != 0) {
-                func_100111C8(handle);
+                sound_stop(handle);
                 handle = 0;
-                func_10010F88(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
+                sound_play(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
             }
         }
         t = alpha * 0.003921569f;
@@ -227,7 +227,7 @@ void func_15115F68(PlacedObject *arg0) {
     if (divisor != 0) {
         arg0->angleX += arg0->unk_7C.f / (f32)divisor + (f32)increment;
     } else {
-        arg0->angleX += (f32)(increment * D_800BE9E4);
+        arg0->angleX += (f32)(increment * gFrameTicks);
     }
     if (arg0->angleX > upper) {
         arg0->angleX = upper;
@@ -255,7 +255,7 @@ void func_15116058(TexScrollRecord *arg0) {
     scrollS = (((arg0->packed >> 16) & 0xFFFF) << 16) >> 16;
     scrollT = ((arg0->packed & 0xFFFF) << 16) >> 16;
     for (i = 0; i < arg0->count; i++) {
-        arg0->vertices[D_800BE9C0][i].tc[0] = arg0->vertices[!D_800BE9C0][i].tc[0] + scrollS;
-        arg0->vertices[D_800BE9C0][i].tc[1] = arg0->vertices[!D_800BE9C0][i].tc[1] + scrollT;
+        arg0->vertices[gFrameBufferIndex][i].tc[0] = arg0->vertices[!gFrameBufferIndex][i].tc[0] + scrollS;
+        arg0->vertices[gFrameBufferIndex][i].tc[1] = arg0->vertices[!gFrameBufferIndex][i].tc[1] + scrollT;
     }
 }

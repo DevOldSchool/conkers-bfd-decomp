@@ -63,12 +63,12 @@ typedef struct Game68C70Target {
     f32 field_754;
 } Game68C70Target;
 
-void *func_10003C40(s32, s32, s32, s32);
-void func_100226F0(void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void bzero(void *, s32);
 
 void func_1503B7C0(struct127 *arg0) {
-    ((Game68C70Nested *)arg0->extension)->field_11C = func_10003C40(0x50, 1, 0, 0);
-    func_100226F0(((Game68C70Nested *)arg0->extension)->field_11C, 0x50);
+    ((Game68C70Nested *)arg0->extension)->field_11C = memory_alloc(0x50, 1, 0, 0);
+    bzero(((Game68C70Nested *)arg0->extension)->field_11C, 0x50);
     ((Game68C70Nested *)arg0->extension)->field_11C->field_44 = 30.0f;
     ((Game68C70Nested *)arg0->extension)->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
 }
@@ -117,8 +117,8 @@ s32 func_1503B95C(s32, struct Game68C70Leaf *);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 func_15048360(f32);
-f32 func_150484A0(f32, f32);
-f32 func_15048A70(f32, f32);
+f32 math_atan2(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_1503CB98(s32 arg0, s32 arg1, f32 arg2, Game68C70Leaf *arg3);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -167,7 +167,7 @@ void func_1503B9BC(s32 arg0) {
     s32 mask;
     s32 offset;
 
-    actor = &D_800CC2D0[arg0];
+    actor = &gActors[arg0];
     steered = 0;
     first = 24;
     if (actor->extension != NULL) {
@@ -198,9 +198,9 @@ void func_1503B9BC(s32 arg0) {
             leaf->field_4C = func_150ADA20() % 30U;
         }
         if (state == 0) {
-            if (leaf->field_4E > D_800BE9E4) {
+            if (leaf->field_4E > gFrameTicks) {
                 if (D_800BEAC0 == 0) {
-                    leaf->field_4E -= D_800BE9E4;
+                    leaf->field_4E -= gFrameTicks;
                 }
                 state = 2;
             } else {
@@ -242,7 +242,7 @@ void func_1503B9BC(s32 arg0) {
             x *= 0.5f;
         }
         bob = func_15047D60(leaf->field_3C * 0.017453292f) * x;
-        if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+        if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
             leaf->field_3C += x;
             if (leaf->field_3C >= 360.0f) {
                 leaf->field_3C -= 360.0f;
@@ -258,13 +258,13 @@ void func_1503B9BC(s32 arg0) {
         target = (Game68C70Target *)actor->camera;
         if (target != NULL && target->field_2C == 0x100 && target->field_388 > -17.0f) {
             snapped = 0;
-            angle = func_150484A0((target->field_2F8 + target->field_74C) - actor->x_position,
+            angle = math_atan2((target->field_2F8 + target->field_74C) - actor->x_position,
                                   (target->field_300 + target->field_754) - actor->z_position) * 57.295776f + 90.0f;
             wrapped = angle;
             if (angle >= 360.0f) {
                 wrapped = angle - 360.0f;
             }
-            diff = func_15048A70(actor->moveAngle * 0.005493164f, wrapped);
+            diff = math_angle_difference(actor->moveAngle * 0.005493164f, wrapped);
             error = fabsf(diff);
             if (error < 90.0f) {
                 if (error < 0.5f) {
@@ -296,7 +296,7 @@ void func_1503B9BC(s32 arg0) {
         }
         sinH = func_15047D60(heading);
         cosH = func_15047C00(heading);
-        anim = D_800CC2D0[arg0].animationId.uh;
+        anim = gActors[arg0].animationId.uh;
         if (anim == 0x24 || anim == 0x22 || anim == 0xD1) {
             D_800C4008[1] = leaf->points[0][1];
             if (actor->pitch > 0.0f) {
@@ -334,7 +334,7 @@ void func_1503B9BC(s32 arg0) {
             offsets[4][1] += amount * table[4];
             if (x == 0.0f) {
                 if (leaf->field_4C != 0 && !steered) {
-                    leaf->field_4C -= D_800BE9E4;
+                    leaf->field_4C -= gFrameTicks;
                     if (leaf->field_4C <= 0) {
                         leaf->field_40 = 0.0f;
                         leaf->field_48 = func_150ADA20() % 100U;
@@ -357,7 +357,7 @@ void func_1503B9BC(s32 arg0) {
                     offsets[0][0] += cosH * bob;
                     offsets[4][2] += -sinH * lift;
                     offsets[0][2] += -sinH * bob;
-                    if (D_800BEAC0 == 0 && D_800BEA0C == 0 && !steered) {
+                    if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0 && !steered) {
                         leaf->field_40 += leaf->field_44;
                         if (leaf->field_40 > 360.0f || leaf->field_40 < -360.0f) {
                             if (fabsf(leaf->field_44) > 15.0f) {
@@ -374,7 +374,7 @@ void func_1503B9BC(s32 arg0) {
                         }
                     }
                 }
-            } else if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+            } else if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
                 leaf->field_4C = 200;
             }
         }
@@ -406,7 +406,7 @@ void func_1503B9BC(s32 arg0) {
             goal[0] = leaf->points[i][0] + lengths[i] * x * actor->xz_scale;
             goal[1] = leaf->points[i][1] + lengths[i] * y * actor->y_scale;
             goal[2] = leaf->points[i][2] + lengths[i] * z * actor->xz_scale;
-            if (D_800BEAC0 == 0 && D_800BEA0C == 0) {
+            if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
                 delta = goal[0] - leaf->points[j][0];
                 if (!reset) {
                     delta *= D_80098710[i];
@@ -432,7 +432,7 @@ void func_1503B9BC(s32 arg0) {
             dir[2] *= inv;
             bend = func_15048360(x * dir[0] + y * dir[1] + z * dir[2]);
             bend = fabsf(bend * 57.295776f);
-            if (D_800BEAC0 == 0 && D_800BEA0C == 0 && D_80098730[i] < bend) {
+            if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0 && D_80098730[i] < bend) {
                 factor = D_80098730[i] / bend;
                 factor = 1.0f - factor;
                 if (reset) {
@@ -482,7 +482,7 @@ void func_1503CB98(s32 arg0, s32 mode, f32 blend, Game68C70Leaf *chain) {
     s32 k;
     s32 offset;
 
-    body = &D_800CC2D0[arg0];
+    body = &gActors[arg0];
     func_150A9B0C(matrix[0], body->pitch, body->yaw, body->roll, 1.0f, 1.0f, 1.0f);
     // RULE-EXCEPTION: byte offset, the reference steps it in its own register (0x1503CC50 li $s1,0x600); indexing by joint + 24 drops it
     offset = 24 * sizeof(f32 [4][4]);

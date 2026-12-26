@@ -55,7 +55,7 @@ void func_150B3EE8(GameE1280State *arg0) {
                   (s16)(s32)arg0->z, 0xFA0);
     func_15147928(arg0);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
@@ -80,7 +80,7 @@ void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
     GameE1280Packet packet;
     TrailEffect *result;
 
-    func_10022EC0(&packet, arg0, 0x40);
+    memcpy(&packet, arg0, 0x40);
     packet.flag_a = 0;
     packet.zero_a = 0.0f;
     packet.color = color;
@@ -97,7 +97,7 @@ void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
     if (result != 0) {
         func_1000FA64(0x221, position->x, position->y, position->z, 0x61A8, 0xFA0, 0x258,
                       D_1000EF40, 0, 0, 8, func_150ADA20() & 0x40);
-        func_10022EC0(result->data, &packet, 0x58);
+        memcpy(result->data, &packet, 0x58);
     }
     return result;
 }
@@ -187,15 +187,15 @@ s32 func_150B40E8(GameE1280TimedObject *arg0) {
             }
             entry = (GameE1280TimedEntry *)((u8 *)entries + index * 0x24);
             entry->state1C = 0xFF;
-            entry->life1E -= D_800BE9E4;
+            entry->life1E -= gFrameTicks;
             if (entry->life1E < 0) {
                 expired = 1;
             }
-            entry->velocity10 += state->speedC * D_800BE9A4;
-            entry->position.x += entry->velocityC * D_800BE9A4;
-            entry->position.y += entry->velocity10 * D_800BE9A4;
-            entry->position.z += entry->velocity14 * D_800BE9A4;
-            entry->velocity18 += state->speed28 * D_800BE9A4;
+            entry->velocity10 += state->speedC * gFrameTimeStep;
+            entry->position.x += entry->velocityC * gFrameTimeStep;
+            entry->position.y += entry->velocity10 * gFrameTimeStep;
+            entry->position.z += entry->velocity14 * gFrameTimeStep;
+            entry->velocity18 += state->speed28 * gFrameTimeStep;
             if (expired != 0 && index != arg0->tail) {
                 do {
                     arg0->tail = arg0->tail + 1;
@@ -230,16 +230,16 @@ s32 func_150B4294(GameE1280TimedObject *arg0) {
     f32 stepDelta;
     f32 scaleDelta;
 
-    state->phase50 += (func_150ADA20() % (state->phaseRange10 + 1)) * D_800BE9E4;
-    state->target4C = func_151423D8(state->phase50 - 0x40) * state->widthRange18 + state->widthBase14;
-    state->accum44 += state->rate20 * D_800BE9A4;
+    state->phase50 += (func_150ADA20() % (state->phaseRange10 + 1)) * gFrameTicks;
+    state->target4C = effect_cos_byte(state->phase50 - 0x40) * state->widthRange18 + state->widthBase14;
+    state->accum44 += state->rate20 * gFrameTimeStep;
     if (state->accum44 > 1.0f) {
         inverse = 1.0f / state->accum44;
-        step = D_800BE9A4;
+        step = gFrameTimeStep;
         direction = state->direction;
         scale = state->scale40;
         difference = state->target4C - state->scale40;
-        stepDelta = D_800BE9A4 * inverse;
+        stepDelta = gFrameTimeStep * inverse;
         scaleDelta = difference * inverse;
         do {
             state->spawn54 += state->spawnRate3C;
@@ -283,10 +283,10 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void **, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
     Vtx_t *vtx;
@@ -310,7 +310,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
     if (arg0->count >= 2) {
         func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
-            camera = &D_800DBFF0[arg2].position;
+            camera = &gCameras[arg2].position;
             settings = arg0->state;
             records = arg0->entries;
             flag = 1;
@@ -350,10 +350,10 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                 }
             }
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
-            gdl = func_15142B7C(gdl, 1, 0x160600);
-            gdl = func_1513F4E4(gdl, 0x4D, &flag);
-            gdl = func_15142C10(gdl, settings->color24, settings->color24, settings->color24, 0xFF, &flag);
-            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = render_set_geometry_mode(gdl, 1, 0x160600);
+            gdl = render_set_combine_mode(gdl, 0x4D, &flag);
+            gdl = render_set_env_color(gdl, settings->color24, settings->color24, settings->color24, 0xFF, &flag);
+            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags1E & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -467,7 +467,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                 gSP1Triangle(gdl++, 0, 1, 2, 0);
                 gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (curTexture < nextTexture) {
-                    func_10022EC0(vtx, vtx - 2, 0x20);
+                    memcpy(vtx, vtx - 2, 0x20);
                     vtx[-2].tc[0] -= 0x4000;
                     vtx++;
                     vtx[-2].tc[0] -= 0x4000;
@@ -591,10 +591,10 @@ void func_150B5088(TrailEffect *arg0) {
         speed = func_150ADA68() * preset->speedRange + preset->speed;
         angle1 = func_150ADA20() % 256;
         angle2 = func_150ADA20() % 256;
-        cosine1 = func_151423D8(angle1 - 0x40);
-        sine1 = func_151423D8(angle1);
-        cosine2 = func_151423D8(angle2 - 0x40);
-        sine2 = func_151423D8(angle2);
+        cosine1 = effect_cos_byte(angle1 - 0x40);
+        sine1 = effect_cos_byte(angle1);
+        cosine2 = effect_cos_byte(angle2 - 0x40);
+        sine2 = effect_cos_byte(angle2);
         x = state->direction.x + preset->radius * sine2 * cosine1;
         y = state->direction.y - preset->radius * cosine2;
         z = state->direction.z + preset->radius * sine2 * sine1;

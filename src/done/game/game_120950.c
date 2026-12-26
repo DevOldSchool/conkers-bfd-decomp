@@ -59,9 +59,9 @@ void func_150F34F4(struct127 *owner) {
     owner->unkAB = 1;
     owner->unk80 = 1;
     owner->unk222 = 0;
-    D_800CC288 = D_800BE710[0];
+    D_800CC288 = gControllerPressed[0];
     D_800CC284 = D_800BE728[0];
-    if ((D_80082FA0 >= D_800C3E78) && (D_800DDE3C[D_800C3E78] != 0) && (D_800DDDC8[D_800C3E78] > 0.75f) && (D_800E0B94 != 2)) {
+    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (D_800DDDC8[gDebugActorIndex] > 0.75f) && (D_800E0B94 != 2)) {
         D_800CC284->stick_x = 0;
         D_800CC284->stick_y = 0;
         D_800CC284->button = 0;
@@ -80,7 +80,7 @@ void func_150F34F4(struct127 *owner) {
             s32 slot;
 
             slot = owner->carriedActor - 100;
-            rider = &D_800CC2D0[slot];
+            rider = &gActors[slot];
             rider->carrierActor = 0;
             rider->xz_velocity = owner->xz_velocity;
             rider->scriptKey = 0x21;
@@ -113,7 +113,7 @@ void func_150F34F4(struct127 *owner) {
             if (owner->heightAboveGround > 30.0f) {
                 D_800D1580 = 0xFF010074;
                 func_1506E8D8();
-                func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
+                func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                 owner->carriedActor = D_800CC26D;
                 owner->unk102 = 1;
             }
@@ -140,8 +140,8 @@ void func_150F34F4(struct127 *owner) {
         } else {
             best = 1000.0f;
             for (i = 0; i < 25; i++) {
-                if ((D_800CC2D0[i].interaction_state != 0) && (D_800CC2D0[i].health != 0) && (D_800CC2D0[i].heightAboveGround == 0.0f) && (D_800CC2D0[i].scriptKey != 0x21) && ((D_800CC2D0[i].id == 0x9C) || (D_800CC2D0[i].id == 0x9D))) {
-                    dist = func_1505A6F8(D_800D154C, &D_800CC2D0[i]);
+                if ((gActors[i].interaction_state != 0) && (gActors[i].health != 0) && (gActors[i].heightAboveGround == 0.0f) && (gActors[i].scriptKey != 0x21) && ((gActors[i].id == 0x9C) || (gActors[i].id == 0x9D))) {
+                    dist = func_1505A6F8(D_800D154C, &gActors[i]);
                     if (dist < best) {
                         owner->unk222 = i;
                         best = dist;
@@ -250,10 +250,10 @@ void func_150F34F4(struct127 *owner) {
         }
         if (!(D_800CC284->button & 0x10)) {
             if ((D_800CC26D != 0) && (owner->carriedActor == 0)) {
-                if (D_800CC2D0[D_800CC26D - 100].heightAboveGround == 0.0f) {
-                    owner->y_position = D_800CC2D0[D_800CC26D - 100].y_position + 70.0f;
+                if (gActors[D_800CC26D - 100].heightAboveGround == 0.0f) {
+                    owner->y_position = gActors[D_800CC26D - 100].y_position + 70.0f;
                     owner->y_velocity = 20.0f;
-                    func_1505959C(&D_800CC2D0[D_800CC26D - 100], D_800C3E78);
+                    func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                     owner->carriedActor = D_800CC26D;
                     D_800D1580 = 0xFF010074;
                     func_1506E8D8();
@@ -265,7 +265,7 @@ void func_150F34F4(struct127 *owner) {
 
                     owner->unk25C &= ~2;
                     slot = owner->carriedActor - 100;
-                    rider = &D_800CC2D0[slot];
+                    rider = &gActors[slot];
                     rider->carrierActor = 0;
                     rider->xz_velocity = owner->xz_velocity;
                     rider->scriptKey = 0x21;
@@ -279,7 +279,7 @@ void func_150F34F4(struct127 *owner) {
                 }
             } else if ((D_800CC288 & 0x2000) && (owner->unk103 == 0)) {
                 count = 0;
-                if (D_800BE9F0 == LEVEL_W3_HAUNTED_HOUSE) {
+                if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
                     for (index = 0; index < 24; index++) {
                         if ((D_800CC5FC[index].interaction_state != 0) && (D_800CC5FC[index].id == 0x25)) {
                             count++;

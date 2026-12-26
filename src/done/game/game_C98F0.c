@@ -21,7 +21,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
         if (D_800C35EA[0] == 0) {
             s32 value;
 
-            value = D_800BE9F0;
+            value = gLevel;
             if (D_800D3840 == 6) {
                 func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             } else if (D_800D3840 == 3) {
@@ -42,10 +42,10 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
             if (D_800D3840 == 6) {
                 func_15022190(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             }
-            saved = D_800BE9F0;
-            D_800BE9F0 = LEVEL_GENERIC_CUTSCENES;
-            func_1501D348(D_800BE9F0, arg0, 0, 0, 0);
-            D_800BE9F0 = saved;
+            saved = gLevel;
+            gLevel = LEVEL_GENERIC_CUTSCENES;
+            func_1501D348(gLevel, arg0, 0, 0, 0);
+            gLevel = saved;
             return 1;
         }
         return 0;
@@ -58,7 +58,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
             // RULE-EXCEPTION: once-used copies, the reference reads arg2[2] and arg2[3] before the func_15022190 call and keeps them across it (0x1509C5E8 lw $t7,0x8($s0); 0x1509C5F4 sw $t7,0x30($sp); 0x1509C5F8 lw $v1,0xC($s0); 0x1509C664 lw $a3,0x30($sp)); passing arg2[2] and arg2[3] directly scores 1120
             flags = arg2[2];
             extra = arg2[3];
-            value = D_800BE9F0;
+            value = gLevel;
             if (D_800D3840 == 8) {
                 func_15022190(arg2[4], arg2[5], arg2[6], arg2[7] * (1.0f / 65536.0f));
             } else if (D_800D3840 == 5) {
@@ -71,8 +71,8 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     case 2: {
         s32 value;
 
-        // RULE-EXCEPTION: once-used copy, D_800BE9F0 loads into $v1 at 0x1509C694 before the D_800C35C2 store; a direct read scores 415
-        value = D_800BE9F0;
+        // RULE-EXCEPTION: once-used copy, gLevel loads into $v1 at 0x1509C694 before the D_800C35C2 store; a direct read scores 415
+        value = gLevel;
         D_800C35C2 = arg0 + 1;
         D_800C35C3 = value;
         D_800C3C99 = 1;
@@ -142,18 +142,18 @@ s32 func_1509C7C8(s32 arg0, s32 arg1, s32 *arg2) {
 /* Call context: func_150221E8: unique active project prototype */
 void func_15022190(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
-s32 *func_1505EEF4(s32);
+s32 *actor_find_by_spawn_index(s32);
 
 void func_1509C8FC(s32 arg0, s32 arg1) {
     f32 var_fv0;
     struct127 *temp_v0;
 
-    temp_v0 = (struct127 *)func_1505EEF4(arg0 & 0xFFF);
+    temp_v0 = (struct127 *)actor_find_by_spawn_index(arg0 & 0xFFF);
     if (temp_v0 != 0) {
-        if (D_800DBFF0->movementMode & 0x100) {
-            var_fv0 = D_800DBFF0->unk_760;
+        if (gCameras->movementMode & 0x100) {
+            var_fv0 = gCameras->unk_760;
         } else {
-            var_fv0 = D_800DBFF0->yaw;
+            var_fv0 = gCameras->yaw;
         }
         if (arg1 != 0) {
             func_150221E8((s16)(s32)temp_v0->x_position, (s16)(s32)temp_v0->y_position, (s16)(s32)temp_v0->z_position, var_fv0 + 180.0f);

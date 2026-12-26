@@ -49,7 +49,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 0:
         return 0;
     case 1:
-        if (D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
+        if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
             if (func_151420F8(arg1) != 0) {
                 return 6;
             }
@@ -63,7 +63,7 @@ s32 func_15146970(u32 arg0, void *arg1) {
     case 6: {
         const s32 ids[5] = { 0x401D, 0x401E, 0x401F, 0x4020, 0x4021 };
 
-        if (func_150A2AEC((struct127 *)arg1 - D_800CC2D0, 5, (s32 *)ids,
+        if (func_150A2AEC((struct127 *)arg1 - gActors, 5, (s32 *)ids,
                           (s32)arg1) == -1) {
             return -1;
         }
@@ -228,9 +228,9 @@ typedef struct Game173D40Particle {
     u8 pad64[0xC];
 } Game173D40Particle;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15130374(s32, u8, s32, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
 s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -267,7 +267,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.halfWidth = packet.halfHeight;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
@@ -285,7 +285,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.94000006f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
+        memcpy(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }

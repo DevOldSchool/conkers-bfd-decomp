@@ -34,7 +34,7 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (arg1 == 0) {
             vertices = D_800B0E10[0];
         } else {
-            vertices = D_800DBEF4[arg4].vertices[D_800BE9C0];
+            vertices = gPlacedObjects[arg4].vertices[gFrameBufferIndex];
         }
         groups = D_800B0E30[arg0];
         for (groupIndex = start; groupIndex < limit; groupIndex++) {
@@ -63,16 +63,16 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_15173C60(s32 arg0, s32 arg1) {
     func_151739B0(0, 0, arg0, arg1, 0);
 }
-/* Call context: func_151149AC: unique active project prototype */
+/* Call context: placed_object_find_by_id: unique active project prototype */
 /* Call context: func_151739B0: unique active project prototype */
 
 void func_15173C90(s32 arg0, s32 arg1, s32 objectId) {
     PlacedObject *temp_v0;
     s32 temp_a0;
 
-    temp_v0 = func_151149AC(objectId);
+    temp_v0 = placed_object_find_by_id(objectId);
     if (temp_v0 != 0) {
         temp_a0 = temp_v0->modelIndex & 0xFFFF7FFF;
-        func_151739B0(temp_a0, 1, arg0, arg1, temp_v0 - D_800DBEF4);
+        func_151739B0(temp_a0, 1, arg0, arg1, temp_v0 - gPlacedObjects);
     }
 }

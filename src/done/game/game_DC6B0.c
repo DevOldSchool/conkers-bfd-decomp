@@ -20,14 +20,14 @@ void func_150AF200(s32 arg0, s32 arg1) {
     s32 delta;
 
     if (D_800CC3D4 == 0) {
-        delta = (PlacedObject *)func_151149AC((u8)arg0) - D_800DBEF4;
+        delta = (PlacedObject *)placed_object_find_by_id((u8)arg0) - gPlacedObjects;
         if (D_800DBF94[delta] & 1) {
-            func_1505D024(D_800CC2D0, 0x3F, 0x6E00, -1);
+            func_1505D024(gActors, 0x3F, 0x6E00, -1);
             return;
         }
-        delta = (PlacedObject *)func_151149AC((u8)arg1) - D_800DBEF4;
+        delta = (PlacedObject *)placed_object_find_by_id((u8)arg1) - gPlacedObjects;
         if (D_800DBF94[delta] & 1) {
-            func_1505D024(D_800CC2D0, 0x3F, 0xEE00, -1);
+            func_1505D024(gActors, 0x3F, 0xEE00, -1);
         }
     }
 }
@@ -63,14 +63,14 @@ typedef struct GameAF328Extension {
     f32 x, y, scale;
 } GameAF328Extension;
 f32 func_150ADA68(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150AF328(TimedEffect *arg0) {
     GameAF328State *state;
     GameAF328Packet packet;
 
     state = (GameAF328State *)(arg0 + 1);
-    state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * D_800BE9A4;
+    state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * gFrameTimeStep;
     if (state->counter > 1.0f) {
         GameAF328Extension extension;
         extension.scale = 0.97047f;
@@ -122,7 +122,7 @@ void func_150AF328(TimedEffect *arg0) {
             packet.halfWidth = packet.halfHeight = func_150ADA68() * 71.0f + 80.0f;
             result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extension, 0x10);
+                memcpy(result + 1, &extension, 0x10);
             }
             state->counter -= 1.0f;
         } while (state->counter > 1.0f);
@@ -216,7 +216,7 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
     GameDC6B0SmokePacket spark;
 
     timers = &arg0->timers;
-    timers->puff -= D_800BE9E4;
+    timers->puff -= gFrameTicks;
     if (timers->puff < 0) {
         puff.motion.x = func_150ADA68() * 280.0f + -140.0f;
         puff.motion.y = func_150ADA68() * 50.0f;
@@ -257,11 +257,11 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.view = 0;
         result = func_1515548C(&puff.packet, 6, 0, 0, 0x10, arg0->group, arg0->owner);
         if (result != NULL) {
-            func_10022EC0(result + 1, &puff.motion, sizeof(puff.motion));
+            memcpy(result + 1, &puff.motion, sizeof(puff.motion));
         }
         timers->puff = func_150ADA20() % 41U + 45;
     }
-    timers->spark -= D_800BE9E4;
+    timers->spark -= gFrameTicks;
     if (timers->spark < 0) {
         spark.x = func_150ADA68() * 280.0f + -140.0f;
         spark.y = func_150ADA68() * 200.0f + -100.0f;
@@ -300,14 +300,14 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_150AFBF4(ScreenEffect *arg0) {
     f32 *temp_v1;
 
     temp_v1 = (f32 *)(arg0 + 1);
-    temp_v1[2] = (temp_v1[3] * D_800BE9A4) + temp_v1[2];
-    temp_v1[2] = func_15144B68(temp_v1[2]);
+    temp_v1[2] = (temp_v1[3] * gFrameTimeStep) + temp_v1[2];
+    temp_v1[2] = math_wrap_two_pi(temp_v1[2]);
     arg0->x = (f32) (temp_v1[0] + (temp_v1[1] * func_15047D60(temp_v1[2])));
     return 1;
 }
@@ -324,8 +324,8 @@ void func_150AFDB0(void) {
     D_800DD190++;
     while (node != 0) {
         D_800DD198[D_800DD190] = node->next;
-        if (D_800C3E78 == ((Game19A8B0Emitter *)node)->data[0x1B]) {
-            func_1516972C(node);
+        if (gDebugActorIndex == ((Game19A8B0Emitter *)node)->data[0x1B]) {
+            effect_destroy(node);
         }
         node = D_800DD198[D_800DD190];
     }
@@ -377,7 +377,7 @@ void func_15179008(s32);
 void func_150AF200(s32, s32);
 
 void level_the_windmill_update(s32 arg0) {
-    if (D_800BE9F0 == LEVEL_THE_WINDMILL) {
+    if (gLevel == LEVEL_THE_WINDMILL) {
         func_15179008(0);
         func_150AF200(0xE2, 0xE1);
         return;
@@ -416,7 +416,7 @@ typedef struct GameDC6B0Link {
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
     GameDC6B0Packet packet;
@@ -431,7 +431,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
     delta.x = arg1->x - arg0->x;
     delta.y = arg1->y - arg0->y;
     delta.z = arg1->z - arg0->z;
-    if (func_15145128(&delta.x, &delta.x, &length, &inverse_length) != 0) {
+    if (vector_normalize(&delta.x, &delta.x, &length, &inverse_length) != 0) {
         packet.field4 = packet.field0 = 1.0f;
         packet.field8 = packet.fieldC = 0.7f;
         packet.position = *arg0;
@@ -441,7 +441,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
         func_15145974(&packet.velocity, &packet.rotationY, &packet.rotationX);
         packet.scale.z = packet.scale.y = packet.scale.x = 1.0f;
         packet.rotationZ = 0.0f;
-        packet.rotationSpeed = D_800A5480;
+        packet.rotationSpeed = gVectorZero;
         packet.flags = 0x19A0;
         packet.timer = 0x12C;
         packet.field56 = 0xD2;
@@ -466,7 +466,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
         created = func_1513264C(&packet, 3, 0xFF, 0, 4, arg2, group);
         if (created != 0) {
             slot = (void **)(created + 1);
-            func_10022EC0(slot, &link.zero, 4);
+            memcpy(slot, &link.zero, 4);
             link.object = created;
             *slot = func_151B7328(&link, 1, 8, arg2, group);
         }
@@ -478,7 +478,7 @@ void func_150B02C0(ModelEffect *arg0) {
     void **field_170 = (void **)(arg0 + 1);
 
     if (*field_170 != 0) {
-        func_1516972C((void *)*field_170);
+        effect_destroy((void *)*field_170);
     }
 }
 
@@ -597,13 +597,13 @@ void func_150B0348(struct127 *arg0, s32 arg1, s32 group) {
     func_15152190(&emission, D_8009F790, D_8009F7A4, 5, 65.0f, 0, *((u8 *) &arg1 + 3), group);
 }
 
-/* Call context: func_151149AC: unique active project prototype */
+/* Call context: placed_object_find_by_id: unique active project prototype */
 
 s32 func_150B060C(u8 objectId, void *arg1) {
     PlacedObject *temp_v0;
     PlacedObject *temp_v1;
 
-    temp_v0 = func_151149AC(objectId);
+    temp_v0 = placed_object_find_by_id(objectId);
     ((Game16DC80Reach *)arg1)->object = temp_v0;
     if (temp_v0 == 0) {
         return 0;

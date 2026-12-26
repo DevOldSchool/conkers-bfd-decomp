@@ -50,17 +50,17 @@ typedef struct Game1A0100Attachment {
 
 void func_15172D80(s32 arg0) {
     if (D_800DD2B0[arg0] != -1) {
-        if (D_800CC2D0[arg0].health == 0) {
+        if (gActors[arg0].health == 0) {
             D_800DD2B0[arg0] = -1;
             func_1517EE40(0, 0, 0, 0x32, 0, arg0);
         }
         if (func_1517F40C(arg0) != 0) {
-            if (D_800BE9F0 != D_800DD2B0[arg0]) {
+            if (gLevel != D_800DD2B0[arg0]) {
                 func_1501C730(1, D_800DD2B0[arg0], 0, 0, 0);
                 return;
             }
             func_15172CA8(arg0);
-            func_15172D28(&D_800CC2D0[arg0], D_800DD2C0[arg0]);
+            func_15172D28(&gActors[arg0], D_800DD2C0[arg0]);
         }
     }
 }
@@ -77,7 +77,7 @@ void func_15172E7C(struct127 *actor, s32 arg1, s32 arg2) {
                 D_800DD2B0[slot] = arg1;
                 D_800DD2C0[slot] = arg2;
             }
-        } else if (arg1 == D_800BE9F0) {
+        } else if (arg1 == gLevel) {
             func_15172D28(actor, arg2);
         }
     }

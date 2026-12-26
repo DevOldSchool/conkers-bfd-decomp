@@ -23,7 +23,7 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
     s32 first;
     GameCommand *cursor;
 
-    actor = &D_800CC2D0[arg1];
+    actor = &gActors[arg1];
     cursor = arg0;
     if (actor->jointMatrices == 0) {
         arg0->opcode = 0x1000;
@@ -68,7 +68,7 @@ void func_15033FE0(GameCommand *arg0, s32 arg1) {
 }
 
 GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
-    struct127 *actor = &D_800CC2D0[arg1];
+    struct127 *actor = &gActors[arg1];
     struct126 *nested = actor->extension;
 
     if (nested != 0 && !(actor->unk2F8 & 0x80)) {
@@ -94,10 +94,10 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
         arg0++;
         arg0[-1].value = actor->aimPitch * 0xC8;
     }
-    if (D_800CC2D0[D_800C3E78].extension != NULL && D_800CC2D0[D_800C3E78].extension->aimYawOffset != 0) {
+    if (gActors[gDebugActorIndex].extension != NULL && gActors[gDebugActorIndex].extension->aimYawOffset != 0) {
         arg0->opcode = 8;
         arg0++;
-        arg0[-1].value = -D_800CC2D0[D_800C3E78].extension->aimYawOffset;
+        arg0[-1].value = -gActors[gDebugActorIndex].extension->aimYawOffset;
     }
     return arg0;
 }
@@ -105,7 +105,7 @@ GameCommand *func_150341BC(GameCommand *arg0, s32 arg1) {
 GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
     struct127 *actor;
 
-    actor = &D_800CC2D0[arg1];
+    actor = &gActors[arg1];
     if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
@@ -116,7 +116,7 @@ GameCommand *func_15034340(GameCommand *arg0, s32 arg1) {
 GameCommand *func_150343B0(GameCommand *arg0, s32 arg1) {
     struct127 *actor;
 
-    actor = &D_800CC2D0[arg1];
+    actor = &gActors[arg1];
     if (actor->aimPitch != 0) {
         arg0->opcode = 6;
         arg0++;
@@ -129,7 +129,7 @@ GameCommand *func_15034420(GameCommand *arg0, s32 arg1) {
     s16 part;
     s16 value;
 
-    value = (f32)D_800CC2D0[arg1].unk2E4.w * 18.204445f;
+    value = (f32)gActors[arg1].unk2E4.w * 18.204445f;
     part = value >> 4;
     value -= part;
     arg0[0].value = part;

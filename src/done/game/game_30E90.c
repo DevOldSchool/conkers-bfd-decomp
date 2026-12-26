@@ -40,7 +40,7 @@ typedef struct Game30E90Entry {
     u8 unk_42[0x2];
 } Game30E90Entry;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
 s32 func_1502B7F0(s32 *, s32, ...);
 s32 func_1510CE60(s8 *, s32, s32, s32, s16 **);
@@ -74,24 +74,24 @@ void func_150039E0(s32 level, s32 arg1) {
     D_800BE2A0 = D_800BE2A2 = D_800BE2A4 = 0;
     size = func_1502B7F0((s32 *)&entries, 2, 0xB, level);
     D_800DBF00 = size / sizeof(Game30E90Entry);
-    D_800DBEF0 = D_800DBF00;
+    gPlacedObjectCount = D_800DBF00;
     D_800DBF98 = (u32)func_1502B7F0((s32 *)&extraEntries, 3, 0xC, level, 2) / sizeof(Game30E90Entry);
-    D_800DBEF0 += D_800DBF98;
-    D_800DBEF4 = func_10003C40(D_800DBEF0 * sizeof(PlacedObject), 1, 2, 0);
-    if (D_800DBEF4 == NULL) {
-        D_800DBEF0 = 0;
+    gPlacedObjectCount += D_800DBF98;
+    gPlacedObjects = memory_alloc(gPlacedObjectCount * sizeof(PlacedObject), 1, 2, 0);
+    if (gPlacedObjects == NULL) {
+        gPlacedObjectCount = 0;
         D_800DBF98 = 0;
         D_800DBF00 = 0;
         return;
     }
     list = entries;
-    for (index = 0; index < D_800DBEF0; index++) {
+    for (index = 0; index < gPlacedObjectCount; index++) {
         if (index == D_800DBF00) {
             list = &extraEntries[-index];
         }
         match = 0;
         special = 0;
-        object = &D_800DBEF4[index];
+        object = &gPlacedObjects[index];
         object->x = list[index].x;
         object->y = list[index].y;
         object->z = list[index].z;
@@ -145,7 +145,7 @@ void func_150039E0(s32 level, s32 arg1) {
             type = list[index].type;
             for (other = D_800DBF00; other < index; other++) {
                 if (list[other].commands != list[index].commands || list[other].type != list[index].type ||
-                    D_800DBEF4[other].commands == NULL) {
+                    gPlacedObjects[other].commands == NULL) {
                     continue;
                 }
                 match = other + 1;
@@ -156,11 +156,11 @@ void func_150039E0(s32 level, s32 arg1) {
                 object->model = model;
             }
             if (match != 0) {
-                object->sourceVertices = D_800DBEF4[match - 1].sourceVertices;
-                object->commands = D_800DBEF4[match - 1].commands;
-                object->unk_9C = D_800DBEF4[match - 1].unk_9C;
-                object->vertexCount = D_800DBEF4[match - 1].vertexCount;
-                object->materials = D_800DBEF4[match - 1].materials;
+                object->sourceVertices = gPlacedObjects[match - 1].sourceVertices;
+                object->commands = gPlacedObjects[match - 1].commands;
+                object->unk_9C = gPlacedObjects[match - 1].unk_9C;
+                object->vertexCount = gPlacedObjects[match - 1].vertexCount;
+                object->materials = gPlacedObjects[match - 1].materials;
             } else {
                 object->sourceVertices = model->vertices;
                 object->commands = model->commands;
@@ -215,7 +215,7 @@ void func_150039E0(s32 level, s32 arg1) {
             if ((u32)object->commands == 1 || (u32)object->commands == 2) {
                 for (other = 0; other < index; other++) {
                     if (list[other].commands == list[index].commands && list[other].type == list[index].type &&
-                        D_800DBEF4[other].commands != NULL) {
+                        gPlacedObjects[other].commands != NULL) {
                         match = other + 1;
                         break;
                     }
@@ -228,10 +228,10 @@ void func_150039E0(s32 level, s32 arg1) {
                     object->materials = sharedModel->materials;
                     object->unk_9C = sharedModel->unk_08;
                 } else {
-                    object->vertexCount = D_800DBEF4[match - 1].vertexCount;
-                    object->sourceVertices = D_800DBEF4[match - 1].sourceVertices;
-                    object->materials = D_800DBEF4[match - 1].materials;
-                    object->unk_9C = D_800DBEF4[match - 1].unk_9C;
+                    object->vertexCount = gPlacedObjects[match - 1].vertexCount;
+                    object->sourceVertices = gPlacedObjects[match - 1].sourceVertices;
+                    object->materials = gPlacedObjects[match - 1].materials;
+                    object->unk_9C = gPlacedObjects[match - 1].unk_9C;
                 }
                 if ((s32)object->commands == 2) {
                     object->viewMask = 0;
@@ -241,7 +241,7 @@ void func_150039E0(s32 level, s32 arg1) {
                 if (match == 0) {
                     object->commands = sharedModel->commands;
                 } else {
-                    object->commands = D_800DBEF4[match - 1].commands;
+                    object->commands = gPlacedObjects[match - 1].commands;
                 }
                 object->effectFlags = list[index].effectFlags;
                 object->model = NULL;
@@ -268,14 +268,14 @@ void func_150039E0(s32 level, s32 arg1) {
             func_15004CE0((s8 *)object->commands, (s32)model);
         }
     }
-    for (index = 0; index < D_800DBEF0; index++) {
-        object = &D_800DBEF4[index];
+    for (index = 0; index < gPlacedObjectCount; index++) {
+        object = &gPlacedObjects[index];
         if (object->sourceVertices == NULL) {
             continue;
         }
         if ((object->flags70 & 1) == 1) {
-            object->vertices[0] = func_10003C40(object->vertexCount * sizeof(Vtx), 1, 2, 0);
-            object->vertices[1] = func_10003C40(object->vertexCount * sizeof(Vtx), 1, 2, 0);
+            object->vertices[0] = memory_alloc(object->vertexCount * sizeof(Vtx), 1, 2, 0);
+            object->vertices[1] = memory_alloc(object->vertexCount * sizeof(Vtx), 1, 2, 0);
         } else {
             object->vertices[0] = object->vertices[1] = object->sourceVertices;
         }
@@ -290,40 +290,40 @@ void func_150039E0(s32 level, s32 arg1) {
             }
         }
     }
-    D_800DBEE0 = func_10003C40(D_800DBEF0 * 0x40, 1, 2, 0);
-    D_800DBEE4 = func_10003C40(D_800DBEF0 * 0x40, 1, 2, 0);
-    D_800DBEF8 = func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
-    D_800DBEFC = func_10003C40(D_800DBEF0, 1, 0, 0);
+    D_800DBEE0 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
+    D_800DBEE4 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
+    D_800DBEF8 = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
+    D_800DBEFC = memory_alloc(gPlacedObjectCount, 1, 0, 0);
     for (index = 0; index < 4; index++) {
-        D_800DBED0[index] = func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
+        D_800DBED0[index] = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     }
-    D_800DBF94 = func_10003C40(D_800DBEF0 * 4, 1, 0, 0);
-    for (index = 0; index < D_800DBEF0; index++) {
+    D_800DBF94 = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
+    for (index = 0; index < gPlacedObjectCount; index++) {
         D_800DBF94[index] = 0;
     }
-    for (index = D_800DBF00; index < D_800DBEF0; index++) {
-        if (D_800DBEF4[index].objectId == 0) {
-            D_800DBEF4[index].objectId = placed_object_choose_id(0);
+    for (index = D_800DBF00; index < gPlacedObjectCount; index++) {
+        if (gPlacedObjects[index].objectId == 0) {
+            gPlacedObjects[index].objectId = placed_object_choose_id(0);
         }
     }
 }
 
 void func_15004574(void) {
     if (D_800DBF88 != 0xFF) {
-        D_800DBF8C = (s32)D_800DBEF4[D_800DBF88].commands;
-        D_800DBF90 = (s32)D_800DBEF4[D_800DBF88].sourceVertices;
+        D_800DBF8C = (s32)gPlacedObjects[D_800DBF88].commands;
+        D_800DBF90 = (s32)gPlacedObjects[D_800DBF88].sourceVertices;
     }
 }
 
 void func_150045BC(void) {
 }
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 void placed_object_reset_vertex_cache_slots(void);
 void func_150A44F0(s32, void *, s32);
 void func_150A7790(void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A7BC0(void *);
-void func_1511490C(void *, void *);
+void placed_object_build_transform(void *, void *);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_1510F800(s32);
 void func_151150B0(PlacedObject *);
@@ -344,25 +344,25 @@ void func_150045C4(s32 level) {
     placed_object_reset_vertex_cache_slots();
     func_150A7BC0(D_800DBF08);
     func_150A7BC0(D_800DBF48);
-    for (index = 0; index < D_800DBEF0; index++) {
-        object = &D_800DBEF4[index];
+    for (index = 0; index < gPlacedObjectCount; index++) {
+        object = &gPlacedObjects[index];
         if (object->update == NULL ||
             object->update == func_15116058 ||
             object->update == func_15116110) {
             object->transformSource = 3;
         }
         if (!(object->flags70 & 1)) {
-            func_1511490C(matrix, object);
-            func_150A7790(matrix, (s32)(*D_80089250[D_800BE9C0] + (index << 6)));
-            other = D_800BE9C0 == 0;
-            func_10023A10(*D_80089250[D_800BE9C0] + (index << 6),
+            placed_object_build_transform(matrix, object);
+            func_150A7790(matrix, (s32)(*D_80089250[gFrameBufferIndex] + (index << 6)));
+            other = gFrameBufferIndex == 0;
+            bcopy(*D_80089250[gFrameBufferIndex] + (index << 6),
                          *D_80089250[other] + (index << 6), 0x40);
         }
         if (object->update == func_151150B0) {
             object->update = NULL;
         }
         if ((object->flags70 & 1) == 1) {
-            func_1511490C(matrix, object);
+            placed_object_build_transform(matrix, object);
             for (vertexIndex = 0; vertexIndex < object->vertexCount; vertexIndex++) {
                 func_150A7960(matrix, object->sourceVertices[vertexIndex].v.ob[0],
                               object->sourceVertices[vertexIndex].v.ob[1],
@@ -371,7 +371,7 @@ void func_150045C4(s32 level) {
                 object->vertices[0][vertexIndex].v.ob[1] = y;
                 object->vertices[0][vertexIndex].v.ob[2] = z;
             }
-            func_10023A10(object->vertices[0], object->vertices[1],
+            bcopy(object->vertices[0], object->vertices[1],
                           object->vertexCount * sizeof(Vtx));
         }
         func_1510F800(2);
@@ -380,8 +380,8 @@ void func_150045C4(s32 level) {
             func_150A44F0(1, D_800D37E0, 1);
         }
     }
-    for (index = 0; index < D_800DBEF0; index++) {
-        object = &D_800DBEF4[index];
+    for (index = 0; index < gPlacedObjectCount; index++) {
+        object = &gPlacedObjects[index];
         if (object->disabled == 1) {
             continue;
         }
@@ -432,7 +432,7 @@ void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
 void placed_object_reset_vertex_cache_slots(void) {
     s32 objectIndex;
 
-    for (objectIndex = 0; objectIndex < D_800DBEF0; objectIndex++) {
+    for (objectIndex = 0; objectIndex < gPlacedObjectCount; objectIndex++) {
         D_800DBEF8[objectIndex] = 0;
         D_800DBEFC[objectIndex] = 0;
     }
@@ -480,8 +480,8 @@ s32 placed_object_choose_id(s32 arg0) {
 
     if (arg0 == 0) {
         candidateObjectId = 1;
-        for (objectIndex = (arg0 = D_800DBF00); objectIndex < D_800DBEF0; objectIndex++) {
-            if (candidateObjectId == D_800DBEF4[objectIndex].objectId) {
+        for (objectIndex = (arg0 = D_800DBF00); objectIndex < gPlacedObjectCount; objectIndex++) {
+            if (candidateObjectId == gPlacedObjects[objectIndex].objectId) {
                 candidateObjectId++;
                 objectIndex = arg0 - 1;
             }
@@ -493,8 +493,8 @@ s32 placed_object_choose_id(s32 arg0) {
     } else {
         arg0 = 0xFF - D_800DBF00;
         candidateObjectId = arg0;
-        for (objectIndex = 0; objectIndex < D_800DBEF0; objectIndex++) {
-            if (candidateObjectId == D_800DBEF4[objectIndex].objectId) {
+        for (objectIndex = 0; objectIndex < gPlacedObjectCount; objectIndex++) {
+            if (candidateObjectId == gPlacedObjects[objectIndex].objectId) {
                 candidateObjectId--;
                 objectIndex = -1;
             }

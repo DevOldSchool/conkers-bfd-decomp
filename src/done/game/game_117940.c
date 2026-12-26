@@ -23,7 +23,7 @@ f32 func_150EA490(Game117940State *arg0) {
     Game117940Phase *phase = &arg0->phase;
     f32 result;
 
-    result = (func_151423D8((phase->phase_80 >> 16) - 0x40) * phase->amplitude_8C) + phase->base_88;
-    phase->phase_80 += (u32)phase->phase_step_84 * (u32)D_800BE9E4;
+    result = (effect_cos_byte((phase->phase_80 >> 16) - 0x40) * phase->amplitude_8C) + phase->base_88;
+    phase->phase_80 += (u32)phase->phase_step_84 * (u32)gFrameTicks;
     return result;
 }

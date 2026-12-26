@@ -24,7 +24,7 @@ typedef union Game70200Command {
 } Game70200Command;
 
 Gfx *func_15043384(Gfx *dl);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_15042D50(void) {
     D_800CBD64 = 0;
@@ -95,7 +95,7 @@ typedef struct Game70200TextNode {
     u8 text[0x40];
 } Game70200TextNode;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 s32 sprintf(u8 *, const u8 *, ...);
 /* Eight-byte HUD selector metadata at D_800859E0; scaleByte is divided by 128. */
 typedef struct Game70200Effect {
@@ -169,7 +169,7 @@ void func_15042ECC(u8 *format, s32 *argumentWords) {
     argumentIndex = 0;
     conversion = &D_80085CC4;
     while (*format != 0) {
-        local.node = func_10003C40(sizeof(Game70200TextNode), 1, 0, 1);
+        local.node = memory_alloc(sizeof(Game70200TextNode), 1, 0, 1);
         if (local.node == 0) {
             return;
         }
@@ -310,7 +310,7 @@ void func_1504332C(u8 red, u8 green, u8 blue, u8 alpha) {
     D_800CBD62 = blue;
     D_800CBD63 = alpha;
 }
-void func_10004074(s32);
+void memory_free(s32);
 s32 strlen(const void *);
 void *func_150417AC(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
 void func_150428D4(const void *, s32 *, s32 *, s32 *);
@@ -360,7 +360,7 @@ Gfx *func_15043384(Gfx *dl) {
                 // RULE-EXCEPTION: reuse, pulse holds the attached anchor here, the summed alpha and the animation frame below; a separate s32 local for any one of them makes the frame 0xF0 not 0xE8 (0x15043384 addiu sp,sp,-232) and scores 110 (anchor), 145 (alpha) or 85 (frame); all three separate 0xF8 and 134
                 pulse = (s32)text->attachedObject;
                 if (pulse != 0) {
-                    D_80082FA4 = 0;
+                    gViewCurrent = 0;
                     visible = func_1509563C(((Game70200Anchor *)pulse)->x, ((Game70200Anchor *)pulse)->y + (f32)text->yOrVerticalOffset, ((Game70200Anchor *)pulse)->z, &projected_x, &projected_y,
                                             &projected_z, &projected_w, 30000.0f);
                     if (visible != 0) {
@@ -432,7 +432,7 @@ Gfx *func_15043384(Gfx *dl) {
                 }
             }
             next = text->next;
-            func_10004074((s32)text);
+            memory_free((s32)text);
             text = next;
         }
         gDPPipeSync(dl++);
@@ -479,7 +479,7 @@ s32 func_15043A20(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4) {
             } else {
                 count = arg4;
             }
-            func_10022EC0((u8 *)arg0 + arg2, arg3, count);
+            memcpy((u8 *)arg0 + arg2, arg3, count);
             arg2 += count;
             arg3 = (s32 *)((u8 *)arg3 + count);
             arg4 -= count;
@@ -500,7 +500,7 @@ s32 func_15043AC8(s32 arg0, s32 arg1, s32 arg2, s32 *arg3, s32 arg4) {
             } else {
                 count = arg4;
             }
-            func_10022EC0(arg3, (u8 *)arg0 + arg2, count);
+            memcpy(arg3, (u8 *)arg0 + arg2, count);
             arg2 += count;
             arg3 = (s32 *)((u8 *)arg3 + count);
             arg4 -= count;

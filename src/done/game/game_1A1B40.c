@@ -34,11 +34,11 @@ void func_15174690(s32 arg0, s32 arg1, s32 arg2, u32 arg3, s32 arg4, s32 arg5, s
     s32 offset;
     Game1A1B40Effect effect;
 
-    if (D_800CC2D0[arg0].in_water == 0 && D_800CC2D0[arg0].waterY == -10000.0f) {
-        x = D_800CC2D0[arg0].x_position;
-        y = D_800CC2D0[arg0].y_position + 5.0f;
-        z = D_800CC2D0[arg0].z_position;
-        angle = D_800CC2D0[arg0].yaw * 0.017453292f;
+    if (gActors[arg0].in_water == 0 && gActors[arg0].waterY == -10000.0f) {
+        x = gActors[arg0].x_position;
+        y = gActors[arg0].y_position + 5.0f;
+        z = gActors[arg0].z_position;
+        angle = gActors[arg0].yaw * 0.017453292f;
         x -= 10.0f * func_15047D60(angle);
         z -= 10.0f * func_15047C00(angle);
         if (arg1 != 0) {
@@ -87,7 +87,7 @@ void func_15174920(Game1944C0MovingEffect *arg0) {
     if (value >= 0xC9) {
         value = 0xC8;
     }
-    value -= D_800BE9E4 * arg0->unk_18;
+    value -= gFrameTicks * arg0->unk_18;
     if (value < 0) {
         arg0->lifetime = 0;
         return;

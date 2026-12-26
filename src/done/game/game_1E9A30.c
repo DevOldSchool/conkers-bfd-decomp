@@ -29,7 +29,7 @@ void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     actor = (s32)((EffectOwner *)(arg0 + 1))->actor;
     if (arg2 == 0) {
         if ((actor == arg1->subject.address) || (((EffectOwner *)(arg0 + 1))->actorKey == arg1->unk_04.key)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         temp_v0 = (EffectOwner *)(arg0 + 1);
@@ -71,7 +71,7 @@ s32 func_151BC64C(TrailEffect *actor) {
                 cursor = actor->capacity - 1;
             }
             entry = &entries[cursor];
-            entry->lifetime -= D_800BE9E4;
+            entry->lifetime -= gFrameTicks;
             lifetime = entry->lifetime;
             if (lifetime < 0) {
                 if (cursor != actor->tail) {
@@ -131,8 +131,8 @@ s32 func_151BC794(TrailEffect *arg0) {
     delta.x = arg0->position.x - part->unk_8.x;
     delta.y = arg0->position.y - part->unk_8.y;
     delta.z = arg0->position.z - part->unk_8.z;
-    distance = func_15143E64(&delta);
-    part->unk_14 += distance * 0.048708f * D_800BE9A4;
+    distance = vector_length(&delta);
+    part->unk_14 += distance * 0.048708f * gFrameTimeStep;
     part->unk_1C += distance * 9.708836f;
     if (part->unk_14 > 1.0f) {
         f32 scale;
@@ -148,7 +148,7 @@ s32 func_151BC794(TrailEffect *arg0) {
         f32 turn;
 
         scale = 1.0f / part->unk_14;
-        height = part->unk_18 + D_800BE9A4;
+        height = part->unk_18 + gFrameTimeStep;
         position = part->unk_8;
         angle = part->unk_20;
         heightStep = -(height * scale);
@@ -196,12 +196,12 @@ s32 func_151BC794(TrailEffect *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     Vtx_t *vtx;
@@ -226,13 +226,13 @@ Gfx *func_151BCA90(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
         func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             records = arg0->points;
-            camera = func_15144B34(arg2);
+            camera = camera_get_position(arg2);
             flag = 1;
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
-            gdl = func_15142C10(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
-            gdl = func_1513F4E4(gdl, 0x4E, &flag);
-            gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+            gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
+            gdl = render_set_combine_mode(gdl, 0x4E, &flag);
+            gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
+            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -438,7 +438,7 @@ typedef struct {
     u8 pad3E[2];
 } Game1E9A30Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
 void func_151BD2F8(struct127 *arg0, s32 arg1, s32 arg2) {
@@ -468,13 +468,13 @@ void func_151BD2F8(struct127 *arg0, s32 arg1, s32 arg2) {
         spawn.copyValue = 0;
         result = func_15134DAC(&spawn.id, 2);
         if (result != 0) {
-            func_10022EC0(result + 1, &spawn.copyValue, 2);
+            memcpy(result + 1, &spawn.copyValue, 2);
         }
         spawn.x1 = -spawn.x1;
         spawn.x2 = -spawn.x2;
         result = func_15134DAC(&spawn.id, 2);
         if (result != 0) {
-            func_10022EC0(result + 1, &spawn.copyValue, 2);
+            memcpy(result + 1, &spawn.copyValue, 2);
         }
     }
 }
@@ -568,8 +568,8 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
         particle.originZ = arg5->actor->z_position;
         spawned = func_15130374(&particle, 1, 0x10, arg5->unk_0C, arg5->link.group);
         if (spawned != NULL) {
-            func_10022EC0(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
-            func_10022EC0(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);
+            memcpy(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
+            memcpy(&((Game1E9A30Payload *)(spawned + 1))->owner, &owner, 8);
         }
     }
 }
@@ -578,7 +578,7 @@ f32 func_151BD750(BloodSprayEffect *arg0) {
     f32 result;
 
     result = (((f32) *(s16 *)(arg0 + 1) * 2) * 0.001f) + 0.040000003f;
-    *(s16 *)(arg0 + 1) += D_800BE9E4;
+    *(s16 *)(arg0 + 1) += gFrameTicks;
     return result;
 }
 /* Call context: func_1513170C: unique active project prototype */
@@ -679,10 +679,10 @@ void func_151BD828(struct127 *owner, u8 arg1, s32 group) {
     burst.sparks[1] = 0;
     burst.glows[0] = 0;
     burst.glows[1] = 0;
-    object = func_15149130(0x12C, -1, 0x40, -1, 0, 0x33, 0x18, arg1, group);
+    object = timer_callback_object_create(0x12C, -1, 0x40, -1, 0, 0x33, 0x18, arg1, group);
     if (object != NULL) {
         data = (Game127060BurstData *)(object + 1);
-        func_10022EC0(data, &burst, sizeof(burst));
+        memcpy(data, &burst, sizeof(burst));
         {
             Game127060BurstSpark spark;
             Game1E9A30BurstEffect sparkEffect;
@@ -722,8 +722,8 @@ void func_151BD828(struct127 *owner, u8 arg1, s32 group) {
             spark.field2C = 160.0f;
             spark.field30 = 95.0f;
             spark.field34 = 207.5f;
-            sparkEffect.position = D_800A5480;
-            sparkEffect.field28 = D_800A5480;
+            sparkEffect.position = gVectorZero;
+            sparkEffect.field28 = gVectorZero;
             sparkEffect.field34 = 1.0f;
             sparkEffect.field38 = 1.0f;
             sparkEffect.field3C = 1.0f;
@@ -737,7 +737,7 @@ void func_151BD828(struct127 *owner, u8 arg1, s32 group) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
                     ((func_150ADA20() & 1) ? 2 : 0) + 1, 0, 0, 0x5C, arg1, group);
                 if (data->sparks[spark.index] != 0) {
-                    func_10022EC0(data->sparks[spark.index] + 1, &spark, sizeof(spark));
+                    memcpy(data->sparks[spark.index] + 1, &spark, sizeof(spark));
                 }
             }
         }
@@ -792,8 +792,8 @@ void func_151BD828(struct127 *owner, u8 arg1, s32 group) {
             glowEffect.color[3] = 0xFF;
             glowEffect.width = 100.0f;
             glowEffect.height = 100.0f;
-            glowEffect.position = D_800A5480;
-            glowEffect.field28 = D_800A5480;
+            glowEffect.position = gVectorZero;
+            glowEffect.field28 = gVectorZero;
             glowEffect.field34 = 1.0f;
             glowEffect.field38 = 1.0f;
             glowEffect.field3C = 1.0f;
@@ -807,7 +807,7 @@ void func_151BD828(struct127 *owner, u8 arg1, s32 group) {
             for (glow.index = 0; glow.index < 2; glow.index++) {
                 data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
                 if (data->glows[glow.index] != 0) {
-                    func_10022EC0(data->glows[glow.index] + 1, &glow, sizeof(glow));
+                    memcpy(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
             }
         }
@@ -872,7 +872,7 @@ void func_151BDD8C(TimedEffect *arg0) {
         }
     }
     {
-        s32 player = owner - D_800CC2D0;
+        s32 player = owner - gActors;
 
         if (player < 4) {
             u8 i;
@@ -914,7 +914,7 @@ void func_151BE0AC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
         if (arg1->unk_04.key == temp_a2->id) {
         hit:
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         func_15169850((s32) arg1, arg2, (s32) temp_a2, (s32) &temp_a2->id, (s32) arg0);
@@ -926,16 +926,16 @@ void func_151BE138(TimedEffect *arg0) {
 
     sub = (void **)(arg0 + 1);
     if (sub[2] != NULL) {
-        func_1516972C(sub[2]);
+        effect_destroy(sub[2]);
     }
     if (sub[3] != NULL) {
-        func_1516972C(sub[3]);
+        effect_destroy(sub[3]);
     }
     if (sub[4] != NULL) {
-        func_1516972C(sub[4]);
+        effect_destroy(sub[4]);
     }
     if (sub[5] != NULL) {
-        func_1516972C(sub[5]);
+        effect_destroy(sub[5]);
     }
 }
 void func_151BE138(TimedEffect *arg0);

@@ -24,17 +24,17 @@ void func_150EF7B0(BeamEffect *arg0) {
 
     for (i = 0; i < 2; i++) {
         if (children->unk_1C[i] != NULL) {
-            func_1516972C(children->unk_1C[i]);
+            effect_destroy(children->unk_1C[i]);
         }
     }
     if (children->unk_24 != NULL) {
-        func_1516972C(children->unk_24);
+        effect_destroy(children->unk_24);
     }
     if (children->unk_28 != NULL) {
-        func_1516972C(children->unk_28);
+        effect_destroy(children->unk_28);
     }
     if (children->unk_2C != NULL) {
-        func_1516972C(children->unk_2C);
+        effect_destroy(children->unk_2C);
     }
     func_1513CA6C(arg0);
 }
@@ -79,7 +79,7 @@ void func_150EF910(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         actorKey = children->owners[0].actorKey;
         subjectKey = arg1->unk_04.key;
         if ((actor == subject) || (subjectKey == actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         if ((s32)children->owners[0].actor == arg1->subject.address) {
@@ -100,7 +100,7 @@ void func_150EF910(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     } else if (arg2 == 0x43) {
         if ((((s32)children->owners[0].actor == arg1->subject.address) || (children->owners[0].actorKey == arg1->unk_04.key)) && (children->owners[1].unk_05[0] == ((Game11CC60SlotEvent *)arg1)->slot)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }

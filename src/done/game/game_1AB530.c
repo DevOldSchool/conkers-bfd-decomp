@@ -14,7 +14,7 @@
  */
 const u8 D_800A7250[2][7] = { { 128, 64, 128, 255, 128, 64, 128 }, { 32, 64, 32, 32, 32, 32, 32 } };
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 
 FlareNode *func_1517E080(s32 arg0, s32 intensity) {
     FlareNode *node;
@@ -30,7 +30,7 @@ FlareNode *func_1517E080(s32 arg0, s32 intensity) {
     } else {
         link = &D_800DDD64;
     }
-    result = func_10003C40(sizeof(FlareNode), 1, 0, 1);
+    result = memory_alloc(sizeof(FlareNode), 1, 0, 1);
     if (result == 0) {
         return 0;
     }
@@ -44,8 +44,8 @@ FlareNode *func_1517E080(s32 arg0, s32 intensity) {
     result->intensity = intensity;
     return result;
 }
-/* Call context: func_10004074: unique active project prototype */
-void func_10004074(s32);
+/* Call context: memory_free: unique active project prototype */
+void memory_free(s32);
 
 void func_1517E134(FlareNode *arg0) {
     FlareNode *prev;
@@ -62,7 +62,7 @@ void func_1517E134(FlareNode *arg0) {
         }
         prev->next = arg0->next;
     }
-    func_10004074((s32)arg0);
+    memory_free((s32)arg0);
 }
 
 void func_1517E1AC(void) {
@@ -192,7 +192,7 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
             }
         }
         val = (u8)*arg6;
-        step = D_800BE9E4 * 5;
+        step = gFrameTicks * 5;
         if (((target - val) < 0 ? -(target - val) : (target - val)) < step) {
             val = target;
         } else if (val < target) {
@@ -210,7 +210,7 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
     } else {
         val = (0x1ADB00 / (dist + 10000)) * arg5 / 256;
     }
-    step = D_800BE9E4 * 10;
+    step = gFrameTicks * 10;
     if (((val - glow->level) < 0 ? -(val - glow->level) : (val - glow->level)) < step) {
         glow->level = val;
     } else if (val < glow->level) {
@@ -292,12 +292,12 @@ s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     f32 cameraX;
     f32 cameraY;
 
-    pitch = -D_800DBFF0[D_80082FA4].pitch;
-    yaw = -D_800DBFF0[D_80082FA4].viewYaw;
-    roll = D_800DBFF0[D_80082FA4].roll;
-    func_15110360(D_80082FA4, transform, pitch, yaw, roll);
-    cameraX = D_800BE628[D_80082FA4].field0C;
-    cameraY = D_800BE628[D_80082FA4].field10;
+    pitch = -gCameras[gViewCurrent].pitch;
+    yaw = -gCameras[gViewCurrent].viewYaw;
+    roll = gCameras[gViewCurrent].roll;
+    func_15110360(gViewCurrent, transform, pitch, yaw, roll);
+    cameraX = D_800BE628[gViewCurrent].field0C;
+    cameraY = D_800BE628[gViewCurrent].field10;
     func_150A7A00(transform, arg0, arg1, arg2, &x, &y, &z, &w);
     if (w > 10.0f) {
         scale = 1.0f / w;
@@ -327,9 +327,9 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
     if (func_1509563C(arg0->position[0], arg0->position[1], arg0->position[2],
                       &arg0->screenX, &arg0->screenY, &projected, &distance, 4000.0f) == 1) {
         if (arg0->flags & 4) {
-            dx = arg0->position[0] - D_800DBFF0->position.x;
-            dy = arg0->position[1] - D_800DBFF0->position.y;
-            dz = arg0->position[2] - D_800DBFF0->position.z;
+            dx = arg0->position[0] - gCameras->position.x;
+            dy = arg0->position[1] - gCameras->position.y;
+            dz = arg0->position[2] - gCameras->position.z;
             dx = ((dx * arg0->direction[0] + dy * arg0->direction[1] + dz * arg0->direction[2]) /
                  sqrtf(dx * dx + dy * dy + dz * dz));
             if (dx < arg0->threshold) {
@@ -340,7 +340,7 @@ s32 func_1517EC1C(FlareNode *arg0, s32 *arg1) {
         encoding = &D_80089630[(s32)encoded >> 13];
         *arg1 = (u32)(encoding->base + ((((s32)encoded >> 2) & 0x7FF) << encoding->shift)) >> 3;
         ratio = projected / distance;
-        arg0->depth = (u32)((ratio * D_800BE628->viewports[D_800BE9C0].vp.vscale[2] + D_800BE628->viewports[D_800BE9C0].vp.vtrans[2]) * 32.0f);
+        arg0->depth = (u32)((ratio * D_800BE628->viewports[gFrameBufferIndex].vp.vscale[2] + D_800BE628->viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f);
         return 1;
     }
     return 0;

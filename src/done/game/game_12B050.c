@@ -34,22 +34,22 @@ void *func_150FDBA0(BeamEffect *arg0, s16 arg1) {
     }
     return temp_v0;
 }
-void func_100111C8(u16);
+void sound_stop(u16);
 
 void func_150FDC2C(BeamEffect *arg0) {
     Game12B050Cleanup *state = (Game12B050Cleanup *)(arg0 + 1);
 
     if (state->unk_24 != NULL) {
-        func_1516972C(state->unk_24);
+        effect_destroy(state->unk_24);
     }
     if (state->resource != NULL) {
-        func_1516972C(state->resource);
+        effect_destroy(state->resource);
     }
     if (state->sound1 != 0) {
-        func_100111C8(state->sound1);
+        sound_stop(state->sound1);
     }
     if (state->sound2 != 0) {
-        func_100111C8(state->sound2);
+        sound_stop(state->sound2);
     }
 }
 

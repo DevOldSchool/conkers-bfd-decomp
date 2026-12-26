@@ -83,7 +83,7 @@ s32 func_151D15D0(Game1FEA80TrailActor *arg0) {
     points = arg0->points;
     owner = state->owner;
     body = &owner->body;
-    if (D_800BE9E4 > 0) {
+    if (gFrameTicks > 0) {
         arg0->position = body->position;
         arg0->flags |= 4;
         {
@@ -296,12 +296,12 @@ typedef struct Game1FEA80RibbonState {
     u8 alpha;
 } Game1FEA80RibbonState;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
     Game1FEA80RibbonState *state;
@@ -332,9 +332,9 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
     }
     flag = 1;
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[188], 0, 0, 0, 0, 0xBC, 0, 0, &flag, 3);
-    gdl = func_15142B7C(gdl, 0x220005, 0x1D0600);
-    gdl = func_1513F4E4(gdl, 0x4C, &flag);
-    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+    gdl = render_set_geometry_mode(gdl, 0x220005, 0x1D0600);
+    gdl = render_set_combine_mode(gdl, 0x4C, &flag);
+    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
     previous = ((TrailEffect *)arg0)->head - 1;
     if (previous < 0) {
         previous = ((TrailEffect *)arg0)->capacity - 1;
@@ -389,7 +389,7 @@ Gfx *func_151D1C98(u8 *arg0, Gfx *gdl, s16 arg2) {
         gSPVertex(gdl++, vtx - 4, 4, 0);
         gSP2Triangles(gdl++, 0, 1, 2, 0, 1, 3, 2, 0);
         if (firstTexture < nextTexture) {
-            func_10022EC0(vtx, vtx - 2, 0x20);
+            memcpy(vtx, vtx - 2, 0x20);
             vtx[-2].t -= 0x2000;
             vtx++;
             vtx[-2].t -= 0x2000;

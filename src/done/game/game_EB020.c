@@ -53,7 +53,7 @@ void func_150BDB70(struct127 *owner) {
         owner->unk_66 &= 0xFFDF;
     }
     if (owner->carriedActor != 0) {
-        struct127 *actor = &D_800CC2D0[owner->carriedActor - 100];
+        struct127 *actor = &gActors[owner->carriedActor - 100];
 
         if (actor->camera != NULL) {
             owner->forcedHiddenViews = 1 << actor->camera->viewIndex;
@@ -85,7 +85,7 @@ void func_150BDB70(struct127 *owner) {
             if (i >= 0x19) {
                 break;
             }
-            other = &D_800CC2D0[i];
+            other = &gActors[i];
             if ((other->playerIndex != 0xFF) && (other->parentIndexPlusOne == 0)) {
                 if ((other->extension->grenadeThrowStage == 0) && (other->extension->firstPersonView == 0) && (other->carriedActor == 0)) {
                     owner->unk124 = i;

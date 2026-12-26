@@ -63,7 +63,7 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
             }
             actor->targetDistance = -194.0f * fraction + 280.0f;
             actor->defaultHeight = actor->targetHeight = 34.0f * fraction + 75.0f;
-            if (D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) {
+            if (gLevel == LEVEL_W1_VOLCANO_RACE) {
                 result = func_1509BE40(4, actor->viewIndex | 0x2000, 0xAC, 0x4027, 0x4035, 0x4036, 0x4037);
             } else {
                 result = func_1509BE40(5, actor->viewIndex | 0x2000, 0xAC, 0x400A, 0x400B, 0x400C, 0x400D, 0x400E);
@@ -90,7 +90,7 @@ void level_volcano_race_camera_update(GameFE9E0Actor *actor) {
             actor->width = 0.0f;
             actor->targetVerticalOffset = 0.0f;
         }
-        if (D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) {
+        if (gLevel == LEVEL_W1_VOLCANO_RACE) {
             if (func_1509BE40(1, 0x4039, 6, 0x9000)) {
                 actor->flags |= 0x1000;
                 return;

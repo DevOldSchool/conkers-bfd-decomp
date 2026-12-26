@@ -172,10 +172,10 @@ void *func_151C62D0(struct127 *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8
         s32 mask;
         u32 i;
 
-        if (arg2 || ((D_80082FA0 < 2) && (func_150ADA20() & 1))) {
+        if (arg2 || ((gViewLastIndex < 2) && (func_150ADA20() & 1))) {
             func_151D3F14(&position, arg5, group);
         }
-        if ((arg2 || (D_80082FA0 < 2)) && (func_150ADA20() & 1)) {
+        if ((arg2 || (gViewLastIndex < 2)) && (func_150ADA20() & 1)) {
             func_151D4408(&first, &delta, transform, owner, 1.0f, arg5, group);
         }
         mask = 1;

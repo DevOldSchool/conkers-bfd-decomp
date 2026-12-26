@@ -26,7 +26,7 @@ const u8 D_80095B6C[4] = { 27, 28, 29, 30 };
 const Game36680FourBytes D_80095B70 = { 0x02030405 }; // the bytes 2, 3, 4, 5
 const Game36680TwoBytes D_80095B74 = { 0x0001 }; // the bytes 0, 1
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 void func_1515D4D4(s32, s32, s32, u8);
 
 void func_150091D0(void) {
@@ -49,7 +49,7 @@ void func_150091D0(void) {
     }
     D_800DCD3C = 0;
     D_800DCD3D = 0;
-    func_100226F0(D_800DCD40, sizeof(D_800DCD40));
+    bzero(D_800DCD40, sizeof(D_800DCD40));
 }
 void func_15009334(u32);
 
@@ -65,7 +65,7 @@ void func_150092DC(void) {
     }
 }
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 void func_1500AB5C(s32);
 void func_1500A94C(PointLight *, s32);
 
@@ -83,32 +83,32 @@ void func_15009334(u32 index) {
     PointLight *light;
     s32 callback;
 
-    type = D_800D3098[index].kindAndShape >> 2;
+    type = gZones[index].kindAndShape >> 2;
     switch (type) {
     case ZONE_KIND_LIGHT_SETUP:
     case ZONE_KIND_LIGHT_CONTROL:
     case ZONE_KIND_LIGHT_DIRECTIONAL:
-        color = D_800D3098[index].unk_18.w;
+        color = gZones[index].unk_18.w;
         bgr[2] = color & 0xFF;
         bgr[1] = (color >> 8) & 0xFF;
         bgr[0] = (color >> 16) & 0xFF;
-        D_800D3098[index].flags |= 4;
+        gZones[index].flags |= 4;
         switch (type) {
         case ZONE_KIND_LIGHT_CONTROL:
             func_1515D4D4(bgr[2], bgr[1], bgr[0], 0);
-            if (D_800D3098[index].unk_20 != 0) {
-                func_1500AB5C(D_800D3098[index].unk_20);
+            if (gZones[index].unk_20 != 0) {
+                func_1500AB5C(gZones[index].unk_20);
             }
             break;
         case ZONE_KIND_LIGHT_SETUP:
-            x = D_800D3098[index].x;
-            y = D_800D3098[index].y;
-            z = D_800D3098[index].z;
-            settings = (D_800D3098[index].unk_1C.w >> 8) & 0xFF;
-            strength = (D_800D3098[index].unk_18.w >> 24) & 0x7F;
-            enabled = (D_800D3098[index].unk_18.w >> 31) & 1;
-            callback = D_800D3098[index].unk_20 & 0xFFFF;
-            duration = (D_800D3098[index].unk_20 >> 16) & 0xFFFF;
+            x = gZones[index].x;
+            y = gZones[index].y;
+            z = gZones[index].z;
+            settings = (gZones[index].unk_1C.w >> 8) & 0xFF;
+            strength = (gZones[index].unk_18.w >> 24) & 0x7F;
+            enabled = (gZones[index].unk_18.w >> 31) & 1;
+            callback = gZones[index].unk_20 & 0xFFFF;
+            duration = (gZones[index].unk_20 >> 16) & 0xFFFF;
             light = func_1515D5AC(x, y, z, settings, bgr[2], bgr[1], bgr[0], strength, enabled, duration);
             if (light != 0 && callback != 0) {
                 func_1500A94C(light, callback);
@@ -118,23 +118,23 @@ void func_15009334(u32 index) {
             D_800DCD24[0] = bgr[2];
             D_800DCD24[1] = bgr[1];
             D_800DCD24[2] = bgr[0];
-            D_800DCD28[0] = D_800D3098[index].unk_1C.w & 0xFF;
-            D_800DCD28[1] = (D_800D3098[index].unk_1C.w >> 8) & 0xFF;
-            D_800DCD28[2] = (D_800D3098[index].unk_1C.w >> 16) & 0xFF;
-            D_800DCD3C = (D_800D3098[index].unk_1C.w >> 24) & 0xFF;
-            D_800DCD3D = (D_800D3098[index].unk_18.w >> 24) & 0xFF;
+            D_800DCD28[0] = gZones[index].unk_1C.w & 0xFF;
+            D_800DCD28[1] = (gZones[index].unk_1C.w >> 8) & 0xFF;
+            D_800DCD28[2] = (gZones[index].unk_1C.w >> 16) & 0xFF;
+            D_800DCD3C = (gZones[index].unk_1C.w >> 24) & 0xFF;
+            D_800DCD3D = (gZones[index].unk_18.w >> 24) & 0xFF;
             break;
         }
         break;
     case ZONE_KIND_LIGHT_AMBIENT_LOCAL: {
-        LevelPointLink *link = func_10003C40(sizeof(LevelPointLink), 1, 0, 0);
-        link->point = &D_800D3098[index];
+        LevelPointLink *link = memory_alloc(sizeof(LevelPointLink), 1, 0, 0);
+        link->point = &gZones[index];
         link->next = D_800DCD80;
         D_800DCD80 = link;
     } break;
     case ZONE_KIND_LIGHT_DIRECTIONAL_LOCAL: {
-        LevelPointLink *link = func_10003C40(sizeof(LevelPointLink), 1, 0, 0);
-        link->point = &D_800D3098[index];
+        LevelPointLink *link = memory_alloc(sizeof(LevelPointLink), 1, 0, 0);
+        link->point = &gZones[index];
         link->next = D_800DCD84;
         D_800DCD84 = link;
     } break;
@@ -239,7 +239,7 @@ LightEffect *func_15162740(PointLight *arg0, u8 arg1, u8 arg2, u8 arg3, s16 arg4
 void func_15009944(PointLight *light, u8 arg1) {
     func_15162740(light, 1, 6, 0, 0x12C, 2, 0xFF, 1);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 LightEffect *func_1516295C(PointLight *, u8, u8, u8, s16, s8, s8, s8, s8, s8, s32, u8, s32);
 
 /* What func_1516295C makes: a light with 0x30 bytes of its own before the payload of the caller. */
@@ -255,7 +255,7 @@ void func_15009990(PointLight *light, s32 arg1) {
     sp40[0] = D_80095B68[arg1 - 0x18];
     temp_v0 = func_1516295C(light, D_80095B60[arg1 - 0x18], D_80095B64[arg1 - 0x18], 2, 0x12C, 0xC, -1, 0, -1, 1, 1, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0((Game36680FlickerLight *)temp_v0 + 1, sp40, 1);
+        memcpy((Game36680FlickerLight *)temp_v0 + 1, sp40, 1);
     }
 }
 
@@ -301,7 +301,7 @@ void func_15009BD0(PointLight *light, s32 arg1) {
     parameters.index = func_15187EC0(0, 0.0f, 0, 0, 0, 220, 220, 255);
     result = func_1516387C(light, 2, 0x10, 0x12C, 0, 12, 255, 1);
     if (result != 0) {
-        func_10022EC0(result + 1, &parameters, 12);
+        memcpy(result + 1, &parameters, 12);
     }
 }
 void func_15009C7C(PointLight *light, s32 arg1) {
@@ -313,7 +313,7 @@ void func_15009C7C(PointLight *light, s32 arg1) {
     parameters.index = func_15187EC0(0, 0.0f, 0, 0, 0, 220, 220, 255);
     result = func_1516387C(light, 2, 0x10, 0x12C, 0, 12, 255, 1);
     if (result != 0) {
-        func_10022EC0(result + 1, &parameters, 12);
+        memcpy(result + 1, &parameters, 12);
     }
 }
 LightEffect *func_15163604(PointLight *arg0, u8 arg1, u8 arg2, s16 arg3, u8 arg4, s32 arg5, u8 arg6, s32 arg7);
@@ -356,7 +356,7 @@ void func_15009F74(PointLight *light, s32 arg1) {
     parameters.index = func_15187EC0(1, 0.1f, 100, 100, 100, 255, 100, 100);
     result = func_1516387C(light, 2, 0x10, 0x12C, 0, 12, 255, 1);
     if (result != 0) {
-        func_10022EC0(result + 1, &parameters, 12);
+        memcpy(result + 1, &parameters, 12);
     }
 }
 void func_1500A028(PointLight *light, u8 arg1) {
@@ -463,7 +463,7 @@ void func_1500A6D8(PointLight *light, s32 arg1) {
     Game36680SixIndices indices = D_80082BEC;
     LightEffect *result;
 
-    row = (D_800BE9F0 == LEVEL_THE_WINDMILL) ? 1 : 0;
+    row = (gLevel == LEVEL_THE_WINDMILL) ? 1 : 0;
     if (func_150B060C(indices.bytes[row * 3 + arg1 - 0x49], &attachment) != 0) {
         descriptor.flags = 0;
         descriptor.updateCallback = 0x17;
@@ -471,7 +471,7 @@ void func_1500A6D8(PointLight *light, s32 arg1) {
         descriptor.callbackSet = 0;
         result = func_1516037C(&descriptor, light, 0x18, 255, 1);
         if (result != 0) {
-            func_10022EC0(result + 1, &attachment, 0x18);
+            memcpy(result + 1, &attachment, 0x18);
         }
     }
 }
@@ -494,7 +494,7 @@ void func_1500A7E8(PointLight *light, s32 arg1) {
     Game36680SixIndices indices = D_80082BF4;
     LightEffect *result;
 
-    attachment.object = (s32)func_151149AC(indices.bytes[arg1 - 0x50]);
+    attachment.object = (s32)placed_object_find_by_id(indices.bytes[arg1 - 0x50]);
     if (attachment.object != 0) {
         attachment.offset = -400.0f;
         attachment.scale = 4.0f;
@@ -507,7 +507,7 @@ void func_1500A7E8(PointLight *light, s32 arg1) {
         descriptor.callbackSet = 0;
         result = func_1516037C(&descriptor, light, 0x18, 255, 1);
         if (result != 0) {
-            func_10022EC0(result + 1, &attachment, 0x18);
+            memcpy(result + 1, &attachment, 0x18);
         }
     }
 }
@@ -555,9 +555,9 @@ void func_1500A990(s32 arg0) {
     parameters[9] = -0.13700001f;
     parameters[10] = 0.048f;
     parameters[11] = 0.007f;
-    result = func_15149130(0x12C, -1, 0x2D, -1, 0, 0, 0x30, 255, 1);
+    result = timer_callback_object_create(0x12C, -1, 0x2D, -1, 0, 0, 0x30, 255, 1);
     if (result != 0) {
-        func_10022EC0(result + 1, parameters, 0x30);
+        memcpy(result + 1, parameters, 0x30);
     }
 }
 typedef void (*Func1500AB5CCallback)(s32 arg0);
@@ -573,14 +573,14 @@ void func_1500AB5C(s32 arg0) {
     }
 }
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 s32 func_1502B8E0(void *, s32, s32, ...);
 
 void func_1500ABA0(s32 arg0) {
-    func_100226F0(D_800BE4A0, sizeof(D_800BE4A0));
+    bzero(D_800BE4A0, sizeof(D_800BE4A0));
     func_1502B8E0(D_800BE4A0, sizeof(D_800BE4A0), 3, 0xC, arg0, 0xA);
-    func_100226F0(D_800DDA90, sizeof(D_800DDA90));
-    func_100226F0(D_800DD478, sizeof(D_800DD478));
+    bzero(D_800DDA90, sizeof(D_800DDA90));
+    bzero(D_800DD478, sizeof(D_800DD478));
 }
 typedef struct Game36680ResourceChoice {
     u16 id;
@@ -660,7 +660,7 @@ void func_1500AD84(s32 arg0, s32 arg1, s32 arg2) {
     cursor[0] = arg1;
     cursor[1] = arg1;
 }
-s32 func_151EF610(void);
+s32 guRandom(void);
 
 u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
                   s16 arg5, s32 arg6, u8 arg7, s32 arg8) {
@@ -687,10 +687,10 @@ u32 func_1500AF08(u32 arg0, s32 arg1, s32 arg2, s16 arg3, s16 arg4,
     D_800DDD18[arg0].texture = D_800DDBC0[arg1];
     if (arg6 != 0) {
         // RULE-EXCEPTION: redundant + arg6 - arg6, reference performs it (0x1500B07C addu $t2,$t8,$a3; 0x1500B084 subu $a0,$t2,$a3); without it scores 4635
-        scale = func_151EF610() % arg6 + arg6 - arg6 + 0x100;
+        scale = guRandom() % arg6 + arg6 - arg6 + 0x100;
         D_800DDD18[arg0].width = (D_800BE438[arg1][0] * scale) >> 10;
         if (D_80095CE0[D_800DDBC0[arg1]].flags & 4) {
-            scale = scale + (func_151EF610() % arg6) * 4;
+            scale = scale + (guRandom() % arg6) * 4;
         }
         D_800DDD18[arg0].height = (D_800BE438[arg1][1] * scale) >> 10;
     } else {
@@ -886,14 +886,14 @@ void func_1500BEC0(void) {
     u8 *frames;
 
     func_1500BE68();
-    if (D_800B0DF0->maxGroundSprites != 0 && (D_800BE9F0 != LEVEL_THE_WINDMILL || D_80038080 != 0) && D_800BE9F0 != LEVEL_FRONTEND) {
+    if (D_800B0DF0->maxGroundSprites != 0 && (gLevel != LEVEL_THE_WINDMILL || D_80038080 != 0) && gLevel != LEVEL_FRONTEND) {
         i = 0;
         choice = (Game36680ResourceChoice *)D_800BE4A0;
         for (; i < 15; i++) {
             func_1500AD84(i, choice->id, choice->flags);
             choice++;
         }
-        D_800DDD18 = func_10003C40(D_800B0DF0->maxGroundSprites * sizeof(GroundSprite), 1, 2, 0);
+        D_800DDD18 = memory_alloc(D_800B0DF0->maxGroundSprites * sizeof(GroundSprite), 1, 2, 0);
         func_1510F800(0);
         if (D_800DBE5C != 0) {
             for (i = 0; i < D_800DBE4C; i++) {
@@ -917,11 +917,11 @@ void func_1500BEC0(void) {
             resource = i >> 2;
             frames = &D_800DDBD0[resource];
             if (*frames != 0) {
-                *phase = (func_151EF610() % *frames) << 8;
+                *phase = (guRandom() % *frames) << 8;
             } else {
                 *phase = 0;
             }
-            D_800DDC10[resource] = func_151EF610();
+            D_800DDC10[resource] = guRandom();
         }
     }
 }

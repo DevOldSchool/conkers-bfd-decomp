@@ -33,7 +33,7 @@ void func_15165C80(f32 *arg0, Vtx *arg1, f32 arg2, f32 *arg3,
         arg1[arg6[i + arg7]].v.ob[0] = x;
         arg1[arg6[i + arg7]].v.ob[1] = y;
     }
-    *arg0 += velocity * D_800BE9E4;
+    *arg0 += velocity * gFrameTicks;
     if (arg4 <= *arg0) {
         *arg3 = -velocity;
         *arg0 = arg4;

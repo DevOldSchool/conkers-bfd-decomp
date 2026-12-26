@@ -10,7 +10,7 @@
 
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);
+f32 math_wrap_two_pi(f32);
 
 typedef struct Game11F890Wave {
     f32 phase_x;
@@ -24,13 +24,13 @@ s32 func_150F23E0(ModelEffect *arg0) {
     Game11F890Wave *wave = (Game11F890Wave *)(arg0 + 1);
     arg0->rotation.x = wave->amplitude_x * func_15047D60(wave->phase_x);
     arg0->rotation.z = wave->amplitude_z * func_15047D60(wave->phase_z);
-    wave->phase_x = func_15144B68(wave->phase_x + wave->rate_x * D_800BE9A4);
-    wave->phase_z = func_15144B68(wave->phase_z + wave->rate_z * D_800BE9A4);
+    wave->phase_x = math_wrap_two_pi(wave->phase_x + wave->rate_x * gFrameTimeStep);
+    wave->phase_z = math_wrap_two_pi(wave->phase_z + wave->rate_z * gFrameTimeStep);
     return 1;
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_150F2480(MeshEffect *arg0) {
     MeshSwing *temp_s0;
@@ -38,8 +38,8 @@ s32 func_150F2480(MeshEffect *arg0) {
     temp_s0 = (MeshSwing *)((u8 *)arg0 + arg0->verticesSize + sizeof(MeshEffect));
     temp_s0->angleX = temp_s0->amplitudeX * func_15047D60(temp_s0->phaseX);
     temp_s0->angleZ = temp_s0->amplitudeZ * func_15047D60(temp_s0->phaseZ);
-    temp_s0->phaseX = func_15144B68(temp_s0->phaseX + (temp_s0->speedX * D_800BE9A4));
-    temp_s0->phaseZ = func_15144B68(temp_s0->phaseZ + (temp_s0->speedZ * D_800BE9A4));
+    temp_s0->phaseX = math_wrap_two_pi(temp_s0->phaseX + (temp_s0->speedX * gFrameTimeStep));
+    temp_s0->phaseZ = math_wrap_two_pi(temp_s0->phaseZ + (temp_s0->speedZ * gFrameTimeStep));
     return 1;
 }
 void func_150A7790(void *, s32);
@@ -54,7 +54,7 @@ s32 func_150F2518(MeshEffect *arg0, s32 arg1) {
     matrix[3][0] = source->position.x;
     matrix[3][1] = source->position.y;
     matrix[3][2] = source->position.z;
-    func_150A7790(matrix, (s32)arg0->matrices[D_800BE9C0]);
+    func_150A7790(matrix, (s32)arg0->matrices[gFrameBufferIndex]);
     return 1;
 }
 typedef struct Game11F890Work {

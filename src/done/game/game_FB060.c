@@ -54,9 +54,9 @@ typedef struct GameFB060Particle {
     u8 pad64[0xC];
 } GameFB060Particle;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15130374(s32, u8, s32, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 f32 func_150ADA68(void);
 
 s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -95,7 +95,7 @@ s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.position[2] = arg4;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16) ((sp24 % 20U) - 0x13), ((fraction * 150.0f) + 150.0f) * 0.1f, &packet.velocity);
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 20U) - 0x13), ((fraction * 150.0f) + 150.0f) * 0.1f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
@@ -113,7 +113,7 @@ s32 func_150CDCF4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     sp2C = 0.95091f;
     temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &sp2C, 4U);
+        memcpy(temp_v0 + 1, &sp2C, 4U);
     }
     return 1;
 }
@@ -160,7 +160,7 @@ s32 func_150CDF10(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.field4 = 0.2f;
     random = func_150ADA20();
     magnitude = func_150ADA68();
-    func_15143794(((s16 *)&arg8)[1], (s16)((random % 41U) - 0x3D),
+    math_spherical_to_vector(((s16 *)&arg8)[1], (s16)((random % 41U) - 0x3D),
                  ((magnitude * 101.0f) + 150.0f) * 0.1f,
                  packet.velocity);
     packet.rotationRate[0] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;

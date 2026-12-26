@@ -170,7 +170,7 @@ typedef struct Game12DAB0Beam {
     Game12DAB0BeamState state;
 } Game12DAB0Beam;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_10010F30(s32, u16, u8, s16, s32);
 f32 func_150ADA68(void);
 void *func_15130374(void *, u8, s32, u8, s32);
@@ -197,7 +197,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     } else {
         hasLifetime = TRUE;
     }
-    state.index = (struct127 *)owner - D_800CC2D0;
+    state.index = (struct127 *)owner - gActors;
     if (owner->holder != NULL) {
         state.team = owner->holder->team;
     } else {
@@ -265,7 +265,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     if ((beam = func_1513D4B8(&descriptor, &D_800A4AA0, 0x15, 0x1F, 0, 0x12, 0,
                               sizeof(Game12DAB0BeamState), arg13, group)) != NULL) {
         data = &beam->state;
-        func_10022EC0(data, &state, sizeof(Game12DAB0BeamState));
+        memcpy(data, &state, sizeof(Game12DAB0BeamState));
         {
             Game12DAB0Descriptor glowDescriptor;
             Game12DAB0GlowState glow;
@@ -303,7 +303,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             glowDescriptor.channels[3] = 6;
             if ((data->glow = func_1513D4B8(&glowDescriptor, &D_800A4AA0, 0, 0, 0, 0x13, 0,
                                             sizeof(Game12DAB0GlowState), arg13, group)) != NULL) {
-                func_10022EC0(&data->glow->state, &glow, sizeof(Game12DAB0GlowState));
+                memcpy(&data->glow->state, &glow, sizeof(Game12DAB0GlowState));
             }
             position[0] = 0;
             position[1] = 0;
@@ -313,10 +313,10 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             light.updateCallback = -1;
             light.timer = lifetime;
             light.callbackSet = 7;
-            if ((data->light = func_151602C0(&light, position, 5, red,
+            if ((data->light = light_effect_create(&light, position, 5, red,
                                               green, blue, 0xFF, 0, 4, arg13,
                                               group)) != NULL) {
-                func_10022EC0(data->light + 1, &lightParent, sizeof(lightParent));
+                memcpy(data->light + 1, &lightParent, sizeof(lightParent));
             }
         }
         {
@@ -375,7 +375,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             sparkDescriptor.callbackSet = 1;
             if ((data->spark = func_15130374(&sparkDescriptor, 1, sizeof(Game12DAB0SparkState),
                                              arg13, group)) != NULL) {
-                func_10022EC0(&data->spark->state, &spark, sizeof(Game12DAB0SparkState));
+                memcpy(&data->spark->state, &spark, sizeof(Game12DAB0SparkState));
             }
         }
         {
@@ -429,7 +429,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             ring.values[8] = 0.000001f;
             if ((data->ring = (Game12DAB0Ring *)func_151407D0(&ring, 0x68, &ringDescriptor, 0,
                                                               0, 0, 0, 0, arg13, group)) != NULL) {
-                func_10022EC0(&data->ring->link, &ringLink, sizeof(Game12DAB0Link));
+                memcpy(&data->ring->link, &ringLink, sizeof(Game12DAB0Link));
             }
         }
         {
@@ -480,7 +480,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             puffDescriptor.callbackSet = 5;
             if ((data->puff = func_15130374(&puffDescriptor, 1, sizeof(Game12DAB0Link), arg13,
                                             group)) != NULL) {
-                func_10022EC0(&data->puff->link, &puffLink, sizeof(Game12DAB0Link));
+                memcpy(&data->puff->link, &puffLink, sizeof(Game12DAB0Link));
             }
         }
     }

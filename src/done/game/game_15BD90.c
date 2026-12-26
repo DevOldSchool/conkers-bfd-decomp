@@ -139,9 +139,9 @@ f32 func_15047D60(f32);
 void func_15048F20(void *, void *, void *);
 void func_15049148(void *, f32, void *);
 void func_150491EC(void *, void *, void *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
-struct127 *func_1505EEF4(s32);
-s32 func_15083E0C(u8);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
+struct127 *actor_find_by_spawn_index(s32);
+s32 spawn_find_index_by_id(u8);
 s32 func_15085DF8(f32, f32, f32, s8, s8);
 f32 func_150AD780(f32);
 f32 func_150AD78C(f32);
@@ -222,7 +222,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             pos.x = node->pos[0];
             pos.y = node->pos[1];
             pos.z = node->pos[2];
-            func_15048F90(&pos, &actor->position, &offset);
+            vector_subtract(&pos, &actor->position, &offset);
             for (i = 0; i < 5; i++) {
                 u8 next = node->links[i];
 
@@ -286,8 +286,8 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                 actor->pathFollowResponseVelocity = 0.0f;
                 actor->pathFollowResponse = actor->targetPathFollowResponse;
             } else {
-                func_150495B0(&actor->pathFollowRate, actor->targetPathFollowRate, &actor->pathFollowRateVelocity, 1.5f, 2.0f, actor->timeStep);
-                func_150495B0(&actor->pathFollowResponse, actor->targetPathFollowResponse, &actor->pathFollowResponseVelocity, 1.5f, 2.0f, actor->timeStep);
+                math_spring_to_target(&actor->pathFollowRate, actor->targetPathFollowRate, &actor->pathFollowRateVelocity, 1.5f, 2.0f, actor->timeStep);
+                math_spring_to_target(&actor->pathFollowResponse, actor->targetPathFollowResponse, &actor->pathFollowResponseVelocity, 1.5f, 2.0f, actor->timeStep);
             }
             if (!(actor->pathFlags & 0x10)) {
                 if (actor->snapUpdates) {
@@ -296,8 +296,8 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     actor->position.x = best.x;
                     actor->position.z = best.z;
                 } else {
-                    func_150495B0(&actor->position.x, best.x, &actor->pathVelocityX, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
-                    func_150495B0(&actor->position.z, best.z, &actor->pathVelocityZ, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
+                    math_spring_to_target(&actor->position.x, best.x, &actor->pathVelocityX, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
+                    math_spring_to_target(&actor->position.z, best.z, &actor->pathVelocityZ, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
                 }
             }
             if (!(actor->pathFlags & 8)) {
@@ -305,7 +305,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     actor->position.y = best.y;
                     actor->pathVelocityY = 0.0f;
                 } else {
-                    func_150495B0(&actor->position.y, best.y, &actor->pathVelocityY, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
+                    math_spring_to_target(&actor->position.y, best.y, &actor->pathVelocityY, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
                 }
             }
             func_15125594(actor);
@@ -367,14 +367,14 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             struct127 *target;
             f32 dist;
 
-            id = func_15083E0C(command->unk1C);
-            target = func_1505EEF4(id);
+            id = spawn_find_index_by_id(command->unk1C);
+            target = actor_find_by_spawn_index(id);
             if (target == NULL) {
                 return;
             }
             if (func_15123934(actor, 0x400, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES) != 0) {
                 if (command->type == 0xE) {
-                    func_151254F4(actor, target - D_800CC2D0);
+                    func_151254F4(actor, target - gActors);
                 }
                 actor->flags &= ~8;
                 actor->unk628 = 0;
@@ -390,9 +390,9 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                 actor->controlYaw = actor->yaw;
             }
             if (command->type == 0xE) {
-                actor->facedPoint.x = D_800CC2D0[actor->viewIndex].x_position;
-                actor->facedPoint.y = D_800CC2D0[actor->viewIndex].y_position;
-                actor->facedPoint.z = D_800CC2D0[actor->viewIndex].z_position;
+                actor->facedPoint.x = gActors[actor->viewIndex].x_position;
+                actor->facedPoint.y = gActors[actor->viewIndex].y_position;
+                actor->facedPoint.z = gActors[actor->viewIndex].z_position;
             } else if (actor->snapUpdates) {
                 actor->facedPoint.x = target->x_position;
                 actor->facedPoint.y = target->y_position;

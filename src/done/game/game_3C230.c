@@ -34,7 +34,7 @@ typedef struct {
     u8 pad9[3];
 } Game3C230PacketWithValue;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_1500EE18(Game3C230Actor *owner, s32 arg1, s32 arg2) {
     Game3C230Packet packet;
@@ -42,9 +42,9 @@ void func_1500EE18(Game3C230Actor *owner, s32 arg1, s32 arg2) {
 
     packet.owner = owner;
     packet.type = owner->type;
-    object = func_15149130(0x12C, -1, 0x45, -1, 0, 0, 8, 0xFF, 1);
+    object = timer_callback_object_create(0x12C, -1, 0x45, -1, 0, 0, 8, 0xFF, 1);
     if (object != 0) {
-        func_10022EC0(object + 0x28, &packet, sizeof(packet));
+        memcpy(object + 0x28, &packet, sizeof(packet));
     }
 }
 
@@ -55,8 +55,8 @@ void func_1500EE94(void *owner) {
     packet.owner = owner;
     packet.value = 0.0f;
     packet.type = ((struct178 *)owner)->disabled;
-    temp_v0 = func_15149130(0x12C, -1, 0x46, -1, 0, 0x39, 0xC, 0xFF, 1);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x46, -1, 0, 0x39, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0xC);
+        memcpy(temp_v0 + 1, &packet, 0xC);
     }
 }

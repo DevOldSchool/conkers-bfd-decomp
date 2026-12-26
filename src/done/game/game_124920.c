@@ -8,15 +8,15 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dense_pointer_families_continued.md
  */
 
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 struct Game1F1F60Hit;
 s32 func_151C4B0C(struct Game1F1F60Hit *, struct Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
 s32 func_15146078(void *, void *, void *);
 void func_15145974(void *, f32 *, f32 *);
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
                    f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
@@ -37,13 +37,13 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     packet[0x7C + 0xB0] = arg15;
     if (arg2 != 0 && arg3 != NULL) {
         if (!useTarget) {
-            if (func_15145128(&arg3->x, &targetDir.x, NULL, NULL) == 0) {
+            if (vector_normalize(&arg3->x, &targetDir.x, NULL, NULL) == 0) {
                 return;
             }
             useTarget = 1;
         }
     } else if (arg1 != NULL) {
-        if (func_15145128(&arg1->x, &sourceDir.x, NULL, NULL) == 0) {
+        if (vector_normalize(&arg1->x, &sourceDir.x, NULL, NULL) == 0) {
             return;
         }
         useSource = 1;
@@ -79,7 +79,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     *(f32 *)(packet + 0x34) = *(f32 *)(packet + 0x7C + 0x38) * arg6;
     *(f32 *)(packet + 0x38) = *(f32 *)(packet + 0x7C + 0x3C) * arg6;
     *(f32 *)(packet + 0x3C) = *(f32 *)(packet + 0x7C + 0x40) * arg6;
-    *(Vec3f *)(packet + 0x40) = D_800A5480;
+    *(Vec3f *)(packet + 0x40) = gVectorZero;
     *(s32 *)(packet + 0x50) = 0x120;
     *(s16 *)(packet + 0x54) = 0x12C;
     *(s16 *)(packet + 0x56) = 0x2F;
@@ -101,7 +101,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     *(s16 *)(packet + 0x72) = 1;
     *(s16 *)(packet + 0x74) = 0xFF;
     if (arg16 != 0) {
-        *(s32 *)(packet + 0x78) = func_10010F88(arg16, 0x4650, -500, 0, -1,
+        *(s32 *)(packet + 0x78) = sound_play(arg16, 0x4650, -500, 0, -1,
                                                 *(f32 *)(packet + 0x28), *(f32 *)(packet + 0x2C),
                                                 *(f32 *)(packet + 0x30), 1000, 2000);
     } else {
@@ -109,7 +109,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     }
     result = func_1513264C(packet, 0, 0, 0, 0xB4, arg18, group);
     if (result != NULL) {
-        func_10022EC0(result + 1, packet + 0x7C, 0xB4);
+        memcpy(result + 1, packet + 0x7C, 0xB4);
     }
 }
 typedef struct Game78B4State {
@@ -190,10 +190,10 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
     alive = 1;
     owner = arg0->owner;
     state = &arg0->state;
-    if (state->timer < D_800BE9A4) {
+    if (state->timer < gFrameTimeStep) {
         dt = state->timer;
     } else {
-        dt = D_800BE9A4;
+        dt = gFrameTimeStep;
     }
     sound = arg0->sound;
     if (sound != 0) {
@@ -220,7 +220,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
     arg0->position.y += arg0->velocity.y * dt;
     arg0->position.z += arg0->velocity.z * dt;
     if (alive == 1) {
-        state->timer -= D_800BE9A4;
+        state->timer -= gFrameTimeStep;
         if (state->timer <= 0.0f) {
             alive = 0;
             if (state->flags & 1) {
@@ -254,7 +254,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
             packet.width = 0.0f;
             packet.height = 0.0f;
             motion.amplitude = 0.467f;
-            packet.velocity = D_800A5480;
+            packet.velocity = gVectorZero;
             packet.scaleX = 1.0f;
             packet.scaleY = 1.0f;
             packet.scaleZ = 1.0f;
@@ -275,7 +275,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
                 result = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C,
                                        arg0->fieldC, arg0->group);
                 if (result != NULL) {
-                    func_10022EC0(&result->motion, &motion, sizeof(motion));
+                    memcpy(&result->motion, &motion, sizeof(motion));
                 }
                 state->distance -= 70.0f;
                 state->phase -= state->rate;
@@ -290,7 +290,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
 }
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                     /* extern */
+f32 math_wrap_two_pi(f32);                     /* extern */
 
 s32 func_150F7E20(u8 *arg0) {
     f32 *state = (f32 *)((BeamEffect *)arg0 + 1);
@@ -300,8 +300,8 @@ s32 func_150F7E20(u8 *arg0) {
     value = state[9] + state[10] * func_15047D60(state[7]);
     ((BeamEffect *)arg0)->height = value;
     ((BeamEffect *)arg0)->width = value;
-    state[7] = func_15144B68(state[8] * D_800BE9A4 + state[7]);
-    state[6] -= D_800BE9A4;
+    state[7] = math_wrap_two_pi(state[8] * gFrameTimeStep + state[7]);
+    state[6] -= gFrameTimeStep;
     if (state[6] < 0.0f) {
         return 0;
     }
@@ -326,7 +326,7 @@ void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
     func_151D3F14(arg0, arg1, group);
 }
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 group) {
     u8 packet[0x90];
@@ -353,7 +353,7 @@ void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 group) {
     *(f32 *)(packet + 0x34) = 0.0f;
     *(f32 *)(packet + 0x38) = 0.0f;
     *(f32 *)(packet + 0x3C) = 0.0f;
-    *(Vec3f *)(packet + 0x40) = D_800A5480;
+    *(Vec3f *)(packet + 0x40) = gVectorZero;
     *(f32 *)(packet + 0x4C) = 0.0f;
     *(s32 *)(packet + 0x50) = 0x980;
     *(s16 *)(packet + 0x54) = arg1;
@@ -377,7 +377,7 @@ void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 group) {
     *(s32 *)(packet + 0x78) = 0;
     result = func_1513264C(packet, 3, 0xFF, 0, 0xB4, arg2, group);
     if (result != 0) {
-        func_10022EC0(result + 1, packet + 0x7C, 0x14);
+        memcpy(result + 1, packet + 0x7C, 0x14);
     }
 }
 typedef struct GameF81BCTrail {
@@ -398,7 +398,7 @@ typedef struct GameF81BCOwner {
     GameF81BCTrail trail;
 } GameF81BCOwner;
 
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 func_15146078(void *, void *, void *);
 
 s32 func_150F81BC(GameF81BCOwner *arg0) {
@@ -425,8 +425,8 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
         delta.x = arg0->unk_38.x - state->position.x;
         delta.y = arg0->unk_38.y - state->position.y;
         delta.z = arg0->unk_38.z - state->position.z;
-        state->remaining += D_800BE9A4;
-        if (func_15145128(&delta.x, &normal.x, &length, &inverseLength) != 0) {
+        state->remaining += gFrameTimeStep;
+        if (vector_normalize(&delta.x, &normal.x, &length, &inverseLength) != 0) {
             GameF81BCMotion motion;
 
             stepX = normal.x * 20.0f;
@@ -453,7 +453,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                 packet.height = 0.0f;
                 packet.width = 0.0f;
                 motion.scale = 3.889f;
-                packet.velocity = D_800A5480;
+                packet.velocity = gVectorZero;
                 packet.scaleX = 1.0f;
                 packet.scaleY = 1.0f;
                 packet.scaleZ = 1.0f;
@@ -473,7 +473,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                     packet.alpha = motion.phase * 6.4814816f;
                     spawned = func_1513D2F0(&packet, D_800A4AA0, 0x24, 0, 0, 0x21, 0, 0, 0, 0x2C, arg0->unk_C, arg0->group);
                     if (spawned != NULL) {
-                        func_10022EC0(&spawned->motion, &motion, sizeof(motion));
+                        memcpy(&spawned->motion, &motion, sizeof(motion));
                     }
                     count -= 1.0f;
                     state->position.x += stepX;

@@ -146,7 +146,7 @@ s32 func_1514CA80(struct127 *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
             flags |= 4;
             break;
     }
-    switch (D_800BE9F0) {
+    switch (gLevel) {
         case LEVEL_WMP_BEACH:
             *arg2 = 0x15;
             flags |= 2;
@@ -393,11 +393,11 @@ s32 func_1514D15C(struct127 *arg0) {
     if (arg0->attachedEffects != 0) {
         return 0;
     }
-    actorIndex = ((s32)arg0 - (s32)D_800CC2D0) / 0x32C;
+    actorIndex = ((s32)arg0 - (s32)gActors) / 0x32C;
     do {
         node = func_15155FD4(actorIndex);
         if (node != 0) {
-            func_1516972C(node);
+            effect_destroy(node);
         }
     } while (node != 0);
     if (actorIndex == 0 && D_800BE616 == 0) {
@@ -442,7 +442,7 @@ s32 func_1514D310(struct127 *arg0) {
             if (sentinel != (*entries[node->kind])[1]) {
                 D_8008AB58[(*entries[node->kind])[1]]((s32)node->object);
             }
-            func_1516972C(node);
+            effect_destroy(node);
             node = next;
         } while (node != 0);
     }
@@ -482,7 +482,7 @@ s32 func_1514D4B8(s16 arg0, s16 arg1) {
     }
     return 0;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_150C5370(f32 *, s32);
 
 typedef struct {
@@ -531,7 +531,7 @@ void func_1514D564(struct127 *arg0) {
     tail.sp50 = 0.32f;
     temp_v0 = func_150C5370(&tail.sp34, 0x14);
     if (temp_v0 != 0) {
-        func_10022EC0((void *)(temp_v0 + 0xC8), (void *)&head.sp1C, 0x14);
+        memcpy((void *)(temp_v0 + 0xC8), (void *)&head.sp1C, 0x14);
         func_1514EC1C(temp_v0, (s32)arg0, 0x15);
     }
 }
@@ -700,7 +700,7 @@ typedef struct {
     s32 field_1C;
 } Game179F30LargePacket;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 u8 *func_15158BD0();
 
 void func_1514D978(s32 actor) {
@@ -717,7 +717,7 @@ void func_1514D978(s32 actor) {
     packet.field_1C = 0;
     object = (s32) func_15158BD0(actor, 1, sizeof(packet));
     if (object != 0) {
-        func_10022EC0((void *)(object + 0x58), &packet, sizeof(packet));
+        memcpy((void *)(object + 0x58), &packet, sizeof(packet));
         func_1514EC1C(object, actor, 0x13);
     }
 }
@@ -749,7 +749,7 @@ void func_1514DA38(s32 actor) {
     packet.field_C = 0;
     object = (s32) func_15158BD0(actor, 1, sizeof(packet));
     if (object != 0) {
-        func_10022EC0((void *)(object + 0x58), &packet, sizeof(packet));
+        memcpy((void *)(object + 0x58), &packet, sizeof(packet));
         func_1514EC1C(object, actor, 0x13);
     }
 }
@@ -774,7 +774,7 @@ void func_1514DAA4(s32 actor) {
         packet.field_4 = 0;
         object = (s32) func_15158BD0(actor, 1, sizeof(packet));
         if (object != 0) {
-            func_10022EC0((void *)(object + 0x58), &packet, sizeof(packet));
+            memcpy((void *)(object + 0x58), &packet, sizeof(packet));
             func_1514EC1C(object, actor, 0x13);
         }
     }
@@ -794,7 +794,7 @@ void func_1514DB58(s32 arg0) {
 void func_1514F194();
 
 void func_1514DB64(void *actor) {
-    if (D_800BE9F0 == LEVEL_W1_DINO_ARENA) {
+    if (gLevel == LEVEL_W1_DINO_ARENA) {
         func_151B2060(actor);
     }
 }
@@ -877,7 +877,7 @@ void func_1514DE44(s32 arg0) {
 }
 
 void func_1514DE50(void *parentActor) {
-    if (D_800D2E4C[TASK_BUNKER_PADLOCK >> 3] & (1 << (TASK_BUNKER_PADLOCK & 7))) {
+    if (gTaskDoneBits[TASK_BUNKER_PADLOCK >> 3] & (1 << (TASK_BUNKER_PADLOCK & 7))) {
         actor_request_attachment_actions_35_and_68(parentActor);
     }
 }
@@ -1280,12 +1280,12 @@ void func_1514E824(s32 arg0) {
 }
 
 void func_1514E830(void *arg0) {
-    func_1516972C(arg0);
+    effect_destroy(arg0);
 }
 
 void func_1514E850(void *arg0) {
     func_1518E308(arg0);
-    func_1516972C(arg0);
+    effect_destroy(arg0);
 }
 
 void func_1514E87C(void *arg0) {
@@ -1417,7 +1417,7 @@ s32 func_1514EB8C(s32 arg0, s32 arg1, s32 arg2) {
 AttachedEffect *func_1514EBA4(void *arg0, s16 arg1, s32 arg2) {
     AttachedEffect *effect;
 
-    effect = func_15167A68(0x24, 1, arg2 + sizeof(AttachedEffect), 1, 0xFF, 1);
+    effect = effect_create(0x24, 1, arg2 + sizeof(AttachedEffect), 1, 0xFF, 1);
     if (effect == 0) {
         return 0;
     }
@@ -1446,7 +1446,7 @@ s32 func_1514EC1C(s32 arg0, s32 arg1, s16 arg2) {
             if (temp_v0_2 != -1) {
                 D_8008AB58[temp_v0_2](arg0);
             } else {
-                func_1516972C((void *)arg0);
+                effect_destroy((void *)arg0);
             }
         }
     }
@@ -1509,7 +1509,7 @@ s32 func_1514ED8C(AttachedEffect *arg0, struct127 *arg1) {
         temp_v0_2->next = arg0->next;
     }
     sp1C = (s32)arg0->object;
-    func_1516972C(arg0);
+    effect_destroy(arg0);
     return sp1C;
 }
 /* Call context: func_1514ED8C: unique active project prototype */
@@ -1748,9 +1748,9 @@ void func_1514F3CC(struct127 *actor) {
     packet.actor = actor;
     packet.type = actor->unique_id;
     packet.value = 0.0f;
-    temp_v0 = func_15149130(0x12C, -1, 0x3A, -1, 0, 0x2B, 0xC, 0xFF, 1);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x3A, -1, 0, 0x2B, 0xC, 0xFF, 1);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0xC);
+        memcpy(temp_v0 + 1, &packet, 0xC);
     }
 }
 

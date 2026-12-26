@@ -227,7 +227,7 @@ u8 func_15159594(SpriteEffect *arg0, Vec3f *arg1) {
     }
     return result;
 }
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 
 u8 func_151596BC(SpriteEffect *arg0, Vec3f *arg1) {
     Game1865D0ParticleMotion *motion = (Game1865D0ParticleMotion *)(arg0 + 1);
@@ -237,10 +237,10 @@ u8 func_151596BC(SpriteEffect *arg0, Vec3f *arg1) {
     f32 scale;
 
     result = 1;
-    motion->phase0 += motion->step0 * D_800BE9E4;
-    motion->phase1 += motion->step1 * D_800BE9E4;
-    cosA = func_151423D8(motion->phase0 - 0x40);
-    cosB = func_151423D8(motion->phase1 - 0x40);
+    motion->phase0 += motion->step0 * gFrameTicks;
+    motion->phase1 += motion->step1 * gFrameTicks;
+    cosA = effect_cos_byte(motion->phase0 - 0x40);
+    cosB = effect_cos_byte(motion->phase1 - 0x40);
     arg0->halfWidth = motion->size + motion->amount0 * cosA;
     arg0->halfHeight = motion->size + motion->amount1 * cosB;
     if (arg0->velocity.y > 0.0f) {
@@ -248,10 +248,10 @@ u8 func_151596BC(SpriteEffect *arg0, Vec3f *arg1) {
             arg0->velocity.y = motion->speed;
         }
         scale = arg0->velocity.y * motion->damping;
-        motion->phase2 += motion->step2 * D_800BE9E4;
-        motion->phase3 += motion->step3 * D_800BE9E4;
-        cosA = func_151423D8(motion->phase2 - 0x40);
-        cosB = func_151423D8(motion->phase3 - 0x40);
+        motion->phase2 += motion->step2 * gFrameTicks;
+        motion->phase3 += motion->step3 * gFrameTicks;
+        cosA = effect_cos_byte(motion->phase2 - 0x40);
+        cosB = effect_cos_byte(motion->phase3 - 0x40);
         arg0->offset.x = motion->amount2 * cosA * scale;
         arg0->offset.z = motion->amount3 * cosB * scale;
     }
@@ -281,7 +281,7 @@ typedef struct {
 
 f32 func_150ADA68(void);
 void *func_151303BC(void *, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     Game1865D0Particle particle;
@@ -341,7 +341,7 @@ void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     particle.rotation = (func_150ADA68() * 254.0f + 108.0f) * 0.001f;
     result = func_151303BC(&particle, 2, 0x28);
     if (result != NULL) {
-        func_10022EC0(result + 1, &motion, 0x28);
+        memcpy(result + 1, &motion, 0x28);
     }
     return result;
 }
@@ -383,7 +383,7 @@ void func_15159C08(TimedEffect *arg0) {
     if (!func_151454BC(D_800BE9EB, 3000.0f, emitter)) {
         return;
     }
-    emitter[10] += (emitter[11] + func_150ADA68() * emitter[12]) * D_800BE9A4;
+    emitter[10] += (emitter[11] + func_150ADA68() * emitter[12]) * gFrameTimeStep;
     if (emitter[10] > 1.0f) {
         f32 angle;
         f32 radius;
@@ -464,7 +464,7 @@ void func_15159C08(TimedEffect *arg0) {
                 motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
                 result = func_151303BC(&particle, 2, 0x24);
                 if (result != NULL) {
-                    func_10022EC0(result + 1, &motion, 0x24);
+                    memcpy(result + 1, &motion, 0x24);
                 }
             }
             emitter[10] -= 1.0f;
@@ -473,26 +473,26 @@ void func_15159C08(TimedEffect *arg0) {
 }
 
 /* Call context: func_15047D60: unique active project prototype */
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_1515A11C(SpriteEffect *arg0, s32 arg1) {
     Game159C08Motion *motion = (Game159C08Motion *)(arg0 + 1);
     f32 cosA;
     f32 cosB;
 
-    motion->phase0 += motion->step0 * D_800BE9E4;
-    motion->phase1 += motion->step1 * D_800BE9E4;
-    cosA = func_151423D8(motion->phase0 - 0x40);
-    cosB = func_151423D8(motion->phase1 - 0x40);
+    motion->phase0 += motion->step0 * gFrameTicks;
+    motion->phase1 += motion->step1 * gFrameTicks;
+    cosA = effect_cos_byte(motion->phase0 - 0x40);
+    cosB = effect_cos_byte(motion->phase1 - 0x40);
     arg0->halfWidth = motion->size + motion->amount0 * cosA;
     arg0->halfHeight = motion->size + motion->amount1 * cosB;
     {
         f32 angle;
 
-        motion->angle += motion->spin * D_800BE9A4;
-        motion->angle = func_15144B68(motion->angle);
+        motion->angle += motion->spin * gFrameTimeStep;
+        motion->angle = math_wrap_two_pi(motion->angle);
         angle = func_15047D60(motion->angle);
         arg0->offset.x = motion->offset.x * angle;
         arg0->offset.y = motion->offset.y * angle;
@@ -589,26 +589,26 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
     result = func_15130280(&particle, 2, (struct Game15D730CopyBlock *)arg4,
                            0x24, ((u8 *)&arg9)[3], group);
     if (result != 0) {
-        func_10022EC0(result + 1, &motion, 0x24);
+        memcpy(result + 1, &motion, 0x24);
     }
     return result;
 }
-/* Call context: func_151423D8: unique active project prototype */
+/* Call context: effect_cos_byte: unique active project prototype */
 
 s32 func_1515A60C(SpriteEffect *arg0, Vec3f *arg1) {
     s32 var_v0;
     Game1865D0A238Motion *temp_s1;
 
     temp_s1 = (Game1865D0A238Motion *)(arg0 + 1);
-    arg0->halfWidth = temp_s1->size + temp_s1->amount0 * func_151423D8(temp_s1->phase0 - 0x40);
-    arg0->halfHeight = temp_s1->size + temp_s1->amount1 * func_151423D8(temp_s1->phase1 - 0x40);
-    arg0->offset.x = temp_s1->amount2 * func_151423D8(temp_s1->phase2 - 0x40);
-    arg0->offset.z = temp_s1->amount3 * func_151423D8(temp_s1->phase3 - 0x40);
-    temp_s1->phase0 += temp_s1->step0 * D_800BE9E4;
-    temp_s1->phase1 += temp_s1->step1 * D_800BE9E4;
-    temp_s1->phase2 += temp_s1->step2 * D_800BE9E4;
-    temp_s1->phase3 += temp_s1->step3 * D_800BE9E4;
-    var_v0 = D_800BE9E4;
+    arg0->halfWidth = temp_s1->size + temp_s1->amount0 * effect_cos_byte(temp_s1->phase0 - 0x40);
+    arg0->halfHeight = temp_s1->size + temp_s1->amount1 * effect_cos_byte(temp_s1->phase1 - 0x40);
+    arg0->offset.x = temp_s1->amount2 * effect_cos_byte(temp_s1->phase2 - 0x40);
+    arg0->offset.z = temp_s1->amount3 * effect_cos_byte(temp_s1->phase3 - 0x40);
+    temp_s1->phase0 += temp_s1->step0 * gFrameTicks;
+    temp_s1->phase1 += temp_s1->step1 * gFrameTicks;
+    temp_s1->phase2 += temp_s1->step2 * gFrameTicks;
+    temp_s1->phase3 += temp_s1->step3 * gFrameTicks;
+    var_v0 = gFrameTicks;
     if (var_v0 > 0) {
         do {
             var_v0 -= 1;
@@ -695,7 +695,7 @@ typedef struct Game1865D0A974Locals {
 } Game1865D0A974Locals;
 
 void *func_151A8B20(void *, s16, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 /* An entry of D_8008F984: func_151A9060 calls it with the trigger zone and the number of the entry. */
 void func_1515A974(struct178 *zone, s32 arg1) {
@@ -728,7 +728,7 @@ void func_1515A974(struct178 *zone, s32 arg1) {
     *(Copy40 *)&payload.bytes[4] = *(Copy40 *)&temp_v0->rateBase;
     result = func_151A8B20(&descriptor, -1, 0x2C, 0xFF, 0);
     if (result != 0) {
-        func_10022EC0(result + 1, &payload, 0x2C);
+        memcpy(result + 1, &payload, 0x2C);
     }
 }
 typedef struct {
@@ -757,7 +757,7 @@ typedef struct {
     Game1865D0Copy40 copied;
 } Game1865D0Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 scale, s32 arg3) {
     /* The base and range members of Game1865D0Arg. The code keeps their address in a register, so it reads them here. */
@@ -770,10 +770,10 @@ void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 scale, s32 a
     spawn.input = *arg1;
     spawn.scale = scale;
     spawn.copied = arg0->copied;
-    result = func_15149130((s16)((func_150ADA20() % (u32)(range->range + 1)) + range->base), -1, 0x3F, -1, 1, 0, 0x3C,
+    result = timer_callback_object_create((s16)((func_150ADA20() % (u32)(range->range + 1)) + range->base), -1, 0x3F, -1, 1, 0, 0x3C,
                           arg0->valueC, arg0->group);
     if (result != 0) {
-        func_10022EC0(result + 1, &spawn, 0x3C);
+        memcpy(result + 1, &spawn, 0x3C);
     }
 }
 typedef struct Game1865D0AB88Descriptor {
@@ -811,7 +811,7 @@ void func_1515AB88(TimedEffect *arg0) {
     Game1865D0AB88State *state;
 
     state = (Game1865D0AB88State *)(arg0 + 1);
-    state->pending += (state->rateBase + func_150ADA68() * state->rateRange) * D_800BE9A4;
+    state->pending += (state->rateBase + func_150ADA68() * state->rateRange) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         s32 first;
 
@@ -874,7 +874,7 @@ void func_1515AB88(TimedEffect *arg0) {
             packet.flags = ((func_150ADA20() & 1) ? 0x80 : 0) | 6 | first | 0x1000 | 0x2000 | 0x4000 | 0x8000;
             result = func_15130280(&packet, 2, NULL, 0x28, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &motion, sizeof(motion));
+                memcpy(result + 1, &motion, sizeof(motion));
             }
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);

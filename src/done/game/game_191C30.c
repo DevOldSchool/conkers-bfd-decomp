@@ -9,7 +9,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_dispatch_position_groups.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game191C30Header {
     u8 kind;                // flags; bit 0: count the duration down, 1: stop after half a period, 2: use the scale callback
@@ -47,7 +47,7 @@ void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 group) {
     struct127 *actor;
     struct126 *extension;
 
-    camera = &D_800DBFF0[arg0->owner];
+    camera = &gCameras[arg0->owner];
     actor = camera->actor;
     if (actor != NULL) {
         extension = actor->extension;
@@ -55,11 +55,11 @@ void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 group) {
             return 0;
         }
     }
-    sp24 = func_15167A68(0x39, group, arg1 + 0x68, 1, arg2, 1);
+    sp24 = effect_create(0x39, group, arg1 + 0x68, 1, arg2, 1);
     if (sp24 == 0) {
         return 0;
     }
-    func_10022EC0(&sp24->header, arg0, 0x38);
+    memcpy(&sp24->header, arg0, 0x38);
     sp24->rising[0].v[0] = 1;
     sp24->rising[0].v[1] = 1;
     sp24->rising[0].v[2] = 1;
@@ -78,7 +78,7 @@ void func_15164888(u8 *arg0) {
     arg0[0x10] |= 2;
 }
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);
+f32 math_wrap_two_pi(f32);
 void func_15164888(u8 *);
 void func_1516489C(Game191C30Object *arg0) {
     s32 pad;
@@ -91,7 +91,7 @@ void func_1516489C(Game191C30Object *arg0) {
     done = 0;
     kill = 0;
     if (arg0->header.kind & 1) {
-        arg0->header.duration -= D_800BE9E4;
+        arg0->header.duration -= gFrameTicks;
         if (arg0->header.duration < 0) {
             kill = 1;
         }
@@ -111,7 +111,7 @@ void func_1516489C(Game191C30Object *arg0) {
         }
     }
     if (arg0->header.vectors[2].x != 0.0f) {
-        arg0->phases[0].x = func_15144B68(arg0->header.vectors[2].x * D_800BE9A4 + arg0->phases[0].x);
+        arg0->phases[0].x = math_wrap_two_pi(arg0->header.vectors[2].x * gFrameTimeStep + arg0->phases[0].x);
         arg0->rising[0].v[0] = arg0->phases[0].x < 3.1415927f;
         if ((arg0->header.kind & 2) && (prevA.v[0] != arg0->rising[0].v[0])) {
             arg0->header.vectors[2].x = 0.0f;
@@ -120,7 +120,7 @@ void func_1516489C(Game191C30Object *arg0) {
         D_800DCDE0[arg0->header.owner][0].x += func_15047D60(arg0->phases[0].x) * arg0->header.vectors[0].x * scale;
     }
     if (arg0->header.vectors[2].y != 0.0f) {
-        arg0->phases[0].y = func_15144B68(arg0->header.vectors[2].y * D_800BE9A4 + arg0->phases[0].y);
+        arg0->phases[0].y = math_wrap_two_pi(arg0->header.vectors[2].y * gFrameTimeStep + arg0->phases[0].y);
         arg0->rising[0].v[1] = arg0->phases[0].y < 3.1415927f;
         if ((arg0->header.kind & 2) && (prevA.v[1] != arg0->rising[0].v[1])) {
             arg0->header.vectors[2].y = 0.0f;
@@ -129,7 +129,7 @@ void func_1516489C(Game191C30Object *arg0) {
         D_800DCDE0[arg0->header.owner][0].y += func_15047D60(arg0->phases[0].y) * arg0->header.vectors[0].y * scale;
     }
     if (arg0->header.vectors[2].z != 0.0f) {
-        arg0->phases[0].z = func_15144B68(arg0->header.vectors[2].z * D_800BE9A4 + arg0->phases[0].z);
+        arg0->phases[0].z = math_wrap_two_pi(arg0->header.vectors[2].z * gFrameTimeStep + arg0->phases[0].z);
         arg0->rising[0].v[2] = arg0->phases[0].z < 3.1415927f;
         if ((arg0->header.kind & 2) && (prevA.v[2] != arg0->rising[0].v[2])) {
             arg0->header.vectors[2].z = 0.0f;
@@ -138,7 +138,7 @@ void func_1516489C(Game191C30Object *arg0) {
         D_800DCDE0[arg0->header.owner][0].z += func_15047D60(arg0->phases[0].z) * arg0->header.vectors[0].z * scale;
     }
     if (arg0->header.vectors[3].x != 0.0f) {
-        arg0->phases[1].x = func_15144B68(arg0->header.vectors[3].x * D_800BE9A4 + arg0->phases[1].x);
+        arg0->phases[1].x = math_wrap_two_pi(arg0->header.vectors[3].x * gFrameTimeStep + arg0->phases[1].x);
         arg0->rising[1].v[0] = arg0->phases[1].x < 3.1415927f;
         if ((arg0->header.kind & 2) && (prevB.v[0] != arg0->rising[1].v[0])) {
             arg0->header.vectors[3].x = 0.0f;
@@ -147,7 +147,7 @@ void func_1516489C(Game191C30Object *arg0) {
         D_800DCDE0[arg0->header.owner][1].x += func_15047D60(arg0->phases[1].x) * arg0->header.vectors[1].x * scale;
     }
     if (arg0->header.vectors[3].y != 0.0f) {
-        arg0->phases[1].y = func_15144B68(arg0->header.vectors[3].y * D_800BE9A4 + arg0->phases[1].y);
+        arg0->phases[1].y = math_wrap_two_pi(arg0->header.vectors[3].y * gFrameTimeStep + arg0->phases[1].y);
         arg0->rising[1].v[1] = arg0->phases[1].y < 3.1415927f;
         if ((arg0->header.kind & 2) && (prevB.v[1] != arg0->rising[1].v[1])) {
             arg0->header.vectors[3].y = 0.0f;
@@ -156,7 +156,7 @@ void func_1516489C(Game191C30Object *arg0) {
         D_800DCDE0[arg0->header.owner][1].y += func_15047D60(arg0->phases[1].y) * arg0->header.vectors[1].y * scale;
     }
     if (arg0->header.vectors[3].z != 0.0f) {
-        arg0->phases[1].z = func_15144B68(arg0->header.vectors[3].z * D_800BE9A4 + arg0->phases[1].z);
+        arg0->phases[1].z = math_wrap_two_pi(arg0->header.vectors[3].z * gFrameTimeStep + arg0->phases[1].z);
         arg0->rising[1].v[2] = arg0->phases[1].z < 3.1415927f;
         if ((arg0->header.kind & 2) && (prevB.v[2] != arg0->rising[1].v[2])) {
             arg0->header.vectors[3].z = 0.0f;
@@ -169,13 +169,13 @@ void func_1516489C(Game191C30Object *arg0) {
         done = 1;
     }
     if (done != 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
-void func_100226F0(void *arg0, s32 arg1);
+void bzero(void *arg0, s32 arg1);
 
 void func_15164EE4(void) {
-    func_100226F0(D_800DCDE0, sizeof(D_800DCDE0));
+    bzero(D_800DCDE0, sizeof(D_800DCDE0));
 }
 
 typedef struct Game191C30Motion {
@@ -329,7 +329,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         result = func_15165628(&motion, arg1, 1, 0x18, arg3, group);
 
         if (result != NULL) {
-            func_10022EC0(&result->unk_108, arg2, 0x18);
+            memcpy(&result->unk_108, arg2, 0x18);
         }
         return result;
     }
@@ -355,7 +355,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         result = func_15165628(&motion, arg1, 1, 0x18, arg3, group);
 
         if (result != NULL) {
-            func_10022EC0(&result->unk_108, arg2, 0x18);
+            memcpy(&result->unk_108, arg2, 0x18);
         }
         return result;
     }
@@ -428,7 +428,7 @@ void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4
     payload.elapsed = 0.0f;
     result = func_15164780(&header, arg3 + 0xA0, (u8)arg4, group);
     if (result != 0) {
-        func_10022EC0(&((Game191C30Object *)result)->payload, &payload, 0xA0);
+        memcpy(&((Game191C30Object *)result)->payload, &payload, 0xA0);
     }
     return result;
 }
@@ -437,7 +437,7 @@ s32 func_151658DC(Game191C30Object *arg0) {
     s32 result = 1;
     Game191C30Payload *p = &arg0->payload;
 
-    p->elapsed += D_800BE9A4;
+    p->elapsed += gFrameTimeStep;
     if (p->elapsed < p->firstDuration) {
         arg0->header.vectors[0].x = p->firstVelocity[0].x * p->elapsed;
         arg0->header.vectors[0].y = p->firstVelocity[0].y * p->elapsed;
@@ -480,18 +480,18 @@ f32 func_15165BB0(struct Game191C30Object *, Vec3f *, f32, f32, f32);
 void func_15165B80(Game191C30Object *arg0) {
     func_15165BB0(arg0, (Vec3f *)((u8 *)&arg0->unk_108), arg0->unk_114, arg0->unk_118, arg0->unk_11C);
 }
-Vec3f *func_15144B34(s32);                    /* extern */
+Vec3f *camera_get_position(s32);                    /* extern */
 
 f32 func_15165BB0(Game191C30Object *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4) {
     struct { f32 x; f32 y; f32 z; f32 length; } position;
     f32 var_fv1;
     Vec3f *temp_v0;
 
-    temp_v0 = func_15144B34(arg0->header.owner);
+    temp_v0 = camera_get_position(arg0->header.owner);
     position.x = arg1->x - temp_v0->x;
     position.y = arg1->y - temp_v0->y;
     position.z = arg1->z - temp_v0->z;
-    position.length = func_15143E64(&position);
+    position.length = vector_length(&position);
     if (position.length < arg2) {
         var_fv1 = 1.0f;
     } else if ((arg2 + arg3) < position.length) {

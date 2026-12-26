@@ -57,10 +57,10 @@ s32 func_150C16C0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     position.z = arg4;
     do {
         angle = (func_150ADA20() % 13U) - 63;
-        angleSin = func_151423D8(angle);
-        angleCos = func_151423D8(angle - 64);
-        directionSin = func_151423D8(arg8);
-        directionCos = func_151423D8(arg8 - 64);
+        angleSin = effect_cos_byte(angle);
+        angleCos = effect_cos_byte(angle - 64);
+        directionSin = effect_cos_byte(arg8);
+        directionCos = effect_cos_byte(arg8 - 64);
         speed = func_150ADA68() * 17.4f + 25.5f;
         position.count = func_150ADA20() % 9U + 5;
         position.life = (func_150ADA20() & 0x3F) + 90;

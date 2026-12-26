@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_final_compact_units.md
  */
 
-f32 func_150489B0(u8 arg0) {
+f32 math_cos_byte(u8 arg0) {
     f32 value;
     s32 index;
 
@@ -15,22 +15,22 @@ f32 func_150489B0(u8 arg0) {
     if (arg0 >= 0x41) {
         if (index >= 0x81) {
             if (index >= 0xC1) {
-                value = D_8009A220[0x100 - index];
+                value = gMathCosTable[0x100 - index];
             } else {
-                value = -D_8009A220[index - 0x80];
+                value = -gMathCosTable[index - 0x80];
             }
         } else {
-            value = -D_8009A220[0x80 - index];
+            value = -gMathCosTable[0x80 - index];
         }
     } else {
-        value = D_8009A220[arg0];
+        value = gMathCosTable[arg0];
     }
     return value;
 }
-f32 func_15048A40(u8 arg0) {
-    return func_150489B0(arg0 - 0x40);
+f32 math_sin_byte(u8 arg0) {
+    return math_cos_byte(arg0 - 0x40);
 }
-f32 func_15048A70(f32 arg0, f32 arg1) {
+f32 math_angle_difference(f32 arg0, f32 arg1) {
     f32 temp_fv0 = arg0 - arg1;
     if (temp_fv0 > 180.0f) {
         arg0 -= 360.0f;

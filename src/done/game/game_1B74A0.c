@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_preserved_helper_groups.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
 
 s32 func_15189FF0(void *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
@@ -19,21 +19,21 @@ s32 func_15189FF0(void *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5,
     if (result != 0) {
         FlareBeamEffect *inner = (FlareBeamEffect *)result + 1;
 
-        func_10022EC0(inner, arg2, 0x20);
+        memcpy(inner, arg2, 0x20);
     } else {
         return 0;
     }
     return result;
 }
 typedef s32 (*Game18A094Callback)(void *, u8 *);
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 s32 func_1518A094(FlareBeamEffect *arg0) {
     Game18A094Inner *inner = (Game18A094Inner *)(arg0 + 1);
 
     if (inner->target == NULL) {
-        if ((inner->target = func_15083E90(inner->id)) == NULL) {
+        if ((inner->target = actor_find_by_id(inner->id)) == NULL) {
             return 0;
         }
     }

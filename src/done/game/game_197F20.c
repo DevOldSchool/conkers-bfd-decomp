@@ -26,12 +26,12 @@ void func_1516AA70(TextBoxEffect *arg0) {
     s32 depth;
     s32 instant;
 
-    player = D_800DBFF0;
+    player = gCameras;
     instant = arg0->config->flags & 0x400;
 
     if (arg0->config->unk_2B != 0 && D_800C35EA[0] != 1) {
         arg0->config->count = 0;
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     arg0->outX = arg0->x;
@@ -66,7 +66,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
         func_150428D4(arg0->unk_24, &width, &height, &depth);
         arg0->unk_30 = width >> 1;
         arg0->unk_34 = height >> 1;
-        arg0->unk_28 += arg0->unk_2C * D_800BE9A4;
+        arg0->unk_28 += arg0->unk_2C * gFrameTimeStep;
         if (instant) {
             arg0->unk_18 = 0;
         }
@@ -178,16 +178,16 @@ void func_1516AA70(TextBoxEffect *arg0) {
         if (((u16)arg0->config->flags & 0x10) && arg0->unk_14 == 0) {
             if (!(arg0->config->flags & 0x20) || func_151F2CDC() == 0) {
                 if ((arg0->config->flags & 0x80) && arg0->unk_20 + 1 == arg0->config->count) {
-                    if (D_800BE710[0] & 0x4000) {
+                    if (gControllerPressed[0] & 0x4000) {
                         arg0->unk_20 = -1;
                         advance = 1;
                         D_800D1994 = 0;
-                    } else if (D_800BE710[0] & 0x8000) {
+                    } else if (gControllerPressed[0] & 0x8000) {
                         advance = 1;
                     }
-                } else if (D_800BE710[0] & 0x8000) {
+                } else if (gControllerPressed[0] & 0x8000) {
                     advance = 1;
-                } else if (!(arg0->config->flags & 0x40) && (D_800BE710[0] & 0x4000)) {
+                } else if (!(arg0->config->flags & 0x40) && (gControllerPressed[0] & 0x4000)) {
                     advance = 1;
                     arg0->unk_20 = arg0->config->count;
                 }
@@ -210,7 +210,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
             arg0->unk_1B[0] = arg0->unk_18 / 5.0f * 85.0f;
             arg0->unk_1B[2] = arg0->unk_1B[1] = arg0->unk_1B[0];
         } else {
-            arg0->unk_28 -= arg0->unk_2C * D_800BE9A4;
+            arg0->unk_28 -= arg0->unk_2C * gFrameTimeStep;
         }
         if (arg0->unk_28 < 0.0f || arg0->unk_18 == 0) {
             arg0->unk_28 = 0.0f;
@@ -225,7 +225,7 @@ void func_1516AA70(TextBoxEffect *arg0) {
             D_800CC4B3[arg0->config->actorIndex * 0x32C] = 0;
             player->zoneCommandReceived = 0;
             arg0->config->count = 0;
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
         break;
     }
@@ -313,7 +313,7 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
     } else {
         sprite.flip &= ~1;
     }
-    full = (D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
+    full = (D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
@@ -351,7 +351,7 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
             }
         }
     }
-    full = (D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
+    full = (D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
@@ -425,7 +425,7 @@ Gfx *func_1516B6BC(Gfx *arg0, TextBoxEffect *arg1, s16 arg2) {
         arg0 = (Gfx *)func_15094F70((s32)arg0, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
     arg0 = (Gfx *)func_15095A48((s32)arg0, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
-    full = (D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0;
+    full = (D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
     if (full != 0) {
         return original;
     }
@@ -504,7 +504,7 @@ Gfx *func_1516C934(Gfx *arg0, TextBoxEffect *arg1, u8 arg2, u8 arg3, u8 arg4, u8
             index++;
         }
         do {
-            if ((D_800BEBA4 < arg0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0) {
+            if ((D_800BEBA4 < arg0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0) {
                 return original;
             }
             // RULE-EXCEPTION: interchangeable, 0x1516CA4C adds the index first (addu $a0,$s3,$v1);
@@ -587,7 +587,7 @@ void func_1516CC58(TextBoxEffect *arg0) {
         if (arg0->initialised == 0) {
             arg0->baseX = x;
             arg0->baseY = y;
-            arg0->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[arg0->config->actorIndex][0] - D_800DBFF0->yaw - 180.0f;
+            arg0->yaw = ((f32 (*)[0x32C / 4])&D_800CC310)[arg0->config->actorIndex][0] - gCameras->yaw - 180.0f;
             arg0->initialised = 1;
         }
         value = arg0->yaw;
@@ -656,7 +656,7 @@ void func_1516D2E0(void *arg0) {
 
     if ((box != 0) && (box->link.type == 0x51)) {
         box->config->count = 0;
-        func_1516972C(box);
+        effect_destroy(box);
         box->state = 0;
     }
 }

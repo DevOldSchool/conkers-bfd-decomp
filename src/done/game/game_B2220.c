@@ -41,7 +41,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     s32 spawn;
 
     update = 1;
-    if (D_800BE9F0 == LEVEL_WMP_BEACH) {
+    if (gLevel == LEVEL_WMP_BEACH) {
         update = 0;
         D_800D18A8 = 0;
     }
@@ -50,10 +50,10 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     }
     if (arg0 != 0xFF) {
         if (arg1 == -1) {
-            arg1 = ((GameB21B0Inner *)D_800CC2D0[arg0].extension)->field_11B;
+            arg1 = ((GameB21B0Inner *)gActors[arg0].extension)->field_11B;
         }
         if (update != 0) {
-            ((GameB21B0Inner *)D_800CC2D0[arg0].extension)->field_11B = 0;
+            ((GameB21B0Inner *)gActors[arg0].extension)->field_11B = 0;
         }
     }
     arg1 &= 0xFFF;
@@ -69,8 +69,8 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             f32 r;
             u8 candidates[24];
 
-            team = D_800CC2D0[arg0].team;
-            inner = (GameB21B0Inner *)D_800CC2D0[arg0].extension;
+            team = gActors[arg0].team;
+            inner = (GameB21B0Inner *)gActors[arg0].extension;
             count = 0;
             best = 0;
             if (team == 0) {
@@ -89,9 +89,9 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                 if (cur != candidates[j]) {
                     minDist = 100000000.0f;
                     for (player = 0; player < D_8008FD8C; player++) {
-                        if (team != D_800CC2D0[player].team) {
-                            dx = D_800CC2D0[player].x_position - D_800D212C[candidates[j]].x;
-                            dz = D_800CC2D0[player].z_position - D_800D212C[candidates[j]].z;
+                        if (team != gActors[player].team) {
+                            dx = gActors[player].x_position - D_800D212C[candidates[j]].x;
+                            dz = gActors[player].z_position - D_800D212C[candidates[j]].z;
                             dx = dx * dx + dz * dz;
                             if (dx < minDist) {
                                 minDist = dx;
@@ -106,7 +106,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
                     }
                 }
             }
-            inner = (GameB21B0Inner *)D_800CC2D0[arg0].extension;
+            inner = (GameB21B0Inner *)gActors[arg0].extension;
             if (D_8008FDD4->rules != 0 || D_800E0BE3 == 0) {
                 arg1 = candidates[best];
             }
@@ -156,7 +156,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             arg3[2] += offset;
         }
         if (arg0 != 0xFF && update != 0) {
-            ((GameB21B0Inner *)D_800CC2D0[arg0].extension)->field_11B = arg1;
+            ((GameB21B0Inner *)gActors[arg0].extension)->field_11B = arg1;
         }
         return 0;
     }
@@ -190,12 +190,12 @@ void func_15085430(struct127 *actor, s32 arg1, s32 arg2) {
 
     func_15084D70(actor->playerIndex, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
     previous = D_800D154C;
-    previousIndex = D_800C3E78;
+    previousIndex = gDebugActorIndex;
     D_800D154C = actor;
-    D_800C3E78 = actor - D_800CC2D0;
+    gDebugActorIndex = actor - gActors;
     func_1506AD30(actor, 800.0f, 1);
     D_800D154C = previous;
-    D_800C3E78 = previousIndex;
+    gDebugActorIndex = previousIndex;
     actor->x_position = position[0];
     actor->y_position = position[1];
     actor->z_position = position[2];
@@ -225,7 +225,7 @@ void func_15085430(struct127 *actor, s32 arg1, s32 arg2) {
     if (actor->playerIndex != 0xFF) {
         ((GameB21B0Inner *)actor->extension)->unk_23 = group;
         if (D_800BE616 != 0 && D_800D18A8 != 0) {
-            func_1505D6F0((u8 *)actor, actor - D_800CC2D0);
+            func_1505D6F0((u8 *)actor, actor - gActors);
         }
         if (actor->extension->currentAction == 0 && actor->extension->grenadeThrowStage != 4 && actor->extension->grenadeThrowStage != 7) {
             actor->unk83 = 0;
@@ -304,13 +304,13 @@ void func_15085710(s16 arg0, s16 arg1, s32 arg2) {
     }
 }
 
-s32 func_150859AC(s16 arg0, s16 arg1) {
+s32 player_get_stat(s16 arg0, s16 arg1) {
     if (arg0 >= 0xFF) {
         return 0;
     }
     switch (arg1) {
     case 0:
-        return D_800D2340 & (1 << arg0);
+        return gPlayerMask & (1 << arg0);
     case 1:
         return D_800D213C[arg0].appearance;
     case 2:
@@ -335,7 +335,7 @@ void func_15085ABC(s16 arg0) {
     }
     for (i = 0; i < 4; i++) {
         if ((1 << i) & arg0) {
-            func_15085710(i, 5, D_800CC2D0[i].health);
+            func_15085710(i, 5, gActors[i].health);
         }
     }
 }

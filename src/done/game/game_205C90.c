@@ -23,7 +23,7 @@ typedef struct Game205C90Effect {
     u8 unk_17;
 } Game205C90Effect;
 
-/* One effect kind: func_151D8DB4 passes the list and its length, 1, to func_15169260.
+/* One effect kind: func_151D8DB4 passes the list and its length, 1, to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800AB300[1] = { 63 };
@@ -47,7 +47,7 @@ s32 func_151D87E0(u8 arg0) {
 s32 func_151D87E0(u8);
 s32 func_15181CC8(s32);
 s32 func_1517EF00(s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1501C010(u8, u8);
 
 void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 group) {
@@ -66,7 +66,7 @@ void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 group) {
     {
         u8 slot;
 
-        for (slot = 0; slot <= D_80082FA0; slot++) {
+        for (slot = 0; slot <= gViewLastIndex; slot++) {
             if (arg0[5] & (1 << slot)) {
                 if (func_15181CC8(slot) == 0 || func_1517EF00(slot) != 0) {
                     return 0;
@@ -74,11 +74,11 @@ void *func_151D8868(u8 *arg0, s32 arg1, u8 arg2, s32 group) {
             }
         }
     }
-    result = func_15167A68(0x3F, group, arg1 + 0x18, 1, arg2, 1);
+    result = effect_create(0x3F, group, arg1 + 0x18, 1, arg2, 1);
     if (result == 0) {
         return 0;
     }
-    func_10022EC0(result + 0xE, arg0, 8);
+    memcpy(result + 0xE, arg0, 8);
     for (i = 0; i < 4; i++) {
         if (result[0x13] & (1 << i)) {
             func_1501C010(i, arg0[4]);
@@ -97,7 +97,7 @@ void func_151D8A24(Game205C90Effect *arg0) {
 
     sp23 = 0;
     if (arg0->flags & 1) {
-        arg0->timer = arg0->timer - D_800BE9E4;
+        arg0->timer = arg0->timer - gFrameTicks;
         if (arg0->timer < 0) {
             sp23 = 1;
         }
@@ -116,7 +116,7 @@ void func_151D8A24(Game205C90Effect *arg0) {
         arg0->unk_16 = arg0->unk_12;
     }
     if (sp23 != 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 /* Call context: func_1501C17C: unique active project prototype */
@@ -140,13 +140,13 @@ void func_151D8B88(void *arg0) {
 }
 void func_151D8BB4(void *arg0) {
     func_151D8B24(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 void func_151D8C00(Game205C90Effect *, Game200930EventPayload *);
 void func_151D8BE0(Game205C90Effect *arg0) {
     func_151D8C00(arg0, (Game200930EventPayload *)(arg0 + 1));
 }
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 
 void func_151D8C00(Game205C90Effect *arg0, Game200930EventPayload *arg1) {
     f32 delta;
@@ -155,11 +155,11 @@ void func_151D8C00(Game205C90Effect *arg0, Game200930EventPayload *arg1) {
     f32 alpha;
     Vec3f *origin;
 
-    origin = func_15144B34(arg1->index);
+    origin = camera_get_position(arg1->index);
     difference.x = arg1->position.x - origin->x;
     difference.y = arg1->position.y - origin->y;
     difference.z = arg1->position.z - origin->z;
-    distance = func_15143E64(&difference.x);
+    distance = vector_length(&difference.x);
     if (distance < arg1->value1) {
         alpha = 1.0f;
     } else if ((arg1->value1 + arg1->value2) < distance) {
@@ -171,17 +171,17 @@ void func_151D8C00(Game205C90Effect *arg0, Game200930EventPayload *arg1) {
 }
 void func_151D8D5C(void *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x58) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     if (arg2 == 0x47) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
-void func_15169260(void *arg0, s32 arg1, s32 arg2, u8 arg3);
+void effect_send_event(void *arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void func_151D8DB4(s32 arg0, u8 arg1) {
-    func_15169260(D_800AB300, 1, arg0, arg1);
+    effect_send_event(D_800AB300, 1, arg0, arg1);
 }
 void func_151D8DB4(s32 arg0, u8 arg1);
 

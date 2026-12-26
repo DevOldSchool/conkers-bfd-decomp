@@ -10,7 +10,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void func_100111C8(u16);
+void sound_stop(u16);
 
 /* The payload of the beam that holds the others; each of them clears its pointer here when it ends. */
 typedef struct Game12E540Children {
@@ -29,22 +29,22 @@ void func_15101090(BeamEffect *arg0) {
 
     children = (Game12E540Children *)(arg0 + 1);
     if (children->sound != 0) {
-        func_100111C8(children->sound);
+        sound_stop(children->sound);
     }
     if (children->unk_28 != NULL) {
-        func_1516972C(children->unk_28);
+        effect_destroy(children->unk_28);
     }
     if (children->unk_2C != NULL) {
-        func_1516972C(children->unk_2C);
+        effect_destroy(children->unk_2C);
     }
     if (children->unk_24 != NULL) {
-        func_1516972C(children->unk_24);
+        effect_destroy(children->unk_24);
     }
     if (children->unk_30 != NULL) {
-        func_1516972C(children->unk_30);
+        effect_destroy(children->unk_30);
     }
     if (children->unk_34 != NULL) {
-        func_1516972C(children->unk_34);
+        effect_destroy(children->unk_34);
     }
     func_1513CA6C(arg0);
 }
@@ -153,9 +153,9 @@ void func_15101350(SpriteEffect *arg0) {
     children->unk_34 = NULL;
     func_1513175C(arg0);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_15047D60(f32);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 void func_15145548(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
@@ -293,7 +293,7 @@ s8 func_15101378(Game12E540Beam *arg0) {
                     delta.x = arg0->end.x - arg0->start.x;
                     delta.y = arg0->end.y - arg0->start.y;
                     delta.z = arg0->end.z - arg0->start.z;
-                    state->maxLength = func_15143E64(&delta);
+                    state->maxLength = vector_length(&delta);
                 } else {
                     mode = 0;
                 }
@@ -440,13 +440,13 @@ Vtx_t *func_151019C4(Game12E540Beam *arg0, s16 arg1) {
         start = vtx;
         if (vtx != NULL) {
             if (fresh) {
-                func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, sizeof(arg0->vertexTemplate));
-                func_10022EC0(arg0->buffers[arg1] + 4, arg0->vertexTemplate, sizeof(arg0->vertexTemplate));
+                memcpy(arg0->buffers[arg1], arg0->vertexTemplate, sizeof(arg0->vertexTemplate));
+                memcpy(arg0->buffers[arg1] + 4, arg0->vertexTemplate, sizeof(arg0->vertexTemplate));
             }
         } else {
             return NULL;
         }
-        camera = func_15144B34(arg1);
+        camera = camera_get_position(arg1);
         p0 = arg0->start;
         if (3508.0f < state->maxLength) {
             f32 scale = 3508.0f / state->maxLength;

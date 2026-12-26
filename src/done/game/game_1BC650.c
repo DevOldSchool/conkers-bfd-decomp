@@ -30,7 +30,7 @@ typedef struct Game1BC650InterpolationOwner {
 s32 func_1518F1A0(Game1BC650InterpolationOwner *arg0) {
     Game1BC650Interpolation *state = &arg0->state;
 
-    state->timer1 -= D_800BE9E4;
+    state->timer1 -= gFrameTicks;
     if (state->timer1 < 0) {
         state->timer1 = func_150ADA20() % 6U;
         if (func_150ADA20() & 3) {
@@ -40,13 +40,13 @@ s32 func_1518F1A0(Game1BC650InterpolationOwner *arg0) {
         }
     }
     arg0->height += (state->target1 - arg0->height) * 0.359f;
-    state->timer0 -= D_800BE9E4;
+    state->timer0 -= gFrameTicks;
     if (state->timer0 < 0) {
         state->timer0 = func_150ADA20() % 17U;
         state->target0 = func_150ADA68() * (state->high0 - state->low0) + state->low0;
     }
     arg0->scale += (state->target0 - arg0->scale) * 0.186f;
-    state->timer2 -= D_800BE9E4;
+    state->timer2 -= gFrameTicks;
     if (state->timer2 < 0) {
         state->timer2 = func_150ADA20() % 15U;
         state->target2 = func_150ADA68() * (state->high2 - state->low2) + state->low2;
@@ -80,12 +80,12 @@ s32 func_1518F384(u8 *arg0) {
     ((BeamEffect *)arg0)->width += (state->firstValue - ((BeamEffect *)arg0)->width) * 0.186f;
     return 1;
 }
-extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
+extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void func_1518F45C(s32 arg0, u8 arg1) {
     Game1BC650DispatchDescriptor sp1C = D_800A74D4;
 
-    func_15169260(&sp1C.value, 1, arg0, arg1);
+    effect_send_event(&sp1C.value, 1, arg0, arg1);
 }
 void func_15169850(void *, u8, void *, void *, void *);
 
@@ -102,7 +102,7 @@ void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
         first_kind = arg0->actorKey;
         second_kind = arg1->unk_04.key;
         if ((first == second) || (first_kind == second_kind)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
 }
@@ -138,7 +138,7 @@ typedef struct Game1BC650Spawn {
     s8 fieldD;
 } Game1BC650Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 LightEffect *func_1519021C(s32, struct127 *, u8, s16, u8, s32);
 void func_151D2AB0(s32);
 void *func_151D2F00(void *, s32, u8, s32);
@@ -177,7 +177,7 @@ s32 func_1518F5D0(struct127 *owner, s32 arg1, s16 duration, s8 arg3,
     result = func_151D2F00(&spawn, arg7 + 0x60, arg8, group);
     if (result != 0) {
         data = &((CharacterFireEffect *)result)->packet;
-        func_10022EC0(data, &packet, 0x5CU);
+        memcpy(data, &packet, 0x5CU);
         if (arg5 != -1) {
             data->child = func_1519021C((s32)result, owner,
                 arg5, duration, arg8, group);
@@ -197,7 +197,7 @@ extern void func_1518F8E0(void *arg0);
 s32 func_1518F7C4(ParticleListEffect *parent) {
     Game1BC650CreatePacket *p = (Game1BC650CreatePacket *)(parent + 1);
 
-    p->zero += (p->record.rate + (func_150ADA68() * p->record.rateRange)) * D_800BE9A4;
+    p->zero += (p->record.rate + (func_150ADA68() * p->record.rateRange)) * gFrameTimeStep;
     func_1518F8E0(parent);
     if (p->field58 != -1) {
         return D_8008D67C[p->field58](parent);
@@ -268,7 +268,7 @@ void func_1518F8E0(void *parent) {
                     func_15143134(&entry->position.x, (f32 *)&position, (s32)&source->jointMatrices[entry->joint]);
                     effect = func_1514B8E4(&position, sizes, -1,
                         state->record.frame + func_150ADA20() % (u32)(state->record.frameRange + 1),
-                        &D_800A5480, 0.0f, 1.0f, state->record.unk_4C,
+                        &gVectorZero, 0.0f, 1.0f, state->record.unk_4C,
                         0, 0x23, 0, (func_150ADA20() & 1) ? 0x13 : 0x14, 1, 1, 255, 0,
                         ((CharacterFireEffect *)parent)->list.unk_0C, ((CharacterFireEffect *)parent)->list.link.group);
                     if (effect != NULL) {
@@ -370,7 +370,7 @@ void func_1518FC84(Game1BC650Emitter *arg0, f32 *arg1) {
 
     object = arg0->object;
     if (arg0->settings == NULL) {
-        func_1516972C(object);
+        effect_destroy(object);
         return;
     }
     settings = arg0->settings;
@@ -645,7 +645,7 @@ typedef struct Game19021CLocals {
     u8 pad3E[6];
 } Game19021CLocals;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4,
                    s32 group) {
@@ -673,12 +673,12 @@ LightEffect *func_1519021C(s32 arg0, struct127 *arg1, u8 arg2, s16 arg3, u8 arg4
     locals.position[0] = (s32)arg1->x_position;
     locals.position[1] = (s32)arg1->y_position;
     locals.position[2] = (s32)arg1->z_position;
-    result = func_151602C0(&locals.descriptor, locals.position,
+    result = light_effect_create(&locals.descriptor, locals.position,
                            0, 0xFF, 0xD1, 0, 0xFF, 0, 0x30, arg4, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &locals.node, 8);
-        func_10022EC0(((Game19021CPayload *)(result + 1))->values, locals.values, 0x20);
-        func_10022EC0(&((Game19021CPayload *)(result + 1))->source, &locals.source, 4);
+        memcpy(result + 1, &locals.node, 8);
+        memcpy(((Game19021CPayload *)(result + 1))->values, locals.values, 0x20);
+        memcpy(&((Game19021CPayload *)(result + 1))->source, &locals.source, 4);
     }
     return result;
 }

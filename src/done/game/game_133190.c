@@ -96,8 +96,8 @@ typedef struct Game133190EndpointDescriptor {
 } Game133190EndpointDescriptor;
 
 void func_15106214(Game133190BeamInstance *);
-void *func_10022EC0(void *, const void *, u32);
-void func_100226F0(void *, s32);
+void *memcpy(void *, const void *, u32);
+void bzero(void *, s32);
 
 Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 group) {
     s32 count;
@@ -107,11 +107,11 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
 
     points = arg0->count + 2;
     count = arg0->count;
-    result = func_15167A68(0x40, group, count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + arg1 + sizeof(Game133190BeamInstance), 1, arg2, 1);
+    result = effect_create(0x40, group, count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + arg1 + sizeof(Game133190BeamInstance), 1, arg2, 1);
     if (result == NULL) {
         return NULL;
     }
-    func_10022EC0(&result->beam, arg0, sizeof(Game133190Beam));
+    memcpy(&result->beam, arg0, sizeof(Game133190Beam));
     result->holder = (Game133190Holder *)((u8 *)result + count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + sizeof(Game133190BeamInstance));
     result->step = 1.0f / (f32)(arg0->count + 1);
     result->timer = func_150ADA20() % (u32)(arg0->upper + 1) + arg0->lower;
@@ -119,7 +119,7 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
     func_15106610(result);
     result->ends[0] = NULL;
     result->ends[1] = NULL;
-    func_100226F0(result->cleared, 0x10);
+    bzero(result->cleared, 0x10);
     result->vertexBytes = (result->beam.count + 2) * 3 * sizeof(Vtx);
     {
         Game133190EndpointDescriptor descriptor;
@@ -141,8 +141,8 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
         descriptor.secondary[2] = arg0->color.bytes[2];
         descriptor.secondary[3] = arg0->color.bytes[3];
         descriptor.intensity = 0xFF;
-        descriptor.offset = D_800A5480;
-        descriptor.velocity = D_800A5480;
+        descriptor.offset = gVectorZero;
+        descriptor.velocity = gVectorZero;
         descriptor.fadeTime = 1;
         descriptor.fadeRate = 0xFF;
         descriptor.field22 = 1;
@@ -180,19 +180,19 @@ void func_1510608C(Game133190BeamInstance *arg0) {
     if (arg0->beam.flag != -1) {
         temp_v1 = D_80088C10[arg0->beam.flag];
         if ((temp_v1 != 0) && (temp_v1(arg0, &sp2B) == 0)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
     if (arg0->beam.enabled & 1) {
-        arg0->beam.life = (s16)(arg0->beam.life - D_800BE9E4);
+        arg0->beam.life = (s16)(arg0->beam.life - gFrameTicks);
         if (arg0->beam.life < 0) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     }
     if (sp2B != 0) {
         func_15106214(arg0);
     }
-    arg0->timer = (s16)(arg0->timer - D_800BE9E4);
+    arg0->timer = (s16)(arg0->timer - gFrameTicks);
     if (arg0->timer < 0) {
         func_15106610(arg0);
         arg0->timer = (s16)(arg0->beam.lower + (func_150ADA20() % (u32)(arg0->beam.upper + 1)));
@@ -346,7 +346,7 @@ void func_15106610(void *arg0) {
             Game133190CurvePoint *src = curControl;
 
             random = func_150ADA20();
-            func_15143874(random & 0xFF, func_150ADA68() * ((Game133190CurveObject *)arg0)->scale, &sp50, &sp54);
+            math_polar_to_xy(random & 0xFF, func_150ADA68() * ((Game133190CurveObject *)arg0)->scale, &sp50, &sp54);
             // RULE-EXCEPTION: operand order, v1C * sp50 first loads 0x28($s0) before 0x1C($s0) at 0x151066F8 (score 54); sum + pos swaps add.s operands (score 169)
             dst[0] = src->pos[0] + (src->v28[0] * sp54 + src->v1C[0] * sp50);
             dst[1] = src->pos[1] + (src->v28[1] * sp54 + src->v1C[1] * sp50);
@@ -359,12 +359,12 @@ void func_15106610(void *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151067B8(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
     Vec3f *camera;
@@ -383,14 +383,14 @@ Gfx *func_151067B8(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
     if (vtx == NULL) {
         return gdl;
     }
-    camera = func_15144B34(arg2);
+    camera = camera_get_position(arg2);
     flag = 1;
     points = func_151061EC((Game133190BeamInstance *)arg1);
     gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[44], 0, 0, 0, 0, 0x2C, 0, 0, &flag, 3);
-    gdl = func_15142C10(gdl, arg1->beam.color.bytes[0], arg1->beam.color.bytes[1], arg1->beam.color.bytes[2], arg1->beam.color.bytes[3], &flag);
-    gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-    gdl = func_1513F4E4(gdl, 0x44, &flag);
-    gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+    gdl = render_set_env_color(gdl, arg1->beam.color.bytes[0], arg1->beam.color.bytes[1], arg1->beam.color.bytes[2], arg1->beam.color.bytes[3], &flag);
+    gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
+    gdl = render_set_combine_mode(gdl, 0x44, &flag);
+    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
     delta.x = points[1].x - points[0].x;
     delta.y = points[1].y - points[0].y;
     delta.z = points[1].z - points[0].z;
@@ -501,11 +501,11 @@ void func_15106E78(Game133190BeamInstance *arg0) {
     }
     temp_a0 = var_a1->ends[0];
     if (temp_a0 != 0) {
-        func_1516972C(temp_a0);
+        effect_destroy(temp_a0);
     }
     temp_a0_2 = var_a1->ends[1];
     if (temp_a0_2 != 0) {
-        func_1516972C(temp_a0_2);
+        effect_destroy(temp_a0_2);
     }
     func_151D5E30(var_a1->cleared);
 }
@@ -515,7 +515,7 @@ void func_15106EF8(void *arg0) {
 }
 void func_15106F24(void *arg0) {
     func_15106E78(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 
 void func_15106F50(Game133190BeamInstance *arg0, s32 arg1, u8 arg2, s32 arg3) {
@@ -564,7 +564,7 @@ typedef struct Game133190ChainObject {
     Game133190BeamChain chain;
 } Game133190ChainObject;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151070F8(struct Game133190ChainObject *, s16, s16, f32);
 
 typedef struct Game133190BeamPayload {
@@ -587,11 +587,11 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
     packet.field44 = 0;
     packet.positions = *arg3;
     packet.field80 = arg5;
-    result = func_15149130(0, -1, 0x3E, -1, 0, 0x30,
+    result = timer_callback_object_create(0, -1, 0x3E, -1, 0, 0x30,
                            (packet.count * 0xC) + 0x48, arg6, group);
     if (result != 0) {
         object = &((Game133190ChainObject *)result)->chain;
-        func_10022EC0(object, &packet, 0x44);
+        memcpy(object, &packet, 0x44);
         object->points = (Vec3f *)((Game133190BeamPayload *)object)->points;
         ((Vec3i *)object->points)[0] = *arg0;
         ((Vec3i *)object->points)[packet.count - 1] = *arg1;
@@ -636,7 +636,7 @@ typedef struct Game133190Contact {
 
 
 Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_151072BC(TimedEffect *arg0) {
     Game133190BeamChain *chain;
@@ -662,13 +662,13 @@ void func_151072BC(TimedEffect *arg0) {
         beam.upper = config->upper;
         beam.position = chain->points[chain->index];
         beam.contact = chain->points[chain->index + 1];
-        func_15143794((s16)(func_150ADA20() & 0xFF),
+        math_spherical_to_vector((s16)(func_150ADA20() & 0xFF),
             (s16)(func_150ADA20() % (u32)(config->spread + 1) - (config->spread >> 1) - 0x40),
             func_150ADA68() * config->speedRange + config->speedBase, &direction);
         beam.axis0.x = beam.position.x + direction.x;
         beam.axis0.y = beam.position.y + direction.y;
         beam.axis0.z = beam.position.z + direction.z;
-        func_15143794((s16)(func_150ADA20() & 0xFF),
+        math_spherical_to_vector((s16)(func_150ADA20() & 0xFF),
             (s16)(func_150ADA20() % (u32)(config->spread + 1) - (config->spread >> 1) - 0x40),
             func_150ADA68() * config->speedRange + config->speedBase, &direction);
         beam.axis1.x = beam.contact.x + direction.x;
@@ -683,7 +683,7 @@ void func_151072BC(TimedEffect *arg0) {
         beam.count = func_150ADA20() % (u32)(config->countRange + 1) + config->countBase;
         chain->child = func_15105CE0(&beam, 4, arg0->unk_0C, arg0->link.group);
         if (chain->child != NULL) {
-            func_10022EC0(chain->child->holder, &owner, 4U);
+            memcpy(chain->child->holder, &owner, 4U);
         }
         chain->index++;
     }
@@ -702,7 +702,7 @@ void func_1510761C(TimedEffect *arg0) {
     void **field_30 = (void **)&((Game133190BeamChain *)(arg0 + 1))->child;
 
     if (*field_30 != 0) {
-        func_1516972C((void *)*field_30);
+        effect_destroy((void *)*field_30);
     }
 }
 void func_1510764C(void *arg0) {
@@ -784,7 +784,7 @@ Game133190BeamInstance *func_15107700(struct127 *arg0, s16 arg1, s16 arg2, s16 a
     func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
     result = func_15105CE0(&beam, 12, arg10, group);
     if (result != 0) {
-        func_10022EC0(result->holder, &owner, sizeof(owner));
+        memcpy(result->holder, &owner, sizeof(owner));
     }
     return result;
 }
@@ -824,7 +824,7 @@ s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
     }
     return 1;
 }
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4) {
     f32 sp2C[3];
@@ -832,7 +832,7 @@ void func_15107A20(struct127 *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4)
     f32 sp24;
 
     func_1515C244(arg0, sp2C, &sp28, &sp24);
-    func_15143794(arg1, arg2, sp28, arg3);
+    math_spherical_to_vector(arg1, arg2, sp28, arg3);
     arg3->y *= arg0->collisionHeightOverRadius;
     arg3->x += sp2C[0];
     arg3->y += sp2C[1];
@@ -861,7 +861,7 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
     second[1] = start[1] + dy * 0.6667f;
     second[2] = start[2] + dz * 0.6667f;
 }
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void func_151C329C(f32 *, u8, s32);
 
 void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
@@ -872,7 +872,7 @@ void func_15107B78(struct127 *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
 
     if (arg0->jointMatrices != 0) {
         func_1515C244(arg0, offsets, &temp_1, &temp_2);
-        func_15143794(arg1, arg2, temp_1, result);
+        math_spherical_to_vector(arg1, arg2, temp_1, result);
         result[1] = arg0->collisionHeightOverRadius * result[1];
         result[0] = offsets[0] + result[0];
         result[1] = offsets[1] + result[1];
@@ -929,7 +929,7 @@ Game133190BeamInstance *func_15107C1C(struct127 *owner, u8 transform, f32 *arg2,
     beam.color = *arg11;
     beam.mode = 3;
     func_15107F54(owner, transform, arg2, &beam.position.x);
-    func_15143794(arg3, arg4, 1.0f, &direction);
+    math_spherical_to_vector(arg3, arg4, 1.0f, &direction);
     func_15081690(owner, beam.position.x, beam.position.y, beam.position.z,
                   direction.x, direction.y, direction.z,
                   &contact, 300.0f, 0, 1, 1, -1, 0, 0);
@@ -946,7 +946,7 @@ Game133190BeamInstance *func_15107C1C(struct127 *owner, u8 transform, f32 *arg2,
     func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
     result = func_15105CE0(&beam, 0x18, arg12, group);
     if (result != 0) {
-        func_10022EC0(result->holder, &attachment, sizeof(attachment));
+        memcpy(result->holder, &attachment, sizeof(attachment));
     }
     return result;
 }
@@ -997,7 +997,7 @@ void func_15107F98(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
  */
 Gfx D_80088BE0[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };

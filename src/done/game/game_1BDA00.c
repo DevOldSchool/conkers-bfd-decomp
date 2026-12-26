@@ -29,12 +29,12 @@ s32 func_151905BC(CharacterFireEffect *arg0) {
     struct126 *extension;
 
     temp_s0 = (CharacterFireDamage *)(arg0 + 1);
-    ((CharacterFireDamage *)(arg0 + 1))->elapsed += D_800BE9E4;
+    ((CharacterFireDamage *)(arg0 + 1))->elapsed += gFrameTicks;
     if (((CharacterFireDamage *)(arg0 + 1))->elapsed >= ((CharacterFireDamage *)(arg0 + 1))->period) {
         do {
             func_1505D024(arg0->list.actor, 0x60021, 0,
                           ((s32)((u8 *)temp_s0->source -
-                                 (u8 *)D_800CC2D0)) /
+                                 (u8 *)gActors)) /
                               812);
             period = temp_s0->period;
         } while ((temp_s0->elapsed -= period) >= period);

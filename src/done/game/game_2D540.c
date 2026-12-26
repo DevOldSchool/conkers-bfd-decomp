@@ -46,7 +46,7 @@ void func_150000B0(void) {
     D_80041F04 = 0;
     D_80041F08 = 0;
     D_80041F0C = 0;
-    if (config.tracks[0].id == 1 && (D_800D2E4C[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
+    if (config.tracks[0].id == 1 && (gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         config.tracks[0].id = 0x46;
         config.tracks[0].fade = 0x10;
     }
@@ -211,21 +211,21 @@ void func_150006E0(s32 level) {
     D_800D9B8B = 0xFF;
     D_800D9B8C = 0xFF;
     D_800D9E20 = 0xB;
-    for (i = 0; i <= D_80082FA0; i++) {
+    for (i = 0; i <= gViewLastIndex; i++) {
         D_800D9E10[i] = (s32)func_1515D480(D_800D9E20);
     }
-    for (j = 0; j <= D_80082FA0; j++) {
+    for (j = 0; j <= gViewLastIndex; j++) {
         for (i = 0; i < 2; i++) {
             D_800D9BD0[j][i].l.col[0] = D_800D9BD0[j][i].l.colc[0] = 0xFF;
             D_800D9BD0[j][i].l.col[1] = D_800D9BD0[j][i].l.colc[1] = 0xFF;
             D_800D9BD0[j][i].l.col[2] = D_800D9BD0[j][i].l.colc[2] = 0xFF;
         }
     }
-    for (j = 0; j <= D_80082FA0; j++) {
+    for (j = 0; j <= gViewLastIndex; j++) {
         D_800D9AC0[j * 3] = -1.0f;
     }
     D_800D9AF0 = 0;
-    for (j = 0; j <= D_80082FA0; j++) {
+    for (j = 0; j <= gViewLastIndex; j++) {
         D_800D9AF8[j * 2] = -1.0f;
     }
     D_800D9B18 = 0;

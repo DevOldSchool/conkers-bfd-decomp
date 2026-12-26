@@ -158,7 +158,7 @@ typedef struct {
     s8  unk92;
     s8  unk93;
     u8  unk94;
-    /* 0x95 */ u8  climbZone;  // 0 for none, else index + 1 in D_800D3098; 0x80 when the climb stops at the top
+    /* 0x95 */ u8  climbZone;  // 0 for none, else index + 1 in gZones; 0x80 when the climb stops at the top
     u8  pad96;
     /* 0x97 */ u8  climbFromTop;  // 1 while the actor gets onto climbZone from its top end
     u8  pad98[0x4];
@@ -360,7 +360,7 @@ struct struct127 {
     /* 0x4C */  f32 animation_speed;
     u32 pad50;
     f32 unk_54;
-    u8  *unk_58;  // bank 02 address of the model's animations, kept by func_150837D4; NULL to look it up
+    u8  *unk_58;  // bank 02 address of the model's animations, kept by actor_assign_model; NULL to look it up
     /* 0x5C */ u32 parentJoint;  // joint matrix of the parent that this actor follows
     /* 0x60 */ s16 spriteFrame;  // texture frame of a sprite actor, 8.8 fixed point
     /* 0x62 */ s16 spriteFrameStep;  // added to spriteFrame each update
@@ -494,7 +494,7 @@ struct struct127 {
     /* 0x13C */ u8  carriedActor;  // index + 100 of the actor this one carries or of its rider, 0 if none
     /* 0x13D */ u8  carrierActor;  // index + 100 of the actor that carries this one, 0 if none or if it rides; scripts can store values below 100
     /* 0x13E */ u8  yawFromCarrier;  // facingAngle less the carrier's, 256 per turn
-    /* 0x13F */ u8  spawnIndex;  // index of its record in D_800D20FC and of its path in D_800D2104, 0xFF if none; equals the index in D_800CC2D0 only for players
+    /* 0x13F */ u8  spawnIndex;  // index of its record in D_800D20FC and of its path in D_800D2104, 0xFF if none; equals the index in gActors only for players
     u8  unk140;
     u8  pad141[0x3];
     /* 0x144 */ SpawnRecord *spawnRecord;
@@ -744,7 +744,7 @@ enum {
     CAMERA_SLOT_ON_LADDER
 };
 
-/* Camera of one view; func_15005290 allocates one per view behind D_800DBFF0. The
+/* Camera of one view; func_15005290 allocates one per view behind gCameras. The
  * debug ROM's inspector labels some of the members: docs/evidence/names/README.md. */
 struct struct108 {
     /* 0x000 */ u16 movementModeIndex;  // number of the bit set in movementMode
@@ -774,7 +774,7 @@ struct struct108 {
     /* 0x236 */ u8  pad236[0x2];
     /* 0x238 */ s32 lastFrame;
     /* 0x23C */ u8  snapUpdates;  // while not 0 the camera jumps to its goals with no smoothing; 1 less each camera update, only 1 is ever set
-    /* 0x23D */ u8  viewIndex;  // index of this view in D_800DBFF0 and in the per-view tables
+    /* 0x23D */ u8  viewIndex;  // index of this view in gCameras and in the per-view tables
     /* 0x23E */ u8  unk23E;  // mode of the actor's extension, its currentAction
     /* 0x23F */ u8  unk23F;
     /* 0x240 */ s32 specialMoveFlags;
@@ -914,7 +914,7 @@ struct struct108 {
     /* 0x6F4 */ f32 maxHeight;  // highest targetHeight that a zone allows; used only when minHeight is not 0 either
     /* 0x6F8 */ f32 maxDistance;  // limit of targetDistance from a zone, 0 for none
     /* 0x6FC */ u32 zoneSubtype;  // unk_17 of the zone; selects what func_1512E8E0 does; set to 0xD when the settings of a zone are undone
-    /* 0x700 */ s16 zoneIndex;  // entry of D_800D3098 that gives the camera settings
+    /* 0x700 */ s16 zoneIndex;  // entry of gZones that gives the camera settings
     /* 0x702 */ u8  pad702[0x2];
     /* 0x704 */ u32 unk_704;
     /* 0x708 */ u8  pad708[0x4];
@@ -957,7 +957,7 @@ struct struct108 {
     /* 0x7A0 */ f32 offsetVelocityZ;
     /* 0x7A4 */ u8  pad7A4[0xC];
     /* 0x7B0 */ f32 stretchPhase;  // radians, -pi to pi; the view is stretched by its sine and cosine (under water, in movementMode 0x80000, or with bit 0x8 of unk5F0)
-    /* 0x7B4 */ f32 timeStep;  // seconds since the last update; not slowed by D_800BEA0C
+    /* 0x7B4 */ f32 timeStep;  // seconds since the last update; not slowed by gFrameTimeDivisor
     /* 0x7B8 */ s32 distanceChangeTicks;  // 1/60 s left of a change of distance; the preset button waits for 0
     /* 0x7BC */ f32 centerBias;
     /* 0x7C0 */ f32 targetCenterBias;
@@ -968,7 +968,7 @@ struct struct108 {
     /* 0x7D4 */ f32 verticalOffsetVelocity;
     /* 0x7D8 */ f32 stretchAmplitudeVelocity;
     /* 0x7DC */ f32 stretchAmplitude;
-    /* 0x7E0 */ f32 spinDirection;  // 1 or -1, picked at random; way the camera turns while D_800BEA0C is not 0
+    /* 0x7E0 */ f32 spinDirection;  // 1 or -1, picked at random; way the camera turns while gFrameTimeDivisor is not 0
     /* 0x7E4 */ u8  placedViewActive;  // 1 while func_15125A6C runs a scene camera in front of the actor, facing it (actor mode 0x2A)
     /* 0x7E5 */ u8  pad7E5;
     /* 0x7E6 */ u16 alignBehindCounter;
@@ -1208,8 +1208,8 @@ typedef struct CameraShake {
 } CameraShake;
 
 /*
- * One placed object of the current level, 0xA0 bytes. func_150039E0 allocates D_800DBEF0 of them behind
- * D_800DBEF4, the level's own placements first and D_800DBF98 extra ones last.
+ * One placed object of the current level, 0xA0 bytes. func_150039E0 allocates gPlacedObjectCount of them behind
+ * gPlacedObjects, the level's own placements first and D_800DBF98 extra ones last.
  * unk_7C, unk_80 and unk_84 belong to the update callback, so their type depends on the object's kind.
  */
 typedef struct PlacedObject {
@@ -1365,7 +1365,7 @@ typedef struct PathNode {
     /* 0xF */ u8 unk_F;
 } PathNode;
 
-/* Per-model defaults, D_800D1C90[model]: bank 0x11's first relocated pointer,
+/* Per-model defaults, gModelDescriptors[model]: bank 0x11's first relocated pointer,
  * 0x10 bytes into its block (func_15084558 steps back to free it). */
 typedef struct ModelDescriptor {
     /* 0x00 */ s16 boxHeight;  // from the origin of matrix boxMatrix to the top along its second axis, times y_scale
@@ -1462,7 +1462,7 @@ typedef struct WaveSurfacePreset {
     s16 minZ;           // the surface covers minZ to 0 by 0 to maxX
     s16 maxX;
     s16 yaw;
-    s16 placement;      // index into the placements at D_800DBEF4
+    s16 placement;      // index into the placements at gPlacedObjects
     s16 edgeHeight;     // initial height of the last sample
     s8  push;           // what one actor adds to the sample below it
     u8  timer;          // no new sound while nonzero; counts down in each of the three passes while the surface is calm
@@ -1492,7 +1492,7 @@ typedef struct DetachedPartSlot {
     u8  state;          // 0 is off, 1 moving, 2 requested (stays 2 until the actor has its matrices)
 } DetachedPartSlot;
 
-/* The start of every effect object; the payload follows. func_15167A68 fills it in and puts the byte at 0x0C after it. */
+/* The start of every effect object; the payload follows. effect_create fills it in and puts the byte at 0x0C after it. */
 typedef struct EffectLink {
     u8  type;           // index into the class table D_8008B4A8
     u8  group;          // 0 or 1
@@ -1541,7 +1541,7 @@ typedef struct MenuState {
     MenuPlayerStats players[4];
 } MenuState;
 
-/* One player's match values, written by func_15085710 and read by func_150859AC. */
+/* One player's match values, written by func_15085710 and read by player_get_stat. */
 typedef struct PlayerRecord {
     /* 0x0 */ s32 appearance;  // selects the actor kind, as in D_800AB57C
     s32 unk_04;
@@ -1557,7 +1557,7 @@ typedef struct PlayerState {
     s32 unk_00;  // 1 to 4, selects an entry of D_80087280
     PlayerRecord records[16];
     u8  pad1C4[0x44];
-    u16 playerMask;  // one bit per player; code also reaches it as D_800D2340
+    u16 playerMask;  // one bit per player; code also reaches it as gPlayerMask
 } PlayerState;
 
 struct Game13AAE0ValueList;
@@ -1662,7 +1662,7 @@ typedef struct BotTable {
     /* 0x14F4 */ s32 itemPlaceNodes[32];  // id of the path node of each place
     s32 unk_1574[16];
     /* 0x15B4 */ u8  enemyWeights[0x100];  // 16 per actor, factor of the enemy cost in units of 1/255
-    /* 0x16B4 */ f32 frameTime;  // D_800BE9E4 (1/60 s since the last update), but 1 instead of 0
+    /* 0x16B4 */ f32 frameTime;  // gFrameTicks (1/60 s since the last update), but 1 instead of 0
     /* 0x16B8 */ f32 playerCostScale;  // factor on the cost of local players, from the bot level
     /* 0x16BC */ s16 tableId;  // id of the script whose data this table is (D_800D2E48), 0xB7 to 0xBE without 0xBC
     u8  pad16BE[2];

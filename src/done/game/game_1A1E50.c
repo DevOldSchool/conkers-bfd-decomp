@@ -10,7 +10,7 @@
  */
 
 void func_151749A0(s32 arg0, s32 arg1) {
-    D_800DD406 += D_800BE9E4;
+    D_800DD406 += gFrameTicks;
     if (D_800DD406 > arg0) {
         D_800DD405++;
         if (D_800DD405 >= arg1) {
@@ -39,7 +39,7 @@ void func_151749F8(s32 level, s32 arg1) {
         func_1517DE5C();
         func_151880C0();
     }
-    D_800CBD4E += D_800BE9E4 << 6;
+    D_800CBD4E += gFrameTicks << 6;
 }
 typedef union Game1A1E50DisplayCommand {
     struct {
@@ -63,7 +63,7 @@ typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand
 {                                                              \
     Game1A1E50DisplayCommand *command = (pkt);                   \
     command->words.word0 = 0xDA380003;                          \
-    command->words.word1 = (u32)&D_80089470;                     \
+    command->words.word1 = (u32)&gMatrixIdentity;                     \
 }
 
 Game1A1E50DisplayCommand *func_15174AA4(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {

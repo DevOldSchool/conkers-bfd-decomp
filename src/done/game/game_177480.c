@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 typedef struct Game177480Vertex {
@@ -37,8 +37,8 @@ void *func_15149FD0(Game177480Owner *arg0, s16 arg1) {
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->templateData, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->templateData, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->templateData, 0x40);
         }
     } else {
         return 0;
@@ -82,7 +82,7 @@ typedef struct Game177480InterpolationOwner {
 s32 func_1514A19C(Game177480InterpolationOwner *arg0) {
     Game177480Interpolation *state = &arg0->state;
 
-    state->timer1 -= D_800BE9E4;
+    state->timer1 -= gFrameTicks;
     if (state->timer1 < 0) {
         state->timer1 = func_150ADA20() % 6U;
         if (func_150ADA20() & 3) {
@@ -92,13 +92,13 @@ s32 func_1514A19C(Game177480InterpolationOwner *arg0) {
         }
     }
     arg0->height += (state->target1 - arg0->height) * 0.359f;
-    state->timer0 -= D_800BE9E4;
+    state->timer0 -= gFrameTicks;
     if (state->timer0 < 0) {
         state->timer0 = func_150ADA20() % 17U;
         state->target0 = func_150ADA68() * (state->high0 - state->low0) + state->low0;
     }
     arg0->scale += (state->target0 - arg0->scale) * 0.186f;
-    state->timer2 -= D_800BE9E4;
+    state->timer2 -= gFrameTicks;
     if (state->timer2 < 0) {
         state->timer2 = func_150ADA20() % 15U;
         state->target2 = func_150ADA68() * (state->high2 - state->low2) + state->low2;
@@ -171,11 +171,11 @@ s32 func_1514A4EC(void *arg0) {
 
     body->prevPos = body->pos;
     body->vel[0] *= damping;
-    body->vel[1] += body->accel * D_800BE9A4;
+    body->vel[1] += body->accel * gFrameTimeStep;
     body->vel[2] *= damping;
-    body->pos.x += body->vel[0] * D_800BE9A4;
-    body->pos.y += body->vel[1] * D_800BE9A4;
-    body->pos.z += body->vel[2] * D_800BE9A4;
+    body->pos.x += body->vel[0] * gFrameTimeStep;
+    body->pos.y += body->vel[1] * gFrameTimeStep;
+    body->pos.z += body->vel[2] * gFrameTimeStep;
     return 1;
 }
 typedef struct Game177480Motion {
@@ -202,11 +202,11 @@ s32 func_1514A594(Game177480Beam *arg0) {
     f32 dz;
 
     motion->velocity.x *= motion->drag;
-    motion->velocity.y += motion->gravity * D_800BE9A4;
+    motion->velocity.y += motion->gravity * gFrameTimeStep;
     motion->velocity.z *= motion->drag;
-    dx = motion->velocity.x * D_800BE9A4;
-    dy = motion->velocity.y * D_800BE9A4;
-    dz = motion->velocity.z * D_800BE9A4;
+    dx = motion->velocity.x * gFrameTimeStep;
+    dy = motion->velocity.y * gFrameTimeStep;
+    dz = motion->velocity.z * gFrameTimeStep;
     arg0->start.x += dx;
     arg0->start.y += dy;
     arg0->start.z += dz;

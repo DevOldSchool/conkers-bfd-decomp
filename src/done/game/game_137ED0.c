@@ -47,7 +47,7 @@ void func_1510AA44(Game137ED0Clock *clock) {
     if (lastMinute < 0) {
         lastMinute += 60;
     }
-    clock->time += D_800BE9E4;
+    clock->time += gFrameTicks;
     if (clock->time >= 0x278D00) {
         clock->time -= 0x278D00;
     }
@@ -94,7 +94,7 @@ void func_1510ADD8(PlacedObject *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
 
-    arg0->unk_80.f = (arg0->unk_80.f + ((3.1415927f * (f32) D_800BE9E4) / 60.0f));
+    arg0->unk_80.f = (arg0->unk_80.f + ((3.1415927f * (f32) gFrameTicks) / 60.0f));
     temp_fv0 = func_15047C00(arg0->unk_80.f);
     temp_fv1 = temp_fv0 * 10.0f;
     arg0->spinX = arg0->angleX - temp_fv1;

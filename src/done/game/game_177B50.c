@@ -26,7 +26,7 @@ typedef struct Game177B50Beam {
     u8 *buffers[1];
 } Game177B50Beam;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -48,8 +48,8 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
         }
     } else {
         return NULL;
@@ -60,7 +60,7 @@ void *func_1514A6A0(Game177B50Beam *arg0, s16 arg1) {
     tip.x = arg0->start.x + dx * arg0->progress;
     tip.y = arg0->start.y + dy * arg0->progress;
     tip.z = arg0->start.z + dz * arg0->progress;
-    eye = &D_800DBFF0[arg1].position;
+    eye = &gCameras[arg1].position;
     dx = tip.x - arg0->start.x;
     dy = tip.y - arg0->start.y;
     dz = tip.z - arg0->start.z;
@@ -194,8 +194,8 @@ void func_1514AB5C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
         particle.field44 = 0.7f;
         do {
             angle = func_150ADA20() & 0xFF;
-            sine = func_151423D8(angle - 0x40);
-            cosine = func_151423D8(angle);
+            sine = effect_cos_byte(angle - 0x40);
+            cosine = effect_cos_byte(angle);
             radius = func_150ADA68() * arg3;
             xScale = func_150ADA68() * arg6 + arg5;
             yScale = func_150ADA68();
@@ -259,7 +259,7 @@ typedef struct Game177B50Decay {
 } Game177B50Decay;
 
 s32 func_1514AF74(Game177B50Decay *arg0) {
-    f32 *dt = &D_800BE9A4;
+    f32 *dt = &gFrameTimeStep;
 
     arg0->width = arg0->width - (arg0->width * arg0->decay);
     arg0->height = arg0->height - (arg0->height * arg0->decay);
@@ -294,7 +294,7 @@ void func_1514B034(Vec3f *arg0, u8 arg1, s32 group) {
         particle.field2A = 1;
         particle.field34 = 0x1C;
         do {
-            func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 42.0f,
+            math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 42.0f,
                           &particle.position.x, &particle.position.z);
             particle.position.x += arg0->x;
             particle.position.z += arg0->z;
@@ -533,7 +533,7 @@ s32 func_1514B844(TrailEffect *arg0) {
 s32 func_1514B87C(BeamEffect *arg0) {
     f32 temp_fv0;
 
-    temp_fv0 = arg0->unk_4C.x * D_800BE9A4;
+    temp_fv0 = arg0->unk_4C.x * gFrameTimeStep;
     arg0->width = (arg0->width + temp_fv0);
     arg0->height = (arg0->height + temp_fv0);
     return 1;
@@ -551,7 +551,7 @@ s32 func_1514B8B0(BeamEffect *arg0) {
     }
     return 1;
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 typedef struct {
@@ -641,7 +641,7 @@ void *func_1514B8E4(Vec3f *arg0, f32 *arg1, s16 lifetime, u8 arg3,
     result = func_1513D2F0((s32)&particle, (s32)D_800A4AA0, arg8, arg9, arg10,
                            0x1C, flag2 | 2, 0, 0, arg15 + 0x50, arg16, group);
     if (result != NULL) {
-        func_10022EC0((u8 *)(result + 1), &motion, 0x50);
+        memcpy((u8 *)(result + 1), &motion, 0x50);
     }
     return result;
 }
@@ -651,14 +651,14 @@ s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
     f32 height;
     f32 temp_fv0_3;
 
-    arg1->values[7] = arg1->values[7] - D_800BE9A4;
+    arg1->values[7] = arg1->values[7] - gFrameTimeStep;
     if (arg1->values[7] < 0.0f) {
         arg1->values[7] = (f32) (func_150ADA68() * 4.0f);
         arg1->values[4] = arg1->values[0] + arg1->values[2] * func_150ADA68();
     }
     width = arg0->width;
     arg0->width += (arg1->values[4] - width) * 0.35f;
-    arg1->values[8] = arg1->values[8] - D_800BE9A4;
+    arg1->values[8] = arg1->values[8] - gFrameTimeStep;
     if (arg1->values[8] < 0.0f) {
         arg1->values[8] = (f32) (func_150ADA68() * 9.0f);
         if (func_150ADA20() & 1) {
@@ -669,7 +669,7 @@ s32 func_1514BC08(BeamEffect *arg0, Game177B50Motion *arg1) {
     }
     height = arg0->height;
     arg0->height += (arg1->values[5] - height) * 0.4f;
-    arg1->values[12] = arg1->values[12] - D_800BE9A4;
+    arg1->values[12] = arg1->values[12] - gFrameTimeStep;
     if (arg1->values[12] < 0.0f) {
         arg1->values[12] = (f32) (func_150ADA68() * 7.0f);
         arg1->values[11] = arg1->values[9] + arg1->values[10] * func_150ADA68();

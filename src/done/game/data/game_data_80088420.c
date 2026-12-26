@@ -161,7 +161,7 @@ s32 (*D_800884D4[15])(s32, s32, s32 *) = {
     (s32 (*)(s32, s32, s32 *))func_1509DFC4,
 };
 
-/* By the kind of a counter of game_CD5A0 (func_150A019C): the time, in the units of D_800BE9E4, after which
+/* By the kind of a counter of game_CD5A0 (func_150A019C): the time, in the units of gFrameTicks, after which
  * the counter goes up by one, and the count at which it starts again from zero, 0 for never. 20864 is
  * 0x5180. */
 u16 D_80088510[6] = { 2, 6, 60, 3600, 20864, 0 };

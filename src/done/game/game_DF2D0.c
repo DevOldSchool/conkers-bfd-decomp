@@ -32,7 +32,7 @@ typedef struct GameDF2D0Packet {
     f32 field_C;
 } GameDF2D0Packet;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150B1EE0(ScatterEffect *arg0, GameDF2D0Packet *arg1, s32 arg2, s32 arg3) {
     GameDF2D0Packet packet;
@@ -42,10 +42,10 @@ void func_150B1EE0(ScatterEffect *arg0, GameDF2D0Packet *arg1, s32 arg2, s32 arg
     *(Vec3f *)&packet = *(Vec3f *)arg1;
     packet.field_C = 0.0f;
     temp_a0 = (func_150ADA20() % 133U) + 0x45;
-    temp_v0 = func_15149130(temp_a0, -1, 0x49, -1, 1, 0, 0x10,
+    temp_v0 = timer_callback_object_create(temp_a0, -1, 0x49, -1, 1, 0, 0x10,
         arg0->timed.unk_0C, arg0->timed.link.group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0x10);
+        memcpy(temp_v0 + 1, &packet, 0x10);
     }
 }
 
@@ -77,7 +77,7 @@ void func_150B1F90(TimedEffect *arg0) {
     GameDF2D0Descriptor packet;
 
     state = (GameDF2D0Packet *)(arg0 + 1);
-    state->field_C += (0.0786f + func_150ADA68() * 0.0346f) * D_800BE9A4;
+    state->field_C += (0.0786f + func_150ADA68() * 0.0346f) * gFrameTimeStep;
     if (state->field_C > 1.0f) {
         GameDF2D0Extension extension;
         extension.fieldC = 0.979401f;
@@ -129,7 +129,7 @@ void func_150B1F90(TimedEffect *arg0) {
             packet.halfWidth = packet.halfHeight = func_150ADA68() * 503 + 405;
             result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extension, 0x10);
+                memcpy(result + 1, &extension, 0x10);
             }
             state->field_C -= 1.0f;
         } while (state->field_C > 1.0f);

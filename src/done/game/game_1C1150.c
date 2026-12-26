@@ -84,7 +84,7 @@ void func_151942E8(s32 arg0, s32 arg1, s32 arg2) {
 
 void *func_1518D1C0(Game1C1150Event *, s16, s16, u8, u8, s32, const void *);
 
-void func_15194320(void *arg0, Game1C1150Event *owner, s32 arg2) {
+void effect_impact_lava_boulder(void *arg0, Game1C1150Event *owner, s32 arg2) {
     switch (owner->type) {
         case 0:
         case 1:
@@ -96,7 +96,7 @@ void func_15194320(void *arg0, Game1C1150Event *owner, s32 arg2) {
     }
 }
 
-void func_15194394(void *arg0, Game1C1150Event *owner, s32 arg2) {
+void effect_impact_fire_imp(void *arg0, Game1C1150Event *owner, s32 arg2) {
     switch (owner->type) {
         case 0:
         case 1:
@@ -198,7 +198,7 @@ void func_15194588(s32 arg0, s32 arg1, s32 arg2) {
     func_15194408(arg0, (struct127 *)arg1);
 }
 
-s32 func_15134070(void *);
+s32 actor_get_fragment_effect_profile_index(void *);
 
 void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
     Vec3f position;
@@ -215,7 +215,7 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
         s32 kind;
 
         func_1504715C(scratch, arg1);
-        slot = func_15134070(arg1);
+        slot = actor_get_fragment_effect_profile_index(arg1);
         if (slot != 0x63) {
             kind = D_800A3FD8[slot].variant;
             if (kind != 2) {
@@ -401,7 +401,7 @@ void func_15136C3C();
 void func_15194B1C(void *arg0) {
     s32 effectProfileIndex;
 
-    effectProfileIndex = func_15134070(arg0);
+    effectProfileIndex = actor_get_fragment_effect_profile_index(arg0);
     if (effectProfileIndex != 0x63) {
         func_15138120(arg0, effectProfileIndex, 0);
     }
@@ -431,7 +431,7 @@ void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
     case 0x7C:
         if (((struct127 *)arg1)->parentIndexPlusOne != 0) {
             s32 index = ((struct127 *)arg1)->parentIndexPlusOne - 1;
-            struct127 *actor = &D_800CC2D0[index];
+            struct127 *actor = &gActors[index];
             actor->scriptKey = 0xA;
             actor->scriptCommand = 0;
             ((struct127 *)arg1)->parentIndexPlusOne = 0;
@@ -488,7 +488,7 @@ void func_15194DA4(s32 arg0, s32 owner, s32 arg2) {
 }
 void func_1514B364(f32 *, void *, u8, s32);
 
-void func_15194DC8(s32 arg0, struct127 *owner, s32 arg2) {
+void effect_impact_lava(s32 arg0, struct127 *owner, s32 arg2) {
     u8 sp2C[0x24];
 
     if (D_800BE616 != 0) {
@@ -553,7 +553,7 @@ void func_15194F48(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     func_15145A50((u8 *)arg1);
     func_1507CD64((u8 *)arg1, 6);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 void func_15190518(void *);
 
@@ -604,7 +604,7 @@ void func_15194FF4(struct127 *arg0, s32 owner, u8 arg2) {
             info.elapsed = 5;
             if (arg0->id == 0xFF &&
                 arg0->unk124 != 0) {
-                info.source = &D_800CC2D0[arg0->unk124 - 1];
+                info.source = &gActors[arg0->unk124 - 1];
             } else {
                 info.source = arg0;
             }
@@ -616,7 +616,7 @@ void func_15194FF4(struct127 *arg0, s32 owner, u8 arg2) {
             if (result != 0 && arg2) {
                 struct126 *state;
 
-                func_10022EC0((CharacterFireEffect *)result + 1, &info, sizeof(info));
+                memcpy((CharacterFireEffect *)result + 1, &info, sizeof(info));
                 state = *(struct126 **)(owner + 0x31C);
                 if (state != 0) {
                     state->onFire = 1;

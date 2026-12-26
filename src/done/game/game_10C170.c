@@ -65,7 +65,7 @@ typedef struct Game10C170Effect {
     Vec3f position;
 } Game10C170Effect;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513264C(void *, s32, s32, void *, s32, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
@@ -123,7 +123,7 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
     s32 bias;
     Game10C170Effect *result;
 
-    bias = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
+    bias = (s32)(gCameras[gViewCurrent].viewYaw * 0.7111111f);
     {
         Game10C170Packet packet;
         s32 i;
@@ -134,7 +134,7 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
         packet.unk_4 = 0.2f;
         packet.unk_C = 1.0f;
         packet.unk_8 = 1.0f;
-        packet.rotation = D_800A5480;
+        packet.rotation = gVectorZero;
         packet.scaleX = 1.0f;
         packet.scaleY = 1.0f;
         packet.scaleZ = 1.0f;
@@ -212,9 +212,9 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
             Vec3f position;
 
             position = *(Vec3f *)arg0;
-            result = func_15149130(0xF, 8, -1, -1, 1, 0, 0xC, arg1, group);
+            result = timer_callback_object_create(0xF, 8, -1, -1, 1, 0, 0xC, arg1, group);
             if (result != NULL) {
-                func_10022EC0(&result->position, &position, 0xC);
+                memcpy(&result->position, &position, 0xC);
             }
         }
     }
@@ -314,7 +314,7 @@ void func_150DF4B8(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 group) {
     func_15149550(&particle.position.x, 10, 0, 0, arg3, group);
     count = func_150ADA20() % 3 + 1;
     for (; count > 0; count--) {
-        func_15143874(func_150ADA20() & 0xFF, 30.0f, &particle.position.x, &particle.position.z);
+        math_polar_to_xy(func_150ADA20() & 0xFF, 30.0f, &particle.position.x, &particle.position.z);
         particle.position.x += arg0->x;
         particle.position.z += arg0->z;
         firstScale = func_150ADA68() * 0.5f + 0.75f;

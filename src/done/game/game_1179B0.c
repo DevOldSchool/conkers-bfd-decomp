@@ -59,7 +59,7 @@ void func_150EA500(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     func_1513418C(&packet, 0, 0xFF, 0);
 }
 f32 func_150ADA68(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct Game1179B0Burst {
     s32 flags, zero4;
@@ -146,5 +146,5 @@ void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC((s32)&burst, 2, 0x28);
-    if (spawned != NULL) func_10022EC0(spawned + 1, &motion, 0x28);
+    if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }

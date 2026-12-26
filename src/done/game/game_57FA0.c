@@ -25,7 +25,7 @@ typedef struct Game2AB04Entry {
     Game2AB04Pair values;
 } Game2AB04Entry;
 
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 extern Game2AB04Entry D_800C3D68[];
 
 void func_1502AB04(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
@@ -33,7 +33,7 @@ void func_1502AB04(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
     s32 index;
 
     if (saved_arg0 != 0) {
-        func_10023A10(&D_800C3D68[saved_arg0], D_800C3D68,
+        bcopy(&D_800C3D68[saved_arg0], D_800C3D68,
                        ((-saved_arg0) << 4) + 0x100);
     }
     index = 0x10 - saved_arg0;
@@ -48,7 +48,7 @@ void func_1502AB04(s32 arg0, s32 *arg1, s32 arg2, s32 arg3) {
         } while (index != 0x10);
     }
 }
-void func_10004514(s32, s32, s32, s32);
+void rom_read(s32, s32, s32, s32);
 extern Game2AB04Entry D_800C3E58;
 
 s32 asset_read_table_entry(u8 *arg0, s32 arg1, s32 *arg2) {
@@ -75,7 +75,7 @@ s32 asset_read_table_entry(u8 *arg0, s32 arg1, s32 *arg2) {
     }
     aligned = (s32)&transfer.bytes[8] & ~15;
     D_800C3D60++;
-    func_10004514((s32)arg0 & 0x7FFFFFF0, aligned,
+    rom_read((s32)arg0 & 0x7FFFFFF0, aligned,
                    (((s32)arg0 & 14) + 31) & ~15, 1);
     values = (s32 *)(aligned + ((u32)arg0 & 15));
     result = values[0];
@@ -84,7 +84,7 @@ s32 asset_read_table_entry(u8 *arg0, s32 arg1, s32 *arg2) {
     return result;
 }
 
-void func_10004514(s32, s32, s32, s32);
+void rom_read(s32, s32, s32, s32);
 
 s32 func_1502AF04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     typedef struct { u32 address; u32 flags; } Relocation;
@@ -96,7 +96,7 @@ s32 func_1502AF04(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg2 <<= 3;
     source = (s32)arg0 + arg2;
     aligned = (arg1 + 8) & ~0xF;
-    func_10004514(source & ~0xF, aligned, ((source & 0xE) + (arg3 << 3) + 0xF) & ~0xF, 1);
+    rom_read(source & ~0xF, aligned, ((source & 0xE) + (arg3 << 3) + 0xF) & ~0xF, 1);
     entries = (Relocation *)(aligned + (source & 0xFU));
     for (i = 0; i < (u32)arg3; i++) {
         entries[i].address += (u32)arg0;
@@ -159,10 +159,10 @@ s32 func_1502B110(u8 *arg0, s32 arg1, s32 arg2, u32 arg3, ...) {
     va_end(cursor);
     return result;
 }
-void func_10004074(s32);
+void memory_free(s32);
 s32 func_10006240(s32, s32, s32);
 void func_150AD770(void);
-s32 func_10003C40(s32, s32, s32, s32);
+s32 memory_alloc(s32, s32, s32, s32);
 
 s32 func_1502B224(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 compression;
@@ -178,19 +178,19 @@ s32 func_1502B224(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     compression = arg2 & 0x70000000;
     aligned = (size + 0xF) & ~0xF;
     if (compression == 0x10000000) {
-        buffer = func_10003C40(size, 1, 2, 2);
+        buffer = memory_alloc(size, 1, 2, 2);
         if (buffer == 0) {
             return 0;
         }
-        func_10004514((s32)arg0, buffer, aligned, 1);
+        rom_read((s32)arg0, buffer, aligned, 1);
         original = *(s32 *)buffer & 0x7FFFFFFF;
         if ((size = func_10006240(buffer, arg1, D_8003809C)) != original) {
-            D_8003C8E0 = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_DOWNLOAD_SIZE_MISMATCH;
+            gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_DOWNLOAD_SIZE_MISMATCH;
             func_150AD770();
         }
-        func_10004074(buffer);
+        memory_free(buffer);
     } else {
-        func_10004514((s32)arg0, arg1, aligned, 1);
+        rom_read((s32)arg0, arg1, aligned, 1);
     }
     return size;
 }
@@ -200,18 +200,18 @@ s32 func_1502B350(u8 *arg0, s32 arg1, u32 *arg2) {
     s32 result;
 
     size = ((arg1 & 0x0FFFFFFF) + 1) & ~1;
-    input = func_10003C40(size, 1, 2, 2);
+    input = memory_alloc(size, 1, 2, 2);
     result = input;
     if (input == 0) {
         return 0;
     }
-    func_10004514((s32)arg0, input, (size + 0xF) & ~0xF, 1);
+    rom_read((s32)arg0, input, (size + 0xF) & ~0xF, 1);
     if ((arg1 & 0x70000000) == 0x10000000) {
         *arg2 = *(s32 *)input & 0x7FFFFFFF;
         if (*arg2 != 0) {
             result = 0;
             if (*arg2 < 1000000) {
-                result = func_10003C40(*arg2, 1, 2, 2);
+                result = memory_alloc(*arg2, 1, 2, 2);
                 if (result != 0) {
                     size = func_10006240(input, result, D_8003809C);
                 } else {
@@ -224,7 +224,7 @@ s32 func_1502B350(u8 *arg0, s32 arg1, u32 *arg2) {
             result = 0;
             size = 0;
         }
-        func_10004074(input);
+        memory_free(input);
     }
     *arg2 = size;
     return result;
@@ -253,7 +253,7 @@ s32 func_1502B4A8(Game57FA0Reloc *arg0, s32 arg1) {
 }
 s32 func_1502B350(u8 *, s32, u32 *);
 
-s32 func_1502B5C8(u32 *arg0, s32 arg1, ...) {
+s32 asset_load(u32 *arg0, s32 arg1, ...) {
     u8 *output;
     va_list cursor;
     u32 *state;
@@ -408,7 +408,7 @@ s32 func_1502B9B4(s32 arg0, ...) {
             if ((s32)data & 8) {
                 data = (s32 *)&buffer[1];
             }
-            func_10004514((s32)output, (s32)data, 0x10, 1);
+            rom_read((s32)output, (s32)data, 0x10, 1);
             result = *data;
         }
     }

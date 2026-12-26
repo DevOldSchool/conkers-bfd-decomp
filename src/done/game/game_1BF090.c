@@ -54,7 +54,7 @@ typedef struct Game1BF090Payload {
 } Game1BF090Payload;
 
 void func_1504715C(void *, void *);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_15191BE0(struct127 *owner, Vec3i *arg1, u8 arg2,
                   f32 start, f32 end, s16 arg5, f32 scaleX, f32 scaleY,
@@ -84,9 +84,9 @@ s32 func_15191BE0(struct127 *owner, Vec3i *arg1, u8 arg2,
     payload.field5C = arg13;
     payload.field60 = arg14;
     payload.field64 = arg15;
-    effect = func_15149130((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, group);
+    effect = timer_callback_object_create((arg5 == -1) ? 0x12C : arg5, -1, 0x1D, -1, (arg5 == -1) ? 0 : 1, 0x1D, 0x68, arg16, group);
     if (effect != 0) {
-        func_10022EC0(effect + 1, &payload, 0x68);
+        memcpy(effect + 1, &payload, 0x68);
     }
     return (s32)effect;
 }
@@ -114,7 +114,7 @@ void func_15191D54(u8 *arg0) {
         ((TimedEffect *)arg0)->timer = -1;
         return;
     }
-    payload->zero += (payload->start + func_150ADA68() * payload->end) * D_800BE9A4;
+    payload->zero += (payload->start + func_150ADA68() * payload->end) * gFrameTimeStep;
     if (payload->zero > 1.0f) {
         transform = owner->jointMatrices;
         if (transform != NULL) {
@@ -258,7 +258,7 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     fragment.kind = ((u8 *)&kind)[3];
     effect = func_15130374((s32)&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
     if (effect != 0) {
-        func_10022EC0(effect + 1, &fragment, 0x28U);
+        memcpy(effect + 1, &fragment, 0x28U);
     }
     return effect;
 }

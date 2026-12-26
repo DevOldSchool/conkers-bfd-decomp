@@ -9,7 +9,7 @@
  */
 
 void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 typedef struct {
     u8 flags;
@@ -45,13 +45,13 @@ void func_151C6EA0(struct127 *arg0, u8 arg1, s32 group) {
     packet.field08 = 1.0f;
     packet.field10 = 1.0f;
     packet.field0C = 1.0f;
-    packet.angles = D_800A5480;
+    packet.angles = gVectorZero;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
     packet.scale[2] = 1.0f;
-    packet.position = D_800A5480;
-    packet.velocity = D_800A5480;
-    packet.field44 = D_800A5480;
+    packet.position = gVectorZero;
+    packet.velocity = gVectorZero;
+    packet.field44 = gVectorZero;
     packet.field54 = 0x11900;
     packet.field58 = 0x12C;
     packet.field5A = 0xF;
@@ -76,7 +76,7 @@ void func_151C6EA0(struct127 *arg0, u8 arg1, s32 group) {
     packet.field7C = 0;
     result = func_1513264C(&packet.field04, 3, 0xFF, 0, 1, arg1, group);
     if (result != 0) {
-        func_10022EC0(result + 1, &packet, 1);
+        memcpy(result + 1, &packet, 1);
     }
 }
 s32 func_15142A5C(void *);          /* extern */

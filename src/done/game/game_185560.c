@@ -39,7 +39,7 @@ typedef struct Game185560RenderActor {
 void func_15158A20(struct Game185560RenderActor *);
 void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6);
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1515D480(s32);
 
 void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
@@ -53,11 +53,11 @@ void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
     } else {
         var_a0 = 0x37;
     }
-    temp_v0 = func_15167A68(var_a0, group, (s32)((u32)arg4 + 0xF8U), 1, arg5, 1);
+    temp_v0 = effect_create(var_a0, group, (s32)((u32)arg4 + 0xF8U), 1, arg5, 1);
     if (temp_v0 == 0) {
         return 0;
     }
-    func_10022EC0(&temp_v0->flags, arg0, 0x44);
+    memcpy(&temp_v0->flags, arg0, 0x44);
     temp_v0->attachments.maxLights = maxLights;
     temp_v0->attachments.mask = mask;
     temp_v0->attachments.count = 0;
@@ -66,7 +66,7 @@ void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
     }
     temp_v0->attachments.ambient = 0;
     if (maxLights != 0) {
-        for (var_s1 = 0; var_s1 <= D_80082FA0; var_s1++) {
+        for (var_s1 = 0; var_s1 <= gViewLastIndex; var_s1++) {
             temp_v0->attachments.lights[var_s1] = func_1515D480(maxLights);
         }
         temp_v0->attachments.ambient = func_1515D440();
@@ -83,7 +83,7 @@ void func_15158224(Game185560RenderActor *arg0) {
     u8 pending = 0;
 
     if (p->flags & 1) {
-        p->timer = p->timer - D_800BE9E4;
+        p->timer = p->timer - gFrameTicks;
         if (p->timer < 0) {
             pending = 1;
         }
@@ -97,7 +97,7 @@ void func_15158224(Game185560RenderActor *arg0) {
         }
     }
     if (pending) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 typedef struct Game185560RenderColor {
@@ -109,11 +109,11 @@ typedef struct Game185560Command {
 } Game185560Command;
 
 typedef s32 (*Game185560DrawCallback)(void *, Game185560RenderActor *);
-s32 *func_15142B7C(s32 *, s32, s32);
-void *func_15142C10(void *, s32, s32, s32, s32, u8 *);
-void *func_15142CF0(void *, s32, s32, s32, s32, s32, s32, u8 *);
-void *func_1513F4E4(void *, u8, u8 *);
-void *func_15142FBC(void *, s32, s32, u8 *);
+s32 *render_set_geometry_mode(s32 *, s32, s32);
+void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
+void *render_set_prim_color(void *, s32, s32, s32, s32, s32, s32, u8 *);
+void *render_set_combine_mode(void *, u8, u8 *);
+void *render_set_other_mode(void *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
 s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
@@ -128,10 +128,10 @@ Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *
 
     sync = 1;
     callback = arg1->drawCallback;
-    if (callback != -1 && D_8008AE0C[callback]((u8 *) arg1 + (D_800BE9C0 << 6) + 0x58, arg1) == 0) {
+    if (callback != -1 && D_8008AE0C[callback]((u8 *) arg1 + (gFrameBufferIndex << 6) + 0x58, arg1) == 0) {
         return gdl;
     }
-    gdl = (Game185560Command *) func_15142B7C((s32 *) gdl, arg1->geometry0, arg1->geometry1);
+    gdl = (Game185560Command *) render_set_geometry_mode((s32 *) gdl, arg1->geometry0, arg1->geometry1);
     func_151441A4(&first.red, &first.green, &first.blue, &first.alpha,
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
@@ -140,10 +140,10 @@ Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
         255, (u8) arg1->colorMode1);
-    gdl = func_15142C10(gdl, second.red, second.green, second.blue, second.alpha, &sync);
-    gdl = func_15142CF0(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &sync);
-    gdl = func_1513F4E4(gdl, arg1->combine, &sync);
-    gdl = func_15142FBC(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags2C | arg1->flags30,
+    gdl = render_set_env_color(gdl, second.red, second.green, second.blue, second.alpha, &sync);
+    gdl = render_set_prim_color(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &sync);
+    gdl = render_set_combine_mode(gdl, arg1->combine, &sync);
+    gdl = render_set_other_mode(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags2C | arg1->flags30,
                         D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
     flags = arg1->flags;
     if (flags & 2) {
@@ -155,7 +155,7 @@ Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *
         gdl = (Game185560Command *) func_151462C8((s32) gdl, &arg1->attachments, arg1->attachmentMode,
             (s32) arg1->owner, arg1->generation, *((s16 *) &arg2 + 1), arg1->position, attached, 0);
     }
-    { Game185560Command *command = gdl++; command->opcode = 0xDA380003; command->data = (u32)((u8 *)arg1 + (D_800BE9C0 << 6) + 0x58); }
+    { Game185560Command *command = gdl++; command->opcode = 0xDA380003; command->data = (u32)((u8 *)arg1 + (gFrameBufferIndex << 6) + 0x58); }
     { Game185560Command *command = gdl++; command->opcode = 0xDE000000; command->data = (u32)D_8008AFB8[arg1->listIndex]; }
     return gdl;
 }
@@ -220,7 +220,7 @@ s32 func_15158684(Game185560MovingActor *arg0) {
 
     motion = &arg0->motion;
     initialVelocity = motion->velocity;
-    remaining = (u32)D_800BE9E4;
+    remaining = (u32)gFrameTicks;
     if (remaining != 0U) {
         do {
             motion->velocity.x = motion->velocity.x * motion->damping;
@@ -233,17 +233,17 @@ s32 func_15158684(Game185560MovingActor *arg0) {
         f32 accelerationY;
         f32 accelerationZ;
 
-        motion->velocity.y = motion->velocity.y + motion->acceleration * D_800BE9A4;
-        accelerationX = (motion->velocity.x - initialVelocity.x) * D_800BE9A8;
+        motion->velocity.y = motion->velocity.y + motion->acceleration * gFrameTimeStep;
+        accelerationX = (motion->velocity.x - initialVelocity.x) * gFrameTimeStepInverse;
         accelerationY = motion->acceleration;
-        accelerationZ = (motion->velocity.z - initialVelocity.z) * D_800BE9A8;
-        arg0->position.x = arg0->position.x + (initialVelocity.x + (0.5f * accelerationX) * D_800BE9A4) * D_800BE9A4;
-        arg0->position.y = arg0->position.y + (initialVelocity.y + (0.5f * accelerationY) * D_800BE9A4) * D_800BE9A4;
-        arg0->position.z = arg0->position.z + (initialVelocity.z + (0.5f * accelerationZ) * D_800BE9A4) * D_800BE9A4;
+        accelerationZ = (motion->velocity.z - initialVelocity.z) * gFrameTimeStepInverse;
+        arg0->position.x = arg0->position.x + (initialVelocity.x + (0.5f * accelerationX) * gFrameTimeStep) * gFrameTimeStep;
+        arg0->position.y = arg0->position.y + (initialVelocity.y + (0.5f * accelerationY) * gFrameTimeStep) * gFrameTimeStep;
+        arg0->position.z = arg0->position.z + (initialVelocity.z + (0.5f * accelerationZ) * gFrameTimeStep) * gFrameTimeStep;
     }
-    motion->angle.x = motion->angle.x + motion->angularVelocity.x * D_800BE9A4;
-    motion->angle.y = motion->angle.y + motion->angularVelocity.y * D_800BE9A4;
-    motion->angle.z = motion->angle.z + motion->angularVelocity.z * D_800BE9A4;
+    motion->angle.x = motion->angle.x + motion->angularVelocity.x * gFrameTimeStep;
+    motion->angle.y = motion->angle.y + motion->angularVelocity.y * gFrameTimeStep;
+    motion->angle.z = motion->angle.z + motion->angularVelocity.z * gFrameTimeStep;
     return 1;
 }
 typedef struct {
@@ -275,18 +275,18 @@ s32 func_15158920(s32 arg0, Game185560TransformArgs *arg1) {
     func_150A7790(&matrix, node);
     return 1;
 }
-void func_100043B4(void *, s32);
+void memory_set_tag(void *, s32);
 
 void func_15158A20(Game185560RenderActor *arg0) {
     s32 i;
 
-    for (i = 0; i <= D_80082FA0; i++) {
+    for (i = 0; i <= gViewLastIndex; i++) {
         if ((s32)arg0->attachments.lights[i] != 0) {
-            func_100043B4((void *)(s32)arg0->attachments.lights[i], 4);
+            memory_set_tag((void *)(s32)arg0->attachments.lights[i], 4);
         }
     }
     if ((s32)arg0->attachments.ambient != 0) {
-        func_100043B4((void *)(s32)arg0->attachments.ambient, 4);
+        memory_set_tag((void *)(s32)arg0->attachments.ambient, 4);
     }
 }
 void func_15158AA4(void *arg0) {
@@ -295,7 +295,7 @@ void func_15158AA4(void *arg0) {
 }
 void func_15158AD0(void *arg0) {
     func_15158A20(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 /* The payload that func_15158AFC fades an effect out with. */
 typedef struct Game185560Fade {
@@ -348,7 +348,7 @@ s32 func_1518A914(void *, Game185560RenderActor *);
 
 Gfx D_8008ADD0[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(32768, 32768, 0, 0, 1),
     gsSPEndDisplayList(),
 };

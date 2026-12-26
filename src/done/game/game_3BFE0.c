@@ -19,7 +19,7 @@ typedef struct Game3BFE0Object {
 void func_1500EB30(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Game3BFE0Object *temp_v0;
 
-    temp_v0 = func_151491F4((s16)((func_150ADA20() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
+    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((func_150ADA20() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
     if (temp_v0 != 0) {
         temp_v0->field_28 = (s16)arg0;
         temp_v0->field_2A = (s16)arg1;

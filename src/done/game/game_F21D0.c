@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_150C4D20(PlacedObject *arg0) {
     f32 velocity;
@@ -21,14 +21,14 @@ void func_150C4D20(PlacedObject *arg0) {
         angle -= 360.0f;
     }
     timer = arg0->unk_7C.w;
-    timer += D_800BE9E4;
+    timer += gFrameTicks;
     velocity -= angle * 0.009f;
     if (timer >= 256.0f) {
         timer -= 256.0f;
-        func_10010F88(0xF, 0x55F0U, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x1F4, 0x3E8);
+        sound_play(0xF, 0x55F0U, 0, 0, 0, arg0->x, arg0->y, arg0->z, 0x1F4, 0x3E8);
     }
     arg0->unk_7C.w = timer;
-    wave = func_15048A40(timer);
+    wave = math_sin_byte(timer);
     velocity += wave * 0.1f;
     if ((arg0->flags & 4) == 4) {
         velocity += 0.1f;
@@ -53,7 +53,7 @@ typedef struct GameF21D0ScrollState {
     f32 remainder;
 } GameF21D0ScrollState;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 s32 func_1511A410(s8 *, s32 *);
 s32 func_1510D0EC(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
@@ -71,7 +71,7 @@ void func_150C4E9C(PlacedObject *arg0) {
     mode = arg0->state & 3;
     initialState = arg0->unk_7C.p;
     if (initialState == NULL) {
-        state = func_10003C40(0x10, 1, 0, 0);
+        state = memory_alloc(0x10, 1, 0, 0);
         arg0->unk_7C.p = state;
         func_1511A410((s8 *)arg0->commands, (s32 *)state);
         state->initialPhase = arg0->sourceVertices->v.tc[1];
@@ -90,7 +90,7 @@ void func_150C4E9C(PlacedObject *arg0) {
         state->remainder = 0;
     } else if (mode == 2) {
         if (state->speed < 300.0f) {
-            state->speed = state->speed + 25.0f * (f32)D_800BE9E4;
+            state->speed = state->speed + 25.0f * (f32)gFrameTicks;
         } else {
             state->speed = 300.0f;
         }
@@ -99,10 +99,10 @@ void func_150C4E9C(PlacedObject *arg0) {
         s32 initialPhase;
 
         if (state->speed > 100.0f) {
-            state->speed = state->speed - 25.0f * (f32)D_800BE9E4;
+            state->speed = state->speed - 25.0f * (f32)gFrameTicks;
         } else {
             state->speed = 100.0f;
-            phase = arg0->vertices[D_800BE9C0]->v.tc[1] % 1024;
+            phase = arg0->vertices[gFrameBufferIndex]->v.tc[1] % 1024;
             while (phase < 0) {
                 phase += 1024;
             }
@@ -119,12 +119,12 @@ void func_150C4E9C(PlacedObject *arg0) {
     }
     if (state->speed != 0.0f) {
         for (index = 0; index < arg0->vertexCount; index++) {
-            arg0->vertices[D_800BE9C0][index].v.tc[1] = (f32)arg0->vertices[D_800BE9C0][index].v.tc[1] - state->speed;
+            arg0->vertices[gFrameBufferIndex][index].v.tc[1] = (f32)arg0->vertices[gFrameBufferIndex][index].v.tc[1] - state->speed;
         }
     }
-    if (arg0->vertices[D_800BE9C0]->v.tc[1] < -0x2800) {
+    if (arg0->vertices[gFrameBufferIndex]->v.tc[1] < -0x2800) {
         for (index = 0; index < arg0->vertexCount; index++) {
-            arg0->vertices[D_800BE9C0][index].v.tc[1] += 0x2800;
+            arg0->vertices[gFrameBufferIndex][index].v.tc[1] += 0x2800;
         }
     }
     adjustment = 0;
@@ -144,7 +144,7 @@ void func_150C522C(void) {
     do {
         temp_a0 = *var_s0;
         if (temp_a0 != 0) {
-            func_1516972C(temp_a0);
+            effect_destroy(temp_a0);
         }
         var_s0++;
         var_s0[-1] = 0;

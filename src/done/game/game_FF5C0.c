@@ -20,7 +20,7 @@ typedef struct GameFF5C0Packet {
     u8 pad16[2];
 } GameFF5C0Packet;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_150D2110(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
                    u8 arg5, s32 group) {
@@ -35,9 +35,9 @@ void func_150D2110(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
     packet.field4 = 0.0f;
     packet.field14 = arg3;
     packet.field15 = arg4;
-    temp_v0 = func_15149130(initialTimer, -1, 0x2F, 2, 1, 0x26, 0x18, arg5, group);
+    temp_v0 = timer_callback_object_create(initialTimer, -1, 0x2F, 2, 1, 0x26, 0x18, arg5, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, sizeof(packet));
+        memcpy(temp_v0 + 1, &packet, sizeof(packet));
     }
 }
 void func_1515D4D4(s32, s32, s32, u8);
@@ -46,7 +46,7 @@ void func_150D21CC(TimedEffect *arg0) {
     GameFF5C0Packet *packet;
 
     packet = (GameFF5C0Packet *)(arg0 + 1);
-    packet->field4 += D_800BE9A4;
+    packet->field4 += gFrameTimeStep;
     while (packet->field4 > packet->field10) {
         packet->field4 -= packet->field10;
     }
@@ -113,7 +113,7 @@ void func_150D2374(GameFF5C0Controller *arg0) {
     s16 temp_a0;
     GameFF5C0SpawnParams *temp_v1;
 
-    arg0->params.next_delay -= D_800BE9E4;
+    arg0->params.next_delay -= gFrameTicks;
     if (arg0->params.next_delay < 0) {
         temp_v1 = &arg0->params;
         temp_a0 = (func_150ADA20() % (u32)(temp_v1->random_id + 1))

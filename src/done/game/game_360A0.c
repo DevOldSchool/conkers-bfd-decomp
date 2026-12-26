@@ -54,7 +54,7 @@ s32 func_15008BF0(Game360A0Owner *arg0) {
     descriptor.field2 = 20;
     descriptor.field4 = (s32)(arg0->angleC * 0.7111111f - 64.0f);
     descriptor.field6 = 8;
-    func_15143874((s16)(descriptor.angle - 64), arg0->radius, &cosine, &sine);
+    math_polar_to_xy((s16)(descriptor.angle - 64), arg0->radius, &cosine, &sine);
     descriptor.x = arg0->x - cosine;
     descriptor.y = arg0->y;
     descriptor.z = arg0->z - sine;

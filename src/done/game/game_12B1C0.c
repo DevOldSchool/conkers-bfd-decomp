@@ -15,7 +15,7 @@ void level_wmp_beach_update(s32 arg0) {
 
     func_15103828();
     if (D_800C35EA[0] == 1) {
-        var_s0 = D_800CC2D0;
+        var_s0 = gActors;
         do {
             if (var_s0->id == 0x28) {
                 func_150ED638(var_s0, 0x14, 0x14);

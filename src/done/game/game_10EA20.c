@@ -36,7 +36,7 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
     length = sqrtf(dx * dx + dy * dy + dz * dz);
     ownerIndex = arg0 != 0 ? arg0->unk124 - 1 : -1;
     best = -1;
-    actor = D_800CC2D0;
+    actor = gActors;
     for (index = 0; index != 25; index++, actor++) {
         if (actor->interaction_state != 0 && index != arg7 && actor->health != 0 &&
             actor->immune == 0 && index != ownerIndex) {
@@ -50,9 +50,9 @@ s32 func_150E1570(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3,
         }
     }
     if (best != -1) {
-        actor = &D_800CC2D0[best];
+        actor = &gActors[best];
         result = func_1505D1C4(actor->x_position, (f32)actor->hitCenterY + actor->y_position,
-                              *(s32 *)&actor->z_position, arg8, D_800C3E78, 0, 0, 0);
+                              *(s32 *)&actor->z_position, arg8, gDebugActorIndex, 0, 0, 0);
         actor->moveAngle = arg0->moveAngle;
     }
     return result;

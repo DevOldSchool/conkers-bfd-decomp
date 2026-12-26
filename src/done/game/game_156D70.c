@@ -37,7 +37,7 @@ void func_151298C0(struct108 *arg0, s32 arg1) {
 }
 void func_15049148(void *, f32, void *);
 void func_1504917C(void *, void *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 void func_151236D0(u8 *);
@@ -60,7 +60,7 @@ void func_15129934(struct108 *actor) {
         actor->unk_27C.x = actor->fixedPosition.x;
         actor->unk_27C.y = actor->fixedPosition.y;
         actor->unk_27C.z = actor->fixedPosition.z;
-        func_15048F90(&actor->unk_27C, &actor->lookAt, &direction);
+        vector_subtract(&actor->unk_27C, &actor->lookAt, &direction);
         func_1504917C(&direction, &direction);
         dx = actor->lookAt.x - actor->unk_27C.x;
         dy = actor->lookAt.y - actor->unk_27C.y;
@@ -78,7 +78,7 @@ void func_15129934(struct108 *actor) {
             actor->previousPosition.x = x;
             actor->positionVelocity.x = 0;
         } else {
-            func_150495B0(&actor->position.x, x, &actor->positionVelocity.x,
+            math_spring_to_target(&actor->position.x, x, &actor->positionVelocity.x,
                          1.0f, 3.0f, actor->timeStep);
         }
         if (actor->snapUpdates != 0) {
@@ -86,7 +86,7 @@ void func_15129934(struct108 *actor) {
             actor->previousPosition.y = y;
             actor->positionVelocity.y = 0;
         } else {
-            func_150495B0(&actor->position.y, y, &actor->positionVelocity.y,
+            math_spring_to_target(&actor->position.y, y, &actor->positionVelocity.y,
                          1.0f, 2.0f, actor->timeStep);
         }
         if (actor->snapUpdates != 0) {
@@ -94,7 +94,7 @@ void func_15129934(struct108 *actor) {
             actor->previousPosition.z = z;
             actor->positionVelocity.z = 0;
         } else {
-            func_150495B0(&actor->position.z, z, &actor->positionVelocity.z,
+            math_spring_to_target(&actor->position.z, z, &actor->positionVelocity.z,
                          1.0f, 3.0f, actor->timeStep);
         }
         func_1512C150(actor);

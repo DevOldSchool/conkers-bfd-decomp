@@ -66,7 +66,7 @@ void func_15007830(void) {
             if (D_800E0B94 == 2) {
                 func_150ADACC(0x81280783);
             }
-            func_15007A70(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&D_800BE9F4)[1]);
+            func_15007A70(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&gNextLevel)[1]);
             /* fallthrough */
         case 3:
             func_15007B3C();

@@ -20,7 +20,7 @@
  */
 
 /* The identity matrix: integer parts, then fractions. */
-Mtx D_80089470 = { {
+Mtx gMatrixIdentity = { {
     { 0x00010000, 0x00000000, 0x00000001, 0x00000000 },
     { 0x00000000, 0x00010000, 0x00000000, 0x00000001 },
     { 0x00000000, 0x00000000, 0x00000000, 0x00000000 },

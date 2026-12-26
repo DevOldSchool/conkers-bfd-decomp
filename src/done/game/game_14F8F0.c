@@ -64,7 +64,7 @@ typedef struct Game14F8F0Actor {
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 void func_150491EC(Vec3f *, Vec3f *, Vec3f *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_1512A390(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -167,9 +167,9 @@ void func_15122440(Game14F8F0Actor *arg0) {
                 speed *= 2.0f;
                 rate *= 2.0f;
             }
-            func_150495B0(&arg0->origin.x, x, &arg0->velocity.x, speed, rate, arg0->field7B4);
-            func_150495B0(&arg0->origin.y, y, &arg0->velocity.y, speed, rate, arg0->field7B4);
-            func_150495B0(&arg0->origin.z, z, &arg0->velocity.z, speed, rate, arg0->field7B4);
+            math_spring_to_target(&arg0->origin.x, x, &arg0->velocity.x, speed, rate, arg0->field7B4);
+            math_spring_to_target(&arg0->origin.y, y, &arg0->velocity.y, speed, rate, arg0->field7B4);
+            math_spring_to_target(&arg0->origin.z, z, &arg0->velocity.z, speed, rate, arg0->field7B4);
         }
     }
     if (arg0->owner->unk102 == 0 && !(arg0->field36A & 0x10)) {
@@ -190,7 +190,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     arg0->field348 = arg0->field344 = arg0->origin.y - arg0->field354;
 }
 
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_15123A54(void *);
 void func_1512E140(void *);
 
@@ -201,8 +201,8 @@ void func_15122980(Game14F8F0Actor *arg0) {
     f32 sp30;
 
     if (arg0->state != 4) {
-        func_15048F90(&arg0->origin, arg0->second, sp44);
-        func_15048F90(&arg0->origin, &arg0->first, sp38);
+        vector_subtract(&arg0->origin, arg0->second, sp44);
+        vector_subtract(&arg0->origin, &arg0->first, sp38);
         sp34 = func_15048FC8(sp44);
         sp30 = func_15048FC8(sp38);
         if (arg0->enabled == 0) {
@@ -214,9 +214,9 @@ void func_15122980(Game14F8F0Actor *arg0) {
         } else {
             arg0->field8D4 = 0.5f;
         }
-        func_150495B0(&arg0->field8DC, arg0->field8D4,
+        math_spring_to_target(&arg0->field8DC, arg0->field8D4,
                         &arg0->field8D8, 1.0f, 2.0f, arg0->field7B4);
-        arg0->field37C += func_15048A70(sp34, sp30) * arg0->field8DC;
+        arg0->field37C += math_angle_difference(sp34, sp30) * arg0->field8DC;
         arg0->field39C = arg0->field37C * 0.017453292f;
     }
     func_15123A54(arg0);

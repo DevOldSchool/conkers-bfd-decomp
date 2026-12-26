@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_audio_owner_emitters.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D2AB0(s32);
 
 void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
@@ -41,10 +41,10 @@ void *func_150B53D0(struct127 *arg0, s16 arg1, u8 arg2, s32 group) {
     } else {
         var_v0 = 1;
     }
-    locals.result = func_15149130((s16)duration, -1, 0x24, -1, var_v0,
+    locals.result = timer_callback_object_create((s16)duration, -1, 0x24, -1, var_v0,
                                   0x23, 0x10, arg2, group);
     if (locals.result != 0) {
-        func_10022EC0(locals.result + 1, &locals.owner, 0x10);
+        memcpy(locals.result + 1, &locals.owner, 0x10);
         func_151D2AB0(6);
     }
     return locals.result;
@@ -75,7 +75,7 @@ void func_150B54A8(TimedEffect *arg0) {
         return;
     }
     func_1502EA98(owner, 0xFF, 0xFF, 0xFF, 0x1E, 0, 0xA);
-    state->first += (0.256f + func_150ADA68() * 0.296f) * D_800BE9A4;
+    state->first += (0.256f + func_150ADA68() * 0.296f) * gFrameTimeStep;
     while (state->first > 1.0f) {
         color[0] = 0xBA;
         color[1] = 0xD2;
@@ -88,7 +88,7 @@ void func_150B54A8(TimedEffect *arg0) {
                       func_150ADA68() * 75.0f + 35.0f, 0, 1, color, arg0->unk_0C, arg0->link.group);
         state->first -= 1.0f;
     }
-    state->second += (0.209f + func_150ADA68() * 0.18400002f) * D_800BE9A4;
+    state->second += (0.209f + func_150ADA68() * 0.18400002f) * gFrameTimeStep;
     while (state->second > 1.0f) {
         second = func_150ADA20();
         func_15107B78(owner, (s16)(second & 0xFF), (s16)(func_150ADA20() % 101U - 0x3F), arg0->unk_0C, arg0->link.group);
@@ -107,7 +107,7 @@ void func_150B5814(void *arg0) {
     func_150B57C4(arg0);
     func_15149368(arg0);
 }
-/* Call context: func_1516972C: unique active declaration in the allowed source */
+/* Call context: effect_destroy: unique active declaration in the allowed source */
 
 void func_150B5840(u8 *arg0, u8 *arg1, u8 arg2) {
     s32 temp_t6;
@@ -119,7 +119,7 @@ void func_150B5840(u8 *arg0, u8 *arg1, u8 arg2) {
         s32 temp_v1 = ((EffectEvent *)arg1)->subject.address;
 
         if ((temp_v1 == (s32)temp_v0->actor) || (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == ((EffectEvent *)arg1)->subject.address) {

@@ -113,6 +113,6 @@ s32 func_151CF120(Game1FC5D0Actor *arg0) {
             phase += distance * 0.0122f;
         } while (index != arg0->head);
     }
-    config->phase += -0.70900005f * D_800BE9A4;
+    config->phase += -0.70900005f * gFrameTimeStep;
     return 1;
 }

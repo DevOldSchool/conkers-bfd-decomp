@@ -46,11 +46,11 @@ void func_15016850(void) {
 void func_15004F30(void);
 s32 func_1502B9B4(s32, ...);
 s32 func_1502B8E0(s32, s32, s32, ...);
-void *func_10003C40(s32, s32, s32, s32);
-void func_10004514(s32, s32, s32, s32);
-void func_100226F0(void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void rom_read(s32, s32, s32, s32);
+void bzero(void *, s32);
 void func_15017114(s32);
-s32 func_150859AC(s16, s16);
+s32 player_get_stat(s16, s16);
 s32 func_15083DA0(void);
 void func_1508295C(s32, s32, s32);
 void func_15172CA8(s32);
@@ -82,18 +82,18 @@ void func_150169A0(s32 level) {
         break;
     }
     size = end - start;
-    D_800D20FC = func_10003C40(func_1502B9B4(2, 0xE, level) + size, 1, 2, 0);
-    func_10004514(start, (s32)D_800D20FC, size, 1);
+    D_800D20FC = memory_alloc(func_1502B9B4(2, 0xE, level) + size, 1, 2, 0);
+    rom_read(start, (s32)D_800D20FC, size, 1);
     D_800D2100 = size / sizeof(SpawnRecord);
     D_800D2101 = D_800D2100;
     D_800D2100 += func_1502B8E0((s32)&D_800D20FC[D_800D2100], 0, 2, 0xE, level) / sizeof(SpawnRecord);
     func_15017114(level);
     count = D_800D2100;
-    D_800D210C = func_10003C40(count, 1, 0, 0);
+    D_800D210C = memory_alloc(count, 1, 0, 0);
     size = count * 2;
-    D_800D2110 = func_10003C40(size, 1, 0, 0);
-    func_100226F0(D_800D210C, count);
-    func_100226F0(D_800D2110, size);
+    D_800D2110 = memory_alloc(size, 1, 0, 0);
+    bzero(D_800D210C, count);
+    bzero(D_800D2110, size);
     D_800D1548 = 0;
     // RULE-EXCEPTION: block scope, the D_800D1548 store (0x15016B48 sw $zero) stays ahead of the D_8008FD8C
     // loop-entry load only when the locals of this loop open a block here; at function scope they score 340
@@ -102,12 +102,12 @@ void func_150169A0(s32 level) {
         struct127 *player;
 
         for (i = 0; i < D_8008FD8C; i++) {
-            if ((1 << i) & D_800D2340) {
-                kind = func_150859AC(i, 1);
+            if ((1 << i) & gPlayerMask) {
+                kind = player_get_stat(i, 1);
                 D_800D20FC[i].inactive = 0;
                 switch (kind) {
                 case 0:
-                    if (D_800BE9F0 == LEVEL_W5_BANK || D_800BE9F0 == LEVEL_W5_BANK_END || D_800BE9F0 == LEVEL_W5_END_ARENA) {
+                    if (gLevel == LEVEL_W5_BANK || gLevel == LEVEL_W5_BANK_END || gLevel == LEVEL_W5_END_ARENA) {
                         D_800D20FC[i].kind = 0x96;
                     } else {
                         D_800D20FC[i].kind = 0;
@@ -223,14 +223,14 @@ void func_150169A0(s32 level) {
                     D_800D20FC[i].flags |= 1;
                     break;
                 }
-                if (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE || D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) {
+                if (gLevel == LEVEL_WMP_VOLCANO_RACE || gLevel == LEVEL_W1_VOLCANO_RACE) {
                     D_800D20FC[i].flags |= 0x4000000;
                 }
                 // RULE-EXCEPTION: value-neutral mask (ruling of 2026-12-25): the ROM has no AND, so
                 // the mask and its spelling are a guess (i >> 0, i ^ 0 and i / 1 give the same bytes), as in the
                 // masks accepted in game_144C70.c. The ROM computes i * 0x32C here (0x15016F80 sll $t8,$a2,2); without the mask
-                // the compiler moves the product above the func_150859AC call, which scores 4965.
-                player = &D_800CC2D0[i & 0xFFFFFFFF];
+                // the compiler moves the product above the player_get_stat call, which scores 4965.
+                player = &gActors[i & 0xFFFFFFFF];
                 D_800D20FC[i].x = player->x_position;
                 D_800D20FC[i].y = player->y_position;
                 D_800D20FC[i].z = player->z_position;
@@ -263,13 +263,13 @@ void func_15017114(s32 arg0) {
 
     data = 0;
     count = D_800D2100;
-    D_800D2104 = func_10003C40(count * sizeof(*D_800D2104), 1, 0, 0);
-    D_800D2108 = func_10003C40(count * sizeof(*D_800D2108), 1, 0, 0);
-    func_100226F0(D_800D2104, count * sizeof(*D_800D2104));
-    func_100226F0(D_800D2108, count * sizeof(*D_800D2108));
+    D_800D2104 = memory_alloc(count * sizeof(*D_800D2104), 1, 0, 0);
+    D_800D2108 = memory_alloc(count * sizeof(*D_800D2108), 1, 0, 0);
+    bzero(D_800D2104, count * sizeof(*D_800D2104));
+    bzero(D_800D2108, count * sizeof(*D_800D2108));
     for (index = 0; index < D_8008FD8C; index++) {
-        D_800D2104[index] = func_10003C40(0x10, 1, 2, 0);
-        func_100226F0(D_800D2104[index], 0x10);
+        D_800D2104[index] = memory_alloc(0x10, 1, 2, 0);
+        bzero(D_800D2104[index], 0x10);
         D_800D2108[index] = 2;
     }
     if (func_1502B7F0(&data, 2, 0x10, arg0) != 0) {

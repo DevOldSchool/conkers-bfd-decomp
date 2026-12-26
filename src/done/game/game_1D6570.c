@@ -24,7 +24,7 @@ typedef struct {
     s8 field_26;
 } Game1D6570Descriptor;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_151A8B20(Game1D6570Descriptor *, s16, s32, u8, s32);
 
 void func_151A90C0(s32 arg0, s32 arg1) {
@@ -57,7 +57,7 @@ void func_151A90C0(s32 arg0, s32 arg1) {
     payload[0] = arg1;
     result = func_151A8B20(&descriptor, -1, 1, 0xFF, 0);
     if (result != 0) {
-        func_10022EC0((ScatterEffect *)result + 1, payload, 1);
+        memcpy((ScatterEffect *)result + 1, payload, 1);
     }
 }
 typedef struct Game1D6570Particle {
@@ -184,7 +184,7 @@ void func_151A9390(u8 arg0, u8 arg1, void *arg2, f32 *arg3,
         result = func_151A8B20(&descriptor, arg6, 0x2C, arg7, group);
         if (result != 0) {
             emitter = &((Game1D6570Actor *)result)->emitter;
-            func_10022EC0(emitter, D_8008F9AC[arg1].data, 0x2C);
+            memcpy(emitter, D_8008F9AC[arg1].data, 0x2C);
             if (arg0 & 8) {
                 emitter->flags28 |= 1;
             }
@@ -216,7 +216,7 @@ typedef struct Game1D6570Payload {
     s16 field4;
 } Game1D6570Payload;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 s32 func_1514B8E4(s32, f32 *, s16, s32, s32, f32, f32, f32,
     u8, u8, u8, s32, u8, s16, s16, s32, u8, s32);
@@ -262,7 +262,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
         0, 0.0f, 1.0f, 1.0f, 0x21, 0x23, 2, kind, flags,
         emitter->field1C, emitter->field1E, 8, arg0->fieldC, arg0->group);
     if (result != 0) {
-        func_10022EC0((Game1D6570RisingBeam *)result + 1, &payload, 8);
+        memcpy((Game1D6570RisingBeam *)result + 1, &payload, 8);
     }
 }
 f32 func_150ADA68(void);

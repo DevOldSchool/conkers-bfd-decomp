@@ -97,7 +97,7 @@ void func_150F2994(s32 arg0, s32 arg1) {
     } while (index != limit);
     func_1509BFB0(0, 0x405D, saved_arg1);
     func_1509BFB0(0, 0x405F, saved_arg1);
-    if (D_800D2E4C[TASK_ZOMBIE_FEST >> 3] & (1 << (TASK_ZOMBIE_FEST & 7))) {
+    if (gTaskDoneBits[TASK_ZOMBIE_FEST >> 3] & (1 << (TASK_ZOMBIE_FEST & 7))) {
         func_1509BFB0(0, 0x4063, saved_arg1);
         func_1509BFB0(0, 0x4064, saved_arg1);
         func_1509BFB0(0, 0x4065, saved_arg1);

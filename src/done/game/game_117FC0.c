@@ -35,7 +35,7 @@ typedef struct Game117FC0Actor {
     Game117FC0Emitter emitter;
 } Game117FC0Actor;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -55,7 +55,7 @@ void func_150EAB10(Game117FC0Actor *arg0) {
     Game117FC0Emitter *emitter;
 
     emitter = &arg0->emitter;
-    emitter->values[12] += (emitter->values[10] + func_150ADA68() * emitter->values[11]) * D_800BE9A4;
+    emitter->values[12] += (emitter->values[10] + func_150ADA68() * emitter->values[11]) * gFrameTimeStep;
     if (emitter->values[12] > 1.0f) {
         effect.hit.object = 0;
         effect.hit.flags = 0;
@@ -97,11 +97,11 @@ void func_150EAB10(Game117FC0Actor *arg0) {
                     position[0] = (s32)effect.position.x;
                     position[1] = (s32)emitter->values[8];
                     position[2] = (s32)effect.position.y;
-                    result = func_151602C0(&descriptor, position,
+                    result = light_effect_create(&descriptor, position,
                         emitter->colour[3], emitter->colour[0], emitter->colour[1],
                         emitter->colour[2], 0xFF, 0, 0x40, arg0->fieldC, arg0->group);
                     if (result != 0) {
-                        func_10022EC0(result + 1, &effect, 0x40);
+                        memcpy(result + 1, &effect, 0x40);
                     }
                 }
             }
@@ -120,8 +120,8 @@ s32 func_150EAE24(LightEffect *arg0) {
     Game117FC0Effect *effect = (Game117FC0Effect *)(arg0 + 1);
     Vec3f position;
 
-    ((Game117FC0Light *)arg0)->effect.position.x += ((Game117FC0Light *)arg0)->effect.velocity.x * D_800BE9A4;
-    ((Game117FC0Light *)arg0)->effect.position.y += ((Game117FC0Light *)arg0)->effect.velocity.y * D_800BE9A4;
+    ((Game117FC0Light *)arg0)->effect.position.x += ((Game117FC0Light *)arg0)->effect.velocity.x * gFrameTimeStep;
+    ((Game117FC0Light *)arg0)->effect.position.y += ((Game117FC0Light *)arg0)->effect.velocity.y * gFrameTimeStep;
     position.x = ((Game117FC0Light *)arg0)->effect.position.x;
     position.y = ((Game117FC0Light *)arg0)->effect.height;
     position.z = ((Game117FC0Light *)arg0)->effect.position.y;
@@ -132,7 +132,7 @@ s32 func_150EAE24(LightEffect *arg0) {
     } else {
         arg0->light->position[1] = (s16)(s32)effect->height;
     }
-    effect->lifetime -= D_800BE9A4;
+    effect->lifetime -= gFrameTimeStep;
     if (effect->lifetime <= 0.0f) {
         return 0;
     }

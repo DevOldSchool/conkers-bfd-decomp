@@ -23,7 +23,7 @@ s32 func_1509E900(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     f32 z;
     s32 *args;
 
-    object = func_151149AC(objectId);
+    object = placed_object_find_by_id(objectId);
     if (object == NULL) {
         return 0;
     }
@@ -160,26 +160,26 @@ s32 func_1509E900(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
 }
 
 s32 func_15084000(s32);
-s32 func_151140C4(PlacedObject *);
-s32 func_15114050(PlacedObject *, s32);
+s32 placed_object_first_actor_mask_index(PlacedObject *);
+s32 placed_object_test_actor_mask(PlacedObject *, s32);
 
 s32 func_1509ED74(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
     PlacedObject *object;
     s32 i;
     s32 result;
 
-    object = func_151149AC(objectId);
+    object = placed_object_find_by_id(objectId);
     if (object == NULL) {
         return 0;
     }
     switch (arg1) {
     case 19:
-        return func_15114050(object, -1);
+        return placed_object_test_actor_mask(object, -1);
     case 20:
-        return func_15114050(object, func_15084000(arg2->args[2] & 0xFFFF0FFF));
+        return placed_object_test_actor_mask(object, func_15084000(arg2->args[2] & 0xFFFF0FFF));
     case 21:
         for (i = 0; i < 25; i++) {
-            if (D_800CC2D0[i].interaction_state == arg2->args[2] && func_15114050(object, i) != 0) {
+            if (gActors[i].interaction_state == arg2->args[2] && placed_object_test_actor_mask(object, i) != 0) {
                 return 1;
             }
         }
@@ -190,7 +190,7 @@ s32 func_1509ED74(s32 objectId, s32 arg1, GameCBDB0Query *arg2) {
         }
         return 0;
     case 23:
-        result = func_151140C4(object);
+        result = placed_object_first_actor_mask_index(object);
         if (result < 0) {
             return 0;
         }

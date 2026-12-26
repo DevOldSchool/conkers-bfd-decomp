@@ -55,7 +55,7 @@ typedef struct Game1D43B0Emitter {
     s16 first, last;
 } Game1D43B0Emitter;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 f32 func_150ADA68();
 
@@ -110,10 +110,10 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
     while (count--) {
         pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
         yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
-        sinPitch = func_151423D8(pitch - 64);
-        cosPitch = func_151423D8(pitch);
-        sinYaw = func_151423D8(yaw - 64);
-        cosYaw = func_151423D8(yaw);
+        sinPitch = effect_cos_byte(pitch - 64);
+        cosPitch = effect_cos_byte(pitch);
+        sinYaw = effect_cos_byte(yaw - 64);
+        cosYaw = effect_cos_byte(yaw);
         speed = func_150ADA68() * arg0->radius;
         horizontal = speed * cosYaw;
         desc.position.x = arg0->position.x + horizontal * sinPitch;
@@ -156,7 +156,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
         result = func_15132A4C(&desc, 0, 0, 0x10, arg2, group);
         if (result != NULL) {
             state = (Game1D43B0Entry *)(result + 1);
-            func_10022EC0(state, &entry, 0x10);
+            memcpy(state, &entry, 0x10);
             link.x = &result->position.x;
             link.y = &result->position.y;
             link.z = &result->position.z;
@@ -169,7 +169,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
             linked = func_15134908(&link, 4, arg2, group);
             state->field_4 = linked;
             if (linked != NULL) {
-                func_10022EC0((BloodTrailEffect *)linked + 1, &size, 4);
+                memcpy((BloodTrailEffect *)linked + 1, &size, 4);
             }
         }
     }
@@ -210,7 +210,7 @@ s32 func_151A73EC(Game1D4140State *arg0) {
     temp_v0 = &arg0->field_170;
     if (arg0->field_64 < 0x20) {
         if (temp_v0->field_4 != 0) {
-            func_1516972C(temp_v0->field_4);
+            effect_destroy(temp_v0->field_4);
             temp_v0->field_4 = 0;
         }
     }
@@ -225,7 +225,7 @@ s32 func_151A743C(Game1D4140State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
     state = &arg0->field_170;
     arg0->height = arg0->base_height + arg4;
     if (arg0->field_170.field_4 != 0) {
-        func_1516972C(state->field_4);
+        effect_destroy(state->field_4);
         state->field_4 = 0;
     }
     if (state->field_0 < arg0->velocity_y) {

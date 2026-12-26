@@ -8,7 +8,7 @@
  */
 
 s32 func_15012720(void) {
-    switch (D_800BE9F0) {
+    switch (gLevel) {
         case LEVEL_W1_BULL_PADDOCK:
         case LEVEL_W1_POO_CABIN:
         case LEVEL_W1_U_BEND:

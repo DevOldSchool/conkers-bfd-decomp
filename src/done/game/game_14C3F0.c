@@ -15,8 +15,8 @@ typedef struct {
     u8 pad1E[6];
 } Game11EF40Motion;
 
-s32 func_10003C40(s32, s32, s32, s32);
-void func_100226F0(void *, s32);
+s32 memory_alloc(s32, s32, s32, s32);
+void bzero(void *, s32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
@@ -32,20 +32,20 @@ void func_1511EF40(PlacedObject *arg0) {
     f32 dx;
 
     if (arg0->unk_7C.p == NULL) {
-        motion = arg0->unk_7C.p = (Game11EF40Motion *)func_10003C40(0x24, 1, 0, 0);
-        func_100226F0(motion, 0x24);
+        motion = arg0->unk_7C.p = (Game11EF40Motion *)memory_alloc(0x24, 1, 0, 0);
+        bzero(motion, 0x24);
     } else {
         motion = arg0->unk_7C.p;
     }
     if (motion->timer > 0) {
-        motion->timer -= D_800BE9E4;
+        motion->timer -= gFrameTicks;
         if (motion->timer <= 0) {
-            actor = &D_800DBFF0[arg0->unk_84.w];
+            actor = &gCameras[arg0->unk_84.w];
             func_151239CC(actor, CAMERA_SLOT_CUTSCENE);
         }
     }
     if (arg0->unk_80.w == 1) {
-        player = &D_800CC2D0[arg0->unk_84.w];
+        player = &gActors[arg0->unk_84.w];
         arg0->x = (s32)player->x_position;
         arg0->y = (s16)player->y_position + 100;
         arg0->z = (s32)player->z_position;
@@ -63,8 +63,8 @@ void func_1511EF40(PlacedObject *arg0) {
         return;
     }
     if (arg0->unk_80.w == 2) {
-        if (D_80082FA0 >= arg0->unk_84.w) {
-            actor = &D_800DBFF0[arg0->unk_84.w];
+        if (gViewLastIndex >= arg0->unk_84.w) {
+            actor = &gCameras[arg0->unk_84.w];
             if (actor->movementMode != 0x400000) {
                 func_15123934(actor, 0x400000, 0, actor->angleOffsetPreset, CAMERA_SLOT_CUTSCENE);
             }
@@ -82,18 +82,18 @@ void func_1511EF40(PlacedObject *arg0) {
         dx = func_15047D60(angle);
         arg0->x = (s32)(motion->x + motion->dx * dx);
         arg0->z = (s32)(motion->z + motion->dz * dx);
-        motion->angle += (f32)D_800BE9E4;
+        motion->angle += (f32)gFrameTicks;
         if (motion->angle > 90.0f) {
             motion->angle = 90.0f;
             arg0->unk_80.w = 0;
             arg0->disabled = 1;
-            if (D_80082FA0 >= arg0->unk_84.w) func_151239CC(actor, CAMERA_SLOT_CUTSCENE);
+            if (gViewLastIndex >= arg0->unk_84.w) func_151239CC(actor, CAMERA_SLOT_CUTSCENE);
         }
     }
 }
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1511490C();
+void placed_object_build_transform();
 
 void func_1511F31C(PlacedObject *arg0) {
     u8 transform[0x48];
@@ -104,10 +104,10 @@ void func_1511F31C(PlacedObject *arg0) {
     u16 type;
 
     type = arg0->settings.h[1];
-    if ((arg0->modelIndex == 0x8005) && (D_800BE9F0 == LEVEL_W1_POO_BOSS)) {
-        object = func_151149AC(type);
+    if ((arg0->modelIndex == 0x8005) && (gLevel == LEVEL_W1_POO_BOSS)) {
+        object = placed_object_find_by_id(type);
         if (object != 0) {
-            func_1511490C(transform, object);
+            placed_object_build_transform(transform, object);
             func_150A7960(transform, -3.0f, 223.0f, 549.0f, &x, &y, &z);
             arg0->x = (s16)(s32)x;
             arg0->y = (s16)(s32)y;
@@ -129,16 +129,16 @@ void func_1511F3E8(PlacedObject *arg0) {
     temp_v1 = arg0->unk_80.w;
     temp_t2 = (temp_t2 & 0xFFFF) * 0x3C;
     if (temp_v1 != 0) {
-        if (D_800BE9E4 < temp_v1) {
-            arg0->unk_80.w = (s32) (temp_v1 - D_800BE9E4);
+        if (gFrameTicks < temp_v1) {
+            arg0->unk_80.w = (s32) (temp_v1 - gFrameTicks);
             return;
         }
         arg0->unk_80.w = 0;
         arg0->unk_84.w = temp_t2;
         return;
     }
-    if (D_800BE9E4 < arg0->unk_84.w) {
-        arg0->unk_84.w -= D_800BE9E4;
+    if (gFrameTicks < arg0->unk_84.w) {
+        arg0->unk_84.w -= gFrameTicks;
         arg0->alpha = ((arg0->unk_84.w * 0xFF) / temp_t2);
         return;
     }
@@ -197,14 +197,14 @@ void func_1511F4D0(Game14C3F0Entry *arg0) {
     base[0] = (s16)(arg0->unk_7C & 0xFFFF);
     base[1] = (s16)((arg0->unk_7C >> 16) & 0xFFFF);
     if (state == 2) {
-        temp = low + D_800BE9E4;
+        temp = low + gFrameTicks;
         if (temp < 13) {
             low = temp;
         } else {
             low = 13;
         }
         if (low >= 9) {
-            temp = high + D_800BE9E4;
+            temp = high + gFrameTicks;
             if (temp < 13) {
                 high = temp;
             } else {
@@ -213,14 +213,14 @@ void func_1511F4D0(Game14C3F0Entry *arg0) {
             }
         }
     } else if (state == 1) {
-        temp = high - D_800BE9E4;
+        temp = high - gFrameTicks;
         if (temp > 0) {
             high = temp;
         } else {
             high = 0;
         }
         if (high < 4) {
-            temp = low - D_800BE9E4;
+            temp = low - gFrameTicks;
             if (temp > 0) {
                 low = temp;
             } else {
@@ -262,27 +262,27 @@ void func_1511F788(PlacedObject *arg0) {
     angle = (f32)arg0->unk_7C.w * 0.005493164f;
     bob = func_15047C00(angle) * 25.0f;
     arg0->yOffset = bob;
-    arg0->unk_7C.w += D_800BE9E4 * 10;
+    arg0->unk_7C.w += gFrameTicks * 10;
     state = arg0->unk_80.w;
     if (state == 1) {
-        arg0->unk_84.w += D_800BE9E4;
+        arg0->unk_84.w += gFrameTicks;
         if (limit < arg0->unk_84.w) {
             arg0->unk_80.w = 2;
         }
     } else if (state == 2) {
-        arg0->y -= D_800BE9E4;
+        arg0->y -= gFrameTicks;
         if (arg0->y < -10000) {
             arg0->disabled = 1;
         }
     }
     arg0->velocityY = (s32)(((f32)arg0->y + arg0->yOffset) - (f32)base);
 }
-/* Call context: func_151149AC: unique active project prototype */
+/* Call context: placed_object_find_by_id: unique active project prototype */
 
 void func_1511F92C(PlacedObject *arg0) {
     PlacedObject *temp_v0;
 
-    temp_v0 = func_151149AC(arg0->settings.b[3]);
+    temp_v0 = placed_object_find_by_id(arg0->settings.b[3]);
     if (temp_v0 != 0) {
         arg0->x = temp_v0->x;
         arg0->y = temp_v0->y;

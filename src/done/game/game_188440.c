@@ -10,7 +10,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_quad_actor_effect_groups.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 typedef struct GameAF90Packet {
     Vec3f position;
@@ -39,15 +39,15 @@ void func_1515AF90(s16 arg0) {
         f32 lowerHeight;
 
         valid = 1;
-        base = &D_800DBFF0[arg0].position;
-        offset = D_800DBFF0[arg0].viewYaw * 0.7111111f;
+        base = &gCameras[arg0].position;
+        offset = gCameras[arg0].viewYaw * 0.7111111f;
         {
             u32 roll = func_150ADA20();
 
             angle = (roll % 41U) + offset - 0x14;
             radius = func_150ADA68() * 1903.0f + 107.0f;
-            cosine = func_151423D8(angle);
-            sine = func_151423D8(angle - 0x40);
+            cosine = effect_cos_byte(angle);
+            sine = effect_cos_byte(angle - 0x40);
             packet.position.x = base->x - radius * sine;
             packet.position.z = base->z - radius * cosine;
         }
@@ -85,9 +85,9 @@ void func_1515AF90(s16 arg0) {
         packet.zero = 0.0f;
         if (valid) {
             angle = (func_150ADA20() % 61U) + 5;
-            result = func_151491F4(angle, -1, 0xC, 1, 7, 0x18, 0xFF, 0);
+            result = timer_callback_object_create_without_draw_callback(angle, -1, 0xC, 1, 7, 0x18, 0xFF, 0);
             if (result != NULL) {
-                func_10022EC0(result + 1, &packet, sizeof(packet));
+                memcpy(result + 1, &packet, sizeof(packet));
             }
         }
     }
@@ -123,7 +123,7 @@ typedef struct {
     f32 rate, count, limit;
 } GameB21CEmitter;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void *func_151303BC(void *, u8, s32);
 
@@ -131,7 +131,7 @@ void func_1515B21C(TimedEffect *arg0) {
     GameB21CEmitter *emitter;
 
     emitter = (GameB21CEmitter *)(arg0 + 1);
-    emitter->count += emitter->rate * D_800BE9A4;
+    emitter->count += emitter->rate * gFrameTimeStep;
     if (emitter->count > 1.0f) {
         GameB21CParticle particle;
     GameB21CMotion motion;
@@ -192,7 +192,7 @@ void func_1515B21C(TimedEffect *arg0) {
             motion.amount3 = (func_150ADA68() * 0.07f + 0.06f) * motion.size;
             particle.rotation = (func_150ADA68() * 1005.0f + 600.0f) * 0.001f;
             result = func_151303BC(&particle, 2, 0x28);
-            if (result != 0) func_10022EC0(result + 1, &motion, 0x28);
+            if (result != 0) memcpy(result + 1, &motion, 0x28);
             emitter->count -= 1.0f;
         } while (emitter->count > 1.0f);
     }
@@ -218,10 +218,10 @@ typedef struct {
 
 void func_1515B62C(ScreenEffect *arg0, s16 *arg1, u8 arg2) {
     if ((arg2 == 0xB) && (((Game188440Motion *)(arg0 + 1))->owner == *arg1)) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 u8 func_151D8E20(void);
 f32 func_150ADA68(void);
 
@@ -288,7 +288,7 @@ void func_1515B674(s16 arg0) {
         if (func_150ADA20() & 1) particle.flags |= 4;
         result = func_1515548C(&particle, 2, 0, 0, 0x18, 255, 1);
         if (result != 0) {
-            func_10022EC0(result + 1, &motion, 0x18);
+            memcpy(result + 1, &motion, 0x18);
         }
     }
 }
@@ -302,8 +302,8 @@ s32 func_1515B994(ScreenEffect *arg0) {
     f32 previous;
 
     previous = motion->velocity;
-    arg0->y += previous * D_800BE9A4 + 0.5f * motion->acceleration * D_800BE9A4;
-    motion->velocity = motion->velocity + motion->acceleration * D_800BE9A4;
+    arg0->y += previous * gFrameTimeStep + 0.5f * motion->acceleration * gFrameTimeStep;
+    motion->velocity = motion->velocity + motion->acceleration * gFrameTimeStep;
     arg0->halfHeight = motion->base + motion->scale * (motion->velocity + previous) * 0.5f;
     return 1;
 }

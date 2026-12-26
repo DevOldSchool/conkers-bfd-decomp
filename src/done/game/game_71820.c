@@ -7,8 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-void *func_10003C40(s32, s32, s32, s32);
-void func_100043B4(void *, s32);
+void *memory_alloc(s32, s32, s32, s32);
+void memory_set_tag(void *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -101,7 +101,7 @@ void func_15044660(struct127 *actor, f32 arg1, f32 arg2, f32 arg3) {
         D_800CBDD8 = height;
     } else {
         height += fabsf(arg2 - actor->y_position);
-        index = actor - D_800CC2D0;
+        index = actor - gActors;
     }
     if (actor->unk5 == 5) {
         D_800CBDDC = 0.0f;
@@ -153,7 +153,7 @@ TriggerVolume *func_15044964(s32 arg0, s32 arg1, s32 timer, s32 delay, s32 actio
     TriggerVolume *current;
     TriggerVolume *next;
 
-    node = func_10003C40(arg0, 1, 0, 0);
+    node = memory_alloc(arg0, 1, 0, 0);
     if (node == 0) {
         return 0;
     }
@@ -220,7 +220,7 @@ void func_15044A28(void) {
                 D_80085E8C[current->action]();
             }
         } else {
-            work = delay - D_800BE9E4;
+            work = delay - gFrameTicks;
             if (work < 0) {
                 work = 0;
             }
@@ -228,14 +228,14 @@ void func_15044A28(void) {
         }
         timer = current->timer;
         if (timer != -1) {
-            timer -= D_800BE9E4;
+            timer -= gFrameTicks;
             if (timer <= 0) {
                 if (previous == 0) {
                     D_800CBE00 = current->next;
                 } else {
                     previous->next = current->next;
                 }
-                func_100043B4(current, 2);
+                memory_set_tag(current, 2);
             } else {
                 current->timer = timer;
                 previous = current;
@@ -260,7 +260,7 @@ s32 func_15044B78(TriggerVolume *arg0) {
     s32 horizontal_extent;
     s32 depth_extent;
 
-    global = D_800CC2D0;
+    global = gActors;
     bounds = (Game71820Bounds *)global->extension;
     vertical_offset = bounds->vertical_offset >> 1;
     horizontal_extent = bounds->horizontal_extent;
@@ -268,8 +268,8 @@ s32 func_15044B78(TriggerVolume *arg0) {
     delta_x = global->x_position - arg0->x;
     adjusted_y = (global->y_position - arg0->y) + vertical_offset;
     delta_z = global->z_position - arg0->z;
-    angle_sin = func_15048A40(arg0->yaw);
-    angle_cos = func_150489B0(arg0->yaw);
+    angle_sin = math_sin_byte(arg0->yaw);
+    angle_cos = math_cos_byte(arg0->yaw);
     temp = (delta_z * angle_cos) + (delta_x * angle_sin);
     delta_x = (delta_x * angle_cos) - (delta_z * angle_sin);
     delta_z = temp;
@@ -314,25 +314,25 @@ s32 func_15044D40(TriggerVolume *arg0) {
 s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
 void func_15044DA0(void) {
-    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
-        func_1505D024(D_800CC2D0, 5, D_800CC2D0[0].facingAngle, -1);
+    if ((gActors[0].stunned == 0) && (gActors[0].immune == 0)) {
+        func_1505D024(gActors, 5, gActors[0].facingAngle, -1);
     }
 }
 /* Call context: func_1505D024: unique active project prototype */
 
 void func_15044DE8(void) {
-    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0) && (D_800C35EA[0] != 1)) {
-        func_1505D024(D_800CC2D0, 4, D_800CC2D0[0].facingAngle, -1);
+    if ((gActors[0].stunned == 0) && (gActors[0].immune == 0) && (D_800C35EA[0] != 1)) {
+        func_1505D024(gActors, 4, gActors[0].facingAngle, -1);
     }
 }
 void func_15044E40(void) {
-    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
-        func_1505D024(D_800CC2D0, 0x40, D_800CC2D0[0].facingAngle, -1);
+    if ((gActors[0].stunned == 0) && (gActors[0].immune == 0)) {
+        func_1505D024(gActors, 0x40, gActors[0].facingAngle, -1);
     }
 }
 void func_15044E88(void) {
-    if ((D_800CC2D0[0].stunned == 0) && (D_800CC2D0[0].immune == 0)) {
-        func_1505D024(D_800CC2D0, 1, D_800CC2D0[0].facingAngle, -1);
+    if ((gActors[0].stunned == 0) && (gActors[0].immune == 0)) {
+        func_1505D024(gActors, 1, gActors[0].facingAngle, -1);
     }
 }
 
@@ -685,7 +685,7 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
             arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        arg3->field20 = &D_800DBEF4[surface_index];
+        arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
@@ -697,7 +697,7 @@ u8 func_15045880(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         {
             u32 index = candidate->id;
 
-            if ((D_800DBEF4[index].viewMask & 0x80) == 0x80) {
+            if ((gPlacedObjects[index].viewMask & 0x80) == 0x80) {
                 arg3->flags |= 1;
             }
         }
@@ -754,7 +754,7 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
             arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        arg3->field20 = &D_800DBEF4[surface_index];
+        arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
@@ -766,7 +766,7 @@ u8 func_15045AE4(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
         {
             u32 index = candidate->id;
 
-            if ((D_800DBEF4[index].viewMask & 0x80) == 0x80) {
+            if ((gPlacedObjects[index].viewMask & 0x80) == 0x80) {
                 arg3->flags |= 1;
             }
         }
@@ -823,7 +823,7 @@ s32 func_15045D48(Vec3f *arg0, f32 arg1, s32 *arg2, Game71820Hit *arg3) {
             arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        arg3->field20 = &D_800DBEF4[surface_index];
+        arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
@@ -888,7 +888,7 @@ s32 func_15045F8C(Vec3f *arg0, f32 arg1, void *arg2, Game71820Hit *arg3) {
             arg3->points[copy_index * 3 + 2] = point[2];
         }
         surface_index = candidate->id;
-        arg3->field20 = &D_800DBEF4[surface_index];
+        arg3->field20 = &gPlacedObjects[surface_index];
         materials = arg3->field20->materials;
         if (materials != 0) {
             s32 triangle_index = tri - D_800DBE3C - arg3->field20->firstTriangle;
@@ -1242,7 +1242,7 @@ void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
         s32 active;
 
         arg0->active = 2;
-        arg0->field20 = &D_800DBEF4[index];
+        arg0->field20 = &gPlacedObjects[index];
         if (func_15145C90(index) != 0) {
             active = 1;
         } else {

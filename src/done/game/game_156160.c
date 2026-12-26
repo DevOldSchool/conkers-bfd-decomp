@@ -27,7 +27,7 @@ void func_151283B8(void *);
 void func_15127FEC(void *, s32, f32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_1510B128(s32, f32, f32, f32, f32);
 void func_1501B320(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
@@ -49,7 +49,7 @@ void func_15128CB0(struct108 *camera) {
     camera->zoneCommandReceived = 0;
     if (camera->heldZone != 0 && func_1512D6B0(camera) != 0) {
         if (func_1509BE40(1, camera->heldZone, 6, 0x9000) != 0 && camera->lastMagnitudesZone != 0) {
-            camera_push_command(camera, 1, &D_800D3098[camera->heldZone & 0xFFF]);
+            camera_push_command(camera, 1, &gZones[camera->heldZone & 0xFFF]);
             camera->zoneIndex = camera->heldZone & 0xFFF;
         } else {
             camera->heldZone = 0;
@@ -86,7 +86,7 @@ void func_15128CB0(struct108 *camera) {
                     func_151C9ED4(camera);
                     camera->unk_84C = 0;
                 }
-                D_800DC010[command->data.index] = D_800DBFF0[camera->viewIndex];
+                D_800DC010[command->data.index] = gCameras[camera->viewIndex];
                 func_15123934(camera, 0x40000, 0, 0, CAMERA_SLOT_CUTSCENE);
                 camera->unk5F0 |= 4;
                 camera->returnYaw = -1.0f;
@@ -110,9 +110,9 @@ void func_15128CB0(struct108 *camera) {
                         camera->blend.stage = 0;
                     }
                     if (camera->blend.duration == 0) {
-                        D_800DBFF0[camera->viewIndex] = D_800DC010[command->data.index];
+                        gCameras[camera->viewIndex] = D_800DC010[command->data.index];
                         camera->controller = D_800BE728[camera->viewIndex];
-                        camera->pressedButtons = D_800BE710[camera->viewIndex];
+                        camera->pressedButtons = gControllerPressed[camera->viewIndex];
                         camera->unk23E = camera->unk3D4->currentAction;
                         camera->snapUpdates = 1;
                         func_1512E8E0(camera);
@@ -150,8 +150,8 @@ void func_15128CB0(struct108 *camera) {
                         camera->savedPosition = camera->position;
                         camera->previousLookAt = camera->lookAt;
                         camera->previousPosition = camera->position;
-                        func_150A09D0(D_800BE9E4);
-                        func_150A11C4(&D_800CC2D0[camera->viewIndex]);
+                        func_150A09D0(gFrameTicks);
+                        func_150A11C4(&gActors[camera->viewIndex]);
                         func_1512E8E0(camera);
                         func_151287E0(camera, NULL, NULL);
                         func_151283B8(camera);
@@ -164,7 +164,7 @@ void func_15128CB0(struct108 *camera) {
                         camera->targetFocusFollowFraction = 1.0f;
                     } else {
                         camera->controller = D_800BE728[camera->viewIndex];
-                        camera->pressedButtons = D_800BE710[camera->viewIndex];
+                        camera->pressedButtons = gControllerPressed[camera->viewIndex];
                         func_15127FEC(camera, D_800C367C, D_800C3678);
                         camera->snapUpdates = 0;
                     }
@@ -238,7 +238,7 @@ void func_15128CB0(struct108 *camera) {
                         yaw = camera->yaw;
                     }
                     yaw = camera->yaw;
-                    yaw += func_15048A70(camera->yaw, shot->unk_28) * scale;
+                    yaw += math_angle_difference(camera->yaw, shot->unk_28) * scale;
                     yaw *= 0.017453292f;
                     offset.x = func_15047D60(yaw) * offset.z;
                     offset.z = func_15047C00(yaw) * offset.z;

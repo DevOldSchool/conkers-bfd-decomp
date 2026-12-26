@@ -20,7 +20,7 @@ const Vec3f D_800AA4E0[6] = {
 };
 const f32 D_800AA528[6] = { 1.0f, 1.0f, 2.0f, 2.0f, 2.0f, 2.0f };
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
@@ -171,7 +171,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     particle.fadeRate = 0xFF;
     result = func_15132A4C(&particle, 3, 0xFF, 0x24, arg2, group);
     if (result != 0) {
-        func_10022EC0(&result->osc, &osc, sizeof(osc));
+        memcpy(&result->osc, &osc, sizeof(osc));
         // RULE-EXCEPTION: block, link is scoped after the osc copy so sw $zero,268($sp) stays after sw $v1,264($sp) (0x151B8FA8); declared in the if body scores 18 (both blocks removed 138)
         {
             Game1E6260Link link;
@@ -186,7 +186,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
             desc.callbackSet = 0x12;
             object = (Game1E6260Linked *)func_1516037C(&desc, arg0, 0xC, arg2, group);
             if (object != 0) {
-                func_10022EC0(&object->link, &link, sizeof(link));
+                memcpy(&object->link, &link, sizeof(link));
                 // RULE-EXCEPTION: block, light/beam/target scoped after the link copy (0x151B9010 lw $t4,68($sp)); declared in the if body scores 120
                 {
                     Game1E6260Light light;
@@ -257,19 +257,19 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
 
 /* Call context: func_15047D60: unique active project prototype */
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);                             /* extern */
+f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_151B9214(ModelEffect *arg0) {
     Osc151B9214 *s;
 
     s = (Osc151B9214 *)(arg0 + 1);
-    s->phase += s->speed * D_800BE9A4;
-    s->phase = func_15144B68(s->phase);
+    s->phase += s->speed * gFrameTimeStep;
+    s->phase = math_wrap_two_pi(s->phase);
     s->out = func_15047D60(s->phase) * s->amp;
     if (s->timer > 0.0f) {
-        s->timer -= D_800BE9A4;
-        s->speed += s->speedRate * D_800BE9A4;
-        s->amp = s->amp + s->ampRate * D_800BE9A4;
+        s->timer -= gFrameTimeStep;
+        s->speed += s->speedRate * gFrameTimeStep;
+        s->amp = s->amp + s->ampRate * gFrameTimeStep;
     } else {
         s->speed += (s->targetSpeed - s->speed) * 0.0234f;
         s->amp += (s->targetAmp - s->amp) * 0.0234f;

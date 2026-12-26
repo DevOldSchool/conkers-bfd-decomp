@@ -18,7 +18,7 @@ const Vec3f D_800A1B24 = { 0.0f, -115.0f, 0.0f };
 const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
 
 void func_150F631C(TimedEffect *);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_150F56B0(ActorAttachment *attachment, struct127 *actor) {
     struct197 *animation;
@@ -154,9 +154,9 @@ void func_150F5C08(struct127 *arg0, s16 initialTimer, u8 arg2, s32 group) {
     packet.field_0 = arg0;
     packet.field_4 = arg0->unique_id;
     packet.field_8 = 0.0f;
-    temp_v0 = func_15149130(initialTimer, -1, 0x51, -1, 1, 0x3E, 0xC, (s32) arg2, group);
+    temp_v0 = timer_callback_object_create(initialTimer, -1, 0x51, -1, 1, 0x3E, 0xC, (s32) arg2, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 0x28, (void **)&packet, 0xC);
+        memcpy(temp_v0 + 0x28, (void **)&packet, 0xC);
     }
 }
 typedef struct Game122B60SparkPacket {
@@ -221,7 +221,7 @@ void func_150F5C98(TimedEffect *arg0) {
         return;
     }
     if (actor->jointMatrices != NULL) {
-        state->pending += (0.26000002f + func_150ADA68() * 0.19500001f) * D_800BE9A4;
+        state->pending += (0.26000002f + func_150ADA68() * 0.19500001f) * gFrameTimeStep;
         if (state->pending > 1.0f) {
             packet.colors[0] = 0xFF;
             packet.colors[1] = 0xFF;
@@ -245,7 +245,7 @@ void func_150F5C98(TimedEffect *arg0) {
             dx = end.x - start.x;
             dy = end.y - start.y;
             dz = end.z - start.z;
-            packet.offset = D_800A5480;
+            packet.offset = gVectorZero;
             packet.flags = 0x84CE07;
             packet.bytes[0] = 8;
             packet.bytes[1] = 6;
@@ -272,7 +272,7 @@ void func_150F5C98(TimedEffect *arg0) {
                 packet.velocity.x = dx * scale;
                 packet.velocity.y = dy * scale;
                 packet.velocity.z = dz * scale;
-                t = func_150ADA68() * D_800BE9A4;
+                t = func_150ADA68() * gFrameTimeStep;
                 packet.flags &= ~0xC0;
                 packet.position.x = packet.velocity.x * t + start.x;
                 packet.position.y = packet.velocity.y * t + start.y;
@@ -290,7 +290,7 @@ void func_150F5C98(TimedEffect *arg0) {
                 packet.flags |= (u32)(flags1 | flags2);
                 result = func_15130280(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
-                    func_10022EC0(result + 1, &tail, 4);
+                    memcpy(result + 1, &tail, 4);
                 }
                 state->pending -= 1.0f;
             } while (state->pending > 1.0f);
@@ -369,10 +369,10 @@ void func_150F631C(TimedEffect *arg0) {
     Game122B60LinkedEffects *linked = (Game122B60LinkedEffects *)(arg0 + 1);
 
     if (linked->effects[0] != NULL) {
-        func_1516972C(linked->effects[0]);
+        effect_destroy(linked->effects[0]);
     }
     if (linked->effects[1] != NULL) {
-        func_1516972C(linked->effects[1]);
+        effect_destroy(linked->effects[1]);
     }
 }
 void func_150F6368(void *arg0) {

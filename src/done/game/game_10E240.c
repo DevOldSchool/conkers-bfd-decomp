@@ -36,7 +36,7 @@ void level_w2_tunnels_camera_update(void *arg0) {
     Game10E240Camera *camera = arg0;
 
     if (camera->kind == 9) {
-        if (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL) {
+        if (gLevel == LEVEL_W2_FLAMETUNNEL) {
             func_1509BFB0(0, 0x4044, 1);
         }
         if (camera->mode != 0x100 && camera->timer == 0) {
@@ -61,13 +61,13 @@ void level_w2_tunnels_camera_update(void *arg0) {
             camera->range = 110.0f;
             camera->height = 300.0f;
         }
-        if (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL) {
+        if (gLevel == LEVEL_W2_FLAMETUNNEL) {
             func_1509BFB0(0, 0x4044, 0);
         }
     }
-    if (D_800BE9F0 == LEVEL_W2_LAB) {
+    if (gLevel == LEVEL_W2_LAB) {
         camera->flags &= 0x7FFFFFFF;
-    } else if (D_800BE9F0 == LEVEL_W2_FLAMETUNNEL) {
+    } else if (gLevel == LEVEL_W2_FLAMETUNNEL) {
         if (func_1509BE40(1, 0x4042, 6, 0x9000) != 0) {
             camera->flags &= 0x7FFFFFFF;
         } else {
@@ -81,7 +81,7 @@ void level_w2_tunnels_camera_update(void *arg0) {
             camera->flags |= 8;
         }
     }
-    if (D_800BE9F0 == LEVEL_W2_LIFTTUNNEL) {
+    if (gLevel == LEVEL_W2_LIFTTUNNEL) {
         if (func_1509BE40(1, 0x406E, 6, 0x9000) != 0) {
             camera->flags |= 0x200;
         } else {

@@ -53,7 +53,7 @@ void func_150186D0(void) {
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 void func_1517E1AC(void);
 void func_151412BC(void);
-void func_10004074(s32);
+void memory_free(s32);
 void func_151E51EC(void);
 void func_1510B3B0(void);
 void func_1510B51C(void);
@@ -105,8 +105,8 @@ s32 func_1501878C(void) {
         }
         D_800BEAA8--;
         if (D_800BE615 != 0 && D_800BEAA8 == 0) {
-            func_10004074((s32)D_800BE9C8[0]);
-            func_10004074((s32)D_800BE9CC);
+            memory_free((s32)D_800BE9C8[0]);
+            memory_free((s32)D_800BE9CC);
             D_800BE9C8[0] = 0;
             return 0;
         }
@@ -130,48 +130,48 @@ s32 func_1501878C(void) {
                     D_800BE9D0 = func_1501A680(D_800BE9D0);
                     func_1515D69C();
                     func_15167310();
-                    for (i = 0; i <= D_80082FA0; i++) {
-                        D_80082FA4 = D_800BE630[i];
-                        func_15018F80(D_80082FA4);
-                        D_800BE9D0 = func_15019464(D_800BE9D0, D_80082FA4);
+                    for (i = 0; i <= gViewLastIndex; i++) {
+                        gViewCurrent = D_800BE630[i];
+                        func_15018F80(gViewCurrent);
+                        D_800BE9D0 = func_15019464(D_800BE9D0, gViewCurrent);
                     }
                     if (D_800BEBA0 == 0) {
                         { Gfx *command = D_800BE9D0++; command->words.w0 = 0xE1000000; command->words.w1 = (u32)D_800BEB9C;
                             command = D_800BE9D0++; command->words.w0 = 0xDD0007FF; command->words.w1 = (u32)D_800C1060; }
                         { Gfx *command = D_800BE9D0++; command->words.w0 = 0xD9C2F9FA; command->words.w1 = 0; }
                         { Gfx *command = D_800BE9D0++; command->words.w0 = 0xD9FFFFFF; command->words.w1 = 0x220005; }
-                        { Gfx *command = D_800BE9D0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&D_80089470; }
-                        { Gfx *command = D_800BE9D0++; command->words.w0 = 0xDC08000A; command->words.w1 = (u32)&D_800D9B90[D_800BE9C0].l[0]; }
-                        { Gfx *command = D_800BE9D0++; command->words.w0 = 0xDC08060A; command->words.w1 = (u32)&D_800D9B90[D_800BE9C0].l[1]; }
+                        { Gfx *command = D_800BE9D0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
+                        { Gfx *command = D_800BE9D0++; command->words.w0 = 0xDC08000A; command->words.w1 = (u32)&D_800D9B90[gFrameBufferIndex].l[0]; }
+                        { Gfx *command = D_800BE9D0++; command->words.w0 = 0xDC08060A; command->words.w1 = (u32)&D_800D9B90[gFrameBufferIndex].l[1]; }
                     }
                     {
                         Gfx *saved;
 
-                        for (i = 0; i <= D_80082FA0; i++) {
+                        for (i = 0; i <= gViewLastIndex; i++) {
                             saved = D_800BE9D0;
-                            D_80082FA4 = D_800BE630[i];
-                            D_800BE9D0 = func_1515D6D0(D_800BE9D0, D_80082FA4);
-                            D_800BE9D0 = func_150195A0(D_800BE9D0, D_80082FA4);
-                            if ((D_800BEBA4 < D_800BE9D0 - D_800BE9C8[D_800BE9C0]) ? 1 : 0) {
+                            gViewCurrent = D_800BE630[i];
+                            D_800BE9D0 = func_1515D6D0(D_800BE9D0, gViewCurrent);
+                            D_800BE9D0 = func_150195A0(D_800BE9D0, gViewCurrent);
+                            if ((D_800BEBA4 < D_800BE9D0 - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0) {
                                 D_800BE9D0 = saved;
                             }
                         }
-                        D_80082FA4 = 0;
+                        gViewCurrent = 0;
                         func_15019414();
                         D_800BE9D0 = func_150198FC(D_800BE9D0);
-                        for (i = 0; i <= D_80082FA0; i++) {
-                            D_80082FA4 = D_800BE630[i];
-                            D_800BE9D0 = func_1515D6D0(D_800BE9D0, D_80082FA4);
-                            D_800BE9D0 = func_15019CC8(D_800BE9D0, D_80082FA4);
-                            if (D_800BEAC0 == 0 && D_80082FA0 > 0) {
-                                D_800BE9D0 = func_15019BB8(D_800BE9D0, D_80082FA4);
+                        for (i = 0; i <= gViewLastIndex; i++) {
+                            gViewCurrent = D_800BE630[i];
+                            D_800BE9D0 = func_1515D6D0(D_800BE9D0, gViewCurrent);
+                            D_800BE9D0 = func_15019CC8(D_800BE9D0, gViewCurrent);
+                            if (D_800BEAC0 == 0 && gViewLastIndex > 0) {
+                                D_800BE9D0 = func_15019BB8(D_800BE9D0, gViewCurrent);
                             }
                         }
                         D_800BE9D0 = func_15019E60(D_800BE9D0);
-                        if (D_800BEAC0 == 0 && D_80082FA0 == 0) {
-                            for (i = 0; i <= D_80082FA0; i++) {
-                                D_80082FA4 = D_800BE630[i];
-                                D_800BE9D0 = func_15019BB8(D_800BE9D0, D_80082FA4);
+                        if (D_800BEAC0 == 0 && gViewLastIndex == 0) {
+                            for (i = 0; i <= gViewLastIndex; i++) {
+                                gViewCurrent = D_800BE630[i];
+                                D_800BE9D0 = func_15019BB8(D_800BE9D0, gViewCurrent);
                             }
                         }
                         D_800BE9D0 = func_151E84B0(D_800BE9D0);
@@ -234,7 +234,7 @@ void func_1507C370(void);
 void func_1507C8FC(void);
 
 void func_15018DFC(void) {
-    func_150A09D0(D_800BE9E4);
+    func_150A09D0(gFrameTicks);
     func_150619A8();
     func_1501C870();
     if (D_800BEAC0 == 0) {
@@ -243,7 +243,7 @@ void func_15018DFC(void) {
         } else {
             func_1504A730();
         }
-        func_15085ABC(D_800D2340);
+        func_15085ABC(gPlayerMask);
     }
     func_1507C370();
     func_1507C8FC();
@@ -260,13 +260,13 @@ s32 func_15018E88(s32 arg0, s16 arg1) {
     }
     arg0 = func_151674F8(arg0, 0, arg1, 0);
     arg0 = func_151674F8(arg0, 0, arg1, 1);
-    return (s32)func_15174AA4(arg0, D_800BE9F0, arg1);
+    return (s32)func_15174AA4(arg0, gLevel, arg1);
 }
 
 s32 func_15018F08(s32 arg0, s16 arg1) {
     s32 value;
 
-    value = (s32) func_15174B48(arg0, D_800BE9F0, arg1);
+    value = (s32) func_15174B48(arg0, gLevel, arg1);
     arg0 = value;
     value = func_151674F8(value, 1, arg1, 0);
     arg0 = value;
@@ -282,15 +282,15 @@ void func_1501B640(s32);
 void func_15018F80(s16 arg0) {
     struct108 *sp24;
 
-    sp24 = &D_800DBFF0[arg0];
-    D_8003C8E0 = ACTIVITY_MAIN_UPDATE;
+    sp24 = &gCameras[arg0];
+    gLastActivity = ACTIVITY_MAIN_UPDATE;
     if ((func_1517F40C(arg0) == 0) && (D_800BEAC0 == 0)) {
         func_1517F448(arg0);
     }
     func_1501B640(arg0);
     D_800D3674 = (sp24->pitch < 0.0f) ? -0x3E8 : 0x1388;
     func_15172D80(arg0);
-    D_8003C8E0 = 0;
+    gLastActivity = 0;
 }
 void func_15019F20(void);
 void func_1501C1B0(void);
@@ -304,7 +304,7 @@ OSContPad **func_1501BBB8(void);
 void func_15169040(s32, u8);
 
 void func_1501905C(void) {
-    D_800BE9D0 = D_800BE9D8[D_800BE9C0];
+    D_800BE9D0 = D_800BE9D8[gFrameBufferIndex];
     D_800BE728 = func_1501BBB8();
     func_15019F20();
     if ((D_800BEAC1 != 0) && (D_800BEAC0 == 0)) {
@@ -313,9 +313,9 @@ void func_1501905C(void) {
     func_1501C1B0();
     func_1501BB20();
     func_1502C380();
-    func_1000D758(D_800DBFF0->focus.x,
-                  D_800DBFF0->focus.y,
-                  D_800DBFF0->focus.z);
+    func_1000D758(gCameras->focus.x,
+                  gCameras->focus.y,
+                  gCameras->focus.z);
     func_10011BB8();
     if (D_800E0B94 == 2) {
         func_150ADACC(0x81280783);
@@ -399,17 +399,17 @@ s32 func_15019130(void) {
     func_15122AE0();
     func_1504ADD0();
     func_1510F800(0);
-    for (index = 0; D_80082FA0 >= index; index++) {
+    for (index = 0; gViewLastIndex >= index; index++) {
         func_1510FC34(index);
     }
     func_1510B690();
-    for (byteIndex = 0; D_80082FA0 >= byteIndex; byteIndex++) {
+    for (byteIndex = 0; gViewLastIndex >= byteIndex; byteIndex++) {
         func_15094EA0(byteIndex);
     }
     func_15112A80(0);
-    func_151749F8(D_800BE9F0, 0);
+    func_151749F8(gLevel, 0);
     func_1501C860();
-    func_1511FC20(D_800BE9C0);
+    func_1511FC20(gFrameBufferIndex);
     func_15188B74(0);
     if (D_800BEAC0 == 0) {
         func_1516706C();
@@ -421,7 +421,7 @@ s32 func_15019130(void) {
     }
     func_15113218();
     func_15188B74(1);
-    func_151738C4(D_800BE9F0);
+    func_151738C4(gLevel);
     func_1502C1A4();
     func_15113C88();
     if (D_800CC2B0 != 0) {
@@ -465,7 +465,7 @@ void *func_1501A490(void *, s16, s32, s32, s32, s32);
 
 Gfx *func_15019464(Gfx *arg0, s16 viewport) {
     func_1510B958(viewport);
-    { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[viewport].viewports[D_800BE9C0]; }
+    { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[viewport].viewports[gFrameBufferIndex]; }
     arg0 = func_1501A490(arg0, viewport, 0, 0, 0, 0);
     if (D_800BEAC0 != 0) {
         return arg0;
@@ -473,7 +473,7 @@ Gfx *func_15019464(Gfx *arg0, s16 viewport) {
     if (D_80084480 != 0) {
         return arg0;
     }
-    arg0 = (Gfx *)func_1510FEA0((s32)arg0, D_800BE9F0);
+    arg0 = (Gfx *)func_1510FEA0((s32)arg0, gLevel);
     if ((func_1517EFAC(viewport) != 0) || (D_800D18A0 & (1 << viewport))) {
         return arg0;
     }
@@ -488,7 +488,7 @@ Gfx *func_15035FE8(s32, s32);
 Gfx *func_15188D00(Gfx *, s32, s16);
 
 Gfx *func_150195A0(Gfx *arg0, s16 view) {
-    struct108 *sp2C = &D_800DBFF0[view];
+    struct108 *sp2C = &gCameras[view];
 
     if (D_800BEAC0 != 0) {
         return arg0;
@@ -499,10 +499,10 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
     if ((func_1517EFAC(view) != 0) || (D_800D18A0 & (1 << view))) {
         return arg0;
     }
-    if (D_80082FA0 > 0) {
+    if (gViewLastIndex > 0) {
         arg0 = func_1515D6D0(func_1510B7B4(arg0, view), view);
         func_1510B958(view);
-        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[view].viewports[D_800BE9C0]; }
+        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[view].viewports[gFrameBufferIndex]; }
         arg0 = func_1501A490(arg0, view, 0, 0, 0, 0);
     }
     arg0 = func_151135C4(arg0, 1, view);
@@ -510,7 +510,7 @@ Gfx *func_150195A0(Gfx *arg0, s16 view) {
         arg0 = func_151D6778(arg0);
     }
     arg0 = func_15035FE8(func_1502BAD0(func_1501A490(func_15186794(func_151674F8(func_151674F8((s32)arg0, 6, view, 0), 6, view, 1), view), view, 0, 0, 0, 0), 1, view), view);
-    { Gfx *command = arg0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&D_80089470; }
+    { Gfx *command = arg0++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
     if (sp2C->unk5F0 & 1) {
         arg0 = (Gfx *)func_15018F08((s32)func_151135C4((Gfx *)func_15018E88((s32)arg0, view), 0, view), view);
     } else {
@@ -540,9 +540,9 @@ Gfx *func_150198FC(Gfx *gdl) {
     if (D_800BE575 == 1) {
         gdl = func_151D6778(gdl);
     }
-    if (D_80082FA0 != 0) {
-        D_80082FA4 = D_80082FA0 + 1;
-        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[D_80082FA4].viewports[0]; }
+    if (gViewLastIndex != 0) {
+        gViewCurrent = gViewLastIndex + 1;
+        { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[gViewCurrent].viewports[0]; }
     } else {
         { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628->viewports[0]; }
     }
@@ -551,7 +551,7 @@ Gfx *func_150198FC(Gfx *gdl) {
         if (D_80082F90 == 0) {
             { Gfx *command = gdl++; command->words.w0 = _SHIFTL(0xFF, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->words.w1 = (u32)D_800BE9C4; }
             { Gfx *command = gdl++; command->words.w0 = _SHIFTL(0xED, 24, 8) | _SHIFTL((s32)((f32)0 * 4.0f), 12, 12) | _SHIFTL((s32)((f32)0 * 4.0f), 0, 12); command->words.w1 = _SHIFTL(0, 24, 2) | _SHIFTL((s32)((f32)D_800BE620 * 4.0f), 12, 12) | _SHIFTL((s32)((f32)D_800BE624 * 4.0f), 0, 12); }
-            gdl = func_1501A680(func_151D5E90(gdl, D_8002AAE8[1 - D_800BE9C0], 0, 1));
+            gdl = func_1501A680(func_151D5E90(gdl, D_8002AAE8[1 - gFrameBufferIndex], 0, 1));
             D_80082F90 = 1;
         } else if (D_80082F90 < 5) {
             D_80082F90++;
@@ -562,7 +562,7 @@ Gfx *func_150198FC(Gfx *gdl) {
         D_80082F90 = 0;
     }
     if (func_1517EFAC(0) == 0) {
-        gdl = func_15181EE0(func_15172F70(func_1517E28C(gdl, D_800BE9F0)));
+        gdl = func_15181EE0(func_15172F70(func_1517E28C(gdl, gLevel)));
     }
     gdl = func_1517F564(gdl);
     if (D_800BEAC0 == 0 && D_800BEAC1 == 0) {
@@ -576,7 +576,7 @@ s32 func_15180580(s32, s32);
 s32 func_1507DB6C(s32, s32);
 
 Gfx *func_15019BB8(Gfx *gdl, s32 arg1) {
-    { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[arg1].viewports[D_800BE9C0]; }
+    { Gfx *command = gdl++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[arg1].viewports[gFrameBufferIndex]; }
     gdl = func_1501A490(gdl, arg1, 0, 0, 0, 0);
     gdl = (Gfx *)func_1517F4D8((s32)gdl, arg1);
     gdl = (Gfx *)func_1517F3A0((s32)gdl, arg1);
@@ -589,26 +589,26 @@ Gfx *func_15019BB8(Gfx *gdl, s32 arg1) {
 }
 
 Gfx *func_15019CC8(Gfx *commands, s32 viewport) {
-    { Gfx *command = commands++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[viewport].viewports[D_800BE9C0]; }
+    { Gfx *command = commands++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[viewport].viewports[gFrameBufferIndex]; }
     commands = func_1501A490(commands, viewport, 0, 0, 0, 0);
-    { Gfx *command = commands++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&D_80089470; }
-    { Gfx *command = commands++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)&D_800BE628[viewport].matrices[D_800BE9C0]; }
-    if (D_800BE9F0 == LEVEL_FRONTEND) {
+    { Gfx *command = commands++; command->words.w0 = 0xDA380003; command->words.w1 = (u32)&gMatrixIdentity; }
+    { Gfx *command = commands++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)&D_800BE628[viewport].matrices[gFrameBufferIndex]; }
+    if (gLevel == LEVEL_FRONTEND) {
         commands = (Gfx *)func_1502BAD0(commands, 6, viewport);
     }
     commands = (Gfx *)func_151674F8((s32)commands, 5, 0, 0);
     commands = (Gfx *)func_151674F8((s32)commands, 5, 0, 1);
-    { Gfx *command = commands++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)&D_800BE628[viewport].matrices[D_800BE9C0]; }
-    { Gfx *command = commands++; command->words.w0 = 0xDA380005; command->words.w1 = (u32)(D_800DC2A0[D_800BE9C0] + (viewport << 6)); }
+    { Gfx *command = commands++; command->words.w0 = 0xDA380007; command->words.w1 = (u32)&D_800BE628[viewport].matrices[gFrameBufferIndex]; }
+    { Gfx *command = commands++; command->words.w0 = 0xDA380005; command->words.w1 = (u32)(D_800DC2A0[gFrameBufferIndex] + (viewport << 6)); }
     return commands;
 }
 Gfx *func_151E8620(Gfx *);
 Gfx *func_15043384(Gfx *);
 
 Gfx *func_15019E60(Gfx *arg0) {
-    if (D_80082FA0 != 0) {
-        D_80082FA4 = D_80082FA0 + 1;
-        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[D_80082FA4].viewports[0]; }
+    if (gViewLastIndex != 0) {
+        gViewCurrent = gViewLastIndex + 1;
+        { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628[gViewCurrent].viewports[0]; }
     } else {
         { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&D_800BE628->viewports[0]; }
     }
@@ -622,53 +622,53 @@ void func_15019F20(void) {
     f32 total;
     s32 i;
 
-    ticks = D_800BE9E4;
+    ticks = gFrameTicks;
     D_800BEA08 = ticks;
-    if (D_800BEA0C) {
+    if (gFrameTimeDivisor) {
         static u32 accumulated; /* 0x800BE610 */
 
-        if (D_800BEA0C == 1) {
-            D_800BE9E4 = 0;
+        if (gFrameTimeDivisor == 1) {
+            gFrameTicks = 0;
             D_800BE5E0 = 0;
             ticks = 0;
-            D_800BE9A4 = 0.0f;
+            gFrameTimeStep = 0.0f;
         } else {
             accumulated += ticks;
-            D_800BE9A4 = ticks / (f32)D_800BEA0C;
-            D_800BE9E4 = D_800BE9A4;
-            D_800BE9A4 *= 0.5f;
-            if (accumulated >= D_800BEA0C) {
-                D_800BE9E4 = accumulated / D_800BEA0C;
-                /* The ROM multiplies by the accumulator, not by D_800BEA0C (multu at 0x1501A000). */
-                accumulated -= D_800BE9E4 * accumulated;
-                ticks = D_800BE9E4;
+            gFrameTimeStep = ticks / (f32)gFrameTimeDivisor;
+            gFrameTicks = gFrameTimeStep;
+            gFrameTimeStep *= 0.5f;
+            if (accumulated >= gFrameTimeDivisor) {
+                gFrameTicks = accumulated / gFrameTimeDivisor;
+                /* The ROM multiplies by the accumulator, not by gFrameTimeDivisor (multu at 0x1501A000). */
+                accumulated -= gFrameTicks * accumulated;
+                ticks = gFrameTicks;
             } else {
-                D_800BE9E4 = ticks = 0;
+                gFrameTicks = ticks = 0;
             }
         }
     } else {
-        D_800BE9A4 = ticks * 0.5f;
+        gFrameTimeStep = ticks * 0.5f;
     }
     D_800BE5E0 &= 1;
     D_800BE5E0 += ticks;
     D_800BE9A0 = D_800BE5E0 >> 1;
-    if (D_800BE9A4) {
-        D_800BE9A8 = 1.0f / D_800BE9A4;
+    if (gFrameTimeStep) {
+        gFrameTimeStepInverse = 1.0f / gFrameTimeStep;
     } else {
-        D_800BE9A8 = 0.0f;
-        D_800BE9A4 = 0.0f;
+        gFrameTimeStepInverse = 0.0f;
+        gFrameTimeStep = 0.0f;
     }
     D_800BE9AC += ticks;
     D_800BE9B0 = D_800BE9AC % 30;
-    history[D_800BE619] = D_800BE9A4;
+    history[D_800BE619] = gFrameTimeStep;
     D_800BE619++;
     if (D_800BE619 == 10) {
         D_800BE619 = 0;
     }
     if (D_800BE61A < 10) {
         D_800BE61A++;
-        D_800BE9B8 = D_800BE9A4;
-        D_800BE9BC = D_800BE9A8;
+        D_800BE9B8 = gFrameTimeStep;
+        D_800BE9BC = gFrameTimeStepInverse;
     } else {
         total = 0.0f;
         for (i = 0; i < 10; i++) {

@@ -106,7 +106,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 arg2) {
     top.y = arg0->position.y + 100.0f;
     if (count != 0) {
         for (;;) {
-            func_15143874((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
+            math_polar_to_xy((s16)(func_150ADA20() & 0xFF), func_150ADA68() * 59.0f + 90.0f, &pos.x, &pos.z);
             pos.x += arg0->position.x;
             pos.z += arg0->position.z;
             top.x = pos.x;

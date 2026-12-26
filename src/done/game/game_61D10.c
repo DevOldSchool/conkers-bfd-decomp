@@ -112,8 +112,8 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
         value = (value < 0) ? 0 : (s16)((value > limit) ? limit : value);
         actor->unk_1FE = value;
         if (mode == 3) {
-            if (actor->unk_200 >= D_800BE9E4) {
-                actor->unk_200 -= D_800BE9E4;
+            if (actor->unk_200 >= gFrameTicks) {
+                actor->unk_200 -= gFrameTicks;
             } else {
                 actor->unk_200 = 0;
                 actor->unk_1FF = 0;
@@ -197,8 +197,8 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
             }
         }
         if (actor->unk_206 == 3) {
-            if (actor->unk_207 >= D_800BE9E4) {
-                actor->unk_207 -= D_800BE9E4;
+            if (actor->unk_207 >= gFrameTicks) {
+                actor->unk_207 -= gFrameTicks;
             } else {
                 actor->unk_206 = actor->unk_207 = 0;
             }

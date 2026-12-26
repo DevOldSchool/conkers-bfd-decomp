@@ -15,7 +15,7 @@ typedef struct Game120860Flags {
 } Game120860Flags;
 
 void func_150F33B0(Game120860Flags *arg0) {
-    if (D_800DBFF0->position.z < -2000.0f) {
+    if (gCameras->position.z < -2000.0f) {
         arg0->flag = 0;
         return;
     }
@@ -23,8 +23,8 @@ void func_150F33B0(Game120860Flags *arg0) {
 }
 
 void func_150F33F8(s32 arg0) {
-    if (D_800DBFF0[arg0].position.z < -2100.0f) {
-        if (D_800DBFF0[arg0].position.y > 840.0f) {
+    if (gCameras[arg0].position.z < -2100.0f) {
+        if (gCameras[arg0].position.y > 840.0f) {
             *D_800D9A40 |= 1 << arg0;
             return;
         }

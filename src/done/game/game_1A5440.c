@@ -73,7 +73,7 @@ typedef struct Game1A5440Actor {
     /* 0x48 */ s8 unk_48;
 } Game1A5440Actor;
 
-void func_10023A10(void *, void *, s32);
+void bcopy(void *, void *, s32);
 
 void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg6, s32 arg7, s32 arg8,
                    s32 arg9, s32 arg10) {
@@ -93,7 +93,7 @@ void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg
     s32 sy;
     s32 sz;
 
-    emitter = func_15167A68(0x3A, 0, 0x38, 0, arg8, 1);
+    emitter = effect_create(0x3A, 0, 0x38, 0, arg8, 1);
     if (emitter == NULL) {
         return;
     }
@@ -139,8 +139,8 @@ void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg
     data.field44 = 0;
     for (i = 0; i < count; i++) {
         angle = func_150ADA20() & 0xFF;
-        cosine = func_15048A40(angle);
-        sine = func_150489B0(angle);
+        cosine = math_sin_byte(angle);
+        sine = math_cos_byte(angle);
         radius = (u16)func_150ADA20() * 50.0f * (1.0f / 65536.0f);
         sx = x + radius * cosine;
         sz = z + radius * sine;
@@ -151,13 +151,13 @@ void func_15177F90(u8 count, s32 resource, u8 arg2, s32 x, s32 y, s32 z, s32 arg
         data.field20 = sx;
         data.field22 = sy;
         data.field24 = sz;
-        object = func_15167A68(0x3B, 0, 0x4C, 0, arg8, 1);
+        object = effect_create(0x3B, 0, 0x4C, 0, arg8, 1);
         if (object == NULL) {
             break;
         }
         // RULE-EXCEPTION: uninitialised read, data.field18 (sp+0xC0) is never stored; the copy at
         // 0x1517820C passes it to the child, whose func_15178268 reads it as state at 0x15178390
-        func_10023A10(&data, &object->data, sizeof(data));
+        bcopy(&data, &object->data, sizeof(data));
         object->unk_48 = -1;
     }
 }
@@ -248,8 +248,8 @@ void func_15178268(Game1A5440Actor *arg0) {
         angle -= 0x100;
     }
     scale = target->field32;
-    sine = func_15048A40(angle) * scale;
-    sine2 = func_150489B0(angle);
+    sine = math_sin_byte(angle) * scale;
+    sine2 = math_cos_byte(angle);
     arg0->data.field26 = sine;
     arg0->data.field28 = -sine2 * scale;
     arg0->data.field2A = angle;
@@ -264,12 +264,12 @@ void func_15178268(Game1A5440Actor *arg0) {
     } else if (arg0->data.field30 < -0x400) {
         arg0->data.field30 = -0x400;
     }
-    view = D_800DBFF0;
+    view = gCameras;
     heading = view->viewYaw * 0.7111111f;
-    cosine2 = func_15048A40(heading);
+    cosine2 = math_sin_byte(heading);
     // RULE-EXCEPTION: reuse, sine2 now holds the heading sine; the reference frame is 0x90 and a
     // separate local makes it 0x98 (score 323); reusing scale, dx or dz instead also scores 0
-    sine2 = func_150489B0(heading);
+    sine2 = math_cos_byte(heading);
     frame = arg0->data.field26 * sine2 - arg0->data.field28 * cosine2;
     if (frame >= 0) {
         arg0->data.field44 = 0;

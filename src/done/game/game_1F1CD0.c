@@ -28,7 +28,7 @@ typedef struct Game1F1CD0Actor {
 
 f32 func_15047D60(f32);
 f32 func_150ADA68(void);
-f32 func_15144B68(f32);
+f32 math_wrap_two_pi(f32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 void func_151C4820(Game1F1CD0Actor *arg0) {
@@ -45,13 +45,13 @@ void func_151C4820(Game1F1CD0Actor *arg0) {
     Vec3f direction;
 
     emission = &arg0->emission;
-    arg0->emission.remaining += arg0->emission.rate * D_800BE9A4;
+    arg0->emission.remaining += arg0->emission.rate * gFrameTimeStep;
     if (1.0f < arg0->emission.remaining) {
         inverse = 1.0f / emission->remaining;
-        time = emission->time + D_800BE9A4;
+        time = emission->time + gFrameTimeStep;
         timeStep = time * inverse;
-        speedX = emission->speedX * D_800BE9A4;
-        speedY = emission->speedY * D_800BE9A4;
+        speedX = emission->speedX * gFrameTimeStep;
+        speedY = emission->speedY * gFrameTimeStep;
         phaseX = emission->phaseX;
         phaseY = emission->phaseY;
         phaseStepX = speedX * inverse;
@@ -81,8 +81,8 @@ void func_151C4820(Game1F1CD0Actor *arg0) {
             time -= timeStep;
             emission->remaining -= 1.0f;
         } while (1.0f < emission->remaining);
-        emission->phaseX = func_15144B68(phaseX);
-        emission->phaseY = func_15144B68(phaseY);
+        emission->phaseX = math_wrap_two_pi(phaseX);
+        emission->phaseY = math_wrap_two_pi(phaseY);
         emission->time = time;
     }
 }

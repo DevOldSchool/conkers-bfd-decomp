@@ -61,7 +61,7 @@ void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 s32 func_1505D024(void *, s32, u16, s32);
 f32 func_150ADA68(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(s32, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
@@ -125,7 +125,7 @@ void func_150FCFD4(struct127 *actor, u8 arg1, s32 group) {
         packet.scale[0] = 0.0f;
         packet.scale[1] = 1500.0f;
         packet.position = pos;
-        packet.rotation = D_800A5480;
+        packet.rotation = gVectorZero;
         packet.size[1] = 0.0f;
         packet.flags = 0x24EC0008;
         packet.intensity = 0xFF;
@@ -142,7 +142,7 @@ void func_150FCFD4(struct127 *actor, u8 arg1, s32 group) {
         if (object != NULL) {
             Sub150FD514 *data = (Sub150FD514 *)(object + 1);
 
-            func_10022EC0(data, &effect, sizeof(effect));
+            memcpy(data, &effect, sizeof(effect));
             {
                 LightSettings light;
                 s32 coords[3];
@@ -175,7 +175,7 @@ void func_150FCFD4(struct127 *actor, u8 arg1, s32 group) {
                 glow.position.x = pos.x;
                 glow.position.y = pos.y + 5.0f;
                 glow.position.z = pos.z;
-                glow.rotation = D_800A5480;
+                glow.rotation = gVectorZero;
                 glow.size[0] = 1.0f;
                 glow.size[1] = 1.0f;
                 glow.size[2] = 1.0f;
@@ -194,13 +194,13 @@ void func_150FCFD4(struct127 *actor, u8 arg1, s32 group) {
     }
 }
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_15047D60(f32);
 f32 func_150AD78C(f32);
 void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
-f32 func_15144B68(f32);
+f32 math_wrap_two_pi(f32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
 s32 func_150FD514(BeamEffect *arg0) {
@@ -226,7 +226,7 @@ s32 func_150FD514(BeamEffect *arg0) {
     }
     if (obj != NULL) {
         func_1502EA98(obj, 0xFF, 0, 0, 0xFF, 0, 4);
-        sub->unk2C += (0.091000006f + func_150ADA68() * 0.07f) * D_800BE9A4;
+        sub->unk2C += (0.091000006f + func_150ADA68() * 0.07f) * gFrameTimeStep;
         while (sub->unk2C > 1.0f) {
             func_15107B78(obj, func_150ADA20() & 0xFF, func_150ADA20() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
             sub->unk2C -= 1.0f;
@@ -241,7 +241,7 @@ s32 func_150FD514(BeamEffect *arg0) {
         if (sub->unk58 == 0) {
             if (obj != NULL) {
                 func_1505D024(obj, 0x16, obj->facingAngle, -1);
-                func_10010F88(0x69D, 0x7D00, 0, 0, 0, arg0->position.x, arg0->position.y, arg0->position.z, 500, 3000);
+                sound_play(0x69D, 0x7D00, 0, 0, 0, arg0->position.x, arg0->position.y, arg0->position.z, 500, 3000);
             }
             sub->unk58 = 1;
             func_151D5404(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg0->unk_0C, arg0->link.group);
@@ -256,12 +256,12 @@ s32 func_150FD514(BeamEffect *arg0) {
         }
     }
     arg0->alpha = func_15047D60(sub->unk10) * 57.0f + 198.0f;
-    sub->unk10 += 0.28500003f * D_800BE9A4;
-    sub->unk10 = func_15144B68(sub->unk10);
-    sub->unk1C += 0.10700001f * D_800BE9A4;
-    sub->unk20 += -0.086f * D_800BE9A4;
-    sub->unk1C = func_15144B68(sub->unk1C);
-    sub->unk20 = func_15144B68(sub->unk20);
+    sub->unk10 += 0.28500003f * gFrameTimeStep;
+    sub->unk10 = math_wrap_two_pi(sub->unk10);
+    sub->unk1C += 0.10700001f * gFrameTimeStep;
+    sub->unk20 += -0.086f * gFrameTimeStep;
+    sub->unk1C = math_wrap_two_pi(sub->unk1C);
+    sub->unk20 = math_wrap_two_pi(sub->unk20);
     sub->unk14 = func_150AD78C(sub->unk1C) * 1666.0f + -4633.0f;
     sub->unk18 = func_150AD78C(sub->unk20) * 1192.0f + 1242.0f;
     if (sub->unk28 != NULL) {
@@ -272,7 +272,7 @@ s32 func_150FD514(BeamEffect *arg0) {
     }
     arg0->position.x = x;
     arg0->position.z = z;
-    sub->unkC -= D_800BE9A4;
+    sub->unkC -= gFrameTimeStep;
     if (sub->unkC < 0.0f) {
         return 0;
     }

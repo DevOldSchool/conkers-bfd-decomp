@@ -25,7 +25,7 @@ typedef struct {
     u8 tail76[6];
 } Game1B6010Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
@@ -96,7 +96,7 @@ void *func_151B6010(Vec3f *arg0, Vec3f *arg1,
     spawn.rate = 0xFF / step;
     result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, group);
     if (result != 0) {
-        func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));
+        memcpy((u8 *)(result + 1), extra, sizeof(extra));
     }
     return result;
 }
@@ -106,7 +106,7 @@ s8 func_15133894(void *);
 void func_151B6254(ModelEffect *arg0) {
     f32 *extra = (f32 *)(arg0 + 1);
 
-    extra[0] += 0.55600005f * D_800BE9A4;
+    extra[0] += 0.55600005f * gFrameTimeStep;
     while (6.2831855f < extra[0]) {
         extra[0] -= 6.2831855f;
     }

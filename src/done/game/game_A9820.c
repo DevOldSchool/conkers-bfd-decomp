@@ -41,7 +41,7 @@ void func_1507C370(void) {
     GameA9820Nested *nested;
     s32 index;
 
-    actor = D_800CC2D0;
+    actor = gActors;
     index = 0;
     if (D_8008FD8C > 0) {
         do {
@@ -203,7 +203,7 @@ void func_1507C3E0(struct127 *actor, s16 *heightOut, s16 *widthOut, s16 *depthOu
             width = depth = actor->collisionRadius;
             break;
         }
-        if (actor->carriedActor > 100 && D_800CC2D0[actor->carriedActor - 100].id == 0x13) {
+        if (actor->carriedActor > 100 && gActors[actor->carriedActor - 100].id == 0x13) {
             depth += 120.0f * actor->xz_scale;
             height += 100.0f * actor->y_scale;
         }

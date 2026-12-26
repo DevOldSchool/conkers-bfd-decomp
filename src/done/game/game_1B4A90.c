@@ -28,18 +28,18 @@ typedef struct Game1B4A90Owner {
     s16 timer, duration;
 } Game1B4A90Owner;
 
-void *func_10003C40(s32, s32, s32, s32);
+void *memory_alloc(s32, s32, s32, s32);
 
 void func_151875E0(f32 arg0, f32 arg1, f32 arg2, s32 speed,
                    s32 duration, s32 arg5, f32 scaleYZ, f32 scaleX) {
     Game1B4A90Owner *owner;
     s32 i;
 
-    owner = func_15167A68(6, 0, 0xB0, 1, 0xFF, 1);
+    owner = effect_create(6, 0, 0xB0, 1, 0xFF, 1);
     if (owner != NULL) {
-        owner->children = func_10003C40(0x780, 1, 2, 1);
+        owner->children = memory_alloc(0x780, 1, 2, 1);
         if (owner->children == NULL) {
-            func_1516972C(owner);
+            effect_destroy(owner);
             return;
         }
         owner->x = arg0;
@@ -78,17 +78,17 @@ void func_151875E0(f32 arg0, f32 arg1, f32 arg2, s32 speed,
     }
 }
 
-void func_10004074(s32);
+void memory_free(s32);
 
 void func_15187978(Game1B4A90Owner *owner) {
     s32 i;
 
     if (owner->timer < 0) {
-        func_10004074((s32)owner->children);
-        func_1516972C(owner);
+        memory_free((s32)owner->children);
+        effect_destroy(owner);
         return;
     }
-    owner->timer += D_800BE9E4;
+    owner->timer += gFrameTicks;
     if (owner->duration < owner->timer) {
         owner->timer = -10;
         return;
@@ -96,7 +96,7 @@ void func_15187978(Game1B4A90Owner *owner) {
     if (owner->timer >= 0) {
         for (i = 0; i < 12; i++) {
             if (owner->children[i].elapsed < owner->children[i].duration) {
-                owner->children[i].elapsed += D_800BE9E4;
+                owner->children[i].elapsed += gFrameTicks;
                 if (owner->children[i].duration < owner->children[i].elapsed) {
                     owner->children[i].elapsed = owner->children[i].duration;
                 }
@@ -125,7 +125,7 @@ Gfx D_8008D4F0[] = {
 };
 
 Gfx D_8008D520[] = {
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsDPPipeSync(),
     gsSPEndDisplayList(),
 };
@@ -151,14 +151,14 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
 
     if (arg1->timer >= 0) {
         func_150A7DA0(matrix, arg1->x, arg1->y, arg1->z);
-        guMtxF2L(&matrix[0][0], arg1->fixed[D_800BE9C0]);
+        guMtxF2L(&matrix[0][0], arg1->fixed[gFrameBufferIndex]);
         for (index = 0, offset = 0; index != 12; index++, offset += 0xA0) {
             Game1B4A90Child *child;
             // RULE-EXCEPTION: compiler-deleted, dead initialiser gives primColor its first appearance before duration so uopt colours it v1 at 0x15187C24 (move v1,s0) as the reference does; without it 55 (other initial values such as cursor also score 0)
             Game1B4A90Command *primColor = NULL;
             // RULE-EXCEPTION: compiler-deleted, dead initialiser orders loadMatrix before duration so duration gets a1 at 0x15187C30 (lh a1,150(v0)); without it 40 (other initial values such as cursor also score 0)
             Game1B4A90Command *loadMatrix = NULL;
-            { Game1B4A90Command *command = cursor++; command->opcode = 0xDA380003; command->value = (u32)arg1->fixed[D_800BE9C0]; }
+            { Game1B4A90Command *command = cursor++; command->opcode = 0xDA380003; command->value = (u32)arg1->fixed[gFrameBufferIndex]; }
             func_150A7DA0(matrix,
                 ((Game1B4A90Child *)((u8 *)arg1->children + offset))->translation, 0.0f, 0.0f);
             matrix[0][0] *= arg1->scaleX;
@@ -173,7 +173,7 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
                 }
             }
             func_150A7A48(matrix, rotation, matrix);
-            func_150A7790(matrix, (s32)arg1->children[index].fixed[D_800BE9C0]);
+            func_150A7790(matrix, (s32)arg1->children[index].fixed[gFrameBufferIndex]);
             {
                 s32 alpha;
                 {
@@ -184,7 +184,7 @@ Game1B4A90Command *func_15187A98(Game1B4A90Command *cursor, Game1B4A90Owner *arg
                 }
                 primColor = cursor++; primColor->opcode = _SHIFTL(0xFA, 24, 8) | _SHIFTL(1, 8, 8) | _SHIFTL(0, 0, 8); primColor->value = _SHIFTL(255, 24, 8) | _SHIFTL(255, 16, 8) | _SHIFTL(255, 8, 8) | _SHIFTL(alpha, 0, 8);
             }
-            loadMatrix = cursor++; loadMatrix->opcode = 0xDA380001; loadMatrix->value = (u32)arg1->children[index].fixed[D_800BE9C0];
+            loadMatrix = cursor++; loadMatrix->opcode = 0xDA380001; loadMatrix->value = (u32)arg1->children[index].fixed[gFrameBufferIndex];
             { Game1B4A90Command *command = cursor++; command->opcode = 0x01004008; command->value = (u32)D_8008D538; }
             { Game1B4A90Command *command = cursor++; command->opcode = 0x05000204; command->value = 0; }
             { Game1B4A90Command *command = cursor++; command->opcode = 0x05000206; command->value = 0; }

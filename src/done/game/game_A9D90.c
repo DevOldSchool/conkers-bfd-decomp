@@ -33,7 +33,7 @@ void func_1506160C(struct127 *, u8, u8, u8, u8);
 void func_1507CD0C(struct127 *);
 void func_1507D4F8(s32);
 void func_1507E1D0(struct127 *, f32 *, f32 *, f32 *);
-s32 func_150859AC(s32, s16);
+s32 player_get_stat(s32, s16);
 void func_1517F814(s32, f32, f32, f32, s32);
 
 void func_1507C8FC(void) {
@@ -44,7 +44,7 @@ void func_1507C8FC(void) {
     struct127 *player;
 
     if (D_800BEAC0 == 0) {
-        player = D_800CC2D0;
+        player = gActors;
         for (i = 0; i < D_8008FD8C; i++, player++) {
             if (player->extension == NULL) {
                 continue;
@@ -56,7 +56,7 @@ void func_1507C8FC(void) {
             if (player->extension->deathStage == 1) {
                 continue;
             }
-            if (i <= D_80082FA0) {
+            if (i <= gViewLastIndex) {
                 if (D_800BE616 != 0 && (D_800D18A2 & (1 << i))) {
                     player->extension->deathStage = 2;
                     player->extension->deathStageTicks = 60;
@@ -74,21 +74,21 @@ void func_1507C8FC(void) {
                 }
                 if (player->extension->deathStage == 2) {
                     if (player->extension->deathStageTicks > 0) {
-                        player->extension->deathStageTicks -= D_800BE9E4;
+                        player->extension->deathStageTicks -= gFrameTicks;
                     } else {
                         func_1507CD0C(player);
                     }
                 } else if (player->extension->deathStage == 7) {
                     if (player->extension->deathStageTicks > 0) {
-                        player->extension->deathStageTicks -= D_800BE9E4;
+                        player->extension->deathStageTicks -= gFrameTicks;
                     } else {
                         player->extension->deathStage = 8;
                         func_1506160C(player, 2, 0, 60, 0);
                     }
                 }
-                ((GameA9D90Status *)player->extension)->elapsed += D_800BE9E4;
-                if ((D_800BE710[i] & 0x8000) || (D_800BE616 != 0 && player->extension->computerControlled == 0) ||
-                    func_150859AC((s16)i, 3) < 2 || (player->extension->computerControlled == 1 && ((GameA9D90Status *)player->extension)->elapsed >= 181)) {
+                ((GameA9D90Status *)player->extension)->elapsed += gFrameTicks;
+                if ((gControllerPressed[i] & 0x8000) || (D_800BE616 != 0 && player->extension->computerControlled == 0) ||
+                    player_get_stat((s16)i, 3) < 2 || (player->extension->computerControlled == 1 && ((GameA9D90Status *)player->extension)->elapsed >= 181)) {
                     player->extension->respawnRequested = 1;
                 }
                 if (D_8008FDBC & 0x80) {
@@ -107,12 +107,12 @@ void func_1507C8FC(void) {
                 continue;
             } else if (player->extension->deathStage == 2) {
                 if (player->extension->deathStageTicks > 0) {
-                    player->extension->deathStageTicks -= D_800BE9E4;
+                    player->extension->deathStageTicks -= gFrameTicks;
                 } else {
                     player->extension->deathStage = 7;
                 }
             } else {
-                ((GameA9D90Status *)player->extension)->elapsed += D_800BE9E4;
+                ((GameA9D90Status *)player->extension)->elapsed += gFrameTicks;
                 if (player->opacity == 0xFF && ((GameA9D90Status *)player->extension)->elapsed >= 161) {
                     func_1506160C(player, 2, 0, 60, 0);
                 }
@@ -130,10 +130,10 @@ void func_1507CD0C(struct127 *arg0) {
     s32 temp_a1;
     s32 temp_lo;
 
-    temp_a1 = (s32)((u32)arg0 - (u32)D_800CC2D0);
+    temp_a1 = (s32)((u32)arg0 - (u32)gActors);
     temp_lo = temp_a1 / 812;
     arg0->extension->deathStage = 3;
-    if (temp_lo <= D_80082FA0) {
+    if (temp_lo <= gViewLastIndex) {
         func_15181D70(temp_lo);
     }
 }
@@ -163,7 +163,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
     s32 restart;
 
     if (arg0->extension != NULL) {
-        slot = arg0 - D_800CC2D0;
+        slot = arg0 - gActors;
         if (slot < D_8008FD8C) {
             if (arg0->extension->deathStage != 0) {
                 if (arg1 != 9) {
@@ -299,7 +299,7 @@ void func_1507CD64(struct127 *arg0, s32 arg1) {
             } else if (mode == 3) {
                 func_1507D4F8(slot);
             }
-            if (slot == 0 && D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
+            if (slot == 0 && gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
                 u32 random;
                 f32 scale;
 
@@ -322,7 +322,7 @@ void func_150054C4(struct108 *, u32, s16, s32);
 void func_15060F28(u8 *, s32);
 void func_15085430(void *, s32, s32);
 void func_15085710(s16, s16, s32);
-s32 func_150859AC(s32, s16);
+s32 player_get_stat(s32, s16);
 void func_15181DC8(s32);
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
 void func_15088D58(struct127 *);
@@ -346,9 +346,9 @@ void func_1507D1D8(struct127 *actor) {
     } else {
         player = -1;
     }
-    if (D_800BE9F0 == LEVEL_WMP_BEACH) {
-        slot = actor - D_800CC2D0;
-        value = func_150859AC((s16)slot, 1);
+    if (gLevel == LEVEL_WMP_BEACH) {
+        slot = actor - gActors;
+        value = player_get_stat((s16)slot, 1);
         if (value >= 0x11 && value < 0x21) {
             choice = (func_150ADA20() & 0xF) + 0x11;
             func_15085710(slot, 0, choice);
@@ -359,15 +359,15 @@ void func_1507D1D8(struct127 *actor) {
             }
         }
     }
-    slot = actor - D_800CC2D0;
+    slot = actor - gActors;
     func_15060F28((u8 *)actor, 0);
     D_800D18A8 = 1;
     func_15082A44(&D_800D20FC[slot], slot, 0, 0, 0);
     actor->extension->unk_1B0 = state;
     actor->extension->unk_1AF = mode;
     actor->unk_328 = actorState;
-    if (D_80082FA0 >= slot) {
-        func_150054C4(&D_800DBFF0[slot], slot, D_800BE9F2, (s8)player);
+    if (gViewLastIndex >= slot) {
+        func_150054C4(&gCameras[slot], slot, D_800BE9F2, (s8)player);
         func_15181DC8(slot);
         func_1517EE40(0, 0, 0, 0, 1, slot);
         func_1517EE40(0, 0, 0, 0x1E, 0, slot);
@@ -391,14 +391,14 @@ void func_1507D1D8(struct127 *actor) {
     if (D_800BE616 != 0) {
         actor->immune = 0x96;
         actor->extension->unk_1B1 = actor->immune;
-        if (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE) {
+        if (gLevel == LEVEL_WMP_VOLCANO_RACE) {
             func_1507D158(slot, 0x78, 0, 0, 0);
             func_15088D58(actor);
         }
     }
 }
 void func_1501C730(s32, s32, s32, s32, s32);
-s32 func_150859AC(s32, s16);
+s32 player_get_stat(s32, s16);
 void func_1509C3A0(void);
 void func_1507D1D8(struct127 *);
 void func_15085710(s16, s16, s32);
@@ -415,9 +415,9 @@ void func_1507D4F8(s32 arg0) {
         func_15085710((s16)arg0, 4, 1);
     }
     index.word = (s16)arg0;
-    if (func_150859AC(index.word, 3) != 0) {
+    if (player_get_stat(index.word, 3) != 0) {
         func_15085710(index.halves[1], 5, D_8008726C);
-        actor = (struct127 *)((s32)D_800CC2D0 + arg0 * 0x32C);
+        actor = (struct127 *)((s32)gActors + arg0 * 0x32C);
         actor->unkB2 = 0;
         if (D_800BE616 != 0) {
             if (D_800E0C20 == 0) {
@@ -428,7 +428,7 @@ void func_1507D4F8(s32 arg0) {
             return;
         }
         D_800D18A8 = 1;
-        if (!(D_800D2E4C[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) && D_8008FDA8 >= 0) {
+        if (!(gTaskDoneBits[TASK_FIRST_DEATH >> 3] & (1 << (TASK_FIRST_DEATH & 7))) && D_8008FDA8 >= 0) {
             func_1501C730(1, LEVEL_WFRONTEND_HELL, 0, 0, 0);
             return;
         }
@@ -445,7 +445,7 @@ void func_1507D4F8(s32 arg0) {
     } else {
         D_800D18A0 |= 1U << arg0;
     }
-    actor2 = (struct127 *)((s32)D_800CC2D0 + arg0 * 0x32C);
+    actor2 = (struct127 *)((s32)gActors + arg0 * 0x32C);
     if (actor2->extension->computerControlled == 0) {
         D_8008FD94 -= 1;
     }
@@ -516,7 +516,7 @@ s32 func_1507D754(struct127 *owner) {
         func_151C9740(owner, 0xFF, 1);
         break;
     case 0x25:
-        if (owner->unk2EC != 0 || D_800BE9F0 == LEVEL_THE_WINDMILL || D_800BE9F0 == LEVEL_W1_WINDMILL_EXPLODED) {
+        if (owner->unk2EC != 0 || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W1_WINDMILL_EXPLODED) {
             func_151CFA4C(owner, 0xFF, 1);
         }
         return 0;
@@ -538,7 +538,7 @@ s32 func_1507D754(struct127 *owner) {
         }
         break;
     case 0x90:
-        if (D_800BE616 != 0 && D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE) {
+        if (D_800BE616 != 0 && gLevel == LEVEL_WMP_VOLCANO_RACE) {
             func_1507CD64(owner, 8);
             return 2;
         }
@@ -550,10 +550,10 @@ s32 func_1507D754(struct127 *owner) {
         func_15145A50((u8 *)owner);
         if (D_800BE616 != 0) {
             func_1507CD64(owner, 6);
-            spawn = func_151149AC(owner->playerIndex + 0xB);
+            spawn = placed_object_find_by_id(owner->playerIndex + 0xB);
         } else {
-            if (D_800BE9F0 == LEVEL_W2_WARBOSS) {
-                spawn = func_151149AC(1);
+            if (gLevel == LEVEL_W2_WARBOSS) {
+                spawn = placed_object_find_by_id(1);
             }
             target = func_1507515C((s32)owner);
             if (target != NULL && D_800C35EA[0] != 1) {
@@ -740,12 +740,12 @@ void func_1507DFE4(s32 arg0, s32 arg1) {
             sp3C = 3;
 play:
             func_15022190(sp5C[0], sp5C[1], sp5C[2], angle);
-            sp64 = D_800BE9F0;
-            D_800BE9F0 = LEVEL_GENERIC_CUTSCENES;
+            sp64 = gLevel;
+            gLevel = LEVEL_GENERIC_CUTSCENES;
             D_800C3671 = 1;
             func_1501D348(LEVEL_GENERIC_CUTSCENES, sp3C, 0, 0, 0);
             D_800C3670 = 1;
-            D_800BE9F0 = sp64;
+            gLevel = sp64;
         }
     }
 }
@@ -762,10 +762,10 @@ s32 func_1507E114(s32 arg0) {
     if (D_800D18A8 == 0) {
         return 0;
     }
-    if ((D_800BE9F4 == LEVEL_WFRONTEND_HELL) || (D_800BE9F4 == LEVEL_W5_THRONE_ROOM)) {
+    if ((gNextLevel == LEVEL_WFRONTEND_HELL) || (gNextLevel == LEVEL_W5_THRONE_ROOM)) {
         return 0;
     }
-    D_800BE9F4 = D_800BE3DF;
+    gNextLevel = D_800BE3DF;
     func_15084D70(0, D_800BE3E0, 1, &sp54, &sp48, &sp43, &sp42, &sp44, &sp3C, 1, &sp5C);
     return sp5C + 1;
 }

@@ -51,8 +51,8 @@ const GameE4550Material D_800A1070[20] = {
 const u16 D_800A1110[3][2] = { { 128, 96 }, { 256, 256 }, { 384, 384 } };
 const f32 D_800A111C[3] = { 0.33f, 1.0f, 2.0f };
 
-void func_100226F0(void *, s32);
-s32 func_151EF610(void);
+void bzero(void *, s32);
+s32 guRandom(void);
 void func_1516865C(u8 *, u8, u8, u8, u8);
 void func_151C329C(f32 *, u8, s32);
 void func_150E4E04(f32, f32, f32, s32, s32, s32, s32);
@@ -74,7 +74,7 @@ void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 ar
     }
     entry = &D_800A1070[arg4];
     if (entry->particle != 0) {
-        count = func_151EF610() % entry->range + entry->minimum + 1;
+        count = guRandom() % entry->range + entry->minimum + 1;
         if (arg3 != 1) {
             lifetime = 30;
         }
@@ -90,7 +90,7 @@ void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 ar
     if (entry->secondary != 0) {
         func_150E4E04(positionX, positionY, positionZ, entry->secondary | special, arg3, surface, arg6);
     }
-    if (arg3 != 0 && func_151EF610() % 100 < entry->chance) {
+    if (arg3 != 0 && guRandom() % 100 < entry->chance) {
         {
             f32 position[3];
 
@@ -108,7 +108,7 @@ void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 ar
     if (entry->object != 0) {
         const u16 *size;
 
-        func_100226F0(&packet, 0xA8);
+        bzero(&packet, 0xA8);
         packet.x = (s32)positionX;
         packet.y = (s32)positionY;
         packet.z = (s32)positionZ;
@@ -135,8 +135,8 @@ s32 func_150A43E0(s32, s32, s32, void *);
 void func_150A44F0(s32, void *, s32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_1510F800(s32);
-s32 func_151EF610(void);
-void func_1511490C(void *, void *);
+s32 guRandom(void);
+void placed_object_build_transform(void *, void *);
 
 void func_150E4928(PlacedObject *placedObject) {
     s16 selectedIndex;
@@ -157,9 +157,9 @@ void func_150E4928(PlacedObject *placedObject) {
     f32 matrix[16];
 
     height = -10000.0f;
-    index = placedObject - D_800DBEF4;
+    index = placedObject - gPlacedObjects;
     attempts = 5;
-    if (index < D_800DBEF0 && index >= 0) {
+    if (index < gPlacedObjectCount && index >= 0) {
         selectedIndex = index;
         count = 0;
         func_1510F800(2);
@@ -168,8 +168,8 @@ void func_150E4928(PlacedObject *placedObject) {
             x = placedObject->x;
             z = placedObject->z;
             if (placedObject->width != 0) {
-                x += (func_151EF610() % placedObject->width) * 2 - placedObject->width;
-                z += (func_151EF610() % placedObject->width) * 2 - placedObject->width;
+                x += (guRandom() % placedObject->width) * 2 - placedObject->width;
+                z += (guRandom() % placedObject->width) * 2 - placedObject->width;
             }
             count = func_150A43E0(x, z, 1, &selectedIndex);
             if (count != 0) {
@@ -198,17 +198,17 @@ void func_150E4928(PlacedObject *placedObject) {
             } else {
                 material = placedObject->material;
             }
-            func_1511490C(matrix, placedObject);
+            placed_object_build_transform(matrix, placedObject);
             if (selected != NULL) {
-                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)((u8 *)placedObject->vertices[D_800BE9C0] + (s32)(*selected)[n]) scores 200
+                // RULE-EXCEPTION: in-place update, offset holds each vertex address in turn (addu $v0,$v0,$t0 at 0x150E4B84); vertices[n] = (GameE4928Vertex *)((u8 *)placedObject->vertices[gFrameBufferIndex] + (s32)(*selected)[n]) scores 200
                 offset = (s32)(*selected)[0];
-                offset += (u32)placedObject->vertices[D_800BE9C0];
+                offset += (u32)placedObject->vertices[gFrameBufferIndex];
                 vertices[0] = (GameE4928Vertex *)offset;
                 offset = (s32)(*selected)[1];
-                offset += (u32)placedObject->vertices[D_800BE9C0];
+                offset += (u32)placedObject->vertices[gFrameBufferIndex];
                 vertices[1] = (GameE4928Vertex *)offset;
                 offset = (s32)(*selected)[2];
-                offset += (u32)placedObject->vertices[D_800BE9C0];
+                offset += (u32)placedObject->vertices[gFrameBufferIndex];
                 vertices[2] = (GameE4928Vertex *)offset;
                 for (i = 0; i < 3; i++) {
                     func_150A7960(matrix, vertices[i]->x, vertices[i]->y,
@@ -244,8 +244,8 @@ void func_150E4CBC(Game111670Fader *a) {
         a->fA4 = (f32)(a->f90 * 90 / 9 * a->f96) * 0.00390625f;
     } else {
         a->fA4 = ((90 - (a->f90 * 90 - 810) / 600) * a->f96) * 0.00390625f;
-        if (a->fB4 > D_800BE9E4 * 17) {
-            a->fB4 -= D_800BE9E4 * 17;
+        if (a->fB4 > gFrameTicks * 17) {
+            a->fB4 -= gFrameTicks * 17;
         } else {
             a->f98 = -1;
         }
@@ -254,7 +254,7 @@ void func_150E4CBC(Game111670Fader *a) {
     if (a->f90 > 0x260) {
         a->f98 = -1;
     }
-    a->f90 += D_800BE9E4;
+    a->f90 += gFrameTicks;
 }
 typedef struct GameE4E04Triangle {
     f32 values[3][3];
@@ -319,7 +319,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     doubled = 0;
     skip = 0;
     speed = scale;
-    func_100226F0(&packet, 0x38);
+    bzero(&packet, 0x38);
     if (arg3 & 0x8000) {
         skip = 1;
         arg3 ^= 0x8000;
@@ -387,7 +387,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         doubled = 1;
         packet.gravity = -0x175;
         count = 12;
-        speed *= 0.5f * (f32)(func_151EF610() % 3 + 1);
+        speed *= 0.5f * (f32)(guRandom() % 3 + 1);
     } else if (arg4 == 0) {
         packet.gravity = -0xDA;
         count = 12;
@@ -398,27 +398,27 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     while (count-- && ok) {
         f32 velocity;
         velocity = func_150ADA68() * 957.0f + speed;
-        angle = func_151EF610() % 256;
+        angle = guRandom() % 256;
         if (doubled != 0) {
             velocity += velocity;
         }
         if (noMatrix != 0) {
-            nx = func_15048A40(angle);
+            nx = math_sin_byte(angle);
             ny = 1.0f;
-            nz = func_150489B0(angle);
+            nz = math_cos_byte(angle);
         } else {
-            scale = func_15048A40(angle);
-            func_150A7960(matrix, scale * 0.5f, func_150489B0(angle) * 0.5f, 1.0f,
+            scale = math_sin_byte(angle);
+            func_150A7960(matrix, scale * 0.5f, math_cos_byte(angle) * 0.5f, 1.0f,
                           &nx, &ny, &nz);
         }
         x = 0.315f * nx;
         y = ny;
         z = 0.315f * nz;
-        packet.lifetime = func_151EF610() % 2 + 0x182;
+        packet.lifetime = guRandom() % 2 + 0x182;
         packet.velocityX = velocity * x;
         packet.velocityY = velocity * y;
         packet.velocityZ = velocity * z;
-        func_151EF610();
+        guRandom();
         packet.fade = 0xA;
         packet.scaleX = func_150ADA68() * range + base;
         packet.scaleY = func_150ADA68() * range + base;
@@ -426,7 +426,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
             ok = 0;
         }
     }
-    if ((arg3 == 4 || arg3 == 9 || arg3 == 5) && func_151EF610() % 5 == 0) {
+    if ((arg3 == 4 || arg3 == 9 || arg3 == 5) && guRandom() % 5 == 0) {
         func_150E5558(arg0, arg1, arg2, nx, ny, nz, arg3, arg4);
     }
 }
@@ -445,10 +445,10 @@ typedef struct Game111670Effect {
     u8 pad76[6];
 } Game111670Effect;
 
-void func_100226F0(void *, s32);
-f32 func_150484A0(f32, f32);
+void bzero(void *, s32);
+f32 math_atan2(f32, f32);
 f32 func_150ADA68(void);
-s32 func_151EF610(void);
+s32 guRandom(void);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 
 void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
@@ -458,14 +458,14 @@ void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     register f32 yaw;
     f32 fraction, one;
 
-    func_100226F0(&packet, 0x7C);
+    bzero(&packet, 0x7C);
     if (arg4 != 0.0f) {
-        pitch = func_150484A0(arg3, arg4) * 57.295776f;
+        pitch = math_atan2(arg3, arg4) * 57.295776f;
     } else {
         pitch = 90.0f;
     }
     if (arg5 != 0.0f) {
-        yaw = func_150484A0(arg3, arg5) * 57.295776f;
+        yaw = math_atan2(arg3, arg5) * 57.295776f;
     } else {
         yaw = 90.0f;
     }
@@ -492,7 +492,7 @@ void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         packet.kind = 7;
         packet.field4 = 0.3f;
     }
-    packet.duration = func_151EF610() % 60 + 60;
+    packet.duration = guRandom() % 60 + 60;
     packet.flags = 0x29E9;
     fraction = func_150ADA68();
     packet.gravity = -0.78f;

@@ -29,24 +29,24 @@ void func_150B10F0(struct127 *arg0) {
     arg0->unk_178 = arg0->z_position;
     arg0->immune = 0x64;
     arg0->yaw = ((f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f);
-    if (func_1505A6F8(D_800CC2D0, arg0) < 1100.0f) {
-        temp_fv0 = func_1505A6F8(arg0, D_800CC2D0);
+    if (func_1505A6F8(gActors, arg0) < 1100.0f) {
+        temp_fv0 = func_1505A6F8(arg0, gActors);
         temp_ft4 = temp_fv0;
-        temp_fv1 = arg0->y_position - D_800CC2D0[0].y_position;
+        temp_fv1 = arg0->y_position - gActors[0].y_position;
         if (temp_fv1 < 0.0f) {
             temp_fv1 = 1000.0f;
         } else {
             temp_fv1 = 1050.0f - (temp_fv1 * 0.7f);
         }
-        if ((temp_fv0 < temp_fv1) && (D_800CC2D0[0].in_water == 1)) {
+        if ((temp_fv0 < temp_fv1) && (gActors[0].in_water == 1)) {
             temp_fv0_2 = 1100.0f - temp_ft4;
-            temp_v1 = func_1505A630(arg0->unk_174 - D_800CC2D0[0].x_position, D_800CC2D0[0].z_position - arg0->unk_178, 0) & 0xFFFF;
+            temp_v1 = func_1505A630(arg0->unk_174 - gActors[0].x_position, gActors[0].z_position - arg0->unk_178, 0) & 0xFFFF;
             if (850.0f < temp_fv0_2) {
-                D_800CC2E8 = D_800CC2D0[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * D_800D1550);
+                D_800CC2E8 = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * D_800D1550);
             }
             func_1505A184(temp_v1 - 0x3000, (temp_fv0_2 * 0.045f) + 5.0f, 0.0f, &sp50, &sp4C, &sp48);
-            D_800CC2D0[0].extraVelocityX = sp50;
-            D_800CC2D0[0].extraVelocityZ = sp4C;
+            gActors[0].extraVelocityX = sp50;
+            gActors[0].extraVelocityZ = sp4C;
         }
     }
     func_1505E650((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
@@ -113,13 +113,13 @@ void func_150B1484(struct127 *owner) {
             }
         }
         if (owner->unk223 == 14) {
-            f32 travelTime = func_1505A6F8(&D_800CC2D0[owner->unk222], owner) / owner->xz_velocity;
+            f32 travelTime = func_1505A6F8(&gActors[owner->unk222], owner) / owner->xz_velocity;
 
-            owner->y_velocity = (D_800CC2D0[owner->unk222].y_position + (f32)owner->unk224 - owner->y_position) / travelTime;
+            owner->y_velocity = (gActors[owner->unk222].y_position + (f32)owner->unk224 - owner->y_position) / travelTime;
             owner->gravity = 0.0f;
         } else {
             if (owner->unk223 == 1) {
-                height = D_800CC2D0[0].y_position + 210.0f;
+                height = gActors[0].y_position + 210.0f;
             }
             offset = owner->unk224;
             if (offset != 0) {
@@ -193,7 +193,7 @@ void func_150B17DC(struct127 *arg0) {
         temp_s0->pitch = func_150AD78C(t) * 6.0f;
         func_1505A770(arg0);
         temp_s0->y_position = (arg0->y_position - 170.0f);
-        temp_s0->carriedActor = (s8) (D_800C3E78 + 0x64);
+        temp_s0->carriedActor = (s8) (gDebugActorIndex + 0x64);
         func_1505A184(temp_s0->facingAngle, temp_s0->pitch * -7.0f, 0.0f, &sp34, &sp30, &sp2C);
         temp_s0->x_position = (arg0->x_position + sp34);
         temp_s0->z_position = (arg0->z_position + sp30);
@@ -204,7 +204,7 @@ void func_150B17DC(struct127 *arg0) {
         temp_s0->extraVelocity2X = 0.0f;
         temp_s0->extraVelocity2Z = 0.0f;
     }
-    arg0->facingAngle = func_1505A630(D_800CC2D0[0].x_position - arg0->x_position, arg0->z_position - D_800CC2D0[0].z_position, 0);
+    arg0->facingAngle = func_1505A630(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
     arg0->yaw = (s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
 }
 void func_150562FC(u8 *);
@@ -276,8 +276,8 @@ void func_150B19E0(struct127 *arg0) {
         cosine = (f32)(func_150ADA20() % 40U);
         radius = arg0->xz_scale * cosine;
         angle = func_150ADA20();
-        sine = func_150489B0(angle);
-        cosine = func_15048A40(angle);
+        sine = math_cos_byte(angle);
+        cosine = math_sin_byte(angle);
         particle.field0C = 0;
         particle.field0E = 0;
         particle.resource = D_8008CAE0;
@@ -286,10 +286,10 @@ void func_150B19E0(struct127 *arg0) {
         particle.z = arg0->z_position + cosine * radius;
         func_1510F800(0);
         particle.surface = func_1510F8D8(particle.x, particle.y, particle.z, 0);
-        angle = D_800CC2D0[0].moveAngle >> 8;
-        speed = D_800CC2D0[0].xz_velocity * 64.0f;
-        particle.velocityX = func_150489B0(angle) * speed;
-        particle.velocityZ = func_15048A40(angle) * -speed;
+        angle = gActors[0].moveAngle >> 8;
+        speed = gActors[0].xz_velocity * 64.0f;
+        particle.velocityX = math_cos_byte(angle) * speed;
+        particle.velocityZ = math_sin_byte(angle) * -speed;
         particle.velocityY = -30;
         particle.mode = 7;
         particle.field20 = 0;

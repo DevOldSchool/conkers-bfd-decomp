@@ -19,7 +19,7 @@ typedef struct GameFC5F0Surface {
 
 void func_1504715C(GameFC5F0Surface *, void *);
 f32 func_150ADA68(void);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 typedef struct GameFC5F0Payload {
@@ -44,17 +44,17 @@ void func_150CF140(u8 *arg0) {
         return;
     }
     if (owner->jointMatrices != NULL) {
-        state->pending += (0.06f + func_150ADA68() * 0.0704f) * D_800BE9A4;
+        state->pending += (0.06f + func_150ADA68() * 0.0704f) * gFrameTimeStep;
         func_1515C244(owner, &origin, &upper, &lower);
         radius = (upper + lower) * 0.5f;
         func_1504715C(&surface, owner);
         while (state->pending > 1.0f) {
             angle = func_150ADA20() & 0xFF;
-            func_15143794(angle, (s16)((func_150ADA20() % 76U) - 0x40), radius, &position);
+            math_spherical_to_vector(angle, (s16)((func_150ADA20() % 76U) - 0x40), radius, &position);
             position.x += origin.x;
             position.y += origin.y;
             position.z += origin.z;
-            func_15143794(angle, (s16)((func_150ADA20() % 54U) - 0x38),
+            math_spherical_to_vector(angle, (s16)((func_150ADA20() % 54U) - 0x38),
                            func_150ADA68() * 1.4430001f + 2.2680001f, &direction);
             func_151D9014(&position.x, &direction.x, 5, func_150ADA68() * 0.286f + -0.78700006f,
                            (func_150ADA20() % 21U) + 0x1E, (func_150ADA20() % 156U) + 0x64,
@@ -74,7 +74,7 @@ void func_150CF484(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0) {
         first = arg1->subject.address;
         if ((first == (s32)temp_v0->actor) || (arg1->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {

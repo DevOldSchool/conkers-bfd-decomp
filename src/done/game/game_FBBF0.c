@@ -50,7 +50,7 @@ void func_150CE740(struct127 *arg0) {
             if (arg0->extension->computerControlled != 0) {
                 func_1504C854(arg0);
             } else {
-                D_800CC288 = D_800BE710[D_800C3E78];
+                D_800CC288 = gControllerPressed[gDebugActorIndex];
             }
         } else {
             D_800CC288 = D_800BE648[arg0->carriedActor];
@@ -78,12 +78,12 @@ void func_150CE740(struct127 *arg0) {
         arg0->unk124 = 0;
         if ((arg0->disable_run == 0) && ((D_800BE616 == 0) || (arg0->extension->computerControlled == 0))) {
             if (D_800BE616 != 0) {
-                D_800CC280 = D_800DBFF0[D_800C3E78].yaw * 182.04445f;
+                D_800CC280 = gCameras[gDebugActorIndex].yaw * 182.04445f;
                 sp42 = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0) + D_800CC280;
                 arg0->unk44 = func_1505A5CC(D_800CC284);
             } else {
-                arg0->unk44 = D_800CC2D0[arg0->unk124].unk44 * 1.75f;
-                sp42 = D_800CC2D0[arg0->unk124].extension->wantedHeading;
+                arg0->unk44 = gActors[arg0->unk124].unk44 * 1.75f;
+                sp42 = gActors[arg0->unk124].extension->wantedHeading;
             }
             if (arg0->unk223 == 0xD) {
                 arg0->unk44 = 0.0f;
@@ -127,20 +127,20 @@ void func_150CE740(struct127 *arg0) {
             }
         }
     }
-    if ((D_800BE616 == 0) || (D_800C3E78 >= D_8008FD8C) || (arg0->extension->deathStage == 0)) {
+    if ((D_800BE616 == 0) || (gDebugActorIndex >= D_8008FD8C) || (arg0->extension->deathStage == 0)) {
         func_15052590(arg0);
     }
-    if ((D_800CC2D0[0].extension->unk27 != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
-        D_800CC2D0[0].extension->unk27 = 0;
-        D_800CC2D0[0].disable_run = 0;
-        D_800CC2D0[0].unk83 = 0;
-        D_800CC2D0[0].immune = 0;
+    if ((gActors[0].extension->unk27 != 0) && ((arg0->scriptKey != D_800A0818[0][var_t0]) || (arg0->stunned != 0))) {
+        gActors[0].extension->unk27 = 0;
+        gActors[0].disable_run = 0;
+        gActors[0].unk83 = 0;
+        gActors[0].immune = 0;
         arg0->scriptKey = 0x11;
     }
     if (D_800BE616 == 0) {
         if (arg0->scriptKey == D_800A0818[0][var_t0]) {
             func_15052F9C((u8 *)arg0, 156.0f, D_800A0818[2][var_t0], 4, 0, D_800A0818[1][var_t0], 0xFF, 0, 0, 0);
-        } else if ((D_800CC268 & 1) && (D_800CC2D0[arg0->unk124].parentIndexPlusOne == 0) && (arg0->unk25C & 0x400)) {
+        } else if ((D_800CC268 & 1) && (gActors[arg0->unk124].parentIndexPlusOne == 0) && (arg0->unk25C & 0x400)) {
             arg0->unk124 = 0;
             func_1505327C((u8 *)arg0, 50.0f, 3.0f, D_800A0818[0][var_t0], D_800A0818[2][var_t0]);
         }

@@ -9,7 +9,7 @@
 
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -26,15 +26,15 @@ void func_1501B320(s32 arg0) {
     s32 sign;
 
     if (D_800BEAC0 == 0) {
-        if (D_800DBFF0[arg0].unk698 != 0) {
+        if (gCameras[arg0].unk698 != 0) {
             rate = 0.1f;
         } else if (*(s32 *)D_800DBFF4 != 0) {
             rate = 1.0f;
         } else {
             rate = 0.03f;
         }
-        pitch = D_800DBFF0[arg0].pitch;
-        heading = D_800DBFF0[arg0].viewYaw;
+        pitch = gCameras[arg0].pitch;
+        heading = gCameras[arg0].viewYaw;
         if (pitch < 0.0f) {
             pitch += 360.0f;
         } else if (pitch >= 360.0f) {
@@ -45,14 +45,14 @@ void func_1501B320(s32 arg0) {
         }
         diff = pitch - D_800BE6C0[arg0];
         D_800BE6C0[arg0] += diff * rate;
-        diff = func_15048A70(D_800BE6D0[arg0], heading);
+        diff = math_angle_difference(D_800BE6D0[arg0], heading);
         D_800BE6D0[arg0] += rate * diff;
         if (D_800BE6D0[arg0] < 0.0f) {
             D_800BE6D0[arg0] += 360.0f;
         } else if (D_800BE6D0[arg0] >= 360.0f) {
             D_800BE6D0[arg0] -= 360.0f;
         }
-        diff = func_15048A70(D_800BE6D0[arg0], heading);
+        diff = math_angle_difference(D_800BE6D0[arg0], heading);
         if (fabsf(diff) > 90.0f) {
             sign = (diff < 0) ? -1 : 1;
             D_800BE6D0[arg0] = heading - sign * 90.0f;

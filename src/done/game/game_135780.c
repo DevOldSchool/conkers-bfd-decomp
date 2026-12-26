@@ -47,7 +47,7 @@ typedef struct Game135780Effect {
     f32 unk_A8[5];
 } Game135780Effect;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_1514373C(f32, f32, f32 *, f32 *);
 f32 func_150ADA68(void);
 
@@ -60,7 +60,7 @@ void func_151082D0(Game135780Emitter *arg0) {
     state = &arg0->state;
     // RULE-EXCEPTION: once-used copy, random is read before the 0.03f/0.01f literal loads at 0x1510831C; inline scores 563, an unused f32 355
     random = func_150ADA68();
-    state->accumulator = state->accumulator + (0.030000001f + random * 0.010000001f) * D_800BE9A4;
+    state->accumulator = state->accumulator + (0.030000001f + random * 0.010000001f) * gFrameTimeStep;
     if (state->accumulator > 1.0f) {
         if (state->flags & 1) {
             Game135780Effect *spawned;
@@ -115,7 +115,7 @@ void func_151082D0(Game135780Emitter *arg0) {
                 packet.alpha = (func_150ADA20() & 0x7F) + 0x80;
                 spawned = func_15130280(&packet, 2, 0, 0x14, arg0->unk_C, arg0->group);
                 if (spawned != NULL) {
-                    func_10022EC0(spawned->unk_A8, extra, 0x14);
+                    memcpy(spawned->unk_A8, extra, 0x14);
                 }
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
@@ -150,13 +150,13 @@ s32 func_15108658(SpriteEffect *arg0, s32 arg1) {
         } else {
             arg0->drawCallback = 3;
         }
-        timer[4] -= D_800BE9A4;
+        timer[4] -= gFrameTimeStep;
         if (timer[4] < 0.0f) {
             timer[4] = 0.0f;
             arg0->drawCallback = -1;
         }
     } else {
-        timer[0] -= D_800BE9A4;
+        timer[0] -= gFrameTimeStep;
         if (timer[0] < 0.0f) {
             return 0;
         }

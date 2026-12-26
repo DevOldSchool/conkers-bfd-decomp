@@ -24,7 +24,7 @@ Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                                 s32 arg4, s32 arg5, u8 arg6, s32 arg7) {
     Game1D2480Effect *effect;
 
-    effect = func_15167A68(0x5A, 0, arg7 + 0x20, 0, 0xFF, 1);
+    effect = effect_create(0x5A, 0, arg7 + 0x20, 0, 0xFF, 1);
     if (effect == 0) {
         return 0;
     }
@@ -47,9 +47,9 @@ void func_151A5070(Game1D2480Effect *arg0) {
 
     temp_v0 = arg0->field_10;
     if (temp_v0 != 0) {
-        temp_v0 -= D_800BE9E4;
+        temp_v0 -= gFrameTicks;
         if (temp_v0 <= 0) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
         arg0->field_10 = temp_v0;
@@ -58,7 +58,7 @@ void func_151A5070(Game1D2480Effect *arg0) {
         func_10011FA0(2, arg0);
     }
     var_v0 = arg0->field_15;
-    temp_t8 = D_800BE9E4 << 1;
+    temp_t8 = gFrameTicks << 1;
     if (arg0->field_18 == 0) {
         var_v0 -= temp_t8;
         if (var_v0 < 0x90) {
@@ -86,7 +86,7 @@ typedef struct Game1D2480Command {
 } Game1D2480Command;
 
 Game1D2480Command *func_1501A490(Game1D2480Command *, s16, s32, s32, s32, s32);
-Game1D2480Command *func_15142FBC(Game1D2480Command *, s32, s32, u8 *);
+Game1D2480Command *render_set_other_mode(Game1D2480Command *, s32, s32, u8 *);
 
 void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
     s32 y;
@@ -103,7 +103,7 @@ void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
     { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(1, 8, 8) | _SHIFTL(0, 0, 8); command->w1 = _SHIFTL((u8)arg1->field_15, 24, 8) | _SHIFTL((u8)arg1->field_16, 16, 8) | _SHIFTL((u8)arg1->field_17, 8, 8) | _SHIFTL(0xFF, 0, 8); }
     func_1501A490(gdl, arg2, 0, 0, 0, 3);
     sync = 0;
-    gdl = func_15142FBC(gdl, 0xC00, 0x0F0A4004, &sync);
+    gdl = render_set_other_mode(gdl, 0xC00, 0x0F0A4004, &sync);
     width = D_800BE628[(u8)arg1->field_1A].width;
     height = D_800BE628[(u8)arg1->field_1A].height;
     for (pass = 0; pass < 2; pass++) {
@@ -125,7 +125,7 @@ void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
                 rows = D_800BE628[(u8)arg1->field_1A].top + height - y;
             }
             { Game1D2480Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-            { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->w1 = (u32)D_8002AAE8[D_800BE9C0]; }
+            { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xFD, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(D_800BE620 - 1, 0, 12); command->w1 = (u32)D_8002AAE8[gFrameBufferIndex]; }
             { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((columns * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(2, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(2, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); }
             { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xF4, 24, 8) | _SHIFTL(left << 2, 12, 12) | _SHIFTL(y << 2, 0, 12); command->w1 = _SHIFTL(7, 24, 3) | _SHIFTL((left + columns - 1) << 2, 12, 12) | _SHIFTL(((y + rows) - 1) << 2, 0, 12); }
             { Game1D2480Command *command = gdl++; command->w0 = _SHIFTL(0xF5, 24, 8) | _SHIFTL(0, 21, 3) | _SHIFTL(2, 19, 2) | _SHIFTL(((columns * 2) + 7) >> 3, 9, 9) | _SHIFTL(0, 0, 9); command->w1 = _SHIFTL(0, 24, 3) | _SHIFTL(0, 20, 4) | _SHIFTL(2, 18, 2) | _SHIFTL(0, 14, 4) | _SHIFTL(0, 10, 4) | _SHIFTL(2, 8, 2) | _SHIFTL(0, 4, 4) | _SHIFTL(0, 0, 4); }
@@ -137,7 +137,7 @@ void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
         }
     }
     { Game1D2480Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
-    func_15142FBC(gdl, 0x2C00, 0x0F0A4004, &sync);
+    render_set_other_mode(gdl, 0x2C00, 0x0F0A4004, &sync);
 }
 
 void func_151A55D4(Game1D2480Effect *arg0, s32 arg1, u8 arg2) {
@@ -148,12 +148,12 @@ void func_151A55D4(Game1D2480Effect *arg0, s32 arg1, u8 arg2) {
         temp_v0(arg0, arg1, arg2);
     }
 }
-extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
+extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 typedef struct {
     s32 value;
 } Game1D2480DispatchDescriptor;
 
-/* One effect kind: func_151A561C copies it to a local and passes that as a list of length 1 to func_15169260.
+/* One effect kind: func_151A561C copies it to a local and passes that as a list of length 1 to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game1D2480DispatchDescriptor D_800A8D70 = { 90 };
@@ -162,7 +162,7 @@ void func_151A561C(s32 arg0, u8 arg1) {
     Game1D2480DispatchDescriptor sp1C;
 
     sp1C = D_800A8D70;
-    func_15169260(&sp1C.value, 1, arg0, arg1);
+    effect_send_event(&sp1C.value, 1, arg0, arg1);
 }
 
 /*

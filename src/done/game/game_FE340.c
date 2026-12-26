@@ -18,26 +18,26 @@ void level_w1_u_bend_update(s32 arg0) {
     s32 i;
     s32 index;
 
-    D_80088890 += D_800BE9E4 * 0x28;
-    D_80088894 += D_800BE9E4 * -0x42;
-    D_80088898 += D_800BE9E4 * -8;
-    D_8008889C += D_800BE9E4 * 0x5C;
+    D_80088890 += gFrameTicks * 0x28;
+    D_80088894 += gFrameTicks * -0x42;
+    D_80088898 += gFrameTicks * -8;
+    D_8008889C += gFrameTicks * 0x5C;
     i = 0;
-    if (D_800CC2D0[0].extension->deathStage == 0) {
+    if (gActors[0].extension->deathStage == 0) {
         do {
-            index = (PlacedObject *)func_151149AC(0xFA - i) - D_800DBEF4;
+            index = (PlacedObject *)placed_object_find_by_id(0xFA - i) - gPlacedObjects;
             if (D_800DBF94[index] & 1) {
-                func_151951E0((u8 *)D_800CC2D0);
-                func_10010154(0x627, D_800CC2D0, 0x7FFF, 0xC8, 0x2BC);
+                func_151951E0((u8 *)gActors);
+                func_10010154(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
             }
             i++;
         } while (i != 3);
-        index = (PlacedObject *)func_151149AC(0xFB) - D_800DBEF4;
+        index = (PlacedObject *)placed_object_find_by_id(0xFB) - gPlacedObjects;
         if (D_800DBF94[index] & 1) {
-            func_10010154(0x627, D_800CC2D0, 0x7FFF, 0xC8, 0x2BC);
-            func_15136C3C(D_800CC2D0, 1, 1, 1, 1, 0, 0xFF, 1);
-            func_15145A50((u8 *)D_800CC2D0);
-            func_1507CD64(D_800CC2D0, 6);
+            func_10010154(0x627, gActors, 0x7FFF, 0xC8, 0x2BC);
+            func_15136C3C(gActors, 1, 1, 1, 1, 0, 0xFF, 1);
+            func_15145A50((u8 *)gActors);
+            func_1507CD64(gActors, 6);
         }
     }
 }

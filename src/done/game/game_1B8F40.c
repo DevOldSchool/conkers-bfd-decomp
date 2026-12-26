@@ -48,7 +48,7 @@ Game1B8F40Effect *func_1518BA90(struct127 *owner, u8 arg1, s32 group) {
     }
     i = 0;
     do {
-        block = &D_800DCE50[i];
+        block = &gEffectLists[i];
         for (node = (Game1B8F40Node *)(*block)[31]; node != 0; node = (Game1B8F40Node *)node->link.next) {
             if (node->owner == owner ||
                 node->type == owner->unique_id) {
@@ -56,7 +56,7 @@ Game1B8F40Effect *func_1518BA90(struct127 *owner, u8 arg1, s32 group) {
             }
         }
         i++;
-    } while ((EffectLink *(*)[104])&D_800DD190 != &D_800DCE50[i]);
+    } while ((EffectLink *(*)[104])&D_800DD190 != &gEffectLists[i]);
 
     switch (owner->id + 1) {
     case 0:
@@ -98,7 +98,7 @@ void func_1518BBF4(struct127 *owner) {
     EffectLink *(*end)[104];
 
     if (owner != 0) {
-        for (block = D_800DCE50, end = D_800DCE50 + 2; block != end; block++) {
+        for (block = gEffectLists, end = gEffectLists + 2; block != end; block++) {
             Game1B8F40Node *node;
 
             node = (Game1B8F40Node *)(*block)[31];
@@ -111,7 +111,7 @@ void func_1518BBF4(struct127 *owner) {
                     *link = node->link.next;
                     node->owner = owner;
                     if ((owner != 0) || (node->type == owner->unique_id)) {
-                        func_1516972C((u8 *)node);
+                        effect_destroy((u8 *)node);
                     }
                     link = &D_800DD198[D_800DD190];
                     node = (Game1B8F40Node *)*link;
@@ -121,16 +121,16 @@ void func_1518BBF4(struct127 *owner) {
         }
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 Game1B8F40Effect *func_1518BCD0(void *arg0, u8 arg1, s32 group) {
     Game1B8F40Effect *temp_v0;
 
-    temp_v0 = func_15167A68(0x1F, group, 0x44, 1, (s32) arg1, 1);
+    temp_v0 = effect_create(0x1F, group, 0x44, 1, (s32) arg1, 1);
     if (temp_v0 == 0) {
         return 0;
     }
-    func_10022EC0(temp_v0->field10, arg0, 0x1C);
+    memcpy(temp_v0->field10, arg0, 0x1C);
     temp_v0->field2C = func_150ADA20() & 0x1F;
     temp_v0->field30 = func_150ADA20() & 0x1F;
     return temp_v0;

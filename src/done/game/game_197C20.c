@@ -34,7 +34,7 @@ s32 func_1516A770(u8 *);
 void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, TextDescriptor *arg4, s32 arg5) {
     TextBoxEffect *object;
 
-    object = func_15167A68(0x51, 0, 0x74, 0, arg5, 2);
+    object = effect_create(0x51, 0, 0x74, 0, arg5, 2);
     if (object != NULL) {
         TextDescriptor *descriptor;
         s32 i;

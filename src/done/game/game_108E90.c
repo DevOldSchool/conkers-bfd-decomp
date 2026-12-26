@@ -112,7 +112,7 @@ void func_150DB9E0(void *owner, s32 arg1, u8 arg2) {
             packet.field14 = 0.32f;
             packet.field18 = 0.0f;
             func_15152F70(&packet, arg2);
-            func_151491F4(0x1E, -1, 0, 1, 0, 0, arg2, 0);
+            timer_callback_object_create_without_draw_callback(0x1E, -1, 0, 1, 0, 0, arg2, 0);
             config.countBase = 6;
             config.countRange = 3;
             config.yawBase = -0x4A;

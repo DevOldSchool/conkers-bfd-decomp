@@ -180,7 +180,7 @@ void func_1506E5FC(void);
 void func_1506E8D8(void);
 void func_1506E9D8(void);
 s32 func_15083568(s32, s32, f32, s32);
-void * func_15083E90(u8);
+void * actor_find_by_id(u8);
 void func_15087E54(s32, struct127 *);
 s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
 f32 func_150AD78C(f32);
@@ -248,7 +248,7 @@ void func_1504CB98(struct127 *arg0) {
     speed = 0.0f;
     animation = 0;
     tilt = 0;
-    D_800CC28C = D_800BE710[D_800C3E78];
+    D_800CC28C = gControllerPressed[gDebugActorIndex];
     D_800CC290 = D_800CC284->button;
     D_800CC2B1 = 0;
     D_800CC2B2 = 0;
@@ -275,10 +275,10 @@ void func_1504CB98(struct127 *arg0) {
         func_1504C854(arg0);
     } else {
         ((Game79F10ActorState *)arg0->extension)->unk_8A = D_800CC284->button;
-        D_800CC288 = D_800BE710[D_800C3E78];
+        D_800CC288 = gControllerPressed[gDebugActorIndex];
         heldButtons = ((Game79F10ActorState *)arg0->extension)->unk_8A;
     }
-    if ((D_80082FA0 >= D_800C3E78) && (D_800DDE3C[D_800C3E78] != 0) && (D_800DDDC8[D_800C3E78] > 0.75f) && (D_800E0B94 != 2)) {
+    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (D_800DDDC8[gDebugActorIndex] > 0.75f) && (D_800E0B94 != 2)) {
         D_800CC284->stick_x = 0;
         D_800CC284->stick_y = 0;
         D_800CC284->button = 0;
@@ -309,11 +309,11 @@ void func_1504CB98(struct127 *arg0) {
             ((Game79F10ActorState *)arg0->extension)->unk_1B1 = 0;
             func_1502EA50(arg0);
         }
-        if (((D_800BE9F0 == 0x2D) || (D_800BE9F0 == 0x30) || (D_800BE9F0 == 0x34) || (D_800BE9F0 == 0x1A) || (D_800BE9F0 == 0x3F)) &&
+        if (((gLevel == 0x2D) || (gLevel == 0x30) || (gLevel == 0x34) || (gLevel == 0x1A) || (gLevel == 0x3F)) &&
             (D_800CC288 & 4) && !(D_800CC288 & 0xC000) && ((s32) arg0->heightAboveGround == 0) && (arg0->y_velocity < 0.0f) &&
             (arg0->disable_run == 0) && (arg0->carriedActor == 0) && (arg0->extension->grenadeThrowStage == 0) && (arg0->extension->currentAction == 0) &&
             ((arg0->extension->availableAction & ~0x80) != 3) && (arg0->extension->grenade_count != 0)) {
-            if ((arg0->id == 0x3B) || (D_800BE9F0 == 0x1A) || (D_800BE9F0 == 0x3F)) {
+            if ((arg0->id == 0x3B) || (gLevel == 0x1A) || (gLevel == 0x3F)) {
                 arg0->extension->grenadeThrowStage = 5;
             } else {
                 arg0->extension->grenadeThrowStage = 1;
@@ -390,7 +390,7 @@ void func_1504CB98(struct127 *arg0) {
                     } else {
                         speed = 0.0f;
                     }
-                    func_15087E54(D_800C3E78, arg0);
+                    func_15087E54(gDebugActorIndex, arg0);
                     heading = arg0->moveAngle - D_800CC280;
                 }
             }
@@ -404,7 +404,7 @@ void func_1504CB98(struct127 *arg0) {
                 base = 0x6000;
                 turn = D_800CC284->stick_x * D_800CC264;
                 arg0->moveAngle -= turn / 8;
-                if (D_800BE9F0 == 6) {
+                if (gLevel == 6) {
                     speed = 42.0f;
                     base = func_1505A630(2540.0f - arg0->x_position, arg0->z_position - -160.0f, 0);
                     high = 0xF000;
@@ -471,8 +471,8 @@ void func_1504CB98(struct127 *arg0) {
                     ((Game79F10ActorState *)arg0->extension)->unk_AF = 0x78;
                 }
                 if (((Game79F10ActorState *)arg0->extension)->unk_AF != 0) {
-                    if (D_800BE9E4 < ((Game79F10ActorState *)arg0->extension)->unk_AF) {
-                        ((Game79F10ActorState *)arg0->extension)->unk_AF -= D_800BE9E4;
+                    if (gFrameTicks < ((Game79F10ActorState *)arg0->extension)->unk_AF) {
+                        ((Game79F10ActorState *)arg0->extension)->unk_AF -= gFrameTicks;
                     } else {
                         ((Game79F10ActorState *)arg0->extension)->unk_AF = 0;
                     }
@@ -693,7 +693,7 @@ void func_1504CB98(struct127 *arg0) {
                     }
                 }
             } else {
-                if ((D_800CC288 & 0x4000) && (D_800BE616 == 0) && (D_800BE9F0 != 0x29)) {
+                if ((D_800CC288 & 0x4000) && (D_800BE616 == 0) && (gLevel != 0x29)) {
                     if ((arg0->camera != NULL) && (arg0->camera->movementMode != 0x100) && !(((Game79F10ActorState *)arg0->extension)->unk_20 & 1)) {
                         ((Game79F10ActorState *)arg0->extension)->unk_21 = 0;
                         ((Game79F10ActorState *)arg0->extension)->unk_22 = 0x76;
@@ -769,7 +769,7 @@ void func_1504CB98(struct127 *arg0) {
                     }
                 }
             }
-            if (((arg0->carriedActor != 0) && (D_800CC2D0[D_800D154C->carriedActor - 100].id != 0x57)) || (arg0->extension->unk198 != 0) ||
+            if (((arg0->carriedActor != 0) && (gActors[D_800D154C->carriedActor - 100].id != 0x57)) || (arg0->extension->unk198 != 0) ||
                 (D_800CC284->button & 0x2000)) {
                 limit = 0.0f;
             }
@@ -813,7 +813,7 @@ void func_1504CB98(struct127 *arg0) {
             }
         }
         ((Game79F10ActorState *)arg0->extension)->unk_40 = limit;
-        if ((D_800BEAC0 == 0) && (D_800BEA0C == 0)) {
+        if ((D_800BEAC0 == 0) && (gFrameTimeDivisor == 0)) {
             arg0->unk_54 += limit;
         }
         if (speed != 0.0f) {
@@ -904,7 +904,7 @@ void func_1504CB98(struct127 *arg0) {
         } else if ((((Game79F10ActorState *)arg0->extension)->unk_17 != 0) && (arg0->carriedActor == 0)) {
             f32 deltaX;
             struct127 *target;
-            target = func_15083E90(6);
+            target = actor_find_by_id(6);
             if (target != NULL) {
                 distance = func_1505A6F8(target, arg0);
                 if (distance < 600.0f) {
@@ -1117,7 +1117,7 @@ void func_1504CB98(struct127 *arg0) {
 
         climb = D_800CC284->stick_y;
         index = (((Game79F10ActorState *)arg0->extension)->unk_95 & ~0x80) - 1;
-        point = &D_800D3098[index];
+        point = &gZones[index];
         if ((arg0->in_water != 0) && (arg0->y_position < arg0->waterY)) {
             ((Game79F10ActorState *)arg0->extension)->unk_96 = 8;
         }
@@ -1152,11 +1152,11 @@ void func_1504CB98(struct127 *arg0) {
         }
         func_1502178C(arg0, 0, -1);
         func_1505A770(arg0);
-        func_1505D6F0(arg0, D_800C3E78);
+        func_1505D6F0(arg0, gDebugActorIndex);
         if ((D_800CC26C != 0) && (((Game79F10ActorState *)arg0->extension)->unk_8 <= 0) && (arg0->carriedActor == 0)) {
             u16 angle;
 
-            angle = func_1505A630(D_800CC2D0[D_800CC26C].x_position - arg0->x_position, arg0->z_position - D_800CC2D0[D_800CC26C].z_position, 0);
+            angle = func_1505A630(gActors[D_800CC26C].x_position - arg0->x_position, arg0->z_position - gActors[D_800CC26C].z_position, 0);
             if ((arg0->heightAboveGround == 0.0f) && (speed > 15.0f) && ((D_800CC27E - angle - 0x4000) & 0x8000)) {
                 f32 offsetX;
                 f32 offsetZ;
@@ -1167,18 +1167,18 @@ void func_1504CB98(struct127 *arg0) {
                 // RULE-EXCEPTION: second spelling of 0.1f, see the note at speed above.
                 blend = 0.1;
                 follow = 1;
-                if (D_800CC2D0[D_800CC26C].id == 0x61) {
+                if (gActors[D_800CC26C].id == 0x61) {
                     if (arg0->animationId.uh == 0x7A) {
                         u16 quarter;
 
-                        quarter = (arg0->moveAngle - D_800CC2D0[D_800CC26C].facingAngle + 0x2000) & 0xC000;
+                        quarter = (arg0->moveAngle - gActors[D_800CC26C].facingAngle + 0x2000) & 0xC000;
                         if (quarter & 0x4000) {
-                            D_800CC2D0[D_800CC26C].scriptCommand = 0;
+                            gActors[D_800CC26C].scriptCommand = 0;
                             // RULE-EXCEPTION: value-neutral cast, the store is made through a signed byte; with the plain u8 store the
                             // compiler picks other registers (first at object offset 0x638, a0 not a2) and the unit listing differs by 72 diff lines.
-                            *(s8 *)&D_800CC2D0[D_800CC26C].scriptKey = 2;
-                            D_800CC2D0[D_800CC26C].moveAngle = D_800CC2D0[D_800CC26C].facingAngle + quarter;
-                            arg0->moveAngle = D_800CC2D0[D_800CC26C].moveAngle;
+                            *(s8 *)&gActors[D_800CC26C].scriptKey = 2;
+                            gActors[D_800CC26C].moveAngle = gActors[D_800CC26C].facingAngle + quarter;
+                            arg0->moveAngle = gActors[D_800CC26C].moveAngle;
                             ((Game79F10ActorState *)arg0->extension)->unk_3C = 1;
                             arg0->unk_54 *= 0.4f;
                         }
@@ -1194,21 +1194,21 @@ void func_1504CB98(struct127 *arg0) {
                     // 0x1504F918-0x1504F924, the slots it reads the two offsets from below.
                     push = 0.3f;
                     gain = 0.5f;
-                    offsetX = fabsf(arg0->y_position - D_800CC2D0[D_800CC26C].y_position);
+                    offsetX = fabsf(arg0->y_position - gActors[D_800CC26C].y_position);
                     if (offsetX > 30.0f) {
                         offsetX = 30.0f;
                     }
-                    offsetX = (2.0f * D_800CC2D0[D_800CC26C].collisionRadius) - offsetX;
+                    offsetX = (2.0f * gActors[D_800CC26C].collisionRadius) - offsetX;
                     arg0->unk_54 *= 0.6f;
-                    arg0->xz_velocity = D_800CC2D0[D_800CC26C].unk44;
-                    if (D_800CC2D0[D_800CC26C].unk44 < D_800CC2D0[D_800CC26C].xz_velocity) {
-                        offsetZ = D_800CC2D0[D_800CC26C].xz_velocity;
+                    arg0->xz_velocity = gActors[D_800CC26C].unk44;
+                    if (gActors[D_800CC26C].unk44 < gActors[D_800CC26C].xz_velocity) {
+                        offsetZ = gActors[D_800CC26C].xz_velocity;
                     } else {
-                        offsetZ = D_800CC2D0[D_800CC26C].unk44;
+                        offsetZ = gActors[D_800CC26C].unk44;
                     }
                     ((Game79F10ActorState *)arg0->extension)->unk_3C = (32.0f - offsetZ) * 0.125f;
-                    if (D_800CC2D0[D_800CC26C].id == 0x34) {
-                        if (D_800CC2D0[D_800CC26C].unk251 != 1) {
+                    if (gActors[D_800CC26C].id == 0x34) {
+                        if (gActors[D_800CC26C].unk251 != 1) {
                             follow = 0;
                         }
                         animation = 0x23;
@@ -1220,33 +1220,33 @@ void func_1504CB98(struct127 *arg0) {
                     } else {
                         animation = 0x18;
                     }
-                    if ((animation != arg0->animationId.uh) && (D_800CC2D0[D_800CC26C].id != 0x17)) {
+                    if ((animation != arg0->animationId.uh) && (gActors[D_800CC26C].id != 0x17)) {
                         D_800D1580 = -0xF7FED5;
                         func_1506E8D8();
                     }
-                    if (D_800CC2D0[D_800CC26C].unk224 != 0) {
-                        push = D_800CC2D0[D_800CC26C].unk224 * 0.01f;
+                    if (gActors[D_800CC26C].unk224 != 0) {
+                        push = gActors[D_800CC26C].unk224 * 0.01f;
                     }
                     if (follow != 0) {
                         func_1505A184(arg0->moveAngle, offsetX, 0.0f, &offsetX, &offsetZ, &offsetY);
-                        arg0->x_position += (D_800CC2D0[D_800CC26C].x_position - offsetX + D_800CC2D0[D_800CC26C].unk_BC - arg0->x_position) * blend;
-                        arg0->z_position += (D_800CC2D0[D_800CC26C].z_position - offsetZ + D_800CC2D0[D_800CC26C].unk148 - arg0->z_position) * blend;
-                        D_800CC2D0[D_800CC26C].moveAngle = arg0->moveAngle;
+                        arg0->x_position += (gActors[D_800CC26C].x_position - offsetX + gActors[D_800CC26C].unk_BC - arg0->x_position) * blend;
+                        arg0->z_position += (gActors[D_800CC26C].z_position - offsetZ + gActors[D_800CC26C].unk148 - arg0->z_position) * blend;
+                        gActors[D_800CC26C].moveAngle = arg0->moveAngle;
                     }
-                    D_800CC2D0[D_800CC26C].unk87 = 1;
+                    gActors[D_800CC26C].unk87 = 1;
                     offsetX = arg0->unk44 * push;
-                    if (D_800CC2D0[D_800CC26C].id == 0x25) {
+                    if (gActors[D_800CC26C].id == 0x25) {
                         offsetX = arg0->unk44 * 0.6f;
                         arg0->xz_velocity += 2.0f;
                         gain = 1.0f;
                         ((Game79F10ActorState *)arg0->extension)->unk_3C += 3;
                     }
-                    if (D_800CC2D0[D_800CC26C].id != 0x34) {
-                        if (D_800CC2D0[D_800CC26C].xz_velocity < offsetX) {
-                            D_800CC2D0[D_800CC26C].xz_velocity += gain * D_800BE9A4;
+                    if (gActors[D_800CC26C].id != 0x34) {
+                        if (gActors[D_800CC26C].xz_velocity < offsetX) {
+                            gActors[D_800CC26C].xz_velocity += gain * gFrameTimeStep;
                         }
                     } else {
-                        arg0->xz_velocity = D_800CC2D0[D_800CC26C].xz_velocity;
+                        arg0->xz_velocity = gActors[D_800CC26C].xz_velocity;
                     }
                 }
             }
@@ -1400,8 +1400,8 @@ void func_1504CB98(struct127 *arg0) {
             }
             arg0->rootOffsetY = 0x1E;
             arg0->targetRootOffsetY = arg0->rootOffsetY;
-            if ((D_800BE9E4 < ((Game79F10ActorState *)arg0->extension)->unk_12C) && (arg0->health != 0)) {
-                ((Game79F10ActorState *)arg0->extension)->unk_12C -= D_800BE9E4;
+            if ((gFrameTicks < ((Game79F10ActorState *)arg0->extension)->unk_12C) && (arg0->health != 0)) {
+                ((Game79F10ActorState *)arg0->extension)->unk_12C -= gFrameTicks;
                 arg0->xz_velocity = 254.0f;
             } else {
                 ((Game79F10ActorState *)arg0->extension)->unk_12C = 0;
@@ -1431,7 +1431,7 @@ void func_1504CB98(struct127 *arg0) {
 
                 climb = D_800CC284->stick_y;
                 index = (((Game79F10ActorState *)arg0->extension)->unk_95 & ~0x80) - 1;
-                point = &D_800D3098[index];
+                point = &gZones[index];
                 if (((Game79F10ActorState *)arg0->extension)->unk_96 != 0) {
                     climb = 60.0f;
                 }
@@ -1457,7 +1457,7 @@ void func_1504CB98(struct127 *arg0) {
                         }
                     }
                     arg0->groundMaterial &= ~0x1F;
-                    if (D_800BE9F0 == 0x23) {
+                    if (gLevel == 0x23) {
                         arg0->groundMaterial |= 9;
                     } else {
                         arg0->groundMaterial |= 3;
@@ -1603,7 +1603,7 @@ void func_1504CB98(struct127 *arg0) {
         func_1507CD64(arg0, 3);
     }
     if (arg0->attackMoveIndexPlusOne != 0) {
-        func_1505C7D8(arg0, D_800C3E78);
+        func_1505C7D8(arg0, gDebugActorIndex);
     }
     if (arg0->groundedUpdates > 8) {
         arg0->unk80 = 1;
@@ -1818,7 +1818,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
             if (1.4f < x * x + z * z && x * x + z * z < 1000.0f) {
                 arg0->disable_jump = 6;
                 if (height < 80.0f && arg0->disable_run == 0) {
-                    func_15087EF0(D_800C3E78, arg0);
+                    func_15087EF0(gDebugActorIndex, arg0);
                 }
             }
             if (height >= 0.0f) {
@@ -1839,7 +1839,7 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
             flag = 1;
         }
         if (arg0->platformIndexPlusOne != 0) {
-            kind = D_800CC2D0[arg0->platformIndexPlusOne - 1].id;
+            kind = gActors[arg0->platformIndexPlusOne - 1].id;
         } else {
             kind = -1;
         }
@@ -1867,12 +1867,12 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
         dx = arg1 - arg0->old_x_position;
         dy = arg0->y_position - arg0->old_y_position;
         dz = arg2 - arg0->old_z_position;
-        dist = 2.0f * sqrtf(dx * dx + dy * dy + dz * dz) * D_800BE9A8;
+        dist = 2.0f * sqrtf(dx * dx + dy * dy + dz * dz) * gFrameTimeStepInverse;
         cur = arg0->unk_162;
         if (cur != prev) {
             if (cur != 0) {
-                arg0->extraVelocityX = dx * D_800BE9A8;
-                arg0->extraVelocityZ = dz * D_800BE9A8;
+                arg0->extraVelocityX = dx * gFrameTimeStepInverse;
+                arg0->extraVelocityZ = dz * gFrameTimeStepInverse;
                 arg0->xz_velocity = 0.0f;
             } else {
                 arg0->xz_velocity = dist;
@@ -2024,8 +2024,8 @@ void func_15051558(struct127 *arg0, f32 arg1, f32 arg2, u16 arg3) {
     }
     arg0->roll += (x - arg0->roll) * rate;
 }
-/* Call context: func_150484A0: unique active project prototype */
-f32 func_150484A0(f32, f32);
+/* Call context: math_atan2: unique active project prototype */
+f32 math_atan2(f32, f32);
 f32 func_150AD780(f32);                             /* extern */
 f32 func_150AD78C(f32);                             /* extern */
 
@@ -2045,8 +2045,8 @@ f32 func_1505210C(struct127 *arg0, f32 arg1, f32 arg2, f32 *arg3, f32 arg4) {
     temp_fv0 = func_150AD78C(temp_fa0);
     rotated_x = (arg1 * sp34) + (arg2 * temp_fv0);
     arg2 = (-arg1 * temp_fv0) + (arg2 * sp34);
-    arg1 = func_150484A0(rotated_x, 1.0f) * 57.295776f;
-    temp_fv1 = func_150484A0(arg2, 1.0f) * 57.295776f;
+    arg1 = math_atan2(rotated_x, 1.0f) * 57.295776f;
+    temp_fv1 = math_atan2(arg2, 1.0f) * 57.295776f;
     arg2 = temp_fv1;
     if (arg1 >= 180.0f) {
         arg1 -= 360.0f;

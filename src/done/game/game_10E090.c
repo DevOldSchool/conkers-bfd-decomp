@@ -41,7 +41,7 @@ void func_150E0BE0(struct127 *actor) {
     } else {
         if (actor->unk83 >= 0x3D) {
             D_800D1580 = 0xFF020133;
-            D_800D154C = D_800CC2D0;
+            D_800D154C = gActors;
             func_1506E8D8();
             D_800D154C = actor;
         }

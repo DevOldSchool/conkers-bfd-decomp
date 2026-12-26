@@ -16,7 +16,7 @@ void func_15012370(void) {
     f32 foo;
 
     i = 0;
-    if (D_80082FA0 >= 0) {
+    if (gViewLastIndex >= 0) {
         foo = 20000.0f;
         do {
             guOrtho(&D_800DCC10[i],
@@ -26,13 +26,13 @@ void func_15012370(void) {
                     D_800BE628[i].height * 0.5f,
                     1.0f, foo, 1.0f);
             i = (i + 1) & 0xFF;
-        } while (D_80082FA0 >= i);
+        } while (gViewLastIndex >= i);
     }
 }
 void func_15012470(void) {
     D_80088750 = func_1518AADC(4, 0x12C, 0);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
 void func_150124A0(void) {
@@ -56,10 +56,10 @@ void func_150124A0(void) {
         for (i = 0; i < 10; i++) {
             yaw = D_8009F920[row].angle + func_150ADA20() % 13U - 0x86;
             pitch = (func_150ADA20() & 0xF) - 10;
-            yawCos = func_151423D8(yaw - 0x40);
-            yawSin = func_151423D8(yaw);
-            pitchCos = func_151423D8(pitch - 0x40);
-            radius = func_151423D8(pitch);
+            yawCos = effect_cos_byte(yaw - 0x40);
+            yawSin = effect_cos_byte(yaw);
+            pitchCos = effect_cos_byte(pitch - 0x40);
+            radius = effect_cos_byte(pitch);
             radius = 10.0f * radius;
             dirX = radius * yawCos;
             dirY = -10.0f * pitchCos;
@@ -79,8 +79,8 @@ void func_150124A0(void) {
     timer[0] = 0x14;
     timer[1] = 0x32;
     timer[2] = 0;
-    result = func_151491F4(0x12C, -1, 7, 0, 0, 6, 0xFF, 0);
+    result = timer_callback_object_create_without_draw_callback(0x12C, -1, 7, 0, 0, 6, 0xFF, 0);
     if (result != NULL) {
-        func_10022EC0(result + 1, timer, 6);
+        memcpy(result + 1, timer, 6);
     }
 }

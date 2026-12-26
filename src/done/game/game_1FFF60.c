@@ -24,18 +24,18 @@ const u16 D_800AB140[20] = {
 };
 const Game1FFF60DispatchDescriptor D_800AB168 = { 62 };
 
-void *func_1502B5C8(u32 *, s32, ...);
+void *asset_load(u32 *, s32, ...);
 
 void func_151D2AB0(s32 arg0) {
     u32 sp1C;
 
     if (++D_800E0950[arg0] < 2) {
-        D_800E0990[arg0] = (s32)func_1502B5C8(&sp1C, 2, 9,
+        D_800E0990[arg0] = (s32)asset_load(&sp1C, 2, 9,
             *(u16 *)((u8 *)D_800AB140 + arg0 * 2));
         *(s16 *)((u8 *)D_800E0968 + arg0 * 2) = (s16)(sp1C >> 4);
     }
 }
-void func_100043B4(void *, s32);
+void memory_set_tag(void *, s32);
 
 void func_151D2B4C(s32 arg0) {
     u8 *refcount;
@@ -43,23 +43,23 @@ void func_151D2B4C(s32 arg0) {
     refcount = &D_800E0950[arg0];
     if (*refcount != 0) {
         if (--*refcount == 0) {
-            func_100043B4((void *)D_800E0990[arg0], 4);
+            memory_set_tag((void *)D_800E0990[arg0], 4);
         }
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D3308(ListedParticleEffect *);
 
 void *func_151D2BA4(s32 arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     ListedParticleEffect *temp_v0;
     ListedParticleEffect *sp24;
 
-    temp_v0 = func_15167A68(0x3D, group, arg2 + 0x48, 1, arg3, 1);
+    temp_v0 = effect_create(0x3D, group, arg2 + 0x48, 1, arg3, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     sp24 = temp_v0;
-    func_10022EC0(&temp_v0->actor, (void *)arg0, 0x24);
+    memcpy(&temp_v0->actor, (void *)arg0, 0x24);
     *(Vec3i *)&sp24->position = *(Vec3i *)arg1;
     func_151D3308(sp24);
     return sp24;
@@ -92,24 +92,24 @@ void func_151D2C40(Game1FFF60Motion *arg0) {
     source = arg0->source;
     if ((source->interaction_state == 0) || (source->id == 0xFF) || (source->unique_id != arg0->owner) ||
         (source->jointMatrices == NULL) || ((source->hiddenViews & 0xF) == 0xF)) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     frame = (s32)&source->jointMatrices[arg0->frame];
     func_15143134(arg0->position, (f32 *)&position, frame);
     if (arg0->flags & 1) {
-        arg0->timer = (s16)(arg0->timer - D_800BE9E4);
+        arg0->timer = (s16)(arg0->timer - gFrameTicks);
         if (arg0->timer < 0) {
             if (arg0->end_callback != -1) {
                 D_8008FC48[arg0->end_callback](arg0, &position);
             }
             arg0->state = 0;
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
     }
     if ((arg0->update_callback != -1) && (D_8008FC40[arg0->update_callback](arg0, &position) == 0)) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     arg0->result = position;
@@ -125,7 +125,7 @@ void func_151D2DCC(ListedParticleEffect *arg0) {
 
     func_151D2DAC(obj);
     if ((s32)obj->effect != 0) {
-        func_1516972C((void *)(s32)obj->effect);
+        effect_destroy((void *)(s32)obj->effect);
     }
     func_15169804(obj);
 }
@@ -137,7 +137,7 @@ void func_151D2E14(ListedParticleEffect *arg0) {
     if ((s32)obj->effect != 0) {
         func_1516979C((void *)(s32)obj->effect);
     }
-    func_15169824(obj);
+    effect_free(obj);
 }
 void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
     s32 temp_v0;
@@ -151,7 +151,7 @@ void func_151D2E5C(void *arg0, void *arg1, u8 arg2) {
         owner_id = ((ListedParticleEffect *)arg0)->actorKey;
         message_id = ((EffectEvent *)arg1)->unk_04.key;
         if ((temp_v0 == temp_v1) || (message_id == owner_id)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         temp_v0 = ((EffectEvent *)arg1)->subject.address;
@@ -170,12 +170,12 @@ void *func_151D2F00(void *arg0, s32 arg1, u8 arg2, s32 group) {
     ParticleListEffect *temp_v0;
     ParticleListEffect *sp24;
 
-    temp_v0 = func_15167A68(0x3E, group, arg1 + 0x30, 1, arg2, 1);
+    temp_v0 = effect_create(0x3E, group, arg1 + 0x30, 1, arg2, 1);
     if (temp_v0 == 0) {
         return 0;
     }
     sp24 = temp_v0;
-    func_10022EC0(&temp_v0->actor, arg0, 0x10);
+    memcpy(&temp_v0->actor, arg0, 0x10);
     sp24->count = 0;
     sp24->head = 0;
     sp24->tail = 0;
@@ -194,7 +194,7 @@ void func_151D2F90(ParticleListEffect *arg0) {
     flags = arg0->flags;
     previousMode = flags & 2;
     if (actor->interaction_state == 0 || actor->id == 0xFF || actor->unique_id != arg0->actorKey) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     if (actor->jointMatrices != 0 && (actor->hiddenViews & 0xF) != 0xF) {
@@ -205,13 +205,13 @@ void func_151D2F90(ParticleListEffect *arg0) {
         arg0->flags = flags;
     }
     if (arg0->flags & 1) {
-        arg0->timer -= D_800BE9E4;
+        arg0->timer -= gFrameTicks;
         if (arg0->timer < 0) {
             callback = arg0->expiredCallback;
             if (callback != -1) {
                 D_8008FC58[callback](arg0);
             }
-            func_1516972C(arg0);
+            effect_destroy(arg0);
             return;
         }
     }
@@ -225,7 +225,7 @@ void func_151D2F90(ParticleListEffect *arg0) {
     }
     callback = arg0->updateCallback;
     if (callback != -1 && D_8008FC4C[callback](arg0) == 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 
@@ -244,7 +244,7 @@ void func_151D3130(ParticleListEffect *arg0) {
             D_8008FC48[node->endCallback](node, &node->position);
         }
         node->effect = 0;
-        func_1516972C(node);
+        effect_destroy(node);
         node = next;
     }
     func_1514EDF0(arg0, arg0->actor);
@@ -257,7 +257,7 @@ void func_151D31F4(void *arg0) {
 }
 void func_151D3220(void *arg0) {
     func_151D3130(arg0);
-    func_15169824(arg0);
+    effect_free(arg0);
 }
 void func_151D33FC(struct ParticleListEffect *, struct EffectEvent *);
 
@@ -341,7 +341,7 @@ void func_151D3354(Game1FFF60Node *arg0) {
 void func_151D33B8(ParticleListEffect *arg0) {
     if (arg0->count > 0) {
         do {
-            func_1516972C(arg0->head);
+            effect_destroy(arg0->head);
         } while (arg0->count > 0);
     }
 }
@@ -357,16 +357,16 @@ void func_151D33FC(ParticleListEffect *arg0, EffectEvent *arg1) {
     actorKey = arg0->actorKey;
     key = arg1->unk_04.key;
     if ((actor == temp_v1) || (actorKey == key)) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
-extern void func_15169260(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
+extern void effect_send_event(s32 *arg0, s32 arg1, s32 arg2, u8 arg3);
 
 void func_151D343C(s32 arg0, u8 arg1) {
     Game1FFF60DispatchDescriptor sp1C;
 
     sp1C = D_800AB168;
-    func_15169260(&sp1C.value, 1, arg0, arg1);
+    effect_send_event(&sp1C.value, 1, arg0, arg1);
 }
 
 /*

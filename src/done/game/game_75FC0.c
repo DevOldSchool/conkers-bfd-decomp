@@ -140,7 +140,7 @@ void func_15048F58(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->y = (arg0->y - arg1->y);
     arg2->z = (arg0->z - arg1->z);
 }
-void func_15048F90(void *arg0, void *arg1, void *arg2) {
+void vector_subtract(void *arg0, void *arg1, void *arg2) {
     ((Vec3f *)arg2)->x = ((Vec3f *)arg1)->x - ((Vec3f *)arg0)->x;
     ((Vec3f *)arg2)->y = ((Vec3f *)arg1)->y - ((Vec3f *)arg0)->y;
     ((Vec3f *)arg2)->z = ((Vec3f *)arg1)->z - ((Vec3f *)arg0)->z;

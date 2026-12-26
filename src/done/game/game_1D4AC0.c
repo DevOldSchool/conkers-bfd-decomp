@@ -32,9 +32,9 @@ void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, B
     zero[1] = 0.0f;
     zero[2] = 0.0f;
     factor = (factor * 166.0f + 160.0f) * 0.001f;
-    velocity[0] = -arg3 * D_800BE9A8 * factor;
-    velocity[1] = -arg4 * D_800BE9A8 * factor;
-    velocity[2] = -arg5 * D_800BE9A8 * factor;
+    velocity[0] = -arg3 * gFrameTimeStepInverse * factor;
+    velocity[1] = -arg4 * gFrameTimeStepInverse * factor;
+    velocity[2] = -arg5 * gFrameTimeStepInverse * factor;
     random0 = func_150ADA68();
     random1 = func_150ADA68();
     random2 = func_150ADA20();
@@ -54,7 +54,7 @@ void func_151A77C0(u8 *arg0) {
         ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
     }
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
-        s16 temp_lo = temp_v0->sizeRate * D_800BE9E4;
+        s16 temp_lo = temp_v0->sizeRate * gFrameTicks;
 
         ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo;
         ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo;
@@ -78,7 +78,7 @@ void func_151A787C(u8 *arg0) {
         ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->alphaRate;
     }
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->sizeLimit) {
-        s16 temp_lo = temp_v0->sizeRate * D_800BE9E4;
+        s16 temp_lo = temp_v0->sizeRate * gFrameTicks;
 
         ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo;
         ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo;
@@ -94,7 +94,7 @@ void func_151A7908(ModelEffect *arg0) {
 
     temp_v0 = (Game1D43B0Entry *)(arg0 + 1);
     if (((Game1D43B0Entry *)(arg0 + 1))->field_4 != 0) {
-        func_1516972C(temp_v0->field_4);
+        effect_destroy(temp_v0->field_4);
         temp_v0->field_4 = 0;
     }
 }

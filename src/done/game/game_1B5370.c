@@ -11,7 +11,7 @@
  */
 const u8 D_800A7390[8] = { 60, 6, 100, 6, 40, 55, 6, 90 };
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 
 typedef union Game1B5370FadeWord {
     f32 f;
@@ -43,16 +43,16 @@ s32 func_15187EC0(s32 arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg
         D_800DF700[D_800DF7B4].color[3] = arg5;
         D_800DF700[D_800DF7B4].color[4] = arg6;
         D_800DF700[D_800DF7B4].color[5] = arg7;
-        func_100226F0(&D_800DF700[D_800DF7B4].unk18, 0xC);
+        bzero(&D_800DF700[D_800DF7B4].unk18, 0xC);
         D_800DF7B4++;
         return D_800DF7B4 - 1;
     }
     return -1;
 }
-void func_100226F0(void *arg0, s32 arg1);
+void bzero(void *arg0, s32 arg1);
 
 void func_15187F90(void) {
-    func_100226F0(&D_800DF700, 0xB4);
+    bzero(&D_800DF700, 0xB4);
     D_800DF7B4 = 0;
 }
 void func_15187FC0(s32 arg0, s32 *arg1) {
@@ -82,7 +82,7 @@ void func_1518804C(s32 arg0, f32 arg1) {
     }
 }
 f32 func_15047D60(f32);
-s32 func_151EF610(void);
+s32 guRandom(void);
 
 void func_151880C0(void) {
     s32 i;
@@ -93,7 +93,7 @@ void func_151880C0(void) {
             break;
         case 1:
             D_800DF700[i].t = (func_15047D60(D_800DF700[i].a.f) + 1.0f) * 0.5f;
-            D_800DF700[i].a.f += D_800DF700[i].rate * D_800BE9A4;
+            D_800DF700[i].a.f += D_800DF700[i].rate * gFrameTimeStep;
             if (D_800DF700[i].a.f >= 6.2831855f) {
                 D_800DF700[i].a.f -= 6.2831855f;
             }
@@ -103,7 +103,7 @@ void func_151880C0(void) {
                 D_800DF700[i].b.i = -8;
                 D_800DF700[i].t = 1.0f;
             } else if (D_800DF700[i].b.i < 0) {
-                D_800DF700[i].b.i += D_800BE9E4;
+                D_800DF700[i].b.i += gFrameTicks;
                 if (D_800DF700[i].b.i >= 0) {
                     D_800DF700[i].t = 0.0f;
                     if (++D_800DF700[i].a.u >= 8) {
@@ -112,7 +112,7 @@ void func_151880C0(void) {
                     D_800DF700[i].b.i = D_800A7390[D_800DF700[i].a.u];
                 }
             } else {
-                D_800DF700[i].b.i -= D_800BE9E4;
+                D_800DF700[i].b.i -= gFrameTicks;
                 if (D_800DF700[i].b.i < 0) {
                     D_800DF700[i].b.i = 0;
                 }
@@ -121,22 +121,22 @@ void func_151880C0(void) {
         case 3:
             switch (D_800DF700[i].a.u) {
             case 0:
-                D_800DF700[i].t += D_800DF700[i].rate * D_800BE9E4;
+                D_800DF700[i].t += D_800DF700[i].rate * gFrameTicks;
                 if (D_800DF700[i].b.f <= D_800DF700[i].t) {
                     D_800DF700[i].t = D_800DF700[i].b.f;
                     if (D_800DF700[i].b.f == 1.0f) {
-                        D_800DF700[i].b.f = !(func_151EF610() & 1) ? 0.0f : 0.5f;
+                        D_800DF700[i].b.f = !(guRandom() & 1) ? 0.0f : 0.5f;
                         D_800DF700[i].a.u = 2;
                     } else {
                         D_800DF700[i].a.u = 1;
-                        D_800DF700[i].b.i = func_151EF610() % 30 + 30;
+                        D_800DF700[i].b.i = guRandom() % 30 + 30;
                     }
                 }
                 break;
             case 1:
-                D_800DF700[i].b.i -= D_800BE9E4;
+                D_800DF700[i].b.i -= gFrameTicks;
                 if (D_800DF700[i].b.i <= 0) {
-                    D_800DF700[i].a.u = (func_151EF610() % 2) * 2;
+                    D_800DF700[i].a.u = (guRandom() % 2) * 2;
                     if (D_800DF700[i].a.u == 0) {
                         D_800DF700[i].b.f = 1.0f;
                     } else {
@@ -145,23 +145,23 @@ void func_151880C0(void) {
                 }
                 break;
             case 2:
-                D_800DF700[i].t -= D_800DF700[i].rate * D_800BE9E4;
+                D_800DF700[i].t -= D_800DF700[i].rate * gFrameTicks;
                 if (D_800DF700[i].t <= D_800DF700[i].b.f) {
                     D_800DF700[i].t = D_800DF700[i].b.f;
                     if (D_800DF700[i].b.f == 0.0f) {
                         D_800DF700[i].a.u = 3;
-                        D_800DF700[i].b.i = func_151EF610() % 30 + 30;
+                        D_800DF700[i].b.i = guRandom() % 30 + 30;
                     } else {
                         D_800DF700[i].a.u = 1;
-                        D_800DF700[i].b.i = func_151EF610() % 30 + 30;
+                        D_800DF700[i].b.i = guRandom() % 30 + 30;
                     }
                 }
                 break;
             case 3:
-                D_800DF700[i].b.i -= D_800BE9E4;
+                D_800DF700[i].b.i -= gFrameTicks;
                 if (D_800DF700[i].b.i <= 0) {
                     D_800DF700[i].a.u = 0;
-                    D_800DF700[i].b.f = !(func_151EF610() & 1) ? 0.5f : 1.0f;
+                    D_800DF700[i].b.f = !(guRandom() & 1) ? 0.5f : 1.0f;
                 }
                 break;
             }

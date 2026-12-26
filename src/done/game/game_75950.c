@@ -8,7 +8,7 @@
 f32 func_10026530(f32);
 f32 func_15048360(f32);
 
-f32 func_150484A0(f32 arg0, f32 arg1) {
+f32 math_atan2(f32 arg0, f32 arg1) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv0_2;

@@ -256,9 +256,9 @@ void func_1511FC60(Game14D110Camera *arg0) {
 }
 
 void func_15048758(f32 *);
-f32 func_15048A70(f32, f32);
+f32 math_angle_difference(f32, f32);
 void func_150491EC(void *, void *, void *);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
 void func_1506160C(struct127 *, u8, u8, u8, u8);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
@@ -324,7 +324,7 @@ void func_15120158(Game14D110Camera *arg0) {
         s32 sine;
 
         if (arg0->unk_84A != 0) {
-            arg0->unk_84A -= D_800BE9E4;
+            arg0->unk_84A -= gFrameTicks;
             if (arg0->unk_84A <= 0) {
                 arg0->unk_3D4->unk_198 = 1;
                 arg0->unk_73C = 2;
@@ -355,7 +355,7 @@ void func_15120158(Game14D110Camera *arg0) {
         // this form only through this note; an empty `if` around the compare does not give the same bytes.
         // The debug build has a second operand here too (0x151268AC lbu $t3,0xAD($t2), a byte of arg0->unk_3D0), but joined
         // with ||, so it does not give the retail wording.
-        if (turn->unk_4D == 0 || (fabsf(func_15048A70(arg0->unk_37C, turn->angle)) < 0.01f && FALSE)) {
+        if (turn->unk_4D == 0 || (fabsf(math_angle_difference(arg0->unk_37C, turn->angle)) < 0.01f && FALSE)) {
             arg0->unk_3D4->unk_198 = 1;
             arg0->unk_73C = 2;
         } else {
@@ -373,8 +373,8 @@ void func_15120158(Game14D110Camera *arg0) {
                 } else {
                     func_15049688(&arg0->unk_37C, turn->angle, &turn->unk_18, 5.0f, 9.0f, arg0->unk_7B4);
                 }
-                func_150495B0(&arg0->unk_194, arg0->unk_198, &arg0->unk_7D0, 5.0f, 9.0f, arg0->unk_7B4);
-                func_150495B0(&arg0->unk_18C, arg0->unk_190, &arg0->unk_7D4, 5.0f, 9.0f, arg0->unk_7B4);
+                math_spring_to_target(&arg0->unk_194, arg0->unk_198, &arg0->unk_7D0, 5.0f, 9.0f, arg0->unk_7B4);
+                math_spring_to_target(&arg0->unk_18C, arg0->unk_190, &arg0->unk_7D4, 5.0f, 9.0f, arg0->unk_7B4);
                 arg0->unk_39C = arg0->unk_37C * 0.017453292f;
             }
         }
@@ -440,13 +440,13 @@ void func_15120158(Game14D110Camera *arg0) {
                     turn->angle = (arg0->unk_3D0->unk_7A - arg0->unk_3D4->unk_12 * 0.35f + 49152.0f) * 0.005493164f;
                 } else {
                     if (kind == 0x34) {
-                        turn->angle -= arg0->pad->stickX * speed * D_800BE9E4;
+                        turn->angle -= arg0->pad->stickX * speed * gFrameTicks;
                     }
-                    turn->angle -= arg0->pad->stickX * speed * D_800BE9E4;
+                    turn->angle -= arg0->pad->stickX * speed * gFrameTicks;
                 }
             }
             if (kind != 3 && kind != 0x1A && !special && kind != 0xF) {
-                turn->unk_38 += arg0->pad->stickY * speed * D_800BE9E4;
+                turn->unk_38 += arg0->pad->stickY * speed * gFrameTicks;
             }
             if (kind == 0x38) {
                 if (arg0->pad->buttons & 0x2000) {
@@ -478,8 +478,8 @@ void func_15120158(Game14D110Camera *arg0) {
             } else if (kind != 0 || special) {
                 func_15049688(&arg0->unk_37C, turn->angle, &turn->unk_18, 3.91f, 8.21f, arg0->unk_7B4);
                 func_15049688(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 3.91f, 8.21f, arg0->unk_7B4);
-                func_150495B0(&arg0->unk_194, arg0->unk_198, &arg0->unk_7D0, 3.91f, 8.21f, arg0->unk_7B4);
-                func_150495B0(&arg0->unk_18C, arg0->unk_190, &arg0->unk_7D4, 3.91f, 8.21f, arg0->unk_7B4);
+                math_spring_to_target(&arg0->unk_194, arg0->unk_198, &arg0->unk_7D0, 3.91f, 8.21f, arg0->unk_7B4);
+                math_spring_to_target(&arg0->unk_18C, arg0->unk_190, &arg0->unk_7D4, 3.91f, 8.21f, arg0->unk_7B4);
             } else {
                 func_15049688(&arg0->unk_37C, turn->angle, &turn->unk_18, 4.3f, 7.3f, arg0->unk_7B4);
                 func_15049688(&turn->unk_3C, turn->unk_38, &turn->unk_1C, 4.3f, 7.3f, arg0->unk_7B4);
@@ -511,10 +511,10 @@ void func_15120158(Game14D110Camera *arg0) {
     } else if (arg0->unk_73C == 3) {
         f32 difference;
 
-        difference = fabsf(func_15048A70(arg0->unk_37C, turn->unk_20));
+        difference = fabsf(math_angle_difference(arg0->unk_37C, turn->unk_20));
         arg0->unk_134 = arg0->unk_13C;
         if (arg0->unk_84A != 0) {
-            arg0->unk_84A -= D_800BE9E4;
+            arg0->unk_84A -= gFrameTicks;
             if (arg0->unk_84A <= 0) {
                 arg0->unk_3D4->unk_198 = 0;
                 arg0->unk_73C = 0;
@@ -561,12 +561,12 @@ void func_15120158(Game14D110Camera *arg0) {
             turn->unk_14 = shift.z;
             turn->unk_5C = 0.0f;
         } else {
-            func_150495B0(&turn->unk_0C, shift.x, &turn->unk_5C, 4.0f, 9.0f, arg0->unk_7B4);
-            func_150495B0(&turn->unk_14, shift.z, &turn->unk_60, 4.0f, 9.0f, arg0->unk_7B4);
+            math_spring_to_target(&turn->unk_0C, shift.x, &turn->unk_5C, 4.0f, 9.0f, arg0->unk_7B4);
+            math_spring_to_target(&turn->unk_14, shift.z, &turn->unk_60, 4.0f, 9.0f, arg0->unk_7B4);
         }
     } else {
-        func_150495B0(&turn->unk_0C, 0.0f, &turn->unk_5C, 4.0f, 9.0f, arg0->unk_7B4);
-        func_150495B0(&turn->unk_14, 0.0f, &turn->unk_60, 4.0f, 9.0f, arg0->unk_7B4);
+        math_spring_to_target(&turn->unk_0C, 0.0f, &turn->unk_5C, 4.0f, 9.0f, arg0->unk_7B4);
+        math_spring_to_target(&turn->unk_14, 0.0f, &turn->unk_60, 4.0f, 9.0f, arg0->unk_7B4);
     }
     arg0->unk_3D4->unk_148.x += turn->unk_0C;
     arg0->unk_3D4->unk_148.z += turn->unk_14;
@@ -654,7 +654,7 @@ void func_151216F8(struct108 *arg0) {
             arg0->unk_784 = 350.0f;
             return;
         }
-        if ((temp_v0 == 0x3B) && ((D_800BE9F0 == 0x41) || (D_800BE9F0 == 0x3C))) {
+        if ((temp_v0 == 0x3B) && ((gLevel == 0x41) || (gLevel == 0x3C))) {
             arg0->targetVerticalOffset = -12.0f;
             arg0->targetFocusSideOffset = -28.0f;
             arg0->unk_784 = 106.0f;
@@ -667,7 +667,7 @@ void func_151216F8(struct108 *arg0) {
             arg0->targetFocusSideOffset = 0.0f;
             return;
         }
-        if ((temp_v0 == 0x12) && (D_800BE9F0 == 0x3C)) {
+        if ((temp_v0 == 0x12) && (gLevel == 0x3C)) {
             arg0->targetVerticalOffset = 10.0f;
             arg0->unk_784 = 180.0f;
             arg0->targetFocusSideOffset = 0.0f;

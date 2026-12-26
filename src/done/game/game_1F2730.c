@@ -27,7 +27,7 @@ typedef struct Game1F2730InputPair {
 
 void func_15145740(void *, void *, void *, void *, f32);
 s32 func_1514654C(void *, s32, s32, const Vec3f **, void **, s32);
-void *func_1503195C(void *, s32, s32);
+void *actor_find_attachment(void *, s32, s32);
 void func_151C56A4(Vec3f *, u8, s32);
 void func_151C5588(s32, s32, s16, u8, s32);
 s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
@@ -57,7 +57,7 @@ void func_151C5280(struct127 *owner, u8 arg1, s32 group) {
             inputs.points[1] = &D_800AAAA8;
             outputs.points[0] = &position;
             outputs.points[1] = &endpoint;
-            model = func_1503195C(owner, 0x46, 0);
+            model = actor_find_attachment(owner, 0x46, 0);
             if (model == 0) {
                 return;
             }
@@ -128,7 +128,7 @@ void func_151C56A4(Vec3f *arg0, u8 arg1, s32 group) {
     position[0] = (s32)arg0->x;
     position[1] = (s32)arg0->y;
     position[2] = (s32)arg0->z;
-    func_151602C0(&descriptor, position,
+    light_effect_create(&descriptor, position,
                   (func_150ADA20(arg0) & 1) + 6,
                   0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, group);
 }
@@ -152,8 +152,8 @@ void func_151DC034(void *, f32, u8, s16, u8, u8, s32);
 void *func_151DA6F8(void *, Vec3f *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
-void func_15143794(s16, s16, f32, void *);
-void *func_10022EC0(void *, const void *, u32);
+void math_spherical_to_vector(s16, s16, f32, void *);
+void *memcpy(void *, const void *, u32);
 
 void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 group) {
     u8 handle[0xC];
@@ -179,7 +179,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         i = func_150ADA20() % 3U + 5;
         while (i != 0) {
             dist = (func_150ADA68() * 33.0f + 60.0f) * 0.1f;
-            func_15143874(func_150ADA20() & 0xFF, dist, &cosv, &sinv);
+            math_polar_to_xy(func_150ADA20() & 0xFF, dist, &cosv, &sinv);
             offset.x = right.x * cosv + up.x * sinv;
             offset.y = right.y * cosv + up.y * sinv;
             offset.z = right.z * cosv + up.z * sinv;
@@ -242,7 +242,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         packet.velocity.y = 0.0f;
         packet.velocity.z = 0.0f;
         for (; k > 0; k--) {
-            func_15143794(func_150ADA20() & 0xFF, -(func_150ADA20() & 0x3F), func_150ADA68() * 7.0f + 2.0f, &packet.direction);
+            math_spherical_to_vector(func_150ADA20() & 0xFF, -(func_150ADA20() & 0x3F), func_150ADA68() * 7.0f + 2.0f, &packet.direction);
             packet.field54 = (func_150ADA68() * 117.0f + -197.0f) * 0.001f;
             packet.flags &= ~0xC0;
             bits = ((func_150ADA20() & 1) ? 0x80 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0);
@@ -252,7 +252,7 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
             packet.field28 = packet.field2C = func_150ADA68() * 122.0f + 77.0f;
             result = func_15130280(&packet, 1, NULL, 4, arg6, group);
             if (result != NULL) {
-                func_10022EC0(result + 1, &value, 4U);
+                memcpy(result + 1, &value, 4U);
             }
         }
     }
@@ -291,7 +291,7 @@ typedef struct {
     u8 pad66[0xA];
 } Game1F2730SpawnInit;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, f32 arg3, u8 arg4, s16 lifetime,
@@ -356,8 +356,8 @@ s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
     packet.field28 = arg6;
     result = func_15130280(&packet, 1, arg8, 0x10, arg9, group);
     if (result != 0) {
-        func_10022EC0(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->damping, &value, 4U);
-        func_10022EC0(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->landing, &extra, 8U);
+        memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->damping, &value, 4U);
+        memcpy(&((Game15D730FallPayload *)((SpriteEffect *)result + 1))->landing, &extra, 8U);
     }
     return result;
 }

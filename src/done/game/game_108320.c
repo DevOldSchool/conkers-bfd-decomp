@@ -116,10 +116,10 @@ s32 func_150DB114(Game108320Geometry *arg0) {
     motion->delta.x *= motion->field134;
     motion->delta.y *= motion->field134;
     motion->delta.z *= motion->field134;
-    arg0->x += motion->delta.x * D_800BE9A4;
-    arg0->y += motion->delta.y * D_800BE9A4;
-    arg0->z += motion->delta.z * D_800BE9A4;
-    motion->field124 += motion->field12C * D_800BE9A4;
+    arg0->x += motion->delta.x * gFrameTimeStep;
+    arg0->y += motion->delta.y * gFrameTimeStep;
+    arg0->z += motion->delta.z * gFrameTimeStep;
+    motion->field124 += motion->field12C * gFrameTimeStep;
     if (motion->field124 > 1.2f) {
         motion->field124 = 1.2f;
         motion->field12C = -motion->field12C;
@@ -127,7 +127,7 @@ s32 func_150DB114(Game108320Geometry *arg0) {
         motion->field124 = 0.8f;
         motion->field12C = -motion->field12C;
     }
-    motion->field128 += motion->field130 * D_800BE9A4;
+    motion->field128 += motion->field130 * gFrameTimeStep;
     if (motion->field128 > 1.2f) {
         motion->field128 = 1.2f;
         motion->field130 = -motion->field130;
@@ -135,7 +135,7 @@ s32 func_150DB114(Game108320Geometry *arg0) {
         motion->field128 = 0.8f;
         motion->field130 = -motion->field130;
     }
-    motion->field11C += motion->field120 * D_800BE9A4;
+    motion->field11C += motion->field120 * gFrameTimeStep;
     arg0->width = motion->field11C * motion->field124;
     arg0->height = motion->field11C * motion->field128;
     remaining -= motion->field138;
@@ -147,7 +147,7 @@ s32 func_150DB114(Game108320Geometry *arg0) {
     return 1;
 }
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
@@ -162,8 +162,8 @@ void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
     result = vertices;
     if (vertices != 0) {
         if (created != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->templateVertices, 0x40U);
-            func_10022EC0(arg0->buffers[arg1] + 4, arg0->templateVertices, 0x40U);
+            memcpy(arg0->buffers[arg1], arg0->templateVertices, 0x40U);
+            memcpy(arg0->buffers[arg1] + 4, arg0->templateVertices, 0x40U);
         }
     } else {
         return 0;

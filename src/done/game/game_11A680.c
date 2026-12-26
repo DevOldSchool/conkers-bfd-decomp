@@ -37,9 +37,9 @@ f32 sqrtf(f32);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 f32 func_15048408(f32);
-f32 func_150484A0(f32, f32);
+f32 math_atan2(f32, f32);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151EFEB8(void *, s32);
+void guMtxL2F(void *, s32);
 
 f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 (*transform)[4][4];
@@ -64,12 +64,12 @@ f32 func_150ED298(struct127 *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     if (arg0->jointMatrices != 0) {
         // RULE-EXCEPTION: reread, the reference keeps the field in $v1 with $v0 unused (0x150ED2AC lw $v1,0x1D4($a0)); copying before the test, or using the field directly, scores 15
         transform = arg0->jointMatrices;
-        func_151EFEB8(matrix, (s32)&transform[3]);
+        guMtxL2F(matrix, (s32)&transform[3]);
         func_150A7960(matrix, 0.0f, 0.0f, 1.0f, &x, &y, &z);
         x -= matrix[12];
         y -= matrix[13];
         z -= matrix[14];
-        arg1 = func_150484A0(y, sqrtf(x * x + z * z)) * 57.295776f;
+        arg1 = math_atan2(y, sqrtf(x * x + z * z)) * 57.295776f;
         if (arg1 > 180.0f) {
             arg1 -= 360.0f;
         }
@@ -127,7 +127,7 @@ void func_150ED578(struct127 *arg0) {
             var_v0 = arg0->unk124;
         }
         if ((D_800BE728[var_v0]->button & 0x10) != 0) {
-            temp_v1 = &D_800CC2D0[var_v0];
+            temp_v1 = &gActors[var_v0];
             if (temp_v1->extension->firstPersonView != 0) {
                 temp_v0_2 = temp_v1->camera;
                 if (temp_v0_2 != 0) {
@@ -202,22 +202,22 @@ void func_150ED748(struct127 *arg0) {
     } else {
         idx = arg0->playerIndex;
         if (arg0->playerIndex != 0xFF) {
-            if (!D_800CC2D0[arg0->playerIndex].extension->computerControlled) {
+            if (!gActors[arg0->playerIndex].extension->computerControlled) {
                 hasPad = 1;
             }
-            if (D_800CC2D0[idx].health) {
-                if (D_800CC2D0[idx].extension->unk128 & 0x80) {
-                    if (D_800CC2D0[idx].extension->unk_12C) {
+            if (gActors[idx].health) {
+                if (gActors[idx].extension->unk128 & 0x80) {
+                    if (gActors[idx].extension->unk_12C) {
                         arg0->immune = 0xFF;
-                        if (D_800BE9E4 < D_800CC2D0[idx].extension->unk_12C) {
-                            D_800CC2D0[idx].extension->unk_12C -= D_800BE9E4;
+                        if (gFrameTicks < gActors[idx].extension->unk_12C) {
+                            gActors[idx].extension->unk_12C -= gFrameTicks;
                         } else {
-                            D_800CC2D0[idx].extension->unk_12C = 0;
+                            gActors[idx].extension->unk_12C = 0;
                             func_1508DAEC(idx, 0);
                             arg0->immune = 0;
                         }
                     }
-                } else if ((D_800CC2D0[idx].extension->unk128 & 0x10) && !D_800CC2D0[idx].extension->unk_12C) {
+                } else if ((gActors[idx].extension->unk128 & 0x10) && !gActors[idx].extension->unk_12C) {
                     func_1508DAEC(idx, 0);
                 }
             }
@@ -234,12 +234,12 @@ void func_150ED748(struct127 *arg0) {
         s16 scale;
         s32 slot;
 
-        actor = &D_800CC2D0[idx];
+        actor = &gActors[idx];
         active = actor->health;
         speed = 0.0f;
         flags = 0;
         if (active) {
-            pad = &D_800BE748[idx];
+            pad = &gControllerPads[idx];
             steer = pad->stick_x;
             arg0->acceleration = 0x32;
             arg0->deceleration = 0x32;
@@ -251,15 +251,15 @@ void func_150ED748(struct127 *arg0) {
                 arg0->deceleration = 0x1C;
                 pad->stick_y = 0x50;
                 speed *= 2.0f;
-                if (D_800BE9E4 < actor->extension->unk_12C) {
-                    actor->extension->unk_12C -= D_800BE9E4;
+                if (gFrameTicks < actor->extension->unk_12C) {
+                    actor->extension->unk_12C -= gFrameTicks;
                 } else {
                     actor->extension->unk_12C = 0;
                     func_1508DAEC(idx, 0);
                 }
             }
             scale = 18.0f - arg0->xz_velocity * (0.32f / speed);
-            scale = (scale * 0.5f + 9.0f) * D_800BE9A4;
+            scale = (scale * 0.5f + 9.0f) * gFrameTimeStep;
             buttons = D_800BE728[idx]->button;
             if (scale < 10) {
                 scale = 10;
@@ -284,7 +284,7 @@ void func_150ED748(struct127 *arg0) {
             if ((D_800BE616) && (idx < 2) && (D_800E0BCE[idx])) {
                 slot = D_800E0BCE[idx];
             }
-            if (D_800BE710[slot] & 0x2000) {
+            if (gControllerPressed[slot] & 0x2000) {
                 arg0->unk21C = 0;
                 arg0->scriptCommand = (struct216 *)func_1507BB28(0, 2);
             }
@@ -293,10 +293,10 @@ void func_150ED748(struct127 *arg0) {
             speed = 0.0f;
             arg0->disable_run--;
         }
-        arg0->unk44 = D_800BE748[idx].stick_y * speed;
+        arg0->unk44 = gControllerPads[idx].stick_y * speed;
         actor->extension->availableAction = flags;
         actor->extension->currentAction = flags;
-    } else if (D_800C3E78 < D_8008FD8C) {
+    } else if (gDebugActorIndex < D_8008FD8C) {
         func_1504C854((struct Game77BE0State *)arg0);
         if ((idx < 4) && (D_800BE728[idx]->button & 0x2000)) {
             D_800CC288 = 0x2000;
@@ -307,7 +307,7 @@ void func_150ED748(struct127 *arg0) {
     }
     arg0->acceleration = 0x32;
     arg0->deceleration = 0x32;
-    if ((!D_800BE616) || (D_800C3E78 >= D_8008FD8C) || (!arg0->extension->deathStage)) {
+    if ((!D_800BE616) || (gDebugActorIndex >= D_8008FD8C) || (!arg0->extension->deathStage)) {
         func_15052590(arg0);
     }
     if (!arg0->interaction_state) {
@@ -316,11 +316,11 @@ void func_150ED748(struct127 *arg0) {
     if (arg0->scriptKey == 0xD) {
         func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 0, 0);
     } else if ((!D_800BE616) && (D_800CC268 & 1)) {
-        if ((!D_800CC2D0[arg0->unk124].parentIndexPlusOne) && (!D_800CC2D0[arg0->unk124].extension->currentAction) && (arg0->unk25C & 0x400)) {
-            if ((D_800CC2D0[arg0->unk124].unk44 > 15.0f) && (D_800CC2D0[arg0->unk124].y_velocity > 10.0f)) {
+        if ((!gActors[arg0->unk124].parentIndexPlusOne) && (!gActors[arg0->unk124].extension->currentAction) && (arg0->unk25C & 0x400)) {
+            if ((gActors[arg0->unk124].unk44 > 15.0f) && (gActors[arg0->unk124].y_velocity > 10.0f)) {
                 func_1505327C(arg0, 68.0f, 4.0f, 0xD, 5);
-            } else if ((!D_800CC2D0[arg0->unk124].disable_run) && (D_800CC2D0[arg0->unk124].heightAboveGround > 70.0f) && (!D_800CC2D0[arg0->unk124].stunned) &&
-                       (func_1505A6F8(&D_800CC2D0[arg0->unk124], arg0) < 100.0f)) {
+            } else if ((!gActors[arg0->unk124].disable_run) && (gActors[arg0->unk124].heightAboveGround > 70.0f) && (!gActors[arg0->unk124].stunned) &&
+                       (func_1505A6F8(&gActors[arg0->unk124], arg0) < 100.0f)) {
                 func_15052F9C(arg0, 180.0f, 5, 0x44, 1, 0x10, 0xFF, 0, 1, 0);
             }
         }
@@ -371,7 +371,7 @@ void func_150ED748(struct127 *arg0) {
         arg0->blinkCode[0] = braking + 0xA;
         arg0->blinkCode[1] = 0x13;
     }
-    if (D_800CC2D0[other].extension->computerControlled) {
+    if (gActors[other].extension->computerControlled) {
         if (arg0->extension->targetIndex >= 0) {
             f32 dx;
             f32 dz;
@@ -386,7 +386,7 @@ void func_150ED748(struct127 *arg0) {
             f32 pitch;
             f32 yaw;
 
-            target = &D_800CC2D0[arg0->extension->targetIndex];
+            target = &gActors[arg0->extension->targetIndex];
             dx = target->x_position - arg0->x_position;
             dz = target->z_position - arg0->z_position;
             distance = sqrtf(dx * dx + dz * dz);
@@ -400,7 +400,7 @@ void func_150ED748(struct127 *arg0) {
             heading = func_150ED234(arg0, target) * 0.017453292f;
             pitch = func_15047D60(heading) * func_15047C00(arg0->roll * 0.017453292f);
             yaw = func_15047C00(heading) * func_15047C00(arg0->pitch * 0.017453292f);
-            tilt = func_150484A0(pitch * 1000.0f, yaw * 1000.0f);
+            tilt = math_atan2(pitch * 1000.0f, yaw * 1000.0f);
             radius = arg0->extension->aimError * 400.0f;
             arg0->extension->turretYaw -=
                 func_150ED1D0(tilt * 57.295776f + arg0->extension->aimError * 10.0f, arg0->extension->turretYaw) * 0.125f;
@@ -424,21 +424,21 @@ void func_150ED748(struct127 *arg0) {
         s32 count;
 
         best = 0.0f;
-        step = 3.0f * D_800BE9A4;
+        step = 3.0f * gFrameTimeStep;
         bestIndex = -1;
         camera = 0;
         count = D_8008FD8C;
         if ((D_800BE616) && (other < 2) && (D_800E0BCE[other])) {
             camera = D_800E0BCE[other] + 1;
         } else {
-            if (D_800BE748[other].button & 1) {
+            if (gControllerPads[other].button & 1) {
                 arg0->extension->turretYaw += step;
             }
-            if (D_800BE748[other].button & 2) {
+            if (gControllerPads[other].button & 2) {
                 arg0->extension->turretYaw -= step;
             }
         }
-        if (D_800CC2D0[idx].extension->firstPersonView) {
+        if (gActors[idx].extension->firstPersonView) {
             camera = other + 1;
         }
         if (!D_800BE616) {
@@ -449,10 +449,10 @@ void func_150ED748(struct127 *arg0) {
                 f32 weight;
 
                 if (i != other) {
-                    if (!D_800BE616 && !(D_800CC2D0[i].unkF8 & 0x40)) {
+                    if (!D_800BE616 && !(gActors[i].unkF8 & 0x40)) {
                         continue;
                     }
-                    weight = func_150ED1D0(func_150ED234(arg0, &D_800CC2D0[i]), arg0->extension->turretYaw);
+                    weight = func_150ED1D0(func_150ED234(arg0, &gActors[i]), arg0->extension->turretYaw);
                     if (weight < 0.0f) {
                         weight = -weight;
                     }
@@ -463,8 +463,8 @@ void func_150ED748(struct127 *arg0) {
                     if (weight > 0.0f) {
                         f32 dx;
 
-                        dx = arg0->x_position - D_800CC2D0[i].x_position;
-                        dz = arg0->z_position - D_800CC2D0[i].z_position;
+                        dx = arg0->x_position - gActors[i].x_position;
+                        dz = arg0->z_position - gActors[i].z_position;
                         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dx holds the x offset and then the distance; the ROM's mov.s $f2,$f0 at 0x150EE610 writes the distance over dx; a separate local adds instructions.
                         dx = sqrtf(dx * dx + dz * dz);
                         if (dx < 7000.0f) {
@@ -483,7 +483,7 @@ void func_150ED748(struct127 *arg0) {
             if (bestIndex != -1) {
                 f32 turn;
 
-                target = &D_800CC2D0[bestIndex];
+                target = &gActors[bestIndex];
                 // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): limit holds the aim height and then the clamp limit; the ROM keeps the height (0x150EE6D8, 0x150EE710) and the limit (0x150EE74C) in $f14; a separate height gets $f0 and scores 330.
                 if (D_800BE616) {
                     limit = target->y_position + 40.0f;
@@ -491,7 +491,7 @@ void func_150ED748(struct127 *arg0) {
                     limit = target->unk_1AA;
                 }
                 turn = func_150ED298(arg0, 0.0f, target->x_position, limit, target->z_position, 0.0f) * 0.001f;
-                limit = 4.0f * D_800BE9A4;
+                limit = 4.0f * gFrameTimeStep;
                 if (turn > limit) {
                     turn = limit;
                 }
@@ -518,7 +518,7 @@ void func_150ED748(struct127 *arg0) {
             struct108 *cam;
             struct126 *state;
 
-            cam = &D_800DBFF0[camera - 1];
+            cam = &gCameras[camera - 1];
             state = cam->unk3D4;
             if (cam->unk3D4->firstPersonView) {
                 f32 pitch;
@@ -563,11 +563,11 @@ void func_150ED748(struct127 *arg0) {
                     result = 1;
                 }
                 for (j = 0; j < D_8008FD8C; j++) {
-                    if (arg0->team != D_800CC2D0[j].team) {
-                        hitX = D_800CC2D0[j].x_position - cam->position.x;
-                        hitZ = D_800CC2D0[j].z_position - cam->position.z;
+                    if (arg0->team != gActors[j].team) {
+                        hitX = gActors[j].x_position - cam->position.x;
+                        hitZ = gActors[j].z_position - cam->position.z;
                         if (sqrtf(hitX * hitX + hitZ * hitZ) + 200.0f < range) {
-                            if (func_151452C4(&cam->position, &dir, (Vec3f *)&D_800CC2D0[j].x_position, 150.0f, &point, &normal,
+                            if (func_151452C4(&cam->position, &dir, (Vec3f *)&gActors[j].x_position, 150.0f, &point, &normal,
                                               &hitDist, &hitTime) &&
                                 (hitDist < range)) {
                                 range = hitDist;
@@ -625,8 +625,8 @@ void func_150EEC84(struct127 *arg0) {
         }
         func_151254F4(temp_s0, var_a1);
         arg0->extension->currentAction = 0x29;
-        D_800BE748[var_a1].button &= 0xFFEF;
-        temp_v1 = (u8 *)&D_800CC2D0[var_a1];
+        gControllerPads[var_a1].button &= 0xFFEF;
+        temp_v1 = (u8 *)&gActors[var_a1];
         temp_v1[0x2FC] |= 1 << temp_s0->viewIndex;
         if (temp_v1[0x10A] != 0) {
             func_1517F488(0xFF, 0, 0, 0xB4, 0x14, temp_s0->viewIndex);

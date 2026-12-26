@@ -14,13 +14,13 @@ s32 func_151BE210(BeamEffect *arg0) {
     Game127060BurstSpark *s = (Game127060BurstSpark *)(arg0 + 1);
     f32 scale;
 
-    s->field24 -= D_800BE9A4;
+    s->field24 -= gFrameTimeStep;
     if (s->field24 < 0.0f) {
         s->field24 = func_150ADA68() * 4.0f;
         s->field18 = func_150ADA68() * s->field10 + s->field08;
     }
     arg0->width += (s->field18 - arg0->width) * 0.35f;
-    s->field28 -= D_800BE9A4;
+    s->field28 -= gFrameTimeStep;
     if (s->field28 < 0.0f) {
         s->field28 = func_150ADA68() * 9.0f;
         if (func_150ADA20() & 1) {
@@ -30,7 +30,7 @@ s32 func_151BE210(BeamEffect *arg0) {
         }
     }
     arg0->height += (s->field1C - arg0->height) * 0.4f;
-    s->field38 -= D_800BE9A4;
+    s->field38 -= gFrameTimeStep;
     if (s->field38 < 0.0f) {
         s->field38 = func_150ADA68() * 10.0f;
         s->field34 = func_150ADA68() * s->field30 + s->field2C;
@@ -57,7 +57,7 @@ void *func_151BE4B8(BeamEffect *owner, s16 arg1) {
     linked = ((Game127060BurstSpark *)(owner + 1))->owner;
     if ((linked->unique_id != ((Game127060BurstSpark *)(owner + 1))->id) ||
         (state = (Game127060BurstSpark *)(owner + 1), linked->interaction_state == 0)) {
-        func_1516972C(owner);
+        effect_destroy(owner);
         return 0;
     }
     if (!(state->field58 & 1)) {
@@ -95,7 +95,7 @@ void func_151BE558(void *arg0, void *arg1, u8 arg2) {
 
         if ((temp_v1 == (s32)temp_v0->actor) ||
             (((EffectEvent *)arg1)->unk_04.key == temp_v0->actorKey)) {
-            func_1516972C((u8 *)arg0);
+            effect_destroy((u8 *)arg0);
         }
     }
 }
@@ -134,7 +134,7 @@ s32 func_151BE6CC(void *arg0) {
 
     choices = D_800AA7A8;
     state = &((FlareBeamEffect *)arg0)->flare;
-    ((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 -= D_800BE9E4;
+    ((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 -= gFrameTicks;
     if (((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 < 0) {
         ((FlareBeamEffect *)arg0)->beam.texture = (s8)choices.values[func_150ADA20() & 3];
         ((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 = (s16)((func_150ADA20() & 7) + 3);

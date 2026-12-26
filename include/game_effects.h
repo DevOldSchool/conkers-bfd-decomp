@@ -5,7 +5,7 @@
 #include "game_collision.h"
 
 /*
- * Effect objects. func_15167A68(type, group, size, ...) allocates one: a base
+ * Effect objects. effect_create(type, group, size, ...) allocates one: a base
  * structure that belongs to the code which draws and updates that kind of
  * effect, followed at once by the payload of the unit that asked for it. The
  * payload of `effect` is therefore `effect + 1`. The class table D_8008B4A8
@@ -30,7 +30,7 @@ typedef struct EffectLights {
 /* Types 0x23 and 0x5F, game_1765E0.c. Runs a callback every frame and another when its timer ends. */
 typedef struct TimedEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68; events 0xF and 0x10 end the effects with one value
+    u8 unk_0C;              // the fifth argument of effect_create; events 0xF and 0x10 end the effects with one value
     u8 flags;               // bit 0: count the timer down
     s16 timer;
     s8 expiredCallback;     // row of D_8008A4C0, -1 for none
@@ -54,7 +54,7 @@ typedef struct GameAF328State {
  */
 typedef struct SweepEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0C;              // the fifth argument of effect_create
     u8 unk_0D[3];
     Vec3f position;
     Vec3f target;
@@ -253,12 +253,12 @@ typedef struct LightSettings {
 } LightSettings;
 
 /*
- * Type 0x35, effects/light.c. Moves or changes a light of the level: func_151602C0 makes the light too, func_1516037C
+ * Type 0x35, effects/light.c. Moves or changes a light of the level: light_effect_create makes the light too, func_1516037C
  * is given one. What follows the object depends on the callbacks.
  */
 typedef struct LightEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0C;              // the fifth argument of effect_create
     u8 unk_0D;
     LightSettings settings;
     struct PointLight *light;
@@ -447,8 +447,8 @@ typedef struct MeshEffect {
     MeshModel *model;
     s32 verticesSize;
     s32 displayList;
-    void *vertices[2][4];   // by D_800BE9C0 and view
-    u8 matrices[2][0x40];   // by D_800BE9C0
+    void *vertices[2][4];   // by gFrameBufferIndex and view
+    u8 matrices[2][0x40];   // by gFrameBufferIndex
 } MeshEffect;               // size 0xF8
 
 /*
@@ -653,7 +653,7 @@ typedef struct BloodDripEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
-    s32 unk_10[2];          // by D_800BE9C0
+    s32 unk_10[2];          // by gFrameBufferIndex
     u8 actorKey;            // the actor's unique_id
     u8 unk_19[3];
     struct struct127 *actor;
@@ -780,7 +780,7 @@ typedef struct AnimatedModelEffect {
     u8 unk_71[3];
     void *unk_74;
     void *unk_78;           // func_1503F62C fills it in
-    f32 matrices[2][16];    // by D_800BE9C0
+    f32 matrices[2][16];    // by gFrameBufferIndex
     EffectLights lights;
     u8 unk_11C[4];
 } AnimatedModelEffect;      // size 0x120
@@ -817,7 +817,7 @@ typedef struct FlatQuadEffect {
 /* Type 0x21, game_1BA670.c: func_1518E3C4 allocates it. Emits particles from the joints of an actor. */
 typedef struct JointEmitterEffect {
     EffectLink link;
-    u8 unk_0C;              // the fifth argument of func_15167A68
+    u8 unk_0C;              // the fifth argument of effect_create
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
     s32 unk_14;
@@ -1065,7 +1065,7 @@ typedef struct Game1FC830ImpactResources {
 /* D_800A74D8: the settings of the "fire on a character" effect for one character model, 0x50 bytes. func_1518F5D0 of
  * game_1BC650 copies one record to offset 0x34 of the effect; the other functions of that unit read the copy. */
 typedef struct Game1BC650Record {
-    f32 rate;           // func_1518F7C4: counter += (rate + random * rateRange) * D_800BE9A4
+    f32 rate;           // func_1518F7C4: counter += (rate + random * rateRange) * gFrameTimeStep
     f32 rateRange;
     f32 burst;          // func_1518F89C: counter = burst + burstRange * random
     f32 burstRange;
@@ -1108,7 +1108,7 @@ typedef struct Game1944C0MovingEffect {
     EffectLink link;
     u8 unk_0C[4];
     struct TextureSource *source;
-    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of func_1513F4E4 (high half); update callbacks use it their own way, see func_15168B44
+    s32 unk_14;             // with flag 0x100 the draw function reads a row of D_800A4AC8 (low half) and the argument of render_set_combine_mode (high half); update callbacks use it their own way, see func_15168B44
     s32 unk_18;
     s16 frame, step;
     s16 x, y, z;
@@ -1146,7 +1146,7 @@ typedef struct CharacterFireDamage {
 } CharacterFireDamage;
 
 /* D_800A74D4: the one effect kind of func_1518F45C (game_1BC650), which copies the whole struct to a local and passes
- * the address of value as a list of length 1 to func_15169260. */
+ * the address of value as a list of length 1 to effect_send_event. */
 typedef struct Game1BC650DispatchDescriptor {
     s32 value;
 } Game1BC650DispatchDescriptor;
@@ -1267,7 +1267,7 @@ typedef struct GameFF0E0Placement {
 } GameFF0E0Placement;
 
 /* One row of D_8008A0B4, game_16EE20.c: an effect that the selector callback of an actor's model (D_8008A084) can ask
- * for. func_15141E38 makes a timed object for it (func_15149130) and attaches it to the actor with id 0x1A;
+ * for. func_15141E38 makes a timed object for it (timer_callback_object_create) and attaches it to the actor with id 0x1A;
  * func_15141A7C then calls handler(actor, its own second argument, the object's timer) for every such object. */
 typedef struct ActorEffectHandler {
     void (*handler)();      // no parameter list: func_15141A7C calls it with three arguments in its loop and with four directly
@@ -1422,7 +1422,7 @@ typedef struct SoundSource {
     u32 key;                // may be an actor
     s16 cents;
     u8 unk_22[2];
-    u16 handle;             // of the sound itself, func_100111C8 stops it
+    u16 handle;             // of the sound itself, sound_stop stops it
 } SoundSource;
 
 typedef struct Game19A8B0Motion {
@@ -1678,7 +1678,7 @@ typedef struct Game1844C0Transform {
  * upright textured sprite; func_150A6860 draws it and func_15168870 steps it.
  */
 typedef struct Game1944C0SpritePacket {
-    Vtx vertices[2][4];     // by D_800BE9C0
+    Vtx vertices[2][4];     // by gFrameBufferIndex
     s32 unk_80;
     s16 unk_84;
     s16 unk_86;

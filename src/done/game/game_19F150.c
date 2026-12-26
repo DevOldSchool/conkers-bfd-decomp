@@ -32,7 +32,7 @@ typedef struct Game19F150Object {
 Game19F150Object *func_15171CA0(s16 arg0, u16 arg1, u8 arg2, s32 arg3, s32 arg4, s32 arg5, u8 arg6, s32 group) {
     Game19F150Object *var_v1;
 
-    var_v1 = func_15167A68(arg5 == 0 ? 0xF : 0x43, group, 0x60, 1, arg6, 1);
+    var_v1 = effect_create(arg5 == 0 ? 0xF : 0x43, group, 0x60, 1, arg6, 1);
     if (var_v1 == 0) {
         return 0;
     }
@@ -62,7 +62,7 @@ void func_15171D4C(f32 positionX, f32 arg1, f32 positionZ, s16 arg3,
         if (!(arg9 & 2)) {
             if (func_15172B20((s32)object->unk_10, positionX, arg1, positionZ, yaw, arg7, arg8,
                               D_8008CA4C[object->field_58]->width) == 0) {
-                func_1516972C(object);
+                effect_destroy(object);
             }
         } else {
             object->unk_10[0].v.ob[0] = object->unk_10[3].v.ob[0] = positionX - (f32)arg8;
@@ -94,7 +94,7 @@ void func_15171F04(f32 positionX, f32 positionY, f32 positionZ, s32 surface,
         if (func_151725FC(&object->unk_10[0].v, surface, positionX, positionY,
                           positionZ, 0.0f, arg7,
                           D_8008CA4C[object->field_58]->width) == 0) {
-            func_1516972C(object);
+            effect_destroy(object);
         }
     }
 }
@@ -107,7 +107,7 @@ void func_15171FC0(Game19F150Object *arg0) {
     if (temp_v0 < -1) {
         arg0->field_50 = temp_v0 + 1;
         if (arg0->field_50 == -1) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else {
         if (temp_v0 == 0) {
@@ -116,8 +116,8 @@ void func_15171FC0(Game19F150Object *arg0) {
         }
         if (temp_v0 != -1) {
             if (!(arg0->field_59 & 4)) {
-                if (D_800BE9E4 < temp_v0) {
-                    arg0->field_50 = temp_v0 - D_800BE9E4;
+                if (gFrameTicks < temp_v0) {
+                    arg0->field_50 = temp_v0 - gFrameTicks;
                 } else {
                     arg0->field_50 = 0;
                 }
@@ -140,7 +140,7 @@ typedef struct Game1720C4Owner {
 } Game1720C4Owner;
 
 s32 func_15094F70(s32, TextureSource *, s32, void *, s32, s32, s32, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
     s32 red;
@@ -214,7 +214,7 @@ Gfx *func_151720C4(Gfx *gdl, Game19F150Object *arg1, s32 arg2) {
         }
         // RULE-EXCEPTION: uninitialised read, when cycle == wantCycle the reference loads modeH and modeL from homes it never stored on that path (0x151721E8 beq $t0,$v1 to 0x151722BC lw $t5,0x84($sp); 0x151722DC lw $a2,0x80($sp)); initialising both to 0 scores 3738
         // RULE-EXCEPTION: cast, changed is a word (0x151720E4 sw $t6,0x8C($sp); 0x151721EC lw $t3,0x8C($sp)) passed as the callee's u8 * (0x151721D8 addiu $a3,$sp,0x8C); a u8 changed scores 1005
-        gdl = func_15142FBC(gdl, modeH | G_TP_PERSP | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_DISABLE, modeL, (u8 *)&changed);
+        gdl = render_set_other_mode(gdl, modeH | G_TP_PERSP | D_800D2C9C | G_TF_BILERP | G_TC_FILT | G_CD_NOISE | G_AD_DISABLE, modeL, (u8 *)&changed);
         if (!(arg1->field_59 & 8)) {
             if (descriptor->format == 0) {
                 if (arg1->field_56 != 0) {
@@ -418,7 +418,7 @@ s32 func_15172B20(s32 vtx, f32 positionX, f32 arg2, f32 positionZ, f32 yaw,
  */
 
 Gfx D_8008CC30[] = {
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPClearGeometryMode(G_CULL_BOTH | G_FOG | G_LOD),
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsDPPipeSync(),

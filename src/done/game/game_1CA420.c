@@ -152,7 +152,7 @@ typedef struct Game1CA420TrailSpawn {
 
 struct Game1CA420Transform;
 s32 func_1519E304(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 group) {
@@ -210,7 +210,7 @@ s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 gro
     result = func_15147A80(&locals.spawn, (void *)0x60, 0x24, 3, 3, 3,
                            0, 0, 0, arg4, group);
     if (result != 0) {
-        func_10022EC0(result->packet, &locals.data, sizeof(locals.data));
+        memcpy(result->packet, &locals.data, sizeof(locals.data));
     }
     return (s32)result;
 }
@@ -270,17 +270,17 @@ s32 func_1519D240(Game1CA420Trail *arg0) {
             velocity = &((Game1CA420Particle *)base)[index];
             delay = particle->delay;
             particle->velocity.x *= data->field30;
-            particle->velocity.y += data->field24 * D_800BE9A4;
+            particle->velocity.y += data->field24 * gFrameTimeStep;
             particle->velocity.z *= data->field30;
-            particle->position.x += velocity->velocity.x * D_800BE9A4;
-            particle->position.y += velocity->velocity.y * D_800BE9A4;
-            particle->position.z += velocity->velocity.z * D_800BE9A4;
+            particle->position.x += velocity->velocity.x * gFrameTimeStep;
+            particle->position.y += velocity->velocity.y * gFrameTimeStep;
+            particle->position.z += velocity->velocity.z * gFrameTimeStep;
             if (delay > 0) {
-                particle->delay = delay - D_800BE9E4;
+                particle->delay = delay - gFrameTicks;
             } else {
-                particle->fade -= D_800BE9E4 * data->field46;
+                particle->fade -= gFrameTicks * data->field46;
             }
-            particle->angle += D_800BE9A4 * data->field34;
+            particle->angle += gFrameTimeStep * data->field34;
             if (particle->fade < 0) {
                 data->flags &= ~2;
                 if (index != arg0->head) {
@@ -356,16 +356,16 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
         link.actor = data->owner;
         link.generation = ((Game1CA420TrailOwner *)data->owner)->generation;
         link.value = data->field4C;
-        effect = func_151491F4(arg0->lifetime, -1, 8, (arg0->flags & 1) ? 1 : 0, 2, 0xC, 0xFF, 0);
+        effect = timer_callback_object_create_without_draw_callback(arg0->lifetime, -1, 8, (arg0->flags & 1) ? 1 : 0, 2, 0xC, 0xFF, 0);
         if (effect != NULL) {
-            func_10022EC0(&effect->link, &link, sizeof(link));
+            memcpy(&effect->link, &link, sizeof(link));
             if (func_1514ED3C(((Game1CA420TrailOwner *)data->owner)->links, arg0, NULL) != 0) {
                 func_1514EC1C((s32)effect, (s32)data->owner, 0x11);
             }
         }
         return 1;
     }
-    data->field2C += data->field28 * D_800BE9A4;
+    data->field2C += data->field28 * gFrameTimeStep;
     if (data->field2C > 1.0f) {
         f32 time;
         f32 stepTime;
@@ -381,7 +381,7 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
         f32 inverse;
 
         inverse = 1.0f / data->field2C;
-        time = data->field20 + D_800BE9A4;
+        time = data->field20 + gFrameTimeStep;
         stepTime = time * inverse;
         position = data->transformed;
         angle = data->field38 + data->field34 * time;
@@ -393,9 +393,9 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
         stepY = delta.y * inverse;
         stepZ = delta.z * inverse;
         stepAngle = angleDelta * inverse;
-        velocity.x = (arg0->current.x - oldX) * D_800BE9A8;
+        velocity.x = (arg0->current.x - oldX) * gFrameTimeStepInverse;
         velocity.y = 0.0f;
-        velocity.z = (arg0->current.z - oldZ) * D_800BE9A8;
+        velocity.z = (arg0->current.z - oldZ) * gFrameTimeStepInverse;
         do {
             Game1CA420Particle *particle;
 
@@ -474,10 +474,10 @@ typedef struct Game1CA420Vertex {
 } Game1CA420Vertex;
 
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
@@ -543,10 +543,10 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
                 } while (remaining != 0 && cursor != arg0->tail);
             }
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
-            gdl = func_15142C10(gdl, data->field40, data->field40, data->field40, 0xFF, &flag);
-            gdl = func_1513F4E4(gdl, 6, &flag);
-            gdl = func_15142B7C(gdl, 1, 0x160600);
-            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = render_set_env_color(gdl, data->field40, data->field40, data->field40, 0xFF, &flag);
+            gdl = render_set_combine_mode(gdl, 6, &flag);
+            gdl = render_set_geometry_mode(gdl, 1, 0x160600);
+            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -626,7 +626,7 @@ Gfx *func_1519D9F4(Game1CA420Trail *arg0, Gfx *gdl, s16 arg2) {
                 gSP1Triangle(gdl++, 0, 1, 2, 0);
                 gSP1Triangle(gdl++, 1, 3, 2, 0);
                 if (previousShade < shade) {
-                    func_10022EC0(vtx, vtx - 2, 0x20);
+                    memcpy(vtx, vtx - 2, 0x20);
                     vtx[-2].s -= 0x4000;
                     vtx++;
                     vtx[-2].s -= 0x4000;
@@ -718,7 +718,7 @@ void func_1519E3BC(void *owner, s16 initialTimer, u8 arg2, s32 group) {
     func_1519E688();
     func_1519D030(owner, 3, 0x12C, 0, arg2, group);
     func_1519D030(owner, 4, 0x12C, 0, arg2, group);
-    func_151491F4(initialTimer, 6, -1, 1, 3, 0, arg2, group);
+    timer_callback_object_create_without_draw_callback(initialTimer, 6, -1, 1, 3, 0, arg2, group);
 }
 typedef struct Game1CA420OwnerLink {
     struct127 *actor;
@@ -766,7 +766,7 @@ void func_1519E570(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0) {
         if (arg1->subject.object == link->actor ||
             arg1->unk_04.key == link->generation) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (arg2 == 0x2D) {
         if (link->actor == arg1->subject.object) {
@@ -781,7 +781,7 @@ void func_1519E570(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
 void func_1519E61C(void *arg0, s32 arg1, u8 arg2) {
     if ((arg2 == 0) || (arg2 == 9)) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
     }
 }
 void func_1519E65C(s32 arg0) {
@@ -794,7 +794,7 @@ void func_1519E688(void) {
     func_15147D64((u8 *)0, 9);
 }
 void func_1519E688(void);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void func_1519E6BC(u8 *actor) {
     Game1CA420Link link;
@@ -805,9 +805,9 @@ void func_1519E6BC(u8 *actor) {
         link.value = 0;
         link.actor = actor;
         link.generation = actor[0x3B];
-        result = func_151491F4(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
+        result = timer_callback_object_create_without_draw_callback(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
         if ((D_800E0920 = result) != 0) {
-            func_10022EC0(result + 1, &link, sizeof(link));
+            memcpy(result + 1, &link, sizeof(link));
         }
     }
 }
@@ -825,7 +825,7 @@ void func_1519E754(TimedEffect *arg0) {
         remove = 1;
     }
     if (remove == 0) {
-        link->value += D_800BE9E4;
+        link->value += gFrameTicks;
         if (link->actor->animationId.uh != 0x7C) {
             remove = 1;
             if (link->value > 200) {
@@ -850,7 +850,7 @@ void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
             (arg1->unk_04.key == temp_v0->actorKey)) {
             u8 *owner = (u8 *)arg0;
 
-            func_1516972C(owner);
+            effect_destroy(owner);
             D_800E0920 = 0;
         }
     } else if (temp_t6 == 0x2D) {

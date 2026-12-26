@@ -41,16 +41,16 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
     }
     if (arg2 != NULL) {
         if (D_800C35EA[0] == 0) {
-            if (D_800BE9A4 < 2.0f) {
-                arg1 = D_800BE9A4 * arg1;
+            if (gFrameTimeStep < 2.0f) {
+                arg1 = gFrameTimeStep * arg1;
             } else {
                 arg1 = arg1 + arg1;
             }
         } else {
-            arg1 = D_800BE9A4;
+            arg1 = gFrameTimeStep;
         }
     }
-    if (D_800BEA0C != 0) {
+    if (gFrameTimeDivisor != 0) {
         arg1 = 0.0f;
     }
     limit = arg0->end;
@@ -66,7 +66,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
     if (arg2 != NULL) {
         flags |= arg2->unkF4 & 0xE;
         arg2->motionFlags &= 0xFFFB;
-        D_800C3E78 = arg2 - D_800CC2D0;
+        gDebugActorIndex = arg2 - gActors;
         D_800D154C = arg2;
     }
     changed = 0;
@@ -142,7 +142,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, struct127 *arg2, s32 arg3) {
         }
     }
     if (arg0->countdown > 0) {
-        arg0->countdown -= arg0->step * D_800BE9E4;
+        arg0->countdown -= arg0->step * gFrameTicks;
     }
     if (arg2 != NULL) {
         if (changed) {
@@ -159,7 +159,7 @@ void func_1507C22C(s32 arg0) {
     s32 animation;
 
     for (i = 0; i < 25; i++) {
-        entry = &D_800CC2D0[i];
+        entry = &gActors[i];
         if (entry->interaction_state == 0) continue;
         if (entry->unk25C & 0x200) continue;
         if ((arg0 != 0) && (entry->unk5 != 4)) continue;

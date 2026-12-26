@@ -127,7 +127,7 @@ typedef struct Game1E6B40Pulse {
     u8 alpha;
 } Game1E6B40Pulse;
 
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_151B9964(Game1E6B40Pulse *arg0) {
@@ -148,17 +148,17 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
     if (mode == 1) {
         // RULE-EXCEPTION: in-place update, the reference loads the phase byte into the variable's register (lbu $a0,0x3B($s0) at 0x151B9990) before adding; `phase = arg0->phase + ...` scores 350
         phase = arg0->phase;
-        phase += D_800BE9E4 * 4 + D_800BE9E4 * 2;
+        phase += gFrameTicks * 4 + gFrameTicks * 2;
         arg0->phase = phase;
         arg0->decay = arg0->decay * 0.99f;
         decay = arg0->decay;
-        arg0->scaleX = (func_15048A40(phase) + 3.0f) * decay * 0.33333334f;
-        arg0->scaleZ = (func_150489B0(phase) + 3.0f) * decay * 0.33333334f;
+        arg0->scaleX = (math_sin_byte(phase) + 3.0f) * decay * 0.33333334f;
+        arg0->scaleZ = (math_cos_byte(phase) + 3.0f) * decay * 0.33333334f;
     } else {
         scale = arg0->scaleX;
         target = arg0->packed >> 16;
         if (target != scale) {
-            value = scale - D_800BE9E4 * 4;
+            value = scale - gFrameTicks * 4;
             if (value < target) {
                 value = target;
             }
@@ -182,7 +182,7 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
             chance = func_150ADA20() & 0xFF;
             if (chance < 0xF) {
                 func_150ADA20();
-                func_10010F88(0x70, 0x1388, 0, 0, 0, arg0->x, height, arg0->z, 0x1F4, 0x7D0);
+                sound_play(0x70, 0x1388, 0, 0, 0, arg0->x, height, arg0->z, 0x1F4, 0x7D0);
             }
         }
     } else {
@@ -215,7 +215,7 @@ void func_151B9BF0(s32 resource, s32 arg1, s16 arg2, s16 arg3, s16 arg4,
     s16 lifetime, s32 position, u8 arg14, s32 group) {
     Game1E6B40Controller *temp_v0;
 
-    temp_v0 = func_15167A68(7, group, 0x2C, 0, (s32)arg14, 1);
+    temp_v0 = effect_create(7, group, 0x2C, 0, (s32)arg14, 1);
     if (temp_v0 != 0) {
         temp_v0->resource = resource;
         temp_v0->mode = arg1;
@@ -273,9 +273,9 @@ void func_151B9CB0(u8 *arg0) {
         i++;
     } while (i != 4);
     remaining = controller->lifetime;
-    remaining -= D_800BE9E4;
+    remaining -= gFrameTicks;
     if (remaining < 0) {
-        func_1516972C(arg0);
+        effect_destroy(arg0);
         return;
     }
     ((Game1E6B40Controller *)arg0)->lifetime = remaining;

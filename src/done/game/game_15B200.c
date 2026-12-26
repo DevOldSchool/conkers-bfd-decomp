@@ -99,7 +99,7 @@ void func_1512DD50(Game15B200Actor *actor) {
 
 f32 sqrtf(f32);
 __pragma(1, sqrtf);
-void func_150495B0(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 
 void func_1512DEA4(Game15B200Actor *actor) {
     Game15B200Camera *camera;
@@ -153,9 +153,9 @@ void func_1512DEA4(Game15B200Actor *actor) {
         camera->maximum = 40.0f;
         return;
     }
-    func_150495B0(&camera->acceleration, 10.0f, &camera->accelerationVelocity, 0.6f, 1.4f, actor->timestep);
-    func_150495B0(&camera->maximum, 10.0f, &camera->maximumVelocity, 0.6f, 1.4f, actor->timestep);
-    func_150495B0(&actor->position.x, camera->target.x, &actor->velocity.x, camera->acceleration, camera->maximum, actor->timestep);
-    func_150495B0(&actor->position.y, camera->target.y, &actor->velocity.y, camera->acceleration, camera->maximum, actor->timestep);
-    func_150495B0(&actor->position.z, camera->target.z, &actor->velocity.z, camera->acceleration, camera->maximum, actor->timestep);
+    math_spring_to_target(&camera->acceleration, 10.0f, &camera->accelerationVelocity, 0.6f, 1.4f, actor->timestep);
+    math_spring_to_target(&camera->maximum, 10.0f, &camera->maximumVelocity, 0.6f, 1.4f, actor->timestep);
+    math_spring_to_target(&actor->position.x, camera->target.x, &actor->velocity.x, camera->acceleration, camera->maximum, actor->timestep);
+    math_spring_to_target(&actor->position.y, camera->target.y, &actor->velocity.y, camera->acceleration, camera->maximum, actor->timestep);
+    math_spring_to_target(&actor->position.z, camera->target.z, &actor->velocity.z, camera->acceleration, camera->maximum, actor->timestep);
 }

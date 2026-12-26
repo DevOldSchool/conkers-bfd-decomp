@@ -18,7 +18,7 @@ void func_1512E4B0(struct108 *state) {
     if (state->viewIndex == 3) {
         var_a1 = 1;
     }
-    temp_v0 = &D_800CC2D0[var_a1];
+    temp_v0 = &gActors[var_a1];
     state->lookAt.x = temp_v0->x_position;
     state->lookAt.y = temp_v0->y_position + 150.0f;
     state->lookAt.z = temp_v0->z_position;

@@ -51,7 +51,7 @@ extern void func_150B0C58(struct127 *arg0, u8 arg1, s32 arg2);
 void func_150B0C34(void *owner) {
     func_150B0C58(owner, 0xFF, 1);
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef struct GameDDF10B0C58Packet {
     void *owner;
     u8 type;
@@ -66,9 +66,9 @@ void func_150B0C58(struct127 *owner, u8 arg1, s32 group) {
     packet.owner = owner;
     packet.type = owner->unique_id;
     packet.value = 0.0f;
-    temp_v0 = func_15149130(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, group);
+    temp_v0 = timer_callback_object_create(0x12C, -1, 0x58, -1, 0, 0x43, 0xC, arg1, group);
     if (temp_v0 != 0) {
-        func_10022EC0(temp_v0 + 1, &packet, 0xC);
+        memcpy(temp_v0 + 1, &packet, 0xC);
     }
 }
 void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
@@ -76,7 +76,7 @@ void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
 }
 void func_150B0A60(struct127 *, struct127 *, f32 *, f32 *, f32 *, s16 *);
 void func_1514373C(f32, f32, f32 *, f32 *);
-void func_15143794(s16, s16, f32, void *);
+void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
 void func_150B0D20(u8 *arg0) {
@@ -101,7 +101,7 @@ void func_150B0D20(u8 *arg0) {
         return;
     }
     idx = owner->unk124;
-    player = &D_800CC2D0[idx];
+    player = &gActors[idx];
     big = 0;
     if (player->extension->unk_4F == 2) {
         f32 size;
@@ -117,10 +117,10 @@ void func_150B0D20(u8 *arg0) {
         }
     }
     if (big != 0) {
-        state->value += (D_8009F860[big] + func_150ADA68() * D_8009F868[big]) * D_800BE9A4;
+        state->value += (D_8009F860[big] + func_150ADA68() * D_8009F868[big]) * gFrameTimeStep;
         if (state->value > 1.0f) {
             if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&motion) == 0) {
-                motion = &D_800A5480;
+                motion = &gVectorZero;
             }
             func_1514373C(owner->yaw * 0.017453292f, 1.0f,
                           &forward[0], &forward[1]);
@@ -129,7 +129,7 @@ void func_150B0D20(u8 *arg0) {
             do {
                 func_150B0A60(owner, player, forward, side, position, &angle);
                 choice = func_150ADA20();
-                func_15143794(angle, (s16)(choice % 26U - 41),
+                math_spherical_to_vector(angle, (s16)(choice % 26U - 41),
                               func_150ADA68() * 3.77f + 4.06f, velocity);
                 velocity[0] -= motion->x * 0.9250001f;
                 velocity[2] -= motion->z * 0.9250001f;

@@ -40,7 +40,7 @@ void func_151A6B68(struct127 *arg0, s32 arg1) {
         actor = node->field_38;
     }
     if (actor != 0) {
-        actor_index = actor - D_800CC2D0;
+        actor_index = actor - gActors;
     } else {
         actor_index = -1;
     }
@@ -54,7 +54,7 @@ Game1D3FC0Node *func_151A6BD8(s32 arg0) {
 
     outer = 0; outer_loop: inner = 0;
 inner_loop:
-    node = (Game1D3FC0Node *)D_800DCE50[inner][D_800A5770[outer]];
+    node = (Game1D3FC0Node *)gEffectLists[inner][D_800A5770[outer]];
     if (node != 0) {
 node_loop:
         if ((node->unk_13 == 0x2C) &&

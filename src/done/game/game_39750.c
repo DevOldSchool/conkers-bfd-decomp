@@ -150,7 +150,7 @@ typedef struct Game39750Effect {
     u8 pad4C[0xC];
 } Game39750Effect;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 #define RANDF() ((f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * inv)
@@ -288,7 +288,7 @@ void func_1500C8D0(struct178 *arg0, f32 arg1) {
             packet.visibility = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
             result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extra, 0x1C);
+                memcpy(result + 1, &extra, 0x1C);
             }
             count -= 1.0f;
         } while (count > 1.0f);
@@ -359,7 +359,7 @@ void func_1500CE4C(struct178 *arg0, f32 arg1) {
             effect.visibility = func_1510FD20(effect.pos[0], effect.pos[2]);
             result = func_1513D2F0(&effect, D_800A4AA0, 0x23, 0, 0, 0x1E, 0, 3, 0xFF, 0x1C, 0xFF, 1);
             if (result != NULL) {
-                func_10022EC0((u8 *)(result + 1), extra, 0x1C);
+                memcpy((u8 *)(result + 1), extra, 0x1C);
             }
             count -= 1.0f;
         } while (count > 1.0f);
@@ -610,7 +610,7 @@ void func_1500DE88(struct178 *arg0, f32 arg1) {
             packet.visibility = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
             result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);
             if (result != NULL) {
-                func_10022EC0(result + 1, &extra, 0x1C);
+                memcpy(result + 1, &extra, 0x1C);
             }
             count -= 1.0f;
         } while (count > 1.0f);

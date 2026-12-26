@@ -37,9 +37,9 @@ void func_150DE32C(s32 arg0, s32 groundY, s32 arg2) {
     ids = D_80088950;
     actions = D_80088958;
     for (i = 0; i < 8; i++) {
-        if (func_150A32B4(&D_800D3098[ids.bytes[i]], arg0, groundY, arg2) != 0) {
+        if (func_150A32B4(&gZones[ids.bytes[i]], arg0, groundY, arg2) != 0) {
             if (actions.bytes[i] != 0) {
-                object = func_151149AC(actions.bytes[i]);
+                object = placed_object_find_by_id(actions.bytes[i]);
                 object->state = (object->state & ~3) | 3;
             } else {
                 func_150A2864(ids.bytes[i], 1);
@@ -82,7 +82,7 @@ void func_150DE458(void *arg0) {
     s32 (*cursor)[2];
 
     if ((state->state & 3) == 3) {
-        step = D_800BE9E4;
+        step = gFrameTicks;
         state->rotation[0] += state->spin[0] * step;
         angle = state->rotation[0];
         if (angle < 0.0f) {
@@ -105,11 +105,11 @@ void func_150DE458(void *arg0) {
             state->rotation[2] = angle - 360.0f;
         }
         timer = state->timer;
-        state->velocity[1] -= state->gravity * D_800BE9E4;
-        state->position[0] += state->velocity[0] * D_800BE9E4;
-        state->position[1] += state->velocity[1] * D_800BE9E4;
-        state->position[2] += state->velocity[2] * D_800BE9E4;
-        timer -= D_800BE9E4;
+        state->velocity[1] -= state->gravity * gFrameTicks;
+        state->position[0] += state->velocity[0] * gFrameTicks;
+        state->position[1] += state->velocity[1] * gFrameTicks;
+        state->position[2] += state->velocity[2] * gFrameTicks;
+        timer -= gFrameTicks;
         if (timer > 0) {
             state->timer = timer;
         } else {
@@ -126,12 +126,12 @@ void func_150DE458(void *arg0) {
 }
 
 void func_150DE6D8(PlacedObject *arg0) {
-    arg0->y = (s16)(s32)((func_15048A40(arg0->unk_7C.w >> 3) * 10.2f) + 1130.0f);
-    arg0->angleX = (func_15048A40(arg0->unk_80.w >> 3) * 1.1f);
-    arg0->angleZ = (func_15048A40(arg0->unk_84.w >> 3) * 1.1f);
-    arg0->unk_7C.w = (arg0->unk_7C.w + (D_800BE9E4 * 0xC));
-    arg0->unk_80.w = (arg0->unk_80.w + (D_800BE9E4 * 0x10));
-    arg0->unk_84.w = (arg0->unk_84.w + (D_800BE9E4 * 0x18));
+    arg0->y = (s16)(s32)((math_sin_byte(arg0->unk_7C.w >> 3) * 10.2f) + 1130.0f);
+    arg0->angleX = (math_sin_byte(arg0->unk_80.w >> 3) * 1.1f);
+    arg0->angleZ = (math_sin_byte(arg0->unk_84.w >> 3) * 1.1f);
+    arg0->unk_7C.w = (arg0->unk_7C.w + (gFrameTicks * 0xC));
+    arg0->unk_80.w = (arg0->unk_80.w + (gFrameTicks * 0x10));
+    arg0->unk_84.w = (arg0->unk_84.w + (gFrameTicks * 0x18));
 }
 
 /*

@@ -69,8 +69,8 @@ typedef struct GameC4DC0Owner {
 
 
 s32 func_15082A44(SpawnRecord *, s32, s32, s32, s32);
-s32 func_15083E0C(s32);
-void *func_15083E90(u8);
+s32 spawn_find_index_by_id(s32);
+void *actor_find_by_id(u8);
 
 s32 func_15097910(s32 arg0, s32 *arg1) {
     s32 result;
@@ -79,15 +79,15 @@ s32 func_15097910(s32 arg0, s32 *arg1) {
     struct127 *entry;
 
     selector = arg0 & 0xFF;
-    result = func_15083E0C(selector);
+    result = spawn_find_index_by_id(selector);
     if (result != -1) {
-        entry = func_15083E90(((u8 *)&selector)[3]);
+        entry = actor_find_by_id(((u8 *)&selector)[3]);
         if (entry == 0) {
             D_800D20FC[result].inactive = 0;
             if (func_15082A44(&D_800D20FC[result], result, 0, 0, 0) == 0) {
                 return -1;
             }
-            index = func_15083E0C(((u8 *)&selector)[3]);
+            index = spawn_find_index_by_id(((u8 *)&selector)[3]);
             result = index;
         } else {
             result = entry->spawnIndex;
@@ -100,12 +100,12 @@ s32 func_15097910(s32 arg0, s32 *arg1) {
 }
 void func_15060F28(u8 *, s32);
 s32 func_15053430(u8 *);
-u8 *func_1505EEF4(s32);
+u8 *actor_find_by_spawn_index(s32);
 
 s32 func_150979CC(s32 arg0, s32 *arg1) {
     u8 *object;
 
-    object = func_1505EEF4(arg0);
+    object = actor_find_by_spawn_index(arg0);
     if (object == NULL) {
         return 0;
     }
@@ -123,7 +123,7 @@ s32 func_150979CC(s32 arg0, s32 *arg1) {
     }
     return 0xF423F;
 }
-ActorAttachment *func_1503195C(struct127 *, s32, s32);
+ActorAttachment *actor_find_attachment(struct127 *, s32, s32);
 void func_15042D78(u8);
 void func_150432CC(s32, s32);
 void func_150432FC(s16, s16);
@@ -153,7 +153,7 @@ void func_150836CC(void *, s32);
 s32 func_15084000(s32);
 void func_15085410(void *, s32);
 void func_15085710(s16, s16, s32);
-s32 func_150859AC(s16, s16);
+s32 player_get_stat(s16, s16);
 s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
 s32 func_15086D48(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
@@ -168,7 +168,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     struct127 *actor;
     s32 point;
 
-    actor = (struct127 *)func_1505EEF4(arg0);
+    actor = (struct127 *)actor_find_by_spawn_index(arg0);
     if (actor == NULL) {
         return 0;
     }
@@ -248,7 +248,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x14:
         actor->scriptKey = arg2[2];
         D_800D154C = actor;
-        D_800C3E78 = D_800D154C - D_800CC2D0;
+        gDebugActorIndex = D_800D154C - gActors;
         actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
@@ -281,7 +281,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         value = arg2[2];
         func_15042D78(0);
-        switch (D_80082FA0) {
+        switch (gViewLastIndex) {
         case 2:
         case 3:
             func_150432FC((value & 1) * 150 + 10, (value >> 1) * 115);
@@ -292,21 +292,21 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x62: {
         s32 index;
 
-        index = actor - D_800CC2D0;
+        index = actor - gActors;
         if (index >= 0 && index < D_8008FD8C) {
             func_15085710(index, 10, arg2[2]);
         }
-        D_800BE3E4 = func_150859AC(index, 6);
+        D_800BE3E4 = player_get_stat(index, 6);
     }
         break;
     case 0x63: {
         s32 index;
 
-        index = actor - D_800CC2D0;
+        index = actor - gActors;
         if (index >= 0 && index < D_8008FD8C) {
             func_15085710(index, 9, arg2[2]);
         }
-        D_800BE3E4 = func_150859AC(index, 6);
+        D_800BE3E4 = player_get_stat(index, 6);
     }
         break;
     case 0x64: {
@@ -317,7 +317,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         if (D_800BE616 == 0 && (D_800E9D00 & 0x200)) {
             value = 0x33;
         }
-        index = actor - D_800CC2D0;
+        index = actor - gActors;
         if (index >= 0 && index < D_8008FD8C) {
             func_15085710(index, 2, value);
         }
@@ -326,7 +326,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x65: {
         s32 index;
 
-        index = actor - D_800CC2D0;
+        index = actor - gActors;
         if (index >= 0 && index < D_8008FD8C) {
             func_15085710(index, 3, arg2[2]);
         }
@@ -347,7 +347,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk25C &= ~0x800;
         actor->scriptKey = arg2[3];
         D_800D154C = actor;
-        D_800C3E78 = D_800D154C - D_800CC2D0;
+        gDebugActorIndex = D_800D154C - gActors;
         actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
@@ -488,7 +488,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x24:
         if (arg2[2] == 0) {
-            func_1507EB2C(actor);
+            actor_set_default_expression_zero(actor);
             ((struct GameC4DC0Owner *)actor->extension)->unk_8 = 0;
             actor->extension->unk16 = 0;
         } else {
@@ -536,7 +536,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->pathPointIndex = arg2[2];
         break;
     case 0x2E:
-        D_800BE710[arg2[2]] = arg2[3];
+        gControllerPressed[arg2[2]] = arg2[3];
         D_800BE728[arg2[2]]->button = arg2[3];
         break;
     case 0x56:
@@ -579,10 +579,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         s32 z;
         f32 y;
 
-        x = D_800DBFF0->position.x;
-        z = D_800DBFF0->position.z;
-        x -= func_15047D60(D_800DBFF0->viewYawRadians) * 1800.0f;
-        z -= func_15047C00(D_800DBFF0->viewYawRadians) * 1800.0f;
+        x = gCameras->position.x;
+        z = gCameras->position.z;
+        x -= func_15047D60(gCameras->viewYawRadians) * 1800.0f;
+        z -= func_15047C00(gCameras->viewYawRadians) * 1800.0f;
         x += func_150ADA20() % 800 - 400;
         z += func_150ADA20() % 800 - 400;
         if (x < arg2[2]) {
@@ -595,7 +595,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         } else if (arg2[5] < z) {
             z = arg2[5] + (arg2[5] - z);
         }
-        y = D_800DBFF0->position.y;
+        y = gCameras->position.y;
         func_1510E7A4(0, 0, &y, 0, 0, 0, x, y, z, y, 0, 0, -10000.0f, 20000.0f);
         actor->x_position = x;
         actor->y_position = arg2[6] + y;
@@ -604,7 +604,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 0x35:
         D_800D154C = actor;
-        D_800C3E78 = D_800D154C - D_800CC2D0;
+        gDebugActorIndex = D_800D154C - gActors;
         actor->scriptCommand = (struct216 *)func_1507BB28(0, arg2[2]);
         actor->unk21C = 0;
         break;
@@ -736,7 +736,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
 
         type = arg2[2];
         count = arg2[3];
-        link = func_1503195C(actor, type, count);
+        link = actor_find_attachment(actor, type, count);
         if (link != NULL) {
             link->unk_38 = arg2[4];
         }
@@ -747,12 +747,12 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         // RULE-EXCEPTION: frame, the reference reserves a home at 0xC0 that no instruction touches; without this local the lower homes shift (score 84; without both this and the 0x8D id the frame is 0x120 not 0x128, score 266)
         s32 index;
 
-        other = func_15083E90(arg2[2] & 0xFF);
+        other = actor_find_by_id(arg2[2] & 0xFF);
         if (other != NULL) {
             if (arg2[4] == 0) {
                 actor->unk101 |= 4;
             }
-            index = other - D_800CC2D0;
+            index = other - gActors;
             actor->parentIndexPlusOne = index + 1;
             actor->parentJoint = arg2[3];
         }
@@ -793,10 +793,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x55: {
         s32 index;
 
-        index = actor - D_800CC2D0;
+        index = actor - gActors;
         if (index < 4) {
             D_800BE728[index]->button |= 0x4000;
-            D_800BE710[index] |= 0x4000;
+            gControllerPressed[index] |= 0x4000;
         }
     }
         break;
@@ -909,7 +909,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             s32 index;
 
             func_15083568((s32)actor, 0x79, 0.0f, 0);
-            index = actor - D_800CC2D0;
+            index = actor - gActors;
             if (index < D_8008FD90) {
                 actor->extension->unk4E = 2;
                 func_1505E650(actor, 5, 1.0f, 0.0f, 0.0f, 0.0f, 0);
@@ -926,7 +926,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         case 3: {
             struct127 *other;
 
-            other = (struct127 *)func_1505EEF4(arg2[3] & 0xFFFF0FFF);
+            other = (struct127 *)actor_find_by_spawn_index(arg2[3] & 0xFFFF0FFF);
             if (other != NULL) {
                 actor->extension->unk4E = 1;
                 func_15052F9C(other, 50.0f, 0x17, 4, 0, 1, 0, 0, 1, 0);
@@ -954,12 +954,12 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         struct127 *other;
         s32 index;
 
-        other = func_15083E90(arg2[2] & 0xFF);
+        other = actor_find_by_id(arg2[2] & 0xFF);
         if (other != NULL) {
-            index = other - D_800CC2D0;
+            index = other - gActors;
             actor->carriedActor = index + 100;
             actor->xz_velocity = 0.0f;
-            func_1505959C(other, actor - D_800CC2D0);
+            func_1505959C(other, actor - gActors);
         }
     }
         break;
@@ -1004,7 +1004,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->extension->unk4E = arg2[2];
         break;
     case 0x85:
-        func_1507D4F8(actor - D_800CC2D0);
+        func_1507D4F8(actor - gActors);
         break;
     case 0x86:
         actor->sightRange = arg2[2];
@@ -1031,8 +1031,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x8B: {
         s32 index;
 
-        index = actor - D_800CC2D0;
-        if (D_80082FA0 >= index) {
+        index = actor - gActors;
+        if (gViewLastIndex >= index) {
             func_1517EE40(arg2[2], arg2[3], arg2[4], arg2[5], arg2[6], index);
         }
         break;
@@ -1042,10 +1042,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         // RULE-EXCEPTION: frame, the reference reserves a home at 0x64 that no instruction touches; without this local the lower homes shift (score 60; without both this and the 0x4E index the frame is 0x120 not 0x128, score 266)
         s32 id;
 
-        id = (actor - D_800CC2D0) + 1;
+        id = (actor - gActors) + 1;
         for (i = 0; i < 25; i++) {
-            if (D_800CC2D0[i].interaction_state != 0 && id == D_800CC2D0[i].unk124 && D_800CC2D0[i].unk5 == 5) {
-                func_15060F28((u8 *)&D_800CC2D0[i], 0);
+            if (gActors[i].interaction_state != 0 && id == gActors[i].unk124 && gActors[i].unk5 == 5) {
+                func_15060F28((u8 *)&gActors[i], 0);
             }
         }
     }
@@ -1083,9 +1083,9 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     f32 dz;
 
     if (arg1 == 0xB7) {
-        return func_15083E0C(arg0 & 0xFF);
+        return spawn_find_index_by_id(arg0 & 0xFF);
     }
-    obj = (struct127 *)func_1505EEF4(arg0);
+    obj = (struct127 *)actor_find_by_spawn_index(arg0);
     if (arg1 == 0xB0) {
         if (obj == NULL) {
             return 1;
@@ -1106,7 +1106,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     }
     switch (arg1) {
     case 0xA5:
-        return func_150859AC(arg0, arg2[2]);
+        return player_get_stat(arg0, arg2[2]);
     case 0x91:
         return obj->scriptKey;
     case 0x92:
@@ -1144,7 +1144,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x99: {
         s32 range;
 
-        other = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        other = (struct127 *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
         range = arg2[3];
         dx = obj->x_position - other->x_position;
         dz = obj->z_position - other->z_position;
@@ -1154,7 +1154,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     }
     case 0x9A:
-        other = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        other = (struct127 *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
         if (other == NULL) {
             return 32000;
         }
@@ -1167,7 +1167,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s32 yaw;
         f32 angle;
 
-        other = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        other = (struct127 *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
         yaw = func_1505A630(other->x_position - obj->x_position, obj->z_position - other->z_position, 0) + 0x4000;
         angle = yaw * 0.005493164f;
         return angle * 65536.0f;
@@ -1217,7 +1217,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xAB:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_79;
     case 0xAC:
-        result = func_150A2AEC(obj - D_800CC2D0, D_800D3840 - 2, &arg2[2]);
+        result = func_150A2AEC(obj - gActors, D_800D3840 - 2, &arg2[2]);
         if (result != -1) {
             return result | 0x4000;
         }
@@ -1245,11 +1245,11 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xB5:
         result = obj->lastHitBy;
         if (result & 0x80) {
-            return D_800CC2D0[result & ~0x80].interaction_state;
+            return gActors[result & ~0x80].interaction_state;
         }
         return 0xFFFF;
     case 0xB6: {
-        u8 *flags = &D_800E0BB8[obj - D_800CC2D0];
+        u8 *flags = &D_800E0BB8[obj - gActors];
         s32 value = *flags;
 
         *flags &= 0x7F;
@@ -1267,7 +1267,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return D_800D2104[obj->spawnIndex][arg2[2]].y;
     case 0xBB:
         if (obj->parentIndexPlusOne != 0) {
-            return D_800CC2D0[obj->parentIndexPlusOne - 1].spawnIndex;
+            return gActors[obj->parentIndexPlusOne - 1].spawnIndex;
         }
         return -1;
     case 0xBC:
@@ -1275,7 +1275,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xBE:
         return obj->y_velocity;
     case 0xBD: {
-        struct127 *target = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        struct127 *target = (struct127 *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
 
         dx = obj->x_position - target->x_position;
         dz = obj->z_position - target->z_position;
@@ -1371,7 +1371,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         f32 hitDist;
         f32 dist;
 
-        other = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        other = (struct127 *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
         if (other == NULL) {
             return 0;
         }
@@ -1397,7 +1397,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         if (entry == NULL) {
             return -1;
         }
-        index = entry - D_800D3098;
+        index = entry - gZones;
         return index;
     }
     case 0xCF: {
@@ -1456,7 +1456,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         f32 target;
         f32 facing;
 
-        other = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        other = (struct127 *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
         angle = (func_1505A630(other->x_position - obj->x_position, obj->z_position - other->z_position, 0) + 0x4000) * 0.005493164f;
         facing = obj->yaw;
         target = func_15144BC8(angle);
@@ -1476,7 +1476,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         f32 dist;
         f32 angle;
 
-        other = (struct127 *)func_1505EEF4(arg2[2] & 0xFFFF0FFF);
+        other = (struct127 *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
         dx = other->x_position - obj->x_position;
         dz = other->z_position - obj->z_position;
         dist = sqrtf(dx * dx + dz * dz);
@@ -1569,12 +1569,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         }
         return 0;
     case 0xDE:
-        return obj - D_800CC2D0;
+        return obj - gActors;
     case 0xC6: {
-        s32 index = obj - D_800CC2D0;
+        s32 index = obj - gActors;
 
         if (index >= 0 && index < D_8008FD8C) {
-            return func_150859AC(index, 6);
+            return player_get_stat(index, 6);
         }
         break;
     }
@@ -1597,7 +1597,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return obj->touchedIndexPlusOne;
     case 0xE6:
         if (obj->touchedIndexPlusOne != 0) {
-            other = &D_800CC2D0[obj->touchedIndexPlusOne - 1];
+            other = &gActors[obj->touchedIndexPlusOne - 1];
             obj->touchedIndexPlusOne = 0;
             if (other->id == arg2[2]) {
                 return 1;
@@ -1623,7 +1623,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             // RULE-EXCEPTION: frame, the ROM frame (0x1E0) has one more home below best (sp+0xCC) that no instruction
             // touches, so it does not show which value owns it; 712 with the mask in the call.
             id = arg2[2] & 0xFFFF0FFF;
-            target = (struct127 *)func_1505EEF4(id);
+            target = (struct127 *)actor_find_by_spawn_index(id);
             x = target->x_position;
             z = target->z_position;
             maxDist = 100000000;
@@ -1664,7 +1664,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         // 895 with arg2[2] and arg2[3] in the call.
         s32 type = arg2[2];
         s32 count = arg2[3];
-        ActorAttachment *anim = func_1503195C(obj, type, count);
+        ActorAttachment *anim = actor_find_attachment(obj, type, count);
 
         if (anim != NULL) {
             return anim->unk_38;
@@ -1706,7 +1706,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xEC:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_95;
     case 0xED:
-        return D_800BE710[arg0];
+        return gControllerPressed[arg0];
     case 0xEE: {
         f32 offsetX;
         f32 offsetY;
@@ -1727,7 +1727,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return (obj->hiddenViews & 0xF) == 0xF;
     case 0xF2:
         if (obj->carriedActor != 0) {
-            return D_800CC2D0[obj->carriedActor].spawnIndex | 0x2000;
+            return gActors[obj->carriedActor].spawnIndex | 0x2000;
         }
         return 0;
     case 0xF3:

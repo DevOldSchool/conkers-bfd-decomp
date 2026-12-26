@@ -56,7 +56,7 @@ typedef struct {
 } Game1B7870Header;
 
 void *func_151580B0(void *, s32, s32, u8, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 
 void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
                        f32 scale, Vec3f *arg3, Vec3f *arg4,
@@ -111,8 +111,8 @@ void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
     if (result == 0) {
         return 0;
     }
-    func_10022EC0(result + 0xF8, &header, 8);
-    func_10022EC0(result + 0x100, &payload, 0x30);
+    memcpy(result + 0xF8, &header, 8);
+    memcpy(result + 0x100, &payload, 0x30);
     return result;
 }
 typedef struct Game1B7870Object {
@@ -133,8 +133,8 @@ s32 func_1518A5F4(Game1B7870Object *arg0) {
         s32 count;
 
         previous = payload->second;
-        payload->second.y += payload->field28 * D_800BE9A4;
-        for (count = D_800BE9E4; count != 0; count--) {
+        payload->second.y += payload->field28 * gFrameTimeStep;
+        for (count = gFrameTicks; count != 0; count--) {
             payload->second.x *= payload->field2C;
             payload->second.y *= payload->field2C;
             payload->second.z *= payload->field2C;
@@ -144,17 +144,17 @@ s32 func_1518A5F4(Game1B7870Object *arg0) {
             f32 changeY;
             f32 changeZ;
 
-            changeX = (payload->second.x - previous.x) * D_800BE9A8;
-            changeY = (payload->second.y - previous.y) * D_800BE9A8;
-            changeZ = (payload->second.z - previous.z) * D_800BE9A8;
-            arg0->position.x += (previous.x + 0.5f * changeX * D_800BE9A4) * D_800BE9A4;
-            arg0->position.y += (previous.y + 0.5f * changeY * D_800BE9A4) * D_800BE9A4;
-            arg0->position.z += (previous.z + 0.5f * changeZ * D_800BE9A4) * D_800BE9A4;
+            changeX = (payload->second.x - previous.x) * gFrameTimeStepInverse;
+            changeY = (payload->second.y - previous.y) * gFrameTimeStepInverse;
+            changeZ = (payload->second.z - previous.z) * gFrameTimeStepInverse;
+            arg0->position.x += (previous.x + 0.5f * changeX * gFrameTimeStep) * gFrameTimeStep;
+            arg0->position.y += (previous.y + 0.5f * changeY * gFrameTimeStep) * gFrameTimeStep;
+            arg0->position.z += (previous.z + 0.5f * changeZ * gFrameTimeStep) * gFrameTimeStep;
         }
     }
-    payload->first.x += payload->third.x * D_800BE9A4;
-    payload->first.y += payload->third.y * D_800BE9A4;
-    payload->first.z += payload->third.z * D_800BE9A4;
+    payload->first.x += payload->third.x * gFrameTimeStep;
+    payload->first.y += payload->third.y * gFrameTimeStep;
+    payload->first.z += payload->third.z * gFrameTimeStep;
     return 1;
 }
 void func_150A7790(void *, s32);

@@ -13,10 +13,10 @@ s16 *func_150344A0(s16 *arg0, s32 arg1) {
     s32 value;
 
     arg0[0] = 0x12;
-    value = D_800CC2D0[arg1].unk2E4.h[1];
+    value = gActors[arg1].unk2E4.h[1];
     arg0[1] = value * 3.640889f;
     arg0[2] = 0xE;
-    value = -D_800CC2D0[arg1].unk2E4.h[0];
+    value = -gActors[arg1].unk2E4.h[0];
     arg0[3] = value * 3.640889f;
     return arg0 + 4;
 }
@@ -39,14 +39,14 @@ void func_150F1A00(struct127 *);
 void func_15036310(s32, s32, s32, s32);
 
 void func_150345E4(s32 arg0) {
-    if (D_800CC2D0[arg0].jointMatrices != 0) {
-        if (D_800CC2D0[arg0].interaction_state == 1 || D_800CC2D0[arg0].unk5 == 7) {
+    if (gActors[arg0].jointMatrices != 0) {
+        if (gActors[arg0].interaction_state == 1 || gActors[arg0].unk5 == 7) {
             func_1503453C(arg0);
         }
-        if (D_800CC2D0[arg0].interaction_state == 0x22) {
+        if (gActors[arg0].interaction_state == 0x22) {
             func_1503453C(arg0);
         }
-        switch (D_800CC2D0[arg0].id) {
+        switch (gActors[arg0].id) {
         case 4:
             if (D_800BE616 == 0) {
                 func_15036310(0, arg0, 9, 0);
@@ -55,13 +55,13 @@ void func_150345E4(s32 arg0) {
             }
             break;
         case 0x70:
-            func_15034EB4(&D_800CC2D0[arg0], 10, 11);
+            func_15034EB4(&gActors[arg0], 10, 11);
             return;
         case 0x7B:
-            func_150F1A00(&D_800CC2D0[arg0]);
+            func_150F1A00(&gActors[arg0]);
             return;
         case 0x60:
-            func_150DFDA4(&D_800CC2D0[arg0]);
+            func_150DFDA4(&gActors[arg0]);
             break;
         }
     }
@@ -100,7 +100,7 @@ void func_150347E8(void) {
     struct127 *end;
 
     if (D_800BEAC0 == 0) {
-        actor = D_800CC2D0;
+        actor = gActors;
         end = &D_800D121C;
         do {
             if ((actor->interaction_state != 0) && (actor->hiddenJoints != 0)) {

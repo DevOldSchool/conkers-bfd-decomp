@@ -94,7 +94,7 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         spawn.callbackSet = selectors.values[arg4];
         spawn.visibility = visibility;
         spawn.alpha = 0xFF;
-        if (D_800BE9F0 == LEVEL_W1_DOG_FISH) {
+        if (gLevel == LEVEL_W1_DOG_FISH) {
             spawn.updateCallback = 0x18;
         } else {
             spawn.updateCallback = 0;
@@ -265,9 +265,9 @@ typedef struct Game1EC390ModelObject {
     Game1EC390Placement placement;
 } Game1EC390ModelObject;
 
-s32 func_150859AC(s16, s16);
-void func_100226F0(void *, s32);
-void *func_10022EC0(void *, const void *, u32);
+s32 player_get_stat(s16, s16);
+void bzero(void *, s32);
+void *memcpy(void *, const void *, u32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 f32 func_15047D60(f32);
 
@@ -279,7 +279,7 @@ void func_151BF340(u8 arg0, s32 group) {
     Game1EC390Animation *resources;
 
     func_151494E0(NULL, 0x57);
-    count = func_150859AC(0, 3);
+    count = player_get_stat(0, 3);
     if (count != 0) {
         count--;
     }
@@ -289,16 +289,16 @@ void func_151BF340(u8 arg0, s32 group) {
     digits[0] = count / 10;
     digits[1] = count % 10;
     animation.primary = NULL;
-    func_100226F0(animation.secondary, 8);
+    bzero(animation.secondary, 8);
     animation.timer = 110.0f;
     animation.amount = func_15047D60(1.9050001f);
     animation.flags = 0;
-    object = func_15149130(300, -1, 0x60, -1, 0, 0x49, 0x18, arg0, group);
+    object = timer_callback_object_create(300, -1, 0x60, -1, 0, 0x49, 0x18, arg0, group);
     if (object == NULL) {
         return;
     }
     resources = &object->animation;
-    func_10022EC0(resources, &animation, 0x18);
+    memcpy(resources, &animation, 0x18);
     {
         Game1EC390Model model;
         Game1EC390Placement placement;
@@ -341,12 +341,12 @@ void func_151BF340(u8 arg0, s32 group) {
             model.position.y = 79.0f;
         }
         model.position.z = 0.0f;
-        placement.position = D_800A5480;
+        placement.position = gVectorZero;
         placement.scaleX = 0.30100003f;
         placement.scaleY = 0.30100003f;
         resources->primary = (void *)func_15157010((s32)&model, 0, 1, 0, 0, 0x14, arg0, group);
         if (resources->primary != NULL) {
-            func_10022EC0(&((Game1EC390ModelObject *)resources->primary)->placement, &placement, 0x14);
+            memcpy(&((Game1EC390ModelObject *)resources->primary)->placement, &placement, 0x14);
         }
         {
             u8 i;
@@ -444,7 +444,7 @@ void func_151BF81C(TimedEffect *arg0) {
         if (D_800D2458 != 0) animation->secondary[1]->y = -15.0f;
         else animation->secondary[1]->y = -62.0f;
     }
-    animation->timer -= D_800BE9A4;
+    animation->timer -= gFrameTimeStep;
     if (animation->timer < 0.0f) {
         arg0->timer = -1;
         arg0->flags |= 1;
@@ -466,11 +466,11 @@ void func_151BFB2C(Game1EC390ResourceOwner *arg0) {
     Game1EC390Resources *resources = &arg0->resources;
 
     if (resources->primary != NULL) {
-        func_1516972C(resources->primary);
+        effect_destroy(resources->primary);
     }
     for (i = 0; i < 2; i++) {
         if (resources->secondary[i] != NULL) {
-            func_1516972C(resources->secondary[i]);
+            effect_destroy(resources->secondary[i]);
         }
     }
 }

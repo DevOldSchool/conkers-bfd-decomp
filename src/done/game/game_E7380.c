@@ -209,12 +209,12 @@ typedef struct GameE7380Payload {
 } GameE7380Payload;
 
 s32 func_150BA37C(BeamEffect *arg0) {
-    ((GameE7380Payload *)(arg0 + 1))->velocity.y = ((GameE7380Payload *)(arg0 + 1))->velocity.y + (-0.6f * D_800BE9A4);
-    arg0->position.x += ((GameE7380Payload *)(arg0 + 1))->velocity.x * D_800BE9A4;
-    arg0->position.y += ((GameE7380Payload *)(arg0 + 1))->velocity.y * D_800BE9A4;
-    arg0->position.z += ((GameE7380Payload *)(arg0 + 1))->velocity.z * D_800BE9A4;
-    arg0->unk_40.x += ((GameE7380Payload *)(arg0 + 1))->unk_0C * D_800BE9A4;
-    arg0->unk_40.y += ((GameE7380Payload *)(arg0 + 1))->unk_10 * D_800BE9A4;
+    ((GameE7380Payload *)(arg0 + 1))->velocity.y = ((GameE7380Payload *)(arg0 + 1))->velocity.y + (-0.6f * gFrameTimeStep);
+    arg0->position.x += ((GameE7380Payload *)(arg0 + 1))->velocity.x * gFrameTimeStep;
+    arg0->position.y += ((GameE7380Payload *)(arg0 + 1))->velocity.y * gFrameTimeStep;
+    arg0->position.z += ((GameE7380Payload *)(arg0 + 1))->velocity.z * gFrameTimeStep;
+    arg0->unk_40.x += ((GameE7380Payload *)(arg0 + 1))->unk_0C * gFrameTimeStep;
+    arg0->unk_40.y += ((GameE7380Payload *)(arg0 + 1))->unk_10 * gFrameTimeStep;
     return 1;
 }
 s32 func_150BA424(void *arg0) {

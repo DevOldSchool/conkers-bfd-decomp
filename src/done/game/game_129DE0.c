@@ -28,7 +28,7 @@ void func_150FC974(TimedEffect *arg0) {
     void **field_38 = &((Game129DE0Payload *)(arg0 + 1))->child;
 
     if (*field_38 != 0) {
-        func_1516972C(*field_38);
+        effect_destroy(*field_38);
     }
 }
 void func_150FC9A4(void *arg0) {

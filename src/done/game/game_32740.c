@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-s32 func_10003C40(s32 size, s32 pool, s32 flags, s32 alignment);
-s32 func_1502B5C8(u32 *size, s32 count, ...);
+s32 memory_alloc(s32 size, s32 pool, s32 flags, s32 alignment);
+s32 asset_load(u32 *size, s32 count, ...);
 void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode);
 void func_1512ABF8(void);
 void func_1512D238(void);
@@ -20,28 +20,28 @@ void func_15005290(s32 resource, s32 mode) {
     s32 count;
     s32 matrix_bytes;
 
-    D_800DC020 = (CameraPoint *)func_1502B5C8(&resource_size, 3, 0xC, resource, 8);
+    D_800DC020 = (CameraPoint *)asset_load(&resource_size, 3, 0xC, resource, 8);
     D_80089550 = resource_size / 24U;
-    count = D_80082FA0 + 1;
-    D_800DBFF0 = (struct108 *)func_10003C40(count * 0x9A0, 1, 1, 0);
+    count = gViewLastIndex + 1;
+    gCameras = (struct108 *)memory_alloc(count * 0x9A0, 1, 1, 0);
     matrix_bytes = count << 6;
-    D_800DC2B0 = (ViewCommandQueue *)func_10003C40(count * 0xB0, 1, 0, 0);
-    D_800DC2A0[0] = (u8 *)func_10003C40(matrix_bytes, 1, 1, 0);
-    D_800DC2A0[1] = (u8 *)func_10003C40(matrix_bytes, 1, 1, 0);
-    for (index = 0; index <= (u32)D_80082FA0; index++) {
-        struct108 *view = &D_800DBFF0[index];
+    D_800DC2B0 = (ViewCommandQueue *)memory_alloc(count * 0xB0, 1, 0, 0);
+    D_800DC2A0[0] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
+    D_800DC2A0[1] = (u8 *)memory_alloc(matrix_bytes, 1, 1, 0);
+    for (index = 0; index <= (u32)gViewLastIndex; index++) {
+        struct108 *view = &gCameras[index];
 
-        D_800BE2B0[index] = (u16 *)func_10003C40(D_800BE620 * 2, 1, 2, 0);
+        D_800BE2B0[index] = (u16 *)memory_alloc(D_800BE620 * 2, 1, 2, 0);
         func_150054C4(view, index, resource, mode);
         D_800DBFF4[index] = 0;
     }
     func_1512ABF8();
     func_1512D238();
     D_800894B0 = 0;
-    D_800DC010 = (struct108 *)func_10003C40(D_80082FA0 * 0x9A0 + 0x9A0, 1, 2, 0);
+    D_800DC010 = (struct108 *)memory_alloc(gViewLastIndex * 0x9A0 + 0x9A0, 1, 2, 0);
 }
 
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 void func_15005A60(void *, s16);
 void func_15085430(void *, s32, s32);
 void func_15124AB4(void *);
@@ -58,7 +58,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     s32 actorIndex;
     struct127 *actor;
 
-    func_100226F0(view, 0x9A0);
+    bzero(view, 0x9A0);
     state->snapUpdates = 1;
     state->viewIndex = index;
     for (i = 0; i < 0x15; i++) {
@@ -68,7 +68,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->clampYTop = ((f32)D_800BE624 * 60.0f) / 216.0f;
     state->clampYBottom = ((f32)D_800BE624 * 40.0f) / 216.0f;
     actorIndex = state->viewIndex;
-    actor = &D_800CC2D0[actorIndex];
+    actor = &gActors[actorIndex];
     state->movementMode = 1;
     state->motion = 0;
     state->actor = actor;
@@ -102,7 +102,7 @@ void func_150054C4(struct108 *view, u32 index, s16 resource, s32 mode) {
     state->lastFrame = -1;
     state->actorIndex = actorIndex;
     state->controllerIndex = actorIndex;
-    actor = &D_800CC2D0[actorIndex];
+    actor = &gActors[actorIndex];
     state->actor = actor;
     state->unk3D4 = actor->extension;
     func_151298C0(view, resource, actor);
@@ -171,7 +171,7 @@ void func_15005818(struct108 *view, struct127 *actor, Vec3f *position) {
     func_1512523C(view);
     func_15123070(view);
     view->unk5F0 |= 4;
-    if (D_800BE9F0 != LEVEL_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
+    if (gLevel != LEVEL_WFRONTEND_TABLE && D_800C35EA[0] != 1) {
         camera_push_command(view, 5, NULL);
         D_800C3600.returnYaw = view->yaw;
         camera_push_command(view, 8, &D_800C3600);

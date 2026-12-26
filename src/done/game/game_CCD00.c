@@ -13,7 +13,7 @@ void func_1501C730(s32, s32, s32, s32, s32);
 void func_151E4DC4(void);
 void func_151E53E8(s32);
 void func_151E8214(void);
-void func_100226F0(void *, s32);
+void bzero(void *, s32);
 s32 osGetCount(void);
 EventScript *func_1509B5AC(s32, s32);
 void func_150AE280(void);
@@ -32,7 +32,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         EventScript *node2;
 
         node2 = func_1509B704((s16)arg0);
-        bits = &D_800D2E4C[arg0 >> 3];
+        bits = &gTaskDoneBits[arg0 >> 3];
         *bits &= 7 & (1 << (arg0 & 7));
         D_800D2F58 = 1;
         D_800D2E43 = 1;
@@ -47,7 +47,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
             D_80087410[1] = 0;
             return 0;
         }
-        bits = &D_800D2E4C[arg0 >> 3];
+        bits = &gTaskDoneBits[arg0 >> 3];
         *bits |= 1 << (arg0 & 7);
         D_800D2F58 = 1;
         D_800D2E43 = 1;
@@ -67,7 +67,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         if (node5 == NULL) {
             return 0;
         }
-        func_100226F0((u8 *)node5 + node5->bssOffset, node5->bssSize);
+        bzero((u8 *)node5 + node5->bssOffset, node5->bssSize);
         return 0;
     case 4:
         node4 = func_1509B704((s16)arg0);
@@ -86,7 +86,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 8:
         if (D_800D3840 == 4) {
-            func_15172E7C(D_800CC2D0, arg2[2] & 0xFFF, arg2[3] & 0xFFF);
+            func_15172E7C(gActors, arg2[2] & 0xFFF, arg2[3] & 0xFFF);
         }
         break;
     case 9:
@@ -103,7 +103,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         return 0;
     case 11:
         node11 = func_1509B704((s16)arg0);
-        bits = &D_800D2E4C[arg0 >> 3];
+        bits = &gTaskDoneBits[arg0 >> 3];
         *bits |= 1 << (arg0 & 7);
         D_800D2F58 = 1;
         D_800D2E43 = 1;
@@ -149,14 +149,14 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         func_1517EE40(0, 0, 0, 0, 1, 0);
         return 0;
     case 18:
-        for (i = 0; i <= D_80082FA0; i++) {
+        for (i = 0; i <= gViewLastIndex; i++) {
             func_1517EE40(arg2[2], arg2[3], arg2[4], arg2[5], arg2[6], i);
         }
         break;
     case 19:
         D_800BE3DF = arg2[2];
         D_800BE3E0 = arg2[3] & 0xFF;
-        D_800BE9F4 = D_800BE3DF;
+        gNextLevel = D_800BE3DF;
         break;
     case 20:
         func_151E8214();
@@ -185,11 +185,11 @@ f32 func_150ADA68(void);
 s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 26:
-        return D_800D2E4C[arg0 >> 3] & (1 << (arg0 & 7));
+        return gTaskDoneBits[arg0 >> 3] & (1 << (arg0 & 7));
     case 27:
         return func_1509B704(arg0)->scene;
     case 28:
-        return D_800BE9F0;
+        return gLevel;
     case 29: {
         s32 mask;
         s32 i;

@@ -16,7 +16,7 @@ const u8 D_800AB254[5] = "$ %d";
 extern void func_150D6730(s32 arg0, u8 arg1, s32 arg2);
 
 void func_151D6970(s32 owner, s32 arg1) {
-    if ((D_800BE9F0 == LEVEL_W1_VOLCANO_RACE) || (D_800BE9F0 == LEVEL_WMP_VOLCANO_RACE)) {
+    if ((gLevel == LEVEL_W1_VOLCANO_RACE) || (gLevel == LEVEL_WMP_VOLCANO_RACE)) {
         func_150D6730(owner, 0xFF, 1);
     }
 }
@@ -166,8 +166,8 @@ typedef struct {
     Game203E20Payload payload;
 } Game203E20SpawnWork;
 
-void *func_10022EC0(void *, const void *, u32);
-s32 func_150859AC(s16, s16);
+void *memcpy(void *, const void *, u32);
+s32 player_get_stat(s16, s16);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
 void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
@@ -205,7 +205,7 @@ void func_151D6BFC(struct127 *owner, u8 arg1, s32 group) {
     packet.owner = owner;
     packet.mode = owner->unique_id;
     packet.enabled = 1;
-    packet.position = D_800A5480;
+    packet.position = gVectorZero;
     packet.field54 = 8;
     packet.field56 = 0x1F;
     func_15157010((s32)&packet, 0, 1.0f, 0, 0, 0, arg1, group);
@@ -219,7 +219,7 @@ void func_151D6BFC(struct127 *owner, u8 arg1, s32 group) {
         work.payload.mode = owner->unique_id;
         work.payload.fieldC = 8;
         work.payload.fieldE = 0x1F;
-        work.payload.weight = func_150859AC(0, 6);
+        work.payload.weight = player_get_stat(0, 6);
         state = func_1509B570(0x83);
         if (state != 0) {
             amount = ((s32 *)state)[25] + 1;
@@ -237,7 +237,7 @@ void func_151D6BFC(struct127 *owner, u8 arg1, s32 group) {
         }
         object = func_150CFF10(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, group);
         if (object != 0) {
-            func_10022EC0(((GameFD1D0TextCursor *)((TimedEffect *)object + 1))->state, &work.payload, 0x10);
+            memcpy(((GameFD1D0TextCursor *)((TimedEffect *)object + 1))->state, &work.payload, 0x10);
         }
     }
 }

@@ -28,11 +28,11 @@ Gfx *func_15173D00(Gfx *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
     gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, arg4);
     gDPSetScissor(arg0++, G_SC_NON_INTERLACE, 0, 0, (s32)D_800BE628[arg6].width, 1);
     gSPTextureRectangle(arg0++, 0 << 2, 0 << 2, 3 << 2, 1 << 2, G_TX_RENDERTILE, arg1 << 5, 0, 4 << 10, 1 << 10);
-    gDPLoadTextureBlock(arg0++, D_8002AAE8[D_800BE9C0] + arg2 * D_800BE620, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)D_800BE628[arg6].width, 1, 0,
+    gDPLoadTextureBlock(arg0++, D_8002AAE8[gFrameBufferIndex] + arg2 * D_800BE620, G_IM_FMT_RGBA, G_IM_SIZ_16b, (s32)D_800BE628[arg6].width, 1, 0,
         G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMIRROR | G_TX_WRAP, G_TX_NOMASK, G_TX_NOMASK, G_TX_NOLOD, G_TX_NOLOD);
     gDPSetColorImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 4, arg5);
     gSPTextureRectangle(arg0++, 0 << 2, 0 << 2, 3 << 2, 1 << 2, G_TX_RENDERTILE, arg1 << 5, 0, 4 << 10, 1 << 10);
-    arg0 = func_1501A490(func_1501A680(arg0), D_80082FA4, 0, 0, 0, 0);
+    arg0 = func_1501A490(func_1501A680(arg0), gViewCurrent, 0, 0, 0, 0);
     gDPSetTexturePersp(arg0++, G_TP_PERSP);
     return arg0;
 }
@@ -80,7 +80,7 @@ Gfx *func_151742EC(Gfx *arg0, s32 arg1) {
     }
     for (i = 0; i < 3; i++) {
         entry = &D_800DD348[i];
-        if (entry->state != D_800BE9C0 + 1) {
+        if (entry->state != gFrameBufferIndex + 1) {
             continue;
         }
         packed = D_800DD310[i][0];
@@ -108,7 +108,7 @@ Gfx *func_151742EC(Gfx *arg0, s32 arg1) {
             pixel = D_800DD310[i];
             colorPixel = D_800DD328[i];
             *pixel = 0xFFFF;
-            entry->state = D_800BE9C0 + 1;
+            entry->state = gFrameBufferIndex + 1;
             func_1501A764(arg1, entry->field_0, entry->field_4, entry->field_8, &x, &y, &z);
             sx = x;
             sy = y;

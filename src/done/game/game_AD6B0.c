@@ -33,13 +33,13 @@ void func_15080228(void) {
                 if (var_a2 == 0) {
                     var_a2 = 0x14;
                 }
-                func_15080430(&D_800CC2D0[D_800D18D0],
+                func_15080430(&gActors[D_800D18D0],
                               buffer[3] - 1, var_a2);
             }
         } while (func_100126E8(buffer, 0x100) != 0);
     }
 }
-s32 func_151EF610(void);
+s32 guRandom(void);
 
 void func_15080348(struct127 *arg0) {
     s32 var_v1;
@@ -57,13 +57,13 @@ void func_15080348(struct127 *arg0) {
             if (D_800427F0 >= 0x3E9) {
                 countdown = arg0->unk_135;
                 var_v1 += 1;
-                countdown -= D_800BE9E4;
+                countdown -= gFrameTicks;
                 if (countdown < 0) {
                 if (var_v1 >= 5) {
                     var_v1 = 0;
                 }
                 arg0->unk_134 = (s8)D_8009BD10[var_v1];
-                arg0->unk_135 = (u8)((func_151EF610() % 7) + 4);
+                arg0->unk_135 = (u8)((guRandom() % 7) + 4);
                 D_800D192C = var_v1;
                 }
             }
@@ -71,18 +71,18 @@ void func_15080348(struct127 *arg0) {
         D_800427F0 = 0;
     }
 }
-void func_1507E500(struct127 *, s32, s32);
-s32 func_1507E968(struct127 *);
+void actor_set_expression(struct127 *, s32, s32);
+s32 actor_get_expression_count(struct127 *);
 
 void func_15080430(struct127 *actor, s32 expressionIndex, s32 morphDurationOverride) {
     s32 active;
 
     if (actor != 0) {
-        if (func_1507E968(actor) > 0) {
+        if (actor_get_expression_count(actor) > 0) {
             if (expressionIndex == 0) {
                 D_800D1928 = 0;
                 actor->expressionTimer = 0x14;
-                func_1507E500(actor, 0, 0xA);
+                actor_set_expression(actor, 0, 0xA);
                 return;
             }
             actor->expressionTimer = 0xFFFE;
@@ -98,7 +98,7 @@ void func_15080430(struct127 *actor, s32 expressionIndex, s32 morphDurationOverr
                     morphDurationOverride = 1;
                 }
             }
-            func_1507E500(actor, expressionIndex, morphDurationOverride);
+            actor_set_expression(actor, expressionIndex, morphDurationOverride);
             return;
         }
         active = expressionIndex != 0;

@@ -12,8 +12,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_owner_mode_cores.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
-void func_100226F0(void *, s32);
+void *memcpy(void *, const void *, u32);
+void bzero(void *, s32);
 
 typedef struct Game1D4E00Colour { u8 bytes[4]; } Game1D4E00Colour;
 typedef struct Game1D4E00Descriptor {
@@ -50,11 +50,11 @@ typedef struct Game1D4E00Curve {
 void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
     Game1D4E00Curve *result;
 
-    result = func_15167A68(0x2D, group, arg0->count * sizeof(*result->points) + arg1 + sizeof(*result), 1, arg2, 1);
+    result = effect_create(0x2D, group, arg0->count * sizeof(*result->points) + arg1 + sizeof(*result), 1, arg2, 1);
     if (result == NULL) {
         return NULL;
     }
-    func_10022EC0(&result->descriptor, arg0, sizeof(result->descriptor));
+    memcpy(&result->descriptor, arg0, sizeof(result->descriptor));
     result->points = (f32 (*)[6])(result + 1);
     result->unk_60 = &result->points[arg0->count];
     result->unk_68 = 0.0f;
@@ -64,7 +64,7 @@ void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
     result->points[arg0->count - 1][0] = 0.0f;
     result->points[arg0->count - 1][1] = 0.0f;
     result->points[arg0->count - 1][2] = 1.0f;
-    func_100226F0(result->unk_6C, sizeof(result->unk_6C));
+    bzero(result->unk_6C, sizeof(result->unk_6C));
     result->unk_7C = (result->descriptor.count << 6) + 0x140;
     return result;
 }
@@ -85,7 +85,7 @@ void func_151A7A90(void *arg0) {
 
     expired = 0;
     if (self->descriptor.timed & 1) {
-        self->descriptor.lifetime -= D_800BE9E4;
+        self->descriptor.lifetime -= gFrameTicks;
         if (self->descriptor.lifetime < 0) {
             expired = 1;
         }
@@ -99,7 +99,7 @@ void func_151A7A90(void *arg0) {
         expired = D_8008F948[type](self) == 0;
     }
     if (!expired) {
-        self->unk_68 -= D_800BE9A4;
+        self->unk_68 -= gFrameTimeStep;
         if (self->unk_68 < 0.0f) {
             func_151A8340(self, 0, self->descriptor.count - 1, self->descriptor.field10, 100);
             self->unk_68 = func_150ADA68() * self->descriptor.field08 + self->descriptor.field04;
@@ -138,20 +138,20 @@ void func_151A7A90(void *arg0) {
         }
     }
     if (expired) {
-        func_1516972C(self);
+        effect_destroy(self);
     }
 }
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-Vec3f *func_15144B34(s32);
+Vec3f *camera_get_position(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
-Gfx *func_1513F4E4(Gfx *, u8, u8 *);
-Gfx *func_15142B7C(Gfx *, s32, s32);
-Gfx *func_15142C10(Gfx *, s32, s32, s32, s32, u8 *);
-Gfx *func_15142FBC(Gfx *, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
 typedef struct {
     u8 pad0[0xC];
@@ -203,16 +203,16 @@ Gfx *func_151A7D6C(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
     if (arg1->flags & 2) {
         func_151D5D60(arg1->buffers, arg2, arg1->size, (void **)&vtx, NULL);
         if (vtx != NULL) {
-            camera = (f32 *)func_15144B34(arg2);
+            camera = (f32 *)camera_get_position(arg2);
             changed = 1;
             last = arg1->count - 1;
             j = 0;
             i = 1;
             gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[44], 0, 0, 0, 0, 0x2C, 0, 0, &changed, 3);
-            gdl = func_15142B7C(gdl, 0x200005, 0x1F0600);
-            gdl = func_15142C10(gdl, arg1->r, arg1->g, arg1->b, arg1->a, &changed);
-            gdl = func_1513F4E4(gdl, 0x19, &changed);
-            gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
+            gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
+            gdl = render_set_env_color(gdl, arg1->r, arg1->g, arg1->b, arg1->a, &changed);
+            gdl = render_set_combine_mode(gdl, 0x19, &changed);
+            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
             dir.x = arg1->points[0].pos.x - arg1->points[last].pos.x;
             dir.y = arg1->points[0].pos.y - arg1->points[last].pos.y;
             dir.z = arg1->points[0].pos.z - arg1->points[last].pos.z;
@@ -353,7 +353,7 @@ void func_151A85D4(s32 arg0) {
         D_8008F958[state->field_5C](arg0);
     }
     func_151A8560(arg0);
-    func_15169824((void *)arg0);
+    effect_free((void *)arg0);
 }
 typedef struct {
     void *owner;
@@ -438,7 +438,7 @@ void *func_151A8624(u8 *arg0, Vec3f *arg1, u8 style, s16 lifetime,
     descriptor.field4C = 2;
     result = func_151A7950(&descriptor, arg12 + 0x28, arg13, group);
     if (result != 0) {
-        func_10022EC0(result->unk_60, &owner, sizeof(owner));
+        memcpy(result->unk_60, &owner, sizeof(owner));
     }
     return result;
 }
@@ -497,7 +497,7 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
         delta.x = arg0->endpoint.x - arg0->position.x;
         delta.y = arg0->endpoint.y - arg0->position.y;
         delta.z = arg0->endpoint.z - arg0->position.z;
-        arg0->length = func_15143E64(&delta);
+        arg0->length = vector_length(&delta);
         if (arg0->length != 0.0f) {
             Vec3f scratch;
 
@@ -539,7 +539,7 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
     if (temp_t6 == 0) {
         current_id = ((EffectEvent *)arg1)->subject.address;
         if ((current_id == (s32)temp_v0->owner) || (temp_v0->generation == ((EffectEvent *)arg1)->unk_04.key)) {
-            func_1516972C(arg0);
+            effect_destroy(arg0);
         }
     } else if (temp_t6 == 0x2D) {
         temp_a0 = ((EffectEvent *)arg1)->subject.address;
@@ -565,7 +565,7 @@ void func_151A8A78(void *arg0, void *arg1, u8 arg2) {
 
 Gfx D_8008F910[] = {
     gsDPPipeSync(),
-    gsSPMatrix(&D_80089470, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
+    gsSPMatrix(&gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH),
     gsSPTexture(0x8000, 0x8000, 0, G_TX_RENDERTILE, G_ON),
     gsSPEndDisplayList(),
 };

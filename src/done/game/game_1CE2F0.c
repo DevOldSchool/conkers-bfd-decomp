@@ -81,7 +81,7 @@ void func_151A11CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   s32 arg20, s32 arg21, s32 arg22, s32 arg23,
                   s32 arg24, s32 arg25, s32 arg26, s32 arg27) {
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 typedef struct { s16 mul; s16 base; s16 lim; } Game1CE2F0Ramp3;
 typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
 typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
@@ -179,7 +179,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
     f32 inv;
     u8 *result;
 
-    arg0->source.pending += arg0->source.rate * D_800BE9A4;
+    arg0->source.pending += arg0->source.rate * gFrameTimeStep;
     src = &arg0->source;
     if (arg0->source.pending > 1.0f) {
         emit.field2C = 0xFF;
@@ -205,10 +205,10 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             f32 dx, dy, dz;
             a = func_150ADA20() & 0xFF;
             b = func_150ADA20() & 0xFF;
-            cosA = func_151423D8(a - 0x40);
-            sinA = func_151423D8(a);
-            cosB = func_151423D8(b - 0x40);
-            sinB = func_151423D8(b);
+            cosA = effect_cos_byte(a - 0x40);
+            sinA = effect_cos_byte(a);
+            cosB = effect_cos_byte(b - 0x40);
+            sinB = effect_cos_byte(b);
             r = func_150ADA68() * src->radius;
             x = src->x + r * sinB * cosA;
             y = src->y - r * cosB;
@@ -251,7 +251,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
             motion.frac[2] = (s32)(dz * 256.0f) & 0xFF;
             result = func_15167D84(&emit, 0, 0x22, -1, arg0->mode, arg0->group);
             if (result != NULL) {
-                func_10022EC0(result + 0x50, &motion, sizeof(motion));
+                memcpy(result + 0x50, &motion, sizeof(motion));
             }
             src->pending -= 1.0f;
         } while (src->pending > 1.0f);
@@ -284,7 +284,7 @@ void func_151A175C(u8 *arg0) {
         vx = temp_v0->velocity[0];
         vx <<= 8;
         vx |= temp_v0->frac[0];
-        x += vx * D_800BE9E4;
+        x += vx * gFrameTicks;
         ((Game1944C0MovingEffect *)arg0)->x = x >> 8;
         ((Game1944C0MovingEffect *)arg0)->fx = x & 0xFF;
         y = ((Game1944C0MovingEffect *)arg0)->y;
@@ -293,7 +293,7 @@ void func_151A175C(u8 *arg0) {
         v = temp_v0->velocity[1];
         v <<= 8;
         v |= temp_v0->frac[1];
-        y += v * D_800BE9E4;
+        y += v * gFrameTicks;
         ((Game1944C0MovingEffect *)arg0)->y = y >> 8;
         ((Game1944C0MovingEffect *)arg0)->fy = y & 0xFF;
         z = ((Game1944C0MovingEffect *)arg0)->z;
@@ -302,7 +302,7 @@ void func_151A175C(u8 *arg0) {
         v = temp_v0->velocity[2];
         v <<= 8;
         v |= temp_v0->frac[2];
-        z += v * D_800BE9E4;
+        z += v * gFrameTicks;
         ((Game1944C0MovingEffect *)arg0)->z = z >> 8;
         ((Game1944C0MovingEffect *)arg0)->fz = z & 0xFF;
     }
@@ -350,11 +350,11 @@ void func_151A18DC(TimedEffect *arg0) {
     packet.value4E = delay->delayRange;
     packet.value50 = delay->lifeBase;
     packet.value52 = delay->lifeRange;
-    result = func_151491F4(delay->duration, -1, 3, 1, 0,
+    result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 3, 1, 0,
                            0x20, arg0->unk_0C,
                            arg0->link.group);
     if (result != 0) {
-        func_10022EC0(result + 1, &packet, 0x20);
+        memcpy(result + 1, &packet, 0x20);
     }
 }
 void func_151A1998(Game1CE2F0SparkOwner *arg0) {
@@ -369,7 +369,7 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
     s16 life;
     u8 *result;
 
-    arg0->source.pending += arg0->source.rate * D_800BE9A4;
+    arg0->source.pending += arg0->source.rate * gFrameTimeStep;
     src = &arg0->source;
     if (arg0->source.pending > 1.0f) {
         emit.field2C = 0xFF;
@@ -394,10 +394,10 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
             f32 r;
             a = func_150ADA20() & 0xFF;
             b = func_150ADA20() & 0xFF;
-            cosA = func_151423D8(a - 0x40);
-            sinA = func_151423D8(a);
-            cosB = func_151423D8(b - 0x40);
-            sinB = func_151423D8(b);
+            cosA = effect_cos_byte(a - 0x40);
+            sinA = effect_cos_byte(a);
+            cosB = effect_cos_byte(b - 0x40);
+            sinB = effect_cos_byte(b);
             r = func_150ADA68() * src->radius;
             x = src->x + r * sinB * cosA;
             y = src->y - r * cosB;
@@ -430,7 +430,7 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
             emit.frac[1] = (s32)(z * 256.0f) & 0xFF;
             result = func_15167D84(&emit, 0, 0x14, -1, arg0->mode, arg0->group);
             if (result != NULL) {
-                func_10022EC0(result + 0x50, &fade, sizeof(fade));
+                memcpy(result + 0x50, &fade, sizeof(fade));
             }
             src->pending -= 1.0f;
         } while (src->pending > 1.0f);
@@ -486,10 +486,10 @@ void func_151A1EE8(TimedEffect *arg0) {
     params.fields.values18[3] = delay->lifeRange;
     params.fields.values18[4] = delay->field16;
     params.fields.values18[5] = delay->field18;
-    result = func_151491F4(delay->duration, -1, 4, 1, 0, 0x24,
+    result = timer_callback_object_create_without_draw_callback(delay->duration, -1, 4, 1, 0, 0x24,
                            arg0->unk_0C, arg0->link.group);
     if (result != 0) {
-        func_10022EC0(result + 1, &params, 0x24);
+        memcpy(result + 1, &params, 0x24);
     }
 }
 
@@ -505,7 +505,7 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
     s16 half;
     u8 *result;
 
-    arg0->source.pending += arg0->source.rate * D_800BE9A4;
+    arg0->source.pending += arg0->source.rate * gFrameTimeStep;
     src = &arg0->source;
     if (arg0->source.pending > 1.0f) {
         emit.field2C = 5;
@@ -531,10 +531,10 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
             f32 r;
             a = func_150ADA20() & 0xFF;
             b = func_150ADA20() & 0xFF;
-            cosA = func_151423D8(a - 0x40);
-            sinA = func_151423D8(a);
-            cosB = func_151423D8(b - 0x40);
-            sinB = func_151423D8(b);
+            cosA = effect_cos_byte(a - 0x40);
+            sinA = effect_cos_byte(a);
+            cosB = effect_cos_byte(b - 0x40);
+            sinB = effect_cos_byte(b);
             r = func_150ADA68() * src->radius;
             x = src->x + r * sinB * cosA;
             y = src->y - r * cosB;
@@ -571,7 +571,7 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
             emit.frac[1] = (s32)(z * 256.0f) & 0xFF;
             result = func_15167D84(&emit, 0, 0x1C, -1, arg0->mode, arg0->group);
             if (result != NULL) {
-                func_10022EC0(result + 0x50, &fade, sizeof(fade));
+                memcpy(result + 0x50, &fade, sizeof(fade));
             }
             src->pending -= 1.0f;
         } while (src->pending > 1.0f);
@@ -595,7 +595,7 @@ void func_151A24A8(u8 *arg0) {
         ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.d.mul;
     }
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_14) {
-        s16 temp_lo_2 = temp_v0->unk_16 * D_800BE9E4;
+        s16 temp_lo_2 = temp_v0->unk_16 * gFrameTicks;
 
         ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo_2;
         ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo_2;
@@ -632,7 +632,7 @@ void func_151A25E0(u8 *arg0) {
         ((Game1944C0MovingEffect *)arg0)->alpha = ((Game1944C0MovingEffect *)arg0)->lifetime * temp_v0->ramp.d.mul;
     }
     if (((Game1944C0MovingEffect *)arg0)->lifetime < temp_v0->unk_14) {
-        s16 temp_lo_2 = temp_v0->unk_16 * D_800BE9E4;
+        s16 temp_lo_2 = temp_v0->unk_16 * gFrameTicks;
 
         ((Game1944C0MovingEffect *)arg0)->scaleX += temp_lo_2;
         ((Game1944C0MovingEffect *)arg0)->scaleY += temp_lo_2;
@@ -755,8 +755,8 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     result = func_15130374(&packet, 1, 0x10, mode, arg16);
     if (result != NULL) {
         /* The ROM copies 8 bytes from the drag field, overlapping the track copy. */
-        func_10022EC0(result + 0xA8, &motion, 8);
-        func_10022EC0(result + 0xB0, &motion.track, sizeof(motion.track));
+        memcpy(result + 0xA8, &motion, 8);
+        memcpy(result + 0xB0, &motion.track, sizeof(motion.track));
     }
     return 0;
 }
@@ -806,11 +806,11 @@ void func_151A2B84(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *a
     arg5->y = arg0->y * temp_fv0;
     arg5->z = arg0->z * temp_fv0;
 }
-/* Call context: func_15143794: unique active project prototype */
-void func_15143794(s16, s16, f32, void *);
+/* Call context: math_spherical_to_vector: unique active project prototype */
+void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_151A2BD0(Vec3f *arg0, s16 arg1, s16 arg2, f32 arg3, f32 arg4, Vec3f *arg5) {
-    func_15143794(arg1, arg2, (1.0f - arg4) * arg3, arg5);
+    math_spherical_to_vector(arg1, arg2, (1.0f - arg4) * arg3, arg5);
 }
 typedef struct Game1CE2F0EmitColors {
     u8 rgb[4][3];
@@ -852,7 +852,7 @@ void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
         randA = func_150ADA20();
         randB = func_150ADA20();
         roll = func_150ADA68();
-        func_15143794(randA & 0xFF, randB & 0xFF, roll * speed, &angles);
+        math_spherical_to_vector(randA & 0xFF, randB & 0xFF, roll * speed, &angles);
         emit(origin, arg2, arg3, arg4, t, &offset);
         colors = D_8008F8E8;
         pick = func_150ADA20() & 3;

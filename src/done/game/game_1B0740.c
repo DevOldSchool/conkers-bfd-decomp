@@ -44,7 +44,7 @@ s32 func_15183290(s32 homeX, s32 homeY, s32 homeZ, s32 arg3, s32 arg4, s32 arg5,
     range *= 16;
     heightRange *= 16;
     minRange *= 16;
-    target = D_800DBFF0[arg6].actor;
+    target = gCameras[arg6].actor;
     switch (arg4) {
     case 0:
         func_15177F90(arg3, 0, 0xFE, homeX, homeY, homeZ, 0, 0x7FFF, 0xFF, 1, 0);
@@ -199,7 +199,7 @@ Game1B0740Command *func_15183BA4(Game1B0740Command *arg0, s32 arg1, s32 arg2, s3
     }
     return arg0;
 }
-void func_10004074(s32);
+void memory_free(s32);
 
 void func_15183C28(s32 arg0) {
     if (D_800DDE80[arg0].textureList != NULL) {
@@ -214,14 +214,14 @@ void func_15183C28(s32 arg0) {
     }
     if ((arg0 == 9) && (D_800DDF70 == -2)) {
         if (D_800DDF20 != 0) {
-            func_10004074((s32)D_800DDF20);
+            memory_free((s32)D_800DDF20);
             D_800DDF20 = 0;
             D_800DDF98 = 0;
         }
     }
 free_slot:
     if (D_800DDE80[arg0].resource != NULL) {
-        func_10004074((s32)D_800DDE80[arg0].resource);
+        memory_free((s32)D_800DDE80[arg0].resource);
         D_800DDE80[arg0].resource = NULL;
         D_800DDF78[arg0] = 0;
     }
@@ -242,7 +242,7 @@ void func_15183D28(void) {
     }
     for (i = 0; i < 4; i++) {
         if (D_800DDF60[i] > 0) {
-            value = D_800DDF60[i] - D_800BE9E4;
+            value = D_800DDF60[i] - gFrameTicks;
             if (value < 0) {
                 value = 0;
             }

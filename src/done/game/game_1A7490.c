@@ -44,7 +44,7 @@ void func_15179FE0(u8 arg0, s16 arg1, s16 arg2, s16 arg3, s8 arg4,
     Game1A7490Motion *effect;
     u8 range;
 
-    effect = func_15167A68(arg10, 0, 0xB8, 1, 0xFF, 1);
+    effect = effect_create(arg10, 0, 0xB8, 1, 0xFF, 1);
     if (effect != 0) {
         effect->pos90 = arg1;
         effect->pos92 = arg2;
@@ -97,11 +97,11 @@ void func_1517A1EC(Game1A7490Motion *arg0) {
         arg0->speedA4 += -((arg0->speedA4 < 0) ? -1 : 1) * random;
     }
     timer = arg0->timerA6;
-    timer -= D_800BE9E4;
+    timer -= gFrameTicks;
     if (timer < 0) {
         s32 alpha = arg0->fadeB3;
 
-        alpha -= D_800BE9E4 << 2;
+        alpha -= gFrameTicks << 2;
         timer = 0;
         if (alpha < 0) {
             alpha = 0;
@@ -116,7 +116,7 @@ void func_1517A1EC(Game1A7490Motion *arg0) {
             return;
         }
     }
-    func_1516972C(arg0);
+    effect_destroy(arg0);
 }
 s32 func_1517A394(s32 arg0) {
     return arg0;
@@ -124,7 +124,7 @@ s32 func_1517A394(s32 arg0) {
 s32 func_1510AEE0(f32 *, f32, f32, f32, f32, f32, f32, f32, f32 *, f32 *);
 s32 func_1517A9A8(s32, s32);
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
-void *func_15142FBC(void *, s32, s32, u8 *);
+void *render_set_other_mode(void *, s32, s32, u8 *);
 
 void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
     Game1A7490Motion *effect;
@@ -144,11 +144,11 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
         effect->phaseB2 |= 1 << view;
     }
     gdl = (u32 *)func_1517A9A8((s32)gdl, effect->field9F);
-    func_15043D90((s32)(effect->matrices[D_800BE9C0]),
+    func_15043D90((s32)(effect->matrices[gFrameBufferIndex]),
                   effect->pos96, effect->pos98, effect->pos9A,
                   effect->fieldA8, effect->fieldA8, effect->fieldA8,
                   effect->pos90, effect->pos92, effect->pos94);
-    { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)(effect->matrices[D_800BE9C0]); }
+    { u32 *g = gdl; gdl += 2; g[0] = 0xDA380003; g[1] = (u32)(effect->matrices[gFrameBufferIndex]); }
     if (D_800DD450 != effect->fadeB3) {
         { u32 *g = gdl; gdl += 2; g[0] = 0xE7000000; g[1] = 0; }
         { u32 *g = gdl; gdl += 2; g[0] = 0xFA000000; g[1] = ((0 & 0xFF) << 24) | ((0 & 0xFF) << 16) | ((0 & 0xFF) << 8) | ((effect->fadeB3 & 0xFF) << 0); }
@@ -163,7 +163,7 @@ void *func_1517A3A0(u32 *gdl, void *arg1, s16 view) {
         } else {
             mode = 0x504240;
         }
-        gdl = func_15142FBC(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, mode, &flag);
+        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, mode, &flag);
     }
     { u32 *g = gdl; gdl += 2; g[0] = 0xDE000000; g[1] = (u32)D_8008CDF0; }
     return gdl;
@@ -180,7 +180,7 @@ void func_1517A644(f32 arg0, u8 arg1, s16 arg2, s16 arg3, s16 arg4) {
 
     divisor = (s32)arg0;
     if (divisor != 0) {
-        effect = func_15167A68(9, 0, 0xB8, 1, 0xFF, 1);
+        effect = effect_create(9, 0, 0xB8, 1, 0xFF, 1);
         if (effect != 0) {
             func_1510E82C(0, 0, (s32)&height, 0, 0, 0,
                           (f32)arg2, (f32)arg3, (f32)arg4, (f32)arg3, 0, 0);
@@ -239,13 +239,13 @@ void func_1517A84C(Game1A7490Motion *arg0) {
         arg0->pos9A += arg0->inc9E;
         return;
     }
-    remaining_time = (u32)remaining_time - (u32)D_800BE9E4;
+    remaining_time = (u32)remaining_time - (u32)gFrameTicks;
     if (remaining_time > 0) {
         arg0->timerA6 = remaining_time;
         arg0->fadeB3 = (s32)((u32)remaining_time << 8) / 60;
         return;
     }
-    func_1516972C(arg0);
+    effect_destroy(arg0);
 }
 
 s32 func_1517A958(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {

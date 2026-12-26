@@ -27,7 +27,7 @@ typedef struct Game1E30A0Spawn {
     u8 tail76[6];
 } Game1E30A0Spawn;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15132A4C(void *, s32, s32, s32, u8, s32);
 void func_15002FB4(s32);
 void func_1500310C(void);
@@ -116,7 +116,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     spawn.fadeRate = 0xFF / step;
     result = func_15132A4C(&spawn, 3, 0xFF, 8, arg12, group);
     if (result != 0) {
-        func_10022EC0((u8 *)(result + 1), extra, sizeof(extra));
+        memcpy((u8 *)(result + 1), extra, sizeof(extra));
     }
     return result;
 }
@@ -124,7 +124,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
 void func_151B5E8C(void) {
 
 }
-s32 func_10010F88(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_15047D60(f32);
 s8 func_15133894(void *);
 
@@ -133,10 +133,10 @@ typedef struct Game1E30A0Actor { u8 pad0[0x18]; f32 f18; f32 f1C; u8 pad20[0x18]
 void func_151B5E94(Game1E30A0Actor *arg0) {
     f32 value;
     Game1E30A0Wobble *values = &arg0->s;
-    values->a += 1.0020001f * D_800BE9A4;
+    values->a += 1.0020001f * gFrameTimeStep;
     if (values->a > 29.9f) {
         values->a = 0.0f;
-        func_10010F88(0x502, 0x5DC0U, 0, 0, -1, (s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0x64, 0x1F4);
+        sound_play(0x502, 0x5DC0U, 0, 0, -1, (s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0x64, 0x1F4);
     }
     if (values->a < 12.566371f) {
         f32 t = func_15047D60(values->a);
@@ -150,15 +150,15 @@ void func_151B5E94(Game1E30A0Actor *arg0) {
     }
     func_15133894(arg0);
 }
-/* Call context: func_100111C8: unique active project prototype */
-void func_100111C8(s32, void *);
+/* Call context: sound_stop: unique active project prototype */
+void sound_stop(s32, void *);
 
 void func_151B5FCC(ModelEffect *arg0) {
     s32 soundHandle;
 
     soundHandle = arg0->soundHandle;
     if (soundHandle != 0) {
-        func_100111C8(soundHandle & 0xFFFF, arg0);
+        sound_stop(soundHandle & 0xFFFF, arg0);
         arg0->soundHandle = 0;
     }
 }

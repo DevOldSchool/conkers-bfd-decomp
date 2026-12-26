@@ -12,13 +12,13 @@ typedef struct {
     PathNode nodes[1];
 } GameB3020Image;
 
-GameB3020Image *func_1502B5C8(u32 *, s32, ...);
+GameB3020Image *asset_load(u32 *, s32, ...);
 s32 func_15085BE8(void);
 
 void func_15085B70(void *arg0) {
     GameB3020Image *image;
 
-    image = func_1502B5C8(0, 2, 0x19, arg0);
+    image = asset_load(0, 2, 0x19, arg0);
     if (image == 0) {
         D_80087290 = 0;
         D_80087294 = 0;

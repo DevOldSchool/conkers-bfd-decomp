@@ -52,9 +52,9 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
         }
     }
 }
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
@@ -147,7 +147,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     ext.listener = 0;
     if (arg2 != 0 && arg3 != NULL) {
         if (!useTarget) {
-            if (func_15145128(&arg3->x, &targetDir.x, NULL, NULL) != 0) {
+            if (vector_normalize(&arg3->x, &targetDir.x, NULL, NULL) != 0) {
                 useTarget = 1;
             } else {
                 return NULL;
@@ -157,7 +157,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
         dir = &targetDir;
     } else {
         if (arg1 != NULL) {
-            if (func_15145128(&arg1->x, &sourceDir.x, NULL, NULL) != 0) {
+            if (vector_normalize(&arg1->x, &sourceDir.x, NULL, NULL) != 0) {
                 useSource = 1;
             } else {
                 return NULL;
@@ -215,7 +215,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
         u8 failed;
 
         failed = 0;
-        func_10022EC0(result + 1, &ext, sizeof(ext));
+        memcpy(result + 1, &ext, sizeof(ext));
         func_151C436C(result, (Game1EF500TrailExt *)(result + 1), (s32)arg21);
         if (func_151C43E0(result, (Game1EF500TrailExt *)(result + 1), arg21) == 0) {
             failed = 1;
@@ -225,7 +225,7 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
             failed = 1;
         }
         if (failed) {
-            func_1516972C(result);
+            effect_destroy(result);
             return NULL;
         }
     }
@@ -259,12 +259,12 @@ s8 func_151C2734(BeamEffect *arg0) {
 
     state = (Game1EF500TrailExt *)(arg0 + 1);
     success = 1;
-    func_151C436C(arg0, state, D_800BE9E4);
-    if (func_151C43E0(arg0, state, D_800BE9A4) == 0) {
+    func_151C436C(arg0, state, gFrameTicks);
+    if (func_151C43E0(arg0, state, gFrameTimeStep) == 0) {
         success = 0;
     }
-    func_151C4510(arg0, state, D_800BE9A4);
-    if (func_151C455C(arg0, state, D_800BE9A4) == 0) {
+    func_151C4510(arg0, state, gFrameTimeStep);
+    if (func_151C455C(arg0, state, gFrameTimeStep) == 0) {
         success = 0;
     }
     if (state->enabled && success == 1) {
@@ -272,8 +272,8 @@ s8 func_151C2734(BeamEffect *arg0) {
         selected = NULL;
         if (state->sound == 0) {
             random = func_150ADA20();
-            for (index = 0; index <= D_80082FA0; index++) {
-                selected = &D_800DBFF0[index];
+            for (index = 0; index <= gViewLastIndex; index++) {
+                selected = &gCameras[index];
                 dx = selected->position.x - arg0->position.x;
                 dy = selected->position.y - arg0->position.y;
                 dz = selected->position.z - arg0->position.z;
@@ -294,7 +294,7 @@ s8 func_151C2734(BeamEffect *arg0) {
             }
         } else {
             if (func_1000F3D0(state->sound) != 0) {
-                selected = &D_800DBFF0[state->listener];
+                selected = &gCameras[state->listener];
             } else {
                 state->enabled = 0;
             }
@@ -315,8 +315,8 @@ s8 func_151C2734(BeamEffect *arg0) {
     }
     return success;
 }
-void *func_10022EC0(void *, const void *, u32);
-Vec3f *func_15144B34(s32);
+void *memcpy(void *, const void *, u32);
+Vec3f *camera_get_position(s32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 
 typedef struct Game1C2AD0Vertex {
@@ -344,14 +344,14 @@ void *func_151C2AD0(BeamEffect *arg0, s16 arg1) {
     base = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
-            func_10022EC0((Vtx *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
+            memcpy(arg0->vertexBuffers[arg1], arg0->templateVertices, 0x40);
+            memcpy((Vtx *)arg0->vertexBuffers[arg1] + 4, arg0->templateVertices, 0x40);
         }
     } else {
         return NULL;
     }
     motion = (Game1EF500TrailExt *)(arg0 + 1);
-    camera = func_15144B34(arg1);
+    camera = camera_get_position(arg1);
     start = arg0->position;
     end.x = arg0->position.x - motion->accel.x;
     end.y = arg0->position.y - motion->accel.y;
@@ -486,7 +486,7 @@ void func_151C2F48(BeamEffect *arg0) {
         coordinates[0] = (s32)state->path.hit.x;
         coordinates[1] = (s32)state->path.hit.y;
         coordinates[2] = (s32)state->path.hit.z;
-        func_151602C0(&light, coordinates, (func_150ADA20() % 9U) + 0xC,
+        light_effect_create(&light, coordinates, (func_150ADA20() % 9U) + 0xC,
                      0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
         {
             Game1EF500EmitterParticle descriptor;
@@ -680,7 +680,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     coordinates[0] = (s32)arg0->x;
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
-    func_151602C0(&light, coordinates, (func_150ADA20() & 1) + 5,
+    light_effect_create(&light, coordinates, (func_150ADA20() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
@@ -786,7 +786,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     coordinates[0] = (s32)arg0->x;
     coordinates[1] = (s32)arg0->y;
     coordinates[2] = (s32)arg0->z;
-    func_151602C0(&light, coordinates, (func_150ADA20() & 1) + 5,
+    light_effect_create(&light, coordinates, (func_150ADA20() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 typedef struct Game1EF500ImpactEffect {
@@ -838,7 +838,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
 
     state = (Game1EF500TrailExt *)(arg0 + 1);
     kind = state->path.field_60 & 0x1F;
-    if (D_800BE9F0 == LEVEL_WMP_BEACH || D_800BE9F0 == LEVEL_WMP_BEACH_WAR) {
+    if (gLevel == LEVEL_WMP_BEACH || gLevel == LEVEL_WMP_BEACH_WAR) {
         switch (kind) {
         case 1:
             type = 3;
@@ -849,13 +849,13 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
             type = 4;
             break;
         }
-    } else if (kind == 0xB && D_800BE9F0 == LEVEL_W2_OUTSIDE_MOLEHOLE) {
+    } else if (kind == 0xB && gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
         type = 1;
-    } else if ((kind == 1 || kind == 0xA) && D_800BE9F0 == LEVEL_W2_TANK_FACTORY) {
+    } else if ((kind == 1 || kind == 0xA) && gLevel == LEVEL_W2_TANK_FACTORY) {
         type = 2;
-    } else if (D_800BE9F0 == LEVEL_WMP_TUNNELS) {
+    } else if (gLevel == LEVEL_WMP_TUNNELS) {
         type = 3;
-    } else if (D_800BE9F0 == LEVEL_W1_BEE_CAVERN) {
+    } else if (gLevel == LEVEL_W1_BEE_CAVERN) {
         type = 5;
     } else {
         type = 0;
@@ -996,7 +996,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         coordinates[1] = (s32)state->path.hit.y;
         coordinates[2] = (s32)state->path.hit.z;
         choice = func_150ADA20() & 1;
-        func_151602C0(&light, coordinates, (func_150ADA20() % 6U) + 0xA,
+        light_effect_create(&light, coordinates, (func_150ADA20() % 6U) + 0xA,
                       colors[choice][0], colors[choice][1], colors[choice][2], 0xFF, 0, 0,
                       arg0->unk_0C, arg0->link.group);
     }
@@ -1064,7 +1064,7 @@ s32 func_151C455C(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
         if ((D_800E0940 != 0) && (arg1->flags & 1)) {
             object = arg1->path.field_5C;
             if (object != NULL) {
-                D_800E0940(&arg1->path.hit, object - D_800DBEF4);
+                D_800E0940(&arg1->path.hit, object - gPlacedObjects);
             }
         }
         if (arg1->flags & 2) {
@@ -1110,7 +1110,7 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
     Game1EF500TimedEmitter *emitter;
 
     emitter = &arg0->emitter;
-    arg0->emitter.timer -= (u32)D_800BE9E4;
+    arg0->emitter.timer -= (u32)gFrameTicks;
     if (arg0->emitter.timer < 0) {
         values[0] = emitter->field1C;
         values[1] = emitter->field20;
@@ -1129,10 +1129,10 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
         values[14] = emitter->field2C;
         values[15] = emitter->field30;
         values[16] = emitter->field34;
-        object = func_15149130((s16)((func_150ADA20() % (u32)(emitter->lifeRange + 1)) + emitter->minimumLife),
+        object = timer_callback_object_create((s16)((func_150ADA20() % (u32)(emitter->lifeRange + 1)) + emitter->minimumLife),
                                -1, 0x2B, -1, 1, 0, 0x44, arg0->group, arg0->category);
         if (object != 0) {
-            func_10022EC0(object + 0x28, values, 0x44);
+            memcpy(object + 0x28, values, 0x44);
         }
         emitter->timer = (func_150ADA20() % ((u32)emitter->delayRange + 1)) + emitter->minimumDelay;
     }

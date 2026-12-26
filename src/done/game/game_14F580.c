@@ -14,7 +14,7 @@ void func_151220D0(struct108 *camera) {
     f32 temp_fv0;
 
     if (!(camera->controller->button & 4)) {
-        func_15048F90((u8 *)&camera->position, (u8 *)&camera->lookAt, vector);
+        vector_subtract((u8 *)&camera->position, (u8 *)&camera->lookAt, vector);
         vector[0] += camera->previousLookAt.x - camera->lookAt.x;
         vector[2] += camera->previousLookAt.z - camera->lookAt.z;
         temp_fv0 = func_15048FC8(&vector[0]);

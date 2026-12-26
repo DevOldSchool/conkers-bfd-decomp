@@ -14,6 +14,6 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Two effect kinds: func_151494E0 passes the list with its length, 2, to func_15169260, and the two other
+/* Two effect kinds: func_151494E0 passes the list with its length, 2, to effect_send_event, and the two other
  * readers walk the effect lists of both. */
 const s32 D_800A5770[2] = { 35, 95 };

@@ -51,7 +51,7 @@ void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
     QuadEffect *created;
     f32 scale;
 
-    angle = (s32)(D_800DBFF0[D_80082FA4].viewYaw * 0.7111111f);
+    angle = (s32)(gCameras[gViewCurrent].viewYaw * 0.7111111f);
     if (arg0 == NULL) {
         return;
     }
@@ -106,7 +106,7 @@ void func_150BABE0(struct127 *arg0, u8 arg1, u8 arg2) {
                                 4, arg2, 0);
         if (created != NULL) {
             if (func_1518ABD0(D_80088750, created, 1) == 0) {
-                func_1516972C(created);
+                effect_destroy(created);
             }
         }
     }
@@ -138,7 +138,7 @@ typedef struct GameBAFECPacket {
     s8 dimensions[4];
 } GameBAFECPacket;
 typedef union GameBAFECAngle { s16 value; u8 byte[2]; } GameBAFECAngle;
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15130374(s32, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
@@ -156,8 +156,8 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     f32 angle_cosine;
     f32 angle_sine;
 
-    cosine = func_151423D8(arg8 - 0x40);
-    sine = func_151423D8(arg8);
+    cosine = effect_cos_byte(arg8 - 0x40);
+    sine = effect_cos_byte(arg8);
     packet.effect = 0x29;
     packet.kind = 0xE03;
     packet.flags = 0x200005;
@@ -183,8 +183,8 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     packet.position[1] = arg3;
     packet.position[2] = arg4;
     angle = (func_150ADA20() % 11U) - 0xC;
-    angle_cosine = func_151423D8(angle - 0x40);
-    angle_sine = func_151423D8(angle);
+    angle_cosine = effect_cos_byte(angle - 0x40);
+    angle_sine = effect_cos_byte(angle);
     speed = func_150ADA68() * 11.0f + 15.0f;
     packet.motion = 0xE05;
     horizontal = speed * angle_sine;
@@ -207,7 +207,7 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     extra = 0.95f;
     created = func_15130374((s32)&packet, 0, 4, arg14, 1);
     if (created != NULL) {
-        func_10022EC0(created + 1, &extra, 4);
+        memcpy(created + 1, &extra, 4);
     }
     return 1;
 }

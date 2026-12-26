@@ -23,7 +23,7 @@ s32 func_15053430(struct127 *owner) {
         func_15060F28((u8 *)owner, 1);
         return 1;
     }
-    flags = D_800D1C90[index]->flags;
+    flags = gModelDescriptors[index]->flags;
     if (owner->unk10E != 0 && owner->unk10E < 0xF0) {
         func_1505D2B8(owner, 9);
     } else {
@@ -68,7 +68,7 @@ s32 func_150535F4(struct127 *owner) {
             func_15060F28((u8 *)owner, 1);
             return 1;
         }
-        flags = D_800D1C90[temp_v1]->flags;
+        flags = gModelDescriptors[temp_v1]->flags;
         if ((flags & 0x10) ||
             ((flags & 8) && (owner->heightAboveGround == 0.0f)) ||
             (owner->unk10F == 0)) {

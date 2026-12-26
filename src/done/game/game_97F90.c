@@ -21,7 +21,7 @@ void func_1506AAE0(s32 arg0, s32 arg1) {
     s32 var_s0;
 
     var_s0 = D_800CC260;
-    temp_s1 = (u8 *)D_800CC2D0;
+    temp_s1 = (u8 *)gActors;
     if (var_s0 != 0) {
         do {
             if (var_s0 & 1) {

@@ -291,7 +291,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                             arg12->groundTriangleIndex = hit->tri - D_800DBE3C;
                         }
                     } else if (arg12 != NULL) {
-                        arg12->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[D_800CC2D0[hit->id].id];
+                        arg12->groundTriangleIndex = (s32 (*)[3])hit->tri - D_800C6070[gActors[hit->id].id];
                     }
                     if (base == NULL && arg0 != NULL) {
                         *arg0 = hit->tri;
@@ -313,10 +313,10 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                     }
                 } else if (layer == 2 && arg5 != NULL) {
                     D_800DBE60 = D_800D3300[bestIndex].id + 1;
-                    if (D_800DBEF4[D_800DBE60 - 1].materials != NULL) {
-                        *arg5 = D_800DBEF4[D_800DBE60 - 1].materials[index - D_800DBEF4[D_800DBE60 - 1].firstTriangle];
+                    if (gPlacedObjects[D_800DBE60 - 1].materials != NULL) {
+                        *arg5 = gPlacedObjects[D_800DBE60 - 1].materials[index - gPlacedObjects[D_800DBE60 - 1].firstTriangle];
                     } else {
-                        *arg5 = D_800DBEF4[D_800DBE60 - 1].material;
+                        *arg5 = gPlacedObjects[D_800DBE60 - 1].material;
                     }
                 } else if (arg5 != NULL) {
                     *arg5 = 0;
@@ -353,10 +353,10 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                             s32 group;
 
                             group = D_800D3300[j].id + 1;
-                            if (D_800DBEF4[group - 1].materials != NULL) {
-                                flags = D_800DBEF4[group - 1].materials[index - D_800DBEF4[group - 1].firstTriangle];
+                            if (gPlacedObjects[group - 1].materials != NULL) {
+                                flags = gPlacedObjects[group - 1].materials[index - gPlacedObjects[group - 1].firstTriangle];
                             } else {
-                                flags = D_800DBEF4[group - 1].material;
+                                flags = gPlacedObjects[group - 1].material;
                             }
                         } else {
                             flags = 0;
@@ -392,8 +392,8 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
         if (D_800DBE60 != 0 && arg8 - *arg3 < 10.0f) {
             s32 mask;
 
-            D_800DBEF4[D_800DBE60 - 1].flags |= 0x84;
-            actorIndex = arg12 - D_800CC2D0;
+            gPlacedObjects[D_800DBE60 - 1].flags |= 0x84;
+            actorIndex = arg12 - gActors;
             mask = 1 << actorIndex;
             D_800DBF94[D_800DBE60 - 1] |= mask;
         }
@@ -543,8 +543,8 @@ void func_1510FC34(s32 arg0) {
     s32 index;
 
     D_800DBDC0 = arg0;
-    x = (s32)D_800DBFF0[arg0].position.x;
-    z = (s32)D_800DBFF0[arg0].position.z;
+    x = (s32)gCameras[arg0].position.x;
+    z = (s32)gCameras[arg0].position.z;
     D_800DBDCC = (f32)x;
     D_800DBDD0 = (f32)z;
     node = func_1510FD20(x, z);
@@ -555,7 +555,7 @@ void func_1510FC34(s32 arg0) {
         D_800DBE30[arg0] = index;
         func_150A6760(arg0);
     }
-    if (D_800BE9F0 == 0x3C) {
+    if (gLevel == 0x3C) {
         func_150F33F8(arg0);
     }
 }

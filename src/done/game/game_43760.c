@@ -6,10 +6,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_single_function_units_up_to_256_bytes.md
  */
 
-void func_100226F0(void *arg0, s32 arg1);
+void bzero(void *arg0, s32 arg1);
 
 void func_150162B0(void) {
-    func_100226F0(D_800CC2D0, 0x4F4C);
+    bzero(gActors, 0x4F4C);
     D_80086000 = 0;
 
     if (D_800D2138.unk_00 == 2) {
@@ -23,7 +23,7 @@ void func_150162B0(void) {
     }
 
     D_800CC2B0 = 0;
-    func_100226F0(&D_800CC298, 0x18);
+    bzero(&D_800CC298, 0x18);
     D_800CC298.scrollStep = 1;
     D_800D18D0 = 0;
 }

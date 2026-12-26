@@ -93,7 +93,7 @@ s32 func_151CEC54(TrailObj *arg0) {
             return 0;
         }
     }
-    if (D_800BE9E4 > 0) {
+    if (gFrameTicks > 0) {
         prev = arg0->pos;
         if (func_151CEC10((Vec3f *)&arg0->pos, (struct127 *)sub, unk8) != 0) {
             if (!(arg0->flags & 4)) {
@@ -121,7 +121,7 @@ s32 func_151CEC54(TrailObj *arg0) {
         delta.x = arg0->pos.x - prev.x;
         delta.y = arg0->pos.y - prev.y;
         delta.z = arg0->pos.z - prev.z;
-        dist = func_15143E64(&delta);
+        dist = vector_length(&delta);
         if (dist > 0.0001f) {
             TrailEntry *e;
 

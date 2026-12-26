@@ -55,9 +55,9 @@ s8 func_150E6230(Game1136E0MotionActor *arg0) {
         f32 stepY = arg0->velocity[1] * arg0->factor;
         f32 stepZ = arg0->velocity[2] * arg0->factor;
 
-        arg0->position[0] += stepX * D_800BE9A4;
-        arg0->position[1] += stepY * D_800BE9A4;
-        arg0->position[2] += stepZ * D_800BE9A4;
+        arg0->position[0] += stepX * gFrameTimeStep;
+        arg0->position[1] += stepY * gFrameTimeStep;
+        arg0->position[2] += stepZ * gFrameTimeStep;
     }
     return result;
 }
@@ -80,7 +80,7 @@ typedef struct Game1136E0Strip {
     u8 *buffers[1];
 } Game1136E0Strip;
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void func_151D5D60(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -104,13 +104,13 @@ void *func_150E63A0(Game1136E0Strip *arg0, s16 arg1) {
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
-            func_10022EC0(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
-            func_10022EC0(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1], arg0->vertexTemplate, 0x40);
+            memcpy(arg0->buffers[arg1] + 0x40, arg0->vertexTemplate, 0x40);
         }
     } else {
         return NULL;
     }
-    eye = &D_800DBFF0[arg1].position;
+    eye = &gCameras[arg1].position;
     length = arg0->length;
     start = arg0->position;
     end.x = arg0->position.x - arg0->direction.x * length;

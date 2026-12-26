@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 void *func_15134DAC(void *, s32);
 
 typedef struct {
@@ -67,7 +67,7 @@ s32 func_150E9FE0(struct127 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     *(f32 *) (copy + 0xC) = 0.060000002f;
     result = (s32) func_15134DAC(&descriptor, 0x10);
     if (result != 0) {
-        func_10022EC0((void *) (result + 0x80), copy, 0x10U);
+        memcpy((void *) (result + 0x80), copy, 0x10U);
     }
     return result;
 }
@@ -164,6 +164,6 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC((s32)&particle, 2U, 0x28);
     if (result != 0) {
-        func_10022EC0(result + 1, &extra, 0x28U);
+        memcpy(result + 1, &extra, 0x28U);
     }
 }

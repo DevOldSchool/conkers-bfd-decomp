@@ -83,7 +83,7 @@ void func_150EEE00(struct127 *arg0, u8 slot) {
             work.position[0] = (s32)work.transformed[0];
             work.position[1] = (s32)work.transformed[1];
             work.position[2] = (s32)work.transformed[2];
-            func_151602C0(&work.descriptor, work.position, 0xFF, 0xFF,
+            light_effect_create(&work.descriptor, work.position, 0xFF, 0xFF,
                            0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 1);
             func_150F0A24(work.transformed);
         }
@@ -174,10 +174,10 @@ typedef struct Game11C2B0Attach {
 
 void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_151A7950(void *, s32, u8, s32);
-void *func_15083E90(u8);
+void *actor_find_by_id(u8);
 s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
 LightEffect *func_150F0198(u8, u8, u8, u8, s32, u8, s32);
-void *func_10022EC0(void *, const void *, u32);
+void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
 
 void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
@@ -197,10 +197,10 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     link.phase14 = func_150ADA68() * 6.2831855f;
     link.actor = (struct127 *)arg0;
     link.group = arg0->group;
-    link.target = func_15083E90(0x12);
+    link.target = actor_find_by_id(0x12);
     link.targetGroup = 0x12;
     link.slot = slot;
-    link.direction = D_800A5480;
+    link.direction = gVectorZero;
     link.flags = 0;
     spawn.texture = 0x94;
     spawn.callbackSet = 7;
@@ -219,8 +219,8 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     spawn.unk_38 = 0.0f;
     spawn.unk_3C = 0.0f;
     spawn.width = 100.0f;
-    spawn.position = D_800A5480;
-    spawn.unk_28 = D_800A5480;
+    spawn.position = gVectorZero;
+    spawn.unk_28 = gVectorZero;
     spawn.flags = 0x046C0008;
     spawn.alpha = 0xFF;
     spawn.intensity = 0xFF;
@@ -233,7 +233,7 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     spawn.fadeRate = 0xFF;
     result = func_1513D2F0(&spawn, D_800A4AA0, 0x1D, 0, 0, 0x1C, 0, 0, 0, 0x44, arg2, group);
     if (result != NULL) {
-        func_10022EC0(&result->link, &link, sizeof(link));
+        memcpy(&result->link, &link, sizeof(link));
         // RULE-EXCEPTION: block, opened after the link copy so the FP stores are not sunk past it (no block or a block opened before the copy scores 509); dest is declared inside it, reached first as &result->link (dest at function scope scores 13, pair's home moves from 0x64 to 0x60)
         {
             Game11C2B0Pair pair;
@@ -271,14 +271,14 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
             for (attach.index = 0; attach.index < 2; attach.index++) {
                 dest->parts[attach.index] = func_151A7950(&part, 0x10, arg2, group);
                 if (dest->parts[attach.index] != NULL) {
-                    func_10022EC0(dest->parts[attach.index]->unk_60, &attach, sizeof(attach));
+                    memcpy(dest->parts[attach.index]->unk_60, &attach, sizeof(attach));
                 }
             }
             pair.effect = result;
             pair.value = 0.0f;
-            dest->glow = func_15149130(0x12C, -1, 0x22, -1, 0, 0x20, 8, arg2, group);
+            dest->glow = timer_callback_object_create(0x12C, -1, 0x22, -1, 0, 0x20, 8, arg2, group);
             if (dest->glow != NULL) {
-                func_10022EC0(&dest->glow->unk_28, &pair, sizeof(pair));
+                memcpy(&dest->glow->unk_28, &pair, sizeof(pair));
             }
             dest->unk_28 = func_150EFEC8((u8 *)arg0, slot, 0xFF, 0xD9, 0xA0, (s32)result, arg2, group);
             dest->light = func_150F0198(0x46, 0xFF, 0x82, 0, (s32)result, arg2, group);
@@ -294,8 +294,8 @@ typedef struct Game11C2B0Hit {
 } Game11C2B0Hit;
 
 f32 func_15047D60(f32);
-f32 func_15144B68(f32);
-s32 func_15145128(f32 *, f32 *, f32 *, f32 *);
+f32 math_wrap_two_pi(f32);
+s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 
@@ -330,16 +330,16 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         link->direction.x = arg0->end.x - arg0->start.x;
         link->direction.y = arg0->end.y - arg0->start.y;
         link->direction.z = arg0->end.z - arg0->start.z;
-        if (func_15145128(&link->direction.x, &link->direction.x, &link->distance, &link->inverse) != 0) {
+        if (vector_normalize(&link->direction.x, &link->direction.x, &link->distance, &link->inverse) != 0) {
             link->flags |= 1;
         }
     }
-    link->phase10 += 0.16000001f * D_800BE9A4;
-    angle = func_15144B68(link->phase10);
+    link->phase10 += 0.16000001f * gFrameTimeStep;
+    angle = math_wrap_two_pi(link->phase10);
     link->phase10 = angle;
     arg0->width = func_15047D60(angle) * 5.0f + 16.0f;
-    link->phase14 += 0.16000001f * D_800BE9A4;
-    angle = func_15144B68(link->phase14);
+    link->phase14 += 0.16000001f * gFrameTimeStep;
+    angle = math_wrap_two_pi(link->phase14);
     link->phase14 = angle;
     arg0->alpha = func_15047D60(angle) * 25.0f + 230.0f;
     if (link->flags & 1) {
@@ -356,7 +356,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         if (hit.count >= 2) {
             object = hit.object;
             func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
-            func_1505D024(object, 0xA0038, 0, actor - D_800CC2D0);
+            func_1505D024(object, 0xA0038, 0, actor - gActors);
         }
     } else if (link->light != NULL) {
         link->light->light->disabled = 1;

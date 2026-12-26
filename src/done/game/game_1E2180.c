@@ -34,8 +34,8 @@ typedef struct Game1E2180Actor {
     u8 uniqueId;
 } Game1E2180Actor;
 
-s32 func_15134070(void *);
-void *func_10022EC0(void *, const void *, u32);
+s32 actor_get_fragment_effect_profile_index(void *);
+void *memcpy(void *, const void *, u32);
 
 void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     BloodDripEffect *result;
@@ -46,7 +46,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     if (arg0 == 0) {
         return 0;
     }
-    classification = func_15134070(arg0);
+    classification = actor_get_fragment_effect_profile_index(arg0);
     if (classification == 0x63) {
         return 0;
     }
@@ -76,7 +76,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     }
     result = func_1513418C(&packet, 1, arg1, group);
     if (result != 0) {
-        func_10022EC0(result + 1, flag, 1);
+        memcpy(result + 1, flag, 1);
     }
     return result;
 }

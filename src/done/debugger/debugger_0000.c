@@ -335,7 +335,7 @@ typedef struct {
     u32 tlb[4];
 } DebuggerCapture;
 
-/* DebuggerCapture.tlb at +8 in the 0x18-byte D_8003C8E0 region.
+/* DebuggerCapture.tlb at +8 in the 0x18-byte gLastActivity region.
  * func_16000B14 loads four words through this subobject address. */
 /* COP0 EntryLo0, EntryLo1, EntryHi and PageMask captured by func_16003650. */
 void func_16003650(void);
@@ -397,7 +397,7 @@ s32 func_16000B14(struct OSThread_s *thread) {
             }
         }
     }
-    if ((((u32)D_8003C8E0 >> 24) & 0xFF) == 0xC) {
+    if ((((u32)gLastActivity >> 24) & 0xFF) == 0xC) {
         thread = &D_80031AE0;
     }
     frame = (u32 *)__osViCurr->framep; /* the SDK __osViCurr */

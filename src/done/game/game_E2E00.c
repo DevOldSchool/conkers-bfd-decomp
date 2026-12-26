@@ -312,7 +312,7 @@ void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
     position[0] = (s32)arg0->x;
     position[1] = (s32)arg0->y;
     position[2] = (s32)arg0->z;
-    func_151602C0(&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
+    light_effect_create(&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 /* Call context: func_15143134: unique active project prototype */

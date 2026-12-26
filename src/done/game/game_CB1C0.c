@@ -58,7 +58,7 @@ s32 func_1509DDFC(s32 arg0, s32 arg1, struct215 *arg2) {
     switch (arg1) {
     case 0: {
         s32 mask = ~0x2000;
-        func_15178BE4(arg0 & 0xFF, &D_800CC2D0[func_15084000(arg2->unk8 & mask)].x_position, arg2->unkC.s.unk2);
+        func_15178BE4(arg0 & 0xFF, &gActors[func_15084000(arg2->unk8 & mask)].x_position, arg2->unkC.s.unk2);
         return 1;
     }
     case 1:

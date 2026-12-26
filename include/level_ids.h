@@ -2,7 +2,7 @@
 #define LEVEL_IDS_H
 
 /*
- * Level numbers, as held by D_800BE9F0 (the current level) and D_800BE9F4 (the
+ * Level numbers, as held by gLevel (the current level) and gNextLevel (the
  * next one). The meaning and order come from the debug ROM, whose task lister
  * prints a label per level from the string table at debugger address
  * 0x1600B238. The level column of the retail task table (gTaskTable) gives the

@@ -8,14 +8,14 @@
  */
 
 void func_150175E0(void) {
-    if ((D_800BE616 == 0) && !(D_800D2E4C[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
+    if ((D_800BE616 == 0) && !(gTaskDoneBits[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
         D_800D2457 = D_800D2456 = 3;
         return;
     }
     D_800D2457 = D_800D2456 = 6;
 }
 
-void func_100226F0(void *arg0, s32 arg1, void *arg2);
+void bzero(void *arg0, s32 arg1, void *arg2);
 void guPerspective(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
 void func_15017640(void) {
@@ -44,6 +44,6 @@ void func_15017640(void) {
     }
     D_800D24C0 = 0;
 
-    func_100226F0(&D_800D24C8, 0xC0, D_800D2438);
+    bzero(&D_800D24C8, 0xC0, D_800D2438);
     guPerspective(&D_800D23D0, &D_800D2454, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
 }

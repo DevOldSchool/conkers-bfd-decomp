@@ -13,7 +13,7 @@ void func_15016680(void) {
     D_800D212C = NULL;
 }
 
-void *func_10003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
+void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 func_1502B7F0(SpawnPoint **arg0, s32 arg1, ...);
 
 void func_15016690(s32 level) {
@@ -25,7 +25,7 @@ void func_15016690(s32 level) {
     D_800D2128 = count;
 
     if (count == 0) {
-        D_800D212C = func_10003C40(sizeof(SpawnPoint), 1, 0, 0);
+        D_800D212C = memory_alloc(sizeof(SpawnPoint), 1, 0, 0);
         D_800D2128 = 1;
         if (D_800D20FC != 0) {
             D_800D212C->x = D_800D20FC->x;
