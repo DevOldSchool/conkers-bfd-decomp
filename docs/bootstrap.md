@@ -14,7 +14,7 @@ Docker/build work.
 
 `./conker test` and `verify-batch` run the Python suite in the pinned toolchain
 container, which already has every test package. To run the suite directly on
-the host instead (as the Mac and Codex cloud setups do), use
+the host instead, use
 `./conker test --host`, `verify-batch --host-tests`, or set
 `CONKER_TEST_RUNNER=host`; host mode also requires the full pinned package set
 from `host-setup`. Host mode skips tests that need the container's MIPS binutils

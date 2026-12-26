@@ -16,7 +16,7 @@ Docker/build work.
 
 `./conker test` and `verify-batch` run the Python suite in the pinned toolchain
 container, which already has every test package. To run the suite directly on
-the host instead (as the Mac and Codex cloud setups do), use
+the host instead, use
 `./conker test --host`, `verify-batch --host-tests`, or set
 `CONKER_TEST_RUNNER=host`; host mode also requires the full pinned package set
 from `host-setup`. A `verify-batch` whose only changes are C, headers,
@@ -27,7 +27,7 @@ matching-relevant test modules; any tooling, asset or build-input change, or
 or asm-differ, so CI always also runs the full suite in Docker. Docker mode
 never falls back to the host.
 
-1. For local work, install Docker and run `./conker doctor`.
+1. Install Docker and run `./conker doctor`.
 2. Supply your own reviewed US ROM at `roms/baserom.us.z64`, then run
    `./conker setup --us roms/baserom.us.z64`. Setup checks `config/roms.json`.
 3. Follow [bootstrap](docs/bootstrap.md) to establish the raw baseline.

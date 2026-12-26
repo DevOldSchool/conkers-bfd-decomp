@@ -17,9 +17,8 @@ EU/PAL remains non-gating future metadata.
 
 ## Toolchain lifecycle
 
-Builds use Docker. An x86-64 Linux host that cannot run Docker can use the
-[namespace adapter](../toolchain/cloud-bootstrap/README.md). The first build-tool
-command starts a repository-scoped, network-disabled container using the pinned image.
+Builds use Docker. The first build-tool command starts a repository-scoped,
+network-disabled container using the pinned image.
 Source changes are visible through the existing workspace mounts, so later
 `diff` and build commands reuse the warm container.
 
