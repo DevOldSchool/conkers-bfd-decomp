@@ -416,7 +416,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
 }
 s32 collision_find_placed_object_surfaces(s32, s32, s32, void *);
 void placed_object_build_vertices(s32, void *, s32);
-void placed_object_list_at_point(s16, s16, void *, s32);
+void func_150A64C8(s16, s16, void *, s32);
 void collision_select_layer(s32);
 
 f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
@@ -425,7 +425,7 @@ f32 func_1510F648(f32 arg0, f32 arg1, f32 arg2) {
     s32 found;
 
     collision_select_layer(2);
-    placed_object_list_at_point((s32)arg0, (s32)arg2, &output, (s32)arg1);
+    func_150A64C8((s32)arg0, (s32)arg2, &output, (s32)arg1);
     placed_object_build_vertices(output, &D_800D3830, 0);
     found = collision_find_placed_object_surfaces((s32)arg0, (s32)arg2, output, &D_800D3830);
     if (found != 0) {

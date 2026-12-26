@@ -1155,7 +1155,6 @@ collision_find_level_surfaces = 0x150A3A70; // type:func
 collision_find_placed_object_surfaces = 0x150A43E0; // type:func
 collision_find_actor_surfaces = 0x150A4FA0; // type:func
 collision_triangle_height = 0x150A3FC4; // type:func
-placed_object_list_at_point = 0x150A64C8; // type:label
 collision_select_layer = 0x1510F800; // type:func
 collision_cast_ray = 0x150AC9C0; // type:func
 actor_push_out_of_triangles = 0x150AB1F0; // type:func

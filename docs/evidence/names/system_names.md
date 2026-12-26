@@ -2,7 +2,7 @@
 
 [Names and their evidence](README.md) · [Function names](function_names.md) · [Level functions](level_functions.md)
 
-These 561 names come from what the code does. They follow our conventions and
+These 560 names come from what the code does. They follow our conventions and
 wait for the maintainer's review. Each reason was checked in the C
 or the maintained assembly, with a sample of the uses for a global. The
 [recompiled game](#checked-in-the-running-game) then showed whether the function
@@ -453,7 +453,6 @@ by, and both images use one name.
 | `func_150A43E0` | `collision_find_placed_object_surfaces` | the same for the listed placed objects |
 | `func_150A4FA0` | `collision_find_actor_surfaces` | the same for actors' models |
 | `func_150A3FC4` | `collision_triangle_height` | height of one triangle at a point |
-| `func_150A64C8` | `placed_object_list_at_point` | lists the placed objects at a point, up to a height |
 | `func_1510F800` | `collision_select_layer` | makes one collision layer the current one |
 | `func_150AC9C0` | `collision_cast_ray` | finds a triangle that a ray hits |
 | `func_1510FD20` | `spatial_tree_find_leaf` | leaf of the area tree at (x, z) |

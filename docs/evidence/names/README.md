@@ -324,7 +324,7 @@ wait for review. The commits hold the full lists.
 | --- | ---: | --- |
 | Level functions | 121 | the scene header of a level selects the function; see [Level functions](level_functions.md) |
 | Other functions and globals | 133 | the body, or a reviewed comment at the function; see [Function names](function_names.md) |
-| Engine systems | 561 | the body, the declaration and a sample of the uses, or a reviewed comment, and runs of the recompiled game; see [System names](system_names.md) |
+| Engine systems | 560 | the body, the declaration and a sample of the uses, or a reviewed comment, and runs of the recompiled game; see [System names](system_names.md) |
 | Effect packets | 2,813 | the constructor copies the packet into a named effect at a fixed offset; table below |
 | Callback rows of the effects | 21 | which table the number indexes, and when the code calls it |
 | Shared members | 443 | same offset and width as a named member of the full record, or copied from or to one |
