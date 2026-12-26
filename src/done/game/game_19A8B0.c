@@ -174,9 +174,9 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1
     resources[0] = resource;
     frame = arg1->pad1A[1];
     // RULE-EXCEPTION: dead image lookup (ruling of 2026-12-26): nothing reads image, so the compiler deletes the
-    // lookup. func_15094F70's caller in game_19F150.c runs the same lookup, and the ECTS build runs it here (0x1515C6D0)
-    // to compare the image with the last one drawn. Without it frame loses $t0 (0x1516D77C lbu $t0,0x1B($s0)) and the
-    // stack frame is 0x90 instead of 0x98 (score 854).
+    // lookup. func_151720C4 in game_19F150.c runs the same lookup before it draws, to compare the image with the last one
+    // drawn. Without it frame loses $t0 (0x1516D77C lbu $t0,0x1B($s0)) and the stack frame is 0x90 instead of 0x98
+    // (score 854).
     image = resource->image.id;
     if (image >= 0x10000000U) {
         image = resource->image.table[frame];

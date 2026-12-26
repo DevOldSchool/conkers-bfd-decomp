@@ -337,7 +337,7 @@ evidence.
 | Function | Ground |
 |---|---|
 | `func_1506E46C` | **Reused variable, shown by the debug build's code.** `id` holds the masked id and then the table entry. With `chance` rolled first, this source gives the debug function's code (0x1506E334), apart from linked addresses and one member offset, only when `id` is reused; a separate local grows its stack frame from 48 to 56 bytes. |
-| `func_1516D738` | **Unused image lookup that the ECTS build runs at the same place** (0x1515C6D0). |
+| `func_1516D738` | **Unused image lookup that `func_151720C4` runs before it draws.** |
 | `func_15167C58` | **Unused image lookup that `func_15168118` runs before the same call.** |
 
 The ruling covers these three functions only. Any further dead statement needs a

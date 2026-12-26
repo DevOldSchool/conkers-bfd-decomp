@@ -14,7 +14,7 @@ them, so 41 stay pending.
   forms, `switch` or `if`, and a dead initialiser on one or two locals.
 - The single-function compile was checked against the whole-unit compile. They agree
   for every function here except `func_1519FE6C`.
-- Each function was compared with its counterpart in the debug and ECTS builds. Both are
+- Each function was compared with its counterpart in the debug build, which is
   evidence only ([beta evidence](../../beta-evidence.md)).
 - Scores are for the best form without a trick; 0 is a match.
 
@@ -23,7 +23,7 @@ them, so 41 stay pending.
 | Function | Ruling of 2026-12-26 | New evidence |
 |---|---|---|
 | `func_1506E46C` | Accepted | Reuse of `id`. With `chance` rolled first and masked with 0xFF, this source gives the debug function's exact code (0x1506E334), apart from linked addresses and one member offset (0x284, 0x288 in retail). A separate `entry` was tried in all 24 local orders and never does (best 23 differing instructions); in the debug build's home order it grows the stack frame from 48 to 56 bytes. |
-| `func_1516D738` | Accepted | The empty test is now a dead image lookup, which `game_19F150.c` runs before `func_15094F70`. The ECTS build runs it at this place (0x1515C6D0) and compares the image with the last one drawn. |
+| `func_1516D738` | Accepted | The empty test is now a dead image lookup, which `func_151720C4` runs before it draws, to compare the image with the last one drawn. |
 | `func_15167C58` | Accepted | The empty test is now the image lookup that `func_15168118` runs before the same call. |
 | `func_15168118` | Pending: the index is a guess | One dead copy of its own image lookup replaces three guessed tests. The index 0 in the copy is a guess. |
 | `func_15122440` | Pending | The ECTS build has a real test where the source needs `if (1)` (0x151141D8): halfword 0x290, `*arg0->field36C & 0x10` or `arg0->owner->unk102`, around the same three statements in the same order. |
@@ -36,20 +36,20 @@ them, so 41 stay pending.
 |---|---:|---|
 | `func_1500707C` | 20 | 936 forms; 20 needs a value nothing reads, 70 otherwise |
 | `func_1502C408` | 197 | 2,900 forms with an image lookup; 197 needs a type the ROM's `lh` contradicts |
-| `func_15040A78` | 151 | An invented dead load in the matrix case matches, but nothing in the ROM or betas shows one |
+| `func_15040A78` | 151 | An invented dead load in the matrix case matches, but nothing in the ROM or the debug build shows one |
 | `func_1504BE2C` | 297 | 160 forms of a heading sum from the leftover `func_150AD78C` result |
 | `func_1504CB98` | 1331 | The function is too large for a wide search |
 | `func_1505C7D8` | 10 | 2,800 forms. Separate locals can take the place of the unexplained frame homes, but only `dist` gets `$fs3`; every other variable gets a scratch register |
 | `func_1505F298` | 10 | 460 forms of the count and its update; one operand register is left (0x150602AC) |
-| `func_15077508` | - | The betas have the same shape and show no live code |
-| `func_1507C3E0` | - | The betas have no live code at the trick |
+| `func_15077508` | - | The debug build has the same shape and shows no live code |
+| `func_1507C3E0` | - | The debug build has no live code at the trick |
 | `func_1507E2B0` | 86 | 3,000 forms of the timer test; a second constant 1 before the test is left (0x1507E340) |
 | `func_150918EC` | 84 | 700 forms with dead initialisers change nothing |
 | `func_15099C14` | 55 | 900 forms. A separate `range` explains the unused home under `best`, but takes `$v0` where the ROM has `$v1` |
 | `func_1509D180` | 60 | The other callers of `func_15083E90` test its result, which is weak support for the deleted test |
 | `func_150C73E0` | 54 | 2,700 forms; naming the shared 0.25 in both arms helps, float registers in the second arm are left |
 | `func_150ED748` | - | Seven tricks in one function; the `snap` test has no trace in the ROM or the debug build |
-| `func_1510D0EC` | 35 | 80 forms, some from the ECTS build's `packed` flag |
+| `func_1510D0EC` | 35 | 80 forms |
 | `func_1510D404` | 646 | |
 | `func_1510E950` | 471 | |
 | `func_15110CFC` | 2977 | |
@@ -64,7 +64,7 @@ them, so 41 stay pending.
 | `func_151700D8` | 548 | |
 | `func_151733D8` | 60 | 26 layouts. Plain `return arg0;` matches without `-g3`, but the function sits inside a `-g3` unit and its end is not 16-byte aligned |
 | `func_1518BD60` | 143 | |
-| `func_1519FE6C` | - | The betas differ here; the note's sibling `func_1519D9F4` is still the only support |
+| `func_1519FE6C` | - | The debug build differs here; the note's sibling `func_1519D9F4` is still the only support |
 | `func_151A1010` | 1138 | 2,400 forms. Plain expressions as arguments are the best form; the ROM narrows four `s32` values to `s16` |
 | `func_151AECA0` | 1890 | The unused stack equals two records of `func_151B03B8`, which leaves the 20 empty tests unexplained |
 | `func_151B7328` | 15 | One reload register is left (0x151B73FC) |
