@@ -174,31 +174,6 @@ s32 func_151D8FE0(void) {
     sp1C = *(s32 *)D_800AB34C;
     return ((u8 *)&sp1C)[func_150ADA20() & 3];
 }
-typedef struct Game1DC034Packet {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    u8 red2, green2, blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 viewMask;
-    u8 pad67;
-    s16 minSize;
-    u8 pad6A[2];
-    f32 maxSize;
-} Game1DC034Packet;
-
 typedef struct Game1D9014Motion {
     f32 size;
     u8 angleX, angleY;
@@ -217,7 +192,7 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
                    f32 scaleY, u8 arg10, void *arg11, u8 arg12, u8 arg13,
                    u8 arg14, s32 group) {
     SpriteEffect *result;
-    Game1DC034Packet packet;
+    SpriteEffectParams packet;
     Game1D9014Motion motion;
     // RULE-EXCEPTION: reuse, mode holds the blend, special and motion bits and timed the visible and motion enable bits in turn (as in func_151DB5D0); separate locals grow the frame (addiu sp,sp,-200 at 0x151D9014 becomes -208) and score 699-729, other pairings score 30-155
     s32 timed;
@@ -246,9 +221,9 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
     packet.position = *(Vec3f *)arg0;
     packet.offset = gVectorZero;
     packet.velocity = *(Vec3f *)arg1;
-    packet.field22 = 1;
+    packet.unk_22 = 1;
     packet.gravity = gravity;
-    packet.field24 = 1.0f;
+    packet.unk_24 = 1.0f;
     if (arg10 != 0) mask = 0x10000;
     else mask = 0;
     if (func_150ADA20() & 1) random1 = 0x80;
@@ -270,8 +245,8 @@ void *func_151D9014(f32 *arg0, f32 *arg1, u8 arg2, f32 gravity,
         packet.fadeTime = 0x12;
         packet.fadeRate = 0xE;
     }
-    packet.field60 = 6;
-    packet.field61 = 8;
+    packet.unk_60 = 6;
+    packet.unk_61 = 8;
     packet.drawCallback = -1;
     if (arg7 != 0) packet.updateCallback = 0x21;
     else packet.updateCallback = 0x22;
@@ -481,17 +456,6 @@ u8 func_151D9B34(void) {
     return *((u8 *)&sp20 + ((func_150ADA20() & 3) * 4) + 3);
 }
 typedef struct {
-    s32 flags;
-    s16 lifetime;
-    u8 kind, field7;
-    s32 field8, fieldC;
-    u8 color, alpha, r, g, b, field15, field16, field17;
-    s32 mode, field1C;
-    u8 field20, pad21;
-    s16 field22, field24;
-    u8 pad26[2];
-} Game2062D0Particle;
-typedef struct {
     s16 timer;
     u8 pad2[2];
     f32 size;
@@ -499,14 +463,14 @@ typedef struct {
     u8 color, mode, kind, pad17;
 } Game2062D0Secondary;
 void *memcpy(void *, const void *, u32);
-void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 f32 func_15144A74(Vec3f *, Vec3f *);
 s32 func_15144E80(void *, void *, void *, void *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 
 void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
                    s16 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, s32 group) {
-    Game2062D0Particle particle;
+    QuadEffectParams particle;
     s32 timed;
     Vec3f first, second, normal, up;
     s32 mode;
@@ -517,38 +481,38 @@ void func_151D9B8C(u8 arg0, f32 arg1, u8 color, s32 arg3, f32 *arg4,
     s32 random2;
     s32 random1;
 
-    particle.field22 = 32;
-    particle.field24 = 7;
-    particle.kind = D_8008FD04[arg0]();
+    particle.fadeTime = 32;
+    particle.fadeRate = 7;
+    particle.texture = D_8008FD04[arg0]();
     timed = arg5 == -1 ? 0 : 1;
     mode = D_800AB330[arg0] != 0 ? 0x20000 : 0;
     particle.flags = mode | timed | 0x8000 | 0x4000 | 0x2000 | 0x1000 | 0x400 | 0x200 | 0x100;
-    if (arg5 == -1) particle.lifetime = 300;
-    else particle.lifetime = arg5;
-    particle.color = color;
-    particle.field8 = 0;
-    particle.fieldC = 0;
-    particle.alpha = 255;
-    particle.b = 0;
-    particle.g = 0;
-    particle.r = 0;
-    particle.field15 = 255;
+    if (arg5 == -1) particle.timer = 300;
+    else particle.timer = arg5;
+    particle.alpha = color;
+    particle.frame = 0;
+    particle.frameSpeed = 0;
+    particle.intensity = 255;
+    particle.blue = 0;
+    particle.green = 0;
+    particle.red = 0;
+    particle.colorAlpha = 255;
     // RULE-EXCEPTION: reuse, timed and mode take the particle mode halves after the flag bits (as in func_151DB5D0); separate step/shape locals make the frame 0xe0 not 0xd8 (score 468; neither reuse 0xe8, 876); reusing lifetime/enabled here and below also scores 0
     timed = arg6 ? 2 : 3;
     mode = arg7 ? 0x3B : 0x22;
-    particle.mode = (mode << 16) + timed;
-    particle.field7 = 0;
-    particle.field16 = 0;
-    particle.field17 = 7;
-    particle.field20 = 255;
-    particle.field1C = 0;
+    particle.unk_18 = (mode << 16) + timed;
+    particle.callbackSet = 0;
+    particle.unk_16 = 0;
+    particle.unk_17 = 7;
+    particle.viewMask = 255;
+    particle.unk_1C = 0;
     random1 = func_150ADA20();
     random2 = func_150ADA20();
     random3 = func_150ADA20();
     // RULE-EXCEPTION: reuse, timed and mode then hold the fade and alpha arguments; separate fade/alpha locals keep the frame at 0xe0 not 0xd8 (score 468); reusing lifetime/enabled also scores 0
     timed = arg7 ? 3 : 0;
     mode = arg7 ? 255 : 0;
-    if (func_1513C650((s32)&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
+    if (func_1513C650(&particle, 0, 0, arg3, arg4[0], arg4[1], arg4[2],
                       arg1, arg1, random1 & 255, ((random3 & 1) * 2) + (random2 & 1),
                       timed, mode, 0, arg9, group) != NULL && arg8 &&
         func_15144E80((void *)arg3, &first, &second, &normal) != 0) {
@@ -603,40 +567,6 @@ void func_151D9FC0(u8 arg0, f32 arg1, u8 alpha, s32 arg3, f32 *arg4,
                       arg3, arg4, arg5, group);
     }
 }
-typedef struct Game1DBE80Packet {
-    s8 type;
-    s8 mode;
-    s16 flags;
-    s16 duration;
-    u8 pad6[2];
-    s32 field8;
-    s32 fieldC;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    f32 scaleX;
-    f32 scaleY;
-    s32 position[3];
-    f32 field28;
-    f32 field2C;
-    f32 field30;
-    f32 magnitude;
-    f32 field38;
-    f32 field3C;
-    s32 field40;
-    u8 selector;
-    u8 flag45;
-    u8 flag46;
-    u8 flag47;
-    s32 field48;
-    u8 field4C;
-    u8 pad4D[3];
-    s32 field50;
-    s16 field54;
-    s16 field56;
-} Game1DBE80Packet;
-
 typedef struct Game1DA368Motion {
     u8 angle0, angle1;
     s8 speed0, speed1;
@@ -653,7 +583,7 @@ typedef struct Game1DA368Payload {
 
 void *func_151DA08C(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg5, f32 *arg6, s32 arg7, s32 arg8) {
     BeamEffect *result;
-    Game1DBE80Packet packet;
+    BeamEffectParams packet;
     Game1DA368Motion motion;
 
     motion.angle0 = 0;
@@ -665,52 +595,52 @@ void *func_151DA08C(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg
     motion.amplitude1 = (func_150ADA68() * 0.2f + 0.1f) * motion.center;
     motion.kind = arg0;
     motion.phase = 0.0f;
-    packet.type = D_8008FD04[arg0]();
-    packet.flags = 3;
-    packet.field8 = 0;
-    packet.fieldC = 0;
+    packet.texture = D_8008FD04[arg0]();
+    packet.modes = 3;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.red = 0;
     packet.green = 0;
     packet.blue = 0;
-    packet.alpha = 0xFF;
-    packet.scaleX = packet.scaleY = arg1;
-    *(Vec3f *)packet.position = *(Vec3f *)arg6;
-    packet.field40 = 0x0CDC0008;
-    packet.magnitude = 1.0f;
-    packet.field38 = 1.0f;
-    packet.field3C = 1.0f;
-    packet.field28 = 0.0f;
-    packet.field2C = 0.0f;
-    packet.field30 = 0.0f;
+    packet.colorAlpha = 0xFF;
+    packet.width = packet.height = arg1;
+    packet.position = *(Vec3f *)arg6;
+    packet.flags = 0x0CDC0008;
+    packet.unk_34.x = 1.0f;
+    packet.unk_34.y = 1.0f;
+    packet.unk_34.z = 1.0f;
+    packet.unk_28.x = 0.0f;
+    packet.unk_28.y = 0.0f;
+    packet.unk_28.z = 0.0f;
     if (duration == -1) {
-        packet.duration = 0x12C;
+        packet.timer = 0x12C;
         motion.decay = 1.0f;
-        packet.field54 = 1;
-        packet.field56 = 0xFF;
+        packet.fadeTime = 1;
+        packet.fadeRate = 0xFF;
     } else {
-        packet.duration = duration;
-        packet.field40 = 0x0CDC0009;
+        packet.timer = duration;
+        packet.flags = 0x0CDC0009;
         motion.decay = decay;
         if (duration >= 0x100) {
-            packet.field54 = 0xFF;
+            packet.fadeTime = 0xFF;
         } else {
-            packet.field54 = duration;
+            packet.fadeTime = duration;
         }
         if (duration >= 0x100) {
-            packet.field56 = 1;
+            packet.fadeRate = 1;
         } else {
-            packet.field56 = 0xFF / duration;
+            packet.fadeRate = 0xFF / duration;
         }
     }
-    packet.selector = arg3;
-    packet.flag45 = 0xFF;
-    packet.mode = 0;
-    packet.flag46 = 4;
-    packet.flag47 = 5;
-    packet.field48 = 0;
-    packet.field4C = 0xFF;
-    packet.field50 = 0;
-    result = func_1513D668((s32)&packet, 0, 0xE, 0x13, 0, (func_150ADA20() & 1) + (func_150ADA20() & 1),
+    packet.alpha = arg3;
+    packet.intensity = 0xFF;
+    packet.callbackSet = 0;
+    packet.unk_46 = 4;
+    packet.unk_47 = 5;
+    packet.visibility = 0;
+    packet.viewMask = 0xFF;
+    packet.unk_50 = 0;
+    result = func_1513D668(&packet, 0, 0xE, 0x13, 0, (func_150ADA20() & 1) + (func_150ADA20() & 1),
                            func_150ADA20() & 0xFF, 500.0f, 500.0f, 0, arg5, 0, 0x1C, 0xFF, 0);
     if (result != NULL) {
         memcpy(&((Game1DA368Payload *)(result + 1))->motion, &motion, 0x1C);
@@ -786,33 +716,10 @@ s32 func_151DA6A8(BeamEffect *arg0) {
 
 
 typedef struct {
-    Vec3f position;
-    s16 lifetime, kind;
-    s32 enabled;
-    s8 mode, variant;
-    u8 pad16[2];
-    s32 field18;
-} Game1DA6F8Descriptor;
-
-typedef struct {
-    f32 magnitude;
-    Vec3f vector;
-    f32 scale, decay;
-    u8 flags, mode, alpha, variant;
-    s16 field1C, field1E;
-} Game1DA6F8Config;
-
-typedef struct {
     f32 scaleX, scaleY;
     u8 kind;
     u8 pad9[3];
 } Game1DA6F8Extension;
-
-typedef struct {
-    s32 words[7];
-    u8 field1C, field1D;
-    u8 pad1E[2];
-} Game1DA6F8Preset;
 
 void *memcpy(void *, const void *, u32);
 
@@ -822,34 +729,34 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
                     s32 arg12, s16 arg13, s16 arg14, s32 arg15,
                     u8 arg16, s32 group) {
     TrailEffect *result;
-    Game1DA6F8Descriptor descriptor;
-    Game1DA6F8Config config;
+    TrailEffectParams descriptor;
+    TrailMotionParams config;
     Game1DA6F8Extension extension;
     s32 mode0;
     s32 mode1;
     s32 flagA;
     s32 flagB;
-    Game1DA6F8Preset preset;
+    TrailRenderParams preset;
 
-    descriptor.variant = arg6;
+    descriptor.capacity = arg6;
     descriptor.position = *arg0;
-    descriptor.lifetime = arg3 + 0x10;
-    descriptor.kind = 0x35;
-    descriptor.enabled = 1;
-    descriptor.mode = -1;
-    descriptor.field18 = arg15;
-    config.magnitude = magnitude;
-    config.vector = *arg1;
-    config.scale = scale;
-    config.decay = -10000.0f;
+    descriptor.timer = arg3 + 0x10;
+    descriptor.flags = 0x35;
+    descriptor.callbackSet = 1;
+    descriptor.updateCallback3 = -1;
+    descriptor.unk_18 = arg15;
+    config.width = magnitude;
+    config.velocity = *arg1;
+    config.gravity = scale;
+    config.unk_14 = -10000.0f;
     flagA = D_800AB404[arg11] != 0 ? 0x20 : 0;
     flagB = D_800AB330[arg11] != 0 ? 0x80 : 0;
     config.flags = flagB | 8 | flagA | 0x40;
-    config.mode = D_800AB3F4[arg11];
-    config.alpha = 0xFF;
-    config.variant = arg4;
-    config.field1C = arg13;
-    config.field1E = arg14;
+    config.texture = D_800AB3F4[arg11];
+    config.intensity = 0xFF;
+    config.alpha = arg4;
+    config.fadeOutStart = arg13;
+    config.fadeOutRate = arg14;
     if (arg7 != 0) {
         mode0 = 7;
         config.flags |= 3;
@@ -865,15 +772,15 @@ void *func_151DA6F8(Vec3f *arg0, Vec3f *arg1,
         s32 extraA;
         s32 extraB;
 
-        preset.words[0] = 0;
-        preset.words[1] = 0x220005;
-        preset.words[2] = 0x50600;
-        preset.words[3] = 3;
-        preset.words[4] = 0x46;
-        preset.words[5] = 0x80;
-        preset.words[6] = 0x20;
-        preset.field1C = 0;
-        preset.field1D = 0xC;
+        preset.renderFlags = 0;
+        preset.geometrySet = 0x220005;
+        preset.geometryClear = 0x50600;
+        preset.renderMode = 3;
+        preset.combineMode = 0x46;
+        preset.renderFlags2 = 0x80;
+        preset.renderFlags3 = 0x20;
+        preset.primMode = 0;
+        preset.envMode = 0xC;
         if (arg10 != 0) {
             extraB = 2;
             extraA = 0xFF;
@@ -940,26 +847,6 @@ s32 func_151DAA88(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     payload->motion.update = 4;
     return 1;
 }
-typedef struct Game1DAB58Packet {
-    u8 texture, callbackSet;
-    s16 modes;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 frame, frameSpeed;
-    u8 color[4];
-    f32 width, height;
-    Vec3f position;
-    f32 direction[3];
-    f32 scale[3];
-    s32 flags;
-    u8 alpha, intensity, field46, field47;
-    s32 visibility;
-    u8 viewMask;
-    u8 pad4D[3];
-    s32 field50;
-    s16 fadeTime, fadeRate;
-} Game1DAB58Packet;
-
 typedef struct Game1DAB58Extension {
     u8 phase;
     s8 step;
@@ -967,11 +854,11 @@ typedef struct Game1DAB58Extension {
     f32 scaleX, scaleY;
 } Game1DAB58Extension;
 
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s32 group) {
     s32 resource;
-    Game1DAB58Packet packet;
+    BeamEffectParams packet;
     Game1DAB58Extension extension;
     s32 mode;
     s32 flags;
@@ -984,11 +871,11 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s3
         mode = 0x22;
     }
     packet.modes = (mode << 8) + 3;
-    packet.lifetime = 0x64;
-    packet.color[2] = 0;
-    packet.color[1] = 0;
-    packet.color[0] = 0;
-    packet.color[3] = 0xFF;
+    packet.timer = 0x64;
+    packet.blue = 0;
+    packet.green = 0;
+    packet.red = 0;
+    packet.colorAlpha = 0xFF;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
     packet.position = *(Vec3f *)arg3;
@@ -998,18 +885,18 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s3
         mode = 0;
     }
     packet.flags = mode | 0x0CDC0009;
-    packet.direction[0] = 0.0f;
-    packet.direction[1] = 0.0f;
-    packet.direction[2] = 0.0f;
-    packet.scale[0] = 1.0f;
-    packet.scale[1] = 1.0f;
-    packet.scale[2] = 1.0f;
+    packet.unk_28.x = 0.0f;
+    packet.unk_28.y = 0.0f;
+    packet.unk_28.z = 0.0f;
+    packet.unk_34.x = 1.0f;
+    packet.unk_34.y = 1.0f;
+    packet.unk_34.z = 1.0f;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.height = arg1;
     packet.width = arg1;
-    packet.field46 = 0;
-    packet.field47 = 7;
+    packet.unk_46 = 0;
+    packet.unk_47 = 7;
     extension.phase = 0;
     extension.step = (func_150ADA20() % 3U) + 6;
     extension.scaleX = func_150ADA68() * 0.2f + 0.1f;
@@ -1017,7 +904,7 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s3
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.viewMask = 0xFF;
-    packet.field50 = 0;
+    packet.unk_50 = 0;
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
     if (func_150ADA20() & 1) {
@@ -1108,14 +995,14 @@ void *func_151DAE28(Game2062D0QuadMesh *arg0, s16 arg1) {
     return result;
 }
 void func_151DB004(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->green = 0;
-    ((Game1DC034Packet *)arg0)->blue = 0;
-    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->green2 = 0;
-    ((Game1DC034Packet *)arg0)->blue2 = 0;
+    ((SpriteEffectParams *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->green = 0;
+    ((SpriteEffectParams *)arg0)->blue = 0;
+    ((SpriteEffectParams *)arg0)->red2 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->green2 = 0;
+    ((SpriteEffectParams *)arg0)->blue2 = 0;
 }
-void func_151DB068(Game1DC034Packet *arg0) {
+void func_151DB068(SpriteEffectParams *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
 
@@ -1129,62 +1016,62 @@ void func_151DB068(Game1DC034Packet *arg0) {
     arg0->blue2 = 0;
 }
 void func_151DB0CC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->blue = 0;
-    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->blue2 = 0;
+    ((SpriteEffectParams *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->blue = 0;
+    ((SpriteEffectParams *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->blue2 = 0;
 }
 void func_151DB15C(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->blue = 0;
-    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->blue2 = 0;
+    ((SpriteEffectParams *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->blue = 0;
+    ((SpriteEffectParams *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->blue2 = 0;
 }
 void func_151DB1EC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->blue = 0;
-    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->blue2 = 0;
+    ((SpriteEffectParams *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->blue = 0;
+    ((SpriteEffectParams *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->green2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->blue2 = 0;
 }
 void func_151DB27C(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = 0xFF;
-    ((Game1DC034Packet *)arg0)->green = 0xFF;
-    ((Game1DC034Packet *)arg0)->blue = 0xFF;
-    ((Game1DC034Packet *)arg0)->red2 = 0xB4;
-    ((Game1DC034Packet *)arg0)->green2 = 0xC8;
-    ((Game1DC034Packet *)arg0)->blue2 = 0xC8;
+    ((SpriteEffectParams *)arg0)->red = 0xFF;
+    ((SpriteEffectParams *)arg0)->green = 0xFF;
+    ((SpriteEffectParams *)arg0)->blue = 0xFF;
+    ((SpriteEffectParams *)arg0)->red2 = 0xB4;
+    ((SpriteEffectParams *)arg0)->green2 = 0xC8;
+    ((SpriteEffectParams *)arg0)->blue2 = 0xC8;
 }
 void func_151DB2A8(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = 0;
-    ((Game1DC034Packet *)arg0)->green = 0xC8;
-    ((Game1DC034Packet *)arg0)->blue = 0;
-    ((Game1DC034Packet *)arg0)->red2 = 0;
-    ((Game1DC034Packet *)arg0)->green2 = 0xC8;
-    ((Game1DC034Packet *)arg0)->blue2 = 0;
+    ((SpriteEffectParams *)arg0)->red = 0;
+    ((SpriteEffectParams *)arg0)->green = 0xC8;
+    ((SpriteEffectParams *)arg0)->blue = 0;
+    ((SpriteEffectParams *)arg0)->red2 = 0;
+    ((SpriteEffectParams *)arg0)->green2 = 0xC8;
+    ((SpriteEffectParams *)arg0)->blue2 = 0;
 }
 void func_151DB2CC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = 0;
-    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->blue = 0;
-    ((Game1DC034Packet *)arg0)->red2 = 0;
-    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->blue2 = 0;
+    ((SpriteEffectParams *)arg0)->red = 0;
+    ((SpriteEffectParams *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->blue = 0;
+    ((SpriteEffectParams *)arg0)->red2 = 0;
+    ((SpriteEffectParams *)arg0)->green2 = (s8) ((func_150ADA20(arg0) % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->blue2 = 0;
 }
 void func_151DB330(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 21U) + 0x5F);
-    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 21U) + 0x5F);
-    ((Game1DC034Packet *)arg0)->blue = (s8) ((func_150ADA20() % 11U) + 0x2D);
-    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() & 0xF) + 0x3A);
-    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() & 0xF) + 0x3C);
-    ((Game1DC034Packet *)arg0)->blue2 = (s8) ((func_150ADA20() % 11U) + 0x19);
+    ((SpriteEffectParams *)arg0)->red = (s8) ((func_150ADA20() % 21U) + 0x5F);
+    ((SpriteEffectParams *)arg0)->green = (s8) ((func_150ADA20() % 21U) + 0x5F);
+    ((SpriteEffectParams *)arg0)->blue = (s8) ((func_150ADA20() % 11U) + 0x2D);
+    ((SpriteEffectParams *)arg0)->red2 = (s8) ((func_150ADA20() & 0xF) + 0x3A);
+    ((SpriteEffectParams *)arg0)->green2 = (s8) ((func_150ADA20() & 0xF) + 0x3C);
+    ((SpriteEffectParams *)arg0)->blue2 = (s8) ((func_150ADA20() % 11U) + 0x19);
 }
-void func_151DB3D8(Game1DC034Packet *arg0) {
+void func_151DB3D8(SpriteEffectParams *arg0) {
     u8 temp_v1;
     u8 temp_v1_2;
 
@@ -1198,20 +1085,20 @@ void func_151DB3D8(Game1DC034Packet *arg0) {
     arg0->green2 = temp_v1_2;
 }
 void func_151DB43C(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->green = 0;
-    ((Game1DC034Packet *)arg0)->blue = (s8) ((func_150ADA20() % 56U) + 0x50);
-    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
-    ((Game1DC034Packet *)arg0)->green2 = 0;
-    ((Game1DC034Packet *)arg0)->blue2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->green = 0;
+    ((SpriteEffectParams *)arg0)->blue = (s8) ((func_150ADA20() % 56U) + 0x50);
+    ((SpriteEffectParams *)arg0)->red2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
+    ((SpriteEffectParams *)arg0)->green2 = 0;
+    ((SpriteEffectParams *)arg0)->blue2 = (s8) ((func_150ADA20() % 46U) + 0xB4);
 }
 void func_151DB4CC(void *arg0) {
-    ((Game1DC034Packet *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->blue = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->red2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->green2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
-    ((Game1DC034Packet *)arg0)->blue2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((SpriteEffectParams *)arg0)->red = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((SpriteEffectParams *)arg0)->green = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((SpriteEffectParams *)arg0)->blue = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((SpriteEffectParams *)arg0)->red2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((SpriteEffectParams *)arg0)->green2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
+    ((SpriteEffectParams *)arg0)->blue2 = (s8) ((func_150ADA20() % 56U) + 0xC8);
 }
 
 
@@ -1233,7 +1120,7 @@ typedef struct Game1DB5D0Effect {
 void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
                     f32 scale, f32 gravity, s16 timer, u8 alpha, s16 fadeTime,
                     s16 fadeRate, u8 arg11, u8 arg12, s32 group) {
-    Game1DC034Packet packet;
+    SpriteEffectParams packet;
     Game1DB5D0Effect *result;
     Game1DB5D0Extension extension;
     s32 random2;
@@ -1285,11 +1172,11 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     packet.fadeTime = fadeTime;
     packet.fadeRate = fadeRate;
     if (timer == -1) {
-        packet.field22 = 1;
+        packet.unk_22 = 1;
     } else {
-        packet.field22 = timer;
+        packet.unk_22 = timer;
     }
-    packet.field24 = arg4;
+    packet.unk_24 = arg4;
     random1 = (func_150ADA20() & 1) ? 0x80 : 0;
     random2 = (func_150ADA20() & 1) ? 0x40 : 0;
     // RULE-EXCEPTION: reuse, timed and mode take the packet's timed and mode bits after the extension's; separate locals grow the frame (addiu sp,sp,-192 at 0x151DB5D0 becomes -200) and score 686, swapped names score 45
@@ -1297,8 +1184,8 @@ void *func_151DB5D0(u8 arg0, f32 *arg1, f32 *arg2, f32 arg3, f32 arg4,
     mode = arg11 ? 0x1000 : 0;
     // RULE-EXCEPTION: split flag bits, the reference ORs 0x6 and 0xCE00 with the temps of the split form (0x151DB8B4 or $t9,$v0,$v1; 0x151DB8B8 ori $t4,$t9,0x6); 6 | 0xCE00 renumbers them and scores 160, the folded 0x84CE06 scores 655
     packet.flags = mode | timed | 2 | 4 | random2 | random1 | 0x8000 | 0x4000 | 0x800 | 0x400 | 0x200 | 0x40000 | 0x800000;
-    packet.field60 = 8;
-    packet.field61 = 6;
+    packet.unk_60 = 8;
+    packet.unk_61 = 6;
     packet.updateCallback = 5;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
@@ -1357,64 +1244,37 @@ s32 func_151DB97C(Game2062D0Owner *arg0, s32 arg1) {
     return 1;
 }
 
-typedef struct {
-    s16 field24;
-    s16 field26;
-    s16 field28;
-    s16 field2A;
-    Vec3f vector;
-    f32 field38;
-    f32 field3C;
-    f32 field40;
-    f32 field44;
-    f32 field48;
-    f32 field4C;
-    s16 field50;
-    s16 field52;
-    s16 field54;
-    s16 field56;
-    s16 field58;
-    s16 field5A;
-    s16 field5C;
-    s16 field5E;
-    u8 field60;
-    u8 pad61[3];
-    f32 field64;
-    s16 field68;
-    s16 field6A;
-    s32 field6C;
-} Game2062D0Params;
-
-void func_15153F18(s16 *, void *, s32, u8, s32);
+void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 
 void func_151DBAA8(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game2062D0Params params;
+    Game153CCCConfig config;
+    Game17CAF0AngleRanges angles;
 
-    params.vector = *arg0;
-    params.field50 = (s16) arg1;
-    params.field26 = 0xFF;
-    params.field28 = -0x40;
-    params.field2A = 0x2E;
-    params.field38 = 5.5f;
-    params.field52 = 0;
-    params.field24 = 0;
-    params.field54 = 3;
-    params.field56 = 2;
-    params.field58 = 0x1E;
-    params.field5A = 0x1E;
-    params.field5C = 0x9B;
-    params.field5E = 0x64;
-    params.field68 = 0x10;
-    params.field6A = 0xF;
-    params.field6C = 0;
-    params.field3C = 2.9399998f;
-    params.field40 = 0.61300004f;
-    params.field44 = 0.60300004f;
-    params.field48 = 10.0f;
-    params.field4C = 10.2f;
-    params.field64 = 0.5f;
-    params.field60 = arg2;
-    func_15153F18(&params.field24, &params.vector, 0, arg3, group);
+    config.position = *arg0;
+    config.countBase = (s16) arg1;
+    angles.yawRange = 0xFF;
+    angles.pitchBase = -0x40;
+    angles.pitchRange = 0x2E;
+    config.magnitudeBase = 5.5f;
+    config.countRange = 0;
+    angles.yawBase = 0;
+    config.variantBase = 3;
+    config.variantRange = 2;
+    config.lifeBase = 0x1E;
+    config.lifeRange = 0x1E;
+    config.modeBase = 0x9B;
+    config.modeRange = 0x64;
+    config.unk_3C = 0x10;
+    config.unk_3E = 0xF;
+    config.unk_40 = 0;
+    config.magnitudeRange = 2.9399998f;
+    config.scaleBase = 0.61300004f;
+    config.scaleRange = 0.60300004f;
+    config.directionBase = 10.0f;
+    config.directionRange = 10.2f;
+    config.chance = 0.5f;
+    config.kind = arg2;
+    func_15153F18(&angles, &config, 0, arg3, group);
 }
 f32 func_150ADA68(void);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
@@ -1450,26 +1310,15 @@ void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group) {
         group);
 }
 
-typedef struct Game1DBCBCPacket {
-    s32 flags;
-    s16 duration;
-    u8 texture, callbackSet;
-    s32 frame, frameSpeed;
-    u8 alpha, intensity, red, green, blue, colorAlpha, flag16, flag17;
-    s32 field18, field1C;
-    u8 viewMask;
-    s16 fadeTime, fadeRate;
-} Game1DBCBCPacket;
-
-void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 
 void func_151DBCBC(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s32 group) {
-    Game1DBCBCPacket packet;
+    QuadEffectParams packet;
 
     packet.texture = 0x38;
     packet.frameSpeed = 0x8000;
     packet.flags = 0x67B02;
-    packet.duration = 0x12C;
+    packet.timer = 0x12C;
     packet.frame = 0;
     packet.alpha = alpha;
     packet.intensity = 0xFF;
@@ -1477,16 +1326,16 @@ void func_151DBCBC(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s
     packet.green = D_800AB414[arg0][1];
     packet.blue = D_800AB414[arg0][2];
     packet.colorAlpha = 0xFF;
-    packet.field18 = 0x440001;
+    packet.unk_18 = 0x440001;
     packet.callbackSet = 0;
-    packet.flag16 = 0;
-    packet.flag17 = 6;
+    packet.unk_16 = 0;
+    packet.unk_17 = 6;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.viewMask = 0xFF;
-    packet.field1C = 0;
+    packet.unk_1C = 0;
     if (arg3 != 0) {
-        func_1513C73C((s32)&packet, 0, 0, arg3,
+        func_1513C73C(&packet, 0, 0, arg3,
                        arg4[0], arg4[1], arg4[2], arg1, arg1,
                        func_150ADA20() & 0xFF, (func_150ADA20() & 1) + ((func_150ADA20() & 1) * 2),
                        0, arg5, group);
@@ -1500,38 +1349,38 @@ void func_151DBCBC(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 arg5, s
 
 void func_151DBE80(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
                     s32 arg5, u8 arg6, u8 arg7, u8 arg8, s32 group) {
-    Game1DBE80Packet packet;
+    BeamEffectParams packet;
 
-    packet.type = 0x38;
-    packet.flags = (arg7 != 0 ? 2 : 1) + 0x440000;
-    packet.duration = duration;
-    packet.field8 = 0;
-    packet.fieldC = 0x4000;
+    packet.texture = 0x38;
+    packet.modes = (arg7 != 0 ? 2 : 1) + 0x440000;
+    packet.timer = duration;
+    packet.frame = 0;
+    packet.frameSpeed = 0x4000;
     packet.red = D_800AB414[arg0][0];
     packet.green = D_800AB414[arg0][1];
     packet.blue = D_800AB414[arg0][2];
-    packet.alpha = 0xFF;
-    packet.scaleX = 1.0f;
-    packet.scaleY = 1.0f;
-    *(Vec3f *)packet.position = *(Vec3f *)arg4;
-    packet.magnitude = magnitude;
-    packet.field40 = 0x466C0001;
-    packet.selector = arg6;
-    packet.flag45 = 0xFF;
-    packet.mode = 0;
-    packet.flag46 = 0;
-    packet.flag47 = 6;
-    packet.field48 = 0;
-    packet.field4C = 0xFF;
-    packet.field50 = 0;
-    packet.field54 = 1;
-    packet.field56 = 0xFF;
-    packet.field38 = 1.0f;
-    packet.field3C = 1.0f;
-    packet.field28 = 0.0f;
-    packet.field2C = 0.0f;
-    packet.field30 = 0.0f;
-    func_1513D668((s32)&packet, 0, 0xB, 0x11, 0,
+    packet.colorAlpha = 0xFF;
+    packet.width = 1.0f;
+    packet.height = 1.0f;
+    packet.position = *(Vec3f *)arg4;
+    packet.unk_34.x = magnitude;
+    packet.flags = 0x466C0001;
+    packet.alpha = arg6;
+    packet.intensity = 0xFF;
+    packet.callbackSet = 0;
+    packet.unk_46 = 0;
+    packet.unk_47 = 6;
+    packet.visibility = 0;
+    packet.viewMask = 0xFF;
+    packet.unk_50 = 0;
+    packet.fadeTime = 1;
+    packet.fadeRate = 0xFF;
+    packet.unk_34.y = 1.0f;
+    packet.unk_34.z = 1.0f;
+    packet.unk_28.x = 0.0f;
+    packet.unk_28.y = 0.0f;
+    packet.unk_28.z = 0.0f;
+    func_1513D668(&packet, 0, 0xB, 0x11, 0,
                    (func_150ADA20() & 1) + (func_150ADA20() & 1),
                    func_150ADA20() & 0xFF, arg1, arg1, 0, arg5,
                    0, 0, arg8, group);
@@ -1539,7 +1388,7 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
 
 void func_151DC034(Vec3f *arg0, f32 arg1, u8 alpha,
                    s16 timer, u8 arg4, u8 arg5, s32 group) {
-    Game1DC034Packet packet;
+    SpriteEffectParams packet;
     s32 random2;
     s32 flags;
     s32 random1;
@@ -1567,15 +1416,15 @@ void func_151DC034(Vec3f *arg0, f32 arg1, u8 alpha,
     packet.velocity = gVectorZero;
     packet.fadeTime = 4;
     packet.fadeRate = 0x3F;
-    packet.field22 = 1;
+    packet.unk_22 = 1;
     packet.gravity = 0.0f;
-    packet.field24 = 1.0f;
+    packet.unk_24 = 1.0f;
     random1 = (func_150ADA20() & 1) ? 0x80 : 0;
     random2 = (func_150ADA20() & 1) ? 0x40 : 0;
     flags = (D_800AB330[arg4] != 0) ? 0x800000 : 0;
     packet.flags = flags | 1 | random2 | random1 | 0x8000 | 0x4000 | 0x200 | 0x10000;
-    packet.field60 = 6;
-    packet.field61 = 8;
+    packet.unk_60 = 6;
+    packet.unk_61 = 8;
     packet.updateCallback = -1;
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
@@ -1620,33 +1469,34 @@ typedef struct {
 void func_15150178(s16 *, f32 *, s32, u8, s32);
 
 void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game2062D0Params params;
+    Game153CCCConfig config;
+    Game17CAF0AngleRanges angles;
 
-    params.vector = *arg0;
-    params.field50 = 0xA;
-    params.field52 = 0xA;
-    params.field26 = 0xFF;
-    params.field28 = -0x40;
-    params.field2A = 0x28;
-    params.field38 = 3.0f;
-    params.field24 = 0;
-    params.field54 = 3;
-    params.field56 = 1;
-    params.field58 = 0x3C;
-    params.field5A = 0x28;
-    params.field5C = 0x64;
-    params.field5E = 0x64;
-    params.field68 = 0x10;
-    params.field6A = 0xF;
-    params.field6C = 0;
-    params.field3C = 4.0f;
-    params.field40 = 0.80700004f;
-    params.field44 = 0.51000005f;
-    params.field48 = 12.0f;
-    params.field4C = 11.0f;
-    params.field64 = 1.0f;
-    params.field60 = arg2;
-    func_15153F18(&params.field24, &params.vector, arg1, arg3, group);
+    config.position = *arg0;
+    config.countBase = 0xA;
+    config.countRange = 0xA;
+    angles.yawRange = 0xFF;
+    angles.pitchBase = -0x40;
+    angles.pitchRange = 0x28;
+    config.magnitudeBase = 3.0f;
+    angles.yawBase = 0;
+    config.variantBase = 3;
+    config.variantRange = 1;
+    config.lifeBase = 0x3C;
+    config.lifeRange = 0x28;
+    config.modeBase = 0x64;
+    config.modeRange = 0x64;
+    config.unk_3C = 0x10;
+    config.unk_3E = 0xF;
+    config.unk_40 = 0;
+    config.magnitudeRange = 4.0f;
+    config.scaleBase = 0.80700004f;
+    config.scaleRange = 0.51000005f;
+    config.directionBase = 12.0f;
+    config.directionRange = 11.0f;
+    config.chance = 1.0f;
+    config.kind = arg2;
+    func_15153F18(&angles, &config, arg1, arg3, group);
     {
         Game2062D0SecondaryParams secondary;
 
@@ -1677,33 +1527,34 @@ void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
 }
 
 void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
-    Game2062D0Params params;
+    Game153CCCConfig config;
+    Game17CAF0AngleRanges angles;
 
-    params.vector = *arg0;
-    params.field50 = 8;
-    params.field52 = 6;
-    params.field26 = 0xFF;
-    params.field28 = -0x40;
-    params.field38 = 3.0f;
-    params.field24 = 0;
-    params.field2A = 0x28;
-    params.field54 = 3;
-    params.field56 = 0;
-    params.field58 = 0x3C;
-    params.field5A = 0x28;
-    params.field5C = 0x64;
-    params.field5E = 0x64;
-    params.field68 = 0x10;
-    params.field6A = 0xF;
-    params.field6C = 0;
-    params.field3C = 2.0f;
-    params.field40 = 0.642f;
-    params.field44 = 0.314f;
-    params.field48 = 8.0f;
-    params.field4C = 5.0f;
-    params.field64 = 1.0f;
-    params.field60 = arg2;
-    func_15153F18(&params.field24, &params.vector, arg1, arg3, group);
+    config.position = *arg0;
+    config.countBase = 8;
+    config.countRange = 6;
+    angles.yawRange = 0xFF;
+    angles.pitchBase = -0x40;
+    config.magnitudeBase = 3.0f;
+    angles.yawBase = 0;
+    angles.pitchRange = 0x28;
+    config.variantBase = 3;
+    config.variantRange = 0;
+    config.lifeBase = 0x3C;
+    config.lifeRange = 0x28;
+    config.modeBase = 0x64;
+    config.modeRange = 0x64;
+    config.unk_3C = 0x10;
+    config.unk_3E = 0xF;
+    config.unk_40 = 0;
+    config.magnitudeRange = 2.0f;
+    config.scaleBase = 0.642f;
+    config.scaleRange = 0.314f;
+    config.directionBase = 8.0f;
+    config.directionRange = 5.0f;
+    config.chance = 1.0f;
+    config.kind = arg2;
+    func_15153F18(&angles, &config, arg1, arg3, group);
     {
         Game2062D0SecondaryParams secondary;
 

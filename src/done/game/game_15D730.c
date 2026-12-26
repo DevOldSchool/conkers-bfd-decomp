@@ -73,7 +73,7 @@ typedef struct Game15D730CopyBlock {
 
 void *memcpy(void *, const void *, u32);
 
-void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
+void *func_15130280(SpriteEffectParams *arg0, u8 arg1, Game15D730CopyBlock *arg2,
                    s32 arg3, u8 arg4, s32 group) {
     void *sp24;
     s32 var_a0;
@@ -105,13 +105,13 @@ void *func_15130280(void *arg0, u8 arg1, Game15D730CopyBlock *arg2,
     return sp24;
 }
 
-void *func_15130374(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
+void *func_15130374(SpriteEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
     return func_15130280(arg0, arg1, 0, arg2, arg3, group);
 }
 
-void *func_15130374(void *, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 
-void *func_151303BC(void *arg0, u8 arg1, s32 arg2) {
+void *func_151303BC(SpriteEffectParams *arg0, u8 arg1, s32 arg2) {
     return func_15130374(arg0, arg1, arg2, 0xFF, 0);
 }
 typedef struct Game15D730Particle {
@@ -770,45 +770,10 @@ s32 func_15131DEC(SpriteEffect *arg0, s32 arg1) {
     }
     return 1;
 }
-typedef struct Game131EE4Spawn {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 renderFlags;
-    s16 lifetime;
-    s32 frame;
-    s32 frameStep;
-    u8 primaryR, primaryG, primaryB, primaryA;
-    u8 secondaryR, secondaryG, secondaryB, secondaryA;
-    u8 intensity;
-    u8 texture;
-    s16 fadeStart;
-    s16 fadeRate;
-    s16 resizeStart;
-    f32 resizeRate;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 acceleration;
-    s32 flags;
-    s32 visibility;
-    u8 colorMode;
-    u8 alternateColorMode;
-    s8 updateCallback;
-    s8 expiredCallback;
-    s8 drawCallback;
-    u8 callbackSet;
-    u8 viewMask;
-    s16 minimumSize;
-    s16 reserved6A;
-    f32 maximumSize;
-} Game131EE4Spawn;
-
 f32 func_150ADA68(void);
 
 void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
-    Game131EE4Spawn spawn;
+    SpriteEffectParams spawn;
     Game131EE4Fade fade;
     SpriteEffect *result;
     s32 secondFlag;
@@ -819,27 +784,27 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     fade.duration = 2.0f * func_150ADA68() + 5.0f;
     fade.brightness = func_150ADA68() * 15.0f + 240.0f;
     fade.decay = fade.brightness / (fade.duration * fade.duration);
-    spawn.secondaryA = (u8)(u32)fade.brightness;
+    spawn.alpha = (u8)(u32)fade.brightness;
     spawn.texture = 0x69;
-    spawn.renderFlags = 0x4417;
+    spawn.modes = 0x4417;
     spawn.geometrySet = 0x200004;
     spawn.geometryClear = 1;
     spawn.frame = 0;
-    spawn.frameStep = 0;
-    spawn.secondaryR = 0xFF;
-    spawn.secondaryG = 0xFF;
-    spawn.secondaryB = 0xFF;
-    spawn.primaryA = 0xFF;
-    spawn.primaryR = 0xFF;
-    spawn.primaryG = 0xFF;
-    spawn.primaryB = 0xFF;
+    spawn.frameSpeed = 0;
+    spawn.red2 = 0xFF;
+    spawn.green2 = 0xFF;
+    spawn.blue2 = 0xFF;
+    spawn.colorAlpha = 0xFF;
+    spawn.red = 0xFF;
+    spawn.green = 0xFF;
+    spawn.blue = 0xFF;
     spawn.intensity = 0xFF;
     spawn.position = *(Vec3f *)arg0;
     spawn.offset = gVectorZero;
-    spawn.fadeStart = 1;
+    spawn.fadeTime = 1;
     spawn.fadeRate = 0xFF;
-    spawn.resizeStart = 1;
-    spawn.resizeRate = 1.0f;
+    spawn.unk_22 = 1;
+    spawn.unk_24 = 1.0f;
     firstFlag = (func_150ADA20() & 1) ? 0x40 : 0;
     if (func_150ADA20() & 1) {
         secondFlag = 0x80;
@@ -847,8 +812,8 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
         secondFlag = 0;
     }
     spawn.flags = secondFlag | 0x4C000 | firstFlag;
-    spawn.colorMode = 6;
-    spawn.alternateColorMode = 6;
+    spawn.unk_60 = 6;
+    spawn.unk_61 = 6;
     spawn.updateCallback = 0x27;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
@@ -856,10 +821,10 @@ void *func_15131EE4(void *arg0, f32 arg1, u8 arg2, s32 group) {
     spawn.visibility = 0;
     spawn.viewMask = 0xFF;
     spawn.velocity = gVectorZero;
-    spawn.lifetime = 300;
+    spawn.timer = 300;
     spawn.halfWidth = 0.0f;
     spawn.halfHeight = 0.0f;
-    spawn.acceleration = 0.0f;
+    spawn.gravity = 0.0f;
     result = func_15130280(&spawn, 1, 0, sizeof(fade), arg2, group);
     if (result != 0) {
         memcpy(result + 1, &fade, sizeof(fade));

@@ -1,33 +1,20 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1E6B40.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
  */
 
-typedef struct Game1E6B40Packet {
-    TextureSource *resource;
-    u32 packed;
-    s32 mode;
-    s16 frame, step;
-    s16 x, y, z, velocityX, velocityZ, decay;
-    u8 pad1C[3], callback;
-    s16 fall, acceleration, scaleX, scaleZ, lifetime;
-    u8 fade, phase, red, green, blue;
-    u8 alpha;
-    u8 pad30[4];
-    s16 flags;
-    u8 pad36[2];
-} Game1E6B40Packet;
 f32 func_15047D60(f32);
 f32 func_15047C00(f32);
 
 void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, s16 arg7,
                    s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12, s16 arg13, s16 arg14, u8 arg15,
                    s32 group) {
-    Game1E6B40Packet packet;
+    Game1944C0MovingEffectParams packet;
     s32 initialHeight;
     f32 deltaX;
     f32 deltaZ;
@@ -78,25 +65,25 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
             red = green = blue = 0xFF;
             break;
     }
-    packet.resource = D_8008CA4C[arg0];
-    packet.packed = (arg13 << 16) | (initialHeight & 0xFFFF);
-    packet.mode = arg1;
+    packet.source = D_8008CA4C[arg0];
+    packet.unk_04 = (arg13 << 16) | (initialHeight & 0xFFFF);
+    packet.unk_08 = arg1;
     packet.frame = 0;
     packet.step = 0x100;
     packet.x = arg2;
     packet.y = arg3;
     packet.z = arg4;
-    packet.velocityX = magnitude * sine;
-    packet.velocityZ = magnitude * cosine;
-    packet.decay = arg14;
+    packet.vx = magnitude * sine;
+    packet.vz = magnitude * cosine;
+    packet.unk_1A = arg14;
     packet.callback = 0;
-    packet.fall = lifetime;
-    packet.acceleration = -0xA0;
+    packet.vy = lifetime;
+    packet.gravity = -0xA0;
     packet.scaleX = arg14;
-    packet.scaleZ = arg14;
+    packet.scaleY = arg14;
     packet.lifetime = 0x190;
     packet.fade = 0;
-    packet.phase = func_150ADA20();
+    packet.unk_2B = func_150ADA20();
     packet.red = red;
     packet.green = green;
     packet.blue = blue;

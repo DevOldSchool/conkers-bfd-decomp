@@ -9,113 +9,17 @@
  */
 
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-struct Game1F1F60Hit;
-s32 func_151C4B0C(struct Game1F1F60Hit *, struct Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
+s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
 s32 func_15146078(void *, void *, void *);
 void func_15145974(void *, f32 *, f32 *);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
-                   f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
-                   s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 group) {
-    u8 packet[0x130];
-    ModelEffect *result;
-    Vec3f sourceDir;
-    u8 useSource;
-    Vec3f targetDir;
-    u8 useTarget;
-
-    useTarget = arg4;
-    useSource = 0;
-    if (useTarget) {
-        targetDir = *arg3;
-    }
-    packet[0x7C + 0x70] = (arg11 ? 1 : 0) | (arg12 ? 2 : 0) | (arg13 ? 4 : 0);
-    packet[0x7C + 0xB0] = arg15;
-    if (arg2 != 0 && arg3 != NULL) {
-        if (!useTarget) {
-            if (vector_normalize(&arg3->x, &targetDir.x, NULL, NULL) == 0) {
-                return;
-            }
-            useTarget = 1;
-        }
-    } else if (arg1 != NULL) {
-        if (vector_normalize(&arg1->x, &sourceDir.x, NULL, NULL) == 0) {
-            return;
-        }
-        useSource = 1;
-    }
-    if (func_151C4B0C((struct Game1F1F60Hit *)arg5, (struct Game1F1F60Hit *)(packet + 0x7C), arg0,
-                      useSource ? &sourceDir : NULL, (f32 *)(packet + 0x7C + 0x68), arg7, arg10, (Vec3f *)arg2,
-                      useTarget ? &targetDir : NULL, packet + 0x7C + 0x70, 1, arg8, arg9,
-                      arg15, arg12, arg13, 0, arg17) == 0) {
-        return;
-    }
-    if (func_15146078(packet + 0x7C + 0x38, packet + 0x7C + 0x74, packet + 0x7C + 0x80) == 0) {
-        return;
-    }
-    *(s32 *)(packet + 0x7C + 0x64) = arg14;
-    *(f32 *)(packet + 0x7C + 0x90) = 0.0f;
-    *(f32 *)(packet + 0x7C + 0x8C) = 0.0f;
-    *(f32 *)(packet + 0x7C + 0x94) = 70.0f * arg7;
-    *(Vec3f *)(packet + 0x7C + 0x98) = *arg0;
-    *(f32 *)(packet + 0x7C + 0xA4) = *(f32 *)(packet + 0x7C + 0x38) * 70.0f;
-    *(f32 *)(packet + 0x7C + 0xA8) = *(f32 *)(packet + 0x7C + 0x3C) * 70.0f;
-    *(f32 *)(packet + 0x7C + 0xAC) = *(f32 *)(packet + 0x7C + 0x40) * 70.0f;
-    *(f32 *)(packet + 0x7C + 0x6C) = arg6;
-    packet[0x7C + 0x70] |= *(f32 *)(packet + 0x7C + 0x04) > 150.0f ? 1 : 0;
-    *(f32 *)(packet + 0x00) = 1.0f;
-    *(f32 *)(packet + 0x04) = 1.0f;
-    *(f32 *)(packet + 0x0C) = *(f32 *)(packet + 0x08) = 0.020000001f;
-    func_15145974(packet + 0x7C + 0x38, (f32 *)(packet + 0x14), (f32 *)(packet + 0x10));
-    *(f32 *)(packet + 0x1C) = 1.0f;
-    *(f32 *)(packet + 0x20) = 1.0f;
-    *(f32 *)(packet + 0x24) = 1.0f;
-    *(f32 *)(packet + 0x18) = 0.0f;
-    *(Vec3f *)(packet + 0x28) = *arg0;
-    *(f32 *)(packet + 0x34) = *(f32 *)(packet + 0x7C + 0x38) * arg6;
-    *(f32 *)(packet + 0x38) = *(f32 *)(packet + 0x7C + 0x3C) * arg6;
-    *(f32 *)(packet + 0x3C) = *(f32 *)(packet + 0x7C + 0x40) * arg6;
-    *(Vec3f *)(packet + 0x40) = gVectorZero;
-    *(s32 *)(packet + 0x50) = 0x120;
-    *(s16 *)(packet + 0x54) = 0x12C;
-    *(s16 *)(packet + 0x56) = 0x2F;
-    packet[0x58] = 0;
-    *(s32 *)(packet + 0x5C) = 0;
-    packet[0x60] = 0xFF;
-    packet[0x61] = 0x13;
-    packet[0x62] = 0;
-    packet[0x63] = 0;
-    packet[0x64] = 0;
-    packet[0x65] = 0;
-    packet[0x66] = 0;
-    packet[0x67] = 0;
-    packet[0x68] = 0;
-    packet[0x6A] = 0;
-    *(f32 *)(packet + 0x4C) = 0.0f;
-    *(u8 **)(packet + 0x6C) = arg9;
-    packet[0x70] = arg9[0x3B];
-    *(s16 *)(packet + 0x72) = 1;
-    *(s16 *)(packet + 0x74) = 0xFF;
-    if (arg16 != 0) {
-        *(s32 *)(packet + 0x78) = sound_play(arg16, 0x4650, -500, 0, -1,
-                                                *(f32 *)(packet + 0x28), *(f32 *)(packet + 0x2C),
-                                                *(f32 *)(packet + 0x30), 1000, 2000);
-    } else {
-        *(s32 *)(packet + 0x78) = 0;
-    }
-    result = func_1513264C(packet, 0, 0, 0, 0xB4, arg18, group);
-    if (result != NULL) {
-        memcpy(result + 1, packet + 0x7C, 0xB4);
-    }
-}
 typedef struct Game78B4State {
-    u8 unk_0[0x38];
-    Vec3f target;
-    u8 unk_44[0x24];
+    Game1F1F60Hit path;
+    s32 unk_64;
     f32 timer;
     f32 speed;
     u8 flags;
@@ -130,6 +34,102 @@ typedef struct Game78B4State {
     s8 kind;
     u8 unk_B1[3];
 } Game78B4State;
+
+void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
+                   f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
+                   s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 group) {
+    Game78B4State state;
+    ModelEffectParams params;
+    ModelEffect *result;
+    Vec3f sourceDir;
+    u8 useSource;
+    Vec3f targetDir;
+    u8 useTarget;
+
+    useTarget = arg4;
+    useSource = 0;
+    if (useTarget) {
+        targetDir = *arg3;
+    }
+    state.flags = (arg11 ? 1 : 0) | (arg12 ? 2 : 0) | (arg13 ? 4 : 0);
+    state.kind = arg15;
+    if (arg2 != 0 && arg3 != NULL) {
+        if (!useTarget) {
+            if (vector_normalize(&arg3->x, &targetDir.x, NULL, NULL) == 0) {
+                return;
+            }
+            useTarget = 1;
+        }
+    } else if (arg1 != NULL) {
+        if (vector_normalize(&arg1->x, &sourceDir.x, NULL, NULL) == 0) {
+            return;
+        }
+        useSource = 1;
+    }
+    if (func_151C4B0C((Game1F1F60Hit *)arg5, &state.path, arg0,
+                      useSource ? &sourceDir : NULL, &state.timer, arg7, arg10, (Vec3f *)arg2,
+                      useTarget ? &targetDir : NULL, &state.flags, 1, arg8, arg9,
+                      arg15, arg12, arg13, 0, arg17) == 0) {
+        return;
+    }
+    if (func_15146078(&state.path.end, &state.first, &state.second) == 0) {
+        return;
+    }
+    state.unk_64 = arg14;
+    state.phase = 0.0f;
+    state.distance = 0.0f;
+    state.rate = 70.0f * arg7;
+    state.position = *arg0;
+    state.step.x = state.path.end.x * 70.0f;
+    state.step.y = state.path.end.y * 70.0f;
+    state.step.z = state.path.end.z * 70.0f;
+    state.speed = arg6;
+    state.flags |= state.path.dist > 150.0f ? 1 : 0;
+    params.unk_00 = 1.0f;
+    params.unk_04 = 1.0f;
+    params.unk_08 = params.unk_0C = 0.020000001f;
+    func_15145974(&state.path.end, &params.rotation.y, &params.rotation.x);
+    params.scale.x = 1.0f;
+    params.scale.y = 1.0f;
+    params.scale.z = 1.0f;
+    params.rotation.z = 0.0f;
+    params.position = *arg0;
+    params.velocity.x = state.path.end.x * arg6;
+    params.velocity.y = state.path.end.y * arg6;
+    params.velocity.z = state.path.end.z * arg6;
+    params.rotationSpeed = gVectorZero;
+    params.flags = 0x120;
+    params.timer = 0x12C;
+    params.modelIndex = 0x2F;
+    params.callbackSet = 0;
+    params.visibility = 0;
+    params.alpha = 0xFF;
+    params.updateCallback = 0x13;
+    params.updateCallback2 = 0;
+    params.groundCallback = 0;
+    params.unk_64 = 0;
+    params.wallCallback = 0;
+    params.expiredCallback = 0;
+    params.unk_67 = 0;
+    params.matrixCallback = 0;
+    params.unk_6A = 0;
+    params.gravity = 0.0f;
+    params.actor = (Actor *)arg9;
+    params.actorKey = arg9[0x3B];
+    params.fadeTime = 1;
+    params.fadeRate = 0xFF;
+    if (arg16 != 0) {
+        params.soundHandle = sound_play(arg16, 0x4650, -500, 0, -1,
+                                                params.position.x, params.position.y,
+                                                params.position.z, 1000, 2000);
+    } else {
+        params.soundHandle = 0;
+    }
+    result = func_1513264C(&params, 0, 0, 0, 0xB4, arg18, group);
+    if (result != NULL) {
+        memcpy(result + 1, &state, 0xB4);
+    }
+}
 typedef struct Game78B4Actor {
     u8 unk_0;
     u8 group;
@@ -145,22 +145,6 @@ typedef struct Game78B4Actor {
     u8 unk_8C[0xE4];
     Game78B4State state;
 } Game78B4Actor;
-typedef struct GameF81BCPacket {
-    u8 texture, callbackSet;
-    u16 modes;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    f32 width, height;
-    Vec3f position, velocity;
-    f32 scaleX, scaleY, scaleZ;
-    u32 flags;
-    u8 alpha, intensity, field46, field47;
-    s32 visibility;
-    u8 viewMask, pad4D[3];
-    s32 field50, field54;
-} GameF81BCPacket;
 typedef struct GameF81BCMotion {
     Vec3f first, second;
     f32 phase, rate, amplitude, offset, scale;
@@ -169,7 +153,7 @@ typedef struct GameF81BCSpawned {
     u8 unk_0[0x110];
     GameF81BCMotion motion;
 } GameF81BCSpawned;
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1000F9D4(s32, s32, s32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);
@@ -205,10 +189,10 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
     step = state->speed * dt;
     if (state->flags & 2) {
         func_15081690(owner, arg0->position.x, arg0->position.y, arg0->position.z,
-                      state->target.x, state->target.y, state->target.z, &hit, step,
+                      state->path.end.x, state->path.end.y, state->path.end.z, &hit, step,
                       1, 0, !(state->flags & 4), state->kind, 0, 0);
         if (hit.type >= 2) {
-            func_151D4DAC(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->target,
+            func_151D4DAC(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->path.end,
                           arg0->fieldC, arg0->group);
             if (state->flags & 1) {
                 func_150F7F8C(&hit.hit, arg0->fieldC, arg0->group);
@@ -229,7 +213,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
         }
     }
     {
-        GameF81BCPacket packet;
+        BeamEffectParams packet;
 
         state->distance += step;
         state->phase += dt;
@@ -244,7 +228,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
             packet.texture = 0x7A;
             packet.callbackSet = 0;
             packet.modes = 0x4404;
-            packet.lifetime = 0xA;
+            packet.timer = 0xA;
             packet.frame = 0;
             packet.frameSpeed = 0;
             packet.red = 0xFF;
@@ -254,17 +238,17 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
             packet.width = 0.0f;
             packet.height = 0.0f;
             motion.amplitude = 0.467f;
-            packet.velocity = gVectorZero;
-            packet.scaleX = 1.0f;
-            packet.scaleY = 1.0f;
-            packet.scaleZ = 1.0f;
+            packet.unk_28 = gVectorZero;
+            packet.unk_34.x = 1.0f;
+            packet.unk_34.y = 1.0f;
+            packet.unk_34.z = 1.0f;
             packet.flags = 0xCC0008;
             packet.intensity = 0xFF;
-            packet.field46 = 0;
-            packet.field47 = 6;
+            packet.unk_46 = 0;
+            packet.unk_47 = 6;
             packet.visibility = 0;
             packet.viewMask = 0xFF;
-            packet.field50 = 0;
+            packet.unk_50 = 0;
             do {
                 GameF81BCSpawned *result;
 
@@ -325,66 +309,68 @@ void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
                   temp_fa0 + 70.0f, 0.0f, arg1, group);
     func_151D3F14(arg0, arg1, group);
 }
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 group) {
-    u8 packet[0x90];
-    ModelEffect *result;
-
-    *(void **)(packet + 0x7C) = arg0;
-    *(f32 *)(packet + 0x80) = arg0[0];
-    *(f32 *)(packet + 0x84) = arg0[1];
-    *(f32 *)(packet + 0x88) = arg0[2];
-    *(f32 *)(packet + 0x8C) = 0.0f;
-    *(f32 *)(packet + 0x00) = 1.0f;
-    *(f32 *)(packet + 0x04) = 1.0f;
-    *(f32 *)(packet + 0x08) = 0.020000001f;
-    *(f32 *)(packet + 0x0C) = 0.020000001f;
-    *(f32 *)(packet + 0x10) = arg0[3];
-    *(f32 *)(packet + 0x14) = arg0[4];
-    *(f32 *)(packet + 0x18) = arg0[5];
-    *(f32 *)(packet + 0x1C) = 1.0f;
-    *(f32 *)(packet + 0x20) = 1.0f;
-    *(f32 *)(packet + 0x24) = 1.0f;
-    *(f32 *)(packet + 0x28) = arg0[0];
-    *(f32 *)(packet + 0x2C) = arg0[1];
-    *(f32 *)(packet + 0x30) = arg0[2];
-    *(f32 *)(packet + 0x34) = 0.0f;
-    *(f32 *)(packet + 0x38) = 0.0f;
-    *(f32 *)(packet + 0x3C) = 0.0f;
-    *(Vec3f *)(packet + 0x40) = gVectorZero;
-    *(f32 *)(packet + 0x4C) = 0.0f;
-    *(s32 *)(packet + 0x50) = 0x980;
-    *(s16 *)(packet + 0x54) = arg1;
-    *(s16 *)(packet + 0x56) = 0x2F;
-    packet[0x58] = 0;
-    *(s32 *)(packet + 0x5C) = 0;
-    packet[0x60] = 0xFF;
-    packet[0x61] = 0x14;
-    packet[0x62] = 0;
-    packet[0x63] = 0;
-    packet[0x64] = 0;
-    packet[0x65] = 0;
-    packet[0x66] = 0;
-    packet[0x67] = 0;
-    packet[0x68] = 0;
-    packet[0x6A] = 0;
-    *(s32 *)(packet + 0x6C) = 0;
-    packet[0x70] = 0;
-    *(s16 *)(packet + 0x72) = 1;
-    *(s16 *)(packet + 0x74) = 0xFF;
-    *(s32 *)(packet + 0x78) = 0;
-    result = func_1513264C(packet, 3, 0xFF, 0, 0xB4, arg2, group);
-    if (result != 0) {
-        memcpy(result + 1, packet + 0x7C, 0x14);
-    }
-}
 typedef struct GameF81BCTrail {
     f32 *source;
     Vec3f position;
     f32 remaining;
 } GameF81BCTrail;
+
+void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 group) {
+    GameF81BCTrail state;
+    ModelEffectParams params;
+    ModelEffect *result;
+
+    state.source = arg0;
+    state.position.x = arg0[0];
+    state.position.y = arg0[1];
+    state.position.z = arg0[2];
+    state.remaining = 0.0f;
+    params.unk_00 = 1.0f;
+    params.unk_04 = 1.0f;
+    params.unk_08 = 0.020000001f;
+    params.unk_0C = 0.020000001f;
+    params.rotation.x = arg0[3];
+    params.rotation.y = arg0[4];
+    params.rotation.z = arg0[5];
+    params.scale.x = 1.0f;
+    params.scale.y = 1.0f;
+    params.scale.z = 1.0f;
+    params.position.x = arg0[0];
+    params.position.y = arg0[1];
+    params.position.z = arg0[2];
+    params.velocity.x = 0.0f;
+    params.velocity.y = 0.0f;
+    params.velocity.z = 0.0f;
+    params.rotationSpeed = gVectorZero;
+    params.gravity = 0.0f;
+    params.flags = 0x980;
+    params.timer = arg1;
+    params.modelIndex = 0x2F;
+    params.callbackSet = 0;
+    params.visibility = 0;
+    params.alpha = 0xFF;
+    params.updateCallback = 0x14;
+    params.updateCallback2 = 0;
+    params.groundCallback = 0;
+    params.unk_64 = 0;
+    params.wallCallback = 0;
+    params.expiredCallback = 0;
+    params.unk_67 = 0;
+    params.matrixCallback = 0;
+    params.unk_6A = 0;
+    params.actor = 0;
+    params.actorKey = 0;
+    params.fadeTime = 1;
+    params.fadeRate = 0xFF;
+    params.soundHandle = 0;
+    result = func_1513264C(&params, 3, 0xFF, 0, 0xB4, arg2, group);
+    if (result != 0) {
+        memcpy(result + 1, &state, 0x14);
+    }
+}
 typedef struct GameF81BCOwner {
     u8 unk_0;
     u8 group;
@@ -419,7 +405,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
         f32 stepZ;
         f32 stepY;
         GameF81BCTrail *state;
-        GameF81BCPacket packet;
+        BeamEffectParams packet;
 
         state = &arg0->trail;
         delta.x = arg0->unk_38.x - state->position.x;
@@ -441,7 +427,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                 packet.texture = 0x7A;
                 packet.callbackSet = 0;
                 packet.modes = 0x4404;
-                packet.lifetime = 0xA;
+                packet.timer = 0xA;
                 packet.frame = 0;
                 packet.frameSpeed = 0;
                 packet.red = 0xFF;
@@ -453,17 +439,17 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                 packet.height = 0.0f;
                 packet.width = 0.0f;
                 motion.scale = 3.889f;
-                packet.velocity = gVectorZero;
-                packet.scaleX = 1.0f;
-                packet.scaleY = 1.0f;
-                packet.scaleZ = 1.0f;
+                packet.unk_28 = gVectorZero;
+                packet.unk_34.x = 1.0f;
+                packet.unk_34.y = 1.0f;
+                packet.unk_34.z = 1.0f;
                 packet.flags = 0xCC0008;
                 packet.intensity = 0xFF;
-                packet.field46 = 0;
-                packet.field47 = 6;
+                packet.unk_46 = 0;
+                packet.unk_47 = 6;
                 packet.visibility = 0;
                 packet.viewMask = 0xFF;
-                packet.field50 = 0;
+                packet.unk_50 = 0;
                 do {
                     GameF81BCSpawned *spawned;
 

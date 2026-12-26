@@ -8,33 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-typedef struct Game128D70Sprite {
-    f32 x;
-    f32 y;
-    f32 halfWidth;
-    f32 halfHeight;
-    u8 texture;
-    u8 field11;
-    s16 lifetime;
-    s16 flags;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 field1A;
-    u8 color[9];
-    s32 renderFlags;
-    s32 geometrySet;
-    s32 geometryClear;
-    s32 renderMode;
-    s32 combineMode;
-    s32 renderFlags2;
-    s32 renderFlags3;
-    u8 primMode;
-    u8 envMode;
-    u8 pad42[2];
-    u8 player;
-    u8 pad45[0x13];
-} Game128D70Sprite;
-
 typedef struct Game128D70Target {
     u8 side;
     Camera *player;
@@ -218,7 +191,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         }
     }
     if (aiming && actor->camera != NULL) {
-        Game128D70Sprite sprite;
+        ScreenEffectParams sprite;
         Game128D70Target pair;
 
         if (side) {
@@ -230,22 +203,22 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         sprite.halfWidth = func_150ADA68() * 20.0f + 40.0f;
         sprite.halfHeight = func_150ADA68() * 20.0f + 80.0f;
         sprite.texture = 0x80;
-        sprite.lifetime = (func_150ADA20() & 3) + 5;
+        sprite.timer = (func_150ADA20() & 3) + 5;
         // RULE-EXCEPTION: flag spelling, | 0x39 renumbers the temporaries (ori $t4,$v1,0x39 at 0x150FC248) and scores
         // 2020; | 1 | 0x38 and | 1 | 8 | 0x30 also 2020; the reverse order of the four bits also scores 0
         sprite.flags = (side ? 2 : 0) | 1 | 8 | 0x10 | 0x20;
         sprite.fadeTime = 3;
         sprite.fadeRate = 0x55;
-        sprite.field1A = 0;
-        sprite.color[0] = 0xFF;
-        sprite.color[1] = 0xFF;
-        sprite.color[2] = 0xFF;
-        sprite.color[3] = func_150ADA20() % 56U + 0xC8;
-        sprite.color[4] = 0xFF;
-        sprite.color[5] = 0xFF;
-        sprite.color[6] = 0xFF;
-        sprite.color[7] = 0xFF;
-        sprite.color[8] = 0xFF;
+        sprite.eventCallback = 0;
+        sprite.env[0] = 0xFF;
+        sprite.env[1] = 0xFF;
+        sprite.env[2] = 0xFF;
+        sprite.env[3] = func_150ADA20() % 56U + 0xC8;
+        sprite.prim[0] = 0xFF;
+        sprite.prim[1] = 0xFF;
+        sprite.prim[2] = 0xFF;
+        sprite.prim[3] = 0xFF;
+        sprite.unk_23 = 0xFF;
         sprite.renderFlags = 0;
         sprite.geometrySet = 0x200004;
         sprite.geometryClear = 0x1F0601;
@@ -255,7 +228,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         sprite.renderFlags3 = 0x20;
         sprite.primMode = 0;
         sprite.envMode = 7;
-        sprite.player = actor->camera->viewIndex;
+        sprite.view = actor->camera->viewIndex;
         func_1515548C(&sprite, 0, 0, 0, 0, 0, group);
         pair.side = side;
         pair.player = actor->camera;
@@ -373,12 +346,12 @@ void func_150FC438(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
         }
     }
 }
-void *func_151D8868(s8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150FC614(TimedEffect *arg0) {
     Actor *actor;
     Game128D70Owner *owner;
-    s8 event[8];
+    Game205C90EffectParams event;
     ActorExtension *state;
 
     actor = *(Actor **)(arg0 + 1);
@@ -410,13 +383,13 @@ void func_150FC614(TimedEffect *arg0) {
     if (owner->player != -1) {
         owner->field14 -= gFrameTicks;
         if (owner->field14 < 0) {
-            event[0] = 1;
+            event.flags = 1;
             func_150ADA20();
-            *(s16 *)&event[2] = 0x1E;
-            event[5] = 1 << owner->player;
-            event[4] = (func_150ADA20() % 6U) + 3;
-            event[6] = -1;
-            func_151D8868(event, 0, arg0->unk_0C, arg0->link.group);
+            event.timer = 0x1E;
+            event.viewMask = 1 << owner->player;
+            event.strength = (func_150ADA20() % 6U) + 3;
+            event.updateCallback = -1;
+            func_151D8868(&event, 0, arg0->unk_0C, arg0->link.group);
             func_150ADA20();
             owner->field14 = 0xFA;
         }

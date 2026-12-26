@@ -18,63 +18,47 @@ void func_1500C2A0(void) {
     D_800DC464 = 0;
     D_800DC63C = 0;
 }
-typedef struct {
-    f32 scale[10];
-    Vec3f position;
-    f32 motion[7];
-    u32 flags;
-    s16 life;
-    u16 resource;
-    u8 mode, pad59[3];
-    void *surface;
-    u8 values[12];
-    s32 word6C;
-    u8 byte70, pad71;
-    s16 half72, half74;
-    u8 pad76[6];
-} Game39750Particle;
-
 u32 osGetCount(void);
 void func_15008340(void *, f32 *, f32 *, f32 *, f32 *);
 void func_1510F800(s32);
 void *func_1510FD20(s32, s32);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
 void func_1500C2F0(void *arg0, f32 arg1) {
     f32 count;
     f32 range;
-    Game39750Particle particle;
+    ModelEffectParams particle;
     f32 high;
     f32 low;
     f32 y;
 
     count = func_1514462C(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
-        particle.scale[0] = 1.0f;
-        particle.scale[1] = 1.0f;
-        particle.scale[7] = 1.0f;
-        particle.scale[8] = 1.0f;
-        particle.scale[9] = 1.0f;
+        particle.unk_00 = 1.0f;
+        particle.unk_04 = 1.0f;
+        particle.scale.x = 1.0f;
+        particle.scale.y = 1.0f;
+        particle.scale.z = 1.0f;
         particle.flags = 0x5D40;
-        particle.life = 300;
-        particle.mode = 0;
-        particle.values[0] = 0xFF;
-        particle.values[1] = 0xE;
-        particle.values[2] = 0;
-        particle.values[3] = 0;
-        particle.values[4] = 0;
-        particle.values[5] = 0;
-        particle.values[6] = 0;
-        particle.values[7] = 0;
-        particle.values[8] = 2;
-        particle.values[10] = 0;
-        particle.word6C = 0;
-        particle.byte70 = 0;
-        particle.half72 = 1;
-        particle.half74 = 0xFF;
-        particle.motion[4] = 0.0f;
+        particle.timer = 300;
+        particle.callbackSet = 0;
+        particle.alpha = 0xFF;
+        particle.updateCallback = 0xE;
+        particle.updateCallback2 = 0;
+        particle.groundCallback = 0;
+        particle.unk_64 = 0;
+        particle.wallCallback = 0;
+        particle.expiredCallback = 0;
+        particle.unk_67 = 0;
+        particle.matrixCallback = 2;
+        particle.unk_6A = 0;
+        particle.actor = 0;
+        particle.actorKey = 0;
+        particle.fadeTime = 1;
+        particle.fadeRate = 0xFF;
+        particle.rotationSpeed.y = 0.0f;
         do {
             const u16 resources[9] = { 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4E, 0x4F, 0x50, 0x51 };
             u32 ticks;
@@ -83,7 +67,7 @@ void func_1500C2F0(void *arg0, f32 arg1) {
             range = high - low;
             ticks = osGetCount();
             y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
-            particle.motion[1] = y;
+            particle.velocity.y = y;
             {
                 f32 above = fabsf(y - high);
                 f32 below;
@@ -93,97 +77,44 @@ void func_1500C2F0(void *arg0, f32 arg1) {
                 below = fabsf(y - low);
                 dist = (below < above) ? below : above;
                 ticks = osGetCount();
-                particle.motion[6] = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
+                particle.gravity = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
             }
             ticks = osGetCount();
-            particle.motion[0] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
+            particle.velocity.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
             ticks = osGetCount();
-            particle.motion[2] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
+            particle.velocity.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
             ticks = osGetCount();
-            particle.scale[4] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.scale[5] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.scale[6] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.motion[3] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.motion[5] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.resource = resources[(func_150ADA20() * ticks) % 9];
-            if (particle.resource == 0x4B || particle.resource == 0x48 || particle.resource == 0x4E ||
-                particle.resource == 0x4F || particle.resource == 0x50 || particle.resource == 0x51) {
+            particle.modelIndex = resources[(func_150ADA20() * ticks) % 9];
+            if (particle.modelIndex == 0x4B || particle.modelIndex == 0x48 || particle.modelIndex == 0x4E ||
+                particle.modelIndex == 0x4F || particle.modelIndex == 0x50 || particle.modelIndex == 0x51) {
                 ticks = osGetCount();
-                particle.scale[3] = particle.scale[2] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+                particle.unk_08 = particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
             } else {
                 ticks = osGetCount();
-                particle.scale[3] = particle.scale[2] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+                particle.unk_08 = particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             }
             func_1510F800(0);
-            particle.surface = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
+            particle.visibility = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
     }
 }
 
-typedef struct Game39750Effect {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 width;
-    f32 height;
-    f32 pos[3];
-    f32 rot[3];
-    f32 field34[3];
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    void *visibility;
-    u8 pad4C[0xC];
-} Game39750Effect;
-
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 #define RANDF() ((f32)((osGetCount() * func_150ADA20()) & 0xFFFF) * inv)
-
-typedef struct Game39750Spark {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 life;
-    s32 frame;
-    s32 frameSpeed;
-    u8 bytes14[4];
-    u8 bytes18[3];
-    u8 alpha;
-    u8 intensity;
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 half22;
-    f32 scale;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 gravity;
-    u32 flags;
-    void *visibility;
-    s8 bytes60[6];
-    u8 pad66[0xA];
-} Game39750Spark;
 
 typedef struct Game39750SparkExtra {
     f32 size;
@@ -201,7 +132,7 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
 
     count = func_1514462C(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
-        Game39750Spark packet;
+        SpriteEffectParams packet;
         Game39750SparkExtra extra;
         f32 size;
         f32 top;
@@ -209,31 +140,31 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
 
         packet.modes = 0x4403;
         packet.geometrySet = 0x200005;
-        packet.bytes14[3] = 0xFF;
+        packet.colorAlpha = 0xFF;
         packet.geometryClear = 0;
         packet.frame = 0;
         packet.frameSpeed = 0;
-        packet.bytes14[0] = 0;
-        packet.bytes14[1] = 0;
-        packet.bytes14[2] = 0;
-        packet.bytes18[0] = 0;
-        packet.bytes18[1] = 0;
-        packet.bytes18[2] = 0;
+        packet.red = 0;
+        packet.green = 0;
+        packet.blue = 0;
+        packet.red2 = 0;
+        packet.green2 = 0;
+        packet.blue2 = 0;
         packet.intensity = 0xFF;
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
-        packet.half22 = 1;
-        packet.scale = 1.0f;
-        packet.life = 300;
+        packet.unk_22 = 1;
+        packet.unk_24 = 1.0f;
+        packet.timer = 300;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.bytes60[0] = 6;
-        packet.bytes60[1] = 8;
-        packet.bytes60[2] = 0x17;
-        packet.bytes60[3] = -1;
-        packet.bytes60[4] = -1;
-        packet.bytes60[5] = 0;
+        packet.unk_60 = 6;
+        packet.unk_61 = 8;
+        packet.updateCallback = 0x17;
+        packet.expiredCallback = -1;
+        packet.drawCallback = -1;
+        packet.callbackSet = 0;
         extra.bytes4[0] = 0;
         extra.bytes4[1] = 0;
         extra.scaleX = 1.0f;
@@ -274,7 +205,7 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
                     func_15008340(arg0, &packet.position.x, &packet.position.z, &top, &bottom);
                     range = top - bottom;
                     y = RANDF() * (range * 0.5f) + (bottom + range * 0.25f);
-                    packet.velocityY = y;
+                    packet.velocity.y = y;
                 }
                 above = fabsf(y - top);
                 packet.position.y = y;
@@ -282,8 +213,8 @@ void func_1500C8D0(Zone *arg0, f32 arg1) {
                 dist = (below < above) ? below : above;
                 packet.gravity = (RANDF() * 0.75f + 0.25f) * dist;
             }
-            packet.velocityX = 2.0f * RANDF() * 3.1415927f;
-            packet.velocityZ = RANDF() * 0.013f + 0.0050000004f;
+            packet.velocity.x = 2.0f * RANDF() * 3.1415927f;
+            packet.velocity.z = RANDF() * 0.013f + 0.0050000004f;
             func_1510F800(0);
             packet.visibility = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
             result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);
@@ -301,7 +232,7 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
 
     count = func_1514462C(arg0) * arg1 * 0.0000002f;
     if (count > 1.0f) {
-        Game39750Effect effect;
+        BeamEffectParams effect;
         f32 extra[7];
         f32 top;
         f32 bottom;
@@ -309,41 +240,41 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
         effect.texture = 0x57;
         effect.callbackSet = 0;
         effect.modes = 0x3B03;
-        effect.lifetime = 0x12C;
+        effect.timer = 0x12C;
         effect.frame = 0;
         effect.frameSpeed = 0;
-        effect.color[3] = 0xFF;
-        effect.field34[0] = 0.0f;
-        effect.field34[1] = 0.0f;
-        effect.field34[2] = 0.0f;
+        effect.colorAlpha = 0xFF;
+        effect.unk_34.x = 0.0f;
+        effect.unk_34.y = 0.0f;
+        effect.unk_34.z = 0.0f;
         effect.flags = 0x037C0000;
         effect.intensity = 0xFF;
-        effect.field46 = 0;
-        effect.field47 = 6;
+        effect.unk_46 = 0;
+        effect.unk_47 = 6;
         extra[5] = 0.0f;
-        effect.color[0] = 0xFF;
-        effect.color[1] = 0xFF;
-        effect.color[2] = 0xFF;
+        effect.red = 0xFF;
+        effect.green = 0xFF;
+        effect.blue = 0xFF;
         inv = 0.000015259022f;
         do {
             BeamEffect *result;
 
             effect.width = effect.height = RANDF() * 12.0f + 10.0f;
-            func_15008340(arg0, &effect.pos[0], &effect.pos[2], &top, &bottom);
+            func_15008340(arg0, &effect.position.x, &effect.position.z, &top, &bottom);
             {
                 f32 range;
 
                 range = top - bottom;
-                effect.pos[1] = RANDF() * (range * 0.5f) + (bottom + range * 0.25f);
-                extra[0] = effect.pos[1];
+                effect.position.y = RANDF() * (range * 0.5f) + (bottom + range * 0.25f);
+                extra[0] = effect.position.y;
             }
             {
                 f32 above;
                 f32 below;
                 f32 dist;
 
-                above = fabsf(effect.pos[1] - top);
-                below = fabsf(effect.pos[1] - bottom);
+                above = fabsf(effect.position.y - top);
+                below = fabsf(effect.position.y - bottom);
                 dist = (below < above) ? below : above;
                 extra[1] = (RANDF() * 0.75f + 0.25f) * dist;
             }
@@ -351,12 +282,12 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
             extra[3] = RANDF() * 0.013f + 0.0050000004f;
             extra[4] = RANDF();
             extra[6] = RANDF();
-            effect.rot[0] = RANDF() * 360.0f;
-            effect.rot[1] = RANDF() * 360.0f;
-            effect.rot[2] = RANDF() * 360.0f;
+            effect.unk_28.x = RANDF() * 360.0f;
+            effect.unk_28.y = RANDF() * 360.0f;
+            effect.unk_28.z = RANDF() * 360.0f;
             effect.alpha = (osGetCount() * func_150ADA20()) % 156 + 100;
             func_1510F800(0);
-            effect.visibility = func_1510FD20(effect.pos[0], effect.pos[2]);
+            effect.visibility = func_1510FD20(effect.position.x, effect.position.z);
             result = func_1513D2F0(&effect, D_800A4AA0, 0x23, 0, 0, 0x1E, 0, 3, 0xFF, 0x1C, 0xFF, 1);
             if (result != NULL) {
                 memcpy((u8 *)(result + 1), extra, 0x1C);
@@ -369,7 +300,7 @@ void func_1500CE4C(Zone *arg0, f32 arg1) {
 void func_1500D3AC(void *arg0, f32 arg1) {
     f32 count;
     f32 range;
-    Game39750Particle particle;
+    ModelEffectParams particle;
     f32 high;
     f32 low;
     f32 y;
@@ -377,36 +308,36 @@ void func_1500D3AC(void *arg0, f32 arg1) {
 
     count = func_1514462C(arg0) * arg1 * 2e-07f;
     if (count > 1.0f) {
-        particle.scale[0] = 1.0f;
-        particle.scale[1] = 1.0f;
-        particle.scale[7] = 1.0f;
-        particle.scale[8] = 1.0f;
-        particle.scale[9] = 1.0f;
+        particle.unk_00 = 1.0f;
+        particle.unk_04 = 1.0f;
+        particle.scale.x = 1.0f;
+        particle.scale.y = 1.0f;
+        particle.scale.z = 1.0f;
         particle.flags = 0x4D40;
-        particle.life = 300;
-        particle.mode = 0;
-        particle.values[0] = 0xFF;
-        particle.values[1] = 0xE;
-        particle.values[2] = 0;
-        particle.values[3] = 0;
-        particle.values[4] = 0;
-        particle.values[5] = 0;
-        particle.values[6] = 0;
-        particle.values[7] = 0;
-        particle.values[8] = 2;
-        particle.values[10] = 0;
-        particle.word6C = 0;
-        particle.byte70 = 0;
-        particle.half72 = 1;
-        particle.half74 = 0xFF;
-        particle.resource = 0x53;
-        particle.motion[4] = 0.0f;
+        particle.timer = 300;
+        particle.callbackSet = 0;
+        particle.alpha = 0xFF;
+        particle.updateCallback = 0xE;
+        particle.updateCallback2 = 0;
+        particle.groundCallback = 0;
+        particle.unk_64 = 0;
+        particle.wallCallback = 0;
+        particle.expiredCallback = 0;
+        particle.unk_67 = 0;
+        particle.matrixCallback = 2;
+        particle.unk_6A = 0;
+        particle.actor = 0;
+        particle.actorKey = 0;
+        particle.fadeTime = 1;
+        particle.fadeRate = 0xFF;
+        particle.modelIndex = 0x53;
+        particle.rotationSpeed.y = 0.0f;
         do {
             func_15008340(arg0, &particle.position.x, &particle.position.z, &high, &low);
             range = high - low;
             ticks = osGetCount();
             y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
-            particle.motion[1] = y;
+            particle.velocity.y = y;
             {
                 f32 above = fabsf(y - high);
                 f32 below;
@@ -416,26 +347,26 @@ void func_1500D3AC(void *arg0, f32 arg1) {
                 below = fabsf(y - low);
                 dist = (below < above) ? below : above;
                 ticks = osGetCount();
-                particle.motion[6] = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
+                particle.gravity = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
             }
             ticks = osGetCount();
-            particle.motion[0] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
+            particle.velocity.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
             ticks = osGetCount();
-            particle.motion[2] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
+            particle.velocity.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
             ticks = osGetCount();
-            particle.scale[4] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.scale[5] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.scale[6] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.motion[3] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.motion[5] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.scale[3] = particle.scale[2] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
+            particle.unk_08 = particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             func_1510F800(0);
-            particle.surface = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
+            particle.visibility = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
@@ -444,36 +375,36 @@ void func_1500D3AC(void *arg0, f32 arg1) {
 void func_1500D8C8(void *arg0, f32 arg1) {
     f32 count;
     f32 range;
-    Game39750Particle particle;
+    ModelEffectParams particle;
     f32 high;
     f32 low;
     f32 y;
 
     count = func_1514462C(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
-        particle.scale[0] = 1.0f;
-        particle.scale[1] = 1.0f;
-        particle.scale[7] = 1.0f;
-        particle.scale[8] = 1.0f;
-        particle.scale[9] = 1.0f;
+        particle.unk_00 = 1.0f;
+        particle.unk_04 = 1.0f;
+        particle.scale.x = 1.0f;
+        particle.scale.y = 1.0f;
+        particle.scale.z = 1.0f;
         particle.flags = 0x4D40;
-        particle.life = 300;
-        particle.mode = 0;
-        particle.values[0] = 0xFF;
-        particle.values[1] = 0xE;
-        particle.values[2] = 0;
-        particle.values[3] = 0;
-        particle.values[4] = 0;
-        particle.values[5] = 0;
-        particle.values[6] = 0;
-        particle.values[7] = 0;
-        particle.values[8] = 2;
-        particle.values[10] = 0;
-        particle.word6C = 0;
-        particle.byte70 = 0;
-        particle.half72 = 1;
-        particle.half74 = 0xFF;
-        particle.motion[4] = 0.0f;
+        particle.timer = 300;
+        particle.callbackSet = 0;
+        particle.alpha = 0xFF;
+        particle.updateCallback = 0xE;
+        particle.updateCallback2 = 0;
+        particle.groundCallback = 0;
+        particle.unk_64 = 0;
+        particle.wallCallback = 0;
+        particle.expiredCallback = 0;
+        particle.unk_67 = 0;
+        particle.matrixCallback = 2;
+        particle.unk_6A = 0;
+        particle.actor = 0;
+        particle.actorKey = 0;
+        particle.fadeTime = 1;
+        particle.fadeRate = 0xFF;
+        particle.rotationSpeed.y = 0.0f;
         do {
             const u16 resources[14] = { 0x76, 0x77, 0x78, 0x79, 0x53, 0x3E, 0x3D, 0x39, 0x02, 0x03, 0x4E, 0x4F, 0x50, 0x51 };
             u32 ticks;
@@ -482,7 +413,7 @@ void func_1500D8C8(void *arg0, f32 arg1) {
             range = high - low;
             ticks = osGetCount();
             y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * (range * 0.5f) + (low + range * 0.25f);
-            particle.motion[1] = y;
+            particle.velocity.y = y;
             {
                 f32 above = fabsf(y - high);
                 f32 below;
@@ -492,33 +423,33 @@ void func_1500D8C8(void *arg0, f32 arg1) {
                 below = fabsf(y - low);
                 dist = (below < above) ? below : above;
                 ticks = osGetCount();
-                particle.motion[6] = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
+                particle.gravity = ((f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.75f + 0.25f) * dist;
             }
             ticks = osGetCount();
-            particle.motion[0] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
+            particle.velocity.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 2.0f * 3.1415927f;
             ticks = osGetCount();
-            particle.motion[2] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
+            particle.velocity.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.013f + 0.0050000004f;
             ticks = osGetCount();
-            particle.scale[4] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.scale[5] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.y = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.scale[6] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
+            particle.rotation.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 360.0f;
             ticks = osGetCount();
-            particle.motion[3] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.x = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.motion[5] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
+            particle.rotationSpeed.z = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 1.6f;
             ticks = osGetCount();
-            particle.resource = resources[(func_150ADA20() * ticks) % 14];
+            particle.modelIndex = resources[(func_150ADA20() * ticks) % 14];
             ticks = osGetCount();
-            particle.scale[3] = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
-            particle.scale[2] = particle.scale[3];
-            if (particle.resource == 0x39) {
-                particle.scale[2] *= 0.35f;
-                particle.scale[3] *= 0.35f;
+            particle.unk_0C = (f32)((func_150ADA20() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 0.5f;
+            particle.unk_08 = particle.unk_0C;
+            if (particle.modelIndex == 0x39) {
+                particle.unk_08 *= 0.35f;
+                particle.unk_0C *= 0.35f;
             }
             func_1510F800(0);
-            particle.surface = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
+            particle.visibility = func_1510FD20((s32)particle.position.x, (s32)particle.position.z);
             func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
@@ -532,7 +463,7 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
 
     count = func_1514462C(arg0) * arg1 * 2e-06f;
     if (count > 1.0f) {
-        Game39750Spark packet;
+        SpriteEffectParams packet;
         Game39750SparkExtra extra;
         f32 size;
         f32 top;
@@ -540,29 +471,29 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
 
         packet.modes = 0x5103;
         packet.geometrySet = 0x200005;
-        packet.bytes14[3] = 0xFF;
+        packet.colorAlpha = 0xFF;
         packet.intensity = 0xFF;
         packet.geometryClear = 0;
         packet.frame = 0;
         packet.frameSpeed = 0;
-        packet.bytes14[1] = 0;
-        packet.bytes14[2] = 0;
-        packet.bytes18[1] = 0;
-        packet.bytes18[2] = 0;
+        packet.green = 0;
+        packet.blue = 0;
+        packet.green2 = 0;
+        packet.blue2 = 0;
         packet.offset.x = 0.0f;
         packet.offset.y = 0.0f;
         packet.offset.z = 0.0f;
-        packet.half22 = 1;
-        packet.scale = 1.0f;
-        packet.life = 300;
+        packet.unk_22 = 1;
+        packet.unk_24 = 1.0f;
+        packet.timer = 300;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.bytes60[0] = 8;
-        packet.bytes60[1] = 6;
-        packet.bytes60[2] = 0x17;
-        packet.bytes60[3] = -1;
-        packet.bytes60[4] = -1;
-        packet.bytes60[5] = 0;
+        packet.unk_60 = 8;
+        packet.unk_61 = 6;
+        packet.updateCallback = 0x17;
+        packet.expiredCallback = -1;
+        packet.drawCallback = -1;
+        packet.callbackSet = 0;
         extra.bytes4[0] = 0;
         extra.bytes4[1] = 0;
         extra.scaleX = 1.0f;
@@ -591,12 +522,12 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
                     extra.rangeZ = (RANDF_LIT() * 0.15f + 0.3f) * extra.size;
                     bit40 = (func_150ADA20() & 1) ? 0x40 : 0;
                     packet.flags = bit40 | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x4000 | 0x8000 | 0x20000 | 0x800000;
-                    packet.bytes18[0] = (osGetCount() * func_150ADA20()) % 56 + 80;
-                    packet.bytes14[0] = (osGetCount() * func_150ADA20()) % 46 + 180;
+                    packet.red2 = (osGetCount() * func_150ADA20()) % 56 + 80;
+                    packet.red = (osGetCount() * func_150ADA20()) % 46 + 180;
                     func_15008340(arg0, &packet.position.x, &packet.position.z, &top, &bottom);
                     range = top - bottom;
                     y = RANDF_LIT() * (range * 0.5f) + (bottom + range * 0.25f);
-                    packet.velocityY = y;
+                    packet.velocity.y = y;
                 }
                 above = fabsf(y - top);
                 packet.position.y = y;
@@ -604,8 +535,8 @@ void func_1500DE88(Zone *arg0, f32 arg1) {
                 dist = (below < above) ? below : above;
                 packet.gravity = (RANDF_LIT() * 0.75f + 0.25f) * dist;
             }
-            packet.velocityX = 2.0f * RANDF_LIT() * 3.1415927f;
-            packet.velocityZ = RANDF_LIT() * 0.010000001f + 0.002f;
+            packet.velocity.x = 2.0f * RANDF_LIT() * 3.1415927f;
+            packet.velocity.z = RANDF_LIT() * 0.010000001f + 0.002f;
             func_1510F800(0);
             packet.visibility = func_1510FD20((s32)packet.position.x, (s32)packet.position.z);
             result = func_15130280(&packet, 2, NULL, 0x1C, 0xFF, 1);

@@ -322,21 +322,11 @@ void func_150BF760(u8 *arg0) {
     }
 }
 
-typedef struct GameEC420Pulse {
-    u8 flags;
-    u8 unk_01;
-    s16 duration;
-    u8 strength;
-    u8 viewMask;
-    s8 updateCallback;
-    u8 unk_07;
-} GameEC420Pulse;
-
 void func_1508EE0C(u16, u16);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
-void *func_151D8868(u8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 s32 guRandom(void);
 
 /* Move the platform and keep its paired section at the same displacement.
@@ -351,7 +341,7 @@ void func_150BFA7C(PlacedObject *lift) {
     s32 difference;
     s32 state;
     s32 kind;
-    GameEC420Pulse pulse;
+    Game205C90EffectParams pulse;
 
     speed = 16;
     kind = (lift->settings.w >> 16) & 0xFFFF;
@@ -384,11 +374,11 @@ void func_150BFA7C(PlacedObject *lift) {
         if (state == 0) {
             func_15164F0C(3, D_800BE9EB, NULL, 255, 0);
             pulse.flags = 1;
-            pulse.duration = 60;
+            pulse.timer = 60;
             pulse.viewMask = 1;
             pulse.strength = 8;
             pulse.updateCallback = -1;
-            func_151D8868((u8 *)&pulse, 0, 255, 0);
+            func_151D8868(&pulse, 0, 255, 0);
         }
     }
     if (state == 3) {
@@ -569,25 +559,7 @@ void func_150BFFE0(Actor *arg0) {
     spawn.field68 = 0.877551f;
     func_15153634(&spawn, 0xFF, 0xFF, 1);
 }
-typedef struct GameEC420Burst {
-    s32 countBase;
-    s32 countRange;
-    Vec3f position;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    f32 speedBase;
-    f32 speedRange;
-    f32 gravityBase;
-    f32 gravityRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spinRange;
-} GameEC420Burst;
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     Vec3f position;
@@ -596,7 +568,7 @@ s32 func_150C01DC(void *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     position.y = arg4 + 20.0f;
     position.z = ((ModelEffect *)arg0)->position.z;
     {
-        GameEC420Burst burst;
+        Game152190Config burst;
         GameEC420Word word1;
         GameEC420Scale word2;
         word1 = D_800A0100;
@@ -789,7 +761,7 @@ s32 func_150C0648(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32
             GameEC420CollisionPacket packet;
 
             packet.head = D_800A010C;
-            packet.arg2 = arg0->unk_66;
+            packet.arg2 = arg0->modelIndex;
             packet.count = 2;
             packet.mode = 0;
             packet.position.x = arg0->position.x;

@@ -33,84 +33,48 @@ const Game1E58B0VertexColor D_800AA490[4] = {
 const Game1E58B0ChoiceTable D_800AA4B8 = { { 96, 97, 98, 99 } };
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-
-typedef struct Game1E58B0SpawnPacket {
-    u8 kind;
-    u8 zero;
-    s16 identifier;
-    s16 count;
-    u8 pad06[2];
-    s32 reserved0;
-    s32 reserved1;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    f32 scale;
-    f32 rate;
-} Game1E58B0SpawnPacket;
-
-typedef struct Game1E58B0MotionPacket {
-    Vec3i first;
-    Vec3i second;
-    f32 velocity[3];
-    s32 tag;
-    u8 color0;
-    u8 color1;
-    u8 color2;
-    u8 color3;
-    s32 reserved0;
-    u8 kind;
-    u8 pad31[3];
-    s32 reserved1;
-    s16 count;
-    s16 mode;
-} Game1E58B0MotionPacket;
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void *func_151B8400(void *arg0) {
     u8 *actor = arg0;
     void *saved_actor;
-    struct {
-        Game1E58B0SpawnPacket spawn;
-        Game1E58B0MotionPacket motion;
-    } packet;
-    Vec3i position;
+    BeamEffectParams params;
+    Vec3f position;
     BeamEffect *result;
 
     saved_actor = arg0;
 
-    packet.spawn.kind = 0xFF;
-    packet.spawn.zero = 0;
-    packet.spawn.identifier = 0x5901;
-    packet.spawn.count = 0x32;
-    packet.spawn.reserved0 = 0;
-    packet.spawn.reserved1 = 0;
-    packet.spawn.red = 0xFF;
-    packet.spawn.green = 0xE6;
-    packet.spawn.blue = 0xB6;
-    packet.spawn.alpha = 0xFF;
-    packet.spawn.scale = 9.0f;
-    packet.spawn.rate = 1.0f;
+    params.texture = 0xFF;
+    params.callbackSet = 0;
+    params.modes = 0x5901;
+    params.timer = 0x32;
+    params.frame = 0;
+    params.frameSpeed = 0;
+    params.red = 0xFF;
+    params.green = 0xE6;
+    params.blue = 0xB6;
+    params.colorAlpha = 0xFF;
+    params.width = 9.0f;
+    params.height = 1.0f;
 
-    position = *(Vec3i *)&((ModelEffect *)actor)->position;
-    packet.motion.second = position;
-    packet.motion.first = position;
-    packet.motion.velocity[0] = ((ModelEffect *)actor)->velocity.x * 0.25f;
-    packet.motion.velocity[1] = ((ModelEffect *)actor)->velocity.y * 0.25f;
-    packet.motion.velocity[2] = ((ModelEffect *)actor)->velocity.z * 0.25f;
-    packet.motion.tag = 0x0CCC0000;
-    packet.motion.color0 = 0xC8;
-    packet.motion.color1 = 0xFF;
-    packet.motion.color2 = 0;
-    packet.motion.color3 = 6;
-    packet.motion.reserved0 = 0;
-    packet.motion.kind = 0xFF;
-    packet.motion.reserved1 = 0;
-    packet.motion.count = 0x32;
-    packet.motion.mode = 5;
+    position = ((ModelEffect *)actor)->position;
+    params.unk_28 = position;
+    params.position = position;
+    params.unk_34.x = ((ModelEffect *)actor)->velocity.x * 0.25f;
+    params.unk_34.y = ((ModelEffect *)actor)->velocity.y * 0.25f;
+    params.unk_34.z = ((ModelEffect *)actor)->velocity.z * 0.25f;
+    params.flags = 0x0CCC0000;
+    params.alpha = 0xC8;
+    params.intensity = 0xFF;
+    params.unk_46 = 0;
+    params.unk_47 = 6;
+    params.visibility = 0;
+    params.viewMask = 0xFF;
+    params.unk_50 = 0;
+    params.fadeTime = 0x32;
+    params.fadeRate = 5;
 
-    result = func_1513D2F0((s32)&packet, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
+    result = func_1513D2F0(&params, (s32)&D_800AA490, 0x1B, 0, 0, 0x19,
                            0, 0, 0, 4, ((ModelEffect *)actor)->unk_0C, ((ModelEffect *)actor)->link.group);
     if (result != 0) {
         memcpy(result + 1, &saved_actor, 4);
@@ -205,37 +169,11 @@ void func_151B86F4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    0xA, 0x19, 0, -1, 0, 0, 0,
                    arg6->unk_0C, arg6->link.group);
 }
-typedef struct Game1E58B0ActorDescriptor {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 fields14[9];
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f offset;
-    Vec3f velocity;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    s8 fields60[6];
-    u8 viewMask;
-    u8 unknown67[9];
-} Game1E58B0ActorDescriptor;
-
 struct Game15D730CopyBlock;
 
 void *func_151B8908(ModelEffect *arg0) {
     s32 flags;
-    Game1E58B0ActorDescriptor descriptor;
+    SpriteEffectParams descriptor;
     Game1E58B0ChoiceTable choices;
 
     choices = D_800AA4B8;
@@ -246,32 +184,32 @@ void *func_151B8908(ModelEffect *arg0) {
     descriptor.timer = 0x12C;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.fields14[0] = 0xFF;
-    descriptor.fields14[1] = 0xFF;
-    descriptor.fields14[2] = 0xFF;
-    descriptor.fields14[3] = 0xFF;
-    descriptor.fields14[4] = 0xFF;
-    descriptor.fields14[5] = 0xFF;
-    descriptor.fields14[6] = 0xFF;
-    descriptor.fields14[7] = 0xFF;
-    descriptor.fields14[8] = 0xFF;
+    descriptor.red = 0xFF;
+    descriptor.green = 0xFF;
+    descriptor.blue = 0xFF;
+    descriptor.colorAlpha = 0xFF;
+    descriptor.red2 = 0xFF;
+    descriptor.green2 = 0xFF;
+    descriptor.blue2 = 0xFF;
+    descriptor.alpha = 0xFF;
+    descriptor.intensity = 0xFF;
     descriptor.halfWidth = descriptor.halfHeight = (func_150ADA68() * 500.0f) + 900.0f;
     descriptor.position = arg0->position;
     descriptor.offset = gVectorZero;
     descriptor.velocity = gVectorZero;
     descriptor.fadeTime = 1;
     descriptor.fadeRate = 0xFF;
-    descriptor.field22 = 1;
+    descriptor.unk_22 = 1;
     descriptor.gravity = 0.0f;
-    descriptor.field24 = 1.0f;
+    descriptor.unk_24 = 1.0f;
     flags = ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0);
     descriptor.flags = flags | 0x8000 | 0x4000 | 0x40000 | 0x800000;
-    descriptor.fields60[0] = 6;
-    descriptor.fields60[1] = 5;
-    descriptor.fields60[2] = -1;
-    descriptor.fields60[3] = -1;
-    descriptor.fields60[4] = -1;
-    descriptor.fields60[5] = 0;
+    descriptor.unk_60 = 6;
+    descriptor.unk_61 = 5;
+    descriptor.updateCallback = -1;
+    descriptor.expiredCallback = -1;
+    descriptor.drawCallback = -1;
+    descriptor.callbackSet = 0;
     descriptor.visibility = 0;
     descriptor.viewMask = 0xFF;
     return func_15130280(&descriptor, 1, 0, 0,

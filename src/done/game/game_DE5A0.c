@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_path.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_DE5A0.c
@@ -212,32 +213,13 @@ void func_150597FC(Actor *);
 void func_1510F800(s32);
 s32 func_1510F8D8(s32, s32, s32, s32 *);
 
-/* func_15167D84 copies the full 0x38-byte descriptor. */
-typedef struct {
-    s32 resource;
-    s32 surface;
-    u8 unknown08[4];
-    s16 field0C, field0E;
-    s16 x, y, z;
-    s16 velocityX, velocityZ, velocityY;
-    u8 unknown1C[3];
-    s8 mode;
-    s16 field20, field22, size, step, lifetime;
-    s8 field2A;
-    u8 alpha;
-    u8 red, green, blue, opacity;
-    u8 unknown30[4];
-    s16 field34;
-    u8 unknown36[2];
-} GameDE5A0Particle;
-
 void func_150B19E0(Actor *arg0) {
     f32 target;
     f32 radius;
     f32 speed;
     f32 sine;
     f32 cosine;
-    GameDE5A0Particle particle;
+    Game1944C0MovingEffectParams particle;
     s32 random;
     u8 angle;
 
@@ -278,33 +260,33 @@ void func_150B19E0(Actor *arg0) {
         angle = func_150ADA20();
         sine = math_cos_byte(angle);
         cosine = math_sin_byte(angle);
-        particle.field0C = 0;
-        particle.field0E = 0;
-        particle.resource = D_8008CAE0;
+        particle.frame = 0;
+        particle.step = 0;
+        particle.source = (void *)D_8008CAE0;
         particle.x = arg0->x_position + sine * radius;
         particle.y = arg0->y_position;
         particle.z = arg0->z_position + cosine * radius;
         func_1510F800(0);
-        particle.surface = func_1510F8D8(particle.x, particle.y, particle.z, 0);
+        particle.unk_04 = func_1510F8D8(particle.x, particle.y, particle.z, 0);
         angle = gActors[0].moveAngle >> 8;
         speed = gActors[0].xz_velocity * 64.0f;
-        particle.velocityX = math_cos_byte(angle) * speed;
-        particle.velocityZ = math_sin_byte(angle) * -speed;
-        particle.velocityY = -30;
-        particle.mode = 7;
-        particle.field20 = 0;
-        particle.field22 = -80;
+        particle.vx = math_cos_byte(angle) * speed;
+        particle.vz = math_sin_byte(angle) * -speed;
+        particle.unk_1A = -30;
+        particle.callback = 7;
+        particle.vy = 0;
+        particle.gravity = -80;
         random = func_150ADA20() & 0xFF;
-        particle.alpha = random;
-        particle.size = (random << 12) / 5100 + 0xCC;
-        particle.step = (random << 12) / 12750 + 0x51;
+        particle.unk_2B = random;
+        particle.scaleX = (random << 12) / 5100 + 0xCC;
+        particle.scaleY = (random << 12) / 12750 + 0x51;
         particle.lifetime = 400;
-        particle.field2A = 0;
+        particle.fade = 0;
         particle.red = 0xFF;
         particle.green = 0xFF;
         particle.blue = 0;
-        particle.opacity = 0xFF;
-        particle.field34 = 0;
+        particle.alpha = 0xFF;
+        particle.flags = 0;
         func_15167D84(&particle, 0, 0, -1, 0xFF, 0);
     }
 }

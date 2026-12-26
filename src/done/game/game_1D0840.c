@@ -88,21 +88,14 @@ typedef struct {
     f32 field48;
     s8 field4C;
     u8 pad4D[3];
-    Vec3f output50;
-    s16 field5C;
-    u16 flags5E;
-    s32 field60;
-    u8 pad64;
-    s8 field65;
-    u8 pad66[2];
-    u8 tail68[4];
 } Game1D0840SpawnLocals;
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151A4E34();
 
 void *func_151A3504(void *arg0, u8 arg1) {
+    TrailEffectParams params;
     Game1D0840SpawnLocals locals;
     TrailEffect *result;
 
@@ -111,19 +104,19 @@ void *func_151A3504(void *arg0, u8 arg1) {
     }
     memcpy(locals.request, arg0, 0x30);
     locals.field44 = 0;
-    locals.field65 = 0x32;
-    locals.flags5E = 2;
-    locals.field5C = 0x3E8;
+    params.capacity = 0x32;
+    params.flags = 2;
+    params.timer = 0x3E8;
     locals.field30 = 6;
     locals.field4C = 0;
     locals.field40 = 0.0f;
     locals.field48 = 0.0f;
-    if (func_151A4E34(locals.request, &locals.output50.x) != 0) {
-        locals.vec34 = locals.output50;
-        locals.flags5E |= 4;
+    if (func_151A4E34(locals.request, &params.position.x) != 0) {
+        locals.vec34 = params.position;
+        params.flags |= 4;
     }
-    locals.field60 = 8;
-    result = func_15147A80(&locals.output50, (void *)0x50, 0x18, 6, 6, 6,
+    params.callbackSet = 8;
+    result = func_15147A80(&params, (void *)0x50, 0x18, 6, 6, 6,
                            0, 0, 0, arg1, 0);
     if (result != 0) {
         memcpy(result->data, locals.request, 0x50);
@@ -632,48 +625,12 @@ void func_151A4590(Actor *arg0, u8 arg1) {
         func_1513418C((void *)&packet, 0, arg1, 0);
     }
 }
-typedef struct Game1D0840EmitterPacket {
-    u32 geometrySet;
-    s32 geometryClear;
-    u16 modes;
-    s16 lifetime;
-    s32 frame;
-    s32 frameSpeed;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 red2;
-    u8 green2;
-    u8 blue2;
-    u8 alpha;
-    u8 intensity;
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    u8 pad3C[0xC];
-    Vec3f velocity;
-    f32 gravity;
-    u32 flags;
-    u8 pad5C[4];
-    u8 field60;
-    u8 field61;
-    u8 updateCallback;
-    s8 expiredCallback;
-    u8 pad64[0xC];
-} Game1D0840EmitterPacket;
-
 f32 func_150ADA68(void);
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
                    f32 velocityZ, u8 *owner) {
-    Game1D0840EmitterPacket packet;
+    SpriteEffectParams packet;
     f32 scale;
     Game1D0840SparkFade parameters;
     u8 *result;
@@ -682,7 +639,7 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     packet.modes = 0x1401;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.lifetime = (func_150ADA20() % 5U) + 0xF;
+    packet.timer = (func_150ADA20() % 5U) + 0xF;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red = 0x8A;
@@ -694,8 +651,8 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     packet.blue2 = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    packet.field22 = 1;
-    packet.field24 = 1.0f;
+    packet.unk_22 = 1;
+    packet.unk_24 = 1.0f;
     packet.halfWidth = packet.halfHeight = func_150ADA68() * 50.0f + 500.0f;
     packet.position.x = x;
     packet.position.y = y;
@@ -704,8 +661,8 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     packet.velocity.x = -velocityX * scale;
     packet.velocity.y = -velocityY * scale;
     packet.flags = 0xD;
-    packet.field60 = 1;
-    packet.field61 = 1;
+    packet.unk_60 = 1;
+    packet.unk_61 = 1;
     packet.velocity.z = -velocityZ * scale;
     packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
@@ -724,7 +681,7 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     parameters.alphaRate = 0x13;
     parameters.sizeLimit = 0x11;
     parameters.sizeRate = -0x18;
-    result = func_15130374((s32) &packet, 0, 0xC, owner[0xC], 1);
+    result = func_15130374(&packet, 0, 0xC, owner[0xC], 1);
     if (result != 0) {
         memcpy(result + 0xA8, &parameters, 0xC);
     }

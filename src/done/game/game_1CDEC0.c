@@ -77,43 +77,10 @@ void func_151A0AF8(Game1CDEC0Emitter *arg0) {
         } while (packet->field_10 > 1.0f);
     }
 }
-typedef struct {
-    void *descriptor;
-    u8 pad4[8];
-    s16 fieldC;
-    s16 fieldE;
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 velocityX;
-    s16 velocityZ;
-    u8 pad1A[2];
-    u8 fractionX;
-    u8 fractionY;
-    u8 fractionZ;
-    s8 field1F;
-    s16 velocityY;
-    s16 acceleration;
-    s16 lifetime;
-    s16 initialLifetime;
-    s16 field28;
-    u8 field2A;
-    u8 pad2B;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    s8 field30;
-    s8 field31;
-    s8 field32;
-    u8 pad33;
-    s16 field34;
-} Game1CDEC0Particle;
-
 s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
-    Game1CDEC0Particle particle;
+    Game1944C0MovingEffectParams particle;
     s16 angle;
     f32 sinAngle;
     f32 cosAngle;
@@ -129,34 +96,34 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     cosHeading = effect_cos_byte((u8)(arg8 - 0x40));
     speed = (func_150ADA68() * 503.0f) + 801.0f;
     horizontalSpeed = speed * sinAngle;
-    particle.velocityX = (s32)(horizontalSpeed * cosHeading);
-    particle.velocityY = (s32)(-speed * cosAngle);
-    particle.velocityZ = (s32)(horizontalSpeed * sinHeading);
-    particle.acceleration = (func_150ADA20() % 41U) - 0x82;
-    particle.field2A = (func_150ADA20() % 3U) + 6;
-    particle.lifetime = particle.initialLifetime = (func_150ADA20() % 451U) + 0xFA;
+    particle.vx = (s32)(horizontalSpeed * cosHeading);
+    particle.vy = (s32)(-speed * cosAngle);
+    particle.vz = (s32)(horizontalSpeed * sinHeading);
+    particle.gravity = (func_150ADA20() % 41U) - 0x82;
+    particle.fade = (func_150ADA20() % 3U) + 6;
+    particle.scaleX = particle.scaleY = (func_150ADA20() % 451U) + 0xFA;
     particle.x = (s32)arg2;
     particle.y = (s32)arg3;
     particle.z = (s32)arg4;
-    particle.fractionY = particle.fractionX = particle.fractionZ = (s32)(arg2 * 256.0f);
+    particle.fz = particle.fx = particle.fy = (s32)(arg2 * 256.0f);
     particle.green = particle.red = particle.blue = D_8008F8D0[arg11];
-    particle.field30 = 0;
-    particle.field31 = 0;
-    particle.field32 = 0;
+    particle.env0 = 0;
+    particle.env1 = 0;
+    particle.env2 = 0;
     particle.alpha = 0xFF;
-    particle.field1F = -1;
-    particle.field34 = 0;
-    particle.fieldC = 0;
-    particle.fieldE = 0;
+    particle.callback = -1;
+    particle.flags = 0;
+    particle.frame = 0;
+    particle.step = 0;
     switch (arg11) {
         case 0:
-            particle.descriptor = &D_800918A0;
+            particle.source = &D_800918A0;
             break;
         case 1:
-            particle.descriptor = &D_8009187C;
+            particle.source = &D_8009187C;
             break;
     }
-    particle.field28 = 0xC8;
+    particle.lifetime = 0xC8;
     func_15167D84(&particle, 0, 0, -1, arg14, 1);
     return 1;
 }

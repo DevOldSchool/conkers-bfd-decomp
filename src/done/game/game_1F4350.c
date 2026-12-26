@@ -8,75 +8,53 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_anchor_owner_cores.md
  */
 
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-typedef struct {
-    u8 flags;
-    u8 pad1[3];
-    f32 field04, field08, field0C, field10;
-    Vec3f angles;
-    f32 scale[3];
-    Vec3f position, velocity, field44;
-    f32 field50;
-    s32 field54;
-    s16 field58, field5A;
-    u8 field5C;
-    u8 pad5D[3];
-    s32 field60;
-    u8 field64, field65, field66, field67, field68, field69;
-    u8 field6A, field6B, field6C;
-    s8 field6D;
-    u8 field6E, pad6F;
-    void *field70;
-    u8 field74, pad75;
-    s16 field76, field78;
-    u8 pad7A[2];
-    s32 field7C;
-} Game1F4350Packet;
-
-
 void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
-    Game1F4350Packet packet;
+    ModelEffectParams params;
+    struct {
+        u8 flags;
+    } state;
     ModelEffect *result;
 
-    packet.flags = 0;
-    packet.field04 = 1.0f;
-    packet.field08 = 1.0f;
-    packet.field10 = 1.0f;
-    packet.field0C = 1.0f;
-    packet.angles = gVectorZero;
-    packet.scale[0] = 1.0f;
-    packet.scale[1] = 1.0f;
-    packet.scale[2] = 1.0f;
-    packet.position = gVectorZero;
-    packet.velocity = gVectorZero;
-    packet.field44 = gVectorZero;
-    packet.field54 = 0x11900;
-    packet.field58 = 0x12C;
-    packet.field5A = 0xF;
-    packet.field5C = 0;
-    packet.field60 = 0;
-    packet.field64 = 0x64;
-    packet.field65 = 0x17;
-    packet.field66 = 0;
-    packet.field67 = 0;
-    packet.field68 = 0;
-    packet.field69 = 0;
-    packet.field6A = 0;
-    packet.field6B = 0;
-    packet.field6C = 5;
-    packet.field6D = -1;
-    packet.field6E = 1;
-    packet.field50 = 0.0f;
-    packet.field70 = arg0;
-    packet.field74 = arg0->unique_id;
-    packet.field76 = 1;
-    packet.field78 = 0xFF;
-    packet.field7C = 0;
-    result = func_1513264C(&packet.field04, 3, 0xFF, 0, 1, arg1, group);
+    state.flags = 0;
+    params.unk_00 = 1.0f;
+    params.unk_04 = 1.0f;
+    params.unk_0C = 1.0f;
+    params.unk_08 = 1.0f;
+    params.rotation = gVectorZero;
+    params.scale.x = 1.0f;
+    params.scale.y = 1.0f;
+    params.scale.z = 1.0f;
+    params.position = gVectorZero;
+    params.velocity = gVectorZero;
+    params.rotationSpeed = gVectorZero;
+    params.flags = 0x11900;
+    params.timer = 0x12C;
+    params.modelIndex = 0xF;
+    params.callbackSet = 0;
+    params.visibility = 0;
+    params.alpha = 0x64;
+    params.updateCallback = 0x17;
+    params.updateCallback2 = 0;
+    params.groundCallback = 0;
+    params.unk_64 = 0;
+    params.wallCallback = 0;
+    params.expiredCallback = 0;
+    params.unk_67 = 0;
+    params.matrixCallback = 5;
+    params.drawCallback = -1;
+    params.unk_6A = 1;
+    params.gravity = 0.0f;
+    params.actor = arg0;
+    params.actorKey = arg0->unique_id;
+    params.fadeTime = 1;
+    params.fadeRate = 0xFF;
+    params.soundHandle = 0;
+    result = func_1513264C(&params, 3, 0xFF, 0, 1, arg1, group);
     if (result != 0) {
-        memcpy(result + 1, &packet, 1);
+        memcpy(result + 1, &state, 1);
     }
 }
 s32 func_15142A5C(void *);          /* extern */

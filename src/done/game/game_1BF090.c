@@ -33,7 +33,7 @@ typedef struct Game1BF090Payload {
     void *owner;
     u8 mode;                // the unique_id of owner
     u8 pad5[3];
-    Vec3i origin;
+    Vec3f origin;
     s32 radius;
     f32 zero;
     f32 start;
@@ -56,7 +56,7 @@ typedef struct Game1BF090Payload {
 void func_1504715C(void *, void *);
 void *memcpy(void *, const void *, u32);
 
-s32 func_15191BE0(Actor *owner, Vec3i *arg1, u8 arg2,
+s32 func_15191BE0(Actor *owner, Vec3f *arg1, u8 arg2,
                   f32 start, f32 end, s16 arg5, f32 scaleX, f32 scaleY,
                   s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 scaleZ,
                   f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 group) {
@@ -95,15 +95,15 @@ f32 func_150ADA68(void);
 void func_15143134(const f32 *, f32 *, s32);
 s32 func_1514672C(f32 *);
 s32 func_15046F84(f32 *, u16, f32, void *);
-void *func_1519203C(Vec3i *, Vec3i *, f32, s32, s32,
+void *func_1519203C(Vec3f *, Vec3f *, f32, s32, s32,
                     s32, f32, s32, f32, struct Game1BF090Packed *, s32, s32, s32);
 
 void func_15191D54(u8 *arg0) {
     f32 limit;
     f32 height;
-    Vec3i position;
+    Vec3f position;
     s32 enabled;
-    Vec3i direction;
+    Vec3f direction;
     f32 (*transform)[4][4];
     Actor *owner;
     Game1BF090Payload *payload;
@@ -154,27 +154,6 @@ void func_15191D54(u8 *arg0) {
     }
 }
 
-typedef struct Game1BF090Spawn {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes, lifetime;
-    s32 frame, frameSpeed;
-    u8 color[4];
-    u8 red2, green2, blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, count;
-    f32 scale, halfWidth, halfHeight;
-    Vec3i position;
-    f32 offset[3];
-    Vec3i direction;
-    f32 gravity;
-    s32 flags;
-    u8 pad5C[4];
-    u8 channel0, channel1, updateCallback;
-    s8 expiredCallback, drawCallback;
-    u8 callbackSet;
-    u8 pad66[0xA];
-} Game1BF090Spawn;
-
 typedef struct Game1BF090Packed {
     u8 bytes[16];
     u16 last;
@@ -189,14 +168,14 @@ typedef struct Game1BF090Fragment {
 } Game1BF090Fragment;
 
 f32 func_150ADA68(void);
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 
-void *func_1519203C(Vec3i *position, Vec3i *direction,
+void *func_1519203C(Vec3f *position, Vec3f *direction,
                     f32 speed, s32 lifetime, s32 mode, s32 group,
                     f32 scale, s32 unused, f32 height, Game1BF090Packed *body,
                     s32 kind, s32 priority, s32 owner) {
     SpriteEffect *effect;
-    Game1BF090Spawn spawn;
+    SpriteEffectParams spawn;
     Game1BF090Fragment fragment;
     s32 second;
     s32 first;
@@ -206,23 +185,23 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     spawn.geometryClear = 0;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
-    spawn.color[0] = 0;
-    spawn.color[1] = 0;
-    spawn.color[2] = 0;
-    spawn.color[3] = 0xFF;
+    spawn.red = 0;
+    spawn.green = 0;
+    spawn.blue = 0;
+    spawn.colorAlpha = 0xFF;
     spawn.red2 = 0;
     spawn.green2 = 0;
     spawn.blue2 = 0;
     spawn.alpha = ((u8 *)&mode)[3];
     spawn.intensity = ((u8 *)&group)[3];
     spawn.position = *position;
-    spawn.offset[0] = 0.0f;
-    spawn.offset[1] = 0.0f;
-    spawn.offset[2] = 0.0f;
-    spawn.direction = *direction;
+    spawn.offset.x = 0.0f;
+    spawn.offset.y = 0.0f;
+    spawn.offset.z = 0.0f;
+    spawn.velocity = *direction;
     spawn.gravity = speed;
-    spawn.count = 1;
-    spawn.scale = 1.0f;
+    spawn.unk_22 = 1;
+    spawn.unk_24 = 1.0f;
     if (func_150ADA20() & 1) {
         first = 0x40;
     } else {
@@ -234,11 +213,11 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
         second = 0;
     }
     spawn.flags = second | 0xC207 | first | 0x10000;
-    spawn.lifetime = (s16)lifetime + 0x12;
+    spawn.timer = (s16)lifetime + 0x12;
     spawn.fadeTime = 0x12;
     spawn.fadeRate = 0xE;
-    spawn.channel0 = 6;
-    spawn.channel1 = 8;
+    spawn.unk_60 = 6;
+    spawn.unk_61 = 8;
     spawn.updateCallback = 0xF;
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
@@ -256,7 +235,7 @@ void *func_1519203C(Vec3i *position, Vec3i *direction,
     fragment.height = height;
     fragment.body = *body;
     fragment.kind = ((u8 *)&kind)[3];
-    effect = func_15130374((s32)&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
+    effect = func_15130374(&spawn, 1, 0x28, ((u8 *)&priority)[3], owner);
     if (effect != 0) {
         memcpy(effect + 1, &fragment, 0x28U);
     }
@@ -365,7 +344,7 @@ s32 func_1519257C(s32 arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_15191BE0(Actor *, Vec3i *, u8, f32, f32, s16,
+s32 func_15191BE0(Actor *, Vec3f *, u8, f32, f32, s16,
                   f32, f32, s16, s16, u8, u8, f32, f32, f32,
                   u8, u8, s32);
 
@@ -398,7 +377,7 @@ s32 func_151925C4(Actor *owner, s16 arg1, u8 arg2, s32 group) {
         break;
     }
     if (kind != -1) {
-        result = func_15191BE0(owner, (Vec3i *)&D_800A8030[kind],
+        result = func_15191BE0(owner, (Vec3f *)&D_800A8030[kind],
                                D_800A8060[kind], D_800A8064[kind],
                                D_800A8074[kind], arg1,
                                D_800A8084[kind], D_800A8094[kind],

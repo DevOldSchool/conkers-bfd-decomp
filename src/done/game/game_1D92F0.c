@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D92F0.c
@@ -68,37 +69,16 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *surface,
         }
     }
 }
-typedef struct {
-    Vec3f position;
-    s16 life, enabled;
-    s32 active;
-    u8 field14, fade, pad16[2];
-} Game1D92F0Spawn;
-
-typedef struct {
-    f32 size;
-    Vec3f velocity;
-    f32 growth, height;
-    u8 flags, mode, blue, alpha;
-    u8 pad1C[4];
-} Game1D92F0Motion;
-
-typedef struct {
-    s32 words[7];
-    u8 callback, endCallback, pad1E[2];
-} Game1D92F0Flags;
-
 f32 func_150ADA68(void);
 
 s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, Game1D92F0Payload *arg13,
                    s32 arg14) {
-    const Game1D92F0ParticleStyle *style;
-    Game1D92F0Spawn spawn;
-    Game1D92F0Motion motion;
+    TrailEffectParams spawn;
+    TrailMotionParams motion;
     f32 roll;
-    Game1D92F0Flags flags;
+    TrailRenderParams flags;
     f32 sineYaw;
     f32 cosineYaw;
     f32 speed;
@@ -110,6 +90,7 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     u32 random;
     s32 firstFlag;
     s32 secondFlag;
+    const Game1D92F0ParticleStyle *style;
 
     {
         s32 colorFlag;
@@ -117,23 +98,23 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
         style = &D_800A9068[D_800A9020[arg11].firstStyle];
         sineYaw = effect_cos_byte(((u8 *)&arg8)[3]);
         cosineYaw = effect_cos_byte(arg8 - 0x40);
-        flags.words[0] = 0;
-        flags.words[1] = 1;
-        flags.words[2] = 0x160600;
-        flags.words[3] = 1;
-        flags.words[4] = 0x10;
-        flags.words[5] = 0x80;
-        flags.words[6] = 0x20;
-        flags.callback = 0;
-        flags.endCallback = 9;
-        spawn.active = 1;
-        spawn.enabled = 1;
+        flags.renderFlags = 0;
+        flags.geometrySet = 1;
+        flags.geometryClear = 0x160600;
+        flags.renderMode = 1;
+        flags.combineMode = 0x10;
+        flags.renderFlags2 = 0x80;
+        flags.renderFlags3 = 0x20;
+        flags.primMode = 0;
+        flags.envMode = 9;
+        spawn.callbackSet = 1;
+        spawn.flags = 1;
         spawn.position.y = y;
-        motion.height = y;
+        motion.unk_14 = y;
         spawn.position.x = arg2;
         spawn.position.z = arg4;
-        motion.mode = D_800AB3F4[arg13->kind];
-        motion.blue = 0xFF;
+        motion.texture = D_800AB3F4[arg13->kind];
+        motion.intensity = 0xFF;
         colorFlag = D_800AB404[arg13->kind] != 0 ? 0x20 : 0;
         motion.flags = colorFlag | 8;
     }
@@ -160,11 +141,11 @@ s32 func_151AC078(s32 arg0, s32 arg1, f32 arg2, f32 y, f32 arg4,
     motion.velocity.y = vertical;
     motion.velocity.z = horizontal * sineYaw;
     random = func_150ADA20();
-    spawn.fade = random % (u32)(style->fadeRange + 1) + style->fadeBase;
+    spawn.capacity = random % (u32)(style->fadeRange + 1) + style->fadeBase;
     random = func_150ADA20();
-    spawn.life = random % (u32)(style->lifeRange + 1) + style->lifeBase;
-    motion.size = func_150ADA68() * style->sizeRange + style->sizeBase;
-    motion.growth = func_150ADA68() * style->growthRange + style->growthBase;
+    spawn.timer = random % (u32)(style->lifeRange + 1) + style->lifeBase;
+    motion.width = func_150ADA68() * style->sizeRange + style->sizeBase;
+    motion.gravity = func_150ADA68() * style->growthRange + style->growthBase;
     func_15147DA0(&spawn, &motion, 0, 1, 8, 0, firstFlag, secondFlag, 0, 0, 0,
                   &flags, (s32)arg13->surface, ((u8 *)&arg14)[3], arg13->allocatorArg);
     return 1;

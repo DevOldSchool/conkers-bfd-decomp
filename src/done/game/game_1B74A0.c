@@ -9,9 +9,9 @@
  */
 
 void *memcpy(void *, const void *, u32);
-s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
+s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
-s32 func_15189FF0(void *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
+s32 func_15189FF0(BeamEffectParams *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
     s32 result;
 
     ((Game16DC80Inner *)arg1)->callbackSet = 0xB;

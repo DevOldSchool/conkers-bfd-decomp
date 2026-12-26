@@ -161,22 +161,6 @@ s32 func_150C5F94(Actor *owner, ActorStateEffect *arg1) {
     }
     return (s32)spawned;
 }
-typedef struct GameF3270Burst {
-    s32 flags, zero4;
-    s16 texture, lifetime;
-    s32 zeroC, zero10;
-    u8 zero14, zero15, zero16, zero17, zero18, zero19, zero1A;
-    u8 alpha, maximum, kind;
-    s16 duration, period, zero22;
-    f32 zero24, width, height;
-    f32 x, y, z;
-    f32 zero3C, zero40, zero44;
-    f32 vx, vy, vz, rotation;
-    s32 mode, unused5C;
-    s8 field60, field61, field62, field63;
-    u8 pad64[0xC];
-} GameF3270Burst;
-
 typedef struct GameF3270BurstMotion {
     f32 size;
     u8 mode0, mode1, count0, count1;
@@ -185,42 +169,42 @@ typedef struct GameF3270BurstMotion {
     f32 amount2, amount3, sourceScale;
 } GameF3270BurstMotion;
 
-void *func_151303BC(s32, u8, s32);
+void *func_151303BC(SpriteEffectParams *, u8, s32);
 
 void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5, BloodDripEffect *arg6) {
-    GameF3270Burst burst;
+    SpriteEffectParams burst;
     SpriteEffect *spawned;
     GameF3270BurstMotion motion;
-    burst.kind = 0x2F;
-    burst.texture = 0xC01;
-    burst.flags = 0x200005;
-    burst.zero4 = 0;
-    burst.zero1A = 0;
-    burst.zero19 = 0;
-    burst.zero18 = 0;
-    burst.zero17 = 0;
-    burst.zero16 = 0;
-    burst.zero15 = 0;
-    burst.zero14 = 0;
-    burst.zero10 = 0;
-    burst.zeroC = 0;
-    burst.maximum = 0xFF;
-    burst.zero22 = 0;
-    burst.zero24 = 0.0f;
-    burst.mode = 0x3207;
-    burst.field60 = 5;
-    burst.field61 = 5;
-    burst.field62 = 4;
-    burst.field63 = -1;
-    burst.x = arg0;
-    burst.y = arg1;
-    burst.zero3C = 0.0f;
-    burst.zero40 = 0.0f;
-    burst.zero44 = 0.0f;
-    burst.duration = 30;
-    burst.period = 8;
-    burst.z = arg2;
+    burst.texture = 0x2F;
+    burst.modes = 0xC01;
+    burst.geometrySet = 0x200005;
+    burst.geometryClear = 0;
+    burst.blue2 = 0;
+    burst.green2 = 0;
+    burst.red2 = 0;
+    burst.colorAlpha = 0;
+    burst.blue = 0;
+    burst.green = 0;
+    burst.red = 0;
+    burst.frameSpeed = 0;
+    burst.frame = 0;
+    burst.intensity = 0xFF;
+    burst.unk_22 = 0;
+    burst.unk_24 = 0.0f;
+    burst.flags = 0x3207;
+    burst.unk_60 = 5;
+    burst.unk_61 = 5;
+    burst.updateCallback = 4;
+    burst.expiredCallback = -1;
+    burst.position.x = arg0;
+    burst.position.y = arg1;
+    burst.offset.x = 0.0f;
+    burst.offset.y = 0.0f;
+    burst.offset.z = 0.0f;
+    burst.fadeTime = 30;
+    burst.fadeRate = 8;
+    burst.position.z = arg2;
     motion.sourceScale = ((GameF3270RayPacket *)(arg6 + 1))->result;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
@@ -228,14 +212,14 @@ void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.mode1 = 0;
     motion.mode2 = 0;
     motion.mode3 = 0;
-    burst.vx = -arg3 * 0.2f;
-    burst.vy = 0.0f;
-    burst.vz = -arg5 * 0.2f;
-    if (func_150ADA20() & 1) burst.mode |= 0x40;
-    if (func_150ADA20() & 1) burst.mode |= 0x80;
-    burst.lifetime = func_150ADA20() % 51U + 106;
+    burst.velocity.x = -arg3 * 0.2f;
+    burst.velocity.y = 0.0f;
+    burst.velocity.z = -arg5 * 0.2f;
+    if (func_150ADA20() & 1) burst.flags |= 0x40;
+    if (func_150ADA20() & 1) burst.flags |= 0x80;
+    burst.timer = func_150ADA20() % 51U + 106;
     burst.alpha = func_150ADA20() % 101U + 100;
-    motion.size = burst.width = burst.height = func_150ADA68() * 62.0f + 41.0f;
+    motion.size = burst.halfWidth = burst.halfHeight = func_150ADA68() * 62.0f + 41.0f;
     motion.count0 = func_150ADA20() % 5U + 4;
     motion.count1 = func_150ADA20() % 5U + 4;
     motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
@@ -244,8 +228,8 @@ void func_150C60D8(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.count3 = func_150ADA20() % 5U + 4;
     motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
-    spawned = func_151303BC((s32)&burst, 2, 0x28);
+    burst.gravity = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
+    spawned = func_151303BC(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }
 s32 func_150C63EC(BloodDripEffect *arg0) {
@@ -274,27 +258,6 @@ void func_150C6438(BloodDripEffect *arg0) {
     temp_v0->unk_04 = 0;
     func_1513470C(arg0);
 }
-typedef struct GameF3270ParticleDescriptor {
-    s32 flags;
-    s16 timer;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 frameSpeed;
-    u8 alpha;
-    u8 intensity;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 field16;
-    u8 field17;
-    s32 field18;
-    u8 pad1C[6];
-    s16 fadeTime;
-    s16 fadeRate;
-} GameF3270ParticleDescriptor;
-
 typedef struct GameF3270ParticleState {
     void *owner;
     u8 request;
@@ -329,7 +292,7 @@ s32 func_150C6460(ActorStateEffect *effect) {
     }
     {
     Vec3f query;
-    GameF3270ParticleDescriptor descriptor;
+    QuadEffectParams descriptor;
     GameF3270ParticleState state;
     f32 scale;
     u8 color;
@@ -365,12 +328,12 @@ s32 func_150C6460(ActorStateEffect *effect) {
         descriptor.green = D_800AB414[color][1];
         descriptor.blue = D_800AB414[color][2];
         descriptor.colorAlpha = 0xFF;
-        descriptor.field18 = 0x440001;
-        descriptor.field16 = 0;
-        descriptor.field17 = 6;
+        descriptor.unk_18 = 0x440001;
+        descriptor.unk_16 = 0;
+        descriptor.unk_17 = 6;
         firstRandom = func_150ADA20();
         secondRandom = func_150ADA20();
-        particle = func_1513C73C((s32)&descriptor, 8, 2, (s32)effect->ground.points,
+        particle = func_1513C73C(&descriptor, 8, 2, (s32)effect->ground.points,
                                  query.x, query.y, query.z,
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((func_150ADA20() & 1) * 2) + (secondRandom & 1)),

@@ -9,26 +9,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct GameBABE0Packet {
-    s32 flags;
-    s16 timer;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 frameSpeed;
-    u8 alpha;
-    u8 intensity;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 field_16;
-    u8 field_17;
-    s32 field_18;
-    s32 field_1C;
-    u8 viewMask;
-    u8 pad21[7];
-} GameBABE0Packet;
 u8 func_15143E94(s32, s32);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 f32 func_150ADA68(void);
@@ -47,7 +27,7 @@ void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
     s32 angle;
     Game71820Hit hit;
     f32 probe[3];
-    GameBABE0Packet packet;
+    QuadEffectParams packet;
     QuadEffect *created;
     f32 scale;
 
@@ -95,12 +75,12 @@ void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
         packet.green = 0;
         packet.blue = 0;
         packet.colorAlpha = 0xFF;
-        packet.field_16 = 0;
-        packet.field_17 = 0xD;
+        packet.unk_16 = 0;
+        packet.unk_17 = 0xD;
         packet.viewMask = 0xFF;
-        packet.field_1C = 0;
-        packet.field_18 = 0x170002;
-        created = func_1513C73C((s32)&packet, 0, 0, (s32)&hit.points[0],
+        packet.unk_1C = 0;
+        packet.unk_18 = 0x170002;
+        created = func_1513C73C(&packet, 0, 0, (s32)&hit.points[0],
                                 position[0], hit.height, position[2], scale, scale,
                                 func_150ADA20() & 0xFF, (func_150ADA20() & 1) * 2 + (func_150ADA20() & 1),
                                 4, arg2, 0);
@@ -114,32 +94,32 @@ void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
                  (s16)(angle + 0x3C), (s16)(angle - 0x3C), (func_150ADA20() % 7U) + 6, 6, 0, 0.0f, 0, arg2);
 }
 typedef struct GameBAFECPacket {
-    u32 flags;
-    u32 owner;
-    s16 kind;
-    s16 lifetime;
-    u32 wordC;
-    u32 word10;
+    u32 geometrySet;
+    u32 geometryClear;
+    s16 modes;
+    s16 timer;
+    u32 frame;
+    u32 frameSpeed;
     u8 color0[4];
     u8 color1[4];
-    u8 mode;
-    u8 effect;
-    s16 width;
-    s16 height;
-    s16 count;
-    f32 factor;
+    u8 intensity;
+    u8 texture;
+    s16 fadeTime;
+    s16 fadeRate;
+    s16 unk_22;
+    f32 unk_24;
     f32 scale[2];
     f32 position[3];
     u8 pad3C[0xC];
     f32 velocity[3];
-    f32 zero;
-    u32 motion;
+    f32 gravity;
+    u32 flags;
     u8 pad5C[4];
     s8 dimensions[4];
 } GameBAFECPacket;
 typedef union GameBAFECAngle { s16 value; u8 byte[2]; } GameBAFECAngle;
 void *memcpy(void *, const void *, u32);
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
 s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7,
@@ -158,13 +138,13 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
 
     cosine = effect_cos_byte(arg8 - 0x40);
     sine = effect_cos_byte(arg8);
-    packet.effect = 0x29;
-    packet.kind = 0xE03;
-    packet.flags = 0x200005;
-    packet.owner = 0;
-    packet.lifetime = (func_150ADA20() % 36U) + 0x46;
-    packet.wordC = 0;
-    packet.word10 = 0;
+    packet.texture = 0x29;
+    packet.modes = 0xE03;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
+    packet.timer = (func_150ADA20() % 36U) + 0x46;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color1[0] = 0xB0;
     packet.color1[1] = 0xA0;
     packet.color1[2] = 0x2A;
@@ -173,7 +153,7 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     packet.color0[2] = 0x6A;
     packet.color0[3] = 0xFF;
     packet.color1[3] = (func_150ADA20() % 52U) + 0x5A;
-    packet.mode = 0xFF;
+    packet.intensity = 0xFF;
     packet.dimensions[0] = 3;
     packet.dimensions[1] = 3;
     scale = func_150ADA68() * 165.0f + 800.0f;
@@ -186,26 +166,26 @@ s32 func_150BAFEC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     angle_cosine = effect_cos_byte(angle - 0x40);
     angle_sine = effect_cos_byte(angle);
     speed = func_150ADA68() * 11.0f + 15.0f;
-    packet.motion = 0xE05;
+    packet.flags = 0xE05;
     horizontal = speed * angle_sine;
     packet.velocity[0] = horizontal * cosine;
     packet.velocity[1] = -speed * angle_cosine;
     packet.velocity[2] = horizontal * sine;
-    packet.zero = 0.0f;
+    packet.gravity = 0.0f;
     if (func_150ADA20() & 1) {
-        packet.motion |= 0x40;
+        packet.flags |= 0x40;
     }
     if (func_150ADA20() & 1) {
-        packet.motion |= 0x80;
+        packet.flags |= 0x80;
     }
     packet.dimensions[2] = 2;
     packet.dimensions[3] = -1;
-    packet.width = 0x16;
-    packet.height = 0xB;
-    packet.count = 1;
-    packet.factor = 1.02f;
+    packet.fadeTime = 0x16;
+    packet.fadeRate = 0xB;
+    packet.unk_22 = 1;
+    packet.unk_24 = 1.02f;
     extra = 0.95f;
-    created = func_15130374((s32)&packet, 0, 4, arg14, 1);
+    created = func_15130374((SpriteEffectParams *)&packet, 0, 4, arg14, 1);
     if (created != NULL) {
         memcpy(created + 1, &extra, 4);
     }

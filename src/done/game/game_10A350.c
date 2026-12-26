@@ -5,6 +5,7 @@
 #include <PR/mbi.h>
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_10A350.c
@@ -12,36 +13,6 @@
  */
 
 f32 func_150ADA68(void);
-
-typedef struct Game10A350Emission {
-    s32 texture;
-    char pad4[8];
-    s16 frame;
-    s16 frame_rate;
-    s16 position[3];
-    s16 velocity_x;
-    s16 velocity_z;
-    char pad1A[2];
-    u8 fraction_x;
-    u8 fraction_y;
-    u8 fraction_z;
-    s8 callback;
-    s16 velocity_y;
-    s16 acceleration;
-    s16 width;
-    s16 height;
-    s16 lifetime;
-    s8 fade;
-    char pad2B;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    u8 environment[3];
-    char pad33;
-    u16 flags;
-    char pad36[2];
-} Game10A350Emission;
 
 typedef struct Game10A350Record {
     Vec3f position;
@@ -152,7 +123,7 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
     if (state->count > 0.99999f) {
         inverse = 1.0f / state->count;
         {
-            Game10A350Emission packet;
+            Game1944C0MovingEffectParams packet;
             f32 stepX;
             f32 stepZ;
             f32 sine1;
@@ -174,23 +145,23 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                 do {
                     state->spawnCount += state->spawnRate;
                     if (state->spawnCount > 1.0f) {
-                        packet.fraction_x = 0;
-                        packet.fraction_z = 0;
-                        packet.fraction_y = 0;
+                        packet.fx = 0;
+                        packet.fy = 0;
+                        packet.fz = 0;
                         packet.red = 0xFF;
                         packet.green = 0xFF;
                         packet.blue = 0xFF;
-                        packet.environment[0] = 0;
-                        packet.environment[1] = 0;
-                        packet.environment[2] = 0;
+                        packet.env0 = 0;
+                        packet.env1 = 0;
+                        packet.env2 = 0;
                         packet.alpha = 0xFF;
                         packet.callback = state->callback;
                         packet.flags = 0x12;
                         packet.frame = 0;
                         ok = 1;
-                        packet.frame_rate = state->frameRate;
-                        packet.texture = state->texture;
-                        packet.position[1] = (s16)arg0->position.y;
+                        packet.step = state->frameRate;
+                        packet.source = (void *)state->texture;
+                        packet.y = (s16)arg0->position.y;
                         packet.lifetime = state->lifetime;
                         do {
                             speed = func_150ADA68() * state->speedRange + state->speedBase;
@@ -200,14 +171,14 @@ s32 func_150DCEA0(Game10A350Actor *arg0) {
                             angle2 = ((func_150ADA20() % (u32)(state->pitchRange + 1)) + state->pitchBase);
                             sine2 = effect_cos_byte(angle2);
                             cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
-                            packet.position[0] = (s16)(arg0->position.x + state->radius * cosine1);
-                            packet.position[2] = (s16)(arg0->position.z + state->radius * sine1);
-                            packet.velocity_x = (s16)(speed * sine2 * cosine1);
-                            packet.velocity_y = (s16)(-speed * cosine2);
-                            packet.velocity_z = (s16)(speed * sine2 * sine1);
-                            packet.acceleration = (s16)(func_150ADA68() * state->accelRange + state->accelBase);
+                            packet.x = (s16)(arg0->position.x + state->radius * cosine1);
+                            packet.z = (s16)(arg0->position.z + state->radius * sine1);
+                            packet.vx = (s16)(speed * sine2 * cosine1);
+                            packet.vy = (s16)(-speed * cosine2);
+                            packet.vz = (s16)(speed * sine2 * sine1);
+                            packet.gravity = (s16)(func_150ADA68() * state->accelRange + state->accelBase);
                             packet.fade = (func_150ADA20() % (u32)(state->fadeRange + 1)) + state->fadeBase;
-                            packet.width = packet.height = (s32)(func_150ADA68() * state->sizeRange + state->sizeBase);
+                            packet.scaleX = packet.scaleY = (s32)(func_150ADA68() * state->sizeRange + state->sizeBase);
                             if (func_15167D84(&packet, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                                 ok = 0;
                             }

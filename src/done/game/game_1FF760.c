@@ -3,6 +3,7 @@
 #include "game_vec.h"
 #include "game_collision.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1FF760.c
@@ -28,28 +29,6 @@ typedef struct Game1FF760Owner {
     f32 yScale;
 } Game1FF760Owner;
 
-/* func_1515080C config (layout of its Game15080CConfig). */
-typedef struct Game1FF760Burst {
-    s32 countBase, countRange;
-    Vec3f position;
-    s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange;
-    f32 gravityBase, gravityRange;
-    s16 lifeBase, lifeRange;
-    f32 sizeBase, sizeRange, spinRange, chance;
-    u8 unk_40;
-} Game1FF760Burst;
-
-/* func_15152190 config (layout of its Game152190Config). */
-typedef struct Game1FF760Debris {
-    s32 countBase, countRange;
-    Vec3f position;
-    s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, gravityBase, gravityRange;
-    s16 lifeBase, lifeRange;
-    f32 sizeBase, sizeRange, spinRange;
-} Game1FF760Debris;
-
 /* func_15151A38 config (same layout as Game1FC830ImpactSpray). */
 typedef struct Game1FF760Spray {
     Vec3f position;
@@ -68,8 +47,8 @@ typedef struct Game1FF760Spray {
 void func_10010154(s32, void *, s32, s32, s32);
 void func_10010A3C(void *);
 void func_1504715C(Game71820Hit *, void *);
-void func_1515080C(void *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
-void func_15152190(void *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
+void func_1515080C(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, s32, f32, u8, u8, u8, s32);
+void func_15152190(Game152190Config *, const s32 *, const f32 *, u32, f32, u8, u8, s32);
 void func_15151A38(Game1FF760Spray *, u8, s32);
 
 void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
@@ -86,7 +65,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
         func_1515C244(arg0, &position, &upper, &lower);
         func_1504715C(&hit, arg0);
         {
-            Game1FF760Burst burst;
+            Game15080CConfig burst;
 
             burst.countBase = 5;
             burst.countRange = 5;
@@ -110,7 +89,7 @@ void func_151D22B0(Game1FF760Owner *arg0, u8 arg1, s32 group) {
             func_1515080C(&burst, (s32 *)D_800AB0B0, (f32 *)D_800AB0E0, 0xC, NULL, 0, 0, 1, -1, (s32)&hit, 20.0f, 0, 0, arg1, group);
         }
         {
-            Game1FF760Debris debris;
+            Game152190Config debris;
 
             debris.countBase = 0xF;
             debris.countRange = 7;

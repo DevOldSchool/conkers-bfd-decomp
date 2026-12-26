@@ -8,22 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game108320BeamPacket {
-    s8 texture;
-    u8 pad1;
-    s16 modes, life;
-    u8 pad6[2];
-    s32 frame, frameSpeed;
-    u8 color[4];
-    u8 pad14[8];
-    Vec3f position;
-    Vec3f direction;
-    Vec3f scale;
-    s32 flags;
-    u8 alpha, intensity;
-    u8 pad46[0x12];
-} Game108320BeamPacket;
-
 typedef struct Game108320Vertex {
     s16 x, y, z, flag;
     u8 attributes[8];
@@ -50,7 +34,7 @@ typedef struct Game108320Geometry {
 } Game108320Geometry;
 
 void func_15143134(const f32 *, f32 *, s32);
-void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
@@ -60,7 +44,7 @@ void func_150DAE70(Actor *arg0, s32 arg1, u8 arg2, s32 group) {
     Vec3f first;
     Vec3f second;
     Vec3f delta;
-    Game108320BeamPacket packet;
+    BeamEffectParams packet;
     Game108320Geometry *result;
     f32 squared;
     f32 inverse;
@@ -78,21 +62,21 @@ void func_150DAE70(Actor *arg0, s32 arg1, u8 arg2, s32 group) {
             packet.frameSpeed = 0x243A;
             packet.frame = 0;
             packet.flags = 0x401;
-            packet.life = D_80088930[arg1];
+            packet.timer = D_80088930[arg1];
             packet.alpha = 0xFF;
             packet.intensity = 0xFF;
             // RULE-EXCEPTION: layout, the three stores must share a line (47 when split; as in func_150DB518).
-            packet.color[2] = 0xC8, packet.color[1] = 0xC8, packet.color[0] = 0xC8;
-            packet.color[3] = 0xC8;
+            packet.blue = 0xC8, packet.green = 0xC8, packet.red = 0xC8;
+            packet.colorAlpha = 0xC8;
             packet.modes = 0x401;
             packet.position = first;
-            packet.scale.x = 1.0f;
-            packet.scale.y = 1.0f;
-            packet.scale.z = 1.0f;
+            packet.unk_34.x = 1.0f;
+            packet.unk_34.y = 1.0f;
+            packet.unk_34.z = 1.0f;
             inverse = 1.0f / sqrtf(squared);
-            packet.direction.x = delta.z * inverse;
-            packet.direction.y = 0.0f;
-            packet.direction.z = delta.x * inverse;
+            packet.unk_28.x = delta.z * inverse;
+            packet.unk_28.y = 0.0f;
+            packet.unk_28.z = delta.x * inverse;
             result = func_1513D524(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, group);
             if (result != NULL) {
                 result->motion.delta = delta;
@@ -190,27 +174,11 @@ void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
         return result;
     }
 }
-typedef struct Game108320SpawnConfig {
-    s8 texture;
-    u8 pad01;
-    s16 modes;
-    s16 timer;
-    u8 pad06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 colour[4];
-    u8 pad14[0x2C];
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 tail_pad[0x10];
-} Game108320SpawnConfig;
-
-void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeight,
                    s16 timer, u8 arg6, s32 group) {
-    Game108320SpawnConfig config;
+    BeamEffectParams config;
     BeamEffect *result;
 
     if ((position != 0) && (yaw != 0) && (halfWidth != 0) && (alpha != 0) &&
@@ -223,8 +191,8 @@ void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeig
         config.timer = timer;
         config.intensity = 0xFF;
         /* Keep this grouping to preserve IDO's t6/t7/t8/t9 constant materialisation order. */
-        config.colour[2] = 0xC8, config.colour[1] = 0xC8, config.colour[0] = 0xC8;
-        config.colour[3] = 0xC8;
+        config.blue = 0xC8, config.green = 0xC8, config.red = 0xC8;
+        config.colorAlpha = 0xC8;
         config.modes = 0x401;
         result = func_1513D524(&config, 0, 0xA, 0, 8, 0, 0x14,
                                arg6, group);

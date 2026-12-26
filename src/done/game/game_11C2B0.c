@@ -115,36 +115,6 @@ typedef struct Game11C2B0Beam {
     Game11C2B0Link link;
 } Game11C2B0Beam;
 
-typedef struct Game11C2B0Spawn {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f unk_28;
-    f32 unk_34;
-    f32 unk_38;
-    f32 unk_3C;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 unk_46;
-    u8 unk_47;
-    s32 visibility;
-    u8 viewMask;
-    s32 unk_50;
-    s16 fadeTime;
-    s16 fadeRate;
-} Game11C2B0Spawn;
-
 typedef struct Game11C2B0Part {
     s16 unk_00;
     s16 unk_02;
@@ -172,7 +142,7 @@ typedef struct Game11C2B0Attach {
     u8 index;
 } Game11C2B0Attach;
 
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_151A7950(void *, s32, u8, s32);
 void *actor_find_by_id(u8);
 s32 func_150EFEC8(u8 *, u8, u8, u8, u8, s32, u8, s32);
@@ -182,7 +152,7 @@ f32 func_150ADA68(void);
 
 void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     Game11C2B0Beam *result;
-    Game11C2B0Spawn spawn;
+    BeamEffectParams spawn;
     Game11C2B0Link link;
     Game11C2B0Part part;
     Game11C2B0Attach attach;
@@ -215,9 +185,9 @@ void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     link.inverse = 1.0f;
     spawn.height = 1.0f;
     link.distance = 0.0f;
-    spawn.unk_34 = 0.0f;
-    spawn.unk_38 = 0.0f;
-    spawn.unk_3C = 0.0f;
+    spawn.unk_34.x = 0.0f;
+    spawn.unk_34.y = 0.0f;
+    spawn.unk_34.z = 0.0f;
     spawn.width = 100.0f;
     spawn.position = gVectorZero;
     spawn.unk_28 = gVectorZero;

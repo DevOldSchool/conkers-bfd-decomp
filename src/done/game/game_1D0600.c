@@ -1,40 +1,11 @@
 #include "types.h"
 #include "game_functions.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1D0600.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
-
-typedef struct Game1D0600Particle {
-    s32 countBase;
-    s32 countRange;
-    Vec3f position8;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spreadBase;
-    f32 spreadRange;
-    f32 speedBase;
-    f32 speedRange;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    s32 burstBase;
-    s32 burstRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    s16 kind;
-    u8 fields42[23];
-    s32 flags;
-    s32 mode;
-    s16 duration;
-    s16 period;
-    s16 repeat;
-    u8 field6A;
-    f32 scale;
-    s8 fields70[4];
-} Game1D0600Particle;
 
 typedef struct Game1D0600Owner {
     u8 pad0;
@@ -50,18 +21,18 @@ typedef struct Game1D0600Owner {
     s32 flags68;
 } Game1D0600Owner;
 
-void func_15152B38(void *, u8, s32, void *);
+void func_15152B38(Game152B38Config *, u8, s32, void *);
 
 void func_151A3150(Game1D0600Owner *arg0) {
-    Game1D0600Particle descriptor;
+    Game152B38Config descriptor;
 
     descriptor.countBase = 0xA;
     descriptor.countRange = 0xF;
-    descriptor.position8 = arg0->position40;
+    descriptor.position = arg0->position40;
     if (arg0->flags68 & 0x1000) {
-        descriptor.position8.x += arg0->offset4C.x;
-        descriptor.position8.y += arg0->offset4C.y;
-        descriptor.position8.z += arg0->offset4C.z;
+        descriptor.position.x += arg0->offset4C.x;
+        descriptor.position.y += arg0->offset4C.y;
+        descriptor.position.z += arg0->offset4C.z;
     }
     descriptor.sizeBase = (arg0->field38 + arg0->field3C) * 0.5f * 0.0212f;
     descriptor.sizeRange = (arg0->field38 + arg0->field3C) * 0.5f * 0.0532f;
@@ -78,39 +49,39 @@ void func_151A3150(Game1D0600Owner *arg0) {
     descriptor.lifeBase = 0xF;
     descriptor.lifeRange = 0x1E;
     descriptor.kind = 1;
-    descriptor.fields42[0] = 4;
-    descriptor.fields42[1] = 2;
-    descriptor.fields42[2] = 3;
-    descriptor.fields42[3] = 0xFF;
-    descriptor.fields42[4] = 0xC8;
-    descriptor.fields42[5] = 0xC8;
-    descriptor.fields42[6] = 0xFF;
-    descriptor.fields42[7] = 0;
-    descriptor.fields42[8] = 0x37;
-    descriptor.fields42[9] = 0x37;
-    descriptor.fields42[10] = 0;
-    descriptor.fields42[11] = 0xFF;
-    descriptor.fields42[12] = 0xFF;
-    descriptor.fields42[13] = 0xFF;
-    descriptor.fields42[14] = 0xFF;
-    descriptor.fields42[15] = 0;
-    descriptor.fields42[16] = 0;
-    descriptor.fields42[17] = 0;
-    descriptor.fields42[18] = 0;
-    descriptor.fields42[19] = 0xFF;
-    descriptor.fields42[20] = 0;
-    descriptor.fields42[21] = 1;
-    descriptor.fields42[22] = 0x24;
+    descriptor.unk_42 = 4;
+    descriptor.unk_43 = 2;
+    descriptor.unk_44 = 3;
+    descriptor.colorBase[0] = 0xFF;
+    descriptor.colorBase[1] = 0xC8;
+    descriptor.colorBase[2] = 0xC8;
+    descriptor.colorBase[3] = 0xFF;
+    descriptor.colorRange[0] = 0;
+    descriptor.colorRange[1] = 0x37;
+    descriptor.colorRange[2] = 0x37;
+    descriptor.colorRange[3] = 0;
+    descriptor.fadeBase[0] = 0xFF;
+    descriptor.fadeBase[1] = 0xFF;
+    descriptor.fadeBase[2] = 0xFF;
+    descriptor.fadeBase[3] = 0xFF;
+    descriptor.fadeRange[0] = 0;
+    descriptor.fadeRange[1] = 0;
+    descriptor.fadeRange[2] = 0;
+    descriptor.fadeRange[3] = 0;
+    descriptor.unk_55 = 0xFF;
+    descriptor.unk_56 = 0;
+    descriptor.unk_57 = 1;
+    descriptor.unk_58 = 0x24;
     descriptor.flags = 0x200005;
     descriptor.mode = 0x60600;
     descriptor.duration = 0xF;
     descriptor.period = 0x11;
     descriptor.repeat = 1;
-    descriptor.field6A = 0;
+    descriptor.unk_6A = 0;
     descriptor.scale = 1.0f;
-    descriptor.fields70[0] = -1;
-    descriptor.fields70[1] = 0;
-    descriptor.fields70[2] = -1;
-    descriptor.fields70[3] = -1;
+    descriptor.unk_70 = -1;
+    descriptor.unk_71 = 0;
+    descriptor.unk_72 = -1;
+    descriptor.unk_73 = -1;
     func_15152B38(&descriptor, (s32) arg0->fieldC, (s32) arg0->group, arg0);
 }

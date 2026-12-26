@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 #include "game_view.h"
 
 /*
@@ -260,26 +261,6 @@ typedef struct GameE4E04Triangle {
     f32 values[3][3];
 } GameE4E04Triangle;
 
-typedef struct GameE4E04Packet {
-    void *data;
-    u8 pad04[8];
-    s16 frame, step;
-    s16 x, y, z;
-    s16 velocityX, velocityZ;
-    u8 pad1A[5];
-    s8 callback;
-    s16 velocityY;
-    s16 gravity;
-    s16 scaleX, scaleY;
-    s16 lifetime;
-    s8 fade;
-    u8 pad2B;
-    u8 red, green, blue, alpha;
-    u8 pad30[4];
-    s16 flags;
-    u8 pad36[2];
-} GameE4E04Packet;
-
 void func_150440A0(void *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 func_150ADA68(void);
 void func_15049350();
@@ -305,7 +286,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     f32 length;
     f32 speed;
     f32 matrix[16];
-    GameE4E04Packet packet;
+    Game1944C0MovingEffectParams packet;
     f32 scale;
     s32 count;
     s32 ok;
@@ -371,17 +352,17 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
     base = (f32)D_800A1110[arg4][1] * 95.0f * 0.00390625f;
     range = (f32)D_800A1110[arg4][1] * 130.0f * 0.00390625f;
     if (arg3 == 0x11) {
-        packet.data = &D_8009187C;
+        packet.source = &D_8009187C;
     } else if (arg3 == 0xA) {
-        packet.data = &D_800918A0;
+        packet.source = &D_800918A0;
     } else if (arg3 == 4 || arg3 == 9) {
-        packet.data = &D_800918A0;
+        packet.source = &D_800918A0;
     } else if (arg3 == 8) {
-        packet.data = &D_80090520;
+        packet.source = &D_80090520;
         base = 180.0f;
         range = 200.0f;
     } else {
-        packet.data = &D_800918AC;
+        packet.source = &D_800918AC;
     }
     if (arg4 == 2) {
         doubled = 1;
@@ -415,9 +396,9 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         y = ny;
         z = 0.315f * nz;
         packet.lifetime = guRandom() % 2 + 0x182;
-        packet.velocityX = velocity * x;
-        packet.velocityY = velocity * y;
-        packet.velocityZ = velocity * z;
+        packet.vx = velocity * x;
+        packet.vy = velocity * y;
+        packet.vz = velocity * z;
         guRandom();
         packet.fade = 0xA;
         packet.scaleX = func_150ADA68() * range + base;
@@ -430,30 +411,15 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         func_150E5558(arg0, arg1, arg2, nx, ny, nz, arg3, arg4);
     }
 }
-typedef struct Game111670Effect {
-    f32 field0, field4, field8, fieldC;
-    f32 angle[3], scale[3], position[3], velocity[3], rotationSpeed[3];
-    f32 gravity;
-    s32 flags;
-    s16 duration, kind;
-    u8 callbackSet, pad59[3];
-    s32 visibility;
-    u8 color[9], pad69, field6A, pad6B;
-    s32 actor;
-    u8 actorKey, pad71;
-    s16 fadeTime, fadeRate;
-    u8 pad76[6];
-} Game111670Effect;
-
 void bzero(void *, s32);
 f32 math_atan2(f32, f32);
 f32 func_150ADA68(void);
 s32 guRandom(void);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                    f32 arg4, f32 arg5, s32 arg6, s32 arg7) {
-    Game111670Effect packet;
+    ModelEffectParams packet;
     f32 pitch;
     register f32 yaw;
     f32 fraction, one;
@@ -470,52 +436,52 @@ void func_150E5558(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         yaw = 90.0f;
     }
     one = 1.0f;
-    packet.angle[1] = yaw;
-    packet.angle[2] = pitch;
-    packet.scale[0] = one;
-    packet.scale[1] = one;
-    packet.scale[2] = one;
-    packet.field0 = one;
-    packet.field8 = 0.17f;
-    packet.fieldC = 0.17f;
-    packet.position[0] = arg0;
-    packet.position[1] = arg1;
-    packet.position[2] = arg2;
-    packet.angle[0] = 0.0f;
+    packet.rotation.y = yaw;
+    packet.rotation.z = pitch;
+    packet.scale.x = one;
+    packet.scale.y = one;
+    packet.scale.z = one;
+    packet.unk_00 = one;
+    packet.unk_08 = 0.17f;
+    packet.unk_0C = 0.17f;
+    packet.position.x = arg0;
+    packet.position.y = arg1;
+    packet.position.z = arg2;
+    packet.rotation.x = 0.0f;
     if (arg6 == 4) {
-        packet.kind = 6;
-        packet.field4 = 0.6f;
+        packet.modelIndex = 6;
+        packet.unk_04 = 0.6f;
     } else if (arg6 == 9) {
-        packet.kind = 8;
-        packet.field4 = 0.3f;
+        packet.modelIndex = 8;
+        packet.unk_04 = 0.3f;
     } else {
-        packet.kind = 7;
-        packet.field4 = 0.3f;
+        packet.modelIndex = 7;
+        packet.unk_04 = 0.3f;
     }
-    packet.duration = guRandom() % 60 + 60;
+    packet.timer = guRandom() % 60 + 60;
     packet.flags = 0x29E9;
     fraction = func_150ADA68();
     packet.gravity = -0.78f;
     yaw = fraction * 4.6f + 1.5f;
-    packet.velocity[0] = yaw * arg3;
-    packet.velocity[1] = -yaw * arg4;
-    packet.velocity[2] = yaw * arg5;
-    packet.rotationSpeed[0] = func_150ADA68() * 6.0f + -3.0f;
-    packet.rotationSpeed[2] = func_150ADA68() * 6.0f + -3.0f;
+    packet.velocity.x = yaw * arg3;
+    packet.velocity.y = -yaw * arg4;
+    packet.velocity.z = yaw * arg5;
+    packet.rotationSpeed.x = func_150ADA68() * 6.0f + -3.0f;
+    packet.rotationSpeed.z = func_150ADA68() * 6.0f + -3.0f;
     fraction = func_150ADA68() * 6.0f + -3.0f;
     packet.callbackSet = 0;
     packet.visibility = 0;
-    packet.rotationSpeed[1] = fraction;
-    packet.color[0] = 0xFF;
-    packet.color[1] = 1;
-    packet.color[2] = 0;
-    packet.color[3] = 3;
-    packet.color[4] = 0;
-    packet.color[5] = 0;
-    packet.color[6] = 0;
-    packet.color[7] = 0;
-    packet.color[8] = 0;
-    packet.field6A = 2;
+    packet.rotationSpeed.y = fraction;
+    packet.alpha = 0xFF;
+    packet.updateCallback = 1;
+    packet.updateCallback2 = 0;
+    packet.groundCallback = 3;
+    packet.unk_64 = 0;
+    packet.wallCallback = 0;
+    packet.expiredCallback = 0;
+    packet.unk_67 = 0;
+    packet.matrixCallback = 0;
+    packet.unk_6A = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 0x20;

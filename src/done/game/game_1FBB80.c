@@ -29,24 +29,9 @@ typedef struct Game1FBB80Object {
     Game1FBB80Effect effect;
 } Game1FBB80Object;
 
-typedef struct Game1FBB80Packet {
-    u8 texture, callbackSet;
-    s16 modes, timer;
-    u8 pad06[2];
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    f32 width, height;
-    f32 x, y, z;
-    f32 field28, field2C, field30, field34, field38, field3C;
-    u32 flags;
-    u8 alpha, intensity, field46, field47;
-    Game1FBB80Owner *visibility;
-    u8 pad4C[0xC]; /* func_1513D2F0 copies the complete 0x58-byte packet. */
-} Game1FBB80Packet;
-
 s32 func_1504530C(void *, f32, void *);
 f32 func_150ADA68(void);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
 
 void func_151CE6D0(Game1FBB80Object *arg0) {
@@ -69,7 +54,7 @@ void func_151CE6D0(Game1FBB80Object *arg0) {
             return;
         }
         {
-            Game1FBB80Packet packet;
+            BeamEffectParams packet;
             f32 upperHeight;
 
             packet.texture = 0x6A;
@@ -82,23 +67,23 @@ void func_151CE6D0(Game1FBB80Object *arg0) {
             packet.green = 0xFF;
             packet.blue = 0xFF;
             packet.colorAlpha = 0xFF;
-            packet.field2C = 0.0f;
-            packet.field30 = 0.0f;
-            packet.field38 = 0.0f;
-            packet.field3C = 1.0f;
+            packet.unk_28.y = 0.0f;
+            packet.unk_28.z = 0.0f;
+            packet.unk_34.y = 0.0f;
+            packet.unk_34.z = 1.0f;
             packet.flags = 0x01CC0061;
             packet.intensity = 0xFF;
-            packet.field46 = 0;
-            packet.field47 = 7;
-            packet.visibility = effect->owner;
+            packet.unk_46 = 0;
+            packet.unk_47 = 7;
+            packet.visibility = (s16 *)effect->owner;
             do {
-                packet.field28 = (func_150ADA68() * 409.0f + -1308.0f) * 0.001f;
-                packet.field34 = (func_150ADA68() * 121.0f + 23.0f) * 0.001f;
+                packet.unk_28.x = (func_150ADA68() * 409.0f + -1308.0f) * 0.001f;
+                packet.unk_34.x = (func_150ADA68() * 121.0f + 23.0f) * 0.001f;
                 packet.width = func_150ADA68() * 25.0f + 10.0f;
                 packet.height = func_150ADA68() * 60.0f + 60.0f;
-                func_151432BC(effect->shape, &packet.x, &packet.z, &upperHeight, &packet.y);
-                if (func_1504530C(&packet.x, upperHeight, &effect->ground) != 0) {
-                    packet.y = effect->ground.height;
+                func_151432BC(effect->shape, &packet.position.x, &packet.position.z, &upperHeight, &packet.position.y);
+                if (func_1504530C(&packet.position.x, upperHeight, &effect->ground) != 0) {
+                    packet.position.y = effect->ground.height;
                     packet.alpha = func_150ADA20() % 101U + 0x9B;
                     func_1513D2F0(&packet, D_800A4AA0, 0x1C, 0, 0, 0x22, 0, 0, 0, 0, arg0->flags0C, arg0->flags01);
                 }

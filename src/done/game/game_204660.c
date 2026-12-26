@@ -270,35 +270,24 @@ void func_151D77C8(TimedEffect *arg0) {
         *temp_v0 = 0;
     }
 }
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-
-typedef struct Game204660Spawn {
-    Vec3i position;
-    s16 timer;
-    s16 flags;
-    s32 callbackSet;
-    u8 updateCallback3;
-    u8 capacity;
-    u8 pad16[2];
-    s32 field18;
-} Game204660Spawn;
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 typedef struct Game204660Link {
     void *owner;
-    Vec3i position;
+    Vec3f position;
     f32 offset[3];
 } Game204660Link;
 
 void func_151D7830(TimedEffect *owner) {
     TrailEffect *result;
     struct {
-        Game204660Spawn spawn;
+        TrailEffectParams spawn;
         Game204660Link link;
     } locals;
-    Vec3i *source;
+    Vec3f *source;
 
     locals.link.owner = owner;
-    source = (Vec3i *)&((Game204660Follow *)(owner + 1))->position;
+    source = &((Game204660Follow *)(owner + 1))->position;
     locals.link.position = *source;
     locals.link.offset[0] = 0.0f;
     locals.link.offset[1] = 0.0f;
@@ -309,7 +298,7 @@ void func_151D7830(TimedEffect *owner) {
     locals.spawn.flags = 0x76;
     locals.spawn.callbackSet = 0x12;
     locals.spawn.updateCallback3 = 4;
-    locals.spawn.field18 = 0;
+    locals.spawn.unk_18 = 0;
     result = func_15147A80(&locals.spawn, (void *)0x20, 0x1C, 0xD,
                            0x10, 0x10, 0, 0, 0,
                            owner->unk_0C,

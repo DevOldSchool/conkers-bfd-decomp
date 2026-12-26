@@ -76,21 +76,6 @@ s32 func_150EA10C(BloodSprayEffect *arg0) {
     return 1;
 }
 typedef struct {
-    s32 flags, field04;
-    s16 kind, life;
-    s32 field0C, field10;
-    u8 bytes14[9];
-    u8 mode;
-    s16 size0, size1, field22;
-    f32 field24, scale0, scale1;
-    Vec3f position, rotation, velocity;
-    f32 field54;
-    s32 flags58;
-    u8 pad5C[4];
-    s8 modes[4];
-    u8 pad64[0xC];
-} Game117490Particle;
-typedef struct {
     f32 scale;
     u8 modes0[4];
     f32 values0[4];
@@ -99,42 +84,42 @@ typedef struct {
     u8 pad24[4];
 } Game117490Extra;
 
-void *func_151303BC(s32, u8, s32);
+void *func_151303BC(SpriteEffectParams *, u8, s32);
 f32 func_150ADA68(void);
 
 typedef struct Game117490Owner { u8 pad[0x74]; f32 scale; } Game117490Owner;
 void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game117490Owner *arg5) {
-    Game117490Particle particle;
+    SpriteEffectParams particle;
     SpriteEffect *result;
     Game117490Extra extra;
 
-    particle.mode = 0x2F;
-    particle.kind = 0xC01;
-    particle.flags = 0x200005;
-    particle.field04 = 0;
-    particle.bytes14[6] = 0;
-    particle.bytes14[5] = 0;
-    particle.bytes14[4] = 0;
-    particle.bytes14[3] = 0;
-    particle.bytes14[2] = 0;
-    particle.bytes14[1] = 0;
-    particle.bytes14[0] = 0;
-    particle.field10 = 0;
-    particle.field0C = 0;
-    particle.bytes14[8] = 0xFF;
-    particle.field22 = 0;
-    particle.field24 = 0.0f;
-    particle.flags58 = 0x1207;
-    particle.modes[0] = 5;
-    particle.modes[1] = 5;
-    particle.modes[2] = 4;
-    particle.modes[3] = -1;
-    particle.rotation.x = 0.0f;
-    particle.rotation.y = 0.0f;
-    particle.rotation.z = 0.0f;
-    particle.size0 = 0x14;
-    particle.size1 = 0xC;
+    particle.texture = 0x2F;
+    particle.modes = 0xC01;
+    particle.geometrySet = 0x200005;
+    particle.geometryClear = 0;
+    particle.blue2 = 0;
+    particle.green2 = 0;
+    particle.red2 = 0;
+    particle.colorAlpha = 0;
+    particle.blue = 0;
+    particle.green = 0;
+    particle.red = 0;
+    particle.frameSpeed = 0;
+    particle.frame = 0;
+    particle.intensity = 0xFF;
+    particle.unk_22 = 0;
+    particle.unk_24 = 0.0f;
+    particle.flags = 0x1207;
+    particle.unk_60 = 5;
+    particle.unk_61 = 5;
+    particle.updateCallback = 4;
+    particle.expiredCallback = -1;
+    particle.offset.x = 0.0f;
+    particle.offset.y = 0.0f;
+    particle.offset.z = 0.0f;
+    particle.fadeTime = 0x14;
+    particle.fadeRate = 0xC;
     extra.modes0[0] = 0;
     extra.modes0[1] = 0;
     extra.modes1[0] = 0;
@@ -148,11 +133,11 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     particle.position.x += particle.velocity.x * arg4;
     particle.position.y += particle.velocity.y * arg4;
     particle.position.z += particle.velocity.z * arg4;
-    if (func_150ADA20() & 1) particle.flags58 |= 0x40;
-    if (func_150ADA20() & 1) particle.flags58 |= 0x80;
-    particle.life = (func_150ADA20() % 51U) + 0x32;
-    particle.bytes14[7] = (func_150ADA20() % 101U) + 0x64;
-    extra.scale = particle.scale0 = particle.scale1 = func_150ADA68() * 39.0f + 31.0f;
+    if (func_150ADA20() & 1) particle.flags |= 0x40;
+    if (func_150ADA20() & 1) particle.flags |= 0x80;
+    particle.timer = (func_150ADA20() % 51U) + 0x32;
+    particle.alpha = (func_150ADA20() % 101U) + 0x64;
+    extra.scale = particle.halfWidth = particle.halfHeight = func_150ADA68() * 39.0f + 31.0f;
     extra.modes0[2] = (func_150ADA20() % 5U) + 4;
     extra.modes0[3] = (func_150ADA20() % 5U) + 4;
     extra.values0[0] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
@@ -161,8 +146,8 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     extra.modes1[3] = (func_150ADA20() % 5U) + 4;
     extra.values1[0] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
     extra.values1[1] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
-    particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
-    result = func_151303BC((s32)&particle, 2U, 0x28);
+    particle.gravity = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
+    result = func_151303BC(&particle, 2U, 0x28);
     if (result != 0) {
         memcpy(result + 1, &extra, 0x28U);
     }

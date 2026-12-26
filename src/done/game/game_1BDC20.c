@@ -128,33 +128,12 @@ void func_1519086C(void *arg0) {
     effect_free(arg0);
 }
 
-typedef struct Game1BDC20Packet {
-    s8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 life;
-    u8 unk_6[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 range[2];
-    Vec3f position;
-    Vec3f direction;
-    Vec3f scale;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 unk_46[2];
-    s32 visibility;
-    u8 unk_4C[0xC];
-} Game1BDC20Packet;
-
 typedef struct Game1BDC20Effect {
     u8 unk_0[0x28];
     Game1BDC20Spawn spawn;
 } Game1BDC20Effect;
 
-void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(const f32 *, f32 *, s32);
 void func_1504715C(void *, void *);
 
@@ -175,7 +154,7 @@ void func_15190898(void *arg0) {
     s32 flags;
     f32 drag;
 
-    Game1BDC20Packet packet;
+    BeamEffectParams packet;
     Game1BDC20Motion motion;
     s16 life;
     u8 timed;
@@ -259,21 +238,21 @@ void func_15190898(void *arg0) {
                         motion.owner = self->owner;
                         packet.texture = D_800AB310[self->owner];
                         packet.modes = 0x1001;
-                        packet.life = 0x12C;
+                        packet.timer = 0x12C;
                         packet.frame = 0;
                         packet.frameSpeed = 0;
-                        packet.color[0] = 0;
-                        packet.color[1] = 0;
-                        packet.color[2] = 0;
-                        packet.color[3] = 0xFF;
-                        packet.direction.x = 0.0f;
-                        packet.direction.y = 0.0f;
-                        packet.direction.z = 0.0f;
+                        packet.red = 0;
+                        packet.green = 0;
+                        packet.blue = 0;
+                        packet.colorAlpha = 0xFF;
+                        packet.unk_28.x = 0.0f;
+                        packet.unk_28.y = 0.0f;
+                        packet.unk_28.z = 0.0f;
                         packet.flags = 0;
                         packet.intensity = 0xFF;
-                        packet.scale.x = 1.0f;
-                        packet.scale.y = 1.0f;
-                        packet.scale.z = 1.0f;
+                        packet.unk_34.x = 1.0f;
+                        packet.unk_34.y = 1.0f;
+                        packet.unk_34.z = 1.0f;
                         motion.unk_21 = 0;
                         motion.unk_22 = 0;
                         do {
@@ -284,15 +263,15 @@ void func_15190898(void *arg0) {
                             }
                             index = head - self->slots;
                             packet.alpha = (func_150ADA20() % 101) + 100;
-                            packet.range[0] = 0.0f;
-                            packet.range[1] = 0.0f;
+                            packet.width = 0.0f;
+                            packet.height = 0.0f;
                             motion.low = shape->low;
                             motion.high = shape->high;
                             motion.sizeA = (func_150ADA20() % 5) + 4;
                             motion.sizeB = (func_150ADA20() % 5) + 4;
                             func_15143134((f32 *)&emitter->points[index].offset[0], &packet.position.x,
                                           (s32)&self->spawn.actor->jointMatrices[emitter->points[index].joint]);
-                            packet.direction = packet.position;
+                            packet.unk_28 = packet.position;
                             if (self->spawn.actor->waterY < packet.position.y - motion.low.y - motion.high.y) {
                                 flags = ((func_150ADA20() % 1) ? 1 : 0) | (D_800AB404[self->owner] ? 0 : 2);
                                 head->particle = func_1513D524(&packet, 0xC, 0, 0, 0xD, flags, 0x60, 0xFF, 0);

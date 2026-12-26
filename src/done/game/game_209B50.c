@@ -8,10 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_loader_transfer_emission_groups.md
  */
 
-typedef struct Game209B50Vector {
-    f32 values[3];
-} Game209B50Vector;
-
 void func_15103254(s32, s32, f32, void *, s32, u8, s32);
 void func_15150178(s16 *, f32 *, s32, u8, s32);
 void func_15182670(u8, u8, u8, s32, s16, u8, u8, s32);
@@ -19,7 +15,7 @@ f32 func_150ADA68(void);
 
 typedef struct Game209B50Secondary {
     s16 field00, field02, field04, field06;
-    Game209B50Vector position;
+    Vec3f position;
     s16 field14, field16;
     f32 field18, field1C;
     s16 field20, field22;
@@ -41,7 +37,7 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
     {
         Game209B50Secondary packet;
 
-        packet.position = *(Game209B50Vector *)arg0;
+        packet.position = *(Vec3f *)arg0;
         packet.field18 = 8.0f;
         packet.field14 = 0xC;
         packet.field1C = 10.0f;
@@ -63,7 +59,7 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
         packet.field34 = 390.0f;
         packet.field3C = 0.6f;
         packet.field44 = 1.0f;
-        func_15150178(&packet.field00, packet.position.values, 0, ((u8 *)&arg1)[3], group);
+        func_15150178(&packet.field00, &packet.position.x, 0, ((u8 *)&arg1)[3], group);
     }
     func_151D3F14(arg0, ((u8 *)&arg1)[3], group);
     func_15182670(0xFF, 0xFF, 0xFF, ((func_150ADA20() % 51U) + 0x96) & 0xFF,
@@ -92,34 +88,19 @@ void func_151DC8BC(void *arg0, s16 initialTimer, u8 arg2, u8 arg3, u8 arg4, s32 
         memcpy(temp_v0 + 1, &packet, 0x14U);
     }
 }
-typedef struct Game209B50SpawnPacket {
-    u32 geometrySet, geometryClear;
-    s16 modes, timer;
-    u32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    u8 red2, green2, blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    Game209B50Vector position;
-    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
-    u32 flags;
-    u8 pad5C[4];
-    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 pad66[0xA];
-} Game209B50SpawnPacket;
 typedef struct Game209B50SpawnExtension {
     u8 field0, field1, field2, field3;
     f32 x, y, z;
 } Game209B50SpawnExtension;
 typedef struct Game209B50SpawnState {
-    Game209B50Vector position;
+    Vec3f position;
     f32 counter;
     u8 useTable;
 } Game209B50SpawnState;
 
 void func_151DC97C(TimedEffect *arg0) {
     Game209B50SpawnState *state;
-    Game209B50SpawnPacket packet;
+    SpriteEffectParams packet;
 
     state = (Game209B50SpawnState *)(arg0 + 1);
     state->counter += (0.136f + func_150ADA68() * 0.12100001f) * gFrameTimeStep;
@@ -137,22 +118,22 @@ void func_151DC97C(TimedEffect *arg0) {
         packet.fadeTime = 0x28;
         packet.fadeRate = 6;
         packet.flags = 0x80DE07;
-        packet.field60 = 8;
-        packet.field61 = 6;
+        packet.unk_60 = 8;
+        packet.unk_61 = 6;
         packet.updateCallback = 0x16;
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.field22 = 0x78;
+        packet.unk_22 = 0x78;
         packet.intensity = 0xFF;
-        packet.field24 = 1.006579f;
+        packet.unk_24 = 1.006579f;
         packet.position = state->position;
-        packet.offsetX = 0.0f;
-        packet.offsetY = 0.0f;
-        packet.offsetZ = 0.0f;
-        packet.velocityX = 0.0f;
-        packet.velocityY = 0.0f;
-        packet.velocityZ = 0.0f;
+        packet.offset.x = 0.0f;
+        packet.offset.y = 0.0f;
+        packet.offset.z = 0.0f;
+        packet.velocity.x = 0.0f;
+        packet.velocity.y = 0.0f;
+        packet.velocity.z = 0.0f;
         if (state->useTable == 0) {
             packet.red = 0xEF;
             packet.green = 0xE0;

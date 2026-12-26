@@ -262,57 +262,40 @@ u8 func_151596BC(SpriteEffect *arg0, Vec3f *arg1) {
     return result;
 }
 
-typedef struct {
-    s32 flags, zero4;
-    s16 texture, lifetime;
-    s32 zeroC, zero10;
-    u8 zero14, zero15, zero16, zero17, zero18, zero19, zero1A;
-    u8 alpha, maximum, kind;
-    s16 duration, period, zero22;
-    f32 zero24, width, height;
-    Vec3f position;
-    f32 zero3C, zero40, zero44;
-    Vec3f velocity;
-    f32 rotation;
-    s32 mode, unused5C;
-    s8 field60, field61, field62, field63;
-    u8 pad64[0xC];
-} Game1865D0Particle;
-
 f32 func_150ADA68(void);
-void *func_151303BC(void *, u8, s32);
+void *func_151303BC(SpriteEffectParams *, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
-    Game1865D0Particle particle;
+    SpriteEffectParams particle;
     SpriteEffect *result;
     Game1865D0ParticleMotion motion;
 
-    particle.kind = 0x2F;
-    particle.texture = 0xC01;
-    particle.flags = 0x200005;
-    particle.zero4 = 0;
-    particle.zero1A = 0;
-    particle.zero19 = 0;
-    particle.zero18 = 0;
-    particle.zero17 = 0;
-    particle.zero16 = 0;
-    particle.zero15 = 0;
-    particle.zero14 = 0;
-    particle.zero10 = 0;
-    particle.zeroC = 0;
-    particle.maximum = 0xFF;
-    particle.zero22 = 0;
-    particle.zero24 = 0.0f;
-    particle.mode = 0x3207;
-    particle.field60 = 5;
-    particle.field61 = 5;
-    particle.field62 = 4;
-    particle.field63 = -1;
+    particle.texture = 0x2F;
+    particle.modes = 0xC01;
+    particle.geometrySet = 0x200005;
+    particle.geometryClear = 0;
+    particle.blue2 = 0;
+    particle.green2 = 0;
+    particle.red2 = 0;
+    particle.colorAlpha = 0;
+    particle.blue = 0;
+    particle.green = 0;
+    particle.red = 0;
+    particle.frameSpeed = 0;
+    particle.frame = 0;
+    particle.intensity = 0xFF;
+    particle.unk_22 = 0;
+    particle.unk_24 = 0.0f;
+    particle.flags = 0x3207;
+    particle.unk_60 = 5;
+    particle.unk_61 = 5;
+    particle.updateCallback = 4;
+    particle.expiredCallback = -1;
     particle.position = *(Vec3f *)arg0;
-    particle.zero3C = 0.0f;
-    particle.zero40 = 0.0f;
-    particle.zero44 = 0.0f;
+    particle.offset.x = 0.0f;
+    particle.offset.y = 0.0f;
+    particle.offset.z = 0.0f;
     motion.phase0 = 0;
     motion.phase1 = 0;
     motion.phase2 = 0;
@@ -321,15 +304,15 @@ void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     motion.speed = 4.0f;
     motion.damping = 0.25f;
     particle.velocity = *(Vec3f *)arg1;
-    if (func_150ADA20() & 1) particle.mode |= 0x40;
-    if (func_150ADA20() & 1) particle.mode |= 0x80;
-    particle.lifetime = (func_150ADA20() % 25U) + 0x1E;
-    particle.duration = 0x1E;
-    particle.period = 8;
+    if (func_150ADA20() & 1) particle.flags |= 0x40;
+    if (func_150ADA20() & 1) particle.flags |= 0x80;
+    particle.timer = (func_150ADA20() % 25U) + 0x1E;
+    particle.fadeTime = 0x1E;
+    particle.fadeRate = 8;
     particle.alpha = (func_150ADA20() % 101U) + 0x64;
-    particle.height = func_150ADA68() * 20.0f + 49.0f;
-    particle.width = particle.height;
-    motion.size = particle.height;
+    particle.halfHeight = func_150ADA68() * 20.0f + 49.0f;
+    particle.halfWidth = particle.halfHeight;
+    motion.size = particle.halfHeight;
     motion.step0 = (func_150ADA20() % 5U) + 4;
     motion.step1 = (func_150ADA20() % 5U) + 4;
     motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
@@ -338,7 +321,7 @@ void *func_15159890(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
     motion.step3 = (func_150ADA20() % 5U) + 4;
     motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    particle.rotation = (func_150ADA68() * 254.0f + 108.0f) * 0.001f;
+    particle.gravity = (func_150ADA68() * 254.0f + 108.0f) * 0.001f;
     result = func_151303BC(&particle, 2, 0x28);
     if (result != NULL) {
         memcpy(result + 1, &motion, 0x28);
@@ -376,7 +359,7 @@ s32 func_151454BC(u8, f32, void *);
 
 void func_15159C08(TimedEffect *arg0) {
     f32 *emitter;
-    Game1865D0Particle particle;
+    SpriteEffectParams particle;
     Game159C08Motion motion;
 
     emitter = (f32 *)(arg0 + 1);
@@ -393,34 +376,34 @@ void func_15159C08(TimedEffect *arg0) {
         f32 inv;
         f32 matrix[4][4];
 
-        particle.kind = 0x2F;
-        particle.texture = 0xC01;
-        particle.flags = 0x200005;
-        particle.zero4 = 0;
-        particle.zero1A = 0;
-        particle.zero19 = 0;
-        particle.zero18 = 0;
-        particle.zero17 = 0;
-        particle.zero16 = 0;
-        particle.zero15 = 0;
-        particle.zero14 = 0;
-        particle.zero10 = 0;
-        particle.zeroC = 0;
-        particle.maximum = 0xFF;
-        particle.zero22 = 0;
-        particle.zero24 = 0.0f;
-        particle.mode = 0x1205;
-        particle.field60 = 5;
-        particle.field61 = 5;
-        particle.field62 = 0xC;
-        particle.field63 = -1;
+        particle.texture = 0x2F;
+        particle.modes = 0xC01;
+        particle.geometrySet = 0x200005;
+        particle.geometryClear = 0;
+        particle.blue2 = 0;
+        particle.green2 = 0;
+        particle.red2 = 0;
+        particle.colorAlpha = 0;
+        particle.blue = 0;
+        particle.green = 0;
+        particle.red = 0;
+        particle.frameSpeed = 0;
+        particle.frame = 0;
+        particle.intensity = 0xFF;
+        particle.unk_22 = 0;
+        particle.unk_24 = 0.0f;
+        particle.flags = 0x1205;
+        particle.unk_60 = 5;
+        particle.unk_61 = 5;
+        particle.updateCallback = 0xC;
+        particle.expiredCallback = -1;
         particle.position = *(Vec3f *)emitter;
-        particle.zero3C = 0.0f;
-        particle.zero40 = 0.0f;
-        particle.zero44 = 0.0f;
+        particle.offset.x = 0.0f;
+        particle.offset.y = 0.0f;
+        particle.offset.z = 0.0f;
         motion.phase0 = 0;
         motion.phase1 = 0;
-        particle.rotation = 0.0f;
+        particle.gravity = 0.0f;
         do {
             angle = func_150ADA68() * 6.2831855f;
             radius = emitter[7] * func_150ADA68();
@@ -444,20 +427,20 @@ void func_15159C08(TimedEffect *arg0) {
                 particle.velocity.y = emitter[4] * speed;
                 particle.velocity.z = emitter[5] * speed;
                 if (500.0f < dist) {
-                    particle.lifetime = 500;
+                    particle.timer = 500;
                 } else {
-                    particle.lifetime = spread * 0.5f + dist;
+                    particle.timer = spread * 0.5f + dist;
                 }
                 duration = (s16)spread;
-                particle.period = 255 / duration;
-                particle.mode &= ~0xC0;
-                particle.duration = duration;
-                if (func_150ADA20() & 1) particle.mode |= 0x40;
-                if (func_150ADA20() & 1) particle.mode |= 0x80;
+                particle.fadeRate = 255 / duration;
+                particle.flags &= ~0xC0;
+                particle.fadeTime = duration;
+                if (func_150ADA20() & 1) particle.flags |= 0x40;
+                if (func_150ADA20() & 1) particle.flags |= 0x80;
                 particle.alpha = (func_150ADA20() % 51U) + 0x7C;
-                particle.height = func_150ADA68() * 100.0f + 240.0f;
-                particle.width = particle.height;
-                motion.size = particle.height;
+                particle.halfHeight = func_150ADA68() * 100.0f + 240.0f;
+                particle.halfWidth = particle.halfHeight;
+                motion.size = particle.halfHeight;
                 motion.step0 = (func_150ADA20() % 5U) + 4;
                 motion.step1 = (func_150ADA20() % 5U) + 4;
                 motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
@@ -515,46 +498,46 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
                     Game1865D0A238Collision *arg4, f32 arg5,
                     s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 group) {
     SpriteEffect *result;
-    Game1865D0Particle particle;
+    SpriteEffectParams particle;
     Game1865D0A238Motion motion;
     Game1865D0A238Collision collision;
     f32 amount;
     s32 first;
 
-    particle.kind = 0x2F;
-    particle.texture = 0x2203;
-    particle.flags = 0x200005;
-    particle.zero4 = 0;
-    particle.zero1A = 0;
-    particle.zero19 = 0;
-    particle.zero18 = 0;
-    particle.zero17 = 0;
-    particle.zero16 = 0;
-    particle.zero15 = 0;
-    particle.zero14 = 0;
-    particle.zero10 = 0;
-    particle.zeroC = 0;
-    particle.maximum = 0xFF;
-    particle.zero22 = 0;
-    particle.zero24 = 0.0f;
+    particle.texture = 0x2F;
+    particle.modes = 0x2203;
+    particle.geometrySet = 0x200005;
+    particle.geometryClear = 0;
+    particle.blue2 = 0;
+    particle.green2 = 0;
+    particle.red2 = 0;
+    particle.colorAlpha = 0;
+    particle.blue = 0;
+    particle.green = 0;
+    particle.red = 0;
+    particle.frameSpeed = 0;
+    particle.frame = 0;
+    particle.intensity = 0xFF;
+    particle.unk_22 = 0;
+    particle.unk_24 = 0.0f;
     if (func_150ADA20() & 1) first = 0x40;
     else first = 0;
-    particle.mode = ((func_150ADA20() & 1) ? 0x80 : 0) | 0x1007 | first | 0x8000 | 0x4000;
-    particle.field60 = 6;
-    particle.field61 = 8;
-    if (((u8 *)&arg8)[3] != 0) particle.field62 = 0x15;
-    else particle.field62 = 0x14;
-    particle.field63 = -1;
-    *(s8 *)particle.pad64 = -1;
+    particle.flags = ((func_150ADA20() & 1) ? 0x80 : 0) | 0x1007 | first | 0x8000 | 0x4000;
+    particle.unk_60 = 6;
+    particle.unk_61 = 8;
+    if (((u8 *)&arg8)[3] != 0) particle.updateCallback = 0x15;
+    else particle.updateCallback = 0x14;
+    particle.expiredCallback = -1;
+    *(s8 *)&particle.drawCallback = -1;
     particle.position = *(Vec3f *)arg0;
-    particle.zero3C = 0.0f;
-    particle.zero40 = 0.0f;
-    particle.zero44 = 0.0f;
-    particle.duration = 1;
-    particle.period = 0xFF;
+    particle.offset.x = 0.0f;
+    particle.offset.y = 0.0f;
+    particle.offset.z = 0.0f;
+    particle.fadeTime = 1;
+    particle.fadeRate = 0xFF;
     motion.size = arg5;
-    particle.width = arg5;
-    particle.height = arg5;
+    particle.halfWidth = arg5;
+    particle.halfHeight = arg5;
     motion.phase0 = func_150ADA20() & 0xFF;
     motion.phase1 = func_150ADA20() & 0xFF;
     motion.step0 = func_150ADA20() % 5U + 4;
@@ -569,10 +552,10 @@ void *func_1515A238(f32 *arg0, f32 *arg1, f32 rotation, f32 speed,
     motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     particle.velocity = *(Vec3f *)arg1;
-    particle.pad64[1] = 0;
-    particle.lifetime = ((s16 *)&arg6)[1];
+    particle.callbackSet = 0;
+    particle.timer = ((s16 *)&arg6)[1];
     particle.alpha = ((u8 *)&arg7)[3];
-    particle.rotation = rotation;
+    particle.gravity = rotation;
     motion.speed = speed;
     if (arg1[0] != 0 || arg1[2] != 0) {
         motion.limit = -99999.9f;
@@ -776,21 +759,6 @@ void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 scale, s32 a
         memcpy(result + 1, &spawn, 0x3C);
     }
 }
-typedef struct Game1865D0AB88Descriptor {
-    s32 geometrySet, geometryClear;
-    s16 modes, timer;
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    u8 red2, green2, blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    Vec3f position;
-    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ, gravity;
-    s32 flags, visibility;
-    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 pad66[10];
-} Game1865D0AB88Descriptor;
-
 typedef struct Game1865D0AB88State {
     f32 pending;
     Vec3f position;
@@ -806,7 +774,7 @@ typedef struct Game1865D0AB88State {
 
 void func_1515AB88(TimedEffect *arg0) {
     SpriteEffect *result;
-    Game1865D0AB88Descriptor packet;
+    SpriteEffectParams packet;
     Game1865D0ParticleMotion motion;
     Game1865D0AB88State *state;
 
@@ -838,22 +806,22 @@ void func_1515AB88(TimedEffect *arg0) {
         packet.blue = state->color[2];
         packet.intensity = 0xFF;
         packet.position = state->position;
-        packet.velocityX = 0.0f;
-        packet.velocityY = 0.0f;
-        packet.velocityZ = 0.0f;
+        packet.velocity.x = 0.0f;
+        packet.velocity.y = 0.0f;
+        packet.velocity.z = 0.0f;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.field22 = 1;
-        packet.field24 = 1.0f;
-        packet.field60 = 6;
-        packet.field61 = 9;
+        packet.unk_22 = 1;
+        packet.unk_24 = 1.0f;
+        packet.unk_60 = 6;
+        packet.unk_61 = 9;
         packet.updateCallback = 4;
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.offsetX = 0.0f;
-        packet.offsetY = 0.0f;
-        packet.offsetZ = 0.0f;
+        packet.offset.x = 0.0f;
+        packet.offset.y = 0.0f;
+        packet.offset.z = 0.0f;
         do {
             motion.step0 = func_150ADA20() % 5U + 4;
             motion.step1 = func_150ADA20() % 5U + 4;

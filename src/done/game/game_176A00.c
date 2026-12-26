@@ -33,27 +33,6 @@ typedef struct Game176A00Emitter {
     f32 field44f;
 } Game176A00Emitter;
 
-typedef struct Game176A00Packet {
-    s8 texture;
-    u8 pad1;
-    s16 modes;
-    s16 life;
-    u8 pad6[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 range[2];
-    Vec3f position;
-    Vec3f direction;
-    Vec3f scale;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 pad46[2];
-    s32 visibility;
-    u8 pad4C[0xC];
-} Game176A00Packet;
-
 typedef struct Game176A00Motion {
     f32 maxA, minA, targetA;
     s16 timerA;
@@ -77,11 +56,11 @@ typedef struct Game176A00Motion {
 void *memcpy(void *, const void *, u32);
 void func_1510F800(s32);
 s32 func_1510FD20(s32, s32);
-void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 group) {
     BeamEffect *result;
-    Game176A00Packet packet;
+    BeamEffectParams packet;
     Game176A00Motion motion;
     s32 flip;
 
@@ -90,7 +69,7 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     if (arg2) {
         packet.flags |= 0x01000000;
         func_1510F800(0);
-        packet.visibility = func_1510FD20(packet.position.x, packet.position.z);
+        packet.visibility = (s16 *)func_1510FD20(packet.position.x, packet.position.z);
     } else {
         packet.flags &= ~0x01000000;
         packet.visibility = 0;
@@ -112,19 +91,19 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         break;
     }
     packet.modes = 0x301;
-    packet.life = arg0->life;
-    packet.color[0] = arg0->color[0];
-    packet.color[1] = arg0->color[1];
-    packet.color[2] = arg0->color[2];
-    packet.color[3] = arg0->color[3];
+    packet.timer = arg0->life;
+    packet.red = arg0->color[0];
+    packet.green = arg0->color[1];
+    packet.blue = arg0->color[2];
+    packet.colorAlpha = arg0->color[3];
     packet.alpha = arg0->alpha;
     packet.intensity = arg0->intensity;
-    packet.direction.x = 0.0f;
-    packet.direction.y = 0.0f;
-    packet.direction.z = 0.0f;
-    packet.scale.x = arg0->scale;
-    packet.scale.y = 0.0f;
-    packet.scale.z = 1.0f;
+    packet.unk_28.x = 0.0f;
+    packet.unk_28.y = 0.0f;
+    packet.unk_28.z = 0.0f;
+    packet.unk_34.x = arg0->scale;
+    packet.unk_34.y = 0.0f;
+    packet.unk_34.z = 1.0f;
     motion.maxA = arg0->maxA;
     motion.minA = arg0->minA;
     motion.targetA = (motion.maxA + motion.minA) * 0.5f;
@@ -148,8 +127,8 @@ void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     motion.factor44 = arg0->field44f;
     packet.frame = 0;
     packet.frameSpeed = (motion.maxC + motion.minC) >> 1;
-    packet.range[0] = 0.0f;
-    packet.range[1] = 0.0f;
+    packet.width = 0.0f;
+    packet.height = 0.0f;
     motion.effect = arg0->effect;
     motion.field4C = arg0->field4C;
     if (func_150ADA20() & 1) {

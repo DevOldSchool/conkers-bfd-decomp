@@ -202,15 +202,15 @@ typedef struct Game1BA670Packet {
     s8 texture;
     u8 callbackSet;
     s16 modes;
-    s16 life;
+    s16 timer;
     u8 unk_6[2];
     s32 frame;
     s32 frameSpeed;
     u8 color[4];
     f32 range[2];
     Vec3f position;
-    Vec3f direction;
-    Vec3f scale;
+    Vec3f unk_28;
+    Vec3f unk_34;
     s32 flags;
     u8 alpha;
     u8 intensity;
@@ -257,7 +257,7 @@ typedef struct Game1BA670State {
 } Game1BA670State;
 
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void *func_1513D524(void *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 void func_15143134(const f32 *, f32 *, s32);
 f32 func_150ADA68(void);
 void *memcpy(void *, const void *, u32);
@@ -437,9 +437,9 @@ void func_1518D6E0(void *arg0) {
                     motion.timerB = 0;
                     motion.targetB = packet.range[1] = reset ? (motion.maxB + motion.minB) * 0.5f : 0.0f;
                     motion.def = def;
-                    packet.scale.x = 1.0f;
-                    packet.scale.y = 0.0f;
-                    packet.scale.z = 1.0f;
+                    packet.unk_34.x = 1.0f;
+                    packet.unk_34.y = 0.0f;
+                    packet.unk_34.z = 1.0f;
                     packet.flags = 0x40000000;
                     packet.alpha = 0xFF;
                     packet.intensity = 0xFF;
@@ -452,7 +452,7 @@ void func_1518D6E0(void *arg0) {
                         }
                         D_8008D620[def->spawner](&packet.texture, &layer, (s8 *)&packet.color[0], (s8 *)&packet.color[1],
                                                  (s8 *)&packet.color[2], &packet.color[3], &packet.modes);
-                        prev->effect = func_1513D524(&packet, def->kind, def->subKind, 0, def->layer, layer,
+                        prev->effect = func_1513D524((BeamEffectParams *)&packet, def->kind, def->subKind, 0, def->layer, layer,
                                                      0x58, 0xFF, 0);
                         if (prev->effect != NULL) {
                             memcpy(&prev->effect->motion, &motion, 0x58);

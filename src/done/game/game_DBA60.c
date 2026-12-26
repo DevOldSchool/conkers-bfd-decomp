@@ -80,57 +80,22 @@ typedef struct GameDBA60Emitter {
     } link;
 } GameDBA60Emitter;
 
-typedef struct GameDBA60Spawn {
-    f32 x, y, z;
-    s16 lifetime, flags;
-    s32 callbackSet;
-    u8 updateCallback3, capacity;
-} GameDBA60Spawn;
-
-typedef struct GameDBA60Motion {
-    f32 width, vx, vy, vz, gravity;
-    f32 field14;
-    u8 flags, texture, intensity, alpha;
-    u8 pad1C[4];
-} GameDBA60Motion;
-
-typedef struct GameDBA60Options {
-    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
-    u8 primMode, envMode;
-} GameDBA60Options;
-
-/* func_15167D84 copies the full 0x38-byte descriptor. */
-typedef struct GameDBA60Particle {
-    s32 resource;
-    s32 field04;
-    s32 field08;
-    s16 frame, step;
-    s16 x, y, z;
-    s16 vx, vz, field1A;
-    u8 fx, fz, fy;
-    u8 callback;
-    s16 vy, gravity, scaleX, scaleY, lifetime;
-    u8 fade, field2B;
-    u8 red, green, blue, alpha;
-    u8 env0, env1, env2;
-    u8 pad33;
-    s16 flags;
-    u8 pad36[2];
-} GameDBA60Particle;
-
 f32 func_150ADA68(void);
 
 void func_150AE790(GameDBA60Emitter *arg0) {
-    struct GameDBA60Link *link;
     Actor *owner;
-    GameDBA60Spawn spawn;
-    GameDBA60Motion motion;
+    TrailEffectParams spawn;
+    TrailMotionParams motion;
     s32 count;
-    GameDBA60Options options;
+    TrailRenderParams options;
     f32 speed;
-    f32 sinAngle, cosAngle, sinPitch, cosPitch;
+    f32 sinAngle;
+    f32 cosAngle;
+    f32 sinPitch;
+    f32 cosPitch;
     f32 horizontal;
-    GameDBA60Particle particle;
+    Game1944C0MovingEffectParams particle;
+    struct GameDBA60Link *link;
     u8 angle;
     f32 duration;
     u8 pitch;
@@ -141,12 +106,12 @@ void func_150AE790(GameDBA60Emitter *arg0) {
         owner = link->owner;
         if (owner->interaction_state != 0) {
             if (owner->jointMatrices != NULL && owner->unique_id == link->ownerId) {
-                func_15142314((void *)(s32)owner->jointMatrices, link->attachPoint, &spawn.x);
+                func_15142314((void *)(s32)owner->jointMatrices, link->attachPoint, &spawn.position.x);
                 spawn.callbackSet = 1;
                 spawn.flags = 1;
                 motion.texture = 0;
                 motion.intensity = 0xFF - ((link->owner->groundMaterial >> 5) & 3) * 64;
-                motion.field14 = link->owner->groundY;
+                motion.unk_14 = link->owner->groundY;
                 motion.flags = 8;
                 motion.alpha = 0xFF;
                 count = func_150ADA20() % 9U + 12;
@@ -168,21 +133,21 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                     cosPitch = effect_cos_byte(pitch - 0x40);
                     speed = func_150ADA68() * 0.5f + 18.8f;
                     spawn.capacity = 4;
-                    spawn.lifetime = (func_150ADA20() & 0xF) + 0x23;
+                    spawn.timer = (func_150ADA20() & 0xF) + 0x23;
                     motion.width = func_150ADA68() * 2.3f + 2.9f;
                     motion.gravity = func_150ADA68() * 0.1f + 0.7f;
                     horizontal = speed * sinPitch;
-                    motion.vx = horizontal * cosAngle;
-                    motion.vy = -speed * cosPitch;
-                    motion.vz = horizontal * sinAngle;
+                    motion.velocity.x = horizontal * cosAngle;
+                    motion.velocity.y = -speed * cosPitch;
+                    motion.velocity.z = horizontal * sinAngle;
                     func_15147DA0(&spawn, &motion, 0, 1, 2, 0, 0, 0, 0, 0, 0,
                                   &options, 0, arg0->field0C, arg0->group);
                 }
                 duration = func_150ADA68() + 2.5f;
                 distance = func_150ADA68() * 200.0f + 600.0f;
-                particle.field1A = distance;
+                particle.unk_1A = distance;
                 particle.scaleY = 0;
-                particle.field04 = distance / duration;
+                particle.unk_04 = distance / duration;
                 particle.scaleX = 0;
                 particle.red = 0xFF;
                 particle.green = 0xFF;
@@ -192,13 +157,13 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                 particle.env2 = 0;
                 particle.lifetime = 0x64;
                 particle.alpha = 0xFF;
-                particle.resource = D_8008CB14;
+                particle.source = (void *)D_8008CB14;
                 particle.fade = 0;
                 particle.frame = 0;
                 particle.step = 0;
-                particle.x = spawn.x;
-                particle.y = spawn.y;
-                particle.z = spawn.z;
+                particle.x = spawn.position.x;
+                particle.y = spawn.position.y;
+                particle.z = spawn.position.z;
                 particle.fx = 0;
                 particle.fy = 0;
                 particle.fz = 0;
@@ -208,8 +173,8 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                 particle.vy = 0;
                 particle.callback = 0xB;
                 particle.flags = 0;
-                particle.field2B = 0;
-                particle.field08 = 0;
+                particle.unk_2B = 0;
+                particle.unk_08 = 0;
                 func_15167D84(&particle, 0, 0, -1, arg0->field0C, arg0->group);
             }
         }

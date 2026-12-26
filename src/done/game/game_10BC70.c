@@ -9,32 +9,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-typedef struct Game10BC70SpawnPacket {
-    u8 texture;
-    s8 callbackSet;
-    s16 modes;
-    s16 timer;
-    u8 pad6[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 colour[4];
-    f32 scale[2];
-    Vec3f position;
-    Vec3f rotation;
-    f32 size[3];
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    s32 visibility;
-    u8 viewMask;
-    u8 pad4D[3];
-    s32 field50;
-    s16 fadeTime;
-    s16 fadeRate;
-} Game10BC70SpawnPacket;
-
 typedef struct Game10BC70Motion {
     Vec3f velocity;
     f32 duration;
@@ -60,7 +34,7 @@ typedef struct Game10BC70Emitter {
 
 void *memcpy(void *, const void *, u32);
 f32 func_150ADA68(void);
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_1514470C(Zone *, void *);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
@@ -72,7 +46,7 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
     f32 unused;
     f32 base;
     Game10BC70Motion motion;
-    Game10BC70SpawnPacket packet;
+    BeamEffectParams packet;
     Game10BC70Pair kinds;
     BeamEffect *result;
     f32 speed;
@@ -104,34 +78,34 @@ void func_150DE7C0(Game10BC70Emitter *arg0) {
         motion.side.x = -motion.forward.z;
         motion.side.y = 0.0f;
         motion.side.z = motion.forward.x;
-        packet.rotation = gVectorZero;
+        packet.unk_28 = gVectorZero;
         packet.callbackSet = 0;
         packet.modes = 0x3B03;
         packet.timer = 0x12C;
         packet.frame = 0;
         packet.frameSpeed = 0;
-        packet.colour[0] = 0xFF;
-        packet.colour[1] = 0xFF;
-        packet.colour[2] = 0xFF;
-        packet.colour[3] = 0xFF;
+        packet.red = 0xFF;
+        packet.green = 0xFF;
+        packet.blue = 0xFF;
+        packet.colorAlpha = 0xFF;
         func_150ADA68();
-        packet.scale[1] = 706.0f;
-        packet.scale[0] = 706.0f;
-        packet.rotation = gVectorZero;
+        packet.height = 706.0f;
+        packet.width = 706.0f;
+        packet.unk_28 = gVectorZero;
         packet.flags = 0x065C0000;
         packet.alpha = 0xFF;
         packet.intensity = 0xFF;
-        packet.field46 = 0;
-        packet.field47 = 7;
+        packet.unk_46 = 0;
+        packet.unk_47 = 7;
         packet.visibility = 0;
         packet.viewMask = 0xFF;
-        packet.field50 = 0;
+        packet.unk_50 = 0;
         packet.fadeTime = 1;
         packet.fadeRate = 0xFF;
-        packet.size[0] = 1.0f;
-        packet.size[1] = 1.0f;
-        packet.size[2] = 1.0f;
-        result = func_1513D2F0((s32)&packet, (s32)&D_800A4AA0, 0x28, 0, 0,
+        packet.unk_34.x = 1.0f;
+        packet.unk_34.y = 1.0f;
+        packet.unk_34.z = 1.0f;
+        result = func_1513D2F0(&packet, (s32)&D_800A4AA0, 0x28, 0, 0,
                                0x26, 0, 3, 0xFF, 0x28, arg0->flags0C, arg0->flags01);
         if (result != 0) {
             memcpy(result + 1, &motion, sizeof(motion));

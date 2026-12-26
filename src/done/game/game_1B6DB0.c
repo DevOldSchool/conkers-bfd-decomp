@@ -79,38 +79,22 @@ void func_15189900(void *arg0, u8 arg1) {
         effect->field68 = effect->field1C;
     }
 }
-typedef struct Game1B6DB0Spawn {
-    f32 x, y, z;
-    s16 lifetime, flags;
-    s32 callbackSet;
-    u8 updateCallback3, capacity;
-} Game1B6DB0Spawn;
-
-typedef struct Game1B6DB0Motion {
-    f32 width, vx, vy, vz, gravity, field14;
-    u8 flags, texture, intensity, alpha;
-    s16 fadeOutStart, fadeOutRate;
-} Game1B6DB0Motion;
-
-typedef struct Game1B6DB0Options {
-    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
-    u8 primMode, envMode;
-} Game1B6DB0Options;
-
 f32 func_150ADA68(void);
 
 void func_15189A00(Game1B6DB0Effect *arg0) {
-    Game1B6DB0Effect *effect;
     s32 found;
     s32 i;
     u8 player;
     f32 *values;
-    f32 dx, dy, dz;
+    f32 dx;
+    f32 dy;
+    f32 dz;
     TrailEffect *particle;
-    Game1B6DB0Spawn spawn;
-    Game1B6DB0Motion motion;
+    TrailEffectParams spawn;
+    TrailMotionParams motion;
     f32 height;
-    Game1B6DB0Options options;
+    TrailRenderParams options;
+    Game1B6DB0Effect *effect;
     s32 flag;
 
     effect = arg0;
@@ -140,7 +124,7 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
             spawn.flags = 5;
             motion.fadeOutStart = 0x10;
             motion.fadeOutRate = 0xF;
-            motion.field14 = -10000.0f;
+            motion.unk_14 = -10000.0f;
             motion.flags = 0x48;
             motion.texture = 3;
             motion.intensity = 0xFF;
@@ -159,9 +143,9 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                     f32 random;
 
                     random = func_150ADA68();
-                    spawn.x = arg0->field18 + random * effect->field24;
-                    spawn.y = arg0->field1C + random * effect->field28;
-                    spawn.z = arg0->field20 + random * effect->field2C;
+                    spawn.position.x = arg0->field18 + random * effect->field24;
+                    spawn.position.y = arg0->field1C + random * effect->field28;
+                    spawn.position.z = arg0->field20 + random * effect->field2C;
                 }
                 motion.width = func_150ADA68() * effect->field44 + effect->field40;
                 {
@@ -178,13 +162,13 @@ void func_15189A00(Game1B6DB0Effect *arg0) {
                     sinPitch = effect_cos_byte(pitch);
                     cosPitch = effect_cos_byte(pitch - 0x40);
                     horizontal = speed * sinPitch;
-                    motion.vx = horizontal * cosYaw;
-                    motion.vy = -speed * cosPitch;
-                    motion.vz = horizontal * sinYaw;
+                    motion.velocity.x = horizontal * cosYaw;
+                    motion.velocity.y = -speed * cosPitch;
+                    motion.velocity.z = horizontal * sinYaw;
                 }
                 motion.gravity = func_150ADA68() * effect->field50 + effect->field4C;
                 motion.alpha = func_150ADA20() % (u32)(effect->field4A + 1) + effect->field48;
-                spawn.lifetime = func_150ADA20() % (u32)(effect->field56 + 1) + effect->field54;
+                spawn.timer = func_150ADA20() % (u32)(effect->field56 + 1) + effect->field54;
                 if (effect->field70 & 1) {
                     flag = 10;
                 } else {

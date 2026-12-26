@@ -140,26 +140,15 @@ typedef struct Game1CA420TrailData {
     u8 field5F;
 } Game1CA420TrailData;
 
-typedef struct Game1CA420TrailSpawn {
-    Vec3f position;
-    s16 lifetime;
-    u16 flags;
-    s32 callbackSet;
-    u8 pad14;
-    u8 capacity;
-    u8 pad16[2];
-} Game1CA420TrailSpawn;
-
 struct Game1CA420Transform;
 s32 func_1519E304(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 group) {
-    s32 unused;
     struct {
         Game1CA420TrailData data;
-        Game1CA420TrailSpawn spawn;
+        TrailEffectParams spawn;
     } locals;
     Game1CA420Actor *result;
     s32 flags;
@@ -178,7 +167,7 @@ s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 gro
     locals.data.flags = 2;
     locals.data.shade = 0;
     locals.data.field4C = arg1;
-    locals.spawn.lifetime = lifetime;
+    locals.spawn.timer = lifetime;
     locals.data.field2C = 0.0f;
     flags = arg3 ? 1 : 0;
     locals.spawn.flags = flags | 2;

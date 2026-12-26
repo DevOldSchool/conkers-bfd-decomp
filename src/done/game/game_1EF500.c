@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 #include "game_view.h"
 
 /*
@@ -53,7 +54,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
     }
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(s32, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
@@ -89,40 +90,12 @@ u8 func_151C43E0(BeamEffect *, Game1EF500TrailExt *, f32);
 void func_151C4510(BeamEffect *, Game1EF500TrailExt *, f32);
 s32 func_151C455C(BeamEffect *, Game1EF500TrailExt *, f32);
 
-typedef struct Game1EF500TrailSpawn {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 timer;
-    u8 pad06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    f32 width;
-    f32 height;
-    Vec3f position;
-    f32 field28[6];
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    s32 visibility;
-    u8 viewMask;
-    u8 pad4D[7];
-    s16 fadeTime;
-    s16 fadeRate;
-} Game1EF500TrailSpawn;
-
 void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
                     f32 scale, f32 arg7, f32 width, f32 height, f32 arg10, u8 alpha, Actor *owner,
                     u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, s8 arg19,
                     s32 arg20, f32 arg21, u8 viewMask, s8 arg23, s32 arg24, u8 arg25, s32 group) {
     BeamEffect *result;
-    Game1EF500TrailSpawn spawn;
+    BeamEffectParams spawn;
     Game1EF500TrailExt ext;
     Vec3f sourceDir;
     u8 useSource;
@@ -200,17 +173,17 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
     spawn.height = height;
     spawn.width = width;
     spawn.position = *arg0;
-    spawn.field28[0] = 0.0f;
-    spawn.field28[1] = 0.0f;
-    spawn.field28[2] = 0.0f;
-    spawn.field28[3] = 0.0f;
-    spawn.field28[4] = 0.0f;
-    spawn.field28[5] = 0.0f;
+    spawn.unk_28.x = 0.0f;
+    spawn.unk_28.y = 0.0f;
+    spawn.unk_28.z = 0.0f;
+    spawn.unk_34.x = 0.0f;
+    spawn.unk_34.y = 0.0f;
+    spawn.unk_34.z = 0.0f;
     spawn.flags = 0xC04C0008;
-    spawn.field46 = 0;
-    spawn.field47 = 0;
+    spawn.unk_46 = 0;
+    spawn.unk_47 = 0;
     spawn.viewMask = viewMask;
-    result = func_1513D2F0((s32)&spawn, (s32)D_800A4AA0, 0x16, 0, 0, 0x14, 0, 0, 0, arg24 + 0xB0, arg25, group);
+    result = func_1513D2F0(&spawn, (s32)D_800A4AA0, 0x16, 0, 0, 0x14, 0, 0, 0, arg24 + 0xB0, arg25, group);
     if (result != NULL) {
         u8 failed;
 
@@ -435,38 +408,8 @@ void func_151C2EF0(s32 actor, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s3
     func_151D4DAC(actor, arg1, arg3, arg4, arg5, ((Game1EF500TrailExt *)(arg2 + 1))->fieldA4, &((Game1EF500TrailExt *)(arg2 + 1))->path.end, arg2->unk_0C, arg2->link.group);
 }
 
-typedef struct Game1EF500EmitterParticle {
-    s32 countBase;
-    s32 countRange;
-    Vec3f position8;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spreadBase;
-    f32 spreadRange;
-    f32 speedBase;
-    f32 speedRange;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    s32 burstBase;
-    s32 burstRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    s16 kind;
-    u8 fields42[23];
-    s32 flags;
-    s32 mode;
-    s16 duration;
-    s16 period;
-    s16 repeat;
-    u8 field6A;
-    f32 scale;
-    s8 fields70[4];
-} Game1EF500EmitterParticle;
-
 s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
-void func_15152B38(void *, u8, s32);
+void func_15152B38(Game152B38Config *, u8, s32);
 f32 func_150ADA68();
 
 void func_151C2F48(BeamEffect *arg0) {
@@ -489,11 +432,11 @@ void func_151C2F48(BeamEffect *arg0) {
         light_effect_create(&light, coordinates, (func_150ADA20() % 9U) + 0xC,
                      0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
         {
-            Game1EF500EmitterParticle descriptor;
+            Game152B38Config descriptor;
 
             descriptor.countBase = 5 >> D_800DCA20;
             descriptor.countRange = 4 >> D_800DCA20;
-            descriptor.position8 = state->path.hit;
+            descriptor.position = state->path.hit;
             descriptor.sizeBase = 8.25f;
             descriptor.sizeRange = 5.8599997f;
             descriptor.spreadBase = 0.0f;
@@ -509,83 +452,53 @@ void func_151C2F48(BeamEffect *arg0) {
             descriptor.lifeBase = 0xC;
             descriptor.lifeRange = 0xA;
             descriptor.kind = 1;
-            descriptor.fields42[0] = 4;
-            descriptor.fields42[1] = 2;
-            descriptor.fields42[2] = 3;
-            descriptor.fields42[3] = 0xFF;
-            descriptor.fields42[4] = 0xFF;
-            descriptor.fields42[5] = 0xFF;
-            descriptor.fields42[6] = 0xFF;
-            descriptor.fields42[7] = 0;
-            descriptor.fields42[8] = 0;
-            descriptor.fields42[9] = 0;
-            descriptor.fields42[10] = 0;
-            descriptor.fields42[11] = 0xFF;
-            descriptor.fields42[12] = 0xFF;
-            descriptor.fields42[13] = 0xFF;
-            descriptor.fields42[14] = 0xFF;
-            descriptor.fields42[15] = 0;
-            descriptor.fields42[16] = 0;
-            descriptor.fields42[17] = 0;
-            descriptor.fields42[18] = 0;
-            descriptor.fields42[19] = 0xFF;
-            descriptor.fields42[20] = 0;
-            descriptor.fields42[21] = 3;
-            descriptor.fields42[22] = 0x24;
+            descriptor.unk_42 = 4;
+            descriptor.unk_43 = 2;
+            descriptor.unk_44 = 3;
+            descriptor.colorBase[0] = 0xFF;
+            descriptor.colorBase[1] = 0xFF;
+            descriptor.colorBase[2] = 0xFF;
+            descriptor.colorBase[3] = 0xFF;
+            descriptor.colorRange[0] = 0;
+            descriptor.colorRange[1] = 0;
+            descriptor.colorRange[2] = 0;
+            descriptor.colorRange[3] = 0;
+            descriptor.fadeBase[0] = 0xFF;
+            descriptor.fadeBase[1] = 0xFF;
+            descriptor.fadeBase[2] = 0xFF;
+            descriptor.fadeBase[3] = 0xFF;
+            descriptor.fadeRange[0] = 0;
+            descriptor.fadeRange[1] = 0;
+            descriptor.fadeRange[2] = 0;
+            descriptor.fadeRange[3] = 0;
+            descriptor.unk_55 = 0xFF;
+            descriptor.unk_56 = 0;
+            descriptor.unk_57 = 3;
+            descriptor.unk_58 = 0x24;
             descriptor.flags = 0x200005;
             descriptor.mode = 0x60600;
             descriptor.duration = 0xA;
             descriptor.period = 0x19;
             descriptor.repeat = 1;
-            descriptor.field6A = 0;
+            descriptor.unk_6A = 0;
             descriptor.scale = 1.0f;
-            descriptor.fields70[0] = -1;
-            descriptor.fields70[1] = 0;
-            descriptor.fields70[2] = -1;
-            descriptor.fields70[3] = -1;
+            descriptor.unk_70 = -1;
+            descriptor.unk_71 = 0;
+            descriptor.unk_72 = -1;
+            descriptor.unk_73 = -1;
             func_15152B38(&descriptor, arg0->unk_0C, arg0->link.group);
         }
     }
 }
-typedef struct Game1EF500EmitterSpawn {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 colors14[9];
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position30;
-    f32 offsetX;
-    f32 offsetY;
-    f32 offsetZ;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    s8 fields60[6];
-    /* The constructor copies a full 0x70-byte record; these fields are unused here. */
-    u8 fields66[0xA];
-} Game1EF500EmitterSpawn;
-
 void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
-    Game1EF500EmitterParticle descriptor;
-    Game1EF500EmitterSpawn spawn;
+    Game152B38Config descriptor;
+    SpriteEffectParams spawn;
     LightSettings light;
     s32 coordinates[3];
 
     descriptor.countBase = 5;
     descriptor.countRange = 7;
-    descriptor.position8 = *arg0;
+    descriptor.position = *arg0;
     descriptor.sizeBase = 3.07f;
     descriptor.sizeRange = 6.2f;
     descriptor.spreadBase = -0.96900004f;
@@ -601,40 +514,40 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.lifeBase = 0x14;
     descriptor.lifeRange = 0xF;
     descriptor.kind = 1;
-    descriptor.fields42[0] = 4;
-    descriptor.fields42[1] = 2;
-    descriptor.fields42[2] = 3;
-    descriptor.fields42[3] = 0xFF;
-    descriptor.fields42[4] = 0xFF;
-    descriptor.fields42[5] = 0xFF;
-    descriptor.fields42[6] = 0xFF;
-    descriptor.fields42[7] = 0;
-    descriptor.fields42[8] = 0;
-    descriptor.fields42[9] = 0;
-    descriptor.fields42[10] = 0;
-    descriptor.fields42[11] = 0xFF;
-    descriptor.fields42[12] = 0xFF;
-    descriptor.fields42[13] = 0xFF;
-    descriptor.fields42[14] = 0xFF;
-    descriptor.fields42[15] = 0;
-    descriptor.fields42[16] = 0;
-    descriptor.fields42[17] = 0;
-    descriptor.fields42[18] = 0;
-    descriptor.fields42[19] = 0xFF;
-    descriptor.fields42[20] = 0;
-    descriptor.fields42[21] = 3;
-    descriptor.fields42[22] = 0x24;
+    descriptor.unk_42 = 4;
+    descriptor.unk_43 = 2;
+    descriptor.unk_44 = 3;
+    descriptor.colorBase[0] = 0xFF;
+    descriptor.colorBase[1] = 0xFF;
+    descriptor.colorBase[2] = 0xFF;
+    descriptor.colorBase[3] = 0xFF;
+    descriptor.colorRange[0] = 0;
+    descriptor.colorRange[1] = 0;
+    descriptor.colorRange[2] = 0;
+    descriptor.colorRange[3] = 0;
+    descriptor.fadeBase[0] = 0xFF;
+    descriptor.fadeBase[1] = 0xFF;
+    descriptor.fadeBase[2] = 0xFF;
+    descriptor.fadeBase[3] = 0xFF;
+    descriptor.fadeRange[0] = 0;
+    descriptor.fadeRange[1] = 0;
+    descriptor.fadeRange[2] = 0;
+    descriptor.fadeRange[3] = 0;
+    descriptor.unk_55 = 0xFF;
+    descriptor.unk_56 = 0;
+    descriptor.unk_57 = 3;
+    descriptor.unk_58 = 0x24;
     descriptor.flags = 0x200005;
     descriptor.mode = 0x60600;
     descriptor.duration = 8;
     descriptor.period = 0x1F;
     descriptor.repeat = 1;
-    descriptor.field6A = 0;
+    descriptor.unk_6A = 0;
     descriptor.scale = 1.0f;
-    descriptor.fields70[0] = -1;
-    descriptor.fields70[1] = 0;
-    descriptor.fields70[2] = -1;
-    descriptor.fields70[3] = -1;
+    descriptor.unk_70 = -1;
+    descriptor.unk_71 = 0;
+    descriptor.unk_72 = -1;
+    descriptor.unk_73 = -1;
     func_15152B38(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
@@ -643,35 +556,35 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.timer = (func_150ADA20() % 7U) + 6;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
-    spawn.colors14[0] = 0xFF;
-    spawn.colors14[1] = 0xFF;
-    spawn.colors14[2] = 0xFF;
-    spawn.colors14[3] = 0xFF;
-    spawn.colors14[4] = 0xFF;
-    spawn.colors14[5] = 0xFF;
-    spawn.colors14[6] = 0xFF;
-    spawn.colors14[7] = 0xFF;
-    spawn.colors14[8] = 0xFF;
+    spawn.red = 0xFF;
+    spawn.green = 0xFF;
+    spawn.blue = 0xFF;
+    spawn.colorAlpha = 0xFF;
+    spawn.red2 = 0xFF;
+    spawn.green2 = 0xFF;
+    spawn.blue2 = 0xFF;
+    spawn.alpha = 0xFF;
+    spawn.intensity = 0xFF;
     spawn.halfWidth = spawn.halfHeight = func_150ADA68() * 196.0f + 106.0f;
-    spawn.position30 = *arg0;
+    spawn.position = *arg0;
     spawn.fadeTime = 3;
     spawn.fadeRate = 0x55;
-    spawn.field22 = 1;
-    spawn.offsetX = 0.0f;
-    spawn.offsetY = 0.0f;
-    spawn.offsetZ = 0.0f;
-    spawn.velocityX = 0.0f;
-    spawn.velocityY = 0.0f;
-    spawn.velocityZ = 0.0f;
+    spawn.unk_22 = 1;
+    spawn.offset.x = 0.0f;
+    spawn.offset.y = 0.0f;
+    spawn.offset.z = 0.0f;
+    spawn.velocity.x = 0.0f;
+    spawn.velocity.y = 0.0f;
+    spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
-    spawn.field24 = 1.0f;
+    spawn.unk_24 = 1.0f;
     spawn.flags = 1 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
-    spawn.fields60[0] = 6;
-    spawn.fields60[1] = 6;
-    spawn.fields60[2] = -1;
-    spawn.fields60[3] = -1;
-    spawn.fields60[4] = -1;
-    spawn.fields60[5] = 4;
+    spawn.unk_60 = 6;
+    spawn.unk_61 = 6;
+    spawn.updateCallback = -1;
+    spawn.expiredCallback = -1;
+    spawn.drawCallback = -1;
+    spawn.callbackSet = 4;
     func_15130280(&spawn, 1, 0, 0, arg1, group);
     light.flags = 3;
     light.updateCallback = -1;
@@ -684,14 +597,14 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
 void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
-    Game1EF500EmitterParticle descriptor;
-    Game1EF500EmitterSpawn spawn;
+    Game152B38Config descriptor;
+    SpriteEffectParams spawn;
     LightSettings light;
     s32 coordinates[3];
 
     descriptor.countBase = 8;
     descriptor.countRange = 6;
-    descriptor.position8 = *arg0;
+    descriptor.position = *arg0;
     descriptor.sizeBase = 2.6f;
     descriptor.sizeRange = 2.1699998f;
     descriptor.spreadBase = -0.96900004f;
@@ -707,40 +620,40 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.lifeBase = 0xF;
     descriptor.lifeRange = 0xA;
     descriptor.kind = 1;
-    descriptor.fields42[0] = 4;
-    descriptor.fields42[1] = 2;
-    descriptor.fields42[2] = 3;
-    descriptor.fields42[3] = 0xFF;
-    descriptor.fields42[4] = 0xFF;
-    descriptor.fields42[5] = 0xFF;
-    descriptor.fields42[6] = 0xFF;
-    descriptor.fields42[7] = 0;
-    descriptor.fields42[8] = 0;
-    descriptor.fields42[9] = 0;
-    descriptor.fields42[10] = 0;
-    descriptor.fields42[11] = 0xFF;
-    descriptor.fields42[12] = 0xFF;
-    descriptor.fields42[13] = 0xFF;
-    descriptor.fields42[14] = 0xFF;
-    descriptor.fields42[15] = 0;
-    descriptor.fields42[16] = 0;
-    descriptor.fields42[17] = 0;
-    descriptor.fields42[18] = 0;
-    descriptor.fields42[19] = 0xFF;
-    descriptor.fields42[20] = 0;
-    descriptor.fields42[21] = 3;
-    descriptor.fields42[22] = 0x24;
+    descriptor.unk_42 = 4;
+    descriptor.unk_43 = 2;
+    descriptor.unk_44 = 3;
+    descriptor.colorBase[0] = 0xFF;
+    descriptor.colorBase[1] = 0xFF;
+    descriptor.colorBase[2] = 0xFF;
+    descriptor.colorBase[3] = 0xFF;
+    descriptor.colorRange[0] = 0;
+    descriptor.colorRange[1] = 0;
+    descriptor.colorRange[2] = 0;
+    descriptor.colorRange[3] = 0;
+    descriptor.fadeBase[0] = 0xFF;
+    descriptor.fadeBase[1] = 0xFF;
+    descriptor.fadeBase[2] = 0xFF;
+    descriptor.fadeBase[3] = 0xFF;
+    descriptor.fadeRange[0] = 0;
+    descriptor.fadeRange[1] = 0;
+    descriptor.fadeRange[2] = 0;
+    descriptor.fadeRange[3] = 0;
+    descriptor.unk_55 = 0xFF;
+    descriptor.unk_56 = 0;
+    descriptor.unk_57 = 3;
+    descriptor.unk_58 = 0x24;
     descriptor.flags = 0x200005;
     descriptor.mode = 0x60600;
     descriptor.duration = 8;
     descriptor.period = 0x1F;
     descriptor.repeat = 1;
-    descriptor.field6A = 0;
+    descriptor.unk_6A = 0;
     descriptor.scale = 1.0f;
-    descriptor.fields70[0] = -1;
-    descriptor.fields70[1] = 0;
-    descriptor.fields70[2] = -1;
-    descriptor.fields70[3] = -1;
+    descriptor.unk_70 = -1;
+    descriptor.unk_71 = 0;
+    descriptor.unk_72 = -1;
+    descriptor.unk_73 = -1;
     func_15152B38(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
@@ -749,35 +662,35 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     spawn.timer = (func_150ADA20() % 5U) + 4;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
-    spawn.colors14[0] = 0xFF;
-    spawn.colors14[1] = 0xFF;
-    spawn.colors14[2] = 0xFF;
-    spawn.colors14[3] = 0xFF;
-    spawn.colors14[4] = 0xFF;
-    spawn.colors14[5] = 0xFF;
-    spawn.colors14[6] = 0xFF;
-    spawn.colors14[7] = 0xFF;
-    spawn.colors14[8] = 0xFF;
+    spawn.red = 0xFF;
+    spawn.green = 0xFF;
+    spawn.blue = 0xFF;
+    spawn.colorAlpha = 0xFF;
+    spawn.red2 = 0xFF;
+    spawn.green2 = 0xFF;
+    spawn.blue2 = 0xFF;
+    spawn.alpha = 0xFF;
+    spawn.intensity = 0xFF;
     spawn.halfWidth = spawn.halfHeight = func_150ADA68() * 60.0f + 80.0f;
-    spawn.position30 = *arg0;
+    spawn.position = *arg0;
     spawn.fadeTime = 2;
     spawn.fadeRate = 0x7F;
-    spawn.field22 = 1;
-    spawn.offsetX = 0.0f;
-    spawn.offsetY = 0.0f;
-    spawn.offsetZ = 0.0f;
-    spawn.velocityX = 0.0f;
-    spawn.velocityY = 0.0f;
-    spawn.velocityZ = 0.0f;
+    spawn.unk_22 = 1;
+    spawn.offset.x = 0.0f;
+    spawn.offset.y = 0.0f;
+    spawn.offset.z = 0.0f;
+    spawn.velocity.x = 0.0f;
+    spawn.velocity.y = 0.0f;
+    spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
-    spawn.field24 = 1.0f;
+    spawn.unk_24 = 1.0f;
     spawn.flags = 1 | ((func_150ADA20() & 1) ? 0x40 : 0) | ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000 | 0x200;
-    spawn.fields60[0] = 6;
-    spawn.fields60[1] = 6;
-    spawn.fields60[2] = -1;
-    spawn.fields60[3] = -1;
-    spawn.fields60[4] = -1;
-    spawn.fields60[5] = 4;
+    spawn.unk_60 = 6;
+    spawn.unk_61 = 6;
+    spawn.updateCallback = -1;
+    spawn.expiredCallback = -1;
+    spawn.drawCallback = -1;
+    spawn.callbackSet = 4;
     func_15130280(&spawn, 1, 0, 0, arg1, group);
     light.flags = 3;
     light.updateCallback = -1;
@@ -789,24 +702,6 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     light_effect_create(&light, coordinates, (func_150ADA20() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
-typedef struct Game1EF500ImpactEffect {
-    s32 flags;
-    s16 duration;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 frameSpeed;
-    u8 alpha, intensity, red, green;
-    u8 blue, colorAlpha, field16, field17;
-    s32 field18;
-    u8 unk_1C[4];
-    u8 viewMask;
-    u8 unk_21;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 unk_26[2];
-} Game1EF500ImpactEffect;
-
 typedef struct Game1EF500ImpactBurst {
     s16 count, countRange;
     u8 kind, unk_5;
@@ -828,7 +723,7 @@ typedef struct Game1EF500ImpactBurst {
     f32 field68;
 } Game1EF500ImpactBurst;
 
-void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
 void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
 
 void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 priority, u8 arg7) {
@@ -864,7 +759,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         arg3 = 0.0f;
     }
     if (func_150ADA68() < arg1) {
-        Game1EF500ImpactEffect effect;
+        QuadEffectParams effect;
         f32 scale;
         const s32 kinds[6] = { 0x6F, 0x6F, 0x70, 0x70, 0x4F, 0x76 };
         u8 isLarge;
@@ -873,7 +768,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         effect.texture = kinds[type];
         effect.callbackSet = 0;
         effect.flags = (D_800BE616 ? 0x20000 : 0) | 0xBF01;
-        effect.duration = (func_150ADA20() % 61U) + 0x3C;
+        effect.timer = (func_150ADA20() % 61U) + 0x3C;
         effect.frame = 0;
         effect.frameSpeed = 0;
         effect.alpha = (func_150ADA20() % 56U) + 0xC8;
@@ -883,18 +778,18 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         effect.green = 0;
         effect.blue = 0;
         effect.colorAlpha = 0xFF;
-        effect.field18 = ((isLarge ? 0x48 : 0x3B) << 16) + 2;
-        effect.field16 = 0;
-        effect.field17 = isLarge ? 6 : 7;
+        effect.unk_18 = ((isLarge ? 0x48 : 0x3B) << 16) + 2;
+        effect.unk_16 = 0;
+        effect.unk_17 = isLarge ? 6 : 7;
         effect.viewMask = arg5;
         effect.fadeTime = 0x20;
         effect.fadeRate = 7;
-        func_1513C650((s32)&effect, 0, 0, (s32)state->path.surface,
+        func_1513C650(&effect, 0, 0, (s32)state->path.surface,
                       state->path.hit.x, state->path.hit.y, state->path.hit.z,
                       scale, scale, func_150ADA20() & 0xFF, 0, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
     if (func_150ADA68() < arg2) {
-        Game1EF500TrailSpawn spawn;
+        BeamEffectParams spawn;
         const s32 kinds[6] = { 0x6D, 0x6D, 0x6E, 0x6E, 0x6D, 0x6D };
 
         spawn.texture = kinds[type];
@@ -910,22 +805,22 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         spawn.width = func_150ADA68() * 5.0f + 7.0f;
         spawn.height = func_150ADA68() * 40.0f + 10.0f;
         spawn.position = state->path.hit;
-        spawn.field28[0] = state->path.hit.x - state->path.end.x;
-        spawn.field28[1] = state->path.hit.y - state->path.end.y;
-        spawn.field28[2] = state->path.hit.z - state->path.end.z;
-        spawn.field28[3] = 1.27f;
-        spawn.field28[4] = 1.0f;
-        spawn.field28[5] = 56.82f;
+        spawn.unk_28.x = state->path.hit.x - state->path.end.x;
+        spawn.unk_28.y = state->path.hit.y - state->path.end.y;
+        spawn.unk_28.z = state->path.hit.z - state->path.end.z;
+        spawn.unk_34.x = 1.27f;
+        spawn.unk_34.y = 1.0f;
+        spawn.unk_34.z = 56.82f;
         spawn.flags = (D_800BE616 ? 0x40000000 : 0) | 0x08DC0009;
         spawn.alpha = (func_150ADA20() % 76U) + 0xB4;
         spawn.intensity = 0xFF;
-        spawn.field46 = 0;
-        spawn.field47 = 7;
+        spawn.unk_46 = 0;
+        spawn.unk_47 = 7;
         spawn.visibility = 0;
         spawn.viewMask = arg7;
         spawn.fadeTime = 8;
         spawn.fadeRate = 0x1F;
-        func_1513D2F0((s32)&spawn, (s32)D_800A4AA0, 0x22, 0, 0, 0x1C, 2, 0, 0, 0, arg0->unk_0C, arg0->link.group);
+        func_1513D2F0(&spawn, (s32)D_800A4AA0, 0x22, 0, 0, 0x1C, 2, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
     if (func_150ADA68() < arg3) {
         Game1EF500ImpactBurst burst;

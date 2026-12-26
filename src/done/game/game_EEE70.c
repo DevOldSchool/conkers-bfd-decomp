@@ -25,31 +25,31 @@ s32 func_150C1A2C(s32 arg0, s32 arg1) {
     return 7;
 }
 typedef struct GameEEE70SpawnPacket {
-    f32 scaleX, field04, scaleY, scaleZ;
+    f32 unk_00, unk_04, unk_08, unk_0C;
     Vec3f rotation;
     Vec3f scale;
     Vec3f position;
     Vec3f velocity;
-    Vec3f angularVelocity;
+    Vec3f rotationSpeed;
     f32 gravity;
     s32 flags;
-    s16 lifetime, type;
+    s16 timer, modelIndex;
     u8 callbackSet;
-    u8 pad59[3];
+    u8 unk_59[3];
     s32 visibility;
-    u8 alpha, updateCallback, updateCallback2, groundCallback, color4;
-    u8 wallCallback, expiredCallback, color7, matrixCallback;
-    u8 pad69;
-    u8 field6A;
-    u8 pad6B;
-    Actor *owner;
+    u8 alpha, updateCallback, updateCallback2, groundCallback, unk_64;
+    u8 wallCallback, expiredCallback, unk_67, matrixCallback;
+    u8 drawCallback;
+    u8 unk_6A;
+    u8 unk_6B;
+    Actor *actor;
     u8 actorKey;
-    u8 pad71;
+    u8 unk_71;
     s16 fadeTime, fadeRate;
-    u8 pad76[2];
+    u8 unk_76[2];
 } GameEEE70SpawnPacket;
 
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 func_150ADA68(void);
 
@@ -78,7 +78,7 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
         func_15165F80(-1, (s32)position.x,
                       (s32)((f32)(s32)owner->groundY + 2.0f),
                       (s32)position.z, 8, 0x15, 0, 0xFF, 0);
-        packet.type = 5;
+        packet.modelIndex = 5;
         packet.flags = 0x29E9;
         packet.callbackSet = 0;
         packet.visibility = 0;
@@ -86,18 +86,18 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
         packet.updateCallback = 1;
         packet.updateCallback2 = 0;
         packet.groundCallback = 0;
-        packet.color4 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.color7 = 0;
+        packet.unk_67 = 0;
         packet.matrixCallback = 0;
-        packet.field6A = 1;
-        packet.owner = owner;
+        packet.unk_6A = 1;
+        packet.actor = owner;
         packet.scale.x = 1.0f;
         packet.scale.y = 1.0f;
         packet.scale.z = 1.0f;
-        packet.field04 = 0.4f;
-        packet.angularVelocity.z = 0.0f;
+        packet.unk_04 = 0.4f;
+        packet.rotationSpeed.z = 0.0f;
         packet.gravity = -0.9f;
         packet.actorKey = owner->unique_id;
         packet.fadeTime = 0x10;
@@ -110,7 +110,7 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
                 speed = (func_150ADA68() * 0.9f + 0.1f) * 9.0f * average;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                packet.lifetime = (func_150ADA20() & 0xF) + 0x1E;
+                packet.timer = (func_150ADA20() & 0xF) + 0x1E;
                 packet.position.x = radius * cosine + position.x;
                 packet.position.y = owner->groundY + 2.0f;
                 packet.position.z = radius * sine + position.z;
@@ -118,15 +118,15 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
                 packet.velocity.y = 2.0f * speed;
                 packet.velocity.z = speed * sine;
                 size = (func_150ADA68() * 0.9f + 0.1f) * average * 1.5f;
-                packet.scaleY = size;
-                packet.scaleZ = size;
-                packet.scaleX = size;
+                packet.unk_08 = size;
+                packet.unk_0C = size;
+                packet.unk_00 = size;
                 packet.rotation.x = func_150ADA68() * 360.0f;
                 packet.rotation.y = func_150ADA68() * 360.0f;
                 packet.rotation.z = func_150ADA68() * 360.0f;
-                packet.angularVelocity.x = 25.0f - func_150ADA68() * 50.0f;
-                packet.angularVelocity.y = 25.0f - func_150ADA68() * 50.0f;
-                result = func_15132A4C(&packet, 3, 0xFF, 4, 0xFF, 0);
+                packet.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
+                packet.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
+                result = func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 4, 0xFF, 0);
                 if (result != NULL) {
                     *(f32 *)(result + 1) = owner->groundY;
                 }

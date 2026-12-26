@@ -244,22 +244,7 @@ void func_150B2740(u8 arg0, u8 arg1) {
                       D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
     }
 }
-typedef struct {
-    f32 field0, field4, field8, fieldC;
-    f32 angle[3], scale[3], position[3], velocity[3], acceleration[3];
-    f32 field4C;
-    s32 flags;
-    s16 duration, kind;
-    u8 field58, pad59[3];
-    s32 field5C;
-    u8 color[9], pad69, field6A, pad6B;
-    s32 field6C;
-    u8 field70, pad71;
-    s16 field72, field74;
-    u8 pad76[6];
-} PipeExplodePacket;
-
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 func_150ADA68(void);
 
 s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -273,55 +258,55 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 cosTilt;
     f32 size;
     f32 magnitude;
-    PipeExplodePacket packet;
+    ModelEffectParams packet;
 
     cosYaw = effect_cos_byte(arg8 - 0x40);
     sinYaw = effect_cos_byte(arg8);
     packet.flags = 0x9E8;
-    packet.angle[0] = 0.0f;
-    packet.angle[1] = 0.0f;
-    packet.angle[2] = 0.0f;
-    packet.scale[0] = 1.0f;
-    packet.scale[1] = 1.0f;
-    packet.scale[2] = 1.0f;
-    packet.position[0] = arg2;
-    packet.position[1] = arg3;
-    packet.position[2] = arg4;
-    packet.field4 = 0.2f;
+    packet.rotation.x = 0.0f;
+    packet.rotation.y = 0.0f;
+    packet.rotation.z = 0.0f;
+    packet.scale.x = 1.0f;
+    packet.scale.y = 1.0f;
+    packet.scale.z = 1.0f;
+    packet.position.x = arg2;
+    packet.position.y = arg3;
+    packet.position.z = arg4;
+    packet.unk_04 = 0.2f;
     magnitude = func_150ADA68() * 31.0f + 18.0f;
     cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)) - 0x40);
     sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(60.0f * sinYaw * arg10 * arg12)));
     cosTilt = effect_cos_byte((s16)((s16)(48.0f * cosYaw) - 0x14) - 0x40);
     sinTilt = effect_cos_byte((s16)((s16)(48.0f * cosYaw) - 0x14));
-    packet.velocity[0] = magnitude * sinTilt * cosPitch;
-    packet.velocity[1] = -magnitude * cosTilt;
-    packet.velocity[2] = magnitude * sinTilt * sinPitch;
-    packet.acceleration[0] = func_150ADA68() * 80.0f + -40.0f;
-    packet.acceleration[1] = 0.0f;
-    packet.acceleration[2] = func_150ADA68() * 80.0f + -40.0f;
-    packet.duration = 100;
-    packet.field4C = func_150ADA68() * -1.7520001f + -0.837f;
-    packet.field0 = 1.0f;
+    packet.velocity.x = magnitude * sinTilt * cosPitch;
+    packet.velocity.y = -magnitude * cosTilt;
+    packet.velocity.z = magnitude * sinTilt * sinPitch;
+    packet.rotationSpeed.x = func_150ADA68() * 80.0f + -40.0f;
+    packet.rotationSpeed.y = 0.0f;
+    packet.rotationSpeed.z = func_150ADA68() * 80.0f + -40.0f;
+    packet.timer = 100;
+    packet.gravity = func_150ADA68() * -1.7520001f + -0.837f;
+    packet.unk_00 = 1.0f;
     size = func_150ADA68() * 72.5f + 29.800001f;
-    packet.kind = 0x1C;
-    packet.field58 = 0;
-    packet.field8 = size;
-    packet.field5C = 0;
-    packet.color[0] = 0xFF;
-    packet.color[1] = 1;
-    packet.color[2] = 0;
-    packet.color[3] = 0;
-    packet.color[4] = 0;
-    packet.color[5] = 0;
-    packet.color[6] = 0;
-    packet.color[7] = 0;
-    packet.color[8] = 0;
-    packet.field6A = 2;
-    packet.field6C = 0;
-    packet.field70 = 0;
-    packet.field72 = 1;
-    packet.field74 = 0xFF;
-    packet.fieldC = size;
+    packet.modelIndex = 0x1C;
+    packet.callbackSet = 0;
+    packet.unk_08 = size;
+    packet.visibility = 0;
+    packet.alpha = 0xFF;
+    packet.updateCallback = 1;
+    packet.updateCallback2 = 0;
+    packet.groundCallback = 0;
+    packet.unk_64 = 0;
+    packet.wallCallback = 0;
+    packet.expiredCallback = 0;
+    packet.unk_67 = 0;
+    packet.matrixCallback = 0;
+    packet.unk_6A = 2;
+    packet.actor = 0;
+    packet.actorKey = 0;
+    packet.fadeTime = 1;
+    packet.fadeRate = 0xFF;
+    packet.unk_0C = size;
     func_15132A4C(&packet, 3, 0xFF, 0, arg14, 0);
     return 1;
 }
@@ -347,7 +332,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 scaleRange;
     f32 angleXZ;
     f32 angleYZ;
-    PipeExplodePacket packet;
+    ModelEffectParams packet;
     ModelEffect *result;
     f32 offset;
 
@@ -372,51 +357,51 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     angleYZ = tuning_value_get(0xE, "yz angle", -0xFF, 0xFF, 0,
                              "../Effects/PipeExplode/pipeexplode.c", 0x76F);
     packet.flags = 0x29E9;
-    packet.scale[0] = 1.0f;
-    packet.scale[1] = 1.0f;
-    packet.scale[2] = 1.0f;
-    packet.angle[0] = 0.0f;
-    packet.angle[1] = 0.0f;
-    packet.angle[2] = 0.0f;
+    packet.scale.x = 1.0f;
+    packet.scale.y = 1.0f;
+    packet.scale.z = 1.0f;
+    packet.rotation.x = 0.0f;
+    packet.rotation.y = 0.0f;
+    packet.rotation.z = 0.0f;
     offset = -18.0f;
-    packet.position[0] = arg2;
-    packet.position[1] = arg3;
-    packet.position[2] = arg4;
-    packet.field4 = 0.2f;
+    packet.position.x = arg2;
+    packet.position.y = arg3;
+    packet.position.z = arg4;
+    packet.unk_04 = 0.2f;
     magnitude = func_150ADA68() * speedRange + speedBase;
     cosPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)) - 0x40);
     sinPitch = effect_cos_byte((s16)(arg9 - 0x40 + (s16)(angleXZ * sinYaw * arg10 * arg12)));
     cosAngleYZ = effect_cos_byte((s16)((s16)(angleYZ * cosYaw) - 0x14) - 0x40);
     sinAngleYZ = effect_cos_byte((s16)((s16)(angleYZ * cosYaw) - 0x14));
-    packet.velocity[0] = magnitude * sinAngleYZ * cosPitch;
-    packet.velocity[1] = -magnitude * cosAngleYZ;
-    packet.velocity[2] = magnitude * sinAngleYZ * sinPitch;
-    packet.acceleration[0] = func_150ADA68() * 4.0f + -2.0f;
-    packet.acceleration[1] = 0.0f;
-    packet.acceleration[2] = func_150ADA68() * 4.0f + -2.0f;
-    packet.duration = life + 0x20;
-    packet.field4C = func_150ADA68() * gravityRange + gravityBase;
+    packet.velocity.x = magnitude * sinAngleYZ * cosPitch;
+    packet.velocity.y = -magnitude * cosAngleYZ;
+    packet.velocity.z = magnitude * sinAngleYZ * sinPitch;
+    packet.rotationSpeed.x = func_150ADA68() * 4.0f + -2.0f;
+    packet.rotationSpeed.y = 0.0f;
+    packet.rotationSpeed.z = func_150ADA68() * 4.0f + -2.0f;
+    packet.timer = life + 0x20;
+    packet.gravity = func_150ADA68() * gravityRange + gravityBase;
     size = func_150ADA68() * scaleRange + scaleBase;
-    packet.field8 = size;
-    packet.field0 = size * 0.1f;
-    packet.kind = 0x1C;
-    packet.field58 = 0;
-    packet.field5C = 0;
-    packet.color[0] = 0xFF;
-    packet.color[1] = 1;
-    packet.color[2] = 0;
-    packet.color[3] = 5;
-    packet.color[4] = 0;
-    packet.color[5] = 0;
-    packet.color[6] = 0;
-    packet.color[7] = 0;
-    packet.color[8] = 0;
-    packet.field6A = 2;
-    packet.field6C = 0;
-    packet.field70 = 0;
-    packet.field72 = 0x20;
-    packet.field74 = 7;
-    packet.fieldC = size;
+    packet.unk_08 = size;
+    packet.unk_00 = size * 0.1f;
+    packet.modelIndex = 0x1C;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.alpha = 0xFF;
+    packet.updateCallback = 1;
+    packet.updateCallback2 = 0;
+    packet.groundCallback = 5;
+    packet.unk_64 = 0;
+    packet.wallCallback = 0;
+    packet.expiredCallback = 0;
+    packet.unk_67 = 0;
+    packet.matrixCallback = 0;
+    packet.unk_6A = 2;
+    packet.actor = 0;
+    packet.actorKey = 0;
+    packet.fadeTime = 0x20;
+    packet.fadeRate = 7;
+    packet.unk_0C = size;
     result = func_15132A4C(&packet, 3, 0xFF, 4, arg14, 0);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &offset, 4);
@@ -462,36 +447,6 @@ s32 func_150B378C(TrailEffect *arg0) {
     }
     return 1;
 }
-typedef struct {
-    s32 flags;
-    s16 life;
-    u8 kind, reserved7;
-    s32 frame, rate;
-    u8 colors[6], reserved16[2];
-    s32 renderMode;
-    u8 inactiveOptions[12];
-} PipeExplodeParticle;
-
-typedef struct {
-    f32 position[3];
-    s16 life, flags;
-    s32 mode;
-    u8 reserved14, capacity, reserved16[2];
-    u8 inactiveOptions[4];
-} PipeExplodeTrail;
-
-typedef struct {
-    f32 width, velocityX, velocityY, velocityZ, acceleration;
-    u8 reserved14[4];
-    u8 flags, texture, color, alpha;
-    u8 inactiveFade[4];
-} PipeExplodeMotion;
-
-typedef struct {
-    s32 words[7];
-    u8 colorMode, alphaMode, reserved1E[2];
-} PipeExplodeRender;
-
 typedef struct { s16 kind[3]; } PipeExplodeKinds;
 
 extern PipeExplodeKinds D_80088700;
@@ -500,7 +455,7 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
                    f32 arg4, s32 arg5) {
     TrailMotion *parent;
     TrailMotionPoint *points;
-    PipeExplodeParticle particle;
+    QuadEffectParams particle;
     f32 size;
     PipeExplodeKinds kinds;
 
@@ -509,52 +464,52 @@ s32 func_150B37C8(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
     kinds = D_80088700;
     parent->update = 4;
     size = func_150ADA68() * 50.0f + 50.0f;
-    particle.kind = kinds.kind[func_150ADA20() % 3U];
+    particle.texture = kinds.kind[func_150ADA20() % 3U];
     particle.frame = 0;
-    particle.rate = 0;
+    particle.frameSpeed = 0;
     particle.flags = 0x11;
-    particle.life = 0x96;
-    particle.colors[0] = parent->alpha;
-    particle.colors[1] = parent->intensity;
-    particle.colors[2] = 0;
-    particle.colors[3] = 0;
-    particle.colors[4] = 0;
-    particle.colors[5] = 0xFF;
-    particle.renderMode = 0x30002;
+    particle.timer = 0x96;
+    particle.alpha = parent->alpha;
+    particle.intensity = parent->intensity;
+    particle.red = 0;
+    particle.green = 0;
+    particle.blue = 0;
+    particle.colorAlpha = 0xFF;
+    particle.unk_18 = 0x30002;
     /* The disabled option flags leave these copied bytes unused. */
-    func_1513C73C((s32)&particle, 1, 0, arg5, points[arg0->tail].position.x, arg4,
+    func_1513C73C(&particle, 1, 0, arg5, points[arg0->tail].position.x, arg4,
                   points[arg0->tail].position.z, size, size, func_150ADA20() & 0xFF,
                   (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
     {
-        PipeExplodeTrail trail;
-        PipeExplodeMotion motion;
-        PipeExplodeRender render;
+        TrailEffectParams trail;
+        TrailMotionParams motion;
+        TrailRenderParams render;
 
-        render.words[0] = 0;
-        render.words[1] = 1;
-        render.words[2] = 0x160600;
-        render.words[3] = 3;
-        render.words[4] = 0x10;
-        render.words[5] = 0x80;
-        render.words[6] = 0x20;
-        render.colorMode = 0;
-        render.alphaMode = 9;
-        trail.mode = 1;
+        render.renderFlags = 0;
+        render.geometrySet = 1;
+        render.geometryClear = 0x160600;
+        render.renderMode = 3;
+        render.combineMode = 0x10;
+        render.renderFlags2 = 0x80;
+        render.renderFlags3 = 0x20;
+        render.primMode = 0;
+        render.envMode = 9;
+        trail.callbackSet = 1;
         trail.flags = 1;
         motion.texture = parent->texture;
-        motion.color = parent->intensity;
+        motion.intensity = parent->intensity;
         motion.flags = 8;
         motion.alpha = parent->alpha;
-        trail.position[0] = points[arg0->tail].position.x;
-        trail.position[1] = arg4;
-        trail.position[2] = points[arg0->tail].position.z;
+        trail.position.x = points[arg0->tail].position.x;
+        trail.position.y = arg4;
+        trail.position.z = points[arg0->tail].position.z;
         trail.capacity = arg0->capacity;
-        trail.life = 0x3C;
+        trail.timer = 0x3C;
         motion.width = parent->width * 0.75f;
-        motion.acceleration = parent->gravity;
-        motion.velocityX = parent->velocityX;
-        motion.velocityY = func_150ADA68() * 15.0f + 15.0f;
-        motion.velocityZ = parent->velocityZ;
+        motion.gravity = parent->gravity;
+        motion.velocity.x = parent->velocityX;
+        motion.velocity.y = func_150ADA68() * 15.0f + 15.0f;
+        motion.velocity.z = parent->velocityZ;
         func_15147DA0(&trail, &motion, 0, 1, 7, 0, 0, 0, 0, 0, 0, &render, 0,
                       arg0->unk_0C, arg0->link.group);
     }

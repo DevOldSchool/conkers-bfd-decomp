@@ -180,41 +180,28 @@ s32 func_150E679C(BeamEffect *arg0) {
 }
 
 typedef struct Game1136E0Descriptor {
-    s32 field_0;
-    s16 field_4;
-    s8 field_6;
-    u8 pad7;
-    s32 field_8;
-    s32 field_C;
-    u8 field_10;
-    u8 field_11;
-    u8 field_12;
-    u8 field_13;
-    u8 field_14;
-    u8 field_15;
-    u8 pad16[2];
-    s32 field_18;
-    u8 pad1C[0x14];
+    QuadEffectParams params;
+    u8 unk_28[8];
 } Game1136E0Descriptor;
 
 s32 func_150E67D0(BeamEffect *arg0) {
     Game1136E0Descriptor descriptor;
     Game1136E0MotionState *temp_v1;
 
-    descriptor.field_6 = 0x3A;
-    descriptor.field_0 = 1;
-    descriptor.field_4 = 0x64;
-    descriptor.field_8 = 0;
-    descriptor.field_C = 0;
-    descriptor.field_10 = 0xFF;
-    descriptor.field_11 = 0xFF;
-    descriptor.field_12 = 0;
-    descriptor.field_13 = 0;
-    descriptor.field_14 = 0;
-    descriptor.field_15 = 0xFF;
-    descriptor.field_18 = 0x130001;
+    descriptor.params.texture = 0x3A;
+    descriptor.params.flags = 1;
+    descriptor.params.timer = 0x64;
+    descriptor.params.frame = 0;
+    descriptor.params.frameSpeed = 0;
+    descriptor.params.alpha = 0xFF;
+    descriptor.params.intensity = 0xFF;
+    descriptor.params.red = 0;
+    descriptor.params.green = 0;
+    descriptor.params.blue = 0;
+    descriptor.params.colorAlpha = 0xFF;
+    descriptor.params.unk_18 = 0x130001;
     temp_v1 = (Game1136E0MotionState *)(arg0 + 1);
-    func_1513C73C((s32)&descriptor, 0, 0, (s32)temp_v1->unk_14,
+    func_1513C73C(&descriptor.params, 0, 0, (s32)temp_v1->unk_14,
                   temp_v1->target[0], temp_v1->target[1],
                   temp_v1->target[2], 50.0f, 50.0f,
                   func_150ADA20() & 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);

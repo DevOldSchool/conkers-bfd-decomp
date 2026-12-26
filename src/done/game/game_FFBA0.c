@@ -65,7 +65,7 @@ void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
 }
 void func_1514373C(f32, f32, f32 *, f32 *);
 void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 typedef struct GameFFBA0Emitter {
     s16 *record;
@@ -94,36 +94,9 @@ typedef struct GameFFBA0Spark {
     f32 field2C;
 } GameFFBA0Spark;
 
-typedef struct GameFFBA0Spawn {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 colors10[4];
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f field28;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    s32 visibility;
-    u8 viewMask;
-    s32 field50;
-    s16 fadeTime;
-    s16 fadeRate;
-} GameFFBA0Spawn;
-
 void func_150D2924(TimedEffect *arg0) {
     GameFFBA0Emitter *emitter = (GameFFBA0Emitter *)(arg0 + 1);
-    GameFFBA0Spawn spawn;
+    BeamEffectParams spawn;
     s16 *record;
     GameFFBA0Spark spark;
 
@@ -142,21 +115,21 @@ void func_150D2924(TimedEffect *arg0) {
         spawn.timer = 0x16;
         spawn.frame = 0;
         spawn.frameSpeed = 0;
-        spawn.colors10[0] = emitter->color[0];
-        spawn.colors10[1] = emitter->color[1];
-        spawn.colors10[2] = emitter->color[2];
-        spawn.colors10[3] = 0xFF;
+        spawn.red = emitter->color[0];
+        spawn.green = emitter->color[1];
+        spawn.blue = emitter->color[2];
+        spawn.colorAlpha = 0xFF;
         spawn.height = 1.0f;
         spawn.position.x = record[0];
         spawn.position.y = record[1];
         spawn.position.z = record[2];
-        spawn.field34 = 1.0f;
-        spawn.field38 = 1.0f;
-        spawn.field3C = 1.0f;
+        spawn.unk_34.x = 1.0f;
+        spawn.unk_34.y = 1.0f;
+        spawn.unk_34.z = 1.0f;
         spawn.flags = 0x26C0000;
         spawn.intensity = 0xFF;
-        spawn.field46 = 0;
-        spawn.field47 = 6;
+        spawn.unk_46 = 0;
+        spawn.unk_47 = 6;
         spawn.visibility = 0;
         spawn.viewMask = 0xFF;
         do {
@@ -167,7 +140,7 @@ void func_150D2924(TimedEffect *arg0) {
                 func_1514373C(emitter->angle, record[3], &point[0], &point[2]);
                 point[1] = record[4];
                 func_150A7960(emitter->matrix, point[0], point[1], point[2],
-                              &spawn.field28.x, &spawn.field28.y, &spawn.field28.z);
+                              &spawn.unk_28.x, &spawn.unk_28.y, &spawn.unk_28.z);
                 spawn.width = func_150ADA68() * 25.0f + 50.0f;
                 spark.field0 = spark.field8 = func_150ADA68() * 1024.0f + -2560.0f + 2048.0f;
                 spark.fieldC = func_150ADA68() * 1024.0f + 1536.0f + 2048.0f;

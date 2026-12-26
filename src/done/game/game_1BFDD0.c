@@ -32,28 +32,28 @@ void func_15192920(void *owner) {
     }
 }
 typedef struct Game1BFDD0Emitter {
-    s32 flags;
-    s32 field04;
-    s16 effect;
-    s16 lifetime;
-    s32 field0C;
-    s32 field10;
-    u8 red, green, blue, alpha;
-    u8 field18, field19, field1A, field1B;
-    u8 field1C, kind;
-    s16 field1E, field20, field22;
-    f32 field24, field28, field2C;
+    s32 geometrySet;
+    s32 geometryClear;
+    s16 modes;
+    s16 timer;
+    s32 frame;
+    s32 frameSpeed;
+    u8 red, green, blue, colorAlpha;
+    u8 red2, green2, blue2, alpha;
+    u8 intensity, texture;
+    s16 fadeTime, fadeRate, unk_22;
+    f32 unk_24, halfWidth, halfHeight;
     f32 x, y, z;
     u8 pad3C[0xC];
     f32 velocityX, velocityY, velocityZ;
-    f32 field54;
-    s32 soundFlags;
+    f32 gravity;
+    s32 flags;
     u8 pad5C[4];
-    u8 field60, field61, field62;
-    s8 field63;
+    u8 unk_60, unk_61, updateCallback;
+    s8 expiredCallback;
 } Game1BFDD0Emitter;
 
-void *func_15130374(void *, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
 void func_151929A4(TimedEffect *arg0) {
@@ -69,39 +69,39 @@ void func_151929A4(TimedEffect *arg0) {
     packet = (Game1BFDD0Packet *)(arg0 + 1);
     packet->value += (312.0f + func_150ADA68() * 599.0f) * 0.001f * gFrameTimeStep;
     if ((packet->value > 1.0f) && (func_1515C0F8((void *)packet->owner, (u8 **)&velocity) != 0)) {
-        emitter.kind = 0x29;
-        emitter.effect = 0xE03;
-        emitter.flags = 0x200005;
-        emitter.field18 = 0xB0;
-        emitter.field19 = 0xA0;
-        emitter.field1A = 0x2A;
+        emitter.texture = 0x29;
+        emitter.modes = 0xE03;
+        emitter.geometrySet = 0x200005;
+        emitter.red2 = 0xB0;
+        emitter.green2 = 0xA0;
+        emitter.blue2 = 0x2A;
         emitter.red = 0x40;
         emitter.green = 0xB;
         emitter.blue = 0x6A;
-        emitter.field04 = 0;
-        emitter.field0C = 0;
-        emitter.field10 = 0;
-        emitter.alpha = 0xFF;
-        emitter.field1C = 0xFF;
-        emitter.field60 = 3;
-        emitter.field61 = 3;
-        emitter.soundFlags = 0xE05;
-        emitter.field62 = 0xA;
-        emitter.field63 = -1;
-        emitter.field1E = 0x14;
-        emitter.field20 = 0xC;
-        emitter.field22 = 0x23;
-        emitter.field54 = 0.0f;
-        emitter.field24 = 1.04f;
+        emitter.geometryClear = 0;
+        emitter.frame = 0;
+        emitter.frameSpeed = 0;
+        emitter.colorAlpha = 0xFF;
+        emitter.intensity = 0xFF;
+        emitter.unk_60 = 3;
+        emitter.unk_61 = 3;
+        emitter.flags = 0xE05;
+        emitter.updateCallback = 0xA;
+        emitter.expiredCallback = -1;
+        emitter.fadeTime = 0x14;
+        emitter.fadeRate = 0xC;
+        emitter.unk_22 = 0x23;
+        emitter.gravity = 0.0f;
+        emitter.unk_24 = 1.04f;
         extra = 0.95000005f;
         scale = -1.516f;
         do {
             side = func_150ADA20() & 1;
-            emitter.lifetime = func_150ADA20() % 31U + 0x14;
-            emitter.field1B = func_150ADA20() % 156U + 0x64;
+            emitter.timer = func_150ADA20() % 31U + 0x14;
+            emitter.alpha = func_150ADA20() % 156U + 0x64;
             speed = func_150ADA68() * 150.0f + 100.0f;
-            emitter.field28 = speed;
-            emitter.field2C = speed;
+            emitter.halfWidth = speed;
+            emitter.halfHeight = speed;
             if (side != 0) {
                 speed = 20.0f;
             } else {
@@ -111,17 +111,17 @@ void func_151929A4(TimedEffect *arg0) {
             emitter.x += packet->owner->x_position;
             emitter.z += packet->owner->z_position;
             emitter.y = packet->owner->groundY + 20.0f;
-            emitter.soundFlags &= ~0xC0;
+            emitter.flags &= ~0xC0;
             if (func_150ADA20() & 1) {
-                emitter.soundFlags |= 0x40;
+                emitter.flags |= 0x40;
             }
             if (func_150ADA20() & 1) {
-                emitter.soundFlags |= 0x80;
+                emitter.flags |= 0x80;
             }
             emitter.velocityX = velocity->x * scale;
             emitter.velocityY = velocity->y * scale;
             emitter.velocityZ = velocity->z * scale;
-            result = func_15130374(&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
+            result = func_15130374((SpriteEffectParams *)&emitter, 1, 4, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extra, 4);
             }

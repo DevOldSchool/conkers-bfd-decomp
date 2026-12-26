@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_40490.c
@@ -33,25 +34,6 @@ void func_15013000(void) {
         }
     }
 }
-typedef struct Game40490SceneDescriptor {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 lifetime;
-    u8 unk_06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 sizes[2];
-    f32 position[3];
-    f32 target[3];
-    f32 scales[3];
-    s32 flags;
-    u8 channels[4];
-    s32 visibility;
-    u8 unk_4C[0xC];
-} Game40490SceneDescriptor;
-
 typedef struct Game40490SceneParameters {
     f32 values[9];
     s32 handles[8];
@@ -83,7 +65,7 @@ void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void func_150A8050(f32 *, f32, f32, f32);
 void func_1510F800(s32);
 s32 func_1510FD20();
-s32 func_151407D0(void *, u32, Game40490SceneDescriptor *, u8, u8, u8, u8, s8, u8, s32);
+s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 /*
@@ -114,7 +96,7 @@ void (*D_80082E30[])(Zone *, void *) = {
 };
 s32 func_150130B4(Zone *arg0) {
     Game40490SceneParameters parameters;
-    Game40490SceneDescriptor descriptor;
+    BeamEffectParams descriptor;
     s32 index;
     s32 type;
     u8 hasRegion;
@@ -128,15 +110,15 @@ s32 func_150130B4(Zone *arg0) {
     {
         f32 matrix[4][4];
 
-        descriptor.position[0] = arg0->x;
-        descriptor.position[1] = arg0->y;
-        descriptor.position[2] = arg0->z;
+        descriptor.position.x = arg0->x;
+        descriptor.position.y = arg0->y;
+        descriptor.position.z = arg0->z;
         func_150A8050((f32 *)matrix, arg0->pitch, arg0->yaw, 0.0f);
         func_150A7960(matrix, 0.0f, 0.0f, -500.0f,
-                      &descriptor.target[0], &descriptor.target[1], &descriptor.target[2]);
-        descriptor.target[0] += descriptor.position[0];
-        descriptor.target[1] += descriptor.position[1];
-        descriptor.target[2] += descriptor.position[2];
+                      &descriptor.unk_28.x, &descriptor.unk_28.y, &descriptor.unk_28.z);
+        descriptor.unk_28.x += descriptor.position.x;
+        descriptor.unk_28.y += descriptor.position.y;
+        descriptor.unk_28.z += descriptor.position.z;
     }
     parameters.values[1] = arg0->halfWidth;
     parameters.values[0] = parameters.values[1];
@@ -147,22 +129,22 @@ s32 func_150130B4(Zone *arg0) {
     type = (arg0->unk_18.w >> 24) & 0xFF;
     descriptor.texture = kinds[type];
     descriptor.modes = textures[type] + 3;
-    descriptor.lifetime = 0x12C;
+    descriptor.timer = 0x12C;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.color[0] = arg0->unk_18.w & 0xFF;
-    descriptor.color[1] = (arg0->unk_18.w >> 8) & 0xFF;
-    descriptor.color[2] = (arg0->unk_18.w >> 16) & 0xFF;
-    descriptor.color[3] = 0xFF;
-    descriptor.sizes[0] = 0.0f;
-    descriptor.sizes[1] = 0.0f;
-    descriptor.scales[0] = 1.0f;
-    descriptor.scales[1] = 1.0f;
-    descriptor.scales[2] = 1.0f;
-    descriptor.channels[1] = 0xFF;
-    descriptor.channels[0] = 0xFF;
-    descriptor.channels[2] = 0;
-    descriptor.channels[3] = 6;
+    descriptor.red = arg0->unk_18.w & 0xFF;
+    descriptor.green = (arg0->unk_18.w >> 8) & 0xFF;
+    descriptor.blue = (arg0->unk_18.w >> 16) & 0xFF;
+    descriptor.colorAlpha = 0xFF;
+    descriptor.width = 0.0f;
+    descriptor.height = 0.0f;
+    descriptor.unk_34.x = 1.0f;
+    descriptor.unk_34.y = 1.0f;
+    descriptor.unk_34.z = 1.0f;
+    descriptor.intensity = 0xFF;
+    descriptor.alpha = 0xFF;
+    descriptor.unk_46 = 0;
+    descriptor.unk_47 = 6;
     descriptor.callbackSet = 3;
     parameters.colors[0] = 0;
     parameters.colors[1] = 0;
@@ -174,7 +156,7 @@ s32 func_150130B4(Zone *arg0) {
     parameters.values[8] = 0.000001f;
     if (hasRegion != 0) {
         func_1510F800(0);
-        descriptor.visibility = func_1510FD20((s32)descriptor.position[0], (s32)descriptor.position[2]);
+        descriptor.visibility = (s16 *)func_1510FD20((s32)descriptor.position.x, (s32)descriptor.position.z);
     } else {
         descriptor.visibility = 0;
         // RULE-EXCEPTION: dead store, the reference performs it (sb zero,211(sp) at +0x2AC); without it the score is 390

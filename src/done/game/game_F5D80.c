@@ -391,29 +391,6 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
     }
     return gdl;
 }
-typedef struct GameF5D80Vector {
-    f32 values[3];
-} GameF5D80Vector;
-
-typedef struct GameF5D80Particle {
-    s32 geometrySet, geometryClear;
-    s16 modes, duration;
-    s32 frame, frameSpeed;
-    u8 color0[4], color1[4];
-    u8 intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    GameF5D80Vector position;
-    f32 offset[3];
-    f32 velocity[3];
-    f32 gravity;
-    s32 flags;
-    u8 pad5C[4];
-    u8 field60, field61;
-    s8 updateCallback, expiredCallback;
-    u8 pad64[0xC];
-} GameF5D80Particle;
-
 typedef struct GameF5D80Emitter {
     u8 pad0;
     u8 group;
@@ -424,11 +401,11 @@ typedef struct GameF5D80Emitter {
 } GameF5D80Emitter;
 
 f32 func_150ADA68(void);
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_150C99B4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1, u8 arg2, s32 arg3) {
-    GameF5D80Particle packet;
+void func_150C99B4(GameF5D80Emitter *arg0, Vec3f *arg1, u8 arg2, s32 arg3) {
+    SpriteEffectParams packet;
     f32 fraction;
     s16 angle;
     f32 magnitude;
@@ -439,30 +416,30 @@ void func_150C99B4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1, u8 arg2, s32 a
     packet.modes = 0xC01;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.duration = func_150ADA20() % 81U + 25;
+    packet.timer = func_150ADA20() % 81U + 25;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.field60 = 5;
-    packet.field61 = 5;
-    packet.color0[0] = 0;
-    packet.color0[1] = 0;
-    packet.color0[2] = 0;
-    packet.color0[3] = 0xFF;
-    packet.color1[0] = 0;
-    packet.color1[1] = 0;
-    packet.color1[2] = 0;
-    packet.color1[3] = func_150ADA20() % 156U + 100;
+    packet.unk_60 = 5;
+    packet.unk_61 = 5;
+    packet.red = 0;
+    packet.green = 0;
+    packet.blue = 0;
+    packet.colorAlpha = 0xFF;
+    packet.red2 = 0;
+    packet.green2 = 0;
+    packet.blue2 = 0;
+    packet.alpha = func_150ADA20() % 156U + 100;
     packet.intensity = 0xFF;
     packet.halfWidth = packet.halfHeight = func_150ADA68() * 500.0f + 500.0f;
     packet.position = *arg1;
-    packet.offset[0] = 0.0f;
-    packet.offset[1] = 0.0f;
-    packet.offset[2] = 0.0f;
+    packet.offset.x = 0.0f;
+    packet.offset.y = 0.0f;
+    packet.offset.z = 0.0f;
     packet.gravity = (func_150ADA68() * 550.0f + -1416.0f) * 0.001f;
     packet.fadeTime = 20;
     packet.fadeRate = 12;
-    packet.field22 = 0;
-    packet.field24 = 1.0f;
+    packet.unk_22 = 0;
+    packet.unk_24 = 1.0f;
     flip0 = (func_150ADA20() & 1) ? 0x40 : 0;
     flip1 = (func_150ADA20() & 1) ? 0x80 : 0;
     packet.flags = 7 | flip1 | flip0 | 0x200;
@@ -472,7 +449,7 @@ void func_150C99B4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1, u8 arg2, s32 a
     fraction = func_150ADA68();
     magnitude = (f32)fraction * (arg0->scale * 0.24300002f) + arg0->scale * 0.961f;
     math_spherical_to_vector(arg2, angle, magnitude, &packet.velocity);
-    func_15130374((s32)&packet, 1, 0, arg0->mode, arg0->group);
+    func_15130374(&packet, 1, 0, arg0->mode, arg0->group);
 }
 typedef struct GameF5D80Wave {
     u8 pad00[0x10];
@@ -518,70 +495,51 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
         }
     }
 }
-typedef struct GameF5D80Burst {
-    f32 field0, field4, size0, size1;
-    f32 rotation[3], scale[3];
-    GameF5D80Vector position;
-    f32 velocity[3];
-    f32 rotationRate[3], gravity;
-    s32 flags;
-    s16 lifetime;
-    u16 resource;
-    u8 callbackSet, pad59[3];
-    s32 visibility;
-    u8 alpha, updateCallback, updateCallback2, groundCallback, field64, wallCallback;
-    u8 expiredCallback, special, matrixCallback, pad69, field6A, pad6B;
-    s32 actor;
-    u8 actorKey, pad71;
-    s16 fadeTime, fadeRate;
-    u8 pad76[6];
-} GameF5D80Burst;
-
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void func_150C9DC4(GameF5D80Emitter *arg0, GameF5D80Vector *arg1,
+void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
                    u8 arg2, s32 arg3) {
-    GameF5D80Burst packet;
+    ModelEffectParams packet;
 
     {
         f32 first;
         f32 second;
         f32 third;
-        func_150CCD90(arg1->values[2], &first, &second, &third);
+        func_150CCD90(arg1->z, &first, &second, &third);
     }
     packet.position = *arg1;
-    packet.scale[0] = 1.0f;
-    packet.scale[1] = 1.0f;
-    packet.scale[2] = 1.0f;
+    packet.scale.x = 1.0f;
+    packet.scale.y = 1.0f;
+    packet.scale.z = 1.0f;
     packet.flags = 0x29E8;
-    packet.rotation[0] = func_150ADA68() * 360.0f;
-    packet.rotation[1] = func_150ADA68() * 360.0f;
-    packet.rotation[2] = func_150ADA68() * 360.0f;
-    packet.resource = 0x20;
-    packet.field4 = 0.2f;
-    packet.rotationRate[1] = 0.0f;
-    packet.field0 = 1.0f;
+    packet.rotation.x = func_150ADA68() * 360.0f;
+    packet.rotation.y = func_150ADA68() * 360.0f;
+    packet.rotation.z = func_150ADA68() * 360.0f;
+    packet.modelIndex = 0x20;
+    packet.unk_04 = 0.2f;
+    packet.rotationSpeed.y = 0.0f;
+    packet.unk_00 = 1.0f;
     math_spherical_to_vector(arg2, (s16)((func_150ADA20() % 26U) - 0x2D),
                  ((func_150ADA68() * 81.0f) + 60.0f) * arg0->scale * 0.01f,
-                 packet.velocity);
-    packet.rotationRate[0] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.rotationRate[2] = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.lifetime = (func_150ADA20() % 41U) + 0x28;
+                 &packet.velocity.x);
+    packet.rotationSpeed.x = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
+    packet.rotationSpeed.z = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
+    packet.timer = (func_150ADA20() % 41U) + 0x28;
     packet.gravity = ((func_150ADA68() * 1533.0f) + -2500.0f) * 0.001f;
-    packet.size0 = packet.size1 = ((func_150ADA68() * 400.0f) + 199.0f) * 0.001f;
+    packet.unk_08 = packet.unk_0C = ((func_150ADA68() * 400.0f) + 199.0f) * 0.001f;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.alpha = (func_150ADA20() % 101U) + 0x9B;
     packet.updateCallback = 7;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.field64 = 0;
+    packet.unk_64 = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.special = 0;
+    packet.unk_67 = 0;
     packet.matrixCallback = 0;
-    packet.field6A = 2;
+    packet.unk_6A = 2;
     packet.actor = 0;
     packet.actorKey = 0;
     packet.fadeTime = 0x20;
@@ -604,22 +562,11 @@ s32 func_150CA07C(ModelEffect *arg0) {
 f32 func_150ADA68(void);
 void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
-typedef struct GameF5D80Sprite {
-    s32 flags;
-    s16 duration;
-    u8 type, mode;
-    s32 field8, fieldC;
-    u8 selector, alpha, red, green, blue, flag15, flag16, flag17;
-    s32 field18, field1C;
-    u8 field20;
-    s16 field22, field24;
-} GameF5D80Sprite;
-
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 void func_1512D748(Camera *, s32, s32);
 void func_15193CA0(void *, u8, u8, s32);
-void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(Vec3f *);
 
 void func_150CA150(Actor *arg0) {
@@ -688,7 +635,7 @@ void func_150CA150(Actor *arg0) {
             func_150C88D0(&packet, 0, 0xFF, 1);
         }
         if (hit != 0) {
-            GameF5D80Sprite sprite;
+            QuadEffectParams sprite;
             f32 fraction;
             u32 selectorRoll;
             f32 radius;
@@ -709,19 +656,19 @@ void func_150CA150(Actor *arg0) {
             size = radius = (fraction * 96.0f + 352.0f) * 0.5f;
             sprite.flags = 0x701;
             func_150ADA20();
-            sprite.duration = 0x408;
-            sprite.field8 = 0;
-            sprite.fieldC = 0;
+            sprite.timer = 0x408;
+            sprite.frame = 0;
+            sprite.frameSpeed = 0;
             selectorRoll = func_150ADA20();
-            sprite.selector = selectorRoll % 41U + 0xB4;
-            sprite.alpha = 0xFF;
+            sprite.alpha = selectorRoll % 41U + 0xB4;
+            sprite.intensity = 0xFF;
             sprite.red = 0xFF;
             sprite.green = 0xFF;
             sprite.blue = 0xFF;
-            sprite.flag15 = 0xFF;
-            sprite.field18 = 0x260001;
-            sprite.flag16 = 0;
-            sprite.flag17 = 6;
+            sprite.colorAlpha = 0xFF;
+            sprite.unk_18 = 0x260001;
+            sprite.unk_16 = 0;
+            sprite.unk_17 = 6;
             colors[0][3] = 0xFF;
             colors[0][4] = 0;
             colors[1][3] = 0xFF;
@@ -730,7 +677,7 @@ void func_150CA150(Actor *arg0) {
             colors[2][4] = 0;
             colors[3][3] = 0xFF;
             colors[3][4] = 0;
-            sprite.type = 0x51;
+            sprite.texture = 0x51;
             colors[0][0] = r;
             colors[1][0] = r;
             colors[2][0] = r;
@@ -746,15 +693,15 @@ void func_150CA150(Actor *arg0) {
             func_1513C5B0(&sprite, colors, 0xC, 0,
                           radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
                           radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
-            sprite.type = 0x52;
+            sprite.texture = 0x52;
             func_1513C5B0(&sprite, colors, 0xC, 0,
                           radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
-            sprite.type = 0x53;
+            sprite.texture = 0x53;
             func_1513C5B0(&sprite, colors, 0xC, 0,
                           -1.0f * radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
                           radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
-            sprite.type = 0x54;
+            sprite.texture = 0x54;
             func_1513C5B0(&sprite, colors, 0xC, 0,
                           -1.0f * radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
@@ -794,15 +741,14 @@ s32 func_150CA9D0(QuadEffect *arg0) {
     return 1;
 }
 
-
-void *func_15130374(s32, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                    s32 arg10, s32 arg11, s32 arg12, s32 arg13, s32 arg14) {
     SpriteEffect *temp_v0;
-    GameF5D80Particle packet;
+    SpriteEffectParams packet;
     f32 size;
     f32 sp2C;
     f32 fraction;
@@ -812,26 +758,26 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.duration = (func_150ADA20() % 26U) + 0x19;
+    packet.timer = (func_150ADA20() % 26U) + 0x19;
     packet.frame = 0;
     packet.frameSpeed = 0;
-    packet.color1[0] = 0xB0;
-    packet.color1[1] = 0xA0;
-    packet.color1[2] = 0x2A;
-    packet.color0[0] = 0x40;
-    packet.color0[1] = 0xB;
-    packet.color0[2] = 0x6A;
-    packet.color0[3] = 0xFF;
-    packet.color1[3] = (func_150ADA20() % 156U) + 0x64;
+    packet.red2 = 0xB0;
+    packet.green2 = 0xA0;
+    packet.blue2 = 0x2A;
+    packet.red = 0x40;
+    packet.green = 0xB;
+    packet.blue = 0x6A;
+    packet.colorAlpha = 0xFF;
+    packet.alpha = (func_150ADA20() % 156U) + 0x64;
     packet.intensity = 0xFF;
-    packet.field60 = 3;
-    packet.field61 = 3;
+    packet.unk_60 = 3;
+    packet.unk_61 = 3;
     size = (func_150ADA68() * 401.0f) + 800.0f;
     packet.halfWidth = size;
     packet.halfHeight = size;
-    packet.position.values[0] = arg2;
-    packet.position.values[1] = arg3;
-    packet.position.values[2] = arg4;
+    packet.position.x = arg2;
+    packet.position.y = arg3;
+    packet.position.z = arg4;
     sp24 = func_150ADA20();
     fraction = func_150ADA68();
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 12U) - 0x15), ((fraction * 300.0f) + 498.0f) * 0.1f, &packet.velocity);
@@ -847,10 +793,10 @@ s32 func_150CAA04(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.expiredCallback = -1;
     packet.fadeTime = 0x19;
     packet.fadeRate = 0xA;
-    packet.field22 = 0x20;
-    packet.field24 = 1.04f;
+    packet.unk_22 = 0x20;
+    packet.unk_24 = 1.04f;
     sp2C = 0.95100003f;
-    temp_v0 = func_15130374((s32) &packet, 1U, 4, ((u8 *)&arg14)[3], 1);
+    temp_v0 = func_15130374(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &sp2C, 4U);
     }
@@ -871,53 +817,11 @@ s32 func_150CAC28(SpriteEffect *arg0, s32 arg1) {
     return 1;
 }
 typedef struct GameF5D80EffectPacket {
-    f32 field0;
-    f32 field4;
-    f32 field8;
-    f32 fieldC;
-    f32 rotationX;
-    f32 rotationY;
-    f32 rotationZ;
-    f32 scaleX;
-    f32 scaleY;
-    f32 scaleZ;
-    f32 positionX;
-    f32 positionY;
-    f32 positionZ;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 rotationSpeedX;
-    f32 rotationSpeedY;
-    f32 rotationSpeedZ;
-    f32 gravity;
-    s32 flags;
-    s16 timer;
-    s16 field56;
-    s8 callbackSet;
-    u8 pad59[0x3];
-    s32 visibility;
-    u8 alpha;
-    s8 updateCallback;
-    s8 updateCallback2;
-    s8 groundCallback;
-    s8 field64;
-    s8 wallCallback;
-    s8 expiredCallback;
-    s8 field67;
-    s8 matrixCallback;
-    u8 pad69[0x1];
-    s8 field6A;
-    u8 pad6B[0x1];
-    s32 actor;
-    s8 actorKey;
-    u8 pad71[0x1];
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 unknown76[0xA];
+    ModelEffectParams params;
+    u8 unk_7C[4];
 } GameF5D80EffectPacket;
 
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -926,42 +830,42 @@ s32 func_150CADD0(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     f32 fraction;
     u32 random;
 
-    packet.positionX = positionX;
-    packet.positionY = positionY;
-    packet.positionZ = positionZ;
-    packet.scaleZ = packet.scaleY = packet.scaleX = 1.0f;
-    packet.flags = 0x29E8;
-    packet.rotationZ = packet.rotationY = packet.rotationX = 0.0f;
-    packet.rotationSpeedY = 0.0f;
-    packet.field0 = 1.0f;
-    packet.field56 = 0x20;
-    packet.field4 = 0.2f;
+    packet.params.position.x = positionX;
+    packet.params.position.y = positionY;
+    packet.params.position.z = positionZ;
+    packet.params.scale.z = packet.params.scale.y = packet.params.scale.x = 1.0f;
+    packet.params.flags = 0x29E8;
+    packet.params.rotation.z = packet.params.rotation.y = packet.params.rotation.x = 0.0f;
+    packet.params.rotationSpeed.y = 0.0f;
+    packet.params.unk_00 = 1.0f;
+    packet.params.modelIndex = 0x20;
+    packet.params.unk_04 = 0.2f;
     random = func_150ADA20();
     fraction = func_150ADA68();
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16)((random % 21U) - 0x28),
-                 ((fraction * 204.0f) + 500.0f) * 0.1f, &packet.velocityX);
-    packet.rotationSpeedX = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.rotationSpeedZ = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
-    packet.timer = (func_150ADA20() % 51U) + 0x32;
-    packet.gravity = ((func_150ADA68() * 1008.0f) + -3085.0f) * 0.001f;
-    packet.field8 = packet.fieldC = ((func_150ADA68() * 601.0f) + 200.0f) * 0.001f;
-    packet.callbackSet = 0;
-    packet.visibility = 0;
-    packet.alpha = (func_150ADA20() % 76U) + 0xB4;
-    packet.updateCallback = 4;
-    packet.updateCallback2 = 0;
-    packet.groundCallback = 0;
-    packet.field64 = 0;
-    packet.wallCallback = 0;
-    packet.expiredCallback = 0;
-    packet.field67 = 0;
-    packet.matrixCallback = 0;
-    packet.field6A = 2;
-    packet.actor = 0;
-    packet.actorKey = 0;
-    packet.fadeTime = 0x20;
-    packet.fadeRate = 7;
-    func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
+                 ((fraction * 204.0f) + 500.0f) * 0.1f, &packet.params.velocity.x);
+    packet.params.rotationSpeed.x = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
+    packet.params.rotationSpeed.z = ((func_150ADA68() * 260.0f) + -130.0f) * 0.1f;
+    packet.params.timer = (func_150ADA20() % 51U) + 0x32;
+    packet.params.gravity = ((func_150ADA68() * 1008.0f) + -3085.0f) * 0.001f;
+    packet.params.unk_08 = packet.params.unk_0C = ((func_150ADA68() * 601.0f) + 200.0f) * 0.001f;
+    packet.params.callbackSet = 0;
+    packet.params.visibility = 0;
+    packet.params.alpha = (func_150ADA20() % 76U) + 0xB4;
+    packet.params.updateCallback = 4;
+    packet.params.updateCallback2 = 0;
+    packet.params.groundCallback = 0;
+    packet.params.unk_64 = 0;
+    packet.params.wallCallback = 0;
+    packet.params.expiredCallback = 0;
+    packet.params.unk_67 = 0;
+    packet.params.matrixCallback = 0;
+    packet.params.unk_6A = 2;
+    packet.params.actor = 0;
+    packet.params.actorKey = 0;
+    packet.params.fadeTime = 0x20;
+    packet.params.fadeRate = 7;
+    func_15132A4C(&packet.params, 3, 0xFF, 0, ((u8 *)&arg14)[3], 0);
     return 1;
 }
 s32 func_150CB008(ModelEffect *arg0) {

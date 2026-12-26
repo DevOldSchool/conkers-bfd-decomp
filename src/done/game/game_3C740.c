@@ -1,43 +1,33 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_3C740.c
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
  */
 
-void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 s32 guRandom(void);
 
-typedef struct {
-    s32 flags;
-    s16 duration;
-    u8 type, mode;
-    s32 field8, fieldC;
-    u8 selector, alpha, red, green, blue, flag15, flag16, flag17;
-    s32 field18, field1C;
-    u8 field20;
-    s16 field22, field24;
-} Game3C740Packet;
-
 void *func_1500F290(f32 arg0, f32 arg1, f32 arg2) {
-    Game3C740Packet packet;
+    QuadEffectParams packet;
     s32 rand;
 
-    packet.type = 0x38;
-    packet.field8 = 0;
+    packet.texture = 0x38;
+    packet.frame = 0;
     rand = guRandom();
-    packet.fieldC = (rand % 4096) + 0x4000;
+    packet.frameSpeed = (rand % 4096) + 0x4000;
     packet.flags = 0x20014;
-    packet.duration = 1;
-    packet.selector = 0xFF;
+    packet.timer = 1;
     packet.alpha = 0xFF;
+    packet.intensity = 0xFF;
     packet.red = 0;
     packet.green = 0;
     packet.blue = 0;
-    packet.flag15 = 0xFF;
-    packet.field18 = 0x30001;
+    packet.colorAlpha = 0xFF;
+    packet.unk_18 = 0x30001;
     return func_1513C5B0(&packet, 0, 0, 0, arg0, arg1, arg2, 110.0f, 110.0f, 0, 0, 0, 0xFF, 0);
 }
 typedef struct {

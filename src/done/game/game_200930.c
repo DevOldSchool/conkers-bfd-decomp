@@ -19,46 +19,46 @@ void *memcpy(void *, const void *, u32);
 s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 func_150ADA68(void);
 void *func_15102920(f32, u8, void *, f32 *, s16, u8, u8, s32, u8, s32);
-void * func_15132A4C(void *, s32, s32, s32, u8, s32);
+void * func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void func_15145974(void *, f32 *, f32 *);
 s32 func_15145C90(s32);
 
-void func_15152B38(void *, u8, s32);
+void func_15152B38(Game152B38Config *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 typedef struct Game200930TransformPacket {
-    f32 field00;
-    f32 field04;
-    f32 field08;
-    f32 field0C;
+    f32 unk_00;
+    f32 unk_04;
+    f32 unk_08;
+    f32 unk_0C;
     Vec3f rotation;
     f32 scale[3];
     Vec3i position;
     f32 velocity[3];
-    Vec3f spin;
+    Vec3f rotationSpeed;
     f32 gravity;
     s32 flags;
     s16 timer;
-    s16 field56;
+    s16 modelIndex;
     u8 callbackSet;
-    u8 pad59[3];
+    u8 unk_59[3];
     s32 visibility;
     u8 alpha;
     u8 updateCallback;
     u8 updateCallback2;
     u8 groundCallback;
-    u8 field64;
+    u8 unk_64;
     u8 wallCallback;
     u8 expiredCallback;
-    u8 field67;
+    u8 unk_67;
     u8 matrixCallback;
-    u8 pad69;
-    u8 field6A;
-    u8 pad6B;
-    void *owner;
-    u8 owner_type;
-    u8 pad71;
+    u8 drawCallback;
+    u8 unk_6A;
+    u8 unk_6B;
+    void *actor;
+    u8 actorKey;
+    u8 unk_71;
     s16 fadeTime;
     s16 fadeRate;
 } Game200930TransformPacket;
@@ -66,50 +66,6 @@ typedef struct Game200930TransformPacket {
 typedef struct Game200930SurfacePoints {
     s16 words[9];
 } Game200930SurfacePoints;
-typedef struct Game200930Emitter {
-    s32 countBase;
-    s32 countRange;
-    Vec3f position;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spreadBase;
-    f32 spreadRange;
-    f32 speedBase;
-    f32 speedRange;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    s32 burstBase;
-    s32 burstRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    u16 kind;
-    u8 field42;
-    u8 field43;
-    u8 field44;
-    u8 colorBase[4];
-    u8 colorRange[4];
-    u8 fadeBase[4];
-    u8 fadeRange[4];
-    u8 field55;
-    u8 field56;
-    u8 field57;
-    u8 field58;
-    u8 unk_59[3];
-    s32 flags;
-    s32 mode;
-    s16 duration;
-    s16 period;
-    s16 repeat;
-    u8 field6A;
-    u8 unk_6B;
-    f32 scale;
-    s8 field70;
-    s8 field71;
-    s8 field72;
-    s8 field73;
-} Game200930Emitter;
 typedef struct Game200930ImpactMotion {
     s16 timer;
     u8 pad2[2];
@@ -193,7 +149,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         func_10010E78(0, sound, 0x6590U, (s16)((func_150ADA20() % 500U) - 0xFA), 0, 0, (s32)arg0[0], (s32)arg0[1], (s32)arg0[2], 0x1F4, 0x320);
     }
     if (func_150ADA68() < D_800DCA24) {
-        Game200930Emitter emitter;
+        Game152B38Config emitter;
         s32 detail;
 
         detail = D_800DCA20;
@@ -215,9 +171,9 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         emitter.lifeBase = 0xC;
         emitter.lifeRange = 0xA;
         emitter.kind = 1;
-        emitter.field42 = 4;
-        emitter.field43 = 2;
-        emitter.field44 = 3;
+        emitter.unk_42 = 4;
+        emitter.unk_43 = 2;
+        emitter.unk_44 = 3;
         emitter.colorBase[0] = 0xFF;
         emitter.colorBase[1] = 0xFF;
         emitter.colorBase[2] = 0xFF;
@@ -234,21 +190,21 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         emitter.fadeRange[1] = 0;
         emitter.fadeRange[2] = 0;
         emitter.fadeRange[3] = 0;
-        emitter.field55 = 0xFF;
-        emitter.field56 = 0;
-        emitter.field57 = 1;
-        emitter.field58 = 0x24;
+        emitter.unk_55 = 0xFF;
+        emitter.unk_56 = 0;
+        emitter.unk_57 = 1;
+        emitter.unk_58 = 0x24;
         emitter.flags = 0x200005;
         emitter.mode = 0x60600;
         emitter.duration = 0xA;
         emitter.period = 0x19;
         emitter.repeat = 1;
-        emitter.field6A = 0;
+        emitter.unk_6A = 0;
         emitter.scale = 1.0f;
-        emitter.field70 = -1;
-        emitter.field71 = 0;
-        emitter.field72 = -1;
-        emitter.field73 = -1;
+        emitter.unk_70 = -1;
+        emitter.unk_71 = 0;
+        emitter.unk_72 = -1;
+        emitter.unk_73 = -1;
         func_15152B38(&emitter, arg4, group);
     }
     if ((impactKind != 0) && (gViewLastIndex < 2)) {
@@ -256,27 +212,27 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
 
         packet.position = *(Vec3i *)arg0;
         func_15145974(arg1, &packet.rotation.y, &packet.rotation.x);
-        packet.field00 = 1.0f;
-        packet.field04 = 1.0f;
-        packet.field08 = packet.field0C = 0.65f;
+        packet.unk_00 = 1.0f;
+        packet.unk_04 = 1.0f;
+        packet.unk_08 = packet.unk_0C = 0.65f;
         packet.rotation.z = 0;
         packet.scale[0] = 1.0f;
         packet.scale[1] = 1.0f;
         packet.scale[2] = 1.0f;
-        packet.field56 = impactKind;
+        packet.modelIndex = impactKind;
         packet.callbackSet = 0;
         packet.visibility = 0;
         packet.alpha = 0xFF;
         packet.updateCallback2 = 0;
         packet.groundCallback = 0;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
+        packet.unk_67 = 0;
         packet.matrixCallback = 2;
-        packet.field6A = 0;
-        packet.owner = NULL;
-        packet.owner_type = 0;
+        packet.unk_6A = 0;
+        packet.actor = NULL;
+        packet.actorKey = 0;
         packet.fadeTime = 0xC;
         packet.fadeRate = 0x15;
         if (scatter != 0) {
@@ -291,13 +247,13 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
                 packet.velocity[0] = -normal.x * speed;
                 packet.velocity[1] = -normal.y * speed;
                 packet.velocity[2] = -normal.z * speed;
-                packet.spin.x = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
-                packet.spin.y = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
-                packet.spin.z = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
+                packet.rotationSpeed.x = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
+                packet.rotationSpeed.y = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
+                packet.rotationSpeed.z = ((func_150ADA68() * 203280.0f) + -101640.0f) * 0.0001f;
                 packet.gravity = ((func_150ADA68() * 449.0f) + -744.0f) * 0.001f;
                 packet.flags = 0x39E8;
                 packet.updateCallback = 8;
-                func_15132A4C(&packet, 3, 0xFF, 0, arg4, group);
+                func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 0, arg4, group);
             }
         } else {
             Game200930ImpactMotion aux;
@@ -311,11 +267,11 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
             packet.velocity[0] = 0;
             packet.velocity[1] = 0;
             packet.velocity[2] = 0;
-            packet.spin = packet.rotation;
+            packet.rotationSpeed = packet.rotation;
             packet.flags = 0x3980;
             packet.updateCallback = 0xC;
             packet.gravity = 0;
-            effect = func_15132A4C(&packet, 3, 0xFF, 0x10, arg4, group);
+            effect = func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 0x10, arg4, group);
             if (effect != NULL) {
                 memcpy(&effect->motion, &aux, sizeof(aux));
             }
@@ -463,7 +419,7 @@ void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
                    f32 arg4, s32 arg5, s32 group) {
@@ -481,10 +437,10 @@ void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
     packet.rotation.x += 180.0f;
     }
     random = func_150ADA68();
-    packet.field00 = 1.0f;
-    packet.field04 = 1.0f;
-    packet.field0C = 0.042000003f * arg4;
-    packet.field08 = packet.field0C;
+    packet.unk_00 = 1.0f;
+    packet.unk_04 = 1.0f;
+    packet.unk_0C = 0.042000003f * arg4;
+    packet.unk_08 = packet.unk_0C;
     packet.scale[0] = 1.0f;
     packet.scale[1] = 1.0f;
     packet.scale[2] = 1.0f;
@@ -493,30 +449,30 @@ void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
     packet.velocity[0] = arg1->x * speed;
     packet.velocity[1] = arg1->y * speed;
     packet.velocity[2] = arg1->z * speed;
-    packet.spin.x = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
-    packet.spin.y = 0.0f;
-    packet.spin.z = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
+    packet.rotationSpeed.x = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
+    packet.rotationSpeed.y = 0.0f;
+    packet.rotationSpeed.z = ((func_150ADA68() * 6378.0f) + -3189.0f) * 0.001f;
     packet.gravity = ((func_150ADA68() * 320.0f) + -707.0f) * 0.001f;
     packet.flags = 0x29E8;
     packet.timer = (func_150ADA20() & 7) + 0x1C;
-    packet.field56 = 0x25;
+    packet.modelIndex = 0x25;
     packet.callbackSet = 0;
     packet.visibility = 0;
     packet.alpha = 0xFF;
     packet.updateCallback = 8;
     packet.updateCallback2 = 0;
     packet.groundCallback = 0;
-    packet.field64 = 0;
+    packet.unk_64 = 0;
     packet.wallCallback = 0;
     packet.expiredCallback = 0;
-    packet.field67 = 0;
+    packet.unk_67 = 0;
     packet.matrixCallback = 2;
-    packet.field6A = 1;
-    packet.owner = owner;
-    packet.owner_type = owner->unique_id;
+    packet.unk_6A = 1;
+    packet.actor = owner;
+    packet.actorKey = owner->unique_id;
     packet.fadeTime = 6;
     packet.fadeRate = 0x2A;
-    func_15132A4C(&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], group);
+    func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], group);
 }
 
 void func_151D4668(Actor *arg0) {
@@ -594,50 +550,6 @@ void func_151D469C(Actor *owner, u8 subtype, s16 initialTimer, u8 arg3, s32 grou
     }
 }
 
-typedef struct Game200930TrailDescriptor {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 red2;
-    u8 green2;
-    u8 blue2;
-    u8 alpha;
-    u8 intensity;
-    s8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 field22;
-    f32 field24;
-    f32 halfWidth;
-    f32 halfHeight;
-    f32 positionX;
-    f32 positionY;
-    f32 positionZ;
-    f32 offsetX;
-    f32 offsetY;
-    f32 offsetZ;
-    f32 velocityX;
-    f32 velocityY;
-    f32 velocityZ;
-    f32 gravity;
-    u32 flags;
-    u8 pad5C[0x4];
-    s8 field60;
-    s8 field61;
-    s8 updateCallback;
-    s8 expiredCallback;
-    s8 drawCallback;
-    s8 callbackSet;
-    u8 pad66[0xA];
-} Game200930TrailDescriptor;
-
 typedef struct Game200930TrailAux {
     s8 field0, field1, field2, field3;
     f32 field4, field8, fieldC;
@@ -665,7 +577,7 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
     Vec3f old;
     u8 active;
     Vec3f delta;
-    Game200930TrailDescriptor packet;
+    SpriteEffectParams packet;
 
     owner = (Actor *)arg0->packet.owner;
     old = *(Vec3f *)arg0->packet.callback_data;
@@ -699,8 +611,8 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         packet.fadeTime = 0x46;
         packet.fadeRate = 3;
         packet.flags = 0x90DE07;
-        packet.field60 = 8;
-        packet.field61 = 6;
+        packet.unk_60 = 8;
+        packet.unk_61 = 6;
         packet.updateCallback = 0x20;
         packet.expiredCallback = -1;
         packet.geometryClear = 0;
@@ -708,7 +620,7 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         packet.frameSpeed = 0;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.field22 = 0x46;
+        packet.unk_22 = 0x46;
         packet.red = 0xDD;
         packet.green = 0xD3;
         packet.blue = 0xCD;
@@ -717,22 +629,22 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         packet.green2 = 0x55;
         packet.blue2 = 0x5A;
         packet.intensity = 0xFF;
-        packet.offsetX = 0.0f;
-        packet.offsetY = 0.0f;
-        packet.offsetZ = 0.0f;
-        packet.field24 = 1.02555f;
+        packet.offset.x = 0.0f;
+        packet.offset.y = 0.0f;
+        packet.offset.z = 0.0f;
+        packet.unk_24 = 1.02555f;
         do {
             Game200930TrailEffect *result;
 
             {
                 f32 t = func_150ADA68();
-                packet.positionX = delta.x * t + old.x;
-                packet.positionY = delta.y * t + old.y;
-                packet.positionZ = delta.z * t + old.z;
+                packet.position.x = delta.x * t + old.x;
+                packet.position.y = delta.y * t + old.y;
+                packet.position.z = delta.z * t + old.z;
             }
-            packet.velocityX = delta.x * gFrameTimeStepInverse * 0.298f;
-            packet.velocityY = delta.y * gFrameTimeStepInverse * 0.298f;
-            packet.velocityZ = delta.z * gFrameTimeStepInverse * 0.298f;
+            packet.velocity.x = delta.x * gFrameTimeStepInverse * 0.298f;
+            packet.velocity.y = delta.y * gFrameTimeStepInverse * 0.298f;
+            packet.velocity.z = delta.z * gFrameTimeStepInverse * 0.298f;
             tail.field0 = func_150ADA20() & 0xFF;
             tail.field1 = func_150ADA20() & 0xFF;
             tail.field2 = func_150ADA20() % 5 + 4;
@@ -908,22 +820,12 @@ void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
         func_15164F0C(arg4, i, (void *)(s32)&data, arg5, group);
     }
 }
-u8 *func_151D8868(s8 *, s32, u8, s32);
-
-typedef struct {
-    s8 field0;
-    u8 pad1;
-    s16 field2;
-    s8 field4;
-    s8 field5;
-    s8 field6;
-    u8 pad7;
-} Game200930EventDescriptor;
+u8 *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    s16 arg5, s32 arg6, s32 arg7) {
     struct {
-        Game200930EventDescriptor descriptor;
+        Game205C90EffectParams descriptor;
         Game200930EventPayload payload;
         u32 pad54;
     } locals;
@@ -933,18 +835,18 @@ void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
     locals.payload.position = *(Vec3f *)arg0;
     locals.payload.value1 = arg1;
     locals.payload.value2 = arg2;
-    locals.descriptor.field0 = 1;
+    locals.descriptor.flags = 1;
     locals.payload.value3 = arg3;
-    locals.descriptor.field2 =
+    locals.descriptor.timer =
         (s16)((func_150ADA20() % (u32)(arg5 + 1)) + arg4);
-    locals.descriptor.field4 = 0;
-    locals.descriptor.field6 = 0;
+    locals.descriptor.strength = 0;
+    locals.descriptor.updateCallback = 0;
     var_s0 = 0;
     if ((gViewLastIndex + 1) > 0) {
         do {
-            locals.descriptor.field5 = 1 << var_s0;
+            locals.descriptor.viewMask = 1 << var_s0;
             locals.payload.index = var_s0;
-            temp_v0 = func_151D8868((s8 *)&locals.descriptor, 0x1C, 0xFF, 0);
+            temp_v0 = func_151D8868(&locals.descriptor, 0x1C, 0xFF, 0);
             if (temp_v0 != 0) {
                 memcpy(temp_v0 + 0x18, &locals.payload, 0x1CU);
             }

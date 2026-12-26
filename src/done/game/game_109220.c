@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_vec.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_109220.c
@@ -113,27 +114,12 @@ typedef struct Game109220Data {
     u8 pad11A[2];
 } Game109220Data;
 
-typedef struct Game109220Spawn {
-    struct {
-        f32 x;
-        f32 y;
-        f32 z;
-    } position;
-    s16 lifetime;
-    u16 flags;
-    s32 callbackSet;
-    u8 pad14;
-    u8 capacity;
-    u8 pad16[2];
-    u8 unknown18[4];
-} Game109220Spawn;
-
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *actor_find_by_id(u8);
 
 void *func_150DBD70(u8 arg0) {
-    Game109220Spawn spawn;
+    TrailEffectParams spawn;
     Game109220Data data;
     TrailEffect *result;
 
@@ -175,7 +161,7 @@ void *func_150DBD70(u8 arg0) {
         data.fieldB4 = 5.0f;
         data.fieldBC = 1.1f;
         spawn.capacity = 0x19;
-        spawn.lifetime = 0x85;
+        spawn.timer = 0x85;
         data.field118 = 0x78;
         data.field28 = 0xFF;
         data.field29 = 0xFF;
@@ -295,7 +281,7 @@ void *func_150DBD70(u8 arg0) {
         data.fieldAC = 18.8f;
         spawn.capacity = 0x1E;
         data.fieldB4 = 15.0f;
-        spawn.lifetime = 0xA0;
+        spawn.timer = 0xA0;
         data.fieldB8 = 12.0f;
         data.fieldBC = 2.75f;
         data.field118 = 0x6E;
@@ -376,47 +362,6 @@ void *func_150DBD70(u8 arg0) {
     }
     return result;
 }
-typedef struct Game109220Emission {
-    void *texture;
-    char pad4[8];
-    s16 frame;
-    s16 frame_rate;
-    s16 position[3];
-    s16 velocity_x;
-    s16 velocity_z;
-    char pad1A[2];
-    u8 fraction_x;
-    u8 fraction_y;
-    u8 fraction_z;
-    s8 callback;
-    s16 velocity_y;
-    s16 acceleration;
-    s16 width;
-    s16 height;
-    s16 lifetime;
-    s8 fade;
-    char pad2B;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 alpha;
-    u8 environment[3];
-    char pad33;
-    u16 flags;
-    char pad36[2];
-} Game109220Emission;
-
-typedef struct Game109220Packet {
-    s32 flags;
-    s16 duration;
-    u8 type, mode;
-    s32 field8, fieldC;
-    u8 selector, alpha, red, green, blue, flag15, flag16, flag17;
-    s32 field18, field1C;
-    u8 field20;
-    s16 field22, field24;
-} Game109220Packet;
-
 typedef struct Game109220Record {
     Vec3f position;
     f32 speed;
@@ -445,7 +390,7 @@ typedef struct Game109220Actor {
 } Game109220Actor;
 
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-void *func_1513C5B0(void *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_10010F30(s32, s32, s32, s32, s32);
 f32 func_150ADA68(void);
 
@@ -509,7 +454,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
             }
             state->fieldD0 += state->fieldCC;
             if (state->fieldD0 > 1.0f) {
-                Game109220Emission particle;
+                Game1944C0MovingEffectParams particle;
                 f32 speed;
                 u8 angle;
                 u8 angle2;
@@ -520,23 +465,23 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 f32 radius;
                 s32 ok;
 
-                particle.fraction_x = 0;
-                particle.fraction_z = 0;
-                particle.fraction_y = 0;
+                particle.fx = 0;
+                particle.fy = 0;
+                particle.fz = 0;
                 particle.red = 0xFF;
                 particle.green = 0xFF;
                 particle.blue = 0xFF;
-                particle.environment[0] = 0;
-                particle.environment[1] = 0;
-                particle.environment[2] = 0;
+                particle.env0 = 0;
+                particle.env1 = 0;
+                particle.env2 = 0;
                 particle.alpha = 0xFF;
                 particle.callback = state->callback;
                 particle.flags = 0x12;
                 particle.frame = 0;
                 ok = 1;
-                particle.frame_rate = state->fieldF8;
-                particle.texture = state->texture;
-                particle.position[1] = (s16)state->field24;
+                particle.step = state->fieldF8;
+                particle.source = state->texture;
+                particle.y = (s16)state->field24;
                 particle.lifetime = state->lifetime;
                 do {
                     speed = func_150ADA68() * state->fieldE0 + state->fieldDC;
@@ -547,14 +492,14 @@ s32 func_150DC558(Game109220Actor *arg0) {
                     sine2 = effect_cos_byte(angle2);
                     cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
                     radius = func_150ADA68() * state->fieldD4;
-                    particle.position[0] = (s16)(record->position.x + radius * cosine1);
-                    particle.position[2] = (s16)(record->position.z + radius * sine1);
-                    particle.velocity_x = (s16)(speed * sine2 * cosine1);
-                    particle.velocity_y = (s16)(-speed * cosine2);
-                    particle.velocity_z = (s16)(speed * sine2 * sine1);
-                    particle.acceleration = (func_150ADA20() % (u32)(state->fieldE8 + 1)) + state->fieldE6;
+                    particle.x = (s16)(record->position.x + radius * cosine1);
+                    particle.z = (s16)(record->position.z + radius * sine1);
+                    particle.vx = (s16)(speed * sine2 * cosine1);
+                    particle.vy = (s16)(-speed * cosine2);
+                    particle.vz = (s16)(speed * sine2 * sine1);
+                    particle.gravity = (func_150ADA20() % (u32)(state->fieldE8 + 1)) + state->fieldE6;
                     particle.fade = (func_150ADA20() % (u32)(state->fieldEC + 1)) + state->fieldEA;
-                    particle.width = particle.height = (s32)(func_150ADA68() * state->fieldF0 + state->fieldEE);
+                    particle.scaleX = particle.scaleY = (s32)(func_150ADA68() * state->fieldF0 + state->fieldEE);
                     if (func_15167D84(&particle, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                         ok = 0;
                     }
@@ -567,29 +512,29 @@ s32 func_150DC558(Game109220Actor *arg0) {
             state->field108 += state->field104;
             if (state->field108 > 1.0f) {
                 f32 size;
-                Game109220Packet packet;
+                QuadEffectParams packet;
                 s32 ok;
 
                 ok = 1;
-                packet.field8 = 0;
-                packet.fieldC = 0;
+                packet.frame = 0;
+                packet.frameSpeed = 0;
                 packet.flags = 1;
-                packet.duration = 0x64;
-                packet.selector = 0xFF;
+                packet.timer = 0x64;
                 packet.alpha = 0xFF;
+                packet.intensity = 0xFF;
                 packet.red = 0;
                 packet.green = 0;
                 packet.blue = 0;
-                packet.flag15 = 0xFF;
-                packet.field18 = 0x30001;
+                packet.colorAlpha = 0xFF;
+                packet.unk_18 = 0x30001;
                 do {
                     size = func_150ADA68() * state->field110 + state->field10C;
                     switch (func_150ADA20() & 1) {
                     case 0:
-                        packet.type = 0x1D;
+                        packet.texture = 0x1D;
                         break;
                     case 1:
-                        packet.type = 0x1E;
+                        packet.texture = 0x1E;
                         break;
                     }
                     if (func_1513C5B0(&packet, 0, 5, 0, record->position.x, state->field100, record->position.z,

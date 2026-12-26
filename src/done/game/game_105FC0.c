@@ -34,15 +34,6 @@ void func_150D8B3C(void *arg0, void *arg1) {
     func_15145740(arg0, &first, &second, arg1,
                   (D_800BE616 != 0) ? 0.84000003f : 1.1520001f);
 }
-typedef struct Game105FC0Spawn {
-    Vec3f position;
-    s16 life;
-    s16 count;
-    s32 callbackSet;
-    s8 updateCallback3;
-    s8 capacity;
-    s32 flags;
-} Game105FC0Spawn;
 typedef struct Game105FC0Payload {
     void *owner;
     u8 kind;
@@ -62,11 +53,11 @@ void func_1000D96C(s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
 void func_150D8B3C(void *, void *);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 guRandom(void);
 
 void func_150D8B88(Actor *owner) {
-    Game105FC0Spawn spawn;
+    TrailEffectParams spawn;
     TrailEffect *object;
     Game105FC0Payload payload;
     Vec3f position;
@@ -98,11 +89,11 @@ void func_150D8B88(Actor *owner) {
             payload.flags &= 0xFFFE;
         }
         spawn.capacity = 0x32;
-        spawn.life = 0x12C;
-        spawn.count = 0x36;
+        spawn.timer = 0x12C;
+        spawn.flags = 0x36;
         spawn.callbackSet = 2;
         spawn.updateCallback3 = 5;
-        spawn.flags = 0;
+        spawn.unk_18 = 0;
         object = func_15147A80(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
         if (object != 0) {
             memcpy(object->data, &payload, 0x50U);
@@ -829,24 +820,6 @@ void func_15153C84(void *, void *, void *, u8, s32);
 void func_15153CCC(void *, void *, void *, u8, s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-typedef struct Game105FC0SparkDescriptor {
-    s32 geometrySet, geometryClear;
-    s16 modes, timer;
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha;
-    u8 red2, green2, blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    Vec3f position;
-    f32 offsetX, offsetY, offsetZ;
-    Vec3f velocity;
-    f32 gravity;
-    u32 flags;
-    u8 visibility[4];
-    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 unk_66[0xA];
-} Game105FC0SparkDescriptor;
-
 typedef struct Game105FC0SparkAux {
     u8 field0, field1, field2, field3;
     f32 x, y, z;
@@ -884,7 +857,7 @@ typedef struct Game105FC0DebrisSpray {
 void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
     Game105FC0Target *target;
     Game105FC0Timer *timer;
-    Game105FC0SparkDescriptor packet;
+    SpriteEffectParams packet;
     Game105FC0SparkAux aux;
 
     timer = arg0->timer;
@@ -902,8 +875,8 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.fadeTime = 0x2E;
                 packet.fadeRate = 5;
                 packet.flags = 0x90DE07;
-                packet.field60 = 8;
-                packet.field61 = 6;
+                packet.unk_60 = 8;
+                packet.unk_61 = 6;
                 packet.updateCallback = 0x24;
                 packet.expiredCallback = -1;
                 packet.geometryClear = 0;
@@ -911,7 +884,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.frameSpeed = 0;
                 packet.drawCallback = -1;
                 packet.callbackSet = 0;
-                packet.field22 = 0x2E;
+                packet.unk_22 = 0x2E;
                 packet.red = 0xDD;
                 packet.green = 0xD3;
                 packet.blue = 0xCD;
@@ -920,10 +893,10 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.green2 = 0x55;
                 packet.blue2 = 0x5A;
                 packet.intensity = 0xFF;
-                packet.field24 = 1.038235f;
-                packet.offsetX = 0.0f;
-                packet.offsetY = 0.0f;
-                packet.offsetZ = 0.0f;
+                packet.unk_24 = 1.038235f;
+                packet.offset.x = 0.0f;
+                packet.offset.y = 0.0f;
+                packet.offset.z = 0.0f;
                 packet.position = arg1->position;
                 packet.velocity = gVectorZero;
                 do {

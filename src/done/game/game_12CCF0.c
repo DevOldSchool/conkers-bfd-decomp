@@ -111,25 +111,18 @@ void func_150FFBDC(Actor *arg0, s32 arg1, s32 arg2) {
     func_15145EA4((s32 *) &sp1C, &sp18,
                   (s32)&arg0->jointMatrices[D_80088BB0], 1);
 }
-void *func_151D8868(s8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150FFC3C(Actor *arg0) {
-    struct {
-        s8 field_0;
-        s8 pad1;
-        s16 field_2;
-        s8 field_4;
-        s8 field_5;
-        s8 field_6;
-    } sp18;
+    Game205C90EffectParams packet;
 
     if (arg0->camera != 0) {
-        sp18.field_0 = 1;
-        sp18.field_2 = (s16)((func_150ADA20(arg0) % 11U) + 0x14);
-        sp18.field_5 = (s8)(1 << arg0->camera->viewIndex);
-        sp18.field_4 = (s8)((func_150ADA20(arg0) & 1) + 7);
-        sp18.field_6 = -1;
-        func_151D8868(&sp18.field_0, 0, 0xFF, 1);
+        packet.flags = 1;
+        packet.timer = (s16)((func_150ADA20(arg0) % 11U) + 0x14);
+        packet.viewMask = (s8)(1 << arg0->camera->viewIndex);
+        packet.strength = (s8)((func_150ADA20(arg0) & 1) + 7);
+        packet.updateCallback = -1;
+        func_151D8868(&packet, 0, 0xFF, 1);
     }
 }
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
@@ -150,23 +143,23 @@ void func_150FFD2C(s32 arg0, Actor *arg1, s32 arg2) {
     }
 }
 typedef struct Game12CCF0Particle {
-    s32 flags, field4;
-    s16 kind, duration;
-    s32 fieldC, field10;
+    s32 geometrySet, geometryClear;
+    s16 modes, timer;
+    s32 frame, frameSpeed;
     u8 color0[4], color1[4];
-    u8 field1C, field1D;
-    s16 field1E, field20, field22;
-    f32 field24, size0, size1;
+    u8 intensity, texture;
+    s16 fadeTime, fadeRate, unk_22;
+    f32 unk_24, halfWidth, halfHeight;
     Vec3f position;
-    Vec3f field3C;
-    Vec3f field48;
-    f32 field54;
-    s32 flags58;
-    s32 field5C;
-    u8 field60, field61;
-    s8 field62, field63, field64;
-    u8 field65, field66;
-    u8 pad67;
+    Vec3f offset;
+    Vec3f velocity;
+    f32 gravity;
+    s32 flags;
+    s32 visibility;
+    u8 unk_60, unk_61;
+    s8 updateCallback, expiredCallback, drawCallback;
+    u8 callbackSet, viewMask;
+    u8 unk_67;
 } Game12CCF0Particle;
 
 void math_spherical_to_vector(s16, s16, f32, void *);
@@ -183,11 +176,11 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     Game12CCF0Colors colors;
 
     count = (func_150ADA20() % 9U) + 0xA;
-    packet.kind = 0x2203;
-    packet.flags = 0x200005;
-    packet.field4 = 0;
-    packet.fieldC = 0;
-    packet.field10 = 0;
+    packet.modes = 0x2203;
+    packet.geometrySet = 0x200005;
+    packet.geometryClear = 0;
+    packet.frame = 0;
+    packet.frameSpeed = 0;
     packet.color0[0] = 0xFF;
     packet.color0[1] = 0xFF;
     packet.color0[2] = 0xFF;
@@ -195,22 +188,22 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     packet.color1[0] = 0xFF;
     packet.color1[1] = 0xFF;
     packet.color1[2] = 0xFF;
-    packet.field1C = 0xFF;
+    packet.intensity = 0xFF;
     packet.position = *(Vec3f *)arg0;
-    packet.field3C = gVectorZero;
-    packet.field1E = 7;
-    packet.field20 = 0x24;
-    packet.field22 = 1;
-    packet.flags58 = 0x4C207;
-    packet.field60 = 0;
-    packet.field61 = 7;
-    packet.field62 = -1;
-    packet.field63 = -1;
-    packet.field64 = -1;
-    packet.field65 = 0;
-    packet.field5C = 0;
-    packet.field66 = 0xFF;
-    packet.field24 = 1.0f;
+    packet.offset = gVectorZero;
+    packet.fadeTime = 7;
+    packet.fadeRate = 0x24;
+    packet.unk_22 = 1;
+    packet.flags = 0x4C207;
+    packet.unk_60 = 0;
+    packet.unk_61 = 7;
+    packet.updateCallback = -1;
+    packet.expiredCallback = -1;
+    packet.drawCallback = -1;
+    packet.callbackSet = 0;
+    packet.visibility = 0;
+    packet.viewMask = 0xFF;
+    packet.unk_24 = 1.0f;
     func_15145974(arg1, &angles.y, &angles.x);
     angles.x = 0.0f;
     x = angles.y * 182.04445f;
@@ -221,20 +214,20 @@ void func_150FFD84(f32 *arg0, f32 *arg1, u8 arg2, s32 group) {
     y -= 0x8A;
     do {
         colors = D_800A2160;
-        packet.field1D = colors.value[func_150ADA20() & 3];
-        packet.duration = (func_150ADA20() % 13U) + 0xA;
+        packet.texture = colors.value[func_150ADA20() & 3];
+        packet.timer = (func_150ADA20() % 13U) + 0xA;
         packet.color1[3] = (func_150ADA20() % 101U) + 0x9B;
-        packet.size0 = packet.size1 = (func_150ADA68() * 155.0f) + 75.0f;
+        packet.halfWidth = packet.halfHeight = (func_150ADA68() * 155.0f) + 75.0f;
         random1 = func_150ADA20();
         random0 = func_150ADA20();
         math_spherical_to_vector((random1 % 21U) + x, (random0 % 21U) + y,
-                      (func_150ADA68() * 20.0f) + 20.0f, &packet.field48);
-        packet.field54 = func_150ADA68() * 0.62100005f + -0.657f;
-        packet.flags58 &= ~0xC0;
+                      (func_150ADA68() * 20.0f) + 20.0f, &packet.velocity);
+        packet.gravity = func_150ADA68() * 0.62100005f + -0.657f;
+        packet.flags &= ~0xC0;
         random1 = (func_150ADA20() & 1) ? 0x80 : 0;
         random0 = (func_150ADA20() & 1) ? 0x40 : 0;
-        packet.flags58 |= (s32)(random0 | random1);
-        func_15130280(&packet, 1, NULL, 0, arg2, group);
+        packet.flags |= (s32)(random0 | random1);
+        func_15130280((SpriteEffectParams *)&packet, 1, NULL, 0, arg2, group);
         count--;
     } while (count > 0);
 }

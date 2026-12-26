@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1355D0.c
@@ -14,32 +15,13 @@ const s32 D_800A2430[1] = { 226 };
 const f32 D_800A2434[1] = { 1.0f };
 
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
-
-typedef struct Game1355D0Packet {
-    s32 countBase;
-    s32 countRange;
-    Vec3f position;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    f32 speedBase;
-    f32 speedRange;
-    f32 gravityBase;
-    f32 gravityRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spinRange;
-} Game1355D0Packet;
 
 void func_15108120(Actor *arg0, u8 arg1, s32 group) {
     Vec3f target;
     Vec3f source;
-    Game1355D0Packet packet;
+    Game152190Config packet;
 
     {
         s16 r;

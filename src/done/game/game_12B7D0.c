@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_12B7D0.c
@@ -131,25 +132,18 @@ void func_151D3E04(void *, f32 *, f32 *, u8, f32);
 void func_150FE794(s32 arg0, s32 arg1, s32 arg2) {
     func_151D3E04((void *) arg0, (f32 *) arg2, (f32 *) &D_800A1FC8, D_80088B94, 0.0f);
 }
-void *func_151D8868(s8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150FE7D4(Actor *arg0) {
-    struct {
-        s8 field_0;
-        s8 pad1;
-        s16 field_2;
-        s8 field_4;
-        s8 field_5;
-        s8 field_6;
-    } sp18;
+    Game205C90EffectParams packet;
 
     if (arg0->camera != 0) {
-        sp18.field_0 = 1;
-        sp18.field_2 = (s16)((func_150ADA20(arg0) % 13U) + 0x14);
-        sp18.field_5 = (s8)(1 << arg0->camera->viewIndex);
+        packet.flags = 1;
+        packet.timer = (s16)((func_150ADA20(arg0) % 13U) + 0x14);
+        packet.viewMask = (s8)(1 << arg0->camera->viewIndex);
         func_150ADA20(arg0);
-        sp18.field_4 = 8;
-        sp18.field_6 = -1;
-        func_151D8868(&sp18.field_0, 0, 0xFF, 1);
+        packet.strength = 8;
+        packet.updateCallback = -1;
+        func_151D8868(&packet, 0, 0xFF, 1);
     }
 }

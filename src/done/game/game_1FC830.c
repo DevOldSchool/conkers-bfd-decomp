@@ -190,27 +190,6 @@ void func_151CF898(Actor *arg0, f32 arg1, f32 arg2) {
         }
     }
 }
-typedef struct Game1FC830ImpactParticle {
-    f32 scale[4];
-    Vec3f angles;
-    f32 unk_1C[3];
-    Vec3f position;
-    f32 motion[7];
-    u32 flags;
-    s16 life;
-    s16 resource;
-    u8 callbackSet;
-    u8 unk_59[3];
-    s32 visibility;
-    u8 values[12];
-    void *owner;
-    u8 ownerKind;
-    u8 unk_71;
-    s16 fadeTime;
-    s16 fadeRate;
-    u8 unk_76[6];
-} Game1FC830ImpactParticle;
-
 typedef struct Game1FC830ImpactSpray {
     Vec3f position;
     f32 sizeBase, sizeRange, growthBase, growthRange, speedBase, speedRange;
@@ -238,7 +217,7 @@ typedef struct Game1FC830ImpactBurst {
 void func_1503F404(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_15143134(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_15132A4C(void *, s32, s32, s32, u8, s32);
+void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
 void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
 void func_1504715C(Game71820Hit *, void *);
@@ -258,46 +237,46 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
                       (s32)&angles.x, (s32)&angles.y, (s32)&angles.z, (s32)&second.x,
                       (s32)&second.y, (s32)&second.z);
         {
-            Game1FC830ImpactParticle particle;
+            ModelEffectParams particle;
             Game1FC830ImpactResources resources;
             u8 i;
 
             resources = D_800AAF40;
-            particle.scale[0] = 1.0f;
-            particle.scale[1] = 0.64900005f;
-            particle.scale[3] = (owner->xz_scale + owner->y_scale) * 0.5f;
-            particle.scale[2] = particle.scale[3];
-            particle.angles = angles;
-            particle.unk_1C[0] = 1.0f;
-            particle.unk_1C[1] = 0.0f;
-            particle.unk_1C[2] = 1.0f;
-            particle.motion[4] = 0.0f;
+            particle.unk_00 = 1.0f;
+            particle.unk_04 = 0.64900005f;
+            particle.unk_0C = (owner->xz_scale + owner->y_scale) * 0.5f;
+            particle.unk_08 = particle.unk_0C;
+            particle.rotation = angles;
+            particle.scale.x = 1.0f;
+            particle.scale.y = 0.0f;
+            particle.scale.z = 1.0f;
+            particle.rotationSpeed.y = 0.0f;
             particle.callbackSet = 0;
             particle.visibility = 0;
-            particle.values[0] = 0xFF;
-            particle.values[2] = 0;
-            particle.values[4] = 0;
-            particle.values[5] = 0;
-            particle.values[6] = 0;
-            particle.values[7] = 0;
-            particle.values[10] = 1;
-            particle.owner = owner;
-            particle.ownerKind = owner->unique_id;
+            particle.alpha = 0xFF;
+            particle.updateCallback2 = 0;
+            particle.unk_64 = 0;
+            particle.wallCallback = 0;
+            particle.expiredCallback = 0;
+            particle.unk_67 = 0;
+            particle.unk_6A = 1;
+            particle.actor = owner;
+            particle.actorKey = owner->unique_id;
             particle.fadeTime = 0xC;
             particle.fadeRate = 0x15;
             particle.flags = 0x39E9;
-            particle.values[1] = 0xD;
-            particle.values[8] = 2;
-            particle.values[3] = 7;
+            particle.updateCallback = 0xD;
+            particle.matrixCallback = 2;
+            particle.groundCallback = 7;
             for (i = 0; i < 7; i++) {
-                particle.resource = resources.ids[i];
+                particle.modelIndex = resources.ids[i];
                 func_15143134(D_800AAEEC[i], &particle.position.x, (s32)owner->jointMatrices);
                 math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 25 - 0x40,
-                              func_150ADA68() * 11.45f + 16.93f, particle.motion);
-                particle.motion[3] = func_150ADA68() * 19.752f + -9.876f;
-                particle.motion[5] = func_150ADA68() * 19.752f + -9.876f;
-                particle.motion[6] = func_150ADA68() * 0.518f + -1.539f;
-                particle.life = func_150ADA20() % 101 + 100;
+                              func_150ADA68() * 11.45f + 16.93f, &particle.velocity.x);
+                particle.rotationSpeed.x = func_150ADA68() * 19.752f + -9.876f;
+                particle.rotationSpeed.z = func_150ADA68() * 19.752f + -9.876f;
+                particle.gravity = func_150ADA68() * 0.518f + -1.539f;
+                particle.timer = func_150ADA20() % 101 + 100;
                 func_15132A4C(&particle, 3, 0xFF, 0, arg1, group);
             }
         }
@@ -653,48 +632,6 @@ typedef struct Game1FC830SprayConfig {
     s32 field40;
 } Game1FC830SprayConfig;
 
-typedef struct Game1FC830SparkPacket {
-    s32 geometrySet;
-    s32 geometryClear;
-    s16 modes;
-    s16 timer;
-    s32 frame;
-    s32 frameSpeed;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 red2;
-    u8 green2;
-    u8 blue2;
-    u8 alpha;
-    u8 intensity;
-    u8 texture;
-    s16 fadeTime;
-    s16 fadeRate;
-    s16 unk_22;
-    f32 unk_24;
-    f32 halfWidth;
-    f32 halfHeight;
-    Vec3f position;
-    Vec3f origin;
-    Vec3f velocity;
-    f32 gravity;
-    s32 flags;
-    s32 visibility;
-    s8 unk_60;
-    s8 unk_61;
-    s8 updateCallback;
-    s8 expiredCallback;
-    s8 drawCallback;
-    s8 callbackSet;
-    u8 viewMask;
-    u8 unk_67;
-    s16 minSize;
-    u8 unk_6A[2];
-    f32 maxSize;
-} Game1FC830SparkPacket;
-
 typedef struct Game1FC830Spark {
     u8 unk_00[0xA8];
     void *unk_A8;
@@ -785,7 +722,7 @@ void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
         }
         if (func_1514F6E8(&emitter) != 0) {
             s32 count;
-            Game1FC830SparkPacket packet;
+            SpriteEffectParams packet;
             f32 spread;
             Game1FC830Spark *result;
 
@@ -807,7 +744,7 @@ void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
             packet.alpha = 0;
             packet.intensity = 0xFF;
             packet.position = position;
-            packet.origin = gVectorZero;
+            packet.offset = gVectorZero;
             packet.unk_22 = 1;
             packet.flags = 0xC007;
             packet.unk_24 = 1.0f;
@@ -993,63 +930,56 @@ void func_151D13E0(TimedEffect *arg0) {
         temp_v0->trail = 0;
     }
 }
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_151D1448(TimedEffect *arg0) {
     Game1FC830ParticlePacket *link;
     struct {
-        Vec3f position;
-        s16 type;
-        s16 subtype;
-        s32 mode;
-        u8 flag;
-        u8 value;
-        u8 pad_16[2];
-        s32 reserved;
         u8 *object;
         f32 zero;
         u8 color;
-        u8 pad_25[3];
+        u8 pad_09[3];
         f32 range;
         f32 width;
         f32 height;
         f32 extent;
         f32 source_value;
-    } packet;
+    } trail;
+    TrailEffectParams params;
     Actor *state;
     TrailEffect *result;
 
     link = (Game1FC830ParticlePacket *)(arg0 + 1);
     state = link->object;
-    packet.object = (u8 *)arg0;
-    packet.color = 0xFF;
-    packet.zero = 0.0f;
+    trail.object = (u8 *)arg0;
+    trail.color = 0xFF;
+    trail.zero = 0.0f;
     if (state->id == 0x25) {
-        packet.range = 800.0f;
-        packet.width = 36.0f;
-        packet.height = 50.0f;
-        packet.extent = 200.0f;
+        trail.range = 800.0f;
+        trail.width = 36.0f;
+        trail.height = 50.0f;
+        trail.extent = 200.0f;
     } else {
         if (gViewLastIndex > 0) {
-            packet.range = 260.0f;
+            trail.range = 260.0f;
         } else {
-            packet.range = 500.0f;
+            trail.range = 500.0f;
         }
-        packet.width = 40.0f;
-        packet.height = 40.0f;
-        packet.extent = 180.0f;
+        trail.width = 40.0f;
+        trail.height = 40.0f;
+        trail.extent = 180.0f;
     }
-    packet.source_value = ((Actor *)link->object)->xz_scale;
-    packet.value = 0x19;
-    packet.position = link->callback_position;
-    packet.type = 0x12C;
-    packet.subtype = 0x36;
-    packet.mode = 0x13;
-    packet.flag = 6;
-    packet.reserved = 0;
-    result = func_15147A80(&packet, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0->unk_0C, arg0->link.group);
+    trail.source_value = ((Actor *)link->object)->xz_scale;
+    params.capacity = 0x19;
+    params.position = link->callback_position;
+    params.timer = 0x12C;
+    params.flags = 0x36;
+    params.callbackSet = 0x13;
+    params.updateCallback3 = 6;
+    params.unk_18 = 0;
+    result = func_15147A80(&params, (void *)0x20, 0x28, 0, 0x11, 0x12, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     if (result != 0) {
-        memcpy(result->data, &packet.object, 0x20);
+        memcpy(result->data, &trail.object, 0x20);
         link->trail = result;
     }
 }

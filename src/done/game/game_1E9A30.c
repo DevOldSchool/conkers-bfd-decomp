@@ -482,28 +482,12 @@ s32 func_151BD42C(BloodSprayEffect *arg0) {
     *(s16 *)(arg0 + 1) = 0;
     return 1;
 }
-typedef struct Game1E9A30Particle {
-    s32 geometrySet, geometryClear;
-    s16 modes, lifetime;
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha, red1, green1, blue1;
-    u8 alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    f32 x, y, z;
-    f32 originX, originY, originZ;
-    f32 vx, vy, vz, gravity;
-    s32 flags, unused5C;
-    s8 field60, field61, updateCallback, expiredCallback, drawCallback, callbackSet;
-    u8 pad66[0xA];
-} Game1E9A30Particle;
-
 typedef struct Game1E9A30Owner {
     void *object;
     u8 id;
 } Game1E9A30Owner;
 
-void *func_15130374(void *, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 f32 func_150ADA68(void);
 
 /* What follows the SpriteEffect that func_151BD43C makes. */
@@ -514,7 +498,7 @@ typedef struct Game1E9A30Payload {
 } Game1E9A30Payload;
 
 void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
-    Game1E9A30Particle particle;
+    SpriteEffectParams particle;
     f32 scale;
     SpriteEffect *spawned;
     Game1E9A30Owner owner;
@@ -532,40 +516,40 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
         particle.fadeTime = 0x14;
         particle.fadeRate = 0xC;
         particle.flags = ((func_150ADA20() & 1) ? 0x40 : 0) | (((func_150ADA20() & 1) ? 0x80 : 0) | 7) | 0x8000 | 0x4000 | 0x1000 | 0x800 | 0x400 | 0x200;
-        particle.field60 = 3;
-        particle.field61 = 3;
+        particle.unk_60 = 3;
+        particle.unk_61 = 3;
         particle.expiredCallback = -1;
         particle.drawCallback = -1;
         particle.callbackSet = 7;
-        particle.field22 = 0x22;
+        particle.unk_22 = 0x22;
         particle.red = 0xDD;
         particle.green = 0xD3;
         particle.blue = 0xCD;
         particle.colorAlpha = 0xFF;
-        particle.red1 = 0x57;
-        particle.green1 = 0x55;
-        particle.blue1 = 0x5A;
+        particle.red2 = 0x57;
+        particle.green2 = 0x55;
+        particle.blue2 = 0x5A;
         scale = 0.934719f;
-        particle.field24 = 1.034358f;
+        particle.unk_24 = 1.034358f;
         particle.alpha = func_150ADA20() % 156U + 0x64;
         particle.intensity = 0xFF;
-        particle.lifetime = func_150ADA20() % 18U + 0x19;
+        particle.timer = func_150ADA20() % 18U + 0x19;
         particle.halfWidth = particle.halfHeight = func_150ADA68() * 53.0f + 49.0f;
-        particle.vx = (arg1->x - arg0->x) * arg5->unk_74;
-        particle.vy = (arg1->y - arg0->y) * arg5->unk_74;
-        particle.vz = (arg1->z - arg0->z) * arg5->unk_74;
-        particle.x = arg0->x - arg5->actor->x_position;
-        particle.y = arg0->y - arg5->actor->y_position;
-        particle.z = arg0->z - arg5->actor->z_position;
-        particle.x += particle.vx * arg4;
-        particle.y += particle.vy * arg4;
-        particle.z += particle.vz * arg4;
+        particle.velocity.x = (arg1->x - arg0->x) * arg5->unk_74;
+        particle.velocity.y = (arg1->y - arg0->y) * arg5->unk_74;
+        particle.velocity.z = (arg1->z - arg0->z) * arg5->unk_74;
+        particle.position.x = arg0->x - arg5->actor->x_position;
+        particle.position.y = arg0->y - arg5->actor->y_position;
+        particle.position.z = arg0->z - arg5->actor->z_position;
+        particle.position.x += particle.velocity.x * arg4;
+        particle.position.y += particle.velocity.y * arg4;
+        particle.position.z += particle.velocity.z * arg4;
         owner.object = arg5->actor;
         owner.id = arg5->actor->unique_id;
         particle.updateCallback = 0x13;
-        particle.originX = arg5->actor->x_position;
-        particle.originY = arg5->actor->y_position;
-        particle.originZ = arg5->actor->z_position;
+        particle.offset.x = arg5->actor->x_position;
+        particle.offset.y = arg5->actor->y_position;
+        particle.offset.z = arg5->actor->z_position;
         spawned = func_15130374(&particle, 1, 0x10, arg5->unk_0C, arg5->link.group);
         if (spawned != NULL) {
             memcpy(&((Game1E9A30Payload *)(spawned + 1))->drag, &scale, 4);
@@ -606,34 +590,8 @@ void func_151BD7F4(Actor *arg0) {
     sp.sp1C = arg0->unique_id;
     func_151494E0(&sp, 0x3B);
 }
-void *func_1513D2F0(void *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, void *, u8, u8, u8, u8, s8, u8, s32);
-
-typedef struct Game1E9A30BurstEffect {
-    u8 texture;
-    u8 callbackSet;
-    s16 modes;
-    s16 lifetime;
-    u8 pad06[2];
-    s32 frame;
-    s32 frameSpeed;
-    u8 color[4];
-    f32 width;
-    f32 height;
-    Vec3f position;
-    Vec3f field28;
-    f32 field34;
-    f32 field38;
-    f32 field3C;
-    s32 flags;
-    u8 alpha;
-    u8 intensity;
-    u8 field46;
-    u8 field47;
-    s32 visibility;
-    u8 viewMask;
-    u8 pad4D[0xB];
-} Game1E9A30BurstEffect;
+void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E9A30BurstGlowShape {
     f32 field00;
@@ -685,7 +643,7 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
         memcpy(data, &burst, sizeof(burst));
         {
             Game127060BurstSpark spark;
-            Game1E9A30BurstEffect sparkEffect;
+            BeamEffectParams sparkEffect;
 
             spark.field58 = 0;
             spark.field54 = (owner->xz_scale + owner->y_scale) * 0.5f;
@@ -709,13 +667,13 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
             sparkEffect.texture = 0x5F;
             sparkEffect.callbackSet = 8;
             sparkEffect.modes = 0x2203;
-            sparkEffect.lifetime = 0x12C;
+            sparkEffect.timer = 0x12C;
             sparkEffect.frame = 0;
             sparkEffect.frameSpeed = 0;
-            sparkEffect.color[0] = 0xFF;
-            sparkEffect.color[1] = 0xFF;
-            sparkEffect.color[2] = 0xFF;
-            sparkEffect.color[3] = 0xFF;
+            sparkEffect.red = 0xFF;
+            sparkEffect.green = 0xFF;
+            sparkEffect.blue = 0xFF;
+            sparkEffect.colorAlpha = 0xFF;
             spark.field14 = 0.1042563f;
             spark.field20 = 0.5197371f;
             spark.field1C = 0.34404588f;
@@ -723,15 +681,15 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
             spark.field30 = 95.0f;
             spark.field34 = 207.5f;
             sparkEffect.position = gVectorZero;
-            sparkEffect.field28 = gVectorZero;
-            sparkEffect.field34 = 1.0f;
-            sparkEffect.field38 = 1.0f;
-            sparkEffect.field3C = 1.0f;
+            sparkEffect.unk_28 = gVectorZero;
+            sparkEffect.unk_34.x = 1.0f;
+            sparkEffect.unk_34.y = 1.0f;
+            sparkEffect.unk_34.z = 1.0f;
             sparkEffect.flags = 0x40EC0000;
             sparkEffect.alpha = 0;
             sparkEffect.intensity = 0xFF;
-            sparkEffect.field46 = 0;
-            sparkEffect.field47 = 7;
+            sparkEffect.unk_46 = 0;
+            sparkEffect.unk_47 = 7;
             sparkEffect.visibility = 0;
             for (spark.index = 0; spark.index < 2; spark.index++) {
                 data->sparks[spark.index] = func_1513D2F0(&sparkEffect, D_800A4AA0, 0, 0x25, 0, 0x1D,
@@ -743,7 +701,7 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
         }
         {
             Game1E9A30BurstGlowShape shape;
-            Game1E9A30BurstEffect glowEffect;
+            BeamEffectParams glowEffect;
             Game127060BurstGlow glow;
 
             glow.field00 = 0;
@@ -783,25 +741,25 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
             glowEffect.texture = 0x60;
             glowEffect.callbackSet = 3;
             glowEffect.modes = 0x2203;
-            glowEffect.lifetime = 0x12C;
+            glowEffect.timer = 0x12C;
             glowEffect.frame = 0;
             glowEffect.frameSpeed = 0;
-            glowEffect.color[0] = 0xFF;
-            glowEffect.color[1] = 0xFF;
-            glowEffect.color[2] = 0xFF;
-            glowEffect.color[3] = 0xFF;
+            glowEffect.red = 0xFF;
+            glowEffect.green = 0xFF;
+            glowEffect.blue = 0xFF;
+            glowEffect.colorAlpha = 0xFF;
             glowEffect.width = 100.0f;
             glowEffect.height = 100.0f;
             glowEffect.position = gVectorZero;
-            glowEffect.field28 = gVectorZero;
-            glowEffect.field34 = 1.0f;
-            glowEffect.field38 = 1.0f;
-            glowEffect.field3C = 1.0f;
+            glowEffect.unk_28 = gVectorZero;
+            glowEffect.unk_34.x = 1.0f;
+            glowEffect.unk_34.y = 1.0f;
+            glowEffect.unk_34.z = 1.0f;
             glowEffect.flags = 0xCD2002;
             glowEffect.alpha = 0xFF;
             glowEffect.intensity = 0xFF;
-            glowEffect.field46 = 0;
-            glowEffect.field47 = 7;
+            glowEffect.unk_46 = 0;
+            glowEffect.unk_47 = 7;
             glowEffect.visibility = 0;
             glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {

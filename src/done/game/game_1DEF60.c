@@ -43,29 +43,13 @@ typedef struct Game1DEF60Emitter {
     } link;
 } Game1DEF60Emitter;
 
-/* The spawn helper copies the entire 0x70-byte descriptor. */
-typedef struct Game1DEF60Billboard {
-    s32 geometrySet, geometryClear;
-    s16 kind, lifetime;
-    s32 frame, frameSpeed;
-    u8 color[10];
-    s16 fadeTime, fadeRate, field22;
-    f32 size, halfWidth, halfHeight;
-    f32 position[3], offset[3];
-    f32 velocity[3], gravity;
-    u32 flags;
-    s32 visibility;
-    s8 modes[4];
-    u8 pad64[0xC];
-} Game1DEF60Billboard;
-
 f32 func_150ADA68(void);
-void *func_15130374(void *, u8, s32, u8, s32);
+void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
 void func_15143134(const f32 *, f32 *, s32);
 
 void func_151B1B34(Game1DEF60Emitter *arg0) {
     struct Game1DEF60Link *link;
-    Game1DEF60Billboard descriptor;
+    SpriteEffectParams descriptor;
     u8 *result;
     f32 spin;
     Vec3f left;
@@ -85,34 +69,34 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
 
                 func_15143134(&rightOffset.x, &right.x, (s32)&link->owner->jointMatrices[25]);
             }
-            descriptor.color[9] = 0x29;
-            descriptor.kind = 0xE03;
+            descriptor.texture = 0x29;
+            descriptor.modes = 0xE03;
             descriptor.geometrySet = 0x200005;
-            descriptor.color[4] = 0xB0;
-            descriptor.color[5] = 0xA0;
-            descriptor.color[6] = 0x2A;
-            descriptor.color[0] = 0x40;
-            descriptor.color[1] = 0xB;
-            descriptor.color[2] = 0x6A;
+            descriptor.red2 = 0xB0;
+            descriptor.green2 = 0xA0;
+            descriptor.blue2 = 0x2A;
+            descriptor.red = 0x40;
+            descriptor.green = 0xB;
+            descriptor.blue = 0x6A;
             descriptor.geometryClear = 0;
             descriptor.frame = 0;
             descriptor.frameSpeed = 0;
-            descriptor.color[3] = 0xFF;
-            descriptor.color[8] = 0xFF;
-            descriptor.modes[0] = 3;
-            descriptor.modes[1] = 3;
+            descriptor.colorAlpha = 0xFF;
+            descriptor.intensity = 0xFF;
+            descriptor.unk_60 = 3;
+            descriptor.unk_61 = 3;
             descriptor.gravity = 0.0f;
             descriptor.flags = 0xE05;
-            descriptor.modes[2] = 0xA;
-            descriptor.modes[3] = -1;
+            descriptor.updateCallback = 0xA;
+            descriptor.expiredCallback = -1;
             descriptor.fadeTime = 0x1E;
             descriptor.fadeRate = 8;
-            descriptor.field22 = 0x32;
-            descriptor.size = 1.0270001f;
+            descriptor.unk_22 = 0x32;
+            descriptor.unk_24 = 1.0270001f;
             spin = 0.924f;
             do {
-                descriptor.lifetime = func_150ADA20() % 41U + 0x1E;
-                descriptor.color[7] = func_150ADA20() % 156U + 0x64;
+                descriptor.timer = func_150ADA20() % 41U + 0x1E;
+                descriptor.alpha = func_150ADA20() % 156U + 0x64;
                 descriptor.halfWidth = descriptor.halfHeight = func_150ADA68() * 104.0f + 199.0f;
                 {
                     f32 *origin;
@@ -122,16 +106,16 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
                     origin = (func_150ADA20() & 1) ? &left.x : &right.x;
                     heading = (link->owner->facingAngle >> 8) + 0x40;
                     yaw = func_150ADA20() % 100U + heading - 0x31;
-                    math_polar_to_xy(yaw, 36.0f, &descriptor.position[0], &descriptor.position[2]);
+                    math_polar_to_xy(yaw, 36.0f, &descriptor.position.x, &descriptor.position.z);
                     /* The reference stores 0.0f to descriptor+0x34 here
                        (151B1E2C) before the origin copy below overwrites it. */
-                    descriptor.position[1] = 0.0f;
-                    descriptor.position[0] += origin[0];
-                    descriptor.position[1] = origin[1];
-                    descriptor.position[2] += origin[2];
+                    descriptor.position.y = 0.0f;
+                    descriptor.position.x += origin[0];
+                    descriptor.position.y = origin[1];
+                    descriptor.position.z += origin[2];
                     math_polar_to_xy(yaw, (func_150ADA68() * 1497.0f + 995.0f) * 0.01f,
-                                  &descriptor.velocity[0], &descriptor.velocity[2]);
-                    descriptor.velocity[1] = 0.0f;
+                                  &descriptor.velocity.x, &descriptor.velocity.z);
+                    descriptor.velocity.y = 0.0f;
                 }
                 descriptor.flags &= ~0xC0;
                 if (func_150ADA20() & 1) {

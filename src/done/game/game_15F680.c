@@ -228,15 +228,6 @@ void func_151325C8(ModelEffect *arg0) {
         memory_set_tag((void *)(s32)arg0->lights.ambient, 4);
     }
 }
-typedef struct Game15F680Source {
-    u8 pad0[0x34];
-    Vec3f velocity;
-    u8 pad40[0x10];
-    s32 flags;
-    u8 pad54[2];
-    u16 index;
-} Game15F680Source;
-
 typedef struct Game15F680Params {
     f32 unk0;
     u8 pad4[0x14];
@@ -280,7 +271,7 @@ s32 model_resource_load_by_lookup_selector(s32, struct ModelResourceNode *, void
 void *func_1515D480(s32);
 void effect_unlink(void *);
 
-void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
+void *func_1513264C(ModelEffectParams *src, s32 arg1, s32 arg2, Game15F680Params *arg3, s32 arg4, u8 arg5,
                     s32 group) {
     Game15F680Instance *obj;
     ModelResourceNode *node;
@@ -293,14 +284,14 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
     if (obj == NULL) {
         return NULL;
     }
-    if (D_800DC468[src->index] == 0) {
+    if (D_800DC468[src->modelIndex] == 0) {
         node = memory_alloc(0x10, 1, 2, (src->flags & 0x400000) ? 2 : 1);
         if (node == NULL) {
             effect_unlink(obj);
             memory_free(obj);
             return NULL;
         }
-        if (model_resource_load_by_lookup_selector(src->index, node, obj) != 0) {
+        if (model_resource_load_by_lookup_selector(src->modelIndex, node, obj) != 0) {
             node->next = D_800DC460;
             if (node->next != NULL) {
                 node->next->prev = node;
@@ -309,7 +300,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             }
             D_800DC460 = node;
             node->prev = NULL;
-            node->index = src->index;
+            node->index = src->modelIndex;
             if (src->flags & 0x100000) {
                 if (gLevel == LEVEL_W1_WINDMILL_EXPLODED || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W2_HARBOUR || D_800BE616 != 0 ||
                     gLevel == LEVEL_W1_BRONTO_CAVERN) {
@@ -331,7 +322,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
 
         node = D_800DC460;
         count = 100;
-        while (node->index != src->index) {
+        while (node->index != src->modelIndex) {
             count--;
             node = node->next;
             if (count <= 0) {
@@ -344,7 +335,7 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
             return NULL;
         }
     }
-    D_800DC468[src->index]++;
+    D_800DC468[src->modelIndex]++;
     obj->node = node;
     memcpy(obj->copy, src, 0x7C);
     obj->unk149 = 0;
@@ -380,9 +371,9 @@ void *func_1513264C(Game15F680Source *src, s32 arg1, s32 arg2, Game15F680Params 
     obj->flags &= ~0x200000;
     return obj;
 }
-void *func_1513264C(Game15F680Source *, s32, s32, Game15F680Params *, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, Game15F680Params *, s32, u8, s32);
 
-void *func_15132A4C(void *src, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
+void *func_15132A4C(ModelEffectParams *src, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
     return func_1513264C(src, arg1, arg2, 0, arg3, arg4, group);
 }
 typedef s32 (*Game15F680Callback)(void *, void *);
@@ -643,7 +634,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game15F680EventCallback callback;
     s32 index;
 
-    if (arg2 == 0x1B && arg0->unk_66 == 0x22) {
+    if (arg2 == 0x1B && arg0->modelIndex == 0x22) {
         func_151B9660(arg0);
     }
     if (arg2 == 0x2D) {

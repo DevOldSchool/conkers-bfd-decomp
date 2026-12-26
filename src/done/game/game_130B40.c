@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_130B40.c
@@ -24,29 +25,10 @@ const Game130B40Scale D_800A2354 = { 1.0f };
 void level_wmp_main_war_update(s32 arg0) {
     func_15103828();
 }
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
-
-typedef struct Game130B40Params {
-    s32 countBase;
-    s32 countRange;
-    Vec3i field_8;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    f32 speedBase;
-    f32 speedRange;
-    f32 gravityBase;
-    f32 gravityRange;
-    s16 lifeBase;
-    s16 lifeRange;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spinRange;
-} Game130B40Params;
+void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_151036B4(Vec3i *arg0, u8 arg1, s32 group) {
-    Game130B40Params params;
+    Game152190Config params;
     Game130B40Word word1;
     Game130B40Scale word2;
 
@@ -54,7 +36,7 @@ void func_151036B4(Vec3i *arg0, u8 arg1, s32 group) {
     word2 = D_800A2354;
     params.countBase = 8;
     params.countRange = 4;
-    params.field_8 = *arg0;
+    params.position = *(Vec3f *)arg0;
     params.speedBase = 8.0f;
     params.speedRange = 4.0f;
     params.yawBase = 0;

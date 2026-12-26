@@ -39,25 +39,6 @@ void func_150AF2E0(void *arg0, Zone *arg1) {
     temp_v0 = arg1->y;
     func_151CF898(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
 }
-typedef struct GameAF328Packet {
-    u32 geometrySet;
-    s32 geometryClear;
-    s16 modes, timer;
-    s32 frame, frameSpeed;
-    u8 red, green, blue, colorAlpha, red2, green2;
-    u8 blue2, alpha, intensity, texture;
-    s16 fadeTime, fadeRate, field22;
-    f32 field24, halfWidth, halfHeight;
-    Vec3f position;
-    f32 offsetX, offsetY, offsetZ, velocityX, velocityY, velocityZ;
-    f32 gravity;
-    u32 spriteFlags;
-    u8 pad5C[4];
-    u8 field60, field61, updateCallback;
-    s8 expiredCallback, drawCallback;
-    u8 callbackSet;
-    u8 pad66[0xA];
-} GameAF328Packet;
 typedef struct GameAF328Extension {
     u8 field0, field1, field2, field3;
     f32 x, y, scale;
@@ -67,7 +48,7 @@ void *memcpy(void *, const void *, u32);
 
 void func_150AF328(TimedEffect *arg0) {
     GameAF328State *state;
-    GameAF328Packet packet;
+    SpriteEffectParams packet;
 
     state = (GameAF328State *)(arg0 + 1);
     state->counter += (1352.0f + func_150ADA68() * 1698.0f) * 0.0001f * gFrameTimeStep;
@@ -79,9 +60,9 @@ void func_150AF328(TimedEffect *arg0) {
         packet.geometrySet = 0x200005;
         packet.fadeTime = 0x46;
         packet.fadeRate = 3;
-        packet.spriteFlags = 0x80DE07;
-        packet.field60 = 8;
-        packet.field61 = 6;
+        packet.flags = 0x80DE07;
+        packet.unk_60 = 8;
+        packet.unk_61 = 6;
         extension.field0 = 0;
         extension.field1 = 0;
         packet.geometryClear = 0;
@@ -91,7 +72,7 @@ void func_150AF328(TimedEffect *arg0) {
         packet.expiredCallback = -1;
         packet.drawCallback = -1;
         packet.callbackSet = 0;
-        packet.field22 = 0x46;
+        packet.unk_22 = 0x46;
         packet.red = 0xC7;
         packet.green = 0x78;
         packet.blue = 8;
@@ -100,14 +81,14 @@ void func_150AF328(TimedEffect *arg0) {
         packet.green2 = 0xE;
         packet.blue2 = 0;
         packet.intensity = 0xFF;
-        packet.field24 = 1.021029f;
+        packet.unk_24 = 1.021029f;
         packet.position = state->position;
-        packet.offsetX = 0.0f;
-        packet.offsetY = 0.0f;
-        packet.offsetZ = 0.0f;
-        packet.velocityX = 0.0f;
-        packet.velocityY = 0.0f;
-        packet.velocityZ = 0.0f;
+        packet.offset.x = 0.0f;
+        packet.offset.y = 0.0f;
+        packet.offset.z = 0.0f;
+        packet.velocity.x = 0.0f;
+        packet.velocity.y = 0.0f;
+        packet.velocity.z = 0.0f;
         do {
             SpriteEffect *result;
             extension.field2 = func_150ADA20() % 5U + 4;
@@ -115,8 +96,8 @@ void func_150AF328(TimedEffect *arg0) {
             extension.x = func_150ADA68() * 11.0f;
             extension.y = func_150ADA68() * 11.0f;
             packet.gravity = func_150ADA68() * 0.172f + 0.098000005f;
-            packet.spriteFlags &= ~0xC0;
-            packet.spriteFlags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
+            packet.flags &= ~0xC0;
+            packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
             packet.alpha = func_150ADA20() % 101U + 0x64;
             packet.timer = func_150ADA20() % 51U + 0x50;
             packet.halfWidth = packet.halfHeight = func_150ADA68() * 71.0f + 80.0f;
@@ -185,21 +166,6 @@ typedef struct GameDC6B0SmokeSource {
     GameDC6B0SmokeTimers timers;
 } GameDC6B0SmokeSource;
 
-typedef struct GameDC6B0SmokePacket {
-    f32 x, y;
-    f32 halfWidth, halfHeight;
-    u8 texture;
-    u8 pad11;
-    s16 lifetime, flags, fadeTime, fadeRate;
-    u8 color0, envRed, envGreen, envBlue, envAlpha;
-    u8 primRed, primGreen, primBlue, primAlpha, color9;
-    s32 renderFlags, geometrySet, geometryClear, renderMode, combineMode, renderFlags2, renderFlags3;
-    u8 primMode, envMode;
-    u8 pad42[2];
-    u8 view;
-    u8 pad45[0x13];
-} GameDC6B0SmokePacket;
-
 typedef struct GameDC6B0SmokeMotion {
     f32 x, y, speed, angle;
 } GameDC6B0SmokeMotion;
@@ -210,10 +176,10 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
     ScreenEffect *result;
     struct {
         GameDC6B0SmokeMotion motion;
-        GameDC6B0SmokePacket packet;
+        ScreenEffectParams packet;
     } puff;
     GameDC6B0SmokeTimers *timers;
-    GameDC6B0SmokePacket spark;
+    ScreenEffectParams spark;
 
     timers = &arg0->timers;
     timers->puff -= gFrameTicks;
@@ -228,23 +194,23 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         puff.packet.texture = 0xFF;
         puff.packet.halfWidth = 1.0f;
         puff.packet.halfHeight = 115.0f;
-        puff.packet.lifetime = func_150ADA20() % 71U + 20;
-        if (arg0->maxLifetime < puff.packet.lifetime) {
-            puff.packet.lifetime = arg0->maxLifetime;
+        puff.packet.timer = func_150ADA20() % 71U + 20;
+        if (arg0->maxLifetime < puff.packet.timer) {
+            puff.packet.timer = arg0->maxLifetime;
         }
         puff.packet.flags = 0x21;
         puff.packet.fadeTime = 1;
         puff.packet.fadeRate = 0xFF;
-        puff.packet.color0 = 0;
-        puff.packet.envRed = 0xFF;
-        puff.packet.envGreen = 0xFF;
-        puff.packet.envBlue = 0xFF;
-        puff.packet.envAlpha = func_150ADA20() % 71U + 40;
-        puff.packet.primRed = 0xFF;
-        puff.packet.primGreen = 0xFF;
-        puff.packet.primBlue = 0xFF;
-        puff.packet.primAlpha = 0xFF;
-        puff.packet.color9 = 0xFF;
+        puff.packet.eventCallback = 0;
+        puff.packet.env[0] = 0xFF;
+        puff.packet.env[1] = 0xFF;
+        puff.packet.env[2] = 0xFF;
+        puff.packet.env[3] = func_150ADA20() % 71U + 40;
+        puff.packet.prim[0] = 0xFF;
+        puff.packet.prim[1] = 0xFF;
+        puff.packet.prim[2] = 0xFF;
+        puff.packet.prim[3] = 0xFF;
+        puff.packet.unk_23 = 0xFF;
         puff.packet.renderFlags = 0;
         puff.packet.geometrySet = 0x200004;
         puff.packet.geometryClear = 0x1F0601;
@@ -267,23 +233,23 @@ void func_150AF7C4(GameDC6B0SmokeSource *arg0) {
         spark.y = func_150ADA68() * 200.0f + -100.0f;
         spark.halfWidth = spark.halfHeight = 2.0f * func_150ADA68() + 1.0f;
         spark.texture = func_151D8E6C();
-        spark.lifetime = func_150ADA20() % 7U + 5;
-        if (arg0->maxLifetime < spark.lifetime) {
-            spark.lifetime = arg0->maxLifetime;
+        spark.timer = func_150ADA20() % 7U + 5;
+        if (arg0->maxLifetime < spark.timer) {
+            spark.timer = arg0->maxLifetime;
         }
         spark.flags = 1 | (func_150ADA20() ? 2 : 0) | (func_150ADA20() ? 4 : 0) | 0x20;
         spark.fadeTime = 1;
         spark.fadeRate = 0xFF;
-        spark.color0 = 0;
-        spark.envRed = 0xFF;
-        spark.envGreen = 0xFF;
-        spark.envBlue = 0xFF;
-        spark.envAlpha = func_150ADA20() % 121U + 80;
-        spark.primRed = 0xFF;
-        spark.primGreen = 0xFF;
-        spark.primBlue = 0xFF;
-        spark.primAlpha = 0xFF;
-        spark.color9 = 0xFF;
+        spark.eventCallback = 0;
+        spark.env[0] = 0xFF;
+        spark.env[1] = 0xFF;
+        spark.env[2] = 0xFF;
+        spark.env[3] = func_150ADA20() % 121U + 80;
+        spark.prim[0] = 0xFF;
+        spark.prim[1] = 0xFF;
+        spark.prim[2] = 0xFF;
+        spark.prim[3] = 0xFF;
+        spark.unk_23 = 0xFF;
         spark.renderFlags = 0;
         spark.geometrySet = 0x200004;
         spark.geometryClear = 0x1F0601;
@@ -385,41 +351,18 @@ void level_the_windmill_update(s32 arg0) {
     func_150AF200(0xDF, 0xDE);
 }
 
-typedef struct GameDC6B0Packet {
-    f32 field0, field4, field8, fieldC;
-    f32 rotationX, rotationY, rotationZ;
-    Vec3f scale;
-    Vec3f position;
-    Vec3f velocity;
-    Vec3f rotationSpeed;
-    f32 gravity;
-    s32 flags;
-    s16 timer, field56;
-    u8 callbackSet;
-    u8 pad59[3];
-    s32 visibility;
-    u8 alpha, updateCallback, updateCallback2, groundCallback;
-    u8 field64, wallCallback, expiredCallback, field67;
-    u8 matrixCallback, pad69, field6A, pad6B;
-    s32 actor;
-    u8 actorKey, pad71;
-    s16 fadeTime, fadeRate;
-    u8 pad76[2];
-    s32 soundHandle;
-} GameDC6B0Packet;
-
 typedef struct GameDC6B0Link {
     void *object;
     s32 zero;
 } GameDC6B0Link;
 
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
-    GameDC6B0Packet packet;
+    ModelEffectParams packet;
     Vec3f delta;
     f32 length;
     f32 inverse_length;
@@ -432,31 +375,31 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
     delta.y = arg1->y - arg0->y;
     delta.z = arg1->z - arg0->z;
     if (vector_normalize(&delta.x, &delta.x, &length, &inverse_length) != 0) {
-        packet.field4 = packet.field0 = 1.0f;
-        packet.field8 = packet.fieldC = 0.7f;
+        packet.unk_04 = packet.unk_00 = 1.0f;
+        packet.unk_08 = packet.unk_0C = 0.7f;
         packet.position = *arg0;
         packet.velocity.x = delta.x * 80.0f;
         packet.velocity.y = delta.y * 80.0f;
         packet.velocity.z = delta.z * 80.0f;
-        func_15145974(&packet.velocity, &packet.rotationY, &packet.rotationX);
+        func_15145974(&packet.velocity, &packet.rotation.y, &packet.rotation.x);
         packet.scale.z = packet.scale.y = packet.scale.x = 1.0f;
-        packet.rotationZ = 0.0f;
+        packet.rotation.z = 0.0f;
         packet.rotationSpeed = gVectorZero;
         packet.flags = 0x19A0;
         packet.timer = 0x12C;
-        packet.field56 = 0xD2;
+        packet.modelIndex = 0xD2;
         packet.callbackSet = 7;
         packet.visibility = 0;
         packet.alpha = 0xFF;
         packet.updateCallback = 8;
         packet.updateCallback2 = 0;
         packet.groundCallback = 0;
-        packet.field64 = 0;
+        packet.unk_64 = 0;
         packet.wallCallback = 0;
         packet.expiredCallback = 0;
-        packet.field67 = 0;
+        packet.unk_67 = 0;
         packet.matrixCallback = 2;
-        packet.field6A = 0;
+        packet.unk_6A = 0;
         packet.actor = 0;
         packet.actorKey = 0;
         packet.fadeTime = 1;
@@ -511,22 +454,13 @@ typedef struct GameDC6B0Burst {
     f32 field68;
 } GameDC6B0Burst;
 
-typedef struct GameDC6B0Emission {
-    s32 countBase, countRange;
-    Vec3f position;
-    s16 yawBase, yawRange, pitchBase, pitchRange;
-    f32 speedBase, speedRange, gravityBase, gravityRange;
-    s16 timer, timerRange;
-    f32 sizeBase, sizeRange, spinRange;
-} GameDC6B0Emission;
-
 void func_15153634(GameDC6B0Burst *, u8, u8, s32);
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     Vec3f position;
     GameDC6B0Burst burst;
-    GameDC6B0Emission emission;
+    Game152190Config emission;
 
     {
         Vec3f *src = (Vec3f *)&arg0->x_position;
@@ -587,8 +521,8 @@ void func_150B0348(Actor *arg0, s32 arg1, s32 group) {
     emission.yawRange = 255;
     emission.pitchBase = -40;
     emission.pitchRange = 20;
-    emission.timer = 34;
-    emission.timerRange = 15;
+    emission.lifeBase = 34;
+    emission.lifeRange = 15;
     emission.gravityBase = -1.09f;
     emission.gravityRange = 0.37100002f;
     emission.sizeBase = 0.30200002f;

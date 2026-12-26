@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_121A20.c
@@ -22,26 +23,6 @@ const f32 D_800A1A24[16] = {
 };
 
 void *memcpy(void *, const void *, u32);
-
-typedef struct {
-    f32 field00, field04, field08, field0C;
-    Vec3f angles, scale, position, velocity;
-    f32 field40, field44, field48, field4C;
-    s32 flags;
-    s16 lifetime, kind;
-    u8 field58;
-    u8 unknown59[3];
-    s32 field5C;
-    u8 field60, field61, field62, field63, field64, field65;
-    u8 field66, field67, field68;
-    s8 field69;
-    u8 field6A, unknown6B;
-    s32 field6C;
-    u8 field70, unknown71;
-    s16 field72, field74;
-    u8 unknown76[2];
-    s32 field78;
-} Game121A20Descriptor;
 
 typedef struct {
     f32 duration;
@@ -70,11 +51,11 @@ f32 func_150ADA68(void);
 f32 func_15047C00(f32);
 f32 func_15047D60(f32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-void *func_1513264C(void *, s32, s32, s32, s32, u8, s32);
+void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 
 void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
                    f32 arg3, f32 arg4, f32 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
-    Game121A20Descriptor descriptor;
+    ModelEffectParams descriptor;
     Vec3f direction;
     Vec3f delta;
     f32 length;
@@ -100,13 +81,13 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
             motion.cosine = func_15047C00(angle);
             motion.sine = func_15047D60(angle);
         }
-        descriptor.field00 = 1.0f;
-        descriptor.field04 = 1.0f;
-        descriptor.field0C = arg5;
-        descriptor.field08 = arg5;
-        descriptor.angles.x = func_150ADA68() * 360.0f;
-        descriptor.angles.y = func_150ADA68() * 360.0f;
-        descriptor.angles.z = func_150ADA68() * 360.0f;
+        descriptor.unk_00 = 1.0f;
+        descriptor.unk_04 = 1.0f;
+        descriptor.unk_0C = arg5;
+        descriptor.unk_08 = arg5;
+        descriptor.rotation.x = func_150ADA68() * 360.0f;
+        descriptor.rotation.y = func_150ADA68() * 360.0f;
+        descriptor.rotation.z = func_150ADA68() * 360.0f;
         descriptor.scale.x = 1.0f;
         descriptor.scale.y = 1.0f;
         descriptor.scale.z = 1.0f;
@@ -114,31 +95,31 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         descriptor.velocity.x = direction.x * arg3;
         descriptor.velocity.y = direction.y * arg3;
         descriptor.velocity.z = direction.z * arg3;
-        descriptor.field40 = func_150ADA68() * 21.903002f + -10.951501f;
-        descriptor.field44 = 0.0f;
-        descriptor.field48 = func_150ADA68() * 21.903002f + -10.951501f;
+        descriptor.rotationSpeed.x = func_150ADA68() * 21.903002f + -10.951501f;
+        descriptor.rotationSpeed.y = 0.0f;
+        descriptor.rotationSpeed.z = func_150ADA68() * 21.903002f + -10.951501f;
         descriptor.flags = 0x14900;
-        descriptor.lifetime = 0x12C;
-        descriptor.kind = arg2;
-        descriptor.field58 = 8;
-        descriptor.field60 = 0xFF;
-        descriptor.field61 = 0x16;
-        descriptor.field5C = 0;
-        descriptor.field62 = 7;
-        descriptor.field63 = 0;
-        descriptor.field64 = 0;
-        descriptor.field65 = 0;
-        descriptor.field66 = 0;
-        descriptor.field67 = 0;
-        descriptor.field68 = 2;
-        descriptor.field69 = -1;
-        descriptor.field6A = 2;
-        descriptor.field6C = 0;
-        descriptor.field70 = 0;
-        descriptor.field72 = 1;
-        descriptor.field74 = 0xFF;
-        descriptor.field4C = 0.0f;
-        descriptor.field78 = arg7;
+        descriptor.timer = 0x12C;
+        descriptor.modelIndex = arg2;
+        descriptor.callbackSet = 8;
+        descriptor.alpha = 0xFF;
+        descriptor.updateCallback = 0x16;
+        descriptor.visibility = 0;
+        descriptor.updateCallback2 = 7;
+        descriptor.groundCallback = 0;
+        descriptor.unk_64 = 0;
+        descriptor.wallCallback = 0;
+        descriptor.expiredCallback = 0;
+        descriptor.unk_67 = 0;
+        descriptor.matrixCallback = 2;
+        descriptor.drawCallback = -1;
+        descriptor.unk_6A = 2;
+        descriptor.actor = 0;
+        descriptor.actorKey = 0;
+        descriptor.fadeTime = 1;
+        descriptor.fadeRate = 0xFF;
+        descriptor.gravity = 0.0f;
+        descriptor.soundHandle = arg7;
         result = func_1513264C(&descriptor, 3, 0xFF, 0, 0x28, arg8, group);
         if (result != NULL) {
             memcpy(result + 0x170, &motion, 0x28U);

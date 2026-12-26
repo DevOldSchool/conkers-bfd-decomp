@@ -2,6 +2,7 @@
 #include "game_functions.h"
 #include "game_path.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_981E0.c
@@ -2844,26 +2845,19 @@ void func_15071278(s32 arg0) {
     func_150FC438(D_800D154C, 0, 1, D_800D154C->animationId.ub[1]);
 }
 void func_150FE860(u8 *, s32, s32);
-void *func_151D8868(s8 *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150712AC(s32 arg0) {
-    struct {
-        s8 field_0;
-        s8 pad1;
-        s16 field_2;
-        s8 field_4;
-        s8 field_5;
-        s8 field_6;
-    } packet;
+    Game205C90EffectParams packet;
 
     func_150FE860((u8 *)D_800D154C, 0xFF, 1);
     if (D_800D154C->camera != 0) {
-        packet.field_0 = 1;
-        packet.field_2 = (s16) ((func_150ADA20() % 7U) + 0xA);
-        packet.field_5 = (s8) (1 << D_800D154C->camera->viewIndex);
-        packet.field_4 = (s8) ((func_150ADA20() % 7U) + 2);
-        packet.field_6 = -1;
-        func_151D8868(&packet.field_0, 0, 0xFF, 1);
+        packet.flags = 1;
+        packet.timer = (s16) ((func_150ADA20() % 7U) + 0xA);
+        packet.viewMask = (s8) (1 << D_800D154C->camera->viewIndex);
+        packet.strength = (s8) ((func_150ADA20() % 7U) + 2);
+        packet.updateCallback = -1;
+        func_151D8868(&packet, 0, 0xFF, 1);
     }
 }
 u8 func_151044F4(void);
@@ -2871,14 +2865,7 @@ void func_150FED30(u8 *, s32, s32);
 void func_150FF084(u8 *, s32, s32);
 
 void func_15071360(s32 arg0) {
-    struct {
-        s8 field_0;
-        s8 pad1;
-        s16 field_2;
-        s8 field_4;
-        s8 field_5;
-        s8 field_6;
-    } packet;
+    Game205C90EffectParams packet;
 
     if (func_151044F4() != 0) {
         func_150FF084((u8 *)D_800D154C, 0xFF, 1);
@@ -2886,12 +2873,12 @@ void func_15071360(s32 arg0) {
         func_150FED30((u8 *)D_800D154C, 0xFF, 1);
     }
     if (D_800D154C->camera != 0) {
-        packet.field_0 = 1;
-        packet.field_2 = (s16)((func_150ADA20() % 5U) + 0xF);
-        packet.field_5 = (s8)(1 << D_800D154C->camera->viewIndex);
-        packet.field_4 = (s8)((func_150ADA20() & 3) + 3);
-        packet.field_6 = -1;
-        func_151D8868(&packet.field_0, 0, 0xFF, 1);
+        packet.flags = 1;
+        packet.timer = (s16)((func_150ADA20() % 5U) + 0xF);
+        packet.viewMask = (s8)(1 << D_800D154C->camera->viewIndex);
+        packet.strength = (s8)((func_150ADA20() & 3) + 3);
+        packet.updateCallback = -1;
+        func_151D8868(&packet, 0, 0xFF, 1);
     }
 }
 void func_150FF840(Actor *, u8, u8, u8, s32);
@@ -3064,50 +3051,27 @@ void func_15071A64(s32 arg0) {
         func_151DC484(&locals.result, locals.packet, 0, 0xFF, 1);
     }
 }
-typedef struct Game981E0EffectPoint {
-    f32 values[3];
-} Game981E0EffectPoint;
-
-typedef struct Game981E0SmokeConfig {
-    s32 countBase;
-    s32 countRange;
-    Game981E0EffectPoint position;
-    s16 yawBase;
-    s16 yawRange;
-    s16 pitchBase;
-    s16 pitchRange;
-    f32 speedBase;
-    f32 speedRange;
-    f32 gravityBase;
-    f32 gravityRange;
-    s16 lifetime;
-    s16 lifeRange;
-    f32 sizeBase;
-    f32 sizeRange;
-    f32 spinRange;
-} Game981E0SmokeConfig;
-
 void func_151DC260(f32 *, void *, u8, u8, s32);
-void func_15152190(void *, const void *, const void *, u32, f32, u8, u8, s32);
+void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
 void func_15071B18(s32 arg0) {
-    Game981E0EffectPoint point;
+    Vec3f point;
     u8 collision[0x24];
 
     if ((D_800D154C->jointMatrices != 0) &&
         ((D_800D154C->hiddenViews & 0xF) != 0xF)) {
-        func_15143134(D_80099BC8[func_150ADA20() % 3U], point.values,
+        func_15143134(D_80099BC8[func_150ADA20() % 3U], &point.x,
                       (s32)&D_800D154C->jointMatrices[7]);
         func_1504715C(collision, D_800D154C);
         if (func_150ADA20() & 1) {
             if (func_150ADA20() & 1) {
-                func_151DC260(point.values, collision, 0, 0xFF, 1);
+                func_151DC260(&point.x, collision, 0, 0xFF, 1);
             } else {
-                func_151DC484(point.values, collision, 0, 0xFF, 1);
+                func_151DC484(&point.x, collision, 0, 0xFF, 1);
             }
         }
         if (func_150ADA20() & 1) {
-            Game981E0SmokeConfig config;
+            Game152190Config config;
 
             config.countBase = 8;
             config.countRange = 5;
@@ -3118,7 +3082,7 @@ void func_15071B18(s32 arg0) {
             config.pitchRange = 0x3C;
             config.speedBase = 10.0f;
             config.speedRange = 10.0f;
-            config.lifetime = 0x19;
+            config.lifeBase = 0x19;
             config.lifeRange = 0x14;
             config.gravityBase = -0.97800004f;
             config.gravityRange = 0.263f;

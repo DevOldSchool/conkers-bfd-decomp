@@ -8,13 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-typedef struct Game11D030Emission {
-    Vec3f position;
-    s16 life, flags;
-    s32 callbackSet;
-    u8 updateCallback3, capacity;
-    u8 pad16[6];
-} Game11D030Emission;
 typedef struct Game11D030Motion {
     f32 speed;
     Vec3f direction;
@@ -36,13 +29,13 @@ typedef struct Game11D030EmitterState {
 
 f32 func_150ADA68(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1515C2F0(void *, void *, s32, s32, u8, s32);
+void *func_1515C2F0(TrailEffectParams *, void *, s32, s32, u8, s32);
 
 void func_150EFB80(TimedEffect *arg0) {
     Game11D030EmitterState *state;
     BeamEffect *parent;
     Game11D030Motion *m;
-    Game11D030Emission spawn;
+    TrailEffectParams spawn;
     Game11D030Motion motion;
     state = (Game11D030EmitterState *)(arg0 + 1);
     state->accumulator += (364.0f + func_150ADA68() * 300.0f) * 0.001f;
@@ -77,7 +70,7 @@ void func_150EFB80(TimedEffect *arg0) {
             m = &motion;
             do {
                 spawn.capacity = func_150ADA20() % 3U + 3;
-                spawn.life = (func_150ADA20() & 0xF) + 0x28;
+                spawn.timer = (func_150ADA20() & 0xF) + 0x28;
                 motion.speed = func_150ADA68() * 10.0f + 22.0f;
                 math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 31U - 0x37,
                               func_150ADA68() * 15.0f + 25.0f, &motion.direction);
@@ -93,21 +86,6 @@ void func_150EFB80(TimedEffect *arg0) {
         } while (state->accumulator > 1.0f);
     }
 }
-
-typedef struct Game11D030SpawnDescriptor {
-    u8 texture, callbackSet;
-    u16 modes;
-    s16 lifetime;
-    u8 pad6[2];
-    s32 frame, frameSpeed;
-    u8 colors[4];
-    f32 width, height;
-    f32 position[3], direction[3], scales[3];
-    u32 flags;
-    u8 channels[4];
-    s32 visibility;
-    u8 pad4C[0xC];
-} Game11D030SpawnDescriptor;
 
 typedef struct Game11D030SpawnParameters {
     f32 values[9];
@@ -135,7 +113,7 @@ s32 func_150EFEC8(u8 *actor, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                    s32 arg5, u8 arg6, s32 group) {
     s32 value;
     Game11D030SpawnParameters parameters;
-    Game11D030SpawnDescriptor descriptor;
+    BeamEffectParams descriptor;
     Game11D030SpawnOwner owner;
 
     owner.actor = actor;
@@ -145,29 +123,29 @@ s32 func_150EFEC8(u8 *actor, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     descriptor.texture = D_8008FD00(actor, arg1);
     descriptor.callbackSet = 3;
     descriptor.modes = 0x2203;
-    descriptor.lifetime = 0x12C;
+    descriptor.timer = 0x12C;
     descriptor.frame = 0;
     descriptor.frameSpeed = 0;
-    descriptor.colors[0] = arg2;
-    descriptor.colors[1] = arg3;
-    descriptor.colors[2] = arg4;
-    descriptor.colors[3] = 0xFF;
+    descriptor.red = arg2;
+    descriptor.green = arg3;
+    descriptor.blue = arg4;
+    descriptor.colorAlpha = 0xFF;
     descriptor.height = 100.0f;
     descriptor.width = 100.0f;
-    descriptor.position[0] = 0.0f;
-    descriptor.position[1] = 0.0f;
-    descriptor.position[2] = 0.0f;
-    descriptor.direction[0] = 0.0f;
-    descriptor.direction[1] = 0.0f;
-    descriptor.direction[2] = 0.0f;
-    descriptor.scales[0] = 1.0f;
-    descriptor.scales[1] = 1.0f;
-    descriptor.scales[2] = 1.0f;
+    descriptor.position.x = 0.0f;
+    descriptor.position.y = 0.0f;
+    descriptor.position.z = 0.0f;
+    descriptor.unk_28.x = 0.0f;
+    descriptor.unk_28.y = 0.0f;
+    descriptor.unk_28.z = 0.0f;
+    descriptor.unk_34.x = 1.0f;
+    descriptor.unk_34.y = 1.0f;
+    descriptor.unk_34.z = 1.0f;
     descriptor.flags = 0xCD2002;
-    descriptor.channels[0] = 0xFF;
-    descriptor.channels[1] = 0xFF;
-    descriptor.channels[2] = 0;
-    descriptor.channels[3] = 6;
+    descriptor.alpha = 0xFF;
+    descriptor.intensity = 0xFF;
+    descriptor.unk_46 = 0;
+    descriptor.unk_47 = 6;
     descriptor.visibility = 0;
     parameters.values[1] = 160.0f;
     parameters.values[0] = 160.0f;

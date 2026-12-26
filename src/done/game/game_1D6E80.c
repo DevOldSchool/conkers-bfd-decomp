@@ -424,21 +424,6 @@ s32 func_151AA5A4(void *arg0) {
     return 1;
 }
 typedef struct {
-    s32 flags, field04;
-    s16 kind, life;
-    s32 field0C, field10;
-    u8 bytes14[9];
-    u8 mode;
-    s16 size0, size1, field22;
-    f32 field24, scale0, scale1;
-    Vec3f position, rotation, velocity;
-    f32 field54;
-    s32 flags58;
-    u8 pad5C[4];
-    s8 modes[4];
-    u8 pad64[0xC];
-} Game1D6E80Particle;
-typedef struct {
     f32 scale;
     u8 modes0[4];
     f32 values0[4];
@@ -447,42 +432,42 @@ typedef struct {
     u8 pad24[4];
 } Game1D6E80Extra;
 
-void *func_151303BC(s32, u8, s32);
+void *func_151303BC(SpriteEffectParams *, u8, s32);
 f32 func_150ADA68(void);
 
 typedef struct Game1D6E80Emitter { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
 void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game1D6E80Emitter *arg5) {
-    Game1D6E80Particle particle;
+    SpriteEffectParams particle;
     SpriteEffect *result;
     Game1D6E80Extra extra;
 
-    particle.mode = 0x2F;
-    particle.kind = 0xC01;
-    particle.flags = 0x200005;
-    particle.field04 = 0;
-    particle.bytes14[6] = 0;
-    particle.bytes14[5] = 0;
-    particle.bytes14[4] = 0;
-    particle.bytes14[3] = 0;
-    particle.bytes14[2] = 0;
-    particle.bytes14[1] = 0;
-    particle.bytes14[0] = 0;
-    particle.field10 = 0;
-    particle.field0C = 0;
-    particle.bytes14[8] = 0xFF;
-    particle.field22 = 0;
-    particle.field24 = 0.0f;
-    particle.flags58 = 0x1207;
-    particle.modes[0] = 5;
-    particle.modes[1] = 5;
-    particle.modes[2] = 4;
-    particle.modes[3] = -1;
-    particle.rotation.x = 0.0f;
-    particle.rotation.y = 0.0f;
-    particle.rotation.z = 0.0f;
-    particle.size0 = 0x14;
-    particle.size1 = 0xC;
+    particle.texture = 0x2F;
+    particle.modes = 0xC01;
+    particle.geometrySet = 0x200005;
+    particle.geometryClear = 0;
+    particle.blue2 = 0;
+    particle.green2 = 0;
+    particle.red2 = 0;
+    particle.colorAlpha = 0;
+    particle.blue = 0;
+    particle.green = 0;
+    particle.red = 0;
+    particle.frameSpeed = 0;
+    particle.frame = 0;
+    particle.intensity = 0xFF;
+    particle.unk_22 = 0;
+    particle.unk_24 = 0.0f;
+    particle.flags = 0x1207;
+    particle.unk_60 = 5;
+    particle.unk_61 = 5;
+    particle.updateCallback = 4;
+    particle.expiredCallback = -1;
+    particle.offset.x = 0.0f;
+    particle.offset.y = 0.0f;
+    particle.offset.z = 0.0f;
+    particle.fadeTime = 0x14;
+    particle.fadeRate = 0xC;
     extra.modes0[0] = 0;
     extra.modes0[1] = 0;
     extra.modes1[0] = 0;
@@ -496,11 +481,11 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     particle.position.x += particle.velocity.x * arg4;
     particle.position.y += particle.velocity.y * arg4;
     particle.position.z += particle.velocity.z * arg4;
-    if (func_150ADA20() & 1) particle.flags58 |= 0x40;
-    if (func_150ADA20() & 1) particle.flags58 |= 0x80;
-    particle.life = (func_150ADA20() % 51U) + 0x32;
-    particle.bytes14[7] = (func_150ADA20() % 101U) + 0x64;
-    extra.scale = particle.scale0 = particle.scale1 = func_150ADA68() * 39.0f + 31.0f;
+    if (func_150ADA20() & 1) particle.flags |= 0x40;
+    if (func_150ADA20() & 1) particle.flags |= 0x80;
+    particle.timer = (func_150ADA20() % 51U) + 0x32;
+    particle.alpha = (func_150ADA20() % 101U) + 0x64;
+    extra.scale = particle.halfWidth = particle.halfHeight = func_150ADA68() * 39.0f + 31.0f;
     extra.modes0[2] = (func_150ADA20() % 5U) + 4;
     extra.modes0[3] = (func_150ADA20() % 5U) + 4;
     extra.values0[0] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
@@ -509,8 +494,8 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     extra.modes1[3] = (func_150ADA20() % 5U) + 4;
     extra.values1[0] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
     extra.values1[1] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
-    particle.field54 = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
-    result = func_151303BC((s32)&particle, 2U, 0x28);
+    particle.gravity = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
+    result = func_151303BC(&particle, 2U, 0x28);
     if (result != 0) {
         memcpy(result + 1, &extra, 0x28U);
     }
@@ -575,40 +560,12 @@ s32 func_151AABA0(BloodSprayEffect *arg0) {
     ((Game1D6E80SpawnLocals *)(arg0 + 1))->active = 0U;
     return var_v1;
 }
-typedef struct Game1D6E80ImpactPacket {
-    s16 type;
-    s16 alpha;
-    s16 angle;
-    s16 variant;
-    Vec3f position;
-    f32 scale;
-    f32 value18;
-    f32 value1C;
-    f32 value20;
-    f32 value24;
-    f32 value28;
-    s16 value2C;
-    s16 value2E;
-    s16 value30;
-    s16 value32;
-    s16 value34;
-    s16 value36;
-    s16 value38;
-    s16 value3A;
-    u8 color;
-    u8 pad3D[3];
-    f32 value40;
-    s16 value44;
-    s16 value46;
-    s32 value48;
-} Game1D6E80ImpactPacket;
-
 typedef struct Game1D6E80ImpactHit {
     f32 height;
     u8 geometry[0x20];
 } Game1D6E80ImpactHit;
 
-void func_15153F18(s16 *, void *, void *, u8, s32);
+void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 u8 func_151D8E20(void);
 s32 func_1504697C(void *, u16, f32, void *);
 void func_1504715C(void *, void *);
@@ -636,33 +593,34 @@ void func_151AABC4(Actor *arg0, s32 arg1) {
             position.z = joint.z;
             func_151DBCBC(color, 40.0f, 150, (s32)hit.geometry, &position.x, 255, 1);
             {
-                Game1D6E80ImpactPacket packet;
+                Game153CCCConfig config;
+                Game17CAF0AngleRanges angles;
 
-                packet.position = position;
-                packet.scale = 2.5f;
-                packet.value18 = 1.55f;
-                packet.value1C = 0.791f;
-                packet.value20 = 0.20300001f;
-                packet.value24 = 8.04f;
-                packet.value28 = 3.4499998f;
-                packet.value2C = 3;
-                packet.value2E = 3;
-                packet.alpha = 255;
-                packet.angle = -64;
-                packet.variant = 26;
-                packet.type = 0;
-                packet.value30 = 3;
-                packet.value32 = 1;
-                packet.value34 = 30;
-                packet.value36 = 20;
-                packet.value38 = 155;
-                packet.value3A = 100;
-                packet.color = color;
-                packet.value40 = 0.0f;
-                packet.value44 = 16;
-                packet.value46 = 15;
-                packet.value48 = 0;
-                func_15153F18(&packet.type, &packet.position, &hit, 255, 1);
+                config.position = position;
+                config.magnitudeBase = 2.5f;
+                config.magnitudeRange = 1.55f;
+                config.scaleBase = 0.791f;
+                config.scaleRange = 0.20300001f;
+                config.directionBase = 8.04f;
+                config.directionRange = 3.4499998f;
+                config.countBase = 3;
+                config.countRange = 3;
+                angles.yawRange = 255;
+                angles.pitchBase = -64;
+                angles.pitchRange = 26;
+                angles.yawBase = 0;
+                config.variantBase = 3;
+                config.variantRange = 1;
+                config.lifeBase = 30;
+                config.lifeRange = 20;
+                config.modeBase = 155;
+                config.modeRange = 100;
+                config.kind = color;
+                config.chance = 0.0f;
+                config.unk_3C = 16;
+                config.unk_3E = 15;
+                config.unk_40 = 0;
+                func_15153F18(&angles, &config, &hit, 255, 1);
             }
         }
     }
@@ -683,27 +641,6 @@ s32 func_151AADBC(TrailEffect *arg0) {
     }
     return 1;
 }
-typedef struct Game1D6E80GlowDescriptor {
-    s32 flags;
-    s16 timer;
-    u8 texture;
-    u8 callbackSet;
-    s32 frame;
-    s32 frameSpeed;
-    u8 alpha;
-    u8 intensity;
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 colorAlpha;
-    u8 field16;
-    u8 field17;
-    s32 field18;
-    u8 pad1C[6];
-    s16 fadeTime;
-    s16 fadeRate;
-} Game1D6E80GlowDescriptor;
-
 typedef struct Game1D6E80GlowState {
     void *owner;
     u8 request;
@@ -731,7 +668,7 @@ void func_151AADF8(ActorStateEffect *effect) {
         glow->request = 1;
     } else {
         Vec3f position;
-        Game1D6E80GlowDescriptor descriptor;
+        QuadEffectParams descriptor;
         Game1D6E80GlowState state;
         f32 scale;
         u8 color;
@@ -770,13 +707,13 @@ void func_151AADF8(ActorStateEffect *effect) {
             descriptor.green = D_800AB414[color][1];
             descriptor.blue = D_800AB414[color][2];
             descriptor.colorAlpha = 0xFF;
-            descriptor.field18 = 0x440001;
-            descriptor.field16 = 0;
-            descriptor.field17 = 6;
+            descriptor.unk_18 = 0x440001;
+            descriptor.unk_16 = 0;
+            descriptor.unk_17 = 6;
             firstRandom = func_150ADA20();
             secondRandom = func_150ADA20();
             thirdRandom = func_150ADA20();
-            sub->effectC = func_1513C73C((s32)&descriptor, 7, 1, (s32)effect->ground.points,
+            sub->effectC = func_1513C73C(&descriptor, 7, 1, (s32)effect->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
                                      0x20, 0xFF, 1);
@@ -913,22 +850,6 @@ s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
     }
     return (s32)result;
 }
-typedef struct Game1D6E80Burst {
-    s32 flags, zero4;
-    s16 texture, lifetime;
-    s32 zeroC, zero10;
-    u8 zero14, zero15, zero16, zero17, zero18, zero19, zero1A;
-    u8 alpha, maximum, kind;
-    s16 duration, period, zero22;
-    f32 zero24, width, height;
-    f32 x, y, z;
-    f32 zero3C, zero40, zero44;
-    f32 vx, vy, vz, rotation;
-    s32 mode, unused5C;
-    s8 field60, field61, field62, field63;
-    u8 pad64[0xC];
-} Game1D6E80Burst;
-
 typedef struct Game1D6E80BurstMotion {
     f32 size;
     u8 mode0, mode1, count0, count1;
@@ -937,7 +858,7 @@ typedef struct Game1D6E80BurstMotion {
     f32 amount2, amount3, sourceScale;
 } Game1D6E80BurstMotion;
 
-void *func_151303BC(s32, u8, s32);
+void *func_151303BC(SpriteEffectParams *, u8, s32);
 
 /* The payload that func_151AB2C4 gives a drop. */
 typedef struct Game1D6E80DropPayload {
@@ -950,38 +871,38 @@ typedef struct Game1D6E80DropPayload {
 
 void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                   f32 arg4, f32 arg5, BloodDripEffect *arg6) {
-    Game1D6E80Burst burst;
+    SpriteEffectParams burst;
     SpriteEffect *spawned;
     Game1D6E80BurstMotion motion;
-    burst.kind = 0x2F;
-    burst.texture = 0xC01;
-    burst.flags = 0x200005;
-    burst.zero4 = 0;
-    burst.zero1A = 0;
-    burst.zero19 = 0;
-    burst.zero18 = 0;
-    burst.zero17 = 0;
-    burst.zero16 = 0;
-    burst.zero15 = 0;
-    burst.zero14 = 0;
-    burst.zero10 = 0;
-    burst.zeroC = 0;
-    burst.maximum = 0xFF;
-    burst.zero22 = 0;
-    burst.zero24 = 0.0f;
-    burst.mode = 0x3207;
-    burst.field60 = 5;
-    burst.field61 = 5;
-    burst.field62 = 4;
-    burst.field63 = -1;
-    burst.x = arg0;
-    burst.y = arg1;
-    burst.zero3C = 0.0f;
-    burst.zero40 = 0.0f;
-    burst.zero44 = 0.0f;
-    burst.duration = 30;
-    burst.period = 8;
-    burst.z = arg2;
+    burst.texture = 0x2F;
+    burst.modes = 0xC01;
+    burst.geometrySet = 0x200005;
+    burst.geometryClear = 0;
+    burst.blue2 = 0;
+    burst.green2 = 0;
+    burst.red2 = 0;
+    burst.colorAlpha = 0;
+    burst.blue = 0;
+    burst.green = 0;
+    burst.red = 0;
+    burst.frameSpeed = 0;
+    burst.frame = 0;
+    burst.intensity = 0xFF;
+    burst.unk_22 = 0;
+    burst.unk_24 = 0.0f;
+    burst.flags = 0x3207;
+    burst.unk_60 = 5;
+    burst.unk_61 = 5;
+    burst.updateCallback = 4;
+    burst.expiredCallback = -1;
+    burst.position.x = arg0;
+    burst.position.y = arg1;
+    burst.offset.x = 0.0f;
+    burst.offset.y = 0.0f;
+    burst.offset.z = 0.0f;
+    burst.fadeTime = 30;
+    burst.fadeRate = 8;
+    burst.position.z = arg2;
     motion.sourceScale = ((Game1D6E80DropPayload *)(arg6 + 1))->waterY;
     motion.speed = 4.0f;
     motion.damping = 0.25f;
@@ -989,14 +910,14 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.mode1 = 0;
     motion.mode2 = 0;
     motion.mode3 = 0;
-    burst.vx = -arg3 * 0.2f;
-    burst.vy = 0.0f;
-    burst.vz = -arg5 * 0.2f;
-    if (func_150ADA20() & 1) burst.mode |= 0x40;
-    if (func_150ADA20() & 1) burst.mode |= 0x80;
-    burst.lifetime = func_150ADA20() % 51U + 106;
+    burst.velocity.x = -arg3 * 0.2f;
+    burst.velocity.y = 0.0f;
+    burst.velocity.z = -arg5 * 0.2f;
+    if (func_150ADA20() & 1) burst.flags |= 0x40;
+    if (func_150ADA20() & 1) burst.flags |= 0x80;
+    burst.timer = func_150ADA20() % 51U + 106;
     burst.alpha = func_150ADA20() % 101U + 100;
-    motion.size = burst.width = burst.height = func_150ADA68() * 62.0f + 41.0f;
+    motion.size = burst.halfWidth = burst.halfHeight = func_150ADA68() * 62.0f + 41.0f;
     motion.count0 = func_150ADA20() % 5U + 4;
     motion.count1 = func_150ADA20() % 5U + 4;
     motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
@@ -1005,8 +926,8 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     motion.count3 = func_150ADA20() % 5U + 4;
     motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
     motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    burst.rotation = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
-    spawned = func_151303BC((s32)&burst, 2, 0x28);
+    burst.gravity = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
+    spawned = func_151303BC(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }
 s32 func_10010F30(s32, s32, s32, s32, s32);

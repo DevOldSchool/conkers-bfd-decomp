@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_1F3780.c
@@ -45,16 +46,6 @@ const Vec3f D_800AAB80[10] = {
     { -37.780003f, 44.479797f, 33.052002f },
 };
 
-typedef struct Game1F3780EventPacket {
-    u8 flags;
-    u8 pad1;
-    s16 duration;
-    u8 strength;
-    u8 viewMask;
-    s8 updateCallback;
-    u8 pad7;
-} Game1F3780EventPacket;
-
 f32 func_150ADA68(void);
 s32 func_15142A5C(void *);
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
@@ -64,7 +55,7 @@ void func_151C6D70(s32, u8, s32, s16, u8, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
 void func_151D5174(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
-void *func_151D8868(Game1F3780EventPacket *, s32, u8, s32);
+void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 sqrtf(f32);
@@ -159,10 +150,10 @@ void *func_151C62D0(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
     }
     func_151D5174(owner, &position, &direction, &side, &up, &second, &third, &outA, &outB, &start);
     if (owner->camera != NULL) {
-        Game1F3780EventPacket packet;
+        Game205C90EffectParams packet;
 
         packet.flags = 1;
-        packet.duration = (func_150ADA20() % 11U) + 11;
+        packet.timer = (func_150ADA20() % 11U) + 11;
         packet.viewMask = 1 << owner->camera->viewIndex;
         packet.strength = (func_150ADA20() % 1U) + 8;
         packet.updateCallback = -1;
