@@ -1,4 +1,4 @@
-# Experimental objdiff comparison
+# Objdiff comparison and report
 
 Use objdiff alongside the existing registered-span asm-differ adapter:
 
@@ -55,7 +55,7 @@ an object-boundary reconstruction.
 
 `CURRENT` is asm-differ's weighted difference score; objdiff reports a match
 percentage. These numbers have different scales. Objdiff percentages are
-experimental diagnostics and cannot record a match. `./conker finish` remains
+diagnostics and cannot record a match. `./conker finish` remains
 the authoritative full-span US match/layout gate; source-unit integration and
 batch verification retain their existing rules.
 

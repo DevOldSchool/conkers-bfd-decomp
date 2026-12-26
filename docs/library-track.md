@@ -8,10 +8,10 @@ Nintendo 64 library code builds from `lib/`, separately from Conker-specific
 | Area | Audited bytes | Exact CPU library text | Reviewed source units | Known data/padding | Classified | Unresolved |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Main CPU `0x1050:0x290D0` | 163,968 | 98,576 | 65,392 | 0 | 163,968 (100%) | 0 |
-| Game overlay `0x0:0x1FA130` | 2,072,880 | 48,720 | 2,022,064 | 2,096 | 2,072,880 (100%) | 0 |
+| Game overlay `0x0:0x1FA130` | 2,072,880 | 48,784 | 2,024,096 | 0 | 2,072,880 (100%) | 0 |
 
-**Boundary ownership is separate from matching C.** Main has 31 reviewed
-working units; the game overlay has 714. These are evidence-backed working
+**Boundary ownership is separate from matching C.** Main has 32 reviewed
+working units; the game overlay has 711. These are evidence-backed working
 families, not a claim that every original filename or compilation unit has
 been recovered. ASM-backed members can have reviewed ownership without a C
 implementation. See generated [implementation progress](progress.md) for matches.
@@ -20,12 +20,14 @@ implementation. See generated [implementation progress](progress.md) for matches
   bytes of the audited CPU interval. The 64 zero bytes at `0x226B0` are the
   text of the SDK member `parameters.o`
   ([record](evidence/data-layout/main_text_zero_tail_226b0.md)).
-  Main source units remain canonically raw because mixed main C/ASM integration
-  is not supported. Verified original assembly is excluded from C matches.
+  28 of the 32 units are integrated C. The other four hold only verified original
+  assembly, built from [maintained source](evidence/boundaries/main/main_maintained_assembly.md)
+  and excluded from C matches.
   See the [main boundary review](evidence/boundaries/main/main_boundary_residual_frontier.md).
-- **Game:** all bytes have source or section ownership, including 38 library
-  text placements and 2,096 bytes of text-resident data. There are no raw
-  `asm`/`hasm` subsegments, although reviewed units still contain assembly.
+- **Game:** all bytes have source or section ownership, including 39 library
+  text placements. The 2,096 bytes of text-resident data at `0xA9C40` belong to
+  the `game_D5650` unit. There are no raw `asm`/`hasm` subsegments, although 31
+  reviewed units still contain verified original assembly.
   See the [mapping completion record](evidence/boundaries/game/mapping/game_mapping_residual_frontier.md).
 
 Percentages above use each row's audited byte total. The 80-byte main entry at
@@ -54,7 +56,7 @@ the two empty objects at `0x38C0` and `0x39B0` and the scheduler object at
 - **Rare/Conker:** [`lib/libultrare`](../lib/libultrare) holds the bounded Rare
   snapshot and reviewed audio, formatting, EEPROM, math and MP3 variants.
   Complete object checksums are verified before staging. Main and game maps
-  together contain **147,232 exact CPU library text bytes**, counting each
+  together contain **147,360 exact CPU library text bytes**, counting each
   placement once; these bytes are already included in the table above.
 - **RSP:** four separately verified payloads contain 6,656 code bytes and 2,896
   initialized-data bytes, outside CPU matching. See the
