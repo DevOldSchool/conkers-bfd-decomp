@@ -238,7 +238,9 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         angle = desired;
         velocity = 0.0f;
     }
-    if (angle != desired || velocity != 0.0f) {
+    if (angle == desired && velocity == 0.0f) {
+        goto updateVelocity;
+    } else {
         restitution = arg0->restitution;
         if (restitution == 0.0f) {
             restitution = 0.45f;
@@ -247,34 +249,37 @@ void func_1511B51C(Game1483E0Rotation *arg0) {
         if (acceleration == 0.0f) {
             acceleration = 0.5f;
         }
-        // RULE-EXCEPTION: compiler-deleted test, emits no compare but keeps the add.s duplicated in the delay slot of the default-acceleration bc1fl at 0x1511B5CC and the frame at 0x50; without it $f20 is saved and the frame is 0x58 (score 1231); an empty velocity == 0.0f test also scores 0, volatile acceleration scores 3197
-        if (acceleration == 0.0f) {}
         angle += velocity;
-        difference = math_angle_difference(angle, desired);
-        if (fabsf(difference) < fabsf(velocity)) {
-            velocity = -velocity * restitution;
-            if (fabsf(velocity) < acceleration * 0.05f) {
-                velocity = 0.0f;
-                angle = desired;
-                if (desired == 0.0f) {
-                    mode = 0;
-                } else {
-                    mode = 3;
-                }
-            }
-        } else if (difference > 0.0f) {
-            velocity += (acceleration - velocity) * 0.01f;
-        } else {
-            velocity -= (acceleration + velocity) * 0.01f;
-        }
-        if (angle < 0.0f) {
-            angle += 360.0f;
-        } else if (angle >= 360.0f) {
-            angle -= 360.0f;
-        }
-        arg0->mode &= ~3;
-        arg0->mode |= mode;
     }
+    difference = math_angle_difference(angle, desired);
+    if (!(fabsf(difference) < fabsf(velocity))) {
+        goto accelerate;
+    } else {
+        velocity = -velocity * restitution;
+    }
+    if (fabsf(velocity) < acceleration * 0.05f) {
+        velocity = 0.0f;
+        angle = desired;
+        mode = (desired == 0.0f) ? 0 : 3;
+    }
+    goto wrapAngle;
+
+accelerate:
+    if (difference > 0.0f) {
+        velocity += (acceleration - velocity) * 0.01f;
+    } else {
+        velocity -= (acceleration + velocity) * 0.01f;
+    }
+
+wrapAngle:
+    if (angle < 0.0f) {
+        angle += 360.0f;
+    } else if (angle >= 360.0f) {
+        angle -= 360.0f;
+    }
+    arg0->mode &= ~3;
+    arg0->mode |= mode;
+updateVelocity:
     arg0->velocity = velocity;
     if (D_800BE9B4 != 0 || angle != arg0->angle) {
         arg0->angle = angle;

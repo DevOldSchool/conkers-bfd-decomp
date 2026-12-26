@@ -394,7 +394,7 @@ Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, 
     y = v - stepY;
     for (row = 0; row < height; row += tileHeight, y -= stepY, rowIndex++) {
         colIndex = 0;
-        for (col = 0, x = u; col < width; colIndex++, x += stepX) {
+        for (col = 0, x = u; col < width; col += tileWidth, colIndex++, x += stepX) {
             switch (axis) {
                 case 'X':
                 case 'x':
@@ -445,7 +445,9 @@ Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, 
                     texture = (s32)&D_1673[(colIndex - 2) * 3 + rowIndex - 4];
                 }
                 image = func_1510D0EC(texture, NULL, 3, 0);
-                if (D_800DBEAB == 0 || rowIndex < limit) {
+                if (D_800DBEAB != 0 && rowIndex >= limit) {
+                    continue;
+                } else {
                     tcT = (u16)(s32)((tileHeight + 0.5f) * 32.0f);
                     tcS = (u16)(s32)((tileWidth + 0.5f) * 32.0f);
                     if (axis == 'y' && (col == 0 || col == width - tileWidth)) {
@@ -482,41 +484,34 @@ Game13D350Command *func_15110CFC(Game13D350Command *arg0, Vtx **arg1, s32 arg2, 
                     vtxBase[batch + count + 3].v.tc[1] = tcT;
                     vtxBase[batch + count + 3].v.tc[0] = 0x10;
                     vtxBase[batch + count + 3].v.flag = 0;
-                    // RULE-EXCEPTION: R17, compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
-                    // shows no test here, so its condition is a guess (count > 16 or col == 0 also match). Only the
-                    // position is fixed: it gives rows s6 / arg17 s7 and v1 for the tile entry at 0x15111454;
-                    // without it CURRENT (8558).
-                    if (image == 0) {
-                    }
-                    slot = count >> 2;
-                    arg17[slot].image = image;
-                    arg17[slot].index =
-                        *(u8 *)(colIndex * rows + rowIndex + kind * cols * rows + (s32)D_800DBE80);
-                    count += 4;
-                    if (count == 16) {
-                        gSPVertex(arg0++, &vtxBase[batch], 16, 0);
-                        for (i = 0; i < 16; i += 4) {
-                            entry = i >> 2;
-                            tile = arg17[entry].index;
-                            gDPPipeSync(arg0++);
-                            gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, arg17[entry].image);
-                            gDPLoadBlock(arg0++, G_TX_LOADTILE, 0, 0, ((arg19[tile] + 0x800) >> arg20[tile]) - 1, 0);
-                            gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, arg17[entry].image + arg21[tile]);
-                            gDPLoadSync(arg0++);
-                            gDPLoadTLUTCmd(arg0++, 6, arg22[tile]);
-                            if (tile != lastTile) {
-                                lastTile = tile;
-                                gSPTexture(arg0++, 0xFFFF, 0xFFFF, 0, arg23[tile], 1);
-                            }
-                            gSP1Triangle(arg0++, i + 2, i, i + 1, 0);
-                            gSP1Triangle(arg0++, i + 3, i, i + 2, 0);
+                }
+                slot = count >> 2;
+                arg17[slot].image = image;
+                arg17[slot].index =
+                    *(colIndex * rows + rowIndex + kind * cols * rows + (u8 *)D_800DBE80);
+                count += 4;
+                if (count == 16) {
+                    gSPVertex(arg0++, &vtxBase[batch], 16, 0);
+                    for (i = 0; i < 16; i += 4) {
+                        entry = i >> 2;
+                        tile = arg17[entry].index;
+                        gDPPipeSync(arg0++);
+                        gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, arg17[entry].image);
+                        gDPLoadBlock(arg0++, G_TX_LOADTILE, 0, 0, ((arg19[tile] + 0x800) >> arg20[tile]) - 1, 0);
+                        gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, arg17[entry].image + arg21[tile]);
+                        gDPLoadSync(arg0++);
+                        gDPLoadTLUTCmd(arg0++, 6, arg22[tile]);
+                        if (tile != lastTile) {
+                            lastTile = tile;
+                            gSPTexture(arg0++, 0xFFFF, 0xFFFF, 0, arg23[tile], 1);
                         }
-                        count = 0;
-                        batch += 16;
+                        gSP1Triangle(arg0++, i + 2, i, i + 1, 0);
+                        gSP1Triangle(arg0++, i + 3, i, i + 2, 0);
                     }
+                    count = 0;
+                    batch += 16;
                 }
             }
-            col += tileWidth;
         }
     }
     *arg15 = count;

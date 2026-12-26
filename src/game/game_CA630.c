@@ -165,7 +165,9 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         const u8 colors[1] = { 0 };
 
         model = actor_find_by_id(arg1->args[0]);
-        // RULE-EXCEPTION: empty test, the reference keeps no branch for it but schedules move a0,v0 at 0x1509D490 straight after the call; without the test the move follows the argument setup (score 316); == NULL and if (model = ...) forms also score 0
+        // RULE-EXCEPTION: empty test, no branch here in US. The move from $v0 to $a0 at 0x1509D490
+        // follows li $t8,1 and precedes six stack argument stores. Without the test
+        // the move follows those stores (score 316). The callee itself handles a null owner.
         if (model != NULL) {
         }
         func_1518F51C(model, colors[arg1->args[1]], arg1->args[2], -1, -1, -1, 0, 0, 0xFF, 1);

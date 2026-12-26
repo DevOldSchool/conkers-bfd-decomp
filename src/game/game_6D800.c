@@ -562,10 +562,10 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
                 cmd++;
                 break;
             case (u8) G_MTX:
-                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-                // here, so its wording and position are a guess; the same test in most other cases, or a
-                // deleted store guarded by it, gives the same bytes. Without it 0x15040AA8 addiu $t0,$zero,-1 writes $a2
-                // instead, and active and the constant -1 swap $a2 and $t0 throughout (score 725).
+                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): ECTS tests active
+                // for G_MTX at 0x1503CAB0. Both paths reach 0x1503CAB8. US advances directly at 0x15040C88, so the
+                // original US condition is still uncertain. Removing this test swaps active and -1 between $a2 and
+                // $t0 from 0x15040AA8 onward (score 725).
                 if (active) {
                 }
                 cmd++;
