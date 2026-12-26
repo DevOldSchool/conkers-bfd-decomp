@@ -119,7 +119,7 @@ A rename alone never counts as a match.
   under a comment that names the header, source or string.
 - Compare the objects before and after. Only symbol names may differ.
 
-[Recorded names](evidence/names/README.md) lists the names, their evidence and
+[Names](evidence/names/README.md) lists the names, their evidence and
 the ones that wait.
 
 ## Running the checker

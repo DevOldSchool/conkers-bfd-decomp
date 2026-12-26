@@ -1,25 +1,22 @@
-# Recorded names
+# Names and their evidence
 
-[Evidence index](../README.md) · [Documentation](../../README.md) ·
-[Names for approval](descriptive_name_candidates.md)
+[Evidence index](../README.md) · [Documentation](../../README.md)
 
 | Read this for | Page |
 | --- | --- |
-| Names applied, and names that wait for the pending functions | this page |
-| Descriptive names to approve, and the open questions | [Names for approval](descriptive_name_candidates.md) |
+| Names from the SDK and from ROM strings, and how the others were found | this page |
+| Names that wait for the pending functions | [Waiting names](waiting_names.md) |
 | Functions that belong to one level | [Level functions](level_functions.md) |
-| Members of the packets that effect constructors copy | [Effect packets](effect_packet_members.md) |
-| Members that a full record or a copy already names | [Shared members](shared_view_members.md) |
-| Parameters and locals | [Parameters](parameter_names.md) |
 
-The [naming ruling](../../code-rules.md#naming) puts recorded names first. This
-record lists the names applied from the SDK and from ROM strings, and the ones
-that wait. No name comes from another project. `lib/libultrare` was built from
-other reconstructions, so its names do not count as recorded here.
+The [naming ruling](../../code-rules.md#naming) puts our own conventions first
+(maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
+its spelling is not copied. SDK names keep the SDK's spelling. No name comes
+from another project; `lib/libultrare` was built from other reconstructions, so
+its names do not count either.
 
-The renames and constants change no byte. All 803 objects of main, the debugger and GAME were
+The names change no byte. All 803 objects of main, the debugger and GAME were
 compared before and after: section bytes are equal and relocations differ only
-in the symbol names below.
+in the symbol names.
 
 ## SDK functions and globals
 
@@ -139,8 +136,8 @@ layout, or the C was compared with the file. Paths are under `lib/ultralib/`.
 | `0x80037E00` | `D_80037E00` | `viRetraceMsg` | `src/io/vimgr.c` |
 | `0x80037E18` | `D_80037E18` | `viCounterMsg` | `src/io/vimgr.c` |
 | `0x80037E30` | `D_80037E30` | `retrace` | `src/io/vimgr.c` |
-| `0x800419A8` | `D_800419A8` | `tuneArray` | debug ROM `0x195850`: `tuneArray[%d]` |
-| `0x80041FE0` | `D_80041FE0` | `dynamicSounds` | debug ROM `0x195884`: `dynamicSounds[%d]` |
+| `0x800419A8` | `D_800419A8` | `gSoundTunes` | debug ROM `0x195850`: `tuneArray[%d]` |
+| `0x80041FE0` | `D_80041FE0` | `gSoundDynamicSounds` | debug ROM `0x195884`: `dynamicSounds[%d]` |
 | `0x800428F8` | `D_800428F8` | `__osPiAccessQueue` | `include/PRinternal/piint.h` |
 | `0x800429B0` | `D_800429B0` | `__osCurrentTime` | `src/os/timerintr.c` |
 | `0x800429B8` | `D_800429B8` | `__osBaseCounter` | `src/os/timerintr.c` |
@@ -165,61 +162,61 @@ from about `0x1C4`. The camera grows by 2 to `0x10` in steps from `0x270` on, so
 each camera offset was checked against members known on both sides of it, and
 against instructions of paired functions where one uses the member.
 
-| Struct | Offset | Was | Name | Label at |
+| Struct | Offset | Was | Name | Label and its address |
 | --- | --- | --- | --- | --- |
-| actor, `struct127` | `0x268` | `unk_268` | `hit_box_array` | `0x195EB0` |
-| actor, `struct127` | `0x26C` | `unk_26C` | `hit_ylimit_array` | `0x195EC0` |
-| actor extension, `struct126` | `0x14` | `unk14` | `pssd_waist_wobble` | `0x195FCC` |
-| actor extension, `struct126` | `0x1C` | `unk_1C` | `water_up` | `0x196010` |
-| actor extension, `struct126` | `0x23` | `unk_23` | `door_walkf_time` | `0x19602C` |
-| actor extension, `struct126` | `0x3C` | `unk_3C` | `turn` | `0x1960C0` |
-| actor extension, `struct126` | `0x74` | `unk_74` | `context_a` | `0x196188` |
-| actor extension, `struct126` | `0x7A` | `unk_7A` | `cont_zone_ind` | `0x1961DC` |
-| actor extension, `struct126` | `0x195` | `unk195` | `being_sniped` | `0x196220` |
-| actor extension, `struct126` | `0x196` | `unk_196` | `being_s_char` | `0x196230` |
-| actor extension, `struct126` | `0x1AC` | `unk_1AC` | `on_fire` | `0x1962AC` |
-| actor extension, `struct126` | `0x1AE` | `unk_1AE` | `ammo_count` | `0x1962B4` |
-| camera, `struct108` | `0xDC` | `unkDC` | `Motion` | `0x196BC4` |
-| camera, `struct108` | `0x238` | `unk238` | `LastFrame` | `0x196C60` |
-| camera, `struct108` | `0x240` | `unk240` | `SpecialMove` | `0x196C88` |
-| camera, `struct108` | `0x24C` | `unk24C` | `DistSpeedXZ` | `0x196CB8` |
-| camera, `struct108` | `0x250` | `unk250` | `DistSpeedY` | `0x196CC4` |
-| camera, `struct108` | `0x26C` | `unk26C` | `SlackenK` | `0x196D0C` |
-| camera, `struct108` | `0x274` | `unk_274` | `FToFromStatus` | `0x196D28` |
-| camera, `struct108` | `0x38C` | `unk38C` | `AddOnPitch` | `0x196E0C` |
-| camera, `struct108` | `0x3CC` | `unk3CC` | `CharIndex` | `0x196EF0` |
-| camera, `struct108` | `0x3DC` | `unk_3DC` | `SwimLockedRy` | `0x196F18` |
-| camera, `struct108` | `0x3E0` | `unk3E0` | `FZoneAdjustAngleRad` | `0x196F28` |
-| camera, `struct108` | `0x5D0` | `unk_5D0` | `ClampYAngle` | `0x196FC8` |
-| camera, `struct108` | `0x5D4` | `unk5D4` | `ClampYTop` | `0x196FD4` |
-| camera, `struct108` | `0x5D8` | `unk5D8` | `ClampYBottom` | `0x196FE0` |
-| camera, `struct108` | `0x5DC` | `unk_5DC` | `PanButtonAddOn` | `0x196FF0` |
-| camera, `struct108` | `0x5F8` | `unk_5F8` | `SideHitsClear` | `0x19704C` |
-| camera, `struct108` | `0x5FA` | `unk5FA` | `UDHitsCounter` | `0x19705C` |
-| camera, `struct108` | `0x630` | `unk_630` | `AutoRotateAngleVel` | `0x1970B4` |
-| camera, `struct108` | `0x640` | `unk_640` | `Attributes` | `0x1970FC` |
-| camera, `struct108` | `0x67C` | `unk67C` | `NearPlane` | `0x19717C` |
-| camera, `struct108` | `0x738` | `unk_738` | `LastMagsZoneConsider` | `0x1971E4` |
-| camera, `struct108` | `0x7BC` | `unk7BC` | `CentreBias` | `0x19724C` |
-| camera, `struct108` | `0x7C0` | `unk_7C0` | `CentreBiasTarget` | `0x197258` |
-| camera, `struct108` | `0x7E6` | `unk7E6` | `AlignBehindCounter` | `0x197310` |
-| camera, `struct108` | `0x7E8` | `unk7E8` | `CameraRadius` | `0x197324` |
-| camera, `struct108` | `0x844` | `unk_844` | `LadderAngleVel` | `0x19739C` |
-| camera, `struct108` | `0x860` | `unk_860` | `DeltaX` | `0x197418` |
-| camera, `struct108` | `0x864` | `unk_864` | `DeltaY` | `0x197420` |
-| camera, `struct108` | `0x868` | `unk_868` | `DeltaZ` | `0x197428` |
-| camera, `struct108` | `0x8B4` | `unk_8B4` | `LastGunRecoil` | `0x197440` |
-| camera, `struct108` | `0x8D0` | `unk_8D0` | `RopeDirection` | `0x1974D0` |
-| camera, `struct108` | `0x8ED` | `unk8ED` | `DontMoveTilCharacterDoes` | `0x197560` |
-| camera, `struct108` | `0x8F0` | `unk_8F0` | `RailWantedX` | `0x19757C` |
-| camera, `struct108` | `0x8F8` | `unk_8F8` | `RailWantedY` | `0x197598` |
-| camera, `struct108` | `0x900` | `unk_900` | `RailWantedZ` | `0x1975B4` |
-| camera, `struct108` | `0x928` | `unk_928` | `RailMagY` | `0x197648` |
-| `SequenceRecordState` | `0x20` | `field20` | `jumpSync` | `0x1963E4` |
-| `SequenceRecordState` | `0x24` | `field24` | `jumpPoint` | `0x1963CC` |
-| `SequenceRecordState` | `0x38` | `flags38` | `tuneOffChannels` | `0x196378` |
-| `SoundArrayRecord` | `0x0` | `field0` | `sample` | `0x1964EC` |
-| `SoundArrayRecord` | `0x22` | `field22` | `pan` | `0x19650C` |
+| actor, `struct127` | `0x268` | `unk_268` | `hitTriangleBounds` | `hit_box_array`, `0x195EB0` |
+| actor, `struct127` | `0x26C` | `unk_26C` | `hitTriangleHeights` | `hit_ylimit_array`, `0x195EC0` |
+| actor extension, `struct126` | `0x14` | `unk14` | `drunkWaistWobble` | `pssd_waist_wobble`, `0x195FCC` |
+| actor extension, `struct126` | `0x1C` | `unk_1C` | `waterRiseSpeed` | `water_up`, `0x196010` |
+| actor extension, `struct126` | `0x23` | `unk_23` | `doorWalkTimer` | `door_walkf_time`, `0x19602C` |
+| actor extension, `struct126` | `0x3C` | `unk_3C` | `turn` | `turn`, `0x1960C0` |
+| actor extension, `struct126` | `0x74` | `unk_74` | `contextA` | `context_a`, `0x196188` |
+| actor extension, `struct126` | `0x7A` | `unk_7A` | `contextZoneIndex` | `cont_zone_ind`, `0x1961DC` |
+| actor extension, `struct126` | `0x195` | `unk195` | `snipedTimer` | `being_sniped`, `0x196220` |
+| actor extension, `struct126` | `0x196` | `unk_196` | `snipedByActorIndex` | `being_s_char`, `0x196230` |
+| actor extension, `struct126` | `0x1AC` | `unk_1AC` | `onFire` | `on_fire`, `0x1962AC` |
+| actor extension, `struct126` | `0x1AE` | `unk_1AE` | `ammoCount` | `ammo_count`, `0x1962B4` |
+| camera, `struct108` | `0xDC` | `unkDC` | `motion` | `Motion`, `0x196BC4` |
+| camera, `struct108` | `0x238` | `unk238` | `lastFrame` | `LastFrame`, `0x196C60` |
+| camera, `struct108` | `0x240` | `unk240` | `specialMoveFlags` | `SpecialMove`, `0x196C88` |
+| camera, `struct108` | `0x24C` | `unk24C` | `distanceSpeedXZ` | `DistSpeedXZ`, `0x196CB8` |
+| camera, `struct108` | `0x250` | `unk250` | `distanceSpeedY` | `DistSpeedY`, `0x196CC4` |
+| camera, `struct108` | `0x26C` | `unk26C` | `slackenFactor` | `SlackenK`, `0x196D0C` |
+| camera, `struct108` | `0x274` | `unk_274` | `fixedTransitionStatus` | `FToFromStatus`, `0x196D28` |
+| camera, `struct108` | `0x38C` | `unk38C` | `addedPitch` | `AddOnPitch`, `0x196E0C` |
+| camera, `struct108` | `0x3CC` | `unk3CC` | `actorIndex` | `CharIndex`, `0x196EF0` |
+| camera, `struct108` | `0x3DC` | `unk_3DC` | `swimLockedYaw` | `SwimLockedRy`, `0x196F18` |
+| camera, `struct108` | `0x3E0` | `unk3E0` | `fixedZoneAngleRadians` | `FZoneAdjustAngleRad`, `0x196F28` |
+| camera, `struct108` | `0x5D0` | `unk_5D0` | `clampYAngle` | `ClampYAngle`, `0x196FC8` |
+| camera, `struct108` | `0x5D4` | `unk5D4` | `clampYTop` | `ClampYTop`, `0x196FD4` |
+| camera, `struct108` | `0x5D8` | `unk5D8` | `clampYBottom` | `ClampYBottom`, `0x196FE0` |
+| camera, `struct108` | `0x5DC` | `unk_5DC` | `panButtonYaw` | `PanButtonAddOn`, `0x196FF0` |
+| camera, `struct108` | `0x5F8` | `unk_5F8` | `sideHitsClear` | `SideHitsClear`, `0x19704C` |
+| camera, `struct108` | `0x5FA` | `unk5FA` | `verticalHitsCounter` | `UDHitsCounter`, `0x19705C` |
+| camera, `struct108` | `0x630` | `unk_630` | `autoRotateVelocity` | `AutoRotateAngleVel`, `0x1970B4` |
+| camera, `struct108` | `0x640` | `unk_640` | `attributes` | `Attributes`, `0x1970FC` |
+| camera, `struct108` | `0x67C` | `unk67C` | `nearPlane` | `NearPlane`, `0x19717C` |
+| camera, `struct108` | `0x738` | `unk_738` | `lastMagnitudesZone` | `LastMagsZoneConsider`, `0x1971E4` |
+| camera, `struct108` | `0x7BC` | `unk7BC` | `centerBias` | `CentreBias`, `0x19724C` |
+| camera, `struct108` | `0x7C0` | `unk_7C0` | `targetCenterBias` | `CentreBiasTarget`, `0x197258` |
+| camera, `struct108` | `0x7E6` | `unk7E6` | `alignBehindCounter` | `AlignBehindCounter`, `0x197310` |
+| camera, `struct108` | `0x7E8` | `unk7E8` | `cameraRadius` | `CameraRadius`, `0x197324` |
+| camera, `struct108` | `0x844` | `unk_844` | `ladderYawVelocity` | `LadderAngleVel`, `0x19739C` |
+| camera, `struct108` | `0x860` | `unk_860` | `deltaX` | `DeltaX`, `0x197418` |
+| camera, `struct108` | `0x864` | `unk_864` | `deltaY` | `DeltaY`, `0x197420` |
+| camera, `struct108` | `0x868` | `unk_868` | `deltaZ` | `DeltaZ`, `0x197428` |
+| camera, `struct108` | `0x8B4` | `unk_8B4` | `lastGunRecoil` | `LastGunRecoil`, `0x197440` |
+| camera, `struct108` | `0x8D0` | `unk_8D0` | `ropeDirection` | `RopeDirection`, `0x1974D0` |
+| camera, `struct108` | `0x8ED` | `unk8ED` | `holdUntilActorMoves` | `DontMoveTilCharacterDoes`, `0x197560` |
+| camera, `struct108` | `0x8F0` | `unk_8F0` | `railTargetX` | `RailWantedX`, `0x19757C` |
+| camera, `struct108` | `0x8F8` | `unk_8F8` | `railTargetY` | `RailWantedY`, `0x197598` |
+| camera, `struct108` | `0x900` | `unk_900` | `railTargetZ` | `RailWantedZ`, `0x1975B4` |
+| camera, `struct108` | `0x928` | `unk_928` | `railMagnitudeY` | `RailMagY`, `0x197648` |
+| `SequenceRecordState` | `0x20` | `field20` | `jumpSync` | `jumpSync`, `0x1963E4` |
+| `SequenceRecordState` | `0x24` | `field24` | `jumpPoint` | `jumpPoint`, `0x1963CC` |
+| `SequenceRecordState` | `0x38` | `flags38` | `tuneOffChannels` | `tuneOffChannels`, `0x196378` |
+| `SoundArrayRecord` | `0x0` | `field0` | `sample` | `sample`, `0x1964EC` |
+| `SoundArrayRecord` | `0x22` | `field22` | `pan` | `pan`, `0x19650C` |
 
 ## Parameters and locals of SDK functions
 
@@ -228,15 +225,18 @@ The functions in `game_20A990.c`, `init_2DB0.c`, `init_2E50.c`, `init_30A0.c`,
 now use the parameter and local names of the same functions in
 `lib/ultralib/src/` (43 names, one file static and one member).
 
-## Level numbers
+## Constants
 
-`include/level_ids.h` holds 69 constants. The debug ROM's task lister prints
-one `D_BACKGROUNDS_*` name per level from the string table at `0x1600B238`, and
-the level column of the retail task table `D_80087430` gives the same numbers.
-Comparisons with `D_800BE9F0` (current level) and `D_800BE9F4` (next level) use
-them.
+| Header | Constants | Evidence |
+| --- | --- | --- |
+| `level_ids.h` | `LEVEL_*`, 69 levels | the debug ROM's task lister prints one name per level, string table at `0x1600B238`; the level column of the task table `gTaskTable` gives the same numbers |
+| `task_ids.h` | `TASK_*` and `TASK_FLAG_*` | the same lister, string table at `0x1600AF0C`; the header explains how debug numbers map to retail ones. Tasks 72 to 74 have no constant, because the debug names and titles disagree there |
+| `types.h` | `ZONE_KIND_*`, 26 kinds of `struct178.kindAndShape >> 2` | the zone inspector prints one label per kind |
+| `types.h` | `CAMERA_SLOT_*`, 20 save slots of `struct108` | the inspector labels the entries of `savedMovementMode` `MCache[NORMAL]` to `MCache[ON_LADDER]`. The code agrees: slot 1 is saved when aiming starts, 5 by the pause menu and 17 by a task command |
+| `activity_ids.h` | `ACTIVITY_*`, top byte of `D_8003C8E0` | the retail crash screen prints one label per number |
+| `activity_ids.h` | `LOCKUP_*`, low byte of a main-code lockup | the same list of labels. Three numbers whose code fits the label are named |
 
-These files hold pending functions and still use the plain numbers:
+These files hold pending functions and still use plain level numbers:
 
 | File | Level numbers left |
 | --- | ---: |
@@ -256,17 +256,6 @@ These files hold pending functions and still use the plain numbers:
 | `game_981E0.c` | 3 |
 | `game_BC510.c` | 4 |
 
-## Task numbers and the task record
-
-`include/task_ids.h` holds the `D_TASKS_*` names, from the debug string table at
-`0x1600AF0C`. The header explains how debug numbers map to retail ones. Tasks
-72 to 74 have no constant, because the debug names and titles disagree there.
-
-The same lister names the flags of a task key (`PURGE_BIT_MASK`,
-`INIT_BIT_MASK`) and these members of `EventScript`: `BSSSize`, `DataOffset`,
-`BssOffset`, `InitOffset`, `RunOffset`, `PurgeOffset` and `DoneOffset`. Two of
-them replaced descriptive names that were wrong: `dataSize` and `dataOffset`.
-
 ## Tuning constants
 
 The ECTS ROM passes the source text of each constant, with its value, to a
@@ -277,80 +266,58 @@ tuning function. The retail code uses the same values in the same places.
 | `effects_sfx_w1_bee_cavern.c` | `MINIMUM_FRAMES_TIL_SCREENSPLAT`, `FRAMES_TIL_SCREENSPLAT_RANGE`, `POSITION_S_RANGE`, `POSITION_T`, `MINIMUM_WIDTH`, `WIDTH_RANGE`, `MINIMUM_HEIGHT`, `HEIGHT_RANGE`, `MINIMUM_ALPHA`, `ALPHA_RANGE`, `MINIMUM_SPEED`, `SPEED_RANGE`, `BOTTOM_OF_SCREEN` | `0x150B6C1C`, `0x150B7250` |
 | `effects_sight.c` | `WIDTH`, `HEIGHT`, `TOP_POSITION`, `BOTTOM_POSITION` | `0x151B82D0` |
 
-## Waiting for the pending functions
+`func_150B3188` in `effects/pipeexplode.c` passes a label for each value to the
+tuning function, and its locals follow the labels: `gravityBase` (`min grav`),
+`scaleBase` (`min scale`), `angleXZ` (`xz angle`) and `angleYZ` (`yz angle`).
 
-A function that `./conker rules --pending` lists uses these. They can be renamed
-when its unit is settled.
+## Names from what the code does
 
-| Address or struct | Now | Name | Evidence |
-| --- | --- | --- | --- |
-| `0x80000300` | `D_80000300` | `osTvType` | `include/PR/os_system.h` |
-| `0x100226F0` | `func_100226F0` | `bzero` | `src/libc/bzero.s` |
-| `0x10022D10` | `func_10022D10` | `osInvalDCache` | `src/os/invaldcache.s` |
-| `0x10022EC0` | `func_10022EC0` | `memcpy` | `src/libc/string.c` |
-| `0x10023440` | `func_10023440` | `osRecvMesg` | `src/os/recvmesg.c` |
-| `0x10023A10` | `func_10023A10` | `bcopy` | `src/libc/bcopy.s` |
-| `0x10023D20` | `func_10023D20` | `osWritebackDCache` | `src/os/writebackdcache.s` |
-| `0x10024920` | `func_10024920` | `osPiStartDma` | `src/io/pidma.c` |
-| `0x10024F10` | `func_10024F10` | `osWritebackDCacheAll` | `src/os/writebackdcacheall.s` |
-| `0x15048190` | `func_15048190` | `guRotateF` | `src/gu/rotate.c` |
-| `0x151DD3A0` | `func_151DD3A0` | `osEepromLongRead` | `src/io/conteeplongread.c` |
-| `0x151EF610` | `func_151EF610` | `guRandom` | `src/gu/random.c` |
-| `0x151EFE88` | `func_151EFE88` | `guMtxIdent` | `src/mgu/mtxident.s` |
-| `0x151EFEB8` | `func_151EFEB8` | `guMtxL2F` | `src/mgu/mtxl2f.s` |
-| `0x151DD4E0` | `func_151DD4E0` | `osEepromWrite` | `src/io/conteepwrite.c` |
-| `0x800CC2D0` | `D_800CC2D0` | `movement_obj` | debug ROM `0x1957FF` |
-| `0x800D3098` | `D_800D3098` | `zones` | debug ROM `0x1958B4` |
-| `0x800DBEF4` | `D_800DBEF4` | `db_Object_array` | debug ROM `0x1958E8` |
-| `0x800DBFF0` | `D_800DBFF0` | `camera_global_Cameras` | debug ROM `0x195928` |
-| `0x800C3E78` | `D_800C3E78` | `dc_glbl_CharNum` | debug ROM `0x195B0C` |
-| `struct127` | `unk5` | `drawtype` | debug ROM `0x195B44` |
-| `struct127` | `unk44` | `stickspeed` | debug ROM `0x195BC0` |
-| `struct127` | `unk7C` | `mod_angle` | debug ROM `0x195C30` |
-| `struct127` | `unk80` | `count2` | debug ROM `0x195C44` |
-| `struct127` | `unk81` | `count3` | debug ROM `0x195C4C` |
-| `struct127` | `unk83` | `count5` | debug ROM `0x195C5C` |
-| `struct127` | `unk107` | `ivehitit` | debug ROM `0x195CF8` |
-| `struct127` | `unk124` | `owner` | debug ROM `0x195D04` |
-| `struct127` | `unk138` | `speccnt` | debug ROM `0x195D2C` |
-| `struct127` | `unkF4` | `mvmt_control` | debug ROM `0x195CC4` |
-| `struct127` | `unkF8` | `noshove` | debug ROM `0x195CB8` |
-| `struct127` | `unk_160` | `shadow_size` | debug ROM `0x195D8C` |
-| `struct127` | `unk25C` | `task_attrib` | debug ROM `0x195E54` |
-| `struct127` | `unk_264` | `hit_vtx_array` | debug ROM `0x195EA0` |
-| `struct126` | `unk_4` | `duck_tilt` | debug ROM `0x195F48` |
-| `struct126` | `unk8` | `pissed_up` | debug ROM `0x195F54` |
-| `struct126` | `unkC` | `pissed_stumble` | debug ROM `0x195F80` |
-| `struct126` | `unkE` | `pissed_walk` | debug ROM `0x195F90` |
-| `struct126` | `unk_10` | `pissed_angle` | debug ROM `0x195FAC` |
-| `struct126` | `unk16` | `pissed_hangover` | debug ROM `0x195FE0` |
-| `struct126` | `unk_17` | `env_suit` | debug ROM `0x195FF0` |
-| `struct126` | `unk_1A` | `injured` | debug ROM `0x195FFC` |
-| `struct126` | `unk24` | `gun_before_reload` | debug ROM `0x19603C` |
-| `struct126` | `unk26` | `break_stun` | debug ROM `0x196050` |
-| `struct126` | `unk27` | `jump_on_char` | debug ROM `0x19605C` |
-| `struct126` | `unk_32` | `walk_attrib` | debug ROM `0x196094` |
-| `struct126` | `unk36` | `over_edge` | debug ROM `0x1960A0` |
-| `struct126` | `unk_37` | `dwalk` | debug ROM `0x1960AC` |
-| `struct126` | `unk38` | `old_keys` | debug ROM `0x1960B4` |
-| `struct126` | `unk44` | `camjolt` | debug ROM `0x1960E0` |
-| `struct126` | `unk_46` | `bitten` | debug ROM `0x1960E8` |
-| `struct126` | `unk4E` | `transport` | debug ROM `0x196114` |
-| `struct126` | `unk_4F` | `transport_surface` | debug ROM `0x196120` |
-| `struct126` | `unk_72` | `context_exclude_time` | debug ROM `0x196170` |
-| `struct126` | `unk_7B` | `inst_context` | debug ROM `0x1961EC` |
-| `struct126` | `unk198` | `AimState` | debug ROM `0x19624C` |
-| `struct178` | `unk_17` | `subTypeData` | debug ROM `0x196770` |
-| `struct108` | `unk84` | `AvailableModes` | debug ROM `0x196BB4` |
-| `struct108` | `unk23E` | `CharContext` | debug ROM `0x196C7C` |
-| `struct108` | `unk3D4` | `mv` | debug ROM `0x195A60` |
-| `struct108` | `unk5F0` | `SpecialFlags` | debug ROM `0x19702C` |
-| `struct108` | `unk73C` | `DoingAim` | debug ROM `0x1971FC` |
-| `struct108` | `unk_84A` | `AimTimeOuts` | debug ROM `0x1973AC` |
-| `struct108` | `unk_84C` | `AimTargetOn` | debug ROM `0x1973B8` |
+The maintainer approved these on 2026-12-26. The commits hold the full lists.
 
-The type names `movement_move` (`struct127`), `mv_struct` (`struct126`) and
-`zone` (`struct178`) wait for the same reason.
+| Group | Applied | Rule |
+| --- | ---: | --- |
+| Level functions | 118 | the scene header of a level selects the function; see [Level functions](level_functions.md) |
+| Other functions and globals | 28 | the body, or a reviewed comment at the function |
+| Effect packets | 2,813 | the constructor copies the packet into a named effect at a fixed offset; table below |
+| Callback rows of the effects | 21 | which table the number indexes, and when the code calls it |
+| Shared members | 443 | same offset and width as a named member of the full record, or copied from or to one |
+| Parameters | 1,231 | passed on or stored under one name only |
+| Locals | 168 | hold one named member only |
+
+Values were followed through the source by a script, chains of calls included.
+Generic names (`value`, `index`, `state`) were left out, and a name was dropped
+where a value also goes somewhere that contradicts it.
+
+Two functions take the word order of a string that they pass to
+`func_1518D1C0`: `effect_character_body_fire_to_smoke` and
+`effect_character_tail_fire_to_smoke`.
+
+### Packets and their effects
+
+A packet member is the effect member at its offset plus the copy offset.
+
+| Effect | Constructor | Copy |
+| --- | --- | --- |
+| `SpriteEffect` | `func_15130280`, `func_15130374` | 0x70 bytes to `0x10` |
+| `ModelEffect` | `func_1513264C`, `func_15132A4C` | 0x7C bytes to `0x10` |
+| `BeamEffect` | `func_1513D2F0`, `func_1513D524`, `func_1513D594`, `func_151407D0` (`arg2`) | 0x58 bytes to `0x18` |
+| `QuadEffect` | `func_1513C350`, `func_1513C650`, `func_1513C73C` | 0x28 bytes to `0x18` |
+| `ScreenEffect` | `func_1515548C` | 0x58 bytes to `0x10` |
+| `TrailEffect` | `func_15147A80`, `func_15147DA0`, `func_1515C2F0` | 0x1C bytes to `0x10` |
+| `TrailMotion` | `func_15147DA0` (`arg1`) | 0x20 bytes to `0x0` |
+| `TrailMotion` render flags | `func_15147DA0` (`arg11`) | 0x20 bytes to `0x28` |
+| `Game1944C0MovingEffect` | `func_15167D84` | 0x38 bytes to `0x10` |
+| `Game205C90Effect` | `func_151D8868` | 8 bytes to `0xE` |
+| `Game152190Config` | `func_15152190` | each member is used as `rand % (range + 1) + base` |
+| `Game152B38Config` | `func_15152B38` | each member is used as `rand % (range + 1) + base` |
+| `Game153CCCConfig` | `func_15153F18` (`arg1`) | each member is used as `rand % (range + 1) + base` |
+| `Game151D6CConfig` | `func_15151D6C` | each member is used as `rand * range + base` |
+| `Game15080CConfig` | `func_1515080C` | each member is used as `rand % (range + 1) + base` |
+
+Three members keep their old name because the struct already uses the new one:
+`Game1DEF60Billboard.kind`, `Game1FC830ImpactParticle.unk_1C` and
+`Game105FC0Spawn.count`. About 190 structs still describe the packets of these
+few constructors. One shared type per constructor would replace them.
 
 ## Recorded, but not applied
 
@@ -382,3 +349,22 @@ The type names `movement_move` (`struct127`), `mv_struct` (`struct126`) and
 | `0x1002682C` | `func_1002682C` | `__ull_rem` | debugger only: main links the name at its `0x8000xxxx` address |
 | `0x10026868` | `func_10026868` | `__ull_div` | debugger only: main links the name at its `0x8000xxxx` address |
 | `0x10026530` | `func_10026530` | `sqrtf` | `game_71820.c` also uses the compiler's own `sqrtf` |
+| `0x80003C40` | `func_80003C40` | our `memory_alloc` | original assembly in `init_5AB0` calls it |
+
+## Not decided
+
+- `effects_sfx_<level>.c` as the name of the units that hold the functions of one
+  level: [Level functions](level_functions.md#lead-names-of-the-source-units).
+- `lib/libultrare` names for the audio functions (`sndp_*`, `mp3_*`, `osc_*`,
+  `alSurround_*`, `n_al*`, `n_eqpower`) stay out of the game code.
+
+## Unclear, placeholder kept
+
+- `func_80003C6C`: the allocator behind `func_80003C40`; its fourth argument
+  selects one of two free lists, with no clue to what the lists are for.
+- `func_15169804`: moves an effect to type 1; what type 1 means is not known.
+- `D_800BE616`: set for eight level numbers. It behaves like a multiplayer flag.
+- `func_1513264C`, `func_15132A4C`, `func_1513C350`, `func_15130280`: effect
+  constructors whose arguments are not identified.
+- `func_151DCEF0`, `func_151DCFD8`: Rare's own EEPROM writer and its wait; the
+  SDK's `osEepromLongWrite` is another function.

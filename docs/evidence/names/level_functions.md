@@ -1,11 +1,13 @@
 # Functions of one level
 
-[Names for approval](descriptive_name_candidates.md) · [Recorded names](README.md)
+[Names and their evidence](README.md) · [Waiting names](waiting_names.md)
 
-**None is applied.** The level names are recorded: the debug ROM lists them as
-`D_BACKGROUNDS_*` (see [level numbers](README.md#level-numbers)). The scene
-header of each level (asset bank `15`, one record per level number) holds rows
-of callback tables, and the code calls the row of the current level. A row that
+118 of the 121 names are applied; the three marked "waits" stand in a file with
+a pending function. The level names come from `include/level_ids.h` (see
+[constants](README.md#constants)).
+
+The scene header of each level (asset bank `15`, one record per level number)
+holds rows of callback tables, and the code calls the row of the current level. A row that
 one level uses therefore belongs to that level. The names of the header members
 (`initializer`, `cameraInitCallback` and so on) are the ones in
 `include/types.h`.
@@ -19,7 +21,7 @@ have in common; the levels are listed.
 
 ### `initializer`: `D_80082D90`
 
-| Row | Function | Levels | Proposed | Source |
+| Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
 | 1 | `func_1500E8C0` | `THE_WINDMILL`, `W1_WINDMILL_EXPLODED` | `level_the_windmill_init` | game_3BA70.c |
 | 2 | `func_15010600` | `W2_BOILERROOM` | `level_w2_boilerroom_init` | game_3D9A0.c |
@@ -61,7 +63,7 @@ have in common; the levels are listed.
 
 ### `updateCallback`: `D_8008CD04`
 
-| Row | Function | Levels | Proposed | Source |
+| Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
 | 1 | `func_150D82B0` | `W2_BOILERROOM` | `level_w2_boilerroom_update` | game_105760.c |
 | 2 | `func_150BEF70` | `W1_BRONTO_CAVERN` | `level_w1_bronto_cavern_update` | game_EC420.c |
@@ -91,7 +93,7 @@ have in common; the levels are listed.
 
 ### `cameraInitCallback`: `D_80082B40`
 
-| Row | Function | Levels | Proposed | Source |
+| Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
 | 1 | `func_15005AB0` | `W1_COG_LAND` | `level_w1_cog_land_camera_init` | game_32F60.c |
 | 2 | `func_15005AF0` | `THE_WINDMILL` | `level_the_windmill_camera_init` | game_32F60.c |
@@ -122,7 +124,7 @@ have in common; the levels are listed.
 
 ### `cameraUpdateCallback`: `D_80089670`
 
-| Row | Function | Levels | Proposed | Source |
+| Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
 | 1 | `func_150C7770` | `W1_COG_LAND` | `level_w1_cog_land_camera_update` | game_F4C20.c |
 | 2 | `func_150AE5B0` | `THE_WINDMILL` | `level_the_windmill_camera_update` | game_DBA60.c |
@@ -162,26 +164,26 @@ have in common; the levels are listed.
 
 ### `actorPreUpdateCallback`: `D_80086004`
 
-| Row | Function | Levels | Proposed | Source |
+| Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150D1410` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_pre_update` | game_FE850.c |
+| 1 | `func_150D1410` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_pre_update` (waits) | game_FE850.c |
 
 ### `actorPostUpdateCallback`: `D_8008600C`
 
-| Row | Function | Levels | Proposed | Source |
+| Row | Function | Levels | Name | Source |
 | ---: | --- | --- | --- | --- |
-| 1 | `func_150D146C` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_post_update` | game_FE850.c |
+| 1 | `func_150D146C` | `W1_RAPTOR_NEST` | `level_w1_raptor_nest_actor_post_update` (waits) | game_FE850.c |
 
 ### Drawing
 
 `func_1510B9D0` calls these from a `switch` on `D_800BE9F0`, one level each, before it draws the level.
 
-| Function | Proposed | Source |
+| Function | Name | Source |
 | --- | --- | --- |
 | `func_150C8600` | `level_w1_dino_arena_draw` | game_F5800.c |
 | `func_15100464` | `level_wmp_heist_draw` | game_12D7F0.c |
 | `func_150DFBD0` | `level_w2_harbour_draw` | game_10D080.c |
-| `func_150CF5E8` | `level_w1_poo_boss_draw` | game_FC9E0.c |
+| `func_150CF5E8` | `level_w1_poo_boss_draw` (waits) | game_FC9E0.c |
 | `func_150D765C` | `level_wmp_volcano_race_draw` | game_104AE0.c |
 
 ## Lead: names of the source units
