@@ -896,6 +896,7 @@ void func_150379DC(f32 *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, 
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
         // here, so its wording and position are a guess; any other test the compiler deletes after the state 2 arm
         // gives the same bytes. Without it 0x15038074, a branch to the next instruction, disappears (score 430).
+        // The ROM sets state to 3 (0x15037FD8 addiu $s7,$zero,3) and never tests for it, so a state 3 arm did exist.
     }
 }
 s32 func_15037698(s32, s32, s32, f32, f32, f32, f32 *, f32, s32, s32);

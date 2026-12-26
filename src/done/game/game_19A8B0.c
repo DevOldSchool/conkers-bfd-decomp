@@ -166,18 +166,20 @@ Game19A8B0Command *func_1516D738(Game19A8B0Command *arg0, Game19A8B0Motion *arg1
     s32 green;
     s32 blue;
     s32 renderFlags;
+    u32 image;
 
     sync = 0;
     D_800D2DAB = 0;
     resource = D_8008CA4C[arg1->pad1A[0]];
     resources[0] = resource;
     frame = arg1->pad1A[1];
-    // RULE-EXCEPTION: empty test, compiler-deleted; uopt drops both branches but keeps the shared index
-    // load as a register candidate in $v1, which as1 then deletes as dead: the reference colours frame
-    // $t0 (0x1516D77C lbu $t0,0x1B($s0)) with $v0 holding the resource and $v1 never appearing, and its
-    // frame is 0x98 where the named locals alone give 0x90; without the test the score is 854; any
-    // upper bound, and two equality tests on the index, also score 0
-    if (arg1->pad1A[0] < 0 || arg1->pad1A[0] > 1) {
+    // RULE-EXCEPTION: dead image lookup (ruling of 2026-12-26): nothing reads image, so the compiler deletes the
+    // lookup. func_15094F70's caller in game_19F150.c runs the same lookup, and the ECTS build runs it here (0x1515C6D0)
+    // to compare the image with the last one drawn. Without it frame loses $t0 (0x1516D77C lbu $t0,0x1B($s0)) and the
+    // stack frame is 0x90 instead of 0x98 (score 854).
+    image = resource->image.id;
+    if (image >= 0x10000000U) {
+        image = resource->image.table[frame];
     }
     arg0 = (Game19A8B0Command *)func_15142E24((s32)arg0, (s32)resources[0], frame << 8,
         2, 0x100, 0x100, 0, 6, (s32)&sprite, (u8 *)&sync, 3);
