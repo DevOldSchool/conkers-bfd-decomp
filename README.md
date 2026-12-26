@@ -1,8 +1,8 @@
 # Conker's Bad Fur Day Decompilation for Nintendo 64 (N64)
 
-A work-in-progress matching decompilation of *Conker's Bad Fur Day* for
-Nintendo 64 (N64), with asset extraction tools, model-preview generation,
-and documented asset-format research.
+A matching decompilation of *Conker's Bad Fur Day* for Nintendo 64 (N64), with
+asset extraction tools, model-preview generation, and documented asset-format
+research. All tracked US code and data match the original ROM.
 
 <p align="center">
   <img src="docs/images/readme-banner.png" alt="Conker's Bad Fur Day decompilation project logo" width="100%">
@@ -22,6 +22,16 @@ tracked data and stored assets. Both exclude EU/PAL. Public results can lag loca
 work until a verified report is published. `./conker progress` shows the code
 metric from your local `./conker objdiff report`, plus source-unit and function
 counts. See [progress reports](docs/progress.md).
+
+Matched does not mean fully understood:
+
+- Of 5,513 US functions, 5,414 are matched C. The other 99 are original assembly,
+  kept as [maintained source](docs/evidence/boundaries/original_asm_audit.md) and
+  not counted as C.
+- A few data bytes are rebuilt in an inferred form or are still unidentified. The
+  [unread data record](docs/evidence/data-layout/game_unread_data.md) lists them.
+- Naming, types and comments are ongoing; most functions still have address-based
+  names. The [code rules](docs/code-rules.md) describe the target.
 
 The repository contains no ROMs or extracted game assets. Read
 [LEGAL.md](LEGAL.md) before contributing.
@@ -49,18 +59,17 @@ cp /path/to/your-us-rom.z64 roms/baserom.us.z64
 ./conker build
 ```
 
-The normal function workflow starts with:
+The build ends by checking the rebuilt ROM against the original. It uses the
+original ROM's assets; `./conker build --assets` rebuilds those too. To check C
+changes against the code rules:
 
 ```sh
-./conker next --ready
-# Replace the selected GLOBAL_ASM pragma with the emitted C starter.
-./conker finish <work-item-id>
+./conker rules
 ```
 
 Before making a contribution, read [CONTRIBUTING.md](CONTRIBUTING.md). The
-[decompilation workflow](docs/decompilation-workflow.md) explains candidate
-selection, focused diffs, source-unit registration, integration, and batch
-verification in detail.
+[decompilation workflow](docs/decompilation-workflow.md) explains focused diffs,
+shared types, source-unit boundaries and batch verification in detail.
 
 ## Project areas
 

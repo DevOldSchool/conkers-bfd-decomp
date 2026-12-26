@@ -29,7 +29,8 @@ matches the work you intend to do.
   full scans, recovery and maintainer validation.
 - [Unattended matching rounds](automation-routines.md) covers the scheduled round driver,
   the independent review and the auto-merge policy.
-- [Objdiff comparison](objdiff.md) documents the optional comparison pilot and its limits.
+- [Objdiff comparison and report](objdiff.md) covers the published US code and data
+  report, focused comparisons and their limits.
 - [Runtime tracing](runtime-tracing.md) covers the pinned Mupen64Plus debugger
   used when static code or display-list evidence cannot identify a consumer.
 - [Library track](library-track.md) records Nintendo 64 library boundary work,

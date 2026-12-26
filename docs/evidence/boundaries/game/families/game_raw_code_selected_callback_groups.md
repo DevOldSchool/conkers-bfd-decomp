@@ -23,6 +23,9 @@ functions remain raw assembly.
 | `src/game/game_1CFE10.c` | `0x1A2960:0x1A3150` | 7 | 2,032 | `2e3f410e31a415777b8666df592567a2016c301b` |
 | `src/game/game_20B050.c` | `0x1DDBA0:0x1DDC20` | 1 | 128 | `3f5d8433ddb21e6c44eda4a323537ffb03395191` |
 
+The boundary of `game_1CFE10.c` was withdrawn later. Its seven functions are now matched members of
+`src/game/game_1CE2F0.c`, and the empty scaffold was removed.
+
 ## Exact code selections
 
 - `func_150DDED0` is constructed at `0x11C184:0x11C18C` and invoked through
