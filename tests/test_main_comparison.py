@@ -267,20 +267,22 @@ class MainComparisonFreshnessTests(unittest.TestCase):
                      "opt-in integration tests require the pinned toolchain and reviewed US ROM")
 class RegisteredMainComparisonTests(unittest.TestCase):
     def test_registered_candidates_with_live_source_and_rom(self):
-        for suffix in ("3330", "57E0", "F248", "390C", "5948", "440C", "56A0"):
-            symbol = "func_8000" + suffix
+        # The proof takes an external symbol's address from its name (D_<address>,
+        # func_<address>), so a real case needs a unit with no other names. These
+        # are short extents; no such main unit has an alias case left.
+        for symbol in ("func_8000390C", "func_800127D0", "func_8000B060", "func_800056A0"):
             with self.subTest(symbol=symbol):
                 source, _ = diff.find_work_item(symbol, "us")
                 assembly = diff.ensure_reference_function("us", symbol)
                 reference = diff.reference_object("us", symbol, assembly=assembly)
                 size = diff.expected_function_size("us", symbol)
                 deferred = symbol if diff.work_item_is_deferred(symbol) else None
-                if suffix == "56A0" and deferred is None:
+                if symbol == "func_800056A0" and deferred is None:
                     continue  # The historical negative applies only to its preserved candidate.
                 candidate = diff.compile_candidate("us", source, deferred_symbol=deferred)
                 pair = diff.prepare_main_comparison(source, candidate, reference, assembly, symbol,
                                                     int(symbol[-8:], 16), size, deferred_symbol=deferred)
-                if suffix == "56A0":
+                if symbol == "func_800056A0":
                     self.assertIsNone(pair)
                     directory = diff.write_settings("us", source)
                     # Live C neighbors can change the focused diagnostic. The
@@ -293,7 +295,8 @@ class RegisteredMainComparisonTests(unittest.TestCase):
                                             cwd=directory, capture_output=True, text=True, check=True)
                     self.assertEqual(600, diff.current_difference_count(result.stdout))
                 else:
-                    self.assertIsNotNone(pair)
+                    self.assertIsNotNone(pair, "no linked proof: check the unit for a symbol "
+                                               "that no longer states its address")
                     self.assertEqual(pair[0].read_bytes(), pair[1].read_bytes())
                     code, base, _ = rom_span.main_code(diff.ROOT)
                     expected = rom_span.raw_span(assembly.read_text(), int(symbol[-8:], 16), size, code, base)

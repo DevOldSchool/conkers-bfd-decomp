@@ -1194,20 +1194,30 @@ class GameComparisonWorkflowTests(unittest.TestCase):
 @unittest.skipUnless(os.environ.get("CONKER_ROM_TESTS") == "1" and diff.compile_c.IDO_CC.is_file(),
                      "opt-in integration tests require the pinned toolchain and reviewed US ROM")
 class RegisteredGameComparisonTests(unittest.TestCase):
+    # The proof takes an external symbol's address from its name (D_<address>,
+    # func_<address>, jtbl_<address>_game) and requires members named
+    # func_<address>, so a real case needs a unit with no other names. A unit
+    # that gains one loses its proof: move the case to a unit that still has it.
+    no_proof = "no linked proof: check the unit for a symbol or member that no longer states its address"
+
     def test_five_real_terminal_padding_spans_pass_strict_gate_without_source_changes(self):
         root = diff.ROOT
         inventory = (root / "progress/functions.json").read_bytes()
-        for symbol in ("func_1507EB4C", "func_15141928", "func_1515D130",
-                       "func_151898C0", "func_1519EF04"):
+        for symbol in ("func_150440A0", "func_150F9950", "func_150FE7D4",
+                       "func_15104634", "func_1509E8A0"):
             with self.subTest(symbol=symbol):
                 source, _ = diff.find_work_item(symbol, "us", overlay="game")
                 original = source.read_bytes()
+                output = root / "build/us/linked-aliases" / symbol
+                # An earlier run's proof must not stand in for one declined now.
+                for name in ("candidate.bin", "candidate.o", "reference.o"):
+                    (output / name).unlink(missing_ok=True)
                 result = subprocess.run([sys.executable, "scripts/diff.py", "us", symbol,
                                          "--game", "--require-match"], cwd=root,
                                         capture_output=True, text=True)
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
                 self.assertIn("CURRENT (0)", result.stdout)
-                output = root / "build/us/linked-aliases" / symbol
+                self.assertTrue((output / "candidate.bin").is_file(), self.no_proof)
                 size = diff.expected_function_size("us", symbol)
                 _, _, _, _, start, extent, _ = linked_aliases.game_context(
                     root, source.relative_to(root).as_posix(), symbol, int(symbol[-8:], 16), size)
@@ -1245,14 +1255,14 @@ class RegisteredGameComparisonTests(unittest.TestCase):
                         linked_aliases.game_context(fixture, source, symbol, 0x15172C50, 88)
 
     def test_active_real_initializer_with_materialized_raw_neighbor(self):
-        root, symbol = diff.ROOT, "func_15172C50"
+        root, symbol = diff.ROOT, "func_151DD970"
         source, _ = diff.find_work_item(symbol, "us", overlay="game")
         relative = source.relative_to(root)
         original = source.read_bytes()
         content = source.read_text()
         if diff.work_item_is_deferred(symbol):
             content = diff.activate_deferred_candidate(content, source, symbol)
-        neighbor = "func_15172CA8"
+        neighbor = "func_151DD9E4"
         start, end = project_state.c_function_span(content, neighbor)
         content = content[:start] + project_state.global_asm_pragma(relative.as_posix(), neighbor) + "\n" + content[end:]
         with tempfile.TemporaryDirectory(dir=root / "build") as temporary:
@@ -1285,38 +1295,32 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             self.assertIn("CURRENT (0)", result.stdout)
             output = fixture / "build/us/linked-aliases" / symbol
             self.assertIn("GLOBAL_ASM", (output / "source.c").read_text())
-            self.assertEqual("542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96",
+            self.assertEqual("929743bdc88074f03ccfb3da7921024a45eaf2cd8b9fda55ccd5446a4d36733e",
                              hashlib.sha256((output / "candidate.bin").read_bytes()).hexdigest())
             symbols, extent, alignment = layout_check.archived_object_layout((output / "mixed.o").read_bytes())
-            self.assertEqual((88, 800, 16), (symbols[neighbor], extent, alignment))
+            self.assertEqual((116, 560, 16), (symbols[neighbor], extent, alignment))
         self.assertEqual(original, source.read_bytes())
 
-    def test_real_88_byte_initializer_and_held_jump_table_candidate(self):
-        for symbol in ("func_15172C50", "func_15002878"):
-            with self.subTest(symbol=symbol):
-                source, _ = diff.find_work_item(symbol, "us", overlay="game")
-                original = source.read_bytes()
-                inventory = (diff.ROOT / "progress/functions.json").read_bytes()
-                assembly = diff.ensure_reference_function("us", symbol, game_reference=True)
-                reference = diff.reference_object("us", symbol, game_reference=True, assembly=assembly)
-                deferred = symbol if diff.work_item_is_deferred(symbol) else None
-                candidate = diff.compile_candidate("us", source, deferred_symbol=deferred)
-                size = diff.expected_function_size("us", symbol)
-                pair = diff.prepare_game_comparison(source, candidate, reference, assembly, symbol,
-                                                    int(symbol[-8:], 16), size, deferred_symbol=deferred)
-                if symbol == "func_15002878":
-                    self.assertIsNone(pair)
-                    mixed = Object32((diff.ROOT / "build/us/linked-aliases" / symbol / "mixed.o").read_bytes())
-                    self.assertTrue(any("jtbl_" in item[1][0] for item in mixed.relocations.values()))
-                else:
-                    self.assertIsNotNone(pair)
-                    obj = Object32(pair[0].read_bytes())
-                    _, section = linked_aliases.function(obj, symbol, 88)
-                    self.assertEqual("276590b6fd1af72abb45e1b76d352b988397165f8e9a5e69598a41a213e8465a",
-                                     hashlib.sha256(obj.section(section)).hexdigest())
-                    unit = diff.ROOT / "build/us/linked-aliases" / symbol / "candidate.bin"
-                    self.assertEqual(800, unit.stat().st_size)
-                    self.assertEqual("542153dd45050da6c8db54294eb8474bec9201ccf47014fe0f383c143b359d96",
-                                     hashlib.sha256(unit.read_bytes()).hexdigest())
-                self.assertEqual(original, source.read_bytes())
-                self.assertEqual(inventory, (diff.ROOT / "progress/functions.json").read_bytes())
+    def test_real_116_byte_initializer_with_address_aliases(self):
+        symbol = "func_151DD970"
+        source, _ = diff.find_work_item(symbol, "us", overlay="game")
+        original = source.read_bytes()
+        inventory = (diff.ROOT / "progress/functions.json").read_bytes()
+        assembly = diff.ensure_reference_function("us", symbol, game_reference=True)
+        reference = diff.reference_object("us", symbol, game_reference=True, assembly=assembly)
+        deferred = symbol if diff.work_item_is_deferred(symbol) else None
+        candidate = diff.compile_candidate("us", source, deferred_symbol=deferred)
+        size = diff.expected_function_size("us", symbol)
+        pair = diff.prepare_game_comparison(source, candidate, reference, assembly, symbol,
+                                            int(symbol[-8:], 16), size, deferred_symbol=deferred)
+        self.assertIsNotNone(pair, self.no_proof)
+        obj = Object32(pair[0].read_bytes())
+        _, section = linked_aliases.function(obj, symbol, 116)
+        self.assertEqual("b15d7d7e36e1b9b865561c353dcfb4f0abe54fb80a8e7b369a7809a0da53c5b8",
+                         hashlib.sha256(obj.section(section)).hexdigest())
+        unit = diff.ROOT / "build/us/linked-aliases" / symbol / "candidate.bin"
+        self.assertEqual(560, unit.stat().st_size)
+        self.assertEqual("929743bdc88074f03ccfb3da7921024a45eaf2cd8b9fda55ccd5446a4d36733e",
+                         hashlib.sha256(unit.read_bytes()).hexdigest())
+        self.assertEqual(original, source.read_bytes())
+        self.assertEqual(inventory, (diff.ROOT / "progress/functions.json").read_bytes())
