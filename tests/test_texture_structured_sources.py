@@ -10,6 +10,7 @@ from unittest.mock import patch
 from scripts import texture_assets as t
 from scripts import texture_row_pitch
 from scripts import texture_structured_sources as s
+import rom_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
@@ -156,17 +157,14 @@ class LoadTests(unittest.TestCase):
 class RomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from scripts import texture_catalog
-        rom = ROM.read_bytes()
-        _, normalized, _, _, squares = t.load_profile_textures('us', ROM)
+        _, normalized, _, _, squares = rom_fixtures.load_profile_textures('us', ROM)
         squares = {texture.flat_index for texture in squares}
-        _, entries, _ = texture_catalog.runtime_context(ROM, normalized)
-        extended = texture_catalog.load_extended(ROOT, normalized, excluded_indices=squares)
+        _, entries, _ = rom_fixtures.runtime_context(ROM, normalized)
+        extended = rom_fixtures.load_extended(ROOT, normalized, excluded_indices=squares)
         classified = {e.index: None for o, e in enumerate(entries) if o in squares}
         classified.update((c['runtime_resource_id'], c) for _, c in extended.values()
                           if c.get('family') != s.FAMILY)
         cls.rom, cls.entries, cls.classified = normalized, entries, classified
-        del rom
 
     def test_reviewed_table_loads(self):
         s.validate_records()

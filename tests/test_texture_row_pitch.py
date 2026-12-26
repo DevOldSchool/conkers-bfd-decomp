@@ -4,8 +4,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from scripts import texture_assets as t, texture_catalog, texture_row_pitch as pitch
+from scripts import texture_assets as t, texture_row_pitch as pitch
 from scripts.texture_tmem_structure import unswap_rows
+import rom_fixtures
 
 ROM = Path(__file__).resolve().parents[1] / 'roms/baserom.us.z64'
 ROM_SHA1 = '4cbadd3c4e0729dec46af64ad018050eada4f47a'
@@ -72,10 +73,10 @@ class SyntheticTests(unittest.TestCase):
 class RomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rom = ROM.read_bytes()
+        cls.rom = rom_fixtures.read_rom(ROM)
         if hashlib.sha1(cls.rom).hexdigest() != ROM_SHA1:
             raise unittest.SkipTest('unexpected ROM')
-        _, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
+        _, cls.entries, _ = rom_fixtures.runtime_context(ROM, cls.rom)
         cls.payloads = {entry.index: entry.data for entry in cls.entries}
 
     def test_table_is_exactly_the_reviewed_readings(self):

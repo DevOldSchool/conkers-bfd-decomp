@@ -5,13 +5,13 @@ import unittest
 from unittest.mock import patch
 
 try:
-    from scripts import (rzip_pack, texture_build, texture_catalog,
+    from scripts import (rzip_pack, texture_build,
                          texture_unreferenced_grids as grids)
 except ImportError:
     import rzip_pack
     import texture_build
-    import texture_catalog
     import texture_unreferenced_grids as grids
+import rom_fixtures
 
 ROOT = next((p for p in Path(__file__).resolve().parents if (p / 'roms').is_dir()), None)
 ROM = ROOT / 'roms/baserom.us.z64' if ROOT else None
@@ -190,8 +190,8 @@ GZIP_RESOURCES = (2454, 2459, 2464, 2467)
 class GridRomTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rom = ROM.read_bytes()
-        cls.layout, cls.entries, _ = texture_catalog.runtime_context(ROM, cls.rom)
+        cls.rom = rom_fixtures.read_rom(ROM)
+        cls.layout, cls.entries, _ = rom_fixtures.runtime_context(ROM, cls.rom)
         cls.payloads = {e.index: e.data for e in cls.entries if e.index in grids.RESOURCE_IDS}
 
     def test_catalog_contracts_cover_the_reviewed_rom_span(self):

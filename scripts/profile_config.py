@@ -16,10 +16,27 @@ import textwrap
 import yaml
 
 
+_C_LOADER = getattr(yaml, "CSafeLoader", None)  # Absent when PyYAML was built without libyaml.
+
+
+def _load(source: str):
+    """``yaml.safe_load`` through libyaml where PyYAML has it, about eight times as fast.
+
+    Input libyaml refuses is parsed again by the Python parser, so every
+    diagnostic keeps that parser's wording and position.
+    """
+    if _C_LOADER is not None:
+        try:
+            return yaml.load(source, Loader=_C_LOADER)
+        except yaml.YAMLError:
+            pass
+    return yaml.safe_load(source)
+
+
 def _yaml(path: Path, source: str, *, compose: bool = False):
     """Keep YAML diagnostics local to the input, without parser tracebacks."""
     try:
-        return yaml.compose(source) if compose else yaml.safe_load(source)
+        return yaml.compose(source) if compose else _load(source)
     except yaml.YAMLError as error:
         mark = getattr(error, "problem_mark", None)
         location = f":{mark.line + 1}:{mark.column + 1}" if mark else ""
@@ -134,7 +151,7 @@ def render_profile(path: Path, target_path: str, *, reference: bool = False) -> 
             edits.append((key.start_mark.index, end, replacement))
     for start, end, replacement in sorted(edits, reverse=True):
         source = source[:start] + replacement + source[end:]
-    if yaml.safe_load(source) != expected:
+    if _load(source) != expected:
         raise ValueError(f"{path}: rendered profile differs from expanded structure")
     return source
 

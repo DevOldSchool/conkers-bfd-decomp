@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import struct
 import unittest
+from unittest.mock import patch
 import zlib
 
 from scripts import rzip_archive
@@ -83,6 +84,32 @@ class RzipArchiveTests(unittest.TestCase):
         self.assertEqual(b"first", entries[0].data)
         self.assertEqual((len(first), len(first) + len(second)), (entries[1].start, entries[1].end))
         self.assertEqual(b"second", entries[1].data)
+
+    def test_flat_stream_walk_reads_each_chunk_in_place(self) -> None:
+        # Payloads that deflate to less than, about and several times the window used below.
+        payloads = [b"", b"a", b"second" * 40, bytes(range(256)) * 9,
+                    b"".join(struct.pack(">I", value * 2654435761 & 0xFFFFFFFF) for value in range(900))]
+        chunks = [chunk(payload) for payload in payloads]
+        stream = b"".join(chunks)
+        starts = [sum(len(piece) for piece in chunks[:index]) for index in range(len(chunks))]
+        expected = [(index, start, start + len(piece), payload)
+                    for index, (start, piece, payload) in enumerate(zip(starts, chunks, payloads))]
+        for window in (1, 2, 3, 7, 64, rzip_archive.DECODE_WINDOW):
+            with self.subTest(window=window), patch.object(rzip_archive, "DECODE_WINDOW", window):
+                self.assertEqual(expected, [(entry.index, entry.start, entry.end, entry.data)
+                                            for entry in rzip_archive.iter_flat_rzip_entries(stream)])
+                for start, piece, payload in zip(starts, chunks, payloads):
+                    # Read in place, a chunk is what its own bytes decode to; what follows it is not read.
+                    self.assertEqual(rzip_archive.decode_rzip_chunk(piece),
+                                     rzip_archive.decode_rzip_chunk(stream, start))
+                    decoded = rzip_archive.decode_rzip_chunk(stream + b"\xff" * 9, start)
+                    self.assertEqual((payload, len(piece)), (decoded.data, decoded.consumed))
+                with self.assertRaisesRegex(ValueError, "truncated"):
+                    rzip_archive.decode_rzip_chunk(stream[:-1], starts[-1])
+                with self.assertRaisesRegex(ValueError, "shorter than its header"):
+                    rzip_archive.decode_rzip_chunk(stream, len(stream) - 4)
+                with self.assertRaisesRegex(ValueError, "length mismatch"):
+                    rzip_archive.decode_rzip_chunk(struct.pack(">I", 2) + chunks[1][4:] + chunks[2])
 
     def test_indexed_flat_stream_preserves_empty_runtime_ids(self) -> None:
         first, second = chunk(b"first"), chunk(b"second")

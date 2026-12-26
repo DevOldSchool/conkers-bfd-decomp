@@ -87,22 +87,39 @@ def normalize_rom(data: bytes) -> tuple[bytes, str]:
     raise ValueError(f"unsupported N64 ROM byte order (magic {magic.hex()})")
 
 
-def decode_rzip_chunk(blob: bytes) -> DecodedChunk:
-    """Decode one length-prefixed raw-deflate stream and report its exact extent."""
+# Deflate input is fed this many bytes at a time. Fed whole, the bytes after a
+# chunk are copied once per chunk, and a walk of the flat archive took as long
+# as the square of its size.
+DECODE_WINDOW = 1 << 16
 
-    if len(blob) < 5:
+
+def decode_rzip_chunk(blob: bytes, offset: int = 0) -> DecodedChunk:
+    """Decode one length-prefixed raw-deflate stream and report its exact extent.
+
+    The chunk starts at ``offset``; ``consumed`` counts from there. Bytes after
+    the chunk are not part of it.
+    """
+
+    if len(blob) - offset < 5:
         raise ValueError("RZIP chunk is shorter than its header and deflate stream")
-    declared_size = struct.unpack_from(">I", blob, 0)[0]
+    declared_size = struct.unpack_from(">I", blob, offset)[0]
     decoder = zlib.decompressobj(wbits=-15)
-    data = decoder.decompress(blob[4:])
-    data += decoder.flush()
+    view = memoryview(blob)
+    pieces = []
+    cursor = offset + 4
+    while not decoder.eof and cursor < len(blob):
+        window = view[cursor : cursor + DECODE_WINDOW]
+        pieces.append(decoder.decompress(window))
+        cursor += len(window)
+    pieces.append(decoder.flush())
+    data = b"".join(pieces)
     if not decoder.eof:
         raise ValueError("RZIP deflate stream is truncated")
     if len(data) != declared_size:
         raise ValueError(
             f"RZIP length mismatch: header declares {declared_size}, decoded {len(data)}"
         )
-    consumed = len(blob) - len(decoder.unused_data)
+    consumed = cursor - offset - len(decoder.unused_data)
     return DecodedChunk(data=data, consumed=consumed, declared_size=declared_size)
 
 
@@ -112,7 +129,7 @@ def iter_flat_rzip_entries(blob: bytes) -> Iterator[FlatRzipEntry]:
     offset = 0
     index = 0
     while offset < len(blob):
-        decoded = decode_rzip_chunk(blob[offset:])
+        decoded = decode_rzip_chunk(blob, offset)
         if decoded.consumed <= 4:
             raise ValueError(f"flat RZIP entry {index} did not consume a deflate stream")
         end = offset + decoded.consumed

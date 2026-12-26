@@ -345,6 +345,21 @@ def prepare_candidate(task):
     return expected, directory, packed, hashes
 
 
+BATCH_SOURCES = dict(include_metadata=True, include_cues=True, include_stuffing=True, include_padding=True)
+
+
+def reported_candidate(task):
+    """One worker's candidate and the ranges its receipt reports."""
+    candidate = prepare_candidate(task)
+    expected, _, packed, _ = candidate
+    return candidate, report_ranges(packed, expected)
+
+
+def batch_hashes(task):
+    directory, expected = task
+    return input_hashes(directory, expected, **BATCH_SOURCES)
+
+
 def build_parts(root=ROOT, entries=None):
     prune_legacy_cache(root / 'build/us/mp3-spectral/cache')
     _, selected = reviewed_streams(root)
@@ -359,15 +374,16 @@ def build_parts(root=ROOT, entries=None):
     # One fill rule serves the whole bank: publish it before any stream worker starts.
     stuffing.initialize(root, selected)
     with ProcessPoolExecutor(max_workers=job_count()) as workers:
-        candidates = list(workers.map(prepare_candidate, ((root, e, raw) for e, raw in selected)))
-    asset_inputs.check_batch_sources(candidates,
-        lambda directory, expected: input_hashes(directory, expected, include_metadata=True, include_cues=True,
-                                                 include_stuffing=True, include_padding=True), 'MPEG spectral')
+        reported = list(workers.map(reported_candidate, ((root, e, raw) for e, raw in selected)))
+        candidates = [candidate for candidate, _ in reported]
+        # Every source is read again only once the whole batch is packed; the workers share the reading.
+        sources = dict(zip((expected['entry'] for expected, _, _, _ in candidates),
+                           workers.map(batch_hashes, ((directory, expected) for expected, directory, _, _ in candidates))))
+    asset_inputs.check_batch_sources(candidates, lambda directory, expected: sources[expected['entry']], 'MPEG spectral')
     proofs, receipts = [], {}
-    for expected, directory, packed, hashes in candidates:
+    for (expected, directory, packed, hashes), ranges in reported:
         name = part_name(expected['entry'])
         write_if_changed(root / 'build/us/mp3-spectral/parts' / (name + '.bin'), packed)
-        ranges = report_ranges(packed, expected)
         physical = [[expected['rom_start'] + a, expected['rom_start'] + z] for a, z in ranges]
         proofs.append({**expected, 'rom_ranges': physical, 'source_inputs': hashes, 'matches_original': True,
                        'reconstructed_bytes': sum(end - start for start, end in physical)})

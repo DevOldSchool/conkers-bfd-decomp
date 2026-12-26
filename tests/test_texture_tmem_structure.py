@@ -7,6 +7,7 @@ import unittest
 from unittest.mock import patch
 
 from scripts import texture_tmem_structure as tmem
+import rom_fixtures
 
 ROOT = Path(__file__).resolve().parents[1]
 ROM = ROOT / 'roms/baserom.us.z64'
@@ -176,28 +177,30 @@ class TmemStructureLoadTests(unittest.TestCase):
 
     @unittest.skipUnless(ROM.is_file(), 'US ROM is not available')
     def test_original_rom_records_pass_and_every_forged_shape_fails(self):
-        from scripts import texture_catalog
-        rom = ROM.read_bytes()
-        _, entries, _ = texture_catalog.runtime_context(ROM, rom)
+        rom = rom_fixtures.read_rom(ROM)
+        _, entries, _ = rom_fixtures.runtime_context(ROM, rom)
         payloads = {entry.index: entry.data for entry in entries}
         contracts = tmem.load(ROOT, rom, entries, set())
         self.assertEqual(tuple(contracts), tmem.RESOURCE_IDS)
-        layout = {'normalized_sha1': [hashlib.sha1(rom).hexdigest()]}
         for resource, fmt, width, height, digest in tmem.RECORDS:
-            size = len(payloads[resource])
+            payload = payloads[resource]
+            size = len(payload)
+            # The row passes alone, so a refusal below is the refusal of the forged shape.
+            self.assertEqual(tuple(self.load(((resource, fmt, width, height, digest),), {resource: payload})),
+                             (resource,))
             for other in ('rgba32', 'rgba16'):
                 for other_width in (8, 16, 32, 44, 64, 128):
                     other_height = size // (other_width * tmem.FORMAT_BITS[other] // 8)
                     shape = (other, other_width, other_height)
                     if shape == (fmt, width, height) or other_width * other_height * tmem.FORMAT_BITS[other] // 8 != size:
                         continue
-                    forged = ((resource, *shape, digest),)
+                    # self.load gives the row its own review entry. Under the whole review table
+                    # the row is refused before its shape is measured, and each such load hashed
+                    # the ROM again.
                     with self.subTest(resource=resource, shape=shape), \
-                            patch.object(tmem, 'RECORDS', forged), \
                             patch.object(tmem, 'SHAPES', tmem.SHAPES | {shape}), \
-                            patch.object(tmem.h, 'resolve_rom', return_value=(None, layout)), \
-                            self.assertRaises(ValueError):
-                        tmem.load(ROOT, rom, entries, set())
+                            self.assertRaisesRegex(ValueError, 'does not single out'):
+                        self.load(((resource, *shape, digest),), {resource: payload})
 
     def check_2687_against_consumer_proven_2689(self, contracts):
         """Belongs to texture_pinned_storage; it is here because loading every contract takes a minute."""
@@ -212,10 +215,9 @@ class TmemStructureLoadTests(unittest.TestCase):
     @unittest.skipUnless(ROM.is_file(), 'US ROM is not available')
     def test_shapes_are_the_consumer_backed_rgba_shapes_used_twice(self):
         from collections import Counter
-        from scripts import texture_assets, texture_catalog
-        rom = ROM.read_bytes()
-        _, _, _, _, squares = texture_assets.load_profile_textures('us', ROM)
-        extended = texture_catalog.load_extended(ROOT, rom, excluded_indices={
+        rom = rom_fixtures.read_rom(ROM)
+        _, _, _, _, squares = rom_fixtures.load_profile_textures('us', ROM)
+        extended = rom_fixtures.load_extended(ROOT, rom, excluded_indices={
             texture.flat_index: texture for texture in squares})
         self.check_2687_against_consumer_proven_2689(
             {contract.get('runtime_resource_id'): contract for _, contract in extended.values()})
