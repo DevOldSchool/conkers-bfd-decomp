@@ -2,7 +2,7 @@
 
 [Data layout index](README.md)
 
-`src/done/game/game_185560.c` (code `0x1580B0`-`0x158D00`) defines its complete
+`src/game/game_185560.c` (code `0x1580B0`-`0x158D00`) defines its complete
 `.data` section, linked at `0x8008ADD0` by `.game_rodata_185560_data` in
 `config/game/us-rodata.ld`.
 

@@ -687,7 +687,7 @@ LightEffect *func_1519021C(s32 arg0, Actor *arg1, u8 arg2, s16 arg3, u8 arg4,
  * This unit's .data from 0x8008D630 to 0x8008D680 (maintainer ruling 2026-12-12,
  * one end fixed): pointers to the 19 consecutive 0x50-byte records D_800A74D8,
  * which stand in the .rodata of the original object this unit is a part of
- * (src/done/game/data/game_data_800A7460.c), and the callback table indexed by
+ * (src/game/data/game_data_800A7460.c), and the callback table indexed by
  * the byte at 0x88.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */

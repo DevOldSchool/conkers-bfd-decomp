@@ -34,7 +34,7 @@ object
   2026-12-23 (a maintainer ruling, recorded in
   [the unit's boundary evidence](families/game_raw_exception_entry_family.md#split-at-0xae2a0-maintainer-ruling-2026-12-23));
   its two routines now take this route and the C functions are
-  `src/done/game/game_DB750.c`. `game_215960` also holds matched C and is
+  `src/game/game_DB750.c`. `game_215960` also holds matched C and is
   left as it is.
   The four units of the five float helpers were left out until 2026-12-24, when
   the maintainer decided to count them as original assembly, likely rather than

@@ -126,7 +126,7 @@ and does not gate matching.
 ```
 
 The struct layout report clusters live `struct`/`union` definitions under
-`src/game`, `src/done/game` and `include/` by identical MIPS o32 layout, using
+`src/game` and `include/` by identical MIPS o32 layout, using
 the same member rules as the declaration conflict report, and writes
 `build/reports/struct-layouts.{md,json}`. Field names never affect clustering;
 each cluster lists its copies, the names that agree or conflict at each offset,

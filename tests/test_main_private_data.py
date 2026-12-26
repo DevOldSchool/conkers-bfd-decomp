@@ -93,7 +93,7 @@ SOURCE = "src/main/another_unit.c"
 def manifest(root, data=bytes(16)):
     evidence = root / "docs/evidence/private.md"
     evidence.parent.mkdir(parents=True, exist_ok=True); evidence.write_text("Reviewed ownership fixture")
-    unit = {"sources": [SOURCE, "src/done/main/another_unit.c"],
+    unit = {"sources": [SOURCE, "src/main/second_unit.c"],
             "evidence_reference": "docs/evidence/private.md",
             "sections": [{"input": ".data", "output": ai.SECTION, "vram": hex(ai.DATA_VRAM),
                           "rom_offset": hex(ai.DATA_ROM), "size": 16, "alignment": 16, "flags": 3,
@@ -148,8 +148,8 @@ class PrivateDataTests(unittest.TestCase):
                 with self.subTest(mutate=mutate), self.assertRaises(ValueError): private.mappings(root)
             manifest(root)
             self.assertIsNone(private.mapping(root, "src/main/unreviewed.c"))
-            with self.assertRaisesRegex(ValueError, "both"):
-                private.active_units(root, [SOURCE, "src/done/main/another_unit.c"])
+            with self.assertRaisesRegex(ValueError, "more than one source"):
+                private.active_units(root, [SOURCE, "src/main/second_unit.c"])
 
     def test_linker_selects_exact_active_object_and_does_not_rewrite_unchanged_file(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -337,7 +337,7 @@ class ReferenceRelocationListTests(unittest.TestCase):
             if parts and parts["symbol"].startswith("D_1000"):
                 self.assertEqual(parts["reloc"], "MIPS_32")
                 listed[int(parts["rom"], 16)] = parts["symbol"]
-        unit = private.mapping(root, "src/done/main/init_B1B0.c")
+        unit = private.mapping(root, "src/main/init_B1B0.c")
         section = next(s for s in unit["sections"] if s["input"] == ".data")
         base = int(section["rom_offset"], 16)
         manifest = {base + offset: symbol for offset, (symbol, _) in private.relocated_words(section).items()}

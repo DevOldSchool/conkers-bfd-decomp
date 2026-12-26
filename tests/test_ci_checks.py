@@ -62,7 +62,7 @@ class PublicChecksTests(unittest.TestCase):
     def test_compile_omits_only_reviewed_local_asset_include(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            name = 'src/done/debugger/debugger_0000.c'
+            name = 'src/debugger/debugger_0000.c'
             source = root / name
             source.parent.mkdir(parents=True)
             original = ('#include "types.h"\nextern const u8 glyphs[];\n'

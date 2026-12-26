@@ -127,7 +127,7 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
     # A section the map links from a unit's own object, and no manifest entry
     # records: a jump-table pool of a C unit, the data of a maintained
     # assembly file (named by its ROM offset, as the map names its object), or
-    # a data-only file under done/main/data, whose original file is unknown.
+    # a data-only file under main/data, whose original file is unknown.
     for index, entry in enumerate(entries):
         if entry.get('type') not in ('.data', '.rodata') or not start <= entry['start'] < end:
             continue
@@ -148,11 +148,11 @@ def main_image(root: Path, rom: bytes) -> tuple[bytes, int, list[dict]]:
 def main_section_source(name: str) -> str:
     """Source of a section the canonical map links from an object of main.
 
-    A C unit (``done/main/<unit>``), a data-only file whose original file is
-    unknown (``done/main/data/<file>``), or a maintained assembly file, which
+    A C unit (``main/<unit>``), a data-only file whose original file is
+    unknown (``main/data/<file>``), or a maintained assembly file, which
     the map names by its ROM offset. Any other name is refused.
     """
-    if re.fullmatch(r'done/main/(data/)?\w+', name):
+    if re.fullmatch(r'main/(data/)?\w+', name):
         return 'src/' + name + '.c'
     if re.fullmatch(r'[0-9A-F]+', name):
         return f'src/main/init_{name}.s'
@@ -176,7 +176,7 @@ def debugger_source_mappings(root: Path) -> list[dict]:
             following = profile['segments'][position + 1]
         stop = following['start'] if isinstance(following, dict) else following[0]
         name, section = row['name'], row['type']
-        if not re.fullmatch(r'done/debugger/\w+', name):
+        if not re.fullmatch(r'debugger/\w+', name):
             raise ValueError('unsupported debugger source data owner')
         result.append({'start': origin + row['start'], 'end': origin + stop,
                        'kind': 'source_placement', 'input': section,
@@ -195,14 +195,14 @@ def object_stem(source: str) -> str:
     entry at its ROM offset, so src/main/init_6240.s is 6240.o.
     """
     path = Path(source)
-    if (path.suffix == '.s' and path.parent.as_posix() in ('src/main', 'src/done/main')
+    if (path.suffix == '.s' and path.parent.as_posix() == 'src/main'
             and path.stem.startswith('init_')):
         return path.stem.removeprefix('init_')
     return path.stem
 
 
 def active_source(root: Path, sources: list[str]) -> str:
-    """Resolve raw/done alternatives consistently for auditing and reporting."""
+    """The one existing file among the recorded sources of a data owner."""
     active = [source for source in sources if (root / source).is_file()]
     if len(active) != 1:
         raise ValueError('data owner needs exactly one active source from ' + ', '.join(sources))
@@ -246,7 +246,7 @@ def checked_manifest(root: Path, images: dict, digest: str) -> dict:
                 sources = owner['sources']
                 if (set(owner) != {'sources'} or not isinstance(sources, list) or not sources
                         or any(not isinstance(p, str)
-                               or not p.startswith(('src/' + overlay + '/', 'src/done/' + overlay + '/'))
+                               or not p.startswith('src/' + overlay + '/')
                                or '..' in Path(p).parts for p in sources)):
                     raise ValueError('invalid data source owner')
                 if span['kind'] == 'private_section':

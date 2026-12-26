@@ -229,6 +229,8 @@ def status(extent: Extent, placed: list[tuple[int, int, str]]) -> tuple[str, lis
 def report(root: Path = ROOT) -> list[dict]:
     units = {offset: name for offset, kind, name in project_state.mapped_subsegments("us", "game")
              if kind == "c" and name}
+    inventory = json.loads((root / "progress/source_units.json").read_text())["source_units"]
+    completed = {unit["source"] for unit in inventory if unit["integration"] == "c"}
     placed = placed_ranges(root)
     rows = []
     extents = data_extents(references(root / "reference/game/us/asm"), rodata_sweep_start(root))
@@ -236,10 +238,11 @@ def report(root: Path = ROOT) -> list[dict]:
         name = units.get(extent.unit)
         if name is None:
             continue
+        source = f"src/{name}.c"
         state, placements = status(extent, placed)
         rows.append({
-            "unit": name.rsplit("/", 1)[-1], "source": f"src/{name}.c",
-            "matched": name.startswith("done/"), "status": state,
+            "unit": name.rsplit("/", 1)[-1], "source": source,
+            "matched": source in completed, "status": state,
             # Bounds are null unless the alignment rule fixes them.
             "start": None if extent.start is None else f"0x{extent.start:08X}",
             "end": None if extent.end is None else f"0x{extent.end:08X}",

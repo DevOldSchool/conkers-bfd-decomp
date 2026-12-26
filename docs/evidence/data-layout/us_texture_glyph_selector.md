@@ -30,7 +30,7 @@ frame index into `s1`:
 | `0xB1` | `lhu s1, 0(s7); sra t, s1, 8; div t, 10; mfhi s1` | `(phase >> 8) % 10`: 0..9 |
 
 `s7` is `&D_800CBD4E` (`0x15041958:0x1504195C`). `func_151749F8`
-(`src/done/game/game_1A1E50.c`) adds `D_800BE9E4 << 6` to that unsigned
+(`src/game/game_1A1E50.c`) adds `D_800BE9E4 << 6` to that unsigned
 halfword on every update, so every value of bits 8 and 9 recurs.
 
 After the join at `0x15041E9C` the renderer passes `a1 = s2`

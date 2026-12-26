@@ -15,7 +15,7 @@
  * inside this span. They are not separate functions.
  *
  * The routine is the draw callback of effect class 14 in D_8008B4A8
- * (src/done/game/game_1944C0.c). func_15168800 there makes such an effect: a
+ * (src/game/game_1944C0.c). func_15168800 there makes such an effect: a
  * link header of 0x10 bytes, then 0xA8 bytes copied from its caller's packet.
  * The SPR_ offsets below count from the end of that header ($s1 here):
  *

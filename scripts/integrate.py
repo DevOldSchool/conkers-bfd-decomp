@@ -53,24 +53,6 @@ def replace_map_range(path: Path, start: int, end: int, mapped_name: str) -> Non
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def replace_c_mapping(path: Path, start: int, old_name: str, new_name: str) -> None:
-    """Rename an already-integrated C map entry when its unit moves to done."""
-
-    lines = path.read_text(encoding="utf-8").splitlines()
-    old_entry = re.compile(
-        rf"^(?P<indent>\s*)-\s*\[0x{start:X},\s*c,\s*{re.escape(old_name)}\]\s*$",
-        re.IGNORECASE,
-    )
-    matches = [(index, match) for index, line in enumerate(lines) if (match := old_entry.match(line))]
-    if len(matches) != 1:
-        raise project_state.ProjectStateError(
-            f"{path.relative_to(ROOT)} must contain exactly one C entry for {old_name} at 0x{start:X}"
-        )
-    index, match = matches[0]
-    lines[index] = f"{match.group('indent')}- [0x{start:X}, c, {new_name}]"
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
 def integrate(symbol: str, profile: str) -> None:
     """Integrate or finalize one reviewed active source unit transactionally."""
 
@@ -96,7 +78,7 @@ def integrate(symbol: str, profile: str) -> None:
     members = [entry for entry in functions if entry["symbol"] in unit["functions"]]
     unfinished = [entry["symbol"] for entry in members if not project_state.is_complete(entry)]
     integration = unit["integration"]
-    if integration == "c" or source.startswith("src/done/"):
+    if integration == "c":
         raise project_state.ProjectStateError(f"source unit is already integrated: {source}")
 
     source_path = ROOT / source
@@ -142,11 +124,6 @@ def integrate(symbol: str, profile: str) -> None:
     else:
         raise project_state.ProjectStateError(f"unsupported source-unit integration state: {integration}")
 
-    done_source = project_state.completed_source_path(source, overlay)
-    done_path = ROOT / done_source
-    if finalizing and done_path.exists():
-        raise project_state.ProjectStateError(f"integration destination already exists: {done_source}")
-
     tracked_paths = (
         map_path,
         project_state.FUNCTIONS_FILE,
@@ -155,32 +132,20 @@ def integrate(symbol: str, profile: str) -> None:
         project_state.DOCUMENT_FILE,
     )
     snapshots = {path: path.read_bytes() if path.exists() else None for path in tracked_paths}
-    done_directory_existed = done_path.parent.exists()
-    moved = False
     try:
+        if integration == "raw_asm":
+            replace_map_range(map_path, start, end, mapped_name)
         if finalizing:
-            done_path.parent.mkdir(parents=True, exist_ok=True)
-            source_path.rename(done_path)
-            moved = True
-            done_mapped_name = done_source.removeprefix("src/").removesuffix(".c")
-            if integration == "mixed":
-                replace_c_mapping(map_path, start, mapped_name, done_mapped_name)
-            else:
-                replace_map_range(map_path, start, end, done_mapped_name)
-            for member in members:
-                member["source"] = done_source
-            unit["source"] = done_source
             unit["integration"] = "c"
             unit["regions"][profile]["state"] = "complete"
         else:
-            replace_map_range(map_path, start, end, mapped_name)
             unit["integration"] = "mixed"
             unit["regions"][profile]["state"] = project_state.source_unit_work_state(members)
 
         # The build validates the on-disk project state. Publish the transactional
-        # inventory changes before invoking it so finalized units point at the
-        # source after it has moved into src/done/. The snapshots above
-        # restore these files if validation or the build fails.
+        # inventory changes before invoking it so it sees a finalized unit as
+        # complete. The snapshots above restore these files if validation or
+        # the build fails.
         validated_functions = project_state.validate_functions(functions_data)
         project_state.validate_source_units(units_data, validated_functions)
         project_state.write_json(project_state.FUNCTIONS_FILE, functions_data)
@@ -196,19 +161,11 @@ def integrate(symbol: str, profile: str) -> None:
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
-        if moved and done_path.exists() and not source_path.exists():
-            source_path.parent.mkdir(parents=True, exist_ok=True)
-            done_path.rename(source_path)
-        if not done_directory_existed and done_path.parent.exists():
-            try:
-                done_path.parent.rmdir()
-            except OSError:
-                pass
         raise
 
     if finalizing:
         print(
-            f"Finalized {symbol}/{profile}: {done_source}; "
+            f"Finalized {symbol}/{profile}: {source}; "
             f"{overlay} build is byte-identical and the source unit is complete."
         )
     else:
@@ -244,7 +201,6 @@ def integrate_all_reviewed(profile: str) -> None:
     candidates = []
     maps: set[Path] = set()
     overlays: set[str] = set()
-    destinations: set[Path] = set()
 
     for unit in units:
         integration = unit["integration"]
@@ -280,12 +236,6 @@ def integrate_all_reviewed(profile: str) -> None:
                 raise project_state.ProjectStateError(
                     f"completed source unit still contains GLOBAL_ASM placeholders: {source}"
                 )
-            done_path = ROOT / project_state.completed_source_path(source, overlay)
-            if done_path.exists() or done_path.is_symlink() or done_path in destinations:
-                raise project_state.ProjectStateError(
-                    f"integration destination already exists: {done_path.relative_to(ROOT)}"
-                )
-            destinations.add(done_path)
         else:
             missing = [
                 identifier
@@ -307,7 +257,7 @@ def integrate_all_reviewed(profile: str) -> None:
         map_path = project_state.profile_map_path(profile, overlay)
         mapped_name = source.removeprefix("src/").removesuffix(".c")
         candidates.append(
-            (unit, members, source_path, start, end, mapped_name, finalizing, overlay, map_path)
+            (unit, members, start, end, mapped_name, finalizing, map_path)
         )
         maps.add(map_path)
         overlays.add(overlay)
@@ -324,32 +274,14 @@ def integrate_all_reviewed(profile: str) -> None:
         project_state.DOCUMENT_FILE,
     )
     snapshots = {path: path.read_bytes() if path.exists() else None for path in tracked_paths}
-    moved_sources: list[tuple[Path, Path]] = []
-    created_directories: set[Path] = set()
     try:
-        for unit, members, source_path, start, end, mapped_name, finalizing, overlay, map_path in candidates:
+        for unit, members, start, end, mapped_name, finalizing, map_path in candidates:
+            if unit["integration"] == "raw_asm":
+                replace_map_range(map_path, start, end, mapped_name)
             if finalizing:
-                done_source = project_state.completed_source_path(unit["source"], overlay)
-                done_path = ROOT / done_source
-                parent = done_path.parent
-                while not parent.exists():
-                    created_directories.add(parent)
-                    parent = parent.parent
-                done_path.parent.mkdir(parents=True, exist_ok=True)
-                source_path.rename(done_path)
-                moved_sources.append((source_path, done_path))
-                done_mapped_name = done_source.removeprefix("src/").removesuffix(".c")
-                if unit["integration"] == "mixed":
-                    replace_c_mapping(map_path, start, mapped_name, done_mapped_name)
-                else:
-                    replace_map_range(map_path, start, end, done_mapped_name)
-                for member in members:
-                    member["source"] = done_source
-                unit["source"] = done_source
                 unit["integration"] = "c"
                 unit["regions"][profile]["state"] = "complete"
             else:
-                replace_map_range(map_path, start, end, mapped_name)
                 unit["integration"] = "mixed"
                 unit["regions"][profile]["state"] = project_state.source_unit_work_state(members)
 
@@ -366,15 +298,9 @@ def integrate_all_reviewed(profile: str) -> None:
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(content)
-        for source_path, done_path in reversed(moved_sources):
-            if done_path.exists() and not source_path.exists():
-                source_path.parent.mkdir(parents=True, exist_ok=True)
-                done_path.rename(source_path)
-        for directory in sorted(created_directories, key=lambda path: len(path.parts), reverse=True):
-            directory.rmdir()
         raise
 
-    finalized = sum(candidate[6] for candidate in candidates)
+    finalized = sum(finalizing for *_, finalizing, _ in candidates)
     mixed = len(candidates) - finalized
     print(
         f"Integrated {mixed} reviewed source unit(s) as mixed C/ASM and "

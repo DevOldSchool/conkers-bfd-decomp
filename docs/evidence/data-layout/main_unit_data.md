@@ -324,7 +324,7 @@ its ROM addresses: the whole text and the whole section equal the ROM
   (it writes a display-list call to it); no main object refers to it. The
   coordinating session allowed a typed data-only file "original file unknown"
   for it on 2026-12-24, under the user's mandate. The file is
-  `src/done/main/data/main_data_8002C930.c` (`const Gfx D_8002C930[5]`). IDO
+  `src/main/data/main_data_8002C930.c` (`const Gfx D_8002C930[5]`). IDO
   puts the 40 bytes in `.rodata` and pads the section to 16, which gives the
   48 bytes; the canonical map links that section from the file's own object,
   and the ROM comparison of the build is the check. The file names no original

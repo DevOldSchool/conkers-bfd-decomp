@@ -65,7 +65,7 @@ checksum-validated US ROM. The full canonical ROM comparison remains a
 separate integration/batch gate. Focused matches alone do not establish this
 storage mapping or a completed source unit.
 
-Final validation after the supported move to `src/done/main/init_34E0.c`:
+Final validation after the supported integration of `src/main/init_34E0.c`:
 initializer full376 zero/layout `ac4f1edd838441cd8443d9286ff2fa5b`;
 callback full408 zero/layout `6c26b9c2d76d41b3bc975b16d2dbb4bd`.
 Supported integration completed the C source unit. Clean two-function

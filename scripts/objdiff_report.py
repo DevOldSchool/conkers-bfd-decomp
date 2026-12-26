@@ -851,7 +851,6 @@ def canonical_main_candidates(units: list[dict], configs: list[dict]) -> None:
     for unit, config in zip(units, configs, strict=True):
         ranges = unit.get('data_ranges') or []
         if not (unit.get('overlay') == 'main' and unit.get('kind') == 'source' and ranges
-                and unit.get('source', '').startswith('src/done/main/')
                 and unit.get('candidate_origin') == 'actual_build_object' and unit.get('base_path')):
             continue
         if rom is None:

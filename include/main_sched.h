@@ -4,7 +4,7 @@
 #include "types.h"
 
 /*
- * Globals and the client type of the scheduler unit, src/done/main/init_50A0.c.
+ * Globals and the client type of the scheduler unit, src/main/init_50A0.c.
  * That unit cannot include globals.h (see its hoist-externs note), so they are
  * declared here and globals.h includes this header. Every declaration this
  * header gains or loses changes the unit's symbol count: four more move its

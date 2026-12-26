@@ -14,7 +14,7 @@ that number, and `game_1C1150`, `game_1DD500` and `game_1E2180` read
 `func_15135670` (which end at `0x800A3FD8`) and the unit's second run of
 tables (`0x800A4118`), so they are enclosed by `blood`'s own objects.
 
-`src/done/game/effects/blood.c` defines `const FragmentProfile D_800A3FD8[20]`
+`src/game/effects/blood.c` defines `const FragmentProfile D_800A3FD8[20]`
 after `func_15135670`. With it the compiled object's `.rodata` is `0xD90`
 bytes, `0xD88` equal to the ROM at `0x800A3C30`-`0x800A49B8` and eight zero
 bytes; the unit has one whole placement and left the split tool.

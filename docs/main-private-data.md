@@ -58,7 +58,7 @@ whole-US-ROM comparison. A manifest entry does not itself mark a match.
 Decided by the coordinating session on 2026-12-24 under the user's mandate.
 A unit marked `"linked": true` in the manifest has its `.data` and `.rodata`
 placed by the canonical map itself (`{start: 0x2AC30, type: .data, name:
-done/main/init_3C40}` in `config/profiles/us.yaml`), with no extracted data
+main/init_3C40}` in `config/profiles/us.yaml`), with no extracted data
 object behind them: the linker takes the bytes of the image from the unit's
 object. For such a unit:
 
@@ -84,13 +84,13 @@ keeps its placement scripts, because `.bss` is not in the ROM.
 
 The last 48 bytes of main `.rodata` (`0x2C930`) have no owner among main's
 units: no main object refers to them. They are linked from a data-only file,
-`src/done/main/data/main_data_8002C930.c`, marked "original file unknown"
+`src/main/data/main_data_8002C930.c`, marked "original file unknown"
 ([evidence](evidence/data-layout/main_unit_data.md#not-mapped)). Such a
 file has no code, so the map has no `c` entry for it; it names the file only
 where it links its section
-(`{start: 0x2C930, type: .rodata, name: done/main/data/main_data_8002C930}`), and
+(`{start: 0x2C930, type: .rodata, name: main/data/main_data_8002C930}`), and
 `profile_config.profile_sources` lists a `.data` or `.rodata` entry under
-`done/<segment>/data/` as a source to compile. No extracted initialized data
+`<segment>/data/` as a source to compile. No extracted initialized data
 is left in the main link.
 
 A wrong initializer now fails the build at `build mismatch: conker.us.z64`.

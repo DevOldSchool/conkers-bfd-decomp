@@ -49,7 +49,7 @@ class OwnershipTests(unittest.TestCase):
                     'assembly_source': 'src/main/init_6240.s', 'report_code_bytes': 3976, 'complete': True}
             data = {'kind': 'external_payload', 'overlay': 'main', 'key': 'data/8002C0C0', 'report_code_bytes': 0,
                     'report_data_bytes': 240, 'base_path': 'data/8002C0C0/base.o',
-                    'owner': {'sources': ['src/main/init_6240.s', 'src/done/main/init_6240.s']}}
+                    'owner': {'sources': ['src/main/init_6240.s']}}
             configs = [{'name': 'main/init_6240.s', 'metadata': {'complete': True, 'progress_categories': ['main']}},
                        {'name': 'main/data/8002C0C0', 'metadata': {'complete': False, 'progress_categories': ['main-data']}}]
             units, settings = ownership.group_units([code, data], configs, root, root, verify=False)

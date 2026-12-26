@@ -11,7 +11,7 @@ own, marked "original file unknown". This page lists those files.
 
 ## How a data file is built and counted
 
-- The file lies in `src/done/game/data/` and holds definitions only, with the
+- The file lies in `src/game/data/` and holds definitions only, with the
   types the reading code proves. Its header comment gives the ROM range, every
   unit that reads the data, the words "original file unknown" and the candidate
   owners if there are any.

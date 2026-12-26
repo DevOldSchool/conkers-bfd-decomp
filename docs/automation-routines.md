@@ -85,25 +85,19 @@ workflow still needs its environment approval.
 reads only Git and fails on any of these:
 
 - A changed path outside `src/**/*.c`, `progress/functions.json`,
-  `progress/source_units.json`, `docs/evidence/`, `config/game/us.yaml`,
+  `progress/source_units.json`, `docs/evidence/`,
   `config/game/us-rodata.ld` or `config/data/us.json`. Headers, `include/`, `Makefile`, `scripts/`,
   `tests/`, `toolchain/`, `.github/` and `config/` otherwise all stop automation.
-- `config/game/us.yaml` with any change other than a completed unit's segment
-  row moving from `game/<unit>` to `done/game/<unit>` (what
-  `progress integrate` writes).
-- Any deleted file. Moving a completed unit into `src/done/` is a rename and is
-  allowed.
+- Any deleted file.
 - `config/game/us-rodata.ld` with removed lines; literal and jump-table
   mappings may only be added.
 - `config/data/us.json` with anything but new `.rodata` owner records whose
-  `owner.sources` are units the PR changes (in either their `src/game/` or
-  `src/done/game/` form). Existing records must be unchanged.
+  `owner.sources` are units the PR changes. Existing records must be unchanged.
 - Added C lines containing a forced-match construct (`if (1) {}`, `^ 0`,
   `do {} while (0)`), a new `volatile`, inline assembly, a new `#include`, a new
   `#if`/`#ifdef`/`#ifndef`, or an added `GLOBAL_ASM` pragma.
 - Inventory changes that are not the claimed matches: an added or removed
-  function, a changed entry whose ID is not claimed (other than its `source`
-  moving under `src/done/` with a completed unit), a claimed ID with no
+  function, a changed entry whose ID is not claimed, a claimed ID with no
   inventory change, or a claimed ID whose US state is not `matched` with zero
   differences. A `defer` therefore fails the policy, which is why rounds never
   defer.

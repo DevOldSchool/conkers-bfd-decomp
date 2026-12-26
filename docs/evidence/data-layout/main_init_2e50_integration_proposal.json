@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "identifier": "func_80002E50",
-  "source": "src/done/main/init_2E50.c",
+  "source": "src/main/init_2E50.c",
   "reviewed_utc": "2026-10-04T22:49:07.311998+00:00",
   "memory_used": false,
   "status": "applied; independently matched and integrated with byte-identical US ROM",
@@ -46,7 +46,7 @@
       "fresh_compile": false
     },
     {
-      "path": "build/us/src/done/main/init_2E50.o",
+      "path": "build/us/src/main/init_2E50.o",
       "sha256": "0502097033b03bd5e562c21969787c21e31383987c808c58d55f27ed285ca51c",
       "text_bytes": 592,
       "rodata_bytes": 32,
@@ -191,7 +191,7 @@
       "sha1": "30e14dd49ee0665729e3ffc5cb9a42b665be8107",
       "rom_equal": true
     },
-    "integrated_source": "src/done/main/init_2E50.c"
+    "integrated_source": "src/main/init_2E50.c"
   },
   "object_cache_recovery": {
     "failure": "Focused compile wrote physical-address addends into the canonical 2E50 object at a newer timestamp; ordinary Make dependencies skipped runtime-alias preparation. Exact table verifier rejected the resulting 0x8000 case pointers.",

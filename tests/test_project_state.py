@@ -21,16 +21,6 @@ SPEC.loader.exec_module(project_state)
 
 
 class ProjectStateTests(unittest.TestCase):
-    def test_completed_sources_keep_original_raw_reference_paths(self) -> None:
-        for overlay in ("main", "game"):
-            with self.subTest(overlay=overlay):
-                self.assertEqual(
-                    project_state.nonmatching_asm_path(f"src/{overlay}/system/test.c", "func_test"),
-                    project_state.nonmatching_asm_path(f"src/done/{overlay}/system/test.c", "func_test"),
-                )
-                with self.assertRaisesRegex(project_state.ProjectStateError, "completed-source"):
-                    project_state.validate_registration_source(f"src/done/{overlay}/test.c", overlay)
-
     def test_current_inventory_includes_the_first_game_work_item(self) -> None:
         _, functions = project_state.validate_project()
         entry = next(
@@ -310,13 +300,13 @@ class ProjectStateTests(unittest.TestCase):
     def test_completed_source_requires_an_exact_c_map_entry(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            source = root / "src" / "done" / "main" / "test.c"
+            source = root / "src" / "main" / "test.c"
             source.parent.mkdir(parents=True)
             source.write_text("void func_test(void) {}\n", encoding="utf-8")
             profile = root / "config" / "profiles" / "us.yaml"
             profile.parent.mkdir(parents=True)
             profile.write_text(
-                "      - [0x10, c, done/main/test]\n      - [0x20, asm]\n",
+                "      - [0x10, c, main/test]\n      - [0x20, asm]\n",
                 encoding="utf-8",
             )
             overlays = root / "config" / "overlays.json"
@@ -339,11 +329,11 @@ class ProjectStateTests(unittest.TestCase):
             )
             function = {
                 "symbol": "func_test",
-                "source": "src/done/main/test.c",
+                "source": "src/main/test.c",
                 "regions": {"us": {"state": "matched"}},
             }
             unit = {
-                "source": "src/done/main/test.c",
+                "source": "src/main/test.c",
                 "functions": ["func_test"],
                 "integration": "c",
                 "boundary_evidence": {
@@ -378,7 +368,7 @@ class ProjectStateTests(unittest.TestCase):
                     )
                 unit["regions"]["us"]["end"] = "0x18"
                 profile.write_text(
-                    "      - [0x10, c, done/main/test]\n      - [0x18, asm]\n",
+                    "      - [0x10, c, main/test]\n      - [0x18, asm]\n",
                     encoding="utf-8",
                 )
                 with self.assertRaises(project_state.ProjectStateError):
@@ -393,7 +383,7 @@ class ProjectStateTests(unittest.TestCase):
     def test_completed_source_requires_reviewed_boundary_evidence(self) -> None:
         function = {
             "symbol": "func_test",
-            "source": "src/done/main/test.c",
+            "source": "src/main/test.c",
             "regions": {
                 "us": {
                     "state": "matched",
@@ -408,7 +398,7 @@ class ProjectStateTests(unittest.TestCase):
             },
         }
         unit = {
-            "source": "src/done/main/test.c",
+            "source": "src/main/test.c",
             "functions": ["func_test"],
             "integration": "c",
             "regions": {"us": {"state": "complete", "start": "0x10", "end": "0x20"}},
@@ -2469,7 +2459,7 @@ class GameInventoryTests(unittest.TestCase):
             lines.append(f"glabel func_150000{offset:02X}")
             lines += [f"    /* {at:X} 150000{at:02X} 00000000 */  nop" for at in range(offset, offset + size, 4)]
         assembly.write_text("\n".join(lines) + "\n", encoding="utf-8")
-        source = "src/done/game/whole.c"
+        source = "src/game/whole.c"
         symbols = ["func_15000000", "func_15000010", "func_15000030"]
         functions = [{"symbol": symbol, "overlay": "game", "source": source, "regions": {"us": {
             "state": "matched", "symbol": symbol, "vram": f"0x{symbol[5:]}", "size_bytes": 16,
@@ -2490,7 +2480,7 @@ class GameInventoryTests(unittest.TestCase):
             "f32 func_15000030(void) {\n    return helper(0.33f);\n}\n", encoding="utf-8")
         (self.root / "config/game").mkdir(parents=True, exist_ok=True)
         (self.root / "config/game/us.yaml").write_text(
-            "    subsegments:\n      - [0x0, c, done/game/whole]\n      - [0x40, asm]\n      - [0x100, asm]\n",
+            "    subsegments:\n      - [0x0, c, game/whole]\n      - [0x40, asm]\n      - [0x100, asm]\n",
             encoding="utf-8")
         (self.root / "config/game/us-rodata.ld").write_text(
             "SECTIONS\n{\n"
@@ -2511,7 +2501,7 @@ class GameInventoryTests(unittest.TestCase):
             {"address": "0x80090000", "section": ".data", "owner": {"sources": sources}},
             {"address": "0x800A1060", "section": ".rodata.whole_0", "owner": {"sources": sources}},
             {"address": "0x800A1078", "section": ".rodata.whole_4", "owner": {"sources": sources}},
-            {"address": "0x800A1080", "section": ".rodata", "owner": {"sources": ["src/done/game/other.c"]}},
+            {"address": "0x800A1080", "section": ".rodata", "owner": {"sources": ["src/game/other.c"]}},
         ]}}, indent=2) + "\n", encoding="utf-8")
         (self.root / "include").mkdir(exist_ok=True)
         (self.root / "include/types.h").write_text("", encoding="utf-8")
@@ -2523,7 +2513,7 @@ class GameInventoryTests(unittest.TestCase):
         return source
 
     def completed_split_arguments(self, source: str, us_split: str = "0x10", **changes: str) -> SimpleNamespace:
-        return SimpleNamespace(**{"source": source, "new_source": "src/done/game/whole_tail.c", "us_split": us_split,
+        return SimpleNamespace(**{"source": source, "new_source": "src/game/whole_tail.c", "us_split": us_split,
                                   "completed_evidence": self.SPLIT_PAGE, "rodata_start": None, **changes})
 
     def run_completed_split(self, arguments: SimpleNamespace, *, second_rodata: bytes | None = None,
@@ -2583,7 +2573,7 @@ class GameInventoryTests(unittest.TestCase):
     def test_completed_unit_split_keeps_the_default_refusal(self) -> None:
         source = self.prepare_completed_split_unit()
         before = self.tree()
-        for arguments in (SimpleNamespace(source=source, new_source="src/done/game/whole_tail.c", us_split="0x10"),
+        for arguments in (SimpleNamespace(source=source, new_source="src/game/whole_tail.c", us_split="0x10"),
                           self.completed_split_arguments(source, completed_evidence=None)):
             with self.assertRaisesRegex(
                     project_state.ProjectStateError,
@@ -2595,17 +2585,17 @@ class GameInventoryTests(unittest.TestCase):
         source = self.prepare_completed_split_unit()
         before = json.loads(project_state.FUNCTIONS_FILE.read_text(encoding="utf-8"))["functions"]
         output = self.run_completed_split(self.completed_split_arguments(source))
-        self.assertIn("src/done/game/whole.c=0x0:0x10 (1 functions, .rodata 0x800A1060+0x10)", output)
-        self.assertIn("src/done/game/whole_tail.c=0x10:0x40 (2 functions, .rodata 0x800A1070+0x10)", output)
+        self.assertIn("src/game/whole.c=0x0:0x10 (1 functions, .rodata 0x800A1060+0x10)", output)
+        self.assertIn("src/game/whole_tail.c=0x10:0x40 (2 functions, .rodata 0x800A1070+0x10)", output)
         self.assertEqual(
-            "    subsegments:\n      - [0x0, c, done/game/whole]\n      - [0x10, c, done/game/whole_tail]\n"
+            "    subsegments:\n      - [0x0, c, game/whole]\n      - [0x10, c, game/whole_tail]\n"
             "      - [0x40, asm]\n      - [0x100, asm]\n",
             (self.root / "config/game/us.yaml").read_text(encoding="utf-8"))
         first, second = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))["source_units"]
         self.assertEqual((first["integration"], first["functions"], first["regions"]["us"]),
                          ("c", ["func_15000000"], {"start": "0x0", "end": "0x10", "state": "complete"}))
         self.assertEqual((second["source"], second["integration"], second["functions"], second["regions"]["us"]),
-                         ("src/done/game/whole_tail.c", "c", ["func_15000010", "func_15000030"],
+                         ("src/game/whole_tail.c", "c", ["func_15000010", "func_15000030"],
                           {"start": "0x10", "end": "0x40", "state": "complete"}))
         self.assertEqual(first["boundary_evidence"]["us"]["reference"], "docs/evidence/whole.md")
         self.assertEqual(second["boundary_evidence"]["us"],
@@ -2615,9 +2605,9 @@ class GameInventoryTests(unittest.TestCase):
         self.assertEqual(len(after), len(before))
         self.assertEqual([{**entry, "source": ""} for entry in after], [{**entry, "source": ""} for entry in before])
         self.assertEqual([entry["source"] for entry in after],
-                         ["src/done/game/whole.c", "src/done/game/whole_tail.c", "src/done/game/whole_tail.c"])
+                         ["src/game/whole.c", "src/game/whole_tail.c", "src/game/whole_tail.c"])
         head = (self.root / source).read_text(encoding="utf-8")
-        tail = (self.root / "src/done/game/whole_tail.c").read_text(encoding="utf-8")
+        tail = (self.root / "src/game/whole_tail.c").read_text(encoding="utf-8")
         self.assertIn("func_15000000", head)
         self.assertNotIn("func_15000010", head)
         self.assertIn(" * Reviewed source unit: src/game/whole_tail.c\n * Boundary evidence: " + self.SPLIT_PAGE, tail)
@@ -2636,10 +2626,10 @@ class GameInventoryTests(unittest.TestCase):
             (self.root / "config/game/us-rodata.ld").read_text(encoding="utf-8"))
         owners = json.loads((self.root / "config/data/us.json").read_text(encoding="utf-8"))["owners"]["game"]
         self.assertEqual([(row["address"], row["section"], row["owner"]["sources"][-1]) for row in owners], [
-            ("0x80090000", ".data", "src/done/game/whole.c"),
-            ("0x800A1060", ".rodata", "src/done/game/whole.c"),
-            ("0x800A1070", ".rodata", "src/done/game/whole_tail.c"),
-            ("0x800A1080", ".rodata", "src/done/game/other.c")])
+            ("0x80090000", ".data", "src/game/whole.c"),
+            ("0x800A1060", ".rodata", "src/game/whole.c"),
+            ("0x800A1070", ".rodata", "src/game/whole_tail.c"),
+            ("0x800A1080", ".rodata", "src/game/other.c")])
         project_state.validate_project()
 
     def test_completed_unit_split_rejects_an_address_that_is_no_object_start(self) -> None:
@@ -2662,7 +2652,7 @@ class GameInventoryTests(unittest.TestCase):
         self.assert_completed_split_rejected(
             self.completed_split_arguments(source),
             r"not two whole objects: whole_tail: \.text differs from the ROM in 1 words", second_addend=4)
-        self.assertFalse((self.root / "src/done/game/whole_tail.c").exists())
+        self.assertFalse((self.root / "src/game/whole_tail.c").exists())
 
     def test_completed_unit_split_rejects_a_half_that_would_need_trimming(self) -> None:
         import struct
@@ -2682,7 +2672,7 @@ class GameInventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "render failed"):
                 self.run_completed_split(self.completed_split_arguments(source))
         self.assertEqual(before, self.tree())
-        self.assertFalse((self.root / "src/done/game/whole_tail.c").exists())
+        self.assertFalse((self.root / "src/game/whole_tail.c").exists())
 
     def test_completed_unit_split_rejects_missing_evidence_layouts_and_other_units(self) -> None:
         import split_game_rodata
@@ -2694,7 +2684,7 @@ class GameInventoryTests(unittest.TestCase):
             self.completed_split_arguments(source, completed_evidence="README.md"),
             "existing page below docs/evidence/")
         self.assert_completed_split_rejected(
-            self.completed_split_arguments(source, new_source="src/game/whole_tail.c"), "beside the unit")
+            self.completed_split_arguments(source, new_source="src/game/nested/whole_tail.c"), "beside the unit")
         with patch.dict(split_game_rodata.LAYOUTS, {"whole": (8, [(0, 4), (4, 4)])}):
             self.assert_completed_split_rejected(
                 self.completed_split_arguments(source), "still has a reviewed split layout")
@@ -2733,11 +2723,11 @@ class GameInventoryTests(unittest.TestCase):
         self.assertNotIn("whole .data extent changed", script)
         owners = json.loads((self.root / "config/data/us.json").read_text(encoding="utf-8"))["owners"]["game"]
         self.assertEqual([(row["address"], row["section"], row["owner"]["sources"][-1]) for row in owners], [
-            ("0x80090000", ".data", "src/done/game/whole.c"),
-            ("0x80090010", ".data", "src/done/game/whole_tail.c"),
-            ("0x800A1060", ".rodata", "src/done/game/whole.c"),
-            ("0x800A1070", ".rodata", "src/done/game/whole_tail.c"),
-            ("0x800A1080", ".rodata", "src/done/game/other.c")])
+            ("0x80090000", ".data", "src/game/whole.c"),
+            ("0x80090010", ".data", "src/game/whole_tail.c"),
+            ("0x800A1060", ".rodata", "src/game/whole.c"),
+            ("0x800A1070", ".rodata", "src/game/whole_tail.c"),
+            ("0x800A1080", ".rodata", "src/game/other.c")])
         project_state.validate_project()
 
     def test_completed_unit_split_rejects_data_the_halves_do_not_fill(self) -> None:
@@ -2970,8 +2960,8 @@ class GameInventoryTests(unittest.TestCase):
             "ASSERT(SIZEOF(.game_rodata_whole_tail) == 0x10, \"whole_tail whole .rodata section changed\")\n")
         rows = json.loads(owners_path.read_text(encoding="utf-8"))["owners"]["game"]
         self.assertEqual([(row["address"], row["owner"]["sources"][-1]) for row in rows], [
-            ("0x800A1060", "src/done/game/whole.c"), ("0x800A1070", "src/done/game/whole_tail.c"),
-            ("0x800A1080", "src/done/game/other.c")])
+            ("0x800A1060", "src/game/whole.c"), ("0x800A1070", "src/game/whole_tail.c"),
+            ("0x800A1080", "src/game/other.c")])
 
     def test_completed_unit_split_leaves_the_first_objects_variables_out_of_the_new_file(self) -> None:
         import struct
@@ -2990,8 +2980,8 @@ class GameInventoryTests(unittest.TestCase):
                     {".text": [(0, 5, 2), (4, 6, 2)], ".data": [(12, 2, 2)]})
         output = self.run_completed_split(self.completed_split_arguments(source),
                                           unit_data=(None, halves.SECOND_DATA), first_object=first)
-        self.assertIn("Not copied to src/done/game/whole_tail.c, as whole defines them: unit_count. ", output)
-        tail = (self.root / "src/done/game/whole_tail.c").read_text(encoding="utf-8")
+        self.assertIn("Not copied to src/game/whole_tail.c, as whole defines them: unit_count. ", output)
+        tail = (self.root / "src/game/whole_tail.c").read_text(encoding="utf-8")
         self.assertIn("f32 helper(f32);\n\nconst s32 table[2]", tail)
         self.assertNotIn("unit_count", tail)
         self.assertIn("s32 unit_count = 3;", path.read_text(encoding="utf-8"))
@@ -3006,14 +2996,14 @@ class GameInventoryTests(unittest.TestCase):
     def test_conker_prepares_the_game_reference_for_a_completed_game_unit(self) -> None:
         script = (Path(__file__).resolve().parents[1] / "scripts/conker.sh").read_text(encoding="utf-8")
         block = script[script.index("    split-source-unit)"):script.index("    merge-source-units)")]
-        self.assertIn('"$split_source" == src/game/* || "$split_source" == src/done/game/*', block)
+        self.assertIn('"$split_source" == src/game/* ', block)
         self.assertIn("make game-asm GAME_REFERENCE_PROFILE=us", block)
-        self.assertIn('"$split_source" != src/game/* && "$split_source" != src/done/game/*', block)
+        self.assertIn('"$split_source" != src/game/* ', block)
 
     def test_completed_unit_split_keeps_the_order_of_other_owner_rows(self) -> None:
         def row(address: str, section: str, name: str) -> dict:
             return {"address": address, "section": section,
-                    "owner": {"sources": [f"src/game/{name}.c", f"src/done/game/{name}.c"]}}
+                    "owner": {"sources": [f"src/game/{name}.c"]}}
 
         # The real file is not in address order: later rows may stand before earlier ones.
         rows = [row("0x800B0000", ".rodata", "late"), row("0x80090000", ".data", "whole"),
@@ -3021,21 +3011,21 @@ class GameInventoryTests(unittest.TestCase):
                 row("0x800A1074", ".rodata.whole_4", "whole"), row("0x800A0000", ".rodata", "other")]
         content = json.dumps({"owners": {"game": rows}}, indent=2) + "\n"
         updated = json.loads(project_state.rewrite_split_data_owners(
-            content, "src/done/game/whole.c",
-            [("src/done/game/whole_tail.c", 0x800A1070), ("src/done/game/whole.c", 0x800A1060)]))
+            content, "src/game/whole.c",
+            [("src/game/whole_tail.c", 0x800A1070), ("src/game/whole.c", 0x800A1060)]))
         self.assertEqual(updated["owners"]["game"], [
             rows[0], rows[1], row("0x800A1060", ".rodata", "whole"), row("0x800A1070", ".rodata", "whole_tail"),
             rows[3], rows[5]])
         # A unit without a row gets its rows before the first higher .rodata row ...
         added = json.loads(project_state.rewrite_split_data_owners(
-            json.dumps({"owners": {"game": [rows[0], rows[1]]}}), "src/done/game/bare.c",
-            [("src/done/game/bare.c", 0x800A2000), ("src/done/game/bare_tail.c", 0x800A2010)]))
+            json.dumps({"owners": {"game": [rows[0], rows[1]]}}), "src/game/bare.c",
+            [("src/game/bare.c", 0x800A2000), ("src/game/bare_tail.c", 0x800A2010)]))
         self.assertEqual(added["owners"]["game"], [
             row("0x800A2000", ".rodata", "bare"), row("0x800A2010", ".rodata", "bare_tail"), rows[0], rows[1]])
         # ... or, where rows of the section stand below it, the one with the nearest lower address.
         added = json.loads(project_state.rewrite_split_data_owners(
-            json.dumps({"owners": {"game": [rows[3], rows[5], rows[0], rows[1]]}}), "src/done/game/bare.c",
-            [("src/done/game/bare.c", 0x800A2000), ("src/done/game/bare_tail.c", 0x800A2010)]))
+            json.dumps({"owners": {"game": [rows[3], rows[5], rows[0], rows[1]]}}), "src/game/bare.c",
+            [("src/game/bare.c", 0x800A2000), ("src/game/bare_tail.c", 0x800A2010)]))
         self.assertEqual(added["owners"]["game"], [
             rows[3], rows[5], row("0x800A2000", ".rodata", "bare"), row("0x800A2010", ".rodata", "bare_tail"),
             rows[0], rows[1]])
@@ -3099,8 +3089,7 @@ class GameInventoryTests(unittest.TestCase):
         """
         # A subtest may follow one whose merge succeeded.
         for name in self.MERGE_BODIES:
-            for directory in ("src/game", "src/done/game"):
-                (self.root / directory / f"{name}.c").unlink(missing_ok=True)
+            (self.root / f"src/game/{name}.c").unlink(missing_ok=True)
         assembly = self.root / "reference/game/us/asm/sample.s"
         lines = []
         for offset in (0x0, 0x10, 0x20, 0x28, 0x30):
@@ -3113,7 +3102,7 @@ class GameInventoryTests(unittest.TestCase):
         functions, units, sources = [], [], []
         entries = ["    subsegments:\n"]
         for index, (name, integration) in enumerate(zip(symbols, integrations)):
-            source = f"src/{'done/' if integration == 'c' else ''}game/{name}.c"
+            source = f"src/game/{name}.c"
             reference = f"docs/evidence/{name}.md"
             for symbol in symbols[name]:
                 region = {"state": "matched", "symbol": symbol, "vram": f"0x{symbol[5:]}", "size_bytes": 8,
@@ -3202,7 +3191,7 @@ class GameInventoryTests(unittest.TestCase):
                      "config/type-audit-pinned.json", self.MERGE_EVIDENCE,
                      "docs/evidence/first.md", "docs/evidence/third.md"):
             self.assertIn(name, output.getvalue())
-        for source in sources:
+        for source in sources[1:]:
             self.assertFalse((self.root / source).exists())
         self.assertEqual(
             '#include "types.h"\n#include "game_functions.h"\n\n'
@@ -3241,7 +3230,7 @@ class GameInventoryTests(unittest.TestCase):
         merged = (self.root / "src/game/first.c").read_text(encoding="utf-8")
         self.assertIn(" * Reviewed source unit: src/game/first.c\n", merged)
         self.assertNotIn("TODO", merged)
-        for source in sources:
+        for source in sources[1:]:
             self.assertFalse((self.root / source).exists())
         self.assertIn("progress integrate func_15000000", output.getvalue())
         project_state.validate_project()
@@ -3325,8 +3314,8 @@ class GameInventoryTests(unittest.TestCase):
                           "docs/evidence/../evidence/merged.md"):
             self.assert_merge_rejected([first, second], "existing docs/evidence", reference=reference)
         self.edit_unit(second, regions={"us": {"start": "0x0", "end": "0x20", "state": "complete"}})
-        self.replace_in("config/game/us.yaml", "[0x10, c, done/game/second]", "[0x10, asm]")
-        self.replace_in("config/game/us.yaml", "      - [0x0, c", "      - [0x0, c, done/game/second]\n      - [0x0, c")
+        self.replace_in("config/game/us.yaml", "[0x10, c, game/second]", "[0x10, asm]")
+        self.replace_in("config/game/us.yaml", "      - [0x0, c", "      - [0x0, c, game/second]\n      - [0x0, c")
         self.assert_merge_rejected([first, second], "not adjacent")
 
     def test_merge_source_units_rejects_members_that_do_not_fit_their_ranges(self) -> None:
@@ -3359,15 +3348,8 @@ class GameInventoryTests(unittest.TestCase):
         project_state.write_json(project_state.FUNCTIONS_FILE, functions)
         self.assert_merge_rejected([first, second], "one overlay")
 
-    def test_merge_source_units_rejects_missing_symlinked_or_occupied_paths(self) -> None:
+    def test_merge_source_units_rejects_missing_or_symlinked_paths(self) -> None:
         first, second, third = self.prepare_mergeable_units("c", "c", "mixed")
-        occupied = self.root / "src/game/first.c"
-        occupied.write_text("/* unrelated */\n", encoding="utf-8")
-        self.assert_merge_rejected([first, second, third], "destination already exists")
-        occupied.unlink()
-        occupied.symlink_to(self.root / "nowhere.c")
-        self.assert_merge_rejected([first, second, third], "destination already exists")
-        occupied.unlink()
         (self.root / third).rename(self.root / "elsewhere.c")
         (self.root / third).symlink_to(self.root / "elsewhere.c")
         self.assert_merge_rejected([first, second, third], "missing or symlinked")
@@ -3389,8 +3371,8 @@ class GameInventoryTests(unittest.TestCase):
                 self.assert_merge_rejected(sources, message)
         sources = self.prepare_mergeable_units("c", "c")
         self.replace_in("config/game/us.yaml", "      - [0x100, asm]\n",
-                        "      - [0x100, asm]\n      - [0x200, .rodata, done/game/second]\n")
-        self.assert_merge_rejected(sources, "names done/game/second in another entry")
+                        "      - [0x100, asm]\n      - [0x200, .rodata, game/second]\n")
+        self.assert_merge_rejected(sources, "names game/second in another entry")
 
     def test_merge_source_units_names_conflicting_file_scope_names(self) -> None:
         definition = "void func_15000010(void) {\n}\n"
@@ -3484,12 +3466,12 @@ class GameInventoryTests(unittest.TestCase):
 
     def test_merge_source_units_rejects_files_with_unexpected_text(self) -> None:
         for path, old, new, message in (
-            ("src/done/game/second.c", " */\n\n/* second", " * Extra note.\n */\n\n/* second", "move extra notes"),
-            ("src/done/game/second.c", '#include "types.h"\n', '#include "types.h"\n#define EARLY\n', "inside its include block"),
-            ("src/done/game/second.c", '#include "types.h"\n', '#define EARLY\n#include "types.h"\n', "text above their includes"),
+            ("src/game/second.c", " */\n\n/* second", " * Extra note.\n */\n\n/* second", "move extra notes"),
+            ("src/game/second.c", '#include "types.h"\n', '#include "types.h"\n#define EARLY\n', "inside its include block"),
+            ("src/game/second.c", '#include "types.h"\n', '#define EARLY\n#include "types.h"\n', "text above their includes"),
             ("src/game/third.c", "func_15000028.s\")\n", "func_15000028.s\")\n#pragma GLOBAL_ASM(\"asm/other.s\")\n",
              "do not match the unfinished members"),
-            ("src/done/game/second.c", "/* second */\n",
+            ("src/game/second.c", "/* second */\n",
              "/* second */\n/*\n * Reviewed source unit: src/game/other.c\n */\n", "more than one reviewed"),
         ):
             with self.subTest(message=message):
@@ -3534,22 +3516,6 @@ class GameInventoryTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "injected failure"):
                         project_state.merge_source_units(self.merge_arguments(sources))
                 self.assertEqual(before, self.merge_snapshot())
-
-    def test_merge_source_units_removes_a_directory_it_created_on_failure(self) -> None:
-        sources = self.prepare_mergeable_units("c", "mixed")
-        nested = "src/done/game/nested/first.c"
-        (self.root / nested).parent.mkdir()
-        (self.root / sources[0]).rename(self.root / nested)
-        for path in (project_state.FUNCTIONS_FILE, project_state.SOURCE_UNITS_FILE):
-            path.write_text(path.read_text(encoding="utf-8").replace(sources[0], nested), encoding="utf-8")
-        self.replace_in("config/game/us.yaml", "done/game/first", "done/game/nested/first")
-        self.replace_in(nested, "src/game/first.c", "src/game/nested/first.c")
-        before = self.merge_snapshot()
-        with patch.object(project_state, "render_progress", side_effect=RuntimeError("render failed")):
-            with self.assertRaisesRegex(RuntimeError, "render failed"):
-                project_state.merge_source_units(self.merge_arguments([nested, sources[1]]))
-        self.assertEqual(before, self.merge_snapshot())
-        self.assertFalse((self.root / "src/game/nested").exists())
 
     def test_merge_source_units_is_documented_by_the_wrapper(self) -> None:
         script = (ROOT / "scripts/conker.sh").read_text(encoding="utf-8")
@@ -3818,27 +3784,17 @@ class GameInventoryTests(unittest.TestCase):
                 project_state.mark_matched(SimpleNamespace(profile="us", symbol=symbol))
 
         if integration == "c":
-            completed_source = "src/done/game/reviewed_unit.c"
-            completed_path = self.root / completed_source
-            completed_path.parent.mkdir(parents=True)
-            source_path.rename(completed_path)
-            functions = project_state.load_json(project_state.FUNCTIONS_FILE)
-            for function in functions["functions"]:
-                function["source"] = completed_source
             units = project_state.load_json(project_state.SOURCE_UNITS_FILE)
             unit = units["source_units"][0]
-            unit["source"] = completed_source
             unit["integration"] = "c"
             unit["regions"]["us"]["state"] = "complete"
-            project_state.write_json(project_state.FUNCTIONS_FILE, functions)
             project_state.write_json(project_state.SOURCE_UNITS_FILE, units)
             (self.root / "config/game/us.yaml").write_text(
                 "    subsegments:\n"
-                "      - [0x0, c, done/game/reviewed_unit]\n"
+                "      - [0x0, c, game/reviewed_unit]\n"
                 "      - [0x10, asm]\n",
                 encoding="utf-8",
             )
-            source = completed_source
         return source, symbols
 
     def assert_recheck_rejected_without_writes(self, symbol: str, message: str) -> None:
@@ -3927,51 +3883,37 @@ class GameInventoryTests(unittest.TestCase):
         project_state.write_json(project_state.SOURCE_UNITS_FILE, units)
         self.assert_recheck_rejected_without_writes(symbols[0], "boundary evidence is not reviewed")
 
-    def test_reopen_completed_unit_moves_source_and_preserves_sibling_match(self) -> None:
+    def test_reopen_completed_unit_keeps_its_source_and_preserves_sibling_match(self) -> None:
         source, symbols = self.prepare_matched_unit_for_recheck()
+        map_before = (self.root / "config/game/us.yaml").read_bytes()
         before = project_state.load_json(project_state.FUNCTIONS_FILE)["functions"]
         sibling = next(item for item in before if item["symbol"] == symbols[1])
         project_state.reopen_match(SimpleNamespace(
             profile="us", symbol=symbols[0], reason="unsupported declaration"))
 
-        destination = "src/game/reviewed_unit.c"
-        self.assertFalse((self.root / source).exists())
-        content = (self.root / destination).read_text()
-        self.assertIn(project_state.global_asm_pragma(destination, symbols[0]), content)
+        content = (self.root / source).read_text()
+        self.assertIn(project_state.global_asm_pragma(source, symbols[0]), content)
         self.assertIn(f"CONKER_DEFERRED_CANDIDATE {symbols[0]}", content)
         self.assertIn(f" * - {symbols[0]}\n", content)
-        self.assertNotIn(project_state.global_asm_pragma(destination, symbols[1]), content)
+        self.assertNotIn(project_state.global_asm_pragma(source, symbols[1]), content)
         functions = project_state.load_json(project_state.FUNCTIONS_FILE)["functions"]
-        self.assertTrue(all(item["source"] == destination for item in functions))
+        self.assertTrue(all(item["source"] == source for item in functions))
         reopened = next(item for item in functions if item["symbol"] == symbols[0])
         self.assertEqual("raw_asm", reopened["regions"]["us"]["state"])
         self.assertNotIn("evidence", reopened["regions"]["us"])
         self.assertEqual("unsupported declaration", reopened["deferred"]["reason"])
-        sibling["source"] = destination
         self.assertEqual(sibling, next(item for item in functions if item["symbol"] == symbols[1]))
         unit = project_state.load_json(project_state.SOURCE_UNITS_FILE)["source_units"][0]
-        self.assertEqual(destination, unit["source"])
+        self.assertEqual(source, unit["source"])
         self.assertEqual("mixed", unit["integration"])
         self.assertEqual("in_progress", unit["regions"]["us"]["state"])
-        self.assertIn("[0x0, c, game/reviewed_unit]", (self.root / "config/game/us.yaml").read_text())
+        self.assertEqual(map_before, (self.root / "config/game/us.yaml").read_bytes())
         project_state.validate_source_units({"schema_version": 1, "source_units": [unit]}, functions)
         project_state.validate_deferred_candidate_sources(functions)
-
-    def test_reopen_completed_unit_rejects_destination_collision(self) -> None:
-        _, symbols = self.prepare_matched_unit_for_recheck()
-        destination = self.root / "src/game/reviewed_unit.c"
-        destination.write_text("/* unrelated work */\n")
-        before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
-        with self.assertRaisesRegex(project_state.ProjectStateError, "destination already exists"):
-            project_state.reopen_match(SimpleNamespace(
-                profile="us", symbol=symbols[0], reason="unsupported declaration"))
-        self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
 
     def test_reopen_completed_unit_rolls_back_on_render_failure(self) -> None:
         source, symbols = self.prepare_matched_unit_for_recheck()
         (self.root / source).chmod(0o640)
-        # Reopening may need to recreate the original source directory.
-        (self.root / "src/game").rmdir()
         before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
         def fail_after_partial_render(functions):
             project_state.SUMMARY_FILE.write_text("partial summary")
@@ -3984,7 +3926,6 @@ class GameInventoryTests(unittest.TestCase):
         self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
         self.assertTrue((self.root / source).exists())
         self.assertEqual(0o640, (self.root / source).stat().st_mode & 0o777)
-        self.assertFalse((self.root / "src/game").exists())
 
     def test_reopen_completed_unit_rolls_back_partial_inventory_write(self) -> None:
         _, symbols = self.prepare_matched_unit_for_recheck()

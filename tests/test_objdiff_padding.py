@@ -313,7 +313,7 @@ class PrepareTests(unittest.TestCase):
         self.image = PADDED + b'\7' * 16
         self.base = 0x80082B20
         self.referenced = set()
-        self.source = 'src/done/game/game_1.c'
+        self.source = 'src/game/game_1.c'
         self.fresh, self.linked = make_object(PADDED, name='.data'), make_object(PADDED, name='.data')
         self.fill = True
         self.text = 'int unit;'
@@ -387,7 +387,7 @@ class PrepareTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 padding.verify_recorded(unit, item, self.root, self.output, self.placed)
             path.write_bytes(kept)
-        for change in ({'source': 'src/done/game/game_2.c'}, {'size': 16}, {'section': '.rodata'},
+        for change in ({'source': 'src/game/game_2.c'}, {'size': 16}, {'section': '.rodata'},
                        {'complete': False}, {'kind': 'unassigned'}, {'input_selector': '*game_2.o(.data)'}):
             placed = {unit['start']: {**self.placed[unit['start']], **change}}
             with self.assertRaisesRegex(ValueError, 'does not belong'):
@@ -436,7 +436,7 @@ class PrepareTests(unittest.TestCase):
         self.text = '#pragma GLOBAL_ASM("asm/x.s")\n'
         self.assert_open('GLOBAL_ASM')
         self.text = 'int unit;'
-        path = self.root / 'src/done/game/game_1.s'
+        path = self.root / 'src/game/game_1.s'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('.word 0')
         self.assert_open('maintained assembly')
@@ -457,7 +457,7 @@ class PrepareTests(unittest.TestCase):
         self.assertNotIn('base_path', item)
 
     def test_padding_after_a_data_only_file_is_counted_under_its_own_label(self):
-        self.source = 'src/done/game/data/game_data_1.c'
+        self.source = 'src/game/data/game_data_1.c'
         unit, item = self.run_prepare()
         self.assertEqual(unit['base_path'], item['base_path'])
         self.assertEqual(padding.category(unit['padding_proof']), padding.DATA_FILE_CATEGORY)
@@ -500,13 +500,13 @@ class BuildStepTests(unittest.TestCase):
 
     def test_a_split_piece_must_be_a_reviewed_range(self):
         import split_game_rodata
-        unit = {'section': '.rodata.1_10', 'source': 'src/done/game/game_1.c', 'size': 8}
+        unit = {'section': '.rodata.1_10', 'source': 'src/game/game_1.c', 'size': 8}
         with patch.object(split_game_rodata, 'LAYOUTS', {'game_1': (0x18, [(0, 16), (16, 8)])}):
             self.assertEqual(padding.piece_in_object(unit), ('.rodata', 16))
             with self.assertRaisesRegex(Refused, 'not a range'):
                 padding.piece_in_object({**unit, 'size': 4})
             with self.assertRaisesRegex(Refused, 'without a reviewed layout'):
-                padding.piece_in_object({**unit, 'source': 'src/done/game/game_2.c'})
+                padding.piece_in_object({**unit, 'source': 'src/game/game_2.c'})
 
     def test_an_underivable_command_is_a_refusal(self):
         root = Path('/synthetic')
@@ -531,7 +531,7 @@ class RecordedTests(unittest.TestCase):
         spec = {'kind': 'unassigned', 'overlay': 'game', 'start': 0x80082B34, 'end': 0x80082B40,
                 'report_data_bytes': 12, 'candidate_origin': 'object_padding', 'base_path': 'b.o',
                 'padding_proof': {'bytes': 12, 'piece_offset': 0, 'piece_size': 20, 'section_size': 32,
-                                  'owner_source': 'src/done/game/game_1.c', 'probe': 'p.o'}}
+                                  'owner_source': 'src/game/game_1.c', 'probe': 'p.o'}}
         return spec, {'base_path': 'b.o', 'metadata': {'progress_categories': [padding.CATEGORY]}}
 
     def test_accepts_a_proved_range_and_an_open_one(self):
@@ -548,7 +548,7 @@ class RecordedTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 padding.check_recorded({**spec, **spec_change}, {**item, **item_change})
         for change in ({'bytes': 8}, {'section_size': 48}, {'owner_source': None}, {'probe': None},
-                       {'owner_source': 'src/done/game/data/game_data_1.c'}):  # needs the other label
+                       {'owner_source': 'src/game/data/game_data_1.c'}):  # needs the other label
             spec, item = self.fixture()
             spec['padding_proof'].update(change)
             with self.assertRaises(ValueError):

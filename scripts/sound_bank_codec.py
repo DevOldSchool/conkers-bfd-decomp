@@ -110,7 +110,7 @@ def marker_reference(control, region):
     sound that ``control`` addresses. The word is relative to that sound, like
     the sound's other pointers. The low byte of the control address is the fetch
     size of the whole sound minus one, and the rest is its offset (matched code:
-    src/done/main/init_8F90.c, ``(value & 0xFF) + 1`` and ``(value >> 5) & ~7``).
+    src/main/init_8F90.c, ``(value & 0xFF) + 1`` and ``(value >> 5) & ~7``).
     """
     waves = [row for row in region['records'] if row['kind'] == 'adpcm_wave' and row['conker_field_0x14']]
     if len(waves) != 1:

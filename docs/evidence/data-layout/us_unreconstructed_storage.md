@@ -306,7 +306,7 @@ one: the static code already excludes every direct reader a trace could show.
 * bank0C child 7, "C loads children 2, 3, 4, 5, 6, 8, 9 and 10 by literal number, never
   7": two loader call sites were open when that was written. Both are closed now. The
   call at `0x1513B63C` builds a path of depth 2 and its callers pass bank 9; the load at
-  `src/done/game/game_83300.c:3556` uses bank 2 or bank 10. The statement is now checked
+  `src/game/game_83300.c:3556` uses bank 2 or bank 10. The statement is now checked
   for all 61 path-loader call sites.
 * flat 2687, "bytes 0-1391 fit the chain exactly" in the follow-up: they fit the sizes of
   a five-level chain, but only bytes 0 to 1023 are a picture (the recoloured copy named

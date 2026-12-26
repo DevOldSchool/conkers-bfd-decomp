@@ -308,25 +308,25 @@ func_150AE2A0 = 0x150AE2A0; // type:func size:0xBC
 func_15008BE0 = 0x15008BE0; // type:func size:0x8
 func_151787A4 = 0x151787A4; // type:func size:0x8
 // game_C9EC0's resource descriptor table is one object of 204 twenty-byte records
-// (src/done/game/game_C9EC0.c). The code also addresses fields of its first record
+// (src/game/game_C9EC0.c). The code also addresses fields of its first record
 // directly; without the size the reference splits the table at those addresses.
 // See docs/evidence/data-layout/game_unit_data.md (ruling of 2026-12-23).
 gTaskTable = 0x80087430; // size:0xFF0
 
 // blood's fragment profiles are one object of 20 sixteen-byte records
-// (src/done/game/effects/blood.c). The code also names eight of the records by
+// (src/game/effects/blood.c). The code also names eight of the records by
 // their own addresses; without the size the reference splits the table there.
 // See docs/evidence/data-layout/game_blood_fragment_profiles.md.
 D_800A3FD8 = 0x800A3FD8; // size:0x140
 
-// Byte tables of game_981E0 (src/done/game/game_981E0.c): two hold elements
+// Byte tables of game_981E0 (src/game/game_981E0.c): two hold elements
 // that the code also names by their own addresses, and padding follows the
 // first and the last. See docs/evidence/data-layout/game_981e0_front_tables.md.
 D_80099A30 = 0x80099A30; // size:0x9
 D_80099A3C = 0x80099A3C; // size:0x78
 D_80099AC4 = 0x80099AC4; // size:0x13
 
-// Two tables of game_142560 that game_1483E0 reads (src/done/game/game_142560.c):
+// Two tables of game_142560 that game_1483E0 reads (src/game/game_142560.c):
 // the code also names the second byte of the first, and padding follows both.
 // See docs/evidence/data-layout/game_142560_float_constants.md.
 D_800A2F70 = 0x800A2F70; // size:0x11
@@ -346,7 +346,7 @@ D_8009D944 = 0x8009D944; // size:0x3
 D_8009D948 = 0x8009D948; // size:0x2
 D_8009D94C = 0x8009D94C; // size:0x2
 
-// Objects of the data-only files under src/done/game/data whose extent the
+// Objects of the data-only files under src/game/data whose extent the
 // reference would otherwise read differently: a symbol padded up to the next
 // one, an array that pointers enter past its start, or a word that code also
 // reads in part (D_80082FA4: four units pass its low half as an s16). The
@@ -432,7 +432,7 @@ D_80097C6C = 0x80097C6C; // size:0x3
 D_80097C70 = 0x80097C70; // size:0x3
 
 // game_1A89B0's ground sprite creators, GroundSpriteCreator[6]
-// (src/done/game/game_1A89B0.c). func_1517BBAC of that unit also addresses the
+// (src/game/game_1A89B0.c). func_1517BBAC of that unit also addresses the
 // update member of the first one directly; without the size the reference
 // splits the table there.
 D_8008CEB8 = 0x8008CEB8; // size:0x48
@@ -516,7 +516,7 @@ D_80090B60 = 0x80090B60; // size:0x9B4
 D_800917BC = 0x800917BC; // size:0x1C
 D_80091948 = 0x80091948; // size:0xC
 
-// Objects of the data-only files of the third batch (src/done/game/data,
+// Objects of the data-only files of the third batch (src/game/data,
 // game_data_80087260.c to game_data_800A9020.c) whose extent the reference
 // would otherwise read differently:
 // - a variable or array whose size is not a multiple of four, with alignment

@@ -239,7 +239,7 @@ def nonmatching_function_source(source: Path, identifier: str, symbol: str) -> P
         relative = source.relative_to(ROOT).as_posix()
     except ValueError:
         return None
-    if not relative.startswith(("src/game/", "src/done/game/", "src/debugger/", "src/done/debugger/")):
+    if not relative.startswith(("src/game/", "src/debugger/")):
         return None
     path = ROOT / project_state.nonmatching_asm_path(relative, identifier)
     if not path.is_file():
@@ -303,7 +303,7 @@ def existing_reference_function(
 
 def locate_registered_function(profile: str, identifier: str) -> tuple[Path, str]:
     work_item, source, symbol, game_reference = resolve_work_item(profile, identifier)
-    if game_reference or source.relative_to(ROOT).as_posix().startswith(("src/debugger/", "src/done/debugger/")):
+    if game_reference or source.relative_to(ROOT).as_posix().startswith("src/debugger/"):
         reference = existing_reference_function(
             profile, symbol, game_reference=game_reference
         )

@@ -692,7 +692,7 @@ reparsed to the edited records. The focused bundle suite passes eight tests.
 
 The first full build exposed five missing ownership entries already required
 by main's linker placements. `config/data/us.json` now records their existing
-raw/done source aliases: four [burst literals](game_burst_velocity_literals.md)
+source owners: four [burst literals](game_burst_velocity_literals.md)
 and the [actor dispatcher table](game_169510_jump_table.md). Addresses, payload
 sizes and INFO backing are unchanged. The independent data audit passes with
 26,352 mapped GAME data bytes. This fixes manifest consistency; it grants no

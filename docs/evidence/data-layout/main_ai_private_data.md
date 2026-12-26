@@ -49,7 +49,7 @@ with the US ROM. Normal whole-ROM comparison remains mandatory.
 
 Final validation: full-span US `CURRENT (0)` and layout attempt
 `12096ada8085474a90a6a812ec009756`; supported integration completed
-`src/done/main/init_2DB0.c` and reproduced the whole US ROM SHA-1
+`src/main/init_2DB0.c` and reproduced the whole US ROM SHA-1
 `4cbadd3c4e0729dec46af64ad018050eada4f47a`. Clean `BATCH_COMPLETE` ran
 1,902 tests successfully (40 skipped). The pinned comparison/layout regression
 suite ran 55 tests successfully (2 skipped), including all nine new AI tests.

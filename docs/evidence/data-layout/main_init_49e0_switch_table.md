@@ -3,7 +3,7 @@
 `func_800049E0` independently matches the complete 976-byte US span, with
 its original 0x68 frame. The reviewed unit is ROM `0x49E0:0x50A0`;
 [boundary evidence](../boundaries/main/main_allocator_transfer_controller_boundaries.md)
-records all five members. The completed source is `src/done/main/init_49E0.c`.
+records all five members. The completed source is `src/main/init_49E0.c`.
 
 The raw dispatch at `0x80004A84:0x80004AA8` checks a selector below seven,
 multiplies it by four and reads `jtbl_8002C0A0`. The original table at ROM

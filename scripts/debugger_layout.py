@@ -43,7 +43,7 @@ def load(root: Path) -> dict:
 
 def ui(root: Path) -> dict:
     layout = load(root)
-    spans = [s for s in layout['mappings'] if s['source'] == 'src/done/debugger/debugger_0000.c'
+    spans = [s for s in layout['mappings'] if s['source'] == 'src/debugger/debugger_0000.c'
              and s['input'] == '.rodata']
     if len(spans) != 1:
         raise ValueError('debugger UI needs one reviewed rodata placement')

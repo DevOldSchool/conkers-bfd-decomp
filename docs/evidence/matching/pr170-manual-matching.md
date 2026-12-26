@@ -21,8 +21,8 @@ are shown separately.
 | `151D7264` | `src/game/game_204660.c` | 3 |
 | `151D71B0` | `src/game/game_204660.c` | 2 overnight + 1 continuation |
 | `1515942C` | `src/game/game_1865D0.c` | 3 |
-| `15048664` | `src/done/game/game_75A90.c` | 2 worker + 1 independent |
-| `150486B8` | `src/done/game/game_75A90.c` | 2 worker + 1 independent |
+| `15048664` | `src/game/game_75A90.c` | 2 worker + 1 independent |
+| `150486B8` | `src/game/game_75A90.c` | 2 worker + 1 independent |
 | `151B22F4` | `src/game/game_1DF510.c` | 2 worker + 1 independent |
 
 The reviewed `75A90` unit is complete and was relocated with

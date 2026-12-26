@@ -585,13 +585,9 @@ func_151F0000 = other_sdk_function;
         self.assertIsNone(calls.raw_callee_path(self.root, 'func_target'))
         self.assertEqual((), calls.recover(WRAPPER, '', root=self.root, allow_raw=True).declarations)
 
-    def test_completed_game_source_retains_raw_callee_and_m2c_reference(self):
+    def test_game_source_has_raw_callee_and_m2c_reference(self):
         path = self.write_raw()
-        inventory_path = self.root / 'progress/functions.json'
-        inventory = json.loads(inventory_path.read_text())
-        entry = inventory['functions'][0]
-        entry['source'] = entry['source'].replace('src/game/', 'src/done/game/')
-        inventory_path.write_text(json.dumps(inventory))
+        entry = json.loads((self.root / 'progress/functions.json').read_text())['functions'][0]
 
         self.assertEqual(path, calls.raw_callee_path(self.root, 'func_target'))
         with patch.object(m2c, 'ROOT', self.root):

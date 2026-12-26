@@ -106,6 +106,6 @@ No asset reconstruction changed, so an asset build was not required.
 Validation preceded commit creation. The tested source state is base
 `3138d7aa` plus the three source changes below (SHA-256):
 
-- `src/done/game/game_122650.c`: `1788041ed218428618802371bd6b6bba078cedffcda785cdba8264b104ad7952`
-- `src/done/game/game_36280.c`: `df32e0089df957258aad20a0fdf16087757f24be5571ba01f0c0093809b4493a`
-- `src/done/game/game_3FC30.c`: `926db17d483ebb7a6b86aca0b4547dca6db4fb0715de1c6da65d373d68c32649`
+- `src/game/game_122650.c`: `1788041ed218428618802371bd6b6bba078cedffcda785cdba8264b104ad7952`
+- `src/game/game_36280.c`: `df32e0089df957258aad20a0fdf16087757f24be5571ba01f0c0093809b4493a`
+- `src/game/game_3FC30.c`: `926db17d483ebb7a6b86aca0b4547dca6db4fb0715de1c6da65d373d68c32649`

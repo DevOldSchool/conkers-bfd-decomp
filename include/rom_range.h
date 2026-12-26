@@ -10,7 +10,7 @@ typedef struct RomRange {
 } RomRange;
 
 /* The ROM range GAME loads a bank from, by bank number. Defined in
- * src/done/main/init_1050.c; GAME func_15116EA4 reads it. */
+ * src/main/init_1050.c; GAME func_15116EA4 reads it. */
 extern RomRange D_8002AAD0[2];
 
 #endif

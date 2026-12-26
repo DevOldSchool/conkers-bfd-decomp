@@ -3,8 +3,7 @@
   "units": [
     {
       "sources": [
-        "src/main/init_1050.c",
-        "src/done/main/init_1050.c"
+        "src/main/init_1050.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -33,8 +32,7 @@
     },
     {
       "sources": [
-        "src/main/init_2DB0.c",
-        "src/done/main/init_2DB0.c"
+        "src/main/init_2DB0.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_ai_private_data.md",
       "sections": [
@@ -53,8 +51,7 @@
     },
     {
       "sources": [
-        "src/main/init_30A0.c",
-        "src/done/main/init_30A0.c"
+        "src/main/init_30A0.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -73,8 +70,7 @@
     },
     {
       "sources": [
-        "src/main/init_34E0.c",
-        "src/done/main/init_34E0.c"
+        "src/main/init_34E0.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -99,8 +95,7 @@
     },
     {
       "sources": [
-        "src/main/init_39C0.c",
-        "src/done/main/init_39C0.c"
+        "src/main/init_39C0.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -119,8 +114,7 @@
     },
     {
       "sources": [
-        "src/main/init_3C40.c",
-        "src/done/main/init_3C40.c"
+        "src/main/init_3C40.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -139,8 +133,7 @@
     },
     {
       "sources": [
-        "src/main/init_49E0.c",
-        "src/done/main/init_49E0.c"
+        "src/main/init_49E0.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -159,8 +152,7 @@
     },
     {
       "sources": [
-        "src/main/init_8F90.c",
-        "src/done/main/init_8F90.c"
+        "src/main/init_8F90.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -179,8 +171,7 @@
     },
     {
       "sources": [
-        "src/main/init_B1B0.c",
-        "src/done/main/init_B1B0.c"
+        "src/main/init_B1B0.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -275,8 +266,7 @@
     },
     {
       "sources": [
-        "src/main/init_11FA0.c",
-        "src/done/main/init_11FA0.c"
+        "src/main/init_11FA0.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -295,8 +285,7 @@
     },
     {
       "sources": [
-        "src/main/init_A420.c",
-        "src/done/main/init_A420.c"
+        "src/main/init_A420.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [
@@ -315,8 +304,7 @@
     },
     {
       "sources": [
-        "src/main/init_EB00.c",
-        "src/done/main/init_EB00.c"
+        "src/main/init_EB00.c"
       ],
       "evidence_reference": "docs/evidence/data-layout/main_unit_data.md",
       "sections": [

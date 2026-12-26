@@ -59,7 +59,7 @@ is `3C8EFA35`, the first constant of `game_D0960`, so the alignment word is trim
 `scripts/split_game_rodata.py`. The integrated build compares all 204 linked payload bytes with the ROM. No reference
 assembly, compiler flag or verifier change is involved.
 
-`func_150A11C4` calls `func_15080500` (`src/done/game/game_AD9B0.c`) at `0x150A1C10` with five arguments: the delay slot
+`func_150A11C4` calls `func_15080500` (`src/game/game_AD9B0.c`) at `0x150A1C10` with five arguments: the delay slot
 at `0x150A1C14` stores `zone->value.word` to `0x10($sp)`. This is the only `jal` to that function in the game code, so
 its definition now has a fifth parameter, `s32 arg4`, which the body does not read. The function and the rest of its
 unit keep their ROM bytes.

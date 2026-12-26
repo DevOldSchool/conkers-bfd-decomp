@@ -61,7 +61,7 @@ class SiblingsTests(unittest.TestCase):
             "func_15000300": ("matched", "src/game/b.c", None),
             "func_15000400": ("raw_asm", "src/game/b.c", None),
             "func_15000500": ("raw_asm", "src/game/b.c", None),
-            "func_80000000": ("matched", "src/done/main/c.c", None),
+            "func_80000000": ("matched", "src/main/c.c", None),
         }
         self.write_inventory()
         self.write("src/game/a.c",
@@ -70,7 +70,7 @@ class SiblingsTests(unittest.TestCase):
         self.write("src/game/b.c",
                    "void func_15000200(void *arg0) {\n    other(arg0);\n}\n"
                    "void func_15000300(void *arg0) {\n    third(arg0);\n}\n")
-        self.write("src/done/main/c.c",
+        self.write("src/main/c.c",
                    "#define main_alias func_80000000\n"
                    "void main_alias(void *arg0) {\n    main_body(arg0);\n}\n")
 
@@ -172,12 +172,12 @@ class SiblingsTests(unittest.TestCase):
         self.assertIn("instruction-count-diff: 0\nlevel-0-differences: 0\n", output)
         self.assertIn("twin-body:\nvoid func_15000100(void *arg0) {\n    helper(arg0);\n}\n", output)
         # The main twin's definition hides behind a profile alias macro.
-        self.assertIn("twin-source: src/done/main/c.c\n", output)
+        self.assertIn("twin-source: src/main/c.c\n", output)
         self.assertIn("twin-body:\nvoid main_alias(void *arg0) {\n    main_body(arg0);\n}\n", output)
 
     def test_level_limit_and_twin_limit_bound_the_report(self) -> None:
         self.functions["func_15000100"] = ("raw_asm", "src/game/a.c", None)
-        self.functions["func_80000000"] = ("raw_asm", "src/done/main/c.c", None)
+        self.functions["func_80000000"] = ("raw_asm", "src/main/c.c", None)
         self.write_inventory()
         status, output = self.run_main("func_15000000", "--level", "0")
         self.assertEqual(1, status)
@@ -192,7 +192,7 @@ class SiblingsTests(unittest.TestCase):
         self.assertIn("twin-body:\nvoid func_15000200(void *arg0) {\n    other(arg0);\n}\n", output)
 
         self.functions["func_15000100"] = ("matched", "src/game/a.c", None)
-        self.functions["func_80000000"] = ("matched", "src/done/main/c.c", None)
+        self.functions["func_80000000"] = ("matched", "src/main/c.c", None)
         self.write_inventory()
         status, output = self.run_main("func_15000000", "--level", "0", "--limit", "1")
         self.assertEqual(0, status)
@@ -223,7 +223,7 @@ class SiblingsTests(unittest.TestCase):
         status, output = self.run_main("--all-deferred", "--limit", "1")
         self.assertIn("# ... (2 more; raise --limit)\n", output)
 
-        self.functions["func_80000000"] = ("raw_asm", "src/done/main/c.c", None)
+        self.functions["func_80000000"] = ("raw_asm", "src/main/c.c", None)
         self.functions["func_15000200"] = ("raw_asm", "src/game/b.c", None)
         self.functions["func_15000300"] = ("raw_asm", "src/game/b.c", None)
         self.write_inventory()
@@ -240,7 +240,7 @@ class SiblingsTests(unittest.TestCase):
     def test_matched_twins_are_matched_state_only(self) -> None:
         for state in ("blocked", "original_asm", "raw_asm"):
             self.functions["func_15000100"] = (state, "src/game/a.c", None)
-            self.functions["func_80000000"] = (state, "src/done/main/c.c", None)
+            self.functions["func_80000000"] = (state, "src/main/c.c", None)
             self.write_inventory()
             with self.subTest(state=state):
                 status, output = self.run_main("func_15000000", "--level", "0")

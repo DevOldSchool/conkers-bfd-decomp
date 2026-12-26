@@ -24,11 +24,11 @@ HEADER = 'include/globals.h'
 
 # table: (source that defines it, element type, element size, dimensions, names of single elements)
 TABLES = {
-    'D_800A3FD8': ('src/done/game/effects/blood.c', 'FragmentProfile', 0x10, (20,),
+    'D_800A3FD8': ('src/game/effects/blood.c', 'FragmentProfile', 0x10, (20,),
                    ('D_800A3FF8', 'D_800A4018', 'D_800A4028', 'D_800A4038',
                     'D_800A4058', 'D_800A4068', 'D_800A40C8', 'D_800A40F8')),
-    'D_80099A3C': ('src/done/game/game_981E0.c', 'u8', 1, (12, 10), ('D_80099A3E', 'D_80099A43')),
-    'D_80099AC4': ('src/done/game/game_981E0.c', 'u8', 1, (19,), ('D_80099AD1',)),
+    'D_80099A3C': ('src/game/game_981E0.c', 'u8', 1, (12, 10), ('D_80099A3E', 'D_80099A43')),
+    'D_80099AC4': ('src/game/game_981E0.c', 'u8', 1, (19,), ('D_80099AD1',)),
 }
 
 

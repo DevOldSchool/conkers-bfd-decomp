@@ -35,7 +35,7 @@ def owner(address: str, *sources: str, section: str = '.rodata') -> dict:
     return {"address": address, "section": section, "owner": {"sources": list(sources)}}
 
 
-BASE_OWNERS = [owner('0x80001000', 'src/game/game_2.c', 'src/done/game/game_2.c')]
+BASE_OWNERS = [owner('0x80001000', 'src/game/game_2.c')]
 
 
 def owners_text(game: list[dict]) -> str:
@@ -53,7 +53,7 @@ class Repo:
         self.write('include/game_functions.h', 'void func_A(void);\n')
         self.write('config/game/us-rodata.ld', 'KEEP(a)\nKEEP(b)\n')
         self.write('config/data/us.json', owners_text(BASE_OWNERS))
-        self.write('config/game/us.yaml', 'segments:\n  - [0x100, c, game/game_1]\n  - [0x200, c, done/game/game_2]\n')
+        self.write('config/game/us.yaml', 'segments:\n  - [0x100, c, game/game_1]\n  - [0x200, c, game/game_2]\n')
         self.commit('base')
         self.git('checkout', '-q', '-b', 'topic')
 
@@ -97,43 +97,21 @@ class AutoPolicyTests(unittest.TestCase):
         self.assertEqual(result.findings, [])
         self.assertTrue(result.passed)
 
-    def test_rename_into_done_is_allowed(self):
+    def test_source_rename_fails(self):
         self.match_a()
-        (self.repo.root / 'src/done/game').mkdir(parents=True)
-        (self.repo.root / 'src/game/game_1.c').rename(self.repo.root / 'src/done/game/game_1.c')
-        moved = [dict(f, source='src/done/game/game_1.c') for f in BASE_FUNCTIONS]
-        moved[0] = dict(entry('func_A', 'matched', 0), source='src/done/game/game_1.c')
+        (self.repo.root / 'src/game/game_1.c').rename(self.repo.root / 'src/game/game_9.c')
+        moved = [dict(f, source='src/game/game_9.c') for f in BASE_FUNCTIONS]
+        moved[0] = dict(entry('func_A', 'matched', 0), source='src/game/game_9.c')
         self.repo.write('progress/functions.json', inventory_text(moved))
-        self.repo.write('config/game/us.yaml', 'segments:\n  - [0x100, c, done/game/game_1]\n  - [0x200, c, done/game/game_2]\n')
-        self.repo.commit('integrate')
-        result = self.repo.evaluate('func_A')
-        self.assertEqual(result.findings, [])
-        self.assertIn('src/game/game_1.c -> src/done/game/game_1.c', result.notes)
-        self.assertIn('func_B moved with its completed unit', result.notes)
-
-    def test_completed_unit_below_rename_similarity_is_a_move(self):
-        # Matching most of a unit and moving it under done/ in one commit drops
-        # Git's similarity below 50%, so it reports D + A rather than R.
-        body = '\n'.join(f'void func_{i}(void) {{\n    D_{i} = {i} * 7 + D_{i + 1};\n}}\n' for i in range(40))
-        (self.repo.root / 'src/done/game').mkdir(parents=True)
-        (self.repo.root / 'src/game/game_1.c').unlink()
-        self.repo.write('src/done/game/game_1.c', '#include "game_functions.h"\n\nvoid func_A(void) {\n    D_1 = 0;\n}\n\n' + body)
-        moved = [dict(f, source='src/done/game/game_1.c') for f in BASE_FUNCTIONS]
-        moved[0] = dict(entry('func_A', 'matched', 0), source='src/done/game/game_1.c')
-        self.repo.write('progress/functions.json', inventory_text(moved))
-        self.repo.write('config/game/us.yaml', 'segments:\n  - [0x100, c, done/game/game_1]\n  - [0x200, c, done/game/game_2]\n')
-        self.repo.commit('integrate heavy')
-        status = self.repo.git('diff', '--name-status', 'main...topic')
-        self.assertIn('D\tsrc/game/game_1.c', status)
-        result = self.repo.evaluate('func_A')
-        self.assertEqual(result.findings, [])
-        self.assertIn('src/game/game_1.c -> src/done/game/game_1.c', result.notes)
+        self.repo.commit('rename')
+        self.assertIn('progress/functions.json: func_B changed but is not a claimed match',
+                      self.repo.evaluate('func_A').findings)
 
     def test_source_map_layout_change_fails(self):
         self.match_a()
-        self.repo.write('config/game/us.yaml', 'segments:\n  - [0x100, c, game/game_1]\n  - [0x180, c, game/game_1b]\n  - [0x200, c, done/game/game_2]\n')
+        self.repo.write('config/game/us.yaml', 'segments:\n  - [0x100, c, game/game_1]\n  - [0x180, c, game/game_1b]\n  - [0x200, c, game/game_2]\n')
         self.repo.commit('split')
-        self.assertIn('config/game/us.yaml: changes other than moving completed units under done/', self.repo.evaluate('func_A').findings)
+        self.assertIn('config/game/us.yaml: outside the auto-merge scope (M)', self.repo.evaluate('func_A').findings)
 
     def test_header_change_fails(self):
         self.match_a()
@@ -188,7 +166,7 @@ class AutoPolicyTests(unittest.TestCase):
         self.match_a()
         self.repo.write('config/game/us-rodata.ld', 'KEEP(a)\nKEEP(b)\nKEEP(c)\n')
         self.repo.write('config/data/us.json', owners_text(BASE_OWNERS + [
-            owner('0x80002000', 'src/game/game_1.c', 'src/done/game/game_1.c')]))
+            owner('0x80002000', 'src/game/game_1.c')]))
         self.repo.commit('literal pool')
         self.assertEqual(self.repo.evaluate('func_A').findings, [])
 

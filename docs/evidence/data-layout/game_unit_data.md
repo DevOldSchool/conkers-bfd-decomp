@@ -46,7 +46,7 @@ still needs a ruling of its own.
 
 A second ruling of 2026-12-23 covers tables whose original source file cannot
 be determined: each may be defined in a data-only C file of its own under
-`src/done/game/data/`, marked "original file unknown", with real types and one
+`src/game/data/`, marked "original file unknown", with real types and one
 file per contiguous piece. No unit boundary changes with it. The files and
 their evidence are in [GAME data files](game_data_files.md).
 

@@ -82,7 +82,7 @@ def mappings(root: Path = ROOT) -> list[dict]:
         aliases = unit.get("sources")
         evidence = unit.get("evidence_reference", "")
         if (not isinstance(aliases, list) or not aliases
-                or not all(isinstance(s, str) and re.fullmatch(r"src/(?:done/)?main/[A-Za-z0-9_/]+\.c", s)
+                or not all(isinstance(s, str) and re.fullmatch(r"src/main/[A-Za-z0-9_/]+\.c", s)
                            and ".." not in s for s in aliases)
                 or len(set(aliases)) != len(aliases) or sources.intersection(aliases)):
             raise ValueError("ambiguous or unsafe private-data source aliases")
@@ -260,7 +260,7 @@ def active_units(root: Path, sources: list[str]) -> list[tuple[dict, str]]:
     for unit in mappings(root):
         active = set(unit["sources"]).intersection(sources)
         if len(active) > 1:
-            raise ValueError("both raw and completed aliases are active")
+            raise ValueError("more than one source of a private-data unit is active")
         if active:
             result.append((unit, active.pop()))
     return result

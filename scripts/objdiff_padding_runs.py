@@ -114,7 +114,7 @@ def prove_pool_end(units: list[dict], index: int, limit: int, image: bytes, base
     """The object side of the proof for a range behind a literal or switch table of a C unit."""
     unit, piece = units[index], units[index - 1]
     name = piece.get('source') or ''
-    if (not name.startswith('src/done/game/') or name.startswith(padding.DATA_ONLY_DIRECTORY)
+    if (not name.startswith('src/game/') or name.startswith(padding.DATA_ONLY_DIRECTORY)
             or not piece.get('base_path') or not piece.get('complete')
             or not piece.get('data_completion_verified')):
         raise Refused('the piece before is not linked from a verified C unit')

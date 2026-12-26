@@ -54,7 +54,7 @@ hand-written unit at `0x150A81D0` (`reference/game/us/asm/A81A0.s`,
 | flag `0x40` word at `+0xA` in the root-Z path | `0x150A8D24`, `0x150A8D5C`, `0x150A8D88` |
 | rotation word: base `& 0xFFF0`, width `& 0xF`, bit `0x10` adds a scale word (typed `base` is a multiple of 32; bit `0x10` is derived from the presence of a scale channel) | `0x150A8DFC:0x150A8E98` |
 
-**Frame fetch.** `func_1502D824` (`0x1502D824`, `src/done/game/game_58F80.c:739`) reads the limit `L`
+**Frame fetch.** `func_1502D824` (`0x1502D824`, `src/game/game_58F80.c:739`) reads the limit `L`
 from state `+0x18`, the position `p` from `+0x08`, the stride from descriptor byte 5 and the
 keyframe step `s` from descriptor byte 8 (`+1`). With `f = (int)p` clamped to `L - 1`:
 
@@ -69,7 +69,7 @@ of 16 (`func_10004514`), so for 146/21 (two frames = 278 bytes) up to 15 bytes b
 can be copied to RAM; `func_150A8A18` never reads past the stride of the frames it was given, and
 this record takes no credit from that rounding.
 
-**Limit.** `func_1505E0C4` (`0x1505E0C4`, `src/done/game/game_83300.c:3500`, lines 3615–3630;
+**Limit.** `func_1505E0C4` (`0x1505E0C4`, `src/game/game_83300.c:3500`, lines 3615–3630;
 `reference/game/us/asm/55E50.s`) copies the descriptor to state `+0x40` and stores descriptor
 byte 3 as the limit at `+0x18` (`0x1505E484:0x1505E4AC`). Only when that byte is `0xFF` and the
 actor's model index is `0x92` (`0x1505E4E8:0x1505E51C`, `D_80099420[logical ID - 20]`) or `0xB7..0xB9`

@@ -207,10 +207,8 @@ class IntegrationTests(unittest.TestCase):
     def test_debugger_finalization_uses_eight_byte_boundaries_and_full_rom(self, run: mock.Mock) -> None:
         source = self.add_profile_unit("debugger", "func_debugger", 0x58, mixed=True)
         integrate.integrate("func_debugger", "us")
-        destination = "src/done/debugger/system/func_debugger.c"
-        self.assertFalse((self.root / source).exists())
-        self.assertTrue((self.root / destination).is_file())
-        self.assertIn("done/debugger/system/func_debugger", (self.root / "config/profiles/us.yaml").read_text())
+        self.assertTrue((self.root / source).is_file())
+        self.assertIn("debugger/system/func_debugger", (self.root / "config/profiles/us.yaml").read_text())
         run.assert_called_once_with(
             ["make", "--silent", "--jobs", "4", "build", "PROFILE=us"],
             cwd=self.root, check=True,
@@ -233,7 +231,7 @@ class IntegrationTests(unittest.TestCase):
     def test_debugger_complete_raw_unit_finalizes_directly(self, run: mock.Mock) -> None:
         self.add_profile_unit("debugger", "func_debugger", 0x58)
         integrate.integrate("func_debugger", "us")
-        self.assertTrue((self.root / "src/done/debugger/system/func_debugger.c").is_file())
+        self.assertTrue((self.root / "src/debugger/system/func_debugger.c").is_file())
         self.assertEqual("build", run.call_args.args[0][4])
 
     @mock.patch.object(integrate.subprocess, "run")
@@ -246,7 +244,7 @@ class IntegrationTests(unittest.TestCase):
             mock.call(["make", "--silent", "--jobs", "4", "game-integrated-refresh"], cwd=self.root, check=True),
         ], run.call_args_list)
         for path in ("game/func_test.c", "main/system/func_main.c", "debugger/system/func_debugger.c"):
-            self.assertTrue((self.root / "src/done" / path).is_file())
+            self.assertTrue((self.root / "src" / path).is_file())
         units = project_state.load_json(project_state.SOURCE_UNITS_FILE)["source_units"]
         self.assertTrue(all(unit["integration"] == "c" for unit in units))
 
@@ -260,7 +258,6 @@ class IntegrationTests(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             integrate.integrate_all_reviewed("us")
         self.assertEqual(before, {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
-        self.assertFalse((self.root / "src/done").exists())
         self.assertEqual(2, run.call_count)
 
     @mock.patch.object(integrate.subprocess, "run")
@@ -277,7 +274,6 @@ class IntegrationTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "render failed after writes"):
                 integrate.integrate_all_reviewed("us")
         self.assertEqual(before, {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
-        self.assertFalse((self.root / "src/done").exists())
 
     @mock.patch.object(integrate.subprocess, "run")
     def test_failed_transaction_removes_reports_that_did_not_exist_before(self, run: mock.Mock) -> None:
@@ -364,77 +360,8 @@ class IntegrationTests(unittest.TestCase):
             ["make", "--silent", "--jobs", "4", "build", "PROFILE=us"],
             cwd=self.root, check=True,
         )
-        self.assertTrue((self.root / "src/done/platform/system/init_test.c").is_file())
-        self.assertIn("done/platform/system/init_test", profile.read_text())
-
-    def test_completed_path_mirrors_debugger_directory_and_nested_paths(self) -> None:
-        for source in ("src/debugger/debugger_0000.c", "src/debugger/transport/serial.c"):
-            with self.subTest(source=source):
-                expected = source.replace("src/", "src/done/", 1)
-                self.assertEqual(expected, project_state.completed_source_path(source, "debugger"))
-                self.assertEqual(expected, project_state.completed_source_path(expected, "debugger"))
-
-    def prepare_legacy_completed_units(self) -> None:
-        functions = project_state.load_json(project_state.FUNCTIONS_FILE)
-        units = project_state.load_json(project_state.SOURCE_UNITS_FILE)
-        for overlay, symbol, filename in (("game", "func_test", "func_test"),
-                                           ("main", "func_main", "init_test")):
-            source = f"src/game/done/{filename}.c"
-            path = self.root / source
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(f"void {symbol}(void) {{}}\n")
-            function = json.loads(json.dumps(functions["functions"][0]))
-            function.update(source=source, overlay=overlay, symbol=symbol)
-            function["regions"]["us"].update(symbol=symbol, vram="0x80000010" if overlay == "main" else "0x15000010")
-            unit = json.loads(json.dumps(units["source_units"][0]))
-            unit.update(source=source, integration="c", functions=[symbol])
-            unit["regions"]["us"]["state"] = "complete"
-            if overlay == "game":
-                functions["functions"][0] = function
-                units["source_units"][0] = unit
-            else:
-                functions["functions"].append(function)
-                units["source_units"].append(unit)
-            directory = "profiles" if overlay == "main" else "game"
-            mapping = self.root / f"config/{directory}/us.yaml"
-            mapping.parent.mkdir(parents=True, exist_ok=True)
-            mapping.write_text(f"      - [0x10, c, game/done/{filename}]\n      - [0x20, asm]\n")
-        (self.root / "src/game/func_test.c").unlink()
-        project_state.write_json(project_state.FUNCTIONS_FILE, functions)
-        project_state.write_json(project_state.SOURCE_UNITS_FILE, units)
-
-    def test_normalization_moves_both_overlays_and_is_idempotent(self) -> None:
-        self.prepare_legacy_completed_units()
-        project_state.normalize_done_sources()
-        functions = project_state.validate_functions(project_state.load_json(project_state.FUNCTIONS_FILE))
-        units = project_state.validate_source_units(project_state.load_json(project_state.SOURCE_UNITS_FILE), functions)
-        self.assertEqual(["src/done/game/func_test.c", "src/done/main/init_test.c"],
-                         [unit["source"] for unit in units])
-        for function in functions:
-            self.assertEqual(f"void {function['symbol']}(void) {{}}\n",
-                             (self.root / function["source"]).read_text())
-        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
-        project_state.normalize_done_sources()
-        self.assertEqual(before, {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
-
-    def test_normalization_restores_all_files_when_rendering_fails(self) -> None:
-        self.prepare_legacy_completed_units()
-        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
-        with mock.patch.object(project_state, "render_progress", side_effect=RuntimeError("render failed")):
-            with self.assertRaisesRegex(RuntimeError, "render failed"):
-                project_state.normalize_done_sources()
-        self.assertEqual(before, {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
-        self.assertFalse((self.root / "src/done").exists())
-
-    def test_normalization_rejects_destination_collision_before_moving(self) -> None:
-        self.prepare_legacy_completed_units()
-        collision = self.root / "src/done/main/init_test.c"
-        collision.parent.mkdir(parents=True)
-        collision.write_text("existing work\n")
-        before = {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()}
-        with self.assertRaisesRegex(project_state.ProjectStateError, "destination already exists"):
-            project_state.normalize_done_sources()
-        self.assertEqual(before, {path: path.read_bytes() for path in self.root.rglob("*") if path.is_file()})
+        self.assertTrue((self.root / "src/platform/system/init_test.c").is_file())
+        self.assertIn("platform/system/init_test", profile.read_text())
 
     def test_map_range_cannot_cross_library_boundary(self) -> None:
         game_map = self.root / "config/game/us.yaml"
@@ -459,10 +386,10 @@ class IntegrationTests(unittest.TestCase):
         def assert_build_sees_finalized_project(*args: object, **kwargs: object) -> None:
             functions = json.loads(project_state.FUNCTIONS_FILE.read_text(encoding="utf-8"))
             units = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))
-            self.assertEqual("src/done/game/func_test.c", functions["functions"][0]["source"])
-            self.assertEqual("src/done/game/func_test.c", units["source_units"][0]["source"])
+            self.assertEqual("src/game/func_test.c", functions["functions"][0]["source"])
+            self.assertEqual("src/game/func_test.c", units["source_units"][0]["source"])
             self.assertEqual("c", units["source_units"][0]["integration"])
-            self.assertTrue((self.root / "src/done/game/func_test.c").is_file())
+            self.assertTrue((self.root / "src/game/func_test.c").is_file())
 
         run.side_effect = assert_build_sees_finalized_project
         integrate.integrate("func_test", "us")
@@ -472,14 +399,13 @@ class IntegrationTests(unittest.TestCase):
             cwd=self.root,
             check=True,
         )
-        self.assertFalse((self.root / "src/game/func_test.c").exists())
-        self.assertTrue((self.root / "src/done/game/func_test.c").is_file())
+        self.assertTrue((self.root / "src/game/func_test.c").is_file())
         game_map = (self.root / "config/game/us.yaml").read_text(encoding="utf-8")
-        self.assertIn("- [0x10, c, done/game/func_test]", game_map)
+        self.assertIn("- [0x10, c, game/func_test]", game_map)
         self.assertIn("- [0x20, asm]", game_map)
         functions = json.loads(project_state.FUNCTIONS_FILE.read_text(encoding="utf-8"))
         units = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))
-        self.assertEqual("src/done/game/func_test.c", functions["functions"][0]["source"])
+        self.assertEqual("src/game/func_test.c", functions["functions"][0]["source"])
         self.assertEqual("c", units["source_units"][0]["integration"])
         self.assertEqual("complete", units["source_units"][0]["regions"]["us"]["state"])
 
@@ -494,7 +420,6 @@ class IntegrationTests(unittest.TestCase):
             integrate.integrate("func_test", "us")
 
         self.assertTrue((self.root / "src/game/func_test.c").is_file())
-        self.assertFalse((self.root / "src/done/game/func_test.c").exists())
         self.assertEqual(original_map, (self.root / "config/game/us.yaml").read_bytes())
         self.assertEqual(original_functions, project_state.FUNCTIONS_FILE.read_bytes())
         self.assertEqual(original_units, project_state.SOURCE_UNITS_FILE.read_bytes())
@@ -508,13 +433,12 @@ class IntegrationTests(unittest.TestCase):
             cwd=self.root,
             check=True,
         )
-        self.assertFalse((self.root / "src/game/func_test.c").exists())
-        self.assertTrue((self.root / "src/done/game/func_test.c").is_file())
+        self.assertTrue((self.root / "src/game/func_test.c").is_file())
         game_map = (self.root / "config/game/us.yaml").read_text(encoding="utf-8")
-        self.assertIn("- [0x10, c, done/game/func_test]", game_map)
+        self.assertIn("- [0x10, c, game/func_test]", game_map)
         functions = json.loads(project_state.FUNCTIONS_FILE.read_text(encoding="utf-8"))
         units = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))
-        self.assertEqual("src/done/game/func_test.c", functions["functions"][0]["source"])
+        self.assertEqual("src/game/func_test.c", functions["functions"][0]["source"])
         self.assertEqual("c", units["source_units"][0]["integration"])
         self.assertEqual("complete", units["source_units"][0]["regions"]["us"]["state"])
 
@@ -535,9 +459,9 @@ class IntegrationTests(unittest.TestCase):
 
         integrate.integrate_all_reviewed("us")
 
-        self.assertTrue((self.root / "src/done/game/func_test.c").is_file())
+        self.assertTrue((self.root / "src/game/func_test.c").is_file())
         self.assertIn(
-            "- [0x10, c, done/game/func_test]",
+            "- [0x10, c, game/func_test]",
             game_map.read_text(encoding="utf-8"),
         )
 
@@ -554,7 +478,6 @@ class IntegrationTests(unittest.TestCase):
             integrate.integrate_all_reviewed("us")
 
         self.assertTrue((self.root / "src/game/func_test.c").is_file())
-        self.assertFalse((self.root / "src/done/game/func_test.c").exists())
         self.assertEqual(original_map, (self.root / "config/game/us.yaml").read_bytes())
         self.assertEqual(original_functions, project_state.FUNCTIONS_FILE.read_bytes())
         self.assertEqual(original_units, project_state.SOURCE_UNITS_FILE.read_bytes())
@@ -600,7 +523,6 @@ class IntegrationTests(unittest.TestCase):
         integrate.integrate("func_test", "us")
 
         self.assertTrue(source.is_file())
-        self.assertFalse((self.root / "src/done/game/func_test.c").exists())
         game_map = (self.root / "config/game/us.yaml").read_text(encoding="utf-8")
         self.assertIn("- [0x10, c, game/func_test]", game_map)
         units = json.loads(project_state.SOURCE_UNITS_FILE.read_text(encoding="utf-8"))

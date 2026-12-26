@@ -114,7 +114,7 @@
 .type func_150A6210, @function
 /* func_150A6210: is a box round a point in view? Uses the global scales.
  *   Called from C as s32 func_150A6210(f32 *matrix, f32 x, f32 y, f32 z,
- *   f32 w, f32 h, f32 far) by func_15110CFC (src/done/game/game_13D350.c).
+ *   f32 w, f32 h, f32 far) by func_15110CFC (src/game/game_13D350.c).
  *   Inputs:   $a0 = matrix, $a1-$a3 = x, y, z as raw singles;
  *             0x10($sp) = w, 0x14($sp) = h, 0x18($sp) = far.
  *             D_800D9B20 = near distance; D_800D35E0 and the word after it =
@@ -238,7 +238,7 @@ func_150A6354:
 /* func_150A6360: is a box round a point in view? Uses a view's own planes.
  *   Called from seven places in C as s32 func_150A6360(void *view,
  *   void *matrix, f32 x, f32 y, f32 z, f32 w, f32 h, f32 far), for example
- *   for placed objects in src/done/game/game_13F9D0.c.
+ *   for placed objects in src/game/game_13F9D0.c.
  *   Inputs:   $a0 = GameRenderView, $a1 = matrix, $a2, $a3 = x, y as raw
  *             singles; 0x10($sp) = z, 0x14($sp) = w, 0x18($sp) = h,
  *             0x1C($sp) = far. D_800D9B20 = near distance.
@@ -356,7 +356,7 @@ func_150A64B8:
 
 /* func_150A64C8: list the placed objects at a point, up to a given height.
  *   Called from C as void func_150A64C8(s16 x, s16 z, void *count, s32 y) by
- *   func_1510F648 (src/done/game/game_13BB20.c), and from the assembly of
+ *   func_1510F648 (src/game/game_13BB20.c), and from the assembly of
  *   func_150AB1F0 (unit game_D86A0), which uses $v0.
  *   Inputs:   $a0 = x, $a1 = z, $a2 = where to store the length of the
  *             second list, $a3 = upper end of the y range.
@@ -386,7 +386,7 @@ func_150A64C8:
 /* func_150A6500: list the placed objects at a point, with y from
  * -10000 to 20000.
  *   Called from C as s32 func_150A6500(s16 x, s16 z, s32 count, u16 skip) by
- *   func_15045714 (src/done/game/game_71820.c); count is an address.
+ *   func_15045714 (src/game/game_71820.c); count is an address.
  *   Inputs:   $a0 = x, $a1 = z, $a2 = where to store the length of the
  *             second list, $a3 = 1 + index of an object to leave out, or 0.
  *   Outputs:  as func_150A6568, with x and z ranges of one point and y from
@@ -434,7 +434,7 @@ func_150A6500:
 /* func_150A6568: list the placed objects whose box overlaps a range.
  *   Called from C as s32 func_150A6568(s16 x1, s16 z1, s32 *count, u16 skip,
  *   s32 x2, s32 z2, s32 y1, s32 y2) by func_1510E950
- *   (src/done/game/game_13BB20.c), and by the three wrappers.
+ *   (src/game/game_13BB20.c), and by the three wrappers.
  *   Inputs:   $a0, $a1 = lower ends x1, z1; 0x10($sp), 0x14($sp) = upper ends
  *             x2, z2; 0x18($sp), 0x1C($sp) = y1, y2; $a2 = where to store the
  *             length of the second list; $a3 = 1 + index of an object to
@@ -592,7 +592,7 @@ func_150A66FC:
 .type func_150A6760, @function
 /* func_150A6760: decode a player's row of visibility data into the area tree.
  *   Called from C as void func_150A6760(s32 player) by func_1510FC34
- *   (src/done/game/game_13BB20.c), when the row in D_800DBE30 has changed.
+ *   (src/game/game_13BB20.c), when the row in D_800DBE30 has changed.
  *   Inputs:   $a0 = player. D_800DBE30 = row number of each player
  *             (halfwords); D_800BE5D0 = Huffman stream, or 0 when there is
  *             none; D_800BE5D4 = row starts; D_800BE5D8 = Huffman tree;

@@ -8,7 +8,7 @@
  * Objects behind shared globals (docs/decompilation-workflow.md, ruling of 2026-12-23) and argument blocks that several
  * units fill for one function, one structure each. Sizes and members come from the allocations, clears, loads and stores
  * of the matched code. globals.h includes this header.
- * New shared structures go here and not into types.h: src/done/main/init_34E0.c sees types.h, and IDO moves that
+ * New shared structures go here and not into types.h: src/main/init_34E0.c sees types.h, and IDO moves that
  * unit's static storage when the number of types in view changes.
  */
 
@@ -888,7 +888,7 @@ typedef struct GameAEB40Entry {
 } GameAEB40Entry;
 
 /* One move of an actor's move set, 0x28 bytes: the default set D_8009A9F8, the set D_8009A6D8 that the hit rules
- * switch to, and the sets loaded with an actor. From src/done/game/game_83300.c, which reads them. */
+ * switch to, and the sets loaded with an actor. From src/game/game_83300.c, which reads them. */
 typedef struct {
     u8 action;
     u8 pad1[3];

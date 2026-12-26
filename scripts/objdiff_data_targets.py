@@ -598,8 +598,7 @@ def candidate_source(unit: dict) -> Path | None:
         overlay = unit.get('overlay', 'main')
         if overlay not in ('main', 'game', 'debugger'):
             raise ValueError('unsupported data candidate overlay')
-        sources = [path for parent in (f'src/{overlay}', f'src/done/{overlay}')
-                   for path in (ROOT / parent).rglob(match[1] + '.c')]
+        sources = list((ROOT / 'src' / overlay).rglob(match[1] + '.c'))
     else:
         return None
     if len(sources) != 1:
@@ -758,7 +757,7 @@ def integrated_game_object(unit: dict) -> Path | None:
     if 'sources' not in owner:
         return None
     source = data_boundaries.active_source(ROOT, owner['sources'])
-    if (not source.startswith('src/done/game/')
+    if (not source.startswith('src/game/')
             or compile_c.GLOBAL_ASM_PRAGMA.search((ROOT / source).read_text())):
         return None
     return ROOT / ('build/game-integrated/us/' + source.removesuffix('.c') + '.o')
@@ -958,7 +957,7 @@ def prepare_candidates(units: list[dict], *, output: Path | None = None) -> list
                     linked = ROOT / ('build/us/' + unit['source'].removesuffix('.c') + '.o')
                     if not same_source_object(base, linked):
                         raise ValueError('debugger data candidate differs from actual linker input')
-                    if unit['source'] == 'src/done/debugger/debugger_0000.c':
+                    if unit['source'] == 'src/debugger/debugger_0000.c':
                         import debugger_assets
                         unit['source_inputs'] = {
                             (debugger_assets.DIRECTORY / name).as_posix():

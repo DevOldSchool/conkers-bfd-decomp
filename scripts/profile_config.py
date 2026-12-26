@@ -144,12 +144,12 @@ def profile_sources(configuration: dict, segment_name: str) -> list[str]:
 
     A C unit is a ``c`` entry. A data-only file has no code, so it has no such
     entry: the map names it only where it links one of its sections, as a
-    ``.data`` or ``.rodata`` entry under ``done/<segment>/data/``. It is
+    ``.data`` or ``.rodata`` entry under ``<segment>/data/``. It is
     compiled like a unit and listed after the units.
     """
     sources = []
     data_only = []
-    data_only_name = re.compile(rf"done/{re.escape(segment_name)}/data/\w+")
+    data_only_name = re.compile(rf"{re.escape(segment_name)}/data/\w+")
     for segment in configuration["segments"]:
         if not isinstance(segment, dict) or segment.get("name") != segment_name:
             continue

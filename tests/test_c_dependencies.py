@@ -121,12 +121,12 @@ class MakefileTests(unittest.TestCase):
         self.assertIn("$(filter-out $(patsubst %,src/game/%.c,$(GAME_MAINTAINED_ASM)),$(GAME_INTEGRATED_C_SRCS))", makefile)
 
     def test_real_units_name_the_headers_they_include(self):
-        text = deps.makefile(ROOT, [Path("src/done/main/init_1050.c"), Path("src/done/main/init_38C0.c")],
+        text = deps.makefile(ROOT, [Path("src/main/init_1050.c"), Path("src/main/init_38C0.c")],
                              Path("build/us"), Path("build/us/c-headers.d"))
-        first = next(line for line in text.splitlines() if line.startswith("build/us/src/done/main/init_1050.o:"))
+        first = next(line for line in text.splitlines() if line.startswith("build/us/src/main/init_1050.o:"))
         for header in ("include/globals.h", "include/rom_range.h", "include/types.h"):
             self.assertIn(" " + header, first + " ")
-        other = next(line for line in text.splitlines() if line.startswith("build/us/src/done/main/init_38C0.o:"))
+        other = next(line for line in text.splitlines() if line.startswith("build/us/src/main/init_38C0.o:"))
         self.assertNotIn("rom_range.h", other)
 
 

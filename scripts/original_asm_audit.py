@@ -604,7 +604,8 @@ def groups(image):
     units = collections.defaultdict(list)
     for item, us, vram in listed:
         units[item['source']].append(vram)
-    done = [min(v) for source, v in units.items() if '/done/' in source]
+    inventory = json.loads((ROOT / 'progress/source_units.json').read_text())['source_units']
+    done = [min(units[unit['source']]) for unit in inventory if unit['integration'] == 'c']
     print(f'completed C units: {len(done)}; starting off a 16-byte boundary: {sum(v % 16 != 0 for v in done)}')
     chains, chain = [], []
     for k, (item, us, vram) in enumerate(listed):

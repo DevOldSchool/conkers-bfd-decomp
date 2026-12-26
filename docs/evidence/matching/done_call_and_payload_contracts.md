@@ -25,7 +25,7 @@ a caller-saved register happening to retain an undeclared argument.
 | `func_15006170` | `game_33620.c` |
 | `func_150CEF10` | `game_FC3C0.c` |
 
-Sources are under `src/done/game/`. The existing call in `func_15006010`
+Sources are under `src/game/`. The existing call in `func_15006010`
 already supplied its pointer; that function shares the updated declaration
 and is included in the regression checks. The unchanged empty sibling
 `func_15005DA0` is also included. The callee, other translation units and

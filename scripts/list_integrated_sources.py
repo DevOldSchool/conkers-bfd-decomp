@@ -13,7 +13,7 @@ import project_state
 # GAME tables whose original source file is unknown have data-only C files
 # here (docs/evidence/data-layout/game_data_files.md). They hold no code, so
 # config/game/<profile>.yaml does not list them.
-GAME_DATA_ONLY_DIRECTORY = "src/done/game/data"
+GAME_DATA_ONLY_DIRECTORY = "src/game/data"
 
 
 def data_only_sources(profile: str) -> list[str]:

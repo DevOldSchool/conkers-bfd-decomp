@@ -22,7 +22,7 @@ class BootstrapSymbolsTests(unittest.TestCase):
             assembly = root / "asm"
             assembly.mkdir()
             (assembly / "main.s").write_text("jal func_80001050\n")
-            source = root / "src/done/platform/system.c"
+            source = root / "src/platform/system.c"
             source.parent.mkdir(parents=True)
             source.write_text("extern int D_8002D4B0;\n")
             (source.parent / "unmapped.c").write_text("extern int D_8002FFFF;\n")

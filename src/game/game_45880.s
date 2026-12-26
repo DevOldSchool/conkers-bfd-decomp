@@ -80,7 +80,7 @@
 .type func_150183D0, @function
 /* func_150183D0: build the tree and find where each row starts.
  *   Called from C as func_150183D0(row bytes, row count, stream, codebook) by
- *   func_150025FC (src/done/game/game_2DF70.c).
+ *   func_150025FC (src/game/game_2DF70.c).
  *   Inputs:   $a0 = decoded bytes per row, $a1 = number of rows,
  *             $a2 = Huffman stream, $a3 = codebook.
  *             The slot of a fifth argument is loaded into $s3 and never used;

@@ -171,10 +171,10 @@
           "type": "void *",
           "count": 11,
           "sites": [
-            "src/done/game/game_1A1E50.c:29",
-            "src/done/game/game_322B0.c:35",
-            "src/done/game/game_32F10.c:9",
-            "src/done/game/game_3B920.c:29",
+            "src/game/game_1A1E50.c:29",
+            "src/game/game_322B0.c:35",
+            "src/game/game_32F10.c:9",
+            "src/game/game_3B920.c:29",
             "src/game/game_1AB530.c:110",
             "src/game/game_2D540.c:21",
             "src/game/game_2DF70.c:600",
@@ -188,7 +188,7 @@
           "type": "u8 *",
           "count": 4,
           "sites": [
-            "src/done/main/init_11FA0.c:41",
+            "src/main/init_11FA0.c:41",
             "src/game/effects/light.c:1747",
             "src/game/game_2DDF0.c:17",
             "src/game/game_49D30.c:168"
@@ -206,7 +206,7 @@
           "type": "Game15D6E0State *",
           "count": 1,
           "sites": [
-            "src/done/game/game_15D6E0.c:13"
+            "src/game/game_15D6E0.c:13"
           ],
           "resolved": "Game15D6E0State /*size 0x10*/ *"
         },
@@ -222,7 +222,7 @@
           "type": "Game1A6300InputState *",
           "count": 1,
           "sites": [
-            "src/done/game/game_1A6300.c:20"
+            "src/game/game_1A6300.c:20"
           ],
           "resolved": "Game1A6300InputState /*size 0x18*/ *"
         },
@@ -246,7 +246,7 @@
           "type": "Game36600State *",
           "count": 1,
           "sites": [
-            "src/done/game/game_36600.c:20"
+            "src/game/game_36600.c:20"
           ],
           "resolved": "Game36600State /*size 0x11*/ *"
         },
@@ -262,7 +262,7 @@
           "type": "Game3E810Colors *",
           "count": 1,
           "sites": [
-            "src/done/game/game_3E810.c:22"
+            "src/game/game_3E810.c:22"
           ],
           "resolved": "Game3E810Colors /*size 0x8*/ *"
         },
