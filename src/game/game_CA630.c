@@ -20,29 +20,20 @@ typedef struct GameCA630Command {
     s32 args[8];
 } GameCA630Command;
 
-typedef struct GameCA630Ground {
-    f32 height;
-    u8 triangle[0x14];
-    s32 field18;
-    u8 field1C;
-    u8 field1D;
-    s32 field20;
-} GameCA630Ground;
-
 void *actor_find_by_spawn_index(s32);
 void func_150BD070(u8, s32);
 void func_150FAD28(void);
 void func_150FAA40(u8, s32);
-void func_15108120(void *, u8, s32);
+void func_15108120(Actor *, u8, s32);
 void func_150ECC00(void *, u8, s32);
 void func_150FAD78(void);
 void func_150FCFD4(Actor *, u8, s32);
 void func_150E0300(void);
 void func_151557FC(s32, s32, f32);
 void *func_150F6DE4(void *);
-s32 collision_find_ground(Vec3f *, u16, f32, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
-void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
+void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_151C0098(Vec3f *, void *, s32, u8, s32);
 void func_150FCA30(void);
 void *actor_find_by_id(u8);
@@ -117,14 +108,14 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 34: {
-        GameCA630Ground ground;
+        Game71820Hit ground;
         Vec3f position;
 
         ground.height = -10000.0f;
-        ground.field18 = 0;
-        ground.field1C = 0;
-        ground.field1D = 0;
-        ground.field20 = 0;
+        ground.object = 0;
+        ground.flags = 0;
+        ground.active = 0;
+        ground.field20 = NULL;
         position.x = arg1->args[0];
         position.y = 20000.0f;
         position.z = arg1->args[1];
@@ -135,7 +126,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
             direction.x = 0.0f;
             direction.y = -1.0f;
             direction.z = 0.0f;
-            func_151BFE84(ground.triangle, &position, &direction, 1, 0xFF, 1);
+            func_151BFE84(ground.points, &position, &direction, 1, 0xFF, 1);
         }
     }
         break;

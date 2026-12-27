@@ -1032,10 +1032,6 @@ void func_15170034(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     *arg1 = cosine * other;
     *arg3 = cosine * sine;
 }
-typedef struct Game19A8B0Vec3 {
-    f32 x, y, z;
-} Game19A8B0Vec3;
-
 typedef struct Game19A8B0Float3 {
     f32 value[3];
 } Game19A8B0Float3;
@@ -1048,12 +1044,12 @@ extern Game19A8B0Float3 D_8008CBF4;
 extern Game19A8B0Float3 D_8008CC00;
 extern Game19A8B0Color3 D_8008CC0C;
 
-void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 arg5,
+void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 arg5,
                    s32 arg6, s32 arg7, u8 arg8, s32 group) {
     s32 i;
     s32 j;
     s32 k;
-    Game19A8B0Vec3 *vertex;
+    f32 (*vertex)[3];
     s32 mx;
     s32 my;
     s32 mz;
@@ -1069,7 +1065,7 @@ void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4,
     u8 mzHi;
     u8 mzLo;
     s32 sizeRange;
-    f32 step;
+    f32 *next;
     f32 y;
     f32 z;
     u32 rnd;
@@ -1095,22 +1091,22 @@ void func_151700D8(Game19A8B0Vec3 *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4,
         } else {
             count = arg7;
         }
-        mx = (((vertex->x + arg0[j].x) * 0.5f) - arg1) * 2.0f;
-        // RULE-EXCEPTION: compiler-deleted store: my is never read, and its value is a guess (a plain read of vertex->y
-        // gives the same bytes). It loads vertex->y before vertex->z: without it 0x15170328 lwc1 $f12,0x4($s5) loads
+        next = arg0[j];
+        mx = ((((*vertex)[0] + next[0]) * 0.5f) - arg1) * 2.0f;
+        // RULE-EXCEPTION: compiler-deleted store: my is never read, and its value is a guess (a plain read of (*vertex)[1]
+        // gives the same bytes). It loads (*vertex)[1] before (*vertex)[2]: without it 0x15170328 lwc1 $f12,0x4($s5) loads
         // $f14 instead, and y and z swap $f12 and $f14 (score 30).
-        my = (vertex->y + arg0[j].y) * 0.5f;
-        mz = (((vertex->z + arg0[j].z) * 0.5f) - arg2) * 2.0f;
+        my = ((*vertex)[1] + next[1]) * 0.5f;
+        mz = ((((*vertex)[2] + next[2]) * 0.5f) - arg2) * 2.0f;
         mxHi = (mx >> 8) & 0xFF;
         mxLo = mx & 0xFF;
         mzHi = (mz >> 8) & 0xFF;
         mzLo = mz & 0xFF;
         for (k = 0; k < count; k++) {
-            step = 1.0f / (f32)(count - 1);
-            t = k * step;
-            x = vertex->x + (arg0[j].x - vertex->x) * t;
-            y = vertex->y + (arg0[j].y - vertex->y) * t;
-            z = vertex->z + (arg0[j].z - vertex->z) * t;
+            t = k * (1.0f / (f32)(count - 1));
+            x = (*vertex)[0] + (next[0] - (*vertex)[0]) * t;
+            y = (*vertex)[1] + (next[1] - (*vertex)[1]) * t;
+            z = (*vertex)[2] + (next[2] - (*vertex)[2]) * t;
             // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
             // here, so its wording and position are a guess; the opposite test, or a deleted store guarded by either,
             // gives the same bytes. Without it 0x15170130 addiu $v0,$sp,0x120 writes $v1, i

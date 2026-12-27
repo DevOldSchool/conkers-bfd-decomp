@@ -1502,7 +1502,7 @@ void func_1506DE84(void) {
 }
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
+void func_151700D8(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
 void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
 
 void func_1506E0EC(void) {
@@ -1543,11 +1543,10 @@ void func_1506E0EC(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices[0], pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
+        func_151700D8(vertices, pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
     }
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
 
 void func_1506E2CC(void) {
     f32 x;
@@ -1586,7 +1585,7 @@ void func_1506E2CC(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices[0], pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
+        func_151700D8(vertices, pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
     }
 }
 s32 sound_actor_is_playing(s32);
@@ -2405,10 +2404,10 @@ void func_1507003C(s32 arg0) {
     func_151B01B8(gActorCurrent, 0);
     func_151B09BC(gActorCurrent, 0, 0x3E8, 0xFF, 0);
 }
-void func_151AECA0(u8 *arg0, s32 arg1, s32 arg2);
+void func_151AECA0(Actor *, u8, s32);
 
 void func_15070084(s32 arg0) {
-    func_151AECA0((u8 *)gActorCurrent, 0xFF, 1);
+    func_151AECA0(gActorCurrent, 0xFF, 1);
 }
 void func_151B03B8(u8 *arg0, s32 arg1, s32 arg2);
 
