@@ -55,7 +55,7 @@ void func_151C6D70(s32, u8, s32, s16, u8, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
 void func_151D5174(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 sqrtf(f32);
@@ -157,7 +157,7 @@ void *func_151C62D0(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
         packet.viewMask = 1 << owner->camera->viewIndex;
         packet.strength = (random_u32() % 1U) + 8;
         packet.updateCallback = -1;
-        func_151D8868(&packet, 0, 0xFF, 1);
+        rumble_effect_create(&packet, 0, 0xFF, 1);
     }
     if ((owner->jointMatrices != NULL) && ((owner->hiddenViews & 0xF) != 0xF)) {
         s32 mask;

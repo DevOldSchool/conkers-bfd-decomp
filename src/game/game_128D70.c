@@ -346,7 +346,7 @@ void func_150FC438(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
         }
     }
 }
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150FC614(TimedEffect *arg0) {
     Actor *actor;
@@ -389,7 +389,7 @@ void func_150FC614(TimedEffect *arg0) {
             event.viewMask = 1 << owner->player;
             event.strength = (random_u32() % 6U) + 3;
             event.updateCallback = -1;
-            func_151D8868(&event, 0, arg0->unk_0C, arg0->link.group);
+            rumble_effect_create(&event, 0, arg0->unk_0C, arg0->link.group);
             random_u32();
             owner->field14 = 0xFA;
         }

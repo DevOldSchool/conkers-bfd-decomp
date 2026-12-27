@@ -338,7 +338,7 @@ void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_150E75A0(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void func_150E76D0(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150E7290(s32 arg0, s32 arg1, s32 group) {
     if (random_fraction() < 0.0042f) {
@@ -380,7 +380,7 @@ void func_150E7290(s32 arg0, s32 arg1, s32 group) {
         event.viewMask = 1;
         event.strength = random_u32() % 6U + 3;
         event.updateCallback = -1;
-        func_151D8868(&event, 0, 0xFF, 0);
+        rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
 typedef struct {
@@ -582,7 +582,7 @@ void *func_150E7994(s16 arg0, f32 rate, u8 arg2, s32 group) {
     cue.strength = 8;
     cue.updateCallback = -1;
     cue.viewMask = 1;
-    func_151D8868(&cue, 0, 0xFF, 0);
+    rumble_effect_create(&cue, 0, 0xFF, 0);
     header.rate = rate;
     header.count = arg0;
     header.index = 0;
@@ -756,7 +756,7 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
         event.strength = 8;
         event.updateCallback = -1;
         event.viewMask = 1;
-        func_151D8868(&event, 0, 0xFF, 0);
+        rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
 
@@ -906,7 +906,7 @@ void func_150E8930(void) {
     sp28.viewMask = 1;
     sp28.strength = (random_u32() % 6U) + 3;
     sp28.updateCallback = -1;
-    func_151D8868(&sp28, 0, 0xFF, 1);
+    rumble_effect_create(&sp28, 0, 0xFF, 1);
     active = D_800DCDC4;
     if (active != NULL) {
         func_150E8A80();

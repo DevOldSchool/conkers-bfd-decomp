@@ -325,7 +325,7 @@ void func_151BF340(u8 arg0, s32 group) {
         model.field54 = 1;
         model.field56 = 0xFF;
         model.position.x = 300.0f;
-        if (D_800D2458 != 0) {
+        if (gTimerDisplayEnabled != 0) {
             model.position.y = 32.0f;
         } else {
             model.position.y = 79.0f;
@@ -345,7 +345,7 @@ void func_151BF340(u8 arg0, s32 group) {
 
             kinds = D_800AA8B4;
             sprite.x = -500.0f;
-            if (D_800D2458 != 0) {
+            if (gTimerDisplayEnabled != 0) {
                 sprite.y = -15.0f;
             } else {
                 sprite.y = -62.0f;
@@ -421,17 +421,17 @@ void func_151BF81C(TimedEffect *arg0) {
     }
     if (animation->primary != NULL) {
         animation->primary->position.x = amount * -85.0f + 150.0f;
-        if (D_800D2458 != 0) animation->primary->position.y = 32.0f;
+        if (gTimerDisplayEnabled != 0) animation->primary->position.y = 32.0f;
         else animation->primary->position.y = 79.0f;
     }
     if (animation->secondary[0] != NULL) {
         animation->secondary[0]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) - 12.0f;
-        if (D_800D2458 != 0) animation->secondary[0]->y = -15.0f;
+        if (gTimerDisplayEnabled != 0) animation->secondary[0]->y = -15.0f;
         else animation->secondary[0]->y = -62.0f;
     }
     if (animation->secondary[1] != NULL) {
         animation->secondary[1]->x = ((amount * -85.0f + 150.0f) / 1.0f + 48.0f) + 12.0f;
-        if (D_800D2458 != 0) animation->secondary[1]->y = -15.0f;
+        if (gTimerDisplayEnabled != 0) animation->secondary[1]->y = -15.0f;
         else animation->secondary[1]->y = -62.0f;
     }
     animation->timer -= gFrameTimeStep;

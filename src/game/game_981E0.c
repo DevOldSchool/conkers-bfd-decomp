@@ -453,7 +453,7 @@ void func_1506B9C0(void) {
     ActorExtension *extension;
     s32 temp_d1940;
 
-    temp_v0 = &D_800BE720[gDebugActorIndex];
+    temp_v0 = &gPadExtraButtons[gDebugActorIndex];
     *temp_v0 |= 0x4000;
     extension = gActorCurrent->extension;
     if (extension != 0) {
@@ -2518,7 +2518,7 @@ void func_15070300(s32 arg0) {
         // RULE-EXCEPTION: compiler-deleted re-assignment, the dead re-fetch of self stops uopt forwarding owner = self into the
         // owner->extension test, so the reference reloads owner from its home (0x15070394 lw t0,168(sp)); without it 720 (+1 t-reg cascade)
         self = gActorCurrent;
-        if (index < 2 && (partnerIndex = D_800E0BCE[index]) != 0) {
+        if (index < 2 && (partnerIndex = gMatchPartnerSlots[index]) != 0) {
             active = 1;
             partner = &gActors[partnerIndex];
         } else if (owner->extension->firstPersonView != 0) {
@@ -2845,7 +2845,7 @@ void func_15071278(s32 arg0) {
     func_150FC438(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
 void func_150FE860(u8 *, s32, s32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150712AC(s32 arg0) {
     Game205C90EffectParams packet;
@@ -2857,7 +2857,7 @@ void func_150712AC(s32 arg0) {
         packet.viewMask = (s8) (1 << gActorCurrent->camera->viewIndex);
         packet.strength = (s8) ((random_u32() % 7U) + 2);
         packet.updateCallback = -1;
-        func_151D8868(&packet, 0, 0xFF, 1);
+        rumble_effect_create(&packet, 0, 0xFF, 1);
     }
 }
 u8 func_151044F4(void);
@@ -2878,7 +2878,7 @@ void func_15071360(s32 arg0) {
         packet.viewMask = (s8)(1 << gActorCurrent->camera->viewIndex);
         packet.strength = (s8)((random_u32() & 3) + 3);
         packet.updateCallback = -1;
-        func_151D8868(&packet, 0, 0xFF, 1);
+        rumble_effect_create(&packet, 0, 0xFF, 1);
     }
 }
 void func_150FF840(Actor *, u8, u8, u8, s32);

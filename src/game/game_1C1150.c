@@ -242,7 +242,7 @@ void func_15194794(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
             break;
     }
 }
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     Vec3f position;
@@ -298,7 +298,7 @@ void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
         event.strength = 8;
         event.updateCallback = -1;
         event.viewMask = 1;
-        func_151D8868(&event, 0, 0xFF, 0);
+        rumble_effect_create(&event, 0, 0xFF, 0);
     }
 }
 void func_151949E0(s32 arg0, s32 arg1, s32 arg2) {
@@ -731,7 +731,7 @@ void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
     }
 }
 
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
     Game205C90EffectParams packet;
@@ -741,5 +741,5 @@ void func_15195738(s32 arg0, s32 arg1, s32 arg2) {
     packet.strength = 8;
     packet.updateCallback = -1;
     packet.viewMask = 1;
-    func_151D8868(&packet, 0, 0xFF, 0);
+    rumble_effect_create(&packet, 0, 0xFF, 0);
 }

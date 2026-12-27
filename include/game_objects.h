@@ -23,7 +23,7 @@ typedef struct TextureSwing {
     s16 target;         // speed to reach
 } TextureSwing;
 
-/* One respawn point, gRespawnPoints points to D_800D2128 of them. */
+/* One respawn point, gRespawnPoints points to gRespawnPointCount of them. */
 typedef struct SpawnPoint {
     s16 x;
     s16 y;
@@ -516,7 +516,7 @@ typedef struct ZoneSet {
 } ZoneSet;
 
 /*
- * Saved multiplayer settings; D_80082BBC points to the ten records in the save block at D_800BE2F0. D_800AB68C[rules].unk4
+ * Saved multiplayer settings; gMatchSettings points to the ten records in the save block at gMatchSettingsBlock. gMatchRules[rules].unk4
  * gives the record of each set of rules; several can share one.
  */
 typedef struct MatchSettings {
@@ -525,7 +525,7 @@ typedef struct MatchSettings {
     /* 0x2 */ s8 timeLimit;  // minutes; below 3 for none
     /* 0x3 */ u8 botLevel;  // 0 to 4, column of the bot tables from D_800872B0
     /* 0x4 */ u8 showRadar;  // the round map of the actors near each player, radar_draw
-    u8 unk_05;  // the meaning of unk_05 and unk_06 depends on the mode, see func_151E22BC
+    u8 unk_05;  // the meaning of unk_05 and unk_06 depends on the mode, see match_options_load
     u8 unk_06;
     u8 pad07;
     u8 unk_08;
@@ -626,7 +626,7 @@ typedef struct FragmentProfile {
     u8 padF;
 } FragmentProfile;
 
-/* One of the six bubbles of the air gauge at D_800D2460, 0x10 bytes. */
+/* One of the six bubbles of the air gauge at gAirBubbles, 0x10 bytes. */
 typedef struct AirBubble {
     s16 x;
     s16 y;
@@ -640,7 +640,7 @@ typedef struct AirBubble {
     u8 phase;
 } AirBubble;
 
-/* One lost health piece that falls off the gauge, in the list at D_800D245C; made by func_1508F7BC. */
+/* One lost health piece that falls off the gauge, in the list at gFallingHealthPieces; made by hud_drop_health_piece. */
 typedef struct FallingHealthPiece {
     Mtx matrices[2];  // one per frame
     struct FallingHealthPiece *next;
@@ -659,7 +659,7 @@ typedef struct MorphVertex {
 } MorphVertex;
 
 /*
- * The air gauge model at gAirGauge, blended between two shapes; 0xC0 bytes, cleared by func_15017640.
+ * The air gauge model at gAirGauge, blended between two shapes; 0xC0 bytes, cleared by hud_reset.
  * Its shape and color follow unkB2 of the player.
  */
 typedef struct AirGaugeModel {

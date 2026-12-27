@@ -433,7 +433,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
         }
         entry->unk_48 = arg1;
         D_800D23A9 = 1;
-        if (entry->state == 0 && entry->unk_48 > 0 && !(D_800D18A0 & (1 << entry->actor))) {
+        if (entry->state == 0 && entry->unk_48 > 0 && !(gPlayersOutMask & (1 << entry->actor))) {
             entry->elapsed += gFrameTicks;
         }
         if (entry->state >= 2 && actor->extension->computerControlled == 0) {
@@ -447,7 +447,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
                     scores[i] += 30000.0f - gRaceEntries[i].place * 1000.0f;
                 }
                 index = gRaceEntries[i].actor;
-                if (D_800D18A0 & (1 << index)) {
+                if (gPlayersOutMask & (1 << index)) {
                     scores[i] -= 10000.0f;
                 }
             }
@@ -593,7 +593,7 @@ s32 func_1508802C(RaceEntry *arg0, Actor *arg1, s32 scriptKey) {
     if (object->deathStage != 0) {
         return 1;
     }
-    if (D_800D18A0 & (1 << (arg1 - gActors))) {
+    if (gPlayersOutMask & (1 << (arg1 - gActors))) {
         return 1;
     }
     object->computerControlled = 1;
@@ -970,7 +970,7 @@ s32 func_15088A08(RaceEntry *entry, f32 arg1) {
                 if (elapsed > 0) {
                     currentLap = entry->highestLap;
                     if (laps >= currentLap) {
-                        best = &D_800E0C10[actor];
+                        best = &gRaceBestTimes[actor];
                         duration = elapsed - entry->previousTime;
                         if (duration >= 0x7D01) {
                             duration = 0x7D00;
@@ -987,7 +987,7 @@ s32 func_15088A08(RaceEntry *entry, f32 arg1) {
                         if (total >= 0x57E41) {
                             total = 0x57E40;
                         }
-                        D_800E0C18[actor] = total;
+                        gRaceTotalTimes[actor] = total;
                     }
                 }
             }
@@ -1161,7 +1161,7 @@ void func_150891E8(RaceEntry *arg0, void *arg1) {
     if (((GameB4080RailActor *)arg1)->field_318 == NULL) {
         return;
     }
-    if (D_8008FDBC & 0x40) {
+    if (gMatchFlags & 0x40) {
         team = 1;
     } else {
         team = 0;
@@ -1688,8 +1688,8 @@ s32 func_1508A6FC(void) {
             if (modes[i] == 3 && (timers25C[i] & 0x1F) >= 0x1D) {
                 func_1508EC5C(i, 0x8000);
             }
-            inputs[i] = D_800E0BB8[i];
-            D_800E0BB8[i] &= 0x7F;
+            inputs[i] = gPlayerLastAttackers[i];
+            gPlayerLastAttackers[i] &= 0x7F;
             // RULE-EXCEPTION: always-true test on inline array grenadeCounts, asm 1508A9DC beq $t1,$at (-0x4DC) tests its address
             if (gBotTable->grenadeCounts != NULL) {
                 gBotTable->grenadeCounts[i] = actor->extension->grenade_count;
@@ -2403,7 +2403,7 @@ s32 func_1508C5B8(s32 arg0, s32 arg1) {
             gBotTable->sightMasks[b] &= ~(0x10001 << a);
             bits = (1 << a) | (1 << b);
             count++;
-        } while (count < 64 && ((D_800D18A0 & bits) ||
+        } while (count < 64 && ((gPlayersOutMask & bits) ||
                                 team == gActors[b].team));
         func_1508C1A4(a, b);
         arg1--;
@@ -2432,7 +2432,7 @@ s32 func_1508C9CC(void) {
         if (actor->interaction_state != 0) {
             object = actor->extension;
             if (object != 0 && object->computerControlled != 0 &&
-                !(D_800D18A0 & (1 << current))) {
+                !(gPlayersOutMask & (1 << current))) {
                 scanned = gPlayerCountWithBots;
                 found = current;
             }
@@ -2727,7 +2727,7 @@ s32 func_1508CAD8(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 if (rate < 0.0f) {
                     rate = 0.0f;
                 }
-                rate = sinf((D_800BE9AC & 0x3F) * 0.09815625f) * 0.175f + rate;
+                rate = sinf((gDisplayTicks & 0x3F) * 0.09815625f) * 0.175f + rate;
                 if (rate > 1.0f) {
                     rate = 1.0f;
                 }
@@ -3339,8 +3339,8 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
         if (!(D_800D18A2 & (1 << arg0))) {
             actor = &gActors[arg0];
             D_800D18A2 |= 1 << arg0;
-            D_800D18A0 &= ~(1 << arg0);
-            D_800D18A0 |= 1 << arg1;
+            gPlayersOutMask &= ~(1 << arg0);
+            gPlayersOutMask |= 1 << arg1;
             player_set_stat(arg0, 2, player_get_stat(arg1, 3));
             player_set_stat(arg1, 2, 0);
             if (gBotTable->seenInactiveMask != 0) {
@@ -3388,7 +3388,7 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
             actor->extension->attackCount = saved;
             ((GameB4080TeamState *)actor->extension)->unk_1AF = 0x40;
             func_15128774(actor->camera, actor);
-            D_8008FD94++;
+            gPlayersAlive++;
         }
     }
     return 0;

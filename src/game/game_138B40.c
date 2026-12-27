@@ -86,7 +86,7 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     if (gCutsceneState[0] == 1 && D_800C3662 != 0) {
         skip = 1;
     }
-    if (D_800D18A0 & (1 << viewport)) {
+    if (gPlayersOutMask & (1 << viewport)) {
         skip = 1;
     }
     gdl = (Gfx *)func_1510B7B4((Game138B40Command *)gdl, viewport);

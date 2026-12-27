@@ -149,7 +149,7 @@ s32 __osEepStatus(OSMesgQueue *mq, OSContStatus *data) {
     return data->errno;
 }
 
-void func_151DD8C0(void) {
+void demo_read_input(void) {
     typedef struct { s8 x; s8 y; u16 time; u16 buttons; } Game20A990PadRecord;
     OSContPad *input = gControllerPads;
     Game20A990PadRecord *e;
@@ -158,22 +158,22 @@ void func_151DD8C0(void) {
     s32 time;
     u16 held;
     held = input->button & 0x1000;
-    idx = D_800E0A74;
-    e = (Game20A990PadRecord *)D_800E0A70 + idx;
+    idx = gDemoFrame;
+    e = (Game20A990PadRecord *)gDemoInput + idx;
     input->stick_x = e->x;
     input->stick_y = e->y;
     input->button = e->buttons | held;
-    D_800E0BD2 = 0;
+    gDemoTicksLeft = 0;
     if (idx < 0x1F3) {
         next = e[1].time;
         if (gFrameTicks < next) {
-            D_800E0BD2 = next - gFrameTicks;
+            gDemoTicksLeft = next - gFrameTicks;
         }
     }
     time = e->time;
     gFrameTicks = time;
-    D_800E0A74 = idx + 1;
-    if (D_800E0A74 >= 0x1F3) {
-        D_800E0A74 = 0x1F3;
+    gDemoFrame = idx + 1;
+    if (gDemoFrame >= 0x1F3) {
+        gDemoFrame = 0x1F3;
     }
 }

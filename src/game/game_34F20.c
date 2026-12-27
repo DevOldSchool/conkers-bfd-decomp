@@ -31,8 +31,8 @@ void func_15007A70(s16 arg0, s16 arg1, s16 arg2) {
     func_150177F8();
     func_15089BB0();
     func_15000090();
-    D_800BE938 = 1;
-    D_800D18A8 = 0;
+    gRumbleProbe = 1;
+    gRespawnAfterDeath = 0;
     D_800BE9ED = 0;
 }
 void func_150006E0(s32);
@@ -65,7 +65,7 @@ void func_1500E470(s32);
 void func_1500E70C(s32);
 void func_1500E738(void);
 void func_15012780(void);
-void func_15012F90(void);
+void shared_model_reset(void);
 void func_15013000(void);
 void func_15015910(void);
 void display_list_alloc(void);
@@ -77,7 +77,7 @@ void func_15016670(void);
 void func_15016690(s32);
 void func_1501748C(s16);
 void func_15017578(s32);
-void func_15017640(void);
+void hud_reset(void);
 void func_15017868(void);
 void func_1501A220(s32, s32);
 void func_1501B640(s32);
@@ -87,13 +87,13 @@ void func_1501CC3C(void);
 void func_1502AAF0(void);
 void func_1502AAF8(s32);
 void func_15044370(void);
-void func_1507DFE4(s32, s32);
-s32 func_1507E114(s32);
+void respawn_play_cutscene(s32, s32);
+s32 respawn_find_checkpoint(s32);
 void func_15080200(void);
 void func_15085B70(void *);
 void task_run_scripts(s32);
-s32 func_1509C2A4(void);
-void func_1509C3A0(void);
+s32 level_allows_saving(void);
+void save_update_checkpoint(void);
 void func_1510B070(s32);
 void func_1511F980(void);
 void func_15125690(void *, s32);
@@ -101,7 +101,7 @@ void func_151732E0(s32);
 void wipe_start_opening(s32);
 void func_15187F90(void);
 void func_151BF340(u8, s32);
-void func_151D8DE8(void);
+void rumble_effect_destroy_all(void);
 void func_151E562C(void);
 s8 player_get_count(void);
 void func_100014C4(s32);
@@ -121,7 +121,7 @@ void func_150169A0(s32);
 void func_15017930(s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
-void func_151E81EC(void);
+void menu_characters_reset(void);
 
 void func_15007B3C(void) {
     s32 i;
@@ -170,7 +170,7 @@ void func_15007B3C(void) {
         break;
     }
     func_100014C4(value);
-    D_800E0A00 = 0;
+    gRumbleStopRequested = 0;
     func_1500E738();
     func_1500C2A0();
     D_800DC9F0 = 0;
@@ -178,9 +178,9 @@ void func_15007B3C(void) {
     func_15008840();
     D_8003E384 = 1;
     resource = gLevelEntrances[0];
-    slot = func_1507E114((s32)&resource);
+    slot = respawn_find_checkpoint((s32)&resource);
     if (gMenuScreen == 2) {
-        resource = D_800E0BD1;
+        resource = gDemoEntrance;
     }
     gPreviousLevel = gLevel;
     gLevel = gNextLevel;
@@ -197,7 +197,7 @@ void func_15007B3C(void) {
         func_10003ACC(0, 0, 0);
     }
     if ((gMultiplayer == 0) && !(gTaskDoneBits[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
-        D_800D2457 = D_800D2456 = 3;
+        gHealthPiecesTarget = gHealthPiecesShown = 3;
         player_set_stat(0, 5, 3);
     }
     func_15002F40(gLevel);
@@ -207,7 +207,7 @@ void func_15007B3C(void) {
     func_15017930(gLevel);
     func_15016500();
     func_1501A220(D_800BE9E8, 1);
-    func_15012F90();
+    shared_model_reset();
     func_15008A60();
     func_15000AC0();
     func_15012780();
@@ -251,7 +251,7 @@ void func_15007B3C(void) {
     func_150092DC();
     func_15000AD0(gLevel);
     if (gLevel == LEVEL_FRONTEND) {
-        func_151E81EC();
+        menu_characters_reset();
     }
     func_1500E470(gLevel);
     func_15009150(gLevel);
@@ -268,17 +268,17 @@ void func_15007B3C(void) {
     func_15004D50();
     func_150082CC();
     if (gMultiplayer == 0) {
-        player_set_stat(0, 9, D_800BE3E4);
+        player_set_stat(0, 9, gStoryScore);
     }
-    if (func_1509C2A4() != 0) {
+    if (level_allows_saving() != 0) {
         gCheckpointEntrance = resource & 0xFF;
     }
-    D_800D2E43 = 1;
+    gSavePending = 1;
     task_run_scripts(4);
     task_run_scripts(1);
     func_15013000();
     if (slot != 0) {
-        func_1507DFE4(resource, slot - 1);
+        respawn_play_cutscene(resource, slot - 1);
     }
     func_151E562C();
     if ((D_800E0B99 != 0) || (D_800DDE38 == 2)) {
@@ -295,20 +295,20 @@ void func_15007B3C(void) {
         }
         D_800E0B99 = 0;
     }
-    func_15017640();
+    hud_reset();
     func_1501CC3C();
     for (i = 0; i < 25; i++) {
         if ((gActors[i].interaction_state != 0) && (gActors[i].playerIndex != 0xFF)) {
             zone_check_actor(&gActors[i]);
         }
     }
-    if ((D_800D18A8 != 0) && (gLevel != LEVEL_WFRONTEND_HELL)) {
-        D_800D18A8 = 0;
+    if ((gRespawnAfterDeath != 0) && (gLevel != LEVEL_WFRONTEND_HELL)) {
+        gRespawnAfterDeath = 0;
         func_151BF340(0xFF, 1);
     }
-    func_1509C3A0();
+    save_update_checkpoint();
     gNextLevel = gLevel;
-    func_151D8DE8();
+    rumble_effect_destroy_all();
 }
 
 void func_150081E4(void) {
@@ -320,7 +320,7 @@ void func_150081E4(void) {
     for (i = 0; i < 2; i++) {
         D_800DF7C8[i] = NULL;
     }
-    D_800D245C = NULL;
+    gFallingHealthPieces = NULL;
     gAirGauge.displayList = 0;
 }
 

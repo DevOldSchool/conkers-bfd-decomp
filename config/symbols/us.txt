@@ -474,3 +474,6 @@ gLevelStartKind = 0x800BE9B4;
 sound_pick_variant = 0x8000F568; // type:func
 memory_alloc_block = 0x80003C6C; // type:func
 memory_alloc = 0x80003C40; // type:func
+gRumbleConnected = 0x800BE944;
+gRumbleMotorOn = 0x800BE948;
+gRumblePaks = 0x800BE760;

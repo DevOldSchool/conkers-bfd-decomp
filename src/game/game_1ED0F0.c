@@ -888,7 +888,7 @@ void func_151C1D5C(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
     arg3->start = *arg1;
     arg3->distance = distance;
 }
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_151C1FB8(Actor *arg0) {
     Game205C90EffectParams packet;
@@ -899,6 +899,6 @@ void func_151C1FB8(Actor *arg0) {
         packet.viewMask = 1 << arg0->camera->viewIndex;
         packet.strength = (random_u32(arg0) % 3U) + 6;
         packet.updateCallback = -1;
-        func_151D8868(&packet, 0, 0xFF, 1);
+        rumble_effect_create(&packet, 0, 0xFF, 1);
     }
 }

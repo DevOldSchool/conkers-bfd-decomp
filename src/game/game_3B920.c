@@ -36,7 +36,7 @@ void func_1500E470(s32 level) {
     D_800E0930 = 0;
     D_800E0934 = 0;
     D_800E0940 = 0;
-    D_8008CD00 = 0;
+    gStoryRadarEnabled = 0;
     D_80088B60 = 0;
     gTextureSwings = NULL;
     {

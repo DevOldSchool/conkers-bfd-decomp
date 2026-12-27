@@ -163,7 +163,7 @@ void func_1504A730(void) {
         {
             f32 speed = gFrameTimeStep;
 
-            if (gMultiplayer != 0 && (D_8008FDBC & 0x100)) {
+            if (gMultiplayer != 0 && (gMatchFlags & 0x100)) {
                 limit = 5.0f;
             }
             if (limit < speed) {
@@ -186,7 +186,7 @@ void func_1504A730(void) {
         if (p->interaction_state != 0) {
             func_1507E73C(p);
             func_1504AF10((Game77BE0AttachmentActor *)p, 0, 0);
-            if (i < gPlayerCountWithBots && D_800D18A8 == 0) {
+            if (i < gPlayerCountWithBots && gRespawnAfterDeath == 0) {
                 player_set_stat(p->playerIndex, 5, p->health);
             }
         }

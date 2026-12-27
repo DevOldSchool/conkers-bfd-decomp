@@ -81,17 +81,17 @@ void func_151571C4(AnimatedModelEffect *arg0) {
     }
 }
 extern void func_151571C4(AnimatedModelEffect *arg0);
-extern void func_1518CA04(s32 arg0);
+extern void shared_model_release(s32 arg0);
 
 void func_15157248(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
-    func_1518CA04(arg0->modelId);
+    shared_model_release(arg0->modelId);
     func_1503F7B8(arg0->model);
     effect_free_later(arg0);
 }
 void func_1515728C(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
-    func_1518CA04(arg0->modelId);
+    shared_model_release(arg0->modelId);
     func_1503F7B8(arg0->model);
     effect_free(arg0);
 }

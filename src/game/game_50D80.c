@@ -430,8 +430,8 @@ void func_151C9DE8(Camera *, u8, s8, u8, s32);
 void func_151C9ED4(void *);
 void func_151CD35C(s32);
 void func_151CD394(s32);
-void func_151DE7D4(void);
-void func_151E53E8(s32);
+void menu_start_title(void);
+void game_end(s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1507E7E4(Actor *, u8, u8, u16, s32);
 void func_1507EB4C(Actor *, s32);
@@ -457,9 +457,9 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         u8 colors[3][3] = { { 0xFF, 0xFF, 0xFF }, { 0xFF, 0xFF, 0xA0 }, { 0x3C, 0x3C, 0x3C } };
         s32 create;
 
-        if ((record->kind == 7 && D_800BEAAB != 0) || (record->kind == 0xE && D_800BEAAB != 4) ||
-            (record->kind == 0xF && D_800BEAAB != 2) || (record->kind == 0x10 && D_800BEAAB != 3) ||
-            (record->kind == 0x12 && D_800BEAAB != 1)) {
+        if ((record->kind == 7 && gLanguage != 0) || (record->kind == 0xE && gLanguage != 4) ||
+            (record->kind == 0xF && gLanguage != 2) || (record->kind == 0x10 && gLanguage != 3) ||
+            (record->kind == 0x12 && gLanguage != 1)) {
             return 1;
         }
         if (record->field4 == 0) {
@@ -1079,9 +1079,9 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             if (record->field4 == 0) {
             }
         } else if (record->value == 0x67) {
-            func_151DE7D4();
+            menu_start_title();
         } else if (record->value == 0x73) {
-            func_151E53E8(0);
+            game_end(0);
         } else if (record->value == 0x69) {
             if (actor != NULL) {
                 if (record->field4 == 0) {
@@ -1292,7 +1292,7 @@ void func_151C5588(s32, s32, s16, u8, s32);
 void func_151C56A4(Vec3f *, u8, s32);
 void func_151CC290(s32);
 void func_151D5648(f32 *, u8, s32);
-void * func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void * rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 void func_151DC8BC(void *, s16, u8, u8, u8, s32);
 void func_151F2BA8(void);
 void func_151F2BE8(void);
@@ -1823,7 +1823,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     packet.strength = 8;
                     packet.viewMask = 1;
                     packet.updateCallback = -1;
-                    func_151D8868(&packet, 0, arg8, 1);
+                    rumble_effect_create(&packet, 0, arg8, 1);
                     break;
                 }
                 }
@@ -2191,7 +2191,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 packet.strength = 8;
                 packet.viewMask = 1;
                 packet.updateCallback = -1;
-                func_151D8868(&packet, 0, arg8, 1);
+                rumble_effect_create(&packet, 0, arg8, 1);
                 break;
             }
             case 18:

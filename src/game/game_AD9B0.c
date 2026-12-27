@@ -137,7 +137,7 @@ void func_15080828(s32 arg0) {
     } else {
         prepend = 0;
     }
-    D_800D1944 = asset_load_relocated(0, 0, 0, 3, 0x1A, D_800BEAAB,
+    D_800D1944 = asset_load_relocated(0, 0, 0, 3, 0x1A, gLanguage,
                                    (u8)D_800D1940);
     if (D_800D1944 != 0) {
         D_800D1994 = 0;
@@ -148,7 +148,7 @@ void func_15080828(s32 arg0) {
             s32 total;
             u32 codeBytes;
 
-            D_800D1948 = asset_load_relocated(0, 0, 0, 3, 0x1A, D_800BEAAB, 0x43);
+            D_800D1948 = asset_load_relocated(0, 0, 0, 3, 0x1A, gLanguage, 0x43);
             if (D_800D1944 == 0) {
                 return;
             }

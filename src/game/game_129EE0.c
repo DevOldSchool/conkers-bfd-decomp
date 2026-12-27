@@ -21,7 +21,7 @@ const s16 D_800A1EEC[4][5] = {
 
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_150FCBC0(u8);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
 void func_150FCA30(void) {
@@ -49,7 +49,7 @@ void func_150FCA30(void) {
     spawn.viewMask = 0xF;
     spawn.strength = 8;
     spawn.updateCallback = -1;
-    func_151D8868(&spawn, 0, 0xFF, 0);
+    rumble_effect_create(&spawn, 0, 0xFF, 0);
 }
 f32 random_fraction(void);
 void func_1514FCE8(s16 *, u8, s32);

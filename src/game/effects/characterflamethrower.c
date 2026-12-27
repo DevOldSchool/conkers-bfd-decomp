@@ -2347,7 +2347,7 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
 }
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_15146078(f32 *, Vec3f *, Vec3f *);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
@@ -2603,7 +2603,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
             event.viewMask = 1 << identity->camera->viewIndex;
             event.strength = random_u32() % 7U + 2;
             event.updateCallback = -1;
-            func_151D8868(&event, 0, arg0->unkC, arg0->group);
+            rumble_effect_create(&event, 0, arg0->unkC, arg0->group);
             state->unk_152 = random_u32() % 21U + 120;
         }
     }

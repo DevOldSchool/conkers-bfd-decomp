@@ -40,7 +40,7 @@
  *   and lists up to D_80090358 are split where the readers name them. The
  *   code decides three cases: D_80090298 and D_80090324 are one object each
  *   (units load their address and read at offsets), and the five words that
- *   func_1509093C reads in D_80090258 to D_80090270 are variables (see the
+ *   air_gauge_update reads in D_80090258 to D_80090270 are variables (see the
  *   comment there).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
@@ -83,7 +83,7 @@ s32 D_8009022C = 0x1C0E;
 s32 D_80090230[5] = { 0x125E, 0x1260, 0x1262, 0x1264, 0x1266 };
 s32 D_80090244[5] = { 0x1259, 0x125A, 0x125B, 0x125C, 0x125D };
 
-/* Seven texture ids, a variable each. func_1509093C of game_BC510 loads the low halves of five of them into
+/* Seven texture ids, a variable each. air_gauge_update of game_BC510 loads the low halves of five of them into
  * the u16 resource numbers of gAirGauge. Read as elements of one array the function compiles to other code
  * than the ROM's; read as variables it gives the ROM's bytes. D_8009025C and D_80090268 are not read: nothing
  * shows whether they are variables or part of a neighbour; they are split like the five by default. */
@@ -148,7 +148,7 @@ ResolvedTexture D_800903AC = { 0xBB5, 64, 64, 4, 1, 0, 0 };
 u32 D_800903B8[1] = { 0x50D };
 TextureSource D_800903BC = { { (u32)D_800903B8 }, 1, 0, 32, 16, 0, 2 };
 
-/* Named by D_8008CA4C. game_109220 also stores D_800903C8 in an effect descriptor, and func_15090630 of
+/* Named by D_8008CA4C. game_109220 also stores D_800903C8 in an effect descriptor, and air_bubbles_draw of
  * game_BC510 draws D_800903D4. */
 TextureSource D_800903C8 = { { 0x714 }, 1, 0, 16, 16, 3, 1 };
 TextureSource D_800903D4 = { { 0x4B2 }, 1, 0, 32, 32, 5, 2 };
@@ -802,8 +802,8 @@ s32 D_800917D8[3] = { 0xFF, 0x100, 0x101 };
 u32 D_800917E4[1] = { 0xE20 }; /* [3] */
 u32 D_800917E8[1] = { 0xE21 }; /* [21] */
 
-/* Six records of the score display: menu_draw_boot_logos, func_151EC1F0 and func_151ED09C of game_215960 pass their
- * addresses to func_151ED430. game_137DE0 stores D_800917EC in an effect descriptor and game_1228D0
+/* Six records of the score display: menu_draw_boot_logos, menu_draw_demo and menu_draw_end_picture of game_215960 pass their
+ * addresses to image_draw_blocks. game_137DE0 stores D_800917EC in an effect descriptor and game_1228D0
  * D_800917F8. */
 TextureSource D_800917EC = { { 0x6DB }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_800917F8 = { { 0x96C }, 1, 0, 32, 32, 0, 3 };
@@ -812,7 +812,7 @@ TextureSource D_80091810 = { { 0x9F4 }, 1, 0, 32, 32, 4, 1 };
 TextureSource D_8009181C = { { 0x9CA }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80091828 = { { 0x9B2 }, 1, 0, 32, 32, 4, 1 };
 
-/* Named by D_8008CA4C, except D_80091840, which func_15090630 of game_BC510 draws. game_111A00 and
+/* Named by D_8008CA4C, except D_80091840, which air_bubbles_draw of game_BC510 draws. game_111A00 and
  * game_1CDEC0 also store D_8009187C and D_800918A0 in particle descriptors, and game_111A00 D_800918AC. */
 TextureSource D_80091834 = { { 0x1101 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80091840 = { { 0x4B5 }, 1, 0, 32, 32, 5, 2 };

@@ -793,12 +793,12 @@ typedef struct Game15080CConfig {
     u8 unk_40;
 } Game15080CConfig;         // size 0x44
 
-/* Argument of func_151D8868, copied into the type 0x3F effect of game_205C90.c from `flags` on. */
+/* Argument of rumble_effect_create, copied into the type 0x3F effect of game_205C90.c from `flags` on. */
 typedef struct Game205C90EffectParams {
     u8 flags;               // bit 0: count the timer down
     u8 unk_01;
     s16 timer;
-    u8 strength;            // what func_1501C010 gets for each view of viewMask
+    u8 strength;            // what rumble_start_level gets for each view of viewMask
     u8 viewMask;            // one bit per view
     s8 updateCallback;      // row of D_8008FCC0, -1 for none
     u8 unk_07;
@@ -1045,7 +1045,7 @@ typedef struct AnimatedModelEffect {
     s8 unk_14;
     u8 unk_15;
     s16 timer;
-    s32 modelId;            // func_1503F62C loads it, func_1518CA04 releases it
+    s32 modelId;            // func_1503F62C loads it, shared_model_release releases it
     s32 animationSet;
     s32 unk_20;
     s32 unk_24;

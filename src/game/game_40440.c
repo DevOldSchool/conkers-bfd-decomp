@@ -6,10 +6,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-void func_15012F90(void) {
+void shared_model_reset(void) {
     s32 i;
 
     for (i = 0; i < 483; i++) {
-        D_800DF7D0[i] = 0;
+        gSharedModelUsers[i] = 0;
     }
 }

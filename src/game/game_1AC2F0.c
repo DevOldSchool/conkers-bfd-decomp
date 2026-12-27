@@ -65,7 +65,7 @@ s32 fade_is_opaque(s32 arg0) {
     return 0;
 }
 
-s32 func_1517EFDC(void) {
+s32 fade_covers_all_views(void) {
     s32 temp_v0;
     s32 var_s0;
     s32 var_s1;

@@ -315,7 +315,7 @@ s32 strlen(const void *);
 void *text_draw(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
 void text_measure(const void *, s32 *, s32 *, s32 *);
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
-void *func_151ED430(void *, TextureSource *, s32, s32, s32, s32, f32, s32);
+void *image_draw_blocks(void *, TextureSource *, s32, s32, s32, s32, f32, s32);
 
 Gfx *hud_draw_queued_layouts(Gfx *dl) {
     /* The unit's last .data word, 0x80085CD0 (evidence: docs/evidence/data-layout/game_unit_data.md). */
@@ -347,8 +347,8 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 if (text->flagsRaw & 0x40) {
                     text->flagsRaw &= ~0x40;
                 } else {
-                    text->x = (f32)text->x * D_8008FE1C;
-                    text->yOrVerticalOffset = (f32)text->yOrVerticalOffset * D_8008FE20;
+                    text->x = (f32)text->x * gHudScaleX;
+                    text->yOrVerticalOffset = (f32)text->yOrVerticalOffset * gHudScaleY;
                 }
                 if (text->flagsRaw & 0x80) {
                     extra_pass = 1;
@@ -392,16 +392,16 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 scale = (f32)effect->scaleByte * 0.0078125f;
                 gDPSetCombine(dl++, 0x12D225, 0xFFA7FFFF);
                 if (effect->flagsRaw & 2) {
-                    D_80090060.width = 0x10;
-                    D_80090060.height = 0x10;
+                    gHudImage.width = 0x10;
+                    gHudImage.height = 0x10;
                 }
                 if (effect->flagsRaw & 1) {
                     gDPPipeSync(dl++);
                     gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
-                    D_80090060.image.id = D_800859E0[index - 1].flatAssetIndex;
-                    dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset, D_800859E0[index - 1].tileColumns,
+                    gHudImage.image.id = D_800859E0[index - 1].flatAssetIndex;
+                    dl = image_draw_blocks(dl, &gHudImage, text->x, text->yOrVerticalOffset, D_800859E0[index - 1].tileColumns,
                                        D_800859E0[index - 1].tileRows, scale, 0);
-                    pulse = (D_800BE9AC * 2) & 0x7F;
+                    pulse = (gDisplayTicks * 2) & 0x7F;
                     if (pulse >= 0x40) {
                         pulse = 0x7F - pulse;
                     }
@@ -414,21 +414,21 @@ Gfx *hud_draw_queued_layouts(Gfx *dl) {
                 gDPPipeSync(dl++);
                 gDPSetEnvColor(dl++, text->primaryRed, text->primaryGreen, text->primaryBlue, text->primaryAlpha);
                 base = effect->flatAssetIndex;
-                D_80090060.image.id = base;
+                gHudImage.image.id = base;
                 if (effect == &D_80085AA8) {
                     pulse = (frameCounter >> 1) % 10;
                     if (pulse >= 6) {
                         pulse = 10 - pulse;
                     }
-                    D_80090060.image.id = base + pulse;
+                    gHudImage.image.id = base + pulse;
                 }
-                dl = func_151ED430(dl, &D_80090060, text->x, text->yOrVerticalOffset, effect->tileColumns,
+                dl = image_draw_blocks(dl, &gHudImage, text->x, text->yOrVerticalOffset, effect->tileColumns,
                                    effect->tileRows, scale, 0);
                 gSPDisplayList(dl++, D_800859A0);
                 gDPSetOtherMode(dl++, 0x002C3F, 0x00504240);
                 if (effect->flagsRaw & 2) {
-                    D_80090060.width = 0x20;
-                    D_80090060.height = 0x20;
+                    gHudImage.width = 0x20;
+                    gHudImage.height = 0x20;
                 }
             }
             next = text->next;

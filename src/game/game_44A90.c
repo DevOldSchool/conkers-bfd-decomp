@@ -9,41 +9,41 @@
 
 void func_150175E0(void) {
     if ((gMultiplayer == 0) && !(gTaskDoneBits[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
-        D_800D2457 = D_800D2456 = 3;
+        gHealthPiecesTarget = gHealthPiecesShown = 3;
         return;
     }
-    D_800D2457 = D_800D2456 = 6;
+    gHealthPiecesTarget = gHealthPiecesShown = 6;
 }
 
 void bzero(void *arg0, s32 arg1, void *arg2);
 void guPerspective(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6);
 
-void func_15017640(void) {
+void hud_reset(void) {
     f32 *value;
     AirBubble *entry;
     s32 entryIndex;
 
-    D_800D2458 = 0;
-    D_800D2588 = 0;
-    D_800D2438[0] = 0.0f;
-    D_800D2438[1] = 0.0f;
-    D_800D2438[2] = 0.0f;
-    D_800D2428.x = D_8009DCB4[0];
-    D_800D2428.y = D_8009DCB4[1];
-    D_800D2428.z = D_8009DCB4[2];
-    D_800D2444 = 0;
-    D_800D245C = NULL;
+    gTimerDisplayEnabled = 0;
+    gHealthPieceModel = 0;
+    gHealthDisplayAngle[0] = 0.0f;
+    gHealthDisplayAngle[1] = 0.0f;
+    gHealthDisplayAngle[2] = 0.0f;
+    gHealthDisplayPosition.x = gHealthDisplayPositions[0];
+    gHealthDisplayPosition.y = gHealthDisplayPositions[1];
+    gHealthDisplayPosition.z = gHealthDisplayPositions[2];
+    gHealthDisplayTicks = 0;
+    gFallingHealthPieces = NULL;
 
     for (entryIndex = 0; entryIndex < 6; entryIndex++) {
-        D_800D2410[entryIndex] = 1.0f;
+        gHealthPieceScales[entryIndex] = 1.0f;
     }
 
     for (entryIndex = 0; entryIndex < 6; entryIndex++) {
-        entry = &D_800D2460[entryIndex];
+        entry = &gAirBubbles[entryIndex];
         entry->state = 0;
     }
-    D_800D24C0 = 0;
+    gAirBubbleTicks = 0;
 
-    bzero(&gAirGauge, 0xC0, D_800D2438);
-    guPerspective(&D_800D23D0, &D_800D2454, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
+    bzero(&gAirGauge, 0xC0, gHealthDisplayAngle);
+    guPerspective(&gHudPerspective, &gHudPerspectiveNorm, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
 }

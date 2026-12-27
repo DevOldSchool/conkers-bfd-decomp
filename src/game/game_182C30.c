@@ -25,7 +25,7 @@ typedef struct Game182C30Effect {
     f32 field98;
 } Game182C30Effect;
 
-s32 func_1518C900(s32); /* extern */
+s32 shared_model_load(s32); /* extern */
 
 Game182C30Effect *func_15155780(s32 arg0, s32 arg1) {
     Game182C30Effect *effect;
@@ -38,7 +38,7 @@ Game182C30Effect *func_15155780(s32 arg0, s32 arg1) {
     effect->field11 = 0;
     effect->field14 = 0;
     effect->field98 = 0.0f;
-    func_1518C900(0xA6);
+    shared_model_load(0xA6);
     return effect;
 }
 void *func_15155FD4(s32);
@@ -146,7 +146,7 @@ void func_1515589C(Game182C30Effect *arg0) {
         break;
     }
 }
-void *func_15096934(void *);
+void *sprite_draw_end(void *);
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
@@ -166,7 +166,7 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
             height = 0.0f;
         }
         angle = gCameras[arg2].viewYaw;
-        gdl = func_15096934(gdl);
+        gdl = sprite_draw_end(gdl);
         func_15043D90((s32)&arg1->matrices[gFrameBufferIndex],
             0.0f, angle, 0.0f, 2.25f, 2.25f, 2.25f,
             actor->x_position,
@@ -180,7 +180,7 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     return gdl;
 }
 
-extern void func_1518CA04(s32 arg0);
+extern void shared_model_release(s32 arg0);
 
 void func_15155EF8(Game182C30Effect *arg0) {
     Game182C30Effect *temp_a1;
@@ -190,7 +190,7 @@ void func_15155EF8(Game182C30Effect *arg0) {
         func_1515F10C(temp_a1->field14);
     }
     effect_free_later(temp_a1);
-    func_1518CA04(0xA6);
+    shared_model_release(0xA6);
 }
 /* Call context: func_15155FD4: unique active project prototype */
 void * func_15155FD4(s32);

@@ -210,7 +210,7 @@ void func_150EB8C4(void) {
     }
 }
 
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     Vec3f position;
@@ -231,7 +231,7 @@ void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     event.strength = 0;
     event.updateCallback = -1;
     event.viewMask = 1;
-    func_151D8868(&event, 0, arg1, group);
+    rumble_effect_create(&event, 0, arg1, group);
     func_15164F0C(0, 0, 0, arg1, group);
     scale = 1.6409999f;
     index = 0;

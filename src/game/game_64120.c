@@ -780,7 +780,7 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
                 target.y = model->unk_14.y;
                 target.z = model->unk_14.z;
             } else {
-                func_15043FF0(&target, source);
+                matrix_fixed_get_translation(&target, source);
             }
             if (func_15037698(ownerIndex, arg1, arg2, target.x, target.y, target.z, output, arg4, 0, arg6) != 0) {
                 return;
@@ -1955,7 +1955,7 @@ void func_1503A830(Actor *record) {
 
                 if (matrix != NULL) {
                     matrix += 2;
-                    func_15043FF0((Vec3f *)D_800C3FE8, (struct Game71240TransformSource *)matrix);
+                    matrix_fixed_get_translation((Vec3f *)D_800C3FE8, (struct Game71240TransformSource *)matrix);
                     track = FALSE;
                 }
             }

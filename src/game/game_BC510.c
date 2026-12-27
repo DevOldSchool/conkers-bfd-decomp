@@ -16,10 +16,10 @@
  * This source unit is fully implemented.
  */
 
-/* Positions of the six pieces of the health display (func_150900F0), then the display's hidden and shown positions, x, y, z each.
+/* Positions of the six pieces of the health display (hud_draw_health), then the display's hidden and shown positions, x, y, z each.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const s16 D_8009DC90[6][3] = {
+const s16 gHealthPieceOffsets[6][3] = {
     { -83, 0, -166 },
     { 83, 0, -166 },
     { -83, 0, 0 },
@@ -27,30 +27,30 @@ const s16 D_8009DC90[6][3] = {
     { -83, 0, 166 },
     { 83, 0, 166 },
 };
-const s16 D_8009DCB4[6] = { -1500, 580, -1668, -600, 580, -1668 };
+const s16 gHealthDisplayPositions[6] = { -1500, 580, -1668, -600, 580, -1668 };
 
-void func_1508F060(void) {
+void air_bubbles_reset(void) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        D_800D2460[i].state = 0;
+        gAirBubbles[i].state = 0;
     }
-    D_800D24C0 = 0;
+    gAirBubbleTicks = 0;
 }
-void func_1508F0D4(void);
-void func_1508F9F4(void);
-void func_1509093C(void);
+void hud_update_health(void);
+void air_bubbles_update(void);
+void air_gauge_update(void);
 
-void func_1508F0A4(void) {
-    func_1508F0D4();
-    func_1508F9F4();
-    func_1509093C();
+void hud_update(void) {
+    hud_update_health();
+    air_bubbles_update();
+    air_gauge_update();
 }
-void func_1508F7BC(void);
-void func_1508F9C4(void);
+void hud_drop_health_piece(void);
+void hud_add_health_piece(void);
 void memory_set_tag(void *, s32);
 void sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_1508F0D4(void) {
+void hud_update_health(void) {
     s32 timer;
     s32 i;
     s32 j;
@@ -60,8 +60,8 @@ void func_1508F0D4(void) {
     FallingHealthPiece **prev;
     f32 inc;
 
-    node = D_800D245C;
-    prev = &D_800D245C;
+    node = gFallingHealthPieces;
+    prev = &gFallingHealthPieces;
     while (node != NULL) {
         node->velocity[1] -= 5.0f;
         node->position[0] += node->velocity[0];
@@ -81,71 +81,71 @@ void func_1508F0D4(void) {
         }
         node = node->next;
     }
-    if (D_800CC49A < D_800D2457) {
-        D_800D2444 = 0xF0;
-        while (D_800CC49A != D_800D2457) {
-            D_800D2457--;
-            if (D_800D2428.x == (f32)D_8009DCB4[3]) {
-                func_1508F7BC();
+    if (D_800CC49A < gHealthPiecesTarget) {
+        gHealthDisplayTicks = 0xF0;
+        while (D_800CC49A != gHealthPiecesTarget) {
+            gHealthPiecesTarget--;
+            if (gHealthDisplayPosition.x == (f32)gHealthDisplayPositions[3]) {
+                hud_drop_health_piece();
             }
         }
         sound_play_with_pan(0x1A6, 0x7FFF, 0x40, 0, 0);
-    } else if (D_800D2457 < D_800CC49A) {
-        D_800D2444 = 0xF0;
-        while (D_800CC49A != D_800D2457) {
-            D_800D2457++;
-            if (D_800D2428.x == (f32)D_8009DCB4[3]) {
-                func_1508F9C4();
+    } else if (gHealthPiecesTarget < D_800CC49A) {
+        gHealthDisplayTicks = 0xF0;
+        while (D_800CC49A != gHealthPiecesTarget) {
+            gHealthPiecesTarget++;
+            if (gHealthDisplayPosition.x == (f32)gHealthDisplayPositions[3]) {
+                hud_add_health_piece();
             }
         }
     }
-    if (D_800D2444 != 0) {
-        if (D_800D2428.x == (f32)D_8009DCB4[3]) {
-            D_800D2444 -= gFrameTicks;
-            if (D_800D2444 <= 0) {
-                D_800D2444 = 0;
+    if (gHealthDisplayTicks != 0) {
+        if (gHealthDisplayPosition.x == (f32)gHealthDisplayPositions[3]) {
+            gHealthDisplayTicks -= gFrameTicks;
+            if (gHealthDisplayTicks <= 0) {
+                gHealthDisplayTicks = 0;
             }
             for (j = 0; j != 4; j += 2) {
                 for (i = 0; i < gFrameTicks; i++) {
-                    D_800D2890[j] += D_800D2438[j] * -0.1f;
-                    D_800D2890[j] *= 0.85f;
-                    D_800D2438[j] += D_800D2890[j] * (f32)gFrameTicks;
+                    gHealthDisplaySpin[j] += gHealthDisplayAngle[j] * -0.1f;
+                    gHealthDisplaySpin[j] *= 0.85f;
+                    gHealthDisplayAngle[j] += gHealthDisplaySpin[j] * (f32)gFrameTicks;
                 }
             }
-        } else if (D_800D2457 < D_800D2456) {
-            D_800D2428.x += 50.0f * gFrameTicks;
-            if ((f32)D_8009DCB4[3] <= D_800D2428.x) {
-                D_800D2428.x = D_8009DCB4[3];
-                n = D_800D2456 - D_800D2457;
+        } else if (gHealthPiecesTarget < gHealthPiecesShown) {
+            gHealthDisplayPosition.x += 50.0f * gFrameTicks;
+            if ((f32)gHealthDisplayPositions[3] <= gHealthDisplayPosition.x) {
+                gHealthDisplayPosition.x = gHealthDisplayPositions[3];
+                n = gHealthPiecesShown - gHealthPiecesTarget;
                 for (i = 0; i < n; i++) {
-                    func_1508F7BC();
+                    hud_drop_health_piece();
                 }
                 sound_play_with_pan(0x1A6, 0x7FFF, 0x40, 0, 0);
             }
         } else {
-            D_800D2428.x += 50.0f * gFrameTicks;
-            if ((f32)D_8009DCB4[3] <= D_800D2428.x) {
-                D_800D2428.x = D_8009DCB4[3];
-                n = D_800D2457 - D_800D2456;
+            gHealthDisplayPosition.x += 50.0f * gFrameTicks;
+            if ((f32)gHealthDisplayPositions[3] <= gHealthDisplayPosition.x) {
+                gHealthDisplayPosition.x = gHealthDisplayPositions[3];
+                n = gHealthPiecesTarget - gHealthPiecesShown;
                 for (i = 0; i < n; i++) {
-                    func_1508F9C4();
+                    hud_add_health_piece();
                 }
             }
         }
-    } else if (D_800D2428.x != (f32)D_8009DCB4[0]) {
-        step = (D_8009DCB4[3] - D_800D2428.x) * 0.1f;
+    } else if (gHealthDisplayPosition.x != (f32)gHealthDisplayPositions[0]) {
+        step = (gHealthDisplayPositions[3] - gHealthDisplayPosition.x) * 0.1f;
         step = MAX(0.01f, step);
-        D_800D2428.x -= step * gFrameTicks;
-        if (D_800D2428.x < (f32)D_8009DCB4[0]) {
-            D_800D2428.x = D_8009DCB4[0];
+        gHealthDisplayPosition.x -= step * gFrameTicks;
+        if (gHealthDisplayPosition.x < (f32)gHealthDisplayPositions[0]) {
+            gHealthDisplayPosition.x = gHealthDisplayPositions[0];
         }
     }
     for (i = 0; i < 6; i++) {
-        if (D_800D2410[i] != 1.0f) {
+        if (gHealthPieceScales[i] != 1.0f) {
             inc = gFrameTicks * 0.03f;
-            D_800D2410[i] += inc;
-            if (D_800D2410[i] > 1.0f) {
-                D_800D2410[i] = 1.0f;
+            gHealthPieceScales[i] += inc;
+            if (gHealthPieceScales[i] > 1.0f) {
+                gHealthPieceScales[i] = 1.0f;
             }
         }
     }
@@ -157,20 +157,20 @@ void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1508F7BC(void) {
+void hud_drop_health_piece(void) {
     f32 matrix[4][4];
     f32 unused;
     FallingHealthPiece *node;
     f32 value;
 
-    D_800D2456--;
-    D_800D2890[0] = (f32)(random_u32() % 5U);
-    value = D_800D2890[0];
-    D_800D2890[2] = sqrtf(25.0f - value * value);
+    gHealthPiecesShown--;
+    gHealthDisplaySpin[0] = (f32)(random_u32() % 5U);
+    value = gHealthDisplaySpin[0];
+    gHealthDisplaySpin[2] = sqrtf(25.0f - value * value);
     node = memory_alloc(sizeof(*node), 1, 1, 0);
-    node->next = D_800D245C;
-    D_800D245C = node;
-    guMtxL2F(matrix, (s32)&D_800D2590[D_800D2456][gFrameBufferIndex ^ 1]);
+    node->next = gFallingHealthPieces;
+    gFallingHealthPieces = node;
+    guMtxL2F(matrix, (s32)&gHealthPieceMatrices[gHealthPiecesShown][gFrameBufferIndex ^ 1]);
     matrix_decompose((u8 *)matrix, (s32)&node->position[0],
                   (s32)&node->position[1], (s32)&node->position[2],
                   (s32)&node->rotation[0], (s32)&node->rotation[1],
@@ -185,9 +185,9 @@ void func_1508F7BC(void) {
     node->timer = 0x78;
 }
 
-void func_1508F9C4(void) {
-    D_800D2410[D_800D2456] = 0.0f;
-    D_800D2456 += 1;
+void hud_add_health_piece(void) {
+    gHealthPieceScales[gHealthPiecesShown] = 0.0f;
+    gHealthPiecesShown += 1;
 }
 
 typedef struct GameBC510Model {
@@ -205,26 +205,26 @@ typedef struct GameBC510Model {
 
 /* 0x32C-byte player records. */
 
-void func_1508F9F4(void) {
+void air_bubbles_update(void) {
     AirBubble *entry;
     s32 timer;
     // RULE-EXCEPTION: uninitialised read, enabled stays unset when duration != 0 (lw t2,0x44(sp) at 0x1508FB30 reads a slot stored only on the other paths); enabled = 1 there scores 1600
     s32 enabled;
-    // RULE-EXCEPTION: reuse, value holds the D_800D24C0 countdown and then the player level (lui v1,%hi(gActors) at 0x1508FA28 moves); a separate counter local scores 729
+    // RULE-EXCEPTION: reuse, value holds the gAirBubbleTicks countdown and then the player level (lui v1,%hi(gActors) at 0x1508FA28 moves); a separate counter local scores 729
     s32 value;
     // RULE-EXCEPTION: uninitialised read, duration stays unset when value < 0x5B (lw s7,0x3C(sp) at 0x1508FABC reloads its never-stored slot); duration = 0 there scores 347
     s32 duration;
     s32 step;
     s32 k;
 
-    value = D_800D24C0;
+    value = gAirBubbleTicks;
     if (value != 0) {
-        // RULE-EXCEPTION: in-place update, value is decremented after the copy (lui v1,%hi(gActors) at 0x1508FA28 moves); value = D_800D24C0 - gFrameTicks inside the test scores 750
+        // RULE-EXCEPTION: in-place update, value is decremented after the copy (lui v1,%hi(gActors) at 0x1508FA28 moves); value = gAirBubbleTicks - gFrameTicks inside the test scores 750
         value -= gFrameTicks;
         if (value < 0) {
             value = 0;
         }
-        D_800D24C0 = value;
+        gAirBubbleTicks = value;
     }
     if (gActors[0].in_water != 0) {
         value = gActors[0].unkB2;
@@ -246,7 +246,7 @@ void func_1508F9F4(void) {
         enabled = 0;
     }
     for (k = 0; k < 6; k++) {
-        entry = &D_800D2460[k];
+        entry = &gAirBubbles[k];
         if (entry->state == 2) {
             s32 left = entry->timer;
 
@@ -260,8 +260,8 @@ void func_1508F9F4(void) {
         }
         switch (entry->state) {
         case 0:
-            if (enabled != 0 && D_800D24C0 == 0) {
-                D_800D24C0 = 10;
+            if (enabled != 0 && gAirBubbleTicks == 0) {
+                gAirBubbleTicks = 10;
                 entry->state = 1;
                 entry->x = 0xFC;
                 entry->y = 0x60;
@@ -327,17 +327,17 @@ void func_1508F9F4(void) {
         }
     }
 }
-Gfx *func_150900F0(Gfx *, s32);
-Gfx *func_150918EC(Gfx *);
+Gfx *hud_draw_health(Gfx *, s32);
+Gfx *hud_draw_match_players(Gfx *);
 Gfx *timer_draw(Gfx *);
 Gfx *radar_draw(Gfx *, s32, s16 *, s32, u8);
-Gfx *func_15090630(Gfx *);
-Gfx *func_150911F4(Gfx *);
-void *func_15094F40(void *);
-void *func_15096934(void *);
-void func_1518CA04(s32);
+Gfx *air_bubbles_draw(Gfx *);
+Gfx *air_gauge_draw(Gfx *);
+void *sprite_draw_begin(void *);
+void *sprite_draw_end(void *);
+void shared_model_release(s32);
 
-Gfx *func_1508FD38(register Gfx *gdl) {
+Gfx *hud_draw_in_play(register Gfx *gdl) {
     Gfx *original;
     s32 index;
     s32 step;
@@ -346,48 +346,48 @@ Gfx *func_1508FD38(register Gfx *gdl) {
 
     original = gdl;
     if (gLevel == LEVEL_FRONTEND) return gdl;
-    { Gfx *packet0 = gdl++; packet0->words.w0 = 0xDB0E0000; packet0->words.w1 = D_800D2454; }
-    { Gfx *packet1 = gdl++; packet1->words.w0 = 0xDA380007; packet1->words.w1 = (u32)D_800D23D0; }
+    { Gfx *packet0 = gdl++; packet0->words.w0 = 0xDB0E0000; packet0->words.w1 = gHudPerspectiveNorm; }
+    { Gfx *packet1 = gdl++; packet1->words.w0 = 0xDA380007; packet1->words.w1 = (u32)gHudPerspective; }
     if (gMultiplayer != 0) {
-        gdl = func_150918EC(gdl);
+        gdl = hud_draw_match_players(gdl);
         overflow = gDisplayListLimit < gdl - *(gDisplayLists + gFrameBufferIndex) ? 1 : 0;
         if (overflow != 0) return original;
         return gdl;
     }
-    if (D_800D2458 != 0) gdl = timer_draw(gdl);
+    if (gTimerDisplayEnabled != 0) gdl = timer_draw(gdl);
     if (gCutsceneState[0] == 1) return gdl;
-    if (D_8008CD00 != 0) {
+    if (gStoryRadarEnabled != 0) {
         step = 0x400;
-        if (D_8008FE1C != 1.0f) {
-            step = (s32)((f32)step / D_8008FE1C);
-            for (index = 0; index < 33; index++) *(rows + index) = (s32)((f32)index * D_8008FE1C);
+        if (gHudScaleX != 1.0f) {
+            step = (s32)((f32)step / gHudScaleX);
+            for (index = 0; index < 33; index++) *(rows + index) = (s32)((f32)index * gHudScaleX);
         } else {
             for (index = 0; index < 33; index++) *(rows + index) = index;
         }
         gdl = radar_draw(gdl, step, rows, 0x2C30, 1);
     }
-    if (D_800D2428.x != (f32)D_8009DCB4[0]) gdl = func_150900F0(gdl, 0);
-    else if (D_800D2588 != 0) {
-        func_1518CA04(0xB8);
-        D_800D2588 = 0;
+    if (gHealthDisplayPosition.x != (f32)gHealthDisplayPositions[0]) gdl = hud_draw_health(gdl, 0);
+    else if (gHealthPieceModel != 0) {
+        shared_model_release(0xB8);
+        gHealthPieceModel = 0;
     }
-    gdl = func_150911F4(gdl);
-    gdl = func_15094F40(gdl);
-    gdl = func_15090630(gdl);
-    gdl = func_15096934(gdl);
+    gdl = air_gauge_draw(gdl);
+    gdl = sprite_draw_begin(gdl);
+    gdl = air_bubbles_draw(gdl);
+    gdl = sprite_draw_end(gdl);
     overflow = gDisplayListLimit < gdl - *(gDisplayLists + gFrameBufferIndex) ? 1 : 0;
     if (overflow != 0) return original;
     return gdl;
 }
-s32 func_1518C900(s32);
-void func_15043E68(s32, f32, f32, f32, f32, f32, f32);
-void func_15043EC8(void *, f32, f32, f32, f32, f32, f32);
+s32 shared_model_load(s32);
+void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
+void matrix_scale_translate(void *, f32, f32, f32, f32, f32, f32);
 void matrix_to_fixed(void *, s32);
 void matrix_multiply(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
 void matrix_rotate(void *, f32, f32, f32);
 
-Gfx *func_150900F0(Gfx *dl, s32 mode) {
+Gfx *hud_draw_health(Gfx *dl, s32 mode) {
     s32 i;
     s32 count;
     f32 x;
@@ -399,8 +399,8 @@ Gfx *func_150900F0(Gfx *dl, s32 mode) {
     FallingHealthPiece *node;
     s32 list;
 
-    if (D_800D2588 == 0) {
-        D_800D2588 = func_1518C900(0xB8);
+    if (gHealthPieceModel == 0) {
+        gHealthPieceModel = shared_model_load(0xB8);
     }
     { Gfx *packet = dl++; packet->words.w0 = 0xD9F1FDFE; packet->words.w1 = 0; }
     { Gfx *packet = dl++; packet->words.w0 = 0xD7000002; packet->words.w1 = 0xFFFFFFFF; }
@@ -412,18 +412,18 @@ Gfx *func_150900F0(Gfx *dl, s32 mode) {
         { Gfx *packet = dl++; packet->words.w0 = 0xFC127E24; packet->words.w1 = 0xFFFFF9FC; }
         { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0; }
     } else {
-        { Gfx *packet = dl++; packet->words.w0 = 0xDB0E0000; packet->words.w1 = D_800D2454; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xDA380007; packet->words.w1 = (u32)D_800D23D0; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xDB0E0000; packet->words.w1 = gHudPerspectiveNorm; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xDA380007; packet->words.w1 = (u32)gHudPerspective; }
         { Gfx *packet = dl++; packet->words.w0 = 0xEF08AC0F; packet->words.w1 = 0x5041CC; }
         { Gfx *packet = dl++; packet->words.w0 = 0xFC12D225; packet->words.w1 = 0xFFA7FFFF; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = (D_8008FDCC & 0xFF) | 0xFFFFFF00; }
+        { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = (gHudFade & 0xFF) | 0xFFFFFF00; }
     }
-    count = D_800D2456;
-    list = D_800D2588;
+    count = gHealthPiecesShown;
+    list = gHealthPieceModel;
     if (mode != 0) {
-        x = D_8009DCB4[3] - 54.0f;
-        y = D_8009DCB4[4] - 52.0f;
-        z = D_8009DCB4[5] - 344.7f;
+        x = gHealthDisplayPositions[3] - 54.0f;
+        y = gHealthDisplayPositions[4] - 52.0f;
+        z = gHealthDisplayPositions[5] - 344.7f;
         count = D_800CC49A;
         matrix_rotate(base, 50.0f, -20.0f, -20.0f);
         scale = 1.0f;
@@ -445,28 +445,28 @@ Gfx *func_150900F0(Gfx *dl, s32 mode) {
             } while (op != 0xDF);
         }
     } else {
-        x = D_800D2428.x;
-        y = D_800D2428.y;
-        z = D_800D2428.z;
-        matrix_rotate(base, D_800D2438[0] + 50.0f, -20.0f, D_800D2438[2] + -20.0f);
+        x = gHealthDisplayPosition.x;
+        y = gHealthDisplayPosition.y;
+        z = gHealthDisplayPosition.z;
+        matrix_rotate(base, gHealthDisplayAngle[0] + 50.0f, -20.0f, gHealthDisplayAngle[2] + -20.0f);
     }
-    func_15043EC8(base, 1.0f, 1.0f, 1.0f, x, y, z);
+    matrix_scale_translate(base, 1.0f, 1.0f, 1.0f, x, y, z);
     for (i = 0; i < count; i++) {
         if (mode == 0) {
-            scale = D_800D2410[i];
+            scale = gHealthPieceScales[i];
         }
         func_150A7CB0(mtx, scale, scale, scale);
-        mtx[3][0] = D_8009DC90[i][0];
-        mtx[3][1] = D_8009DC90[i][1];
-        mtx[3][2] = D_8009DC90[i][2];
+        mtx[3][0] = gHealthPieceOffsets[i][0];
+        mtx[3][1] = gHealthPieceOffsets[i][1];
+        mtx[3][2] = gHealthPieceOffsets[i][2];
         matrix_multiply(mtx, base, mtx);
-        matrix_to_fixed(mtx, (s32)&D_800D2590[i][gFrameBufferIndex]);
-        { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&D_800D2590[i][gFrameBufferIndex]; }
+        matrix_to_fixed(mtx, (s32)&gHealthPieceMatrices[i][gFrameBufferIndex]);
+        { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&gHealthPieceMatrices[i][gFrameBufferIndex]; }
         { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = list; }
     }
     if (mode == 0) {
-        for (node = D_800D245C; node != NULL; node = node->next) {
-            func_15043E68((s32)&node->matrices[gFrameBufferIndex], node->rotation[0], node->rotation[1], node->rotation[2],
+        for (node = gFallingHealthPieces; node != NULL; node = node->next) {
+            matrix_rotate_translate_fixed((s32)&node->matrices[gFrameBufferIndex], node->rotation[0], node->rotation[1], node->rotation[2],
                           node->position[0], node->position[1], node->position[2]);
             { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&node->matrices[gFrameBufferIndex]; }
             { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = list; }
@@ -486,11 +486,11 @@ typedef struct GameBC510Sprite {
     void *texture;
 } GameBC510Sprite;
 
-s32 func_15095A48(s32, void *, f32, f32);
+s32 sprite_draw(s32, void *, f32, f32);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 s32 texture_source_load();
 
-Gfx *func_15090630(Gfx *dl) {
+Gfx *air_bubbles_draw(Gfx *dl) {
     GameBC510Sprite sprite;
     s32 i;
     s32 first;
@@ -509,28 +509,28 @@ Gfx *func_15090630(Gfx *dl) {
     { Gfx *packet = dl++; packet->words.w0 = 0xEF102C0F; packet->words.w1 = 0x0C184244; }
     first = 1;
     for (i = 0; i < 6; i++) {
-        if (D_800D2460[i].state == 1 || D_800D2460[i].state == 2) {
+        if (gAirBubbles[i].state == 1 || gAirBubbles[i].state == 2) {
             if (first != 0) {
                 flat_asset_load(D_80091840.image.id, &loaded, 3, 0);
                 first = 0;
                 dl = (Gfx *)texture_source_load((s32)dl, &D_800903D4,
                                           0, &sprite, 0, 0, 0, 2, 3);
             }
-            wave = math_sin_byte(D_800D2460[i].phase);
-            x = D_800D2460[i].x;
-            y = D_800D2460[i].y;
-            sprite.width = D_800D2460[i].size * ((0.2f * wave) + 1.0f);
-            sprite.height = D_800D2460[i].size * ((-0.2f * wave) + 1.0f);
-            dl = (Gfx *)func_15095A48((s32)dl, &sprite, (f32)x, (f32)y);
+            wave = math_sin_byte(gAirBubbles[i].phase);
+            x = gAirBubbles[i].x;
+            y = gAirBubbles[i].y;
+            sprite.width = gAirBubbles[i].size * ((0.2f * wave) + 1.0f);
+            sprite.height = gAirBubbles[i].size * ((-0.2f * wave) + 1.0f);
+            dl = (Gfx *)sprite_draw((s32)dl, &sprite, (f32)x, (f32)y);
         }
     }
     first = 1;
     for (i = 0; i < 6; i++) {
         flags = 0;
-        if (D_800D2460[i].state == 3) {
-            dim = D_800D2460[i].size;
-            x = D_800D2460[i].x;
-            y = D_800D2460[i].y;
+        if (gAirBubbles[i].state == 3) {
+            dim = gAirBubbles[i].size;
+            x = gAirBubbles[i].x;
+            y = gAirBubbles[i].y;
             sprite.width = dim;
             sprite.height = dim;
             if ((random_u32() & 0xFFU) < 0x80U) {
@@ -545,13 +545,13 @@ Gfx *func_15090630(Gfx *dl) {
                 dl = (Gfx *)texture_source_load((s32)dl, &D_80091840,
                                           0, &sprite, 0, 0, 0, 2, 3);
             }
-            dl = (Gfx *)func_15095A48((s32)dl, &sprite, (f32)x, (f32)y);
-            remaining = D_800D2460[i].timer;
+            dl = (Gfx *)sprite_draw((s32)dl, &sprite, (f32)x, (f32)y);
+            remaining = gAirBubbles[i].timer;
             remaining -= gFrameTicks;
             if (remaining < 0) {
                 remaining = 0;
             }
-            D_800D2460[i].timer = remaining;
+            gAirBubbles[i].timer = remaining;
         }
     }
     return dl;
@@ -566,7 +566,7 @@ f32 fabsf(f32);
 /* One colour channel faded from white towards `to`; amount is 0..255. */
 #define FADE_FROM_WHITE(to, amount) (255 + ((((to) - 255) * (amount)) >> 8))
 
-void func_1509093C(void) {
+void air_gauge_update(void) {
     f32 low;
     f32 high;
     // RULE-EXCEPTION: frame, the ROM reserves a home at sp+0x94 that no instruction touches; without this local the
@@ -774,7 +774,7 @@ void func_1509093C(void) {
 }
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-Gfx *func_150911F4(Gfx *dl) {
+Gfx *air_gauge_draw(Gfx *dl) {
     s32 address0, address1, address2, address3;
     f32 x;
     s32 loaded;
@@ -826,7 +826,7 @@ Gfx *func_150911F4(Gfx *dl) {
 }
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
+Gfx *hud_load_icons(Gfx *arg0, s32 arg1, u8 *arg2) {
     s32 address;
 
     *arg2 = 0;
@@ -848,7 +848,7 @@ Gfx *func_15091534(Gfx *arg0, s32 arg1, u8 *arg2) {
     return arg0;
 }
 
-void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 flagsRaw) {
+void hud_queue_time(s32 arg0, s32 arg1, s32 arg2, s32 flagsRaw) {
     s32 seconds;
     s32 minutes;
     s32 shift;
@@ -885,17 +885,17 @@ void func_150916B4(s32 arg0, s32 arg1, s32 arg2, s32 flagsRaw) {
 
 s32 player_get_stat(s16, s16);
 /*
- * D_80087390 opens this unit's .data; the four zero bytes at 0x800873B0 are the initializer of the local bars, which
- * func_150918EC copies whole into its frame (0x15091920). The tables at the end of this file complete the section.
+ * gMatchHudDrawSetup opens this unit's .data; the four zero bytes at 0x800873B0 are the initializer of the local bars, which
+ * hud_draw_match_players copies whole into its frame (0x15091920). The tables at the end of this file complete the section.
  */
-Gfx D_80087390[] = {
+Gfx gMatchHudDrawSetup[] = {
     gsSPTexture(0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON),
     gsDPPipeSync(),
     gsDPSetCombineMode(G_CC_DECALRGBA, G_CC_DECALRGBA),
     gsSPEndDisplayList(),
 };
 
-/* The flag bytes at sp+0x215..sp+0x217; func_15091534 writes loaded through its address. */
+/* The flag bytes at sp+0x215..sp+0x217; hud_load_icons writes loaded through its address. */
 typedef struct GameBC510HudFlags {
     u8 unk_0;
     u8 barMode;
@@ -903,7 +903,7 @@ typedef struct GameBC510HudFlags {
     u8 loaded;
 } GameBC510HudFlags;
 
-Gfx *func_150918EC(Gfx *dl) {
+Gfx *hud_draw_match_players(Gfx *dl) {
     s32 i;
     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): besides the loop index, j holds the
     // unk128 bits, a model kind and the map texture. The ROM keeps each in $s1 (lbu at 0x150926F0 and 0x15092C18, the
@@ -942,23 +942,23 @@ Gfx *func_150918EC(Gfx *dl) {
     flags.barMode = 0;
     showCross = 0;
     width = gViews->right - gViews->left;
-    gSPDisplayList(dl++, D_80087390);
+    gSPDisplayList(dl++, gMatchHudDrawSetup);
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
     step = 0x400;
-    if (D_8008FE1C != 1.0f) {
-        step /= D_8008FE1C;
-        for (j = 0; j < 33; j++) { rows[j] = j * D_8008FE1C; }
+    if (gHudScaleX != 1.0f) {
+        step /= gHudScaleX;
+        for (j = 0; j < 33; j++) { rows[j] = j * gHudScaleX; }
     } else {
         for (j = 0, row = rows; j < 33; j++, row++) { *row = j; }
     }
-    if (D_8008FDC0 & 0xC02) {
+    if (gMatchHudFlags & 0xC02) {
         flags.started = 0;
         flags.loaded = 0;
         for (i = 0; i <= gViewLastIndex; i++) {
             if (gPlayerAppearances[i] != 10) {
                 left = gViews[i].left;
                 top = gViews[i].top + rows[6];
-                if (D_8008FDC0 & 2) {
+                if (gMatchHudFlags & 2) {
                     if (!flags.started) {
                         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM
                         // shows no test here, so its wording and position are a guess; without it the $a0 copy at
@@ -982,30 +982,30 @@ Gfx *func_150918EC(Gfx *dl) {
                     }
                     x = rows[5] + left;
                     value = player_get_stat(i, 3);
-                    tileS = D_800873C4[value & 3] << 5; tileT = D_800873C8[value >> 2] << 5;
+                    tileS = gLivesDigitColumns[value & 3] << 5; tileT = gLivesDigitRows[value >> 2] << 5;
                     if (flags.loaded) {
                         gSPScisTextureRectangle(dl++, x << 2, top << 2, (rows[5] + x) << 2, (rows[7] + top) << 2,
                                                 G_TX_RENDERTILE, tileS, tileT, step, step);
                     }
                 }
-                if (D_8008FDC0 & 0x400) {
+                if (gMatchHudFlags & 0x400) {
                     x = (width >> 1) + left - 8;
-                    if (D_8008FE1C != 1.0f) {
+                    if (gHudScaleX != 1.0f) {
                         x -= 8;
                     }
                     hud_queue_layout_at(x, top, 0x41, "%d", gMenuState->scores[i]);
                 }
-                if (D_8008FDC0 & 0x800) {
+                if (gMatchHudFlags & 0x800) {
                     x = (width >> 1) + left + 0x10;
-                    if (D_8008FE1C != 1.0f) {
+                    if (gHudScaleX != 1.0f) {
                         x += 0x10;
                     }
-                    hud_queue_layout_at(x, top, 0x41, "(%s)", gMenuTexts[D_800E0AC0[i] + 8]);
+                    hud_queue_layout_at(x, top, 0x41, "(%s)", gMenuTexts[gMatchPlaces[i] + 8]);
                 }
             }
         }
     }
-    if (D_8008FDC0 & 0x14) {
+    if (gMatchHudFlags & 0x14) {
         flags.started = 0;
         flags.loaded = 0;
         for (i = 0; i <= gViewLastIndex; i++) {
@@ -1013,7 +1013,7 @@ Gfx *func_150918EC(Gfx *dl) {
                 left = gViews[i].left + rows[5];
                 right = gViews[i].right - rows[5];
                 top = gViews[i].top + rows[5];
-                if (D_8008FDC0 & 4) {
+                if (gMatchHudFlags & 4) {
                     racer = &gActors[i];
                     count = 1;
                     kind = racer->extension->availableAction & 0x7F;
@@ -1091,11 +1091,11 @@ Gfx *func_150918EC(Gfx *dl) {
                         offset = 0;
                         if (!flags.started) {
                             flags.started = 1;
-                            dl = func_15091534(dl, 0, &flags.loaded);
+                            dl = hud_load_icons(dl, 0, &flags.loaded);
                         }
                         x = (right - rows[25]) << 2;
-                        tileT = D_800873B4[icon / 3] << 5;
-                        size = rows[D_800873BC[icon / 3]] << 2;
+                        tileT = gWeaponIconRows[icon / 3] << 5;
+                        size = rows[gWeaponIconHeights[icon / 3]] << 2;
                         if (icon == 4) {
                             offset = 4;
                             size -= 8;
@@ -1114,9 +1114,9 @@ Gfx *func_150918EC(Gfx *dl) {
                         } while (--count > 0);
                     }
                 }
-                if (D_8008FDC0 & 0x10) {
+                if (gMatchHudFlags & 0x10) {
                     if (!flags.started) {
-                        dl = func_15091534(dl, 0, &flags.loaded);
+                        dl = hud_load_icons(dl, 0, &flags.loaded);
                     }
                     value = player_get_stat(i, 4);
                     x = rows[22] + left;
@@ -1134,7 +1134,7 @@ Gfx *func_150918EC(Gfx *dl) {
             }
         }
     }
-    if (D_8008FDC0 & 4) {
+    if (gMatchHudFlags & 4) {
         s32 toff;
 
         flags.started = 0;
@@ -1199,18 +1199,18 @@ Gfx *func_150918EC(Gfx *dl) {
                 if (icon >= 0) {
                     if (!flags.started) {
                         flags.started = 1;
-                        dl = func_15091534(dl, 1, &flags.loaded);
+                        dl = hud_load_icons(dl, 1, &flags.loaded);
                     }
                     x = right - rows[25];
                     tileS = (icon % 3) * 25;
                     icon /= 3;
-                    tileT = D_800873B4[icon] + toff;
+                    tileT = gWeaponIconRows[icon] + toff;
                     tileS <<= 5;
                     tileT <<= 5;
                     do {
                         if (flags.loaded) {
                             gSPTextureRectangle(dl++, x << 2, top << 2, (x + rows[22]) << 2,
-                                                (rows[D_800873BC[icon]] + top) << 2, G_TX_RENDERTILE,
+                                                (rows[gWeaponIconHeights[icon]] + top) << 2, G_TX_RENDERTILE,
                                                 tileS, tileT, step, step);
                         }
                         x -= 0x12;
@@ -1292,25 +1292,25 @@ Gfx *func_150918EC(Gfx *dl) {
             }
         }
     }
-    if ((D_8008FDC0 & 0x80) && gRaceEntries != NULL) {
+    if ((gMatchHudFlags & 0x80) && gRaceEntries != NULL) {
         total = D_800E0BE7;
         for (i = 0; i <= gViewLastIndex; i++) {
             y = (s32)gViews[i].top + 5;
             hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
             if (gRaceEntries[i].lastTime > 0) {
                 x = gViews[i].left;
-                func_150916B4(x + 0x17, y + 0x19, gRaceEntries[i].lastTime, 0xC0);
+                hud_queue_time(x + 0x17, y + 0x19, gRaceEntries[i].lastTime, 0xC0);
             }
             x = (s32)gViews[i].left + (width >> 1);
             lap = gRaceEntries[i].lap + 1;
             if (lap <= total) {
-                hud_queue_layout_at(x, y, 0xC1, "%s", gMenuTexts[D_800E0AC0[i] + 8]);
+                hud_queue_layout_at(x, y, 0xC1, "%s", gMenuTexts[gMatchPlaces[i] + 8]);
                 hud_queue_layout_at((s32)gViews[i].left + 0x1D, y + 0xE, 0xC1, "lap %d/%d", lap, total);
-                func_150916B4(x, (s32)gViews[i].bottom - 0xC, gRaceEntries[i].elapsed, 0xC0);
+                hud_queue_time(x, (s32)gViews[i].bottom - 0xC, gRaceEntries[i].elapsed, 0xC0);
             }
         }
     }
-    if (gPauseRequested == 0 && (D_8008FDC0 & 0x1000)) {
+    if (gPauseRequested == 0 && (gMatchHudFlags & 0x1000)) {
         f32 scale;
         s32 radius;
         s32 rectX;
@@ -1325,7 +1325,7 @@ Gfx *func_150918EC(Gfx *dl) {
 
         scale = 0.013f;
         x = ((s32)gViews->right - rows[32]) << 2;
-        if (D_8008FE1C != 1.0f) {
+        if (gHudScaleX != 1.0f) {
             radius = 6;
             scale *= 1.56f;
             size = 0x63;
@@ -1333,7 +1333,7 @@ Gfx *func_150918EC(Gfx *dl) {
             radius = 4;
             size = 0x40;
         }
-        if (D_8008FDBC & 0x40) {
+        if (gMatchFlags & 0x40) {
             j = (s32)D_CF2;
         } else {
             j = (s32)D_CF1;
@@ -1382,7 +1382,7 @@ Gfx *func_150918EC(Gfx *dl) {
             }
         }
     }
-    if (gPauseRequested == 0 && (D_8008FDC0 & 0x20)) {
+    if (gPauseRequested == 0 && (gMatchHudFlags & 0x20)) {
         dl = radar_draw(dl, step, rows, 0x2C30, 0);
     }
     return dl;
@@ -1394,24 +1394,24 @@ void timer_display_init(void);
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
 void timer_display_set_enabled(s32 enabled) {
-    if ((enabled != 0) && (D_800D2458 == 0)) {
-        D_800D2458 = 1;
+    if ((enabled != 0) && (gTimerDisplayEnabled == 0)) {
+        gTimerDisplayEnabled = 1;
         timer_display_init();
         return;
     }
-    if ((enabled == 0) && (D_800D2458 != 0)) {
-        D_800D2458 = 0;
+    if ((enabled == 0) && (gTimerDisplayEnabled != 0)) {
+        gTimerDisplayEnabled = 0;
     }
 }
 extern void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
-extern s32 func_1518C900(s32 arg0);
+extern s32 shared_model_load(s32 arg0);
 
 /* Descriptive role: timer_display_init.
  * Evidence: docs/evidence/assets/naming/model_resource_role_names.md.
  */
 void timer_display_init(void) {
-    D_800D2448 = func_1518C900(0xBA);
-    D_800D244C = memory_alloc(0x80, 1, 1, 0);
+    gTimerDisplayModel = shared_model_load(0xBA);
+    gTimerDisplayMatrices = memory_alloc(0x80, 1, 1, 0);
 }
 void matrix_translate_fixed(volatile s64 *, f32, f32, f32);
 
@@ -1439,9 +1439,9 @@ Gfx *timer_draw(Gfx *dl) {
         }
         digit--;
     } while (digit != 0);
-    matrix_translate_fixed((s64 *)&D_800D244C[gFrameBufferIndex], x, y, z);
-    { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&D_800D244C[gFrameBufferIndex]; }
-    { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = D_800D2448; }
+    matrix_translate_fixed((s64 *)&gTimerDisplayMatrices[gFrameBufferIndex], x, y, z);
+    { Gfx *packet = dl++; packet->words.w0 = 0xDA380003; packet->words.w1 = (u32)&gTimerDisplayMatrices[gFrameBufferIndex]; }
+    { Gfx *packet = dl++; packet->words.w0 = 0xDE000000; packet->words.w1 = gTimerDisplayModel; }
     return dl;
 }
 f32 cosf(f32);
@@ -1485,9 +1485,9 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
         dsdx = step * 2 / 3;
         radius = rows[24];
     }
-    range *= D_8008FE1C;
-    rangeSq *= D_8008FE1C;
-    size = (D_8008FE1C == 1.0f) ? 4 : 6;
+    range *= gHudScaleX;
+    rangeSq *= gHudScaleX;
+    size = (gHudScaleX == 1.0f) ? 4 : 6;
     texture = flat_asset_load((s32)&D_CF2[1], NULL, 3, 0);
     if (texture == (s32)0x80000000) {
         return dl;
@@ -1563,7 +1563,7 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                             team = -1;
                         } else if (player_get_stat(j, 4) <= 0) {
                             team = -1;
-                        } else if (D_800E0BCC & (1 << j)) {
+                        } else if (gCarrierMask & (1 << j)) {
                             team = -1;
                         } else if (actor->health == 0) {
                             team = -1;
@@ -1572,13 +1572,13 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
                         }
                     }
                     if (team != -1) {
-                        // RULE-EXCEPTION: in-place update, team becomes the offset of its three-byte colour in its own register (addu $t8,$s0,$s0 at 0x15094378; addu $s0,$t8,$s0 at 0x15094384); a separate local scores 2550, team *= 3 930, D_800AB62C[team][k] 485
+                        // RULE-EXCEPTION: in-place update, team becomes the offset of its three-byte colour in its own register (addu $t8,$s0,$s0 at 0x15094378; addu $s0,$t8,$s0 at 0x15094384); a separate local scores 2550, team *= 3 930, gTeamColors[team][k] 485
                         team += team + team;
                         dx = (actor->x_position - px) * range;
                         dz = (actor->z_position - pz) * range;
                         if (dx * dx + dz * dz < rangeSq) {
                             gDPPipeSync(dl++);
-                            gDPSetEnvColor(dl++, D_800AB62C[team], D_800AB62C[team + 1], D_800AB62C[team + 2], 0xFF);
+                            gDPSetEnvColor(dl++, gTeamColors[team], gTeamColors[team + 1], gTeamColors[team + 2], 0xFF);
                             sx = (s32)((dx * cosA - dz * sinA) * zoom) + x;
                             sy = (s32)((dx * sinA + dz * cosA) * zoom) + y;
                             gSPScisTextureRectangle(dl++, sx - size, sy - size, sx + size, sy + size, G_TX_RENDERTILE, 0, 0, 0x400, 0x400);
@@ -1603,11 +1603,11 @@ Gfx *radar_draw(Gfx *dl, s32 step, s16 *rows, s32 mode, u8 zoomed) {
 
 /*
  * The last tables of this unit's .data section, 0x80087390-0x800873CC plus end-of-object padding to 0x800873D0. The
- * section opens with D_80087390 and the initializer of a func_150918EC local, both above.
+ * section opens with gMatchHudDrawSetup and the initializer of a hud_draw_match_players local, both above.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_800873B4[] = { 4, 16, 25, 39, 53 };
-u8 D_800873BC[] = { 12, 9, 14, 12, 10 };
+u8 gWeaponIconRows[] = { 4, 16, 25, 39, 53 };
+u8 gWeaponIconHeights[] = { 12, 9, 14, 12, 10 };
 /* Indexed by the low and high bits of one player_get_stat result. */
-u8 D_800873C4[] = { 1, 8, 15, 21 };
-u8 D_800873C8[] = { 0, 8, 16, 0 };
+u8 gLivesDigitColumns[] = { 1, 8, 15, 21 };
+u8 gLivesDigitRows[] = { 0, 8, 16, 0 };

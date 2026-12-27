@@ -38,9 +38,9 @@ void func_1510AA44(Game137ED0Clock *clock) {
     s32 quarter;
 
     lastMinute = clock->time / 3600 % 60;
-    if ((clock->initialised == 0) && (D_800BE3E4 != 0)) {
+    if ((clock->initialised == 0) && (gStoryScore != 0)) {
         clock->initialised = 1;
-        clock->time = (u32)(D_800BE3E4 * 180) % 43200U;
+        clock->time = (u32)(gStoryScore * 180) % 43200U;
         clock->time *= 60;
         lastMinute = clock->time / 3600 % 60;
     }

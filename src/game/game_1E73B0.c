@@ -89,7 +89,7 @@ void *func_151B9F00(Actor *actor, u8 arg1, s32 group) {
     {
         s32 actor_index = actor - gActors;
 
-        if (actor_index < 2 && D_800E0BCE[actor_index] != 0) {
+        if (actor_index < 2 && gMatchPartnerSlots[actor_index] != 0) {
             if (gPlayerCount == 2) {
                 request.viewMask = 0xFD;
             } else if (gPlayerCount == 4) {

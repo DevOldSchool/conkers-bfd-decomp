@@ -161,7 +161,7 @@ typedef struct Game1AB530Sprite {
 
 union Game1AB530DisplayCommand *func_1517EA4C(union Game1AB530DisplayCommand *);
 s32 func_150950D4(s32, void *, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_15095A48(s32, void *, f32, f32);
+s32 sprite_draw(s32, void *, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -241,7 +241,7 @@ s32 func_1517E4A8(s32 arg0, FlareNode *arg1, s32 arg2, s32 arg3, s32 arg4, s32 a
             sprite.width = ((f32)(target << 12) * D_800380A0) / 255.0f;
             sprite.height = ((f32)(target << 12) * D_800380A4) / 255.0f;
             D_800D2DAB = 0;
-            arg0 = func_15095A48(arg0, &sprite, fx, fy);
+            arg0 = sprite_draw(arg0, &sprite, fx, fy);
             {
                 u32 *cmd = (u32 *)arg0;
                 cmd[0] = 0xE7000000;

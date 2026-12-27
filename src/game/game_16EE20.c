@@ -1255,7 +1255,7 @@ typedef struct Game143E94Packet {
 
 s32 zone_test_actor_by_index(u32, u32);
 void camera_shake(Camera *, s32, s32);
-void *func_151D8868(Game143E94Packet *, s32, u8, s32);
+void *rumble_effect_create(Game143E94Packet *, s32, u8, s32);
 
 
 u8 func_15143E94(s32 arg0, s32 arg1) {
@@ -1293,7 +1293,7 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
                 packet.strength = (random_u32() & 3) + 4;
                 packet.updateCallback = -1;
                 packet.viewMask = 1;
-                func_151D8868(&packet, 0, 0xFF, 0);
+                rumble_effect_create(&packet, 0, 0xFF, 0);
                 success = 1;
             }
         }

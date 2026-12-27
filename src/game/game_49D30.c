@@ -2465,7 +2465,7 @@ typedef struct Game49D30Inner235DC {
 
 void func_1507F640(void);
 void *actor_find_by_id(u8);
-void func_1508F060(void *, u8 *);
+void air_bubbles_reset(void *, u8 *);
 
 void func_150235DC(s32 arg0) {
     Actor *temp_v0;
@@ -2492,7 +2492,7 @@ void func_150235DC(s32 arg0) {
                 temp_v0->gravity = 0.0f;
                 if (((temp_v0->waterY - 50.0f) < (f32)temp_v0->unk1A6) || (((Game49D30Inner235DC *)temp_v0->extension)->field20 & 1)) {
                     temp_v0->unkB2 = 0;
-                    func_1508F060(extension, (u8 *)gActors);
+                    air_bubbles_reset(extension, (u8 *)gActors);
                 }
             } else {
                 temp_fv0_2 = temp_v0->groundY;

@@ -243,7 +243,7 @@ typedef struct Game197F20Sprite {
 } Game197F20Sprite;
 
 s32 texture_source_load(s32, void *, s32, void *, s32, s32, s32, s32, s32);
-s32 func_15095A48(s32, void *, f32, f32);
+s32 sprite_draw(s32, void *, f32, f32);
 Gfx *func_1516C934(Gfx *, TextBoxEffect *, u8, u8, u8, u8);
 f32 cosf(f32);
 f32 sinf(f32);
@@ -301,7 +301,7 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
         gdl = (Gfx *)texture_source_load((s32)gdl, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
     if (dim == 0) {
-        gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->drawX + 5.0f, arg1->drawY + -5.0f);
+        gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->drawX + 5.0f, arg1->drawY + -5.0f);
     }
     if (arg1->angle > 0.0f && arg1->angle < 3.1415927f) {
         sprite.flip &= ~2;
@@ -326,10 +326,10 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
         sprite.alpha = (sprite.alpha * scale) >> 8;
         if (arg1->angle > 1.5707964f) {
             arg1->unk_70 += ((arg1->outX + offsetX) - arg1->unk_70) * 0.3f;
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
         } else {
             arg1->unk_70 += ((arg1->outX - offsetX) - arg1->unk_70) * 0.3f;
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
         }
         sprite.scaleX /= 2;
         sprite.scaleY /= 2;
@@ -337,17 +337,17 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
         sprite.alpha = (sprite.alpha * scale) >> 8;
         gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX - 2.5f, arg1->outY + -2.5f);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX - 2.5f, arg1->outY + -2.5f);
         } else {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX + 2.5f, arg1->outY + -2.5f);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX + 2.5f, arg1->outY + -2.5f);
         }
     } else {
         gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
         if (dim == 0) {
             if (arg1->angle > 1.5707964f) {
-                gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, (arg1->outX + offsetX) - 2.5f, (arg1->outY - offsetY) + -2.5f);
+                gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (arg1->outX + offsetX) - 2.5f, (arg1->outY - offsetY) + -2.5f);
             } else {
-                gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, (arg1->outX - offsetX) + 2.5f, (arg1->outY - offsetY) + -2.5f);
+                gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (arg1->outX - offsetX) + 2.5f, (arg1->outY - offsetY) + -2.5f);
             }
         }
     }
@@ -388,30 +388,30 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
         gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[1];
         sprite.alpha = (sprite.alpha * scale) >> 8;
-        gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
+        gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->unk_70, arg1->outY - offsetY);
         sprite.scaleX /= 2;
         sprite.scaleY /= 2;
         gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009058C, 0, &sprite, 0, 0, 0, 2, 3);
         sprite.alpha = arg1->unk_1B[2];
         sprite.alpha = (sprite.alpha * scale) >> 8;
         if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX, arg1->outY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX, arg1->outY);
         } else {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX, arg1->outY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX, arg1->outY);
         }
     } else if (arg1->config->flags & 8) {
         gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009059C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
         } else {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
         }
     } else {
         gdl = (Gfx *)texture_source_load((s32)gdl, &D_8009057C, 0, &sprite, 0, 0, 0, 2, 3);
         if (arg1->angle > 1.5707964f) {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX + offsetX, arg1->outY - offsetY);
         } else {
-            gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
+            gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, arg1->outX - offsetX, arg1->outY - offsetY);
         }
     }
     width = arg1->width;
@@ -424,7 +424,7 @@ Gfx *text_box_draw(Gfx *gdl, TextBoxEffect *arg1, s16 arg2) {
     } else {
         gdl = (Gfx *)texture_source_load((s32)gdl, D_8009055C, 0, &sprite, 0, 0, 0, 2, 3);
     }
-    gdl = (Gfx *)func_15095A48((s32)gdl, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
+    gdl = (Gfx *)sprite_draw((s32)gdl, &sprite, (s32)arg1->drawX, (s32)arg1->drawY);
     full = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
     if (full != 0) {
         return original;

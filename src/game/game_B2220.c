@@ -28,7 +28,7 @@ f32 random_fraction(void);
 f32 cosf(f32);
 f32 sinf(f32);
 
-s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6, s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
+s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, u8 *arg6, s32 *arg7, s32 *arg8, s32 arg9, s32 *arg10) {
     s32 update;
     s32 mask;
     f32 dx;
@@ -43,7 +43,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
     update = 1;
     if (gLevel == LEVEL_WMP_BEACH) {
         update = 0;
-        D_800D18A8 = 0;
+        gRespawnAfterDeath = 0;
     }
     if (gMultiplayer != 0 && gMenuState->rules == 0 && D_800E0BE3 != 0) {
         update = 0;
@@ -57,11 +57,11 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         }
     }
     arg1 &= 0xFFF;
-    if (arg1 >= D_800D2128 || arg1 < 0) {
+    if (arg1 >= gRespawnPointCount || arg1 < 0) {
         arg1 = 0;
     }
     if (gRespawnPoints != NULL) {
-        if (gMultiplayer != 0 && D_800D18A8 != 0) {
+        if (gMultiplayer != 0 && gRespawnAfterDeath != 0) {
             s32 count;
             s32 cur;
             s32 player;
@@ -74,11 +74,11 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
             count = 0;
             best = 0;
             if (team == 0) {
-                mask = D_800D2120;
+                mask = gRespawnMaskFirstTeam;
             } else {
-                mask = D_800D2124;
+                mask = gRespawnMaskOtherTeams;
             }
-            for (spawn = 0; spawn < D_800D2128; spawn++) {
+            for (spawn = 0; spawn < gRespawnPointCount; spawn++) {
                 if ((1 << spawn) & mask) {
                     candidates[count++] = spawn;
                 }
@@ -116,7 +116,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         spawn = arg1;
         if (arg2 != 0 && gRespawnPoints[arg1].alternateSpawn != 0) {
             spawn = gRespawnPoints[arg1].alternateSpawn;
-            if (spawn == -1 || spawn >= D_800D2128) {
+            if (spawn == -1 || spawn >= gRespawnPointCount) {
                 spawn = arg1;
             }
             if (arg10 != NULL) {
@@ -143,7 +143,7 @@ s32 func_15084D70(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 *arg5, 
         // RULE-EXCEPTION: constant index, the reference keeps &gMultiplayer in $t1 (lui/addiu at 0x15084DAC, reloaded at 0x150850E4; lbu 0($t1) at 0x15084DB4, 0x15084EB4, 0x150852C0); with arg3[0] below it is rebuilt with lui/lbu at each of the three reads (745; 30 is the relocation-only baseline)
         j = 0;
         *arg8 =gRespawnPoints[spawn].unk_15;
-        if (gMultiplayer != 0 && D_800D18A8 == 0) {
+        if (gMultiplayer != 0 && gRespawnAfterDeath == 0) {
             f32 angle;
             f32 dist;
             f32 offset;
@@ -188,7 +188,7 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
         u8 kind;
     } descriptor;
 
-    func_15084D70(actor->playerIndex, arg1, D_800D18A8, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
+    respawn_choose_point(actor->playerIndex, arg1, gRespawnAfterDeath, position, &spawn.x, &pitch, &facing, &kind, &group, arg2, NULL);
     previous = gActorCurrent;
     previousIndex = gDebugActorIndex;
     gActorCurrent = actor;
@@ -224,7 +224,7 @@ void func_15085430(Actor *actor, s32 arg1, s32 arg2) {
     actor->extraVelocity2Z = 0.0f;
     if (actor->playerIndex != 0xFF) {
         ((GameB21B0Inner *)actor->extension)->unk_23 = group;
-        if (gMultiplayer != 0 && D_800D18A8 != 0) {
+        if (gMultiplayer != 0 && gRespawnAfterDeath != 0) {
             actor_collide_with_actors((u8 *)actor, actor - gActors);
         }
         if (actor->extension->currentAction == 0 && actor->extension->grenadeThrowStage != 4 && actor->extension->grenadeThrowStage != 7) {
@@ -258,7 +258,7 @@ void player_set_stat(s16 arg0, s16 arg1, s32 arg2) {
         record->unk_04 = arg2;
         break;
     case 2:
-        if (D_8008FDBC & 1) {
+        if (gMatchFlags & 1) {
             arg2 = 6;
         }
         record->lives = arg2;
@@ -268,7 +268,7 @@ void player_set_stat(s16 arg0, s16 arg1, s32 arg2) {
         record->lives = (record->lives > 100) ? 100 : record->lives;
         break;
     case 4:
-        if (!(D_8008FDBC & 1)) {
+        if (!(gMatchFlags & 1)) {
             record->lives -= arg2;
         }
         break;
@@ -290,7 +290,7 @@ void player_set_stat(s16 arg0, s16 arg1, s32 arg2) {
         record->score = arg2;
         break;
     case 10:
-        if (gMultiplayer == 0 || D_800E0C20 == 0) {
+        if (gMultiplayer == 0 || gMatchOver == 0) {
             // RULE-EXCEPTION: block, its end keeps sw $t9,0xC($v0) out of the jr delay slot the reference leaves as nop (0x15085960, 0x15085968); record->score += arg2 without the block scores 320 (60 is the relocation-only baseline)
             s32 *score = &record->score;
 
@@ -330,7 +330,7 @@ s32 player_get_stat(s16 arg0, s16 arg1) {
 void func_15085ABC(s16 arg0) {
     s32 i;
 
-    if (D_800D18A8 != 0) {
+    if (gRespawnAfterDeath != 0) {
         return;
     }
     for (i = 0; i < 4; i++) {

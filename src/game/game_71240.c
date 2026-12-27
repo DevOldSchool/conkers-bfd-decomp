@@ -36,7 +36,7 @@ void func_15043D90(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 void matrix_rotate(void *, f32, f32, f32);
 void matrix_to_fixed(void *, s32);
 
-void func_15043E68(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void matrix_rotate_translate_fixed(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     Game71240Work sp18;
 
     matrix_rotate(&sp18, arg1, arg2, arg3);
@@ -45,7 +45,7 @@ void func_15043E68(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
     sp18.m[3][2] = arg6;
     matrix_to_fixed(&sp18, arg0);
 }
-void func_15043EC8(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
+void matrix_scale_translate(Game71240Work *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6) {
     arg0->m[3][0] = arg4;
     arg0->m[3][1] = arg5;
     arg0->m[3][2] = arg6;
@@ -84,7 +84,7 @@ typedef struct Game71240TransformSource {
     s16 dz;
 } Game71240TransformSource;
 
-void func_15043FF0(Vec3f *arg0, Game71240TransformSource *arg1) {
+void matrix_fixed_get_translation(Vec3f *arg0, Game71240TransformSource *arg1) {
     arg0->x = (f32)arg1->x;
     arg0->y = (f32)arg1->y;
     arg0->z = (f32)arg1->z;

@@ -820,7 +820,7 @@ void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
         func_15164F0C(arg4, i, (void *)(s32)&data, arg5, group);
     }
 }
-u8 *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+u8 *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    s16 arg5, s32 arg6, s32 arg7) {
@@ -846,7 +846,7 @@ void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
         do {
             locals.descriptor.viewMask = 1 << var_s0;
             locals.payload.index = var_s0;
-            temp_v0 = func_151D8868(&locals.descriptor, 0x1C, 0xFF, 0);
+            temp_v0 = rumble_effect_create(&locals.descriptor, 0x1C, 0xFF, 0);
             if (temp_v0 != 0) {
                 memcpy(temp_v0 + 0x18, &locals.payload, 0x1CU);
             }

@@ -37,10 +37,10 @@ extern u8 D_8003B239;
 extern u8 D_8003B23A;
 extern u8 D_8003B240[];
 extern u8 D_80084064;
-extern OSPfs D_800BE760[4];
+extern OSPfs gRumblePaks[4];
 extern OSMesgQueue gSerialQueue;
-extern u8 D_800BE944[4];
-extern u8 D_800BE948[4];
+extern u8 gRumbleConnected[4];
+extern u8 gRumbleMotorOn[4];
 extern void *D_800BE990;
 extern u32 __osShutdown;
 

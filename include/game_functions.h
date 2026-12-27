@@ -245,7 +245,7 @@ s32 flat_asset_find_cached_index(s32);
 s32 func_15012720(void);
 void func_1500EE18(struct Game3C230Actor *, s32, s32);
 void func_15036C70(struct Game64120InitState *);
-void func_15043FF0(Vec3f *, struct Game71240TransformSource *);
+void matrix_fixed_get_translation(Vec3f *, struct Game71240TransformSource *);
 s32 func_150490A8(void *);
 void func_1504C854(struct Game77BE0State *);
 void func_1505DFDC(Actor *);

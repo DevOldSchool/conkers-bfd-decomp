@@ -2444,7 +2444,7 @@ typedef struct {
 
 f32 func_1506AD30(void *, f32, u8);
 void func_151AE264(void *);
-void func_151E5FF4(void *, void *, s32);
+void match_record_hit(void *, void *, s32);
 void func_15169070(s32, s32, s32, u8);
 s32 func_1506E46C(void *, s32 *, s32);
 
@@ -2553,7 +2553,7 @@ void func_1505B9C4(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move 
         } else {
             owner = arg0;
         }
-        func_151E5FF4(owner, arg1, action);
+        match_record_hit(owner, arg1, action);
     }
     {
         Game83300TeamNotice notice;

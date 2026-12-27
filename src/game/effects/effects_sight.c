@@ -636,7 +636,7 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 void *func_15164F0C(u8, u8, void *, u8, s32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 s32 func_1505D024(void *, s32, u16, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -706,7 +706,7 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
         event.viewMask = 1;
         event.strength = 8;
         event.updateCallback = -1;
-        func_151D8868(&event, 0, 0xFF, 0);
+        rumble_effect_create(&event, 0, 0xFF, 0);
     }
     if (actor != NULL) {
         func_1505D024(actor, D_800AAC30[state->field94], 0, -1);
@@ -1170,7 +1170,7 @@ void func_151C9DE8(Camera *camera, u8 arg1, s8 arg2, u8 arg3, s32 group) {
     func_150BDE90((s32)camera, arg3, group);
     func_151CB5FC(camera, 2, arg1, arg2, arg3);
     if (gLevel == LEVEL_W1_BEE_CAVERN) {
-        D_8008CD00 = 1;
+        gStoryRadarEnabled = 1;
     }
 }
 void func_15160274(void *, u8);
@@ -1184,7 +1184,7 @@ void func_151C9ED4(void *arg0) {
     func_1515572C((void *)(s32)&sp24, 0x21);
     func_151A561C((void *)(s32)&sp24, 0x21);
     func_151494E0((void *)(s32)&sp24, 0x21);
-    D_8008CD00 = 0;
+    gStoryRadarEnabled = 0;
 }
 
 typedef struct SightTwinPayload {
@@ -1603,7 +1603,7 @@ void sight_warp_apply(SightWarpObject *arg0, void *arg1) {
     if (gPaused != 0 || gPauseRequested != 0) {
         return;
     }
-    if (D_800BEAC2 != 0) {
+    if (gPauseEndFrames != 0) {
         return;
     }
     state = &arg0->warp;

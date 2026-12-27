@@ -78,7 +78,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 1:
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
         hud_queue_layout_at(0x96, 0x56, 1, (s32)"%d", (arg2->first + 59) / 60);
-        D_8008FDBC |= 0x80;
+        gMatchFlags |= 0x80;
         break;
     case 2:
         gTimerDisplayTicks = arg2->first;
@@ -231,9 +231,9 @@ s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 14:
         return func_150887F8();
     case 15:
-        return D_8008FDBC & 0x40;
+        return gMatchFlags & 0x40;
     case 16:
-        return D_800E0BE0[arg2->first];
+        return gOptions[arg2->first];
     case 17:
         return func_1508B194(arg2->first);
     case 20:

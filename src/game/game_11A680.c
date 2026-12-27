@@ -281,8 +281,8 @@ void func_150ED748(Actor *arg0) {
             arg0->targetAngle = arg0->facingAngle - arg0->unk22B * scale;
             arg0->movementControl |= 0x40;
             slot = idx;
-            if ((gMultiplayer) && (idx < 2) && (D_800E0BCE[idx])) {
-                slot = D_800E0BCE[idx];
+            if ((gMultiplayer) && (idx < 2) && (gMatchPartnerSlots[idx])) {
+                slot = gMatchPartnerSlots[idx];
             }
             if (gControllerPressed[slot] & 0x2000) {
                 arg0->unk21C = 0;
@@ -428,8 +428,8 @@ void func_150ED748(Actor *arg0) {
         bestIndex = -1;
         camera = 0;
         count = gPlayerCountWithBots;
-        if ((gMultiplayer) && (other < 2) && (D_800E0BCE[other])) {
-            camera = D_800E0BCE[other] + 1;
+        if ((gMultiplayer) && (other < 2) && (gMatchPartnerSlots[other])) {
+            camera = gMatchPartnerSlots[other] + 1;
         } else {
             if (gControllerPads[other].button & 1) {
                 arg0->extension->turretYaw += step;

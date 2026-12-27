@@ -203,7 +203,7 @@ Game13D350Command *func_151106A8(Game13D350Command *arg0) {
             if (gViewLastIndex != 1) {
                 arg0 = render_fill_rect(arg0, (gScreenWidth >> 1) - 1, 0, (gScreenWidth >> 1) + 1, gScreenHeight);
             }
-            if (D_800BEAC2 != 0) {
+            if (gPauseEndFrames != 0) {
                 arg0 = render_fill_rect(arg0, 0, 0, gScreenWidth, gScreenHeight);
             }
         }

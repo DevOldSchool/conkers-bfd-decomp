@@ -179,7 +179,7 @@ void func_150538CC(Actor *actor) {
                 dz = other->z_position - actor->z_position;
                 dist = dx * dx + dz * dz;
             } else {
-                tracking = (D_8008FDBC & 0x40) != 0;
+                tracking = (gMatchFlags & 0x40) != 0;
                 blend = 0.5f;
             }
             if (actor->counter3 < 10) {
@@ -227,7 +227,7 @@ void func_150538CC(Actor *actor) {
         if (actor->unkB2 &= 1) {
             actor->counter5++;
         }
-        if (D_800E0C20 != 0 || gMenuScreen != 0) {
+        if (gMatchOver != 0 || gMenuScreen != 0) {
             actor->counter5 = 1;
             done = TRUE;
         }
@@ -955,7 +955,7 @@ void func_15055D48(Actor *arg0) {
 
     arg0->extension->overEdge += gFrameSteps;
     if (arg0->extension->overEdge >= 0x8D) {
-        if ((D_800D18A0 |= (1 << (arg0 - gActors))) != 0) {
+        if ((gPlayersOutMask |= (1 << (arg0 - gActors))) != 0) {
             arg0->immune = 0xFF;
             arg0->stunned = 0xFF;
             arg0->disable_run = 0xFF;

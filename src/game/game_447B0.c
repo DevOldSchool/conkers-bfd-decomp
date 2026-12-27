@@ -23,11 +23,11 @@ void func_15017300(s16 arg0, s16 arg1) {
     for (i = 0; i < 16; i++) {
         if ((1 << i) & arg1) {
             player_set_stat(i, 0, gPlayerAppearances[i]);
-            D_800D2457 = D_800D2456 = 6;
-            player_set_stat(i, 5, D_8008726C);
+            gHealthPiecesTarget = gHealthPiecesShown = 6;
+            player_set_stat(i, 5, gStartingHealth);
             player_set_stat(i, 2, gStartingLives);
             if (gMultiplayer != 0) {
-                player_set_stat(i, 9, D_80087264);
+                player_set_stat(i, 9, gStartingScore);
             }
         }
         func_1501748C(arg1);

@@ -64,7 +64,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
             } while (cursor < end);
         }
         if (checksum != 0x80D2D760U) {
-            D_8008FDA8 = -1;
+            gSaveSlotPlaying = -1;
         }
     }
     if (arg4 != 0) {

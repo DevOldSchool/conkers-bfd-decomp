@@ -25,8 +25,8 @@ void func_150186D0(void);
 void func_15042D50(void);
 void func_1509C120(void);
 void random_set_seed(s32);
-void func_151DD970(void);
-void func_151E50C8(void);
+void options_reset(void);
+void menu_init(void);
 void cheat_flags_clear(void);
 
 void func_15007830(void) {
@@ -38,7 +38,7 @@ void func_15007830(void) {
     D_800BE617 = 0;
     scheduler_init(&gGameQueue);
     func_15003570();
-    D_800BEAAB = 0;
+    gLanguage = 0;
     func_10008180();
     func_15000000();
     func_15016588();
@@ -46,7 +46,7 @@ void func_15007830(void) {
     gPendingFrames = 0;
     func_150061B0();
     controller_init();
-    func_151DD970();
+    options_reset();
     font_load(0);
     func_15008A60();
     func_15042D50();
@@ -59,7 +59,7 @@ void func_15007830(void) {
         switch (gLevelChange) {
         case 1:
         case 5:
-            func_151E50C8();
+            menu_init();
             /* fallthrough */
         case 2:
             func_15017498();

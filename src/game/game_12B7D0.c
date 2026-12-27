@@ -132,7 +132,7 @@ void func_151D3E04(void *, f32 *, f32 *, u8, f32);
 void func_150FE794(s32 arg0, s32 arg1, s32 arg2) {
     func_151D3E04((void *) arg0, (f32 *) arg2, (f32 *) &D_800A1FC8, D_80088B94, 0.0f);
 }
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150FE7D4(Actor *arg0) {
     Game205C90EffectParams packet;
@@ -144,6 +144,6 @@ void func_150FE7D4(Actor *arg0) {
         random_u32(arg0);
         packet.strength = 8;
         packet.updateCallback = -1;
-        func_151D8868(&packet, 0, 0xFF, 1);
+        rumble_effect_create(&packet, 0, 0xFF, 1);
     }
 }

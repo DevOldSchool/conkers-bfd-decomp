@@ -89,9 +89,9 @@ Game1A1E50DisplayCommand *func_15174B48(Game1A1E50DisplayCommand *arg0, s32 leve
 /*
  * This unit's complete .data section, 0x8008CD00-0x8008CD84 plus end-of-object padding to 0x8008CD90.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
- * game_3B920, game_BC510 and effects/sight read D_8008CD00 and keep their extern.
+ * game_3B920, game_BC510 and effects/sight read gStoryRadarEnabled and keep their extern.
  */
-u8 D_8008CD00 = 0;
+u8 gStoryRadarEnabled = 0;
 void (*D_8008CD04[])(s32) = {
     NULL,
     level_w2_boilerroom_update,

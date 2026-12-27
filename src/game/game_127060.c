@@ -40,7 +40,7 @@ typedef struct Game127060State {
 } Game127060State;
 
 void *memcpy(void *, const void *, u32);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
@@ -229,7 +229,7 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
         event.viewMask = 1;
         event.strength = 8;
         event.updateCallback = -1;
-        func_151D8868(&event, 0, arg1, group);
+        rumble_effect_create(&event, 0, arg1, group);
     }
     func_15160A58(arg0, 1, &D_800A1CC0, 3, 0x46, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, arg1, group);
 }

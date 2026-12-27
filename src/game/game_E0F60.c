@@ -20,7 +20,7 @@ typedef struct GameE0F60Position {
 void camera_shake(Camera *, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
-void *func_151D8868(Game205C90EffectParams *, s32, u8, s32);
+void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 /* The point func_150B3AB0 passes to matrix_transform_offset, which reads three floats.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -44,7 +44,7 @@ void func_150B3AB0(Actor *arg0, u8 arg1) {
         packet.strength = (random_u32() & 3) + 5;
         packet.updateCallback = -1;
         packet.viewMask = 1;
-        func_151D8868(&packet, 0, arg1, 0);
+        rumble_effect_create(&packet, 0, arg1, 0);
         func_151D3FF4(&position.x, arg1, 0);
     }
 }

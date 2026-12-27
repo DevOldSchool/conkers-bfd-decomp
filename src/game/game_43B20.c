@@ -19,14 +19,14 @@ s32 asset_load_path(SpawnPoint **arg0, s32 arg1, ...);
 void func_15016690(s32 level) {
     u32 count;
 
-    D_800D2120 = -1;
-    D_800D2124 = -1;
+    gRespawnMaskFirstTeam = -1;
+    gRespawnMaskOtherTeams = -1;
     count = asset_load_path(&gRespawnPoints, 3, 0xC, level, 6) / sizeof(SpawnPoint);
-    D_800D2128 = count;
+    gRespawnPointCount = count;
 
     if (count == 0) {
         gRespawnPoints = memory_alloc(sizeof(SpawnPoint), 1, 0, 0);
-        D_800D2128 = 1;
+        gRespawnPointCount = 1;
         if (gSpawnRecords != 0) {
             gRespawnPoints->x = gSpawnRecords->x;
             gRespawnPoints->y = gSpawnRecords->y;

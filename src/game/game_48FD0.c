@@ -12,7 +12,7 @@
 u64 __ll_mul(u64, u64);
 u64 __ull_div(u64, u64);
 s32 osSetTimer(void *, u64, u64, void *, void *);
-void func_1501C0F0(u8, f32, f32);
+void rumble_start(u8, f32, f32);
 
 void func_1501BB20(void) {
     u64 temp_ret;
@@ -27,7 +27,7 @@ void func_1501BB20(void) {
 s32 func_10023440(OSMesgQueue *, OSMesg *, s32);
 void osContGetReadData(OSContPad *);
 void save_process_request(void);
-void func_151DD8C0(void);
+void demo_read_input(void);
 /* SDK message queue and per-channel Pak records; see PR/os_message.h and PR/os_pfs.h. */
 /* SDK OSContPad: a six-byte record, four controller channels. */
 
@@ -66,8 +66,8 @@ OSContPad **controller_read(void) {
             gControllerPads[channel].button = pads[i].button;
             gControllerPads[channel].stick_x = pads[i].stick_x;
             gControllerPads[channel].stick_y = pads[i].stick_y;
-            gControllerPads[channel].button |= D_800BE720[i];
-            D_800BE720[i] = 0;
+            gControllerPads[channel].button |= gPadExtraButtons[i];
+            gPadExtraButtons[i] = 0;
         } else {
             gControllerPads[channel].button = 0;
             gControllerPads[channel].stick_x = 0;
@@ -77,31 +77,31 @@ OSContPad **controller_read(void) {
     for (i = 0; i < 4; i++) {
         value = gControllerPads[i].button;
         x = gControllerPads[i].stick_x;
-        D_800BE930[i] = ~D_800BE708[i] & value;
-        D_800BE918[i].button = value;
-        D_800BE708[i] = value;
+        gPlayerPadPressed[i] = ~gPlayerPadHeld[i] & value;
+        gPlayerPadState[i].button = value;
+        gPlayerPadHeld[i] = value;
         if ((x < 0 ? -x : x) >= 8) {
-            D_800BE918[i].stick_x = x - (x < 0 ? -1 : 1) * 7;
+            gPlayerPadState[i].stick_x = x - (x < 0 ? -1 : 1) * 7;
         } else {
-            D_800BE918[i].stick_x = 0;
+            gPlayerPadState[i].stick_x = 0;
         }
         value = gControllerPads[i].stick_y;
         if ((value < 0 ? -value : value) >= 8) {
-            D_800BE918[i].stick_y = value - (value < 0 ? -1 : 1) * 7;
+            gPlayerPadState[i].stick_y = value - (value < 0 ? -1 : 1) * 7;
         } else {
-            D_800BE918[i].stick_y = 0;
+            gPlayerPadState[i].stick_y = 0;
         }
     }
-    if (gMenuScreen == 2 || D_800E0B95 == 2) {
+    if (gMenuScreen == 2 || gMenuScreenPrevious == 2) {
         mode = 1;
-        func_151DD8C0();
+        demo_read_input();
     } else {
         mode = 0;
     }
     for (i = 0; i < 4; i++) {
         value = gControllerPads[i].button;
-        gControllerPressed[i] = ~D_800BE700[i] & value;
-        D_800BE700[i] = value;
+        gControllerPressed[i] = ~gControllerHeld[i] & value;
+        gControllerHeld[i] = value;
         if (mode == 0) {
             x = gControllerPads[i].stick_x;
             if ((x < 0 ? -x : x) >= 8) {
@@ -120,7 +120,7 @@ OSContPad **controller_read(void) {
     return D_800BE730;
 }
 
-void func_1501C010(u8 arg0, u8 arg1) {
+void rumble_start_level(u8 arg0, u8 arg1) {
     f32 offset;
     f32 first;
     f32 second;
@@ -139,27 +139,27 @@ void func_1501C010(u8 arg0, u8 arg1) {
         first = offset + 2.0f;
         second = 7.0f - offset;
     }
-    func_1501C0F0(arg0, first, second);
+    rumble_start(arg0, first, second);
 }
 
-void func_1501C0F0(u8 arg0, f32 arg1, f32 arg2) {
+void rumble_start(u8 arg0, f32 arg1, f32 arg2) {
     u8 temp_v0;
 
     temp_v0 = gPlayerPads[arg0];
-    if ((temp_v0 < 4) && (D_800BE944[temp_v0] != 0)) {
-        D_800BE93C[temp_v0] = 1;
-        D_800BE950[temp_v0] = 0.0f;
-        D_800BE960[temp_v0] = arg1;
-        D_800BE970[temp_v0] = arg2;
-        D_800BE980[temp_v0] = arg1 + arg2;
+    if ((temp_v0 < 4) && (gRumbleConnected[temp_v0] != 0)) {
+        gRumbleActive[temp_v0] = 1;
+        gRumbleTimer[temp_v0] = 0.0f;
+        gRumbleOnTime[temp_v0] = arg1;
+        gRumbleOffTime[temp_v0] = arg2;
+        gRumblePeriod[temp_v0] = arg1 + arg2;
     }
 }
 
-void func_1501C17C(u8 arg0) {
+void rumble_stop(u8 arg0) {
     u8 temp_v0 = gPlayerPads[arg0];
 
     if ((s32)temp_v0 < 4) {
-        D_800BE93C[temp_v0] = 0;
+        gRumbleActive[temp_v0] = 0;
     }
 }
 s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
@@ -171,83 +171,83 @@ void rumble_update(void) {
     u8 enabled;
 
     for (channel = 0; channel < 4; channel++) {
-        if (D_800BE938 != 0) {
-            if (func_100057E0(&gSerialQueue, &D_800BE760[channel], channel) == 0) {
-                if (D_800BE944[channel] == 0) {
-                    D_800BE944[channel] = 1;
-                    D_800BE93C[channel] = 0;
-                    D_800BE940[channel] = 0;
-                    D_800BE948[channel] = 0;
-                    D_800BE950[channel] = 0.0f;
-                    D_800BE960[channel] = 1.0f;
-                    D_800BE970[channel] = 1.0f;
-                    D_800BE980[channel] = 2.0f;
-                    func_10005570(&D_800BE760[channel]);
+        if (gRumbleProbe != 0) {
+            if (func_100057E0(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
+                if (gRumbleConnected[channel] == 0) {
+                    gRumbleConnected[channel] = 1;
+                    gRumbleActive[channel] = 0;
+                    gRumblePreviousActive[channel] = 0;
+                    gRumbleMotorOn[channel] = 0;
+                    gRumbleTimer[channel] = 0.0f;
+                    gRumbleOnTime[channel] = 1.0f;
+                    gRumbleOffTime[channel] = 1.0f;
+                    gRumblePeriod[channel] = 2.0f;
+                    func_10005570(&gRumblePaks[channel]);
                 }
             } else {
-                D_800BE944[channel] = 0;
+                gRumbleConnected[channel] = 0;
             }
         }
-        if (D_800BE944[channel] != 0) {
-            if (D_800BEAC3 != 0 || D_800E0A00 != 0) {
-                func_100057E0(&gSerialQueue, &D_800BE760[channel], channel);
-                func_10005570(&D_800BE760[channel]);
-                D_800BE948[channel] = 0;
-                D_800BE93C[channel] = 0;
+        if (gRumbleConnected[channel] != 0) {
+            if (gPauseStarted != 0 || gRumbleStopRequested != 0) {
+                func_100057E0(&gSerialQueue, &gRumblePaks[channel], channel);
+                func_10005570(&gRumblePaks[channel]);
+                gRumbleMotorOn[channel] = 0;
+                gRumbleActive[channel] = 0;
             }
-            if (gPauseRequested == 0 && gPaused == 0 && D_800BEAC2 == 0 &&
-                D_800BEAC3 == 0 && D_800E0A00 == 0) {
-                switch (D_800BE93C[channel]) {
+            if (gPauseRequested == 0 && gPaused == 0 && gPauseEndFrames == 0 &&
+                gPauseStarted == 0 && gRumbleStopRequested == 0) {
+                switch (gRumbleActive[channel]) {
                 case 0:
-                    if (D_800BE940[channel] == 1) {
-                        func_100057E0(&gSerialQueue, &D_800BE760[channel], channel);
-                        func_10005570(&D_800BE760[channel]);
-                        D_800BE948[channel] = 0;
+                    if (gRumblePreviousActive[channel] == 1) {
+                        func_100057E0(&gSerialQueue, &gRumblePaks[channel], channel);
+                        func_10005570(&gRumblePaks[channel]);
+                        gRumbleMotorOn[channel] = 0;
                     }
                     break;
                 case 1:
-                    D_800BE950[channel] += gFrameTimeStep;
-                    while (D_800BE980[channel] < D_800BE950[channel]) {
-                        D_800BE950[channel] -= D_800BE980[channel];
+                    gRumbleTimer[channel] += gFrameTimeStep;
+                    while (gRumblePeriod[channel] < gRumbleTimer[channel]) {
+                        gRumbleTimer[channel] -= gRumblePeriod[channel];
                     }
-                    enabled = (D_800BE960[channel] <= D_800BE950[channel]) ? 0 : 1;
+                    enabled = (gRumbleOnTime[channel] <= gRumbleTimer[channel]) ? 0 : 1;
                     if (enabled != 0) {
-                        if (D_800BE948[channel] == 0) {
-                            func_100056A0(&D_800BE760[channel]);
+                        if (gRumbleMotorOn[channel] == 0) {
+                            func_100056A0(&gRumblePaks[channel]);
                         }
-                    } else if (D_800BE948[channel] == 1) {
-                        func_10005570(&D_800BE760[channel]);
+                    } else if (gRumbleMotorOn[channel] == 1) {
+                        func_10005570(&gRumblePaks[channel]);
                     }
-                    D_800BE948[channel] = enabled;
+                    gRumbleMotorOn[channel] = enabled;
                     break;
                 }
             }
-            D_800BE940[channel] = D_800BE93C[channel];
+            gRumblePreviousActive[channel] = gRumbleActive[channel];
         }
     }
-    D_800BE938 = 0;
-    D_800BEAC3 = 0;
-    D_800E0A00 = 0;
+    gRumbleProbe = 0;
+    gPauseStarted = 0;
+    gRumbleStopRequested = 0;
 }
 
-void func_1501C17C(u8);
+void rumble_stop(u8);
 
 void func_1501C53C(void) {
     u8 i;
 
     for (i = 0; i < 4; i++) {
-        func_1501C17C(i);
+        rumble_stop(i);
     }
 }
 void memory_free(s32);
-void func_150064E0(void);
-void func_15007168(void);
+void save_start_new_game(void);
+void match_settings_reset(void);
 s32 eeprom_write_poll(s32);
 void save_load_record(s8);
 void save_write_slot(s32);
-void func_1500707C(s8);
-void func_1500727C(void);
-void func_15007360(void);
+void save_erase_slot(s8);
+void match_settings_load(void);
+void match_settings_save(void);
 void options_load(void);
 void options_save(void);
 u8 osEepromProbe(OSMesgQueue *);
@@ -281,9 +281,9 @@ void save_process_request(void) {
                 count--;
             }
             if (gSaveRequest == 1) {
-                func_150064E0();
+                save_start_new_game();
             } else if (gSaveRequest == 4) {
-                func_15007168();
+                match_settings_reset();
             }
             gSaveRequest = 0;
         } else {
@@ -295,13 +295,13 @@ void save_process_request(void) {
                     save_write_slot(gSaveRequestSlot);
                     break;
                 case 3:
-                    func_1500707C(gSaveRequestSlot);
+                    save_erase_slot(gSaveRequestSlot);
                     break;
                 case 4:
-                    func_1500727C();
+                    match_settings_load();
                     break;
                 case 5:
-                    func_15007360();
+                    match_settings_save();
                     break;
                 case 6:
                     options_load();
@@ -311,9 +311,9 @@ void save_process_request(void) {
                     break;
             }
             gSaveRequest = 0;
-            if (D_800BE3F0 != NULL) {
-                memory_free((s32)(D_800BE3F0 - 8));
-                D_800BE3F0 = NULL;
+            if (gCutsceneCounts != NULL) {
+                memory_free((s32)(gCutsceneCounts - 8));
+                gCutsceneCounts = NULL;
             }
         }
     }

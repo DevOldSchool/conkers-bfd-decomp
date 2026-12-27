@@ -1533,7 +1533,7 @@ typedef struct MenuState {
     /* 0x3F */ s8  setupScreen;  // screen of the match menu: 0 match list, 1 teams, 2 settings, 3 results after a match, 4 players joining, 5 number of added players
     /* 0x40 */ s8  drawnSetupScreen;  // setupScreen before this update, for drawing
     s8  cursor;
-    s8  rules;  // index of the chosen rules in D_800AB68C
+    s8  rules;  // index of the chosen rules in gMatchRules
     s8  unk_43;
     s8  unk_44;
     u8  pad45;
@@ -1543,9 +1543,9 @@ typedef struct MenuState {
 
 /* One player's match values, written by player_set_stat and read by player_get_stat. */
 typedef struct PlayerRecord {
-    /* 0x0 */ s32 appearance;  // selects the actor kind, as in D_800AB57C
+    /* 0x0 */ s32 appearance;  // selects the actor kind, as in gMenuCharacterTable
     s32 unk_04;
-    /* 0x8 */ s8  lives;  // adding stops at 100; with bit 0 of D_8008FDBC it is set to 6 and never taken from
+    /* 0x8 */ s8  lives;  // adding stops at 100; with bit 0 of gMatchFlags it is set to 6 and never taken from
     /* 0x9 */ s8  health;  // copy of the actor's health; adding stops at 99, taking away stops at 0
     u8  unk_0A;
     u8  pad0B;

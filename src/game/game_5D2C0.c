@@ -17,7 +17,7 @@ s32 func_1502FE10(s32 arg0, void *arg1, void *arg2, void **arg3, void *arg4, s32
     s32 *header;
     s32 index;
 
-    if (D_800DF7D0[arg0] == 0) {
+    if (gSharedModelUsers[arg0] == 0) {
         header = (s32 *)asset_load_relocated(0, 0, 0, 2, 9, arg0);
         if (header == 0) {
             return 1;
@@ -26,16 +26,16 @@ s32 func_1502FE10(s32 arg0, void *arg1, void *arg2, void **arg3, void *arg4, s32
         *(u8 *)arg2 = (u32)header[1] >> 2;
         for (index = 0; index < *(u8 *)arg2; index++) {
             (*(s32 **)arg1)[index] += (s32)header;
-            func_1510CE60((*(s32 **)arg1)[index], 0, 1, 0x3E, &D_800DF9B8[arg0]);
+            func_1510CE60((*(s32 **)arg1)[index], 0, 1, 0x3E, &gSharedModelTextures[arg0]);
             func_15168E54((*(s32 **)arg1)[index], header);
         }
-        D_800E0148[arg0] = header;
+        gSharedModels[arg0] = header;
     } else {
-        header = D_800E0148[arg0];
+        header = gSharedModels[arg0];
         *(s32 *)arg1 = header[0];
         *(u8 *)arg2 = (u32)header[1] >> 2;
     }
-    D_800DF7D0[arg0] += 1;
+    gSharedModelUsers[arg0] += 1;
     *arg3 = &header[6];
     if (arg4 != 0) {
         *(s32 *)arg4 = header[4];
@@ -98,7 +98,7 @@ s32 func_1502FFD8(ActorAttachment *arg0, Actor *arg1) {
 }
 void func_15031C14(ActorAttachment *);
 void memory_set_tag(s32, s32);
-void func_1518CA04(s32);
+void shared_model_release(s32);
 
 void func_15030158(ActorAttachment *attachment, s32 arg1) {
     if (arg1 == 0) {
@@ -117,7 +117,7 @@ void func_15030158(ActorAttachment *attachment, s32 arg1) {
         if (attachment->model != NULL) {
             func_1503F7B8(attachment->model);
         }
-        func_1518CA04(attachment->type);
+        shared_model_release(attachment->type);
     }
     // RULE-EXCEPTION: value-neutral casts on matrices and reflections, the reference tests and passes one copy in $a0, but loads placement twice; with pointers all three are loaded once
     if ((s32)attachment->matrices != 0) {

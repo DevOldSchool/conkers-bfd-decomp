@@ -11,7 +11,7 @@
 
 void func_15096970(void);
 void func_1509C120(void);
-void func_1509C3A0(void);
+void save_update_checkpoint(void);
 EventScript *task_start(s32, s32);
 s32 task_check_dependencies(s32);
 
@@ -29,7 +29,7 @@ void task_start_level_list(s16 arg0, s32 arg1) {
         }
         task_start(gLevelTasks[index], context);
     }
-    func_1509C3A0();
+    save_update_checkpoint();
     gLastActivity = 0;
 }
 EventScript *task_find_script(s16);                  /* extern */
@@ -310,8 +310,8 @@ loop_tail:
             index++;
         } while (index < (s32)gEventScripts.count);
     }
-    if (D_800D2F58 != 0) {
-        D_800D2F58 = 0;
+    if (gTasksChanged != 0) {
+        gTasksChanged = 0;
         task_start_level_list(D_800BE9F2, 0);
     }
     D_800D3858 = 0;
@@ -419,21 +419,21 @@ void func_1509C228(void) {
     event_script_command(2, 0x2000, 0x36, 1, 1);
 }
 
-s32 func_1509C2A4(void) {
-    if ((gLevel == LEVEL_W2_MOLEHOLE) || (gLevel == LEVEL_INTRO_CUTSCENE) || (gLevel == LEVEL_HITS_TEST) || (gLevel == LEVEL_W2_WARZONE) || (gLevel == LEVEL_W2_MISSILE_SILO) || (gLevel == LEVEL_W1_DOG_FISH_NURSERY) || (gLevel == LEVEL_W3_ED_TEST) || (gLevel == LEVEL_MARK_TEST) || (gLevel == LEVEL_W5_THRONE_ROOM) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_FRONTEND) || (gLevel == LEVEL_PRESENT_CUTSCENE) || (gLevel == LEVEL_FRONTEND_CUTSCENE) || (gLevel == LEVEL_WFRONTEND_TABLE) || (gLevel == LEVEL_WFRONTEND_HELL) || (gLevel == LEVEL_WMP_TANK) || (gLevel == LEVEL_GENERIC_CUTSCENES) || (gLevel == LEVEL_WMP_ARENA) || (gLevel == LEVEL_WMP_BEACH) || (gLevel == LEVEL_WMP_MAIN_WAR) || (gLevel == LEVEL_WMP_BEACH_WAR) || (gLevel == LEVEL_WMP_VOLCANO_RACE) || (gLevel == LEVEL_WMP_TUNNELS) || (gLevel == LEVEL_W5_BLADE_BOARDROOM) || (gLevel == LEVEL_WMP_HAUNTED_HOUSE) || (gLevel == LEVEL_WMP_RAPTOR) || (D_800D2E44 != 0)) {
+s32 level_allows_saving(void) {
+    if ((gLevel == LEVEL_W2_MOLEHOLE) || (gLevel == LEVEL_INTRO_CUTSCENE) || (gLevel == LEVEL_HITS_TEST) || (gLevel == LEVEL_W2_WARZONE) || (gLevel == LEVEL_W2_MISSILE_SILO) || (gLevel == LEVEL_W1_DOG_FISH_NURSERY) || (gLevel == LEVEL_W3_ED_TEST) || (gLevel == LEVEL_MARK_TEST) || (gLevel == LEVEL_W5_THRONE_ROOM) || (gLevel == LEVEL_WMP_HEIST) || (gLevel == LEVEL_FRONTEND) || (gLevel == LEVEL_PRESENT_CUTSCENE) || (gLevel == LEVEL_FRONTEND_CUTSCENE) || (gLevel == LEVEL_WFRONTEND_TABLE) || (gLevel == LEVEL_WFRONTEND_HELL) || (gLevel == LEVEL_WMP_TANK) || (gLevel == LEVEL_GENERIC_CUTSCENES) || (gLevel == LEVEL_WMP_ARENA) || (gLevel == LEVEL_WMP_BEACH) || (gLevel == LEVEL_WMP_MAIN_WAR) || (gLevel == LEVEL_WMP_BEACH_WAR) || (gLevel == LEVEL_WMP_VOLCANO_RACE) || (gLevel == LEVEL_WMP_TUNNELS) || (gLevel == LEVEL_W5_BLADE_BOARDROOM) || (gLevel == LEVEL_WMP_HAUNTED_HOUSE) || (gLevel == LEVEL_WMP_RAPTOR) || (gSavingDisabled != 0)) {
         return 0;
     }
     return 1;
 }
 
-void func_1509C3A0(void) {
-    if ((D_800D2E43 != 0) && (D_800D2E44 == 0) &&
-        (func_1509C2A4() != 0)) {
+void save_update_checkpoint(void) {
+    if ((gSavePending != 0) && (gSavingDisabled == 0) &&
+        (level_allows_saving() != 0)) {
         gCheckpointLevel = gNextLevel;
         if (gPendingCutscene == 0) {
-            save_request_write(D_8008FDA8);
+            save_request_write(gSaveSlotPlaying);
         }
-        D_800D2E43 = 0;
+        gSavePending = 0;
     }
 }
 s32 func_1509C414(s32 arg0) {

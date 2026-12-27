@@ -165,10 +165,10 @@ void func_15129C30(Game1570E0Camera *arg0) {
                   (s32)&arg0->result640, 0, arg0->x, arg0->y, arg0->z, arg0->y, 0, 0, -10000.0f, arg0->y);
 }
 
-void func_151E6C1C(s32);
+void menu_update_camera(s32);
 
 void func_1512A360(Camera *arg0) {
-    func_151E6C1C(arg0->viewIndex);
+    menu_update_camera(arg0->viewIndex);
 }
 
 /*
