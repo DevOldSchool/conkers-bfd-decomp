@@ -520,21 +520,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
         }
     }
 }
-typedef struct Game1E73B0SoundRecord {
-    /* 0x00 */ u16 sound;
-    /* 0x02 */ s16 x;
-    /* 0x04 */ s16 y;
-    /* 0x06 */ s16 z;
-    /* 0x08 */ u8 pad08[8];
-    /* 0x10 */ u32 flags;
-    /* 0x14 */ u8 pad14[4];
-    /* 0x18 */ Actor *owner;
-    /* 0x1C */ u32 key;
-    /* 0x20 */ u8 pad20[4];
-    /* 0x24 */ u16 handle;
-} Game1E73B0SoundRecord;
-
-s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
 void func_151BB044(Actor *arg0) {
@@ -552,9 +538,9 @@ void sound_stop(u16);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
-    Actor *owner = record->owner;
+    Actor *owner = ((SoundSource *)arg0)->owner;
     s32 state;
     s32 prev;
     s32 next;
@@ -564,6 +550,7 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
     s32 rising;
 
     if ((owner != NULL) && (owner->health != 0)) {
+        SoundSource *record = arg0;
         s32 changed;
 
         state = 0;

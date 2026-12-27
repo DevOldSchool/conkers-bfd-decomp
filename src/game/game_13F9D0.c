@@ -311,9 +311,9 @@ typedef struct {
     f32 field_3C;
 } Game13F9D0Matrix;
 
-void *func_151733D8(void *, s32);
+Gfx *func_151733D8(Gfx *, s32);
 s32 placed_object_draw(s32, PlacedObject *, s32, s32, s32, s32);
-s32 func_1515E544(s32, s32, u8, u8, void *);
+u32 *func_1515E544(u32 *, s32, u8, u8, s32);
 
 s32 player_get_stat(s16, s16);
 void matrix_to_fixed(void *, s32);
@@ -399,7 +399,7 @@ typedef struct Game13F9D0Command {
     u32 word1;
 } Game13F9D0Command;
 
-Game13F9D0Command *placed_object_draw_all(Game13F9D0Command *arg0, s32 arg1, s16 arg2) {
+Gfx *placed_object_draw_all(Gfx *arg0, s32 arg1, s16 arg2) {
     s32 viewOffset;
     s32 flags;
     s32 index;
@@ -411,17 +411,17 @@ Game13F9D0Command *placed_object_draw_all(Game13F9D0Command *arg0, s32 arg1, s16
         flags = 0x10;
     }
     arg0 = func_151733D8(arg0, 0);
-    { Game13F9D0Command *command = arg0++; command->word0 = 0xD9A3FFFF; command->word1 = 0; }
-    { Game13F9D0Command *command = arg0++; command->word0 = 0xD9FFFFFF; command->word1 = 0x20000; }
+    gSPClearGeometryMode(arg0++, 0x400000 | G_LOD | G_TEXTURE_GEN_LINEAR | G_TEXTURE_GEN);
+    gSPSetGeometryMode(arg0++, G_LIGHTING);
     viewOffset = arg2 * 4;
     table = (PlacedDrawEntry ***)((u8 *)D_80089240 + viewOffset);
-    arg0 = (Game13F9D0Command *)func_1515E544((s32)arg0, *(s32 *)((u8 *)D_800D9E10 + viewOffset), D_800D9E20, D_800D9E21, &D_800D9BD0[arg2][gFrameBufferIndex]);
+    arg0 = (Gfx *)func_1515E544((u32 *)arg0, *(s32 *)((u8 *)D_800D9E10 + viewOffset), D_800D9E20, D_800D9E21, (s32)&D_800D9BD0[arg2][gFrameBufferIndex]);
     for (index = 0; index < gPlacedObjectDrawCounts[arg2]; index++) {
-        arg0 = (Game13F9D0Command *)placed_object_draw((s32)arg0, &gPlacedObjects[(**table)[index].index], (s32)(*D_80089250[gFrameBufferIndex] + ((**table)[index].index << 6)), arg2, (**table)[index].viewDepth, flags);
+        arg0 = (Gfx *)placed_object_draw((s32)arg0, &gPlacedObjects[(**table)[index].index], (s32)(*D_80089250[gFrameBufferIndex] + ((**table)[index].index << 6)), arg2, (**table)[index].viewDepth, flags);
     }
-    { Game13F9D0Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)&gMatrixIdentity; }
-    { Game13F9D0Command *command = arg0++; command->word0 = 0xD9AFFDFF; command->word1 = 0; }
-    { Game13F9D0Command *command = arg0++; command->word0 = 0xD9FFFFFF; command->word1 = 0x20000; }
+    gSPMatrix(arg0++, &gMatrixIdentity, G_MTX_MODELVIEW | G_MTX_LOAD | G_MTX_NOPUSH);
+    gSPClearGeometryMode(arg0++, 0x400000 | G_LOD | G_CULL_FRONT);
+    gSPSetGeometryMode(arg0++, G_LIGHTING);
     return arg0;
 }
 s32 func_1511FC2C(s32, f32, f32, f32, f32, s32);

@@ -348,27 +348,29 @@ typedef struct Game1944C0RenderInput {
     u8 field23;
 } Game1944C0RenderInput;
 
-typedef struct {
-    s16 values[5];
-    u8 field1E;
-    u8 pad0B[2];
-    s8 field21;
-    u8 pad0E[2];
-} Game1944C0RenderVals;
+typedef struct Game1944C0DrawParams {
+    s16 pos[3];
+    s16 scaleX, scaleY;
+    u8 alpha;
+    u8 step;
+    u8 frame;
+    u8 flags;
+    ResolvedTexture *texture;  /* 0x10, stored by texture_source_resolve and read by sprite_compute_screen_rect */
+} Game1944C0DrawParams;
 
 /* The definition in game_16EE20.c takes the texture record as s32. A pointer here matches the 0x10 field that func_15168118
- * passes; with an s32 parameter and a cast at the call that function scores 2184. */
+ * passes; with an s32 parameter and a cast at the call that function scores 2164. */
 s32 render_load_texture(s32, TextureSource *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
-void *render_set_other_mode(void *, s32, s32, u8 *);
-void *func_15095760(void *, s16 *);
+Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
+struct GameC2350Command;
+struct GameC2350Command *func_15095760(struct GameC2350Command *, s16 *);
 
 void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
-    void *object;
-    Game1944C0RenderVals vals;
+    Game1944C0DrawParams vals;
     TextureSource *source;
     s16 frame;
     s32 value;
-    s32 *flags;
+    void *object;
     s32 mode;
     u32 texture;
 
@@ -382,24 +384,23 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     value = 1;
     frame = arg1->frame;
     source = arg1->source;
-    object = (void *) render_load_texture(arg0, source, frame << 8, 2, 0x100, 0x100,
-                          source->image.table[frame >> 8], 5, (s32) vals.values,
+    object = (void *) render_load_texture(arg0, source, frame * 0x100, 2, 0x100, 0x100,
+                          source->image.table[frame >> 8], 5, (s32) &vals,
                           (u8 *) &value, 3);
-    vals.values[0] = arg1->values[0];
-    vals.values[1] = arg1->values[1];
-    vals.values[2] = arg1->values[2];
-    vals.values[3] = arg1->values[3];
-    vals.values[4] = arg1->values[4];
-    vals.field1E = arg1->field23;
-    vals.field21 = 0;
+    vals.pos[0] = arg1->values[0];
+    vals.pos[1] = arg1->values[1];
+    vals.pos[2] = arg1->values[2];
+    vals.scaleX = arg1->values[3];
+    vals.scaleY = arg1->values[4];
+    vals.alpha = arg1->field23;
+    vals.flags = 0;
     if (arg1->field22 != 0xFF) {
         mode = 3;
     } else if (arg1->field22 == 0xFF) {
         mode = 9;
     }
-    flags = gRenderModes[mode];
-    object = render_set_other_mode(object, 0x2C00, flags[0] | flags[1] | 4, (u8 *) &value);
-    func_15095760(object, vals.values);
+    object = render_set_other_mode(object, 0x2C00, gRenderModes[mode][0] | gRenderModes[mode][1] | 4, (u8 *) &value);
+    func_15095760(object, vals.pos);
 }
 /* Call context: bcopy: unique active project prototype */
 
@@ -515,21 +516,14 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         effect_destroy(arg0);
     }
 }
-void *render_set_combine_mode(void *, u8, u8 *);
-void *render_set_geometry_mode(void *, s32, s32);
-void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
-void *render_set_prim_color(void *, s32, s32, s32, s32, s32, s32, u8 *);
+Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
+Gfx *render_set_geometry_mode(Gfx *, s32, s32);
+Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
+Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-typedef struct Game1944C0DrawParams {
-    s16 x, y, z;
-    s16 scaleX, scaleY;
-    u8 padA[3];
-    u8 flags;
-} Game1944C0DrawParams;
 void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
-    u32 image;
     Game1944C0DrawParams params;
     s32 scale;
     f32 angle;
@@ -541,9 +535,9 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     s32 envRed;
     s32 envGreen;
     s32 envBlue;
-    s32 cycle;
     s32 base;
     f32 pitch;
+    u32 image;
 
     params.flags = 0;
     if (arg1->flags & 4) {
@@ -572,9 +566,9 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
         }
         gdl = (void *)render_load_texture((s32)gdl, arg1->source, arg1->frame * 0x100, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
     }
-    params.x = arg1->x;
-    params.y = arg1->y;
-    params.z = arg1->z;
+    params.pos[0] = arg1->x;
+    params.pos[1] = arg1->y;
+    params.pos[2] = arg1->z;
     scale = arg1->scaleX;
     if (scale < 0) {
         angle = fabsf(gCameras[arg2].viewYaw + (arg1->unk_18 & 0xFF) * 1.40625f);
@@ -608,6 +602,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     if (arg1->flags & 0x100) {
         u8 mode;
         u8 kind;
+        s32 cycle;
 
         // Low half of unk_14, paired with the high half below. The store to a u8 makes the mask redundant and the compiler
         // deletes it, but it takes a temporary: without it 0x151683A4 and $t1,$v0,$at takes $t9 (score 385)
@@ -661,7 +656,8 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
         envGreen = 0;
         envBlue = 0;
     }
-    return func_15095760(render_set_env_color(gdl, envRed, envGreen, envBlue, 0, &changed), &params.x);
+    gdl = render_set_env_color(gdl, envRed, envGreen, envBlue, 0, &changed);
+    return func_15095760(gdl, params.pos);
 }
 
 void func_1516865C(Game1944C0SpritePacket *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4) {
@@ -936,7 +932,7 @@ void *func_15168C4C(Game1944C0Command *gdl, Game1944C0RenderState *arg1, s32 arg
     case 2: texture = 0x504A50; break;
     }
     loaded = 0;
-    result = render_set_other_mode(gdl, 0x8ACA0, texture, &loaded);
+    result = (Game1944C0Command *)render_set_other_mode((Gfx *)gdl, 0x8ACA0, texture, &loaded);
     gdl = result;
     if (arg1->mode == 1) {
         { Game1944C0Command *command = gdl++; command->w0 = 0xFC123824; command->w1 = 0xFF73FFFF; }
