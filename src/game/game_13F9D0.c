@@ -313,7 +313,8 @@ typedef struct {
 
 Gfx *func_151733D8(Gfx *, s32);
 s32 placed_object_draw(s32, PlacedObject *, s32, s32, s32, s32);
-u32 *func_1515E544(u32 *, s32, u8, u8, s32);
+struct Game18A8F0LightOutput;
+Gfx *func_1515E544(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 
 s32 player_get_stat(s16, s16);
 void matrix_to_fixed(void *, s32);
@@ -415,7 +416,8 @@ Gfx *placed_object_draw_all(Gfx *arg0, s32 arg1, s16 arg2) {
     gSPSetGeometryMode(arg0++, G_LIGHTING);
     viewOffset = arg2 * 4;
     table = (PlacedDrawEntry ***)((u8 *)D_80089240 + viewOffset);
-    arg0 = (Gfx *)func_1515E544((u32 *)arg0, *(s32 *)((u8 *)D_800D9E10 + viewOffset), D_800D9E20, D_800D9E21, (s32)&D_800D9BD0[arg2][gFrameBufferIndex]);
+    arg0 = func_1515E544(arg0, (struct Game18A8F0LightOutput *)D_800D9E10[arg2], D_800D9E20,
+                         D_800D9E21, &D_800D9BD0[arg2][gFrameBufferIndex]);
     for (index = 0; index < gPlacedObjectDrawCounts[arg2]; index++) {
         arg0 = (Gfx *)placed_object_draw((s32)arg0, &gPlacedObjects[(**table)[index].index], (s32)(*D_80089250[gFrameBufferIndex] + ((**table)[index].index << 6)), arg2, (**table)[index].viewDepth, flags);
     }

@@ -130,6 +130,8 @@ Game18A8F0Command *func_1515D6D0(Game18A8F0Command *arg0, s32 arg1) {
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(D_800DCD10[3], 0); }
     return arg0;
 }
+/* light_alloc_array reserves 0x60 bytes per light for two frame buffers.
+ * Both light passes use a 0x30-byte DMA stride, twice the F3DEX2 light slot in DMEM. */
 typedef struct Game18A8F0LightOutput {
     u8 color[3];
     u8 unk_3;
@@ -151,9 +153,9 @@ void func_1515EC78(PointLight *, s32, Game18A8F0LightOutput *, s32, s32, s32, s3
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
-Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
-                                 Game18A8F0LightOutput *lights, s32 maxLights, u8 *ambient, s8 *countOut,
-                                 s32 mask, u8 *history, s32 flags, PointLight **listOut) {
+Gfx *func_1515D914(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
+                   Game18A8F0LightOutput *lights, s32 maxLights, Ambient *ambient, u8 *countOut,
+                   s32 mask, u8 *history, s32 flags, PointLight **listOut) {
     s32 i;
     s32 k;
     s32 count;
@@ -201,7 +203,7 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
             }
             history[i] = col[i];
         }
-        ambient[i] = ambient[i + 4] = col[i];
+        ambient->l.col[i] = ambient->l.colc[i] = col[i];
     }
     for (i = 0; i < maxLights; i++) {
         dist[i] = 0x7FFFFFFF;
@@ -293,12 +295,12 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
                 *countOut = count + extra + 1;
             }
         }
-        { Game18A8F0Command *command = gdl++; command->w0 = 0xDB020000; command->w1 = (count + extra) * 0x30 + 0x30; }
+        gMoveWd(gdl++, G_MW_NUMLIGHT, G_MWO_NUMLIGHT, (count + extra) * sizeof(*lights) + sizeof(*lights));
     } else {
         if (countOut != NULL) {
             *countOut = count;
         }
-        { Game18A8F0Command *command = gdl++; command->w0 = 0xDB020000; command->w1 = count * 0x30; }
+        gMoveWd(gdl++, G_MW_NUMLIGHT, G_MWO_NUMLIGHT, count * sizeof(*lights));
     }
     if (maxLights != 0) {
         Game18A8F0LightOutput *light = &lights[gFrameBufferIndex * maxLights + count];
@@ -331,14 +333,16 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
                     func_1515EC78(node, viewport, light, x, y, z, flags);
                     break;
             }
-            { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)light; }
+            gDma2p(gdl++, G_MOVEMEM, light, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
             light++;
         }
         if (extra != 0) {
-            { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)D_800DCD40; }
+            gDma2p(gdl++, G_MOVEMEM, D_800DCD40, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
         }
-        { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)((i + extra + 1) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)&lights[gFrameBufferIndex * maxLights + i]; }
-        { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)((i + extra + 2) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)ambient; }
+        gDma2p(gdl++, G_MOVEMEM, &lights[gFrameBufferIndex * maxLights + i], sizeof(*lights), G_MV_LIGHT,
+               (i + extra + 1) * sizeof(*lights) + G_MVO_L0);
+        gDma2p(gdl++, G_MOVEMEM, ambient, sizeof(*lights), G_MV_LIGHT,
+               (i + extra + 2) * sizeof(*lights) + G_MVO_L0);
     }
     return gdl;
 }
@@ -414,7 +418,7 @@ void func_1515E43C(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4,
     }
 }
 
-u32 *func_1515E544(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+Gfx *func_1515E544(Gfx *arg0, const Game18A8F0LightOutput *arg1, u8 arg2, u8 arg3, const Ambient *arg4) {
     s32 count;
     s32 special;
     s32 index;
@@ -425,15 +429,18 @@ u32 *func_1515E544(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     } else {
         special = 0;
     }
-    { u32 *command = arg0; arg0 += 2; command[0] = 0xDB020000; command[1] = count * 0x30; }
+    gMoveWd(arg0++, G_MW_NUMLIGHT, G_MWO_NUMLIGHT, count * sizeof(*arg1));
     for (index = 0; index < count - special - 1; index++) {
-        u32 *command = arg0; arg0 += 2; command[0] = ((((u32)(index * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = ((gFrameBufferIndex * arg2 + index) * 0x30) + arg1;
+        gDma2p(arg0++, G_MOVEMEM, &arg1[gFrameBufferIndex * arg2 + index], sizeof(*arg1), G_MV_LIGHT,
+               index * sizeof(*arg1) + G_MVO_L2);
     }
     if (special != 0) {
-        u32 *command = arg0; arg0 += 2; command[0] = ((((u32)(index * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = (u32)D_800DCD40;
+        gDma2p(arg0++, G_MOVEMEM, D_800DCD40, sizeof(*arg1), G_MV_LIGHT, index * sizeof(*arg1) + G_MVO_L2);
     }
-    { u32 *command = arg0; arg0 += 2; command[0] = ((((u32)((index + special + 1) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = ((gFrameBufferIndex * arg2 + index) * 0x30) + arg1; }
-    { u32 *command = arg0; arg0 += 2; command[0] = ((((u32)((index + special + 2) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = arg4; }
+    gDma2p(arg0++, G_MOVEMEM, &arg1[gFrameBufferIndex * arg2 + index], sizeof(*arg1), G_MV_LIGHT,
+           (index + special + 1) * sizeof(*arg1) + G_MVO_L0);
+    gDma2p(arg0++, G_MOVEMEM, arg4, sizeof(*arg1), G_MV_LIGHT,
+           (index + special + 2) * sizeof(*arg1) + G_MVO_L0);
     return arg0;
 }
 

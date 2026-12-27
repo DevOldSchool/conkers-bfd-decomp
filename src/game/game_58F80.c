@@ -518,7 +518,9 @@ void *func_1502F01C(Game58F80Command *, s32);
 void *func_1502F9FC(Game58F80Command *, s32);
 void func_1502FD70(void *);
 s32 attachment_draw_for_actor(s32, void *, s32, s32);
-s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
+struct Game18A8F0LightOutput;
+Gfx *func_1515D914(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
+                   Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 void guMtxIdent(void *);
 
 void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3, s32 arg4, s32 *arg5, s32 arg6, s32 arg7) {
@@ -598,7 +600,10 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
         if (D_800D9900 != 0) {
             flags |= 8;
         }
-        dl = (Game58F80Command *)func_1515D914((s32)dl, (s32)viewport, (s32)actor->x_position, (s32)actor->y_position, (s32)actor->z_position, actor->groundMaterial, (s32)actor->viewLights[(s32)viewport], actor->lightCounts[0], (s32)actor->ambientLight + gFrameBufferIndex * 8, &actor->lightCounts[1], 2, (s32)actor->ambientColor, flags, (s32)D_800D9E28);
+        dl = (Game58F80Command *)func_1515D914((Gfx *)dl, (s32)viewport, (s32)actor->x_position,
+            (s32)actor->y_position, (s32)actor->z_position, actor->groundMaterial,
+            actor->viewLights[(s32)viewport], actor->lightCounts[0], (Ambient *)actor->ambientLight + gFrameBufferIndex,
+            &actor->lightCounts[1], 2, actor->ambientColor, flags, D_800D9E28);
     }
     mode = -1;
     for (i = 0; i < gModelDisplayListCounts[model]; i++) {

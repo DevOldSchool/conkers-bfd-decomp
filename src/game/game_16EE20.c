@@ -2297,18 +2297,19 @@ s32 func_15146078(f32 *direction, Vec3f *first,
     }
     return 1;
 }
-s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32,
-                   s32, void *, s32, s32, s32, s32);
-s32 func_1515E544(s32, s32, u8, u8, void *);
+struct Game18A8F0LightOutput;
+Gfx *func_1515D914(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
+                   Ambient *, u8 *, s32, u8 *, s32, PointLight **);
+Gfx *func_1515E544(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 
 s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
                    u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
-    s32 model;
-    s32 data;
+    struct Game18A8F0LightOutput *model;
+    Ambient *data;
 
-    model = (s32)arg1->lights[viewport];
+    model = arg1->lights[viewport];
     if (model != 0) {
-        data = (s32)arg1->ambient;
+        data = arg1->ambient;
         if (data != 0) {
             if (arg2 == 1) {
                 if (arg3 != NULL) {
@@ -2322,20 +2323,19 @@ s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
             }
             switch (arg2) {
                 case 1:
-                    gdl = func_1515E544(gdl, (s32)arg3->viewLights[viewport],
+                    gdl = (s32)func_1515E544((Gfx *)gdl, arg3->viewLights[viewport],
                         arg3->lightCounts[0], arg3->lightCounts[1], arg3->ambientLight);
                     break;
                 case 2:
-                    gdl = func_1515E544(gdl, D_800D9E10[viewport],
-                        D_800D9E20, D_800D9E21,
-                        &D_800D9BD0[viewport][gFrameBufferIndex]);
+                    gdl = (s32)func_1515E544((Gfx *)gdl, (struct Game18A8F0LightOutput *)D_800D9E10[viewport],
+                        D_800D9E20, D_800D9E21, &D_800D9BD0[viewport][gFrameBufferIndex]);
                     break;
                 default:
                 case 0:
-                    gdl = func_1515D914(gdl, viewport, (s32)arg6[0],
+                    gdl = (s32)func_1515D914((Gfx *)gdl, viewport, (s32)arg6[0],
                         (s32)arg6[1], (s32)arg6[2], arg8, model,
                         arg1->maxLights, data, &arg1->count, arg1->mask,
-                        0, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), 0);
+                        NULL, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), NULL);
                     break;
             }
         }

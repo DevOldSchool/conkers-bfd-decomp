@@ -69,11 +69,13 @@ Gfx *level_w2_harbour_draw(Gfx *);
 Gfx *level_w1_poo_boss_draw(Gfx *);
 Gfx *level_wmp_volcano_race_draw(Gfx *);
 void collision_select_layer(s32);
-s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
+struct Game18A8F0LightOutput;
+Gfx *func_1515D914(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
+                   Ambient *, u8 *, s32, u8 *, s32, PointLight **);
 Gfx *func_150A5378(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_150A50C0(Gfx *, Gfx *, u8 *, s32, s32, s32);
 Gfx *func_1512E5F0(Gfx *, Camera *);
-u32 *func_1515E544(u32 *, s32, u8, u8, s32);
+Gfx *func_1515E544(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 Gfx *func_151742EC(Gfx *, s32);
 
 Gfx *level_draw(Gfx *gdl, s16 viewport) {
@@ -119,10 +121,10 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
     if (gAmbientLightChanged == 0) {
         gDma2p(gdl++, G_MOVEMEM, &D_800D9BD0[viewport][gFrameBufferIndex], 48, G_MV_LIGHT, G_MVO_L2);
     }
-    gdl = (Gfx *)func_1515D914((s32)gdl, viewport, (s32)gCameras[viewport].position.x,
-                               (s32)gCameras[viewport].position.y,
-                               (s32)gCameras[viewport].position.z, 0, D_800D9E10[viewport], D_800D9E20,
-                               (s32)&D_800D9BD0[viewport][gFrameBufferIndex], &D_800D9E21, 1, 0, 0x25, (s32)D_800D9E28);
+    gdl = func_1515D914(gdl, viewport, (s32)gCameras[viewport].position.x,
+                        (s32)gCameras[viewport].position.y, (s32)gCameras[viewport].position.z, 0,
+                        (struct Game18A8F0LightOutput *)D_800D9E10[viewport], D_800D9E20,
+                        &D_800D9BD0[viewport][gFrameBufferIndex], &D_800D9E21, 1, NULL, 0x25, D_800D9E28);
     if (skip == 0) {
         if (gLevel != LEVEL_INTRO_CUTSCENE) {
             if (D_800BEAAA != 0) {
@@ -156,7 +158,8 @@ Gfx *level_draw(Gfx *gdl, s16 viewport) {
                 gSPDisplayList(gdl++, gLevelDisplayLists[0]);
             }
         }
-        gdl = (Gfx *)func_1515E544((u32 *)gdl, D_800D9E10[viewport], D_800D9E20, D_800D9E21, (s32)&D_800D9BD0[viewport][gFrameBufferIndex]);
+        gdl = func_1515E544(gdl, (struct Game18A8F0LightOutput *)D_800D9E10[viewport],
+                            D_800D9E20, D_800D9E21, &D_800D9BD0[viewport][gFrameBufferIndex]);
         if (D_800B0E08 != NULL) {
             gDPPipeSync(gdl++);
             gdl = func_1510CDB8(gdl, 0xFF, 0xFF, viewport);
