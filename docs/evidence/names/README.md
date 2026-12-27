@@ -10,6 +10,7 @@
 | Functions and globals of the engine systems, waiting for review | [System names](system_names.md) |
 | Menus, matches, sound, level loading and effects, waiting for review | [Game flow names](game_flow_names.md) |
 | Actors, their scripts, sound, music and the frame, waiting for review | [Actor and script names](actor_script_names.md) |
+| Effects and the helpers they use, waiting for review | [Effect names](effect_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and
