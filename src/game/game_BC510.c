@@ -954,18 +954,12 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         flags.started = 1;
                         tex = flat_asset_load((s32)D_D14, NULL, 3, 0);
                         if (tex != 0x80000000) {
-                            { Gfx *packet = dl++; packet->words.w0 = 0xFD180000; packet->words.w1 = tex; }
-                            { Gfx *packet = dl++; packet->words.w0 = 0xF5180000; packet->words.w1 = 0x07094250; }
-                            { Gfx *packet = dl++; packet->words.w0 = 0xE6000000; packet->words.w1 = 0; }
-                            { Gfx *packet = dl++; packet->words.w0 = 0xF3000000; packet->words.w1 = 0x073FF000; }
-                            { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
-                            { Gfx *packet = dl++; packet->words.w0 = 0xF5181000; packet->words.w1 = 0x00094250; }
-                            { Gfx *packet = dl++; packet->words.w0 = 0xF2000000; packet->words.w1 = 0x0007C07C; }
+                            gDPLoadTextureBlockS(dl++, tex, G_IM_FMT_RGBA, G_IM_SIZ_32b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
                             flags.loaded = 1;
                         }
-                        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
-                        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
-                        { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFFFFFF80; }
+                        gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
+                        gDPPipeSync(dl++);
+                        gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0x80);
                     }
                     x = rows[5] + left;
                     value = player_get_stat(i, 3);
@@ -1212,9 +1206,9 @@ Gfx *hud_draw_match_players(Gfx *dl) {
         // does not show which local was shared: the inset in j matches as well; a separate local scores 1039. The rule
         // checker flags it only through this note.
         gDPPipeSync(dl++);
-        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x0F0A4004; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xFCFFFFFF; packet->words.w1 = 0xFFFDF6FB; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xFA000000; packet->words.w1 = 0xFF0000FF; }
+        gDPSetOtherMode(dl++, 0x2C3F, 0x0F0A4004);
+        gDPSetCombineMode(dl++, G_CC_PRIMITIVE, G_CC_PRIMITIVE);
+        gDPSetPrimColor(dl++, 0, 0, 0xFF, 0x00, 0x00, 0xFF);
         if (flags.barMode == 2) {
             offset = 15;
         } else {
@@ -1230,15 +1224,9 @@ Gfx *hud_draw_match_players(Gfx *dl) {
     }
     if (showCross) {
         tex = flat_asset_load((s32)D_D13, NULL, 3, 0);
-        { Gfx *packet = dl++; packet->words.w0 = 0xFD100000; packet->words.w1 = tex; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF5100000; packet->words.w1 = 0x07094250; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xE6000000; packet->words.w1 = 0; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF3000000; packet->words.w1 = 0x073FF000; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF5101000; packet->words.w1 = 0x00094250; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF2000000; packet->words.w1 = 0x0007C07C; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
+        gDPLoadTextureBlockS(dl++, tex, G_IM_FMT_RGBA, G_IM_SIZ_16b, 32, 32, 0, G_TX_CLAMP, G_TX_CLAMP, 5, 5, G_TX_NOLOD, G_TX_NOLOD);
+        gDPPipeSync(dl++);
+        gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
         for (i = 0; i <= gViewLastIndex; i++) {
             j = gActors[i].extension->availableAction & 0x7F;
             if (j == 0x26 || j == 0x3A) {
@@ -1326,37 +1314,31 @@ Gfx *hud_draw_match_players(Gfx *dl) {
             j = (s32)D_CF1;
         }
         tex = flat_asset_load(j, NULL, 3, 0);
-        { Gfx *packet = dl++; packet->words.w0 = 0xFD700000; packet->words.w1 = tex; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF5700000; packet->words.w1 = 0x07098260; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xE6000000; packet->words.w1 = 0; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF3000000; packet->words.w1 = 0x077FF000; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF5681000; packet->words.w1 = 0x00098260; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xF2000000; packet->words.w1 = 0x000FC0FC; }
-        { Gfx *packet = dl++; packet->words.w0 = 0xEF002C3F; packet->words.w1 = 0x00504244; }
+        gDPLoadTextureBlockS(dl++, tex, G_IM_FMT_IA, G_IM_SIZ_8b, 64, 64, 0, G_TX_CLAMP, G_TX_CLAMP, 6, 6, G_TX_NOLOD, G_TX_NOLOD);
+        gDPSetOtherMode(dl++, 0x2C3F, 0x504244);
         for (i = 0; i < gPlayerCount; i++) {
             if (player_get_stat(i, 3) > 0) {
                 y = ((s32)gViews[i].top + rows[21] + rows[24]) << 2;
-                { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
-                { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFFFFFF80; }
-                { Gfx *packet = dl++; packet->words.w0 = 0xFC129A25; packet->words.w1 = 0xFF37FFFF; }
+                gDPPipeSync(dl++);
+                gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0x80);
+                gDPSetCombineLERP(dl++, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0, TEXEL0, 0, ENVIRONMENT, 0);
                 rectX = x - (rows[32] << 2);
                 rectY = y - (rows[32] << 2);
                 gSPScisTextureRectangle(dl++, rectX, rectY, (size << 2) + rectX, (size << 2) + rectY,
                                         G_TX_RENDERTILE, 0, 0, step, step);
-                { Gfx *packet = dl++; packet->words.w0 = 0xE7000000; packet->words.w1 = 0; }
-                { Gfx *packet = dl++; packet->words.w0 = 0xFC62FEC5; packet->words.w1 = 0xFFFFFBFD; }
+                gDPPipeSync(dl++);
+                gDPSetCombineLERP(dl++, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT, 1, 0, ENVIRONMENT, 0, 0, 0, 0, ENVIRONMENT);
                 for (j = 0; j != 25; j++) {
                     if (j == i || (j < gPlayerCountWithBots && player_get_stat(j, 3) > 0) || gActors[j].unk_328 != 0) {
                         gDPPipeSync(dl++);
                         centerY = y + 3.4f;
                         centerX = x + 3.6f;
                         if (j == i) {
-                            { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0x00FF00FF; }
+                            gDPSetEnvColor(dl++, 0x00, 0xFF, 0x00, 0xFF);
                         } else if (j < gPlayerCountWithBots) {
-                            { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFF0000FF; }
+                            gDPSetEnvColor(dl++, 0xFF, 0x00, 0x00, 0xFF);
                         } else {
-                            { Gfx *packet = dl++; packet->words.w0 = 0xFB000000; packet->words.w1 = 0xFFFFFFFF; }
+                            gDPSetEnvColor(dl++, 0xFF, 0xFF, 0xFF, 0xFF);
                         }
                         dx = gActors[j].x_position * scale;
                         dy = gActors[j].z_position * scale;
