@@ -180,7 +180,8 @@ s32 display_list_load_textures(Game139FC0Resource *arg0, s32 arg1, s32 arg2, s32
 }
 void memory_free(s32);
 void rom_read(s32, s32, s32, s32);
-void func_10006240(s32, void *, s32);
+/* func_80006240 in main returns the number of bytes written. */
+s32 func_10006240(const void *, void *, void *);
 u8 *flat_asset_rom_address(s32);
 u8 *memory_alloc_block(s32, s32, s32, s32, s32);
 
@@ -239,7 +240,7 @@ s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
             memory_free((s32)buffer);
             return 0x80000000;
         }
-        func_10006240((s32)(buffer + odd), output, D_8003809C);
+        func_10006240(buffer + odd, output, (void *)D_8003809C);
         memory_free((s32)buffer);
         // RULE-EXCEPTION: pointer read through its address, output is stored at 0x1510D2A0 and reloaded at 0x1510D2C0 and
         // 0x1510D2D4; (s32)output scores 400
@@ -278,9 +279,14 @@ u8 *flat_asset_rom_address(s32 resourceIndex) {
     }
     return romAddress;
 }
-void memory_free(s32);
-void func_10006240(s32, void *, s32);
 void func_150AD770(void);
+
+/* With bit 0x40 set, the destination holds the packed buffer and its byte offset
+ * until the decoder overwrites them. func_1510D7AC frees the same first word. */
+typedef struct Game139FC0PendingDecode {
+    u8 *buffer;
+    s32 offset;
+} Game139FC0PendingDecode;
 
 void flat_asset_release_unused(void) {
     s32 end;
@@ -328,13 +334,13 @@ void flat_asset_release_unused(void) {
                         }
                     }
                 } else if (D_800BC448[index] & 0x40) {
-                    s32 buffer;
+                    u8 *buffer;
                     s32 offset;
 
-                    buffer = ((s32 *)gFlatAssetData[index])[0];
-                    offset = ((s32 *)gFlatAssetData[index])[1];
-                    func_10006240(buffer + offset, (void *)gFlatAssetData[index], D_8003809C);
-                    memory_free(buffer);
+                    buffer = ((Game139FC0PendingDecode *)gFlatAssetData[index])->buffer;
+                    offset = ((Game139FC0PendingDecode *)gFlatAssetData[index])->offset;
+                    func_10006240(buffer + offset, (void *)gFlatAssetData[index], (void *)D_8003809C);
+                    memory_free((s32)buffer);
                     D_800BC448[index] &= ~0x40;
                     if (index < D_800D9F58) {
                         D_800D9F58 = index;

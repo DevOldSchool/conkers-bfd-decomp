@@ -160,7 +160,7 @@ s32 func_1502B110(u8 *arg0, s32 arg1, s32 arg2, u32 arg3, ...) {
     return result;
 }
 void memory_free(s32);
-s32 func_10006240(s32, s32, s32);
+s32 func_10006240(const void *, void *, void *);
 void func_150AD770(void);
 s32 memory_alloc(s32, s32, s32, s32);
 
@@ -184,7 +184,7 @@ s32 func_1502B224(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         rom_read((s32)arg0, buffer, aligned, 1);
         original = *(s32 *)buffer & 0x7FFFFFFF;
-        if ((size = func_10006240(buffer, arg1, D_8003809C)) != original) {
+        if ((size = func_10006240((void *)buffer, (void *)arg1, (void *)D_8003809C)) != original) {
             gLastActivity = ACTIVITY_MAIN_CODE_LOCKUP | LOCKUP_DOWNLOAD_SIZE_MISMATCH;
             func_150AD770();
         }
@@ -213,7 +213,7 @@ s32 asset_read(u8 *arg0, s32 arg1, u32 *arg2) {
             if (*arg2 < 1000000) {
                 result = memory_alloc(*arg2, 1, 2, 2);
                 if (result != 0) {
-                    size = func_10006240(input, result, D_8003809C);
+                    size = func_10006240((void *)input, (void *)result, (void *)D_8003809C);
                 } else {
                     size = 0;
                 }
