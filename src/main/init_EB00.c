@@ -1,6 +1,7 @@
 #include "types.h"
 #include <PR/libaudio.h>
 #include "globals.h"
+#include "game_functions.h"
 #include "game_view.h"
 
 /*
@@ -741,8 +742,6 @@ void sound_change_dynamic_owner(void *callback, void *owner, s32 key,
         }
     }
 }
-u16 sound_start_dynamic(u16, s16, volatile s16, s16, s32, u16, s16,
-                  void *, s32, s32, s32, s32);
 void sound_stop_dynamic(void *, void *, s32);
 u16 sound_start(u16, s32, u16, u8, s16, u8, u8);
 s32 D_1000EE70(SoundArrayRecord *, s32, s32 *, s32, s32, s32 *, s32);
@@ -834,8 +833,6 @@ s32 sound_play_at_actor(u16 sound, void *arg1, u32 volume,
     owner->handle8C = flags;
     return flags;
 }
-u16 sound_start_dynamic(u16, s16, volatile s16, s16, s32, u16, s16,
-                  void *, s32, s32, s32, s32);
 
 void sound_play_at_actor_delayed(u16 sound, SoundOwnerState *owner, s32 volume,
                   s16 nearDistance, u16 farDistance, s32 delay) {

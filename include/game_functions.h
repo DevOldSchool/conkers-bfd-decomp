@@ -124,11 +124,11 @@ struct Game131F30Emitter;
  * Include this header in both definitions and callers; do not redeclare locally.
  * See docs/decompilation-workflow.md, Shared function declarations.
  */
-/* Main sound-record constructor, GAME execution alias of matched
- * sound_start_dynamic (src/main/init_EB00.c). */
-u16 sound_start_dynamic(u16 sound, s16 x, s16 y, s16 z, s32 volume, u16 farDistance,
-                  s16 nearDistance, void *callback, s32 owner, s32 key, s32 flags,
-                  s32 cents);
+/* Main sound-record constructor, matched in src/main/init_EB00.c; GAME calls it
+ * at 0x1000FA64. The definition needs the volatile y, and IDO wants the same here. */
+u16 sound_start_dynamic(u16 sound, s16 x, volatile s16 y, s16 z, s32 volume, u16 farDistance,
+                        s16 nearDistance, void *callback, s32 owner, s32 key, s32 flags,
+                        s32 cents);
 s32 func_1508868C(u8 *);
 GameCommand *func_150D8590(GameCommand *, s32);
 void math_polar_to_xy(s16, f32, f32 *, f32 *);
