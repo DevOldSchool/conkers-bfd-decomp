@@ -11,7 +11,7 @@
  * Candidates: game_1D92F0 and game_1D9A00 as one original object; either of the two, with the other
  * reading its tables as externs; or game_1D92B0, which links before them and reads none of it. Neither
  * reader has literals of its own.
- * Read by: game_1D92F0 (func_151ABE40, func_151AC078), game_1D9A00 (func_151AC61C).
+ * Read by: game_1D92F0 (surface_splash_create, func_151AC078), game_1D9A00 (func_151AC61C).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

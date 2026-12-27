@@ -8,7 +8,8 @@ attempts. No ruling changed.
 
 ## Two branches that survived in US
 
-In [func_15120158](../../../src/game/game_14D110.c), the US code calls
+In [camera_move_aim](../../../src/game/game_14D110.c)
+(`func_15120158`), the US code calls
 `math_angle_difference` at 0x15120524, takes the absolute value at
 0x15120534 and compares it to 0.01 at 0x1512053C. The branch-likely at
 0x15120544 and the jump at 0x1512054C both reach 0x15120570. Each path

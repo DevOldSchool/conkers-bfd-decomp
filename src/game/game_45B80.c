@@ -56,7 +56,7 @@ void flare_beams_sample_depth(void);
 void memory_free(s32);
 void menu_update(void);
 void views_apply_field_of_view(void);
-void func_1510B51C(void);
+void views_apply_clip_planes(void);
 void game_begin_frame(void);
 s32 level_update(void);
 Gfx *render_set_color_image(Gfx *);
@@ -119,11 +119,11 @@ s32 game_update_message(void) {
                     display_list_write_header();
                     D_800BE614 = 0;
                 }
-                if (D_800D9AF0 != 0) {
+                if (gViewFieldOfViewPending != 0) {
                     views_apply_field_of_view();
                 }
-                if (D_800D9B18 != 0) {
-                    func_1510B51C();
+                if (gViewClipPlanesPending != 0) {
+                    views_apply_clip_planes();
                 }
                 game_begin_frame();
                 if (gPaused != 0 || level_update() != 0) {

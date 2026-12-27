@@ -17,7 +17,7 @@ typedef struct {
 } Game3CE80Object;
 
 
-void func_1500F9D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void cog_land_drip_emitter_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Game3CE80Object *temp_v0;
 
     temp_v0 = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
@@ -77,11 +77,11 @@ void level_w1_cog_land_init(void) {
     descriptor.kind = 5;
     descriptor.height = fabsf(descriptor.bounds.y1 - descriptor.bounds.y2);
     func_151ACBD4(&descriptor, 0);
-    func_1500F9D0(-0x6E7, -0x46A, 0x421, -0x648, 1);
-    func_1500F9D0(-0xA71, 0x71B, 0x82B, -0x602, 2);
-    func_1500F9D0(-0x870, 0x36E, 0x4E1, -0x602, 2);
-    func_1500F9D0(-0xBD5, 0x3F1, 0x659, -0x602, 2);
-    func_1500F9D0(-0xE6B, -0x263, -0x427, -0x647, 1);
+    cog_land_drip_emitter_create(-0x6E7, -0x46A, 0x421, -0x648, 1);
+    cog_land_drip_emitter_create(-0xA71, 0x71B, 0x82B, -0x602, 2);
+    cog_land_drip_emitter_create(-0x870, 0x36E, 0x4E1, -0x602, 2);
+    cog_land_drip_emitter_create(-0xBD5, 0x3F1, 0x659, -0x602, 2);
+    cog_land_drip_emitter_create(-0xE6B, -0x263, -0x427, -0x647, 1);
     D_800DCDA4 = gAmbientLightColor[0];
     D_800DCDA8 = gAmbientLightColor[1];
     D_800DCDAC = gAmbientLightColor[2];

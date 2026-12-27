@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_audio_owner_emitters.md
  */
 
-/* Emission rate and its random part in func_150B0D20, by whether the character is large.
+/* Emission rate and its random part in transport_spray_update, by whether the character is large.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_8009F860[2] = { 1.0f, 1.2590001f };
@@ -46,10 +46,10 @@ void func_150B0A60(Actor *arg0, Actor *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s1
     arg4[1] += arg1->waterY;
     arg4[2] += arg0->z_position;
 }
-extern void func_150B0C58(Actor *arg0, u8 arg1, s32 arg2);
+extern void transport_spray_create(Actor *arg0, u8 arg1, s32 arg2);
 
 void func_150B0C34(void *owner) {
-    func_150B0C58(owner, 0xFF, 1);
+    transport_spray_create(owner, 0xFF, 1);
 }
 void *memcpy(void *, const void *, u32);
 typedef struct GameDDF10B0C58Packet {
@@ -59,7 +59,7 @@ typedef struct GameDDF10B0C58Packet {
     f32 value;
 } GameDDF10B0C58Packet;
 
-void func_150B0C58(Actor *owner, u8 arg1, s32 group) {
+void transport_spray_create(Actor *owner, u8 arg1, s32 group) {
     GameDDF10B0C58Packet packet;
     TimedEffect *temp_v0;
 
@@ -71,7 +71,7 @@ void func_150B0C58(Actor *owner, u8 arg1, s32 group) {
         memcpy(temp_v0 + 1, &packet, 0xC);
     }
 }
-void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
+void transport_spray_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_150B0A60(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
@@ -79,7 +79,7 @@ void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
-void func_150B0D20(u8 *arg0) {
+void transport_spray_update(u8 *arg0) {
     f32 randomSize;
     Actor *owner;
     f32 randomAlpha;

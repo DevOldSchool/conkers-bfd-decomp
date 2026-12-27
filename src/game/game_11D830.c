@@ -60,7 +60,7 @@ void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150F03F8(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
+s32 actor_fire_side_bullet(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     s32 result;
     Vec3f position;
     Vec3f direction;
@@ -237,7 +237,7 @@ void func_150F0A24(void *arg0) {
     packet.unk_73 = -1;
     colored_trail_emit(&packet, 0xFF, 1, arg0);
 }
-/* Payload of the sprites that func_150F0BEC makes; it begins like an EffectOwner. */
+/* Payload of the sprites that actor_create_glow makes; it begins like an EffectOwner. */
 typedef struct Game11D830SpawnTail {
     Actor *actor;
     u8 actorKey;
@@ -250,7 +250,7 @@ typedef struct Game11D830SpawnTail {
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
-void func_150F0BEC(Actor *actor) {
+void actor_create_glow(Actor *actor) {
     SpriteEffectParams packet;
     Game11D830SpawnTail tail;
     SpriteEffect *result;
@@ -369,7 +369,7 @@ void func_150F1020(SpriteEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void *memcpy(void *, const void *, u32);
 
-/* Payload of the timed effect that func_150F10D4 makes. */
+/* Payload of the timed effect that actor_mist_trail_create makes. */
 typedef struct Game11D830SpawnPacket {
     Actor *actor;
     u8 actorKey;
@@ -378,7 +378,7 @@ typedef struct Game11D830SpawnPacket {
     Vec3f position;         // the actor's, as of the last update
 } Game11D830SpawnPacket;
 
-void func_150F10D4(Actor *actor) {
+void actor_mist_trail_create(Actor *actor) {
     Game11D830SpawnPacket packet;
     TimedEffect *temp_v0;
 
@@ -404,7 +404,7 @@ typedef struct Game11D830SparkTail {
     f32 field_C;
 } Game11D830SparkTail;
 
-void func_150F1170(TimedEffect *arg0) {
+void actor_mist_trail_update(TimedEffect *arg0) {
     Game11D830SpawnPacket *state;
     Actor *target;
     Vec3f old;
@@ -507,7 +507,7 @@ void func_150F1170(TimedEffect *arg0) {
 }
 void func_15149514(s32, u8, s32, s32, s32);
 
-void func_150F15F8(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_mist_trail_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *temp_a2;
     s32 word;
 

@@ -1815,7 +1815,7 @@ u8 (*gLightEffectJointCallbacks[])(LightEffect *) = {
     (u8 (*)(LightEffect *))light_effect_swing_at_joint,
     (u8 (*)(LightEffect *))func_150B66DC,
     (u8 (*)(LightEffect *))func_150D88AC,
-    (u8 (*)(LightEffect *))func_151C9B30,
+    (u8 (*)(LightEffect *))light_effect_joint_test_neutral_expression,
 };
 void (*gLightEffectFreeLaterCallbacks[])(LightEffect *) = {
     light_effect_free_later,
@@ -1852,7 +1852,7 @@ void (*gLightEffectFreeLaterCallbacks[])(LightEffect *) = {
     light_effect_free_later,
     light_effect_free_later,
     func_150F0390,
-    func_1519C200,
+    flamethrower_light_free_later,
     light_effect_free_later,
     light_effect_free_later,
     func_15190464,
@@ -1896,7 +1896,7 @@ void (*gLightEffectFreeCallbacks[])(LightEffect *) = {
     light_effect_free,
     light_effect_free,
     func_150F03BC,
-    func_1519C22C,
+    flamethrower_light_free,
     light_effect_free,
     light_effect_free,
     func_15190490,

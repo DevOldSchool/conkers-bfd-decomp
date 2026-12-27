@@ -250,10 +250,10 @@ s32 func_151D792C(TrailEffect *);
 s32 func_150D8E4C(void *);
 s32 func_150D8FAC(void *);
 s32 flame_jet_update_emit(void *, s32);
-s32 func_1519D454(void *);
+s32 joint_trail_update(void *);
 s32 func_150DCEA0(void *);
-s32 func_1519F7F0(void *);
-s32 func_151A37C0(void *);
+s32 wake_trail_update(void *);
+s32 missile_smoke_trail_update(void *);
 s32 func_150B4294(void *);
 s32 colored_trail_update_fade(TrailEffect *);
 s32 func_151CD7BC(void *);
@@ -368,10 +368,10 @@ s32 (*gTrailEffectUpdateCallbacks2[])(TrailEffect *, s32) = {
     NULL,
     (Game174BF0Update)func_150D8FAC,
     (Game174BF0Update)flame_jet_update_emit,
-    (Game174BF0Update)func_1519D454,
+    (Game174BF0Update)joint_trail_update,
     (Game174BF0Update)func_150DCEA0,
-    (Game174BF0Update)func_1519F7F0,
-    (Game174BF0Update)func_151A37C0,
+    (Game174BF0Update)wake_trail_update,
+    (Game174BF0Update)missile_smoke_trail_update,
     (Game174BF0Update)func_150B4294,
     (Game174BF0Update)colored_trail_update_fade,
     (Game174BF0Update)func_151CD7BC,

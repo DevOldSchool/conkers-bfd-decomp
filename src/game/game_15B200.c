@@ -55,7 +55,7 @@ typedef struct Game15B200Actor {
     Game15B200Camera camera;
 } Game15B200Actor;
 
-void func_1512DD50(Game15B200Actor *actor) {
+void camera_init_line(Game15B200Actor *actor) {
     f32 x;
     f32 z;
     f32 y;
@@ -101,7 +101,7 @@ f32 sqrtf(f32);
 __pragma(1, sqrtf);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 
-void func_1512DEA4(Game15B200Actor *actor) {
+void camera_move_along_line(Game15B200Actor *actor) {
     Game15B200Camera *camera;
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x60 that no instruction touches; without this local offset moves to sp+0x58 and the frame keeps 0x68 only by alignment (score 56)
     s32 mode;

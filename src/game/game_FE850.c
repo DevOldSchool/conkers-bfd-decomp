@@ -60,7 +60,7 @@ void level_w1_raptor_nest_actor_post_update(s32 arg0) {
         temp_v0->disabled = 1;
     }
 }
-void func_150D149C(TimedEffect *arg0) {
+void ambient_dim_red_flicker_update(TimedEffect *arg0) {
     f32 *sp28;
 
     sp28 = (f32 *)(arg0 + 1);

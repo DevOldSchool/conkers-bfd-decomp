@@ -718,7 +718,7 @@ s32 actor_test_attack(Actor *, s32);
 void actor_event_play_channel2_to_1800(void);
 s32 func_15081574(s32, f32, f32, void **, s32, s32);
 void camera_shake(Camera *, s32, s32);
-void func_1514AD9C(Vec3f *, s32, s32);
+void flame_create_short_lived(Vec3f *, s32, s32);
 void func_151DCDE0(void *, u8, s32);
 
 void func_1505528C(Actor *actor) {
@@ -805,7 +805,7 @@ void func_1505528C(Actor *actor) {
         actor->groundedUpdates++;
         flags |= 2;
         if ((actor->groundMaterial & 0x1F) == 0xE) {
-            func_1514AD9C((Vec3f *)&actor->x_position, 0xFF, 0);
+            flame_create_short_lived((Vec3f *)&actor->x_position, 0xFF, 0);
             actor_remove((u8 *)actor, 1);
             return;
         }

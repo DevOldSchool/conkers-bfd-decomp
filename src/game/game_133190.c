@@ -461,7 +461,7 @@ Gfx *electric_arc_draw(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
     return gdl;
 }
 void electric_arc_release(struct Game133190BeamInstance *);
-void func_1510761C(struct TimedEffect *);
+void electric_arc_chain_destroy_child(struct TimedEffect *);
 
 typedef void (*Game133190Callback)(void *);
 void effect_release_slots(void *);
@@ -534,7 +534,7 @@ typedef struct Game133190BeamChain {
 
 typedef struct Game133190HandlerPayload {
     Game133190BeamChain chain;
-    u8 handler;             // row of D_80088C38
+    u8 handler;             // row of gElectricArcChainEventCallbacks
 } Game133190HandlerPayload;
 
 typedef struct Game133190ChainObject {
@@ -543,7 +543,7 @@ typedef struct Game133190ChainObject {
 } Game133190ChainObject;
 
 void *memcpy(void *, const void *, u32);
-void func_151070F8(struct Game133190ChainObject *, s16, s16, f32);
+void electric_arc_chain_subdivide(struct Game133190ChainObject *, s16, s16, f32);
 
 typedef struct Game133190BeamPayload {
     Game133190SpawnPacket packet;
@@ -551,9 +551,9 @@ typedef struct Game133190BeamPayload {
     Vec3i points[1];        // packet.count of them
 } Game133190BeamPayload;
 
-// arg4 is f32: forwarded in a3 to func_151070F8 (mtc1 a3 at 0x1510712C);
+// arg4 is f32: forwarded in a3 to electric_arc_chain_subdivide (mtc1 a3 at 0x1510712C);
 // callers in game_131F30.c and game_E35C0.c pass float literals.
-s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
+s32 electric_arc_chain_create(Vec3i *arg0, Vec3i *arg1,
                   s32 arg2, Game133190FourTriples *arg3, f32 arg4,
                   u8 arg5, u8 arg6, s32 group) {
     s32 result;
@@ -573,12 +573,12 @@ s32 func_15106F98(Vec3i *arg0, Vec3i *arg1,
         object->points = (Vec3f *)((Game133190BeamPayload *)object)->points;
         ((Vec3i *)object->points)[0] = *arg0;
         ((Vec3i *)object->points)[packet.count - 1] = *arg1;
-        func_151070F8((Game133190ChainObject *)result, 0, (s16)(packet.count - 1), arg4);
+        electric_arc_chain_subdivide((Game133190ChainObject *)result, 0, (s16)(packet.count - 1), arg4);
     }
     return result;
 }
 
-void func_151070F8(Game133190ChainObject *arg0, s16 first, s16 last, f32 amp) {
+void electric_arc_chain_subdivide(Game133190ChainObject *arg0, s16 first, s16 last, f32 amp) {
     Game133190BeamChain *chain = &arg0->chain;
     s16 middle;
     f32 dx;
@@ -599,8 +599,8 @@ void func_151070F8(Game133190ChainObject *arg0, s16 first, s16 last, f32 amp) {
     chain->points[middle].x = start->x + dx * scale;
     chain->points[middle].y = start->y + dy * scale;
     chain->points[middle].z = start->z + dz * scale;
-    func_151070F8(arg0, first, middle, amp);
-    func_151070F8(arg0, middle, last, amp);
+    electric_arc_chain_subdivide(arg0, first, middle, amp);
+    electric_arc_chain_subdivide(arg0, middle, last, amp);
 }
 
 
@@ -616,7 +616,7 @@ typedef struct Game133190Contact {
 Game133190BeamInstance *electric_arc_create(Game133190Beam *, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_151072BC(TimedEffect *arg0) {
+void electric_arc_chain_update(TimedEffect *arg0) {
     Game133190BeamChain *chain;
     Game133190Beam beam;
     TimedEffect *owner;
@@ -676,29 +676,29 @@ Game133190Holder *func_15107604(Game133190BeamInstance *arg0) {
     return holder;
 }
 
-void func_1510761C(TimedEffect *arg0) {
+void electric_arc_chain_destroy_child(TimedEffect *arg0) {
     void **field_30 = (void **)&((Game133190BeamChain *)(arg0 + 1))->child;
 
     if (*field_30 != 0) {
         effect_destroy((void *)*field_30);
     }
 }
-void func_1510764C(void *arg0) {
-    func_1510761C(arg0);
+void electric_arc_chain_free_later(void *arg0) {
+    electric_arc_chain_destroy_child(arg0);
     timed_effect_free_later(arg0);
 }
-void func_15107678(void *arg0) {
-    func_1510761C(arg0);
+void electric_arc_chain_free(void *arg0) {
+    electric_arc_chain_destroy_child(arg0);
     timed_effect_free(arg0);
 }
 typedef void (*Game133190HandlerCallback)(void *, s32, u8);
 
-void func_151076A4(TimedEffect *arg0, s32 arg1, u8 arg2) {
+void electric_arc_chain_event(TimedEffect *arg0, s32 arg1, u8 arg2) {
     u8 *handler;
 
     handler = &((Game133190HandlerPayload *)(arg0 + 1))->handler;
-    if (D_80088C38[((Game133190HandlerPayload *)(arg0 + 1))->handler] != 0) {
-        D_80088C38[*handler](arg0, arg1, arg2);
+    if (gElectricArcChainEventCallbacks[((Game133190HandlerPayload *)(arg0 + 1))->handler] != 0) {
+        gElectricArcChainEventCallbacks[*handler](arg0, arg1, arg2);
     }
 }
 typedef struct Game133190Owner {
@@ -713,10 +713,10 @@ typedef struct Game133190Owner {
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void actor_get_surface_point(Actor *, s16, s16, Vec3f *, void *);
-void func_15107AE0(void *, void *, void *, void *);
+void electric_arc_set_straight_axes(void *, void *, void *, void *);
 Game133190BeamInstance *electric_arc_create(Game133190Beam *, s32, u8, s32);
 
-Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
+Game133190BeamInstance *actor_electric_arc_create(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
                               s32 arg4, f32 width, f32 scale, s16 lower,
                               s16 upper, Game133190Color *arg9, u8 arg10, s32 group) {
     Game133190Owner owner;
@@ -759,7 +759,7 @@ Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
         return 0;
     }
     beam.contact = contact.point;
-    func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
+    electric_arc_set_straight_axes(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
     result = electric_arc_create(&beam, 12, arg10, group);
     if (result != 0) {
         memcpy(result->holder, &owner, sizeof(owner));
@@ -776,7 +776,7 @@ void func_151078E4(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     effect_follow_owner_event(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
 }
 void actor_get_surface_point(Actor *, s16, s16, Vec3f *, void *);
-void func_15107AE0(void *, void *, void *, void *);
+void electric_arc_set_straight_axes(void *, void *, void *, void *);
 
 s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
     Game133190Owner *owner;
@@ -797,7 +797,7 @@ s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
         (previous.y != arg0->beam.position.y) ||
         (previous.z != arg0->beam.position.z)) {
         *arg1 = 1;
-        func_15107AE0(&arg0->beam.position, &arg0->beam.contact,
+        electric_arc_set_straight_axes(&arg0->beam.position, &arg0->beam.contact,
                       &arg0->beam.axis0, &arg0->beam.axis1);
     }
     return 1;
@@ -820,7 +820,7 @@ void actor_get_surface_point(Actor *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void 
     }
 }
 
-void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
+void electric_arc_set_straight_axes(void *arg0, void *arg1, void *arg2, void *arg3) {
     f32 *start = arg0;
     f32 *end = arg1;
     f32 *first = arg2;
@@ -842,7 +842,7 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
 void math_spherical_to_vector(s16, s16, f32, void *);
 void spark_burst_create(f32 *, u8, s32);
 
-void func_15107B78(Actor *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
+void actor_spark_burst_create(Actor *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
     f32 result[3];
     f32 offsets[3];
     f32 temp_1;
@@ -869,7 +869,7 @@ typedef struct Game133190Attachment {
 
 void func_15107F54(Actor *, u8, f32 *, f32 *);
 
-Game133190BeamInstance *func_15107C1C(Actor *owner, u8 transform, f32 *arg2,
+Game133190BeamInstance *actor_joint_electric_arc_create(Actor *owner, u8 transform, f32 *arg2,
                                s16 arg3, s16 arg4, s16 life, s32 arg6,
                                f32 width, f32 scale, s16 lower, s16 upper,
                                Game133190Color *arg11, u8 arg12, s32 group) {
@@ -921,7 +921,7 @@ Game133190BeamInstance *func_15107C1C(Actor *owner, u8 transform, f32 *arg2,
     } else {
         beam.contact = contact.point;
     }
-    func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
+    electric_arc_set_straight_axes(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
     result = electric_arc_create(&beam, 0x18, arg12, group);
     if (result != 0) {
         memcpy(result->holder, &attachment, sizeof(attachment));
@@ -929,7 +929,7 @@ Game133190BeamInstance *func_15107C1C(Actor *owner, u8 transform, f32 *arg2,
     return result;
 }
 void func_15107F54(Actor *, u8, f32 *, f32 *);
-void func_15107AE0(void *, void *, void *, void *);
+void electric_arc_set_straight_axes(void *, void *, void *, void *);
 
 s32 func_15107E48(Game133190BeamInstance *arg0, s8 *arg1) {
     Actor *actor;
@@ -949,7 +949,7 @@ s32 func_15107E48(Game133190BeamInstance *arg0, s8 *arg1) {
     func_15107F54(actor, attachment->transform, &attachment->offset.x, &arg0->beam.position.x);
     if ((previous.x != arg0->beam.position.x) || (previous.y != arg0->beam.position.y) || (previous.z != arg0->beam.position.z)) {
         *arg1 = 1;
-        func_15107AE0(&arg0->beam.position, &arg0->beam.contact, &arg0->beam.axis0, &arg0->beam.axis1);
+        electric_arc_set_straight_axes(&arg0->beam.position, &arg0->beam.contact, &arg0->beam.axis0, &arg0->beam.axis1);
     }
     return 1;
 }
@@ -1001,7 +1001,7 @@ void (*gElectricArcEventCallbacks[])(void *, s32, u8, s32) = {
     (void (*)(void *, s32, u8, s32))func_151078E4,
     (void (*)(void *, s32, u8, s32))func_15107F98,
 };
-void (*D_80088C38[])(void *, s32, u8) = {
+void (*gElectricArcChainEventCallbacks[])(void *, s32, u8) = {
     NULL,
     (Game133190HandlerCallback)func_150B6450,
     (Game133190HandlerCallback)func_1510550C,

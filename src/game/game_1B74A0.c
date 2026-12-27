@@ -11,7 +11,7 @@
 void *memcpy(void *, const void *, u32);
 s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
-s32 func_15189FF0(BeamEffectParams *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
+s32 flare_beam_create_on_joint(BeamEffectParams *arg0, void *arg1, void *arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6) {
     s32 result;
 
     ((Game16DC80Inner *)arg1)->callbackSet = 0xB;
@@ -29,7 +29,7 @@ typedef s32 (*Game18A094Callback)(void *, u8 *);
 void *actor_find_by_id(u8);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-s32 func_1518A094(FlareBeamEffect *arg0) {
+s32 flare_beam_update_on_joint(FlareBeamEffect *arg0) {
     Game18A094Inner *inner = (Game18A094Inner *)(arg0 + 1);
 
     if (inner->target == NULL) {
@@ -41,7 +41,7 @@ s32 func_1518A094(FlareBeamEffect *arg0) {
         if (inner->callback != -1) {
             u8 value;
 
-            if (D_8008D5A0[inner->callback](arg0, &value) != 0) {
+            if (gFlareBeamVisibilityTests[inner->callback](arg0, &value) != 0) {
                 if (value == 0) {
                     return 1;
                 }
@@ -159,9 +159,9 @@ void func_1518A360(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
  * This unit's complete .data section, 0x8008D5A0-0x8008D5B0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 (*D_8008D5A0[])(void *, u8 *) = {
+s32 (*gFlareBeamVisibilityTests[])(void *, u8 *) = {
     (Game18A094Callback)func_1518A214,
     (Game18A094Callback)func_1518A2E8,
     (Game18A094Callback)func_1518A324,
-    (Game18A094Callback)func_151C9B64,
+    (Game18A094Callback)flare_beam_test_neutral_expression,
 };

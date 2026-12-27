@@ -21,16 +21,16 @@ typedef struct Game1D92F0Payload {
     u8 kind;
 } Game1D92F0Payload;
 
-u8 func_151D8E20(void);
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, void *, u8);
-void func_151DBE80(u8, f32, f32, s16, void *, void *, u8, u8, u8, s32);
+u8 liquid_get_level_kind(void);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, void *, u8);
+void liquid_ripple_create_on_ground(u8, f32, f32, s16, void *, void *, u8, u8, u8, s32);
 
-void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *surface,
+void surface_splash_create(Vec3f *arg0, Game1D92F0Surface *surface,
                    s32 arg2, s32 arg3, s32 group) {
     const Game1D92F0Selection *selection;
     u8 kind;
 
-    kind = func_151D8E20();
+    kind = liquid_get_level_kind();
     if (surface != 0) {
         selection = &D_800A9020[arg2];
         if (selection->first != -1) {
@@ -42,7 +42,7 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *surface,
             {
                 const Game1D92F0Range *first = &D_800A9040[selection->first];
 
-                func_1514C678(arg0->x, arg0->y, arg0->z, first->radius, 0, 0xFF,
+                arc_run_point_callback(arg0->x, arg0->y, arg0->z, first->radius, 0, 0xFF,
                              (random_u32() % (u32)(first->range + 1)) + first->base,
                              0xB, arg2, 0.0f, &firstPayload, ((u8 *)&arg3)[3]);
             }
@@ -56,7 +56,7 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *surface,
             {
                 const Game1D92F0Range *second = &D_800A9158[selection->second];
 
-                func_1514C678(arg0->x, arg0->y, arg0->z, second->radius, 0, 0xFF,
+                arc_run_point_callback(arg0->x, arg0->y, arg0->z, second->radius, 0, 0xFF,
                              (random_u32() % (u32)(second->range + 1)) + second->base,
                              0xC, arg2, 0.0f, &secondPayload, ((u8 *)&arg3)[3]);
             }
@@ -64,7 +64,7 @@ void func_151ABE40(Vec3f *arg0, Game1D92F0Surface *surface,
         if ((selection->third != -1) && (surface->flags & 1)) {
             const Game1D92F0Impact *impact = &D_800A925C[selection->third];
 
-            func_151DBE80(kind, impact->scale, impact->magnitude, impact->duration,
+            liquid_ripple_create_on_ground(kind, impact->scale, impact->magnitude, impact->duration,
                          arg0, surface->normal, 0x96, 0, ((u8 *)&arg3)[3], group);
         }
     }
@@ -165,7 +165,7 @@ s32 func_151AC3CC(TrailEffect *arg0) {
     }
     return 1;
 }
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
 s32 func_151AC408(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
@@ -180,13 +180,13 @@ s32 func_151AC408(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3,
     position[0] = points[arg0->tail].position.x;
     position[1] = arg4;
     position[2] = points[arg0->tail].position.z;
-    effect = func_151D8E20();
+    effect = liquid_get_level_kind();
     if (random_u32() & 1) {
         liquid_splat_create(effect, motion->width * 6.0f, motion->alpha, arg5,
                        position, (random_u32() % 41U) + 0x50, 1, 1, 0,
                        arg0->unk_0C, arg0->link.group);
     } else {
-        func_151DAB58(effect, motion->width * 1.5f, motion->alpha,
+        liquid_splash_sprite_create(effect, motion->width * 1.5f, motion->alpha,
                        position, 1, arg0->unk_0C,
                        arg0->link.group);
     }

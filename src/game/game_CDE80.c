@@ -655,9 +655,9 @@ void zone_spawn_creatures(Zone *arg0, s32 arg1) {
 }
 
 void func_150E7290(s32, s32, s32);
-void func_150E68B0(void *, s32, void *, u8);
+void zone_fire_tracer(void *, s32, void *, u8);
 void sound_play_at_actor(s32, void *, s32, s32, s32);
-void func_151C8674(void *, s32);
+void tripwire_beams_check_actor(void *, s32);
 void func_1515F270(void *, void *);
 void func_151CE51C(void *, void *);
 
@@ -682,7 +682,7 @@ void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
         break;
     case 3:
         if (slot != 0xFF) {
-            func_150E68B0(actor, slot, event, event->unk_18.w);
+            zone_fire_tracer(actor, slot, event, event->unk_18.w);
         }
         break;
     case 6:
@@ -707,7 +707,7 @@ void func_150A25D4(Zone *event, Actor *actor, s32 slot, s64 prevBits) {
         }
         break;
     case 8:
-        func_151C8674(actor, (s32)event);
+        tripwire_beams_check_actor(actor, (s32)event);
         break;
     case 9:
         func_1515F270(actor, event);

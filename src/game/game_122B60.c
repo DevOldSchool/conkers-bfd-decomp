@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-/* Joint-space points of effects attached to an actor: the start and end of the particle stream of func_150F5C98, the two points func_150F6178 passes for its linked effects, and the light and spark origin of game_123960.
+/* Joint-space points of effects attached to an actor: the start and end of the particle stream of actor_joint_5_smoke_update, the two points underside_beam_update passes for its linked effects, and the light and spark origin of game_123960.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A1B00 = { 0.0f, 0.0f, 14.0f };
@@ -17,7 +17,7 @@ const Vec3f D_800A1B18 = { 0.0f, -55.0f, 0.0f };
 const Vec3f D_800A1B24 = { 0.0f, -115.0f, 0.0f };
 const f32 D_800A1B30[3] = { 0.0f, 465.0f, -102.0f };
 
-void func_150F631C(TimedEffect *);
+void underside_beam_destroy_children(TimedEffect *);
 void *memcpy(void *, const void *, u32);
 
 s32 func_150F56B0(ActorAttachment *attachment, Actor *actor) {
@@ -142,7 +142,7 @@ s32 func_150F5A54(ActorAttachment *arg0, Actor *arg1) {
     commands[index].w0 = (value & 0xFFF) | 0xF2002000;
     return 0;
 }
-void func_150F5C08(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void actor_joint_5_smoke_create(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     struct {
         void *field_0;
         u8 field_4;
@@ -167,7 +167,7 @@ typedef struct Game122B60Payload {
     f32 pending;            // sparks to make
 } Game122B60Payload;
 
-void func_150F5C98(TimedEffect *arg0) {
+void actor_joint_5_smoke_update(TimedEffect *arg0) {
     Game122B60Payload *state;
     Actor *actor;
     SpriteEffectParams packet;
@@ -271,12 +271,12 @@ void func_150F5C98(TimedEffect *arg0) {
 }
 extern void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_150F6138(s32 arg0, s32 arg1, u8 arg2) {
+void actor_joint_5_smoke_event(s32 arg0, s32 arg1, u8 arg2) {
     func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
-void func_150F6178(TimedEffect *arg0) {
+void underside_beam_update(TimedEffect *arg0) {
     Actor *actor;
     Game3E890Controller *entry;
     Vec3f vector0;
@@ -331,13 +331,13 @@ void func_150F6178(TimedEffect *arg0) {
         spark->field4C = 8.0f;
     }
 }
-/* The payload of the effect that func_150F631C releases: two linked effects that end with it. */
+/* The payload of the effect that underside_beam_destroy_children releases: two linked effects that end with it. */
 typedef struct Game122B60LinkedEffects {
     u8 unk_00[8];
     void *effects[2];
 } Game122B60LinkedEffects;
 
-void func_150F631C(TimedEffect *arg0) {
+void underside_beam_destroy_children(TimedEffect *arg0) {
     Game122B60LinkedEffects *linked = (Game122B60LinkedEffects *)(arg0 + 1);
 
     if (linked->effects[0] != NULL) {
@@ -347,11 +347,11 @@ void func_150F631C(TimedEffect *arg0) {
         effect_destroy(linked->effects[1]);
     }
 }
-void func_150F6368(void *arg0) {
-    func_150F631C(arg0);
+void underside_beam_free_later(void *arg0) {
+    underside_beam_destroy_children(arg0);
     timed_effect_free_later(arg0);
 }
-void func_150F6394(void *arg0) {
-    func_150F631C(arg0);
+void underside_beam_free(void *arg0) {
+    underside_beam_destroy_children(arg0);
     timed_effect_free(arg0);
 }

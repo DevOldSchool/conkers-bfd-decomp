@@ -25,7 +25,7 @@ typedef struct Game1199D0Spawner {
     f32 accumulator;
 } Game1199D0Spawner;
 
-void func_150EC520(TimedEffect *arg0) {
+void green_vapor_emitter_update(TimedEffect *arg0) {
     Game1199D0Spawner *state;
     Game1199D0Point point;
     f32 upper;
@@ -56,7 +56,7 @@ typedef struct GameEC6B0State {
     f32 counter;
 } GameEC6B0State;
 
-void func_150EC6B0(TimedEffect *arg0) {
+void green_vapor_vent_update(TimedEffect *arg0) {
     GameEC6B0State *state;
     SpriteEffectParams packet;
 
@@ -132,7 +132,7 @@ typedef struct Game1199D0SpawnParams {
     u8 padA[2];
 } Game1199D0SpawnParams;
 
-void func_150ECA68(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
+void actor_tint_effect_create(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
                    u8 arg4, u8 arg5, s16 arg6, u8 arg7, s32 group) {
     Game1199D0SpawnParams params;
     TimedEffect *result;
@@ -150,7 +150,7 @@ void func_150ECA68(Actor *actor, u8 arg1, u8 arg2, u8 arg3,
         memcpy(result + 1, &params, 0xC);
     }
 }
-void func_150ECB4C(s32 arg0, s32 arg1, u8 arg2) {
+void actor_tint_effect_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 
@@ -171,7 +171,7 @@ typedef struct Game1199D0State {
     Game1199D0Params params;
 } Game1199D0State;
 
-void func_150ECB8C(Game1199D0State *arg0) {
+void actor_tint_effect_update(Game1199D0State *arg0) {
     Game1199D0Params *params = &arg0->params;
     Actor *actor = arg0->params.actor;
 
@@ -179,14 +179,14 @@ void func_150ECB8C(Game1199D0State *arg0) {
         arg0->field_E = -1;
         return;
     }
-    func_1502EA98(actor, params->field_5, params->field_6, params->field_7,
+    actor_request_tint(actor, params->field_5, params->field_6, params->field_7,
                   params->field_8, 0, params->field_9);
 }
-void func_150ECA68(Actor *, u8, u8, u8, u8, u8, s16, u8, s32);
+void actor_tint_effect_create(Actor *, u8, u8, u8, u8, u8, s16, u8, s32);
 
-void func_150ECC00(void *actor, u8 arg1, s32 group) {
-    func_151C9AC0(actor, arg1, group);
-    func_150ECA68(actor, 0, 0xFF, 0, 0xFF, 4, -1, arg1, group);
+void actor_splash_and_tint_green(void *actor, u8 arg1, s32 group) {
+    actor_create_water_splash(actor, arg1, group);
+    actor_tint_effect_create(actor, 0, 0xFF, 0, 0xFF, 4, -1, arg1, group);
 }
 typedef struct Game1199D0Camera {
     u8 pad00[0x84];

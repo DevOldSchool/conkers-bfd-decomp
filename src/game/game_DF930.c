@@ -9,7 +9,7 @@
 s32 func_150B2480(s32 arg0, s32 arg1) {
     return 0xA;
 }
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -17,7 +17,7 @@ void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
     position[0] = arg0->x_position;
     position[1] = arg0->groundY;
     position[2] = arg0->z_position;
-    func_1514C678(position[0], position[1], position[2], 135.0f,
+    arc_run_point_callback(position[0], position[1], position[2], 135.0f,
                   0, 0xFF, (random_u32() % 15U) + 0x1B,
                   7, 0, 0.0f, 0, 0xFF);
     explosion_rumble_create(position, 1502.0f, 3000.0f, 0.00033333333f,

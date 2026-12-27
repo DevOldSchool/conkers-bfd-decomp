@@ -57,7 +57,7 @@ void func_15174BF0(s32 arg0, s32 group, s32 arg2, s32 arg3, s32 arg4, s32 arg5, 
     delta[0] = (f32)arg2 - gCameras[arg5].position.x;
     delta[1] = height - gCameras[arg5].position.y;
     delta[2] = (f32)arg4 - gCameras[arg5].position.z;
-    baseAngle = (s32)func_15048FC8(delta);
+    baseAngle = (s32)vector_get_yaw_degrees(delta);
     index = 0;
     if (arg0 > 0) {
         do {
@@ -210,7 +210,7 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
             delta[0] = (f32)homeX - gCameras[arg6].position.x;
             delta[1] = (f32)homeY - gCameras[arg6].position.y;
             delta[2] = (f32)homeZ - gCameras[arg6].position.z;
-            baseAngle = (s32)func_15048FC8(delta);
+            baseAngle = (s32)vector_get_yaw_degrees(delta);
         }
         for (index = 0; index < arg0; index++) {
             if (arg11 != 0) {
@@ -408,7 +408,7 @@ void func_15175958(Game174BF0Actor *actor) {
         if (actor->range < dist || flee) {
             delta[0] = actor->homeX - actor->x;
             delta[2] = actor->z - actor->homeZ;
-            angle = func_150490A8(delta);
+            angle = vector_get_yaw_byte(delta);
             if (flee) {
                 angle += 0x80;
             }

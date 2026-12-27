@@ -19,7 +19,7 @@ void level_wmp_raptor_camera_update(Camera *arg0) {
             state->aiming = 0;
             state->availableModes |= 0x1300000;
             state->availableModes = state->availableModes & ~4;
-            func_15123070(arg0);
+            camera_update_relative_yaw(arg0);
         }
         state->targetHeight = 150.0f;
         state->defaultHeight = 150.0f;

@@ -12,13 +12,13 @@
  * last function loads the literal directly before the block, and an object's
  * tables stand before its literals. Not game_17CAF0: its own data starts
  * after the object end.
- * Read by: game_179F30 (actor_create_start_effects directly and through D_8008AB90; the
+ * Read by: game_179F30 (actor_create_start_effects directly and through gActorStartEffectsByLevel; the
  * records through gAttachedEffectKinds), game_50D80 (the records, through gAttachedEffectKinds).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
 /* Rows of action numbers for the 22 level slots, one array each: actor_create_start_effects calls
- * gActorStartEffectCallbacks[D_8008AB90[second][first]], and actor_get_start_effects sets both indices. It gives rows 0, 1 and 7
+ * gActorStartEffectCallbacks[gActorStartEffectsByLevel[second][first]], and actor_get_start_effects sets both indices. It gives rows 0, 1 and 7
  * four, nine and two values of first, and every other row it reaches only 0. This one is row 3, for which
  * actor_get_start_effects sets no first index, so it is not read; its count of one is the least it can be and rests
  * on the space (four bytes with alignment). */
@@ -52,7 +52,7 @@ const u8 D_800A5EBC[1] = { 57 };
  * action. */
 const u8 D_800A5EC0[22] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* Action numbers by third (0 to 27), which actor_get_start_effects sets from the actor id. */
-const u8 D_800A5ED8[28] = {
+const u8 gActorStartEffectsByModel[28] = {
     10, 13, 17, 18, 19, 20, 22, 28, 29, 30, 36, 38,
     39, 41, 42, 43, 45, 46, 47, 48, 49, 50, 51, 52,
     53, 54, 55, 56,

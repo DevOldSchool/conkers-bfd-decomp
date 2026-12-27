@@ -22,7 +22,7 @@ void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f
 void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void screen_effect_send_event(s32, u8);
 
-void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
+void actor_gunfire_shoot(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
     static const u8 D_800A1DD0[2] = { 5, 7 };
     static const Vec3f D_800A1DD4[2] = { { 13.0f, 0.0f, 200.0f }, { -13.0f, 0.0f, 200.0f } };
     static const Vec3f D_800A1DEC[2] = { { 13.0f, 0.0f, 300.0f }, { -13.0f, 0.0f, 300.0f } };
@@ -294,7 +294,7 @@ typedef struct Game128D70Effect {
 void *memcpy(void *, const void *, u32);
 void *func_15164780(u8 *, s32, u8, s32);
 
-void func_150FC438(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
+void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
     Game128D70Owner owner;
     u8 *object;
     Camera *player;
@@ -348,7 +348,7 @@ void func_150FC438(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3) {
 }
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_150FC614(TimedEffect *arg0) {
+void actor_gunfire_update(TimedEffect *arg0) {
     Actor *actor;
     Game128D70Owner *owner;
     Game205C90EffectParams event;
@@ -368,7 +368,7 @@ void func_150FC614(TimedEffect *arg0) {
     owner->value -= gFrameTimeStep;
     if (owner->value < 0.0f) {
         do {
-            func_150FB8C0(actor, owner->side, -owner->value, owner->mode,
+            actor_gunfire_shoot(actor, owner->side, -owner->value, owner->mode,
                            arg0->unk_0C, arg0->link.group);
             owner->side ^= 1;
             if (owner->other != 0) {
@@ -396,7 +396,7 @@ void func_150FC614(TimedEffect *arg0) {
     }
 }
 
-void func_150FC818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_gunfire_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game128D70Owner *state = (Game128D70Owner *)(arg0 + 1);
     s32 current;
 

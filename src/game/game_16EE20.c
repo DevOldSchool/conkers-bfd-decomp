@@ -1258,7 +1258,7 @@ void camera_shake(Camera *, s32, s32);
 void *rumble_effect_create(Game143E94Packet *, s32, u8, s32);
 
 
-u8 func_15143E94(s32 arg0, s32 arg1) {
+u8 camera_shake_unless_in_zone(s32 arg0, s32 arg1) {
     u8 success = 0;
 
     {

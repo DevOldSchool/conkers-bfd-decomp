@@ -20,7 +20,7 @@ typedef struct Game1D2480Effect {
     u8 field_1A;
 } Game1D2480Effect;
 
-Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
+Game1D2480Effect *framebuffer_pulse_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
                                 s32 arg4, s32 arg5, u8 arg6, s32 arg7) {
     Game1D2480Effect *effect;
 
@@ -40,7 +40,7 @@ Game1D2480Effect *func_151A4FD0(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
 }
 void sound_set_filter(s32, void *);
 
-void func_151A5070(Game1D2480Effect *arg0) {
+void framebuffer_pulse_update(Game1D2480Effect *arg0) {
     s32 temp_v0;
     s32 temp_t8;
     s32 var_v0;
@@ -76,7 +76,7 @@ void func_151A5070(Game1D2480Effect *arg0) {
 }
 typedef void (*Func151A5130Callback)(s32 arg0, void *arg1, s16 arg2, s32 arg3);
 
-void func_151A5130(s32 arg0, Game1D2480Effect *arg1, s16 arg2, s32 arg3) {
+void framebuffer_pulse_draw(s32 arg0, Game1D2480Effect *arg1, s16 arg2, s32 arg3) {
     D_8008F900[arg1->field_14](arg0, arg1, arg2, arg3);
 }
 
@@ -140,7 +140,7 @@ void func_151A5170(Game1D2480Command *gdl, Game1D2480Effect *arg1, s32 arg2) {
     render_set_other_mode(gdl, 0x2C00, 0x0F0A4004, &sync);
 }
 
-void func_151A55D4(Game1D2480Effect *arg0, s32 arg1, u8 arg2) {
+void framebuffer_pulse_event(Game1D2480Effect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
     temp_v0 = D_8008F904[arg0->field_19];
@@ -153,12 +153,12 @@ typedef struct {
     s32 value;
 } Game1D2480DispatchDescriptor;
 
-/* One effect kind: func_151A561C copies it to a local and passes that as a list of length 1 to effect_send_event.
+/* One effect kind: framebuffer_pulse_send_event copies it to a local and passes that as a list of length 1 to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game1D2480DispatchDescriptor D_800A8D70 = { 90 };
 
-void func_151A561C(s32 arg0, u8 arg1) {
+void framebuffer_pulse_send_event(s32 arg0, u8 arg1) {
     Game1D2480DispatchDescriptor sp1C;
 
     sp1C = D_800A8D70;

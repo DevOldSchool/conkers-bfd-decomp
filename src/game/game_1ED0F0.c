@@ -73,7 +73,7 @@ void explosion_create_in_air(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group
 s32 triangle_get_normal(void *, void *, void *, void *);
 void explosion_smoke_create(s32, u8, s32);
 void explosion_scorch_create(s32, s32, u8, s32);
-void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
+void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
 
 void explosion_create_on_ground(void *arg0, void *arg1, void *arg2,
                    s32 arg3, u8 arg4, s32 group) {
@@ -103,7 +103,7 @@ void explosion_create_on_ground(void *arg0, void *arg1, void *arg2,
             upper.triangle = *(ParticleTriangle *)arg0;
             upper.config.position = *(Vec3f *)arg1;
             explosion_init_particles(&upper.config, &upper.spread);
-            func_1514FBFC(&upper, arg4, group);
+            particle_streams_emit_from_triangle(&upper, arg4, group);
         } else {
             ParticleEmitter lower;
 
@@ -589,7 +589,7 @@ void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, 
 void rocket_hit_actors(Vec3f *, s32, s32, u8, s32);
 void explosion_create_in_air(void *, f32 *, s32, u8, s32);
 void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
-void func_151ABE40(void *, void *, s32, s32, s32);
+void surface_splash_create(void *, void *, s32, s32, s32);
 
 s32 rocket_update(ModelEffect *arg0) {
     Game1ED0F0UpdateState *state;
@@ -638,7 +638,7 @@ s32 rocket_update(ModelEffect *arg0) {
         if (scale > 0.0f) {
             state->timer = scale - gFrameTimeStep;
             if (state->timer <= 0.0f) {
-                func_151ABE40(&state->effectPosition, &state->effectData, 2, arg0->unk_0C, arg0->link.group);
+                surface_splash_create(&state->effectPosition, &state->effectData, 2, arg0->unk_0C, arg0->link.group);
             }
         }
     }

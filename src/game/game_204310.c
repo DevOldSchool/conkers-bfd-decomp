@@ -87,7 +87,7 @@ s32 func_151D7000(Game204310Actor *arg0) {
 }
 void effect_follow_owner_event(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_151D70CC(void *arg0, EffectEvent *arg1, u8 arg2) {
+void caption_follow_owner_event(void *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_a2;
 
     temp_a2 = (s32)((GameFD1D0TextCursor *)((TimedEffect *)arg0 + 1))->state;

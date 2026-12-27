@@ -56,10 +56,10 @@ typedef struct Game1DCA70SprayTail {
     u8 pad8[4];
 } Game1DCA70SprayTail;
 
-void func_150CCD90(f32, f32 *, f32 *, f32 *);
+void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
-void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_point_callback(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -87,7 +87,7 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     if (gLevel == LEVEL_W1_DINO_ARENA) {
-        func_150CCD90(position[2], &red, &green, &blue);
+        dust_get_color_at_z(position[2], &red, &green, &blue);
         r = red;
         g = green;
         b = blue;
@@ -152,7 +152,7 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
         }
     }
     count = (random_u32() % 11U) + 5;
-    func_1514C678(position[0], position[1], *(s32 *)&position[2],
+    arc_run_point_callback(position[0], position[1], *(s32 *)&position[2],
                   (random_fraction() * 17.0f) + 29.0f, 0, 0xFF, count, 0x10, 0, 0.0f, 0, 0xFF);
 }
 s32 func_151AFBD4(QuadEffect *arg0) {

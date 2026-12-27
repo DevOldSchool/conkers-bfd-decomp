@@ -10,9 +10,9 @@
 
 f32 cosf(f32);
 f32 sinf(f32);
-void func_150491EC(Vec3f *, Vec3f *, Vec3f *);
+void vector_get_direction(Vec3f *, Vec3f *, Vec3f *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-void func_1512A390(void *);
+void camera_update_floor(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
@@ -21,12 +21,12 @@ f32 sqrtf(f32);
  * to 0x800894E0 (partial: the start is the nearest boundary).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-f32 D_800894C0 = 0.0f;
+f32 gSwimCameraPitch = 0.0f;
 /* Unreferenced by native code: one zero word between the pitch and the offset. */
 u32 D_800894C4[1] = { 0 };
 Vec3f D_800894C8 = { 0.0f, 0.0f, 0.0f };
 
-void func_15122440(Camera *arg0) {
+void camera_move_swim(Camera *arg0) {
     Vec3f offset;
     f32 horizontal;
     f32 yaw;
@@ -36,7 +36,7 @@ void func_15122440(Camera *arg0) {
 
     offset = D_800894C8;
     yaw = (arg0->actor->yaw + 90.0f) * 0.017453292f;
-    func_1512A390(arg0);
+    camera_update_floor(arg0);
     if (!(arg0->specialFlags & 1) && arg0->actor->unk102 == 0) {
         yaw = arg0->yawRadians - 1.5707964f;
     }
@@ -51,13 +51,13 @@ void func_15122440(Camera *arg0) {
         pitch *= 0.5f;
     }
     pitch = (pitch < -88.0f) ? -88.0f : (pitch > 88.0f) ? 88.0f : pitch;
-    if (fabsf(D_800894C0 - pitch) < 10.0f) {
-        pitch = D_800894C0;
+    if (fabsf(gSwimCameraPitch - pitch) < 10.0f) {
+        pitch = gSwimCameraPitch;
     } else {
-        D_800894C0 = pitch;
+        gSwimCameraPitch = pitch;
     }
     pitch *= 0.017453292f;
-    func_15123070(arg0);
+    camera_update_relative_yaw(arg0);
     if (arg0->controller->button & 0x10) {
         offset.x = 150.0f;
     } else {
@@ -123,7 +123,7 @@ void func_15122440(Camera *arg0) {
         if (sqrtf((arg0->position.x - arg0->lookAt.x) * (arg0->position.x - arg0->lookAt.x) + (arg0->position.y - arg0->lookAt.y) * (arg0->position.y - arg0->lookAt.y) + (arg0->position.z - arg0->lookAt.z) * (arg0->position.z - arg0->lookAt.z)) < 120.0f) {
             Vec3f dir;
 
-            func_150491EC(&arg0->lookAt, &arg0->position, &dir);
+            vector_get_direction(&arg0->lookAt, &arg0->position, &dir);
             arg0->position.x = arg0->lookAt.x + 120.0f * dir.x;
             arg0->position.y = arg0->lookAt.y + 120.0f * dir.y;
             arg0->position.z = arg0->lookAt.z + 120.0f * dir.z;
@@ -138,10 +138,10 @@ void func_15122440(Camera *arg0) {
 }
 
 f32 math_angle_difference(f32, f32);
-void func_15123A54(void *);
-void func_1512E140(void *);
+void camera_update_distance(void *);
+void camera_update_height(void *);
 
-void func_15122980(Camera *camera) {
+void camera_move_follow(Camera *camera) {
     f32 sp44[3];
     f32 sp38[3];
     f32 sp34;
@@ -150,8 +150,8 @@ void func_15122980(Camera *camera) {
     if (camera->motion != 4) {
         vector_subtract(&camera->position, &camera->previousLookAt, sp44);
         vector_subtract(&camera->position, &camera->lookAt, sp38);
-        sp34 = func_15048FC8(sp44);
-        sp30 = func_15048FC8(sp38);
+        sp34 = vector_get_yaw_degrees(sp44);
+        sp30 = vector_get_yaw_degrees(sp38);
         if (camera->actorMoved == 0) {
             camera->targetYawTurnFraction = 0.0f;
         } else if ((camera->availableModes & 0x100000) ||
@@ -166,7 +166,7 @@ void func_15122980(Camera *camera) {
         camera->yaw += math_angle_difference(sp34, sp30) * camera->yawTurnFraction;
         camera->yawRadians = camera->yaw * 0.017453292f;
     }
-    func_15123A54(camera);
-    func_1512E140(camera);
-    func_1512A390(camera);
+    camera_update_distance(camera);
+    camera_update_height(camera);
+    camera_update_floor(camera);
 }

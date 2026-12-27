@@ -6,7 +6,7 @@
  */
 
 
-void func_150CCD90(f32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+void dust_get_color_at_z(f32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     f32 temp_fv0;
     f32 temp_fv0_2;
 

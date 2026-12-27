@@ -104,7 +104,7 @@ void func_150D10E4(u8 *arg0, u8 arg1) {
 }
 f32 random_fraction();                                /* extern */
 
-s32 func_150D11B4(BloodSprayEffect *arg0) {
+s32 blood_spray_update_random_low_power(BloodSprayEffect *arg0) {
     arg0->unk_74 = (f32) (((random_fraction() * 150.0f) + 350.0f) * 0.001f);
     return 1;
 }
@@ -113,7 +113,7 @@ void *liquid_mist_create(u8, void *, void *, f32, f32, f32, f32, s16, u8, s16, s
 
 typedef struct Fx150D1204 { u8 unk0; u8 group; u8 pad2[0xA]; u8 unkC; u8 padD[0x67]; f32 unk74; } Fx150D1204;
 
-void func_150D1204(Vec3f *arg0, Vec3f *arg1,
+void blood_spray_emit_mist(Vec3f *arg0, Vec3f *arg1,
                     Vec3f *arg2, Vec3f *arg3,
                     f32 arg4, Fx150D1204 *arg5) {
     Vec3f start;

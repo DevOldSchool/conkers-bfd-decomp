@@ -16,7 +16,7 @@ typedef struct Game125A50Position {
 /* The raw callee consumes only a0-a2; incoming a3 is not saved before its call. */
 void colored_trail_emit(Game152B38Config *, u8, s32);
 
-void func_150F85A0(s32 arg0, Game125A50Position *arg1, s32 arg2) {
+void actor_impact_white_sparks(s32 arg0, Game125A50Position *arg1, s32 arg2) {
     Vec3f position;
 
     position.x = arg1->position14.x;
@@ -140,9 +140,9 @@ typedef struct Game125A50Message {
     u8 key;
 } Game125A50Message;
 
-void func_150F892C(Game125A50Owner *arg0);
+void damage_stages_advance(Game125A50Owner *arg0);
 
-void func_150F887C(Game125A50Owner *arg0, Game125A50Message *arg1, u8 arg2) {
+void damage_stages_event(Game125A50Owner *arg0, Game125A50Message *arg1, u8 arg2) {
     Game125A50Group *group = &arg0->group;
 
     if (arg2 == 0x42) {
@@ -157,7 +157,7 @@ void func_150F887C(Game125A50Owner *arg0, Game125A50Message *arg1, u8 arg2) {
         }
     } else if (arg2 == 0x3F) {
         if (group->id == arg1->id) {
-            func_150F892C(arg0);
+            damage_stages_advance(arg0);
         }
     }
 }
@@ -170,7 +170,7 @@ void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
-void func_150F892C(Game125A50Owner *arg0) {
+void damage_stages_advance(Game125A50Owner *arg0) {
     Game125A50Group *group;
     s32 count;
 

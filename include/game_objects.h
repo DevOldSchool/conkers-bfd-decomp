@@ -621,7 +621,7 @@ typedef struct WeightedZone {
 /* One fragment profile, 0x10 bytes. actor_get_fragment_effect_profile_index maps an actor's model to one of the 20 at D_800A3FD8. */
 typedef struct FragmentProfile {
     f32 offset[3];  // origin of the fragments, in the space of joint 12
-    u16 kind;  // model selector of the burst made by func_15138424
+    u16 kind;  // model selector of the burst made by actor_throw_head
     u8 variant;  // 1 changes the look of the fragments, 2 has no sprays
     u8 padF;
 } FragmentProfile;
@@ -727,7 +727,7 @@ typedef struct PipeOrigin {
     u8 padD[3];
 } PipeOrigin;
 
-/* One of the ten points of a pipe at D_800DCA30, 0x10 bytes, found by func_150124A0; all 0 when there is none. */
+/* One of the ten points of a pipe at gSparkingWallPoints, 0x10 bytes, found by barn_arena_create_sparking_walls; all 0 when there is none. */
 typedef struct PipePoint {
     f32 x;
     f32 y;
@@ -772,7 +772,7 @@ typedef struct EventScriptList {
 } EventScriptList;
 
 /*
- * Settings for func_1514F8F8, reached through func_1514FB98 and func_1514FBFC: streams of particles that leave one point.
+ * Settings for particle_streams_emit_in_cone, reached through func_1514FB98 and particle_streams_emit_from_triangle: streams of particles that leave one point.
  * Each stream has its own speed, size and growth and holds several particles. A Base is the minimum of a random value and
  * the Range above it goes up to Base + Range.
  */
@@ -813,7 +813,7 @@ typedef struct ParticleEmitter {
     ParticleSpreadConfig config;
 } ParticleEmitter;
 
-/* The argument of func_1514FBFC: the streams fan out around the normal of triangle, on the side axis points to. */
+/* The argument of particle_streams_emit_from_triangle: the streams fan out around the normal of triangle, on the side axis points to. */
 typedef struct ParticleSurfaceEmitter {
     Vec3f axis;
     ParticleTriangle triangle;
@@ -850,7 +850,7 @@ typedef struct PlacedDrawEntry {
     u16 viewDepth;      // |z| in view space from view_test_box; placed_object_draw is given it and does not read it
 } PlacedDrawEntry;
 
-/* A row of D_80088B20: particle kinds and their scales; func_150F4DEC and func_150FAAEC pick one at random. */
+/* A row of gDriftingModelChoices: particle kinds and their scales; camera_drifting_model_emitter_update and zone_drifting_model_emitter_update pick one at random. */
 typedef struct ParticleChoices {
     u8 count;
     u8 unk_01[3];

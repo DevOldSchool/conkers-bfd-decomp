@@ -22,12 +22,12 @@ typedef struct GameFF5C0Packet {
 
 void *memcpy(void *, const void *, u32);
 
-void func_150D2110(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
+void strobe_light_create(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
                    u8 arg5, s32 group) {
     GameFF5C0Packet packet;
     TimedEffect *temp_v0;
 
-    D_800D9900++;
+    gStrobeLightCount++;
     packet.field8 = arg1;
     packet.fieldC = arg2;
     packet.field10 = arg1 + arg2;
@@ -42,7 +42,7 @@ void func_150D2110(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
 }
 void light_set_ambient(s32, s32, s32, u8);
 
-void func_150D21CC(TimedEffect *arg0) {
+void strobe_light_update(TimedEffect *arg0) {
     GameFF5C0Packet *packet;
 
     packet = (GameFF5C0Packet *)(arg0 + 1);
@@ -57,18 +57,18 @@ void func_150D21CC(TimedEffect *arg0) {
         packet->field0 = 0;
     }
 }
-void func_150D22D4(u8 *arg0);
+void strobe_light_uncount(u8 *arg0);
 
-void func_150D227C(void *arg0) {
-    func_150D22D4(arg0);
+void strobe_light_free_later(void *arg0) {
+    strobe_light_uncount(arg0);
     timed_effect_free_later(arg0);
 }
-void func_150D22A8(void *arg0) {
-    func_150D22D4(arg0);
+void strobe_light_free(void *arg0) {
+    strobe_light_uncount(arg0);
     timed_effect_free(arg0);
 }
-void func_150D22D4(u8 *arg0) {
-    D_800D9900--;
+void strobe_light_uncount(u8 *arg0) {
+    gStrobeLightCount--;
 }
 typedef struct GameFF5C0Params {
     u8 pad0[0x28];
@@ -80,7 +80,7 @@ typedef struct GameFF5C0Params {
 
 s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);
 
-s32 func_150D22F4(s32 arg0, GameFF5C0Params *arg1, s16 arg2) {
+s32 strobe_light_draw(s32 arg0, GameFF5C0Params *arg1, s16 arg2) {
     if (arg1->field_28 == 1) {
         arg0 = fade_draw_rect(arg0, arg1->field_3C, 0xFF, 0xFF, 0xFF, arg2);
     } else {
@@ -109,7 +109,7 @@ typedef struct GameFF5C0Controller {
     GameFF5C0SpawnParams params;
 } GameFF5C0Controller;
 
-void func_150D2374(GameFF5C0Controller *arg0) {
+void strobe_light_emitter_update(GameFF5C0Controller *arg0) {
     s16 temp_a0;
     GameFF5C0SpawnParams *temp_v1;
 
@@ -118,7 +118,7 @@ void func_150D2374(GameFF5C0Controller *arg0) {
         temp_v1 = &arg0->params;
         temp_a0 = (random_u32() % (u32)(temp_v1->random_id + 1))
                 + temp_v1->base_id;
-        func_150D2110(temp_a0, temp_v1->value0, temp_v1->value1,
+        strobe_light_create(temp_a0, temp_v1->value0, temp_v1->value1,
                        temp_v1->field18, temp_v1->field19, arg0->fieldC,
                        arg0->group);
         temp_v1->next_delay =

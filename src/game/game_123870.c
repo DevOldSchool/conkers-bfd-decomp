@@ -7,6 +7,6 @@
 
 void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_150F63C0(s32 arg0, s32 arg1, u8 arg2) {
+void underside_beam_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }

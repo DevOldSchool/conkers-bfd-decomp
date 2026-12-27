@@ -25,14 +25,14 @@ typedef struct BloodA24CLookup {
 } BloodA24CLookup;
 
 /* Tables of the fragment and burst effects. The ROM has them in two runs, with the two strings of
- * func_15135670 and then the 20 fragment profiles at D_800A3FD8 between them. The compiler writes
- * tables and string literals in source order, so the second run is defined after func_15135670.
+ * blood_spray_power_from_tuning and then the 20 fragment profiles at D_800A3FD8 between them. The compiler writes
+ * tables and string literals in source order, so the second run is defined after blood_spray_power_from_tuning.
  * Only the profiles are not defined here.
  *
  * First run, indexed by the profile number actor_get_fragment_effect_profile_index gives an actor's model (0 to 19): D_80089A20
  * points to the 20 lists of fragment model ids, D_800A3F14 gives their lengths and D_800A3F64 the
  * variant passed on with each; D_800A3C30 holds the fragment scales, all 1.0 (actor_burst_into_parts,
- * func_1513783C; game_1028F0 reads the lists and lengths as well).
+ * player_burst_on_ground; game_1028F0 reads the lists and lengths as well).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_800A3C30[15] = {
@@ -63,7 +63,7 @@ const s32 D_800A3F14[20] = { 10, 8, 8, 8, 8, 8, 8, 10, 8, 8, 12, 8, 8, 7, 10, 8,
 const s32 D_800A3F64[20] = { 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 11, 11, 13, 11, 11, 11, 11, 10, 11 };
 
 void func_151BC5A4(BloodTrailEffect *arg0, EffectEvent *arg1, u8 arg2);
-void func_1513A5E0(s32 arg0, u8 arg1, s32 arg2);
+void fragment_small_bits_burst(s32 arg0, u8 arg1, s32 arg2);
 
 enum {
     MODEL_CONKER = 0,
@@ -174,7 +174,7 @@ s32 actor_get_fragment_effect_profile_index(Actor *arg0) {
         return 0x63;
     }
 }
-s32 func_1513416C(QuadEffect *arg0) {
+s32 quad_effect_update_fade_out(QuadEffect *arg0) {
     short timer;
 
     timer = arg0->timer;
@@ -298,10 +298,10 @@ void blood_drip_update(BloodDripEffect *drip) {
 
             diameter = drip->radius + drip->radius;
             fraction = random_fraction();
-            if (gBloodDripImpactCallbacks[drip->emitter] != NULL) {
+            if (gBloodDripEmitCallbacks[drip->emitter] != NULL) {
                 randomX = random_fraction();
                 randomY = random_fraction();
-                gBloodDripImpactCallbacks[drip->emitter](
+                gBloodDripEmitCallbacks[drip->emitter](
                     (position[0] + deltaX * fraction + drip->radius) - randomX * diameter,
                     (position[1] + deltaY * fraction + drip->radius) - randomY * diameter,
                     (position[2] + deltaZ * fraction + drip->radius) - random_fraction() * diameter,
@@ -478,10 +478,10 @@ void blood_trail_update(BloodTrailEffect *trail) {
 
             diameter = trail->radius + trail->radius;
             fraction = random_fraction();
-            if (gBloodTrailImpactCallbacks[trail->emitter] != NULL) {
+            if (gBloodTrailEmitCallbacks[trail->emitter] != NULL) {
                 randomX = random_fraction();
                 randomY = random_fraction();
-                gBloodTrailImpactCallbacks[trail->emitter](
+                gBloodTrailEmitCallbacks[trail->emitter](
                     (position[0] + deltaX * fraction + trail->radius) - randomX * diameter,
                     (position[1] + deltaY * fraction + trail->radius) - randomY * diameter,
                     (position[2] + deltaZ * fraction + trail->radius) - random_fraction() * diameter,
@@ -513,7 +513,7 @@ typedef struct BloodScreenDrip {
     f32 heightSpeed;
 } BloodScreenDrip;
 
-s32 func_15134CEC(ScreenEffect *arg0) {
+s32 blood_screen_drip_update(ScreenEffect *arg0) {
     s32 temp_v1;
 
     temp_v1 = arg0->env[3];
@@ -596,10 +596,10 @@ typedef void (*BloodSprayShape)(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, BloodSp
 typedef f32 (*BloodSprayScale)(BloodSpray *);
 
 extern BloodSprayCallback gBloodSprayUpdateCallbacks[];
-extern BloodSprayShape D_80089B38[];
+extern BloodSprayShape gBloodSprayEmitCallbacks[];
 extern BloodSprayScale gBloodSprayPowerCallbacks[];
 extern BloodSprayCallback D_80089B6C[];
-void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void blood_spray_transform_points(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void blood_spray_update(void *arg0) {
     BloodSpray *spray = arg0;
@@ -617,7 +617,7 @@ void blood_spray_update(void *arg0) {
                 spray->unk54 -= gFrameTicks;
                 if (spray->unk54 < -spray->unk40) {
                     spray->unk54 = spray->unk3E;
-                    func_15135424((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&spray->unk58, (s32)&spray->unk64);
+                    blood_spray_transform_points((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&spray->unk58, (s32)&spray->unk64);
                     if ((spray->unk46 != -1) && (gBloodSprayUpdateCallbacks[spray->unk46](spray) == 0)) {
                         remove = 1;
                         spray->unk54 = -1;
@@ -656,7 +656,7 @@ void blood_spray_update(void *arg0) {
                         step = progress * inv;
                         pos1 = spray->unk58;
                         pos2 = spray->unk64;
-                        func_15135424((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&target1, (s32)&target2);
+                        blood_spray_transform_points((s32)bone, (s32)&spray->unk24, (s32)&spray->unk30, (s32)&target1, (s32)&target2);
                         dx = target1.x - spray->unk58.x;
                         dy = target1.y - spray->unk58.y;
                         dz = target1.z - spray->unk58.z;
@@ -677,7 +677,7 @@ void blood_spray_update(void *arg0) {
                         scale2.z = ez * gFrameTimeStepInverse;
                         do {
                             if (spray->unk47 != -1) {
-                                D_80089B38[spray->unk47](&pos1, &pos2, &scale1, &scale2, progress, spray);
+                                gBloodSprayEmitCallbacks[spray->unk47](&pos1, &pos2, &scale1, &scale2, progress, spray);
                             }
                             pos1.x += stepX;
                             pos1.y += stepY;
@@ -755,7 +755,7 @@ void blood_spray_call_free(BloodSprayEffect *arg0) {
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
-void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+void blood_spray_transform_points(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s32 sp20[2];
     s32 sp18[2];
 
@@ -765,8 +765,8 @@ void func_15135424(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     sp18[1] = arg4;
     matrix_transform_offsets(sp20, sp18, arg0, 2);
 }
-void func_1513555C(BloodSprayEffect *, EffectEvent *, u8);
-void func_151355B8(struct102 *, s32 *, u8);
+void blood_spray_event_set_2(BloodSprayEffect *, EffectEvent *, u8);
+void blood_spray_event_set_1(struct102 *, s32 *, u8);
 
 void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
     BloodSprayEffect *spray = arg0;
@@ -785,10 +785,10 @@ void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
     }
     switch (spray->callbackSet) {
     case 1:
-        func_151355B8(arg0, arg1, arg2);
+        blood_spray_event_set_1(arg0, arg1, arg2);
         break;
     case 2:
-        func_1513555C(spray, (EffectEvent *)arg1, arg2);
+        blood_spray_event_set_2(spray, (EffectEvent *)arg1, arg2);
         break;
     default:
         if (arg2 == 0) {
@@ -803,7 +803,7 @@ void blood_spray_event(void *arg0, s32 *arg1, u8 arg2) {
     }
 }
 
-void func_1513555C(BloodSprayEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void blood_spray_event_set_2(BloodSprayEffect *arg0, EffectEvent *arg1, u8 arg2) {
     if (((arg2 == 0) || (arg2 == 0x12)) &&
         ((arg0->actor == arg1->subject.actor) ||
          (arg0->actorKey == arg1->unk_04.key))) {
@@ -812,7 +812,7 @@ void func_1513555C(BloodSprayEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void func_151355B8(struct102 *arg0, s32 *arg1, u8 arg2) {
+void blood_spray_event_set_1(struct102 *arg0, s32 *arg1, u8 arg2) {
     switch (arg2) {
     case 0:
         if ((arg1[0] == *(s32 *)((s32)arg0 + 0x1C)) ||
@@ -832,12 +832,12 @@ void func_151355B8(struct102 *arg0, s32 *arg1, u8 arg2) {
         break;
     }
 }
-s32 func_15135658(f32 *arg0) {
+s32 blood_spray_update_full_power(f32 *arg0) {
     arg0[0x1D] = 1.0f;
     return 1;
 }
 
-f32 func_15135670(s32 arg0) {
+f32 blood_spray_power_from_tuning(s32 arg0) {
     return (f32)tuning_value_get(0, "power", 0, 0x7D0, 0x3E8,
                              "../Effects/Blood/blood.c", 0xB7A) * 0.001f;
 }
@@ -871,14 +871,14 @@ const FragmentProfile D_800A3FD8[20] = {
     { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 19 */
 };
 
-/* Second run of tables. In the ROM it stands after the strings of func_15135670 and the fragment
+/* Second run of tables. In the ROM it stands after the strings of blood_spray_power_from_tuning and the fragment
  * profiles; where after that function it stood in the source is not known.
  *
- * In the order of the functions that read it: model ids and part masks of func_15138424,
- * then for each of func_15138E98, func_15139768, func_15139D74, func_1513A6E0, func_1513ABB8 and
- * func_1513B0F8 the masks of the parts that stay on, the model ids of both sets of parts and the
- * joint-space points the parts start from; between them the sound lookup of func_1513A24C and the
- * ids and scales that func_1513A48C and func_1513A5E0 pass on.
+ * In the order of the functions that read it: model ids and part masks of actor_throw_head,
+ * then for each of head_burst_create_profile_3_5_6, head_burst_create_profile_2_15, head_burst_create_profile_1_12_13, head_burst_create_profile_0_7, head_burst_create_profile_8_9 and
+ * head_burst_create_profile_16 the masks of the parts that stay on, the model ids of both sets of parts and the
+ * joint-space points the parts start from; between them the sound lookup of actor_emit_fragments and the
+ * ids and scales that fragment_large_bits_burst and fragment_small_bits_burst pass on.
  */
 const Blood38424Ids3 D_800A4118 = { { 118, 119, 120 } };
 const Blood38424Ids3 D_800A4124 = { { 132, 131, 130 } };
@@ -971,7 +971,7 @@ typedef struct {
 extern Blood356D4Kinds D_80089BA0;
 extern Blood356D4Kinds D_80089BA8;
 
-void *func_151356D4(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 alpha, u8 endAlpha, s16 arg6, s16 lifetime, s16 duration, s16 period, u8 arg10, s32 group) {
+void *blood_screen_splat_create(Blood356D4Position *arg0, f32 arg1, f32 arg2, f32 arg3, u8 alpha, u8 endAlpha, s16 arg6, s16 lifetime, s16 duration, s16 period, u8 arg10, s32 group) {
     ScreenEffect *result;
     Blood356D4Particle particle;
     Blood356D4Motion motion;
@@ -1094,7 +1094,7 @@ typedef struct {
     f32 spinScale;
 } Blood135BF8Motion;
 
-s32 func_15135BF8(ScreenEffect *arg0) {
+s32 blood_screen_splat_update(ScreenEffect *arg0) {
     s32 inBounds = 1;
     Blood135BF8Motion *motion;
 
@@ -1137,7 +1137,7 @@ void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 f32 random_fraction(void);
 
-void func_15135DD0(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 group) {
+void blood_create_along_direction(f32 *arg0, f32 *arg1, f32 arg2, u8 arg3, s32 group) {
     Vec3f direction;
     s32 drops;
     Vec3f position;
@@ -1380,7 +1380,7 @@ typedef struct {
 } Blood6918Packet;
 
 
-void func_15136918(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
+void blood_quad_create_on_triangle(f32 arg0, u8 arg1, u8 arg2, s16 arg3, s16 arg4,
                    void *arg5, f32 *arg6, u8 arg7, s32 group) {
     Blood6918Packet packet;
     f32 *position;
@@ -1422,7 +1422,7 @@ s32 quad_effect_fade_out(QuadEffect *arg0) {
     return 1;
 }
 
-void func_15136A50(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
+void blood_trail_create_with_drops(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
     struct {
         s32 x;
         s32 y;
@@ -1453,7 +1453,7 @@ f32 random_fraction(void);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 
-void func_15136AE4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
+void blood_trail_emit_drop(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, BloodTrailEffect *arg6) {
     f32 sp6C[3];
     f32 sp60[3];
@@ -1509,12 +1509,12 @@ typedef struct Blood36C3CSpray {
     u8 kind;
 } Blood36C3CSpray;
 
-void func_1513A24C(Vec3f *, const s32 *, const f32 *, s32, f32, u8, u8, u8 *, void *,
+void actor_emit_fragments(Vec3f *, const s32 *, const f32 *, s32, f32, u8, u8, u8 *, void *,
                    u8, s32);
 void liquid_splat_emit_by_rays(Blood36C3CSpray *, u8, s32);
-void func_151A9834(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
+void ground_points_run_callback(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
 void func_151C61A0(s32, s32, u8, s32);
-void func_1513A48C(Vec3i *, u8, s32);
+void fragment_large_bits_burst(Vec3i *, u8, s32);
 
 void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                    u8 arg5, u8 arg6, s32 group) {
@@ -1538,7 +1538,7 @@ void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     }
     collision_get_actor_ground(&hit, arg0);
     if (arg3 != 0) {
-        func_1513A24C(&position, D_80089A20[kind], D_800A3C30,
+        actor_emit_fragments(&position, D_80089A20[kind], D_800A3C30,
                       ((arg5 != 0) || ((kind == 4) && (arg0->id != 0x16)))
                           ? D_800A3F14[kind] - 2
                           : D_800A3F14[kind],
@@ -1576,19 +1576,19 @@ void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
         } else {
             heavy = 0;
         }
-        func_151A9834(&position, position.y - 300.0f, 300.0f, &hit,
+        ground_points_run_callback(&position, position.y - 300.0f, 300.0f, &hit,
                       (random_u32() % 6U) + 0x12, 0, &heavy, arg6, group);
     }
     if (arg4 != 0) {
         if ((&D_800A3FF8 == &D_800A3FD8[kind]) || (&D_800A40C8 == &D_800A3FD8[kind])) {
             func_151C61A0((s32)&position, (s32)&hit, arg6, group);
         } else {
-            func_1513A48C((Vec3i *)&position, arg6, group);
+            fragment_large_bits_burst((Vec3i *)&position, arg6, group);
         }
     }
 }
-s32 func_15137C64(Vec3f *, Vec3f *, Vec3f *, s32, s32, Vec3f *, Vec3f *, Vec3f *);
-void func_151DC034(Vec3f *, f32, u8, s16, u8, u8, s32);
+s32 blood_get_hit_axes(Vec3f *, Vec3f *, Vec3f *, s32, s32, Vec3f *, Vec3f *, Vec3f *);
+void liquid_hit_sprite_create(Vec3f *, f32, u8, s16, u8, u8, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
 
@@ -1606,7 +1606,7 @@ void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s
     kind = arg3;
     splat = 1;
     drip = 1;
-    switch (func_15137C64(&start, &end, &dir, (s32)&side, (s32)&up, arg0, arg1, arg2)) {
+    switch (blood_get_hit_axes(&start, &end, &dir, (s32)&side, (s32)&up, arg0, arg1, arg2)) {
     case 0:
         return;
     case 2:
@@ -1614,7 +1614,7 @@ void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s
         drip = 0;
         break;
     }
-    func_151DC034(&start, (random_fraction() * 192) + 192, (random_u32() % 101U) + 0x9B,
+    liquid_hit_sprite_create(&start, (random_fraction() * 192) + 192, (random_u32() % 101U) + 0x9B,
                   (random_u32() & 7) + 0xF, kind, arg4, group);
     {
         f32 sprayZ;
@@ -1683,7 +1683,7 @@ void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s
 
 void blood_create_hit(Vec3f *, Vec3f *, Vec3f *, u8, u8, s32);
 void spark_burst_create(void *, u8, s32);
-void func_151C577C(Vec3f *, Vec3f *, Vec3f *, u8, u8, u8, u8, s32);
+void stuffing_create_hit(Vec3f *, Vec3f *, Vec3f *, u8, u8, u8, u8, s32);
 
 void actor_create_hit_effects(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
                    Vec3f *arg3, u8 arg4, s32 group) {
@@ -1756,7 +1756,7 @@ void actor_create_hit_effects(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
     }
     switch (mode) {
         case 1:
-            func_151C577C(arg1, arg2, arg3, 1, 1, 1, arg4, group);
+            stuffing_create_hit(arg1, arg2, arg3, 1, 1, 1, arg4, group);
             return;
         case 2:
             spark_burst_create(arg1, arg4, group);
@@ -1782,10 +1782,10 @@ typedef void *(*Blood3783CSpawn)(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32,
 
 s32 vector_is_in_world(f32 *);
 void actor_hide_body(void *);
-void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
-void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
+void *pulsing_model_2_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
+void *pulsing_model_3_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 
-void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
+void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     Vec3f position;
     f32 unused0;
     f32 unused1;
@@ -1827,11 +1827,11 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
         heavy = 0;
         probe = position;
     }
-    func_1513A24C(&position, D_80089A20[kind] + 2, D_800A3C30,
+    actor_emit_fragments(&position, D_80089A20[kind] + 2, D_800A3C30,
                   D_800A3F14[kind] - 2, halfHeight, kind, D_800A3F64[kind],
                   (u8 *)arg0, &hit, arg1, group);
     if (D_800A3FD8[kind].variant != 2) {
-        func_1513A48C((Vec3i *)&position, arg1, group);
+        fragment_large_bits_burst((Vec3i *)&position, arg1, group);
         if (heavy != 0) {
             ground_stain_create_growing(((random_fraction() * 25.0f) + 75.0f) * 0.001f,
                           ((random_fraction() * 106.0f) + 75.0f) * 0.00001f,
@@ -1840,9 +1840,9 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
                           (random_u32() % 56U) + 0xCB, (s32)hit.geometry,
                           &probe, 1, 1, arg1, group);
             if (random_u32() & 1) {
-                spawn = func_151B5BF0;
+                spawn = pulsing_model_2_create;
             } else {
-                spawn = func_151B6010;
+                spawn = pulsing_model_3_create;
             }
             origin.x = probe.x;
             velocity.x = 0.0f;
@@ -1866,7 +1866,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_get_perpendiculars(void *, void *, void *);
 
-s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
+s32 blood_get_hit_axes(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
                     s32 arg3, s32 arg4, Vec3f *arg5,
                     Vec3f *arg6, Vec3f *arg7) {
     f32 sp2C;
@@ -1901,17 +1901,17 @@ s32 func_15137C64(Vec3f *arg0, Vec3f *arg1, Vec3f *direction,
 }
 f32 random_fraction();                                /* extern */
 
-s32 func_15137E10(BloodSprayEffect *arg0) {
+s32 blood_spray_update_random_power(BloodSprayEffect *arg0) {
     arg0->unk_74 = (f32) (((random_fraction() * 50.0f) + 580.0f) * 0.001f);
     return 1;
 }
 typedef struct BloodStruct259 { u8 pad0[0x74]; f32 unk74; } struct259;
-void func_15137F30(f32 *, f32 *, f32 *, f32 *, f32, struct259 *, f32 *, f32 *,
+void blood_spray_get_drop(f32 *, f32 *, f32 *, f32 *, f32, struct259 *, f32 *, f32 *,
                    f32 *, f32 *, s16 *, u8 *, f32 *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 
-void func_15137E60(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
+void blood_spray_emit_drop(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
                    u8 *arg5) {
     f32 position[3];
     f32 direction[3];
@@ -1921,13 +1921,13 @@ void func_15137E60(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
     s8 alpha;
     f32 scale;
 
-    func_15137F30(arg0, arg1, arg2, arg3, arg4, (struct259 *)arg5, position, direction,
+    blood_spray_get_drop(arg0, arg1, arg2, arg3, arg4, (struct259 *)arg5, position, direction,
                    vector, &value, &count, (u8 *)&alpha, &scale);
     liquid_drop_create(position, vector, 0, value, count, (u8)alpha, scale, 0,
                    1.0f, 1.0f, 1, 0, 1, 0, arg5[0xC], arg5[1]);
 }
 
-void func_15137F30(
+void blood_spray_get_drop(
     f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
     f32 arg4, struct259 *arg5,
     f32 *arg6, f32 *arg7, f32 *arg8,
@@ -1973,7 +1973,7 @@ s32 actor_transform_effect_profile_offset(Actor *actor, s32 effectProfileIndex, 
 }
 void *blood_spray_create(void *, s32);
 
-void func_15138120(Actor *arg0, s32 arg1, u8 arg2) {
+void actor_create_neck_spray(Actor *arg0, s32 arg1, u8 arg2) {
     struct {
         u8 color;
         u8 pad01[3];
@@ -2068,7 +2068,7 @@ typedef struct Blood382E0Packet {
 
 void liquid_trail_emit(s16 *, void *, void *, u8, s32);
 
-void func_151382E0(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 group) {
+void actor_create_head_trail_burst(f32 *arg0, s32 arg1, void *arg2, u8 arg3, s32 group) {
     Blood382E0Packet packet;
     s32 kind;
 
@@ -2127,7 +2127,7 @@ void *actor_find_attachment(void *, s32, s32);
 void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
 void *model_effect_create(void *, s32, s32, s32, u8, s32);
 
-void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 group) {
+void actor_throw_head(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 group) {
     Vec3f angles;
     Blood38424Burst burst;
     Vec3f first;
@@ -2225,7 +2225,7 @@ void func_15138424(Actor *parent, f32 *arg1, s32 arg2, void *arg3, u8 arg4, s32 
 }
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-s32 func_151389A8(ModelEffect *arg0, s32 arg1, s32 arg2,
+s32 head_model_land(ModelEffect *arg0, s32 arg1, s32 arg2,
                   s32 arg3, f32 arg4, s32 arg5) {
     Vec3f position;
     f32 bounce;
@@ -2273,11 +2273,11 @@ s32 func_151389A8(ModelEffect *arg0, s32 arg1, s32 arg2,
     return 1;
 }
 s32 actor_get_fragment_effect_profile_index(Actor *);
-void func_15138120(Actor *, s32, u8);
-void func_151382E0(f32 *, s32, void *, u8, s32);
-void func_15138424(Actor *, f32 *, s32, void *, u8, s32);
+void actor_create_neck_spray(Actor *, s32, u8);
+void actor_create_head_trail_burst(f32 *, s32, void *, u8, s32);
+void actor_throw_head(Actor *, f32 *, s32, void *, u8, s32);
 
-void func_15138BC0(s32 arg0, u8 arg1, s32 group) {
+void actor_create_head_loss(s32 arg0, u8 arg1, s32 group) {
     s32 sp50[4];
     u8 sp28[0x20];
     s32 temp_v0;
@@ -2285,11 +2285,11 @@ void func_15138BC0(s32 arg0, u8 arg1, s32 group) {
     temp_v0 = actor_get_fragment_effect_profile_index((Actor *)arg0);
     if (temp_v0 != 0x63) {
         sp28[0x1F] = actor_transform_effect_profile_offset((Actor *)arg0, temp_v0, (f32 *)sp50);
-        func_15138120((Actor *)arg0, temp_v0, 1);
+        actor_create_neck_spray((Actor *)arg0, temp_v0, 1);
         if (sp28[0x1F] != 0) {
             collision_get_actor_ground(sp28 - 8, (void *)arg0);
-            func_151382E0((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, group);
-            func_15138424((Actor *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, group);
+            actor_create_head_trail_burst((f32 *)sp50, temp_v0, (void *)(sp28 - 8), *a1p, group);
+            actor_throw_head((Actor *)arg0, (f32 *)sp50, temp_v0, sp28 - 8, *a1p, group);
         }
     }
 }
@@ -2299,16 +2299,16 @@ typedef struct {
 } BloodHitRecord;
 
 void collision_get_actor_ground(void *, void *);
-void func_151382E0(f32 *, s32, void *, u8, s32);
-void func_15138E98(Actor *, f32 *, u8, void *, u8, s32);
-void func_15139768(Actor *, f32 *, f32, void *, u8, s32);
-void func_15139D74(Actor *, f32 *, void *, u8, s32);
-void func_1513A6E0(Actor *, f32 *, void *, u8, s32);
-void func_1513ABB8(Actor *, f32 *, u8, void *, u8, s32);
-void func_1513B0F8(Actor *, f32 *, void *, u8, s32);
-void func_1513A594(Actor *, f32 *, void *, u8, s32);
+void actor_create_head_trail_burst(f32 *, s32, void *, u8, s32);
+void head_burst_create_profile_3_5_6(Actor *, f32 *, u8, void *, u8, s32);
+void head_burst_create_profile_2_15(Actor *, f32 *, f32, void *, u8, s32);
+void head_burst_create_profile_1_12_13(Actor *, f32 *, void *, u8, s32);
+void head_burst_create_profile_0_7(Actor *, f32 *, void *, u8, s32);
+void head_burst_create_profile_8_9(Actor *, f32 *, u8, void *, u8, s32);
+void head_burst_create_profile_16(Actor *, f32 *, void *, u8, s32);
+void head_burst_create_profile_4(Actor *, f32 *, void *, u8, s32);
 
-void func_15138C80(Actor *actor, u8 arg1, s32 group) {
+void actor_create_head_burst(Actor *actor, u8 arg1, s32 group) {
     s32 kind;
     Vec3f position;
     u8 valid;
@@ -2317,40 +2317,40 @@ void func_15138C80(Actor *actor, u8 arg1, s32 group) {
     kind = actor_get_fragment_effect_profile_index(actor);
     if (kind != 0x63) {
         valid = actor_transform_effect_profile_offset(actor, kind, &position.x);
-        func_15138120(actor, kind, 1);
+        actor_create_neck_spray(actor, kind, 1);
         if (valid != 0) {
             collision_get_actor_ground(&hit, actor);
-            func_151382E0(&position.x, kind, &hit, arg1, group);
+            actor_create_head_trail_burst(&position.x, kind, &hit, arg1, group);
             switch (kind) {
             case 16:
-                func_1513B0F8(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_16(actor, &position.x, &hit, arg1, group);
                 return;
             case 17:
                 func_151036B4(&position.x, arg1, group);
                 return;
             case 0:
             case 7:
-                func_1513A6E0(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_0_7(actor, &position.x, &hit, arg1, group);
                 return;
             case 3:
-                func_15138E98(actor, &position.x, 1, &hit, arg1, group);
+                head_burst_create_profile_3_5_6(actor, &position.x, 1, &hit, arg1, group);
                 return;
             case 5:
             case 6:
-                func_15138E98(actor, &position.x, 0, &hit, arg1, group);
+                head_burst_create_profile_3_5_6(actor, &position.x, 0, &hit, arg1, group);
                 return;
             case 15:
-                func_15139768(actor, &position.x, 0.6f, &hit, arg1, group);
+                head_burst_create_profile_2_15(actor, &position.x, 0.6f, &hit, arg1, group);
                 return;
             case 2:
-                func_15139768(actor, &position.x, 1.0f, &hit, arg1, group);
+                head_burst_create_profile_2_15(actor, &position.x, 1.0f, &hit, arg1, group);
                 return;
             case 4:
-                func_1513A594(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_4(actor, &position.x, &hit, arg1, group);
                 return;
             case 8:
             case 9:
-                func_1513ABB8(actor, &position.x, kind == 9, &hit, arg1, group);
+                head_burst_create_profile_8_9(actor, &position.x, kind == 9, &hit, arg1, group);
                 return;
             case 10:
             case 11:
@@ -2362,7 +2362,7 @@ void func_15138C80(Actor *actor, u8 arg1, s32 group) {
             case 12:
             case 13:
             default:
-                func_15139D74(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_1_12_13(actor, &position.x, &hit, arg1, group);
                 break;
             }
         }
@@ -2390,7 +2390,7 @@ void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void *model_effect_create(void *, s32, s32, s32, u8, s32);
 void *model_effect_create_with_params(void *, s32, s32, s32, s32, u8, s32);
 
-void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
+void head_burst_create_profile_3_5_6(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2457,7 +2457,7 @@ void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg4, group);
+    fragment_small_bits_burst((s32)arg1, arg4, group);
     {
         f32 first[3];
         f32 second[3];
@@ -2553,7 +2553,7 @@ void func_15138E98(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
     }
 }
 
-s32 func_15139578(ModelEffect *arg0, s32 arg1, s32 arg2,
+s32 head_part_land(ModelEffect *arg0, s32 arg1, s32 arg2,
                    s32 arg3, f32 arg4, s32 arg5) {
     Vec3f position;
     f32 bounce;
@@ -2599,9 +2599,9 @@ s32 func_15139578(ModelEffect *arg0, s32 arg1, s32 arg2,
     return 1;
 }
 
-s32 func_151C5F44(f32 *, Vec3f *, f32, f32, u8, s16, f32, u8, void *, u8, s32);
+s32 stuffing_sprite_create(f32 *, Vec3f *, f32, f32, u8, s16, f32, u8, void *, u8, s32);
 
-void func_15139768(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 group) {
+void head_burst_create_profile_2_15(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2676,7 +2676,7 @@ void func_15139768(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 g
 
             math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 71U - 0x3C, random_fraction() * 6.0f + 6.0f,
                           &direction);
-            func_151C5F44(arg1, &direction, random_fraction() * 0.117000006f + -0.19700001f, 0.950865f,
+            stuffing_sprite_create(arg1, &direction, random_fraction() * 0.117000006f + -0.19700001f, 0.950865f,
                           random_u32() % 66U + 0xBE, random_u32() % 45U + 0x2C, random_fraction() * 20.0f + 50.0f,
                           0, arg3, arg4, group);
             count--;
@@ -2733,7 +2733,7 @@ void func_15139768(Actor *owner, f32 *arg1, f32 arg2, void *arg3, u8 arg4, s32 g
     }
 }
 
-void func_15139D74(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -2800,7 +2800,7 @@ void func_15139D74(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg3, group);
+    fragment_small_bits_burst((s32)arg1, arg3, group);
     {
         f32 first[3];
         f32 second[3];
@@ -2868,7 +2868,7 @@ typedef struct BloodA24CDescriptor {
 } BloodA24CDescriptor;
 
 typedef struct BloodA24CHeader {
-    s32 tag;                // events 0x45 left, counted down by func_1513B0B8
+    s32 tag;                // events 0x45 left, counted down by fragment_model_event
     u16 value;
     u8 kind, pad7;
     s32 mode;
@@ -2877,7 +2877,7 @@ typedef struct BloodA24CHeader {
 void model_effect_send_event(s32, u8);
 void model_effect_emit_each(BloodA24CDescriptor *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 
-void func_1513A24C(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
+void actor_emit_fragments(Vec3f *arg0, const s32 *arg1, const f32 *arg2, s32 arg3,
                    f32 arg4, u8 arg5, u8 arg6, u8 *arg7, void *arg8,
                    u8 arg9, s32 group) {
     BloodA24CDescriptor descriptor;
@@ -2967,7 +2967,7 @@ typedef struct {
 
 void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_1513A48C(Vec3i *arg0, u8 arg1, s32 group) {
+void fragment_large_bits_burst(Vec3i *arg0, u8 arg1, s32 group) {
     BloodA48CConfig config;
 
     config.field_0 = 8;
@@ -2989,13 +2989,13 @@ void func_1513A48C(Vec3i *arg0, u8 arg1, s32 group) {
     model_effect_emit(&config, D_800A4260, D_800A4264, 1, 0.0f, 1,
                   (s32)arg1, group);
 }
-void func_1513A594(Actor *arg0, f32 *arg1, void *arg2, u8 arg3, s32 group) {
-    func_1513A5E0((s32)arg1, arg3, group);
+void head_burst_create_profile_4(Actor *arg0, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+    fragment_small_bits_burst((s32)arg1, arg3, group);
     // RULE-EXCEPTION: return-only guard, the reference tests jointMatrices at 0x1513A5CC/0x1513A5D0 (lw, beqz) with an empty branch
     if (arg0->jointMatrices == NULL) {
         return;
     }
-    // RULE-EXCEPTION: test of twin func_15138E98 (ruling of 2026-12-25): the ROM shows no test here,
+    // RULE-EXCEPTION: test of twin head_burst_create_profile_3_5_6 (ruling of 2026-12-25): the ROM shows no test here,
     // but it runs the same guard pair in the twin (0x1513909C-0x151390AC). It changes the
     // argument homing and reloads before 0x1513A5C4; without it 789; `arg0 == NULL` also scores 0.
     if ((arg0->hiddenViews & 0xF) == 0xF) {
@@ -3024,7 +3024,7 @@ typedef struct {
 
 void model_effect_emit(void *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_1513A5E0(s32 arg0, u8 arg1, s32 group) {
+void fragment_small_bits_burst(s32 arg0, u8 arg1, s32 group) {
     BloodA5E0Config config;
 
     config.field_0 = 7;
@@ -3047,7 +3047,7 @@ void func_1513A5E0(s32 arg0, u8 arg1, s32 group) {
                   arg1, group);
 }
 
-void func_1513A6E0(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void head_burst_create_profile_0_7(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3114,7 +3114,7 @@ void func_1513A6E0(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg3, group);
+    fragment_small_bits_burst((s32)arg1, arg3, group);
     {
         f32 first[3];
         f32 second[3];
@@ -3170,7 +3170,7 @@ void func_1513A6E0(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     }
 }
 
-void func_1513ABB8(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
+void head_burst_create_profile_8_9(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3237,7 +3237,7 @@ void func_1513ABB8(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
     if ((owner->hiddenViews & 0xF) == 0xF) {
         return;
     }
-    func_1513A5E0((s32)arg1, arg4, group);
+    fragment_small_bits_burst((s32)arg1, arg4, group);
     {
         f32 first[3];
         f32 second[3];
@@ -3293,7 +3293,7 @@ void func_1513ABB8(Actor *owner, f32 *arg1, u8 arg2, void *arg3, u8 arg4, s32 gr
     }
 }
 
-void func_1513B0B8(ModelEffect *arg0, s32 arg1, u8 arg2) {
+void fragment_model_event(ModelEffect *arg0, s32 arg1, u8 arg2) {
     s32 *counter = &((BloodA24CHeader *)(arg0 + 1))->tag;
 
     if (arg2 == 0x45) {
@@ -3303,7 +3303,7 @@ void func_1513B0B8(ModelEffect *arg0, s32 arg1, u8 arg2) {
     }
 }
 
-void func_1513B0F8(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void head_burst_create_profile_16(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f rotation;
     BloodParticlePacket spawn;
@@ -3430,8 +3430,8 @@ typedef s32 (*BloodDripCallback)(void *);
 typedef void (*BloodHook)(void);
 typedef void (*BloodSprayHook)(BloodSprayEffect *);
 
-void func_151A4638(f32, f32, f32, f32, f32, f32, u8 *);
-void func_151AA30C(f32, f32, f32, s32, f32, s32, void *);
+void blood_drip_emit_red_sprite(f32, f32, f32, f32, f32, f32, u8 *);
+void blood_drip_emit_in_water(f32, f32, f32, s32, f32, s32, void *);
 void func_151AB3A4(f32, f32, f32, f32, f32, f32, void *);
 void func_150C60D8(f32, f32, f32, f32, f32, f32, void *);
 void func_150C6A08(f32, f32, f32, f32, f32, f32, void *);
@@ -3440,7 +3440,7 @@ void func_150EA5CC(f32, f32, f32, f32, f32, f32);
 void func_151B4E4C(f32, f32, f32, f32, f32, f32, void *);
 void func_151B50A4(f32, f32, f32, f32, f32, f32, void *);
 void func_151AF338(f32, f32, f32, f32, f32, f32, void *);
-void func_150E03F8(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_sparks(f32, f32, f32, f32, f32, f32, void *);
 u8 func_151AB6B8(void *);
 s32 func_150C63EC(void *);
 s32 func_150C6D1C(void *);
@@ -3450,31 +3450,31 @@ void func_150C6D40(u8 *);
 void func_151AB7D8(void *);
 void func_150C6438(u8 *);
 void func_150C6D68(u8 *);
-void func_151A7610(f32, f32, f32, f32, f32, f32, u8 *);
-void func_15159BB0(f32, f32, f32, s32, s32, s32, void *);
+void blood_trail_emit_sprite(f32, f32, f32, f32, f32, f32, u8 *);
+void blood_trail_emit_bubble(f32, f32, f32, s32, s32, s32, void *);
 void func_151B86F4(f32, f32, f32, f32, f32, f32, void *);
 void func_151BC370(f32, f32, f32, f32, f32, f32, void *);
-void func_150C2898(f32, f32, f32, f32, f32, f32, void *);
+void blood_trail_emit_drop_kind_6(f32, f32, f32, f32, f32, f32, void *);
 s32 func_151BC580(void *);
-s32 func_151AA5A4(void *);
+s32 blood_spray_update_with_sound(void *);
 s32 func_150EA10C(u8 *);
-s32 func_151938E4(u8 *);
-s32 func_151BD42C(u8 *);
-s32 func_150D11B4(void *);
-void func_151AA6D8(Vec3f *, Vec3f *, s32, s32, f32, void *);
-void func_150C71C0(f32 *, f32 *, s32, s32, s32, u8 *);
+s32 blood_spray_update_constant_power(u8 *);
+s32 blood_spray_update_smoke(u8 *);
+s32 blood_spray_update_random_low_power(void *);
+void blood_spray_emit_cloud(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void blood_spray_emit_axis_mist(f32 *, f32 *, s32, s32, s32, u8 *);
 void func_150EA11C(Vec3f *, Vec3f *, s32, s32, f32, void *);
-void func_151938FC(Vec3f *, Vec3f *, s32, s32, f32, void *);
-void func_151BD43C(Vec3f *, Vec3f *, s32, s32, f32, void *);
-void func_151C5E74(void *, void *, void *, void *, f32, u8 *);
-void func_150D1204(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, void *);
-void func_150F695C(void *, void *, void *, void *, f32, u8 *);
-f32 func_151AAA4C(u8 *);
+void blood_spray_emit_pieces_when_moving(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void blood_spray_emit_smoke(Vec3f *, Vec3f *, s32, s32, f32, void *);
+void blood_spray_emit_drop_kind_1(void *, void *, void *, void *, f32, u8 *);
+void blood_spray_emit_mist(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32, void *);
+void blood_spray_emit_drop_random_size(void *, void *, void *, void *, f32, u8 *);
+f32 blood_spray_power_cosine(u8 *);
 f32 func_150EA490(void *);
-f32 func_151BD750(void *);
-s32 func_151AABA0(void *);
-void func_151AAB50(u8 *);
-void func_151AAB78(u8 *);
+f32 blood_spray_power_growing(void *);
+s32 blood_spray_check_active(void *);
+void blood_spray_free_later_owned(u8 *);
+void blood_spray_free_owned(u8 *);
 
 /*
  * This unit's complete .data section, 0x80089A20-0x80089BBC plus end-of-object
@@ -3490,10 +3490,10 @@ const s32 *D_80089A20[] = {
     D_800A3E0C, D_800A3E2C, D_800A3E48, D_800A3E70,
     D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
 };
-void (*gBloodDripImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
+void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151348F0,
-    (BloodEmitter)func_151A4638,
-    (BloodEmitter)func_151AA30C,
+    (BloodEmitter)blood_drip_emit_red_sprite,
+    (BloodEmitter)blood_drip_emit_in_water,
     (BloodEmitter)func_151AB3A4,
     (BloodEmitter)func_150C60D8,
     (BloodEmitter)func_150C6A08,
@@ -3502,7 +3502,7 @@ void (*gBloodDripImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151B4E4C,
     (BloodEmitter)func_151B50A4,
     (BloodEmitter)func_151AF338,
-    (BloodEmitter)func_150E03F8,
+    (BloodEmitter)blood_drip_emit_sparks,
 };
 s32 (*D_80089AA0[])(void *) = {
     (BloodDripCallback)func_151AB6B8,
@@ -3533,50 +3533,50 @@ void (*gBloodDripFreeCallbacks[])(void) = {
     (BloodHook)blood_drip_free,
     (BloodHook)blood_drip_free,
 };
-void (*gBloodTrailImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
+void (*gBloodTrailEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_15134CD4,
-    (BloodEmitter)func_151A7610,
-    (BloodEmitter)func_15159BB0,
+    (BloodEmitter)blood_trail_emit_sprite,
+    (BloodEmitter)blood_trail_emit_bubble,
     (BloodEmitter)func_151B86F4,
     (BloodEmitter)func_151BC370,
-    (BloodEmitter)func_15136AE4,
-    (BloodEmitter)func_150C2898,
+    (BloodEmitter)blood_trail_emit_drop,
+    (BloodEmitter)blood_trail_emit_drop_kind_6,
 };
 s32 (*gBloodTrailUpdateCallbacks[])(void *) = {
     (BloodDripCallback)func_151BC580,
 };
 BloodSprayCallback gBloodSprayUpdateCallbacks[] = {
-    (BloodSprayCallback)func_15135658,
-    (BloodSprayCallback)func_151AA5A4,
+    (BloodSprayCallback)blood_spray_update_full_power,
+    (BloodSprayCallback)blood_spray_update_with_sound,
     (BloodSprayCallback)func_150EA10C,
-    (BloodSprayCallback)func_151938E4,
-    (BloodSprayCallback)func_151BD42C,
-    (BloodSprayCallback)func_15137E10,
-    (BloodSprayCallback)func_150D11B4,
+    (BloodSprayCallback)blood_spray_update_constant_power,
+    (BloodSprayCallback)blood_spray_update_smoke,
+    (BloodSprayCallback)blood_spray_update_random_power,
+    (BloodSprayCallback)blood_spray_update_random_low_power,
 };
-BloodSprayShape D_80089B38[] = {
-    (BloodSprayShape)func_151AA6D8,
-    (BloodSprayShape)func_150C71C0,
+BloodSprayShape gBloodSprayEmitCallbacks[] = {
+    (BloodSprayShape)blood_spray_emit_cloud,
+    (BloodSprayShape)blood_spray_emit_axis_mist,
     (BloodSprayShape)func_150EA11C,
-    (BloodSprayShape)func_151938FC,
-    (BloodSprayShape)func_151BD43C,
-    (BloodSprayShape)func_15137E60,
-    (BloodSprayShape)func_151C5E74,
-    (BloodSprayShape)func_150D1204,
-    (BloodSprayShape)func_150F695C,
+    (BloodSprayShape)blood_spray_emit_pieces_when_moving,
+    (BloodSprayShape)blood_spray_emit_smoke,
+    (BloodSprayShape)blood_spray_emit_drop,
+    (BloodSprayShape)blood_spray_emit_drop_kind_1,
+    (BloodSprayShape)blood_spray_emit_mist,
+    (BloodSprayShape)blood_spray_emit_drop_random_size,
 };
 BloodSprayScale gBloodSprayPowerCallbacks[] = {
-    (BloodSprayScale)func_15135670,
-    (BloodSprayScale)func_151AAA4C,
+    (BloodSprayScale)blood_spray_power_from_tuning,
+    (BloodSprayScale)blood_spray_power_cosine,
     (BloodSprayScale)func_150EA490,
-    (BloodSprayScale)func_151BD750,
+    (BloodSprayScale)blood_spray_power_growing,
 };
 BloodSprayCallback D_80089B6C[] = {
-    (BloodSprayCallback)func_151AABA0,
+    (BloodSprayCallback)blood_spray_check_active,
 };
 BloodSprayHook gBloodSprayFreeLaterCallbacks[] = {
     (BloodSprayHook)blood_spray_free_later,
-    (BloodSprayHook)func_151AAB50,
+    (BloodSprayHook)blood_spray_free_later_owned,
     (BloodSprayHook)blood_spray_free_later,
     (BloodSprayHook)blood_spray_free_later,
     (BloodSprayHook)blood_spray_free_later,
@@ -3584,7 +3584,7 @@ BloodSprayHook gBloodSprayFreeLaterCallbacks[] = {
 };
 BloodSprayHook gBloodSprayFreeCallbacks[] = {
     (BloodSprayHook)blood_spray_free,
-    (BloodSprayHook)func_151AAB78,
+    (BloodSprayHook)blood_spray_free_owned,
     (BloodSprayHook)blood_spray_free,
     (BloodSprayHook)blood_spray_free,
     (BloodSprayHook)blood_spray_free,

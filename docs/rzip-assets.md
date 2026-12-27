@@ -559,7 +559,7 @@ guarded consumer fallbacks, explicit presets and coverage interpretation.
 Character segments `6`, `7`, `10` and `11` are state slots: `func_150911F4`
 loads four `u16` IDs from `D_800D24C8 + 0xB0..0xB6`. Primitive/environment RGB
 comes through `func_1502CC34` from `D_800D9B68`/`D_800D9B78`, caller alpha and
-`func_1502EC34` effects. `func_1502CCFC` emits `FA00F200` and `FB000000` before
+`actor_get_tint` effects. `func_1502CCFC` emits `FA00F200` and `FB000000` before
 the character lists. These dependencies do not justify a single guessed PNG
 or colour. Renderer-provided segment-8 lists contain `EF` plus `DF`: they change
 render state rather than adding geometry, and nested calls must replay segment

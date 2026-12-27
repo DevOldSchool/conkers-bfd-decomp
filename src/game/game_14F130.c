@@ -64,11 +64,11 @@ typedef struct Game14F130Camera {
 void math_wrap_degrees_in_place(f32 *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
-void func_1512E140(void *);
-void func_15123A54(void *);
-void func_1512A390(void *);
+void camera_update_height(void *);
+void camera_update_distance(void *);
+void camera_update_floor(void *);
 
-void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
+void camera_move_behind_actor(Game14F130Camera *arg0, f32 arg1) {
     f32 angle;
     f32 speed;
     f32 limit;
@@ -135,7 +135,7 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
         }
         arg0->yawRadians = arg0->yaw * 0.017453292f;
     }
-    func_1512A390(arg0);
-    func_15123A54(arg0);
-    func_1512E140(arg0);
+    camera_update_floor(arg0);
+    camera_update_distance(arg0);
+    camera_update_height(arg0);
 }

@@ -67,7 +67,7 @@ void *func_151BE4B8(BeamEffect *owner, s16 arg1) {
     scale.length = state->field44 * state->field54;
     return beam_effect_build_ribbon_vertices(owner, 0, &scale, arg1);
 }
-/* What follows the sprites that func_151BD43C makes. */
+/* What follows the sprites that blood_spray_emit_smoke makes. */
 typedef struct Game1EB6C0SpritePayload {
     f32 drag;
     u8 unk_04[4];

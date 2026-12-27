@@ -312,8 +312,8 @@ a form the ROM does not show stays a guess, and the note says so.
 |---|---|
 | **Reused variable with stack evidence.** A separate local grows the ROM's stack frame, or the ROM uses one home for both values. A shared register alone is not enough. | `func_1503B9BC`, `func_15087350`, `func_1517BBAC`, `func_151AD174`, `menu_update_in_play`, `func_151E565C` |
 | **Form already accepted elsewhere:** a mask without effect, a second constant spelling, a `goto` the ROM jumps, an untouched stack home, integer zeros for floats, a dead store the compiler deletes. | `func_150169A0`, `func_150265CC`, `func_15038620`, `func_1509093C`, `func_150C8730`, `text_box_draw`, `menu_update_title` |
-| **Statement of a twin function.** The compiler deletes it here, and the twin named in the note runs it. | `func_1513A594`, `func_15195AA8`, `func_80010630` |
-| **Leftover instruction.** An empty `if` or `else` explains a ROM instruction that has no other use, such as a store nothing reads or a branch to the next instruction. | `func_150538CC`, `func_150E1D14`, `func_1512A390`, `func_15175958`, `func_151ACB60` |
+| **Statement of a twin function.** The compiler deletes it here, and the twin named in the note runs it. | `head_burst_create_profile_4`, `func_15195AA8`, `func_80010630` |
+| **Leftover instruction.** An empty `if` or `else` explains a ROM instruction that has no other use, such as a store nothing reads or a branch to the next instruction. | `func_150538CC`, `func_150E1D14`, `camera_update_floor`, `func_15175958`, `func_151ACB60` |
 
 The last ground is marked with a note that starts with the instruction's
 address:
@@ -328,7 +328,7 @@ It is separate from `rom-evidence:`, which says that the ROM performs the test.
 The checker looks for the note and an eight-digit address only. It cannot tell
 whether the instruction is really unused or whether the function has a ruling,
 so check both in review. The note covers an empty block, not invented code:
-`func_15120158`, `func_1504BE2C`, `func_15145740`, `func_15077508`,
+`camera_move_aim`, `func_1504BE2C`, `func_15145740`, `func_15077508`,
 `actor_get_size` and `placed_object_free_vertices` have a leftover instruction too, but stay
 pending because the code written for it is made up.
 
@@ -352,7 +352,7 @@ The ruling covers these three functions only. Any further dead statement needs a
 ruling of its own, also where another build or a twin function runs it.
 
 `func_15168118` stays pending: its unused lookup needs an index, and the 0 written
-there is a guess. `func_15122440`, `func_150379DC` and `func_150A7CB0` stay pending
+there is a guess. `camera_move_swim`, `func_150379DC` and `func_150A7CB0` stay pending
 too.
 
 ## Clearing MATCH-PENDING functions

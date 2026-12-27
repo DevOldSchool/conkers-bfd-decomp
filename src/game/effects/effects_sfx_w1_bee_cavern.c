@@ -10,7 +10,7 @@
  */
 
 /*
- * The drops of func_150BDF0C: each starts above the screen at a random place, falls at its own speed and ends when
+ * The drops of view_drops_update: each starts above the screen at a random place, falls at its own speed and ends when
  * func_150BE1C4 finds it below the screen. A _BASE and a _RANGE give a random value, a _COUNT the number of whole ones.
  */
 #define DROP_X_BASE -135.0f
@@ -35,7 +35,7 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 
-void func_150BDE90(s32 arg0, u8 arg1, s32 group) {
+void view_drops_create(s32 arg0, u8 arg1, s32 group) {
     BeeCavernEffectPacket packet;
     u8 *effect;
 
@@ -56,7 +56,7 @@ typedef struct {
 
 f32 random_fraction(void);
 
-void func_150BDF0C(TimedEffect *arg0) {
+void view_drops_update(TimedEffect *arg0) {
     BeeCavernEffectPacket *state = (BeeCavernEffectPacket *)(arg0 + 1);
     ScreenEffectParams spawn;
     ScreenEffect *effect;
@@ -123,7 +123,7 @@ typedef struct BeeCavernMessage {
     BeeCavernActor *actor;
 } BeeCavernMessage;
 
-void func_150BE150(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
+void view_drops_event(BeeCavernEffect *arg0, BeeCavernMessage *arg1, u8 arg2) {
     if (arg2 == 0x21) {
         if (arg1->actor == arg0->field_28) {
             effect_destroy(arg0);

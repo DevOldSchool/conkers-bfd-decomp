@@ -55,7 +55,7 @@ s32 func_1509DDC4(s32 arg0, u16 arg1);
 s32 func_1509D780(s32 arg0, s32 *arg1);
 void func_1509DFB4(s32 arg0, s32 *arg1);
 
-s32 func_1509C7C8(s32 arg0, s32 arg1, s32 *arg2);
+s32 event_query_cutscene(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509ED74(s32 arg0, s32 arg1, GameCBDB0Query *arg2);
 s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2);
@@ -63,14 +63,14 @@ s32 func_1509FE0C(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E6F0(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509F33C(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509DEC4(s32 arg0, s32 arg1, struct215 *arg2);
-s32 func_1509759C(s32 arg0, s32 arg1, s32 *arg2);
+s32 event_query_camera(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E8A0(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_150A0374(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509F800(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509DBBC(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2);
 
-s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2);
+s32 event_command_cutscene(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E900(s32 arg0, s32 arg1, GameCBDB0Query *arg2);
 s32 func_150A03B0(s32 arg0, s32 arg1, s32 *arg2);
@@ -78,7 +78,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E640(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509F284(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509DDFC(s32 arg0, s32 arg1, struct215 *arg2);
-s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2);
+s32 event_command_camera(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509E730(s32 arg0, u32 kind, GameCBBE0Args *args);
 s32 func_150A02D0(s32 arg0, s32 arg1, s32 *arg2);
 s32 func_1509F818(s32 arg0, s32 arg1, s32 *arg2);
@@ -127,7 +127,7 @@ s32 (*D_8008845C[15])(s32, s32 *) = {
  * the argument words. event_script_query and event_script_command of game_C8950 call them from C with D_800D2F60 as the
  * argument words. */
 s32 (*gEventQueryHandlers[15])(s32, s32, s32 *) = {
-    func_1509C7C8,
+    event_query_cutscene,
     func_15099C14,
     (s32 (*)(s32, s32, s32 *))func_1509ED74,
     (s32 (*)(s32, s32, s32 *))func_150A04D8,
@@ -135,7 +135,7 @@ s32 (*gEventQueryHandlers[15])(s32, s32, s32 *) = {
     func_1509E6F0,
     func_1509F33C,
     (s32 (*)(s32, s32, s32 *))func_1509DEC4,
-    func_1509759C,
+    event_query_camera,
     func_1509E8A0,
     func_150A0374,
     func_1509F800,
@@ -144,7 +144,7 @@ s32 (*gEventQueryHandlers[15])(s32, s32, s32 *) = {
     (s32 (*)(s32, s32, s32 *))func_1509E3DC,
 };
 s32 (*gEventCommandHandlers[15])(s32, s32, s32 *) = {
-    func_1509C440,
+    event_command_cutscene,
     func_15097A8C,
     (s32 (*)(s32, s32, s32 *))func_1509E900,
     func_150A03B0,
@@ -152,7 +152,7 @@ s32 (*gEventCommandHandlers[15])(s32, s32, s32 *) = {
     func_1509E640,
     func_1509F284,
     (s32 (*)(s32, s32, s32 *))func_1509DDFC,
-    func_15096D78,
+    event_command_camera,
     (s32 (*)(s32, s32, s32 *))func_1509E730,
     func_150A02D0,
     func_1509F818,

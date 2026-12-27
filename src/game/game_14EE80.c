@@ -17,7 +17,7 @@ typedef struct {
     f32 eye_z;
 } Game14EE80Bounds;
 
-void func_151219D0(Game14EE80Bounds *arg0) {
+void camera_update_overview(Game14EE80Bounds *arg0) {
     s32 i;
     f32 x;
     f32 z;
@@ -96,7 +96,7 @@ typedef struct {
 
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 
-void func_15121C00(Game14EE80State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
+void camera_turn_to_yaw(Game14EE80State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
     math_spring_angle_to_target(&arg0->field_37C, arg1, &arg0->field_8C0, arg3,
                   arg4, arg0->field_7B4);
     arg0->field_39C = arg0->field_37C * 0.017453292f;

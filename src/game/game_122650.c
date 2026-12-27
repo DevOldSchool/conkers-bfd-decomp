@@ -8,18 +8,18 @@
  */
 
 /* This unit's complete .data section, 0x80088B40-0x80088B45 plus end-of-object
- * padding to 0x80088B50. game_3BA70 and game_3E620 also write D_80088B40.
+ * padding to 0x80088B50. game_3BA70 and game_3E620 also write gDriftingModelsRequested.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_80088B40 = 0;
+u8 gDriftingModelsRequested = 0;
 u8 D_80088B44 = 0;
 
-void func_150F51A0(s32 arg0, s32 arg1) {
-    D_80088B40 = 1;
+void zone_request_drifting_models(s32 arg0, s32 arg1) {
+    gDriftingModelsRequested = 1;
 }
-s32 func_150F51BC(void) {
-    if (D_80088B40 != 0) {
-        D_80088B40 = 0;
+s32 drifting_models_take_request(void) {
+    if (gDriftingModelsRequested != 0) {
+        gDriftingModelsRequested = 0;
         return 1;
     }
     return 0;

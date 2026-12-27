@@ -23,7 +23,7 @@ void tasks_init(void) {
     event_scripts_update(1);
     bzero(&gEventScripts, 0xC);
     func_150A00F0();
-    D_800D2DB0 = 999.0f;
+    gCameraSceneReturnYaw = 999.0f;
     D_800D2E41 = 0xA;
     D_800D2E42 = 6;
     D_800D3858 = 0;

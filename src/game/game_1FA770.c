@@ -13,8 +13,8 @@
  */
 
 /* The three trail textures of func_151CDE20. Only game_1FC830 reads the rest: attachment points and resource ids of
- * seven burst pieces (func_151CFA4C), two beam starts, the beam end and two joints (func_151D014C), and the points of
- * func_151D09A8 and func_151D10E4.
+ * seven burst pieces (func_151CFA4C), two beam starts, the beam end and two joints (joint_strand_draw), and the points of
+ * actor_create_joint_2_spray and func_151D10E4.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800AAEE0[3] = { 25, 26, 192 };
@@ -45,7 +45,7 @@ typedef struct Game1FA770Packet {
     u8 padD[3];
 } Game1FA770Packet;
 
-s32 func_151CD2C0(void *arg0, u8 arg1, s32 group) {
+s32 zone_create_liquid_column(void *arg0, u8 arg1, s32 group) {
     s32 result;
     Game1FA770Packet packet;
 
@@ -98,18 +98,18 @@ typedef struct Game1CD4C0Source {
     s16 vertical;
     s16 delta;
 } Game1CD4C0Source;
-s32 func_151CD4C0(Game1CD4C0Source *, u8, s32, u8, s32);
+s32 liquid_column_create(Game1CD4C0Source *, u8, s32, u8, s32);
 typedef struct Game1FA770Object Game1FA770Object;
-void func_151CE47C(Game1FA770Object *);
+void liquid_column_stop(Game1FA770Object *);
 
-void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
+void zone_liquid_column_event(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
     s32 event = arg2;
     Game1FA770DispatchState *state = &arg0->state;
     if (event == 0x17) {
         s32 id = state->id;
 
         if ((id == *arg1) && (state->handle == 0)) {
-            state->handle = (void *)func_151CD4C0(state->object, state->shade, id, arg0->field_C, arg0->group);
+            state->handle = (void *)liquid_column_create(state->object, state->shade, id, arg0->field_C, arg0->group);
             ((Zone *)state->object)->disabled = 0;
         }
     } else if (event == 0x18) {
@@ -117,7 +117,7 @@ void func_151CD3CC(Game1FA770DispatchOwner *arg0, s32 *arg1, u8 arg2) {
             void *handle = state->handle;
 
             if (handle != 0) {
-                func_151CE47C(handle);
+                liquid_column_stop(handle);
             }
         }
     } else if ((event == 0x23) && (state->id == *arg1)) {
@@ -140,7 +140,7 @@ typedef struct Game1CD4C0Element {
     Game1CD4C0Data *data;
 } Game1CD4C0Element;
 
-s32 func_151CD4C0(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group) {
+s32 liquid_column_create(Game1CD4C0Source *arg0, u8 shade, s32 arg2, u8 arg3, s32 group) {
     Game1CD4C0Element *result;
     TrailEffectParams spawn;
     Game1CD4C0Data data;
@@ -553,7 +553,7 @@ struct Game1FA770Object {
     s8 field_30;
 };
 
-void func_151CE47C(Game1FA770Object *arg0) {
+void liquid_column_stop(Game1FA770Object *arg0) {
     arg0->field_30 = 0;
     arg0->flags &= 0xFFFD;
     arg0->flags |= 8;

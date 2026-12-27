@@ -27,7 +27,7 @@ ViewCommand *camera_command_next(u8 *arg0) {
     }
     return result;
 }
-void func_1512D66C(void *arg0) {
+void camera_clear_commands(void *arg0) {
     Camera *view = arg0;
 
     gViewCommandQueues[view->viewIndex].readIndex = 0;

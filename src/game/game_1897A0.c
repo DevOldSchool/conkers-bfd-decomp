@@ -359,7 +359,7 @@ s32 colored_trail_shrink(TrailEffect *arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_1515D088(Zone *arg0) {
+s32 zone_create_colored_trail_emitter(Zone *arg0) {
     s32 temp_v0;
     struct { void *owner; f32 value; s8 selector; } packet;
 
@@ -398,11 +398,11 @@ typedef struct Game1897A0EmitterSettings {
     f32 scale;
 } Game1897A0EmitterSettings;
 
-/* The settings of the two emitter kinds: func_1515D130 takes the row of the effect's selector, and
- * func_1515D088 creates the effect only for selector 0 or 1. Row 0 is all zero.
+/* The settings of the two emitter kinds: colored_trail_emitter_update takes the row of the effect's selector, and
+ * zone_create_colored_trail_emitter creates the effect only for selector 0 or 1. Row 0 is all zero.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1897A0EmitterSettings D_800A64A0[2] = {
+const Game1897A0EmitterSettings gColoredTrailEmitterSettings[2] = {
     { 0.0f, 0.0f, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0, 0, 0, 0, 0, 0.0f },
     { 0.0f, 0.033f, 5, 15, 6.0f, 9.0f, -2.2050002f, 0.753f, 20.1f, 10.1f, 3, 4, 16, 9, 6, 42, 6, 0.99000007f },
 };
@@ -426,13 +426,13 @@ void math_spherical_to_vector(s16, s16, f32, void *);
 void colored_trail_emit(Game152B38Config *, u8, s32);
 f32 random_fraction();
 
-void func_1515D130(Game1897A0EmitterOwner *arg0) {
+void colored_trail_emitter_update(Game1897A0EmitterOwner *arg0) {
     const Game1897A0EmitterSettings *settings;
     Game1897A0EmitterState *state;
     Game152B38Config descriptor;
     s32 random;
 
-    settings = &D_800A64A0[arg0->state28.selector];
+    settings = &gColoredTrailEmitterSettings[arg0->state28.selector];
     state = &arg0->state28;
     state->accumulator += settings->field0 + random_fraction() * settings->field4;
     if (state->accumulator > 1.0f) {

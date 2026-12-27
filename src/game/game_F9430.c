@@ -23,12 +23,12 @@ typedef struct GameF9430Emitter {
     s16 unk_28;
 } GameF9430Emitter;
 
-/* The three ground spray emitters of func_150CBF80: kind, joint and joint-space point, the base and
- * random part of the particle count, of the two durations and of the two sizes, and a turn of the
- * heading. game_981E0 calls it with emitters 0, 1 and 2.
+/* The three kinds of ground impact of actor_create_ground_impact: texture, joint and joint-space point, then the base
+ * and random part of the mark's alpha, of the ticks it grows for, of its size and of its growth rate, and a turn of the
+ * heading. game_981E0 calls it with rows 0, 1 and 2.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const GameF9430Emitter D_800A0640[3] = {
+const GameF9430Emitter gGroundImpactTypes[3] = {
     { 78, 27, { -68.0f, 0.0f, -3.0f }, 190, 65, 12, 6, 0.18f, 0.040000003f, 0.1f, 0.060000002f, -114 },
     { 78, 27, { -68.0f, 0.0f, -3.0f }, 190, 65, 17, 6, 0.18f, 0.040000003f, 0.09f, 0.05f, -114 },
     { 77, 27, { 0.0f, 0.0f, 40.0f }, 150, 50, 15, 8, 0.2f, 0.1f, 0.080000006f, 0.040000003f, 0 },
@@ -53,13 +53,13 @@ typedef struct GameF9430RadialDesc {
 void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
-void func_150CCD90(f32, f32 *, f32 *, f32 *);
+void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
 
-void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
+void actor_create_ground_impact(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
     Vec3f position;
     const GameF9430Emitter *entry;
     f32 red;
@@ -78,7 +78,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         return;
     }
     collision_get_actor_ground(&ground, arg0);
-    entry = &D_800A0640[arg1];
+    entry = &gGroundImpactTypes[arg1];
     matrix_transform_offset(entry->unk_04, &position.x, (s32)&arg0->jointMatrices[entry->unk_01]);
     {
         f32 probe[3];
@@ -92,7 +92,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
             return;
         }
     }
-    func_150CCD90(position.z, &red, &green, &blue);
+    dust_get_color_at_z(position.z, &red, &green, &blue);
     r = red;
     g = green;
     b = blue;
@@ -159,7 +159,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         s16 dustCount;
 
         dustCount = (random_u32() % 1U) + 0x29;
-        func_1514C678(position.x, position.y, position.z, (random_fraction() * 50.0f) + 80.0f,
+        arc_run_point_callback(position.x, position.y, position.z, (random_fraction() * 50.0f) + 80.0f,
                       0, 0xFF, dustCount, 0x11, 0, 0.0f, 0, arg3);
     }
     {
@@ -191,7 +191,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         rgb[0] = r;
         rgb[1] = g;
         rgb[2] = b;
-        func_1514C678(position.x, position.y, position.z, (random_fraction() * 70.0f) + 70.0f,
+        arc_run_point_callback(position.x, position.y, position.z, (random_fraction() * 70.0f) + 70.0f,
                       0, 0xFF, debrisCount, 0x12, 0, 0.0f, (s32)rgb, arg3);
     }
     explosion_rumble_create(&position, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);

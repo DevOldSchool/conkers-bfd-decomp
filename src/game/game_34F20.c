@@ -100,7 +100,7 @@ void camera_set_snap_frames(void *, s32);
 void fog_init_level(s32);
 void wipe_start_opening(s32);
 void pulse_tracks_reset(void);
-void func_151BF340(u8, s32);
+void lives_display_create(u8, s32);
 void rumble_effect_destroy_all(void);
 void func_151E562C(void);
 s8 player_get_count(void);
@@ -174,7 +174,7 @@ void level_load(void) {
     effects_set_detail();
     model_resources_reset();
     gFlareBeamCount = 0;
-    D_800E0920 = 0;
+    gJointTrailPairWatch = 0;
     func_15008840();
     D_8003E384 = 1;
     resource = gLevelEntrances[0];
@@ -304,7 +304,7 @@ void level_load(void) {
     }
     if ((gRespawnAfterDeath != 0) && (gLevel != LEVEL_WFRONTEND_HELL)) {
         gRespawnAfterDeath = 0;
-        func_151BF340(0xFF, 1);
+        lives_display_create(0xFF, 1);
     }
     save_update_checkpoint();
     gNextLevel = gLevel;

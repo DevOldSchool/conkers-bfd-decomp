@@ -8,7 +8,7 @@
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 random_fraction(void);
-void func_15135DD0(f32 *, f32 *, f32, u8, s32);
+void blood_create_along_direction(f32 *, f32 *, f32, u8, s32);
 
 /* A joint and the two ends of a line in its space. */
 typedef struct {
@@ -17,7 +17,7 @@ typedef struct {
     /* 0x10 */ f32 end[3];
 } JointLine; /* size 0x1C */
 
-/* Lines indexed by arg1 of func_151AF4D0.
+/* Lines indexed by arg1 of actor_create_blood_from_row.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 static const JointLine D_800A9DF0[27] = {
@@ -50,7 +50,7 @@ static const JointLine D_800A9DF0[27] = {
     { 37, { 0.0f, 47.0f, -46.0f }, { 0.0f, 47.0f, -73.0f } },
 };
 
-void func_151AF4D0(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
+void actor_create_blood_from_row(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     f32 sp44[3];
     f32 sp38[3];
     s32 temp_a2;
@@ -64,7 +64,7 @@ void func_151AF4D0(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
             temp_a2 = (s32)jointMatrices[line->joint];
             matrix_transform_offset((f32 *)line->start, sp44, temp_a2);
             matrix_transform_offset((f32 *)line->end, sp38, temp_a2);
-            func_15135DD0(sp44, sp38,
+            blood_create_along_direction(sp44, sp38,
                           ((random_fraction() * 170.0f) + 71.0f) * 0.01f,
                           arg2, group);
         }

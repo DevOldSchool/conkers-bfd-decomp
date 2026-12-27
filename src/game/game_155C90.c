@@ -44,12 +44,12 @@ f32 fabsf(f32);
  * padding to 0x80089520.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-f32 D_800894F0[][5] = {
+f32 gCameraAngleOffsetPresets[][5] = {
     { 3.8f, 4.0f, 0.0f, 0.0f, 4.0f },
     { 5.8f, 6.0f, 0.0f, 8.0f, 0.0f },
 };
 
-void func_151287E0(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
+void camera_update_angle_offsets(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
     f32 angle;
     s32 savedSetting;
     f32 scaleA;
@@ -65,16 +65,16 @@ void func_151287E0(Game155C90Camera *arg0, f32 *arg1, f32 *arg2) {
     if (arg0->flags & 0x40) {
         arg0->setting = 0;
     }
-    if (D_800D2DB4 != 0 || (arg0->state73C != 0 && arg0->state73C != 3) || arg0->target->active != 0) {
+    if (gCameraPointViewActive != 0 || (arg0->state73C != 0 && arg0->state73C != 3) || arg0->target->active != 0) {
         math_spring_to_target(&arg0->yawOffset, 0.0f, &arg0->velocityB, 6.0f, 9.0f, arg0->delta);
         math_spring_to_target(&arg0->pitchOffset, 0.0f, &arg0->velocityA, 1.5f, 2.5f, arg0->delta);
         return;
     }
-    scaleA = D_800894F0[arg0->setting][0];
-    scaleB = D_800894F0[arg0->setting][1];
-    speedScaleA = D_800894F0[arg0->setting][2];
-    speedScaleB = D_800894F0[arg0->setting][3];
-    bias = D_800894F0[arg0->setting][4];
+    scaleA = gCameraAngleOffsetPresets[arg0->setting][0];
+    scaleB = gCameraAngleOffsetPresets[arg0->setting][1];
+    speedScaleA = gCameraAngleOffsetPresets[arg0->setting][2];
+    speedScaleB = gCameraAngleOffsetPresets[arg0->setting][3];
+    bias = gCameraAngleOffsetPresets[arg0->setting][4];
     if (arg0->instant != 0 || scaleA == speedScaleA) {
         speed = 0.0f;
     } else {

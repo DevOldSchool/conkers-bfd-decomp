@@ -16,7 +16,7 @@ typedef struct Game3EFB0Object {
 } Game3EFB0Object;
 
 
-void func_15011B00(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void frontend_drip_emitter_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Game3EFB0Object *temp_v0;
     s32 temp_t3;
 
@@ -29,12 +29,12 @@ void func_15011B00(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         temp_v0->field_30 = 1;
     }
 }
-void func_15011B00(s32, s32, s32, s32);
+void frontend_drip_emitter_create(s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void level_frontend_init(void) {
-    func_15011B00(0x4E9, 0x152, -0xBAC, -0x16F);
-    func_15011B00(0x76D, 0x152, -0xAC1, -0x16F);
+    frontend_drip_emitter_create(0x4E9, 0x152, -0xBAC, -0x16F);
+    frontend_drip_emitter_create(0x76D, 0x152, -0xAC1, -0x16F);
     point_light_set_group_disabled(1, 0);
     point_light_set_group_disabled(2, 1);
     sound_start_dynamic(0x4D, 0x2FD, 0x37, -0x59, 0x2EE0, 0x258, 0x12C,

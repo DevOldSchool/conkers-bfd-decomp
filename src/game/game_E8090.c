@@ -9,8 +9,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-u8 func_15143E94(s32, s32);
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+u8 camera_shake_unless_in_zone(s32, s32);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
@@ -21,7 +21,7 @@ s32 func_1518ABD0(void *, void *, u8);
  */
 void *D_80088750 = NULL;
 
-void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
+void actor_create_heavy_footstep(Actor *arg0, u8 arg1, u8 arg2) {
     f32 position[3];
     s32 type;
     s32 angle;
@@ -52,10 +52,10 @@ void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
     // RULE-EXCEPTION: cast, the reference tests the field in $v1 and copies it to $a0 (0x150BAC70 or $a0,$v1,$zero); without the (s32) it is loaded into $a0
     matrix_get_position((void *)(s32)arg0->jointMatrices, type, position);
     position[1] = arg0->groundY;
-    func_15143E94(5, 0x4022);
+    camera_shake_unless_in_zone(5, 0x4022);
     func_15165F80(-1, (s32)position[0], (s32)(position[1] + 6.0f),
                  (s32)position[2], 0x19, 0x12, 0, arg2, 1);
-    func_1514C678(position[0], position[1], position[2], random_fraction() * 50.0f + 40.0f,
+    arc_run_point_callback(position[0], position[1], position[2], random_fraction() * 50.0f + 40.0f,
                  (s16)(angle + 0x3C), (s16)(angle - 0x3C), (random_u32() % 11U) + 0x1E, 5, 0, 0.0f, 0, arg2);
     collision_get_actor_ground(&hit, arg0);
     probe[0] = position[0];
@@ -90,7 +90,7 @@ void func_150BABE0(Actor *arg0, u8 arg1, u8 arg2) {
             }
         }
     }
-    func_1514C678(position[0], position[1], position[2], random_fraction() * 40.0f + 60.0f,
+    arc_run_point_callback(position[0], position[1], position[2], random_fraction() * 40.0f + 60.0f,
                  (s16)(angle + 0x3C), (s16)(angle - 0x3C), (random_u32() % 7U) + 6, 6, 0, 0.0f, 0, arg2);
 }
 typedef struct GameBAFECPacket {

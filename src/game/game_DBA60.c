@@ -14,7 +14,7 @@ typedef struct GameDBA60Entry {
     s16 initialTimer;
 } GameDBA60Entry;
 
-/* The five emitters func_150AEB9C attaches to a character: the attachment point and the emitter's kind.
+/* The five emitters actor_create_death_drips attaches to a character: the attachment point and the emitter's kind.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const GameDBA60Entry D_8009F760[5] = { { 0, 0, 0 }, { 16, 0, 18 }, { 23, 0, 24 }, { 25, 0, 40 }, { 26, 0, 50 } };
@@ -82,7 +82,7 @@ typedef struct GameDBA60Emitter {
 
 f32 random_fraction(void);
 
-void func_150AE790(GameDBA60Emitter *arg0) {
+void death_drip_expire(GameDBA60Emitter *arg0) {
     Actor *owner;
     TrailEffectParams spawn;
     TrailMotionParams motion;
@@ -187,9 +187,9 @@ typedef struct GameDBA60EntryList {
 
 void collision_tree_alloc(void);
 void func_15001B08(void);
-extern GameDBA60EntryList D_800886E0[];
+extern GameDBA60EntryList gDeathDripSets[];
 
-void func_150AEB9C(Actor *owner) {
+void actor_create_death_drips(Actor *owner) {
     u32 *cursor;
     u32 end;
     u32 checksum;
@@ -210,14 +210,14 @@ void func_150AEB9C(Actor *owner) {
             gEffectLists[0][35] = NULL;
             gEffectLists[1][35] = NULL;
         }
-        for (i = 0; i < D_800886E0[set].count; i++) {
-            GameDBA60Emitter *effect = timer_callback_object_create_without_draw_callback(D_800886E0[set].entries[i].initialTimer, 0, -1, 1, 0x27, 8, 0xFF, 0);
+        for (i = 0; i < gDeathDripSets[set].count; i++) {
+            GameDBA60Emitter *effect = timer_callback_object_create_without_draw_callback(gDeathDripSets[set].entries[i].initialTimer, 0, -1, 1, 0x27, 8, 0xFF, 0);
             if (effect != NULL) {
                 struct GameDBA60Link *link = &effect->link;
 
                 link->owner = owner;
                 link->ownerId = owner->unique_id;
-                link->attachPoint = D_800886E0[set].entries[i].attachPoint;
+                link->attachPoint = gDeathDripSets[set].entries[i].attachPoint;
             } else {
                 // RULE-EXCEPTION: branch order, the stores sit in the taken arm; if (effect == NULL) return; scores 1420 (s3 for set is dropped, sw s2,44(sp) at 0x150AEBA0 moves)
                 return;
@@ -288,7 +288,7 @@ s32 func_150AEDD8(GameDBA60Object *arg0) {
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void func_150AEDF8(void *arg0, void *arg1, u8 arg2) {
+void death_drip_event(void *arg0, void *arg1, u8 arg2) {
     s32 temp_t6;
     EffectOwner *temp_v0;
 
@@ -319,4 +319,4 @@ void func_150AEDF8(void *arg0, void *arg1, u8 arg2) {
  * to 0x800886F0: one five-entry list in this unit's .rodata.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-GameDBA60EntryList D_800886E0[] = { { 5, D_8009F760 } };
+GameDBA60EntryList gDeathDripSets[] = { { 5, D_8009F760 } };

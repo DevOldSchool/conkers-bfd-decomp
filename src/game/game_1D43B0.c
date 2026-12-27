@@ -196,7 +196,7 @@ s32 func_151A73EC(Game1D4140State *arg0) {
     }
     return 1;
 }
-void func_1514AB5C(f32, f32, f32, f32, s16, f32, f32, f32, f32, s16, s16, u8);
+void flames_create_in_circle(f32, f32, f32, f32, s16, f32, f32, f32, f32, s16, s16, u8);
 
 s32 func_151A743C(Game1D4140State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
     Game1D4140Entry *state;
@@ -224,7 +224,7 @@ s32 func_151A743C(Game1D4140State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
             if (state->alternate != 0) {
                 alternate = 1;
             }
-            func_1514AB5C(arg1, arg4, arg3, arg0->scale * 35.0f,
+            flames_create_in_circle(arg1, arg4, arg3, arg0->scale * 35.0f,
                          random_u32() % 3U + 2,
                          arg0->scale, arg0->scale * 0.5f,
                          arg0->scale, arg0->scale * 0.5f,

@@ -826,10 +826,10 @@ ActorAttachment *func_150319CC(s32 arg0, Actor *arg1) {
     return 0;
 }
 s32 player_get_stat(s16, s16);
-void func_150D5440(Actor *, u8, s32);
+void actor_ground_spray_create(Actor *, u8, s32);
 void func_150D3360(Actor *, u8, s32);
-void func_151001B4();
-void func_151BD828(void *, u8, s32);
+void actor_view_timer_create();
+void twin_jets_create(void *, u8, s32);
 
 void func_15031A50(ActorAttachment *arg0, Actor *arg1) {
     s32 type = arg0->type;
@@ -837,7 +837,7 @@ void func_15031A50(ActorAttachment *arg0, Actor *arg1) {
 
     switch (type) {
     case 0x37:
-        func_151001B4(arg1);
+        actor_view_timer_create(arg1);
         break;
     case 0x5A:
         node = arg1->extension;
@@ -856,13 +856,13 @@ void func_15031A50(ActorAttachment *arg0, Actor *arg1) {
         break;
     case 0x5D:
         func_150D3360(arg1, 0xFF, 1);
-        func_150D5440(arg1, 0xFF, 1);
+        actor_ground_spray_create(arg1, 0xFF, 1);
         break;
     case 0x3D:
-        func_151BD828(arg1, 0xFF, 1);
+        twin_jets_create(arg1, 0xFF, 1);
         break;
     case 0x1D:
-        func_151D74B0(arg1, 0, 2, 0xFF, 1);
+        actor_point_trail_create(arg1, 0, 2, 0xFF, 1);
         break;
     case 0x5E:
     case 0x85:
@@ -876,7 +876,7 @@ void func_15031A50(ActorAttachment *arg0, Actor *arg1) {
         }
         break;
     case 0x82:
-        func_151D74B0(arg1, 6, -1, 0xFF, 1);
+        actor_point_trail_create(arg1, 6, -1, 0xFF, 1);
         break;
     }
 }
@@ -2400,7 +2400,7 @@ s32 func_150334B8(ActorAttachment *arg0, Actor *arg1) {
     return 0;
 }
 void matrix_decompose(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_15048B10(u8 *, void *);
+void matrix_invert_rigid(u8 *, void *);
 void matrix_multiply(void *, void *, void *);
 void func_150A9B0C(void *, f32, f32, f32, f32, f32, f32);
 void guMtxL2F(void *, s32);
@@ -2438,7 +2438,7 @@ void *func_150335C8(Actor *arg0, Actor *arg1, s32 arg2, s32 joint, s32 arg4, s32
             temp_v0->unk_16 = temp_v0->unk_16 | 4;
         }
         guMtxL2F(sp124, (s32)&arg1->jointMatrices[joint]);
-        func_15048B10(sp124, spE4);
+        matrix_invert_rigid(sp124, spE4);
         temp_fv0 = arg0->xz_scale;
         func_150A9B0C(spA4, arg0->pitch, arg0->yaw, arg0->roll, temp_fv0, arg0->y_scale, temp_fv0);
         spA4[12] = arg0->x_position;

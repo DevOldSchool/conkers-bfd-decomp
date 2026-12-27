@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
  */
 
-void func_150F739C(TimedEffect *arg0);
+void aim_marker_destroy_children(TimedEffect *arg0);
 
 void func_150F6DB0(Actor *arg0) {
     EffectOwner owner;
@@ -33,7 +33,7 @@ typedef struct Game124260Root {
     Game124260Spawn state;
 } Game124260Root;
 
-void *func_150F6DE4(Actor *owner) {
+void *aim_marker_create(Actor *owner) {
     Game124260Spawn spawn;
     Game124260Root *result;
     u8 i;
@@ -104,7 +104,7 @@ void *func_150F6DE4(Actor *owner) {
 void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
 void shot_cast_ray(Actor *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_150F706C(struct Game1765E0Effect *arg0) {
+void aim_marker_update(struct Game1765E0Effect *arg0) {
     Game124260Spawn *state;
     Actor *owner;
     struct {
@@ -154,7 +154,7 @@ void func_150F706C(struct Game1765E0Effect *arg0) {
                 state->children[1]->drawCallback = 3;
                 return;
             }
-            func_1502EA98(state->contact.actor, 255, 0, 0, 127, 0, 16);
+            actor_request_tint(state->contact.actor, 255, 0, 0, 127, 0, 16);
             state->children[0]->drawCallback = 3;
             state->children[1]->drawCallback = -1;
         }
@@ -162,7 +162,7 @@ void func_150F706C(struct Game1765E0Effect *arg0) {
 }
 void func_15149514(s32, u8, s32, s32, s32);
 
-void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void aim_marker_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *owner;
 
     owner = (EffectOwner *)(arg0 + 1);
@@ -180,7 +180,7 @@ void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 /* Call context: actor_detach_effect: unique active project prototype */
 
-void func_150F739C(TimedEffect *arg0) {
+void aim_marker_destroy_children(TimedEffect *arg0) {
     s32 var_s0;
     SpriteEffect *temp_a0;
     Game124260Spawn *state;
@@ -197,11 +197,11 @@ void func_150F739C(TimedEffect *arg0) {
     } while (var_s0 < 2);
     actor_detach_effect(arg0, state->owner.actor);
 }
-void func_150F740C(void *arg0) {
-    func_150F739C(arg0);
+void aim_marker_free_later(void *arg0) {
+    aim_marker_destroy_children(arg0);
     timed_effect_free_later(arg0);
 }
-void func_150F7438(void *arg0) {
-    func_150F739C(arg0);
+void aim_marker_free(void *arg0) {
+    aim_marker_destroy_children(arg0);
     timed_effect_free(arg0);
 }

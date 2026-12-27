@@ -760,7 +760,7 @@ void func_1501E73C(s32 arg0) {
 void cutscene_start(s32, s32, s32, s32, s32);
 void func_1501EA18(s32);
 void func_150233E4(void);
-void func_1510B32C(s32, f32, f32, f32);
+void view_set_field_of_view_twice(s32, f32, f32, f32);
 void effect_send_event_to_all(s32, u8);
 
 void func_150235DC(s32);
@@ -793,7 +793,7 @@ void cutscene_end(s32 arg0, s32 owner) {
         D_800C3648 = 0.0f;
         D_800C364C = 0.0f;
         D_800C3650 = 0.0f;
-        func_1510B32C(0, view->fovOffsetX, view->fovOffsetY, 1.0f);
+        view_set_field_of_view_twice(0, view->fovOffsetX, view->fovOffsetY, 1.0f);
         if (D_800C35C2 != 0) {
             // RULE-EXCEPTION: uninitialised read on the non-0x25 path, the reference stores 0x38($sp) only at 0x1501E984 yet loads it at 0x1501E9B0; initialising it scores 645
             s32 previousMode;

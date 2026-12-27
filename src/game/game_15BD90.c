@@ -136,9 +136,9 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 cosf(f32);
 f32 sinf(f32);
-void func_15048F20(void *, void *, void *);
+void vector_add(void *, void *, void *);
 void vector_scale(void *, f32, void *);
-void func_150491EC(void *, void *, void *);
+void vector_get_direction(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 Actor *actor_find_by_spawn_index(s32);
 s32 spawn_find_index_by_id(u8);
@@ -146,15 +146,15 @@ s32 func_15085DF8(f32, f32, f32, s8, s8);
 f32 math_cos(f32);
 f32 math_sin(f32);
 f32 vector_dot(void *, void *);
-void func_15124C38(void *, f32 *);
+void camera_update_look_at_height(void *, f32 *);
 void camera_enter_aim(void *, s32);
-void func_15125594(void *);
-void func_151287E0(void *, f32 *, f32 *);
-void func_1512DD50(u8 *);
-void func_1512E140(void *);
-void func_1512FE00(Game15BD90Actor *arg0, s32 arg1);
+void camera_update_angles(void *);
+void camera_update_angle_offsets(void *, f32 *, f32 *);
+void camera_init_line(u8 *);
+void camera_update_height(void *);
+void camera_apply_zone_flags(Game15BD90Actor *arg0, s32 arg1);
 
-void func_1512E8E0(Game15BD90Actor *actor) {
+void camera_apply_zone(Game15BD90Actor *actor) {
     Game15BD90Command *command;
     Game15BD90State *state;
     s32 id;
@@ -189,7 +189,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
     if (actor->state.unk0 != 0 && state->unk6 == 0 && state->unk8 == 0) {
         state->unk4 = command->type;
         if (command->type != 10) {
-            func_1512FE00(actor, command->unk8);
+            camera_apply_zone_flags(actor, command->unk8);
         }
         if (command->type == 4) {
             actor->cameraPointIndex = -1;
@@ -230,9 +230,9 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     other.x = gPathNodes[next].pos[0];
                     other.y = gPathNodes[next].pos[1];
                     other.z = gPathNodes[next].pos[2];
-                    func_150491EC(&pos, &other, &edge);
+                    vector_get_direction(&pos, &other, &edge);
                     vector_scale(&edge, vector_dot(&edge, &offset), &projection);
-                    func_15048F20(&pos, &projection, &point);
+                    vector_add(&pos, &projection, &point);
                     dist = (actor->position.x - point.x) * (actor->position.x - point.x) +
                            (actor->position.y - point.y) * (actor->position.y - point.y) +
                            (actor->position.z - point.z) * (actor->position.z - point.z);
@@ -308,7 +308,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     math_spring_to_target(&actor->position.y, best.y, &actor->pathVelocityY, actor->pathFollowRate, actor->pathFollowResponse, actor->timeStep);
                 }
             }
-            func_15125594(actor);
+            camera_update_angles(actor);
             actor->pathDistance = command->unk1C;
             actor->railMagnitudeY = command->unk20;
             actor->targetDistance = actor->pathDistance;
@@ -328,12 +328,12 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             if (command->unk8 == 5 || command->unk8 == 0x11) {
                 if (actor->cameraPointIndex != command->unk1C) {
                     actor->cameraPointIndex = command->unk1C;
-                    D_800DC024 = D_800DC020;
-                    D_800DC024 = &D_800DC024[actor->cameraPointIndex];
+                    gCameraFixedPoint = gCameraPoints;
+                    gCameraFixedPoint = &gCameraFixedPoint[actor->cameraPointIndex];
                     actor->fixedMaxDistance = command->unk20;
-                    actor->fixedPosition.x = D_800DC024->x;
-                    actor->fixedPosition.y = D_800DC024->y;
-                    actor->fixedPosition.z = D_800DC024->z;
+                    actor->fixedPosition.x = gCameraFixedPoint->x;
+                    actor->fixedPosition.y = gCameraFixedPoint->y;
+                    actor->fixedPosition.z = gCameraFixedPoint->z;
                     actor->unk5F0 |= 4;
                     actor->position.x = actor->fixedPosition.x;
                     actor->position.y = actor->fixedPosition.y;
@@ -341,16 +341,16 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                     actor->unk27C.x = actor->fixedPosition.x;
                     actor->unk27C.y = actor->fixedPosition.y;
                     actor->unk27C.z = actor->fixedPosition.z;
-                    func_15128774((Camera *)actor, actor->target);
+                    camera_place_on_actor((Camera *)actor, actor->target);
                     actor->snapUpdates = 1;
                 }
             } else {
                 actor->cameraPointIndex = command->unk1C;
-                D_800DC024 = D_800DC020;
-                D_800DC024 = &D_800DC024[actor->cameraPointIndex];
-                actor->fixedPosition.x = D_800DC024->x;
-                actor->fixedPosition.y = D_800DC024->y;
-                actor->fixedPosition.z = D_800DC024->z;
+                gCameraFixedPoint = gCameraPoints;
+                gCameraFixedPoint = &gCameraFixedPoint[actor->cameraPointIndex];
+                actor->fixedPosition.x = gCameraFixedPoint->x;
+                actor->fixedPosition.y = gCameraFixedPoint->y;
+                actor->fixedPosition.z = gCameraFixedPoint->z;
                 actor->fixedMaxDistance = command->unk20;
             }
             actor->fixedTransitionStatus = command->unk8;
@@ -419,7 +419,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                 actor->angleOffsetPreset = 0;
                 actor->flags |= 0x200;
                 actor->flags &= ~8;
-                func_1512DD50((u8 *)actor);
+                camera_init_line((u8 *)actor);
             }
             return;
         }
@@ -451,7 +451,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                 command->unk34 = command->unk20;
             }
             actor->zoneCommandApplied = 1;
-            func_1512E140(actor);
+            camera_update_height(actor);
             actor->distance = sqrtf((actor->position.x - actor->focus.x) * (actor->position.x - actor->focus.x) +
                                  (actor->position.z - actor->focus.z) * (actor->position.z - actor->focus.z));
             if (actor->distance < actor->targetDistance) {
@@ -461,7 +461,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                 state->unk14 += 0.005f;
                 state->unk14 = (state->unk14 > 0.04f) ? 0.04f : state->unk14;
             }
-            func_151287E0(actor, NULL, NULL);
+            camera_update_angle_offsets(actor, NULL, NULL);
             return;
         }
         if (command->type == 1 || command->type == 0) {
@@ -500,8 +500,8 @@ void func_1512E8E0(Game15BD90Actor *actor) {
                 actor->focus.z += (state->unk20 - actor->focus.z) * 0.5f;
             }
             if (command->type != 0) {
-                func_1512E140(actor);
-                func_15124C38(actor, NULL);
+                camera_update_height(actor);
+                camera_update_look_at_height(actor, NULL);
                 state->unk10 = 0.0f;
             }
             return;
@@ -585,7 +585,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
     }
 }
 
-void func_1512FE00(Game15BD90Actor *arg0, s32 arg1) {
+void camera_apply_zone_flags(Game15BD90Actor *arg0, s32 arg1) {
     switch (arg1) {
     case 1:
         camera_save_mode(arg0, arg0->mode, 0, 0, CAMERA_SLOT_ZONE_FLAGS);
@@ -673,7 +673,7 @@ void func_1512FE00(Game15BD90Actor *arg0, s32 arg1) {
         arg0->flags &= ~8;
         break;
     case 30:
-        func_15128774((Camera *)arg0, arg0->target);
+        camera_place_on_actor((Camera *)arg0, arg0->target);
         break;
     }
 }

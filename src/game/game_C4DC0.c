@@ -161,7 +161,7 @@ void func_1514DE94(Actor *);
 void player_respawn_at_entrance(void *, s32);
 void *func_1518BA90(void *, u8, s32);
 void func_1518BBF4(void *);
-void func_15193660(u8 *, u8, s32);
+void actor_create_joint_10_pieces(u8 *, u8, s32);
 void func_151D6BFC(Actor *, u8, s32);
 
 s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
@@ -934,8 +934,8 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             break;
         }
         case 4:
-            func_15193660((u8 *)actor, 0xFF, 1);
-            func_151937F4(actor, 0xFF, 1);
+            actor_create_joint_10_pieces((u8 *)actor, 0xFF, 1);
+            actor_create_joint_4_blood_spray(actor, 0xFF, 1);
             func_151D6BFC(actor, 0xFF, 1);
             break;
         case 5:

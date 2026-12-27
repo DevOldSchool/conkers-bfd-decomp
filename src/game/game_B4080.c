@@ -3387,7 +3387,7 @@ s32 player_take_over_bot(s32 arg0, s32 arg1) {
             actor->immune = 0x5A;
             actor->extension->attackCount = saved;
             ((GameB4080TeamState *)actor->extension)->unk_1AF = 0x40;
-            func_15128774(actor->camera, actor);
+            camera_place_on_actor(actor->camera, actor);
             gPlayersAlive++;
         }
     }

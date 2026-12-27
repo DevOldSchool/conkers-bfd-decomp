@@ -156,7 +156,7 @@ typedef struct Game146E84Work {
 
 s32 func_15146890(f32 *, Actor *, s32, u8);
 f32 random_fraction(void);
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 void liquid_splat_create(u8, f32, u8, s32, f32 *, s16,
                    u8, u8, u8, u8, s32);
 
@@ -172,7 +172,7 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
                        (s32)work.data, (u8)arg1) == 0) {
         return;
     }
-    kind = func_151D8E20();
+    kind = liquid_get_level_kind();
     if (arg2 >= 0x47) {
         func_15142180(kind, work.position,
                        *(s32 *)(work.data + 0x18), 1.0f, 1.0f);
@@ -189,13 +189,13 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
                        1, 1, 0, 0xFF, 1);
         return;
     }
-    func_151DAB58(kind, random_fraction() * 8.0f + 5.0f,
+    liquid_splash_sprite_create(kind, random_fraction() * 8.0f + 5.0f,
                    random_u32() % 101U + 0x64,
                    copy, 1, 0xFF, 1);
 }
 s32 func_15146890(f32 *, Actor *, s32, u8);
 f32 random_fraction(void);
-void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_point_callback(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void func_15147040(Actor *arg0, s32 arg1, s32 arg2) {
     f32 coordinates[3];
@@ -206,7 +206,7 @@ void func_15147040(Actor *arg0, s32 arg1, s32 arg2) {
     }
     func_15146890(coordinates, arg0, 0, (u8)arg1);
     sp42 = (s16)((random_u32() % 11U) + 5);
-    func_1514C678(coordinates[0], coordinates[1], *(s32 *)&coordinates[2], random_fraction() * 11.0f,
+    arc_run_point_callback(coordinates[0], coordinates[1], *(s32 *)&coordinates[2], random_fraction() * 11.0f,
                   0, 0xFF, sp42, 0x16, 0, 0.0f, 0, 0xFF);
 }
 void *memcpy(void *, const void *, u32);

@@ -26,7 +26,7 @@ void zones_run_init(void) {
         for (i = 0; i < gZoneCount; i++) {
             Zone *base = gZones;
             s32 index = base[i].kindAndShape;
-            Game40490DispatchCallback callback = D_80082E30[(index >> 2) & 0xFF];
+            Game40490DispatchCallback callback = gZoneInitCallbacks[(index >> 2) & 0xFF];
 
             if (callback != 0) {
                 callback(&base[i], callback);
@@ -73,26 +73,26 @@ f32 fabsf(f32);
  * the object-type dispatch table zones_run_init indexes by the type byte, the six-byte
  * initializer IDO emits for func_150130B4's local objectIds array (0x80082E98, so the table
  * is defined ahead of that function), and the sub-type callback tables of
- * func_1501370C, func_1501396C, func_15013C38 (six entries, bounds-checked),
- * func_15013FC4 and func_15015300 (two entries, bounds-checked).
+ * zone_run_type_12_callback, zone_run_type_3_callback, func_15013C38 (six entries, bounds-checked),
+ * func_15013FC4 and zone_create_electric_effect (two entries, bounds-checked).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 func_1501370C(Zone *);
-s32 func_1501396C(Zone *);
+s32 zone_run_type_12_callback(Zone *);
+s32 zone_run_type_3_callback(Zone *);
 s32 func_15014144(Zone *);
-s32 func_150142EC(Zone *);
-s32 func_150144B8(Zone *);
-s32 func_1501474C(Zone *);
-s32 func_15014B60(Zone *);
-s32 func_15014F6C(Zone *);
+s32 zone_create_explosion_emitter(Zone *);
+s32 zone_create_bullet_sweep_emitter(Zone *);
+s32 zone_create_moving_light_emitter(Zone *);
+s32 zone_create_rotating_lights(Zone *);
+s32 zone_create_beam_fan_emitter(Zone *);
 s32 func_150130B4(Zone *arg0);
-void (*D_80082E30[])(Zone *, void *) = {
-    NULL, NULL, NULL, (Game40490DispatchCallback)func_1501396C, NULL, NULL, NULL, NULL, NULL, NULL,
-    NULL, NULL, (Game40490DispatchCallback)func_1501370C, NULL, NULL, NULL, NULL,
+void (*gZoneInitCallbacks[])(Zone *, void *) = {
+    NULL, NULL, NULL, (Game40490DispatchCallback)zone_run_type_3_callback, NULL, NULL, NULL, NULL, NULL, NULL,
+    NULL, NULL, (Game40490DispatchCallback)zone_run_type_12_callback, NULL, NULL, NULL, NULL,
     (Game40490DispatchCallback)func_150130B4, (Game40490DispatchCallback)func_15014144,
-    (Game40490DispatchCallback)func_150142EC, (Game40490DispatchCallback)func_150144B8,
-    (Game40490DispatchCallback)func_1501474C, (Game40490DispatchCallback)func_15014B60,
-    (Game40490DispatchCallback)func_15014F6C, NULL, NULL,
+    (Game40490DispatchCallback)zone_create_explosion_emitter, (Game40490DispatchCallback)zone_create_bullet_sweep_emitter,
+    (Game40490DispatchCallback)zone_create_moving_light_emitter, (Game40490DispatchCallback)zone_create_rotating_lights,
+    (Game40490DispatchCallback)zone_create_beam_fan_emitter, NULL, NULL,
 };
 s32 func_150130B4(Zone *arg0) {
     Game40490SceneParameters parameters;
@@ -248,12 +248,12 @@ s32 func_150130B4(Zone *arg0) {
     }
     return 1;
 }
-s32 func_1501370C(Zone *arg0) {
+s32 zone_run_type_12_callback(Zone *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
     index = arg0->subType;
-    callback = D_80082EA0[index];
+    callback = gZoneType12Callbacks[index];
     if (callback != 0) {
         callback(arg0);
     }
@@ -261,7 +261,7 @@ s32 func_1501370C(Zone *arg0) {
 }
 s32 func_1501374C(Zone *arg0) {
     arg0->flags |= 4;
-    func_1515D088(arg0);
+    zone_create_colored_trail_emitter(arg0);
     return 1;
 }
 void *memcpy(void *, const void *, u32);
@@ -280,7 +280,7 @@ typedef struct Game40490BeamPacket {
     f32 field30;
 } Game40490BeamPacket;
 
-s32 func_15013778(Zone *arg0) {
+s32 zone_create_bubble_column(Zone *arg0) {
     s32 result;
     Game40490BeamPacket packet;
     f32 matrix[4][4];
@@ -317,12 +317,12 @@ s32 func_15013778(Zone *arg0) {
     }
     return 1;
 }
-s32 func_1501396C(Zone *arg0) {
+s32 zone_run_type_3_callback(Zone *arg0) {
     Game40490SimpleCallback callback;
     s32 index;
 
     index = arg0->subType;
-    callback = D_80082ECC[index];
+    callback = gZoneType3Callbacks[index];
     if (callback != 0) {
         callback(arg0);
     }
@@ -355,7 +355,7 @@ typedef struct Game40490EmitterPacket {
 void collision_select_layer(s32);
 s32 spatial_tree_find_leaf();
 
-s32 func_150139AC(Zone *arg0) {
+s32 zone_create_flame_emitter(Zone *arg0) {
     Game40490EmitterPacket packet;
     s32 index;
     TimedEffect *effect;
@@ -379,34 +379,34 @@ s32 func_150139AC(Zone *arg0) {
         packet.range = (f32)(arg0->y + arg0->height);
         break;
     }
-    packet.values14[0] = D_80095FA0[index].values4[0];
-    packet.values14[1] = D_80095FA0[index].values4[1];
-    packet.values14[2] = D_80095FA0[index].values4[2];
-    packet.values14[3] = D_80095FA0[index].values4[3];
-    packet.values28[0] = D_80095FA0[index].values18[0];
-    packet.values28[1] = D_80095FA0[index].values18[1];
+    packet.values14[0] = gFlameEmitterTemplates[index].values4[0];
+    packet.values14[1] = gFlameEmitterTemplates[index].values4[1];
+    packet.values14[2] = gFlameEmitterTemplates[index].values4[2];
+    packet.values14[3] = gFlameEmitterTemplates[index].values4[3];
+    packet.values28[0] = gFlameEmitterTemplates[index].values18[0];
+    packet.values28[1] = gFlameEmitterTemplates[index].values18[1];
     packet.zero60 = 0;
     packet.zero64 = 0;
     packet.zero65 = 0;
     packet.zero68 = 0;
-    packet.angles[0] = D_80095FA0[index].angles[0];
-    packet.angles[1] = D_80095FA0[index].angles[1];
-    packet.values30[0] = D_80095FA0[index].values20[0];
-    packet.values30[1] = D_80095FA0[index].values20[1];
-    packet.values30[2] = D_80095FA0[index].values20[2];
-    packet.values30[3] = D_80095FA0[index].values20[3];
-    packet.scale = D_80095FA0[index].scale;
-    packet.color[0] = D_80095FA0[index].color[0];
-    packet.color[1] = D_80095FA0[index].color[1];
-    packet.color[2] = D_80095FA0[index].color[2];
+    packet.angles[0] = gFlameEmitterTemplates[index].angles[0];
+    packet.angles[1] = gFlameEmitterTemplates[index].angles[1];
+    packet.values30[0] = gFlameEmitterTemplates[index].values20[0];
+    packet.values30[1] = gFlameEmitterTemplates[index].values20[1];
+    packet.values30[2] = gFlameEmitterTemplates[index].values20[2];
+    packet.values30[3] = gFlameEmitterTemplates[index].values20[3];
+    packet.scale = gFlameEmitterTemplates[index].scale;
+    packet.color[0] = gFlameEmitterTemplates[index].color[0];
+    packet.color[1] = gFlameEmitterTemplates[index].color[1];
+    packet.color[2] = gFlameEmitterTemplates[index].color[2];
     packet.constant48 = -10000.0f;
-    if (D_80095FA0[index].hasRegion != 0) {
+    if (gFlameEmitterTemplates[index].hasRegion != 0) {
         collision_select_layer(0);
         packet.region = spatial_tree_find_leaf(arg0->x, arg0->z);
     } else {
         packet.region = 0;
     }
-    if (D_80095FA0[index].hasSound != 0) {
+    if (gFlameEmitterTemplates[index].hasSound != 0) {
         packet.sound = sound_start_dynamic(0x4D, arg0->x, arg0->y, arg0->z,
                                      0x5DC0, 0x3E8, 0x12C, NULL, 0, 0, 0, 0);
     } else {
@@ -473,9 +473,9 @@ s32 func_15013D38(Game40490DispatchState *arg0) {
     func_151BE850(&position[0], arg0->callback_arg, temp_v0 != 0 ? temp_v0 : 1, arg0->callback_index, 1, 0xFF, 1);
     return 1;
 }
-void *func_15149550(f32 *, u8, u8, s32, u8, s32);
+void *flame_create(f32 *, u8, u8, s32, u8, s32);
 
-s32 func_15013DE8(Zone *arg0) {
+s32 zone_create_flame(Zone *arg0) {
     struct {
         f32 position[3];
         f32 offsets[5];
@@ -523,13 +523,13 @@ s32 func_15013DE8(Zone *arg0) {
     packet.offsets[0] = 22.6f * scaledX; packet.offsets[2] = 13.786f * scaledX;
     packet.offsets[1] = 57.969f * scaledY; packet.offsets[3] = 42.714f * scaledY; packet.offsets[4] = 118.763f * scaledY;
     mode = arg0->unk_18.w ? 2 : 1;
-    func_15149550(packet.position, 10, 1, mode & 0xFF, 0xFF, 1);
+    flame_create(packet.position, 10, 1, mode & 0xFF, 0xFF, 1);
     return 1;
 }
-s32 func_151CD2C0(s32 arg0, u8 arg1, s32 arg2);
+s32 zone_create_liquid_column(s32 arg0, u8 arg1, s32 arg2);
 
 s32 func_15013F9C(s32 arg0) {
-    func_151CD2C0(arg0, 0xFF, 1);
+    zone_create_liquid_column(arg0, 0xFF, 1);
     return 1;
 }
 s32 func_15013FC4(Zone *arg0) {
@@ -544,7 +544,7 @@ s32 func_15013FC4(Zone *arg0) {
     return 1;
 }
 
-s32 func_15014004(Zone *arg0) {
+s32 zone_store_flamethrower_zone(Zone *arg0) {
     s32 index;
 
     index = arg0->unk_1C.w;
@@ -554,7 +554,7 @@ s32 func_15014004(Zone *arg0) {
     if (index >= 6) {
         return 1;
     }
-    D_800E0900[index] = arg0;
+    gFlamethrowerZones[index] = arg0;
     return 1;
 }
 
@@ -589,7 +589,7 @@ typedef struct Game4049014094Packet {
     u8 unk_2D[7];
 } Game4049014094Packet;
 
-s32 func_15014094(Zone *zone) {
+s32 zone_create_ground_beam_emitter(Zone *zone) {
     Game4049014094Packet packet;
     u8 *temp_v0;
 
@@ -669,7 +669,7 @@ typedef struct Game40490ScaledPacket {
     f32 zero;
 } Game40490ScaledPacket;
 
-s32 func_150142EC(Zone *zone) {
+s32 zone_create_explosion_emitter(Zone *zone) {
     Game40490ScaledPacket packet;
     f32 factor;
     f32 low0;
@@ -717,7 +717,7 @@ typedef struct Game40490144B8Packet {
 f32 math_atan2(f32, f32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 
-s32 func_150144B8(Zone *zone) {
+s32 zone_create_bullet_sweep_emitter(Zone *zone) {
     Game40490144B8Packet packet;
     register u32 value;
     struct { f32 direction[3]; f32 matrix[16]; } scratch;
@@ -773,7 +773,7 @@ typedef struct Game40490PlanePacket {
     s8 bytes[4];
 } Game40490PlanePacket;
 
-s32 func_1501474C(Zone *arg) {
+s32 zone_create_moving_light_emitter(Zone *arg) {
     Game40490PlanePacket packet;
     TimedEffect *result;
     Game40490PlanePoint corners[4];
@@ -833,7 +833,7 @@ typedef struct Game4049014B60Packet {
     s8 active;
 } Game4049014B60Packet;
 
-s32 func_15014B60(Zone *zone) {
+s32 zone_create_rotating_lights(Zone *zone) {
     Game4049014B60Packet packet;
     TimedEffect *result;
     s32 i;
@@ -894,7 +894,7 @@ typedef struct {
 
 void matrix_rotate(f32 *, f32, f32, f32);
 
-s32 func_15014F6C(Zone *arg0) {
+s32 zone_create_beam_fan_emitter(Zone *arg0) {
     typedef struct {
         Zone *unk0;
         s32 unk4;
@@ -958,7 +958,7 @@ typedef struct Game40490SpawnPacket {
     s32 value10;
 } Game40490SpawnPacket;
 
-s32 func_15015104(Zone *arg0) {
+s32 zone_create_flame_column(Zone *arg0) {
     Game40490SpawnPacket packet;
     TimedEffect *result;
     s32 present;
@@ -1007,7 +1007,7 @@ typedef struct Game40490LargeSpawnPacket {
     s32 value44;
 } Game40490LargeSpawnPacket;
 
-s32 func_150151D4(Zone *arg0) {
+s32 zone_create_electric_arc_emitter(Zone *arg0) {
     Game40490LargeSpawnPacket packet;
     TimedEffect *result;
 
@@ -1034,7 +1034,7 @@ s32 func_150151D4(Zone *arg0) {
     }
     return 1;
 }
-s32 func_15015300(Zone *arg0) {
+s32 zone_create_electric_effect(Zone *arg0) {
     void (*temp_v1)(void);
     s32 temp_v0;
 
@@ -1042,7 +1042,7 @@ s32 func_15015300(Zone *arg0) {
     if ((temp_v0 < 0) || (temp_v0 >= 2)) {
         return 1;
     }
-    temp_v1 = D_80082F70[temp_v0];
+    temp_v1 = gElectricZoneMakers[temp_v0];
     if (temp_v1 != 0) {
         temp_v1();
     }
@@ -1058,7 +1058,7 @@ typedef struct Game15354Packet {
     s32 zero;
 } Game15354Packet;
 
-void func_15015354(Zone *zone) {
+void zone_create_electric_rectangle(Zone *zone) {
     Game15354Packet packet;
     TimedEffect *result;
     Vec3f origin;
@@ -1117,7 +1117,7 @@ void func_15015354(Zone *zone) {
 }
 
 
-s32 func_15015644(Zone *arg0, void *arg1) {
+s32 zone_create_electric_danger(Zone *arg0, void *arg1) {
     struct { void *owner; f32 value; s32 index; s8 flag; } packet;
     TimedEffect *temp_v0;
 
@@ -1185,18 +1185,18 @@ s32 func_150156F4(Zone *arg0) {
     return 1;
 }
 
-s32 (*D_80082EA0[])(Zone *) = {
-    NULL, NULL, NULL, NULL, NULL, func_1501374C, func_15013778, NULL,
-    (Game40490SimpleCallback)func_151C71A0, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,
+s32 (*gZoneType12Callbacks[])(Zone *) = {
+    NULL, NULL, NULL, NULL, NULL, func_1501374C, zone_create_bubble_column, NULL,
+    (Game40490SimpleCallback)zone_create_tripwire_beam, func_15013FC4, (Game40490SimpleCallback)func_15013F9C,
 };
-s32 (*D_80082ECC[])(Zone *) = {
-    NULL, NULL, NULL, func_150139AC, (Game40490SimpleCallback)func_151A9060, func_150156F4,
-    func_150151D4, NULL, (Game40490SimpleCallback)func_15013C38,
-    (Game40490SimpleCallback)func_150150A4, (Game40490SimpleCallback)func_150106D0, NULL, NULL,
-    (Game40490SimpleCallback)func_15013D38, func_15013DE8, NULL,
-    (Game40490SimpleCallback)func_15014040, (Game40490SimpleCallback)func_15014094,
+s32 (*gZoneType3Callbacks[])(Zone *) = {
+    NULL, NULL, NULL, zone_create_flame_emitter, (Game40490SimpleCallback)func_151A9060, func_150156F4,
+    zone_create_electric_arc_emitter, NULL, (Game40490SimpleCallback)func_15013C38,
+    (Game40490SimpleCallback)func_150150A4, (Game40490SimpleCallback)zone_create_green_vapor_emitter, NULL, NULL,
+    (Game40490SimpleCallback)func_15013D38, zone_create_flame, NULL,
+    (Game40490SimpleCallback)func_15014040, (Game40490SimpleCallback)zone_create_ground_beam_emitter,
     (Game40490SimpleCallback)func_15014220, (Game40490SimpleCallback)func_150142AC,
-    (Game40490SimpleCallback)func_15015644, NULL, (Game40490SimpleCallback)func_15008BF0,
+    (Game40490SimpleCallback)zone_create_electric_danger, NULL, (Game40490SimpleCallback)func_15008BF0,
 };
 Game40490Callback D_80082F28[] = {
     (Game40490Callback)func_1500C2F0, (Game40490Callback)func_1500C8D0,
@@ -1204,8 +1204,8 @@ Game40490Callback D_80082F28[] = {
     (Game40490Callback)func_1500D8C8, (Game40490Callback)func_1500DE88,
 };
 s32 (*D_80082F40[])(Zone *) = {
-    (Game40490SimpleCallback)func_15014004, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
-    func_15015104, (Game40490SimpleCallback)func_15015300, NULL, NULL,
-    (Game40490SimpleCallback)func_15015300, (Game40490SimpleCallback)func_15011D60, NULL, NULL,
+    (Game40490SimpleCallback)zone_store_flamethrower_zone, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
+    zone_create_flame_column, (Game40490SimpleCallback)zone_create_electric_effect, NULL, NULL,
+    (Game40490SimpleCallback)zone_create_electric_effect, (Game40490SimpleCallback)zone_create_damage_stages, NULL, NULL,
 };
-void (*D_80082F70[])(void) = { (void (*)(void))func_15015354, (void (*)(void))func_1500EE94 };
+void (*gElectricZoneMakers[])(void) = { (void (*)(void))zone_create_electric_rectangle, (void (*)(void))zone_create_electric_ring };

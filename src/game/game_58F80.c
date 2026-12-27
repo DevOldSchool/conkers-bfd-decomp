@@ -72,7 +72,7 @@ void func_1503DF48(s32);
 void actor_build_vertices(void *);
 s32 func_1517AD00(s32, s32, s32);
 void func_1502EEF4(s32);
-void func_1502EAFC(Actor *);
+void actor_update_tint(Actor *);
 
 void func_1502BD84(Actor *actor, s32 arg1) {
     s32 type;
@@ -111,7 +111,7 @@ void func_1502BD84(Actor *actor, s32 arg1) {
     func_1502EEF4(arg1);
     func_1502F264(arg1);
     if (actor->unk_A4 != 0) {
-        func_1502EAFC(actor);
+        actor_update_tint(actor);
     }
     if (actor->noShoveFlags & 0x4000) {
         actor_build_vertices(actor);
@@ -484,7 +484,7 @@ s32 actor_draw(s32 gdl, s32 arg1, s32 viewport, s32 arg3, s32 arg4) {
     return gdl;
 }
 
-void func_1502EC34(Actor *, s32 *, s32 *, s32 *, s32 *);
+void actor_get_tint(Actor *, s32 *, s32 *, s32 *, s32 *);
 
 void func_1502CC34(Actor *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *arg5, s32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9, s32 *arg10, s32 *arg11, s32 *arg12, s32 *arg13) {
     u8 *first;
@@ -503,7 +503,7 @@ void func_1502CC34(Actor *arg0, s32 arg1, s32 arg2, s32 *arg3, s32 *arg4, s32 *a
     *arg12 = 0;
     *arg13 = arg3[3];
     if (arg0->unk_A4 != 0) {
-        func_1502EC34(arg0, arg10, arg11, arg12, arg13);
+        actor_get_tint(arg0, arg10, arg11, arg12, arg13);
     }
 }
 /* Semantic role: actor_emit_model_display_lists.
@@ -597,7 +597,7 @@ void *actor_draw_model(Game58F80Command *dl, s32 arg1, void *viewport, s32 arg3,
     }
     if (enabled) {
         flags = (actor->unk_2FE == 0) ? 0xA : 2;
-        if (D_800D9900 != 0) {
+        if (gStrobeLightCount != 0) {
             flags |= 8;
         }
         dl = (Game58F80Command *)lights_draw_nearest((Gfx *)dl, (s32)viewport, (s32)actor->x_position,
@@ -1250,7 +1250,7 @@ void func_1502EA7C(Actor *arg0, s32 arg1) {
     arg0->unk_A5 = 0xFF;
     arg0->unk_A6 = arg1;
 }
-void func_1502EA98(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+void actor_request_tint(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     u8 temp_v0;
 
     temp_v0 = arg0->unk_A4;
@@ -1266,7 +1266,7 @@ void func_1502EA98(Actor *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5
     arg0->unk_A4 = 6U;
 }
 
-void func_1502EAFC(Actor *arg0) {
+void actor_update_tint(Actor *arg0) {
     switch (arg0->unk_A4) {
     case 2:
     case 3: {
@@ -1321,7 +1321,7 @@ void func_1502EAFC(Actor *arg0) {
 }
 f32 cosf(f32);
 
-void func_1502EC34(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
+void actor_get_tint(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3, s32 *arg4) {
     f32 value;
     u32 packed;
 

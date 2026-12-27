@@ -132,15 +132,15 @@ void muzzle_flash_small_light_create(Vec3f *arg0, u8 arg1, s32 group) {
                   (random_u32(arg0) & 1) + 6,
                   0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, group);
 }
-s32 func_15137C64(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, s32, s32);
-void func_151DC034(void *, f32, u8, s16, u8, u8, s32);
+s32 blood_get_hit_axes(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, s32, s32, s32);
+void liquid_hit_sprite_create(void *, f32, u8, s16, u8, u8, s32);
 void *liquid_trail_create(void *, Vec3f *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *memcpy(void *, const void *, u32);
 
-void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 group) {
+void stuffing_create_hit(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, s32 group) {
     u8 handle[0xC];
     Vec3f origin;
     Vec3f forward;
@@ -148,10 +148,10 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
     Vec3f up;
     f32 dist;
 
-    if (func_15137C64(handle, &origin, &forward, &right, &up, arg0, arg1, arg2) == 0) {
+    if (blood_get_hit_axes(handle, &origin, &forward, &right, &up, arg0, arg1, arg2) == 0) {
         return;
     }
-    func_151DC034(handle, random_fraction() * 24.0f + 168.0f, random_u32() % 101U + 0x9B,
+    liquid_hit_sprite_create(handle, random_fraction() * 24.0f + 168.0f, random_u32() % 101U + 0x9B,
                   (random_u32() & 7) + 0xF, 1, arg6, group);
     if (arg4 != 0) {
         /* These stand in the block, not above it: with them the compiler writes the unread 0.1f
@@ -242,10 +242,10 @@ void func_151C577C(s32 arg0, s32 arg1, s32 arg2, u8 arg3, u8 arg4, u8 arg5, u8 a
         }
     }
 }
-void func_15137F30(void *, void *, void *, void *, f32, void *, void *, void *,
+void blood_spray_get_drop(void *, void *, void *, void *, f32, void *, void *, void *,
                    void *, f32 *, s16 *, s8 *, f32 *);
 
-void func_151C5E74(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
+void blood_spray_emit_drop_kind_1(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
                    u8 *arg5) {
     f32 position[3];
     f32 direction[3];
@@ -255,7 +255,7 @@ void func_151C5E74(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
     s8 alpha;
     f32 scale;
 
-    func_15137F30(arg0, arg1, arg2, arg3, arg4, arg5, position, direction,
+    blood_spray_get_drop(arg0, arg1, arg2, arg3, arg4, arg5, position, direction,
                   vector, &value, &count, &alpha, &scale);
     liquid_drop_create(position, vector, 1, value, count, (u8)alpha, scale, 0,
                   1.0f, 1.0f, 1, 0, 1, 0, arg5[0xC], arg5[1]);
@@ -263,7 +263,7 @@ void func_151C5E74(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4,
 
 void *memcpy(void *, const void *, u32);
 
-s32 func_151C5F44(Vec3f *arg0, Vec3f *arg1,
+s32 stuffing_sprite_create(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, f32 arg3, u8 arg4, s16 lifetime,
                    f32 arg6, u8 arg7, s32 arg8, u8 arg9, s32 group) {
     SpriteEffectParams packet;

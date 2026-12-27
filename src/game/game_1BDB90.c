@@ -25,7 +25,7 @@ void func_151906E0(CharacterFireEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void particle_list_send_event();
 
-void func_1519072C(Actor *arg0) {
+void actor_stop_particle_emitters(Actor *arg0) {
     struct {
         void *object;
         u8 kind;

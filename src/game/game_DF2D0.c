@@ -34,7 +34,7 @@ typedef struct GameDF2D0Packet {
 
 void *memcpy(void *, const void *, u32);
 
-void func_150B1EE0(ScatterEffect *arg0, GameDF2D0Packet *arg1, s32 arg2, s32 arg3) {
+void scatter_effect_emit_smoke_vent(ScatterEffect *arg0, GameDF2D0Packet *arg1, s32 arg2, s32 arg3) {
     GameDF2D0Packet packet;
     s16 temp_a0;
     TimedEffect *temp_v0;
@@ -56,7 +56,7 @@ typedef struct GameDF2D0Extension {
 
 f32 random_fraction(void);
 
-void func_150B1F90(TimedEffect *arg0) {
+void scatter_smoke_vent_update(TimedEffect *arg0) {
     GameDF2D0Packet *state;
     SpriteEffectParams packet;
 

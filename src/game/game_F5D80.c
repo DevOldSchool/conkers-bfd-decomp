@@ -173,7 +173,7 @@ typedef struct GameF5D80List {
 
 extern GameF5D80List D_80088820;
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_150CCD90(f32, f32 *, f32 *, f32 *);
+void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -295,7 +295,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                     f32 green;
                     f32 blue;
 
-                    func_150CCD90(z, &red, &green, &blue);
+                    dust_get_color_at_z(z, &red, &green, &blue);
                     vertices[count].cn[0] = red;
                     vertices[count].cn[1] = green;
                     vertices[count].cn[2] = blue;
@@ -361,7 +361,7 @@ Gfx *func_150C8DB8(Gfx *gdl, void *arg1, s16 arg2) {
                     f32 green;
                     f32 blue;
 
-                    func_150CCD90(z, &red, &green, &blue);
+                    dust_get_color_at_z(z, &red, &green, &blue);
                     vertices[count].cn[0] = red;
                     vertices[count].cn[1] = green;
                     vertices[count].cn[2] = blue;
@@ -495,7 +495,7 @@ void func_150C9BDC(GameF5D80Wave *arg0, s32 arg1) {
         }
     }
 }
-void func_150CCD90(f32, f32 *, f32 *, f32 *);
+void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
@@ -506,7 +506,7 @@ void func_150C9DC4(GameF5D80Emitter *arg0, Vec3f *arg1,
         f32 first;
         f32 second;
         f32 third;
-        func_150CCD90(arg1->z, &first, &second, &third);
+        dust_get_color_at_z(arg1->z, &first, &second, &third);
     }
     packet.position = *arg1;
     packet.scale.x = 1.0f;
@@ -560,7 +560,7 @@ s32 func_150CA07C(ModelEffect *arg0) {
     return 1;
 }
 f32 random_fraction(void);
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void collision_get_actor_ground(Game71820Hit *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
@@ -569,7 +569,7 @@ void actor_create_wound_spray(void *, u8, u8, s32);
 void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(Vec3f *);
 
-void func_150CA150(Actor *arg0) {
+void actor_create_stomp(Actor *arg0) {
     Vec3f pos;
     f32 red;
     f32 green;
@@ -610,7 +610,7 @@ void func_150CA150(Actor *arg0) {
         if (sum != 0x79844C6B) {
             gActorMatrixCount = 0;
         }
-        func_150CCD90(pos.z, &red, &green, &blue);
+        dust_get_color_at_z(pos.z, &red, &green, &blue);
         r = red;
         g = green;
         b = blue;
@@ -711,7 +711,7 @@ void func_150CA150(Actor *arg0) {
             color[0] = r;
             color[1] = g;
             color[2] = b;
-            func_1514C678(pos.x, pos.y, pos.z, random_fraction() * 81.0f + 150.0f,
+            arc_run_point_callback(pos.x, pos.y, pos.z, random_fraction() * 81.0f + 150.0f,
                           0, 0xFF, count, 0x14, 0, 0.0f, (s32)color, 0xFF);
         }
     }
@@ -721,7 +721,7 @@ void func_150CA930(Vec3f *arg0) {
     s16 sp3E;
 
     sp3E = (s16)((random_u32() % 21U) + 0xA);
-    func_1514C678(arg0->x,
+    arc_run_point_callback(arg0->x,
                   arg0->y,
                   arg0->z,
                   (random_fraction() * 59.0f) + 170.0f,

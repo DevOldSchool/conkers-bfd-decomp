@@ -238,7 +238,7 @@ void func_150636F0(void) {
                     requests->attackCount++;
                     resource = actor->camera;
                     if (resource != NULL) {
-                        func_1512D2E4(resource, 1);
+                        camera_start_view_animation(resource, 1);
                     }
                     break;
                 case 0x14:
@@ -252,7 +252,7 @@ void func_150636F0(void) {
                     requests->attackCount++;
                     resource = actor->camera;
                     if (resource != NULL) {
-                        func_1512D2E4(resource, 1);
+                        camera_start_view_animation(resource, 1);
                     }
                     break;
                 case 0x24:
@@ -268,7 +268,7 @@ void func_150636F0(void) {
                     }
                     resource = actor->camera;
                     if (resource != NULL) {
-                        func_1512D2E4(resource, 1);
+                        camera_start_view_animation(resource, 1);
                     }
                     break;
                 case 0x3B:
@@ -280,7 +280,7 @@ void func_150636F0(void) {
                     func_15081E78(actor, requests->unk_B0, 8);
                     resource = actor->camera;
                     if (resource != NULL) {
-                        func_1512D2E4(resource, 0);
+                        camera_start_view_animation(resource, 0);
                     }
                     break;
                 }
@@ -1176,7 +1176,7 @@ s32 actor_add_attachment_set(void *, s32, f32, s32);
 Actor *actor_find_by_id(u8);
 void func_150D8B88(void *);
 void *func_150DBD70(u8);
-void func_1514F568(void *);
+void actor_start_effect_fuse(void *);
 void gun_smoke_stop(void *);
 void gun_smoke_create(void *, u8, s16, u8, s32);
 void gun_smoke_create_both_hands(void *);
@@ -1187,7 +1187,7 @@ void sound_play_at_actor_overlap_delayed(u16, void *, s32, s32, s32, s32);
 s32 sound_stop_actor(void *);
 void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 void actor_set_default_expression(Actor *, s32);
-void func_150FC438(void *, void *, u8, u8);
+void actor_gunfire_create(void *, void *, u8, u8);
 s32 func_151F2CDC(void);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
@@ -2009,7 +2009,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 actor->disable_run = 0xFF;
                 actor->counter5 = 0xFF;
                 if (actor->extension->firstPersonView != 0 && actor->camera != NULL) {
-                    func_1512D2E4((struct Game159940Object *)actor->camera, 0);
+                    camera_start_view_animation((struct Game159940Object *)actor->camera, 0);
                 }
                 actor->extension->attackDelay = 120;
             } else if (actor->extension->firstPersonView != 0 && actor->camera != NULL && actor->id == 0x80 &&
@@ -2796,7 +2796,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 other->scriptCommand = 0;
                 ((Game90840Inner *)actor->extension)->field_199 = 1;
                 if (kind != other->animationId.uh || (D_800C3A58 != 0 && boost != 0)) {
-                    func_150FC438(other, actor, 0, kind);
+                    actor_gunfire_create(other, actor, 0, kind);
                     sound_stop_actor(other);
                     if (actor->id == 0x80 && !(random_u32() & 3)) {
                         sound_start_dynamic(sound_pick_variant(0x57C, 6), actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500,
@@ -2956,7 +2956,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         spawned->owner = gDebugActorIndex + 1;
                         spawned->noShoveFlags = 0x401807;
                         actor_play_animation(spawned, 2, 0.0f, 0.0f, 0.0f, 0.0f, 0);
-                        func_1514F568(spawned);
+                        actor_start_effect_fuse(spawned);
                     } else {
                         actor->extension->grenadeThrowStage = 0;
                     }

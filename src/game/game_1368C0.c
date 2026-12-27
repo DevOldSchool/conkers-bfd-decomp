@@ -9,13 +9,13 @@
  */
 
 /*
- * The unit's const tables, 0x800A24B0-0x800A2634, in ROM order. The float literals of func_15109848,
- * func_15109C20, func_1510A344 and func_1510A40C follow them at 0x800A2634-0x800A2698, so the unit's .rodata
+ * The unit's const tables, 0x800A24B0-0x800A2634, in ROM order. The float literals of line_emitter_emit_sprites,
+ * line_emitter_emit_models, actor_twin_smoke_create and actor_twin_smoke_update follow them at 0x800A2634-0x800A2698, so the unit's .rodata
  * is one piece.
  * Extent: docs/evidence/data-layout/game_1368c0_float_constants.md
  */
 
-/* Joint-space line of seven points; func_151094FC draws a spawn position on one of its six segments. */
+/* Joint-space line of seven points; actor_joint_9_line_emitter_update draws a spawn position on one of its six segments. */
 const Vec3f D_800A24B0[7] = {
     { 10.0f, -2.0f, 73.0f },
     { 10.0f, 7.0f, 211.0f },
@@ -26,14 +26,14 @@ const Vec3f D_800A24B0[7] = {
     { 10.0f, -34.0f, 78.0f },
 };
 
-/* Six segment weights, then their total: the lengths of the segments of D_800A24B0. func_15109FB8 uses them
+/* Six segment weights, then their total: the lengths of the segments of D_800A24B0. placed_object_line_emitter_update uses them
  * for the segments of D_800A2568 as well. */
 const f32 D_800A2504[7] = {
     138.29312f, 21.189621f, 18.384777f, 20.248457f,
     22.561028f, 131.18689f, 351.8639f,
 };
 
-/* The third corner func_151094FC hands the spawn callback with each segment of D_800A24B0. */
+/* The third corner actor_joint_9_line_emitter_update hands the spawn callback with each segment of D_800A24B0. */
 const Vec3f D_800A2520[6] = {
     { 10.0f, 22.0f, 211.0f },
     { 10.0f, 7.0f, 236.0f },
@@ -43,7 +43,7 @@ const Vec3f D_800A2520[6] = {
     { 10.0f, -47.0f, 79.0f },
 };
 
-/* The line and third corners of func_15109FB8, in the same form. */
+/* The line and third corners of placed_object_line_emitter_update, in the same form. */
 const Vec3f D_800A2568[7] = {
     { 0.0f, 6.765f, -3.0f },
     { 0.0f, 10.824f, 79.8f },
@@ -63,7 +63,7 @@ const Vec3f D_800A25BC[6] = {
     { 0.0f, -13.53f, 0.6f },
 };
 
-/* Two origins and two targets that func_1510A40C transforms; a spawn leaves one origin toward its target. */
+/* Two origins and two targets that actor_twin_smoke_update transforms; a spawn leaves one origin toward its target. */
 const Vec3f D_800A2604 = { -11.0f, -24.0f, 43.0f };
 const Vec3f D_800A2610 = { 31.0f, -24.0f, 43.0f };
 const Vec3f D_800A261C = { -51.0f, -24.0f, 43.0f };
@@ -82,7 +82,7 @@ typedef struct Game1368C0Spawn9410 {
     u8 pad12[2];
 } Game1368C0Spawn9410;
 
-void *func_15109410(Actor *arg0, s16 arg1, s8 arg2, s8 arg3,
+void *actor_joint_9_line_emitter_create(Actor *arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *result;
     Game1368C0Spawn9410 spawn;
@@ -124,7 +124,7 @@ typedef struct Game1368C0Effect {
     Game1368C0Spawn9410 state;
 } Game1368C0Effect;
 
-void func_151094FC(Game1368C0Effect *arg0) {
+void actor_joint_9_line_emitter_update(Game1368C0Effect *arg0) {
     s32 callback;
     Actor *source;
     Vec3f position;
@@ -171,7 +171,7 @@ void func_151094FC(Game1368C0Effect *arg0) {
                 direction.y = (((third.y - second.y) * random) + second.y) - first.y;
                 direction.z = (((third.z - second.z) * random) + second.z) - first.z;
                 vector_normalize(&direction, &direction, NULL, NULL);
-                D_80088C64[state->field_11](arg0, &position, &first, &second, &third, &direction);
+                gLineEmitterEmitCallbacks[state->field_11](arg0, &position, &first, &second, &third, &direction);
                 state->zero -= 1.0f;
             } while (state->zero > 1.0f);
         }
@@ -197,7 +197,7 @@ void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void colored_trail_emit(Game152B38Config *, u8, s32);
 f32 random_fraction();
 
-void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
+void line_emitter_emit_sprites(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, s32 arg4, Vec3f *arg5) {
     SpriteEffectParams spawn;
     f32 speed;
@@ -315,7 +315,7 @@ typedef struct {
 } Game1368C0BurstOwner;
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
+void line_emitter_emit_models(Game1368C0BurstOwner *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, s32 arg4, Vec3f *arg5) {
     f32 size;
     Game1368C0BurstParent *parent;
@@ -376,7 +376,7 @@ typedef struct Game1368C0Spawn {
     u8 padE[2];
 } Game1368C0Spawn;
 
-s32 func_15109ED4(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
+s32 placed_object_line_emitter_create(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *value;
     Game1368C0Spawn spawn;
@@ -415,7 +415,7 @@ typedef struct Game1368C0Owner9FB8 {
     Game1368C0Spawn spawn;
 } Game1368C0Owner9FB8;
 
-void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
+void placed_object_line_emitter_update(Game1368C0Owner9FB8 *arg0) {
     s32 callback;
     f32 matrix[16];
     Vec3f position;
@@ -462,7 +462,7 @@ void func_15109FB8(Game1368C0Owner9FB8 *arg0) {
                 direction.y = (((third.y - second.y) * random) + second.y) - first.y;
                 direction.z = (((third.z - second.z) * random) + second.z) - first.z;
                 vector_normalize(&direction, &direction, NULL, NULL);
-                D_80088C64[state->field_D](arg0, &position, &first, &second, &third, &direction);
+                gLineEmitterEmitCallbacks[state->field_D](arg0, &position, &first, &second, &third, &direction);
                 state->zero -= 1.0f;
             } while (state->zero > 1.0f);
         }
@@ -487,7 +487,7 @@ typedef struct Game1368C0Locals {
     s32 saved;
 } Game1368C0Locals;
 
-void *func_1510A344(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void *actor_twin_smoke_create(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *value;
     struct {
         void *source;
@@ -513,7 +513,7 @@ void *func_1510A344(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     return value;
 }
 
-void func_1510A40C(TimedEffect *arg0) {
+void actor_twin_smoke_update(TimedEffect *arg0) {
     Game1368C0Locals *state;
     Actor *source;
     Vec3f origins[2];
@@ -615,7 +615,7 @@ void func_1510A40C(TimedEffect *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80088C60[])(void *) = { NULL };
-void (*D_80088C64[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *) = {
-    (void (*)(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *))func_15109848,
-    (void (*)(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *))func_15109C20,
+void (*gLineEmitterEmitCallbacks[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *) = {
+    (void (*)(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *))line_emitter_emit_sprites,
+    (void (*)(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *))line_emitter_emit_models,
 };

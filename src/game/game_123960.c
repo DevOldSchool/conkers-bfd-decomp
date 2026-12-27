@@ -29,7 +29,7 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 f32 random_fraction(void);
 
-void func_150F64DC(Game123960Object *arg0) {
+void joint_arcs_update(Game123960Object *arg0) {
     Game123960Effect *effect;
     Actor *actor;
     s8 count;
@@ -66,7 +66,7 @@ void func_150F64DC(Game123960Object *arg0) {
                 color[1] = 0xA0;
                 color[2] = 0xFF;
                 color[3] = random_u32() % 101U + 0x9B;
-                func_15107C1C(actor, 0, D_800A1B30, random_u32() & 0xFF,
+                actor_joint_electric_arc_create(actor, 0, D_800A1B30, random_u32() & 0xFF,
                     random_u32() % 43U - 0x32, random_u32() % 18U + 5, 4, 27.0f,
                     random_fraction() * 16.0f + 20.0f, 0, 2, (struct Game133190Color *)color, arg0->flags0C, arg0->flags01);
                 count--;
@@ -79,6 +79,6 @@ void func_150F64DC(Game123960Object *arg0) {
 
 void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_150F6850(s32 arg0, s32 arg1, u8 arg2) {
+void joint_arcs_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }

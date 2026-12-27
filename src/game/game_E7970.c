@@ -17,7 +17,7 @@ typedef struct GameE7970Packet {
     f32 field_8;
 } GameE7970Packet;
 
-void func_150BA4C0(Actor *arg0, u8 arg1, s32 group) {
+void actor_debris_burst_create(Actor *arg0, u8 arg1, s32 group) {
     GameE7970Packet packet;
     TimedEffect *temp_v0;
 
@@ -33,7 +33,7 @@ f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1518A3C0(void *, f32 *, f32, f32 *, f32 *, f32, f32, u8, s16, u8, s32, u8, s32);
 
-void func_150BA55C(TimedEffect *arg0) {
+void actor_debris_burst_update(TimedEffect *arg0) {
     GameE7970Packet *packet;
     u32 randomYaw;
     s32 heading;
@@ -91,6 +91,6 @@ void func_150BA55C(TimedEffect *arg0) {
     }
 }
 
-void func_150BA8F0(s32 arg0, s32 arg1, u8 arg2) {
+void actor_debris_burst_event(s32 arg0, s32 arg1, u8 arg2) {
     func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }

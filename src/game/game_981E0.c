@@ -55,8 +55,8 @@ const u8 D_80099AC4[19] = {
 
 /* Tables of the thrown and fired objects and of single effects: where each of 19 objects leaves its
  * joint (thrown_object_create), three pairs of ray ends, four joints from which actor_callback_sparks_at_foot picks one,
- * the point of func_15071A64, and the three points, six debris models and their sizes of
- * func_15071B18. The name passed by actor_impact_smoke_create follows them as a string literal.
+ * the point of actor_callback_drip_over_stunned_player, and the three points, six debris models and their sizes of
+ * actor_callback_wound_spray_and_pieces. The name passed by actor_impact_smoke_create follows them as a string literal.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game981E0SpawnOffset D_80099AD8[19] = {
@@ -1163,7 +1163,7 @@ void actor_event_throw_object(void) {
 
 s32 spawn_find_index_by_id(u8);
 void *actor_find_by_spawn_index(s32);
-void func_151A3390(Actor *, u8);
+void missile_effects_create(Actor *, u8);
 
 void actor_event_launch_missile(void) {
     Actor *actor;
@@ -1178,7 +1178,7 @@ void actor_event_launch_missile(void) {
     actor = actor_find_by_spawn_index(spawn_find_index_by_id(actor_id));
     if (actor != 0) {
         offset = 0.0f;
-        func_151A3390(actor, 0xFF);
+        missile_effects_create(actor, 0xFF);
         if (gActorEventParameter & 0xFF00) {
             offset = gActorCurrent->camera->unk780 - 15.0f;
         }
@@ -1907,29 +1907,29 @@ void actor_event_set_tile_offset(void) {
 void actor_event_stop_tile_motion(void) {
     gActorCurrent->unk282 = 0;
 }
-s32 func_150BB760(u8 *);
+s32 actor_shed_piece_ahead(u8 *);
 
-void func_1506EFC8(s32 arg0) {
+void actor_callback_shed_piece_ahead(s32 arg0) {
     if (gActorCurrent->id != 0x8C) {
-        func_150BB760((u8 *)gActorCurrent);
+        actor_shed_piece_ahead((u8 *)gActorCurrent);
     }
 }
-s32 func_150BCBBC(u8 *arg0);
+s32 actor_shed_piece_aside(u8 *arg0);
 
-void func_1506F004(s32 arg0) {
-    func_150BCBBC((u8 *)gActorCurrent);
+void actor_callback_shed_piece_aside(s32 arg0) {
+    actor_shed_piece_aside((u8 *)gActorCurrent);
 }
 
-void func_1506F02C(s32 arg0) {
-    func_150BA4C0(gActorCurrent, 0xFF, 0);
+void actor_callback_debris_burst(s32 arg0) {
+    actor_debris_burst_create(gActorCurrent, 0xFF, 0);
 }
-s32 func_151925C4(Actor *, s16, u8, s32);
+s32 actor_start_liquid_stream(Actor *, s16, u8, s32);
 
-void func_1506F05C(s32 arg0) {
-    func_151925C4(gActorCurrent, 0x32, 0xFF, 1);
+void actor_callback_liquid_stream_50(s32 arg0) {
+    actor_start_liquid_stream(gActorCurrent, 0x32, 0xFF, 1);
 }
-void func_1506F090(s32 arg0) {
-    func_151925C4(gActorCurrent, -1, 0xFF, 1);
+void actor_callback_liquid_stream(s32 arg0) {
+    actor_start_liquid_stream(gActorCurrent, -1, 0xFF, 1);
 }
 void heavy_step_effect_create(u8 *arg0, u8 arg1);
 
@@ -1939,18 +1939,18 @@ void actor_callback_heavy_step_left(s32 arg0) {
 void actor_callback_heavy_step_right(s32 arg0) {
     heavy_step_effect_create((u8 *)gActorCurrent, 1);
 }
-void func_150BABE0(u8 *arg0, u8 arg1, u8 arg2);
+void actor_create_heavy_footstep(u8 *arg0, u8 arg1, u8 arg2);
 
-void func_1506F11C(s32 arg0) {
-    func_150BABE0((u8 *)gActorCurrent, 0, 0xFF);
+void actor_callback_heavy_footstep_0(s32 arg0) {
+    actor_create_heavy_footstep((u8 *)gActorCurrent, 0, 0xFF);
 }
-void func_1506F14C(s32 arg0) {
-    func_150BABE0((u8 *)gActorCurrent, 1, 0xFF);
+void actor_callback_heavy_footstep_1(s32 arg0) {
+    actor_create_heavy_footstep((u8 *)gActorCurrent, 1, 0xFF);
 }
-void func_150AEEB0(void *arg0, u8 arg1);
+void actor_create_trail_ring_burst(void *arg0, u8 arg1);
 
-void func_1506F17C(s32 arg0) {
-    func_150AEEB0(gActorCurrent, 0xFF);
+void actor_callback_trail_ring_burst(s32 arg0) {
+    actor_create_trail_ring_burst(gActorCurrent, 0xFF);
 }
 /* The provider copies descriptor ranges [0x04,0x50), [0x58,0x9C),
  * [0x9C,0xE0), and [0xE0,0x11C), including the final two halfwords.
@@ -2054,7 +2054,7 @@ typedef struct Game981E0FlameDescriptor {
 
 void *flamethrower_trail_create(s32, Game981E0FlameDescriptor *, u8, s32);
 
-void func_1506F1A8(s32 arg0) {
+void actor_callback_flamethrower_joint_12(s32 arg0) {
     Game981E0FlameDescriptor descriptor;
 
     descriptor.field_004 = (u8 *)gActorCurrent;
@@ -2153,7 +2153,7 @@ void flame_jet_stop();
 void actor_callback_stop_flame_jet(s32 arg0) {
     flame_jet_stop(gActorCurrent);
 }
-void func_1506F54C(s32 arg0) {
+void actor_callback_flamethrower_joint_13(s32 arg0) {
     Game981E0FlameDescriptor descriptor;
 
     descriptor.field_004 = (u8 *)gActorCurrent;
@@ -2297,26 +2297,26 @@ void actor_callback_fire_twin_gun(s32 arg0) {
     }
     twin_gun_fire((u8 *)gActorCurrent, (arg0 - 0x13) & 0xFF, 0, 0, -1, 0xFF, 0);
 }
-void func_151A0A10(Actor *, s16, u8, s32);
+void ground_bits_ring_create(Actor *, s16, u8, s32);
 
-void func_1506FBE8(s32 arg0) {
-    func_151A0A10(gActorCurrent, 0x46, 0xFF, 0);
+void actor_callback_ground_bits_ring_70(s32 arg0) {
+    ground_bits_ring_create(gActorCurrent, 0x46, 0xFF, 0);
 }
-void func_1506FC1C(s32 arg0) {
-    func_151A0A10(gActorCurrent, 0x28, 0xFF, 0);
+void actor_callback_ground_bits_ring_40(s32 arg0) {
+    ground_bits_ring_create(gActorCurrent, 0x28, 0xFF, 0);
 }
-void func_1506FC50(s32 arg0) {
-    func_1519E688();
+void actor_callback_joint_trail_pair_stop(s32 arg0) {
+    joint_trail_pair_stop();
 }
-void func_1519E6BC(u8 *arg0);
+void joint_trail_pair_watch_animation(u8 *arg0);
 
-void func_1506FC74(s32 arg0) {
-    func_1519E6BC((u8 *)gActorCurrent);
+void actor_callback_joint_trail_pair_watch(s32 arg0) {
+    joint_trail_pair_watch_animation((u8 *)gActorCurrent);
 }
-void func_150B3AB0();
+void actor_create_joint_25_impact();
 
-void func_1506FC9C(s32 arg0) {
-    func_150B3AB0(gActorCurrent, 0xFF);
+void actor_callback_joint_25_impact(s32 arg0) {
+    actor_create_joint_25_impact(gActorCurrent, 0xFF);
 }
 void *flame_jet_create(void *arg0, s32 arg1, u8 arg2, s32 arg3);
 
@@ -2339,32 +2339,32 @@ void func_1506FD30(s32 arg0) {
                   3, 3, 5, 20.0f, (random * 10.0f) + 40.0f,
                   1, 50.0f);
 }
-void func_151AABC4(u8 *arg0, s32 arg1);
+void actor_create_foot_ripple(u8 *arg0, s32 arg1);
 
-void func_1506FDF0(s32 arg0) {
-    func_151AABC4((u8 *)gActorCurrent, 0);
+void actor_callback_foot_ripple_0(s32 arg0) {
+    actor_create_foot_ripple((u8 *)gActorCurrent, 0);
 }
-void func_1506FE1C(s32 arg0) {
-    func_151AABC4((u8 *)gActorCurrent, 1);
+void actor_callback_foot_ripple_1(s32 arg0) {
+    actor_create_foot_ripple((u8 *)gActorCurrent, 1);
 }
 
-void func_1506FE48(s32 arg0) {
-    func_151AABC4((u8 *)gActorCurrent, 0);
+void actor_callback_four_foot_ripple_0(s32 arg0) {
+    actor_create_foot_ripple((u8 *)gActorCurrent, 0);
 }
-/* Call context: func_151AABC4: unique active project prototype */
+/* Call context: actor_create_foot_ripple: unique active project prototype */
 
-void func_1506FE74(s32 arg0) {
-    func_151AABC4((u8 *)gActorCurrent, 1);
+void actor_callback_four_foot_ripple_1(s32 arg0) {
+    actor_create_foot_ripple((u8 *)gActorCurrent, 1);
 }
-/* Call context: func_151AABC4: unique active project prototype */
+/* Call context: actor_create_foot_ripple: unique active project prototype */
 
-void func_1506FEA0(s32 arg0) {
-    func_151AABC4((u8 *)gActorCurrent, 2);
+void actor_callback_four_foot_ripple_2(s32 arg0) {
+    actor_create_foot_ripple((u8 *)gActorCurrent, 2);
 }
-/* Call context: func_151AABC4: unique active project prototype */
+/* Call context: actor_create_foot_ripple: unique active project prototype */
 
-void func_1506FECC(s32 arg0) {
-    func_151AABC4((u8 *)gActorCurrent, 3);
+void actor_callback_four_foot_ripple_3(s32 arg0) {
+    actor_create_foot_ripple((u8 *)gActorCurrent, 3);
 }
 /* Call context: func_151AB920: unique active project prototype */
 void func_151AB920(s32, s32);
@@ -2378,50 +2378,50 @@ void func_1506FF24(s32 arg0) {
     func_151AB920((s32) gActorCurrent, 1);
 }
 
-void func_1506FF50(s32 arg0) {
-    func_151AB930(gActorCurrent);
+void actor_callback_liquid_spray(s32 arg0) {
+    actor_liquid_spray_create(gActorCurrent);
 }
-void func_150CBF80(void *arg0, u8 arg1, s32 arg2, u8 arg3);
+void actor_create_ground_impact(void *arg0, u8 arg1, s32 arg2, u8 arg3);
 
-void func_1506FF78(s32 arg0) {
-    func_150CBF80(gActorCurrent, 0, 1, 0xFF);
+void actor_callback_ground_impact_0(s32 arg0) {
+    actor_create_ground_impact(gActorCurrent, 0, 1, 0xFF);
 }
-void func_1506FFAC(s32 arg0) {
-    func_150CBF80(gActorCurrent, 1, 1, 0xFF);
+void actor_callback_ground_impact_1(s32 arg0) {
+    actor_create_ground_impact(gActorCurrent, 1, 1, 0xFF);
 }
-void func_1506FFE0(s32 arg0) {
-    func_150CBF80(gActorCurrent, 2, 1, 0xFF);
+void actor_callback_ground_impact_2(s32 arg0) {
+    actor_create_ground_impact(gActorCurrent, 2, 1, 0xFF);
 }
-void func_150CA150(Actor *arg0);
+void actor_create_stomp(Actor *arg0);
 
-void func_15070014(s32 arg0) {
-    func_150CA150(gActorCurrent);
+void actor_callback_stomp(s32 arg0) {
+    actor_create_stomp(gActorCurrent);
 }
-void func_151B01B8(void *, void *);
-void *func_151B09BC(void *, u8 *, s16, u8, s32);
+void bite_blood_burst_create(void *, void *);
+void *bite_blood_create(void *, u8 *, s16, u8, s32);
 
-void func_1507003C(s32 arg0) {
-    func_151B01B8(gActorCurrent, 0);
-    func_151B09BC(gActorCurrent, 0, 0x3E8, 0xFF, 0);
+void actor_callback_bite_blood(s32 arg0) {
+    bite_blood_burst_create(gActorCurrent, 0);
+    bite_blood_create(gActorCurrent, 0, 0x3E8, 0xFF, 0);
 }
-void func_151AECA0(Actor *, u8, s32);
+void actor_create_ground_splatter(Actor *, u8, s32);
 
-void func_15070084(s32 arg0) {
-    func_151AECA0(gActorCurrent, 0xFF, 1);
+void actor_callback_ground_splatter(s32 arg0) {
+    actor_create_ground_splatter(gActorCurrent, 0xFF, 1);
 }
-void func_151B03B8(u8 *arg0, s32 arg1, s32 arg2);
+void actor_create_wide_splatter(u8 *arg0, s32 arg1, s32 arg2);
 
-void func_150700B4(s32 arg0) {
-    func_151B03B8((u8 *)gActorCurrent, 0xFF, 1);
+void actor_callback_wide_splatter(s32 arg0) {
+    actor_create_wide_splatter((u8 *)gActorCurrent, 0xFF, 1);
 }
-void func_15193660(u8 *arg0, u8 arg1, s32 arg2);
+void actor_create_joint_10_pieces(u8 *arg0, u8 arg1, s32 arg2);
 
-void func_150700E4(s32 arg0) {
-    func_15193660((u8 *)gActorCurrent, 0xFF, 1);
+void actor_callback_joint_10_pieces(s32 arg0) {
+    actor_create_joint_10_pieces((u8 *)gActorCurrent, 0xFF, 1);
 }
 
-void func_15070114(s32 arg0) {
-    func_151937F4(gActorCurrent, 0xFF, 1);
+void actor_callback_joint_4_blood_spray(s32 arg0) {
+    actor_create_joint_4_blood_spray(gActorCurrent, 0xFF, 1);
 }
 void rocket_create(u8 *, s32, s32 *, u8, u8, s32);
 void actor_callback_fire_rocket(s32 arg0) {
@@ -2447,13 +2447,13 @@ void attached_gun_fire(void *arg0, u8 arg1, s32 arg2);
 void actor_callback_fire_attached_gun(s32 arg0) {
     attached_gun_fire(gActorCurrent, 0xFF, 1);
 }
-void func_151C9740(Actor *arg0, u8 arg1, s32 arg2);
+void actor_create_explosion(Actor *arg0, u8 arg1, s32 arg2);
 
-void func_150701F4(s32 arg0) {
-    func_151C9740(gActorCurrent, 0xFF, 1);
+void actor_callback_explosion(s32 arg0) {
+    actor_create_explosion(gActorCurrent, 0xFF, 1);
 }
 
-void func_15070224(s32 arg0) {
+void actor_callback_flicker_light(s32 arg0) {
     LightSettings descriptor;
     s32 position[3];
 
@@ -2489,7 +2489,7 @@ typedef struct Game981E0NestedState {
     u8 unk_197;
 } Game981E0NestedState;
 
-void func_15070300(s32 arg0) {
+void actor_callback_launch_rocket(s32 arg0) {
     u8 active;
     Actor *owner;
     u8 mode;
@@ -2581,40 +2581,40 @@ void func_15070300(s32 arg0) {
     }
 }
 
-void func_150EEE00(void *arg0, s32 arg1, s32 arg2);
+void actor_fire_lightning_beam(void *arg0, s32 arg1, s32 arg2);
 
-void func_15070690(s32 arg0) {
-    func_150EEE00(gActorCurrent, (arg0 - 0x3E) & 0xFF, arg0);
+void actor_callback_fire_lightning_beam(s32 arg0) {
+    actor_fire_lightning_beam(gActorCurrent, (arg0 - 0x3E) & 0xFF, arg0);
 }
-void func_150EEF40(void *arg0, s32 arg1, s32 arg2);
+void actor_stop_lightning_beam(void *arg0, s32 arg1, s32 arg2);
 
-void func_150706C4(s32 arg0) {
-    func_150EEF40(gActorCurrent, (arg0 - 0x3E) & 0xFF, arg0);
+void actor_callback_stop_lightning_beam(s32 arg0) {
+    actor_stop_lightning_beam(gActorCurrent, (arg0 - 0x3E) & 0xFF, arg0);
 }
-void *func_150F03F8(Actor *, s32, s32, s32);
+void *actor_fire_side_bullet(Actor *, s32, s32, s32);
 
-void func_150706F8(s32 arg0) {
+void actor_callback_fire_side_bullets(s32 arg0) {
     s32 hiddenParts;
     Actor *temp_a0;
 
     temp_a0 = gActorCurrent;
     hiddenParts = temp_a0->hiddenParts;
     if (!(hiddenParts & 0x10)) {
-        func_150F03F8(temp_a0, 0, 0xFF, 1);
+        actor_fire_side_bullet(temp_a0, 0, 0xFF, 1);
         temp_a0 = gActorCurrent;
         hiddenParts = temp_a0->hiddenParts;
     }
     if (!(hiddenParts & 8)) {
-        func_150F03F8(temp_a0, 1, 0xFF, 1);
+        actor_fire_side_bullet(temp_a0, 1, 0xFF, 1);
     }
 }
-s32 func_150EBEC0(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
+s32 actor_fire_scattered_bullet(u8 *arg0, s32 arg1, s32 arg2, s32 arg3);
 
-void func_15070760(s32 arg0) {
-    func_150EBEC0((u8 *)gActorCurrent, 0, 0xFF, 1);
+void actor_callback_fire_scattered_bullet_0(s32 arg0) {
+    actor_fire_scattered_bullet((u8 *)gActorCurrent, 0, 0xFF, 1);
 }
-void func_15070794(s32 arg0) {
-    func_150EBEC0((u8 *)gActorCurrent, 1, 0xFF, 1);
+void actor_callback_fire_scattered_bullet_1(s32 arg0) {
+    actor_fire_scattered_bullet((u8 *)gActorCurrent, 1, 0xFF, 1);
 }
 
 void func_150707C8(s32 arg0) {
@@ -2633,7 +2633,7 @@ void func_15070860(s32 arg0) {
     func_150FE49C(gActorCurrent, 0xFF, 1, 0, 0);
 }
 
-void func_15070898(s32 arg0) {
+void actor_callback_flamethrower_joint_9(s32 arg0) {
     Game981E0FlameDescriptor descriptor;
 
     descriptor.field_004 = (u8 *)gActorCurrent;
@@ -2727,10 +2727,10 @@ void func_15070898(s32 arg0) {
     descriptor.field_11A = 0x19;
     flamethrower_trail_create(0, &descriptor, 0xFF, 0);
 }
-void func_15199834();
+void flamethrower_trail_stop();
 
-void func_15070C18(s32 arg0) {
-    func_15199834(gActorCurrent);
+void actor_callback_stop_flamethrower(s32 arg0) {
+    flamethrower_trail_stop(gActorCurrent);
 }
 void actor_explode_as_missile(u8 arg0);
 
@@ -2757,7 +2757,7 @@ void actor_callback_explode_as_missile_0(s32 arg0) {
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
-void func_15070D24(s32 arg0) {
+void actor_callback_muzzle_flash(s32 arg0) {
     Vec3f input;
     Vec3f second;
     f32 ranges[2];
@@ -2790,11 +2790,11 @@ void func_15070D24(s32 arg0) {
                       0xFF, 0xFF, 0xFF, 0xFF, 0, 0, 0xFF, 0);
     }
 }
-void func_15070F60(s32 arg0);
+void actor_create_twin_muzzle_flash(s32 arg0);
 
 void explosion_shake_views(f32 *, f32, f32, f32, u8, u8, s32);
 
-void func_15070F60(s32 arg0) {
+void actor_create_twin_muzzle_flash(s32 arg0) {
     Vec3f input;
     Vec3f second;
     f32 ranges[2];
@@ -2832,16 +2832,16 @@ void func_15070F60(s32 arg0) {
                       0.0009871669f, 5, 0xFF, 0);
     }
 }
-void func_15071230(s32 arg0) {
-    func_15070F60(0);
+void actor_callback_twin_muzzle_flash_joint_2(s32 arg0) {
+    actor_create_twin_muzzle_flash(0);
 }
-void func_15071254(s32 arg0) {
-    func_15070F60(1);
+void actor_callback_twin_muzzle_flash_joint_1(s32 arg0) {
+    actor_create_twin_muzzle_flash(1);
 }
-void func_150FC438(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3);
+void actor_gunfire_create(Actor *arg0, Actor *arg1, u8 arg2, u8 arg3);
 
-void func_15071278(s32 arg0) {
-    func_150FC438(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
+void actor_callback_start_gunfire(s32 arg0) {
+    actor_gunfire_create(gActorCurrent, 0, 1, gActorCurrent->animationId.ub[1]);
 }
 void func_150FE860(u8 *, s32, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
@@ -2860,16 +2860,16 @@ void func_150712AC(s32 arg0) {
     }
 }
 u8 player_get_matrix_physics(void);
-void func_150FED30(u8 *, s32, s32);
-void func_150FF084(u8 *, s32, s32);
+void actor_gun_fire_bullet(u8 *, s32, s32);
+void actor_gun_fire_slow_bullet(u8 *, s32, s32);
 
-void func_15071360(s32 arg0) {
+void actor_callback_fire_carried_gun(s32 arg0) {
     Game205C90EffectParams packet;
 
     if (player_get_matrix_physics() != 0) {
-        func_150FF084((u8 *)gActorCurrent, 0xFF, 1);
+        actor_gun_fire_slow_bullet((u8 *)gActorCurrent, 0xFF, 1);
     } else {
-        func_150FED30((u8 *)gActorCurrent, 0xFF, 1);
+        actor_gun_fire_bullet((u8 *)gActorCurrent, 0xFF, 1);
     }
     if (gActorCurrent->camera != 0) {
         packet.flags = 1;
@@ -2915,27 +2915,27 @@ void func_1507161C(s32 arg0) {
 
 }
 
-void func_15071628(s32 arg0) {
-    func_151D0058(gActorCurrent, arg0 - 0x55, 0xFF, 1);
+void actor_callback_start_joint_strand(s32 arg0) {
+    joint_strand_create(gActorCurrent, arg0 - 0x55, 0xFF, 1);
 }
 
-void func_15071668(s32 arg0) {
-    func_151D0024(gActorCurrent);
+void actor_callback_stop_joint_strands(s32 arg0) {
+    joint_strands_stop(gActorCurrent);
 }
-void func_150B60E0(void *, f32 *);
-void func_150B5C38();
+void actor_get_joint_5_point(void *, f32 *);
+void spark_trail_burst_create_large();
 
-void func_15071690(s32 arg0) {
+void actor_callback_large_spark_trail_burst(s32 arg0) {
     f32 sp1C[3];
 
     if ((gActorCurrent->jointMatrices != 0) && ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
-        func_150B60E0(gActorCurrent, &sp1C[0]);
-        func_150B5C38(&sp1C[0], 0xFF, 1);
+        actor_get_joint_5_point(gActorCurrent, &sp1C[0]);
+        spark_trail_burst_create_large(&sp1C[0], 0xFF, 1);
     }
 }
 
 
-void func_150716EC(s32 arg0) {
+void actor_callback_rumble(s32 arg0) {
     Vec3f position;
     Actor *source;
 
@@ -2946,21 +2946,21 @@ void func_150716EC(s32 arg0) {
     explosion_rumble_create(&position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
 }
 void *actor_find_by_id(u8);
-void func_150F0BEC(void *);
-void func_150F10D4(void *);
+void actor_create_glow(void *);
+void actor_mist_trail_create(void *);
 
-void func_15071764(s32 arg0) {
+void actor_callback_start_glow_of_actor_18(s32 arg0) {
     void *object;
 
     object = actor_find_by_id(0x12);
     if (object != 0) {
-        func_150F0BEC(object);
-        func_150F10D4(object);
+        actor_create_glow(object);
+        actor_mist_trail_create(object);
         light_effect_create_on_actor(object, 1, 2, 0x12C, 0x46, 0xFF, 0x82, 0, 0xFF, 1);
     }
 }
 
-void func_150717E0(s32 arg0) {
+void actor_callback_stop_glow_of_actor_18(s32 arg0) {
     struct {
         Actor *ptr;
         u8 id;
@@ -2977,15 +2977,15 @@ void func_150717E0(s32 arg0) {
         timed_effect_send_event((void *)(s32)&sp20, 0x43);
     }
 }
-void func_150F9BB0(u8 *arg0, u8 arg1, s32 arg2);
+void twin_jets_create_timed(u8 *arg0, u8 arg1, s32 arg2);
 
-void func_15071830(s32 arg0) {
-    func_150F9BB0((u8 *)gActorCurrent, 0xFF, 1);
+void actor_callback_twin_jets(s32 arg0) {
+    twin_jets_create_timed((u8 *)gActorCurrent, 0xFF, 1);
 }
-void func_1519072C(void *arg0);
+void actor_stop_particle_emitters(void *arg0);
 
-void func_15071860(s32 arg0) {
-    func_1519072C(gActorCurrent);
+void actor_callback_stop_particle_emitters(s32 arg0) {
+    actor_stop_particle_emitters(gActorCurrent);
 }
 
 void actor_callback_small_casing(s32 arg0) {
@@ -3009,30 +3009,30 @@ void actor_callback_sparks_at_foot(s32 arg0) {
 
 /* The tables of the next functions; they stand after the four joint numbers above in the ROM. */
 const f32 D_80099BBC[3] = { 0.0f, 17.0f, 7.0f };
-const f32 D_80099BC8[3][3] = { { 0.0f, 2.0f, 145.0f }, { 62.0f, 11.0f, 114.0f }, { -62.0f, 11.0f, 114.0f } };
+const f32 gWoundSprayAndPiecesOffsets[3][3] = { { 0.0f, 2.0f, 145.0f }, { 62.0f, 11.0f, 114.0f }, { -62.0f, 11.0f, 114.0f } };
 const s32 D_80099BEC[6] = { 57, 17, 18, 19, 20, 21 };
 const f32 D_80099C04[6] = { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f };
-void func_150FA520(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
+void actor_create_joint_5_splash(u8 *arg0, u8 arg1, u8 arg2, s32 arg3);
 
-void func_15071998(s32 arg0) {
-    func_150FA520((u8 *)gActorCurrent, 0, 0xFF, 1);
+void actor_callback_joint_5_splash_0(s32 arg0) {
+    actor_create_joint_5_splash((u8 *)gActorCurrent, 0, 0xFF, 1);
 }
-void func_150719CC(s32 arg0) {
-    func_150FA520((u8 *)gActorCurrent, 1, 0xFF, 1);
+void actor_callback_joint_5_splash_1(s32 arg0) {
+    actor_create_joint_5_splash((u8 *)gActorCurrent, 1, 0xFF, 1);
 }
-void func_15071A00(s32 arg0) {
-    func_150FA520((u8 *)gActorCurrent, 2, 0xFF, 1);
+void actor_callback_joint_5_splash_2(s32 arg0) {
+    actor_create_joint_5_splash((u8 *)gActorCurrent, 2, 0xFF, 1);
 }
-void func_151D09A8(u8 *arg0, u8 arg1, s32 arg2);
+void actor_create_joint_2_spray(u8 *arg0, u8 arg1, s32 arg2);
 
-void func_15071A34(s32 arg0) {
-    func_151D09A8((u8 *)gActorCurrent, 0xFF, 1);
+void actor_callback_joint_2_spray(s32 arg0) {
+    actor_create_joint_2_spray((u8 *)gActorCurrent, 0xFF, 1);
 }
 void collision_get_actor_ground(void *, void *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_151DC484(f32 *, void *, u8, u8, s32);
+void liquid_wound_spray_create_small(f32 *, void *, u8, u8, s32);
 
-void func_15071A64(s32 arg0) {
+void actor_callback_drip_over_stunned_player(s32 arg0) {
     struct {
         u8 packet[0x24];
         f32 result;
@@ -3047,26 +3047,26 @@ void func_15071A64(s32 arg0) {
         collision_get_actor_ground(locals.packet, gActorCurrent);
         matrix_transform_offset(D_80099BBC, &locals.result,
                       (s32)&gActorCurrent->jointMatrices[15]);
-        func_151DC484(&locals.result, locals.packet, 0, 0xFF, 1);
+        liquid_wound_spray_create_small(&locals.result, locals.packet, 0, 0xFF, 1);
     }
 }
-void func_151DC260(f32 *, void *, u8, u8, s32);
+void liquid_wound_spray_create(f32 *, void *, u8, u8, s32);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 
-void func_15071B18(s32 arg0) {
+void actor_callback_wound_spray_and_pieces(s32 arg0) {
     Vec3f point;
     u8 collision[0x24];
 
     if ((gActorCurrent->jointMatrices != 0) &&
         ((gActorCurrent->hiddenViews & 0xF) != 0xF)) {
-        matrix_transform_offset(D_80099BC8[random_u32() % 3U], &point.x,
+        matrix_transform_offset(gWoundSprayAndPiecesOffsets[random_u32() % 3U], &point.x,
                       (s32)&gActorCurrent->jointMatrices[7]);
         collision_get_actor_ground(collision, gActorCurrent);
         if (random_u32() & 1) {
             if (random_u32() & 1) {
-                func_151DC260(&point.x, collision, 0, 0xFF, 1);
+                liquid_wound_spray_create(&point.x, collision, 0, 0xFF, 1);
             } else {
-                func_151DC484(&point.x, collision, 0, 0xFF, 1);
+                liquid_wound_spray_create_small(&point.x, collision, 0, 0xFF, 1);
             }
         }
         if (random_u32() & 1) {
@@ -3094,8 +3094,8 @@ void func_15071B18(s32 arg0) {
     }
 }
 
-void func_15071D08(s32 arg0) {
-    func_150F2230(gActorCurrent, 0xFF, 1);
+void actor_callback_joint_19_spark_burst(s32 arg0) {
+    actor_create_joint_19_spark_burst(gActorCurrent, 0xFF, 1);
 }
 
 void actor_event_run_callback(void) {
@@ -3932,7 +3932,7 @@ void actor_event_throw_object_row_12(void) {
 }
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 
-void func_15073F1C(void) {
+void actor_event_set_attachment_3c_time(void) {
     ActorAttachment *temp_v0;
 
     temp_v0 = actor_find_attachment(gActorCurrent, 0x3C, 0);
@@ -4075,7 +4075,7 @@ void actor_event_spawn_projectile(void) {
     if (actor->id == 0x4A) {
         state = 5;
         gActors[index].xz_velocity = 0.0f;
-        func_151A3390(&gActors[index], 0xFF);
+        missile_effects_create(&gActors[index], 0xFF);
         PATH_POINTS(&gActors[index])[1].x = D_800CC2E4;
         PATH_POINTS(&gActors[index])[1].z = D_800CC2EC;
     } else if (actor->id == 0x7B) {
@@ -4362,12 +4362,12 @@ typedef struct Game981E0EventObject {
     u8 immune;
 } Game981E0EventObject;
 
-void func_15194794();
+void actor_impact_start_bite_blood();
 
 void actor_impact_bite_and_grab(Game981E0EventObject *arg0, Game981E0EventObject *arg1, s32 arg2) {
     s8 sp1F = 0;
 
-    func_15194794(arg0, arg1, &sp1F);
+    actor_impact_start_bite_blood(arg0, arg1, &sp1F);
     if (arg1->kind == 1) {
         arg0->immune = 0xFF;
         arg1->immune = 0xC8;
@@ -4436,7 +4436,7 @@ void actor_impact_kill(Actor *arg0, Actor *arg1, s8 *arg2) {
     if ((arg1->id == 0x88) && (arg0->hasHit < 0x37)) {
         arg0->specialCounter = arg0->specialCounter + 3;
     }
-    func_15194794(arg0, arg1, arg2);
+    actor_impact_start_bite_blood(arg0, arg1, arg2);
     if (arg1->id != 0x53) {
         actor_hide_body((u8 *)arg1);
         arg1->health = 0;
@@ -4471,34 +4471,34 @@ typedef void (*Game981E0ActionHandler)(void *, void *, u8 *);
  */
 /* Event handlers taking the event parameter, indexed by gActorEventParameter. */
 void (*gActorCallbacks[])(s32) = {
-    func_1506EFC8, func_1506F004, NULL, func_1506F02C,
-    func_1506F05C, NULL, actor_callback_heavy_step_left, actor_callback_heavy_step_right,
-    func_1506F17C, func_1506F1A8, actor_callback_stop_flame_jet, func_1506F8C0,
-    func_1506F54C, func_15070C18, NULL, func_1506F8F0,
+    actor_callback_shed_piece_ahead, actor_callback_shed_piece_aside, NULL, actor_callback_debris_burst,
+    actor_callback_liquid_stream_50, NULL, actor_callback_heavy_step_left, actor_callback_heavy_step_right,
+    actor_callback_trail_ring_burst, actor_callback_flamethrower_joint_12, actor_callback_stop_flame_jet, func_1506F8C0,
+    actor_callback_flamethrower_joint_13, actor_callback_stop_flamethrower, NULL, func_1506F8F0,
     func_1506F9C0, func_1506FA90, NULL, actor_callback_fire_twin_gun,
-    actor_callback_fire_twin_gun, NULL, NULL, func_1506FBE8,
-    func_1506FC50, func_1506FC1C, NULL, func_1506F11C,
-    func_1506F14C, func_1506FC9C, NULL, actor_callback_stop_flame_jet,
-    func_1506FD30, actor_callback_flame_jet_5, func_1506FC74, func_1506FDF0,
-    func_1506FE1C, func_1506FE48, func_1506FE74, func_1506FEA0,
-    func_1506FECC, func_1506FEF8, func_1506FF24, func_1506FF50,
-    func_1506FF78, func_1506FFAC, func_1506FFE0, func_15070014,
-    func_1507003C, func_150700B4, func_15070084, actor_callback_flame_jet_6,
-    actor_callback_stop_flame_jet, func_150700E4, func_15070114, actor_callback_fire_rocket,
-    actor_callback_fire_attached_gun, NULL, NULL, func_150701F4,
-    func_15070224, func_15070300, func_15070690, func_15070690,
-    func_150706C4, func_150706C4, func_150706F8, func_15070760,
-    func_15070794, func_150707C8, func_150707F8, func_15070830,
-    func_15070860, func_15070898, actor_callback_explode_as_missile_1, actor_callback_explode_as_missile_0,
-    func_15070D24, func_15071230, func_15071254, NULL,
-    NULL, func_15071278, func_150712AC, func_15071360,
-    actor_callback_shotgun_far, func_15071628, func_15071628, func_15071668,
+    actor_callback_fire_twin_gun, NULL, NULL, actor_callback_ground_bits_ring_70,
+    actor_callback_joint_trail_pair_stop, actor_callback_ground_bits_ring_40, NULL, actor_callback_heavy_footstep_0,
+    actor_callback_heavy_footstep_1, actor_callback_joint_25_impact, NULL, actor_callback_stop_flame_jet,
+    func_1506FD30, actor_callback_flame_jet_5, actor_callback_joint_trail_pair_watch, actor_callback_foot_ripple_0,
+    actor_callback_foot_ripple_1, actor_callback_four_foot_ripple_0, actor_callback_four_foot_ripple_1, actor_callback_four_foot_ripple_2,
+    actor_callback_four_foot_ripple_3, func_1506FEF8, func_1506FF24, actor_callback_liquid_spray,
+    actor_callback_ground_impact_0, actor_callback_ground_impact_1, actor_callback_ground_impact_2, actor_callback_stomp,
+    actor_callback_bite_blood, actor_callback_wide_splatter, actor_callback_ground_splatter, actor_callback_flame_jet_6,
+    actor_callback_stop_flame_jet, actor_callback_joint_10_pieces, actor_callback_joint_4_blood_spray, actor_callback_fire_rocket,
+    actor_callback_fire_attached_gun, NULL, NULL, actor_callback_explosion,
+    actor_callback_flicker_light, actor_callback_launch_rocket, actor_callback_fire_lightning_beam, actor_callback_fire_lightning_beam,
+    actor_callback_stop_lightning_beam, actor_callback_stop_lightning_beam, actor_callback_fire_side_bullets, actor_callback_fire_scattered_bullet_0,
+    actor_callback_fire_scattered_bullet_1, func_150707C8, func_150707F8, func_15070830,
+    func_15070860, actor_callback_flamethrower_joint_9, actor_callback_explode_as_missile_1, actor_callback_explode_as_missile_0,
+    actor_callback_muzzle_flash, actor_callback_twin_muzzle_flash_joint_2, actor_callback_twin_muzzle_flash_joint_1, NULL,
+    NULL, actor_callback_start_gunfire, func_150712AC, actor_callback_fire_carried_gun,
+    actor_callback_shotgun_far, actor_callback_start_joint_strand, actor_callback_start_joint_strand, actor_callback_stop_joint_strands,
     actor_callback_gun_smoke_4, actor_callback_gun_smoke_2, actor_callback_gun_smoke_3, func_1507161C,
-    actor_callback_shotgun, actor_callback_shotgun_last, actor_callback_shotgun_casing, func_15071690,
-    func_150716EC, func_15071764, func_150717E0, func_15071830,
-    func_15071860, actor_callback_small_casing, actor_callback_sparks_at_foot, func_15071998,
-    func_150719CC, func_15071A00, func_15071A34, func_15071A64,
-    func_1506F090, func_15071B18, func_15071D08,
+    actor_callback_shotgun, actor_callback_shotgun_last, actor_callback_shotgun_casing, actor_callback_large_spark_trail_burst,
+    actor_callback_rumble, actor_callback_start_glow_of_actor_18, actor_callback_stop_glow_of_actor_18, actor_callback_twin_jets,
+    actor_callback_stop_particle_emitters, actor_callback_small_casing, actor_callback_sparks_at_foot, actor_callback_joint_5_splash_0,
+    actor_callback_joint_5_splash_1, actor_callback_joint_5_splash_2, actor_callback_joint_2_spray, actor_callback_drip_over_stunned_player,
+    actor_callback_liquid_stream, actor_callback_wound_spray_and_pieces, actor_callback_joint_19_spark_burst,
 };
 /* Handlers game_83300 stores by event id. */
 void (*gAnimationEndCallbacks[])(void) = {
@@ -4561,7 +4561,7 @@ Game6AD30Callback *gActorEventCallbacks[] = {
     actor_event_clear_no_shove_flags, actor_event_clear_action_flags, actor_event_play_voice, actor_event_spawn_projectile,
     actor_event_take_health, actor_event_set_action_stage, actor_event_set_sound_filter, actor_event_set_parent_script,
     actor_event_add_attack_count, actor_event_skip_by_work_word, actor_event_throw_object_row_11, actor_event_throw_object_row_12,
-    func_15073F1C,
+    actor_event_set_attachment_3c_time,
 };
 /* Unreferenced by native code. */
 u32 D_80086690[] = { 0x0FA10CDF };
@@ -4575,10 +4575,10 @@ void (*gActorImpactCallbacks[])(void *, void *, u8 *) = {
     (Game981E0ActionHandler)effect_impact_fire_imp,
     (Game981E0ActionHandler)func_15074DEC,
     (Game981E0ActionHandler)actor_impact_smoke_create,
-    (Game981E0ActionHandler)func_15194588,
+    (Game981E0ActionHandler)actor_impact_attacker_blood_sprays,
     (Game981E0ActionHandler)actor_impact_bite_and_grab,
-    (Game981E0ActionHandler)func_151945CC,
-    (Game981E0ActionHandler)func_15194810,
+    (Game981E0ActionHandler)actor_impact_blood_ahead,
+    (Game981E0ActionHandler)actor_impact_blood_burst,
     (Game981E0ActionHandler)actor_impact_grab_joint_7,
     (Game981E0ActionHandler)actor_impact_set_attacker_script,
     (Game981E0ActionHandler)actor_impact_throw_to_spot,
@@ -4586,20 +4586,20 @@ void (*gActorImpactCallbacks[])(void *, void *, u8 *) = {
     (Game981E0ActionHandler)func_151949E0,
     (Game981E0ActionHandler)actor_impact_recoil,
     (Game981E0ActionHandler)actor_impact_gib,
-    (Game981E0ActionHandler)func_15194DA4,
-    (Game981E0ActionHandler)func_15194A68,
-    (Game981E0ActionHandler)func_15194E54,
-    (Game981E0ActionHandler)func_15194B94,
-    (Game981E0ActionHandler)func_15194EA8,
-    (Game981E0ActionHandler)func_15194F48,
-    (Game981E0ActionHandler)func_150F85A0,
-    (Game981E0ActionHandler)func_15194D80,
-    (Game981E0ActionHandler)func_15195528,
+    (Game981E0ActionHandler)actor_impact_fire_with_damage,
+    (Game981E0ActionHandler)actor_impact_lose_head,
+    (Game981E0ActionHandler)actor_impact_throw_pieces,
+    (Game981E0ActionHandler)actor_impact_burst_upper_body,
+    (Game981E0ActionHandler)actor_impact_flash_and_gib,
+    (Game981E0ActionHandler)actor_impact_explode,
+    (Game981E0ActionHandler)actor_impact_white_sparks,
+    (Game981E0ActionHandler)actor_impact_fire,
+    (Game981E0ActionHandler)actor_impact_hit_from_side,
     (Game981E0ActionHandler)actor_impact_wound_spray,
     (Game981E0ActionHandler)func_150750A4,
     (Game981E0ActionHandler)actor_impact_kill,
     (Game981E0ActionHandler)func_150FFD2C,
-    (Game981E0ActionHandler)func_15195650,
+    (Game981E0ActionHandler)actor_impact_bite_blood,
     (Game981E0ActionHandler)actor_impact_wound_spray_small,
     (Game981E0ActionHandler)func_15195698,
     (Game981E0ActionHandler)effect_impact_lava,
