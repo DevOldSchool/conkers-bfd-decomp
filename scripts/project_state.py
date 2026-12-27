@@ -16,6 +16,7 @@ from typing import Any, Iterable, NamedTuple
 
 import original_asm
 import layout_check
+import naming_progress
 import objdiff_snapshot
 import source_unit_merge
 
@@ -1290,12 +1291,14 @@ def summary(functions: list[dict[str, Any]]) -> dict[str, Any]:
         ),
         "complete_source_units": complete_units,
         "code_bytes": bytes_result,
+        "naming": naming_progress.naming(ROOT, functions),
         "overlays": overlays,
         "regions": per_region,
     }
 
 
 def render_markdown(result: dict[str, Any]) -> str:
+    naming = result["naming"]
     lines = [
         "# Decompilation progress",
         "",
@@ -1304,7 +1307,7 @@ def render_markdown(result: dict[str, Any]) -> str:
         *objdiff_snapshot.render_status(result.get('objdiff', objdiff_snapshot.inventory_only())),
         "## Canonical inventory (separate from objdiff)",
         "",
-        "Counts from the canonical inventories. The objdiff figure above is the only progress percentage.",
+        "Counts from the canonical inventories. The objdiff figure above is the only matching percentage.",
         "",
         f"- Known functions: **{result['known_functions']}**",
         "- Active target: **North America (US)**",
@@ -1371,6 +1374,22 @@ def render_markdown(result: dict[str, Any]) -> str:
         )
     lines.extend(
         [
+            "",
+            "## Naming (US)",
+            "",
+            "| | Named | Total | Share |",
+            "| --- | ---: | ---: | ---: |",
+            *(
+                f"| {label} | {counts['named']:,} | {counts['total']:,} | {naming_progress.share(counts)} |"
+                for label, counts in (
+                    ("Functions", naming["functions"]),
+                    *((f"Functions: {OVERLAYS[overlay]}", counts)
+                      for overlay, counts in naming["functions"]["overlays"].items()),
+                    ("Globals", naming["globals"]),
+                )
+            ),
+            "",
+            "## Notes",
             "",
             "A function inventory entry is matched when its US record has zero-difference evidence.",
             "Each regional byte total credits functions with independent zero-difference evidence for that region, including C functions in mixed C/`GLOBAL_ASM` source units, plus executable `.text` ranges supplied by verified archives in the canonical build map.",

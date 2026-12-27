@@ -15,13 +15,19 @@ future goal and does not currently gate progress.
 
 [![US Code](https://decomp.dev/DevOldSchool/conkers-bfd-decomp/us.svg?mode=shield&category=all&measure=matched_code_percent&label=US%20Code)](https://decomp.dev/DevOldSchool/conkers-bfd-decomp/us?category=all)
 [![US Data](https://decomp.dev/DevOldSchool/conkers-bfd-decomp/us.svg?mode=shield&category=all&measure=matched_data_percent&label=US%20Data)](https://decomp.dev/DevOldSchool/conkers-bfd-decomp/us?category=all)
+[![US Functions Named](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FDevOldSchool%2Fconkers-bfd-decomp%2Fbadges%2Fnaming-functions.json)](docs/progress.md#naming-counts)
+[![US Globals Named](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FDevOldSchool%2Fconkers-bfd-decomp%2Fbadges%2Fnaming-globals.json)](docs/progress.md#naming-counts)
 
-The badges show native objdiff matching from the latest published US report.
+The first two badges show native objdiff matching from the latest published US report.
 **US Code** covers tracked CPU code, including SDK code; **US Data** covers
 tracked data and stored assets. Both exclude EU/PAL. Public results can lag local
 work until a verified report is published. `./conker progress` shows the code
 metric from your local `./conker objdiff report`, plus source-unit and function
 counts. See [progress reports](docs/progress.md).
+
+The **Named** badges show how many functions and globals have a descriptive name in
+place of an address such as `func_15015104`. They follow main and are separate from
+matching: see [naming counts](docs/progress.md#naming-counts).
 
 Matched does not mean fully understood:
 
@@ -30,8 +36,8 @@ Matched does not mean fully understood:
   not counted as C.
 - A few data bytes are rebuilt in an inferred form or are still unidentified. The
   [unread data record](docs/evidence/data-layout/game_unread_data.md) lists them.
-- Naming, types and comments are ongoing; most functions still have address-based
-  names. The [code rules](docs/code-rules.md) describe the target.
+- Naming, types and comments are ongoing; many functions and most globals still have
+  address-based names. The [code rules](docs/code-rules.md) describe the target.
 
 The repository contains no ROMs or extracted game assets. Read
 [LEGAL.md](LEGAL.md) before contributing.

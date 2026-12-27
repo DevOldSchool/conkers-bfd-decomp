@@ -145,6 +145,15 @@ decomp.dev imports `us_report` from completed default-branch push runs and
 attributes it to that run's source SHA; a manual `workflow_dispatch` is not
 guaranteed to refresh it.
 
+## Naming badges
+
+The **Naming badges** workflow runs on main pushes, or by hand from main. It runs
+`scripts/naming_progress.py` and replaces the `badges` branch with one commit that holds
+the two small JSON files the README badges read through shields.io. Its job has
+`contents: write`, the only workflow job that does, because it pushes that branch. It
+uses no ROM, no secret beyond the run's own token and no pull request code. Do not add a
+pull request trigger to it. The badges can lag main by a few minutes of caching.
+
 ## Toolchain and reporting
 
 **Publish toolchain** runs only on main and records the immutable registry
