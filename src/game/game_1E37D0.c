@@ -41,7 +41,7 @@ typedef struct {
 } Game1E37D0Spawn;
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void func_151B6320(Actor *arg0, u8 arg1, s32 group) {
     TrailEffect *result;
@@ -62,7 +62,7 @@ void func_151B6320(Actor *arg0, u8 arg1, s32 group) {
     *(f32 *)&local[0x1C] = -16384.0f;
     *(f32 *)&local[0x24] = 0.0f;
     *(s32 *)&local[0x40] = 0xD;
-    result = func_15147A80(&local[0x30], (void *)0x30, 0x1C, 0xB,
+    result = trail_effect_create(&local[0x30], (void *)0x30, 0x1C, 0xB,
                            0xB, 0xB, 0, 0, 0, arg1, group);
     if (result != 0) {
         memcpy(result->data, local, 0x2C);
@@ -295,9 +295,9 @@ s32 func_151B65D4(Game1E37D0TrailObject *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 Vec3f *camera_get_position(s32);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -323,16 +323,16 @@ Gfx *func_151B6928(Game1B6420Actor *arg0, Gfx *gdl, s16 arg2) {
     s32 nextAlpha;
 
     if (arg0->count >= 2) {
-        func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             records = arg0->records;
             camera = camera_get_position(arg2);
             flag = 1;
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             gdl = render_set_combine_mode(gdl, 0x4E, &flag);
             gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
             if (arg0->flags & 2) {
                 index = arg0->tail - 1;
                 if (index < 0) {
@@ -489,7 +489,7 @@ void func_151B70B4(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151B7144(Actor *arg0, u8 arg1, s32 group) {
     SpriteEffectParams spawn;
@@ -504,12 +504,12 @@ void func_151B7144(Actor *arg0, u8 arg1, s32 group) {
     spawn.frameSpeed = 0;
     spawn.fadeTime = 0x12;
     spawn.fadeRate = 0xE;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         firstFlag = 0x40;
     } else {
         firstFlag = 0;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         secondFlag = 0x80;
     } else {
         secondFlag = 0;
@@ -538,13 +538,13 @@ void func_151B7144(Actor *arg0, u8 arg1, s32 group) {
     spawn.offset.x = 0.0f;
     spawn.offset.y = 0.0f;
     spawn.offset.z = 0.0f;
-    spawn.alpha = (func_150ADA20() % 56U) + 0xC8;
-    spawn.timer = (func_150ADA20() % 10U) + 0x1E;
-    spawn.halfWidth = spawn.halfHeight = (func_150ADA68() * 50.0f) + 89.0f;
+    spawn.alpha = (random_u32() % 56U) + 0xC8;
+    spawn.timer = (random_u32() % 10U) + 0x1E;
+    spawn.halfWidth = spawn.halfHeight = (random_fraction() * 50.0f) + 89.0f;
     spawn.velocity.x = 0.0f;
     spawn.velocity.y = 0.0f;
     spawn.velocity.z = 0.0f;
-    func_15130280(&spawn, 1, 0, 0, arg1, group);
+    sprite_effect_create_with_ground(&spawn, 1, 0, 0, arg1, group);
 }
 
 typedef struct Game1E37D0RingEntry {
@@ -586,7 +586,7 @@ typedef s32 (*Game1E37D0RingCallback)(Game1E37D0RingObject *, Vec3f *);
 extern Game1E37D0RingCallback D_8008FB90[];
 
 Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 group) {
-    TrailEffectParams config; // func_15147A80 copies 0x1C bytes, including the unwritten last word.
+    TrailEffectParams config; // trail_effect_create copies 0x1C bytes, including the unwritten last word.
     f32 size;
     Game1E37D0RingState initial;
     Game1E37D0RingState *state;
@@ -604,7 +604,7 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
     config.flags = 0x14;
     config.callbackSet = 0x10;
     config.updateCallback3 = 2;
-    result = func_15147A80(&config, (void *)(arg2 + 0x10), 0x14, 0, 0xE, 0xE,
+    result = trail_effect_create(&config, (void *)(arg2 + 0x10), 0x14, 0, 0xE, 0xE,
                            0, 0, 0, arg3, group);
     if (result != 0) {
         state = result->state;
@@ -622,7 +622,7 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
             return 0;
         }
         choices = D_800AA460;
-        packet.texture = choices.values[func_150ADA20() & 3];
+        packet.texture = choices.values[random_u32() & 3];
         packet.modes = 0x1303;
         packet.geometrySet = 0x200005;
         packet.geometryClear = 0;
@@ -638,7 +638,7 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
         packet.blue2 = 0xFF;
         packet.alpha = 0xFF;
         packet.intensity = 0xFF;
-        size = func_150ADA68();
+        size = random_fraction();
         packet.halfWidth = packet.halfHeight = size * 800.0f + 1700.0f;
         packet.position = config.position;
         packet.offset = gVectorZero;
@@ -648,8 +648,8 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
         packet.unk_22 = 1;
         packet.gravity = 0.0f;
         packet.unk_24 = 1.0f;
-        firstFlag = (func_150ADA20() & 1) ? 0x40 : 0;
-        packet.flags = ((func_150ADA20() & 1) ? 0x80 : 0) | firstFlag | 0x8000 | 0x4000 | 0x40000;
+        firstFlag = (random_u32() & 1) ? 0x40 : 0;
+        packet.flags = ((random_u32() & 1) ? 0x80 : 0) | firstFlag | 0x8000 | 0x4000 | 0x40000;
         packet.unk_60 = 6;
         packet.unk_61 = 5;
         packet.updateCallback = -1;
@@ -658,7 +658,7 @@ Game1E37D0RingObject *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 
         packet.callbackSet = 0;
         packet.visibility = 0;
         packet.viewMask = 0xFF;
-        state->linked = func_15130280(&packet, 1, 0, 0, arg3, group);
+        state->linked = sprite_effect_create_with_ground(&packet, 1, 0, 0, arg3, group);
     }
     return result;
 }
@@ -703,8 +703,8 @@ s32 func_151B7678(Game1E37D0RingObject *arg0, Vec3f *arg1) {
     arg1->z = actor->z_position;
     return 1;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(f32 *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(f32 *, f32, f32, f32);
 
 typedef struct Game1E37D0TransformLocals {
     u8 pad0[4];
@@ -722,7 +722,7 @@ s32 func_151B76CC(Game1E37D0RingObject *arg0, Vec3f *arg1) {
     root = arg0->state;
     entry = (ModelEffect **)root->data;
     data = *entry;
-    func_150A8050(local.matrix, data->rotation.x,
+    matrix_rotate(local.matrix, data->rotation.x,
                     data->rotation.y, data->rotation.z);
     local.translation[0] = data->position.x;
     local.translation[1] = data->position.y;
@@ -736,7 +736,7 @@ s32 func_151B76CC(Game1E37D0RingObject *arg0, Vec3f *arg1) {
     local.matrix[8] *= data->unk_18;
     local.matrix[9] *= data->unk_18;
     local.matrix[10] *= data->unk_18;
-    func_150A7960(local.matrix, 0.0f, 0.0f, -250.0f, &arg1->x,
+    matrix_transform_point(local.matrix, 0.0f, 0.0f, -250.0f, &arg1->x,
                   &arg1->y, &arg1->z);
     return 1;
 }
@@ -887,16 +887,16 @@ Gfx *func_151B7C38(Game1E37D0RingObject *arg0, Gfx *gdl, s16 arg2) {
         return gdl;
     }
     entries = arg0->entries;
-    func_151D5D60(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    double_buffer_get(((TrailEffect *)arg0)->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
     camera = camera_get_position(arg2);
     flag = 1;
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[120], 0, 0, 0, 0, 0x78, 0, 0, &flag, 3);
+    gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[120], 0, 0, 0, 0, 0x78, 0, 0, &flag, 3);
     gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
     gdl = render_set_combine_mode(gdl, 0x56, &flag);
-    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
     previous = arg0->head - 1;
     if (previous < 0) {
         previous = arg0->capacity - 1;

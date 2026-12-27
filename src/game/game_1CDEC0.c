@@ -28,7 +28,7 @@ void func_151A0A10(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     if (arg0 != 0) {
         packet.field_0 = arg0->x_position;
         packet.field_8 = arg0->z_position;
-        if (D_800C35EA[0] != 1) {
+        if (gCutsceneState[0] != 1) {
             packet.groundY = arg0->groundY;
             packet.field_10 = 0.0f;
             temp_v0 = func_1510F8CC(arg0->groundMaterial);
@@ -60,7 +60,7 @@ typedef struct Game1CDEC0Emitter {
 
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32,
                    s32, u8);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151A0AF8(Game1CDEC0Emitter *arg0) {
     Game1CDEC0Packet *packet;
@@ -71,7 +71,7 @@ void func_151A0AF8(Game1CDEC0Emitter *arg0) {
         do {
             func_1514C678(packet->field_0, packet->groundY,
                           *(s32 *)&packet->field_8,
-                          (func_150ADA68() * 25.0f) + 15.0f, 0, 0xFF, 5, 4,
+                          (random_fraction() * 25.0f) + 15.0f, 0, 0xFF, 5, 4,
                           *(u8 *)&packet->field_C, 0.0f, 0, arg0->field_C);
             packet->field_10 -= 1.0f;
         } while (packet->field_10 > 1.0f);
@@ -89,19 +89,19 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     f32 horizontalSpeed;
     f32 speed;
 
-    angle = (func_150ADA20() % 15U) - 0x3F;
+    angle = (random_u32() % 15U) - 0x3F;
     sinAngle = effect_cos_byte((u8)angle);
     cosAngle = effect_cos_byte((u8)(angle - 0x40));
     sinHeading = effect_cos_byte(arg8);
     cosHeading = effect_cos_byte((u8)(arg8 - 0x40));
-    speed = (func_150ADA68() * 503.0f) + 801.0f;
+    speed = (random_fraction() * 503.0f) + 801.0f;
     horizontalSpeed = speed * sinAngle;
     particle.vx = (s32)(horizontalSpeed * cosHeading);
     particle.vy = (s32)(-speed * cosAngle);
     particle.vz = (s32)(horizontalSpeed * sinHeading);
-    particle.gravity = (func_150ADA20() % 41U) - 0x82;
-    particle.fade = (func_150ADA20() % 3U) + 6;
-    particle.scaleX = particle.scaleY = (func_150ADA20() % 451U) + 0xFA;
+    particle.gravity = (random_u32() % 41U) - 0x82;
+    particle.fade = (random_u32() % 3U) + 6;
+    particle.scaleX = particle.scaleY = (random_u32() % 451U) + 0xFA;
     particle.x = (s32)arg2;
     particle.y = (s32)arg3;
     particle.z = (s32)arg4;

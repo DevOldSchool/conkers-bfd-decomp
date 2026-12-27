@@ -91,7 +91,7 @@ typedef struct {
 } Game1D0840SpawnLocals;
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 func_151A4E34();
 
 void *func_151A3504(void *arg0, u8 arg1) {
@@ -116,7 +116,7 @@ void *func_151A3504(void *arg0, u8 arg1) {
         params.flags |= 4;
     }
     params.callbackSet = 8;
-    result = func_15147A80(&params, (void *)0x50, 0x18, 6, 6, 6,
+    result = trail_effect_create(&params, (void *)0x50, 0x18, 6, 6, 6,
                            0, 0, 0, arg1, 0);
     if (result != 0) {
         memcpy(result->data, locals.request, 0x50);
@@ -319,7 +319,7 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
             entry->field10 = state->field18;
             entry->field12 = state->field1A;
             entry->field15 = state->field44;
-            state->field44 += state->field28 + (u32) func_150ADA20() % (state->field29 + 1);
+            state->field44 += state->field28 + (u32) random_u32() % (state->field29 + 1);
             entry->field14 = 0xFF;
             object->head++;
             if (object->head == object->capacity) {
@@ -367,8 +367,8 @@ typedef struct Game1D0840RibbonSettings {
     u8 textureOffset;
 } Game1D0840RibbonSettings;
 
-void func_151D5D60(void *, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
@@ -395,7 +395,7 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     u8 flag;
 
     if (arg0->count >= 2) {
-        func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             camera = &gCameras[arg2].position;
             settings = arg0->data;
@@ -442,12 +442,12 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
                     } while (remaining != 0 && cursor != arg0->head);
                 }
             }
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[31], 0, 0, 0, 0, 0x1F, 0, 0, &flag, 3);
             gdl = render_set_geometry_mode(gdl, 1, 0x160600);
             gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &flag);
             gdl = render_set_prim_color(gdl, 0, 0, 0, 0, 0, 0, &flag);
             gdl = render_set_combine_mode(gdl, 6, &flag);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -625,8 +625,8 @@ void func_151A4590(Actor *arg0, u8 arg1) {
         func_1513418C((void *)&packet, 0, arg1, 0);
     }
 }
-f32 func_150ADA68(void);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+f32 random_fraction(void);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
                    f32 velocityZ, u8 *owner) {
@@ -639,7 +639,7 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     packet.modes = 0x1401;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.timer = (func_150ADA20() % 5U) + 0xF;
+    packet.timer = (random_u32() % 5U) + 0xF;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red = 0x8A;
@@ -653,7 +653,7 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     packet.fadeRate = 0xFF;
     packet.unk_22 = 1;
     packet.unk_24 = 1.0f;
-    packet.halfWidth = packet.halfHeight = func_150ADA68() * 50.0f + 500.0f;
+    packet.halfWidth = packet.halfHeight = random_fraction() * 50.0f + 500.0f;
     packet.position.x = x;
     packet.position.y = y;
     packet.position.z = z;
@@ -665,10 +665,10 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     packet.unk_61 = 1;
     packet.velocity.z = -velocityZ * scale;
     packet.gravity = 0.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x40;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x80;
     }
     packet.alpha = 0xFF;
@@ -681,7 +681,7 @@ void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
     parameters.alphaRate = 0x13;
     parameters.sizeLimit = 0x11;
     parameters.sizeRate = -0x18;
-    result = func_15130374(&packet, 0, 0xC, owner[0xC], 1);
+    result = sprite_effect_create(&packet, 0, 0xC, owner[0xC], 1);
     if (result != 0) {
         memcpy(result + 0xA8, &parameters, 0xC);
     }
@@ -804,7 +804,7 @@ typedef struct Game1D0840BurstPacket {
     f32 field68;
 } Game1D0840BurstPacket;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_15153634(Game1D0840BurstPacket *, u8, u8, s32);
 
 void func_151A4A38(TimedEffect *object) {
@@ -826,7 +826,7 @@ void func_151A4A38(TimedEffect *object) {
         state->field_C += state->field_8 * gFrameTimeStep;
         if (state->field_C > 1.0f) {
             angle = (state->field_0->moveAngle >> 8) - 0x40;
-            func_15143134(&state->field_14, &position.x,
+            matrix_transform_offset(&state->field_14, &position.x,
                          (s32)&state->field_0->jointMatrices[state->field_10]);
             packet.count = (s32) state->field_C;
             packet.countRange = 0;
@@ -865,10 +865,10 @@ void func_151A4A38(TimedEffect *object) {
             packet.field58 = -0.5f;
             packet.field4C = 0.0f;
             packet.field50 = 15.0f;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 packet.flags5C |= 0x40;
             }
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 packet.flags5C |= 0x80;
             }
             packet.field23 = 0xFF;
@@ -934,7 +934,7 @@ typedef struct Game1D0840TransformRequest {
     f32 input[3];
 } Game1D0840TransformRequest;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
     f32 (*jointMatrices)[4][4];
@@ -948,7 +948,7 @@ s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
     if ((temp_v0->hiddenViews & 0xF) == 0xF) {
         return 0;
     }
-    func_15143134(arg0->input, arg1, (s32)jointMatrices + (arg0->transformIndex << 6));
+    matrix_transform_offset(arg0->input, arg1, (s32)jointMatrices + (arg0->transformIndex << 6));
     return 1;
 }
 void func_151A4E9C(TrailEffect *arg0) {

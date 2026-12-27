@@ -37,7 +37,7 @@ Game1D9F10Record *func_151ACA60(void *arg0, f32 arg1, s32 arg2) {
         return 0;
     }
     if (func_151ACB38(arg0, (s8 *)record->pad18) == 0) {
-        func_1516979C((u8 *)record);
+        effect_free_now((u8 *)record);
         return 0;
     }
     record->field1C = arg0;
@@ -215,7 +215,7 @@ Game1D9F10Line *func_151ACBD4(void *arg0, s32 arg1) {
     } else {
         b = 0xFF;
     }
-    texture = &D_80090B60[line->texture];
+    texture = &gTextureSources[line->texture];
     quarter = texture->width >> 2;
     height = texture->height - 1;
     for (buffer = 0; buffer < 2; buffer++) {
@@ -261,7 +261,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 s32 func_1000F3D0(u16);
-u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 void func_151AD174(void *arg0) {
     Game1D9F10Line *line = arg0;
@@ -392,7 +392,7 @@ void func_151AD174(void *arg0) {
     }
     if (total > 250.0f) {
         if (line->sound == 0 || func_1000F3D0(line->sound) == 0) {
-            line->sound = func_10010E78(0, func_150ADA20() % 9 + 0x507, 30000, 0, 0, 0, position[0], position[1], position[2], 250, -0x7E0C);
+            line->sound = sound_start_at_position(0, random_u32() % 9 + 0x507, 30000, 0, 0, 0, position[0], position[1], position[2], 250, -0x7E0C);
         }
     }
 }
@@ -411,8 +411,8 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
 
     index = line->texture;
     count = line->count;
-    width = D_80090B60[index].width;
-    step = D_80090B60[index].height - 1;
+    width = gTextureSources[index].width;
+    step = gTextureSources[index].height - 1;
     if (index == 0x36) {
         shift = 5;
     } else {
@@ -486,9 +486,9 @@ Gfx *func_151AD92C(Gfx *gdl, Game1D9F10Line *line, s32 arg2) {
     gSPClearGeometryMode(gdl++, G_CULL_FRONT);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPPipeSync(gdl++);
-    gdl = (Gfx *)func_15094FE8((s32)gdl, &D_80090B60[line->texture], 0, NULL, 0, 0, 0, 0, 0x100, 0x100, 0x3E);
+    gdl = (Gfx *)func_15094FE8((s32)gdl, &gTextureSources[line->texture], 0, NULL, 0, 0, 0, 0, 0x100, 0x100, 0x3E);
     gDPSetCombineMode(gdl++, G_CC_MODULATEIA, G_CC_MODULATEIA);
-    gDPSetOtherMode(gdl++, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0xF, 0x552078);
+    gDPSetOtherMode(gdl++, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0xF, 0x552078);
     s = (width + 0x100) << 5;
     for (i = 0; i < count - 1; i++) {
         gSPVertex(gdl++, &line->vertices[(gFrameBufferIndex * count + i) * 4], 8, 0);

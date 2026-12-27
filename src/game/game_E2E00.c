@@ -20,7 +20,7 @@ typedef struct GameE2E00Owner5950 {
     u8 field_2C;
 } GameE2E00Owner5950;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_150B5A3C(void *, u8, s32);
 void func_150B60E0(Actor *, f32 *);
 
@@ -48,14 +48,14 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
         return;
     }
     if (target->jointMatrices != NULL) {
-        roll = func_150ADA68();
+        roll = random_fraction();
         if (roll < 0.10824f) {
             position[0] = target->x_position;
             position[1] = target->y_position;
             position[2] = target->z_position;
             func_150B5A3C(position, arg0->field_C, arg0->group);
         }
-        roll = func_150ADA68();
+        roll = random_fraction();
         if (roll < 0.10824f) {
             func_150B60E0(target, position);
             func_150B5A3C(position, arg0->field_C, arg0->group);
@@ -196,7 +196,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
     spawn.geometryClear = 0x20000;
-    spawn.timer = (func_150ADA20() % 7U) + 4;
+    spawn.timer = (random_u32() % 7U) + 4;
     spawn.frame = 0;
     spawn.frameSpeed = 0;
     spawn.red = 0xFF;
@@ -208,7 +208,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.blue2 = 0xFF;
     spawn.alpha = 0xFF;
     spawn.intensity = 0xFF;
-    spawn.halfWidth = spawn.halfHeight = func_150ADA68() * 500.0f + 500.0f;
+    spawn.halfWidth = spawn.halfHeight = random_fraction() * 500.0f + 500.0f;
     spawn.position = *(Vec3f *)arg0;
     spawn.fadeTime = 3;
     spawn.fadeRate = 0x55;
@@ -221,12 +221,12 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.velocity.z = 0.0f;
     spawn.gravity = 0.0f;
     spawn.unk_24 = 1.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         var_v1 = 0x40;
     } else {
         var_v1 = 0;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         var_v0 = 0x80;
     } else {
         var_v0 = 0;
@@ -238,7 +238,7 @@ void func_150B5E34(void *arg0, u8 arg1, s32 group) {
     spawn.expiredCallback = -1;
     spawn.drawCallback = -1;
     spawn.callbackSet = 4;
-    func_15130280(&spawn, 1, 0, 0, arg1, group);
+    sprite_effect_create_with_ground(&spawn, 1, 0, 0, arg1, group);
 }
 
 void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
@@ -247,17 +247,17 @@ void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
 
     descriptor.flags = 3;
     descriptor.updateCallback = -1;
-    descriptor.timer = (func_150ADA20() % 9U) + 3;
+    descriptor.timer = (random_u32() % 9U) + 3;
     descriptor.callbackSet = 0;
     position[0] = (s32)arg0->x;
     position[1] = (s32)arg0->y;
     position[2] = (s32)arg0->z;
-    light_effect_create(&descriptor, position, (func_150ADA20(arg0) % 201U) + 0x37,
+    light_effect_create(&descriptor, position, (random_u32(arg0) % 201U) + 0x37,
                   0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
-/* Call context: func_15143134: unique active project prototype */
-void func_15143134(const f32 *, f32 *, s32);
+/* Call context: matrix_transform_offset: unique active project prototype */
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void func_150B60E0(Actor *arg0, f32 *arg1) {
-    func_15143134(&D_8009FC30.x, arg1, (s32)&arg0->jointMatrices[5]);
+    matrix_transform_offset(&D_8009FC30.x, arg1, (s32)&arg0->jointMatrices[5]);
 }

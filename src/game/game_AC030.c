@@ -234,7 +234,7 @@ void func_1507EEF4(void) {
     GameAC030AnimationState *state;
     s32 mode;
 
-    state = &((GameAC030NestedState *)D_800D154C->extension)->animation;
+    state = &((GameAC030NestedState *)gActorCurrent->extension)->animation;
     mode = state->field_C;
     if (mode == 0) {
         state->field_C = 1;
@@ -242,14 +242,14 @@ void func_1507EEF4(void) {
         return;
     }
     if (mode == 1) {
-        func_150ADA20();
+        random_u32();
         if (state->field_D >= 3) {
             state->field_C = 2;
             state->field_D = 0;
             return;
         }
     } else {
-        if (state->field_D >= (s32)(func_150ADA20() & 3) + 8) {
+        if (state->field_D >= (s32)(random_u32() & 3) + 8) {
             state->field_C = 1;
             state->field_D = 0;
         }
@@ -283,43 +283,43 @@ void func_1507EFD0(void) {
     s32 found;
     s32 id;
 
-    state = &((GameAC030NestedState *)D_800D154C->extension)->animation;
+    state = &((GameAC030NestedState *)gActorCurrent->extension)->animation;
     count = 0;
-    if (D_800D154C->unk_13A != 0) {
-        if (D_800D154C->unk_139 < 0x21) {
-            func_1507EB80(candidates, &count, D_800D154C->unk_139);
+    if (gActorCurrent->unk_13A != 0) {
+        if (gActorCurrent->unk_139 < 0x21) {
+            func_1507EB80(candidates, &count, gActorCurrent->unk_139);
         }
     } else if (D_800D18C0 & 2) {
         func_1507EB80(candidates, &count, 3);
         D_800D18C0 = 0;
-    } else if (((GameAC030NestedState *)D_800D154C->extension)->animation.delay != 0 &&
-               D_800D154C->extension->currentAction == 0) {
+    } else if (((GameAC030NestedState *)gActorCurrent->extension)->animation.delay != 0 &&
+               gActorCurrent->extension->currentAction == 0) {
         if (state->timer >= 0x79) {
-            ((GameAC030NestedState *)D_800D154C->extension)->animation.delay = 0;
+            ((GameAC030NestedState *)gActorCurrent->extension)->animation.delay = 0;
             state->timer = 0;
             state->field_C = 0;
             id = 0xC;
-            func_1507FF94(D_800D154C);
+            func_1507FF94(gActorCurrent);
         } else {
             id = 0xB;
         }
         func_1507EB80(candidates, &count, id);
-    } else if (D_800D154C->health < 2) {
+    } else if (gActorCurrent->health < 2) {
         func_1507EB80(candidates, &count, 0);
     } else if (func_1515942C(&gActors[gDebugActorIndex], 0, 0, -1, -1, -1) != 0) {
         func_1507EB80(candidates, &count, 0);
     } else if (state->timer >= func_1507F4C0(state->field_C)) {
         func_1507EEF4();
         choice = -1;
-        if (D_800D154C->unk2F8 & 0x200) {
+        if (gActorCurrent->unk2F8 & 0x200) {
             choice = 2;
-        } else if (D_800D154C->extension->currentAction == 9) {
+        } else if (gActorCurrent->extension->currentAction == 9) {
             choice = 5;
-        } else if (D_800D154C->extension->currentAction == 0x23) {
+        } else if (gActorCurrent->extension->currentAction == 0x23) {
             choice = 9;
-        } else if (D_800D154C->extension->currentAction == 0x16) {
+        } else if (gActorCurrent->extension->currentAction == 0x16) {
             choice = 0xA;
-        } else if (actor_find_attachment(D_800D154C, 0x17, 0) != 0) {
+        } else if (actor_find_attachment(gActorCurrent, 0x17, 0) != 0) {
             choice = 6;
         } else if (gLevel == LEVEL_W1_ROCK_SOLID) {
             if (D_800D18C0 & 4) {
@@ -327,7 +327,7 @@ void func_1507EFD0(void) {
             } else {
                 choice = 7;
             }
-        } else if (D_800D154C->id == 0x96 || gLevel == LEVEL_W1_BARN_ARENA ||
+        } else if (gActorCurrent->id == 0x96 || gLevel == LEVEL_W1_BARN_ARENA ||
                    gLevel == LEVEL_W2_LIFTTUNNEL || gLevel == LEVEL_W2_FLAMETUNNEL || gLevel == LEVEL_W2_MACHINEGUNNEST ||
                    gLevel == LEVEL_W2_LAB || gLevel == LEVEL_W2_TANK_FACTORY || gLevel == LEVEL_W2_TANKTUNNEL ||
                    gLevel == LEVEL_W2_WARBOSS || gLevel == LEVEL_W2_CANYON || gLevel == LEVEL_W5_BANK ||
@@ -346,7 +346,7 @@ void func_1507EFD0(void) {
             func_1507EBB8(candidates, &count, 0);
         } else {
             func_1507EBB8(candidates, &count, 1);
-            if (state->field_C == 2 && state->field_D >= 4 && func_1507FFD8(D_800D154C) != 0) {
+            if (state->field_C == 2 && state->field_D >= 4 && func_1507FFD8(gActorCurrent) != 0) {
                 func_1507EBB8(candidates, &count, 3);
             }
         }
@@ -356,7 +356,7 @@ void func_1507EFD0(void) {
     history = state->history;
     found = func_1507EC38(candidates, count, output, &output_count, history);
     if (output_count >= 2) {
-        index = func_150ADA20() % output_count;
+        index = random_u32() % output_count;
     } else {
         index = 0;
     }
@@ -377,7 +377,7 @@ s32 func_1507F454(void) {
     u8 sequence;
     s32 next;
 
-    animation = &((GameAC030NestedState *)D_800D154C->extension)->animation;
+    animation = &((GameAC030NestedState *)gActorCurrent->extension)->animation;
     sequence = animation->sequence;
     if (sequence == 0) {
         return 1;
@@ -411,10 +411,10 @@ s32 func_1507F4C0(s32 arg0) {
             range = 0x1E;
         }
     }
-    random = func_150ADA20(range);
+    random = random_u32(range);
     return (random % range) + base;
 }
-void func_1505E650(Actor *, u16, f32, f32, f32, f32, s32);
+void actor_play_animation(Actor *, u16, f32, f32, f32, f32, s32);
 
 void func_1507F54C(Actor *arg0) {
     s32 id;
@@ -441,11 +441,11 @@ void func_1507F54C(Actor *arg0) {
             id = 0x1FA;
             break;
         }
-        func_1505E650(arg0, id, 1.0f, 4.0f,
+        actor_play_animation(arg0, id, 1.0f, 4.0f,
                       0.0f, 0.0f, 0);
         return;
     }
-    func_1505E650(arg0, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
+    actor_play_animation(arg0, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
 }
 typedef struct GameAC030Playback {
     u8 pad0[8];
@@ -471,7 +471,7 @@ typedef struct GameAC030Playback {
 } GameAC030Playback;
 
 
-void func_1507CD64(void *, s32);
+void player_die(void *, s32);
 
 void func_1507F640(void) {
     GameAC030Playback *playback;
@@ -483,12 +483,12 @@ void func_1507F640(void) {
 
     duration = 4.0f;
     speed = 1.0f;
-    if (D_800C35EA[0] == 1 || D_800D154C->drawType == 4 || gDebugActorIndex >= D_8008FD8C) {
+    if (gCutsceneState[0] == 1 || gActorCurrent->drawType == 4 || gDebugActorIndex >= gPlayerCountWithBots) {
         return;
     }
-    animation = &((GameAC030Playback *)D_800D154C->extension)->animation;
+    animation = &((GameAC030Playback *)gActorCurrent->extension)->animation;
     animation->mode = 1;
-    if ((D_800D154C->unk2F8 & 0x20) || D_800D154C->extension->deathStage) {
+    if ((gActorCurrent->unk2F8 & 0x20) || gActorCurrent->extension->deathStage) {
         return;
     }
     if (animation->pad1 > 0) {
@@ -496,31 +496,31 @@ void func_1507F640(void) {
         animation->timer = 0;
         return;
     }
-    if (!D_800D154C->health) {
-        func_1507CD64(D_800D154C, 0);
+    if (!gActorCurrent->health) {
+        player_die(gActorCurrent, 0);
         return;
     }
-    if (D_800D154C->disable_run >= 250) {
-        D_800D154C->disable_run = 0;
+    if (gActorCurrent->disable_run >= 250) {
+        gActorCurrent->disable_run = 0;
     }
-    if (D_800D154C->disable_jump == 255) {
-        D_800D154C->disable_jump = 0;
+    if (gActorCurrent->disable_jump == 255) {
+        gActorCurrent->disable_jump = 0;
     }
-    D_800D154C->counter5 = 0;
-    D_800D154C->speedPercent = 0;
-    D_800D154C->moveAngle = D_800D154C->facingAngle;
-    D_800D154C->unk100 &= 0xFE;
-    D_800D154C->unk2F8 &= 0xFFF8;
+    gActorCurrent->counter5 = 0;
+    gActorCurrent->speedPercent = 0;
+    gActorCurrent->moveAngle = gActorCurrent->facingAngle;
+    gActorCurrent->unk100 &= 0xFE;
+    gActorCurrent->unk2F8 &= 0xFFF8;
     // rom-evidence: lhu t4,0x2F8(a0) then sh t4,0x2F8(a0) after clearing flags
-    D_800D154C->unk2F8 = D_800D154C->unk2F8;
-    playback = (GameAC030Playback *)D_800D154C->extension;
+    gActorCurrent->unk2F8 = gActorCurrent->unk2F8;
+    playback = (GameAC030Playback *)gActorCurrent->extension;
     if (playback->unk_17) {
         s32 choice = 0x4F;
 
-        if (func_150ADA20() & 3) {
+        if (random_u32() & 3) {
             choice = 0x4D;
         }
-        func_1505E650(D_800D154C, choice, 1.0f, 4.0f, 0.0f, 0.0f, 0);
+        actor_play_animation(gActorCurrent, choice, 1.0f, 4.0f, 0.0f, 0.0f, 0);
         return;
     }
     id = -1;
@@ -572,15 +572,15 @@ void func_1507F640(void) {
         duration = 8.0f;
     }
     if (id != -1) {
-        func_1505E650(D_800D154C, id, speed, duration, 0.0f, 0.0f, 0);
+        actor_play_animation(gActorCurrent, id, speed, duration, 0.0f, 0.0f, 0);
         return;
     }
-    if (D_800D154C->carriedActor >= 100) {
-        func_1507F54C(D_800D154C);
+    if (gActorCurrent->carriedActor >= 100) {
+        func_1507F54C(gActorCurrent);
         return;
     }
-    if (D_800BE616 && playback->kind != 35 && playback->kind != 22 && playback->kind != 9) {
-        func_1505E650(D_800D154C, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
+    if (gMultiplayer && playback->kind != 35 && playback->kind != 22 && playback->kind != 9) {
+        actor_play_animation(gActorCurrent, 0xF, 1.0f, 3.0f, 0.0f, 0.0f, 0);
         return;
     }
     {
@@ -588,7 +588,7 @@ void func_1507F640(void) {
         s32 cursor;
 
         if (func_1507F454()) {
-            playback = (GameAC030Playback *)D_800D154C->extension;
+            playback = (GameAC030Playback *)gActorCurrent->extension;
             if (playback->unk_198 && !animation->sequence) {
                 switch (playback->kind) {
                 case 3: id = 0x2C; break;
@@ -596,11 +596,11 @@ void func_1507F640(void) {
                 case 9: id = 0x7F; break;
                 case 35: id = 0x165; break;
                 default:
-                    func_1507F54C(D_800D154C);
+                    func_1507F54C(gActorCurrent);
                     return;
                 }
                 if (id != -1) {
-                    func_1505E650(D_800D154C, id, 1.0f, 4.0f, 0.0f, 0.0f, 0);
+                    actor_play_animation(gActorCurrent, id, 1.0f, 4.0f, 0.0f, 0.0f, 0);
                     return;
                 }
             }
@@ -612,13 +612,13 @@ void func_1507F640(void) {
         frame = &D_8009B8B0[id];
         if (id == 0) {
             choice = -1;
-            playback = (GameAC030Playback *)D_800D154C->extension;
+            playback = (GameAC030Playback *)gActorCurrent->extension;
             switch (playback->kind) {
             case 9: choice = 0x3A; break;
             case 35: choice = 0x42; break;
             case 22: choice = 0x44; break;
             default:
-                if (D_800D154C->health == 1) {
+                if (gActorCurrent->health == 1) {
                     choice = 0xE;
                 } else if (playback->unk_1A) {
                     choice = 0x25;
@@ -629,7 +629,7 @@ void func_1507F640(void) {
                 frame = &D_8009B8B0[choice];
             }
         }
-        func_1505E650(D_800D154C, frame->id, frame->speed * 0.01f,
+        actor_play_animation(gActorCurrent, frame->id, frame->speed * 0.01f,
                        frame->duration * 0.1f, 0.0f, 0.0f, 0);
         animation->pad1 = frame->delay;
         animation->mode = 1;
@@ -638,8 +638,8 @@ void func_1507F640(void) {
 
 void func_1000E7A0(u32, s32);
 void func_1000E8C4(s32);
-void func_1000D96C(s32, s32, s32);
-void func_1000DE1C(s32, s32);
+void music_change(s32, s32, s32);
+void music_stop(s32, s32);
 void func_100109D0(s32);
 
 void func_1507FC2C(void *arg0) {
@@ -688,9 +688,9 @@ void func_1507FC2C(void *arg0) {
             } else if (D_800D18C4++ == 0x17) {
                 D_800D18C4 = 0x15;
             }
-            func_1000D96C(D_800D18C4, 0, 0);
+            music_change(D_800D18C4, 0, 0);
         } else if ((changed & old & 4) == 4) {
-            func_1000DE1C(D_800D18C4, 0);
+            music_stop(D_800D18C4, 0);
         }
         if ((changed & flags & 8) != 8 && (changed & old & 8) == 8) {
             func_100109D0((s32)arg0);
@@ -718,7 +718,7 @@ void func_1507FEA0(Actor *arg0) {
     if (cooldown != 0) {
         arg0->unk_13A = cooldown - 1;
     }
-    if ((anim->mode == 1) && (D_800C35EA[0] != 1)) {
+    if ((anim->mode == 1) && (gCutsceneState[0] != 1)) {
         limit = 0xFFFF - gFrameTicks;
         timer = anim->timer;
         if (timer < limit) {

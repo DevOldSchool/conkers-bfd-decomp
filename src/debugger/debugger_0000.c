@@ -363,13 +363,13 @@ s32 func_16000B14(struct OSThread_s *thread) {
 
     state = 0;
     first = 1;
-    if (D_8002AC5C != 0) {
+    if (gShuttingDown != 0) {
         return 0;
     }
     D_16003888 = 0;
-    if ((D_8002AAE8[0] == 0) || (D_8002AAE8[1] == 0)) {
-        D_8002AAE8[0] = (u16 *)0x80350000;
-        D_8002AAE8[1] = (u16 *)0x80350000;
+    if ((gFrameBuffers[0] == 0) || (gFrameBuffers[1] == 0)) {
+        gFrameBuffers[0] = (u16 *)0x80350000;
+        gFrameBuffers[1] = (u16 *)0x80350000;
         return 0;
     }
     func_16003650();
@@ -401,7 +401,7 @@ s32 func_16000B14(struct OSThread_s *thread) {
         thread = &D_80031AE0;
     }
     frame = (u32 *)__osViCurr->framep; /* the SDK __osViCurr */
-    if ((saved = frame) == (u32 *)D_8002AAE8[1]) {
+    if ((saved = frame) == (u32 *)gFrameBuffers[1]) {
         *(s8 *)&D_16003888 = 1;
     }
     D_1600389C = thread;
@@ -642,10 +642,10 @@ u8 *func_1600160C(s32 position) {
     offset += (position & 0x1F) << 4;
     offset += D_160038A8 << 2;
     offset += 0x10;
-    return (u8 *)D_8002AAE8[D_16003888] + offset;
+    return (u8 *)gFrameBuffers[D_16003888] + offset;
 }
 void func_16001678(void) {
-    u32 *cursor = (u32 *)D_8002AAE8[D_16003888];
+    u32 *cursor = (u32 *)gFrameBuffers[D_16003888];
     s32 height;
     u32 *end;
 

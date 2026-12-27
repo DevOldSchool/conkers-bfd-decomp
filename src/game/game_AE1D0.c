@@ -14,9 +14,9 @@ typedef struct GameAE1D0Sphere {
     s16 x, y, z;
 } GameAE1D0Sphere;
 
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
-void func_15143134(const f32 *, f32 *, s32);
+f32 cosf(f32);
+f32 sinf(f32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 typedef struct GameAE1D0ModelEntry {
     u16 model;
@@ -221,14 +221,14 @@ s32 func_15080D20(Actor *arg0, Actor *arg1, s32 arg2, f32 arg3, f32 arg4, s32 ar
     arg3 *= arg0->xz_scale;
     arg4 *= arg0->xz_scale;
     angle = arg0->pitch * 0.017453292f;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     position[0] = 0.0f;
     position[1] = -arg3 * sine;
     position[2] = arg3 * cosine;
     angle = arg0->yaw * 0.017453292f;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     savedX = position[0] * cosine + position[2] * sine;
     position[2] = -position[0] * sine + position[2] * cosine;
     position[0] = savedX;
@@ -252,7 +252,7 @@ s32 func_15080D20(Actor *arg0, Actor *arg1, s32 arg2, f32 arg3, f32 arg4, s32 ar
         local[0] = spheres[index].x;
         local[1] = spheres[index].y;
         local[2] = spheres[index].z;
-        func_15143134(local, world, (s32)transform[spheres[index].joint]);
+        matrix_transform_offset(local, world, (s32)transform[spheres[index].joint]);
         dx = position[0] - world[0];
         dy = position[1] - world[1];
         dz = position[2] - world[2];
@@ -327,7 +327,7 @@ s32 func_1508114C(Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
         local[0] = spheres[i].x;
         local[1] = spheres[i].y;
         local[2] = spheres[i].z;
-        func_15143134(local, &pos.x, (s32)transform[spheres[i].joint]);
+        matrix_transform_offset(local, &pos.x, (s32)transform[spheres[i].joint]);
         if (func_151452C4(arg1, arg2, &pos, spheres[i].radius * arg0->xz_scale, &hit, &normal, &t, &t2) == 0) {
             continue;
         }

@@ -21,10 +21,10 @@ s32 func_150A34B0(Zone *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-/* Call context: func_150AD780: unique active project prototype */
-/* Call context: func_150AD78C: unique active project prototype */
-f32 func_150AD780(f32);
-f32 func_150AD78C(f32);
+/* Call context: math_cos: unique active project prototype */
+/* Call context: math_sin: unique active project prototype */
+f32 math_cos(f32);
+f32 math_sin(f32);
 
 
 s32 func_150A3504(Zone *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
@@ -140,13 +140,13 @@ s32 func_150A3504(Zone *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
         hy = start[1] + dir[1] * param;
         hz = start[2] + dir[2] * param;
         angle = -(arg0->pitch * 0.017453292f);
-        s = func_150AD78C(angle);
-        c = func_150AD780(angle);
+        s = math_sin(angle);
+        c = math_cos(angle);
         arg3[2] = hz * c - hy * s;
         arg3[1] = hy * c + hz * s;
         angle = -(arg0->yaw * 0.017453292f);
-        s = func_150AD78C(angle);
-        c = func_150AD780(angle);
+        s = math_sin(angle);
+        c = math_cos(angle);
         arg3[0] = hx * c - arg3[2] * s;
         arg3[2] = arg3[2] * c + hx * s;
         arg3[0] += arg0->x;

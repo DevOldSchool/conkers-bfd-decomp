@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 s32 func_150D88E0(f32 *arg0, Actor *arg1, u8 arg2) {
     struct {
@@ -39,7 +39,7 @@ s32 func_150D88E0(f32 *arg0, Actor *arg1, u8 arg2) {
         break;
     }
     local.sp34 = 0.0f;
-    func_150A7960(arg1->jointMatrices[local.sp3C],
+    matrix_transform_point(arg1->jointMatrices[local.sp3C],
                    local.sp38, 0.0f, local.sp30, &local.sp38, &local.sp34, &local.sp30);
     arg0[0] = local.sp38;
     arg0[1] = local.sp34;

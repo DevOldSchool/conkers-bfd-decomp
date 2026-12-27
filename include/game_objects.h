@@ -12,7 +12,7 @@
  * unit's static storage when the number of types in view changes.
  */
 
-/* One ping-pong texture animation of game_F5800.c, D_800BE4E0 points to ten of them. */
+/* One ping-pong texture animation of game_F5800.c, gTextureSwings points to ten of them. */
 typedef struct TextureSwing {
     u8  table;          // 0 or 1, index into D_80088810
     u8  pad01;
@@ -23,7 +23,7 @@ typedef struct TextureSwing {
     s16 target;         // speed to reach
 } TextureSwing;
 
-/* One respawn point, D_800D212C points to D_800D2128 of them. */
+/* One respawn point, gRespawnPoints points to D_800D2128 of them. */
 typedef struct SpawnPoint {
     s16 x;
     s16 y;
@@ -39,10 +39,10 @@ typedef struct SpawnPoint {
     u8  pad17;
 } SpawnPoint;
 
-/* Bounding box of one trigger volume of gZones, D_800D309C points to one per volume. */
+/* Bounding box of one trigger volume of gZones, gZoneBounds points to one per volume. */
 typedef struct VolumeBounds {
     u64 mask[3];        // one bit per volume that overlaps this one
-    u8  count;          // bits set in mask; func_150A11C4 remembers the volume with the lowest count
+    u8  count;          // bits set in mask; zone_check_actor remembers the volume with the lowest count
     u8  pad19;
     s16 minX;
     s16 maxX;
@@ -65,7 +65,7 @@ typedef struct BlendResource {
     u8  timer;
 } BlendResource;
 
-/* One light with a lens flare, D_800DDD64 is the start of the list. */
+/* One light with a lens flare, gFlares is the start of the list. */
 typedef struct FlareNode {
     f32 position[3];
     f32 screenX;
@@ -151,7 +151,7 @@ typedef struct LevelModelEntry {
     s32 size;  // in bytes, 0 for an empty entry
 } LevelModelEntry;
 
-/* One upright sprite on the ground, D_800DDD18 points to D_800DDD20 of them sorted by x or z. */
+/* One upright sprite on the ground, gGroundSprites points to gGroundSpriteCount of them sorted by x or z. */
 typedef struct GroundSprite {
     s16 x;
     s16 y;
@@ -221,7 +221,7 @@ typedef struct AttachedModel {
     u8  pad3F7;
 } AttachedModel;
 
-/* Model attached to a joint of an actor, list D_800C3EE0; 0x5C bytes, func_15030AF4 allocates it. */
+/* Model attached to a joint of an actor, list gActorAttachments; 0x5C bytes, attachment_create allocates it. */
 typedef struct ActorAttachment {
     u8  actorId;  // unique_id of the actor
     u8  type;
@@ -262,7 +262,7 @@ typedef struct ActorAttachment {
 /* Callback of an attachment type; a non-zero result removes the node. */
 typedef s32 (*AttachmentCallback)(ActorAttachment *, Actor *);
 
-/* One command for a view; camera_push_command queues it, func_15128CB0 runs it. */
+/* One command for a view; camera_push_command queues it, camera_process_commands runs it. */
 typedef struct ViewCommand {
     s32 type;
     union {
@@ -274,7 +274,7 @@ typedef struct ViewCommand {
     } data;
 } ViewCommand;
 
-/* One 20-entry command ring per view, D_800DC2B0; func_15005290 allocates them. */
+/* One 20-entry command ring per view, gViewCommandQueues; func_15005290 allocates them. */
 typedef struct ViewCommandQueue {
     ViewCommand commands[20];
     u8  padA0[0x8];
@@ -423,12 +423,12 @@ typedef struct ModelResourceNode {
     u8  keepLoaded;  // keep the resource without users
 } ModelResourceNode;
 
-/* Space for one glyph, one byte per pixel. D_80085990 needs the typedef: IDO records u8 (*x[])[224] as a 224-byte symbol. */
+/* Space for one glyph, one byte per pixel. gGlyphBitmaps needs the typedef: IDO records u8 (*x[])[224] as a 224-byte symbol. */
 typedef u8 GlyphBitmap[224];
 
 /*
- * Current values of one track of a loaded path set. D_800C3958 holds one array per set; func_1501EC38 fills in the
- * position from the points at D_800C3868 and the rest from the keys. The kind in GameTrackChannel and the commands of
+ * Current values of one track of a loaded path set. gCutsceneTrackStates holds one array per set; func_1501EC38 fills in the
+ * position from the points at gCutscenePaths and the rest from the keys. The kind in GameTrackChannel and the commands of
  * the track decide what the later members drive.
  */
 typedef struct GameTrackState {
@@ -451,7 +451,7 @@ typedef struct GameTrackState {
     f32 unk_40;
 } GameTrackState;
 
-/* What one track of a path set drives; D_800C35F0 holds one array per set. */
+/* What one track of a path set drives; gCutsceneTrackChannels holds one array per set. */
 typedef struct GameTrackChannel {
     u16 kind;  // 0 none of these, 1 camera, 2 actor, 3 prop, 4 light, 5 see func_15020EC4, 6 and 7 move the whole set, see func_15022BA4
     u8  index;  // actor or prop number; kind 1 looks at: 0 nothing, 1 a track, 2 an actor, 3 a prop; kind 6: 0 an actor, 1 a prop
@@ -461,7 +461,7 @@ typedef struct GameTrackChannel {
 } GameTrackChannel;
 
 /*
- * A run of consecutive vertices that one matrix transforms. func_150028BC builds the array of a model at D_800C5C08,
+ * A run of consecutive vertices that one matrix transforms. func_150028BC builds the array of a model at gModelVertexBatches,
  * sorted by vertices, with D_800C5EF8 entries.
  */
 typedef struct ModelVertexBatch {
@@ -486,7 +486,7 @@ typedef struct TextResource {
     u32 codeBytes;
 } TextResource;
 
-/* A point of the level that func_150379DC can pick as a target; func_15004FE0 builds the array at D_800C6650, D_800C6654 entries. */
+/* A point of the level that func_150379DC can pick as a target; func_15004FE0 builds the array at gTargetPoints, D_800C6654 entries. */
 typedef struct TargetPoint {
     s16 x;
     s16 y;
@@ -524,7 +524,7 @@ typedef struct MatchSettings {
     /* 0x1 */ s8 lives;  // at least 1; with a time limit every player gets 99 instead
     /* 0x2 */ s8 timeLimit;  // minutes; below 3 for none
     /* 0x3 */ u8 botLevel;  // 0 to 4, column of the bot tables from D_800872B0
-    /* 0x4 */ u8 showRadar;  // the round map of the actors near each player, func_15093B58
+    /* 0x4 */ u8 showRadar;  // the round map of the actors near each player, radar_draw
     u8 unk_05;  // the meaning of unk_05 and unk_06 depends on the mode, see func_151E22BC
     u8 unk_06;
     u8 pad07;
@@ -532,7 +532,7 @@ typedef struct MatchSettings {
     /* 0x9 */ u8 scoreLimit;  // without teams, the match ends when one player has this many kills; 0 for none
 } MatchSettings;
 
-/* One racer on the track of a race; func_150870D0 allocates the array at D_800872A0: D_800D2398 racers, then D_800D2399 spare entries. */
+/* One racer on the track of a race; func_150870D0 allocates the array at gRaceEntries: D_800D2398 racers, then D_800D2399 spare entries. */
 typedef struct RaceEntry {
     /* 0x0 */ f32 trackSide;  // position across the track, 0 at the path node and 1 at its linked node; can lie outside that while state is 0
     /* 0x4 */ f32 targetTrackSide;  // value trackSide moves towards
@@ -589,7 +589,7 @@ typedef struct MotionTrail {
 } MotionTrail;
 
 /*
- * One light of the list at D_800DCD78, 0x34 bytes from func_1515D520. func_1515D914 picks the nearest ones for an object
+ * One light of the list at gPointLights, 0x34 bytes from point_light_alloc. func_1515D914 picks the nearest ones for an object
  * and leaves them in D_800D9E28. A position[0] of -0x8000 makes position[1] and position[2] the two halves of the
  * address of a Vec3f to follow.
  */
@@ -600,7 +600,7 @@ typedef struct PointLight {
     /* 0x8 */ u8 objectMask;  // tested against the mask of the draw: bit 0 the level, bit 1 actors; a light with bit 0 lights actors only in views in visibleViews
     u8 disabled;
     /* 0xA */ u8 hiddenViews;  // one bit per view that does not get the light
-    u8 group;  // func_1515F170 switches the lights of one group
+    u8 group;  // point_light_set_group_disabled switches the lights of one group
     /* 0xC */ u8 visibleViews;  // one bit per view whose level drawing picked the light, cleared by func_1515D69C
     u8 padD;
     s16 position[3];
@@ -659,7 +659,7 @@ typedef struct MorphVertex {
 } MorphVertex;
 
 /*
- * The air gauge model at D_800D24C8, blended between two shapes; 0xC0 bytes, cleared by func_15017640.
+ * The air gauge model at gAirGauge, blended between two shapes; 0xC0 bytes, cleared by func_15017640.
  * Its shape and color follow unkB2 of the player.
  */
 typedef struct AirGaugeModel {
@@ -680,7 +680,7 @@ typedef struct AirGaugeModel {
     u8 count;  // vertices
 } AirGaugeModel;
 
-/* One image to load, filled from a TextureSource by func_15095060 and drawn by func_150950D4. */
+/* One image to load, filled from a TextureSource by texture_source_resolve and drawn by func_150950D4. */
 typedef struct ResolvedTexture {
     u32 image;  // a texture id when below 0x10000000, otherwise an address
     u16 width;
@@ -745,7 +745,7 @@ typedef struct PipePoint {
 #define TASK_FLAG_KEEP_BSS 0x800
 #define TASK_FLAG_RUN_INIT_ONCE 0x400
 
-/* One loaded event script: this header, then its code, constants and data. The list at D_800D2F48 is sorted by key.
+/* One loaded event script: this header, then its code, constants and data. The list at gEventScripts is sorted by key.
  * The debug ROM lists the same record as "Task Working Set" (debugger 0x16007B1C). */
 typedef struct EventScript {
     u16 key;  // task number in the low ten bits (task_ids.h), flags above
@@ -755,7 +755,7 @@ typedef struct EventScript {
     u16 dataOffset;  // of the constants
     u16 bssOffset;  // of the data cleared at the start, from this header
     u16 unk_C;
-    u16 initOffset;  // the entries for the commands of func_150ADAF0
+    u16 initOffset;  // the entries for the commands of event_script_run
     u16 runOffset;
     u16 purgeOffset;
     u16 doneOffset;
@@ -847,7 +847,7 @@ typedef struct ParticleBurstConfig {
 /* One entry of the per-view lists D_80089240: a placed object to draw. */
 typedef struct PlacedDrawEntry {
     u16 index;          // into gPlacedObjects
-    u16 viewDepth;      // |z| in view space from func_150A6360; func_151137D4 is given it and does not read it
+    u16 viewDepth;      // |z| in view space from view_test_box; placed_object_draw is given it and does not read it
 } PlacedDrawEntry;
 
 /* A row of D_80088B20: particle kinds and their scales; func_150F4DEC and func_150FAAEC pick one at random. */
@@ -871,8 +871,8 @@ typedef struct PlacedObjectType {
     u16 effectFlags;
 } PlacedObjectType;
 
-/* One entry of the lists D_80086CC4 points at, 0x10 bytes. func_15083568 and func_150836CC of game_AEB40 read the
- * bytes; when unk_03 is not zero, func_15030AF4 of game_5D2C0 reads the three halfwords. */
+/* One entry of the lists gAttachmentSets points at, 0x10 bytes. actor_add_attachment_set and actor_remove_attachment_set of game_AEB40 read the
+ * bytes; when unk_03 is not zero, attachment_create of game_5D2C0 reads the three halfwords. */
 typedef struct GameAEB40Entry {
     u8 unk_00;
     u8 unk_01;
@@ -913,7 +913,7 @@ typedef struct {
     u8 pad26[2];
 } Game83300Move;
 
-/* What stands before the animation routes of a model (D_800D1588). */
+/* What stands before the animation routes of a model (gModelAnimationRoutes). */
 typedef struct GameA28B0RouteHeader {
     void *entries;  // GameA28B0ScriptEntry entries, NULL for none
     Game83300Move *unk_04;  // the model's moves, NULL for none; func_1505C1A4 returns it
@@ -930,7 +930,7 @@ typedef struct {
     u8 scriptKey;
 } Game83300Rule;
 
-/* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and func_15082A44 of game_AEB40 look a
+/* D_800A7230: the morph vertex set of one model kind (game_1A8060). func_1517AD00 and actor_spawn of game_AEB40 look a
  * kind up by its set number. */
 typedef struct Game1A8060Config {
     u8 set;

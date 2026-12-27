@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_selected_particle_resource_groups.md
  */
 
-s32 *func_1502B6BC(u32 *, s32, s32, s32, ...);
+s32 *asset_load_relocated(u32 *, s32, s32, s32, ...);
 void func_1510CE60(s32, s32, s32, s32, void *);
 void func_15168E54(s32, s32 *);
 
@@ -15,7 +15,7 @@ s32 func_1518C900(s32 arg0) {
     s32 *object;
 
     if (D_800DF7D0[arg0] == 0) {
-        object = func_1502B6BC(0, 0, 0, 2, 9, arg0);
+        object = asset_load_relocated(0, 0, 0, 2, 9, arg0);
         if (object == 0) {
             return 0;
         }

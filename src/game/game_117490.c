@@ -85,7 +85,7 @@ typedef struct {
 } Game117490Extra;
 
 void *func_151303BC(SpriteEffectParams *, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game117490Owner { u8 pad[0x74]; f32 scale; } Game117490Owner;
 void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
@@ -133,20 +133,20 @@ void func_150EA11C(Vec3f *arg0, Vec3f *arg1,
     particle.position.x += particle.velocity.x * arg4;
     particle.position.y += particle.velocity.y * arg4;
     particle.position.z += particle.velocity.z * arg4;
-    if (func_150ADA20() & 1) particle.flags |= 0x40;
-    if (func_150ADA20() & 1) particle.flags |= 0x80;
-    particle.timer = (func_150ADA20() % 51U) + 0x32;
-    particle.alpha = (func_150ADA20() % 101U) + 0x64;
-    extra.scale = particle.halfWidth = particle.halfHeight = func_150ADA68() * 39.0f + 31.0f;
-    extra.modes0[2] = (func_150ADA20() % 5U) + 4;
-    extra.modes0[3] = (func_150ADA20() % 5U) + 4;
-    extra.values0[0] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
-    extra.values0[1] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
-    extra.modes1[2] = (func_150ADA20() % 5U) + 4;
-    extra.modes1[3] = (func_150ADA20() % 5U) + 4;
-    extra.values1[0] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
-    extra.values1[1] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
-    particle.gravity = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
+    if (random_u32() & 1) particle.flags |= 0x40;
+    if (random_u32() & 1) particle.flags |= 0x80;
+    particle.timer = (random_u32() % 51U) + 0x32;
+    particle.alpha = (random_u32() % 101U) + 0x64;
+    extra.scale = particle.halfWidth = particle.halfHeight = random_fraction() * 39.0f + 31.0f;
+    extra.modes0[2] = (random_u32() % 5U) + 4;
+    extra.modes0[3] = (random_u32() % 5U) + 4;
+    extra.values0[0] = (random_fraction() * 0.25f + 0.15f) * extra.scale;
+    extra.values0[1] = (random_fraction() * 0.25f + 0.15f) * extra.scale;
+    extra.modes1[2] = (random_u32() % 5U) + 4;
+    extra.modes1[3] = (random_u32() % 5U) + 4;
+    extra.values1[0] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
+    extra.values1[1] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
+    particle.gravity = (random_fraction() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC(&particle, 2U, 0x28);
     if (result != 0) {
         memcpy(result + 1, &extra, 0x28U);

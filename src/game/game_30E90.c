@@ -41,8 +41,8 @@ typedef struct Game30E90Entry {
 } Game30E90Entry;
 
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_1502B6BC(u32 *, s32, s32 *, s32, ...);
-s32 func_1502B7F0(s32 *, s32, ...);
+s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
+s32 asset_load_path(s32 *, s32, ...);
 s32 func_1510CE60(s8 *, s32, s32, s32, s16 **);
 void func_15004AAC(PlacedObject *, s32);
 s32 placed_object_choose_id(s32);
@@ -72,10 +72,10 @@ void func_150039E0(s32 level, s32 arg1) {
     extraEntries = NULL;
     flagged = 0;
     D_800BE2A0 = D_800BE2A2 = D_800BE2A4 = 0;
-    size = func_1502B7F0((s32 *)&entries, 2, 0xB, level);
+    size = asset_load_path((s32 *)&entries, 2, 0xB, level);
     D_800DBF00 = size / sizeof(Game30E90Entry);
     gPlacedObjectCount = D_800DBF00;
-    D_800DBF98 = (u32)func_1502B7F0((s32 *)&extraEntries, 3, 0xC, level, 2) / sizeof(Game30E90Entry);
+    D_800DBF98 = (u32)asset_load_path((s32 *)&extraEntries, 3, 0xC, level, 2) / sizeof(Game30E90Entry);
     gPlacedObjectCount += D_800DBF98;
     gPlacedObjects = memory_alloc(gPlacedObjectCount * sizeof(PlacedObject), 1, 2, 0);
     if (gPlacedObjects == NULL) {
@@ -152,7 +152,7 @@ void func_150039E0(s32 level, s32 arg1) {
                 break;
             }
             if (match == 0) {
-                model = (LevelModel *)func_1502B6BC((u32 *)&status, 0, NULL, 2, 3, type);
+                model = (LevelModel *)asset_load_relocated((u32 *)&status, 0, NULL, 2, 3, type);
                 object->model = model;
             }
             if (match != 0) {
@@ -292,14 +292,14 @@ void func_150039E0(s32 level, s32 arg1) {
     }
     D_800DBEE0 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
     D_800DBEE4 = memory_alloc(gPlacedObjectCount * 0x40, 1, 2, 0);
-    D_800DBEF8 = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
+    gPlacedObjectVertices = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     D_800DBEFC = memory_alloc(gPlacedObjectCount, 1, 0, 0);
     for (index = 0; index < 4; index++) {
         D_800DBED0[index] = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     }
-    D_800DBF94 = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
+    gPlacedObjectContactMasks = memory_alloc(gPlacedObjectCount * 4, 1, 0, 0);
     for (index = 0; index < gPlacedObjectCount; index++) {
-        D_800DBF94[index] = 0;
+        gPlacedObjectContactMasks[index] = 0;
     }
     for (index = D_800DBF00; index < gPlacedObjectCount; index++) {
         if (gPlacedObjects[index].objectId == 0) {
@@ -319,13 +319,13 @@ void func_150045BC(void) {
 }
 void bcopy(void *, void *, s32);
 void placed_object_reset_vertex_cache_slots(void);
-void func_150A44F0(s32, void *, s32);
-void func_150A7790(void *, s32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A7BC0(void *);
+void placed_object_build_vertices(s32, void *, s32);
+void matrix_to_fixed(void *, s32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_identity(void *);
 void placed_object_build_transform(void *, void *);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 void func_151150B0(PlacedObject *);
 void func_15116058(PlacedObject *);
 void func_15116110(PlacedObject *);
@@ -342,8 +342,8 @@ void func_150045C4(s32 level) {
     s32 other;
 
     placed_object_reset_vertex_cache_slots();
-    func_150A7BC0(D_800DBF08);
-    func_150A7BC0(D_800DBF48);
+    matrix_identity(D_800DBF08);
+    matrix_identity(D_800DBF48);
     for (index = 0; index < gPlacedObjectCount; index++) {
         object = &gPlacedObjects[index];
         if (object->update == NULL ||
@@ -353,7 +353,7 @@ void func_150045C4(s32 level) {
         }
         if (!(object->flags70 & 1)) {
             placed_object_build_transform(matrix, object);
-            func_150A7790(matrix, (s32)(*D_80089250[gFrameBufferIndex] + (index << 6)));
+            matrix_to_fixed(matrix, (s32)(*D_80089250[gFrameBufferIndex] + (index << 6)));
             other = gFrameBufferIndex == 0;
             bcopy(*D_80089250[gFrameBufferIndex] + (index << 6),
                          *D_80089250[other] + (index << 6), 0x40);
@@ -364,7 +364,7 @@ void func_150045C4(s32 level) {
         if ((object->flags70 & 1) == 1) {
             placed_object_build_transform(matrix, object);
             for (vertexIndex = 0; vertexIndex < object->vertexCount; vertexIndex++) {
-                func_150A7960(matrix, object->sourceVertices[vertexIndex].v.ob[0],
+                matrix_transform_point(matrix, object->sourceVertices[vertexIndex].v.ob[0],
                               object->sourceVertices[vertexIndex].v.ob[1],
                               object->sourceVertices[vertexIndex].v.ob[2], &x, &y, &z);
                 object->vertices[0][vertexIndex].v.ob[0] = x;
@@ -374,10 +374,10 @@ void func_150045C4(s32 level) {
             bcopy(object->vertices[0], object->vertices[1],
                           object->vertexCount * sizeof(Vtx));
         }
-        func_1510F800(2);
+        collision_select_layer(2);
         if ((object->viewMask & 0x80) == 0x80 && (object->flags & 0x60) != 0x20) {
             D_800D37E0[0] = index;
-            func_150A44F0(1, D_800D37E0, 1);
+            placed_object_build_vertices(1, D_800D37E0, 1);
         }
     }
     for (index = 0; index < gPlacedObjectCount; index++) {
@@ -433,7 +433,7 @@ void placed_object_reset_vertex_cache_slots(void) {
     s32 objectIndex;
 
     for (objectIndex = 0; objectIndex < gPlacedObjectCount; objectIndex++) {
-        D_800DBEF8[objectIndex] = 0;
+        gPlacedObjectVertices[objectIndex] = 0;
         D_800DBEFC[objectIndex] = 0;
     }
 }

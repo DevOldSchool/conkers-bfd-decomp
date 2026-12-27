@@ -29,39 +29,39 @@ typedef struct GameDBA60Camera {
     u8 pad138[0x7C];
     s16 mode1B4;
 } GameDBA60Camera;
-s32 func_1509BE40(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
 void func_151254F4(void *, s32);
-void func_15124B18(u8 *);
+void camera_apply_distance_preset(u8 *);
 
 void level_the_windmill_camera_update(GameDBA60Camera *arg0) {
     s32 flags;
 
     if (!(gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
-        if (func_1509BE40(0, 0x2000, 0xBB) != -1) {
-            if (func_15123934(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
+        if (event_script_query(0, 0x2000, 0xBB) != -1) {
+            if (camera_save_mode(arg0, arg0->flags2C, 0, arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->flags84 |= 0x01000000;
                 func_151254F4(arg0, D_800CC335 - 1);
             }
-        } else if (func_151239CC(arg0, CAMERA_SLOT_PICKED_UP) != 0) {
+        } else if (camera_restore_mode(arg0, CAMERA_SLOT_PICKED_UP) != 0) {
             func_151254F4(arg0, 0);
         }
     }
     arg0->flags84 &= ~0x4000;
     if (!(gTaskDoneBits[TASK_THE_SAD_BEES_HIVE >> 3] & (1 << (TASK_THE_SAD_BEES_HIVE & 7)))) {
-        if (func_1509BE40(1, 0x2000, 0x95, func_1509BE40(0, 0x2014, 0xB7) | 0x2000) != 0) {
+        if (event_script_query(1, 0x2000, 0x95, event_script_query(0, 0x2014, 0xB7) | 0x2000) != 0) {
             arg0->flags84 |= 0x01000000;
             flags = arg0->flags2C;
-            if ((flags & 1) && (func_15123934(arg0, flags, 0, arg0->angleOffsetPreset, CAMERA_SLOT_NORMAL) != 0)) {
+            if ((flags & 1) && (camera_save_mode(arg0, flags, 0, arg0->angleOffsetPreset, CAMERA_SLOT_NORMAL) != 0)) {
                 arg0->mode1B4 = 3;
                 arg0->flags84 &= ~4;
-                func_15124B18((u8 *)arg0);
+                camera_apply_distance_preset((u8 *)arg0);
             }
-        } else if (func_151239CC(arg0, CAMERA_SLOT_NORMAL) != 0) {
-            func_15124B18((u8 *)arg0);
+        } else if (camera_restore_mode(arg0, CAMERA_SLOT_NORMAL) != 0) {
+            camera_apply_distance_preset((u8 *)arg0);
             arg0->flags84 &= 0xFEFFFFFF;
         }
     }
-    if (func_1509BE40(1, 0x4082, 6, 0x9000) != 0) {
+    if (event_script_query(1, 0x4082, 6, 0x9000) != 0) {
         arg0->flags84 |= 0x10000;
         return;
     }
@@ -80,7 +80,7 @@ typedef struct GameDBA60Emitter {
     } link;
 } GameDBA60Emitter;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150AE790(GameDBA60Emitter *arg0) {
     Actor *owner;
@@ -106,7 +106,7 @@ void func_150AE790(GameDBA60Emitter *arg0) {
         owner = link->owner;
         if (owner->interaction_state != 0) {
             if (owner->jointMatrices != NULL && owner->unique_id == link->ownerId) {
-                func_15142314((void *)(s32)owner->jointMatrices, link->attachPoint, &spawn.position.x);
+                matrix_get_position((void *)(s32)owner->jointMatrices, link->attachPoint, &spawn.position.x);
                 spawn.callbackSet = 1;
                 spawn.flags = 1;
                 motion.texture = 0;
@@ -114,7 +114,7 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                 motion.unk_14 = link->owner->groundY;
                 motion.flags = 8;
                 motion.alpha = 0xFF;
-                count = func_150ADA20() % 9U + 12;
+                count = random_u32() % 9U + 12;
                 options.renderFlags = 0;
                 options.geometrySet = 1;
                 options.geometryClear = 0x160600;
@@ -125,26 +125,26 @@ void func_150AE790(GameDBA60Emitter *arg0) {
                 options.primMode = 0;
                 options.envMode = 9;
                 for (; count != 0; count--) {
-                    angle = func_150ADA20() & 0xFF;
-                    pitch = func_150ADA20() % 51U;
+                    angle = random_u32() & 0xFF;
+                    pitch = random_u32() % 51U;
                     sinAngle = effect_cos_byte(angle);
                     cosAngle = effect_cos_byte(angle - 0x40);
                     sinPitch = effect_cos_byte(pitch);
                     cosPitch = effect_cos_byte(pitch - 0x40);
-                    speed = func_150ADA68() * 0.5f + 18.8f;
+                    speed = random_fraction() * 0.5f + 18.8f;
                     spawn.capacity = 4;
-                    spawn.timer = (func_150ADA20() & 0xF) + 0x23;
-                    motion.width = func_150ADA68() * 2.3f + 2.9f;
-                    motion.gravity = func_150ADA68() * 0.1f + 0.7f;
+                    spawn.timer = (random_u32() & 0xF) + 0x23;
+                    motion.width = random_fraction() * 2.3f + 2.9f;
+                    motion.gravity = random_fraction() * 0.1f + 0.7f;
                     horizontal = speed * sinPitch;
                     motion.velocity.x = horizontal * cosAngle;
                     motion.velocity.y = -speed * cosPitch;
                     motion.velocity.z = horizontal * sinAngle;
-                    func_15147DA0(&spawn, &motion, 0, 1, 2, 0, 0, 0, 0, 0, 0,
+                    trail_effect_create_with_motion(&spawn, &motion, 0, 1, 2, 0, 0, 0, 0, 0, 0,
                                   &options, 0, arg0->field0C, arg0->group);
                 }
-                duration = func_150ADA68() + 2.5f;
-                distance = func_150ADA68() * 200.0f + 600.0f;
+                duration = random_fraction() + 2.5f;
+                distance = random_fraction() * 200.0f + 600.0f;
                 particle.unk_1A = distance;
                 particle.scaleY = 0;
                 particle.unk_04 = distance / duration;

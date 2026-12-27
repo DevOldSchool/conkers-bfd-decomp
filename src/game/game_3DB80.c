@@ -16,8 +16,8 @@ typedef struct Game3DB80Payload {
 } Game3DB80Payload;
 
 void *memcpy(void *, const void *, u32);
-void func_1510F800(s32);
-s32 func_1510FD20(s32, s32);
+void collision_select_layer(s32);
+s32 spatial_tree_find_leaf(s32, s32);
 f32 func_15144598(Zone *);
 
 s32 func_150106D0(Zone *arg0) {
@@ -28,8 +28,8 @@ s32 func_150106D0(Zone *arg0) {
     payload.object = arg0;
     payload.field4 = func_15144598(arg0);
     payload.fieldC = 0.0f;
-    func_1510F800(0);
-    temp_v0 = func_1510FD20(arg0->x, arg0->z);
+    collision_select_layer(0);
+    temp_v0 = spatial_tree_find_leaf(arg0->x, arg0->z);
     payload.field8 = temp_v0;
     if (temp_v0 == 0) {
         return 1;

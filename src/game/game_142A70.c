@@ -74,7 +74,7 @@ void func_151155C0(PlacedObject *arg0) {
     }
     arg0->velocityY = arg0->y - start;
 }
-u16 func_10010E78(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
+u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void sound_stop(u16);
 
@@ -140,7 +140,7 @@ void func_1511575C(PlacedObject *arg0) {
                     sound_play(0x83, 0x5000, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000);
                 }
             } else if (soundId && handle == 0) {
-                handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
+                handle = sound_start_at_position(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
             }
             t = alpha * 0.003921569f;
             arg0->x = homeX + (targetX - homeX) * t;
@@ -153,7 +153,7 @@ void func_1511575C(PlacedObject *arg0) {
             alpha += (u8)(255.0f / speed);
             timer = 100;
             if (soundId && handle == 0) {
-                handle = func_10010E78(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
+                handle = sound_start_at_position(handle, soundId, 0x7FFF, 0, 0, 0, arg0->x, arg0->y, arg0->z, 200, 1000) & 0xFFFF;
             }
             if (alpha >= 0x100) {
                 alpha = 0xFF;
@@ -182,8 +182,8 @@ void func_1511575C(PlacedObject *arg0) {
     arg0->velocityZ = arg0->z - startZ;
     arg0->unk_84.w = (handle << 16) | soundId;
 }
-f32 func_150AD780(f32);                             /* extern */
-f32 func_150AD78C(f32);                             /* extern */
+f32 math_cos(f32);                             /* extern */
+f32 math_sin(f32);                             /* extern */
 
 void func_15115E0C(PlacedObject *arg0, Actor *arg1) {
     f32 sp1C;
@@ -191,8 +191,8 @@ void func_15115E0C(PlacedObject *arg0, Actor *arg1) {
     f32 temp_fa1;
     f32 temp_fv0;
 
-    sp1C = func_150AD780(arg0->angleY * 0.017453292f);
-    temp_fv0 = func_150AD78C(arg0->angleY * 0.017453292f);
+    sp1C = math_cos(arg0->angleY * 0.017453292f);
+    temp_fv0 = math_sin(arg0->angleY * 0.017453292f);
     temp_fa0 = arg1->x_position - (f32)arg0->x;
     temp_fa1 = arg1->z_position - (f32)arg0->z;
     if ((arg0->flags & 4) == 4) {

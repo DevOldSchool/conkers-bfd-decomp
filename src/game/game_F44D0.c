@@ -60,8 +60,8 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
         } else {
             effect.duration = 0x12C;
         }
-        effect.rand0 = (func_150ADA20() % 66U) + 0x23;
-        effect.rand1 = (func_150ADA20() % 26U) + 0x19;
+        effect.rand0 = (random_u32() % 66U) + 0x23;
+        effect.rand1 = (random_u32() % 26U) + 0x19;
         func_15134DAC(&effect, 0);
         effect.mode = 0xC;
         effect.z0 = 34.0f;
@@ -70,12 +70,12 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
         effect.y0 = 0.0f;
         effect.y1 = 0.0f;
         effect.x1 = 15.0f;
-        effect.rand0 = (func_150ADA20() % 66U) + 0x23;
-        effect.rand1 = (func_150ADA20() % 26U) + 0x19;
+        effect.rand0 = (random_u32() % 66U) + 0x23;
+        effect.rand1 = (random_u32() % 26U) + 0x19;
         func_15134DAC(&effect, 0);
     }
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 void func_150C71C0(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4,
@@ -90,11 +90,11 @@ void func_150C71C0(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4,
     vector[0] = (arg1[0] - arg0[0]) * 0.407f;
     vector[1] = (arg1[1] - arg0[1]) * 0.407f;
     vector[2] = (arg1[2] - arg0[2]) * 0.407f;
-    sp52 = (func_150ADA20() % 31U) + 0x2A;
-    sp40 = func_150ADA68();
-    sp44 = func_150ADA68();
-    sp48 = func_150ADA68();
-    life = (func_150ADA20() % 101U) + 0x9B;
+    sp52 = (random_u32() % 31U) + 0x2A;
+    sp40 = random_fraction();
+    sp44 = random_fraction();
+    sp48 = random_fraction();
+    life = (random_u32() % 101U) + 0x9B;
     func_151DB5D0(0, arg0, vector, (sp40 * 70.0f) + 30.0f,
                    (sp44 * 0.020000001f) + 1.0400001f, 1.0f,
                    (sp48 * 0.194f) + -0.35000002f,

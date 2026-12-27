@@ -12,10 +12,10 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-f32 func_150AD780(f32);
-f32 func_150AD78C(f32);
+f32 math_cos(f32);
+f32 math_sin(f32);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D5500/func_150A8050.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D5500/matrix_rotate.s")
 
 /*
  * This unit's .rodata section, 0x8009F6C0-0x8009F6C4 plus end-of-object

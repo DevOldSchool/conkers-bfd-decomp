@@ -58,7 +58,7 @@ void func_150EA500(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     packet.field2D = 6;
     func_1513418C(&packet, 0, 0xFF, 0);
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game1179B0BurstMotion {
@@ -115,20 +115,20 @@ void func_150EA5CC(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.velocity.x = -arg3 * 0.2f;
     burst.velocity.y = 0.0f;
     burst.velocity.z = -arg5 * 0.2f;
-    if (func_150ADA20() & 1) burst.flags |= 0x40;
-    if (func_150ADA20() & 1) burst.flags |= 0x80;
-    burst.timer = func_150ADA20() % 51U + 106;
-    burst.alpha = func_150ADA20() % 101U + 100;
-    motion.size = burst.halfWidth = burst.halfHeight = func_150ADA68() * 62.0f + 41.0f;
-    motion.count0 = func_150ADA20() % 5U + 4;
-    motion.count1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.count2 = func_150ADA20() % 5U + 4;
-    motion.count3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    burst.gravity = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
+    if (random_u32() & 1) burst.flags |= 0x40;
+    if (random_u32() & 1) burst.flags |= 0x80;
+    burst.timer = random_u32() % 51U + 106;
+    burst.alpha = random_u32() % 101U + 100;
+    motion.size = burst.halfWidth = burst.halfHeight = random_fraction() * 62.0f + 41.0f;
+    motion.count0 = random_u32() % 5U + 4;
+    motion.count1 = random_u32() % 5U + 4;
+    motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.count2 = random_u32() % 5U + 4;
+    motion.count3 = random_u32() % 5U + 4;
+    motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    burst.gravity = (random_fraction() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }

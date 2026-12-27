@@ -61,6 +61,33 @@ class PrepareNonmatchingAssemblyTests(unittest.TestCase):
             self.assertTrue(changed)
             self.assertEqual(output.read_text(encoding="utf-8"), "new\n")
 
+    def test_only_retained_assembly_is_written_under_its_semantic_name(self) -> None:
+        source = "src/game/game_test.c"
+
+        def entry(identifier, symbol, region_state):
+            return {"symbol": identifier, "source": source, "overlay": "game",
+                    "regions": {"us": {"state": region_state, "symbol": symbol}}}
+
+        entries = [entry("func_15000000", "actor_test_kept", "original_asm"),
+                   entry("func_15000010", "actor_test_pending", "raw")]
+        unit = {"source": source, "functions": [item["symbol"] for item in entries]}
+        blocks = {item["regions"]["us"]["symbol"]: "glabel\n" for item in entries}
+        state = prepare_nonmatching_asm.project_state
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / source).parent.mkdir(parents=True)
+            (root / source).write_text("", encoding="utf-8")
+            with mock.patch.object(prepare_nonmatching_asm, "ROOT", root), \
+                    mock.patch.object(state, "load_json"), \
+                    mock.patch.object(state, "validate_functions", return_value=entries), \
+                    mock.patch.object(state, "validate_source_units", return_value=[unit]), \
+                    mock.patch.object(prepare_nonmatching_asm, "reference_function_blocks",
+                                      return_value=blocks):
+                written = prepare_nonmatching_asm.materialize("us")
+
+        self.assertEqual(["actor_test_kept.s", "func_15000010.s"],
+                         [path.name for path in written])
+
 
 if __name__ == "__main__":
     unittest.main()

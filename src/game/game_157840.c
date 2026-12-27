@@ -17,8 +17,8 @@
  * fewer, the storage moves; no other count does.
  * Evidence: docs/evidence/data-layout/game_unit_defined_globals.md */
 
-void func_1507C3E0(void *, s16 *, s16 *, s16 *);
-s32 func_150A3FC4(f32, f32, s32, void *, f32 *);
+void actor_get_size(void *, s16 *, s16 *, s16 *);
+s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151236D0(u8 *);
 void func_1512523C(void *);
@@ -129,7 +129,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
         ownerYaw = arg0->unk_3D4->unk_114;
     } else {
         hasOwner = 0;
-        func_1507C3E0(arg0->actor, &rotX, &rotY, &rotZ);
+        actor_get_size(arg0->actor, &rotX, &rotY, &rotZ);
         ownerYaw = rotX;
     }
     if (!arg0->unk_84 & 0x40) {
@@ -137,7 +137,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
         return;
     }
     if (arg0->snapUpdates != 0 || (arg0->unk_84 & 0x400000) || (arg0->unk_5F0 & 0x40) ||
-        func_150A3FC4(arg0->positionX, arg0->positionZ, arg0->floorTriangle, &arg0->floorVertices, &arg0->unk_35C) == 0) {
+        collision_triangle_height(arg0->positionX, arg0->positionZ, arg0->floorTriangle, &arg0->floorVertices, &arg0->unk_35C) == 0) {
         func_1510E8BC((s32)&arg0->floorTriangle, (s32)&arg0->floorVertices, &arg0->unk_35C, (s32)&arg0->waterY, (s32)&arg0->attributes, 0,
                       arg0->positionX, arg0->unk_35C, arg0->positionZ, arg0->previousPositionY,
                       0, 0, -10000.0f, arg0->positionY, 1);
@@ -150,13 +150,13 @@ void func_1512A390(Game1512A390Camera *arg0) {
     }
     func_151236D0((u8 *)arg0);
     if (!(arg0->unk_84 & 0x10)) {
-        if (arg0->actor->unk_102 == 0 && D_800C3671 == 0 && arg0->pathActive == 0 &&
+        if (arg0->actor->unk_102 == 0 && gCutsceneIsGeneric == 0 && arg0->pathActive == 0 &&
             arg0->actor->ceilingY < arg0->unk_35C) {
             func_15128774((Camera *)arg0, (Actor *)arg0->actor);
         }
     }
     if (arg0->unk_35C == -10000.0f) {
-        if (D_800BE616 != 0) {
+        if (gMultiplayer != 0) {
             arg0->unk_35C = arg0->actor->groundY;
         } else {
             arg0->unk_35C = 10000.0f;
@@ -178,7 +178,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
     if (arg0->actor->unk_137 != 0) {
         arg0->unk_35C = arg0->baseY = arg0->actor->yPosition;
     }
-    if (D_800C3671 != 0 || arg0->blend != 0) {
+    if (gCutsceneIsGeneric != 0 || arg0->blend != 0) {
         arg0->unk_35C = arg0->baseY = arg0->actor->groundY;
         return;
     }
@@ -194,7 +194,7 @@ void func_1512A390(Game1512A390Camera *arg0) {
             arg0->railMagnitudeY < fabsf(arg0->baseY - arg0->actor->groundY)) {
             arg0->baseY = arg0->actor->groundY;
         }
-    } else if (D_800C3671 == 0 && !(arg0->unk_84 & 0x20000000)) {
+    } else if (gCutsceneIsGeneric == 0 && !(arg0->unk_84 & 0x20000000)) {
         if ((arg0->unk_84 & 0x10000000) &&
             arg0->baseY < arg0->actor->groundY) {
             arg0->unk_35C = arg0->baseY = arg0->actor->groundY;
@@ -393,11 +393,11 @@ typedef struct Game157840Owner {
     u16 *rowDepths;
 } Game157840Owner;
 
-s32 func_1512B53C(Camera *);
-void func_1512B1B8(Game157840Owner *, s32, s32, s32);
+s32 camera_clear_depth(Camera *);
+void camera_scan_depth(Game157840Owner *, s32, s32, s32);
 s32 func_1512B730(Game157840Owner *, f32 *, f32 *);
 void func_1501A764(s16, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1508EF80(f32 *, f32 *, f32, f32 *);
+void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -417,7 +417,7 @@ void func_1512AD54(Game157840Owner *arg0) {
     Vec3f target;
 
     height = arg0->lookAt.y;
-    if (func_1512B53C((Camera *)arg0) != 0) {
+    if (camera_clear_depth((Camera *)arg0) != 0) {
         return;
     }
     if (!(arg0->unk_084 & 0x10)) {
@@ -429,22 +429,22 @@ void func_1512AD54(Game157840Owner *arg0) {
     }
     func_1501A764(arg0->viewIndex, arg0->lookAt.x, height, arg0->lookAt.z, &D_800DC1F0, &D_800DC1F4, &D_800DC1F8);
     z = D_800DC1F8;
-    x = ((s32)D_800DC1F0 < (s32)D_800BE628[arg0->viewIndex].left) ? (s32)D_800BE628[arg0->viewIndex].left
-        : (((s32)D_800BE628[arg0->viewIndex].right < (s32)D_800DC1F0) ? (s32)D_800BE628[arg0->viewIndex].right : (s32)D_800DC1F0);
-    y = ((s32)D_800DC1F4 < (s32)D_800BE628[arg0->viewIndex].top) ? (s32)D_800BE628[arg0->viewIndex].top
-        : (((s32)D_800BE628[arg0->viewIndex].bottom < (s32)D_800DC1F4) ? (s32)D_800BE628[arg0->viewIndex].bottom : (s32)D_800DC1F4);
-    if (((f32)x < D_800BE628[arg0->viewIndex].left) || (D_800BE628[arg0->viewIndex].right <= (f32)x) || ((f32)y < D_800BE628[arg0->viewIndex].top) || (D_800BE628[arg0->viewIndex].bottom <= (f32)y)) {
+    x = ((s32)D_800DC1F0 < (s32)gViews[arg0->viewIndex].left) ? (s32)gViews[arg0->viewIndex].left
+        : (((s32)gViews[arg0->viewIndex].right < (s32)D_800DC1F0) ? (s32)gViews[arg0->viewIndex].right : (s32)D_800DC1F0);
+    y = ((s32)D_800DC1F4 < (s32)gViews[arg0->viewIndex].top) ? (s32)gViews[arg0->viewIndex].top
+        : (((s32)gViews[arg0->viewIndex].bottom < (s32)D_800DC1F4) ? (s32)gViews[arg0->viewIndex].bottom : (s32)D_800DC1F4);
+    if (((f32)x < gViews[arg0->viewIndex].left) || (gViews[arg0->viewIndex].right <= (f32)x) || ((f32)y < gViews[arg0->viewIndex].top) || (gViews[arg0->viewIndex].bottom <= (f32)y)) {
         arg0->sideHitsClear = 1;
         arg0->depthRowValid = 0;
         return;
     }
     arg0->depthRowValid = 1;
     arg0->depthRow = y;
-    func_1512B1B8(arg0, x, y, z);
+    camera_scan_depth(arg0, x, y, z);
     target = arg0->position;
     func_1512B730(arg0, &arg0->swingAngle, &height_offset);
     if (fabsf(arg0->swingAngle) > 3.0f) {
-        func_1508EF80(&target.x, &arg0->lookAt.x, arg0->swingAngle, &target.x);
+        vector_rotate_about_point(&target.x, &arg0->lookAt.x, arg0->swingAngle, &target.x);
         {
             f32 rate;
             f32 limit;
@@ -479,7 +479,7 @@ void func_1512B100(Camera *arg0) {
 
     base = arg0;
     state = base->movementMode;
-    if ((state & ~0x100) && (D_800BEAC0 == 0) && (D_800C3671 == 0)) {
+    if ((state & ~0x100) && (gPaused == 0) && (gCutsceneIsGeneric == 0)) {
         if (state != 0x40) {
             flags = base->availableModes;
             if ((flags & 8) && !(flags & 0x200) && (base->snapUpdates == 0)) {
@@ -497,7 +497,7 @@ void func_1512B100(Camera *arg0) {
 }
 s32 func_1512B630(void *, u8 *, s32, s32, s32, s32);
 
-void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
+void camera_scan_depth(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s16 radius;
     s32 depths[640];
     s32 index;
@@ -515,7 +515,7 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     arg0->unk_610 += ((f32)targetY - arg0->unk_610) * 0.05f;
     start = radius / 4;
     for (index = start; index < radius; index++) {
-        if (D_800BE628[arg0->viewIndex].left < (f32)(arg1 - index)) {
+        if (gViews[arg0->viewIndex].left < (f32)(arg1 - index)) {
             packed = arg0->rowDepths[arg1 - index];
             {
                 DepthEncoding *entry = &D_80089630[packed >> 13];
@@ -530,7 +530,7 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
     }
     for (index = start; index < radius; index++) {
-        if ((f32)(arg1 + index) < D_800BE628[arg0->viewIndex].right) {
+        if ((f32)(arg1 + index) < gViews[arg0->viewIndex].right) {
             packed = arg0->rowDepths[arg1 + index];
             {
                 DepthEncoding *entry = &D_80089630[packed >> 13];
@@ -546,12 +546,12 @@ void func_1512B1B8(Game157840Owner *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
 }
 
-s32 func_1512B53C(Camera *arg0) {
+s32 camera_clear_depth(Camera *arg0) {
     if (arg0->clearDepthFrames != 0) {
         s32 i;
 
         arg0->sideHitsClear = 1;
-        for (i = 0; i < D_800BE628[arg0->viewIndex].width; i++) {
+        for (i = 0; i < gViews[arg0->viewIndex].width; i++) {
             arg0->rowDepths[i] = 0xFFFC;
         }
         arg0->depthScanRadius = 0.0f;
@@ -715,7 +715,7 @@ typedef struct Game1512BB10Probe {
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151236D0(u8 *);
-s32 func_15044380(f32, f32, f32, void *, s32, s32);
+s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
 void func_1512BB10(Camera *camera) {
     s32 savedDD3;
@@ -807,7 +807,7 @@ void func_1512BB10(Camera *camera) {
         } else {
             D_800CBDD4 = 0;
         }
-        flags = func_15044380(camera->previousPosition.x, camera->previousPosition.y, camera->previousPosition.z, &probe, 0, 0);
+        flags = actor_collide_with_triangles(camera->previousPosition.x, camera->previousPosition.y, camera->previousPosition.z, &probe, 0, 0);
         D_800CBDD4 = savedDD4;
         D_800CBDD2 = 0;
         D_800CBDD3 = savedDD3;
@@ -920,10 +920,10 @@ typedef struct GameC20CActor {
     u8 pending;
 } GameC20CActor;
 
-void func_15048758(f32 *);
-void func_15049148(void *, f32, void *);
+void math_wrap_degrees_in_place(f32 *);
+void vector_scale(void *, f32, void *);
 void func_150491EC(void *, void *, void *);
-void func_1508EF80(f32 *, f32 *, f32, f32 *);
+void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 
 void func_1512C20C(GameC20CActor *arg0) {
 
@@ -947,9 +947,9 @@ void func_1512C20C(GameC20CActor *arg0) {
             arg0->anchor.value[1] = 0.0f;
             func_150491EC(&arg0->anchor, &point, &direction);
             opposite = func_15048FC8(direction.value) - 180.0f;
-            func_15048758(&opposite);
+            math_wrap_degrees_in_place(&opposite);
             func_150491EC(&previous, &point, &unused);
-            func_15049148(&direction, arg0->radius, &direction);
+            vector_scale(&direction, arg0->radius, &direction);
             point.value[0] = direction.value[0] + arg0->anchor.value[0];
             point.value[1] = 0.0f;
             point.value[2] = direction.value[2] + arg0->anchor.value[2];
@@ -957,7 +957,7 @@ void func_1512C20C(GameC20CActor *arg0) {
                              (previous.value[0] - point.value[0]) * (previous.value[0] - point.value[0]));
             vector_subtract(&point, &previous, &direction);
             angle = func_15048FC8(direction.value);
-            func_15048758(&angle);
+            math_wrap_degrees_in_place(&angle);
             arg0->angle = angle;
             delta = math_angle_difference(opposite, angle);
             if (fabsf(delta) < 35.0f) {
@@ -966,7 +966,7 @@ void func_1512C20C(GameC20CActor *arg0) {
                 } else {
                     delta = -5.0f;
                 }
-                func_1508EF80(point.value, arg0->anchor.value, delta, point.value);
+                vector_rotate_about_point(point.value, arg0->anchor.value, delta, point.value);
             }
             D_800895B0 = distance;
             point.value[1] = arg0->current.value[1];

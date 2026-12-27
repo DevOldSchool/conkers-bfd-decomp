@@ -7,8 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-f32 func_150AD780(f32);
-f32 func_150AD78C(f32);
+f32 math_cos(f32);
+f32 math_sin(f32);
 
 void func_15165C80(f32 *arg0, Vtx *arg1, f32 arg2, f32 *arg3,
                    f32 arg4, f32 arg5, u8 *arg6, u8 arg7) {
@@ -22,8 +22,8 @@ void func_15165C80(f32 *arg0, Vtx *arg1, f32 arg2, f32 *arg3,
 
     current = *arg0;
     velocity = *arg3;
-    sine = func_150AD78C(current * 0.017453292f) * arg2;
-    cosine = func_150AD780(current * 0.017453292f);
+    sine = math_sin(current * 0.017453292f) * arg2;
+    cosine = math_cos(current * 0.017453292f);
     arg7 = arg7 >> 1;
     x = (s16)(cosine * arg2);
     y = (s16)sine;

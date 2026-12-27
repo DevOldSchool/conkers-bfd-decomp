@@ -27,7 +27,7 @@ s32 func_1516A770(u8 *arg0) {
     }
     return var_v1;
 }
-void func_150428D4(const void *, s32 *, s32 *, s32 *);
+void text_measure(const void *, s32 *, s32 *, s32 *);
 u8 *func_1516C878(TextDescriptor *, s32, s16);
 s32 func_1516A770(u8 *);
 
@@ -88,7 +88,7 @@ void *func_1516A7B0(u32 arg0, s32 actorIndex, s32 arg2, TextCallback callback, T
             s32 baseline;
 
             text = func_1516C878(descriptor, i, object->unk_D);
-            func_150428D4(text, &width, &height, &baseline);
+            text_measure(text, &width, &height, &baseline);
             if (object->width < width) {
                 object->width = width;
             }

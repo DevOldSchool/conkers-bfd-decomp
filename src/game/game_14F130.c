@@ -61,9 +61,9 @@ typedef struct Game14F130Camera {
     f32 speedVelocity, limitVelocity;
 } Game14F130Camera;
 
-void func_15048758(f32 *);
+void math_wrap_degrees_in_place(f32 *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-void func_15049688(void *, f32, void *, f32, f32, f32);
+void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 void func_1512E140(void *);
 void func_15123A54(void *);
 void func_1512A390(void *);
@@ -80,15 +80,15 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
     if (active != 0) {
         active = (*arg0->controls & 0x10) != 0;
     }
-    if (active == 0 && (D_800BE616 != 0 || (mode = arg0->mode) == 9 || mode == 0x3B) && arg0->target->enabled != 0) {
-        if (D_800BE616 != 0) {
+    if (active == 0 && (gMultiplayer != 0 || (mode = arg0->mode) == 9 || mode == 0x3B) && arg0->target->enabled != 0) {
+        if (gMultiplayer != 0) {
             arg0->targetSpeed = 5.0f;
             arg0->targetLimit = 8.0f;
             math_spring_to_target(&arg0->speed, 5.0f, &arg0->speedVelocity, 1.0f, 2.0f, arg0->delta);
             math_spring_to_target(&arg0->limit, arg0->targetLimit, &arg0->limitVelocity, 1.0f, 2.0f, arg0->delta);
-            func_15049688(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->yawVelocity, arg0->speed, arg0->limit, arg0->delta);
+            math_spring_angle_to_target(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->yawVelocity, arg0->speed, arg0->limit, arg0->delta);
         } else {
-            func_15049688(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->yawVelocity, 5.0f, 8.0f, arg0->delta);
+            math_spring_angle_to_target(&arg0->yaw, arg0->actor->yaw - 180.0f, &arg0->yawVelocity, 5.0f, 8.0f, arg0->delta);
         }
         arg0->yawRadians = arg0->yaw * 0.017453292f;
     } else if (arg0->locked == 0) {
@@ -100,7 +100,7 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
         if (mode == 9 || mode == 0x38 || mode == 0x39 || mode == 0x37 || mode == 0x3B || mode == 0x12) {
             angle -= (f32) arg0->target->angle * 0.0054931640625f;
         }
-        func_15048758(&angle);
+        math_wrap_degrees_in_place(&angle);
         if (arg0->instant != 0) {
             if (arg0->target->yaw != 999.0f) {
                 arg0->yaw = arg0->target->yaw;
@@ -118,7 +118,7 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
                 limit = 6.0f;
             } else {
                 mode = arg0->mode;
-                if ((mode == 9 && D_800BE616 != 0) || mode == 0x38 || mode == 0x39 || mode == 0x37 || mode == 0x3B || mode == 0x12) {
+                if ((mode == 9 && gMultiplayer != 0) || mode == 0x38 || mode == 0x39 || mode == 0x37 || mode == 0x3B || mode == 0x12) {
                     speed = 2.0f;
                     limit = 6.0f;
                 } else if (arg0->flags84 & 0x200000) {
@@ -130,7 +130,7 @@ void func_15121C80(Game14F130Camera *arg0, f32 arg1) {
                 }
             }
             if (gFrameTimeDivisor == 0) {
-                func_15049688(&arg0->yaw, angle, &arg0->yawVelocity, speed, limit, arg0->delta);
+                math_spring_angle_to_target(&arg0->yaw, angle, &arg0->yawVelocity, speed, limit, arg0->delta);
             }
         }
         arg0->yawRadians = arg0->yaw * 0.017453292f;

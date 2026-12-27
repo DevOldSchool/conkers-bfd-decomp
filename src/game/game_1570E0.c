@@ -26,8 +26,8 @@ typedef struct Game1570E0Camera {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 
 void func_15129C30(Game1570E0Camera *arg0) {
@@ -68,32 +68,32 @@ void func_15129C30(Game1570E0Camera *arg0) {
         }
         turn = stickX / 80.0f;
         if (turn > 0.0f) {
-            arg0->yaw -= turn * turn * D_800BEA08;
+            arg0->yaw -= turn * turn * gFrameTicksUnscaled;
         } else {
-            arg0->yaw += turn * turn * D_800BEA08;
+            arg0->yaw += turn * turn * gFrameTicksUnscaled;
         }
         arg0->yawRadians = arg0->yaw * 0.017453292f;
         speed = stickY / 80.0f * 7.0f;
         if (speed > 0.0f) {
-            forward = speed * speed * D_800BEA08;
+            forward = speed * speed * gFrameTicksUnscaled;
         } else {
-            forward = -speed * speed * D_800BEA08;
+            forward = -speed * speed * gFrameTicksUnscaled;
         }
         if (buttons & 4) {
             D_80089560[index] += 0.2f;
-            arg0->y -= D_80089560[index] * D_800BEA08;
+            arg0->y -= D_80089560[index] * gFrameTicksUnscaled;
         } else if (buttons & 8) {
             D_80089560[index] += 0.2f;
-            arg0->y += D_80089560[index] * D_800BEA08;
+            arg0->y += D_80089560[index] * gFrameTicksUnscaled;
         } else {
             D_80089560[index] = 0.0f;
         }
         if (buttons & 0x8000) {
             D_80089580[index] += 0.0125f;
-            arg0->pitch -= D_80089580[index] * D_800BEA08;
+            arg0->pitch -= D_80089580[index] * gFrameTicksUnscaled;
         } else if (buttons & 0x4000) {
             D_80089580[index] += 0.0125f;
-            arg0->pitch += D_80089580[index] * D_800BEA08;
+            arg0->pitch += D_80089580[index] * gFrameTicksUnscaled;
         } else {
             D_80089580[index] = 0.0f;
         }
@@ -135,8 +135,8 @@ void func_15129C30(Game1570E0Camera *arg0) {
             temp = (arg0->roll > 45.0f) ? 45.0f : arg0->roll;
             arg0->roll = temp;
         }
-        sinYaw = -func_15047D60(arg0->yawRadians);
-        cosYaw = -func_15047C00(arg0->yawRadians);
+        sinYaw = -sinf(arg0->yawRadians);
+        cosYaw = -cosf(arg0->yawRadians);
         arg0->x += sinYaw * forward;
         arg0->z += cosYaw * forward;
         arg0->x += -cosYaw * strafe;
@@ -145,9 +145,9 @@ void func_15129C30(Game1570E0Camera *arg0) {
         sinYaw *= 600.0f;
         cosYaw *= 600.0f;
         temp = sqrtf(sinYaw * sinYaw + cosYaw * cosYaw);
-        height = func_15047D60(arg0->pitchRadians) * temp;
-        sinYaw = func_15047C00(arg0->pitchRadians) * sinYaw;
-        cosYaw = func_15047C00(arg0->pitchRadians) * cosYaw;
+        height = sinf(arg0->pitchRadians) * temp;
+        sinYaw = cosf(arg0->pitchRadians) * sinYaw;
+        cosYaw = cosf(arg0->pitchRadians) * cosYaw;
         arg0->target.x = arg0->x + sinYaw;
         arg0->target.y = arg0->y + height;
         arg0->target.z = arg0->z + cosYaw;

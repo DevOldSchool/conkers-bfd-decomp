@@ -15,16 +15,16 @@ void func_150C851C(s32);
 void func_1500FE30(void) {
     s32 index;
 
-    D_800BE4E0 = memory_alloc(10 * sizeof(TextureSwing), 1, 0, 0);
-    bzero(D_800BE4E0, 10 * sizeof(TextureSwing));
+    gTextureSwings = memory_alloc(10 * sizeof(TextureSwing), 1, 0, 0);
+    bzero(gTextureSwings, 10 * sizeof(TextureSwing));
     for (index = 0; index < 10; index++) {
-        D_800BE4E0[index].table = index / 5;
-        D_800BE4E0[index].dir = -1;
-        D_800BE4E0[index].pos = func_150ADA20() % 5U;
+        gTextureSwings[index].table = index / 5;
+        gTextureSwings[index].dir = -1;
+        gTextureSwings[index].pos = random_u32() % 5U;
     }
     func_150C851C(0x64);
     for (index = 0; index < 10; index++) {
-        D_800BE4E0[index].speed = D_800BE4E0[index].target;
+        gTextureSwings[index].speed = gTextureSwings[index].target;
     }
 }
 void *func_1510C4AC(s32 arg0, s32 arg1, s32 arg2, s32 arg3);

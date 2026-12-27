@@ -15,11 +15,11 @@ typedef struct Game333D0State {
     s16 allowedPresets;
 } Game333D0State;
 
-void func_15124B18(void *);
+void camera_apply_distance_preset(void *);
 
 void func_15005F20(Game333D0State *arg0) {
     arg0->distancePreset = 3;
     arg0->allowedPresets = 0xF;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
     arg0->angleOffsetPreset = 1;
 }

@@ -82,7 +82,7 @@ void func_151152A8(PlacedObject *arg0) {
         arg0->y += (arg0->unk_7C.w - arg0->y) * 0.05f * gFrameTicks;
     }
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 
 void func_15115368(PlacedObject *actor) {
     s32 start;
@@ -112,10 +112,10 @@ void func_15115368(PlacedObject *actor) {
         if (actor->unk_84.w == 0) {
             f32 sine;
 
-            sine = func_15047D60(elapsed * 0.628f * twice);
+            sine = sinf(elapsed * 0.628f * twice);
             actor->angleX = -3.0f * sine;
             // RULE-EXCEPTION: reused local sine, the reference spills the shared phase to 0x1C($sp) (swc1 $fv1,0x1C($sp) at 0x15115454); separate sine_x/sine_z locals move it to 0x18 and score 8
-            sine = func_15047D60(elapsed * 0.628f * 3.0f);
+            sine = sinf(elapsed * 0.628f * 3.0f);
             actor->angleZ = twice * sine;
             if (elapsed > 10.0f) {
                 if (actor->unk_7C.w == 0) {

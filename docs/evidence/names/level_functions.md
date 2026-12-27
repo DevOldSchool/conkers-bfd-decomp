@@ -175,7 +175,7 @@ have in common; the levels are listed.
 
 ### Drawing
 
-`func_1510B9D0` calls these from a `switch` on `D_800BE9F0`, one level each, before it draws the level.
+`level_draw` calls these from a `switch` on `D_800BE9F0`, one level each, before it draws the level.
 
 | Function | Name | Source |
 | --- | --- | --- |

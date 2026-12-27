@@ -78,9 +78,9 @@ void *func_1518A3C0(Vec3f *arg0, Vec3f *arg1,
     descriptor.field3 = 1;
     descriptor.life = (s16)life;
     if ((u8)arg9 != 0) {
-        descriptor.image = D_8008D5B8[func_150ADA20() & 1];
+        descriptor.image = D_8008D5B8[random_u32() & 1];
     } else {
-        descriptor.image = D_8008D5B0[func_150ADA20() & 1];
+        descriptor.image = D_8008D5B0[random_u32() & 1];
     }
     descriptor.fieldC = 0x220205;
     descriptor.field10 = 0x40600;
@@ -157,15 +157,15 @@ s32 func_1518A5F4(Game1B7870Object *arg0) {
     payload->first.z += payload->third.z * gFrameTimeStep;
     return 1;
 }
-void func_150A7790(void *, s32);
-void func_150A8050(f32 *, f32, f32, f32);
+void matrix_to_fixed(void *, s32);
+void matrix_rotate(f32 *, f32, f32, f32);
 
 s32 func_1518A914(s32 arg0, Game1B7870Object *arg1) {
     f32 *rotation;
     f32 matrix[4][4];
 
     rotation = &arg1->payload.first.x;
-    func_150A8050((f32 *)matrix, rotation[0], rotation[1], rotation[2]);
+    matrix_rotate((f32 *)matrix, rotation[0], rotation[1], rotation[2]);
     matrix[3][0] = arg1->position.x;
     matrix[3][1] = arg1->position.y;
     matrix[3][2] = arg1->position.z;
@@ -178,7 +178,7 @@ s32 func_1518A914(s32 arg0, Game1B7870Object *arg1) {
     matrix[2][0] *= rotation[3];
     matrix[2][1] *= rotation[3];
     matrix[2][2] *= rotation[3];
-    func_150A7790(matrix, arg0);
+    matrix_to_fixed(matrix, arg0);
     return 1;
 }
 

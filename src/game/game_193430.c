@@ -11,8 +11,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_display_transition_groups.md
  */
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 void func_1517E05C(s32, s32, s32);
 
 typedef struct Game193430Vertex {
@@ -76,8 +76,8 @@ void func_15165F80(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4,
         }
         effect->field_95 = 0;
     } else {
-        effect->field_91 = (s32)(func_15047D60(arg0 * 0.017453292f) * 127.0f);
-        effect->field_90 = (s32)(-func_15047C00(arg0 * 0.017453292f) * 127.0f);
+        effect->field_91 = (s32)(sinf(arg0 * 0.017453292f) * 127.0f);
+        effect->field_90 = (s32)(-cosf(arg0 * 0.017453292f) * 127.0f);
         effect->field_95 = 1;
     }
     for (i = 0; i < 2; i++) {
@@ -250,7 +250,7 @@ Gfx *func_15166268(Gfx *gdl, Game193430State *effect, s32 arg2) {
     return gdl;
 }
 void *render_set_other_mode(void *, s32, s32, u8 *);
-s32 func_15094F70();
+s32 texture_source_load();
 
 void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u8 changed;
@@ -265,9 +265,9 @@ void func_151668B8(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         D_800DCE40 = 0;
     }
     D_800DD224 = 1;
-    render_set_other_mode((void *)func_15094F70(arg0, D_800DD228, D_800DD220, D_800DD230, 0, 0, 0, D_800DD224, 3),
-                  D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
-                  D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
+    render_set_other_mode((void *)texture_source_load(arg0, D_800DD228, D_800DD220, D_800DD230, 0, 0, 0, D_800DD224, 3),
+                  gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20,
+                  gRenderModes[3][0] | gRenderModes[3][1], &changed);
 }
 
 /*

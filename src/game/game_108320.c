@@ -33,8 +33,8 @@ typedef struct Game108320Geometry {
     Game108320BeamMotion motion;
 } Game108320Geometry;
 
-void func_15143134(const f32 *, f32 *, s32);
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(sqrtf, fabsf)
@@ -51,8 +51,8 @@ void func_150DAE70(Actor *arg0, s32 arg1, u8 arg2, s32 group) {
 
     if (arg0 != NULL && arg0->jointMatrices != NULL) {
         transform = (s32)&arg0->jointMatrices[D_80088928[arg1]];
-        func_15143134(D_80088910[arg1], &first.x, transform);
-        func_15143134(D_8008891C[arg1], &second.x, transform);
+        matrix_transform_offset(D_80088910[arg1], &first.x, transform);
+        matrix_transform_offset(D_8008891C[arg1], &second.x, transform);
         delta.x = D_8008892C[arg1] * (second.x - first.x);
         delta.y = D_8008892C[arg1] * (second.y - first.y);
         delta.z = D_8008892C[arg1] * (second.z - first.z);
@@ -77,7 +77,7 @@ void func_150DAE70(Actor *arg0, s32 arg1, u8 arg2, s32 group) {
             packet.unk_28.x = delta.z * inverse;
             packet.unk_28.y = 0.0f;
             packet.unk_28.z = delta.x * inverse;
-            result = func_1513D524(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, group);
+            result = beam_effect_create(&packet, 9, 0, 0, 7, 0, 0x2C, arg2, group);
             if (result != NULL) {
                 result->motion.delta = delta;
                 result->motion.field11C = D_80088934[arg1];
@@ -132,7 +132,7 @@ s32 func_150DB114(Game108320Geometry *arg0) {
 }
 
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
     void *vertices;
@@ -141,7 +141,7 @@ void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
     f32 offsetZ;
     u8 created;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40,
+    double_buffer_get(arg0->buffers, arg1, 0x40,
                  &vertices, &created);
     result = vertices;
     if (vertices != 0) {
@@ -174,7 +174,7 @@ void *func_150DB2D8(Game108320Geometry *arg0, s16 arg1) {
         return result;
     }
 }
-void *func_1513D524(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
+void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
 void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeight,
                    s16 timer, u8 arg6, s32 group) {
@@ -194,7 +194,7 @@ void func_150DB518(s32 position, s32 yaw, s32 halfWidth, s32 alpha, s32 halfHeig
         config.blue = 0xC8, config.green = 0xC8, config.red = 0xC8;
         config.colorAlpha = 0xC8;
         config.modes = 0x401;
-        result = func_1513D524(&config, 0, 0xA, 0, 8, 0, 0x14,
+        result = beam_effect_create(&config, 0, 0xA, 0, 8, 0, 0x14,
                                arg6, group);
         if (result != 0) {
             ((Game108320Payload *)(result + 1))->position = (Vec3f *)position;

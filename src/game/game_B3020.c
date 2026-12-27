@@ -20,13 +20,13 @@ void func_15085B70(void *arg0) {
 
     image = asset_load(0, 2, 0x19, arg0);
     if (image == 0) {
-        D_80087290 = 0;
+        gPathNodeCount = 0;
         D_80087294 = 0;
-        D_800D2350 = 0;
+        gPathNodes = 0;
     } else {
-        D_80087290 = image->width;
+        gPathNodeCount = image->width;
         D_80087294 = image->height;
-        D_800D2350 = image->nodes;
+        gPathNodes = image->nodes;
     }
     func_15085BE8();
 }
@@ -46,9 +46,9 @@ s32 func_15085BE8(void) {
         minimum[i] = 10000.0f;
         maximum[i] = -10000.0f;
     }
-    for (i = 0; i < D_80087290; i++) {
-        value = D_800D2350[i].pos[1];
-        slot = D_800D2350[i].group;
+    for (i = 0; i < gPathNodeCount; i++) {
+        value = gPathNodes[i].pos[1];
+        slot = gPathNodes[i].group;
         if (value < minimum[slot]) {
             minimum[slot] = value;
         }
@@ -104,7 +104,7 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
         checkSight = 1;
     }
     if (D_8008729C != 0xFF) {
-        point = &D_800D2350[D_8008729C];
+        point = &gPathNodes[D_8008729C];
         dx = point->pos[0] - x;
         dy = point->pos[1] - y;
         dz = point->pos[2] - z;
@@ -114,8 +114,8 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
         D_8008729C = 0xFF;
     }
     found = 0xFF;
-    for (i = 0; i < D_80087290; i++) {
-        point = &D_800D2350[i];
+    for (i = 0; i < gPathNodeCount; i++) {
+        point = &gPathNodes[i];
         if ((group == point->group || group == -1) && (type == point->type || type == -1)) {
             dx = point->pos[0] - x;
             dy = point->pos[1] - y;
@@ -162,7 +162,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
         if (target != NULL && func_150A32B4(target, x, y, z) != 0) {
             result = func_15086364(node, targetCount, avoidCount, targets, avoid);
         } else {
-            point = &D_800D2350[node];
+            point = &gPathNodes[node];
             radius = point->radius * 2.0f;
             if (100000000.0f < radius * radius) {
                 result = func_15086364(node, targetCount, avoidCount, targets, avoid);
@@ -173,7 +173,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
                 do {
                     link = point->links[i];
                     if (link != 0xFF) {
-                        other = D_800D2350;
+                        other = gPathNodes;
                         other += link;
                         dx = other->pos[0] - point->pos[0];
                         dz = other->pos[2] - point->pos[2];
@@ -244,7 +244,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
     if (targetCount <= 0) {
         return 0xFF;
     }
-    if (start < 0 || start >= D_80087290) {
+    if (start < 0 || start >= gPathNodeCount) {
         return 0xFF;
     }
     found = 1;
@@ -258,10 +258,10 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
         D_80087298 = start;
         return start;
     }
-    for (i = 0; i < D_80087290; i++) {
+    for (i = 0; i < gPathNodeCount; i++) {
         dist[i] = 1000000;
     }
-    point = &D_800D2350[start];
+    point = &gPathNodes[start];
     for (i = 0; i < 5; i++) {
         if (point->links[i] != 0xFF) {
             penalty = 0;
@@ -271,7 +271,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
                 }
                 penalty = 5000;
             }
-            other = D_800D2350 + point->links[i];
+            other = gPathNodes + point->links[i];
             open[count] = point->links[i];
             prev[point->links[i]] = start;
             count++;
@@ -315,7 +315,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
             } else {
                 curDist = dist[i];
                 cur = i;
-                point = &D_800D2350[cur];
+                point = &gPathNodes[cur];
                 for (i = 0, bestIndex = 0; i < 5; i++) {
                     link = point->links[i];
                     if (link != 0xFF && link != start) {
@@ -325,7 +325,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
                                 penalty = 5000;
                             }
                         }
-                        other = &D_800D2350[link];
+                        other = &gPathNodes[link];
                         dx = point->pos[0] - other->pos[0];
                         dy = point->pos[1] - other->pos[1];
                         dz = point->pos[2] - other->pos[2];
@@ -398,7 +398,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
  * D_80087298 and D_8008729C.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s16 D_80087290 = 0;
+s16 gPathNodeCount = 0;
 s16 D_80087294 = 0;
 u8 D_80087298 = 0xFF;
 u8 D_8008729C = 0xFF;

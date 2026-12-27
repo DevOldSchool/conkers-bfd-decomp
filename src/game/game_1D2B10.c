@@ -74,7 +74,7 @@ typedef struct {
 } Game1D2B10Particle;
 
 void *func_15149550(f32 *, u8, u8, u8, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_15046C80(f32 *, u16, f32, void *);
 
 void func_151A5660(TimedEffect *arg0) {
@@ -123,8 +123,8 @@ void func_151A5660(TimedEffect *arg0) {
                 angle = emitter->region->rotation * 0.7111111f;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                x = func_150ADA68() * (2.0f * emitter->region->radiusX) + -emitter->region->radiusX;
-                z = func_150ADA68() * (2.0f * emitter->region->radiusZ) + -emitter->region->radiusZ;
+                x = random_fraction() * (2.0f * emitter->region->radiusX) + -emitter->region->radiusX;
+                z = random_fraction() * (2.0f * emitter->region->radiusZ) + -emitter->region->radiusZ;
                 particle.position.x = emitter->region->x + (x * sine + z * cosine);
                 particle.position.z = emitter->region->z + (z * sine - x * cosine);
                 high = emitter->region->y + emitter->region->height;
@@ -136,10 +136,10 @@ void func_151A5660(TimedEffect *arg0) {
                 f32 sine;
                 f32 x;
 
-                angle = func_150ADA20() & 0xFF;
+                angle = random_u32() & 0xFF;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                x = func_150ADA68() * emitter->region->radiusX;
+                x = random_fraction() * emitter->region->radiusX;
                 particle.position.x = emitter->region->x + x * sine;
                 particle.position.z = emitter->region->z - x * cosine;
                 high = emitter->region->y + emitter->region->height;
@@ -151,10 +151,10 @@ void func_151A5660(TimedEffect *arg0) {
                 f32 sine;
                 f32 x;
 
-                angle = func_150ADA20() & 0xFF;
+                angle = random_u32() & 0xFF;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                x = func_150ADA68() * emitter->region->radiusX;
+                x = random_fraction() * emitter->region->radiusX;
                 particle.position.x = emitter->region->x + x * sine;
                 particle.position.z = emitter->region->z - x * cosine;
                 high = emitter->region->y + emitter->region->height;
@@ -181,18 +181,18 @@ void func_151A5660(TimedEffect *arg0) {
             } else {
                 particle.position.y = low;
             }
-            xScale = func_150ADA68() * emitter->xScaleRange + emitter->xScaleBase;
-            yScale = func_150ADA68() * emitter->yScaleRange + emitter->yScaleBase;
+            xScale = random_fraction() * emitter->xScaleRange + emitter->xScaleBase;
+            yScale = random_fraction() * emitter->yScaleRange + emitter->yScaleBase;
             particle.field0C = 22.6f * xScale;
             particle.field14 = 13.786f * xScale;
             particle.field10 = 57.969f * yScale;
             particle.field18 = 42.714f * yScale;
             particle.field1C = 118.763f * yScale;
-            particle.field24 = func_150ADA20() % (emitter->field24Range + 1) + emitter->field24Base;
-            particle.field38 = func_150ADA68() * emitter->field38Range + emitter->field38Base;
-            particle.field40 = func_150ADA68() * emitter->field40Range + emitter->field40Base;
-            particle.field44 = func_150ADA68() * emitter->field44Range + emitter->field44Base;
-            particle.field2C = func_150ADA20() % (emitter->field2CRange + 1) + emitter->field2CBase;
+            particle.field24 = random_u32() % (emitter->field24Range + 1) + emitter->field24Base;
+            particle.field38 = random_fraction() * emitter->field38Range + emitter->field38Base;
+            particle.field40 = random_fraction() * emitter->field40Range + emitter->field40Base;
+            particle.field44 = random_fraction() * emitter->field44Range + emitter->field44Base;
+            particle.field2C = random_u32() % (emitter->field2CRange + 1) + emitter->field2CBase;
             func_15149550(&particle.position.x, 10, 0, 0, arg0->unk_0C, arg0->link.group);
             emitter->pending -= 1.0f;
         } while (emitter->pending > 1.0f);
@@ -266,8 +266,8 @@ void *func_151A5D58(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, 
     effect.unk_16 = 0;
     effect.unk_17 = 6;
     effect.viewMask = 0xFF;
-    return func_1513C650(&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, func_150ADA20() & 0xFF,
-                         (func_150ADA20() & 1) + (func_150ADA20() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, arg7, group);
+    return func_1513C650(&effect, 0, 0, arg2, arg3[0], arg3[1], arg3[2], arg0, arg0, random_u32() & 0xFF,
+                         (random_u32() & 1) + (random_u32() & 1) * 2, arg5 ? 3 : 0, arg5 ? 0xFF : 0, 0, arg7, group);
 }
 
 typedef struct Game1D3420Object {
@@ -335,13 +335,13 @@ typedef struct Game1D3420Effect {
     Game1D3420Extension extension;
 } Game1D3420Effect;
 
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
-#define RANDOM_U8() ((u8)func_150ADA20())
-#define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
+#define RANDOM_U8() ((u8)random_u32())
+#define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
 void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
     BeamEffectParams spawn;
@@ -386,7 +386,7 @@ void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled,
     spawn.unk_34.x = 1.0f;
     spawn.unk_34.y = 1.0f;
     spawn.unk_34.z = 1.0f;
-    result = func_1513D2F0(&spawn, (s32)D_800A4AA0,
+    result = beam_effect_create_with_colors(&spawn, (s32)gBeamDefaultColors,
         0, 0x28, 0, 0x20, 0, 0, 0, 0x1C, arg4, group);
     if (result != NULL) {
         Game1D3420Extension *payload = &result->extension;
@@ -410,7 +410,7 @@ void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled,
     if (arg2 != 0) {
         func_1000FA64(0x1AA, owner->position[0], owner->position[1],
             owner->position[2], 0x4000, 1000, 750, D_1000EF40,
-            (s32)owner, 0, 8, func_150ADA20() & 0x300);
+            (s32)owner, 0, 8, random_u32() & 0x300);
     }
 }
 
@@ -433,7 +433,7 @@ typedef struct Game1D3800Owner {
     u8 pad120[6];
     u8 alpha;
 } Game1D3800Owner;
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
     Game1D3800Vertex *vertices;
@@ -444,7 +444,7 @@ Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
     s32 lastS;
     u8 fresh;
 
-    func_151D5D60(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(owner->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh) {
@@ -456,14 +456,14 @@ Game1D3800Vertex *func_151A6350(Game1D3800Owner *owner, s16 arg1) {
     }
     {
         // Texture t of the bottom edge.
-        // RULE-EXCEPTION: block, the ROM loads 0x7C0 into $a1 at 0x151A63D4, before the D_800DD1D8 address; with the literal at both uses the load moves down to the trunc.w.s at 0x151A6420 (score 60)
+        // RULE-EXCEPTION: block, the ROM loads 0x7C0 into $a1 at 0x151A63D4, before the gViewYawSin address; with the literal at both uses the load moves down to the trunc.w.s at 0x151A6420 (score 60)
         s16 edge = 0x7C0;
 
         // RULE-EXCEPTION: value-neutral cast, the s16 casts emit no code, but without them mfc1 $t3,$ft0 at 0x151A6428 uses $v1 and the temporaries after it shift (score 415); as s16 locals the frame is 0x48, not 0x50 (score 240)
         firstS = (s16)owner->textureStart;
         lastS = (s16)(owner->textureStart + owner->textureLength);
-        offsetZ = D_800DD1D8[arg1] * owner->scale;
-        offsetX = D_800DD1E8[arg1] * owner->scale;
+        offsetZ = gViewYawSin[arg1] * owner->scale;
+        offsetX = gViewYawCos[arg1] * owner->scale;
         vertices->x = owner->x + offsetX;
         vertices->y = owner->y;
         vertices->z = owner->z - offsetZ;

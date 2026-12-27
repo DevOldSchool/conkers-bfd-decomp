@@ -57,7 +57,7 @@ typedef struct {
     f32 second;
 } GameE2880Emitter;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
 
@@ -75,23 +75,23 @@ void func_150B54A8(TimedEffect *arg0) {
         return;
     }
     func_1502EA98(owner, 0xFF, 0xFF, 0xFF, 0x1E, 0, 0xA);
-    state->first += (0.256f + func_150ADA68() * 0.296f) * gFrameTimeStep;
+    state->first += (0.256f + random_fraction() * 0.296f) * gFrameTimeStep;
     while (state->first > 1.0f) {
         color[0] = 0xBA;
         color[1] = 0xD2;
         color[2] = 0xFF;
-        color[3] = func_150ADA20() % 126U + 0x82;
-        first = func_150ADA20();
-        second = func_150ADA20();
+        color[3] = random_u32() % 126U + 0x82;
+        first = random_u32();
+        second = random_u32();
         func_15107700(owner, (s16)(first & 0xFF), (s16)(second % 101U - 0x3F),
-                      (s16)((func_150ADA20() & 0xF) + 0xF), 4, 129.0f,
-                      func_150ADA68() * 75.0f + 35.0f, 0, 1, color, arg0->unk_0C, arg0->link.group);
+                      (s16)((random_u32() & 0xF) + 0xF), 4, 129.0f,
+                      random_fraction() * 75.0f + 35.0f, 0, 1, color, arg0->unk_0C, arg0->link.group);
         state->first -= 1.0f;
     }
-    state->second += (0.209f + func_150ADA68() * 0.18400002f) * gFrameTimeStep;
+    state->second += (0.209f + random_fraction() * 0.18400002f) * gFrameTimeStep;
     while (state->second > 1.0f) {
-        second = func_150ADA20();
-        func_15107B78(owner, (s16)(second & 0xFF), (s16)(func_150ADA20() % 101U - 0x3F), arg0->unk_0C, arg0->link.group);
+        second = random_u32();
+        func_15107B78(owner, (s16)(second & 0xFF), (s16)(random_u32() % 101U - 0x3F), arg0->unk_0C, arg0->link.group);
         state->second -= 1.0f;
     }
 }

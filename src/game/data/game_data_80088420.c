@@ -17,7 +17,7 @@
  * boundary; and after the second table come eight zero bytes and, at 0x80088530, a string that nothing
  * reads, so the end could be 0x80088530 or 0x80088540.
  * Read by: game_DAFA0 (maintained assembly, all four handler tables: native script functions 3 to 6),
- * game_C8950 (func_1509BE40 calls D_80088498 and func_1509BFB0 calls D_800884D4), game_CD5A0 (func_150A019C,
+ * game_C8950 (event_script_query calls gEventQueryHandlers and event_script_command calls gEventCommandHandlers), game_CD5A0 (func_150A019C,
  * the two u16 tables).
  * Counts: 15 entries in each handler table; the index is bits 12-15 of a descriptor less one (game_DAFA0
  * does not call class 0; the two C callers do not test for it). Six entries in each u16 table by fit: the index is a 4-bit field with no bound in the
@@ -124,9 +124,9 @@ s32 (*D_8008845C[15])(s32, s32 *) = {
 };
 
 /* The handlers of native functions 5 and 6: the descriptor without its class, a command and the address of
- * the argument words. func_1509BE40 and func_1509BFB0 of game_C8950 call them from C with D_800D2F60 as the
+ * the argument words. event_script_query and event_script_command of game_C8950 call them from C with D_800D2F60 as the
  * argument words. */
-s32 (*D_80088498[15])(s32, s32, s32 *) = {
+s32 (*gEventQueryHandlers[15])(s32, s32, s32 *) = {
     func_1509C7C8,
     func_15099C14,
     (s32 (*)(s32, s32, s32 *))func_1509ED74,
@@ -143,7 +143,7 @@ s32 (*D_80088498[15])(s32, s32, s32 *) = {
     func_1509DBBC,
     (s32 (*)(s32, s32, s32 *))func_1509E3DC,
 };
-s32 (*D_800884D4[15])(s32, s32, s32 *) = {
+s32 (*gEventCommandHandlers[15])(s32, s32, s32 *) = {
     func_1509C440,
     func_15097A8C,
     (s32 (*)(s32, s32, s32 *))func_1509E900,

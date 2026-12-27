@@ -37,7 +37,7 @@ typedef struct Game1D43B0Emitter {
 
 void *memcpy(void *, const void *, u32);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
-f32 func_150ADA68();
+f32 random_fraction();
 
 void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
     ModelEffect *result;
@@ -88,13 +88,13 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
     desc.fadeTime = 0x20;
     desc.fadeRate = 7;
     while (count--) {
-        pitch = func_150ADA20() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
-        yaw = func_150ADA20() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
+        pitch = random_u32() % (u32)(arg0->pitchRange + 1) + arg0->pitchBase;
+        yaw = random_u32() % (u32)(arg0->yawRange + 1) + arg0->yawBase;
         sinPitch = effect_cos_byte(pitch - 64);
         cosPitch = effect_cos_byte(pitch);
         sinYaw = effect_cos_byte(yaw - 64);
         cosYaw = effect_cos_byte(yaw);
-        speed = func_150ADA68() * arg0->radius;
+        speed = random_fraction() * arg0->radius;
         horizontal = speed * cosYaw;
         desc.position.x = arg0->position.x + horizontal * sinPitch;
         desc.position.y = arg0->position.y - speed * sinYaw;
@@ -102,8 +102,8 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
         switch (arg1) {
         case 0: {
             f32 a;
-            a = func_150ADA68() * arg0->speedRange + arg0->speedBase;
-            speed = func_150ADA68() * arg0->upRange + arg0->upBase;
+            a = random_fraction() * arg0->speedRange + arg0->speedBase;
+            speed = random_fraction() * arg0->upRange + arg0->upBase;
             desc.velocity.x = a * sinPitch;
             desc.velocity.y = speed;
             desc.velocity.z = a * cosPitch;
@@ -111,7 +111,7 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
             break;
         case 1: {
             f32 h;
-            speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
+            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
             h = speed * cosYaw;
             desc.velocity.x = h * sinPitch;
             desc.velocity.y = -speed * sinYaw;
@@ -122,17 +122,17 @@ void func_151A6F00(Game1D43B0Emitter *arg0, u8 arg1, u8 arg2, s32 group) {
             desc.velocity = arg0->direction;
             break;
         case 3:
-            speed = func_150ADA68() * arg0->speedRange + arg0->speedBase;
+            speed = random_fraction() * arg0->speedRange + arg0->speedBase;
             desc.velocity.x = arg0->direction.x * speed;
             desc.velocity.y = arg0->direction.y * speed;
             desc.velocity.z = arg0->direction.z * speed;
             break;
         }
-        size = desc.unk_08 = desc.unk_0C = func_150ADA68() * arg0->sizeRange + arg0->sizeBase;
+        size = desc.unk_08 = desc.unk_0C = random_fraction() * arg0->sizeRange + arg0->sizeBase;
         desc.unk_00 = size * 30.0f;
-        desc.gravity = func_150ADA68() * arg0->spinRange + arg0->spinBase;
-        desc.rotationSpeed.x = func_150ADA68() * arg0->rollRange + arg0->rollBase;
-        desc.rotationSpeed.z = func_150ADA68() * arg0->rollRange + arg0->rollBase;
+        desc.gravity = random_fraction() * arg0->spinRange + arg0->spinBase;
+        desc.rotationSpeed.x = random_fraction() * arg0->rollRange + arg0->rollBase;
+        desc.rotationSpeed.z = random_fraction() * arg0->rollRange + arg0->rollBase;
         result = func_15132A4C(&desc, 0, 0, 0x10, arg2, group);
         if (result != NULL) {
             state = (Game1D43B0Entry *)(result + 1);
@@ -225,7 +225,7 @@ s32 func_151A743C(Game1D4140State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4)
                 alternate = 1;
             }
             func_1514AB5C(arg1, arg4, arg3, arg0->scale * 35.0f,
-                         func_150ADA20() % 3U + 2,
+                         random_u32() % 3U + 2,
                          arg0->scale, arg0->scale * 0.5f,
                          arg0->scale, arg0->scale * 0.5f,
                          state->first, state->last, alternate);

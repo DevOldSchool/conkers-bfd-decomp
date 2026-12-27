@@ -72,9 +72,9 @@ void func_151177C0(PlacedObject *arg0) {
     arg0->state &= ~3;
     arg0->state |= state;
 }
-f32 func_15047C00(f32);                             /* extern */
-f32 func_15047D60(f32);                             /* extern */
-s32 func_150AD9A0(s32, s32, s32);              /* extern */
+f32 cosf(f32);                             /* extern */
+f32 sinf(f32);                             /* extern */
+s32 math_approximate_length(s32, s32, s32);              /* extern */
 
 void func_151179BC(PlacedObject *arg0) {
     s16 x;
@@ -110,7 +110,7 @@ void func_151179BC(PlacedObject *arg0) {
         arg0->z = z;
         return;
     }
-    cur = func_150AD9A0(x - arg0->x, y - arg0->y, z - arg0->z);
+    cur = math_approximate_length(x - arg0->x, y - arg0->y, z - arg0->z);
     if (state == 3) {
         if (speed < 0) {
             dist = -speed;
@@ -146,12 +146,12 @@ void func_151179BC(PlacedObject *arg0) {
         }
     }
     if (cur != dist) {
-        cx = func_15047C00(arg0->angleX * 0.017453292f);
-        sx = func_15047D60(arg0->angleX * 0.017453292f);
-        cy = func_15047C00(arg0->angleY * 0.017453292f);
-        sy = func_15047D60(arg0->angleY * 0.017453292f);
-        cz = func_15047C00(arg0->angleZ * 0.017453292f);
-        sz = func_15047D60(arg0->angleZ * 0.017453292f);
+        cx = cosf(arg0->angleX * 0.017453292f);
+        sx = sinf(arg0->angleX * 0.017453292f);
+        cy = cosf(arg0->angleY * 0.017453292f);
+        sy = sinf(arg0->angleY * 0.017453292f);
+        cz = cosf(arg0->angleZ * 0.017453292f);
+        sz = sinf(arg0->angleZ * 0.017453292f);
         if (speed < 0) {
             dist = -dist;
         }
@@ -210,8 +210,8 @@ void func_15117D3C(PlacedObject *arg0, Actor *arg1) {
         }
     }
 }
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 
 void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
                    f32 *arg4) {
@@ -228,14 +228,14 @@ void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
         arg3 = 0.0f;
     }
     angle = arg0->angleX * 0.017453292f;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     arg4[0] = arg1;
     arg4[1] = (arg2 * cosine) - (arg3 * sine);
     arg4[2] = (arg2 * sine) + (arg3 * cosine);
     angle = arg0->angleY * 0.017453292f;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     x = arg4[0];
     arg4[0] = (arg4[2] * sine) + (x * cosine);
     arg4[2] = (arg4[2] * cosine) + (-x * sine);
@@ -243,8 +243,8 @@ void func_15117DA4(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3,
     arg4[1] += (f32)arg0->y;
     arg4[2] += (f32)arg0->z;
 }
-void func_15060A30(s32, void *);
-void func_15114D24(void *, s32, s32, s16, s32, s32);
+void actor_play_sound(s32, void *);
+void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 
 void func_15117F3C(Game144C70MotionState *arg0) {
     f32 open;
@@ -368,7 +368,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     func_15117DA4((PlacedObject *)arg0, x, y, z, pos);
     found = NULL;
     if (state != 3 && state != 1) {
-        for (i = 0; i < D_8008FD8C; i++) {
+        for (i = 0; i < gPlayerCountWithBots; i++) {
             actor = &gActors[i];
             if (actor->parentIndexPlusOne != 0) {
                 continue;
@@ -399,7 +399,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
         }
     }
     if (found == NULL && state == 2) {
-        for (i = 0; i < D_8008FD8C; i++) {
+        for (i = 0; i < gPlayerCountWithBots; i++) {
             other = &gActors[i];
             if (other->extension->unk6B != 0) {
                 found = other;
@@ -409,7 +409,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
     }
     if (found != NULL || state == 2) {
         if (found != NULL && !started) {
-            func_15060A30(0x16B, found);
+            actor_play_sound(0x16B, found);
         }
         if (!flag4) {
             state = 2;
@@ -439,7 +439,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                 }
                 accel += 0.03f;
                 if (accel > 0.2f && arg0->sound == 0) {
-                    func_15114D24(arg0, sound, 0x7D00, 0x5DC, 0xDAC, 0);
+                    placed_object_play_sound(arg0, sound, 0x7D00, 0x5DC, 0xDAC, 0);
                 }
                 arg0->angle += speed;
                 if (arg0->angle >= open) {
@@ -448,7 +448,7 @@ void func_15117F3C(Game144C70MotionState *arg0) {
                     started = 0;
                     speed = 0.0f;
                     accel = 0.0f;
-                    func_15114D24(arg0, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
+                    placed_object_play_sound(arg0, 0x14, 0x7D00, 0x5DC, 0xDAC, 4);
                     if (found != NULL) {
                         found->extension->unk6B = 0;
                     }
@@ -540,7 +540,7 @@ void func_1518804C(s32, f32);
 void func_1511F990(void *, s32);
 s32 func_15022B08(s32, s32);
 void func_1000E75C(s32);
-void func_15114D24(void *, s32, s32, s16, s32, s32);
+void placed_object_play_sound(void *, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -644,12 +644,12 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
         arg0->state &= ~3;
         arg0->state |= mode;
         if (sound != 0) {
-            func_15114D24(arg0, sound, 0x5DC0, 0x9C4, 0x1194, 0);
+            placed_object_play_sound(arg0, sound, 0x5DC0, 0x9C4, 0x1194, 0);
         }
     }
     arg0->unk_84.f = speed;
-    if (D_800BE9B4 != 0 || angle != arg0->angleY) {
-        if (D_800C35EA[0] == 1 && func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
+    if (gLevelStartKind != 0 || angle != arg0->angleY) {
+        if (gCutsceneState[0] == 1 && func_15022B08(arg0 - gPlacedObjects, 0) != 0) {
             angle = arg0->angleY;
         } else {
             arg0->angleY = angle;
@@ -763,7 +763,7 @@ void func_15118F24(PlacedObject *arg0) {
         arg0->state |= mode;
     }
     arg0->unk_84.f = speed;
-    if (D_800BE9B4 != 0 || angle != arg0->angleZ) {
+    if (gLevelStartKind != 0 || angle != arg0->angleZ) {
         arg0->angleZ = angle;
         index = (arg0->settings.w >> 24) & 0xFF;
         if (index != 0 && openAngle != 0) {
@@ -1036,7 +1036,7 @@ void func_15119938(Game144C70VertexState *arg0) {
                 angle = 5.0f;
             } else {
                 sine = math_sin_byte(arg0->timer >> 1);
-                angle = func_15047D60(angle) * (2.0f * sine) + 5.0f;
+                angle = sinf(angle) * (2.0f * sine) + 5.0f;
             }
             rot[i][0] = math_sin_byte(angle);
             rot[i][1] = math_cos_byte(angle);

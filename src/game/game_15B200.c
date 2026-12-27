@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-f32 func_150AD930(void *);
+f32 vector_magnitude(void *);
 
 typedef struct Game15B200CameraSettings {
     u8 unk_0[8];
@@ -86,7 +86,7 @@ void func_1512DD50(Game15B200Actor *actor) {
     vector.x = 2.0f * dx;
     vector.y = 2.0f * dy;
     vector.z = 2.0f * dz;
-    camera->inverse = 1.0f / func_150AD930(&vector);
+    camera->inverse = 1.0f / vector_magnitude(&vector);
     camera->direction.x = camera->inverse * vector.x;
     camera->direction.y = camera->inverse * vector.y;
     camera->direction.z = camera->inverse * vector.z;

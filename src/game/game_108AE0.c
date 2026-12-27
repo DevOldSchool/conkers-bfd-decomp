@@ -38,7 +38,7 @@ typedef struct Game108AE0Owner {
 } Game108AE0Owner;
 
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
     void *vertices;
@@ -51,7 +51,7 @@ void *func_150DB714(Game108AE0Owner *owner, s16 bufferIndex) {
     Game108320Payload *values;
     u8 fresh;
 
-    func_151D5D60(owner->buffers, bufferIndex, 0x40, &vertices, &fresh);
+    double_buffer_get(owner->buffers, bufferIndex, 0x40, &vertices, &fresh);
     result = vertices;
     if (vertices != 0) {
         if (fresh != 0) {

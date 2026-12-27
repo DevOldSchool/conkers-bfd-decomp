@@ -16,12 +16,12 @@
 
 /* Raw identity-matrix entry reads only a0. Legacy callers also forward
  * an unused a1, so retain an unspecified argument list for those calls. */
-void func_150A7BC0();
+void matrix_identity();
 
 void *memcpy(void *, const void *, u32);
 /* Raw callee forwards full-width a0 and stores full-width a1. */
 s32 func_1503F62C(s32, s32, void *, void *, void **, void *, struct AttachedModel **);
-void *func_1515D480(s32);
+void *light_alloc_array(s32);
 
 s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mask, s32 arg5, s32 arg6, s32 group) {
     s32 var_s0;
@@ -45,9 +45,9 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mas
     memcpy(&temp_v0->flags, (u8 *) arg0, 0x58);
     func_1503F62C(temp_v0->modelId, temp_v0->animationSet, &temp_v0->unk_6C, &temp_v0->unk_70, &temp_v0->unk_74, &temp_v0->unk_78, &temp_v0->model);
     temp_s0 = temp_v0->matrices[0];
-    func_150A7BC0(temp_s0);
+    matrix_identity(temp_s0);
     temp_s1 = temp_v0->matrices[1];
-    func_150A7BC0(temp_s1);
+    matrix_identity(temp_s1);
     temp_v0->model->parentMatrix[0] = temp_s0;
     temp_v0->model->parentMatrix[1] = temp_s1;
     func_1503F5B8(temp_v0->model, 1, arg1, animationSpeed, 0.0f, 0);
@@ -60,9 +60,9 @@ s32 func_15157010(s32 arg0, s32 arg1, f32 animationSpeed, s32 maxLights, s32 mas
     temp_v0->lights.ambient = 0;
     if (maxLights != 0) {
         for (var_s1 = 0; var_s1 <= gViewLastIndex; var_s1++) {
-            temp_v0->lights.lights[var_s1] = func_1515D480(maxLights);
+            temp_v0->lights.lights[var_s1] = light_alloc_array(maxLights);
         }
-        temp_v0->lights.ambient = func_1515D440();
+        temp_v0->lights.ambient = light_alloc_ambient();
     }
     return (s32) temp_v0;
 }
@@ -87,7 +87,7 @@ void func_15157248(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
     func_1518CA04(arg0->modelId);
     func_1503F7B8(arg0->model);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_1515728C(AnimatedModelEffect *arg0) {
     func_151571C4(arg0);
@@ -230,7 +230,7 @@ Gfx *func_15157420(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewport) {
     gdl = render_set_prim_color(gdl, 0, 0, red0, green0, blue0, alpha0, &sync);
     gdl = render_set_combine_mode(gdl, arg1->combine, &sync);
     gdl = render_set_other_mode(gdl, arg1->state | 0x80000 | 0x2000 | 0xC00 | arg1->flags34 | arg1->flags38,
-                        D_800A4AC8[arg1->presetIndex][0] | D_800A4AC8[arg1->presetIndex][1], &sync);
+                        gRenderModes[arg1->presetIndex][0] | gRenderModes[arg1->presetIndex][1], &sync);
     if (arg1->flags & 2) {
         if (arg1->flags & 4) {
             attached = 1;
@@ -262,7 +262,7 @@ Gfx *func_15157420(Gfx *gdl, Game1844C0RenderActor *arg1, s16 viewport) {
 }
 
 s32 func_15157860(s32 arg0) {
-    func_150A7BC0((s32)((u8 *)arg0 + (gFrameBufferIndex << 6) + 0x7C), arg0);
+    matrix_identity((s32)((u8 *)arg0 + (gFrameBufferIndex << 6) + 0x7C), arg0);
     return 1;
 }
 void effect_send_event(void *arg0, s32 arg1, s32 arg2, u8 arg3);
@@ -284,14 +284,14 @@ s32 func_15157898(void *arg0, void *arg1, s32 arg2, f32 animationSpeed, s32 maxL
     return sp2C;
     }
 }
-/* Call context: func_150A8050: unique active project prototype */
-void func_150A8050(void *, f32, f32, f32);
+/* Call context: matrix_rotate: unique active project prototype */
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_15157918(AnimatedModelEffect *arg0) {
     f32 *rotation;
 
     rotation = (f32 *)(arg0 + 1);
-    func_150A8050(arg0->matrices[gFrameBufferIndex], rotation[0], rotation[1], rotation[2]);
+    matrix_rotate(arg0->matrices[gFrameBufferIndex], rotation[0], rotation[1], rotation[2]);
     arg0->matrices[gFrameBufferIndex][12] = arg0->position.x;
     arg0->matrices[gFrameBufferIndex][13] = arg0->position.y;
     arg0->matrices[gFrameBufferIndex][14] = arg0->position.z;
@@ -378,7 +378,7 @@ s32 func_15157DC8(AnimatedModelEffect *arg0) {
     return 1;
 }
 void func_15157DEC(AnimatedModelEffect *arg0, Game1844C0Transform *arg1) {
-    func_150A8050(arg0->matrices[gFrameBufferIndex], arg1->angles.x, arg1->angles.y, arg1->angles.z);
+    matrix_rotate(arg0->matrices[gFrameBufferIndex], arg1->angles.x, arg1->angles.y, arg1->angles.z);
     arg0->matrices[gFrameBufferIndex][12] = arg0->position.x;
     arg0->matrices[gFrameBufferIndex][13] = arg0->position.y;
     arg0->matrices[gFrameBufferIndex][14] = arg0->position.z;
@@ -406,8 +406,8 @@ Game1844C0DisplayCommand *func_15157F80(Game1844C0DisplayCommand *arg0, s32 arg1
 }
 
 Game1844C0DisplayCommand *func_15157FE8(Game1844C0DisplayCommand *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380007; command->word1 = &D_800BE628[arg2].matrices[gFrameBufferIndex]; }
-    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380005; command->word1 = D_800DC2A0[gFrameBufferIndex] + (arg2 << 6); }
+    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380007; command->word1 = &gViews[arg2].matrices[gFrameBufferIndex]; }
+    { Game1844C0DisplayCommand *command = arg0++; command->word0 = 0xDA380005; command->word1 = gViewMatrices[gFrameBufferIndex] + (arg2 << 6); }
     return arg0;
 }
 void func_15158078(s32 arg0, u8 arg1) {

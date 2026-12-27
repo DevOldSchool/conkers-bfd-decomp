@@ -106,7 +106,7 @@ void func_151B5E8C(void) {
 
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-f32 func_15047D60(f32);
+f32 sinf(f32);
 s8 func_15133894(void *);
 
 typedef struct Game1E30A0Wobble { f32 a; f32 b; } Game1E30A0Wobble;
@@ -120,7 +120,7 @@ void func_151B5E94(Game1E30A0Actor *arg0) {
         sound_play(0x502, 0x5DC0U, 0, 0, -1, (s32)arg0->x, (s32)arg0->y, (s32)arg0->z, 0x64, 0x1F4);
     }
     if (values->a < 12.566371f) {
-        f32 t = func_15047D60(values->a);
+        f32 t = sinf(values->a);
         value = values->b + (t * (0.05f * values->b));
         arg0->f1C = value;
         arg0->f18 = value;

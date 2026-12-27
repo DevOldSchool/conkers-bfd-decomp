@@ -74,7 +74,7 @@ const Game1865D0EmitterPreset D_800A636C[1] = {
 void func_1519F400(ActorStateEffect *arg0);
 
 void func_15158D00(ActorStateEffect *arg0) {
-    func_1514EDF0(arg0, arg0->actor);
+    actor_detach_effect(arg0, arg0->actor);
     effect_free(arg0);
 }
 s32 func_15159084(Actor *, u8);

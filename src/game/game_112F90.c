@@ -7,8 +7,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_call_singletons.md
  */
 
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 void func_150E4514(s32);
 s32 guRandom(void);
 void func_150E1AB0(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32,
@@ -74,11 +74,11 @@ void func_150E5AE0(void) {
                     angleInt2 += 180.0f;
                 }
                 radians1 = (f32) angleInt1 * 0.017453292f;
-                x1 = func_15047D60(radians1) * 3000.0f;
-                z1 = func_15047C00(radians1) * 3000.0f;
+                x1 = sinf(radians1) * 3000.0f;
+                z1 = cosf(radians1) * 3000.0f;
                 radians2 = (f32) angleInt2 * 0.017453292f;
-                x2 = func_15047D60(radians2) * 3000.0f;
-                z2 = func_15047C00(radians2) * 3000.0f;
+                x2 = sinf(radians2) * 3000.0f;
+                z2 = cosf(radians2) * 3000.0f;
                 x1 += gCameras->position.x;
                 height1 += gCameras->position.y;
                 z1 += gCameras->position.z;

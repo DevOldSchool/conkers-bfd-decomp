@@ -191,7 +191,7 @@ typedef struct Game1CC440Spawn {
 } Game1CC440Spawn;
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 u8 func_151D8E20(void);
 s32 func_1519EF90(u8 *, u8, u8 *);
 
@@ -244,7 +244,7 @@ s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
     config.color[0] = color[0];
     config.color[1] = color[1];
     config.color[2] = color[2];
-    result = func_15147A80(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
+    result = trail_effect_create(&spawn, (void *)0x50, 0x24, 5, 5, 5, 0, 0,
                            (s32)&owner->unk_34, 0xFF, 1);
     if (result != 0) {
         memcpy(result->link98, &config, 0x50U);
@@ -512,7 +512,7 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
             point->delay = config->delay;
             point->alpha = 0xFF;
             point->unk_16 = config->field28;
-            random = func_150ADA20();
+            random = random_u32();
             config->field28 = config->field28 + config->field44 + random % (config->field45 + 1);
             point->x += point->velocity.x * scale;
             point->z += point->velocity.z * scale;
@@ -567,8 +567,8 @@ typedef struct Game1CC440Vertex {
     u8 r, g, b, a;
 } Game1CC440Vertex;
 
-void func_151D5D60(void **, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void **, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -601,7 +601,7 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *gdl, s16 arg2) {
     f32 offsetZ;
 
     if (arg0->count >= 2) {
-        func_151D5D60(&arg0->buffer, arg2, (arg0->capacity * 3 + 18) * sizeof(Game1CC440Vertex), (void **)&vtx, NULL);
+        double_buffer_get(&arg0->buffer, arg2, (arg0->capacity * 3 + 18) * sizeof(Game1CC440Vertex), (void **)&vtx, NULL);
         if (vtx != NULL) {
             config = (Game1CC440Config *)arg0->link98;
             points = arg0->points;
@@ -643,12 +643,12 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *gdl, s16 arg2) {
                     remaining--;
                 } while (remaining != 0 && cursor != arg0->head);
             }
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[57], 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[57], 0, 0, 0, 0, 0x39, 0, 0, &flag, 0x3E);
             gdl = render_set_geometry_mode(gdl, 1, 0x160600);
             gdl = render_set_env_color(gdl, config->color[0], config->color[1], config->color[2], 0xFF, &flag);
             gdl = render_set_prim_color(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0, &flag);
             gdl = render_set_combine_mode(gdl, 7, &flag);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {

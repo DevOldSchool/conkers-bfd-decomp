@@ -18,7 +18,7 @@ s32 func_150C19C0(void *arg0, Actor *arg1, u8 arg2) {
         index = 0x15;
         break;
     }
-    func_15142314(arg1->jointMatrices, index, arg0);
+    matrix_get_position(arg1->jointMatrices, index, arg0);
     return 1;
 }
 s32 func_150C1A2C(s32 arg0, s32 arg1) {
@@ -51,7 +51,7 @@ typedef struct GameEEE70SpawnPacket {
 
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
     Vec3f position;
@@ -102,30 +102,30 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
         packet.actorKey = owner->unique_id;
         packet.fadeTime = 0x10;
         packet.fadeRate = 0xF;
-        count = (func_150ADA20() & 7) + 5;
+        count = (random_u32() & 7) + 5;
         direction = count - 1;
         if (count != 0) {
             do {
-                angle = func_150ADA20() & 0xFF;
-                speed = (func_150ADA68() * 0.9f + 0.1f) * 9.0f * average;
+                angle = random_u32() & 0xFF;
+                speed = (random_fraction() * 0.9f + 0.1f) * 9.0f * average;
                 cosine = effect_cos_byte(angle - 0x40);
                 sine = effect_cos_byte(angle);
-                packet.timer = (func_150ADA20() & 0xF) + 0x1E;
+                packet.timer = (random_u32() & 0xF) + 0x1E;
                 packet.position.x = radius * cosine + position.x;
                 packet.position.y = owner->groundY + 2.0f;
                 packet.position.z = radius * sine + position.z;
                 packet.velocity.x = speed * cosine;
                 packet.velocity.y = 2.0f * speed;
                 packet.velocity.z = speed * sine;
-                size = (func_150ADA68() * 0.9f + 0.1f) * average * 1.5f;
+                size = (random_fraction() * 0.9f + 0.1f) * average * 1.5f;
                 packet.unk_08 = size;
                 packet.unk_0C = size;
                 packet.unk_00 = size;
-                packet.rotation.x = func_150ADA68() * 360.0f;
-                packet.rotation.y = func_150ADA68() * 360.0f;
-                packet.rotation.z = func_150ADA68() * 360.0f;
-                packet.rotationSpeed.x = 25.0f - func_150ADA68() * 50.0f;
-                packet.rotationSpeed.y = 25.0f - func_150ADA68() * 50.0f;
+                packet.rotation.x = random_fraction() * 360.0f;
+                packet.rotation.y = random_fraction() * 360.0f;
+                packet.rotation.z = random_fraction() * 360.0f;
+                packet.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
+                packet.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
                 result = func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 4, 0xFF, 0);
                 if (result != NULL) {
                     *(f32 *)(result + 1) = owner->groundY;
@@ -166,7 +166,7 @@ s32 func_150C1E34(s32 arg0, s32 arg1, f32 arg2, f32 arg3,
     func_151429E0(0, &packet.colors[3], &packet.colors[4], &packet.colors[5]);
     packet.colors[6] = 0xFF;
     packet.colors[7] = 0xFF;
-    packet.colors[8] = (func_150ADA20() & 0xF) + 0xC;
+    packet.colors[8] = (random_u32() & 0xF) + 0xC;
     packet.colors[9] = 1;
     func_1518CA80(&packet, 1);
     return 1;

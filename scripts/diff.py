@@ -223,6 +223,15 @@ def require_c_implementation(source: Path, identifier: str) -> None:
         )
 
 
+def main_comparison_inputs(source: str) -> dict[str, str]:
+    """Fingerprint the layout inputs and the symbol file that resolves main's names."""
+    inputs = layout_check.failure_inputs(ROOT, source)
+    symbols = linked_aliases.SYMBOL_FILES["main"]
+    if (ROOT / symbols).is_file():
+        inputs[symbols] = hashlib.sha256((ROOT / symbols).read_bytes()).hexdigest()
+    return inputs
+
+
 def prepare_main_comparison(source: Path, candidate: Path, reference: Path, assembly: Path,
                             symbol: str, start: int, size: int, *,
                             deferred_symbol: str | None = None) -> tuple[Path, Path] | None:
@@ -231,13 +240,14 @@ def prepare_main_comparison(source: Path, candidate: Path, reference: Path, asse
     Nothing here changes a function's extent or supplies missing instructions.
     This snapshot is never used by watch, which rebuilds the live focused object.
     """
-    if not linked_aliases.main_eligible(candidate, reference, symbol, size):
+    if not linked_aliases.main_eligible(candidate, reference, symbol, size,
+                                        linked_aliases.reviewed_names(ROOT, "main")):
         return None
     relative = source.relative_to(ROOT).as_posix()
     # The ordinary finish layout gate materializes these after its focused
     # comparison. This proof needs the same generated raw neighbors earlier.
     prepare_nonmatching_asm.materialize("us", relative)
-    inputs = layout_check.failure_inputs(ROOT, relative)
+    inputs = main_comparison_inputs(relative)
     content = source.read_text(encoding="utf-8")
     if deferred_symbol is not None:
         content = activate_deferred_candidate(content, source, deferred_symbol)
@@ -255,7 +265,7 @@ def prepare_main_comparison(source: Path, candidate: Path, reference: Path, asse
         # Keep focused-zero/layout-failure diagnostics and archived deferral
         # working. No mixed proof is granted; finish still rejects this layout.
         pair = None
-    if inputs != layout_check.failure_inputs(ROOT, relative):
+    if inputs != main_comparison_inputs(relative):
         raise ValueError("main comparison inputs changed during proof; rebuild the candidate")
     return pair
 
@@ -298,10 +308,11 @@ def prepare_game_comparison(source: Path, candidate: Path, reference: Path, asse
                             symbol: str, start: int, size: int, *,
                             deferred_symbol: str | None = None) -> tuple[Path, Path] | None:
     """Build complete, fresh GAME context without trusting focused/cache layout."""
-    if not linked_aliases.game_eligible(candidate, reference, symbol, size):
+    names = linked_aliases.reviewed_names(ROOT, "game")
+    if not linked_aliases.game_eligible(candidate, reference, symbol, size, names):
         return None
     relative = source.relative_to(ROOT).as_posix()
-    linked_aliases.game_context(ROOT, relative, symbol, start, size)
+    linked_aliases.game_context(ROOT, relative, symbol, start, size, names)
     prepare_nonmatching_asm.materialize("us", relative)
     inputs = game_comparison_inputs(relative, assembly)
     content = source.read_text(encoding="utf-8")

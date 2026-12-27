@@ -43,9 +43,9 @@ typedef struct Game1DEF60Emitter {
     } link;
 } Game1DEF60Emitter;
 
-f32 func_150ADA68(void);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
-void func_15143134(const f32 *, f32 *, s32);
+f32 random_fraction(void);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void func_151B1B34(Game1DEF60Emitter *arg0) {
     struct Game1DEF60Link *link;
@@ -56,18 +56,18 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
     Vec3f right;
 
     link = &arg0->link;
-    link->accum += (697.0f + func_150ADA68() * 342.0f) * 0.001f * gFrameTimeStep;
+    link->accum += (697.0f + random_fraction() * 342.0f) * 0.001f * gFrameTimeStep;
     if (link->accum > 1.0f) {
         if (link->owner->jointMatrices != NULL) {
             {
                 Vec3f leftOffset = D_8008FAD0;
 
-                func_15143134(&leftOffset.x, &left.x, (s32)&link->owner->jointMatrices[32]);
+                matrix_transform_offset(&leftOffset.x, &left.x, (s32)&link->owner->jointMatrices[32]);
             }
             {
                 Vec3f rightOffset = D_8008FADC;
 
-                func_15143134(&rightOffset.x, &right.x, (s32)&link->owner->jointMatrices[25]);
+                matrix_transform_offset(&rightOffset.x, &right.x, (s32)&link->owner->jointMatrices[25]);
             }
             descriptor.texture = 0x29;
             descriptor.modes = 0xE03;
@@ -95,17 +95,17 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
             descriptor.unk_24 = 1.0270001f;
             spin = 0.924f;
             do {
-                descriptor.timer = func_150ADA20() % 41U + 0x1E;
-                descriptor.alpha = func_150ADA20() % 156U + 0x64;
-                descriptor.halfWidth = descriptor.halfHeight = func_150ADA68() * 104.0f + 199.0f;
+                descriptor.timer = random_u32() % 41U + 0x1E;
+                descriptor.alpha = random_u32() % 156U + 0x64;
+                descriptor.halfWidth = descriptor.halfHeight = random_fraction() * 104.0f + 199.0f;
                 {
                     f32 *origin;
                     u8 heading;
                     s16 yaw;
 
-                    origin = (func_150ADA20() & 1) ? &left.x : &right.x;
+                    origin = (random_u32() & 1) ? &left.x : &right.x;
                     heading = (link->owner->facingAngle >> 8) + 0x40;
-                    yaw = func_150ADA20() % 100U + heading - 0x31;
+                    yaw = random_u32() % 100U + heading - 0x31;
                     math_polar_to_xy(yaw, 36.0f, &descriptor.position.x, &descriptor.position.z);
                     /* The reference stores 0.0f to descriptor+0x34 here
                        (151B1E2C) before the origin copy below overwrites it. */
@@ -113,18 +113,18 @@ void func_151B1B34(Game1DEF60Emitter *arg0) {
                     descriptor.position.x += origin[0];
                     descriptor.position.y = origin[1];
                     descriptor.position.z += origin[2];
-                    math_polar_to_xy(yaw, (func_150ADA68() * 1497.0f + 995.0f) * 0.01f,
+                    math_polar_to_xy(yaw, (random_fraction() * 1497.0f + 995.0f) * 0.01f,
                                   &descriptor.velocity.x, &descriptor.velocity.z);
                     descriptor.velocity.y = 0.0f;
                 }
                 descriptor.flags &= ~0xC0;
-                if (func_150ADA20() & 1) {
+                if (random_u32() & 1) {
                     descriptor.flags |= 0x40;
                 }
-                if (func_150ADA20() & 1) {
+                if (random_u32() & 1) {
                     descriptor.flags |= 0x80;
                 }
-                result = func_15130374(&descriptor, 1, 4, arg0->field0C, arg0->group);
+                result = sprite_effect_create(&descriptor, 1, 4, arg0->field0C, arg0->group);
                 if (result != NULL) {
                     memcpy(result + 0xA8, &spin, 4);
                 }

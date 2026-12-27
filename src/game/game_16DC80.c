@@ -25,7 +25,7 @@ typedef struct Game16DC80Object {
     Game16DC80Inner inner;
 } Game16DC80Object;
 
-/* Not read: a copy of the default corner colours D_800A4AA0. It runs without a
+/* Not read: a copy of the default corner colours gBeamDefaultColors. It runs without a
  * gap into this unit's first literal at 0x800A51F8, which is not a 16-byte
  * address, so both are in one object.
  * Evidence: docs/evidence/data-layout/game_unread_data.md
@@ -38,7 +38,7 @@ const s16 D_800A51D0[4][5] = {
 };
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D524();
+void *beam_effect_create();
 
 s32 func_151407D0(void *arg0, u32 arg1, BeamEffectParams *arg2,
     u8 arg3, u8 arg4, u8 arg5, u8 arg6, s8 arg7, u8 arg8, s32 group) {
@@ -48,7 +48,7 @@ s32 func_151407D0(void *arg0, u32 arg1, BeamEffectParams *arg2,
 
     arg2->callbackSet = 3;
     arg2->flags |= 0x40400000;
-    result = (s32) func_1513D524(arg2, arg3, arg4, arg5, 1, arg6, arg1, arg8, group);
+    result = (s32) beam_effect_create(arg2, arg3, arg4, arg5, 1, arg6, arg1, arg8, group);
     inner = (Game16DC80Inner *)(result + 0x110);
     if (result != 0) {
         memcpy(inner, arg0, arg1);
@@ -65,8 +65,8 @@ copy_done:
     return result;
 }
 Vec3f *camera_get_position(s32);
-s32 func_15144CEC(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
-void func_151D5D60(void **, s16, s32, void **, u8 *);
+s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
+void double_buffer_get(void **, s16, s32, void **, u8 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 f32 sqrtf(f32);
@@ -114,9 +114,9 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
     inner->y[arg1] = -1;
     inner->x[arg1] = -1;
     if (arg0->flags & 2) {
-        visible = func_15144CEC(&arg0->start.x, screen, &depth, &unusedDepth, &scale, arg1);
-        if (visible == 0 || screen[0] < D_800BE628[arg1].left || D_800BE628[arg1].right < screen[0] ||
-            screen[1] < D_800BE628[arg1].top || D_800BE628[arg1].bottom < screen[1]) {
+        visible = view_project_point(&arg0->start.x, screen, &depth, &unusedDepth, &scale, arg1);
+        if (visible == 0 || screen[0] < gViews[arg1].left || gViews[arg1].right < screen[0] ||
+            screen[1] < gViews[arg1].top || gViews[arg1].bottom < screen[1]) {
             return NULL;
         }
         target = camera_get_position(arg1);
@@ -125,7 +125,7 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
         {
             u8 fresh;
 
-            func_151D5D60((void **)arg0->buffers, arg1, sizeof(arg0->quad), (void **)&vtx, &fresh);
+            double_buffer_get((void **)arg0->buffers, arg1, sizeof(arg0->quad), (void **)&vtx, &fresh);
             result = vtx;
             if (vtx != NULL) {
                 if (fresh) {
@@ -190,8 +190,8 @@ Vtx *func_151408A4(Game16DC80Object *arg0, s16 arg1) {
                     if (visible) {
                         inner->x[arg1] = screen[0];
                         inner->y[arg1] = screen[1];
-                        z = (depth * scale * D_800BE628[arg1].viewports[gFrameBufferIndex].vp.vscale[2] +
-                             D_800BE628[arg1].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f;
+                        z = (depth * scale * gViews[arg1].viewports[gFrameBufferIndex].vp.vscale[2] +
+                             gViews[arg1].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f;
                     } else {
                         inner->x[arg1] = -1;
                         inner->y[arg1] = -1;
@@ -314,7 +314,7 @@ void func_151412BC(void) {
                 if (flags & 0x2000) {
                     object->inner.value[3] = 0;
                     object->inner.value[2] = 0;
-                    // RULE-EXCEPTION: pointer copy, the reference keeps &object->inner in $a3 (addiu at 0x15141360) and the D_800BE620 value in $a2 (lw at 0x15141380); taking the last two stores and inner straight from object swaps the two registers (65; 10 is the relocation-only baseline, D_800DD190 = gEffectLists + 0x340)
+                    // RULE-EXCEPTION: pointer copy, the reference keeps &object->inner in $a3 (addiu at 0x15141360) and the gScreenWidth value in $a2 (lw at 0x15141380); taking the last two stores and inner straight from object swaps the two registers (65; 10 is the relocation-only baseline, gEffectWalkDepth = gEffectLists + 0x340)
                     current = object;
                     current->inner.value[1] = 0;
                     current->inner.value[0] = 0;
@@ -322,9 +322,9 @@ void func_151412BC(void) {
                         index = 0;
                         inner = &current->inner;
                         while (index <= gViewLastIndex) {
-                            if (inner->x[index] >= 0 && inner->x[index] < D_800BE620 &&
-                                inner->y[index] >= 0 && inner->y[index] < D_800BE624) {
-                                inner->value[index] = D_800BE9C4[inner->x[index] + inner->y[index] * D_800BE620];
+                            if (inner->x[index] >= 0 && inner->x[index] < gScreenWidth &&
+                                inner->y[index] >= 0 && inner->y[index] < gScreenHeight) {
+                                inner->value[index] = gDepthBuffer[inner->x[index] + inner->y[index] * gScreenWidth];
                             } else {
                                 inner->value[index] = 0x7FFF;
                             }
@@ -362,7 +362,7 @@ void func_1514143C(void *arg0) {
         m->unk44->z = a->unk3C;
     }
 }
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 s32 func_15141478(FlareBeamEffect *arg0) {
     struct Game16DC80Drift { f32 base, low, high, target, timer, period, rate; };
@@ -371,18 +371,18 @@ s32 func_15141478(FlareBeamEffect *arg0) {
 
     range->timer -= gFrameTimeStep;
     if (range->timer < 0.0f) {
-        range->timer = func_150ADA68() * range->period;
-        if (func_150ADA20() & 3) {
-            range->target = func_150ADA68() * (range->base - range->low) + range->low;
+        range->timer = random_fraction() * range->period;
+        if (random_u32() & 3) {
+            range->target = random_fraction() * (range->base - range->low) + range->low;
         } else {
-            range->target = func_150ADA68() * (range->high - range->base) + range->base;
+            range->target = random_fraction() * (range->high - range->base) + range->base;
         }
     }
     out->size = out->size + (range->target - out->size) * range->rate;
     return 1;
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
 s32 func_15141564(FlareBeamEffect *arg0) {
@@ -397,7 +397,7 @@ s32 func_15141564(FlareBeamEffect *arg0) {
     f32 factor;
 
     temp_v1 = (Game16DC80Oscillation *)(arg0 + 1);
-    factor = func_15047D60(temp_v1->value);
+    factor = sinf(temp_v1->value);
     arg0->flare.size =
         temp_v1->base + temp_v1->scale * factor;
     temp_v1->value = temp_v1->value + temp_v1->velocity * gFrameTimeStep;
@@ -486,18 +486,18 @@ void func_151417C4(u8 arg0, u8 arg1) {
 s32 func_15141818(s32 arg0, s32 arg1) {
     return 0;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
 
 void func_1514182C(FlareBeamEffect *arg0, Vec3f *arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 dx, dy, dz;
     f32 matrix[4][4];
 
-    func_150A8050(matrix, arg4, 0.0f, arg5);
+    matrix_rotate(matrix, arg4, 0.0f, arg5);
     matrix[3][0] = arg1->x;
     matrix[3][1] = arg1->y;
     matrix[3][2] = arg1->z;
-    func_150A7960(matrix, 0.0f, arg2, 0.0f, &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);
+    matrix_transform_point(matrix, 0.0f, arg2, 0.0f, &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);
     dx = (arg0->beam.position.x - arg1->x) * arg3;
     dy = (arg0->beam.position.y - arg1->y) * arg3;
     dz = (arg0->beam.position.z - arg1->z) * arg3;
@@ -523,7 +523,7 @@ s32 func_15141928(FlareBeamEffect *arg0) {
 typedef s32 (*Game16DC80Spawn)(void *, s16);
 
 s32 func_151028AC(void *, s16);
-s32 func_151C96DC(void *, s32);
+s32 sight_beam_is_on(void *, s32);
 void func_151012D8(u8 *);
 void func_150F0328(void *);
 void func_151BE7F8(void *);
@@ -548,7 +548,7 @@ void func_150FADC8(BeamEffect *, s32, u8);
  */
 s32 (*D_80089F90[])(void *, s16) = {
     (Game16DC80Spawn)func_151028AC,
-    (Game16DC80Spawn)func_151C96DC,
+    (Game16DC80Spawn)sight_beam_is_on,
     (Game16DC80Spawn)func_15141818,
 };
 Game16DC80Release D_80089F9C[] = {

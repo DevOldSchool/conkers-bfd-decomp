@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_continued.md
  */
 
-void func_10010F30(s32, s32, s32, s32, s32);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 
 void level_w2_warboss_update(s32 arg0) {
@@ -36,8 +36,8 @@ void level_w2_warboss_update(s32 arg0) {
         func_100114D0(0, (s32)gActors[arg0].y_position, 0, 0x7FFF,
                        0x4E20, 0x4A38, &sp4C, &sp48, &sp44);
         sp4C += 0x80;
-        D_800D98F0 = (func_150ADA20() & 0x7F) + 0x80;
-        func_10010F30((func_150ADA20() % 3U) + 0x6C,
+        D_800D98F0 = (random_u32() & 0x7F) + 0x80;
+        sound_play_with_pan((random_u32() % 3U) + 0x6C,
                        0x5DC0, *((u8 *)&sp4C + 3), 0, 0);
     }
 }

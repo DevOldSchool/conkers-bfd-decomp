@@ -8,7 +8,7 @@
  */
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150A29C8(u32, u32);
+s32 zone_test_actor_by_index(u32, u32);
 void func_151827D0(void);
 
 void level_w1_training_update(s32 arg0) {
@@ -24,22 +24,22 @@ void level_w1_training_update(s32 arg0) {
         D_800D98F0 = 0;
         return;
     }
-    if (func_150A29C8(0, 0x15) == 0) {
+    if (zone_test_actor_by_index(0, 0x15) == 0) {
         selected = 0x15;
-    } else if (func_150A29C8(0, 0x1A) == 0) {
+    } else if (zone_test_actor_by_index(0, 0x1A) == 0) {
         selected = 0x1A;
-    } else if (func_150A29C8(0, 0x1B) == 0) {
+    } else if (zone_test_actor_by_index(0, 0x1B) == 0) {
         selected = 0x1B;
-    } else if (func_150A29C8(0, 0x1C) == 0) {
+    } else if (zone_test_actor_by_index(0, 0x1C) == 0) {
         selected = 0x1C;
-    } else if (func_150A29C8(0, 0x1D) == 0) {
+    } else if (zone_test_actor_by_index(0, 0x1D) == 0) {
         selected = 0x1D;
-    } else if (func_150A29C8(0, 0x20) == 0) {
+    } else if (zone_test_actor_by_index(0, 0x20) == 0) {
         selected = 0x20;
     }
     if (selected != 0) {
-        D_800D98F0 = (func_150ADA20() & 0x7F) + 0x80;
-        random = func_150ADA20();
+        D_800D98F0 = (random_u32() & 0x7F) + 0x80;
+        random = random_u32();
         sound_play((random % 3U) + 0x6C, 0x5DC0U, 0, 0, 0,
                       gZones[selected].x, gZones[selected].y,
                       gZones[selected].z, 0x320, 0x5DC);

@@ -11,8 +11,8 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/func_150AB1F0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/func_150AC3E4.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_push_out_of_triangles.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/actor_find_ledge.s")
 s32 func_150AC2D8(void);
 
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D86A0/func_150AC9B0.s")

@@ -117,7 +117,7 @@ typedef struct {
     u8  pad51;
     /* 0x52 */ u8  strafeUpdates;  // set to 2 while C buttons are held, halved each update
     u8  pad53;
-    /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check func_15044380 is skipped; in 1/30 s
+    /* 0x54 */ s8  noCollisionTicks;  // while above 0 the map collision check actor_collide_with_triangles is skipped; in 1/30 s
     /* 0x55 */ s8  jumpGraceUpdates;  // set to 4 on the ground, 1 less each update; a jump can still start until it reaches 0
     u8  unk_56;
     u8  unk57;
@@ -173,9 +173,9 @@ typedef struct {
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];
-    /* 0x114 */ s16 height;  // world units, from func_1507C3E0
-    /* 0x116 */ s16 width;  // world units, from func_1507C3E0
-    /* 0x118 */ s16 depth;  // world units, from func_1507C3E0
+    /* 0x114 */ s16 height;  // world units, from actor_get_size
+    /* 0x116 */ s16 width;  // world units, from actor_get_size
+    /* 0x118 */ s16 depth;  // world units, from actor_get_size
     /* 0x11A */ u8  actionStage;  // 0 none, 1 starting, 2 ready, 3 ending (currentAction is then already 0); not every action uses it
     u8  unk_11B;  // group
     u8  pad11C[0x4];
@@ -218,7 +218,7 @@ typedef struct {
     /* 0x19E */ u16 attackDelay;  // 1/60 s until the next attack is allowed
     u16 unk1A0;
     u8  pad1A2[0x4];
-    /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by func_1507C3E0; one attachment type adds 0xAA
+    /* 0x1A6 */ u16 extraHeight;  // added to the actor's height by actor_get_size; one attachment type adds 0xAA
     u8  pad1A8;  // game ticks that func_1504C8BC has kept back
     u8  unk1A9;
     /* 0x1AA */ s16 attackCount;  // attacks counted for the accuracy percentage: shots, grenade throws, starts of action 0x15, about one per second of flame, and amounts added by scripts; hits are divided by it, and it breaks score ties (fewer is better); kept across a respawn
@@ -237,8 +237,8 @@ typedef struct {
 } ActorExtension;
 
 /*
- * One spawn record, 48 bytes. D_800D20FC holds D_800D2100 of them: five for the players, then bank 0E's list of
- * the current scene. func_15082A44 builds an actor from one and keeps its address in Actor.spawnRecord.
+ * One spawn record, 48 bytes. gSpawnRecords holds gSpawnRecordCount of them: five for the players, then bank 0E's list of
+ * the current scene. actor_spawn builds an actor from one and keeps its address in Actor.spawnRecord.
  * Evidence: docs/evidence/data-layout/us_spawn_records.md
  */
 typedef struct SpawnRecord {
@@ -267,7 +267,7 @@ typedef struct SpawnRecord {
     f32 xzScale;
     f32 yScale;
     u8  id;  // the actor's unique_id
-    /* 0x29 */ u8  attachmentSet;  // entry of D_80086CC4 plus 1, the parts to attach; 0 for none
+    /* 0x29 */ u8  attachmentSet;  // entry of gAttachmentSets plus 1, the parts to attach; 0 for none
     /* 0x2A */ u16 updateRadius;  // 0 always updates; else the actor rests while no view shows a sphere of this radius and no player is near its path; players always update
     /* 0x2C */ u16 drawDistance;  // 0 uses the model's, 1 for no limit
     /* 0x2E */ u8  keepModels;  // 0xFF keeps the actor's models loaded
@@ -337,7 +337,7 @@ struct Actor {
     /* 0x8 */ u8  targetOpacity;  // value opacity moves to
     /* 0x9 */ u8  opacityStep;  // change of opacity per update
     /* 0xA */ u8  fadeMode;  // 0 when no fade runs; 5 and 6 remove the actor at the end; a lower request cannot replace a higher one
-    u8  unkB[4];  // opacity in each view, multiplied by opacity in func_1506196C
+    u8  unkB[4];  // opacity in each view, multiplied by opacity in actor_get_view_opacity
     u8  unkF;  // one bit per view: 0 to 3 fades out, 4 to 7 the next change applies at once
     /* 0x10 */ u16 drawDistance;  // in a view farther away than this the actor fades out; 0 for no limit
     u16 unk12;
@@ -350,7 +350,7 @@ struct Actor {
     /* 0x2C */  f32 old_x_position;
     /* 0x30 */  f32 old_y_position;
     /* 0x34 */  f32 old_z_position;
-    /* 0x38 */ s16 removeBelowY;  // an actor at or below this height is removed; a player goes to func_1507D4F8 instead; -10000 by default
+    /* 0x38 */ s16 removeBelowY;  // an actor at or below this height is removed; a player goes to player_lose_life instead; -10000 by default
     /* 0x3A */ s8  hopVelocity;  // y_velocity given while the actor is on the ground, 0 for none; if bit 0 or 1 is set, only on updates whose count has the set bits clear
     /* 0x3B */  u8  unique_id;
     /* 0x3C */  f32 xz_velocity;
@@ -469,7 +469,7 @@ struct Actor {
     u8  unk_110;
     u8  pad111;
     /* 0x112 */ u16 slideHeading;  // downhill direction, 65536 per turn
-    /* 0x114 */ f32 attackMoveTimeLeft;  // in time steps (D_800D1550); the attack move ends below 0; 254 or more does not run out
+    /* 0x114 */ f32 attackMoveTimeLeft;  // in time steps (gActorTimeStep); the attack move ends below 0; 254 or more does not run out
     /* 0x118 */ f32 waterY;  // height of the water here, or of the ground if that has material type 8; 10000 below a surface of type 8; -10000 if none
     /* 0x11C */ f32 previousWaterY;  // waterY of the update before
     /* 0x120 */ s16 minWaterY;  // waterY is raised to at least this, set by a zone; -10000 if none
@@ -494,7 +494,7 @@ struct Actor {
     /* 0x13C */ u8  carriedActor;  // index + 100 of the actor this one carries or of its rider, 0 if none
     /* 0x13D */ u8  carrierActor;  // index + 100 of the actor that carries this one, 0 if none or if it rides; scripts can store values below 100
     /* 0x13E */ u8  yawFromCarrier;  // facingAngle less the carrier's, 256 per turn
-    /* 0x13F */ u8  spawnIndex;  // index of its record in D_800D20FC and of its path in D_800D2104, 0xFF if none; equals the index in gActors only for players
+    /* 0x13F */ u8  spawnIndex;  // index of its record in gSpawnRecords and of its path in gSpawnPaths, 0xFF if none; equals the index in gActors only for players
     u8  unk140;
     u8  pad141[0x3];
     /* 0x144 */ SpawnRecord *spawnRecord;
@@ -553,12 +553,12 @@ struct Actor {
     u8  unk_1E0[3];
     u8  pad1E3;
     /* 0x1E4 */ u8  zoneSetId;  // id of the ZoneSet in D_800D18B0 whose pillars limit x and z, 0 for none
-    /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per time step (D_800D1550), 256 per turn
-    /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per time step (D_800D1550), 256 per turn
+    /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per time step (gActorTimeStep), 256 per turn
+    /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per time step (gActorTimeStep), 256 per turn
     /* 0x1E7 */ u8  moveTurnStepLow;  // low byte of moveTurnStep
-    /* 0x1E8 */ u8  faceTurnStepLow;  // low byte of faceTurnStep; func_150599C8 adds it to any step it is given
+    /* 0x1E8 */ u8  faceTurnStepLow;  // low byte of faceTurnStep; actor_turn_towards adds it to any step it is given
     u8  pad1E9;
-    /* 0x1EA */ u16 maxTurnStepChange;  // how far a turn step may differ from the last one, per time step (D_800D1550), 65536 per turn; 0 for no limit
+    /* 0x1EA */ u16 maxTurnStepChange;  // how far a turn step may differ from the last one, per time step (gActorTimeStep), 65536 per turn; 0 for no limit
     /* 0x1EC */ u16 lastTurnStep;  // last signed turn of moveAngle, 65536 per turn
     u8  pad1EE[0x2];
     u32 pad1F0;
@@ -578,15 +578,15 @@ struct Actor {
     u8  pad209;
     u8  unk_20A;
     /* 0x20B */ u8  visibleWithIds[4];  // unique ids of actors; this actor counts as visible when one of them is
-    /* 0x20F */ u8  pathNode;  // node the actor walks to next or stands at, index in D_800D2350; 0xFF if none
+    /* 0x20F */ u8  pathNode;  // node the actor walks to next or stands at, index in gPathNodes; 0xFF if none
     /* 0x210 */ u8  previousPathNode;  // the node before pathNode, 0xFF if none
-    /* 0x211 */ u8  goalPathNode;  // last node of the walk, index in D_800D2350; 0xFF if none
+    /* 0x211 */ u8  goalPathNode;  // last node of the walk, index in gPathNodes; 0xFF if none
     u8  unk212[0x2];
     s16 unk214;
     /* 0x216 */ s16 goalPathDistance;  // path length from pathNode to goalPathNode; no meaning while goalPathNode is 0xFF
     /* 0x218 */ struct216 *scriptCommand;  // next command of the actor's script; NULL starts the script of scriptKey
     u16 unk21C;
-    /* 0x21E */ u8  pathPointIndex;  // point the actor goes to: entry + 1 of D_800D2104[spawnIndex]
+    /* 0x21E */ u8  pathPointIndex;  // point the actor goes to: entry + 1 of gSpawnPaths[spawnIndex]
     /* 0x21F */ u8  pathPointLimit;  // one past the last point; 0 for the whole path
     /* 0x220 */ u8  firstPathPoint;  // lowest value of pathPointIndex
     s8  unk221;
@@ -595,12 +595,12 @@ struct Actor {
     s16 unk224;
     u8  unk226;  // tilt scale; for path flyers the height-tracking width (0 off, 0xFF falls)
     u8  pad227;
-    /* 0x228 */ u8  inputBlockTime;  // time left without player input, counted down by D_800BE9A0 (1/30 s)
+    /* 0x228 */ u8  inputBlockTime;  // time left without player input, counted down by gFrameSteps (1/30 s)
     /* 0x229 */ u8  sightHeight;  // units of 8; 0 any height, 0xFF same as sightRange
     /* 0x22A */ u8  nearBlockedHeight;  // units of 8; no near check while the height to actor 0 is less than this; 0 unused
     s8  unk22B;
     u16 unk22C;  // flags
-    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by D_800BE9A0 (1/30 s); stands still in unk223 modes 1, 2, 3 and most of 6
+    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by gFrameSteps (1/30 s); stands still in unk223 modes 1, 2, 3 and most of 6
     u8  pad230;
     /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (unk223 0x10)
     /* 0x232 */ u8  scriptKey;  // key of the script that starts when scriptCommand is NULL, see func_1507BB28; the running script can be another one
@@ -623,8 +623,8 @@ struct Actor {
     u8  pad243;
     /* 0x244 */ u16 wantedAnimation;  // animation id func_1505841C plays
     /* 0x246 */ u8  animationRateControl;  // low 5 bits: bits 8 to 12 of a value; 0x80 value / 2560 is the rate, else xz_velocity is divided by the value; 0x20, 0x40 flags; 0xFF stopped
-    /* 0x247 */ u8  acceleration;  // tenths, added to xz_velocity per time step (D_800D1550); value / 10 is also the animation rate while standing
-    /* 0x248 */ u8  deceleration;  // tenths, taken from xz_velocity per time step (D_800D1550)
+    /* 0x247 */ u8  acceleration;  // tenths, added to xz_velocity per time step (gActorTimeStep); value / 10 is also the animation rate while standing
+    /* 0x248 */ u8  deceleration;  // tenths, taken from xz_velocity per time step (gActorTimeStep)
     /* 0x249 */ u8  animationRateControlLow;  // bits 0 to 7 of the value in animationRateControl
     /* 0x24A */ u8  sharpTurnScriptKey;  // script started when a fast actor must turn more than maxTurn; 0 off
     u8  pad24B;
@@ -647,8 +647,8 @@ struct Actor {
     s32 taskAttributes;
     /* 0x260 */ void *morphBlend;  // blend between two vertex sets of the model: amount, rate and the two set numbers, 12 bytes; NULL for most models
     void *hitVertices;  // world vertices of the actor's collision triangles, NULL for none; func_1502F948 copies the joint matrices only when there are some
-    void *hitTriangleBounds;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (func_150A4B04)
-    void *hitTriangleHeights;  // two s16 for each of those triangles: lowest y, highest y (func_150A4B04)
+    void *hitTriangleBounds;  // four s16 for each of those triangles: lowest x, lowest z, highest x, highest z (actor_build_vertices)
+    void *hitTriangleHeights;  // two s16 for each of those triangles: lowest y, highest y (actor_build_vertices)
     /* 0x270 */ f32 scaledRadius;  // model radius times xz_scale
     /* 0x274 */ u8  platformIndexPlusOne;  // actor this one stands on, 0 if none
     /* 0x275 */ u8  touchedIndexPlusOne;  // last actor whose triangles the collision check met, 0 if none
@@ -680,13 +680,13 @@ struct Actor {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    /* 0x2F4 */ void *attachedEffects;  // list head: func_1514EC1C adds, func_1514ECE0 finds, func_1514ED8C removes
+    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, func_1514ED8C removes
     u16 unk2F8;  // animation flags; wait animation?
     /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
     u8  unk2FB;
     /* 0x2FC */ u8  forcedHiddenViews;  // one bit per view, added to hiddenViews when the actor is drawn
     /* 0x2FD */ u8  snapUpdates;  // updates left in which fades and lights jump to their goal; 2 for a new actor
-    u8  unk_2FE;  // 1 once func_1502CCFC has drawn the actor
+    u8  unk_2FE;  // 1 once actor_draw_model has drawn the actor
     /* 0x2FF */ u8  hasUpdated;  // 0 until the first update; while it is 0 animations start without a blend
     /* 0x300 */ u8  moved;  // 1 if the last update changed the position
     /* 0x301 */ u8  lightCounts[0x3];  // [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared D_800DCD40 is one of them)
@@ -766,7 +766,7 @@ struct Camera {
     /* 0x1A4 */ f32 targetFovOffsetX;  // value fovOffsetX moves to
     /* 0x1A8 */ f32 targetFovOffsetY;  // value fovOffsetY moves to
     /* 0x1AC */ u8  pad1AC[0x8];
-    /* 0x1B4 */ s16 distancePreset;  // row of D_800A34B0: targetDistance and defaultHeight; button 0x8 goes down to the next allowed one and from the lowest back to 3, but does nothing at 1
+    /* 0x1B4 */ s16 distancePreset;  // row of gCameraDistancePresets: targetDistance and defaultHeight; button 0x8 goes down to the next allowed one and from the lowest back to 3, but does nothing at 1
     /* 0x1B6 */ s16 savedDistancePreset[21];  // one per save slot
     /* 0x1E0 */ s16 allowedPresets;  // bit n set: distancePreset n can be chosen with the button
     /* 0x1E2 */ s16 savedAllowedPresets[21];  // one per save slot
@@ -1053,12 +1053,12 @@ struct Camera {
     /* 0x950 */ f32 unk_950;  // height that unk_960 moves to
     /* 0x954 */ f32 unk_954;  // velocity of unk_95C
     /* 0x958 */ f32 unk_958;  // velocity of unk_960
-    /* 0x95C */ f32 unk_95C;  // width of the box that func_1507C3E0 returns
+    /* 0x95C */ f32 unk_95C;  // width of the box that actor_get_size returns
     /* 0x960 */ f32 unk_960;  // its height
     /* 0x964 */ f32 easedFollowRate;  // followRate while it changes slowly
     /* 0x968 */ f32 easedFollowResponse;  // followResponse while it changes slowly
-    /* 0x96C */ f32 yawFollowRate;  // rate of the smoothing of yaw while D_800BE616 is not 0
-    /* 0x970 */ f32 yawFollowResponse;  // response of the smoothing of yaw while D_800BE616 is not 0
+    /* 0x96C */ f32 yawFollowRate;  // rate of the smoothing of yaw while gMultiplayer is not 0
+    /* 0x970 */ f32 yawFollowResponse;  // response of the smoothing of yaw while gMultiplayer is not 0
     /* 0x974 */ f32 targetFollowRate;  // value easedFollowRate moves to
     /* 0x978 */ f32 targetFollowResponse;  // value easedFollowResponse moves to
     /* 0x97C */ f32 targetYawFollowRate;  // value yawFollowRate moves to
@@ -1158,10 +1158,10 @@ typedef struct DepthEncoding {
     s32 base;
 } DepthEncoding;
 
-/* Camera placement of a cutscene, sent to a view as command 7, 8 or 10 (func_15128CB0). */
+/* Camera placement of a cutscene, sent to a view as command 7, 8 or 10 (camera_process_commands). */
 typedef struct CameraPacket {
     /* 0x00 */ s32 unk_0;  // 1: 0x20 to 0x28 are angles in degrees; 0 or 2: they are the target
-    /* 0x04 */ s32 unk_4;  // entry of D_800C35EA
+    /* 0x04 */ s32 unk_4;  // entry of gCutsceneState
     /* 0x08 */ f32 fovOffset;  // degrees added to both field of view angles
     /* 0x0C */ f32 returnYaw;  // commands 8 and 10: yaw of the camera after the scene; 999 in command 10: behind the actor
     /* 0x10 */ s32 blendDuration;  // command 10: length of the blend back to the actor, in 1/60 s
@@ -1245,7 +1245,7 @@ typedef struct PlacedObject {
     u16 depth;
     u16 modelIndex;  // 0x8000 marks a shared level model
     u16 triangleCount;
-    u16 firstTriangle;  // in D_800DBE3C
+    u16 firstTriangle;  // in gCollisionTriangles
     s16 velocityX;
     s16 velocityY;
     s16 velocityZ;
@@ -1307,7 +1307,7 @@ typedef struct SceneMusic {
 } SceneMusic;
 
 /*
- * Header of the current scene, the 76-byte first child of its bank 15 record (D_800B0DF0, set by func_15002FB4).
+ * Header of the current scene, the 76-byte first child of its bank 15 record (gSceneHeader, set by func_15002FB4).
  * Evidence: docs/evidence/data-layout/us_scene_headers.md
  */
 typedef struct SceneHeader {
@@ -1353,8 +1353,8 @@ typedef struct SceneHeader {
     u8  assetList;  // index into D_80082B20, 0 for none
 } SceneHeader;
 
-/* 0x10-byte node of the map's path network, D_800D2350[D_80087290].
- * func_15086D48 finds a node by its id; an unused link is 0xFF. */
+/* 0x10-byte node of the map's path network, gPathNodes[gPathNodeCount].
+ * path_node_find_index_by_id finds a node by its id; an unused link is 0xFF. */
 typedef struct PathNode {
     /* 0x0 */ s16 pos[3];
     /* 0x6 */ u8 group; /* height band, see func_15085DA8 */
@@ -1421,7 +1421,7 @@ typedef struct ModelTexture {
     /* 0xA */ u16 height;
 } ModelTexture;
 
-/* 8-byte animation route, D_800D1588[model][D_800C5A90[model]]; a route whose
+/* 8-byte animation route, gModelAnimationRoutes[model][D_800C5A90[model]]; a route whose
  * descriptor is 0x3E7 ends the table (animation_routes_relocate_event_offsets). A 0x10-byte header precedes
  * the table (func_1503D660): script entries, a second pointer, animation
  * records and the records' byte size. */
@@ -1494,7 +1494,7 @@ typedef struct DetachedPartSlot {
 
 /* The start of every effect object; the payload follows. effect_create fills it in and puts the byte at 0x0C after it. */
 typedef struct EffectLink {
-    u8  type;           // index into the class table D_8008B4A8
+    u8  type;           // index into the class table gEffectTypes
     u8  group;          // 0 or 1
     u8  pad2[2];
     struct EffectLink *prev;
@@ -1511,7 +1511,7 @@ typedef struct MenuPlayerStats {
     /* 0xA */ s16 teamKills;  // kills on the own team, the own death by an own hit counts too
 } MenuPlayerStats;
 
-/* State of the menu camera, the menu pages and the match being set up, D_8008FDD4 points to it. */
+/* State of the menu camera, the menu pages and the match being set up, gMenuState points to it. */
 typedef struct MenuState {
     f32 turn;  // 0 to 1, progress between two stops
     f32 turnSpeed;
@@ -1541,7 +1541,7 @@ typedef struct MenuState {
     MenuPlayerStats players[4];
 } MenuState;
 
-/* One player's match values, written by func_15085710 and read by player_get_stat. */
+/* One player's match values, written by player_set_stat and read by player_get_stat. */
 typedef struct PlayerRecord {
     /* 0x0 */ s32 appearance;  // selects the actor kind, as in D_800AB57C
     s32 unk_04;
@@ -1552,7 +1552,7 @@ typedef struct PlayerRecord {
     /* 0xC */ s32 score;  // set from the start score of the scene; taking away stops at 0; in team matches records 0 and 1 hold the team scores
     u8  pad10[0xC];
 } PlayerRecord;
-/* The player block at D_800D2138, cleared as one unit of 0x20C bytes. */
+/* The player block at gPlayerState, cleared as one unit of 0x20C bytes. */
 typedef struct PlayerState {
     s32 unk_00;  // 1 to 4, selects an entry of D_80087280
     PlayerRecord records[16];
@@ -1585,7 +1585,7 @@ typedef struct ModelSlot {
     /* 0x10 */ struct Game13AAE0ValueList *textureList;  // textures used by setupDisplayList, freed by func_1510D630
 } ModelSlot;
 
-/* One surface found below or above a point, D_800D3300 holds the last search. */
+/* One surface found below or above a point, gSurfaceCandidates holds the last search. */
 typedef struct SurfaceCandidate {
     s32 height;  // in 1/256 units
     s16 *(*tri)[3];  // the triangle: an address or an offset from base for each vertex
@@ -1602,7 +1602,7 @@ typedef struct BotPoint {
     s16 pad0A;
 } BotPoint;
 /*
- * State of the computer players in a match, D_800D23B0 points to it. Most arrays of 16 have one element per
+ * State of the computer players in a match, gBotTable points to it. Most arrays of 16 have one element per
  * player and most of 32 one per item; unk_DDC is per team, forcedKinds is also indexed by player, and itemPlaceNodes
  * holds the path nodes of the itemPlaceCount places where items appear.
  */
@@ -1685,7 +1685,7 @@ typedef struct BotTable {
     /* 0x1868 */ f32 aimRate[16];  // share of the way to the target the aim point moves per 1/60 s
 } BotTable;
 
-/* The newest save of one slot, D_800BE3F8 holds the three slots. */
+/* The newest save of one slot, gSaveSlots holds the three slots. */
 typedef struct SlotRecord {
     u32 time;  // in seconds
     s32 score;
@@ -1697,11 +1697,11 @@ typedef struct SlotRecord {
 } SlotRecord;
 
 /*
- * One node of the level's area tree at D_800DBE48. The offsets are in bytes from the node itself, 0 for none; the
+ * One node of the level's area tree at gSpatialTree. The offsets are in bytes from the node itself, 0 for none; the
  * triangle list of a leaf follows the node.
  */
 typedef struct SpatialNode {
-    s16 unk_00;  // one bit per player, written by func_150A6760
+    s16 unk_00;  // one bit per player, written by visibility_decode_row
     s16 flags;
     s16 siblingOffset;
     u16 size;  // half the side of the square around x, z

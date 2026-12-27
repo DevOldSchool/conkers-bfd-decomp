@@ -14,7 +14,7 @@ void level_wmp_beach_update(s32 arg0) {
     Actor *var_s0;
 
     func_15103828();
-    if (D_800C35EA[0] == 1) {
+    if (gCutsceneState[0] == 1) {
         var_s0 = gActors;
         do {
             if (var_s0->id == 0x28) {

@@ -48,8 +48,8 @@ typedef struct Game1FBED0Link {
     f32 random1;
 } Game1FBED0Link;
 
-f32 func_150ADA68(void);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+f32 random_fraction(void);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void *func_151CEAAC(Actor *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
@@ -81,15 +81,15 @@ void *func_151CEAAC(Actor *owner, s32 arg1, u8 arg2, u8 arg3, s32 group) {
         mode = 0;
     }
     link.mode = mode;
-    link.random0 = func_150ADA68() * 400.0f + 400.0f;
-    random = func_150ADA68();
+    link.random0 = random_fraction() * 400.0f + 400.0f;
+    random = random_fraction();
     link.random1 = (random + random) * 3.1415927f;
     if (func_151CEC10(&params.position, owner, (void *)arg1) == 0) {
         params.position.x = 0.0f;
         params.position.y = 0.0f;
         params.position.z = 0.0f;
     }
-    result = func_15147A80(&params, (void *)0x28, 0x28,
+    result = trail_effect_create(&params, (void *)0x28, 0x28,
                            0, 0xF, 0xF, 0, 0, 0, arg3, group);
     if (result != 0) {
         memcpy(result->data, &link, 0x28);

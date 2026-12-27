@@ -23,16 +23,16 @@ void func_150585F0(u8 *, f32);
 void func_15059140(Actor *);
 /* Raw callee overwrites a2 at 15059628 before reading it. */
 void func_1505959C(void *, s32);
-u8 func_150599C8(u8 *, u8, u16);
+u8 actor_turn_towards(u8 *, u8, u16);
 void func_1505A3A8(f32, void *, f32, f32, u8);
-f32 func_1505A5CC(void *);
-u16 func_1505A630(f32, f32, s32);
+f32 controller_stick_magnitude(void *);
+u16 math_heading(f32, f32, s32);
 void func_1506E5FC(void);
 void func_1506E8D8(void);
 f32 func_150F34A0(s32, f32);
 
-void func_1505E650(void *, s32, f32, f32, f32, f32, s32);
-/* Raw callee consumes global D_800D1580, not incoming arguments. */
+void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
+/* Raw callee consumes global gActorEventParameter, not incoming arguments. */
 void func_15073FA0(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
@@ -59,13 +59,13 @@ void func_150F34F4(Actor *owner) {
     owner->unkAB = 1;
     owner->counter2 = 1;
     owner->unk222 = 0;
-    D_800CC288 = gControllerPressed[0];
-    D_800CC284 = D_800BE728[0];
-    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (D_800DDDC8[gDebugActorIndex] > 0.75f) && (D_800E0B94 != 2)) {
-        D_800CC284->stick_x = 0;
-        D_800CC284->stick_y = 0;
-        D_800CC284->button = 0;
-        D_800CC288 = 0;
+    gActorButtonsPressed = gControllerPressed[0];
+    gActorPad = gPlayerControllers[0];
+    if ((gViewLastIndex >= gDebugActorIndex) && (D_800DDE3C[gDebugActorIndex] != 0) && (gWipeLevels[gDebugActorIndex] > 0.75f) && (gMenuScreen != 2)) {
+        gActorPad->stick_x = 0;
+        gActorPad->stick_y = 0;
+        gActorPad->button = 0;
+        gActorButtonsPressed = 0;
     }
     owner->noShoveFlags |= 0x40;
     owner->fallStartY = owner->y_position;
@@ -91,12 +91,12 @@ void func_150F34F4(Actor *owner) {
         }
     } else if (owner->unk102 == 0) {
         owner->in_water = 0;
-        angle = func_1505A630(D_800CC284->stick_x, D_800CC284->stick_y, 0);
-        magnitude = func_1505A5CC(D_800CC284);
-        if (D_800CC284->button & 0x10) {
+        angle = math_heading(gActorPad->stick_x, gActorPad->stick_y, 0);
+        magnitude = controller_stick_magnitude(gActorPad);
+        if (gActorPad->button & 0x10) {
             magnitude = 0.0f;
         }
-        angle += D_800CC280;
+        angle += gActorCameraYaw;
         owner->targetAngle = owner->facingAngle;
         if (magnitude > 1.0f) {
             owner->targetAngle = angle;
@@ -104,14 +104,14 @@ void func_150F34F4(Actor *owner) {
         owner->stickSpeed = magnitude * 0.35f;
         owner->scriptKey = 7;
         owner->scriptCommand = 0;
-        if ((D_800CC288 & 0xC000) || (owner->heightAboveGround > 100.0f)) {
+        if ((gActorButtonsPressed & 0xC000) || (owner->heightAboveGround > 100.0f)) {
             owner->scriptKey = 8;
             owner->unk102 = 1;
         }
         func_15052590(owner);
         if (D_800CC26D != 0) {
             if (owner->heightAboveGround > 30.0f) {
-                D_800D1580 = 0xFF010074;
+                gActorEventParameter = 0xFF010074;
                 func_1506E8D8();
                 func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                 owner->carriedActor = D_800CC26D;
@@ -129,19 +129,19 @@ void func_150F34F4(Actor *owner) {
         if (speed > 60.0f) {
             speed = 60.0f;
         }
-        pitch = D_800CC284->stick_y * 1.25f;
-        if (D_800CC284->button & 0x10) {
+        pitch = gActorPad->stick_y * 1.25f;
+        if (gActorPad->button & 0x10) {
             pitch = 0.0f;
         }
         if (owner->carriedActor != 0) {
-            if (!(D_800CC284->button & 0x10)) {
-                owner->y_position -= 16.0f * D_800D1550;
+            if (!(gActorPad->button & 0x10)) {
+                owner->y_position -= 16.0f * gActorTimeStep;
             }
         } else {
             best = 1000.0f;
             for (i = 0; i < 25; i++) {
                 if ((gActors[i].interaction_state != 0) && (gActors[i].health != 0) && (gActors[i].heightAboveGround == 0.0f) && (gActors[i].scriptKey != 0x21) && ((gActors[i].id == 0x9C) || (gActors[i].id == 0x9D))) {
-                    dist = func_1505A6F8(D_800D154C, &gActors[i]);
+                    dist = actor_distance_xz(gActorCurrent, &gActors[i]);
                     if (dist < best) {
                         owner->unk222 = i;
                         best = dist;
@@ -162,11 +162,11 @@ void func_150F34F4(Actor *owner) {
             pitch = 40.0f;
         }
         // RULE-EXCEPTION: reuse, limit holds the stick value before its fabsf clamp (reference 0x150F3AA8 cvt.s.w $f12 shares limit's $f12 at 0x150F3D14); a separate stick local scores 28
-        limit = D_800CC284->stick_x;
-        owner->roll += (limit - owner->roll) * (0.2f * D_800D1550);
-        owner->moveAngle -= (s16) (owner->roll * D_800D1550 * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
+        limit = gActorPad->stick_x;
+        owner->roll += (limit - owner->roll) * (0.2f * gActorTimeStep);
+        owner->moveAngle -= (s16) (owner->roll * gActorTimeStep * 0.04f * ((100.0f - speed) * 0.015f) * 220.0f);
         owner->unk7E = 0x19;
-        func_150599C8((u8 *) owner, 8, owner->moveAngle);
+        actor_turn_towards((u8 *) owner, 8, owner->moveAngle);
         owner->target_speed = 0.0f;
         // RULE-EXCEPTION: reuse, speed carries the clamped forward speed and then the func_1505A3A8 move factor; a separate move local scores 2913 over the 10 alias baseline
         speed = 0.0f;
@@ -181,13 +181,13 @@ void func_150F34F4(Actor *owner) {
             owner->unk86 = 0;
             owner->y_velocity = 9.0f;
         }
-        buttons = D_800CC284->button;
+        buttons = gActorPad->button;
         if (!(buttons & 0x10)) {
             if (buttons & 0x8000) {
                 owner->target_speed = -22.0f;
                 speed = 1.0f;
                 accel = 1.8f;
-                buttons = D_800CC284->button;
+                buttons = gActorPad->button;
             }
             if (buttons & 0x4000) {
                 owner->target_speed = 30.0f;
@@ -228,8 +228,8 @@ void func_150F34F4(Actor *owner) {
             owner->gravity = 0.0f;
         }
         owner->in_water = 0xA;
-        if (D_800CC284->button & 0x10) {
-            owner->pitch += (D_800CC284->stick_y - owner->pitch) * 0.2f;
+        if (gActorPad->button & 0x10) {
+            owner->pitch += (gActorPad->stick_y - owner->pitch) * 0.2f;
             owner->y_velocity = 0.0f;
             owner->gravity = 0.0f;
         } else {
@@ -248,14 +248,14 @@ void func_150F34F4(Actor *owner) {
         if ((owner->carriedActor != 0) && (owner->heightAboveGround < 50.0f)) {
             floor = 50.0f;
         }
-        if (!(D_800CC284->button & 0x10)) {
+        if (!(gActorPad->button & 0x10)) {
             if ((D_800CC26D != 0) && (owner->carriedActor == 0)) {
                 if (gActors[D_800CC26D - 100].heightAboveGround == 0.0f) {
                     owner->y_position = gActors[D_800CC26D - 100].y_position + 70.0f;
                     owner->y_velocity = 20.0f;
                     func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
                     owner->carriedActor = D_800CC26D;
-                    D_800D1580 = 0xFF010074;
+                    gActorEventParameter = 0xFF010074;
                     func_1506E8D8();
                 }
             }
@@ -274,10 +274,10 @@ void func_150F34F4(Actor *owner) {
                     rider->noShoveFlags &= ~0x400;
                     owner->carriedActor = 0;
                     owner->y_velocity = 0.0f;
-                    D_800D1580 = 0x76;
+                    gActorEventParameter = 0x76;
                     func_1506E8D8();
                 }
-            } else if ((D_800CC288 & 0x2000) && (owner->unk103 == 0)) {
+            } else if ((gActorButtonsPressed & 0x2000) && (owner->unk103 == 0)) {
                 count = 0;
                 if (gLevel == LEVEL_W3_HAUNTED_HOUSE) {
                     for (index = 0; index < 24; index++) {
@@ -286,7 +286,7 @@ void func_150F34F4(Actor *owner) {
                         }
                     }
                     if (count < 5) {
-                        D_800D1580 = 6;
+                        gActorEventParameter = 6;
                         owner->unk103 = 4;
                         func_15073FA0();
                     }
@@ -295,16 +295,16 @@ void func_150F34F4(Actor *owner) {
         }
         if (owner->heightAboveGround <= floor) {
             owner->xz_velocity *= 0.6f;
-            if ((D_800CC284->button & 0x4000) || (owner->unk86 != 0) || (owner->carriedActor != 0)) {
+            if ((gActorPad->button & 0x4000) || (owner->unk86 != 0) || (owner->carriedActor != 0)) {
                 if (owner->carriedActor != 0) {
                     if (owner->y_velocity < -10.0f) {
-                        D_800D1580 = 0xFF0100A7;
+                        gActorEventParameter = 0xFF0100A7;
                         func_1506E5FC();
-                        D_800D1580 = 0xFF060372;
+                        gActorEventParameter = 0xFF060372;
                         func_1506E8D8();
                     }
                 } else if (owner->y_position < 0.0f) {
-                    D_800D1580 = 0xFF010072;
+                    gActorEventParameter = 0xFF010072;
                     func_1506E8D8();
                 }
                 if (owner->carriedActor == 0) {
@@ -321,7 +321,7 @@ void func_150F34F4(Actor *owner) {
                 owner->pitch = 0.0f;
             }
         }
-        if (!(D_800CC284->button & 0x10)) {
+        if (!(gActorPad->button & 0x10)) {
             owner->pitch += 20.0f;
         } else {
             owner->y_velocity = owner->pitch * -0.35f;
@@ -352,6 +352,6 @@ void func_150F34F4(Actor *owner) {
             animSpeed += 0.2f;
         }
         // RULE-EXCEPTION: value-neutral mask, plain anim scores 240 (0x150F430C li $v0,15 keeps anim out of $a1); most units and the callee draft declare arg1 s32
-        func_1505E650(owner, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
+        actor_play_animation(owner, anim & 0xFFFF, animSpeed, 9.0f, 0.0f, 0.0f, 0);
     }
 }

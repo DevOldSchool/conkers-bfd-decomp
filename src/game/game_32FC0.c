@@ -15,11 +15,11 @@ typedef struct Game32FC0State {
     s16 allowedPresets;
 } Game32FC0State;
 
-void func_15124B18(void *);
+void camera_apply_distance_preset(void *);
 
 void level_w2_tank_factory_camera_init(Game32FC0State *arg0) {
     arg0->allowedPresets = 8;
     arg0->distancePreset = 3;
     arg0->flags84 &= ~4;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
 }

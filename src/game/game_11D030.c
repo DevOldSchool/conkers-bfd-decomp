@@ -27,7 +27,7 @@ typedef struct Game11D030EmitterState {
     f32 accumulator;
 } Game11D030EmitterState;
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_1515C2F0(TrailEffectParams *, void *, s32, s32, u8, s32);
 
@@ -38,7 +38,7 @@ void func_150EFB80(TimedEffect *arg0) {
     TrailEffectParams spawn;
     Game11D030Motion motion;
     state = (Game11D030EmitterState *)(arg0 + 1);
-    state->accumulator += (364.0f + func_150ADA68() * 300.0f) * 0.001f;
+    state->accumulator += (364.0f + random_fraction() * 300.0f) * 0.001f;
     if (state->accumulator > 1.0f) {
         parent = state->parent;
         if (((Game11C2B0Link *)(parent + 1))->flags & 1) {
@@ -69,13 +69,13 @@ void func_150EFB80(TimedEffect *arg0) {
             motion.field39 = 0;
             m = &motion;
             do {
-                spawn.capacity = func_150ADA20() % 3U + 3;
-                spawn.timer = (func_150ADA20() & 0xF) + 0x28;
-                motion.speed = func_150ADA68() * 10.0f + 22.0f;
-                math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 31U - 0x37,
-                              func_150ADA68() * 15.0f + 25.0f, &motion.direction);
-                motion.size = (func_150ADA68() * 740.0f + -1761.0f) * 0.001f;
-                motion.alpha = func_150ADA20() % 101U + 0x9B;
+                spawn.capacity = random_u32() % 3U + 3;
+                spawn.timer = (random_u32() & 0xF) + 0x28;
+                motion.speed = random_fraction() * 10.0f + 22.0f;
+                math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 31U - 0x37,
+                              random_fraction() * 15.0f + 25.0f, &motion.direction);
+                motion.size = (random_fraction() * 740.0f + -1761.0f) * 0.001f;
+                motion.alpha = random_u32() % 101U + 0x9B;
                 func_1515C2F0(&spawn, NULL, (s32)m, 0, arg0->unk_0C, arg0->link.group);
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);

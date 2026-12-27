@@ -16,12 +16,12 @@
  */
 
 /* Four settings; game_447B0 and game_A9D90 pass the first and the fourth to each player as values 2 and 5. */
-s8 D_80087260 = 100;
+s8 gStartingLives = 100;
 s8 D_80087264 = 0;
 s8 D_80087268 = 0;
 s8 D_8008726C = 6;
 /* The character kind of each of the 16 player slots, 10 for a slot that does not play. */
-s8 D_80087270[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+s8 gPlayerAppearances[16] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 /* func_15007A70 of game_34F20 takes the entry of the player count, 1 to 4; eight entries are what stands before
  * the zero bytes. */
 u8 D_80087280[8] = { 1, 2, 2, 3, 4, 2, 3, 4 };

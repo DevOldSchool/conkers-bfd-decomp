@@ -11,7 +11,7 @@ typedef void (*Game32F10Callback)(void *);
 
 /*
  * This unit's .data section, 0x80082B40-0x80082BAC plus end-of-object padding to 0x80082BB0:
- * the scene callbacks func_15005A60 calls by D_800B0DF0->cameraInitCallback (index 0 is unused).
+ * the scene callbacks func_15005A60 calls by gSceneHeader->cameraInitCallback (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game32F10Callback D_80082B40[] = {
@@ -32,7 +32,7 @@ Game32F10Callback D_80082B40[] = {
 void func_15005A60(void *arg0, s16 arg1) {
     u8 cameraInitCallback;
 
-    cameraInitCallback = D_800B0DF0->cameraInitCallback;
+    cameraInitCallback = gSceneHeader->cameraInitCallback;
     if (cameraInitCallback != 0) {
         D_80082B40[cameraInitCallback](arg0);
     }

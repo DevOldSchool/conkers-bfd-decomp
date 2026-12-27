@@ -65,7 +65,7 @@ void func_15137F30(void *, void *, void *, void *, f32, void *, void *, void *,
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32, f32,
                    u8, s32, u8, u8, u8, s32);
 void func_1504715C(f32 *, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
                     f32 arg4, BloodSprayEffect *arg5) {
@@ -94,9 +94,9 @@ void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
                    local.vectorA4, local.field98, local.vector8C,
                    &local.field88, &local.field86, &local.field85,
                    &local.scale);
-    random = func_150ADA68();
+    random = random_fraction();
     local.scale *= 1.0f + (random + random);
-    selected = func_150ADA68() < 0.6f;
+    selected = random_fraction() < 0.6f;
     if (selected != 0) {
         func_1504715C(&local.value, (s32)arg5->actor);
     } else {
@@ -107,7 +107,7 @@ void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
         local.value = -10000.0f;
     }
     if (selected) {
-        variant = func_150ADA68() < 0.5f;
+        variant = random_fraction() < 0.5f;
     } else {
         variant = 0;
     }

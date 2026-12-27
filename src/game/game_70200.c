@@ -23,21 +23,21 @@ typedef union Game70200Command {
     u64 alignment;
 } Game70200Command;
 
-Gfx *func_15043384(Gfx *dl);
+Gfx *hud_draw_queued_layouts(Gfx *dl);
 void *memcpy(void *, const void *, u32);
 
 void func_15042D50(void) {
     D_800CBD64 = 0;
-    func_15043384(0);
+    hud_draw_queued_layouts(0);
 }
-void func_15042ECC();
+void hud_parse_and_queue_layout();
 
 /* hud_set_layout_flags: set raw flags for subsequently queued layout nodes. */
-void func_15042D78(u8 flagsRaw) {
+void hud_set_layout_flags(u8 flagsRaw) {
     D_800CBD74 = flagsRaw;
 }
 /* hud_queue_layout_at: set position/flags and pass sixteen argument words to the parser. */
-void func_15042D94(s32 x, s32 y, u8 flagsRaw, u8 *format, ...) {
+void hud_queue_layout_at(s32 x, s32 y, u8 flagsRaw, u8 *format, ...) {
     Game70200VaList args;
     s32 argumentWords[16];
     s32 argumentIndex;
@@ -50,11 +50,11 @@ void func_15042D94(s32 x, s32 y, u8 flagsRaw, u8 *format, ...) {
         argumentWords[argumentIndex] = GAME70200_VA_ARG(args, s32);
     }
     GAME70200_VA_END(args);
-    func_15042ECC(format, argumentWords);
+    hud_parse_and_queue_layout(format, argumentWords);
 }
 
 /* hud_queue_layout_at_current_position: pass sixteen argument words to the parser. */
-void func_15042E3C(u8 *format, ...) {
+void hud_queue_layout_at_current_position(u8 *format, ...) {
     Game70200VaList args;
     s32 argumentWords[16];
     s32 argumentIndex;
@@ -64,7 +64,7 @@ void func_15042E3C(u8 *format, ...) {
         argumentWords[argumentIndex] = GAME70200_VA_ARG(args, s32);
     }
     GAME70200_VA_END(args);
-    func_15042ECC(format, argumentWords);
+    hud_parse_and_queue_layout(format, argumentWords);
 }
 
 typedef struct Game70200Anchor {
@@ -107,9 +107,9 @@ typedef struct Game70200Effect {
 } Game70200Effect;
 
 /*
- * This unit's .data from 0x800859E0: the 92 HUD selector records func_15043384 indexes
- * by kindSelector - 1, the conversion buffer of func_15042ECC whose first four bytes
- * "%s%s" prefix the copied conversion for floats, and (in func_15043384) the frame counter.
+ * This unit's .data from 0x800859E0: the 92 HUD selector records hud_draw_queued_layouts indexes
+ * by kindSelector - 1, the conversion buffer of hud_parse_and_queue_layout whose first four bytes
+ * "%s%s" prefix the copied conversion for floats, and (in hud_draw_queued_layouts) the frame counter.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Game70200Effect D_800859E0[] = {
@@ -151,7 +151,7 @@ extern Game70200Effect D_80085AA8;
 extern Game70200TextNode *D_800CBD68;
 
 /* hud_parse_and_queue_layout: append text or 1-based HUD sprite-selector nodes. */
-void func_15042ECC(u8 *format, s32 *argumentWords) {
+void hud_parse_and_queue_layout(u8 *format, s32 *argumentWords) {
     struct {
         Game70200TextNode *node;
         s32 pad;
@@ -256,7 +256,7 @@ void func_15042ECC(u8 *format, s32 *argumentWords) {
             node->yOrVerticalOffset = D_800CBD7C;
             flags = node->flagsRaw | 1;
             node->flagsRaw = (node->flagsRaw = flags);
-            if (D_8008FD90 >= 2) {
+            if (gPlayerCount >= 2) {
                 node->scale = D_800CBD80 + D_800CBD80;
             } else {
                 node->scale = D_800CBD80;
@@ -287,24 +287,24 @@ void func_15042ECC(u8 *format, s32 *argumentWords) {
 }
 
 /* hud_set_layout_scale: set scale for subsequently queued layout nodes. */
-void func_150432BC(f32 scale) {
+void hud_set_layout_scale(f32 scale) {
     D_800CBD80 = scale;
 }
 
 /* hud_attach_layout_to_object: set the object and pre-projection vertical offset. */
-void func_150432CC(s32 attachedObject, s32 verticalOffset) {
+void hud_attach_layout_to_object(s32 attachedObject, s32 verticalOffset) {
     D_800CBD74 = (D_800CBD74 |= 1);
     D_800CBD7C = verticalOffset;
     D_800CBD78 = attachedObject;
 }
 /* hud_set_layout_position: set X/Y for subsequently queued screen layout nodes. */
-void func_150432FC(s16 x, s16 y) {
+void hud_set_layout_position(s16 x, s16 y) {
     D_800CBD70 = x;
     D_800CBD72 = y;
 }
 
 /* hud_set_primary_rgba: set primary color bytes for subsequently queued nodes. */
-void func_1504332C(u8 red, u8 green, u8 blue, u8 alpha) {
+void hud_set_primary_rgba(u8 red, u8 green, u8 blue, u8 alpha) {
     D_800CBD60 = red;
     D_800CBD61 = green;
     D_800CBD62 = blue;
@@ -312,12 +312,12 @@ void func_1504332C(u8 red, u8 green, u8 blue, u8 alpha) {
 }
 void memory_free(s32);
 s32 strlen(const void *);
-void *func_150417AC(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
-void func_150428D4(const void *, s32 *, s32 *, s32 *);
+void *text_draw(void *, f32, f32, const void *, s32, s32, s32, s32, f32, f32, s32);
+void text_measure(const void *, s32 *, s32 *, s32 *);
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32);
 void *func_151ED430(void *, TextureSource *, s32, s32, s32, s32, f32, s32);
 
-Gfx *func_15043384(Gfx *dl) {
+Gfx *hud_draw_queued_layouts(Gfx *dl) {
     /* The unit's last .data word, 0x80085CD0 (evidence: docs/evidence/data-layout/game_unit_data.md). */
     static s32 frameCounter = 0;
     s32 width;
@@ -369,7 +369,7 @@ Gfx *func_15043384(Gfx *dl) {
                     }
                 }
                 if (text->flagsRaw == 1 || text->field_15 != 0) {
-                    func_150428D4(text->text, &width, &unused1, &unused2);
+                    text_measure(text->text, &width, &unused1, &unused2);
                     width = (f32)width * text->scale;
                 }
                 if (text->flagsRaw == 1) {
@@ -378,10 +378,10 @@ Gfx *func_15043384(Gfx *dl) {
                 if (visible != 0) {
                     scale = text->scale * 4096.0f;
                     if (extra_pass != 0) {
-                        dl = func_150417AC(dl, text->x + 1, text->yOrVerticalOffset + 1, text->text, 0, 0, 0,
+                        dl = text_draw(dl, text->x + 1, text->yOrVerticalOffset + 1, text->text, 0, 0, 0,
                                            text->primaryAlpha, scale, scale, strlen(text->text));
                     }
-                    dl = func_150417AC(dl, text->x, text->yOrVerticalOffset, text->text, text->primaryRed,
+                    dl = text_draw(dl, text->x, text->yOrVerticalOffset, text->text, text->primaryRed,
                                        text->primaryGreen, text->primaryBlue, text->primaryAlpha, scale, scale,
                                        strlen(text->text));
                 }

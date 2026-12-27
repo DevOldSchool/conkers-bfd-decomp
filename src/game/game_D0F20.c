@@ -12,14 +12,14 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A3A70.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A3FC4.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A43E0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A44F0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A4B04.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/collision_find_level_surfaces.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/collision_triangle_height.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/collision_find_placed_object_surfaces.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/placed_object_build_vertices.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/actor_build_vertices.s")
 s32 func_150A3BAC(u8 *, u8 *);
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/func_150A4FA0.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D0F20/collision_find_actor_surfaces.s")
 
 /*
  * This unit's .rodata section, 0x8009F680-0x8009F684 plus end-of-object

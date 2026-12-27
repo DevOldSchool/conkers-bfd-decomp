@@ -11,7 +11,7 @@ s32 func_150535F4(u8 *);
 void func_15056B08(u8 *);
 void func_150585F0(u8 *, f32);
 void func_15059140(Actor *);
-u8 func_150599C8(u8 *, u8, u16);
+u8 actor_turn_towards(u8 *, u8, u16);
 void func_1506E8D8(void);
 
 void func_150E0BE0(Actor *actor) {
@@ -23,7 +23,7 @@ void func_150E0BE0(Actor *actor) {
     if (actor->unk87 != 0) {
         counter = actor->counter5;
         if (counter < 0x64) {
-            updated = (s32)counter + D_800BE9A0;
+            updated = (s32)counter + gFrameSteps;
             actor->counter5 = updated;
             counter = updated & 0xFF;
         }
@@ -40,10 +40,10 @@ void func_150E0BE0(Actor *actor) {
         }
     } else {
         if (actor->counter5 >= 0x3D) {
-            D_800D1580 = 0xFF020133;
-            D_800D154C = gActors;
+            gActorEventParameter = 0xFF020133;
+            gActorCurrent = gActors;
             func_1506E8D8();
-            D_800D154C = actor;
+            gActorCurrent = actor;
         }
         actor->counter5 = 0;
     }
@@ -51,7 +51,7 @@ void func_150E0BE0(Actor *actor) {
         if (actor->counter5 == 0) {
             actor->targetAngle = actor->moveAngle;
         }
-        func_150599C8((u8 *)actor, 3, actor->targetAngle);
+        actor_turn_towards((u8 *)actor, 3, actor->targetAngle);
     }
     actor->unk87 = 0;
     if (actor->stunned == 0) {

@@ -53,14 +53,14 @@ SweepEffect *func_150E3020(s32 arg0, s32 arg1, s32 arg2, s32 arg3,
     object->index = 0;
     return object;
 }
-/* Call context: func_150AD9A0: unique active project prototype */
-s32 func_150AD9A0(s32, s32, s32);
+/* Call context: math_approximate_length: unique active project prototype */
+s32 math_approximate_length(s32, s32, s32);
 SweepEffect *func_150E3020(s32, s32, s32, s32, s32, s32, s32, f32, s32, f32, f32, f32, s32, s16); /* extern */
 
 s32 func_150E3208(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     SweepEffect *temp_v0;
 
-    temp_v0 = func_150E3020(arg0, arg1, arg2, arg3, arg4, arg5, arg6, (f32) func_150AD9A0(arg0 - arg3, arg1 - arg4, arg2 - arg5) / (f32) arg7, 0, 0.0f, 0.0f, 0.0f, 0, -0x63);
+    temp_v0 = func_150E3020(arg0, arg1, arg2, arg3, arg4, arg5, arg6, (f32) math_approximate_length(arg0 - arg3, arg1 - arg4, arg2 - arg5) / (f32) arg7, 0, 0.0f, 0.0f, 0.0f, 0, -0x63);
     if (temp_v0 != 0) {
         return temp_v0->index + 1;
     }
@@ -151,15 +151,15 @@ void func_150E35DC(s32 arg0) {
     for (block = gEffectLists, end = gEffectLists + 2; block != end; block++) {
         SweepEffect *node = (SweepEffect *)(*block)[39];
 
-        D_800DD190 += 1;
+        gEffectWalkDepth += 1;
         while (node != 0) {
-            D_800DD198[D_800DD190] = node->link.next;
+            gEffectWalkNext[gEffectWalkDepth] = node->link.next;
             if ((arg0 == -1) || (arg0 == node->index)) {
                 func_150E3514(node);
             }
-            node = (SweepEffect *)D_800DD198[D_800DD190];
+            node = (SweepEffect *)gEffectWalkNext[gEffectWalkDepth];
         }
-        D_800DD190 -= 1;
+        gEffectWalkDepth -= 1;
     }
 }
 
@@ -178,7 +178,7 @@ void func_150E36BC(s32 arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
@@ -290,15 +290,15 @@ void func_150E3738(void *arg0) {
         step = delta;
     }
     slot->position = next;
-    slot->shotRemainder += (526.0f + func_150ADA68() * 1228.0f) * 0.001f * gFrameTimeStep;
+    slot->shotRemainder += (526.0f + random_fraction() * 1228.0f) * 0.001f * gFrameTimeStep;
     while (slot->shotRemainder > 1.0f) {
         start = slot->source;
         {
             f32 offsetZ;
             f32 offsetX;
 
-            t = func_150ADA68();
-            math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 129.0f, &offsetX, &offsetZ);
+            t = random_fraction();
+            math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 129.0f, &offsetX, &offsetZ);
             spawn.x = t * step.x + origin.x + offsetX;
             spawn.y = t * step.y + origin.y + 200.0f;
             spawn.z = t * step.z + origin.z + offsetZ;
@@ -317,7 +317,7 @@ void func_150E3738(void *arg0) {
             f32 u;
 
             if (vector_normalize(&direction, &direction, &length, &inverse) != 0) {
-                rnd = func_150ADA68() * gFrameTimeStep;
+                rnd = random_fraction() * gFrameTimeStep;
                 start.x += direction.x * (190.0f * rnd);
                 start.y += direction.y * (190.0f * rnd);
                 start.z += direction.z * (190.0f * rnd);
@@ -341,9 +341,9 @@ void func_150E3738(void *arg0) {
                 particle.extra = 0;
             }
             particle.flags = slot->ground.object;
-            u = func_150ADA68();
-            t = func_150ADA68();
-            r2 = func_150ADA20();
+            u = random_fraction();
+            t = random_fraction();
+            r2 = random_u32();
             if (func_151C229C(&start, NULL, 0, NULL, 0, &particle, 190.0f, 1.0f / 190.0f, u * 50.0f + 10.0f,
                               t * 191.0f + 160.0f, 80.0f, r2 % 176 + 80, 0, 0, 0, 0, 0, 0, 1, (spawned != 0 || slot->targetPosition != 0) ? 2 : 1,
                               slot->unk_40, 0.0f, 0xFF, -1, 0, slot->unk_0C, slot->link.group) != 0) {
@@ -353,10 +353,10 @@ void func_150E3738(void *arg0) {
         slot->shotRemainder -= 1.0f;
     }
     if (slot->targetPosition == 0) {
-        slot->unk_50 += (56.0f + func_150ADA68() * 235.0f) * 0.001f * gFrameTimeStep;
+        slot->unk_50 += (56.0f + random_fraction() * 235.0f) * 0.001f * gFrameTimeStep;
         while (slot->unk_50 > 1.0f) {
-            r2 = func_150ADA20();
-            func_15103254((s16)((r2 & 3) + 6), (u8)(func_150ADA20() % 156 + 100), func_150ADA68() * 1548.0f + 1093.0f,
+            r2 = random_u32();
+            func_15103254((s16)((r2 & 3) + 6), (u8)(random_u32() % 156 + 100), random_fraction() * 1548.0f + 1093.0f,
                           &slot->source, 0xFF, slot->unk_0C, slot->link.group);
             slot->unk_50 -= 1.0f;
         }

@@ -13,16 +13,16 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/func_150AD9A0.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/func_150ADA20.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/math_approximate_length.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/random_u32.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/func_150ADA68.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/random_fraction.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/func_150ADACC.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE50/random_set_seed.s")
 
 /*
  * This unit's .data section, 0x800885B0-0x800885B8 plus end-of-object padding
- * to 0x800885C0: the 64-bit random seed func_150AD9A0-func_150ADACC load and
+ * to 0x800885C0: the 64-bit random seed math_approximate_length-random_set_seed load and
  * store with ld/sd.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  * A constant stands in .rodata only as an array, so each is an array of one.

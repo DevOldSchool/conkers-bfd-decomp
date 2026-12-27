@@ -36,7 +36,7 @@ void func_151219D0(Game14EE80Bounds *arg0) {
     min_x = 10000.0f;
     max_x = -10000.0f;
     sum_y = 0.0f;
-    for (i = 0; i < D_8008FD8C; i++) {
+    for (i = 0; i < gPlayerCountWithBots; i++) {
         x = gActors[i].x_position;
         if (x < min_x) {
             min_x = x;
@@ -54,12 +54,12 @@ void func_151219D0(Game14EE80Bounds *arg0) {
         }
     }
     center_z = (min_z + max_z) * 0.5f;
-    sum_y /= (f32)D_8008FD8C;
+    sum_y /= (f32)gPlayerCountWithBots;
     arg0->target_x = max_x;
     arg0->target_y = sum_y + 150.0f;
     arg0->target_z = center_z;
     extent = 0.0f;
-    for (i = 0; i < D_8008FD8C; i++) {
+    for (i = 0; i < gPlayerCountWithBots; i++) {
         x_extent = (gActors[i].x_position - max_x) * 0.5f;
         if (x_extent < 0.0f) {
             x_extent = 0.0f;
@@ -94,10 +94,10 @@ typedef struct {
     u8 field_8C0;
 } Game14EE80State;
 
-void func_15049688(void *, f32, void *, f32, f32, f32);
+void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 
 void func_15121C00(Game14EE80State *arg0, f32 arg1, s32 arg2, f32 arg3, f32 arg4) {
-    func_15049688(&arg0->field_37C, arg1, &arg0->field_8C0, arg3,
+    math_spring_angle_to_target(&arg0->field_37C, arg1, &arg0->field_8C0, arg3,
                   arg4, arg0->field_7B4);
     arg0->field_39C = arg0->field_37C * 0.017453292f;
 }

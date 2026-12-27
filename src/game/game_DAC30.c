@@ -12,9 +12,9 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAC30/func_150AD780.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAC30/math_cos.s")
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAC30/func_150AD78C.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAC30/math_sin.s")
 
 /*
  * This unit's .rodata section, 0x8009F710-0x8009F740: the

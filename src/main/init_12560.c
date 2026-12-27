@@ -37,7 +37,7 @@ void func_800125CC(s32 arg0) {
     s32 state;
 
     state = func_851F2CDC();
-    if ((arg0 != 0x1E) || (D_800BE9F8 != LEVEL_W2_LIFTTUNNEL)) {
+    if ((arg0 != 0x1E) || (gPreviousLevel != LEVEL_W2_LIFTTUNNEL)) {
         if (state == 1) {
             func_851F2D6C(0, 0x2B02);
             return;
@@ -52,13 +52,13 @@ void func_851F2960(s32, s32);
 void func_851F2DFC(s32, s32);
 void func_851F2E4C(s32, s32);
 
-void func_8001263C(s32 arg0, s32 volume, s32 pan) {
+void voice_play(s32 arg0, s32 volume, s32 pan) {
     void *resource;
     s32 size;
 
     size = 0;
     resource = func_8502B020(&size, 2, 0x16, arg0);
-    D_800427F4 = arg0;
+    gVoiceStream = arg0;
     if ((resource != 0) && (size != 0)) {
         func_851F2D6C(volume, 0);
         func_851F2DFC(pan, 1);
@@ -92,19 +92,19 @@ s32 func_80012718(u16 arg0, u8 *arg1, s32 arg2, s16 otherLimit, s32 flaggedLimit
     s32 spatial;
 
     if (((Mp3SpatialState *)arg1)->field318 != 0) {
-        func_8001263C(arg0, arg2, 0x40);
+        voice_play(arg0, arg2, 0x40);
     } else {
         func_800114D0((s32)((Mp3SpatialState *)arg1)->x,
                      (s32)((Mp3SpatialState *)arg1)->y,
                      (s32)((Mp3SpatialState *)arg1)->z,
                      arg2, (u16)flaggedLimit, otherLimit, &pan, &volume, &spatial);
-        func_8001263C(arg0, volume, pan);
+        voice_play(arg0, volume, pan);
     }
     return 1;
 }
 s32 func_851F2CDC(void);
 
-s32 func_800127D0(void) {
+s32 voice_is_playing(void) {
     s32 state;
 
     state = func_851F2CDC();

@@ -65,7 +65,7 @@ void *func_151B4CD0(Game1E2180Actor *arg0, u8 arg1, s32 group) {
     packet.field10 = 2;
     packet.field2A = 6;
     packet.fieldC = arg0;
-    packet.field28 = (func_150ADA20() % 21U) + 0x28;
+    packet.field28 = (random_u32() % 21U) + 0x28;
     packet.field2B = 8;
     packet.field2C = -1;
     packet.field2D = 7;
@@ -90,7 +90,7 @@ void func_151B4E4C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, B
     sp24[2] = arg2;
     func_151B4EA4(sp24, arg3, arg4, arg5, *(u8 *)(arg6 + 1), arg6->unk_0C);
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
                    f32, f32, u8, s32, u8, u8, s32, s32);
 void func_151B4EA4(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
@@ -102,10 +102,10 @@ void func_151B4EA4(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     vector[1] = -arg2 * factor;
     vector[2] = -arg3 * factor;
     func_151D9014(arg0, vector, (u8)arg4,
-                   (func_150ADA68() * 0.497f) + -1.0f,
-                   (func_150ADA20() % 31U) + 0x14,
-                   (func_150ADA20() % 101U) + 0x9B,
-                   (func_150ADA68() * 152.0f) + 109.0f,
-                   func_150ADA20() & 1, 1.7f, 1.7f,
+                   (random_fraction() * 0.497f) + -1.0f,
+                   (random_u32() % 31U) + 0x14,
+                   (random_u32() % 101U) + 0x9B,
+                   (random_fraction() * 152.0f) + 109.0f,
+                   random_u32() & 1, 1.7f, 1.7f,
                    0, 0, 1, 0, (u8)arg5, 1);
 }

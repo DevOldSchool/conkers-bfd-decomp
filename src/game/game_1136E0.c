@@ -29,7 +29,7 @@ typedef struct Game1136E0MotionActor {
     Game1136E0MotionState state;
 } Game1136E0MotionActor;
 
-f32 func_15144A74(void *, void *);
+f32 vec3f_dot(void *, void *);
 
 s8 func_150E6230(Game1136E0MotionActor *arg0) {
     s8 result;
@@ -44,7 +44,7 @@ s8 func_150E6230(Game1136E0MotionActor *arg0) {
             delta[0] = state->target[0] - arg0->position[0];
             delta[1] = state->target[1] - arg0->position[1];
             delta[2] = state->target[2] - arg0->position[2];
-            sign = (func_15144A74(delta, state->target) < 0.0f) ? -1.0f : 1.0f;
+            sign = (vec3f_dot(delta, state->target) < 0.0f) ? -1.0f : 1.0f;
             if (sign != state->previousSign) {
                 result = (state->callback != -1) ? D_80088A10[state->callback](arg0) : 0;
             }
@@ -81,7 +81,7 @@ typedef struct Game1136E0Strip {
 } Game1136E0Strip;
 
 void *memcpy(void *, const void *, u32);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -100,7 +100,7 @@ void *func_150E63A0(Game1136E0Strip *arg0, s16 arg1) {
     u8 fresh;
     f32 length;
 
-    func_151D5D60(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
+    double_buffer_get(arg0->buffers, arg1, 0x40, (void **)&vertices, &fresh);
     result = vertices;
     if (vertices != NULL) {
         if (fresh != 0) {
@@ -204,7 +204,7 @@ s32 func_150E67D0(BeamEffect *arg0) {
     func_1513C73C(&descriptor.params, 0, 0, (s32)temp_v1->unk_14,
                   temp_v1->target[0], temp_v1->target[1],
                   temp_v1->target[2], 50.0f, 50.0f,
-                  func_150ADA20() & 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
+                  random_u32() & 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
     return 0;
 }
 

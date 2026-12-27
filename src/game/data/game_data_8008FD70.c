@@ -8,47 +8,47 @@
  * one-end rule starts at 0x8008FEF0, the 16-byte address at or below that unit's first function static.
  * 0x8008FD70-0x8008FDE0 holds 28 variables, each alone on a 4-byte address; game_20B0D0 reads or writes all
  * of them and is the only unit to use 16 of them, among them the first. 0x8008FDE0-0x8008FEF0 holds three
- * more variables, the mode callback table D_8008FDEC, two scale factors, eight variables, eight tables and
+ * more variables, the mode callback table gMenuUpdateCallbacks, two scale factors, eight variables, eight tables and
  * one last variable; game_20B0D0 uses all of these but the two scale factors D_8008FE1C and D_8008FE20,
  * which it never reads (their readers are game_70200, game_BC510 and game_215960).
  * Candidates: game_20B0D0, if the mode callback table at 0x8008FDEC, twelve of its own functions, is defined
  * in its object (only this unit reads that table): then the bytes from the table to 0x8008FEF0 are its
  * .data, with what lies before the table from some 16-byte address on. game_20AE20, which reads the three
- * option tables, or game_20B050, which stores to D_8008FD8C, D_8008FD90 and D_8008FDA4; both link directly
+ * option tables, or game_20B050, which stores to gPlayerCountWithBots, gPlayerCount and D_8008FDA4; both link directly
  * before game_20B0D0, and either could hold a part that ends on a 16-byte address. Or an object that holds
  * only data. Objects start on 16-byte addresses at every one from 0x8008FD70 to 0x8008FDE0 and at 0x8008FE20,
  * 0x8008FE30, 0x8008FE40 and 0x8008FEF0, so an object boundary at any of these is not excluded, and nothing
  * shows at which variable game_20B0D0's object starts. The other readers link outside the neighbours and
  * cannot own any of it.
- * Read by: game_20B0D0 (everything but D_8008FE1C and D_8008FE20) and game_20B050 (D_8008FD8C, D_8008FD90,
+ * Read by: game_20B0D0 (everything but D_8008FE1C and D_8008FE20) and game_20B050 (gPlayerCountWithBots, gPlayerCount,
  * D_8008FDA4). Twelve of the first 28 variables have a reader besides game_20B0D0; apart from game_20B050
  * these are game_215960 and 37 units that link before game_20B050:
  *   D_8008FD7C: game_215960.  D_8008FD84: game_49D30.  D_8008FDA4: game_20B050.
- *   D_8008FD8C (29 units): game_3BA70, game_43820, game_43D00, game_71820, game_77BE0, game_80B80, game_83300,
+ *   gPlayerCountWithBots (29 units): game_3BA70, game_43820, game_43D00, game_71820, game_77BE0, game_80B80, game_83300,
  *     game_981E0, game_A9820, game_A9D90, game_AC030, game_AEB40, game_B2220, game_B4080, game_BC510, game_C4DC0,
  *     game_CCD00, game_FBBF0, game_100810, game_1028F0, game_11A680, game_144C70, game_147470, game_1483E0,
  *     game_14EE80, game_1E73B0, game_1ED0F0, game_20B050, game_215960.
- *   D_8008FD90 (14 units): game_2DF70, game_43D00, game_48FD0, game_70200, game_7FC10, game_B4080, game_BC510,
+ *   gPlayerCount (14 units): game_2DF70, game_43D00, game_48FD0, game_70200, game_7FC10, game_B4080, game_BC510,
  *     game_C4DC0, game_CCD00, game_CD860, game_1C1150, game_1E73B0, game_20B050, game_215960.
  *   D_8008FD94: game_A9D90, game_B4080.  D_8008FDA8: game_A9D90, game_C8950, game_1E30A0, game_215960.
  *   D_8008FDBC: game_77BE0, game_80B80, game_A9D90, game_B2220, game_B4080, game_BC510, game_C4DC0, game_CB3D0,
  *     game_CCD00, game_215960.  D_8008FDC0, D_8008FDCC: game_BC510, game_215960.  D_8008FDC8: game_215960.
- *   D_8008FDD4: game_B2220, game_B4080, game_BC510, game_215960.
- * From 0x8008FDE0 on, besides game_20B0D0: D_8008FDE8, D_8008FE2C and D_8008FE40: game_215960.
+ *   gMenuState: game_B2220, game_B4080, game_BC510, game_215960.
+ * From 0x8008FDE0 on, besides game_20B0D0: D_8008FDE8, D_8008FE2C and gJoinedPlayerCount: game_215960.
  *   D_8008FE1C: game_70200, game_BC510, game_215960.  D_8008FE20: game_70200, game_215960.
- *   D_8008FE30: game_33990.  D_8008FE44: game_AEB40, game_215960.
- *   D_8008FE54, D_8008FE6C, D_8008FE84: game_20AE20.
+ *   D_8008FE30: game_33990.  gMenuSlotPlayers: game_AEB40, game_215960.
+ *   gOptionDefaults, gOptionMinimums, gOptionMaximums: game_20AE20.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-void func_151DDC20(void);
-void func_151DE6D4(void);
+void menu_update_in_play(void);
+void menu_update_boot_logos(void);
 void func_151DE81C(void);
 void func_151DE8E8(void);
-void func_151DE8F0(void);
+void menu_update_title(void);
 void func_151E4264(void);
 void func_151E43DC(void);
-void func_151E4DD8(void);
+void menu_update_game_over(void);
 void func_151E4E64(void);
 void func_151E4EE8(void);
 void func_151E82B8(void);
@@ -59,14 +59,14 @@ void func_151E83E8(void);
  * address taken. */
 s8 D_8008FD70 = 0;
 u8 D_8008FD74 = 8;
-s32 D_8008FD78 = 1000;
+s32 gMatchTicksLeft = 1000;
 s8 D_8008FD7C = 0;
 u8 D_8008FD80 = 0;
 s8 D_8008FD84 = 0;
 s8 D_8008FD88 = 1;
 /* The number of players, which 30 units read (game_20B0D0 and the 29 the header names). */
-s8 D_8008FD8C = 1;
-s8 D_8008FD90 = 1;
+s8 gPlayerCountWithBots = 1;
+s8 gPlayerCount = 1;
 s8 D_8008FD94 = 1;
 s8 D_8008FD98 = 0;
 s8 D_8008FD9C = 0;
@@ -84,7 +84,7 @@ s8 D_8008FDC8 = 0;
 s16 D_8008FDCC = 0;
 f32 D_8008FDD0 = 1.0f;
 /* The menu state. */
-MenuState *D_8008FDD4 = NULL;
+MenuState *gMenuState = NULL;
 u8 *D_8008FDD8 = NULL;
 s8 D_8008FDDC = 0;
 
@@ -92,13 +92,13 @@ s8 D_8008FDDC = 0;
 s8 D_8008FDE0 = 0;
 s8 D_8008FDE4 = 0;
 f32 D_8008FDE8 = 0.0f;
-/* The mode callbacks: func_151E51EC of game_20B0D0 calls D_8008FDEC[mode], and no other code reads the table. All
+/* The mode callbacks: menu_update of game_20B0D0 calls gMenuUpdateCallbacks[mode], and no other code reads the table. All
  * twelve functions are game_20B0D0's. Twelve entries are what fits before D_8008FE1C; the reader does not bound the
  * mode. */
-void (*D_8008FDEC[12])(void) = {
-    func_151DDC20, func_151DE81C, func_151DE8E8, func_151DE8F0,
+void (*gMenuUpdateCallbacks[12])(void) = {
+    menu_update_in_play, func_151DE81C, func_151DE8E8, menu_update_title,
     func_151E4E64, func_151E4264, func_151E43DC, func_151E4EE8,
-    func_151E82B8, func_151E83E8, func_151E4DD8, func_151DE6D4,
+    func_151E82B8, func_151E83E8, menu_update_game_over, menu_update_boot_logos,
 };
 /* Two scale factors that only game_70200, game_BC510 and game_215960 read; game_20B0D0 reads neither. */
 f32 D_8008FE1C = 1.0f;
@@ -110,13 +110,13 @@ s8 D_8008FE30 = 0;
 u8 D_8008FE34 = 0;
 f32 D_8008FE38 = 0.0f;
 f32 D_8008FE3C = 0.0f;
-s8 D_8008FE40 = 1;
+s8 gJoinedPlayerCount = 1;
 /* The 16 player slots: -1 free, -2 reserved. */
-s8 D_8008FE44[16] = { 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+s8 gMenuSlotPlayers[16] = { 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 /* The default, the lowest and the highest value of each of the 23 options; game_20AE20 reads all three. */
-s8 D_8008FE54[23] = { 0, 0, 3, 10, 3, 0, 0, 5, 0, 0, 0, 0, 0, 5, 0, 0, 2, 1, 20, 0, 1, 0, 1 };
-s8 D_8008FE6C[23] = { 0, 0, 1, 2, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0 };
-s8 D_8008FE84[23] = { 2, 1, 5, 10, 5, 4, 10, 20, 1, 2, 4, 1, 2, 20, 1, 1, 4, 1, 40, 1, 1, 0, 1 };
+s8 gOptionDefaults[23] = { 0, 0, 3, 10, 3, 0, 0, 5, 0, 0, 0, 0, 0, 5, 0, 0, 2, 1, 20, 0, 1, 0, 1 };
+s8 gOptionMinimums[23] = { 0, 0, 1, 2, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 0 };
+s8 gOptionMaximums[23] = { 2, 1, 5, 10, 5, 4, 10, 20, 1, 2, 4, 1, 2, 20, 1, 1, 4, 1, 40, 1, 1, 0, 1 };
 /* The number of rule sets on each menu page; eight entries are what fits before D_8008FEA4. */
 s8 D_8008FE9C[8] = { 1, 1, 1, 5, 1, 2, 2, 0 };
 /* Per team (index -(team + 1) of a rule record at D_800AB68C, which reaches 7): a mask, a row of four bytes

@@ -86,7 +86,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
         type = kind;
         if (gActors[arg2].unk_28C[index][gFrameBufferIndex] == 0 || gModelVertices[type] == 0) {
             if (arg0 == blend->cur) {
-                if (D_800BEAC0 == 0) {
+                if (gPaused == 0) {
                     blend->blend += blend->rate * gFrameTicks;
                 }
                 if (blend->blend > 1.0f) {
@@ -154,7 +154,7 @@ s32 func_1517AD00(s32 arg0, s32 arg1, s32 arg2) {
             return -1;
         }
     }
-    if (D_800BEAC0 == 0) {
+    if (gPaused == 0) {
         blend->blend += blend->rate * gFrameTicks;
     }
     if (blend->blend > 1.0f) {

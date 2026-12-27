@@ -56,7 +56,7 @@ void func_150B3EE8(GameE1280State *arg0) {
     func_15147928(arg0);
 }
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 typedef struct {
@@ -87,11 +87,11 @@ void *func_150B3F5C(GameE3900Spawn *arg0, Vec3f *arg1, s16 color) {
     packet.combined_copy = packet.combined;
     params.position = *position;
     params.callbackSet = 9;
-    result = func_15147A80(&params, (void *)0x58, 0x24,
+    result = trail_effect_create(&params, (void *)0x58, 0x24,
                            7, 7, 7, 0, 0, 0, 0xFF, 1);
     if (result != 0) {
         func_1000FA64(0x221, position->x, position->y, position->z, 0x61A8, 0xFA0, 0x258,
-                      D_1000EF40, 0, 0, 8, func_150ADA20() & 0x40);
+                      D_1000EF40, 0, 0, 8, random_u32() & 0x40);
         memcpy(result->data, &packet, 0x58);
     }
     return result;
@@ -211,7 +211,7 @@ s32 func_150B40E8(GameE1280TimedObject *arg0) {
     }
     return 1;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_150B5088(TrailEffect *arg0);
 
 s32 func_150B4294(GameE1280TimedObject *arg0) {
@@ -225,7 +225,7 @@ s32 func_150B4294(GameE1280TimedObject *arg0) {
     f32 stepDelta;
     f32 scaleDelta;
 
-    state->phase50 += (func_150ADA20() % (state->phaseRange10 + 1)) * gFrameTicks;
+    state->phase50 += (random_u32() % (state->phaseRange10 + 1)) * gFrameTicks;
     state->target4C = effect_cos_byte(state->phase50 - 0x40) * state->widthRange18 + state->widthBase14;
     state->accum44 += state->rate20 * gFrameTimeStep;
     if (state->accum44 > 1.0f) {
@@ -249,7 +249,7 @@ s32 func_150B4294(GameE1280TimedObject *arg0) {
             entries[arg0->head].state1C = 0xFF;
             entries[arg0->head].life1E = state->life36;
             entries[arg0->head].alpha20 = state->alpha48;
-            state->alpha48 += state->alphaBase30 + func_150ADA68() * state->alphaRange31;
+            state->alpha48 += state->alphaBase30 + random_fraction() * state->alphaRange31;
             entries[arg0->head].velocity10 += state->speedC * step;
             entries[arg0->head].position.x += entries[arg0->head].velocityC * step;
             entries[arg0->head].position.y += entries[arg0->head].velocity10 * step;
@@ -276,8 +276,8 @@ s32 func_150B4294(GameE1280TimedObject *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_151D5D60(void **, s16, s32, void **, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+void double_buffer_get(void **, s16, s32, void **, u8 *);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
@@ -303,7 +303,7 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
     u8 flag;
 
     if (arg0->count >= 2) {
-        func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
         if (vtx != NULL) {
             camera = &gCameras[arg2].position;
             settings = arg0->state;
@@ -344,11 +344,11 @@ Gfx *func_150B4710(GameE1280TimedObject *arg0, Gfx *gdl, s16 arg2) {
                     } while (--remaining != 0 && cursor != arg0->head);
                 }
             }
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
             gdl = render_set_geometry_mode(gdl, 1, 0x160600);
             gdl = render_set_combine_mode(gdl, 0x4D, &flag);
             gdl = render_set_env_color(gdl, settings->color24, settings->color24, settings->color24, 0xFF, &flag);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, 0x5049D8, &flag);
             if (arg0->flags1E & 2) {
                 index = arg0->head - 1;
                 if (index < 0) {
@@ -491,7 +491,7 @@ void func_150B5060(TrailEffect *arg0) {
     arg0->flags = (u16)(arg0->flags & 0xFFFD);
     temp_v0->unk_1C |= 1;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct GameE1280TrailPreset {
     f32 radius;
@@ -548,9 +548,9 @@ void func_150B5088(TrailEffect *arg0) {
     parameters.alpha = (s8)state->alpha26;
     header.position = arg0->position;
     do {
-        speed = func_150ADA68() * preset->speedRange + preset->speed;
-        angle1 = func_150ADA20() % 256;
-        angle2 = func_150ADA20() % 256;
+        speed = random_fraction() * preset->speedRange + preset->speed;
+        angle1 = random_u32() % 256;
+        angle2 = random_u32() % 256;
         cosine1 = effect_cos_byte(angle1 - 0x40);
         sine1 = effect_cos_byte(angle1);
         cosine2 = effect_cos_byte(angle2 - 0x40);
@@ -558,14 +558,14 @@ void func_150B5088(TrailEffect *arg0) {
         x = state->direction.x + preset->radius * sine2 * cosine1;
         y = state->direction.y - preset->radius * cosine2;
         z = state->direction.z + preset->radius * sine2 * sine1;
-        header.capacity = func_150ADA20() % (u32)(preset->capacityRange + 1) + preset->capacity;
-        header.timer = func_150ADA20() % (u32)(preset->lifeRange + 1) + preset->life;
-        parameters.width = func_150ADA68() * preset->widthRange + preset->width;
-        parameters.gravity = func_150ADA68() * preset->gravityRange + preset->gravity;
+        header.capacity = random_u32() % (u32)(preset->capacityRange + 1) + preset->capacity;
+        header.timer = random_u32() % (u32)(preset->lifeRange + 1) + preset->life;
+        parameters.width = random_fraction() * preset->widthRange + preset->width;
+        parameters.gravity = random_fraction() * preset->gravityRange + preset->gravity;
         parameters.velocity.x = speed * x;
         parameters.velocity.y = speed * y;
         parameters.velocity.z = speed * z;
-        func_15147DA0(&header, &parameters, 0, 1, 7, 0, 0, 0, 0, 0, 0,
+        trail_effect_create_with_motion(&header, &parameters, 0, 1, 7, 0, 0, 0, 0, 0, 0,
                      &style, 0, arg0->unk_0C, arg0->link.group);
         state->spawn54 -= 1.0f;
     } while (state->spawn54 > 1.0f);

@@ -54,7 +54,7 @@ s32 func_15011D60(void *owner) {
 
     bzero(&state, sizeof(state));
     state.unk8 = 0;
-    state.randomValue = (func_150ADA20() % 121U) + 0x12C;
+    state.randomValue = (random_u32() % 121U) + 0x12C;
     state.owner = owner;
     state.index = ((s32 *)owner)[7];
     if (state.index >= 4) {
@@ -79,7 +79,7 @@ s32 func_15011D60(void *owner) {
         descriptor.unk15 = 3;
         descriptor.unk17 = 0x15;
         descriptor.index = state.index;
-        position = func_151438D8(0, D_800D3094, 0x11A0, (Zone *)&descriptor);
+        position = func_151438D8(0, gZoneCount, 0x11A0, (Zone *)&descriptor);
         if (position != 0) {
             state.positionX = position->x;
             state.positionZ = position->z;

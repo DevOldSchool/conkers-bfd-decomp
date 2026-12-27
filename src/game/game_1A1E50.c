@@ -31,11 +31,11 @@ void func_151749F8(s32 level, s32 arg1) {
     func_15165F70();
     func_15195FF0((s32)D_800B0E00[0], (s32)D_800B0E00[1]);
     func_1510C8A8();
-    callback = D_800B0DF0->updateCallback;
+    callback = gSceneHeader->updateCallback;
     if (callback != 0) {
         D_8008CD04[callback](arg1);
     }
-    if (D_800BE616 == 0) {
+    if (gMultiplayer == 0) {
         func_1517DE5C();
         func_151880C0();
     }
@@ -69,8 +69,8 @@ typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand
 Game1A1E50DisplayCommand *func_15174AA4(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
     GAME1A1E50_PIPE_SYNC(arg0++);
     GAME1A1E50_MATRIX(arg0++);
-    if (D_800B0DF0->firstDrawCallback != 0) {
-        arg0 = D_8008CD74[D_800B0DF0->firstDrawCallback](arg0, arg2);
+    if (gSceneHeader->firstDrawCallback != 0) {
+        arg0 = D_8008CD74[gSceneHeader->firstDrawCallback](arg0, arg2);
     }
     GAME1A1E50_MATRIX(arg0++);
     return arg0;
@@ -79,8 +79,8 @@ Game1A1E50DisplayCommand *func_15174AA4(Game1A1E50DisplayCommand *arg0, s32 leve
 Game1A1E50DisplayCommand *func_15174B48(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
     GAME1A1E50_PIPE_SYNC(arg0++);
     GAME1A1E50_MATRIX(arg0++);
-    if (D_800B0DF0->secondDrawCallback != 0) {
-        arg0 = D_8008CD7C[D_800B0DF0->secondDrawCallback](arg0, arg2);
+    if (gSceneHeader->secondDrawCallback != 0) {
+        arg0 = D_8008CD7C[gSceneHeader->secondDrawCallback](arg0, arg2);
     }
     GAME1A1E50_MATRIX(arg0++);
     return arg0;

@@ -82,7 +82,7 @@ typedef struct Game1FFF60Motion {
     Vec3i result;
 } Game1FFF60Motion;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 void func_151D2C40(Game1FFF60Motion *arg0) {
     s32 frame;
@@ -96,7 +96,7 @@ void func_151D2C40(Game1FFF60Motion *arg0) {
         return;
     }
     frame = (s32)&source->jointMatrices[arg0->frame];
-    func_15143134(arg0->position, (f32 *)&position, frame);
+    matrix_transform_offset(arg0->position, (f32 *)&position, frame);
     if (arg0->flags & 1) {
         arg0->timer = (s16)(arg0->timer - gFrameTicks);
         if (arg0->timer < 0) {
@@ -127,7 +127,7 @@ void func_151D2DCC(ListedParticleEffect *arg0) {
     if ((s32)obj->effect != 0) {
         effect_destroy((void *)(s32)obj->effect);
     }
-    func_15169804(obj);
+    effect_free_later(obj);
 }
 
 void func_151D2E14(ListedParticleEffect *arg0) {
@@ -135,7 +135,7 @@ void func_151D2E14(ListedParticleEffect *arg0) {
 
     func_151D2DAC(obj);
     if ((s32)obj->effect != 0) {
-        func_1516979C((void *)(s32)obj->effect);
+        effect_free_now((void *)(s32)obj->effect);
     }
     effect_free(obj);
 }
@@ -247,13 +247,13 @@ void func_151D3130(ParticleListEffect *arg0) {
         effect_destroy(node);
         node = next;
     }
-    func_1514EDF0(arg0, arg0->actor);
+    actor_detach_effect(arg0, arg0->actor);
 }
 void func_151D3130(ParticleListEffect *arg0);
 
 void func_151D31F4(void *arg0) {
     func_151D3130(arg0);
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_151D3220(void *arg0) {
     func_151D3130(arg0);

@@ -12,7 +12,7 @@ s32 func_1507D754(u8 *);
 void func_15055B0C(u8 *, s32);
 void func_15053694(Actor *);
 void func_150536D0(u8 *);
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 
 s32 func_15053430(Actor *owner) {
     u8 flags;
@@ -20,7 +20,7 @@ s32 func_15053430(Actor *owner) {
 
     index = owner->id;
     if (index == 0xFF) {
-        func_15060F28((u8 *)owner, 1);
+        actor_remove((u8 *)owner, 1);
         return 1;
     }
     flags = gModelDescriptors[index]->flags;
@@ -43,19 +43,19 @@ s32 func_15053430(Actor *owner) {
             func_15053694(owner);
         } else if (flags & 0x40) {
             D_800D2110[owner->spawnIndex] = 0x4E2;
-            func_15060F28((u8 *)owner, 1);
+            actor_remove((u8 *)owner, 1);
         } else if (result == 1) {
             func_150536D0((u8 *)owner);
         } else if (result == 0) {
-            func_15060F28((u8 *)owner, 1);
+            actor_remove((u8 *)owner, 1);
         }
         return 1;
     }
     return 0;
 }
 
-/* Call context: func_15060F28: unique active project prototype */
-void func_15060F28(u8 *, s32);
+/* Call context: actor_remove: unique active project prototype */
+void actor_remove(u8 *, s32);
 s32 func_15053430(Actor *);
 
 s32 func_150535F4(Actor *owner) {
@@ -65,7 +65,7 @@ s32 func_150535F4(Actor *owner) {
     if (owner->health == 0) {
         temp_v1 = owner->id;
         if (temp_v1 == 0xFF) {
-            func_15060F28((u8 *)owner, 1);
+            actor_remove((u8 *)owner, 1);
             return 1;
         }
         flags = gModelDescriptors[temp_v1]->flags;
@@ -77,12 +77,12 @@ s32 func_150535F4(Actor *owner) {
     }
     return 0;
 }
-/* Call context: func_1506160C: unique active project prototype */
-void func_1506160C(Actor *, u8, u8, u8, u8);
+/* Call context: actor_fade: unique active project prototype */
+void actor_fade(Actor *, u8, u8, u8, u8);
 
 void func_15053694(Actor *arg0) {
     arg0->interaction_state = 8;
     arg0->collisionRadius = 0;
     arg0->collisionHalfHeight = 0;
-    func_1506160C(arg0, 6, 0, 0, 0U);
+    actor_fade(arg0, 6, 0, 0, 0U);
 }

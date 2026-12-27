@@ -12,7 +12,7 @@
 void func_15001460(s8 *);
 void func_15001970(void);
 void func_15002754(void);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 
 void func_15003120(s32 arg0, s32 arg1, LevelColorGroup *arg2) {
     s32 i;
@@ -34,9 +34,9 @@ void func_15003120(s32, s32, LevelColorGroup *);
 void func_150034B4(void);
 void func_150039BC(s32);
 void func_150049A4(void *, s32, s32);
-void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
+void *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 s32 func_1510CE60(s32, s32, s32, s32, void *);
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 void func_150031EC(s32 level) {
     LevelModelEntry *entries;
@@ -53,7 +53,7 @@ void func_150031EC(s32 level) {
     if (level >= 0x45) {
         level = 0;
     }
-    entries = func_1502B6BC(&success, 0, &count, 2, 4, level);
+    entries = asset_load_relocated(&success, 0, &count, 2, 4, level);
     D_800B0E50 = entries;
     for (i = 1; i < 4; i++) {
         D_800B0E00[i] = NULL;
@@ -99,12 +99,12 @@ void func_150031EC(s32 level) {
             }
         }
     }
-    if (D_800B0DF0->assetList != 0) {
-        value = D_80082B20[D_800B0DF0->assetList][0];
+    if (gSceneHeader->assetList != 0) {
+        value = D_80082B20[gSceneHeader->assetList][0];
         offset = 1;
         while (value != 0) {
-            func_1510D0EC(value, &ignored, 0x3E, 0);
-            value = D_80082B20[D_800B0DF0->assetList][offset];
+            flat_asset_load(value, &ignored, 0x3E, 0);
+            value = D_80082B20[gSceneHeader->assetList][offset];
             offset++;
         }
     }
@@ -130,7 +130,7 @@ void func_150034B4(void) {
  * packed without padding, so summing sizes gives an asset's ROM address.
  * Evidence: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u16 D_80091D20[0x1E52] = {
+const u16 gFlatAssetSizes[0x1E52] = {
     137, 2202, 97, 96, 100, 98, 94, 2299, 2372, 549, 533, 522, 522, 560, 526, 555,
     549, 542, 531, 536, 538, 533, 515, 525, 532, 538, 551, 544, 547, 542, 545, 542,
     548, 522, 527, 1899, 378, 1433, 1851, 1935, 1379, 1224, 1245, 1610, 1807, 1317, 1906, 2501,
@@ -634,7 +634,7 @@ void func_15003570(void) {
     buffer = memory_alloc(0x10, 1, 2, 0);
     romAddress = (u32)&D_1A37E0;
     for (i = 0; i < 0x1E52; i++) {
-        compressedSize = D_80091D20[i];
+        compressedSize = gFlatAssetSizes[i];
         if (romAddress & 1) {
             romAddress--;
             odd = 1;
@@ -646,7 +646,7 @@ void func_15003570(void) {
         rom_read(romAddress, (s32)buffer, 0x10, 1);
         header = (buffer[odd] << 24) + (buffer[odd + 1] << 16) + (buffer[odd + 2] << 8) + buffer[odd + 3];
         D_800B87A0[i] = header;
-        romAddress += D_80091D20[i] + odd;
+        romAddress += gFlatAssetSizes[i] + odd;
     }
     memory_free((s32)buffer);
 }
@@ -693,13 +693,13 @@ void func_15003668(s32 level) {
     }
     func_150026E8(2);
     D_800D2C68 = 0;
-    D_800D3300[0].height = 0;
-    D_800D3300[0].tri = (s16 *(*)[3])((s32)D_800DBE3C << 8);
-    func_1510F800(0);
+    gSurfaceCandidates[0].height = 0;
+    gSurfaceCandidates[0].tri = (s16 *(*)[3])((s32)gCollisionTriangles << 8);
+    collision_select_layer(0);
     size = (func_15002878() + 7) & ~7;
     D_800D3668 = (u8 *)D_8003809C;
     D_800D366C = (s32)(D_800D3668 + size);
-    func_1510F800(2);
+    collision_select_layer(2);
 }
 void func_15001A08(void);
 void func_15001BC8(s32, s16 *, s16 *);
@@ -711,7 +711,7 @@ void func_150038A0(void) {
     func_15001BC8(0, &D_800DBE2A, &D_800DBE2C);
     func_15001BC8(1, 0, 0);
     func_15001CEC(2);
-    func_1510F800(0);
+    collision_select_layer(0);
     func_150025FC();
     D_800DBE62 = 1;
 }
@@ -736,16 +736,16 @@ void func_150039BC(s32 arg0) {
     s32 v;
 
     v = arg0;
-    D_800DBE5C = (s32 *)v;
+    gCollisionSurfaceFlags = (s32 *)v;
     if (v != 0) {
         v = (s32)(((u32)v + 8U) & 0xFFFFFFFFFFFFFFFFu);
-        D_800DBE5C = (s32 *)v;
+        gCollisionSurfaceFlags = (s32 *)v;
     }
 }
 
 /*
  * This unit's .data section, 0x80082B20-0x80082B34 plus end-of-object padding to 0x80082B40:
- * the per-scene asset lists func_150031EC indexes by D_800B0DF0->assetList (index 0 is unused).
+ * the per-scene asset lists func_150031EC indexes by gSceneHeader->assetList (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 *D_80082B20[5] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };

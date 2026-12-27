@@ -47,8 +47,8 @@ s32 func_1509DDC4(s32 arg0, u16 arg1) {
     func_15178E14(arg1);
     return 0;
 }
-void func_15178BE4(u8, void *, s16);
-void func_15178C34(u8, s32, s32, s32, s16);
+void swarm_follow_target(u8, void *, s16);
+void swarm_move_to(u8, s32, s32, s32, s16);
 s32 func_15084000(s32);
 
 typedef struct GameCB1C0WordPair { s16 unk0; s16 unk2; } GameCB1C0WordPair;
@@ -58,11 +58,11 @@ s32 func_1509DDFC(s32 arg0, s32 arg1, struct215 *arg2) {
     switch (arg1) {
     case 0: {
         s32 mask = ~0x2000;
-        func_15178BE4(arg0 & 0xFF, &gActors[func_15084000(arg2->unk8 & mask)].x_position, arg2->unkC.s.unk2);
+        swarm_follow_target(arg0 & 0xFF, &gActors[func_15084000(arg2->unk8 & mask)].x_position, arg2->unkC.s.unk2);
         return 1;
     }
     case 1:
-        func_15178C34(arg0 & 0xFF, arg2->unk8, arg2->unkC.i.unk0, arg2->unk10, arg2->unk14);
+        swarm_move_to(arg0 & 0xFF, arg2->unk8, arg2->unkC.i.unk0, arg2->unk10, arg2->unk14);
         return 1;
     }
     return 0;

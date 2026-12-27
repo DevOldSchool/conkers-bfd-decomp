@@ -64,9 +64,9 @@ typedef struct {
     f32 fadeScale;
     f32 fadeMax;
 } Game1E26F0State;
-f32 func_15047D60(f32);
-void func_15143134(const f32 *, f32 *, s32);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+f32 sinf(f32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -109,17 +109,17 @@ Gfx *func_151B5328(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
         failed = 1;
     }
     if (!failed && state->first->jointMatrices != NULL && state->second->jointMatrices != NULL) {
-        func_15143134(D_800AA400, &start.x, (s32)&state->first->jointMatrices[D_8008FB80]);
-        func_15143134(D_800AA40C, &end.x, (s32)&state->second->jointMatrices[D_8008FB84]);
+        matrix_transform_offset(D_800AA400, &start.x, (s32)&state->first->jointMatrices[D_8008FB80]);
+        matrix_transform_offset(D_800AA40C, &end.x, (s32)&state->second->jointMatrices[D_8008FB84]);
         changed = 1;
         vtx = state->vertices[gFrameBufferIndex];
         pos = &gCameras[arg2].position;
         gdl = render_set_geometry_mode(gdl, 0x200005, 0x60600);
-        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[86], 0, 0, 0, 0, 0x56, 0, 0, &changed, 3);
+        gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[86], 0, 0, 0, 0, 0x56, 0, 0, &changed, 3);
         gdl = render_set_env_color(gdl, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
         gdl = render_set_prim_color(gdl, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, &changed);
         gdl = render_set_combine_mode(gdl, 0x2E, &changed);
-        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[5][0] | D_800A4AC8[5][1], &changed);
+        gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[5][0] | gRenderModes[5][1], &changed);
         dir.x = end.x - start.x;
         dir.y = end.y - start.y;
         dir.z = end.z - start.z;
@@ -158,7 +158,7 @@ Gfx *func_151B5328(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
         t = 0.0f;
         count = 0.0f;
         do {
-            wave = func_15047D60(angle);
+            wave = sinf(angle);
             w = 1.0f - wave * fade;
             vtx[0].ob[0] = perp.x * w + cur.x;
             vtx[0].ob[1] = perp.y * w + cur.y;
@@ -179,7 +179,7 @@ Gfx *func_151B5328(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
             vtx[1].tc[0] = 0x7C0;
             vtx[1].tc[1] = t;
             vtx += 2;
-            wave = func_15047D60(angle + 0.31415927f);
+            wave = sinf(angle + 0.31415927f);
             w = 1.0f - wave * fade;
             vtx[0].ob[0] = cur.x + stepX - perp.x * w;
             vtx[0].ob[1] = cur.y + stepY - perp.y * w;

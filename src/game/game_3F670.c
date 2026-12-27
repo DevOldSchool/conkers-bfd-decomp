@@ -14,8 +14,8 @@ void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 const f32 D_80096550[3] = { -21.0f, 1631.0f, -1535.0f };
 
 /* The raw caller forwards ignored integer arguments to this legacy entry. */
-void func_1510F800();
-void *func_1510FD20(s32, s32);
+void collision_select_layer();
+void *spatial_tree_find_leaf(s32, s32);
 
 void func_150121C0(LightEffect *arg0) {
     ModelEffect *temp_v0;
@@ -48,8 +48,8 @@ void func_150121C0(LightEffect *arg0) {
     packet.modelIndex = 0x21;
     sp34 = arg0;
     packet.callbackSet = 0;
-    func_1510F800(0, arg0);
-    packet.visibility = (s16 *)func_1510FD20((s32) D_80096550[0], (s32) D_80096550[2]);
+    collision_select_layer(0, arg0);
+    packet.visibility = (s16 *)spatial_tree_find_leaf((s32) D_80096550[0], (s32) D_80096550[2]);
     packet.alpha = 0xFF;
     packet.updateCallback = 0;
     packet.updateCallback2 = 6;

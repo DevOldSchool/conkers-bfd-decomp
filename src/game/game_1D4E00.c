@@ -69,9 +69,9 @@ void *func_151A7950(Game1D4E00Descriptor *arg0, s32 arg1, u8 arg2, s32 group) {
     return result;
 }
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_151A8340(struct Game1D4E00Curve *, s16, s16, f32, s16);
-void func_151450B4(void *, void *, void *);
+void vec3f_cross(void *, void *, void *);
 typedef s32 (*Game1D4E00CurveCallback)(Game1D4E00Curve *);
 
 extern Game1D4E00CurveCallback D_8008F940[];
@@ -102,7 +102,7 @@ void func_151A7A90(void *arg0) {
         self->unk_68 -= gFrameTimeStep;
         if (self->unk_68 < 0.0f) {
             func_151A8340(self, 0, self->descriptor.count - 1, self->descriptor.field10, 100);
-            self->unk_68 = func_150ADA68() * self->descriptor.field08 + self->descriptor.field04;
+            self->unk_68 = random_fraction() * self->descriptor.field08 + self->descriptor.field04;
         }
         if (self->descriptor.timed & 2) {
             Vec3f cross;
@@ -113,7 +113,7 @@ void func_151A7A90(void *arg0) {
             delta.y = self->descriptor.end.y - self->descriptor.start.y;
             delta.z = self->descriptor.end.z - self->descriptor.start.z;
             axis = self->descriptor.axis;
-            func_151450B4(&delta, &axis, &cross);
+            vec3f_cross(&delta, &axis, &cross);
             {
                 f32 (*point)[6];
                 f32 x;
@@ -144,10 +144,10 @@ void func_151A7A90(void *arg0) {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Vec3f *camera_get_position(s32);
 void func_15145548(void *, void *, void *, void *, f32 *);
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
@@ -201,18 +201,18 @@ Gfx *func_151A7D6C(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
     Vec3f *b;
 
     if (arg1->flags & 2) {
-        func_151D5D60(arg1->buffers, arg2, arg1->size, (void **)&vtx, NULL);
+        double_buffer_get(arg1->buffers, arg2, arg1->size, (void **)&vtx, NULL);
         if (vtx != NULL) {
             camera = (f32 *)camera_get_position(arg2);
             changed = 1;
             last = arg1->count - 1;
             j = 0;
             i = 1;
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[44], 0, 0, 0, 0, 0x2C, 0, 0, &changed, 3);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[44], 0, 0, 0, 0, 0x2C, 0, 0, &changed, 3);
             gdl = render_set_geometry_mode(gdl, 0x200005, 0x1F0600);
             gdl = render_set_env_color(gdl, arg1->r, arg1->g, arg1->b, arg1->a, &changed);
             gdl = render_set_combine_mode(gdl, 0x19, &changed);
-            gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &changed);
+            gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &changed);
             dir.x = arg1->points[0].pos.x - arg1->points[last].pos.x;
             dir.y = arg1->points[0].pos.y - arg1->points[last].pos.y;
             dir.z = arg1->points[0].pos.z - arg1->points[last].pos.z;
@@ -291,7 +291,7 @@ Gfx *func_151A7D6C(Gfx *gdl, Game1D4E00Bolt *arg1, s16 arg2) {
 }
 
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151A8340(Game1D4E00Curve *arg0, s16 first, s16 last, f32 amp, s16 depth) {
     s16 middle;
@@ -318,8 +318,8 @@ void func_151A8340(Game1D4E00Curve *arg0, s16 first, s16 last, f32 amp, s16 dept
             dy = b[1] - arg0->points[first][1];
             dz = b[2] - arg0->points[first][2];
         }
-        arg0->points[middle][0] = (a[0] + dx * 0.5f) + (func_150ADA68() * (amp + amp) + -amp);
-        arg0->points[middle][1] = (a[1] + dy * 0.5f) + (func_150ADA68() * (amp + amp) + -amp);
+        arg0->points[middle][0] = (a[0] + dx * 0.5f) + (random_fraction() * (amp + amp) + -amp);
+        arg0->points[middle][1] = (a[1] + dy * 0.5f) + (random_fraction() * (amp + amp) + -amp);
         arg0->points[middle][2] = a[2] + dz * 0.5f;
     }
     func_151A8340(arg0, first, middle, amp, depth - 1);
@@ -343,7 +343,7 @@ void func_151A8584(s32 arg0) {
         D_8008F94C[state->field_5C](arg0);
     }
     func_151A8560(arg0);
-    func_15169804((void *)arg0);
+    effect_free_later((void *)arg0);
 }
 
 void func_151A85D4(s32 arg0) {
@@ -455,8 +455,8 @@ typedef struct Game1D4E00Beam {
     Game1D4E00OwnerData *owner_data;
 } Game1D4E00Beam;
 
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void func_15143134(const f32 *, f32 *, s32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 func_15145C90(s32);
 s32 func_15146078(void *, void *, void *);
 
@@ -472,7 +472,7 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
     if (owner->jointMatrices != NULL) {
         Vec3f delta;
 
-        func_15143134(&data->position.x, &arg0->position.x, (s32)&owner->jointMatrices[data->style]);
+        matrix_transform_offset(&data->position.x, &arg0->position.x, (s32)&owner->jointMatrices[data->style]);
         if (!(data->flag25 & 1)) {
             s32 hit;
             f32 dx;
@@ -482,7 +482,7 @@ s32 func_151A87F8(Game1D4E00Beam *arg0) {
             dx = arg0->position.x - (owner->x_position + data->offset.x);
             dy = arg0->position.y - (owner->y_position + data->offset.y);
             dz = arg0->position.z - (owner->z_position + data->offset.z);
-            if (func_150AC9C0(arg0->position.x, arg0->position.y, arg0->position.z, dx, dy, dz, 0, 0, &arg0->endpoint.x, &arg0->endpoint.y, &arg0->endpoint.z, 0, &hit, 0, 0.0f) != 0) {
+            if (collision_cast_ray(arg0->position.x, arg0->position.y, arg0->position.z, dx, dy, dz, 0, 0, &arg0->endpoint.x, &arg0->endpoint.y, &arg0->endpoint.z, 0, &hit, 0, 0.0f) != 0) {
                 if (func_15145C90(hit) != 0) {
                     data->flag25 |= 1;
                 } else {

@@ -9,7 +9,7 @@ both. No rulings or shared headers changed.
 ## Ring creation and the uninitialized flag
 
 In [game_1E37D0.c](../../../src/game/game_1E37D0.c), `func_151B7328` passes
-`sp+0xE4` to [func_15147A80](../../../src/game/game_174BF0.c).
+`sp+0xE4` to [trail_effect_create](../../../src/game/game_174BF0.c).
 The allocator copies 0x1C bytes into the effect starting at its position.
 The old type covered only 0x18 bytes. The existing
 [TrailEffectParams](../../../include/game_effects.h) fills exactly the
@@ -29,7 +29,7 @@ Two more contracts follow from the callers and the callees.
   The copy at offset 0x10 now has an eight-byte member. The two private
   callbacks in `D_8008FB90` accept the ring and its `Vec3f` position
   directly. Both `func_151B7328` and `func_151B77F4` call through that type.
-- [func_15130280](../../../src/game/game_15D730.c) takes a
+- [sprite_effect_create_with_ground](../../../src/game/game_15D730.c) takes a
   `SpriteEffectParams *`. Its two callers here, `func_151B7144` and
   `func_151B7328`, now use that 0x70-byte type. The three vectors are
   members at 0x30, 0x3C and 0x48. This removes both incompatible argument
@@ -84,13 +84,17 @@ They leave the existing pending findings in place.
 
 - [func_1505C7D8](../../../src/game/game_83300.c) skips the X and Z
   assignments for a move with bit 0x80. A successful box hit can still
-  publish them at 0x1505CEE4 and 0x1505CEF8. Of 191 collision records in
-  49 US bank 0F tables, six have that bit. Entries 21 (records 1–3), 43,
-  96 and 102 (record 1 each) have flags 0x81, 0x80, 0x884 and 0x884
+  publish both. For the six records below, the taken branch at 0x1505CD84
+  loads X in its delay slot at 0x1505CD88 and jumps to 0x1505CEE8. It
+  skips the X load at 0x1505CEE4. The Z load is at 0x1505CEF8. The stores
+  to the globals are at 0x1505CEF0 and 0x1505CF28.
+  Of 191 collision records in 49 US bank 0F tables, six have that bit.
+  Entries 21 (records 1–3), 43, 96 and 102 (record 1 each) have
+  flags 0x81, 0x80, 0x884 and 0x884
   respectively. None sets 0x2000. The 68 default moves have no such bit.
   Verify by comparing the halfword at +0x24 in each 40-byte record with
   the two typed control sets. A matching record does not prove a hit.
-- [func_15154D80](../../../src/game/game_182140.c) skips texture setup
+- [screen_effect_draw](../../../src/game/game_182140.c) at 0x15154D80 skips texture setup
   for 0xFF but reads the dimensions after the setup block.
   [Sight](../../../src/game/effects/effects_sight.c) and
   [smoke](../../../src/game/game_DC6B0.c) both construct screen effects
@@ -102,8 +106,9 @@ They leave the existing pending findings in place.
 
 ## Verification
 
-The pass covered all 36 functions. There were 69 compiled whole-unit
-comparisons across 25 targets. One additional draft failed to compile
+The source review based on `65c738a8` covered all 36 functions.
+There were 69 compiled whole-unit comparisons across 25 targets.
+One additional draft failed to compile
 and was corrected. The other eleven had no new supported source form.
 
 The ten edited files contain 221 functions and 111,008 bytes. All match
@@ -134,3 +139,17 @@ zero compile errors, 2,246,328 of 2,246,328 code bytes matched and
 65,116,368 bytes (99.994%). The native report is byte-identical to the
 one for the previous pass. `./conker progress` confirmed that the report
 inputs match this checkout.
+
+## Recheck after the engine names landed
+
+With the names from `50944c62`, the ordinary focused diffs for all 14
+affected functions returned `CURRENT (0)`, including the three aliases
+above. The linked comparison covered the same 247 distinct US spans
+(148,116 bytes). The 36 items have the same rule findings when compared
+by work-item ID, including the seven with new function names.
+
+The clean 14-function batch returned `BATCH_COMPLETE` with 4,301 tests
+and 47 skips. All 772 GAME objects passed. The original-bank and
+reconstructed US ROMs were identical. The native report again matched
+all 2,246,328 code bytes and all 65,120,512 data bytes with zero
+compile errors. Complete data stayed at 65,116,368 bytes.

@@ -18,7 +18,7 @@ void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
     position[1] = arg0->groundY;
     position[2] = arg0->z_position;
     func_1514C678(position[0], position[1], position[2], 135.0f,
-                  0, 0xFF, (func_150ADA20() % 15U) + 0x1B,
+                  0, 0xFF, (random_u32() % 15U) + 0x1B,
                   7, 0, 0.0f, 0, 0xFF);
     func_151D5404(position, 1502.0f, 3000.0f, 0.00033333333f,
                   0xC, 0xF, 0xFF, 0);
@@ -26,7 +26,7 @@ void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
 }
 void func_151429E0(u8, u8 *, u8 *, u8 *);
 void *func_15156190(s32, u8, s32, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct GameDF930Particle {
     f32 position[3];
@@ -56,7 +56,7 @@ s32 func_150B2570(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
 
     directionCos = effect_cos_byte((u8)(arg8 - 0x40));
     directionSin = effect_cos_byte((u8)arg8);
-    angle = (func_150ADA20() % 21U) - 0x1E;
+    angle = (random_u32() % 21U) - 0x1E;
     pitchCos = effect_cos_byte((u8)(angle - 0x40));
     scale = effect_cos_byte((u8)angle);
     scale = 10.0f * scale;
@@ -66,15 +66,15 @@ s32 func_150B2570(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.velocity[0] = scale * directionCos;
     particle.velocity[1] = -10.0f * pitchCos;
     particle.velocity[2] = scale * directionSin;
-    particle.start = func_150ADA68() * 0.859f + 3.6080003f;
-    particle.end = func_150ADA68() * 0.30900002f + 2.371f;
+    particle.start = random_fraction() * 0.859f + 3.6080003f;
+    particle.end = random_fraction() * 0.30900002f + 2.371f;
     func_151429E0(8, &particle.color0[0], &particle.color0[1], &particle.color0[2]);
     func_151429E0(8, &particle.color1[0], &particle.color1[1], &particle.color1[2]);
     particle.color0[3] = 0xFF;
     particle.color1[3] = 0xFF;
     particle.mode = 9;
-    particle.count = func_150ADA20() % 7U + 0x12;
-    particle.size = func_150ADA68() * 1.39f + 3.21f;
+    particle.count = random_u32() % 7U + 0x12;
+    particle.size = random_fraction() * 1.39f + 3.21f;
     particle.flags = 0x1601;
     particle.alpha = 0xFF;
     particle.kind = 8;

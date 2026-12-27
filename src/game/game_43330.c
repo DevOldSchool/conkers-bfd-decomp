@@ -8,12 +8,12 @@
 
 void *memory_alloc(s32, s32, s32, s32);
 
-void func_15015E80(void) {
-    if (D_800B0DF0->commandCount == 0) {
-        D_800B0DF0->commandCount = 0x1F40;
+void display_list_alloc(void) {
+    if (gSceneHeader->commandCount == 0) {
+        gSceneHeader->commandCount = 0x1F40;
     }
-    D_800B0DF0->commandCount += 0x190;
-    D_800BE9C8[0] = memory_alloc(D_800B0DF0->commandCount * sizeof(Gfx), 0xFF, 2, 0);
-    D_800BE9C8[1] = memory_alloc(D_800B0DF0->commandCount * sizeof(Gfx), 0xFF, 2, 0);
-    D_800BEBA4 = (D_800BE9C8[1] - D_800BE9C8[0]) - 0x190;
+    gSceneHeader->commandCount += 0x190;
+    gDisplayLists[0] = memory_alloc(gSceneHeader->commandCount * sizeof(Gfx), 0xFF, 2, 0);
+    gDisplayLists[1] = memory_alloc(gSceneHeader->commandCount * sizeof(Gfx), 0xFF, 2, 0);
+    gDisplayListLimit = (gDisplayLists[1] - gDisplayLists[0]) - 0x190;
 }

@@ -13,16 +13,25 @@ callback addresses (lui/addiu) to the linker. A global the GAME unit defines
 itself resolves only through the reviewed manifest of scripts/game_defined_globals.py,
 which also gives the one address at which the .bss of a unit with statics is linked.
 Other paths reject local data relocations; no path rewrites originals.
+
+An external symbol gets its address from its name when the name states one
+(D_<address>, func_<address>, jtbl_<address>_game). Any other name is looked up
+in the overlay's reviewed symbol file (reviewed_names), and a member of the unit
+under proof is placed by its registered address in progress/functions.json.
+Neither source decides a match: the linked bytes must still equal the ROM.
 """
 from __future__ import annotations
 
+from collections import Counter
 import re
 import struct
 import subprocess
 import json
 from pathlib import Path
+from typing import NamedTuple
 
 from candidate_tables import Object32
+import create_bootstrap_symbols
 import layout_check
 import rom_span
 
@@ -39,6 +48,99 @@ GAME_TABLE = re.compile(r"jtbl_([0-9A-Fa-f]{8})_game")
 # entries in config/game/us-sdk.ld. A helper is only ever a jal target of a GAME
 # candidate, and the linked bytes still have to equal the ROM.
 COMPILER_RUNTIME = {"__ull_rshift": 0x10026800, "__ll_lshift": 0x100268A4}
+# The reviewed symbol file of each overlay. The overlay's raw reference is split
+# with this file, and its link takes the address of every name that states none
+# from it (scripts/create_bootstrap_symbols.py), so such a name means one
+# address to the candidate, to the reference and to the built image. The two
+# files give main's functions different addresses (0x80000000 for main itself,
+# 0x10000000 as GAME calls them), so an overlay never reads the other's file.
+SYMBOL_FILES = {"main": "config/symbols/us.txt", "debugger": "config/symbols/us.txt",
+                "game": "config/symbols/game-us.txt"}
+
+
+class ReviewedNames(NamedTuple):
+    """What an overlay's reviewed symbol file says of names that state no address."""
+    addresses: dict[str, int]  # Each name the file records exactly once.
+    functions: frozenset[str]  # Those it records with type:func.
+    refused: frozenset[str]  # Recorded twice, or against the inventory: no address.
+
+
+NO_NAMES = ReviewedNames({}, frozenset(), frozenset())
+
+
+def states_address(name: str) -> bool:
+    """The build takes this name's address from its spelling, never from a symbol file."""
+    return create_bootstrap_symbols.SYMBOL_PATTERN.fullmatch(name) is not None
+
+
+def reviewed_names(root: Path, overlay: str, functions: list[dict] | None = None) -> ReviewedNames:
+    """Read the addresses the overlay's reviewed symbol file gives to names.
+
+    Only a name that states no address is taken, and only when the file records
+    it once: the build would silently use the later of two records. A name
+    whose record differs from the address the inventory registers for that
+    function is refused too, and so is a D_/func_/jtbl_ label recorded at
+    another address than it spells. The proof has no address for a refused or
+    missing name, so definitions() fails closed on it. A missing file admits
+    no name.
+
+    The file is trusted for one thing only: which address a name means. A
+    wrong record cannot produce a match, since the bytes linked with it must
+    still equal the checksum-validated ROM.
+    """
+    path = root / SYMBOL_FILES[overlay]
+    if not path.is_file():
+        return NO_NAMES
+    text = path.read_text(encoding="utf-8")
+    records = []
+    # The same record syntax as the build's own reader of this file.
+    for match in create_bootstrap_symbols.RECORDED_PATTERN.finditer(text):
+        end = text.find("\n", match.end())
+        records.append((match["name"], int(match["address"], 16),
+                        text[match.end():len(text) if end < 0 else end]))
+    counts = Counter(name for name, _, _ in records)
+    recorded = {name: address for name, address, _ in records if not states_address(name)}
+    refused = {name for name in recorded if counts[name] != 1}
+    # A label the file records at another address than its own spelling says
+    # means two addresses: splat follows the record, the link the spelling.
+    for name, address, _ in records:
+        stated = ADDRESS.fullmatch(name) or GAME_TABLE.fullmatch(name)
+        if stated is not None and int(stated[1], 16) != address:
+            refused.add(name)
+    inventory = root / "progress/functions.json"
+    if functions is None:
+        functions = json.loads(inventory.read_text())["functions"] if inventory.is_file() else []
+    for entry in functions:
+        region = entry.get("regions", {}).get("us")
+        if region is None or SYMBOL_FILES.get(entry.get("overlay", "main")) != SYMBOL_FILES[overlay]:
+            continue
+        name, address = region.get("symbol"), region.get("vram")
+        if name in recorded and (not isinstance(address, str) or recorded[name] != int(address, 16)):
+            refused.add(name)
+    addresses = {name: address for name, address in recorded.items() if name not in refused}
+    typed = frozenset(name for name, _, rest in records
+                      if name in addresses and re.search(r"\btype:func\b", rest))
+    return ReviewedNames(addresses, typed, frozenset(refused))
+
+
+def external_address(name: str, names: ReviewedNames | None) -> int | None:
+    """The one address an undefined D_/func_ label or reviewed name means, or None."""
+    match = ADDRESS.fullmatch(name)
+    if names is not None and name in names.refused:
+        return None
+    if match is not None:
+        return int(match[1], 16)
+    if names is None or states_address(name):
+        return None
+    return names.addresses.get(name)
+
+
+def names_data(relocation, names: ReviewedNames | None) -> bool:
+    """The relocation's target is a data address: a D_<address> label, or a
+    name the reviewed symbol file records without type:func."""
+    name = relocation[1][0]
+    return (DATA_ADDRESS.fullmatch(name) is not None
+            or (names is not None and name in names.addresses and name not in names.functions))
 
 
 def runtime_alias(left: str, right: str) -> bool:
@@ -129,7 +231,13 @@ def function(obj: Object32, symbol: str, size: int, *, reference: bool = False,
 
 def address_alias_present(candidate: Object32, reference: Object32, symbol: str, size: int,
                           *, literals: bool = False, own_rodata: bool = False,
-                          empty_companion: bool = False) -> bool:
+                          empty_companion: bool = False,
+                          names: ReviewedNames | None = None) -> bool:
+    """Whether the two sides spell one data address in two ways.
+
+    ``names`` is the overlay's reviewed_names(): with it a side may name the
+    address by a reviewed data name instead of a D_<address> label.
+    """
     origin, section = function(candidate, symbol, size, empty_companion=empty_companion)
     raw_origin, raw_section = function(reference, symbol, size, reference=True)
     rodata = game_rodata(candidate) if own_rodata else None
@@ -141,7 +249,7 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
         left = candidate.relocations.get((section, origin + offset))
         right = reference.relocations.get((raw_section, raw_origin + offset))
         if (left and right and left[0] == right[0] and left[0] in (5, 6)
-                and DATA_ADDRESS.fullmatch(left[1][0]) and DATA_ADDRESS.fullmatch(right[1][0])
+                and names_data(left, names) and names_data(right, names)
                 and left[1][0] != right[1][0]):
             return True
         if (left and right and left[0] == right[0] == 4
@@ -151,7 +259,7 @@ def address_alias_present(candidate: Object32, reference: Object32, symbol: str,
         # reason to attempt the independent linked-byte proof, never equality.
         if literals and ((left is None) != (right is None)):
             relocation = left or right
-            if relocation[0] in (5, 6) and DATA_ADDRESS.fullmatch(relocation[1][0]):
+            if relocation[0] in (5, 6) and names_data(relocation, names):
                 return True
             # GAME only: the candidate reads its unit's own .rodata where the
             # reference spells the address as a bare literal pair. The proof
@@ -196,7 +304,17 @@ def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
                 game_tables: bool = False, function_addresses: bool = False,
                 relocations=None, runtime_helpers: bool = False,
                 defined_section: int | None = None,
-                defined_globals: dict[str, int] | None = None) -> dict[str, int] | None:
+                defined_globals: dict[str, int] | None = None,
+                names: ReviewedNames | None = None) -> dict[str, int] | None:
+    """Give every external symbol the object refers to its one address, or None.
+
+    A name that states its address (D_<address>, func_<address>, and for GAME
+    jtbl_<address>_game) resolves to it. Any other name resolves only through
+    ``names``, the overlay's reviewed_names(); one that is missing or refused
+    there fails closed. ``text_addresses`` are the registered addresses of the
+    unit's own members: a defined callee is left to the linker, and only when
+    it stands exactly where the inventory registers it.
+    """
     result = {}
     for kind, (name, value, extent, section) in (obj.relocations.values()
                                                  if relocations is None else relocations):
@@ -215,33 +333,51 @@ def definitions(obj: Object32, *, text_addresses: dict[str, int] | None = None,
                 return None
             result[name] = defined_globals[name]
             continue
+        if names is not None and name in names.refused:
+            return None
         match = ADDRESS.fullmatch(name)
-        if (runtime_helpers and match is None and kind == 4 and not section
-                and name in COMPILER_RUNTIME):
-            if value != 0:
+        if runtime_helpers and name in COMPILER_RUNTIME:
+            # Only ever a jal target, at the helper's one address. A record of
+            # the reviewed symbol file may confirm that address, never move it.
+            if (kind != 4 or section or value != 0 or names is not None
+                    and names.addresses.get(name, COMPILER_RUNTIME[name]) != COMPILER_RUNTIME[name]):
                 return None
             result[name] = COMPILER_RUNTIME[name]
             continue
         if match is None and game_tables and kind in (5, 6) and not section:
             match = GAME_TABLE.fullmatch(name)
-        if kind not in (2, 4, 5, 6) or match is None:
+        # A spelling that states an address in a form this proof does not read
+        # (a jtbl_ label outside a GAME HI16/LO16 pair, a suffixed label) stays
+        # unsupported: the build would take its address from the spelling.
+        if kind not in (2, 4, 5, 6) or (match is None and states_address(name)):
             return None
         if section:
             # Only real, uniquely defined, reviewed same-unit callees (or, for
             # GAME, their HI16/LO16 addresses). Leave them to the linker:
             # assigning their address in the script would conceal a
-            # compressed or stale candidate's incorrect offsets.
+            # compressed or stale candidate's incorrect offsets. The inventory
+            # registers where the member stands; a name that states an address
+            # must state that one, and the reviewed symbol file must not
+            # record another.
             matches = [s for syms in obj.symbols.values() for s in syms if s[0] == name]
+            registered = None if text_addresses is None else text_addresses.get(name)
             if (kind not in ((4, 5, 6) if function_addresses else (4,))
-                    or section != text_section or text_addresses is None
-                    or not name.startswith("func_") or len(matches) != 1
-                    or text_addresses.get(name) != text_base + value
-                    or int(match[1], 16) != text_base + value):
+                    or section != text_section or registered is None
+                    or len(matches) != 1 or registered != text_base + value
+                    or (match is not None and (not name.startswith("func_")
+                                               or int(match[1], 16) != registered))
+                    or (names is not None and names.addresses.get(name, registered) != registered)):
                 return None
             continue
         if value != 0:
             return None
-        result[name] = int(match[1], 16)
+        # A name that states no address: only the reviewed symbol file knows it.
+        address = int(match[1], 16) if match is not None else external_address(name, names)
+        # A jal encodes a word address, so an unaligned target would link to
+        # the same bytes as the aligned one below it.
+        if address is None or (kind == 4 and address % 4):
+            return None
+        result[name] = address
     return result
 
 
@@ -304,29 +440,35 @@ def si_literal_equivalent(candidate: Object32, reference: Object32,
 
 
 def si_definitions(obj: Object32, symbol: str, start: int, size: int,
-                   *, reference: bool = False, empty_companion: bool = False) -> dict[str, int] | None:
-    """Resolve undefined labels only; never rebind compacted C definitions."""
+                   *, reference: bool = False, empty_companion: bool = False,
+                   names: ReviewedNames | None = None) -> dict[str, int] | None:
+    """Resolve undefined labels only; never rebind compacted C definitions.
+
+    An undefined name that states no address resolves through ``names``, the
+    debugger's reviewed_names(); a defined callee must be named func_<address>.
+    """
     origin, text = function(obj, symbol, size, reference=reference, empty_companion=empty_companion)
     text_start = start - origin
     if text_start < 0:
         return None
-    names = {}
+    defined = {}
     for table in obj.symbols.values():
         for entry in table:
             if entry[0]:
-                names.setdefault(entry[0], set()).add(entry)
+                defined.setdefault(entry[0], set()).add(entry)
     result = {}
     for (rel_section, offset), (kind, target) in obj.relocations.items():
         name, value, _, section = target
         match = ADDRESS.fullmatch(name)
-        if match is None or len(names.get(name, ())) != 1:
+        if len(defined.get(name, ())) != 1:
             return None
         if section == 0:
-            if kind not in (2, 4, 5, 6) or value != 0:
+            address = external_address(name, names)
+            if kind not in (2, 4, 5, 6) or value != 0 or address is None or (kind == 4 and address % 4):
                 return None
-            result[name] = int(match[1], 16)
+            result[name] = address
             continue
-        if (kind != 4 or rel_section != text or section != text
+        if (match is None or kind != 4 or rel_section != text or section != text
                 or not name.startswith("func_") or value % 4
                 or not 0 <= value < len(obj.section(text))):
             return None
@@ -407,25 +549,27 @@ def prepare(root: Path, candidate: Path, reference: Path, assembly: Path,
     empty_companion = (overlay, symbol, start, size) == (
         "debugger", "func_160019A8", 0x160019A8, 0xC4)
     # Ordinary size mismatches remain useful symbolic diagnostics, not tooling failures.
+    names = reviewed_names(root, overlay)
     try:
-        eligible = address_alias_present(current, raw, symbol, size, empty_companion=empty_companion)
+        eligible = address_alias_present(current, raw, symbol, size, empty_companion=empty_companion,
+                                         names=names)
         if eligible and overlay != "debugger":
             # Preserve the existing game path and its restrictions unchanged.
             # Compiler runtime helpers are resolved for GAME candidates only.
-            current_symbols = definitions(current, runtime_helpers=True)
-            raw_symbols = definitions(raw)
+            current_symbols = definitions(current, runtime_helpers=True, names=names)
+            raw_symbols = definitions(raw, names=names)
         elif overlay == "debugger" and (eligible or si_literal_equivalent(
                 current, raw, symbol, size, empty_companion=empty_companion)):
             import linked_debugger_data
             current_symbols = None
-            raw_symbols = si_definitions(raw, symbol, start, size, reference=True)
+            raw_symbols = si_definitions(raw, symbol, start, size, reference=True, names=names)
         else:
             return None
     except ValueError:
         return None
     if overlay == 'debugger':
         try:
-            data_layout = linked_debugger_data.context(root, current, symbol, start)
+            data_layout = linked_debugger_data.context(root, current, symbol, start, names)
         except linked_debugger_data.CandidateMismatch:
             return None
         if data_layout:
@@ -433,7 +577,7 @@ def prepare(root: Path, candidate: Path, reference: Path, assembly: Path,
         else:
             try:
                 current_symbols = si_definitions(
-                    current, symbol, start, size, empty_companion=empty_companion)
+                    current, symbol, start, size, empty_companion=empty_companion, names=names)
             except ValueError:
                 return None
     if current_symbols is None or raw_symbols is None:
@@ -459,8 +603,13 @@ def prepare(root: Path, candidate: Path, reference: Path, assembly: Path,
     return paths
 
 
-def main_eligible(candidate: Path, reference: Path, symbol: str, size: int) -> bool:
-    """Keep the mixed-context path restricted to aliases and short extents."""
+def main_eligible(candidate: Path, reference: Path, symbol: str, size: int,
+                  names: ReviewedNames | None = None) -> bool:
+    """Keep the mixed-context path restricted to aliases and short extents.
+
+    ``names`` is reviewed_names(root, "main"); without it only D_<address>
+    labels count as data addresses.
+    """
     current, raw = Object32(candidate.read_bytes()), Object32(reference.read_bytes())
     matches = [s for syms in current.symbols.values() for s in syms if s[0] == symbol]
     if len(matches) != 1:
@@ -468,23 +617,27 @@ def main_eligible(candidate: Path, reference: Path, symbol: str, size: int) -> b
     if 0 < matches[0][2] < size:
         return True
     try:
-        return address_alias_present(current, raw, symbol, size, literals=True)
+        return address_alias_present(current, raw, symbol, size, literals=True, names=names)
     except ValueError:
         return False
 
 
-def game_eligible(candidate: Path, reference: Path, symbol: str, size: int) -> bool:
+def game_eligible(candidate: Path, reference: Path, symbol: str, size: int,
+                  names: ReviewedNames | None = None) -> bool:
     """Attempt full-unit proof for aliases or a short terminal-padding extent.
 
     The focused object can lack section padding. Eligibility never supplies
     those bytes: prepare_game requires them in the freshly built complete unit.
+    ``names`` is reviewed_names(root, "game"); without it only D_<address>
+    labels count as data addresses.
     """
     current, raw = Object32(candidate.read_bytes()), Object32(reference.read_bytes())
     try:
         function(raw, symbol, size, reference=True)
         if game_padding_extent(current, symbol, size) is not None:
             return True
-        return address_alias_present(current, raw, symbol, size, literals=True, own_rodata=True)
+        return address_alias_present(current, raw, symbol, size, literals=True, own_rodata=True,
+                                     names=names)
     except ValueError:
         return False
 
@@ -564,9 +717,19 @@ def game_unit_registered(root: Path, source: str, symbol: str) -> bool:
     return any(unit["source"] == source or symbol in unit["functions"] for unit in units)
 
 
-def game_context(root: Path, source: str, symbol: str, start: int, size: int):
-    """Resolve one complete, contiguous, reviewed US GAME source unit."""
+def game_context(root: Path, source: str, symbol: str, start: int, size: int,
+                 names: ReviewedNames | None = None):
+    """Resolve one complete, contiguous, reviewed US GAME source unit.
+
+    Every member's address is its registered ``vram``; the unit is accepted
+    only when those addresses and spans tile its reviewed interval exactly. A
+    member named func_<address> must be named for that address, and a member
+    with any other name must not be refused by ``names`` (reviewed_names(root,
+    "game"), read here when not given).
+    """
     inventory = json.loads((root / "progress/functions.json").read_text())["functions"]
+    if names is None:
+        names = reviewed_names(root, "game", inventory)
     matches = [entry for entry in inventory
                if entry.get("regions", {}).get("us", {}).get("symbol") == symbol]
     if len(matches) != 1:
@@ -624,8 +787,11 @@ def game_context(root: Path, source: str, symbol: str, start: int, size: int):
         end = (int(members[index + 1]["regions"]["us"]["vram"], 16)
                if index + 1 < len(members) else unit_start + extent)
         span = region.get("size_bytes", end - address)
+        name = region["symbol"]
         if (address != cursor or not isinstance(span, int) or span <= 0 or span % 4
-                or region["symbol"] != f"func_{address:08X}" or region["symbol"] in addresses):
+                or name in addresses
+                or (name != f"func_{address:08X}" if states_address(name)
+                    else name in names.refused or names.addresses.get(name, address) != address)):
             raise ValueError("game comparison member spans are not contiguous and unambiguous")
         addresses[region["symbol"]] = address
         spans[region["symbol"]] = span
@@ -809,8 +975,12 @@ def linked_section(path: Path, name: str, *, storage: bool = False) -> tuple[int
 def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
                      base: int, *, data: int | None = None,
                      defined: tuple[int, dict[str, int]] | None = None,
-                     static_bss: int | None = None) -> dict[str, int] | None:
+                     static_bss: int | None = None,
+                     names: ReviewedNames | None = None) -> dict[str, int] | None:
     """Inspect the entire object, including dependencies outside the target.
+
+    ``addresses`` are the registered addresses of the unit's members and
+    ``names`` the reviewed names of GAME (reviewed_names); see definitions().
 
     ``data`` is the object's .data section when the unit has a reviewed
     placement for it; without one any initialized data stays unsupported.
@@ -822,8 +992,8 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
     section address, so nothing in it is assigned by name.
     """
     bss, defined_globals = defined if defined is not None else (None, None)
-    names = [name for symbols in obj.symbols.values() for name, _, _, _ in symbols if name]
-    if len(names) != len(set(names)):
+    defined_names = [name for symbols in obj.symbols.values() for name, _, _, _ in symbols if name]
+    if len(defined_names) != len(set(defined_names)):
         return None
     rodata = game_rodata(obj)
     private = frozenset(index for index in (rodata, data, static_bss) if index is not None)
@@ -832,8 +1002,8 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
         kind, (_, value, _, defined_section) = relocation
         if data is not None and location_section == data:
             # Initialized pointers are whole words to this unit's own text or
-            # reviewed storage, or to an address-named external. The linked
-            # .data is still compared with the ROM before any proof.
+            # reviewed storage, or to an external that definitions() resolves.
+            # The linked .data is still compared with the ROM before any proof.
             if kind != 2 or offset % 4:
                 return None
             target = value + obj.word(data, offset)
@@ -881,7 +1051,8 @@ def game_definitions(obj: Object32, addresses: dict[str, int], section: int,
     return definitions(obj, text_addresses=addresses, text_section=section, text_base=base,
                        private_sections=private,
                        game_tables=True, function_addresses=True, relocations=text_relocations,
-                       runtime_helpers=True, defined_section=bss, defined_globals=defined_globals)
+                       runtime_helpers=True, defined_section=bss, defined_globals=defined_globals,
+                       names=names)
 
 
 def game_rodata_matches(root: Path, elf: Path, obj: Object32, rodata: int,
@@ -923,14 +1094,16 @@ def game_split_rodata_matches(root: Path, elf: Path,
 def prepare_game(root: Path, source: str, candidate: Path, reference: Path, assembly: Path,
                  symbol: str, start: int, size: int) -> tuple[Path, Path] | None:
     """Prove the target and every physical byte of its freshly built GAME unit."""
-    entry, unit, members, addresses, unit_start, extent, spans = game_context(root, source, symbol, start, size)
+    names = reviewed_names(root, "game")
+    entry, unit, members, addresses, unit_start, extent, spans = game_context(
+        root, source, symbol, start, size, names)
     current, raw = Object32(candidate.read_bytes()), Object32(reference.read_bytes())
     short = game_interior_short_extent(current, symbol, size, start, unit_start + extent)
     if short is not None:
         raise ShortInteriorExtent(symbol, short)
     padding = game_terminal_padding(current, symbol, size, start, unit_start + extent)
     if not padding and not address_alias_present(current, raw, symbol, size, literals=True,
-                                                 own_rodata=True):
+                                                 own_rodata=True, names=names):
         return None
     measured, text_size, alignment = layout_check.archived_object_layout(current.data)
     layout_check.validate_layout(entry, unit, measured, text_size, alignment, "us", root=root)
@@ -956,11 +1129,11 @@ def prepare_game(root: Path, source: str, candidate: Path, reference: Path, asse
                                        data=data if data_placement is not None else None,
                                        defined=((bss, defined_globals)
                                                 if bss is not None and statics is None else None),
-                                       static_bss=bss if statics is not None else None)
+                                       static_bss=bss if statics is not None else None, names=names)
     raw_origin, raw_section = function(raw, symbol, size, reference=True)
     # A raw reference that spans the unit defines its same-unit callees too;
     # they resolve only at the registered member addresses, as for the candidate.
-    raw_symbols = game_definitions(raw, addresses, raw_section, start - raw_origin)
+    raw_symbols = game_definitions(raw, addresses, raw_section, start - raw_origin, names=names)
     if current_symbols is None or raw_symbols is None:
         return None
     if game_rodata(raw) is not None:
@@ -1071,6 +1244,7 @@ def prepare_main(root: Path, source: str, candidate: Path, reference: Path, asse
             or units[0].get("boundary_evidence", {}).get("us", {}).get("reviewed") is not True):
         return None
     unit = units[0]
+    names = reviewed_names(root, "main", inventory)
     current, raw = Object32(candidate.read_bytes()), Object32(reference.read_bytes())
     measured, extent, alignment = layout_check.archived_object_layout(current.data)
     layout_check.validate_layout(entry, unit, measured, extent, alignment, "us", root=root)
@@ -1082,6 +1256,9 @@ def prepare_main(root: Path, source: str, candidate: Path, reference: Path, asse
             raise ValueError("main comparison has an ambiguous source-unit member")
         region = members[0]["regions"].get("us")
         if region:
+            # The registered address places a member, whatever it is called.
+            if region["symbol"] in names.refused or region["symbol"] in addresses:
+                raise ValueError("main comparison has an ambiguous source-unit member")
             addresses[region["symbol"]] = int(region["vram"], 16)
     registered_size = entry["regions"]["us"].get("size_bytes")
     if registered_size is None:
@@ -1103,10 +1280,10 @@ def prepare_main(root: Path, source: str, candidate: Path, reference: Path, asse
 
     if main_private_data.mapping(root, source) is not None:
         return main_private_data.prepare(root, source, candidate, reference, assembly,
-                                         symbol, start, size, addresses)
+                                         symbol, start, size, addresses, names)
     current_symbols = definitions(current, text_addresses=addresses,
-                                  text_section=section, text_base=start - origin)
-    raw_symbols = definitions(raw)
+                                  text_section=section, text_base=start - origin, names=names)
+    raw_symbols = definitions(raw, names=names)
     if current_symbols is None or raw_symbols is None:
         return None
     code, base, _ = rom_span.main_code(root)

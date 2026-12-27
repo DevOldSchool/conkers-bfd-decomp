@@ -34,9 +34,9 @@ typedef struct {
 void func_1504715C(Game71820Hit *, void *);
 s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
 s32 func_1505D024(void *, s32, u16, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
 void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
@@ -68,12 +68,12 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
         effect.unk4 = actor->unique_id;
         effect.width = 60.0f;
         effect.unkC = 50.0f;
-        effect.unk10 = func_150ADA68() * 6.2831855f;
+        effect.unk10 = random_fraction() * 6.2831855f;
         effect.unk58 = 0;
         effect.unk14 = -2048.0f;
         effect.unk18 = -2048.0f;
-        effect.unk1C = func_150ADA68() * 6.2831855f;
-        effect.unk20 = func_150ADA68() * 6.2831855f;
+        effect.unk1C = random_fraction() * 6.2831855f;
+        effect.unk20 = random_fraction() * 6.2831855f;
         effect.unk24 = NULL;
         effect.unk28 = NULL;
         effect.unk2C = 0.0f;
@@ -112,7 +112,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
         packet.fadeRate = 0xFF;
         packet.unk_34.x = 1.0f;
         packet.unk_34.z = 1.0f;
-        object = func_1513D2F0(&packet, (s32)&D_800A1EEC, 0, 0x2B, 0, 0x24, 0, 0, 0, 0x5C, arg1, group);
+        object = beam_effect_create_with_colors(&packet, (s32)&D_800A1EEC, 0, 0x2B, 0, 0x24, 0, 0, 0, 0x5C, arg1, group);
         if (object != NULL) {
             Sub150FD514 *data = (Sub150FD514 *)(object + 1);
 
@@ -162,15 +162,15 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 glow.unk_50 = 0;
                 glow.fadeTime = 1;
                 glow.fadeRate = 0xFF;
-                data->unk28 = func_1513D594(&glow, (s32)&D_800A4AA0, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
+                data->unk28 = func_1513D594(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
             }
         }
     }
 }
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-f32 func_15047D60(f32);
-f32 func_150AD78C(f32);
+f32 sinf(f32);
+f32 math_sin(f32);
 void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
@@ -200,9 +200,9 @@ s32 func_150FD514(BeamEffect *arg0) {
     }
     if (obj != NULL) {
         func_1502EA98(obj, 0xFF, 0, 0, 0xFF, 0, 4);
-        sub->unk2C += (0.091000006f + func_150ADA68() * 0.07f) * gFrameTimeStep;
+        sub->unk2C += (0.091000006f + random_fraction() * 0.07f) * gFrameTimeStep;
         while (sub->unk2C > 1.0f) {
-            func_15107B78(obj, func_150ADA20() & 0xFF, func_150ADA20() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
+            func_15107B78(obj, random_u32() & 0xFF, random_u32() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
             sub->unk2C -= 1.0f;
         }
     }
@@ -224,20 +224,20 @@ s32 func_150FD514(BeamEffect *arg0) {
                 pos[0] = arg0->position.x;
                 pos[1] = sub->hit.height;
                 pos[2] = arg0->position.z;
-                func_150E7FEC(func_150ADA68() * 78.0f + 125.0f, (func_150ADA20() % 76 + 0xB4) & 0xFF, sub->hit.points, pos, func_150ADA20() % 207 + 0x12E, 0, 1, 0, 0, 0, arg0->unk_0C, 0);
-                func_150E83AC(pos, func_150ADA20() % 80 + 0xF3, arg0->unk_0C, arg0->link.group);
+                func_150E7FEC(random_fraction() * 78.0f + 125.0f, (random_u32() % 76 + 0xB4) & 0xFF, sub->hit.points, pos, random_u32() % 207 + 0x12E, 0, 1, 0, 0, 0, arg0->unk_0C, 0);
+                func_150E83AC(pos, random_u32() % 80 + 0xF3, arg0->unk_0C, arg0->link.group);
             }
         }
     }
-    arg0->alpha = func_15047D60(sub->unk10) * 57.0f + 198.0f;
+    arg0->alpha = sinf(sub->unk10) * 57.0f + 198.0f;
     sub->unk10 += 0.28500003f * gFrameTimeStep;
     sub->unk10 = math_wrap_two_pi(sub->unk10);
     sub->unk1C += 0.10700001f * gFrameTimeStep;
     sub->unk20 += -0.086f * gFrameTimeStep;
     sub->unk1C = math_wrap_two_pi(sub->unk1C);
     sub->unk20 = math_wrap_two_pi(sub->unk20);
-    sub->unk14 = func_150AD78C(sub->unk1C) * 1666.0f + -4633.0f;
-    sub->unk18 = func_150AD78C(sub->unk20) * 1192.0f + 1242.0f;
+    sub->unk14 = math_sin(sub->unk1C) * 1666.0f + -4633.0f;
+    sub->unk18 = math_sin(sub->unk20) * 1192.0f + 1242.0f;
     if (sub->unk28 != NULL) {
         sub->unk28->width = sub->unk28->height = arg0->width * 0.02f;
         sub->unk28->alpha = arg0->alpha;

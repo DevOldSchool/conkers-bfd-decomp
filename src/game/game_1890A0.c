@@ -22,12 +22,12 @@ typedef struct Game1890A0Node {
     u8 *field10;
 } Game1890A0Node;
 
-s32 func_1514ECE0();
+s32 attached_effect_find();
 
 s32 *render_set_geometry_mode(s32 *, s32, s32);
 void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
 void *render_set_prim_color(void *, s32, s32, s32, s32, s32, s32, u8 *);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 s32 *render_set_combine_mode(s32 *, u8, u8 *);
 void *render_set_other_mode(void *, s32, s32, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
@@ -48,7 +48,7 @@ void *func_1515BBF0(s32 *arg0, FlatQuadEffect *arg1, s32 arg2) {
     gdl = render_set_env_color(render_set_geometry_mode(arg0, arg1->geometrySet, arg1->geometryClear),
         e, f, g, h, &state);
     gdl = render_set_prim_color(gdl, 0, 0, a, b, c, d, &state);
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[arg1->texture],
+    gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[arg1->texture],
         arg1->frame, 0, 0, 0, arg1->texture, 0, 0, &state, 3);
     gdl = (Gfx *)render_set_combine_mode((s32 *)gdl, arg1->unk_2C, &state);
     if (arg1->flags & 2) {
@@ -56,8 +56,8 @@ void *func_1515BBF0(s32 *arg0, FlatQuadEffect *arg1, s32 arg2) {
     } else {
         flags = 0;
     }
-    gdl = render_set_other_mode(gdl, flags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
-        D_800A4AC8[arg1->renderMode][0] | D_800A4AC8[arg1->renderMode][1], &state);
+    gdl = render_set_other_mode(gdl, flags | 0x80000 | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20,
+        gRenderModes[arg1->renderMode][0] | gRenderModes[arg1->renderMode][1], &state);
     gSPVertex(gdl++, arg1->vertices, 4, 0);
     gSP1Triangle(gdl++, 0, 1, 2, 0);
     gSP1Triangle(gdl++, 0, 2, 3, 0);
@@ -96,15 +96,15 @@ void *func_1515BE50(void **arg0, s32 arg1, u8 arg2, s32 group) {
     result->backwards.z = 0.0f;
     return result;
 }
-/* Call context: func_1514EDF0: unique active project prototype */
-/* Call context: func_15169804: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
+/* Call context: effect_free_later: unique active project prototype */
 
 void func_1515BF50(Game1890A0Effect *arg0) {
-    func_1514EDF0(arg0, arg0->actor);
-    func_15169804(arg0);
+    actor_detach_effect(arg0, arg0->actor);
+    effect_free_later(arg0);
 }
 void func_1515BF7C(Game1890A0Effect *arg0) {
-    func_1514EDF0(arg0, arg0->actor);
+    actor_detach_effect(arg0, arg0->actor);
     effect_free(arg0);
 }
 
@@ -149,7 +149,7 @@ s32 func_1515C0F8(Game1890A0State *arg0, u8 **arg1) {
     if (arg0 == 0) {
         return 0;
     }
-    if (func_1514ECE0(arg0->attachedEffects, 0x16, (void **) &sp1C, arg0) != 0) {
+    if (attached_effect_find(arg0->attachedEffects, 0x16, (void **) &sp1C, arg0) != 0) {
         data = sp1C->field10;
         *arg1 = data + 0x38;
         return 1;

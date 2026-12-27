@@ -50,7 +50,7 @@ s32 func_15096A68(s32 arg0) {
         pose = &pose[((GameC3E20Command *)&D_800D2DC0)[arg0].pose & 0xFFF];
         D_800D2DB8 = actor->lookAt.y;
         D_800D2DB4 = 1;
-        D_800DBFF4[((GameC3E20Command *)&D_800D2DC0)[arg0].actor] = 3;
+        gCameraSnapFrames[((GameC3E20Command *)&D_800D2DC0)[arg0].actor] = 3;
         packet->unk_0 = 1;
         packet->unk_4 = 0;
         packet->position.x = pose->x;
@@ -74,7 +74,7 @@ s32 func_15096A68(s32 arg0) {
         Camera *actor;
 
         actor = &gCameras[((GameC3E20Command *)&D_800D2DC0)[arg0].actor];
-        ((GameC3E20Command *)&D_800D2DC0)[arg0].timer -= D_800BE9A0;
+        ((GameC3E20Command *)&D_800D2DC0)[arg0].timer -= gFrameSteps;
         if (actor->actor->health == 0) {
             ((GameC3E20Command *)&D_800D2DC0)[arg0].timer = 0;
         }
@@ -104,7 +104,7 @@ s32 func_15096A68(s32);                             /* extern */
 void func_15096D08(void) {
     s32 i;
 
-    if (D_800C35EA[0] != 1) {
+    if (gCutsceneState[0] != 1) {
         for (i = 0; i < 3; i++) {
             if ((&D_800D2DC0)[i * 0x24] != 0 && func_15096A68(i) != 0) {
                 return;
@@ -116,7 +116,7 @@ s32 func_15084000(s32);
 void func_151254F4(void *, s32);
 void func_15124770(void *, s32);
 void func_1512A390(void *);
-void func_1512D748(Camera *, s32, s32);
+void camera_shake(Camera *, s32, s32);
 
 s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
     Camera *actor;
@@ -132,12 +132,12 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].pose = arg2[3];
         ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].timer = arg2[4];
         ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].state = 1;
-        if (D_800D3840 >= 6) {
+        if (gEventArgumentCount >= 6) {
             ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].flags = arg2[5];
         } else {
             ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].flags = 0;
         }
-        if (D_800D3840 >= 7) {
+        if (gEventArgumentCount >= 7) {
             ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].duration = (f32)arg2[6] * (1.0f / 65536.0f);
         } else {
             ((GameC3E20Command *)&D_800D2DC0)[arg2[2]].duration = 1.0f;
@@ -149,10 +149,10 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
     case 13:
         break;
     case 4:
-        func_15123934(actor, arg2[2], arg2[3], arg2[4], CAMERA_SLOT_TASK);
+        camera_save_mode(actor, arg2[2], arg2[3], arg2[4], CAMERA_SLOT_TASK);
         return 1;
     case 5:
-        func_151239CC(actor, CAMERA_SLOT_TASK);
+        camera_restore_mode(actor, CAMERA_SLOT_TASK);
         return 1;
     case 6:
         if (arg2[2] != 0) {
@@ -180,7 +180,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         CameraPoint *pose = D_800DC020;
         pose = &pose[arg2[2] & 0xFFF];
         D_800D2DB4 = 1;
-        D_800DBFF4[arg0] = 3;
+        gCameraSnapFrames[arg0] = 3;
         packet->unk_0 = 1;
         packet->unk_4 = 0;
         packet->position.x = (f32)pose->x;
@@ -228,23 +228,23 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         break;
     case 15:
         actor->targetSideOffset = arg2[2];
-        if (D_800D3840 == 4) {
+        if (gEventArgumentCount == 4) {
             actor->sideOffset = arg2[3];
         }
         break;
     case 16:
         actor->targetVerticalOffset = arg2[2];
-        if (D_800D3840 == 4) {
+        if (gEventArgumentCount == 4) {
             actor->verticalOffset = arg2[3];
         }
         break;
     case 17:
-        if (D_800D3840 == 5 && arg2[4] != 0) {
-            func_1512D748(actor, arg2[2], arg2[3]);
+        if (gEventArgumentCount == 5 && arg2[4] != 0) {
+            camera_shake(actor, arg2[2], arg2[3]);
             return 1;
         }
         if (D_800DC310[arg0][0] == 5) {
-            func_1512D748(actor, arg2[2], arg2[3]);
+            camera_shake(actor, arg2[2], arg2[3]);
             return 1;
         }
         return 0;
@@ -257,7 +257,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
     case 20:
         actor->targetFovOffsetX = (f32)arg2[2] * (1.0f / 65536.0f);
         actor->targetFovOffsetY = (f32)arg2[3] * (1.0f / 65536.0f);
-        if (D_800D3840 == 5 && arg2[4] != 0) {
+        if (gEventArgumentCount == 5 && arg2[4] != 0) {
             actor->fovOffsetX = actor->targetFovOffsetX;
             actor->fovOffsetY = actor->targetFovOffsetY;
         }
@@ -277,7 +277,7 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
         actor->targetCenterBias = (f32)arg2[2] * (1.0f / 65536.0f);
         break;
     case 24:
-        if (D_800D3840 == 5) {
+        if (gEventArgumentCount == 5) {
             actor->unk_78C = 1;
             actor->unk_794 = arg2[2];
             actor->unk_790 = arg2[3];
@@ -302,9 +302,9 @@ s32 func_15096D78(s32 arg0, s32 arg1, s32 *arg2) {
     return 0;
 }
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
-f32 func_150AD900(f32 *, f32 *);
+f32 sinf(f32);
+f32 cosf(f32);
+f32 vector_dot(f32 *, f32 *);
 u8 *actor_find_by_spawn_index(s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -341,12 +341,12 @@ s32 func_1509759C(s32 arg0, s32 arg1, s32 *arg2) {
         actor = actor_find_by_spawn_index(arg2[2] & 0xFFF);
         if (actor == 0) return -1;
         angle = view->yawRadians + 1.5707964f;
-        direction[0] = func_15047D60(angle);
+        direction[0] = sinf(angle);
         direction[1] = 0.0f;
-        direction[2] = func_15047C00(angle);
+        direction[2] = cosf(angle);
         vector_subtract(&view->position, actor + 0x14, offset);
         offset[1] = 0.0f;
-        if (func_150AD900(direction, offset) >= 0.0f) {
+        if (vector_dot(direction, offset) >= 0.0f) {
             result = -1;
         } else {
             result = 1;

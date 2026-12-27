@@ -9,10 +9,10 @@
 
 s32 osSetIntMask(s32);
 
-s32 func_80003C6C(s32, s32, s32, s32, s32);
+s32 memory_alloc_block(s32, s32, s32, s32, s32);
 
-s32 func_80003C40(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    return func_80003C6C(arg0, arg1, arg2, 0, arg3);
+s32 memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+    return memory_alloc_block(arg0, arg1, arg2, 0, arg3);
 }
 
 /* Size of the largest free block. */
@@ -20,7 +20,7 @@ s32 D_8002AC30 = 0x10000000;
 void func_850AD770(void);
 void func_8000440C(void);
 
-s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     AllocatorBlock *allocated;
     AllocatorFreeBlock *block;
     u32 remainder;
@@ -55,9 +55,9 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     }
     interruptMask = osSetIntMask(1);
     if (arg3 == 0) {
-        block = D_800380B8;
+        block = gHeapFreeHead;
     } else {
-        block = D_800380BC;
+        block = gHeapFreeTail;
     }
     for (;;) {
         if (block == 0) {
@@ -108,28 +108,28 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             if (nextFree != 0) {
                 nextFree->prevFree = (AllocatorFreeBlock *)following;
             } else {
-                D_800380BC = (AllocatorFreeBlock *)following;
+                gHeapFreeTail = (AllocatorFreeBlock *)following;
             }
             if (prevFree != 0) {
                 prevFree->nextFree = (AllocatorFreeBlock *)following;
             } else {
-                D_800380B8 = (AllocatorFreeBlock *)following;
+                gHeapFreeHead = (AllocatorFreeBlock *)following;
             }
         } else {
             following = block->header.next;
             if (nextFree != 0) {
                 nextFree->prevFree = prevFree;
             } else {
-                D_800380BC = prevFree;
+                gHeapFreeTail = prevFree;
             }
             if (prevFree != 0) {
                 prevFree->nextFree = nextFree;
             } else {
-                D_800380B8 = nextFree;
+                gHeapFreeHead = nextFree;
             }
         }
         if (previous == 0) {
-            D_800380B4 = allocated;
+            gHeapFirstBlock = allocated;
         } else {
             previous->next = allocated;
             previous->taggedSize = (previous->taggedSize & 0xFF000000) |
@@ -161,15 +161,15 @@ s32 func_80003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         if (nextFree != 0) {
             nextFree->prevFree = prevFree;
         } else {
-            D_800380BC = prevFree;
+            gHeapFreeTail = prevFree;
         }
         if (prevFree != 0) {
             prevFree->nextFree = nextFree;
         } else {
-            D_800380B8 = nextFree;
+            gHeapFreeHead = nextFree;
         }
         if (previous == 0) {
-            D_800380B4 = allocated;
+            gHeapFirstBlock = allocated;
         } else {
             previous->next = allocated;
             previous->taggedSize = (previous->taggedSize & 0xFF000000) |
@@ -224,7 +224,7 @@ void memory_free(void *arg0) {
             }
             cursor = neighbor->prevFree;
             if (cursor == 0) {
-                D_800380B8 = block;
+                gHeapFreeHead = block;
                 block->prevFree = 0;
             } else if (cursor != block) {
                 block->prevFree = cursor;
@@ -235,16 +235,16 @@ void memory_free(void *arg0) {
             merged = 1;
         }
         if (merged == 0) {
-            cursor = D_800380B8;
+            cursor = gHeapFreeHead;
             if (cursor == 0) {
                 block->nextFree = 0;
                 block->prevFree = 0;
-                D_800380B8 = block;
+                gHeapFreeHead = block;
             } else if ((u32)block < (u32)cursor) {
                 block->nextFree = cursor;
                 block->prevFree = 0;
                 cursor->prevFree = block;
-                D_800380B8 = block;
+                gHeapFreeHead = block;
             } else {
                 for (;;) {
                     if (cursor->nextFree == 0) {
@@ -265,7 +265,7 @@ void memory_free(void *arg0) {
             }
         }
         if (block->nextFree == 0) {
-            D_800380BC = block;
+            gHeapFreeTail = block;
         }
         if ((u32)D_8002AC30 < block->header.taggedSize) {
             D_8002AC30 = block->header.taggedSize;
@@ -278,13 +278,13 @@ void memory_free(void *);
 s32 osSetIntMask(s32);
 void func_85042D50(void);
 
-void func_80004250(void) {
+void memory_age_blocks(void) {
     u32 tag;
     AllocatorBlock *block;
     s32 mask;
 
     mask = osSetIntMask(1);
-    block = D_800380B4;
+    block = gHeapFirstBlock;
     if (block != 0) {
         do {
             tag = block->taggedSize >> 24;
@@ -299,13 +299,13 @@ void func_80004250(void) {
     }
     osSetIntMask(mask);
 }
-void func_80004308(void) {
+void memory_free_temporary(void) {
     u32 tag;
     AllocatorBlock *block;
     s32 mask;
 
     mask = osSetIntMask(1);
-    block = D_800380B4;
+    block = gHeapFirstBlock;
     func_85042D50();
     if (block != 0) {
         do {
@@ -335,7 +335,7 @@ void func_8000440C(void) {
     s32 size;
     AllocatorFreeBlock *block;
 
-    block = D_800380B8;
+    block = gHeapFreeHead;
     maximum = 0;
     if (block != 0) {
         do {

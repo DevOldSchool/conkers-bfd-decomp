@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_complete_callback_clusters.md
  */
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 void func_1504715C(void *, void *);
 
@@ -36,7 +36,7 @@ s32 func_151AF5C0(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     } else {
         var_a2 = (s32)&arg1->jointMatrices[0x19];
     }
-    func_15143134(var_a0, arg0, var_a2);
+    matrix_transform_offset(var_a0, arg0, var_a2);
     if (arg2 == 0) {
         return 1;
     }
@@ -58,7 +58,7 @@ typedef struct Game1DCA70SprayTail {
 
 void func_150CCD90(f32, f32 *, f32 *, f32 *);
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
@@ -118,14 +118,14 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     colors[3][4] = 0;
     packet.texture = 0x50;
     packet.modes = 0x2502;
-    packet.timer = (func_150ADA20() % 61U) + 0x58;
+    packet.timer = (random_u32() % 61U) + 0x58;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red = 0xFF;
     packet.green = 0xFF;
     packet.blue = 0xFF;
     packet.colorAlpha = 0xFF;
-    packet.width = packet.height = ((func_150ADA68() * 21.0f) + 91.0f) * 0.001f;
+    packet.width = packet.height = ((random_fraction() * 21.0f) + 91.0f) * 0.001f;
     packet.flags = 0x401C0001;
     packet.unk_34.x = 1.0f;
     packet.unk_34.y = 1.0f;
@@ -136,10 +136,10 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
     packet.unk_28.z = 0.0f;
     packet.position.y = ground;
     packet.position.z = position[2];
-    packet.alpha = (func_150ADA20() % 41U) + 0x50;
+    packet.alpha = (random_u32() % 41U) + 0x50;
     packet.intensity = 0xFF;
-    tail.duration = packet.timer - (func_150ADA20() % 6U) - 8;
-    tail.scale = ((func_150ADA68() * 40.0f) + 51.0f) * packet.width * 0.001f;
+    tail.duration = packet.timer - (random_u32() % 6U) - 8;
+    tail.scale = ((random_fraction() * 40.0f) + 51.0f) * packet.width * 0.001f;
     packet.unk_46 = 0;
     packet.unk_47 = 6;
     {
@@ -151,9 +151,9 @@ void func_151AF6D4(Actor *arg0, s32 arg1, s32 arg2) {
             memcpy(&result->tail, &tail, 8);
         }
     }
-    count = (func_150ADA20() % 11U) + 5;
+    count = (random_u32() % 11U) + 5;
     func_1514C678(position[0], position[1], *(s32 *)&position[2],
-                  (func_150ADA68() * 17.0f) + 29.0f, 0, 0xFF, count, 0x10, 0, 0.0f, 0, 0xFF);
+                  (random_fraction() * 17.0f) + 29.0f, 0, 0xFF, count, 0x10, 0, 0.0f, 0, 0xFF);
 }
 s32 func_151AFBD4(QuadEffect *arg0) {
     s16 timer;
@@ -191,9 +191,9 @@ s32 func_151AFC08(BeamSprayEffect *arg0) {
     return 1;
 }
 void *memcpy(void *, const void *, u32);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -209,7 +209,7 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.timer = (func_150ADA20() & 0xF) + 0x19;
+    packet.timer = (random_u32() & 0xF) + 0x19;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red2 = 0xB0;
@@ -219,25 +219,25 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.green = 0xB;
     packet.blue = 0x6A;
     packet.colorAlpha = 0xFF;
-    packet.alpha = (func_150ADA20() % 156U) + 0x64;
+    packet.alpha = (random_u32() % 156U) + 0x64;
     packet.intensity = 0xFF;
     packet.unk_60 = 3;
     packet.unk_61 = 3;
-    packet.halfHeight = (func_150ADA68() * 202.0f) + 101.0f;
+    packet.halfHeight = (random_fraction() * 202.0f) + 101.0f;
     packet.position.x = arg2;
     packet.position.y = arg3;
     packet.position.z = arg4;
     size = packet.halfHeight;
     packet.halfWidth = size;
-    sp24 = func_150ADA20();
-    fraction = func_150ADA68();
+    sp24 = random_u32();
+    fraction = random_fraction();
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 21U) - 0x14), ((fraction * 301.0f) + 500.0f) * 0.01f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x40;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x80;
     }
     packet.updateCallback = 6;
@@ -247,7 +247,7 @@ s32 func_151AFC88(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.unk_22 = 0x19;
     packet.unk_24 = 1.04f;
     sp2C = 0.94900006f;
-    temp_v0 = func_15130374(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
+    temp_v0 = sprite_effect_create(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &sp2C, 4U);
     }

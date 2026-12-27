@@ -14,8 +14,12 @@ class CandidateMismatch(ValueError):
     """Candidate cannot use linked alias normalization; use the symbolic differ."""
 
 
-def relocation_addends_fit(obj, private: set[int]) -> bool:
-    """Validate encoded REL addends as well as symbol metadata before linking."""
+def relocation_addends_fit(obj, private: set[int], functions=frozenset()) -> bool:
+    """Validate encoded REL addends as well as symbol metadata before linking.
+
+    ``functions`` are the reviewed names that mean a function: like a func_
+    label, such a name takes no addend.
+    """
     highs = {}
     used = set()
     for (location, offset), (kind, target) in sorted(obj.relocations.items()):
@@ -44,7 +48,7 @@ def relocation_addends_fit(obj, private: set[int]) -> bool:
                 signed = addend - (0x100000000 if addend & 0x80000000 else 0)
                 if not 0 <= value + signed <= obj.sections[section][5]:
                     return False
-            elif addend and name.startswith('func_'):
+            elif addend and (name.startswith('func_') or name in functions):
                 return False
             # External data aliases can legitimately encode an offset, such as
             # D_80042A10 + 0x40. Their effective address is checked by the full
@@ -53,7 +57,9 @@ def relocation_addends_fit(obj, private: set[int]) -> bool:
                for offset, _ in pairs)
 
 
-def context(root: Path, obj, symbol: str, start: int) -> dict | None:
+def context(root: Path, obj, symbol: str, start: int, names=None) -> dict | None:
+    """``names`` are the debugger's reviewed names (linked_aliases.reviewed_names):
+    an external that states no address takes its address from them."""
     if not (root / 'config/profiles/us.yaml').is_file():
         return None
     functions = json.loads((root / 'progress/functions.json').read_text())['functions']
@@ -95,6 +101,10 @@ def context(root: Path, obj, symbol: str, start: int) -> dict | None:
     if allocated != set(placements):
         raise CandidateMismatch('unmapped debugger candidate storage')
     text = obj.sections.index(parsed['.text'][0])
+    # Names that state no address, as the reviewed symbol file records them,
+    # and the names it leaves without one address.
+    reviewed = {} if names is None else names.addresses
+    refused = frozenset() if names is None else names.refused
     definitions = {}
     for _, (kind, target) in obj.relocations.items():
         name, value, size, section = target
@@ -106,12 +116,14 @@ def context(root: Path, obj, symbol: str, start: int) -> dict | None:
                 raise CandidateMismatch('debugger defined text relocation changed its original address')
         elif section == 0:
             match = re.fullmatch(r'(?:D|func|jtbl)_([0-9A-Fa-f]{8})', name)
-            if kind not in (2, 4, 5, 6) or match is None or value:
+            address = int(match[1], 16) if match is not None else reviewed.get(name)
+            if (kind not in (2, 4, 5, 6) or address is None or name in refused or value
+                    or (kind == 4 and address % 4)):
                 raise CandidateMismatch('unsupported debugger external relocation')
-            definitions[name] = int(match[1], 16)
+            definitions[name] = address
         else:
             raise CandidateMismatch('unsupported debugger defined relocation')
-    if not relocation_addends_fit(obj, private):
+    if not relocation_addends_fit(obj, private, frozenset() if names is None else names.functions):
         raise CandidateMismatch('debugger candidate relocation addend exceeds reviewed bounds')
     return {'placements': placements, 'definitions': definitions, 'text_start': text_start,
             'text_end': text_start + extent, 'mappings': mappings}

@@ -13,7 +13,7 @@ f32 func_15048720(f32 arg0, f32 arg1, f32 arg2) {
 
     return arg1 + product;
 }
-void func_15048758(f32 *arg0) {
+void math_wrap_degrees_in_place(f32 *arg0) {
     while (*arg0 < 0.0f) {
         *arg0 += 360.0f;
     }

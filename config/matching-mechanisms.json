@@ -4,7 +4,7 @@
     {
       "name": "contracts",
       "symbols": ["func_150B2570", "func_150B3C0C", "func_151572D0", "func_1514D64C", "func_1506D4F4", "func_1506D74C"],
-      "callees": ["func_15156190", "func_15156388", "func_15189FF0", "func_1505E650", "func_1505A184", "func_151494E0"],
+      "callees": ["func_15156190", "func_15156388", "func_15189FF0", "actor_play_animation", "func_1505A184", "func_151494E0"],
       "reason_patterns": ["\\bABI\\b", "argument.*(?:home|spill|contract)", "(?:declaration|prototype|contract).*(?:wrong|incorrect|pointer|float|argument)", "(?:wrong|incorrect).*(?:declaration|prototype|contract)"],
       "hypothesis": "Audit the actual callee contract and affected caller family before tuning conversions or argument homes.",
       "clues": "Extra argument homes, integer casts of packet addresses, float-word conversions, or values merely live across a call; inspect consumption by callee/callback targets.",
@@ -14,7 +14,7 @@
     },
     {
       "name": "real-state",
-      "symbols": ["func_1501E540", "func_1501E400", "func_1501E73C", "func_1518F7C4", "func_15107924", "func_15149FD0", "func_15149D18"],
+      "symbols": ["cutscene_free", "cutscene_update", "func_1501E73C", "func_1518F7C4", "func_15107924", "func_15149FD0", "func_15149D18"],
       "callees": [],
       "reason_patterns": ["\\bframe\\b", "(?:pointer|owner|address).*(?:spill|home|alias|temporary)", "(?:spill|home).*(?:pointer|owner|address)"],
       "hypothesis": "Separate real loop state and value snapshots from names for recomputable addresses; test one supported storage change.",

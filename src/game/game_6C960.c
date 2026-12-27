@@ -13,8 +13,8 @@ void func_1505E0C4(Actor *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
 void *memory_alloc(s32, s32, s32, s32);
 void memory_free(s32);
 void func_1502D824(void *, void *, s32);
-void func_150A81D0(void *, void *, void *, s32, s32, s16 *, s32, s32);
-void func_150A9984(void *, u16);
+void animation_build_matrices(void *, void *, void *, s32, s32, s16 *, s32, s32);
+void matrix_array_to_fixed(void *, u16);
 void func_1507BDB0(s32, f32, void *, s32);
 
 typedef struct {
@@ -37,10 +37,10 @@ void func_1503F4B0(AttachedModel *model) {
         locals.value = 0x1000;
         temp_v0 = model->parentMatrix[gFrameBufferIndex];
         locals.matrices = model->matrices[gFrameBufferIndex];
-        func_150A81D0(&locals.matrices, temp_v0, model,
+        animation_build_matrices(&locals.matrices, temp_v0, model,
                        model->joints,
                        model->jointCount, &locals.value, 0, 0);
-        func_150A9984(model->matrices[gFrameBufferIndex],
+        matrix_array_to_fixed(model->matrices[gFrameBufferIndex],
                       model->jointCount);
         model->matricesReady = 1;
     }

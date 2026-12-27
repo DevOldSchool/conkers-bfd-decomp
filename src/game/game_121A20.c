@@ -47,9 +47,9 @@ typedef struct Game121A20Actor {
     Game121A20Motion motion;
 } Game121A20Actor;
 
-f32 func_150ADA68(void);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 random_fraction(void);
+f32 cosf(f32);
+f32 sinf(f32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 
@@ -70,24 +70,24 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         motion.flags = (arg6 != 0 ? 1 : 0) | (arg7 != 0 ? 2 : 0);
         motion.duration = length * arg4;
         motion.position = *arg0;
-        motion.angle = func_150ADA68() * 6.2831855f;
-        motion.rate = func_150ADA68() * 0.2f + 0.080000006f;
-        if (func_150ADA20() & 1) {
+        motion.angle = random_fraction() * 6.2831855f;
+        motion.rate = random_fraction() * 0.2f + 0.080000006f;
+        if (random_u32() & 1) {
             motion.rate = -motion.rate;
         }
-        motion.radius = func_150ADA68() * 21.0f + 13.0f;
+        motion.radius = random_fraction() * 21.0f + 13.0f;
         {
-            f32 angle = func_150ADA68() * 6.2831855f;
-            motion.cosine = func_15047C00(angle);
-            motion.sine = func_15047D60(angle);
+            f32 angle = random_fraction() * 6.2831855f;
+            motion.cosine = cosf(angle);
+            motion.sine = sinf(angle);
         }
         descriptor.unk_00 = 1.0f;
         descriptor.unk_04 = 1.0f;
         descriptor.unk_0C = arg5;
         descriptor.unk_08 = arg5;
-        descriptor.rotation.x = func_150ADA68() * 360.0f;
-        descriptor.rotation.y = func_150ADA68() * 360.0f;
-        descriptor.rotation.z = func_150ADA68() * 360.0f;
+        descriptor.rotation.x = random_fraction() * 360.0f;
+        descriptor.rotation.y = random_fraction() * 360.0f;
+        descriptor.rotation.z = random_fraction() * 360.0f;
         descriptor.scale.x = 1.0f;
         descriptor.scale.y = 1.0f;
         descriptor.scale.z = 1.0f;
@@ -95,9 +95,9 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         descriptor.velocity.x = direction.x * arg3;
         descriptor.velocity.y = direction.y * arg3;
         descriptor.velocity.z = direction.z * arg3;
-        descriptor.rotationSpeed.x = func_150ADA68() * 21.903002f + -10.951501f;
+        descriptor.rotationSpeed.x = random_fraction() * 21.903002f + -10.951501f;
         descriptor.rotationSpeed.y = 0.0f;
-        descriptor.rotationSpeed.z = func_150ADA68() * 21.903002f + -10.951501f;
+        descriptor.rotationSpeed.z = random_fraction() * 21.903002f + -10.951501f;
         descriptor.flags = 0x14900;
         descriptor.timer = 0x12C;
         descriptor.modelIndex = arg2;
@@ -126,8 +126,8 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         }
     }
 }
-/* Call context: func_1514373C: unique active project prototype */
-void func_1514373C(f32, f32, f32 *, f32 *);
+/* Call context: math_polar_to_xz: unique active project prototype */
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 
 s32 func_150F48D0(Game121A20Actor *arg0) {
     Game121A20Motion *motion = &arg0->motion;
@@ -141,7 +141,7 @@ s32 func_150F48D0(Game121A20Actor *arg0) {
         f32 vertical;
         f32 horizontal;
 
-        func_1514373C(motion->angle, motion->radius, &horizontal, &vertical);
+        math_polar_to_xz(motion->angle, motion->radius, &horizontal, &vertical);
         motion->angle += motion->rate * gFrameTimeStep;
         motion->position.x += arg0->vel.x * gFrameTimeStep;
         motion->position.y += arg0->vel.y * gFrameTimeStep;
@@ -191,7 +191,7 @@ s32 func_150F4A38(Game121A20Actor *arg0) {
                          (s16) (s32) arg0->pos.y, (s16) (s32) arg0->pos.z);
         } else if (distance < 200.0f) {
             handle = sound_play(arg0->sound & 0xFFFF,
-                (u16) ((func_150ADA20() & 0x3FFF) + 0x4000), 0, 0, -1,
+                (u16) ((random_u32() & 0x3FFF) + 0x4000), 0, 0, -1,
                 (s32) arg0->pos.x, (s32) arg0->pos.y, (s32) arg0->pos.z,
                 10000, 20000);
             arg0->sound |= handle << 16;
@@ -265,31 +265,31 @@ void func_150F4DEC(TimedEffect *arg0) {
 
     state = (GameF4DECState *)(arg0 + 1);
     if (state->callback != -1 && D_80088B38[state->callback]() == 0) return;
-    state->pending += (0.051000003f + func_150ADA68() * 0.15300001f) * gFrameTimeStep;
+    state->pending += (0.051000003f + random_fraction() * 0.15300001f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         camera = camera_get_position(state->owner->viewIndex);
         base = (state->owner->viewYaw + 180.0f) * 0.7111111f;
         do {
-            math_polar_to_xy(base + 0x15, func_150ADA68() * 381 + 254.0f, &first.x, &first.z);
-            first.y = func_150ADA68() * 212.0f + -133.0f;
+            math_polar_to_xy(base + 0x15, random_fraction() * 381 + 254.0f, &first.x, &first.z);
+            first.y = random_fraction() * 212.0f + -133.0f;
             first.x += camera->x;
             first.y += camera->y;
             first.z += camera->z;
-            math_polar_to_xy(base - 0x15, func_150ADA68() * 381 + 254.0f, &second.x, &second.z);
-            second.y = func_150ADA68() * 212.0f + -133.0f;
+            math_polar_to_xy(base - 0x15, random_fraction() * 381 + 254.0f, &second.x, &second.z);
+            second.y = random_fraction() * 212.0f + -133.0f;
             second.x += camera->x;
             second.y += camera->y;
             second.z += camera->z;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 swap = first;
                 first = second;
                 second = swap;
             }
             choices = &D_80088B20[state->group];
-            index = ((u32)func_150ADA20() % choices->count) & 0xFF;
-            duration = func_150ADA68() * 10.0f + 5.0f;
+            index = ((u32)random_u32() % choices->count) & 0xFF;
+            duration = random_fraction() * 10.0f + 5.0f;
             func_150F4570(&first, &second, choices->kinds[index], duration, 1.0f / duration,
-                         choices->scales[index] * (func_150ADA68() * 0.075f + 0.075f),
+                         choices->scales[index] * (random_fraction() * 0.075f + 0.075f),
                          0, 0, arg0->unk_0C, arg0->link.group);
             state->pending -= 1.0f;
         } while (state->pending > 1.0f);

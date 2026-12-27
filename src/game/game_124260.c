@@ -116,12 +116,12 @@ void *func_150F6DE4(Game124260Owner *owner) {
             descriptor.gravity = 0.0f;
             descriptor.unk_24 = 1.0f;
             descriptor.maxSize = 20.0f;
-            target->children[0] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
+            target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->unk_C, result->group);
             descriptor.red2 = 255;
             descriptor.green2 = 0;
             descriptor.blue2 = 0;
             descriptor.alpha = 255;
-            target->children[1] = func_15130280(&descriptor, 1, 0, 0, result->unk_C, result->group);
+            target->children[1] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->unk_C, result->group);
         }
     }
     return result;
@@ -144,7 +144,7 @@ void func_150F706C(Game124260Root *arg0) {
         arg0->status = -1;
         return;
     }
-    if (D_800C35EA[0] == 1) {
+    if (gCutsceneState[0] == 1) {
         if (state->children[0] != 0 && state->children[1] != 0) {
             ((Game124260Child *)state->children[0])->mode = 3;
             ((Game124260Child *)state->children[1])->mode = 3;
@@ -176,7 +176,7 @@ void func_150F706C(Game124260Root *arg0) {
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
             }
-            if (func_1506196C(*(Actor **)state->pad10, 0) < 255) {
+            if (actor_get_view_opacity(*(Actor **)state->pad10, 0) < 255) {
                 ((Game124260Child *)state->children[0])->mode = -1;
                 ((Game124260Child *)state->children[1])->mode = 3;
                 return;
@@ -205,7 +205,7 @@ void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         func_15149514((s32) arg1, arg2, (s32) &owner->actor, (s32) &owner->actorKey, (s32) arg0);
     }
 }
-/* Call context: func_1514EDF0: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
 
 void func_150F739C(TimedEffect *arg0) {
     s32 var_s0;
@@ -222,7 +222,7 @@ void func_150F739C(TimedEffect *arg0) {
         var_s0++;
         var_s0 &= 0xFF;
     } while (var_s0 < 2);
-    func_1514EDF0(arg0, state->owner);
+    actor_detach_effect(arg0, state->owner);
 }
 void func_150F740C(void *arg0) {
     func_150F739C(arg0);

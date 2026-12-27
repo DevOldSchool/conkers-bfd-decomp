@@ -8,10 +8,10 @@
  */
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68();
+f32 random_fraction();
 
 
-void func_1516944C(s32 arg0, s8 *arg1, u8 arg2);
+void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2);
 
 typedef struct LightEntry {
     s32 unk0;
@@ -32,7 +32,7 @@ typedef struct LightCallData {
     s32 arg2;
 } LightCallData;
 
-PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_15163CF8(LightSwing *, LightEffect *);
 
@@ -42,10 +42,10 @@ LightEffect *light_effect_create(LightSettings *arg0, s32 *arg1, s32 range, s32 
     PointLight *allocated;
 
     result = 0;
-    allocated = func_1515D5F8(arg1[0], arg1[1], arg1[2], range, arg3, arg4,
+    allocated = point_light_create(arg1[0], arg1[1], arg1[2], range, arg3, arg4,
                               arg5, (u8)objectMask, (u8)disabled, 0);
     if (allocated != 0) {
-        result = func_1516037C(arg0, allocated,
+        result = light_effect_create_with_light(arg0, allocated,
                                arg8, (u8)arg9, group);
         if (result != 0) {
             result->settings.flags |= 2;
@@ -55,7 +55,7 @@ LightEffect *light_effect_create(LightSettings *arg0, s32 *arg1, s32 range, s32 
     }
     return result;
 }
-LightEffect *func_1516037C(LightSettings *arg0, PointLight *light, s32 arg2, u8 arg3, s32 group) {
+LightEffect *light_effect_create_with_light(LightSettings *arg0, PointLight *light, s32 arg2, u8 arg3, s32 group) {
     LightEffect *temp_v0;
     LightEffect *sp24;
 
@@ -209,8 +209,8 @@ s32 func_15160684(LightEffect *arg0) {
     func_15163DEC(arg0, (LightFlicker *)(arg0 + 1));
     return 1;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_151606A8(LightEffect *arg0) {
     PlacedObject **source;
@@ -222,13 +222,13 @@ s32 func_151606A8(LightEffect *arg0) {
 
     source = (PlacedObject **)(arg0 + 1);
     temp_v0 = *source;
-    func_150A8050(locals.matrix, temp_v0->angleX,
+    matrix_rotate(locals.matrix, temp_v0->angleX,
                   temp_v0->angleY,
                   temp_v0->angleZ);
     locals.matrix[12] = (f32)(*source)->x;
     locals.matrix[13] = (f32)(*source)->y;
     locals.matrix[14] = (f32)(*source)->z;
-    func_150A7960(locals.matrix, D_800A66B4[0], D_800A66B4[1],
+    matrix_transform_point(locals.matrix, D_800A66B4[0], D_800A66B4[1],
                   D_800A66B4[2], &locals.output[0], &locals.output[1],
                   &locals.output[2]);
     arg0->light->position[0] =
@@ -269,8 +269,8 @@ s32 func_151607A4(LightEffect *arg0) {
         } else {
             spark->delay = limit - gFrameTimeStep;
         }
-    } else if (func_150ADA68() < 0.0050000004f) {
-        spark->count = (func_150ADA20() % 5U) + 1;
+    } else if (random_fraction() < 0.0050000004f) {
+        spark->count = (random_u32() % 5U) + 1;
         func_15160954(&spark->value, &spark->peak, &spark->speed, &spark->delay, arg0);
     }
     arg0->light->range = (s8)(u32)spark->value;
@@ -284,9 +284,9 @@ void func_15160954(f32 *arg0, f32 *arg1, f32 *arg2, f32 *arg3,
 
     state = arg4;
     *arg0 = 0.0f;
-    rand = func_150ADA68();
+    rand = random_fraction();
     *arg2 = *arg1 / ((rand * 12.0f) + 8.0f);
-    rand = func_150ADA68();
+    rand = random_fraction();
     *arg3 = (rand * 28.0f) + 1.0f;
     position[0] = (f32) state->light->position[0];
     position[1] = (f32) state->light->position[1];
@@ -338,7 +338,7 @@ LightEffect *func_15160A58(Actor *actor, u8 joint, const void *arg2, u8 flags, s
     }
     return v0;
 }
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 u8 func_15160B74(LightEffect *arg0) {
     u8 result;
@@ -358,7 +358,7 @@ u8 func_15160B74(LightEffect *arg0) {
     if (entity->jointMatrices != NULL && (entity->hiddenViews & 0xF) != 0xF) {
         f32 transformed[3];
 
-        func_15143134(&slot->offset.x, transformed,
+        matrix_transform_offset(&slot->offset.x, transformed,
                        (s32)&entity->jointMatrices[slot->joint]);
         arg0->light->position[0] = (s16)(s32)transformed[0];
         arg0->light->position[1] = (s16)(s32)transformed[1];
@@ -435,7 +435,7 @@ typedef struct LightRayHit {
     u8 pad5A[0xA];
 } LightRayHit;
 
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
@@ -465,7 +465,7 @@ s32 func_15160E30(LightEffect *arg0) {
             inputs[1] = (f32 *)&payload->end;
             outputs[0] = &second.x;
             outputs[1] = &first.x;
-            func_15145EA4(inputs, outputs, (s32)&entity->jointMatrices[payload->joint], 2);
+            matrix_transform_offsets(inputs, outputs, (s32)&entity->jointMatrices[payload->joint], 2);
         }
         first.x -= second.x;
         first.y -= second.y;
@@ -545,13 +545,13 @@ LightEffect *func_1516127C(PointLight *light, u8 arg1, s32 group) {
 
     values[0] = 50.0f;
     values[1] = 40.0f;
-    values[2] = func_150ADA68() * 6.2831855f;
+    values[2] = random_fraction() * 6.2831855f;
     descriptor.flags = 0;
     descriptor.updateCallback = 1;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 5;
     values[3] = 0.1021f;
-    result = func_1516037C(&descriptor, light, 0x10, arg1, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x10, arg1, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x10);
     }
@@ -574,7 +574,7 @@ LightEffect *func_15161334(PointLight *light, u8 arg1, s32 group) {
     values[5] = 10.0f;
     values[6] = 0.2489f;
     values[7] = 127.0f;
-    result = func_1516037C(&descriptor, light, 0x20, arg1, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x20, arg1, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x20);
     }
@@ -590,7 +590,7 @@ LightEffect *func_15161408(PointLight *light, u8 arg1, s32 group) {
     descriptor.updateCallback = 3;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 8;
-    result = func_1516037C(&descriptor, light, 4, arg1, group);
+    result = light_effect_create_with_light(&descriptor, light, 4, arg1, group);
     if (result != 0) {
         memcpy(result + 1, &sp20, 4);
     }
@@ -609,7 +609,7 @@ LightEffect *func_15161494(PointLight *light, u8 arg1, s32 group) {
     values[1] = 100.0f;
     values[2] = 0.0f;
     values[3] = 0.08f;
-    result = func_1516037C(&descriptor, light, 0x10, arg1, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x10, arg1, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x10);
     }
@@ -622,13 +622,13 @@ LightEffect *func_15161540(PointLight *light, u8 arg1, s32 group) {
 
     values[0] = 28.0f;
     values[1] = 27.0f;
-    values[2] = func_150ADA68() * 6.2831855f;
+    values[2] = random_fraction() * 6.2831855f;
     descriptor.flags = 0;
     descriptor.updateCallback = 1;
     descriptor.timer = 0x12C;
     descriptor.callbackSet = 5;
     values[3] = 0.0766f;
-    result = func_1516037C(&descriptor, light, 0x10, arg1, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x10, arg1, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x10);
     }
@@ -667,7 +667,7 @@ LightEffect *func_151615F8(PointLight *light, u8 arg1, u8 arg2, u8 callbackSet, 
     payload.value2 = 0.0f;
     payload.value3 = 0.0f;
     payload.value0 = value;
-    result = func_1516037C(&descriptor, light, 0x14, arg4, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x14, arg4, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x14);
     }
@@ -679,27 +679,27 @@ void func_151616D0(u8 arg0, u8 arg1, s32 arg2) {
 
     data.value = arg0;
     data.arg2 = arg2;
-    func_1516944C(0x35, (s8 *)&data, arg1);
+    effect_send_event_to_type(0x35, (s8 *)&data, arg1);
 }
 
 void func_15161714(LightEffect *arg0) {
-    func_1514EDF0(arg0, ((LightOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
     func_151617C4(arg0);
 }
 void func_15161740(LightEffect *arg0) {
-    func_1514EDF0(arg0, ((LightOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
     func_151617E4(arg0);
 }
 void func_1516176C(LightEffect *arg0) {
-    func_1514EDF0(arg0, ((LightOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
     func_151617C4(arg0);
 }
 void func_15161798(LightEffect *arg0) {
-    func_1514EDF0(arg0, ((LightOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((LightOwner *)(arg0 + 1))->actor);
     func_151617E4(arg0);
 }
 void func_151617C4(LightEffect *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_151617E4(LightEffect *arg0) {
     effect_free(arg0);
@@ -728,7 +728,7 @@ void func_151618BC(u16 arg0, s16 arg1, u8 arg2, s32 arg3,
     GameLightSoundIds sp38;
 
     sp38 = D_800A66E4;
-    sound_play(sp38.values[func_150ADA20() % 10U], arg0, arg1, arg2,
+    sound_play(sp38.values[random_u32() % 10U], arg0, arg1, arg2,
                    arg3, (s32)arg4->x,
                    (s32)arg4->y,
                    (s32)arg4->z, arg5, arg6);
@@ -757,7 +757,7 @@ LightEffect *func_151619A0(s32 arg0, s16 timer, u8 arg2, s32 group) {
 }
 
 s32 func_15161A68(LightEffect *arg0) {
-    if (D_800C35EA[0] == 1) {
+    if (gCutsceneState[0] == 1) {
         GameTrackState *light;
         f32 red;
         f32 green;
@@ -765,7 +765,7 @@ s32 func_15161A68(LightEffect *arg0) {
         f32 range;
         f32 value;
 
-        light = *(s32 *)(arg0 + 1) + D_800C3958[0];
+        light = *(s32 *)(arg0 + 1) + gCutsceneTrackStates[0];
         arg0->light->position[0] = light->x;
         arg0->light->position[1] = light->y;
         arg0->light->position[2] = light->z;
@@ -865,7 +865,7 @@ LightEffect *func_15162034(PointLight *light, u8 arg1, s32 group) {
     values[5] = 10.0f;
     values[6] = 0.2489f;
     values[7] = 127.0f;
-    result = func_1516037C(&descriptor, light, 0x20, arg1, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x20, arg1, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x20);
     }
@@ -891,9 +891,9 @@ void func_15162110(s32 arg0) {
         memcpy(temp_v0 + 1, payload.values, 0x20);
     }
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
-void func_1515D4D4(s32, s32, s32, u8);
+void light_set_ambient(s32, s32, s32, u8);
 
 typedef struct Light235 { f32 unk0, unk4, unk8, unkC, unk10, unk14, unk18, unk1C; } struct235;
 
@@ -901,8 +901,8 @@ void func_151621B8(TimedEffect *arg0) {
     struct235 *v1 = (struct235 *)(arg0 + 1);
     f32 s;
 
-    s = func_15047D60(v1->unk18);
-    func_1515D4D4((u8)(v1->unk0 + (s * v1->unkC)), (u8)(v1->unk4 + (s * v1->unk10)),
+    s = sinf(v1->unk18);
+    light_set_ambient((u8)(v1->unk0 + (s * v1->unkC)), (u8)(v1->unk4 + (s * v1->unk10)),
                   (u8)(v1->unk8 + (s * v1->unk14)), 0);
     v1->unk18 += v1->unk1C * gFrameTimeStep;
     v1->unk18 = math_wrap_two_pi(v1->unk18);
@@ -926,19 +926,19 @@ LightEffect *func_151623F4(PointLight *light, u8 arg1, u8 callbackSet, u8 flags,
     descriptor.updateCallback = updateCallback;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    result = func_1516037C(&descriptor, light, 0x20, arg6, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x20, arg6, group);
     if (result != 0) {
         memcpy(result + 1, &values, 0x20);
     }
     return result;
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 
 s32 func_15162510(LightEffect *arg0) {
     struct235 *v1 = (struct235 *)(arg0 + 1);
     f32 s;
-    s = func_15047D60(((struct235 *)(arg0 + 1))->unk18);
+    s = sinf(((struct235 *)(arg0 + 1))->unk18);
     arg0->light->color[0] = v1->unk0 + (s * v1->unkC);
     arg0->light->color[1] = v1->unk4 + (s * v1->unk10);
     arg0->light->color[2] = v1->unk8 + (s * v1->unk14);
@@ -968,7 +968,7 @@ LightEffect *func_15162740(PointLight *light, u8 arg1, u8 callbackSet, u8 flags,
     descriptor.updateCallback = updateCallback;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    result = func_1516037C(&descriptor, light, 0x20, arg6,
+    result = light_effect_create_with_light(&descriptor, light, 0x20, arg6,
                            group);
     if (result != 0) {
         memcpy(result + 1, values, 0x20);
@@ -1054,7 +1054,7 @@ LightEffect *func_1516295C(PointLight *light, u8 arg1, u8 callbackSet, u8 flags,
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
     payload.values[8] = 1.0f / D_800A68D0[arg1];
-    result = func_1516037C(&descriptor, light, arg10 + 0x30, arg11, group);
+    result = light_effect_create_with_light(&descriptor, light, arg10 + 0x30, arg11, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x30);
     }
@@ -1168,7 +1168,7 @@ LightEffect *func_15162FAC(PointLight *light, u8 arg1, u8 callbackSet, u8 flags,
     descriptor.updateCallback = updateCallback;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    result = func_1516037C(&descriptor, light, 0x34,
+    result = light_effect_create_with_light(&descriptor, light, 0x34,
                            arg6, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 0x34);
@@ -1201,8 +1201,8 @@ s32 func_151630F4(LightEffect *arg0) {
     if (state->field_14 > 0) {
         state->field_20 -= gFrameTimeStep;
         if (state->field_20 < 0.0f) {
-            state->range = func_150ADA68() * state->field_30 + state->field_2C;
-            state->field_20 = func_150ADA68() * state->field_28 + state->field_24;
+            state->range = random_fraction() * state->field_30 + state->field_2C;
+            state->field_20 = random_fraction() * state->field_28 + state->field_24;
             {
                 // RULE-EXCEPTION: compiler-deleted, the dead initialiser makes volume take $a2 and pitch $a3 (0x1516335C/0x15163358); without it the two swap (score 30)
                 s32 volume = 0;
@@ -1220,9 +1220,9 @@ s32 func_151630F4(LightEffect *arg0) {
     } else {
         state->field_8 -= gFrameTimeStep;
         if (state->field_8 < 0.0f) {
-            state->field_14 = func_150ADA20() % (u32)(state->field_1C + 1) + state->field_18;
+            state->field_14 = random_u32() % (u32)(state->field_1C + 1) + state->field_18;
             state->field_20 = 0.0f;
-            state->field_8 = func_150ADA68() * state->field_10 + state->field_C;
+            state->field_8 = random_fraction() * state->field_10 + state->field_C;
         }
     }
     return 1;
@@ -1298,19 +1298,19 @@ LightEffect *func_15163604(PointLight *light, u8 arg1, u8 callbackSet, s16 timer
     }
     values[0] = D_800A6964[arg1];
     values[1] = D_800A699C[arg1];
-    values[2] = func_150ADA68() * 6.2831855f;
+    values[2] = random_fraction() * 6.2831855f;
     values[3] = D_800A69D4[arg1];
     descriptor.flags = flags;
     descriptor.updateCallback = 1;
     descriptor.timer = timer;
     descriptor.callbackSet = callbackSet;
-    result = func_1516037C(&descriptor, light, 0x10, arg6, group);
+    result = light_effect_create_with_light(&descriptor, light, 0x10, arg6, group);
     if (result != 0) {
         memcpy(result + 1, values, 0x10);
     }
     return result;
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 
 s32 func_15163704(LightEffect *arg0) {
@@ -1318,7 +1318,7 @@ s32 func_15163704(LightEffect *arg0) {
     f32 value;
     f32 angle;
 
-    value = func_15047D60(state->angle);
+    value = sinf(state->angle);
     arg0->light->range = (u32)(state->middle + state->amplitude * value);
     state->angle += state->speed * gFrameTimeStep;
     angle = math_wrap_two_pi(state->angle);
@@ -1335,7 +1335,7 @@ void func_1516381C(PointLight *light, u8 callbackSet, u8 arg2, s32 group) {
     sp20.updateCallback = -1;
     sp20.timer = 0x12C;
     sp20.callbackSet = callbackSet;
-    func_1516037C(&sp20, light, 0, arg2, group);
+    light_effect_create_with_light(&sp20, light, 0, arg2, group);
 }
 LightEffect *func_1516387C(PointLight *light, u8 flags, s8 updateCallback, s16 timer, u8 callbackSet,
                     s32 arg5, u8 arg6, s32 group) {
@@ -1345,7 +1345,7 @@ LightEffect *func_1516387C(PointLight *light, u8 flags, s8 updateCallback, s16 t
     sp20.updateCallback = updateCallback;
     sp20.timer = timer;
     sp20.callbackSet = callbackSet;
-    return func_1516037C(&sp20, light, arg5, arg6, group);
+    return light_effect_create_with_light(&sp20, light, arg5, arg6, group);
 }
 void func_15187FC0(s32, s32 *);
 void func_15188010(s32, f32 *);
@@ -1400,7 +1400,7 @@ LightEffect *func_15163A60(u8 objectId, u8 arg1, s32 group) {
     }
     values[0] = D_800A6964[6];
     values[1] = D_800A699C[6];
-    values[2] = func_150ADA68() * 6.2831855f;
+    values[2] = random_fraction() * 6.2831855f;
     values[3] = D_800A69D4[6];
     position[0] = sp48->x;
     position[1] = sp48->y;
@@ -1437,7 +1437,7 @@ LightEffect *func_15163BE8(Actor *actor, u8 arg1, s32 arg2) {
 
     values[0] = D_800A6964[6];
     values[1] = D_800A699C[6];
-    values[2] = func_150ADA68() * 6.2831855f;
+    values[2] = random_fraction() * 6.2831855f;
     values[3] = D_800A69D4[6];
     var_v1 = func_15160A58(actor, 1, &D_800A6A0C, 2, 0x12C, 0x64, 0, 0xFF, 0, 0xFF, 0, 0, 0x10, 1, arg1, arg2);
     if (var_v1 != 0) {
@@ -1449,7 +1449,7 @@ s32 func_15163CD0(LightEffect *arg0) {
     func_15163CF8((LightSwing *)((LightJoint *)(arg0 + 1) + 1), arg0);
     return 1;
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 
 void func_15163CF8(LightSwing *arg0, LightEffect *arg1) {
@@ -1459,7 +1459,7 @@ void func_15163CF8(LightSwing *arg0, LightEffect *arg1) {
 
     state = arg0;
     owner = arg1;
-    factor = func_15047D60(state->angle);
+    factor = sinf(state->angle);
     owner->light->range =
         (s8)(u32)(state->middle + (state->amplitude * factor));
     state->angle += state->speed * gFrameTimeStep;
@@ -1471,12 +1471,12 @@ void func_15163DEC(LightEffect *arg0, LightFlicker *arg1) {
 
     state->timer -= gFrameTimeStep;
     if (state->timer < 0.0f) {
-        state->timer = func_150ADA68() * state->duration;
-        if (func_150ADA20() & 3) {
-            state->target = func_150ADA68() *
+        state->timer = random_fraction() * state->duration;
+        if (random_u32() & 3) {
+            state->target = random_fraction() *
                 (state->middle - state->low) + state->low;
         } else {
-            state->target = func_150ADA68() *
+            state->target = random_fraction() *
                 (state->high - state->middle) + state->middle;
         }
     }
@@ -1612,7 +1612,7 @@ LightEffect *func_15164208(PointLight *light, u8 arg1, u8 arg2, s32 group) {
     sp2C.updateCallback = 0x14;
     sp2C.timer = 0x12C;
     sp2C.callbackSet = 0x27;
-    result = func_1516037C(&sp2C, light, 8, arg2, group);
+    result = light_effect_create_with_light(&sp2C, light, 8, arg2, group);
     if (result != 0) {
         memcpy(result + 1, &payload, 8);
     }
@@ -1690,8 +1690,8 @@ s32 func_151644A8(LightEffect *arg0) {
     func_151644F4(arg0, &((LightPendulum *)(arg0 + 1))->position, ((LightPendulum *)(arg0 + 1))->length, temp_v0->angleX * angleScale, temp_v0->angleZ * angleScale);
     return 1;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A8050(void *, f32, f32, f32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_rotate(void *, f32, f32, f32);
 
 void func_151644F4(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4) {
     struct {
@@ -1702,11 +1702,11 @@ void func_151644F4(LightEffect *arg0, Vec3f *arg1, s32 arg2, f32 arg3, f32 arg4)
         f32 output[3];
     } locals;
 
-    func_150A8050(locals.matrix, arg3, 0.0f, arg4);
+    matrix_rotate(locals.matrix, arg3, 0.0f, arg4);
     locals.input[0] = arg1->x;
     locals.input[1] = arg1->y;
     locals.input[2] = arg1->z;
-    func_150A7960(locals.matrix, 0.0f, *(f32 *)&arg2, 0.0f,
+    matrix_transform_point(locals.matrix, 0.0f, *(f32 *)&arg2, 0.0f,
                   &locals.output[0], &locals.output[1], &locals.output[2]);
     arg0->light->position[0] = (s16)(s32)locals.output[0];
     arg0->light->position[1] = (s16)(s32)locals.output[1];
@@ -1722,15 +1722,15 @@ void func_151645C4(u8 arg0) {
             func_1511172C(4);
             return;
         case LEVEL_THE_WINDMILL:
-            func_1515F170(0xA, 1);
+            point_light_set_group_disabled(0xA, 1);
             func_1511172C(4);
         case LEVEL_W5_BANK_ENTRANCE:
-            D_800DCD20[0] = D_800886F0[0];
-            D_800DCD20[1] = D_800886F0[1];
-            D_800DCD20[2] = D_800886F0[2];
-            D_800B0DF0->color[0] = D_800886F4[0];
-            D_800B0DF0->color[1] = D_800886F4[1];
-            D_800B0DF0->color[2] = D_800886F4[2];
+            gAmbientLightColor[0] = D_800886F0[0];
+            gAmbientLightColor[1] = D_800886F0[1];
+            gAmbientLightColor[2] = D_800886F0[2];
+            gSceneHeader->color[0] = D_800886F4[0];
+            gSceneHeader->color[1] = D_800886F4[1];
+            gSceneHeader->color[2] = D_800886F4[2];
             return;
         case LEVEL_W1_DOG_FISH:
         case LEVEL_W1_BARN_OUTSIDE:
@@ -1740,17 +1740,17 @@ void func_151645C4(u8 arg0) {
     }
     switch (gLevel) {
     case LEVEL_THE_WINDMILL:
-        func_1515F170(0xA, 0);
+        point_light_set_group_disabled(0xA, 0);
     case LEVEL_W1_DOG_FISH:
     case LEVEL_W1_BARN_OUTSIDE:
     case LEVEL_W5_BANK_ENTRANCE:
         func_1511172C(6);
-        D_800DCD20[0] = D_800886F8[0];
-        D_800DCD20[1] = D_800886F8[1];
-        D_800DCD20[2] = D_800886F8[2];
-        D_800B0DF0->color[0] = 0xFF;
-        D_800B0DF0->color[1] = 0xFF;
-        D_800B0DF0->color[2] = 0xFF;
+        gAmbientLightColor[0] = D_800886F8[0];
+        gAmbientLightColor[1] = D_800886F8[1];
+        gAmbientLightColor[2] = D_800886F8[2];
+        gSceneHeader->color[0] = 0xFF;
+        gSceneHeader->color[1] = 0xFF;
+        gSceneHeader->color[2] = 0xFF;
         return;
     case LEVEL_W1_COG_LAND:
         func_1511172C(6);

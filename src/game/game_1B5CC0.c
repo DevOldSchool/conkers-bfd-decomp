@@ -280,18 +280,18 @@ void func_15188F84(u8 *arg0) {
     u8 *last;
     u8 *dst;
     u8 *src;
-    // RULE-EXCEPTION: constant-only local, the reference indexes D_800DBEE8 by a register cleared to 0 (0x15188FC0 or $a1,$zero,$zero; 0x15189010 sll $t6,$a1,1); literal [0] indices score 3125
+    // RULE-EXCEPTION: constant-only local, the reference indexes gPlacedObjectDrawCounts by a register cleared to 0 (0x15188FC0 or $a1,$zero,$zero; 0x15189010 sll $t6,$a1,1); literal [0] indices score 3125
     s32 view = 0;
 
     count = item->length;
     cur = gFrameBufferIndex * count;
     other = (gFrameBufferIndex ^ 1) * count;
-    for (i = 0; i < D_800DBEE8[view]; i++) {
+    for (i = 0; i < gPlacedObjectDrawCounts[view]; i++) {
         if (item->owner.object == &gPlacedObjects[(*D_80089240[view])[i].index]) {
             break;
         }
     }
-    if (i == D_800DBEE8[view]) {
+    if (i == gPlacedObjectDrawCounts[view]) {
         item->filled = 0;
         return;
     }
@@ -314,7 +314,7 @@ void func_15188F84(u8 *arg0) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-// A joint matrix as fixed-point Mtx (func_150A9984 converts them in place): integer and fraction halves of the translation.
+// A joint matrix as fixed-point Mtx (matrix_array_to_fixed converts them in place): integer and fraction halves of the translation.
 typedef struct Game1B5CC0Bone {
     u8 unk_0[0x18];
     s16 hi[3];
@@ -402,7 +402,7 @@ void func_151895A4(MotionTrail *arg0) {
 void func_151895CC(MotionTrail *arg0) {
     memory_set_tag(arg0->buffer, 2, arg0);
 }
-s32 func_1502C974(s32, s32, s32, s32, s32);
+s32 actor_draw(s32, s32, s32, s32, s32);
 s32 func_1503DA9C(void *, s32, s32, s32);
 u8 actor_get_override_or_last_automatic_model(void *, s32 *);
 
@@ -446,12 +446,12 @@ s32 func_151895F4(s32 gdl, void *arg1, s16 viewport) {
         phase = step * (count * 0x20 + 0x60);
         D_800DF7C0 = item->buffer + ((stride + count * rate) << 6);
         D_800DF7C4 = phase >> 8;
-        gdl = func_1502C974(gdl, actor_index, viewport, 4, 1);
+        gdl = actor_draw(gdl, actor_index, viewport, 4, 1);
     }
     item->owner.actor->hiddenParts = previous;
     return gdl;
 }
-s32 func_151137D4(s32, PlacedObject *, s32, s32, s32, s32);
+s32 placed_object_draw(s32, PlacedObject *, s32, s32, s32, s32);
 
 s32 func_151897A4(s32 arg0, MotionTrail *arg1, s16 arg2) {
     s32 stride;
@@ -476,7 +476,7 @@ s32 func_151897A4(s32 arg0, MotionTrail *arg1, s16 arg2) {
     for (count = 0, phase = step * 0x60; count < total; phase += step << 5, count++) {
         channel = stride + count;
         arg1->owner.object->alpha = phase >> 8;
-        arg0 = func_151137D4(arg0, arg1->owner.object, arg1->buffer + (channel << 6), arg2, 0, 0);
+        arg0 = placed_object_draw(arg0, arg1->owner.object, arg1->buffer + (channel << 6), arg2, 0, 0);
     }
     actor = arg1->owner.object;
     actor->alpha = previous;

@@ -16,7 +16,7 @@ typedef struct GameCB3D0Record {
 } GameCB3D0Record;
 
 void func_1509DF20(s32 arg0, GameCB3D0Record *arg1) {
-    if ((arg1->type == 1) && (D_800D3840 == 3)) {
+    if ((arg1->type == 1) && (gEventArgumentCount == 3)) {
         D_800D2FC0[arg1->index] = (f32)arg1->value * 0.000015258789f;
         D_800D2FD8[arg1->index] = (f32)arg1->value * 0.000015258789f;
         D_800D2FEC[arg1->index] = 1;
@@ -34,7 +34,7 @@ typedef struct GameCB3D0Query {
     s32 fourth;
 } GameCB3D0Query;
 
-void func_15181E18(s32);
+void wipe_start_opening(s32);
 void timer_display_set_enabled(s32);
 s32 func_15089BC0(void);
 s32 func_1508A1BC(void);
@@ -48,8 +48,8 @@ s32 func_1508DAEC(s32, s32);
 s32 func_1508B9BC(void);
 s32 func_1508D850(s32);
 s32 func_1508E89C(s32, s32);
-s32 func_15086D48(s32);
-s32 func_15086CBC(s32, f32 *, f32 *, f32 *);
+s32 path_node_find_index_by_id(s32);
+s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
 void func_1508B20C(f32, f32, f32, f32);
 void func_150870D0(s32, s32, s32);
 void func_15087350(s32, s32, f32);
@@ -59,9 +59,9 @@ void func_15087FC4(s32, s32);
 s32 func_150880F8(s32, s32);
 void func_1508B1D4(s32);
 void *actor_find_by_id(u8);
-void func_15060F28(u8 *, s32);
+void actor_remove(u8 *, s32);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-void func_15049688(f32 *, f32, f32 *, f32, f32, f32);
+void math_spring_angle_to_target(f32 *, f32, f32 *, f32, f32, f32);
 
 s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     s32 id;
@@ -73,15 +73,15 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
 
     switch (arg1) {
     case 0:
-        func_15181E18(0);
+        wipe_start_opening(0);
         return 0;
     case 1:
-        func_1504332C(0xFF, 0xFF, 0xFF, 0xFF);
-        func_15042D94(0x96, 0x56, 1, (s32)"%d", (arg2->first + 59) / 60);
+        hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
+        hud_queue_layout_at(0x96, 0x56, 1, (s32)"%d", (arg2->first + 59) / 60);
         D_8008FDBC |= 0x80;
         break;
     case 2:
-        D_800D2450 = arg2->first;
+        gTimerDisplayTicks = arg2->first;
         break;
     case 3:
         timer_display_set_enabled(arg2->first);
@@ -111,10 +111,10 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 15:
         return func_1508E89C(arg2->first, arg2->second);
     case 16:
-        id = func_15086D48(arg2->first);
+        id = path_node_find_index_by_id(arg2->first);
 
         if (id != 0xFF) {
-            func_15086CBC(id, &x, &y, &z);
+            path_node_get_position(id, &x, &y, &z);
             func_1508B20C(x, y, z, arg2->second);
             return 0;
         }
@@ -154,7 +154,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         {
             Camera *view = gCameras;
 
-            func_15049688(&D_800D2FD8[arg2->first], arg2->second * scale,
+            math_spring_angle_to_target(&D_800D2FD8[arg2->first], arg2->second * scale,
                           &D_800D2FC0[arg2->first], arg2->third * scale,
                           arg2->fourth * scale, view->timeStep);
         }
@@ -163,7 +163,7 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         actor = actor_find_by_id(arg2->first);
 
         if (actor != 0) {
-            func_15060F28(actor, 0);
+            actor_remove(actor, 0);
         }
         break;
     }
@@ -211,7 +211,7 @@ s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     case 4:
         return func_1508C5B8(arg2->first, arg2->second);
     case 5:
-        return D_800E0BD0;
+        return gBotSkill;
     case 6:
         return func_15089F9C(arg2->first);
     case 7:

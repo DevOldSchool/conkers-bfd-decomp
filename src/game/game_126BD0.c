@@ -36,10 +36,10 @@ void func_150F97C0(void *arg0) {
     func_15149368(arg0);
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void func_15145EA4(s32 *, s32 *, s32, s32);
-f32 func_150ADA68(void);
+void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+f32 random_fraction(void);
 
-#define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
+#define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
 void func_150F97EC(Actor *actor, u8 arg1, s32 group) {
     s32 position[3];
@@ -54,12 +54,12 @@ void func_150F97EC(Actor *actor, u8 arg1, s32 group) {
     source = &D_800A1C48;
     target = position;
     matrix = (s32)actor->jointMatrices[D_80088B50];
-    func_15145EA4((s32 *)&source, (s32 *)&target, matrix, 1);
+    matrix_transform_offsets((s32 *)&source, (s32 *)&target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
     func_15102B38((s32)actor, D_80088B50, (s32)&D_800A1C48, (s32)&D_800A1C54,
-                   dimensions, (func_150ADA20() % 3U) + 4,
-                   (func_150ADA20() % 156U) + 0x64,
+                   dimensions, (random_u32() % 3U) + 4,
+                   (random_u32() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),
                    (s32)position, 0xFF, 0, -1, arg1, group);
 }

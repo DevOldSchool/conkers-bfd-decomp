@@ -20,7 +20,7 @@ typedef struct {
 void func_1500F9D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     Game3CE80Object *temp_v0;
 
-    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((func_150ADA20() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
+    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
     if (temp_v0 != 0) {
         temp_v0->field_28 = (s16)arg0;
         temp_v0->field_2A = (s16)arg1;
@@ -82,9 +82,9 @@ void level_w1_cog_land_init(void) {
     func_1500F9D0(-0x870, 0x36E, 0x4E1, -0x602, 2);
     func_1500F9D0(-0xBD5, 0x3F1, 0x659, -0x602, 2);
     func_1500F9D0(-0xE6B, -0x263, -0x427, -0x647, 1);
-    D_800DCDA4 = D_800DCD20[0];
-    D_800DCDA8 = D_800DCD20[1];
-    D_800DCDAC = D_800DCD20[2];
+    D_800DCDA4 = gAmbientLightColor[0];
+    D_800DCDA8 = gAmbientLightColor[1];
+    D_800DCDAC = gAmbientLightColor[2];
     D_800DCDB0 = D_800DCD28[0];
     D_800DCDB4 = D_800DCD28[1];
     D_800DCDB8 = D_800DCD28[2];

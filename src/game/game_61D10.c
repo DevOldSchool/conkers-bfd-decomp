@@ -99,11 +99,11 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
             actor->unk_203 = high;
             actor->unk_202 = 0;
         } else if (actor->unk_203 == 0 || actor->unk_1FE == 0 || actor->unk_1FE == limit) {
-            actor->unk_203 = func_150ADA20() % (high - low) + low;
+            actor->unk_203 = random_u32() % (high - low) + low;
             if (actor->unk_1FE == limit) {
                 actor->unk_203 = -actor->unk_203;
             } else if (actor->unk_1FE == 0 && spread != 0) {
-                actor->unk_202 = func_150ADA20() % (spread * 2) - spread;
+                actor->unk_202 = random_u32() % (spread * 2) - spread;
             }
         }
         mode = actor->unk_1FF;
@@ -176,7 +176,7 @@ GameCommand *func_15034860(GameCommand *cmd, Game61D10Actor *actor, s32 arg2, s3
             }
         }
         if (reroll) {
-            actor->unk_209 = func_150ADA20() % 20 + 40;
+            actor->unk_209 = random_u32() % 20 + 40;
             actor->unk_209 *= dir;
         }
         if (flip) {

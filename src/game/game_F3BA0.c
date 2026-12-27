@@ -41,7 +41,7 @@ void func_150C66F0(ActorStateEffect *arg0) {
     }
 }
 
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 s8 func_150C673C(QuadEffect *arg0) {
     s8 var_a2;
@@ -55,8 +55,8 @@ s8 func_150C673C(QuadEffect *arg0) {
     timer->unk4 = 0;
     timer->unk14 = timer->unk14 - gFrameTicks;
     if (timer->unk14 < 0) {
-        timer->unk14 = timer->unk16 + (func_150ADA20() % (u32) (timer->unk18 + 1));
-        timer->unk10 = timer->unk8 + (timer->unkC * func_150ADA68());
+        timer->unk14 = timer->unk16 + (random_u32() % (u32) (timer->unk18 + 1));
+        timer->unk10 = timer->unk8 + (timer->unkC * random_fraction());
     }
     arg0->frameSpeed += (s32)((timer->unk10 - (f32)arg0->frameSpeed) * timer->unk1C);
     return var_a2;
@@ -211,20 +211,20 @@ void func_150C6A08(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.velocity.x = -arg3 * 0.2f;
     burst.velocity.y = 0.0f;
     burst.velocity.z = -arg5 * 0.2f;
-    if (func_150ADA20() & 1) burst.flags |= 0x40;
-    if (func_150ADA20() & 1) burst.flags |= 0x80;
-    burst.timer = func_150ADA20() % 51U + 106;
-    burst.alpha = func_150ADA20() % 101U + 100;
-    motion.size = burst.halfWidth = burst.halfHeight = func_150ADA68() * 62.0f + 41.0f;
-    motion.count0 = func_150ADA20() % 5U + 4;
-    motion.count1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.count2 = func_150ADA20() % 5U + 4;
-    motion.count3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    burst.gravity = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
+    if (random_u32() & 1) burst.flags |= 0x40;
+    if (random_u32() & 1) burst.flags |= 0x80;
+    burst.timer = random_u32() % 51U + 106;
+    burst.alpha = random_u32() % 101U + 100;
+    motion.size = burst.halfWidth = burst.halfHeight = random_fraction() * 62.0f + 41.0f;
+    motion.count0 = random_u32() % 5U + 4;
+    motion.count1 = random_u32() % 5U + 4;
+    motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.count2 = random_u32() % 5U + 4;
+    motion.count3 = random_u32() % 5U + 4;
+    motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    burst.gravity = (random_fraction() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }
@@ -270,7 +270,7 @@ typedef struct GameF3BA0ParticleState {
     f32 interpolation;
 } GameF3BA0ParticleState;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 u8 func_151D8E20(void);
 /* This unit's complete .data section, a zero vector at 0x800887E0 plus
  * end-of-object padding to 0x800887F0.
@@ -288,7 +288,7 @@ s32 func_150C6D90(void *owner) {
     if (actor->jointMatrices) {
         GameF3BA0Vector anchor = D_800887E0;
 
-        func_15143134(anchor.coordinates, position.coordinates,
+        matrix_transform_offset(anchor.coordinates, position.coordinates,
                       (s32)actor->jointMatrices);
     } else {
         position.coordinates[0] = actor->x_position;
@@ -312,7 +312,7 @@ s32 func_150C6D90(void *owner) {
                       &((ActorStateEffect *)owner)->ground) != 0) {
         color = func_151D8E20();
         query.coordinates[1] = *(f32 *)(&((ActorStateEffect *)owner)->ground);
-        scale = func_150ADA68() * 100.0f + 200.0f;
+        scale = random_fraction() * 100.0f + 200.0f;
         state.owner = owner;
         state.request = 1;
         state.base = 26214.4f;
@@ -336,12 +336,12 @@ s32 func_150C6D90(void *owner) {
         descriptor.unk_18 = 0x440001;
         descriptor.unk_16 = 0;
         descriptor.unk_17 = 6;
-        firstRandom = func_150ADA20();
-        secondRandom = func_150ADA20();
+        firstRandom = random_u32();
+        secondRandom = random_u32();
         particle = func_1513C73C(&descriptor, 9, 3, (s32)((ActorStateEffect *)owner)->ground.points,
                                  query.coordinates[0], query.coordinates[1], query.coordinates[2],
                                  scale, scale, (u8)(firstRandom & 0xFF),
-                                 (u8)(((func_150ADA20() & 1) * 2) + (secondRandom & 1)),
+                                 (u8)(((random_u32() & 1) * 2) + (secondRandom & 1)),
                                  0x20, ((ActorStateEffect *)owner)->unk_0C, ((ActorStateEffect *)owner)->link.group);
         result = particle;
         if (particle != 0) {

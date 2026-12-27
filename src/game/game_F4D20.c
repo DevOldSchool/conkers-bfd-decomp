@@ -57,8 +57,8 @@ void func_150C7968(PlacedObject *arg0) {
         }
     }
 }
-void func_1000D96C(s32, s32, s32);
-void func_1000DE1C(s32, s32);
+void music_change(s32, s32, s32);
+void music_stop(s32, s32);
 void func_15179FE0(u8, s16, s16, s16, s8, u16, u16, u8, u8, u8, s32);
 /* This unit's complete .data section, 0x800887F0-0x800887F8 plus end-of-object
  * padding to 0x80088800.
@@ -81,24 +81,24 @@ void level_w1_cog_land_update(s32 arg0) {
     z = (s32)gCameras[arg0].position.z - 0x6EF;
     if (dy >= -0xC7 && x * x + z * z < 0x15F900) {
         if (D_800887F4 == 0) {
-            func_1000D96C(0x5F, 0xF, 6);
-            func_1000DE1C(0x10, 4);
+            music_change(0x5F, 0xF, 6);
+            music_stop(0x10, 4);
             D_800887F4 = 1;
         }
     } else if (D_800887F4 != 0) {
-        func_1000D96C(0xF, 0x5F, 4);
-        func_1000D96C(0x10, 0, 3);
+        music_change(0xF, 0x5F, 4);
+        music_change(0x10, 0, 3);
         D_800887F4 = 0;
     }
     // RULE-EXCEPTION: reuse, dy holds the height above 0x62F after 0x150C7A78 (addiu $v1,$a1,-0x62F shares dy's $v1); a separate local scores 53 (45 block-scoped)
     dy = (s32)gCameras[arg0].position.y - 0x62F;
-    if (dy < 0 && x * x + z * z < 0xC5C10 && (func_150ADA20() & 0xFFFF) < 0x2000) {
-        distance = func_150ADA20() % 900U;
-        angle = func_150ADA20();
+    if (dy < 0 && x * x + z * z < 0xC5C10 && (random_u32() & 0xFFFF) < 0x2000) {
+        distance = random_u32() % 900U;
+        angle = random_u32();
         // RULE-EXCEPTION: reuse, x and z hold the spawn position after 0x150C7BB4/0x150C7BD8 (mfc1 $s0,$ft2 / mfc1 $s1,$ft0 overwrite the offset registers); separate spawn locals score 5179
         x = math_cos_byte(angle) * (f32)distance + -2418.0f;
         z = math_sin_byte(angle) * (f32)distance + 1775.0f;
-        yaw = (func_150ADA20() & 0xFFFF) * 2 * (1.0f / 65536.0f);
+        yaw = (random_u32() & 0xFFFF) * 2 * (1.0f / 65536.0f);
         func_15179FE0(yaw, x, 0x62F, z, 7, 0x4B0, 0x25, 0xA, 0x1E, 3, 8);
     }
 }

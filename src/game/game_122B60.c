@@ -159,8 +159,8 @@ void func_150F5C08(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
         memcpy(temp_v0 + 0x28, (void **)&packet, 0xC);
     }
 }
-f32 func_150ADA68(void);
-void func_15145EA4(s32 *, s32 *, s32, s32);
+f32 random_fraction(void);
+void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
 typedef struct Game122B60Payload {
     EffectOwner owner;
@@ -193,7 +193,7 @@ void func_150F5C98(TimedEffect *arg0) {
         return;
     }
     if (actor->jointMatrices != NULL) {
-        state->pending += (0.26000002f + func_150ADA68() * 0.19500001f) * gFrameTimeStep;
+        state->pending += (0.26000002f + random_fraction() * 0.19500001f) * gFrameTimeStep;
         if (state->pending > 1.0f) {
             packet.red = 0xFF;
             packet.green = 0xFF;
@@ -205,7 +205,7 @@ void func_150F5C98(TimedEffect *arg0) {
             sources[1] = (u8 *)&D_800A1B0C;
             targets[0] = &start;
             targets[1] = &end;
-            func_15145EA4((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);
+            matrix_transform_offsets((s32 *)sources, (s32 *)targets, (s32)&actor->jointMatrices[0x5], 2);
             packet.texture = 0x6C;
             packet.modes = 0x5103;
             packet.geometrySet = 0x200005;
@@ -232,35 +232,35 @@ void func_150F5C98(TimedEffect *arg0) {
             tail = 0.973034f;
             packet.unk_24 = 1.022472f;
             do {
-                n = (s16)(func_150ADA20() % 21U + 20);
+                n = (s16)(random_u32() % 21U + 20);
                 packet.unk_22 = n;
                 packet.fadeTime = n;
                 packet.fadeRate = 255 / n;
                 packet.timer = n;
-                packet.alpha = func_150ADA20() % 26U + 8;
-                packet.halfWidth = packet.halfHeight = func_150ADA68() * 70.0f + 148.0f;
-                packet.gravity = func_150ADA68() * 0.21900001f + 0.086f;
-                scale = func_150ADA68() * 0.041f + 0.078f;
+                packet.alpha = random_u32() % 26U + 8;
+                packet.halfWidth = packet.halfHeight = random_fraction() * 70.0f + 148.0f;
+                packet.gravity = random_fraction() * 0.21900001f + 0.086f;
+                scale = random_fraction() * 0.041f + 0.078f;
                 packet.velocity.x = dx * scale;
                 packet.velocity.y = dy * scale;
                 packet.velocity.z = dz * scale;
-                t = func_150ADA68() * gFrameTimeStep;
+                t = random_fraction() * gFrameTimeStep;
                 packet.flags &= ~0xC0;
                 packet.position.x = packet.velocity.x * t + start.x;
                 packet.position.y = packet.velocity.y * t + start.y;
                 packet.position.z = packet.velocity.z * t + start.z;
-                if (func_150ADA20() & 1) {
+                if (random_u32() & 1) {
                     flags2 = 0x80;
                 } else {
                     flags2 = 0;
                 }
-                if (func_150ADA20() & 1) {
+                if (random_u32() & 1) {
                     flags1 = 0x40;
                 } else {
                     flags1 = 0;
                 }
                 packet.flags |= (u32)(flags1 | flags2);
-                result = func_15130280(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
+                result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg0->unk_0C, arg0->link.group);
                 if (result != NULL) {
                     memcpy(result + 1, &tail, 4);
                 }
@@ -274,7 +274,7 @@ extern void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 void func_150F6138(s32 arg0, s32 arg1, u8 arg2) {
     func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
-void func_15145EA4(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
 void func_150F6178(TimedEffect *arg0) {
     Actor *actor;
@@ -299,7 +299,7 @@ void func_150F6178(TimedEffect *arg0) {
         source[1] = (u8 *)&D_800A1B24;
         target[0] = &vector0;
         target[1] = &vector1;
-        func_15145EA4((s32 *)source, (s32 *)target, (s32)actor->jointMatrices, 2);
+        matrix_transform_offsets((s32 *)source, (s32 *)target, (s32)actor->jointMatrices, 2);
         if (entry->effect != 0) {
             BeamEffect *beam = entry->effect;
             ((Game127060BurstSpark *)(beam + 1))->field58 |= 1;
