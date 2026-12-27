@@ -361,7 +361,7 @@ void actor_burst_into_parts();
  * The shared effect-profile index is used by the guarded actor_create_neck_spray call.
  * The following calls also run when the selector returns unsupported (99).
  */
-void actor_burst_with_neck_spray(void *arg0) {
+void actor_burst_upper_body(void *arg0) {
     s32 effectProfileIndex;
 
     effectProfileIndex = actor_get_fragment_effect_profile_index(arg0);
@@ -371,14 +371,14 @@ void actor_burst_with_neck_spray(void *arg0) {
     actor_burst_into_parts(arg0, 1, 1, 1, 1, 1, 0xFF, 1);
     func_15194AB4(arg0);
 }
-void actor_burst_with_neck_spray(void *);
+void actor_burst_upper_body(void *);
 
-void actor_impact_burst_with_neck_spray(s32 arg0, Actor *arg1, s32 arg2) {
+void actor_impact_burst_upper_body(s32 arg0, Actor *arg1, s32 arg2) {
     if (arg1->id == 0x53) {
         actor_impact_wound_spray(arg0, (s32)arg1, arg2);
         return;
     }
-    actor_burst_with_neck_spray(arg1);
+    actor_burst_upper_body(arg1);
     impact_create_cheat_effects(1, (Game1C1150ActorState *)arg0, (s32)arg1);
 }
 void actor_hide_body(u8 *);
@@ -505,7 +505,7 @@ typedef struct Game1C1150Position {
 
 void explosion_create_on_actor();
 
-void actor_impact_explode_player(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
+void actor_impact_explode(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     f32 position[3];
 
     position[0] = arg1->x;

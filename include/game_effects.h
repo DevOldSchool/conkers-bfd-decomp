@@ -937,7 +937,7 @@ typedef struct FlareBeamEffect {
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
-/* What func_151AF6D4 and actor_create_ground_colored_puff make through beam_effect_create_on_ground: a beam that grows until its timer has
+/* What func_151AF6D4 and actor_create_ground_impact make through beam_effect_create_on_ground: a beam that grows until its timer has
  * come down to `duration`. */
 typedef struct BeamSprayTail {
     s16 duration;
@@ -988,7 +988,7 @@ typedef struct BloodTrailEffect {
     f32 rate;
     s16 lifetime;
     u8 flags;
-    u8 emitter;             // row of gBloodTrailImpactCallbacks
+    u8 emitter;             // row of gBloodTrailEmitCallbacks
     u8 callbackSet;
     s8 callback;            // row of gBloodTrailUpdateCallbacks, -1 for none
     u8 unk_2A[2];

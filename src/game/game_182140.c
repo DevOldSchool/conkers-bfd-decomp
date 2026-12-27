@@ -284,7 +284,7 @@ typedef void (*Game182140Event)(void *, s32, u8);
 s32 blood_screen_drip_update(void *);
 s32 screen_liquid_splat_update(ScreenEffect *);
 s32 blood_screen_splat_update(ScreenEffect *);
-void sight_update_fade_in(void *);
+void sight_update_alpha(void *);
 s32 sight_update_side_sprite(ScreenEffect *);
 s32 func_150AFBF4(ScreenEffect *);
 s32 sight_update_zoom_marker(u8 *);
@@ -328,7 +328,7 @@ s32 (*gScreenEffectUpdateCallbacks[])(u8 *, s8) = {
     (Game182140Callback)blood_screen_drip_update,
     (Game182140Callback)screen_liquid_splat_update,
     (Game182140Callback)blood_screen_splat_update,
-    (Game182140Callback)sight_update_fade_in,
+    (Game182140Callback)sight_update_alpha,
     (Game182140Callback)sight_update_side_sprite,
     (Game182140Callback)func_150AFBF4,
     (Game182140Callback)sight_update_zoom_marker,

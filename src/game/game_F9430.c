@@ -23,12 +23,12 @@ typedef struct GameF9430Emitter {
     s16 unk_28;
 } GameF9430Emitter;
 
-/* The three ground spray emitters of actor_create_ground_colored_puff: kind, joint and joint-space point, the base and
+/* The three ground spray emitters of actor_create_ground_impact: kind, joint and joint-space point, the base and
  * random part of the particle count, of the two durations and of the two sizes, and a turn of the
  * heading. game_981E0 calls it with emitters 0, 1 and 2.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const GameF9430Emitter gGroundPuffTypes[3] = {
+const GameF9430Emitter gGroundImpactTypes[3] = {
     { 78, 27, { -68.0f, 0.0f, -3.0f }, 190, 65, 12, 6, 0.18f, 0.040000003f, 0.1f, 0.060000002f, -114 },
     { 78, 27, { -68.0f, 0.0f, -3.0f }, 190, 65, 17, 6, 0.18f, 0.040000003f, 0.09f, 0.05f, -114 },
     { 77, 27, { 0.0f, 0.0f, 40.0f }, 150, 50, 15, 8, 0.2f, 0.1f, 0.080000006f, 0.040000003f, 0 },
@@ -59,7 +59,7 @@ void *memcpy(void *, const void *, u32);
 void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *func_150C88D0(GameF9430RadialDesc *, s32, u8, s32);
 
-void actor_create_ground_colored_puff(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
+void actor_create_ground_impact(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
     Vec3f position;
     const GameF9430Emitter *entry;
     f32 red;
@@ -78,7 +78,7 @@ void actor_create_ground_colored_puff(Actor *arg0, u8 arg1, s32 group, u8 arg3) 
         return;
     }
     collision_get_actor_ground(&ground, arg0);
-    entry = &gGroundPuffTypes[arg1];
+    entry = &gGroundImpactTypes[arg1];
     matrix_transform_offset(entry->unk_04, &position.x, (s32)&arg0->jointMatrices[entry->unk_01]);
     {
         f32 probe[3];

@@ -958,7 +958,7 @@ typedef struct Game40490SpawnPacket {
     s32 value10;
 } Game40490SpawnPacket;
 
-s32 zone_create_light_column(Zone *arg0) {
+s32 zone_create_flame_column(Zone *arg0) {
     Game40490SpawnPacket packet;
     TimedEffect *result;
     s32 present;
@@ -1205,7 +1205,7 @@ Game40490Callback D_80082F28[] = {
 };
 s32 (*D_80082F40[])(Zone *) = {
     (Game40490SimpleCallback)zone_store_flamethrower_zone, NULL, NULL, (Game40490SimpleCallback)func_1501407C,
-    zone_create_light_column, (Game40490SimpleCallback)zone_create_electric_effect, NULL, NULL,
+    zone_create_flame_column, (Game40490SimpleCallback)zone_create_electric_effect, NULL, NULL,
     (Game40490SimpleCallback)zone_create_electric_effect, (Game40490SimpleCallback)zone_create_damage_stages, NULL, NULL,
 };
 void (*gElectricZoneMakers[])(void) = { (void (*)(void))zone_create_electric_rectangle, (void (*)(void))zone_create_electric_ring };

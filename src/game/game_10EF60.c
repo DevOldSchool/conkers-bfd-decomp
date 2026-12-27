@@ -131,7 +131,7 @@ void func_150E1AB0(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 }
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void vector_subtract_reversed(void *, void *, void *);
+void vector_subtract_second(void *, void *, void *);
 void vector_scale(void *, f32, void *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 math_cos(f32);
@@ -228,7 +228,7 @@ void func_150E1D14(void *arg0) {
                             delta[1] = effect->target_y - effect->y;
                             delta[2] = effect->target_z - effect->z;
                             vector_scale(D_800D9960[range].normal, 2.0f * vector_dot(D_800D9960[range].normal, delta), spray);
-                            vector_subtract_reversed(delta, spray, spray);
+                            vector_subtract_second(delta, spray, spray);
                             spray[0] += effect->target_x;
                             spray[1] += effect->target_y;
                             spray[2] += effect->target_z;

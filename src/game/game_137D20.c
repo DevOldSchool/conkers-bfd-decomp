@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_table_runs.md
  */
 
-void actor_body_line_emitter_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_joint_9_line_emitter_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *owner;
     s32 temp_v1;
 

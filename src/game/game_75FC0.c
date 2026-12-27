@@ -135,7 +135,7 @@ void vector_add(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->y = arg0->y + arg1->y;
     arg2->z = arg0->z + arg1->z;
 }
-void vector_subtract_reversed(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+void vector_subtract_second(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->x = (arg0->x - arg1->x);
     arg2->y = (arg0->y - arg1->y);
     arg2->z = (arg0->z - arg1->z);

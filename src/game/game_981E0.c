@@ -2382,16 +2382,16 @@ void func_1506FF24(s32 arg0) {
 void actor_callback_liquid_spray(s32 arg0) {
     actor_liquid_spray_create(gActorCurrent);
 }
-void actor_create_ground_colored_puff(void *arg0, u8 arg1, s32 arg2, u8 arg3);
+void actor_create_ground_impact(void *arg0, u8 arg1, s32 arg2, u8 arg3);
 
-void actor_callback_ground_puff_0(s32 arg0) {
-    actor_create_ground_colored_puff(gActorCurrent, 0, 1, 0xFF);
+void actor_callback_ground_impact_0(s32 arg0) {
+    actor_create_ground_impact(gActorCurrent, 0, 1, 0xFF);
 }
-void actor_callback_ground_puff_1(s32 arg0) {
-    actor_create_ground_colored_puff(gActorCurrent, 1, 1, 0xFF);
+void actor_callback_ground_impact_1(s32 arg0) {
+    actor_create_ground_impact(gActorCurrent, 1, 1, 0xFF);
 }
-void actor_callback_ground_puff_2(s32 arg0) {
-    actor_create_ground_colored_puff(gActorCurrent, 2, 1, 0xFF);
+void actor_callback_ground_impact_2(s32 arg0) {
+    actor_create_ground_impact(gActorCurrent, 2, 1, 0xFF);
 }
 void actor_create_stomp(Actor *arg0);
 
@@ -4483,7 +4483,7 @@ void (*gActorCallbacks[])(s32) = {
     func_1506FD30, actor_callback_flame_jet_5, actor_callback_joint_trail_pair_watch, actor_callback_foot_ripple_0,
     actor_callback_foot_ripple_1, actor_callback_four_foot_ripple_0, actor_callback_four_foot_ripple_1, actor_callback_four_foot_ripple_2,
     actor_callback_four_foot_ripple_3, func_1506FEF8, func_1506FF24, actor_callback_liquid_spray,
-    actor_callback_ground_puff_0, actor_callback_ground_puff_1, actor_callback_ground_puff_2, actor_callback_stomp,
+    actor_callback_ground_impact_0, actor_callback_ground_impact_1, actor_callback_ground_impact_2, actor_callback_stomp,
     actor_callback_bite_blood, actor_callback_wide_splatter, actor_callback_ground_splatter, actor_callback_flame_jet_6,
     actor_callback_stop_flame_jet, actor_callback_joint_10_pieces, actor_callback_joint_4_blood_spray, actor_callback_fire_rocket,
     actor_callback_fire_attached_gun, NULL, NULL, actor_callback_explosion,
@@ -4590,9 +4590,9 @@ void (*gActorImpactCallbacks[])(void *, void *, u8 *) = {
     (Game981E0ActionHandler)actor_impact_fire_with_damage,
     (Game981E0ActionHandler)actor_impact_lose_head,
     (Game981E0ActionHandler)actor_impact_throw_pieces,
-    (Game981E0ActionHandler)actor_impact_burst_with_neck_spray,
+    (Game981E0ActionHandler)actor_impact_burst_upper_body,
     (Game981E0ActionHandler)actor_impact_flash_and_gib,
-    (Game981E0ActionHandler)actor_impact_explode_player,
+    (Game981E0ActionHandler)actor_impact_explode,
     (Game981E0ActionHandler)actor_impact_white_sparks,
     (Game981E0ActionHandler)actor_impact_fire,
     (Game981E0ActionHandler)actor_impact_hit_from_side,

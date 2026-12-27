@@ -330,7 +330,7 @@ void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
 }
 void *bubble_create(f32 *, f32 *, u8, u8);
 
-void blood_trail_impact_bubble(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, BloodTrailEffect *arg6) {
+void blood_trail_emit_bubble(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
 

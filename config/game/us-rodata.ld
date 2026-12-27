@@ -1718,7 +1718,7 @@ ASSERT(SIZEOF(.game_rodata_12b7d0) == 0x48, "game_12B7D0 table and literal exten
 ASSERT(SIZEOF(.game_rodata_12bd10) == 0x50, "game_12BD10 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_83300) == 0x278, "game_83300 table and literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d0840) == 0x18, "game_1D0840 missile_smoke_trail_update literal extent changed")
-ASSERT(SIZEOF(.game_rodata_1d2b10) == 0x20, "game_1D2B10 flame_emitter_update and light_column_create literal extent changed")
+ASSERT(SIZEOF(.game_rodata_1d2b10) == 0x20, "game_1D2B10 flame_emitter_update and flame_column_create literal extent changed")
 ASSERT(SIZEOF(.game_rodata_1d3ab0) == 0x10,
        "game_1D3AB0 constant pool extent changed")
 ASSERT(SIZEOF(.game_rodata_1ce2f0) == 0x1C, "game_1CE2F0 .rodata extent changed")

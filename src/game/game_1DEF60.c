@@ -16,7 +16,7 @@ typedef struct Game1DEF60B1AB0Packet {
     f32 value;
 } Game1DEF60B1AB0Packet;
 
-void actor_joint_smoke_pair_create(void *owner) {
+void actor_joint_dust_pair_create(void *owner) {
     TimedEffect *temp_v0;
     Game1DEF60B1AB0Packet packet;
 
@@ -47,7 +47,7 @@ f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void actor_joint_smoke_pair_update(Game1DEF60Emitter *arg0) {
+void actor_joint_dust_pair_update(Game1DEF60Emitter *arg0) {
     struct Game1DEF60Link *link;
     SpriteEffectParams descriptor;
     u8 *result;
@@ -138,7 +138,7 @@ void actor_joint_smoke_pair_update(Game1DEF60Emitter *arg0) {
     }
 }
 
-void actor_joint_smoke_pair_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_joint_dust_pair_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
     EffectOwner *temp_v0;
 
@@ -167,7 +167,7 @@ void actor_joint_smoke_pair_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2)
 /*
  * This unit's .data from 0x8008FAD0 to 0x8008FAE8 plus end-of-object padding to
  * 0x8008FAF0 (maintainer ruling 2026-12-12, one end fixed): the left and right
- * offsets actor_joint_smoke_pair_update copies whole.
+ * offsets actor_joint_dust_pair_update copies whole.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Vec3f D_8008FAD0 = { 19.0f, 0.0f, 25.0f };

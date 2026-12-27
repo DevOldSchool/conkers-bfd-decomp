@@ -370,7 +370,7 @@ void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
 }
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
-void blood_trail_impact_throw_drop_kind_6(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
+void blood_trail_emit_drop_kind_6(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, BloodTrailEffect *arg6) {
     f32 sp6C[3];
     f32 sp60[3];

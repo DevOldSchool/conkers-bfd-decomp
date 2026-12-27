@@ -628,7 +628,7 @@ void missile_drip_create(Actor *arg0, u8 arg1) {
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void blood_drip_impact_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
+void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
                    f32 velocityZ, u8 *owner) {
     SpriteEffectParams packet;
     f32 scale;

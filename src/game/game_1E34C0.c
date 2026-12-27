@@ -11,7 +11,7 @@
 void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void *bouncing_model_3_create(Vec3f *arg0, Vec3f *arg1,
+void *pulsing_model_3_create(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
                    f32 arg5, s16 arg6, u8 arg7, s32 arg8, f32 arg9,
                    u8 arg10, u8 arg11, u8 arg12, s32 group) {

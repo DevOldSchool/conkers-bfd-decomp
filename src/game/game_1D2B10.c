@@ -278,7 +278,7 @@ typedef struct Game1D3420Object {
     u8 active;
 } Game1D3420Object;
 
-void light_column_create(Game1D3420Object *, s32, u8, u8, u8, s32);
+void flame_column_create(Game1D3420Object *, s32, u8, u8, u8, s32);
 
 typedef struct Game1D3420Message {
     s32 count;
@@ -296,7 +296,7 @@ typedef struct Game1D3420Target {
     s32 value;
 } Game1D3420Target;
 
-void light_column_event(TimedEffect *arg0, void *arg1, u8 arg2) {
+void flame_column_event(TimedEffect *arg0, void *arg1, u8 arg2) {
     Game1D3420Message *msg = arg1;
     s32 i;
     s32 found;
@@ -315,7 +315,7 @@ void light_column_event(TimedEffect *arg0, void *arg1, u8 arg2) {
         }
         if (found != 0) {
             if (target->object->active == 1) {
-                light_column_create(target->object, target->argument, target->flags & 1, target->flags & 2, arg0->unk_0C, arg0->link.group);
+                flame_column_create(target->object, target->argument, target->flags & 1, target->flags & 2, arg0->unk_0C, arg0->link.group);
                 target->object->active = 0;
                 target->value = msg->value;
             }
@@ -343,7 +343,7 @@ s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 #define RANDOM_U8() ((u8)random_u32())
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void light_column_create(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
+void flame_column_create(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
     BeamEffectParams spawn;
     Game1D3420Extension extension;
     Game1D3420Effect *result;

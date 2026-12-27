@@ -296,7 +296,7 @@ void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
 void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
 f32 random_fraction();
 
-void blood_drip_impact_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
+void blood_drip_emit_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    f32 arg4, s32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
     f32 velocity[3];

@@ -16,7 +16,7 @@ typedef struct Game1BFDD0Packet {
     f32 value;
 } Game1BFDD0Packet;
 
-void actor_feet_smoke_create(void *owner) {
+void actor_feet_dust_create(void *owner) {
     TimedEffect *result;
     Game1BFDD0Packet packet;
 
@@ -56,7 +56,7 @@ typedef struct Game1BFDD0Emitter {
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 f32 random_fraction(void);
 
-void actor_feet_smoke_update(TimedEffect *arg0) {
+void actor_feet_dust_update(TimedEffect *arg0) {
     SpriteEffect *result;
     u8 side;
     f32 scale;
@@ -131,7 +131,7 @@ void actor_feet_smoke_update(TimedEffect *arg0) {
 }
 
 
-s32 actor_side_smoke_create(Actor *owner, s16 initialTimer, u8 arg2, s32 group) {
+s32 actor_side_dust_create(Actor *owner, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *result;
     Game1BFDD0Packet packet;
 

@@ -1244,7 +1244,7 @@ void func_150E2DB4(s32, u8, s16, s32, f32, f32, f32, f32, f32, f32, s16, s16, u1
 void func_150E3340(void *, void *, s32, s16);
 s32 func_150E9FE0(void *, s16, s32, s32);
 void func_150EA500(void *, s16, s32, s32);
-void actor_exhaust_smoke_create(void *, s16, u8, s32);
+void actor_joint_5_smoke_create(void *, s16, u8, s32);
 void func_150F6890(void *, s16, s32, s32);
 void func_150F802C(f32 *, s16, u8, s32);
 void func_150F97EC(void *, u8, s32);
@@ -1253,12 +1253,12 @@ void func_150FAE18(s16, u8, s32);
 void actor_spark_burst_create(void *, s16, s16, u8, s32);
 void func_15108FFC(s32, s32, u8);
 void func_151090DC(void);
-void * actor_body_line_emitter_create(void *, s16, s8, s8, f32, s32, u8, s32);
-s32 object_line_emitter_create(s32, s16, s8, s8, f32, s32, u8, s32);
+void * actor_joint_9_line_emitter_create(void *, s16, s8, s8, f32, s32, u8, s32);
+s32 placed_object_line_emitter_create(s32, s16, s8, s8, f32, s32, u8, s32);
 void * actor_twin_smoke_create(void *, s16, u8, s32);
 void * func_15131EE4(void *, f32, u8, s32);
 void * ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
-void blood_trail_create_bouncing(s32, s32, s32, s16, u8, s32);
+void blood_trail_create_with_drops(s32, s32, s32, s16, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_15148F1C(u8, f32, f32, f32, s32, s32, s32, f32, s16, f32, f32, u8);
 s32 attached_effect_kind_includes(s16, s16);
@@ -1279,14 +1279,14 @@ void func_1518B264(void *, f32, f32, s32, u8);
 void func_1518B2A8(f32 *, f32, f32, s32, u16, s32, u8);
 void func_1518B6B0(f32, f32, f32, u8, s32);
 s32 actor_start_liquid_stream(Actor *, s16, u8, s32);
-s32 actor_side_smoke_create(void *, s16, u8, s32);
+s32 actor_side_dust_create(void *, s16, u8, s32);
 void * func_1519E970(s16, s32, u8, s32, s32, u8, s32);
 void func_1519EB8C(f32 *, u16, s16, u8, s32);
 void func_1519ED84(f32 *, s32, s16, u8, s32);
 void ground_bits_ring_create(Actor *, s16, u8, s32);
 void missile_effects_create(Actor *, u8);
 void actor_create_blood_from_row(void *, u8, u8, s32);
-s32 actor_pair_rope_create(s16, u8, s32);
+s32 actor_pair_strand_create(s16, u8, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
 void muzzle_flash_small_light_create(Vec3f *, u8, s32);
@@ -1608,7 +1608,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                blood_trail_create_bouncing((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, arg8, 0);
+                blood_trail_create_with_drops((s32) &arg7->x, (s32) &arg7->y, (s32) &arg7->z, delta, arg8, 0);
             }
         } else if (arg0->id == 0x60) {
             s32 delta;
@@ -1642,16 +1642,16 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 1, 1, 1, arg0->variant, arg4) - arg3;
                 switch (arg0->variant) {
                 case 1:
-                    actor_body_line_emitter_create(arg5, delta, -1, 0, 0.00071f, 0, arg8, 1);
+                    actor_joint_9_line_emitter_create(arg5, delta, -1, 0, 0.00071f, 0, arg8, 1);
                     break;
                 case 2:
-                    actor_body_line_emitter_create(arg5, delta, -1, 1, 0.006125f, 0, arg8, 1);
+                    actor_joint_9_line_emitter_create(arg5, delta, -1, 1, 0.006125f, 0, arg8, 1);
                     break;
                 case 3:
-                    object_line_emitter_create((s32) arg6, delta, -1, 0, 0.006125f, 0, arg8, 1);
+                    placed_object_line_emitter_create((s32) arg6, delta, -1, 0, 0.006125f, 0, arg8, 1);
                     break;
                 case 4:
-                    object_line_emitter_create((s32) arg6, delta, -1, 1, 0.006125f, 0, arg8, 1);
+                    placed_object_line_emitter_create((s32) arg6, delta, -1, 1, 0.006125f, 0, arg8, 1);
                     break;
                 case 5:
                     actor_twin_smoke_create(arg5, delta, arg8, 1);
@@ -1714,7 +1714,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     break;
                 }
                 case 12:
-                    actor_exhaust_smoke_create(arg5, delta, arg8, 1);
+                    actor_joint_5_smoke_create(arg5, delta, arg8, 1);
                     break;
                 case 13:
                 {
@@ -1834,7 +1834,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                actor_pair_rope_create((arg0->mode != 0) ? 0x1388 : delta, arg8, 0);
+                actor_pair_strand_create((arg0->mode != 0) ? 0x1388 : delta, arg8, 0);
             }
         } else if (arg0->id == 0x5D) {
             s32 delta;
@@ -1842,7 +1842,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 
             if (arg0->mode == 0) {
                 delta = cutscene_find_event((u32) arg0, arg0->type, track, &handle, 1, arg0->id, 0, 0, 0, 0, arg4) - arg3;
-                actor_side_smoke_create(arg5, delta, arg8, 0);
+                actor_side_dust_create(arg5, delta, arg8, 0);
             }
         } else if (arg0->id == 0x5E) {
             s32 delta;

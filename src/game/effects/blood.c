@@ -298,10 +298,10 @@ void blood_drip_update(BloodDripEffect *drip) {
 
             diameter = drip->radius + drip->radius;
             fraction = random_fraction();
-            if (gBloodDripImpactCallbacks[drip->emitter] != NULL) {
+            if (gBloodDripEmitCallbacks[drip->emitter] != NULL) {
                 randomX = random_fraction();
                 randomY = random_fraction();
-                gBloodDripImpactCallbacks[drip->emitter](
+                gBloodDripEmitCallbacks[drip->emitter](
                     (position[0] + deltaX * fraction + drip->radius) - randomX * diameter,
                     (position[1] + deltaY * fraction + drip->radius) - randomY * diameter,
                     (position[2] + deltaZ * fraction + drip->radius) - random_fraction() * diameter,
@@ -478,10 +478,10 @@ void blood_trail_update(BloodTrailEffect *trail) {
 
             diameter = trail->radius + trail->radius;
             fraction = random_fraction();
-            if (gBloodTrailImpactCallbacks[trail->emitter] != NULL) {
+            if (gBloodTrailEmitCallbacks[trail->emitter] != NULL) {
                 randomX = random_fraction();
                 randomY = random_fraction();
-                gBloodTrailImpactCallbacks[trail->emitter](
+                gBloodTrailEmitCallbacks[trail->emitter](
                     (position[0] + deltaX * fraction + trail->radius) - randomX * diameter,
                     (position[1] + deltaY * fraction + trail->radius) - randomY * diameter,
                     (position[2] + deltaZ * fraction + trail->radius) - random_fraction() * diameter,
@@ -875,7 +875,7 @@ const FragmentProfile D_800A3FD8[20] = {
  * profiles; where after that function it stood in the source is not known.
  *
  * In the order of the functions that read it: model ids and part masks of actor_throw_head,
- * then for each of head_burst_create_profile_3_5_6, head_burst_create_profile_2_15, head_burst_create_default, head_burst_create_profile_0_7, head_burst_create_profile_8_9 and
+ * then for each of head_burst_create_profile_3_5_6, head_burst_create_profile_2_15, head_burst_create_profile_1_12_13, head_burst_create_profile_0_7, head_burst_create_profile_8_9 and
  * head_burst_create_profile_16 the masks of the parts that stay on, the model ids of both sets of parts and the
  * joint-space points the parts start from; between them the sound lookup of actor_emit_fragments and the
  * ids and scales that fragment_large_bits_burst and fragment_small_bits_burst pass on.
@@ -1422,7 +1422,7 @@ s32 quad_effect_fade_out(QuadEffect *arg0) {
     return 1;
 }
 
-void blood_trail_create_bouncing(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
+void blood_trail_create_with_drops(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
     struct {
         s32 x;
         s32 y;
@@ -1453,7 +1453,7 @@ f32 random_fraction(void);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32,
                    f32, u8, s32, u8, u8, u8, s32);
 
-void blood_trail_impact_throw_drop(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
+void blood_trail_emit_drop(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, BloodTrailEffect *arg6) {
     f32 sp6C[3];
     f32 sp60[3];
@@ -1782,8 +1782,8 @@ typedef void *(*Blood3783CSpawn)(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32,
 
 s32 vector_is_in_world(f32 *);
 void actor_hide_body(void *);
-void *bouncing_model_2_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
-void *bouncing_model_3_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
+void *pulsing_model_2_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
+void *pulsing_model_3_create(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 
 void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
     Vec3f position;
@@ -1840,9 +1840,9 @@ void player_burst_on_ground(Blood36C3CActor *arg0, u8 arg1, s32 group) {
                           (random_u32() % 56U) + 0xCB, (s32)hit.geometry,
                           &probe, 1, 1, arg1, group);
             if (random_u32() & 1) {
-                spawn = bouncing_model_2_create;
+                spawn = pulsing_model_2_create;
             } else {
-                spawn = bouncing_model_3_create;
+                spawn = pulsing_model_3_create;
             }
             origin.x = probe.x;
             velocity.x = 0.0f;
@@ -2302,7 +2302,7 @@ void collision_get_actor_ground(void *, void *);
 void actor_create_head_trail_burst(f32 *, s32, void *, u8, s32);
 void head_burst_create_profile_3_5_6(Actor *, f32 *, u8, void *, u8, s32);
 void head_burst_create_profile_2_15(Actor *, f32 *, f32, void *, u8, s32);
-void head_burst_create_default(Actor *, f32 *, void *, u8, s32);
+void head_burst_create_profile_1_12_13(Actor *, f32 *, void *, u8, s32);
 void head_burst_create_profile_0_7(Actor *, f32 *, void *, u8, s32);
 void head_burst_create_profile_8_9(Actor *, f32 *, u8, void *, u8, s32);
 void head_burst_create_profile_16(Actor *, f32 *, void *, u8, s32);
@@ -2362,7 +2362,7 @@ void actor_create_head_burst(Actor *actor, u8 arg1, s32 group) {
             case 12:
             case 13:
             default:
-                head_burst_create_default(actor, &position.x, &hit, arg1, group);
+                head_burst_create_profile_1_12_13(actor, &position.x, &hit, arg1, group);
                 break;
             }
         }
@@ -2733,7 +2733,7 @@ void head_burst_create_profile_2_15(Actor *owner, f32 *arg1, f32 arg2, void *arg
     }
 }
 
-void head_burst_create_default(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
+void head_burst_create_profile_1_12_13(Actor *owner, f32 *arg1, void *arg2, u8 arg3, s32 group) {
     u8 index;
     Vec3f position;
 
@@ -3430,8 +3430,8 @@ typedef s32 (*BloodDripCallback)(void *);
 typedef void (*BloodHook)(void);
 typedef void (*BloodSprayHook)(BloodSprayEffect *);
 
-void blood_drip_impact_red_sprite(f32, f32, f32, f32, f32, f32, u8 *);
-void blood_drip_impact_in_water(f32, f32, f32, s32, f32, s32, void *);
+void blood_drip_emit_red_sprite(f32, f32, f32, f32, f32, f32, u8 *);
+void blood_drip_emit_in_water(f32, f32, f32, s32, f32, s32, void *);
 void func_151AB3A4(f32, f32, f32, f32, f32, f32, void *);
 void func_150C60D8(f32, f32, f32, f32, f32, f32, void *);
 void func_150C6A08(f32, f32, f32, f32, f32, f32, void *);
@@ -3440,7 +3440,7 @@ void func_150EA5CC(f32, f32, f32, f32, f32, f32);
 void func_151B4E4C(f32, f32, f32, f32, f32, f32, void *);
 void func_151B50A4(f32, f32, f32, f32, f32, f32, void *);
 void func_151AF338(f32, f32, f32, f32, f32, f32, void *);
-void blood_drip_impact_sparks(f32, f32, f32, f32, f32, f32, void *);
+void blood_drip_emit_sparks(f32, f32, f32, f32, f32, f32, void *);
 u8 func_151AB6B8(void *);
 s32 func_150C63EC(void *);
 s32 func_150C6D1C(void *);
@@ -3450,11 +3450,11 @@ void func_150C6D40(u8 *);
 void func_151AB7D8(void *);
 void func_150C6438(u8 *);
 void func_150C6D68(u8 *);
-void blood_trail_impact_sprite(f32, f32, f32, f32, f32, f32, u8 *);
-void blood_trail_impact_bubble(f32, f32, f32, s32, s32, s32, void *);
+void blood_trail_emit_sprite(f32, f32, f32, f32, f32, f32, u8 *);
+void blood_trail_emit_bubble(f32, f32, f32, s32, s32, s32, void *);
 void func_151B86F4(f32, f32, f32, f32, f32, f32, void *);
 void func_151BC370(f32, f32, f32, f32, f32, f32, void *);
-void blood_trail_impact_throw_drop_kind_6(f32, f32, f32, f32, f32, f32, void *);
+void blood_trail_emit_drop_kind_6(f32, f32, f32, f32, f32, f32, void *);
 s32 func_151BC580(void *);
 s32 blood_spray_update_with_sound(void *);
 s32 func_150EA10C(u8 *);
@@ -3490,10 +3490,10 @@ const s32 *D_80089A20[] = {
     D_800A3E0C, D_800A3E2C, D_800A3E48, D_800A3E70,
     D_800A3E90, D_800A3EB4, D_800A3ED4, D_800A3EF0,
 };
-void (*gBloodDripImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
+void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151348F0,
-    (BloodEmitter)blood_drip_impact_red_sprite,
-    (BloodEmitter)blood_drip_impact_in_water,
+    (BloodEmitter)blood_drip_emit_red_sprite,
+    (BloodEmitter)blood_drip_emit_in_water,
     (BloodEmitter)func_151AB3A4,
     (BloodEmitter)func_150C60D8,
     (BloodEmitter)func_150C6A08,
@@ -3502,7 +3502,7 @@ void (*gBloodDripImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_151B4E4C,
     (BloodEmitter)func_151B50A4,
     (BloodEmitter)func_151AF338,
-    (BloodEmitter)blood_drip_impact_sparks,
+    (BloodEmitter)blood_drip_emit_sparks,
 };
 s32 (*D_80089AA0[])(void *) = {
     (BloodDripCallback)func_151AB6B8,
@@ -3533,14 +3533,14 @@ void (*gBloodDripFreeCallbacks[])(void) = {
     (BloodHook)blood_drip_free,
     (BloodHook)blood_drip_free,
 };
-void (*gBloodTrailImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
+void (*gBloodTrailEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *) = {
     (BloodEmitter)func_15134CD4,
-    (BloodEmitter)blood_trail_impact_sprite,
-    (BloodEmitter)blood_trail_impact_bubble,
+    (BloodEmitter)blood_trail_emit_sprite,
+    (BloodEmitter)blood_trail_emit_bubble,
     (BloodEmitter)func_151B86F4,
     (BloodEmitter)func_151BC370,
-    (BloodEmitter)blood_trail_impact_throw_drop,
-    (BloodEmitter)blood_trail_impact_throw_drop_kind_6,
+    (BloodEmitter)blood_trail_emit_drop,
+    (BloodEmitter)blood_trail_emit_drop_kind_6,
 };
 s32 (*gBloodTrailUpdateCallbacks[])(void *) = {
     (BloodDripCallback)func_151BC580,

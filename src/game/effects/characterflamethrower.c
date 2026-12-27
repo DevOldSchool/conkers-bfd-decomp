@@ -926,7 +926,7 @@ typedef struct CharacterFlamethrowerRibbonNode {
 #define CHARACTER_FLAMETHROWER_NEXT_POINT(index, capacity) (index)++; if ((index) == (capacity)) (index) = 0
 #define CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, capacity) (index)--; if ((index) < 0) (index) = (capacity) - 1
 
-void flame_jet_emit_dark_beams(struct CharacterFlamethrowerActor *, s32);
+void flame_jet_emit_beams(struct CharacterFlamethrowerActor *, s32);
 
 s32 flame_jet_update_points(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerJet *state;
@@ -952,7 +952,7 @@ s32 flame_jet_update_points(CharacterFlamethrowerActor *arg0) {
             points[index].intensity -= state->unk52 * gFrameTicks;
         }
         if (points[index].intensity < state->unk6A && points[index].emitted == 0) {
-            flame_jet_emit_dark_beams(arg0, index);
+            flame_jet_emit_beams(arg0, index);
         }
         points[index].width += state->unk58 * gFrameTimeStep;
         if (points[index].intensity < 0) {
@@ -1346,7 +1346,7 @@ void flame_jet_stop(CharacterFlamethrowerActor *actor) {
     }
 }
 
-/* The payload of the beams that flame_jet_emit_dark_beams throws. */
+/* The payload of the beams that flame_jet_emit_beams throws. */
 typedef struct CharacterFlamethrowerFlameMotion {
     f32 field0;
     f32 field4;
@@ -1575,7 +1575,7 @@ typedef struct CharacterFlamethrowerFlameObject {
     CharacterFlamethrowerFlameMotion motion;
 } CharacterFlamethrowerFlameObject;
 
-void flame_jet_emit_dark_beams(CharacterFlamethrowerActor *arg0, s32 arg1) {
+void flame_jet_emit_beams(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerFlamePoint *points;
     CharacterFlamethrowerFlamePoint *current;

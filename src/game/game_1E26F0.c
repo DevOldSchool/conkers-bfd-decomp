@@ -13,7 +13,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_queue_render_groups.md
  */
 
-/* The two end points of the beam between two characters, each in the space of a joint of its character. actor_pair_rope_draw reads them.
+/* The two end points of the beam between two characters, each in the space of a joint of its character. actor_pair_strand_draw reads them.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_800AA400[3] = { -3.0f, 11.0f, -4.0f };
@@ -22,7 +22,7 @@ const f32 D_800AA40C[3] = { 0.0f, -5.0f, -7.0f };
 void *memcpy(void *, const void *, u32);
 s32 actor_find_by_id(u8);
 
-s32 actor_pair_rope_create(s16 initialTimer, u8 arg1, s32 group) {
+s32 actor_pair_strand_create(s16 initialTimer, u8 arg1, s32 group) {
     s32 temp_v0;
     f32 temp_fv0;
     u8 packet[0x5A8];
@@ -75,7 +75,7 @@ Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Gfx *actor_pair_rope_draw(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
+Gfx *actor_pair_strand_draw(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
     Game1E26F0State *state;
     u8 failed;
     u8 changed;
@@ -218,7 +218,7 @@ Gfx *actor_pair_rope_draw(Gfx *gdl, TimedEffect *arg1, s16 arg2) {
     return gdl;
 }
 
-void actor_pair_rope_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_pair_strand_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1E26F0State *state = (Game1E26F0State *)(arg0 + 1);
 
     if (arg2 == 0x2D) {

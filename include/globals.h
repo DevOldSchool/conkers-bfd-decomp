@@ -306,11 +306,11 @@ extern const u8 D_16004878[2];
 
 /* src/game/effects/blood.c */
 extern const s32 *D_80089A20[];
-extern void (*gBloodDripImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *);
+extern void (*gBloodDripEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *);
 extern s32 (*D_80089AA0[])(void *);
 extern void (*gBloodDripFreeLaterCallbacks[])(void);
 extern void (*gBloodDripFreeCallbacks[])(void);
-extern void (*gBloodTrailImpactCallbacks[])(f32, f32, f32, f32, f32, f32, void *);
+extern void (*gBloodTrailEmitCallbacks[])(f32, f32, f32, f32, f32, f32, void *);
 extern s32 (*gBloodTrailUpdateCallbacks[])(void *);
 extern s32 D_80089BA4;
 

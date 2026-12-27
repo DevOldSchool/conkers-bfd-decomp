@@ -15,7 +15,7 @@
  * Extent: docs/evidence/data-layout/game_1368c0_float_constants.md
  */
 
-/* Joint-space line of seven points; actor_body_line_emitter_update draws a spawn position on one of its six segments. */
+/* Joint-space line of seven points; actor_joint_9_line_emitter_update draws a spawn position on one of its six segments. */
 const Vec3f D_800A24B0[7] = {
     { 10.0f, -2.0f, 73.0f },
     { 10.0f, 7.0f, 211.0f },
@@ -26,14 +26,14 @@ const Vec3f D_800A24B0[7] = {
     { 10.0f, -34.0f, 78.0f },
 };
 
-/* Six segment weights, then their total: the lengths of the segments of D_800A24B0. object_line_emitter_update uses them
+/* Six segment weights, then their total: the lengths of the segments of D_800A24B0. placed_object_line_emitter_update uses them
  * for the segments of D_800A2568 as well. */
 const f32 D_800A2504[7] = {
     138.29312f, 21.189621f, 18.384777f, 20.248457f,
     22.561028f, 131.18689f, 351.8639f,
 };
 
-/* The third corner actor_body_line_emitter_update hands the spawn callback with each segment of D_800A24B0. */
+/* The third corner actor_joint_9_line_emitter_update hands the spawn callback with each segment of D_800A24B0. */
 const Vec3f D_800A2520[6] = {
     { 10.0f, 22.0f, 211.0f },
     { 10.0f, 7.0f, 236.0f },
@@ -43,7 +43,7 @@ const Vec3f D_800A2520[6] = {
     { 10.0f, -47.0f, 79.0f },
 };
 
-/* The line and third corners of object_line_emitter_update, in the same form. */
+/* The line and third corners of placed_object_line_emitter_update, in the same form. */
 const Vec3f D_800A2568[7] = {
     { 0.0f, 6.765f, -3.0f },
     { 0.0f, 10.824f, 79.8f },
@@ -82,7 +82,7 @@ typedef struct Game1368C0Spawn9410 {
     u8 pad12[2];
 } Game1368C0Spawn9410;
 
-void *actor_body_line_emitter_create(Actor *arg0, s16 arg1, s8 arg2, s8 arg3,
+void *actor_joint_9_line_emitter_create(Actor *arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *result;
     Game1368C0Spawn9410 spawn;
@@ -124,7 +124,7 @@ typedef struct Game1368C0Effect {
     Game1368C0Spawn9410 state;
 } Game1368C0Effect;
 
-void actor_body_line_emitter_update(Game1368C0Effect *arg0) {
+void actor_joint_9_line_emitter_update(Game1368C0Effect *arg0) {
     s32 callback;
     Actor *source;
     Vec3f position;
@@ -376,7 +376,7 @@ typedef struct Game1368C0Spawn {
     u8 padE[2];
 } Game1368C0Spawn;
 
-s32 object_line_emitter_create(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
+s32 placed_object_line_emitter_create(s32 arg0, s16 arg1, s8 arg2, s8 arg3,
                    f32 arg4, s32 arg5, u8 arg6, s32 group) {
     TimedEffect *value;
     Game1368C0Spawn spawn;
@@ -415,7 +415,7 @@ typedef struct Game1368C0Owner9FB8 {
     Game1368C0Spawn spawn;
 } Game1368C0Owner9FB8;
 
-void object_line_emitter_update(Game1368C0Owner9FB8 *arg0) {
+void placed_object_line_emitter_update(Game1368C0Owner9FB8 *arg0) {
     s32 callback;
     f32 matrix[16];
     Vec3f position;

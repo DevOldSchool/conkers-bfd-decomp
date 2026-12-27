@@ -214,14 +214,14 @@ void screen_impact_marks_update(void *);
 void colored_trail_emitter_update(void *);
 void distant_flame_emitter_update(void *);
 void bite_blood_update(u8 *);
-void actor_feet_smoke_update(TimedEffect *);
-void actor_joint_smoke_pair_update(void *);
+void actor_feet_dust_update(TimedEffect *);
+void actor_joint_dust_pair_update(void *);
 void reins_update(void *);
 void func_150CD7F8(u8 *);
-void actor_side_smoke_update(TimedEffect *);
+void actor_side_dust_update(TimedEffect *);
 void bubble_column_update(TimedEffect *);
-void actor_body_line_emitter_update(void *);
-void object_line_emitter_update(void *);
+void actor_joint_9_line_emitter_update(void *);
+void placed_object_line_emitter_update(void *);
 void actor_twin_smoke_update(TimedEffect *);
 void actor_liquid_stream_update(u8 *);
 void ambient_light_update_pulse(TimedEffect *);
@@ -275,7 +275,7 @@ void twin_jets_update_timed(void *);
 void actor_view_timer_update(TimedEffect *);
 void view_drops_update(u8 *);
 void electrified_actor_effect_update(void *);
-void actor_exhaust_smoke_update(TimedEffect *);
+void actor_joint_5_smoke_update(TimedEffect *);
 void actor_debris_burst_update(TimedEffect *);
 void actor_fuse_effect_update(TimedEffect *);
 void underside_beam_update(TimedEffect *);
@@ -293,7 +293,7 @@ void actor_ground_track_update(void *);
 void lives_display_update(TimedEffect *);
 void joint_strand_update(u8 *);
 Gfx * rein_line_draw(Gfx *, void *, s16);
-Gfx * actor_pair_rope_draw(Gfx *, u8 *, s16);
+Gfx * actor_pair_strand_draw(Gfx *, u8 *, s16);
 s32 strobe_light_draw(s32, void *, s16);
 s32 view_color_flash_draw(s32, u8 *, s16);
 s32 caption_draw(s32, void *, s32);
@@ -350,13 +350,13 @@ void wake_restart_event(void *, void *, u8);
 void body_drip_restart_event(void *, void *, u8);
 void actor_liquid_spray_event(void *, u8 *, u8);
 void bite_blood_event(void *, void *, u8);
-void actor_feet_smoke_event(void *, void *, u8);
-void actor_joint_smoke_pair_event(void *, void *, u8);
+void actor_feet_dust_event(void *, void *, u8);
+void actor_joint_dust_pair_event(void *, void *, u8);
 void reins_event(TimedEffect *, EffectEvent *, u8);
 void rein_line_event(s32, s32, u8);
-void actor_pair_rope_event(u8 *, void *, u8);
-void actor_side_smoke_event(void *, void *, u8);
-void actor_body_line_emitter_event(TimedEffect *, EffectEvent *, u8);
+void actor_pair_strand_event(u8 *, void *, u8);
+void actor_side_dust_event(void *, void *, u8);
+void actor_joint_9_line_emitter_event(TimedEffect *, EffectEvent *, u8);
 void actor_twin_smoke_event(TimedEffect *, EffectEvent *, u8);
 void actor_liquid_stream_event(s32, s32, u8);
 void zone_liquid_column_event(void *, s32 *, u8);
@@ -369,7 +369,7 @@ void actor_ground_spray_event(void *, void *, u8);
 void rotating_lights_event(u8 *, u8 *, u8);
 void beam_fan_emitter_event(TimedEffect *, EffectEvent *, u8);
 void actor_body_drops_event(void *, u8 *, u8);
-void light_column_event(u8 *, void *, u8);
+void flame_column_event(u8 *, void *, u8);
 void electric_arc_emitter_event(void *, s32, u8);
 void electric_rectangle_event(void *, s32 *, u8);
 void electric_danger_event(TimedEffect *, s32, u8);
@@ -386,7 +386,7 @@ void actor_mist_trail_event(void *, void *, u8);
 void actor_view_timer_event(void *, void *, u8);
 void view_drops_event(void *, void *, u8);
 void electrified_actor_effect_event(s32, s32, u8);
-void actor_exhaust_smoke_event(s32, s32, u8);
+void actor_joint_5_smoke_event(s32, s32, u8);
 void actor_debris_burst_event(s32, s32, u8);
 void actor_fuse_effect_event(u8 *, s32, u8);
 void ambient_switched_light_event(TimedEffect *, s32, u8);
@@ -456,14 +456,14 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)colored_trail_emitter_update,
     (Game1765E0Hook2)distant_flame_emitter_update,
     (Game1765E0Hook2)bite_blood_update,
-    (Game1765E0Hook2)actor_feet_smoke_update,
-    (Game1765E0Hook2)actor_joint_smoke_pair_update,
+    (Game1765E0Hook2)actor_feet_dust_update,
+    (Game1765E0Hook2)actor_joint_dust_pair_update,
     (Game1765E0Hook2)reins_update,
     (Game1765E0Hook2)func_150CD7F8,
-    (Game1765E0Hook2)actor_side_smoke_update,
+    (Game1765E0Hook2)actor_side_dust_update,
     (Game1765E0Hook2)bubble_column_update,
-    (Game1765E0Hook2)actor_body_line_emitter_update,
-    (Game1765E0Hook2)object_line_emitter_update,
+    (Game1765E0Hook2)actor_joint_9_line_emitter_update,
+    (Game1765E0Hook2)placed_object_line_emitter_update,
     (Game1765E0Hook2)actor_twin_smoke_update,
     (Game1765E0Hook2)actor_liquid_stream_update,
     (Game1765E0Hook2)ambient_light_update_pulse,
@@ -517,7 +517,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)actor_view_timer_update,
     (Game1765E0Hook2)view_drops_update,
     (Game1765E0Hook2)electrified_actor_effect_update,
-    (Game1765E0Hook2)actor_exhaust_smoke_update,
+    (Game1765E0Hook2)actor_joint_5_smoke_update,
     (Game1765E0Hook2)actor_debris_burst_update,
     (Game1765E0Hook2)actor_fuse_effect_update,
     (Game1765E0Hook2)underside_beam_update,
@@ -537,7 +537,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
 };
 Game1765E0Dispatch gTimedEffectDrawCallbacks[] = {
     (Game1765E0Dispatch)rein_line_draw,
-    (Game1765E0Dispatch)actor_pair_rope_draw,
+    (Game1765E0Dispatch)actor_pair_strand_draw,
     (Game1765E0Dispatch)strobe_light_draw,
     (Game1765E0Dispatch)view_color_flash_draw,
     (Game1765E0Dispatch)joint_strand_draw,
@@ -712,17 +712,17 @@ void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
     NULL,
     bite_blood_event,
-    actor_feet_smoke_event,
-    actor_joint_smoke_pair_event,
+    actor_feet_dust_event,
+    actor_joint_dust_pair_event,
     (Game1765E0Event)reins_event,
     (Game1765E0Event)rein_line_event,
     NULL,
-    (Game1765E0Event)actor_pair_rope_event,
-    actor_side_smoke_event,
+    (Game1765E0Event)actor_pair_strand_event,
+    actor_side_dust_event,
     NULL,
     NULL,
     NULL,
-    (Game1765E0Event)actor_body_line_emitter_event,
+    (Game1765E0Event)actor_joint_9_line_emitter_event,
     NULL,
     (Game1765E0Event)actor_twin_smoke_event,
     (Game1765E0Event)actor_liquid_stream_event,
@@ -740,7 +740,7 @@ void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     (Game1765E0Event)rotating_lights_event,
     (Game1765E0Event)beam_fan_emitter_event,
     (Game1765E0Event)actor_body_drops_event,
-    (Game1765E0Event)light_column_event,
+    (Game1765E0Event)flame_column_event,
     (Game1765E0Event)electric_arc_emitter_event,
     (Game1765E0Event)electric_rectangle_event,
     (Game1765E0Event)electric_danger_event,
@@ -758,7 +758,7 @@ void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     actor_view_timer_event,
     view_drops_event,
     (Game1765E0Event)electrified_actor_effect_event,
-    (Game1765E0Event)actor_exhaust_smoke_event,
+    (Game1765E0Event)actor_joint_5_smoke_event,
     (Game1765E0Event)actor_debris_burst_event,
     (Game1765E0Event)actor_fuse_effect_event,
     (Game1765E0Event)ambient_switched_light_event,

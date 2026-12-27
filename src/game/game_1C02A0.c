@@ -19,7 +19,7 @@ typedef struct Game1C02A0Payload {
     f32 pending;            // particles to make
 } Game1C02A0Payload;
 
-void actor_side_smoke_update(TimedEffect *arg0) {
+void actor_side_dust_update(TimedEffect *arg0) {
     Game1C02A0Payload *data;
     SpriteEffectParams packet;
     Actor *owner;
@@ -99,7 +99,7 @@ void actor_side_smoke_update(TimedEffect *arg0) {
     }
 }
 
-void actor_feet_smoke_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_feet_dust_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
     EffectOwner *temp_v0;
 
@@ -124,7 +124,7 @@ void actor_feet_smoke_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void actor_side_smoke_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_side_dust_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
     EffectOwner *temp_v0;
 

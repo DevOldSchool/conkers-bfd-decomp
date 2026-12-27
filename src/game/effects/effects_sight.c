@@ -1680,7 +1680,7 @@ void sight_framebuffer_event(SightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-void sight_update_fade_in(ScreenEffect *arg0) {
+void sight_update_alpha(ScreenEffect *arg0) {
     f32 temp_fv1;
     f32 var_fv0;
     Camera *owner;

@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-/* Joint-space points of effects attached to an actor: the start and end of the particle stream of actor_exhaust_smoke_update, the two points underside_beam_update passes for its linked effects, and the light and spark origin of game_123960.
+/* Joint-space points of effects attached to an actor: the start and end of the particle stream of actor_joint_5_smoke_update, the two points underside_beam_update passes for its linked effects, and the light and spark origin of game_123960.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A1B00 = { 0.0f, 0.0f, 14.0f };
@@ -142,7 +142,7 @@ s32 func_150F5A54(ActorAttachment *arg0, Actor *arg1) {
     commands[index].w0 = (value & 0xFFF) | 0xF2002000;
     return 0;
 }
-void actor_exhaust_smoke_create(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void actor_joint_5_smoke_create(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     struct {
         void *field_0;
         u8 field_4;
@@ -167,7 +167,7 @@ typedef struct Game122B60Payload {
     f32 pending;            // sparks to make
 } Game122B60Payload;
 
-void actor_exhaust_smoke_update(TimedEffect *arg0) {
+void actor_joint_5_smoke_update(TimedEffect *arg0) {
     Game122B60Payload *state;
     Actor *actor;
     SpriteEffectParams packet;
@@ -271,7 +271,7 @@ void actor_exhaust_smoke_update(TimedEffect *arg0) {
 }
 extern void func_15149514(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void actor_exhaust_smoke_event(s32 arg0, s32 arg1, u8 arg2) {
+void actor_joint_5_smoke_event(s32 arg0, s32 arg1, u8 arg2) {
     func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);

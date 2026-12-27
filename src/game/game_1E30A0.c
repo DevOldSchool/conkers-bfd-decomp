@@ -13,7 +13,7 @@ void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void level_load_header(s32);
 void func_1500310C(void);
 
-void *bouncing_model_2_create(Vec3f *arg0, Vec3f *arg1,
+void *pulsing_model_2_create(Vec3f *arg0, Vec3f *arg1,
                    f32 arg2, Vec3f *arg3, Vec3f *arg4,
                    f32 gravity, s16 arg6, u8 alpha, s32 arg8, f32 arg9,
                    u8 arg10, u8 arg11, u8 arg12, s32 group) {
