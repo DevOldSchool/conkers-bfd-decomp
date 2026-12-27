@@ -17,7 +17,7 @@ const s32 D_800A8010[1] = { 32 };
 void *memcpy(void *, const void *, u32);
 void bzero(void *, s32);
 void body_drip_send_event(void *, u8);
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 
 typedef struct Game1BDC20Contact {
     f32 groundY;
@@ -113,7 +113,7 @@ void *body_drip_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
     result->count = 0;
     result->accum = 0.0f;
     bzero(result + 1, 0x2D0);
-    result->owner = func_151D8E20();
+    result->owner = liquid_get_level_kind();
     return result;
 }
 void func_15191400(Game1BDC20Owner *);
@@ -469,7 +469,7 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
                              arg0->alpha, (s32)motion->contact.unk_4, position, random_u32() % 41U + 0x50,
                              1, 1, 0, arg0->unk_C, arg0->group);
             } else {
-                func_151DAB58(motion->owner, arg0->width * arg0->height * 0.05f,
+                liquid_splash_sprite_create(motion->owner, arg0->width * arg0->height * 0.05f,
                              arg0->alpha, position, 1, arg0->unk_C, arg0->group);
             }
             alive = 0;
@@ -492,7 +492,7 @@ s32 func_1519187C(Game1BDC20Particle *arg0) {
     return 1;
 }
 
-void func_151918BC(TimedEffect *arg0) {
+void body_drip_restart_update(TimedEffect *arg0) {
     Actor *actor;
     Game1BDC20Spawn *temp_a0;
     u8 var_v0;
@@ -547,7 +547,7 @@ void body_drip_event(void *arg0, void *arg1, u8 arg2) {
         effect_follow_owner_event(arg1, arg2, (s32 *)&((Game1BDC20Owner *)arg0)->spawn, &((Game1BDC20Owner *)arg0)->spawn.id, arg0);
     }
 }
-void func_15191A84(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void body_drip_restart_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *temp_a2;
 
     temp_a2 = (EffectOwner *)(arg0 + 1);

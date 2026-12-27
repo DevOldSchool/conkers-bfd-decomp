@@ -12,7 +12,7 @@
  * game_1D6570 (0x800A8F58). So the data layout shows one original object mapped as those three units; no
  * single one of them can hold this data as they stand. The code does not decide it: game_1D5FD0 and
  * game_1D6510 each end on a 16-byte address, so no padding would separate them as objects of their own either.
- * Candidates: that one object. For D_8008FA60, which starts on a 16-byte address, also a later object up to
+ * Candidates: that one object. For gGroundPointCallbacks, which starts on a 16-byte address, also a later object up to
  * game_1D9F10, none of which reads it. The unit boundaries are not changed here.
  * Read by: game_1D5FD0 (gScatterEffectTestCallbacks), game_1D6510 (D_8008F984), game_1D6570 (the rest; the records through the
  * presets).
@@ -22,8 +22,8 @@
 void func_15012020(s32, s32);
 void bubble_emitter_create_for_zone(Zone *, s32);
 void func_151A90C0(s32, s32);
-void func_150DF4B8(Vec3f *, s32, s32, u8, s32);
-void func_151DBBD4(f32 *, s32, u8 *, u8, s32);
+void ground_point_create_flame(Vec3f *, s32, s32, u8, s32);
+void ground_point_create_splat(f32 *, s32, u8 *, u8, s32);
 
 /* The test callback of an emitter: scatter_effect_update of game_1D5FD0 calls gScatterEffectTestCallbacks[testCallback] with the effect unless
  * testCallback is -1. One entry is the space before the next table; it may be entry 0 of that table.
@@ -53,13 +53,13 @@ Game1D6570Preset D_8008F9AC[9] = {
     { 1.27e-06f, 9.1e-07f, 255, 194, 94, 6, 13, { 0 }, D_800A8EF8 },
     { 7.143e-05f, 5.639e-05f, 255, 194, 94, 6, 13, { 0 }, D_800A8F24 },
 };
-/* func_151A9834 calls D_8008FA60[kind] when a particle lands. Two entries are the two code addresses before the zero
+/* ground_points_run_callback calls gGroundPointCallbacks[kind] when a particle lands. Two entries are the two code addresses before the zero
  * bytes; the reader does not bound the index. The callees agree on the s32 second, u8 fourth and s32 fifth
- * parameter. They do not agree on the first (func_151DBBD4 an f32 *, func_150DF4B8 a Vec3f *) and the third
- * (func_151DBBD4 a u8 *, func_150DF4B8 an s32), where the table has what the reader passes (an f32 * and an s32), so
+ * parameter. They do not agree on the first (ground_point_create_splat an f32 *, ground_point_create_flame a Vec3f *) and the third
+ * (ground_point_create_splat a u8 *, ground_point_create_flame an s32), where the table has what the reader passes (an f32 * and an s32), so
  * each entry is cast. */
-Game1D6570LandCallback D_8008FA60[2] = {
-    (Game1D6570LandCallback)func_151DBBD4, (Game1D6570LandCallback)func_150DF4B8,
+Game1D6570LandCallback gGroundPointCallbacks[2] = {
+    (Game1D6570LandCallback)ground_point_create_splat, (Game1D6570LandCallback)ground_point_create_flame,
 };
 
 /* The emitter records of the presets, each the target of one pointer (presets 1 and 2 share the second).

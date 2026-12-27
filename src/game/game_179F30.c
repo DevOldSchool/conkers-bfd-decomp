@@ -410,8 +410,8 @@ s32 actor_create_start_effects(Actor *arg0) {
         return 0;
     }
     if (mask & 4) {
-        if (D_800A5ED8[third] != 0) {
-            gActorStartEffectCallbacks[D_800A5ED8[third]](arg0);
+        if (gActorStartEffectsByModel[third] != 0) {
+            gActorStartEffectCallbacks[gActorStartEffectsByModel[third]](arg0);
         }
     }
     if (mask & 2) {
@@ -420,8 +420,8 @@ s32 actor_create_start_effects(Actor *arg0) {
         }
     }
     if ((mask & 2) && (mask & 1)) {
-        if (gActorStartEffectCallbacks[D_8008AB90[second][first]] != 0) {
-            gActorStartEffectCallbacks[D_8008AB90[second][first]](arg0);
+        if (gActorStartEffectCallbacks[gActorStartEffectsByLevel[second][first]] != 0) {
+            gActorStartEffectCallbacks[gActorStartEffectsByLevel[second][first]](arg0);
         }
     }
     return 1;
@@ -509,7 +509,7 @@ typedef struct {
     u8 pad55[3];
 } Game179F30SetupTail;
 
-void func_1514D564(Actor *arg0) {
+void actor_start_effect_tether_line(Actor *arg0) {
     Game179F30SetupTail tail;
     s32 temp_v0;
     Game179F30SetupHead head;
@@ -536,10 +536,10 @@ void func_1514D564(Actor *arg0) {
     }
 }
 /* Raw US callees establish pointer arguments and the stack byte parameters. */
-s32 func_15189FF0(BeamEffectParams *, void *, void *, u8, u8, u8, u8);
+s32 flare_beam_create_on_joint(BeamEffectParams *, void *, void *, u8, u8, u8, u8);
 PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
-void func_1514D64C(Actor *actor) {
+void actor_start_effect_red_flare_beams(Actor *actor) {
     Game16DC80Inner flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
@@ -586,7 +586,7 @@ void func_1514D64C(Actor *actor) {
     attachment.posA[2] = 25.0f;
     attachment.posB[2] = 75.0f;
     flare.size = 1.0f;
-    allocated = func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
+    allocated = flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
     actor_attach_effect(allocated, (s32)actor, 9);
     beam.texture = 3;
     beam.frame = 0;
@@ -629,7 +629,7 @@ void func_1514D64C(Actor *actor) {
     attachment.posB[1] = 20.0f;
     attachment.posB[2] = -140.0f;
     flare.size = 1.0f;
-    allocated = func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
+    allocated = flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
     actor_attach_effect(allocated, (s32)actor, 0xA);
     light_effect_create_at_joint(actor, 5, &attachment.posA, 2, 0x12C, 0x28, 0xFF, 0, 0, 0xFF, 0, 1, 0, 0, 0xFF, 1);
 }
@@ -651,7 +651,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 u8 *actor_state_effect_create();
 
-void func_1514D978(s32 actor) {
+void actor_start_effect_state_effect_1(s32 actor) {
     Game179F30LargePacket packet;
     s32 object;
 
@@ -670,8 +670,8 @@ void func_1514D978(s32 actor) {
     }
 }
 
-void func_1514D9F4(s32 actor) {
-    func_1514D978(actor);
+void actor_start_effect_state_effect_1_and_type_30(s32 actor) {
+    actor_start_effect_state_effect_1(actor);
     actor_attach_effect((s32) func_151ACA60((void *) actor, 20.0f, 0), actor, 0x14);
 }
 
@@ -739,32 +739,32 @@ void func_1514DB18(s32 actor) {
 void func_1514DB58(s32 arg0) {
 
 }
-void func_1514F194();
+void actor_create_vehicle_effects();
 
-void func_1514DB64(void *actor) {
+void actor_start_effect_reins(void *actor) {
     if (gLevel == LEVEL_W1_DINO_ARENA) {
-        func_151B2060(actor);
+        reins_create(actor);
     }
 }
-void func_1514DB98(void) {
-    func_1514F194();
+void actor_start_effect_vehicle_set_16(void) {
+    actor_create_vehicle_effects();
 }
 
-void func_1514DBB8(void *actor) {
+void actor_start_effect_white_light(void *actor) {
     light_effect_create_at_joint(actor, 2, (Vec3f *)&D_800A58A0, 2, 0x12C, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 
-void func_1514DC38(void *owner) {
-    func_1500EE18(owner, 0xFF, 1);
+void actor_start_effect_random_sparks(void *owner) {
+    actor_spark_bursts_create(owner, 0xFF, 1);
 }
 
-void func_1514DC5C(void *arg0) {
-    func_151D0F60(arg0, 0, 0xFF, 1);
+void actor_start_effect_ground_track(void *arg0) {
+    actor_ground_track_create(arg0, 0, 0xFF, 1);
 }
-void func_1514DC84(Actor *arg0) {
+void actor_start_effect_hide_part_1(Actor *arg0) {
     arg0->hiddenParts |= 2;
 }
-void func_1514DC98(Actor *arg0) {
+void actor_start_effect_hide_parts_710(Actor *arg0) {
     arg0->hiddenParts |= 0x710;
 }
 void actor_request_attachment_actions_35_and_68(Actor *arg0);
@@ -824,7 +824,7 @@ void func_1514DE44(s32 arg0) {
 
 }
 
-void func_1514DE50(void *parentActor) {
+void actor_start_effect_after_padlock(void *parentActor) {
     if (gTaskDoneBits[TASK_BUNKER_PADLOCK >> 3] & (1 << (TASK_BUNKER_PADLOCK & 7))) {
         actor_request_attachment_actions_35_and_68(parentActor);
     }
@@ -849,12 +849,12 @@ void func_1514DE94(Actor *actor) {
 }
 /* Call context: actor_find_index_by_id: unique active project prototype */
 
-void func_1514DFD0(Actor *arg0) {
+void actor_start_effect_join_actor_9(Actor *arg0) {
     arg0->parentIndexPlusOne = (s8) (actor_find_index_by_id(9U) + 1);
     arg0->unk101 = (u8)(arg0->unk101 | 0x34);
 }
 
-void func_1514E00C(Actor *actor) {
+void actor_start_effect_orange_beam_20(Actor *actor) {
     Game16DC80Inner flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
@@ -900,11 +900,11 @@ void func_1514E00C(Actor *actor) {
     attachment.posA[2] = 59.0f;
     attachment.posB[2] = 559.0f;
     flare.size = 1.0f;
-    actor_attach_effect(func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
-    func_151D74B0(actor, 5, -1, 0xFF, 1);
+    actor_attach_effect(flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
+    actor_point_trail_create(actor, 5, -1, 0xFF, 1);
 }
 
-void func_1514E194(Actor *actor) {
+void actor_start_effect_orange_beam_16(Actor *actor) {
     Game16DC80Inner flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
@@ -950,11 +950,11 @@ void func_1514E194(Actor *actor) {
     attachment.posA[2] = 59.0f;
     attachment.posB[2] = 559.0f;
     flare.size = 1.0f;
-    actor_attach_effect(func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
-    func_151D74B0(actor, 5, -1, 0xFF, 1);
+    actor_attach_effect(flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 0U, 0U, 0U), (s32)actor, 6);
+    actor_point_trail_create(actor, 5, -1, 0xFF, 1);
 }
 
-void func_1514E31C(Actor *actor) {
+void actor_start_effect_yellow_beam(Actor *actor) {
     Game16DC80Inner flare;
     BeamEffectParams beam;
     Game18A094Inner attachment;
@@ -1000,7 +1000,7 @@ void func_1514E31C(Actor *actor) {
     attachment.posA[2] = 100.0f;
     attachment.posB[2] = 600.0f;
     flare.size = 1.0f;
-    actor_attach_effect(func_15189FF0(&beam, &flare, &attachment, 2, 3U, 0U, 0U), (s32)actor, 7);
+    actor_attach_effect(flare_beam_create_on_joint(&beam, &flare, &attachment, 2, 3U, 0U, 0U), (s32)actor, 7);
     {
         f32 effect_position[3];
 
@@ -1013,7 +1013,7 @@ void func_1514E31C(Actor *actor) {
 
 void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
-void func_1514E508(s32 owner) {
+void actor_start_effect_boiler_light_13(s32 owner) {
     s32 temp_v1;
 
     actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), owner, 0xD);
@@ -1024,7 +1024,7 @@ void func_1514E508(s32 owner) {
 
 void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
-void func_1514E5B8(s32 owner) {
+void actor_start_effect_boiler_light_11(s32 owner) {
     s32 temp_v1;
 
     actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), owner, 0xD);
@@ -1035,7 +1035,7 @@ void func_1514E5B8(s32 owner) {
 
 void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
-void func_1514E668(s32 owner) {
+void actor_start_effect_boiler_light_12(s32 owner) {
     s32 temp_v1;
 
     actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), owner, 0xD);
@@ -1046,7 +1046,7 @@ void func_1514E668(s32 owner) {
 
 void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
-void func_1514E718(s32 owner) {
+void actor_start_effect_emitter_5_and_light(s32 owner) {
     s32 temp_v1;
 
     actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), owner, 0xE);
@@ -1057,7 +1057,7 @@ void func_1514E718(s32 owner) {
 
 void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
 
-void func_1514E7C8(s32 owner) {
+void actor_start_effect_emitter_7(s32 owner) {
     void *temp_v0;
 
     temp_v0 = joint_emitter_create_preset(owner, 7, 0, 1, 0xFF, 1, "Charactereffect 3");
@@ -1086,7 +1086,7 @@ void attached_effect_destroy_joint_emitter(void *arg0) {
     effect_destroy(arg0);
 }
 
-void func_1514E87C(void *arg0) {
+void attached_effect_destroy_point_light(void *arg0) {
     point_light_free(arg0);
 }
 s32 effect_control_active(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
@@ -1113,9 +1113,9 @@ s32 effect_control_active(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 s32 effect_control_active(UpdatedEffect *, s32, s32);
-s32 func_1514E920(s32, s32, s32);
+s32 attached_effect_control_flare_beam(s32, s32, s32);
 
-s32 func_1514E920(s32 arg0, s32 arg1, s32 arg2) {
+s32 attached_effect_control_flare_beam(s32 arg0, s32 arg1, s32 arg2) {
     s32 flags;
     s32 state;
     s32 object;
@@ -1150,7 +1150,7 @@ s32 func_1514E920(s32 arg0, s32 arg1, s32 arg2) {
     return 1;
 }
 void func_1514E9DC(s32 arg0, s32 arg1, s32 arg2) {
-    func_1514E920(arg0, arg1, arg2);
+    attached_effect_control_flare_beam(arg0, arg1, arg2);
 }
 void func_1514E9FC(void *arg0, s32 arg1, s32 arg2) {
     effect_control_active(arg0, arg1, arg2);
@@ -1332,7 +1332,7 @@ void actor_detach_effect(void *arg0, Actor *arg1) {
 }
 void *actor_velocity_effect_create(void *, s32, u8, s32);
 
-void func_1514EE70(Actor *arg0) {
+void actor_start_effect_velocity(Actor *arg0) {
     struct {
         void *field_0;
         u8 field_4;
@@ -1380,7 +1380,7 @@ typedef struct {
     u8 pad1F;
 } Game179F30EECCAttachment;
 
-void func_1514EECC(Actor *arg0) {
+void actor_start_effect_expression_light(Actor *arg0) {
     LightEffect *effect;
 
     effect = light_effect_create_at_joint(arg0, 1, (Vec3f *)&D_800A5934, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF, 0, 3, 0, 0, 0xFF, 1);
@@ -1441,11 +1441,11 @@ void func_1514EECC(Actor *arg0) {
         particle.spBF = 0;
         particle.spB0 = 1.0f;
         attachment.kind = 3;
-        func_15189FF0(&emitter, &particle, &attachment, 2, 0U, 0U, 0U);
+        flare_beam_create_on_joint(&emitter, &particle, &attachment, 2, 0U, 0U, 0U);
     }
 }
-void func_1514F110(void) {
-    func_1514F194();
+void actor_start_effect_vehicle_set_1d(void) {
+    actor_create_vehicle_effects();
 }
 s32 effect_control_active(UpdatedEffect *, s32, s32);
 
@@ -1464,19 +1464,19 @@ s32 light_effect_control(LightEffect *arg0, s32 arg1, s32 arg2) {
 }
 void func_151BB044(void *);
 void func_151BC074(Actor *);
-void func_151BD2F8(void *, s32, s32);
+void actor_create_smoke_spray_pair(void *, s32, s32);
 void *func_151B9F00(Actor *, u8, s32);
 
-void func_1514F194(void *actor) {
+void actor_create_vehicle_effects(void *actor) {
     void *effect;
 
-    func_151D0F60(actor, 1, 0xFF, 1);
-    func_151D0F60(actor, 2, 0xFF, 1);
+    actor_ground_track_create(actor, 1, 0xFF, 1);
+    actor_ground_track_create(actor, 2, 0xFF, 1);
     func_151BB044(actor);
     if (gMultiplayer == 0) {
         func_151BC074(actor);
     }
-    func_151BD2F8(actor, 0xFF, 1);
+    actor_create_smoke_spray_pair(actor, 0xFF, 1);
     func_151B9F00(actor, 0xFF, 1);
     light_effect_create_at_joint(actor, 1, (Vec3f *)&D_800A5958, 2,
                    0x12C, 0xC, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0, 0xFF, 1);
@@ -1487,7 +1487,7 @@ void func_1514F194(void *actor) {
     }
 }
 
-void func_1514F308(Actor *actor) {
+void actor_start_effect_ray_light(Actor *actor) {
     Vec3f sp54;
     Vec3f sp48;
 
@@ -1503,7 +1503,7 @@ typedef struct Game179F30F3CCPacket {
     f32 value;
 } Game179F30F3CCPacket;
 
-void func_1514F3CC(Actor *actor) {
+void actor_start_effect_body_drops(Actor *actor) {
     Game179F30F3CCPacket packet;
     TimedEffect *temp_v0;
 
@@ -1516,34 +1516,34 @@ void func_1514F3CC(Actor *actor) {
     }
 }
 
-void func_1514F44C(s32 owner) {
+void actor_start_effect_emitter_5(s32 owner) {
     void *temp_v0;
 
     temp_v0 = joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect frontend fire imp");
     actor_attach_effect((s32)temp_v0, owner, 0xD);
 }
-void func_1514F4A8(void *actor) {
-    func_151D74B0(actor, 1, -1, 0xFF, 1);
+void actor_start_effect_point_trail_1(void *actor) {
+    actor_point_trail_create(actor, 1, -1, 0xFF, 1);
 }
-void func_1514F4D8(void *actor) {
-    func_151D74B0(actor, 2, 1, 0xFF, 1);
+void actor_start_effect_point_trail_2(void *actor) {
+    actor_point_trail_create(actor, 2, 1, 0xFF, 1);
 }
-void func_1514F508(void *actor) {
-    func_151D74B0(actor, 3, 0, 0xFF, 1);
+void actor_start_effect_point_trail_3(void *actor) {
+    actor_point_trail_create(actor, 3, 0, 0xFF, 1);
 }
-void func_1514F538(void *actor) {
-    func_151D74B0(actor, 4, -1, 0xFF, 1);
+void actor_start_effect_point_trail_4(void *actor) {
+    actor_point_trail_create(actor, 4, -1, 0xFF, 1);
 }
-void func_150C4120(u8 *, s16, u8, s32);
+void actor_fuse_effect_create(u8 *, s16, u8, s32);
 
-void func_1514F568(void *owner) {
-    func_150C4120(owner, -1, 0xFF, 1);
+void actor_start_effect_fuse(void *owner) {
+    actor_fuse_effect_create(owner, -1, 0xFF, 1);
 }
-void func_1501175C(Actor *, u8, s32);
+void actor_create_underside_beam(Actor *, u8, s32);
 
-void func_1514F590(void *owner) {
-    func_1501175C(owner, 0xFF, 1);
-    func_15011A78(owner, 0xFF, 1);
+void actor_start_effect_beam_and_arcs(void *owner) {
+    actor_create_underside_beam(owner, 0xFF, 1);
+    actor_create_joint_arcs(owner, 0xFF, 1);
 }
 typedef struct Game179F30Actor {
     u8 pad0[0x3B];
@@ -1552,7 +1552,7 @@ typedef struct Game179F30Actor {
 
 void *func_150C0AC0(AttachedEffectPacket *, u8, s32);
 
-void func_1514F5CC(Actor *actor) {
+void actor_start_effect_type_25(Actor *actor) {
     AttachedEffectPacket packet;
 
     packet.field_0 = 0;
@@ -1571,9 +1571,9 @@ typedef void (*Game179F30Signal)(s32);
 typedef s32 (*Game179F30Query)(s32, s32, s32);
 
 void func_150F0938(Actor *);
-void func_15010538(Actor *);
+void actor_start_effect_electrified(Actor *);
 void func_150B0C34(void *);
-void func_150F2C8C(void *);
+void actor_start_effect_target_rings(void *);
 void func_1501214C(void *);
 
 /*
@@ -1586,72 +1586,72 @@ void func_1501214C(void *);
  */
 void (*gActorStartEffectCallbacks[])(void *) = {
     NULL,
-    (Game179F30Action)func_1514E00C,
-    (Game179F30Action)func_1514E194,
-    (Game179F30Action)func_1514E31C,
-    (Game179F30Action)func_1514E5B8,
-    (Game179F30Action)func_1514E668,
-    (Game179F30Action)func_1514E508,
-    (Game179F30Action)func_1514E718,
-    (Game179F30Action)func_1514E7C8,
+    (Game179F30Action)actor_start_effect_orange_beam_20,
+    (Game179F30Action)actor_start_effect_orange_beam_16,
+    (Game179F30Action)actor_start_effect_yellow_beam,
+    (Game179F30Action)actor_start_effect_boiler_light_11,
+    (Game179F30Action)actor_start_effect_boiler_light_12,
+    (Game179F30Action)actor_start_effect_boiler_light_13,
+    (Game179F30Action)actor_start_effect_emitter_5_and_light,
+    (Game179F30Action)actor_start_effect_emitter_7,
     (Game179F30Action)func_1514E824,
-    (Game179F30Action)func_1514D9F4,
+    (Game179F30Action)actor_start_effect_state_effect_1_and_type_30,
     (Game179F30Action)func_1514D96C,
-    (Game179F30Action)func_1514D64C,
+    (Game179F30Action)actor_start_effect_red_flare_beams,
     (Game179F30Action)func_1514DB58,
-    (Game179F30Action)func_1514DE50,
-    (Game179F30Action)func_1514DFD0,
-    (Game179F30Action)func_1514D564,
+    (Game179F30Action)actor_start_effect_after_padlock,
+    (Game179F30Action)actor_start_effect_join_actor_9,
+    (Game179F30Action)actor_start_effect_tether_line,
     (Game179F30Action)func_1514DA38,
     (Game179F30Action)func_1514DAA4,
     (Game179F30Action)func_1514DB18,
-    (Game179F30Action)func_1514DB64,
+    (Game179F30Action)actor_start_effect_reins,
     (Game179F30Action)func_1514DE88,
-    (Game179F30Action)func_1514DB98,
-    (Game179F30Action)func_1514EE70,
+    (Game179F30Action)actor_start_effect_vehicle_set_16,
+    (Game179F30Action)actor_start_effect_velocity,
     (Game179F30Action)func_1514DD2C,
     (Game179F30Action)func_1514DD4C,
     (Game179F30Action)func_1514DD6C,
     (Game179F30Action)func_1514DD8C,
-    (Game179F30Action)func_1514EECC,
-    (Game179F30Action)func_1514F110,
+    (Game179F30Action)actor_start_effect_expression_light,
+    (Game179F30Action)actor_start_effect_vehicle_set_1d,
     (Game179F30Action)func_150F0938,
     (Game179F30Action)func_1514DDAC,
     (Game179F30Action)func_1514DDCC,
     (Game179F30Action)func_1514DDEC,
     (Game179F30Action)func_1514DE38,
     (Game179F30Action)func_1514DE44,
-    (Game179F30Action)func_1514F308,
+    (Game179F30Action)actor_start_effect_ray_light,
     (Game179F30Action)func_1514DE0C,
-    (Game179F30Action)func_1514DC84,
-    (Game179F30Action)func_1514F3CC,
+    (Game179F30Action)actor_start_effect_hide_part_1,
+    (Game179F30Action)actor_start_effect_body_drops,
     (Game179F30Action)func_1514DE2C,
-    (Game179F30Action)func_1514DC98,
-    (Game179F30Action)func_1514DC38,
-    (Game179F30Action)func_1514DBB8,
-    (Game179F30Action)func_1514F44C,
-    (Game179F30Action)func_15010538,
-    (Game179F30Action)func_1514F4A8,
-    (Game179F30Action)func_1514F4D8,
-    (Game179F30Action)func_1514F508,
-    (Game179F30Action)func_1514F568,
-    (Game179F30Action)func_1514F590,
+    (Game179F30Action)actor_start_effect_hide_parts_710,
+    (Game179F30Action)actor_start_effect_random_sparks,
+    (Game179F30Action)actor_start_effect_white_light,
+    (Game179F30Action)actor_start_effect_emitter_5,
+    (Game179F30Action)actor_start_effect_electrified,
+    (Game179F30Action)actor_start_effect_point_trail_1,
+    (Game179F30Action)actor_start_effect_point_trail_2,
+    (Game179F30Action)actor_start_effect_point_trail_3,
+    (Game179F30Action)actor_start_effect_fuse,
+    (Game179F30Action)actor_start_effect_beam_and_arcs,
     func_150B0C34,
-    (Game179F30Action)func_1514F5CC,
-    func_150F2C8C,
+    (Game179F30Action)actor_start_effect_type_25,
+    actor_start_effect_target_rings,
     func_1501214C,
-    (Game179F30Action)func_1514DC5C,
-    (Game179F30Action)func_1514F538,
-    (Game179F30Action)func_1514D978,
+    (Game179F30Action)actor_start_effect_ground_track,
+    (Game179F30Action)actor_start_effect_point_trail_4,
+    (Game179F30Action)actor_start_effect_state_effect_1,
 };
 void (*gAttachedEffectDestroyCallbacks[])(s32) = {
     (Game179F30Signal)attached_effect_destroy_object,
     (Game179F30Signal)attached_effect_destroy_joint_emitter,
-    (Game179F30Signal)func_1514E87C,
+    (Game179F30Signal)attached_effect_destroy_point_light,
 };
 s32 (*gAttachedEffectControlCallbacks[])(s32, s32, s32) = {
     (Game179F30Query)effect_control_active,
-    (Game179F30Query)func_1514E920,
+    (Game179F30Query)attached_effect_control_flare_beam,
     (Game179F30Query)func_1514E9DC,
     (Game179F30Query)func_1514E9FC,
     (Game179F30Query)joint_emitter_control,
@@ -1662,7 +1662,7 @@ s32 (*gAttachedEffectControlCallbacks[])(s32, s32, s32) = {
     NULL,
     NULL,
 };
-const u8 *D_8008AB90[] = {
+const u8 *gActorStartEffectsByLevel[] = {
     D_800A5E64, D_800A5E68, D_800A5E74, D_800A5E60,
     D_800A5E78, D_800A5E7C, D_800A5E80, D_800A5E84,
     D_800A5E88, D_800A5E8C, D_800A5E90, D_800A5E94,

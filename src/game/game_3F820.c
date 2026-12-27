@@ -35,7 +35,7 @@ void func_15012470(void) {
 void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-void func_150124A0(void) {
+void barn_arena_create_sparking_walls(void) {
     s32 row;
     s16 yaw;
     s16 pitch;
@@ -66,13 +66,13 @@ void func_150124A0(void) {
             dirZ = radius * yawSin;
             if (collision_cast_ray(0.0f, 300.0f, 0.0f, dirX, dirY, dirZ, NULL, NULL,
                               &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) == 0) {
-                D_800DCA30[row][i].x = 0.0f;
-                D_800DCA30[row][i].y = 0.0f;
-                D_800DCA30[row][i].z = 0.0f;
+                gSparkingWallPoints[row][i].x = 0.0f;
+                gSparkingWallPoints[row][i].y = 0.0f;
+                gSparkingWallPoints[row][i].z = 0.0f;
             } else {
-                D_800DCA30[row][i].x = hit.x * 0.97f;
-                D_800DCA30[row][i].y = (hit.y - 300.0f) * 0.97f + 300.0f;
-                D_800DCA30[row][i].z = hit.z * 0.97f;
+                gSparkingWallPoints[row][i].x = hit.x * 0.97f;
+                gSparkingWallPoints[row][i].y = (hit.y - 300.0f) * 0.97f + 300.0f;
+                gSparkingWallPoints[row][i].z = hit.z * 0.97f;
             }
         }
     }

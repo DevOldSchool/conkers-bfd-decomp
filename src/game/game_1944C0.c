@@ -1698,8 +1698,8 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0PostCallback)func_1517AB7C, NULL, NULL, NULL, 1,
     },
     /* 90 */ {
-        (Game1944C0NodeCallback)func_151A5070, NULL, (Game1944C0DrawCallback)func_151A5130, NULL,
-        D_800873D0, NULL, NULL, (Game1944C0EventCallback)func_151A55D4, NULL, D_80087408, NULL,
+        (Game1944C0NodeCallback)framebuffer_pulse_update, NULL, (Game1944C0DrawCallback)framebuffer_pulse_draw, NULL,
+        D_800873D0, NULL, NULL, (Game1944C0EventCallback)framebuffer_pulse_event, NULL, D_80087408, NULL,
         NULL, 1,
     },
     /* 91 */ {

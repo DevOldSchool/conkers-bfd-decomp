@@ -8,13 +8,13 @@
  * only reader, game_40490, links about 45 units later and has its own .rodata elsewhere.
  * Candidates: game_39690, the one unit linked between game_36680 and game_39750, which reads none of it; the
  * later part of game_36680; or an object of its own.
- * Read by: game_40490 (func_150139AC).
+ * Read by: game_40490 (zone_create_flame_emitter).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Emitter templates; func_150139AC takes the one that the level object's word 0x18 names. The reader does not
+/* Emitter templates; zone_create_flame_emitter takes the one that the level object's word 0x18 names. The reader does not
  * bound the index: six are what fits up to the next object. */
-const Game40490EmitterTemplate D_80095FA0[6] = {
+const Game40490EmitterTemplate gFlameEmitterTemplates[6] = {
     { 6.5e-07f, { 2.18f, 1.23f, 1.61f, 4.83f }, { 252, 50 }, { 0.39999998f, 0.099999994f }, { 0.0162f, 0.0053f,
       0.86f, 0.59400004f }, { 1, 255, 0 }, 0, 0, { 0 } },
     { 3.5e-07f, { 1.42f, 0.55f, 1.64f, 2.6299999f }, { 252, 50 }, { 0.59999996f, 0.17999999f }, { 0.0263f,

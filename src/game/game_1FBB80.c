@@ -34,7 +34,7 @@ f32 random_fraction(void);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 
-void func_151CE6D0(Game1FBB80Object *arg0) {
+void ground_beam_emitter_update(Game1FBB80Object *arg0) {
     Game1FBB80Effect *effect;
     s32 index;
     s16 mask;

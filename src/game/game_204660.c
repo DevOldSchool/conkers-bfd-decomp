@@ -28,7 +28,7 @@ const u8 D_800AB2D4[7] = { 15, 17, 15, 2, 6, 6, 14 };
 
 void *memcpy(void *, const void *, u32);
 
-s32 func_151D71B0(s16 initialTimer, u8 flags, u8 arg2, f32 arg3,
+s32 follow_trail_create(s16 initialTimer, u8 flags, u8 arg2, f32 arg3,
                   s32 arg4, u8 arg5, s32 group) {
     TimedEffect *result;
     struct {
@@ -54,21 +54,21 @@ s32 func_151D71B0(s16 initialTimer, u8 flags, u8 arg2, f32 arg3,
     }
     return (s32)result;
 }
-void func_151D7830(struct TimedEffect *);
-void func_151D77C8();
+void follow_trail_start(struct TimedEffect *);
+void follow_trail_end();
 
-/* Whom a point follows; func_151D74B0 fills it in. */
+/* Whom a point follows; actor_point_trail_create fills it in. */
 typedef struct Game204660FollowOwner {
     Actor *actor;
     u8 actorKey;            // the actor's unique_id
     u8 point;               // row of D_800AB280 and D_800AB2D4
-    s8 check;               // row of D_8008FCA8, -1 for none
+    s8 check;               // row of gFollowTrailChecks, -1 for none
     u8 unk_07;
 } Game204660FollowOwner;
 
 typedef struct Game204660Follow {
-    TrailEffect *trail;     // from func_151D7830, while the point moves less than unk_14 a frame
-    u8 callbackSet;         // row of D_8008FCA0
+    TrailEffect *trail;     // from follow_trail_start, while the point moves less than unk_14 a frame
+    u8 callbackSet;         // row of gFollowTrailUpdateCallbacks
     u8 flags;               // 1: the position is valid
     u8 unk_06[2];
     Vec3f position;
@@ -84,7 +84,7 @@ typedef struct Game204660TrailState {
     f32 angle;
 } Game204660TrailState;
 
-void func_151D7264(TimedEffect *owner) {
+void follow_trail_update(TimedEffect *owner) {
     Game204660Follow *link;
     Vec3f previous;
     u8 flag;
@@ -93,7 +93,7 @@ void func_151D7264(TimedEffect *owner) {
     link = (Game204660Follow *)(owner + 1);
     previous = link->position;
     flag = link->flags & 1;
-    if (D_8008FCA0[((Game204660Follow *)(owner + 1))->callbackSet](owner) == 0) {
+    if (gFollowTrailUpdateCallbacks[((Game204660Follow *)(owner + 1))->callbackSet](owner) == 0) {
         owner->timer = -1;
         owner->flags |= 1;
         return;
@@ -105,40 +105,40 @@ void func_151D7264(TimedEffect *owner) {
             delta.z = link->position.z - previous.z;
             if (vector_length(&delta) < link->unk_14) {
                 if (link->trail == NULL) {
-                    func_151D7830(owner);
+                    follow_trail_start(owner);
                 }
             } else {
-                func_151D77C8(owner);
+                follow_trail_end(owner);
             }
         } else {
-            func_151D77C8(owner);
+            follow_trail_end(owner);
         }
     } else {
-        func_151D77C8(owner);
+        follow_trail_end(owner);
     }
 }
 
-void func_151D73A8(void *arg0, s32 arg1, u8 arg2) {
+void follow_trail_event(void *arg0, s32 arg1, u8 arg2) {
     u8 *selector;
 
     selector = &((Game204660Follow *)((TimedEffect *)arg0 + 1))->callbackSet;
-    if (D_8008FCA4[*selector] != 0) {
-        D_8008FCA4[*selector](arg0, arg1, arg2);
+    if (gFollowTrailEventCallbacks[*selector] != 0) {
+        gFollowTrailEventCallbacks[*selector](arg0, arg1, arg2);
     }
 }
-void func_151D77C8();
+void follow_trail_end();
 
-void func_151D7404() {
-    func_151D77C8();
+void follow_trail_destroy() {
+    follow_trail_end();
 }
 
-void func_151D7424(void *arg0) {
-    func_151D7404(arg0);
+void follow_trail_free_later(void *arg0) {
+    follow_trail_destroy(arg0);
     timed_effect_free_later(arg0);
 }
 
-void func_151D7450(void *arg0) {
-    func_151D7404(arg0);
+void follow_trail_free(void *arg0) {
+    follow_trail_destroy(arg0);
     timed_effect_free(arg0);
 }
 
@@ -153,9 +153,9 @@ void func_151D747C(Actor *arg0) {
     timed_effect_send_event(&sp, 0x3D);
 }
 void *memcpy(void *, const void *, u32);
-s32 func_151D71B0(s16, u8, u8, f32, s32, u8, s32);
+s32 follow_trail_create(s16, u8, u8, f32, s32, u8, s32);
 
-void func_151D74B0(Actor *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
+void actor_point_trail_create(Actor *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
     Game204660FollowOwner packet;
     s32 temp_v0;
 
@@ -163,14 +163,14 @@ void func_151D74B0(Actor *actor, u8 point, s8 arg2, u8 arg3, s32 group) {
     packet.actorKey = actor->unique_id;
     packet.point = point;
     packet.check = arg2;
-    temp_v0 = func_151D71B0(0x12C, 0, 0, 12.0f, 8, (s32)arg3, group);
+    temp_v0 = follow_trail_create(0x12C, 0, 0, 12.0f, 8, (s32)arg3, group);
     if (temp_v0 != 0) {
         memcpy((void *)(temp_v0 + 0x40), &packet, 8);
     }
 }
 void func_15149514(s32, u8, s32, s32, s32);
 
-void func_151D7538(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void follow_trail_event_actor_point(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game204660FollowOwner *temp_a2;
 
     temp_a2 = &((Game204660Follow *)(arg0 + 1))->owner;
@@ -188,7 +188,7 @@ void func_151D7538(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 func_151D75C4(void *arg0) {
+s32 follow_trail_update_actor_point(void *arg0) {
     Game204660FollowOwner *packet;
     Actor *object;
     Game204660Follow *link;
@@ -217,11 +217,11 @@ s32 func_151D75C4(void *arg0) {
                   (s32)&object->jointMatrices[D_800AB2D4[packet->point]]);
     link->flags |= 1;
     if (packet->check != -1) {
-        return D_8008FCA8[packet->check](arg0);
+        return gFollowTrailChecks[packet->check](arg0);
     }
     return 1;
 }
-s32 func_151D7724(TimedEffect *arg0) {
+s32 follow_trail_check_part_and_animation(TimedEffect *arg0) {
     Game204660Follow *state = (Game204660Follow *)(arg0 + 1);
     Actor *owner = ((Game204660Follow *)(arg0 + 1))->owner.actor;
 
@@ -231,7 +231,7 @@ s32 func_151D7724(TimedEffect *arg0) {
     }
     return 1;
 }
-s32 func_151D7770(TimedEffect *arg0) {
+s32 follow_trail_check_not_idle(TimedEffect *arg0) {
     Actor *actor;
     Game204660Follow *temp_v0_2;
 
@@ -242,7 +242,7 @@ s32 func_151D7770(TimedEffect *arg0) {
     }
     return 1;
 }
-s32 func_151D779C(TimedEffect *arg0) {
+s32 follow_trail_check_out_of_water(TimedEffect *arg0) {
     Actor *actor;
     Game204660Follow *temp_v0_2;
     u8 temp_t7;
@@ -254,7 +254,7 @@ s32 func_151D779C(TimedEffect *arg0) {
     }
     return 1;
 }
-void func_151D77C8(TimedEffect *arg0) {
+void follow_trail_end(TimedEffect *arg0) {
     Game204660TrailState *temp_v1;
     TrailEffect **temp_v0;
 
@@ -278,7 +278,7 @@ typedef struct Game204660Link {
     f32 offset[3];
 } Game204660Link;
 
-void func_151D7830(TimedEffect *owner) {
+void follow_trail_start(TimedEffect *owner) {
     TrailEffect *result;
     struct {
         TrailEffectParams spawn;
@@ -728,10 +728,10 @@ void func_151D87AC(void *arg0) {
  * message table and the packet table, all holding this unit's functions.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 (*D_8008FCA0[])(void *) = { func_151D75C4 };
-void (*D_8008FCA4[])(void *, s32, u8) = { (void (*)(void *, s32, u8))func_151D7538 };
-s32 (*D_8008FCA8[])(void *) = {
-    (s32 (*)(void *))func_151D7724,
-    (s32 ( *)(void*))func_151D7770,
-    (s32 ( *)(void*))func_151D779C,
+s32 (*gFollowTrailUpdateCallbacks[])(void *) = { follow_trail_update_actor_point };
+void (*gFollowTrailEventCallbacks[])(void *, s32, u8) = { (void (*)(void *, s32, u8))follow_trail_event_actor_point };
+s32 (*gFollowTrailChecks[])(void *) = {
+    (s32 (*)(void *))follow_trail_check_part_and_animation,
+    (s32 ( *)(void*))follow_trail_check_not_idle,
+    (s32 ( *)(void*))follow_trail_check_out_of_water,
 };

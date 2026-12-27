@@ -224,9 +224,9 @@ void func_150006E0(s32 level) {
     for (j = 0; j <= gViewLastIndex; j++) {
         gViewPendingFieldOfView[j * 3] = -1.0f;
     }
-    D_800D9AF0 = 0;
+    gViewFieldOfViewPending = 0;
     for (j = 0; j <= gViewLastIndex; j++) {
-        D_800D9AF8[j * 2] = -1.0f;
+        gViewPendingClipPlanes[j * 2] = -1.0f;
     }
-    D_800D9B18 = 0;
+    gViewClipPlanesPending = 0;
 }

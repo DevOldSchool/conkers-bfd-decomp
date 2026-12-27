@@ -33,7 +33,7 @@ void func_150B85C0(Vec3f *, f32 *, f32 *, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, void *);
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(GameE4FF0Packet *, u8, s32);
 f32 random_fraction(void);
@@ -129,7 +129,7 @@ void func_150B7B40(Actor *arg0, u8 arg1, s32 group) {
         collision_get_actor_ground(hit, arg0);
         if (collision_find_ground(&probe, 0, pos.y - 2000.0f, hit) != 0) {
             probe.y = hit[0];
-            func_1514C678(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (random_u32() % 11U) + 30, 0x19, 0, 0.0f, 0, arg1);
+            arc_run_point_callback(probe.x, probe.y + 31.0f, probe.z, radius, 0, 0xFF, (random_u32() % 11U) + 30, 0x19, 0, 0.0f, 0, arg1);
         }
         particle.modelIndex = 0;
         particle.timer = 300;

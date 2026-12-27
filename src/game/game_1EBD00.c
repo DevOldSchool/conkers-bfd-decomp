@@ -11,7 +11,7 @@ typedef struct Game1EBD00Shades {
     u8 value[3];
 } Game1EBD00Shades;
 
-/* The shade of each of three trail kinds (func_151BE850), then the sprite kinds of the digits 0 to 9 with which func_151BF340 (game_1EC390) draws a two-digit number.
+/* The shade of each of three trail kinds (func_151BE850), then the sprite kinds of the digits 0 to 9 with which lives_display_create (game_1EC390) draws a two-digit number.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Game1EBD00Shades D_800AA8B0 = { { 3, 1, 2 } };

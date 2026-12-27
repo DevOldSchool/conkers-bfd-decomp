@@ -60,7 +60,7 @@ void level_w1_dino_arena_camera_update(GameF52B0Camera *arg0) {
                     camera_enter_aim(arg0, D_800CC335 - 1);
                     arg0->flags = (s32) (arg0->flags & ~4);
                     arg0->target = 0.0f;
-                    func_15123070(arg0);
+                    camera_update_relative_yaw(arg0);
                 }
                 arg0->flags5F0 = (s32) (arg0->flags5F0 | 0x200);
                 arg0->rangeA = 500.0f;

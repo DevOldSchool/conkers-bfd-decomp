@@ -12,13 +12,13 @@
  * Candidates: one original object mapped as game_125A50 and game_126BD0 (possibly with game_126ED0 and
  * game_126F60, which link after them without .rodata); or an object of its own. game_3F1F0 links far
  * earlier and cannot own the table it reads.
- * Read by: game_3F1F0 (D_800A1C00), game_126BD0 (the rest).
+ * Read by: game_3F1F0 (gDamageStageObjectIds), game_126BD0 (the rest).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Object ids: func_15011D60 of game_3F1F0 takes one column, named by a byte of a level object, in a loop over
+/* Object ids: zone_create_damage_stages of game_3F1F0 takes one column, named by a byte of a level object, in a loop over
  * the eight rows. The reader does not bound the column; eight are what fits before the next table. */
-const u8 D_800A1C00[8][8] = {
+const u8 gDamageStageObjectIds[8][8] = {
     { 253, 251, 249, 247, 245, 243, 241, 239 },
     { 252, 250, 248, 246, 244, 242, 240, 238 },
     { 230, 229, 228, 227, 226, 225, 224, 223 },

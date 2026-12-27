@@ -182,7 +182,7 @@ u8 func_1515942C(Actor *arg0, s16 arg1, s16 arg2, s16 arg3, s16 arg4, s16 arg5) 
     return var_t2;
 }
 u8 bubble_update(SpriteEffect *, Vec3f *);
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 void liquid_ripple_create(s32, f32, s16, s32, f32 *, u8, s32);
 s32 func_15046C00(f32 *, u16, f32, u8 *);
 s32 vector_is_in_world(f32 *);
@@ -215,7 +215,7 @@ u8 bubble_update_and_surface(SpriteEffect *arg0, Vec3f *arg1) {
             if (found != 0) {
                 position[1] = arg0->ground.height;
                 if (arg0->ground.active == 3) {
-                    liquid_ripple_create(func_151D8E20() & 0xFF, ((Game1865D0ParticleMotion *)(arg0 + 1))->size * 0.2f,
+                    liquid_ripple_create(liquid_get_level_kind() & 0xFF, ((Game1865D0ParticleMotion *)(arg0 + 1))->size * 0.2f,
                                   0xFF, (s32)arg0->ground.points, position,
                                   arg0->unk_0C, arg0->link.group);
                 }
@@ -330,7 +330,7 @@ void *bubble_create(f32 *arg0, f32 *arg1, u8 arg2, u8 arg3) {
 }
 void *bubble_create(f32 *, f32 *, u8, u8);
 
-void func_15159BB0(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, BloodTrailEffect *arg6) {
+void blood_trail_impact_bubble(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
 
@@ -357,7 +357,7 @@ void matrix_rotate(void *, f32, f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 camera_is_within_distance(u8, f32, void *);
 
-void func_15159C08(TimedEffect *arg0) {
+void bubble_column_update(TimedEffect *arg0) {
     f32 *emitter;
     SpriteEffectParams particle;
     Game159C08Motion motion;
@@ -631,7 +631,7 @@ u8 func_1515A78C(SpriteEffect *arg0, Vec3f *arg1) {
         result = 0;
     }
     if (result == 0 && random_fraction() < 0.2f && arg0->ground.active == 3) {
-        liquid_ripple_create(func_151D8E20() & 0xFF, motion->size * 0.2f,
+        liquid_ripple_create(liquid_get_level_kind() & 0xFF, motion->size * 0.2f,
                       arg0->alpha, (s32)arg0->ground.points, position,
                       arg0->unk_0C, arg0->link.group);
     }
@@ -742,7 +742,7 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 
-void func_1515AA84(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 scale, s32 arg3) {
+void scatter_effect_emit_smoke_source(Game1865D0Arg *arg0, Game1865D0Copy12 *arg1, f32 scale, s32 arg3) {
     /* The base and range members of Game1865D0Arg. The code keeps their address in a register, so it reads them here. */
     typedef struct { s16 base; s16 range; } Game1865D0DurationRange;
     Game1865D0Spawn spawn;

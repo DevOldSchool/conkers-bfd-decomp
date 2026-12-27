@@ -17,7 +17,7 @@ s32 event_script_query(s32, s32, s32, ...);
 void func_151467A4(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
 void light_set_ambient(s32, s32, s32, u8);
 
-void func_150D1B40(TimedEffect *arg0) {
+void ambient_bright_red_flicker_update(TimedEffect *arg0) {
     f32 *sp28;
 
     sp28 = (f32 *)(arg0 + 1);

@@ -48,7 +48,7 @@ typedef struct Game113D60Segment {
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 
-/* Emission sources; func_150E68B0 takes the row its caller names and has no bound of its own. Four rows are
+/* Emission sources; zone_fire_tracer takes the row its caller names and has no bound of its own. Four rows are
  * what stands before the first line segment; their start, end and motion numbers stay inside the three
  * callback tables. */
 const Game113D60Source D_800A1190[4] = {
@@ -83,7 +83,7 @@ const Vec3f D_800A1290[8] = {
     { 610.0f, -452.0f, 5605.0f },
 };
 
-/* The kind and scale factor of the one particle type that func_150E93DC emits: it picks the entry with
+/* The kind and scale factor of the one particle type that distant_blast_debris_source_update emits: it picks the entry with
  * random % 1. */
 const u8 D_800A12F0[1] = { 7 };
 const f32 D_800A12F4[1] = { 0.1f };
@@ -98,7 +98,7 @@ void func_150E71E4(Vec3f *, Vec3f *, Vec3f *, struct Game113D60Emission *);
 
 /*
  * The object's .data, 0x80088A20-0x80088A88 plus end-of-object padding to 0x80088A90: the tables below, then
- * the initializers of the local arrays in func_150E7290, func_150E75A0, func_150E76D0 and func_150E8930.
+ * the initializers of the local arrays in func_150E7290, screen_impact_mark_create, func_150E76D0 and distant_blast_create.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
@@ -121,7 +121,7 @@ const Game113D60Segment *D_80088A44[6] = {
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-void func_150E68B0(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+void zone_fire_tracer(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     const Game113D60Source *source;
     Vec3f end;
     Vec3f start;
@@ -181,7 +181,7 @@ f32 sinf(f32);
 f32 math_wrap_range(f32, f32, f32);
 void *func_150E5FD0(Vec3f *, Vec3f *, f32, f32, f32, u8, s32, u8, u8, s16, s8);
 
-void func_150E6B84(Game113D60Effect *arg0) {
+void tracer_stream_update(Game113D60Effect *arg0) {
     Game113D60Emission *emission;
     f32 inverse;
     f32 time;
@@ -335,7 +335,7 @@ void func_150E71E4(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *ar
 }
 
 void sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_150E75A0(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
+void screen_impact_mark_create(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void func_150E76D0(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
@@ -361,7 +361,7 @@ void func_150E7290(s32 arg0, s32 arg1, s32 group) {
             else flags2 = 0;
             if (random_u32() & 1) flags4 = 4;
             else flags4 = 0;
-            func_150E75A0(position, (scale * 150.0f + 200.0f) * 0.1f,
+            screen_impact_mark_create(position, (scale * 150.0f + 200.0f) * 0.1f,
                 (s16)(random % 201U + 0x1F4), (u8)(flags4 | flags2) | 9,
                 (random_u32() % 26U + 0x64), 0xFF, 0x40, 3,
                 (s32)pair, 2, *((u8 *)&arg1 + 3), group);
@@ -436,7 +436,7 @@ typedef struct Game114740Rectangle {
     f32 scaleS, scaleT, offsetS, offsetT;
 } Game114740Rectangle;
 
-void func_150E75A0(void *arg0, f32 arg1, s16 lifetime, u8 arg3, u8 envAlpha,
+void screen_impact_mark_create(void *arg0, f32 arg1, s16 lifetime, u8 arg3, u8 envAlpha,
                    u8 arg5, s16 fadeTime, s16 fadeRate, s32 arg8, s32 arg9,
                    u8 arg10, s32 group) {
     Game114740Position *position;
@@ -555,14 +555,14 @@ f32 cubic_weight_1(f32);
 f32 cubic_weight_2(f32);
 f32 cubic_weight_3(f32);
 
-/* The payload of the curve that func_150E7994 draws: one point per step. */
+/* The payload of the curve that screen_impact_marks_create draws: one point per step. */
 typedef struct Game113D60CurvePayload {
     Game114B80CurveHeader header;
     u8 unk_0C[4];
     f32 points[1][2];
 } Game113D60CurvePayload;
 
-void *func_150E7994(s16 arg0, f32 rate, u8 arg2, s32 group) {
+void *screen_impact_marks_create(s16 arg0, f32 rate, u8 arg2, s32 group) {
     TimedEffect *result;
     Game114B80CurveHeader header;
     Game205C90EffectParams cue;
@@ -634,7 +634,7 @@ typedef struct Game114B80PointEffect {
     Game114B80PointQueue queue;
 } Game114B80PointEffect;
 
-void func_150E7C9C(Game114B80PointEffect *arg0) {
+void screen_impact_marks_update(Game114B80PointEffect *arg0) {
     u8 flags;
     f32 fraction;
     f32 point[2];
@@ -651,7 +651,7 @@ void func_150E7C9C(Game114B80PointEffect *arg0) {
         flip2 = (random_u32() & 1) ? 4 : 0;
         flip1 = (random_u32() & 1) ? 2 : 0;
         flags = flip1 | flip2;
-        func_150E75A0(point, fraction * 12.0f + 30.0f, 0x12C,
+        screen_impact_mark_create(point, fraction * 12.0f + 30.0f, 0x12C,
                       flags,
                       (u8)(u32)(random_fraction() * 25.0f + 100.0f),
                       0xFF, 1, 0xFF, 0, 0, arg0->mode, arg0->group);
@@ -860,7 +860,7 @@ s32 func_150E8824(s32 arg0, s32 arg1) {
     return 1;
 }
 
-void func_150E8854(void) {
+void distant_blast_timer_create(void) {
     u8 *object;
     f32 value;
 
@@ -876,13 +876,13 @@ typedef struct Game115D70State {
     f32 timer_28;
 } Game115D70State;
 
-void func_150E8930();
+void distant_blast_create();
 
-void func_150E88C0(Game115D70State *arg0) {
+void distant_blast_timer_update(Game115D70State *arg0) {
     arg0->timer_28 -= gFrameTimeStep;
     if (arg0->timer_28 < 0.0f) {
         arg0->timer_28 = (random_fraction() * 337.0f) + 201.0f;
-        func_150E8930(arg0);
+        distant_blast_create(arg0);
     }
 }
 typedef struct Game115D70Pair {
@@ -891,10 +891,10 @@ typedef struct Game115D70Pair {
 } Game115D70Pair;
 
 void effect_send_event(Game115D70Pair *, s32, s32, u8);
-void func_150E8A80(void);
-void func_150E90DC(void);
+void distant_blast_dust_create(void);
+void distant_blast_debris_create(void);
 
-void func_150E8930(void) {
+void distant_blast_create(void) {
     Game115D70Pair sp30 = { 25, 72 };
     Game205C90EffectParams sp28;
     WeightedZone *active;
@@ -909,11 +909,11 @@ void func_150E8930(void) {
     rumble_effect_create(&sp28, 0, 0xFF, 1);
     active = gWeightedZones;
     if (active != NULL) {
-        func_150E8A80();
+        distant_blast_dust_create();
         active = gWeightedZones;
     }
     if (active != NULL) {
-        func_150E90DC();
+        distant_blast_debris_create();
     }
     sound_play_with_pan(0x4C8, 0x7FFF, 0x40,
                    (s16)(0x200 - (random_u32() & 0x400)), 0);
@@ -927,7 +927,7 @@ typedef struct Game115F30Packet {
     f32 field_8;
 } Game115F30Packet;
 
-void func_150E8A80(void) {
+void distant_blast_dust_create(void) {
     u8 *temp_v0;
     Game115F30Packet packet;
 
@@ -941,7 +941,7 @@ void func_150E8A80(void) {
 }
 Vec3f *camera_get_position(s32);
 
-void func_150E8B1C(TimedEffect *arg0) {
+void distant_blast_dust_update(TimedEffect *arg0) {
     f32 *state;
     f32 *reference;
     WeightedZone *node;
@@ -987,7 +987,7 @@ void func_150E8B1C(TimedEffect *arg0) {
 }
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void func_150E8D5C(TimedEffect *arg0) {
+void distant_blast_dust_source_update(TimedEffect *arg0) {
     f32 *state;
 
     state = (f32 *)(arg0 + 1);
@@ -1051,7 +1051,7 @@ void func_150E8D5C(TimedEffect *arg0) {
         } while (state[5] > 1.0f);
     }
 }
-void func_150E90DC(void) {
+void distant_blast_debris_create(void) {
     u8 *temp_v0;
     Game115F30Packet packet;
 
@@ -1069,7 +1069,7 @@ typedef union {
     u8 bytes[0x3C];
 } Game115F30SpawnPacket;
 
-void func_150E9178(TimedEffect *arg0) {
+void distant_blast_debris_update(TimedEffect *arg0) {
     f32 *state;
     f32 *reference;
     WeightedZone *node;
@@ -1128,7 +1128,7 @@ typedef struct Game115F30Emitter {
     f32 unk_28[6];
 } Game115F30Emitter;
 
-void func_150E93DC(Game115F30Emitter *arg0) {
+void distant_blast_debris_source_update(Game115F30Emitter *arg0) {
     f32 *state;
 
     state = arg0->unk_28;

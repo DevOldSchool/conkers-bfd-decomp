@@ -13,9 +13,9 @@
  */
 
 void trail_effect_send_event(u8 *arg0, u8 arg1);
-void func_1519CF70(u8 arg0);
+void joint_trail_stop(u8 arg0);
 
-void func_1519CF70(u8 arg0) {
+void joint_trail_stop(u8 arg0) {
     u8 data[4];
 
     data[0] = arg0;
@@ -95,12 +95,12 @@ typedef struct Game1CA420TrailSpec {
     u8 field3F;
 } Game1CA420TrailSpec;
 
-/* The settings of the particle trails that func_1519D030 attaches to an actor, one row per kind. func_1519E3BC
- * asks for rows 3 and 4, game_50D80 for row 0, and func_1519E464 for the row stored in a timed effect; the
+/* The settings of the particle trails that joint_trail_create attaches to an actor, one row per kind. joint_trail_pair_start
+ * asks for rows 3 and 4, game_50D80 for row 0, and joint_trail_restart_update for the row stored in a timed effect; the
  * count of 5 is the highest constant index and the space up to the next object.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Game1CA420TrailSpec D_800A8B80[5] = {
+const Game1CA420TrailSpec gJointTrailTypes[5] = {
     { 0.6f, 0.37f, 255, { 0 }, 11, 22, { 0 }, { 0.0f, 45.0f, 0.0f }, 255, 6, 18, { 0 }, 4.0f, 0.4f, 0.3f, 1.0f, 0, 7, 2, 127, 2, 127 },
     { 0.6f, 0.37f, 255, { 0 }, 11, 6, { 0 }, { 35.0f, 27.0f, 59.0f }, 100, 6, 4, { 0 }, 7.0f, 0.6f, 0.3f, 0.4f, 0, 32, 2, 127, 2, 127 },
     { 0.14999999f, 0.38f, 255, { 0 }, 10, 15, { 0 }, { -21.0f, -12.0f, 32.0f }, 150, 16, 6, { 0 }, 2.8f, 0.099999994f, 0.3f, 1.0f, 0, 5, 2, 127, 2, 127 },
@@ -141,11 +141,11 @@ typedef struct Game1CA420TrailData {
 } Game1CA420TrailData;
 
 struct Game1CA420Transform;
-s32 func_1519E304(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
+s32 joint_trail_get_point(struct Game1CA420Transform *, f32 *, f32, f32, f32, f32);
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 group) {
+s32 joint_trail_create(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 group) {
     struct {
         Game1CA420TrailData data;
         TrailEffectParams spawn;
@@ -159,7 +159,7 @@ s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 gro
     }
     locals.data.field20 = 0.0f;
     locals.data.origin.x = ((Game1CA420TrailOwner *)owner)->position.x;
-    spec = &D_800A8B80[arg1];
+    spec = &gJointTrailTypes[arg1];
     locals.data.origin.y = ((Game1CA420TrailOwner *)owner)->position.y;
     locals.data.origin.z = ((Game1CA420TrailOwner *)owner)->position.z;
     locals.data.owner = owner;
@@ -190,7 +190,7 @@ s32 func_1519D030(void *owner, s32 arg1, s16 lifetime, u8 arg3, u8 arg4, s32 gro
     locals.data.field5D = spec->field3D;
     locals.data.field5E = spec->field3E;
     locals.data.field5F = spec->field3F;
-    if (func_1519E304((struct Game1CA420Transform *)&locals.data,
+    if (joint_trail_get_point((struct Game1CA420Transform *)&locals.data,
                       &locals.spawn.position.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
         locals.data.transformed = locals.spawn.position;
         locals.spawn.flags |= 4;
@@ -307,7 +307,7 @@ typedef struct Game1CA420LinkedEffect {
     Game1CA420Link link;
 } Game1CA420LinkedEffect;
 
-s32 func_1519D454(Game1CA420Trail *arg0) {
+s32 joint_trail_update(Game1CA420Trail *arg0) {
     Game1CA420TrailData *data;
     Game1CA420Particle *base;
     Game1CA420TrailOwner *actor;
@@ -328,7 +328,7 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
     }
     initialized = 0;
     if (!(arg0->flags & 4)) {
-        if (func_1519E304((struct Game1CA420Transform *)data, &arg0->current.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
+        if (joint_trail_get_point((struct Game1CA420Transform *)data, &arg0->current.x, 0.0f, 0.0f, 0.0f, 1.0f) != 0) {
             initialized = 1;
             data->transformed = arg0->current;
             arg0->flags |= 4;
@@ -339,7 +339,7 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
     oldX = arg0->current.x;
     oldZ = arg0->current.z;
     if (initialized == 0 &&
-        func_1519E304((struct Game1CA420Transform *)data, &arg0->current.x,
+        joint_trail_get_point((struct Game1CA420Transform *)data, &arg0->current.x,
                       arg0->current.x, arg0->current.y, arg0->current.z, data->field3C) == 0) {
         func_1519CFA0((Game1CA420Actor *)arg0);
         link.actor = data->owner;
@@ -685,7 +685,7 @@ typedef struct Game1CA420Transform {
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 func_1519E304(Game1CA420Transform *arg0, f32 *arg1,
+s32 joint_trail_get_point(Game1CA420Transform *arg0, f32 *arg1,
                     f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     f32 transformed[3];
     f32 (*matrix)[4][4];
@@ -700,13 +700,13 @@ s32 func_1519E304(Game1CA420Transform *arg0, f32 *arg1,
     arg1[2] = ((transformed[2] - arg4) * arg5) + arg4;
     return 1;
 }
-void func_1519E688(void);
-s32 func_1519D030(void *, s32, s16, u8, u8, s32);
+void joint_trail_pair_stop(void);
+s32 joint_trail_create(void *, s32, s16, u8, u8, s32);
 
-void func_1519E3BC(void *owner, s16 initialTimer, u8 arg2, s32 group) {
-    func_1519E688();
-    func_1519D030(owner, 3, 0x12C, 0, arg2, group);
-    func_1519D030(owner, 4, 0x12C, 0, arg2, group);
+void joint_trail_pair_start(void *owner, s16 initialTimer, u8 arg2, s32 group) {
+    joint_trail_pair_stop();
+    joint_trail_create(owner, 3, 0x12C, 0, arg2, group);
+    joint_trail_create(owner, 4, 0x12C, 0, arg2, group);
     timer_callback_object_create_without_draw_callback(initialTimer, 6, -1, 1, 3, 0, arg2, group);
 }
 typedef struct Game1CA420OwnerLink {
@@ -716,7 +716,7 @@ typedef struct Game1CA420OwnerLink {
     s32 value;
 } Game1CA420OwnerLink;
 
-void func_1519E464(TimedEffect *arg0) {
+void joint_trail_restart_update(TimedEffect *arg0) {
     struct {
         s32 result;
         u8 pad4[3];
@@ -734,7 +734,7 @@ void func_1519E464(TimedEffect *arg0) {
     }
     if (locals.remove == 0 && locals.link->actor->jointMatrices != 0) {
         locals.remove = 1;
-        locals.result = func_1519D030(locals.link->actor, locals.link->value, arg0->timer,
+        locals.result = joint_trail_create(locals.link->actor, locals.link->value, arg0->timer,
                                arg0->flags & 1, arg0->unk_0C, arg0->link.group);
         if (locals.result != 0) {
             if (attached_effect_find_object(locals.link->actor->attachedEffects, arg0, 0) != 0) {
@@ -748,7 +748,7 @@ void func_1519E464(TimedEffect *arg0) {
     }
 }
 
-void func_1519E570(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void joint_trail_restart_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1CA420Link *link;
 
     link = (Game1CA420Link *)(arg0 + 1);
@@ -768,40 +768,40 @@ void func_1519E570(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-void func_1519E61C(void *arg0, s32 arg1, u8 arg2) {
+void joint_trail_pair_event(void *arg0, s32 arg1, u8 arg2) {
     if ((arg2 == 0) || (arg2 == 9)) {
         effect_destroy(arg0);
     }
 }
-void func_1519E65C(s32 arg0) {
-    func_1519CF70(3);
-    func_1519CF70(4);
+void joint_trail_pair_expire(s32 arg0) {
+    joint_trail_stop(3);
+    joint_trail_stop(4);
 }
-void func_1519E688(void) {
-    func_1519CF70(3);
-    func_1519CF70(4);
+void joint_trail_pair_stop(void) {
+    joint_trail_stop(3);
+    joint_trail_stop(4);
     trail_effect_send_event((u8 *)0, 9);
 }
-void func_1519E688(void);
+void joint_trail_pair_stop(void);
 void *memcpy(void *, const void *, u32);
 
-void func_1519E6BC(u8 *actor) {
+void joint_trail_pair_watch_animation(u8 *actor) {
     Game1CA420Link link;
     TimedEffect *result;
 
-    func_1519E688();
-    if (D_800E0920 == 0) {
+    joint_trail_pair_stop();
+    if (gJointTrailPairWatch == 0) {
         link.value = 0;
         link.actor = actor;
         link.generation = actor[0x3B];
         result = timer_callback_object_create_without_draw_callback(0x12C, -1, 9, 0, 4, 0xC, 0xFF, 0);
-        if ((D_800E0920 = result) != 0) {
+        if ((gJointTrailPairWatch = result) != 0) {
             memcpy(result + 1, &link, sizeof(link));
         }
     }
 }
 
-void func_1519E754(TimedEffect *arg0) {
+void joint_trail_pair_watch_update(TimedEffect *arg0) {
     Game1CA420OwnerLink *link;
     u8 remove;
 
@@ -818,17 +818,17 @@ void func_1519E754(TimedEffect *arg0) {
         if (link->actor->animationId.uh != 0x7C) {
             remove = 1;
             if (link->value > 200) {
-                func_1519E3BC(link->actor, 0x12C, arg0->unk_0C, arg0->link.group);
+                joint_trail_pair_start(link->actor, 0x12C, arg0->unk_0C, arg0->link.group);
             }
         }
     }
     if (remove != 0) {
-        D_800E0920 = 0;
+        gJointTrailPairWatch = 0;
         arg0->timer = -1;
         arg0->flags |= 1;
     }
 }
-void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void joint_trail_pair_watch_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_t6;
     EffectOwner *temp_v0;
 
@@ -840,7 +840,7 @@ void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
             u8 *owner = (u8 *)arg0;
 
             effect_destroy(owner);
-            D_800E0920 = 0;
+            gJointTrailPairWatch = 0;
         }
     } else if (temp_t6 == 0x2D) {
         if ((s32)temp_v0->actor == arg1->subject.address) {
@@ -857,21 +857,21 @@ void func_1519E818(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 /* Call context: timed_effect_free_later: unique active project prototype */
 /* Call context: actor_detach_effect: unique active project prototype */
 
-void func_1519E8CC(TimedEffect *arg0) {
+void joint_trail_restart_free_later(TimedEffect *arg0) {
     actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     timed_effect_free_later(arg0);
 }
-void func_1519E8F8(TimedEffect *arg0) {
+void joint_trail_restart_free(TimedEffect *arg0) {
     actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     timed_effect_free(arg0);
 }
 /* Call context: timed_effect_free_later: unique active project prototype */
 
-void func_1519E924(void *arg0) {
-    D_800E0920 = 0;
+void joint_trail_pair_watch_free_later(void *arg0) {
+    gJointTrailPairWatch = 0;
     timed_effect_free_later(arg0);
 }
-void func_1519E948(void *arg0) {
-    D_800E0920 = 0;
+void joint_trail_pair_watch_free(void *arg0) {
+    gJointTrailPairWatch = 0;
     timed_effect_free(arg0);
 }

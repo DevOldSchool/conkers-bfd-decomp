@@ -10,7 +10,7 @@
 
 void func_15103254(s32, s32, f32, void *, s32, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
-void func_15182670(u8, u8, u8, s32, s16, u8, u8, s32);
+void view_color_flash_create(u8, u8, u8, s32, s16, u8, u8, s32);
 f32 random_fraction(void);
 
 typedef struct Game209B50Secondary {
@@ -62,14 +62,14 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
         liquid_drop_emit(&packet.field00, &packet.position.x, 0, ((u8 *)&arg1)[3], group);
     }
     muzzle_flash_light_create(arg0, ((u8 *)&arg1)[3], group);
-    func_15182670(0xFF, 0xFF, 0xFF, ((random_u32() % 51U) + 0x96) & 0xFF,
+    view_color_flash_create(0xFF, 0xFF, 0xFF, ((random_u32() % 51U) + 0x96) & 0xFF,
                   (random_u32() % 5U) + 8, 0, ((u8 *)&arg1)[3], group);
 }
 
 void func_151DC6A0(void *, s32, s32);
 void *memcpy(void *, const void *, u32);
 
-void func_151DC8BC(void *arg0, s16 initialTimer, u8 arg2, u8 arg3, u8 arg4, s32 group) {
+void smoke_vent_create(void *arg0, s16 initialTimer, u8 arg2, u8 arg3, u8 arg4, s32 group) {
     struct {
         Vec3f header;
         f32 value;
@@ -98,7 +98,7 @@ typedef struct Game209B50SpawnState {
     u8 useTable;
 } Game209B50SpawnState;
 
-void func_151DC97C(TimedEffect *arg0) {
+void smoke_vent_update(TimedEffect *arg0) {
     Game209B50SpawnState *state;
     SpriteEffectParams packet;
 

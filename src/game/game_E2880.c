@@ -11,7 +11,7 @@
 void *memcpy(void *, const void *, u32);
 void func_151D2AB0(s32);
 
-void *func_150B53D0(Actor *arg0, s16 arg1, u8 arg2, s32 group) {
+void *actor_electric_shock_create(Actor *arg0, s16 arg1, u8 arg2, s32 group) {
     struct {
         void *owner;
         u8 selector;
@@ -58,10 +58,10 @@ typedef struct {
 } GameE2880Emitter;
 
 f32 random_fraction(void);
-void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
-void func_15107B78(void *, s16, s16, u8, s32);
+void *actor_electric_arc_create(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
+void actor_spark_burst_create(void *, s16, s16, u8, s32);
 
-void func_150B54A8(TimedEffect *arg0) {
+void actor_electric_shock_update(TimedEffect *arg0) {
     u32 first;
     u32 second;
     u8 color[4];
@@ -74,7 +74,7 @@ void func_150B54A8(TimedEffect *arg0) {
         arg0->timer = -1;
         return;
     }
-    func_1502EA98(owner, 0xFF, 0xFF, 0xFF, 0x1E, 0, 0xA);
+    actor_request_tint(owner, 0xFF, 0xFF, 0xFF, 0x1E, 0, 0xA);
     state->first += (0.256f + random_fraction() * 0.296f) * gFrameTimeStep;
     while (state->first > 1.0f) {
         color[0] = 0xBA;
@@ -83,7 +83,7 @@ void func_150B54A8(TimedEffect *arg0) {
         color[3] = random_u32() % 126U + 0x82;
         first = random_u32();
         second = random_u32();
-        func_15107700(owner, (s16)(first & 0xFF), (s16)(second % 101U - 0x3F),
+        actor_electric_arc_create(owner, (s16)(first & 0xFF), (s16)(second % 101U - 0x3F),
                       (s16)((random_u32() & 0xF) + 0xF), 4, 129.0f,
                       random_fraction() * 75.0f + 35.0f, 0, 1, color, arg0->unk_0C, arg0->link.group);
         state->first -= 1.0f;
@@ -91,7 +91,7 @@ void func_150B54A8(TimedEffect *arg0) {
     state->second += (0.209f + random_fraction() * 0.18400002f) * gFrameTimeStep;
     while (state->second > 1.0f) {
         second = random_u32();
-        func_15107B78(owner, (s16)(second & 0xFF), (s16)(random_u32() % 101U - 0x3F), arg0->unk_0C, arg0->link.group);
+        actor_spark_burst_create(owner, (s16)(second & 0xFF), (s16)(random_u32() % 101U - 0x3F), arg0->unk_0C, arg0->link.group);
         state->second -= 1.0f;
     }
 }
@@ -99,17 +99,17 @@ void func_150B57C4(u8 *arg0) {
     func_151D2B4C(6);
 }
 
-void func_150B57E8(void *arg0) {
+void actor_electric_shock_free_later(void *arg0) {
     func_150B57C4(arg0);
     timed_effect_free_later(arg0);
 }
-void func_150B5814(void *arg0) {
+void actor_electric_shock_free(void *arg0) {
     func_150B57C4(arg0);
     timed_effect_free(arg0);
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void func_150B5840(u8 *arg0, u8 *arg1, u8 arg2) {
+void actor_electric_shock_event(u8 *arg0, u8 *arg1, u8 arg2) {
     s32 temp_t6;
     EffectOwner *temp_v0;
 

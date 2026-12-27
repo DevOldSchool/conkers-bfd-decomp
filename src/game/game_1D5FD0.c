@@ -140,6 +140,6 @@ void scatter_effect_event(ScatterEffect *arg0, s32 arg1, u8 arg2) {
 void (*gScatterEffectEmitCallbacks[])(ScatterEffect *, f32 *, f32, u8) = {
     (void (*)(ScatterEffect *, f32 *, f32, u8))func_151A91AC,
     (void (*)(ScatterEffect *, f32 *, f32, u8))func_151A9634,
-    (void (*)(ScatterEffect *, f32 *, f32, u8))func_1515AA84,
-    (void (*)(ScatterEffect *, f32 *, f32, u8))func_150B1EE0,
+    (void (*)(ScatterEffect *, f32 *, f32, u8))scatter_effect_emit_smoke_source,
+    (void (*)(ScatterEffect *, f32 *, f32, u8))scatter_effect_emit_smoke_vent,
 };

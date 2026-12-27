@@ -73,11 +73,11 @@ typedef struct {
     f32 field44;
 } Game1D2B10Particle;
 
-void *func_15149550(f32 *, u8, u8, u8, u8, s32);
+void *flame_create(f32 *, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 
-void func_151A5660(TimedEffect *arg0) {
+void flame_emitter_update(TimedEffect *arg0) {
     Game1D2B10Emitter *emitter;
     Game1D2B10Particle particle;
     f32 low;
@@ -193,7 +193,7 @@ void func_151A5660(TimedEffect *arg0) {
             particle.field40 = random_fraction() * emitter->field40Range + emitter->field40Base;
             particle.field44 = random_fraction() * emitter->field44Range + emitter->field44Base;
             particle.field2C = random_u32() % (emitter->field2CRange + 1) + emitter->field2CBase;
-            func_15149550(&particle.position.x, 10, 0, 0, arg0->unk_0C, arg0->link.group);
+            flame_create(&particle.position.x, 10, 0, 0, arg0->unk_0C, arg0->link.group);
             emitter->pending -= 1.0f;
         } while (emitter->pending > 1.0f);
     }
@@ -278,7 +278,7 @@ typedef struct Game1D3420Object {
     u8 active;
 } Game1D3420Object;
 
-void func_151A6068(Game1D3420Object *, s32, u8, u8, u8, s32);
+void light_column_create(Game1D3420Object *, s32, u8, u8, u8, s32);
 
 typedef struct Game1D3420Message {
     s32 count;
@@ -296,7 +296,7 @@ typedef struct Game1D3420Target {
     s32 value;
 } Game1D3420Target;
 
-void func_151A5F70(TimedEffect *arg0, void *arg1, u8 arg2) {
+void light_column_event(TimedEffect *arg0, void *arg1, u8 arg2) {
     Game1D3420Message *msg = arg1;
     s32 i;
     s32 found;
@@ -315,7 +315,7 @@ void func_151A5F70(TimedEffect *arg0, void *arg1, u8 arg2) {
         }
         if (found != 0) {
             if (target->object->active == 1) {
-                func_151A6068(target->object, target->argument, target->flags & 1, target->flags & 2, arg0->unk_0C, arg0->link.group);
+                light_column_create(target->object, target->argument, target->flags & 1, target->flags & 2, arg0->unk_0C, arg0->link.group);
                 target->object->active = 0;
                 target->value = msg->value;
             }
@@ -343,7 +343,7 @@ s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 #define RANDOM_U8() ((u8)random_u32())
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void func_151A6068(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
+void light_column_create(Game1D3420Object *owner, s32 visibility, u8 arg2, u8 enabled, u8 arg4, s32 group) {
     BeamEffectParams spawn;
     Game1D3420Extension extension;
     Game1D3420Effect *result;

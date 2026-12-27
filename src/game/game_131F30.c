@@ -120,7 +120,7 @@ typedef struct Game104C44Actor {
     Game104C44State state;
 } Game104C44Actor;
 
-void func_15104C44(Game104C44Actor *arg0) {
+void electric_arc_emitter_update(Game104C44Actor *arg0) {
     Game104C44State *state;
 
     state = &arg0->state;
@@ -183,7 +183,7 @@ typedef struct struct205 { u8 pad0[0x14]; u8 unk14; } struct205;
 typedef struct struct206 { struct205 *owner; u16 unk4; u8 pad6[2]; s16 unk8; u8 padA[2]; u8 unkC; u8 padD[0x63]; s32 *unk70; } struct206;
 typedef struct struct207 { u8 pad0[0x28]; struct206 *unk28; } struct207;
 
-void func_15104FF8(struct207 *arg0, s32 arg1, u8 arg2) {
+void electric_arc_emitter_event(struct207 *arg0, s32 arg1, u8 arg2) {
     struct206 *m = (struct206 *)&arg0->unk28;
     if ((arg2 == 0x38) && (m->owner->unk14 == 1)) {
         m->unk8 = 300;
@@ -224,9 +224,9 @@ typedef struct Game131F30Spark {
     s16 *shape;
     s32 unk_70;             // of event 0x38
 } Game131F30Spark;
-s32 func_15106F98(Vec3f *, Vec3f *, s32, Game131F30Burst *, f32, u8, u8, s32);
+s32 electric_arc_chain_create(Vec3f *, Vec3f *, s32, Game131F30Burst *, f32, u8, u8, s32);
 
-void func_151050B0(TimedEffect *arg0) {
+void electric_rectangle_update(TimedEffect *arg0) {
     Game131F30Spark *spark;
     Game131F30Burst burst;
     Vec3f from;
@@ -280,7 +280,7 @@ void func_151050B0(TimedEffect *arg0) {
                 to.x = spark->points[second].x + spark->spans[second].x * t;
                 to.y = spark->points[second].y + spark->spans[second].y * t;
                 to.z = spark->points[second].z + spark->spans[second].z * t;
-                func_15106F98(&from, &to, 3, &burst, 0.32500002f, 2, arg0->unk_0C, arg0->link.group);
+                electric_arc_chain_create(&from, &to, 3, &burst, 0.32500002f, 2, arg0->unk_0C, arg0->link.group);
                 spark->pending -= 1.0f;
             } while (spark->pending > 1.0f);
         }
@@ -292,7 +292,7 @@ void func_1510550C(s32 arg0, s32 arg1, u8 arg2) {
         effect_destroy((u8 *)arg0);
     }
 }
-void func_15105548(TimedEffect *arg0, s32 *arg1, u8 arg2) {
+void electric_rectangle_event(TimedEffect *arg0, s32 *arg1, u8 arg2) {
     Game131F30Spark *temp_v0;
 
     temp_v0 = (Game131F30Spark *)(arg0 + 1);
@@ -374,13 +374,13 @@ void func_1510558C(Game131F30Emitter *arg0) {
 }
 
 
-void func_151058B4(TimedEffect *);
+void electric_danger_emit_burst(TimedEffect *);
 
-void func_15105848(TimedEffect *arg0, s32 arg1, u8 arg2) {
+void electric_danger_event(TimedEffect *arg0, s32 arg1, u8 arg2) {
     u8 *part = (u8 *)(arg0 + 1);
 
     if ((s32)arg2 == 0x38) {
-        func_151058B4(arg0);
+        electric_danger_emit_burst(arg0);
         part[0xC] = part[0xC] | 1;
         return;
     }
@@ -419,7 +419,7 @@ void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
-void func_151058B4(TimedEffect *arg0) {
+void electric_danger_emit_burst(TimedEffect *arg0) {
     f32 count;
     Game131F30Handle *handle;
     Game131F30Motion *m;
@@ -477,7 +477,7 @@ void func_151058B4(TimedEffect *arg0) {
 }
 void bot_add_danger_area(f32, f32, f32, s32);
 
-void func_15105BC8(TimedEffect *arg0) {
+void electric_danger_update(TimedEffect *arg0) {
     s16 *shape;
 
     if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {

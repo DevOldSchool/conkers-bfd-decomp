@@ -21,7 +21,7 @@ void level_wmp_tank_camera_update(Camera *arg0) {
     if ((actor->xz_velocity < 50.0f) && (arg0->collisionFree == 0)) {
         targetDistance = arg0->targetDistance;
         if ((0.5f * targetDistance) < (arg0->distance - targetDistance)) {
-            func_15128774(arg0, actor);
+            camera_place_on_actor(arg0, actor);
         }
     }
 }

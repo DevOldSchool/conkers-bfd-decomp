@@ -20,7 +20,7 @@ typedef struct {
     f32 field_10;
 } Game1CDEC0Packet;
 
-void func_151A0A10(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
+void ground_bits_ring_create(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
     TimedEffect *temp_v0_2;
     Game1CDEC0Packet packet;
     s32 temp_v0;
@@ -58,18 +58,18 @@ typedef struct Game1CDEC0Emitter {
     Game1CDEC0Packet packet;
 } Game1CDEC0Emitter;
 
-void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32,
+void arc_run_point_callback(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32,
                    s32, u8);
 f32 random_fraction(void);
 
-void func_151A0AF8(Game1CDEC0Emitter *arg0) {
+void ground_bits_ring_update(Game1CDEC0Emitter *arg0) {
     Game1CDEC0Packet *packet;
 
     arg0->packet.field_10 += 0.17500001f * gFrameTimeStep;
     if (arg0->packet.field_10 > 1.0f) {
         packet = &arg0->packet;
         do {
-            func_1514C678(packet->field_0, packet->groundY,
+            arc_run_point_callback(packet->field_0, packet->groundY,
                           *(s32 *)&packet->field_8,
                           (random_fraction() * 25.0f) + 15.0f, 0, 0xFF, 5, 4,
                           *(u8 *)&packet->field_C, 0.0f, 0, arg0->field_C);
@@ -77,7 +77,7 @@ void func_151A0AF8(Game1CDEC0Emitter *arg0) {
         } while (packet->field_10 > 1.0f);
     }
 }
-s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
+s32 arc_point_throw_ground_bit(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
                   s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
     Game1944C0MovingEffectParams particle;

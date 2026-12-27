@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_child_chain_render_lists.md
  */
 
-/* Call context: func_150D278C: unique active declaration in the allowed source */
-void func_150D278C(s32, void *, u8, s32);
+/* Call context: beam_fan_create: unique active declaration in the allowed source */
+void beam_fan_create(s32, void *, u8, s32);
 
 typedef struct GameFFBA0Timer {
     s32 arg;
@@ -21,12 +21,12 @@ typedef struct GameFFBA0Timer {
     u8 key;
 } GameFFBA0Timer;
 
-void func_150D26F0(TimedEffect *arg0) {
+void beam_fan_emitter_update(TimedEffect *arg0) {
     GameFFBA0Timer *state = (GameFFBA0Timer *)(arg0 + 1);
 
     if (((GameFFBA0Timer *)(arg0 + 1))->flags & 1) {
         if ((state->countdown -= gFrameTicks) < 0) {
-            func_150D278C(state->arg, state->data, arg0->unk_0C, arg0->link.group);
+            beam_fan_create(state->arg, state->data, arg0->unk_0C, arg0->link.group);
             state->countdown = state->baseDelay + (random_u32() % (u32)(state->delayRange + 1));
         }
     }
@@ -34,7 +34,7 @@ void func_150D26F0(TimedEffect *arg0) {
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-void func_150D278C(s32 arg0, void *arg1, u8 arg2, s32 group) {
+void beam_fan_create(s32 arg0, void *arg1, u8 arg2, s32 group) {
     u8 packet[0x60];
     u8 *object;
 
@@ -94,7 +94,7 @@ typedef struct GameFFBA0Spark {
     f32 field2C;
 } GameFFBA0Spark;
 
-void func_150D2924(TimedEffect *arg0) {
+void beam_fan_update(TimedEffect *arg0) {
     GameFFBA0Emitter *emitter = (GameFFBA0Emitter *)(arg0 + 1);
     BeamEffectParams spawn;
     s16 *record;
@@ -286,12 +286,12 @@ s32 func_150D317C(BeamEffect *arg0) {
     }
     return 0;
 }
-void func_150D278C(s32, void *, u8, s32);
+void beam_fan_create(s32, void *, u8, s32);
 
-void func_150D32FC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void beam_fan_emitter_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     GameFFBA0Timer *child = (GameFFBA0Timer *)(arg0 + 1);
 
     if (arg2 == 0x34 && child->key == arg1->subject.key) {
-        func_150D278C(child->arg, child->data, arg0->unk_0C, arg0->link.group);
+        beam_fan_create(child->arg, child->data, arg0->unk_0C, arg0->link.group);
     }
 }

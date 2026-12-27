@@ -44,7 +44,7 @@ void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void *bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, f32 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-void func_150FED30(Actor *owner, s32 arg1, s32 group) {
+void actor_gun_fire_bullet(Actor *owner, s32 arg1, s32 group) {
     f32 position[3];
     f32 endpoint[3];
     f32 direction[3];
@@ -139,7 +139,7 @@ void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void slow_bullet_create(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, void *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
 
-void func_150FF084(Actor *owner, s32 arg1, s32 group) {
+void actor_gun_fire_slow_bullet(Actor *owner, s32 arg1, s32 group) {
     f32 position[3];
     f32 endpoint[3];
     f32 direction[3];

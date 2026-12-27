@@ -42,7 +42,7 @@ typedef struct TimedEffect {
     u8 unk_24[4];
 } TimedEffect;              // size 0x28
 
-/* Payload of the TimedEffect with tickCallback 0x20: func_151CF898 makes it, func_150AF328 reads it. */
+/* Payload of the TimedEffect with tickCallback 0x20: ground_vapor_create_near_camera makes it, ground_vapor_update reads it. */
 typedef struct GameAF328State {
     Vec3f position;         // where the particles start
     f32 counter;            // grows each update; past 1.0 particles are made
@@ -937,7 +937,7 @@ typedef struct FlareBeamEffect {
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
-/* What func_151AF6D4 and func_150CBF80 make through beam_effect_create_on_ground: a beam that grows until its timer has
+/* What func_151AF6D4 and actor_create_ground_colored_puff make through beam_effect_create_on_ground: a beam that grows until its timer has
  * come down to `duration`. */
 typedef struct BeamSprayTail {
     s16 duration;
@@ -1017,7 +1017,7 @@ typedef struct BloodSprayEffect {
     s16 timer;
     u16 unk_44;
     s8 unk_46;              // row of gBloodSprayUpdateCallbacks, -1 for none
-    s8 shapeCallback;              // row of D_80089B38, -1 for none
+    s8 shapeCallback;              // row of gBloodSprayEmitCallbacks, -1 for none
     s8 scaleCallback;              // row of gBloodSprayPowerCallbacks, -1 for none
     u8 unk_49[3];
     f32 rate;
@@ -1313,13 +1313,13 @@ typedef struct Game1BA670Record {
     Game1BA670Group *unk_8;
 } Game1BA670Record;
 
-/* D_800AA8B4: the sprite kinds of the digits 0 to 9; func_151BF340 copies the whole struct and reads values[digit]. */
+/* D_800AA8B4: the sprite kinds of the digits 0 to 9; lives_display_create copies the whole struct and reads values[digit]. */
 typedef struct Game1EC390Kinds {
     s32 values[10];
 } Game1EC390Kinds;
 
 /* D_800A636C: the emitter preset of bubble_emitter_create_for_zone, 0x34 bytes. rate and randomRate go to the emitter descriptor; the
- * rest is copied to its payload, which func_1515AA84 and func_1515AB88 read. */
+ * rest is copied to its payload, which scatter_effect_emit_smoke_source and func_1515AB88 read. */
 typedef struct Game1865D0EmitterPreset {
     f32 rate;
     f32 randomRate;
@@ -1348,7 +1348,7 @@ typedef struct Game15D730Bounce {
 } Game15D730Bounce;
 
 /* The payload of the sprites that sprite_effect_damp_vertical_and_test_landing and sprite_effect_damp_horizontal_and_test_landing slow down and func_151319C4 lets hit the ground
- * (update rows 0x1C and 0x1D). func_151C5F44 makes one with row 0x1D. */
+ * (update rows 0x1C and 0x1D). stuffing_sprite_create makes one with row 0x1D. */
 typedef struct Game15D730FallPayload {
     f32 damping;
     u8 unk_04[4];
@@ -1477,7 +1477,7 @@ typedef struct Game1BC650DispatchDescriptor {
     s32 value;
 } Game1BC650DispatchDescriptor;
 
-/* D_80095FA0: an emitter template of func_150139AC (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
+/* gFlameEmitterTemplates: an emitter template of zone_create_flame_emitter (game_40490), 0x38 bytes; the level object's word 0x18 picks one. */
 typedef struct Game40490EmitterTemplate {
     f32 scale;
     f32 values4[4];
@@ -1490,7 +1490,7 @@ typedef struct Game40490EmitterTemplate {
     u8 pad35[3];
 } Game40490EmitterTemplate;
 
-/* D_800A9020 to D_800A925C: the surface impact tables that func_151ABE40 and func_151AC078 (game_1D92F0) and
+/* D_800A9020 to D_800A925C: the surface impact tables that surface_splash_create and func_151AC078 (game_1D92F0) and
  * func_151AC61C (game_1D9A00) read. A selection row names a row in each of the other tables, -1 for none. */
 typedef struct Game1D92F0Selection {
     s8 first, firstStyle, second, secondStyle, third;
@@ -1569,7 +1569,7 @@ typedef struct Game1D6570Preset {
 /* The callback tables of the particle emitter code that stand with those presets (game_data_8008F980.c). Each type
  * is the call its one reader makes: scatter_effect_update of game_1D5FD0 calls gScatterEffectTestCallbacks[testCallback](effect) and tests
  * the result; func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex](effect, callbackIndex) and uses no result;
- * func_151A9834 of game_1D6570 calls D_8008FA60[kind](position, surface, value, kind byte, value). */
+ * ground_points_run_callback of game_1D6570 calls gGroundPointCallbacks[kind](position, surface, value, kind byte, value). */
 struct ScatterEffect;
 struct Game1D6510State;
 typedef s32 (*Game1D5FD0TestCallback)(struct ScatterEffect *);
@@ -1586,7 +1586,7 @@ typedef struct Game1D6570Choices {
 } Game1D6570Choices;
 
 /* D_800A0960: where and how large the six-beam light effect of game_FF0E0 stands; a level script sends one row to
- * the effect as message 0x32 (func_1509D8FC of game_CA630), and func_150D1F6C copies it. */
+ * the effect as message 0x32 (func_1509D8FC of game_CA630), and rotating_lights_event copies it. */
 typedef struct GameFF0E0Placement {
     Vec3f position;
     f32 scale;
@@ -1619,7 +1619,7 @@ typedef struct Game108320Payload {
     f32 *alpha;             // 0 to 255
 } Game108320Payload;
 
-/* The bursts of func_150F9BB0 (game_127060) and func_151BD828 (game_1E9A30): a timed effect that lists two
+/* The bursts of twin_jets_create_timed (game_127060) and twin_jets_create (game_1E9A30): a timed effect that lists two
  * flickering beams and two flares, and what each of those keeps. */
 typedef struct Game127060BurstData {
     void *owner;
@@ -1687,13 +1687,13 @@ typedef struct Game177B50Motion {
     Vec3f velocity;         // x: gravity, added to direction.y; y: damping of direction per tick
 } Game177B50Motion;
 
-/* The payload of the text effects that func_150CFF10 makes. */
+/* The payload of the text effects that caption_create makes. */
 typedef struct GameFD1D0TextCursor {
     u8 field_0;
     u8 pad1[7];
     u8 flags;
     u8 pad9[3];
-    s32 field_C;            // the string that func_150CFE3C copies from
+    s32 field_C;            // the string that caption_copy_line copies from
     u8 *cursor;
     u8 width;
     u8 page;
@@ -1778,13 +1778,13 @@ typedef struct Game19A8B0Motion {
     struct TriggerVolume *link;
 } Game19A8B0Motion;
 
-/* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: func_151B2060 makes it. */
+/* What follows the TimedEffect that holds the ropes of `actor`, some of them to `other`: reins_create makes it. */
 typedef struct Game1DF510Grip {
     struct Actor *actor;
     u8 actorKey;            // the unique_id of actor
     struct Actor *other;
     u8 otherKey;
-    u8 state;               // from func_151B22F4
+    u8 state;               // from reins_get_state
     void *effects[3];       // the ropes
     void *line;
 } Game1DF510Grip;           // size 0x20
@@ -1906,7 +1906,7 @@ typedef struct Game1890A0Effect {
     s32 field48;
 } Game1890A0Effect;
 
-/* The payload of the beam that func_150EEF80 makes from one actor to another, and the parts that go with it. */
+/* The payload of the beam that lightning_beam_create makes from one actor to another, and the parts that go with it. */
 typedef struct Game11C2B0PartHandle {
     u8 unk_0[0x60];
     void *unk_60;
@@ -1954,7 +1954,7 @@ typedef struct Game12E540LinkState {
     BeamEffect *parent;
 } Game12E540LinkState;
 
-/* The payload of the timed effect that func_1501175C makes: a beam and a light that stay on an actor. */
+/* The payload of the timed effect that actor_create_underside_beam makes: a beam and a light that stay on an actor. */
 typedef struct Game3E890Controller {
     struct Actor *owner;
     u8 id;                  // the unique_id of owner
@@ -2046,7 +2046,7 @@ typedef struct CharacterFlamethrowerListNode {
     struct CharacterFlamethrowerListNode *previous;
 } CharacterFlamethrowerListNode;
 
-/* A panel of the list at D_800E08E8; texture_scroll_create makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
+/* A panel of the list at gTextureScrollTail; texture_scroll_create makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
 typedef struct CharacterFlamethrowerPanel {
     CharacterFlamethrowerListNode links;
     s16 identity;
@@ -2065,7 +2065,7 @@ typedef struct CharacterFlamethrowerPanel {
     u8 unk_3A[2];
 } CharacterFlamethrowerPanel;
 
-/* Payload of a FlareBeamEffect with update row 2 of gBeamEffectUpdateCallbacks, func_1518A094, that func_15189FF0 makes: both ends follow a joint of an actor. */
+/* Payload of a FlareBeamEffect with update row 2 of gBeamEffectUpdateCallbacks, flare_beam_update_on_joint, that flare_beam_create_on_joint makes: both ends follow a joint of an actor. */
 typedef struct Game18A094Inner {
     f32 posA[3];
     f32 posB[3];

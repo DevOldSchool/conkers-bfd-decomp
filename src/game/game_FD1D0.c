@@ -8,13 +8,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_text_view_descriptor_groups.md
  */
 
-u8 *func_150CFD20(u8 *arg0) {
+u8 *caption_find_line_end(u8 *arg0) {
     while (*arg0 != 0xBD && *arg0 != 0) {
         arg0++;
     }
     return arg0;
 }
-u8 *func_150CFD5C(u8 *arg0) {
+u8 *caption_find_end(u8 *arg0) {
     if (*arg0 != 0) {
         do {
             arg0 += 1;
@@ -22,22 +22,22 @@ u8 *func_150CFD5C(u8 *arg0) {
     }
     return arg0;
 }
-s32 func_150CFD84(s32 arg0, s32 *arg1) {
+s32 caption_get_line_length(s32 arg0, s32 *arg1) {
     s32 temp_v0;
 
-    temp_v0 = (s32)func_150CFD20((u8 *)arg0);
+    temp_v0 = (s32)caption_find_line_end((u8 *)arg0);
     *arg1 = temp_v0;
     return temp_v0 - arg0;
 }
-s32 func_150CFDB8(u8 *arg0) {
+s32 caption_get_longest_line(u8 *arg0) {
     s32 max;
     u8 *end;
     s32 next;
 
     max = 0;
-    end = func_150CFD5C(arg0);
+    end = caption_find_end(arg0);
     while (arg0 < end) {
-        s32 value = func_150CFD84((s32)arg0, &next);
+        s32 value = caption_get_line_length((s32)arg0, &next);
 
         if (max < value) {
             max = value;
@@ -56,27 +56,27 @@ typedef struct GameFD1D0State {
     GameFD1D0TextCursor text;
 } GameFD1D0State;
 
-void func_150CFE3C(GameFD1D0State *arg0) {
+void caption_copy_line(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *text = &arg0->text;
 
     memcpy(text->buffers[text->page], (void *)text->field_C, text->width);
     text->buffers[text->page][text->width] = 0;
 }
-void func_150CFE3C(GameFD1D0State *);
+void caption_copy_line(GameFD1D0State *);
 
-void func_150CFE98(GameFD1D0State *arg0) {
+void caption_show_next_line(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *text;
 
     text = &arg0->text;
     if (*text->cursor != 0) {
         text->field_C = (s32)(text->cursor + 1);
-        text->width = func_150CFD84(text->field_C, (s32 *)&text->cursor);
+        text->width = caption_get_line_length(text->field_C, (s32 *)&text->cursor);
         text->page ^= 1;
-        func_150CFE3C(arg0);
+        caption_copy_line(arg0);
         text->flags |= 1;
     }
 }
-s32 func_150CFDB8(u8 *);
+s32 caption_get_longest_line(u8 *);
 struct GameFD1D0Object;
 
 typedef struct {
@@ -98,7 +98,7 @@ typedef struct {
     u8 pad_26[2];
 } GameFD1D0Packet;
 
-struct GameFD1D0Object *func_150CFF10(u8 arg0, u8 *arg1, s16 initialTimer, s32 arg3,
+struct GameFD1D0Object *caption_create(u8 arg0, u8 *arg1, s16 initialTimer, s32 arg3,
                                       s8 arg4, u8 arg5, u8 arg6, s32 group) {
     GameFD1D0Packet packet;
     GameFD1D0State *obj;
@@ -112,11 +112,11 @@ struct GameFD1D0Object *func_150CFF10(u8 arg0, u8 *arg1, s16 initialTimer, s32 a
     packet.field_4 = arg1;
     packet.field_C = arg1;
     packet.field_0 = arg0;
-    packet.field_14 = func_150CFD84((s32)arg1, &packet.field_10);
+    packet.field_14 = caption_get_line_length((s32)arg1, &packet.field_10);
     packet.field_18 = 0;
     packet.field_1C = 0;
     packet.field_20 = 0;
-    len1 = func_150CFDB8(arg1) + 1;
+    len1 = caption_get_longest_line(arg1) + 1;
     obj = timer_callback_object_create(initialTimer, -1, -1, 5, 3, 0x47, arg3 + 0x28 + len1 * 2, arg6, group);
     if (obj != NULL) {
         text = &obj->text;
@@ -126,18 +126,18 @@ struct GameFD1D0Object *func_150CFF10(u8 arg0, u8 *arg1, s16 initialTimer, s32 a
         *(u8 **)(((u8 *)text) + 0x1C) = *(u8 **)(((u8 *)text) + 0x18) + len1;
         **(u8 **)(((u8 *)text) + 0x18) = 0;
         **(u8 **)(((u8 *)text) + 0x1C) = 0;
-        func_150CFE3C(obj);
+        caption_copy_line(obj);
     }
     return (struct GameFD1D0Object *)obj;
 }
 typedef s32 (*GameFD1D0EntryCallback)(GameFD1D0State *);
 
-extern GameFD1D0EntryCallback D_800888A0[];
+extern GameFD1D0EntryCallback gCaptionDrawCallbacks[];
 
-s32 func_150D0034(s32 arg0, GameFD1D0State *arg1, s32 arg2) {
+s32 caption_draw(s32 arg0, GameFD1D0State *arg1, s32 arg2) {
     GameFD1D0TextCursor *text = &arg1->text;
 
-    if ((text->handler != -1) && (D_800888A0[text->handler](arg1) == 0)) {
+    if ((text->handler != -1) && (gCaptionDrawCallbacks[text->handler](arg1) == 0)) {
         arg1->field_0E = -1;
         return arg0;
     }
@@ -147,18 +147,18 @@ s32 func_150D0034(s32 arg0, GameFD1D0State *arg1, s32 arg2) {
 
 typedef void (*GameFD1D0Callback)(GameFD1D0State *);
 
-void func_150CFE98(GameFD1D0State *);
-extern GameFD1D0Callback D_800888B0[];
+void caption_show_next_line(GameFD1D0State *);
+extern GameFD1D0Callback gCaptionEventCallbacks[];
 
-void func_150D00C0(GameFD1D0State *arg0, u8 *arg1, u8 arg2) {
+void caption_event(GameFD1D0State *arg0, u8 *arg1, u8 arg2) {
     GameFD1D0Callback callback;
 
     if (arg2 == 0x51) {
         if (*arg1 == arg0->text.field_0) {
-            func_150CFE98(arg0);
+            caption_show_next_line(arg0);
         }
     } else {
-        callback = D_800888B0[arg0->text.mode];
+        callback = gCaptionEventCallbacks[arg0->text.mode];
         if (callback != 0) {
             callback(arg0);
         }
@@ -181,20 +181,20 @@ typedef struct GameFD1D0SmallByteSlot {
     u8 pad5[4];
 } GameFD1D0SmallByteSlot;
 
-GameFD1D0Object *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
+GameFD1D0Object *caption_create(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
-void func_150D0134(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
+void caption_create_subtitle(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     GameFD1D0Object *object;
     GameFD1D0ByteSlot slot;
 
     slot.value = 0;
-    object = func_150CFF10(arg0, arg1, initialTimer, 8, 0, 0, arg3, group);
+    object = caption_create(arg0, arg1, initialTimer, 8, 0, 0, arg3, group);
     if (object != 0) {
         memcpy(object->field_48, &slot.value, 1);
     }
 }
 
-s32 func_150D01A0(GameFD1D0State *arg0) {
+s32 caption_draw_subtitle(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *text = &arg0->text;
     s8 *state = text->state;
     u8 alpha;
@@ -227,19 +227,19 @@ typedef struct {
     u8 pad6[2];
 } GameFD1D0ValuePacket;
 
-void func_150D02B4(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
+void caption_create_typed(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     GameFD1D0Object *object;
     GameFD1D0ValuePacket packet;
 
     packet.width = 0;
     packet.value = 0.0f;
-    object = func_150CFF10(arg0, arg1, initialTimer, 8, 1, 0, arg3, group);
+    object = caption_create(arg0, arg1, initialTimer, 8, 1, 0, arg3, group);
     if (object != 0) {
         memcpy(object->field_48, &packet, sizeof(packet));
     }
 }
 
-s32 func_150D032C(GameFD1D0State *arg0) {
+s32 caption_draw_typed(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *view;
     GameFD1D0ValuePacket *state;
     u8 text[0x50];
@@ -270,17 +270,17 @@ s32 func_150D032C(GameFD1D0State *arg0) {
     hud_queue_layout_at(0xF, 0xBE, 0x80, text);
     return 1;
 }
-void func_150D04C4(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
+void caption_create_white(u8 arg0, u8 *arg1, s16 initialTimer, u8 arg3, s32 group) {
     GameFD1D0SmallByteSlot slot;
     GameFD1D0Object *object;
 
     slot.value = 0;
-    object = func_150CFF10(arg0, arg1, initialTimer, 8, 2, 0, arg3, group);
+    object = caption_create(arg0, arg1, initialTimer, 8, 2, 0, arg3, group);
     if (object != 0) {
         memcpy(object->field_48, &slot.value, 1);
     }
 }
-s32 func_150D0534(GameFD1D0State *arg0) {
+s32 caption_draw_white(GameFD1D0State *arg0) {
     GameFD1D0TextCursor *text = &arg0->text;
     s8 *state = text->state;
     u8 alpha;
@@ -312,13 +312,13 @@ s32 func_150D0534(GameFD1D0State *arg0) {
  * This unit's complete .data section, 0x800888A0-0x800888B8 plus end-of-object padding to 0x800888C0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 func_150D01A0(GameFD1D0State *);
-s32 func_150D0534(GameFD1D0State *);
+s32 caption_draw_subtitle(GameFD1D0State *);
+s32 caption_draw_white(GameFD1D0State *);
 
-GameFD1D0EntryCallback D_800888A0[] = {
-    func_150D01A0,
-    func_150D032C,
-    func_150D0534,
+GameFD1D0EntryCallback gCaptionDrawCallbacks[] = {
+    caption_draw_subtitle,
+    caption_draw_typed,
+    caption_draw_white,
     (GameFD1D0EntryCallback)func_151D7000,
 };
-GameFD1D0Callback D_800888B0[] = { NULL, (GameFD1D0Callback)func_151D70CC };
+GameFD1D0Callback gCaptionEventCallbacks[] = { NULL, (GameFD1D0Callback)caption_follow_owner_event };

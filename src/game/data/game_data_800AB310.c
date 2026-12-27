@@ -9,7 +9,7 @@
  * game_2062D0 reads (0x800AB320, a 16-byte address).
  * Candidates: game_2062D0, which does not read it, or an object of its own;
  * no other unit links between the two.
- * Read by: game_1BDC20 (body_drip_update), game_1DD500 (func_151B0B88).
+ * Read by: game_1BDC20 (body_drip_update), game_1DD500 (bite_blood_update).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 

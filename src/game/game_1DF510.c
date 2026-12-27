@@ -20,13 +20,13 @@ const Vec3f D_800AA35C = { 12.0f, 0.0f, 0.0f };
 const Vec3f D_800AA368 = { 27.0f, 42.0f, 0.0f };
 const Vec3f D_800AA374 = { -27.0f, 42.0f, 0.0f };
 
-void func_151B222C();
+void reins_destroy_ropes();
 
 void bzero(void *, s32);
 void *memcpy(void *, const void *, u32);
 s32 actor_find_by_id(u8, void *);
 
-void func_151B2060(Actor *actor) {
+void reins_create(Actor *actor) {
     s32 id;
     Game1DF510Grip packet;
     u8 *object;
@@ -46,11 +46,11 @@ void func_151B2060(Actor *actor) {
         }
     }
 }
-s32 func_151B22F4();
-void func_151B2348();
-void func_151B2690();
+s32 reins_get_state();
+void reins_create_held_ropes();
+void reins_create_loose_ropes();
 
-void func_151B2100(void *owner) {
+void reins_update(void *owner) {
     Game1DF510Grip *temp_v1;
     Actor *temp_a1;
     Actor *actor;
@@ -67,23 +67,23 @@ void func_151B2100(void *owner) {
         return;
     }
     previous_state = temp_v1->state;
-    temp_v1->state = func_151B22F4(owner);
+    temp_v1->state = reins_get_state(owner);
     if (temp_v1->state != previous_state) {
-        func_151B222C(owner);
+        reins_destroy_ropes(owner);
         state = temp_v1->state;
         if (state == 1) {
-            func_151B2348(owner);
+            reins_create_held_ropes(owner);
             state = temp_v1->state;
         }
         if ((state == 2) || (state == 0)) {
-            func_151B2690(owner);
+            reins_create_loose_ropes(owner);
         }
     }
 }
-void func_151B220C() {
-    func_151B222C();
+void reins_destroy() {
+    reins_destroy_ropes();
 }
-void func_151B222C(TimedEffect *arg0) {
+void reins_destroy_ropes(TimedEffect *arg0) {
     u8 i = 0;
     Game1DF510Grip *slots = (Game1DF510Grip *)(arg0 + 1);
     void *effect;
@@ -102,15 +102,15 @@ void func_151B222C(TimedEffect *arg0) {
     }
 }
 
-void func_151B229C(void *arg0) {
-    func_151B220C(arg0);
+void reins_free_later(void *arg0) {
+    reins_destroy(arg0);
     timed_effect_free_later(arg0);
 }
-void func_151B22C8(void *arg0) {
-    func_151B220C(arg0);
+void reins_free(void *arg0) {
+    reins_destroy(arg0);
     timed_effect_free(arg0);
 }
-s32 func_151B22F4(TimedEffect *arg0) {
+s32 reins_get_state(TimedEffect *arg0) {
     Actor *owner;
     Actor *entry;
 
@@ -149,7 +149,7 @@ typedef struct Game1DF510Request {
     u8 pad35[3];
 } Game1DF510Request;
 
-void func_151B2348(void *owner) {
+void reins_create_held_ropes(void *owner) {
     Actor *actor;
     Actor *other;
     Game1DF510Grip *slots;
@@ -233,7 +233,7 @@ void func_151B2348(void *owner) {
     }
 }
 
-void func_151B2690(void *owner) {
+void reins_create_loose_ropes(void *owner) {
     Actor *actor;
     Game1DF510Grip *slots;
     Game1DF510Request request;

@@ -370,7 +370,7 @@ void func_150C2804(s32 arg0, s32 arg1, s32 arg2, s16 arg3, u8 arg4, s32 group) {
 }
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
-void func_150C2898(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
+void blood_trail_impact_throw_drop_kind_6(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, BloodTrailEffect *arg6) {
     f32 sp6C[3];
     f32 sp60[3];
@@ -433,9 +433,9 @@ typedef struct GameEF410Emitter {
     f32 field28[4];
 } GameEF410Emitter;
 
-void *func_15149550(f32 *, u8, u8, u8, u8, s32);
+void *flame_create(f32 *, u8, u8, u8, u8, s32);
 
-void func_150C29F0(GameEF410Emitter *arg0) {
+void disc_flame_emitter_expire(GameEF410Emitter *arg0) {
     f32 *position;
     GameEF410Particle packet;
     f32 firstScale;
@@ -477,7 +477,7 @@ void func_150C29F0(GameEF410Emitter *arg0) {
     packet.field10 = 57.969f * secondScale;
     packet.field18 = 42.714f * secondScale;
     packet.field1C = 118.763f * secondScale;
-    func_15149550(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->group);
+    flame_create(packet.position, 0xA, 1, 0, arg0->fieldC, arg0->group);
     arg0->timerE = (random_u32() % 51U) + 25;
 }
 f32 math_atan2(f32, f32);
@@ -485,7 +485,7 @@ Vec3f *camera_get_position(s32);
 f32 angle_difference_radians(f32, f32);
 void *memcpy(void *, const void *, u32);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
-void func_150C2C00(GameEF410Emitter *arg0) {
+void distant_flame_emitter_update(GameEF410Emitter *arg0) {
     f32 *timer;
     Vec3f *vector;
     GameEF410Spawned *created;
@@ -533,7 +533,7 @@ void func_150C2C00(GameEF410Emitter *arg0) {
                     packet.field24 = random_u32() % 151U + 50;
                     packet.field38 = random_fraction() * 500.0f * 0.001f;
                     packet.field2C = random_u32() % 156U + 100;
-                    created = func_15149550(packet.position, 10, 1, 0, arg0->fieldC, arg0->group);
+                    created = flame_create(packet.position, 10, 1, 0, arg0->fieldC, arg0->group);
                     if (created != 0) {
                         memcpy(&created->unk_160, &angle, 4U);
                     }

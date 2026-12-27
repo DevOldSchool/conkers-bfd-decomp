@@ -45,7 +45,7 @@ void bzero(void *arg0, s32 arg1);
 void *memcpy(void *, const void *, u32);
 Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3);
 
-s32 func_15011D60(void *owner) {
+s32 zone_create_damage_stages(void *owner) {
     Game3F1F0State state;
     Game3F1F0Descriptor descriptor;
     u8 *object;
@@ -65,7 +65,7 @@ s32 func_15011D60(void *owner) {
     state.flag = flag;
 
     for (i = 0; i < 8; i++) {
-        state.values[i] = (s32)placed_object_find_by_id(D_800A1C00[i][state.index]);
+        state.values[i] = (s32)placed_object_find_by_id(gDamageStageObjectIds[i][state.index]);
     }
 
     state.unk3C = 0;

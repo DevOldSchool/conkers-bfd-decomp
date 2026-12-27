@@ -9,7 +9,7 @@
 f32 sinf(f32);
 f32 cosf(f32);
 
-void func_1512E4B0(Camera *state) {
+void camera_update_close_view(Camera *state) {
     s16 angle;
     Actor *temp_v0;
     s32 var_a1;

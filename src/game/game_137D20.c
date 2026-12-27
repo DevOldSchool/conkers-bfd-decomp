@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_table_runs.md
  */
 
-void func_1510A870(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_body_line_emitter_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *owner;
     s32 temp_v1;
 
@@ -24,7 +24,7 @@ void func_1510A870(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_1510A8CC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_twin_smoke_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *owner;
 
     owner = (EffectOwner *)(arg0 + 1);

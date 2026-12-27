@@ -16,7 +16,7 @@ typedef struct Game1227F0Indices {
  */
 const Game1227F0Indices D_800A1AB0 = { { 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 } };
 
-void func_151C970C(s32, void *);
+void tripwire_beam_send_command(s32, void *);
 
 void func_150F5340(void) {
     u8 var_s0;
@@ -25,7 +25,7 @@ void func_150F5340(void) {
     var_s0 = 0;
     indices = D_800A1AB0;
     for (var_s0 = 0; var_s0 < 0x11; var_s0++) {
-        func_151C970C(1, &gZones[indices.values[var_s0]]);
+        tripwire_beam_send_command(1, &gZones[indices.values[var_s0]]);
     }
     point_light_set_group_disabled(9, 1);
 }

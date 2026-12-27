@@ -531,7 +531,7 @@ void zone_light_start_effect(PointLight *arg0, s32 arg1) {
 }
 s32 osGetCount(void);
 
-void func_1500A990(s32 arg0) {
+void zone_ambient_start_color_cycle(s32 arg0) {
     f32 parameters[12];
     f32 fraction;
     s32 seed;
@@ -982,7 +982,7 @@ void (*gZoneLightEffectCallbacks[])(PointLight *arg0, s32 arg1) = {
     zone_light_start_loud_sparks,
 };
 void (*gZoneAmbientEffectCallbacks[])(s32 arg0) = {
-    NULL, ambient_light_create_pulse, func_1500A990, func_15011F20,
-    func_150120B0, func_15011FA0, NULL, NULL,
+    NULL, ambient_light_create_pulse, zone_ambient_start_color_cycle, zone_ambient_start_bright_red_flicker,
+    zone_ambient_start_switched_light, zone_ambient_start_dim_red_flicker, NULL, NULL,
 };
 const f32 *gGroundSpritePatterns[] = { D_80095BE0, D_80095BFC, D_80095C28 };

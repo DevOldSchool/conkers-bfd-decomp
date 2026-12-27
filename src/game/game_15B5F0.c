@@ -71,7 +71,7 @@ typedef struct Unk1512E140Actor {
 
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 
-void func_1512E140(Unk1512E140Actor *actor) {
+void camera_update_height(Unk1512E140Actor *actor) {
     f32 limit;
     f32 height;
     // RULE-EXCEPTION: uninitialised flag kept as in the ROM (user ruling 2026-12-15):
@@ -106,7 +106,7 @@ void func_1512E140(Unk1512E140Actor *actor) {
         limit = (limit < actor->minHeight) ? actor->minHeight : (actor->maxHeight < limit) ? actor->maxHeight : limit;
     }
     if (actor->blend != 0) {
-        limit = D_800DC004;
+        limit = gCameraBlendHeight;
     }
     if (actor->snapUpdates != 0) {
         actor->heightVelocity = 0.0f;

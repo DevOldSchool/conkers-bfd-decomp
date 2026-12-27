@@ -9,7 +9,7 @@
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void spark_burst_create(f32 *, u8, s32);
 
-void func_150F2230(Actor *arg0, u8 arg1, s32 group) {
+void actor_create_joint_19_spark_burst(Actor *arg0, u8 arg1, s32 group) {
     f32 vector[3];
     f32 transformed[3];
 

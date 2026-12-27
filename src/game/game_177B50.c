@@ -161,10 +161,10 @@ typedef struct {
     f32 field44;
 } Game177B50Particle;
 
-void *func_15149550(f32 *, u8, u8, u8, u8, s32);
+void *flame_create(f32 *, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 
-void func_1514AB5C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
+void flames_create_in_circle(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    f32 arg5, f32 arg6, f32 arg7, f32 arg8,
                    s16 arg9, s16 arg10, u8 arg11) {
     Game177B50Particle particle;
@@ -208,13 +208,13 @@ void func_1514AB5C(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
             particle.field18 = 42.714f * yScale;
             particle.field1C = 118.763f * yScale;
             particle.field24 = random_u32() % (u32)(arg10 + 1) + arg9;
-            func_15149550(&particle.position.x, 0xA, 0, 0, 0xFF, 1);
+            flame_create(&particle.position.x, 0xA, 0, 0, 0xFF, 1);
             arg4 -= 1;
         } while (arg4 != 0);
     }
 }
 
-void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 group) {
+void flame_create_short_lived(Vec3f *arg0, s32 arg1, s32 group) {
     Game177B50Particle particle;
     f32 x_scale;
     f32 y_scale;
@@ -246,7 +246,7 @@ void func_1514AD9C(Vec3f *arg0, s32 arg1, s32 group) {
     particle.field24 = random_u32() % 17U + 0x10;
     particle.field38 = (random_fraction() * 347.0f + 50.0f) * 0.001f;
     particle.field2C = random_u32() % 156U + 0x64;
-    func_15149550(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], group);
+    flame_create(&particle.position.x, 10, 0, 0, ((u8 *)&arg1)[3], group);
 }
 
 typedef struct Game177B50Decay {
@@ -271,7 +271,7 @@ s32 func_1514AF74(Game177B50Decay *arg0) {
     return 1;
 }
 
-void func_1514B034(Vec3f *arg0, u8 arg1, s32 group) {
+void flames_create_around_point(Vec3f *arg0, u8 arg1, s32 group) {
     f32 count;
     Game177B50Particle particle;
     f32 xScale;
@@ -310,7 +310,7 @@ void func_1514B034(Vec3f *arg0, u8 arg1, s32 group) {
             particle.field24 = random_u32() % 31U + 0x14;
             particle.field38 = random_fraction() * 497.0f * 0.001f;
             particle.field2C = random_u32() % 156U + 0x64;
-            func_15149550(&particle.position.x, 10, 0, 0, arg1, group);
+            flame_create(&particle.position.x, 10, 0, 0, arg1, group);
             count -= 1.0f;
         } while (count > 1.0f);
     }
@@ -425,7 +425,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             debris.blue = 0xFF;
             debris.alpha = random_u32() % 101U + 0x9B;
             motion_trail_emit(&debris, 0xFF);
-            func_1514B034(&position, arg2, group);
+            flames_create_around_point(&position, arg2, group);
             {
                 f32 height = position.y + 10.0f;
                 packet.texture = 0x38;

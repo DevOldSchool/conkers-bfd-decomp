@@ -15,7 +15,7 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* The six beam ends in the effect's own space, one along each axis direction; func_150D1C30 loops over six. */
+/* The six beam ends in the effect's own space, one along each axis direction; rotating_lights_update loops over six. */
 const f32 D_800A08F0[6][3] = {
     { 0.0f, 10.0f, 0.0f },
     { 0.0f, -10.0f, 0.0f },
@@ -24,7 +24,7 @@ const f32 D_800A08F0[6][3] = {
     { 0.0f, 0.0f, 10.0f },
     { 0.0f, 0.0f, -10.0f },
 };
-/* The colours of the six lights, which func_15014B60 of game_40490 gives the lights it creates for the effect. */
+/* The colours of the six lights, which zone_create_rotating_lights of game_40490 gives the lights it creates for the effect. */
 const u8 D_800A0938[6][3] = { { 255, 0, 0 }, { 255, 0, 0 }, { 0, 255, 0 }, { 0, 255, 0 }, { 0, 0, 255 }, { 0, 0, 255 } };
 /* Not read: no code or pointer reaches these 18 bytes. They have the form of the table before them, a second
  * set of six colours. */

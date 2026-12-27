@@ -125,14 +125,14 @@ typedef struct {
     s32 field_0;
 } ColourFramebufferArgs;
 
-/* The one-entry texture list that func_15160274 copies and passes to effect_send_event.
+/* The one-entry texture list that color_framebuffer_send_event copies and passes to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const ColourFramebufferArgs D_800A6670 = { 52 };
 
 void effect_send_event(ColourFramebufferArgs *, s32, s32, u8);
 
-void func_15160274(s32 arg0, u8 arg1) {
+void color_framebuffer_send_event(s32 arg0, u8 arg1) {
     ColourFramebufferArgs sp1C;
 
     sp1C = D_800A6670;
@@ -148,7 +148,7 @@ s32 func_150CE200(void *);
 void func_150CE450(void *, s32);
 void sight_warp_apply(void *, void *);
 void func_150AF790(s32, s32);
-void func_151CB49C(void *, EffectEvent *, u8);
+void sight_framebuffer_event(void *, EffectEvent *, u8);
 void func_150CE694(void *, void *, u8);
 
 s32 (*D_8008B0D0[])(void *) = {
@@ -162,6 +162,6 @@ void (*gColourFramebufferCallbacks[])(ColourFramebufferEffect *, s32) = {
 };
 void (*D_8008B0E4[])(void *, s32, u8) = {
     NULL,
-    (void (*)(void *, s32, u8))func_151CB49C,
+    (void (*)(void *, s32, u8))sight_framebuffer_event,
     (void (*)(void *, s32, u8))func_150CE694,
 };

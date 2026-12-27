@@ -32,7 +32,7 @@ void liquid_trail_emit(s16 *, void *, void *, u8, s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 void *ground_stain_create_growing(f32, f32, u8, u8, s16, void *, void *, u8, u8, u8, s32);
 
-void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
+void actor_create_ground_splatter(Game1DC150Actor *arg0, u8 arg1, s32 group) {
     Game1DC150Hit hit;
     Game1DC150Params params;
     s16 angles[4];
@@ -127,7 +127,7 @@ void func_151AECA0(Game1DC150Actor *arg0, u8 arg1, s32 group) {
             if (random_u32() & 1) {
                 liquid_splat_create(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, hit.vertices, &pos.x, 100, 0, 1, 0, arg1, group);
             } else {
-                func_151DAB58(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
+                liquid_splash_sprite_create(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
             }
             count--;
             if (count == 0) {

@@ -40,7 +40,7 @@ typedef struct {
 } Game3C740Object;
 
 
-void func_1500F378(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void dog_fish_drip_emitter_create(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Game3C740Object *temp_v0;
 
     temp_v0 = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
@@ -67,8 +67,8 @@ f32 math_atan2(f32, f32);
 void func_15189900(void *, u8);
 
 void level_w1_dog_fish_init(void) {
-    func_1500F378(0x1612, -0x553, -0x2DC, -0x69F);
-    func_1500F378(0x1633, -0x553, -0x3C2, -0x69F);
+    dog_fish_drip_emitter_create(0x1612, -0x553, -0x2DC, -0x69F);
+    dog_fish_drip_emitter_create(0x1633, -0x553, -0x3C2, -0x69F);
     D_800D98D0[0] = func_1500F290(4054.0f, -1692.0f, 0.0f);
     D_800D98D0[1] = func_1500F290(3890.0f, -1692.0f, -78.0f);
     D_800D98D0[2] = func_1500F290(4380.0f, -1692.0f, -664.0f);

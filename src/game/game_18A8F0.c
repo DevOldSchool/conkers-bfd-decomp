@@ -905,7 +905,7 @@ void (*D_8008B090[])(void *, void *) = {
     (void (*)(void *, void *))func_1515FBC4,
     (void (*)(void *, void *))func_150F884C,
     NULL,
-    (void (*)(void *, void *))func_150F51A0,
+    (void (*)(void *, void *))zone_request_drifting_models,
 };
 void (*D_8008B0C0[])(void) = {
     (void (*)(void))func_1515F338,

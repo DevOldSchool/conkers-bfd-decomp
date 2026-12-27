@@ -235,7 +235,7 @@ s32 tether_line_follow_actor(GameF2820State *arg0) {
 }
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-/* What lies behind the state with update callback 1; func_1514D564 makes it. It begins like an EffectOwner. */
+/* What lies behind the state with update callback 1; actor_start_effect_tether_line makes it. It begins like an EffectOwner. */
 typedef struct GameF2820Joint {
     Actor *actor;
     u8 actorKey;            // the actor's unique_id

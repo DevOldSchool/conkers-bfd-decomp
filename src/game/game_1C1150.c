@@ -15,8 +15,8 @@ typedef struct Game1C1150Event {
 
 void collision_get_actor_ground(void *, void *);
 void spark_burst_create(f32 *, u8, s32);
-void func_151DC260(f32 *, void *, u8, u8, s32);
-void func_151DC484(f32 *, void *, u8, u8, s32);
+void liquid_wound_spray_create(f32 *, void *, u8, u8, s32);
+void liquid_wound_spray_create_small(f32 *, void *, u8, u8, s32);
 u32 osGetCount(void);
 void zone_check_actor(void *);
 s32 zone_test_actor(Actor *, Zone *, s32);
@@ -67,9 +67,9 @@ void actor_create_wound_spray(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group
         return;
     }
     if (arg1 != 0) {
-        func_151DC484(pos, hit, kind, arg2, group);
+        liquid_wound_spray_create_small(pos, hit, kind, arg2, group);
     } else {
-        func_151DC260(pos, hit, kind, arg2, group);
+        liquid_wound_spray_create(pos, hit, kind, arg2, group);
     }
 }
 
@@ -164,14 +164,14 @@ spawn:
 }
 extern void func_150C7020(s32 arg0, s16 arg1, s32 arg2, s32 arg3);
 
-void func_15194588(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_attacker_blood_sprays(s32 arg0, s32 arg1, s32 arg2) {
     func_150C7020(arg0, 0x1F4, 0xFF, 1);
     func_15194408(arg0, (Actor *)arg1);
 }
 
 s32 actor_get_fragment_effect_profile_index(void *);
 
-void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
+void actor_impact_blood_ahead(void *arg0, u8 *arg1, s32 arg2) {
     Vec3f position;
     s16 angle;
     Game153CCCConfig config;
@@ -225,13 +225,13 @@ void func_151945CC(void *arg0, u8 *arg1, s32 arg2) {
         }
     }
 }
-void func_151B01B8(void *, void *);
-void *func_151B09BC(void *, u8 *, s16, u8, s32); /* extern */
+void bite_blood_burst_create(void *, void *);
+void *bite_blood_create(void *, u8 *, s16, u8, s32); /* extern */
 void *func_151AF270();
 
-void func_15194794(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
-    func_151B01B8(arg0, arg1);
-    func_151B09BC(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
+void actor_impact_start_bite_blood(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
+    bite_blood_burst_create(arg0, arg1);
+    bite_blood_create(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
     switch (arg1->type) {
         case 0:
         case 1:
@@ -244,7 +244,7 @@ void func_15194794(u8 *arg0, Game1C1150Event *arg1, s8 *arg2) {
 }
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_15194810(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
+void actor_impact_blood_burst(s32 arg0, Game1C1150Event *arg1, s32 arg2) {
     Vec3f position;
 
     switch (arg1->type) {
@@ -317,7 +317,7 @@ typedef struct Game1C1150ActorState {
 
 void func_15104170(s32, s32, s32);
 
-void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
+void impact_create_cheat_effects(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
     if ((gPlayerCount == 1) && (arg1->field_127 == 0) &&
         (gCheatFlags & 8) && (arg1->timer_state->timer == 0)) {
         func_15104170(arg0, (s32)arg1, arg2);
@@ -325,12 +325,12 @@ void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
     }
 }
 void actor_hide_head(void *);
-void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2);
+void impact_create_cheat_effects(s32 arg0, Game1C1150ActorState *arg1, s32 arg2);
 
-void func_15194A68(s32 arg0, s32 arg1, s32 arg2) {
+void actor_impact_lose_head(s32 arg0, s32 arg1, s32 arg2) {
     actor_hide_head((void *) arg1);
-    func_15138BC0(arg1, 0xFF, 1);
-    func_151949F4(0, (Game1C1150ActorState *)arg0, arg1);
+    actor_create_head_loss(arg1, 0xFF, 1);
+    impact_create_cheat_effects(0, (Game1C1150ActorState *)arg0, arg1);
 }
 /* Call context: actor_add_attachment_set: unique active project prototype */
 s32 actor_add_attachment_set(void *, s32, s32, s32);
@@ -354,32 +354,32 @@ void func_15194AB4(Actor *arg0) {
         actor_add_attachment_set(arg0, var_a1, 0x3F800000, 0);
     }
 }
-void func_15138120(void *, s32, u8);
+void actor_create_neck_spray(void *, s32, u8);
 void actor_burst_into_parts();
 
 /*
- * The shared effect-profile index is used by the guarded func_15138120 call.
+ * The shared effect-profile index is used by the guarded actor_create_neck_spray call.
  * The following calls also run when the selector returns unsupported (99).
  */
-void func_15194B1C(void *arg0) {
+void actor_burst_with_neck_spray(void *arg0) {
     s32 effectProfileIndex;
 
     effectProfileIndex = actor_get_fragment_effect_profile_index(arg0);
     if (effectProfileIndex != 0x63) {
-        func_15138120(arg0, effectProfileIndex, 0);
+        actor_create_neck_spray(arg0, effectProfileIndex, 0);
     }
     actor_burst_into_parts(arg0, 1, 1, 1, 1, 1, 0xFF, 1);
     func_15194AB4(arg0);
 }
-void func_15194B1C(void *);
+void actor_burst_with_neck_spray(void *);
 
-void func_15194B94(s32 arg0, Actor *arg1, s32 arg2) {
+void actor_impact_burst_with_neck_spray(s32 arg0, Actor *arg1, s32 arg2) {
     if (arg1->id == 0x53) {
         actor_impact_wound_spray(arg0, (s32)arg1, arg2);
         return;
     }
-    func_15194B1C(arg1);
-    func_151949F4(1, (Game1C1150ActorState *)arg0, (s32)arg1);
+    actor_burst_with_neck_spray(arg1);
+    impact_create_cheat_effects(1, (Game1C1150ActorState *)arg0, (s32)arg1);
 }
 void actor_hide_body(u8 *);
 void player_die(void *, s32);
@@ -441,12 +441,12 @@ void actor_impact_gib(s32 arg0, void *arg1, s8 *arg2) {
 /* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
 void func_15194FF4(Actor *, s32, u8); /* CONKER_ABI_DISCARDED_RETURN */
 
-void func_15194D80(s32 arg0, s32 owner, s32 arg2) {
+void actor_impact_fire(s32 arg0, s32 owner, s32 arg2) {
     func_15194FF4((Actor *)arg0, owner, 0);
 }
 /* Call context: func_15194FF4: raw o32 argument homes in asm/nonmatchings/game_1C1150/func_15194FF4.s; pointer uses in entry block; caller discards result */
 
-void func_15194DA4(s32 arg0, s32 owner, s32 arg2) {
+void actor_impact_fire_with_damage(s32 arg0, s32 owner, s32 arg2) {
     func_15194FF4((Actor *)arg0, owner, 1);
 }
 void func_1514B364(f32 *, void *, u8, s32);
@@ -455,7 +455,7 @@ void effect_impact_lava(s32 arg0, Actor *owner, s32 arg2) {
     u8 sp2C[0x24];
 
     if (gMultiplayer != 0) {
-        func_15194DA4(arg0, (s32)owner, arg2);
+        actor_impact_fire_with_damage(arg0, (s32)owner, arg2);
     } else {
         joint_emitter_create_preset((Game1C1150Event *)owner, 0xB, 0, 1, 0xFF, 1, "effects_impact_lava");
     }
@@ -469,7 +469,7 @@ typedef struct Game1C1150Data {
 
 void func_150B06B0(void *, s32, u8, s32);
 
-void func_15194E54(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
+void actor_impact_throw_pieces(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
     u8 temp_v0;
 
     temp_v0 = arg1->field_4;
@@ -477,9 +477,9 @@ void func_15194E54(s32 arg0, Game1C1150Data *arg1, s32 arg2) {
         func_150B06B0(arg1, arg0, 0xFF, 1);
     }
 }
-void func_15182670(u8, u8, u8, u8, s16, u8, u8, s32);
+void view_color_flash_create(u8, u8, u8, u8, s16, u8, u8, s32);
 
-void func_15194EA8(s32 arg0, Actor *actor, s32 arg2) {
+void actor_impact_flash_and_gib(s32 arg0, Actor *actor, s32 arg2) {
     struct {
         u32 sp2C;
         u8 pad30[7];
@@ -489,7 +489,7 @@ void func_15194EA8(s32 arg0, Actor *actor, s32 arg2) {
     locals.sp37 = 0;
     if (actor->camera != 0) {
         locals.sp2C = random_u32();
-        func_15182670(0xFF, 0xFF, 0xFF, 0xFF,
+        view_color_flash_create(0xFF, 0xFF, 0xFF, 0xFF,
                       (random_u32() % 11U) + 0x23,
                       actor->camera->viewIndex,
                       0xFF, 1);
@@ -505,7 +505,7 @@ typedef struct Game1C1150Position {
 
 void explosion_create_on_actor();
 
-void func_15194F48(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
+void actor_impact_explode_player(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     f32 position[3];
 
     position[0] = arg1->x;
@@ -690,7 +690,7 @@ typedef struct Game1C1150BoundsLocals {
     Vec3f maximum;
 } Game1C1150BoundsLocals;
 
-void func_15195528(Actor *arg0, Actor *arg1, s32 arg2) {
+void actor_impact_hit_from_side(Actor *arg0, Actor *arg1, s32 arg2) {
     f32 angle;
     Game1C1150BoundsLocals locals;
 
@@ -711,14 +711,14 @@ void func_15195528(Actor *arg0, Actor *arg1, s32 arg2) {
     locals.minimum.z = arg1->z_position - (locals.direction.z * 20.0f);
     actor_create_hit_effects(arg1, &locals.maximum, &locals.minimum, (s32)&locals.direction, 0xFF, 1);
 }
-/* Call context: func_151B01B8: unique active project prototype */
-/* Call context: func_151B09BC: unique active project prototype */
-void func_151B01B8(void *, void *);
-void *func_151B09BC(void *, u8 *, s16, u8, s32);
+/* Call context: bite_blood_burst_create: unique active project prototype */
+/* Call context: bite_blood_create: unique active project prototype */
+void bite_blood_burst_create(void *, void *);
+void *bite_blood_create(void *, u8 *, s16, u8, s32);
 
-void func_15195650(u8 *arg0, s32 arg1, s32 arg2) {
-    func_151B01B8(arg0, (void *) arg1);
-    func_151B09BC(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
+void actor_impact_bite_blood(u8 *arg0, s32 arg1, s32 arg2) {
+    bite_blood_burst_create(arg0, (void *) arg1);
+    bite_blood_create(arg0, (u8 *)arg1, 0x3E8, 0xFF, 0);
 }
 void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
     if ((arg1->health == 0) && (arg1->playerIndex != 0xFF)) {

@@ -7,10 +7,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_parser_actor_state_groups.md
  */
 
-void func_1512D6F0(Camera *arg0) {
+void camera_shake_stop(Camera *arg0) {
     CameraShake *temp_v0;
 
-    temp_v0 = &D_800DC2C0[arg0->viewIndex];
+    temp_v0 = &gCameraShakes[arg0->viewIndex];
     temp_v0->state = 5;
     temp_v0->offset.x = 0.0f;
     temp_v0->offset.y = 0.0f;
@@ -32,7 +32,7 @@ void camera_shake(Camera *view, s32 preset_index, s32 mode) {
     f32 sustain_end;
     f32 release_end;
 
-    envelope = &D_800DC2C0[view->viewIndex];
+    envelope = &gCameraShakes[view->viewIndex];
     if (view->actorExtension->deathStage == 0) {
         preset = (u8 *)D_800895D0 + preset_index * 10;
         envelope->frequency0 = (f32)(u32)preset[0];
@@ -68,14 +68,14 @@ void camera_shake(Camera *view, s32 preset_index, s32 mode) {
     }
 }
 /* Call context: sinf: unique active project prototype */
-/* Call context: func_1512D6F0: unique active declaration in the allowed source */
+/* Call context: camera_shake_stop: unique active declaration in the allowed source */
 f32 sinf(f32);
 
-void func_1512D980(Camera *view) {
+void camera_shake_update(Camera *view) {
     CameraShake *envelope;
     f32 sign;
 
-    envelope = &D_800DC2C0[view->viewIndex];
+    envelope = &gCameraShakes[view->viewIndex];
     if (random_u32() & 1) {
         sign = 1.0f;
     } else {
@@ -117,7 +117,7 @@ void func_1512D980(Camera *view) {
             }
             envelope->amplitude -= envelope->rate[3] * gFrameTimeStep;
         } else {
-            func_1512D6F0(view);
+            camera_shake_stop(view);
         }
         envelope->elapsed += (f32)(u32)gFrameSteps;
     } else {

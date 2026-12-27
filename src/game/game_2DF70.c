@@ -437,7 +437,7 @@ void collision_tree_alloc(void) {
     D_800DBE36 = 0;
 }
 
-/* End marker for func_150AEB9C's checksum over collision_tree_alloc. */
+/* End marker for actor_create_death_drips's checksum over collision_tree_alloc. */
 void func_15001B08(void) {
 }
 

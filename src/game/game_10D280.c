@@ -65,10 +65,10 @@ typedef struct Game10D280Effect {
     Game10D280EffectState state;
 } Game10D280Effect;
 f32 random_fraction(void);
-void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
-void func_15107B78(void *, s16, s16, u8, s32);
+void *actor_electric_arc_create(void *, s16, s16, s16, s32, f32, f32, s16, s16, u8 *, u8, s32);
+void actor_spark_burst_create(void *, s16, s16, u8, s32);
 
-void func_150DFEFC(Game10D280Effect *arg0) {
+void electrified_actor_effect_update(Game10D280Effect *arg0) {
     Game10D280EffectState *state;
     Game10D280Parent *parent;
     LightSettings light;
@@ -108,7 +108,7 @@ void func_150DFEFC(Game10D280Effect *arg0) {
             color[3] = random_u32() % 61U + 150;
             yaw = random_u32();
             pitch = random_u32();
-            func_15107700(parent, (s16)(yaw & 255), (s16)(pitch % 129U - 63),
+            actor_electric_arc_create(parent, (s16)(yaw & 255), (s16)(pitch % 129U - 63),
                            (s16)(random_u32() % 21U + 10), 4, 40.0f,
                            random_fraction() * 20.0f + 25.0f, 0, 2, color,
                            arg0->flags, arg0->kind);
@@ -119,12 +119,12 @@ void func_150DFEFC(Game10D280Effect *arg0) {
     state->ringTimer -= gFrameTicks;
     if (state->ringTimer < 0) {
         pitch = random_u32();
-        func_15107B78(parent, (s16)(pitch & 255),
+        actor_spark_burst_create(parent, (s16)(pitch & 255),
                        (s16)((random_u32() & 127) - 64), arg0->flags, arg0->kind);
         state->ringTimer = random_u32() % 26U + 15;
     }
 }
 
-void func_150E02C0(s32 arg0, s32 arg1, u8 arg2) {
+void electrified_actor_effect_event(s32 arg0, s32 arg1, u8 arg2) {
     func_15149514(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }

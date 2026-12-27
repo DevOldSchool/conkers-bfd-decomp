@@ -32,7 +32,7 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 
-void func_151001B4(Game12D630Actor *actor) {
+void actor_view_timer_create(Game12D630Actor *actor) {
     Game12D630EffectPacket packet;
     u8 *effect;
 
@@ -45,7 +45,7 @@ void func_151001B4(Game12D630Actor *actor) {
     }
 }
 void func_15149514(s32, u8, s32, s32, s32);
-void func_15100230(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_view_timer_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *owner;
 
     owner = (EffectOwner *)(arg0 + 1);
@@ -68,7 +68,7 @@ typedef struct Game12D630Payload {
     s16 timer;              // goes down while the actor has a camera
 } Game12D630Payload;
 
-void func_151002BC(TimedEffect *arg0) {
+void actor_view_timer_update(TimedEffect *arg0) {
     Actor *actor;
     Game12D630Payload *temp_v0;
 

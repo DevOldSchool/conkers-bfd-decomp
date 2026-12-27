@@ -26,12 +26,12 @@ void func_150F9788(u8 *arg0) {
 
 }
 
-void func_150F9794(void *arg0) {
+void damage_stages_free_later(void *arg0) {
     func_150F9788(arg0);
     timed_effect_free_later(arg0);
 }
 
-void func_150F97C0(void *arg0) {
+void damage_stages_free(void *arg0) {
     func_150F9788(arg0);
     timed_effect_free(arg0);
 }

@@ -18,7 +18,7 @@ typedef struct Game159940Object {
 
 typedef struct Game159940Resource Game159940Resource;
 
-extern Game159940Resource *D_800DC280[];
+extern Game159940Resource *gCameraViewAnimations[];
 
 typedef struct Game159940Target {
     u8 unk_0[0x120];
@@ -116,21 +116,21 @@ void func_15047B80(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 f32 cosf(f32);
 f32 sinf(f32);
 f32 math_atan2(f32, f32);
-void func_150491EC(void *, void *, void *);
+void vector_get_direction(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void matrix_translate_fixed(void *, f32, f32, f32);
 void matrix_rotate_fixed(void *, f32, f32, f32);
 void matrix_rotate(void *, f32, f32, f32);
-void func_1512523C(void *);
-void func_15125594(void *);
-void func_1512D070(Game159940Motion *);
-void func_1512D2F8(Game159940Object *);
+void camera_update_pitch(void *);
+void camera_update_angles(void *);
+void camera_stretch_view(Game159940Motion *);
+void camera_update_view_animation(Game159940Object *);
 void func_1512D368(s32);
 void guMtxCatL(void *, void *, void *);
 void guMtxXFMF(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 /* D_800DCDE0 holds one pair per view: [0] position offset, [1] rotation in degrees (pitch, yaw, roll). */
-void func_1512C490(Game159940Motion *arg0) {
+void camera_build_view_matrix(Game159940Motion *arg0) {
     f32 matrix[16];
     f32 offsetMatrix[16];
     f32 value;
@@ -190,8 +190,8 @@ void func_1512C490(Game159940Motion *arg0) {
     } else if (arg0->target->unk_197 != 0) {
         eye = arg0->position;
         at = arg0->lookAt;
-        func_1512523C(arg0);
-        func_15125594(arg0);
+        camera_update_pitch(arg0);
+        camera_update_angles(arg0);
     } else {
         radius = arg0->sideOffset;
         height = arg0->verticalOffset;
@@ -209,10 +209,10 @@ void func_1512C490(Game159940Motion *arg0) {
         savedAt = arg0->lookAt;
         arg0->position = eye;
         arg0->lookAt = at;
-        func_1512523C(arg0);
-        func_15125594(arg0);
+        camera_update_pitch(arg0);
+        camera_update_angles(arg0);
     }
-    func_150491EC(&eye, &at, &direction);
+    vector_get_direction(&eye, &at, &direction);
     arg0->target->unk_148 = at;
     arg0->target->unk_13C = eye;
     arg0->target->unk_130 = direction;
@@ -225,7 +225,7 @@ void func_1512C490(Game159940Motion *arg0) {
                       eye.x, eye.y, eye.z, at.x, at.y, at.z, 0.0f, 1.0f, 0.0f);
         mode = arg0->mode;
         if (mode & 0x80000) {
-            func_1512D070(arg0);
+            camera_stretch_view(arg0);
             func_1512D368((s32)arg0);
             return;
         }
@@ -233,15 +233,15 @@ void func_1512C490(Game159940Motion *arg0) {
             matrix_rotate_fixed(matrix, 0.0f, 0.0f, arg0->roll);
             guMtxCatL(gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
                           gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6));
-            func_1512D070(arg0);
+            camera_stretch_view(arg0);
             return;
         }
         if (arg0->target->unk_197 != 0) {
             if (arg0->viewAnimationStage == 2) {
                 // RULE-EXCEPTION: block, declaration-only: its end keeps the last rotation store out of the delay slot (0x1512CA64 b, nop at 0x1512CA68); without it scores 270, and frame or frames declared here takes a home below roll (26 / 226)
-                void func_1512D2F8(Game159940Object *);
+                void camera_update_view_animation(Game159940Object *);
 
-                frames = D_800DC280[arg0->viewAnimation];
+                frames = gCameraViewAnimations[arg0->viewAnimation];
                 frame = &frames[arg0->viewAnimationFrame];
                 arg0->animationRoll += frame->position.x;
                 arg0->animationPitch += frame->position.y;
@@ -258,7 +258,7 @@ void func_1512C490(Game159940Motion *arg0) {
                 roll = arg0->deltaZ;
                 arg0->deltaZ = roll - roll * 0.08f;
             }
-            func_1512D2F8((Game159940Object *)arg0);
+            camera_update_view_animation((Game159940Object *)arg0);
         } else {
             arg0->animationRoll -= arg0->animationRoll * 0.08f;
             arg0->animationPitch -= arg0->animationPitch * 0.08f;
@@ -273,7 +273,7 @@ void func_1512C490(Game159940Motion *arg0) {
         guMtxCatL(gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
                       gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6));
         if (arg0->target != NULL) {
-            yaw = func_15048FC8(&arg0->target->unk_130.x) - 180.0f;
+            yaw = vector_get_yaw_degrees(&arg0->target->unk_130.x) - 180.0f;
             dist = sqrtf(arg0->target->unk_130.x * arg0->target->unk_130.x +
                        arg0->target->unk_130.z * arg0->target->unk_130.z);
             pitch = -math_atan2(arg0->target->unk_130.y, dist) * 57.295776f;
@@ -321,19 +321,19 @@ void func_1512C490(Game159940Motion *arg0) {
             matrix_rotate_fixed(matrix,
                           D_800DCDE0[arg0->matrixIndex][1].x + (arg0->clampYAngle + arg0->pitchOffset + arg0->addedPitch),
                           D_800DCDE0[arg0->matrixIndex][1].y + arg0->yawOffset,
-                          (arg0->roll + D_800DC2C0[arg0->matrixIndex].roll * 0.5f) + D_800DCDE0[arg0->matrixIndex][1].z);
+                          (arg0->roll + gCameraShakes[arg0->matrixIndex].roll * 0.5f) + D_800DCDE0[arg0->matrixIndex][1].z);
             if (arg0->mode == 0x40000) {
                 matrix_rotate_fixed(matrix, 0.0f, 0.0f, arg0->roll);
             }
         }
         guMtxCatL(gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6), matrix,
                       gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6));
-        func_1512D070(arg0);
+        camera_stretch_view(arg0);
         if (!(arg0->mode & 0x40000)) {
             matrix_translate_fixed(offsetMatrix,
-                          D_800DC2C0[arg0->matrixIndex].offset.x + D_800DCDE0[arg0->matrixIndex][0].x,
-                          D_800DC2C0[arg0->matrixIndex].offset.y + D_800DCDE0[arg0->matrixIndex][0].y,
-                          D_800DC2C0[arg0->matrixIndex].offset.z + D_800DCDE0[arg0->matrixIndex][0].z);
+                          gCameraShakes[arg0->matrixIndex].offset.x + D_800DCDE0[arg0->matrixIndex][0].x,
+                          gCameraShakes[arg0->matrixIndex].offset.y + D_800DCDE0[arg0->matrixIndex][0].y,
+                          gCameraShakes[arg0->matrixIndex].offset.z + D_800DCDE0[arg0->matrixIndex][0].z);
             guMtxCatL(gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6), offsetMatrix,
                           gViewMatrices[gFrameBufferIndex] + (arg0->matrixIndex << 6));
         }
@@ -347,7 +347,7 @@ f32 math_cos(f32);
 f32 math_sin(f32);
 void guMtxCatL(void *, void *, void *);
 
-void func_1512D070(Game159940Motion *arg0) {
+void camera_stretch_view(Game159940Motion *arg0) {
     u32 fixedMatrix[16];
     f32 matrix[16];
     f32 amplitude;
@@ -386,20 +386,20 @@ void func_1512D070(Game159940Motion *arg0) {
 }
 Game159940Resource *asset_load(u32 *arg0, s32 arg1, ...);
 
-void func_1512D238(void) {
+void camera_load_view_animations(void) {
     u32 size;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        D_800DC280[i] = asset_load(&size, 2, 0x1B, i);
-        D_800DC290[i] = size / 24;
+        gCameraViewAnimations[i] = asset_load(&size, 2, 0x1B, i);
+        gCameraViewAnimationLengths[i] = size / 24;
     }
 }
-void func_1512D2E4(Game159940Object *arg0, s32 arg1) {
+void camera_start_view_animation(Game159940Object *arg0, s32 arg1) {
     arg0->viewAnimation = arg1;
     arg0->viewAnimationStage = 1;
 }
-void func_1512D2F8(Game159940Object *arg0) {
+void camera_update_view_animation(Game159940Object *arg0) {
     u8 state;
     u8 value;
 
@@ -412,7 +412,7 @@ void func_1512D2F8(Game159940Object *arg0) {
     case 2:
         value = arg0->viewAnimationFrame + gFrameTicks;
         arg0->viewAnimationFrame = value;
-        if ((value & 0xFF) >= (s32)D_800DC290[arg0->viewAnimation]) {
+        if ((value & 0xFF) >= (s32)gCameraViewAnimationLengths[arg0->viewAnimation]) {
             arg0->viewAnimationStage = 0;
         }
         return;

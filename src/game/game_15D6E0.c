@@ -49,7 +49,7 @@ void level_w2_outside_molehole_camera_update(void *);
  * indexed by gSceneHeader->cameraUpdateCallback (partial: the start is the nearest boundary).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game15D6E0Update D_80089670[] = {
+Game15D6E0Update gLevelCameraUpdateCallbacks[] = {
     NULL,
     level_w1_cog_land_camera_update,
     level_the_windmill_camera_update,
@@ -88,11 +88,11 @@ Game15D6E0Update D_80089670[] = {
     level_w2_outside_molehole_camera_update,
 };
 
-void func_15130230(void *arg0, void *arg1) {
+void camera_run_level_update(void *arg0, void *arg1) {
     u8 cameraUpdateCallback;
 
     cameraUpdateCallback = gSceneHeader->cameraUpdateCallback;
     if (cameraUpdateCallback != 0) {
-        D_80089670[cameraUpdateCallback](arg0);
+        gLevelCameraUpdateCallbacks[cameraUpdateCallback](arg0);
     }
 }

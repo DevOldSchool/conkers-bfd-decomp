@@ -708,7 +708,7 @@ void gun_smoke_create_both_hands(Actor *owner) {
 void actor_hide_head(void *);
 void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 s32 actor_take_hit(void *, s32, s32, s32);
-void func_15138C80(void *, u8, s32);
+void actor_create_head_burst(void *, u8, s32);
 struct Game1C2050Owner;
 struct Game1EF500EmitterVector;
 void bullet_post_hit_cue(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
@@ -733,7 +733,7 @@ void bullet_damage_actor(void *actor, s32 arg1, void *arg2, void *arg3, void *ar
         } else {
             ((Actor *)actor)->health = 0U;
             actor_hide_head(actor);
-            func_15138C80(actor, 0xFF, 1);
+            actor_create_head_burst(actor, 0xFF, 1);
             arg5 = 0x100020;
         }
     }

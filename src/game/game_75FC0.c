@@ -22,7 +22,7 @@ void matrix_multiply(void *, void *, void *);
 void matrix_identity(void *);
 void matrix_rotate(void *, f32, f32, f32);
 
-void func_15048B10(u8 *arg0, void *arg1) {
+void matrix_invert_rigid(u8 *arg0, void *arg1) {
     struct {
         u8 sp34[0x40];
         u8 sp74[0x40];
@@ -58,7 +58,7 @@ void func_15048B10(u8 *arg0, void *arg1) {
     matrix_multiply(locals.sp34, locals.sp174, arg1);
 }
 /*
- * This unit's .data from 0x80085FD0 to 0x80085FF0: the constants of func_15048C30's
+ * This unit's .data from 0x80085FD0 to 0x80085FF0: the constants of math_asin's
  * arcsine: +-1, +-pi/4, +-pi/2 and the sqrt(3)/2 range split.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
@@ -74,7 +74,7 @@ f32 sqrtf(f32);
 #pragma intrinsic(fabsf)
 #pragma intrinsic(sqrtf)
 
-f32 func_15048C30(f32 arg0) {
+f32 math_asin(f32 arg0) {
     s32 word;
     s32 exponent;
     f32 square;
@@ -130,12 +130,12 @@ f32 func_15048C30(f32 arg0) {
     }
     return 0.0f;
 }
-void func_15048F20(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+void vector_add(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->x = arg0->x + arg1->x;
     arg2->y = arg0->y + arg1->y;
     arg2->z = arg0->z + arg1->z;
 }
-void func_15048F58(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+void vector_subtract_reversed(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->x = (arg0->x - arg1->x);
     arg2->y = (arg0->y - arg1->y);
     arg2->z = (arg0->z - arg1->z);
@@ -147,7 +147,7 @@ void vector_subtract(void *arg0, void *arg1, void *arg2) {
 }
 
 
-f32 func_15048FC8(f32 *arg0) {
+f32 vector_get_yaw_degrees(f32 *arg0) {
     f32 z;
     f32 length;
     f32 angle;
@@ -157,7 +157,7 @@ f32 func_15048FC8(f32 *arg0) {
         return 0.0f;
     }
     angle = (-arg0[0]) / length;
-    angle = func_15048C30(angle);
+    angle = math_asin(angle);
     if (arg0[2] > 0.0f) {
         angle = 270.0f - (angle * 57.295776f);
     } else {
@@ -172,7 +172,7 @@ f32 func_15048FC8(f32 *arg0) {
 
 f32 func_15048864(f32, f32);                        /* extern */
 
-s32 func_150490A8(void *arg0) {
+s32 vector_get_yaw_byte(void *arg0) {
     f32 temp_fa0;
     f32 temp_fa1;
     f32 temp_fv1;
@@ -204,7 +204,7 @@ void vector_scale(void *arg0, f32 arg1, void *arg2) {
 }
 f32 vector_magnitude();                                /* extern */
 
-void func_1504917C(void *arg0, void *arg1) {
+void vector_normalize_or_zero(void *arg0, void *arg1) {
     f32 temp_fv0;
     f32 var_fv1;
 
@@ -217,9 +217,9 @@ void func_1504917C(void *arg0, void *arg1) {
     ((Vec3f *)arg1)->y = (f32) (((Vec3f *)arg0)->y * var_fv1);
     ((Vec3f *)arg1)->z = (f32) (((Vec3f *)arg0)->z * var_fv1);
 }
-void func_150491EC(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
+void vector_get_direction(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2) {
     arg2->x = arg1->x - arg0->x;
     arg2->y = arg1->y - arg0->y;
     arg2->z = arg1->z - arg0->z;
-    func_1504917C(arg2, arg2);
+    vector_normalize_or_zero(arg2, arg2);
 }

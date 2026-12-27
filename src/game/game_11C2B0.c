@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_extended.md
  */
 
-/* Effect attachment tables of an actor, two sides each. func_150EEE00 and func_150EF38C read the light points
+/* Effect attachment tables of an actor, two sides each. actor_fire_lightning_beam and lightning_beam_update read the light points
  * D_800A15F0, the joints D_800A1638 and the hiddenParts bits D_800A163C. No code reads D_800A1608; its type and count are inferred from its neighbours. Only other units
  * read the rest: the beam points D_800A1620 (func_150EFA4C, game_11CC60) and, from D_800A1640 on, points, joints and
- * hiddenParts bits of func_150F03F8, func_150F0938 and func_150F16DC (game_11D830).
+ * hiddenParts bits of actor_fire_side_bullet, func_150F0938 and func_150F16DC (game_11D830).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A15F0[2] = { { -78.0f, 0.0f, 0.0f }, { 78.0f, 0.0f, 0.0f } };
@@ -61,9 +61,9 @@ typedef struct Game11C2B0Actor {
     u8 group;
 } Game11C2B0Actor;
 
-void *func_150EEF80(struct Game11C2B0Actor *, u8, u8, s32);
+void *lightning_beam_create(struct Game11C2B0Actor *, u8, u8, s32);
 
-void func_150EEE00(Actor *arg0, u8 slot) {
+void actor_fire_lightning_beam(Actor *arg0, u8 slot) {
     typedef struct { u8 beforeFlags[0x94]; s32 flags; } ActorFlags;
     struct {
         s32 position[3];
@@ -72,7 +72,7 @@ void func_150EEE00(Actor *arg0, u8 slot) {
     } work;
 
     if (!(D_800A163C[slot] & ((ActorFlags *)arg0)->flags)) {
-        func_150EEF80((Game11C2B0Actor *)arg0, slot, 0xFF, 1);
+        lightning_beam_create((Game11C2B0Actor *)arg0, slot, 0xFF, 1);
         if (arg0->jointMatrices != 0) {
             matrix_transform_offset(&D_800A15F0[slot].x, work.transformed,
                            (s32)&arg0->jointMatrices[D_800A1638[slot]]);
@@ -91,7 +91,7 @@ void func_150EEE00(Actor *arg0, u8 slot) {
 }
 void beam_effect_send_event(void *, u8);
 
-void func_150EEF40(Actor *arg0, u8 arg1) {
+void actor_stop_lightning_beam(Actor *arg0, u8 arg1) {
     struct {
         void *field0;
         u8 field4;
@@ -150,7 +150,7 @@ LightEffect *func_150F0198(u8, u8, u8, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 
-void *func_150EEF80(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
+void *lightning_beam_create(Game11C2B0Actor *arg0, u8 slot, u8 arg2, s32 group) {
     Game11C2B0Beam *result;
     BeamEffectParams spawn;
     Game11C2B0Link link;
@@ -269,7 +269,7 @@ s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 
-s32 func_150EF38C(Game11C2B0Beam *arg0) {
+s32 lightning_beam_update(Game11C2B0Beam *arg0) {
     Game11C2B0Link *link;
     Actor *actor;
     Actor *target;
@@ -325,7 +325,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
                       &hit, link->distance, 1, 0, 1, 4, 0, 0);
         if (hit.count >= 2) {
             object = hit.object;
-            func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
+            actor_request_tint(object, 0xFF, 0, 0, 0x90, 0, 1);
             actor_take_hit(object, 0xA0038, 0, actor - gActors);
         }
     } else if (link->light != NULL) {

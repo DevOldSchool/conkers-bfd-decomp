@@ -32,7 +32,7 @@ void level_w3_haunted_house_camera_update(Camera *actor) {
             actor->targetVerticalOffset = -19.0f;
             if (actor->collisionFree == 0) {
                 if (actor->distance - actor->targetDistance > 0.5f * actor->targetDistance) {
-                    func_15128774(actor, actor->actor);
+                    camera_place_on_actor(actor, actor->actor);
                 }
             }
         }

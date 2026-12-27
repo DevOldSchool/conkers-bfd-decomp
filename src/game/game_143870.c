@@ -177,7 +177,7 @@ s32 func_15116888(s32 arg0, s32 arg1, s32 arg2, Actor *arg3) {
     tmp1 = z;
     displacement[0] = (f32)(x - arg0);
     displacement[2] = tmp1 - arg1;
-    bearing = func_150490A8(displacement);
+    bearing = vector_get_yaw_byte(displacement);
     angle = arg3->moveAngle;
     angle = 0x40 - (angle >> 8);
     angle -= bearing;

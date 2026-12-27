@@ -152,7 +152,7 @@ void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void player_die(Actor *, s32);
 void player_set_stat(s16, s16, s32);
 f32 random_fraction(void);
-void *func_150E7994(s16, f32, u8, s32);
+void *screen_impact_marks_create(s16, f32, u8, s32);
 void effect_send_event_to_all(s32, u8);
 
 void player_die(Actor *arg0, s32 arg1) {
@@ -305,7 +305,7 @@ void player_die(Actor *arg0, s32 arg1) {
 
                 random = random_u32();
                 scale = random_fraction() * 0.1f + 0.3f;
-                func_150E7994((random % 3) + 4, scale, 0xFF, 0);
+                screen_impact_marks_create((random % 3) + 4, scale, 0xFF, 0);
             }
         }
     }
@@ -318,7 +318,7 @@ void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     temp_v0 = (&D_800CC40F)[arg0 * 0x32C];
     event_script_command(3, temp_v0 | 0x2000, arg1, arg2, arg3, arg4);
 }
-void func_150054C4(Camera *, u32, s16, s32);
+void camera_init(Camera *, u32, s16, s32);
 void actor_remove(u8 *, s32);
 void player_place_at_respawn(void *, s32, s32);
 void player_set_stat(s16, s16, s32);
@@ -367,7 +367,7 @@ void player_respawn(Actor *actor) {
     actor->extension->unk_1AF = mode;
     actor->unk_328 = actorState;
     if (gViewLastIndex >= slot) {
-        func_150054C4(&gCameras[slot], slot, D_800BE9F2, (s8)player);
+        camera_init(&gCameras[slot], slot, D_800BE9F2, (s8)player);
         wipe_reset(slot);
         fade_start(0, 0, 0, 0, 1, slot);
         fade_start(0, 0, 0, 0x1E, 0, slot);
@@ -473,7 +473,7 @@ typedef struct GameA9D90Spawn {
 
 void func_1507DB44(void *, s32);
 s32 *actor_find_rider(s32);
-void func_150AEB9C(void *);
+void actor_create_death_drips(void *);
 void func_150B0348(void *, s32, s32);
 void func_150B7B40(void *, u8, s32);
 s32 func_150BBB5C(void *);
@@ -487,7 +487,7 @@ void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void actor_hide_body(u8 *);
 void func_151A6C90(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
-void func_151C9740(Actor *, u8, s32);
+void actor_create_explosion(Actor *, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
 void func_151D22B0(void *, u8, s32);
@@ -513,7 +513,7 @@ s32 actor_create_death_effect(Actor *owner) {
         func_150F1D10((u8 *)owner, 0xFF, 1);
         break;
     case 0x47:
-        func_151C9740(owner, 0xFF, 1);
+        actor_create_explosion(owner, 0xFF, 1);
         break;
     case 0x25:
         if (owner->unk2EC != 0 || gLevel == LEVEL_THE_WINDMILL || gLevel == LEVEL_W1_WINDMILL_EXPLODED) {
@@ -529,7 +529,7 @@ s32 actor_create_death_effect(Actor *owner) {
     case 0xAF:
         owner->unk_328 = 0;
         func_1507DB44(owner, 0);
-        func_150AEB9C(owner);
+        actor_create_death_drips(owner);
         return 1;
     case 0x53:
         if (gMultiplayer != 0) {

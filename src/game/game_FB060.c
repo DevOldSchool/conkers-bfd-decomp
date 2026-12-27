@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_radial_queue_render_groups.md
  */
 
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 s32 collision_find_ground(f32 *, u16, f32, f32 *);
 void collision_get_actor_ground(f32 *, void *);
 
@@ -30,9 +30,9 @@ void func_150CDBB0(Actor *arg0, u8 arg1, s32 arg2) {
         }
         position[1] = hit.height;
     }
-    func_1514C678(position[0], position[1], position[2], 251.0f, 0, 0xFF,
+    arc_run_point_callback(position[0], position[1], position[2], 251.0f, 0, 0xFF,
                    (random_u32() & 0xF) + 0x23, 0x17, 0, 0.0f, 0, arg1);
-    func_1514C678(position[0], position[1], position[2], 290.0f, 0, 0xFF,
+    arc_run_point_callback(position[0], position[1], position[2], 290.0f, 0, 0xFF,
                    (random_u32() % 21U) + 0x1E, 0x18, 0, 0.0f, 0, arg1);
 }
 void *memcpy(void *, const void *, u32);

@@ -261,7 +261,7 @@ void *memcpy(void *, const void *, u32);
 s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 f32 sinf(f32);
 
-void func_151BF340(u8 arg0, s32 group) {
+void lives_display_create(u8 arg0, s32 group) {
     Game1EC390Animation animation;
     s32 count;
     Game1EC390AnimationOwner *object;
@@ -397,7 +397,7 @@ void func_151BF340(u8 arg0, s32 group) {
 s32 fade_get_opacity(s32);
 s32 wipe_is_open(s32);
 
-void func_151BF81C(TimedEffect *arg0) {
+void lives_display_update(TimedEffect *arg0) {
     f32 amount;
     Game1EC390Animation *animation;
 
@@ -451,7 +451,7 @@ typedef struct Game1EC390ResourceOwner {
     Game1EC390Resources resources;
 } Game1EC390ResourceOwner;
 
-void func_151BFB2C(Game1EC390ResourceOwner *arg0) {
+void lives_display_destroy_parts(Game1EC390ResourceOwner *arg0) {
     u8 i;
     Game1EC390Resources *resources = &arg0->resources;
 
@@ -465,8 +465,8 @@ void func_151BFB2C(Game1EC390ResourceOwner *arg0) {
     }
 }
 
-void func_151BFBA4(void *arg0) {
-    func_151BFB2C(arg0);
+void lives_display_free_later(void *arg0) {
+    lives_display_destroy_parts(arg0);
     timed_effect_free_later(arg0);
 }
 

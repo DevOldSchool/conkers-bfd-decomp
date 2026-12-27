@@ -77,6 +77,6 @@ s32 func_151928B0(void *arg0, s32 *arg1) {
  * picks, and the kind table that points at them.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game1BFCB0Handler D_8008F840[] = { NULL, NULL, func_15192920, NULL };
-Game1BFCB0Handler D_8008F850[] = { NULL, NULL, func_151B1AB0, NULL };
+Game1BFCB0Handler D_8008F840[] = { NULL, NULL, actor_feet_smoke_create, NULL };
+Game1BFCB0Handler D_8008F850[] = { NULL, NULL, actor_joint_smoke_pair_create, NULL };
 Game1BFCB0Handler *D_8008F860[] = { D_8008F840, D_8008F850 };

@@ -28,7 +28,7 @@ void func_1514C2F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         cosine = effect_cos_byte(angle);
         x = arg3 * sine + arg0;
         z = arg3 * cosine + arg2;
-        callback = D_8008AA00[arg7];
+        callback = gArcPointCallbacks[arg7];
         if (callback != 0 &&
             callback(1, index, x, y, z, arg0, arg1, arg2,
                      angle, arg4, arg3, arg8, arg9, arg10, arg11) == 0) {
@@ -63,8 +63,8 @@ void func_1514C470(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         y = arg1;
         z = arg2;
         do {
-            if (D_8008AA00[(u8)arg7] != 0 &&
-                D_8008AA00[(u8)arg7](0, index, x, y, z, arg0, arg1, arg2,
+            if (gArcPointCallbacks[(u8)arg7] != 0 &&
+                gArcPointCallbacks[(u8)arg7](0, index, x, y, z, arg0, arg1, arg2,
                          0, 0, 0.0f, arg8, arg9, arg10, arg11) == 0) {
                 return;
             }
@@ -77,7 +77,7 @@ void func_1514C470(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     }
 }
 
-void func_1514C678(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
+void arc_run_point_callback(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
                    s16 arg4, s16 arg5, s16 arg6, u8 arg7, s32 arg8,
                    f32 arg9, s32 arg10, u8 arg11) {
     f32 sine;
@@ -105,7 +105,7 @@ void func_1514C678(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         cosine = effect_cos_byte(angle);
         x = arg3 * sine + arg0;
         z = arg3 * cosine + arg2;
-        callback = D_8008AA00[arg7];
+        callback = gArcPointCallbacks[arg7];
         if (callback != 0 &&
             callback(2, index, x, y, z, arg0, arg1, arg2, angle, arg4, arg3,
                      arg8, arg9, arg10, arg11) == 0) {
@@ -144,8 +144,8 @@ void func_1514C858(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         x = arg3 * baseCosine * sine + arg0;
         y = arg1 - arg3 * cosine;
         z = arg3 * baseSine * sine + arg2;
-        if (D_8008AA00[arg8] != 0 &&
-            D_8008AA00[arg8](3, index, x, y, z, arg0, arg1, arg2, angle, arg4, arg3,
+        if (gArcPointCallbacks[arg8] != 0 &&
+            gArcPointCallbacks[arg8](3, index, x, y, z, arg0, arg1, arg2, angle, arg4, arg3,
                      arg9, arg10, arg11, arg12) == 0) {
             return;
         }
@@ -156,7 +156,7 @@ s32 func_150C1E34(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f32, f3
 s32 func_150C2558(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150C16C0(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150C2700(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
-s32 func_151A0C0C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 arc_point_throw_ground_bit(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150BAFEC(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150BB498(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 s32 func_150B2570(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
@@ -184,12 +184,12 @@ s32 func_150B879C(s32, s32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s3
  * 0x8008AA00-0x8008AA68 plus end-of-object padding to 0x8008AA70.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 (*D_8008AA00[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32) = {
+s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32) = {
     (Game1797A0Callback)func_150C1E34,
     (Game1797A0Callback)func_150C2558,
     (Game1797A0Callback)func_150C16C0,
     (Game1797A0Callback)func_150C2700,
-    (Game1797A0Callback)func_151A0C0C,
+    (Game1797A0Callback)arc_point_throw_ground_bit,
     (Game1797A0Callback)func_150BAFEC,
     (Game1797A0Callback)func_150BB498,
     (Game1797A0Callback)func_150B2570,

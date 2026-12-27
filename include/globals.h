@@ -140,11 +140,11 @@ extern Mtx D_800DCC10[4];
 extern Vp D_800DF090[];
 extern OSMesgQueue *gEepromWriteQueue;
 extern SweepEffect *D_800D99D0[8];
-extern TimedEffect *D_800E0920;
+extern TimedEffect *gJointTrailPairWatch;
 extern const Game1BC650DispatchDescriptor D_800A74D4;
 extern const Game1BC650Record D_800A74D8[19];
 extern const u8 D_80095CA4[32];
-extern const Game40490EmitterTemplate D_80095FA0[6];
+extern const Game40490EmitterTemplate gFlameEmitterTemplates[6];
 extern const Game1D92F0Selection D_800A9020[6];
 extern const Game1D92F0Range D_800A9040[5];
 extern const Game1D92F0ParticleStyle D_800A9068[5];
@@ -156,7 +156,7 @@ extern Game1D5FD0TestCallback gScatterEffectTestCallbacks[1];
 extern Game1D6510Callback D_8008F984[8];
 extern Game1D6570Choices D_8008F9A4;
 extern Game1D6570Preset D_8008F9AC[9];
-extern Game1D6570LandCallback D_8008FA60[2];
+extern Game1D6570LandCallback gGroundPointCallbacks[2];
 extern const Game1D6570Emitter D_800A8DF0[1];
 extern const Game1D6570Emitter D_800A8E1C[1];
 extern const Game1D6570Emitter D_800A8E48[1];
@@ -241,12 +241,12 @@ extern Game1BA670Record *D_8008D5E0[];
 extern s32 (*D_8008D628[])(JointEmitterEffect *);
 extern const Game1BC650Record *D_8008D630[];
 extern void (**D_8008F860[])(void *);
-extern s32 (*D_8008F880[])(struct CharacterFlamethrowerActor *);
-extern void (*D_8008F894[])(struct CharacterFlamethrowerActor *);
+extern s32 (*gFlameJetHitCallbacks[])(struct CharacterFlamethrowerActor *);
+extern void (*gFlameJetMoveSoundCallbacks[])(struct CharacterFlamethrowerActor *);
 extern void (*D_8008F89C[])(struct CharacterFlamethrowerActor *);
-extern s32 (*D_8008F8A8[])(struct CharacterFlamethrowerActor *);
-extern void (*D_8008F8BC[])(struct CharacterFlamethrowerActor *);
-extern s32 (*D_8008F8C4[])(struct CharacterFlamethrowerActor *);
+extern s32 (*gFlamethrowerTrailAttackCallbacks[])(struct CharacterFlamethrowerActor *);
+extern void (*gFlamethrowerTrailMoveSoundCallbacks[])(struct CharacterFlamethrowerActor *);
+extern s32 (*gFlamethrowerTrailContinueCallbacks[])(struct CharacterFlamethrowerActor *);
 extern void (*D_8008F900[])(s32, void *, s16, s32);
 extern void (*gScatterEffectEmitCallbacks[])(ScatterEffect *, f32 *, f32, u8);
 extern s32 (*gHoltenRopeEndCallbacks[])(HoltenRopeEffect *, void *, s32);
@@ -254,10 +254,10 @@ extern s32 (*gHoltenRopeUpdateCallbacks[])(HoltenRopeEffect *);
 extern s32 (*gHoltenRopeRenderCallbacks[])(HoltenRopeEffect *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u8 *,
                                   u8 *);
 extern Game71820Hit D_800D9860;
-extern CharacterFlamethrowerListNode *D_800E08E0;
-extern CharacterFlamethrowerListNode *D_800E08E4;
-extern CharacterFlamethrowerListNode *D_800E08E8;
-extern CharacterFlamethrowerListNode *D_800E08EC;
+extern CharacterFlamethrowerListNode *gTextureScrollBindingTail;
+extern CharacterFlamethrowerListNode *gTextureScrollBindingHead;
+extern CharacterFlamethrowerListNode *gTextureScrollTail;
+extern CharacterFlamethrowerListNode *gTextureScrollHead;
 extern Game1EB6C0Choices D_80089BAC;
 extern const Game1EB6C0Choices D_800AA7A8;
 extern Game11D830Flags D_8008D00C;
@@ -315,22 +315,22 @@ extern s32 (*gBloodTrailUpdateCallbacks[])(void *);
 extern s32 D_80089BA4;
 
 /* src/game/effects/characterflamethrower.c */
-extern f32 (*D_8008F870[])(void *, s32);
-extern void (*D_8008F87C[])(void *);
-extern void (*D_8008F88C[])(void *);
-extern s16 (*D_8008F890[])(void);
-extern void (*D_8008F898[])(void *);
-extern void (*D_8008F8A4[])(void *);
-extern void (*D_8008F8B4[])(void *);
-extern s16 (*D_8008F8B8[])(void);
-extern void (*D_8008F8C0[])(void);
+extern f32 (*gFlameJetPowerCallbacks[])(void *, s32);
+extern void (*gFlameJetStartCallbacks[])(void *);
+extern void (*gFlameJetEndCallbacks[])(void *);
+extern s16 (*gFlameJetStartSoundCallbacks[])(void);
+extern void (*gFlameJetStopSoundCallbacks[])(void *);
+extern void (*gFlamethrowerTrailStartCallbacks[])(void *);
+extern void (*gFlamethrowerTrailEndCallbacks[])(void *);
+extern s16 (*gFlamethrowerTrailStartSoundCallbacks[])(void);
+extern void (*gFlamethrowerTrailStopSoundCallbacks[])(void);
 
 /* src/game/effects/colourframebuffer.c */
 extern s32 (*D_8008B0D0[])(void *);
 extern void (*D_8008B0E4[])(void *, s32, u8);
 
 /* src/game/effects/effects_sight.c */
-extern void (*D_8008FC10[])(ScreenEffect *, EffectEvent *, u8);
+extern void (*gSightEventCallbacks[])(ScreenEffect *, EffectEvent *, u8);
 
 /* src/game/effects/holtenrope.c */
 extern void (*gHoltenRopeEventCallbacks[])(void *, s32, u8);
@@ -369,13 +369,13 @@ extern s32 (*D_80088A10[])(void *);
 extern s32 D_80088A90;
 
 /* src/game/game_122650.c */
-extern u8 D_80088B40;
+extern u8 gDriftingModelsRequested;
 
 /* src/game/game_126BD0.c */
 extern u8 D_80088B50;
 
 /* src/game/game_127060.c */
-extern u8 D_80088B60;
+extern u8 gZoneDriftingModelEmitterStarted;
 
 /* src/game/game_12B7D0.c */
 extern u8 D_80088B90;
@@ -390,14 +390,14 @@ extern u8 D_80088BB0;
 extern s32 (*gElectricArcUpdateCallbacks[])(void *, u8 *);
 extern void (*D_80088C18[])(void *);
 extern void (*gElectricArcEventCallbacks[])(void *, s32, u8, s32);
-extern void (*D_80088C38[])(void *, s32, u8);
+extern void (*gElectricArcChainEventCallbacks[])(void *, s32, u8);
 
 /* src/game/game_1368C0.c */
 extern void (*D_80088C60[])(void *);
-extern void (*D_80088C64[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *);
+extern void (*gLineEmitterEmitCallbacks[])(void *, Vec3f *, Vec3f *, Vec3f *, Vec3f *, Vec3f *);
 
 /* src/game/game_121A20.c */
-extern ParticleChoices D_80088B20[];
+extern ParticleChoices gDriftingModelChoices[];
 
 /* src/game/game_13D350.c */
 extern s32 *D_800891BC[];
@@ -407,10 +407,10 @@ extern PlacedDrawEntry **D_80089240[4];
 extern u8 **D_80089250[];
 
 /* src/game/game_156160.c */
-extern s32 D_80089520;
-extern s32 D_80089524[];
-extern s32 D_80089534[];
-extern s16 D_80089550;
+extern s32 gCameraIgnoredSceneEnds;
+extern s32 gCameraSceneFirstPersonView[];
+extern s32 gCameraSceneAimState[];
+extern s16 gCameraPointCount;
 
 /* src/game/game_1570E0.c */
 extern f32 D_80089560[];
@@ -477,13 +477,13 @@ extern void (*gTimedEffectFreeCallbacks[])(void);
 extern void (*gTimedEffectEventCallbacks[])(void *, void *, u8);
 
 /* src/game/game_1797A0.c */
-extern s32 (*D_8008AA00[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32);
+extern s32 (*gArcPointCallbacks[])(s32, s16, f32, f32, f32, f32, f32, f32, s32, s32, f32, s32, f32, s32, s32);
 
 /* src/game/game_179F30.c */
 extern void (*gActorStartEffectCallbacks[])(void *);
 extern void (*gAttachedEffectDestroyCallbacks[])(s32);
 extern s32 (*gAttachedEffectControlCallbacks[])(s32, s32, s32);
-extern const u8 *D_8008AB90[];
+extern const u8 *gActorStartEffectsByLevel[];
 extern const s16 (*gAttachedEffectKinds[28])[4]; /* s16 ids per kind: query, signal, two parent kinds; -1 = none */
 
 /* src/game/game_182140.c */
@@ -549,7 +549,7 @@ extern void (*D_8008D588[])(MotionTrail *);
 extern void *(*gMotionTrailDrawCallbacks[])(void *, void *, s16);
 
 /* src/game/game_1B74A0.c */
-extern s32 (*D_8008D5A0[])(void *, u8 *);
+extern s32 (*gFlareBeamVisibilityTests[])(void *, u8 *);
 
 /* src/game/game_1B7870.c */
 extern s32 D_8008D5B0[];
@@ -596,7 +596,7 @@ extern void (*D_8008FB98[])(void *, s32, u8);
 extern void (*gBulletEndCallbacks[])(s32);
 
 /* src/game/game_1FC830.c */
-extern s32 (*D_8008FC30[])(void *, Vec3f *);
+extern s32 (*gGroundTrackPointCallbacks[])(void *, Vec3f *);
 
 /* src/game/game_1FFF60.c */
 extern s32 (*gListedParticleUpdateCallbacks[])(void *, void *);
@@ -613,9 +613,9 @@ extern s32 D_8008FC8C[];
 extern u8 *D_8008FC94[];
 
 /* src/game/game_204660.c */
-extern s32 (*D_8008FCA0[])(void *);
-extern void (*D_8008FCA4[])(void *, s32, u8);
-extern s32 (*D_8008FCA8[])(void *);
+extern s32 (*gFollowTrailUpdateCallbacks[])(void *);
+extern void (*gFollowTrailEventCallbacks[])(void *, s32, u8);
+extern s32 (*gFollowTrailChecks[])(void *);
 
 /* src/game/game_205C90.c */
 extern void (*gRumbleEffectUpdateCallbacks[])(void *);
@@ -652,11 +652,11 @@ extern const f32 *gGroundSpritePatterns[];
 extern void (*D_80082D90[])(void);
 
 /* src/game/game_40490.c */
-extern void (*D_80082E30[])(Zone *, void *);
-extern s32 (*D_80082EA0[])(Zone *);
-extern s32 (*D_80082ECC[])(Zone *);
+extern void (*gZoneInitCallbacks[])(Zone *, void *);
+extern s32 (*gZoneType12Callbacks[])(Zone *);
+extern s32 (*gZoneType3Callbacks[])(Zone *);
 extern s32 (*D_80082F40[])(Zone *);
-extern void (*D_80082F70[])(void);
+extern void (*gElectricZoneMakers[])(void);
 
 /* src/game/game_48B10.c */
 extern const ColorRgb *D_80084040[];
@@ -1411,7 +1411,7 @@ extern const Vec3f D_80099B94;
 extern const Vec3f D_80099BA0;
 extern const Vec3f D_80099BAC;
 extern const f32 D_80099BBC[3];
-extern const f32 D_80099BC8[3][3];
+extern const f32 gWoundSprayAndPiecesOffsets[3][3];
 extern const s32 D_80099BEC[6];
 extern const f32 D_80099C04[6];
 extern const u8 D_8009A120[25];
@@ -1688,7 +1688,7 @@ extern const f32 D_800A0EC8[15];
 extern const Vec3f D_800A0F70[2];
 extern const Vec3f D_800A0F88[2];
 extern const f32 D_800A0FA0[2];
-extern const u8 D_800A0FE0[2];
+extern const u8 gSmokeEmitterObjectIds[2];
 extern const f32 D_800A0FE4[2][3];
 extern const f32 D_800A0FFC[2][3];
 extern const Vec3f D_800A1290[8];
@@ -1736,7 +1736,7 @@ extern const Vec3f D_800A1B24;
 extern const f32 D_800A1B30[3];
 extern const f32 D_800A1B80[3];
 extern const f32 D_800A1B8C[3];
-extern const u8 D_800A1C00[8][8];
+extern const u8 gDamageStageObjectIds[8][8];
 extern const Vec3f D_800A1C48;
 extern const Vec3f D_800A1C54;
 extern const Vec3f D_800A1CC0;
@@ -1744,7 +1744,7 @@ extern const Vec3f D_800A1CCC;
 extern const Vec3f D_800A1CD8;
 extern const Vec3f D_800A1CE4;
 extern const Vec3f D_800A1CF0;
-extern const Vec3f D_800A1CFC[3];
+extern const Vec3f gJoint5SplashOffsets[3];
 extern const Vec3f D_800A1D30;
 extern const Vec3f D_800A1D3C;
 extern const Vec3f D_800A1D48;
@@ -1907,7 +1907,7 @@ extern const u8 D_800A5EB4[1];
 extern const u8 D_800A5EB8[1];
 extern const u8 D_800A5EBC[1];
 extern const u8 D_800A5EC0[22];
-extern const u8 D_800A5ED8[28];
+extern const u8 gActorStartEffectsByModel[28];
 extern const s16 D_800A5EF4[4];
 extern const s16 D_800A5EFC[4];
 extern const s16 D_800A5F04[4];
@@ -2102,7 +2102,7 @@ extern const f32 D_800AB280[7][3];
 extern const u8 D_800AB2D4[7];
 extern const s32 D_800AB300[1];
 extern const u8 D_800AB310[13];
-extern const u8 D_800AB320[13];
+extern const u8 gLiquidHitTextures[13];
 extern const u8 D_800AB330[13];
 extern const u8 D_800AB34C[4];
 extern const s32 D_800AB3C8[1];
@@ -2613,11 +2613,11 @@ extern u8 D_800D2DA8;
 extern u8 D_800D2DA9;
 extern u8 D_800D2DAA;
 extern u8 D_800D2DAB;
-extern f32 D_800D2DB0;
-extern s32 D_800D2DB4;
-extern f32 D_800D2DB8;
-extern u8 D_800D2DC0;
-extern s32 D_800D2E30[];
+extern f32 gCameraSceneReturnYaw;
+extern s32 gCameraPointViewActive;
+extern f32 gCameraPointViewLookAtY;
+extern u8 gCameraPointViews;
+extern s32 gCameraPointViewSpeeds[];
 extern u8 D_800D2E40;
 extern s8 D_800D2E41;
 extern s8 D_800D2E42;
@@ -2675,7 +2675,7 @@ extern void *D_800D9894;
 extern void *D_800D98D0[4];
 extern void *D_800D98E0;
 extern u8 D_800D98F0;
-extern u8 D_800D9900;
+extern u8 gStrobeLightCount;
 extern u16 D_800D9910;
 extern s8 D_800D9920;
 extern u8 D_800D9921;
@@ -2696,7 +2696,7 @@ extern f32 D_800D9A50[3];
 extern void *D_800D9AA0[3];
 extern u16 D_800D9AB0[];
 extern f32 gViewPendingFieldOfView[];
-extern f32 D_800D9AF8[];
+extern f32 gViewPendingClipPlanes[];
 extern f32 gFarPlane;
 extern f32 gNearPlane;
 extern u8 D_800D9B28[];
@@ -2818,14 +2818,14 @@ extern s32 D_800DBFC0;
 extern u8 gCameraSnapFrames[4];
 extern u8 D_800DBFF5;
 extern u8 D_800DBFF6[];
-extern f32 D_800DC000;
-extern f32 D_800DC004;
-extern Camera *D_800DC010;
-extern CameraPoint *D_800DC020;
-extern CameraPoint *D_800DC024;
-extern u32 D_800DC290[];
+extern f32 gCameraBlendDistance;
+extern f32 gCameraBlendHeight;
+extern Camera *gCameraSceneBackups;
+extern CameraPoint *gCameraPoints;
+extern CameraPoint *gCameraFixedPoint;
+extern u32 gCameraViewAnimationLengths[];
 extern ViewCommandQueue *gViewCommandQueues;
-extern CameraShake D_800DC2C0[];
+extern CameraShake gCameraShakes[];
 extern s32 D_800DC310[][26];
 extern ModelResourceNode *gModelResourcesHead;
 extern ModelResourceNode *gModelResourcesTail;
@@ -2842,7 +2842,7 @@ extern u8 gEffectViewShift;
 extern f32 gEffectViewScale;
 extern s8 gEffectPlayerShift;
 extern f32 gEffectPlayerScale;
-extern PipePoint D_800DCA30[3][10];
+extern PipePoint gSparkingWallPoints[3][10];
 extern s32 gViewLightScales[];
 extern u8 gAmbientLightColor[3];
 extern u8 D_800DCD23;
@@ -3051,8 +3051,8 @@ extern u8 gSharedModelUsers[483];
 extern s32 gSharedModelTextures[];
 extern s32 *gSharedModels[];
 extern s32 *D_800E03E0;
-extern s32 D_800E08F0;
-extern Zone *D_800E0900[6];
+extern s32 gTextureScrollNextUnnamedId;
+extern Zone *gFlamethrowerZones[6];
 extern s32 (*D_800E0930)(Vec3f *, Vec3f *, void *);
 extern void (*D_800E0934)(s32, s32, s32);
 extern void (*gBulletHitObjectCallback)(void *, s32);
@@ -3061,7 +3061,7 @@ extern u8 D_800E0964[];
 extern s16 D_800E0968[];
 extern s32 D_800E0990[];
 extern u8 gRumbleStopRequested;
-extern u8 D_800E0A10;
+extern u8 gLevelLiquidKind;
 extern u8 gEepromWriteAddress;
 extern s32 gEepromWriteData;
 extern s32 gEepromWriteRemaining;

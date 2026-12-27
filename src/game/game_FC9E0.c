@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_segments_continued.md
  */
 
-extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
+extern void ground_vapor_create_near_camera(void *arg0, f32 arg1, f32 arg2);
 
-void func_150CF530(s32 arg0) {
-    func_151CF898(&gActors[0], gActors[0].y_position + 300.0f, -10000.0f);
+void player_ground_vapor_update(s32 arg0) {
+    ground_vapor_create_near_camera(&gActors[0], gActors[0].y_position + 300.0f, -10000.0f);
 }
 /* This unit's complete .data section, four zero words at 0x80088890-0x800888A0.
  * game_FE340 also updates them.

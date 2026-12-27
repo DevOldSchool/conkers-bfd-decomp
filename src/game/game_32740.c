@@ -10,9 +10,9 @@
 
 s32 memory_alloc(s32 size, s32 pool, s32 flags, s32 alignment);
 s32 asset_load(u32 *size, s32 count, ...);
-void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode);
-void func_1512ABF8(void);
-void func_1512D238(void);
+void camera_init(Camera *view, u32 index, s16 resource, s32 mode);
+void camera_init_depth_scan(void);
+void camera_load_view_animations(void);
 
 void cameras_init_level(s32 resource, s32 mode) {
     u32 index;
@@ -20,8 +20,8 @@ void cameras_init_level(s32 resource, s32 mode) {
     s32 count;
     s32 matrix_bytes;
 
-    D_800DC020 = (CameraPoint *)asset_load(&resource_size, 3, 0xC, resource, 8);
-    D_80089550 = resource_size / 24U;
+    gCameraPoints = (CameraPoint *)asset_load(&resource_size, 3, 0xC, resource, 8);
+    gCameraPointCount = resource_size / 24U;
     count = gViewLastIndex + 1;
     gCameras = (Camera *)memory_alloc(count * 0x9A0, 1, 1, 0);
     matrix_bytes = count << 6;
@@ -32,13 +32,13 @@ void cameras_init_level(s32 resource, s32 mode) {
         Camera *view = &gCameras[index];
 
         D_800BE2B0[index] = (u16 *)memory_alloc(gScreenWidth * 2, 1, 2, 0);
-        func_150054C4(view, index, resource, mode);
+        camera_init(view, index, resource, mode);
         gCameraSnapFrames[index] = 0;
     }
-    func_1512ABF8();
-    func_1512D238();
+    camera_init_depth_scan();
+    camera_load_view_animations();
     gCameraFrameCount = 0;
-    D_800DC010 = (Camera *)memory_alloc(gViewLastIndex * 0x9A0 + 0x9A0, 1, 2, 0);
+    gCameraSceneBackups = (Camera *)memory_alloc(gViewLastIndex * 0x9A0 + 0x9A0, 1, 2, 0);
 }
 
 void bzero(void *, s32);
@@ -46,13 +46,13 @@ void func_15005A60(void *, s16);
 void player_place_at_respawn(void *, s32, s32);
 void camera_update_direction(void *);
 void camera_apply_distance_preset(Camera *);
-void func_15125394(void *);
-void func_15125924(Camera *);
-void func_1512D66C(void *);
-void func_1512D6F0(Camera *);
+void camera_update_mode_index(void *);
+void camera_update_swim_mode(Camera *);
+void camera_clear_commands(void *);
+void camera_shake_stop(Camera *);
 void func_151298C0(Camera *, s32, void *);
 
-void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
+void camera_init(Camera *view, u32 index, s16 resource, s32 mode) {
     Camera *state = view;
     u16 i;
     s32 actorIndex;
@@ -94,10 +94,10 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     state->controlYaw = 999.0f;
     state->specialFlags |= 0x80000000;
     camera_update_direction(view);
-    func_15125394(view);
+    camera_update_mode_index(view);
     state->clearDepthFrames = 0xA;
     state->slackenFactor = 1.0;
-    func_1512D66C(view);
+    camera_clear_commands(view);
     actorIndex = state->viewIndex;
     state->lastFrame = -1;
     state->actorIndex = actorIndex;
@@ -112,8 +112,8 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     state->centerBias = 999.0f;
     state->fixedZoneAngleRadians = state->viewYawRadians;
     state->actorExtension->unk_18C = 999.0f;
-    func_1512D6F0(view);
-    func_15125924(view);
+    camera_shake_stop(view);
+    camera_update_swim_mode(view);
     state->targetFocusFollowFraction = 1.0f;
     player_place_at_respawn(state->actor, mode, 0);
     func_15005A60(view, resource);
@@ -123,10 +123,10 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     state->cameraRadius = 50.0f;
     state->pitchOverride = 999.0f;
     state->rowDepths = D_800BE2B0[state->viewIndex];
-    D_80089520 = 0;
+    gCameraIgnoredSceneEnds = 0;
     gCutsceneIsGeneric = 0;
-    D_80089524[state->viewIndex] = 0;
-    D_80089534[state->viewIndex] = 0;
+    gCameraSceneFirstPersonView[state->viewIndex] = 0;
+    gCameraSceneAimState[state->viewIndex] = 0;
     state->blockedTicksLeft = 0x3C;
     state->snapUpdates = 1;
 }
@@ -135,8 +135,8 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_1512523C(void *);
-void func_15125330(void *);
+void camera_update_pitch(void *);
+void camera_update_yaw(void *);
 void camera_push_command(void *, s32, void *);
 void camera_apply_distance_preset(Camera *);
 
@@ -167,9 +167,9 @@ void camera_place_at(Camera *view, Actor *actor, Vec3f *position) {
     view->savedLookAt = view->lookAt;
     view->savedPosition = view->position;
     camera_apply_distance_preset(view);
-    func_15125330(view);
-    func_1512523C(view);
-    func_15123070(view);
+    camera_update_yaw(view);
+    camera_update_pitch(view);
+    camera_update_relative_yaw(view);
     view->specialFlags |= 4;
     if (gLevel != LEVEL_WFRONTEND_TABLE && gCutsceneState[0] != 1) {
         camera_push_command(view, 5, NULL);

@@ -254,12 +254,12 @@ void func_150D728C(void *, void *, f32 *, u8, s32);
 s32 func_150EB484(Vec3f *, f32 *, void *);
 void func_151D3480(void *, f32 *, void *, s32, u8, s32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
-void func_150B5C38(void *, u8, s32, void *);
+void spark_trail_burst_create_large(void *, u8, s32, void *);
 void func_150B6754(u8, s32);
 void actor_hide_head(void *);
 void actor_play_voice_sound(s32, void *);
 void actor_play_sound(s32, void *);
-void func_15138C80(void *, u8, s32);
+void actor_create_head_burst(void *, u8, s32);
 void actor_create_hit_effects(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
@@ -357,7 +357,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     if (arg1->type == 2) {
         if (actor->id == 0x94) {
             collide = 0;
-            func_150B5C38(&arg1->hit, 0xFF, 1, (void *)arg2);
+            spark_trail_burst_create_large(&arg1->hit, 0xFF, 1, (void *)arg2);
             func_150B6754(0xFF, 1);
         }
     } else if (arg1->type == 3) {
@@ -373,7 +373,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
                 if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
                     actor_play_voice_sound((random_u32() & 7) + 0x2E3, actor);
                 }
-                func_15138C80(actor, 0xFF, 1);
+                actor_create_head_burst(actor, 0xFF, 1);
                 sound = 0x20;
                 if ((actor->id == 0x9F || actor->id == 0xA0) && actor->unk2EC != 0) {
                     sound = 0x3D;

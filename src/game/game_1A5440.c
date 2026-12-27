@@ -216,7 +216,7 @@ void func_15178268(Game1A5440Actor *arg0) {
     delta.z = z - arg0->data.field24;
     count = arg0->data.field18 & 0xF;
     if (count == 0) {
-        goal = func_150490A8(&delta);
+        goal = vector_get_yaw_byte(&delta);
         goal += (random_u32() & 0x1F) - 15;
         if (!boost) {
             count = 10;

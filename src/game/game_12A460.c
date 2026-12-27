@@ -173,7 +173,7 @@ f32 sinf(f32);
 f32 math_sin(f32);
 void *scorch_mark_create(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void smoke_column_create(void *, s16, u8, s32);
-void func_15107B78(void *, s16, s16, u8, s32);
+void actor_spark_burst_create(void *, s16, s16, u8, s32);
 f32 math_wrap_two_pi(f32);
 void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 
@@ -199,10 +199,10 @@ s32 func_150FD514(BeamEffect *arg0) {
         z = arg0->position.z;
     }
     if (obj != NULL) {
-        func_1502EA98(obj, 0xFF, 0, 0, 0xFF, 0, 4);
+        actor_request_tint(obj, 0xFF, 0, 0, 0xFF, 0, 4);
         sub->unk2C += (0.091000006f + random_fraction() * 0.07f) * gFrameTimeStep;
         while (sub->unk2C > 1.0f) {
-            func_15107B78(obj, random_u32() & 0xFF, random_u32() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
+            actor_spark_burst_create(obj, random_u32() & 0xFF, random_u32() % 101 - 0x3F, arg0->unk_0C, arg0->link.group);
             sub->unk2C -= 1.0f;
         }
     }

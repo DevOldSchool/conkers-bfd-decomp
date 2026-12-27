@@ -9,7 +9,7 @@
 
 void *memcpy(void *, const void *, u32);
 
-void func_15011FA0(s32 arg0) {
+void zone_ambient_start_dim_red_flicker(s32 arg0) {
     f32 sp34[3];
     TimedEffect *temp_v0;
 
