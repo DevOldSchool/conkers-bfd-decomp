@@ -880,9 +880,9 @@ void player_update(Actor *arg0) {
                     step = slope;
                 }
                 if (side != 0) {
-                    arg0->moveAngle -= step << 8;
+                    arg0->moveAngle -= (u32)step << 8;
                 } else {
-                    arg0->moveAngle += step << 8;
+                    arg0->moveAngle += (u32)step << 8;
                 }
             }
         }

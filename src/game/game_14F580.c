@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void func_15122980(void *);
+void func_15122980(Camera *);
 
 void func_151220D0(Camera *camera) {
     f32 vector[3];

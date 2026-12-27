@@ -8,59 +8,6 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-typedef struct Game14F8F0Actor {
-    u8 pad0[0x84];
-    s32 flags;
-    u8 pad88[0x54];
-    s32 state;
-    u8 padE0[0x15C];
-    u8 locked;
-    u8 pad23D[0x5B];
-    s16 enabled;
-    u8 pad29A[0x22];
-    Vec3f first;
-    f32 second[3];
-    u8 pad2D4[0x24];
-    Vec3f origin;
-    u8 pad304[0x40];
-    f32 height;
-    f32 targetHeight;
-    u8 pad34C[8];
-    f32 baseY;
-    u8 pad358[4];
-    f32 floor;
-    u8 pad360[0xA];
-    u16 pressedButtons;
-    u16 *controller;
-    f32 distance;
-    f32 targetDistance;
-    u8 pad378[4];
-    f32 yaw;
-    u8 pad380[0x10];
-    f32 relativeYaw;
-    u8 pad394[8];
-    f32 yawRadians;
-    u8 pad3A0[0x20];
-    Vec3f velocity;
-    u8 pad3CC[4];
-    Actor *owner;
-    u8 pad3D4[8];
-    f32 swimLockedYaw;
-    u8 pad3E0[8];
-    u8 collisionFree;
-    u8 pad3E9[0x1FF];
-    f32 yawOffset;
-    f32 roll;
-    s32 field5F0;
-    u8 pad5F4[0x1C0];
-    f32 timeStep;
-    u8 pad7B8[0xB4];
-    f32 pitchOverride;
-    u8 pad870[0x64];
-    f32 targetYawTurnFraction;
-    f32 yawTurnFractionVelocity;
-    f32 yawTurnFraction;
-} Game14F8F0Actor;
 f32 cosf(f32);
 f32 sinf(f32);
 void func_150491EC(Vec3f *, Vec3f *, Vec3f *);
@@ -79,7 +26,7 @@ f32 D_800894C0 = 0.0f;
 u32 D_800894C4[1] = { 0 };
 Vec3f D_800894C8 = { 0.0f, 0.0f, 0.0f };
 
-void func_15122440(Game14F8F0Actor *arg0) {
+void func_15122440(Camera *arg0) {
     Vec3f offset;
     f32 horizontal;
     f32 yaw;
@@ -88,19 +35,19 @@ void func_15122440(Game14F8F0Actor *arg0) {
     f32 cosYaw;
 
     offset = D_800894C8;
-    yaw = (arg0->owner->yaw + 90.0f) * 0.017453292f;
+    yaw = (arg0->actor->yaw + 90.0f) * 0.017453292f;
     func_1512A390(arg0);
-    if (!(arg0->field5F0 & 1) && arg0->owner->unk102 == 0) {
+    if (!(arg0->specialFlags & 1) && arg0->actor->unk102 == 0) {
         yaw = arg0->yawRadians - 1.5707964f;
     }
     if (arg0->pitchOverride != 999.0f) {
         pitch = arg0->pitchOverride;
-    } else if (arg0->owner->health == 0) {
+    } else if (arg0->actor->health == 0) {
         pitch = 0.0f;
     } else {
-        pitch = (arg0->owner->unk102 ? 10.0f : 0.0f) + arg0->owner->pitch;
+        pitch = (arg0->actor->unk102 ? 10.0f : 0.0f) + arg0->actor->pitch;
     }
-    if (arg0->owner->unk102) {
+    if (arg0->actor->unk102) {
         pitch *= 0.5f;
     }
     pitch = (pitch < -88.0f) ? -88.0f : (pitch > 88.0f) ? 88.0f : pitch;
@@ -110,13 +57,13 @@ void func_15122440(Game14F8F0Actor *arg0) {
         D_800894C0 = pitch;
     }
     pitch *= 0.017453292f;
-    func_15123070((Camera *)arg0);
-    if (*arg0->controller & 0x10) {
+    func_15123070(arg0);
+    if (arg0->controller->button & 0x10) {
         offset.x = 150.0f;
     } else {
         offset.x = arg0->targetDistance;
     }
-    if (arg0->owner->unk102 != 0 && arg0->collisionFree == 0 && arg0->distance < arg0->targetDistance) {
+    if (arg0->actor->unk102 != 0 && arg0->collisionFree == 0 && arg0->distance < arg0->targetDistance) {
         offset.x = arg0->distance;
     }
     horizontal = cosf(pitch) * offset.x;
@@ -128,7 +75,7 @@ void func_15122440(Game14F8F0Actor *arg0) {
     // the yaw store at 0x151226A0 stays apart from the offset arithmetic from 0x151226A4. Without it the score is 1623,
     // or 1067 with the yaw store moved between the two calls, which is not the ROM order.
     // ./conker rules flags this form only through this note. The ECTS build (0x151141D8) has a real test here,
-    // on halfword 0x290, `*arg0->controller & 0x10` or `arg0->owner->unk102`, around these three statements; its else arm
+    // on halfword 0x290, `arg0->controller->button & 0x10` or `arg0->actor->unk102`, around these three statements; its else arm
     // takes both values from the old arg0->swimLockedYaw.
     if (1) {
         sinYaw = sinf(yaw);
@@ -138,9 +85,9 @@ void func_15122440(Game14F8F0Actor *arg0) {
     offset.z = -offset.x * sinYaw;
     offset.x = offset.x * cosYaw;
     offset.y = (offset.y < -200.0f) ? -200.0f : (offset.y > 200.0f) ? 200.0f : offset.y;
-    offset.x += arg0->first.x;
-    offset.y += arg0->first.y;
-    offset.z += arg0->first.z;
+    offset.x += arg0->lookAt.x;
+    offset.y += arg0->lookAt.y;
+    offset.z += arg0->lookAt.z;
     {
         f32 z;
         f32 y;
@@ -153,61 +100,61 @@ void func_15122440(Game14F8F0Actor *arg0) {
         x = offset.x;
         y = offset.y;
         z = offset.z;
-        if (arg0->locked) {
-            arg0->origin.x = x;
-            arg0->origin.y = y;
-            arg0->origin.z = z;
-            arg0->velocity.x = 0.0f;
-            arg0->velocity.y = 0.0f;
-            arg0->velocity.z = 0.0f;
+        if (arg0->snapUpdates) {
+            arg0->position.x = x;
+            arg0->position.y = y;
+            arg0->position.z = z;
+            arg0->positionVelocity.x = 0.0f;
+            arg0->positionVelocity.y = 0.0f;
+            arg0->positionVelocity.z = 0.0f;
         } else {
             speed *= 2.0f;
             rate *= 2.0f;
-            if (arg0->owner->unk102 != 0) {
+            if (arg0->actor->unk102 != 0) {
                 speed *= 2.0f;
                 rate *= 2.0f;
             }
-            math_spring_to_target(&arg0->origin.x, x, &arg0->velocity.x, speed, rate, arg0->timeStep);
-            math_spring_to_target(&arg0->origin.y, y, &arg0->velocity.y, speed, rate, arg0->timeStep);
-            math_spring_to_target(&arg0->origin.z, z, &arg0->velocity.z, speed, rate, arg0->timeStep);
+            math_spring_to_target(&arg0->position.x, x, &arg0->positionVelocity.x, speed, rate, arg0->timeStep);
+            math_spring_to_target(&arg0->position.y, y, &arg0->positionVelocity.y, speed, rate, arg0->timeStep);
+            math_spring_to_target(&arg0->position.z, z, &arg0->positionVelocity.z, speed, rate, arg0->timeStep);
         }
     }
-    if (arg0->owner->unk102 == 0 && !(arg0->pressedButtons & 0x10)) {
-        if (sqrtf((arg0->origin.x - arg0->first.x) * (arg0->origin.x - arg0->first.x) + (arg0->origin.y - arg0->first.y) * (arg0->origin.y - arg0->first.y) + (arg0->origin.z - arg0->first.z) * (arg0->origin.z - arg0->first.z)) < 120.0f) {
+    if (arg0->actor->unk102 == 0 && !(arg0->pressedButtons & 0x10)) {
+        if (sqrtf((arg0->position.x - arg0->lookAt.x) * (arg0->position.x - arg0->lookAt.x) + (arg0->position.y - arg0->lookAt.y) * (arg0->position.y - arg0->lookAt.y) + (arg0->position.z - arg0->lookAt.z) * (arg0->position.z - arg0->lookAt.z)) < 120.0f) {
             Vec3f dir;
 
-            func_150491EC(&arg0->first, &arg0->origin, &dir);
-            arg0->origin.x = arg0->first.x + 120.0f * dir.x;
-            arg0->origin.y = arg0->first.y + 120.0f * dir.y;
-            arg0->origin.z = arg0->first.z + 120.0f * dir.z;
+            func_150491EC(&arg0->lookAt, &arg0->position, &dir);
+            arg0->position.x = arg0->lookAt.x + 120.0f * dir.x;
+            arg0->position.y = arg0->lookAt.y + 120.0f * dir.y;
+            arg0->position.z = arg0->lookAt.z + 120.0f * dir.z;
         }
     }
-    if (arg0->origin.y < arg0->floor + 30.0f) {
-        arg0->origin.y = arg0->floor + 30.0f;
+    if (arg0->position.y < arg0->unk35C + 30.0f) {
+        arg0->position.y = arg0->unk35C + 30.0f;
     }
     arg0->yawOffset += (arg0->roll - arg0->yawOffset) * 0.15f;
-    arg0->distance = sqrtf((arg0->origin.x - arg0->first.x) * (arg0->origin.x - arg0->first.x) + (arg0->origin.z - arg0->first.z) * (arg0->origin.z - arg0->first.z));
-    arg0->targetHeight = arg0->height = arg0->origin.y - arg0->baseY;
+    arg0->distance = sqrtf((arg0->position.x - arg0->lookAt.x) * (arg0->position.x - arg0->lookAt.x) + (arg0->position.z - arg0->lookAt.z) * (arg0->position.z - arg0->lookAt.z));
+    arg0->targetHeight = arg0->height = arg0->position.y - arg0->baseY;
 }
 
 f32 math_angle_difference(f32, f32);
 void func_15123A54(void *);
 void func_1512E140(void *);
 
-void func_15122980(Game14F8F0Actor *camera) {
+void func_15122980(Camera *camera) {
     f32 sp44[3];
     f32 sp38[3];
     f32 sp34;
     f32 sp30;
 
-    if (camera->state != 4) {
-        vector_subtract(&camera->origin, camera->second, sp44);
-        vector_subtract(&camera->origin, &camera->first, sp38);
+    if (camera->motion != 4) {
+        vector_subtract(&camera->position, &camera->previousLookAt, sp44);
+        vector_subtract(&camera->position, &camera->lookAt, sp38);
         sp34 = func_15048FC8(sp44);
         sp30 = func_15048FC8(sp38);
-        if (camera->enabled == 0) {
+        if (camera->actorMoved == 0) {
             camera->targetYawTurnFraction = 0.0f;
-        } else if ((camera->flags & 0x100000) ||
+        } else if ((camera->availableModes & 0x100000) ||
                    ((camera->relativeYaw > 180.0f) &&
                     (camera->relativeYaw < 270.0f))) {
             camera->targetYawTurnFraction = 0.75f;

@@ -2003,7 +2003,8 @@ s32 func_15128030(Camera *arg0) {
 }
 void func_15120158();
 void func_15122170();
-void func_15122440();
+void func_15122440(Camera *);
+void func_15122980(Camera *);
 void func_15129934();
 void func_1512DEA4();
 
