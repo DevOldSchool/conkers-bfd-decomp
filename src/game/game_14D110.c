@@ -579,35 +579,11 @@ void func_15120158(Camera *arg0) {
     func_15125594(arg0);
 }
 
-typedef struct {
-    u8 pad0[0x78];
-    u8 kind;
-    u8 pad79[0x9B];
-    s16 height;
-    u8 pad116[0x1A];
-    Vec3f direction, origin, destination;
-    u8 pad154[0x18];
-    f32 pitch, yaw;
-    u8 pad174[0x24];
-    u8 active;
-} Game14D110Aim;
-
-typedef struct Game14D110Actor {
-    u8 pad0[0x14];
-    Vec3f position;
-    u8 pad20[0x10];
-    f32 groundY;
-    u8 pad34[0xC];
-    f32 angle;
-    u8 pad44[0x2D8];
-    Game14D110Aim *aim;
-} Game14D110Actor;
-
 f32 sinf(f32);
 f32 cosf(f32);
 
-void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
-    Game14D110Aim *aim;
+void func_15121490(Actor *arg0, OSContPad *arg1) {
+    ActorExtension *aim;
     s32 kind;
     Vec3f destination;
     Vec3f origin;
@@ -615,32 +591,32 @@ void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
     Vec3f direction;
     f32 intermediate;
 
-    arg0->aim->active = 0;
-    if (*arg1 & 0x10) {
-        kind = arg0->aim->kind;
+    arg0->extension->aimState = 0;
+    if (arg1->button & R_TRIG) {
+        kind = arg0->extension->currentAction;
         if (kind == 9 || kind == 0x38 || kind == 0x39 || kind == 0x37 ||
             kind == 0x3B || kind == 0x15 || kind == 0x26 || kind == 0x3A) {
-            aim = arg0->aim;
-            angle = (arg0->angle - 90.0f) * 0.017453292f;
-            destination.x = arg0->position.x;
-            destination.y = arg0->position.y + (f32)aim->height * 0.75f;
-            destination.z = arg0->position.z;
+            aim = arg0->extension;
+            angle = (arg0->yaw - 90.0f) * 0.017453292f;
+            destination.x = arg0->x_position;
+            destination.y = arg0->y_position + (f32)aim->height * 0.75f;
+            destination.z = arg0->z_position;
             origin = destination;
             destination.x = sinf(angle) * 100.0f + origin.x;
             destination.y = origin.y;
             destination.z = cosf(angle) * 100.0f + origin.z;
-            origin.y += arg0->position.y - arg0->groundY;
-            aim->origin = origin;
-            aim->destination = destination;
-            aim->active = 1;
+            origin.y += arg0->y_position - arg0->old_y_position;
+            aim->viewOrigin = origin;
+            aim->viewTarget = destination;
+            aim->aimState = 1;
             direction.x = 1.0f;
-            intermediate = cosf(aim->yaw * -0.017453292f) * direction.x;
-            direction.y = sinf(aim->yaw * -0.017453292f) * direction.x;
+            intermediate = cosf(aim->viewPitch * -0.017453292f) * direction.x;
+            direction.y = sinf(aim->viewPitch * -0.017453292f) * direction.x;
             direction.x = intermediate;
-            intermediate = cosf(aim->pitch * -0.017453292f) * direction.x;
-            direction.z = sinf(aim->pitch * -0.017453292f) * direction.x;
+            intermediate = cosf(aim->viewYaw * -0.017453292f) * direction.x;
+            direction.z = sinf(aim->viewYaw * -0.017453292f) * direction.x;
             direction.x = intermediate;
-            aim->direction = direction;
+            aim->viewDirection = direction;
         }
     }
 }
