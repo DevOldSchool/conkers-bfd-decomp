@@ -8,24 +8,24 @@
  */
 
 void bzero(void *, s32);
-s32 func_15004FE0(s32);
+s32 target_points_load(s32);
 void func_1500AC14(void);
-void func_1500BEC0(void);
+void ground_sprites_create(void);
 void func_1500E5C0(void);
-void func_15012370(void);
+void effects_init_projection(void);
 void func_150127B0(void);
 void func_151645C4(s32);
-void func_151732E0(s32);
+void fog_init_level(s32);
 void shadow_init_level(s32);
 void func_1519582C(void);
 void osViSetSpecialFeatures(s32);
 void func_15008B90(void);
 void func_15008BE0(void);
 void func_1500ABA0(s32);
-void func_15012FE0(void);
+void motion_trail_reset(void);
 void func_15178EB0(void);
 
-void func_1500E470(s32 level) {
+void effects_init_level(s32 level) {
     u8 initializer;
 
     gEffectWalkDepth = -1;
@@ -44,10 +44,10 @@ void func_1500E470(s32 level) {
 
         D_800E0A10 = result;
     }
-    func_15012370();
+    effects_init_projection();
     osViSetSpecialFeatures(0x40);
-    func_151732E0(level);
-    func_15004FE0(level);
+    fog_init_level(level);
+    target_points_load(level);
     func_150127B0();
     func_1519582C();
     func_15008BE0();
@@ -58,18 +58,18 @@ void func_1500E470(s32 level) {
         D_80082D90[initializer]();
     }
     func_1500ABA0(level);
-    func_1500BEC0();
+    ground_sprites_create();
     func_1500AC14();
     shadow_init_level(level);
     func_15178EB0();
-    func_15012FE0();
+    motion_trail_reset();
     initializer = (gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7))) == 0;
     func_151645C4(initializer);
 }
 
 /*
  * This unit's .data section, 0x80082D90-0x80082E28 plus end-of-object padding to 0x80082E30:
- * the scene initializers func_1500E470 calls by gSceneHeader->initializer (index 0 is unused).
+ * the scene initializers effects_init_level calls by gSceneHeader->initializer (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80082D90[])(void) = {

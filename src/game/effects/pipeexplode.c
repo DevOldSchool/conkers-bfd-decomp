@@ -233,9 +233,9 @@ void func_150B2740(u8 arg0, u8 arg1) {
 
             message.id = firstIds[arg0];
             // RULE-EXCEPTION: value-neutral cast, (s32) on both message addresses keeps the reference frame (0x150B2740 addiu sp,sp,-0x1F8); &message alone gives frame 0x1F0 and scores 1473
-            func_151494E0((void *)(s32)&message, 0x17);
+            timed_effect_send_event((void *)(s32)&message, 0x17);
             message.id = secondIds[arg0];
-            func_151494E0((void *)(s32)&message, 0x17);
+            timed_effect_send_event((void *)(s32)&message, 0x17);
         }
         func_150B3F5C(&spark, &position, 0x14);
         sound_play(0xE7, 0x7FFF, 0, 2, 0, D_8009F920[arg0].position.x, D_8009F920[arg0].position.y,
@@ -244,7 +244,7 @@ void func_150B2740(u8 arg0, u8 arg1) {
                       D_8009F920[arg0].position.z, 0x3E8, 0xBB8);
     }
 }
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 random_fraction(void);
 
 s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
@@ -307,7 +307,7 @@ s32 func_150B2EB4(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.unk_0C = size;
-    func_15132A4C(&packet, 3, 0xFF, 0, arg14, 0);
+    model_effect_create(&packet, 3, 0xFF, 0, arg14, 0);
     return 1;
 }
 void *memcpy(void *, const void *, u32);
@@ -402,7 +402,7 @@ s32 func_150B3188(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.fadeTime = 0x20;
     packet.fadeRate = 7;
     packet.unk_0C = size;
-    result = func_15132A4C(&packet, 3, 0xFF, 4, arg14, 0);
+    result = model_effect_create(&packet, 3, 0xFF, 4, arg14, 0);
     if (result != NULL) {
         memcpy((u8 *)(result + 1), &offset, 4);
     }

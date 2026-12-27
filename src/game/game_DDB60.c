@@ -33,7 +33,7 @@ typedef struct GameDDB60Hit {
 } GameDDB60Hit;
 s16 func_15143E24(Actor *);
 void func_15152190(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void func_151C329C(void *, u8, s32);
 
@@ -49,7 +49,7 @@ void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
     position.y = arg0->position.y;
     position.z = arg0->position.z;
     angle = func_15143E24(arg1) + 0x40;
-    func_1504715C(&hit, arg0);
+    collision_get_actor_ground(&hit, arg0);
     if (arg0->kind == 0xA6) {
         raised.x = position.x;
         raised.y = position.y + 50.0f;

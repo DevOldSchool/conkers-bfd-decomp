@@ -40,10 +40,10 @@ void func_1510D7AC(s32 arg0) {
     if (value != 0 && D_800D9F68[arg0] != 0) {
         if (--D_800D9F68[arg0] == 0) {
             if (value & 0x40) {
-                memory_free(*(s32 *)D_800B0E58[arg0]);
+                memory_free(*(s32 *)gFlatAssetData[arg0]);
             }
-            memory_free(D_800B0E58[arg0]);
-            D_800B0E58[arg0] = -1;
+            memory_free(gFlatAssetData[arg0]);
+            gFlatAssetData[arg0] = -1;
             D_800BC448[arg0] = 0;
         }
     }

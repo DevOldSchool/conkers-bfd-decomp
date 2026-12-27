@@ -101,11 +101,11 @@ void func_150B57C4(u8 *arg0) {
 
 void func_150B57E8(void *arg0) {
     func_150B57C4(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_150B5814(void *arg0) {
     func_150B57C4(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 

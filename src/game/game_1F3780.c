@@ -170,7 +170,7 @@ void *func_151C62D0(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
             func_151D4408(&first, &delta, transform, owner, 1.0f, arg5, group);
         }
         mask = 1;
-        for (i = D_800DCA20; i > 0; i--) {
+        for (i = gEffectViewShift; i > 0; i--) {
             mask |= 1 << i;
         }
         if (arg2 || ((random_u32() & mask) == 0)) {

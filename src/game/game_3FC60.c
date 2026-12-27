@@ -84,7 +84,7 @@ void func_150127B0(void) {
                 }
             }
         }
-        func_15012ED8(D_800B0E00[0]);
+        func_15012ED8(gLevelDisplayLists[0]);
     }
 }
 

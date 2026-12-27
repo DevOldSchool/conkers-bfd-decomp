@@ -39,5 +39,5 @@ Game1BD8B0Inner *func_15190454(Game1BD8B0Object *arg0) {
 
 void func_15190464(LightEffect *arg0) {
     func_15190454((Game1BD8B0Object *)arg0);
-    func_151617C4(arg0);
+    light_effect_free_later(arg0);
 }

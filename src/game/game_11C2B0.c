@@ -267,7 +267,7 @@ f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {
     Game11C2B0Link *link;
@@ -326,7 +326,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
         if (hit.count >= 2) {
             object = hit.object;
             func_1502EA98(object, 0xFF, 0, 0, 0x90, 0, 1);
-            func_1505D024(object, 0xA0038, 0, actor - gActors);
+            actor_take_hit(object, 0xA0038, 0, actor - gActors);
         }
     } else if (link->light != NULL) {
         link->light->light->disabled = 1;

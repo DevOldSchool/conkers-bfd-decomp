@@ -757,15 +757,15 @@ void func_1511C638(PlacedObject *arg0) {
                     sound_play_with_pan(second, 0x7FFF, 0x36, 0, 0);
                     first = random_u32() % 5;
                     second = ((random_u32() & 3) + first + 1) % 5;
-                    func_1000FA64((u16)(first + 0x2B1), arg0->x, arg0->y,
+                    sound_start_dynamic((u16)(first + 0x2B1), arg0->x, arg0->y,
                                   arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0x200, 0);
-                    func_1000FA64((u16)(second + 0x2B1), arg0->x, arg0->y,
+                    sound_start_dynamic((u16)(second + 0x2B1), arg0->x, arg0->y,
                                   arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x1001E, 0, 0, 0);
                     first = random_u32() % 5;
                     second = ((random_u32() & 3) + first + 1) % 5;
-                    func_1000FA64((u16)(first + 0x2B1), arg0->x, arg0->y,
+                    sound_start_dynamic((u16)(first + 0x2B1), arg0->x, arg0->y,
                                   arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x300, 0);
-                    func_1000FA64((u16)(second + 0x2B1), arg0->x, arg0->y,
+                    sound_start_dynamic((u16)(second + 0x2B1), arg0->x, arg0->y,
                                   arg0->z, 0x4000, 0x2711, 0x2710, D_1000EC24, 0x3C, 0, 0x100, 0);
                     break;
                 case 3:
@@ -1260,8 +1260,8 @@ void func_1511DBC4(PlacedObject *arg0) {
     arg0->state &= ~3;
     arg0->state |= mode;
 }
-void func_10010630(u16, void *, s32, s32, s32);
-void func_10010558(u16, void *, s32, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
+void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
 
 void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
     s32 sound;
@@ -1279,9 +1279,9 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
     case 0x5D:
     case 0x5E:
         if (type_3B) {
-            func_10010630(0x542, arg1, 0x6590, 100, 1000);
+            sound_play_at_actor_overlap(0x542, arg1, 0x6590, 100, 1000);
         } else if (type_80) {
-            func_10010630(0x567, arg1, 0x6590, 100, 1000);
+            sound_play_at_actor_overlap(0x567, arg1, 0x6590, 100, 1000);
         }
         sound = 0x2B0;
         break;
@@ -1326,12 +1326,12 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
     case 0x53:
         sound = 0x2AF;
         if (type_80) {
-            func_10010558(0x567, arg1, 0x7D00, 100, 1000, 30);
+            sound_play_at_actor_delayed(0x567, arg1, 0x7D00, 100, 1000, 30);
         }
         break;
     case 0x56:
         if (type_80) {
-            func_10010630(0x567, arg1, 0x6590, 100, 1000);
+            sound_play_at_actor_overlap(0x567, arg1, 0x6590, 100, 1000);
         }
         sound = 0x5AE;
         break;
@@ -1348,7 +1348,7 @@ void func_1511DD98(PlacedObject *arg0, Actor *arg1) {
         break;
     }
     if (sound != 0) {
-        func_10010630(sound, arg1, volume, 100, 1000);
+        sound_play_at_actor_overlap(sound, arg1, volume, 100, 1000);
     }
 }
 typedef struct Game1483E0SwayState {

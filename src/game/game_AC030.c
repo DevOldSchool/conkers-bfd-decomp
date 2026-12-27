@@ -636,11 +636,11 @@ void func_1507F640(void) {
     }
 }
 
-void func_1000E7A0(u32, s32);
+void music_post_cue(u32, s32);
 void func_1000E8C4(s32);
 void music_change(s32, s32, s32);
 void music_stop(s32, s32);
-void func_100109D0(s32);
+void sound_stop_actor_channel2(s32);
 
 void func_1507FC2C(void *arg0) {
     const GameAC030Frame *frame;
@@ -678,7 +678,7 @@ void func_1507FC2C(void *arg0) {
             ((Actor *)arg0)->unk2F8 &= 0xFFFE;
         }
         if ((changed & flags & 2) == 2) {
-            func_1000E7A0(1, 0);
+            music_post_cue(1, 0);
         } else if ((changed & old & 2) == 2) {
             func_1000E8C4(1);
         }
@@ -693,7 +693,7 @@ void func_1507FC2C(void *arg0) {
             music_stop(D_800D18C4, 0);
         }
         if ((changed & flags & 8) != 8 && (changed & old & 8) == 8) {
-            func_100109D0((s32)arg0);
+            sound_stop_actor_channel2((s32)arg0);
         }
         animation->unk_6 = flags;
     }
@@ -753,7 +753,7 @@ void func_1507FF94(Actor *arg0) {
     descriptor.object = arg0;
     descriptor.kind = arg0->unique_id;
     func_15191B8C((u8 *)(s32)&descriptor, 0xD);
-    func_151494E0((s32 *)(s32)&descriptor, 0xD);
+    timed_effect_send_event((s32 *)(s32)&descriptor, 0xD);
 }
 typedef struct GameAC030Position {
     u8 pad0[0x14];

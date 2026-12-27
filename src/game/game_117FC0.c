@@ -114,7 +114,7 @@ typedef struct Game117FC0Light {
     Game117FC0Effect effect;
 } Game117FC0Light;
 
-s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 
 s32 func_150EAE24(LightEffect *arg0) {
     Game117FC0Effect *effect = (Game117FC0Effect *)(arg0 + 1);
@@ -127,7 +127,7 @@ s32 func_150EAE24(LightEffect *arg0) {
     position.z = ((Game117FC0Light *)arg0)->effect.position.y;
     arg0->light->position[0] = (s16)(s32)((Game117FC0Light *)arg0)->effect.position.x;
     arg0->light->position[2] = (s16)(s32)((Game117FC0Light *)arg0)->effect.position.y;
-    if (func_15046C80(&position, 0, ((Game117FC0Light *)arg0)->effect.field14, &((Game117FC0Light *)arg0)->effect.hit) != 0) {
+    if (collision_find_ground(&position, 0, ((Game117FC0Light *)arg0)->effect.field14, &((Game117FC0Light *)arg0)->effect.hit) != 0) {
         arg0->light->position[1] = (s16)(s32)effect->hit.height;
     } else {
         arg0->light->position[1] = (s16)(s32)effect->height;

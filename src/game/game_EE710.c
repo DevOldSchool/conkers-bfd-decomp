@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
 
@@ -97,7 +97,7 @@ void func_150C1260(Actor *owner, u8 arg1) {
         particle.rotation.z = random_fraction() * 360.0f;
         particle.rotationSpeed.x = 25.0f - (random_fraction() * 50.0f);
         particle.rotationSpeed.y = 25.0f - (random_fraction() * 50.0f);
-        spawned = func_15132A4C(&particle, 3, 0xFF, 4, 0xFF, 0);
+        spawned = model_effect_create(&particle, 3, 0xFF, 4, 0xFF, 0);
         if (spawned != NULL) {
             spawned->height = owner->groundY;
         }

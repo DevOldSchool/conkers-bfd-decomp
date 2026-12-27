@@ -38,11 +38,11 @@ Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0);
 
 void func_150F0390(LightEffect *arg0) {
     func_150F03E8((Game11D830AltObject *)arg0);
-    func_151617C4(arg0);
+    light_effect_free_later(arg0);
 }
 void func_150F03BC(LightEffect *arg0) {
     func_150F03E8((Game11D830AltObject *)arg0);
-    func_151617E4(arg0);
+    light_effect_free(arg0);
 }
 Game11D830AltInner *func_150F03E8(Game11D830AltObject *arg0) {
     Game11D830AltInner *inner = arg0->inner;
@@ -172,9 +172,9 @@ void func_150F088C(FlareBeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 void func_150F0938(Actor *actor) {
-    func_15160A58(actor, 0x25, &D_800A1674, 2, 0x12C, 4, 0, 0xFF,
+    light_effect_create_at_joint(actor, 0x25, &D_800A1674, 2, 0x12C, 4, 0, 0xFF,
                   0, 0xFF, 0, -1, 0, 0, 0xFF, 1);
-    func_15160A58(actor, 2, &D_800A1680, 2, 0x12C, 0xD, 0xFF, 0xFF,
+    light_effect_create_at_joint(actor, 2, &D_800A1680, 2, 0x12C, 0xD, 0xFF, 0xFF,
                   0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 

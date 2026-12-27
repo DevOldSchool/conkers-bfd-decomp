@@ -102,7 +102,7 @@ void func_1519EA78(Vec3f *arg0, u16 arg1, f32 arg2, u8 arg3,
                   group);
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 
 void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
     ModelEffectParams params;
@@ -146,7 +146,7 @@ void func_1519EB8C(f32 *arg0, u16 arg1, s16 arg2, u8 arg3, s32 group) {
     params.fadeTime = 1;
     params.fadeRate = 0xFF;
     params.soundHandle = 0;
-    result = func_1513264C(&params, 3, 0xFF, 0, 4, arg3, group);
+    result = model_effect_create_with_params(&params, 3, 0xFF, 0, 4, arg3, group);
     if (result != 0) {
         memcpy(result + 1, &owner, 4);
     }

@@ -35,7 +35,7 @@ s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     func_151DA6F8(position, velocity, (random_float0 * 0) + 0.68f, (s16) ((random_int0 % 20U) + 0x1F), (random_int1 % 101U) + 0x9B, (random_float1 * 2.33f) + 6.7f, (random_int2 & 1) + 3, 1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg14, 1);
     return 1;
 }
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 s32 actor_get_fragment_effect_profile_index(void *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
@@ -58,7 +58,7 @@ void func_151B01B8(Actor *arg0, Actor *arg1) {
     s32 effectProfileIndex;
 
     if ((arg0 != NULL) && (arg0->jointMatrices != NULL) && ((arg0->hiddenViews & 0xF) != 0xF)) {
-        func_1504715C(&hit, arg0);
+        collision_get_actor_ground(&hit, arg0);
         effectProfileIndex = arg1 != NULL ?
             ((arg1->id == 0x53 || arg1->id == 0xA5) ?
                 4 : actor_get_fragment_effect_profile_index(arg1)) : 4;
@@ -102,8 +102,8 @@ typedef struct Game1DD500Source {
     u8 pad0[0x14];
     Vec3f position;
 } Game1DD500Source;
-s32 func_1504697C(f32 *, s32, f32, Game71820Hit *);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_search_ground(f32 *, s32, f32, Game71820Hit *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 void *func_15136698(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
@@ -121,7 +121,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
     if (arg0 == NULL) {
         return;
     }
-    func_1504715C(&hit, arg0);
+    collision_get_actor_ground(&hit, arg0);
     config.position.x = arg0->position.x;
     config.position.y = arg0->position.y;
     config.position.z = arg0->position.z;
@@ -163,7 +163,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
             pos.z += arg0->position.z;
             top.x = pos.x;
             top.z = pos.z;
-            if (func_15046C80(&top.x, 0, arg0->position.y - 500.0f, &probe) == 0) {
+            if (collision_find_ground(&top.x, 0, arg0->position.y - 500.0f, &probe) == 0) {
                 return;
             }
             pos.y = probe.height;
@@ -196,7 +196,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
         baseTop.x = base.x;
         baseTop.y = base.y + 100.0f;
         baseTop.z = base.z;
-        if (func_1504697C(&baseTop.x, 0, base.y - 500.0f, &baseProbe) == 0) {
+        if (collision_search_ground(&baseTop.x, 0, base.y - 500.0f, &baseProbe) == 0) {
             return;
         }
         base.y = baseProbe.height;
@@ -268,7 +268,7 @@ void *func_151B09BC(Actor *arg0, Actor *arg1, s16 arg2, u8 arg3, s32 group) {
     }
     marker.actor = arg0;
     marker.actorKey = arg0->unique_id;
-    func_151494E0(&marker, 0x13);
+    timed_effect_send_event(&marker, 0x13);
     timed = 0;
     if (arg2 == -1) {
         lifetime = 0x12C;
@@ -466,7 +466,7 @@ void func_151B0B88(TimedEffect *arg0) {
         arg0->timer = -1;
     }
 }
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 s32 func_151B118C(BeamEffect *arg0) {
@@ -506,7 +506,7 @@ s32 func_151B118C(BeamEffect *arg0) {
         collisionPosition[0] = arg0->position.x;
         collisionPosition[1] = oldY - arg0->height;
         collisionPosition[2] = arg0->position.z;
-        if (func_15046C80(collisionPosition, 0, arg0->position.y - arg0->height, &arg0->ground) != 0) {
+        if (collision_find_ground(collisionPosition, 0, arg0->position.y - arg0->height, &arg0->ground) != 0) {
             effectPosition[0] = collisionPosition[0];
             effectPosition[1] = arg0->ground.height + 5.0f;
             effectPosition[2] = collisionPosition[2];
@@ -668,9 +668,9 @@ void func_151B1918(TimedEffect *);
 
 void func_151B1A58(TimedEffect *arg0) {
     func_151B1918(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_151B1A84(TimedEffect *arg0) {
     func_151B1918(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }

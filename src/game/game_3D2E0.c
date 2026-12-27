@@ -40,7 +40,7 @@ void level_w1_dino_arena_init(void) {
     f32 first;
     TimedEffect *object;
 
-    func_15195AA8(D_800B0E00[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
+    func_15195AA8(gLevelDisplayLists[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
     func_15195AA8(D_800B0E04, D_80090298[17], 1, -1, 0, 1, 0, -4);
     func_1500FE30();
     func_1500FF9C();

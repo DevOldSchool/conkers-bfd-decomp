@@ -29,7 +29,7 @@ s32 __osContRamWrite(OSMesgQueue *, s32, u16, u8 *, s32);
 s32 __osContRamRead(OSMesgQueue *, s32, u16, u8 *);
 void func_80005948(s32, u16, u8 *, u8 *);
 
-s32 func_800057E0(OSMesgQueue *queue, PakDevice *device, s32 channel) {
+s32 osMotorInit(OSMesgQueue *queue, PakDevice *device, s32 channel) {
     s32 i;
     s32 result;
     u8 data[32];
@@ -56,11 +56,11 @@ s32 func_800057E0(OSMesgQueue *queue, PakDevice *device, s32 channel) {
         return 0xB;
     }
     for (i = 0; i < 32; i++) {
-        D_8003BE50[i] = 1;
-        D_8003BE30[i] = 0;
+        _motorstartbuf[i] = 1;
+        _motorstopbuf[i] = 0;
     }
-    func_80005948(channel, 0x600, D_8003BE50, D_8003BD30[channel]);
-    func_80005948(channel, 0x600, D_8003BE30, D_8003BC30[channel]);
+    func_80005948(channel, 0x600, _motorstartbuf, _MotorStartData[channel]);
+    func_80005948(channel, 0x600, _motorstopbuf, _MotorStopData[channel]);
     return 0;
 }
 u8 __osContAddressCrc(u16);

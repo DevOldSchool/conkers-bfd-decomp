@@ -135,7 +135,7 @@ typedef struct Game1BDC20Effect {
 
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 
 void func_15190898(void *arg0) {
     Game1BDC20Owner *self;
@@ -234,7 +234,7 @@ void func_15190898(void *arg0) {
                         motion.spin = 0.0f;
                         motion.dragB = drag;
                         motion.shape = emitter->shape;
-                        func_1504715C(&motion.contact, self->spawn.actor);
+                        collision_get_actor_ground(&motion.contact, self->spawn.actor);
                         motion.owner = self->owner;
                         packet.texture = D_800AB310[self->owner];
                         packet.modes = 0x1001;
@@ -416,7 +416,7 @@ void func_15191400(Game1BDC20Owner *arg0) {
     bzero(arg0->slots, 0x2D0);
 }
 s32 vector_is_in_world(f32 *);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
@@ -459,7 +459,7 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
         if (vector_is_in_world(position) == 0) {
             return 0;
         }
-        if (func_15046C80(position, 0, arg0->position.y - arg0->height, &motion->contact.groundY) != 0) {
+        if (collision_find_ground(position, 0, arg0->position.y - arg0->height, &motion->contact.groundY) != 0) {
             position[1] = motion->contact.groundY;
             if (motion->contact.surface == 3) {
                 func_151DBCBC(motion->owner, arg0->width * arg0->height * 0.25f,
@@ -519,7 +519,7 @@ void func_151918BC(TimedEffect *arg0) {
         effect_destroy(arg0);
     }
 }
-void func_15169850(void *, u8, s32 *, u8 *, void *);
+void effect_follow_owner_event(void *, u8, s32 *, u8 *, void *);
 
 void func_15191980(void *arg0, void *arg1, u8 arg2) {
     if (arg2 == 0xD) {
@@ -544,7 +544,7 @@ void func_15191980(void *arg0, void *arg1, u8 arg2) {
     } else if (arg2 == 0x4E) {
         effect_destroy(arg0);
     } else {
-        func_15169850(arg1, arg2, (s32 *)&((Game1BDC20Owner *)arg0)->spawn, &((Game1BDC20Owner *)arg0)->spawn.id, arg0);
+        effect_follow_owner_event(arg1, arg2, (s32 *)&((Game1BDC20Owner *)arg0)->spawn, &((Game1BDC20Owner *)arg0)->spawn.id, arg0);
     }
 }
 void func_15191A84(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
@@ -573,7 +573,7 @@ void func_15191A84(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         arg0->timer = 0x64;
     skip:;
     } else {
-        func_15169850(arg1, arg2, (s32 *)temp_a2, &temp_a2->actorKey, arg0);
+        effect_follow_owner_event(arg1, arg2, (s32 *)temp_a2, &temp_a2->actorKey, arg0);
     }
 }
 void effect_send_event(s32 *, s32, void *, u8);
@@ -582,6 +582,6 @@ void func_15191B8C(void *arg0, u8 arg1) {
     s32 sp1C;
 
     sp1C = D_800A8010[0];
-    func_151494E0(arg0, arg1);
+    timed_effect_send_event(arg0, arg1);
     effect_send_event(&sp1C, 1, arg0, arg1);
 }

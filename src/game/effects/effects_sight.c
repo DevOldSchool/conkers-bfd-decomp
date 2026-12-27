@@ -338,7 +338,7 @@ SightBeamEffect *func_151C756C(f32 *start, s16 *triangle0, f32 *end, s16 *triang
             }
         }
         if (state->light != 0) {
-            func_1000FA64(0x4D0, position[0], position[1], position[2], 0x1F40, 0xFA, 0x64,
+            sound_start_dynamic(0x4D0, position[0], position[1], position[2], 0x1F40, 0xFA, 0x64,
                           func_151C87AC, (s32)state, 0, 8, random_u32() & 0xFF);
         }
     }
@@ -637,7 +637,7 @@ void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
 
@@ -709,11 +709,11 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
         rumble_effect_create(&event, 0, 0xFF, 0);
     }
     if (actor != NULL) {
-        func_1505D024(actor, D_800AAC30[state->field94], 0, -1);
+        actor_take_hit(actor, D_800AAC30[state->field94], 0, -1);
     }
     sound_play(0x2F5, 0x7FFF, (s16)(random_u32() % 500), 0, 0, arg1->position.x,
                   arg1->position.y, arg1->position.z, 0x7D0, 0x898);
-    func_1000FA64(0x2F6, arg1->unk_40.x, arg1->unk_40.y, arg1->unk_40.z,
+    sound_start_dynamic(0x2F6, arg1->unk_40.x, arg1->unk_40.y, arg1->unk_40.z,
                   0x7FFF, 0x898, 0x7D0, D_1000EC24, 5, 0, 0, random_u32() % 500);
     effect_destroy(arg1);
 }
@@ -782,7 +782,7 @@ s32 func_151C8FCC(s32 arg0, Vec3f *arg1, Vec3f *arg2,
     }
     return result;
 }
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
 void func_15145974(void *, f32 *, f32 *);
 
@@ -846,7 +846,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
         descriptor.fadeTime = 1;
         descriptor.fadeRate = 0xFF;
         descriptor.drawCallback = -1;
-        result = func_15132A4C(&descriptor, 3, 0xFF, 0, arg7, group);
+        result = model_effect_create(&descriptor, 3, 0xFF, 0, arg7, group);
         arg0[0] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
@@ -868,7 +868,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
         }
         descriptor.modelIndex = 0x37;
         descriptor.matrixCallback = 0;
-        result = func_15132A4C(&descriptor, 3, 0xFF, 0x14, arg7, group);
+        result = model_effect_create(&descriptor, 3, 0xFF, 0x14, arg7, group);
         arg0[1] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
@@ -884,7 +884,7 @@ void func_151C9198(ModelEffect **arg0, Vec3f *arg1,
             commands.entries[0].id = 0x8D;
             commands.entries[1].id = 0x8E;
         }
-        result = func_15132A4C(&descriptor, 3, 0xFF, 0x14, arg7, group);
+        result = model_effect_create(&descriptor, 3, 0xFF, 0x14, arg7, group);
         arg0[2] = result;
         if (result != 0) {
             for (i = 0; i < 2; i++) {
@@ -927,7 +927,7 @@ void func_151C94D4(BeamEffect *arg0) {
     if (state->effects1[2] != NULL) {
         effect_destroy(state->effects1[2]);
     }
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 
 void func_151C95D8(BeamEffect *arg0) {
@@ -961,7 +961,7 @@ void func_151C95D8(BeamEffect *arg0) {
     if (state->effects1[2] != NULL) {
         effect_destroy(state->effects1[2]);
     }
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }
 s32 sight_beam_is_on(FlareBeamEffect *arg0, s32 arg1) {
     SightBeamState *temp_v0;
@@ -990,8 +990,8 @@ typedef struct EffectsSightTransform {
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
-s32 func_15046C80(f32 *, u16, f32, void *);
-void func_1504715C(EffectsSightTransform *, Actor *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
+void collision_get_actor_ground(EffectsSightTransform *, Actor *);
 void func_150E83AC(void *, s16, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
@@ -1021,8 +1021,8 @@ void func_151C9740(Actor *arg0, u8 arg1, s32 group) {
         query.x = origin.x;
         query.y = origin.y;
         query.z = origin.z;
-        func_1504715C(&collision.transform, arg0);
-        if (func_15046C80(&query.x, 0, origin.y - 200.0f, &collision.transform) != 0 &&
+        collision_get_actor_ground(&collision.transform, arg0);
+        if (collision_find_ground(&query.x, 0, origin.y - 200.0f, &collision.transform) != 0 &&
             (collision.transform.bytes[0x1C] & 1)) {
             impact.x = query.x;
             hit = 1;
@@ -1052,7 +1052,7 @@ void func_151C9740(Actor *arg0, u8 arg1, s32 group) {
 }
 
 
-void func_1504715C(EffectsSightTransform *, Actor *);
+void collision_get_actor_ground(EffectsSightTransform *, Actor *);
 void func_151ABE40(Vec3f *, EffectsSightTransform *, s32, s32, s32);
 
 void func_151C9AC0(Actor *arg0, u8 arg1, s32 group) {
@@ -1062,7 +1062,7 @@ void func_151C9AC0(Actor *arg0, u8 arg1, s32 group) {
     position.x = arg0->x_position;
     position.y = arg0->groundY + 2.0f;
     position.z = arg0->z_position;
-    func_1504715C(&transform, arg0);
+    collision_get_actor_ground(&transform, arg0);
     func_151ABE40(&position, &transform, 2, arg1, group);
 }
 s32 func_151C9B30(LightEffect *arg0) {
@@ -1183,7 +1183,7 @@ void func_151C9ED4(void *arg0) {
     func_15160274((void *)(s32)&sp24, 0x21);
     func_1515572C((void *)(s32)&sp24, 0x21);
     func_151A561C((void *)(s32)&sp24, 0x21);
-    func_151494E0((void *)(s32)&sp24, 0x21);
+    timed_effect_send_event((void *)(s32)&sp24, 0x21);
     gStoryRadarEnabled = 0;
 }
 

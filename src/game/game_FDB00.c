@@ -8,7 +8,7 @@
  */
 
 s32 event_script_query(s32, s32, s32, ...);
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 
 void level_w1_training_camera_update(Camera *arg0) {
     if (!(*gTaskDoneBits & 0x80)) {
@@ -16,11 +16,11 @@ void level_w1_training_camera_update(Camera *arg0) {
             if (camera_save_mode(arg0, arg0->movementMode, 0,
                                arg0->angleOffsetPreset, CAMERA_SLOT_PICKED_UP) != 0) {
                 arg0->availableModes |= 0x01000000;
-                func_151254F4(arg0, D_800CC335 - 1);
+                camera_enter_aim(arg0, D_800CC335 - 1);
                 arg0->targetVerticalOffset = 100.0f;
             }
         } else if (camera_restore_mode(arg0, CAMERA_SLOT_PICKED_UP) != 0) {
-            func_151254F4(arg0, 0);
+            camera_enter_aim(arg0, 0);
             arg0->targetVerticalOffset = 0.0f;
         }
     }

@@ -51,7 +51,7 @@ void func_150B6110(GameE35C0Object *arg0) {
     arg0->effect.state = owner->state;
     if (owner->state == 1) {
         if (arg0->effect.state != oldState) {
-            func_151494E0(0, 0x4A);
+            timed_effect_send_event(0, 0x4A);
         }
     } else {
         effect = &arg0->effect;

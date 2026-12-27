@@ -13,7 +13,7 @@ void func_150006E0(s32);
 void view_layout(s32, s32, s32, s16);
 void func_1510B070(s32);
 
-void func_1501A220(s32 arg0, s32 arg1) {
+void views_init(s32 arg0, s32 arg1) {
     f32 scaled;
     s32 temp_ft4;
     register s32 temp_s1;

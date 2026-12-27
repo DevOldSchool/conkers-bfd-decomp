@@ -305,7 +305,7 @@ void func_15175390(s32 arg0, s32 group, s32 homeX, s32 homeY, s32 homeZ, s32 arg
         }
     }
 }
-s32 func_1000F3D0(u16);
+s32 sound_is_playing(u16);
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 math_atan2(f32, f32);
@@ -388,7 +388,7 @@ void func_15175958(Game174BF0Actor *actor) {
     D_800DDF68[actor->modelIndex] = 1;
     sound = actor->sound;
     if (sound != 0) {
-        if (func_1000F3D0(sound) != 0) {
+        if (sound_is_playing(sound) != 0) {
             func_1000F91C(actor->sound, 0x7D00, 0, 0, 0, actor->x, actor->y, actor->z, 1000, 4000);
         } else {
             actor->sound = 0;

@@ -17,7 +17,7 @@ typedef struct GameFC5F0Surface {
     void *object;
 } GameFC5F0Surface;
 
-void func_1504715C(GameFC5F0Surface *, void *);
+void collision_get_actor_ground(GameFC5F0Surface *, void *);
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
@@ -47,7 +47,7 @@ void func_150CF140(u8 *arg0) {
         state->pending += (0.06f + random_fraction() * 0.0704f) * gFrameTimeStep;
         func_1515C244(owner, &origin, &upper, &lower);
         radius = (upper + lower) * 0.5f;
-        func_1504715C(&surface, owner);
+        collision_get_actor_ground(&surface, owner);
         while (state->pending > 1.0f) {
             angle = random_u32() & 0xFF;
             math_spherical_to_vector(angle, (s16)((random_u32() % 76U) - 0x40), radius, &position);

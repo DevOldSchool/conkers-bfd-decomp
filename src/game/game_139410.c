@@ -37,7 +37,7 @@ s32 func_1510BF60(Gfx *cmd, s32 texture, Vtx **first, s32 skip) {
             if (op == (s8)0xDF) {
                 return 0;
             }
-            if (op == (s8)0xFD && cmd->words.w1 == D_800B0E58[texture] && skip-- <= 0) {
+            if (op == (s8)0xFD && cmd->words.w1 == gFlatAssetData[texture] && skip-- <= 0) {
                 state++;
             }
         } else if (state == 1) {
@@ -175,7 +175,7 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
     record->phase = 0;
     record->rate = rate;
     record->amplitude = amplitude;
-    count = func_1510BF60(D_800B0E00[0], texture, &vertices, 0);
+    count = func_1510BF60(gLevelDisplayLists[0], texture, &vertices, 0);
     if (count != 0) {
         record->primaryCount = count;
         record->primaryIndex = vertices - D_800B0E10[0];

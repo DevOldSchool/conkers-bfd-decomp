@@ -14,7 +14,7 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode);
 void func_1512ABF8(void);
 void func_1512D238(void);
 
-void func_15005290(s32 resource, s32 mode) {
+void cameras_init_level(s32 resource, s32 mode) {
     u32 index;
     u32 resource_size;
     s32 count;
@@ -44,7 +44,7 @@ void func_15005290(s32 resource, s32 mode) {
 void bzero(void *, s32);
 void func_15005A60(void *, s16);
 void func_15085430(void *, s32, s32);
-void func_15124AB4(void *);
+void camera_update_direction(void *);
 void camera_apply_distance_preset(Camera *);
 void func_15125394(void *);
 void func_15125924(Camera *);
@@ -93,7 +93,7 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     state->previousActorPosition.z = state->focus.z;
     state->controlYaw = 999.0f;
     state->specialFlags |= 0x80000000;
-    func_15124AB4(view);
+    camera_update_direction(view);
     func_15125394(view);
     state->clearDepthFrames = 0xA;
     state->slackenFactor = 1.0;

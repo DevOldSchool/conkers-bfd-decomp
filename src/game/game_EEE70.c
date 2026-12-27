@@ -49,7 +49,7 @@ typedef struct GameEEE70SpawnPacket {
     u8 unk_76[2];
 } GameEEE70SpawnPacket;
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
 f32 random_fraction(void);
 
@@ -126,7 +126,7 @@ void func_150C1A40(Actor *owner, s32 arg1, s32 arg2) {
                 packet.rotation.z = random_fraction() * 360.0f;
                 packet.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
                 packet.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
-                result = func_15132A4C((ModelEffectParams *)&packet, 3, 0xFF, 4, 0xFF, 0);
+                result = model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 4, 0xFF, 0);
                 if (result != NULL) {
                     *(f32 *)(result + 1) = owner->groundY;
                 }

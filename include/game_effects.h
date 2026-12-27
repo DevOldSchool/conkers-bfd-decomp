@@ -34,10 +34,10 @@ typedef struct TimedEffect {
     u8 unk_0C;              // the fifth argument of effect_create; events 0xF and 0x10 end the effects with one value
     u8 flags;               // bit 0: count the timer down
     s16 timer;
-    s8 expiredCallback;     // row of D_8008A4C0, -1 for none
-    s8 tickCallback;        // row of D_8008A4E8, -1 for none
-    s8 drawCallback;        // row of D_8008A670, -1 for none
-    u8 callbackSet;         // row of D_8008A688, D_8008A7B0 and D_8008A8D8
+    s8 expiredCallback;     // row of gTimedEffectExpiredCallbacks, -1 for none
+    s8 tickCallback;        // row of gTimedEffectTickCallbacks, -1 for none
+    s8 drawCallback;        // row of gTimedEffectDrawCallbacks, -1 for none
+    u8 callbackSet;         // row of gTimedEffectFreeLaterCallbacks, gTimedEffectFreeCallbacks and gTimedEffectEventCallbacks
     void *buffers[4];       // one vertex buffer per view, for draw callbacks that call double_buffer_get
     u8 unk_24[4];
 } TimedEffect;              // size 0x28
@@ -67,7 +67,7 @@ typedef struct SweepEffect {
     s32 overrunTimer;       // time left, in 1/60 s, after the point has passed an actor; 0 before
     u8 index;               // in D_800D99D0; also 0 when all eight places were taken, and then the object is not in the table
     u8 unk_49;
-    u16 soundHandle;        // from func_1000FA64, 0 for none
+    u16 soundHandle;        // from sound_start_dynamic, 0 for none
     f32 shotRemainder;      // shots due but not fired yet, a fraction between updates
     f32 unk_50;             // the same count for the calls of func_15103254 at source
     Game71820Hit ground;    // under the last shot
@@ -301,7 +301,7 @@ typedef struct ModelEffect {
     f32 gravity;
     s32 flags;
     s16 timer;
-    u16 modelIndex;         // of the model resource that func_1513264C loads
+    u16 modelIndex;         // of the model resource that model_effect_create_with_params loads
     u8 callbackSet;         // row of D_800899B0, D_800899D4 and D_800899F8
     u8 unk_69[3];
     s16 *visibility;
@@ -551,7 +551,7 @@ typedef struct SpriteEffectParams {
     f32 maxSize;
 } SpriteEffectParams;       // size 0x70
 
-/* Argument of func_1513264C and func_15132A4C, copied into a ModelEffect from `unk_10` on. */
+/* Argument of model_effect_create_with_params and model_effect_create, copied into a ModelEffect from `unk_10` on. */
 typedef struct ModelEffectParams {
     f32 unk_00;
     f32 unk_04;
@@ -565,7 +565,7 @@ typedef struct ModelEffectParams {
     f32 gravity;
     s32 flags;
     s16 timer;
-    u16 modelIndex;         // of the model resource that func_1513264C loads
+    u16 modelIndex;         // of the model resource that model_effect_create_with_params loads
     u8 callbackSet;
     u8 unk_59[3];
     s16 *visibility;
@@ -1116,7 +1116,7 @@ typedef struct FlatQuadEffect {
     u8 vertices[0x40];
 } FlatQuadEffect;           // read up to 0x90
 
-/* Type 0x21, game_1BA670.c: func_1518E3C4 allocates it. Emits particles from the joints of an actor. */
+/* Type 0x21, game_1BA670.c: joint_emitter_create allocates it. Emits particles from the joints of an actor. */
 typedef struct JointEmitterEffect {
     EffectLink link;
     u8 unk_0C;              // the fifth argument of effect_create
@@ -1734,7 +1734,7 @@ typedef struct GameE3900Spawn {
 } GameE3900Spawn;
 
 /* The record of a playing sound that its callback gets: the position it is heard from, and the arguments that
- * func_1000FA64 was given for the callback. */
+ * sound_start_dynamic was given for the callback. */
 typedef struct SoundSource {
     u16 unk_00;
     s16 x;

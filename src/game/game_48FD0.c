@@ -14,7 +14,7 @@ u64 __ull_div(u64, u64);
 s32 osSetTimer(void *, u64, u64, void *, void *);
 void rumble_start(u8, f32, f32);
 
-void func_1501BB20(void) {
+void controllers_schedule_read(void) {
     u64 temp_ret;
 
     if (D_80084064 != 0) {
@@ -162,9 +162,9 @@ void rumble_stop(u8 arg0) {
         gRumbleActive[temp_v0] = 0;
     }
 }
-s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
-s32 func_10005570(OSPfs *);
-s32 func_100056A0(OSPfs *);
+s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
+s32 osMotorStop(OSPfs *);
+s32 osMotorStart(OSPfs *);
 
 void rumble_update(void) {
     s32 channel;
@@ -172,7 +172,7 @@ void rumble_update(void) {
 
     for (channel = 0; channel < 4; channel++) {
         if (gRumbleProbe != 0) {
-            if (func_100057E0(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
+            if (osMotorInit(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
                 if (gRumbleConnected[channel] == 0) {
                     gRumbleConnected[channel] = 1;
                     gRumbleActive[channel] = 0;
@@ -182,7 +182,7 @@ void rumble_update(void) {
                     gRumbleOnTime[channel] = 1.0f;
                     gRumbleOffTime[channel] = 1.0f;
                     gRumblePeriod[channel] = 2.0f;
-                    func_10005570(&gRumblePaks[channel]);
+                    osMotorStop(&gRumblePaks[channel]);
                 }
             } else {
                 gRumbleConnected[channel] = 0;
@@ -190,8 +190,8 @@ void rumble_update(void) {
         }
         if (gRumbleConnected[channel] != 0) {
             if (gPauseStarted != 0 || gRumbleStopRequested != 0) {
-                func_100057E0(&gSerialQueue, &gRumblePaks[channel], channel);
-                func_10005570(&gRumblePaks[channel]);
+                osMotorInit(&gSerialQueue, &gRumblePaks[channel], channel);
+                osMotorStop(&gRumblePaks[channel]);
                 gRumbleMotorOn[channel] = 0;
                 gRumbleActive[channel] = 0;
             }
@@ -200,8 +200,8 @@ void rumble_update(void) {
                 switch (gRumbleActive[channel]) {
                 case 0:
                     if (gRumblePreviousActive[channel] == 1) {
-                        func_100057E0(&gSerialQueue, &gRumblePaks[channel], channel);
-                        func_10005570(&gRumblePaks[channel]);
+                        osMotorInit(&gSerialQueue, &gRumblePaks[channel], channel);
+                        osMotorStop(&gRumblePaks[channel]);
                         gRumbleMotorOn[channel] = 0;
                     }
                     break;
@@ -213,10 +213,10 @@ void rumble_update(void) {
                     enabled = (gRumbleOnTime[channel] <= gRumbleTimer[channel]) ? 0 : 1;
                     if (enabled != 0) {
                         if (gRumbleMotorOn[channel] == 0) {
-                            func_100056A0(&gRumblePaks[channel]);
+                            osMotorStart(&gRumblePaks[channel]);
                         }
                     } else if (gRumbleMotorOn[channel] == 1) {
-                        func_10005570(&gRumblePaks[channel]);
+                        osMotorStop(&gRumblePaks[channel]);
                     }
                     gRumbleMotorOn[channel] = enabled;
                     break;

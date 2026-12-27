@@ -215,7 +215,7 @@ s32 func_1501CFF8(s32 arg0) {
 }
 void func_150233BC(void);
 
-void func_1501D044(s32 arg0) {
+void cutscene_reset_slot(s32 arg0) {
     f32 zero = 0.0f;
     f32 initial_value = 999.0f;
 
@@ -347,7 +347,7 @@ void cutscene_start(s32 level, s32 arg1, s32 owner, s32 arg3, s32 arg4) {
         D_800C35A8 = gLevel;
         D_800C3C98 = arg1;
     }
-    func_1501D044(owner);
+    cutscene_reset_slot(owner);
     if (cutscene_load_resource(level, arg1, owner) == 0) {
         return;
     }

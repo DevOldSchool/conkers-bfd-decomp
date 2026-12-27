@@ -191,8 +191,8 @@ void func_15063628(Actor *, f32);
 void func_15063FA0(Actor *, s32);
 void func_151D57F8(Actor *, s32);
 s32 func_15081E78(Actor *, void *, u32);
-s32 func_10010894(void *);
-void func_10010558(u16, void *, s32, s32, s32, s32);
+s32 sound_actor_is_playing(void *);
+void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
 void func_150FFCC8(void *, void *, void *, void *, void *);
 void func_150FFD84(f32 *, f32 *, u8, s32);
 
@@ -260,8 +260,8 @@ void func_150636F0(void) {
                         requests = actor->extension;
                         if (requests->unk_AF != 0) {
                             requests->unk_AF = 0;
-                            if (func_10010894(actor) == 0) {
-                                func_10010558((u16)(random_u32() % 3 + 0x53B),
+                            if (sound_actor_is_playing(actor) == 0) {
+                                sound_play_at_actor_delayed((u16)(random_u32() % 3 + 0x53B),
                                              actor, 0x7D00, 0x320, 0xBB8, 0x1E);
                             }
                         }
@@ -1156,9 +1156,9 @@ s32 func_15064B94(Actor *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
 }
 
 s32 sound_pick_variant(s32, s32);
-void func_10010558(u16, void *, s32, s32, s32, s32);
-s32 func_10010894(void *);
-s32 func_100109D0(void *);
+void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
+s32 sound_actor_is_playing(void *);
+s32 sound_stop_actor_channel2(void *);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 f32 math_angle_difference(f32, f32);
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
@@ -1168,7 +1168,7 @@ void actor_play_sound(s32, void *);
 void func_1506E5FC(void);
 void func_15071D38(void);
 void func_15073FA0(void);
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 void func_15080828(s32);
 void func_15080BE8(void);
 s32 func_15080CF4(void);
@@ -1181,10 +1181,10 @@ void func_151D4668(void *);
 void func_151D469C(void *, u8, s16, u8, s32);
 void func_151D4D58(void *);
 void sound_stop_dynamic(void *, void *, s32);
-s32 func_1000FF90(void *, s32, s32);
-void func_10010630(u16, void *, s32, s32, s32);
+s32 sound_find_dynamic(void *, s32, s32);
+void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 void func_10010720(u16, void *, s32, s32, s32, s32);
-s32 func_10010A3C(void *);
+s32 sound_stop_actor(void *);
 void func_1507E7E4(Actor *, u8, u8, u16, s32);
 void func_1507EB4C(Actor *, s32);
 void func_150FC438(void *, void *, u8, u8);
@@ -1614,7 +1614,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 } else {
                     other->animationId.uh = 0;
                 }
-                other->scriptCommand = (struct216 *)func_1507BB28(1, mode);
+                other->scriptCommand = (struct216 *)actor_find_script_command(1, mode);
                 other->unk21C = 0;
                 gActorCurrent = actor;
                 other->sightDelay = 0;
@@ -1686,7 +1686,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                             func_15071D38();
                             gActorEventParameter = 0xFF0306E0;
                             func_1506E5FC();
-                            func_10010630((random_u32() & 1) + 0x2F5, actor, 0x7D00, 500, 1000);
+                            sound_play_at_actor_overlap((random_u32() & 1) + 0x2F5, actor, 0x7D00, 500, 1000);
                             if (!(random_u32() & 7)) {
                                 func_10010720(0x5CD, actor, 0x5DC0, 500, 1000, 60);
                             }
@@ -1736,7 +1736,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                             actor->counter5 = 8;
                             if (actor->animationId.uh != 0x7C && actor->animationId.uh != 0x20D && actor->animationId.uh != 0x238) {
                                 func_151D4668(actor);
-                                func_1000FA64(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
+                                sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
                                               (s32)actor, (s32)D_800996C0, 0, 0);
                                 if ((actor->id == 0x3B || actor->id == 0x80) && !(random_u32() & 3)) {
                                     s32 voice;
@@ -1746,7 +1746,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                                     } else {
                                         voice = sound_pick_variant(0x57C, 6);
                                     }
-                                    func_1000FA64(voice, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4, (s32)actor,
+                                    sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4, (s32)actor,
                                                   (s32)D_800996C0, 0, 0);
                                 }
                             }
@@ -1820,7 +1820,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         actor->counter5 = 8;
                         if (actor->animationId.uh != 0x1E0 && actor->animationId.uh != 0x253 && actor->animationId.uh != 0x254) {
                             func_151D4668(actor);
-                            func_1000FA64(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
+                            sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
                                           (s32)actor, (s32)D_800996C8, 0, 0);
                             if ((actor->id == 0x3B || actor->id == 0x80) && !(random_u32() & 3)) {
                                 s32 voice;
@@ -1830,7 +1830,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                                 } else {
                                     voice = sound_pick_variant(0x57C, 6);
                                 }
-                                func_1000FA64(voice, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4, (s32)actor,
+                                sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4, (s32)actor,
                                               (s32)D_800996C8, 0, 0);
                             }
                         }
@@ -1891,10 +1891,10 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         }
                         sound_stop_dynamic(func_151037DC, actor, actor->unique_id);
                         voice = (random_u32() & 1) + 0x2F3;
-                        func_1000FA64(voice, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 1500, 500, func_151037DC, (s32)actor,
+                        sound_start_dynamic(voice, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 1500, 500, func_151037DC, (s32)actor,
                                       actor->unique_id, 0, 0);
                         if (actor->camera != NULL) {
-                            func_10010558((random_u32() % 3) + 0x2EB, actor, 0x7D00, 100, 120, 30);
+                            sound_play_at_actor_delayed((random_u32() % 3) + 0x2EB, actor, 0x7D00, 100, 120, 30);
                         }
                     } else {
                         speed = 1.4f;
@@ -2013,7 +2013,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 }
                 actor->extension->attackDelay = 120;
             } else if (actor->extension->firstPersonView != 0 && actor->camera != NULL && actor->id == 0x80 &&
-                       func_10010894(actor) == 0 && !(random_u32() & 0x7F)) {
+                       sound_actor_is_playing(actor) == 0 && !(random_u32() & 0x7F)) {
                 actor_play_sound(sound_pick_variant(0x568, 4), actor);
             }
         } else {
@@ -2406,7 +2406,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                             if (kind == 5 || kind == 3 || kind == 6 || kind == 9) {
                                 s32 voice = (random_u32() % 3) + 0x2EB;
 
-                                func_10010558(voice, actor, 0x7D00, 100, 120, 110);
+                                sound_play_at_actor_delayed(voice, actor, 0x7D00, 100, 120, 110);
                             }
                         }
                     } else if (actor->animationId.uh != 0x156) {
@@ -2789,17 +2789,17 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
             }
             if (gActorPad->button & 0x2000) {
                 if (mode != other->scriptKey) {
-                    func_10010A3C(other);
-                    func_100109D0(other);
+                    sound_stop_actor(other);
+                    sound_stop_actor_channel2(other);
                 }
                 other->scriptKey = mode;
                 other->scriptCommand = 0;
                 ((Game90840Inner *)actor->extension)->field_199 = 1;
                 if (kind != other->animationId.uh || (D_800C3A58 != 0 && boost != 0)) {
                     func_150FC438(other, actor, 0, kind);
-                    func_10010A3C(other);
+                    sound_stop_actor(other);
                     if (actor->id == 0x80 && !(random_u32() & 3)) {
-                        func_1000FA64(sound_pick_variant(0x57C, 6), actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500,
+                        sound_start_dynamic(sound_pick_variant(0x57C, 6), actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500,
                                       D_1000EFB4, (s32)actor, (s32)D_800996D0, 0, 0);
                     }
                 }
@@ -2807,27 +2807,27 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                     actor->extension->gunBeforeReload -= gFrameTicks;
                 } else {
                     next = quietAnim;
-                    func_100109D0(other);
+                    sound_stop_actor_channel2(other);
                 }
             } else if (D_800C3A58 != 0 && boost != other->scriptKey && boost != 0) {
                 other->scriptKey = boost;
                 other->scriptCommand = 0;
             } else if (((Game90840Inner *)actor->extension)->field_199 == 1) {
                 ((Game90840Inner *)actor->extension)->field_199 = 0;
-                if (func_1000FF90(D_1000EC24, -1, -1) == -1) {
-                    func_1000FA64((random_u32() % 3) + 0x618, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 500, 200,
+                if (sound_find_dynamic(D_1000EC24, -1, -1) == -1) {
+                    sound_start_dynamic((random_u32() % 3) + 0x618, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 500, 200,
                                   D_1000EC24, 30, 0, 0x300, 0);
                 }
             }
             if (pressed & 0x4000) {
                 next = pressAnim;
-                func_10010A3C(other);
-                func_100109D0(other);
+                sound_stop_actor(other);
+                sound_stop_actor_channel2(other);
             }
             if (next != 0) {
                 actor->extension->gunBeforeReload = 600;
                 actor->extension->attackDelay = 150;
-                func_1000FA64((random_u32() % 3) + 0x618, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 500, 200,
+                sound_start_dynamic((random_u32() % 3) + 0x618, actor->x_position, actor->y_position, actor->z_position, 0x7D00, 500, 200,
                               D_1000EC24, 30, 0, 0x300, 0);
                 other->scriptKey = next;
                 other->scriptCommand = 0;

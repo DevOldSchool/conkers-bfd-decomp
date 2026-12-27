@@ -10,16 +10,16 @@
 
 typedef s32 (*Game40490SimpleCallback)(Zone *);
 
-void func_15012FE0(void) {
+void motion_trail_reset(void) {
     gMotionTrailBuffer = 0;
     gMotionTrailAlpha = 0;
     gMotionTrailMode = 0;
 }
 typedef void (*Game40490DispatchCallback)(Zone *, void *);
 
-void func_15013000(void) {
-    D_800DCDC4 = NULL;
-    D_800DCD90 = 0.0f;
+void zones_run_init(void) {
+    gWeightedZones = NULL;
+    gWeightedZoneArea = 0.0f;
     {
         u32 i;
 
@@ -70,7 +70,7 @@ f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 /*
  * This unit's .data section, 0x80082E30-0x80082F78 plus end-of-object padding to 0x80082F80:
- * the object-type dispatch table func_15013000 indexes by the type byte, the six-byte
+ * the object-type dispatch table zones_run_init indexes by the type byte, the six-byte
  * initializer IDO emits for func_150130B4's local objectIds array (0x80082E98, so the table
  * is defined ahead of that function), and the sub-type callback tables of
  * func_1501370C, func_1501396C, func_15013C38 (six entries, bounds-checked),
@@ -311,7 +311,7 @@ s32 func_15013778(Zone *arg0) {
             memcpy((void *)(result + 0x28), &packet, 0x34);
         }
         height = arg0->height;
-        func_1000FA64(0x67C, arg0->x,
+        sound_start_dynamic(0x67C, arg0->x,
                       (s16)(arg0->y + height), arg0->z,
                       0x2EE0, height * 2, height / 2, D_1000EF40, 0, 0, 8, 0);
     }
@@ -407,7 +407,7 @@ s32 func_150139AC(Zone *arg0) {
         packet.region = 0;
     }
     if (D_80095FA0[index].hasSound != 0) {
-        packet.sound = func_1000FA64(0x4D, arg0->x, arg0->y, arg0->z,
+        packet.sound = sound_start_dynamic(0x4D, arg0->x, arg0->y, arg0->z,
                                      0x5DC0, 0x3E8, 0x12C, NULL, 0, 0, 0, 0);
     } else {
         packet.sound = 0;
@@ -941,8 +941,8 @@ s32 func_150150A4(s32 zone) {
     if (temp_v0 == 0) {
         return 1;
     }
-    func_1515F25C(&D_800DCDC4, temp_v0);
-    *&D_800DCD90 += temp_v0->area;
+    func_1515F25C(&gWeightedZones, temp_v0);
+    *&gWeightedZoneArea += temp_v0->area;
     return 1;
 }
 void *memcpy(void *, const void *, u32);

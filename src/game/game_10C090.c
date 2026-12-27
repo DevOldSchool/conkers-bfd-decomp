@@ -27,6 +27,6 @@ void func_150DEC28(u8 arg0, s32 arg1) {
     // held arg0 * 4.
     s32 index = arg0;
 
-    func_151616D0(D_800A0D08[index], 0x22, 0);
+    light_effect_send_event(D_800A0D08[index], 0x22, 0);
     func_151417C4(D_800A0D28[index], 0x22);
 }

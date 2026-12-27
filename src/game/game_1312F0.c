@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-/* 0x24-byte result: func_1504715C initializes through the pointer at 0x20. */
+/* 0x24-byte result: collision_get_actor_ground initializes through the pointer at 0x20. */
 typedef struct Game1312F0Hit {
     f32 height;
     s16 vertices[3][3];
@@ -17,8 +17,8 @@ typedef struct Game1312F0Hit {
     u8 pad1E[2];
     void *record;
 } Game1312F0Hit;
-s32 func_15046C80(void *, u16, f32, void *);
-void func_1504715C(void *, s32);
+s32 collision_find_ground(void *, u16, f32, void *);
+void collision_get_actor_ground(void *, s32);
 void func_15055A2C(s32, f32, f32, f32, s32);
 f32 random_fraction(void);
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
@@ -42,8 +42,8 @@ void func_15103E40(s32 arg0, s32 actor, Vec3f *arg2, u8 arg3, s32 arg4, s32 arg5
         top.x = arg2->x;
         top.y = arg2->y + 100.0f;
         top.z = arg2->z;
-        func_1504715C(&hit, actor);
-        if ((func_15046C80(&top, 0, arg2->y - 100.0f, &hit) != 0) && (hit.flags & 1)) {
+        collision_get_actor_ground(&hit, actor);
+        if ((collision_find_ground(&top, 0, arg2->y - 100.0f, &hit) != 0) && (hit.flags & 1)) {
             impact.x = top.x;
             hit_valid = 1;
             impact.y = hit.height;

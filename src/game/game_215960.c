@@ -789,7 +789,7 @@ typedef struct Game215960Progress {
 s8 match_is_free_for_all(void);
 Game215960Command *hud_draw_match(Game215960Command *, s32, s32);
 void ui_release_model_resources(void *);
-void func_1510D694(s32);
+void flat_asset_release(s32);
 s32 event_script_query(s32, s32, s32, ...);
 void *func_1509B570(s32);
 Game215960Command *hud_draw_health(Game215960Command *, s32);
@@ -834,7 +834,7 @@ Game215960Command *hud_draw(Game215960Command *gdl) {
             for (i = 0; i < 0x48; i++, id++) {
                 if (id != (s32)D_1647 && id != (s32)D_1648 && id != (s32)(D_1648 + 1) &&
                     id != (s32)D_1653 && id != (s32)D_1654 && id != (s32)(D_1654 + 1)) {
-                    func_1510D694(id);
+                    flat_asset_release(id);
                 }
             }
             start = 0x4E;
@@ -842,7 +842,7 @@ Game215960Command *hud_draw(Game215960Command *gdl) {
             start = 0;
         }
         for (i = start; i < 0x168; i++) {
-            func_1510D694(D_800891BC[gSceneHeader->selection][2] + i);
+            flat_asset_release(D_800891BC[gSceneHeader->selection][2] + i);
         }
     }
     if (D_800900B8 < 5) {
@@ -1766,7 +1766,7 @@ typedef struct {
 
 s32 memory_alloc(s32, s32, s32, s32);
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
-s32 func_1510CE60(s32, s32, u32, s32, void *);
+s32 display_list_load_textures(s32, s32, u32, s32, void *);
 Game215960Resource *gTextEntryKeys = NULL;
 TextureSource gSaveSlotImage = { { 0 }, 1, 0, 64, 22, 0, 2 };
 
@@ -1790,7 +1790,7 @@ void ui_text_entry_key_models_load(void) {
             resource = (Game215960ResourceHeader *)asset_load_relocated(0, 1, 0, 2, 9, resourceId);
             gTextEntryKeys[index].allocation = resource;
             gTextEntryKeys[index].commands = resource->commands;
-            func_1510CE60((s32)gTextEntryKeys[index].commands, 0, 1, 0x3E,
+            display_list_load_textures((s32)gTextEntryKeys[index].commands, 0, 1, 0x3E,
                          &gTextEntryKeys[index].dependencies);
             command = gTextEntryKeys[index].commands;
             do {
@@ -1848,7 +1848,7 @@ void text_measure(const void *, s32 *, s32 *, s32 *);
 void matrix_rotate_translate_fixed(s32, f32, f32, f32, f32, f32, f32);
 void guPerspective(void *, void *, f32, f32, f32, f32, f32);
 void matrix_translate_fixed(void *, f32, f32, f32);
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 void *actor_find_by_id(u8);
 
 Game215960Command *ui_text_entry_update_and_draw(Game215960Command *arg0) {
@@ -2042,7 +2042,7 @@ Game215960Command *ui_text_entry_update_and_draw(Game215960Command *arg0) {
                     actor->scriptKey = animation;
                     gActorCurrent = actor;
                     gDebugActorIndex = gActorCurrent - gActors;
-                    actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
+                    actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
                     actor->unk21C = 0;
                 }
                 gTextEntryLength = 0;

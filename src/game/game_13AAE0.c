@@ -13,9 +13,9 @@ typedef struct Game13AAE0ValueList {
 } Game13AAE0ValueList;
 
 void memory_free(s32);
-void func_1510D694(s32);
+void flat_asset_release(s32);
 
-void func_1510D630(Game13AAE0ValueList *arg0) {
+void display_list_release_textures(Game13AAE0ValueList *arg0) {
     s16 *current;
     s16 *end;
     s16 count;
@@ -25,7 +25,7 @@ void func_1510D630(Game13AAE0ValueList *arg0) {
     if (count > 0) {
         end = count + arg0->values;
         do {
-            func_1510D694(*current);
+            flat_asset_release(*current);
             current++;
         } while (end != current);
     }
@@ -33,7 +33,7 @@ void func_1510D630(Game13AAE0ValueList *arg0) {
 }
 void flat_asset_update_nonzero_state(s32, s32);
 
-void func_1510D694(s32 resourceIndex) {
+void flat_asset_release(s32 resourceIndex) {
     u8 *temp_v0;
 
     temp_v0 = &D_800D9F68[resourceIndex];

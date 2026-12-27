@@ -248,7 +248,7 @@ void func_151A9634(Game1D6570Actor *arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 f32 random_fraction(void);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 
 void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
                     s32 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
@@ -276,7 +276,7 @@ void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
                            &position[0], &position[2]);
             position[0] += arg0[0];
             position[2] += arg0[2];
-            if (func_15046C80(position, 0, arg1, arg3) != 0) {
+            if (collision_find_ground(position, 0, arg1, arg3) != 0) {
                 callbackPosition[0] = position[0];
                 callbackPosition[1] = arg3[0];
                 callbackPosition[2] = position[2];

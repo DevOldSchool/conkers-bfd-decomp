@@ -44,7 +44,7 @@ typedef struct {
 s32 event_script_query(s32, s32, s32, ...);
 s32 event_script_command(s32, s32, s32, ...);
 void camera_apply_distance_preset(void *);
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 
 void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
     s32 found;
@@ -106,7 +106,7 @@ void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
         if (camera_save_mode(arg0, arg0->mode, 0, 0, CAMERA_SLOT_TRANSPORT) != 0) {
             arg0->flags |= 0x100002;
             arg0->field674 = 0.0f;
-            func_151254F4(arg0, arg0->owner->camera - 1);
+            camera_enter_aim(arg0, arg0->owner->camera - 1);
             arg0->field134 = 0;
         }
         arg0->scale = 650.0f;
@@ -118,7 +118,7 @@ void level_w1_barn_inside_camera_update(ScriptCameraActor *arg0) {
             arg0->angle = 135.0f;
         }
     } else if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {
-        func_151254F4(arg0, arg0->camera);
+        camera_enter_aim(arg0, arg0->camera);
         arg0->field674 = 0.0f;
         arg0->angle = 0.0f;
     }

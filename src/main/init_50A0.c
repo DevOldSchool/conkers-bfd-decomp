@@ -25,8 +25,8 @@ typedef union SchedulerThread {
 
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
 void func_800039C0(void);
-void func_80005570(OSPfs *);
-s32 func_800057E0(OSMesgQueue *, OSPfs *, s32);
+void osMotorStop(OSPfs *);
+s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
 void func_800093CC(void);
 void osStartThread(OSThread *);
 void osSetThreadPri(OSThread *, s32);
@@ -108,8 +108,8 @@ void func_800052A0(void *argument) {
         }
         for (i = 0; i < 4; i++) {
             if (gRumbleConnected[i] != 0) {
-                func_800057E0(&gSerialQueue, &gRumblePaks[i], i);
-                func_80005570(&gRumblePaks[i]);
+                osMotorInit(&gSerialQueue, &gRumblePaks[i], i);
+                osMotorStop(&gRumblePaks[i]);
                 gRumbleMotorOn[i] = 0;
             }
         }

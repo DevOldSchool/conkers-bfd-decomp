@@ -16,7 +16,7 @@
  * Read by: game_75E60 (math_cos_byte), game_16EE20 (effect_cos_byte) and the
  * assembly unit game_D4450 for the quarter wave; game_83300 (func_1505C1E4 for
  * the rule sets and D_8009A6D8; func_1505D2B8 for D_8009A6D8; func_1505C1A4,
- * func_1505D024 and the functions they hand the default move set to).
+ * actor_take_hit and the functions they hand the default move set to).
  * Not read: D_8009A324 and D_8009A3A8 (264 bytes).
  * Evidence: docs/evidence/data-layout/game_data_files.md and
  * docs/evidence/data-layout/game_unread_data.md

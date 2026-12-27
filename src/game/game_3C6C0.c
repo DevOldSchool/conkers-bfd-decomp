@@ -10,6 +10,6 @@
 void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bronto_throat_init(void) {
-    func_15195AA8(D_800B0E00[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
+    func_15195AA8(gLevelDisplayLists[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
     func_15195AA8(D_800B0E04, D_80090298[8], 1, -1, 0, 1, 0, -8);
 }

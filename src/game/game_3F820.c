@@ -11,7 +11,7 @@
 
 void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 
-void func_15012370(void) {
+void effects_init_projection(void) {
     s32 i;
     f32 foo;
 

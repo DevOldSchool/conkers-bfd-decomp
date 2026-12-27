@@ -85,7 +85,7 @@ typedef struct Game139FC0Resource {
     s32 value;
 } Game139FC0Resource;
 
-s32 func_1510CE60(Game139FC0Resource *arg0, s32 arg1, s32 arg2, s32 arg3, s16 **arg4) {
+s32 display_list_load_textures(Game139FC0Resource *arg0, s32 arg1, s32 arg2, s32 arg3, s16 **arg4) {
     s32 resource;
     s32 index;
     s32 size;
@@ -203,8 +203,8 @@ s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
     }
     resourceSize = gFlatAssetSizes[resourceIndex];
     if (resourceSize == 0) {
-        D_800B0E58[resourceIndex] = 0x80000000;
-    } else if (D_800B0E58[resourceIndex] == -1) {
+        gFlatAssetData[resourceIndex] = 0x80000000;
+    } else if (gFlatAssetData[resourceIndex] == -1) {
         D_800DBDBA = 5;
         decoderState = D_8003809C;
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
@@ -243,7 +243,7 @@ s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
         memory_free((s32)buffer);
         // RULE-EXCEPTION: pointer read through its address, output is stored at 0x1510D2A0 and reloaded at 0x1510D2C0 and
         // 0x1510D2D4; (s32)output scores 400
-        D_800B0E58[resourceIndex] = *(s32 *)&output;
+        gFlatAssetData[resourceIndex] = *(s32 *)&output;
         D_800D9F68[resourceIndex] = 0;
     }
     if (arg1 != NULL) {
@@ -260,7 +260,7 @@ s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
             D_800D9F68[resourceIndex]++;
         }
     }
-    return D_800B0E58[resourceIndex];
+    return gFlatAssetData[resourceIndex];
 }
 
 /* Descriptive role: flat_asset_rom_address.
@@ -306,8 +306,8 @@ void flat_asset_release_unused(void) {
                     D_800BC448[index]--;
                     if (D_800BC448[index] == 0) {
                         D_800DBDBC = index;
-                        memory_free(D_800B0E58[index]);
-                        D_800B0E58[index] = -1;
+                        memory_free(gFlatAssetData[index]);
+                        gFlatAssetData[index] = -1;
                     } else {
                         // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): start holds the old low
                         // bound, then a copy of the current high bound that only the deleted test below reads. The ROM frame is
@@ -331,9 +331,9 @@ void flat_asset_release_unused(void) {
                     s32 buffer;
                     s32 offset;
 
-                    buffer = ((s32 *)D_800B0E58[index])[0];
-                    offset = ((s32 *)D_800B0E58[index])[1];
-                    func_10006240(buffer + offset, (void *)D_800B0E58[index], D_8003809C);
+                    buffer = ((s32 *)gFlatAssetData[index])[0];
+                    offset = ((s32 *)gFlatAssetData[index])[1];
+                    func_10006240(buffer + offset, (void *)gFlatAssetData[index], D_8003809C);
                     memory_free(buffer);
                     D_800BC448[index] &= ~0x40;
                     if (index < D_800D9F58) {

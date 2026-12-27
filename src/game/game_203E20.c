@@ -48,7 +48,7 @@ typedef struct {
     f32 field44;
 } Game203E20Secondary;
 
-void func_1504715C(void *, void *);
+void collision_get_actor_ground(void *, void *);
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void func_15150178(s16 *, f32 *, void *, u8, s32);
 
@@ -57,7 +57,7 @@ void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
     Game153CCCConfig config;
     Game17CAF0AngleRanges angles;
 
-    func_1504715C(&hit, arg1);
+    collision_get_actor_ground(&hit, arg1);
     config.position.x = (f32)arg0->x;
     config.position.y = (f32)arg0->y;
     config.position.z = (f32)arg0->z;

@@ -35,7 +35,7 @@ void func_150034B4(void);
 void func_150039BC(s32);
 void func_150049A4(void *, s32, s32);
 void *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
-s32 func_1510CE60(s32, s32, s32, s32, void *);
+s32 display_list_load_textures(s32, s32, s32, s32, void *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
 void func_150031EC(s32 level) {
@@ -56,7 +56,7 @@ void func_150031EC(s32 level) {
     entries = asset_load_relocated(&success, 0, &count, 2, 4, level);
     D_800B0E50 = entries;
     for (i = 1; i < 4; i++) {
-        D_800B0E00[i] = NULL;
+        gLevelDisplayLists[i] = NULL;
         D_800B0E10[i] = NULL;
         D_800B0E40[i] = 0;
     }
@@ -81,18 +81,18 @@ void func_150031EC(s32 level) {
                 }
                 func_15003120(index, (s32)model, model->colorGroups);
                 if (index < 4) {
-                    D_800B0E00[index] = model->commands;
+                    gLevelDisplayLists[index] = model->commands;
                     // RULE-EXCEPTION: re-read, commands is reloaded from the slot just stored (register-only: storing a commands local first scores 190, temporaries from 0x15003374 lui $t5,%hi(D_800B0E10) shift down one)
-                    commands = D_800B0E00[index];
+                    commands = gLevelDisplayLists[index];
                     D_800B0E10[index] = model->vertices;
                     D_800B0E40[index] = ((u32)commands - (u32)model->vertices) >> 4;
                     D_800B0E20[index] = model->unk_08;
                     if (index == 0) {
                         func_150039BC((s32)model->materials);
-                        commands = D_800B0E00[index];
+                        commands = gLevelDisplayLists[index];
                     }
                     func_150049A4(commands, (s32)D_800B0E10[index] + 0xFF000000U, (s32)model);
-                    func_1510CE60((s32)D_800B0E00[index], 0, 1, 0x3F, 0);
+                    display_list_load_textures((s32)gLevelDisplayLists[index], 0, 1, 0x3F, 0);
                 } else {
                     func_150049A4(model->commands, 0, (s32)model);
                 }
@@ -114,7 +114,7 @@ void func_150034B4(void) {
     s32 i;
 
     for (i = 0; i < 0x1E52; i++) {
-        D_800B0E58[i] = -1;
+        gFlatAssetData[i] = -1;
         D_800BC448[i] = 0;
     }
     D_800D9F58 = 0xFFFF;
@@ -662,14 +662,14 @@ void func_15003668(s32 level) {
     func_15001970();
     D_800D2C68 = 0;
     func_150026C4(0);
-    func_15002724((s32)D_800B0E00[0]);
+    func_15002724((s32)gLevelDisplayLists[0]);
     func_15002754();
-    func_15001460((s8 *)D_800B0E00[0]);
+    func_15001460((s8 *)gLevelDisplayLists[0]);
     func_150026E8(0);
     func_150026C4(1);
-    func_15002724((s32)D_800B0E00[3]);
+    func_15002724((s32)gLevelDisplayLists[3]);
     func_15002754();
-    func_15001460((s8 *)D_800B0E00[3]);
+    func_15001460((s8 *)gLevelDisplayLists[3]);
     func_150026E8(1);
     func_150026C4(2);
     for (index = 0; index < gPlacedObjectCount; index++) {
@@ -722,7 +722,7 @@ s32 flat_asset_find_cached_index(s32 cachedAddress) {
     s32 resourceIndex;
 
     for (resourceIndex = 0; resourceIndex < 0x1E52; resourceIndex++) {
-        if (cachedAddress == D_800B0E58[resourceIndex]) {
+        if (cachedAddress == gFlatAssetData[resourceIndex]) {
             return resourceIndex;
         }
     }

@@ -274,7 +274,7 @@ typedef struct ViewCommand {
     } data;
 } ViewCommand;
 
-/* One 20-entry command ring per view, gViewCommandQueues; func_15005290 allocates them. */
+/* One 20-entry command ring per view, gViewCommandQueues; cameras_init_level allocates them. */
 typedef struct ViewCommandQueue {
     ViewCommand commands[20];
     u8  padA0[0x8];
@@ -414,7 +414,7 @@ typedef struct VertexEffect {
     /* 0x28 */ u8  *vertexDirections;  // one per vertex, 256 per turn; tilts the normal
 } VertexEffect;
 
-/* Loaded model resource, list D_800DC460 to D_800DC464; one per D_800A3880 index in use. */
+/* Loaded model resource, list gModelResourcesHead to gModelResourcesTail; one per D_800A3880 index in use. */
 typedef struct ModelResourceNode {
     void *resource;
     struct ModelResourceNode *next;
@@ -486,7 +486,7 @@ typedef struct TextResource {
     u32 codeBytes;
 } TextResource;
 
-/* A point of the level that func_150379DC can pick as a target; func_15004FE0 builds the array at gTargetPoints, D_800C6654 entries. */
+/* A point of the level that func_150379DC can pick as a target; target_points_load builds the array at gTargetPoints, D_800C6654 entries. */
 typedef struct TargetPoint {
     s16 x;
     s16 y;
@@ -508,9 +508,9 @@ typedef struct ZonePillar {
     u16 radius;  // 0x8000: actors are kept outside, otherwise inside
 } ZonePillar;
 
-/* The zones of a level at D_800D18B0; an entry without pillars ends the list. */
+/* The zones of a level at gZoneSets; an entry without pillars ends the list. */
 typedef struct ZoneSet {
-    ZonePillar *pillars;  // an offset from the list until func_150163D0 adds its address
+    ZonePillar *pillars;  // an offset from the list until zones_load_pillars adds its address
     u16 count;
     u16 id;
 } ZoneSet;
@@ -610,7 +610,7 @@ typedef struct PointLight {
     u8 cacheMask;  // one bit per view with a valid cache
 } PointLight;
 
-/* One trigger zone in the list at D_800DCDC4; an effect picks a zone at random, weighted by area. */
+/* One trigger zone in the list at gWeightedZones; an effect picks a zone at random, weighted by area. */
 typedef struct WeightedZone {
     Zone *zone;
     f32 volume;
@@ -692,7 +692,7 @@ typedef struct ResolvedTexture {
 } ResolvedTexture;
 
 /*
- * Shared animation state of some actor models at D_800CC298, 0x18 bytes, cleared by func_150162B0.
+ * Shared animation state of some actor models at D_800CC298, 0x18 bytes, cleared by actors_reset.
  * func_15061B4C holds one part per model id; func_150F1A00 and func_150F1B48 own the last two members.
  */
 typedef struct ModelAnimationState {

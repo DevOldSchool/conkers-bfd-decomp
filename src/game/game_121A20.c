@@ -51,7 +51,7 @@ f32 random_fraction(void);
 f32 cosf(f32);
 f32 sinf(f32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 
 void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
                    f32 arg3, f32 arg4, f32 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
@@ -120,7 +120,7 @@ void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
         descriptor.fadeRate = 0xFF;
         descriptor.gravity = 0.0f;
         descriptor.soundHandle = arg7;
-        result = func_1513264C(&descriptor, 3, 0xFF, 0, 0x28, arg8, group);
+        result = model_effect_create_with_params(&descriptor, 3, 0xFF, 0, 0x28, arg8, group);
         if (result != NULL) {
             memcpy(result + 0x170, &motion, 0x28U);
         }

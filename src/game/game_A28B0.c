@@ -11,7 +11,7 @@
  * Every source-unit function has a C body.
  */
 
-/* The default actor script, five commands of an opcode and four argument bytes, which func_1507BB28 returns and D_80086A88 names.
+/* The default actor script, five commands of an opcode and four argument bytes, which actor_find_script_command returns and D_80086A88 names.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_8009A120[25] = {
@@ -277,7 +277,7 @@ void func_15075D9C(void) {
 void func_15075DC8(void) {
     func_15075CA0();
 }
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 
 void func_15075DE8(void) {
     if (gActorScriptArgument1 == 0) {
@@ -286,7 +286,7 @@ void func_15075DE8(void) {
     if (gActorScriptArgument3 != 0) {
         gActorCurrent->scriptKey = gActorScriptArgument3;
     }
-    gActorCurrent->scriptCommand = (struct216 *)func_1507BB28(0, gActorScriptArgument1);
+    gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument1);
     gActorCurrent->scriptCommand -= 1;
 }
 void func_15075E6C(void) {
@@ -469,7 +469,7 @@ void func_15076760(void) {
 
 }
 
-void func_1504715C(void *, Actor *);
+void collision_get_actor_ground(void *, Actor *);
 void func_1514B364(f32 *, void *, u8, s32);
 void func_15197A7C();
 void func_15076768(void) {
@@ -486,7 +486,7 @@ void func_15076768(void) {
         pos[1] = -390.0f;
         pos[2] = a1->z_position;
         dummy_label_222019: ;
-        func_1504715C(sp20, a1);
+        collision_get_actor_ground(sp20, a1);
         func_1514B364(pos, sp20, 0xFF, 0);
         break;
     }
@@ -543,7 +543,7 @@ void func_150768DC(void) {
         }
     }
     if (gActorCurrent->unkA8 != 0) {
-        gActorCurrent->scriptCommand = (struct216 *)func_1507BB28(0, gActorScriptArgument3);
+        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument3);
         gActorCurrent->scriptCommand -= 1;
         if (gActorScriptArgument2 != 0) {
             s32 slot = gActorCurrent->unkA8 & 0x7F;
@@ -674,7 +674,7 @@ void func_150770E4(void) {
 void func_15077174(void) {
     gActorCurrent->unk10E = gActorScriptArgument0;
 }
-void func_10010630(u16, Actor *, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, Actor *, s32, s32, s32);
 
 void func_15077190(void) {
     s32 value;
@@ -683,7 +683,7 @@ void func_15077190(void) {
     value = (gActorScriptArgument0 << 8) | gActorScriptArgument1;
     if (value != 0) {
         shiftedByte = gActorScriptArgument2 << 7;
-        func_10010630(value, gActorCurrent, shiftedByte, 0x1F4, 0x9C4);
+        sound_play_at_actor_overlap(value, gActorCurrent, shiftedByte, 0x1F4, 0x9C4);
     }
 }
 /* Call context: func_1502EA60: unique active project prototype */
@@ -1334,11 +1334,11 @@ void func_1507900C(void) {
     }
 }
 s32 func_15078A60(s32);                              /* extern */
-s32 func_1507BB28(s32, s32);                         /* extern */
+s32 actor_find_script_command(s32, s32);                         /* extern */
 
 void func_1507903C(void) {
     if (func_15078A60(0U) != 0) {
-        gActorCurrent->scriptCommand = (struct216 *)func_1507BB28(0, gActorScriptArgument0);
+        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument0);
         gActorCurrent->scriptCommand -= 1;
     }
 }
@@ -1348,11 +1348,11 @@ void func_15079090(void) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 
 void func_150790C4(void) {
     if (func_15078A60(gDebugActorIndex) != 0) {
-        gActorCurrent->scriptCommand = (struct216 *)func_1507BB28(0, gActorScriptArgument0);
+        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument0);
         gActorCurrent->scriptCommand -= 1;
     }
 }
@@ -1387,9 +1387,9 @@ void actor_script_set_representation_override(void) {
     gActorCurrent->representationOverride = gActorScriptArgument0;
 }
 /* Call context: math_heading: unique active project prototype */
-/* Call context: func_1505D024: unique active project prototype */
+/* Call context: actor_take_hit: unique active project prototype */
 u16 math_heading(f32, f32, s32);
-s32 func_1505D024();
+s32 actor_take_hit();
 
 void func_15079228(void) {
     f32 f0;
@@ -1404,7 +1404,7 @@ void func_15079228(void) {
     if (temp_v1 == 0) {
         a2 = 1;
     }
-    func_1505D024(gActorCurrent, gActorScriptArgument0, a2, -1);
+    actor_take_hit(gActorCurrent, gActorScriptArgument0, a2, -1);
     gActorCurrent->scriptCommand -= 1;
     gActorCurrent->unk21C = 1;
 }
@@ -1632,7 +1632,7 @@ void func_15079B30(void) {
         gDebugActorIndex = index;
         if (gActorCurrent->scriptKey != gActorScriptArgument0) {
             gActorCurrent->scriptKey = gActorScriptArgument0;
-            gActorCurrent->scriptCommand = (struct216 *)func_1507BB28(0, gActorCurrent->scriptKey);
+            gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorCurrent->scriptKey);
             gActorCurrent->unk21C = 0;
         }
         gDebugActorIndex = saved_index;
@@ -1714,7 +1714,7 @@ void func_15079FBC(void) {
     if ((gActors[0].parentIndexPlusOne == 0) ||
         (gActors[0].stickSpeed < 5.0f)) {
         gActorCurrent->scriptKey = gActorScriptArgument1;
-        gActorCurrent->scriptCommand = (struct216 *)func_1507BB28(0, gActorCurrent->scriptKey);
+        gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorCurrent->scriptKey);
         gActorCurrent->scriptCommand -= 1;
         return;
     }
@@ -2065,7 +2065,7 @@ void func_1507B040(void) {
 }
 void *actor_find_child(void *, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 
 void func_1507B058(void) {
     Actor *sp24;
@@ -2083,7 +2083,7 @@ void func_1507B058(void) {
         case 1:
             gActorCurrent->scriptKey = gActorScriptArgument1;
         case 2:
-            gActorCurrent->scriptCommand = (struct216 *)func_1507BB28(0, gActorScriptArgument1);
+            gActorCurrent->scriptCommand = (struct216 *)actor_find_script_command(0, gActorScriptArgument1);
             gActorCurrent->unk21C = 0;
             break;
         }
@@ -2351,7 +2351,7 @@ typedef struct GameA28B0ScriptEntry {
 
 extern GameA28B0ScriptEntry D_80086A88[];
 
-s32 func_1507BB28(s32 arg0, s32 arg1) {
+s32 actor_find_script_command(s32 arg0, s32 arg1) {
     AnimationRoute *data;
     GameA28B0ScriptEntry *entries;
     s32 index;
@@ -2408,7 +2408,7 @@ void func_1507BC14(GameA28B0ScriptState *state) {
         }
     }
     if (state->command == 0) {
-        state->command = (u8 *)func_1507BB28(0, state->script);
+        state->command = (u8 *)actor_find_script_command(0, state->script);
         state->timer = 0;
     }
     while (state->timer == 0) {
@@ -2431,7 +2431,7 @@ void func_15079B30(void);
 /*
  * This unit's .data from 0x80086730 (partial), in address order: the script
  * command handlers func_1507BC14 dispatches by opcode, and the default script
- * table func_1507BB28 searches.
+ * table actor_find_script_command searches.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 void (*D_80086730[])(void) = {

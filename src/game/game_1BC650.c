@@ -87,7 +87,7 @@ void func_1518F45C(s32 arg0, u8 arg1) {
 
     effect_send_event(&sp1C.value, 1, arg0, arg1);
 }
-void func_15169850(void *, u8, void *, void *, void *);
+void effect_follow_owner_event(void *, u8, void *, void *, void *);
 
 void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 first;
@@ -95,7 +95,7 @@ void func_1518F49C(JointEmitterEffect *arg0, EffectEvent *arg1, u8 arg2) {
     u8 first_kind;
     u8 second_kind;
 
-    func_15169850(arg1, arg2, &arg0->actor, &arg0->actorKey, arg0);
+    effect_follow_owner_event(arg1, arg2, &arg0->actor, &arg0->actorKey, arg0);
     if (arg2 == 0x49) {
         first = (s32)arg0->actor;
         second = arg1->subject.address;
@@ -185,7 +185,7 @@ s32 func_1518F5D0(Actor *owner, s32 arg1, s16 duration, s8 arg3,
             data->child = NULL;
         }
         func_151D2AB0(data->record.model);
-        func_1000FA64(0x4D, (s16)(s32)owner->x_position,
+        sound_start_dynamic(0x4D, (s16)(s32)owner->x_position,
             (s16)(s32)owner->y_position,
             (s16)(s32)owner->z_position, 0x3A98, 0x7D0, 0x320,
             func_1518E298, result, (s32)owner, 0, 0);

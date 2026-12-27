@@ -19,16 +19,16 @@ typedef struct Game1D3FC0Node {
     Actor *field_38;
 } Game1D3FC0Node;
 
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 Game1D3FC0Node *func_151A6BD8(s32);
 
 void func_151A6B10(void *arg0) {
     func_151A6AB8(arg0);
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 void func_151A6B3C(void *arg0) {
     func_151A6AB8(arg0);
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }
 void func_151A6B68(Actor *arg0, s32 arg1) {
     Game1D3FC0Node *node;
@@ -44,7 +44,7 @@ void func_151A6B68(Actor *arg0, s32 arg1) {
     } else {
         actor_index = -1;
     }
-    func_1505D024(arg0, 0x60034, arg0->facingAngle, actor_index);
+    actor_take_hit(arg0, 0x60034, arg0->facingAngle, actor_index);
 }
 
 Game1D3FC0Node *func_151A6BD8(s32 arg0) {
@@ -54,7 +54,7 @@ Game1D3FC0Node *func_151A6BD8(s32 arg0) {
 
     outer = 0; outer_loop: inner = 0;
 inner_loop:
-    node = (Game1D3FC0Node *)gEffectLists[inner][D_800A5770[outer]];
+    node = (Game1D3FC0Node *)gEffectLists[inner][gTimedEffectTypes[outer]];
     if (node != 0) {
 node_loop:
         if ((node->unk_13 == 0x2C) &&

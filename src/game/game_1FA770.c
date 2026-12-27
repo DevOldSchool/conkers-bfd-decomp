@@ -64,7 +64,7 @@ void func_151CD35C(s32 arg0) {
 
     if ((arg0 >= 0) && (arg0 < 4)) {
         sp1C = arg0;
-        func_151494E0(&sp1C, 0x17);
+        timed_effect_send_event(&sp1C, 0x17);
     }
 }
 void func_151CD394(s32 arg0) {
@@ -72,7 +72,7 @@ void func_151CD394(s32 arg0) {
 
     if ((arg0 >= 0) && (arg0 < 4)) {
         sp1C = arg0;
-        func_151494E0(&sp1C, 0x18);
+        timed_effect_send_event(&sp1C, 0x18);
     }
 }
 typedef struct Game1FA770DispatchState {
@@ -564,8 +564,8 @@ void func_151CE49C(TrailEffect *arg0) {
 
     state = arg0->data;
     sp1C = state->id;
-    func_151494E0(&sp1C, 0x23);
-    func_151478F4(arg0);
+    timed_effect_send_event(&sp1C, 0x23);
+    trail_effect_free_later(arg0);
 }
 void func_151CE4DC(TrailEffect *arg0) {
     s32 sp1C;
@@ -573,12 +573,12 @@ void func_151CE4DC(TrailEffect *arg0) {
 
     state = arg0->data;
     sp1C = state->id;
-    func_151494E0(&sp1C, 0x23);
-    func_15147928(arg0);
+    timed_effect_send_event(&sp1C, 0x23);
+    trail_effect_free(arg0);
 }
 void *func_151CE634(s32);
 void func_1515C1A0(void *, void *, f32 *, f32 *);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 
 typedef struct {
     f32 position[3];
@@ -613,7 +613,7 @@ void func_151CE51C(Actor *actor, Zone *arg1) {
                 return;
             }
             if (bottom <= level) {
-                func_1505D024(actor, 0x60019, 0, -1);
+                actor_take_hit(actor, 0x60019, 0, -1);
             }
         } else {
             f32 top;
@@ -629,7 +629,7 @@ void func_151CE51C(Actor *actor, Zone *arg1) {
                 return;
             }
             if (level <= top) {
-                func_1505D024(actor, 0x60019, 0, -1);
+                actor_take_hit(actor, 0x60019, 0, -1);
             }
         }
     }

@@ -45,7 +45,7 @@ Gfx *level_wmp_volcano_race_draw(Gfx *gdl) {
     }
     return gdl;
 }
-void func_10010154(s32, void *, s32, s32, s32);
+void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 Actor *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
 s32 func_1508855C(s32);
 void func_150885EC(s32, s32);
@@ -67,7 +67,7 @@ void func_150D7790(Actor *arg0, s32 arg1) {
         if (arg0->extension != 0) {
             arg0->extension->unk_12C = 0x78;
             arg0->extension->ammoCount -= 1;
-            func_10010154(0x628, arg0, 0x7FFF, 0x1F4, 0x3E8);
+            sound_play_at_actor_channel2(0x628, arg0, 0x7FFF, 0x1F4, 0x3E8);
         }
         return;
     case 0x33:
@@ -115,10 +115,10 @@ void func_1505A3A8(f32, void *, f32, f32, u8);
 void func_1506B100(s32, f32, f32);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1505C7D8(void *, s32);
-void func_1001091C(void *, s32);
-void func_100109D0(s32);
+void sound_set_actor_channel2_volume(void *, s32);
+void sound_stop_actor_channel2(s32);
 void func_10010FFC(s32, s32, s32, s32, s32, void *);
-s32 func_100107F8(void *);
+s32 sound_actor_channel2_is_playing(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -268,7 +268,7 @@ void func_150D7928(Actor *actor) {
                     gActors[actor->owner].in_water = 0;
                     gActors[actor->owner].gravity = 4.0f;
                 }
-                func_100109D0((s32)actor);
+                sound_stop_actor_channel2((s32)actor);
                 func_10010FFC(0, 0x51, 0x6D60, 0, 0, actor);
                 actor->health = 0;
             }
@@ -301,13 +301,13 @@ void func_150D7928(Actor *actor) {
             if (volume > 0x4650) {
                 volume = 0x4650;
             }
-            if (func_100107F8(actor) == 0) {
-                func_10010154(0x678, actor, volume, 0x3E8, 0x7D0);
+            if (sound_actor_channel2_is_playing(actor) == 0) {
+                sound_play_at_actor_channel2(0x678, actor, volume, 0x3E8, 0x7D0);
             } else {
-                func_1001091C(actor, volume);
+                sound_set_actor_channel2_volume(actor, volume);
             }
         } else {
-            func_100109D0((s32)actor);
+            sound_stop_actor_channel2((s32)actor);
         }
         func_15052490(actor, actor->moveAngle, speed, 0.55f);
     }

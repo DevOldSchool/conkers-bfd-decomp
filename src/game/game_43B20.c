@@ -16,7 +16,7 @@ void func_15016680(void) {
 void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 s32 asset_load_path(SpawnPoint **arg0, s32 arg1, ...);
 
-void func_15016690(s32 level) {
+void respawn_load_points(s32 level) {
     u32 count;
 
     gRespawnMaskFirstTeam = -1;

@@ -311,28 +311,28 @@ s32 func_15044D40(TriggerVolume *arg0) {
                   0xFF, 0, 0, sp1C);
     return 0;
 }
-s32 func_1505D024(void *arg0, s32 arg1, u16 arg2, s32 arg3);
+s32 actor_take_hit(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 
 void func_15044DA0(void) {
     if ((gActors[0].stunned == 0) && (gActors[0].immune == 0)) {
-        func_1505D024(gActors, 5, gActors[0].facingAngle, -1);
+        actor_take_hit(gActors, 5, gActors[0].facingAngle, -1);
     }
 }
-/* Call context: func_1505D024: unique active project prototype */
+/* Call context: actor_take_hit: unique active project prototype */
 
 void func_15044DE8(void) {
     if ((gActors[0].stunned == 0) && (gActors[0].immune == 0) && (gCutsceneState[0] != 1)) {
-        func_1505D024(gActors, 4, gActors[0].facingAngle, -1);
+        actor_take_hit(gActors, 4, gActors[0].facingAngle, -1);
     }
 }
 void func_15044E40(void) {
     if ((gActors[0].stunned == 0) && (gActors[0].immune == 0)) {
-        func_1505D024(gActors, 0x40, gActors[0].facingAngle, -1);
+        actor_take_hit(gActors, 0x40, gActors[0].facingAngle, -1);
     }
 }
 void func_15044E88(void) {
     if ((gActors[0].stunned == 0) && (gActors[0].immune == 0)) {
-        func_1505D024(gActors, 1, gActors[0].facingAngle, -1);
+        actor_take_hit(gActors, 1, gActors[0].facingAngle, -1);
     }
 }
 
@@ -627,11 +627,11 @@ s32 func_15045780(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     return func_15045F8C(arg0, arg2, &sp18, arg3);
 }
 s32 func_15045780(Vec3f *, u16, f32, Game71820Hit *); /* extern */
-s32 func_15047004(Vec3f *, f32, struct Game71820Hit *);             /* extern */
+s32 collision_test_known_triangle(Vec3f *, f32, struct Game71820Hit *);             /* extern */
 
 s32 func_15045800(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
-    /* func_15047004 returns only 0, 1, or 2. */
-    switch (func_15047004(arg0, arg2, arg3)) {
+    /* collision_test_known_triangle returns only 0, 1, or 2. */
+    switch (collision_test_known_triangle(arg0, arg2, arg3)) {
     case 0:
         return func_15045780(arg0, arg1, arg2, arg3);
     case 1:
@@ -1042,7 +1042,7 @@ s32 func_150466F8(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
 s32 func_15046460(Vec3f *, u16, f32, Game71820Hit *);
 s32 func_150450CC(Vec3f *, f32, Game71820Hit *);
 
-s32 func_1504697C(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
+s32 collision_search_ground(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     Game71820Hit first_hit;
     Game71820Hit second_hit;
     u8 first_result;
@@ -1093,13 +1093,13 @@ s32 func_15046C00(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
         return 1;
     }
 }
-s32 func_1504697C(Vec3f *, u16, f32, Game71820Hit *);              /* extern */
+s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);              /* extern */
 
-s32 func_15046C80(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
-    /* func_15047004 returns only 0, 1, or 2. */
-    switch (func_15047004(arg0, arg2, arg3)) {
+s32 collision_find_ground(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
+    /* collision_test_known_triangle returns only 0, 1, or 2. */
+    switch (collision_test_known_triangle(arg0, arg2, arg3)) {
     case 0:
-        return func_1504697C(arg0, arg1, arg2, arg3);
+        return collision_search_ground(arg0, arg1, arg2, arg3);
     case 1:
         return 0;
     case 2:
@@ -1118,7 +1118,7 @@ s32 func_15046D00(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
     }
     first_hit = *arg3;
     second_hit = *arg3;
-    first_result = func_1504697C(arg0, arg1, arg2, &first_hit);
+    first_result = collision_search_ground(arg0, arg1, arg2, &first_hit);
     second_result = func_1504554C(arg0, arg2, &second_hit);
     if (first_result != 0 && second_result != 0) {
         if (second_hit.height < first_hit.height) {
@@ -1147,8 +1147,8 @@ s32 func_15046D00(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
 s32 func_15046D00(Vec3f *, u16, f32, Game71820Hit *);              /* extern */
 
 s32 func_15046F84(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
-    /* func_15047004 returns only 0, 1, or 2. */
-    switch (func_15047004(arg0, arg2, arg3)) {
+    /* collision_test_known_triangle returns only 0, 1, or 2. */
+    switch (collision_test_known_triangle(arg0, arg2, arg3)) {
     case 0:
         return func_15046D00(arg0, arg1, arg2, arg3);
     case 1:
@@ -1159,7 +1159,7 @@ s32 func_15046F84(Vec3f *arg0, u16 arg1, f32 arg2, Game71820Hit *arg3) {
 }
 extern s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 
-s32 func_15047004(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
+s32 collision_test_known_triangle(Vec3f *arg0, f32 arg1, Game71820Hit *arg2) {
     f32 sp24;
 
     if ((arg2->flags & 4) &&
@@ -1209,7 +1209,7 @@ typedef struct Game71820CollisionState {
 
 s32 func_15145C90(s32);
 
-void func_1504715C(Game71820Hit *arg0, Game71820CollisionState *arg1) {
+void collision_get_actor_ground(Game71820Hit *arg0, Game71820CollisionState *arg1) {
     s32 index;
     u16 id;
 

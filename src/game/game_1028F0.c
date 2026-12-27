@@ -166,10 +166,10 @@ void func_150D596C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 void func_150D5A2C(void *arg0) {
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_150D5A4C(void *arg0) {
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 typedef struct Game1028F0HitInfo {
     s16 unk_00;
@@ -178,12 +178,12 @@ typedef struct Game1028F0HitInfo {
 } Game1028F0HitInfo;
 
 s32 actor_get_fragment_effect_profile_index(void *);
-void func_10010630(u16, void *, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 void func_15145A50(u8 *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 triangle_get_normal(void *, void *, void *, void *);
 s32 func_15146078(f32 *, Vec3f *, Vec3f *);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151C0360(s32, s32, u8, s32);
 void func_150D6388(f32 *, u8, s32);
 void func_150D6434(s32, u8, s32);
@@ -225,12 +225,12 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
         return;
     }
     if ((owner->groundMaterial & 0x1F) == 0xE) {
-        func_10010630(0x434, owner, 0x7D00, 0x2BC, 0x7D0);
+        sound_play_at_actor_overlap(0x434, owner, 0x7D00, 0x2BC, 0x7D0);
     } else {
-        func_10010630(0x4C8, owner, -0x7D00, 0x2BC, 0x7D0);
+        sound_play_at_actor_overlap(0x4C8, owner, -0x7D00, 0x2BC, 0x7D0);
     }
-    func_10010630((random_u32() & 1) + 0x2B6, owner, 0x7D00, 0x3E8, 0xBB8);
-    func_10010630((random_u32() & 3) + 0x2B1, owner, 0x7D00, 0x2BC, 0x7D0);
+    sound_play_at_actor_overlap((random_u32() & 1) + 0x2B6, owner, 0x7D00, 0x3E8, 0xBB8);
+    sound_play_at_actor_overlap((random_u32() & 3) + 0x2B1, owner, 0x7D00, 0x2BC, 0x7D0);
     func_151C05A4(&pos.x, arg1, group);
     func_151C05F0(&pos.x, arg1, group);
     func_15145A50((u8 *)owner);
@@ -346,7 +346,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
                 spawn.gravity = random_fraction() * 0.648f + -1.3970001f;
                 spawn.timer = random_u32() % 21 + 30;
                 spawn.modelIndex = types.kinds[j];
-                func_15132A4C(&spawn, 0, 0, 0, arg1, group);
+                model_effect_create(&spawn, 0, 0, 0, arg1, group);
             }
             spawn.fadeTime = 12;
             spawn.fadeRate = 21;
@@ -364,7 +364,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
                 spawn.gravity = random_fraction() * 0.62600005f + -1.0890001f;
                 spawn.timer = random_u32() % 41 + 40;
                 spawn.modelIndex = D_80089A20[kind][i];
-                func_15132A4C(&spawn, 0, 0, 0, arg1, group);
+                model_effect_create(&spawn, 0, 0, 0, arg1, group);
             }
             if (owner->camera != NULL && gViewLastIndex <= 0) {
                 func_150D66A4(owner->camera->viewIndex, arg1, group);

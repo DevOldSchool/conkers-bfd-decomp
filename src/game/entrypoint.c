@@ -9,15 +9,15 @@
 void func_10023790(OSMesgQueue *, void *, s32);
 void scheduler_init(void *);
 void func_100051E8(void);
-void func_10008180(void);
+void audio_init(void);
 void func_15000000(void);
 void func_15003570(void);
 void func_150061B0(void);
 void controller_init(void);
 void func_15007A20(void);
-void func_15007A70(s16, s16, s16);
-void func_15007B3C(void);
-void func_15008A60(void);
+void game_start_at_level(s16, s16, s16);
+void level_load(void);
+void fades_reset(void);
 void font_load(s16);
 void func_15016588(void);
 void func_15017498(void);
@@ -39,7 +39,7 @@ void func_15007830(void) {
     scheduler_init(&gGameQueue);
     func_15003570();
     gLanguage = 0;
-    func_10008180();
+    audio_init();
     func_15000000();
     func_15016588();
     cheat_flags_clear();
@@ -48,7 +48,7 @@ void func_15007830(void) {
     controller_init();
     options_reset();
     font_load(0);
-    func_15008A60();
+    fades_reset();
     func_15042D50();
     gLevelChange = 5;
     D_800BEA04 = 0;
@@ -66,10 +66,10 @@ void func_15007830(void) {
             if (gMenuScreen == 2) {
                 random_set_seed(0x81280783);
             }
-            func_15007A70(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&gNextLevel)[1]);
+            game_start_at_level(((s16 *)&D_800BEA04)[1], ((s16 *)&D_800BEA00)[1], ((s16 *)&gNextLevel)[1]);
             /* fallthrough */
         case 3:
-            func_15007B3C();
+            level_load();
             gLevelChange = 0;
             break;
         case 4:

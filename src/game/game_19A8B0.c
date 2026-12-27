@@ -764,7 +764,7 @@ void func_1516F548(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u8 arg4, s32 arg5, u8
         (s16)((arg7 << 12) / 4096), (s16)((arg7 << 12) / 4096), (s16)((arg8 << 12) / 4096), (s16)((arg8 << 12) / 4096),
         (u16)arg3, arg9, 0x14, 0xFF, 0x10, (s16)arg5,
         0xC8, 1, 6, 0, 1, 0, 0, 0, 0, 0, arg15, group);
-    func_1000FA64(7, arg0, arg1, arg2,
+    sound_start_dynamic(7, arg0, arg1, arg2,
         0x36B0, 0x3E8, 0x64, &D_1000EBC4, arg3, 0, 0, 0);
 }
 

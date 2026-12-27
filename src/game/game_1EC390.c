@@ -46,7 +46,7 @@ typedef struct Game1EC390Spawn {
     s16 fadeRate;
 } Game1EC390Spawn;
 
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
                    u8 arg3, u8 arg4, u8 arg5, s32 visibility,
@@ -112,7 +112,7 @@ void *func_151BEEE0(f32 rotationY, Vec3f *arg1, s32 arg2,
         spawn.actorKey = 0;
         spawn.fadeTime = 1;
         spawn.fadeRate = 0xFF;
-        object = func_15132A4C((ModelEffectParams *)&spawn, arg2, arg3, 0, arg7, group);
+        object = model_effect_create((ModelEffectParams *)&spawn, arg2, arg3, 0, arg7, group);
         if (object != 0) {
             for (i = 0; i < 2; i++) {
                 transform = object + 0x90 + i * 0x40;
@@ -268,7 +268,7 @@ void func_151BF340(u8 arg0, s32 group) {
     s32 digits[2];
     Game1EC390Animation *resources;
 
-    func_151494E0(NULL, 0x57);
+    timed_effect_send_event(NULL, 0x57);
     count = player_get_stat(0, 3);
     if (count != 0) {
         count--;
@@ -467,7 +467,7 @@ void func_151BFB2C(Game1EC390ResourceOwner *arg0) {
 
 void func_151BFBA4(void *arg0) {
     func_151BFB2C(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 
 /*

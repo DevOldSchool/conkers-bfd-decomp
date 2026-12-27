@@ -46,7 +46,7 @@ s32 func_150BB450(QuadEffect *arg0) {
     return 1;
 }
 f32 random_fraction(void);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 positionZ,
                  s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -103,6 +103,6 @@ s32 func_150BB498(s32 arg0, s32 arg1, f32 positionX, f32 positionY, f32 position
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
     packet.unk_0C = temp_fv1;
-    func_15132A4C(&packet, 3, 0xFF, 0, (u8) (s32) arg14, 0);
+    model_effect_create(&packet, 3, 0xFF, 0, (u8) (s32) arg14, 0);
     return 1;
 }

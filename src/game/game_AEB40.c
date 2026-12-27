@@ -262,7 +262,7 @@ void actor_play_sound(s32, void *);
 void func_15138C80(void *, u8, s32);
 void func_15137610(void *, void *, void *, void *, u8, s32);
 void func_150D7120(void *, u8, s32);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 
 s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
     s32 sound;
@@ -429,7 +429,7 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         func_150D7120(&arg1->hit, 0xFF, 1);
     }
     if (alive == 0) {
-        func_1505D024(actor, sound | 0x80000, (yaw - 90.0f) * 182.04445f, arg0 - gActors);
+        actor_take_hit(actor, sound | 0x80000, (yaw - 90.0f) * 182.04445f, arg0 - gActors);
     }
     return 2;
 }

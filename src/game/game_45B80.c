@@ -84,7 +84,7 @@ void placed_object_free_vertices(void);
 void func_1517CFC4(void);
 void display_list_submit(s32, s32);
 void music_set_paused(s32);
-void func_10011E94(s32);
+void sound_set_paused(s32);
 s32 func_151F2CDC(void);
 void func_151F2BE8(void);
 void func_151F2C4C(void);
@@ -199,13 +199,13 @@ s32 game_update_message(void) {
                         gPaused = gPauseRequested;
                         if (gPaused != 0) {
                             music_set_paused(1);
-                            func_10011E94(1);
+                            sound_set_paused(1);
                             if (func_151F2CDC() != 0) {
                                 func_151F2BE8();
                             }
                         } else {
                             music_set_paused(0);
-                            func_10011E94(0);
+                            sound_set_paused(0);
                             if (func_151F2CDC() != 0) {
                                 func_151F2C4C();
                             }
@@ -276,7 +276,7 @@ s32 func_15018F08(s32 arg0, s16 arg1) {
 }
 s32 fade_is_finished(s32);
 void fade_update(s32);
-/* Both callers load a0 before the jal (func_15018F80: or a0,s0,zero; func_15007B3C:
+/* Both callers load a0 before the jal (func_15018F80: or a0,s0,zero; level_load:
  * or a0,zero,zero) although the definition in game_487D0.c ignores it. */
 void func_1501B640(s32);
 void func_15018F80(s16 arg0) {
@@ -294,7 +294,7 @@ void func_15018F80(s16 arg0) {
 }
 void frame_update_time_step(void);
 void rumble_update(void);
-void func_1501BB20(void);
+void controllers_schedule_read(void);
 void func_1502C380(void);
 void func_10011BB8(void);
 void func_10012020(void);
@@ -311,7 +311,7 @@ void func_1501905C(void) {
         func_15169040(0, 0x47);
     }
     rumble_update();
-    func_1501BB20();
+    controllers_schedule_read();
     func_1502C380();
     func_1000D758(gCameras->focus.x,
                   gCameras->focus.y,

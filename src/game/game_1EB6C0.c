@@ -100,10 +100,10 @@ void func_151BE558(void *arg0, void *arg1, u8 arg2) {
     }
 }
 
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151BE604(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, (s32) arg2, arg0 + 0x110, arg0 + 0x114, arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x110, arg0 + 0x114, arg0);
 }
 void func_151BE644(void *arg0) {
     Game127060BurstSpark *temp_v0;
@@ -120,11 +120,11 @@ void func_151BE644(void *arg0);
 
 void func_151BE674(void *arg0) {
     func_151BE644(arg0);
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 void func_151BE6A0(void *arg0) {
     func_151BE644(arg0);
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }
 
 s32 func_151BE6CC(void *arg0) {
@@ -143,10 +143,10 @@ s32 func_151BE6CC(void *arg0) {
     state->size += (((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field04 - current) * 0.65000004f;
     return 1;
 }
-void func_15169850(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
+void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_151BE788(s32 arg0, s32 arg1, u8 arg2) {
-    func_15169850(arg1, (s32) arg2, arg0 + 0x180, arg0 + 0x184, arg0);
+    effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x180, arg0 + 0x184, arg0);
 }
 void func_151BE7C8(void *arg0) {
     Game127060BurstGlow *temp_v0;

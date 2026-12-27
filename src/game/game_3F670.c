@@ -8,7 +8,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 /* Read only here: the point whose x and z are looked up below; its y is not read. */
 const f32 D_80096550[3] = { -21.0f, 1631.0f, -1535.0f };
@@ -64,7 +64,7 @@ void func_150121C0(LightEffect *arg0) {
     packet.actorKey = 0;
     packet.fadeTime = 1;
     packet.fadeRate = 0xFF;
-    temp_v0 = func_15132A4C(&packet, 0, 0, 4, 0xFFU, 1);
+    temp_v0 = model_effect_create(&packet, 0, 0, 4, 0xFFU, 1);
     if (temp_v0 != 0) {
         memcpy((u8 *)(temp_v0 + 1), &sp34, 4U);
         for (var_s0 = 0; var_s0 < 2; var_s0++, var_s0 = (u8)var_s0) {

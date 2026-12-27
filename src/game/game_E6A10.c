@@ -105,7 +105,7 @@ typedef struct GameE6A10Burst {
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 void *actor_find_by_id(u8);
 f32 random_fraction(void);
 void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
@@ -153,7 +153,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                 probe.x = arg0->origin.x;
                 probe.y = arg0->origin.y + 100.0f;
                 probe.z = arg0->origin.z;
-                if (func_15046C80(&probe.x, 0, arg0->origin.y - 2000.0f, &arg0->floorY) != 0) {
+                if (collision_find_ground(&probe.x, 0, arg0->origin.y - 2000.0f, &arg0->floorY) != 0) {
                     probe.y = arg0->floorY;
                     {
                     BeamEffectParams descriptor;

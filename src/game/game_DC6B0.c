@@ -14,7 +14,7 @@
 const s32 D_8009F790[5] = { 6, 6, 6, 82, 82 };
 const f32 D_8009F7A4[5] = { 0.2f, 0.2f, 0.2f, 0.2f, 0.2f };
 
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 
 void func_150AF200(s32 arg0, s32 arg1) {
     s32 delta;
@@ -22,12 +22,12 @@ void func_150AF200(s32 arg0, s32 arg1) {
     if (D_800CC3D4 == 0) {
         delta = (PlacedObject *)placed_object_find_by_id((u8)arg0) - gPlacedObjects;
         if (gPlacedObjectContactMasks[delta] & 1) {
-            func_1505D024(gActors, 0x3F, 0x6E00, -1);
+            actor_take_hit(gActors, 0x3F, 0x6E00, -1);
             return;
         }
         delta = (PlacedObject *)placed_object_find_by_id((u8)arg1) - gPlacedObjects;
         if (gPlacedObjectContactMasks[delta] & 1) {
-            func_1505D024(gActors, 0x3F, 0xEE00, -1);
+            actor_take_hit(gActors, 0x3F, 0xEE00, -1);
         }
     }
 }
@@ -356,7 +356,7 @@ typedef struct GameDC6B0Link {
     s32 zero;
 } GameDC6B0Link;
 
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
 void *func_151B7328(void *, u8, u32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
@@ -406,7 +406,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
         packet.fadeRate = 0xFF;
         packet.soundHandle = 0;
         packet.gravity = 0.0f;
-        created = func_1513264C(&packet, 3, 0xFF, 0, 4, arg2, group);
+        created = model_effect_create_with_params(&packet, 3, 0xFF, 0, 4, arg2, group);
         if (created != 0) {
             slot = (void **)(created + 1);
             memcpy(slot, &link.zero, 4);

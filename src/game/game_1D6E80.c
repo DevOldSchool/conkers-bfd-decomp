@@ -236,7 +236,7 @@ void func_151AA17C(ActorStateEffect *effect) {
     message.actor = actor;
     message.key = effect->actorKey;
     func_15147D64((s32 *)(s32)&message, 0xA);
-    func_151494E0((s32 *)(s32)&message, 0xA);
+    timed_effect_send_event((s32 *)(s32)&message, 0xA);
     func_1519F3B8(effect);
 }
 void func_151AA1D0(void) {
@@ -253,7 +253,7 @@ void func_151AA210(ActorStateEffect *effect) {
     message.actor = actor;
     message.key = effect->actorKey;
     func_15147D64((s32 *)(s32)&message, 0xA);
-    func_151494E0((s32 *)(s32)&message, 0xA);
+    timed_effect_send_event((s32 *)(s32)&message, 0xA);
     func_1519F3B8(effect);
 }
 
@@ -567,8 +567,8 @@ typedef struct Game1D6E80ImpactHit {
 
 void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 u8 func_151D8E20(void);
-s32 func_1504697C(void *, u16, f32, void *);
-void func_1504715C(void *, void *);
+s32 collision_search_ground(void *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 
 void func_151AABC4(Actor *arg0, s32 arg1) {
@@ -582,12 +582,12 @@ void func_151AABC4(Actor *arg0, s32 arg1) {
     if (arg0 != 0 && arg0->jointMatrices != NULL) {
         color = func_151D8E20();
         matrix_get_position(arg0->jointMatrices, D_800A8F70[(u8)arg1], &joint);
-        func_1504715C(&hit, arg0);
+        collision_get_actor_ground(&hit, arg0);
         query.x = joint.x;
         height = joint.y + 50.0f;
         query.y = height;
         query.z = joint.z;
-        if (func_1504697C(&query, 0, height - 100.0f, &hit) != 0) {
+        if (collision_search_ground(&query, 0, height - 100.0f, &hit) != 0) {
             position.x = joint.x;
             position.y = hit.height;
             position.z = joint.z;

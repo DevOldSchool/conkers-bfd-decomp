@@ -312,7 +312,7 @@ s32 func_151D9450(void *arg0, void *arg1) {
     return 1;
 }
 s32 vector_is_in_world(f32 *);
-s32 func_15046C80(f32 *, u16, f32, void *);
+s32 collision_find_ground(f32 *, u16, f32, void *);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 void func_151D9FC0(u8, f32, u8, s32, f32 *, u8, s32);
 f32 fabsf(f32);
@@ -331,7 +331,7 @@ s32 func_151D9534(SpriteEffect *actor, Vec3f *arg1) {
         point.y = arg1->y;
         point.z = actor->position.z;
         if (vector_is_in_world(&point.x) == 0) return 0;
-        if (func_15046C80(&point.x, 0, actor->position.y, &actor->ground) != 0) {
+        if (collision_find_ground(&point.x, 0, actor->position.y, &actor->ground) != 0) {
             point.y = actor->ground.height + 2.0f;
             if (((Game1D9014Motion *)(actor + 1))->flags & 2) {
                 damping = 0.39900002f;

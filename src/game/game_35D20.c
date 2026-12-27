@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_compact_multi_function_units.md
  */
 
-void func_15008870(s32 arg0) {
+void effect_lists_reset(s32 arg0) {
     s32 start = 0;
     s32 end = 104;
     s32 row;

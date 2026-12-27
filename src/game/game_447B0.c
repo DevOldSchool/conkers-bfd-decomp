@@ -14,7 +14,7 @@ void bzero(void *arg0, s32 arg1);
 void func_1501748C(s16);
 void player_set_stat(s16, s16, s32);
 
-void func_15017300(s16 arg0, s16 arg1) {
+void player_state_init(s16 arg0, s16 arg1) {
     s32 i;
     PlayerState *state = &gPlayerState;
 

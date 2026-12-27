@@ -19,7 +19,7 @@ void task_reset_all(void) {
     bzero(gTaskStates, 0xCC);
     gSavingDisabled = 0;
 }
-void func_150177F8(void) {
+void tasks_init(void) {
     func_1509BA04(1);
     bzero(&gEventScripts, 0xC);
     func_150A00F0();
@@ -32,7 +32,7 @@ void func_150177F8(void) {
 void task_start_level_list(s16, s32);
 EventScript *task_find_script(s16);
 
-void func_15017868(void) {
+void task_start_level_scripts(void) {
     s32 index;
     s32 offset;
     EventScript *node;

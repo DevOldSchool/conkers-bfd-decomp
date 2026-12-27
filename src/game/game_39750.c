@@ -8,21 +8,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-void func_1500C2A0(void) {
+void model_resources_reset(void) {
     s32 i;
 
     for (i = 0; i < 233; i++) {
         gModelResourceUsers[i] = 0;
     }
-    D_800DC460 = 0;
-    D_800DC464 = 0;
-    D_800DC63C = 0;
+    gModelResourcesHead = 0;
+    gModelResourcesTail = 0;
+    gModelEffectCount = 0;
 }
 u32 osGetCount(void);
 void func_15008340(void *, f32 *, f32 *, f32 *, f32 *);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -105,7 +105,7 @@ void func_1500C2F0(void *arg0, f32 arg1) {
             }
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
-            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
+            model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
     }
@@ -367,7 +367,7 @@ void func_1500D3AC(void *arg0, f32 arg1) {
             particle.unk_08 = particle.unk_0C = (f32)((random_u32() * ticks) & 0xFFFF) * 1.5259022e-05f * 0.25f + 1.0f;
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
-            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
+            model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
     }
@@ -450,7 +450,7 @@ void func_1500D8C8(void *arg0, f32 arg1) {
             }
             collision_select_layer(0);
             particle.visibility = spatial_tree_find_leaf((s32)particle.position.x, (s32)particle.position.z);
-            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 1);
+            model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 1);
             count -= 1.0f;
         } while (count > 1.0f);
     }

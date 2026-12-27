@@ -120,7 +120,7 @@ void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
     packet.x = arg0 + 0x38;
     packet.y = arg0 + 0x3C;
     packet.z = arg0 + 0x40;
-    packet.scale = 0.2075f * D_800DCA24;
+    packet.scale = 0.2075f * gEffectViewScale;
     packet.lifetime = 0x12C;
     packet.flag = 0;
     packet.kind = 3;

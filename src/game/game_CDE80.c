@@ -10,7 +10,7 @@
 
 s32 zone_test_actor(Actor *, Zone *, s32);
 s32 music_set_channel_volume(s32, s32, s32, s32);
-void func_1000FC18(s32, s16, s16, s16, s32);
+void sound_stop_dynamic_at(s32, s16, s16, s16, s32);
 void func_150A23E4(Zone *);
 
 void zone_update_all(s32 arg0) {
@@ -23,7 +23,7 @@ void zone_update_all(s32 arg0) {
             if (gZones[index].unk_20 == 1) {
                 gZones[index].unk_20 ^= 3;
             } else if (gZones[index].unk_20 == 2) {
-                func_1000FC18((gZones[index].unk_1C.w >> 16) & 0xFFFF, gZones[index].x, gZones[index].y, gZones[index].z, gZones[index].unk_18.w);
+                sound_stop_dynamic_at((gZones[index].unk_1C.w >> 16) & 0xFFFF, gZones[index].x, gZones[index].y, gZones[index].z, gZones[index].unk_18.w);
                 gZones[index].unk_20 = 0;
             }
             if (gCutsceneState[0] == 1 && zone_test_actor(gActors, (&gZones[index]), 0) == 0) {
@@ -609,7 +609,7 @@ void func_150A23E4(Zone *arg0) {
             flags = 0x108;
         }
         packed = zone->unk_1C.w;
-        func_1000FA64(packed >> 16, zone->x, zone->y, zone->z, (mode & 0x7F) * 0x147,
+        sound_start_dynamic(packed >> 16, zone->x, zone->y, zone->z, (mode & 0x7F) * 0x147,
                       zone->unk_18.w | farFlags, (u16)packed, 0, 0, 0, flags, 0);
         zone->unk_20 = 1;
     } else {

@@ -43,9 +43,9 @@ void func_150000B0(void) {
         config.tracks[0].id = 0;
         config.tracks[1].id = 0;
     }
-    D_80041F04 = 0;
-    D_80041F08 = 0;
-    D_80041F0C = 0;
+    gMusicCueFlags = 0;
+    gMusicCueValue = 0;
+    gMusicCueDetail = 0;
     if (config.tracks[0].id == 1 && (gTaskDoneBits[TASK_ROLL_AND_RAT >> 3] & (1 << (TASK_ROLL_AND_RAT & 7)))) {
         config.tracks[0].id = 0x46;
         config.tracks[0].fade = 0x10;

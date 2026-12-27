@@ -29,7 +29,7 @@ void func_151749F8(s32 level, s32 arg1) {
     u8 callback;
 
     func_15165F70();
-    func_15195FF0((s32)D_800B0E00[0], (s32)D_800B0E00[1]);
+    func_15195FF0((s32)gLevelDisplayLists[0], (s32)gLevelDisplayLists[1]);
     func_1510C8A8();
     callback = gSceneHeader->updateCallback;
     if (callback != 0) {

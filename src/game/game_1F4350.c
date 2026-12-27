@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_anchor_owner_cores.md
  */
 
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
@@ -52,7 +52,7 @@ void func_151C6EA0(Actor *arg0, u8 arg1, s32 group) {
     params.fadeTime = 1;
     params.fadeRate = 0xFF;
     params.soundHandle = 0;
-    result = func_1513264C(&params, 3, 0xFF, 0, 1, arg1, group);
+    result = model_effect_create_with_params(&params, 3, 0xFF, 0, 1, arg1, group);
     if (result != 0) {
         memcpy(result + 1, &state, 1);
     }

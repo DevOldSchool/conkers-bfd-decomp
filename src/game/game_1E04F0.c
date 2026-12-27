@@ -14,13 +14,13 @@ typedef struct Game1E04F0State {
     s32 field_168;
 } Game1E04F0State;
 
-void func_15169850(s32, u8, s32, s32, s32);
+void effect_follow_owner_event(s32, u8, s32, s32, s32);
 
 void func_151B3040(s32 arg0, s32 arg1, u8 arg2) {
     u8 tmp1;
     s32 first = arg0 + 0x150;
     tmp1 = arg2;
 
-    func_15169850(arg1, tmp1, first, arg0 + 0x154, arg0);
-    func_15169850(arg1, arg2, first + 0x14, first + 0x18, arg0);
+    effect_follow_owner_event(arg1, tmp1, first, arg0 + 0x154, arg0);
+    effect_follow_owner_event(arg1, arg2, first + 0x14, first + 0x18, arg0);
 }

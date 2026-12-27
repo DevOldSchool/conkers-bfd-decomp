@@ -18,7 +18,7 @@ void func_150F6DB0(Actor *arg0) {
 
     sp.sp18 = arg0;
     sp.sp1C = arg0->unique_id;
-    func_151494E0(&sp, 0x3E);
+    timed_effect_send_event(&sp, 0x3E);
 }
 
 typedef struct Game124260Spawn {
@@ -226,9 +226,9 @@ void func_150F739C(TimedEffect *arg0) {
 }
 void func_150F740C(void *arg0) {
     func_150F739C(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 void func_150F7438(void *arg0) {
     func_150F739C(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }

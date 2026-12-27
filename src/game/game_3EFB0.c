@@ -37,6 +37,6 @@ void level_frontend_init(void) {
     func_15011B00(0x76D, 0x152, -0xAC1, -0x16F);
     point_light_set_group_disabled(1, 0);
     point_light_set_group_disabled(2, 1);
-    func_1000FA64(0x4D, 0x2FD, 0x37, -0x59, 0x2EE0, 0x258, 0x12C,
+    sound_start_dynamic(0x4D, 0x2FD, 0x37, -0x59, 0x2EE0, 0x258, 0x12C,
                   D_1000EF40, 0, 0, 8, 0);
 }

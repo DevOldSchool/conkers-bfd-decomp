@@ -126,7 +126,7 @@ s32 task_command(s32 arg0, s32 arg1, s32 *arg2) {
         }
         break;
     case 13:
-        D_800DDE38 = 1;
+        gWipeOpenControl = 1;
         break;
     case 14:
         gCheatFlags |= arg2[2];

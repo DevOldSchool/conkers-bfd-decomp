@@ -14,7 +14,7 @@ s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32
 s32 func_15146078(void *, void *, void *);
 void func_15145974(void *, f32 *, f32 *);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 typedef struct Game78B4State {
@@ -125,7 +125,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     } else {
         params.soundHandle = 0;
     }
-    result = func_1513264C(&params, 0, 0, 0, 0xB4, arg18, group);
+    result = model_effect_create_with_params(&params, 0, 0, 0, 0xB4, arg18, group);
     if (result != NULL) {
         memcpy(result + 1, &state, 0xB4);
     }
@@ -309,7 +309,7 @@ void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
                   temp_fa0 + 70.0f, 0.0f, arg1, group);
     func_151D3F14(arg0, arg1, group);
 }
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
 typedef struct GameF81BCTrail {
@@ -366,7 +366,7 @@ void func_150F802C(f32 *arg0, s16 arg1, u8 arg2, s32 group) {
     params.fadeTime = 1;
     params.fadeRate = 0xFF;
     params.soundHandle = 0;
-    result = func_1513264C(&params, 3, 0xFF, 0, 0xB4, arg2, group);
+    result = model_effect_create_with_params(&params, 3, 0xFF, 0, 0xB4, arg2, group);
     if (result != 0) {
         memcpy(result + 1, &state, 0x14);
     }

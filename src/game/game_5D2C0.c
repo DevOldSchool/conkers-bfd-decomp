@@ -9,8 +9,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_core_state_groups.md
  */
 
-void func_1510CE60(s32, s32, s32, s32, void *);
-void func_15168E54(s32, s32 *);
+void display_list_load_textures(s32, s32, s32, s32, void *);
+void display_list_relocate(s32, s32 *);
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 
 s32 func_1502FE10(s32 arg0, void *arg1, void *arg2, void **arg3, void *arg4, s32 arg5, s32 arg6) {
@@ -26,8 +26,8 @@ s32 func_1502FE10(s32 arg0, void *arg1, void *arg2, void **arg3, void *arg4, s32
         *(u8 *)arg2 = (u32)header[1] >> 2;
         for (index = 0; index < *(u8 *)arg2; index++) {
             (*(s32 **)arg1)[index] += (s32)header;
-            func_1510CE60((*(s32 **)arg1)[index], 0, 1, 0x3E, &gSharedModelTextures[arg0]);
-            func_15168E54((*(s32 **)arg1)[index], header);
+            display_list_load_textures((*(s32 **)arg1)[index], 0, 1, 0x3E, &gSharedModelTextures[arg0]);
+            display_list_relocate((*(s32 **)arg1)[index], header);
         }
         gSharedModels[arg0] = header;
     } else {
@@ -918,13 +918,13 @@ void func_15031C14(ActorAttachment *attachment) {
         case 0x49:
             first.object = object;
             first.id = object->unique_id;
-            func_151616D0(0x10, 0x29, (s32)&first);
+            light_effect_send_event(0x10, 0x29, (s32)&first);
             break;
         case 0x5D:
             second.object = object;
             second.id = object->unique_id;
             func_15147D64((s32 *)(s32)&second, 0x2E);
-            func_151494E0((s32 *)(s32)&second, 0x2F);
+            timed_effect_send_event((s32 *)(s32)&second, 0x2F);
             break;
         case 0x3D:
             func_151BD7F4(object);
@@ -2531,7 +2531,7 @@ s32 func_150339C8(ActorAttachment *attachment, Actor *arg1) {
             }
             attachment->unk_3C = 0;
         } else if (attachment->unk_3C == 0) {
-            attachment->unk_3C = func_1000FA64(
+            attachment->unk_3C = sound_start_dynamic(
                 0x448, (s16)(s32)arg1->x_position,
                 (s16)(s32)arg1->y_position,
                 (s16)(s32)arg1->z_position,
@@ -2557,7 +2557,7 @@ s32 func_15033AD8(ActorAttachment *arg0, Actor *arg1) {
         if (temp_v0 < 0x1E) {
             arg0->unk_3C = temp_v0 + gFrameTicks;
         } else {
-            arg0->unk_3C = func_1000FA64(
+            arg0->unk_3C = sound_start_dynamic(
                 0x513, (s16)(s32)arg1->x_position,
                 (s16)(s32)arg1->y_position,
                 (s16)(s32)arg1->z_position,
@@ -2616,7 +2616,7 @@ s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
                 child = actor->extension;
                 if ((child != 0) && (child->grenadeFuse < 0x78) && (owner->unk_38 == 0x513)) {
                     owner->unk_38 = 0x3A1;
-                    owner->unk_3C = func_1000FA64(
+                    owner->unk_3C = sound_start_dynamic(
                         0x3A1, (s16)(s32)actor->x_position, (s16)(s32)actor->y_position,
                         (s16)(s32)actor->z_position, 0x7D00, 0x3E8, 0x1F4,
                         (void *)&func_15033BDC, owner, actor, 0, 0);

@@ -584,7 +584,7 @@ void func_15087FEC(s32 arg0, s32 arg1) {
         entry->targetTrackSide = (f32) ((f32) arg1 * 0.00390625f);
     }
 }
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 
 s32 func_1508802C(RaceEntry *arg0, Actor *arg1, s32 scriptKey) {
     ActorExtension *object;
@@ -601,7 +601,7 @@ s32 func_1508802C(RaceEntry *arg0, Actor *arg1, s32 scriptKey) {
     arg1->scriptKey = scriptKey;
     gActorCurrent = arg1;
     gDebugActorIndex = arg0->actor;
-    arg1->scriptCommand = (struct216 *)func_1507BB28(0, scriptKey);
+    arg1->scriptCommand = (struct216 *)actor_find_script_command(0, scriptKey);
     arg1->unk21C = 0;
     arg1->immune = 0xFF;
     arg0->state = 2;
@@ -1351,7 +1351,7 @@ void func_150896EC(RaceEntry *arg0, void *arg1, s32 arg2) {
     camera_push_command(((GameB4080RailActor *)arg1)->field_318, 7, packet);
 }
 
-void func_15089BB0(void) {
+void bots_reset(void) {
     gBotTable = NULL;
 }
 void *func_1509B570(s32);

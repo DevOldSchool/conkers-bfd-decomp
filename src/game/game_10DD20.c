@@ -21,9 +21,9 @@ typedef struct Game10DD20Hit {
     void *record;
 } Game10DD20Hit;
 
-void func_10010630(u16, void *, s32, s16, u16);
-s32 func_15046C80(void *, u16, f32, void *);
-void func_1504715C(void *, void *);
+void sound_play_at_actor_overlap(u16, void *, s32, s16, u16);
+s32 collision_find_ground(void *, u16, f32, void *);
+void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
 void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
 void func_150E83AC(void *, s16, u8, s32);
@@ -40,8 +40,8 @@ void func_150E0870(Game10DD20Object *actor, u8 arg1, s32 group) {
 
     if (actor != NULL) {
         if (gCutsceneState[0] != 1) {
-            func_10010630(0x2BB, actor, 0x7FFF, 0x3E8, 0x7D0);
-            func_10010630(0x2BA, actor, 0x7FFF, 0x3E8, 0x7D0);
+            sound_play_at_actor_overlap(0x2BB, actor, 0x7FFF, 0x3E8, 0x7D0);
+            sound_play_at_actor_overlap(0x2BA, actor, 0x7FFF, 0x3E8, 0x7D0);
         }
         origin.x = actor->position.x;
         origin.y = actor->position.y + 20.0f;
@@ -54,8 +54,8 @@ void func_150E0870(Game10DD20Object *actor, u8 arg1, s32 group) {
             top.x = origin.x;
             top.y = origin.y + 100.0f;
             top.z = origin.z;
-            func_1504715C(&hit, actor);
-            if (func_15046C80(&top, 0, origin.y - 200.0f, &hit) && (hit.flags & 1)) {
+            collision_get_actor_ground(&hit, actor);
+            if (collision_find_ground(&top, 0, origin.y - 200.0f, &hit) && (hit.flags & 1)) {
                 impact.x = top.x;
                 hitValid = 1;
                 impact.y = hit.height;

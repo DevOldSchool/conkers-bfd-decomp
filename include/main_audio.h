@@ -3,7 +3,7 @@
 
 #include "globals.h"
 
-/* Settings of the audio driver, filled by func_80008180 and func_80008F90. */
+/* Settings of the audio driver, filled by audio_init and func_80008F90. */
 
 typedef void *(*ConkerBankFetch)(void *, s32);
 

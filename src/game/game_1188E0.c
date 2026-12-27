@@ -155,7 +155,7 @@ void func_150E83AC(void *, s16, u8, s32);
 void *func_15164F0C(u8, u8, void *, u8, s32);
 void func_151D5514(void *, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
-void *func_1513264C(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150EB8C4(void) {
@@ -205,7 +205,7 @@ void func_150EB8C4(void) {
             packet.gravity = random_fraction() * 0.61700004f + -1.621f;
             packet.timer = random_u32() % 51U + 50;
             packet.modelIndex = D_800A14D8[index];
-            func_1513264C(&packet, 3, 255, 0, 0, 255, 1);
+            model_effect_create_with_params(&packet, 3, 255, 0, 0, 255, 1);
         }
     }
 }

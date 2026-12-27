@@ -9,7 +9,7 @@
  */
 
 f32 random_fraction(void);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 s32 func_150BB760(Actor *actor) {
     ModelEffectParams particle;
@@ -98,7 +98,7 @@ s32 func_150BB760(Actor *actor) {
             particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
             particle.timer = (random_u32() & 0x1F) + 0x3C;
             particle.unk_04 = random_fraction() * 0.2f + 0.25f;
-            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
+            model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
     }
 }
@@ -241,7 +241,7 @@ s32 func_150BBB5C(Actor *arg0) {
             particle.velocity.z = offsetZ + velocityZ;
             particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
             particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
-            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
+            model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0);
             count--;
         }
         while (total > 0) {
@@ -327,7 +327,7 @@ s32 func_150BBB5C(Actor *arg0) {
             particle.velocity.z = horizontal * headingSine + offsetZ;
             particle.rotationSpeed.x = 30.0f - random_fraction() * 60.0f;
             particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
-            func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
+            model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0);
         }
         sound_play(0xAA, 0x6590, 0, 0, 0, arg0->x_position, arg0->y_position,
                       arg0->z_position, 0xC8, 0x7D0);
@@ -421,7 +421,7 @@ s32 func_150BC488(Actor *arg0) {
             particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
             particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
             particle.timer = (random_u32() & 0x3F) + 0x64;
-            if (func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0) == NULL) {
+            if (model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0) == NULL) {
                 ok = 0;
             }
             count--;
@@ -513,7 +513,7 @@ s32 func_150BC488(Actor *arg0) {
                 particle.velocity.z = horizontal * headingSine;
                 particle.rotationSpeed.x = 30.0f - random_fraction() * 60.0f;
                 particle.rotationSpeed.y = 30.0f - random_fraction() * 60.0f;
-                func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0);
+                model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0);
             }
         }
     }
@@ -605,7 +605,7 @@ s32 func_150BCBBC(Actor *arg0) {
             particle.velocity.z = velocityZ;
             particle.rotationSpeed.x = 25.0f - random_fraction() * 50.0f;
             particle.rotationSpeed.y = 25.0f - random_fraction() * 50.0f;
-            if (func_15132A4C(&particle, 3, 0xFF, 0, 0xFF, 0) == NULL) {
+            if (model_effect_create(&particle, 3, 0xFF, 0, 0xFF, 0) == NULL) {
                 ok = 0;
             }
             count--;
@@ -648,7 +648,7 @@ typedef struct GameE8C10SmokeObject {
 void *memcpy(void *, const void *, u32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void func_1514470C(Zone *, Vec3f *);
-void *func_1513264C(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
 
 void func_150BD070(u8 owner, s32 list) {
@@ -700,7 +700,7 @@ void func_150BD070(u8 owner, s32 list) {
             math_spherical_to_vector((random_u32() % 31) - 84, (random_u32() % 26) - 45,
                           (random_fraction() * 21.800001f) + 30.2f, &spark.params.velocity);
             spark.params.gravity = (random_fraction() * 1.1290001f) + -1.909f;
-            func_1513264C(&spark.params, 3, 0xFF, NULL, 0, owner, list);
+            model_effect_create_with_params(&spark.params, 3, 0xFF, NULL, 0, owner, list);
             count--;
         }
         {

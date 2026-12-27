@@ -720,7 +720,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 func_151A9390(5, 1, NULL, position, -10000.0f, 100.0f, -1, flag, 1);
             } break;
             case 2:
-                func_151494E0(NULL, record->field5 ? 0x2B : 0x2C);
+                timed_effect_send_event(NULL, record->field5 ? 0x2B : 0x2C);
                 break;
             case 3:
                 if (record->field5) {
@@ -734,7 +734,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 func_151645C4(record->field5);
                 break;
             case 5:
-                func_151616D0(0x28, 0x17, 0);
+                light_effect_send_event(0x28, 0x17, 0);
                 break;
             case 6:
                 func_151CD35C(record->field5);
@@ -789,7 +789,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                     func_1518F45C(0, 0x49);
                 } break;
             case 21:
-                func_151494E0(NULL, record->field5 ? 0x55 : 0x56);
+                timed_effect_send_event(NULL, record->field5 ? 0x55 : 0x56);
                 break;
             case 22:
                 if (actor != NULL) {
@@ -1063,7 +1063,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         } else if (record->value == 0x85) {
             D_800C3683 = !record->field4;
         } else if (record->value == 0x63) {
-            D_80041FDC = record->unk_6;
+            gSoundVolumeTarget = record->unk_6;
         } else if (record->value == 0x64) {
             if (record->field4 == 0) {
                 D_800DDE40 = 1;
@@ -1157,7 +1157,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
         } else if (record->value == 0x7F) {
             D_800DBEAC = 1;
         } else if (record->value == 0x80) {
-            D_800BE9ED = record->field4;
+            gLoadScreenWhite = record->field4;
         } else if (record->value == 0x81) {
             timer_display_set_enabled(record->field4 ^ 1);
             gTimerDisplayTicks = record->unk_6 * 30;
@@ -1299,8 +1299,8 @@ void func_151F2BE8(void);
 void func_151F2C4C(void);
 void func_151F2D6C(s32, s32);
 
-s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);      /* extern */
-void func_1504715C(Game71820Hit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);      /* extern */
+void collision_get_actor_ground(Game71820Hit *, void *);
 f32 random_fraction();                                /* extern */
 void func_150B0094(Vec3f *, Vec3f *, u8, s32);
 void *func_150CE150(void *, s16, u8, s32);
@@ -1630,7 +1630,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 case 0x12:
                 case 0x15:
                     value[0] = arg0->value;
-                    func_151494E0(value, 0x51);
+                    timed_effect_send_event(value, 0x51);
                     break;
                 case 0x13:
                     offset = ((f32) arg0->value * 0.01f * 300.0f) - 150.0f;
@@ -1785,7 +1785,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     probe.x = target.x;
                     probe.y = target.y + 100.0f;
                     probe.z = target.z;
-                    if (func_15046C80(&probe, 0, target.y - 1000.0f, &hit) != 0) {
+                    if (collision_find_ground(&probe, 0, target.y - 1000.0f, &hit) != 0) {
                         if (hit.active != 3) {
                             found = 1;
                             target.y = hit.height;
@@ -1998,11 +1998,11 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     Vec3f probe;
                     Game71820Hit hit;
 
-                    func_1504715C(&hit, arg5);
+                    collision_get_actor_ground(&hit, arg5);
                     probe.x = arg5->x_position;
                     probe.y = arg5->y_position + 100.0f;
                     probe.z = arg5->z_position;
-                    if (func_15046C80(&probe, 0, arg5->y_position - 300.0f, &hit) != 0) {
+                    if (collision_find_ground(&probe, 0, arg5->y_position - 300.0f, &hit) != 0) {
                         Vec3f point;
 
                         point.x = probe.x;
@@ -2607,7 +2607,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
                 snd->fadeOut = fadeOut;
                 snd->level = (vol * 0x7FFF) >> 8;
                 snd->enabled = arg0->kind == 10;
-                func_1000FA64(arg0->value, arg7[0], arg7[1], arg7[2], snd->level, 0x7D00, 0x7918, func_150238D8, (s32)snd, 0, flags, cents);
+                sound_start_dynamic(arg0->value, arg7[0], arg7[1], arg7[2], snd->level, 0x7D00, 0x7918, func_150238D8, (s32)snd, 0, flags, cents);
             }
         }
     } else if (arg0->kind == 8) {

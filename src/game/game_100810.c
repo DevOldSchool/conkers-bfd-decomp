@@ -101,13 +101,13 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
     link = object->data;
     memcpy(link, &owner, 0x1C);
     if (gPlayerCountWithBots < 5) {
-        func_1000FA64(0x5B3, link->actor->x_position, link->actor->y_position,
+        sound_start_dynamic(0x5B3, link->actor->x_position, link->actor->y_position,
                       link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B3, 0xC, 0);
     }
-    func_1000FA64(0x5B4, link->actor->x_position, link->actor->y_position,
+    sound_start_dynamic(0x5B4, link->actor->x_position, link->actor->y_position,
                   link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5B4, 0xC, 0);
     if (gPlayerCountWithBots < 7 || actor->camera != 0) {
-        func_1000FA64(0x5BC, link->actor->x_position, link->actor->y_position,
+        sound_start_dynamic(0x5BC, link->actor->x_position, link->actor->y_position,
                       link->actor->z_position, 1000, 1000, 200, func_150D5124, (s32)link, 0x5BC, 0xC, 0);
     }
     {
@@ -755,11 +755,11 @@ s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3) {
 }
 void func_150D4BD4(void *arg0) {
     func_150D4C2C(arg0);
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 void func_150D4C00(void *arg0) {
     func_150D4C2C(arg0);
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }
 void sound_stop_dynamic(void *, void *, s32);
 

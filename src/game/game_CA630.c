@@ -40,7 +40,7 @@ void func_150FCFD4(Actor *, u8, s32);
 void func_150E0300(void);
 void func_151557FC(s32, s32, f32);
 void *func_150F6DE4(void *);
-s32 func_15046C80(Vec3f *, u16, f32, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, void *);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
 void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
 void func_151C0098(Vec3f *, void *, s32, u8, s32);
@@ -49,7 +49,7 @@ void *actor_find_by_id(u8);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 s32 func_150E1060(u8, u8, s32);
 void func_151CD35C(s32);
-void func_1000E7A0(u32, s32);
+void music_post_cue(u32, s32);
 void *func_150B53D0(void *, s16, u8, s32);
 void func_150BEF7C(s32);
 void func_15178EFC(s32);
@@ -128,7 +128,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         position.x = arg1->args[0];
         position.y = 20000.0f;
         position.z = arg1->args[1];
-        if (func_15046C80(&position, 0, -10000.0f, &ground) != 0) {
+        if (collision_find_ground(&position, 0, -10000.0f, &ground) != 0) {
             Vec3f direction;
 
             position.y = ground.height;
@@ -180,8 +180,8 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         func_151CD35C(arg1->args[0]);
         break;
     case 16:
-        func_1000E7A0(0x10, 0);
-        func_151616D0(0x16, 0x1F, 0);
+        music_post_cue(0x10, 0);
+        light_effect_send_event(0x16, 0x1F, 0);
         break;
     case 0: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
@@ -248,8 +248,8 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         func_151D26C0(arg1->args[0]);
         break;
     case 22:
-        func_151616D0(0x23, 0x27, 0);
-        func_151616D0(0x24, 0x27, 0);
+        light_effect_send_event(0x23, 0x27, 0);
+        light_effect_send_event(0x24, 0x27, 0);
         break;
     case 23:
         func_15163A60(arg1->args[0], 0xFF, 1);
@@ -284,7 +284,7 @@ s32 func_1509D780(s32 arg0, s32 *arg1) {
         func_150F9720(arg1[1]);
         return;
     case 38:
-        func_151616D0(0x29, 0x18, 0);
+        light_effect_send_event(0x29, 0x18, 0);
         return;
     case 36:
         temp_v0 = actor_find_by_spawn_index(arg1[1] & 0xFFF);
@@ -293,7 +293,7 @@ s32 func_1509D780(s32 arg0, s32 *arg1) {
         }
         return;
     case 26:
-        func_151616D0(0x26, 0x18, 0);
+        light_effect_send_event(0x26, 0x18, 0);
         return;
     case 18:
         func_151CD394(arg1[1]);
@@ -323,11 +323,11 @@ s32 func_1509D780(s32 arg0, s32 *arg1) {
         func_151D2718(arg1[1]);
         return;
     case 21:
-        func_151616D0(0x20, 0x18, 0);
+        light_effect_send_event(0x20, 0x18, 0);
         return;
     case 22:
-        func_151616D0(0x23, 0x28, 0);
-        func_151616D0(0x24, 0x28, 0);
+        light_effect_send_event(0x23, 0x28, 0);
+        light_effect_send_event(0x24, 0x28, 0);
         break;
     }
 }
@@ -397,7 +397,7 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
     case 0x1E:
         if (arg1 == 2) {
             second[0] = arg2->value;
-            func_151494E0(second, 0x34);
+            timed_effect_send_event(second, 0x34);
             return;
         }
         return;
@@ -416,9 +416,9 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         if (arg1 == 5) {
             index = arg2->value;
             if (index < 0 || index >= 3) return 1;
-            /* The row is sent as an event message. func_151494E0 hands a message on to the event callbacks, which
+            /* The row is sent as an event message. timed_effect_send_event hands a message on to the event callbacks, which
              * take it without const, so its parameter cannot be const and the constant row is cast. */
-            func_151494E0((void *)&D_800A0960[index], 0x32);
+            timed_effect_send_event((void *)&D_800A0960[index], 0x32);
             return;
         }
         return;
@@ -445,7 +445,7 @@ s32 func_1509D8FC(s32 arg0, s32 arg1, GameCA630Input *arg2) {
         } else {
             action = 0x17;
         }
-        func_151616D0(selected, action, 0);
+        light_effect_send_event(selected, action, 0);
         return;
     case 0x11:
         func_150DEC28(arg2->value, (arg1 == 3) & 0xFF);

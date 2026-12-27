@@ -11,7 +11,7 @@
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group) {
     SpriteEffectParams spawn;
@@ -94,7 +94,7 @@ void func_150E9890(void *arg0, void *arg1, f32 arg2, u8 arg3, s32 group) {
         burst.gravity = (random_fraction() * 99.0f + -206.0f) * 0.01f;
         burst.rotationSpeed.x = random_fraction() * 101.0f + -49.0f;
         burst.rotationSpeed.z = random_fraction() * 101.0f + -49.0f;
-        func_15132A4C(&burst, 3, 0xFF, 0, arg3, group);
+        model_effect_create(&burst, 3, 0xFF, 0, arg3, group);
     }
     flash.flags = 3;
     flash.updateCallback = -1;

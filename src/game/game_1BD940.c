@@ -12,7 +12,7 @@ void func_151D2B4C(s32);
 
 void func_15190490(LightEffect *arg0) {
     func_15190454((struct Game1BD8B0Object *)arg0);
-    func_151617E4(arg0);
+    light_effect_free(arg0);
 }
 void func_151904BC(CharacterFireEffect *owner) {
     Game1BC650CreatePacket *sp18 = &owner->packet;

@@ -134,12 +134,12 @@ void func_151D7404() {
 
 void func_151D7424(void *arg0) {
     func_151D7404(arg0);
-    func_1514933C(arg0);
+    timed_effect_free_later(arg0);
 }
 
 void func_151D7450(void *arg0) {
     func_151D7404(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }
 
 void func_151D747C(Actor *arg0) {
@@ -150,7 +150,7 @@ void func_151D747C(Actor *arg0) {
 
     sp.sp18 = arg0;
     sp.sp1C = arg0->unique_id;
-    func_151494E0(&sp, 0x3D);
+    timed_effect_send_event(&sp, 0x3D);
 }
 void *memcpy(void *, const void *, u32);
 s32 func_151D71B0(s16, u8, u8, f32, s32, u8, s32);
@@ -714,12 +714,12 @@ void func_151D8764(TrailEffect *arg0) {
 /* Call context: func_151D8764: unique active project prototype */
 void func_151D8780(void *arg0) {
     func_151D8764(arg0);
-    func_151478F4(arg0);
+    trail_effect_free_later(arg0);
 }
 /* Call context: func_151D8764: unique active project prototype */
 void func_151D87AC(void *arg0) {
     func_151D8764(arg0);
-    func_15147928(arg0);
+    trail_effect_free(arg0);
 }
 
 /*

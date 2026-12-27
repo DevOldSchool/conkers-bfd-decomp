@@ -449,7 +449,7 @@ void match_settings_request_load(void);
 void save_request_load(s32);
 void save_reset_state(void);
 void cutscene_start(s32, s32, s32, s32, s32);
-void func_1000E7A0(s32, s8);
+void music_post_cue(s32, s8);
 void menu_update_options(void);
 void menu_update_chapters(void);
 void menu_update_save_slot(void);
@@ -605,7 +605,7 @@ loaded:
             }
         }
         gCameras->movementMode = 0x80000;
-        func_1000E7A0(4, gMenuState->mode);
+        music_post_cue(4, gMenuState->mode);
         if (gMenuState != NULL && gTitleLoadStep >= 5) {
             gMenuState->drawnSetupScreen = gMenuState->setupScreen;
             {
@@ -698,7 +698,7 @@ void music_stop(s32, s32);
 void voice_play(s32, s32, s32);
 u16 func_1000EA94(s32);
 void options_request_save(void);
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 void *actor_find_by_id(u8);
 s32 func_151F2CDC(void);
 void sound_apply_output_option(void);
@@ -727,7 +727,7 @@ void menu_update_options(void) {
                 actor->scriptKey = animation;
                 gActorCurrent = actor;
                 gDebugActorIndex = gActorCurrent - gActors;
-                actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
+                actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
                 actor->unk21C = 0;
                 actor->unk_201 = 0x14;
             }
@@ -2215,7 +2215,7 @@ void match_start(void) {
             }
         }
     }
-    D_800E0B99 = 2;
+    gWipeOpenOnLoad = 2;
     gPlayerCount = 0;
     gTeamsWithPlayersMask = 0;
     gPlayerCountWithBots = gMatchSlotCount;
@@ -2304,7 +2304,7 @@ void chapter_start(void) {
     gMatchFlags = 0;
     gSaveSlotPlaying = -1;
     gMenuScreen = 0;
-    *(u8 *)&D_800E0B99 = 1;
+    *(u8 *)&gWipeOpenOnLoad = 1;
     gPlayerCountWithBots = 1;
     gPlayerCount = 1;
     gPlayersAlive = 1;
@@ -2342,7 +2342,7 @@ void game_continue(void) {
     gMenuScreen = 0;
     D_800D2E40 = 0;
     level_request_change(6, (s32) gCheckpointLevel, (s32) gCheckpointEntrance, 0, 1);
-    *(u8 *)&D_800E0B99 = 1;
+    *(u8 *)&gWipeOpenOnLoad = 1;
     gTeamSize = 1;
     menu_check_code();
 }
@@ -3438,8 +3438,8 @@ s8 player_get_count(void) {
 }
 
 s32 sound_pick_variant(s32, s32);
-void func_10010558(u16, void *, s32, s32, s32, s32);
-void func_10010630(u16, void *, s32, s32, s32);
+void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
 
 void match_record_hit(Actor *arg0, Actor *arg1, s32 arg2) {
     Actor *source;
@@ -3496,7 +3496,7 @@ void match_record_hit(Actor *arg0, Actor *arg1, s32 arg2) {
             if (arg2 == 0x33) {
                 kind = ((Game20F9A0ActorState *)arg1->extension)->unk_78;
                 if (kind == 0x21 || kind == 0x22) {
-                    func_10010630(0x510, arg1, 25000, 300, 400);
+                    sound_play_at_actor_overlap(0x510, arg1, 25000, 300, 400);
                 }
             } else {
                 if (source->id == 0x75 && arg1->health <= 0) {
@@ -3517,7 +3517,7 @@ void match_record_hit(Actor *arg0, Actor *arg1, s32 arg2) {
                         if (variant != 0) {
                             sound = sound_pick_variant(sound, variant);
                         }
-                        func_10010558(sound, source, 0x6D60, 0x320, 0xBB8, 0);
+                        sound_play_at_actor_delayed(sound, source, 0x6D60, 0x320, 0xBB8, 0);
                     }
                 } else if (source->id == 0x80) {
                     s32 mode = -1;
@@ -3568,7 +3568,7 @@ void match_record_hit(Actor *arg0, Actor *arg1, s32 arg2) {
                         if (variant != 0) {
                             sound = sound_pick_variant(sound, variant);
                         }
-                        func_10010558(sound, source, 0x7D00, 0x258, 0x7D0, delay);
+                        sound_play_at_actor_delayed(sound, source, 0x7D00, 0x258, 0x7D0, delay);
                     }
                 } else if (source->id == 0x3B) {
                     s32 mode = -1;
@@ -3619,7 +3619,7 @@ void match_record_hit(Actor *arg0, Actor *arg1, s32 arg2) {
                         if (variant != 0) {
                             sound = sound_pick_variant(sound, variant);
                         }
-                        func_10010558(sound, source, 0x7D00, 0x258, 0x7D0, delay);
+                        sound_play_at_actor_delayed(sound, source, 0x7D00, 0x258, 0x7D0, delay);
                     }
                 } else if (source->id == 0x88 && arg1->health <= 0) {
                     if (arg2 == 0x34) {
@@ -3637,7 +3637,7 @@ void match_record_hit(Actor *arg0, Actor *arg1, s32 arg2) {
                         if (variant != 0) {
                             sound = sound_pick_variant(sound, variant);
                         }
-                        func_10010558(sound, source, 0x6D60, 0x320, 0xBB8, delay);
+                        sound_play_at_actor_delayed(sound, source, 0x6D60, 0x320, 0xBB8, delay);
                     }
                 }
             }

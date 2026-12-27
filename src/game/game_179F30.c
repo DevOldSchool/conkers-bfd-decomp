@@ -631,7 +631,7 @@ void func_1514D64C(Actor *actor) {
     flare.size = 1.0f;
     allocated = func_15189FF0(&beam, &flare, &attachment, 2, 0U, 0U, 0U);
     actor_attach_effect(allocated, (s32)actor, 0xA);
-    func_15160A58(actor, 5, &attachment.posA, 2, 0x12C, 0x28, 0xFF, 0, 0, 0xFF, 0, 1, 0, 0, 0xFF, 1);
+    light_effect_create_at_joint(actor, 5, &attachment.posA, 2, 0x12C, 0x28, 0xFF, 0, 0, 0xFF, 0, 1, 0, 0, 0xFF, 1);
 }
 
 void func_1514D96C(s32 arg0) {
@@ -751,7 +751,7 @@ void func_1514DB98(void) {
 }
 
 void func_1514DBB8(void *actor) {
-    func_15160A58(actor, 2, (Vec3f *)&D_800A58A0, 2, 0x12C, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
+    light_effect_create_at_joint(actor, 2, (Vec3f *)&D_800A58A0, 2, 0x12C, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, -1, 0, 0, 0xFF, 1);
 }
 
 void func_1514DC38(void *owner) {
@@ -842,7 +842,7 @@ void func_1514DE94(Actor *actor) {
     if (gLevelStartKind == 0) {
         ((ActorAttachment *)effect)->unk_38 = 0x960;
     }
-    effect = func_15160A58((void *)actor, 0, (Vec3f *)&D_800A58C4, 2, 0x12C,
+    effect = light_effect_create_at_joint((void *)actor, 0, (Vec3f *)&D_800A58C4, 2, 0x12C,
                            0xB, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0,
                            0xFF, 1);
     actor_attach_effect((s32)effect, (s32)actor, 0x19);
@@ -1007,7 +1007,7 @@ void func_1514E31C(Actor *actor) {
         effect_position[0] = 0.0f;
         effect_position[1] = 0.0f;
         effect_position[2] = 150.0f;
-        func_15160A58(actor, 0xC, effect_position, 2, 0x12C, 0x28, 0xFF, 0xB5, 0, 0xFF, 0, 2, 0, 0, 0xFF, 1);
+        light_effect_create_at_joint(actor, 0xC, effect_position, 2, 0x12C, 0x28, 0xFF, 0xB5, 0, 0xFF, 0, 2, 0, 0, 0xFF, 1);
     }
 }
 
@@ -1383,7 +1383,7 @@ typedef struct {
 void func_1514EECC(Actor *arg0) {
     LightEffect *effect;
 
-    effect = func_15160A58(arg0, 1, (Vec3f *)&D_800A5934, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF, 0, 3, 0, 0, 0xFF, 1);
+    effect = light_effect_create_at_joint(arg0, 1, (Vec3f *)&D_800A5934, 2, 0x12C, 2, 0xFF, 0, 0, 0xFF, 0, 3, 0, 0, 0xFF, 1);
     actor_attach_effect((s32)effect, (s32)arg0, 0x19);
     {
         BeamEffectParams emitter;
@@ -1478,9 +1478,9 @@ void func_1514F194(void *actor) {
     }
     func_151BD2F8(actor, 0xFF, 1);
     func_151B9F00(actor, 0xFF, 1);
-    func_15160A58(actor, 1, (Vec3f *)&D_800A5958, 2,
+    light_effect_create_at_joint(actor, 1, (Vec3f *)&D_800A5958, 2,
                    0x12C, 0xC, 0xFF, 0xFF, 0xFF, 2, 0, -1, 0, 0, 0xFF, 1);
-    effect = func_15160A58(actor, 1, (Vec3f *)&D_800A5964, 2,
+    effect = light_effect_create_at_joint(actor, 1, (Vec3f *)&D_800A5964, 2,
                             0x12C, 0xF, 0xFF, 0, 0, 0xFF, 1, -1, 0, 0, 0xFF, 1);
     if (effect != 0) {
         actor_attach_effect((s32)effect, (s32)actor, 0x19);

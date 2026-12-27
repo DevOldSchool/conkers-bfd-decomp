@@ -129,7 +129,7 @@ s32 respawn_choose_point(s32 arg0, s32 arg1, s32 arg2, s16 *arg3, f32 *arg4, u8 
                 }
             }
         } else if (arg2 != 0 && gRespawnPoints[arg1].alternateSpawn == 0) {
-            D_800DDE38 = 2;
+            gWipeOpenControl = 2;
         }
         arg4[0] = gRespawnPoints[spawn].cameraX;
         arg4[1] = gRespawnPoints[spawn].cameraY;

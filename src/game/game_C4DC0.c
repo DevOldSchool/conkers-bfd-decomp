@@ -133,7 +133,7 @@ s32 func_15048AD0(s32, s32);
 void func_1504BAF0(void *);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 void func_1505959C(void *, s32);
-s32 func_1505D024(void *, s32, u16, s32);
+s32 actor_take_hit(void *, s32, u16, s32);
 void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
@@ -142,7 +142,7 @@ void func_15063404(void *);
 void func_150634E4(void *);
 void func_15063570(void *);
 void *actor_find_child(void *, s32);
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 void player_die(void *, s32);
 void player_respawn(void *);
 void player_lose_life(s32);
@@ -249,7 +249,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[2];
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
+        actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
     case 0x61: {
@@ -348,7 +348,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->scriptKey = arg2[3];
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->scriptKey);
+        actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->scriptKey);
         actor->unk21C = 0;
         break;
     case 0x5B:
@@ -524,10 +524,10 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor->unk251 = arg2[2];
         break;
     case 0x2A:
-        func_1505D024(actor, arg2[2], (u16)arg2[3], -1);
+        actor_take_hit(actor, arg2[2], (u16)arg2[3], -1);
         break;
     case 0x2B:
-        func_1505D024(actor, arg2[2], (u16)arg2[3], arg2[4]);
+        actor_take_hit(actor, arg2[2], (u16)arg2[3], arg2[4]);
         break;
     case 0x2C:
         func_1505D1C4(arg2[3], arg2[4], arg2[5], arg2[2], arg2[6], arg2[7], 0, 0);
@@ -605,7 +605,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x35:
         gActorCurrent = actor;
         gDebugActorIndex = gActorCurrent - gActors;
-        actor->scriptCommand = (struct216 *)func_1507BB28(0, arg2[2]);
+        actor->scriptCommand = (struct216 *)actor_find_script_command(0, arg2[2]);
         actor->unk21C = 0;
         break;
     case 0x36:

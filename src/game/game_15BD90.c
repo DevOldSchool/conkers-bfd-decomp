@@ -147,7 +147,7 @@ f32 math_cos(f32);
 f32 math_sin(f32);
 f32 vector_dot(void *, void *);
 void func_15124C38(void *, f32 *);
-void func_151254F4(void *, s32);
+void camera_enter_aim(void *, s32);
 void func_15125594(void *);
 void func_151287E0(void *, f32 *, f32 *);
 void func_1512DD50(u8 *);
@@ -374,7 +374,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
             }
             if (camera_save_mode(actor, 0x400, 0, actor->angleOffsetPreset, CAMERA_SLOT_ZONES) != 0) {
                 if (command->type == 0xE) {
-                    func_151254F4(actor, target - gActors);
+                    camera_enter_aim(actor, target - gActors);
                 }
                 actor->flags &= ~8;
                 actor->unk628 = 0;
@@ -533,7 +533,7 @@ void func_1512E8E0(Game15BD90Actor *actor) {
         }
         if (state->unk4 == 0xE) {
             actor->focusFollowFraction = 0.01f;
-            func_151254F4(actor, actor->viewIndex);
+            camera_enter_aim(actor, actor->viewIndex);
         }
     }
     if (actor->snapUpdates) {

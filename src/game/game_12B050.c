@@ -55,9 +55,9 @@ void func_150FDC2C(BeamEffect *arg0) {
 
 void func_150FDCAC(void *arg0) {
     func_150FDC2C(arg0);
-    func_1513CA6C(arg0);
+    beam_effect_free_later(arg0);
 }
 void func_150FDCD8(void *arg0) {
     func_150FDC2C(arg0);
-    func_1513CAA0(arg0);
+    beam_effect_free(arg0);
 }

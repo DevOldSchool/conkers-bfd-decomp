@@ -8,8 +8,8 @@
  */
 
 s32 *asset_load_relocated(u32 *, s32, s32, s32, ...);
-void func_1510CE60(s32, s32, s32, s32, void *);
-void func_15168E54(s32, s32 *);
+void display_list_load_textures(s32, s32, s32, s32, void *);
+void display_list_relocate(s32, s32 *);
 
 s32 shared_model_load(s32 arg0) {
     s32 *object;
@@ -19,8 +19,8 @@ s32 shared_model_load(s32 arg0) {
         if (object == 0) {
             return 0;
         }
-        func_1510CE60(*object, 0, 1, 0x3E, &gSharedModelTextures[arg0]);
-        func_15168E54(*object, object);
+        display_list_load_textures(*object, 0, 1, 0x3E, &gSharedModelTextures[arg0]);
+        display_list_relocate(*object, object);
         gSharedModels[arg0] = object;
     } else {
         object = gSharedModels[arg0];
@@ -37,7 +37,7 @@ void shared_model_release(s32 arg0) {
         if (gSharedModelUsers[arg0] != 0) {
             gSharedModelUsers[arg0] -= 1;
             if (gSharedModelUsers[arg0] == 0) {
-                func_1510D630(*(struct Game13AAE0ValueList **)((u8 *)&gSharedModelTextures + arg0 * 4));
+                display_list_release_textures(*(struct Game13AAE0ValueList **)((u8 *)&gSharedModelTextures + arg0 * 4));
                 memory_set_tag(*(s32 *)((u8 *)&gSharedModels + arg0 * 4), 4);
             }
         }

@@ -313,7 +313,7 @@ typedef struct {
     u8 pad14[0x14];
     Game1368C0BurstParent *parent;
 } Game1368C0BurstOwner;
-void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
+void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
 void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, s32 arg4, Vec3f *arg5) {
@@ -363,7 +363,7 @@ void func_15109C20(Game1368C0BurstOwner *arg0, Vec3f *arg1,
     burst.actorKey = parent->kind;
     burst.fadeTime = 10;
     burst.fadeRate = 25;
-    func_15132A4C(&burst, 3, 0xFF, 0, arg0->flags, arg0->color);
+    model_effect_create(&burst, 3, 0xFF, 0, arg0->flags, arg0->color);
 }
 void *memcpy(void *, const void *, u32);
 

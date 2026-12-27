@@ -10,5 +10,5 @@ void func_150FC974(void *arg0);
 
 void func_150FC9D0(void *arg0) {
     func_150FC974(arg0);
-    func_15149368(arg0);
+    timed_effect_free(arg0);
 }

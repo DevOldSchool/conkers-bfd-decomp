@@ -552,7 +552,7 @@ struct Actor {
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
     u8  unk_1E0[3];
     u8  pad1E3;
-    /* 0x1E4 */ u8  zoneSetId;  // id of the ZoneSet in D_800D18B0 whose pillars limit x and z, 0 for none
+    /* 0x1E4 */ u8  zoneSetId;  // id of the ZoneSet in gZoneSets whose pillars limit x and z, 0 for none
     /* 0x1E5 */ u8  moveTurnStep;  // largest turn of moveAngle per time step (gActorTimeStep), 256 per turn
     /* 0x1E6 */ u8  faceTurnStep;  // largest turn of facingAngle per time step (gActorTimeStep), 256 per turn
     /* 0x1E7 */ u8  moveTurnStepLow;  // low byte of moveTurnStep
@@ -603,7 +603,7 @@ struct Actor {
     /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by gFrameSteps (1/30 s); stands still in unk223 modes 1, 2, 3 and most of 6
     u8  pad230;
     /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (unk223 0x10)
-    /* 0x232 */ u8  scriptKey;  // key of the script that starts when scriptCommand is NULL, see func_1507BB28; the running script can be another one
+    /* 0x232 */ u8  scriptKey;  // key of the script that starts when scriptCommand is NULL, see actor_find_script_command; the running script can be another one
     /* 0x233 */ u8  sightScriptKey;  // script started when actor 0 is seen; 0 off. With taskAttributes bit 0 also when actor unk_25B is inside the circle of path entry 0
     /* 0x234 */ u8  nearScriptKey;  // script started when the target is within nearRange and nearAngle; 0 off
     /* 0x235 */ u8  wideSightScriptKey;  // used instead of sightScriptKey, with a cone three times as wide; 0 off
@@ -744,7 +744,7 @@ enum {
     CAMERA_SLOT_ON_LADDER
 };
 
-/* Camera of one view; func_15005290 allocates one per view behind gCameras. The
+/* Camera of one view; cameras_init_level allocates one per view behind gCameras. The
  * debug ROM's inspector labels some of the members: docs/evidence/names/README.md. */
 struct Camera {
     /* 0x000 */ u16 movementModeIndex;  // number of the bit set in movementMode
@@ -1174,7 +1174,7 @@ typedef struct CameraPacket {
     /* 0x34 */ f32 unk_34;
 } CameraPacket;
 
-/* Fixed camera placement; the camera resource read by func_15005290 is an array of these. */
+/* Fixed camera placement; the camera resource read by cameras_init_level is an array of these. */
 typedef struct CameraPoint {
     /* 0x00 */ s16 x;
     /* 0x02 */ s16 y;
@@ -1330,7 +1330,7 @@ typedef struct SceneHeader {
     u8  unk_14;  // 1 compares heights with threshold
     u8  unk_15;
     s16 threshold;
-    /* 0x18 */ u16 maxGroundSprites;  // entries func_1500BEC0 allocates, the last one is a spare
+    /* 0x18 */ u16 maxGroundSprites;  // entries ground_sprites_create allocates, the last one is a spare
     u16 matrixCount;
     u16 commandCount;  // display-list length, 0 for the default
     u16 shadowLevel;
@@ -1346,7 +1346,7 @@ typedef struct SceneHeader {
     s16 fogEnd;  // same scale as fogStart, full fog from here on; 0 for no fog
     s16 unk_40;
     /* 0x42 */ u8  fogColor[4];  // red, green, blue; nothing reads the fourth byte
-    /* 0x46 */ s8  fogPreset;  // entry of D_8008CC70 (fog color, fog range and both planes), -1 for the values of this header; fog is drawn only if fogEnd of the header is not 0
+    /* 0x46 */ s8  fogPreset;  // entry of gFogPresets (fog color, fog range and both planes), -1 for the values of this header; fog is drawn only if fogEnd of the header is not 0
     u8  unk_47[0x2];
     /* 0x49 */ u8  actorPreUpdateCallback;  // index into D_80086004, 0 for none; called for each actor before its update
     /* 0x4A */ u8  actorPostUpdateCallback;  // index into D_8008600C, 0 for none; called for each actor after its update
@@ -1582,7 +1582,7 @@ typedef struct ModelSlot {
     Vtx *upVertices;
     Vtx *downVertices;
     Gfx *displayList;
-    /* 0x10 */ struct Game13AAE0ValueList *textureList;  // textures used by setupDisplayList, freed by func_1510D630
+    /* 0x10 */ struct Game13AAE0ValueList *textureList;  // textures used by setupDisplayList, freed by display_list_release_textures
 } ModelSlot;
 
 /* One surface found below or above a point, gSurfaceCandidates holds the last search. */

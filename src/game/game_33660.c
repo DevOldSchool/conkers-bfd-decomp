@@ -22,8 +22,8 @@ void func_150061B0(void) {
 /* SDK controller status and Pak storage, four independent channel lanes. */
 s32 osContInit(OSMesgQueue *, u8 *, OSContStatus *);
 s32 func_10027660(OSMesgQueue *, OSPfs *, s32);
-s32 func_100057E0(OSMesgQueue *, OSPfs *, s32);
-s32 func_10005570(OSPfs *);
+s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
+s32 osMotorStop(OSPfs *);
 
 void controller_init(void) {
     s32 channel;
@@ -50,9 +50,9 @@ void controller_init(void) {
                 if ((D_800BE2C0[channel].type & 4) && (D_800BE2C0[channel].status & 1)) {
                     result = func_10027660(&gSerialQueue, &gRumblePaks[channel], channel);
                     if (result == 10 || result == 11) {
-                        if (func_100057E0(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
+                        if (osMotorInit(&gSerialQueue, &gRumblePaks[channel], channel) == 0) {
                             gRumbleConnected[channel] = 1;
-                            func_10005570(&gRumblePaks[channel]);
+                            osMotorStop(&gRumblePaks[channel]);
                         }
                     }
                 }

@@ -31,9 +31,9 @@ typedef struct {
     /* 0x59 */ u8 unk59;
 } Sub150FD514;
 
-void func_1504715C(Game71820Hit *, void *);
-s32 func_15046C80(Vec3f *, u16, f32, Game71820Hit *);
-s32 func_1505D024(void *, s32, u16, s32);
+void collision_get_actor_ground(Game71820Hit *, void *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
+s32 actor_take_hit(void *, s32, u16, s32);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
@@ -55,15 +55,15 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
         top.y = actor->y_position + 100.0f;
         pos.z = actor->z_position;
         top.z = pos.z;
-        func_1504715C(&hit, actor);
-        if (func_15046C80(&top, 0, -10000.0f, &hit) != 0) {
+        collision_get_actor_ground(&hit, actor);
+        if (collision_find_ground(&top, 0, -10000.0f, &hit) != 0) {
             pos.y = hit.height;
             grounded = 1;
         } else {
             pos.y = actor->y_position;
             grounded = 0;
         }
-        func_1505D024(actor, 0x39, actor->facingAngle, -1);
+        actor_take_hit(actor, 0x39, actor->facingAngle, -1);
         effect.actor = actor;
         effect.unk4 = actor->unique_id;
         effect.width = 60.0f;
@@ -78,7 +78,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
         effect.unk28 = NULL;
         effect.unk2C = 0.0f;
         effect.hit = hit;
-        effect.unk54 = func_1000FA64(0x69E, pos.x, pos.y, pos.z, 0x7D00, 0xBB8, 0x1F4, 0, 0, 0, 0, 0);
+        effect.unk54 = sound_start_dynamic(0x69E, pos.x, pos.y, pos.z, 0x7D00, 0xBB8, 0x1F4, 0, 0, 0, 0, 0);
         if (grounded) {
             flag = 1;
         } else {
@@ -214,7 +214,7 @@ s32 func_150FD514(BeamEffect *arg0) {
         arg0->width = sub->unkC * 0.1f * sub->width;
         if (sub->unk58 == 0) {
             if (obj != NULL) {
-                func_1505D024(obj, 0x16, obj->facingAngle, -1);
+                actor_take_hit(obj, 0x16, obj->facingAngle, -1);
                 sound_play(0x69D, 0x7D00, 0, 0, 0, arg0->position.x, arg0->position.y, arg0->position.z, 500, 3000);
             }
             sub->unk58 = 1;

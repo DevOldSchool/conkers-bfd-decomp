@@ -60,19 +60,19 @@ void func_15055E50(Actor *actor, s32 zone) {
             actor->z_position = -1200.0f;
         }
     }
-    if (zone == 0 || D_800D18B0 == NULL || actor->carrierActor >= 100) {
+    if (zone == 0 || gZoneSets == NULL || actor->carrierActor >= 100) {
         return;
     }
     best = 1000000000.0f;
     i = 0;
-    while (zone != D_800D18B0[i].id) {
-        if (D_800D18B0[i].pillars == NULL) {
+    while (zone != gZoneSets[i].id) {
+        if (gZoneSets[i].pillars == NULL) {
             return;
         }
         i++;
     }
-    pillars = D_800D18B0[i].pillars;
-    count = D_800D18B0[i].count;
+    pillars = gZoneSets[i].pillars;
+    count = gZoneSets[i].count;
     for (i = 0; i < count; i++) {
         if (outside || (pillars[i].radius & 0x8000)) {
             if (pillars[i].y <= actor->y_position && actor->y_position <= pillars[i].y + pillars[i].height) {
@@ -406,7 +406,7 @@ void func_15056A00(Actor *arg0, u8 arg1, u8 arg2) {
 }
 
 struct Game83300State585F0;
-s32 func_1507BB28(s32, s32);
+s32 actor_find_script_command(s32, s32);
 s32 cutscene_controls_actor(void *);
 void func_1507BC14(void *);
 void func_1505841C(Actor *, f32);
@@ -468,7 +468,7 @@ void func_15056B08(Actor *arg0) {
 
     canAct = 1;
     if (arg0->unk23A) {
-        arg0->scriptCommand = (struct216 *)func_1507BB28(4, arg0->unk23A);
+        arg0->scriptCommand = (struct216 *)actor_find_script_command(4, arg0->unk23A);
         arg0->unk21C = 0;
         arg0->unk23A = 0;
     }
@@ -513,7 +513,7 @@ void func_15056B08(Actor *arg0) {
     }
     if ((arg0->taskAttributes & 1) && (mode == 0 || mode == 5)) {
         if (func_1505693C(arg0, arg0->unk_25B) != 0) {
-            arg0->scriptCommand = (struct216 *)func_1507BB28(1, arg0->sightScriptKey);
+            arg0->scriptCommand = (struct216 *)actor_find_script_command(1, arg0->sightScriptKey);
             arg0->unk21C = 0;
             arg0->unkA8 = arg0->unk_25B | 0x80;
             arg0->unk222 = arg0->unk_25B;
@@ -597,7 +597,7 @@ void func_15056B08(Actor *arg0) {
                     if (arg0->nearAngle != 0) {
                         tolerance = arg0->nearAngle;
                         if (((((arg0->moveAngle - heading) >> 8) + tolerance / 2) & 0xFF) < tolerance) {
-                            arg0->scriptCommand = (struct216 *)func_1507BB28(2, arg0->nearScriptKey);
+                            arg0->scriptCommand = (struct216 *)actor_find_script_command(2, arg0->nearScriptKey);
                             arg0->unk21C = 0;
                         }
                     }
@@ -639,14 +639,14 @@ void func_15056B08(Actor *arg0) {
                 }
             }
             if (best != 0) {
-                arg0->scriptCommand = (struct216 *)func_1507BB28(0, arg0->foundScriptKey);
+                arg0->scriptCommand = (struct216 *)actor_find_script_command(0, arg0->foundScriptKey);
                 arg0->unk21C = 0;
                 arg0->unk222 = best - 1;
                 arg0->unkA8 = best + 0x7F;
                 arg0->sightDelay = 5;
                 if (arg0->foundActorScriptKey != 0) {
                     gActorCurrent = gActors + best - 1;
-                    (gActors + best - 1)->scriptCommand = (struct216 *)func_1507BB28(0, arg0->foundActorScriptKey);
+                    (gActors + best - 1)->scriptCommand = (struct216 *)actor_find_script_command(0, arg0->foundActorScriptKey);
                     (gActors + best - 1)->unk21C = 0;
                     (gActors + best - 1)->unk222 = gDebugActorIndex;
                     gActorCurrent = arg0;
@@ -707,9 +707,9 @@ void func_15056B08(Actor *arg0) {
                     }
                     if (found) {
                         if (useAlt == 0) {
-                            arg0->scriptCommand = (struct216 *)func_1507BB28(3, arg0->wideSightScriptKey);
+                            arg0->scriptCommand = (struct216 *)actor_find_script_command(3, arg0->wideSightScriptKey);
                         } else {
-                            arg0->scriptCommand = (struct216 *)func_1507BB28(1, arg0->sightScriptKey);
+                            arg0->scriptCommand = (struct216 *)actor_find_script_command(1, arg0->sightScriptKey);
                         }
                         arg0->unk21C = 0;
                         arg0->unk222 = found - 1;
@@ -801,7 +801,7 @@ void func_15056B08(Actor *arg0) {
         if (info->maxTurn < turnResult && mode != 2) {
             speed = 0.0f;
             if (arg0->sharpTurnScriptKey && arg0->xz_velocity > 15.0f) {
-                arg0->scriptCommand = (struct216 *)func_1507BB28(6, arg0->sharpTurnScriptKey);
+                arg0->scriptCommand = (struct216 *)actor_find_script_command(6, arg0->sharpTurnScriptKey);
                 arg0->unk21C = 0;
                 arg0->unk222 = 0;
             }
@@ -1201,7 +1201,7 @@ void func_15058898(Actor *actor, f32 arg1) {
         actor->y_velocity = 0.0f;
         actor->gravity = 0.0f;
         actor->xz_velocity = 0.0f;
-        actor->scriptCommand = (struct216 *)func_1507BB28(0, actor->dropScriptKey);
+        actor->scriptCommand = (struct216 *)actor_find_script_command(0, actor->dropScriptKey);
         actor->unk21C = 0;
         actor->dropScriptKey = 0;
     } else {
@@ -2435,7 +2435,7 @@ void func_1505B5F8(Actor *arg0, f32 groundY) {
         }
     }
 }
-void func_10010630(u16, Game83300DispatchState *, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, Game83300DispatchState *, s32, s32, s32);
 
 typedef struct {
     void *actor;
@@ -2568,12 +2568,12 @@ void func_1505B9C4(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move 
     if (arg2[arg4].sound != 0) {
         gActorEventParameter = arg2[arg4].sound;
         if (func_1506E46C(arg1, &gActorEventParameter, 0) != 0) {
-            func_10010630(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
+            sound_play_at_actor_overlap(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
         }
     } else if (arg3[arg4].sound != 0) {
         gActorEventParameter = arg3[arg4].sound;
         if (func_1506E46C(arg1, &gActorEventParameter, 0) != 0) {
-            func_10010630(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
+            sound_play_at_actor_overlap(D_800D1582, (Game83300DispatchState *)arg1, 0x6D60, 0x12C, 0x708);
         }
     }
     arg0->hasHit = 0x3C;
@@ -3048,7 +3048,7 @@ s32 func_1505C7D8(Actor *actor, s32 attacker) {
 void func_1505B9C4(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6);
 void *func_1505C1A4(Actor *);
 
-s32 func_1505D024(Actor *actor, s32 arg1, u16 arg2, s32 arg3) {
+s32 actor_take_hit(Actor *actor, s32 arg1, u16 arg2, s32 arg3) {
     s32 index;
     s32 result;
     s32 mask;
@@ -4003,7 +4003,7 @@ void func_1506045C(Actor *, s32, s32, f32, s32);
 void func_15052F58(s32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 void func_1506AF74(void);
-void func_100109D0(s32);
+void sound_stop_actor_channel2(s32);
 void func_151C6EA0(void *, u8, s32);
 s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 
@@ -4365,8 +4365,8 @@ void func_1505F298(Actor *actor, Game83300Input *input) {
                         actor->fallStartY = actor->y_position;
                         actor->gravity = 1.0f;
                         if (actor->animationId.uh != 0xE9) {
-                            func_100109D0((s32)actor);
-                            func_1000FA64(0x61E, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 500, 200, D_1000EFB4,
+                            sound_stop_actor_channel2((s32)actor);
+                            sound_start_dynamic(0x61E, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 500, 200, D_1000EFB4,
                                           (s32)actor, (s32)D_80099428, 0, 0);
                             func_151C6EA0((u8 *)actor, 0xFF, 1);
                         }
@@ -4499,7 +4499,7 @@ void func_1506045C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 arg4) {
     }
 }
 
-void func_1000F85C(u16, s32, s32);
+void sound_set_parameter(u16, s32, s32);
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 u16 sound_start(u16, s32, s32, s32, s32, s32, s32);
@@ -4537,8 +4537,8 @@ void func_15060778(s32 arg0, Game83300DispatchState *arg1, u16 arg2, s32 arg3, s
                               (s32)*(f32 *)&arg1->pad_0[0x18],
                               (s32)*(f32 *)&arg1->pad_0[0x1C], arg4, arg5);
             } else {
-                func_1000F85C(handle, 0x10, arg3);
-                func_1000F85C(handle, 8, arg2 + channel * 50);
+                sound_set_parameter(handle, 0x10, arg3);
+                sound_set_parameter(handle, 8, arg2 + channel * 50);
             }
             return;
         }
@@ -4562,7 +4562,7 @@ void func_15060778(s32 arg0, Game83300DispatchState *arg1, u16 arg2, s32 arg3, s
 
 /* Call context: sound_play_at_actor: unique active project prototype */
 s32 sound_play_at_actor(s32, s32, u32, s16, s32);
-void func_10010630(u16, Game83300DispatchState *, s32, s32, s32);
+void sound_play_at_actor_overlap(u16, Game83300DispatchState *, s32, s32, s32);
 void func_15060778(s32, Game83300DispatchState *, u16, s32, s32, s32, s32);
 
 void actor_play_sound(s32 arg0, Game83300DispatchState *arg1) {
@@ -4575,22 +4575,22 @@ void actor_play_sound(s32 arg0, Game83300DispatchState *arg1) {
 
 void func_15060A9C(s32 arg0, Game83300DispatchState *arg1) {
     if (arg1->field_318 == 0) {
-        func_10010630((u16)arg0, arg1, 0x5DC0, 0x1F4, 0x9C4);
+        sound_play_at_actor_overlap((u16)arg0, arg1, 0x5DC0, 0x1F4, 0x9C4);
         return;
     }
     func_15060778(arg0, arg1, 0x5DC0, 0, 0x1F4, 0x9C4, 0);
 }
 void func_15060B04(s32 arg0, Game83300DispatchState *arg1, s32 arg2) {
     if (arg1->field_318 == 0) {
-        func_10010630((u16)arg0, arg1, arg2, 0x1F4, 0x9C4);
+        sound_play_at_actor_overlap((u16)arg0, arg1, arg2, 0x1F4, 0x9C4);
         return;
     }
     func_15060778(arg0, arg1, (u16)arg2, 0, 0x1F4, 0x9C4, 0);
 }
-void func_10010154(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void sound_play_at_actor_channel2(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 void func_15060B70(u16 arg0, s32 arg1) {
-    func_10010154(arg0, arg1, 0x6D60, 0x1F4, 0x9C4);
+    sound_play_at_actor_channel2(arg0, arg1, 0x6D60, 0x1F4, 0x9C4);
 }
 s32 func_15060BA4(Actor *arg0, s32 arg1) {
     s32 health;

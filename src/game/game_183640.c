@@ -535,7 +535,7 @@ void func_15156D24(void *arg0, u8 arg1) {
     func_151568F8(&record, arg1);
 }
 void func_15156F94(u8 *arg0) {
-    func_151D5E30(arg0 + 0x88, arg0);
+    effect_release_slots(arg0 + 0x88, arg0);
 }
 
 void func_15156FB8(void *arg0) {

@@ -31,7 +31,7 @@ typedef struct Game10C170Effect {
 } Game10C170Effect;
 
 void *memcpy(void *, const void *, u32);
-void *func_1513264C(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
+void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
 void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
@@ -139,7 +139,7 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
             } else {
                 packet.modelIndex = 0xC5;
             }
-            func_1513264C(&packet, 3, 0xFF, 0, 0, arg1, group);
+            model_effect_create_with_params(&packet, 3, 0xFF, 0, 0, arg1, group);
         }
         func_15165F80(-1, arg0[0], arg0[1], arg0[2], 0x1E, 0x32, 0, arg1, group);
         func_151D5404(arg0, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg1, group);
@@ -185,7 +185,7 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
     }
 }
 
-extern s32 func_1504697C(Vec3f *, u16, f32, Game71820Hit *);
+extern s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);
 extern void func_150E83AC(Vec3f *, s16, u8, s32);
 void func_151A9834(Vec3f *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
@@ -202,7 +202,7 @@ void func_150DF334(TimedEffect *arg0) {
     start.x = position->x;
     start.y = position->y + 500.0f;
     start.z = position->z;
-    if (func_1504697C(&start, 0, start.y - 1000.0f, &hit) != 0) {
+    if (collision_search_ground(&start, 0, start.y - 1000.0f, &hit) != 0) {
         alternate.x = position->x;
         alternate.y = hit.height;
         alternate.z = position->z;
