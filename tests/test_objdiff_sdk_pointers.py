@@ -134,9 +134,9 @@ class ReferenceNamesTests(unittest.TestCase):
             (0x8008F8A0, 0x15161700, 'func_15161700'),
             (0x8008FF8C, 0x15161718, 'func_15161718'),
             (0x80098874, 0x15181E00, 'func_15181E00'),
-            (0x8009AA98, 0x15000000, 'func_15000000'),
-            (0x800A94DC, 0x15000000, 'func_15000000'),
-            (0x800A981C, 0x15000000, 'func_15000000')])
+            (0x8009AA98, 0x15000000, 'music_init'),
+            (0x800A94DC, 0x15000000, 'music_init'),
+            (0x800A981C, 0x15000000, 'music_init')])
         self.assertTrue(all(origin + offset == address for offset, (address, _, _) in entries.items()))
 
     def test_plain_word_off_a_word_boundary_is_refused(self):
