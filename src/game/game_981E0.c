@@ -3734,10 +3734,10 @@ void func_1507342C(void) {
     s32 rot;
     f32 y;
     f32 x;
-    f32 unk84[7];
+    f32 unk84[5];
 
     if (gActorEventParameter == 0) {
-        f32 dist;
+        f32 aimPosition[3];
         Camera *target;
         s32 hit;
         f32 dx;
@@ -3750,7 +3750,7 @@ void func_1507342C(void) {
         target = gActorCurrent->camera;
         if (func_15037698(gActorCurrent - gActors, 0x17, 0x17,
                           target->position.x, target->position.y, target->position.z,
-                          &dist, 30.0f, 0, 0) != 0 &&
+                          aimPosition, 30.0f, 0, 0) != 0 &&
             random_u32() % 1000 < 200) {
             hit = 1;
         }

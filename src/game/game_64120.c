@@ -606,8 +606,8 @@ void func_15038468(f32 *, f32 *, f32, f32, f32, s32);
 
 s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, f32 *arg6, f32 arg7, s32 arg8, s32 arg9) {
-    f32 *first;
-    f32 *second;
+    f32 (*first)[4];
+    f32 (*second)[4];
     f32 delta[3];
     f32 basis[3];
     f32 x;
@@ -627,20 +627,20 @@ s32 func_15037698(s32 arg0, s32 arg1, s32 arg2, f32 arg3, f32 arg4,
     if (record->jointMatrices == NULL) {
         return 0;
     }
-    first = record->jointMatrices[arg1][0];
-    second = record->jointMatrices[arg2][0];
-    first[3] = second[3] = second[7] = second[11] = 0.0f;
-    first[7] = first[11] = 0.0f;
-    first[15] = second[15] = 1.0f;
-    basis[0] = first[4];
-    basis[1] = first[5];
-    basis[2] = first[6];
-    delta[0] = arg3 - first[12];
-    delta[1] = arg4 - first[13];
-    delta[2] = arg5 - first[14];
-    x = delta[0] * second[0] + delta[1] * second[1] + delta[2] * second[2];
-    y = delta[0] * second[4] + delta[1] * second[5] + delta[2] * second[6];
-    z = delta[0] * second[8] + delta[1] * second[9] + delta[2] * second[10];
+    first = record->jointMatrices[arg1];
+    second = record->jointMatrices[arg2];
+    first[0][3] = second[0][3] = second[1][3] = second[2][3] = 0.0f;
+    first[1][3] = first[2][3] = 0.0f;
+    first[3][3] = second[3][3] = 1.0f;
+    basis[0] = first[1][0];
+    basis[1] = first[1][1];
+    basis[2] = first[1][2];
+    delta[0] = arg3 - first[3][0];
+    delta[1] = arg4 - first[3][1];
+    delta[2] = arg5 - first[3][2];
+    x = delta[0] * second[0][0] + delta[1] * second[0][1] + delta[2] * second[0][2];
+    y = delta[0] * second[1][0] + delta[1] * second[1][1] + delta[2] * second[1][2];
+    z = delta[0] * second[2][0] + delta[1] * second[2][1] + delta[2] * second[2][2];
     func_15038468(&angle, &elevation, x, y, z, arg9);
     if (angle < arg7 && -arg7 < angle) {
         arg6[0] = arg3;
@@ -683,27 +683,13 @@ s32 func_15037880(s32 arg0, f32 *arg1) {
     }
     return 0;
 }
-typedef struct Game64120Model {
-    u8 unk_00[5];
-    u8 unk_05;
-    u8 unk_06[0xE];
-    Vec3f unk_14;
-} Game64120Model;
-
+/* Lists 10 and 19 through 23 use the creature draw callbacks in game_1A20A0.c.
+ * Their Game174BF0Actor has x, y and z at 0x98, 0x9C and 0xA0. */
 typedef struct Game64120Node {
     EffectLink link;
     u8 unk_0C[0x8C];
     Vec3f unk_98;
 } Game64120Node;
-
-/* The nodes on lists 25 and 72 keep their position at 0x38 and a flag at 0x66. */
-typedef struct Game64120FlagNode {
-    EffectLink link;
-    u8 unk_0C[0x2C];
-    Vec3f unk_38;
-    u8 unk_44[0x22];
-    u16 unk_66;
-} Game64120FlagNode;
 
 ActorAttachment *func_150319CC(s32, Actor *);
 s32 func_150380C0(f32 *, s32, s32, s32, f32, s32, f32 *, s32, s32, s32, s32);
@@ -770,15 +756,15 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
         AttachedModel *inner;
         struct Game71240TransformSource *source;
         Vec3f target;
-        Game64120Model *model;
+        Actor *model;
 
         if ((actor = func_150319CC(0x1F, record)) != NULL && (inner = actor->model) != NULL &&
             inner->matricesReady != 0 && (source = (struct Game71240TransformSource *)inner->matrices[gFrameBufferIndex]) != NULL &&
             (model = actor_find_by_id(actor->actorId)) != NULL) {
-            if (model->unk_05 == 5) {
-                target.x = model->unk_14.x;
-                target.y = model->unk_14.y;
-                target.z = model->unk_14.z;
+            if (model->drawType == 5) {
+                target.x = model->x_position;
+                target.y = model->y_position;
+                target.z = model->z_position;
             } else {
                 matrix_fixed_get_translation(&target, source);
             }
@@ -836,35 +822,35 @@ void func_150379DC(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4, s3
         s32 types[8] = { 10, 21, 22, 23, 19, 20, 25, 72 };
         s32 group;
         s32 slot;
-        Game64120Node *node;
+        EffectLink *node;
         s32 found;
         s32 type;
 
         for (group = 0; group < 2; group++) {
             for (slot = 0; slot < 8; slot++) {
                 type = types[slot];
-                for (node = (Game64120Node *)gEffectLists[group][type]; node != NULL; node = (Game64120Node *)node->link.next) {
+                for (node = gEffectLists[group][type]; node != NULL; node = node->next) {
                     if (type == 25 || type == 72) {
                         // RULE-EXCEPTION: frame, the ROM has a declaring block with a one-word local here (move $v0,$zero
                         // stays above the bnez at 0x15037ED0, and 0x15037EFC is b with a nop in its delay slot). Casting
                         // node instead gives frame 0x148 (score 795); other one-word locals give the same bytes.
-                        Game64120FlagNode *flagNode = (Game64120FlagNode *)node;
+                        ModelEffect *effect = (ModelEffect *)node;
 
-                        if (flagNode->unk_66 == 0) {
+                        if (effect->modelIndex == 0) {
                             range = 250000.0f;
                             found = 1;
-                            point[0] = flagNode->unk_38.x;
-                            point[1] = flagNode->unk_38.y;
-                            point[2] = flagNode->unk_38.z;
+                            point[0] = effect->position.x;
+                            point[1] = effect->position.y;
+                            point[2] = effect->position.z;
                         } else {
                             found = 0;
                         }
                     } else {
                         range = 250000.0f;
                         found = 1;
-                        point[0] = node->unk_98.x;
-                        point[1] = node->unk_98.y;
-                        point[2] = node->unk_98.z;
+                        point[0] = ((Game64120Node *)node)->unk_98.x;
+                        point[1] = ((Game64120Node *)node)->unk_98.y;
+                        point[2] = ((Game64120Node *)node)->unk_98.z;
                     }
                     if (found != 0) {
                         z = point[2];
@@ -1079,7 +1065,7 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
     f32 clampYaw;
     f32 clampPitch;
     s32 step;
-    Game64120Link *target;
+    Camera *target;
     s32 found;
     Actor *record;
     s32 fade;
@@ -1256,8 +1242,8 @@ void func_15038620(s32 arg0, s32 arg1, f32 *arg2, s32 arg3, s32 arg4, s32 arg5, 
             D_800C3FE0 = yaw;
             D_800C3FE4 = pitch;
         }
-        target = (struct Game64120Link *)gActors[gDebugActorIndex].camera;
-        if (target != NULL && target->unk_2C == 0x100 && (yaw > 100.0f || yaw < -100.0f)) {
+        target = gActors[gDebugActorIndex].camera;
+        if (target != NULL && target->movementMode == 0x100 && (yaw > 100.0f || yaw < -100.0f)) {
             dir[0] = -dir[0];
             dir[1] = 20.0f - dir[1];
             dir[2] = -dir[2];

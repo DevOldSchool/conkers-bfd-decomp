@@ -25,9 +25,9 @@ s32 func_1510E670(s32 arg0) {
     tri = gSurfaceCandidates[arg0].tri;
     base = gSurfaceCandidates[arg0].base;
     if (tri != NULL) {
-        v0 = (s16 *)((s32)(*tri)[0] + base);
-        v1 = (s16 *)((s32)(*tri)[1] + base);
-        v2 = (s16 *)((s32)(*tri)[2] + base);
+        v0 = (s16 *)((u32)(*tri)[0] + (u32)base);
+        v1 = (s16 *)((u32)(*tri)[1] + (u32)base);
+        v2 = (s16 *)((u32)(*tri)[2] + (u32)base);
         edge1[0] = v1[0] - v0[0];
         edge1[1] = v1[1] - v0[1];
         edge1[2] = v1[2] - v0[2];

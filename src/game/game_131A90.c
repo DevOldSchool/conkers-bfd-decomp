@@ -51,7 +51,7 @@ s32 func_15104634(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
         tri = gSurfaceCandidates[i].tri;
         base = gSurfaceCandidates[i].base;
         for (j = 0; j < 3; j++) {
-            vertex = (s16 *)(base + (s32)(*tri)[j]);
+            vertex = (s16 *)((u32)base + (u32)(*tri)[j]);
             x[j] = vertex[0];
             z[j] = vertex[2];
         }
