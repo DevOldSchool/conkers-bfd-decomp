@@ -1543,7 +1543,7 @@ class RegisteredGameComparisonTests(unittest.TestCase):
             unit["regions"]["us"]["state"] = project_state.source_unit_work_state(members)
             self.assertEqual("in_progress", unit["regions"]["us"]["state"])
             units_path.write_text(json.dumps(units))
-            result = subprocess.run([sys.executable, "scripts/diff.py", "us", identifier, "--game", "--require-match"],
+            result = subprocess.run([sys.executable, "scripts/diff.py", "us", identifier, "--auto-overlay", "--require-match"],
                                     cwd=fixture, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertIn("CURRENT (0)", result.stdout)
