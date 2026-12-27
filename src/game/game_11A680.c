@@ -522,31 +522,30 @@ void func_150ED748(Actor *arg0) {
             if (cam->actorExtension->firstPersonView) {
                 f32 pitch;
                 f32 turn;
-                s32 snap = 1;
+                f32 fullTurn = 360.0f;
 
                 pitch = -state->viewPitch;
                 turn = state->viewYaw;
                 pitch -= arg0->pitch;
                 turn = arg0->yaw - 90.0f - turn;
                 while (pitch > 180.0f) {
-                    pitch -= 360.0f;
+                    pitch -= fullTurn;
                 }
                 while (pitch < -180.0f) {
-                    pitch += 360.0f;
+                    pitch += fullTurn;
                 }
                 while (turn > 180.0f) {
-                    turn -= 360.0f;
+                    turn -= fullTurn;
                 }
-                while (turn < -180.0f) {
-                    turn += 360.0f;
+                if (!(turn < -180.0f)) {
+                    goto applyView;
                 }
-                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so its name, purpose, wording and position are a guess.
-                // Other deleted tests give the same code. Its basic block puts -180.0f in $f12 and 360.0f in $f14 (0x150EE83C, 0x150EE844), and snap also owns
-                // a stack word the ROM never touches. Without it the function scores 170.
-                if (snap) {
-                    arg0->extension->turretPitch = pitch;
-                    arg0->extension->turretYaw = turn;
-                }
+                do {
+                    turn += fullTurn;
+                } while (turn < -180.0f);
+            applyView:
+                arg0->extension->turretPitch = pitch;
+                arg0->extension->turretYaw = turn;
             } else {
                 dir.x = cam->lookAt.x - cam->position.x;
                 dir.y = cam->lookAt.y - cam->position.y;
