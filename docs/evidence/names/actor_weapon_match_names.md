@@ -606,7 +606,7 @@ The entry of each racer is a record of `gRaceEntries`.
 | `func_15088270` | `race_entry_get_speed` | speed of an entry |
 | `func_150882B0` | `race_entry_get_lap` | lap of an entry |
 | `func_150882E4` | `race_entry_get_gap_by_rank` | finds the entry some ranks away and gives its index with the distance in progress |
-| `func_150883B0` | `race_entry_find_nearest_in_direction` | nearest racer ahead of the entry, or behind it if the second argument is not negative |
+| `func_150883B0` | `race_entry_find_nearest_in_direction` | nearest racer ahead of the entry, or behind it if the second argument is negative |
 | `func_1508855C` | `race_entry_find_by_actor` | index of the entry of an actor |
 | `func_150885EC` | `race_entry_copy_progress` | copies an entry but keeps actor and state of the target |
 | `func_1508868C` | `race_entry_allocate_extra` | takes a free one of the extra entries for an actor |
