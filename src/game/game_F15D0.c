@@ -130,7 +130,7 @@ s32 attachment_transform_points(void *, void *, s32, void **, void **, s32);
 s32 sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 void *actor_find_attachment(void *, s32, s32);
 void collision_get_actor_ground(void *, void *);
-void func_151C36D8(Vec3f *, u8, s32);
+void spark_burst_small_create(Vec3f *, u8, s32);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
 void func_150C44A4(TimedEffect *arg0) {
@@ -217,7 +217,7 @@ void func_150C44A4(TimedEffect *arg0) {
     if (enabled) {
         state->field08 += (0.12900001f + random_fraction() * 0.117000006f) * gFrameTimeStep;
         while (state->field08 > 1.0f) {
-            func_151C36D8(&pos, arg0->unk_0C, arg0->link.group);
+            spark_burst_small_create(&pos, arg0->unk_0C, arg0->link.group);
             state->field08 -= 1.0f;
         }
     }

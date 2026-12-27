@@ -8,7 +8,7 @@
 
 f32 cosf(f32);
 f32 sinf(f32);
-s32 func_15060BA4(void *, s32);
+s32 player_add_health(void *, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 void func_1508EE0C(u16, s32);
@@ -48,7 +48,7 @@ void func_15119FC0(PlacedObject *arg0) {
                     actorY = gActors[i].y_position;
                     if (actorY < (f32)arg0->y + 80.0f && (f32)arg0->y - 80.0f < actorY + (f32)height &&
                         gActors[i].health > 0) {
-                        if (func_15060BA4(&gActors[i], 1) != 0) {
+                        if (player_add_health(&gActors[i], 1) != 0) {
                             if (arg0->settings.w != 0) {
                                 arg0->unk_84.w = ((arg0->settings.w >> 16) & 0xFFFF) * 60;
                                 arg0->flags70 |= 4;

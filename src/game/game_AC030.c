@@ -473,7 +473,7 @@ typedef struct GameAC030Playback {
 
 void player_die(void *, s32);
 
-void func_1507F640(void) {
+void player_play_idle(void) {
     GameAC030Playback *playback;
     const GameAC030Frame *frame;
     GameAC030AnimationState *animation;

@@ -224,7 +224,7 @@ void timed_effect_actor_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-s32 func_1510F8CC(s32);
+s32 material_get_kind(s32);
 s32 actor_get_effect_selector_callback_index(Actor *);
 s32 ground_material_get_effect_kind(u32);
 void actor_start_effect_handler(Actor *, s32);
@@ -243,7 +243,7 @@ void actor_start_ground_effect(Actor *actor, s32 arg1) {
         s32 index = actor_get_effect_selector_callback_index(actor);
 
         if (D_8008A084[index] != NULL) {
-            result = D_8008A084[index](ground_material_get_effect_kind(func_1510F8CC(actor->groundMaterial)), actor);
+            result = D_8008A084[index](ground_material_get_effect_kind(material_get_kind(actor->groundMaterial)), actor);
 
             if (result != -1) {
                 entry = &D_8008A0B4[result];
@@ -1225,7 +1225,7 @@ s32 func_15143DA8(s32 *arg0, s32 arg1, s32 arg2) {
 s32 func_15143E08(u16 *arg0) {
     return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
 }
-s16 func_15143E24(Actor *arg0) {
+s16 actor_get_aim_heading(Actor *arg0) {
     ActorExtension *extension;
 
     extension = arg0->extension;
@@ -1991,7 +1991,7 @@ typedef struct {
 
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
-void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
+void actor_get_aim_vectors(Game145740Actor *arg0, Vec3f *arg1,
                    Vec3f *arg2, Vec3f *arg3, f32 arg4) {
     s16 yaw;
     s16 pitchScale = 200;
@@ -2058,9 +2058,9 @@ void vector_to_yaw_pitch(Vec3f *arg0, f32 *arg1, f32 *arg2) {
 f32 func_15145A0C(f32 arg0, f32 arg1, f32 arg2) {
     return D_800A548C[(s32) (arg0 * arg2 * 100.0f)] * arg1;
 }
-void func_15053694(Actor *);
+void actor_die_with_fade(Actor *);
 
-void func_15145A50(Actor *arg0) {
+void actor_hide_body(Actor *arg0) {
     s32 temp_v0;
     ActorExtension *extension;
 
@@ -2073,7 +2073,7 @@ void func_15145A50(Actor *arg0) {
                 extension->currentAction = 0;
             }
         } else {
-            func_15053694(arg0);
+            actor_die_with_fade(arg0);
         }
     }
 }
@@ -2318,9 +2318,9 @@ s32 vector_get_perpendiculars(f32 *direction, Vec3f *first,
     }
     return 1;
 }
-s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32,
+s32 lights_draw_nearest(s32, s32, s32, s32, s32, s32, s32, s32,
                    s32, void *, s32, s32, s32, s32);
-s32 func_1515E544(s32, s32, u8, u8, void *);
+s32 lights_write_commands(s32, s32, u8, u8, void *);
 
 s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
                    u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
@@ -2343,17 +2343,17 @@ s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
             }
             switch (arg2) {
                 case 1:
-                    gdl = func_1515E544(gdl, (s32)arg3->viewLights[viewport],
+                    gdl = lights_write_commands(gdl, (s32)arg3->viewLights[viewport],
                         arg3->lightCounts[0], arg3->lightCounts[1], arg3->ambientLight);
                     break;
                 case 2:
-                    gdl = func_1515E544(gdl, D_800D9E10[viewport],
-                        D_800D9E20, D_800D9E21,
-                        &D_800D9BD0[viewport][gFrameBufferIndex]);
+                    gdl = lights_write_commands(gdl, gLevelLightBuffers[viewport],
+                        gLevelLightMax, gLevelLightCount,
+                        &gLevelAmbientLights[viewport][gFrameBufferIndex]);
                     break;
                 default:
                 case 0:
-                    gdl = func_1515D914(gdl, viewport, (s32)arg6[0],
+                    gdl = lights_draw_nearest(gdl, viewport, (s32)arg6[0],
                         (s32)arg6[1], (s32)arg6[2], arg8, model,
                         arg1->maxLights, data, &arg1->count, arg1->mask,
                         0, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), 0);

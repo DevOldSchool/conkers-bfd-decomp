@@ -9,7 +9,7 @@
  */
 
 f32 math_atan2(f32, f32);
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 
 typedef struct Game1114C0Payload {
     u8 unk_00[0x30];
@@ -26,7 +26,7 @@ void func_150E4010(void *arg0) {
 
     temp_v0 = (Game1114C0Payload *)((BeamEffect *)arg0 + 1);
     if (((Game1114C0Payload *)((BeamEffect *)arg0 + 1))->unk_A4 != 0) {
-        func_1505D1C4(temp_v0->position.x,
+        area_attack_apply(temp_v0->position.x,
                       temp_v0->position.y,
                       temp_v0->position.z,
                       temp_v0->unk_A4 | 0x60000,

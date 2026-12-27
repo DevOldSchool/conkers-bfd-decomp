@@ -247,7 +247,7 @@ void sprite_effect_update(Game15D730Particle *arg0) {
 }
 s32 view_project_point(f32 *, f32 *, f32 *, f32 *, f32 *, u8);
 void func_1513164C(s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, s16 *, Game15D730ColorState *);
-void func_1515E888(s32, s32, s32, s32, s32, u8 *, u32, s32);
+void light_tint_color_at(s32, s32, s32, s32, s32, u8 *, u32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -378,7 +378,7 @@ Gfx *sprite_effect_draw(Gfx *gdl, Game15D730ColorState *arg1, s16 arg2) {
                     u8 color[4];
 
                     func_1513137C(&red, &green, &blue, &alpha, arg1);
-                    func_1515E888(arg2, position.x, position.y, position.z, 0xFF, color, 0, 0);
+                    light_tint_color_at(arg2, position.x, position.y, position.z, 0xFF, color, 0, 0);
                     envRed = color[0];
                     envGreen = color[1];
                     envBlue = color[2];

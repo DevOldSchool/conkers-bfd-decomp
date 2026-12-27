@@ -63,7 +63,7 @@ typedef struct SweepEffect {
     f32 speed;              // units per 1/60 s
     f32 startY;             // position.y at the start; nothing reads it
     struct Actor *targetActor;  // target follows this actor while it is not NULL
-    s32 unk_40;             // handed to func_151C229C for each shot
+    s32 unk_40;             // handed to bullet_create for each shot
     s32 overrunTimer;       // time left, in 1/60 s, after the point has passed an actor; 0 before
     u8 index;               // in D_800D99D0; also 0 when all eight places were taken, and then the object is not in the table
     u8 unk_49;
@@ -1670,7 +1670,7 @@ typedef struct Game127060BurstGlow {
     u8 pad15[3];
 } Game127060BurstGlow;
 
-/* The payload of the beams of func_15102B38, held between two joints of an actor. */
+/* The payload of the beams of muzzle_flash_create, held between two joints of an actor. */
 typedef struct Game130240Link {
     EffectOwner owner;
     s32 matrixOffset;
@@ -1962,7 +1962,7 @@ typedef struct Game3E890Controller {
     LightEffect *light;
 } Game3E890Controller;
 
-/* Payload of an effect of type 0x3F: func_151D5404 copies it behind the effect, rumble_effect_update_distance reads it. */
+/* Payload of an effect of type 0x3F: explosion_rumble_create copies it behind the effect, rumble_effect_update_distance reads it. */
 typedef struct Game200930EventPayload {
     Vec3f position;
     f32 value1;             // full strength up to this distance

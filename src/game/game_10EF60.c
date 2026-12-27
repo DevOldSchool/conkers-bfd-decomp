@@ -139,9 +139,9 @@ f32 math_sin(f32);
 f32 vector_dot(f32 *, f32 *);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
-s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
+s32 shot_hit_first_actor(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32);
-s32 func_1510F8CC(s32);
+s32 material_get_kind(s32);
 s32 guRandom(void);
 
 void func_150E1D14(void *arg0) {
@@ -265,7 +265,7 @@ void func_150E1D14(void *arg0) {
                             hitAlpha = 1.0f;
                             index = (u32)(hit - (s32)gCollisionTriangles) / 12;
                             if (index >= 0 && index < gCollisionTriangleCount && gCollisionSurfaceFlags != NULL) {
-                                surface = func_1510F8CC(gCollisionSurfaceFlags[index]);
+                                surface = material_get_kind(gCollisionSurfaceFlags[index]);
                             }
                         }
                     }
@@ -334,7 +334,7 @@ void func_150E1D14(void *arg0) {
         }
         if (effect->fieldFE == 1) {
             ownerIndex = effect->owner != NULL ? effect->owner - gActors : 0;
-            func_150E1570((u8 *)effect->owner, effect->x, effect->y, effect->z, effect->x + x, effect->y + y, effect->z + z,
+            shot_hit_first_actor((u8 *)effect->owner, effect->x, effect->y, effect->z, effect->x + x, effect->y + y, effect->z + z,
                           ownerIndex, 0);
         }
         effect->x += x;

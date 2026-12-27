@@ -21,7 +21,7 @@ typedef struct {
     f32 pending;
 } Game1D3AB0State;
 
-void func_1508B20C(f32, f32, f32, f32);
+void bot_add_danger_area(f32, f32, f32, f32);
 f32 math_wrap_range(f32, f32, f32);
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
@@ -34,7 +34,7 @@ s32 func_151A6600(u8 *arg0) {
 
     state = (Game1D3AB0State *)((BeamEffect *)arg0 + 1);
     if (arg0[0x127] != 0) {
-        func_1508B20C(((BeamEffect *)arg0)->position.x, ((BeamEffect *)arg0)->position.y, ((BeamEffect *)arg0)->position.z, 500.0f);
+        bot_add_danger_area(((BeamEffect *)arg0)->position.x, ((BeamEffect *)arg0)->position.y, ((BeamEffect *)arg0)->position.z, 500.0f);
     }
     state->angle += state->speed * gFrameTimeStep;
     state->angle = math_wrap_range(state->angle, 2048.0f, 0.0f);

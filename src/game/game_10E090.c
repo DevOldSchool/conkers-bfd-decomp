@@ -9,10 +9,10 @@
 void cutscene_move_actor(void *, s32, s32);
 s32 func_150535F4(u8 *);
 void actor_run_script_movement(u8 *);
-void func_150585F0(u8 *, f32);
-void func_15059140(Actor *);
+void actor_update_stunned(u8 *, f32);
+void actor_update_physics(Actor *);
 u8 actor_turn_towards(u8 *, u8, u16);
-void func_1506E8D8(void);
+void actor_event_play_channel1_to_1800(void);
 
 void func_150E0BE0(Actor *actor) {
     s32 counter;
@@ -42,7 +42,7 @@ void func_150E0BE0(Actor *actor) {
         if (actor->counter5 >= 0x3D) {
             gActorEventParameter = 0xFF020133;
             gActorCurrent = gActors;
-            func_1506E8D8();
+            actor_event_play_channel1_to_1800();
             gActorCurrent = actor;
         }
         actor->counter5 = 0;
@@ -57,10 +57,10 @@ void func_150E0BE0(Actor *actor) {
     if (actor->stunned == 0) {
         actor_run_script_movement((u8 *)actor);
     } else {
-        func_150585F0((u8 *)actor, 0.05f);
+        actor_update_stunned((u8 *)actor, 0.05f);
     }
     actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140(actor);
+    actor_update_physics(actor);
     actor->unk_BC = actor->x_position - actor->old_x_position;
     actor->unk148 = actor->z_position - actor->old_z_position;
     if (func_150535F4((u8 *)actor) == 0) {

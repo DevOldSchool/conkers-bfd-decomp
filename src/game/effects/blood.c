@@ -31,7 +31,7 @@ typedef struct BloodA24CLookup {
  *
  * First run, indexed by the profile number actor_get_fragment_effect_profile_index gives an actor's model (0 to 19): D_80089A20
  * points to the 20 lists of fragment model ids, D_800A3F14 gives their lengths and D_800A3F64 the
- * variant passed on with each; D_800A3C30 holds the fragment scales, all 1.0 (func_15136C3C,
+ * variant passed on with each; D_800A3C30 holds the fragment scales, all 1.0 (actor_burst_into_parts,
  * func_1513783C; game_1028F0 reads the lists and lengths as well).
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
@@ -846,7 +846,7 @@ f32 func_15135670(s32 arg0) {
  * Eight elements also have a name of their own (D_800A3FF8 and the others in include/globals.h): declarations
  * without a definition, which the link places at the address in the name, the start of the element noted here.
  * They stay because the ROM loads the address of each compared element on its own; written &D_800A3FD8[n], the
- * compiler keeps the table's address in a register and func_15136C3C compiles to other code. A form to replace
+ * compiler keeps the table's address in a register and actor_burst_into_parts compiles to other code. A form to replace
  * if a natural one is found: docs/evidence/data-layout/game_blood_fragment_profiles.md. */
 const FragmentProfile D_800A3FD8[20] = {
     { { 0.0f, 30.0f, 8.0f }, 58, 0 },  /* 0 */
@@ -1516,7 +1516,7 @@ void func_151A9834(Vec3f *, f32, f32, void *, s32, u8, s8 *, u8, s32);
 void func_151C61A0(s32, s32, u8, s32);
 void func_1513A48C(Vec3i *, u8, s32);
 
-void func_15136C3C(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
+void actor_burst_into_parts(Actor *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                    u8 arg5, u8 arg6, s32 group) {
     Vec3f position;
     f32 unused0;
@@ -1682,7 +1682,7 @@ void blood_create_hit(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, u8 arg3, u8 arg4, s
 }
 
 void blood_create_hit(Vec3f *, Vec3f *, Vec3f *, u8, u8, s32);
-void func_151C329C(void *, u8, s32);
+void spark_burst_create(void *, u8, s32);
 void func_151C577C(Vec3f *, Vec3f *, Vec3f *, u8, u8, u8, u8, s32);
 
 void actor_create_hit_effects(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
@@ -1759,7 +1759,7 @@ void actor_create_hit_effects(Actor *arg0, Vec3f *arg1, Vec3f *arg2,
             func_151C577C(arg1, arg2, arg3, 1, 1, 1, arg4, group);
             return;
         case 2:
-            func_151C329C(arg1, arg4, group);
+            spark_burst_create(arg1, arg4, group);
             return;
         case 3:
             blood_create_hit(arg1, arg2, arg3, 1, arg4, group);
@@ -1781,7 +1781,7 @@ typedef void *(*Blood3783CSpawn)(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32,
                                  s32, s32, s32, f32, s32, s32, s32, s32);
 
 s32 vector_is_in_world(f32 *);
-void func_15145A50(void *);
+void actor_hide_body(void *);
 void *func_151B5BF0(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 void *func_151B6010(Vec3f *, Vec3f *, f32, Vec3f *, Vec3f *, f32, s16, u8, s32, f32, u8, u8, u8, s32);
 
@@ -1861,7 +1861,7 @@ void func_1513783C(Blood36C3CActor *arg0, u8 arg1, s32 group) {
                   &spin, 0.0f, 1000, 0xFF, 0xFF, 1.0f, 3, 0, arg1, group);
         }
     }
-    func_15145A50(arg0);
+    actor_hide_body(arg0);
 }
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 vector_get_perpendiculars(void *, void *, void *);

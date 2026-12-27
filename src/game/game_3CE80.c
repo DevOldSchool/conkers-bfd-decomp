@@ -85,9 +85,9 @@ void level_w1_cog_land_init(void) {
     D_800DCDA4 = gAmbientLightColor[0];
     D_800DCDA8 = gAmbientLightColor[1];
     D_800DCDAC = gAmbientLightColor[2];
-    D_800DCDB0 = D_800DCD28[0];
-    D_800DCDB4 = D_800DCD28[1];
-    D_800DCDB8 = D_800DCD28[2];
-    D_800DCDBC = D_800DCD3C;
-    D_800DCDC0 = D_800DCD3D;
+    D_800DCDB0 = gDirectionalAmbientColor[0];
+    D_800DCDB4 = gDirectionalAmbientColor[1];
+    D_800DCDB8 = gDirectionalAmbientColor[2];
+    D_800DCDBC = gDirectionalLightAmount;
+    D_800DCDC0 = gDirectionalAmbientAmount;
 }

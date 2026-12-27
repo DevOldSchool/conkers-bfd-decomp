@@ -266,7 +266,7 @@ typedef struct Game11C2B0Hit {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 
 s32 func_150EF38C(Game11C2B0Beam *arg0) {
@@ -320,7 +320,7 @@ s32 func_150EF38C(Game11C2B0Beam *arg0) {
             position[1] = arg0->start.y;
             position[2] = arg0->start.z;
         }
-        func_15081690(actor, arg0->start.x, arg0->start.y, arg0->start.z,
+        shot_cast_ray(actor, arg0->start.x, arg0->start.y, arg0->start.z,
                       link->direction.x, link->direction.y, link->direction.z,
                       &hit, link->distance, 1, 0, 1, 4, 0, 0);
         if (hit.count >= 2) {

@@ -183,9 +183,9 @@ typedef struct Game191C30Motion {
     f32 firstDuration, holdDuration, secondDuration;
 } Game191C30Motion;
 
-void *func_15165628(struct Game191C30Motion *, u8, s8, s32, s32, s32);
+void *camera_shake_effect_create_from(struct Game191C30Motion *, u8, s8, s32, s32, s32);
 
-void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
+void *camera_shake_effect_create(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
     switch (arg0) {
     case 7: {
         Game191C30Motion motion;
@@ -205,7 +205,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 4.0f;
         motion.holdDuration = 10.0f;
         motion.secondDuration = 16.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, group);
+        return camera_shake_effect_create_from(&motion, arg1, -1, 0, arg3, group);
     }
     case 0: {
         Game191C30Motion motion;
@@ -225,7 +225,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 6.0f;
         motion.holdDuration = 17.0f;
         motion.secondDuration = 48.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, group);
+        return camera_shake_effect_create_from(&motion, arg1, -1, 0, arg3, group);
     }
     case 1: {
         Game191C30Motion motion;
@@ -245,7 +245,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 3.0f;
         motion.holdDuration = 5.0f;
         motion.secondDuration = 30.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, group);
+        return camera_shake_effect_create_from(&motion, arg1, -1, 0, arg3, group);
     }
     case 2: {
         Game191C30Motion motion;
@@ -265,7 +265,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 2.0f;
         motion.holdDuration = 27.0f;
         motion.secondDuration = 15.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, group);
+        return camera_shake_effect_create_from(&motion, arg1, -1, 0, arg3, group);
     }
     case 3: {
         Game191C30Motion motion;
@@ -285,7 +285,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 15.0f;
         motion.secondDuration = 12.0f;
-        return func_15165628(&motion, arg1, -1, 0, arg3, group);
+        return camera_shake_effect_create_from(&motion, arg1, -1, 0, arg3, group);
     }
     case 4: {
         Game191C30Motion motion;
@@ -305,7 +305,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 3.0f;
         motion.secondDuration = 45.0f;
-        return func_15165628(&motion, arg1, 0, 0, arg3, group);
+        return camera_shake_effect_create_from(&motion, arg1, 0, 0, arg3, group);
     }
     case 5: {
         Game191C30Motion motion;
@@ -326,7 +326,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 5.0f;
         motion.secondDuration = 25.0f;
-        result = func_15165628(&motion, arg1, 1, 0x18, arg3, group);
+        result = camera_shake_effect_create_from(&motion, arg1, 1, 0x18, arg3, group);
 
         if (result != NULL) {
             memcpy(&result->unk_108, arg2, 0x18);
@@ -352,7 +352,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
         motion.firstDuration = 5.0f;
         motion.holdDuration = 5.0f;
         motion.secondDuration = 25.0f;
-        result = func_15165628(&motion, arg1, 1, 0x18, arg3, group);
+        result = camera_shake_effect_create_from(&motion, arg1, 1, 0x18, arg3, group);
 
         if (result != NULL) {
             memcpy(&result->unk_108, arg2, 0x18);
@@ -365,7 +365,7 @@ void *func_15164F0C(u8 arg0, u8 arg1, void *arg2, u8 arg3, s32 group) {
 
 void *func_15164780(Game191C30Header *, s32, u8, s32);
 
-void *func_15165628(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 group) {
+void *camera_shake_effect_create_from(Game191C30Motion *arg0, u8 arg1, s8 arg2, s32 arg3, s32 arg4, s32 group) {
     Game191C30Header header;
     Game191C30Payload payload;
     f32 firstInverse;

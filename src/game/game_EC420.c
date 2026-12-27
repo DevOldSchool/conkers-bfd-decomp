@@ -323,7 +323,7 @@ void func_150BF760(u8 *arg0) {
 }
 
 void func_1508EE0C(u16, u16);
-void *func_15164F0C(u8, u8, void *, u8, s32);
+void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void func_1518B6B0(f32, f32, f32, u8, s32);
 void func_1518CD20(void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
@@ -372,7 +372,7 @@ void func_150BFA7C(PlacedObject *lift) {
         func_1518B6B0(gActors[0].x_position, gActors[0].y_position,
                       gActors[0].z_position, 255, 0);
         if (state == 0) {
-            func_15164F0C(3, D_800BE9EB, NULL, 255, 0);
+            camera_shake_effect_create(3, D_800BE9EB, NULL, 255, 0);
             pulse.flags = 1;
             pulse.timer = 60;
             pulse.viewMask = 1;
@@ -502,7 +502,7 @@ typedef struct GameEC420Spawn {
     f32 field68;
 } GameEC420Spawn;
 
-void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
+void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void sprite_effect_emit(GameEC420Spawn *, u8, u8, s32);
 
 void func_150BFFE0(Actor *arg0) {
@@ -512,7 +512,7 @@ void func_150BFFE0(Actor *arg0) {
     position[0] = arg0->x_position;
     position[1] = arg0->groundY + 70.0f;
     position[2] = arg0->z_position;
-    func_15136C3C(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
+    actor_burst_into_parts(arg0, 0, 0, 1, 0, 0, 0xFF, 1);
     spawn.field00 = 0x11;
     spawn.field02 = 7;
     spawn.field04 = 0x6C;

@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_isolated_selectors_and_calls.md
  */
 
-void func_1505E0C4(Actor *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
+void animation_start(Actor *, AnimationRoute *, struct197 *, s32, s32, s32, s32,
                    f32, f32, f32, f32, s32);
 
 void *memory_alloc(s32, s32, s32, s32);
@@ -52,7 +52,7 @@ void func_1503F4B0(AttachedModel *model) {
 
 void func_1503F5B8(AttachedModel *arg0, s32 arg1, s32 arg2, f32 animationSpeed,
                    f32 arg4, s32 arg5) {
-    func_1505E0C4(0, 0, &arg0->animation, 0, arg1, arg2, arg0->animationSet, animationSpeed,
+    animation_start(0, 0, &arg0->animation, 0, arg1, arg2, arg0->animationSet, animationSpeed,
                   arg4, 0.0f, 0.0f, arg5);
 }
 void bzero(void *, s32);

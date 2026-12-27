@@ -851,7 +851,7 @@ s32 func_151D10E4(Actor *arg0, s32 arg1, u8 arg2) {
     matrix_transform_offset(&D_800AAF9C[arg2].x, (f32 *)arg1, (s32)arg0->jointMatrices);
     return 1;
 }
-s32 func_1510F8CC(s32);
+s32 material_get_kind(s32);
 void func_151D13E0();
 void func_151D1448(struct TimedEffect *);
 
@@ -881,7 +881,7 @@ void func_151D1138(TimedEffect *arg0) {
     packet->default_position.y = packet->callback_position.y - packet->position.y;
     packet->default_position.z = packet->callback_position.z - packet->position.z;
     packet->field_30 = vector_length(&packet->default_position);
-    mode = func_1510F8CC(actor->groundMaterial);
+    mode = material_get_kind(actor->groundMaterial);
     if (packet->field_30 > 300.0f || packet->field_30 <= 0.0f ||
         actor->heightAboveGround != 0.0f || actor->in_water != 0 ||
         mode == 5 || mode == 6 || mode == 9 || mode == 13 || mode == 14) {

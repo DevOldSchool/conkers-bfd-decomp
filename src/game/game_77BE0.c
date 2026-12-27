@@ -312,7 +312,7 @@ void func_1504AF10(Game77BE0AttachmentActor *arg0, s32 arg1, s32 arg2) {
     }
 }
 void func_15052408(void *);
-void func_15059444(s32);
+void actor_update_water_current(s32);
 void actor_play_sound(s32, void *);
 void player_die(void *, s32);
 f32 func_1505210C(void *, f32, f32, f32 *, f32);
@@ -378,7 +378,7 @@ f32 func_1504B0FC(Actor *arg0, f32 arg1) {
         if (((Game77BE0Inner *)arg0->extension)->unk_21 != 0) {
             target = 0.0f;
         }
-        func_15059444((s32)arg0);
+        actor_update_water_current((s32)arg0);
         if ((arg0->stunned != 0 && (arg0->health != 0 || arg0->y_velocity >= 60.0f)) ||
             arg0->animationId.uh == 0x262) {
             return 0.0f;
@@ -731,7 +731,7 @@ void func_1504BE2C(Game77BE0State *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
     }
 }
 
-void func_1507F640(void);
+void player_play_idle(void);
 
 s32 func_1504C078(void) {
     ActorExtension *extension;
@@ -739,7 +739,7 @@ s32 func_1504C078(void) {
     extension = gActorCurrent->extension;
     if (extension->unk58 != 1) {
         extension->unk59 = 0;
-        func_1507F640();
+        player_play_idle();
     }
     return 0x3E7;
 }
@@ -958,7 +958,7 @@ void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
  * start is fixed by a reference; the end is game_83300's first read at 0x800860C0). actors_update calls the level's
  * callbacks before and after each actor's update, and between them the callback of the actor's interaction
  * state; game_43760 clears the first word, and game_49D30 calls entries 4 and 27 of the state table.
- * The state table has 43 entries: func_15053430 of game_808E0 stores state 0x2A, so entry 42 is used, and the
+ * The state table has 43 entries: actor_die of game_808E0 stores state 0x2A, so entry 42 is used, and the
  * table ends exactly at game_83300's data. States 0x2C to 0x2E, which game_71820 and game_A9820 test, would
  * index past it, so they cannot reach this dispatch.
  * Evidence: docs/evidence/data-layout/game_unit_data.md

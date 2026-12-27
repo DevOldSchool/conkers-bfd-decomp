@@ -14,14 +14,14 @@ typedef struct Game1C1150Event {
 } Game1C1150Event;
 
 void collision_get_actor_ground(void *, void *);
-void func_151C329C(f32 *, u8, s32);
+void spark_burst_create(f32 *, u8, s32);
 void func_151DC260(f32 *, void *, u8, u8, s32);
 void func_151DC484(f32 *, void *, u8, u8, s32);
 u32 osGetCount(void);
 void zone_check_actor(void *);
 s32 zone_test_actor(Actor *, Zone *, s32);
 
-void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
+void actor_create_wound_spray(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
     f32 pos[3];
     u8 hit[0x24];
     u8 kind;
@@ -50,7 +50,7 @@ void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
     }
     // RULE-EXCEPTION: redundant tests, the reference compares 0x6, 0x5 and 0x25 twice (0x15193D74/0x15193D7C, 0x15193FB4/0x15193FBC, 0x1519421C/0x15194224 beq $v1,$v0); dropping the repeats scores 710 / 685 / 615
     if (arg0->type == 0x6 || arg0->type == 0x6 || arg0->type == 0x9 || arg0->type == 0xC || arg0->type == 0xF || arg0->type == 0x10 || arg0->type == 0x12 || arg0->type == 0x17 || arg0->type == 0x1B || arg0->type == 0x1E || arg0->type == 0x28 || arg0->type == 0x29 || arg0->type == 0x2A || arg0->type == 0x2B || arg0->type == 0x2C || arg0->type == 0x2D || arg0->type == 0x2E || arg0->type == 0x30 || arg0->type == 0x34 || arg0->type == 0x38 || arg0->type == 0x3A || arg0->type == 0x41 || arg0->type == 0x42 || arg0->type == 0x4B || arg0->type == 0x46 || arg0->type == 0x47 || arg0->type == 0x49 || arg0->type == 0x4A || arg0->type == 0x4C || arg0->type == 0x4D || arg0->type == 0x4E || arg0->type == 0x4F || arg0->type == 0x51 || arg0->type == 0x52 || arg0->type == 0x55 || arg0->type == 0x56 || arg0->type == 0x5D || arg0->type == 0x60 || arg0->type == 0x61 || arg0->type == 0x62 || arg0->type == 0x63 || arg0->type == 0x66 || arg0->type == 0x67 || arg0->type == 0x6F || arg0->type == 0x70 || arg0->type == 0x73 || arg0->type == 0x77 || arg0->type == 0x7B || arg0->type == 0x7D || arg0->type == 0x7E || arg0->type == 0x7F || arg0->type == 0x82 || arg0->type == 0x83 || arg0->type == 0x84 || arg0->type == 0x89 || arg0->type == 0x8C || arg0->type == 0x8E || arg0->type == 0x8F || arg0->type == 0x91 || arg0->type == 0x94 || arg0->type == 0x9E || arg0->type == 0xA1 || arg0->type == 0xA6 || arg0->type == 0xAB || arg0->type == 0xAC || arg0->type == 0xB2 || arg0->type == 0xB4 || arg0->type == 0xB7 || arg0->type == 0xB8 || arg0->type == 0xB9) {
-        func_151C329C(pos, arg2, group);
+        spark_burst_create(pos, arg2, group);
         return;
     }
     if (arg0->type == 0x5 || arg0->type == 0x5 || arg0->type == 0x7 || arg0->type == 0x13 || arg0->type == 0x20 || arg0->type == 0x23 || arg0->type == 0x44 || arg0->type == 0x5A || arg0->type == 0x5C || arg0->type == 0x5E || arg0->type == 0x5F || arg0->type == 0x6D || arg0->type == 0x74 || arg0->type == 0x75 || arg0->type == 0x78 || arg0->type == 0x7A || arg0->type == 0x8A || arg0->type == 0x8D || arg0->type == 0xAD || arg0->type == 0xAE || arg0->type == 0xAF || arg0->type == 0xB1) {
@@ -75,11 +75,11 @@ void func_15193CA0(Game1C1150Event *arg0, u8 arg1, u8 arg2, s32 group) {
 
 
 
-void func_151942B0(s32 arg0, s32 arg1, s32 arg2) {
-    func_15193CA0((Game1C1150Event *)arg1, 0, 0xFF, 1);
+void actor_impact_wound_spray(s32 arg0, s32 arg1, s32 arg2) {
+    actor_create_wound_spray((Game1C1150Event *)arg1, 0, 0xFF, 1);
 }
-void func_151942E8(s32 arg0, s32 arg1, s32 arg2) {
-    func_15193CA0((Game1C1150Event *)arg1, 1, 0xFF, 1);
+void actor_impact_wound_spray_small(s32 arg0, s32 arg1, s32 arg2) {
+    actor_create_wound_spray((Game1C1150Event *)arg1, 1, 0xFF, 1);
 }
 
 void *joint_emitter_create_preset(Game1C1150Event *, s16, s16, u8, u8, s32, const void *);
@@ -324,11 +324,11 @@ void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2) {
         arg1->timer_state->timer = 0x4B0;
     }
 }
-void func_1507DE4C(void *);
+void actor_hide_head(void *);
 void func_151949F4(s32 arg0, Game1C1150ActorState *arg1, s32 arg2);
 
 void func_15194A68(s32 arg0, s32 arg1, s32 arg2) {
-    func_1507DE4C((void *) arg1);
+    actor_hide_head((void *) arg1);
     func_15138BC0(arg1, 0xFF, 1);
     func_151949F4(0, (Game1C1150ActorState *)arg0, arg1);
 }
@@ -355,7 +355,7 @@ void func_15194AB4(Actor *arg0) {
     }
 }
 void func_15138120(void *, s32, u8);
-void func_15136C3C();
+void actor_burst_into_parts();
 
 /*
  * The shared effect-profile index is used by the guarded func_15138120 call.
@@ -368,28 +368,28 @@ void func_15194B1C(void *arg0) {
     if (effectProfileIndex != 0x63) {
         func_15138120(arg0, effectProfileIndex, 0);
     }
-    func_15136C3C(arg0, 1, 1, 1, 1, 1, 0xFF, 1);
+    actor_burst_into_parts(arg0, 1, 1, 1, 1, 1, 0xFF, 1);
     func_15194AB4(arg0);
 }
 void func_15194B1C(void *);
 
 void func_15194B94(s32 arg0, Actor *arg1, s32 arg2) {
     if (arg1->id == 0x53) {
-        func_151942B0(arg0, (s32)arg1, arg2);
+        actor_impact_wound_spray(arg0, (s32)arg1, arg2);
         return;
     }
     func_15194B1C(arg1);
     func_151949F4(1, (Game1C1150ActorState *)arg0, (s32)arg1);
 }
-void func_15145A50(u8 *);
+void actor_hide_body(u8 *);
 void player_die(void *, s32);
 void func_15063B64(void *);
 
-void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
+void actor_impact_gib(s32 arg0, void *arg1, s8 *arg2) {
     switch (((Actor *)arg1)->id) {
     case 0x16:
-        func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50(arg1);
+        actor_burst_into_parts(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
+        actor_hide_body(arg1);
         /* fallthrough */
     case 0x7C:
         if (((Actor *)arg1)->parentIndexPlusOne != 0) {
@@ -429,8 +429,8 @@ void func_15194BF0(s32 arg0, void *arg1, s8 *arg2) {
     case 0xB1:
     case 0xB2:
     case 0xB4:
-        func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50(arg1);
+        actor_burst_into_parts(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
+        actor_hide_body(arg1);
         player_die(arg1, 6);
         if (((Actor *)arg1)->extension != NULL && ((Actor *)arg1)->extension->grenadeThrowStage != 0) {
             func_15063B64(arg1);
@@ -494,7 +494,7 @@ void func_15194EA8(s32 arg0, Actor *actor, s32 arg2) {
                       actor->camera->viewIndex,
                       0xFF, 1);
     }
-    func_15194BF0(arg0, actor, &locals.sp37);
+    actor_impact_gib(arg0, actor, &locals.sp37);
 }
 typedef struct Game1C1150Position {
     u8 pad0[0x14];
@@ -503,7 +503,7 @@ typedef struct Game1C1150Position {
     f32 z;
 } Game1C1150Position;
 
-void func_151C0098();
+void explosion_create_on_actor();
 
 void func_15194F48(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     f32 position[3];
@@ -511,9 +511,9 @@ void func_15194F48(s32 arg0, Game1C1150Position *arg1, s32 arg2) {
     position[0] = arg1->x;
     position[1] = arg1->y + 50.0f;
     position[2] = arg1->z;
-    func_151C0098(&position[0], arg1, 1, 0xFF, 1);
-    func_15136C3C(arg1, 0, 0, 1, 0, 0, 0xFF, 1);
-    func_15145A50((u8 *)arg1);
+    explosion_create_on_actor(&position[0], arg1, 1, 0xFF, 1);
+    actor_burst_into_parts(arg1, 0, 0, 1, 0, 0, 0xFF, 1);
+    actor_hide_body((u8 *)arg1);
     player_die((u8 *)arg1, 6);
 }
 void *memcpy(void *, const void *, u32);
@@ -722,8 +722,8 @@ void func_15195650(u8 *arg0, s32 arg1, s32 arg2) {
 }
 void func_15195698(Actor *arg0, Actor *arg1, s32 arg2) {
     if ((arg1->health == 0) && (arg1->playerIndex != 0xFF)) {
-        func_15136C3C(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50((u8 *)arg1);
+        actor_burst_into_parts(arg1, 1, 1, 1, 1, 0, 0xFF, 1);
+        actor_hide_body((u8 *)arg1);
         player_die(arg1, 6);
     }
     if (arg0->id == 0x47) {

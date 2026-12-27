@@ -1994,7 +1994,7 @@ s32 func_151B1828(u8 *);
 s32 func_1514B87C(BeamEffect *);
 s32 func_150CD17C(void *);
 s32 func_150C308C(void *);
-s8 func_151C2734(void *);
+s8 bullet_update(void *);
 s32 func_150AE35C(s32);
 s32 func_151C82D0(BeamEffect *);
 s32 func_151B85AC(void *);
@@ -2072,7 +2072,7 @@ void * func_151B14AC(u8 *, s16);
 void * func_150CD59C(void *, s16);
 void * func_151019C4(void *, s16);
 void * func_15101F50(u8 *, s32);
-void * func_151C2AD0(void *, s16);
+void * bullet_write_vertices(void *, s16);
 void * func_150AE36C(BeamEffect *, s16);
 void * func_15102EB8(void *, s16);
 void * func_151C7E98(void *, s16);
@@ -2167,7 +2167,7 @@ s32 (*gBeamEffectUpdateCallbacks[])(void *) = {
     (Game169510Update)func_150CD17C,
     (Game169510Update)func_150C308C,
     (Game169510Update)func_15101378,
-    (Game169510Update)func_151C2734,
+    (Game169510Update)bullet_update,
     (Game169510Update)func_150AE35C,
     (Game169510Update)beam_effect_grow,
     (Game169510Update)beam_effect_move_with_gravity,
@@ -2260,7 +2260,7 @@ Game169510Vertices gBeamEffectVertexCallbacks[] = {
     (Game169510Vertices)func_150CD59C,
     (Game169510Vertices)func_151019C4,
     (Game169510Vertices)func_15101F50,
-    (Game169510Vertices)func_151C2AD0,
+    (Game169510Vertices)bullet_write_vertices,
     (Game169510Vertices)func_150AE36C,
     (Game169510Vertices)func_15102EB8,
     (Game169510Vertices)func_1513EE14,

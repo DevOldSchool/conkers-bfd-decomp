@@ -25,13 +25,13 @@ void sound_play_at_actor_overlap(u16, void *, s32, s16, u16);
 s32 collision_find_ground(void *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
-void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
-void func_150E83AC(void *, s16, u8, s32);
+void *scorch_mark_create(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
+void smoke_column_create(void *, s16, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
-void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
-void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
-void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
-void func_151D5514(void *, u8, s32);
+void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
+void explosion_hit_actors(void *, s32, s32, s32, s32, s32, s32, s32);
+void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
+void explosion_sparks_create(void *, u8, s32);
 
 void func_150E0870(Game10DD20Object *actor, u8 arg1, s32 group) {
     Vec3f origin;
@@ -60,18 +60,18 @@ void func_150E0870(Game10DD20Object *actor, u8 arg1, s32 group) {
                 hitValid = 1;
                 impact.y = hit.height;
                 impact.z = top.z;
-                func_150E7FEC(random_fraction() * 125.0f + 204.0f, (random_u32() % 101U + 0x9B) & 0xFF,
+                scorch_mark_create(random_fraction() * 125.0f + 204.0f, (random_u32() % 101U + 0x9B) & 0xFF,
                               hit.vertices, &impact, random_u32() % 302U + 500, 0, 1, 0, 0, 0, arg1, 0);
             }
         }
-        func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
-        func_151D5334(&origin, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
-        func_151D5514(&origin, arg1, group);
-        func_151D3FF4(&origin.x, arg1, group);
-        func_150E83AC(hitValid ? &impact : &origin, random_u32() % 62U + 0x78, arg1, group);
+        explosion_rumble_create(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
+        explosion_shake_views(&origin, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
+        explosion_sparks_create(&origin, arg1, group);
+        explosion_light_create(&origin.x, arg1, group);
+        smoke_column_create(hitValid ? &impact : &origin, random_u32() % 62U + 0x78, arg1, group);
         model_effect_create_expanding(&origin, random_fraction() * 4.0f + 12.0f, 1.6409999f,
                       random_u32() % 56U + 200, 0.0f, arg1, group);
-        func_15136C3C((Actor *)actor, 1, 1, 1, 1, 0, arg1, group);
-        func_151D40D4(&origin, 0, (s32)actor, (s32)actor, 0, 0x16, 0x15, 0);
+        actor_burst_into_parts((Actor *)actor, 1, 1, 1, 1, 0, arg1, group);
+        explosion_hit_actors(&origin, 0, (s32)actor, (s32)actor, 0, 0x16, 0x15, 0);
     }
 }

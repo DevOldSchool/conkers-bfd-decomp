@@ -57,8 +57,8 @@ typedef struct Game11D830Motion {
 
 f32 random_fraction(void);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 s32 func_150F03F8(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     s32 result;
@@ -93,7 +93,7 @@ s32 func_150F03F8(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     {
         LightSettings light;
 
-        result = (s32)func_151C229C(&position, &direction, 0, NULL, 0, 0,
+        result = (s32)bullet_create(&position, &direction, 0, NULL, 0, 0,
                                     150.0f, 0.006666667f, random_fraction() * 19.0f + 38.0f,
                                     random_fraction() * 363.0f + 149.0f, 50.0f,
                                     random_u32() % 1U + 0xFF,
@@ -114,7 +114,7 @@ s32 func_150F03F8(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
                           255, 255, 255, 255, 0, 0, arg2, group);
             values[1] = (random_fraction() * 1906.0f + 969.0f) * 0.001f;
             values[0] = (random_fraction() * 911.0f + 628.0f) * 0.1f;
-            func_15102B38((s32)arg0, D_800A1670[arg1], &D_800A1640[arg1], &D_800A1658[arg1], values,
+            muzzle_flash_create((s32)arg0, D_800A1670[arg1], &D_800A1640[arg1], &D_800A1658[arg1], values,
                           random_u32() % 3U + 8, random_u32() % 1U + 0xFF,
                           random_fraction() * 2000.0f + 2000.0f,
                           (s32)&position, 255, 0, -1, arg2, group);
@@ -539,7 +539,7 @@ void func_150F1684(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
         effect_destroy(arg0);
     }
 }
-void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_150F16DC(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
     f32 position[3];
@@ -599,7 +599,7 @@ void func_150F16DC(Actor *actor, u8 arg1, u8 arg2, u8 arg3, s32 group) {
         random = random_u32();
         motion.seed = random_u32();
         angle = random_fraction();
-        func_15102B38((s32)actor, D_800A180C[variant][arg1], &D_800A168C[variant][arg2][arg1],
+        muzzle_flash_create((s32)actor, D_800A180C[variant][arg1], &D_800A168C[variant][arg2][arg1],
                       &D_800A174C[variant][arg2][arg1],
                       motion.values, random % 6U + 8, 255,
                       angle * 1877.0f + 2414.0f,
@@ -712,8 +712,8 @@ s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void model_effect_emit_each(Game15080CConfig *, const s32 *, const f32 *, s32, void *, u32, u8, u8, s8, void *, f32, u8, u8, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
-void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
-void func_151D5514(void *, u8, s32);
+void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
+void explosion_sparks_create(void *, u8, s32);
 
 typedef struct GameF1D10Actor {
     u8 unk_0[0x14];
@@ -732,12 +732,12 @@ void func_150F1D10(GameF1D10Actor *arg0, u8 arg1, s32 group) {
         position.y = arg0->position.y + 20.0f;
         position.z = arg0->position.z;
         scale = (arg0->unk_14C + arg0->unk_150) * 0.5f;
-        func_151D5404(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
-        func_151D5334(&position, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
-        func_151D5514(&position, arg1, group);
+        explosion_rumble_create(&position, 506.0f, 1013.0f, 0.0009871669f, 15, 20, arg1, group);
+        explosion_shake_views(&position, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
+        explosion_sparks_create(&position, arg1, group);
         sound_play((random_u32() & 8) + 0x2B6, 0x7FFF, 0, 0, 0,
                      (s32)position.x, (s32)position.y, (s32)position.z, 4000, 6000);
-        func_151D3FF4(&position.x, arg1, group);
+        explosion_light_create(&position.x, arg1, group);
         model_effect_create_expanding(&position, random_fraction() * 4.0f + 12.0f, 1.6409999f,
                      (f32)(random_u32() % 56U + 200), 0.0f, arg1, group);
         {

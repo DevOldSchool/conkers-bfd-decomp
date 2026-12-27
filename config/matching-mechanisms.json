@@ -3,7 +3,7 @@
   "mechanisms": [
     {
       "name": "contracts",
-      "symbols": ["func_150B2570", "func_150B3C0C", "animated_model_effect_update", "func_1514D64C", "func_1506D4F4", "func_1506D74C"],
+      "symbols": ["func_150B2570", "func_150B3C0C", "animated_model_effect_update", "func_1514D64C", "actor_event_freeze_animation", "actor_event_finish_climb_up"],
       "callees": ["line_effect_create", "func_15156388", "func_15189FF0", "actor_play_animation", "math_heading_offset", "timed_effect_send_event"],
       "reason_patterns": ["\\bABI\\b", "argument.*(?:home|spill|contract)", "(?:declaration|prototype|contract).*(?:wrong|incorrect|pointer|float|argument)", "(?:wrong|incorrect).*(?:declaration|prototype|contract)"],
       "hypothesis": "Audit the actual callee contract and affected caller family before tuning conversions or argument homes.",

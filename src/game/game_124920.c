@@ -9,7 +9,7 @@
  */
 
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
+s32 bullet_trace_path(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
 s32 vector_get_perpendiculars(void *, void *, void *);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
@@ -35,7 +35,7 @@ typedef struct Game78B4State {
     u8 unk_B1[3];
 } Game78B4State;
 
-void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
+void slow_bullet_create(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
                    f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
                    s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 group) {
     Game78B4State state;
@@ -66,7 +66,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
         }
         useSource = 1;
     }
-    if (func_151C4B0C((Game1F1F60Hit *)arg5, &state.path, arg0,
+    if (bullet_trace_path((Game1F1F60Hit *)arg5, &state.path, arg0,
                       useSource ? &sourceDir : NULL, &state.timer, arg7, arg10, (Vec3f *)arg2,
                       useTarget ? &targetDir : NULL, &state.flags, 1, arg8, arg9,
                       arg15, arg12, arg13, 0, arg17) == 0) {
@@ -155,8 +155,8 @@ typedef struct GameF81BCSpawned {
 } GameF81BCSpawned;
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void sound_update_pan(s32, s32, s32, s32);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void bullet_damage_actor(void *, s32, void *, void *, void *, s32, s32, s32, s32);
 void func_150F7F8C(void *arg0, u8 arg1, s32 arg2);
 
 s32 func_150F78B4(Game78B4Actor *arg0) {
@@ -188,11 +188,11 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
     }
     step = state->speed * dt;
     if (state->flags & 2) {
-        func_15081690(owner, arg0->position.x, arg0->position.y, arg0->position.z,
+        shot_cast_ray(owner, arg0->position.x, arg0->position.y, arg0->position.z,
                       state->path.end.x, state->path.end.y, state->path.end.z, &hit, step,
                       1, 0, !(state->flags & 4), state->kind, 0, 0);
         if (hit.type >= 2) {
-            func_151D4DAC(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->path.end,
+            bullet_damage_actor(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->path.end,
                           arg0->fieldC, arg0->group);
             if (state->flags & 1) {
                 func_150F7F8C(&hit.hit, arg0->fieldC, arg0->group);
@@ -307,7 +307,7 @@ void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
     temp_fa0 = random_fraction() * 70.0f;
     model_effect_create_expanding(arg0, sp28 * 3.0f + 9.0f, 0.511905f,
                   temp_fa0 + 70.0f, 0.0f, arg1, group);
-    func_151D3F14(arg0, arg1, group);
+    muzzle_flash_light_create(arg0, arg1, group);
 }
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);

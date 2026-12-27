@@ -33,7 +33,7 @@ typedef struct {
 void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void func_15108850(PointLight *arg0) {
+void swinging_lamp_create(PointLight *arg0) {
     MeshEffect *saved;
     Game135D00SpawnWork first;
     Game135D00LightWork light;
@@ -224,7 +224,7 @@ void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-s32 func_15108E10(LightEffect *arg0) {
+s32 swinging_lamp_update_light(LightEffect *arg0) {
     MeshEffect *base;
     Game135D00Parameters *state;
     f32 scale;

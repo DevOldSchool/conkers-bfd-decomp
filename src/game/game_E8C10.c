@@ -649,7 +649,7 @@ void *memcpy(void *, const void *, u32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void zone_random_point(Zone *, Vec3f *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
-void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
+void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 
 void func_150BD070(u8 owner, s32 list) {
     Zone *zones[2];
@@ -758,11 +758,11 @@ void func_150BD070(u8 owner, s32 list) {
             position.x = zones[0]->x;
             position.y = zones[0]->y;
             position.z = zones[0]->z;
-            func_151D5334(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
+            explosion_shake_views(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
             origin.x = zones[0]->x;
             origin.y = zones[0]->y;
             origin.z = zones[0]->z;
-            func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
+            explosion_rumble_create(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
         }
     }
 }

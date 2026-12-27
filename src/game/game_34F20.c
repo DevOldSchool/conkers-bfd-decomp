@@ -58,7 +58,7 @@ void fades_reset(void);
 void func_15008DD0(void);
 void func_15009150(s32);
 void lights_reset(void);
-void func_150092DC(void);
+void zones_setup_lights(void);
 void ground_sprites_reset(void);
 void model_resources_reset(void);
 void effects_init_level(s32);
@@ -99,7 +99,7 @@ void func_1511F980(void);
 void camera_set_snap_frames(void *, s32);
 void fog_init_level(s32);
 void wipe_start_opening(s32);
-void func_15187F90(void);
+void pulse_tracks_reset(void);
 void func_151BF340(u8, s32);
 void rumble_effect_destroy_all(void);
 void func_151E562C(void);
@@ -185,7 +185,7 @@ void level_load(void) {
     gPreviousLevel = gLevel;
     gLevel = gNextLevel;
     lights_reset();
-    func_15187F90();
+    pulse_tracks_reset();
     D_800BE619 = 0;
     D_800BE61A = 0;
     gFrameTimeDivisor = 0;
@@ -248,7 +248,7 @@ void level_load(void) {
     }
     func_1500E70C(gLevel);
     zones_load_pillars(gLevel);
-    func_150092DC();
+    zones_setup_lights();
     sky_init_level(gLevel);
     if (gLevel == LEVEL_FRONTEND) {
         menu_characters_reset();

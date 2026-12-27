@@ -67,7 +67,7 @@ typedef struct Game11F890Work {
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 
-s32 func_150F25A0(LightEffect *arg0) {
+s32 light_effect_follow_model_tilt(LightEffect *arg0) {
     ModelEffect *source;
     f32 output_z;
     f32 output_y;

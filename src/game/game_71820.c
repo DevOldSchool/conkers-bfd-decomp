@@ -300,13 +300,13 @@ s32 func_15044CE4(TriggerVolume *arg0) {
     arg0->height = temp_t0;
     return func_15044B78(arg0);
 }
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 
 s32 func_15044D40(TriggerVolume *arg0) {
     s32 sp1C;
 
     sp1C = 0;
-    func_1505D1C4((f32)arg0->x, (f32)arg0->y,
+    area_attack_apply((f32)arg0->x, (f32)arg0->y,
                   (f32)arg0->z, arg0->depth,
                   0xFF, 0, 0, sp1C);
     return 0;

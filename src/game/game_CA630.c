@@ -41,9 +41,9 @@ void func_150E0300(void);
 void action_marker_show(s32, s32, f32);
 void *func_150F6DE4(void *);
 s32 collision_find_ground(Vec3f *, u16, f32, void *);
-void func_151BFE84(void *, void *, void *, s32, u8, s32);
-void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
-void func_151C0098(Vec3f *, void *, s32, u8, s32);
+void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
+void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
+void explosion_create_on_actor(Vec3f *, void *, s32, u8, s32);
 void func_150FCA30(void);
 void *actor_find_by_id(u8);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
@@ -135,14 +135,14 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
             direction.x = 0.0f;
             direction.y = -1.0f;
             direction.z = 0.0f;
-            func_151BFE84(ground.triangle, &position, &direction, 1, 0xFF, 1);
+            explosion_create_on_ground(ground.triangle, &position, &direction, 1, 0xFF, 1);
         }
     }
         break;
     case 35: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
-        func_15136C3C(object, 1, 1, 1, 1, 0, 0xFF, 1);
+        actor_burst_into_parts(object, 1, 1, 1, 1, 0, 0xFF, 1);
     }
         break;
     case 33: {
@@ -153,7 +153,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
             position.x = object->x_position;
             position.y = object->y_position + 50.0f;
             position.z = object->z_position;
-            func_151C0098(&position, object, 1, 0xFF, 1);
+            explosion_create_on_actor(&position, object, 1, 0xFF, 1);
         }
     }
         break;

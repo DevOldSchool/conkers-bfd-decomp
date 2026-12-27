@@ -62,7 +62,7 @@ typedef struct {
     s32 field_60;
 } HitAEB40;
 
-void func_15081690(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, HitAEB40 *arg7, f32 arg8, s32 arg9, s32 arg10, s32 arg11, s8 arg12, s32 arg13, s32 arg14) {
+void shot_cast_ray(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, HitAEB40 *arg7, f32 arg8, s32 arg9, s32 arg10, s32 arg11, s8 arg12, s32 arg13, s32 arg14) {
     f32 sp124;
     f32 sp120;
     f32 sp11C;
@@ -155,7 +155,7 @@ void func_15081690(Actor *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5
         if (!(actor->noShoveFlags & 0x40)) {
             continue;
         }
-        if (arg12 != -1 && D_80086C90[arg12](actor, arg0, arg13) == 0) {
+        if (arg12 != -1 && gShotFilterCallbacks[arg12](actor, arg0, arg13) == 0) {
             continue;
         }
         if (arg11 == 0) {
@@ -256,8 +256,8 @@ void func_151D3480(void *, f32 *, void *, s32, u8, s32);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
 void func_150B5C38(void *, u8, s32, void *);
 void func_150B6754(u8, s32);
-void func_1507DE4C(void *);
-void func_15060A9C(s32, void *);
+void actor_hide_head(void *);
+void actor_play_voice_sound(s32, void *);
 void actor_play_sound(s32, void *);
 void func_15138C80(void *, u8, s32);
 void actor_create_hit_effects(void *, void *, void *, void *, u8, s32);
@@ -366,12 +366,12 @@ s32 func_15081E78(Actor *arg0, HitAEB40 *arg1, u32 arg2) {
         }
         if (arg1->field_58 == 10 && (actor->extension == NULL || ((GameAEB40NestedState *)actor->extension)->field_1AD == 0) && far == 0) {
             if (arg2 != 2 && arg2 != 0x12 && arg2 != 0xB && arg2 != 0xC) {
-                func_1507DE4C(actor);
+                actor_hide_head(actor);
                 if (actor->extension != NULL) {
                     ((GameAEB40NestedState *)actor->extension)->field_1AD = 1;
                 }
                 if (actor->id == 0x80 && arg1->field_5A == 0 && arg1->normal.y < arg1->hit.y - 5.5f) {
-                    func_15060A9C((random_u32() & 7) + 0x2E3, actor);
+                    actor_play_voice_sound((random_u32() & 7) + 0x2E3, actor);
                 }
                 func_15138C80(actor, 0xFF, 1);
                 sound = 0x20;
@@ -455,8 +455,8 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
     if (gSpawnRecords[arg0].x == 0x7FFF) {
         return 0;
     }
-    if (D_800D2110[arg0]) {
-        D_800D2110[arg0] = (gFrameSteps >= D_800D2110[arg0]) ? 0 : D_800D2110[arg0] - gFrameSteps;
+    if (gSpawnDelays[arg0]) {
+        gSpawnDelays[arg0] = (gFrameSteps >= gSpawnDelays[arg0]) ? 0 : gSpawnDelays[arg0] - gFrameSteps;
         return 0;
     }
     flags = gSpawnRecords[arg0].spawnFlags;
@@ -1599,15 +1599,15 @@ typedef s32 (*GameAEB40Filter)(Actor *, void *, s32);
 /*
  * This unit's complete .data section, 0x80086C90-0x8008723C plus
  * end-of-object padding to 0x80087240, in address order. game_200930 reads
- * D_80086C90 and game_981E0 reads D_80086CAC; both keep their extern.
+ * gShotFilterCallbacks and game_981E0 reads D_80086CAC; both keep their extern.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-/* Hit filters func_15081690 calls by index; handlers of later units. */
-s32 (*D_80086C90[5])(Actor *, void *, s32) = {
+/* Hit filters shot_cast_ray calls by index; handlers of later units. */
+s32 (*gShotFilterCallbacks[5])(Actor *, void *, s32) = {
     (GameAEB40Filter)func_150FC930,
     (GameAEB40Filter)func_150FF6B4,
     (GameAEB40Filter)func_151C6290,
-    (GameAEB40Filter)func_151C1940,
+    (GameAEB40Filter)shot_filter_rocket,
     (GameAEB40Filter)func_150EF784,
 };
 /* Unreferenced by native code; two zero words. */

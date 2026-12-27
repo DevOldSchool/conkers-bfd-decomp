@@ -68,7 +68,7 @@ void func_15036570(s32 index, void *firstTransform, void *secondTransform) {
 
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void func_15036570(s32, void *, void *);
-s32 func_1515E544(s32, s32, u8, u8, void *);
+s32 lights_write_commands(s32, s32, u8, u8, void *);
 struct GameC2350Owner;
 s32 texture_source_load(s32, TextureSource *, s32, struct GameC2350Owner *, s32, s32, s32, s32, s32);
 
@@ -106,7 +106,7 @@ Game63A20Command *func_150368C4(Game63A20Command *arg0, s32 arg1, s32 arg2) {
     }
     func_15036570(arg1, transform[9], transform[4]);
     { Game63A20Command *command = arg0++; command->w0 = 0xDE000000; command->w1 = (u32)D_80084350; }
-    arg0 = (Game63A20Command *)func_1515E544((s32)arg0, (s32)gActors[arg1].viewLights[arg2],
+    arg0 = (Game63A20Command *)lights_write_commands((s32)arg0, (s32)gActors[arg1].viewLights[arg2],
                                                     gActors[arg1].lightCounts[0], gActors[arg1].lightCounts[1],
                                                     (u8 *)gActors[arg1].ambientLight + gFrameBufferIndex * 8);
     if ((gActors[arg1].drawFlags & 0xC) == 0xC) {

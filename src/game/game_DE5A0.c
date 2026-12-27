@@ -54,9 +54,9 @@ void func_150B10F0(Actor *arg0) {
 }
 void cutscene_move_actor(void *, s32, s32);
 s32 func_150535F4(u8 *);
-void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
+void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 void actor_run_script_movement(u8 *);
-void func_15059140(Actor *);
+void actor_update_physics(Actor *);
 
 void func_150B12FC(Actor *owner) {
     s16 delta;
@@ -68,7 +68,7 @@ void func_150B12FC(Actor *owner) {
     {
         f32 height = (f32)gSpawnPaths[owner->spawnIndex]->y;
 
-        func_15058EA4(owner, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
+        actor_keep_height_between(owner, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
     actor_run_script_movement((u8 *)owner);
     original -= owner->moveAngle;
@@ -86,13 +86,13 @@ void func_150B12FC(Actor *owner) {
         owner->roll += owner->unk148;
     }
     owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140(owner);
+    actor_update_physics(owner);
     if (func_150535F4((u8 *)owner) == 0) {
         cutscene_move_actor(owner, 0, -1);
     }
 }
 void func_15052760(void *, s16);
-void func_150585F0(u8 *, f32);
+void actor_update_stunned(u8 *, f32);
 
 void func_150B1484(Actor *owner) {
     u16 original;
@@ -144,15 +144,15 @@ void func_150B1484(Actor *owner) {
                     positive = 5.0f;
                     range = 35.0f;
                 }
-                func_15058EA4(owner, height, positive, height, -positive, range, -range);
+                actor_keep_height_between(owner, height, positive, height, -positive, range, -range);
             }
         }
         actor_run_script_movement((u8 *)owner);
     } else {
-        func_150585F0((u8 *)owner, 0.05f);
+        actor_update_stunned((u8 *)owner, 0.05f);
     }
     owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140(owner);
+    actor_update_physics(owner);
     if (owner->id == 5 || owner->id == 0xAD || owner->id == 0xAE || owner->id == 0xAF || owner->id == 0x44) {
         func_15052760(owner, (s16)original);
     }
@@ -208,8 +208,8 @@ void func_150B17DC(Actor *arg0) {
     arg0->facingAngle = math_heading(gActors[0].x_position - arg0->x_position, arg0->z_position - gActors[0].z_position, 0);
     arg0->yaw = (s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
 }
-void func_150562FC(u8 *);
-void func_150597FC(Actor *);
+void actor_update_carried(u8 *);
+void actor_test_pick_up(Actor *);
 void collision_select_layer(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 
@@ -242,15 +242,15 @@ void func_150B19E0(Actor *arg0) {
         arg0->old_z_position = D_800CC2EC;
     }
     if (arg0->carrierActor != 0) {
-        func_150562FC((u8 *)arg0);
+        actor_update_carried((u8 *)arg0);
         if ((D_800B86A4[arg0->carrierActor * 0x32C] == 0 || (D_800CC250 & 4)) && arg0->unk21C >= 9) {
             target = -20.0f;
         }
     }
     arg0->pitch += (target - arg0->pitch) * 0.2f;
     arg0->yaw = (f32)(s16)(arg0->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140(arg0);
-    func_150597FC(arg0);
+    actor_update_physics(arg0);
+    actor_test_pick_up(arg0);
     target = 0.0f;
     actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
     cutscene_move_actor(arg0, 0, -1);

@@ -162,10 +162,10 @@ void func_150F887C(Game125A50Owner *arg0, Game125A50Message *arg1, u8 arg2) {
     }
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_15164F0C(u8, u8, void *, u8, s32);
+void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 f32 random_fraction(void);
-void func_151C329C(Vec3f *, u8, s32);
+void spark_burst_create(Vec3f *, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
 void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
@@ -199,7 +199,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 group->items[group->count]->active = 1;
                 group->count++;
                 group->items[group->count]->active = 0;
-                func_15164F0C(7, 0, NULL, arg0->unk_C, arg0->unk_1);
+                camera_shake_effect_create(7, 0, NULL, arg0->unk_C, arg0->unk_1);
                 event.flags = 1;
                 event.timer = 0x19;
                 event.viewMask = 1;
@@ -234,7 +234,7 @@ void func_150F892C(Game125A50Owner *arg0) {
                 position.y = (random_fraction() * 150.0f) + 30.0f;
                 position.x += group->originX;
                 position.z += group->originZ;
-                func_151C329C(&position, arg0->unk_C, arg0->unk_1);
+                spark_burst_create(&position, arg0->unk_C, arg0->unk_1);
                 group->debrisRate -= 1.0f;
             } while (group->debrisRate > 1.0f);
         }

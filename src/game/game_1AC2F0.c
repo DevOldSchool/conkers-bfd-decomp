@@ -128,7 +128,7 @@ void fade_update(s32 arg0) {
     }
 }
 
-void func_1517F488(s32 red, s32 green, s32 blue, s32 arg3, s32 arg4, s32 arg5) {
+void view_flash_start(s32 red, s32 green, s32 blue, s32 arg3, s32 arg4, s32 arg5) {
     ColorRgb *color = &gViewFlashColors[arg5];
 
     color->red = red;

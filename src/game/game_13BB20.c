@@ -497,7 +497,7 @@ void func_1510F820(void *arg0, void *arg1, f32 *arg2, f32 *arg3, s32 arg4,
     *arg2 = sp24 / length;
     *arg3 = sp20 / length;
 }
-s32 func_1510F8CC(s32 arg0) {
+s32 material_get_kind(s32 arg0) {
     return arg0 & 0x1F;
 }
 s32 collision_find_level_surfaces(s32, s32);                        /* extern */

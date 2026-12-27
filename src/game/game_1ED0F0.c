@@ -21,7 +21,7 @@ const Vec3f D_800AA958[3] = {
     { 0.0f, 0.0f, 70.0f },
 };
 
-void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
+void explosion_init_particles(ParticleSpreadConfig *config, f32 *spread) {
     s32 firstShift;
     s32 secondShift;
 
@@ -50,48 +50,48 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     config->trackSteps = 0x14;
     config->callbackIndex = ((gViewLastIndex >= 2) || (gPlayerCountWithBots >= 8)) ? -1 : 0;
 }
-void func_151BFC40(ParticleSpreadConfig *, f32 *);
-void func_151C0418(Vec3f *, u8, s32);
+void explosion_init_particles(ParticleSpreadConfig *, f32 *);
+void explosion_large_light_create(Vec3f *, u8, s32);
 void func_1514FB98(ParticleEmitter *, u8, s32);
 
-void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group) {
+void explosion_create_in_air(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group) {
     ParticleEmitter effect;
 
-    func_151C0418(arg0, arg3, group);
-    func_151C04F8((s32)arg0, arg3, group);
-    func_151C05A4((s32)arg0, arg3, group);
-    func_151C05F0((s32)arg0, arg3, group);
+    explosion_large_light_create(arg0, arg3, group);
+    explosion_fireball_create((s32)arg0, arg3, group);
+    explosion_large_shake((s32)arg0, arg3, group);
+    explosion_large_rumble((s32)arg0, arg3, group);
     if ((u8)arg2 != 0) {
         effect.axis.x = -arg1[0];
         effect.axis.y = -arg1[1];
         effect.axis.z = -arg1[2];
-        func_151BFC40(&effect.config, &effect.spread);
+        explosion_init_particles(&effect.config, &effect.spread);
         effect.config.position = *(Vec3f *)arg0;
         func_1514FB98(&effect, arg3, group);
     }
 }
 s32 triangle_get_normal(void *, void *, void *, void *);
-void func_151C0644(s32, u8, s32);
-void func_151C0360(s32, s32, u8, s32);
+void explosion_smoke_create(s32, u8, s32);
+void explosion_scorch_create(s32, s32, u8, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
 
-void func_151BFE84(void *arg0, void *arg1, void *arg2,
+void explosion_create_on_ground(void *arg0, void *arg1, void *arg2,
                    s32 arg3, u8 arg4, s32 group) {
-    func_151C0418(arg1, arg4, group);
-    func_151C04F8((s32)arg1, arg4, group);
-    func_151C05A4((s32)arg1, arg4, group);
-    func_151C05F0((s32)arg1, arg4, group);
+    explosion_large_light_create(arg1, arg4, group);
+    explosion_fireball_create((s32)arg1, arg4, group);
+    explosion_large_shake((s32)arg1, arg4, group);
+    explosion_large_rumble((s32)arg1, arg4, group);
     if (arg0 != 0 && (u8)arg3 != 0) {
         Vec3f first;
         Vec3f second;
         Vec3f third;
 
         if (triangle_get_normal(arg0, &first, &second, &third) != 0 && third.y < 0.0f) {
-            func_151C0644((s32)arg1, arg4, group);
+            explosion_smoke_create((s32)arg1, arg4, group);
         }
     }
     if (arg0 != 0 && (u8)arg3 != 0) {
-        func_151C0360((s32)arg0, (s32)arg1, arg4, group);
+        explosion_scorch_create((s32)arg0, (s32)arg1, arg4, group);
     }
     if (((u8 *)&arg3)[3] != 0) {
         if (arg0 != 0) {
@@ -102,7 +102,7 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
             upper.axis.z = -((f32 *)arg2)[2];
             upper.triangle = *(ParticleTriangle *)arg0;
             upper.config.position = *(Vec3f *)arg1;
-            func_151BFC40(&upper.config, &upper.spread);
+            explosion_init_particles(&upper.config, &upper.spread);
             func_1514FBFC(&upper, arg4, group);
         } else {
             ParticleEmitter lower;
@@ -110,7 +110,7 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
             lower.axis.x = -((f32 *)arg2)[0];
             lower.axis.y = -((f32 *)arg2)[1];
             lower.axis.z = -((f32 *)arg2)[2];
-            func_151BFC40(&lower.config, &lower.spread);
+            explosion_init_particles(&lower.config, &lower.spread);
             lower.config.position = *(Vec3f *)arg1;
             func_1514FB98(&lower, arg4, group);
         }
@@ -135,20 +135,20 @@ typedef struct {
     u8 surface[0x20];
 } Game1C0098Hit;
 
-void func_1514FCE8(s16 *, u8, s32);
+void particle_spread_create(s16 *, u8, s32);
 void collision_get_actor_ground(Game1C0098Hit *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game1C0098Hit *);
 
-void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
+void explosion_create_on_actor(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
     Game1C0098Config config;
     Vec3f start;
     Game1C0098Hit hit;
     Vec3f position;
 
-    func_151C0418(arg0, arg3, group);
-    func_151C04F8(&arg0->x, arg3, group);
-    func_151C05A4(&arg0->x, arg3, group);
-    func_151C05F0(&arg0->x, arg3, group);
+    explosion_large_light_create(arg0, arg3, group);
+    explosion_fireball_create(&arg0->x, arg3, group);
+    explosion_large_shake(&arg0->x, arg3, group);
+    explosion_large_rumble(&arg0->x, arg3, group);
     if (((u8 *)&arg2)[3] != 0) {
         config.angleBase = 0;
         config.angleRange = 0xFF;
@@ -176,7 +176,7 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
         config.field40 = 0.87200004f;
         config.field44 = -0.39800003f;
         config.field48 = 0.36400002f;
-        func_1514FCE8(&config.angleBase, arg3, group);
+        particle_spread_create(&config.angleBase, arg3, group);
     }
     if ((u8)arg2 != 0 && arg1 != 0) {
         start.x = arg0->x;
@@ -187,12 +187,12 @@ void func_151C0098(Vec3f *arg0, void *arg1, s32 arg2, u8 arg3, s32 group) {
             position.x = start.x;
             position.y = hit.height;
             position.z = start.z;
-            func_151C0360((s32)hit.surface, (s32)&position, arg3, group);
-            func_151C0644((s32)arg0, arg3, group);
+            explosion_scorch_create((s32)hit.surface, (s32)&position, arg3, group);
+            explosion_smoke_create((s32)arg0, arg3, group);
         }
     }
 }
-s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3) {
+s32 rocket_can_hit_actor(Actor *arg0, Actor *arg1, s32 arg2, void **arg3) {
     u8 i;
 
     for (i = 0; i < arg2; i++) {
@@ -211,23 +211,23 @@ s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3) {
     }
     return 1;
 }
-void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
+void *scorch_mark_create(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
-void func_151C0360(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
+void explosion_scorch_create(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
     f32 random_fraction(void);
     struct { f32 scale; u32 value; u32 duration; } random;
 
     random.scale = random_fraction();
     random.value = random_u32();
     random.duration = random_u32();
-    func_150E7FEC((random.scale * 75.0f) + 75.0f,
+    scorch_mark_create((random.scale * 75.0f) + 75.0f,
                   ((random.value % 56U) + 0xC8) & 0xFF,
                   arg0, arg1,
                   (random.duration % 205U) + 0x12B,
                   1, 1, 0, 0, 0, (s32)arg2, 0);
 }
 
-void func_151C0418(Vec3f *arg0, u8 arg1, s32 group) {
+void explosion_large_light_create(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -246,7 +246,7 @@ void *model_effect_create_expanding(void *arg0, f32 arg1, f32 arg2, f32 arg3, f3
 
 f32 random_fraction(void);
 
-void func_151C04F8(f32 *arg0, u8 arg1, s32 group) {
+void explosion_fireball_create(f32 *arg0, u8 arg1, s32 group) {
     struct { f32 scale; u32 duration; } random;
 
     random.scale = random_fraction();
@@ -254,18 +254,18 @@ void func_151C04F8(f32 *arg0, u8 arg1, s32 group) {
     model_effect_create_expanding(arg0, (random.scale * 4.0f) + 14.0f, 1.1820899f,
                   (f32)((random.duration % 56U) + 0xC8), 0.0f, arg1, group);
 }
-void func_151D5334(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s32 arg6);
+void explosion_shake_views(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4, u8 arg5, s32 arg6);
 
-void func_151C05A4(f32 *arg0, u8 arg1, s32 group) {
-    func_151D5334(arg0, 800.0f, 2000.0f, 0.0005f, 5, arg1, group);
+void explosion_large_shake(f32 *arg0, u8 arg1, s32 group) {
+    explosion_shake_views(arg0, 800.0f, 2000.0f, 0.0005f, 5, arg1, group);
 }
-void func_151C05F0(f32 *arg0, u8 arg1, s32 arg2) {
-    func_151D5404(arg0, 800.0f, 2000.0f, 0.0005f, 0xF, 0x14, arg1, arg2);
+void explosion_large_rumble(f32 *arg0, u8 arg1, s32 arg2) {
+    explosion_rumble_create(arg0, 800.0f, 2000.0f, 0.0005f, 0xF, 0x14, arg1, arg2);
 }
-void func_150E83AC(s32, s16, u8, s32);
+void smoke_column_create(s32, s16, u8, s32);
 
-void func_151C0644(s32 arg0, u8 arg1, s32 group) {
-    func_150E83AC(arg0, (s16) ((random_u32() % 62U) + 0x78), arg1, group);
+void explosion_smoke_create(s32 arg0, u8 arg1, s32 group) {
+    smoke_column_create(arg0, (s16) ((random_u32() % 62U) + 0x78), arg1, group);
 }
 typedef struct {
     u16 values[9];
@@ -332,15 +332,15 @@ typedef struct {
     s32 filter;
 } Game1ED0F0UpdateState;
 
-void func_151C1798(Actor *arg0, f32 *arg1);
-s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
+void rocket_get_muzzle_position(Actor *arg0, f32 *arg1);
+s32 rocket_trace_path(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
-s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
+s32 rocket_update_sound(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
 f32 camera_get_view_yaw(s32);
 f32 cosf(f32);
 f32 sinf(f32);
-void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
-s32 func_151D5B6C(void *, void *, void *, s8, s32);
+void actor_get_aim_vectors(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+s32 shot_get_excluded_actors(void *, void *, void *, s8, s32);
 void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
@@ -348,11 +348,11 @@ void *func_151B8908(ModelEffect *);
 void *func_151B8400(void *);
 void *func_151B8668(s32, u8, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-void *func_15102B38(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
-void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2);
+void rocket_launch_light_create(Vec3f *arg0, u8 arg1, s32 arg2);
 
-void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
+void rocket_create(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                    u8 arg3, u8 arg4, s32 group) {
     Game1ED0F0Trace trace;
     f32 traceDistance;
@@ -370,7 +370,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
     traceDistance = 0.0f;
     if (gMultiplayer != 0) {
         if (arg0->jointMatrices != NULL) {
-            func_151C1798(arg0, &position.x);
+            rocket_get_muzzle_position(arg0, &position.x);
         } else {
             position.x = arg0->x_position;
             position.y = arg0->y_position + 65.0f;
@@ -392,14 +392,14 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                 position.y = riderPosition->y;
                 position.z = riderPosition->z - sinf(angle) * 25.0f;
             } else if (arg0->jointMatrices != NULL) {
-                func_151C1798(arg0, &position.x);
+                rocket_get_muzzle_position(arg0, &position.x);
             } else {
                 position.x = arg0->x_position;
                 position.y = arg0->y_position + 65.0f;
                 position.z = arg0->z_position;
             }
         } else if (arg0->jointMatrices != NULL) {
-            func_151C1798(arg0, &position.x);
+            rocket_get_muzzle_position(arg0, &position.x);
         } else {
             position.x = arg0->x_position;
             position.y = arg0->y_position + 65.0f;
@@ -421,7 +421,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
     } else {
         Vec3f side;
 
-        func_15145740(arg0, &direction, &side, NULL, 0.0f);
+        actor_get_aim_vectors(arg0, &direction, &side, NULL, 0.0f);
         hasTarget = 0;
         direction.x *= 0.001f;
         direction.y *= 0.001f;
@@ -430,10 +430,10 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
     if (gLevel == LEVEL_WMP_TANK) {
         handle = 0;
     } else {
-        handle = func_151D5B6C(hasTarget ? &targetPosition : &position,
+        handle = shot_get_excluded_actors(hasTarget ? &targetPosition : &position,
                                hasTarget ? &targetDirection : &direction, arg0, 3, (s32)arg2);
     }
-    if (func_151C196C(&trace, &position, hasTarget ? NULL : &direction,
+    if (rocket_trace_path(&trace, &position, hasTarget ? NULL : &direction,
                       hasTarget ? &targetPosition : NULL, hasTarget ? &targetDirection : NULL,
                       arg0, (s32)arg2, &hitPosition, &traceDistance, &hit, handle) != 0) {
         Game1ED0F0UpdateState state;
@@ -513,7 +513,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
             actorState->positionTarget = func_151B8908(actor);
             actorState->sound = sound_start_dynamic((random_u32() % 3U) + 0x2EE, (s16)position.x,
                                                (s16)position.y, (s16)position.z, 0x7530, 0x3E8,
-                                               0x1F4, func_151C110C, (s32)actor, 0, 4, 0);
+                                               0x1F4, rocket_update_sound, (s32)actor, 0, 4, 0);
             actorState->unk88 = func_151B8400(actor);
             if (gViewLastIndex < 2 && gPlayerCountWithBots < 4) {
                 actorState->unk8C = func_151B8668((s32)actor, arg4, group);
@@ -549,19 +549,19 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                 outputPointers[0] = &outputStart.x;
                 outputPointers[1] = &outputEnd.x;
                 matrix_transform_offsets(inputPointers, outputPointers, (s32)&arg0->jointMatrices[9], 2);
-                func_15102B38(arg0, 9, &start, &end, sizes,
+                muzzle_flash_create(arg0, 9, &start, &end, sizes,
                               (random_u32() % 3U) + 8, (random_u32() % 56U) + 0xC8,
                               random_fraction() * 204.0f + 601.0f, (s32)&outputStart, 0xFF, 0,
                               -1, arg4, group);
                 func_15103254((s16)((random_u32() % 3U) + 8),
                               ((random_u32() % 56U) + 0xC8) & 0xFF,
                               random_fraction() * 204.0f + 601.0f, &outputEnd, 0xFF, arg4, group);
-                func_151C1860(&outputEnd, arg4, group);
+                rocket_launch_light_create(&outputEnd, arg4, group);
             }
         }
     }
 }
-s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
+s32 rocket_update_sound(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6) {
     ModelEffect *owner;
 
     owner = ((SoundSource *)arg0)->owner;
@@ -584,14 +584,14 @@ typedef struct {
     u8 pad5A[0xA];
 } Game1ED0F0Collision;
 
-void func_15055A2C(s32, f32, f32, f32, s32);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_151C1654(Vec3f *, s32, s32, u8, s32);
-void func_151BFDA0(void *, f32 *, s32, u8, s32);
-void func_151BFE84(void *, void *, void *, s32, u8, s32);
+void explosion_play_sound(s32, f32, f32, f32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void rocket_hit_actors(Vec3f *, s32, s32, u8, s32);
+void explosion_create_in_air(void *, f32 *, s32, u8, s32);
+void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
 void func_151ABE40(void *, void *, s32, s32, s32);
 
-s32 func_151C1180(ModelEffect *arg0) {
+s32 rocket_update(ModelEffect *arg0) {
     Game1ED0F0UpdateState *state;
     f32 scale;
     Vec3f delta;
@@ -609,9 +609,9 @@ s32 func_151C1180(ModelEffect *arg0) {
         Vec3f callbackHit;
 
         if (D_800E0930(&arg0->position, &delta, &callbackHit) != 0) {
-            func_15055A2C(0, callbackHit.x, callbackHit.y, callbackHit.z, 0);
-            func_151C1654(&callbackHit, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
-            func_151BFDA0(&callbackHit, &state->trace.normal.x, (u8)!(state->flags & 1),
+            explosion_play_sound(0, callbackHit.x, callbackHit.y, callbackHit.z, 0);
+            rocket_hit_actors(&callbackHit, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
+            explosion_create_in_air(&callbackHit, &state->trace.normal.x, (u8)!(state->flags & 1),
                           arg0->unk_0C, arg0->link.group);
             return 0;
         }
@@ -619,13 +619,13 @@ s32 func_151C1180(ModelEffect *arg0) {
     if (scale != 0) {
         Game1ED0F0Collision hit;
 
-        func_15081690(state->object, arg0->position.x, arg0->position.y, arg0->position.z,
+        shot_cast_ray(state->object, arg0->position.x, arg0->position.y, arg0->position.z,
                       delta.x, delta.y, delta.z, &hit, scale, 1, 0, 1, 3,
                       (s32)&state->query, state->filter);
         if (hit.status >= 2) {
-            func_15055A2C(1, hit.position.x, hit.position.y, hit.position.z, 0);
-            func_151C1654(&hit.position, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
-            func_151C0098(&hit.position, hit.surface, (u8)!(state->flags & 1),
+            explosion_play_sound(1, hit.position.x, hit.position.y, hit.position.z, 0);
+            rocket_hit_actors(&hit.position, (s32)&state->trace.normal, (s32)state->object, state->kind, 0);
+            explosion_create_on_actor(&hit.position, hit.surface, (u8)!(state->flags & 1),
                           arg0->unk_0C, arg0->link.group);
             return 0;
         }
@@ -645,10 +645,10 @@ s32 func_151C1180(ModelEffect *arg0) {
     state->lifetime -= gFrameTimeStep;
     if (state->lifetime <= 0.0f) {
         if (state->trace.field59 == 1) {
-            func_15055A2C(0, state->trace.position.x, state->trace.position.y, state->trace.position.z, 0);
-            func_151C1654(&state->trace.position, (s32)&state->trace.normal, (s32)state->object, state->kind,
+            explosion_play_sound(0, state->trace.position.x, state->trace.position.y, state->trace.position.z, 0);
+            rocket_hit_actors(&state->trace.position, (s32)&state->trace.normal, (s32)state->object, state->kind,
                           (s32)&state->trace.surface);
-            func_151BFE84(&state->trace.surface, &state->trace.position, &arg0->velocity,
+            explosion_create_on_ground(&state->trace.surface, &state->trace.position, &arg0->velocity,
                           (u8)!(state->flags & 1), arg0->unk_0C, arg0->link.group);
         }
         return 0;
@@ -669,7 +669,7 @@ void sound_stop_dynamic(s32 (*)(void *, s32, s32 *, s32, s32, s32, s16 *), s32, 
 
 typedef struct { u8 pad0[0x110]; s32 unk110; } Game1ED0F0Obj88;
 typedef struct { u8 pad0[0x80]; void *unk80; void *unk84; Game1ED0F0Obj88 *unk88; void *unk8C; } Game1ED0F0Sub170;
-void func_151C1570(ModelEffect *owner) {
+void rocket_release(ModelEffect *owner) {
     Game1ED0F0Sub170 *sub = (Game1ED0F0Sub170 *)(owner + 1);
 
     if (sub->unk80 != NULL) {
@@ -686,22 +686,22 @@ void func_151C1570(ModelEffect *owner) {
     if (sub->unk8C != NULL) {
         effect_destroy(sub->unk8C);
     }
-    sound_stop_dynamic(func_151C110C, (s32)owner, 0);
+    sound_stop_dynamic(rocket_update_sound, (s32)owner, 0);
 }
-void func_151C1570(ModelEffect *arg0);
+void rocket_release(ModelEffect *arg0);
 
-void func_151C15FC(void *owner) {
-    func_151C1570(owner);
+void rocket_free_later(void *owner) {
+    rocket_release(owner);
     model_effect_free_later(owner);
 }
-void func_151C1628(void *owner) {
-    func_151C1570(owner);
+void rocket_free(void *owner) {
+    rocket_release(owner);
     model_effect_free(owner);
 }
-void func_151D40D4(void *, s32, s32, s32, s32, s32, s32, s32);
-void func_151D42E8(void *, s32, s32, s32, s32);
+void explosion_hit_actors(void *, s32, s32, s32, s32, s32, s32, s32);
+void explosion_hit_actors_once(void *, s32, s32, s32, s32);
 
-void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
+void rocket_hit_actors(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     if (D_800E0934 != 0) {
         D_800E0934((s32)arg0->x,
                    (s32)arg0->y,
@@ -709,17 +709,17 @@ void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
     }
     switch (arg3) {
     case 1:
-        func_151D42E8(arg0, arg1, arg2, arg4, 0x24);
+        explosion_hit_actors_once(arg0, arg1, arg2, arg4, 0x24);
         return;
     case 2:
-        func_151D42E8(arg0, arg1, arg2, arg4, 0x25);
+        explosion_hit_actors_once(arg0, arg1, arg2, arg4, 0x25);
         return;
     case 3:
-        func_151D40D4(arg0, arg1, arg2, 0, arg4, 0x16, 0x26, 0);
+        explosion_hit_actors(arg0, arg1, arg2, 0, arg4, 0x16, 0x26, 0);
         return;
     default:
     case 0:
-        func_151D40D4(arg0, arg1, arg2, 0, arg4, 0x16, 0x15, 0);
+        explosion_hit_actors(arg0, arg1, arg2, 0, arg4, 0x16, 0x15, 0);
         return;
     }
 }
@@ -727,7 +727,7 @@ void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 
 void matrix_transform_offset(const f32 *, f32 *, s32); /* extern */
 
-void func_151C1798(Actor *arg0, f32 *arg1) {
+void rocket_get_muzzle_position(Actor *arg0, f32 *arg1) {
     s32 index;
     u8 type;
 
@@ -744,7 +744,7 @@ void func_151C1798(Actor *arg0, f32 *arg1) {
     matrix_transform_offset((f32 *)&D_800AA958[index].x, arg1,
                   (s32)&arg0->jointMatrices[D_800AA954[index]]);
 }
-void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
+void rocket_receive_event(u8 *arg0, u8 *arg1, u8 arg2) {
     s32 temp_v1;
     Game1ED0F0UpdateState *temp_v0;
 
@@ -760,7 +760,7 @@ void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
         }
     }
 }
-void func_151C1860(Vec3f *arg0, u8 arg1, s32 group) {
+void rocket_launch_light_create(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -775,17 +775,17 @@ void func_151C1860(Vec3f *arg0, u8 arg1, s32 group) {
                    (random_u32(arg0) % 11U) + 5,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
-s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3);
+s32 rocket_can_hit_actor(Actor *arg0, Actor *arg1, s32 arg2, void **arg3);
 
-void func_151C1940(Actor *arg0, Actor *arg1, s32 *arg2) {
-    func_151C02E4(arg0, arg1, *arg2, (void **)&arg2[1]);
+void shot_filter_rocket(Actor *arg0, Actor *arg1, s32 *arg2) {
+    rocket_can_hit_actor(arg0, arg1, *arg2, (void **)&arg2[1]);
 }
 
-void func_151C1D5C(void *, Vec3f *, Vec3f *, Game1ED0F0Trace *, f32, s32, s32, s32,
+void rocket_trace_through_water(void *, Vec3f *, Vec3f *, Game1ED0F0Trace *, f32, s32, s32, s32,
                    s8, s32, Vec3f *, f32 *, Game1ED0F0TraceHit *, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
-s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
+s32 rocket_trace_path(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, Vec3f *arg4,
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10) {
     u8 again = 1;
     u8 hit = 0;
@@ -794,7 +794,7 @@ s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, 
     if (arg3 != NULL && arg4 != NULL) {
         arg0->start = *arg3;
         arg0->normal = *arg4;
-        func_151C1D5C(arg5, &arg0->start, &arg0->normal, arg0, 0.0f, 0, 0, 1, 3, arg6, arg7, arg8, arg9, arg10);
+        rocket_trace_through_water(arg5, &arg0->start, &arg0->normal, arg0, 0.0f, 0, 0, 1, 3, arg6, arg7, arg8, arg9, arg10);
         if (arg0->field59 == 0) {
             if (arg1->x != arg0->start.x || arg1->y != arg0->start.y || arg1->z != arg0->start.z) {
                 arg0->start = *arg1;
@@ -816,7 +816,7 @@ s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, 
         arg0->normal = *arg2;
     }
     if (again) {
-        func_151C1D5C(arg5, &arg0->start, &arg0->normal, arg0, 0.0f, 0, 1, 1, 3, arg6, arg7, arg8, arg9, arg10);
+        rocket_trace_through_water(arg5, &arg0->start, &arg0->normal, arg0, 0.0f, 0, 1, 1, 3, arg6, arg7, arg8, arg9, arg10);
         if (arg0->field59 != 0) {
             hit = 1;
         }
@@ -842,9 +842,9 @@ s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, 
     return 1;
 }
 
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_151C1D5C(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
+void rocket_trace_through_water(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
                    f32 arg4, s32 arg5, s32 arg6, s32 arg7,
                    s8 arg8, s32 arg9, Vec3f *arg10,
                    f32 *arg11, Game1ED0F0TraceHit *arg12, s32 arg13) {
@@ -858,7 +858,7 @@ void func_151C1D5C(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
     position = *arg1;
     epsilon = 0.1f;
     do {
-        func_15081690(arg0, position.x, position.y, position.z,
+        shot_cast_ray(arg0, position.x, position.y, position.z,
                        arg2->x, arg2->y, arg2->z, arg3, arg4,
                        arg5, arg6, arg7, arg8, arg9, arg13);
         distance += arg3->distance;
@@ -890,7 +890,7 @@ void func_151C1D5C(void *arg0, Vec3f *arg1, Vec3f *arg2, Game1ED0F0Trace *arg3,
 }
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_151C1FB8(Actor *arg0) {
+void rocket_launch_rumble(Actor *arg0) {
     Game205C90EffectParams packet;
 
     if (arg0->camera != 0) {

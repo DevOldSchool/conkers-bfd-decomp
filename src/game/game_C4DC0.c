@@ -99,7 +99,7 @@ s32 func_15097910(s32 arg0, s32 *arg1) {
     return result;
 }
 void actor_remove(u8 *, s32);
-s32 func_15053430(u8 *);
+s32 actor_die(u8 *);
 u8 *actor_find_by_spawn_index(s32);
 
 s32 func_150979CC(s32 arg0, s32 *arg1) {
@@ -116,7 +116,7 @@ s32 func_150979CC(s32 arg0, s32 *arg1) {
         if (arg1[1] == 0) {
             actor_remove(object, 0);
         } else {
-            func_15053430(object);
+            actor_die(object);
         }
     } else {
         actor_remove(object, 0);
@@ -132,12 +132,12 @@ f32 sinf(f32);
 s32 func_15048AD0(s32, s32);
 void func_1504BAF0(void *);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505959C(void *, s32);
+void actor_attach_to_carrier(void *, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
-void func_15063254(void *, s32, s32, f32);
+void player_change_kind(void *, s32, s32, f32);
 void func_15063404(void *);
 void func_150634E4(void *);
 void func_15063570(void *);
@@ -530,7 +530,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         actor_take_hit(actor, arg2[2], (u16)arg2[3], arg2[4]);
         break;
     case 0x2C:
-        func_1505D1C4(arg2[3], arg2[4], arg2[5], arg2[2], arg2[6], arg2[7], 0, 0);
+        area_attack_apply(arg2[3], arg2[4], arg2[5], arg2[2], arg2[6], arg2[7], 0, 0);
         break;
     case 0x2D:
         actor->pathPointIndex = arg2[2];
@@ -959,7 +959,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
             index = other - gActors;
             actor->carriedActor = index + 100;
             actor->xz_velocity = 0.0f;
-            func_1505959C(other, actor - gActors);
+            actor_attach_to_carrier(other, actor - gActors);
         }
     }
         break;
@@ -982,7 +982,7 @@ s32 func_15097A8C(s32 arg0, s32 arg1, s32 *arg2) {
         f32 speed;
 
         speed = arg2[4] * 0.01f;
-        func_15063254(actor, arg2[2], arg2[3], speed);
+        player_change_kind(actor, arg2[2], arg2[3], speed);
         break;
     }
     case 0x81:
@@ -1067,7 +1067,7 @@ u8 func_15085420(void *);
 u8 func_15085DA8(f32);
 s32 func_15086098(f32, f32, f32, s8, s8, u8 *, u8 *);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
-f32 func_15086D94(f32, f32, f32, f32, f32);
+f32 path_links_find_crossing(f32, f32, f32, f32, f32);
 u32 func_150A2AEC(u32, s32, s32 *);
 Zone *func_150A3194(s32, s32, s32, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
@@ -1383,7 +1383,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             return dist;
         }
         if (dist < hitDist) {
-            if (func_15086D94(obj->x_position, obj->y_position, obj->z_position, dx, dz) > 0.0f) {
+            if (path_links_find_crossing(obj->x_position, obj->y_position, obj->z_position, dx, dz) > 0.0f) {
                 return 0;
             }
             return dist;

@@ -88,7 +88,7 @@ typedef struct Game1E6260Linked {
     Game1E6260Link link;
 } Game1E6260Linked;
 
-void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
+void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     Game1E6260Owner *result;
     s32 flags;
     Game1E6260Particle particle;
@@ -237,7 +237,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_151B9214(ModelEffect *arg0) {
+s32 swinging_beam_lamp_swing(ModelEffect *arg0) {
     Osc151B9214 *s;
 
     s = (Osc151B9214 *)(arg0 + 1);

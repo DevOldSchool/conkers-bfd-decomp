@@ -13,7 +13,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void func_1507C8E0(Actor *arg0, s32 deathStageTicks) {
+void player_finish_death(Actor *arg0, s32 deathStageTicks) {
     arg0->extension->deathStage = 2;
     arg0->extension->deathStageTicks = deathStageTicks;
 }
@@ -292,7 +292,7 @@ void player_die(Actor *arg0, s32 arg1) {
             if (mode == 0 || mode == 3) {
                 arg0->extension->deathStage = 1;
             } else {
-                func_1507C8E0(arg0, 0);
+                player_finish_death(arg0, 0);
             }
             if (mode == 2) {
                 arg0->extension->deathStage = 0xB;
@@ -325,7 +325,7 @@ void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s32, s16);
 void wipe_reset(s32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
-void func_15088D58(Actor *);
+void race_place_player_on_track(Actor *);
 
 void player_respawn(Actor *actor) {
     s32 value;
@@ -393,7 +393,7 @@ void player_respawn(Actor *actor) {
         actor->extension->unk_1B1 = actor->immune;
         if (gLevel == LEVEL_WMP_VOLCANO_RACE) {
             func_1507D158(slot, 0x78, 0, 0, 0);
-            func_15088D58(actor);
+            race_place_player_on_track(actor);
         }
     }
 }
@@ -472,7 +472,7 @@ typedef struct GameA9D90Spawn {
 } GameA9D90Spawn;
 
 void func_1507DB44(void *, s32);
-s32 *func_1507515C(s32);
+s32 *actor_find_rider(s32);
 void func_150AEB9C(void *);
 void func_150B0348(void *, s32, s32);
 void func_150B7B40(void *, u8, s32);
@@ -483,8 +483,8 @@ void func_150BFFE0(void *);
 void func_150D85AC(void *);
 void func_150E0870(void *, u8, s32);
 void func_150F1D10(u8 *, u8, s32);
-void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
-void func_15145A50(u8 *);
+void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
+void actor_hide_body(u8 *);
 void func_151A6C90(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
 void func_151C9740(Actor *, u8, s32);
@@ -492,7 +492,7 @@ void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
 void func_151D22B0(void *, u8, s32);
 
-s32 func_1507D754(Actor *owner) {
+s32 actor_create_death_effect(Actor *owner) {
     GameA9D90Spawn *spawn;
     s32 *target;
 
@@ -547,7 +547,7 @@ s32 func_1507D754(Actor *owner) {
     case 0x77:
         spawn = NULL;
         func_151BA518(owner, 0xFF, 1);
-        func_15145A50((u8 *)owner);
+        actor_hide_body((u8 *)owner);
         if (gMultiplayer != 0) {
             player_die(owner, 6);
             spawn = placed_object_find_by_id(owner->playerIndex + 0xB);
@@ -555,9 +555,9 @@ s32 func_1507D754(Actor *owner) {
             if (gLevel == LEVEL_W2_WARBOSS) {
                 spawn = placed_object_find_by_id(1);
             }
-            target = func_1507515C((s32)owner);
+            target = actor_find_rider((s32)owner);
             if (target != NULL && gCutsceneState[0] != 1) {
-                func_15136C3C(target, 1, 1, 1, 1, 0, 0xFF, 1);
+                actor_burst_into_parts(target, 1, 1, 1, 1, 0, 0xFF, 1);
             }
         }
         if (spawn != NULL) {
@@ -662,7 +662,7 @@ GameA9D90Command *player_out_draw(GameA9D90Command *arg0, s32 arg1) {
 }
 void actor_remove_attachment_set(void *, s32);
 
-void func_1507DE4C(Actor *arg0) {
+void actor_hide_head(Actor *arg0) {
     s32 temp_v0;
 
     if (arg0->interaction_state == 1) {

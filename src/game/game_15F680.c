@@ -955,8 +955,8 @@ s32 func_150CB008(ModelEffect *);
 void func_151B5E94(void *);
 void func_151B6254(ModelEffect *);
 s32 func_150CA07C(ModelEffect *);
-s32 func_151B9214(ModelEffect *);
-s32 func_151C1180(ModelEffect *);
+s32 swinging_beam_lamp_swing(ModelEffect *);
+s32 rocket_update(ModelEffect *);
 s32 func_151D3D50(u8 *);
 s32 func_151B8B40(void *);
 s32 model_effect_update_expanding(u8 *);
@@ -991,11 +991,11 @@ void func_151B5FCC(ModelEffect *);
 s32 func_150B9D14(void *, void *);
 s32 func_150C773C(void *, s32);
 s32 func_151B9310(s32, void *);
-void func_151C15FC(void *);
+void rocket_free_later(void *);
 void func_150B02F0(void *);
-void func_151C1628(void *);
+void rocket_free(void *);
 void func_150B031C(void *);
-void func_151C1814(u8 *, u8 *, u8);
+void rocket_receive_event(u8 *, u8 *, u8);
 void func_1513B0B8(void *, s32, u8);
 void func_150F4CFC(void *, u8, u8);
 s32 func_150AE2A0(Game15F680TransformState *);
@@ -1015,8 +1015,8 @@ Game15F680Update gModelEffectUpdateCallbacks[] = {
     (Game15F680Update)func_151B6254,
     (Game15F680Update)func_150CA07C,
     (Game15F680Update)model_effect_move,
-    (Game15F680Update)func_151B9214,
-    (Game15F680Update)func_151C1180,
+    (Game15F680Update)swinging_beam_lamp_swing,
+    (Game15F680Update)rocket_update,
     (Game15F680Update)func_150AE2A0,
     (Game15F680Update)func_151D3D50,
     (Game15F680Update)model_effect_move_and_test_ground,
@@ -1089,7 +1089,7 @@ Game15F680Draw gModelEffectDrawCallbacks[] = {
 };
 void (*gModelEffectFreeLaterCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free_later,
-    (Game15F680Hook)func_151C15FC,
+    (Game15F680Hook)rocket_free_later,
     (Game15F680Hook)model_effect_free_later,
     (Game15F680Hook)model_effect_free_later,
     (Game15F680Hook)model_effect_free_later,
@@ -1100,7 +1100,7 @@ void (*gModelEffectFreeLaterCallbacks[])(void) = {
 };
 void (*gModelEffectFreeCallbacks[])(void) = {
     (Game15F680Hook)model_effect_free,
-    (Game15F680Hook)func_151C1628,
+    (Game15F680Hook)rocket_free,
     (Game15F680Hook)model_effect_free,
     (Game15F680Hook)model_effect_free,
     (Game15F680Hook)model_effect_free,
@@ -1111,7 +1111,7 @@ void (*gModelEffectFreeCallbacks[])(void) = {
 };
 void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
-    (Game15F680EventCallback)func_151C1814,
+    (Game15F680EventCallback)rocket_receive_event,
     NULL,
     NULL,
     NULL,

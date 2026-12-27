@@ -181,7 +181,7 @@ f32 sqrtf(f32);
 f32 random_fraction(void);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
-void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
+void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *,
                     u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 void func_15103254(s32, s32, f32, Vec3f *, s32, s32, s32);
 
@@ -344,7 +344,7 @@ void func_150E3738(void *arg0) {
             u = random_fraction();
             t = random_fraction();
             r2 = random_u32();
-            if (func_151C229C(&start, NULL, 0, NULL, 0, &particle, 190.0f, 1.0f / 190.0f, u * 50.0f + 10.0f,
+            if (bullet_create(&start, NULL, 0, NULL, 0, &particle, 190.0f, 1.0f / 190.0f, u * 50.0f + 10.0f,
                               t * 191.0f + 160.0f, 80.0f, r2 % 176 + 80, 0, 0, 0, 0, 0, 0, 1, (spawned != 0 || slot->targetPosition != 0) ? 2 : 1,
                               slot->unk_40, 0.0f, 0xFF, -1, 0, slot->unk_0C, slot->link.group) != 0) {
                 spawned = 1;

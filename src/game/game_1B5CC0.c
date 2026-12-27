@@ -15,7 +15,7 @@ void bzero(void *, s32);
 void func_15188A58(MotionTrail *, MotionTrail **);
 void bcopy(void *, void *, s32);
 
-void func_15188810(Actor *actor, s32 timer, s32 maxStep) {
+void motion_trail_start(Actor *actor, s32 timer, s32 maxStep) {
     MotionTrail *var_s0;
     s32 count;
     s32 size;
@@ -111,7 +111,7 @@ void func_15188A58(MotionTrail *arg0, MotionTrail **arg1) {
     }
     *arg1 = arg0;
 }
-void func_15188A9C(s32 arg0) {
+void motion_trail_stop(s32 arg0) {
     MotionTrail *var_v0;
 
     var_v0 = gMotionTrails[0];
@@ -482,7 +482,7 @@ s32 func_151897A4(s32 arg0, MotionTrail *arg1, s16 arg2) {
     actor->alpha = previous;
     return arg0;
 }
-void func_151898C0(s32 arg0, s32 hiddenParts) {
+void motion_trail_set_hidden_parts(s32 arg0, s32 hiddenParts) {
     MotionTrail *node;
 
     for (node = gMotionTrails[0]; node != 0; node = node->next) {

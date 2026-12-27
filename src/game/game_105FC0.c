@@ -20,7 +20,7 @@ typedef struct Game105FC0SoundPayload {
 
 void func_150DA484(struct TrailEffect *);
 void sound_stop(s32 arg0, u16 arg1);
-void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
+void actor_get_aim_vectors(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
 
 void func_150D8B10(Actor *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;
@@ -31,7 +31,7 @@ void func_150D8B10(Actor *arg0, Vec3f *arg1) {
 void func_150D8B3C(void *arg0, void *arg1) {
     Vec3f first;
     Vec3f second;
-    func_15145740(arg0, &first, &second, arg1,
+    actor_get_aim_vectors(arg0, &first, &second, arg1,
                   (gMultiplayer != 0) ? 0.84000003f : 1.1520001f);
 }
 typedef struct Game105FC0Payload {
@@ -364,7 +364,7 @@ f32 math_atan2(f32, f32);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 s32 actor_take_hit(void *, s32, u16, s32);
 f32 math_wrap_range(f32, f32, f32);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_150DA67C(struct Game105FC0State *, struct Game105FC0Hit *, Vec3f *);
 
 s32 func_150D942C(Game105FC0State *arg0) {
@@ -437,7 +437,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
                     direction.y = delta.y * inverse;
                     direction.z = delta.z * inverse;
                 }
-                func_15081690(owner, previous->x, previous->y, previous->z, direction.x, direction.y, direction.z,
+                shot_cast_ray(owner, previous->x, previous->y, previous->z, direction.x, direction.y, direction.z,
                               &hit, record->length, 0, 0, 1, -1, 0, 0);
                 if (hit.count != 0) {
                     func_150DA67C(arg0, &hit, &direction);

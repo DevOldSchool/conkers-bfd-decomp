@@ -40,8 +40,8 @@ void func_150E41C0(void) {
     D_800D99F0[2] = z;
     D_800D99F0[1] = y;
 }
-/* Call context: func_1510F8CC: matched US definition in src/game/game_13BB20.c */
-s32 func_1510F8CC(s32);
+/* Call context: material_get_kind: matched US definition in src/game/game_13BB20.c */
+s32 material_get_kind(s32);
 
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32); /* extern */
 s32 collision_get_level_height(s32, s32, s32, s32 *);        /* extern */
@@ -70,7 +70,7 @@ void func_150E42F8(s32 arg0) {
         if ((limit != (f32) y) && (surface != NULL)) {
             index = surface - gCollisionTriangles;
             if ((index >= 0) && (index < gCollisionTriangleCount)) {
-                result = func_1510F8CC(gCollisionSurfaceFlags[index]);
+                result = material_get_kind(gCollisionSurfaceFlags[index]);
                 if (result != 0) {
                     func_150E4550((f32) x, (f32) y, (f32) z, 0, result, (s32)surface, 0xFF);
                 }

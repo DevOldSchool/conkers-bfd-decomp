@@ -19,21 +19,21 @@ f32 func_150F34A0(s32 arg0, f32 arg1) {
     return var_fv1;
 }
 
-void func_150585F0(u8 *, f32);
-void func_15059140(Actor *);
+void actor_update_stunned(u8 *, f32);
+void actor_update_physics(Actor *);
 /* Raw callee overwrites a2 at 15059628 before reading it. */
-void func_1505959C(void *, s32);
+void actor_attach_to_carrier(void *, s32);
 u8 actor_turn_towards(u8 *, u8, u16);
-void func_1505A3A8(f32, void *, f32, f32, u8);
+void actor_approach_speed(f32, void *, f32, f32, u8);
 f32 controller_stick_magnitude(void *);
 u16 math_heading(f32, f32, s32);
-void func_1506E5FC(void);
-void func_1506E8D8(void);
+void actor_event_play_channel2_to_1800(void);
+void actor_event_play_channel1_to_1800(void);
 f32 func_150F34A0(s32, f32);
 
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 /* Raw callee consumes global gActorEventParameter, not incoming arguments. */
-void func_15073FA0(void);
+void actor_event_spawn_projectile(void);
 f32 fabsf(f32);
 #pragma intrinsic (fabsf)
 
@@ -73,8 +73,8 @@ void func_150F34F4(Actor *owner) {
         owner->unk103--;
     }
     if (owner->stunned != 0) {
-        func_150585F0((u8 *) owner, 0.25f);
-        func_15059140(owner);
+        actor_update_stunned((u8 *) owner, 0.25f);
+        actor_update_physics(owner);
         owner->yaw = ((s16) owner->facingAngle + 0x4000) * 0.005493164f;
         if (owner->carriedActor != 0) {
             s32 slot;
@@ -112,8 +112,8 @@ void func_150F34F4(Actor *owner) {
         if (D_800CC26D != 0) {
             if (owner->heightAboveGround > 30.0f) {
                 gActorEventParameter = 0xFF010074;
-                func_1506E8D8();
-                func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
+                actor_event_play_channel1_to_1800();
+                actor_attach_to_carrier(&gActors[D_800CC26D - 100], gDebugActorIndex);
                 owner->carriedActor = D_800CC26D;
                 owner->unk102 = 1;
             }
@@ -168,7 +168,7 @@ void func_150F34F4(Actor *owner) {
         owner->unk7E = 0x19;
         actor_turn_towards((u8 *) owner, 8, owner->moveAngle);
         owner->target_speed = 0.0f;
-        // RULE-EXCEPTION: reuse, speed carries the clamped forward speed and then the func_1505A3A8 move factor; a separate move local scores 2913 over the 10 alias baseline
+        // RULE-EXCEPTION: reuse, speed carries the clamped forward speed and then the actor_approach_speed move factor; a separate move local scores 2913 over the 10 alias baseline
         speed = 0.0f;
         accel = 1.3f;
         if (owner->y_position < owner->waterY) {
@@ -198,7 +198,7 @@ void func_150F34F4(Actor *owner) {
                 accel = 0.3f;
             }
         }
-        func_1505A3A8(owner->target_speed, owner, speed, accel, 1);
+        actor_approach_speed(owner->target_speed, owner, speed, accel, 1);
         owner->yaw = ((s16) owner->facingAngle + 0x4000) * 0.005493164f;
         owner->gravity = pitch * 0.000125f * (200.0f - owner->xz_velocity);
         if (owner->carriedActor == 0) {
@@ -243,7 +243,7 @@ void func_150F34F4(Actor *owner) {
         // RULE-EXCEPTION: reuse, speed saves y_velocity in its home (0x150F3EB4 swc1 $fv1,0x68($sp)); a separate local scores 106
         speed = owner->y_velocity;
         D_800CBDD3 = 1;
-        func_15059140(owner);
+        actor_update_physics(owner);
         D_800CBDD3 = 0;
         if ((owner->carriedActor != 0) && (owner->heightAboveGround < 50.0f)) {
             floor = 50.0f;
@@ -253,10 +253,10 @@ void func_150F34F4(Actor *owner) {
                 if (gActors[D_800CC26D - 100].heightAboveGround == 0.0f) {
                     owner->y_position = gActors[D_800CC26D - 100].y_position + 70.0f;
                     owner->y_velocity = 20.0f;
-                    func_1505959C(&gActors[D_800CC26D - 100], gDebugActorIndex);
+                    actor_attach_to_carrier(&gActors[D_800CC26D - 100], gDebugActorIndex);
                     owner->carriedActor = D_800CC26D;
                     gActorEventParameter = 0xFF010074;
-                    func_1506E8D8();
+                    actor_event_play_channel1_to_1800();
                 }
             }
             if (owner->carriedActor != 0) {
@@ -275,7 +275,7 @@ void func_150F34F4(Actor *owner) {
                     owner->carriedActor = 0;
                     owner->y_velocity = 0.0f;
                     gActorEventParameter = 0x76;
-                    func_1506E8D8();
+                    actor_event_play_channel1_to_1800();
                 }
             } else if ((gActorButtonsPressed & 0x2000) && (owner->unk103 == 0)) {
                 count = 0;
@@ -288,7 +288,7 @@ void func_150F34F4(Actor *owner) {
                     if (count < 5) {
                         gActorEventParameter = 6;
                         owner->unk103 = 4;
-                        func_15073FA0();
+                        actor_event_spawn_projectile();
                     }
                 }
             }
@@ -299,13 +299,13 @@ void func_150F34F4(Actor *owner) {
                 if (owner->carriedActor != 0) {
                     if (owner->y_velocity < -10.0f) {
                         gActorEventParameter = 0xFF0100A7;
-                        func_1506E5FC();
+                        actor_event_play_channel2_to_1800();
                         gActorEventParameter = 0xFF060372;
-                        func_1506E8D8();
+                        actor_event_play_channel1_to_1800();
                     }
                 } else if (owner->y_position < 0.0f) {
                     gActorEventParameter = 0xFF010072;
-                    func_1506E8D8();
+                    actor_event_play_channel1_to_1800();
                 }
                 if (owner->carriedActor == 0) {
                     owner->y_velocity = 20.0f;
