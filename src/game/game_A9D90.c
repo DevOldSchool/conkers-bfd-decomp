@@ -380,7 +380,7 @@ void player_respawn(Actor *actor) {
     actor->extension->deathStageTicks = 0;
     actor->extension->attackCount = saved;
     actor->health = gStartingHealth;
-    actor->unk22C = actor->unk22C | 0x100;
+    actor->moveFlags = actor->moveFlags | 0x100;
     actor->extension->availableAction = 0;
     actor->pathNode = 0xFF;
     actor->previousPathNode = 0xFF;

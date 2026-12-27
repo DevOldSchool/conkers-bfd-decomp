@@ -1793,8 +1793,8 @@ s32 bot_table_update(void) {
             if (idle && gBotTable->tableId != 0xB8) {
                 timers29C[i] = -D_800872E0[gBotSkill];
             }
-            hit = actor->unk22C & 0x200;
-            actor->unk22C &= ~0x200;
+            hit = actor->moveFlags & 0x200;
+            actor->moveFlags &= ~0x200;
             if (hit || (inputs[i] & 0x80)) {
                 modes[i] = 0;
                 resets[i] = 1;

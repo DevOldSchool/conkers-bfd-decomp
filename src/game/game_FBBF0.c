@@ -85,7 +85,7 @@ void func_150CE740(Actor *arg0) {
                 arg0->stickSpeed = gActors[arg0->owner].stickSpeed * 1.75f;
                 sp42 = gActors[arg0->owner].extension->wantedHeading;
             }
-            if (arg0->unk223 == 0xD) {
+            if (arg0->moveMode == 0xD) {
                 arg0->stickSpeed = 0.0f;
             }
             if (var_t0) {
@@ -106,7 +106,7 @@ void func_150CE740(Actor *arg0) {
                 }
             } else {
                 arg0->targetAngle = sp42;
-                if (arg0->unk223 == 1) {
+                if (arg0->moveMode == 1) {
                     var_v1 = 3;
                     if (arg0->xz_velocity < 35.0f) {
                         var_v1 = 4;

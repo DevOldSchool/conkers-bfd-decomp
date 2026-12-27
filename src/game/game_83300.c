@@ -394,7 +394,7 @@ void actor_start_turn_animation(Actor *arg0, u8 arg1, u8 arg2) {
     if (*entry != 0xFF) {
         arg0->scriptCommand -= 1;
         arg0->unk21C = 0x4E20;
-        arg0->unk223 = 0xD;
+        arg0->moveMode = 0xD;
         arg0->stickSpeed = 0.0f;
         arg0->wantedAnimation = *entry;
         arg0->movementControl &= ~0xE;
@@ -479,7 +479,7 @@ void actor_run_script_movement(Actor *arg0) {
         arg0->unk21C = 0;
     }
     actor_script_run(arg0);
-    mode = arg0->unk223;
+    mode = arg0->moveMode;
     if (mode == 0xE || mode == 0xF || mode == 0x10) {
         mode = 1;
     }
@@ -523,13 +523,13 @@ void actor_run_script_movement(Actor *arg0) {
         arg0->stickSpeed = arg0->unk_25A;
     }
     if (mode == 1 || mode == 0xC || mode == 2 || mode == 3 || mode == 9 || mode == 0xA ||
-        (mode == 6 && !(arg0->unk22C & 1))) {
+        (mode == 6 && !(arg0->moveFlags & 1))) {
         targetIndex = arg0->unk222;
         target = &gActors[targetIndex];
         targetX = target->x_position;
         targetZ = target->z_position;
         targetY = target->y_position;
-        if (arg0->unk223 == 0x10) {
+        if (arg0->moveMode == 0x10) {
             followZ = actor_distance(target, arg0);
             followX = target->xz_velocity * (followZ / arg0->interceptSpeed);
             math_heading_offset(target->moveAngle, followX, 0.0f, &followX, &followZ, &followY);
@@ -560,11 +560,11 @@ void actor_run_script_movement(Actor *arg0) {
             if (mode != 0xA && mode != 0xC) {
                 canAct = 0;
             }
-            if ((arg0->unk22C & 0x80) &&
+            if ((arg0->moveFlags & 0x80) &&
                 fabsf((arg0->y_position - arg0->heightAboveGround) - (target->y_position - target->heightAboveGround)) > 30.0f) {
                 arg0->unk21C = 0;
             }
-            if (arg0->unk223 != 0xF) {
+            if (arg0->moveMode != 0xF) {
                 if (actor_path_area_contains(arg0, arg0->unk222) == 0) {
                     arg0->unk21C = 0;
                 }
@@ -733,7 +733,7 @@ void actor_run_script_movement(Actor *arg0) {
                 f32 offZ;
                 f32 offY;
 
-                if (mode == 6 && (arg0->unk22C & 1)) {
+                if (mode == 6 && (arg0->moveFlags & 1)) {
                     arg0->unk86 = gActors[arg0->unk222].facingAngle >> 8;
                 }
                 arg0->unk86 += arg0->orbitStep;
@@ -749,7 +749,7 @@ void actor_run_script_movement(Actor *arg0) {
         targetX -= arg0->x_position;
         targetZ = arg0->z_position - targetZ;
         targetY = arg0->y_position - targetY;
-        if (mode == 6 && (arg0->unk22C & 1) && fabsf(targetX) + fabsf(targetZ) < 100.0f) {
+        if (mode == 6 && (arg0->moveFlags & 1) && fabsf(targetX) + fabsf(targetZ) < 100.0f) {
             speed = 0.0f;
             targetX = gActors[arg0->unk222].x_position - arg0->x_position;
             targetZ = arg0->z_position - gActors[arg0->unk222].z_position;
@@ -760,7 +760,7 @@ void actor_run_script_movement(Actor *arg0) {
     }
     rate = arg0->acceleration / 10.0f;
     distance = targetX * targetX + targetZ * targetZ;
-    if (arg0->unk22C & 8) {
+    if (arg0->moveFlags & 8) {
         distance += targetY * targetY;
     }
     distance = sqrtf(distance);
@@ -777,7 +777,7 @@ void actor_run_script_movement(Actor *arg0) {
                 arg0->targetAngle += ((arg0->unk21C / 100 & 0x20) - 0x10) << 8;
             }
         }
-        if (arg0->unk223 == 0x11) {
+        if (arg0->moveMode == 0x11) {
             arg0->targetAngle += ((arg0->unk21C / 100 & 0x10) - 8) << 9;
         }
         if ((arg0->movementControl & 0x200) && arg0->unk1F4 < 3.0f) {
@@ -813,11 +813,11 @@ void actor_run_script_movement(Actor *arg0) {
             if (arg0->pathPointLimit != 0) {
                 count = arg0->pathPointLimit;
             }
-            if (arg0->unk22C & 4) {
+            if (arg0->moveFlags & 4) {
                 arg0->x_position = gSpawnPaths[arg0->spawnIndex][arg0->pathPointIndex + 1].x;
                 arg0->z_position = gSpawnPaths[arg0->spawnIndex][arg0->pathPointIndex + 1].z;
                 arg0->motionFlags |= 8;
-                if (arg0->unk22C & 8) {
+                if (arg0->moveFlags & 8) {
                     arg0->y_position = gSpawnPaths[arg0->spawnIndex][arg0->pathPointIndex + 1].y;
                 }
             }
@@ -844,7 +844,7 @@ void actor_run_script_movement(Actor *arg0) {
         if (arg0->movementControl & 1) {
             speed = 0.0f;
         }
-        if ((arg0->unk22C & 0x10) && arg0->heightAboveGround == 0.0f) {
+        if ((arg0->moveFlags & 0x10) && arg0->heightAboveGround == 0.0f) {
             speed = 0.0f;
             rate = 1.0f;
         }
@@ -885,7 +885,7 @@ void actor_run_script_movement(Actor *arg0) {
         arg0->xz_velocity = speed;
     }
     actor_update_wanted_animation(arg0, rate);
-    if ((arg0->unk22C & 8) && !(arg0->motionFlags & 8)) {
+    if ((arg0->moveFlags & 8) && !(arg0->motionFlags & 8)) {
         f32 angleDeg;
         f32 maxTurn;
 
@@ -920,7 +920,7 @@ void actor_update_wanted_animation(Actor *arg0, f32 arg1) {
     rate = (f32)(((flags & 0x1F) << 8) + arg0->animationRateControlLow) * 0.000390625f;
     if (!(flags & 0x80)) {
         speed = arg0->xz_velocity;
-        if ((speed <= 1.0f) || ((arg0->unk22C & 0x10) && (arg0->heightAboveGround == 0.0f))) {
+        if ((speed <= 1.0f) || ((arg0->moveFlags & 0x10) && (arg0->heightAboveGround == 0.0f))) {
             rate = arg1;
         } else {
             scaled_speed = speed;
@@ -932,7 +932,7 @@ void actor_update_wanted_animation(Actor *arg0, f32 arg1) {
             }
         }
     }
-    if (arg0->unk223 == 0xD) {
+    if (arg0->moveMode == 0xD) {
         rate = (f32)(arg0->turnAnimationRate & 0x7F) * 0.1f;
     }
     if (flags == 0xFF) {
@@ -1312,7 +1312,7 @@ void actor_update_physics(Actor *arg0) {
     scale = 0.5f;
     gActorTouchMask = 0;
     if ((arg0->carrierActor == 0 || arg0->unk21C < 16) &&
-        arg0->unk223 != 8) {
+        arg0->moveMode != 8) {
         actor_move(arg0);
         actor_apply_gravity(arg0);
     }
@@ -1686,7 +1686,7 @@ void actor_move(Actor *arg0) {
     }
     if ((arg0->in_water != 0 && (arg0->extension == NULL ||
                                         arg0->extension->unk_21 == 0)) ||
-        (arg0->unk22C & 8)) {
+        (arg0->moveFlags & 8)) {
         x = arg0->pitch;
         if (x > 90.0f) {
             x = 90.0f;
@@ -1713,7 +1713,7 @@ void actor_move(Actor *arg0) {
     }
     if ((arg0->interaction_state != 1 || arg0->extension->transportSurface == 0) &&
         arg0->heightAboveGround <= 0.0f && arg0->in_water == 0 &&
-        !(arg0->unk22C & 8)) {
+        !(arg0->moveFlags & 8)) {
         for (i = 0; i < 3; i++) {
             triangle.vertices[i].values[0] = arg0->unk18C[i][0];
             triangle.vertices[i].values[1] = arg0->unk18C[i][1];

@@ -591,7 +591,7 @@ struct Actor {
     /* 0x220 */ u8  firstPathPoint;  // lowest value of pathPointIndex
     s8  unk221;
     u8  unk222;
-    u8  unk223;  // mode
+    /* 0x223 */ u8  moveMode;  // how the running script command moves the actor: 0 to a path point, 1 chase, 2 flee, 3 charge, 4 jump to a path point, 5 orbit a path point, 6 orbit the target, 8 stand without gravity, 9 and 0xC go to the target, 0xA patrol, 0xD turn, 0xE chase in flight, 0xF chase outside the area, 0x10 intercept, 0x11 zigzag
     s16 unk224;
     u8  unk226;  // tilt scale; for path flyers the height-tracking width (0 off, 0xFF falls)
     u8  pad227;
@@ -599,10 +599,10 @@ struct Actor {
     /* 0x229 */ u8  sightHeight;  // units of 8; 0 any height, 0xFF same as sightRange
     /* 0x22A */ u8  nearBlockedHeight;  // units of 8; no near check while the height to actor 0 is less than this; 0 unused
     s8  unk22B;
-    u16 unk22C;  // flags
-    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by gFrameSteps (1/30 s); stands still in unk223 modes 1, 2, 3 and most of 6
+    /* 0x22C */ u16 moveFlags;  // 1 orbit place follows the target's facing, 4 snap to the path point on arrival, 8 move in three dimensions, 0x10 stand still on the ground, 0x80 end the chase at another ground height, 0x100 respawned, 0x200 placed
+    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by gFrameSteps (1/30 s); stands still in moveMode modes 1, 2, 3 and most of 6
     u8  pad230;
-    /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (unk223 0x10)
+    /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (moveMode 0x10)
     /* 0x232 */ u8  scriptKey;  // key of the script that starts when scriptCommand is NULL, see actor_find_script_command; the running script can be another one
     /* 0x233 */ u8  sightScriptKey;  // script started when actor 0 is seen; 0 off. With taskAttributes bit 0 also when actor unk_25B is inside the circle of path entry 0
     /* 0x234 */ u8  nearScriptKey;  // script started when the target is within nearRange and nearAngle; 0 off

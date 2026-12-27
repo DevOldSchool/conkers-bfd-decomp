@@ -19,7 +19,7 @@ void func_15052760(Actor *arg0, s16 arg1) {
     arg1 = (arg1 & 0xFFFF) - arg0->moveAngle;
     var_v0 = (arg1 * 0x64) / (s16) gActorTimeStepPercent;
     temp_v1 = arg0->id;
-    if (((temp_v1 == 0x29) || (temp_v1 != 8)) && !(arg0->unk22C & 8)) {
+    if (((temp_v1 == 0x29) || (temp_v1 != 8)) && !(arg0->moveFlags & 8)) {
         var_fv0 = 0.08f;
         var_a1 = 7;
         if (temp_v1 == 0xA) {
@@ -87,7 +87,7 @@ void func_150528C8(Actor *actor) {
     if (actor->unk224 != 0) {
         targetY = actor->unk224;
     }
-    if (actor->unk223 == 0xE || actor->unk223 == 3) {
+    if (actor->moveMode == 0xE || actor->moveMode == 3) {
         targetY = gActors[actor->unk222].y_position - 40.0f;
     }
     if (actor->id == 0x4F || actor->id == 0x83) {
@@ -109,7 +109,7 @@ void func_150528C8(Actor *actor) {
         if (limit < actor->y_position && actor->y_velocity > 0.0f) {
             actor->y_velocity *= 0.8f;
         }
-        if (actor->unk223 != 3) {
+        if (actor->moveMode != 3) {
             mode = 1;
         }
     }
@@ -156,7 +156,7 @@ void func_150528C8(Actor *actor) {
             width = actor->unk226 * 0.1f;
             actor_keep_height_between(actor, targetY, width, targetY, -width, scale, -scale);
         }
-        if (flag != 0 && actor->id != 0x49 && !(actor->unk22C & 8)) {
+        if (flag != 0 && actor->id != 0x49 && !(actor->moveFlags & 8)) {
             actor->pitch += (actor->y_velocity * -2.5f - actor->pitch) * 0.18f;
         }
     }

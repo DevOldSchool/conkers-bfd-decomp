@@ -106,20 +106,20 @@ void func_150B1484(Actor *owner) {
         f32 height;
 
         height = (f32)gSpawnRecords[owner->spawnIndex].y + 210.0f;
-        if (!(owner->unk22C & 8)) {
-            if (owner->unk223 != 3) {
+        if (!(owner->moveFlags & 8)) {
+            if (owner->moveMode != 3) {
                 owner->pitch = owner->y_velocity * -0.5f;
             } else {
                 owner->pitch = 0.0f;
             }
         }
-        if (owner->unk223 == 14) {
+        if (owner->moveMode == 14) {
             f32 travelTime = actor_distance_xz(&gActors[owner->unk222], owner) / owner->xz_velocity;
 
             owner->y_velocity = (gActors[owner->unk222].y_position + (f32)owner->unk224 - owner->y_position) / travelTime;
             owner->gravity = 0.0f;
         } else {
-            if (owner->unk223 == 1) {
+            if (owner->moveMode == 1) {
                 height = gActors[0].y_position + 210.0f;
             }
             offset = owner->unk224;

@@ -1191,7 +1191,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x9F:
         return obj->timeScale;
     case 0xA0:
-        return obj->unk223;
+        return obj->moveMode;
     case 0xA1:
         return obj->nearScriptKey;
     case 0xB3:
@@ -1491,15 +1491,15 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return angle;
     }
     case 0xD1: {
-        s32 flags = obj->unk22C;
+        s32 flags = obj->moveFlags;
 
-        obj->unk22C = flags & 0xFEFF;
+        obj->moveFlags = flags & 0xFEFF;
         return flags & 0x100;
     }
     case 0xD2: {
-        s32 flags = obj->unk22C;
+        s32 flags = obj->moveFlags;
 
-        obj->unk22C = flags & 0xFDFF;
+        obj->moveFlags = flags & 0xFDFF;
         return flags & 0x200;
     }
     case 0xD4: {
