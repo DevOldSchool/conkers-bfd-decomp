@@ -279,17 +279,17 @@ void menu_update_in_play(void) {
         // The mask value is a guess (0x1FF and 0xFFFF also score 0); without it 760.
         if (single & 0xFF) {
             gMenuChoice = 0;
-            hud_queue_layout_at(0x94, y, 1, "#", 0xD);
+            hud_queue_layout_at(0x94, y, 1, (u8 *)"#\0", 0xD);
         } else {
-            hud_queue_layout_at(0x94, y, 1, "#", 0x1A);
+            hud_queue_layout_at(0x94, y, 1, (u8 *)"#\0", 0x1A);
             if (gMenuChoice < count) {
-                hud_queue_layout_at(0xD5, y, 1, "#", (gMenuChoice == 0) + 0xC);
+                hud_queue_layout_at(0xD5, y, 1, (u8 *)"#\0", (gMenuChoice == 0) + 0xC);
             }
             hud_set_layout_position(0x94, offset + 0x55);
             if (count == gMenuChoice) {
-                hud_queue_layout_at_current_position("#", 0x32);
+                hud_queue_layout_at_current_position((u8 *)"#\0", 0x32);
             } else if (count < gMenuChoice) {
-                hud_queue_layout_at_current_position("#", 0x33);
+                hud_queue_layout_at_current_position((u8 *)"#\0", 0x33);
             }
         }
         hud_set_layout_position(0x53, y);
@@ -301,11 +301,11 @@ void menu_update_in_play(void) {
                 i = 1;
                 if (count == 3) {
                     hud_set_layout_position(0x53, offset + 0x63);
-                    hud_queue_layout_at_current_position("#", (gMenuChoice == 1) + 0x21);
+                    hud_queue_layout_at_current_position((u8 *)"#\0", (gMenuChoice == 1) + 0x21);
                     i = 2;
                     hud_set_layout_position(0x53, offset + 0x82);
                 }
-                hud_queue_layout_at_current_position("#", (i == gMenuChoice) + 0xE);
+                hud_queue_layout_at_current_position((u8 *)"#\0", (i == gMenuChoice) + 0xE);
             }
             if (gMenuButtonsPressed & 0x1000) {
                 gPauseCloseFrames = 5;
@@ -324,8 +324,8 @@ void menu_update_in_play(void) {
                 sound = 0x500;
             }
         } else {
-            hud_queue_layout_at(0x6C, y, 1, "#", gPauseConfirmYes + 0x1F);
-            hud_queue_layout_at(0xBC, y, 1, "#", 0x1E - gPauseConfirmYes);
+            hud_queue_layout_at(0x6C, y, 1, (u8 *)"#\0", gPauseConfirmYes + 0x1F);
+            hud_queue_layout_at(0xBC, y, 1, (u8 *)"#\0", 0x1E - gPauseConfirmYes);
             if (gMenuButtonsPressed & 0x8000) {
                 if (gPauseConfirmYes != 0) {
                     gMenuScreen = 7;
@@ -765,7 +765,7 @@ void menu_update_options(void) {
         gMenuState->buttons &= 0xFFDF;
         if (gCheatEntryOpen != 0) {
             hud_set_primary_rgba(0xFF, 0, 0, alpha);
-            hud_queue_layout_at(0x94, 0x14, 0x81, "#", 0x10);
+            hud_queue_layout_at(0x94, 0x14, 0x81, (u8 *)"#\0", 0x10);
         }
         D_800BE9EC = 0;
         if (gCheatFlags & 0x400000) D_800BE9EC = 1;
@@ -966,7 +966,7 @@ void menu_update_chapters(void) {
         sound = 0;
     }
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
-    hud_queue_layout_at(0x94, 0x4D, 0x81, "#", gChapterSelected + 0x42);
+    hud_queue_layout_at(0x94, 0x4D, 0x81, (u8 *)"#\0", gChapterSelected + 0x42);
     j = 0;
     for (i = 0; i < count; i++) {
         while (!((1 << j) & mask)) {
@@ -1127,20 +1127,20 @@ void menu_update_save_slot(void) {
     }
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
     if (gSaveSlots[slot].index >= 0) {
-        hud_queue_layout_at(0x94, 0xAF, 1, "#", 0x1A);
+        hud_queue_layout_at(0x94, 0xAF, 1, (u8 *)"#\0", 0x1A);
         hud_set_layout_position(0x58, 0xAF);
         if (gMenuChoice < 2) {
-            hud_queue_layout_at_current_position("#", (gMenuChoice == 0) + 0x16);
+            hud_queue_layout_at_current_position((u8 *)"#\0", (gMenuChoice == 0) + 0x16);
         } else {
-            hud_queue_layout_at(0x94, 0x91, 1, "#", 0x19);
+            hud_queue_layout_at(0x94, 0x91, 1, (u8 *)"#\0", 0x19);
         }
     } else {
-        hud_queue_layout_at(0x94, 0x6E, 1, "#", 0x31);
+        hud_queue_layout_at(0x94, 0x6E, 1, (u8 *)"#\0", 0x31);
     }
     hud_set_layout_position(0xD0, 0xAF);
     if (gMenuChoice < 2) {
         if (gSaveSlots[slot].index >= 0) {
-            hud_queue_layout_at_current_position("#", (gMenuChoice != 0) + 0x18);
+            hud_queue_layout_at_current_position((u8 *)"#\0", (gMenuChoice != 0) + 0x18);
         }
         if (gMenuChoice == 0) {
             if (gMenuState->buttons & 0x10) {
@@ -1161,8 +1161,8 @@ void menu_update_save_slot(void) {
             sound = 0x500;
         }
     } else {
-        hud_queue_layout_at(0x6C, 0xAF, 1, "#", (gMenuChoice == 3) + 0x1F);
-        hud_queue_layout_at(0xBC, 0xAF, 1, "#", (gMenuChoice == 2) + 0x1D);
+        hud_queue_layout_at(0x6C, 0xAF, 1, (u8 *)"#\0", (gMenuChoice == 3) + 0x1F);
+        hud_queue_layout_at(0xBC, 0xAF, 1, (u8 *)"#\0", (gMenuChoice == 2) + 0x1D);
         if (gMenuState->buttons & 0x10) {
             if (gMenuChoice == 3) {
                 gMenuChoice = 0;
@@ -1246,9 +1246,9 @@ void menu_update_match_select(void) {
             sound_play_with_pan(0x62D, 0x4650, 0x40, 0, 0);
         }
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, fade);
-        hud_queue_layout_at(0x94, 0x7E, 1, "#", 0x1A);
+        hud_queue_layout_at(0x94, 0x7E, 1, (u8 *)"#\0", 0x1A);
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
-        hud_queue_layout_at(0xD5, 0x7E, 1, "#", (gMenuChoice == 1) + 0x1B);
+        hud_queue_layout_at(0xD5, 0x7E, 1, (u8 *)"#\0", (gMenuChoice == 1) + 0x1B);
         if (alpha == 0xFF && gMenuChoice == 0) {
             // RULE-EXCEPTION: redundant test, the reference tests count == 5 twice (0x151E066C and 0x151E0674 bne s3,s1); count != 5 || gMenuMarkerMove == 0.0f scores 870
             if (count != 5 || (count == 5 && gMenuMarkerMove == 0.0f)) {
@@ -1283,7 +1283,7 @@ void menu_update_match_select(void) {
                 if (i == sel && gMenuChoice == 0) {
                     v++;
                 }
-                hud_queue_layout_at_current_position("#", v);
+                hud_queue_layout_at_current_position((u8 *)"#\0", v);
                 x += 0x1C;
             }
         } else {
@@ -1333,7 +1333,7 @@ void menu_update_match_options(void) {
     s32 var_v1;
 
     hud_set_primary_rgba(0xFF, 0xFF, 0xFF, 0xFF);
-    hud_queue_layout_at(0x94, 0x7E, 1, "#", 0x1A);
+    hud_queue_layout_at(0x94, 0x7E, 1, (u8 *)"#\0", 0x1A);
     hud_set_layout_flags(0x81);
     sp24 = gMatchOptionMasks[gMatchRules[gMenuState->rules].unk4];
     if (gMenuPageNext == 0) {
@@ -1452,7 +1452,7 @@ void menu_update_join(void) {
         if (gMenuCharacters[0] == NULL) {
             menu_spawn_character(0, gMenuCharacterChoices[0]);
         }
-        hud_queue_layout_at(0x94, 0x9B, 1, "#", 0x1A);
+        hud_queue_layout_at(0x94, 0x9B, 1, (u8 *)"#\0", 0x1A);
         gMenuCharactersShown = 1;
     }
     for (i = 1; i < 4; i++) {
@@ -1613,15 +1613,15 @@ void menu_update_bots(void) {
             gMenuFadeCallback = match_start_intro;
         }
     }
-    hud_queue_layout_at(0x94, 0x55, 1, "#", 0x1A);
+    hud_queue_layout_at(0x94, 0x55, 1, (u8 *)"#\0", 0x1A);
     x = 0xA1 - gJoinedPlayerCount * 13 - gBotCount * 10;
     for (i = 0; i < limit; i++) {
         hud_set_layout_position(x, 0x82);
         if (gMenuSlotPlayers[i] >= 0) {
-            hud_queue_layout_at_current_position("#", gMenuSlotPlayers[i] + 1);
+            hud_queue_layout_at_current_position((u8 *)"#\0", gMenuSlotPlayers[i] + 1);
             x += 0x1A;
         } else {
-            hud_queue_layout_at_current_position("#", 5);
+            hud_queue_layout_at_current_position((u8 *)"#\0", 5);
             x += 0x14;
         }
     }
@@ -1831,7 +1831,7 @@ void menu_update_teams(void) {
     gMenuState->buttons &= 0xFFDF;
     hud_set_primary_rgba(0xFF, 0xFF, 0, alpha);
     hud_set_layout_position(0x94, (gTeamCount == 4) * 32 + 0x78);
-    hud_queue_layout_at_current_position("#", 0x1A);
+    hud_queue_layout_at_current_position((u8 *)"#\0", 0x1A);
     for (i = 0; i < gTeamCount; i++) {
         x = xs[i];
         // RULE-EXCEPTION: reuse, team holds the colour offset (0x151E1F4C mflo $t0 keeps the product in a coloured register and the frame has no free word for another local); the inline product scores 645
@@ -1839,19 +1839,19 @@ void menu_update_teams(void) {
         hud_set_primary_rgba((gTeamColors + team)[0], (gTeamColors + team)[1], (gTeamColors + team)[2], alpha);
         hud_set_layout_position(x, 0x50);
         if (gTeamColorIndices[i] == 4) {
-            hud_queue_layout_at_current_position("#", 9);
+            hud_queue_layout_at_current_position((u8 *)"#\0", 9);
         } else if (gTeamColorIndices[i] == 5) {
-            hud_queue_layout_at_current_position("#", 8);
+            hud_queue_layout_at_current_position((u8 *)"#\0", 8);
         } else if (gTeamColorIndices[i] == 7) {
-            hud_queue_layout_at_current_position("#", 0xA);
+            hud_queue_layout_at_current_position((u8 *)"#\0", 0xA);
         } else if (gTeamColorIndices[i] == 8) {
-            hud_queue_layout_at_current_position("#", 0xB);
+            hud_queue_layout_at_current_position((u8 *)"#\0", 0xB);
         } else if (gTeamColorIndices[i] == 9) {
-            hud_queue_layout_at_current_position("#", 0x34);
+            hud_queue_layout_at_current_position((u8 *)"#\0", 0x34);
         } else {
             // RULE-EXCEPTION: reuse, team holds the glyph base (0x151E2038 li $t0,89 uses the same register); the inline form scores 50
             team = gTeamColorIndices[i] < 4 ? 0x59 : 0x4C;
-            hud_queue_layout_at_current_position("#", team + gTeamColorIndices[i]);
+            hud_queue_layout_at_current_position((u8 *)"#\0", team + gTeamColorIndices[i]);
         }
     }
     hasPicks = match_add_partners(picks);
@@ -1869,21 +1869,21 @@ void menu_update_teams(void) {
         }
         hud_set_layout_position(x, y);
         if (gMenuSlotPlayers[i] >= 0) {
-            hud_queue_layout_at_current_position("#", gMenuSlotPlayers[i] + 1);
+            hud_queue_layout_at_current_position((u8 *)"#\0", gMenuSlotPlayers[i] + 1);
             if (hasPicks != 0) {
                 hud_queue_layout_at_current_position("    :%d", picks[i] + 1);
             }
         } else {
-            hud_queue_layout_at_current_position("#", 5);
+            hud_queue_layout_at_current_position((u8 *)"#\0", 5);
         }
     }
     if (sound != 0) {
         sound_play_with_pan(sound, (u16)(sound == 0x4FF ? 0x4650 : 0x7D00), 0x40, 0, 0);
     }
     if (gTeamCount == 2) {
-        hud_queue_layout_at(0x94, 0xB4, 0x81, "#", 0x3A);
-        hud_queue_layout_at(0x7B, 0xB4, 0x81, "#", 0x3B);
-        hud_queue_layout_at(0xAD, 0xB4, 0x81, "#", 0x3C);
+        hud_queue_layout_at(0x94, 0xB4, 0x81, (u8 *)"#\0", 0x3A);
+        hud_queue_layout_at(0x7B, 0xB4, 0x81, (u8 *)"#\0", 0x3B);
+        hud_queue_layout_at(0xAD, 0xB4, 0x81, (u8 *)"#\0", 0x3C);
     }
 }
 void menu_update_fade_in(void);
@@ -2494,7 +2494,7 @@ void option_menu_update(s32 mask, s32 curved, s32 arg2, u8 alpha, s8 fade) {
                 hud_queue_layout_at_current_position(gMenuTexts[gOptionRecords[cursor]]);
             } else if (gOptionRecords[cursor] < -1) {
                 hud_set_layout_position(x, y + 9);
-                hud_queue_layout_at_current_position("#", -gOptionRecords[cursor]);
+                hud_queue_layout_at_current_position((u8 *)"#\0", -gOptionRecords[cursor]);
                 hud_set_layout_position(x, y + 0x16);
             }
             if (i == gOptionCursor && gOptionCursorMove <= 0.0f) {
@@ -2509,7 +2509,7 @@ void option_menu_update(s32 mask, s32 curved, s32 arg2, u8 alpha, s8 fade) {
             }
             if (type < 0) {
                 if (type < -1) {
-                    hud_queue_layout_at_current_position("#", value - type);
+                    hud_queue_layout_at_current_position((u8 *)"#\0", value - type);
                 }
             } else {
                 switch (type) {
@@ -2687,8 +2687,8 @@ void option_menu_update(s32 mask, s32 curved, s32 arg2, u8 alpha, s8 fade) {
         top = (gMenuMarkerLine * 0x22 + 0x46) + gMenuMarkerMove * ((selected - gMenuMarkerLine) * 0x22);
         width += 20.0f * sinf(gMenuMarkerMove * 3.1415f);
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, alpha);
-        hud_queue_layout_at(width + 0x94, top, 1, "#", 0x1A);
-        hud_queue_layout_at(0x94 - width, top, 1, "#", 0x1A);
+        hud_queue_layout_at(width + 0x94, top, 1, (u8 *)"#\0", 0x1A);
+        hud_queue_layout_at(0x94 - width, top, 1, (u8 *)"#\0", 0x1A);
         if (selected != gMenuMarkerLine) {
             gMenuMarkerMove += 0.1f * gFrameTicks;
             if (gMenuMarkerMove >= 1.0f) {
@@ -2796,7 +2796,7 @@ void menu_update_results(void) {
         }
         D_800E0BDC = 0xFF - gHudFade;
         hud_set_primary_rgba(0xFF, 0xFF, 0, gHudFade);
-        hud_queue_layout_at(0x94, 0x14, 0x81, "#", 0x4B);
+        hud_queue_layout_at(0x94, 0x14, 0x81, (u8 *)"#\0", 0x4B);
         hud_queue_layout_at_current_position(" ");
         hud_set_primary_rgba(0xFF, 0xFF, 0xFF, gHudFade);
         hud_set_layout_position(0x94, 0x32);
@@ -2835,21 +2835,21 @@ void menu_update_results(void) {
             // RULE-EXCEPTION: once-used copy, the reference makes the comparison an s8 value before testing it (0x151E47C0 slti $t2,$a0,2; xori $t2,$t2,1; sll $t9,$t2,24; sra $t3,$t9,24); testing joined >= 2 directly scores 1425
             ready = joined >= 2;
             if (ready) {
-                hud_queue_layout_at(0x94, 0x32, 0x81, "#", 0x58);
+                hud_queue_layout_at(0x94, 0x32, 0x81, (u8 *)"#\0", 0x58);
             } else if (count == 1) {
-                hud_queue_layout_at(0x76, 0x32, 0x81, "#", 0x52);
+                hud_queue_layout_at(0x76, 0x32, 0x81, (u8 *)"#\0", 0x52);
                 // RULE-EXCEPTION: reuse, count holds the text id here; a separate local scores 41
                 if (gMatchPlaces[gMenuSlotTeams[0]] == 1) {
                     count = 0x56;
                 } else {
                     count = 0x57;
                 }
-                hud_queue_layout_at(0xB2, 0x32, 0x81, "#", count);
+                hud_queue_layout_at(0xB2, 0x32, 0x81, (u8 *)"#\0", count);
             } else {
                 for (i = 0; i < 4; i++) {
                     if (gMatchPlaces[i] == 1) {
-                        hud_queue_layout_at(0x71 - (gTeamColorIndices[i] == 4 ? -12 : 0), 0x32, 0x81, "#", gTeamColorIndices[i] + 0x4C);
-                        hud_queue_layout_at((gTeamColorIndices[i] == 4 ? 0x15 : 0) + 0xB7, 0x32, 0x81, "#", 0x56);
+                        hud_queue_layout_at(0x71 - (gTeamColorIndices[i] == 4 ? -12 : 0), 0x32, 0x81, (u8 *)"#\0", gTeamColorIndices[i] + 0x4C);
+                        hud_queue_layout_at((gTeamColorIndices[i] == 4 ? 0x15 : 0) + 0xB7, 0x32, 0x81, (u8 *)"#\0", 0x56);
                         i = 4;
                     }
                 }
@@ -2861,9 +2861,9 @@ void menu_update_results(void) {
             sound_play_with_pan(0x62D, 0x4650, 0x40, 0, 0);
         }
         D_8008FF3C = cur;
-        hud_queue_layout_at(0x53, 0xB4, 1, "#", (gMenuChoice == 0) + 0x21);
-        hud_queue_layout_at(0xD5, 0xB4, 1, "#", (gMenuChoice == 1) + 0xE);
-        hud_queue_layout_at(0x94, 0xB4, 1, "#", 0x1A);
+        hud_queue_layout_at(0x53, 0xB4, 1, (u8 *)"#\0", (gMenuChoice == 0) + 0x21);
+        hud_queue_layout_at(0xD5, 0xB4, 1, (u8 *)"#\0", (gMenuChoice == 1) + 0xE);
+        hud_queue_layout_at(0x94, 0xB4, 1, (u8 *)"#\0", 0x1A);
         if ((gMenuButtonsPressed & 0x8000) || gMenuTicks >= 0x961) {
             if (gCutsceneState[0] == 1 && func_151F2CDC() == 1) {
                 func_151F2D6C(0, 0x2DE0);
