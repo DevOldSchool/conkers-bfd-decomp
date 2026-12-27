@@ -61,7 +61,8 @@ void func_151A1010(f32 arg0, f32 arg1, f32 arg2, s16 arg3, Game1CE2F0Scale scale
     innerScaleX = scale.axis[0];
     innerScaleY = scale.axis[1];
     // RULE-EXCEPTION: assignments inside the argument list (maintainer ruling 2026-12-22, MATCH-PENDING): later arguments
-    // of the same call read height, depth, speed and range, an order C leaves unspecified; IDO evaluates left to right.
+    // of the same call read height, depth, speed and range without sequencing those reads after the assignments.
+    // This is undefined behavior in C. IDO emits the assignments first.
     // The ROM computes the fourth argument, 250.0f * scaleX (0x151A1068), before these products (first at 0x151A1078);
     // with the four assigned before the call 3285.
     func_151A11CC(

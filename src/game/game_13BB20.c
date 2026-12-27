@@ -203,7 +203,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
                         floorTri = floorHit->tri;
                         floorBase = floorHit->base;
                         for (j = 0; j < 3; j++) {
-                            vertex = (s16 *)((s32)(*floorTri)[j] + floorBase);
+                            vertex = (s16 *)((u32)(*floorTri)[j] + (u32)floorBase);
                             arg2[j][0] = vertex[0];
                             arg2[j][1] = vertex[1];
                             arg2[j][2] = vertex[2];
@@ -378,7 +378,7 @@ void func_1510E950(s16 *(**arg0)[3], s16 (*arg1)[3], s16 (*arg2)[3], f32 *arg3, 
         s16 *vertex;
 
         for (j = 0; j < 3; j++) {
-            vertex = (s16 *)((s32)(*surface)[j] + base);
+            vertex = (s16 *)((u32)(*surface)[j] + (u32)base);
             arg1[j][0] = vertex[0];
             arg1[j][1] = vertex[1];
             arg1[j][2] = vertex[2];

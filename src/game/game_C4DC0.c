@@ -1137,7 +1137,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s32 x = obj->x_position;
         s32 z = obj->z_position;
 
-        return (x << 16) | (z & 0xFFFF);
+        return ((u32)x << 16) | (z & 0xFFFF);
     }
     case 0x98:
         return (s16)obj->y_position;
@@ -1261,7 +1261,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s32 x = D_800D2104[obj->spawnIndex][arg2[2]].x;
         s32 z = D_800D2104[obj->spawnIndex][arg2[2]].z;
 
-        return (x << 16) | (z & 0xFFFF);
+        return ((u32)x << 16) | (z & 0xFFFF);
     }
     case 0xBA:
         return D_800D2104[obj->spawnIndex][arg2[2]].y;
@@ -1701,7 +1701,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             x = d->x + x;
             z = d->z + z;
         }
-        return (x << 16) | (z & 0xFFFF);
+        return ((u32)x << 16) | (z & 0xFFFF);
     }
     case 0xEC:
         return ((struct GameC4DC0Owner *)obj->extension)->unk_95;
@@ -1717,7 +1717,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         func_1505A184(obj->facingAngle + 0x8000, arg2[2], 0.0f, &offsetX, &offsetZ, &offsetY);
         x = (s16)obj->x_position + offsetX;
         z = (s16)obj->z_position + offsetZ;
-        return (x << 16) | (z & 0xFFFF);
+        return ((u32)x << 16) | (z & 0xFFFF);
     }
     case 0xEF:
         return obj->interaction_state;

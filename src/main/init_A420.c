@@ -37,7 +37,8 @@ s32 func_8000A420(s32 x, s32 unusedY, s32 z, f32 rotation,
     // Without it 0x8000A470 move $t2,$v0 keeps distance in $t1 instead, and the limit difference takes $t2 (score 230).
     if (otherLimit - flaggedLimit) {
     }
-    gain = 0x7FFF - ((otherLimit - distance) << 15) / (otherLimit - flaggedLimit);
+    // The distance can exceed otherLimit. US shifts the low word, then divides it as signed.
+    gain = 0x7FFF - (s32)(((u32)otherLimit - (u32)distance) << 15) / (otherLimit - flaggedLimit);
     if (gain >= 0x191) {
         if (panOut != 0) {
             if (func_850AD960(x, z, 0, 0) >= 0x1F) {

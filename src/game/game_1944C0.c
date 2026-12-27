@@ -570,7 +570,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
         } else {
             texture = ((u32 *)image)[arg1->frame >> 8];
         }
-        gdl = (void *)func_15142E24((s32)gdl, arg1->source, arg1->frame << 8, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
+        gdl = (void *)func_15142E24((s32)gdl, arg1->source, arg1->frame * 0x100, 2, 0x100, 0x100, texture, 5, (s32)&params, &changed, 3);
     }
     params.x = arg1->x;
     params.y = arg1->y;

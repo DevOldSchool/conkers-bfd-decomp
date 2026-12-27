@@ -241,7 +241,8 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
                     lp[1] = node->position[1];
                     lp[2] = node->position[2];
                 } else {
-                    src = (f32 *)((node->position[1] << 16) | (node->position[2] & 0xFFFF));
+                    // With the -0x8000 marker, the two signed coordinates hold the halves of an address.
+                    src = (f32 *)(((u32)node->position[1] << 16) | (node->position[2] & 0xFFFF));
                     lp[0] = src[0];
                     lp[1] = src[1];
                     lp[2] = src[2];
