@@ -6,7 +6,7 @@
  * with the twelve zero bytes up to 0x80091960).
  * Texture numbers and texture records of the whole game, 404 objects: lists of
  * texture ids, single TextureSource records with their frame tables, the table
- * D_80090B60 of 207 records that the effect code indexes with a texture
+ * gTextureSources of 207 records that the effect code indexes with a texture
  * number, and four ResolvedTexture records.
  * Original file unknown. The block stands directly after the placed .data of
  * game_215960, whose last object ends at 0x80090148 and is followed by two
@@ -16,7 +16,7 @@
  *   0x80090148 are variables that nothing reads, not padding.
  * - It is one or several objects that hold only data. Such an object can
  *   begin at any 16-byte address inside the block at which an object starts
- *   (97 of the 404 do), outside D_80090298, D_80090324 and D_80090B60.
+ *   (97 of the 404 do), outside D_80090298, D_80090324 and gTextureSources.
  * The bytes do not decide, and nothing shows a boundary inside the block: no
  * zero byte in it is padding between objects. The file is one file because the range is one
  * run, not because one object is proven.
@@ -29,7 +29,7 @@
  * - 420 bytes have their type from a reader and their count only by fit up to
  *   the next object ("count by fit" below): D_80090204, D_80090214, the
  *   five three-frame tables D_800909A0, D_800909A8, D_800909AC, D_800909B0
- *   and D_800909B4, D_80090B60[189] to [206] with their frame tables
+ *   and D_800909B4, gTextureSources[189] to [206] with their frame tables
  *   D_80090B18 to D_80090B5C, D_80091564 and D_80091770.
  * - 156 bytes are read by no code ("not read" below) and are defined because
  *   they lie inside the run: D_8009025C, D_80090268, five words of
@@ -47,7 +47,7 @@
 
 /* Texture ids of four scene asset lists, each ended by a 0 word. D_80082B20, the pointer table of
  * game_305D0, names them as its entries 4, 1, 2 and 3, and func_150031EC passes each id of the scene's list
- * to func_1510D0EC until it meets the 0. */
+ * to flat_asset_load until it meets the 0. */
 s32 D_80090150[7] = { 0x1134, 0x1132, 0x1136, 0x5C1, 0x721, 0x71F, 0 };
 s32 D_8009016C[6] = { 0x923, 0x924, 0x925, 0x926, 0xBA6, 0 };
 s32 D_80090184[16] = {
@@ -59,14 +59,14 @@ s32 D_800901C4[11] = {
     0,
 };
 
-/* The frame table of D_80090B60[113]. A record whose image word is an address has such a table, one texture
- * id for each frame: func_15095060 of game_C2350 reads table[frame >> 8]. Every u32 array of this file is a
- * frame table. One that a D_80090B60 entry points at has the entry's index beside it; the others stand
+/* The frame table of gTextureSources[113]. A record whose image word is an address has such a table, one texture
+ * id for each frame: texture_source_resolve of game_C2350 reads table[frame >> 8]. Every u32 array of this file is a
+ * frame table. One that a gTextureSources entry points at has the entry's index beside it; the others stand
  * before their records. */
 u32 D_800901F0[5] = { 0x909, 0x90B, 0x90C, 0x90D, 0x90E };
 
 /* Two texture ids for each kind of the object of game_10B7D0: func_150DE458 takes the row state->kind and
- * passes both ids to func_1510D0EC. Count by fit: two rows reach D_80090214, and the reader does not bound
+ * passes both ids to flat_asset_load. Count by fit: two rows reach D_80090214, and the reader does not bound
  * the kind. */
 s32 D_80090204[2][2] = { { 0x692, 0x693 }, { 0x694, 0x695 } };
 
@@ -84,7 +84,7 @@ s32 D_80090230[5] = { 0x125E, 0x1260, 0x1262, 0x1264, 0x1266 };
 s32 D_80090244[5] = { 0x1259, 0x125A, 0x125B, 0x125C, 0x125D };
 
 /* Seven texture ids, a variable each. func_1509093C of game_BC510 loads the low halves of five of them into
- * the u16 resource numbers of D_800D24C8. Read as elements of one array the function compiles to other code
+ * the u16 resource numbers of gAirGauge. Read as elements of one array the function compiles to other code
  * than the ROM's; read as variables it gives the ROM's bytes. D_8009025C and D_80090268 are not read: nothing
  * shows whether they are variables or part of a neighbour; they are split like the five by default. */
 s32 D_80090258 = 0x791;
@@ -240,7 +240,7 @@ TextureSource D_80090710 = { { 0x1C02 }, 1, 0, 16, 64, 0, 3 };
 u32 D_8009071C[5] = { 0x79E, 0x79F, 0x7A0, 0x7A1, 0x7A2 };
 TextureSource D_80090730 = { { (u32)D_8009071C }, 5, 0, 32, 32, 0, 3 };
 
-/* Frame tables of eight D_80090B60 entries. */
+/* Frame tables of eight gTextureSources entries. */
 u32 D_8009073C[1] = { 0x79B }; /* [4] */
 u32 D_80090740[1] = { 0x79C }; /* [5] */
 u32 D_80090744[1] = { 0x3FE }; /* [0] */
@@ -258,12 +258,12 @@ u32 D_80090788[1] = { 0x1C27 };
 TextureSource D_8009078C = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
 TextureSource D_80090798 = { { (u32)D_80090788 }, 1, 0, 32, 32, 0, 3 };
 
-/* Frame tables of two D_80090B60 entries. */
+/* Frame tables of two gTextureSources entries. */
 u32 D_800907A4[1] = { 0x544 }; /* [8] */
 u32 D_800907A8[1] = { 0x545 }; /* [9] */
 
 /* Not read: two records of five frames with their frame tables. No instruction and no data word names the
- * records. The same ten ids are the frame tables of D_80090B60[102] and [103]. */
+ * records. The same ten ids are the frame tables of gTextureSources[102] and [103]. */
 u32 D_800907AC[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 };
 u32 D_800907C0[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 };
 TextureSource D_800907D4 = { { (u32)D_800907AC }, 5, 0, 32, 32, 0, 3 };
@@ -276,7 +276,7 @@ TextureSource D_800907FC = { { (u32)D_800907F8 }, 1, 0, 32, 32, 4, 1 };
 u32 D_80090808[1] = { 0x103D };
 TextureSource D_8009080C = { { (u32)D_80090808 }, 1, 0, 16, 16, 5, 2 };
 
-/* Frame tables of D_80090B60 entries, with the entry's index beside each. */
+/* Frame tables of gTextureSources entries, with the entry's index beside each. */
 u32 D_80090818[1] = { 0x721 }; /* [22] */
 u32 D_8009081C[1] = { 0xD93 }; /* [37] */
 u32 D_80090820[1] = { 0x1C26 }; /* [13] */
@@ -358,7 +358,7 @@ u32 D_80090994[1] = { 0xFF2 }; /* [153] */
 u32 D_80090998[1] = { 0xFF3 }; /* [154] */
 u32 D_8009099C[1] = { 0xFF4 }; /* [155] */
 
-/* D_80090B60[95] to [99] have three frames each and point at D_800909A0, D_800909A8, D_800909AC, D_800909B0
+/* gTextureSources[95] to [99] have three frames each and point at D_800909A0, D_800909A8, D_800909AC, D_800909B0
  * and D_800909B4, four or eight bytes apart, so their frames run across the words after them, which entries
  * 128, 100 and 114 point at as well. The nine words up to D_800909C0 are split at every word an entry points
  * at; for the five tables of three frames that count of one is by fit. */
@@ -372,7 +372,7 @@ u32 D_800909B8[1] = { 0x1013 }; /* [100] */
 u32 D_800909BC[1] = { 0xD1A }; /* [114] */
 u32 D_800909C0[1] = { 0xD1B }; /* [115] */
 
-/* Frame tables of D_80090B60 entries, continued. */
+/* Frame tables of gTextureSources entries, continued. */
 u32 D_800909C4[5] = { 0x102F, 0x1030, 0x1031, 0x1032, 0x1033 }; /* [102] */
 u32 D_800909D8[5] = { 0x1034, 0x1035, 0x1036, 0x1037, 0x1038 }; /* [103] */
 u32 D_800909EC[1] = { 0x11F }; /* [104] */
@@ -449,7 +449,7 @@ u32 D_80090B0C[1] = { 0xB06 }; /* [186] */
 u32 D_80090B10[1] = { 0xB07 }; /* [187] */
 u32 D_80090B14[1] = { 0x6C5 }; /* [188] */
 
-/* Frame tables of D_80090B60[189] to [206]. Those entries are in the table by fit only, and so are these. */
+/* Frame tables of gTextureSources[189] to [206]. Those entries are in the table by fit only, and so are these. */
 u32 D_80090B18[1] = { 0x10DF }; /* [189] */
 u32 D_80090B1C[1] = { 0x4FC }; /* [190] */
 u32 D_80090B20[1] = { 0x4FD }; /* [191] */
@@ -469,7 +469,7 @@ u32 D_80090B54[1] = { 0x880 }; /* [204] */
 u32 D_80090B58[1] = { 0x88F }; /* [205] */
 u32 D_80090B5C[1] = { 0x7F6 }; /* [206] */
 
-/* Frame tables that stand after D_80090B60, which points at them: declared here, defined below. */
+/* Frame tables that stand after gTextureSources, which points at them: declared here, defined below. */
 extern u32 D_80091520[1];
 extern u32 D_80091524[1];
 extern u32 D_80091528[1];
@@ -493,7 +493,7 @@ extern u32 D_800917E8[1];
  * entry with a constant number, 188 at most. Count by fit: 207 records reach D_80091514, and entries 189 to
  * 206 are reached by no constant number. Entry 55 holds a texture id in place of a table; entry 94 has no
  * image and 22 frames. */
-TextureSource D_80090B60[207] = {
+TextureSource gTextureSources[207] = {
     /*   0 */ { { (u32)D_80090744 }, 1, 0, 32, 32, 0, 3 },
     /*   1 */ { { (u32)D_80090748 }, 1, 0, 32, 32, 0, 3 },
     /*   2 */ { { (u32)D_8009074C }, 1, 0, 32, 32, 0, 3 },
@@ -707,7 +707,7 @@ TextureSource D_80090B60[207] = {
  * not read; they have the form of the two records at D_800915A4. */
 ResolvedTexture D_80091514 = { 0x1C3D, 64, 16, 0, 3, 1, 0 };
 
-/* Frame tables of nine D_80090B60 entries. */
+/* Frame tables of nine gTextureSources entries. */
 u32 D_80091520[1] = { 0x3B6 }; /* [27] */
 u32 D_80091524[1] = { 0x3B7 }; /* [28] */
 u32 D_80091528[1] = { 0xFD9 }; /* [29] */
@@ -730,12 +730,12 @@ s32 D_80091564[16] = {
 ResolvedTexture D_800915A4 = { 0, 16, 64, 0, 3, 1, 0 };
 ResolvedTexture D_800915B0 = { 0x916, 32, 32, 0, 3, 1, 0 };
 
-/* Frame tables of three D_80090B60 entries. */
+/* Frame tables of three gTextureSources entries. */
 u32 D_800915BC[5] = { 0x101E, 0x101F, 0x1020, 0x1021, 0x1022 }; /* [23] */
 u32 D_800915D0[1] = { 0x364 }; /* [6] */
 u32 D_800915D4[1] = { 0xE11 }; /* [7] */
 
-/* The font icons: 20 records with their frame tables, read by func_150417AC of game_6EA90. The first nine
+/* The font icons: 20 records with their frame tables, read by text_draw of game_6EA90. The first nine
  * have a frames member of 0 and are drawn with frame 0. D_800916AC, D_800916C8, D_800916E4 and D_80091700
  * say three frames, but the reader asks for frame (D_800CBD4E >> 8) & 3, so their tables have four words. */
 u32 D_800915D8[1] = { 0x874 };
@@ -798,11 +798,11 @@ s32 D_800917BC[7] = { 0x14D, 0x14E, 0x14F, 0x150, 0x151, 0x152, 0x153 };
 /* A list of three texture ids, named by D_80089324[16] and [17]. */
 s32 D_800917D8[3] = { 0xFF, 0x100, 0x101 };
 
-/* Frame tables of two D_80090B60 entries. */
+/* Frame tables of two gTextureSources entries. */
 u32 D_800917E4[1] = { 0xE20 }; /* [3] */
 u32 D_800917E8[1] = { 0xE21 }; /* [21] */
 
-/* Six records of the score display: func_151EBB50, func_151EC1F0 and func_151ED09C of game_215960 pass their
+/* Six records of the score display: menu_draw_boot_logos, func_151EC1F0 and func_151ED09C of game_215960 pass their
  * addresses to func_151ED430. game_137DE0 stores D_800917EC in an effect descriptor and game_1228D0
  * D_800917F8. */
 TextureSource D_800917EC = { { 0x6DB }, 1, 0, 32, 32, 0, 3 };

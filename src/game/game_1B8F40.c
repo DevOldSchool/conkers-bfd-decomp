@@ -56,7 +56,7 @@ Game1B8F40Effect *func_1518BA90(Actor *owner, u8 arg1, s32 group) {
             }
         }
         i++;
-    } while ((EffectLink *(*)[104])&D_800DD190 != &gEffectLists[i]);
+    } while ((EffectLink *(*)[104])&gEffectWalkDepth != &gEffectLists[i]);
 
     switch (owner->id + 1) {
     case 0:
@@ -102,22 +102,22 @@ void func_1518BBF4(Actor *owner) {
             Game1B8F40Node *node;
 
             node = (Game1B8F40Node *)(*block)[31];
-            D_800DD190 += 1;
+            gEffectWalkDepth += 1;
             if (node != 0) {
                 EffectLink **link;
 
-                link = &D_800DD198[D_800DD190];
+                link = &gEffectWalkNext[gEffectWalkDepth];
                 do {
                     *link = node->link.next;
                     node->owner = owner;
                     if ((owner != 0) || (node->type == owner->unique_id)) {
                         effect_destroy((u8 *)node);
                     }
-                    link = &D_800DD198[D_800DD190];
+                    link = &gEffectWalkNext[gEffectWalkDepth];
                     node = (Game1B8F40Node *)*link;
                 } while (node != 0);
             }
-            D_800DD190 -= 1;
+            gEffectWalkDepth -= 1;
         }
     }
 }
@@ -131,7 +131,7 @@ Game1B8F40Effect *func_1518BCD0(void *arg0, u8 arg1, s32 group) {
         return 0;
     }
     memcpy(temp_v0->field10, arg0, 0x1C);
-    temp_v0->field2C = func_150ADA20() & 0x1F;
-    temp_v0->field30 = func_150ADA20() & 0x1F;
+    temp_v0->field2C = random_u32() & 0x1F;
+    temp_v0->field30 = random_u32() & 0x1F;
     return temp_v0;
 }

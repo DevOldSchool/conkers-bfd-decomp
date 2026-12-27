@@ -46,11 +46,11 @@ const Vec3f D_800AAB80[10] = {
     { -37.780003f, 44.479797f, 33.052002f },
 };
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_15142A5C(void *);
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_1514654C(void *, void *, s32, f32 **, f32 **, s32);
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void func_151C6D70(s32, u8, s32, s16, u8, s32);
 void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
 void func_151D5148(void *);
@@ -111,7 +111,7 @@ void *func_151C62D0(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
                 return NULL;
             }
         } else {
-            func_15145EA4((f32 **)inputs, (f32 **)outputs, transform, arg2 ? 5 : 4);
+            matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, transform, arg2 ? 5 : 4);
         }
         delta.x -= first.x;
         delta.y -= first.y;
@@ -153,9 +153,9 @@ void *func_151C62D0(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
         Game205C90EffectParams packet;
 
         packet.flags = 1;
-        packet.timer = (func_150ADA20() % 11U) + 11;
+        packet.timer = (random_u32() % 11U) + 11;
         packet.viewMask = 1 << owner->camera->viewIndex;
-        packet.strength = (func_150ADA20() % 1U) + 8;
+        packet.strength = (random_u32() % 1U) + 8;
         packet.updateCallback = -1;
         func_151D8868(&packet, 0, 0xFF, 1);
     }
@@ -163,23 +163,23 @@ void *func_151C62D0(Actor *owner, u8 arg1, u8 arg2, void *arg3, s16 part, u8 arg
         s32 mask;
         u32 i;
 
-        if (arg2 || ((gViewLastIndex < 2) && (func_150ADA20() & 1))) {
+        if (arg2 || ((gViewLastIndex < 2) && (random_u32() & 1))) {
             func_151D3F14(&position, arg5, group);
         }
-        if ((arg2 || (gViewLastIndex < 2)) && (func_150ADA20() & 1)) {
+        if ((arg2 || (gViewLastIndex < 2)) && (random_u32() & 1)) {
             func_151D4408(&first, &delta, transform, owner, 1.0f, arg5, group);
         }
         mask = 1;
         for (i = D_800DCA20; i > 0; i--) {
             mask |= 1 << i;
         }
-        if (arg2 || ((func_150ADA20() & mask) == 0)) {
+        if (arg2 || ((random_u32() & mask) == 0)) {
             func_151C6D70((s32)owner, arg1, (s32)&position, part, arg5, group);
         }
     }
     return func_151C229C(&start, &direction, (s32)outA, outB, 1, 0, 300.0f, 0.0033333334f,
-                         (func_150ADA68() * 10.0f) + 25.0f, (func_150ADA68() * 150.0f) + 400.0f, 50.0f,
-                         (func_150ADA20() % 156U) + 100, (u8 *)owner, arg2 ? 0 : 1, arg2 ? 0 : 1,
+                         (random_fraction() * 10.0f) + 25.0f, (random_fraction() * 150.0f) + 400.0f, 50.0f,
+                         (random_u32() % 156U) + 100, (u8 *)owner, arg2 ? 0 : 1, arg2 ? 0 : 1,
                          arg2 ? 0 : 1, 8, arg2 ? 0 : 1, 1, 0, 0x1A, 0.0f, 0xFF, -1, 0,
                          arg5, group);
 }
@@ -191,7 +191,7 @@ void func_151C6974(Actor *arg0, s32 arg1, s32 arg2) {
 void func_151C69A0(Actor *arg0, s32 arg1, s32 arg2) {
     func_151C69CC(arg0, arg2, 1, arg2);
 }
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_151C69CC(arg0, arg1, arg2)
@@ -202,7 +202,7 @@ u8 arg2;
     s32 matrixAddress;
 
     matrixAddress = (s32)arg0->jointMatrices + D_800AAB00[arg2];
-    func_15143134((f32 *)((u8 *)D_800AAB08 + (arg2 * 0xC)), (f32 *)arg1,
+    matrix_transform_offset((f32 *)((u8 *)D_800AAB08 + (arg2 * 0xC)), (f32 *)arg1,
                    matrixAddress);
 }
 
@@ -217,7 +217,7 @@ typedef struct Game1F3780EffectPacket {
 } Game1F3780EffectPacket;
 
 void func_150F7470(Vec3f *, Vec3f *, s32, Vec3f *, u8, s32, f32, f32, f32, u8 *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
-s32 func_1514ECE0(void *, s16, void **);
+s32 attached_effect_find(void *, s16, void **);
 
 typedef struct Game1F3780EffectState {
     u8 unk_00[0x10];
@@ -268,7 +268,7 @@ void func_151C6A28(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         outputs[0] = &first;
         outputs[1] = &second;
         outputs[2] = &third;
-        func_15145EA4((f32 **)inputs, (f32 **)outputs, transform, 3);
+        matrix_transform_offsets((f32 **)inputs, (f32 **)outputs, transform, 3);
         third.x -= second.x;
         third.y -= second.y;
         third.z -= second.z;
@@ -282,7 +282,7 @@ void func_151C6A28(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         Game1F3780EffectState *state;
         Game1F3780EffectPacket *original;
 
-        if (func_1514ECE0(arg0->attachedEffects, 0x1B, (void **)&entry) == 0) {
+        if (attached_effect_find(arg0->attachedEffects, 0x1B, (void **)&entry) == 0) {
             goto end;
         }
         if (!(entry->object->state.unk_74 & 1)) {
@@ -325,12 +325,12 @@ void func_151C6D70(s32 actor, u8 arg1, s32 arg2, s16 part, u8 arg4,
     u32 random1;
     u32 random0;
 
-    values[1] = (func_150ADA68() * 1.001f) + 0.60400003f;
-    values[0] = (func_150ADA68() * 5.9f) + 14.1f;
-    random0 = func_150ADA20();
+    values[1] = (random_fraction() * 1.001f) + 0.60400003f;
+    values[0] = (random_fraction() * 5.9f) + 14.1f;
+    random0 = random_u32();
     /* Range form shared with the other func_15102B38 callers; here lo == hi == 0xFF. */
-    random1 = func_150ADA20();
-    angle = func_150ADA68();
+    random1 = random_u32();
+    angle = random_fraction();
     func_15102B38(actor, (u32)D_800AAB00[arg1] >> 6,
                   (s32)((u8 *)D_800AAB08 + arg1 * 0xC), (s32)((u8 *)D_800AAB20 + arg1 * 0xC), values,
                   (random0 % 4U) + 6,

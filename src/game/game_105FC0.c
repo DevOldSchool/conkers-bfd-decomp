@@ -32,7 +32,7 @@ void func_150D8B3C(void *arg0, void *arg1) {
     Vec3f first;
     Vec3f second;
     func_15145740(arg0, &first, &second, arg1,
-                  (D_800BE616 != 0) ? 0.84000003f : 1.1520001f);
+                  (gMultiplayer != 0) ? 0.84000003f : 1.1520001f);
 }
 typedef struct Game105FC0Payload {
     void *owner;
@@ -49,11 +49,11 @@ typedef struct Game105FC0Payload {
     u8 flags;
     s8 timer;
 } Game105FC0Payload;
-void func_1000D96C(s32, s32, s32);
+void music_change(s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
 void func_150D8B3C(void *, void *);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 s32 guRandom(void);
 
 void func_150D8B88(Actor *owner) {
@@ -65,7 +65,7 @@ void func_150D8B88(Actor *owner) {
 
     if (owner->extension != 0) {
         if (gLevel == LEVEL_W2_BOILERROOM) {
-            func_1000D96C(0xA, 0x37, 0);
+            music_change(0xA, 0x37, 0);
         }
         func_150D8B10(owner, &spawn.position);
         payload.timer = 0;
@@ -94,7 +94,7 @@ void func_150D8B88(Actor *owner) {
         spawn.callbackSet = 2;
         spawn.updateCallback3 = 5;
         spawn.unk_18 = 0;
-        object = func_15147A80(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
+        object = trail_effect_create(&spawn, (void *)0x50, 0x24, 0xE, 1, 0x11, 3, 0xFF, 0, 0xFF, 1);
         if (object != 0) {
             memcpy(object->data, &payload, 0x50U);
         }
@@ -361,9 +361,9 @@ typedef struct Game105FC0Hit {
 
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 f32 math_atan2(f32, f32);
-void func_1505A250(f32, f32, f32, f32 *, f32 *);
+void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 s32 func_1505D024(void *, s32, u16, s32);
-f32 func_15144528(f32, f32, f32);
+f32 math_wrap_range(f32, f32, f32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_150DA67C(struct Game105FC0State *, struct Game105FC0Hit *, Vec3f *);
 
@@ -454,7 +454,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
                             f32 falloff = 1.0f - (length - 50.0f) * 0.0010526315f;
                             f32 speed = falloff * 0.455f + 0.201f;
 
-                            func_1505A250(dx, dz, speed, &target->headingX, &target->headingZ);
+                            math_approach_xz(dx, dz, speed, &target->headingX, &target->headingZ);
                             if (target->action == 0xF) {
                                 target->timer = 0;
                             }
@@ -469,7 +469,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
                                 target->speed *= 0.72f;
                                 distance = sqrtf(dx * dx + dz * dz);
                                 scale = 1.0f / (distance * -0.07f);
-                                func_1505A250(dx * scale, dz * scale, 0.7f, &target->headingX, &target->headingZ);
+                                math_approach_xz(dx * scale, dz * scale, 0.7f, &target->headingX, &target->headingZ);
                             }
                             if (target->grounded == 0) {
                                 target->action = 0xF;
@@ -513,7 +513,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
         f32 sum;
 
         timer->phase += -395.0f * gFrameTimeStep;
-        timer->phase = func_15144528(timer->phase, 16383.0f, -16384.0f);
+        timer->phase = math_wrap_range(timer->phase, 16383.0f, -16384.0f);
         sum = 0.0f;
         i = arg0->current;
         for (;;) {
@@ -523,7 +523,7 @@ s32 func_150D942C(Game105FC0State *arg0) {
             }
             entry = &records[i];
             sum += entry->length;
-            entry->texture = func_15144528(timer->phase + sum * 29.029999f, 16383.0f, -16384.0f);
+            entry->texture = math_wrap_range(timer->phase + sum * 29.029999f, 16383.0f, -16384.0f);
             if (i == arg0->stop) {
                 break;
             }
@@ -561,9 +561,9 @@ s32 func_150D942C(Game105FC0State *arg0) {
     return 1;
 }
 
-void func_151D5D60(void *, s16, s32, void **, u8 *);
+void double_buffer_get(void *, s16, s32, void **, u8 *);
 Vec3f *camera_get_position(s32);
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
@@ -591,16 +591,16 @@ Gfx *func_150D9C7C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     }
     state = arg0->data;
     records = arg0->points;
-    func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
+    double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 + 10) * sizeof(Vtx_t), (void **)&vtx, NULL);
     if (vtx == NULL) {
         return gdl;
     }
     camera = camera_get_position(arg2);
     flag = 1;
-    gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
+    gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[146], 0, 0, 0, 0, 0x92, 0, 0, &flag, 3);
     gdl = render_set_geometry_mode(gdl, 0x220005, 0x1D0600);
     gdl = render_set_combine_mode(gdl, 0x4E, &flag);
-    gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[3][0] | D_800A4AC8[3][1], &flag);
+    gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[3][0] | gRenderModes[3][1], &flag);
     if (arg0->flags & 2) {
         index = arg0->head - 1;
         if (index < 0) {
@@ -801,7 +801,7 @@ void func_150DA5EC(Actor *arg0, f32 arg1) {
     func_15147D64(&packet, 0x44);
 }
 void func_15131828(s32, s32, s32, s32);
-void func_15131958(void *, f32, s32);
+void vector_damp(void *, f32, s32);
 
 s32 func_150DA628(s32 arg0, s32 arg1) {
     struct {
@@ -811,10 +811,10 @@ s32 func_150DA628(s32 arg0, s32 arg1) {
 
     locals.state = arg0 + 0xA8;
     func_15131828(arg0, arg0 + 0xAC, locals.state, arg0 + 0xAA);
-    func_15131958((void *)(arg0 + 0x58), *(f32 *)(locals.state + 0xC), locals.state);
+    vector_damp((void *)(arg0 + 0x58), *(f32 *)(locals.state + 0xC), locals.state);
     return 1;
 }
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_150472C0(void *, void *);
 void func_15153C84(void *, void *, void *, u8, s32);
 void func_15153CCC(void *, void *, void *, u8, s32);
@@ -864,7 +864,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
     target = arg1->object;
     if (arg1->count != 0) {
         if (arg1->count >= 2 && (target->kind == 0x33 || target->kind == 0x3A)) {
-            timer->unk_48 += (0.19900002f + func_150ADA68() * 0.15400001f) * gFrameTimeStep;
+            timer->unk_48 += (0.19900002f + random_fraction() * 0.15400001f) * gFrameTimeStep;
             if (timer->unk_48 > 1.0f) {
                 Game105FC0SparkEffect *result;
 
@@ -900,20 +900,20 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 packet.position = arg1->position;
                 packet.velocity = gVectorZero;
                 do {
-                    aux.field0 = func_150ADA20();
+                    aux.field0 = random_u32();
                     // RULE-EXCEPTION: value-neutral cast, (s16) makes the reference's move t9,v0 at 0x150DA884; without it 975
-                    aux.field1 = (s16)func_150ADA20();
-                    aux.field2 = func_150ADA20() % 5U + 4;
-                    aux.field3 = func_150ADA20() % 5U + 4;
-                    aux.x = func_150ADA68() * 10.0f;
-                    aux.y = func_150ADA68() * 10.0f;
-                    packet.gravity = func_150ADA68() * 0.091000006f + 0.101f;
+                    aux.field1 = (s16)random_u32();
+                    aux.field2 = random_u32() % 5U + 4;
+                    aux.field3 = random_u32() % 5U + 4;
+                    aux.x = random_fraction() * 10.0f;
+                    aux.y = random_fraction() * 10.0f;
+                    packet.gravity = random_fraction() * 0.091000006f + 0.101f;
                     packet.flags &= ~0xC0;
-                    packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
-                    packet.alpha = func_150ADA20() % 101U + 0x64;
-                    packet.timer = func_150ADA20() % 11U + 0x46;
-                    packet.halfWidth = packet.halfHeight = func_150ADA68() * 116.0f + 131.0f;
-                    result = func_15130280(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->group);
+                    packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
+                    packet.alpha = random_u32() % 101U + 0x64;
+                    packet.timer = random_u32() % 11U + 0x46;
+                    packet.halfWidth = packet.halfHeight = random_fraction() * 116.0f + 131.0f;
+                    result = sprite_effect_create_with_ground(&packet, 1, NULL, 0x10, arg0->unk_C, arg0->group);
                     if (result != NULL) {
                         memcpy(&result->aux, &aux, 0x10);
                     }
@@ -921,7 +921,7 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
                 } while (timer->unk_48 > 1.0f);
             }
         } else {
-            timer->unk_44 += (0.060000002f + func_150ADA68() * 0.060000002f) * gFrameTimeStep;
+            timer->unk_44 += (0.060000002f + random_fraction() * 0.060000002f) * gFrameTimeStep;
             if (timer->unk_44 > 1.0f) {
                 Game105FC0DebrisConfig config;
                 u8 out[0x24];
@@ -976,12 +976,12 @@ void func_150DA67C(Game105FC0State *arg0, Game105FC0Hit *arg1, Vec3f *arg2) {
             }
         }
         if (arg1->count == 1) {
-            timer->unk_40 += (0.2f + func_150ADA68() * 0.104f) * gFrameTimeStep;
+            timer->unk_40 += (0.2f + random_fraction() * 0.104f) * gFrameTimeStep;
             if (timer->unk_40 > 1.0f) {
                 do {
-                    func_151D9B8C(3, func_150ADA68() * 30.0f + 15.0f,
-                                  func_150ADA20() % 101U + 0x64, &arg1->blob,
-                                  &arg1->position.x, func_150ADA20() % 81U + 0x3C,
+                    func_151D9B8C(3, random_fraction() * 30.0f + 15.0f,
+                                  random_u32() % 101U + 0x64, &arg1->blob,
+                                  &arg1->position.x, random_u32() % 81U + 0x3C,
                                   1, 1, 1, arg0->unk_C, arg0->group);
                     timer->unk_40 -= 1.0f;
                 } while (timer->unk_40 > 1.0f);

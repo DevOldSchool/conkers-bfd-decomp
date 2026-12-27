@@ -16,7 +16,7 @@ const Vec3f D_800A1F7C = { 7.0f, -169.0f, 51.0f };
 const Vec3f D_800A1F88 = { 7.0f, 40.0f, 13.0f };
 
 void func_15145740(void *, void *, void *, void *, f32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
@@ -36,9 +36,9 @@ s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
     }
     func_15145740(owner, &locals.sp98, &locals.spB0, 0, 0.0f);
     func_150FDF38(owner, arg1, group, &locals.spA4, &locals.sp8C);
-    locals.sp7C = func_150ADA68();
-    locals.sp80 = func_150ADA68();
-    random = func_150ADA20();
+    locals.sp7C = random_fraction();
+    locals.sp80 = random_fraction();
+    random = random_u32();
     return func_151C229C(&locals.sp8C, 0, (s32)&locals.sp8C, (s32)&locals.sp98,
                           0, 0, 300.0f, 0.0033333334f,
                           (locals.sp7C * 10.0f) + 25.0f,
@@ -48,7 +48,7 @@ s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
                           0.0f, 0xFF, -1, 0, arg1, group);
 }
 
-void func_15145EA4(s32 *, s32 *, s32, s32);
+void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
 void func_150FE0B8(Actor *, Vec3f *, u8, s32);
 void func_150FE288(Actor *);
@@ -77,7 +77,7 @@ void func_150FDF38(void *actor, u8 arg1, s32 group,
         locals.target_ptr = &D_800A1F88;
         locals.input_ptr = &locals.input;
         locals.output_ptr = &locals.output;
-        func_15145EA4((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
+        matrix_transform_offsets((s32 *)&locals.source_ptr, (s32 *)&locals.input_ptr,
                       (s32)&((Actor *)actor)->jointMatrices[D_80088B80], 2);
     } else {
         locals.input.x = ((Actor *)actor)->x_position;
@@ -107,8 +107,8 @@ void func_150FE0B8(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
     u32 random0;
 
     if ((actor->jointMatrices != 0) && ((actor->hiddenViews & 0xF) != 0xF)) {
-        values[1] = (func_150ADA68() * 1.5f) + 2.0f;
-        values[0] = (func_150ADA68() * 10.1f) + 2.06f;
+        values[1] = (random_fraction() * 1.5f) + 2.0f;
+        values[0] = (random_fraction() * 10.1f) + 2.06f;
         object = (u8 *)actor->extension;
         if ((object != 0) && (object[0x197] != 0) &&
             ((object = (u8 *)actor->camera) != 0)) {
@@ -116,12 +116,12 @@ void func_150FE0B8(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
         } else {
             mask = 0xFF;
         }
-        random0 = func_150ADA20();
-        random1 = func_150ADA20();
+        random0 = random_u32();
+        random1 = random_u32();
         func_15102B38((s32)actor, D_80088B80, (s32)&D_800A1F70,
                        (s32)&D_800A1F7C, values,
                        (random0 % 5U) + 6, (random1 % 101U) + 0x9B,
-                       (func_150ADA68() * 199.0f) + 501.0f,
+                       (random_fraction() * 199.0f) + 501.0f,
                        (s32)arg1, mask, 0, -1, arg2, group);
     }
 }
@@ -137,9 +137,9 @@ void func_150FE288(Actor *arg0) {
 
     if (arg0->camera != 0) {
         packet.flags = 1;
-        packet.timer = (func_150ADA20(arg0) % 9U) + 0xF;
+        packet.timer = (random_u32(arg0) % 9U) + 0xF;
         packet.viewMask = 1 << arg0->camera->viewIndex;
-        packet.strength = (func_150ADA20(arg0) & 3) + 3;
+        packet.strength = (random_u32(arg0) & 3) + 3;
         packet.updateCallback = -1;
         func_151D8868(&packet, 0, 0xFF, 1);
     }

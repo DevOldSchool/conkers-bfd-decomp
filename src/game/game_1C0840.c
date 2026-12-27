@@ -46,7 +46,7 @@ void func_15193390(TimedEffect *arg0) {
     packet.alpha = 0x80;
     func_1516865C(&packet, 0xFF, 0xFF, 0xFF, 0x80);
     func_15168800(&packet, arg0->unk_0C, arg0->link.group);
-    arg0->timer = (func_150ADA20() & 0x7F) + 0x64;
+    arg0->timer = (random_u32() & 0x7F) + 0x64;
 }
 void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
 

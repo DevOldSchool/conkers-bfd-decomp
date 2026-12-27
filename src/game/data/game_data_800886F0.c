@@ -13,8 +13,8 @@
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Three colours that func_151645C4 copies for four scenes: into D_800DCD20, into the scene's colour, and
- * into D_800DCD20 again. They may be one table of three rows of four bytes. */
+/* Three colours that func_151645C4 copies for four scenes: into gAmbientLightColor, into the scene's colour, and
+ * into gAmbientLightColor again. They may be one table of three rows of four bytes. */
 u8 D_800886F0[3] = { 255, 255, 255 };
 u8 D_800886F4[3] = { 255, 255, 255 };
 u8 D_800886F8[3] = { 48, 56, 95 };

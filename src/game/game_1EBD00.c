@@ -51,18 +51,18 @@ typedef struct Game1EBD00Object {
 } Game1EBD00Object;
 
 void *memcpy(void *, const void *, u32);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
-s32 func_1510FD20(s32, s32);
+s32 spatial_tree_find_leaf(s32, s32);
 
 /* The three ROM callers pass seven arguments (0x15013D38, 0x1502460C, 0x150265CC); arg5 and arg6 are never read. */
 s32 func_151BE850(Vec3f *arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s32 arg6) {
     s32 result;
     s32 surface;
 
-    func_1510F800(0);
-    surface = func_1510FD20(arg0->x, arg0->z);
+    collision_select_layer(0);
+    surface = spatial_tree_find_leaf(arg0->x, arg0->z);
     if (arg4 >= 3) {
         return 0;
     }

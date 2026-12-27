@@ -194,7 +194,7 @@ s32 func_1502B224(u8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return size;
 }
-s32 func_1502B350(u8 *arg0, s32 arg1, u32 *arg2) {
+s32 asset_read(u8 *arg0, s32 arg1, u32 *arg2) {
     u32 size;
     s32 input;
     s32 result;
@@ -251,7 +251,7 @@ s32 func_1502B4A8(Game57FA0Reloc *arg0, s32 arg1) {
     }
     return arg1;
 }
-s32 func_1502B350(u8 *, s32, u32 *);
+s32 asset_read(u8 *, s32, u32 *);
 
 s32 asset_load(u32 *arg0, s32 arg1, ...) {
     u8 *output;
@@ -280,7 +280,7 @@ s32 asset_load(u32 *arg0, s32 arg1, ...) {
     }
     va_end(cursor);
     if (*state != 0) {
-        result = func_1502B350(output, component, state);
+        result = asset_read(output, component, state);
     } else {
         result = 0;
     }
@@ -288,7 +288,7 @@ s32 asset_load(u32 *arg0, s32 arg1, ...) {
 }
 s32 func_1502B4A8(Game57FA0Reloc *, s32);
 
-s32 func_1502B6BC(u32 *arg0, s32 arg1, s32 *arg2, s32 arg3, ...) {
+s32 asset_load_relocated(u32 *arg0, s32 arg1, s32 *arg2, s32 arg3, ...) {
     u8 *output;
     va_list cursor;
     u32 status;
@@ -315,7 +315,7 @@ s32 func_1502B6BC(u32 *arg0, s32 arg1, s32 *arg2, s32 arg3, ...) {
     }
     va_end(cursor);
     if (*state != 0) {
-        result = func_1502B350(output, component, state);
+        result = asset_read(output, component, state);
         if ((*state != 0) && (result != 0)) {
             arg1 = func_1502B4A8((Game57FA0Reloc *)result, arg1);
         } else {
@@ -330,7 +330,7 @@ s32 func_1502B6BC(u32 *arg0, s32 arg1, s32 *arg2, s32 arg3, ...) {
     return result;
 }
 
-s32 func_1502B7F0(s32 *arg0, s32 arg1, ...) {
+s32 asset_load_path(s32 *arg0, s32 arg1, ...) {
     va_list cursor;
     u8 *output;
     s32 value;
@@ -349,7 +349,7 @@ s32 func_1502B7F0(s32 *arg0, s32 arg1, ...) {
     }
     va_end(cursor);
     if (state != 0) {
-        *arg0 = func_1502B350(output, component, &state);
+        *arg0 = asset_read(output, component, &state);
     } else {
         *arg0 = 0;
     }

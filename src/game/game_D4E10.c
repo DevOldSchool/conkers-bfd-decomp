@@ -11,7 +11,7 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D4E10/func_150A7960.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D4E10/func_150A7A00.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D4E10/matrix_transform_point.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D4E10/matrix_transform_point_w.s")
 #pragma GLOBAL_ASM("asm/nonmatchings/game_D4E10/func_150A7A14.s")
-#pragma GLOBAL_ASM("asm/nonmatchings/game_D4E10/func_150A7A48.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_D4E10/matrix_multiply.s")

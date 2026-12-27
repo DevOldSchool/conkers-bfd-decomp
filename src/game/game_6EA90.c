@@ -26,9 +26,9 @@ typedef struct Game6EA90Glyph {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-u8 D_80085930[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&\\^:,$\"=!.>#{([<-%+?})];/~'\304\344\326\366\334\374\337\300\340\302\342\307\347\311\351\310\353\312\352\313\352\316\356\317\357\324\364\333\364\331\372@";
-GlyphBitmap *D_80085990[] = { D_800C68B0 };
-u8 *D_80085994[] = { D_800CBBD0 };
+u8 gGlyphCharacters[] = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ&\\^:,$\"=!.>#{([<-%+?})];/~'\304\344\326\366\334\374\337\300\340\302\342\307\347\311\351\310\353\312\352\313\352\316\356\317\357\324\364\333\364\331\372@";
+GlyphBitmap *gGlyphBitmaps[] = { D_800C68B0 };
+u8 *gGlyphMetrics[] = { D_800CBBD0 };
 
 void func_150415E0(s32 arg0, s32 *arg1, s32 *arg2, f32 *arg3, s32 *arg4, f32 *arg5) {
     if ((arg0 >= 0xA8) && (arg0 < 0x100)) {
@@ -112,11 +112,11 @@ typedef struct Game6EA90Sprite {
 } Game6EA90Sprite;
 
 s32 func_15042C40(u8);
-f32 func_15047C00(f32);
-s32 func_15094F70(s32, void *, s32, void *, s32, s32, s32, s32, s32);
+f32 cosf(f32);
+s32 texture_source_load(s32, void *, s32, void *, s32, s32, s32, s32, s32);
 s32 func_15095A48(s32, void *, f32, f32);
 
-Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
+Gfx *text_draw(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 blue,
                                 u8 alpha, f32 scaleX, f32 scaleY, s32 count) {
     u8 glyph;
     TextureSource *image;
@@ -160,8 +160,8 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
     if (text == NULL) {
         return dl;
     }
-    // RULE-EXCEPTION: interchangeable, the reference adds base then index (0x1504181C addu v1,t6,t8); &D_800BE628[gViewCurrent] adds index then base and does not match
-    view = (GameRenderView *)((u8 *)D_800BE628 + gViewCurrent * sizeof(GameRenderView));
+    // RULE-EXCEPTION: interchangeable, the reference adds base then index (0x1504181C addu v1,t6,t8); &gViews[gViewCurrent] adds index then base and does not match
+    view = (GameRenderView *)((u8 *)gViews + gViewCurrent * sizeof(GameRenderView));
     scaleX *= view->spriteScaleX;
     scaleY *= view->spriteScaleY;
     scaleX *= D_800380A0;
@@ -212,7 +212,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
         }
         if (D_800CBD5D != 0) {
             phase = D_800CBD5E + wavePhase;
-            wobble = (func_15047C00((phase & 0xFF) * 0.024543693f) + 1.0f) * 1.5f;
+            wobble = (cosf((phase & 0xFF) * 0.024543693f) + 1.0f) * 1.5f;
             wavePhase += 0x4E;
         }
         // RULE-EXCEPTION: frame, the reference reserves the word at 0x124 that no instruction touches; without this local the frame is 0x1b0 not 0x1b8. An unused u8 gives the same code
@@ -259,7 +259,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
             case 0xA6:
                 D_800CBD5B = 1;
                 D_800CBD5C += gFrameTicks * 8;
-                pulse = (func_15047C00(D_800CBD5C * 0.024543693f) + 1.0f) * 0.5f;
+                pulse = (cosf(D_800CBD5C * 0.024543693f) + 1.0f) * 0.5f;
                 break;
             case 0xA7:
                 D_800CBD5D = 1;
@@ -363,7 +363,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
                     if (D_800CBD5D != 0) {
                         lift += wobble;
                     }
-                    view = (GameRenderView *)((u8 *)D_800BE628 + gViewCurrent * sizeof(GameRenderView));
+                    view = (GameRenderView *)((u8 *)gViews + gViewCurrent * sizeof(GameRenderView));
                     dx = view->spriteScaleX * ((width >> 1) * scale) * D_800380A0;
                     x += dx;
                     dy = view->spriteScaleY * ((height >> 1) * scale) * D_800380A4;
@@ -375,12 +375,12 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
                     gSPDisplayList(dl++, D_800873D0);
                     D_800D2DAB = 1;
                     gDPSetOtherMode(dl++, G_AD_DISABLE | G_CD_MAGICSQ | G_CK_NONE | G_TC_FILT | G_TF_BILERP | G_TT_NONE | G_TL_TILE | G_TD_CLAMP | G_TP_NONE | G_CYC_1CYCLE | G_PM_NPRIMITIVE | 0xF,
-                                    D_800A4AC8[0x19][0] | D_800A4AC8[0x19][1] | G_ZS_PRIM);
+                                    gRenderModes[0x19][0] | gRenderModes[0x19][1] | G_ZS_PRIM);
                     if (opaque == 0) {
                         gDPSetCombine(dl++, 0xFFB3FF, 0xFF65FEFF);
                     }
                     frame <<= 8;
-                    dl = (Gfx *)func_15094F70((s32)dl, image, frame, &sprite, 0, 0, 0, 2, 3);
+                    dl = (Gfx *)texture_source_load((s32)dl, image, frame, &sprite, 0, 0, 0, 2, 3);
                     if (D_800D2CA0 != 0x80000000) {
                         dl = (Gfx *)func_15095A48((s32)dl, &sprite, x, y - lift);
                     }
@@ -399,21 +399,21 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
         if (draw) {
             GlyphBitmap **bank;
 
-            width = ((Game6EA90Glyph *)D_80085994[font])[glyph].width;
-            height = ((Game6EA90Glyph *)D_80085994[font])[glyph].height;
+            width = ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].width;
+            height = ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].height;
             sx = scaleX * 0.00024414062f;
             sy = scaleY * 0.00024414062f;
             off = 0.0f;
             if (D_800CBD5D != 0) {
                 off += wobble;
             }
-            x += ((Game6EA90Glyph *)D_80085994[font])[glyph].xOffset * D_800380A0 * sx;
-            y += (((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset - off) * D_800380A4 * sy;
-            view = (GameRenderView *)((u8 *)D_800BE628 + gViewCurrent * sizeof(GameRenderView));
+            x += ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].xOffset * D_800380A0 * sx;
+            y += (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset - off) * D_800380A4 * sy;
+            view = (GameRenderView *)((u8 *)gViews + gViewCurrent * sizeof(GameRenderView));
             if (view->left <= x + width * D_800380A0 && x < view->right && view->top <= y + height * D_800380A4 &&
                 y < view->bottom) {
                 // RULE-EXCEPTION: frame, the reference reserves a home at 0xe0 that no instruction touches; without this local the frame is 0x1b0 not 0x1b8, and an unused local does not match either
-                bank = &D_80085990[font];
+                bank = &gGlyphBitmaps[font];
                 offset = glyph * 0xE0;
                 dsdx = 0x400000 / sw;
                 dtdy = 0x400000 / th;
@@ -429,14 +429,14 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
                 gSPScisTextureRectangle(dl++, (s32)(x * 4), iy << 2, (s32)(x * 4 + w * 4), ((s32)h + iy) << 2, 3, 0,
                                         ((32 - (s32)((y - iy) * 32.0f)) * 4096) / th, dsdx, dtdy);
             }
-            y -= (((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset - off) * D_800380A4 * sx;
-            x += (((Game6EA90Glyph *)D_80085994[font])[glyph].width - 1) * D_800380A0 * sy;
+            y -= (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset - off) * D_800380A4 * sx;
+            x += (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].width - 1) * D_800380A0 * sy;
         }
         i++;
         prevWidth = width;
         prevHeight = height;
         if (dl != NULL) {
-            overflow = (D_800BEBA4 < dl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+            overflow = (gDisplayListLimit < dl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
             if (overflow) {
                 gDPPipeSync(dl);
                 return start;
@@ -446,7 +446,7 @@ Gfx *func_150417AC(Gfx *dl, f32 x, f32 y, const u8 *text, u8 red, u8 green, u8 b
     return dl;
 }
 
-void func_150428D4(const u8 *text, s32 *width, s32 *height, s32 *depth) {
+void text_measure(const u8 *text, s32 *width, s32 *height, s32 *depth) {
     s32 i;
     s32 lineHeight;
     s32 maxWidth;
@@ -472,7 +472,7 @@ void func_150428D4(const u8 *text, s32 *width, s32 *height, s32 *depth) {
             font = 0;
             glyph = func_15042C40(text[i]);
             // The compiler deletes this test, because font is always 0 here, so the ROM does not show it. The form follows
-            // func_150417AC, which draws the same glyph codes and does run the test (0x15041EB0) (ruling of 2026-12-23).
+            // text_draw, which draws the same glyph codes and does run the test (0x15041EB0) (ruling of 2026-12-23).
             if (font != 1) {
                 draw = 0;
                 if (glyph == 0x60) {
@@ -518,9 +518,9 @@ void func_150428D4(const u8 *text, s32 *width, s32 *height, s32 *depth) {
                 draw = 1;
             }
             if (draw) {
-                *width += ((Game6EA90Glyph *)D_80085994[font])[glyph].width + ((Game6EA90Glyph *)D_80085994[font])[glyph].xOffset - 1;
-                if (((Game6EA90Glyph *)D_80085994[font])[glyph].height + ((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset >= lineHeight) {
-                    lineHeight = ((Game6EA90Glyph *)D_80085994[font])[glyph].height + ((Game6EA90Glyph *)D_80085994[font])[glyph].yOffset;
+                *width += ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].width + ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].xOffset - 1;
+                if (((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].height + ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset >= lineHeight) {
+                    lineHeight = ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].height + ((Game6EA90Glyph *)gGlyphMetrics[font])[glyph].yOffset;
                 }
             }
             i++;
@@ -544,7 +544,7 @@ s32 func_15042C40(u8 arg0) {
         return 0x60;
     }
     for (i = 0; i < 0x5F; i++) {
-        if (c == D_80085930[i]) {
+        if (c == gGlyphCharacters[i]) {
             return i;
         }
     }

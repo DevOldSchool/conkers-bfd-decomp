@@ -48,9 +48,9 @@ typedef struct Game1028F0Effect {
     Game1028F0D5440Packet state;
 } Game1028F0Effect;
 
-f32 func_150ADA68(void);
-#define RAND_RANGE(min, range) ((min) + func_150ADA68() * (range))
-void func_1514373C(f32, f32, f32 *, f32 *);
+f32 random_fraction(void);
+#define RAND_RANGE(min, range) ((min) + random_fraction() * (range))
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 
 void func_150D54C8(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;
@@ -80,7 +80,7 @@ void func_150D54C8(Game1028F0Effect *arg0) {
             if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&wind) == 0) {
                 wind = &gVectorZero;
             }
-            func_1514373C(owner->yaw * 0.017453292f, 1.0f, &sinA, &cosA);
+            math_polar_to_xz(owner->yaw * 0.017453292f, 1.0f, &sinA, &cosA);
             px = cosA;
             pz = -sinA;
             particle.texture = 0x28;
@@ -114,8 +114,8 @@ void func_150D54C8(Game1028F0Effect *arg0) {
             particle.offset.y = 0.0f;
             particle.offset.z = 0.0f;
             for (;;) {
-                side = func_150ADA20() & 1;
-                t = func_150ADA68();
+                side = random_u32() & 1;
+                t = random_fraction();
                 speed = RAND_RANGE(6.0000005f, 2.907f);
                 if (side) {
                     dir = 35.0f;
@@ -128,15 +128,15 @@ void func_150D54C8(Game1028F0Effect *arg0) {
                 particle.velocity.x = (side ? speed : -speed) * px - wind->x * 0.564f;
                 particle.velocity.y = 3.1560001f * speed;
                 particle.velocity.z = (side ? speed : -speed) * pz - wind->z * 0.564f;
-                particle.timer = func_150ADA20() % 10U + 0x1F;
-                particle.alpha = func_150ADA20() % 76U + 0xB4;
+                particle.timer = random_u32() % 10U + 0x1F;
+                particle.alpha = random_u32() % 76U + 0xB4;
                 particle.halfWidth = particle.halfHeight = RAND_RANGE(111.0f, 364.0f);
                 particle.gravity = RAND_RANGE(-2.111f, 0.157f);
                 particle.flags &= ~0xC0;
-                flags2 = (func_150ADA20() & 1) ? 0x80 : 0;
-                flags1 = (func_150ADA20() & 1) ? 0x40 : 0;
+                flags2 = (random_u32() & 1) ? 0x80 : 0;
+                flags1 = (random_u32() & 1) ? 0x40 : 0;
                 particle.flags |= flags1 | flags2;
-                func_15130280(&particle, 1, NULL, 0, arg0->unk_0C, arg0->group);
+                sprite_effect_create_with_ground(&particle, 1, NULL, 0, arg0->unk_0C, arg0->group);
                 state->value -= 1.0f;
                 if (!(state->value > 1.0f)) {
                     break;
@@ -181,7 +181,7 @@ s32 actor_get_fragment_effect_profile_index(void *);
 void func_10010630(u16, void *, s32, s32, s32);
 void func_15145A50(u8 *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 s32 func_15146078(f32 *, Vec3f *, Vec3f *);
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_151C0360(s32, s32, u8, s32);
@@ -229,8 +229,8 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     } else {
         func_10010630(0x4C8, owner, -0x7D00, 0x2BC, 0x7D0);
     }
-    func_10010630((func_150ADA20() & 1) + 0x2B6, owner, 0x7D00, 0x3E8, 0xBB8);
-    func_10010630((func_150ADA20() & 3) + 0x2B1, owner, 0x7D00, 0x2BC, 0x7D0);
+    func_10010630((random_u32() & 1) + 0x2B6, owner, 0x7D00, 0x3E8, 0xBB8);
+    func_10010630((random_u32() & 3) + 0x2B1, owner, 0x7D00, 0x2BC, 0x7D0);
     func_151C05A4(&pos.x, arg1, group);
     func_151C05F0(&pos.x, arg1, group);
     func_15145A50((u8 *)owner);
@@ -242,10 +242,10 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     }
     found = vector_normalize(&delta, &delta, &magnitude, &inverse) ? 1 : 0;
     if (found != 0) {
-        // RULE-EXCEPTION: block, declaring func_150AC9C0 here opens a -g3 block that keeps mtc1 $zero,$f20 at 0x150D5C34 ahead of the call; the file-scope prototype scores 589
-        s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+        // RULE-EXCEPTION: block, declaring collision_cast_ray here opens a -g3 block that keeps mtc1 $zero,$f20 at 0x150D5C34 ahead of the call; the file-scope prototype scores 589
+        s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-        if (func_150AC9C0(owner->old_x_position, owner->old_y_position, owner->old_z_position,
+        if (collision_cast_ray(owner->old_x_position, owner->old_y_position, owner->old_z_position,
                           delta.x, delta.y, delta.z, NULL, &info.unk_00, &hitPos.x, &hitPos.y,
                           &hitPos.z, &dist, NULL, &surface, 0.0f) != 0 && dist < 397.0f) {
             info.hit = 1;
@@ -258,14 +258,14 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
         fallback = 1;
         if (info.hit != 0) {
             fallback = 0;
-            if (func_15144E80(&info, &axisA, &axisB, &normal) != 0) {
-                // RULE-EXCEPTION: block, declaring func_15144A74 here closes a -g3 block after the negation, leaving the nop in the delay slot of b at 0x150D5D68; the file-scope prototype scores 265
-                f32 func_15144A74(Vec3f *, Vec3f *);
+            if (triangle_get_normal(&info, &axisA, &axisB, &normal) != 0) {
+                // RULE-EXCEPTION: block, declaring vec3f_dot here closes a -g3 block after the negation, leaving the nop in the delay slot of b at 0x150D5D68; the file-scope prototype scores 265
+                f32 vec3f_dot(Vec3f *, Vec3f *);
 
                 vector_normalize(&axisA, &axisA, &magnitudeA, &inverseA);
                 vector_normalize(&axisB, &axisB, &magnitudeB, &inverseB);
                 vector_normalize(&normal, &normal, &magnitudeN, &inverseN);
-                if (func_15144A74(&normal, &delta) > 0.0f) {
+                if (vec3f_dot(&normal, &delta) > 0.0f) {
                     normal.x = -normal.x;
                     normal.y = -normal.y;
                     normal.z = -normal.z;
@@ -333,36 +333,36 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
             spawn.fadeTime = 12;
             spawn.fadeRate = 21;
             for (j = 0; j < 3; j++) {
-                speed = func_150ADA68() * 0.0132f + 0.0298f;
-                math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 759.0f, &first, &second);
+                speed = random_fraction() * 0.0132f + 0.0298f;
+                math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 759.0f, &first, &second);
                 spawn.velocity.x = (axisA.x * first + axisB.x * second + normal.x) * speed;
                 spawn.velocity.y = (axisA.y * first + axisB.y * second + normal.y) * speed;
                 spawn.velocity.z = (axisA.z * first + axisB.z * second + normal.z) * speed;
-                spawn.rotation.x = func_150ADA68() * 360.0f;
-                spawn.rotation.y = func_150ADA68() * 360.0f;
-                spawn.rotation.z = func_150ADA68() * 360.0f;
-                spawn.rotationSpeed.x = func_150ADA68() * 38.444f + -19.222f;
-                spawn.rotationSpeed.z = func_150ADA68() * 38.444f + -19.222f;
-                spawn.gravity = func_150ADA68() * 0.648f + -1.3970001f;
-                spawn.timer = func_150ADA20() % 21 + 30;
+                spawn.rotation.x = random_fraction() * 360.0f;
+                spawn.rotation.y = random_fraction() * 360.0f;
+                spawn.rotation.z = random_fraction() * 360.0f;
+                spawn.rotationSpeed.x = random_fraction() * 38.444f + -19.222f;
+                spawn.rotationSpeed.z = random_fraction() * 38.444f + -19.222f;
+                spawn.gravity = random_fraction() * 0.648f + -1.3970001f;
+                spawn.timer = random_u32() % 21 + 30;
                 spawn.modelIndex = types.kinds[j];
                 func_15132A4C(&spawn, 0, 0, 0, arg1, group);
             }
             spawn.fadeTime = 12;
             spawn.fadeRate = 21;
             for (i = 2; i < D_800A3F14[kind]; i++) {
-                speed = func_150ADA68() * 0.02f + 0.0052f;
-                math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 723.0f, &first2, &second2);
+                speed = random_fraction() * 0.02f + 0.0052f;
+                math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 723.0f, &first2, &second2);
                 spawn.velocity.x = (axisA.x * first2 + axisB.x * second2 + normal.x) * speed;
                 spawn.velocity.y = (axisA.y * first2 + axisB.y * second2 + normal.y) * speed;
                 spawn.velocity.z = (axisA.z * first2 + axisB.z * second2 + normal.z) * speed;
-                spawn.rotation.x = func_150ADA68() * 360.0f;
-                spawn.rotation.y = func_150ADA68() * 360.0f;
-                spawn.rotation.z = func_150ADA68() * 360.0f;
-                spawn.rotationSpeed.x = func_150ADA68() * 40.45f + -20.225f;
-                spawn.rotationSpeed.z = func_150ADA68() * 40.45f + -20.225f;
-                spawn.gravity = func_150ADA68() * 0.62600005f + -1.0890001f;
-                spawn.timer = func_150ADA20() % 41 + 40;
+                spawn.rotation.x = random_fraction() * 360.0f;
+                spawn.rotation.y = random_fraction() * 360.0f;
+                spawn.rotation.z = random_fraction() * 360.0f;
+                spawn.rotationSpeed.x = random_fraction() * 40.45f + -20.225f;
+                spawn.rotationSpeed.z = random_fraction() * 40.45f + -20.225f;
+                spawn.gravity = random_fraction() * 0.62600005f + -1.0890001f;
+                spawn.timer = random_u32() % 41 + 40;
                 spawn.modelIndex = D_80089A20[kind][i];
                 func_15132A4C(&spawn, 0, 0, 0, arg1, group);
             }
@@ -382,7 +382,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     }
 }
 void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
-f32 func_150ADA68();
+f32 random_fraction();
 
 void func_150D6388(f32 *arg0, u8 arg1, s32 group) {
     struct {
@@ -390,8 +390,8 @@ void func_150D6388(f32 *arg0, u8 arg1, s32 group) {
         u32 random;
     } locals;
 
-    locals.value = func_150ADA68();
-    locals.random = func_150ADA20();
+    locals.value = random_fraction();
+    locals.random = random_u32();
     func_151541B8(arg0, (locals.value * 4.0f) + 15.0f, 1.37457f,
                  (f32)((locals.random % 56U) + 0xC8), 0.0f, arg1, group);
 }
@@ -402,9 +402,9 @@ void func_150D6434(s32 arg0, u8 arg1, s32 group) {
     f32 rand2;
     f32 rand1;
 
-    rand1 = func_150ADA68();
-    rand2 = func_150ADA68();
-    rand3 = func_150ADA68();
+    rand1 = random_fraction();
+    rand2 = random_fraction();
+    rand3 = random_fraction();
     func_15154884((void *)arg0, (rand1 * 3.0f) + 8.0f,
                   (rand2 * 0.40300003f) + 1.3050001f,
                   (rand3 * 50.0f) + 100.0f, arg1, group);
@@ -432,7 +432,7 @@ void func_150D64E8(ParticleSpreadConfig *arg0, f32 *arg1) {
     arg0->alphaRange = 0x64;
     arg0->fadeSteps = 0xC;
     arg0->trackSteps = 0x14;
-    if ((gViewLastIndex >= 2) || (D_8008FD8C >= 8)) {
+    if ((gViewLastIndex >= 2) || (gPlayerCountWithBots >= 8)) {
         arg0->callbackIndex = -1;
         return;
     }
@@ -447,9 +447,9 @@ void func_150D65F0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
         u32 final_random;
     } locals;
 
-    locals.value = func_150ADA68();
-    locals.random_value = func_150ADA20();
-    locals.final_random = func_150ADA20();
+    locals.value = random_fraction();
+    locals.random_value = random_u32();
+    locals.final_random = random_u32();
     func_151A5D58((locals.value * 100.0f) + 150.0f,
                   (locals.random_value % 71U) + 0x82,
                   arg0, (f32 *)arg1, (locals.final_random % 31U) + 0x32,
@@ -461,7 +461,7 @@ void func_150D66A4(u8 arg0, u8 arg1, s32 group) {
     u32 time;
     u32 value;
 
-    value = func_150ADA20();
-    time = func_150ADA20();
+    value = random_u32();
+    time = random_u32();
     func_15182670(0xFF, 0xFF, 0xFF, ((value % 56U) + 0xC8) & 0xFF, (time % 6U) + 0x19, (s32) arg0, (s32) arg1, group);
 }

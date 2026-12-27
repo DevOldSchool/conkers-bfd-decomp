@@ -49,8 +49,8 @@ typedef struct Game131620Actor {
 } Game131620Actor;
 
 void func_100176C4(void);
-s32 func_10010F30(s32, s32, s32, s32, s32);
-void func_1000E2F4(s32);
+s32 sound_play_with_pan(s32, s32, s32, s32, s32);
+void music_set_paused(s32);
 void func_151D66F0(s32, s32);
 void func_151254F4(void *, s32);
 
@@ -83,10 +83,10 @@ void func_151041E4(Game131620Effect *arg0) {
             arg0->field_1A = 1;
             gFrameTimeDivisor = 1;
             func_100176C4();
-            func_10010F30(0x5B2, 0x7FFF, 0, 0, 0);
-            func_10010F30(0x5B2, 0x7FFF, 127, -100, 0);
-            func_10010F30(0x5B2, 0x7FFF, 0, 0, 0);
-            func_10010F30(0x5B2, 0x7FFF, 127, -100, 0);
+            sound_play_with_pan(0x5B2, 0x7FFF, 0, 0, 0);
+            sound_play_with_pan(0x5B2, 0x7FFF, 127, -100, 0);
+            sound_play_with_pan(0x5B2, 0x7FFF, 0, 0, 0);
+            sound_play_with_pan(0x5B2, 0x7FFF, 127, -100, 0);
             func_151D66F0(210, 2);
             func_151254F4(owner->camera318, source->index13F);
             owner->camera318->targetFocusFollowFraction = 0.0f;
@@ -94,7 +94,7 @@ void func_151041E4(Game131620Effect *arg0) {
         break;
     case 1: {
         s32 level = arg0->field_1B;
-        level += D_800BEA08 * 10;
+        level += gFrameTicksUnscaled * 10;
         if (level >= 255) {
             arg0->field_1B = 255;
             arg0->field_1A = 2;
@@ -104,12 +104,12 @@ void func_151041E4(Game131620Effect *arg0) {
         }
     } break;
     case 2:
-        if (D_800BEA08 < arg0->field_18) {
-            arg0->field_18 -= D_800BEA08;
+        if (gFrameTicksUnscaled < arg0->field_18) {
+            arg0->field_18 -= gFrameTicksUnscaled;
         } else {
             Game131620Actor *laterOwner = (Game131620Actor *)arg0->field_10;
             gFrameTimeDivisor = 0;
-            func_1000E2F4(0);
+            music_set_paused(0);
             func_151254F4(laterOwner->camera318, laterOwner->index13F);
             laterOwner->camera318->targetFocusFollowFraction = 0.0f;
             arg0->field_1A = 3;
@@ -117,7 +117,7 @@ void func_151041E4(Game131620Effect *arg0) {
         break;
     case 3: {
         s32 amount = arg0->field_1B;
-        amount -= D_800BEA08 * 10;
+        amount -= gFrameTicksUnscaled * 10;
         if (amount <= 0) {
             effect_destroy(arg0);
             func_151D66F0(0, 0);
@@ -134,7 +134,7 @@ typedef struct Game131620ScaleState {
     u8 scale;
 } Game131620ScaleState;
 
-s32 func_1517F08C(s32, s32, s32, s32, s32, s32);
+s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);
 
 s32 func_1510448C(s32 arg0, Game131620ScaleState *arg1, s16 arg2) {
     Game131620ScaleState *state = arg1;
@@ -142,7 +142,7 @@ s32 func_1510448C(s32 arg0, Game131620ScaleState *arg1, s16 arg2) {
     if (arg2 != 0 || state->scale == 0) {
         return arg0;
     }
-    return func_1517F08C(arg0, (state->scale * 0x3F) >> 8, 0, 0, 0, arg2);
+    return fade_draw_rect(arg0, (state->scale * 0x3F) >> 8, 0, 0, 0, arg2);
 }
 
 u8 func_151044F4(void) {

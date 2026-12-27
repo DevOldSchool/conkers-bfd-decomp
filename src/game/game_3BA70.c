@@ -70,7 +70,7 @@ void func_1500E738(void) {
         D_800DCA24 = 0.25f;
         break;
     }
-    switch (D_8008FD8C) {                           /* switch 2 */
+    switch (gPlayerCountWithBots) {                           /* switch 2 */
     case 2:                                         /* switch 2 */
         *(u8 *)&D_800DCA28 = 1;
         D_800DCA2C = 0.5f;

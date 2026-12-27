@@ -14,37 +14,37 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
-/* Two limits, by the last player number, of the screen effect level D_800DDDC8 that func_151814FC steps through the death stages: the level where stage 3 stops and the level where stage 6 stops.
+/* Two limits, by the last player number, of the screen effect level gWipeLevels that func_151814FC steps through the death stages: the level where stage 3 stops and the level where stage 6 stops.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_800A7260[4] = { 0.8f, 0.9f, 0.9f, 0.9f };
 const f32 D_800A7270[4] = { 0.965f, 0.965f, 0.965f, 0.965f };
 
-void func_1517EE40(s32 red, s32 green, s32 blue, s32 arg3, s8 arg4, s32 arg5) {
+void fade_start(s32 red, s32 green, s32 blue, s32 arg3, s8 arg4, s32 arg5) {
     ColorRgb *temp_a0;
     s8 *temp_v0;
 
     temp_v0 = &D_800DDDAC[arg5];
-    if ((arg4 != *temp_v0) || (D_800DDDB0[arg5] < D_800DDE28[arg5]) || (D_800DDDC0[arg5] != 0)) {
-        temp_a0 = &D_800DDDA0[arg5];
+    if ((arg4 != *temp_v0) || (gFadeTicks[arg5] < gFadeDurations[arg5]) || (gFadeOpacityOverrides[arg5] != 0)) {
+        temp_a0 = &gFadeColors[arg5];
         temp_a0->green = (u8)green;
         temp_a0->blue = (u8)blue;
         temp_a0->red = (u8)red;
-        D_800DDE28[arg5] = arg3;
-        D_800DDDB0[arg5] = 0;
+        gFadeDurations[arg5] = arg3;
+        gFadeTicks[arg5] = 0;
         *temp_v0 = arg4;
-        D_800DDDC0[arg5] = 0;
+        gFadeOpacityOverrides[arg5] = 0;
     }
 }
 
-s32 func_1517EF00(s32 arg0) {
+s32 fade_get_opacity(s32 arg0) {
     s32 intensity;
 
-    if (D_800DDDC0[arg0] != 0) {
-        intensity = D_800DDDC0[arg0];
+    if (gFadeOpacityOverrides[arg0] != 0) {
+        intensity = gFadeOpacityOverrides[arg0];
     } else {
-        if (D_800DDE28[arg0] != 0) {
-            intensity = (D_800DDDB0[arg0] * 0xFF) / D_800DDE28[arg0];
+        if (gFadeDurations[arg0] != 0) {
+            intensity = (gFadeTicks[arg0] * 0xFF) / gFadeDurations[arg0];
             intensity = (intensity < 0x100) ? intensity : 0xFF;
         } else {
             intensity = 0xFF;
@@ -56,10 +56,10 @@ s32 func_1517EF00(s32 arg0) {
     return intensity;
 }
 
-s32 func_1517EF00(s32);
+s32 fade_get_opacity(s32);
 
-s32 func_1517EFAC(s32 arg0) {
-    if (func_1517EF00(arg0) == 0xFF) {
+s32 fade_is_opaque(s32 arg0) {
+    if (fade_get_opacity(arg0) == 0xFF) {
         return 1;
     }
     return 0;
@@ -75,7 +75,7 @@ s32 func_1517EFDC(void) {
     var_s0 = 0;
     if (temp_v0 >= 0) {
         do {
-            if ((func_1517EF00(var_s0) > 0) || (D_800DDDC8[var_s0] > 0.0f)) {
+            if ((fade_get_opacity(var_s0) > 0) || (gWipeLevels[var_s0] > 0.0f)) {
                 var_s1 += 1;
             }
             var_s0 += 1;
@@ -92,39 +92,39 @@ typedef struct Game1AC2F0FillCommand {
 } Game1AC2F0FillCommand;
 
 
-s32 func_1517F08C(s32 arg0, s32 alpha, s32 red, s32 green, s32 blue, s32 viewport_index) {
+s32 fade_draw_rect(s32 arg0, s32 alpha, s32 red, s32 green, s32 blue, s32 viewport_index) {
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xE7, 24, 8); command->word1 = 0; }
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = 0xFCFFFFFF; command->word1 = 0xFFFDF6FB; }
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0, 8, 8) | _SHIFTL(0, 0, 8); command->word1 = _SHIFTL(red, 24, 8) | _SHIFTL(green, 16, 8) | _SHIFTL(blue, 8, 8) | _SHIFTL(alpha, 0, 8); }
     { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = 0xEF002CFF; command->word1 = 0x00504344; }
-    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(D_800BE628[viewport_index].right, 14, 10) | _SHIFTL(D_800BE628[viewport_index].bottom, 2, 10); command->word1 = _SHIFTL(D_800BE628[viewport_index].left, 14, 10) | _SHIFTL(D_800BE628[viewport_index].top, 2, 10); }
+    { Game1AC2F0FillCommand *command = (Game1AC2F0FillCommand *)arg0; arg0 += sizeof(Game1AC2F0FillCommand); command->word0 = _SHIFTL(0xF6, 24, 8) | _SHIFTL(gViews[viewport_index].right, 14, 10) | _SHIFTL(gViews[viewport_index].bottom, 2, 10); command->word1 = _SHIFTL(gViews[viewport_index].left, 14, 10) | _SHIFTL(gViews[viewport_index].top, 2, 10); }
     return arg0;
 }
 
-s32 func_1517F08C(s32, s32, s32, s32, s32, s32);
+s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);
 
-s32 func_1517F3A0(s32 arg0, s32 arg1) {
+s32 fade_draw(s32 arg0, s32 arg1) {
     s32 intensity;
     ColorRgb *color;
 
-    intensity = func_1517EF00(arg1);
+    intensity = fade_get_opacity(arg1);
     if (intensity == 0) {
         return arg0;
     }
-    color = &D_800DDDA0[arg1];
-    return func_1517F08C(arg0, intensity, color->red, color->green,
+    color = &gFadeColors[arg1];
+    return fade_draw_rect(arg0, intensity, color->red, color->green,
                           color->blue, arg1);
 }
 
-s32 func_1517F40C(s32 arg0) {
-    if (D_800DDDB0[arg0] >= D_800DDE28[arg0]) {
+s32 fade_is_finished(s32 arg0) {
+    if (gFadeTicks[arg0] >= gFadeDurations[arg0]) {
         return 1;
     }
     return 0;
 }
-void func_1517F448(s32 arg0) {
-    if (D_800DDDB0[arg0] != D_800DDE28[arg0]) {
-        D_800DDDB0[arg0] += gFrameTicks;
+void fade_update(s32 arg0) {
+    if (gFadeTicks[arg0] != gFadeDurations[arg0]) {
+        gFadeTicks[arg0] += gFrameTicks;
     }
 }
 
@@ -150,7 +150,7 @@ s32 func_1517F4D8(s32 arg0, s32 arg1) {
         return arg0;
     }
     temp_v0 = (u8 *)D_800DDD90 + (arg1 * 3);
-    return func_1517F08C(arg0, (s32)temp_a1, temp_v0[0], temp_v0[1], temp_v0[2], arg1);
+    return fade_draw_rect(arg0, (s32)temp_a1, temp_v0[0], temp_v0[1], temp_v0[2], arg1);
 }
 
 s32 func_1517F564(s32 arg0) {
@@ -180,7 +180,7 @@ s32 func_1517F564(s32 arg0) {
     red = colors[0] + (colors[3] - colors[0]) * fraction;
     green = colors[1] + (colors[4] - colors[1]) * fraction;
     blue = colors[2] + (colors[5] - colors[2]) * fraction;
-    return func_1517F08C(arg0, intensity, red, green, blue, 0);
+    return fade_draw_rect(arg0, intensity, red, green, blue, 0);
 }
 
 void func_1517F720(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
@@ -218,9 +218,9 @@ void func_1517F7B4(void) {
         D_800DDD89 = (u32)(u8) D_800DDD89 + ((u32)(u8) D_800DDD88 * (u32)elapsed);
     }
 }
-void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
+void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
-void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
+void wipe_set_center(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 x;
     f32 y;
     f32 z;
@@ -228,16 +228,16 @@ void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 *output;
 
     if (arg0 == 0) {
-        func_150A7A00(D_800D9D10[arg4], arg1, arg2, arg3, &x, &y, &z, &w);
+        matrix_transform_point_w(gViewProjectionMatrices[arg4], arg1, arg2, arg3, &x, &y, &z, &w);
         if (w == 0.0f) {
             w = 1.0f;
         }
-        x = (D_800BE628[arg4].field0C * x) / w;
-        y = (D_800BE628[arg4].field10 * y) / w;
-        x += D_800BE628[arg4].field0C;
-        y = D_800BE628[arg4].field10 - y;
-        x += D_800BE628[arg4].left;
-        y += D_800BE628[arg4].top;
+        x = (gViews[arg4].field0C * x) / w;
+        y = (gViews[arg4].field10 * y) / w;
+        x += gViews[arg4].field0C;
+        y = gViews[arg4].field10 - y;
+        x += gViews[arg4].left;
+        y += gViews[arg4].top;
     } else {
         x = arg1;
         y = arg2;
@@ -252,12 +252,12 @@ void func_1517F814(s32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     } else if (y < -10000.0f) {
         y = -10000.0f;
     }
-    output = (f32 *)(D_800DDDE8 + arg4 * 8);
-    output[0] = x - D_800BE628[arg4].field0C;
-    output[1] = y - D_800BE628[arg4].field10;
+    output = (f32 *)(gWipeCenters + arg4 * 8);
+    output[0] = x - gViews[arg4].field0C;
+    output[1] = y - gViews[arg4].field10;
 }
 
-void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2, s32 viewport_index) {
+void *viewport_fill_rect(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2, s32 viewport_index) {
     s32 left;
     s32 bottom;
     s32 top;
@@ -274,10 +274,10 @@ void *func_1517F9F4(Game1AC2F0FillCommand *arg0, s32 x1, s32 y1, s32 x2, s32 y2,
         y1 = y2;
         y2 = left;
     }
-    left = (s32)D_800BE628[viewport_index].left;
-    top = (s32)D_800BE628[viewport_index].top;
-    right = (s32)D_800BE628[viewport_index].right;
-    bottom = (s32)D_800BE628[viewport_index].bottom;
+    left = (s32)gViews[viewport_index].left;
+    top = (s32)gViews[viewport_index].top;
+    right = (s32)gViews[viewport_index].right;
+    bottom = (s32)gViews[viewport_index].bottom;
     if ((y1 >= bottom) || (top >= y2) || (x1 >= right) || (left >= x2)) {
         return arg0;
     }
@@ -296,8 +296,8 @@ typedef struct Game1AC2F0Vector {
     f32 field_4;
 } Game1AC2F0Vector;
 
-#define GAME1AC2F0_VIEW(index) (&D_800BE628[index])
-#define GAME1AC2F0_OFFSET(index) ((Game1AC2F0Vector *)(D_800DDDE8 + (index) * 8))
+#define GAME1AC2F0_VIEW(index) (&gViews[index])
+#define GAME1AC2F0_OFFSET(index) ((Game1AC2F0Vector *)(gWipeCenters + (index) * 8))
 
 /* Texel step across a quad of the given size, in s5.10. */
 #define GAME1AC2F0_TEXEL_STEP(texSize, size) ((f32)(texSize) / (size) * 1024.0f)
@@ -359,7 +359,7 @@ Game1AC2F0FillCommand *func_1517FB9C(Game1AC2F0FillCommand *gdl, s32 size, s32 t
     return gdl;
 }
 
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 #define GAME1AC2F0_COMMAND(gdl, w0, w1)                     \
     {                                                       \
@@ -368,7 +368,7 @@ s32 func_1510D0EC(s32, s32 *, s32, s32);
         command->word1 = (w1);                              \
     }
 
-Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
+Game1AC2F0FillCommand *wipe_draw(Game1AC2F0FillCommand *gdl, s32 arg1) {
     f32 alpha;
     s32 i;
     s16 x1;
@@ -377,7 +377,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
     s16 y2;
 
     if (D_800DDE40 != 0) {
-        if (D_800C35EA[0] == 1) {
+        if (gCutsceneState[0] == 1) {
             // RULE-EXCEPTION: R17 merged variables, one axis local holds x then y scale: 0x15180658 and 0x15180680 both write mul.s $fv0
             f32 axis;
 
@@ -395,7 +395,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
             alpha = 1.0f;
         }
     } else {
-        alpha = D_800DDDC8[arg1];
+        alpha = gWipeLevels[arg1];
     }
     if (alpha == 0.0f) {
         return gdl;
@@ -424,22 +424,22 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
         y1 = top;
         x2 = right;
         y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
-        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
         x1 = left;
         y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
         x2 = right;
         y2 = bottom;
-        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
         x1 = left;
         y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
         y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
         x2 = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0 - radius;
-        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
         y1 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 - radius;
         x1 = GAME1AC2F0_VIEW(arg1)->field0C + GAME1AC2F0_OFFSET(arg1)->field_0 + radius;
         y2 = GAME1AC2F0_VIEW(arg1)->field10 + GAME1AC2F0_OFFSET(arg1)->field_4 + radius;
         x2 = right;
-        gdl = func_1517F9F4(gdl, x1, y1, x2, y2, arg1);
+        gdl = viewport_fill_rect(gdl, x1, y1, x2, y2, arg1);
         if (D_800DDE1C[arg1] != 0) {
             GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
             GAME1AC2F0_COMMAND(gdl, 0xEF002C0F, 0x0F0A4004);
@@ -450,12 +450,12 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
                 y1 = GAME1AC2F0_VIEW(arg1)->field10 - 1;
                 x2 = right;
                 y2 = GAME1AC2F0_VIEW(arg1)->field10 + 1;
-                gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                 x1 = GAME1AC2F0_VIEW(arg1)->field0C - 1;
                 y1 = top;
                 x2 = GAME1AC2F0_VIEW(arg1)->field0C + 1;
                 y2 = bottom;
-                gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                 if (D_800DDE1C[arg1] == 1) {
                     s32 center[2];
 
@@ -466,42 +466,42 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
                     x1 = center[0] - 60;
                     y2 = center[1] - 58;
                     x2 = center[0] - 30;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                     y1 = center[1] - 60;
                     x1 = center[0] - 60;
                     y2 = center[1] - 30;
                     x2 = center[0] - 58;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                     y1 = center[1] - 30;
                     x1 = center[0] + 58;
                     y2 = center[1] - 60;
                     x2 = center[0] + 60;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                     y1 = center[1] - 58;
                     x1 = center[0] + 30;
                     y2 = center[1] - 60;
                     x2 = center[0] + 60;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                     y1 = center[1] + 60;
                     x1 = center[0] + 60;
                     y2 = center[1] + 30;
                     x2 = center[0] + 58;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                     y1 = center[1] + 60;
                     x1 = center[0] + 60;
                     y2 = center[1] + 58;
                     x2 = center[0] + 30;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                     y1 = center[1] + 60;
                     x1 = center[0] - 60;
                     y2 = center[1] + 30;
                     x2 = center[0] - 58;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                     y1 = center[1] + 60;
                     x1 = center[0] - 60;
                     y2 = center[1] + 58;
                     x2 = center[0] - 30;
-                    gdl = func_1517F9F4(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
+                    gdl = viewport_fill_rect(gdl, x1 - i, y1 - i, x2 + i, y2 + i, arg1);
                 }
                 if (i == 0) {
                     GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
@@ -514,7 +514,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
         GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
         GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFFF3F9);
         GAME1AC2F0_COMMAND(gdl, 0xD7000002, 0xFFFFFFFF);
-        GAME1AC2F0_COMMAND(gdl, 0xFD900000, func_1510D0EC(D_80090298[1], NULL, 3, 0));
+        GAME1AC2F0_COMMAND(gdl, 0xFD900000, flat_asset_load(D_80090298[1], NULL, 3, 0));
         GAME1AC2F0_COMMAND(gdl, 0xF5900000, 0x07000000);
         GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x077FF000);
         GAME1AC2F0_COMMAND(gdl, 0xF5881000, 0x00098260);
@@ -524,7 +524,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
         gdl = func_1517FB9C(gdl, radius, 0x40, 0, 0, arg1);
         if (D_800DDE1C[arg1] != 0) {
             GAME1AC2F0_COMMAND(gdl, 0xE7000000, 0);
-            GAME1AC2F0_COMMAND(gdl, 0xFD700000, func_1510D0EC(D_80090298[2], NULL, 3, 0));
+            GAME1AC2F0_COMMAND(gdl, 0xFD700000, flat_asset_load(D_80090298[2], NULL, 3, 0));
             GAME1AC2F0_COMMAND(gdl, 0xF5700000, 0x07000000);
             GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x077FF000);
             GAME1AC2F0_COMMAND(gdl, 0xF5681000, 0x00098260);
@@ -532,7 +532,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
             gdl = func_1517FB9C(gdl, radius / 2, 0x40, 0, 0, arg1);
             if (D_800DDE1C[arg1] == 2) {
                 GAME1AC2F0_COMMAND(gdl, 0xFCFFFFFF, 0xFFFCF279);
-                GAME1AC2F0_COMMAND(gdl, 0xFD100000, func_1510D0EC(D_80090298[D_800DDD78[arg1] + 3], NULL, 3, 0));
+                GAME1AC2F0_COMMAND(gdl, 0xFD100000, flat_asset_load(D_80090298[D_800DDD78[arg1] + 3], NULL, 3, 0));
                 GAME1AC2F0_COMMAND(gdl, 0xF5100000, 0x07000000);
                 GAME1AC2F0_COMMAND(gdl, 0xF3000000, 0x073FF000);
                 GAME1AC2F0_COMMAND(gdl, 0xF5101000, 0x00094250);
@@ -555,7 +555,7 @@ Game1AC2F0FillCommand *func_15180580(Game1AC2F0FillCommand *gdl, s32 arg1) {
     return gdl;
 }
 
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -567,12 +567,12 @@ void func_151814FC(void) {
         if (D_800DDE20[i] != 0) {
 
             player = &gActors[i];
-            D_800DDDC8[i] += D_800DDDD8[i] * gFrameTicks;
+            gWipeLevels[i] += gWipeSpeeds[i] * gFrameTicks;
             if (player->extension == NULL) {
-                D_800DDDC8[i] = 1.0f;
+                gWipeLevels[i] = 1.0f;
             } else if (player->extension->deathStage == 3) {
-                if (D_800A7260[gViewLastIndex] <= D_800DDDC8[i]) {
-                    D_800DDDC8[i] = D_800A7260[gViewLastIndex];
+                if (D_800A7260[gViewLastIndex] <= gWipeLevels[i]) {
+                    gWipeLevels[i] = D_800A7260[gViewLastIndex];
                     player->extension->deathStage = 4;
                     D_800DDD70[i] = 30;
                     D_800DDD74[i] = 0;
@@ -592,25 +592,25 @@ void func_151814FC(void) {
                     } else {
                         scale = 0.01f;
                     }
-                    D_800DDDC8[i] = D_800A7260[gViewLastIndex] + scale * math_sin_byte(D_800DDD74[i]);
+                    gWipeLevels[i] = D_800A7260[gViewLastIndex] + scale * math_sin_byte(D_800DDD74[i]);
                 } else {
-                    D_800DDDC8[i] = D_800A7260[gViewLastIndex];
+                    gWipeLevels[i] = D_800A7260[gViewLastIndex];
                     player->extension->deathStage = 5;
                 }
             } else if (player->extension->deathStage == 5) {
-                D_800DDDC8[i] = D_800A7260[gViewLastIndex];
+                gWipeLevels[i] = D_800A7260[gViewLastIndex];
             } else if (player->extension->deathStage == 6) {
-                D_800DDDD8[i] = 0.009f;
-                if (D_800A7270[gViewLastIndex] <= D_800DDDC8[i]) {
-                    D_800DDDC8[i] = D_800A7270[gViewLastIndex];
+                gWipeSpeeds[i] = 0.009f;
+                if (D_800A7270[gViewLastIndex] <= gWipeLevels[i]) {
+                    gWipeLevels[i] = D_800A7270[gViewLastIndex];
                     player->extension->deathStage = 7;
                     player->extension->deathStageTicks = 30;
-                    D_800DDDD8[i] = 0.0f;
+                    gWipeSpeeds[i] = 0.0f;
                 }
             } else if (player->extension->deathStage == 8) {
-                D_800DDDD8[i] = 0.004f;
-                if (D_800DDDC8[i] >= 1.0f) {
-                    D_800DDDC8[i] = 1.0f;
+                gWipeSpeeds[i] = 0.004f;
+                if (gWipeLevels[i] >= 1.0f) {
+                    gWipeLevels[i] = 1.0f;
                     player->extension->deathStage = 9;
                 }
             }
@@ -627,7 +627,7 @@ void func_151814FC(void) {
             s32 sign;
 
             actor = &gActors[i];
-            D_800DDDC8[i] += D_800DDDD8[i] * gFrameTicks;
+            gWipeLevels[i] += gWipeSpeeds[i] * gFrameTicks;
             if (actor->jointMatrices != NULL) {
                 f32 (*model)[4][4];
                 f32 height;
@@ -637,18 +637,18 @@ void func_151814FC(void) {
                     model += 12;
                 }
                 height = actor->y_scale * 40.0f;
-                func_150A7960(model, 0.0f, height, 0.0f, &x, &y, &z);
+                matrix_transform_point(model, 0.0f, height, 0.0f, &x, &y, &z);
             } else {
                 x = actor->x_position;
                 y = actor->y_position;
                 z = actor->z_position;
             }
-            prevX = ((f32 *)(D_800DDDE8 + i * 8))[0];
-            prevY = ((f32 *)(D_800DDDE8 + i * 8))[1];
-            func_1517F814(0, x, y, z, i);
-            x = ((f32 *)(D_800DDDE8 + i * 8))[0];
-            y = ((f32 *)(D_800DDDE8 + i * 8))[1];
-            if (D_800BE9B4 != 0) {
+            prevX = ((f32 *)(gWipeCenters + i * 8))[0];
+            prevY = ((f32 *)(gWipeCenters + i * 8))[1];
+            wipe_set_center(0, x, y, z, i);
+            x = ((f32 *)(gWipeCenters + i * 8))[0];
+            y = ((f32 *)(gWipeCenters + i * 8))[1];
+            if (gLevelStartKind != 0) {
                 rate = 1.0f;
             } else {
                 rate = 0.05f;
@@ -671,13 +671,13 @@ void func_151814FC(void) {
             }
             step *= rate;
             prevY += step;
-            ((f32 *)(D_800DDDE8 + i * 8))[0] = prevX;
-            ((f32 *)(D_800DDDE8 + i * 8))[1] = prevY;
+            ((f32 *)(gWipeCenters + i * 8))[0] = prevX;
+            ((f32 *)(gWipeCenters + i * 8))[1] = prevY;
             if (D_800DDE3C[i] == 1) {
-                if (D_800DDDC8[i] <= 0.9f) {
+                if (gWipeLevels[i] <= 0.9f) {
                     D_800DDD70[i] = 30;
-                    D_800DDDC8[i] = 0.9f;
-                    D_800DDDD8[i] = 0.0f;
+                    gWipeLevels[i] = 0.9f;
+                    gWipeSpeeds[i] = 0.0f;
                     D_800DDE3C[i] = 2;
                 }
             } else if (D_800DDE3C[i] == 2) {
@@ -695,9 +695,9 @@ void func_151814FC(void) {
                     } else {
                         scale = 0.01f;
                     }
-                    D_800DDDC8[i] = math_sin_byte(D_800DDD74[i]) * scale + 0.9f;
+                    gWipeLevels[i] = math_sin_byte(D_800DDD74[i]) * scale + 0.9f;
                 } else {
-                    D_800DDDC8[i] = 0.9f;
+                    gWipeLevels[i] = 0.9f;
                     D_800DDE3C[i] = 3;
                     D_800DDD80[i] = 60;
                 }
@@ -706,32 +706,32 @@ void func_151814FC(void) {
                     D_800DDD80[i] -= gFrameTicks;
                 } else {
                     D_800DDE3C[i] = 4;
-                    D_800DDDD8[i] = -0.009f;
+                    gWipeSpeeds[i] = -0.009f;
                 }
-            } else if (D_800DDDC8[i] <= 0.0f) {
+            } else if (gWipeLevels[i] <= 0.0f) {
                 D_800DDE3C[i] = 0;
-                D_800DDDC8[i] = 0.0f;
+                gWipeLevels[i] = 0.0f;
             }
-        } else if (D_800DDDD8[i] != 0.0f) {
+        } else if (gWipeSpeeds[i] != 0.0f) {
             f32 speed;
 
-            speed = D_800DDDD8[i];
+            speed = gWipeSpeeds[i];
             if (speed > 0.0f) {
-                if (D_800DDDC8[i] >= 1.0f) {
-                    D_800DDDD8[i] = 0.0f;
-                    D_800DDDC8[i] = 1.0f;
+                if (gWipeLevels[i] >= 1.0f) {
+                    gWipeSpeeds[i] = 0.0f;
+                    gWipeLevels[i] = 1.0f;
                 }
-            } else if (D_800DDDC8[i] <= 0.0f) {
-                D_800DDDD8[i] = 0.0f;
-                D_800DDDC8[i] = 0.0f;
+            } else if (gWipeLevels[i] <= 0.0f) {
+                gWipeSpeeds[i] = 0.0f;
+                gWipeLevels[i] = 0.0f;
             }
-            D_800DDDC8[i] += D_800DDDD8[i] * gFrameTicks;
+            gWipeLevels[i] += gWipeSpeeds[i] * gFrameTicks;
         }
     }
 }
 
-s32 func_15181CC8(s32 arg0) {
-    if (D_800DDDC8[arg0] == 0.0f) {
+s32 wipe_is_open(s32 arg0) {
+    if (gWipeLevels[arg0] == 0.0f) {
         return 1;
     }
     return 0;
@@ -741,23 +741,23 @@ void func_15181D00(s32 arg0, s32 arg1) {
     Game1AC2F0Vector *vector;
 
     if (arg1 == 0) {
-        D_800DDDC8[arg0] = 0.0f;
+        gWipeLevels[arg0] = 0.0f;
     } else {
-        D_800DDDD8[arg0] = 0.0f;
-        vector = (Game1AC2F0Vector *)(D_800DDDE8 + (arg0 * 8));
-        D_800DDDC8[arg0] = 0.73f;
+        gWipeSpeeds[arg0] = 0.0f;
+        vector = (Game1AC2F0Vector *)(gWipeCenters + (arg0 * 8));
+        gWipeLevels[arg0] = 0.73f;
         vector->field_0 = 0.0f;
         vector->field_4 = 0.0f;
     }
     D_800DDE1C[arg0] = arg1;
 }
 
-void func_15181D70(s32 arg0) {
+void wipe_start_closing(s32 arg0) {
     f32 *temp_v1;
 
-    D_800DDDD8[arg0] = 0.01f;
-    D_800DDDC8[arg0] = 0.0f;
-    temp_v1 = (f32 *)(D_800DDDE8 + (arg0 * 8));
+    gWipeSpeeds[arg0] = 0.01f;
+    gWipeLevels[arg0] = 0.0f;
+    temp_v1 = (f32 *)(gWipeCenters + (arg0 * 8));
     temp_v1[0] = 0.0f;
     temp_v1[1] = 0.0f;
     D_800DDE20[arg0] = 1;
@@ -768,35 +768,35 @@ void func_15181DC8(s32 arg0) {
     f32 *pair;
 
     temp_ft0 = 0.0f;
-    D_800DDDD8[arg0] = 0;
-    D_800DDDC8[arg0] = temp_ft0;
-    pair = (f32 *)(D_800DDDE8 + arg0 * 8);
+    gWipeSpeeds[arg0] = 0;
+    gWipeLevels[arg0] = temp_ft0;
+    pair = (f32 *)(gWipeCenters + arg0 * 8);
     pair[0] = temp_ft0;
     pair[1] = temp_ft0;
     D_800DDE20[arg0] = 0;
 }
 
-void func_15181E18(s32 arg0) {
+void wipe_start_opening(s32 arg0) {
     ColorRgb *temp_v0;
     f32 *temp_v0_2;
 
-    if (D_800BE616 != 0) {
-        temp_v0 = &D_800DDDA0[arg0];
+    if (gMultiplayer != 0) {
+        temp_v0 = &gFadeColors[arg0];
         temp_v0->red = 0;
         temp_v0->green = 0;
         temp_v0->blue = 0;
-        D_800DDE28[arg0] = 0x19;
-        D_800DDDB0[arg0] = 0;
+        gFadeDurations[arg0] = 0x19;
+        gFadeTicks[arg0] = 0;
         D_800DDDAC[arg0] = 0;
-        D_800DDDC0[arg0] = 0;
+        gFadeOpacityOverrides[arg0] = 0;
         return;
     }
     D_800DDE3C[arg0] = 1;
-    D_800DDDC8[arg0] = 1.0f;
-    temp_v0_2 = (f32 *)((arg0 * 8) + D_800DDDE8);
+    gWipeLevels[arg0] = 1.0f;
+    temp_v0_2 = (f32 *)((arg0 * 8) + gWipeCenters);
     temp_v0_2[0] = 0.0f;
     temp_v0_2[1] = 0.0f;
-    D_800DDDD8[arg0] = -0.004f;
+    gWipeSpeeds[arg0] = -0.004f;
 }
 Gfx *func_15181EE0(Gfx *gdl) {
     s16 x1;
@@ -843,7 +843,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
     y1 = top;
     x2 = right;
     y2 = upper;
-    gdl = func_1517F9F4((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
+    gdl = viewport_fill_rect((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
     lowerHeight = GAME1AC2F0_VIEW(0)->height * (1.0f - scale);
     lowerHeight += 30.0f;
     lowerHeight *= alpha;
@@ -852,12 +852,12 @@ Gfx *func_15181EE0(Gfx *gdl) {
     y1 = lower;
     x2 = right;
     y2 = bottom;
-    gdl = func_1517F9F4((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
+    gdl = viewport_fill_rect((Game1AC2F0FillCommand *)gdl, x1, y1, x2, y2, 0);
     gDPPipeSync(gdl++);
     gSPTexture(gdl++, 0xFFFF, 0xFFFF, 0, G_TX_RENDERTILE, G_ON);
     gDPSetOtherMode(gdl++, 0x2CFF, 0x5011C4);
     gDPSetCombine(gdl++, 0xFFFFFF, 0xFFFFF3F9);
-    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, func_1510D0EC(D_80090298[12], NULL, 3, 0));
+    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, flat_asset_load(D_80090298[12], NULL, 3, 0));
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
@@ -871,7 +871,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
     x2 = right;
     y2 = upper + 30;
     gSPScisTextureRectangle(gdl++, x1 << 2, y1 << 2, x2 << 2, y2 << 2, G_TX_RENDERTILE, 0, 0, dsdx, dtdy);
-    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, func_1510D0EC(D_80090298[13], NULL, 3, 0));
+    gDPSetTextureImage(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 1, flat_asset_load(D_80090298[13], NULL, 3, 0));
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_16b, 0, 0, G_TX_LOADTILE, 0, 0, 0, 0, 0, 0, 0);
     gDPLoadBlock(gdl++, G_TX_LOADTILE, 0, 0, 0x7FF, 0);
     gDPSetTile(gdl++, G_IM_FMT_I, G_IM_SIZ_4b, 8, 0, G_TX_RENDERTILE, 0, G_TX_CLAMP, 7, G_TX_NOLOD, G_TX_CLAMP, 7, G_TX_NOLOD);
@@ -924,7 +924,7 @@ typedef struct Game1AC2F0Object {
 void func_15182748(Game1AC2F0Object *arg0) {
     arg0->field_2B = arg0->field_2E * arg0->field_E;
 }
-s32 func_1517F08C(s32, s32, s32, s32, s32, s32);  /* extern */
+s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);  /* extern */
 
 typedef struct Game1AC2F0Tint {
     u8 red;
@@ -939,7 +939,7 @@ s32 func_15182768(s32 arg0, u8 *arg1, s16 arg2) {
 
     temp_v0 = (Game1AC2F0Tint *)((TimedEffect *)arg1 + 1);
     if (arg2 == ((Game1AC2F0Tint *)((TimedEffect *)arg1 + 1))->view) {
-        arg0 = func_1517F08C(arg0, temp_v0->alpha,
+        arg0 = fade_draw_rect(arg0, temp_v0->alpha,
                                 temp_v0->red,
                                 temp_v0->green,
                                 (s32)temp_v0->blue,

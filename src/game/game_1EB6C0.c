@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_continued.md
  */
 
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 s32 func_151BE210(BeamEffect *arg0) {
     Game127060BurstSpark *s = (Game127060BurstSpark *)(arg0 + 1);
@@ -16,24 +16,24 @@ s32 func_151BE210(BeamEffect *arg0) {
 
     s->field24 -= gFrameTimeStep;
     if (s->field24 < 0.0f) {
-        s->field24 = func_150ADA68() * 4.0f;
-        s->field18 = func_150ADA68() * s->field10 + s->field08;
+        s->field24 = random_fraction() * 4.0f;
+        s->field18 = random_fraction() * s->field10 + s->field08;
     }
     arg0->width += (s->field18 - arg0->width) * 0.35f;
     s->field28 -= gFrameTimeStep;
     if (s->field28 < 0.0f) {
-        s->field28 = func_150ADA68() * 9.0f;
-        if (func_150ADA20() & 1) {
-            s->field1C = func_150ADA68() * s->field14 + s->field0C;
+        s->field28 = random_fraction() * 9.0f;
+        if (random_u32() & 1) {
+            s->field1C = random_fraction() * s->field14 + s->field0C;
         } else {
-            s->field1C = func_150ADA68() * s->field20 + s->field0C;
+            s->field1C = random_fraction() * s->field20 + s->field0C;
         }
     }
     arg0->height += (s->field1C - arg0->height) * 0.4f;
     s->field38 -= gFrameTimeStep;
     if (s->field38 < 0.0f) {
-        s->field38 = func_150ADA68() * 10.0f;
-        s->field34 = func_150ADA68() * s->field30 + s->field2C;
+        s->field38 = random_fraction() * 10.0f;
+        s->field34 = random_fraction() * s->field30 + s->field2C;
     }
     scale = 0.65000004f;
     s->alpha += (s->field34 - s->alpha) * 0.4f;
@@ -136,8 +136,8 @@ s32 func_151BE6CC(void *arg0) {
     state = &((FlareBeamEffect *)arg0)->flare;
     ((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 -= gFrameTicks;
     if (((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 < 0) {
-        ((FlareBeamEffect *)arg0)->beam.texture = (s8)choices.values[func_150ADA20() & 3];
-        ((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 = (s16)((func_150ADA20() & 7) + 3);
+        ((FlareBeamEffect *)arg0)->beam.texture = (s8)choices.values[random_u32() & 3];
+        ((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field00 = (s16)((random_u32() & 7) + 3);
     }
     current = state->size;
     state->size += (((Game127060BurstGlow *)((FlareBeamEffect *)arg0 + 1))->field04 - current) * 0.65000004f;

@@ -29,7 +29,7 @@ void func_15116984(PlacedObject *arg0) {
         func_151169B4(arg0);
     }
 }
-void func_15114D24(s32, s32, s32, s16, s32, s32);
+void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
 
 void func_15116BAC(PlacedObject *);
 
@@ -54,7 +54,7 @@ void func_151169B4(PlacedObject *arg0) {
         if (index != 0 && arg0->sound == 0) {
             sound = D_80089260[index][0];
             if (sound != 0) {
-                func_15114D24((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 0);
+                placed_object_play_sound((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 0);
             }
         }
         current = &arg0->x;
@@ -85,7 +85,7 @@ void func_151169B4(PlacedObject *arg0) {
         if (index != 0) {
             sound = D_80089260[index][2];
             if (sound != 0) {
-                func_15114D24((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 4);
+                placed_object_play_sound((s32)arg0, sound, 0x5DC0, 0x7D0, 0xFA0, 4);
             }
         }
         arg0->sound = 0;
@@ -109,7 +109,7 @@ void func_15116BAC(PlacedObject *arg0) {
     maximum = 0;
     rate = arg0->settings.w & 0xFFFF03FF;
     if (soundIndex != 0 && arg0->sound == 0 && D_80089260[soundIndex][0] != 0) {
-        func_15114D24((s32)arg0, D_80089260[soundIndex][0], 0x5DC0, 0x7D0, 0xFA0, 0);
+        placed_object_play_sound((s32)arg0, D_80089260[soundIndex][0], 0x5DC0, 0x7D0, 0xFA0, 0);
         played = 1;
     }
     current = &arg0->x;
@@ -141,7 +141,7 @@ void func_15116BAC(PlacedObject *arg0) {
     if (soundIndex != 0 && D_80089260[soundIndex][4] != 0) {
         maximum -= (D_80089260[soundIndex][5] * rate) >> 1;
         if (maximum <= 0 && (-step < maximum || played != 0)) {
-            func_15114D24((s32)arg0, D_80089260[soundIndex][4], 0x5DC0, 0x7D0, 0xFA0, 0);
+            placed_object_play_sound((s32)arg0, D_80089260[soundIndex][4], 0x5DC0, 0x7D0, 0xFA0, 0);
         }
     }
 }
@@ -272,7 +272,7 @@ typedef struct Game143DE0Motion {
 
 
 f32 math_angle_difference(f32, f32);
-void func_15114D24(s32, s32, s32, s16, s32, s32);
+void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
@@ -291,7 +291,7 @@ f32 func_151172D8(Game143DE0Motion *arg0, f32 angle) {
     if (angle != target || velocity != 0.0f) {
         if (velocity == 0.0f && (arg0->packedTarget >> 10) != 0) {
             if (D_80089260[arg0->packedTarget >> 10][0] != 0) {
-                func_15114D24((s32)arg0, D_80089260[arg0->packedTarget >> 10][0], 0x5DC0, 0xC8, 0x9C4, 0);
+                placed_object_play_sound((s32)arg0, D_80089260[arg0->packedTarget >> 10][0], 0x5DC0, 0xC8, 0x9C4, 0);
             }
         }
         angle += velocity * (f32)gFrameTicks;

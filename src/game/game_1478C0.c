@@ -28,7 +28,7 @@ s32 func_1511A410(s8 *arg0, s32 *arg1) {
     return found[0];
 }
 s32 func_1511A410(s8 *, s32 *);
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
 
 void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
@@ -97,7 +97,7 @@ void func_1511A494(PlacedObject *arg0, void *arg1, void *arg2) {
     } else {
         flags = 0x3E;
     }
-    address = func_1510D0EC(source, &loadedOffset, flags, 0);
+    address = flat_asset_load(source, &loadedOffset, flags, 0);
     if (upper != 0) {
         secondary = loadedOffset + address - 0x20;
     }
@@ -117,7 +117,7 @@ s32 func_15022B08(s32, s32);
 void func_151162D4(PlacedObject *);
 
 void func_1511A738(PlacedObject *arg0) {
-    if ((D_800C35EA[0] == 1) &&
+    if ((gCutsceneState[0] == 1) &&
         (func_15022B08(arg0 - gPlacedObjects, 0) != 0)) {
         arg0->unk_7C.w = 0;
         arg0->yOffset = 0.0f;

@@ -85,7 +85,7 @@ void *memcpy(void *, const void *, u32);
 typedef struct { s16 mul; s16 base; s16 lim; } Game1CE2F0Ramp3;
 typedef struct { s16 lim; s16 mul; } Game1CE2F0Ramp2;
 typedef struct { Game1CE2F0Ramp3 a; Game1CE2F0Ramp3 b; Game1CE2F0Ramp2 c; Game1CE2F0Ramp2 d; } Game1CE2F0RampSet;
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game1CE2F0SparkSource {
     f32 x, y, z;
@@ -192,7 +192,7 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
         emit.frame = 0;
-        emit.data = &D_80090B60[39];
+        emit.data = &gTextureSources[39];
         emit.vx = 0;
         emit.vy = 0;
         emit.vz = 0;
@@ -203,25 +203,25 @@ void func_151A11E4(Game1CE2F0SparkOwner *arg0) {
         emit.scaleX = 0x7D0;
         do {
             f32 dx, dy, dz;
-            a = func_150ADA20() & 0xFF;
-            b = func_150ADA20() & 0xFF;
+            a = random_u32() & 0xFF;
+            b = random_u32() & 0xFF;
             cosA = effect_cos_byte(a - 0x40);
             sinA = effect_cos_byte(a);
             cosB = effect_cos_byte(b - 0x40);
             sinB = effect_cos_byte(b);
-            r = func_150ADA68() * src->radius;
+            r = random_fraction() * src->radius;
             x = src->x + r * sinB * cosA;
             y = src->y - r * cosB;
             z = src->z + r * sinB * sinA;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emit.flags34 |= 4;
             }
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emit.flags34 |= 8;
             }
-            emit.step = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
-            life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.lifetime = D_80090B60[39].frames * (0x100 / emit.step);
+            emit.step = random_u32() % (src->delayRange + 1) + src->delayBase;
+            life = random_u32() % (src->lifeRange + 1) + src->lifeBase;
+            emit.lifetime = gTextureSources[39].frames * (0x100 / emit.step);
             motion.a.base = emit.lifetime;
             motion.b.base = emit.lifetime;
             motion.b.lim = motion.b.base >> 1;
@@ -382,7 +382,7 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
         emit.frame = 0;
-        emit.data = &D_80090B60[39];
+        emit.data = &gTextureSources[39];
         emit.vx = 0;
         emit.vy = 0;
         emit.vz = 0;
@@ -392,25 +392,25 @@ void func_151A1998(Game1CE2F0SparkOwner *arg0) {
         emit.scaleX = emit.scaleY = 0x7D0;
         do {
             f32 r;
-            a = func_150ADA20() & 0xFF;
-            b = func_150ADA20() & 0xFF;
+            a = random_u32() & 0xFF;
+            b = random_u32() & 0xFF;
             cosA = effect_cos_byte(a - 0x40);
             sinA = effect_cos_byte(a);
             cosB = effect_cos_byte(b - 0x40);
             sinB = effect_cos_byte(b);
-            r = func_150ADA68() * src->radius;
+            r = random_fraction() * src->radius;
             x = src->x + r * sinB * cosA;
             y = src->y - r * cosB;
             z = src->z + r * sinB * sinA;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emit.flags34 |= 4;
             }
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emit.flags34 |= 8;
             }
-            emit.step = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
-            life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.lifetime = D_80090B60[39].frames * (0x100 / emit.step);
+            emit.step = random_u32() % (src->delayRange + 1) + src->delayBase;
+            life = random_u32() % (src->lifeRange + 1) + src->lifeBase;
+            emit.lifetime = gTextureSources[39].frames * (0x100 / emit.step);
             scale = emit.lifetime;
             fade.a.base = scale;
             fade.a.lim = scale - (scale >> 2);
@@ -518,7 +518,7 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
         emit.flags34 = 0x120;
         emit.flags = 0xC0001;
         emit.frame = 0;
-        emit.data = &D_80090B60[39];
+        emit.data = &gTextureSources[39];
         emit.vx = 0;
         emit.vy = 0;
         emit.vz = 0;
@@ -529,25 +529,25 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
         emit.scaleX = 0x7D0;
         do {
             f32 r;
-            a = func_150ADA20() & 0xFF;
-            b = func_150ADA20() & 0xFF;
+            a = random_u32() & 0xFF;
+            b = random_u32() & 0xFF;
             cosA = effect_cos_byte(a - 0x40);
             sinA = effect_cos_byte(a);
             cosB = effect_cos_byte(b - 0x40);
             sinB = effect_cos_byte(b);
-            r = func_150ADA68() * src->radius;
+            r = random_fraction() * src->radius;
             x = src->x + r * sinB * cosA;
             y = src->y - r * cosB;
             z = src->z + r * sinB * sinA;
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emit.flags34 |= 4;
             }
-            if (func_150ADA20() & 1) {
+            if (random_u32() & 1) {
                 emit.flags34 |= 8;
             }
-            emit.step = func_150ADA20() % (src->delayRange + 1) + src->delayBase;
-            life = func_150ADA20() % (src->lifeRange + 1) + src->lifeBase;
-            emit.lifetime = D_80090B60[39].frames * (0x100 / emit.step);
+            emit.step = random_u32() % (src->delayRange + 1) + src->delayBase;
+            life = random_u32() % (src->lifeRange + 1) + src->lifeBase;
+            emit.lifetime = gTextureSources[39].frames * (0x100 / emit.step);
             fade.ramp.a.base = emit.lifetime;
             fade.ramp.a.lim = emit.lifetime - (emit.lifetime >> 2);
             fade.ramp.b.base = emit.lifetime;
@@ -560,9 +560,9 @@ void func_151A1FB4(Game1CE2F0SparkOwner *arg0) {
             fade.ramp.d.lim = emit.lifetime >> 2;
             fade.ramp.d.mul = 0xFF / (emit.lifetime >> 2);
             fade.unk_14 = emit.lifetime >> 1;
-            fade.unk_16 = func_150ADA20() % (src->field22 + 1) + src->field20;
+            fade.unk_16 = random_u32() % (src->field22 + 1) + src->field20;
             fade.unk_18 = emit.lifetime >> 1;
-            fade.gravity = func_150ADA20() % 81 + 0x50;
+            fade.gravity = random_u32() % 81 + 0x50;
             emit.pos[0] = x;
             emit.pos[1] = y;
             emit.pos[2] = z;
@@ -697,7 +697,7 @@ typedef struct Game1CE2F0ParticleMotion {
     Game1CE2F0ParticleTrack track;
 } Game1CE2F0ParticleMotion;
 
-void *func_15130374(void *, u8, s32, u8, s32);
+void *sprite_effect_create(void *, u8, s32, u8, s32);
 
 s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
                   f32 field54, f32 size, s16 duration, u8 alpha, s16 fadeSteps,
@@ -743,8 +743,8 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     packet.field22 = 1;
     packet.gravity = field54;
     packet.field24 = 1.0f;
-    packet.flags = ((func_150ADA20() & 1) ? 0x40 : 0) |
-                     (((func_150ADA20() & 1) ? 0x80 : 0) | 7) |
+    packet.flags = ((random_u32() & 1) ? 0x40 : 0) |
+                     (((random_u32() & 1) ? 0x80 : 0) | 7) |
                      0x200 | 0x1000 | 0x4000 | 0x8000 | 0x800000;
     packet.field60 = 7;
     packet.field61 = 2;
@@ -752,7 +752,7 @@ s32 func_151A26EC(Vec3f *position, Vec3f *velocity, Vec3f *direction, f32 drag,
     packet.expiredCallback = -1;
     packet.drawCallback = -1;
     packet.callbackSet = 2;
-    result = func_15130374(&packet, 1, 0x10, mode, group);
+    result = sprite_effect_create(&packet, 1, 0x10, mode, group);
     if (result != NULL) {
         /* The ROM copies 8 bytes from the drag field, overlapping the track copy. */
         memcpy(result + 0xA8, &motion, 8);
@@ -769,7 +769,7 @@ void func_151A2960(SpriteEffect *arg0, s32 arg1) {
     if (arg0->timer < track->threshold) {
         arg0->intensity = arg0->timer * track->multiplier;
     }
-    if (D_800BE616 == 0 && track->current != -1 && track->callbackIndex != -1 &&
+    if (gMultiplayer == 0 && track->current != -1 && track->callbackIndex != -1 &&
         track->current >= arg0->timer) {
         D_8008F8E0[track->callbackIndex](arg0);
         track->current = -1;
@@ -848,17 +848,17 @@ void func_151A2C24(Vec3f *position, Vec3f *origin, s16 arg2, s16 arg3, f32 arg4,
     step = 1.0f / count;
     while (count != 0) {
         s16 life;
-        life = (func_150ADA20() % (u32)(lifeRange + 1)) + lifeBase;
-        randA = func_150ADA20();
-        randB = func_150ADA20();
-        roll = func_150ADA68();
+        life = (random_u32() % (u32)(lifeRange + 1)) + lifeBase;
+        randA = random_u32();
+        randB = random_u32();
+        roll = random_fraction();
         math_spherical_to_vector(randA & 0xFF, randB & 0xFF, roll * speed, &angles);
         emit(origin, arg2, arg3, arg4, t, &offset);
         colors = D_8008F8E8;
-        pick = func_150ADA20() & 3;
-        roll = func_150ADA68();
-        randA = func_150ADA20();
-        if (func_150ADA68() < 0.0802f) {
+        pick = random_u32() & 3;
+        roll = random_fraction();
+        randA = random_u32();
+        if (random_fraction() < 0.0802f) {
             randB = 0x19;
         } else {
             randB = -1;

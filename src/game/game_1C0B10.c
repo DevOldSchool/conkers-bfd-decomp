@@ -29,7 +29,7 @@ void func_15193660(Actor *arg0, u8 arg1, s32 group) {
     Game193660Packet packet;
 
     if (arg0 != NULL && arg0->interaction_state != 0 && arg0->jointMatrices != NULL) {
-        func_15142314((void *)(s32)arg0->jointMatrices, 0xA, &packet.position.x);
+        matrix_get_position((void *)(s32)arg0->jointMatrices, 0xA, &packet.position.x);
         packet.countBase = 8;
         packet.countRange = 7;
         packet.yawBase = 0;
@@ -158,7 +158,7 @@ typedef struct Game1938FCMotion {
 } Game1938FCMotion;
 
 s32 func_15157898(void *, void *, s32, f32, s32, s32, s32, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -181,7 +181,7 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
                 descriptor.field02 = 1;
                 descriptor.field03 = -1;
                 descriptor.field04 = -1;
-                descriptor.lifetime = func_150ADA20() % 41U + 0x5A;
+                descriptor.lifetime = random_u32() % 41U + 0x5A;
                 descriptor.field08 = 0xA0;
                 descriptor.field0C = 0x13;
                 descriptor.flags14 = 0x220405;
@@ -211,22 +211,22 @@ void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
                 descriptor.position.x += motion.velocity.x * arg4;
                 descriptor.position.y += motion.velocity.y * arg4;
                 descriptor.position.z += motion.velocity.z * arg4;
-                motion.rotationX = func_150ADA68() * 360.0f;
-                motion.rotationY = func_150ADA68() * 360.0f;
-                motion.rotationZ = func_150ADA68() * 360.0f;
-                // The reference calls func_150ADA68 and drops its result (0x15193B64), then multiplies 340.0f by the 0.001f word at run time (0x15193B7C). Written as a random value with a range of zero, in the form of the statements below; a local that holds the scale after a bare call gives the same code.
-                motion.speed = (func_150ADA68() * 0.0f + 340.0f) * 0.001f;
-                random = func_150ADA68() * 1000.0f;
+                motion.rotationX = random_fraction() * 360.0f;
+                motion.rotationY = random_fraction() * 360.0f;
+                motion.rotationZ = random_fraction() * 360.0f;
+                // The reference calls random_fraction and drops its result (0x15193B64), then multiplies 340.0f by the 0.001f word at run time (0x15193B7C). Written as a random value with a range of zero, in the form of the statements below; a local that holds the scale after a bare call gives the same code.
+                motion.speed = (random_fraction() * 0.0f + 340.0f) * 0.001f;
+                random = random_fraction() * 1000.0f;
                 motion.field1C = (random + -500.0f) * 0.01f;
                 motion.field20 = 0.0f;
-                motion.field24 = (func_150ADA68() * 1000.0f + -500.0f) * 0.01f;
-                random = func_150ADA68() * 121.0f + -135.0f;
+                motion.field24 = (random_fraction() * 1000.0f + -500.0f) * 0.01f;
+                random = random_fraction() * 121.0f + -135.0f;
                 descriptor.field54 = 0x19;
                 descriptor.field56 = 0xA;
                 motion.flags = 0xF;
                 motion.field28 = random * 0.001f;
                 motion.field2C = 0.982883f;
-                func_15157898(&descriptor, &motion, 0, func_150ADA68() * 1814.0f * 0.001f,
+                func_15157898(&descriptor, &motion, 0, random_fraction() * 1814.0f * 0.001f,
                     0, 0, 0, arg5->unk_0C, arg5->link.group);
             }
         }

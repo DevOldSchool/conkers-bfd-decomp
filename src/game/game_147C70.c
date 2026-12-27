@@ -64,7 +64,7 @@ void func_1511A7C0(Game147C70State *arg0) {
     }
 }
 void *memory_alloc(s32, s32, s32, s32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void placed_object_build_transform(void *, void *);
 void func_1511A494(void *, void *, void *);
 f32 sqrtf(f32);
@@ -116,7 +116,7 @@ void func_1511A838(Game147C70State *placedObject) {
             inv = 1.0f / radius;
         }
         for (i = 0; i < placedObject->value_count; i++) {
-            bytes[i] = func_150ADA20() % 255;
+            bytes[i] = random_u32() % 255;
             dx = vertices[i].ob[0];
             dz = vertices[i].ob[2];
             dx *= dx;
@@ -129,7 +129,7 @@ void func_1511A838(Game147C70State *placedObject) {
             }
         }
         for (i = 0; i < placedObject->value_count; i++) {
-            bytes[i] = func_150ADA20();
+            bytes[i] = random_u32();
             for (j = 0; j < placedObject->value_count; j++) {
                 if (vertices[i].ob[0] == vertices[j].ob[0] && vertices[i].ob[1] == vertices[j].ob[1] && vertices[i].ob[2] == vertices[j].ob[2]) {
                     bytes[j] = bytes[i];
@@ -195,9 +195,9 @@ void func_1511A838(Game147C70State *placedObject) {
             if (output->field_1E != 0) {
                 offsetY = values[i] * scales[i];
             }
-            func_150A7960(matrix, vertices->ob[0] + offsetX, vertices->ob[1] + offsetY, vertices->ob[2] + offsetZ, &x, &y, &z);
+            matrix_transform_point(matrix, vertices->ob[0] + offsetX, vertices->ob[1] + offsetY, vertices->ob[2] + offsetZ, &x, &y, &z);
         } else {
-            func_150A7960(matrix, vertices->ob[0], vertices->ob[1], vertices->ob[2], &x, &y, &z);
+            matrix_transform_point(matrix, vertices->ob[0], vertices->ob[1], vertices->ob[2], &x, &y, &z);
         }
         list->ob[0] = x;
         list->ob[1] = y;

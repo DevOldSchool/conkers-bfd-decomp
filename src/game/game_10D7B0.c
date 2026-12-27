@@ -11,7 +11,7 @@
 
 void *func_1513BAE8(void);
 
-/* Two points that func_150E06D8 hands to func_15102B38 (the first also to func_15145EA4), a row for each index.
+/* Two points that func_150E06D8 hands to func_15102B38 (the first also to matrix_transform_offsets), a row for each index.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A0F70[2] = { { 17.0f, 0.0f, 90.0f }, { -17.0f, 0.0f, 90.0f } };
@@ -19,7 +19,7 @@ const Vec3f D_800A0F88[2] = { { 17.0f, 0.0f, 150.0f }, { -17.0f, 0.0f, 150.0f } 
 
 void func_150E0300(void) {
     if (D_80088980 == 0) {
-        func_1515F170(6, 0);
+        point_light_set_group_disabled(6, 0);
         func_1513BAE8();
         D_80088980 = 1;
     }
@@ -59,11 +59,11 @@ void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
     packet.sp3C = 0.23121f;
     func_1513418C(&packet, 0, arg1, group);
 }
-/* Call context: func_150ADA20: unique active declaration in the allowed source */
-/* Call context: func_150ADA68: unique active declaration in the allowed source */
+/* Call context: random_u32: unique active declaration in the allowed source */
+/* Call context: random_fraction: unique active declaration in the allowed source */
 /* Call context: math_spherical_to_vector: matched US definition in src/game/game_16EE20.c */
 /* Call context: func_151A26EC: unique active project prototype */
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
@@ -80,21 +80,21 @@ void func_150E03F8(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, B
     position[0] = arg0;
     position[1] = arg1;
     position[2] = arg2;
-    random_a = func_150ADA20();
-    random_b = func_150ADA20();
-    alpha_random = func_150ADA68();
+    random_a = random_u32();
+    random_b = random_u32();
+    alpha_random = random_fraction();
     math_spherical_to_vector((s16) (random_a & 0xFF), (s16) ((random_b % 65U) - 0x20), alpha_random * 5.87f, &direction[0]);
-    scale = (func_150ADA68() * 0.16900001f) + 0.186f;
+    scale = (random_fraction() * 0.16900001f) + 0.186f;
     acceleration[0] = 0.0f;
     acceleration[1] = 0.0f;
     acceleration[2] = 0.0f;
     direction[0] += -arg3 * gFrameTimeStepInverse * scale;
     direction[1] += -arg4 * gFrameTimeStepInverse * scale;
     direction[2] += -arg5 * gFrameTimeStepInverse * scale;
-    alpha_random = func_150ADA68();
-    size_random = func_150ADA68();
-    random_a = func_150ADA20();
-    random_b = func_150ADA20();
+    alpha_random = random_fraction();
+    size_random = random_fraction();
+    random_a = random_u32();
+    random_b = random_u32();
     func_151A26EC(&position[0], &acceleration[0], &direction[0], 0.986891f, (alpha_random * 0.23f) + -0.337f, (size_random * 200.0f) + 150.0f, (random_a % 26U) + 0x28, (random_b % 201U) + 0x37, 0x1E, 0x14, 0, -1, 0x34, 0x35, 0x34, (s32) arg6->unk_0C, (s32) arg6->link.group);
 }
 
@@ -122,10 +122,10 @@ void func_150E05F8(PlacedObject *arg0) {
     arg0->alpha = var_v0;
 }
 void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void func_15145EA4(s32 *, s32 *, s32, s32);
-f32 func_150ADA68(void);
+void matrix_transform_offsets(s32 *, s32 *, s32, s32);
+f32 random_fraction(void);
 
-#define RAND_RANGE(min, range) (func_150ADA68() * (range) + (min))
+#define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
 void func_150E06D8(Actor *actor, u8 arg1, u8 arg2, s32 group) {
     s32 position[3];
@@ -140,15 +140,15 @@ void func_150E06D8(Actor *actor, u8 arg1, u8 arg2, s32 group) {
     // the same spelling of the address here and there the product is kept in between (score 2401)
     source = (s32 *)((u8 *)D_800A0F70 + arg1 * sizeof(Vec3f));
     target = position;
-    func_15145EA4((s32 *)&source, (s32 *)&target,
+    matrix_transform_offsets((s32 *)&source, (s32 *)&target,
                   (s32)&actor->jointMatrices[D_80088988], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
     func_15102B38((s32)actor, D_80088988,
                    (s32)(D_800A0F70 + arg1),
                    (s32)(D_800A0F88 + arg1),
-                   dimensions, (func_150ADA20() % 3U) + 4,
-                   (func_150ADA20() % 156U) + 0x64,
+                   dimensions, (random_u32() % 3U) + 4,
+                   (random_u32() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),
                    (s32)position, 0xFF, 0, -1, arg2, group);
 }

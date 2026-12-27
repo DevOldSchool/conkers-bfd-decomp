@@ -119,13 +119,13 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
     f32 dot;
 
     outside = 0;
-    count = D_800D2108[index];
+    count = gSpawnPathLengths[index];
     closest = -2;
     if (count == 0) {
         return 0;
     }
     previousDistance = bestDistance = 0x7FFFFFFF;
-    point = D_800D2104[index];
+    point = gSpawnPaths[index];
     for (i = 0; i < count; i++, point++) {
         dx = distanceX - point->x;
         dy = distanceY - point->y;
@@ -140,19 +140,19 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
         }
         previousDistance = currentDistance;
     }
-    selectedX = D_800D2104[index][closest].x;
-    selectedY = D_800D2104[index][closest].y;
-    selectedZ = D_800D2104[index][closest].z;
+    selectedX = gSpawnPaths[index][closest].x;
+    selectedY = gSpawnPaths[index][closest].y;
+    selectedZ = gSpawnPaths[index][closest].z;
     if (count >= 2 && bestDistance >= 0x6D61) {
         if (closest >= count - 1 || leftDistance < rightDistance) {
             closest--;
         }
-        direction[0] = D_800D2104[index][closest + 1].x - D_800D2104[index][closest].x;
-        direction[1] = D_800D2104[index][closest + 1].y - D_800D2104[index][closest].y;
-        direction[2] = D_800D2104[index][closest + 1].z - D_800D2104[index][closest].z;
-        relative[0] = distanceX - D_800D2104[index][closest].x;
-        relative[1] = distanceY - D_800D2104[index][closest].y;
-        relative[2] = distanceZ - D_800D2104[index][closest].z;
+        direction[0] = gSpawnPaths[index][closest + 1].x - gSpawnPaths[index][closest].x;
+        direction[1] = gSpawnPaths[index][closest + 1].y - gSpawnPaths[index][closest].y;
+        direction[2] = gSpawnPaths[index][closest + 1].z - gSpawnPaths[index][closest].z;
+        relative[0] = distanceX - gSpawnPaths[index][closest].x;
+        relative[1] = distanceY - gSpawnPaths[index][closest].y;
+        relative[2] = distanceZ - gSpawnPaths[index][closest].z;
         dot = func_850AD900(direction, relative);
         if (dot < 0.0f) {
             outside = 1;
@@ -170,12 +170,12 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
             } else {
                 closest--;
             }
-            direction[0] = D_800D2104[index][closest + 1].x - D_800D2104[index][closest].x;
-            direction[1] = D_800D2104[index][closest + 1].y - D_800D2104[index][closest].y;
-            direction[2] = D_800D2104[index][closest + 1].z - D_800D2104[index][closest].z;
-            relative[0] = distanceX - D_800D2104[index][closest].x;
-            relative[1] = distanceY - D_800D2104[index][closest].y;
-            relative[2] = distanceZ - D_800D2104[index][closest].z;
+            direction[0] = gSpawnPaths[index][closest + 1].x - gSpawnPaths[index][closest].x;
+            direction[1] = gSpawnPaths[index][closest + 1].y - gSpawnPaths[index][closest].y;
+            direction[2] = gSpawnPaths[index][closest + 1].z - gSpawnPaths[index][closest].z;
+            relative[0] = distanceX - gSpawnPaths[index][closest].x;
+            relative[1] = distanceY - gSpawnPaths[index][closest].y;
+            relative[2] = distanceZ - gSpawnPaths[index][closest].z;
             dot = func_850AD900(direction, relative);
             lengthSquared = func_850AD930(direction);
             lengthSquared *= lengthSquared;
@@ -184,9 +184,9 @@ s32 func_8000A750(s32 index, s32 panX, s32 panY, s32 panZ, f32 rotation,
             if (dot < lengthSquared) {
                 func_85049148(direction, dot / lengthSquared, direction);
             }
-            selectedX = direction[0] + D_800D2104[index][closest].x;
-            selectedY = direction[1] + D_800D2104[index][closest].y;
-            selectedZ = direction[2] + D_800D2104[index][closest].z;
+            selectedX = direction[0] + gSpawnPaths[index][closest].x;
+            selectedY = direction[1] + gSpawnPaths[index][closest].y;
+            selectedZ = direction[2] + gSpawnPaths[index][closest].z;
         }
     }
     return func_8000A420(selectedX - panX, selectedY - panY, selectedZ - panZ,

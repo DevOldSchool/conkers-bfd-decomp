@@ -17,16 +17,16 @@ typedef struct Game33320State {
     s8 snapUpdates;
 } Game33320State;
 
-void func_15124B18(Game33320State *arg0);
+void camera_apply_distance_preset(Game33320State *arg0);
 
 void level_w1_training_camera_init(Game33320State *arg0) {
     arg0->distancePreset = 2;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
     arg0->snapUpdates = 1;
 }
 void func_15005EA0(Game33320State *arg0) {
     arg0->distancePreset = 1;
     arg0->allowedPresets = 0xF;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
     arg0->angleOffsetPreset = 1;
 }

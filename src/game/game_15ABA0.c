@@ -20,7 +20,7 @@ void func_1512D6F0(Camera *arg0) {
     temp_v0->elapsed = -1.0f;
 }
 
-void func_1512D748(Camera *view, s32 preset_index, s32 mode) {
+void camera_shake(Camera *view, s32 preset_index, s32 mode) {
     CameraShake *envelope;
     u8 *preset;
     f32 sustain;
@@ -67,16 +67,16 @@ void func_1512D748(Camera *view, s32 preset_index, s32 mode) {
         envelope->mode = mode;
     }
 }
-/* Call context: func_15047D60: unique active project prototype */
+/* Call context: sinf: unique active project prototype */
 /* Call context: func_1512D6F0: unique active declaration in the allowed source */
-f32 func_15047D60(f32);
+f32 sinf(f32);
 
 void func_1512D980(Camera *view) {
     CameraShake *envelope;
     f32 sign;
 
     envelope = &D_800DC2C0[view->viewIndex];
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         sign = 1.0f;
     } else {
         sign = -1.0f;
@@ -90,12 +90,12 @@ void func_1512D980(Camera *view) {
     if (view->availableModes & 0x80000) {
         return;
     }
-    envelope->offset.x = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency0 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
+    envelope->offset.x = sinf(envelope->elapsed * 0.033333335f * envelope->frequency0 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
     // RULE-EXCEPTION: reuse, sign holds 1.0f for the second wave (0x1512DAB4 lui at,0x3F80; 0x1512DAC8 mul.s $f10,$f6,$f8); a literal 1.0f * amplitude is folded away and scores 885
     sign = 1.0f;
-    envelope->offset.y = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency1 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
-    envelope->offset.z = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency2 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
-    envelope->roll = func_15047D60(envelope->elapsed * 0.033333335f * envelope->frequency3 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
+    envelope->offset.y = sinf(envelope->elapsed * 0.033333335f * envelope->frequency1 * 360.0f * 0.017453292f) * (sign * envelope->amplitude);
+    envelope->offset.z = sinf(envelope->elapsed * 0.033333335f * envelope->frequency2 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
+    envelope->roll = sinf(envelope->elapsed * 0.033333335f * envelope->frequency3 * 360.0f * 0.017453292f) * (-1.0f * envelope->amplitude);
     if (envelope->elapsed <= envelope->threshold[3] && envelope->amplitude >= 0.0f) {
         if (envelope->elapsed <= envelope->threshold[0]) {
             if (envelope->state == 0 && envelope->mode != 0) {
@@ -119,7 +119,7 @@ void func_1512D980(Camera *view) {
         } else {
             func_1512D6F0(view);
         }
-        envelope->elapsed += (f32)(u32)D_800BE9A0;
+        envelope->elapsed += (f32)(u32)gFrameSteps;
     } else {
         envelope->state = 5;
     }

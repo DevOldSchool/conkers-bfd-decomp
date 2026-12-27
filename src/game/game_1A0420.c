@@ -29,11 +29,11 @@ Game1A0420Command *func_15172F70(Game1A0420Command *cursor) {
         {
             Game1A0420Command *command = cursor++;
             command->word0 = 0xF6000000 |
-                (((u32)D_800BE628->bottom & 0x3FF) << 2) |
-                (((u32)D_800BE628->right & 0x3FF) << 14);
+                (((u32)gViews->bottom & 0x3FF) << 2) |
+                (((u32)gViews->right & 0x3FF) << 14);
             command->word1 =
-                (((u32)D_800BE628->top & 0x3FF) << 2) |
-                (((u32)D_800BE628->left & 0x3FF) << 14);
+                (((u32)gViews->top & 0x3FF) << 2) |
+                (((u32)gViews->left & 0x3FF) << 14);
         }
     }
     return cursor;

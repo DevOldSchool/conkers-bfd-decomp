@@ -48,14 +48,14 @@ void func_151718F0(f32 arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
                 dz = (s32)(200.0f * cosine);
                 dzHi = (dz >> 8) & 0xFF;
                 dzLo = dz & 0xFF;
-                r = func_150ADA20() & 0xFFFF;
+                r = random_u32() & 0xFFFF;
                 scale = (f32)r * 0.000015258789f + 100.0f;
-                size = (s32)((f32)(func_150ADA20() & 0xFFFF) * arg5 + arg4);
+                size = (s32)((f32)(random_u32() & 0xFFFF) * arg5 + arg4);
                 dx = (s32)(200.0f * sine);
                 dxHi = (dx >> 8) & 0xFF;
                 dxLo = dx & 0xFF;
                 x = (s32)(arg3 * sine + arg0);
-                life = (func_150ADA20() & 0xF) + 0xA;
+                life = (random_u32() & 0xF) + 0xA;
                 func_1516D4E8((s16)x, (s16)(s32)arg1,
                     (s16)(s32)z, 0xD, 0, colors[arg6].red, colors[arg6].green, colors[arg6].blue,
                     0, 0, 0, 0, 2, dxHi, dxLo,

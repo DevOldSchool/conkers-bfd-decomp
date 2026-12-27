@@ -47,7 +47,7 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) 
         object->y = arg1;
         object->z = arg2;
         object->scale = scale;
-        random_offset = func_150ADA20() & 0x7F;
+        random_offset = random_u32() & 0x7F;
         x = (f32)arg0;
         y = (f32)arg1;
         z = (f32)arg2;
@@ -60,13 +60,13 @@ void func_151669A0(s32 arg0, s32 arg1, s32 arg2, f32 scale, u8 arg4, s32 group) 
                 func_15043E68((s32)cursor, 0.0f, (f32)random_offset, 0.0f,
                                x, y, z);
             }
-            random_offset += func_150ADA20() & 0x3F;
+            random_offset += random_u32() & 0x3F;
             random_offset += 0x5A;
         }
         func_1517E05C(arg0, arg1, arg2);
     }
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void guMtxL2F(void *, s32);
 
 void func_15166B50(void *arg0) {
@@ -103,8 +103,8 @@ void func_15166B50(void *arg0) {
         effect.flags = 0;
         for (i = 0; i < 3; i++) {
             guMtxL2F(transform, (s32) (object + 0x10 + i * 0x40));
-            func_150A7960(transform, -400.0f, 10.0f, 0.0f, &x, &y, &z);
-            effect.step = (func_150ADA20() & 0x7F) + 0x55;
+            matrix_transform_point(transform, -400.0f, 10.0f, 0.0f, &x, &y, &z);
+            effect.step = (random_u32() & 0x7F) + 0x55;
             effect.x = (s32) x;
             effect.y = (s32) y;
             effect.z = (s32) z;
@@ -144,10 +144,10 @@ DisplayCommand193E50 *func_15166D68(DisplayCommand193E50 *displayList,
     return displayList;
 }
 
-s32 func_15094F70();
+s32 texture_source_load();
 
 void func_15166F6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    func_15094F70(arg0, D_800DD228 = &D_8009054C, D_800DD220, D_800DD230, 0, 0, 0,
+    texture_source_load(arg0, D_800DD228 = &D_8009054C, D_800DD220, D_800DD230, 0, 0, 0,
                    D_800DD224, 3);
 }
 

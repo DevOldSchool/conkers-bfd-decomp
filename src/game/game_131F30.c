@@ -40,7 +40,7 @@ void func_15104A80(PlacedObject *arg0) {
     {
         s32 player = arg0 - gPlacedObjects;
 
-        mask = D_800DBF94[player];
+        mask = gPlacedObjectContactMasks[player];
 
         if (mask != 0) {
             for (index = 0; index < 0x19 && selected == NULL; index++) {
@@ -109,7 +109,7 @@ struct Game133190Object *func_15105CE0(Game104C44Beam *, s32, u8, s32);
 s32 func_15046C80(f32 *, u16, f32, void *);
 s32 sound_stop_dynamic();
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game104C44Actor {
     u8 unk_0;
@@ -130,7 +130,7 @@ void func_15104C44(Game104C44Actor *arg0) {
             sound_stop_dynamic(D_1000EF40, state->owner, 0);
         }
         if (func_151464B8(state->shape) == 0) {
-            state->pending += (0.19700001f + func_150ADA68() * 0.3f) * gFrameTimeStep;
+            state->pending += (0.19700001f + random_fraction() * 0.3f) * gFrameTimeStep;
             if (state->pending > 1.0f) {
                 Game104C44Beam beam;
                 Vec3f point;
@@ -153,12 +153,12 @@ void func_15104C44(Game104C44Actor *arg0) {
                 beam.color[1] = 0xF2;
                 beam.color[2] = 0xFF;
                 do {
-                    math_polar_to_xy(func_150ADA20() & 0xFF, (func_150ADA68() * 0.5f + 0.5f) * state->radius, &point.x, &point.z);
+                    math_polar_to_xy(random_u32() & 0xFF, (random_fraction() * 0.5f + 0.5f) * state->radius, &point.x, &point.z);
                     point.x += state->position.x;
                     point.z += state->position.z;
                     if (func_15046C80(&point.x, 0, state->position.y, &state->contactHeight) != 0) {
-                        math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &first.x, &first.z);
-                        math_polar_to_xy(func_150ADA20() & 0xFF, func_150ADA68() * 220.0f, &second.x, &second.z);
+                        math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 220.0f, &first.x, &first.z);
+                        math_polar_to_xy(random_u32() & 0xFF, random_fraction() * 220.0f, &second.x, &second.z);
                         beam.axis0.x = state->position.x + first.x;
                         beam.axis0.z = state->position.z + first.z;
                         beam.contact.x = point.x;
@@ -167,9 +167,9 @@ void func_15104C44(Game104C44Actor *arg0) {
                         beam.axis1.x = point.x + second.x;
                         beam.axis1.y = beam.contact.y + 180.0f;
                         beam.axis1.z = point.z + second.z;
-                        beam.life = func_150ADA20() % 13U + 8;
-                        beam.color[3] = func_150ADA20() % 156U + 0x64;
-                        beam.count = func_150ADA20() % 3U + 5;
+                        beam.life = random_u32() % 13U + 8;
+                        beam.color[3] = random_u32() % 156U + 0x64;
+                        beam.count = random_u32() % 3U + 5;
                         func_15105CE0(&beam, 0, arg0->unk_C, arg0->group);
                     }
                     state->pending -= 1.0f;
@@ -247,7 +247,7 @@ void func_151050B0(TimedEffect *arg0) {
         func_151494E0(NULL, 0x4B);
     }
     if (func_151464B8(spark->shape) == 0) {
-        spark->pending += (0.040000003f + func_150ADA68() * 0.07f) * gFrameTimeStep;
+        spark->pending += (0.040000003f + random_fraction() * 0.07f) * gFrameTimeStep;
         if (spark->pending > 1.0f) {
             burst.scales[0] = 10.0f;
             burst.scales[1] = 15.0f;
@@ -267,16 +267,16 @@ void func_151050B0(TimedEffect *arg0) {
             burst.color[3] = 0x37;
             burst.color[4] = 0xC8;
             do {
-                first = func_150ADA68() * 3.0f;
-                second = func_150ADA68() * 2 + 1 + first;
+                first = random_fraction() * 3.0f;
+                second = random_fraction() * 2 + 1 + first;
                 if (second >= 4) {
                     second -= 4;
                 }
-                t = func_150ADA68();
+                t = random_fraction();
                 from.x = spark->points[first].x + spark->spans[first].x * t;
                 from.y = spark->points[first].y + spark->spans[first].y * t;
                 from.z = spark->points[first].z + spark->spans[first].z * t;
-                t = func_150ADA68();
+                t = random_fraction();
                 to.x = spark->points[second].x + spark->spans[second].x * t;
                 to.y = spark->points[second].y + spark->spans[second].y * t;
                 to.z = spark->points[second].z + spark->spans[second].z * t;
@@ -316,7 +316,7 @@ typedef struct Game131F30Emitter {
 } Game131F30Emitter;
 
 s32 func_15102920(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_151C329C(void *, u8, s32);
 void func_15151D6C(Game151D6CConfig *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
 
@@ -333,22 +333,22 @@ void func_1510558C(Game131F30Emitter *arg0) {
     f32 fraction;
 
     part = &arg0->part;
-    fraction = func_150ADA68();
-    random = func_150ADA20();
-    lifetime = func_150ADA20() % 81U + 0x32;
+    fraction = random_fraction();
+    random = random_u32();
+    lifetime = random_u32() % 81U + 0x32;
     func_15102920(fraction * 25.0f + 15.0f, ((random % 56U) + 0xC8) & 0xFF,
                   &part->surface, &part->position, lifetime, 1, 1,
                   part->flags, arg0->mode, arg0->group);
     flags = part->flags;
     if ((flags & 0x1F) == 9) {
-        if (func_150ADA68() < 0.4f) {
+        if (random_fraction() < 0.4f) {
             func_151C329C(&part->position, arg0->mode, arg0->group);
         }
     } else {
-        if (func_150ADA68() < 0.1f) {
+        if (random_fraction() < 0.1f) {
             func_151C329C(&part->position, arg0->mode, arg0->group);
         }
-        if (func_150ADA68() < 0.4f) {
+        if (random_fraction() < 0.4f) {
             work.color = D_800A23A4;
             work.factor = D_800A23A8;
             work.descriptor.countBase = 1;
@@ -430,7 +430,7 @@ void func_151058B4(TimedEffect *arg0) {
 
     if (func_151464B8(((Game131F30Handle *)(arg0 + 1))->visibility) == 0) {
         handle = (Game131F30Handle *)(arg0 + 1);
-        count = (func_150ADA68() * 0.0013f + 0.0018999999f) * handle->scale;
+        count = (random_fraction() * 0.0013f + 0.0018999999f) * handle->scale;
         if (count > 1.0f) {
             spawn.flags = 0x15;
             spawn.callbackSet = 0xA;
@@ -460,14 +460,14 @@ void func_151058B4(TimedEffect *arg0) {
             spawn.position.y = handle->shape[1];
             m = &motion;
             do {
-                motion.field1A = func_150ADA20() % 101U + 0x9B;
-                spawn.capacity = (func_150ADA20() & 3) + 3;
+                motion.field1A = random_u32() % 101U + 0x9B;
+                spawn.capacity = (random_u32() & 3) + 3;
                 func_151432BC(handle->shape, &spawn.position.x, &spawn.position.z, &upper, &lower);
-                spawn.timer = func_150ADA20() % 31U + 0x1E;
-                motion.size = func_150ADA68() * 10.13f + 7.3999996f;
-                math_spherical_to_vector(func_150ADA20() & 0xFF, func_150ADA20() % 22U - 0x36,
-                              func_150ADA68() * 20.0f + 30.0f, &motion.velocity);
-                motion.spread = func_150ADA68() * 1.4860001f + -3.048f;
+                spawn.timer = random_u32() % 31U + 0x1E;
+                motion.size = random_fraction() * 10.13f + 7.3999996f;
+                math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 22U - 0x36,
+                              random_fraction() * 20.0f + 30.0f, &motion.velocity);
+                motion.spread = random_fraction() * 1.4860001f + -3.048f;
                 func_1515C2F0((TrailEffectParams *)&spawn, NULL, (s32)m, 0,
                               arg0->unk_0C, arg0->link.group);
                 count -= 1.0f;

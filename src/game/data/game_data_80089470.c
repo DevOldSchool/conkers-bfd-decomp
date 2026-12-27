@@ -15,7 +15,7 @@
  * Read by: 15 units for the matrix (game_3F670 copies it; game_45B80, game_63A20, game_F4B20, game_FECC0,
  * game_138B40, game_13AE20, game_13D350, game_13F9D0, game_1844C0, game_193E50, game_1944C0, game_1A1E50,
  * game_1B5CC0 and game_215960 use its address, most of them in display lists), camera/camera (it counts
- * D_800894B0 up), game_32740 (it clears D_800894B0).
+ * gCameraFrameCount up), game_32740 (it clears gCameraFrameCount).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
@@ -27,4 +27,4 @@ Mtx gMatrixIdentity = { {
     { 0x00000000, 0x00000000, 0x00000000, 0x00000000 },
 } };
 /* A frame counter: camera/camera adds one to it, and game_32740 clears it. */
-s32 D_800894B0 = 0;
+s32 gCameraFrameCount = 0;

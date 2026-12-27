@@ -23,7 +23,7 @@ s32 func_15146890(f32 *arg0, Actor *arg1, s32 arg2, u8 arg3) {
     } else {
         var_a1 = 0x17;
     }
-    func_15142314(arg1->jointMatrices, var_a1, arg0);
+    matrix_get_position(arg1->jointMatrices, var_a1, arg0);
     if (arg2 == 0) {
         return 1;
     }
@@ -155,7 +155,7 @@ typedef struct Game146E84Work {
 
 
 s32 func_15146890(f32 *, Actor *, s32, u8);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 u8 func_151D8E20(void);
 void func_151D9B8C(u8, f32, u8, s32, f32 *, s16,
                    u8, u8, u8, u8, s32);
@@ -180,21 +180,21 @@ void func_15146E84(void *arg0, s32 arg1, s32 arg2) {
     copy[0] = work.position[0];
     copy[1] = *(f32 *)work.data;
     copy[2] = work.position[2];
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         func_151D9B8C(kind,
-                       func_150ADA68() * 10.0f + 10.0f,
-                       func_150ADA20() % 101U + 0x64,
+                       random_fraction() * 10.0f + 10.0f,
+                       random_u32() % 101U + 0x64,
                        (s32)(work.data + 4), copy,
-                       (func_150ADA20() % 41U) + 0x50,
+                       (random_u32() % 41U) + 0x50,
                        1, 1, 0, 0xFF, 1);
         return;
     }
-    func_151DAB58(kind, func_150ADA68() * 8.0f + 5.0f,
-                   func_150ADA20() % 101U + 0x64,
+    func_151DAB58(kind, random_fraction() * 8.0f + 5.0f,
+                   random_u32() % 101U + 0x64,
                    copy, 1, 0xFF, 1);
 }
 s32 func_15146890(f32 *, Actor *, s32, u8);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 void func_1514C678(f32, f32, s32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 
 void func_15147040(Actor *arg0, s32 arg1, s32 arg2) {
@@ -205,14 +205,14 @@ void func_15147040(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     func_15146890(coordinates, arg0, 0, (u8)arg1);
-    sp42 = (s16)((func_150ADA20() % 11U) + 5);
-    func_1514C678(coordinates[0], coordinates[1], *(s32 *)&coordinates[2], func_150ADA68() * 11.0f,
+    sp42 = (s16)((random_u32() % 11U) + 5);
+    func_1514C678(coordinates[0], coordinates[1], *(s32 *)&coordinates[2], random_fraction() * 11.0f,
                   0, 0xFF, sp42, 0x16, 0, 0.0f, 0, 0xFF);
 }
 void *memcpy(void *, const void *, u32);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -227,7 +227,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.modes = 0xE03;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0;
-    packet.timer = (func_150ADA20() & 0xFU) + 0x14;
+    packet.timer = (random_u32() & 0xFU) + 0x14;
     packet.frame = 0;
     packet.frameSpeed = 0;
     packet.red2 = 0xB0;
@@ -237,24 +237,24 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.green = 0xB;
     packet.blue = 0x6A;
     packet.colorAlpha = 0xFF;
-    packet.alpha = (func_150ADA20() % 101U) + 0x64;
+    packet.alpha = (random_u32() % 101U) + 0x64;
     packet.intensity = 0xFF;
     packet.unk_60 = 3;
     packet.unk_61 = 3;
-    packet.halfHeight = (func_150ADA68() * 95.0f) + 101.0f;
+    packet.halfHeight = (random_fraction() * 95.0f) + 101.0f;
     packet.position.x = arg2;
     packet.position.y = arg3;
     packet.position.z = arg4;
     packet.halfWidth = packet.halfHeight;
-    sp24 = func_150ADA20();
-    fraction = func_150ADA68();
+    sp24 = random_u32();
+    fraction = random_fraction();
     math_spherical_to_vector(((s16 *)&arg8)[1], (s16) ((sp24 % 11U) - 0xB), ((fraction * 396.0f) + 202.0f) * 0.01f, &packet.velocity);
     packet.flags = 0xE05;
     packet.gravity = 0.0f;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x40;
     }
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         packet.flags |= 0x80;
     }
     packet.updateCallback = 0xA;
@@ -264,7 +264,7 @@ s32 func_151470FC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     packet.unk_22 = 0x1B;
     packet.unk_24 = 1.02f;
     sp2C = 0.94000006f;
-    temp_v0 = func_15130374(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
+    temp_v0 = sprite_effect_create(&packet, 1U, 4, ((u8 *)&arg14)[3], 1);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, &sp2C, 4U);
     }

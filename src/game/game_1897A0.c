@@ -14,14 +14,14 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
 void *func_1515C2F0(TrailEffectParams *arg0, void *arg1, s32 arg2, s32 arg3, u8 arg4, s32 group) {
     TrailEffect *temp_v0;
     TrailEffect *sp3C;
 
     arg0->callbackSet = 0xA;
-    temp_v0 = func_15147A80(arg0, (void *)((s32)arg1 + 0x40), 0x10, 8, 8, 8, 0, 0,
+    temp_v0 = trail_effect_create(arg0, (void *)((s32)arg1 + 0x40), 0x10, 8, 8, 8, 0, 0,
                             arg3, arg4, group);
     if (temp_v0 == 0) {
         return 0;
@@ -151,7 +151,7 @@ s32 func_1515C534(TrailEffect *arg0) {
     }
     return 1;
 }
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
@@ -159,7 +159,7 @@ Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
 void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
-void func_151D5D60(void **, s16, s32, void **, u8 *);
+void double_buffer_get(void **, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -186,7 +186,7 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
     s32 fadeAlpha;
 
     if (arg0->count >= 2) {
-        func_151D5D60(arg0->buffers, viewport, (arg0->capacity * 2 + 10) * sizeof(Vtx), (void **)&vertices, NULL);
+        double_buffer_get(arg0->buffers, viewport, (arg0->capacity * 2 + 10) * sizeof(Vtx), (void **)&vertices, NULL);
         if (vertices != NULL) {
             settings = arg0->data;
             changed = 1;
@@ -198,13 +198,13 @@ Gfx *func_1515C6F4(TrailEffect *arg0, Gfx *gdl, s16 viewport) {
             func_151442FC(&red2, &green2, &blue2, &alpha2, settings->red, settings->green, settings->blue,
                           settings->intensity, settings->red2, settings->green2, settings->blue2,
                           settings->alpha, settings->blend, settings->alphaMode);
-            gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[66], 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
+            gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[66], 0, 0, 0, 0, 0x42, 0, 0, &changed, 0x3E);
             gdl = render_set_combine_mode(gdl, settings->combineMode, &changed);
             gdl = render_set_geometry_mode(gdl, settings->geometry, settings->geometryMask);
             gdl = render_set_prim_color(gdl, 0, 0, red, green, blue, alpha, &changed);
             gdl = render_set_env_color(gdl, red2, green2, blue2, alpha2, &changed);
-            gdl = render_set_other_mode(gdl, ((settings->flags & 1) ? 0x100000 : 0) | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20,
-                                D_800A4AC8[settings->renderMode][0] | D_800A4AC8[settings->renderMode][1], &changed);
+            gdl = render_set_other_mode(gdl, ((settings->flags & 1) ? 0x100000 : 0) | 0x80000 | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20,
+                                gRenderModes[settings->renderMode][0] | gRenderModes[settings->renderMode][1], &changed);
             index = arg0->head - 1;
             index = (index < 0) ? arg0->capacity - 1 : index;
             next = index - 1;
@@ -424,7 +424,7 @@ typedef struct Game1897A0EmitterOwner {
 
 void math_spherical_to_vector(s16, s16, f32, void *);
 void func_15152B38(Game152B38Config *, u8, s32);
-f32 func_150ADA68();
+f32 random_fraction();
 
 void func_1515D130(Game1897A0EmitterOwner *arg0) {
     const Game1897A0EmitterSettings *settings;
@@ -434,7 +434,7 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
 
     settings = &D_800A64A0[arg0->state28.selector];
     state = &arg0->state28;
-    state->accumulator += settings->field0 + func_150ADA68() * settings->field4;
+    state->accumulator += settings->field0 + random_fraction() * settings->field4;
     if (state->accumulator > 1.0f) {
         do {
             descriptor.countBase = settings->countBase;
@@ -486,9 +486,9 @@ void func_1515D130(Game1897A0EmitterOwner *arg0) {
             descriptor.scale = settings->scale;
             descriptor.unk_70 = -1;
             descriptor.unk_71 = 0;
-            random = func_150ADA20();
+            random = random_u32();
             math_spherical_to_vector((s16)(random & 0xFF),
-                         (s16)(0x40 - (func_150ADA20() & 0x7F)),
+                         (s16)(0x40 - (random_u32() & 0x7F)),
                          (f32)state->origin[3], &descriptor.position);
             descriptor.position.x += (f32)state->origin[0];
             descriptor.position.y += (f32)state->origin[1];

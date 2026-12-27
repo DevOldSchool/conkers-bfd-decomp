@@ -77,7 +77,7 @@ void *func_15164780(Game191C30Header *arg0, s32 arg1, u8 arg2, s32 group) {
 void func_15164888(u8 *arg0) {
     arg0[0x10] |= 2;
 }
-f32 func_15047D60(f32);
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 void func_15164888(u8 *);
 void func_1516489C(Game191C30Object *arg0) {
@@ -117,7 +117,7 @@ void func_1516489C(Game191C30Object *arg0) {
             arg0->header.vectors[2].x = 0.0f;
             arg0->phases[0].x = 0.0f;
         }
-        D_800DCDE0[arg0->header.owner][0].x += func_15047D60(arg0->phases[0].x) * arg0->header.vectors[0].x * scale;
+        D_800DCDE0[arg0->header.owner][0].x += sinf(arg0->phases[0].x) * arg0->header.vectors[0].x * scale;
     }
     if (arg0->header.vectors[2].y != 0.0f) {
         arg0->phases[0].y = math_wrap_two_pi(arg0->header.vectors[2].y * gFrameTimeStep + arg0->phases[0].y);
@@ -126,7 +126,7 @@ void func_1516489C(Game191C30Object *arg0) {
             arg0->header.vectors[2].y = 0.0f;
             arg0->phases[0].y = 0.0f;
         }
-        D_800DCDE0[arg0->header.owner][0].y += func_15047D60(arg0->phases[0].y) * arg0->header.vectors[0].y * scale;
+        D_800DCDE0[arg0->header.owner][0].y += sinf(arg0->phases[0].y) * arg0->header.vectors[0].y * scale;
     }
     if (arg0->header.vectors[2].z != 0.0f) {
         arg0->phases[0].z = math_wrap_two_pi(arg0->header.vectors[2].z * gFrameTimeStep + arg0->phases[0].z);
@@ -135,7 +135,7 @@ void func_1516489C(Game191C30Object *arg0) {
             arg0->header.vectors[2].z = 0.0f;
             arg0->phases[0].z = 0.0f;
         }
-        D_800DCDE0[arg0->header.owner][0].z += func_15047D60(arg0->phases[0].z) * arg0->header.vectors[0].z * scale;
+        D_800DCDE0[arg0->header.owner][0].z += sinf(arg0->phases[0].z) * arg0->header.vectors[0].z * scale;
     }
     if (arg0->header.vectors[3].x != 0.0f) {
         arg0->phases[1].x = math_wrap_two_pi(arg0->header.vectors[3].x * gFrameTimeStep + arg0->phases[1].x);
@@ -144,7 +144,7 @@ void func_1516489C(Game191C30Object *arg0) {
             arg0->header.vectors[3].x = 0.0f;
             arg0->phases[1].x = 0.0f;
         }
-        D_800DCDE0[arg0->header.owner][1].x += func_15047D60(arg0->phases[1].x) * arg0->header.vectors[1].x * scale;
+        D_800DCDE0[arg0->header.owner][1].x += sinf(arg0->phases[1].x) * arg0->header.vectors[1].x * scale;
     }
     if (arg0->header.vectors[3].y != 0.0f) {
         arg0->phases[1].y = math_wrap_two_pi(arg0->header.vectors[3].y * gFrameTimeStep + arg0->phases[1].y);
@@ -153,7 +153,7 @@ void func_1516489C(Game191C30Object *arg0) {
             arg0->header.vectors[3].y = 0.0f;
             arg0->phases[1].y = 0.0f;
         }
-        D_800DCDE0[arg0->header.owner][1].y += func_15047D60(arg0->phases[1].y) * arg0->header.vectors[1].y * scale;
+        D_800DCDE0[arg0->header.owner][1].y += sinf(arg0->phases[1].y) * arg0->header.vectors[1].y * scale;
     }
     if (arg0->header.vectors[3].z != 0.0f) {
         arg0->phases[1].z = math_wrap_two_pi(arg0->header.vectors[3].z * gFrameTimeStep + arg0->phases[1].z);
@@ -162,7 +162,7 @@ void func_1516489C(Game191C30Object *arg0) {
             arg0->header.vectors[3].z = 0.0f;
             arg0->phases[1].z = 0.0f;
         }
-        D_800DCDE0[arg0->header.owner][1].z += func_15047D60(arg0->phases[1].z) * arg0->header.vectors[1].z * scale;
+        D_800DCDE0[arg0->header.owner][1].z += sinf(arg0->phases[1].z) * arg0->header.vectors[1].z * scale;
     }
     if (arg0->header.vectors[2].x == 0.0f && arg0->header.vectors[2].y == 0.0f && arg0->header.vectors[2].z == 0.0f &&
         arg0->header.vectors[3].x == 0.0f && arg0->header.vectors[3].y == 0.0f && arg0->header.vectors[3].z == 0.0f) {

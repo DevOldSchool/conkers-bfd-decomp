@@ -12,11 +12,11 @@ void func_150162B0(void) {
     bzero(gActors, 0x4F4C);
     D_80086000 = 0;
 
-    if (D_800D2138.unk_00 == 2) {
+    if (gPlayerState.unk_00 == 2) {
         *(u8 *)&D_800CC26E = 2;
-    } else if (D_800D2138.unk_00 == 3) {
+    } else if (gPlayerState.unk_00 == 3) {
         *(u8 *)&D_800CC26E = 3;
-    } else if (D_800D2138.unk_00 == 4) {
+    } else if (gPlayerState.unk_00 == 4) {
         *(u8 *)&D_800CC26E = 4;
     } else {
         *(u8 *)&D_800CC26E = 0;

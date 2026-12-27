@@ -14,12 +14,12 @@ typedef struct Game332E0State {
     s16 allowedPresets;
 } Game332E0State;
 
-void func_15124B18(void *);
+void camera_apply_distance_preset(void *);
 
 void level_volcano_race_camera_init(Game332E0State *arg0) {
     if (gLevel == LEVEL_W1_VOLCANO_RACE) {
         arg0->distancePreset = 2;
         arg0->allowedPresets = 4;
-        func_15124B18(arg0);
+        camera_apply_distance_preset(arg0);
     }
 }

@@ -10,10 +10,10 @@ typedef struct Game119960State {
     u32 flags_84;
 } Game119960State;
 
-s32 func_1509BE40(s32, s32, s32, ...);
+s32 event_script_query(s32, s32, s32, ...);
 
 void level_w2_tanktunnel_camera_update(Game119960State *arg0) {
-    if (func_1509BE40(1, 0x4023, 6, 0x2000) != 0) {
+    if (event_script_query(1, 0x4023, 6, 0x2000) != 0) {
         arg0->flags_84 |= 0x1010;
     } else {
         arg0->flags_84 &= ~0x1010;

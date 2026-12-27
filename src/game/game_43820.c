@@ -9,7 +9,7 @@
 void func_15016370(void) {
     s32 i;
 
-    for (i = 0; i < D_8008FD8C; i++) {
+    for (i = 0; i < gPlayerCountWithBots; i++) {
         gActors[i].extension->height = 0xB4;
         gActors[i].extension->width = 0x3C;
         gActors[i].extension->depth = 0x3C;

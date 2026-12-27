@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_32F10_33080.md
  */
 
-void func_15124B18(void *arg0);
+void camera_apply_distance_preset(void *arg0);
 
 void level_wmp_heist_camera_init(Camera *arg0) {
     arg0->movementMode = 8;
@@ -14,6 +14,6 @@ void level_wmp_heist_camera_init(Camera *arg0) {
     arg0->availableModes &= ~4;
     arg0->distancePreset = 1;
     arg0->allowedPresets = 3;
-    func_15124B18(arg0);
+    camera_apply_distance_preset(arg0);
     arg0->angleOffsetPreset = 0;
 }

@@ -27,5 +27,5 @@ void func_150F5340(void) {
     for (var_s0 = 0; var_s0 < 0x11; var_s0++) {
         func_151C970C(1, &gZones[indices.values[var_s0]]);
     }
-    func_1515F170(9, 1);
+    point_light_set_group_disabled(9, 1);
 }

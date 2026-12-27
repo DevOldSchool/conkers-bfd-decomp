@@ -56,11 +56,11 @@ void func_151787A4(void) {
 }
 void func_1000F91C(u16, s32, s16, s32, s32, s32, s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_150A6360(void *, void *, f32, f32, f32, f32, f32, f32);
+s32 view_test_box(void *, void *, f32, f32, f32, f32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_151787AC(Game1A5C00Emitter *arg0) {
+void swarm_update(Game1A5C00Emitter *arg0) {
     f32 fromX;
     f32 fromY;
     f32 fromZ;
@@ -110,10 +110,10 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
         mask = 0;
         for (i = 0; i <= gViewLastIndex; i++) {
             // RULE-EXCEPTION: frame, the reference reserves homes at 0x84 and 0x80 that no instruction touches; without view and matrix the frame is 0xC0 not 0xC8 (score 10), with view only 32, with matrix only 72
-            GameRenderView *view = &D_800BE628[i];
-            u8 *matrix = &D_800D9C10[i * 0x40];
+            GameRenderView *view = &gViews[i];
+            u8 *matrix = &gViewMatricesFloat[i * 0x40];
 
-            if (func_150A6360(view, matrix, arg0->x, arg0->y, arg0->z, 100.0f, 100.0f, 2500.0f)) {
+            if (view_test_box(view, matrix, arg0->x, arg0->y, arg0->z, 100.0f, 100.0f, 2500.0f)) {
                 mask |= 1 << i;
             }
         }
@@ -160,7 +160,7 @@ void func_151787AC(Game1A5C00Emitter *arg0) {
     }
 }
 
-void *func_15178B98(u8 arg0) {
+void *swarm_find_by_id(u8 arg0) {
     Game1A5C00Emitter *var_v1;
     u8 target;
 
@@ -174,25 +174,25 @@ void *func_15178B98(u8 arg0) {
     }
     return 0;
 }
-/* Call context: func_15178B98: unique active project prototype */
-void * func_15178B98(u8);
+/* Call context: swarm_find_by_id: unique active project prototype */
+void * swarm_find_by_id(u8);
 
-void func_15178BE4(u8 arg0, void *target, s16 offsetY) {
+void swarm_follow_target(u8 arg0, void *target, s16 offsetY) {
     Game1A5C00Emitter *temp_v0;
 
-    temp_v0 = func_15178B98(arg0);
+    temp_v0 = swarm_find_by_id(arg0);
     if (temp_v0 != 0) {
         temp_v0->source.target = target;
         temp_v0->source.words[1] = 0x80000000;
         temp_v0->offsetY = offsetY;
     }
 }
-/* Call context: func_15178B98: unique active project prototype */
+/* Call context: swarm_find_by_id: unique active project prototype */
 
-void func_15178C34(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s16 offsetY) {
+void swarm_move_to(u8 arg0, s32 arg1, s32 arg2, s32 arg3, s16 offsetY) {
     Game1A5C00Emitter *temp_v0;
 
-    temp_v0 = func_15178B98(arg0);
+    temp_v0 = swarm_find_by_id(arg0);
     if (temp_v0 != 0) {
         temp_v0->source.words[0] = (s32) ((arg1 << 0x10) | (arg2 & 0xFFFF));
         temp_v0->source.words[1] = (s32) (arg3 << 0x10);
@@ -207,7 +207,7 @@ s32 func_15178C9C(u8 arg0, s32 arg1) {
     Actor *temp_a2;
     Game1A5C00Emitter *temp_v0;
 
-    temp_v0 = func_15178B98(arg0);
+    temp_v0 = swarm_find_by_id(arg0);
     if (temp_v0 != 0) {
         temp_a2 = &gActors[arg1];
         temp_ft4 = (s32)(temp_a2->x_position -
@@ -237,7 +237,7 @@ typedef struct Game1A5C00Node {
 
 void sound_stop(s32, Game1A5C00Node *);
 
-void func_15178DA4(Game1A5C00Owner *arg0) {
+void swarm_destroy(Game1A5C00Owner *arg0) {
     Game1A5C00Node *next;
     Game1A5C00Node *node;
 
@@ -252,8 +252,8 @@ void func_15178DA4(Game1A5C00Owner *arg0) {
     }
     effect_free(arg0);
 }
-void *func_15178B98(u8);
+void *swarm_find_by_id(u8);
 
 void func_15178E14(u8 arg0) {
-    func_15178DA4(func_15178B98(arg0));
+    swarm_destroy(swarm_find_by_id(arg0));
 }

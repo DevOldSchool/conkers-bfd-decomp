@@ -27,7 +27,7 @@ s32 func_15189FF0(BeamEffectParams *arg0, void *arg1, void *arg2, u8 arg3, u8 ar
 }
 typedef s32 (*Game18A094Callback)(void *, u8 *);
 void *actor_find_by_id(u8);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
 s32 func_1518A094(FlareBeamEffect *arg0) {
     Game18A094Inner *inner = (Game18A094Inner *)(arg0 + 1);
@@ -52,9 +52,9 @@ s32 func_1518A094(FlareBeamEffect *arg0) {
         if (inner->target->jointMatrices != NULL) {
             f32 (*frame)[4] = inner->target->jointMatrices[inner->frameIndex];
 
-            func_150A7960(frame, inner->posA[0], inner->posA[1], inner->posA[2],
+            matrix_transform_point(frame, inner->posA[0], inner->posA[1], inner->posA[2],
                           &arg0->beam.position.x, &arg0->beam.position.y, &arg0->beam.position.z);
-            func_150A7960(frame, inner->posB[0], inner->posB[1], inner->posB[2],
+            matrix_transform_point(frame, inner->posB[0], inner->posB[1], inner->posB[2],
                           &arg0->beam.unk_40.x, &arg0->beam.unk_40.y, &arg0->beam.unk_40.z);
             arg0->beam.flags |= 2;
             arg0->beam.flags &= ~4;

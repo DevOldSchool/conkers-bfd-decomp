@@ -64,8 +64,8 @@ void func_15169988(Game196DB0RenderEffect *arg0) {
 }
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
-s32 func_15094F70();
-Gfx *func_1509629C(Gfx *, void *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
+s32 texture_source_load();
+Gfx *image_draw_tiled(Gfx *, void *, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32);
 
 Gfx *func_15169A48(Gfx *arg0, Game196DB0RenderEffect *arg1, s32 arg2) {
     Gfx *gdl;
@@ -87,7 +87,7 @@ Gfx *func_15169A48(Gfx *arg0, Game196DB0RenderEffect *arg1, s32 arg2) {
         } else {
             offset = 0;
         }
-        gdl = (Gfx *)func_15094F70(gdl, arg1->palette, 0, 0, 0x100, 1, offset, 2, 3);
+        gdl = (Gfx *)texture_source_load(gdl, arg1->palette, 0, 0, 0x100, 1, offset, 2, 3);
     }
     flags = (arg1->flags & 0x10) ? 1 : 0;
     if (arg1->flags & 4) {
@@ -100,9 +100,9 @@ Gfx *func_15169A48(Gfx *arg0, Game196DB0RenderEffect *arg1, s32 arg2) {
         gDPSetPrimDepth(gdl++, 0x795A, 0);
     }
     blend = (arg1->blend == 2) ? 0x100000 : 0;
-    renderMode = blend | D_800D2C9C | 0x2000 | 0xC00 | 0x80 | 0x20;
-    gdl = render_set_other_mode(gdl, renderMode, D_800A4AC8[arg1->mode][0] | D_800A4AC8[arg1->mode][1] | 4, &state);
-    return func_1509629C(gdl, arg1->image, arg1->width, arg1->height, arg1->x, arg1->y,
+    renderMode = blend | gTextureLutMode | 0x2000 | 0xC00 | 0x80 | 0x20;
+    gdl = render_set_other_mode(gdl, renderMode, gRenderModes[arg1->mode][0] | gRenderModes[arg1->mode][1] | 4, &state);
+    return image_draw_tiled(gdl, arg1->image, arg1->width, arg1->height, arg1->x, arg1->y,
                          arg1->start_s, arg1->start_t, flags, arg1->scale_s, arg1->scale_t,
                          arg1->frame >> 8);
 }

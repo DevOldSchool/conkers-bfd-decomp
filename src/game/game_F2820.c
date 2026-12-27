@@ -55,7 +55,7 @@ void *func_150C5370(void *arg0, s32 arg1) {
 }
 
 void func_150C5430(void *arg0) {
-    func_15169804(arg0);
+    effect_free_later(arg0);
 }
 void func_150C5450(void *arg0) {
     effect_free(arg0);
@@ -85,17 +85,17 @@ void func_150C54C0(GameF2820State *arg0) {
     D_800887C0[temp_v0](arg0);
 }
 /* Call context: func_150C5430: unique active project prototype */
-/* Call context: func_1514EDF0: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
 
 void func_150C5510(GameF2820State *arg0) {
-    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_150C5430(arg0);
 }
 /* Call context: func_150C5450: unique active project prototype */
-/* Call context: func_1514EDF0: unique active project prototype */
+/* Call context: actor_detach_effect: unique active project prototype */
 
 void func_150C553C(GameF2820State *arg0) {
-    func_1514EDF0(arg0, ((EffectOwner *)(arg0 + 1))->actor);
+    actor_detach_effect(arg0, ((EffectOwner *)(arg0 + 1))->actor);
     func_150C5450(arg0);
 }
 
@@ -135,7 +135,7 @@ void func_150C5568(GameF2820State *arg0) {
 }
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-s32 func_15142E24(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
+s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_env_color(Gfx *, s32, s32, s32, s32, u8 *);
 Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
@@ -159,7 +159,7 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
         vtx = obj->vtx[gFrameBufferIndex];
         camera = &gCameras[arg2].position;
         gdl = render_set_geometry_mode(gdl, 1, 0x600);
-        gdl = (Gfx *)func_15142E24((s32)gdl, (s32)&D_80090B60[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
+        gdl = (Gfx *)render_load_texture((s32)gdl, (s32)&gTextureSources[54], 0, 0, 0, 0, 0x36, 0, 0, &flag, 3);
         if (gCameras[arg2].specialFlags & 1) {
             gdl = render_set_env_color(gdl, D_800D9B78[arg2][0], D_800D9B78[arg2][1], D_800D9B78[arg2][2], 0xFF, &flag);
             gdl = render_set_prim_color(gdl, 0xF2, 0, D_800D9B68[arg2][0], D_800D9B68[arg2][1], D_800D9B68[arg2][2], 0xFF, &flag);
@@ -169,7 +169,7 @@ Gfx *func_150C56A4(Gfx *gdl, void *arg1, s16 arg2) {
             gdl = render_set_prim_color(gdl, 0, 0, 0, 0, 0, 0, &flag);
             gdl = render_set_combine_mode(gdl, 0x13, &flag);
         }
-        gdl = render_set_other_mode(gdl, D_800D2C9C | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, D_800A4AC8[1][0] | D_800A4AC8[1][1], &flag);
+        gdl = render_set_other_mode(gdl, gTextureLutMode | 0x80000 | 0x2000 | 0xC00 | 0x80 | 0x20, gRenderModes[1][0] | gRenderModes[1][1], &flag);
         delta.x = obj->prev[0] - obj->pos[0];
         delta.y = obj->prev[1] - obj->pos[1];
         delta.z = obj->prev[2] - obj->pos[2];
@@ -233,7 +233,7 @@ s32 func_150C5B88(GameF2820State *arg0) {
     arg0->prev[2] = *(f32 *)((u8 *)*temp_v1 + 0x1C);
     return 1;
 }
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 /* What lies behind the state with update callback 1; func_1514D564 makes it. It begins like an EffectOwner. */
 typedef struct GameF2820Joint {
@@ -263,7 +263,7 @@ s32 func_150C5BD4(GameF2820State *arg0) {
         arg0->prev[1] = temp_v0->actor->y_position;
         arg0->prev[2] = temp_v0->actor->z_position;
     } else {
-        func_15143134(&temp_v0->offset.x, arg0->prev,
+        matrix_transform_offset(&temp_v0->offset.x, arg0->prev,
                       (s32)jointMatrices[temp_v0->joint]);
     }
     return 1;

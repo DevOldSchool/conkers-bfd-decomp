@@ -100,7 +100,7 @@ void func_1514C678(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     }
     for (index = 0; index < arg6; index++) {
         y = arg1;
-        angle = func_150ADA20() % range + low;
+        angle = random_u32() % range + low;
         sine = effect_cos_byte(angle - 0x40);
         cosine = effect_cos_byte(angle);
         x = arg3 * sine + arg0;
@@ -138,7 +138,7 @@ void func_1514C858(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
         low = arg5;
     }
     for (index = 0; index < arg7; index++) {
-        angle = func_150ADA20() % range + low;
+        angle = random_u32() % range + low;
         cosine = effect_cos_byte(angle - 0x40);
         sine = effect_cos_byte(angle);
         x = arg3 * baseCosine * sine + arg0;

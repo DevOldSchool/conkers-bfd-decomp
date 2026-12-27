@@ -39,7 +39,7 @@ extern void *func_150DBD70(u8, void *);
 void func_150DDF88(TimedEffect *arg0) {
     func_150DBD70(*(u8 *)(arg0 + 1), arg0);
 }
-f32 func_150ADA68();
+f32 random_fraction();
 
 s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, void *arg5) {
     TrailMotion *motion;
@@ -49,9 +49,9 @@ s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
 
     motion = arg0->data;
     points = arg0->points;
-    sp5C = (func_150ADA68() * 70.0f) + 10.0f;
+    sp5C = (random_fraction() * 70.0f) + 10.0f;
     motion->update = 4;
-    switch (func_150ADA20() & 1) {
+    switch (random_u32() & 1) {
     case 0:
         packet.texture = 0x1D;
         break;
@@ -70,7 +70,7 @@ s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     packet.blue = 0;
     packet.colorAlpha = 0xFF;
     packet.unk_18 = 0x30002;
-    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
+    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 
@@ -82,9 +82,9 @@ s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
 
     motion = arg0->data;
     points = arg0->points;
-    sp5C = (func_150ADA68() * 10.0f) + 10.0f;
+    sp5C = (random_fraction() * 10.0f) + 10.0f;
     motion->update = 4;
-    switch (func_150ADA20() & 1) {
+    switch (random_u32() & 1) {
     case 0:
         packet.texture = 0x1B;
         break;
@@ -103,7 +103,7 @@ s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     packet.blue = 0;
     packet.colorAlpha = 0xAA;
     packet.unk_18 = 0x30002;
-    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, arg0->unk_0C, arg0->link.group);
+    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 typedef struct Game10B380Object {

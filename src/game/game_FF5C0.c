@@ -40,7 +40,7 @@ void func_150D2110(s16 initialTimer, f32 arg1, f32 arg2, u8 arg3, u8 arg4,
         memcpy(temp_v0 + 1, &packet, sizeof(packet));
     }
 }
-void func_1515D4D4(s32, s32, s32, u8);
+void light_set_ambient(s32, s32, s32, u8);
 
 void func_150D21CC(TimedEffect *arg0) {
     GameFF5C0Packet *packet;
@@ -52,7 +52,7 @@ void func_150D21CC(TimedEffect *arg0) {
     }
     if (packet->field4 <= packet->field8) {
         packet->field0 = 1;
-        func_1515D4D4(0xFF, 0xFF, 0xFF, 0xFF);
+        light_set_ambient(0xFF, 0xFF, 0xFF, 0xFF);
     } else {
         packet->field0 = 0;
     }
@@ -78,13 +78,13 @@ typedef struct GameFF5C0Params {
     u8 field_3D;
 } GameFF5C0Params;
 
-s32 func_1517F08C(s32, s32, s32, s32, s32, s32);
+s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);
 
 s32 func_150D22F4(s32 arg0, GameFF5C0Params *arg1, s16 arg2) {
     if (arg1->field_28 == 1) {
-        arg0 = func_1517F08C(arg0, arg1->field_3C, 0xFF, 0xFF, 0xFF, arg2);
+        arg0 = fade_draw_rect(arg0, arg1->field_3C, 0xFF, 0xFF, 0xFF, arg2);
     } else {
-        arg0 = func_1517F08C(arg0, arg1->field_3D, 0, 0, 0, arg2);
+        arg0 = fade_draw_rect(arg0, arg1->field_3D, 0, 0, 0, arg2);
     }
     return arg0;
 }
@@ -116,13 +116,13 @@ void func_150D2374(GameFF5C0Controller *arg0) {
     arg0->params.next_delay -= gFrameTicks;
     if (arg0->params.next_delay < 0) {
         temp_v1 = &arg0->params;
-        temp_a0 = (func_150ADA20() % (u32)(temp_v1->random_id + 1))
+        temp_a0 = (random_u32() % (u32)(temp_v1->random_id + 1))
                 + temp_v1->base_id;
         func_150D2110(temp_a0, temp_v1->value0, temp_v1->value1,
                        temp_v1->field18, temp_v1->field19, arg0->fieldC,
                        arg0->group);
         temp_v1->next_delay =
-            (func_150ADA20() % (u32)(temp_v1->random_delay + 1))
+            (random_u32() % (u32)(temp_v1->random_delay + 1))
             + temp_v1->base_delay;
     }
 }

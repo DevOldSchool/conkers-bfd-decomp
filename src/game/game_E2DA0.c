@@ -12,7 +12,7 @@ typedef struct GameE2DA0Output {
 } GameE2DA0Output;
 
 GameE2DA0Output *func_150B58F0(GameE2DA0Output *arg0, s32 arg1) {
-    if (D_800C35EA[0] == 1) {
+    if (gCutsceneState[0] == 1) {
         return arg0;
     }
     arg0->type = 0x1A;

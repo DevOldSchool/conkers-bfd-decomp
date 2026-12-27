@@ -10,8 +10,8 @@
 void level_frontend_update(s32 arg0) {
     func_15179008(0);
 }
-/* Call context: func_15114D24: unique active declaration in the allowed source */
-void func_15114D24(s32, s32, s32, s16, s32, s32);
+/* Call context: placed_object_play_sound: unique active declaration in the allowed source */
+void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
 
 typedef struct Game137ED0Clock {
     u8 unk_0[0x8];
@@ -78,7 +78,7 @@ void func_1510AA44(Game137ED0Clock *clock) {
     if ((clock->chimes != 0) && (seconds != clock->lastChimeSecond)) {
         clock->lastChimeSecond = seconds;
         clock->chimes -= 1;
-        func_15114D24((s32)clock, 0x4CC, 0x7FFF, 0xC8, 0x3E8, 0xC);
+        placed_object_play_sound((s32)clock, 0x4CC, 0x7FFF, 0xC8, 0x3E8, 0xC);
     }
     clock->unk_68 = 5.0f;
     clock->unk_108 = 5.0f;
@@ -86,23 +86,23 @@ void func_1510AA44(Game137ED0Clock *clock) {
     clock->hourAngle = -angle;
 }
 
-/* Call context: func_15114D24: unique active project prototype */
-void func_15114D24(s32, s32, s32, s16, s32, s32);
-f32 func_15047C00(f32);                             /* extern */
+/* Call context: placed_object_play_sound: unique active project prototype */
+void placed_object_play_sound(s32, s32, s32, s16, s32, s32);
+f32 cosf(f32);                             /* extern */
 
 void func_1510ADD8(PlacedObject *arg0) {
     f32 temp_fv0;
     f32 temp_fv1;
 
     arg0->unk_80.f = (arg0->unk_80.f + ((3.1415927f * (f32) gFrameTicks) / 60.0f));
-    temp_fv0 = func_15047C00(arg0->unk_80.f);
+    temp_fv0 = cosf(arg0->unk_80.f);
     temp_fv1 = temp_fv0 * 10.0f;
     arg0->spinX = arg0->angleX - temp_fv1;
     arg0->angleX = temp_fv1;
     if (arg0->unk_7C.w == 0) {
         if (arg0->unk_80.f >= 3.1415927f) {
             arg0->unk_7C.w = 1;
-            func_15114D24((s32)arg0, 0x4CA, 0x2EE0, 0xC8, 0x3E8, 4);
+            placed_object_play_sound((s32)arg0, 0x4CA, 0x2EE0, 0xC8, 0x3E8, 4);
         }
     } else {
         temp_fv1 = 6.2831855f;
@@ -110,7 +110,7 @@ void func_1510ADD8(PlacedObject *arg0) {
         if (temp_fv1 <= temp_fv0) {
             arg0->unk_7C.w = 0;
             arg0->unk_80.f = (f32) (temp_fv0 - temp_fv1);
-            func_15114D24((s32)arg0, 0x4CB, 0x2EE0, 0xC8, 0x3E8, 4);
+            placed_object_play_sound((s32)arg0, 0x4CB, 0x2EE0, 0xC8, 0x3E8, 4);
         }
     }
 }

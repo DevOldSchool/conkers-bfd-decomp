@@ -9,7 +9,7 @@
 
 typedef struct { s16 x, y; } Game139410Point;
 
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 /* Find the span of vertices addressed by the selected texture's triangles. */
 s32 func_1510BF60(Gfx *cmd, s32 texture, Vtx **first, s32 skip) {
@@ -25,7 +25,7 @@ s32 func_1510BF60(Gfx *cmd, s32 texture, Vtx **first, s32 skip) {
     s32 lowest;
     s32 length;
 
-    func_1510D0EC(texture, &size, 3, 0);
+    flat_asset_load(texture, &size, 3, 0);
     *first = NULL;
     state = 0;
     highest = 0;
@@ -197,8 +197,8 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
     }
     return record;
 }
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 
 void func_1510C8A8(void) {
     s32 entry;
@@ -220,8 +220,8 @@ void func_1510C8A8(void) {
                 buffer = D_800B0E10[0];
                 buffer += record->primaryIndex;
                 angle = record->phase * 0.0000958738f;
-                cosine = func_15047D60(angle);
-                sine = func_15047C00(angle);
+                cosine = sinf(angle);
+                sine = cosf(angle);
                 offsetX = record->amplitude * cosine;
                 offsetY = record->amplitude * sine;
                 for (index = 0; index < record->primaryCount; index++) {

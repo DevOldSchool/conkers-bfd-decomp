@@ -44,17 +44,17 @@ void func_150EF860(BeamEffect *arg0) {
 
     for (i = 0; i < 2; i++) {
         if (children->unk_1C[i] != NULL) {
-            func_1516979C(children->unk_1C[i]);
+            effect_free_now(children->unk_1C[i]);
         }
     }
     if (children->unk_24 != NULL) {
-        func_1516979C(children->unk_24);
+        effect_free_now(children->unk_24);
     }
     if (children->unk_28 != NULL) {
-        func_1516979C(children->unk_28);
+        effect_free_now(children->unk_28);
     }
     if (children->unk_2C != NULL) {
-        func_1516979C(children->unk_2C);
+        effect_free_now(children->unk_2C);
     }
     func_1513CAA0(arg0);
 }
@@ -141,7 +141,7 @@ typedef struct Game11CC60Spark {
     Game11CC60Parent *parent;
 } Game11CC60Spark;
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 s32 func_150EFA4C(Game11CC60Spark *arg0) {
     Game11CC60Parent *parent;
@@ -162,7 +162,7 @@ s32 func_150EFA4C(Game11CC60Spark *arg0) {
             arg0->end = beam->end;
             arg0->distance = link->distance;
             arg0->inverse = link->inverse;
-            func_15143134(D_800A1620[slot], &arg0->offset.x,
+            matrix_transform_offset(D_800A1620[slot], &arg0->offset.x,
                           (s32)&actor->jointMatrices[D_800A1638[slot]]);
             arg0->offset.x -= arg0->start.x;
             arg0->offset.y -= arg0->start.y;

@@ -68,7 +68,7 @@ typedef struct GameDE458State {
     u8 timer;
 } GameDE458State;
 
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+s32 flat_asset_load(s32, s32 *, s32, s32);
 void func_1510D874(s32, s32, s32, s32, s32);
 
 void func_150DE458(void *arg0) {
@@ -119,7 +119,7 @@ void func_150DE458(void *arg0) {
     if ((state->flags & 0xFFFF7FFF) == 12) {
         cursor = D_80090204 + state->kind;
         for (i = 0; i < 2; i++) {
-            result = func_1510D0EC((*cursor)[i], &size, 3, 0);
+            result = flat_asset_load((*cursor)[i], &size, 3, 0);
             func_1510D874((s32)state, result, size + result - 0x200, i * 2 + 4, i * 2 + 5);
         }
     }

@@ -115,7 +115,7 @@ typedef struct Game109220Data {
 } Game109220Data;
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *actor_find_by_id(u8);
 
 void *func_150DBD70(u8 arg0) {
@@ -356,7 +356,7 @@ void *func_150DBD70(u8 arg0) {
     }
     spawn.callbackSet = 5;
     data.field116 = 0x1B8;
-    result = func_15147A80(&spawn, (void *)0x120, 0x18, 4, 4, 4, 0, 0, 0, 0xFF, 1);
+    result = trail_effect_create(&spawn, (void *)0x120, 0x18, 4, 4, 4, 0, 0, 0, 0xFF, 1);
     if (result != 0) {
         memcpy(result->data, &data, sizeof(data));
     }
@@ -391,8 +391,8 @@ typedef struct Game109220Actor {
 
 void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
-void func_10010F30(s32, s32, s32, s32, s32);
-f32 func_150ADA68(void);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
+f32 random_fraction(void);
 
 s32 func_150DC558(Game109220Actor *arg0) {
     Game109220Data *state;
@@ -430,14 +430,14 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 f32 radius;
                 f32 horizontal;
 
-                speed = func_150ADA68() * state->fieldB0 + state->fieldAC;
-                angle = func_150ADA20();
+                speed = random_fraction() * state->fieldB0 + state->fieldAC;
+                angle = random_u32();
                 sine1 = effect_cos_byte(angle);
                 cosine1 = effect_cos_byte((u8)(angle - 0x40));
-                angle2 = (func_150ADA20() % (u32)(state->fieldAA + 1)) + state->fieldA8;
+                angle2 = (random_u32() % (u32)(state->fieldAA + 1)) + state->fieldA8;
                 sine2 = effect_cos_byte(angle2);
                 cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
-                radius = func_150ADA68() * state->fieldA4;
+                radius = random_fraction() * state->fieldA4;
                 horizontal = speed * sine2;
                 position[0] = record->position.x + radius * cosine1;
                 position[1] = state->field24;
@@ -445,10 +445,10 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 velocity[0] = horizontal * cosine1;
                 velocity[1] = -speed * cosine2;
                 velocity[2] = horizontal * sine1;
-                func_151DA6F8(position, velocity, func_150ADA68() * state->fieldC0 + state->fieldBC, state->fieldC4,
+                func_151DA6F8(position, velocity, random_fraction() * state->fieldC0 + state->fieldBC, state->fieldC4,
                               (state->field41 == 0x18) ? 0x7D : 0xFF,
-                              func_150ADA68() * state->fieldB8 + state->fieldB4,
-                              func_150ADA20() % (u32)(state->fieldC8 + 1) + state->fieldC6, 1, 1.7f, 1.7f, 1,
+                              random_fraction() * state->fieldB8 + state->fieldB4,
+                              random_u32() % (u32)(state->fieldC8 + 1) + state->fieldC6, 1, 1.7f, 1.7f, 1,
                               (state->field41 == 0x18) ? 7 : 2, 0, 0x10, 0xF, 0, arg0->fieldC, arg0->group);
                 state->fieldA0 -= 1.0f;
             }
@@ -484,22 +484,22 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 particle.y = (s16)state->field24;
                 particle.lifetime = state->lifetime;
                 do {
-                    speed = func_150ADA68() * state->fieldE0 + state->fieldDC;
-                    angle = func_150ADA20();
+                    speed = random_fraction() * state->fieldE0 + state->fieldDC;
+                    angle = random_u32();
                     sine1 = effect_cos_byte(angle);
                     cosine1 = effect_cos_byte((u8)(angle - 0x40));
-                    angle2 = (func_150ADA20() % (u32)(state->fieldDA + 1)) + state->fieldD8;
+                    angle2 = (random_u32() % (u32)(state->fieldDA + 1)) + state->fieldD8;
                     sine2 = effect_cos_byte(angle2);
                     cosine2 = effect_cos_byte((u8)(angle2 - 0x40));
-                    radius = func_150ADA68() * state->fieldD4;
+                    radius = random_fraction() * state->fieldD4;
                     particle.x = (s16)(record->position.x + radius * cosine1);
                     particle.z = (s16)(record->position.z + radius * sine1);
                     particle.vx = (s16)(speed * sine2 * cosine1);
                     particle.vy = (s16)(-speed * cosine2);
                     particle.vz = (s16)(speed * sine2 * sine1);
-                    particle.gravity = (func_150ADA20() % (u32)(state->fieldE8 + 1)) + state->fieldE6;
-                    particle.fade = (func_150ADA20() % (u32)(state->fieldEC + 1)) + state->fieldEA;
-                    particle.scaleX = particle.scaleY = (s32)(func_150ADA68() * state->fieldF0 + state->fieldEE);
+                    particle.gravity = (random_u32() % (u32)(state->fieldE8 + 1)) + state->fieldE6;
+                    particle.fade = (random_u32() % (u32)(state->fieldEC + 1)) + state->fieldEA;
+                    particle.scaleX = particle.scaleY = (s32)(random_fraction() * state->fieldF0 + state->fieldEE);
                     if (func_15167D84(&particle, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                         ok = 0;
                     }
@@ -528,8 +528,8 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 packet.colorAlpha = 0xFF;
                 packet.unk_18 = 0x30001;
                 do {
-                    size = func_150ADA68() * state->field110 + state->field10C;
-                    switch (func_150ADA20() & 1) {
+                    size = random_fraction() * state->field110 + state->field10C;
+                    switch (random_u32() & 1) {
                     case 0:
                         packet.texture = 0x1D;
                         break;
@@ -538,7 +538,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
                         break;
                     }
                     if (func_1513C5B0(&packet, 0, 5, 0, record->position.x, state->field100, record->position.z,
-                                      size, size, func_150ADA20() & 0xFF, (func_150ADA20() & 1) + (func_150ADA20() & 1), 0, 0xFF, 0) == NULL) {
+                                      size, size, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, 0xFF, 0) == NULL) {
                         ok = 0;
                     }
                     state->field108 -= 1.0f;
@@ -585,8 +585,8 @@ s32 func_150DC558(Game109220Actor *arg0) {
         timer = state->field114;
         timer -= gFrameTicks;
         if (timer <= 0) {
-            func_10010F30((func_150ADA20() % 10U) + state->field116, 0x7FFF, 0x40, 0, 0);
-            timer = func_150ADA20() & 0xC;
+            sound_play_with_pan((random_u32() % 10U) + state->field116, 0x7FFF, 0x40, 0, 0);
+            timer = random_u32() & 0xC;
         }
         state->field114 = timer;
     }

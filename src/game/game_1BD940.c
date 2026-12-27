@@ -23,8 +23,8 @@ void func_151904BC(CharacterFireEffect *owner) {
     sound_stop_dynamic(&func_1518E298, owner, (s32)owner->list.actor);
     func_151D2B4C(sp18->record.model);
 }
-/* Call context: func_1516944C: unique active project prototype */
-void func_1516944C(s32, s8 *, u8);
+/* Call context: effect_send_event_to_type: unique active project prototype */
+void effect_send_event_to_type(s32, s8 *, u8);
 
 void func_15190518(Actor *arg0) {
     struct {
@@ -34,5 +34,5 @@ void func_15190518(Actor *arg0) {
 
     descriptor.object = arg0;
     descriptor.kind = arg0->unique_id;
-    func_1516944C(0x3E, (s8 *)&descriptor, 0x2A);
+    effect_send_event_to_type(0x3E, (s8 *)&descriptor, 0x2A);
 }

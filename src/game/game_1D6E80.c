@@ -294,7 +294,7 @@ void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
     }
 }
 void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
-f32 func_150ADA68();
+f32 random_fraction();
 
 void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    f32 arg4, s32 arg5, BloodDripEffect *arg6) {
@@ -311,15 +311,15 @@ void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
         reference = 0;
     }
     velocity[0] = 0.0f;
-    velocity[1] = -(((func_150ADA68() * 196.0f) + 199.0f) * 0.001f * arg4);
+    velocity[1] = -(((random_fraction() * 196.0f) + 199.0f) * 0.001f * arg4);
     velocity[2] = 0.0f;
     position[0] = arg0;
     position[1] = arg1;
     position[2] = arg2;
-    func_1515A238(position, velocity, ((func_150ADA68() * 311.0f) + 454.0f) * 0.001f, 0x3F7901C1,
-                   reference, (func_150ADA68() * 101.0f) + 101.0f,
-                   (func_150ADA20() % 31U) + 0x32,
-                   (func_150ADA20() % 101U) + 0x64, 1,
+    func_1515A238(position, velocity, ((random_fraction() * 311.0f) + 454.0f) * 0.001f, 0x3F7901C1,
+                   reference, (random_fraction() * 101.0f) + 101.0f,
+                   (random_u32() % 31U) + 0x32,
+                   (random_u32() % 101U) + 0x64, 1,
                    arg6->unk_0C, arg6->link.group);
 }
 typedef struct {
@@ -408,7 +408,7 @@ s32 func_151AA5A4(void *arg0) {
 
     object = arg0;
     ((Game1D6E80SpawnLocals *)(object + 1))->angle = 0;
-    if (func_150ADA20() & 1) {
+    if (random_u32() & 1) {
         sound_play(0xA, 0x55F0,
                       (s16)((guRandom() % 1200) - 0x258), 0, 0,
                       (s32)object->points[0].x,
@@ -433,7 +433,7 @@ typedef struct {
 } Game1D6E80Extra;
 
 void *func_151303BC(SpriteEffectParams *, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game1D6E80Emitter { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
 void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
@@ -481,20 +481,20 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
     particle.position.x += particle.velocity.x * arg4;
     particle.position.y += particle.velocity.y * arg4;
     particle.position.z += particle.velocity.z * arg4;
-    if (func_150ADA20() & 1) particle.flags |= 0x40;
-    if (func_150ADA20() & 1) particle.flags |= 0x80;
-    particle.timer = (func_150ADA20() % 51U) + 0x32;
-    particle.alpha = (func_150ADA20() % 101U) + 0x64;
-    extra.scale = particle.halfWidth = particle.halfHeight = func_150ADA68() * 39.0f + 31.0f;
-    extra.modes0[2] = (func_150ADA20() % 5U) + 4;
-    extra.modes0[3] = (func_150ADA20() % 5U) + 4;
-    extra.values0[0] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
-    extra.values0[1] = (func_150ADA68() * 0.25f + 0.15f) * extra.scale;
-    extra.modes1[2] = (func_150ADA20() % 5U) + 4;
-    extra.modes1[3] = (func_150ADA20() % 5U) + 4;
-    extra.values1[0] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
-    extra.values1[1] = (func_150ADA68() * 0.1f + 0.08f) * extra.scale;
-    particle.gravity = (func_150ADA68() * 70.0f + 73.0f) * 0.001f;
+    if (random_u32() & 1) particle.flags |= 0x40;
+    if (random_u32() & 1) particle.flags |= 0x80;
+    particle.timer = (random_u32() % 51U) + 0x32;
+    particle.alpha = (random_u32() % 101U) + 0x64;
+    extra.scale = particle.halfWidth = particle.halfHeight = random_fraction() * 39.0f + 31.0f;
+    extra.modes0[2] = (random_u32() % 5U) + 4;
+    extra.modes0[3] = (random_u32() % 5U) + 4;
+    extra.values0[0] = (random_fraction() * 0.25f + 0.15f) * extra.scale;
+    extra.values0[1] = (random_fraction() * 0.25f + 0.15f) * extra.scale;
+    extra.modes1[2] = (random_u32() % 5U) + 4;
+    extra.modes1[3] = (random_u32() % 5U) + 4;
+    extra.values1[0] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
+    extra.values1[1] = (random_fraction() * 0.1f + 0.08f) * extra.scale;
+    particle.gravity = (random_fraction() * 70.0f + 73.0f) * 0.001f;
     result = func_151303BC(&particle, 2U, 0x28);
     if (result != 0) {
         memcpy(result + 1, &extra, 0x28U);
@@ -581,7 +581,7 @@ void func_151AABC4(Actor *arg0, s32 arg1) {
 
     if (arg0 != 0 && arg0->jointMatrices != NULL) {
         color = func_151D8E20();
-        func_15142314(arg0->jointMatrices, D_800A8F70[(u8)arg1], &joint);
+        matrix_get_position(arg0->jointMatrices, D_800A8F70[(u8)arg1], &joint);
         func_1504715C(&hit, arg0);
         query.x = joint.x;
         height = joint.y + 50.0f;
@@ -654,7 +654,7 @@ typedef struct Game1D6E80GlowState {
 } Game1D6E80GlowState;
 
 void *memcpy(void *, const void *, u32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151AADF8(ActorStateEffect *effect) {
     Actor *object;
@@ -686,7 +686,7 @@ void func_151AADF8(ActorStateEffect *effect) {
         if (func_15045800(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
             color = func_151D8E20();
             position.y = effect->ground.height;
-            scale = func_150ADA68() * 30.0f + 50.0f;
+            scale = random_fraction() * 30.0f + 50.0f;
             state.owner = effect;
             state.request = 1;
             state.base = 26214.4f;
@@ -710,9 +710,9 @@ void func_151AADF8(ActorStateEffect *effect) {
             descriptor.unk_18 = 0x440001;
             descriptor.unk_16 = 0;
             descriptor.unk_17 = 6;
-            firstRandom = func_150ADA20();
-            secondRandom = func_150ADA20();
-            thirdRandom = func_150ADA20();
+            firstRandom = random_u32();
+            secondRandom = random_u32();
+            thirdRandom = random_u32();
             sub->effectC = func_1513C73C(&descriptor, 7, 1, (s32)effect->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
@@ -723,7 +723,7 @@ void func_151AADF8(ActorStateEffect *effect) {
         }
     }
 }
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 typedef struct {
     u8 pad0[4];
@@ -751,8 +751,8 @@ s8 func_151AB090(QuadEffect *arg0) {
     timer->unk4 = 0;
     timer->unk14 = timer->unk14 - gFrameTicks;
     if (timer->unk14 < 0) {
-        timer->unk14 = timer->unk16 + (func_150ADA20() % (u32) (timer->unk18 + 1));
-        timer->unk10 = timer->unk8 + (timer->unkC * func_150ADA68());
+        timer->unk14 = timer->unk16 + (random_u32() % (u32) (timer->unk18 + 1));
+        timer->unk10 = timer->unk8 + (timer->unkC * random_fraction());
     }
     arg0->frameSpeed += (s32)((timer->unk10 - (f32)arg0->frameSpeed) * timer->unk1C);
     return var_a2;
@@ -913,24 +913,24 @@ void func_151AB3A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3,
     burst.velocity.x = -arg3 * 0.2f;
     burst.velocity.y = 0.0f;
     burst.velocity.z = -arg5 * 0.2f;
-    if (func_150ADA20() & 1) burst.flags |= 0x40;
-    if (func_150ADA20() & 1) burst.flags |= 0x80;
-    burst.timer = func_150ADA20() % 51U + 106;
-    burst.alpha = func_150ADA20() % 101U + 100;
-    motion.size = burst.halfWidth = burst.halfHeight = func_150ADA68() * 62.0f + 41.0f;
-    motion.count0 = func_150ADA20() % 5U + 4;
-    motion.count1 = func_150ADA20() % 5U + 4;
-    motion.amount0 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.amount1 = (func_150ADA68() * 0.25f + 0.15f) * motion.size;
-    motion.count2 = func_150ADA20() % 5U + 4;
-    motion.count3 = func_150ADA20() % 5U + 4;
-    motion.amount2 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    motion.amount3 = (func_150ADA68() * 0.1f + 0.08f) * motion.size;
-    burst.gravity = (func_150ADA68() * 60.0f + 21.0f) * 0.001f;
+    if (random_u32() & 1) burst.flags |= 0x40;
+    if (random_u32() & 1) burst.flags |= 0x80;
+    burst.timer = random_u32() % 51U + 106;
+    burst.alpha = random_u32() % 101U + 100;
+    motion.size = burst.halfWidth = burst.halfHeight = random_fraction() * 62.0f + 41.0f;
+    motion.count0 = random_u32() % 5U + 4;
+    motion.count1 = random_u32() % 5U + 4;
+    motion.amount0 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.amount1 = (random_fraction() * 0.25f + 0.15f) * motion.size;
+    motion.count2 = random_u32() % 5U + 4;
+    motion.count3 = random_u32() % 5U + 4;
+    motion.amount2 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    motion.amount3 = (random_fraction() * 0.1f + 0.08f) * motion.size;
+    burst.gravity = (random_fraction() * 60.0f + 21.0f) * 0.001f;
     spawned = func_151303BC(&burst, 2, 0x28);
     if (spawned != NULL) memcpy(spawned + 1, &motion, 0x28);
 }
-s32 func_10010F30(s32, s32, s32, s32, s32);
+s32 sound_play_with_pan(s32, s32, s32, s32, s32);
 void sound_stop(s32, void *);
 
 u8 func_151AB6B8(BloodDripEffect *arg0) {
@@ -945,7 +945,7 @@ u8 func_151AB6B8(BloodDripEffect *arg0) {
         state->sound = 0;
     } else if ((state->sound == 0) &&
                (gCameras->specialFlags & 1)) {
-        state->sound = (s16)func_10010F30(0x355, 0x7D00, 0x40, 0, 0);
+        state->sound = (s16)sound_play_with_pan(0x355, 0x7D00, 0x40, 0, 0);
     }
     if (state->active == 0) {
         result = 0;

@@ -13,16 +13,16 @@
  */
 
 void *memcpy(void *, const void *, u32);
-void *func_15147A80(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
+void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 
-void *func_15147DA0(TrailEffectParams *arg0, TrailMotionParams *arg1, s32 arg2, s32 update, s32 callback,
+void *trail_effect_create_with_motion(TrailEffectParams *arg0, TrailMotionParams *arg1, s32 arg2, s32 update, s32 callback,
                     s32 endCallback, s32 hitCallback, s32 hitCallback3, s32 arg8, s32 arg9,
                     s32 arg10, TrailRenderParams *arg11, s32 arg12, u8 arg13, s32 group) {
     TrailEffect *effect;
     TrailMotion *motion;
 
     arg0->callbackSet = 1;
-    effect = func_15147A80(arg0, (void *)(arg2 + 0x48), 0x14, 1, 0, 1,
+    effect = trail_effect_create(arg0, (void *)(arg2 + 0x48), 0x14, 1, 0, 1,
                            arg9, arg10, arg12, arg13, group);
     if (effect == 0) {
         return 0;
@@ -101,7 +101,7 @@ typedef struct Game175250Color {
     s16 alpha, blue, green, red;
 } Game175250Color;
 
-void func_151D5D60(void **, s16, s32, void **, u8 *);
+void double_buffer_get(void **, s16, s32, void **, u8 *);
 Vec3f *camera_get_position(s32);
 u32 func_1514306C(s32, s32, s32, u8);
 s32 func_150950D4(Gfx *, void *, s32, s32, s32, s32, s32, s32, s32, s32);
@@ -133,7 +133,7 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
 
     motion = arg0->data;
     if (arg0->count >= 2) {
-        func_151D5D60(arg0->buffers, arg2, (arg0->capacity * 2 - 2) * sizeof(Game175250Vertex), (void **)&vtx, NULL);
+        double_buffer_get(arg0->buffers, arg2, (arg0->capacity * 2 - 2) * sizeof(Game175250Vertex), (void **)&vtx, NULL);
         if (vtx == NULL) {
             return gdl;
         }
@@ -159,8 +159,8 @@ Gfx *func_1514803C(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
             gdl = render_set_env_color(gdl, second.red, second.green, second.blue, second.alpha, &flag);
             gdl = render_set_prim_color(gdl, 0, 0, first.red, first.green, first.blue, first.alpha, &flag);
             gdl = render_set_combine_mode(gdl, motion->combineMode, &flag);
-            gdl = render_set_other_mode(gdl, motion->renderFlags | 0x80000 | D_800D2C9C | 0x2000 | 0xC00 | motion->renderFlags2 | motion->renderFlags3,
-                                 D_800A4AC8[motion->renderMode][0] | D_800A4AC8[motion->renderMode][1], &flag);
+            gdl = render_set_other_mode(gdl, motion->renderFlags | 0x80000 | gTextureLutMode | 0x2000 | 0xC00 | motion->renderFlags2 | motion->renderFlags3,
+                                 gRenderModes[motion->renderMode][0] | gRenderModes[motion->renderMode][1], &flag);
             previous = arg0->head - 1;
             if (previous < 0) {
                 previous = arg0->capacity - 1;
@@ -520,7 +520,7 @@ void func_15148F1C(u8 texture, f32 arg1, f32 arg2, f32 arg3, s32 arg4,
     colors.renderFlags3 = 0x20;
     colors.primMode = 0;
     colors.envMode = 9;
-    func_15147DA0((TrailEffectParams *)&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+    trail_effect_create_with_motion((TrailEffectParams *)&primary, &secondary, 0, 1, 0, 0, 0, 0, 0, 0, 0,
                   &colors, 0, arg11, 1);
 }
 s32 func_151490C8(TrailEffect *arg0) {

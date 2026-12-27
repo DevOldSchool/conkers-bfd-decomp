@@ -61,8 +61,8 @@ typedef struct Game14F8F0Actor {
     f32 yawTurnFractionVelocity;
     f32 yawTurnFraction;
 } Game14F8F0Actor;
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 void func_150491EC(Vec3f *, Vec3f *, Vec3f *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void func_1512A390(void *);
@@ -119,8 +119,8 @@ void func_15122440(Game14F8F0Actor *arg0) {
     if (arg0->owner->unk102 != 0 && arg0->collisionFree == 0 && arg0->distance < arg0->targetDistance) {
         offset.x = arg0->distance;
     }
-    horizontal = func_15047C00(pitch) * offset.x;
-    offset.y = func_15047D60(pitch) * offset.x;
+    horizontal = cosf(pitch) * offset.x;
+    offset.y = sinf(pitch) * offset.x;
     offset.x = horizontal;
     // RULE-EXCEPTION: code-neutral if (1) (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test, branch or
     // label here, and other wrappers that emit no code also match, so the original wording is unknown. This one only
@@ -131,8 +131,8 @@ void func_15122440(Game14F8F0Actor *arg0) {
     // on halfword 0x290, `*arg0->controller & 0x10` or `arg0->owner->unk102`, around these three statements; its else arm
     // takes both values from the old arg0->swimLockedYaw.
     if (1) {
-        sinYaw = func_15047D60(yaw);
-        cosYaw = func_15047C00(yaw);
+        sinYaw = sinf(yaw);
+        cosYaw = cosf(yaw);
         arg0->swimLockedYaw = yaw;
     }
     offset.z = -offset.x * sinYaw;

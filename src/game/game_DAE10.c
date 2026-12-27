@@ -11,4 +11,4 @@
  * Evidence: docs/evidence/boundaries/game/game_maintained_assembly.md
  */
 
-#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE10/func_150AD960.s")
+#pragma GLOBAL_ASM("asm/nonmatchings/game_DAE10/math_approximate_distance.s")

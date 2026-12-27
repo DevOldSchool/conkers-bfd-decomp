@@ -12,7 +12,7 @@
 extern void *memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3);
 extern void bzero(void *arg0, s32 arg1);
 
-void *func_1515D440(void) {
+void *light_alloc_ambient(void) {
     void *temp_v0;
 
     temp_v0 = memory_alloc(0x10, 1, 2, 0);
@@ -22,7 +22,7 @@ void *func_1515D440(void) {
 /* Call context: memory_alloc: unique active project prototype */
 void * memory_alloc(s32, s32, s32, s32);
 
-void *func_1515D480(s32 arg0) {
+void *light_alloc_array(s32 arg0) {
     void *allocation;
 
     allocation = memory_alloc((arg0 * 0x60), 1, 2, 0);
@@ -30,44 +30,44 @@ void *func_1515D480(s32 arg0) {
     return allocation;
 }
 
-void func_1515D4D4(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
-    if (arg3 >= D_800DCD27) {
-        D_800DCD20[0] = arg0;
-        D_800DCD20[1] = arg1;
-        D_800DCD20[2] = arg2;
-        D_800DCD7C = 1;
-        D_800DCD27 = arg3;
+void light_set_ambient(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+    if (arg3 >= gAmbientLightPriority) {
+        gAmbientLightColor[0] = arg0;
+        gAmbientLightColor[1] = arg1;
+        gAmbientLightColor[2] = arg2;
+        gAmbientLightChanged = 1;
+        gAmbientLightPriority = arg3;
     }
 }
-PointLight *func_1515D520(void) {
+PointLight *point_light_alloc(void) {
     PointLight *node;
     PointLight *cursor;
 
     node = memory_alloc(0x34, 1, 2, 2);
     if (node != 0) {
         bzero(node, 0x34);
-        if (D_800DCD78 != 0) {
-            cursor = D_800DCD78;
+        if (gPointLights != 0) {
+            cursor = gPointLights;
             while (cursor->next != NULL) {
                 cursor = cursor->next;
             }
             cursor->next = node;
         } else {
-            D_800DCD78 = node;
+            gPointLights = node;
         }
         node->next = NULL;
     }
     return node;
 }
-PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 PointLight *func_1515D5AC(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32 arg5, s32 arg6, s32 objectMask, s32 disabled, u8 group) {
-    return func_1515D5F8(arg0, arg1, arg2, range, arg4, arg5, arg6, objectMask, disabled, (u8) (s32) group);
+    return point_light_create(arg0, arg1, arg2, range, arg4, arg5, arg6, objectMask, disabled, (u8) (s32) group);
 }
-PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32 arg5, s32 arg6, s32 objectMask, s32 disabled, u8 group) {
+PointLight *point_light_create(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32 arg5, s32 arg6, s32 objectMask, s32 disabled, u8 group) {
     PointLight *temp_v0;
 
-    temp_v0 = func_1515D520();
+    temp_v0 = point_light_alloc();
     if (temp_v0 != 0) {
         temp_v0->unk_4 = 0;
         temp_v0->color[0] = arg4;
@@ -90,7 +90,7 @@ PointLight *func_1515D5F8(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4, s32
 void func_1515D69C(void) {
     PointLight *var_v0;
 
-    var_v0 = D_800DCD78;
+    var_v0 = gPointLights;
     if (var_v0 != 0) {
         do {
             var_v0->visibleViews = 0;
@@ -115,7 +115,7 @@ typedef struct Game18A8F0Command {
 Game18A8F0Command *func_1515D6D0(Game18A8F0Command *arg0, s32 arg1) {
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB020000; command->w1 = 0; }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
-    func_1515EF74((s32)&D_800BE628[arg1].matrices[gFrameBufferIndex]);
+    func_1515EF74((s32)&gViews[arg1].matrices[gFrameBufferIndex]);
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100000; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[0]), GAME18A8F0_FIX_INT(D_800DCD10[1])); }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100008; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[0]), GAME18A8F0_FIX_INT(D_800DCD10[1])); }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100004; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[2]), 0); }
@@ -226,7 +226,7 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
         }
     }
     count = 0;
-    for (node = D_800DCD78; node != NULL; node = node->next) {
+    for (node = gPointLights; node != NULL; node = node->next) {
         if (((node->visibleViews & viewMask) || (flags & 0x20) || !(node->objectMask & 1)) && (node->objectMask & mask) &&
             node->disabled == 0 && !(node->hiddenViews & viewMask)) {
             if (node->unk_4 == 0) {
@@ -363,7 +363,7 @@ void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 
         scale = 0x100 - (((arg5 >> 5) & 3) << 6);
         out = arg4;
         for (i = 0; i < 3; i++) {
-            *out++ = (D_800DCD20[i] * scale) >> 8;
+            *out++ = (gAmbientLightColor[i] * scale) >> 8;
         }
     }
     if (arg6 & 0x10) {
@@ -488,7 +488,7 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
     color[2] = value;
 }
 
-s32 func_150A1DA0(Actor *, Zone *, s32);
+s32 zone_test_actor(Actor *, Zone *, s32);
 
 Zone *func_1515EB84(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
     Actor actor;
@@ -508,7 +508,7 @@ Zone *func_1515EB84(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
                 ((arg3 == 0) || (((entry->unk_18.w >> 24) & arg3) != 0)) &&
                 (((entry->kindAndShape >> 2) == 0x18) ||
                  ((entry->unk_18.w >> 31) == 0)) &&
-                (func_150A1DA0(&actor, entry, 0) == 0)) {
+                (zone_test_actor(&actor, entry, 0) == 0)) {
                 return arg4->point;
             }
             arg4 = arg4->next;
@@ -516,7 +516,7 @@ Zone *func_1515EB84(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
     }
     return 0;
 }
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
@@ -572,7 +572,7 @@ void func_1515EC78(PointLight *light, s32 slot, Game18A8F0LightOutput *output, s
         position[1] = light->cache[slot][1];
         position[2] = light->cache[slot][2];
     } else {
-        func_150A7960(D_800D9C10 + (slot << 6),
+        matrix_transform_point(gViewMatricesFloat + (slot << 6),
                      position[0], position[1], position[2],
                      &transformed[0], &transformed[1], &transformed[2]);
         position[0] = transformed[0];
@@ -643,7 +643,7 @@ void func_1515F10C(PointLight *arg0) {
     PointLight *var_a1;
     PointLight *var_v0;
 
-    var_a1 = D_800DCD78;
+    var_a1 = gPointLights;
     var_v0 = 0;
     if (var_a1 != arg0) {
         do {
@@ -654,14 +654,14 @@ void func_1515F10C(PointLight *arg0) {
     if (var_v0 != 0) {
         var_v0->next = var_a1->next;
     } else {
-        D_800DCD78 = var_a1->next;
+        gPointLights = var_a1->next;
     }
     memory_free((s32)var_a1);
 }
-void func_1515F170(s32 arg0, u8 disabled) {
+void point_light_set_group_disabled(s32 arg0, u8 disabled) {
     PointLight *var_v0;
 
-    var_v0 = D_800DCD78;
+    var_v0 = gPointLights;
     if (var_v0 != 0) {
         do {
             if (arg0 == var_v0->group) {
@@ -672,12 +672,12 @@ void func_1515F170(s32 arg0, u8 disabled) {
     }
 }
 f32 func_15144598(Zone *);
-extern void *func_10003C6C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+extern void *memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 WeightedZone *func_1515F1B0(s32 zone) {
     WeightedZone *var_v1;
 
-    var_v1 = func_10003C6C(0x10, 1, 2, 0, 1);
+    var_v1 = memory_alloc_block(0x10, 1, 2, 0, 1);
     if (var_v1 == 0) {
         return 0;
     }
@@ -743,9 +743,9 @@ void func_1515F338(Actor *arg0, s32 arg1) {
     u8 g;
     u8 b;
 
-    r = D_800DCD20[0];
-    g = D_800DCD20[1];
-    b = D_800DCD20[2];
+    r = gAmbientLightColor[0];
+    g = gAmbientLightColor[1];
+    b = gAmbientLightColor[2];
     if (D_800DCD94 != 97.0f) {
         D_800DCD94 += (97.0f - D_800DCD94) * 0.5f;
         r = (u8)(u32)D_800DCD94;
@@ -758,16 +758,16 @@ void func_1515F338(Actor *arg0, s32 arg1) {
         D_800DCD9C += (98.0f - D_800DCD9C) * 0.5f;
         b = (u8)(u32)D_800DCD9C;
     }
-    func_1515D4D4(r, g, b, 0);
+    light_set_ambient(r, g, b, 0);
 }
 void func_1515F5C4(s32 arg0, s32 arg1) {
     u8 r;
     u8 g;
     u8 b;
 
-    r = D_800DCD20[0];
-    g = D_800DCD20[1];
-    b = D_800DCD20[2];
+    r = gAmbientLightColor[0];
+    g = gAmbientLightColor[1];
+    b = gAmbientLightColor[2];
     if (D_800DCD94 != 229.0f) {
         D_800DCD94 += (229.0f - D_800DCD94) * 0.5f;
         r = (u8)(u32)D_800DCD94;
@@ -780,10 +780,10 @@ void func_1515F5C4(s32 arg0, s32 arg1) {
         D_800DCD9C += (160.0f - D_800DCD9C) * 0.5f;
         b = (u8)(u32)D_800DCD9C;
     }
-    func_1515D4D4(r, g, b, 0);
+    light_set_ambient(r, g, b, 0);
 }
-/* Call context: func_15047D60: unique active project prototype */
-f32 func_15047D60(f32);
+/* Call context: sinf: unique active project prototype */
+f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                        /* extern */
 
 void func_1515F850(s32 arg0, s32 arg1) {
@@ -793,10 +793,10 @@ void func_1515F850(s32 arg0, s32 arg1) {
     f32 temp_ft5;
     u8 color[3];
 
-    color[0] = D_800DCD20[0];
-    color[1] = D_800DCD20[1];
-    color[2] = D_800DCD20[2];
-    temp_fv0 = func_15047D60(D_800DCDA0);
+    color[0] = gAmbientLightColor[0];
+    color[1] = gAmbientLightColor[1];
+    color[2] = gAmbientLightColor[2];
+    temp_fv0 = sinf(D_800DCDA0);
     temp_fa1 = (temp_fv0 * 29.5f) + 127.5f;
     temp_ft4 = (temp_fv0 * 71.0f) + 109.0f;
     temp_ft5 = (temp_fv0 * 26.0f) + 26.0f;
@@ -814,7 +814,7 @@ void func_1515F850(s32 arg0, s32 arg1) {
         D_800DCD9C += (temp_ft5 - D_800DCD9C) * 0.5f;
         color[2] = (u8) (u32) D_800DCD9C;
     }
-    func_1515D4D4((s32) color[0], (s32) color[1], (s32) color[2], 0);
+    light_set_ambient((s32) color[0], (s32) color[1], (s32) color[2], 0);
 }
 void func_1515FB70(Game18A8F0State *arg0, Game18A8F0Selection *arg1) {
     s32 index;
@@ -862,8 +862,8 @@ void func_1515FC34(s32 actor, s32 arg1) {
 }
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void func_15145A50(u8 *);
-void func_1507CD64(u8 *, s32);
-s32 func_150AD960(s16, s16, s32, s32);
+void player_die(u8 *, s32);
+s32 math_approximate_distance(s16, s16, s32, s32);
 
 void func_1515FC60(Actor *actor, Zone *arg1) {
     s32 distance;
@@ -873,7 +873,7 @@ void func_1515FC60(Actor *actor, Zone *arg1) {
     if (actor->extension != 0 && actor->extension->deathStage == 0) {
         if (arg1->unk_1C.w != 0) {
             scaled = (f32)arg1->unk_1C.w * 0.01f;
-            distance = func_150AD960(arg1->x, arg1->z,
+            distance = math_approximate_distance(arg1->x, arg1->z,
                                      (s32)actor->x_position,
                                      (s32)actor->z_position);
             limit = (f32)arg1->halfWidth * scaled - (f32)actor->collisionRadius;
@@ -884,7 +884,7 @@ void func_1515FC60(Actor *actor, Zone *arg1) {
         func_1505D024(actor, 0x2F, 0, -1);
         func_15136C3C(actor, 1, 1, 1, 1, 0, 0xFF, 1);
         func_15145A50((u8 *)actor);
-        func_1507CD64((u8 *)actor, 6);
+        player_die((u8 *)actor, 6);
     }
 }
 

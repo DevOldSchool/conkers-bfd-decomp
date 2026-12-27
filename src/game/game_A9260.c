@@ -40,7 +40,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
         return;
     }
     if (arg2 != NULL) {
-        if (D_800C35EA[0] == 0) {
+        if (gCutsceneState[0] == 0) {
             if (gFrameTimeStep < 2.0f) {
                 arg1 = gFrameTimeStep * arg1;
             } else {
@@ -67,11 +67,11 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
         flags |= arg2->movementControl & 0xE;
         arg2->motionFlags &= 0xFFFB;
         gDebugActorIndex = arg2 - gActors;
-        D_800D154C = arg2;
+        gActorCurrent = arg2;
     }
     changed = 0;
-    if (arg2 != NULL && (D_800C35EA[arg3] != 1 || D_800C365E[arg3] != 0)) {
-        result = func_1506AD30(D_800D154C, time, 0);
+    if (arg2 != NULL && (gCutsceneState[arg3] != 1 || D_800C365E[arg3] != 0)) {
+        result = func_1506AD30(gActorCurrent, time, 0);
         if (result != 0.0f) {
             time = result;
         }
@@ -85,7 +85,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
                 arg2->events = 0;
                 arg0->speed = 0.0f;
             }
-            if (D_800C35EA[0] == 0) {
+            if (gCutsceneState[0] == 0) {
                 arg0->callback(time);
             }
             if (id != arg0->id) {
@@ -146,12 +146,12 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
     }
     if (arg2 != NULL) {
         if (changed) {
-            func_1506AD30(D_800D154C, arg0->time, 0);
+            func_1506AD30(gActorCurrent, arg0->time, 0);
         }
         arg2->animationTime = arg0->time;
     }
 }
-s32 func_150229E4(void *);
+s32 cutscene_controls_actor(void *);
 
 void func_1507C22C(s32 arg0) {
     s32 i;
@@ -163,7 +163,7 @@ void func_1507C22C(s32 arg0) {
         if (entry->interaction_state == 0) continue;
         if (entry->taskAttributes & 0x200) continue;
         if ((arg0 != 0) && (entry->drawType != 4)) continue;
-        if ((D_800C3638 != 0) && (D_800C3654[0] == 0) && (func_150229E4(entry) == 0)) continue;
+        if ((gCutsceneActorsOnly != 0) && (D_800C3654[0] == 0) && (cutscene_controls_actor(entry) == 0)) continue;
         animation = (s32)entry->animation;
         if ((animation != 0) && (entry->visibleFlags != 0)) {
             func_1507BDB0((GameA9260Anim *)animation, entry->timeScale, entry, arg0);

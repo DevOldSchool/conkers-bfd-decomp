@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 s32 func_150C16C0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
                   s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -39,20 +39,20 @@ s32 func_150C16C0(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     position.position.y = arg3;
     position.position.z = arg4;
     do {
-        angle = (func_150ADA20() % 13U) - 63;
+        angle = (random_u32() % 13U) - 63;
         angleSin = effect_cos_byte(angle);
         angleCos = effect_cos_byte(angle - 64);
         directionSin = effect_cos_byte(arg8);
         directionCos = effect_cos_byte(arg8 - 64);
-        speed = func_150ADA68() * 17.4f + 25.5f;
-        position.capacity = func_150ADA20() % 9U + 5;
-        position.timer = (func_150ADA20() & 0x3F) + 90;
-        motion.width = func_150ADA68() * 20.2f + 24.7f;
-        motion.gravity = func_150ADA68() * 0.2f + 0.4f;
+        speed = random_fraction() * 17.4f + 25.5f;
+        position.capacity = random_u32() % 9U + 5;
+        position.timer = (random_u32() & 0x3F) + 90;
+        motion.width = random_fraction() * 20.2f + 24.7f;
+        motion.gravity = random_fraction() * 0.2f + 0.4f;
         motion.velocity.x = speed * angleSin * directionCos;
         motion.velocity.y = -speed * angleCos;
         motion.velocity.z = speed * angleSin * directionSin;
-        func_15147DA0(&position, &motion, 0, 1, 5, 0, 0, 0, 0, 0, 0,
+        trail_effect_create_with_motion(&position, &motion, 0, 1, 5, 0, 0, 0, 0, 0, 0,
                       &descriptor, 0, arg14, 0);
         count--;
     } while (count != 0);

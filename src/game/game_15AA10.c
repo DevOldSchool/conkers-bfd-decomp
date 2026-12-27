@@ -9,33 +9,33 @@
 void camera_push_command(void *arg0, s32 arg1, void *arg2) {
     Camera *view = arg0;
 
-    D_800DC2B0[view->viewIndex].commands[D_800DC2B0[view->viewIndex].writeIndex].type = arg1;
-    D_800DC2B0[view->viewIndex].commands[D_800DC2B0[view->viewIndex].writeIndex].data.pointer = arg2;
-    D_800DC2B0[view->viewIndex].writeIndex++;
-    if (D_800DC2B0[view->viewIndex].writeIndex == 20) {
-        D_800DC2B0[view->viewIndex].writeIndex = 0;
+    gViewCommandQueues[view->viewIndex].commands[gViewCommandQueues[view->viewIndex].writeIndex].type = arg1;
+    gViewCommandQueues[view->viewIndex].commands[gViewCommandQueues[view->viewIndex].writeIndex].data.pointer = arg2;
+    gViewCommandQueues[view->viewIndex].writeIndex++;
+    if (gViewCommandQueues[view->viewIndex].writeIndex == 20) {
+        gViewCommandQueues[view->viewIndex].writeIndex = 0;
     }
 }
 
-ViewCommand *func_1512D604(u8 *arg0) {
+ViewCommand *camera_command_next(u8 *arg0) {
     Camera *view = (Camera *)arg0;
     ViewCommand *result;
 
-    result = &D_800DC2B0[view->viewIndex].commands[D_800DC2B0[view->viewIndex].readIndex++];
-    if (D_800DC2B0[view->viewIndex].readIndex == 20) {
-        D_800DC2B0[view->viewIndex].readIndex = 0;
+    result = &gViewCommandQueues[view->viewIndex].commands[gViewCommandQueues[view->viewIndex].readIndex++];
+    if (gViewCommandQueues[view->viewIndex].readIndex == 20) {
+        gViewCommandQueues[view->viewIndex].readIndex = 0;
     }
     return result;
 }
 void func_1512D66C(void *arg0) {
     Camera *view = arg0;
 
-    D_800DC2B0[view->viewIndex].readIndex = 0;
-    D_800DC2B0[view->viewIndex].writeIndex = 0;
+    gViewCommandQueues[view->viewIndex].readIndex = 0;
+    gViewCommandQueues[view->viewIndex].writeIndex = 0;
 }
 
-s32 func_1512D6B0(void *arg0) {
+s32 camera_command_is_empty(void *arg0) {
     Camera *view = arg0;
 
-    return D_800DC2B0[view->viewIndex].readIndex == D_800DC2B0[view->viewIndex].writeIndex;
+    return gViewCommandQueues[view->viewIndex].readIndex == gViewCommandQueues[view->viewIndex].writeIndex;
 }

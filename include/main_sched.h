@@ -14,7 +14,7 @@
 #include <PR/os_message.h>
 #include <PR/os_pfs.h>
 
-/* A listener of the scheduler thread, linked in the list at D_8003B234: the SDK OSScClient plus a flag word. */
+/* A listener of the scheduler thread, linked in the list at gSchedulerClients: the SDK OSScClient plus a flag word. */
 typedef struct SchedulerClient {
     struct SchedulerClient *next;
     OSMesgQueue *queue;
@@ -23,22 +23,22 @@ typedef struct SchedulerClient {
 
 extern u8 D_8002AAE0;
 extern u8 D_8002AAE4;
-extern u8 D_8002AC5C;
+extern u8 gShuttingDown;
 /* 0x230 bytes each in the ROM, as the note in globals.h says: do not use sizeof or fp2 to fp30. */
 extern OSThread D_80031AE0;
 extern OSThread piThread;
-extern OSMesgQueue D_8003B1E8;
+extern OSMesgQueue gGraphicsTaskQueue;
 extern OSMesgQueue D_8003B200;
-extern OSMesgQueue D_8003B218;
+extern OSMesgQueue gSchedulerQueue;
 extern OSMesgQueue *D_8003B230;
-extern SchedulerClient *D_8003B234;
-extern u8 D_8003B238;
+extern SchedulerClient *gSchedulerClients;
+extern u8 gRetraceCount;
 extern u8 D_8003B239;
 extern u8 D_8003B23A;
 extern u8 D_8003B240[];
 extern u8 D_80084064;
 extern OSPfs D_800BE760[4];
-extern OSMesgQueue D_800BE900;
+extern OSMesgQueue gSerialQueue;
 extern u8 D_800BE944[4];
 extern u8 D_800BE948[4];
 extern void *D_800BE990;

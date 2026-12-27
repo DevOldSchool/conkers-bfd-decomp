@@ -128,7 +128,7 @@ typedef struct Game3E890Object {
 } Game3E890Object;
 
 void *memcpy(void *, const void *, u32);
-void *func_1513D2F0(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
+void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
 void func_1501175C(Actor *owner, u8 arg1, s32 group) {
     Game3E890Object *created;
@@ -198,8 +198,8 @@ void func_1501175C(Actor *owner, u8 arg1, s32 group) {
             effect.unk_46 = 0;
             effect.unk_47 = 7;
             effect.visibility = 0;
-            mode = (func_150ADA20() & 1) ? 2 : 0;
-            state->effect = func_1513D2F0(&effect, &D_800A4AA0, 0, 0x25, 0,
+            mode = (random_u32() & 1) ? 2 : 0;
+            state->effect = beam_effect_create_with_colors(&effect, &gBeamDefaultColors, 0, 0x25, 0,
                                     0x1D, mode + 1, 0, 0, 0x5C, arg1, group);
             if (state->effect != NULL) {
                 memcpy(state->effect + 1, &motion, sizeof(motion));

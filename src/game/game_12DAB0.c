@@ -124,9 +124,9 @@ typedef struct Game12DAB0Beam {
 } Game12DAB0Beam;
 
 void *memcpy(void *, const void *, u32);
-s32 func_10010F30(s32, u16, u8, s16, s32);
-f32 func_150ADA68(void);
-void *func_15130374(SpriteEffectParams *, u8, s32, u8, s32);
+s32 sound_play_with_pan(s32, u16, u8, s16, s32);
+f32 random_fraction(void);
+void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 void *func_1513D4B8(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, u8, s32);
 s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
@@ -184,7 +184,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     state.field88 = 20.0f;
     state.field8C = 0.4f;
     if (owner->holder != NULL) {
-        state.sound = func_10010F30(0x4D0, 0x7D0, 0x40, 0, 0);
+        state.sound = sound_play_with_pan(0x4D0, 0x7D0, 0x40, 0, 0);
     } else {
         state.sound = 0;
     }
@@ -215,7 +215,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
     descriptor.intensity = 0xFF;
     descriptor.unk_46 = 0;
     descriptor.unk_47 = 6;
-    if ((beam = func_1513D4B8(&descriptor, &D_800A4AA0, 0x15, 0x1F, 0, 0x12, 0,
+    if ((beam = func_1513D4B8(&descriptor, &gBeamDefaultColors, 0x15, 0x1F, 0, 0x12, 0,
                               sizeof(Game12DAB0BeamState), arg13, group)) != NULL) {
         data = &beam->state;
         memcpy(data, &state, sizeof(Game12DAB0BeamState));
@@ -254,7 +254,7 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             glowDescriptor.intensity = 0xFF;
             glowDescriptor.unk_46 = 0;
             glowDescriptor.unk_47 = 6;
-            if ((data->glow = func_1513D4B8(&glowDescriptor, &D_800A4AA0, 0, 0, 0, 0x13, 0,
+            if ((data->glow = func_1513D4B8(&glowDescriptor, &gBeamDefaultColors, 0, 0, 0, 0x13, 0,
                                             sizeof(Game12DAB0GlowState), arg13, group)) != NULL) {
                 memcpy(&data->glow->state, &glow, sizeof(Game12DAB0GlowState));
             }
@@ -282,10 +282,10 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             spark.field08 = spark.field0C = 10.250001f;
             spark.field10 = spark.field14 = 2.7500002f;
             spark.parent = beam;
-            spark.angle18 = func_150ADA68() * 6.2831855f;
-            spark.angle1C = func_150ADA68() * 6.2831855f;
-            spark.speed20 = func_150ADA68() * 0.59999996f + -0.29999998f;
-            spark.speed24 = func_150ADA68() * 0.59999996f + -0.29999998f;
+            spark.angle18 = random_fraction() * 6.2831855f;
+            spark.angle1C = random_fraction() * 6.2831855f;
+            spark.speed20 = random_fraction() * 0.59999996f + -0.29999998f;
+            spark.speed24 = random_fraction() * 0.59999996f + -0.29999998f;
             sparkDescriptor.texture = 0x2B;
             sparkDescriptor.modes = 0x3303;
             sparkDescriptor.geometrySet = 0x200005;
@@ -318,15 +318,15 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             sparkDescriptor.fadeRate = 0xFF;
             sparkDescriptor.unk_22 = 1;
             sparkDescriptor.unk_24 = 1.0f;
-            sparkDescriptor.flags = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
-                                      ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
+            sparkDescriptor.flags = (hasLifetime ? 1 : 0) | ((random_u32() & 1) ? 0x40 : 0) |
+                                      ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
             sparkDescriptor.unk_60 = 6;
             sparkDescriptor.unk_61 = 6;
             sparkDescriptor.updateCallback = 0xB;
             sparkDescriptor.expiredCallback = -1;
             sparkDescriptor.drawCallback = 0;
             sparkDescriptor.callbackSet = 1;
-            if ((data->spark = func_15130374(&sparkDescriptor, 1, sizeof(Game12DAB0SparkState),
+            if ((data->spark = sprite_effect_create(&sparkDescriptor, 1, sizeof(Game12DAB0SparkState),
                                              arg13, group)) != NULL) {
                 memcpy(&data->spark->state, &spark, sizeof(Game12DAB0SparkState));
             }
@@ -423,15 +423,15 @@ Game12DAB0Beam *func_15100600(Game12DAB0Owner *owner, Vec3f *start, Vec3f *end, 
             puffDescriptor.fadeRate = 0xFF;
             puffDescriptor.unk_22 = 1;
             puffDescriptor.unk_24 = 1.0f;
-            puffDescriptor.flags = (hasLifetime ? 1 : 0) | ((func_150ADA20() & 1) ? 0x40 : 0) |
-                                     ((func_150ADA20() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
+            puffDescriptor.flags = (hasLifetime ? 1 : 0) | ((random_u32() & 1) ? 0x40 : 0) |
+                                     ((random_u32() & 1) ? 0x80 : 0) | 0x8000 | 0x4000;
             puffDescriptor.unk_60 = 6;
             puffDescriptor.unk_61 = 6;
             puffDescriptor.updateCallback = -1;
             puffDescriptor.expiredCallback = -1;
             puffDescriptor.drawCallback = 1;
             puffDescriptor.callbackSet = 5;
-            if ((data->puff = func_15130374(&puffDescriptor, 1, sizeof(Game12DAB0Link), arg13,
+            if ((data->puff = sprite_effect_create(&puffDescriptor, 1, sizeof(Game12DAB0Link), arg13,
                                             group)) != NULL) {
                 memcpy(&data->puff->link, &puffLink, sizeof(Game12DAB0Link));
             }

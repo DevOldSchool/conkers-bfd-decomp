@@ -19,7 +19,7 @@ typedef struct GameCD860Query {
 } GameCD860Query;
 
 Actor *actor_find_by_spawn_index(s32);
-s32 func_150A29C8(u32, u32);
+s32 zone_test_actor_by_index(u32, u32);
 s32 func_150A2D84(s32, s32);
 s32 func_150A2EE4(s32, s32);
 s32 func_150A2FA4(s32, s32);
@@ -82,7 +82,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
             if (actor == 0) {
                 return 0;
             }
-            result = func_150A29C8(actor - gActors, arg0);
+            result = zone_test_actor_by_index(actor - gActors, arg0);
         }
             break;
         case 0x9000:
@@ -100,7 +100,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 a, b, c, d;
 
         func_150A3330(arg0, &a, &b, &c, &d);
-        if (c != 0 && D_800C35EA[0] == 0) {
+        if (c != 0 && gCutsceneState[0] == 0) {
             return 1;
         }
         break;
@@ -109,7 +109,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         s32 a, b, c, d;
 
         func_150A3330(arg0, &a, &b, &c, &d);
-        if (c != 0 && D_800C35EA[0] == 1) {
+        if (c != 0 && gCutsceneState[0] == 1) {
             return 1;
         }
         break;
@@ -129,7 +129,7 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
 
         actor = gActors;
         for (index = 0; index < 25; index++, actor++) {
-            if (arg2->value == actor->interaction_state && func_150A29C8(index, arg0) == 0) {
+            if (arg2->value == actor->interaction_state && zone_test_actor_by_index(index, arg0) == 0) {
                 if (arg1 == 11) {
                     return actor->spawnIndex | 0x2000;
                 }
@@ -171,9 +171,9 @@ s32 func_150A04D8(s32 arg0, u32 arg1, GameCD860Query *arg2) {
         if (func_150A2CA4(arg0) == -1) {
             s32 index;
 
-            for (index = 0; index < D_8008FD90; index++) {
+            for (index = 0; index < gPlayerCount; index++) {
                 if (func_150A2D84(index, arg0) == 0) {
-                    if (D_800D3840 == 2) {
+                    if (gEventArgumentCount == 2) {
                         return 1;
                     }
                     if (arg2->flag != 0) {

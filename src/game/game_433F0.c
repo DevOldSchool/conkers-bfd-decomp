@@ -6,9 +6,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_next_compact_units.md
  */
 
-s8 func_151E5FAC(void);
+s8 player_get_count(void);
 
-void func_15015F40(s16 arg0, s32 arg1) {
+void multiplayer_update_flag(s16 arg0, s32 arg1) {
     switch (arg1) {
         case 0x1A:
         case 0x24:
@@ -18,11 +18,11 @@ void func_15015F40(s16 arg0, s32 arg1) {
         case 0x33:
         case 0x34:
         case 0x3F:
-            D_800BE616 = 1;
-            D_800BE9E8 = func_151E5FAC() - 1;
+            gMultiplayer = 1;
+            D_800BE9E8 = player_get_count() - 1;
             break;
         default:
-            D_800BE616 = 0;
+            gMultiplayer = 0;
             D_800BE9E8 = arg0 - 1;
             break;
     }
@@ -55,44 +55,44 @@ void func_15015FBC(s32 arg0, s32 arg1) {
     quarterB = arg1 >> 2;
     tripleB = quarterB * 3;
     tripleA = quarterA * 3;
-    D_800BE668[0][0][0] = halfA;
-    D_800BE668[0][0][1] = halfB;
-    D_800BE668[0][1][0] = halfA;
-    D_800BE668[0][1][1] = halfB;
-    D_800BE668[0][2][0] = halfA;
-    D_800BE668[0][2][1] = halfB;
-    D_800BE668[0][3][0] = halfA;
-    D_800BE668[0][3][1] = halfB;
-    D_800BE668[0][4][0] = halfA;
-    D_800BE668[0][4][1] = halfB;
-    D_800BE668[1][0][0] = halfA;
-    D_800BE668[1][0][1] = quarterB;
-    D_800BE668[1][1][0] = halfA;
-    D_800BE668[1][1][1] = tripleB;
-    D_800BE668[1][2][0] = halfA;
-    D_800BE668[1][2][1] = halfB;
-    D_800BE668[1][3][0] = 0;
-    D_800BE668[1][3][1] = 0;
-    D_800BE668[1][4][0] = 0;
-    D_800BE668[1][4][1] = 0;
-    D_800BE668[2][0][0] = quarterA;
-    D_800BE668[2][0][1] = quarterB;
-    D_800BE668[2][1][0] = tripleA;
-    D_800BE668[2][1][1] = quarterB;
-    D_800BE668[2][2][0] = halfA;
-    D_800BE668[2][2][1] = tripleB;
-    D_800BE668[2][3][0] = halfA;
-    D_800BE668[2][3][1] = halfB;
-    D_800BE668[2][4][0] = 0;
-    D_800BE668[2][4][1] = 0;
-    D_800BE668[3][0][0] = quarterA;
-    D_800BE668[3][0][1] = quarterB;
-    D_800BE668[3][1][0] = tripleA;
-    D_800BE668[3][1][1] = quarterB;
-    D_800BE668[3][2][0] = quarterA;
-    D_800BE668[3][2][1] = tripleB;
-    D_800BE668[3][3][0] = tripleA;
-    D_800BE668[3][3][1] = tripleB;
-    D_800BE668[3][4][0] = halfA;
-    D_800BE668[3][4][1] = halfB;
+    gViewCenters[0][0][0] = halfA;
+    gViewCenters[0][0][1] = halfB;
+    gViewCenters[0][1][0] = halfA;
+    gViewCenters[0][1][1] = halfB;
+    gViewCenters[0][2][0] = halfA;
+    gViewCenters[0][2][1] = halfB;
+    gViewCenters[0][3][0] = halfA;
+    gViewCenters[0][3][1] = halfB;
+    gViewCenters[0][4][0] = halfA;
+    gViewCenters[0][4][1] = halfB;
+    gViewCenters[1][0][0] = halfA;
+    gViewCenters[1][0][1] = quarterB;
+    gViewCenters[1][1][0] = halfA;
+    gViewCenters[1][1][1] = tripleB;
+    gViewCenters[1][2][0] = halfA;
+    gViewCenters[1][2][1] = halfB;
+    gViewCenters[1][3][0] = 0;
+    gViewCenters[1][3][1] = 0;
+    gViewCenters[1][4][0] = 0;
+    gViewCenters[1][4][1] = 0;
+    gViewCenters[2][0][0] = quarterA;
+    gViewCenters[2][0][1] = quarterB;
+    gViewCenters[2][1][0] = tripleA;
+    gViewCenters[2][1][1] = quarterB;
+    gViewCenters[2][2][0] = halfA;
+    gViewCenters[2][2][1] = tripleB;
+    gViewCenters[2][3][0] = halfA;
+    gViewCenters[2][3][1] = halfB;
+    gViewCenters[2][4][0] = 0;
+    gViewCenters[2][4][1] = 0;
+    gViewCenters[3][0][0] = quarterA;
+    gViewCenters[3][0][1] = quarterB;
+    gViewCenters[3][1][0] = tripleA;
+    gViewCenters[3][1][1] = quarterB;
+    gViewCenters[3][2][0] = quarterA;
+    gViewCenters[3][2][1] = tripleB;
+    gViewCenters[3][3][0] = tripleA;
+    gViewCenters[3][3][1] = tripleB;
+    gViewCenters[3][4][0] = halfA;
+    gViewCenters[3][4][1] = halfB;
 }

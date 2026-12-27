@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_scene_setup_emission_controller.md
  */
 
-f32 func_15047D60(f32);
-f32 func_15047C00(f32);
+f32 sinf(f32);
+f32 cosf(f32);
 
 void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f32 arg6, s16 arg7,
                    s16 arg8, s16 arg9, s16 arg10, s16 arg11, s16 arg12, s16 arg13, s16 arg14, u8 arg15,
@@ -31,15 +31,15 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
 
     initialHeight = arg3;
     arg6 += 180.0f;
-    arg6 += (s32)(func_150ADA20() % arg7 - (arg7 >> 1));
+    arg6 += (s32)(random_u32() % arg7 - (arg7 >> 1));
     angle = arg6 * 0.017453292f;
-    sine = func_15047D60(angle);
-    cosine = func_15047C00(angle);
+    sine = sinf(angle);
+    cosine = cosf(angle);
     speed = arg10;
     if (arg11 == 0) {
         arg11 = 1;
     }
-    speed += (s32)(func_150ADA20() % arg11 - (arg11 >> 1));
+    speed += (s32)(random_u32() % arg11 - (arg11 >> 1));
     // RULE-EXCEPTION: once-used copy, magnitude holds its own slot of the reference frame (addiu sp,sp,-144); using speed directly gives frame 0x88 and scores 3981; an unused local in its place restores the frame but scores 3206; `magnitude = speed + (s32)(...)` scores 3194
     magnitude = speed;
     radius = arg12;
@@ -50,7 +50,7 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
     arg4 = deltaZ;
     arg3++;
     lifetime = arg8;
-    lifetime += (s32)(func_150ADA20() % arg9 - (arg9 >> 1));
+    lifetime += (s32)(random_u32() % arg9 - (arg9 >> 1));
     switch (arg1) {
         case 2:
             red = 0x68;
@@ -83,7 +83,7 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
     packet.scaleY = arg14;
     packet.lifetime = 0x190;
     packet.fade = 0;
-    packet.unk_2B = func_150ADA20();
+    packet.unk_2B = random_u32();
     packet.red = red;
     packet.green = green;
     packet.blue = blue;
@@ -160,15 +160,15 @@ void func_151B9964(Game1E6B40Pulse *arg0) {
     if (height >= value) {
         arg0->contact = 0;
         if (mode == 0) {
-            rnd = func_150ADA20() & 0xFF;
+            rnd = random_u32() & 0xFF;
             if (rnd < 0x40) {
                 func_15171D4C((f32)arg0->x, (f32)height, (f32)arg0->z,
                     0xA, 0, 0x13, 0.0f, 0, 0x32, 0xF, 0x100, 0,
                     arg0->owner, arg0->kind);
             }
-            chance = func_150ADA20() & 0xFF;
+            chance = random_u32() & 0xFF;
             if (chance < 0xF) {
-                func_150ADA20();
+                random_u32();
                 sound_play(0x70, 0x1388, 0, 0, 0, arg0->x, height, arg0->z, 0x1F4, 0x7D0);
             }
         }

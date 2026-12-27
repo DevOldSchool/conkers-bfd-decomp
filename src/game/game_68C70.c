@@ -70,7 +70,7 @@ void func_1503B7C0(Actor *arg0) {
     ((Game68C70Nested *)arg0->extension)->field_11C = memory_alloc(0x50, 1, 0, 0);
     bzero(((Game68C70Nested *)arg0->extension)->field_11C, 0x50);
     ((Game68C70Nested *)arg0->extension)->field_11C->field_44 = 30.0f;
-    ((Game68C70Nested *)arg0->extension)->field_11C->field_4C = (s16)(func_150ADA20() % 30U);
+    ((Game68C70Nested *)arg0->extension)->field_11C->field_4C = (s16)(random_u32() % 30U);
 }
 
 typedef struct Game68C70Status {
@@ -114,8 +114,8 @@ s32 func_1503B95C(s32 arg0, Game68C70Leaf *arg1) {
     return 1;
 }
 s32 func_1503B95C(s32, struct Game68C70Leaf *);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 f32 func_15048360(f32);
 f32 math_atan2(f32, f32);
 f32 math_angle_difference(f32, f32);
@@ -187,7 +187,7 @@ void func_1503B9BC(s32 arg0) {
         } else {
             reset = 0;
         }
-        if (*(s32 *)D_800DBFF4 != 0 || actor->snapUpdates != 0) {
+        if (*(s32 *)gCameraSnapFrames != 0 || actor->snapUpdates != 0) {
             reset = 1;
         }
         if (reset) {
@@ -195,11 +195,11 @@ void func_1503B9BC(s32 arg0) {
             leaf->field_3C = 0.0f;
             leaf->field_40 = 0.0f;
             leaf->field_48 = 100.0f;
-            leaf->field_4C = func_150ADA20() % 30U;
+            leaf->field_4C = random_u32() % 30U;
         }
         if (state == 0) {
             if (leaf->field_4E > gFrameTicks) {
-                if (D_800BEAC0 == 0) {
+                if (gPaused == 0) {
                     leaf->field_4E -= gFrameTicks;
                 }
                 state = 2;
@@ -241,8 +241,8 @@ void func_1503B9BC(s32 arg0) {
         if (actor->heightAboveGround > 3.0f) {
             x *= 0.5f;
         }
-        bob = func_15047D60(leaf->field_3C * 0.017453292f) * x;
-        if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
+        bob = sinf(leaf->field_3C * 0.017453292f) * x;
+        if (gPaused == 0 && gFrameTimeDivisor == 0) {
             leaf->field_3C += x;
             if (leaf->field_3C >= 360.0f) {
                 leaf->field_3C -= 360.0f;
@@ -252,7 +252,7 @@ void func_1503B9BC(s32 arg0) {
         // segment z. It is only in temporaries here (0x1503BF14); the one trace is that the loop's z gets
         // $f18 and its y $f20 (0x1503C76C, 0x1503C760), which needs z to appear first. The ROM does not show which local
         // was shared: amount, lift or heading in its place scores 120, a separate local 1158 (frame 0x158, not 0x150).
-        z = func_15047D60((leaf->field_3C + 180.0f) * 0.017453292f) * x;
+        z = sinf((leaf->field_3C + 180.0f) * 0.017453292f) * x;
         offsets[0][1] += bob;
         offsets[4][1] += z;
         target = (Game68C70Target *)actor->camera;
@@ -294,8 +294,8 @@ void func_1503B9BC(s32 arg0) {
         if (actor->animationId.uh == 0x122 || actor->animationId.uh == 0x128 || actor->animationId.uh == 0x129 || actor->animationId.uh == 0x12A) {
             heading -= 0.7853982f;
         }
-        sinH = func_15047D60(heading);
-        cosH = func_15047C00(heading);
+        sinH = sinf(heading);
+        cosH = cosf(heading);
         anim = gActors[arg0].animationId.uh;
         if (anim == 0x24 || anim == 0x22 || anim == 0xD1) {
             D_800C4008[1] = leaf->points[0][1];
@@ -309,7 +309,7 @@ void func_1503B9BC(s32 arg0) {
             x = actor->xz_velocity;
             x = (x < 0.0f) ? 0.0f : ((x > 30.0f) ? 30.0f : x);
             amount = 60.0f - 2.0f * x;
-            if (D_800C35EA[0] == 1 && D_800C3C9D < 100) {
+            if (gCutsceneState[0] == 1 && D_800C3C9D < 100) {
                 amount *= D_800C3C9D;
                 amount *= 0.01f;
             }
@@ -337,13 +337,13 @@ void func_1503B9BC(s32 arg0) {
                     leaf->field_4C -= gFrameTicks;
                     if (leaf->field_4C <= 0) {
                         leaf->field_40 = 0.0f;
-                        leaf->field_48 = func_150ADA20() % 100U;
+                        leaf->field_48 = random_u32() % 100U;
                         // RULE-EXCEPTION: variable reuse (ruling of 2026-12-25): amount holds the lift
                         // scale (0x1503C2A8), then this drift rate (0x1503C4B4), both in $f24. A separate local
                         // grows the 0x150 frame to 0x158 (score 1148). The ROM does not show which local was
                         // shared: bob in its place scores 85.
-                        amount = func_150ADA20() % 10U + 10;
-                        if (func_150ADA20() & 1) {
+                        amount = random_u32() % 10U + 10;
+                        if (random_u32() & 1) {
                             leaf->field_44 = amount;
                         } else {
                             leaf->field_44 = -amount;
@@ -351,13 +351,13 @@ void func_1503B9BC(s32 arg0) {
                         leaf->field_4C = 0;
                     }
                 } else {
-                    bob = func_15047D60(leaf->field_40 * 0.017453292f) * leaf->field_48;
-                    lift = func_15047D60((leaf->field_40 + 30.0f) * 0.017453292f) * leaf->field_48 * 5.0f;
+                    bob = sinf(leaf->field_40 * 0.017453292f) * leaf->field_48;
+                    lift = sinf((leaf->field_40 + 30.0f) * 0.017453292f) * leaf->field_48 * 5.0f;
                     offsets[4][0] += cosH * lift;
                     offsets[0][0] += cosH * bob;
                     offsets[4][2] += -sinH * lift;
                     offsets[0][2] += -sinH * bob;
-                    if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0 && !steered) {
+                    if (gPaused == 0 && gFrameTimeDivisor == 0 && !steered) {
                         leaf->field_40 += leaf->field_44;
                         if (leaf->field_40 > 360.0f || leaf->field_40 < -360.0f) {
                             if (fabsf(leaf->field_44) > 15.0f) {
@@ -369,12 +369,12 @@ void func_1503B9BC(s32 arg0) {
                                     leaf->field_40 += 360.0f;
                                 }
                             } else {
-                                leaf->field_4C = func_150ADA20() % 200U;
+                                leaf->field_4C = random_u32() % 200U;
                             }
                         }
                     }
                 }
-            } else if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
+            } else if (gPaused == 0 && gFrameTimeDivisor == 0) {
                 leaf->field_4C = 200;
             }
         }
@@ -406,7 +406,7 @@ void func_1503B9BC(s32 arg0) {
             goal[0] = leaf->points[i][0] + lengths[i] * x * actor->xz_scale;
             goal[1] = leaf->points[i][1] + lengths[i] * y * actor->y_scale;
             goal[2] = leaf->points[i][2] + lengths[i] * z * actor->xz_scale;
-            if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0) {
+            if (gPaused == 0 && gFrameTimeDivisor == 0) {
                 delta = goal[0] - leaf->points[j][0];
                 if (!reset) {
                     delta *= D_80098710[i];
@@ -432,7 +432,7 @@ void func_1503B9BC(s32 arg0) {
             dir[2] *= inv;
             bend = func_15048360(x * dir[0] + y * dir[1] + z * dir[2]);
             bend = fabsf(bend * 57.295776f);
-            if (D_800BEAC0 == 0 && gFrameTimeDivisor == 0 && D_80098730[i] < bend) {
+            if (gPaused == 0 && gFrameTimeDivisor == 0 && D_80098730[i] < bend) {
                 factor = D_80098730[i] / bend;
                 factor = 1.0f - factor;
                 if (reset) {

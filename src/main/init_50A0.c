@@ -48,28 +48,28 @@ static OSMesgQueue D_8003B9D0;
 static OSMesg D_8003B9E8[2];
 static SchedulerThread D_8003B9F0;
 
-void func_800050A0(OSMesgQueue *queue) {
+void scheduler_init(OSMesgQueue *queue) {
     D_8003B260[0] = 0xFEFEFEFE;
-    D_8003B234 = 0;
+    gSchedulerClients = 0;
     D_8003B230 = queue;
-    D_8003B238 = 0xFF;
+    gRetraceCount = 0xFF;
     D_8003B239 = 0;
     D_8003B23A = 0;
-    osCreateMesgQueue(&D_8003B1E8, D_8003B660, 3);
+    osCreateMesgQueue(&gGraphicsTaskQueue, D_8003B660, 3);
     osCreateMesgQueue(&D_8003B200, D_8003B670, 1);
-    osCreateMesgQueue(&D_8003B218, D_8003B680, 8);
+    osCreateMesgQueue(&gSchedulerQueue, D_8003B680, 8);
     func_800039C0();
-    osViSetEvent(&D_8003B218, 0, 1);
-    func_800237C0(9, &D_8003B218, (OSMesg)1);
-    func_800237C0(4, &D_8003B218, (OSMesg)2);
+    osViSetEvent(&gSchedulerQueue, 0, 1);
+    func_800237C0(9, &gSchedulerQueue, (OSMesg)1);
+    func_800237C0(4, &gSchedulerQueue, (OSMesg)2);
     func_800037F0(&D_8003B6A0.thread, 0x14, D_100049E0, 0, &D_8003B260[0x80], 13);
     osStartThread(&D_8003B6A0.thread);
 }
 
-void func_800051C8(SchedulerClient *client, OSMesgQueue *queue) {
+void scheduler_add_client(SchedulerClient *client, OSMesgQueue *queue) {
     client->queue = queue;
-    client->next = D_8003B234;
-    D_8003B234 = client;
+    client->next = gSchedulerClients;
+    gSchedulerClients = client;
 }
 
 void func_800051E8(void) {
@@ -94,7 +94,7 @@ void func_800052A0(void *argument) {
     if (__osShutdown == 0) {
         osRecvMesg(&D_8003B9D0, &message, 1);
     }
-    D_8002AC5C = 1;
+    gShuttingDown = 1;
     osStopThread(&piThread);
     osStopThread(&D_80031AE0);
     func_800093CC();
@@ -104,11 +104,11 @@ void func_800052A0(void *argument) {
     osSetThreadPri(0, 11);
     if (D_8002AAE4 != 0) {
         if (D_80084064 == 0) {
-            osRecvMesg(&D_800BE900, &D_800BE990, 1);
+            osRecvMesg(&gSerialQueue, &D_800BE990, 1);
         }
         for (i = 0; i < 4; i++) {
             if (D_800BE944[i] != 0) {
-                func_800057E0(&D_800BE900, &D_800BE760[i], i);
+                func_800057E0(&gSerialQueue, &D_800BE760[i], i);
                 func_80005570(&D_800BE760[i]);
                 D_800BE948[i] = 0;
             }

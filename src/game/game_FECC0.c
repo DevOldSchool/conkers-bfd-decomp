@@ -9,11 +9,11 @@
  */
 
 typedef struct GameFECC0Command { u32 w0, w1; } GameFECC0Command;
-void *func_1501A490(void *, s16, s32, s32, s32, s32);
-void *func_1501A680(void *);
+void *view_set_scissor(void *, s16, s32, s32, s32, s32);
+void *render_set_color_image(void *);
 s32 func_150950D4(s32, ResolvedTexture *, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_150A7790(void *, s32);
-void func_150A7A48(void *, void *, void *);
+void matrix_to_fixed(void *, s32);
+void matrix_multiply(void *, void *, void *);
 void func_151102CC(void *, f32, f32, f32);
 
 GameFECC0Command *func_150D1810(GameFECC0Command *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, s32 arg5, f32 arg6) {
@@ -42,17 +42,17 @@ GameFECC0Command *func_150D1810(GameFECC0Command *arg0, s32 arg1, s32 arg2, s32 
     { GameFECC0Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
     { GameFECC0Command *command = arg0++; command->w0 = 0xEF082C0F; command->w1 = 0x0F0A4004; }
     { GameFECC0Command *command = arg0++; command->w0 = 0xFCFFFFFF; command->w1 = 0xFFFCF279; }
-    arg0 = func_1501A490(arg0, gViewCurrent, 0, 0, 0, 0);
-    arg0 = func_1501A680(arg0);
+    arg0 = view_set_scissor(arg0, gViewCurrent, 0, 0, 0, 0);
+    arg0 = render_set_color_image(arg0);
     arg0 = (GameFECC0Command *) func_150950D4((s32) arg0, &sp64, 0, 0, 0, 0, 2, 0x100, 0x100, 3);
     func_151102CC(spC0, 0.0f, 0.0f, arg6);
-    func_150A7A48(spC0, D_800BE628[gViewCurrent].matrix, sp80);
-    func_150A7790(sp80, (s32) (D_800DBEB0 + (((gViewCurrent * 2) + gFrameBufferIndex) << 6)));
+    matrix_multiply(spC0, gViews[gViewCurrent].matrix, sp80);
+    matrix_to_fixed(sp80, (s32) (D_800DBEB0 + (((gViewCurrent * 2) + gFrameBufferIndex) << 6)));
     scroll = (s32) (arg4 * 81.0f);
     { GameFECC0Command *command = arg0++; command->w0 = 0xDA380007; command->w1 = (u32) (D_800DBEB0 + (((gViewCurrent * 2) + gFrameBufferIndex) << 6)); }
     { GameFECC0Command *command = arg0++; command->w0 = 0xDA380003; command->w1 = (u32) &gMatrixIdentity; }
-    { GameFECC0Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = D_800BE628[gViewCurrent].normalization; }
-    vertices = D_800DBE88[gViewCurrent][gFrameBufferIndex];
+    { GameFECC0Command *command = arg0++; command->w0 = 0xDB0E0000; command->w1 = gViews[gViewCurrent].normalization; }
+    vertices = gSkyVertices[gViewCurrent][gFrameBufferIndex];
     vertices[1].v.tc[1] = ((sp7C + 0x100) << 5) + scroll;
     vertices[0].v.tc[1] = ((sp7C + 0x100) << 5) + scroll;
     vertices[3].v.tc[1] = ((sp78 + 0x1FF) << 5) + scroll;

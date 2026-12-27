@@ -8,7 +8,7 @@
  */
 
 void func_150175E0(void) {
-    if ((D_800BE616 == 0) && !(gTaskDoneBits[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
+    if ((gMultiplayer == 0) && !(gTaskDoneBits[TASK_THE_TABLE_PROBLEM >> 3] & (1 << (TASK_THE_TABLE_PROBLEM & 7)))) {
         D_800D2457 = D_800D2456 = 3;
         return;
     }
@@ -44,6 +44,6 @@ void func_15017640(void) {
     }
     D_800D24C0 = 0;
 
-    bzero(&D_800D24C8, 0xC0, D_800D2438);
+    bzero(&gAirGauge, 0xC0, D_800D2438);
     guPerspective(&D_800D23D0, &D_800D2454, 50.0f, 60.6f, 53.0f, 20000.0f, 1.0f);
 }

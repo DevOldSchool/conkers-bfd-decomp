@@ -6,13 +6,13 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_system_wrapper_boundaries.md
  */
 
-void func_80003BD0(void) {
-    D_800380B4 = &D_800E9D10.header;
-    D_800380B4->next = 0;
-    D_800380B4->prev = 0;
-    D_800380B4->taggedSize = D_80038098 - (u32)&D_800E9D10 - 0x14;
-    ((AllocatorFreeBlock *)D_800380B4)->nextFree = 0;
-    ((AllocatorFreeBlock *)D_800380B4)->prevFree = 0;
-    D_800380B8 = D_800380BC = (AllocatorFreeBlock *)D_800380B4;
-    D_800380B0 = (AllocatorFreeBlock *)D_800380B4;
+void memory_init(void) {
+    gHeapFirstBlock = &gHeapStart.header;
+    gHeapFirstBlock->next = 0;
+    gHeapFirstBlock->prev = 0;
+    gHeapFirstBlock->taggedSize = gHeapEnd - (u32)&gHeapStart - 0x14;
+    ((AllocatorFreeBlock *)gHeapFirstBlock)->nextFree = 0;
+    ((AllocatorFreeBlock *)gHeapFirstBlock)->prevFree = 0;
+    gHeapFreeHead = gHeapFreeTail = (AllocatorFreeBlock *)gHeapFirstBlock;
+    D_800380B0 = (AllocatorFreeBlock *)gHeapFirstBlock;
 }

@@ -61,8 +61,8 @@ void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
         effect->fieldE = (s16)arg1;
     }
 }
-void func_10010F30(s32, s32, s32, s32, s32);
-PointLight *func_1515D5F8(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
+PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
 void func_1515589C(Game182C30Effect *arg0) {
     u32 index;
@@ -85,7 +85,7 @@ void func_1515589C(Game182C30Effect *arg0) {
             kind != 0x2C && owner[0x197] == 0 && kind != 0 && kind != 0x1F && actor->in_water == 0) {
             arg0->field11 = 1;
             arg0->fieldE = 0x78;
-            func_10010F30(0x1EB, 0x7FFF, 0x40, 0, 0);
+            sound_play_with_pan(0x1EB, 0x7FFF, 0x40, 0, 0);
         } else if (arg0->field14 != NULL) {
             func_1515F10C(arg0->field14);
             arg0->field14 = NULL;
@@ -113,7 +113,7 @@ void func_1515589C(Game182C30Effect *arg0) {
                 (actor->y_position + 160.0f + arg0->field98 + height) + math_sin_byte(arg0->field12) * 15.0f;
             arg0->field14->position[2] = actor->z_position;
         } else {
-            arg0->field14 = func_1515D5F8(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
+            arg0->field14 = point_light_create(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
         }
         break;
     case 2:
@@ -141,7 +141,7 @@ void func_1515589C(Game182C30Effect *arg0) {
                 (actor->y_position + 160.0f) + math_sin_byte(arg0->field12) * 15.0f;
             arg0->field14->position[2] = actor->z_position;
         } else {
-            arg0->field14 = func_1515D5F8(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
+            arg0->field14 = point_light_create(0, 0, 0, 2, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0);
         }
         break;
     }
@@ -189,7 +189,7 @@ void func_15155EF8(Game182C30Effect *arg0) {
     if (temp_a1->field14 != 0) {
         func_1515F10C(temp_a1->field14);
     }
-    func_15169804(temp_a1);
+    effect_free_later(temp_a1);
     func_1518CA04(0xA6);
 }
 /* Call context: func_15155FD4: unique active project prototype */

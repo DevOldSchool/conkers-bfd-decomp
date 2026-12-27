@@ -19,16 +19,16 @@ const u8 D_8009DEB4[4] = { 2, 1, 0, 0 };
 const u8 D_8009DEB8[4] = { 1, 1, 2, 2 };
 const u8 D_8009DEBC[4] = { 2, 2, 2, 3 };
 
-void func_150A7A48(void *, void *, void *);
+void matrix_multiply(void *, void *, void *);
 void guMtxL2F(void *, s32);
 
 void func_15094EA0(s32 arg0) {
     u8 sp58[0x40];
     u8 sp18[0x40];
 
-    guMtxL2F(sp58, (s32)(D_800DC2A0[gFrameBufferIndex] + (arg0 << 6)));
-    guMtxL2F(sp18, (s32)&D_800BE628[arg0].matrices[gFrameBufferIndex]);
-    func_150A7A48(sp58, sp18, D_800D2CA8 + arg0 * 0x40);
+    guMtxL2F(sp58, (s32)(gViewMatrices[gFrameBufferIndex] + (arg0 << 6)));
+    guMtxL2F(sp18, (s32)&gViews[arg0].matrices[gFrameBufferIndex]);
+    matrix_multiply(sp58, sp18, D_800D2CA8 + arg0 * 0x40);
 }
 
 typedef struct GameC2350Command {
@@ -43,16 +43,16 @@ GameC2350Command *func_15094F40(GameC2350Command *arg0) {
 }
 struct GameC2350Owner;
 
-void func_15095060(TextureSource *, s32, struct GameC2350Owner *);
+void texture_source_resolve(TextureSource *, s32, struct GameC2350Owner *);
 s32 func_150950D4(Gfx *, ResolvedTexture *, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_15094F70(s32 arg0, TextureSource *arg1, s32 arg2, struct GameC2350Owner *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
-    func_15095060(arg1, arg2, arg3);
-    return func_150950D4((Gfx *)arg0, &D_800D2C90, arg4, arg5, 0, arg6, arg7, 0x100, 0x100, arg8);
+s32 texture_source_load(s32 arg0, TextureSource *arg1, s32 arg2, struct GameC2350Owner *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
+    texture_source_resolve(arg1, arg2, arg3);
+    return func_150950D4((Gfx *)arg0, &gResolvedTexture, arg4, arg5, 0, arg6, arg7, 0x100, 0x100, arg8);
 }
 s32 func_15094FE8(s32 arg0, TextureSource *arg1, s32 arg2, struct GameC2350Owner *arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9, s32 arg10) {
-    func_15095060(arg1, arg2, arg3);
-    return func_150950D4((Gfx *)arg0, &D_800D2C90, arg4, arg5, 0, arg6, arg7, arg8, arg9, arg10);
+    texture_source_resolve(arg1, arg2, arg3);
+    return func_150950D4((Gfx *)arg0, &gResolvedTexture, arg4, arg5, 0, arg6, arg7, arg8, arg9, arg10);
 }
 
 typedef struct GameC2350Owner {
@@ -67,26 +67,26 @@ typedef struct GameC2350Owner {
     ResolvedTexture *field_10;
 } GameC2350Owner;
 
-void func_15095060(TextureSource *arg0, s32 arg1, GameC2350Owner *arg2) {
+void texture_source_resolve(TextureSource *arg0, s32 arg1, GameC2350Owner *arg2) {
     u32 data;
 
     if (arg2 != 0) {
-        arg2->field_10 = &D_800D2C90;
+        arg2->field_10 = &gResolvedTexture;
     }
     data = arg0->image.id;
     if (data < 0x10000000U) {
-        D_800D2C90.image = data;
+        gResolvedTexture.image = data;
     } else {
-        D_800D2C90.image = ((u32 *)data)[arg1 >> 8];
+        gResolvedTexture.image = ((u32 *)data)[arg1 >> 8];
     }
-    D_800D2C90.width = arg0->width;
-    D_800D2C90.height = arg0->height;
-    D_800D2C90.format = arg0->format;
-    D_800D2C90.size = arg0->size;
-    D_800D2C90.frames = arg0->frames;
+    gResolvedTexture.width = arg0->width;
+    gResolvedTexture.height = arg0->height;
+    gResolvedTexture.format = arg0->format;
+    gResolvedTexture.size = arg0->size;
+    gResolvedTexture.frames = arg0->frames;
 }
-/* Call context: func_1510D0EC: unique active project prototype */
-s32 func_1510D0EC(s32, s32 *, s32, s32);
+/* Call context: flat_asset_load: unique active project prototype */
+s32 flat_asset_load(s32, s32 *, s32, s32);
 
 s32 func_150950D4(Gfx *arg0, ResolvedTexture *arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9) {
     s32 width;
@@ -106,7 +106,7 @@ s32 func_150950D4(Gfx *arg0, ResolvedTexture *arg1, s32 arg2, s32 arg3, s32 arg4
     size >>= D_8009DEB4[arg1->size];
     D_800D2CA0 = arg1->image;
     if (D_800D2CA0 < 0x10000000U) {
-        D_800D2CA0 = func_1510D0EC(D_800D2CA0, NULL, arg9, 0);
+        D_800D2CA0 = flat_asset_load(D_800D2CA0, NULL, arg9, 0);
     }
     if (D_800D2CA0 != 0x80000000) {
         D_800D2CA0 += (size + size) * arg4;
@@ -153,32 +153,32 @@ s32 func_150950D4(Gfx *arg0, ResolvedTexture *arg1, s32 arg2, s32 arg3, s32 arg4
         gDPSetTextureImage(arg0++, G_IM_FMT_RGBA, G_IM_SIZ_16b, 1, D_800D2CA0 + (arg1->width * arg1->height * bits) / 8);
         gDPLoadSync(arg0++);
         gDPLoadTLUTCmd(arg0++, G_TX_LOADTILE - 1, count);
-        D_800D2C9C = 0x8000;
+        gTextureLutMode = 0x8000;
     } else {
-        D_800D2C9C = 0;
+        gTextureLutMode = 0;
     }
     return (s32)arg0;
 }
-void func_150A7A00(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
+void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
 s32 func_1509563C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4,
                   f32 *arg5, f32 *arg6, f32 arg7) {
     f32 x;
     f32 y;
 
-    func_150A7A00((void *)((u32)D_800D2CA8 + ((u32)gViewCurrent << 6)), arg0, arg1, arg2,
+    matrix_transform_point_w((void *)((u32)D_800D2CA8 + ((u32)gViewCurrent << 6)), arg0, arg1, arg2,
                   arg3, arg4, arg5, arg6);
     arg1 = *arg6;
-    if ((arg7 <= arg1) || (arg1 <= D_800D9B20)) {
+    if ((arg7 <= arg1) || (arg1 <= gNearPlane)) {
         return 0;
     }
     arg0 = 1.0f / arg1;
     x = *arg3;
     y = *arg4;
-    x = (D_800BE628[gViewCurrent].field0C + 5.0f) * x * arg0;
-    y = (D_800BE628[gViewCurrent].field10 + 5.0f) * y * arg0;
-    x += D_800BE628[gViewCurrent].center_x;
-    y = D_800BE628[gViewCurrent].center_y - y;
+    x = (gViews[gViewCurrent].field0C + 5.0f) * x * arg0;
+    y = (gViews[gViewCurrent].field10 + 5.0f) * y * arg0;
+    x += gViews[gViewCurrent].center_x;
+    y = gViews[gViewCurrent].center_y - y;
     *arg3 = x;
     *arg4 = y;
     return 1;
@@ -197,11 +197,11 @@ GameC2350Command *func_15095760(GameC2350Command *arg0, s16 *input) {
         return arg0;
     }
     { GameC2350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
-    { GameC2350Command *command = arg0++; command->w0 = _SHIFTL(0xEE, 24, 8); command->w1 = _SHIFTL((s32)((sp3C / sp38 * D_800BE628[gViewCurrent].viewports[gFrameBufferIndex].vp.vscale[2] + D_800BE628[gViewCurrent].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 16, 16) | _SHIFTL(0, 0, 16); }
+    { GameC2350Command *command = arg0++; command->w0 = _SHIFTL(0xEE, 24, 8); command->w1 = _SHIFTL((s32)((sp3C / sp38 * gViews[gViewCurrent].viewports[gFrameBufferIndex].vp.vscale[2] + gViews[gViewCurrent].viewports[gFrameBufferIndex].vp.vtrans[2]) * 32.0f), 16, 16) | _SHIFTL(0, 0, 16); }
     return (GameC2350Command *)func_15095A90((s32)arg0, input, sp44, sp40, sp38, 1, 0, 0, 0);
 }
 s32 func_1509563C(f32, f32, f32, f32 *, f32 *, f32 *, f32 *, f32); /* extern */
-void func_15095B08(void *, f32, f32, f32, s32, s32 *);
+void sprite_compute_screen_rect(void *, f32, f32, f32, s32, s32 *);
 
 GameC2350Command *func_150958B0(GameC2350Command *arg0, s16 *arg1, s32 *arg2) {
     f32 sp44;
@@ -213,7 +213,7 @@ GameC2350Command *func_150958B0(GameC2350Command *arg0, s16 *arg1, s32 *arg2) {
         *arg2 = 0;
         return arg0;
     }
-    func_15095B08(arg1, sp44, sp40, sp38, 1, arg2);
+    sprite_compute_screen_rect(arg1, sp44, sp40, sp38, 1, arg2);
     if (*arg2 != 0) {
         { GameC2350Command *command = arg0++; command->w0 = 0xE7000000; command->w1 = 0; }
         { GameC2350Command *command = arg0++; command->w0 = _SHIFTL(0xEE, 24, 8); command->w1 = _SHIFTL(sp3C / sp38 * 16352.0f + 16352.0f, 16, 16) | _SHIFTL(0, 0, 16); }
@@ -223,19 +223,19 @@ GameC2350Command *func_150958B0(GameC2350Command *arg0, s16 *arg1, s32 *arg2) {
 s32 func_15095A48(s32 arg0, void *arg1, f32 arg2, f32 arg3) {
     return func_15095A90(arg0, arg1, arg2, arg3, 4096.0f, 0, 0, 0, 0);
 }
-s32 func_15095D34(Gfx *, GameC2350Owner *, s32, s32, s32);
+s32 sprite_draw_screen_rect(Gfx *, GameC2350Owner *, s32, s32, s32);
 
 s32 func_15095A90(s32 arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7, s32 arg8) {
     s32 sp24;
 
-    func_15095B08(arg1, arg2, arg3, arg4, arg5, &sp24);
+    sprite_compute_screen_rect(arg1, arg2, arg3, arg4, arg5, &sp24);
     if (sp24 != 0) {
-        arg0 = func_15095D34((Gfx *)arg0, arg1, arg6, arg7, arg8);
+        arg0 = sprite_draw_screen_rect((Gfx *)arg0, arg1, arg6, arg7, arg8);
     }
     return arg0;
 }
 
-void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5) {
+void sprite_compute_screen_rect(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5) {
     f32 scaleX;
     f32 scaleY;
     f32 inv;
@@ -253,11 +253,11 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     scaleX *= D_800380A0;
     scaleY *= D_800380A4;
     if (arg4 != 0) {
-        scaleX *= D_800BE628[gViewCurrent].zoomedSpriteScaleX;
-        scaleY *= D_800BE628[gViewCurrent].zoomedSpriteScaleY;
+        scaleX *= gViews[gViewCurrent].zoomedSpriteScaleX;
+        scaleY *= gViews[gViewCurrent].zoomedSpriteScaleY;
     } else {
-        scaleX *= D_800BE628[gViewCurrent].spriteScaleX;
-        scaleY *= D_800BE628[gViewCurrent].spriteScaleY;
+        scaleX *= gViews[gViewCurrent].spriteScaleX;
+        scaleY *= gViews[gViewCurrent].spriteScaleY;
     }
     tex = ((GameC2350Owner *)arg0)->field_10;
     inv = 1.0f / arg3;
@@ -265,7 +265,7 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     h = (u32)tex->height * scaleY * inv;
     arg1 -= w * 0.5f;
     arg2 -= h * 0.5f;
-    if (D_800BE628[gViewCurrent].left <= arg1 + w && arg1 < D_800BE628[gViewCurrent].right && D_800BE628[gViewCurrent].top <= arg2 + h && arg2 < D_800BE628[gViewCurrent].bottom) {
+    if (gViews[gViewCurrent].left <= arg1 + w && arg1 < gViews[gViewCurrent].right && gViews[gViewCurrent].top <= arg2 + h && arg2 < gViews[gViewCurrent].bottom) {
         *arg5 = 1;
     }
     D_800D2C70 = scaleX;
@@ -277,10 +277,10 @@ void func_15095B08(void *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4, s32 *arg5
     D_800D2C88 = h;
 }
 void func_15095D0C(s32 arg0, void *arg1) {
-    func_15095D34((Gfx *)arg0, arg1, 0, 0, 0);
+    sprite_draw_screen_rect((Gfx *)arg0, arg1, 0, 0, 0);
 }
 
-s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4) {
+s32 sprite_draw_screen_rect(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 x;
     f32 y;
     f32 scale;
@@ -337,7 +337,7 @@ s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4)
     gSPScisTextureRectangle(arg0++, xi * 4, yi * 4, ((s32)(arg4 + width - 1.0f) + xi) * 4,
                             ((s32)(height - 1.0f) + yi) * 4, 0, s, t, dsdx, dtdy);
     if (arg1->field_10->frames != 0) {
-        s32 delta = arg1->field_B * D_800BE9A0;
+        s32 delta = arg1->field_B * gFrameSteps;
 
         if (arg1->field_10->frames & 0x80) {
             if (arg1->field_C & 0x80) {
@@ -365,7 +365,7 @@ s32 func_15095D34(Gfx *arg0, GameC2350Owner *arg1, s32 arg2, s32 arg3, s32 arg4)
  * texture rectangle per tile. flags: 1 = tiles carry a one-texel border,
  * 2 = mirror s, 4 = mirror t.
  */
-Gfx *func_1509629C(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32 x, f32 y, s32 width, s32 height,
+Gfx *image_draw_tiled(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32 x, f32 y, s32 width, s32 height,
                    s32 flags, s32 arg9, s32 arg10, s32 arg11) {
     s32 curW;
     s32 curH;
@@ -467,7 +467,7 @@ Gfx *func_1509629C(Gfx *gdl, TextureSource *arg1, f32 scaleX, f32 scaleY, f32 x,
                 t += (s32)(32.0f - (cy - (s32)cy) * 32 * (4096 / scaleY));
             }
             yl = (s32)cy;
-            gdl = (Gfx *)func_15094F70((s32)gdl, &tex, 0, NULL, 0, 0, 0, 2, 3);
+            gdl = (Gfx *)texture_source_load((s32)gdl, &tex, 0, NULL, 0, 0, 0, 2, 3);
             tex.image.id++;
             yw = (s32)y2 - yl;
             gSPScisTextureRectangle(gdl++, xl << 2, yl << 2, (xl + xw + arg10) << 2, (yl + yw) << 2, 0, s, t, dsdx, dtdy);

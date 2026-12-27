@@ -9,7 +9,7 @@
 
 void *func_15132A4C(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_1514C2F0(f32, f32, f32, f32, u8, s8, s16, u8, s32, f32, s32, u8);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct FootSpawned {
     u8 unk_0[0x170];
@@ -47,7 +47,7 @@ void func_150C1260(Actor *owner, u8 arg1) {
         joint = 0x11;
         break;
     }
-    func_15142314((void *)(s32)owner->jointMatrices, joint, &position.x);
+    matrix_get_position((void *)(s32)owner->jointMatrices, joint, &position.x);
     radius = scale * 80.0f;
     func_1514C2F0(position.x, owner->groundY, position.z, radius, 0, 0x10, 0x10, 0, 0, radius * 4.0f, 0, 0xFF);
     func_15165F80(-1, (s32)position.x, (s32)((f32)(s32)owner->groundY + 2.0f), (s32)position.z, 0xB, 0x13, 0, 0xFF, 0);
@@ -75,28 +75,28 @@ void func_150C1260(Actor *owner, u8 arg1) {
     particle.actorKey = owner->unique_id;
     particle.fadeTime = 0x10;
     particle.fadeRate = 0xF;
-    count = (func_150ADA20() & 7) + 5;
+    count = (random_u32() & 7) + 5;
     while (count--) {
-        angle = func_150ADA20() & 0xFF;
-        speed = ((func_150ADA68() * 0.9f) + 0.1f) * 18.0f * scale;
+        angle = random_u32() & 0xFF;
+        speed = ((random_fraction() * 0.9f) + 0.1f) * 18.0f * scale;
         cosv = effect_cos_byte(angle - 0x40);
         sinv = effect_cos_byte(angle);
-        particle.timer = (func_150ADA20() & 0x1F) + 0xF;
+        particle.timer = (random_u32() & 0x1F) + 0xF;
         particle.position.x = (radius * cosv) + position.x;
         particle.position.y = owner->groundY + 2.0f;
         particle.velocity.y = speed;
         particle.position.z = (radius * sinv) + position.z;
         particle.velocity.x = speed * cosv;
         particle.velocity.z = speed * sinv;
-        size = ((func_150ADA68() * 0.9f) + 0.1f) * scale * 2.23f;
+        size = ((random_fraction() * 0.9f) + 0.1f) * scale * 2.23f;
         particle.unk_08 = size;
         particle.unk_0C = size;
         particle.unk_00 = size;
-        particle.rotation.x = func_150ADA68() * 360.0f;
-        particle.rotation.y = func_150ADA68() * 360.0f;
-        particle.rotation.z = func_150ADA68() * 360.0f;
-        particle.rotationSpeed.x = 25.0f - (func_150ADA68() * 50.0f);
-        particle.rotationSpeed.y = 25.0f - (func_150ADA68() * 50.0f);
+        particle.rotation.x = random_fraction() * 360.0f;
+        particle.rotation.y = random_fraction() * 360.0f;
+        particle.rotation.z = random_fraction() * 360.0f;
+        particle.rotationSpeed.x = 25.0f - (random_fraction() * 50.0f);
+        particle.rotationSpeed.y = 25.0f - (random_fraction() * 50.0f);
         spawned = func_15132A4C(&particle, 3, 0xFF, 4, 0xFF, 0);
         if (spawned != NULL) {
             spawned->height = owner->groundY;

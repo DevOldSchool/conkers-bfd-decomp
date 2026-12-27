@@ -13,7 +13,7 @@ typedef struct {
 s32 func_150F22D0(Game11F780Work *, Actor *, u8);
 void func_151C329C(Game11F780Work *, u8, s32);
 
-void func_15143134(const f32 *, f32 *, s32);
+void matrix_transform_offset(const f32 *, f32 *, s32);
 
 const f32 D_800A1920[3] = { 0.0f, -45.0f, 0.0f };
 
@@ -42,7 +42,7 @@ s32 func_150F22D0(Game11F780Work *arg0, Actor *arg1, u8 arg2) {
     default:
         return 0;
     }
-    func_15143134(D_800A1920, (f32 *)arg0,
+    matrix_transform_offset(D_800A1920, (f32 *)arg0,
                   (s32)&arg1->jointMatrices[var_v0]);
     return 1;
 }

@@ -24,7 +24,7 @@ void func_151220D0(Camera *camera) {
     func_15122980(camera);
 }
 f32 func_15048C30(f32);
-void func_15049688(void *, f32, void *, f32, f32, f32);
+void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 void func_15125330(void *);
 void func_15123A54(void *);
 void func_1512A390(void *);
@@ -80,13 +80,13 @@ void func_15122170(Camera *camera) {
         } else {
             flags = camera->availableModes;
             if (flags & 0x40000000) {
-                func_15049688(&camera->yaw, heading, &camera->autoRotateVelocity,
+                math_spring_angle_to_target(&camera->yaw, heading, &camera->autoRotateVelocity,
                     3.0f, 6.0f, camera->timeStep);
             } else if (flags & 0x04000000) {
-                func_15049688(&camera->yaw, heading, &camera->autoRotateVelocity,
+                math_spring_angle_to_target(&camera->yaw, heading, &camera->autoRotateVelocity,
                     3.0f, 6.0f, camera->timeStep);
             } else {
-                func_15049688(&camera->yaw, heading, &camera->autoRotateVelocity,
+                math_spring_angle_to_target(&camera->yaw, heading, &camera->autoRotateVelocity,
                     1.5f, 2.0f, camera->timeStep);
             }
         }

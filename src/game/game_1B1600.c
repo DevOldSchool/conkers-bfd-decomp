@@ -18,7 +18,7 @@ typedef struct Game184150Matrix {
     f32 values[16];
 } Game184150Matrix;
 
-s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
+s32 shadow_measure_actor(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     s32 kind;
     Actor *actor;
     s32 count;
@@ -32,7 +32,7 @@ s32 func_15184150(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     *arg3 = 0.0f;
     *arg2 = 0.0f;
     *arg1 = 0.0f;
-    if (actor->jointMatrices == NULL || D_800C3E90 != 0) {
+    if (actor->jointMatrices == NULL || gActorMatricesFixed != 0) {
         return 0;
     }
     count = func_1502DB20(kind);
@@ -82,12 +82,12 @@ f32 sqrtf(f32);
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 void guPerspectiveF(void *, void *, f32, f32, f32, f32, f32);
 f32 math_atan2(f32, f32);
-void func_150A7790(void *, s32);
-void func_150A7960(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_150A7A48(void *, void *, void *);
+void matrix_to_fixed(void *, s32);
+void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+void matrix_multiply(void *, void *, void *);
 void func_150A7CB0(void *, f32, f32, f32);
-f32 func_150AD930(void *);
-s32 func_150AD9A0(s32, s32, s32);
+f32 vector_magnitude(void *);
+s32 math_approximate_length(s32, s32, s32);
 extern Game184150Matrix D_800DF0F8[];
 
 f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
@@ -123,12 +123,12 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     scale = 2.0f;
     count = 0;
     if (D_800DE034 == 0) {
-        for (light = D_800DCD78; light != NULL; light = light->next) {
+        for (light = gPointLights; light != NULL; light = light->next) {
             if (light->unk_4 == 0 && light->disabled == 0) {
                 lp[0] = light->position[0];
                 lp[1] = light->position[1];
                 lp[2] = light->position[2];
-                dist = func_150AD9A0(lp[0] - pos[0], lp[1] - pos[1], lp[2] - pos[2]);
+                dist = math_approximate_length(lp[0] - pos[0], lp[1] - pos[1], lp[2] - pos[2]);
                 if (dist < best && arg5 < dist) {
                     best = dist;
                     count++;
@@ -153,7 +153,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         target[1] = pos[1] + D_800DE010[1] * D_800DE03C;
         target[2] = pos[2] + D_800DE010[2] * D_800DE03C;
     }
-    if (*(s32 *)D_800DBFF4 != 0 || D_800DE038 >= 2) {
+    if (*(s32 *)gCameraSnapFrames != 0 || D_800DE038 >= 2) {
         D_800DDFB0[arg1][0] = target[0];
         D_800DDFB0[arg1][1] = target[1];
         D_800DDFB0[arg1][2] = target[2];
@@ -163,7 +163,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
         D_800DDFB0[arg1][2] += (target[2] - D_800DDFB0[arg1][2]) * 0.3f;
     }
     vector_subtract(pos, D_800DDFB0[arg1], &delta);
-    D_800DF6F8 = func_150AD930(&delta);
+    D_800DF6F8 = vector_magnitude(&delta);
     if (D_800DF6F8 < 200.0f) {
         f32 x;
 
@@ -188,7 +188,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     if (delta.y < minY) {
         D_800DDFB0[arg1][1] += minY - delta.y;
         delta.y = minY;
-        dist = func_150AD9A0(delta.x, delta.y, delta.z);
+        dist = math_approximate_length(delta.x, delta.y, delta.z);
         ratio = D_800DF6F8 / dist;
         D_800DF6F8 = dist;
         D_800DDFB0[arg1][0] += delta.x * ratio - delta.x;
@@ -211,7 +211,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     maxX = 0.0f;
     maxZ = -1000000.0f;
     for (i = 0; i < 8; i++) {
-        func_150A7960(&D_800DF0F8[arg1], pos[0] + D_8008D3F8[i][0] * arg2, pos[1] + D_8008D3F8[i][1] * arg3, pos[2] + D_8008D3F8[i][2] * arg4, &sx, &sy, &sz);
+        matrix_transform_point(&D_800DF0F8[arg1], pos[0] + D_8008D3F8[i][0] * arg2, pos[1] + D_8008D3F8[i][1] * arg3, pos[2] + D_8008D3F8[i][2] * arg4, &sx, &sy, &sz);
         if (sz == 0.0f) {
             sz = 0.0001f;
         }
@@ -252,7 +252,7 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
             f32 v = 1.0f;
 
             guPerspectiveF(m, &D_800DF0D0[arg1], math_atan2(1.0f, D_800D3684) * 57.295776f, math_atan2(1.0f, D_800D3680) * 57.295776f, -D_800D368C, -D_800D3688, scale);
-            func_150A7A48(&D_800DF0F8[arg1], m, m);
+            matrix_multiply(&D_800DF0F8[arg1], m, m);
             for (i = 0; i < 16; i++) {
                 elem = m[i];
                 if (elem < 0.0f) {
@@ -269,8 +269,8 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
             }
         } while (done == 0);
         func_150A7CB0(m2, 0.5f, 0.5f, 1.0f);
-        func_150A7A48(m, m2, m);
-        func_150A7790(m, (s32)(D_800DF2F8 + (arg1 << 7) + (gFrameBufferIndex << 6)));
+        matrix_multiply(m, m2, m);
+        matrix_to_fixed(m, (s32)(D_800DF2F8 + (arg1 << 7) + (gFrameBufferIndex << 6)));
     } else {
         D_800D3688 = 0.0f;
         D_800D368C = D_800D3688;
@@ -290,8 +290,8 @@ f32 func_15184368(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5) {
     return best;
 }
 
-s32 func_150AD9A0(s32, s32, s32);
-s32 func_15184150(s32, f32 *, f32 *, f32 *);
+s32 math_approximate_length(s32, s32, s32);
+s32 shadow_measure_actor(s32, f32 *, f32 *, f32 *);
 
 s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     f32 x;
@@ -303,13 +303,13 @@ s32 func_15184DF0(s32 arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     x = gActors[arg0].x_position;
     y = gActors[arg0].y_position;
     z = gActors[arg0].z_position;
-    distance = func_150AD9A0((s32)(x - gCameras[arg1].position.x), (s32)(y - gCameras[arg1].position.y), (s32)(z - gCameras[arg1].position.z));
+    distance = math_approximate_length((s32)(x - gCameras[arg1].position.x), (s32)(y - gCameras[arg1].position.y), (s32)(z - gCameras[arg1].position.z));
     if (distance >= 0x7D1) {
         D_800D3688 = 0.0f;
         D_800D368C = D_800D3688;
         return 0;
     }
-    func_15184150(arg0, arg2, arg3, arg4);
+    shadow_measure_actor(arg0, arg2, arg3, arg4);
     scale = 1.3f;
     *arg2 *= scale;
     *arg3 *= scale;
@@ -326,9 +326,9 @@ typedef struct Game1B1600Command {
     u32 w1;
 } Game1B1600Command;
 
-void *func_1501A490(void *, s16, s32, s32, s32, s32);
-void *func_1501A680(void *);
-void *func_1502CCFC(void *, s32, s32, f32 (*)[4][4], s32, s32 *, s32, s32);
+void *view_set_scissor(void *, s16, s32, s32, s32, s32);
+void *render_set_color_image(void *);
+void *actor_draw_model(void *, s32, s32, f32 (*)[4][4], s32, s32 *, s32, s32);
 void *func_1510B7B4(void *, s32);
 
 void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
@@ -348,7 +348,7 @@ void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
     { Game1B1600Command *command = gdl++; command->w0 = 0xDA380007; command->w1 = (u32)(D_800DF2F8 + (arg2 << 7) + (gFrameBufferIndex << 6)); }
     { Game1B1600Command *command = gdl++; command->w0 = 0xDA380003; command->w1 = (u32)&D_89470; }
     bounds[0] = bounds[1] = bounds[2] = 0;
-    gdl = func_1502CCFC(gdl, arg1, viewport, gActors[arg1].jointMatrices, func_1506196C(&gActors[arg1], viewport), bounds, 3, 1);
+    gdl = actor_draw_model(gdl, arg1, viewport, gActors[arg1].jointMatrices, actor_get_view_opacity(&gActors[arg1], viewport), bounds, 3, 1);
     { Game1B1600Command *command = gdl++; command->w0 = 0xD7000002; command->w1 = 0xFFFFFFFF; }
     { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     if (count < 2) {
@@ -381,8 +381,8 @@ void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
         { Game1B1600Command *command = gdl++; command->w0 = 0xE7000000; command->w1 = 0; }
     }
     { Game1B1600Command *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
-    gdl = func_1501A680(gdl);
-    gdl = func_1501A490(gdl, gViewCurrent, 0, 0, 0, 0);
+    gdl = render_set_color_image(gdl);
+    gdl = view_set_scissor(gdl, gViewCurrent, 0, 0, 0, 0);
     gdl = func_1510B7B4(gdl, viewport);
     gActors[arg1].unk123 = 1;
     return gdl;
@@ -569,7 +569,7 @@ Game1B1600Record *func_15185DD4(Game1B1600Record *arg0, s32 arg1, s32 arg2,
     }
     return arg3;
 }
-s32 func_15185F24(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *out, s32 *quadEnd, s32 split) {
+s32 shadow_clip_polygon(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *out, s32 *quadEnd, s32 split) {
     Game1B1600Record buffers[2][26];
     s32 i;
     s32 j;
@@ -639,12 +639,12 @@ s32 func_15185F24(Game1B1600Record *verts, s32 count, s32 maxVerts, Vtx *out, s3
     }
     return count;
 }
-void func_1510F800(s32);
+void collision_select_layer(s32);
 void bzero(void *, s32);
 s32 func_1510F720(s32, s32, s32, void **);
 s32 func_150A5B90(u32 *, s32, s32, s32);
 
-s32 func_1518652C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
+s32 shadow_collect_level_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     void *items[16];
     s32 count;
     u32 bits[187];
@@ -654,7 +654,7 @@ s32 func_1518652C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
     u8 code;
 
     maximum = 0;
-    func_1510F800(0);
+    collision_select_layer(0);
     count = func_1510F720(arg0, arg1, arg2, items);
     if (count != 0) {
         bzero(bits, 0x2EC);
@@ -701,7 +701,7 @@ s32 func_1518652C(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
                 }
             }
         }
-        D_800D3690 = (s32)D_800DBE3C;
+        D_800D3690 = (s32)gCollisionTriangles;
         D_800D3694 = &bits[maximum >> 5] + 1;
         D_800DF0E8 = arg0 - arg2;
         D_800DF0EC = arg0 + arg2;
@@ -719,7 +719,7 @@ typedef struct Game1B1600Owner {
 } Game1B1600Owner;
 
 void *memory_alloc(s32, s32, s32, s32);
-s32 func_151873E4(s32, s32, s32, s32, s32, s32, s32);
+s32 shadow_collect_placed_object_receivers(s32, s32, s32, s32, s32, s32, s32);
 void memory_free(void *);
 void *memcpy(void *, const void *, u32);
 s32 func_1503DA9C(Actor *, s32, s32, s32);
@@ -738,7 +738,7 @@ u8 actor_get_override_or_last_automatic_model(Actor *, s32 *);
                        _SHIFTL(v32, 0, 5);                                                      \
     }
 
-Gfx *func_15186794(Gfx *gdl, s32 view) {
+Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
     Game1B1600Record *records;
     u32 n;
     Vtx *vtx;
@@ -774,11 +774,11 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         D_8008D3E0 = D_800DE01C;
         D_800DE028 *= 0.8f;
     } else {
-        if (D_800B0DF0->shadowLevel == 0) {
-            D_800B0DF0->shadowLevel = 400;
+        if (gSceneHeader->shadowLevel == 0) {
+            gSceneHeader->shadowLevel = 400;
         }
         if (D_8008D3E0 < D_800DE020) {
-            D_800DE028 += (D_800B0DF0->shadowLevel - D_800DE028) * 0.95f;
+            D_800DE028 += (gSceneHeader->shadowLevel - D_800DE028) * 0.95f;
         }
         if (D_8008D3E0 < D_800DE024) {
             D_8008D3E0 = D_800DE024;
@@ -793,7 +793,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
         memory_free(vtx);
         return gdl;
     }
-    memcpy(&D_800DF090[view], &D_800BE628[gViewCurrent].viewports[gFrameBufferIndex], sizeof(Vp));
+    memcpy(&D_800DF090[view], &gViews[gViewCurrent].viewports[gFrameBufferIndex], sizeof(Vp));
     D_800DF090[view].vp.vtrans[2] = (D_800DF090[view].vp.vtrans[2] * D_800DE030) >> 10;
     head = gdl;
     total = 0;
@@ -819,7 +819,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
             model = gActors[i].id;
             kind = 0;
         }
-        if (D_800C48F0[model] == NULL) {
+        if (gModelAltDisplayLists[model] == NULL) {
             continue;
         }
         if (func_15184DF0(i, view, &dx, &dy, &dz) == 0) {
@@ -831,9 +831,9 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
             if (last == 0.0f) {
                 break;
             }
-            n = func_151873E4((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
+            n = shadow_collect_placed_object_receivers((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records, (s32)&D_800DF0F8[drawn],
                               (s32)&records[D_8008D3E0 - 2],
-                              func_1518652C((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records,
+                              shadow_collect_level_receivers((s32)gActors[i].x_position, (s32)gActors[i].z_position, 0xE6, (s32)records,
                                             (s32)&D_800DF0F8[drawn], (s32)&records[D_8008D3E0 - 2]));
             if (n == 0) {
                 continue;
@@ -857,7 +857,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
                 if (j % 3 != 2) {
                     continue;
                 }
-                func_15185F24(&records[j - 2], 3, 0x1A, vtx, ends, split);
+                shadow_clip_polygon(&records[j - 2], 3, 0x1A, vtx, ends, split);
                 for (k = 0; k < 4; k++) {
                     left = ends[k + 1] - ends[k];
                     batch += left;
@@ -896,7 +896,7 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     }
     if (drawn != 0) {
         gdl = func_1510B7B4(gdl, view);
-        gSPViewport(gdl++, &D_800BE628[gViewCurrent].viewports[gFrameBufferIndex]);
+        gSPViewport(gdl++, &gViews[gViewCurrent].viewports[gFrameBufferIndex]);
     } else {
         gdl = head;
     }
@@ -908,14 +908,14 @@ Gfx *func_15186794(Gfx *gdl, s32 view) {
     D_800DF0E0 = 0;
     D_800DF0E1 = 0;
     memory_free(records);
-    overflow = (D_800BEBA4 < gdl - D_800BE9C8[gFrameBufferIndex]) ? 1 : 0;
+    overflow = (gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0;
     if (overflow) {
         return start;
     }
     return gdl;
 }
 
-void func_151872B0(s32 arg0) {
+void shadow_init_level(s32 arg0) {
     D_800DE01C = 0x258;
     D_800DE020 = 0xB4;
     D_800DE024 = 0x5A;
@@ -952,13 +952,13 @@ void func_151872B0(s32 arg0) {
         return;
     }
 }
-/* Call context: func_150A44F0: unique active project prototype */
-void func_150A44F0(s32, void *, s32);
+/* Call context: placed_object_build_vertices: unique active project prototype */
+void placed_object_build_vertices(s32, void *, s32);
 
 s32 func_150A5E44(void *, s32, s32, s32);
-void func_1510F800(s32);
+void collision_select_layer(s32);
 
-s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 shadow_collect_placed_object_receivers(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     PlacedObject *entry;
     s32 count;
     s32 i;
@@ -967,7 +967,7 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
     if (gPlacedObjectCount == 0) {
         return arg6;
     }
-    func_1510F800(2);
+    collision_select_layer(2);
     arg3 += arg6 * 0x14;
     D_800DF0E8 = arg0 - arg2;
     D_800DF0EC = arg0 + arg2;
@@ -999,8 +999,8 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
         count++;
     }
     if (count != 0) {
-        func_150A44F0(count, D_800D37E0, 0);
-        D_800D3690 = (s32)D_800DBE3C;
+        placed_object_build_vertices(count, D_800D37E0, 0);
+        D_800D3690 = (s32)gCollisionTriangles;
         D_800DF0E4 = count;
         arg6 += (func_150A5E44(D_800D37E0, arg3, arg4, arg5) - arg3) / 20;
     }
@@ -1012,7 +1012,7 @@ s32 func_151873E4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s3
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-/* func_15186794 reads and writes this word; IDO places the viewport on the next 8-byte boundary. */
+/* shadow_draw_all reads and writes this word; IDO places the viewport on the next 8-byte boundary. */
 s32 D_8008D3E0 = 0;
 Vp D_8008D3E8[] = {
     { { { 128, 128, 511, 0 }, { 128, 128, 511, 0 } } },
@@ -1022,7 +1022,7 @@ s8 D_8008D3F8[8][3] = {
     { 1, 1, 1 }, { 1, 1, -1 }, { 1, -1, -1 }, { 1, -1, 1 },
     { -1, 1, 1 }, { -1, 1, -1 }, { -1, -1, -1 }, { -1, -1, 1 },
 };
-/* func_15186794 draws every shadow with this list; its address also ends the loop over D_8008D3F8. */
+/* shadow_draw_all draws every shadow with this list; its address also ends the loop over D_8008D3F8. */
 Gfx D_8008D410[] = {
     gsDPPipeSync(),
     gsDPSetCombineLERP(0, 0, 0, SHADE, 1, TEXEL0, SHADE, 0,

@@ -36,7 +36,7 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     config->growthBase = 203.0f;
     config->growthRange = 414.0f;
     config->countBase = 7;
-    secondShift = ((gViewLastIndex >= 2) || (D_8008FD8C >= 8)) ? 1 : 0;
+    secondShift = ((gViewLastIndex >= 2) || (gPlayerCountWithBots >= 8)) ? 1 : 0;
     config->countRange = (s32) (3 >> secondShift);
     config->scatterRadius = 15.0f;
     config->damping = (f32) 0.88000005f;
@@ -48,7 +48,7 @@ void func_151BFC40(ParticleSpreadConfig *config, f32 *spread) {
     config->alphaRange = 0x64;
     config->fadeSteps = 0xC;
     config->trackSteps = 0x14;
-    config->callbackIndex = ((gViewLastIndex >= 2) || (D_8008FD8C >= 8)) ? -1 : 0;
+    config->callbackIndex = ((gViewLastIndex >= 2) || (gPlayerCountWithBots >= 8)) ? -1 : 0;
 }
 void func_151BFC40(ParticleSpreadConfig *, f32 *);
 void func_151C0418(Vec3f *, u8, s32);
@@ -70,7 +70,7 @@ void func_151BFDA0(void *arg0, f32 *arg1, s32 arg2, u8 arg3, s32 group) {
         func_1514FB98(&effect, arg3, group);
     }
 }
-s32 func_15144E80(void *, void *, void *, void *);
+s32 triangle_get_normal(void *, void *, void *, void *);
 void func_151C0644(s32, u8, s32);
 void func_151C0360(s32, s32, u8, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
@@ -86,7 +86,7 @@ void func_151BFE84(void *arg0, void *arg1, void *arg2,
         Vec3f second;
         Vec3f third;
 
-        if (func_15144E80(arg0, &first, &second, &third) != 0 && third.y < 0.0f) {
+        if (triangle_get_normal(arg0, &first, &second, &third) != 0 && third.y < 0.0f) {
             func_151C0644((s32)arg1, arg4, group);
         }
     }
@@ -214,12 +214,12 @@ s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3) {
 void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 
 void func_151C0360(s32 arg0, s32 arg1, u8 arg2, s32 arg3) {
-    f32 func_150ADA68(void);
+    f32 random_fraction(void);
     struct { f32 scale; u32 value; u32 duration; } random;
 
-    random.scale = func_150ADA68();
-    random.value = func_150ADA20();
-    random.duration = func_150ADA20();
+    random.scale = random_fraction();
+    random.value = random_u32();
+    random.duration = random_u32();
     func_150E7FEC((random.scale * 75.0f) + 75.0f,
                   ((random.value % 56U) + 0xC8) & 0xFF,
                   arg0, arg1,
@@ -233,24 +233,24 @@ void func_151C0418(Vec3f *arg0, u8 arg1, s32 group) {
 
     particle.flags = 3;
     particle.updateCallback = -1;
-    particle.timer = (func_150ADA20() % 11U) + 0x14;
+    particle.timer = (random_u32() % 11U) + 0x14;
     particle.callbackSet = 0;
     position.x = (s32)arg0->x;
     position.y = (s32)arg0->y;
     position.z = (s32)arg0->z;
     light_effect_create(&particle, &position.x,
-                   (func_150ADA20(arg0) % 121U) + 0x3C,
+                   (random_u32(arg0) % 121U) + 0x3C,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
 void *func_151541B8(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, s32 arg6);
 
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 void func_151C04F8(f32 *arg0, u8 arg1, s32 group) {
     struct { f32 scale; u32 duration; } random;
 
-    random.scale = func_150ADA68();
-    random.duration = func_150ADA20();
+    random.scale = random_fraction();
+    random.duration = random_u32();
     func_151541B8(arg0, (random.scale * 4.0f) + 14.0f, 1.1820899f,
                   (f32)((random.duration % 56U) + 0xC8), 0.0f, arg1, group);
 }
@@ -265,7 +265,7 @@ void func_151C05F0(f32 *arg0, u8 arg1, s32 arg2) {
 void func_150E83AC(s32, s16, u8, s32);
 
 void func_151C0644(s32 arg0, u8 arg1, s32 group) {
-    func_150E83AC(arg0, (s16) ((func_150ADA20() % 62U) + 0x78), arg1, group);
+    func_150E83AC(arg0, (s16) ((random_u32() % 62U) + 0x78), arg1, group);
 }
 typedef struct {
     u16 values[9];
@@ -337,8 +337,8 @@ s32 func_151C196C(Game1ED0F0Trace *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, 
                   void *arg5, s32 arg6, Vec3f *arg7, f32 *arg8, Game1ED0F0TraceHit *arg9, s32 arg10);
 s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5, s16 *arg6);
 f32 func_15144AA8(s32);
-f32 func_15047C00(f32);
-f32 func_15047D60(f32);
+f32 cosf(f32);
+f32 sinf(f32);
 void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
@@ -347,7 +347,7 @@ void *memcpy(void *, const void *, u32);
 void *func_151B8908(ModelEffect *);
 void *func_151B8400(void *);
 void *func_151B8668(s32, u8, s32);
-void func_15145EA4(f32 **, f32 **, s32, s32);
+void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void *func_15102B38(void *, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void func_15103254(s32, s32, f32, Vec3f *, s32, u8, s32);
 void func_151C1860(Vec3f *arg0, u8 arg1, s32 arg2);
@@ -368,7 +368,7 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
     Camera *mount;
 
     traceDistance = 0.0f;
-    if (D_800BE616 != 0) {
+    if (gMultiplayer != 0) {
         if (arg0->jointMatrices != NULL) {
             func_151C1798(arg0, &position.x);
         } else {
@@ -388,9 +388,9 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                 f32 angle;
 
                 angle = func_15144AA8(mount->viewIndex) * 0.017453292f;
-                position.x = func_15047C00(angle) * 25.0f + riderPosition->x;
+                position.x = cosf(angle) * 25.0f + riderPosition->x;
                 position.y = riderPosition->y;
-                position.z = riderPosition->z - func_15047D60(angle) * 25.0f;
+                position.z = riderPosition->z - sinf(angle) * 25.0f;
             } else if (arg0->jointMatrices != NULL) {
                 func_151C1798(arg0, &position.x);
             } else {
@@ -511,11 +511,11 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
             actorState->light = light_effect_create(
                 &particle, &lightPosition.x, 0x28, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg4, group);
             actorState->positionTarget = func_151B8908(actor);
-            actorState->sound = func_1000FA64((func_150ADA20() % 3U) + 0x2EE, (s16)position.x,
+            actorState->sound = func_1000FA64((random_u32() % 3U) + 0x2EE, (s16)position.x,
                                                (s16)position.y, (s16)position.z, 0x7530, 0x3E8,
                                                0x1F4, func_151C110C, (s32)actor, 0, 4, 0);
             actorState->unk88 = func_151B8400(actor);
-            if (gViewLastIndex < 2 && D_8008FD8C < 4) {
+            if (gViewLastIndex < 2 && gPlayerCountWithBots < 4) {
                 actorState->unk8C = func_151B8668((s32)actor, arg4, group);
             } else {
                 actorState->unk8C = NULL;
@@ -542,20 +542,20 @@ void func_151C0698(Actor *arg0, Actor *arg1, Game1ED0F0Query *arg2,
                 start = D_800AA930;
                 middle = D_800AA93C;
                 end = D_800AA948;
-                sizes[0] = func_150ADA68() * 10.0f + 25.0f;
-                sizes[1] = func_150ADA68() * 1.0090001f + 2.013f;
+                sizes[0] = random_fraction() * 10.0f + 25.0f;
+                sizes[1] = random_fraction() * 1.0090001f + 2.013f;
                 inputPointers[0] = &start.x;
                 inputPointers[1] = &middle.x;
                 outputPointers[0] = &outputStart.x;
                 outputPointers[1] = &outputEnd.x;
-                func_15145EA4(inputPointers, outputPointers, (s32)&arg0->jointMatrices[9], 2);
+                matrix_transform_offsets(inputPointers, outputPointers, (s32)&arg0->jointMatrices[9], 2);
                 func_15102B38(arg0, 9, &start, &end, sizes,
-                              (func_150ADA20() % 3U) + 8, (func_150ADA20() % 56U) + 0xC8,
-                              func_150ADA68() * 204.0f + 601.0f, (s32)&outputStart, 0xFF, 0,
+                              (random_u32() % 3U) + 8, (random_u32() % 56U) + 0xC8,
+                              random_fraction() * 204.0f + 601.0f, (s32)&outputStart, 0xFF, 0,
                               -1, arg4, group);
-                func_15103254((s16)((func_150ADA20() % 3U) + 8),
-                              ((func_150ADA20() % 56U) + 0xC8) & 0xFF,
-                              func_150ADA68() * 204.0f + 601.0f, &outputEnd, 0xFF, arg4, group);
+                func_15103254((s16)((random_u32() % 3U) + 8),
+                              ((random_u32() % 56U) + 0xC8) & 0xFF,
+                              random_fraction() * 204.0f + 601.0f, &outputEnd, 0xFF, arg4, group);
                 func_151C1860(&outputEnd, arg4, group);
             }
         }
@@ -725,7 +725,7 @@ void func_151C1654(Vec3f *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4) {
 }
 
 
-void func_15143134(const f32 *, f32 *, s32); /* extern */
+void matrix_transform_offset(const f32 *, f32 *, s32); /* extern */
 
 void func_151C1798(Actor *arg0, f32 *arg1) {
     s32 index;
@@ -741,7 +741,7 @@ void func_151C1798(Actor *arg0, f32 *arg1) {
     } else {
         index = 2;
     }
-    func_15143134((f32 *)&D_800AA958[index].x, arg1,
+    matrix_transform_offset((f32 *)&D_800AA958[index].x, arg1,
                   (s32)&arg0->jointMatrices[D_800AA954[index]]);
 }
 void func_151C1814(u8 *arg0, u8 *arg1, u8 arg2) {
@@ -766,13 +766,13 @@ void func_151C1860(Vec3f *arg0, u8 arg1, s32 group) {
 
     particle.flags = 3;
     particle.updateCallback = -1;
-    particle.timer = (func_150ADA20() % 5U) + 5;
+    particle.timer = (random_u32() % 5U) + 5;
     particle.callbackSet = 0;
     position.x = (s32)arg0->x;
     position.y = (s32)arg0->y;
     position.z = (s32)arg0->z;
     light_effect_create(&particle, &position.x,
-                   (func_150ADA20(arg0) % 11U) + 5,
+                   (random_u32(arg0) % 11U) + 5,
                    0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg1, group);
 }
 s32 func_151C02E4(Actor *arg0, Actor *arg1, s32 arg2, void **arg3);
@@ -895,9 +895,9 @@ void func_151C1FB8(Actor *arg0) {
 
     if (arg0->camera != 0) {
         packet.flags = 1;
-        packet.timer = (func_150ADA20(arg0) & 7) + 0xD;
+        packet.timer = (random_u32(arg0) & 7) + 0xD;
         packet.viewMask = 1 << arg0->camera->viewIndex;
-        packet.strength = (func_150ADA20(arg0) % 3U) + 6;
+        packet.strength = (random_u32(arg0) % 3U) + 6;
         packet.updateCallback = -1;
         func_151D8868(&packet, 0, 0xFF, 1);
     }

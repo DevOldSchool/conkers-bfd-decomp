@@ -11,7 +11,7 @@
 void func_15103254(s32, s32, f32, void *, s32, u8, s32);
 void func_15150178(s16 *, f32 *, s32, u8, s32);
 void func_15182670(u8, u8, u8, s32, s16, u8, u8, s32);
-f32 func_150ADA68(void);
+f32 random_fraction(void);
 
 typedef struct Game209B50Secondary {
     s16 field00, field02, field04, field06;
@@ -32,8 +32,8 @@ typedef struct Game209B50Secondary {
 } Game209B50Secondary;
 
 void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
-    func_15103254((s16)((func_150ADA20() % 5U) + 0xC), ((func_150ADA20() % 56U) + 0xC8) & 0xFF,
-                  (func_150ADA68() * 600.0f) + 1700.0f, arg0, 0xFF, ((u8 *)&arg1)[3], group);
+    func_15103254((s16)((random_u32() % 5U) + 0xC), ((random_u32() % 56U) + 0xC8) & 0xFF,
+                  (random_fraction() * 600.0f) + 1700.0f, arg0, 0xFF, ((u8 *)&arg1)[3], group);
     {
         Game209B50Secondary packet;
 
@@ -62,8 +62,8 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
         func_15150178(&packet.field00, &packet.position.x, 0, ((u8 *)&arg1)[3], group);
     }
     func_151D3F14(arg0, ((u8 *)&arg1)[3], group);
-    func_15182670(0xFF, 0xFF, 0xFF, ((func_150ADA20() % 51U) + 0x96) & 0xFF,
-                  (func_150ADA20() % 5U) + 8, 0, ((u8 *)&arg1)[3], group);
+    func_15182670(0xFF, 0xFF, 0xFF, ((random_u32() % 51U) + 0x96) & 0xFF,
+                  (random_u32() % 5U) + 8, 0, ((u8 *)&arg1)[3], group);
 }
 
 void func_151DC6A0(void *, s32, s32);
@@ -103,7 +103,7 @@ void func_151DC97C(TimedEffect *arg0) {
     SpriteEffectParams packet;
 
     state = (Game209B50SpawnState *)(arg0 + 1);
-    state->counter += (0.136f + func_150ADA68() * 0.12100001f) * gFrameTimeStep;
+    state->counter += (0.136f + random_fraction() * 0.12100001f) * gFrameTimeStep;
     if (state->counter > 1.0f) {
         Game209B50SpawnExtension extension;
         extension.z = 0.97047f;
@@ -145,21 +145,21 @@ void func_151DC97C(TimedEffect *arg0) {
         }
         do {
             SpriteEffect *result;
-            extension.field2 = func_150ADA20() % 5U + 4;
-            extension.field3 = func_150ADA20() % 5U + 4;
-            extension.x = func_150ADA68() * 50.0f;
-            extension.y = func_150ADA68() * 50.0f;
-            packet.gravity = func_150ADA68() * 0.15100001f + 0.19100001f;
+            extension.field2 = random_u32() % 5U + 4;
+            extension.field3 = random_u32() % 5U + 4;
+            extension.x = random_fraction() * 50.0f;
+            extension.y = random_fraction() * 50.0f;
+            packet.gravity = random_fraction() * 0.15100001f + 0.19100001f;
             packet.flags &= ~0xC0;
-            packet.flags |= (func_150ADA20() & 1 ? 0x40 : 0) | (func_150ADA20() & 1 ? 0x80 : 0);
-            packet.alpha = func_150ADA20() % 56U + 0xC8;
-            packet.timer = func_150ADA20() % 36U + 0x6E;
-            packet.halfWidth = packet.halfHeight = func_150ADA68() * 370.0f + 403.0f;
+            packet.flags |= (random_u32() & 1 ? 0x40 : 0) | (random_u32() & 1 ? 0x80 : 0);
+            packet.alpha = random_u32() % 56U + 0xC8;
+            packet.timer = random_u32() % 36U + 0x6E;
+            packet.halfWidth = packet.halfHeight = random_fraction() * 370.0f + 403.0f;
             if (state->useTable != 0) {
                 const u8 tableA[3][3] = { { 0xEF, 0xE0, 0xCD }, { 0x9E, 0x9C, 0xA0 }, { 0x9E, 0x9C, 0xA0 } };
                 u8 index;
                 const u8 tableB[3][3] = { { 0x30, 0x30, 0x30 }, { 0x9A, 0x69, 0xD2 }, { 0xD5, 0x83, 0x91 } };
-                index = func_150ADA20() % 3U;
+                index = random_u32() % 3U;
                 packet.red = tableA[index][0];
                 packet.green = tableA[index][1];
                 packet.blue = tableA[index][2];
@@ -168,7 +168,7 @@ void func_151DC97C(TimedEffect *arg0) {
                 packet.green2 = tableB[index][1];
                 packet.blue2 = tableB[index][2];
             }
-            result = func_15130280(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
+            result = sprite_effect_create_with_ground(&packet, 0, NULL, 0x10, arg0->unk_0C, arg0->link.group);
             if (result != NULL) {
                 memcpy(result + 1, &extension, 0x10);
             }

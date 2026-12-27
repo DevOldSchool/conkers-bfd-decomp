@@ -9,7 +9,7 @@
 
 s32 func_15080738(s32);
 
-void func_15080500(u8 *arg0, Zone *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void player_set_context_action(u8 *arg0, Zone *arg1, s32 arg2, s32 arg3, s32 arg4) {
     ActorExtension *extension;
 
     if ((arg0 != 0) && (((Actor *)arg0)->interaction_state != 0) && (((Actor *)arg0)->playerIndex != 0xFF)) {
@@ -20,7 +20,7 @@ void func_15080500(u8 *arg0, Zone *arg1, s32 arg2, s32 arg3, s32 arg4) {
         } else {
             if (func_15080738(arg3) != 0) {
                 D_800D1940 = arg3;
-                if (!(D_800D2E60[arg3 >> 3] & (1 << (arg3 & 7)))) {
+                if (!(gKnownActions[arg3 >> 3] & (1 << (arg3 & 7)))) {
                     arg3 = 0x1A;
                 }
             }
@@ -89,7 +89,7 @@ s32 func_15080738(s32 arg0) {
     }
     return 0;
 }
-void func_1001263C(s32, s32, s32);
+void voice_play(s32, s32, s32);
 
 void func_15080784(void) {
     s32 value;
@@ -98,7 +98,7 @@ void func_15080784(void) {
         if (D_800D1994 != D_800D1995) {
             value = D_800D1998[D_800D1994];
             if (value != 0) {
-                func_1001263C(value, 0x7FFF, 0x40);
+                voice_play(value, 0x7FFF, 0x40);
             }
             D_800D1994++;
         }
@@ -119,7 +119,7 @@ typedef struct GameAD9B0TextResource {
 s32 strlen(const void *);
 void bcopy(void *, void *, s32);
 void *memory_alloc(s32, s32, s32, s32);
-void *func_1502B6BC(u32 *, s32, s32 *, s32, ...);
+void *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void *func_1516A7B0(u32, s32, s32, TextCallback, TextDescriptor *, s32);
 
 void func_15080828(s32 arg0) {
@@ -137,7 +137,7 @@ void func_15080828(s32 arg0) {
     } else {
         prepend = 0;
     }
-    D_800D1944 = func_1502B6BC(0, 0, 0, 3, 0x1A, D_800BEAAB,
+    D_800D1944 = asset_load_relocated(0, 0, 0, 3, 0x1A, D_800BEAAB,
                                    (u8)D_800D1940);
     if (D_800D1944 != 0) {
         D_800D1994 = 0;
@@ -148,7 +148,7 @@ void func_15080828(s32 arg0) {
             s32 total;
             u32 codeBytes;
 
-            D_800D1948 = func_1502B6BC(0, 0, 0, 3, 0x1A, D_800BEAAB, 0x43);
+            D_800D1948 = asset_load_relocated(0, 0, 0, 3, 0x1A, D_800BEAAB, 0x43);
             if (D_800D1944 == 0) {
                 return;
             }
@@ -180,7 +180,7 @@ void func_15080828(s32 arg0) {
         }
         D_800D1958.flags = 0x38013;
         if ((prepend != 0 || arg0 != 0 ||
-             !(D_800D2E60[(s32)(u8)D_800D1940 >> 3] & (1 << ((u8)D_800D1940 & 7)))) &&
+             !(gKnownActions[(s32)(u8)D_800D1940 >> 3] & (1 << ((u8)D_800D1940 & 7)))) &&
             D_800D2E40 == 0) {
             D_800D1958.flags |= 0x60;
         }
@@ -227,7 +227,7 @@ void func_15080C64(void) {
     if ((D_800D1941 != 0) && (((TextBoxEffect *)D_800D1950)->state == 0)) {
         func_15080BE8();
         if ((gLevel != LEVEL_W1_TRAINING) && (gLevel != LEVEL_W1_TRAINING_CAVE)) {
-            D_800D2E60[8] = (u8)(D_800D2E60[8] | 0x10);
+            gKnownActions[8] = (u8)(gKnownActions[8] | 0x10);
         }
         if (D_800D199C != 0) {
             D_800D199C->disabled = 1;

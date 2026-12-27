@@ -14,15 +14,15 @@
 const f32 D_8009F860[2] = { 1.0f, 1.2590001f };
 const f32 D_8009F868[2] = { 0.0f, 1.079f };
 
-f32 func_150ADA68();                                /* extern */
+f32 random_fraction();                                /* extern */
 
 void func_150B0A60(Actor *arg0, Actor *arg1, f32 *arg2, f32 *arg3, f32 *arg4, s16 *arg5) {
     f32 roll;
     f32 spread;
 
     *arg5 = (s16) (s32) ((arg0->yaw * 0.7111111f) - 128.0f);
-    roll = func_150ADA68() * 248.0f;
-    spread = func_150ADA68() + -0.5f;
+    roll = random_fraction() * 248.0f;
+    spread = random_fraction() + -0.5f;
     if (roll < 122.0f) {
         arg4[0] = (arg2[0] * -31.5f) + (arg3[0] * spread * 122.0f);
         arg4[1] = 0.0f;
@@ -75,7 +75,7 @@ void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
     func_15169850(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_150B0A60(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
-void func_1514373C(f32, f32, f32 *, f32 *);
+void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
@@ -117,31 +117,31 @@ void func_150B0D20(u8 *arg0) {
         }
     }
     if (big != 0) {
-        state->value += (D_8009F860[big] + func_150ADA68() * D_8009F868[big]) * gFrameTimeStep;
+        state->value += (D_8009F860[big] + random_fraction() * D_8009F868[big]) * gFrameTimeStep;
         if (state->value > 1.0f) {
             if (func_1515C0F8((struct Game1890A0State *)owner, (u8 **)&motion) == 0) {
                 motion = &gVectorZero;
             }
-            func_1514373C(owner->yaw * 0.017453292f, 1.0f,
+            math_polar_to_xz(owner->yaw * 0.017453292f, 1.0f,
                           &forward[0], &forward[1]);
             side[0] = forward[1];
             side[1] = -forward[0];
             do {
                 func_150B0A60(owner, player, forward, side, position, &angle);
-                choice = func_150ADA20();
+                choice = random_u32();
                 math_spherical_to_vector(angle, (s16)(choice % 26U - 41),
-                              func_150ADA68() * 3.77f + 4.06f, velocity);
+                              random_fraction() * 3.77f + 4.06f, velocity);
                 velocity[0] -= motion->x * 0.9250001f;
                 velocity[2] -= motion->z * 0.9250001f;
-                randomSize = func_150ADA68();
-                other = func_150ADA20();
-                choice = func_150ADA20();
-                randomAlpha = func_150ADA68();
+                randomSize = random_fraction();
+                other = random_u32();
+                choice = random_u32();
+                randomAlpha = random_fraction();
                 func_151D9014(position, velocity, 5,
                               randomSize * 0.178f + -0.44200003f,
                               other % 21U + 20, choice % 101U + 155,
                               randomAlpha * 50.0f + 80.0f,
-                              func_150ADA68() < 0.044000003f,
+                              random_fraction() < 0.044000003f,
                               1.4f, 1.4f, 1, 0, 1, 0, arg0[0xC], arg0[1]);
                 state->value -= 1.0f;
             } while (state->value > 1.0f);

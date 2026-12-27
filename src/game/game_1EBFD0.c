@@ -8,13 +8,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-/* Call context: func_150A8050: unique active project prototype */
-void func_150A8050(void *, f32, f32, f32);
+/* Call context: matrix_rotate: unique active project prototype */
+void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_151BEB20(AnimatedModelEffect *arg0) {
     f32 scale;
 
-    func_150A8050(arg0->matrices[gFrameBufferIndex], 0.0f, *(f32 *)(arg0 + 1), 0.0f);
+    matrix_rotate(arg0->matrices[gFrameBufferIndex], 0.0f, *(f32 *)(arg0 + 1), 0.0f);
     scale = 0.92300004f;
     arg0->matrices[gFrameBufferIndex][12] = arg0->position.x;
     arg0->matrices[gFrameBufferIndex][13] = arg0->position.y;
@@ -62,8 +62,8 @@ typedef struct Game1EBFD0Owner {
 
 void func_1515C1A0(void *, void *, f32 *, f32 *);
 s32 func_151BEE94(Actor *);
-void func_15085710(s16, s16, s32);
-void func_10010F30(s32, s32, s32, s32, s32);
+void player_set_stat(s16, s16, s32);
+void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_151BF340(u8, s32);
 void func_151BF0C8(f32 *);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
@@ -96,8 +96,8 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                 length = vector_length(delta);
                 distance = length - radius;
                 if (distance < 43.0f) {
-                    func_15085710(actor->playerIndex, 3, event->value);
-                    func_10010F30(0x511, 0x7D00, 0x40, 0, 0);
+                    player_set_stat(actor->playerIndex, 3, event->value);
+                    sound_play_with_pan(0x511, 0x7D00, 0x40, 0, 0);
                     ready = 0;
                     func_151BF340(arg0->group, arg0->category);
                     func_151BF0C8(target);

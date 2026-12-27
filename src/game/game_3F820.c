@@ -20,10 +20,10 @@ void func_15012370(void) {
         foo = 20000.0f;
         do {
             guOrtho(&D_800DCC10[i],
-                    -(D_800BE628[i].width * 0.5f),
-                    (D_800BE628[i].width * 0.5f),
-                    -(D_800BE628[i].height * 0.5f),
-                    D_800BE628[i].height * 0.5f,
+                    -(gViews[i].width * 0.5f),
+                    (gViews[i].width * 0.5f),
+                    -(gViews[i].height * 0.5f),
+                    gViews[i].height * 0.5f,
                     1.0f, foo, 1.0f);
             i = (i + 1) & 0xFF;
         } while (gViewLastIndex >= i);
@@ -33,7 +33,7 @@ void func_15012470(void) {
     D_80088750 = func_1518AADC(4, 0x12C, 0);
 }
 void *memcpy(void *, const void *, u32);
-s32 func_150AC9C0(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
+s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
 void func_150124A0(void) {
     s32 row;
@@ -54,8 +54,8 @@ void func_150124A0(void) {
         s32 i;
 
         for (i = 0; i < 10; i++) {
-            yaw = D_8009F920[row].angle + func_150ADA20() % 13U - 0x86;
-            pitch = (func_150ADA20() & 0xF) - 10;
+            yaw = D_8009F920[row].angle + random_u32() % 13U - 0x86;
+            pitch = (random_u32() & 0xF) - 10;
             yawCos = effect_cos_byte(yaw - 0x40);
             yawSin = effect_cos_byte(yaw);
             pitchCos = effect_cos_byte(pitch - 0x40);
@@ -64,7 +64,7 @@ void func_150124A0(void) {
             dirX = radius * yawCos;
             dirY = -10.0f * pitchCos;
             dirZ = radius * yawSin;
-            if (func_150AC9C0(0.0f, 300.0f, 0.0f, dirX, dirY, dirZ, NULL, NULL,
+            if (collision_cast_ray(0.0f, 300.0f, 0.0f, dirX, dirY, dirZ, NULL, NULL,
                               &hit.x, &hit.y, &hit.z, NULL, NULL, NULL, 0.0f) == 0) {
                 D_800DCA30[row][i].x = 0.0f;
                 D_800DCA30[row][i].y = 0.0f;

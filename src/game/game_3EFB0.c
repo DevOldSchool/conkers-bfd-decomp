@@ -20,7 +20,7 @@ void func_15011B00(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     Game3EFB0Object *temp_v0;
     s32 temp_t3;
 
-    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((func_150ADA20() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
+    temp_v0 = timer_callback_object_create_without_draw_callback((s16)((random_u32() & 0x7F) + 0xA), 1, -1, 1, 0, 0xA, 0xFF, 0);
     if (temp_v0 != 0) {
         temp_v0->field_28 = (s16)arg0;
         temp_v0->field_2A = (s16)arg1;
@@ -35,8 +35,8 @@ s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 void level_frontend_init(void) {
     func_15011B00(0x4E9, 0x152, -0xBAC, -0x16F);
     func_15011B00(0x76D, 0x152, -0xAC1, -0x16F);
-    func_1515F170(1, 0);
-    func_1515F170(2, 1);
+    point_light_set_group_disabled(1, 0);
+    point_light_set_group_disabled(2, 1);
     func_1000FA64(0x4D, 0x2FD, 0x37, -0x59, 0x2EE0, 0x258, 0x12C,
                   D_1000EF40, 0, 0, 8, 0);
 }
