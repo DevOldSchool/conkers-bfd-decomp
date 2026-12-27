@@ -15,7 +15,7 @@ MeshModel *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 void display_list_load_textures(s32, s32, s32, s32, void *);
 void *memcpy(void *, const void *, u32);
 
-void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
+void *mesh_effect_create(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
     MeshEffect *result;
     MeshModel *header;
     s32 total;
@@ -59,7 +59,7 @@ void *func_1513B5E0(MeshEffectParams *arg0, u8 arg1, s32 arg2, u8 arg3, s32 grou
 }
 typedef s32 (*Game168A90Callback)(void);
 
-void func_1513B798(void *arg0) {
+void mesh_effect_update(void *arg0) {
     MeshEffect *object = arg0;
     u8 ret = 0;
 
@@ -69,7 +69,7 @@ void func_1513B798(void *arg0) {
             ret = 1;
         }
     }
-    if ((ret == 0) && (object->params.updateCallback != -1) && (D_80089C18[object->params.updateCallback]() == 0)) {
+    if ((ret == 0) && (object->params.updateCallback != -1) && (gMeshEffectUpdateCallbacks[object->params.updateCallback]() == 0)) {
         ret = 1;
     }
     if (ret) {
@@ -83,11 +83,11 @@ typedef struct Game168A90Command {
     u32 word1;
 } Game168A90Command;
 
-Game168A90Command *func_1513B83C(Game168A90Command *arg0, MeshEffect *arg1, s16 arg2) {
+Game168A90Command *mesh_effect_draw(Game168A90Command *arg0, MeshEffect *arg1, s16 arg2) {
     if ((arg1->params.flags & 2) && !(arg1->params.viewMask & (1 << arg2))) {
         return arg0;
     }
-    if (arg1->params.renderCallback != -1 && D_80089C28[arg1->params.renderCallback](arg1, arg2) == 0) {
+    if (arg1->params.renderCallback != -1 && gMeshEffectDrawCallbacks[arg1->params.renderCallback](arg1, arg2) == 0) {
         return arg0;
     }
     { Game168A90Command *command = arg0++; command->word0 = 0xDA380003; command->word1 = (u32)arg1->matrices[gFrameBufferIndex]; }
@@ -103,27 +103,27 @@ s32 func_1513B968(MeshEffect *arg0, s16 arg1) {
 }
 void memory_set_tag(void *arg0, s32 arg1);
 
-void func_1513B9A8(void *arg0) {
+void mesh_effect_free_later(void *arg0) {
     memory_set_tag(((MeshEffect *)arg0)->model, 4);
     effect_free_later(arg0);
 }
-void func_1513B9DC(void *arg0) {
+void mesh_effect_free(void *arg0) {
     memory_set_tag(((MeshEffect *)arg0)->model, 4);
     effect_free(arg0);
 }
 typedef void (*Func_1513BA10)(void *);
 
-void func_1513BA10(void *arg0) {
-    D_80089C44[((MeshEffect *)arg0)->params.kind](arg0);
+void mesh_effect_call_free_later(void *arg0) {
+    gMeshEffectFreeLaterCallbacks[((MeshEffect *)arg0)->params.kind](arg0);
 }
 
-void func_1513BA44(void *arg0) {
-    D_80089C54[((MeshEffect *)arg0)->params.kind](arg0);
+void mesh_effect_call_free(void *arg0) {
+    gMeshEffectFreeCallbacks[((MeshEffect *)arg0)->params.kind](arg0);
 }
 void func_15109064(MeshEffect *, void *, u8);
 void func_151BA468(MeshEffect *, struct EffectEvent *, u8);
 
-void func_1513BA78(void *arg0, void *arg1, u8 arg2) {
+void mesh_effect_event(void *arg0, void *arg1, u8 arg2) {
     switch (((MeshEffect *)arg0)->params.kind) {
     case 1:
         func_15109064(arg0, arg1, arg2);
@@ -137,7 +137,7 @@ s32 func_1513BAD4(s32 arg0, s32 arg1) {
     return 0;
 }
 void *memcpy(void *, const void *, u32);
-void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
+void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 
 typedef struct Game168A90Vector5 {
     f32 field_00;
@@ -173,7 +173,7 @@ void *func_1513BAE8(void) {
     sp38.unk_1C = 0x80;
     sp38.unk_20 = 0x20;
     sp38.kind = 3;
-    ret = func_1513B5E0(&sp38, 1, 0x14, 0xFF, 1);
+    ret = mesh_effect_create(&sp38, 1, 0x14, 0xFF, 1);
     if (ret != NULL) {
         if (ret->verticesSize != 0x1180) {
             effect_destroy(ret);
@@ -332,13 +332,13 @@ Gfx D_80089C08[] = {
     gsSPEndDisplayList(),
 };
 
-s32 (*D_80089C18[])(void) = {
+s32 (*gMeshEffectUpdateCallbacks[])(void) = {
     (Game168A90Callback)func_15108AB4,
     (Game168A90Callback)func_15108C38,
     (Game168A90Callback)func_1513BEB0,
     (Game168A90Callback)func_150F2480,
 };
-s32 (*D_80089C28[])(void *, s16) = {
+s32 (*gMeshEffectDrawCallbacks[])(void *, s16) = {
     (Game168A90RenderCallback)func_1513B968,
     (Game168A90RenderCallback)func_15108D24,
     (Game168A90RenderCallback)func_1513BAD4,
@@ -347,15 +347,15 @@ s32 (*D_80089C28[])(void *, s16) = {
     (Game168A90RenderCallback)func_1513BBFC,
     (Game168A90RenderCallback)func_150F2518,
 };
-void (*D_80089C44[])(void *) = {
-    (Func_1513BA10)func_1513B9A8,
-    (Func_1513BA10)func_1513B9A8,
-    (Func_1513BA10)func_1513B9A8,
-    (Func_1513BA10)func_1513B9A8,
+void (*gMeshEffectFreeLaterCallbacks[])(void *) = {
+    (Func_1513BA10)mesh_effect_free_later,
+    (Func_1513BA10)mesh_effect_free_later,
+    (Func_1513BA10)mesh_effect_free_later,
+    (Func_1513BA10)mesh_effect_free_later,
 };
-void (*D_80089C54[])(void *) = {
-    (Func_1513BA10)func_1513B9DC,
-    (Func_1513BA10)func_1513B9DC,
-    (Func_1513BA10)func_1513B9DC,
-    (Func_1513BA10)func_1513B9DC,
+void (*gMeshEffectFreeCallbacks[])(void *) = {
+    (Func_1513BA10)mesh_effect_free,
+    (Func_1513BA10)mesh_effect_free,
+    (Func_1513BA10)mesh_effect_free,
+    (Func_1513BA10)mesh_effect_free,
 };

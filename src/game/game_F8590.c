@@ -91,7 +91,7 @@ void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     camera_shake(&gCameras[D_800BE9E8], 7, 1);
-    func_151D5404(position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
+    explosion_rumble_create(position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
     {
         void func_150CCD90(f32, f32 *, f32 *, f32 *);
 
@@ -152,7 +152,7 @@ void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2) {
     packet.unk_47 = 6;
     // RULE-EXCEPTION: R17, unused arg2 reused as the offset; a new local grows the frame from 0x130 (addiu sp,sp,-0x130 at 0x150CB1F4) to 0x138
     arg2 = (arg1 == 1) ? -8 : 8;
-    result = func_1513D668(
+    result = beam_effect_create_on_ground(
         &packet, (s32)colors, 0, 0x17, 0, 0,
         (arg0->facingAngle >> 8) - arg2, 500.0f, 500.0f, 0,
         (s32)buffer, 1, 8, 0xFF, 0);

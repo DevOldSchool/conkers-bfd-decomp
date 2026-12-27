@@ -7,12 +7,12 @@
  */
 
 void bzero(void *, s32);
-void func_1509BA04(s32);
-void func_1509C120(void);
+void event_scripts_update(s32);
+void task_move_done_bits(void);
 void func_150A00F0(void);
 
 void task_reset_all(void) {
-    func_1509C120();
+    task_move_done_bits();
     bzero(gTaskDoneBits, 0x1B);
     bzero(D_800D2E50, 0x10);
     bzero(gKnownActions, 9);
@@ -20,7 +20,7 @@ void task_reset_all(void) {
     gSavingDisabled = 0;
 }
 void tasks_init(void) {
-    func_1509BA04(1);
+    event_scripts_update(1);
     bzero(&gEventScripts, 0xC);
     func_150A00F0();
     D_800D2DB0 = 999.0f;
@@ -49,15 +49,15 @@ void task_start_level_scripts(void) {
             offset += 2;
         } while (index < (s32) gLevelTaskCount);
     }
-    func_1509BA04(0);
+    event_scripts_update(0);
     task_start_level_list(*(s16 *) ((u8 *) &gLevel + 2), 1);
 }
 
 void *memory_alloc(s32, s32, s32, s32);
-void func_15017B20(Zone *, s32);
+void zones_build_bounds(Zone *, s32);
 s32 asset_load_path(s32 *, s32, ...);
 
-void func_15017930(s32 level) {
+void zones_load(s32 level) {
     s32 offset;
     u32 index;
     s32 type;
@@ -67,7 +67,7 @@ void func_15017930(s32 level) {
     gZoneCount = asset_load_path((s32 *)&gZones, 3, 12, level, 5);
     count = gZoneCount / sizeof(Zone);
     gZoneCount = count;
-    func_15017B20(gZones, count);
+    zones_build_bounds(gZones, count);
     D_800D3274 = 0;
     D_800D3270 = 0;
     index = 0;
@@ -119,7 +119,7 @@ void matrix_rotate(void *, f32, f32, f32);
 
 void func_150A0D14(Zone *);
 void func_15017FA4(Zone *arg0, VolumeBounds *arg1);
-void func_15017B20(Zone *arg0, s32 arg1) {
+void zones_build_bounds(Zone *arg0, s32 arg1) {
     s32 i;
     s32 j;
     Zone *entry;

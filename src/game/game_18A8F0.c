@@ -87,7 +87,7 @@ PointLight *point_light_create(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4
     }
     return temp_v0;
 }
-void func_1515D69C(void) {
+void point_lights_reset_views(void) {
     PointLight *var_v0;
 
     var_v0 = gPointLights;
@@ -102,7 +102,7 @@ void func_1515D69C(void) {
 void func_1515D6C8(void) {
 
 }
-void func_1515EF74(s32);
+void view_update_light_scales(s32);
 
 typedef struct Game18A8F0Command {
     u32 w0;
@@ -112,22 +112,22 @@ typedef struct Game18A8F0Command {
 #define GAME18A8F0_FIX_INT(x) ((x) >> 16)
 #define GAME18A8F0_FIX_FRAC(x) ((x) & 0xFFFF)
 #define GAME18A8F0_PACK16(hi, lo) (((hi) << 16) | ((lo) & 0xFFFF))
-Game18A8F0Command *func_1515D6D0(Game18A8F0Command *arg0, s32 arg1) {
+Game18A8F0Command *view_begin_lighting(Game18A8F0Command *arg0, s32 arg1) {
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB020000; command->w1 = 0; }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xD9FFFFFF; command->w1 = 0x20000; }
-    func_1515EF74((s32)&gViews[arg1].matrices[gFrameBufferIndex]);
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100000; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[0]), GAME18A8F0_FIX_INT(D_800DCD10[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100008; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[0]), GAME18A8F0_FIX_INT(D_800DCD10[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100004; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[2]), 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10000C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(D_800DCD10[2]), 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100010; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[0]), GAME18A8F0_FIX_FRAC(D_800DCD10[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100018; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[0]), GAME18A8F0_FIX_FRAC(D_800DCD10[1])); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100014; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[2]), 0); }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10001C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(D_800DCD10[2]), 0); }
+    view_update_light_scales((s32)&gViews[arg1].matrices[gFrameBufferIndex]);
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100000; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[0]), GAME18A8F0_FIX_INT(gViewLightScales[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100008; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[0]), GAME18A8F0_FIX_INT(gViewLightScales[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100004; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[2]), 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10000C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_INT(gViewLightScales[2]), 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100010; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[0]), GAME18A8F0_FIX_FRAC(gViewLightScales[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100018; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[0]), GAME18A8F0_FIX_FRAC(gViewLightScales[1])); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100014; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[2]), 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10001C; command->w1 = GAME18A8F0_PACK16(GAME18A8F0_FIX_FRAC(gViewLightScales[2]), 0); }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100020; command->w1 = 0; }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100024; command->w1 = GAME18A8F0_PACK16(D_800DCD10[3], 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100024; command->w1 = GAME18A8F0_PACK16(gViewLightScales[3], 0); }
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB100028; command->w1 = 0; }
-    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(D_800DCD10[3], 0); }
+    { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(gViewLightScales[3], 0); }
     return arg0;
 }
 /* light_alloc_array reserves 0x60 bytes per light for two frame buffers.
@@ -147,13 +147,13 @@ typedef struct Game18A8F0LightOutput {
     u8 unk_2E[0x2];
 } Game18A8F0LightOutput; /* 0x30 */
 
-void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
-void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
-void func_1515EC78(PointLight *, s32, Game18A8F0LightOutput *, s32, s32, s32, s32);
+void light_get_ambient_at(s32, s32, s32, s32, u8 *, u32, s32);
+void light_get_directional_at(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
+void light_write_point_light(PointLight *, s32, Game18A8F0LightOutput *, s32, s32, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
-Gfx *func_1515D914(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
+Gfx *lights_draw_nearest(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
                    Game18A8F0LightOutput *lights, s32 maxLights, Ambient *ambient, u8 *countOut,
                    s32 mask, u8 *history, s32 flags, PointLight **listOut) {
     s32 i;
@@ -177,13 +177,13 @@ Gfx *func_1515D914(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
     s32 lp[3];
     f32 *src;
 
-    func_1515E278(x, y, z, mask, col, arg5, flags);
+    light_get_ambient_at(x, y, z, mask, col, arg5, flags);
     // RULE-EXCEPTION: named mask (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM computes 1 << viewport again before
     // each light loop (0x1515DC78, 0x1515E0BC) and does not show this local; writing the shift out moves the stack
     // slots (score 316).
     viewMask = 1 << viewport;
     if (flags & 2) {
-        func_1515E43C(x, y, z, mask, colB, colC, &scaleB, &scaleC);
+        light_get_directional_at(x, y, z, mask, colB, colC, &scaleB, &scaleC);
         for (i = 0; i < 3; i++) {
             // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): level holds the colour raised
             // by scaleB, then the same colour raised by scaleC. The ROM puts both in $v0 (0x1515D9EC, 0x1515DA14), which does not
@@ -305,9 +305,9 @@ Gfx *func_1515D914(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
     if (maxLights != 0) {
         Game18A8F0LightOutput *light = &lights[gFrameBufferIndex * maxLights + count];
 
-        light->direction[0] = D_800DCD30[viewport][0];
-        light->direction[1] = D_800DCD30[viewport][1];
-        light->direction[2] = D_800DCD30[viewport][2];
+        light->direction[0] = gViewLightDirections[viewport][0];
+        light->direction[1] = gViewLightDirections[viewport][1];
+        light->direction[2] = gViewLightDirections[viewport][2];
         if (flags & 2) {
             light->color[0] = light->colorCopy[0] = col2[0];
             light->color[1] = light->colorCopy[1] = col2[1];
@@ -329,13 +329,13 @@ Gfx *func_1515D914(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
             if (node->unk_4 != 0) {
                 goto emit_light;
             }
-            func_1515EC78(node, viewport, light, x, y, z, flags);
+            light_write_point_light(node, viewport, light, x, y, z, flags);
 emit_light:
             gDma2p(gdl++, G_MOVEMEM, light, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
             light++;
         }
         if (extra != 0) {
-            gDma2p(gdl++, G_MOVEMEM, D_800DCD40, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
+            gDma2p(gdl++, G_MOVEMEM, gBlackLight, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
         }
         gDma2p(gdl++, G_MOVEMEM, &lights[gFrameBufferIndex * maxLights + i], sizeof(*lights), G_MV_LIGHT,
                (i + extra + 1) * sizeof(*lights) + G_MVO_L0);
@@ -344,10 +344,10 @@ emit_light:
     }
     return gdl;
 }
-Zone *func_1515EB84(s32, s32, s32, s32, LevelPointLink *);
-void func_1515E43C(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
+Zone *light_find_zone_at(s32, s32, s32, s32, LevelPointLink *);
+void light_get_directional_at(s32, s32, s32, s32, u8 *, u8 *, u8 *, u8 *);
 
-void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 arg6) {
+void light_get_ambient_at(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 arg6) {
     Zone *result;
     s32 i;
     s32 value;
@@ -360,7 +360,7 @@ void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 
     s32 scale;
     u8 level;
 
-    result = func_1515EB84(arg0, y, arg2, arg3, D_800DCD80);
+    result = light_find_zone_at(arg0, y, arg2, arg3, gAmbientLightZones);
     if (result != NULL) {
         arg4[0] = result->unk_18.w & 0xFF;
         arg4[1] = (result->unk_18.w >> 8) & 0xFF;
@@ -373,7 +373,7 @@ void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 
         }
     }
     if (arg6 & 0x10) {
-        func_1515E43C(arg0, y, arg2, arg3, colorA, colorB, &amountA, &amountB);
+        light_get_directional_at(arg0, y, arg2, arg3, colorA, colorB, &amountA, &amountB);
         out = arg4;
         for (i = 0; i < 3; i++) {
             level = (((0xFF - *out) * amountA) >> 8) + *out;
@@ -390,11 +390,11 @@ void func_1515E278(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4, u32 arg5, s32 
     }
 }
 
-void func_1515E43C(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4,
+void light_get_directional_at(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4,
                    u8 *arg5, u8 *arg6, u8 *arg7) {
     Zone *temp_v0;
 
-    temp_v0 = func_1515EB84(arg0, y, arg2, 0, D_800DCD84);
+    temp_v0 = light_find_zone_at(arg0, y, arg2, 0, gDirectionalLightZones);
     if (temp_v0 != 0) {
         arg4[0] = temp_v0->unk_18.w & 0xFF;
         arg4[1] = (temp_v0->unk_18.w >> 8) & 0xFF;
@@ -405,18 +405,18 @@ void func_1515E43C(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4,
         *arg6 = (temp_v0->unk_1C.w >> 24) & 0xFF;
         *arg7 = (temp_v0->unk_18.w >> 24) & 0xFF;
     } else {
-        arg4[0] = D_800DCD24[0];
-        arg4[1] = D_800DCD24[1];
-        arg4[2] = D_800DCD24[2];
-        arg5[0] = D_800DCD28[0];
-        arg5[1] = D_800DCD28[1];
-        arg5[2] = D_800DCD28[2];
-        *arg6 = D_800DCD3C;
-        *arg7 = D_800DCD3D;
+        arg4[0] = gDirectionalLightColor[0];
+        arg4[1] = gDirectionalLightColor[1];
+        arg4[2] = gDirectionalLightColor[2];
+        arg5[0] = gDirectionalAmbientColor[0];
+        arg5[1] = gDirectionalAmbientColor[1];
+        arg5[2] = gDirectionalAmbientColor[2];
+        *arg6 = gDirectionalLightAmount;
+        *arg7 = gDirectionalAmbientAmount;
     }
 }
 
-Gfx *func_1515E544(Gfx *arg0, const Game18A8F0LightOutput *arg1, u8 arg2, u8 arg3, const Ambient *arg4) {
+Gfx *lights_write_commands(Gfx *arg0, const Game18A8F0LightOutput *arg1, u8 arg2, u8 arg3, const Ambient *arg4) {
     s32 count;
     s32 special;
     s32 index;
@@ -433,7 +433,7 @@ Gfx *func_1515E544(Gfx *arg0, const Game18A8F0LightOutput *arg1, u8 arg2, u8 arg
                index * sizeof(*arg1) + G_MVO_L2);
     }
     if (special != 0) {
-        gDma2p(arg0++, G_MOVEMEM, D_800DCD40, sizeof(*arg1), G_MV_LIGHT, index * sizeof(*arg1) + G_MVO_L2);
+        gDma2p(arg0++, G_MOVEMEM, gBlackLight, sizeof(*arg1), G_MV_LIGHT, index * sizeof(*arg1) + G_MVO_L2);
     }
     gDma2p(arg0++, G_MOVEMEM, &arg1[gFrameBufferIndex * arg2 + index], sizeof(*arg1), G_MV_LIGHT,
            (index + special + 1) * sizeof(*arg1) + G_MVO_L0);
@@ -442,10 +442,10 @@ Gfx *func_1515E544(Gfx *arg0, const Game18A8F0LightOutput *arg1, u8 arg2, u8 arg
     return arg0;
 }
 
-void func_1515E278(s32, s32, s32, s32, u8 *, u32, s32);
+void light_get_ambient_at(s32, s32, s32, s32, u8 *, u32, s32);
 
 
-void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
+void light_tint_color_at(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
                    u8 *color, u32 flags, s32 options) {
     Vec3f *pos;
     Vec3f *rgb;
@@ -457,16 +457,16 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
     PointLight **slot;
     PointLight *light;
 
-    func_1515E278(x, y, z, mode, color, flags, options);
+    light_get_ambient_at(x, y, z, mode, color, flags, options);
     channels.x = color[0];
     channels.y = color[1];
     channels.z = color[2];
     index = 0;
-    lights = D_800D9E21 & 0x7F;
+    lights = gLevelLightCount & 0x7F;
     count = lights - 1;
     pos = &position;
     rgb = &channels;
-    if (count > 0) for (slot = D_800D9E28;;) {
+    if (count > 0) for (slot = gLevelLights;;) {
         light = *slot;
         index++;
         if (light != 0) {
@@ -499,7 +499,7 @@ void func_1515E888(s32 arg0, s32 x, s32 y, s32 z, s32 mode,
 
 s32 zone_test_actor(Actor *, Zone *, s32);
 
-Zone *func_1515EB84(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
+Zone *light_find_zone_at(s32 arg0, s32 y, s32 arg2, s32 arg3, LevelPointLink *arg4) {
     Actor actor;
     Zone *entry;
 
@@ -530,7 +530,7 @@ f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
 
-void func_1515EC78(PointLight *light, s32 slot, Game18A8F0LightOutput *output, s32 x, s32 y,
+void light_write_point_light(PointLight *light, s32 slot, Game18A8F0LightOutput *output, s32 x, s32 y,
                    s32 z, s32 flags) {
     s32 i;
     f32 transformed[3];
@@ -602,16 +602,16 @@ void func_1515EC78(PointLight *light, s32 slot, Game18A8F0LightOutput *output, s
     output->range = light->range;
 }
 
-f32 func_1515F008(s32, s32);
-void func_1515F040(f32, s32);
-void func_1515F0AC(f32, s32);
-void func_1515EF74(s32 arg0) {
-    func_1515F040(1.0f / func_1515F008(arg0, 0), 0);
-    func_1515F040(1.0f / func_1515F008(arg0, 5), 1);
-    func_1515F040(1.0f / func_1515F008(arg0, 0xA), 2);
-    func_1515F0AC(-func_1515F008(arg0, 0xE), 3);
+f32 matrix_get_fixed_element(s32, s32);
+void light_scale_set_fixed(f32, s32);
+void light_scale_set_integer(f32, s32);
+void view_update_light_scales(s32 arg0) {
+    light_scale_set_fixed(1.0f / matrix_get_fixed_element(arg0, 0), 0);
+    light_scale_set_fixed(1.0f / matrix_get_fixed_element(arg0, 5), 1);
+    light_scale_set_fixed(1.0f / matrix_get_fixed_element(arg0, 0xA), 2);
+    light_scale_set_integer(-matrix_get_fixed_element(arg0, 0xE), 3);
 }
-f32 func_1515F008(s32 arg0, s32 arg1) {
+f32 matrix_get_fixed_element(s32 arg0, s32 arg1) {
     s32 value;
     s16 *temp_v1;
 
@@ -622,7 +622,7 @@ f32 func_1515F008(s32 arg0, s32 arg1) {
     return (f32)value * 0.000015258789f;
 }
 
-void func_1515F040(f32 arg0, s32 arg1) {
+void light_scale_set_fixed(f32 arg0, s32 arg1) {
     f32 var_fv0;
 
     var_fv0 = 32767.0f;
@@ -632,10 +632,10 @@ void func_1515F040(f32 arg0, s32 arg1) {
         arg0 = -32768.0f;
     }
     arg0 *= 65536.0f;
-    D_800DCD10[arg1] = (s32) arg0;
+    gViewLightScales[arg1] = (s32) arg0;
 }
 
-void func_1515F0AC(f32 arg0, s32 arg1) {
+void light_scale_set_integer(f32 arg0, s32 arg1) {
     f32 var_fv0;
 
     var_fv0 = 32767.0f;
@@ -644,11 +644,11 @@ void func_1515F0AC(f32 arg0, s32 arg1) {
     } else if (arg0 < -32768.0f) {
         arg0 = -32768.0f;
     }
-    D_800DCD10[arg1] = (s32) arg0;
+    gViewLightScales[arg1] = (s32) arg0;
 }
 void memory_free(s32);
 
-void func_1515F10C(PointLight *arg0) {
+void point_light_free(PointLight *arg0) {
     PointLight *var_a1;
     PointLight *var_v0;
 
@@ -680,7 +680,7 @@ void point_light_set_group_disabled(s32 arg0, u8 disabled) {
         } while (var_v0 != 0);
     }
 }
-f32 func_15144598(Zone *);
+f32 zone_get_area(Zone *);
 extern void *memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
 
 WeightedZone *func_1515F1B0(s32 zone) {
@@ -692,12 +692,12 @@ WeightedZone *func_1515F1B0(s32 zone) {
     }
     var_v1->zone = (Zone *)zone;
     if (zone != 0) {
-        var_v1->volume = func_1514462C((Zone *)zone);
+        var_v1->volume = zone_get_volume((Zone *)zone);
     } else {
         var_v1->volume = 0.0f;
     }
     if (zone != 0) {
-        var_v1->area = func_15144598((Zone *)zone);
+        var_v1->area = zone_get_area((Zone *)zone);
     } else {
         var_v1->area = 0.0f;
     }
@@ -869,8 +869,8 @@ s32 actor_take_hit(void *arg0, s32 arg1, u16 arg2, s32 arg3);
 void func_1515FC34(s32 actor, s32 arg1) {
     actor_take_hit((void *)actor, 0x33, 0xC000, -1);
 }
-void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
-void func_15145A50(u8 *);
+void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
+void actor_hide_body(u8 *);
 void player_die(u8 *, s32);
 s32 math_approximate_distance(s16, s16, s32, s32);
 
@@ -891,8 +891,8 @@ void func_1515FC60(Actor *actor, Zone *arg1) {
             }
         }
         actor_take_hit(actor, 0x2F, 0, -1);
-        func_15136C3C(actor, 1, 1, 1, 1, 0, 0xFF, 1);
-        func_15145A50((u8 *)actor);
+        actor_burst_into_parts(actor, 1, 1, 1, 1, 0, 0xFF, 1);
+        actor_hide_body((u8 *)actor);
         player_die((u8 *)actor, 6);
     }
 }

@@ -15,9 +15,9 @@ const Vec3f D_800A1F70 = { 7.0f, -136.0f, 45.0f };
 const Vec3f D_800A1F7C = { 7.0f, -169.0f, 51.0f };
 const Vec3f D_800A1F88 = { 7.0f, 40.0f, 13.0f };
 
-void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 f32 random_fraction(void);
-s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+s32 bullet_create(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
     u32 random;
@@ -34,12 +34,12 @@ s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
     if (owner == 0) {
         return 0;
     }
-    func_15145740(owner, &locals.sp98, &locals.spB0, 0, 0.0f);
+    actor_get_aim_vectors(owner, &locals.sp98, &locals.spB0, 0, 0.0f);
     func_150FDF38(owner, arg1, group, &locals.spA4, &locals.sp8C);
     locals.sp7C = random_fraction();
     locals.sp80 = random_fraction();
     random = random_u32();
-    return func_151C229C(&locals.sp8C, 0, (s32)&locals.sp8C, (s32)&locals.sp98,
+    return bullet_create(&locals.sp8C, 0, (s32)&locals.sp8C, (s32)&locals.sp98,
                           0, 0, 300.0f, 0.0033333334f,
                           (locals.sp7C * 10.0f) + 25.0f,
                           (locals.sp80 * 201.0f) + 601.0f, 50.0f,
@@ -49,7 +49,7 @@ s32 func_150FDDA0(void *owner, u8 arg1, s32 group) {
 }
 
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
-void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
+void gun_blast_hit_actors(void *, Vec3f *, Vec3f *, s32);
 void func_150FE0B8(Actor *, Vec3f *, u8, s32);
 void func_150FE288(Actor *);
 /* This unit's .data section, one byte at 0x80088B80 plus alignment to
@@ -85,9 +85,9 @@ void func_150FDF38(void *actor, u8 arg1, s32 group,
         locals.input.z = ((Actor *)actor)->z_position;
         locals.output = locals.input;
     }
-    func_151D3E6C(actor, &locals.input, &locals.output,
+    gun_blast_hit_actors(actor, &locals.input, &locals.output,
                    gLevel == LEVEL_WMP_BEACH ? 0x28 : 0x1E);
-    func_151D3F14(&locals.input, arg1, group);
+    muzzle_flash_light_create(&locals.input, arg1, group);
     func_150FE0B8(actor, &locals.input, arg1, group);
     func_150FE288(actor);
     if (arg3 != 0) {
@@ -97,7 +97,7 @@ void func_150FDF38(void *actor, u8 arg1, s32 group,
         *arg4 = locals.output;
     }
 }
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_150FE0B8(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
     f32 values[2];
@@ -118,7 +118,7 @@ void func_150FE0B8(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
         }
         random0 = random_u32();
         random1 = random_u32();
-        func_15102B38((s32)actor, D_80088B80, (s32)&D_800A1F70,
+        muzzle_flash_create((s32)actor, D_80088B80, (s32)&D_800A1F70,
                        (s32)&D_800A1F7C, values,
                        (random0 % 5U) + 6, (random1 % 101U) + 0x9B,
                        (random_fraction() * 199.0f) + 501.0f,

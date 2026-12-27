@@ -95,7 +95,7 @@ void func_150BED4C(Actor *arg0, s32 arg1, s32 arg2);
 void (*D_8008A080[1])(void *, s32, s32, s32) = { NULL };
 
 /* The effect selector of each kind of actor model: actor_get_effect_selector_callback_index gives the index, 0 to 11, and entry 11 is null.
- * func_15141A7C calls an entry with the value of func_15141CC0 and the actor; the result is an index into
+ * actor_start_ground_effect calls an entry with the value of ground_material_get_effect_kind and the actor; the result is an index into
  * D_8008A0B4, or -1 for no effect. The table has no parameter list: the caller passes the actor as the second
  * argument, the one selector that reads it (func_150EB030) takes a pointer, func_15146970 takes void *, and the
  * nine that do not read it are defined with an s32. */
@@ -116,7 +116,7 @@ s32 (*D_8008A084[12])() = {
 
 /* The 20 effects a selector can return; actor_request_timed_effect_handler tests the index against 20, and entry 19 is null. The
  * member has no parameter list, because the ROM calls it with three arguments in one place and four in
- * another (func_15141A7C), and six handlers are defined with other parameter types than the rest. */
+ * another (actor_start_ground_effect), and six handlers are defined with other parameter types than the rest. */
 ActorEffectHandler D_8008A0B4[20] = {
     { func_15146BB8, 130 },
     { func_15146BD8, 130 },
@@ -144,7 +144,7 @@ ActorEffectHandler D_8008A0B4[20] = {
  * 21st record of D_8008A0B4 and one word fit the bytes as well. */
 s32 D_8008A154[3] = { 0, 0, 0 };
 
-/* Four shades of each of nine colours, read by func_151429E0, which picks one of the four at random. The callers
+/* Four shades of each of nine colours, read by color_palette_random, which picks one of the four at random. The callers
  * pass rows 0, 1, 3, 4 and 8; nothing bounds the row, and nine is what stands before the end of the section. */
 ColorRgb D_8008A160[9][4] = {
     { { 0x83, 0x94, 0xAA }, { 0x50, 0x5E, 0x76 }, { 0x28, 0x34, 0x40 }, { 0x1A, 0x24, 0x30 } },
@@ -198,13 +198,13 @@ void func_151419B0(void **arg0) {
     func_15141970(arg0);
 }
 
-/* The payload of the timed effect that func_15141E38 makes and attaches to the actor as kind 0x1A. */
+/* The payload of the timed effect that actor_start_effect_handler makes and attaches to the actor as kind 0x1A. */
 typedef struct Game16EE20ActorTimer {
     s32 handlerIndex;       // row of D_8008A0B4
     EffectOwner owner;
 } Game16EE20ActorTimer;
 
-void func_151419D0(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void timed_effect_actor_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game16EE20ActorTimer *payload;
     s32 first;
 
@@ -224,13 +224,13 @@ void func_151419D0(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-s32 func_1510F8CC(s32);
+s32 material_get_kind(s32);
 s32 actor_get_effect_selector_callback_index(Actor *);
-s32 func_15141CC0(u32);
-void func_15141E38(Actor *, s32);
+s32 ground_material_get_effect_kind(u32);
+void actor_start_effect_handler(Actor *, s32);
 s32 attached_effect_find(void *, s16, void **);
 
-void func_15141A7C(Actor *actor, s32 arg1) {
+void actor_start_ground_effect(Actor *actor, s32 arg1) {
     s32 result;
     ActorEffectHandler *entry;
     AttachedEffect *current;
@@ -243,13 +243,13 @@ void func_15141A7C(Actor *actor, s32 arg1) {
         s32 index = actor_get_effect_selector_callback_index(actor);
 
         if (D_8008A084[index] != NULL) {
-            result = D_8008A084[index](func_15141CC0(func_1510F8CC(actor->groundMaterial)), actor);
+            result = D_8008A084[index](ground_material_get_effect_kind(material_get_kind(actor->groundMaterial)), actor);
 
             if (result != -1) {
                 entry = &D_8008A0B4[result];
                 if (entry->handler != NULL) {
                     if (entry->timer > 0) {
-                        func_15141E38(actor, result);
+                        actor_start_effect_handler(actor, result);
                     } else {
                         // The ROM passes a fourth argument here, the effect index (or $a3,$v0,$zero at 0x15141B08, kept to the jalr at 0x15141B58); the loop below passes three.
                         entry->handler(actor, arg1, 0, result);
@@ -312,7 +312,7 @@ s32 actor_get_effect_selector_callback_index(Actor *actor) {
     }
 }
 
-s32 func_15141CC0(u32 arg0) {
+s32 ground_material_get_effect_kind(u32 arg0) {
     if (gLevel == LEVEL_W2_LAB) {
         return 6;
     }
@@ -352,7 +352,7 @@ s32 func_15141CC0(u32 arg0) {
         return 9;
     }
 }
-void func_15141E38(Actor *, s32);
+void actor_start_effect_handler(Actor *, s32);
 
 /*
  * Descriptive role: actor_request_timed_effect_handler.
@@ -367,14 +367,14 @@ void actor_request_timed_effect_handler(s32 actorAddress, s32 selectorCallbackIn
         (gMultiplayer == 0) && (D_8008A084[selectorCallbackIndex] != NULL) && (effectHandlerIndex != -1)) {
         handlerRecord = &D_8008A0B4[effectHandlerIndex];
         if ((handlerRecord->handler != NULL) && (handlerRecord->timer > 0)) {
-            func_15141E38((Actor *)actorAddress, effectHandlerIndex);
+            actor_start_effect_handler((Actor *)actorAddress, effectHandlerIndex);
         }
     }
 }
 s32 attached_effect_find(void *, s16, void **);
 void *memcpy(void *, const void *, u32);
 
-void func_15141E38(Actor *actor, s32 handlerIndex) {
+void actor_start_effect_handler(Actor *actor, s32 handlerIndex) {
     AttachedEffect *found;
     AttachedEffect *current;
 
@@ -427,11 +427,11 @@ typedef struct Game141F78Packet {
     s16 fadeRate;
 } Game141F78Packet;
 
-void *func_1513C650(s32, u8, u8, s32, f32, f32, f32, f32, f32,
+void *quad_effect_create_on_triangle_with_lights(s32, u8, u8, s32, f32, f32, f32, f32, f32,
                      u8, u8, s32, s32, s32, u8, s32);
 f32 random_fraction();
 
-void func_15141F78(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
+void ground_decal_create(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
                    f32 *arg4, u8 arg5) {
     Game141F78Packet packet;
     f32 scale;
@@ -456,7 +456,7 @@ void func_15141F78(u8 arg0, Game71820Hit *arg1, f32 arg2, u8 arg3,
     packet.fadeTime = 0x28;
     packet.fadeRate = 6;
     scale = ((random_fraction() * 5.0f) + 10.0f) * arg2;
-    func_1513C650((s32)&packet, 0, 0, (s32)arg1->points,
+    quad_effect_create_on_triangle_with_lights((s32)&packet, 0, 0, (s32)arg1->points,
                    arg4[0], arg1->height, arg4[2],
                    scale, scale, arg3, arg5 == 2 ? 1 : 0, 3, 1, 0, 0xFF, 1);
 }
@@ -472,7 +472,7 @@ s32 func_151420F8(s32 arg0) {
     }
     return 1;
 }
-void func_15153F18(s16 *, void *, s32, u8, s32);
+void liquid_trail_emit(s16 *, void *, s32, u8, s32);
 
 typedef struct Game16EE20EffectPacket {
     s16 field00;
@@ -529,7 +529,7 @@ void func_15142180(u8 arg0, s32 *arg1, s32 arg2, f32 arg3, f32 arg4) {
     packet.field40 = 0.0f;
     packet.field48 = arg2;
     packet.field3C = arg0;
-    func_15153F18(&packet.field00, &packet.position, 0, 0xFF, 1);
+    liquid_trail_emit(&packet.field00, &packet.position, 0, 0xFF, 1);
 }
 s32 func_151422C0(s32 arg0, void *arg1, s32 arg2, s32 arg3, void *arg4, s32 arg5) {
     return (arg3 + arg2) >> 1;
@@ -587,7 +587,7 @@ f32 effect_cos_byte(u8 arg0) {
 /* Call context: actor_find_by_id: unique active project prototype */
 void * actor_find_by_id(u8);
 
-Actor *func_15142444(u8 arg0, Actor *arg1) {
+Actor *actor_find_with_joints(u8 arg0, Actor *arg1) {
     Actor *temp_v0;
 
     if (arg0 == 0xFF) {
@@ -612,7 +612,7 @@ Actor *func_15142444(u8 arg0, Actor *arg1) {
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void func_151424F4(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
+void matrix_build_fixed_scaled(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
     f32 mtx[4][4];
 
     matrix_rotate(mtx, arg3, arg4, arg5);
@@ -634,7 +634,7 @@ void func_151424F4(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5,
 f32 sqrtf(f32);
 
 #pragma intrinsic(sqrtf)
-void func_15142600(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
+void matrix_build_look_along(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, f32 arg10, f32 arg11) {
     f32 mtx[4][4];
     f32 inv;
     f32 fx;
@@ -684,7 +684,7 @@ void func_15142600(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 void matrix_to_fixed(void *, s32);
 void matrix_rotate(void *, f32, f32, f32);
 
-void func_15142838(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+void matrix_build_fixed(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
     f32 transform[4][4];
 
     matrix_rotate(transform, arg3, arg4, arg5);
@@ -705,7 +705,7 @@ void func_15142838(s32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f
 /* Call context: matrix_rotate: unique active project prototype */
 void matrix_rotate(void *, f32, f32, f32);
 
-void func_15142914(f32 (*arg0)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
+void matrix_build(f32 (*arg0)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, f32 arg6, f32 arg7, f32 arg8) {
     matrix_rotate(arg0, arg3, arg4, arg5);
     arg0[3][0] = arg6;
     arg0[3][1] = arg7;
@@ -721,7 +721,7 @@ void func_15142914(f32 (*arg0)[4], f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 a
     arg0[2][2] *= arg1;
 }
 
-void func_151429E0(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
+void color_palette_random(u8 arg0, u8 *arg1, u8 *arg2, u8 *arg3) {
     ColorRgb *entry;
 
     entry = D_8008A160[arg0] + (random_u32() & 3);
@@ -738,17 +738,17 @@ s32 func_15142A5C(Actor *arg0) {
     return 0;
 }
 
-f32 func_15142A80(f32 arg0) {
+f32 cubic_weight_0(f32 arg0) {
     return (1.0f - arg0) * (arg0 - 2.0f) * arg0 * 0.16666667f;
 }
-f32 func_15142AC0(f32 arg0) {
+f32 cubic_weight_1(f32 arg0) {
     return (arg0 + 1.0f) * (arg0 - 1.0f) * (arg0 - 2.0f) * 0.5f;
 }
-f32 func_15142B04(f32 arg0) {
+f32 cubic_weight_2(f32 arg0) {
     return (2.0f - arg0) * (arg0 + 1.0f) * arg0 * 0.5f;
 }
 
-f32 func_15142B44(f32 arg0) {
+f32 cubic_weight_3(f32 arg0) {
     return (arg0 + 1.0f) * (arg0 - 1.0f) * arg0 * 0.16666667f;
 }
 
@@ -799,12 +799,12 @@ Gfx *render_set_prim_color(Gfx *gdl, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     return gdl;
 }
 s32 func_15094FE8();
-u32 func_1514306C(s32, s32, s32, u8);               /* extern */
+u32 texture_get_image(s32, s32, s32, u8);               /* extern */
 
 s32 render_load_texture(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, u8 arg7, s32 arg8, u8 *arg9, s32 arg10) {
     u32 texture;
 
-    texture = func_1514306C(arg1, arg6, arg2 >> 16, arg7);
+    texture = texture_get_image(arg1, arg6, arg2 >> 16, arg7);
     if ((texture != D_800DD1B0) || (arg3 != D_800DD208) || (arg4 != D_800DD20C) || (arg5 != D_800DD210) || (arg8 != D_800DD214)) {
         if (*arg9 == 1) {
             *arg9 = 0;
@@ -840,7 +840,7 @@ s16 func_15143044(u8 arg0, s32 arg1) {
     return (s16) (0x7FFF - arg0);
 }
 
-u32 func_1514306C(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+u32 texture_get_image(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     u32 value;
     u32 *table;
 
@@ -921,7 +921,7 @@ typedef struct Game16EE20Emitter {
     u8 flags;
 } Game16EE20Emitter;
 
-void func_151432BC(Game16EE20Emitter *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
+void zone_random_ground_point(Game16EE20Emitter *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
     switch (arg0->flags & 3) {
     default:
         *arg1 = arg0->x;
@@ -988,7 +988,7 @@ void func_151432BC(Game16EE20Emitter *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32
 f32 sinf(f32);
 f32 cosf(f32);                             /* extern */
 
-void func_151436B4(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
+void vector_from_yaw_pitch(f32 arg0, f32 arg1, f32 arg2, f32 *arg3) {
     f32 c0 = cosf(arg0);
     f32 s0 = sinf(arg0);
     f32 c1 = cosf(arg1);
@@ -1054,7 +1054,7 @@ void math_polar_to_xy(s16 arg0, f32 arg1, f32 *arg2, f32 *arg3) {
     *arg3 = arg1 * sp1C;
 }
 
-void func_15143D18(s32 *, s32 *, s32, s32);
+void range_clamp(s32 *, s32 *, s32, s32);
 
 Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3) {
     s32 i;
@@ -1066,7 +1066,7 @@ Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3) {
     if (arg3 == NULL) {
         return 0;
     }
-    func_15143D18(&arg0, &arg1, 0, gZoneCount);
+    range_clamp(&arg0, &arg1, 0, gZoneCount);
     for (i = arg0; i < arg1; i++) {
         flags = 0;
         matched = 0;
@@ -1173,7 +1173,7 @@ Zone *func_151438D8(s32 arg0, s32 arg1, u16 arg2, Zone *arg3) {
     return result;
 }
 
-void func_15143D18(s32 *arg0, s32 *arg1, s32 arg2, s32 arg3) {
+void range_clamp(s32 *arg0, s32 *arg1, s32 arg2, s32 arg3) {
     s32 diff;
     s32 swapped;
     s32 hi;
@@ -1225,7 +1225,7 @@ s32 func_15143DA8(s32 *arg0, s32 arg1, s32 arg2) {
 s32 func_15143E08(u16 *arg0) {
     return (((s32)arg0[0x3D] >> 8) + 0x40) & 0xFF;
 }
-s16 func_15143E24(Actor *arg0) {
+s16 actor_get_aim_heading(Actor *arg0) {
     ActorExtension *extension;
 
     extension = arg0->extension;
@@ -1301,7 +1301,7 @@ u8 func_15143E94(s32 arg0, s32 arg1) {
     return success;
 }
 
-s32 func_1514401C(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
+s32 texture_animate_frame(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
     s32 boundary;
     s32 result = 0;
     u8 w;
@@ -1338,7 +1338,7 @@ s32 func_1514401C(u8 arg0, s32 *arg1, s32 *arg2, u8 arg3) {
     }
     return result;
 }
-void func_151441A4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
+void effect_get_prim_color(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, s32 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
     s16 temp_v0;
     s16 temp_v0_2;
 
@@ -1383,7 +1383,7 @@ void func_151441A4(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5,
         return;
     }
 }
-void func_151442FC(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
+void effect_get_env_color(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13) {
     s16 temp_v0;
     s16 temp_v0_2;
     s16 temp_v0_3;
@@ -1474,7 +1474,7 @@ void func_151442FC(s16 *arg0, s16 *arg1, s16 *arg2, s16 *arg3, u8 arg4, u8 arg5,
         return;
     }
 }
-s32 func_151444DC(s32 arg0, s32 arg1, s32 arg2) {
+s32 wrap_to_range(s32 arg0, s32 arg1, s32 arg2) {
     if (arg1 < arg0) {
         s32 delta = (arg1 - arg2) + 1;
         do {
@@ -1503,7 +1503,7 @@ f32 math_wrap_range(f32 arg0, f32 arg1, f32 arg2) {
     return arg0;
 }
 
-f32 func_15144598(Zone *arg0) {
+f32 zone_get_area(Zone *arg0) {
     f32 var_fv1;
     s16 halfWidth;
     s32 temp_t6;
@@ -1525,7 +1525,7 @@ f32 func_15144598(Zone *arg0) {
     return var_fv1;
 }
 
-f32 func_1514462C(Zone *arg0) {
+f32 zone_get_volume(Zone *arg0) {
     s16 v0;
     f32 f0;
     f32 f2;
@@ -1548,7 +1548,7 @@ f32 func_1514462C(Zone *arg0) {
     }
     return f2;
 }
-void func_1514470C(Zone *arg0, f32 *arg1) {
+void zone_random_point(Zone *arg0, f32 *arg1) {
     f32 halfDepth;
     f32 height;
     f32 halfWidth;
@@ -1622,7 +1622,7 @@ void func_1514470C(Zone *arg0, f32 *arg1) {
         {
             Vec3f offset;
 
-            func_151436B4(random_fraction() * 6.2831855f, random_fraction() * 6.2831855f,
+            vector_from_yaw_pitch(random_fraction() * 6.2831855f, random_fraction() * 6.2831855f,
                           random_fraction() * halfWidth, &offset.x);
             arg1[0] = arg0->x + offset.x;
             arg1[1] = arg0->y + offset.y;
@@ -1635,7 +1635,7 @@ f32 vec3f_dot(Vec3f *arg0, Vec3f *arg1) {
     return arg0->x * arg1->x + arg0->y * arg1->y + arg0->z * arg1->z;
 }
 
-f32 func_15144AA8(s32 arg0) {
+f32 camera_get_view_yaw(s32 arg0) {
     f32 viewYaw;
 
     viewYaw = gCameras[arg0].viewYaw;
@@ -1709,7 +1709,7 @@ f32 math_wrap_two_pi(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-f32 func_15144C8C(f32 arg0, f32 arg1) {
+f32 angle_difference_radians(f32 arg0, f32 arg1) {
     f32 var_fv1;
 
     arg0 = math_wrap_two_pi(arg0);
@@ -1833,13 +1833,13 @@ s32 vector_normalize(Vec3f *arg0, Vec3f *arg1,
     arg1->z = *arg3 * arg0->z;
     return 1;
 }
-s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
+s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 func_151451F0(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f32 arg4,
+s32 ray_intersect_sphere_within(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f32 arg4,
                   Vec3f *arg5, Vec3f *arg6, f32 *arg7, f32 *arg8) {
     f32 value;
 
-    if (func_151452C4(arg0, arg1, arg2, arg3, arg5, arg6, arg7, arg8) != 0) {
+    if (ray_intersect_sphere(arg0, arg1, arg2, arg3, arg5, arg6, arg7, arg8) != 0) {
         value = *arg7;
         if ((value < 0.0f) && (*arg8 < 0.0f)) {
             return 0;
@@ -1857,7 +1857,7 @@ s32 func_151451F0(void *arg0, void *arg1, Vec3f *arg2, f32 arg3, f32 arg4,
 }
 f32 vec3f_dot(Vec3f *, Vec3f *);
 
-s32 func_151452C4(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
+s32 ray_intersect_sphere(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
                   Vec3f *arg4, Vec3f *arg5, f32 *arg6, f32 *arg7) {
     f32 dx;
     f32 dy;
@@ -1909,7 +1909,7 @@ s32 func_151452C4(void *arg0, void *arg1, Vec3f *arg2, f32 arg3,
     return 1;
 }
 
-s32 func_151454BC(u8 arg0, f32 arg1, Vec3f *arg2) {
+s32 camera_is_within_distance(u8 arg0, f32 arg1, Vec3f *arg2) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -1924,16 +1924,16 @@ s32 func_151454BC(u8 arg0, f32 arg1, Vec3f *arg2) {
     }
     return 1;
 }
-s32 func_1514563C(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
+s32 line_closest_point(Vec3f *, Vec3f *, Vec3f *, Vec3f *, f32 *);
 
-void func_15145548(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4) {
+void segment_closest_point(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4) {
     f32 sp24;
     f32 temp_fv0;
 
     if (arg4 == 0) {
         arg4 = &sp24;
     }
-    if (func_1514563C(arg0, arg1, arg2, arg3, arg4) != 0) {
+    if (line_closest_point(arg0, arg1, arg2, arg3, arg4) != 0) {
         temp_fv0 = *arg4;
         if (temp_fv0 < 0.0f) {
             *arg3 = *arg0;
@@ -1946,7 +1946,7 @@ void func_15145548(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4
         *arg3 = *arg0;
     }
 }
-s32 func_1514563C(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4) {
+s32 line_closest_point(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4) {
     f32 len;
     f32 d0;
     f32 d2;
@@ -1968,9 +1968,9 @@ s32 func_1514563C(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4)
     return 1;
 }
 
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
-void func_15145740(Actor *arg0, Vec3f *arg1,
+void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
                    Vec3f *arg2, Vec3f *arg3, f32 arg4) {
     s16 yaw;
     s16 pitchScale = 200;
@@ -2003,7 +2003,7 @@ void func_15145740(Actor *arg0, Vec3f *arg1,
     }
     yawRadians = yaw * 0.0000958738f;
     pitchRadians = pitch * 0.017453292f;
-    func_1505A184(yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
+    math_heading_offset(yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
     if (arg2 != NULL) {
         arg2->y = cosf(pitchRadians) * 1000.0f;
         radius = sinf(pitchRadians) * 1000.0f;
@@ -2022,7 +2022,7 @@ void func_15145740(Actor *arg0, Vec3f *arg1,
 /* Call context: math_atan2: unique active project prototype */
 f32 math_atan2(f32, f32);
 
-void func_15145974(Vec3f *arg0, f32 *arg1, f32 *arg2) {
+void vector_to_yaw_pitch(Vec3f *arg0, f32 *arg1, f32 *arg2) {
     f32 temp_ft4;
     f32 temp_fv1;
 
@@ -2037,9 +2037,9 @@ void func_15145974(Vec3f *arg0, f32 *arg1, f32 *arg2) {
 f32 func_15145A0C(f32 arg0, f32 arg1, f32 arg2) {
     return D_800A548C[(s32) (arg0 * arg2 * 100.0f)] * arg1;
 }
-void func_15053694(Actor *);
+void actor_die_with_fade(Actor *);
 
-void func_15145A50(Actor *arg0) {
+void actor_hide_body(Actor *arg0) {
     s32 temp_v0;
     ActorExtension *extension;
 
@@ -2052,12 +2052,12 @@ void func_15145A50(Actor *arg0) {
                 extension->currentAction = 0;
             }
         } else {
-            func_15053694(arg0);
+            actor_die_with_fade(arg0);
         }
     }
 }
 
-void func_1515C1A0(void *, void *, f32 *, f32 *);
+void actor_get_hit_cylinder(void *, void *, f32 *, f32 *);
 
 typedef struct Game145AD8Actor {
     u8 unk_00[0xDC];
@@ -2065,7 +2065,7 @@ typedef struct Game145AD8Actor {
     f32 hitHeightOverRadius;
 } Game145AD8Actor;
 
-s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, Vec3f *arg4, f32 *arg5, f32 *arg6,
+s32 actor_ray_hits_ellipsoid(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, Vec3f *arg4, f32 *arg5, f32 *arg6,
                   Vec3f *arg7) {
     Vec3f position;
     f32 radius;
@@ -2083,7 +2083,7 @@ s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, 
     if (arg7 != NULL) {
         arg7 = &position;
     }
-    func_1515C1A0(arg2, arg7, arg5, arg6);
+    actor_get_hit_cylinder(arg2, arg7, arg5, arg6);
     if (*arg6 == 0.0f) {
         return 0;
     }
@@ -2117,7 +2117,7 @@ s32 func_15145AD8(Vec3f *arg0, Vec3f *arg1, Game145AD8Actor *arg2, Vec3f *arg3, 
             center.x = arg7->x;
             center.y = arg7->y * scale;
             center.z = arg7->z;
-            if (func_151451F0(&start, &direction, &center, *arg5, length, arg3, arg4, &nearHit, &farHit) == 0) {
+            if (ray_intersect_sphere_within(&start, &direction, &center, *arg5, length, arg3, arg4, &nearHit, &farHit) == 0) {
                 return 0;
             }
             arg3->y *= unscale;
@@ -2135,7 +2135,7 @@ s32 func_15145C90(s32 arg0) {
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 
-void func_15145CD0(PlacedObject *arg0, f32 **arg1, f32 **arg2, s32 arg3) {
+void placed_object_transform_point_list(PlacedObject *arg0, f32 **arg1, f32 **arg2, s32 arg3) {
     f32 matrix[4][4];
     f32 **src;
     f32 **dst;
@@ -2160,7 +2160,7 @@ void func_15145CD0(PlacedObject *arg0, f32 **arg1, f32 **arg2, s32 arg3) {
         dst++;
     } while (arg3 > 0);
 }
-void func_15145DB4(PlacedObject *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
+void placed_object_transform_points(PlacedObject *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
     f32 matrix[4][4];
     s32 i;
 
@@ -2218,7 +2218,7 @@ void matrix_transform_offsets(const f32 **arg0, f32 **arg1, s32 arg2, s32 arg3) 
         }
     }
 }
-s32 func_15146078(f32 *direction, Vec3f *first,
+s32 vector_get_perpendiculars(f32 *direction, Vec3f *first,
                    Vec3f *second) {
     u8 zero_count;
     u8 nonzero_axis;
@@ -2298,11 +2298,11 @@ s32 func_15146078(f32 *direction, Vec3f *first,
     return 1;
 }
 struct Game18A8F0LightOutput;
-Gfx *func_1515D914(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
+Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
                    Ambient *, u8 *, s32, u8 *, s32, PointLight **);
-Gfx *func_1515E544(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
+Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 
-s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
+s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
                    u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
     struct Game18A8F0LightOutput *model;
     Ambient *data;
@@ -2323,16 +2323,16 @@ s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
             }
             switch (arg2) {
                 case 1:
-                    gdl = (s32)func_1515E544((Gfx *)gdl, arg3->viewLights[viewport],
+                    gdl = (s32)lights_write_commands((Gfx *)gdl, arg3->viewLights[viewport],
                         arg3->lightCounts[0], arg3->lightCounts[1], arg3->ambientLight);
                     break;
                 case 2:
-                    gdl = (s32)func_1515E544((Gfx *)gdl, (struct Game18A8F0LightOutput *)D_800D9E10[viewport],
-                        D_800D9E20, D_800D9E21, &D_800D9BD0[viewport][gFrameBufferIndex]);
+                    gdl = (s32)lights_write_commands((Gfx *)gdl, (struct Game18A8F0LightOutput *)gLevelLightBuffers[viewport],
+                        gLevelLightMax, gLevelLightCount, &gLevelAmbientLights[viewport][gFrameBufferIndex]);
                     break;
                 default:
                 case 0:
-                    gdl = (s32)func_1515D914((Gfx *)gdl, viewport, (s32)arg6[0],
+                    gdl = (s32)lights_draw_nearest((Gfx *)gdl, viewport, (s32)arg6[0],
                         (s32)arg6[1], (s32)arg6[2], arg8, model,
                         arg1->maxLights, data, &arg1->count, arg1->mask,
                         NULL, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), NULL);
@@ -2343,7 +2343,7 @@ s32 func_151462C8(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
     return gdl;
 }
 
-u8 func_151464B8(s16 *arg0) {
+u8 view_mask_is_hidden(s16 *arg0) {
     s32 i = 0;
     s16 mask = 0;
     s32 bits;
@@ -2354,9 +2354,9 @@ u8 func_151464B8(s16 *arg0) {
     bits = arg0[1] & mask;
     return (bits == 0) & 0xFF;
 }
-extern void func_15169040(s32 arg0, u8 arg1);
+extern void effect_send_event_to_all(s32 arg0, u8 arg1);
 
-void func_15146508(Actor *arg0, Actor *arg1) {
+void effect_send_actors_swapped_event(Actor *arg0, Actor *arg1) {
     struct {
         void *field0;
         void *field4;
@@ -2368,13 +2368,13 @@ void func_15146508(Actor *arg0, Actor *arg1) {
     sp1C.field4 = arg1;
     sp1C.field8 = arg0->unique_id;
     sp1C.field9 = arg1->unique_id;
-    func_15169040((s32) &sp1C, 0x2D);
+    effect_send_event_to_all((s32) &sp1C, 0x2D);
 }
 s32 func_15031070(ActorAttachment *, Actor *, s32 *, s32 *);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
 void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
-s32 func_1514654C(Actor *arg0, ActorAttachment *arg1, s32 arg2,
+s32 attachment_transform_points(Actor *arg0, ActorAttachment *arg1, s32 arg2,
                    const f32 **arg3, f32 **arg4, s32 arg5) {
     f32 (*base)[4][4];
     s32 matrix;

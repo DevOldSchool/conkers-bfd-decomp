@@ -66,7 +66,7 @@ s32 func_150C5EFC(void *arg0) {
     *(s32 *) owner = 0;
     ((GameF3270Owned *)((QuadEffect *)arg0 + 1))->owner = 0;
     ((QuadEffect *)arg0)->flags |= 2;
-    func_1513F6C0(arg0, 0, 0);
+    quad_effect_set_callbacks(arg0, 0, 0);
     return 0;
 }
 typedef struct GameF3270Payload {
@@ -155,7 +155,7 @@ s32 func_150C5F94(Actor *owner, ActorStateEffect *arg1) {
     packet.field_2B = 4;
     packet.field_2C = 1;
     packet.field_2D = 2;
-    spawned = func_1513418C(&packet, 0xC, 0xFF, 0);
+    spawned = blood_drip_create(&packet, 0xC, 0xFF, 0);
     if (spawned != 0) {
         memcpy((BloodDripEffect *)spawned + 1, &ray, 0xC);
     }
@@ -248,7 +248,7 @@ void func_150C6410(BloodDripEffect *arg0) {
 
     temp_v0 = (GameF3270Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
     temp_v0->unk_04 = 0;
-    func_151346EC(arg0);
+    blood_drip_free_later(arg0);
 }
 
 void func_150C6438(BloodDripEffect *arg0) {
@@ -256,7 +256,7 @@ void func_150C6438(BloodDripEffect *arg0) {
 
     temp_v0 = (GameF3270Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
     temp_v0->unk_04 = 0;
-    func_1513470C(arg0);
+    blood_drip_free(arg0);
 }
 typedef struct GameF3270ParticleState {
     void *owner;
@@ -324,16 +324,16 @@ s32 func_150C6460(ActorStateEffect *effect) {
         descriptor.alpha = 0x96;
         descriptor.frame = 0;
         descriptor.intensity = 0xFF;
-        descriptor.red = D_800AB414[color][0];
-        descriptor.green = D_800AB414[color][1];
-        descriptor.blue = D_800AB414[color][2];
+        descriptor.red = gLiquidRippleColors[color][0];
+        descriptor.green = gLiquidRippleColors[color][1];
+        descriptor.blue = gLiquidRippleColors[color][2];
         descriptor.colorAlpha = 0xFF;
         descriptor.unk_18 = 0x440001;
         descriptor.unk_16 = 0;
         descriptor.unk_17 = 6;
         firstRandom = random_u32();
         secondRandom = random_u32();
-        particle = func_1513C73C(&descriptor, 8, 2, (s32)effect->ground.points,
+        particle = quad_effect_create_on_triangle(&descriptor, 8, 2, (s32)effect->ground.points,
                                  query.x, query.y, query.z,
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((random_u32() & 1) * 2) + (secondRandom & 1)),

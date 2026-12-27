@@ -77,7 +77,7 @@ void func_150B0CE0(s32 arg0, s32 arg1, u8 arg2) {
 void func_150B0A60(Actor *, Actor *, f32 *, f32 *, f32 *, s16 *);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, s32, u8, u8, u8, s32);
 
 void func_150B0D20(u8 *arg0) {
     f32 randomSize;
@@ -137,7 +137,7 @@ void func_150B0D20(u8 *arg0) {
                 other = random_u32();
                 choice = random_u32();
                 randomAlpha = random_fraction();
-                func_151D9014(position, velocity, 5,
+                liquid_drop_create(position, velocity, 5,
                               randomSize * 0.178f + -0.44200003f,
                               other % 21U + 20, choice % 101U + 155,
                               randomAlpha * 50.0f + 80.0f,

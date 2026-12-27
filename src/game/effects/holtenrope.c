@@ -19,7 +19,7 @@ typedef s32 (*HoltenRopeUpdateCallback)(HoltenRopeEffect *);
 void bzero(void *, s32);
 void *memcpy(void *, const void *, u32);
 
-HoltenRopeEffect *func_151B30B0(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 group) {
+HoltenRopeEffect *holten_rope_create(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 group) {
     HoltenRopeEffect *result;
     f32 radius;
 
@@ -36,7 +36,7 @@ HoltenRopeEffect *func_151B30B0(void *arg0, f32 arg1, s32 arg2, u8 arg3, s32 gro
     return result;
 }
 
-void func_151B3184(HoltenRopeEffect *arg0) {
+void holten_rope_update(HoltenRopeEffect *arg0) {
     s32 callback;
     u8 finished = 0;
 
@@ -49,13 +49,13 @@ void func_151B3184(HoltenRopeEffect *arg0) {
     if (finished == 0) {
         callback = arg0->primaryCallback;
         if (callback != -1) {
-            if (D_8008FAF0[callback](arg0, arg0->primaryState, 1) == 0) {
+            if (gHoltenRopeEndCallbacks[callback](arg0, arg0->primaryState, 1) == 0) {
                 finished = 1;
             }
         }
         callback = arg0->secondaryCallback;
         if (callback != -1) {
-            if (D_8008FAF0[callback](arg0, arg0->secondaryState, 0) == 0) {
+            if (gHoltenRopeEndCallbacks[callback](arg0, arg0->secondaryState, 0) == 0) {
                 finished = 1;
             }
         }
@@ -64,7 +64,7 @@ void func_151B3184(HoltenRopeEffect *arg0) {
         } else {
             callback = arg0->updateCallback;
             if (callback != -1) {
-                if (D_8008FAF8[callback](arg0) == 0) {
+                if (gHoltenRopeUpdateCallbacks[callback](arg0) == 0) {
                     finished = 1;
                 }
             }
@@ -87,7 +87,7 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
+Gfx *holten_rope_draw(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     s32 flags;
     Vtx_t *vtx;
     Vec3f cur;
@@ -132,7 +132,7 @@ Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
             u8 blend;
             u8 combine;
 
-            if (D_8008FB10[arg1->renderCallback](arg1, &mode1, &mode2, &envR, &envG, &envB, &envA, &primR, &primG, &primB,
+            if (gHoltenRopeRenderCallbacks[arg1->renderCallback](arg1, &mode1, &mode2, &envR, &envG, &envB, &envA, &primR, &primG, &primB,
                                                  &primA, &renderFlags, &blend, &combine) == 0) {
                 return gdl;
             }
@@ -241,16 +241,16 @@ Gfx *func_151B32C8(Gfx *gdl, HoltenRopeEffect *arg1, s16 arg2) {
     return gdl;
 }
 
-void func_151B3A34(HoltenRopeEffect *arg0, s32 arg1, u8 arg2) {
+void holten_rope_call_event(HoltenRopeEffect *arg0, s32 arg1, u8 arg2) {
     void (*temp_v0)(void *, s32, u8);
 
-    temp_v0 = D_8008FB68[arg0->field_44];
+    temp_v0 = gHoltenRopeEventCallbacks[arg0->field_44];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2);
     }
 }
 
-s32 func_151B3A7C(u8 *arg0) {
+s32 holten_rope_build_straight_points(u8 *arg0) {
     HoltenRopeEffect *effect = (HoltenRopeEffect *)arg0;
     Vec3f delta;
     Vec3f pos;
@@ -361,7 +361,7 @@ s32 func_151B3F28(HoltenRopeEffect *arg0, Vec3f *arg1, u8 arg2) {
     return result;
 }
 /* Call context: sinf: unique active project prototype */
-s32 func_151B3A7C(u8 *);
+s32 holten_rope_build_straight_points(u8 *);
 
 s32 func_151B3FDC(HoltenRopeEffect *arg0) {
     Vec3f delta;
@@ -420,7 +420,7 @@ s32 func_151B3FDC(HoltenRopeEffect *arg0) {
         uy = py * invLen;
         q = lenSq * 0.25f;
         if (arg0->doubledRadiusSquared < q) {
-            return func_151B3A7C((u8 *)arg0);
+            return holten_rope_build_straight_points((u8 *)arg0);
         }
         h = sqrtf(arg0->doubledRadiusSquared - q);
         angle = 0.0f;
@@ -509,7 +509,7 @@ s32 func_151B42A4(HoltenRopeEffect *arg0) {
             uy = py * invLength;
             halfSquared = lengthSquared * 0.25f;
             if (arg0->doubledRadiusSquared < halfSquared) {
-                result = func_151B3A7C((u8 *)arg0);
+                result = holten_rope_build_straight_points((u8 *)arg0);
             } else {
                 f32 angle;
                 f32 h;
@@ -733,23 +733,23 @@ typedef struct {
 
 void effect_release_slots(void *, void *);
 
-void func_151B4C1C(u8 *arg0) {
+void holten_rope_release(u8 *arg0) {
     void (*temp_v0)(void *);
 
     effect_release_slots(arg0 + 0x140, arg0);
-    temp_v0 = D_8008FB70[((HoltenRopeState *)arg0)->field_44];
+    temp_v0 = gHoltenRopeFreeCallbacks[((HoltenRopeState *)arg0)->field_44];
     if (temp_v0 != 0) {
         temp_v0(arg0);
     }
 }
-void func_151B4C1C(u8 *arg0);
+void holten_rope_release(u8 *arg0);
 
-void func_151B4C6C(void *arg0) {
-    func_151B4C1C(arg0);
+void holten_rope_free_later(void *arg0) {
+    holten_rope_release(arg0);
     effect_free(arg0);
 }
-void func_151B4C98(void *arg0) {
-    func_151B4C1C(arg0);
+void holten_rope_free(void *arg0) {
+    holten_rope_release(arg0);
     effect_free(arg0);
 }
 
@@ -761,19 +761,19 @@ void func_151B4C98(void *arg0) {
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 
-HoltenRopeStateCallback D_8008FAF0[] = {
+HoltenRopeStateCallback gHoltenRopeEndCallbacks[] = {
     (HoltenRopeStateCallback)func_151B3F28,
     (HoltenRopeStateCallback)func_151B2FA0,
 };
-HoltenRopeUpdateCallback D_8008FAF8[] = {
-    (HoltenRopeUpdateCallback)func_151B3A7C,
+HoltenRopeUpdateCallback gHoltenRopeUpdateCallbacks[] = {
+    (HoltenRopeUpdateCallback)holten_rope_build_straight_points,
     func_151B3CF0,
     func_151B3FDC,
     func_151B42A4,
     func_151B48DC,
     func_151B4B78,
 };
-HoltenRopeRenderCallback D_8008FB10[] = {
+HoltenRopeRenderCallback gHoltenRopeRenderCallbacks[] = {
     (HoltenRopeRenderCallback)func_151B498C,
     (HoltenRopeRenderCallback)func_151B4A14,
 };
@@ -794,5 +794,5 @@ Gfx D_8008FB40[] = {
     gsSPEndDisplayList(),
 };
 
-void (*D_8008FB68[])(void *, s32, u8) = { NULL, NULL };
-void (*D_8008FB70[])(void *) = { (void (*)(void *))func_151B2950 };
+void (*gHoltenRopeEventCallbacks[])(void *, s32, u8) = { NULL, NULL };
+void (*gHoltenRopeFreeCallbacks[])(void *) = { (void (*)(void *))func_151B2950 };

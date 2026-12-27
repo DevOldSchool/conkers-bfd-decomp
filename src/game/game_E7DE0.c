@@ -51,7 +51,7 @@ void func_150BAA14(Actor *arg0, u8 arg1, s32 arg2) {
         return;
     }
     found = func_150BA930(position, arg0, &hit, arg1);
-    func_151D5404(position, 1307.0f, 2000.0f, 0.0005f, 0xC, 0xF, 0xFF, 0);
+    explosion_rumble_create(position, 1307.0f, 2000.0f, 0.0005f, 0xC, 0xF, 0xFF, 0);
     func_15143E94(5, 0x4022);
     if (found == 0) {
         return;

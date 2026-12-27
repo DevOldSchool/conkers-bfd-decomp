@@ -35,20 +35,20 @@ const Game6B320MaskPair D_800988FC[3] = { { 0xFE000000, 0 }, { 0, 0x7F0 }, { 0, 
 const u8 D_80098914[3] = { 27, 31, 45 };
 
 extern Game6B320MaskPair *D_8008446C[];
-void func_1503DF0C(s32, s32, s32, s32);
+void detached_parts_add(s32, s32, s32, s32);
 
-void func_1503DE70(void *arg0, s32 arg1, s32 arg2) {
+void actor_detach_parts(void *arg0, s32 arg1, s32 arg2) {
     s32 temp_a0;
 
     temp_a0 = (Actor *)arg0 - gActors;
     if (arg2 != -1) {
-        func_1503DF0C(temp_a0, arg1, (&D_8008446C[arg1][arg2])->first, (&D_8008446C[arg1][arg2])->second);
+        detached_parts_add(temp_a0, arg1, (&D_8008446C[arg1][arg2])->first, (&D_8008446C[arg1][arg2])->second);
         return;
     }
-    func_1503DF0C(temp_a0, arg1, -1, -1);
+    detached_parts_add(temp_a0, arg1, -1, -1);
 }
 
-void func_1503DF0C(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+void detached_parts_add(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     DetachedPartSlot *slot;
 
     slot = &gDetachedParts[arg0];

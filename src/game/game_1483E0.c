@@ -212,7 +212,7 @@ typedef struct Game1483E0Rotation {
 
 f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
-void func_1518804C(s32, f32);
+void pulse_track_set_level(s32, f32);
 
 void func_1511B51C(Game1483E0Rotation *arg0) {
     f32 velocity;
@@ -286,7 +286,7 @@ updateVelocity:
         sound = (arg0->flags >> 24) & 0xFF;
         if (sound != 0 && target != 0) {
             fraction = fabsf((angle - (f32)target) / (f32)target);
-            func_1518804C(sound - 1, fraction);
+            pulse_track_set_level(sound - 1, fraction);
             func_15173C60((1.0f - fraction) * 255.0f, sound - 1);
         }
     }
@@ -370,14 +370,14 @@ void func_1511B7D4(Game1483E0RotateMesh *mesh) {
     }
 }
 
-/* Call context: func_15188010: unique active project prototype */
-void func_15188010(s32, f32 *);
+/* Call context: pulse_track_get_level: unique active project prototype */
+void pulse_track_get_level(s32, f32 *);
 
 void func_1511BA24(PlacedObject *arg0) {
     f32 sp1C;
 
     sp1C = 0.0f;
-    func_15188010(arg0->settings.w, &sp1C);
+    pulse_track_get_level(arg0->settings.w, &sp1C);
     arg0->alpha = (u32) (sp1C * 255.0f);
     if (arg0->alpha == 0) {
         arg0->alpha = 1;
@@ -932,7 +932,7 @@ void func_1511CB44(Game1483E0Flame *arg0) {
             }
         }
         if (mode == 1) {
-            state->panel = func_15195FB0((PlacedObject *)arg0, D_80090298[16], 0, 0, 0, 0, 8);
+            state->panel = texture_scroll_add_to_object((PlacedObject *)arg0, D_80090298[16], 0, 0, 0, 0, 8);
         }
     }
     dst = arg0->buffers[gFrameBufferIndex];

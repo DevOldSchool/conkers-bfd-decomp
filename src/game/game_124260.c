@@ -101,8 +101,8 @@ void *func_150F6DE4(Actor *owner) {
     return result;
 }
 
-void func_15145740(Actor *, void *, void *, void *, f32);
-void func_15081690(Actor *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
+void shot_cast_ray(Actor *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
 void func_150F706C(struct Game1765E0Effect *arg0) {
     Game124260Spawn *state;
@@ -127,11 +127,11 @@ void func_150F706C(struct Game1765E0Effect *arg0) {
         work.position.x = owner->x_position;
         work.position.y = owner->y_position + 46.0f;
         work.position.z = owner->z_position;
-        func_15145740(owner, D_800D9A50, NULL, NULL, 0.0f);
+        actor_get_aim_vectors(owner, D_800D9A50, NULL, NULL, 0.0f);
         D_800D9A50[0] *= 0.001f;
         D_800D9A50[1] *= 0.001f;
         D_800D9A50[2] *= 0.001f;
-        func_15081690(owner, work.position.x, work.position.y, work.position.z,
+        shot_cast_ray(owner, work.position.x, work.position.y, work.position.z,
             D_800D9A50[0], D_800D9A50[1], D_800D9A50[2], &state->contact,
             5000.0f, 0, 0, 1, -1, 0, 0);
         state->active |= 1;

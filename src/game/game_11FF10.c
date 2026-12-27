@@ -18,8 +18,8 @@ void sound_play_at_actor_overlap(u16, void *, s32, s16, u16);
 void actor_remove(u8 *, s32);
 void player_die(void *, s32);
 void *actor_find_by_id(u8);
-void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
-void func_15145A50(u8 *);
+void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
+void actor_hide_body(u8 *);
 
 void level_w3_haunted_house_update(s32 arg0) {
     PlacedObject *resource;
@@ -38,9 +38,9 @@ void level_w3_haunted_house_update(s32 arg0) {
                         actor_remove((u8 *)&gActors[D_800CC40C - 100], 0);
                     }
                     D_800CC49A = 0;
-                    func_15136C3C(gActors, 0, 0, 1, 1, 0, 0xFF, 1);
+                    actor_burst_into_parts(gActors, 0, 0, 1, 1, 0, 0xFF, 1);
                     sound_play_at_actor_overlap(0x627, gActors, 0x6D60, 0x1F4, 0x3E8);
-                    func_15145A50((u8 *)gActors);
+                    actor_hide_body((u8 *)gActors);
                     player_die(gActors, 6);
                     break;
                 }
@@ -52,10 +52,10 @@ void level_w3_haunted_house_update(s32 arg0) {
             } else {
                 i = 0;
             }
-            func_15196318(D_800BE4F0[0], i, 0);
-            func_15196318(D_800BE4F0[1], 0, -i);
-            func_15196318(D_800BE4F0[2], i, 0);
-            func_15196318(D_800BE4F0[3], -i, 0);
+            texture_scroll_set_speed(D_800BE4F0[0], i, 0);
+            texture_scroll_set_speed(D_800BE4F0[1], 0, -i);
+            texture_scroll_set_speed(D_800BE4F0[2], i, 0);
+            texture_scroll_set_speed(D_800BE4F0[3], -i, 0);
         }
     }
 }
@@ -118,7 +118,7 @@ typedef struct Game11FF10Owner {
 
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-s32 func_15146078(void *, void *, void *);
+s32 vector_get_perpendiculars(void *, void *, void *);
 f32 random_fraction(void);
 
 void func_150F2D14(Game11FF10Owner *arg0) {
@@ -171,7 +171,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
                     dir.x -= spawn.position.x;
                     dir.y -= spawn.position.y;
                     dir.z -= spawn.position.z;
-                    if (func_15146078(&dir, &packet.field1C, &packet.field28) == 0) {
+                    if (vector_get_perpendiculars(&dir, &packet.field1C, &packet.field28) == 0) {
                         return;
                     }
                     spawn.alpha = packet.alpha;
@@ -247,8 +247,8 @@ s32 func_150F3214(BeamEffect *owner) {
     }
     return 1;
 }
-s32 func_15140410(s32, s32, s32, s16);
+s32 beam_effect_build_axis_vertices(s32, s32, s32, s16);
 
 void func_150F337C(s32 arg0, s16 arg1) {
-    func_15140410(arg0, arg0 + 0x12C, arg0 + 0x138, arg1);
+    beam_effect_build_axis_vertices(arg0, arg0 + 0x12C, arg0 + 0x138, arg1);
 }

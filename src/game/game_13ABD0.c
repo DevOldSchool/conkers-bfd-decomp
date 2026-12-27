@@ -16,7 +16,7 @@ void func_1510D720(s32 resourceIndex) {
     u8 *temp_v0;
 
     temp_v0 = &D_800D9F68[resourceIndex];
-    if (D_800BC448[resourceIndex] != 0) {
+    if (gFlatAssetUsers[resourceIndex] != 0) {
         if (*temp_v0 != 0) {
             *temp_v0 -= 1;
             if (*temp_v0 == 0) {
@@ -36,7 +36,7 @@ void memory_free(s32);
 void func_1510D7AC(s32 arg0) {
     s8 value;
 
-    value = D_800BC448[arg0];
+    value = gFlatAssetUsers[arg0];
     if (value != 0 && D_800D9F68[arg0] != 0) {
         if (--D_800D9F68[arg0] == 0) {
             if (value & 0x40) {
@@ -44,7 +44,7 @@ void func_1510D7AC(s32 arg0) {
             }
             memory_free(gFlatAssetData[arg0]);
             gFlatAssetData[arg0] = -1;
-            D_800BC448[arg0] = 0;
+            gFlatAssetUsers[arg0] = 0;
         }
     }
 }

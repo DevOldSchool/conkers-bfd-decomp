@@ -69,7 +69,7 @@ s32 func_150C682C(QuadEffect *arg0) {
     *(s32 *)((++temp_v0)[0] + 0x14) = 0;
     *(void **)(arg0 + 1) = 0;
     arg0->flags |= 2;
-    func_1513F6C0(arg0, 0, 0);
+    quad_effect_set_callbacks(arg0, 0, 0);
     return 0;
 }
 s32 func_150C68C4(Actor *, struct ActorStateEffect *);
@@ -151,7 +151,7 @@ s32 func_150C68C4(Actor *owner, ActorStateEffect *arg1) {
     packet.field_2B = 5;
     packet.field_2C = 2;
     packet.field_2D = 3;
-    spawned = func_1513418C(&packet, 0xC, 0xFF, 0);
+    spawned = blood_drip_create(&packet, 0xC, 0xFF, 0);
     if (spawned != 0) {
         memcpy((BloodDripEffect *)spawned + 1, &ray, 0xC);
     }
@@ -244,7 +244,7 @@ void func_150C6D40(BloodDripEffect *arg0) {
 
     temp_v0 = (GameF3BA0Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
     temp_v0->drips = 0;
-    func_151346EC(arg0);
+    blood_drip_free_later(arg0);
 }
 
 void func_150C6D68(BloodDripEffect *arg0) {
@@ -252,7 +252,7 @@ void func_150C6D68(BloodDripEffect *arg0) {
 
     temp_v0 = (GameF3BA0Payload *)(*(ActorStateEffect **)(arg0 + 1) + 1);
     temp_v0->drips = 0;
-    func_1513470C(arg0);
+    blood_drip_free(arg0);
 }
 typedef struct GameF3BA0Vector {
     f32 coordinates[3];
@@ -329,16 +329,16 @@ s32 func_150C6D90(void *owner) {
         descriptor.alpha = 0x96;
         descriptor.frame = 0;
         descriptor.intensity = 0xFF;
-        descriptor.red = D_800AB414[color][0];
-        descriptor.green = D_800AB414[color][1];
-        descriptor.blue = D_800AB414[color][2];
+        descriptor.red = gLiquidRippleColors[color][0];
+        descriptor.green = gLiquidRippleColors[color][1];
+        descriptor.blue = gLiquidRippleColors[color][2];
         descriptor.colorAlpha = 0xFF;
         descriptor.unk_18 = 0x440001;
         descriptor.unk_16 = 0;
         descriptor.unk_17 = 6;
         firstRandom = random_u32();
         secondRandom = random_u32();
-        particle = func_1513C73C(&descriptor, 9, 3, (s32)((ActorStateEffect *)owner)->ground.points,
+        particle = quad_effect_create_on_triangle(&descriptor, 9, 3, (s32)((ActorStateEffect *)owner)->ground.points,
                                  query.coordinates[0], query.coordinates[1], query.coordinates[2],
                                  scale, scale, (u8)(firstRandom & 0xFF),
                                  (u8)(((random_u32() & 1) * 2) + (secondRandom & 1)),

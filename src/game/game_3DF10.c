@@ -13,7 +13,7 @@ void func_150E8854(void);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void *func_1513B5E0(MeshEffectParams *, u8, s32, u8, s32);
+void *mesh_effect_create(MeshEffectParams *, u8, s32, u8, s32);
 
 typedef struct { u8 unk_000[0x170]; f32 unk_170[6]; } Game3DF10Owner;
 
@@ -114,7 +114,7 @@ void level_w2_lab_init(void) {
             memcpy(((Game3DF10Owner *) owner)->unk_170, values, 0x18);
         }
         if (enabled[i] != 0) {
-            effect = func_1513B5E0(&model, 0, 0x2C, 255, 1);
+            effect = mesh_effect_create(&model, 0, 0x2C, 255, 1);
             if (effect != 0) {
                 memcpy((u8 *)((MeshEffect *)effect + 1) + ((MeshEffect *)effect)->verticesSize, &motion, sizeof(motion));
             }

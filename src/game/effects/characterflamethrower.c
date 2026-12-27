@@ -18,9 +18,9 @@
 struct CharacterFlamethrowerActor;
 void func_1519CDB0(struct CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2);
 void sound_play_with_pan(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-void func_15199980(void *arg0);
+void flamethrower_trail_release(void *arg0);
 void sound_stop(u16 arg0);
-struct CharacterFlamethrowerPanel *func_15195DD4(s32, s32, s32, s32, s32, s32, s32);
+struct CharacterFlamethrowerPanel *texture_scroll_add_to_list(s32, s32, s32, s32, s32, s32, s32);
 
 typedef struct CharacterFlamethrowerDispatch {
     char pad0[0x18];
@@ -191,7 +191,7 @@ typedef struct CharacterFlamethrowerLocal {
     u8 unk4;
 } CharacterFlamethrowerLocal;
 
-void func_15147D64(void *arg0, u8 arg1, CharacterFlamethrowerActor *arg2);
+void trail_effect_send_event(void *arg0, u8 arg1, CharacterFlamethrowerActor *arg2);
 
 void func_1519C258(struct CharacterFlamethrowerContext *);
 
@@ -225,13 +225,13 @@ CharacterFlamethrowerListNode *func_151957B0(
 void func_15195824(void) {
 }
 CharacterFlamethrowerListNode *func_151957B0(s32, CharacterFlamethrowerListNode **, CharacterFlamethrowerListNode **);
-void func_1519582C(void) {
+void texture_scroll_init(void) {
     D_800E08E0 = D_800E08E4 = 0;
     D_800E08E8 = D_800E08EC = 0;
     D_800E08F0 = -2;
 }
 
-s32 func_15195868(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
+s32 texture_scroll_find_tile_command(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
     s32 index;
     s32 scan;
     s8 opcode;
@@ -269,7 +269,7 @@ s32 func_15195868(Gfx *commands, s32 texture, s32 occurrence, s32 *count) {
     } while (tile == -0xB && next == -0xE);
     return index;
 }
-CharacterFlamethrowerPanel *func_15195984(s32 identity, s32 dimensions, s32 position, s32 doubled) {
+CharacterFlamethrowerPanel *texture_scroll_create(s32 identity, s32 dimensions, s32 position, s32 doubled) {
     CharacterFlamethrowerPanel *node;
     CharacterFlamethrowerPanel *result;
     register s32 scaled_width;
@@ -310,9 +310,9 @@ CharacterFlamethrowerPanel *func_15195984(s32 identity, s32 dimensions, s32 posi
 s16 func_15195A84(s16 arg0, s32 arg1, s32 arg2, s32 arg3) {
     return arg0;
 }
-s32 func_15195868(Gfx *, s32, s32, s32 *);
+s32 texture_scroll_find_tile_command(Gfx *, s32, s32, s32 *);
 
-s32 func_15195AA8(Gfx *commands, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
+s32 texture_scroll_add(Gfx *commands, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     s32 occurrence;
     s32 index;
     s32 dimensions;
@@ -330,7 +330,7 @@ s32 func_15195AA8(Gfx *commands, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg
         occurrence = 0;
     }
     do {
-        index = func_15195868(commands, arg1, occurrence, &count);
+        index = texture_scroll_find_tile_command(commands, arg1, occurrence, &count);
         if (index == -1) {
             arg3 = 0;
             continue;
@@ -338,8 +338,8 @@ s32 func_15195AA8(Gfx *commands, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg
         if (arg1 == 0) {
             arg1 = D_800E08F0;
         }
-        // RULE-EXCEPTION: selection of twin func_15195DD4 (ruling of 2026-12-25): the search below compares with 0, so key is
-        // never read here and the ROM shows no test. The statement is copied from func_15195DD4; other arm values and the ?: form give the same
+        // RULE-EXCEPTION: selection of twin texture_scroll_add_to_list (ruling of 2026-12-25): the search below compares with 0, so key is
+        // never read here and the ROM shows no test. The statement is copied from texture_scroll_add_to_list; other arm values and the ?: form give the same
         // bytes. The ROM only shows arg4 loaded at 0x15195B00 (lw $s6,0x70($sp)) and stored back at 0x15195CBC (sw $s6,0x70($sp)); without the
         // selection it scores 1408, with an empty if 2935.
         if (arg4 != 0) {
@@ -354,7 +354,7 @@ s32 func_15195AA8(Gfx *commands, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg
             panel = (CharacterFlamethrowerPanel *)panel->links.previous;
         }
         if (panel == 0) {
-            panel = func_15195984(arg1, dimensions, position, arg2);
+            panel = texture_scroll_create(arg1, dimensions, position, arg2);
             if (panel != 0) {
                 arg4 = 0;
                 panel->control12 = arg6;
@@ -435,9 +435,9 @@ void func_15195D00(CharacterFlamethrowerDispatch *owner, s32 identity, s32 kind,
     node->flags = flags;
     node->next = 0;
 }
-s32 func_15195868(Gfx *, s32, s32, s32 *);
+s32 texture_scroll_find_tile_command(Gfx *, s32, s32, s32 *);
 
-CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+CharacterFlamethrowerPanel *texture_scroll_add_to_list(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 occurrence;
     s32 index;
     s32 dimensions;
@@ -458,7 +458,7 @@ CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3
         occurrence = 0;
     }
     do {
-        index = func_15195868((Gfx *)arg0, arg1, occurrence, &count);
+        index = texture_scroll_find_tile_command((Gfx *)arg0, arg1, occurrence, &count);
         if (index == -1) {
             arg3 = 0;
             continue;
@@ -478,7 +478,7 @@ CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3
         dimensions = ((Gfx *)arg0)[index].words.w1;
         position = ((Gfx *)arg0)[index].words.w0;
         if (panel == 0) {
-            panel = func_15195984(arg1, dimensions, position, arg2);
+            panel = texture_scroll_create(arg1, dimensions, position, arg2);
             if (panel != 0) {
                 arg4 = 0;
                 panel->control12 = arg5;
@@ -503,7 +503,7 @@ CharacterFlamethrowerPanel *func_15195DD4(s32 arg0, s32 arg1, s32 arg2, s32 arg3
 }
 
 
-CharacterFlamethrowerPanel *func_15195FB0(
+CharacterFlamethrowerPanel *texture_scroll_add_to_object(
     PlacedObject *arg0,
     s32 arg1,
     s32 arg2,
@@ -512,10 +512,10 @@ CharacterFlamethrowerPanel *func_15195FB0(
     s32 arg5,
     s32 arg6
 ) {
-    return func_15195DD4((s32)arg0->commands, arg1, arg2, arg3, arg4, arg5, arg6);
+    return texture_scroll_add_to_list((s32)arg0->commands, arg1, arg2, arg3, arg4, arg5, arg6);
 }
 
-void func_15195FF0(s32 arg0, s32 arg1) {
+void texture_scroll_update(s32 arg0, s32 arg1) {
     s32 index;
     u32 commands[8];
     CharacterFlamethrowerPanel *panel;
@@ -595,7 +595,7 @@ void func_15195FF0(s32 arg0, s32 arg1) {
     }
 }
 
-void func_15196318(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
+void texture_scroll_set_speed(CharacterFlamethrowerControl *arg0, s32 arg1, s32 arg2) {
     if (arg0 != 0) {
         arg0->unk12 = arg1;
         arg0->unk13 = arg2;
@@ -648,7 +648,7 @@ typedef struct CharacterFlamethrowerJet {
     u8 unk8F;
 } CharacterFlamethrowerJet;
 
-void func_15196330(TrailEffect *arg0) {
+void flame_jet_free_later(TrailEffect *arg0) {
     CharacterFlamethrowerJet *temp_v0;
     s8 temp_v1;
     s8 temp_v1_2;
@@ -664,7 +664,7 @@ void func_15196330(TrailEffect *arg0) {
     }
     trail_effect_free_later(arg0);
 }
-void func_151963B4(TrailEffect *arg0) {
+void flame_jet_free(TrailEffect *arg0) {
     CharacterFlamethrowerJet *temp_v0;
     s8 temp_v1;
     s8 temp_v1_2;
@@ -822,7 +822,7 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
 
-void *func_15196438(Actor *owner, s32 arg1, u8 arg2, s32 group) {
+void *flame_jet_create(Actor *owner, s32 arg1, u8 arg2, s32 group) {
     s8 kind;
     CharacterFlamethrowerJetSpawn spawn;
     CharacterFlamethrowerJet local;
@@ -922,13 +922,13 @@ typedef struct CharacterFlamethrowerRibbonNode {
     u8 pad22[2];
 } CharacterFlamethrowerRibbonNode;
 
-// RULE-EXCEPTION: layout, func_15196748 needs each ring advance on one source line (120 when expanded over lines).
+// RULE-EXCEPTION: layout, flame_jet_update_points needs each ring advance on one source line (120 when expanded over lines).
 #define CHARACTER_FLAMETHROWER_NEXT_POINT(index, capacity) (index)++; if ((index) == (capacity)) (index) = 0
 #define CHARACTER_FLAMETHROWER_PREVIOUS_POINT(index, capacity) (index)--; if ((index) < 0) (index) = (capacity) - 1
 
 void func_15198110(struct CharacterFlamethrowerActor *, s32);
 
-s32 func_15196748(CharacterFlamethrowerActor *arg0) {
+s32 flame_jet_update_points(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerRibbonNode *points;
     s32 index;
@@ -1010,7 +1010,7 @@ s32 func_15196748(CharacterFlamethrowerActor *arg0) {
 void func_15198D88(struct CharacterFlamethrowerActor *, Vec3f *);
 void func_151990AC(struct CharacterFlamethrowerActor *, Vec3f *);
 
-s32 func_15196B4C(CharacterFlamethrowerActor *arg0, s32 arg1) {
+s32 flame_jet_update_emit(CharacterFlamethrowerActor *arg0, s32 arg1) {
     CharacterFlamethrowerJet *state;
     CharacterFlamethrowerRibbonNode *points;
     Vec3f tip;
@@ -1140,7 +1140,7 @@ Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Gfx *func_15197148(u8 *arg0, Gfx *gdl, s16 arg2) {
+Gfx *flame_jet_draw(u8 *arg0, Gfx *gdl, s16 arg2) {
     Vtx_t *vtx;
     CharacterFlamethrowerRibbonNode *records;
     Vec3f next;
@@ -1336,13 +1336,13 @@ f32 func_15197A68(s32 arg0) {
     return 10.9f;
 }
 
-void func_15197A7C(CharacterFlamethrowerActor *actor) {
+void flame_jet_stop(CharacterFlamethrowerActor *actor) {
     CharacterFlamethrowerLocal sp18;
 
     if (actor != 0) {
         sp18.actor = actor;
         sp18.unk4 = actor->unk3B;
-        func_15147D64(&sp18, 8, actor);
+        trail_effect_send_event(&sp18, 8, actor);
     }
 }
 
@@ -1536,7 +1536,7 @@ typedef union CharacterFlamethrowerEvent {
 
 void func_151993B4(struct CharacterFlamethrowerActor *);
 
-void func_15198054(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent *event, u8 kind) {
+void flame_jet_event(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent *event, u8 kind) {
     s32 key;
     CharacterFlamethrowerState *state = actor->state;
 
@@ -1680,7 +1680,7 @@ typedef struct CharacterFlamethrowerPoint {
 } CharacterFlamethrowerPoint;
 
 s32 actor_take_hit(void *, s32, u16, s32);
-s32 func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
+s32 joint_emitter_create_preset(void *, s16, s16, u8, u8, s32, const void *);
 
 s32 func_15198570(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
@@ -1718,7 +1718,7 @@ s32 func_15198570(CharacterFlamethrowerActor *arg0) {
         distance = dx * dx + dy * dy + dz * dz;
         if (distance < radius * radius) {
             actor_take_hit(gActors, 0x60006, actor->facingAngle, ((s32)state->identity - (s32)gActors) / 0x32C);
-            func_1518D1C0(gActors, 0xB, 0, 1, arg0->unkC, arg0->group, "Characterflamethrower");
+            joint_emitter_create_preset(gActors, 0xB, 0, 1, arg0->unkC, arg0->group, "Characterflamethrower");
             while (index != arg0->point_index) {
                 arg0->point_index++;
                 if (arg0->point_index == arg0->point_capacity) {
@@ -1807,7 +1807,7 @@ typedef struct CharacterFlamethrowerFlame {
 } CharacterFlamethrowerFlame;
 
 extern CharacterFlamethrowerGroups D_8008F8A0;
-void func_15183ACC(s32);
+void creature_flock_load_model(s32);
 s32 collision_get_level_height(s32, s32, s32, s32 *);
 
 s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
@@ -1867,10 +1867,10 @@ s32 func_1519897C(CharacterFlamethrowerActor *arg0) {
                     if (!(distSq < radius * radius + 900.0f)) {
                         continue;
                     }
-                    func_15183ACC(5);
+                    creature_flock_load_model(5);
                     effect_move_to_list(node, 0x18);
                     node->unk_ED = 5;
-                    node->downVertices = D_800DDE80[5].downVertices;
+                    node->downVertices = gCreatureFlockModels[5].downVertices;
                     node->unk_92 = 9;
                     node->unk_B8 = 40.0f;
                     node->unk_A8 = 40.0f;
@@ -2043,7 +2043,7 @@ void func_151990AC(CharacterFlamethrowerActor *arg0, Vec3f *arg1) {
         packet.gravity = random_u32() % (u32)(preset->acceleration_range + 1) + preset->acceleration;
         packet.fade = random_u32() % (u32)(preset->fade_range + 1) + preset->fade;
         packet.scaleX = packet.scaleY = random_u32() % (u32)(preset->size_range + 1) + preset->size;
-        func_15167D84(&packet, 0, 0, -1, arg0->unkC, arg0->group);
+        moving_effect_create(&packet, 0, 0, -1, arg0->unkC, arg0->group);
         state->unk88 -= 1.0f;
     } while (state->unk88 > 1.0f);
 }
@@ -2143,7 +2143,7 @@ typedef struct {
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 LightEffect *func_1519C09C(s32, f32 *, u8, u8, u8, u8, u8, s32);
 
-void *func_151994B8(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 group) {
+void *flamethrower_trail_create(s32 arg0, CharacterFlamethrowerSetup *arg1, u8 arg2, s32 group) {
     CharacterFlamethrowerActor *result;
     TrailEffectParams spawn;
     CharacterFlamethrowerInitialState initial;
@@ -2225,10 +2225,10 @@ void func_15199834(CharacterFlamethrowerActor *actor) {
     if (actor != 0) {
         sp18.actor = actor;
         sp18.unk4 = actor->unk3B;
-        func_15147D64(&sp18, 0x26, actor);
+        trail_effect_send_event(&sp18, 0x26, actor);
     }
 }
-void func_1519986C(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent *event, u8 kind) {
+void flamethrower_trail_event(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent *event, u8 kind) {
     s32 key;
     CharacterFlamethrowerState *state = actor->state;
 
@@ -2251,15 +2251,15 @@ void func_1519986C(CharacterFlamethrowerActor *actor, CharacterFlamethrowerEvent
         }
     }
 }
-void func_15199928(void *arg0) {
-    func_15199980(arg0);
+void flamethrower_trail_free_later(void *arg0) {
+    flamethrower_trail_release(arg0);
     trail_effect_free_later(arg0);
 }
-void func_15199954(void *arg0) {
-    func_15199980(arg0);
+void flamethrower_trail_free(void *arg0) {
+    flamethrower_trail_release(arg0);
     trail_effect_free(arg0);
 }
-void func_15199980(void *arg0) {
+void flamethrower_trail_release(void *arg0) {
     CharacterFlamethrowerState *var_v1;
     s8 temp_v0;
     s8 temp_v0_2;
@@ -2292,7 +2292,7 @@ typedef struct CharacterFlamethrowerMovingPoint {
 
 void func_1519BE1C(Vec3f *, Vec3f *, f32, f32);
 
-s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
+s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerMovingPoint *point;
     s32 index;
     CharacterFlamethrowerState *state;
@@ -2345,11 +2345,11 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
-s32 func_15146078(f32 *, Vec3f *, Vec3f *);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
+s32 vector_get_perpendiculars(f32 *, Vec3f *, Vec3f *);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
+s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
     CharacterFlamethrowerState *state;
     CharacterFlamethrowerMovingPoint *points;
     Actor *identity;
@@ -2387,7 +2387,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
         Vec3f forward;
         Vec3f up;
 
-        func_15145740(identity, &forward, &up, NULL, 0.0f);
+        actor_get_aim_vectors(identity, &forward, &up, NULL, 0.0f);
         first.x = identity->x_position;
         first.y = identity->y_position + 33.0f;
         first.z = identity->z_position;
@@ -2505,7 +2505,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
                     direction.x -= spawn.position.x;
                     direction.y -= spawn.position.y;
                     direction.z -= spawn.position.z;
-                    if (func_15146078(&direction.x, &basis1, &basis2) != 0) {
+                    if (vector_get_perpendiculars(&direction.x, &basis1, &basis2) != 0) {
                         speed = random_fraction() * state->smoke.speed_range + state->smoke.speed;
                         math_polar_to_xy(random_u32() & 0xFF, random_fraction() * state->smoke.spread, &cone1, &cone2);
                         motion.velocity.x = (basis1.x * cone1 + basis2.x * cone2 + direction.x) * speed;
@@ -2569,7 +2569,7 @@ s32 func_15199C34(CharacterFlamethrowerActor *arg0) {
                     direction2.x -= particle.position.x;
                     direction2.y -= particle.position.y;
                     direction2.z -= particle.position.z;
-                    if (func_15146078(&direction2.x, &basis3, &basis4) != 0) {
+                    if (vector_get_perpendiculars(&direction2.x, &basis3, &basis4) != 0) {
                         speed = random_fraction() * state->particle.speed_range + state->particle.speed;
                         math_polar_to_xy(random_u32() & 0xFF, random_fraction() * state->particle.spread, &cone3, &cone4);
                         particle.velocity.x = (basis3.x * cone3 + basis4.x * cone4 + direction2.x) * speed;
@@ -2613,7 +2613,7 @@ s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *
 f32 math_wrap_range(f32, f32, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_1508B20C(f32, f32, f32, f32);
+void bot_add_danger_area(f32, f32, f32, f32);
 
 typedef struct CharacterFlamethrowerSparkMotion {
     Vec3f velocity;
@@ -2917,7 +2917,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
             tail = &points[tailIndex].position;
         }
         first = &points[arg0->point_index].position;
-        func_1508B20C((first->x + tail->x) * 0.5f, (first->y + tail->y) * 0.5f, (first->z + tail->z) * 0.5f,
+        bot_add_danger_area((first->x + tail->x) * 0.5f, (first->y + tail->y) * 0.5f, (first->z + tail->z) * 0.5f,
                       state->spacing * 0.5f);
     }
     return 1;
@@ -2931,7 +2931,7 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_1519B4B8(CharacterFlamethrowerActor *arg0, Gfx *gdl, s16 arg2) {
+Gfx *flamethrower_trail_draw(CharacterFlamethrowerActor *arg0, Gfx *gdl, s16 arg2) {
     CharacterFlamethrowerState *state;
     Vec3f next;
     Vec3f cur;
@@ -3356,7 +3356,7 @@ typedef struct CharacterFlamethrowerVertex {
     u8 attributes[8];
 } CharacterFlamethrowerVertex;
 
-void func_15145548(void *, void *, void *, void *, f32 *);
+void segment_closest_point(void *, void *, void *, void *, f32 *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 
 void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
@@ -3392,7 +3392,7 @@ void *func_1519C56C(CharacterFlamethrowerRibbon *arg0, s16 arg1) {
     direction.x = endpoint.x - arg0->start.x;
     direction.y = endpoint.y - arg0->start.y;
     direction.z = endpoint.z - arg0->start.z;
-    func_15145548(&arg0->start, &direction, camera, &closest, &parameter);
+    segment_closest_point(&arg0->start, &direction, camera, &closest, &parameter);
     x = closest.x - camera->x;
     y = closest.y - camera->y;
     z = closest.z - camera->z;
@@ -3555,7 +3555,7 @@ typedef union {
     } values;
 } CharacterFlamethrowerPreset;
 
-void *func_151994B8(s32, CharacterFlamethrowerSetup *, u8, s32);
+void *flamethrower_trail_create(s32, CharacterFlamethrowerSetup *, u8, s32);
 
 void func_1519C9C4(void *arg0) {
     void *result;
@@ -3657,7 +3657,7 @@ void func_1519C9C4(void *arg0) {
     preset.values.field10C = 43.0f;
     preset.values.field110 = -0.25f;
     preset.values.field114 = 0.178f;
-    result = func_151994B8(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
+    result = flamethrower_trail_create(8, &preset.setup, ((TimedEffect *)arg0)->unk_0C, ((TimedEffect *)arg0)->link.group);
     if (result != NULL) {
         state = ((CharacterFlamethrowerActor *)result)->state;
         memcpy(&state->unk158, ((Game97AA0Packet *)((TimedEffect *)arg0 + 1))->animations, 8U);
@@ -3679,7 +3679,7 @@ typedef struct CharacterFlamethrowerTrailPoint {
     u8 pad20[0x8];
 } CharacterFlamethrowerTrailPoint;
 
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 
 void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
     f32 spacing;
@@ -3714,7 +3714,7 @@ void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
             if (next <= total) {
                 identity = state->identity;
                 factor = (total - next) / distance;
-                func_1505D1C4(((previous[0] - point->position[0]) * factor) + point->position[0],
+                area_attack_apply(((previous[0] - point->position[0]) * factor) + point->position[0],
                     ((previous[1] - point->position[1]) * factor) + point->position[1],
                     (interpolated_z = ((previous[2] - point->position[2]) * factor) + point->position[2]), arg2,
                     ((s32)identity - (s32)gActors) / 0x32C,

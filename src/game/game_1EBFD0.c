@@ -60,7 +60,7 @@ typedef struct Game1EBFD0Owner {
     Game1EBFD0Event event;
 } Game1EBFD0Owner;
 
-void func_1515C1A0(void *, void *, f32 *, f32 *);
+void actor_get_hit_cylinder(void *, void *, f32 *, f32 *);
 s32 func_151BEE94(Actor *);
 void player_set_stat(s16, s16, s32);
 void sound_play_with_pan(s32, s32, s32, s32, s32);
@@ -88,7 +88,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
         do {
             if (func_151BEE94(actor) != 0) {
                 event = &arg0->event;
-                func_1515C1A0(actor, position, &radius, &height);
+                actor_get_hit_cylinder(actor, position, &radius, &height);
                 target = event->position;
                 delta[0] = position[0] - target[0];
                 delta[1] = position[1] - target[1];

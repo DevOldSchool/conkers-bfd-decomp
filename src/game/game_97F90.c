@@ -14,7 +14,7 @@ typedef struct Game97F90Release {
     s32 index;
 } Game97F90Release;
 
-void func_15137610(void *, void *, void *, s32, u8, s32);
+void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 
 void func_1506AAE0(s32 arg0, s32 arg1) {
     u8 *temp_s1;
@@ -26,7 +26,7 @@ void func_1506AAE0(s32 arg0, s32 arg1) {
     if (var_s0 != 0) {
         do {
             if (var_s0 & 1) {
-                func_15137610(temp_s1, &D_800D1560, &D_800D1570, 0, 0xFF, 1);
+                actor_create_hit_effects(temp_s1, &D_800D1560, &D_800D1570, 0, 0xFF, 1);
             }
             temp_t9 = var_s0 >> 1;
             var_s0 = temp_t9;
@@ -37,13 +37,13 @@ void func_1506AAE0(s32 arg0, s32 arg1) {
         } while (1);
     }
 }
-extern void func_15103E40();
+extern void missile_explode();
 
 void func_1506AB7C(s32 arg0, Game97F90Release *arg1) {
-    func_15103E40(arg0, arg1->owner, (u8 *)&arg1->position, 1, arg1->index, 0xFF, 1);
+    missile_explode(arg0, arg1->owner, (u8 *)&arg1->position, 1, arg1->index, 0xFF, 1);
 }
 void func_1506ABC4(s32 arg0, Game97F90Release *arg1) {
-    func_15103E40(arg0, arg1->owner, (u8 *)&arg1->position, 2, arg1->index, 0xFF, 1);
+    missile_explode(arg0, arg1->owner, (u8 *)&arg1->position, 2, arg1->index, 0xFF, 1);
 }
 void *func_151B7328(void *, u8, u32, u8, s32);
 

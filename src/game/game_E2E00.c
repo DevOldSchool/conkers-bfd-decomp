@@ -65,7 +65,7 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
 
 void func_150B5E34(void *, u8, s32);
 void func_150B6000(Vec3f *, u8, s32);
-void func_15152B38(Game152B38Config *, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 
 void func_150B5A3C(void *arg0, u8 arg1, s32 group) {
     Game152B38Config descriptor;
@@ -122,7 +122,7 @@ void func_150B5A3C(void *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     func_150B5E34(arg0, arg1, group);
     func_150B6000(arg0, arg1, group);
 }
@@ -182,7 +182,7 @@ void func_150B5C38(void *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     func_150B5E34(arg0, arg1, group);
     func_150B6000(arg0, arg1, group);
 }

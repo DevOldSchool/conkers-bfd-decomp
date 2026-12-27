@@ -201,7 +201,7 @@ s32 func_150E67D0(BeamEffect *arg0) {
     descriptor.params.colorAlpha = 0xFF;
     descriptor.params.unk_18 = 0x130001;
     temp_v1 = (Game1136E0MotionState *)(arg0 + 1);
-    func_1513C73C(&descriptor.params, 0, 0, (s32)temp_v1->unk_14,
+    quad_effect_create_on_triangle(&descriptor.params, 0, 0, (s32)temp_v1->unk_14,
                   temp_v1->target[0], temp_v1->target[1],
                   temp_v1->target[2], 50.0f, 50.0f,
                   random_u32() & 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);

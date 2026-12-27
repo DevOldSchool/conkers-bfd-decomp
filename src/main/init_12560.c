@@ -16,7 +16,7 @@ typedef struct {
 extern Mp3TextTransport D_800427A0;
 s32 func_85043BB8(Mp3TextTransport *, s32 *, s32);
 
-void func_80012560(s32 arg0, u8 *text, s32 length) {
+void voice_queue_text(s32 arg0, u8 *text, s32 length) {
     func_85043BB8(&D_800427A0, (s32 *)text, length);
 }
 void func_85016170(s32);
@@ -24,7 +24,7 @@ void func_85043A00(Mp3TextTransport *, s32, s32);
 void func_851F3C1C(void (*)(s32, u8 *, s32));
 void D_10012560(s32, u8 *, s32);
 
-void func_80012588(s32 arg0) {
+void voice_init(s32 arg0) {
     func_85016170(arg0);
     func_85043A00(&D_800427A0, (s32)D_800427B0, 0x40);
     func_851F3C1C(D_10012560);
@@ -33,7 +33,7 @@ s32 func_851F2CDC(void);
 void func_851F2D6C(s32, s32);
 void func_851F2BA8(void);
 
-void func_800125CC(s32 arg0) {
+void voice_stop_for_level(s32 arg0) {
     s32 state;
 
     state = func_851F2CDC();
@@ -72,7 +72,7 @@ void voice_play(s32 arg0, s32 volume, s32 pan) {
 }
 s32 func_85043CA4(Mp3TextTransport *, u8 *, s32);
 
-s32 func_800126E8(u8 *text, s32 capacity) {
+s32 voice_read_text(u8 *text, s32 capacity) {
     return func_85043CA4(&D_800427A0, text, capacity);
 }
 typedef struct {
@@ -84,9 +84,9 @@ typedef struct {
     s32 field318;
 } Mp3SpatialState;
 
-s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 
-s32 func_80012718(u16 arg0, u8 *arg1, s32 arg2, s16 otherLimit, s32 flaggedLimit) {
+s32 voice_play_at_actor(u16 arg0, u8 *arg1, s32 arg2, s16 otherLimit, s32 flaggedLimit) {
     s32 pan;
     s32 volume;
     s32 spatial;
@@ -94,7 +94,7 @@ s32 func_80012718(u16 arg0, u8 *arg1, s32 arg2, s16 otherLimit, s32 flaggedLimit
     if (((Mp3SpatialState *)arg1)->field318 != 0) {
         voice_play(arg0, arg2, 0x40);
     } else {
-        func_800114D0((s32)((Mp3SpatialState *)arg1)->x,
+        sound_get_listener_volume_and_pan((s32)((Mp3SpatialState *)arg1)->x,
                      (s32)((Mp3SpatialState *)arg1)->y,
                      (s32)((Mp3SpatialState *)arg1)->z,
                      arg2, (u16)flaggedLimit, otherLimit, &pan, &volume, &spatial);

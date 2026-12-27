@@ -17,7 +17,7 @@ typedef struct GameAE1D0Sphere {
 f32 cosf(f32);
 f32 sinf(f32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 typedef struct GameAE1D0ModelEntry {
     u16 model;
     u8 sphereSet;
@@ -261,7 +261,7 @@ s32 func_15080D20(Actor *arg0, Actor *arg1, s32 arg2, f32 arg3, f32 arg4, s32 ar
             continue;
         }
         if (arg1->immune == 0) {
-            func_1505D1C4(arg1->x_position, arg1->y_position, arg1->z_position, arg5,
+            area_attack_apply(arg1->x_position, arg1->y_position, arg1->z_position, arg5,
                 arg0 - gActors, 0, 0, 0);
         }
         return spheres[index].joint + 1;
@@ -278,7 +278,7 @@ s32 func_1508108C(Actor *arg0) {
     }
     return -1;
 }
-s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
+s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
 s32 func_1508114C(Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
                   Vec3f *arg5, f32 *arg6, s32 *arg7, s32 *arg8, s32 *arg9,
@@ -315,7 +315,7 @@ s32 func_1508114C(Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
     pos.y = gModelDescriptors[arg0->id]->height * arg0->y_scale + arg0->y_position;
     pos.z = arg0->z_position;
     radius = gModelDescriptors[arg0->id]->radius * arg0->y_scale;
-    if (func_151452C4(arg1, arg2, &pos, radius, &hit, &normal, &t, &t2) == 0) {
+    if (ray_intersect_sphere(arg1, arg2, &pos, radius, &hit, &normal, &t, &t2) == 0) {
         return 0;
     }
     priority = -1;
@@ -328,7 +328,7 @@ s32 func_1508114C(Actor *arg0, void *arg1, void *arg2, Vec3f *arg3, Vec3f *arg4,
         local[1] = spheres[i].y;
         local[2] = spheres[i].z;
         matrix_transform_offset(local, &pos.x, (s32)transform[spheres[i].joint]);
-        if (func_151452C4(arg1, arg2, &pos, spheres[i].radius * arg0->xz_scale, &hit, &normal, &t, &t2) == 0) {
+        if (ray_intersect_sphere(arg1, arg2, &pos, spheres[i].radius * arg0->xz_scale, &hit, &normal, &t, &t2) == 0) {
             continue;
         }
         if (*arg6 == -1.0f || (t < *arg6 && spheres[i].unk_01 >= priority)) {

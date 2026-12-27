@@ -89,7 +89,7 @@ void func_151B9690(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4, s32 arg5, f
     packet.blue = blue;
     packet.alpha = 0xFF;
     packet.flags = 0;
-    func_15167D84(&packet, 0, 0, -1, arg15, group);
+    moving_effect_create(&packet, 0, 0, -1, arg15, group);
 }
 
 typedef struct Game1E6B40Pulse {

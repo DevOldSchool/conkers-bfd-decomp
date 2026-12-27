@@ -115,7 +115,7 @@ typedef struct Game116D40EmitterState {
 } Game116D40EmitterState;
 
 f32 random_fraction(void);
-void func_1514470C(Zone *, void *);
+void zone_random_point(Zone *, void *);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void func_150E9890(void *, void *, f32, u8, s32);
 
@@ -132,7 +132,7 @@ void func_150E9E34(TimedEffect *arg0) {
     if (state->accumulator > 1.0f) {
         do {
             value = random_fraction() * state->spread + state->offset;
-            func_1514470C(state->target, &sp80);
+            zone_random_point(state->target, &sp80);
             first = random_u32();
             second = random_u32();
             math_spherical_to_vector((s16)(first & 0xFF),

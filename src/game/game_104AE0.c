@@ -46,9 +46,9 @@ Gfx *level_wmp_volcano_race_draw(Gfx *gdl) {
     return gdl;
 }
 void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
-Actor *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
-s32 func_1508855C(s32);
-void func_150885EC(s32, s32);
+Actor *thrown_object_create(f32, f32, f32, f32, s32, s32, f32, f32, s32, s32, s32);
+s32 race_entry_find_by_actor(s32);
+void race_entry_copy_progress(s32, s32);
 
 void func_150D7790(Actor *arg0, s32 arg1) {
     s32 new_id;
@@ -77,18 +77,18 @@ void func_150D7790(Actor *arg0, s32 arg1) {
     default:
         return;
     }
-    created = func_1506C460(arg0->yaw, 310.0f, 0.0f, 0.0f,
+    created = thrown_object_create(arg0->yaw, 310.0f, 0.0f, 0.0f,
                              ((variant * 0x1E) + 0x1E), 0xD, 0.0f, 1.0f, 0, 1, variant == 0);
     if (created != 0) {
         created->owner = gDebugActorIndex + 1;
     }
     if (created != 0 && ((variant * 0x1E) + 0x1E) != 0x1E) {
         created->unk221 = -1;
-        old_id = func_1508855C((s32)arg0);
+        old_id = race_entry_find_by_actor((s32)arg0);
         if (old_id != -1) {
-            new_id = func_1508868C((u8 *)created);
+            new_id = race_entry_allocate_extra((u8 *)created);
             if (new_id != -1) {
-                func_150885EC(old_id, new_id);
+                race_entry_copy_progress(old_id, new_id);
             }
         }
     }
@@ -109,15 +109,15 @@ ActorAttachment *func_15033E84(Actor *);
 void func_15052490(void *, u16, f32, f32);
 void func_1505327C(void *, f32, f32, s32, s32);
 s32 func_150535F4(void *);
-void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
-void func_15059140(void *);
-void func_1505A3A8(f32, void *, f32, f32, u8);
-void func_1506B100(s32, f32, f32);
+void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
+void actor_update_physics(void *);
+void actor_approach_speed(f32, void *, f32, f32, u8);
+void actor_event_play_animation(s32, f32, f32);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_1505C7D8(Actor *, s32);
+s32 actor_test_attack(Actor *, s32);
 void sound_set_actor_channel2_volume(void *, s32);
 void sound_stop_actor_channel2(s32);
-void func_10010FFC(s32, s32, s32, s32, s32, void *);
+void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
 s32 sound_actor_channel2_is_playing(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -193,7 +193,7 @@ void func_150D7928(Actor *actor) {
         actor->moveAngle = old;
         actor->xz_velocity = other->xz_velocity;
         if (actor->attackMoveIndexPlusOne != 0) {
-            func_1505C7D8(actor, gDebugActorIndex);
+            actor_test_attack(actor, gDebugActorIndex);
         }
     } else {
         actor->unk21C = actor->facingAngle;
@@ -207,10 +207,10 @@ void func_150D7928(Actor *actor) {
         target = gDebugActorIndex;
         actor->parentIndexPlusOne = 0;
         actor->collisionRadius = actor->unk90;
-        func_1505A3A8(0.0f, actor, 0.0f, 0.5f, 1);
+        actor_approach_speed(0.0f, actor, 0.0f, 0.5f, 1);
         savedSpeed = actor->xz_velocity;
         actor->stunned = 0x1E;
-        func_15059140(actor);
+        actor_update_physics(actor);
         actor->xz_velocity = savedSpeed;
         turn = (actor->roll - actor->stickSpeed) * 0.8f;
         if (actor->scriptKey == 4) {
@@ -242,7 +242,7 @@ void func_150D7928(Actor *actor) {
             f32 base = actor->groundY + 180.0f;
 
             actor->noShoveFlags |= 0x10000;
-            func_15058EA4(actor, base + 10.0f, 1.2f, base, -1.1f, 4.0f, -4.0f);
+            actor_keep_height_between(actor, base + 10.0f, 1.2f, base, -1.1f, 4.0f, -4.0f);
             if (actor->carriedActor != 0) {
                 gActors[actor->owner].rootOffsetY = 0x1E;
             }
@@ -250,7 +250,7 @@ void func_150D7928(Actor *actor) {
             actor->yaw = actor->facingAngle * 0.005493164f;
         }
     } else {
-        func_1506B100(0, 2.0f, 4.0f);
+        actor_event_play_animation(0, 2.0f, 4.0f);
         if (actor->heightAboveGround > 75.0f) {
             if (actor->unk102 < 0x1E) {
                 actor->unk102++;
@@ -269,7 +269,7 @@ void func_150D7928(Actor *actor) {
                     gActors[actor->owner].gravity = 4.0f;
                 }
                 sound_stop_actor_channel2((s32)actor);
-                func_10010FFC(0, 0x51, 0x6D60, 0, 0, actor);
+                sound_start_at_actor(0, 0x51, 0x6D60, 0, 0, actor);
                 actor->health = 0;
             }
         }

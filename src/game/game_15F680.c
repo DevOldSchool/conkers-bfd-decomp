@@ -13,10 +13,10 @@ typedef struct {
     s32 field4;
 } Func15133E3CData;
 
-/* The two effect kinds (0x19 and 0x48) that func_15133E3C sends an event to.
+/* The two effect kinds (0x19 and 0x48) that model_effect_send_event sends an event to.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const Func15133E3CData D_800A3860 = { 25, 72 };
+const Func15133E3CData gModelEffectTypes = { 25, 72 };
 
 typedef struct Game15F680HitObject {
     u8 unk_00[0x4F];
@@ -81,13 +81,13 @@ typedef struct Game15F680TransformState {
     u8 field14C[4];
 } Game15F680TransformState;
 
-void func_15142838(s32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_build_fixed(s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 typedef s32 (*Game15F680Update)(Game15F680TransformState *);
 typedef void (*Game15F680Cleanup)(Game15F680TransformState *);
 s32 vector_is_in_world(f32 *);
 
-void func_151321D0(Game15F680TransformState *arg0) {
+void model_effect_update(Game15F680TransformState *arg0) {
     s32 result;
     u8 dead;
     s16 remaining;
@@ -100,13 +100,13 @@ void func_151321D0(Game15F680TransformState *arg0) {
             dead = 1;
         }
     } else if (arg0->update71 != 0) {
-        result = D_800898B0[arg0->update71](arg0);
+        result = gModelEffectUpdateCallbacks[arg0->update71](arg0);
         if (result == 0) {
             dead = 1;
         }
     }
     if (arg0->secondary72 != 0 && !dead) {
-        result = D_80089914[arg0->secondary72](arg0);
+        result = gModelEffectUpdateCallbacks2[arg0->secondary72](arg0);
         if (result == 0) {
             dead = 1;
         }
@@ -132,13 +132,13 @@ void func_151321D0(Game15F680TransformState *arg0) {
     }
     if (dead) {
         if (arg0->cleanup76 != 0) {
-            D_8008997C[arg0->cleanup76](arg0);
+            gModelEffectExpiredCallbacks[arg0->cleanup76](arg0);
         }
         effect_destroy(arg0);
     }
 }
 
-void func_151323AC(ModelEffect *arg0) {
+void model_effect_call_free_later(ModelEffect *arg0) {
     u8 var_v0;
 
     if (arg0->flags & 0x100) {
@@ -146,10 +146,10 @@ void func_151323AC(ModelEffect *arg0) {
     } else {
         var_v0 = 0;
     }
-    D_800899B0[var_v0]();
+    gModelEffectFreeLaterCallbacks[var_v0]();
 }
 
-void func_151323F8(ModelEffect *arg0) {
+void model_effect_call_free(ModelEffect *arg0) {
     u8 var_v0;
 
     if (arg0->flags & 0x100) {
@@ -157,7 +157,7 @@ void func_151323F8(ModelEffect *arg0) {
     } else {
         var_v0 = 0;
     }
-    D_800899D4[var_v0]();
+    gModelEffectFreeCallbacks[var_v0]();
 }
 typedef struct {
     u8 pad0[0x66];
@@ -167,9 +167,9 @@ typedef struct {
 } Game15F680Owner;
 
 void memory_set_tag(void *, s32);
-void func_151325C8(ModelEffect *);
+void model_effect_release_lights(ModelEffect *);
 
-void func_15132444(u8 *arg0) {
+void model_effect_release_resource(u8 *arg0) {
     Game15F680Owner *owner;
     ModelResourceNode *node;
 
@@ -202,21 +202,21 @@ void func_15132444(u8 *arg0) {
             memory_set_tag(owner->node, 4);
         }
     }
-    func_151325C8((ModelEffect *)owner);
+    model_effect_release_lights((ModelEffect *)owner);
 }
-void func_15132444(u8 *arg0);
+void model_effect_release_resource(u8 *arg0);
 
-void func_15132570(void *arg0) {
-    func_15132444(arg0);
+void model_effect_free_later(void *arg0) {
+    model_effect_release_resource(arg0);
     effect_free_later(arg0);
 }
-void func_1513259C(void *arg0) {
-    func_15132444(arg0);
+void model_effect_free(void *arg0) {
+    model_effect_release_resource(arg0);
     effect_free(arg0);
 }
 void memory_set_tag(void *, s32);
 
-void func_151325C8(ModelEffect *arg0) {
+void model_effect_release_lights(ModelEffect *arg0) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
@@ -378,19 +378,19 @@ void *model_effect_create(ModelEffectParams *src, s32 arg1, s32 arg2, s32 arg3, 
 }
 typedef s32 (*Game15F680Callback)(void *, void *);
 
-void func_15132A88(Game15F680TransformState *arg0) {
+void model_effect_update_matrix(Game15F680TransformState *arg0) {
     s32 temp_a0;
     s32 temp_v0;
     s32 temp_v0_2;
 
     arg0->flags60 &= ~0x200000;
-    if (!(arg0->flags60 & 0x20000) && (!(arg0->flags60 & 0x400) || ((temp_a0 = arg0->visibility) == 0) || func_151464B8((s16 *)temp_a0) == 0)) {
+    if (!(arg0->flags60 & 0x20000) && (!(arg0->flags60 & 0x400) || ((temp_a0 = arg0->visibility) == 0) || view_mask_is_hidden((s16 *)temp_a0) == 0)) {
         temp_v0 = *(u32 *)&arg0->flags60;
         if (temp_v0 & 0x80000) {
             arg0->flags60 = temp_v0 | 0x200000;
             return;
         }
-        temp_v0_2 = D_8008998C[arg0->matrixCallback]((u8 *)arg0 + (gFrameBufferIndex << 6) + 0x90, arg0);
+        temp_v0_2 = gModelEffectMatrixCallbacks[arg0->matrixCallback]((u8 *)arg0 + (gFrameBufferIndex << 6) + 0x90, arg0);
         if (temp_v0_2 == -1) {
             effect_destroy(arg0);
             return;
@@ -405,7 +405,7 @@ void func_15132A88(Game15F680TransformState *arg0) {
 
 s32 *render_set_geometry_mode(s32 *, s32, s32);
 void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
-s32 func_151462C8(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
+s32 effect_draw_lights(s32, u8 *, u8, u8 *, u8, s16, f32 *, u8, s32);
 typedef s32 *(*Game15F680Draw)(s32 *, Game15F680TransformState *, s32);
 
 typedef struct Game15F680Command {
@@ -413,7 +413,7 @@ typedef struct Game15F680Command {
     u32 w1;
 } Game15F680Command;
 
-s32 *func_15132B80(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
+s32 *model_effect_draw(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
     Game15F680TransformState *state = arg1;
     u8 enabled;
 
@@ -434,7 +434,7 @@ s32 *func_15132B80(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
     }
     if (state->flags60 & 0x10000) {
         if (state->drawMode79 != -1) {
-            gdl = D_800899A4[state->drawMode79](gdl, state, viewport);
+            gdl = gModelEffectDrawCallbacks[state->drawMode79](gdl, state, viewport);
         }
     }
     gdl = render_set_env_color(gdl, 0, 0, 0, state->alpha70, &enabled);
@@ -442,7 +442,7 @@ s32 *func_15132B80(s32 *gdl, Game15F680TransformState *arg1, s16 viewport) {
         ((state->flags60 & 0x800) ? 0x20000 : 0) | ((state->flags60 & 0x1000) ? 0x400000 : 0) | 1 | 4 | 0x200000,
         ((state->flags60 & 0x800) ? 0 : 0x20000) | ((state->flags60 & 0x1000) ? 0 : 0x400000) | 0x600 | 0x10000 | 0x40000 | 0x80000);
     if (state->flags60 & 0x800) {
-        gdl = (s32 *)func_151462C8((s32)gdl, state->field14C, state->field7A, state->actor, state->actorKey, viewport,
+        gdl = (s32 *)effect_draw_lights((s32)gdl, state->field14C, state->field7A, state->actor, state->actorKey, viewport,
                                     &state->positionX, (state->flags60 & 0x1000) ? 1 : 0, state->ground);
     }
     { Game15F680Command *command = (Game15F680Command *)gdl; gdl += 2; command->w0 = 0xDA380003; command->w1 = (u32)state->matrices90[gFrameBufferIndex]; }
@@ -480,7 +480,7 @@ typedef struct {
     u8 pad19E[0x192];
 } Game15F680Probe;
 
-s32 func_15132DDC(ModelEffect *arg0) {
+s32 model_effect_move_and_collide(ModelEffect *arg0) {
     Vec3f prior;
     Vec3f test;
     Game15F680Probe probe;
@@ -518,7 +518,7 @@ s32 func_15132DDC(ModelEffect *arg0) {
                     }
                 }
                 if (arg0->groundCallback != 0 &&
-                    D_80089934[arg0->groundCallback](arg0, prior.x, prior.y, prior.z,
+                    gModelEffectGroundCallbacks[arg0->groundCallback](arg0, prior.x, prior.y, prior.z,
                                                    arg0->ground.height, arg0->ground.points) == 0) {
                     return 0;
                 }
@@ -565,7 +565,7 @@ s32 func_15132DDC(ModelEffect *arg0) {
                     }
                 }
                 if (arg0->wallCallback != 0 &&
-                    D_80089974[arg0->wallCallback](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
+                    gModelEffectWallCallbacks[arg0->wallCallback](arg0, &probe, prior.x, prior.y, prior.z) == 0) {
                     return 0;
                 }
                 if (arg0->flags & 0x10) {
@@ -621,8 +621,8 @@ return_active:
     return 1;
 }
 
-s32 func_15133510(void *arg0, Game15F680TransformState *arg1) {
-    func_151424F4(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
+s32 model_effect_build_scaled_matrix(void *arg0, Game15F680TransformState *arg1) {
+    matrix_build_fixed_scaled(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
         arg1->rotationY, arg1->rotationZ, arg1->scaleX, arg1->scaleY,
         arg1->scaleZ, arg1->positionX, arg1->positionY, arg1->positionZ);
     return 1;
@@ -630,7 +630,7 @@ s32 func_15133510(void *arg0, Game15F680TransformState *arg1) {
 void func_151B9660(void *);
 typedef void (*Game15F680EventCallback)(void *, void *, u8);
 
-void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void model_effect_call_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game15F680EventCallback callback;
     s32 index;
 
@@ -659,7 +659,7 @@ void func_15133588(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
     index = (arg0->flags & 0x100) ? arg0->callbackSet : 0;
-    callback = D_800899F8[index];
+    callback = gModelEffectEventCallbacks[index];
     if (callback != 0) {
         callback(arg0, arg1, arg2);
     }
@@ -688,14 +688,14 @@ s32 model_resource_load_by_lookup_selector(s32 arg0, ModelResourceNode *arg1, vo
     return 1;
 }
 
-s32 func_15133760(s32 arg0, Game15F680TransformState *arg1) {
-    func_15142838(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
+s32 model_effect_build_matrix(s32 arg0, Game15F680TransformState *arg1) {
+    matrix_build_fixed(arg0, arg1->field18, arg1->field1C, arg1->rotationX,
                   arg1->rotationY, arg1->rotationZ, arg1->positionX,
                   arg1->positionY, arg1->positionZ);
     return 1;
 }
 
-s32 func_151337C0(ModelEffect *arg0) {
+s32 model_effect_move(ModelEffect *arg0) {
     f32 *rate = &gFrameTimeStep;
 
     arg0->position.x += arg0->velocity.x * *rate;
@@ -707,11 +707,11 @@ s32 func_151337C0(ModelEffect *arg0) {
     arg0->rotation.z += arg0->rotationSpeed.z * *rate;
     return 1;
 }
-s32 func_151337C0(ModelEffect *);
+s32 model_effect_move(ModelEffect *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 typedef s32 (*Game15F680MotionCallback)(void *, f32, f32, f32, f32, void *);
 
-s8 func_15133894(Game15F680TransformState *state) {
+s8 model_effect_move_and_test_ground(Game15F680TransformState *state) {
     s8 result;
     Vec3f prior;
     Vec3f test;
@@ -720,7 +720,7 @@ s8 func_15133894(Game15F680TransformState *state) {
 
     result = 1;
     prior = *(Vec3f *)&state->positionX;
-    func_151337C0((ModelEffect *)state);
+    model_effect_move((ModelEffect *)state);
     if ((state->flags60 & 1) && state->collide73 && (state->positionY < prior.y)) {
         test.x = state->positionX;
         test.y = state->field10 + prior.y;
@@ -734,14 +734,14 @@ s8 func_15133894(Game15F680TransformState *state) {
                 }
             }
             if (blocked == 0) {
-                result = D_80089934[state->collide73](state, prior.x, prior.y, prior.z,
+                result = gModelEffectGroundCallbacks[state->collide73](state, prior.x, prior.y, prior.z,
                                                       state->hitHeight110, state->hitSurface114);
             }
         }
     }
     return result;
 }
-s32 func_151339D4(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 model_effect_bounce(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     f32 temp_fv0;
 
     arg0->position.y = (arg0->unk_10 + arg4);
@@ -754,7 +754,7 @@ s32 func_151339D4(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     arg0->rotationSpeed.z = (arg0->rotationSpeed.z * temp_fv0);
     return 1;
 }
-s32 func_15133A50(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
+s32 model_effect_stop_on_ground(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
     arg0->position.y = arg0->unk_10 + arg4;
     arg0->velocity.x = 0.0f;
     arg0->velocity.y = 0.0f;
@@ -766,7 +766,7 @@ s32 func_15133A50(ModelEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4) {
 }
 void matrix_to_fixed(void *, s32);
 
-s32 func_15133A94(void *arg0, ModelEffect *arg1) {
+s32 model_effect_copy_joint_matrix(void *arg0, ModelEffect *arg1) {
     f32 matrix[18];
     f32 (*jointMatrices)[4][4];
     Actor *actor;
@@ -803,7 +803,7 @@ s32 func_15133A94(void *arg0, ModelEffect *arg1) {
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_15133B98(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+s32 model_effect_bounce_until_slow(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
     f32 temp_ft1;
     f32 temp_ft5;
 
@@ -828,11 +828,11 @@ s32 func_15133B98(ModelEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32
     }
     return 1;
 }
-s32 func_15133B98(ModelEffect *, f32, f32, f32, f32, s32);
+s32 model_effect_bounce_until_slow(ModelEffect *, f32, f32, f32, f32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
-s32 func_15133C58(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    func_15133B98(arg0, arg1, arg2, arg3, arg4, arg5);
+s32 model_effect_bounce_with_sound(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
+    model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
     if (random_u32() & 1) {
         sound_play((random_u32() % 9U) + 0x2DE, 0x2EE0U, 0, 0, 0,
                       arg1, arg2, arg3, 0x1F4, 0x3E8);
@@ -840,14 +840,14 @@ s32 func_15133C58(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) 
     return 1;
 }
 s32 func_15133D20(void *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
-    func_15133B98(arg0, arg1, arg2, arg3, arg4, arg5);
+    model_effect_bounce_until_slow(arg0, arg1, arg2, arg3, arg4, arg5);
     if (random_u32() & 1) {
         sound_play((random_u32() % 10U) + 0x1B8, 0x5DC0U, 0, 0, 0,
                       (s32)arg1, (s32)arg2, (s32)arg3, 0x1F4, 0x3E8);
     }
     return 1;
 }
-void func_15133DE8(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void model_effect_destroy_with_actor_event(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 temp_v0;
 
     if (arg2 == 0) {
@@ -860,10 +860,10 @@ void func_15133DE8(ModelEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void effect_send_event(void *, s32, s32, u8);
 
-void func_15133E3C(s32 arg0, u8 arg1) {
+void model_effect_send_event(s32 arg0, u8 arg1) {
     Func15133E3CData sp18;
 
-    sp18 = D_800A3860;
+    sp18 = gModelEffectTypes;
     effect_send_event(&sp18, 2, arg0, arg1);
 }
 /* Call context: func_15133EEC: unique active project prototype */
@@ -955,14 +955,14 @@ s32 func_150CB008(ModelEffect *);
 void func_151B5E94(void *);
 void func_151B6254(ModelEffect *);
 s32 func_150CA07C(ModelEffect *);
-s32 func_151B9214(ModelEffect *);
-s32 func_151C1180(ModelEffect *);
+s32 swinging_beam_lamp_swing(ModelEffect *);
+s32 rocket_update(ModelEffect *);
 s32 func_151D3D50(u8 *);
 s32 func_151B8B40(void *);
-s32 func_1515452C(u8 *);
+s32 model_effect_update_expanding(u8 *);
 s32 func_150F23E0(ModelEffect *);
 s32 func_150E971C(void *);
-s32 func_15154A88(u8 *);
+s32 model_effect_update_pulse(u8 *);
 s32 func_150F78B4(void *);
 s32 func_150F81BC(void *);
 s32 func_1519ED24(void *);
@@ -991,11 +991,11 @@ void func_151B5FCC(ModelEffect *);
 s32 func_150B9D14(void *, void *);
 s32 func_150C773C(void *, s32);
 s32 func_151B9310(s32, void *);
-void func_151C15FC(void *);
+void rocket_free_later(void *);
 void func_150B02F0(void *);
-void func_151C1628(void *);
+void rocket_free(void *);
 void func_150B031C(void *);
-void func_151C1814(u8 *, u8 *, u8);
+void rocket_receive_event(u8 *, u8 *, u8);
 void func_1513B0B8(void *, s32, u8);
 void func_150F4CFC(void *, u8, u8);
 s32 func_150AE2A0(Game15F680TransformState *);
@@ -1005,26 +1005,26 @@ s32 func_150AE2A0(Game15F680TransformState *);
  * 0x800898B0-0x80089A1C plus end-of-object padding to 0x80089A20.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-Game15F680Update D_800898B0[] = {
+Game15F680Update gModelEffectUpdateCallbacks[] = {
     NULL,
-    (Game15F680Update)func_15132DDC,
+    (Game15F680Update)model_effect_move_and_collide,
     (Game15F680Update)func_150CBE88,
     (Game15F680Update)func_150CCCB4,
     (Game15F680Update)func_150CB008,
     (Game15F680Update)func_151B5E94,
     (Game15F680Update)func_151B6254,
     (Game15F680Update)func_150CA07C,
-    (Game15F680Update)func_151337C0,
-    (Game15F680Update)func_151B9214,
-    (Game15F680Update)func_151C1180,
+    (Game15F680Update)model_effect_move,
+    (Game15F680Update)swinging_beam_lamp_swing,
+    (Game15F680Update)rocket_update,
     (Game15F680Update)func_150AE2A0,
     (Game15F680Update)func_151D3D50,
-    (Game15F680Update)func_15133894,
+    (Game15F680Update)model_effect_move_and_test_ground,
     (Game15F680Update)func_151B8B40,
-    (Game15F680Update)func_1515452C,
+    (Game15F680Update)model_effect_update_expanding,
     (Game15F680Update)func_150F23E0,
     (Game15F680Update)func_150E971C,
-    (Game15F680Update)func_15154A88,
+    (Game15F680Update)model_effect_update_pulse,
     (Game15F680Update)func_150F78B4,
     (Game15F680Update)func_150F81BC,
     (Game15F680Update)func_1519ED24,
@@ -1032,7 +1032,7 @@ Game15F680Update D_800898B0[] = {
     (Game15F680Update)func_151C7038,
     (Game15F680Update)func_150C5310,
 };
-Game15F680Update D_80089914[] = {
+Game15F680Update gModelEffectUpdateCallbacks2[] = {
     NULL,
     (Game15F680Update)func_150B963C,
     (Game15F680Update)func_1518AD20,
@@ -1042,31 +1042,31 @@ Game15F680Update D_80089914[] = {
     (Game15F680Update)func_150C7670,
     (Game15F680Update)func_150F4A38,
 };
-s32 (*D_80089934[])(void *, f32, f32, f32, f32, void *) = {
+s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     NULL,
     (Game15F680MotionCallback)func_150B89E0,
     (Game15F680MotionCallback)func_150BCFB8,
     (Game15F680MotionCallback)func_150E5810,
     (Game15F680MotionCallback)func_151A743C,
     (Game15F680MotionCallback)func_150B36AC,
-    (Game15F680MotionCallback)func_151339D4,
-    (Game15F680MotionCallback)func_15133A50,
+    (Game15F680MotionCallback)model_effect_bounce,
+    (Game15F680MotionCallback)model_effect_stop_on_ground,
     (Game15F680MotionCallback)func_151389A8,
     (Game15F680MotionCallback)func_15139578,
-    (Game15F680MotionCallback)func_15133B98,
+    (Game15F680MotionCallback)model_effect_bounce_until_slow,
     (Game15F680MotionCallback)func_15133D20,
-    (Game15F680MotionCallback)func_15133C58,
+    (Game15F680MotionCallback)model_effect_bounce_with_sound,
     (Game15F680MotionCallback)func_150C01DC,
     (Game15F680MotionCallback)func_150C0648,
 };
 s32 (*D_80089970[])(void *, f32, f32, f32, f32) = {
     NULL,
 };
-s32 (*D_80089974[])(void *, void *, f32, f32, f32) = {
+s32 (*gModelEffectWallCallbacks[])(void *, void *, f32, f32, f32) = {
     NULL,
     (Game15F680Sweep)func_150B8F44,
 };
-Game15F680Cleanup D_8008997C[] = {
+Game15F680Cleanup gModelEffectExpiredCallbacks[] = {
     NULL,
     (Game15F680Cleanup)func_151A7908,
     (Game15F680Cleanup)func_151B5FCC,
@@ -1074,48 +1074,48 @@ Game15F680Cleanup D_8008997C[] = {
 Game15F680Update D_80089988[] = {
     (Game15F680Update)func_151332DC,
 };
-s32 (*D_8008998C[])(void *, void *) = {
-    (Game15F680Callback)func_15133510,
+s32 (*gModelEffectMatrixCallbacks[])(void *, void *) = {
+    (Game15F680Callback)model_effect_build_scaled_matrix,
     (Game15F680Callback)func_150B9D14,
-    (Game15F680Callback)func_15133760,
+    (Game15F680Callback)model_effect_build_matrix,
     (Game15F680Callback)func_150C773C,
     (Game15F680Callback)func_151B9310,
-    (Game15F680Callback)func_15133A94,
+    (Game15F680Callback)model_effect_copy_joint_matrix,
 };
-Game15F680Draw D_800899A4[] = {
+Game15F680Draw gModelEffectDrawCallbacks[] = {
     (Game15F680Draw)func_15133E84,
     (Game15F680Draw)func_15133EB8,
     (Game15F680Draw)func_15133FD8,
 };
-void (*D_800899B0[])(void) = {
-    (Game15F680Hook)func_15132570,
-    (Game15F680Hook)func_151C15FC,
-    (Game15F680Hook)func_15132570,
-    (Game15F680Hook)func_15132570,
-    (Game15F680Hook)func_15132570,
-    (Game15F680Hook)func_15132570,
-    (Game15F680Hook)func_15132570,
+void (*gModelEffectFreeLaterCallbacks[])(void) = {
+    (Game15F680Hook)model_effect_free_later,
+    (Game15F680Hook)rocket_free_later,
+    (Game15F680Hook)model_effect_free_later,
+    (Game15F680Hook)model_effect_free_later,
+    (Game15F680Hook)model_effect_free_later,
+    (Game15F680Hook)model_effect_free_later,
+    (Game15F680Hook)model_effect_free_later,
     (Game15F680Hook)func_150B02F0,
-    (Game15F680Hook)func_15132570,
+    (Game15F680Hook)model_effect_free_later,
 };
-void (*D_800899D4[])(void) = {
-    (Game15F680Hook)func_1513259C,
-    (Game15F680Hook)func_151C1628,
-    (Game15F680Hook)func_1513259C,
-    (Game15F680Hook)func_1513259C,
-    (Game15F680Hook)func_1513259C,
-    (Game15F680Hook)func_1513259C,
-    (Game15F680Hook)func_1513259C,
+void (*gModelEffectFreeCallbacks[])(void) = {
+    (Game15F680Hook)model_effect_free,
+    (Game15F680Hook)rocket_free,
+    (Game15F680Hook)model_effect_free,
+    (Game15F680Hook)model_effect_free,
+    (Game15F680Hook)model_effect_free,
+    (Game15F680Hook)model_effect_free,
+    (Game15F680Hook)model_effect_free,
     (Game15F680Hook)func_150B031C,
-    (Game15F680Hook)func_1513259C,
+    (Game15F680Hook)model_effect_free,
 };
-void (*D_800899F8[])(void *, void *, u8) = {
+void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
-    (Game15F680EventCallback)func_151C1814,
+    (Game15F680EventCallback)rocket_receive_event,
     NULL,
     NULL,
     NULL,
-    (Game15F680EventCallback)func_15133DE8,
+    (Game15F680EventCallback)model_effect_destroy_with_actor_event,
     (Game15F680EventCallback)func_1513B0B8,
     NULL,
     (Game15F680EventCallback)func_150F4CFC,

@@ -52,7 +52,7 @@ void bzero(void *, s32);
 void func_15017114(s32);
 s32 player_get_stat(s16, s16);
 s32 func_15083DA0(void);
-void func_1508295C(s32, s32, s32);
+void spawns_update(s32, s32, s32);
 void func_15172CA8(s32);
 
 void func_150169A0(s32 level) {
@@ -91,9 +91,9 @@ void func_150169A0(s32 level) {
     count = gSpawnRecordCount;
     gSpawnStates = memory_alloc(count, 1, 0, 0);
     size = count * 2;
-    D_800D2110 = memory_alloc(size, 1, 0, 0);
+    gSpawnDelays = memory_alloc(size, 1, 0, 0);
     bzero(gSpawnStates, count);
-    bzero(D_800D2110, size);
+    bzero(gSpawnDelays, size);
     D_800D1548 = 0;
     // RULE-EXCEPTION: block scope, the D_800D1548 store (0x15016B48 sw $zero) stays ahead of the gPlayerCountWithBots
     // loop-entry load only when the locals of this loop open a block here; at function scope they score 340
@@ -246,9 +246,9 @@ void func_150169A0(s32 level) {
             gSpawnRecords[j].id = func_15083DA0();
         }
     }
-    func_1508295C(level, 1, 1);
+    spawns_update(level, 1, 1);
     func_15172CA8(0);
-    func_1508295C(level, 1, 0);
+    spawns_update(level, 1, 0);
 }
 
 typedef struct Game43D00Entry {

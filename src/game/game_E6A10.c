@@ -108,7 +108,7 @@ void *memcpy(void *, const void *, u32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void *actor_find_by_id(u8);
 f32 random_fraction(void);
-void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
+void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE6A10Burst *, u8, s32);
 
 s32 func_150B963C(GameE6A10Splash *arg0) {
@@ -187,7 +187,7 @@ s32 func_150B963C(GameE6A10Splash *arg0) {
                     descriptor.unk_34.z = 0.0f;
                     rate = (random_fraction() * 80.0f + 50.0f) * 0.00001f;
                     descriptor.unk_50 = arg0->field128;
-                    object = func_1513D594(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+                    object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                            (random_u32() & 1) * 2 + (random_u32() & 1), random_u32() & 0xFF,
                                            500.0f, 500.0f, 0, (s32)arg0->field114, arg0->maxLights,
                                            arg0->mask, 0, 8, arg0->field0C, arg0->group);
@@ -277,10 +277,10 @@ typedef struct {
     f32 field_40;
 } GameE6A10TransformCommand;
 
-void func_15142600(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
+void matrix_build_look_along(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
 s32 func_150B9D14(void *arg0, GameE6A10TransformCommand *arg1) {
-    func_15142600(arg0, arg1->field_18, arg1->field_1C, arg1->field_2C,
+    matrix_build_look_along(arg0, arg1->field_18, arg1->field_1C, arg1->field_2C,
         arg1->field_30, arg1->field_34, arg1->field_38, arg1->field_3C,
         arg1->field_40, arg1->field_20, arg1->field_24, arg1->field_28);
     return 1;
@@ -310,7 +310,7 @@ void func_150B9D8C(Game1C0840Effect *arg0) {
         random0 = random_u32();
         random1 = random_u32();
         random2 = random_u32();
-        func_1513C4EC(&packet, 0, 2, 0, (f32) arg0->packet.x,
+        quad_effect_create_flat_with_lights(&packet, 0, 2, 0, (f32) arg0->packet.x,
             (f32) (arg0->packet.unk_96 + 2),
             (f32) arg0->packet.z, ((f32) arg0->packet.halfWidth), ((f32) arg0->packet.halfWidth),
             random0 & 0xFF, ((random2 & 1) * 2) + (random1 & 1),

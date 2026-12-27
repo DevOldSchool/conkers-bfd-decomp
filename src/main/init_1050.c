@@ -49,13 +49,13 @@ void queue_message(OSThread *, s32, void *, s32, void *, s32);
 void configure_task(s32, s32);
 void osCreateViManager(s32);
 void func_80003920(void);
-void func_80003930(void);
+void memory_set_limits(void);
 void memory_init(void);
 s32 memory_alloc(s32, s32, s32, s32);
 s32 memory_alloc_block(s32, s32, s32, s32, s32);
-void func_80004470(void);
+void rom_init(void);
 void rom_read(u32, void *, u32, s32);
-void func_80005218(void);
+void reset_init(void);
 s32 func_80006240(const void *, void *, void *);
 void func_8000709C(void);
 void osInvalICache(void *, s32);
@@ -90,8 +90,8 @@ void func_80001050(void) {
     start_task(&task_queue);
 }
 
-void func_800010F8(s32 arg0) {
-    func_80004470();
+void idle_thread(s32 arg0) {
+    rom_init();
     queue_message(&D_80031AE0, 3, &D_10001194, arg0, &task_queue, 10);
     if ((gShuttingDown == 0) && (osCicId == 0x17D9)) {
         start_task(&D_80031AE0);
@@ -101,7 +101,7 @@ void func_800010F8(s32 arg0) {
     }
 }
 
-void func_80001194(s32 arg0) {
+void main_thread(s32 arg0) {
     u32 sp28;
     u32 block_count;
     s32 sp44;
@@ -111,7 +111,7 @@ void func_80001194(s32 arg0) {
     s32 i;
     u32 framebufferSize;
 
-    func_80005218();
+    reset_init();
     clear_size = 0x80400000 - (s32)queue_end;
     if (osResetType == 0) {
         queue_start(queue_end, clear_size);
@@ -121,7 +121,7 @@ void func_80001194(s32 arg0) {
     osInvalICache(queue_end, clear_size);
     osInvalDCache(queue_end, clear_size);
     func_80003920();
-    func_80003930();
+    memory_set_limits();
     memory_init();
     func_8000709C();
     framebufferSize = 0x1ECC0;

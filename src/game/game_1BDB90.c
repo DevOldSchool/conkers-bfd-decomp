@@ -23,7 +23,7 @@ void func_151906E0(CharacterFireEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_151D343C();
+void particle_list_send_event();
 
 void func_1519072C(Actor *arg0) {
     struct {
@@ -33,6 +33,6 @@ void func_1519072C(Actor *arg0) {
 
     descriptor.object = arg0;
     descriptor.kind = arg0->unique_id;
-    func_151D343C((s32)&descriptor, 0x2A);
-    func_1518F45C((s32)&descriptor, 0x49);
+    particle_list_send_event((s32)&descriptor, 0x2A);
+    joint_emitter_send_event((s32)&descriptor, 0x49);
 }

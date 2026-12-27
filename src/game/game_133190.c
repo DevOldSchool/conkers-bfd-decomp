@@ -27,7 +27,7 @@ typedef struct Game133190Holder {
 } Game133190Holder;
 
 typedef s32 (*Game133190EventCallback)(void *, u8 *);
-void func_15106610(void *);
+void electric_arc_jitter_points(void *);
 
 typedef struct Game133190Color {
     u8 bytes[4];
@@ -73,11 +73,11 @@ typedef struct Game133190BeamInstance {
     s32 vertexBytes;
 } Game133190BeamInstance;
 
-void func_15106214(Game133190BeamInstance *);
+void electric_arc_update_curve(Game133190BeamInstance *);
 void *memcpy(void *, const void *, u32);
 void bzero(void *, s32);
 
-Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 group) {
+Game133190BeamInstance *electric_arc_create(Game133190Beam *arg0, s32 arg1, u8 arg2, s32 group) {
     s32 count;
     s32 points;
     u8 index;
@@ -93,8 +93,8 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
     result->holder = (Game133190Holder *)((u8 *)result + count * sizeof(Game133190CurvePoint) + points * sizeof(Vec3i) + sizeof(Game133190BeamInstance));
     result->step = 1.0f / (f32)(arg0->count + 1);
     result->timer = random_u32() % (u32)(arg0->upper + 1) + arg0->lower;
-    func_15106214(result);
-    func_15106610(result);
+    electric_arc_update_curve(result);
+    electric_arc_jitter_points(result);
     result->ends[0] = NULL;
     result->ends[1] = NULL;
     bzero(result->cleared, 0x10);
@@ -149,14 +149,14 @@ Game133190BeamInstance *func_15105CE0(Game133190Beam *arg0, s32 arg1, u8 arg2, s
     return (Game133190BeamInstance *)result;
 }
 
-void func_1510608C(Game133190BeamInstance *arg0) {
+void electric_arc_update(Game133190BeamInstance *arg0) {
     Game133190EventCallback temp_v1;
     u8 sp2B;
 
     /* Keep field reads inline: named index/pointer locals change IDO stack layout. */
     sp2B = 0;
     if (arg0->beam.flag != -1) {
-        temp_v1 = D_80088C10[arg0->beam.flag];
+        temp_v1 = gElectricArcUpdateCallbacks[arg0->beam.flag];
         if ((temp_v1 != 0) && (temp_v1(arg0, &sp2B) == 0)) {
             effect_destroy(arg0);
         }
@@ -168,11 +168,11 @@ void func_1510608C(Game133190BeamInstance *arg0) {
         }
     }
     if (sp2B != 0) {
-        func_15106214(arg0);
+        electric_arc_update_curve(arg0);
     }
     arg0->timer = (s16)(arg0->timer - gFrameTicks);
     if (arg0->timer < 0) {
-        func_15106610(arg0);
+        electric_arc_jitter_points(arg0);
         arg0->timer = (s16)(arg0->beam.lower + (random_u32() % (u32)(arg0->beam.upper + 1)));
     }
     if (arg0->ends[0] != 0) {
@@ -192,25 +192,25 @@ void *func_151061EC(Game133190BeamInstance *arg0) {
     return (void *)((s32)arg0 + (temp_v1 * 0x34) + 0x88);
 }
 /* Call context: func_151061E0: unique active project prototype */
-/* Call context: func_151064B4: unique active project prototype */
-/* Call context: func_151064DC: unique active project prototype */
-/* Call context: func_15106510: unique active project prototype */
-/* Call context: func_15106540: unique active project prototype */
+/* Call context: bezier_weight_0: unique active project prototype */
+/* Call context: bezier_weight_1: unique active project prototype */
+/* Call context: bezier_weight_2: unique active project prototype */
+/* Call context: bezier_weight_3: unique active project prototype */
 /* Call context: func_15106558: unique active project prototype */
 /* Call context: func_15106584: unique active project prototype */
 /* Call context: func_151065BC: unique active project prototype */
 /* Call context: func_151065EC: unique active project prototype */
-f32 func_151064B4(f32);
-f32 func_151064DC(f32);
-f32 func_15106510(f32);
-f32 func_15106540(f32);
+f32 bezier_weight_0(f32);
+f32 bezier_weight_1(f32);
+f32 bezier_weight_2(f32);
+f32 bezier_weight_3(f32);
 f32 func_15106558(f32);
 f32 func_15106584(f32);
 f32 func_151065BC(f32);
 f32 func_151065EC(f32);
-s32 func_15146078(void *, void *, void *);
+s32 vector_get_perpendiculars(void *, void *, void *);
 
-void func_15106214(Game133190BeamInstance *arg0) {
+void electric_arc_update_curve(Game133190BeamInstance *arg0) {
     Game133190CurvePoint *base;
     f32 step;
     Game133190CurvePoint *pt;
@@ -231,10 +231,10 @@ void func_15106214(Game133190BeamInstance *arg0) {
     for (i = 0; i < arg0->beam.count; i++) {
         pt = &base[i];
         pt->t = t;
-        b0 = func_151064B4(t);
-        b1 = func_151064DC(t);
-        b2 = func_15106510(t);
-        b3 = func_15106540(t);
+        b0 = bezier_weight_0(t);
+        b1 = bezier_weight_1(t);
+        b2 = bezier_weight_2(t);
+        b3 = bezier_weight_3(t);
         d0 = func_15106558(t);
         d1 = func_15106584(t);
         d2 = func_151065BC(t);
@@ -245,7 +245,7 @@ void func_15106214(Game133190BeamInstance *arg0) {
         pt->v10[0] = arg0->beam.contact.x * d3 + (arg0->beam.position.x * d0 + arg0->beam.axis0.x * d1 + arg0->beam.axis1.x * d2);
         pt->v10[1] = arg0->beam.contact.y * d3 + (arg0->beam.position.y * d0 + arg0->beam.axis0.y * d1 + arg0->beam.axis1.y * d2);
         pt->v10[2] = arg0->beam.contact.z * d3 + (arg0->beam.position.z * d0 + arg0->beam.axis0.z * d1 + arg0->beam.axis1.z * d2);
-        if (func_15146078(pt->v10, pt->v1C, pt->v28) == 0) {
+        if (vector_get_perpendiculars(pt->v10, pt->v1C, pt->v28) == 0) {
             pt->v1C[0] = 0.0f;
             pt->v1C[1] = 0.0f;
             pt->v1C[2] = 0.0f;
@@ -256,22 +256,22 @@ void func_15106214(Game133190BeamInstance *arg0) {
         t += step;
     }
 }
-f32 func_151064B4(f32 arg0) {
+f32 bezier_weight_0(f32 arg0) {
     f32 temp_fv1;
 
     temp_fv1 = 1.0f - arg0;
     return temp_fv1 * temp_fv1 * temp_fv1;
 }
-f32 func_151064DC(f32 arg0) {
+f32 bezier_weight_1(f32 arg0) {
     f32 temp_fv1;
 
     temp_fv1 = 1.0f - arg0;
     return 3.0f * arg0 * temp_fv1 * temp_fv1;
 }
-f32 func_15106510(f32 arg0) {
+f32 bezier_weight_2(f32 arg0) {
     return 3.0f * arg0 * arg0 * (1.0f - arg0);
 }
-f32 func_15106540(f32 arg0) {
+f32 bezier_weight_3(f32 arg0) {
     return arg0 * arg0 * arg0;
 }
 f32 func_15106558(f32 arg0) {
@@ -302,7 +302,7 @@ typedef struct Game133190CurveObject {
 void *func_151061EC(Game133190BeamInstance *);
 f32 random_fraction(void);
 
-void func_15106610(void *arg0) {
+void electric_arc_jitter_points(void *arg0) {
     Game133190CurvePoint *control;
     f32 *output;
     Game133190CurvePoint *curControl;
@@ -344,7 +344,7 @@ Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151067B8(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
+Gfx *electric_arc_draw(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
     Vec3f *camera;
     Game133190BeamInstance *curve = arg1;
     Vtx_t *vtx;
@@ -460,13 +460,13 @@ Gfx *func_151067B8(Gfx *gdl, Game133190BeamInstance *arg1, s16 arg2) {
     }
     return gdl;
 }
-void func_15106E78(struct Game133190BeamInstance *);
+void electric_arc_release(struct Game133190BeamInstance *);
 void func_1510761C(struct TimedEffect *);
 
 typedef void (*Game133190Callback)(void *);
 void effect_release_slots(void *);
 
-void func_15106E78(Game133190BeamInstance *arg0) {
+void electric_arc_release(Game133190BeamInstance *arg0) {
     Game133190BeamInstance *var_a1;
     Game133190Callback temp_v0;
     void *temp_a0;
@@ -487,19 +487,19 @@ void func_15106E78(Game133190BeamInstance *arg0) {
     }
     effect_release_slots(var_a1->cleared);
 }
-void func_15106EF8(void *arg0) {
-    func_15106E78(arg0);
+void electric_arc_free_later(void *arg0) {
+    electric_arc_release(arg0);
     effect_free_later(arg0);
 }
-void func_15106F24(void *arg0) {
-    func_15106E78(arg0);
+void electric_arc_free(void *arg0) {
+    electric_arc_release(arg0);
     effect_free(arg0);
 }
 
-void func_15106F50(Game133190BeamInstance *arg0, s32 arg1, u8 arg2, s32 arg3) {
+void electric_arc_call_event(Game133190BeamInstance *arg0, s32 arg1, u8 arg2, s32 arg3) {
     void (*temp_v0)(void *, s32, u8, s32);
 
-    temp_v0 = D_80088C28[arg0->beam.mode];
+    temp_v0 = gElectricArcEventCallbacks[arg0->beam.mode];
     if (temp_v0 != 0) {
         temp_v0(arg0, arg1, arg2, arg3);
     }
@@ -613,7 +613,7 @@ typedef struct Game133190Contact {
 } Game133190Contact;
 
 
-Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
+Game133190BeamInstance *electric_arc_create(Game133190Beam *, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_151072BC(TimedEffect *arg0) {
@@ -659,7 +659,7 @@ void func_151072BC(TimedEffect *arg0) {
         beam.color.bytes[3] = random_u32() % (u32)(config->alphaRange + 1) + config->alphaBase;
         beam.mode = 1;
         beam.count = random_u32() % (u32)(config->countRange + 1) + config->countBase;
-        chain->child = func_15105CE0(&beam, 4, arg0->unk_0C, arg0->link.group);
+        chain->child = electric_arc_create(&beam, 4, arg0->unk_0C, arg0->link.group);
         if (chain->child != NULL) {
             memcpy(chain->child->holder, &owner, 4U);
         }
@@ -711,10 +711,10 @@ typedef struct Game133190Owner {
 } Game133190Owner;
 
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_15107A20(Actor *, s16, s16, Vec3f *, void *);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void actor_get_surface_point(Actor *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
-Game133190BeamInstance *func_15105CE0(Game133190Beam *, s32, u8, s32);
+Game133190BeamInstance *electric_arc_create(Game133190Beam *, s32, u8, s32);
 
 Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
                               s32 arg4, f32 width, f32 scale, s16 lower,
@@ -751,8 +751,8 @@ Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
         beam.color = *arg9;
         beam.mode = 2;
     }
-    func_15107A20(arg0, arg1, arg2, &beam.position, &origin);
-    func_15081690(arg0, beam.position.x, beam.position.y, beam.position.z,
+    actor_get_surface_point(arg0, arg1, arg2, &beam.position, &origin);
+    shot_cast_ray(arg0, beam.position.x, beam.position.y, beam.position.z,
                   beam.position.x - origin.x, beam.position.y - origin.y,
                   beam.position.z - origin.z, &contact, 0.0f, 0, 1, 1, -1, 0, 0);
     if (contact.hit == 0) {
@@ -760,7 +760,7 @@ Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
     }
     beam.contact = contact.point;
     func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
-    result = func_15105CE0(&beam, 12, arg10, group);
+    result = electric_arc_create(&beam, 12, arg10, group);
     if (result != 0) {
         memcpy(result->holder, &owner, sizeof(owner));
     }
@@ -775,7 +775,7 @@ void func_151078E4(Game133190BeamInstance *arg0, EffectEvent *arg1, u8 arg2) {
     holder = (s32)arg0->holder;
     effect_follow_owner_event(arg1, (s32) arg2, holder, holder + 4, (s32)arg0);
 }
-void func_15107A20(Actor *, s16, s16, Vec3f *, void *);
+void actor_get_surface_point(Actor *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 
 s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
@@ -791,7 +791,7 @@ s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
     }
     *arg1 = 0;
     previous = arg0->beam.position;
-    func_15107A20(actor, owner->first,
+    actor_get_surface_point(actor, owner->first,
                    owner->second, &arg0->beam.position, 0);
     if ((previous.x != arg0->beam.position.x) ||
         (previous.y != arg0->beam.position.y) ||
@@ -804,12 +804,12 @@ s32 func_15107924(Game133190BeamInstance *arg0, s8 *arg1) {
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
 
-void func_15107A20(Actor *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4) {
+void actor_get_surface_point(Actor *arg0, s16 arg1, s16 arg2, Vec3f *arg3, void *arg4) {
     f32 sp2C[3];
     f32 sp28;
     f32 sp24;
 
-    func_1515C244(arg0, sp2C, &sp28, &sp24);
+    actor_get_collision_cylinder(arg0, sp2C, &sp28, &sp24);
     math_spherical_to_vector(arg1, arg2, sp28, arg3);
     arg3->y *= arg0->collisionHeightOverRadius;
     arg3->x += sp2C[0];
@@ -840,7 +840,7 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
     second[2] = start[2] + dz * 0.6667f;
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
-void func_151C329C(f32 *, u8, s32);
+void spark_burst_create(f32 *, u8, s32);
 
 void func_15107B78(Actor *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
     f32 result[3];
@@ -849,13 +849,13 @@ void func_15107B78(Actor *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
     f32 temp_2;
 
     if (arg0->jointMatrices != 0) {
-        func_1515C244(arg0, offsets, &temp_1, &temp_2);
+        actor_get_collision_cylinder(arg0, offsets, &temp_1, &temp_2);
         math_spherical_to_vector(arg1, arg2, temp_1, result);
         result[1] = arg0->collisionHeightOverRadius * result[1];
         result[0] = offsets[0] + result[0];
         result[1] = offsets[1] + result[1];
         result[2] = offsets[2] + result[2];
-        func_151C329C(result, arg3, group);
+        spark_burst_create(result, arg3, group);
     }
 }
 typedef struct Game133190Attachment {
@@ -908,7 +908,7 @@ Game133190BeamInstance *func_15107C1C(Actor *owner, u8 transform, f32 *arg2,
     beam.mode = 3;
     func_15107F54(owner, transform, arg2, &beam.position.x);
     math_spherical_to_vector(arg3, arg4, 1.0f, &direction);
-    func_15081690(owner, beam.position.x, beam.position.y, beam.position.z,
+    shot_cast_ray(owner, beam.position.x, beam.position.y, beam.position.z,
                   direction.x, direction.y, direction.z,
                   &contact, 300.0f, 0, 1, 1, -1, 0, 0);
     if (contact.hit == 0) {
@@ -922,7 +922,7 @@ Game133190BeamInstance *func_15107C1C(Actor *owner, u8 transform, f32 *arg2,
         beam.contact = contact.point;
     }
     func_15107AE0(&beam.position, &beam.contact, &beam.axis0, &beam.axis1);
-    result = func_15105CE0(&beam, 0x18, arg12, group);
+    result = electric_arc_create(&beam, 0x18, arg12, group);
     if (result != 0) {
         memcpy(result->holder, &attachment, sizeof(attachment));
     }
@@ -985,7 +985,7 @@ Gfx D_80088C00[] = {
     gsSPEndDisplayList(),
 };
 
-s32 (*D_80088C10[])(void *, u8 *) = {
+s32 (*gElectricArcUpdateCallbacks[])(void *, u8 *) = {
     (Game133190EventCallback)func_15107924,
     (Game133190EventCallback)func_15107E48,
 };
@@ -995,7 +995,7 @@ void (*D_80088C18[])(void *) = {
     NULL,
     NULL,
 };
-void (*D_80088C28[])(void *, s32, u8, s32) = {
+void (*gElectricArcEventCallbacks[])(void *, s32, u8, s32) = {
     NULL,
     NULL,
     (void (*)(void *, s32, u8, s32))func_151078E4,

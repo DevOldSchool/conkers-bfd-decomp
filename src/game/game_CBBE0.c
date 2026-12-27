@@ -18,8 +18,8 @@ void music_change(s32, s32, s32);
 void music_set_volume(s32, s32, s32);
 void music_stop(s32, s32);
 s32 music_set_channel_volume(s32, s32, s32, s32);
-s32 func_1000E654(s32, s32, s32, s32);
-void func_1000E054(s32, s32);
+s32 music_jump_to_marker(s32, s32, s32, s32);
+void music_pause_tune(s32, s32);
 
 s32 func_1509E730(s32 arg0, u32 kind, GameCBBE0Args *args) {
     s32 value;
@@ -46,15 +46,15 @@ s32 func_1509E730(s32 arg0, u32 kind, GameCBBE0Args *args) {
     case 4:
         value = arg0 & 0xFFF;
         if (gEventArgumentCount == 5) {
-            return func_1000E654(arg0 & 0xFFF, args->value0, args->value1, args->value2 & 0xFFF);
+            return music_jump_to_marker(arg0 & 0xFFF, args->value0, args->value1, args->value2 & 0xFFF);
         }
-        return func_1000E654(value, args->value0, args->value1, value);
+        return music_jump_to_marker(value, args->value0, args->value1, value);
     case 6:
         mode = 1;
         if (gEventArgumentCount == 3) {
             mode = args->value0;
         }
-        func_1000E054(arg0 & 0xFFF, mode);
+        music_pause_tune(arg0 & 0xFFF, mode);
         return 1;
     default:
         goto block_default;
@@ -62,15 +62,15 @@ s32 func_1509E730(s32 arg0, u32 kind, GameCBBE0Args *args) {
 block_default:
     return 0;
 }
-s32 func_1000E0F8(s32);
-s32 func_1000E8F0(s32);
+s32 music_has_no_successor(s32);
+s32 music_get_sync_flags(s32);
 
 s32 func_1509E8A0(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {                                 /* irregular */
     case 7:
-        return func_1000E0F8(arg0);
+        return music_has_no_successor(arg0);
     case 8:
-        return func_1000E8F0(arg0);
+        return music_get_sync_flags(arg0);
     default:
         return 0;
     }

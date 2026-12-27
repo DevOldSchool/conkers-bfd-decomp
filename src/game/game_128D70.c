@@ -13,14 +13,14 @@ typedef struct Game128D70Target {
     Camera *player;
 } Game128D70Target;
 
-s32 *func_1507515C(s32);
+s32 *actor_find_rider(s32);
 f32 random_fraction(void);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void vec3f_cross(void *, void *, void *);
-void *func_151C229C(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
+void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8,
                     u8, s8, s32, f32, u8, s8, s32, u8, s32);
-void *func_15102B38(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-void func_1515572C(s32, u8);
+void *muzzle_flash_create(s32, u8, Vec3f *, Vec3f *, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void screen_effect_send_event(s32, u8);
 
 void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) {
     static const u8 D_800A1DD0[2] = { 5, 7 };
@@ -55,7 +55,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         actor = NULL;
         aiming = 0;
     } else {
-        actor = (Actor *)func_1507515C((s32)arg0);
+        actor = (Actor *)actor_find_rider((s32)arg0);
         if (actor == NULL || actor->extension == NULL) {
             return;
         }
@@ -149,7 +149,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         } else {
             kind = 4;
         }
-        func_151C229C(&position, aiming ? NULL : &target, aiming ? (s32)&hit : 0,
+        bullet_create(&position, aiming ? NULL : &target, aiming ? (s32)&hit : 0,
                       aiming ? &direction : NULL, aiming ? 1 : 0, 0, 252.0f, 0.003968254f,
                       random_fraction() * 20.0f + 75.0f, random_fraction() * 250.0f + 502.0f, 50.0f,
                       random_u32() % 31U + 0xE1, actor != NULL ? (u8 *)actor : (u8 *)arg0, 1, 1,
@@ -181,7 +181,7 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
             } else {
                 flashMask = ~(1U << actor->camera->viewIndex) & 0xFF;
             }
-            func_15102B38((s32)arg0,
+            muzzle_flash_create((s32)arg0,
                           arg0->id == 0x23 ? D_800A1E34[side] : D_800A1DD0[side],
                           (Vec3f *)(arg0->id == 0x23 ? &D_800A1E38[side] : &D_800A1DD4[side]),
                           (Vec3f *)(arg0->id == 0x23 ? &D_800A1E50[side] : &D_800A1DEC[side]),
@@ -232,14 +232,14 @@ void func_150FB8C0(Actor *arg0, u8 side, f32 arg2, u8 arg3, u8 arg4, s32 group) 
         screen_effect_create(&sprite, 0, 0, 0, 0, 0, group);
         pair.side = side;
         pair.player = actor->camera;
-        func_1515572C((s32)&pair, 0x37);
+        screen_effect_send_event((s32)&pair, 0x37);
     }
 }
 
 /* Call context: func_151C3B0C: unique active project prototype */
 void func_151C3B0C(void *, f32, f32, f32, f32, u8, u8, u8);
 
-/* What func_151C229C (game_1EF500) puts behind its beam, 0xB0 bytes, as far as it is used here. */
+/* What bullet_create (game_1EF500) puts behind its beam, 0xB0 bytes, as far as it is used here. */
 typedef struct Game128D70Shot {
     u8 unk_00[0x90];
     Actor *owner;       // who fired it

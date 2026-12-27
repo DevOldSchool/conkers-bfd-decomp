@@ -38,7 +38,7 @@ void player_state_init(s16 arg0, s16 arg1) {
 void func_1501748C(s16 arg0) {
 
 }
-void func_15017498(void) {
+void player_state_reset(void) {
     bzero(&gPlayerState, 0x20C);
 }
 
@@ -70,5 +70,5 @@ void func_15017578(s32 level) {
     sp24 = 0;
     D_800D23C0 = asset_load(&sp24, 3, 0xC, level, 4);
     D_80087380 = sp24 / 24U;
-    func_150174C0(D_800DBF00);
+    func_150174C0(gPlacedObjectLevelCount);
 }

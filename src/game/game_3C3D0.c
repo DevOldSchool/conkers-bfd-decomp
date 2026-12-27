@@ -16,14 +16,14 @@ typedef struct Game3C3D0Spark {
 } Game3C3D0Spark;
 
 void *memcpy(void *, const void *, u32);
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bronto_cavern_init(void) {
     TimedEffect *result;
     Game3C3D0Spark spark;
 
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
-    func_15195AA8(D_800B0E04, D_80090298[8], 1, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
+    texture_scroll_add(D_800B0E04, D_80090298[8], 1, -1, 0, 1, 0, -8);
     spark.x = 9776.0f;
     spark.y = -1770.0f;
     spark.z = -1278.0f;

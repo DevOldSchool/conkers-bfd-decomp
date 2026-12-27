@@ -31,12 +31,12 @@ void func_151C4AB0(BeamEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
-void func_151C2050(void *, Vec3f *, Vec3f *, s32, f32);
+void bullet_post_hit_cue(void *, Vec3f *, Vec3f *, s32, f32);
 
-s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4, f32 arg5,
+s32 bullet_trace_path(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4, f32 arg5,
                   u8 arg6, Vec3f *arg7, Vec3f *arg8, u8 *arg9, u8 arg10, f32 arg11, void *arg12, s8 arg13,
                   u8 arg14, u8 arg15, s32 arg16, u8 arg17) {
     Game1F1F60Hit hit;
@@ -53,7 +53,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
             }
         }
         if (arg17 != 0 && (arg1->type == 2 || arg1->type == 3)) {
-            func_15081690(arg12, arg1->start.x, arg1->start.y, arg1->start.z, arg1->end.x, arg1->end.y,
+            shot_cast_ray(arg12, arg1->start.x, arg1->start.y, arg1->start.z, arg1->end.x, arg1->end.y,
                           arg1->end.z, &hit, 0.0f, 0, 1, 1, -1, 0, arg16);
             if (hit.type != 0) {
                 *arg1 = hit;
@@ -72,7 +72,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
             arg1->start = *arg2;
             arg1->end = *arg3;
         }
-        func_15081690(arg12, arg1->start.x, arg1->start.y, arg1->start.z, arg1->end.x, arg1->end.y,
+        shot_cast_ray(arg12, arg1->start.x, arg1->start.y, arg1->start.z, arg1->end.x, arg1->end.y,
                       arg1->end.z, arg1, 0.0f, 0, arg14 ? 0 : 1, (arg15 != 0 && arg14 != 0) ? 0 : 1, arg13,
                       0, arg16);
         if (arg1->field_5C == NULL) {
@@ -120,7 +120,7 @@ s32 func_151C4B0C(Game1F1F60Hit *arg0, Game1F1F60Hit *arg1, Vec3f *arg2, Vec3f *
                     return 0;
                 }
             }
-            func_151C2050(arg12, &arg1->hit, &arg1->end, arg1->field_60, arg1->dist);
+            bullet_post_hit_cue(arg12, &arg1->hit, &arg1->end, arg1->field_60, arg1->dist);
             if (index == -1) {
                 arg1->field_5C = NULL;
             } else {

@@ -60,7 +60,7 @@ void func_150BA55C(TimedEffect *arg0) {
         if (packet->field_8 > 1.0f) {
             size = (owner->xz_scale + owner->y_scale) * 0.5f;
             heading = (owner->moveAngle >> 8) - 0x40;
-            func_1515C244(owner, position, &radius, &unusedOutput);
+            actor_get_collision_cylinder(owner, position, &radius, &unusedOutput);
             growth[1] = 0.0f;
             do {
                 randomYaw = random_u32();

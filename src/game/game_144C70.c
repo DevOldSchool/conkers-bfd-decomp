@@ -536,7 +536,7 @@ void func_1511898C(PlacedObject *arg0) {
 f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
 void func_15173C90(s32, s32, s32);
-void func_1518804C(s32, f32);
+void pulse_track_set_level(s32, f32);
 void func_1511F990(void *, s32);
 s32 func_15022B08(s32, s32);
 void func_1000E75C(s32);
@@ -661,7 +661,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
         }
         if (index != 0) {
             scale = 1.0f - fabsf((fabsf(angle) - (openAngle < 0 ? -openAngle : openAngle)) / (f32)openAngle);
-            func_1518804C(index - 1, scale);
+            pulse_track_set_level(index - 1, scale);
             func_15173C60(scale * 255.0f, index - 1);
             if (gLevel == LEVEL_W1_BARN_INSIDE && index - 1 == 0) {
                 func_15173C90(scale * 255.0f, 0, 0xF8);
@@ -672,7 +672,7 @@ void func_151189AC(PlacedObject *arg0, s32 arg1) {
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 math_angle_difference(f32, f32);
 void func_15173C60(s32, s32);
-void func_1518804C(s32, f32);
+void pulse_track_set_level(s32, f32);
 void func_1511F990(void *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -768,7 +768,7 @@ void func_15118F24(PlacedObject *arg0) {
         index = (arg0->settings.w >> 24) & 0xFF;
         if (index != 0 && openAngle != 0) {
             scale = 1.0f - fabsf((angle - (f32)openAngle) / (f32)openAngle);
-            func_1518804C(index - 1, scale);
+            pulse_track_set_level(index - 1, scale);
             func_15173C60(scale * 255.0f, index - 1);
         }
     }
@@ -972,7 +972,7 @@ void func_151196D4(Game144C70VertexState *arg0) {
     }
 }
 s32 guRandom(void);
-Actor *func_1505EFD0(s32);
+Actor *actor_find_by_player_index(s32);
 
 void func_15119938(Game144C70VertexState *arg0) {
     f32 dist;
@@ -1043,7 +1043,7 @@ void func_15119938(Game144C70VertexState *arg0) {
         }
     }
     if (arg0->timer != 0x420) {
-        player = func_1505EFD0(0);
+        player = actor_find_by_player_index(0);
         if (player != NULL) {
             x = player->x_position - arg0->x;
             y = player->y_position - arg0->y;

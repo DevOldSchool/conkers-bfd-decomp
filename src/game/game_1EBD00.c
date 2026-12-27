@@ -52,7 +52,7 @@ typedef struct Game1EBD00Object {
 
 void *memcpy(void *, const void *, u32);
 void collision_select_layer(s32);
-s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
+s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
 s32 spatial_tree_find_leaf(s32, s32);
 
@@ -81,7 +81,7 @@ s32 func_151BE850(Vec3f *arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         {
             Vec3f offset;
 
-            func_151436B4(rate * 0.017453292f, 0.0f, 39.0f, &offset);
+            vector_from_yaw_pitch(rate * 0.017453292f, 0.0f, 39.0f, &offset);
             trail.position.x = arg0->x + offset.x;
             trail.position.y = arg0->y + offset.y - 40.0f;
             trail.position.z = arg0->z + offset.z;
@@ -118,7 +118,7 @@ s32 func_151BE850(Vec3f *arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, s32 arg5, s3
         packet.color[6] = 0xFF;
         packet.color[7] = 0xFF;
         packet.surface = surface;
-        result = func_15157010((s32)&packet, 0, 1.0f, 3, 0xFF, 0x18, 0xFF, 1);
+        result = animated_model_effect_create((s32)&packet, 0, 1.0f, 3, 0xFF, 0x18, 0xFF, 1);
         if (result != 0) {
             memcpy(&((Game1EBD00Object *)result)->trail, &trail, 0x18);
         }

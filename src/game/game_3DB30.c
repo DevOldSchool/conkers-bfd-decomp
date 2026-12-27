@@ -10,5 +10,5 @@
 void func_150EA904(void *, s32);
 
 void level_w2_outside_molehole_init(void) {
-    D_800E0940 = func_150EA904;
+    gBulletHitObjectCallback = func_150EA904;
 }

@@ -37,7 +37,7 @@ s32 actor_take_hit(void *, s32, u16, s32);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
+void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 
 void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
     Game71820Hit hit;
@@ -128,7 +128,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 coords[0] = pos.x;
                 coords[1] = pos.y;
                 coords[2] = pos.z;
-                data->unk24 = func_1516284C(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, group);
+                data->unk24 = light_effect_create_flicker_at(&light, coords, 0xFF, 0, 0, 0xFF, 0, 0, 0x17, arg1, group);
             }
             if (grounded) {
                 BeamEffectParams glow;
@@ -162,7 +162,7 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
                 glow.unk_50 = 0;
                 glow.fadeTime = 1;
                 glow.fadeRate = 0xFF;
-                data->unk28 = func_1513D594(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
+                data->unk28 = beam_effect_create_on_ground_with_lights(&glow, (s32)&gBeamDefaultColors, 0, 0, 0, 0, 0, 50.0f, 50.0f, 0, (s32)hit.points, 0, 0, 0, 0, arg1, group);
             }
         }
     }
@@ -171,11 +171,11 @@ void func_150FCFD4(Actor *actor, u8 arg1, s32 group) {
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 sinf(f32);
 f32 math_sin(f32);
-void *func_150E7FEC(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
-void func_150E83AC(void *, s16, u8, s32);
+void *scorch_mark_create(f32, s32, void *, void *, s16, u8, u8, u8, u8, u8, u8, s32);
+void smoke_column_create(void *, s16, u8, s32);
 void func_15107B78(void *, s16, s16, u8, s32);
 f32 math_wrap_two_pi(f32);
-void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
+void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 
 s32 func_150FD514(BeamEffect *arg0) {
     Actor *obj;
@@ -218,14 +218,14 @@ s32 func_150FD514(BeamEffect *arg0) {
                 sound_play(0x69D, 0x7D00, 0, 0, 0, arg0->position.x, arg0->position.y, arg0->position.z, 500, 3000);
             }
             sub->unk58 = 1;
-            func_151D5404(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg0->unk_0C, arg0->link.group);
-            func_151D5334(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 5, arg0->unk_0C, arg0->link.group);
+            explosion_rumble_create(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg0->unk_0C, arg0->link.group);
+            explosion_shake_views(&arg0->position, 506.0f, 1013.0f, 0.0009871669f, 5, arg0->unk_0C, arg0->link.group);
             if (sub->unk59 & 1) {
                 pos[0] = arg0->position.x;
                 pos[1] = sub->hit.height;
                 pos[2] = arg0->position.z;
-                func_150E7FEC(random_fraction() * 78.0f + 125.0f, (random_u32() % 76 + 0xB4) & 0xFF, sub->hit.points, pos, random_u32() % 207 + 0x12E, 0, 1, 0, 0, 0, arg0->unk_0C, 0);
-                func_150E83AC(pos, random_u32() % 80 + 0xF3, arg0->unk_0C, arg0->link.group);
+                scorch_mark_create(random_fraction() * 78.0f + 125.0f, (random_u32() % 76 + 0xB4) & 0xFF, sub->hit.points, pos, random_u32() % 207 + 0x12E, 0, 1, 0, 0, 0, arg0->unk_0C, 0);
+                smoke_column_create(pos, random_u32() % 80 + 0xF3, arg0->unk_0C, arg0->link.group);
             }
         }
     }

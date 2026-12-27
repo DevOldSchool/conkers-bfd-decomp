@@ -13,5 +13,5 @@
 /* CONKER_COMPILE_WITHOUT: -g3 */
 
 void func_80003920(void) {
-    D_80038080 = 0;
+    gMemoryExpanded = 0;
 }

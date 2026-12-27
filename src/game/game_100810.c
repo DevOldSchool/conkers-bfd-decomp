@@ -59,7 +59,7 @@ typedef struct Game100810Effect {
 
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
+s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 void func_150D3360(Actor *actor, u8 arg1, s32 group) {
     TrailEffectParams spawn;
@@ -167,7 +167,7 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         glow.unk_47 = 6;
         glow.visibility = 0;
         glow.viewMask = 0xFF;
-        link->effects[0] = (struct Game100810Effect *)func_151407D0(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, group);
+        link->effects[0] = (struct Game100810Effect *)flare_beam_effect_create(&glowParameters, 0x60, &glow, 0, 0, 0, 0, -1, arg1, group);
     }
     {
         Game100810EffectParameters sparkParameters;
@@ -229,7 +229,7 @@ void func_150D3360(Actor *actor, u8 arg1, s32 group) {
         spark.unk_34.x = 1.0f;
         spark.unk_34.y = 1.0f;
         spark.unk_34.z = 1.0f;
-        link->effects[1] = (struct Game100810Effect *)func_151407D0(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, group);
+        link->effects[1] = (struct Game100810Effect *)flare_beam_effect_create(&sparkParameters, 0x68, &spark, 0, 0x27, 0, 0, -1, arg1, group);
         if (link->effects[1] != 0) {
             memcpy(&link->effects[1]->effect, &sparkLink, 8);
         }
@@ -729,7 +729,7 @@ const s32 D_800A09C0[4] = { 96, 97, 98, 99 };
 const Vec3f D_800A09D0 = { -151.7874f, -23.267801f, -20.8778f };
 const Vec3f D_800A09DC = { -283.44f, -23.267801f, -20.8778f };
 
-s32 func_1514654C(void *, s32, s32, void **, void **, s32);
+s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
 
 s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3) {
     void *sp30[2];
@@ -740,7 +740,7 @@ s32 func_150D4AE0(f32 *arg0, f32 *arg1, Actor *arg2, s32 arg3) {
         sp30[1] = &D_800A09DC;
         sp28[0] = arg0;
         sp28[1] = arg1;
-        if (func_1514654C(arg2, arg3, 0, sp30, sp28, 2) != 0) {
+        if (attachment_transform_points(arg2, arg3, 0, sp30, sp28, 2) != 0) {
             return 1;
         }
         return 0;

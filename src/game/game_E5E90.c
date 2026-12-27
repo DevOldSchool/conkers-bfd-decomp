@@ -63,7 +63,7 @@ void *memcpy(void *, const void *, u32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 void matrix_rotate(void *, f32, f32, f32);
 f32 random_fraction(void);
-void *func_1513D594(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
+void *beam_effect_create_on_ground_with_lights(BeamEffectParams *, s32, u8, u8, u8, u8, s16, f32, f32, s32, s32, s32, s32, u8, s32, u8, s32);
 void func_15151A38(GameE5E90Burst *, u8, s32);
 
 s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5) {
@@ -104,7 +104,7 @@ s32 func_150B89E0(GameE5E90Object *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
             descriptor.position.z = arg3;
             rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
             descriptor.unk_50 = arg0->field128;
-            object = func_1513D594(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+            object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                    (random_u32() & 1) * 2 + (random_u32() & 1),
                                    random_u32() & 0xFF, 500.0f, 500.0f, 0,
                                    arg5, arg0->maxLights, arg0->mask, 0, 8,
@@ -277,7 +277,7 @@ s32 func_150B8F44(GameE5E90Object *arg0, GameE5E90Target *arg1, f32 arg2, f32 ar
                     descriptor.unk_34.z = 0.0f;
                     rate = (random_fraction() * 80.0f + 50.0f) * 1e-05f;
                     descriptor.unk_50 = arg0->field128;
-                    object = func_1513D594(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
+                    object = beam_effect_create_on_ground_with_lights(&descriptor, (s32)gBeamDefaultColors, 0x18, 0, 0,
                                            (random_u32() & 1) * 2 + (random_u32() & 1),
                                            random_u32() & 0xFF, 500.0f, 500.0f, 0,
                                            (s32)&surface, arg0->maxLights, arg0->mask, 0, 8,

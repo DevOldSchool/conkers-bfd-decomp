@@ -50,7 +50,7 @@ void *func_151B4FE0(Actor *arg0, u8 arg1, s32 group) {
     packet.field2C = -1;
     packet.field2D = 8;
     packet.fieldC = arg0;
-    result = func_1513418C(&packet, 0, arg1, group);
+    result = blood_drip_create(&packet, 0, arg1, group);
     return result;
 }
 typedef struct {
@@ -69,7 +69,7 @@ void func_151B50A4(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, G
     func_151B50F4(sp24, arg3, arg4, arg5, arg6->field_C);
 }
 f32 random_fraction(void);
-void *func_151D9014(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
+void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8,
                    f32, f32, u8, s32, u8, u8, s32, s32);
 void func_151B50F4(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     f32 factor = 0.13000001f;
@@ -84,7 +84,7 @@ void func_151B50F4(f32 *arg0, f32 arg1, f32 arg2, f32 arg3, s32 arg4) {
     } else {
         flag = 0;
     }
-    func_151D9014(arg0, vector, 0,
+    liquid_drop_create(arg0, vector, 0,
                    (random_fraction() * 0.126f) + -0.702f,
                    (random_u32() & 0xF) + 0xA,
                    (random_u32() % 45U) + 0x89,

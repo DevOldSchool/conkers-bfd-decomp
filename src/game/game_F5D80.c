@@ -565,8 +565,8 @@ void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, s32, u8);
 void collision_get_actor_ground(Game71820Hit *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void camera_shake(Camera *, s32, s32);
-void func_15193CA0(void *, u8, u8, s32);
-void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void actor_create_wound_spray(void *, u8, u8, s32);
+void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void func_150CA930(Vec3f *);
 
 void func_150CA150(Actor *arg0) {
@@ -601,20 +601,20 @@ void func_150CA150(Actor *arg0) {
         } else {
             pos.y = arg0->groundY;
         }
-        end = (u32 *)func_151942B0;
-        start = (u32 *)func_15193CA0;
+        end = (u32 *)actor_impact_wound_spray;
+        start = (u32 *)actor_create_wound_spray;
         sum = 0;
         for (p = start; p < end; p++) {
             sum ^= ~*p;
         }
         if (sum != 0x79844C6B) {
-            D_800C3E7C = 0;
+            gActorMatrixCount = 0;
         }
         func_150CCD90(pos.z, &red, &green, &blue);
         r = red;
         g = green;
         b = blue;
-        func_151D5404(&pos, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
+        explosion_rumble_create(&pos, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
         {
             // RULE-EXCEPTION: frame, the reference reserves a home at 0xDC that no instruction touches; without this block local the frame is 0x160 not 0x168 (score 1877)
             f32 scale = 21.800001f;
@@ -690,19 +690,19 @@ void func_150CA150(Actor *arg0) {
             colors[1][2] = b;
             colors[2][2] = b;
             colors[3][2] = b;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
                           radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             sprite.texture = 0x52;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             sprite.texture = 0x53;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           -1.0f * radius * sine + pos.x - radius * cosine, pos.y + 10.0f,
                           radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             sprite.texture = 0x54;
-            func_1513C5B0(&sprite, colors, 0xC, 0,
+            quad_effect_create_flat(&sprite, colors, 0xC, 0,
                           -1.0f * radius * sine + pos.x - -1.0f * radius * cosine, pos.y + 10.0f,
                           -1.0f * radius * sine + pos.z + -1.0f * radius * cosine, size, size, angle, 0, 0, 0xFF, 0);
             func_150CA930(&pos);

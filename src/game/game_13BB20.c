@@ -498,7 +498,7 @@ void func_1510F820(void *arg0, void *arg1, f32 *arg2, f32 *arg3, s32 arg4,
     *arg2 = sp24 / length;
     *arg3 = sp20 / length;
 }
-s32 func_1510F8CC(s32 arg0) {
+s32 material_get_kind(s32 arg0) {
     return arg0 & 0x1F;
 }
 s32 collision_find_level_surfaces(s32, s32);                        /* extern */
@@ -537,7 +537,7 @@ s32 spatial_tree_leaf_index(SpatialNode *);
 void visibility_decode_row(s32);
 void func_150F33F8(s32);
 
-void func_1510FC34(s32 arg0) {
+void view_update_leaf(s32 arg0) {
     SpatialNode *node;
     s32 x;
     s32 z;

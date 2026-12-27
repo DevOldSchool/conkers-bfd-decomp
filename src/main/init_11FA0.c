@@ -7,25 +7,25 @@
  * Boundary evidence: docs/evidence/boundaries/main/main_allocator_transfer_controller_boundaries.md
  */
 
-void func_80011FA0(s32 arg0) {
-    D_80042770 = arg0;
+void sound_set_filter(s32 arg0) {
+    gSoundFilter = arg0;
 }
 
-void func_80011FB0(s32 arg0) {
-    s32 previous = D_80042774;
+void sound_set_cutscene_filter(s32 arg0) {
+    s32 previous = gSoundFilterCutscene;
 
     if (previous == 3) {
         D_80041FD9 = 1;
     }
-    D_80042774 = arg0;
+    gSoundFilterCutscene = arg0;
 }
 
-void func_80011FDC(s32 arg0) {
-    D_80042778 = arg0;
+void sound_set_actor_filter(s32 arg0) {
+    gSoundFilterActor = arg0;
 }
 
-void func_80011FEC(void) {
-    D_80042770 = D_80042774 = D_80042778 = D_8004277C = 0;
+void sound_reset_filters(void) {
+    gSoundFilter = gSoundFilterCutscene = gSoundFilterActor = D_8004277C = 0;
 }
 typedef struct {
     f32 values[2];
@@ -35,9 +35,9 @@ MainSelectorPair D_8002BA10 = { { 0.0f, 0.0f } };
 MainSelectorPair D_8002BA18 = { { 11025.0f, 11025.0f } };
 f32 func_85047D60(f32);
 void func_80008BC0(u8, f32, f32);
-void func_80008B60(u8, u8, u8, u8, s32);
+void sequence_set_effect_param(u8, u8, u8, u8, s32);
 
-void func_80012020(void) {
+void sound_update_filter(void) {
     s32 i;
     f32 volume = 0.0f;
     s32 selector;
@@ -45,14 +45,14 @@ void func_80012020(void) {
     MainSelectorPair frequencies = D_8002BA18;
     f32 scale;
 
-    selector = D_80042770;
+    selector = gSoundFilter;
     if ((gCameras->specialFlags & 1) && !(gSceneHeader->unk_2A & 1)) {
         selector = 1;
     }
-    if (D_80042774 != 0) {
-        selector = D_80042774;
-    } else if (D_80042778 != 0) {
-        selector = D_80042778;
+    if (gSoundFilterCutscene != 0) {
+        selector = gSoundFilterCutscene;
+    } else if (gSoundFilterActor != 0) {
+        selector = gSoundFilterActor;
     }
     if (selector == 6) {
         selector = 0;
@@ -115,13 +115,13 @@ void func_80012020(void) {
     }
     for (i = 0; i < 2; i++) {
         if (frequencies.values[i] != D_80042780[i]) {
-            func_80008B60((u8)i, (u8)i, 9, 0, (s32)frequencies.values[i]);
+            sequence_set_effect_param((u8)i, (u8)i, 9, 0, (s32)frequencies.values[i]);
             D_80042780[i] = frequencies.values[i];
         }
         if (gains.values[i] != D_80042788[i]) {
-            func_80008B60((u8)i, (u8)i, 8, 0, (s32)gains.values[i]);
+            sequence_set_effect_param((u8)i, (u8)i, 8, 0, (s32)gains.values[i]);
             D_80042788[i] = gains.values[i];
         }
     }
-    D_80042770 = 0;
+    gSoundFilter = 0;
 }

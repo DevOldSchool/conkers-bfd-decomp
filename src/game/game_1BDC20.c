@@ -9,14 +9,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_owner_particle_lifecycle.md
  */
 
-/* One effect kind: func_15191B8C copies the list to a local and passes it with its length, 1, to effect_send_event.
+/* One effect kind: body_drip_send_event copies the list to a local and passes it with its length, 1, to effect_send_event.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const s32 D_800A8010[1] = { 32 };
 
 void *memcpy(void *, const void *, u32);
 void bzero(void *, s32);
-void func_15191B8C(void *, u8);
+void body_drip_send_event(void *, u8);
 u8 func_151D8E20(void);
 
 typedef struct Game1BDC20Contact {
@@ -93,7 +93,7 @@ typedef struct Game1BDC20Owner {
     u8 owner;
 } Game1BDC20Owner;
 
-void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 group) {
+void *body_drip_create(void *arg0, s32 arg1, u8 arg2, s32 group) {
     Game1BDC20Owner *result;
     struct {
         void *field_0;
@@ -102,7 +102,7 @@ void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 group) {
 
     data.field_0 = ((Game1BDC20Spawn *)arg0)->actor;
     data.field_4 = ((Game1BDC20Spawn *)arg0)->actor->unique_id;
-    func_15191B8C(&data, 0xE);
+    body_drip_send_event(&data, 0xE);
     result = effect_create(0x20, group, arg1 + 0x300, 1, arg2, 1);
     if (result == 0) {
         return 0;
@@ -118,12 +118,12 @@ void *func_15190770(void *arg0, s32 arg1, u8 arg2, s32 group) {
 }
 void func_15191400(Game1BDC20Owner *);
 
-void func_15190840(void *arg0) {
+void body_drip_free_later(void *arg0) {
     func_15191400(arg0);
     effect_free_later(arg0);
 }
 
-void func_1519086C(void *arg0) {
+void body_drip_free(void *arg0) {
     func_15191400(arg0);
     effect_free(arg0);
 }
@@ -137,7 +137,7 @@ void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
 
-void func_15190898(void *arg0) {
+void body_drip_update(void *arg0) {
     Game1BDC20Owner *self;
     u8 done;
     const Game1BDC20Emitter *emitter;
@@ -194,7 +194,7 @@ void func_15190898(void *arg0) {
                         state->velocity[0] = vx;
                         state->velocity[1] = 0.0f;
                         state->velocity[2] = vz;
-                        func_1513F680(slot->particle, 0xD, 0x12, 0, 0xD);
+                        beam_effect_set_callbacks(slot->particle, 0xD, 0x12, 0, 0xD);
                         slot->particle->delay = (random_u32() % (u32)(delay->range + 1)) + delay->base;
                         slot->particle->flags |= 1;
                         slot->particle = NULL;
@@ -408,7 +408,7 @@ void func_15191400(Game1BDC20Owner *arg0) {
             state->velocity[1] = 0.0f;
             state->velocity[2] = 0.0f;
             delay = &D_800A9D40[state->shape];
-            func_1513F680(entry->particle, 0xD, 0x12, 0, 0xD);
+            beam_effect_set_callbacks(entry->particle, 0xD, 0x12, 0, 0xD);
             entry->particle->delay = (random_u32() % (u32)(delay->range + 1)) + delay->base;
             entry->particle->flags |= 1;
         }
@@ -417,8 +417,8 @@ void func_15191400(Game1BDC20Owner *arg0) {
 }
 s32 vector_is_in_world(f32 *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
-void func_151D9B8C(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
+void liquid_splat_create(u8, f32, u8, s32, f32 *, s16, u8, u8, u8, u8, s32);
 
 s32 func_15191520(Game1BDC20Particle *arg0) {
     f32 dx;
@@ -462,10 +462,10 @@ s32 func_15191520(Game1BDC20Particle *arg0) {
         if (collision_find_ground(position, 0, arg0->position.y - arg0->height, &motion->contact.groundY) != 0) {
             position[1] = motion->contact.groundY;
             if (motion->contact.surface == 3) {
-                func_151DBCBC(motion->owner, arg0->width * arg0->height * 0.25f,
+                liquid_ripple_create(motion->owner, arg0->width * arg0->height * 0.25f,
                              arg0->alpha, (s32)motion->contact.unk_4, position, arg0->unk_C, arg0->group);
             } else if (random_u32() & 1) {
-                func_151D9B8C(motion->owner, arg0->width * arg0->height * 0.15f,
+                liquid_splat_create(motion->owner, arg0->width * arg0->height * 0.15f,
                              arg0->alpha, (s32)motion->contact.unk_4, position, random_u32() % 41U + 0x50,
                              1, 1, 0, arg0->unk_C, arg0->group);
             } else {
@@ -513,7 +513,7 @@ void func_151918BC(TimedEffect *arg0) {
             temp_a0->life = 0x12C;
         }
         var_v0 = 1;
-        func_15190770(temp_a0, 0, arg0->unk_0C, arg0->link.group);
+        body_drip_create(temp_a0, 0, arg0->unk_0C, arg0->link.group);
     }
     if (var_v0) {
         effect_destroy(arg0);
@@ -521,7 +521,7 @@ void func_151918BC(TimedEffect *arg0) {
 }
 void effect_follow_owner_event(void *, u8, s32 *, u8 *, void *);
 
-void func_15191980(void *arg0, void *arg1, u8 arg2) {
+void body_drip_event(void *arg0, void *arg1, u8 arg2) {
     if (arg2 == 0xD) {
         if (((EffectEvent *)arg1)->subject.address == (s32)((Game1BDC20Owner *)arg0)->spawn.actor) {
             goto hit2;
@@ -578,7 +578,7 @@ void func_15191A84(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 }
 void effect_send_event(s32 *, s32, void *, u8);
 
-void func_15191B8C(void *arg0, u8 arg1) {
+void body_drip_send_event(void *arg0, u8 arg1) {
     s32 sp1C;
 
     sp1C = D_800A8010[0];

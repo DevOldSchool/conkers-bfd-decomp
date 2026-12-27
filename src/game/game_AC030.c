@@ -473,7 +473,7 @@ typedef struct GameAC030Playback {
 
 void player_die(void *, s32);
 
-void func_1507F640(void) {
+void player_play_idle(void) {
     GameAC030Playback *playback;
     const GameAC030Frame *frame;
     GameAC030AnimationState *animation;
@@ -663,7 +663,7 @@ void func_1507FC2C(void *arg0) {
         flags = 0;
     }
     if (flags & 0x10) {
-        fade = D_800418B0[D_800419A0][0];
+        fade = gMusicBeatLevels[gMusicBeatPlayer][0];
         if (fade >= 0.0f) {
             light = ((Actor *)arg0)->animation;
             light->animationTime = light->duration * (32768.0f - fade) / 32768.0f;
@@ -742,7 +742,7 @@ void func_1507FEA0(Actor *arg0) {
     }
     func_1507FC2C(arg0);
 }
-void func_15191B8C();
+void body_drip_send_event();
 
 void func_1507FF94(Actor *arg0) {
     struct {
@@ -752,7 +752,7 @@ void func_1507FF94(Actor *arg0) {
 
     descriptor.object = arg0;
     descriptor.kind = arg0->unique_id;
-    func_15191B8C((u8 *)(s32)&descriptor, 0xD);
+    body_drip_send_event((u8 *)(s32)&descriptor, 0xD);
     timed_effect_send_event((s32 *)(s32)&descriptor, 0xD);
 }
 typedef struct GameAC030Position {

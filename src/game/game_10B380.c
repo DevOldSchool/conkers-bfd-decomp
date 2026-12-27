@@ -70,7 +70,7 @@ s32 func_150DDFAC(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     packet.blue = 0;
     packet.colorAlpha = 0xFF;
     packet.unk_18 = 0x30002;
-    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
+    quad_effect_create_on_triangle(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 
@@ -103,7 +103,7 @@ s32 func_150DE12C(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4, voi
     packet.blue = 0;
     packet.colorAlpha = 0xAA;
     packet.unk_18 = 0x30002;
-    func_1513C73C(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
+    quad_effect_create_on_triangle(&packet, 5, 0, arg5, points[arg0->tail].position.x, arg4, points[arg0->tail].position.z, sp5C, sp5C, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, arg0->unk_0C, arg0->link.group);
     return 1;
 }
 typedef struct Game10B380Object {

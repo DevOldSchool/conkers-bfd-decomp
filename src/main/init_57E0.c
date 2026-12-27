@@ -27,7 +27,7 @@ typedef struct PakReply {
 
 s32 __osContRamWrite(OSMesgQueue *, s32, u16, u8 *, s32);
 s32 __osContRamRead(OSMesgQueue *, s32, u16, u8 *);
-void func_80005948(s32, u16, u8 *, u8 *);
+void motor_make_data(s32, u16, u8 *, u8 *);
 
 s32 osMotorInit(OSMesgQueue *queue, PakDevice *device, s32 channel) {
     s32 i;
@@ -59,13 +59,13 @@ s32 osMotorInit(OSMesgQueue *queue, PakDevice *device, s32 channel) {
         _motorstartbuf[i] = 1;
         _motorstopbuf[i] = 0;
     }
-    func_80005948(channel, 0x600, _motorstartbuf, _MotorStartData[channel]);
-    func_80005948(channel, 0x600, _motorstopbuf, _MotorStopData[channel]);
+    motor_make_data(channel, 0x600, _motorstartbuf, _MotorStartData[channel]);
+    motor_make_data(channel, 0x600, _motorstopbuf, _MotorStopData[channel]);
     return 0;
 }
 u8 __osContAddressCrc(u16);
 
-void func_80005948(s32 channel, u16 address, u8 *data, u8 *command) {
+void motor_make_data(s32 channel, u16 address, u8 *data, u8 *command) {
     u8 *ptr = command;
     PakReply reply;
     s32 i;

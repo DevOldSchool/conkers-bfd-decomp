@@ -127,13 +127,13 @@ typedef struct Game3BA70Descriptor {
 } Game3BA70Descriptor;
 
 void func_15189900(void *, u8);
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
 
 void level_the_windmill_init(void) {
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
-    func_15195AA8(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
-    // RULE-EXCEPTION: block, descriptor is block-scoped after the two func_15195AA8 calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[20], 0, -1, 0, 0, 0, -6);
+    texture_scroll_add(D_800B0E04, D_80090298[20], 0, -1, 0, 1, 0, -6);
+    // RULE-EXCEPTION: block, descriptor is block-scoped after the two texture_scroll_add calls (tier B); at function scope, or with the calls inside the block, mtc1 $zero,$f0 at 0x1500E934 moves below the field stores and scores 885
     {
         Game3BA70Descriptor descriptor;
 
@@ -165,10 +165,10 @@ void level_the_windmill_init(void) {
     }
     sound_start_dynamic(0x61F, (gLevel == LEVEL_THE_WINDMILL) ? 0x34 : 7, 0, 0, 0x2EE0, 0x3E8, 0x190, D_1000EF40, 0, 0, 0x48, 0);
 }
-/* Call context: func_15195AA8: unique active project prototype */
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+/* Call context: texture_scroll_add: unique active project prototype */
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bee_cavern_init(void) {
-    func_15195AA8(gLevelDisplayLists[0], D_80090320, 0, -1, 0, 0, 0, -8);
-    func_15195AA8(D_800B0E04, D_80090320, 0, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090320, 0, -1, 0, 0, 0, -8);
+    texture_scroll_add(D_800B0E04, D_80090320, 0, -1, 0, 1, 0, -8);
 }

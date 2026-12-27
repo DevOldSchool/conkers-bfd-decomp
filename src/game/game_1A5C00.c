@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups_final.md
  */
 
-s32 func_15168118(s32, void *, s16);
+s32 moving_effect_draw(s32, void *, s16);
 
 typedef struct Game1A5C00Emitter {
     EffectLink link;
@@ -47,7 +47,7 @@ s32 func_15178750(s32 gdl, Game1A5C00Particle *arg1, s16 arg2) {
     emitter = arg1->emitter;
     temp_t0 = 1 << arg2;
     if (emitter->mask & temp_t0) {
-        return func_15168118(gdl, arg1, arg2);
+        return moving_effect_draw(gdl, arg1, arg2);
     }
     return gdl;
 }

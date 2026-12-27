@@ -131,7 +131,7 @@ typedef struct {
     s16 unk_6C;
     s16 unk_6E;
     s16 unk_70;
-    u16 contextExcludeTime;  // counted down by func_1506045C
+    u16 contextExcludeTime;  // counted down by player_update_context_action
     u8  contextA;
     /* 0x75 */ u8  availableAction;  // action the actor can start: number in the low 7 bits; with 0x80 zones neither replace nor clear it
     u8  pad76[0x2];
@@ -169,7 +169,7 @@ typedef struct {
     /* 0xAD */ u8  unkAD;
     u8  padAE;
     u8  unk_AF;
-    /* 0xB0 */ u8  unk_B0[0x2C];  // a Game1F1F60Hit starts here and ends at 0x114; func_15063628 and func_151D57F8 have func_15081690 fill it
+    /* 0xB0 */ u8  unk_B0[0x2C];  // a Game1F1F60Hit starts here and ends at 0x114; func_15063628 and func_151D57F8 have shot_cast_ray fill it
     f32 unk_DC[3];  // position
     f32 unk_E8[3];  // direction
     u8  padF4[0x20];
@@ -281,7 +281,7 @@ typedef struct {
 } struct17;
 
 typedef struct {
-    /* 0x0 */ void (*unk_0)(void);  // entry of D_8008630C
+    /* 0x0 */ void (*unk_0)(void);  // entry of gAnimationEndCallbacks
     /* 0x4 */ u16 animationId;  // low 15 bits; 0x8000 stops on the last frame instead of looping
     /* 0x6 */ u16 previousAnimationId;  // animationId of the animation being blended out
     /* 0x8 */ f32 animationTime;  // in animation frames, 30 per second at speed 1; below duration when looping, up to duration - 1 when it stops at the end
@@ -304,7 +304,7 @@ typedef struct {
     /* 0x40 */ u8  unk_40;  // the loaded animation starts here, 0x1D0 bytes
     u8  unk_41;
     u8  pad42;
-    u8  unk_43;  // duration, 0xFF for the values in func_1505E0C4
+    u8  unk_43;  // duration, 0xFF for the values in animation_start
     u8  pad44;
     /* 0x45 */ u8  frameStride;  // bytes per stored frame, 0 when the animation has no frames; a new attached model starts with 1
     u8  pad46;
@@ -433,21 +433,21 @@ struct Actor {
     /* 0xC8 */ f32 modelOffsetY;  // the model is drawn this far above y_position, before y_scale
     /* 0xCC */ s16 rootOffsetY;  // added to the drawn height of the animated root
     /* 0xCE */ s16 targetRootOffsetY;  // rootOffsetY moves to this by a twelfth of the difference plus 1 per player update
-    /* 0xD0 */ u8  attackMoveIndexPlusOne;  // current entry of the table from func_1505C1A4 (hits on other actors), 0 for none
+    /* 0xD0 */ u8  attackMoveIndexPlusOne;  // current entry of the table from actor_get_moves (hits on other actors), 0 for none
     s8  padD1;
     /* 0xD2 */ s16 hitRadius;  // radius of the volume that hits are tested against
     /* 0xD4 */ s16 hitHalfHeight;  // half height of the hit volume
     /* 0xD6 */ s16 hitCenterY;  // centre of the hit volume above y_position
     /* 0xD8 */ s16 hitSideOffset;  // centre of the hit volume to the actor's right
     /* 0xDA */ s16 hitForwardOffset;  // centre of the hit volume in front of the actor
-    /* 0xDC */ f32 hitRadiusOverHeight;  // hitRadius / hitHalfHeight, 0 if either was 0 in func_15062B84; some actors store 1.0
-    /* 0xE0 */ f32 hitHeightOverRadius;  // hitHalfHeight / hitRadius, 0 if either was 0 in func_15062B84; some actors store 1.0
+    /* 0xDC */ f32 hitRadiusOverHeight;  // hitRadius / hitHalfHeight, 0 if either was 0 in actor_update_hit_ratios; some actors store 1.0
+    /* 0xE0 */ f32 hitHeightOverRadius;  // hitHalfHeight / hitRadius, 0 if either was 0 in actor_update_hit_ratios; some actors store 1.0
     /* 0xE4 */ s16 collisionRadius;  // 0 turns collision with other actors off; the other actor needs 2 or more
     /* 0xE6 */ s16 collisionHalfHeight;  // half height of the collision volume
     /* 0xE8 */ s16 collisionCenterY;  // centre of the collision volume above y_position
     u16 unkEA;
-    /* 0xEC */ f32 collisionRadiusOverHeight;  // collisionRadius / collisionHalfHeight, 0 if either was 0 in func_15062AC4; some actors store 1.0
-    /* 0xF0 */ f32 collisionHeightOverRadius;  // collisionHalfHeight / collisionRadius, 0 if either was 0 in func_15062AC4; some actors store 1.0
+    /* 0xEC */ f32 collisionRadiusOverHeight;  // collisionRadius / collisionHalfHeight, 0 if either was 0 in actor_update_collision_ratios; some actors store 1.0
+    /* 0xF0 */ f32 collisionHeightOverRadius;  // collisionHalfHeight / collisionRadius, 0 if either was 0 in actor_update_collision_ratios; some actors store 1.0
     s32 movementControl;
     s32 noShoveFlags;  // flags
     s32 unkFC;
@@ -457,7 +457,7 @@ struct Actor {
     u8  unk103;
     /* 0x104 */ u8  stunned; //unk104;
     /* 0x105 */ u8  actionPhase;  // next phase of the action record to play, 0 to 2; 3 when none is left or to cut the action short
-    /* 0x106 */ u8  actionIndex;  // record in the model's action table, from func_1505E7CC; 0 also if none fits
+    /* 0x106 */ u8  actionIndex;  // record in the model's action table, from actor_find_action_by_kind; 0 also if none fits
     u8  hasHit;
     /* 0x108 */ u8  lastHitActor;  // index of the actor this one hit last, plus 0x80
     u8  unk109;
@@ -546,7 +546,7 @@ struct Actor {
     s8  unk1D0;
     /* 0x1D1 */ s8  aimPitch;  // 200/65536 turn per unit, positive is down
     u16 pad1D2;
-    /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; func_1502E474 turns them into fixed-point Mtx in place
+    /* 0x1D4 */ f32 (*jointMatrices)[4][4];  // one 4x4 matrix per joint, NULL while not drawn; actor_matrices_to_fixed turns them into fixed-point Mtx in place
     f32 (*unk_1D8)[4][4];  // copy of jointMatrices that func_1502F948 makes, as many matrices
     u8  unk_1DC;  // 0xFF at the start
     /* 0x1DD */ u8  ambientColor[3];  // red, green, blue; ambient light of the last draw, smoothed over time
@@ -591,7 +591,7 @@ struct Actor {
     /* 0x220 */ u8  firstPathPoint;  // lowest value of pathPointIndex
     s8  unk221;
     u8  unk222;
-    u8  unk223;  // mode
+    /* 0x223 */ u8  moveMode;  // how the running script command moves the actor: 0 to a path point, 1 chase, 2 flee, 3 charge, 4 jump to a path point, 5 orbit a path point, 6 orbit the target, 8 stand without gravity, 9 and 0xC go to the target, 0xA patrol, 0xD turn, 0xE chase in flight, 0xF chase outside the area, 0x10 intercept, 0x11 zigzag
     s16 unk224;
     u8  unk226;  // tilt scale; for path flyers the height-tracking width (0 off, 0xFF falls)
     u8  pad227;
@@ -599,10 +599,10 @@ struct Actor {
     /* 0x229 */ u8  sightHeight;  // units of 8; 0 any height, 0xFF same as sightRange
     /* 0x22A */ u8  nearBlockedHeight;  // units of 8; no near check while the height to actor 0 is less than this; 0 unused
     s8  unk22B;
-    u16 unk22C;  // flags
-    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by gFrameSteps (1/30 s); stands still in unk223 modes 1, 2, 3 and most of 6
+    /* 0x22C */ u16 moveFlags;  // 1 orbit place follows the target's facing, 4 snap to the path point on arrival, 8 move in three dimensions, 0x10 stand still on the ground, 0x80 end the chase at another ground height, 0x100 respawned, 0x200 placed
+    /* 0x22E */ u16 sightDelay;  // time until the sight and near checks run again, counted down by gFrameSteps (1/30 s); stands still in moveMode modes 1, 2, 3 and most of 6
     u8  pad230;
-    /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (unk223 0x10)
+    /* 0x231 */ u8  interceptSpeed;  // speed assumed when leading the target (moveMode 0x10)
     /* 0x232 */ u8  scriptKey;  // key of the script that starts when scriptCommand is NULL, see actor_find_script_command; the running script can be another one
     /* 0x233 */ u8  sightScriptKey;  // script started when actor 0 is seen; 0 off. With taskAttributes bit 0 also when actor unk_25B is inside the circle of path entry 0
     /* 0x234 */ u8  nearScriptKey;  // script started when the target is within nearRange and nearAngle; 0 off
@@ -621,7 +621,7 @@ struct Actor {
     /* 0x241 */ u8  foundScriptKey;  // script started when an actor with soughtId is seen; 0 off
     /* 0x242 */ u8  foundActorScriptKey;  // script the found actor starts; 0 none
     u8  pad243;
-    /* 0x244 */ u16 wantedAnimation;  // animation id func_1505841C plays
+    /* 0x244 */ u16 wantedAnimation;  // animation id actor_update_wanted_animation plays
     /* 0x246 */ u8  animationRateControl;  // low 5 bits: bits 8 to 12 of a value; 0x80 value / 2560 is the rate, else xz_velocity is divided by the value; 0x20, 0x40 flags; 0xFF stopped
     /* 0x247 */ u8  acceleration;  // tenths, added to xz_velocity per time step (gActorTimeStep); value / 10 is also the animation rate while standing
     /* 0x248 */ u8  deceleration;  // tenths, taken from xz_velocity per time step (gActorTimeStep)
@@ -680,7 +680,7 @@ struct Actor {
     s32 unk2E8;
     s32 unk2EC;
     u8  pad2F0[0x4];
-    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, func_1514ED8C removes
+    /* 0x2F4 */ void *attachedEffects;  // list head: actor_attach_effect adds, attached_effect_find finds, attached_effect_remove removes
     u16 unk2F8;  // animation flags; wait animation?
     /* 0x2FA */ u8  visibleFlags;  // the actor is updated only while this is not 0: 1 a view may show it or a player is near path entry 0 (always for players), 0x80 kept on by a script
     u8  unk2FB;
@@ -689,7 +689,7 @@ struct Actor {
     u8  unk_2FE;  // 1 once actor_draw_model has drawn the actor
     /* 0x2FF */ u8  hasUpdated;  // 0 until the first update; while it is 0 animations start without a blend
     /* 0x300 */ u8  moved;  // 1 if the last update changed the position
-    /* 0x301 */ u8  lightCounts[0x3];  // [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared D_800DCD40 is one of them)
+    /* 0x301 */ u8  lightCounts[0x3];  // [0] most lights the buffers hold, [1] lights of the last draw without the ambient one (bit 7: the shared gBlackLight is one of them)
     /* 0x304 */ void *viewLights[4];  // light buffers, one per view, 0x60 bytes per light
     /* 0x314 */ void *ambientLight;  // ambient light, 8 bytes per frame buffer
     /* 0x318 */ Camera *camera;
@@ -1208,8 +1208,8 @@ typedef struct CameraShake {
 } CameraShake;
 
 /*
- * One placed object of the current level, 0xA0 bytes. func_150039E0 allocates gPlacedObjectCount of them behind
- * gPlacedObjects, the level's own placements first and D_800DBF98 extra ones last.
+ * One placed object of the current level, 0xA0 bytes. placed_objects_load allocates gPlacedObjectCount of them behind
+ * gPlacedObjects, the level's own placements first and gPlacedObjectExtraCount extra ones last.
  * unk_7C, unk_80 and unk_84 belong to the update callback, so their type depends on the object's kind.
  */
 typedef struct PlacedObject {
@@ -1299,7 +1299,7 @@ typedef struct SceneMusicTrack {
     u16 fade;
 } SceneMusicTrack;
 
-/* The music settings of a scene, copied whole by func_150000B0. */
+/* The music settings of a scene, copied whole by music_start_level. */
 typedef struct SceneMusic {
     SceneMusicTrack tracks[2];
     u8  mode;
@@ -1307,7 +1307,7 @@ typedef struct SceneMusic {
 } SceneMusic;
 
 /*
- * Header of the current scene, the 76-byte first child of its bank 15 record (gSceneHeader, set by func_15002FB4).
+ * Header of the current scene, the 76-byte first child of its bank 15 record (gSceneHeader, set by level_load_header).
  * Evidence: docs/evidence/data-layout/us_scene_headers.md
  */
 typedef struct SceneHeader {
@@ -1318,9 +1318,9 @@ typedef struct SceneHeader {
     u8  mode;  // index into D_800891D8
     u8  selection;  // index into D_800891BC
     u8  initializer;  // index into D_80082D90, 0 for none
-    u8  updateCallback;  // index into D_8008CD04, 0 for none
-    u8  firstDrawCallback;  // index into D_8008CD74, 0 for none
-    u8  secondDrawCallback;  // index into D_8008CD7C, 0 for none
+    u8  updateCallback;  // index into gLevelUpdateCallbacks, 0 for none
+    u8  firstDrawCallback;  // index into gLevelFirstDrawCallbacks, 0 for none
+    u8  secondDrawCallback;  // index into gLevelSecondDrawCallbacks, 0 for none
     /* 0xE */ u8  cameraInitCallback;  // index into D_80082B40, 0 for none
     /* 0xF */ u8  cameraUpdateCallback;  // index into D_80089670, 0 for none
     /* 0x10 */ u8  flarePosition;  // index into D_8008CFFC, 0 for none
@@ -1339,7 +1339,7 @@ typedef struct SceneHeader {
     u8  unk_22[0x7];
     /* 0x29 */ u8  viewTint;  // index into D_800A2CD0: rate, amplitude and base of a pulsing tint, applied while bit 0 of the view's specialFlags is set
     u8  unk_2A;
-    /* 0x2B */ u8  microcode;  // set of graphics microcode that func_1501CC3C loads from D_80084078
+    /* 0x2B */ u8  microcode;  // set of graphics microcode that microcode_load loads from D_80084078
     SceneMusic music;
     /* 0x3A */ s16 fogStart;  // no fog nearer than this; 0 is the near plane, 1000 the far plane, even steps of 1/distance; presets also hold values over 1000
     s16 unk_3C;
@@ -1432,9 +1432,9 @@ typedef struct AnimationRoute {
 } AnimationRoute;
 
 /* 8-byte spatial records: an origin/bounds prefix and indexed points.
- * The final halfword is metadata, not padding: func_150611E8 reads it with
+ * The final halfword is metadata, not padding: actor_apply_current_along_path reads it with
  * lhu as a path node's speed (0 selects a default), and in the prefix record
- * it is a radius (func_1505693C). */
+ * it is a radius (actor_path_area_contains). */
 typedef struct GameSpatialPoint {
     s16 x, y, z;
     u16 unk_6;
@@ -1571,12 +1571,12 @@ typedef struct ModelResource {
     s32 upVerticesSize;
     Vtx *downVertices;
     s32 downVerticesSize;
-    /* 0x10 */ Gfx *setupDisplayList;  // func_15183BA4 calls it before the models are drawn
+    /* 0x10 */ Gfx *setupDisplayList;  // creature_flock_draw_setup calls it before the models are drawn
     /* 0x14 */ s32 setupDisplayListSize;
     Gfx *displayList;
     s32 displayListSize;
 } ModelResource;
-/* One of the 11 model slots at D_800DDE80. */
+/* One of the 11 model slots at gCreatureFlockModels. */
 typedef struct ModelSlot {
     ModelResource *resource;  // NULL when the slot is free
     Vtx *upVertices;
@@ -1593,7 +1593,7 @@ typedef struct SurfaceCandidate {
     s32 id;  // index of the object or actor
 } SurfaceCandidate;
 
-/* A circle added by func_1508B20C; it sends the computer players in it to a path node. */
+/* A circle added by bot_add_danger_area; it sends the computer players in it to a path node. */
 typedef struct BotPoint {
     f32 radiusSq;
     s16 x;
@@ -1626,7 +1626,7 @@ typedef struct BotTable {
     s32 unk_25C[16];
     /* 0x29C */ s32 fireTimers[16];  // 1/60 s since the current firing interval began, negative while the first shot is delayed
     u8  pad2DC[0x40];
-    /* 0x31C */ s32 aimTargetPlusTwo[16];  // actor index plus 2, 0 for none; func_1508CAD8 looks it up as spawnIndex, the same number for players
+    /* 0x31C */ s32 aimTargetPlusTwo[16];  // actor index plus 2, 0 for none; bot_aim_at_target looks it up as spawnIndex, the same number for players
     /* 0x35C */ s32 deathHandled[16];  // 1 once the death or the drop-out was handled, also set for a newly placed actor; 0 again while the actor has health
     /* 0x39C */ s32 health[16];  // 0 when not updated
     /* 0x3DC */ s32 lastAttacker[16];  // actor index, plus 0x80 in the update after the hit; also 0 before the first hit
@@ -1669,8 +1669,8 @@ typedef struct BotTable {
     /* 0x16C0 */ s32 sightMasks[16];  // bit n: line of sight to actor n that crosses no link between type 1 path nodes; bit 16 + n: line of sight to actor n
     /* 0x1700 */ u8  sightActorA;  // pair whose line of sight was tested last
     /* 0x1701 */ u8  sightActorB;
-    /* 0x1702 */ s8  actorCursor;  // actor that func_1508C9CC looked at last
-    /* 0x1703 */ s8  playerCursor;  // local player that func_1508CA88 returned last
+    /* 0x1702 */ s8  actorCursor;  // actor that bot_get_next_index looked at last
+    /* 0x1703 */ s8  playerCursor;  // local player that bot_get_next_player returned last
     /* 0x1704 */ s8  rankingCursor;  // actor whose row of enemyRanking was rebuilt last
     /* 0x1705 */ s8  wantedAimSide[16];  // -50, 0 or 50; aimSide moves towards it
     /* 0x1715 */ s8  wantedAimDrop[16];  // 0 or 50; aimDrop moves towards it

@@ -20,11 +20,11 @@ typedef struct Game1C2050Owner {
 } Game1C2050Owner;
 
 void music_post_cue(u32, s32);
-s32 func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
-s32 func_1510F8CC(s32);
-s32 func_1000B060(f32, f32, u32);
+s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+s32 material_get_kind(s32);
+s32 sound_get_direction_pan(f32, f32, u32);
 
-void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
+void bullet_post_hit_cue(Game1C2050Owner *arg0, Vec3f *arg1,
                     Vec3f *arg2, s32 arg3, f32 arg4) {
     s32 pan;
     s32 volume;
@@ -35,19 +35,19 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
     if (arg0 != 0) {
         if (gMultiplayer != 0 || (player = arg0->player) == 0) {
             if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13 || gSceneHeader->music.tracks[0].id == 0x4D || gSceneHeader->music.tracks[0].id == 0x85 || gSceneHeader->music.tracks[0].id == 0x93) {
-                func_100114D0((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
+                sound_get_listener_volume_and_pan((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
                 if ((u32)volume >= 0x1001U) {
                     volume = (u32)volume >> 7;
-                    music_post_cue(8, (func_1510F8CC(arg3) + 1) | (volume << 8) | (pan << 16));
+                    music_post_cue(8, (material_get_kind(arg3) + 1) | (volume << 8) | (pan << 16));
                 }
             }
         } else {
             if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13) {
                 intensity = 255.0f - arg4 * 0.1f;
                 if (intensity > 16.0f) {
-                    direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
-                    music_post_cue(8, (func_1510F8CC(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
+                    direction = sound_get_direction_pan(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
+                    music_post_cue(8, (material_get_kind(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
                 }
             }
         }
@@ -56,24 +56,24 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
+s32 bullet_trace_path(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
-s32 func_151D5B6C(void *, void *, void *, s8, s32);
+s32 shot_get_excluded_actors(void *, void *, void *, s8, s32);
 
-/* The payload of the BeamEffect that func_151C229C makes. */
+/* The payload of the BeamEffect that bullet_create makes. */
 typedef struct Game1EF500TrailExt {
     u8 flags;
     u8 pad1[3];
     Vec3f velocity;
-    Vec3f accel;            // from the end of the tail to the point of the shot (func_151C2AD0)
-    Vec3f drift;            // what accel moves towards (func_151C436C)
+    Vec3f accel;            // from the end of the tail to the point of the shot (bullet_write_vertices)
+    Vec3f drift;            // what accel moves towards (bullet_update_drift)
     Game1F1F60Hit path;     // what lies ahead: path.start is the start and path.end the direction
-    f32 lifetime;           // func_151C455C ends the effect when it is used up
+    f32 lifetime;           // bullet_update_range ends the effect when it is used up
     Actor *owner;
     u8 ownerId;
     u8 pad95[3];
     f32 scale;
-    s8 field9C;             // row of D_8008FBD0, -1 for none
+    s8 field9C;             // row of gBulletEndCallbacks, -1 for none
     u8 pad9D;
     u16 sound;
     u8 enabled;
@@ -85,12 +85,12 @@ typedef struct Game1EF500TrailExt {
     s32 handle;
 } Game1EF500TrailExt;       // size 0xB0
 
-void func_151C436C(BeamEffect *, Game1EF500TrailExt *, s32);
-u8 func_151C43E0(BeamEffect *, Game1EF500TrailExt *, f32);
-void func_151C4510(BeamEffect *, Game1EF500TrailExt *, f32);
-s32 func_151C455C(BeamEffect *, Game1EF500TrailExt *, f32);
+void bullet_update_drift(BeamEffect *, Game1EF500TrailExt *, s32);
+u8 bullet_test_actors(BeamEffect *, Game1EF500TrailExt *, f32);
+void bullet_move(BeamEffect *, Game1EF500TrailExt *, f32);
+s32 bullet_update_range(BeamEffect *, Game1EF500TrailExt *, f32);
 
-void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
+void *bullet_create(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, void *sourcePath,
                     f32 scale, f32 arg7, f32 width, f32 height, f32 arg10, u8 alpha, Actor *owner,
                     u8 arg13, u8 arg14, u8 arg15, u8 arg16, u8 arg17, u8 arg18, s8 arg19,
                     s32 arg20, f32 arg21, u8 viewMask, s8 arg23, s32 arg24, u8 arg25, s32 group) {
@@ -139,8 +139,8 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
         from = arg0;
         dir = &sourceDir;
     }
-    ext.handle = arg14 ? func_151D5B6C(from, dir, owner, arg23, 0) : -1;
-    if (func_151C4B0C((Game1F1F60Hit *)sourcePath, &ext.path, arg0,
+    ext.handle = arg14 ? shot_get_excluded_actors(from, dir, owner, arg23, 0) : -1;
+    if (bullet_trace_path((Game1F1F60Hit *)sourcePath, &ext.path, arg0,
                       useSource ? &sourceDir : NULL, &ext.lifetime, arg7, arg13, (Vec3f *)arg2,
                       useTarget ? &targetDir : NULL, &ext.flags, 3, arg10, owner, arg23, arg14, arg15,
                       ext.handle, 0) == 0) {
@@ -189,12 +189,12 @@ void *func_151C229C(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, vo
 
         failed = 0;
         memcpy(result + 1, &ext, sizeof(ext));
-        func_151C436C(result, (Game1EF500TrailExt *)(result + 1), (s32)arg21);
-        if (func_151C43E0(result, (Game1EF500TrailExt *)(result + 1), arg21) == 0) {
+        bullet_update_drift(result, (Game1EF500TrailExt *)(result + 1), (s32)arg21);
+        if (bullet_test_actors(result, (Game1EF500TrailExt *)(result + 1), arg21) == 0) {
             failed = 1;
         }
-        func_151C4510(result, (Game1EF500TrailExt *)(result + 1), arg21);
-        if (func_151C455C(result, (Game1EF500TrailExt *)(result + 1), arg21) == 0) {
+        bullet_move(result, (Game1EF500TrailExt *)(result + 1), arg21);
+        if (bullet_update_range(result, (Game1EF500TrailExt *)(result + 1), arg21) == 0) {
             failed = 1;
         }
         if (failed) {
@@ -208,16 +208,16 @@ typedef struct {
     u16 sound, range;
 } Game1C2734Sound;
 
-s32 func_1000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
+s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 s32 sound_is_playing(u16);
 void sound_set_parameter(u16, s16, s32);
 s32 sound_play_with_pan(s32, u16, u8, s16, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-extern Game1C2734Sound D_8008FBE8[];
+extern Game1C2734Sound gBulletPassSounds[];
 
-s8 func_151C2734(BeamEffect *arg0) {
+s8 bullet_update(BeamEffect *arg0) {
     s8 success;
     Game1EF500TrailExt *state;
     Camera *selected;
@@ -232,12 +232,12 @@ s8 func_151C2734(BeamEffect *arg0) {
 
     state = (Game1EF500TrailExt *)(arg0 + 1);
     success = 1;
-    func_151C436C(arg0, state, gFrameTicks);
-    if (func_151C43E0(arg0, state, gFrameTimeStep) == 0) {
+    bullet_update_drift(arg0, state, gFrameTicks);
+    if (bullet_test_actors(arg0, state, gFrameTimeStep) == 0) {
         success = 0;
     }
-    func_151C4510(arg0, state, gFrameTimeStep);
-    if (func_151C455C(arg0, state, gFrameTimeStep) == 0) {
+    bullet_move(arg0, state, gFrameTimeStep);
+    if (bullet_update_range(arg0, state, gFrameTimeStep) == 0) {
         success = 0;
     }
     if (state->enabled && success == 1) {
@@ -251,13 +251,13 @@ s8 func_151C2734(BeamEffect *arg0) {
                 dy = selected->position.y - arg0->position.y;
                 dz = selected->position.z - arg0->position.z;
                 dot = state->path.end.x * dx + dy * state->path.end.y + dz * state->path.end.z;
-                if (dot < (f32)(u32)D_8008FBE8[random & 7].range * state->scale &&
-                    (f32)(D_8008FBE8[random & 7].range - 10) * state->scale < dot) {
+                if (dot < (f32)(u32)gBulletPassSounds[random & 7].range * state->scale &&
+                    (f32)(gBulletPassSounds[random & 7].range - 10) * state->scale < dot) {
                     distance = sqrtf(dx * dx + dy * dy + dz * dz);
                     if (distance != 0.0f && distance < state->lifetime * state->scale) {
                         dot /= distance;
                         if (0.9f < dot) {
-                            sound = D_8008FBE8[random & 7].sound;
+                            sound = gBulletPassSounds[random & 7].sound;
                             state->listener = index;
                             break;
                         }
@@ -274,7 +274,7 @@ s8 func_151C2734(BeamEffect *arg0) {
         }
         if (selected != NULL) {
             pan = 0x40;
-            func_1000A420(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
+            sound_get_attenuation(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, selected->viewYaw,
                           arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, 10000, 9999, &pan, &attenuation, NULL);
@@ -298,7 +298,7 @@ typedef struct Game1C2AD0Vertex {
     u8 alpha;
 } Game1C2AD0Vertex;
 
-void *func_151C2AD0(BeamEffect *arg0, s16 arg1) {
+void *bullet_write_vertices(BeamEffect *arg0, s16 arg1) {
     Vec3f start;
     Vec3f end;
     Vec3f delta;
@@ -401,24 +401,24 @@ s32 func_151C2E94(Actor *arg0, Actor *arg1) {
     }
     return 1;
 }
-void func_151D4DAC(s32, s32, s32, s32, s32, s32, void *, s32, s32);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void bullet_damage_actor(s32, s32, s32, s32, s32, s32, void *, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_151C2EF0(s32 actor, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s32 arg5) {
-    func_151D4DAC(actor, arg1, arg3, arg4, arg5, ((Game1EF500TrailExt *)(arg2 + 1))->fieldA4, &((Game1EF500TrailExt *)(arg2 + 1))->path.end, arg2->unk_0C, arg2->link.group);
+void bullet_hit_actor(s32 actor, s32 arg1, BeamEffect *arg2, s32 arg3, s32 arg4, s32 arg5) {
+    bullet_damage_actor(actor, arg1, arg3, arg4, arg5, ((Game1EF500TrailExt *)(arg2 + 1))->fieldA4, &((Game1EF500TrailExt *)(arg2 + 1))->path.end, arg2->unk_0C, arg2->link.group);
 }
 
-s32 func_15102920(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
-void func_15152B38(Game152B38Config *, u8, s32);
+s32 bullet_hole_create(f32, u8, void *, void *, s16, u8, u8, s32, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 f32 random_fraction();
 
-void func_151C2F48(BeamEffect *arg0) {
+void bullet_end_hit_world(BeamEffect *arg0) {
     Game1EF500TrailExt *state;
     LightSettings light;
     s32 coordinates[3];
 
     state = (Game1EF500TrailExt *)(arg0 + 1);
-    func_15102920(random_fraction() * 30.0f + 8.0f, 0xFF, state->path.surface, &state->path.hit,
+    bullet_hole_create(random_fraction() * 30.0f + 8.0f, 0xFF, state->path.surface, &state->path.hit,
                  (random_u32() % 46U) + 0x19, 1, 1, state->path.field_60,
                  arg0->unk_0C, arg0->link.group);
     if (random_fraction() < 0.25300002f * gEffectViewScale) {
@@ -486,11 +486,11 @@ void func_151C2F48(BeamEffect *arg0) {
             descriptor.unk_71 = 0;
             descriptor.unk_72 = -1;
             descriptor.unk_73 = -1;
-            func_15152B38(&descriptor, arg0->unk_0C, arg0->link.group);
+            colored_trail_emit(&descriptor, arg0->unk_0C, arg0->link.group);
         }
     }
 }
-void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
+void spark_burst_create(Vec3f *arg0, u8 arg1, s32 group) {
     Game152B38Config descriptor;
     SpriteEffectParams spawn;
     LightSettings light;
@@ -548,7 +548,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -596,7 +596,7 @@ void func_151C329C(Vec3f *arg0, u8 arg1, s32 group) {
     light_effect_create(&light, coordinates, (random_u32() & 1) + 5,
                  0xFF, 0xFF, 0xFF, 0xFF, 0, 0, (s32)arg1, group);
 }
-void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
+void spark_burst_small_create(Vec3f *arg0, u8 arg1, s32 group) {
     Game152B38Config descriptor;
     SpriteEffectParams spawn;
     LightSettings light;
@@ -654,7 +654,7 @@ void func_151C36D8(Vec3f *arg0, u8 arg1, s32 group) {
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg1, group);
+    colored_trail_emit(&descriptor, arg1, group);
     spawn.texture = 0x2B;
     spawn.modes = 0x4403;
     spawn.geometrySet = 0x200005;
@@ -723,8 +723,8 @@ typedef struct Game1EF500ImpactBurst {
     f32 field68;
 } Game1EF500ImpactBurst;
 
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
-void func_15153634(Game1EF500ImpactBurst *, u8, u8, s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32, u8, u8, s32, s32, s32, u8, s32);
+void sprite_effect_emit(Game1EF500ImpactBurst *, u8, u8, s32);
 
 void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 arg5, u8 priority, u8 arg7) {
     Game1EF500TrailExt *state;
@@ -784,7 +784,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         effect.viewMask = arg5;
         effect.fadeTime = 0x20;
         effect.fadeRate = 7;
-        func_1513C650(&effect, 0, 0, (s32)state->path.surface,
+        quad_effect_create_on_triangle_with_lights(&effect, 0, 0, (s32)state->path.surface,
                       state->path.hit.x, state->path.hit.y, state->path.hit.z,
                       scale, scale, random_u32() & 0xFF, 0, 0, 0, 0, arg0->unk_0C, arg0->link.group);
     }
@@ -875,7 +875,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
         burst.field63 = 6;
         burst.field64 = 1;
         burst.field68 = 0.870207f;
-        func_15153634(&burst, priority, arg0->unk_0C, arg0->link.group);
+        sprite_effect_emit(&burst, priority, arg0->unk_0C, arg0->link.group);
     }
     if (random_fraction() < arg4) {
         LightSettings light;
@@ -897,7 +897,7 @@ void func_151C3B0C(BeamEffect *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, u8 
     }
 }
 
-void func_151C436C(BeamEffect *arg0, Game1EF500TrailExt *arg1, s32 arg2) {
+void bullet_update_drift(BeamEffect *arg0, Game1EF500TrailExt *arg1, s32 arg2) {
     while (arg2 > 0) {
         arg2--;
         arg1->accel.x += (arg1->drift.x - arg1->accel.x) * 0.228659f;
@@ -906,7 +906,7 @@ void func_151C436C(BeamEffect *arg0, Game1EF500TrailExt *arg1, s32 arg2) {
     }
 }
 // RULE-EXCEPTION: copy, ext has a home in the frame of 0xE0 bytes (0x151C43E0 addiu $sp,$sp,-0xE0); with arg1 alone it is 0xD8
-u8 func_151C43E0(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
+u8 bullet_test_actors(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
     u8 result;
     Actor *object;
     Game1EF500TrailExt *ext = arg1;
@@ -929,26 +929,26 @@ u8 func_151C43E0(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
             Vec3f *pos = &arg0->position;
             Vec3f *dir = &ext->path.end;
 
-            func_15081690(object, pos->x, pos->y,
+            shot_cast_ray(object, pos->x, pos->y,
                           pos->z, dir->x, dir->y,
                           dir->z, &hit, amount, 1, 0, !(ext->flags & 8),
                           ext->fieldA8, 0, ext->handle);
             if (hit.type >= 2) {
-                func_151C2EF0((s32)hit.actor, (s32)object, arg0, (s32)&hit.hit, (s32)&hit.point, (s32)&hit);
+                bullet_hit_actor((s32)hit.actor, (s32)object, arg0, (s32)&hit.hit, (s32)&hit.point, (s32)&hit);
                 result = 0;
             }
         }
     }
     return result;
 }
-void func_151C4510(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
+void bullet_move(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
     arg0->position.x += arg1->velocity.x * arg2;
     arg0->position.y += arg1->velocity.y * arg2;
     arg0->position.z += arg1->velocity.z * arg2;
 }
 typedef void (*Game1EF500DoneCallback)(s32);
 
-s32 func_151C455C(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
+s32 bullet_update_range(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
     PlacedObject *object;
     s32 var_v1;
     s8 temp_v0;
@@ -956,16 +956,16 @@ s32 func_151C455C(BeamEffect *arg0, Game1EF500TrailExt *arg1, f32 arg2) {
     var_v1 = 1;
     arg1->lifetime -= arg2;
     if (arg1->lifetime <= 0.0f) {
-        if ((D_800E0940 != 0) && (arg1->flags & 1)) {
+        if ((gBulletHitObjectCallback != 0) && (arg1->flags & 1)) {
             object = arg1->path.field_5C;
             if (object != NULL) {
-                D_800E0940(&arg1->path.hit, object - gPlacedObjects);
+                gBulletHitObjectCallback(&arg1->path.hit, object - gPlacedObjects);
             }
         }
         if (arg1->flags & 2) {
             temp_v0 = arg1->field9C;
             if (temp_v0 != -1) {
-                D_8008FBD0[temp_v0]((s32)arg0);
+                gBulletEndCallbacks[temp_v0]((s32)arg0);
             }
         }
         var_v1 = 0;
@@ -1038,15 +1038,15 @@ void func_151C4644(Game1EF500TimedOwner *arg0) {
  * padding to 0x8008FC10: the done callback table and eight sound/range pairs.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008FBD0[])(s32) = {
-    (Game1EF500DoneCallback)func_151C2F48,
+void (*gBulletEndCallbacks[])(s32) = {
+    (Game1EF500DoneCallback)bullet_end_hit_world,
     (Game1EF500DoneCallback)func_150E4010,
     (Game1EF500DoneCallback)func_150E411C,
     (Game1EF500DoneCallback)func_150EC45C,
     (Game1EF500DoneCallback)func_150FC368,
     (Game1EF500DoneCallback)func_1510558C,
 };
-Game1C2734Sound D_8008FBE8[] = {
+Game1C2734Sound gBulletPassSounds[] = {
     { 0x327, 40 }, { 0x328, 30 }, { 0x329, 60 }, { 0x32A, 20 },
     { 0x32B, 15 }, { 0x320, 5 }, { 0x321, 5 }, { 0x322, 5 },
 };

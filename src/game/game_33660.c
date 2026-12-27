@@ -10,7 +10,7 @@ void func_10023790(OSMesgQueue *, void *, s32);
 void func_100237C0(s32, OSMesgQueue *, s32);
 void func_15007644(void);
 
-void func_150061B0(void) {
+void serial_init(void) {
     func_10023790(&gSerialQueue, D_800BE2D0, 8);
     func_100237C0(5, &gSerialQueue, D_800BE9E0);
     D_800BE730[0] = gControllerPads;

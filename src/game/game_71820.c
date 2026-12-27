@@ -165,9 +165,9 @@ TriggerVolume *func_15044964(s32 arg0, s32 arg1, s32 timer, s32 delay, s32 actio
     node->x = arg5;
     node->y = arg6;
     node->z = arg7;
-    head = D_800CBE00;
+    head = gTriggerVolumes;
     if (head == 0) {
-        D_800CBE00 = node;
+        gTriggerVolumes = node;
     } else {
         current = head;
         next = current->next;
@@ -191,17 +191,17 @@ typedef s32 (*TriggerTest)(TriggerVolume *);
 
 /*
  * This unit's .data from 0x80085E80 to 0x80085EA0: the per-node work callbacks
- * func_15044A28 indexes by test, then the completion callbacks it indexes by action.
+ * trigger_volumes_update indexes by test, then the completion callbacks it indexes by action.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-TriggerTest D_80085E80[] = {
+TriggerTest gTriggerVolumeTests[] = {
     func_15044B78,
     func_15044CE4,
     func_15044D40,
 };
-void (*D_80085E8C[])(void) = { NULL, func_15044DA0, func_15044DE8, func_15044E40, func_15044E88 };
+void (*gTriggerVolumeActions[])(void) = { NULL, func_15044DA0, func_15044DE8, func_15044E40, func_15044E88 };
 
-void func_15044A28(void) {
+void trigger_volumes_update(void) {
     TriggerVolume *current;
     TriggerVolume *previous;
     TriggerVolume *next;
@@ -209,15 +209,15 @@ void func_15044A28(void) {
     s32 work;
     s32 delay;
 
-    current = D_800CBE00;
+    current = gTriggerVolumes;
     previous = 0;
     while (current != 0) {
         delay = current->delay;
         work = current->test;
         next = current->next;
         if (delay == 0) {
-            if (D_80085E80[work](current) != 0) {
-                D_80085E8C[current->action]();
+            if (gTriggerVolumeTests[work](current) != 0) {
+                gTriggerVolumeActions[current->action]();
             }
         } else {
             work = delay - gFrameTicks;
@@ -231,7 +231,7 @@ void func_15044A28(void) {
             timer -= gFrameTicks;
             if (timer <= 0) {
                 if (previous == 0) {
-                    D_800CBE00 = current->next;
+                    gTriggerVolumes = current->next;
                 } else {
                     previous->next = current->next;
                 }
@@ -300,13 +300,13 @@ s32 func_15044CE4(TriggerVolume *arg0) {
     arg0->height = temp_t0;
     return func_15044B78(arg0);
 }
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 
 s32 func_15044D40(TriggerVolume *arg0) {
     s32 sp1C;
 
     sp1C = 0;
-    func_1505D1C4((f32)arg0->x, (f32)arg0->y,
+    area_attack_apply((f32)arg0->x, (f32)arg0->y,
                   (f32)arg0->z, arg0->depth,
                   0xFF, 0, 0, sp1C);
     return 0;

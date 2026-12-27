@@ -15,7 +15,7 @@ typedef struct {
 GameB3020Image *asset_load(u32 *, s32, ...);
 s32 func_15085BE8(void);
 
-void func_15085B70(void *arg0) {
+void path_nodes_load(void *arg0) {
     GameB3020Image *image;
 
     image = asset_load(0, 2, 0x19, arg0);
@@ -83,7 +83,7 @@ u8 func_15085DA8(f32 arg0) {
     }
     return D_800D237C[i];
 }
-f32 func_15086D94(f32, f32, f32, f32, f32);         /* extern */
+f32 path_links_find_crossing(f32, f32, f32, f32, f32);         /* extern */
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -108,7 +108,7 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
         dx = point->pos[0] - x;
         dy = point->pos[1] - y;
         dz = point->pos[2] - z;
-        if (checkSight == 0 || (checkSight != 0 && func_15086D94(x, y, z, dx, dz) < 0.0f)) {
+        if (checkSight == 0 || (checkSight != 0 && path_links_find_crossing(x, y, z, dx, dz) < 0.0f)) {
             best = dx * dx + dy * dy + dz * dz + 10.0f;
         }
         D_8008729C = 0xFF;
@@ -121,7 +121,7 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
             dy = point->pos[1] - y;
             dz = point->pos[2] - z;
             dist = dx * dx + dy * dy + dz * dz;
-            if (dist < best && (checkSight == 0 || (checkSight != 0 && func_15086D94(x, y, z, dx, dz) < 0.0f))) {
+            if (dist < best && (checkSight == 0 || (checkSight != 0 && path_links_find_crossing(x, y, z, dx, dz) < 0.0f))) {
                 best = dist;
                 found = i;
             }
@@ -130,7 +130,7 @@ s32 func_15085DF8(f32 x, f32 y, f32 z, s8 type, s8 group) {
     D_800D2354 = sqrtf(best);
     return found;
 }
-Zone *func_15086C70(s32);
+Zone *path_node_find_zone(s32);
 s32 func_150A32B4(Zone *, s32, s32, s32);
 s32 func_15086364(s32, s8, s8, u8 *, u8 *);
 
@@ -158,7 +158,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     result = 0xFF;
     node = func_15085DF8(x, y, z, 0, func_15085DA8(y));
     if (targetCount > 0 && node != 0xFF) {
-        target = func_15086C70(node);
+        target = path_node_find_zone(node);
         if (target != NULL && func_150A32B4(target, x, y, z) != 0) {
             result = func_15086364(node, targetCount, avoidCount, targets, avoid);
         } else {
@@ -209,7 +209,7 @@ s32 func_15086098(f32 x, f32 y, f32 z, s8 targetCount, s8 avoidCount, u8 *target
     }
     return node;
 }
-f32 func_15086BD0(s32, s32);
+f32 path_nodes_get_distance(s32, s32);
 
 s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avoid) {
     PathNode *point;
@@ -364,7 +364,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
     result = path[length];
     i = 0;
     while (i <= length + 1) {
-        visible[i] = func_15086C70(path[i]) != NULL; i++;
+        visible[i] = path_node_find_zone(path[i]) != NULL; i++;
     }
     total = 0.0f;
     done = 0;
@@ -379,7 +379,7 @@ s32 func_15086364(s32 start, s8 targetCount, s8 avoidCount, u8 *targets, u8 *avo
             }
             i++;
         }
-        total += func_15086BD0(path[length], path[i]);
+        total += path_nodes_get_distance(path[length], path[i]);
         if (done == 0) {
             done = 1;
             if (visible[length] != 0) {

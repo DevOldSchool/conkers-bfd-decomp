@@ -73,7 +73,7 @@ typedef struct Game183640Particle {
 } Game183640Particle;
 
 
-void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
+void *line_effect_create(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
     Game183640Particle *particle;
     s32 var_a0;
     Game183640ParticleColors *colors;
@@ -134,10 +134,10 @@ void *func_15156190(Game183640Spawn *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group
 }
 
 void func_15156388(s32 arg0, u8 arg1, s32 arg2) {
-    func_15156190((Game183640Spawn *)arg0, arg1, arg2, 0xFF, 0);
+    line_effect_create((Game183640Spawn *)arg0, arg1, arg2, 0xFF, 0);
 }
 
-void func_151563B8(Game183640Particle *arg0) {
+void line_effect_update(Game183640Particle *arg0) {
     s32 lifetime;
     s16 product;
     s32 expired;
@@ -207,7 +207,7 @@ Game183640Gfx *render_set_other_mode(Game183640Gfx *, s32, s32, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-Game183640Gfx *func_151564F8(Game183640Gfx *gdl, void *arg1, s16 viewport) {
+Game183640Gfx *line_effect_draw(Game183640Gfx *gdl, void *arg1, s16 viewport) {
     f32 scale;
     f32 dz, dy, dx;
     f32 ez, ey, ex;
@@ -357,7 +357,7 @@ typedef struct {
     u8 unused_64[0xC];
 } Game183640SpriteDescriptor;
 
-void func_151539B4(void *, u8);
+void line_effect_emit(void *, u8);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_151568F8(Game183640CombinedRecord *arg0, u8 arg1) {
@@ -394,7 +394,7 @@ void func_151568F8(Game183640CombinedRecord *arg0, u8 arg1) {
     burst.field_42 = arg0->field_42;
     burst.field_44 = arg0->field_44;
     burst.field_46 = arg0->field_46;
-    func_151539B4(&burst, arg1);
+    line_effect_emit(&burst, arg1);
     sprite.texture = arg0->field_47;
     sprite.modes = arg0->field_48;
     sprite.geometryClear = arg0->field_50;
@@ -534,17 +534,17 @@ void func_15156D24(void *arg0, u8 arg1) {
     record.field_89 = 1;
     func_151568F8(&record, arg1);
 }
-void func_15156F94(u8 *arg0) {
+void line_effect_release_slots(u8 *arg0) {
     effect_release_slots(arg0 + 0x88, arg0);
 }
 
-void func_15156FB8(void *arg0) {
-    func_15156F94(arg0);
+void line_effect_free_later(void *arg0) {
+    line_effect_release_slots(arg0);
     effect_free_later(arg0);
 }
 
-void func_15156FE4(void *arg0) {
-    func_15156F94(arg0);
+void line_effect_free(void *arg0) {
+    line_effect_release_slots(arg0);
     effect_free(arg0);
 }
 

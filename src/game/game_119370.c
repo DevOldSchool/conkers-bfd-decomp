@@ -26,8 +26,8 @@ s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *
                   void *, f32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 f32 random_fraction(void);
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
-s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
+void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
@@ -96,7 +96,7 @@ s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
         random1 = random_fraction();
         random2 = random_fraction();
         random_u32();
-        value = func_151C229C(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, 0.0076923077f,
+        value = bullet_create(&position.x, &velocity->x, 0, 0, 0, 0, 130.0f, 0.0076923077f,
                               random1 * 18.0f + 29.0f, random2 * 400.0f + 262.0f, 100.0f, 255,
                               arg0, 1, 1, 0, 0, 0, 1, 3, 0x1A, 0.0f, 255, -1, 0, ((u8 *)&arg2)[3],
                               group);
@@ -119,7 +119,7 @@ s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
         scratch = random_u32();
         random = random_u32();
         random1 = random_fraction();
-        func_15102B38((s32)arg0, *bone, (s32)((u8 *)D_800A1518 + ((u8 *)&arg1)[3] * 12),
+        muzzle_flash_create((s32)arg0, *bone, (s32)((u8 *)D_800A1518 + ((u8 *)&arg1)[3] * 12),
                       (s32)((u8 *)D_800A1530 + ((u8 *)&arg1)[3] * 12), motion, scratch % 6U + 6,
                       random % 52U + 0xC1, random1 * 1077.0f + 4000.0f,
                       (s32)&position, 255, 0, -1, ((u8 *)&arg2)[3], group);

@@ -27,7 +27,7 @@ typedef struct Game182C30Effect {
 
 s32 shared_model_load(s32); /* extern */
 
-Game182C30Effect *func_15155780(s32 arg0, s32 arg1) {
+Game182C30Effect *action_marker_create(s32 arg0, s32 arg1) {
     Game182C30Effect *effect;
 
     effect = effect_create(0x50, 0, 0xA0, 1, arg1, 1);
@@ -41,14 +41,14 @@ Game182C30Effect *func_15155780(s32 arg0, s32 arg1) {
     shared_model_load(0xA6);
     return effect;
 }
-void *func_15155FD4(s32);
+void *action_marker_find(s32);
 
-void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
+void action_marker_show(s32 arg0, s32 arg1, f32 arg2) {
     Game182C30Effect *effect;
 
-    effect = func_15155FD4(arg0);
+    effect = action_marker_find(arg0);
     if (effect == 0) {
-        effect = func_15155780(arg0, 0xFF);
+        effect = action_marker_create(arg0, 0xFF);
     }
     if (effect != 0) {
         effect->field98 = arg2;
@@ -64,7 +64,7 @@ void func_151557FC(s32 arg0, s32 arg1, f32 arg2) {
 void sound_play_with_pan(s32, s32, s32, s32, s32);
 PointLight *point_light_create(s32, s32, s32, s32, s32, s32, s32, s32, s32, u8);
 
-void func_1515589C(Game182C30Effect *arg0) {
+void action_marker_update(Game182C30Effect *arg0) {
     u32 index;
     Actor *actor;
     u8 *owner;
@@ -87,7 +87,7 @@ void func_1515589C(Game182C30Effect *arg0) {
             arg0->fieldE = 0x78;
             sound_play_with_pan(0x1EB, 0x7FFF, 0x40, 0, 0);
         } else if (arg0->field14 != NULL) {
-            func_1515F10C(arg0->field14);
+            point_light_free(arg0->field14);
             arg0->field14 = NULL;
         }
         break;
@@ -121,7 +121,7 @@ void func_1515589C(Game182C30Effect *arg0) {
             arg0->field11 = 0;
         }
         if (arg0->field14 != NULL) {
-            func_1515F10C(arg0->field14);
+            point_light_free(arg0->field14);
             arg0->field14 = NULL;
         }
         break;
@@ -149,7 +149,7 @@ void func_1515589C(Game182C30Effect *arg0) {
 void *sprite_draw_end(void *);
 void func_15043D90(s32, f32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
+Gfx *action_marker_draw(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
     u8 state;
     Actor *actor;
     f32 angle;
@@ -182,23 +182,23 @@ Gfx *func_15155CFC(Gfx *gdl, Game182C30Effect *arg1, s16 arg2) {
 
 extern void shared_model_release(s32 arg0);
 
-void func_15155EF8(Game182C30Effect *arg0) {
+void action_marker_free(Game182C30Effect *arg0) {
     Game182C30Effect *temp_a1;
 
     temp_a1 = arg0;
     if (temp_a1->field14 != 0) {
-        func_1515F10C(temp_a1->field14);
+        point_light_free(temp_a1->field14);
     }
     effect_free_later(temp_a1);
     shared_model_release(0xA6);
 }
-/* Call context: func_15155FD4: unique active project prototype */
-void * func_15155FD4(s32);
+/* Call context: action_marker_find: unique active project prototype */
+void * action_marker_find(s32);
 
 void func_15155F3C(void) {
     Game182C30Effect *effect;
 
-    effect = func_15155FD4(gDebugActorIndex);
+    effect = action_marker_find(gDebugActorIndex);
     if (effect != 0) {
         if (effect->field11 == 2) {
             effect->field11 = 0;
@@ -209,18 +209,18 @@ void func_15155F3C(void) {
         }
     }
 }
-void *func_15155FD4(s32);                           /* extern */
+void *action_marker_find(s32);                           /* extern */
 
 void func_15155F90(void) {
     Game182C30Effect *temp_v0;
 
-    temp_v0 = func_15155FD4(gDebugActorIndex);
+    temp_v0 = action_marker_find(gDebugActorIndex);
     if ((temp_v0 != 0) && (temp_v0->field11 == 3)) {
         temp_v0->field11 = 1U;
     }
 }
 
-void *func_15155FD4(s32 arg0) {
+void *action_marker_find(s32 arg0) {
     EffectLink *node;
     s32 i;
 
@@ -234,7 +234,7 @@ void *func_15155FD4(s32 arg0) {
     return 0;
 }
 
-void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
+void action_marker_event(u8 *arg0, u8 **arg1, u8 arg2) {
     if (arg2 == 0) {
         s32 index = (Actor *)arg1[0] - gActors;
 
@@ -259,7 +259,7 @@ void func_15156028(u8 *arg0, u8 **arg1, u8 arg2) {
  * This unit's complete .data section, one display list at
  * 0x8008AD30-0x8008AD40. Native code does not reference it; the word at
  * 0x8008C50C points at it, in a record that carries this unit's callbacks
- * func_1515589C and func_15155CFC.
+ * action_marker_update and action_marker_draw.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Gfx D_8008AD30[] = {

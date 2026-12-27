@@ -157,7 +157,7 @@ s32 func_150F48D0(Game121A20Actor *arg0) {
 }
 
 Vec3f *camera_get_position(s32);
-void func_1000F9D4(s32, s32, s32, s32);
+void sound_update_pan(s32, s32, s32, s32);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 
 s32 func_150F4A38(Game121A20Actor *arg0) {
@@ -187,7 +187,7 @@ s32 func_150F4A38(Game121A20Actor *arg0) {
     if ((nested->flags & 2) && !(nested->flags & 4)) {
         handle = arg0->sound >> 16;
         if (handle != 0) {
-            func_1000F9D4(handle & 0xFFFF, (s16) (s32) arg0->pos.x,
+            sound_update_pan(handle & 0xFFFF, (s16) (s32) arg0->pos.x,
                          (s16) (s32) arg0->pos.y, (s16) (s32) arg0->pos.z);
         } else if (distance < 200.0f) {
             handle = sound_play(arg0->sound & 0xFFFF,

@@ -38,7 +38,7 @@ void func_151A99D0(ActorStateEffect *arg0) {
         }
     }
 }
-void func_10010FFC(s32, s32, s32, s32, s32, void *);
+void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
 void func_151ABE00(void *);
 
 void func_151A9AA4(ActorStateEffect *arg0) {
@@ -61,7 +61,7 @@ void func_151A9AA4(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
     func_151ABE00(object);
@@ -87,7 +87,7 @@ void func_151A9BA0(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 1, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
@@ -119,7 +119,7 @@ void func_151A9CA0(ActorStateEffect *arg0) {
             func_151ABE40(&position, &arg0->ground, 1,
                           arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 8, 0x6978, 0, 0, object);
+            sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
         func_151AA264(object, &arg0->ground);
         func_151ABE00(object);
@@ -146,7 +146,7 @@ void func_151A9DC0(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
@@ -172,7 +172,7 @@ void func_151A9EC0(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 8, 0x6978, 0, 0, object);
+            sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
     }
     func_151AA264(object, &arg0->ground);
@@ -225,7 +225,7 @@ void func_151AA09C(ActorStateEffect *arg0) {
 void func_151AA170(s32 arg0) {
 
 }
-void func_15147D64(void *, u8);
+void trail_effect_send_event(void *, u8);
 void func_1519F3B8(void *);
 
 void func_151AA17C(ActorStateEffect *effect) {
@@ -235,7 +235,7 @@ void func_151AA17C(ActorStateEffect *effect) {
     actor = effect->actor;
     message.actor = actor;
     message.key = effect->actorKey;
-    func_15147D64((s32 *)(s32)&message, 0xA);
+    trail_effect_send_event((s32 *)(s32)&message, 0xA);
     timed_effect_send_event((s32 *)(s32)&message, 0xA);
     func_1519F3B8(effect);
 }
@@ -252,7 +252,7 @@ void func_151AA210(ActorStateEffect *effect) {
     actor = effect->actor;
     message.actor = actor;
     message.key = effect->actorKey;
-    func_15147D64((s32 *)(s32)&message, 0xA);
+    trail_effect_send_event((s32 *)(s32)&message, 0xA);
     timed_effect_send_event((s32 *)(s32)&message, 0xA);
     func_1519F3B8(effect);
 }
@@ -290,7 +290,7 @@ void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
         packet.field2B = 2;
         packet.field2C = -1;
         packet.field2D = 0;
-        func_1513418C(&packet, 0, 0xFFU, 0);
+        blood_drip_create(&packet, 0, 0xFFU, 0);
     }
 }
 void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
@@ -361,7 +361,7 @@ typedef struct {
 
 
 void *memcpy(void *, const void *, u32);
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 void *func_151AA48C(Actor *arg0, ActorStateEffect *effect) {
     Game1D6E80SpawnDesc desc;
@@ -393,7 +393,7 @@ void *func_151AA48C(Actor *arg0, ActorStateEffect *effect) {
     desc.field34 = 0.5f;
     link.base = 0.2f;
     link.amplitude = 0.3f;
-    result = func_15134DAC(&desc, 0x18);
+    result = blood_spray_create(&desc, 0x18);
     if (result != 0) {
         memcpy(result + 1, &link, 0x18);
     }
@@ -540,7 +540,7 @@ void func_151AAB50(BloodSprayEffect *arg0) {
 
     temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
     temp_v0->effectA = 0;
-    func_151352EC(arg0);
+    blood_spray_free_later(arg0);
 }
 
 void func_151AAB78(BloodSprayEffect *arg0) {
@@ -548,7 +548,7 @@ void func_151AAB78(BloodSprayEffect *arg0) {
 
     temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
     temp_v0->effectA = 0;
-    func_1513530C(arg0);
+    blood_spray_free(arg0);
 }
 s32 func_151AABA0(BloodSprayEffect *arg0) {
     s32 var_v1;
@@ -565,11 +565,11 @@ typedef struct Game1D6E80ImpactHit {
     u8 geometry[0x20];
 } Game1D6E80ImpactHit;
 
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 u8 func_151D8E20(void);
 s32 collision_search_ground(void *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
-void func_151DBCBC(u8, f32, s16, s32, f32 *, u8, s32);
+void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
 void func_151AABC4(Actor *arg0, s32 arg1) {
     Vec3f joint;
@@ -591,7 +591,7 @@ void func_151AABC4(Actor *arg0, s32 arg1) {
             position.x = joint.x;
             position.y = hit.height;
             position.z = joint.z;
-            func_151DBCBC(color, 40.0f, 150, (s32)hit.geometry, &position.x, 255, 1);
+            liquid_ripple_create(color, 40.0f, 150, (s32)hit.geometry, &position.x, 255, 1);
             {
                 Game153CCCConfig config;
                 Game17CAF0AngleRanges angles;
@@ -620,7 +620,7 @@ void func_151AABC4(Actor *arg0, s32 arg1) {
                 config.unk_3C = 16;
                 config.unk_3E = 15;
                 config.unk_40 = 0;
-                func_15153F18(&angles, &config, &hit, 255, 1);
+                liquid_trail_emit(&angles, &config, &hit, 255, 1);
             }
         }
     }
@@ -703,9 +703,9 @@ void func_151AADF8(ActorStateEffect *effect) {
             descriptor.frame = 0;
             descriptor.alpha = 0x96;
             descriptor.intensity = 0xFF;
-            descriptor.red = D_800AB414[color][0];
-            descriptor.green = D_800AB414[color][1];
-            descriptor.blue = D_800AB414[color][2];
+            descriptor.red = gLiquidRippleColors[color][0];
+            descriptor.green = gLiquidRippleColors[color][1];
+            descriptor.blue = gLiquidRippleColors[color][2];
             descriptor.colorAlpha = 0xFF;
             descriptor.unk_18 = 0x440001;
             descriptor.unk_16 = 0;
@@ -713,7 +713,7 @@ void func_151AADF8(ActorStateEffect *effect) {
             firstRandom = random_u32();
             secondRandom = random_u32();
             thirdRandom = random_u32();
-            sub->effectC = func_1513C73C(&descriptor, 7, 1, (s32)effect->ground.points,
+            sub->effectC = quad_effect_create_on_triangle(&descriptor, 7, 1, (s32)effect->ground.points,
                                      position.x, position.y, position.z, scale, scale,
                                      (u8)(firstRandom & 0xFF), (u8)(((thirdRandom & 1) * 2) + (secondRandom & 1)),
                                      0x20, 0xFF, 1);
@@ -765,7 +765,7 @@ s32 func_151AB180(QuadEffect *arg0) {
     *(s32 *)((++temp_v0)[0] + 0x18) = 0;
     *(void **)(arg0 + 1) = 0;
     arg0->flags |= 2;
-    func_1513F6C0(arg0, 0, 0);
+    quad_effect_set_callbacks(arg0, 0, 0);
     return 0;
 }
 
@@ -789,7 +789,7 @@ void func_151AB1C4(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
     func_151AA264(object, &arg0->ground);
@@ -844,7 +844,7 @@ s32 func_151AB2C4(s32 arg0, ActorStateEffect *arg1) {
     packet.field_37 = 3;
     packet.field_38 = 0;
     packet.field_39 = 1;
-    result = func_1513418C(&packet.field_0C, 0xC, 0xFFU, 0);
+    result = blood_drip_create(&packet.field_0C, 0xC, 0xFFU, 0);
     if (result != NULL) {
         memcpy(result + 1, &packet, 0xC);
     }
@@ -954,7 +954,7 @@ u8 func_151AB6B8(BloodDripEffect *arg0) {
     return result;
 }
 /* Call context: sound_stop: unique active project prototype */
-/* Call context: func_151346EC: unique active project prototype */
+/* Call context: blood_drip_free_later: unique active project prototype */
 void sound_stop(s32, void *);
 
 void func_151AB788(void *arg0) {
@@ -967,10 +967,10 @@ void func_151AB788(void *arg0) {
         sound_stop(state->sound, arg0);
     }
     data->effectB = 0;
-    func_151346EC(arg0);
+    blood_drip_free_later(arg0);
 }
 /* Call context: sound_stop: unique active project prototype */
-/* Call context: func_1513470C: unique active project prototype */
+/* Call context: blood_drip_free: unique active project prototype */
 
 void func_151AB7D8(void *arg0) {
     Game1D6E80DropPayload *state;
@@ -982,7 +982,7 @@ void func_151AB7D8(void *arg0) {
         sound_stop(state->sound, arg0);
     }
     data->effectB = 0;
-    func_1513470C(arg0);
+    blood_drip_free(arg0);
 }
 void actor_request_timed_effect_handler();
 
@@ -1021,7 +1021,7 @@ void func_151AB854(ActorStateEffect *arg0) {
         if (object->playerIndex != 0xFF) {
             object->extension->unk66 = 0x1F4;
         }
-        func_15190770(&event, 0, arg0->unk_0C, arg0->link.group);
+        body_drip_create(&event, 0, arg0->unk_0C, arg0->link.group);
     }
 }
 void func_151AB920(s32 arg0, s32 arg1) {

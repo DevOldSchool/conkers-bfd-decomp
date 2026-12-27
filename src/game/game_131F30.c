@@ -105,7 +105,7 @@ typedef struct Game104C44State {
 } Game104C44State;
 typedef struct Game104C44Pair { f32 x, z; } Game104C44Pair;
 struct Game133190Object;
-struct Game133190Object *func_15105CE0(Game104C44Beam *, s32, u8, s32);
+struct Game133190Object *electric_arc_create(Game104C44Beam *, s32, u8, s32);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 s32 sound_stop_dynamic();
 s32 D_1000EF40(void *, s32, s32 *, s32, s32, s32, s16 *);
@@ -129,7 +129,7 @@ void func_15104C44(Game104C44Actor *arg0) {
         if (state->timer < 0) {
             sound_stop_dynamic(D_1000EF40, state->owner, 0);
         }
-        if (func_151464B8(state->shape) == 0) {
+        if (view_mask_is_hidden(state->shape) == 0) {
             state->pending += (0.19700001f + random_fraction() * 0.3f) * gFrameTimeStep;
             if (state->pending > 1.0f) {
                 Game104C44Beam beam;
@@ -170,7 +170,7 @@ void func_15104C44(Game104C44Actor *arg0) {
                         beam.life = random_u32() % 13U + 8;
                         beam.color[3] = random_u32() % 156U + 0x64;
                         beam.count = random_u32() % 3U + 5;
-                        func_15105CE0(&beam, 0, arg0->unk_C, arg0->group);
+                        electric_arc_create(&beam, 0, arg0->unk_C, arg0->group);
                     }
                     state->pending -= 1.0f;
                 } while (state->pending > 1.0f);
@@ -246,7 +246,7 @@ void func_151050B0(TimedEffect *arg0) {
         timed_effect_send_event(NULL, 0x39);
         timed_effect_send_event(NULL, 0x4B);
     }
-    if (func_151464B8(spark->shape) == 0) {
+    if (view_mask_is_hidden(spark->shape) == 0) {
         spark->pending += (0.040000003f + random_fraction() * 0.07f) * gFrameTimeStep;
         if (spark->pending > 1.0f) {
             burst.scales[0] = 10.0f;
@@ -315,10 +315,10 @@ typedef struct Game131F30Emitter {
     Game131F30Part part;
 } Game131F30Emitter;
 
-s32 func_15102920(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
+s32 bullet_hole_create(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
 f32 random_fraction(void);
-void func_151C329C(void *, u8, s32);
-void func_15151D6C(Game151D6CConfig *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
+void spark_burst_create(void *, u8, s32);
+void model_effect_emit_from_surface(Game151D6CConfig *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
 
 void func_1510558C(Game131F30Emitter *arg0) {
     Game131F30Part *part;
@@ -336,17 +336,17 @@ void func_1510558C(Game131F30Emitter *arg0) {
     fraction = random_fraction();
     random = random_u32();
     lifetime = random_u32() % 81U + 0x32;
-    func_15102920(fraction * 25.0f + 15.0f, ((random % 56U) + 0xC8) & 0xFF,
+    bullet_hole_create(fraction * 25.0f + 15.0f, ((random % 56U) + 0xC8) & 0xFF,
                   &part->surface, &part->position, lifetime, 1, 1,
                   part->flags, arg0->mode, arg0->group);
     flags = part->flags;
     if ((flags & 0x1F) == 9) {
         if (random_fraction() < 0.4f) {
-            func_151C329C(&part->position, arg0->mode, arg0->group);
+            spark_burst_create(&part->position, arg0->mode, arg0->group);
         }
     } else {
         if (random_fraction() < 0.1f) {
-            func_151C329C(&part->position, arg0->mode, arg0->group);
+            spark_burst_create(&part->position, arg0->mode, arg0->group);
         }
         if (random_fraction() < 0.4f) {
             work.color = D_800A23A4;
@@ -368,7 +368,7 @@ void func_1510558C(Game131F30Emitter *arg0) {
             work.descriptor.sizeBase = 0.060000002f;
             work.descriptor.sizeRange = 0.142f;
             work.descriptor.spinRange = 25.777f;
-            func_15151D6C(&work.descriptor, &work.color, &work.factor, 1, arg0->mode, arg0->group);
+            model_effect_emit_from_surface(&work.descriptor, &work.color, &work.factor, 1, arg0->mode, arg0->group);
         }
     }
 }
@@ -415,9 +415,9 @@ typedef struct Game131F30Motion {
     s8 field38, field39;
 } Game131F30Motion;
 
-void func_151432BC(void *, f32 *, f32 *, f32 *, f32 *);
+void zone_random_ground_point(void *, f32 *, f32 *, f32 *, f32 *);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1515C2F0(TrailEffectParams *, void *, s32, s32, u8, s32);
+void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
 void func_151058B4(TimedEffect *arg0) {
     f32 count;
@@ -428,7 +428,7 @@ void func_151058B4(TimedEffect *arg0) {
     f32 upper;
     f32 lower;
 
-    if (func_151464B8(((Game131F30Handle *)(arg0 + 1))->visibility) == 0) {
+    if (view_mask_is_hidden(((Game131F30Handle *)(arg0 + 1))->visibility) == 0) {
         handle = (Game131F30Handle *)(arg0 + 1);
         count = (random_fraction() * 0.0013f + 0.0018999999f) * handle->scale;
         if (count > 1.0f) {
@@ -462,27 +462,27 @@ void func_151058B4(TimedEffect *arg0) {
             do {
                 motion.field1A = random_u32() % 101U + 0x9B;
                 spawn.capacity = (random_u32() & 3) + 3;
-                func_151432BC(handle->shape, &spawn.position.x, &spawn.position.z, &upper, &lower);
+                zone_random_ground_point(handle->shape, &spawn.position.x, &spawn.position.z, &upper, &lower);
                 spawn.timer = random_u32() % 31U + 0x1E;
                 motion.size = random_fraction() * 10.13f + 7.3999996f;
                 math_spherical_to_vector(random_u32() & 0xFF, random_u32() % 22U - 0x36,
                               random_fraction() * 20.0f + 30.0f, &motion.velocity);
                 motion.spread = random_fraction() * 1.4860001f + -3.048f;
-                func_1515C2F0((TrailEffectParams *)&spawn, NULL, (s32)m, 0,
+                colored_trail_create((TrailEffectParams *)&spawn, NULL, (s32)m, 0,
                               arg0->unk_0C, arg0->link.group);
                 count -= 1.0f;
             } while (count > 1.0f);
         }
     }
 }
-void func_1508B20C(f32, f32, f32, s32);
+void bot_add_danger_area(f32, f32, f32, s32);
 
 void func_15105BC8(TimedEffect *arg0) {
     s16 *shape;
 
     if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {
         shape = ((Game131F30Handle *)(arg0 + 1))->shape;
-        func_1508B20C((f32)shape[0], (f32)shape[1],
+        bot_add_danger_area((f32)shape[0], (f32)shape[1],
                        (f32)shape[2], 0x43FA0000);
     }
 }

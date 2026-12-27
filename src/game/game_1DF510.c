@@ -186,7 +186,7 @@ void func_151B2348(void *owner) {
     request.field2C = -0.02f;
     request.field30 = 0.70000005f;
     slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
-    slots->effects[2] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
+    slots->effects[2] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[2] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[2])->link, &pair, 0x30U);
     }
@@ -207,7 +207,7 @@ void func_151B2348(void *owner) {
     request.end.z = actor->z_position;
     request.drawIndex = 0;
     request.angle = 170.0f;
-    slots->effects[1] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
+    slots->effects[1] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
     }
@@ -227,7 +227,7 @@ void func_151B2348(void *owner) {
     request.end.y = actor->y_position;
     request.end.z = actor->z_position;
     request.drawIndex = 0;
-    slots->effects[0] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
+    slots->effects[0] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[0] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
     }
@@ -269,7 +269,7 @@ void func_151B2690(void *owner) {
     request.field2C = -0.01185f;
     request.field30 = 0.71300006f;
     slots = (Game1DF510Grip *)((TimedEffect *)owner + 1);
-    slots->effects[1] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
+    slots->effects[1] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[1] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[1])->link, &pair, 0x30U);
     }
@@ -277,7 +277,7 @@ void func_151B2690(void *owner) {
     pair.first.offset = D_800AA32C;
     pair.second.offset = D_800AA374;
     request.drawIndex = 1;
-    slots->effects[0] = func_151B30B0(&request, 0.0015f, 0x30, 0xFF, 0);
+    slots->effects[0] = holten_rope_create(&request, 0.0015f, 0x30, 0xFF, 0);
     if (slots->effects[0] != NULL) {
         memcpy(&((HoltenRopeEffect *)slots->effects[0])->link, &pair, 0x30U);
     }

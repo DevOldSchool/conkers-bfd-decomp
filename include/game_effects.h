@@ -18,7 +18,7 @@
  * nor was any seen to touch the unk_NN arrays.
  */
 
-/* What func_151462C8 needs to light an effect: a set of lights for each view. */
+/* What effect_draw_lights needs to light an effect: a set of lights for each view. */
 typedef struct EffectLights {
     s32 maxLights;
     u8 count;
@@ -63,7 +63,7 @@ typedef struct SweepEffect {
     f32 speed;              // units per 1/60 s
     f32 startY;             // position.y at the start; nothing reads it
     struct Actor *targetActor;  // target follows this actor while it is not NULL
-    s32 unk_40;             // handed to func_151C229C for each shot
+    s32 unk_40;             // handed to bullet_create for each shot
     s32 overrunTimer;       // time left, in 1/60 s, after the point has passed an actor; 0 before
     u8 index;               // in D_800D99D0; also 0 when all eight places were taken, and then the object is not in the table
     u8 unk_49;
@@ -83,20 +83,20 @@ typedef struct TrailEffect {
     Vec3f position;
     s16 timer;
     u16 flags;              // bit 0: count the timer down
-    s32 callbackSet;        // row of D_8008A2F0, D_8008A340 and D_8008A390
-    s8 updateCallback3;     // row of D_8008A284, -1 for none
+    s32 callbackSet;        // row of gTrailEffectFreeLaterCallbacks, gTrailEffectFreeCallbacks and gTrailEffectEventCallbacks
+    s8 updateCallback3;     // row of gTrailEffectUpdateCallbacks3, -1 for none
     u8 capacity;            // points in the ring
     u8 unk_26[2];
     s32 unk_28;
     s8 count;
     s8 tail;                // the oldest point
     s8 head;                // the next free place
-    u8 updateCallback;              // row of D_8008A200
-    u8 updateCallback2;              // row of D_8008A23C
-    u8 drawCallback;              // row of D_8008A2A4
+    u8 updateCallback;              // row of gTrailEffectUpdateCallbacks
+    u8 updateCallback2;              // row of gTrailEffectUpdateCallbacks2
+    u8 drawCallback;              // row of gTrailEffectDrawCallbacks
     u8 unk_32[2];
     EffectLights lights;
-    Vec3f unk_54;           // where func_151462C8 takes the light for
+    Vec3f unk_54;           // where effect_draw_lights takes the light for
     Game71820Hit ground;
     void *buffers[4];
     void *points;           // the ring, `capacity` entries, after the payload
@@ -110,7 +110,7 @@ typedef struct TrailEffectParams {
     s16 timer;
     u16 flags;              // 0x40: effect type 0x4D instead of 0x22
     s32 callbackSet;
-    s8 updateCallback3;     // row of D_8008A284, -1 for none
+    s8 updateCallback3;     // row of gTrailEffectUpdateCallbacks3, -1 for none
     u8 capacity;
     u8 unk_16[2];
     s32 unk_18;
@@ -141,11 +141,11 @@ typedef struct TrailMotion {
     u8 alpha;
     s16 fadeOutStart;       // once the timer is below this, alpha is at most timer * fadeOutRate
     s16 fadeOutRate;
-    u8 update;              // row of D_8008A3E0
-    u8 callback;            // row of D_8008A3F8
-    u8 endCallback;         // row of D_8008A42C
-    u8 hitCallback;         // row of D_8008A430
-    u8 hitCallback3;        // row of D_8008A450, used instead when ground.active is 3
+    u8 update;              // row of gTrailMotionUpdateCallbacks
+    u8 callback;            // row of gTrailMotionUpdateCallbacks2
+    u8 endCallback;         // row of gTrailMotionEndCallbacks
+    u8 hitCallback;         // row of gTrailMotionHitCallbacks
+    u8 hitCallback3;        // row of gTrailMotionWaterHitCallbacks, used instead when ground.active is 3
     u8 unk_25;              // the ninth argument of trail_effect_create_with_motion; nothing reads it
     u8 unk_26[2];
     s32 renderFlags;
@@ -155,8 +155,8 @@ typedef struct TrailMotion {
     s32 combineMode;        // row of D_800A4BA8
     s32 renderFlags2;
     s32 renderFlags3;
-    s8 primMode;            // see func_151441A4
-    s8 envMode;             // see func_151442FC
+    s8 primMode;            // see effect_get_prim_color
+    s8 envMode;             // see effect_get_env_color
     u8 unk_46[2];
 } TrailMotion;              // size 0x48
 
@@ -170,7 +170,7 @@ typedef struct QuadEffect {
     s32 flags;              // bit 0: count the timer down
     s16 timer;
     u8 texture;
-    u8 callbackSet;         // row of D_80089EE8 and D_80089EF0
+    u8 callbackSet;         // row of gQuadEffectFreeLaterCallbacks and gQuadEffectFreeCallbacks
     s32 frame;
     s32 frameSpeed;
     u8 alpha;
@@ -189,11 +189,11 @@ typedef struct QuadEffect {
     s16 fadeRate;
     u8 unk_3E[2];
     u8 vertices[0x40];
-    u8 updateCallback;      // row of D_80089C70, 0 for none
-    u8 expiredCallback;     // row of D_80089CA8, 0 for none
+    u8 updateCallback;      // row of gQuadEffectUpdateCallbacks, 0 for none
+    u8 expiredCallback;     // row of gQuadEffectExpiredCallbacks, 0 for none
     u8 unk_82[2];
     EffectLights lights;
-    Vec3f unk_A4;           // where func_151462C8 takes the light for
+    Vec3f unk_A4;           // where effect_draw_lights takes the light for
 } QuadEffect;               // size 0xB0
 
 /* Types 0x1C, 0x49 and 0x56, game_169510.c. A textured quad; its update and vertex callbacks decide what unk_40 and unk_4C mean. */
@@ -204,7 +204,7 @@ typedef struct BeamEffect {
     s32 active;             // bit 0: update and draw
     s32 unk_14;
     u8 texture;
-    u8 callbackSet;         // row of D_80089EF8 and D_80089F2C
+    u8 callbackSet;         // row of gBeamEffectFreeLaterCallbacks and gBeamEffectFreeCallbacks
     u16 modes;
     s16 timer;
     u8 unk_1E;
@@ -231,10 +231,10 @@ typedef struct BeamEffect {
     s32 unk_68;
     s16 fadeTime;
     s16 fadeRate;
-    u8 updateCallback;      // row of D_80089CB8, 0 for none
-    u8 updateCallback2;     // row of D_80089D60
-    u8 expiredCallback;     // row of D_80089E10
-    u8 vertexCallback;      // row of D_80089E1C
+    u8 updateCallback;      // row of gBeamEffectUpdateCallbacks, 0 for none
+    u8 updateCallback2;     // row of gBeamEffectUpdateCallbacks2
+    u8 expiredCallback;     // row of gBeamEffectExpiredCallbacks
+    u8 vertexCallback;      // row of gBeamEffectVertexCallbacks
     u8 unk_74;
     u8 unk_75[3];
     Game71820Hit ground;
@@ -247,9 +247,9 @@ typedef struct BeamEffect {
 /* What the makers of a LightEffect are given. light_effect_create_with_light copies the six bytes to `settings`. */
 typedef struct LightSettings {
     u8 flags;               // bit 0: count the timer down and end with it; bit 1: destroying the effect frees the light too
-    s8 updateCallback;      // row of D_8008B0F0, -1 for none
+    s8 updateCallback;      // row of gLightEffectUpdateCallbacks, -1 for none
     s16 timer;              // in 1/60 s
-    u8 callbackSet;         // row of D_8008B150, D_8008B208 and D_8008B2B0
+    u8 callbackSet;         // row of gLightEffectEventCallbacks, gLightEffectFreeLaterCallbacks and gLightEffectFreeCallbacks
     u8 unk_05;
 } LightSettings;
 
@@ -269,7 +269,7 @@ typedef struct LightEffect {
 typedef struct LightOwner {
     struct Actor *actor;
     u8 uniqueId;
-    u8 eventCallback;              // row of D_8008B358 with callbackSet 0x15
+    u8 eventCallback;              // row of gLightEffectActorEventCallbacks with callbackSet 0x15
 } LightOwner;
 
 /* Payload of update row 2, and of row 18 after its LightOwner: the range moves to targets picked at random. */
@@ -302,19 +302,19 @@ typedef struct ModelEffect {
     s32 flags;
     s16 timer;
     u16 modelIndex;         // of the model resource that model_effect_create_with_params loads
-    u8 callbackSet;         // row of D_800899B0, D_800899D4 and D_800899F8
+    u8 callbackSet;         // row of gModelEffectFreeLaterCallbacks, gModelEffectFreeCallbacks and gModelEffectEventCallbacks
     u8 unk_69[3];
     s16 *visibility;
     u8 alpha;
-    u8 updateCallback;              // row of D_800898B0
-    u8 updateCallback2;              // row of D_80089914
-    u8 groundCallback;              // row of D_80089934
+    u8 updateCallback;              // row of gModelEffectUpdateCallbacks
+    u8 updateCallback2;              // row of gModelEffectUpdateCallbacks2
+    u8 groundCallback;              // row of gModelEffectGroundCallbacks
     u8 unk_74;              // row of D_80089970
-    u8 wallCallback;              // row of D_80089974
-    u8 expiredCallback;              // row of D_8008997C
+    u8 wallCallback;              // row of gModelEffectWallCallbacks
+    u8 expiredCallback;              // row of gModelEffectExpiredCallbacks
     u8 unk_77;              // row of D_80089988
-    u8 matrixCallback;              // row of D_8008998C
-    s8 drawCallback;              // row of D_800899A4, -1 for none
+    u8 matrixCallback;              // row of gModelEffectMatrixCallbacks
+    s8 drawCallback;              // row of gModelEffectDrawCallbacks, -1 for none
     u8 unk_7A;
     u8 unk_7B;
     struct Actor *actor;
@@ -373,10 +373,10 @@ typedef struct SpriteEffect {
     s16 *visibility;
     u8 unk_70;
     u8 unk_71;
-    s8 updateCallback;              // row of D_80089760, -1 for none
-    s8 expiredCallback;              // row of D_80089800, -1 for none
-    s8 drawCallback;              // row of D_80089804, -1 for none
-    u8 callbackSet;         // row of D_80089814, D_80089844 and D_80089878
+    s8 updateCallback;              // row of gSpriteEffectUpdateCallbacks, -1 for none
+    s8 expiredCallback;              // row of gSpriteEffectExpiredCallbacks, -1 for none
+    s8 drawCallback;              // row of gSpriteEffectDrawCallbacks, -1 for none
+    u8 callbackSet;         // row of gSpriteEffectFreeLaterCallbacks, gSpriteEffectFreeCallbacks and gSpriteEffectEventCallbacks
     u8 viewMask;
     u8 unk_77;
     s16 minSize;
@@ -404,11 +404,11 @@ typedef struct ActorStateEffect {
     Game71820Hit ground;    // what lies under the actor
 } ActorStateEffect;         // size 0x58
 
-/* Argument of func_1513B5E0, which copies it into the effect. */
+/* Argument of mesh_effect_create, which copies it into the effect. */
 typedef struct MeshEffectParams {
     u8 flags;               // 1: the effect ends when timer runs out, 2: only the views in viewMask draw it
-    s8 updateCallback;      // row of D_80089C18, -1 for none
-    s8 renderCallback;      // row of D_80089C28, -1 for none
+    s8 updateCallback;      // row of gMeshEffectUpdateCallbacks, -1 for none
+    s8 renderCallback;      // row of gMeshEffectDrawCallbacks, -1 for none
     u8 unk_03;
     s16 timer;
     u8 unk_06[2];
@@ -424,7 +424,7 @@ typedef struct MeshEffectParams {
     u8 unk_26[0xA];
     s32 unk_30;             // unk_30 and unk_34 tell asset_load_relocated which model to load
     s32 unk_34;
-    u8 kind;                // row of D_80089C44 and D_80089C54
+    u8 kind;                // row of gMeshEffectFreeLaterCallbacks and gMeshEffectFreeCallbacks
     u8 viewMask;            // one bit per view
     u8 unk_3A[2];
 } MeshEffectParams;         // size 0x3C
@@ -479,7 +479,7 @@ typedef struct ScreenEffect {
     u16 flags;
     s16 fadeTime;
     s16 fadeRate;
-    u8 eventCallback;              // row of D_8008AD04; func_151555AC also looks for effects by it
+    u8 eventCallback;              // row of gScreenEffectEventCallbacks; screen_effect_overlaps also looks for effects by it
     u8 env[4];              // this colour and prim: primMode and envMode pick which one is drawn as which
     u8 prim[4];
     u8 unk_33;
@@ -490,8 +490,8 @@ typedef struct ScreenEffect {
     s32 combineMode;        // row of D_800A4BA8
     s32 renderFlags2;
     s32 renderFlags3;
-    s8 primMode;            // see func_151441A4
-    s8 envMode;             // see func_151442FC
+    s8 primMode;            // see effect_get_prim_color
+    s8 envMode;             // see effect_get_env_color
     u8 unk_52[2];
     u8 view;
     u8 unk_55[3];
@@ -499,7 +499,7 @@ typedef struct ScreenEffect {
     f32 scaleT;
     f32 offsetS;
     f32 offsetT;
-    u8 unk_68;              // the low four bits: row of D_8008ACC8
+    u8 unk_68;              // the low four bits: row of gScreenEffectUpdateCallbacks
     u8 unk_69[7];
 } ScreenEffect;             // size 0x70
 
@@ -590,7 +590,7 @@ typedef struct ModelEffectParams {
     s32 soundHandle;
 } ModelEffectParams;        // size 0x7C
 
-/* Argument of beam_effect_create_with_colors, beam_effect_create, func_1513D594 and func_151407D0, copied into a BeamEffect from `texture` on. */
+/* Argument of beam_effect_create_with_colors, beam_effect_create, beam_effect_create_on_ground_with_lights and flare_beam_effect_create, copied into a BeamEffect from `texture` on. */
 typedef struct BeamEffectParams {
     u8 texture;
     u8 callbackSet;
@@ -622,7 +622,7 @@ typedef struct BeamEffectParams {
     s16 fadeRate;
 } BeamEffectParams;         // size 0x58
 
-/* Argument of func_1513C350, func_1513C650 and func_1513C73C, copied into a QuadEffect from `flags` on. */
+/* Argument of quad_effect_create, quad_effect_create_on_triangle_with_lights and quad_effect_create_on_triangle, copied into a QuadEffect from `flags` on. */
 typedef struct QuadEffectParams {
     s32 flags;
     s16 timer;
@@ -704,12 +704,12 @@ typedef struct TrailRenderParams {
     s32 combineMode;        // row of D_800A4BA8
     s32 renderFlags2;
     s32 renderFlags3;
-    s8 primMode;            // see func_151441A4
-    s8 envMode;             // see func_151442FC
+    s8 primMode;            // see effect_get_prim_color
+    s8 envMode;             // see effect_get_env_color
     u8 unk_1E[2];
 } TrailRenderParams;        // size 0x20
 
-/* First argument of func_15153F18: the direction of the pieces, each angle `rand % (range + 1) + base`. */
+/* First argument of liquid_trail_emit: the direction of the pieces, each angle `rand % (range + 1) + base`. */
 typedef struct Game17CAF0AngleRanges {
     s16 yawBase, yawRange;
     s16 pitchBase, pitchRange;
@@ -717,10 +717,10 @@ typedef struct Game17CAF0AngleRanges {
 
 /*
  * What the emitters of game_17CAF0.c are given. Each pair of members gives a value for every particle:
- * `rand % (range + 1) + base`, or `rand * range + base` in func_15151D6C.
+ * `rand % (range + 1) + base`, or `rand * range + base` in model_effect_emit_from_surface.
  */
 
-/* Argument of func_15152190. */
+/* Argument of model_effect_emit. */
 typedef struct Game152190Config {
     s32 countBase, countRange;
     Vec3f position;
@@ -730,7 +730,7 @@ typedef struct Game152190Config {
     f32 sizeBase, sizeRange, spinRange;
 } Game152190Config;         // size 0x3C
 
-/* Argument of func_15152B38. */
+/* Argument of colored_trail_emit. */
 typedef struct Game152B38Config {
     s32 countBase, countRange;
     Vec3f position;
@@ -750,7 +750,7 @@ typedef struct Game152B38Config {
     s8 unk_70, unk_71, unk_72, unk_73;
 } Game152B38Config;         // size 0x74
 
-/* Second argument of func_15153F18. */
+/* Second argument of liquid_trail_emit. */
 typedef struct Game153CCCConfig {
     Vec3f position;
     f32 magnitudeBase, magnitudeRange;
@@ -767,7 +767,7 @@ typedef struct Game153CCCConfig {
     s32 unk_40;
 } Game153CCCConfig;         // size 0x44
 
-/* Argument of func_15151D6C. */
+/* Argument of model_effect_emit_from_surface. */
 typedef struct Game151D6CConfig {
     s32 countBase, countRange;
     Vec3f position;
@@ -779,7 +779,7 @@ typedef struct Game151D6CConfig {
     f32 sizeBase, sizeRange, spinRange;
 } Game151D6CConfig;         // size 0x58
 
-/* Argument of func_1515080C. */
+/* Argument of model_effect_emit_each. */
 typedef struct Game15080CConfig {
     s32 countBase, countRange;
     Vec3f position;
@@ -800,18 +800,18 @@ typedef struct Game205C90EffectParams {
     s16 timer;
     u8 strength;            // what rumble_start_level gets for each view of viewMask
     u8 viewMask;            // one bit per view
-    s8 updateCallback;      // row of D_8008FCC0, -1 for none
+    s8 updateCallback;      // row of gRumbleEffectUpdateCallbacks, -1 for none
     u8 unk_07;
 } Game205C90EffectParams;   // size 8
 
-/* How types 0x21, 0x2E, 0x30, 0x32 and 0x46 begin, as far as func_1514E89C needs it. */
+/* How types 0x21, 0x2E, 0x30, 0x32 and 0x46 begin, as far as effect_control_active needs it. */
 typedef struct UpdatedEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
     s32 flags;              // bit 0: update
 } UpdatedEffect;
-/* Type 0x24, game_179F30.c: func_1514EBA4 makes it and actor_attach_effect puts it in the list of the actor that `object`
+/* Type 0x24, game_179F30.c: attached_effect_create makes it and actor_attach_effect puts it in the list of the actor that `object`
  * follows, Actor.attachedEffects. */
 typedef struct AttachedEffect {
     EffectLink link;
@@ -820,7 +820,7 @@ typedef struct AttachedEffect {
     void *object;           // an effect, or a PointLight for kind 0x18
     struct AttachedEffect *next;
     struct AttachedEffect *previous;
-    s16 kind;               // row of D_8008ABE8
+    s16 kind;               // row of gAttachedEffectKinds
     u8 unk_1E[2];
 } AttachedEffect;           // size 0x20
 
@@ -839,7 +839,7 @@ typedef struct EffectOwner {
     u8 unk_05[3];
 } EffectOwner;
 
-/* effects/holtenrope.c: func_151B30B0 makes it. */
+/* effects/holtenrope.c: holten_rope_create makes it. */
 typedef struct HoltenRopePoint {
     f32 x;
     f32 y;
@@ -869,7 +869,7 @@ typedef struct HoltenRopeEffect {
     f32 radius;
     f32 gain;
     f32 stiffness;
-    u8 field_44;            // row of D_8008FB68 and D_8008FB70
+    u8 field_44;            // row of gHoltenRopeEventCallbacks and gHoltenRopeFreeCallbacks
     u8 pad45[3];
     HoltenRopePoint points[10];
     f32 doubledRadiusSquared;
@@ -878,7 +878,7 @@ typedef struct HoltenRopeEffect {
     HoltenRopeLink link;
 } HoltenRopeEffect;
 
-/* game_1D5FD0.c: func_151A8B20 makes it and copies its argument to the first 0x28 bytes of `scatter`. Its tick calls
+/* game_1D5FD0.c: scatter_effect_create makes it and copies its argument to the first 0x28 bytes of `scatter`. Its tick calls
  * emitCallback for random points of a circle, or of the trigger zone `owner`. */
 typedef struct ScatterState {
     u8 flags;               // 1: emits, 2: in the zone, 4: only while `node` is in view, 8: no floor test
@@ -889,9 +889,9 @@ typedef struct ScatterState {
     f32 x, y, z;
     f32 value1C;
     f32 radius;
-    u8 pad24;               // 1: func_151A9024 passes events on
+    u8 pad24;               // 1: scatter_effect_event passes events on
     s8 testCallback;
-    s8 emitCallback;        // row of D_8008F970
+    s8 emitCallback;        // row of gScatterEffectEmitCallbacks
     u8 pad27;
     f32 time;
     f32 limit;
@@ -926,18 +926,18 @@ typedef struct Game16DC80Inner {
     f32 size;
     u16 value[4];
     u8 alpha[4];
-    u8 callbackSet;         // row of D_8008A02C, D_80089F9C and D_80089FE4
-    s8 field59;             // row of D_80089F90, -1 for none
+    u8 callbackSet;         // row of gFlareBeamEventCallbacks, gFlareBeamFreeLaterCallbacks and gFlareBeamFreeCallbacks
+    s8 field59;             // row of gFlareBeamVisibleCallbacks, -1 for none
 } Game16DC80Inner;
 
-/* game_16DC80.c: func_151407D0 makes it from a BeamEffect. */
+/* game_16DC80.c: flare_beam_effect_create makes it from a BeamEffect. */
 typedef struct FlareBeamEffect {
     BeamEffect beam;
     Game16DC80Inner flare;
     u8 unk_16C[4];
 } FlareBeamEffect;          // size 0x170
 
-/* What func_151AF6D4 and func_150CBF80 make through func_1513D668: a beam that grows until its timer has
+/* What func_151AF6D4 and func_150CBF80 make through beam_effect_create_on_ground: a beam that grows until its timer has
  * come down to `duration`. */
 typedef struct BeamSprayTail {
     s16 duration;
@@ -950,7 +950,7 @@ typedef struct BeamSprayEffect {
     BeamSprayTail tail;
 } BeamSprayEffect;          // size 0x130
 
-/* Type 0x28, effects/blood.c: func_1513418C(params, payload size, ...). Drips from a joint of an actor. */
+/* Type 0x28, effects/blood.c: blood_drip_create(params, payload size, ...). Drips from a joint of an actor. */
 typedef struct BloodDripEffect {
     EffectLink link;
     u8 unk_0C;
@@ -976,7 +976,7 @@ typedef struct BloodDripEffect {
     u8 unk_54[4];
 } BloodDripEffect;          // size 0x58
 
-/* Type 0x2A, effects/blood.c: func_15134908(params, payload size). Leaves particles behind a point that the caller moves. */
+/* Type 0x2A, effects/blood.c: blood_trail_create(params, payload size). Leaves particles behind a point that the caller moves. */
 typedef struct BloodTrailEffect {
     EffectLink link;
     u8 unk_0C;
@@ -988,16 +988,16 @@ typedef struct BloodTrailEffect {
     f32 rate;
     s16 lifetime;
     u8 flags;
-    u8 emitter;             // row of D_80089AFC
+    u8 emitter;             // row of gBloodTrailImpactCallbacks
     u8 callbackSet;
-    s8 callback;            // row of D_80089B18, -1 for none
+    s8 callback;            // row of gBloodTrailUpdateCallbacks, -1 for none
     u8 unk_2A[2];
     Vec3f previous;         // the point of the last update
     f32 inverseDiameter;
     f32 accumulator;
 } BloodTrailEffect;         // size 0x40
 
-/* Type 0x29, effects/blood.c: func_15134DAC(params, payload size). Sprays between two points that hang on a joint of an actor. */
+/* Type 0x29, effects/blood.c: blood_spray_create(params, payload size). Sprays between two points that hang on a joint of an actor. */
 typedef struct BloodSprayEffect {
     EffectLink link;
     u8 unk_0C;
@@ -1016,9 +1016,9 @@ typedef struct BloodSprayEffect {
     s16 unk_40;
     s16 timer;
     u16 unk_44;
-    s8 unk_46;              // row of D_80089B1C, -1 for none
+    s8 unk_46;              // row of gBloodSprayUpdateCallbacks, -1 for none
     s8 shapeCallback;              // row of D_80089B38, -1 for none
-    s8 scaleCallback;              // row of D_80089B5C, -1 for none
+    s8 scaleCallback;              // row of gBloodSprayPowerCallbacks, -1 for none
     u8 unk_49[3];
     f32 rate;
     u8 callbackSet;
@@ -1033,14 +1033,14 @@ typedef struct BloodSprayEffect {
     u8 unk_7C[4];
 } BloodSprayEffect;         // size 0x80
 
-/* Types 0x36, 0x4C and 0x5B, game_1844C0.c: func_15157010 allocates it. An animated model. */
+/* Types 0x36, 0x4C and 0x5B, game_1844C0.c: animated_model_effect_create allocates it. An animated model. */
 typedef struct AnimatedModelEffect {
     EffectLink link;
     u8 unk_0C;
     u8 unk_0D[3];
     u8 flags;               // bit 0: count the timer down; 0x20: fade out at the end
-    s8 updateCallback;      // row of D_8008AD90, -1 for none
-    s8 updateCallback2;     // row of D_8008ADA0, -1 for none
+    s8 updateCallback;      // row of gAnimatedModelEffectUpdateCallbacks, -1 for none
+    s8 updateCallback2;     // row of gAnimatedModelEffectUpdateCallbacks2, -1 for none
     s8 unk_13;
     s8 unk_14;
     u8 unk_15;
@@ -1103,8 +1103,8 @@ typedef struct FlatQuadEffect {
     u8 unk_20[4];
     u8 unk_24[4];
     u8 unk_28;
-    u8 primMode;            // see func_151441A4
-    u8 envMode;             // see func_151442FC
+    u8 primMode;            // see effect_get_prim_color
+    u8 envMode;             // see effect_get_env_color
     u8 renderMode;          // row of gRenderModes
     u8 unk_2C;
     u8 unk_2D[3];
@@ -1129,7 +1129,7 @@ typedef struct JointEmitterEffect {
     s16 timer;
     u8 timerFlags;          // bit 0: count the timer down
     s8 callback;            // -1 for none
-    u8 table;               // which emitters run; func_1518E37C changes it
+    u8 table;               // which emitters run; joint_emitter_set_table changes it
     u8 unk_23;
     f32 unk_24;
     s32 unk_28;
@@ -1146,7 +1146,7 @@ typedef struct JointEmitterEffect {
 
 struct ParticleListEffect;
 
-/* Type 0x3D, game_1FFF60.c: func_151D2BA4 allocates it. A particle that follows a joint of an actor, in the list of a ParticleListEffect. */
+/* Type 0x3D, game_1FFF60.c: listed_particle_create allocates it. A particle that follows a joint of an actor, in the list of a ParticleListEffect. */
 typedef struct ListedParticleEffect {
     EffectLink link;
     u8 unk_0C;
@@ -1160,7 +1160,7 @@ typedef struct ListedParticleEffect {
     s16 timer;
     u8 flags;
     s8 updateCallback;
-    s8 endCallback;         // row of D_8008FC48, -1 for none
+    s8 endCallback;         // row of gListedParticleEndCallbacks, -1 for none
     u8 unk_2B;
     BeamEffect *effect;     // the quad that is drawn; ends with this
     struct ParticleListEffect *list;
@@ -1169,7 +1169,7 @@ typedef struct ListedParticleEffect {
     struct ListedParticleEffect *prev;
 } ListedParticleEffect;     // size 0x48
 
-/* Type 0x3E, game_1FFF60.c: func_151D2F00 allocates it. Emits particles on an actor and holds the list of them. */
+/* Type 0x3E, game_1FFF60.c: particle_list_create allocates it. Emits particles on an actor and holds the list of them. */
 typedef struct ParticleListEffect {
     EffectLink link;
     u8 unk_0C;
@@ -1179,11 +1179,11 @@ typedef struct ParticleListEffect {
     u8 unk_15;
     s16 timer;
     u8 flags;               // bit 0: count the timer down; bit 1: the actor is drawn
-    s8 updateCallback;      // row of D_8008FC4C, -1 for none
-    s8 shownCallback;       // row of D_8008FC50, when bit 1 of flags is set
-    s8 hiddenCallback;      // row of D_8008FC54, when it is cleared
-    s8 expiredCallback;     // row of D_8008FC58, -1 for none
-    u8 callbackSet;         // row of D_8008FC5C and D_8008FC64
+    s8 updateCallback;      // row of gParticleListUpdateCallbacks, -1 for none
+    s8 shownCallback;       // row of gParticleListShownCallbacks, when bit 1 of flags is set
+    s8 hiddenCallback;      // row of gParticleListHiddenCallbacks, when it is cleared
+    s8 expiredCallback;     // row of gParticleListExpiredCallbacks, -1 for none
+    u8 callbackSet;         // row of gParticleListFreeCallbacks and gParticleListEventCallbacks
     u8 unk_1E[2];
     s16 count;
     u8 unk_22[2];
@@ -1249,7 +1249,7 @@ typedef struct Game1BDC20Emitter {
     s16 lifeRange;
 } Game1BDC20Emitter;
 
-/* Emitter data of src/game/game_1BA670.c, which func_1518D6E0 walks from D_8008D5E0: a record gives rows of
+/* Emitter data of src/game/game_1BA670.c, which joint_emitter_update walks from D_8008D5E0: a record gives rows of
  * emitter pointers and id groups, an emitter its points and its definition. The data is in
  * src/game/data/game_data_8008D690.c. */
 typedef struct Game1BA670Def {
@@ -1318,7 +1318,7 @@ typedef struct Game1EC390Kinds {
     s32 values[10];
 } Game1EC390Kinds;
 
-/* D_800A636C: the emitter preset of func_1515A974, 0x34 bytes. rate and randomRate go to the emitter descriptor; the
+/* D_800A636C: the emitter preset of bubble_emitter_create_for_zone, 0x34 bytes. rate and randomRate go to the emitter descriptor; the
  * rest is copied to its payload, which func_1515AA84 and func_1515AB88 read. */
 typedef struct Game1865D0EmitterPreset {
     f32 rate;
@@ -1339,15 +1339,15 @@ typedef struct Game1865D0EmitterPreset {
     u8 pad31[3];        // zero, copied but not read
 } Game1865D0EmitterPreset;
 
-/* What a bounce does; the last argument of the D_80089874 callbacks. */
+/* What a bounce does; the last argument of the gSpriteEffectLandingCallbacks callbacks. */
 typedef struct Game15D730Bounce {
     u8 flags;
-    s8 callback;            // row of D_80089874, -1 for none
+    s8 callback;            // row of gSpriteEffectLandingCallbacks, -1 for none
     u8 unk_02[2];
     f32 speed;              // factor for the velocity after it
 } Game15D730Bounce;
 
-/* The payload of the sprites that func_15131AFC and func_15131B3C slow down and func_151319C4 lets hit the ground
+/* The payload of the sprites that sprite_effect_damp_vertical_and_test_landing and sprite_effect_damp_horizontal_and_test_landing slow down and func_151319C4 lets hit the ground
  * (update rows 0x1C and 0x1D). func_151C5F44 makes one with row 0x1D. */
 typedef struct Game15D730FallPayload {
     f32 damping;
@@ -1356,7 +1356,7 @@ typedef struct Game15D730FallPayload {
 } Game15D730FallPayload;
 
 /* Two bytes copied as one halfword: the hiddenParts bit of each side in D_800A1810 (func_150F16DC),
- * a byte per kind of flare in D_8008D004, D_8008D008 and D_8008D00C (func_1517E28C). */
+ * a byte per kind of flare in D_8008D004, D_8008D008 and D_8008D00C (flares_draw). */
 typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
 
 /* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */
@@ -1405,7 +1405,7 @@ typedef struct Game1BC650CreatePacket {
     u8 pad5B;
 } Game1BC650CreatePacket;
 
-/* Types 5 and 0x42, func_15167D84(params, kind, payload size, end callback, ...): a small moving picture. */
+/* Types 5 and 0x42, moving_effect_create(params, kind, payload size, end callback, ...): a small moving picture. */
 typedef struct Game1944C0MovingEffect {
     EffectLink link;
     u8 unk_0C[4];
@@ -1433,7 +1433,7 @@ typedef struct Game1944C0MovingEffect {
     u8 unk_49[7];
 } Game1944C0MovingEffect;   // size 0x50
 
-/* Argument of func_15167D84, copied into a Game1944C0MovingEffect from `source` on. */
+/* Argument of moving_effect_create, copied into a Game1944C0MovingEffect from `source` on. */
 typedef struct Game1944C0MovingEffectParams {
     struct TextureSource *source;
     s32 unk_04;
@@ -1471,7 +1471,7 @@ typedef struct CharacterFireDamage {
     struct Actor *source;
 } CharacterFireDamage;
 
-/* D_800A74D4: the one effect kind of func_1518F45C (game_1BC650), which copies the whole struct to a local and passes
+/* D_800A74D4: the one effect kind of joint_emitter_send_event (game_1BC650), which copies the whole struct to a local and passes
  * the address of value as a list of length 1 to effect_send_event. */
 typedef struct Game1BC650DispatchDescriptor {
     s32 value;
@@ -1567,7 +1567,7 @@ typedef struct Game1D6570Preset {
 } Game1D6570Preset;
 
 /* The callback tables of the particle emitter code that stand with those presets (game_data_8008F980.c). Each type
- * is the call its one reader makes: func_151A8CEC of game_1D5FD0 calls D_8008F980[testCallback](effect) and tests
+ * is the call its one reader makes: scatter_effect_update of game_1D5FD0 calls gScatterEffectTestCallbacks[testCallback](effect) and tests
  * the result; func_151A9060 of game_1D6510 calls D_8008F984[callbackIndex](effect, callbackIndex) and uses no result;
  * func_151A9834 of game_1D6570 calls D_8008FA60[kind](position, surface, value, kind byte, value). */
 struct ScatterEffect;
@@ -1593,11 +1593,11 @@ typedef struct GameFF0E0Placement {
 } GameFF0E0Placement;
 
 /* One row of D_8008A0B4, game_16EE20.c: an effect that the selector callback of an actor's model (D_8008A084) can ask
- * for. func_15141E38 makes a timed object for it (timer_callback_object_create) and attaches it to the actor with id 0x1A;
- * func_15141A7C then calls handler(actor, its own second argument, the object's timer) for every such object. */
+ * for. actor_start_effect_handler makes a timed object for it (timer_callback_object_create) and attaches it to the actor with id 0x1A;
+ * actor_start_ground_effect then calls handler(actor, its own second argument, the object's timer) for every such object. */
 typedef struct ActorEffectHandler {
-    void (*handler)();      // no parameter list: func_15141A7C calls it with three arguments in its loop and with four directly
-    s32 timer;              // what func_15141E38 sets the object's timer to; when not positive, func_15141A7C makes no object and calls handler(actor, its second argument, 0, effect index) at once
+    void (*handler)();      // no parameter list: actor_start_ground_effect calls it with three arguments in its loop and with four directly
+    s32 timer;              // what actor_start_effect_handler sets the object's timer to; when not positive, actor_start_ground_effect makes no object and calls handler(actor, its second argument, 0, effect index) at once
 } ActorEffectHandler;
 
 /* The payload of the models that func_151A6F00 throws; func_151A7908 frees the linked effect. */
@@ -1670,7 +1670,7 @@ typedef struct Game127060BurstGlow {
     u8 pad15[3];
 } Game127060BurstGlow;
 
-/* The payload of the beams of func_15102B38, held between two joints of an actor. */
+/* The payload of the beams of muzzle_flash_create, held between two joints of an actor. */
 typedef struct Game130240Link {
     EffectOwner owner;
     s32 matrixOffset;
@@ -1818,7 +1818,7 @@ typedef struct Game1944C0AnimatedEffect {
     u8 pad1E[4];
     s8 fade;
     u8 alpha;
-    u8 callback;            // row of D_8008CA20
+    u8 callback;            // row of gAnimatedEffectUpdateCallbacks
     u8 unk_25;
 } Game1944C0AnimatedEffect;
 
@@ -1869,7 +1869,7 @@ typedef struct Game196DB0RenderEffect {
     s16 height;
     u16 start_s;
     u16 start_t;
-    s8 callback;            // row of D_8008CA20, 0 for none
+    s8 callback;            // row of gAnimatedEffectUpdateCallbacks, 0 for none
     u8 frameCount;
     u8 red, green, blue, alpha;
     u8 mode, material, blend, flags;
@@ -1889,7 +1889,7 @@ typedef struct Game97AA0Packet {
     s32 animations[2];      // animationId of the actor while the effect lasts
 } Game97AA0Packet;
 
-/* Type 0x32, game_1890A0.c: func_1515BE50 allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
+/* Type 0x32, game_1890A0.c: actor_velocity_effect_create allocates it, attached to its actor as kind 0x16. Measures how the actor moves. */
 typedef struct Game1890A0Effect {
     EffectLink link;
     u8 padC[4];
@@ -1962,7 +1962,7 @@ typedef struct Game3E890Controller {
     LightEffect *light;
 } Game3E890Controller;
 
-/* Payload of an effect of type 0x3F: func_151D5404 copies it behind the effect, func_151D8C00 reads it. */
+/* Payload of an effect of type 0x3F: explosion_rumble_create copies it behind the effect, rumble_effect_update_distance reads it. */
 typedef struct Game200930EventPayload {
     Vec3f position;
     f32 value1;             // full strength up to this distance
@@ -1985,7 +1985,7 @@ typedef struct AttachedEffectPacket {
     u8 field_18;
 } AttachedEffectPacket;
 
-/* Payload of a screen effect with update row 13 of D_8008ACC8; func_150CF800 makes it, func_150CFC60 moves the picture with it. */
+/* Payload of a screen effect with update row 13 of gScreenEffectUpdateCallbacks; func_150CF800 makes it, func_150CFC60 moves the picture with it. */
 typedef struct GameFC9E0Motion {
     f32 x, y;               // velocity
     f32 z;                  // added to the velocity y
@@ -2019,7 +2019,7 @@ typedef struct Game1944C0SpritePacket {
     s16 unk_9E;
     u8 texture;             // row of D_8008CA4C
     u8 unk_A1;
-    s8 callback;            // row of D_8008C9C8, -1 for none
+    s8 callback;            // row of gMovingEffectUpdateCallbacks, -1 for none
     s8 unk_A3;
     u8 alpha;
     u8 unk_A5[3];
@@ -2046,7 +2046,7 @@ typedef struct CharacterFlamethrowerListNode {
     struct CharacterFlamethrowerListNode *previous;
 } CharacterFlamethrowerListNode;
 
-/* A panel of the list at D_800E08E8; func_15195984 makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
+/* A panel of the list at D_800E08E8; texture_scroll_create makes it. An object with the update of func_150C7968 keeps one in unk_7C. */
 typedef struct CharacterFlamethrowerPanel {
     CharacterFlamethrowerListNode links;
     s16 identity;
@@ -2065,7 +2065,7 @@ typedef struct CharacterFlamethrowerPanel {
     u8 unk_3A[2];
 } CharacterFlamethrowerPanel;
 
-/* Payload of a FlareBeamEffect with update row 2 of D_80089CB8, func_1518A094, that func_15189FF0 makes: both ends follow a joint of an actor. */
+/* Payload of a FlareBeamEffect with update row 2 of gBeamEffectUpdateCallbacks, func_1518A094, that func_15189FF0 makes: both ends follow a joint of an actor. */
 typedef struct Game18A094Inner {
     f32 posA[3];
     f32 posB[3];

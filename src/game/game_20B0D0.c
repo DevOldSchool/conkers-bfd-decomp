@@ -696,7 +696,7 @@ loaded:
 }
 void music_stop(s32, s32);
 void voice_play(s32, s32, s32);
-u16 func_1000EA94(s32);
+u16 music_play_sound_option(s32);
 void options_request_save(void);
 s32 actor_find_script_command(s32, s32);
 void *actor_find_by_id(u8);
@@ -746,7 +746,7 @@ void menu_update_options(void) {
         if (gOptionCursor == 9 && (gMenuState->buttons & 0xC)) {
             sound_apply_output_option();
             music_stop(gMenuMusic, 0);
-            gMenuMusic = func_1000EA94(D_800E0BE9);
+            gMenuMusic = music_play_sound_option(D_800E0BE9);
         }
         buttons = gMenuState->buttons;
         if ((buttons & 0x10) && gOptionCursor == 0x15 && gMenuMarkerMove == 0.0f) {

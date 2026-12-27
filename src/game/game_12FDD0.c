@@ -8,11 +8,11 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_directly_called_families.md
  */
 
-s32 func_1510F8CC(s32);
-void *func_1513C650(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32,
+s32 material_get_kind(s32);
+void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32, f32,
     u8, u8, s32, s32, s32, u8, s32);
 
-void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
+void *bullet_hole_create(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     void *result;
     QuadEffectParams particle;
     s32 sp60;
@@ -21,7 +21,7 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
 
     particle.fadeTime = 0xA;
     particle.fadeRate = 0x19;
-    temp_v0 = func_1510F8CC(arg7);
+    temp_v0 = material_get_kind(arg7);
     particle.texture = 0x5C;
     switch (gLevel) {
     case LEVEL_W5_BANK:
@@ -66,7 +66,7 @@ void *func_15102920(f32 arg0, u8 alpha, s32 arg2, f32 *arg3, s16 lifetime, u8 ar
         sp60 = 0;
         sp5C = 0;
     }
-    result = func_1513C650(&particle, 0, 0, arg2, arg3[0], arg3[1],
+    result = quad_effect_create_on_triangle_with_lights(&particle, 0, 0, arg2, arg3[0], arg3[1],
         arg3[2], arg0, arg0, random_u32() & 0xFF,
         (random_u32() & 1) + ((random_u32() & 1) * 2), sp60, sp5C, 0,
         arg8, group);
@@ -118,7 +118,7 @@ void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, s32, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 void func_15103254(s32, s32, f32, s32, s32, u8, s32);
 
-void *func_15102B38(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
+void *muzzle_flash_create(Game12FDD0Object *actor, u8 arg1, Game12FDD0Copy3 *arg2,
     Game12FDD0Copy3 *arg3, Game12FDD0Copy2 *arg4, s16 lifetime, u8 alpha,
     f32 arg7, s32 arg8, u8 viewMask, s32 arg10, s16 part, u8 arg12,
     s32 group) {

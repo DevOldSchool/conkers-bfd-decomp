@@ -14,7 +14,7 @@ s32 func_150FB2E0(ScreenEffect *arg0) {
 }
 
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
-void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
+void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
 
 void func_150FB324(Actor *owner, s32 arg1, s32 group) {
@@ -50,5 +50,5 @@ void func_150FB324(Actor *owner, s32 arg1, s32 group) {
     }
     // RULE-EXCEPTION: byte read of the homed arg1, the reference reloads lbu 0xA7($sp) for each call; (u8)arg1 scores 690
     func_150FEC28(owner, 0xE, &vec68, &vec5C, &result94, ((u8 *)&arg1)[3], group);
-    func_151D4408(&result88, delta, matrix, owner, 1.0f, ((u8 *)&arg1)[3], group);
+    shell_casing_create(&result88, delta, matrix, owner, 1.0f, ((u8 *)&arg1)[3], group);
 }

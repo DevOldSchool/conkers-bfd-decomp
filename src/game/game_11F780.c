@@ -11,7 +11,7 @@ typedef struct {
 } Game11F780Work;
 
 s32 func_150F22D0(Game11F780Work *, Actor *, u8);
-void func_151C329C(Game11F780Work *, u8, s32);
+void spark_burst_create(Game11F780Work *, u8, s32);
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
@@ -58,6 +58,6 @@ void func_150F2390(Actor *arg0, s32 arg1, void *arg2) {
     temp_a3 = arg0;
     if (temp_a3->jointMatrices != NULL) {
         func_150F22D0(&sp1C, temp_a3, arg1);
-        func_151C329C(&sp1C, 0xFF, 0);
+        spark_burst_create(&sp1C, 0xFF, 0);
     }
 }

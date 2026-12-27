@@ -11,7 +11,7 @@
 
 void *func_1513BAE8(void);
 
-/* Two points that func_150E06D8 hands to func_15102B38 (the first also to matrix_transform_offsets), a row for each index.
+/* Two points that func_150E06D8 hands to muzzle_flash_create (the first also to matrix_transform_offsets), a row for each index.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A0F70[2] = { { 17.0f, 0.0f, 90.0f }, { -17.0f, 0.0f, 90.0f } };
@@ -57,7 +57,7 @@ void func_150E0348(Actor *arg0, u8 arg1, s32 group) {
     packet.sp45 = 0;
     packet.sp38 = 10.900001f;
     packet.sp3C = 0.23121f;
-    func_1513418C(&packet, 0, arg1, group);
+    blood_drip_create(&packet, 0, arg1, group);
 }
 /* Call context: random_u32: unique active declaration in the allowed source */
 /* Call context: random_fraction: unique active declaration in the allowed source */
@@ -121,7 +121,7 @@ void func_150E05F8(PlacedObject *arg0) {
     }
     arg0->alpha = var_v0;
 }
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 f32 random_fraction(void);
 
@@ -144,7 +144,7 @@ void func_150E06D8(Actor *actor, u8 arg1, u8 arg2, s32 group) {
                   (s32)&actor->jointMatrices[D_80088988], 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
-    func_15102B38((s32)actor, D_80088988,
+    muzzle_flash_create((s32)actor, D_80088988,
                    (s32)(D_800A0F70 + arg1),
                    (s32)(D_800A0F88 + arg1),
                    dimensions, (random_u32() % 3U) + 4,

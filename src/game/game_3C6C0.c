@@ -7,9 +7,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_single_function_units_up_to_256_bytes.md
  */
 
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_bronto_throat_init(void) {
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
-    func_15195AA8(D_800B0E04, D_80090298[8], 1, -1, 0, 1, 0, -8);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[8], 1, -1, 0, 0, 0, -8);
+    texture_scroll_add(D_800B0E04, D_80090298[8], 1, -1, 0, 1, 0, -8);
 }

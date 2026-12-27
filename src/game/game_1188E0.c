@@ -151,19 +151,19 @@ void func_150EB614(PlacedObject *arg0) {
     }
 }
 f32 random_fraction(void);
-void func_150E83AC(void *, s16, u8, s32);
-void *func_15164F0C(u8, u8, void *, u8, s32);
-void func_151D5514(void *, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void smoke_column_create(void *, s16, u8, s32);
+void *camera_shake_effect_create(u8, u8, void *, u8, s32);
+void explosion_sparks_create(void *, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 
 void func_150EB8C4(void) {
-    func_15164F0C(2, D_800BE9EB, NULL, 255, 1);
-    func_150E83AC((Vec3f *)&D_800A149C, (s16)(random_u32() % 62U + 120), 255, 1);
-    func_151D5514((Vec3f *)&D_800A1490, 255, 1);
-    func_151D3FF4((f32 *)&D_800A1490.x, 255, 1);
-    func_151541B8((Vec3f *)&D_800A1490, random_fraction() * 4.0f + 12.0f, 1.6409999f,
+    camera_shake_effect_create(2, D_800BE9EB, NULL, 255, 1);
+    smoke_column_create((Vec3f *)&D_800A149C, (s16)(random_u32() % 62U + 120), 255, 1);
+    explosion_sparks_create((Vec3f *)&D_800A1490, 255, 1);
+    explosion_light_create((f32 *)&D_800A1490.x, 255, 1);
+    model_effect_create_expanding((Vec3f *)&D_800A1490, random_fraction() * 4.0f + 12.0f, 1.6409999f,
                  (f32)(random_u32() % 56U + 200), 0.0f, 255, 1);
     {
         ModelEffectParams packet;
@@ -224,7 +224,7 @@ void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     position.y = ((s16 *)arg0)[1];
     position.z = ((s16 *)arg0)[2];
     step = ((s16 *)arg0)[4] * 0.5f;
-    func_150E83AC(&position, (s16)((random_u32() % 101U) + 0x12C),
+    smoke_column_create(&position, (s16)((random_u32() % 101U) + 0x12C),
                   arg1, group);
     event.flags = 1;
     event.timer = (random_u32() % 21U) + 0xF;
@@ -232,14 +232,14 @@ void func_150EBC80(void *arg0, u8 arg1, s32 group) {
     event.updateCallback = -1;
     event.viewMask = 1;
     rumble_effect_create(&event, 0, arg1, group);
-    func_15164F0C(0, 0, 0, arg1, group);
+    camera_shake_effect_create(0, 0, 0, arg1, group);
     scale = 1.6409999f;
     index = 0;
     do {
-        func_151D3FF4(&position, arg1, group);
-        func_151D5514(&position, arg1, group);
+        explosion_light_create(&position, arg1, group);
+        explosion_sparks_create(&position, arg1, group);
         random = random_fraction();
-        func_151541B8(&position, random * 4.0f + 12.0f, scale,
+        model_effect_create_expanding(&position, random * 4.0f + 12.0f, scale,
                      (f32)((random_u32() % 56U) + 0xC8), 0.0f, arg1, group);
         index++;
         position.y += step;

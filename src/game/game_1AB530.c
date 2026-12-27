@@ -16,7 +16,7 @@ const u8 D_800A7250[2][7] = { { 128, 64, 128, 255, 128, 64, 128 }, { 32, 64, 32,
 
 void *memory_alloc(s32, s32, s32, s32);
 
-FlareNode *func_1517E080(s32 arg0, s32 intensity) {
+FlareNode *flare_create(s32 arg0, s32 intensity) {
     FlareNode *node;
     FlareNode **link;
     FlareNode *result;
@@ -86,10 +86,10 @@ void flare_sample_depth(void) {
     }
 }
 s32 func_1517E4A8(s32, FlareNode *, s32, s32, s32, s32, u8 *);
-s32 func_1517EAAC(f32, f32, f32, f32 *, f32 *);
+s32 flare_project_point(f32, f32, f32, f32 *, f32 *);
 s32 func_1517EC1C(FlareNode *, s32 *);
 
-s32 func_1517E28C(s32 arg0, s32 level) {
+s32 flares_draw(s32 arg0, s32 level) {
     s32 depth;
     s32 skip;
     s32 distance;
@@ -112,7 +112,7 @@ s32 func_1517E28C(s32 arg0, s32 level) {
                     skip = 1;
                 } else {
                     position = D_8008CFFC[gSceneHeader->flarePosition];
-                    if (func_1517EAAC(position[0], position[1], position[2], &node->screenX, &node->screenY) != 1) {
+                    if (flare_project_point(position[0], position[1], position[2], &node->screenX, &node->screenY) != 1) {
                         skip = 1;
                     }
                     if (node->encodedDepth != 0xFFFC) {
@@ -132,7 +132,7 @@ s32 func_1517E28C(s32 arg0, s32 level) {
                 }
             }
             if (node->flags & 2) {
-                flag = &D_800DD2D0;
+                flag = &gWhiteOverlayAlpha;
             } else {
                 flag = 0;
             }
@@ -279,7 +279,7 @@ Game1AB530DisplayCommand *func_1517EA4C(Game1AB530DisplayCommand *arg0) {
 void func_15110360(s32, void *, f32, f32, f32);
 void matrix_transform_point_w(void *, f32, f32, f32, f32 *, f32 *, f32 *, f32 *);
 
-s32 func_1517EAAC(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
+s32 flare_project_point(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4) {
     f32 scale;
     f32 pitch;
     f32 yaw;

@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_selected_particle_resource_groups.md
  */
 
-void *func_15134DAC(void *, s32);
+void *blood_spray_create(void *, s32);
 
 void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     struct {
@@ -37,7 +37,7 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
     } effect;
 
     if (arg0 != 0) {
-        func_1516962C(0x29, (Actor *)arg0, 0x12);
+        effect_send_actor_event_to_type(0x29, (Actor *)arg0, 0x12);
         effect.kind = arg0[0x3B];
         effect.mode = 0xD;
         effect.enabled = 0;
@@ -62,7 +62,7 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
         }
         effect.rand0 = (random_u32() % 66U) + 0x23;
         effect.rand1 = (random_u32() % 26U) + 0x19;
-        func_15134DAC(&effect, 0);
+        blood_spray_create(&effect, 0);
         effect.mode = 0xC;
         effect.z0 = 34.0f;
         effect.z1 = 34.0f;
@@ -72,11 +72,11 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
         effect.x1 = 15.0f;
         effect.rand0 = (random_u32() % 66U) + 0x23;
         effect.rand1 = (random_u32() % 26U) + 0x19;
-        func_15134DAC(&effect, 0);
+        blood_spray_create(&effect, 0);
     }
 }
 f32 random_fraction(void);
-void *func_151DB5D0(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
+void *liquid_mist_create(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
 void func_150C71C0(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4,
                     u8 *arg5) {
@@ -95,7 +95,7 @@ void func_150C71C0(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4,
     sp44 = random_fraction();
     sp48 = random_fraction();
     life = (random_u32() % 101U) + 0x9B;
-    func_151DB5D0(0, arg0, vector, (sp40 * 70.0f) + 30.0f,
+    liquid_mist_create(0, arg0, vector, (sp40 * 70.0f) + 30.0f,
                    (sp44 * 0.020000001f) + 1.0400001f, 1.0f,
                    (sp48 * 0.194f) + -0.35000002f,
                    sp52, life, sp52,

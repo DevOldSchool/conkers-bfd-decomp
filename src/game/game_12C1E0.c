@@ -40,9 +40,9 @@ void func_150FF2AC(void *, void *, void *, void *);
 void func_150FF2D4(u8 *, void *, f32 *, void *, void *, f32 *, s32, s32,
                   s32, s32, s32, s32, f32 *, f32 *, s32);
 void func_150FF474(void *, void *, u8, s32);
-void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
-void func_151D5148(void *);
-void *func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, f32 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
+void actor_use_round(void *);
+void *bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, f32 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 void func_150FED30(Actor *owner, s32 arg1, s32 group) {
     f32 position[3];
@@ -67,7 +67,7 @@ void func_150FED30(Actor *owner, s32 arg1, s32 group) {
 
     lookup = func_150FF288(owner);
     if (lookup != 0) {
-        func_151D5148(owner);
+        actor_use_round(owner);
         func_150FF2AC(owner, direction, axis0, axis1);
         if (owner->jointMatrices != NULL &&
             (owner->hiddenViews & 0xF) != 0xF) {
@@ -91,22 +91,22 @@ void func_150FED30(Actor *owner, s32 arg1, s32 group) {
         } else {
             directionSign = -1;
         }
-        func_151C229C(endpoint, direction, value0, value1, 1, 0,
+        bullet_create(endpoint, direction, value0, value1, 1, 0,
                      300.0f, 0.0033333334f, random0 * 10.0f + 25.0f,
                      random1 * 200.0f + 600.0f, 50.0f,
                      ((u32)randomWord % 156U) + 0x64, (f32 *)owner,
                      0x63, 1, 1, 1, 0, 1, 0, kind, 0.0f, 0xFF,
                      directionSign, 0, *(u8 *)((u8 *)&arg1 + 3), group);
         if (valid != 0) {
-            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
-            func_151D4408(hit, normal,
+            muzzle_flash_light_create((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
+            shell_casing_create(hit, normal,
                 (s32)owner->jointMatrices[*(u8 *)(lookup + 2)], owner, 1.0f, *(u8 *)((u8 *)&arg1 + 3), group);
             func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), group);
         }
     }
 }
 extern s32 actor_find_attachment(void *arg0, s32 arg1, s32 arg2);
-s32 func_1514654C(void *, s32, s32, void **, void **, s32);
+s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
 
 void func_150FEFD0(Actor *arg0, s16 arg1, Vec3f *arg2) {
     const Vec3f *sp34;
@@ -128,16 +128,16 @@ void func_150FEFD0(Actor *arg0, s16 arg1, Vec3f *arg2) {
     }
     sp34 = &D_800A2050;
     sp30 = arg2;
-    func_1514654C(arg0, result, 0, (void **)&sp34, (void **)&sp30, 1);
+    attachment_transform_points(arg0, result, 0, (void **)&sp34, (void **)&sp30, 1);
 }
 s32 func_150FF288(void *);
 void func_150FF2AC(void *, void *, void *, void *);
 void func_150FF2D4(u8 *, void *, f32 *, void *, void *, f32 *, s32, s32,
                     s32, s32, s32, s32, f32 *, f32 *, s32);
 void func_150FF474(void *, void *, u8, s32);
-void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
-void func_151D5148(void *);
-void func_150F7470(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, void *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
+void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
+void actor_use_round(void *);
+void slow_bullet_create(f32 *, f32 *, s32, s32, u8, s32, f32, f32, f32, void *, u8, u8, u8, u8, s32, s8, s32, u8, u8, s32);
 
 void func_150FF084(Actor *owner, s32 arg1, s32 group) {
     f32 position[3];
@@ -157,7 +157,7 @@ void func_150FF084(Actor *owner, s32 arg1, s32 group) {
 
     lookup = func_150FF288(owner);
     if (lookup != 0) {
-        func_151D5148(owner);
+        actor_use_round(owner);
         func_150FF2AC(owner, direction, axis0, axis1);
         if (owner->jointMatrices != NULL) {
             valid = 1;
@@ -167,13 +167,13 @@ void func_150FF084(Actor *owner, s32 arg1, s32 group) {
         func_150FF2D4(&valid, points, position, hit, normal, direction,
                         (s32)axis0, (s32)axis1, (s32)output0, (s32)output1,
                         (s32)&value0, (s32)&value1, endpoint, (f32 *)owner, lookup);
-        func_150F7470(position, direction, value0, value1, value1 == 0 ? 0 : 1, 0,
+        slow_bullet_create(position, direction, value0, value1, value1 == 0 ? 0 : 1, 0,
                         54.000004f, 0.018518517f, 300.0f, owner, 1, 1, 1, 0,
                         0x1A, 1, ((u32)random_u32() % 5U) + 0x327, 0,
                         *(u8 *)((u8 *)&arg1 + 3), group);
         if (valid != 0) {
-            func_151D3F14((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
-            func_151D4408(hit, normal,
+            muzzle_flash_light_create((Vec3f *)position, *(u8 *)((u8 *)&arg1 + 3), group);
+            shell_casing_create(hit, normal,
                             (s32)owner->jointMatrices[*(u8 *)(lookup + 2)],
                             owner, 1.0f, *(u8 *)((u8 *)&arg1 + 3), group);
             func_150FF474(position, points, *(u8 *)((u8 *)&arg1 + 3), group);
@@ -184,10 +184,10 @@ void func_150FF084(Actor *owner, s32 arg1, s32 group) {
 s32 func_150FF288(void *arg0) {
     return actor_find_attachment(arg0, 0x82, 0);
 }
-void func_15145740(Actor *, void *, void *, void *, f32);
+void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
 
 void func_150FF2AC(void *arg0, void *arg1, void *arg2, void *arg3) {
-    func_15145740(arg0, arg1, arg2, arg3, 0.81100005f);
+    actor_get_aim_vectors(arg0, arg1, arg2, arg3, 0.81100005f);
 }
 s32 func_150FF6E0(Vec3f *, void *, Vec3f *, Vec3f *, void *, void *, s32);
 void func_151D5174(void *, void *, void *, s32, s32, s32, s32, s32, s32, void *);
@@ -309,7 +309,7 @@ s32 func_150FF6E0(Vec3f *arg0, void *arg1, Vec3f *arg2, Vec3f *arg3,
     output[1] = arg2;
     output[2] = arg3;
     output[3] = arg4;
-    if (func_1514654C(arg5, arg6, 0, (void **)input, output, 0xA) != 0) {
+    if (attachment_transform_points(arg5, arg6, 0, (void **)input, output, 0xA) != 0) {
         arg3->x -= arg2->x;
         arg3->y -= arg2->y;
         arg3->z -= arg2->z;

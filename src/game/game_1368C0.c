@@ -194,7 +194,7 @@ typedef struct Game1368C0EmitterOwner {
 } Game1368C0EmitterOwner;
 
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
-void func_15152B38(Game152B38Config *, u8, s32);
+void colored_trail_emit(Game152B38Config *, u8, s32);
 f32 random_fraction();
 
 void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
@@ -305,7 +305,7 @@ void func_15109848(Game1368C0EmitterOwner *arg0, Vec3f *arg1,
     descriptor.unk_71 = 0;
     descriptor.unk_72 = -1;
     descriptor.unk_73 = -1;
-    func_15152B38(&descriptor, arg0->fieldC, arg0->group);
+    colored_trail_emit(&descriptor, arg0->fieldC, arg0->group);
 }
 typedef struct { u8 pad0[0x3B]; u8 kind; } Game1368C0BurstParent;
 typedef struct {

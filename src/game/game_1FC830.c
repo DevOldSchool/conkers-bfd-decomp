@@ -156,7 +156,7 @@ f32 random_fraction(void);
 f32 sinf(f32);
 f32 cosf(f32);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
-f32 func_15144AA8(s32);
+f32 camera_get_view_yaw(s32);
 Vec3f *camera_get_position(s32);
 void *memcpy(void *, const void *, u32);
 
@@ -173,7 +173,7 @@ void func_151CF898(Actor *arg0, f32 arg1, f32 arg2) {
     entity = arg0->camera;
     if (entity != 0 && random_fraction() < 0.22200002f) {
         camera = (f32 *)camera_get_position(entity->viewIndex);
-        yaw = func_15144AA8(entity->viewIndex);
+        yaw = camera_get_view_yaw(entity->viewIndex);
         angle = ((random_fraction() * 80.0f) + (yaw - 40.0f)) * 0.017453292f;
         distance = random_fraction() * 2000.0f;
         position.x = camera[0] - (sinf(angle) * distance);
@@ -219,7 +219,7 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
-void func_15150D1C(Game1FC830ImpactBurst *, u8, s32);
+void liquid_splat_emit_by_rays(Game1FC830ImpactBurst *, u8, s32);
 void collision_get_actor_ground(Game71820Hit *, void *);
 void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
@@ -343,7 +343,7 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
             burst.maxDistance = 375.0f;
             burst.sizeBase = 20.0f;
             burst.sizeRange = 40.0f;
-            func_15150D1C(&burst, arg1, group);
+            liquid_splat_emit_by_rays(&burst, arg1, group);
         }
         {
             Game71820Hit hit;
@@ -639,10 +639,10 @@ typedef struct Game1FC830Spark {
 
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void collision_get_actor_ground(Game71820Hit *, void *);
-void func_1514FF44(void *, Game1FC830BurstConfig *, s32, u8, s32);
-void func_15153CCC(void *, Game1FC830SprayConfig *, void *, u8, s32);
-s32 func_1514F6E8(void *);
-void func_1514F808(u8 *, f32, f32 *);
+void liquid_drop_emit_in_cone(void *, Game1FC830BurstConfig *, s32, u8, s32);
+void liquid_trail_emit_in_cone(void *, Game1FC830SprayConfig *, void *, u8, s32);
+s32 particle_cone_normalize(void *);
+void particle_cone_random_direction(u8 *, f32, f32 *);
 void *func_151CEAAC(void *, s32, u8, u8, s32);
 
 void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
@@ -691,7 +691,7 @@ void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
             burst.flag = 1;
             burst.flagChance = 0.0f;
             emitter.range = 750.0f;
-            func_1514FF44(&emitter, &burst, (s32)&frame, arg1, group);
+            liquid_drop_emit_in_cone(&emitter, &burst, (s32)&frame, arg1, group);
         }
         {
             Game1FC830SprayConfig spray;
@@ -718,9 +718,9 @@ void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
             spray.scaleRange = 0.823f;
             spray.directionBase = 0.035f;
             spray.directionRange = 0.031999998f;
-            func_15153CCC(&emitter, &spray, &frame, arg1, group);
+            liquid_trail_emit_in_cone(&emitter, &spray, &frame, arg1, group);
         }
-        if (func_1514F6E8(&emitter) != 0) {
+        if (particle_cone_normalize(&emitter) != 0) {
             s32 count;
             SpriteEffectParams packet;
             f32 spread;
@@ -765,7 +765,7 @@ void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
             packet.maxSize = 10000.0f;
             while (count != 0) {
                 spread = random_fraction() * 0.04f + 0.049999997f;
-                func_1514F808((u8 *)&emitter, spread, &packet.velocity.x);
+                particle_cone_random_direction((u8 *)&emitter, spread, &packet.velocity.x);
                 packet.gravity = random_fraction() * 1.34f + -2.329f;
                 result = sprite_effect_create_with_ground(&packet, 1, NULL, 4, arg1, group);
                 if (result != NULL) {
@@ -786,11 +786,11 @@ void func_151D0ED8(SpriteEffect *arg0) {
 
 void func_151D0F08(void *arg0) {
     func_151D0ED8(*(void **)&arg0);
-    func_1513173C(arg0);
+    sprite_effect_free_later(arg0);
 }
 void func_151D0F34(void *arg0) {
     func_151D0ED8(arg0);
-    func_1513175C(arg0);
+    sprite_effect_free(arg0);
 }
 
 typedef s32 (*Game1FC830PositionCallback)(void *, Vec3f *);
@@ -851,7 +851,7 @@ s32 func_151D10E4(Actor *arg0, s32 arg1, u8 arg2) {
     matrix_transform_offset(&D_800AAF9C[arg2].x, (f32 *)arg1, (s32)arg0->jointMatrices);
     return 1;
 }
-s32 func_1510F8CC(s32);
+s32 material_get_kind(s32);
 void func_151D13E0();
 void func_151D1448(struct TimedEffect *);
 
@@ -881,7 +881,7 @@ void func_151D1138(TimedEffect *arg0) {
     packet->default_position.y = packet->callback_position.y - packet->position.y;
     packet->default_position.z = packet->callback_position.z - packet->position.z;
     packet->field_30 = vector_length(&packet->default_position);
-    mode = func_1510F8CC(actor->groundMaterial);
+    mode = material_get_kind(actor->groundMaterial);
     if (packet->field_30 > 300.0f || packet->field_30 <= 0.0f ||
         actor->heightAboveGround != 0.0f || actor->in_water != 0 ||
         mode == 5 || mode == 6 || mode == 9 || mode == 13 || mode == 14) {

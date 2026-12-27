@@ -538,7 +538,7 @@ void func_1511172C(s32 selection) {
     }
     if ((selection != gSceneHeader->selection) && (gSceneHeader->mode == 4)) {
         i = 0;
-        if (D_80038080 != 0) {
+        if (gMemoryExpanded != 0) {
             do {
                 flat_asset_release(*D_800891BC[gSceneHeader->selection] + i);
                 i++;

@@ -7,19 +7,19 @@
  * Original file unknown. These are tables of the ground sprite code (grass, flowers and the like) in the
  * later part of game_36680. They stand after that unit's switch table and literals, which end at 0x80095BDC
  * with a zero word up to this 16-byte address. An object writes its tables before its literals, and the last
- * literal is loaded by func_1500A990, while every reader here is func_1500AC14 or a later function. So the
- * bytes show a second original object inside game_36680. It starts at func_1500ABA0: that is the only
- * function on a 16-byte address after func_1500A990 and not after func_1500AD84, which reads D_80095CC4 here.
- * func_1500B3B0, func_1500BE40 and ground_sprites_create also start on 16-byte addresses, but with a start at one of
- * them func_1500AD84 would be in the first object and would read D_80095CC4 as an extern of another object;
+ * literal is loaded by func_1500A990, while every reader here is ground_sprites_find_textures or a later function. So the
+ * bytes show a second original object inside game_36680. It starts at ground_sprites_load_choices: that is the only
+ * function on a 16-byte address after func_1500A990 and not after ground_sprite_type_init, which reads D_80095CC4 here.
+ * ground_sprites_place_pattern, func_1500BE40 and ground_sprites_create also start on 16-byte addresses, but with a start at one of
+ * them ground_sprite_type_init would be in the first object and would read D_80095CC4 as an extern of another object;
  * only then is a later start possible. The thirteen zero bytes after the last table reach a 16-byte address,
  * where an object can end; the textures at 0x80095CE0 are in a file of their own for that reason.
  * Candidates: that second object of game_36680. The unit boundary is not changed here.
- * Read by: game_36680 (the three lists through its D_80082D80).
+ * Read by: game_36680 (the three lists through its gGroundSpritePatterns).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Three lists of positions for func_1500B3B0, reached through D_80082D80: the number of positions, then an x and
+/* Three lists of positions for ground_sprites_place_pattern, reached through gGroundSpritePatterns: the number of positions, then an x and
  * a z offset for each. The count word gives each list its length: 3, 5 and 7 positions. */
 const f32 D_80095BE0[7] = { 3.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, -28.0f };
 const f32 D_80095BFC[11] = { 5.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, 0.0f, 27.0f, -27.0f, -22.0f, -30.0f };
@@ -27,9 +27,9 @@ const f32 D_80095C28[15] = {
     7.0f, 32.0f, 22.0f, -30.0f, 25.0f, 0.0f, 0.0f, 27.0f,
     -27.0f, -22.0f, -30.0f, 50.0f, 5.0f, -47.0f, -5.0f,
 };
-/* Pairs of weights for func_1500B1F4, func_1500B8F4, func_1500BAB8 and func_1500BC7C, which walk as many pairs
+/* Pairs of weights for ground_sprites_scatter_on_triangle, func_1500B8F4, func_1500BAB8 and func_1500BC7C, which walk as many pairs
  * as the creator asks for; eight is the largest number in game_1A89B0's D_8008CF00. */
-const f32 D_80095C64[8][2] = {
+const f32 gGroundSpriteScatterWeights[8][2] = {
     { 0.5f, 0.5f },
     { 0.3f, 0.12f },
     { 0.7f, 0.88f },
@@ -45,5 +45,5 @@ const u8 D_80095CA4[32] = {
     0, 0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0,
     7, 15, 4, 12, 3, 11, 5, 6, 0, 0, 2, 2, 0, 0, 0, 0,
 };
-/* One byte for each of the 15 slots that ground_sprites_create passes to func_1500AD84. */
+/* One byte for each of the 15 slots that ground_sprites_create passes to ground_sprite_type_init. */
 const u8 D_80095CC4[15] = { 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2 };

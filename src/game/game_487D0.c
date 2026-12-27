@@ -68,7 +68,7 @@ void func_1501B320(s32 arg0) {
         angle = D_800BE6D0[arg0] * 0.017453292f;
         x = sinf(angle) * scale;
         scale = cosf(angle) * scale;
-        dir = D_800DCD30[arg0];
+        dir = gViewLightDirections[arg0];
         dir[0] = (s8)(x * 127.0f);
         dir[1] = (s8)(y * 127.0f);
         dir[2] = (s8)(scale * 127.0f);

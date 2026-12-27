@@ -19,7 +19,7 @@ const s16 D_800A1EEC[4][5] = {
     { 255, 255, 255, 255, 0 },
 };
 
-void *func_15164F0C(u8, u8, void *, u8, s32);
+void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void func_150FCBC0(u8);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 s32 D_1000EC24(void *, s32, s32 *, u8 *, s16 *, s32 *, u16 *);
@@ -40,7 +40,7 @@ void func_150FCA30(void) {
     index = 0;
     if (gViewLastIndex + 1 > 0) {
         do {
-            func_15164F0C(4, (u8)index, 0, 0xFF, 1);
+            camera_shake_effect_create(4, (u8)index, 0, 0xFF, 1);
             index++;
         } while (gViewLastIndex >= index);
     }
@@ -52,8 +52,8 @@ void func_150FCA30(void) {
     rumble_effect_create(&spawn, 0, 0xFF, 0);
 }
 f32 random_fraction(void);
-void func_1514FCE8(s16 *, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void particle_spread_create(s16 *, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 
 typedef struct Game129EE0Values {
     f32 value0;
@@ -85,7 +85,7 @@ void func_150FCBC0(u8 arg0) {
             position.value0 = (f32)region[0];
             position.value1 = (f32)region[4] * 0.5f + (f32)region[1];
             position.value2 = (f32)region[2];
-            func_151541B8(&position, random_fraction() * 4.0f + 12.0f, 6.694309711456299f, (f32)(random_u32() % 56U + 200), 2.6090002f, 0xFF, 1);
+            model_effect_create_expanding(&position, random_fraction() * 4.0f + 12.0f, 6.694309711456299f, (f32)(random_u32() % 56U + 200), 2.6090002f, 0xFF, 1);
             count = (random_u32() & 1) + 3;
             if (count > 0) {
                 particle.field1C = 249.0f;
@@ -119,7 +119,7 @@ void func_150FCBC0(u8 arg0) {
                     particle.position.value0 += (f32)region[0];
                     particle.position.value2 += (f32)region[2];
                     particle.position.value1 = (f32)region[1] + (f32)region[4] * random_fraction();
-                    func_1514FCE8((s16 *)&particle, 0xFF, 1);
+                    particle_spread_create((s16 *)&particle, 0xFF, 1);
                     count--;
                 } while (count > 0);
             }

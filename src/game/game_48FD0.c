@@ -232,7 +232,7 @@ void rumble_update(void) {
 
 void rumble_stop(u8);
 
-void func_1501C53C(void) {
+void rumble_stop_all(void) {
     u8 i;
 
     for (i = 0; i < 4; i++) {

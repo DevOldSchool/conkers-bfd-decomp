@@ -42,7 +42,7 @@ typedef struct Game127060State {
 void *memcpy(void *, const void *, u32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
+s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game127060BurstGlowShape {
     f32 field00;
@@ -214,7 +214,7 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
             glowEffect.visibility = 0;
             glowEffect.viewMask = 0xFF;
             for (glow.index = 0; glow.index < 2; glow.index++) {
-                data->glows[glow.index] = (void *)func_151407D0(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
+                data->glows[glow.index] = (void *)flare_beam_effect_create(&shape, 0x78, &glowEffect, 0, 0x2A, 0, 0, -1, arg1, group);
                 if (data->glows[glow.index] != 0) {
                     memcpy(data->glows[glow.index] + 1, &glow, sizeof(glow));
                 }
@@ -366,10 +366,10 @@ typedef struct {
 } Game127060DropObject;
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void collision_get_actor_ground(void *, void *);
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
-void func_15150178(s16 *, f32 *, s32, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
-void func_151C329C(void *, u8, s32);
+void spark_burst_create(void *, u8, s32);
 f32 random_fraction(void);
 
 void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
@@ -409,7 +409,7 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         spray.directionRange = 13.900001f;
         spray.chance = 1.0f;
         spray.kind = 1;
-        func_15153F18(&angles, &spray, &hit, arg2, group);
+        liquid_trail_emit(&angles, &spray, &hit, arg2, group);
     }
     {
         Game127060Splash splash;
@@ -436,7 +436,7 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
         splash.field34 = 1.0f;
         splash.field38 = 1;
         splash.field3C = 0.3f;
-        func_15150178(splash.direction, &splash.position.x, (s32)&hit, arg2, group);
+        liquid_drop_emit(splash.direction, &splash.position.x, (s32)&hit, arg2, group);
     }
     {
         SpriteEffectParams drop;
@@ -488,7 +488,7 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
             memcpy(&object->extra, &extra, sizeof(extra));
         }
     }
-    func_151C329C(&position, arg2, group);
+    spark_burst_create(&position, arg2, group);
 }
 /* This unit's .data section, one byte at 0x80088B60 plus alignment to
  * 0x80088B70 (partial: the zero block at 0x80088B70 stays outside).
@@ -521,7 +521,7 @@ typedef struct Game127060Emission {
 } Game127060Emission;
 
 f32 random_fraction(void);
-void func_1514470C(Zone *, void *);
+void zone_random_point(Zone *, void *);
 void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 typedef struct Game127060Emitter {
     u8 unk_0;
@@ -547,8 +547,8 @@ void func_150FAAEC(Game127060Emitter *arg0) {
     emission->count += (0.080000006f + random_fraction() * 0.18f) * gFrameTimeStep;
     if (emission->count > 1.0f) {
         do {
-            func_1514470C(emission->first, &first);
-            func_1514470C(emission->second, &second);
+            zone_random_point(emission->first, &first);
+            zone_random_point(emission->second, &second);
             choices = &D_80088B20[1];
             index = (random_u32() % choices->count) & 0xFF;
             duration = RAND_RANGE(30.0f, 25.0f);
@@ -603,7 +603,7 @@ typedef struct {
     s16 field54, field56;
 } Game127060Model;
 
-s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
+s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 
 void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
     s16 id[1];
@@ -645,7 +645,7 @@ void func_150FAE18(s16 arg0, u8 arg1, s32 group) {
         model.position = gVectorZero;
         model.field54 = 10;
         model.field56 = 25;
-        object = (u8 *)func_15157010((s32)&model, 0, 1, 0, 0, 2, arg1, group);
+        object = (u8 *)animated_model_effect_create((s32)&model, 0, 1, 0, 0, 2, arg1, group);
         if (object != 0) {
             memcpy(object + 0x120, id, 2);
         }

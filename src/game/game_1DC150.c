@@ -10,12 +10,12 @@
 void collision_get_actor_ground(Game71820Hit *, void *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 f32 random_fraction(void);
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 // The fourth argument is the address of hit.points. The definition in game_2062D0.c takes s32 and casts it back
 // to a pointer. Casting both uses of hit.points to s32 here saves the address in $s0 at candidate offset 0x248 and shifts
 // the other saved registers (score 2099). Keep the pointer declaration for this call.
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
-void *func_15136698(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 
 void func_151AECA0(Actor *arg0, u8 arg1, s32 group) {
     Game71820Hit hit;
@@ -91,7 +91,7 @@ void func_151AECA0(Actor *arg0, u8 arg1, s32 group) {
     params.directionBase = 18.0f;
     params.directionRange = 11.8f;
     params.chance = 0.5f;
-    func_15153F18(&angles, &params, &hit, 255, 1);
+    liquid_trail_emit(&angles, &params, &hit, 255, 1);
     count = random_u32() % 6U + 7;
     top.y = arg0->y_position + 100.0f;
     if (count != 0) {
@@ -110,7 +110,7 @@ void func_151AECA0(Actor *arg0, u8 arg1, s32 group) {
             }
             pos.y += 10.0f;
             if (random_u32() & 1) {
-                func_151D9B8C(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, hit.points, &pos.x, 100, 0, 1, 0, arg1, group);
+                liquid_splat_create(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, hit.points, &pos.x, 100, 0, 1, 0, arg1, group);
             } else {
                 func_151DAB58(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
             }
@@ -134,5 +134,5 @@ void func_151AECA0(Actor *arg0, u8 arg1, s32 group) {
         return;
     }
     base.y += 10.0f;
-    func_15136698((random_fraction() * 30.0f + 90.0f) * 0.001f, (random_fraction() * 103.0f + 103.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, (s32)hit.points, &base, 0, 1, arg1, group);
+    ground_stain_create_growing((random_fraction() * 30.0f + 90.0f) * 0.001f, (random_fraction() * 103.0f + 103.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, (s32)hit.points, &base, 0, 1, arg1, group);
 }

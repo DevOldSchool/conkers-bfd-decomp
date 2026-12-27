@@ -8,11 +8,11 @@
  * of game_138520 (0x800A2C20); its only reader, game_30E90, links far earlier.
  * Candidates: game_138390, the unit linked between those two, which has no
  * .rodata of its own and does not read the table; or an object of its own.
- * Read by: game_30E90 (func_150039E0).
+ * Read by: game_30E90 (placed_objects_load).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* Shadow, size, range and flag defaults of each placed-object type. func_150039E0 indexes the table with
+/* Shadow, size, range and flag defaults of each placed-object type. placed_objects_load indexes the table with
  * the type of a level list entry and has no bound; 114 is the number of bank 03 models, which the same
  * type selects. */
 const PlacedObjectType D_800A26C0[114] = {

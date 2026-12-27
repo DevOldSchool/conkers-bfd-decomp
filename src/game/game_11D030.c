@@ -29,7 +29,7 @@ typedef struct Game11D030EmitterState {
 
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_1515C2F0(TrailEffectParams *, void *, s32, s32, u8, s32);
+void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
 void func_150EFB80(TimedEffect *arg0) {
     Game11D030EmitterState *state;
@@ -76,7 +76,7 @@ void func_150EFB80(TimedEffect *arg0) {
                               random_fraction() * 15.0f + 25.0f, &motion.direction);
                 motion.size = (random_fraction() * 740.0f + -1761.0f) * 0.001f;
                 motion.alpha = random_u32() % 101U + 0x9B;
-                func_1515C2F0(&spawn, NULL, (s32)m, 0, arg0->unk_0C, arg0->link.group);
+                colored_trail_create(&spawn, NULL, (s32)m, 0, arg0->unk_0C, arg0->link.group);
                 state->accumulator -= 1.0f;
             } while (state->accumulator > 1.0f);
             return;
@@ -107,7 +107,7 @@ typedef struct Game11D030SpawnOwner {
 } Game11D030SpawnOwner;
 
 void *memcpy(void *, const void *, u32);
-s32 func_151407D0();
+s32 flare_beam_effect_create();
 
 s32 func_150EFEC8(u8 *actor, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
                    s32 arg5, u8 arg6, s32 group) {
@@ -176,7 +176,7 @@ s32 func_150EFEC8(u8 *actor, u8 arg1, u8 arg2, u8 arg3, u8 arg4,
     parameters.colors[3] = 0xFF;
     parameters.state = 0xA;
     parameters.mode = -1;
-    value = func_151407D0(&parameters, 0x6C, &descriptor, 0x1E, 0, 0, 0, -1, arg6, group);
+    value = flare_beam_effect_create(&parameters, 0x6C, &descriptor, 0x1E, 0, 0, 0, -1, arg6, group);
     if (value != 0) {
         memcpy((FlareBeamEffect *)value + 1, &owner, 0xC);
     }

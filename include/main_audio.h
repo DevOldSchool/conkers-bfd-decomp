@@ -3,12 +3,12 @@
 
 #include "globals.h"
 
-/* Settings of the audio driver, filled by audio_init and func_80008F90. */
+/* Settings of the audio driver, filled by audio_init and audio_create_manager. */
 
 typedef void *(*ConkerBankFetch)(void *, s32);
 
 /* The SDK's ALSynConfig with the wave data address, a second effect type and parameter set, and
- * callbacks for the bank data. func_80008F90 fills in the callbacks. */
+ * callbacks for the bank data. audio_create_manager fills in the callbacks. */
 typedef struct AudioDriverConfig {
     s32 maxVoices;
     s32 maxPhysicalVoices;

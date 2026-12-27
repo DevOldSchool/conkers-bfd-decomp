@@ -14,7 +14,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_state_groups.md
  */
 
-/* Two limits, by the last player number, of the screen effect level gWipeLevels that func_151814FC steps through the death stages: the level where stage 3 stops and the level where stage 6 stops.
+/* Two limits, by the last player number, of the screen effect level gWipeLevels that wipes_update steps through the death stages: the level where stage 3 stops and the level where stage 6 stops.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const f32 D_800A7260[4] = { 0.8f, 0.9f, 0.9f, 0.9f };
@@ -128,32 +128,32 @@ void fade_update(s32 arg0) {
     }
 }
 
-void func_1517F488(s32 red, s32 green, s32 blue, s32 arg3, s32 arg4, s32 arg5) {
-    ColorRgb *color = &D_800DDD90[arg5];
+void view_flash_start(s32 red, s32 green, s32 blue, s32 arg3, s32 arg4, s32 arg5) {
+    ColorRgb *color = &gViewFlashColors[arg5];
 
     color->red = red;
     color->green = green;
     color->blue = blue;
-    D_800DDD9C[arg5] = arg3;
-    D_800DDE10[arg5] = arg4;
+    gViewFlashAlphas[arg5] = arg3;
+    gViewFlashTimers[arg5] = arg4;
 }
-s32 func_1517F4D8(s32 arg0, s32 arg1) {
+s32 view_flash_draw(s32 arg0, s32 arg1) {
     s32 temp_a1;
     u8 *temp_v0;
-    u8 *entry = (u8 *)D_800DDD9C + arg1;
+    u8 *entry = (u8 *)gViewFlashAlphas + arg1;
 
-    if (D_800DDE10[arg1] == 0) {
+    if (gViewFlashTimers[arg1] == 0) {
         return arg0;
     }
     temp_a1 = *entry;
     if (temp_a1 == 0) {
         return arg0;
     }
-    temp_v0 = (u8 *)D_800DDD90 + (arg1 * 3);
+    temp_v0 = (u8 *)gViewFlashColors + (arg1 * 3);
     return fade_draw_rect(arg0, (s32)temp_a1, temp_v0[0], temp_v0[1], temp_v0[2], arg1);
 }
 
-s32 func_1517F564(s32 arg0) {
+s32 screen_flash_draw(s32 arg0) {
     s32 intensity;
     u8 *colors;
     f32 scale;
@@ -163,7 +163,7 @@ s32 func_1517F564(s32 arg0) {
     s32 green;
     s32 blue;
 
-    if ((u16)D_800DDE08 == 0) {
+    if ((u16)gScreenFlashTimer == 0) {
         return arg0;
     }
     if ((u8)D_800DDD8B == 0) {
@@ -184,7 +184,7 @@ s32 func_1517F564(s32 arg0) {
 }
 
 void func_1517F720(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    D_800DDE08 = arg1;
+    gScreenFlashTimer = arg1;
     D_800DDD88 = arg2;
     D_800DDD89 = 0;
     D_800DDD8A = arg0;
@@ -192,28 +192,28 @@ void func_1517F720(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     D_800DDD8C = (s8) arg4;
 }
 
-void func_1517F75C(void) {
+void view_flashes_update(void) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        if (gFrameTicks < D_800DDE10[i]) {
-            D_800DDE10[i] -= gFrameTicks;
+        if (gFrameTicks < gViewFlashTimers[i]) {
+            gViewFlashTimers[i] -= gFrameTicks;
         } else {
-            D_800DDE10[i] = 0;
+            gViewFlashTimers[i] = 0;
         }
     }
 }
-void func_1517F7B4(void) {
+void screen_flash_update(void) {
     u32 remaining;
     s32 elapsed;
 
-    if ((u16) D_800DDE08 != 0) {
+    if ((u16) gScreenFlashTimer != 0) {
         elapsed = gFrameTicks;
-        remaining = (u16)D_800DDE08;
+        remaining = (u16)gScreenFlashTimer;
         if (elapsed < (s32)remaining) {
-            D_800DDE08 = (u32)(u16) D_800DDE08 - (u32)elapsed;
+            gScreenFlashTimer = (u32)(u16) gScreenFlashTimer - (u32)elapsed;
         } else {
-            D_800DDE08 = 0;
+            gScreenFlashTimer = 0;
         }
         D_800DDD89 = (u32)(u8) D_800DDD89 + ((u32)(u8) D_800DDD88 * (u32)elapsed);
     }
@@ -559,12 +559,12 @@ void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_151814FC(void) {
+void wipes_update(void) {
     s32 i;
     Actor *player;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        if (D_800DDE20[i] != 0) {
+        if (gWipesActive[i] != 0) {
 
             player = &gActors[i];
             gWipeLevels[i] += gWipeSpeeds[i] * gFrameTicks;
@@ -760,10 +760,10 @@ void wipe_start_closing(s32 arg0) {
     temp_v1 = (f32 *)(gWipeCenters + (arg0 * 8));
     temp_v1[0] = 0.0f;
     temp_v1[1] = 0.0f;
-    D_800DDE20[arg0] = 1;
+    gWipesActive[arg0] = 1;
 }
 
-void func_15181DC8(s32 arg0) {
+void wipe_reset(s32 arg0) {
     f32 temp_ft0;
     f32 *pair;
 
@@ -773,7 +773,7 @@ void func_15181DC8(s32 arg0) {
     pair = (f32 *)(gWipeCenters + arg0 * 8);
     pair[0] = temp_ft0;
     pair[1] = temp_ft0;
-    D_800DDE20[arg0] = 0;
+    gWipesActive[arg0] = 0;
 }
 
 void wipe_start_opening(s32 arg0) {

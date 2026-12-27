@@ -18,7 +18,7 @@ typedef struct Game1BD8B0Object {
     Game1BD8B0Inner *inner;
 } Game1BD8B0Object;
 
-void func_15190400(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void light_effect_destroy_with_actor_event(LightEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 stateWord;
     s32 dataWord;
     u8 actorKey;

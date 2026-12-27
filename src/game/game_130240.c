@@ -9,7 +9,7 @@
 
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 void *actor_find_attachment(void *, s32, s32);
-s32 func_1514654C(void *, s32, s32, void **, void **, s32);
+s32 attachment_transform_points(void *, s32, s32, void **, void **, s32);
 
 s32 func_15102D90(void *arg0) {
     Actor *owner;
@@ -38,7 +38,7 @@ s32 func_15102D90(void *arg0) {
         if (node == 0) {
             return 0;
         }
-        if (func_1514654C(owner, (s32)node, link->unk_10,
+        if (attachment_transform_points(owner, (s32)node, link->unk_10,
                           sources, targets, 2) == 0) {
             return 0;
         }
@@ -75,7 +75,7 @@ typedef struct Game130240Trail {
 
 void *memcpy(void *, const void *, u32);
 Vec3f *camera_get_position(s32);
-void func_15145548(void *, void *, void *, void *, f32 *);
+void segment_closest_point(void *, void *, void *, void *, f32 *);
 void double_buffer_get(void *, s16, s32, void **, u8 *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -116,7 +116,7 @@ void *func_15102EB8(Game130240Trail *trail, s16 arg1) {
     delta.x = endpoint.x - ribbon->start.x;
     delta.y = endpoint.y - ribbon->start.y;
     delta.z = endpoint.z - ribbon->start.z;
-    func_15145548(&ribbon->start, &delta, camera, &point, &parameter);
+    segment_closest_point(&ribbon->start, &delta, camera, &point, &parameter);
     dx = point.x - camera->x;
     dy = point.y - camera->y;
     dz = point.z - camera->z;
@@ -161,7 +161,7 @@ void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
  */
 s32 D_80088BD0[] = { 0x60, 0x61, 0x62, 0x63 };
 
-// arg5 is a u8: its home byte is read with lbu 0xB7($sp) at 0x1510340C; callers pass u8 values (func_151C0698 reloads lbu 0x31B at 0x151C108C).
+// arg5 is a u8: its home byte is read with lbu 0xB7($sp) at 0x1510340C; callers pass u8 values (rocket_create reloads lbu 0x31B at 0x151C108C).
 void func_15103254(s32 arg0, s32 arg1, f32 arg2, Vec3f *arg3,
                    s32 arg4, u8 arg5, s32 group) {
     s32 index;

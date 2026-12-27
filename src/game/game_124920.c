@@ -9,10 +9,10 @@
  */
 
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 func_151C4B0C(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
+s32 bullet_trace_path(Game1F1F60Hit *, Game1F1F60Hit *, Vec3f *, Vec3f *, f32 *, f32, u8, Vec3f *,
                   Vec3f *, u8 *, u8, f32, void *, s8, u8, u8, s32, u8);
-s32 func_15146078(void *, void *, void *);
-void func_15145974(void *, f32 *, f32 *);
+s32 vector_get_perpendiculars(void *, void *, void *);
+void vector_to_yaw_pitch(void *, f32 *, f32 *);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
@@ -35,7 +35,7 @@ typedef struct Game78B4State {
     u8 unk_B1[3];
 } Game78B4State;
 
-void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
+void slow_bullet_create(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32 arg5, f32 arg6,
                    f32 arg7, f32 arg8, u8 *arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13,
                    s32 arg14, s8 arg15, s32 arg16, u8 arg17, u8 arg18, s32 group) {
     Game78B4State state;
@@ -66,13 +66,13 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
         }
         useSource = 1;
     }
-    if (func_151C4B0C((Game1F1F60Hit *)arg5, &state.path, arg0,
+    if (bullet_trace_path((Game1F1F60Hit *)arg5, &state.path, arg0,
                       useSource ? &sourceDir : NULL, &state.timer, arg7, arg10, (Vec3f *)arg2,
                       useTarget ? &targetDir : NULL, &state.flags, 1, arg8, arg9,
                       arg15, arg12, arg13, 0, arg17) == 0) {
         return;
     }
-    if (func_15146078(&state.path.end, &state.first, &state.second) == 0) {
+    if (vector_get_perpendiculars(&state.path.end, &state.first, &state.second) == 0) {
         return;
     }
     state.unk_64 = arg14;
@@ -88,7 +88,7 @@ void func_150F7470(Vec3f *arg0, Vec3f *arg1, s32 arg2, Vec3f *arg3, u8 arg4, s32
     params.unk_00 = 1.0f;
     params.unk_04 = 1.0f;
     params.unk_08 = params.unk_0C = 0.020000001f;
-    func_15145974(&state.path.end, &params.rotation.y, &params.rotation.x);
+    vector_to_yaw_pitch(&state.path.end, &params.rotation.y, &params.rotation.x);
     params.scale.x = 1.0f;
     params.scale.y = 1.0f;
     params.scale.z = 1.0f;
@@ -154,9 +154,9 @@ typedef struct GameF81BCSpawned {
     GameF81BCMotion motion;
 } GameF81BCSpawned;
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_1000F9D4(s32, s32, s32, s32);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
-void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);
+void sound_update_pan(s32, s32, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void bullet_damage_actor(void *, s32, void *, void *, void *, s32, s32, s32, s32);
 void func_150F7F8C(void *arg0, u8 arg1, s32 arg2);
 
 s32 func_150F78B4(Game78B4Actor *arg0) {
@@ -184,15 +184,15 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
         x = arg0->position.x;
         y = arg0->position.y;
         z = arg0->position.z;
-        func_1000F9D4(sound & 0xFFFF, x, y, z);
+        sound_update_pan(sound & 0xFFFF, x, y, z);
     }
     step = state->speed * dt;
     if (state->flags & 2) {
-        func_15081690(owner, arg0->position.x, arg0->position.y, arg0->position.z,
+        shot_cast_ray(owner, arg0->position.x, arg0->position.y, arg0->position.z,
                       state->path.end.x, state->path.end.y, state->path.end.z, &hit, step,
                       1, 0, !(state->flags & 4), state->kind, 0, 0);
         if (hit.type >= 2) {
-            func_151D4DAC(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->path.end,
+            bullet_damage_actor(hit.actor, (s32)owner, &hit.hit, &hit.point, &hit, 0x1A, (s32)&state->path.end,
                           arg0->fieldC, arg0->group);
             if (state->flags & 1) {
                 func_150F7F8C(&hit.hit, arg0->fieldC, arg0->group);
@@ -291,13 +291,13 @@ s32 func_150F7E20(u8 *arg0) {
     }
     return 1;
 }
-s32 func_15140410(s32, s32, s32, s16);
+s32 beam_effect_build_axis_vertices(s32, s32, s32, s16);
 
 void func_150F7F58(s32 arg0, s16 arg1) {
-    func_15140410(arg0, arg0 + 0x110, arg0 + 0x11C, arg1);
+    beam_effect_build_axis_vertices(arg0, arg0 + 0x110, arg0 + 0x11C, arg1);
 }
 f32 random_fraction(void);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 
 void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
     f32 temp_fa0;
@@ -305,9 +305,9 @@ void func_150F7F8C(void *arg0, u8 arg1, s32 group) {
 
     sp28 = random_fraction();
     temp_fa0 = random_fraction() * 70.0f;
-    func_151541B8(arg0, sp28 * 3.0f + 9.0f, 0.511905f,
+    model_effect_create_expanding(arg0, sp28 * 3.0f + 9.0f, 0.511905f,
                   temp_fa0 + 70.0f, 0.0f, arg1, group);
-    func_151D3F14(arg0, arg1, group);
+    muzzle_flash_light_create(arg0, arg1, group);
 }
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
@@ -385,7 +385,7 @@ typedef struct GameF81BCOwner {
 } GameF81BCOwner;
 
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
-s32 func_15146078(void *, void *, void *);
+s32 vector_get_perpendiculars(void *, void *, void *);
 
 s32 func_150F81BC(GameF81BCOwner *arg0) {
     f32 stepX;
@@ -423,7 +423,7 @@ s32 func_150F81BC(GameF81BCOwner *arg0) {
                 f32 interval;
 
                 interval = state->remaining / count;
-                func_15146078(&delta, &motion.first, &motion.second);
+                vector_get_perpendiculars(&delta, &motion.first, &motion.second);
                 packet.texture = 0x7A;
                 packet.callbackSet = 0;
                 packet.modes = 0x4404;

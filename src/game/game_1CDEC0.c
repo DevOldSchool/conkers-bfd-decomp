@@ -9,7 +9,7 @@
  */
 
 void *memcpy(void *, const void *, u32);
-s32 func_1510F8CC(s32);
+s32 material_get_kind(s32);
 
 typedef struct {
     f32 field_0;
@@ -31,7 +31,7 @@ void func_151A0A10(Actor *arg0, s16 initialTimer, u8 arg2, s32 group) {
         if (gCutsceneState[0] != 1) {
             packet.groundY = arg0->groundY;
             packet.field_10 = 0.0f;
-            temp_v0 = func_1510F8CC(arg0->groundMaterial);
+            temp_v0 = material_get_kind(arg0->groundMaterial);
             switch (temp_v0) {
                 default:
                     packet.field_C = 0;
@@ -124,7 +124,7 @@ s32 func_151A0C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
             break;
     }
     particle.lifetime = 0xC8;
-    func_15167D84(&particle, 0, 0, -1, arg14, 1);
+    moving_effect_create(&particle, 0, 0, -1, arg14, 1);
     return 1;
 }
 

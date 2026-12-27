@@ -1361,7 +1361,8 @@ the table at `0x8008FB70`.
 with selector 0 and `func_150B0094` sends a model with selector 1.
 `func_151B7328` selects the position callback at `0x8008FB90` and saves
 the selector at byte 8 of the ring state. Its callback set is 16, which
-routes events through `D_8008A390[16]` to `func_151B82CC`. The load at
+routes events through `gTrailEffectEventCallbacks[16]` to
+`func_151B82CC`. The load at
 `0x151B82E8` reads that byte. At `0x151B82F4` the game reads the event
 callback from `0x8008FB98 + 4 * selector` and tests it for null. The
 zero word at `0x8008FB9C` is the model's null entry. The actor entry

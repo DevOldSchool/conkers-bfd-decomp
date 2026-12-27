@@ -32,10 +32,10 @@ typedef struct Game10C170Effect {
 
 void *memcpy(void *, const void *, u32);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
-void *func_151541B8(void *, f32, f32, f32, f32, u8, s32);
+void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 void func_151A6F00(s16 *, u8, u8, s32);
-void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
-void func_151D5514(f32 *, u8, s32);
+void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
+void explosion_sparks_create(f32 *, u8, s32);
 f32 random_fraction(void);
 /* Offset, velocity scales, speed and range index of the 15 particles.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -142,11 +142,11 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
             model_effect_create_with_params(&packet, 3, 0xFF, 0, 0, arg1, group);
         }
         func_15165F80(-1, arg0[0], arg0[1], arg0[2], 0x1E, 0x32, 0, arg1, group);
-        func_151D5404(arg0, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg1, group);
-        func_151D5334(arg0, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
-        func_151D5514(arg0, arg1, group);
-        func_151D3FF4(arg0, arg1, group);
-        func_151541B8(arg0, random_fraction() * 4.0f + 12.0f, 1.6409999f, random_u32() % 56U + 0xC8, 0.0f, arg1, group);
+        explosion_rumble_create(arg0, 506.0f, 1013.0f, 0.0009871669f, 0xF, 0x14, arg1, group);
+        explosion_shake_views(arg0, 506.0f, 1013.0f, 0.0009871669f, 5, arg1, group);
+        explosion_sparks_create(arg0, arg1, group);
+        explosion_light_create(arg0, arg1, group);
+        model_effect_create_expanding(arg0, random_fraction() * 4.0f + 12.0f, 1.6409999f, random_u32() % 56U + 0xC8, 0.0f, arg1, group);
         smoke.count = (random_u32() & 3) + 3;
         smoke.unk_10 = 0xBE;
         smoke.unk_18 = bias - 0x40;
@@ -186,7 +186,7 @@ void func_150DECC0(f32 *arg0, u8 arg1, s32 group) {
 }
 
 extern s32 collision_search_ground(Vec3f *, u16, f32, Game71820Hit *);
-extern void func_150E83AC(Vec3f *, s16, u8, s32);
+extern void smoke_column_create(Vec3f *, s16, u8, s32);
 void func_151A9834(Vec3f *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
 void func_150DF334(TimedEffect *arg0) {
@@ -208,7 +208,7 @@ void func_150DF334(TimedEffect *arg0) {
         alternate.z = position->z;
         flag = 1;
     }
-    func_150E83AC(flag ? &alternate : position, (s16)((random_u32() % 62U) + 0x78),
+    smoke_column_create(flag ? &alternate : position, (s16)((random_u32() % 62U) + 0x78),
                   arg0->unk_0C, arg0->link.group);
     result = *(flag ? &alternate : position);
     result.y += 500.0f;

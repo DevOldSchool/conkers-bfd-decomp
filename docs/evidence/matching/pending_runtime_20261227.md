@@ -1,7 +1,7 @@
 # US pending functions, branch and runtime evidence (2026-12-27)
 
 Of the 36 functions from the [source review](pending_functions_20261227.md),
-two now pass the rules. All 36 still match the US bytes. The
+three now pass the rules. All 36 still match the US bytes. The
 [December 25](pending_functions_20261225.md) and
 [December 26](pending_functions_20261226.md) records describe earlier
 attempts. No ruling changed.
@@ -45,6 +45,18 @@ update kept the divide at 0x150C74E0 in `$f2` with a single use of the
 fraction. This matched all 656 bytes. The later `quarter = 0.25` still
 matters. The ROM loads this constant into `$f2` at 0x150C7518, while
 `0.25f` makes IDO share `$f12` across three arms.
+
+## Sound key
+
+[func_151BB0E0](../../../src/game/game_1E73B0.c) reads the packed key at
+0x151BB118. Bits 0–6 hold the previous motion state, bit 7 the direction
+of the volume change, bits 8–15 the level and bits 16–27 the timer.
+The function packs the updated fields back into the key before it returns.
+
+Reading the word as unsigned and shifting the level and timer before
+resetting the motion state lets IDO keep the state in `$v1` and the
+next sound in `$t0`. The four empty tests on the state are gone.
+The other eleven functions in the unit still match.
 
 ## Replaying the US paths
 
@@ -182,3 +194,10 @@ The US builds, clean batch, progress and whitespace checks passed.
 The full scan counted **5,415 byte matches and 5,381 rule matches**.
 Of the 34 remaining functions, 23 have R17 findings and 31 have
 pending notes. Twenty have both. R1, R2, R4 and R18 remain clear.
+
+The sound change at `5fd0518b` brought the count to **5,382 of 5,415**
+under the rules. The changes to actor queries, lighting, text and
+particles at `a07d7f4f` kept that count. All four focused diffs reported
+`CURRENT (0)` and the clean batch finished with `BATCH_COMPLETE`.
+Of the 33 remaining functions, 22 have R17 findings, 30 have pending
+notes and 19 have both.

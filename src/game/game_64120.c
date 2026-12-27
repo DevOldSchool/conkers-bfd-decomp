@@ -963,7 +963,7 @@ s32 func_150380C0(f32 *output, s32 arg1, s32 arg2, s32 ownerIndex, f32 arg4,
         dz *= dz;
         dy *= dy;
         distance = dx + dz + dy;
-        if (index == gActors[ownerIndex].unk222 && (gActors[ownerIndex].unk223 == 1 || gActors[ownerIndex].unk223 == 0xC)) {
+        if (index == gActors[ownerIndex].unk222 && (gActors[ownerIndex].moveMode == 1 || gActors[ownerIndex].moveMode == 0xC)) {
             distance = 0.0f;
         }
         if ((distance < radius && distance < *bestDistance) || preferredType == gActors[index].id) {

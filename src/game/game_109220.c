@@ -389,8 +389,8 @@ typedef struct Game109220Actor {
     Game109220Data *state;
 } Game109220Actor;
 
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
-void *func_1513C5B0(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+void *quad_effect_create_flat(QuadEffectParams *, void *, u8, u8, f32, f32, f32, f32, f32, u8, u8, s32, u8, s32);
 void sound_play_with_pan(s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 
@@ -445,7 +445,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
                 velocity[0] = horizontal * cosine1;
                 velocity[1] = -speed * cosine2;
                 velocity[2] = horizontal * sine1;
-                func_151DA6F8(position, velocity, random_fraction() * state->fieldC0 + state->fieldBC, state->fieldC4,
+                liquid_trail_create(position, velocity, random_fraction() * state->fieldC0 + state->fieldBC, state->fieldC4,
                               (state->field41 == 0x18) ? 0x7D : 0xFF,
                               random_fraction() * state->fieldB8 + state->fieldB4,
                               random_u32() % (u32)(state->fieldC8 + 1) + state->fieldC6, 1, 1.7f, 1.7f, 1,
@@ -500,7 +500,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
                     particle.gravity = (random_u32() % (u32)(state->fieldE8 + 1)) + state->fieldE6;
                     particle.fade = (random_u32() % (u32)(state->fieldEC + 1)) + state->fieldEA;
                     particle.scaleX = particle.scaleY = (s32)(random_fraction() * state->fieldF0 + state->fieldEE);
-                    if (func_15167D84(&particle, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
+                    if (moving_effect_create(&particle, 0, 0, -1, arg0->fieldC, arg0->group) == NULL) {
                         ok = 0;
                     }
                     state->fieldD0 -= 1.0f;
@@ -537,7 +537,7 @@ s32 func_150DC558(Game109220Actor *arg0) {
                         packet.texture = 0x1E;
                         break;
                     }
-                    if (func_1513C5B0(&packet, 0, 5, 0, record->position.x, state->field100, record->position.z,
+                    if (quad_effect_create_flat(&packet, 0, 5, 0, record->position.x, state->field100, record->position.z,
                                       size, size, random_u32() & 0xFF, (random_u32() & 1) + (random_u32() & 1), 0, 0xFF, 0) == NULL) {
                         ok = 0;
                     }

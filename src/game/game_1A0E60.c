@@ -17,7 +17,7 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     u8 *color;
     u16 *indices;
 
-    count = D_800B0E34[arg0];
+    count = gLevelColorGroupCounts[arg0];
     if (count != 0) {
         flags = gSceneHeader->flags;
         if (!(flags & 4)) {
@@ -32,11 +32,11 @@ void func_151739B0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             limit = arg3 + 1;
         }
         if (arg1 == 0) {
-            vertices = D_800B0E10[0];
+            vertices = gLevelVertices[0];
         } else {
             vertices = gPlacedObjects[arg4].vertices[gFrameBufferIndex];
         }
-        groups = D_800B0E30[arg0];
+        groups = gLevelColorGroups[arg0];
         for (groupIndex = start; groupIndex < limit; groupIndex++) {
             indices = groups[groupIndex].indices;
             colors = groups[groupIndex].colors;

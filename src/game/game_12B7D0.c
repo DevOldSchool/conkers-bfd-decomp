@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_slot_motion_attachment_groups.md
  */
 
-/* Five points relative to model joint 9 (D_80088B90, D_80088B94). Only func_15071888 (game_981E0) reads the first two; func_150FE49C, func_150FE604 and func_150FE794 read the rest.
+/* Five points relative to model joint 9 (D_80088B90, D_80088B94). Only actor_callback_small_casing (game_981E0) reads the first two; func_150FE49C, func_150FE604 and func_150FE794 read the rest.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A1FB0 = { 0.0f, -28.0f, 24.0f };
@@ -18,8 +18,8 @@ const Vec3f D_800A1FD4 = { 0.0f, 10.0f, 27.0f };
 const Vec3f D_800A1FE0 = { 0.0f, -210.0f, 27.0f };
 
 f32 random_fraction();
-void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
-s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
+s32 bullet_create(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 s32 func_150FE320(void *owner, u8 arg1, s32 group) {
     u32 random;
@@ -36,12 +36,12 @@ s32 func_150FE320(void *owner, u8 arg1, s32 group) {
     if (owner == 0) {
         return 0;
     }
-    func_15145740(owner, &locals.sp84, &locals.spA8, 0, 0.0f);
+    actor_get_aim_vectors(owner, &locals.sp84, &locals.spA8, 0, 0.0f);
     func_150FE49C(owner, arg1, group, &locals.sp9C, &locals.sp90);
     locals.sp78 = random_fraction();
     locals.sp7C = random_fraction();
     random = random_u32();
-    return func_151C229C(&locals.sp90, &locals.sp84, 0, 0, 0, 0, 300.0f, 0.0033333334f,
+    return bullet_create(&locals.sp90, &locals.sp84, 0, 0, 0, 0, 300.0f, 0.0033333334f,
                           (locals.sp78 * 10.0f) + 25.0f, (locals.sp7C * 200.0f) + 600.0f,
                           50.0f, (random % 56U) + 0xC8, owner,
                           1, 1, 0, 0xFF, 1, 1, 0, 0x23, 0.0f, 0xFF, -1,
@@ -49,7 +49,7 @@ s32 func_150FE320(void *owner, u8 arg1, s32 group) {
 }
 
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
-void func_151D3E6C(void *, Vec3f *, Vec3f *, s32);
+void gun_blast_hit_actors(void *, Vec3f *, Vec3f *, s32);
 void func_150FE604(Actor *, Vec3f *, u8, s32);
 void func_150FE7D4(Actor *);
 /* This unit's complete .data section, 0x80088B90-0x80088B95 plus end-of-object
@@ -86,8 +86,8 @@ void func_150FE49C(void *actor, u8 arg1, s32 group,
         locals.input.z = ((Actor *)actor)->z_position;
         locals.output = locals.input;
     }
-    func_151D3E6C(actor, &locals.input, &locals.output, 0x23);
-    func_151D3F14(&locals.input, arg1, group);
+    gun_blast_hit_actors(actor, &locals.input, &locals.output, 0x23);
+    muzzle_flash_light_create(&locals.input, arg1, group);
     func_150FE604(actor, &locals.input, arg1, group);
     func_150FE7D4(actor);
     if (arg3 != 0) {
@@ -97,7 +97,7 @@ void func_150FE49C(void *actor, u8 arg1, s32 group,
         *arg4 = locals.output;
     }
 }
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 
 void func_150FE604(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
     f32 values[2];
@@ -120,7 +120,7 @@ void func_150FE604(Actor *actor, Vec3f *arg1, u8 arg2, s32 group) {
         }
         random0 = random_u32();
         random1 = random_u32();
-        func_15102B38((s32)actor, D_80088B94, (s32)&D_800A1FC8,
+        muzzle_flash_create((s32)actor, D_80088B94, (s32)&D_800A1FC8,
                        (s32)&D_800A1FE0, values,
                        (random0 % 3U) + 4, (random1 % 56U) + 0xC8,
                        (random_fraction() * 301.0f) + 500.0f,

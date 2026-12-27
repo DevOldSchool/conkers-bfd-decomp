@@ -10,7 +10,7 @@
 
 f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
 s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s32 arg6, s32 arg7, s16 arg8, s16 arg9, s32 arg10, s32 arg11, s32 arg12, s32 arg13, u8 arg14) {
     f32 position[3];
@@ -32,13 +32,13 @@ s32 func_151B0050(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, s32 arg5, s3
     random_int1 = random_u32();
     random_float1 = random_fraction();
     random_int2 = random_u32();
-    func_151DA6F8(position, velocity, (random_float0 * 0) + 0.68f, (s16) ((random_int0 % 20U) + 0x1F), (random_int1 % 101U) + 0x9B, (random_float1 * 2.33f) + 6.7f, (random_int2 & 1) + 3, 1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg14, 1);
+    liquid_trail_create(position, velocity, (random_float0 * 0) + 0.68f, (s16) ((random_int0 % 20U) + 0x1F), (random_int1 % 101U) + 0x9B, (random_float1 * 2.33f) + 6.7f, (random_int2 & 1) + 3, 1, 1.0f, 1.0f, 0, 0, 0, 0x10, 0xF, 0, arg14, 1);
     return 1;
 }
 void collision_get_actor_ground(void *, void *);
 s32 actor_get_fragment_effect_profile_index(void *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 
 /* The point of func_151B01B8's effect in the space of its joint.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -93,7 +93,7 @@ void func_151B01B8(Actor *arg0, Actor *arg1) {
                 config.unk_3C = 0x10;
                 config.unk_3E = 0xF;
                 config.unk_40 = 0;
-                func_15153F18(&angles, &config, (s32) &hit, 0xFF, 1);
+                liquid_trail_emit(&angles, &config, (s32) &hit, 0xFF, 1);
             }
         }
     }
@@ -104,8 +104,8 @@ typedef struct Game1DD500Source {
 } Game1DD500Source;
 s32 collision_search_ground(f32 *, s32, f32, Game71820Hit *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void *func_15136698(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
     Game153CCCConfig config;
@@ -148,7 +148,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
     config.directionBase = 18.0f;
     config.directionRange = 11.8f;
     config.chance = 0.5f;
-    func_15153F18(&angles, &config, (s32)&hit, 0xFF, 1);
+    liquid_trail_emit(&angles, &config, (s32)&hit, 0xFF, 1);
     count = random_u32() % 6U + 0xC;
     probe.object = 0;
     probe.flags = 0;
@@ -172,7 +172,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
             }
             pos.y += 10.0f;
             if (random_u32() & 1) {
-                func_151D9B8C(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, probe.points, &pos.x, 0x64, 0, 1, 0, arg1, group);
+                liquid_splat_create(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, probe.points, &pos.x, 0x64, 0, 1, 0, arg1, group);
             } else {
                 func_151DAB58(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
             }
@@ -204,7 +204,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
             return;
         }
         base.y += 10.0f;
-        func_15136698((random_fraction() * 40.0f + 120.0f) * 0.001f, (random_fraction() * 123.0f + 123.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, (s32)baseProbe.points, &base, 0, 1, arg1, group);
+        ground_stain_create_growing((random_fraction() * 40.0f + 120.0f) * 0.001f, (random_fraction() * 123.0f + 123.0f) * 0.00001f, random_u32() % 101U + 0x9B, random_u32() % 101U + 0x64, random_u32() % 56U + 0x46, (s32)baseProbe.points, &base, 0, 1, arg1, group);
     }
 }
 void *memcpy(void *, const void *, u32);
@@ -370,7 +370,7 @@ void func_151B0B88(TimedEffect *arg0) {
                         velocity->x = (node->object->position.x - node->object->unk_40.x) * gFrameTimeStepInverse;
                         velocity->y = 0.0f;
                         velocity->z = (node->object->position.z - node->object->unk_40.z) * gFrameTimeStepInverse;
-                        func_1513F680(node->object, 0x10, 0x1B, 0, 0x10);
+                        beam_effect_set_callbacks(node->object, 0x10, 0x1B, 0, 0x10);
                         node->object->flags |= 1;
                         node->object = NULL;
                         list->count--;
@@ -467,7 +467,7 @@ void func_151B0B88(TimedEffect *arg0) {
     }
 }
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void func_151D9B8C(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
+void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
 s32 func_151B118C(BeamEffect *arg0) {
     f32 displacementX;
@@ -512,7 +512,7 @@ s32 func_151B118C(BeamEffect *arg0) {
             effectPosition[2] = collisionPosition[2];
             effectSize = ((motion->field14 + motion->field1C * 0.5f) + (motion->field18 + motion->field20 * 0.5f)) * 0.5f;
             if (random_u32() & 1) {
-                func_151D9B8C(motion->field25, effectSize * 1.7f, arg0->alpha, arg0->ground.points,
+                liquid_splat_create(motion->field25, effectSize * 1.7f, arg0->alpha, arg0->ground.points,
                               effectPosition, 0x64, 0, 1, 0, arg0->unk_0C, arg0->link.group);
             } else {
                 func_151DAB58(motion->field25, effectSize * 0.68f, arg0->alpha, effectPosition, 1,

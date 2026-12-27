@@ -327,8 +327,8 @@ typedef struct Game1514B364Debris {
 } Game1514B364Debris;
 
 s32 collision_find_ground(f32 *, u16, f32, void *);
-void func_15152B38(Game152B38Config *, u8, s32);
-void func_15152F70(void *, u8);
+void colored_trail_emit(Game152B38Config *, u8, s32);
+void motion_trail_emit(void *, u8);
 
 void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
     Vec3f position;
@@ -396,7 +396,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             burst.unk_72 = -1;
             burst.unk_73 = -1;
             burst.position = position;
-            func_15152B38(&burst, arg2, group);
+            colored_trail_emit(&burst, arg2, group);
             debris.position = position;
             debris.sizeBase = 3.99f;
             debris.sizeRange = 8.11f;
@@ -424,7 +424,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
             debris.callbacks[5] = 0;
             debris.blue = 0xFF;
             debris.alpha = random_u32() % 101U + 0x9B;
-            func_15152F70(&debris, 0xFF);
+            motion_trail_emit(&debris, 0xFF);
             func_1514B034(&position, arg2, group);
             {
                 f32 height = position.y + 10.0f;
@@ -453,7 +453,7 @@ void func_1514B364(Vec3f *arg0, s32 arg1, u8 arg2, s32 group) {
                 packet.red = random_u32() % 51U + 0xB4;
                 packet.green = random_u32() % 101U;
                 packet.blue = random_u32() % 1U;
-                func_1513D668(&packet, 0, 0x12, 0x1D, 0,
+                beam_effect_create_on_ground(&packet, 0, 0x12, 0x1D, 0,
                               (random_u32() & 1) + (random_u32() & 1),
                               random_u32() & 0xFF, 100.0f, 100.0f, 0, arg1 + 4,
                               0, 0, arg2, group);

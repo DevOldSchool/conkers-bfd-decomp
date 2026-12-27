@@ -9,36 +9,36 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_early_callback_state_groups.md
  */
 
-void func_15001460(s8 *);
-void func_15001970(void);
-void func_15002754(void);
+void collision_add_display_list(s8 *);
+void collision_alloc_triangles(void);
+void collision_layer_alloc(void);
 void collision_select_layer(s32);
 
-void func_15003120(s32 arg0, s32 arg1, LevelColorGroup *arg2) {
+void level_relocate_color_groups(s32 arg0, s32 arg1, LevelColorGroup *arg2) {
     s32 i;
 
-    D_800B0E30[arg0] = arg2;
-    D_800B0E34[arg0] = 0;
+    gLevelColorGroups[arg0] = arg2;
+    gLevelColorGroupCounts[arg0] = 0;
     if (arg2 != NULL) {
-        D_800B0E30[arg0] = (LevelColorGroup *)((u8 *)D_800B0E30[arg0] + arg1);
-        for (i = 0; D_800B0E30[arg0][i].colors != NULL; i++) {
-            D_800B0E30[arg0][i].colors = (ColorRgb *)((u8 *)D_800B0E30[arg0][i].colors + arg1);
-            D_800B0E30[arg0][i].indices = (u16 *)((u8 *)D_800B0E30[arg0][i].indices + arg1);
+        gLevelColorGroups[arg0] = (LevelColorGroup *)((u8 *)gLevelColorGroups[arg0] + arg1);
+        for (i = 0; gLevelColorGroups[arg0][i].colors != NULL; i++) {
+            gLevelColorGroups[arg0][i].colors = (ColorRgb *)((u8 *)gLevelColorGroups[arg0][i].colors + arg1);
+            gLevelColorGroups[arg0][i].indices = (u16 *)((u8 *)gLevelColorGroups[arg0][i].indices + arg1);
         }
-        D_800B0E34[arg0] = i;
+        gLevelColorGroupCounts[arg0] = i;
     }
 }
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_15003120(s32, s32, LevelColorGroup *);
-void func_150034B4(void);
-void func_150039BC(s32);
-void func_150049A4(void *, s32, s32);
+void level_relocate_color_groups(s32, s32, LevelColorGroup *);
+void flat_assets_reset(void);
+void collision_set_surface_flags(s32);
+void level_relocate_display_list(void *, s32, s32);
 void *asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 s32 display_list_load_textures(s32, s32, s32, s32, void *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
 
-void func_150031EC(s32 level) {
+void level_load_model(s32 level) {
     LevelModelEntry *entries;
     LevelModel *model;
     s32 count;
@@ -54,19 +54,19 @@ void func_150031EC(s32 level) {
         level = 0;
     }
     entries = asset_load_relocated(&success, 0, &count, 2, 4, level);
-    D_800B0E50 = entries;
+    gLevelModels = entries;
     for (i = 1; i < 4; i++) {
         gLevelDisplayLists[i] = NULL;
-        D_800B0E10[i] = NULL;
-        D_800B0E40[i] = 0;
+        gLevelVertices[i] = NULL;
+        gLevelVertexCounts[i] = 0;
     }
-    func_150034B4();
+    flat_assets_reset();
     if (success != 0) {
-        D_800B0E30 = memory_alloc(count * 4, 1, 0, 0);
-        D_800B0E34 = memory_alloc(count, 1, 0, 0);
-        bzero(D_800B0E34, count);
-        bzero(D_800B0E30, count);
-        D_800B0E38 = count;
+        gLevelColorGroups = memory_alloc(count * 4, 1, 0, 0);
+        gLevelColorGroupCounts = memory_alloc(count, 1, 0, 0);
+        bzero(gLevelColorGroupCounts, count);
+        bzero(gLevelColorGroups, count);
+        gLevelModelCount = count;
         for (index = 0; index < count; index++) {
             model = entries[index].model;
             if ((model != NULL) && (entries[index].size != 0)) {
@@ -79,22 +79,22 @@ void func_150031EC(s32 level) {
                 if (model->materials != NULL) {
                     model->materials = (s32 *)((u32)model->materials + (u32)model);
                 }
-                func_15003120(index, (s32)model, model->colorGroups);
+                level_relocate_color_groups(index, (s32)model, model->colorGroups);
                 if (index < 4) {
                     gLevelDisplayLists[index] = model->commands;
-                    // RULE-EXCEPTION: re-read, commands is reloaded from the slot just stored (register-only: storing a commands local first scores 190, temporaries from 0x15003374 lui $t5,%hi(D_800B0E10) shift down one)
+                    // RULE-EXCEPTION: re-read, commands is reloaded from the slot just stored (register-only: storing a commands local first scores 190, temporaries from 0x15003374 lui $t5,%hi(gLevelVertices) shift down one)
                     commands = gLevelDisplayLists[index];
-                    D_800B0E10[index] = model->vertices;
-                    D_800B0E40[index] = ((u32)commands - (u32)model->vertices) >> 4;
+                    gLevelVertices[index] = model->vertices;
+                    gLevelVertexCounts[index] = ((u32)commands - (u32)model->vertices) >> 4;
                     D_800B0E20[index] = model->unk_08;
                     if (index == 0) {
-                        func_150039BC((s32)model->materials);
+                        collision_set_surface_flags((s32)model->materials);
                         commands = gLevelDisplayLists[index];
                     }
-                    func_150049A4(commands, (s32)D_800B0E10[index] + 0xFF000000U, (s32)model);
+                    level_relocate_display_list(commands, (s32)gLevelVertices[index] + 0xFF000000U, (s32)model);
                     display_list_load_textures((s32)gLevelDisplayLists[index], 0, 1, 0x3F, 0);
                 } else {
-                    func_150049A4(model->commands, 0, (s32)model);
+                    level_relocate_display_list(model->commands, 0, (s32)model);
                 }
             }
         }
@@ -110,12 +110,12 @@ void func_150031EC(s32 level) {
     }
 }
 
-void func_150034B4(void) {
+void flat_assets_reset(void) {
     s32 i;
 
     for (i = 0; i < 0x1E52; i++) {
         gFlatAssetData[i] = -1;
-        D_800BC448[i] = 0;
+        gFlatAssetUsers[i] = 0;
     }
     D_800D9F58 = 0xFFFF;
     D_800D9F5C = -1;
@@ -623,7 +623,7 @@ void memory_free(s32);
 void *memory_alloc(s32, s32, s32, s32);
 void rom_read(s32, s32, s32, s32);
 
-void func_15003570(void) {
+void flat_assets_read_sizes(void) {
     u8 *buffer;
     u32 romAddress;
     s32 i;
@@ -645,72 +645,72 @@ void func_15003570(void) {
         compressedSize += odd;
         rom_read(romAddress, (s32)buffer, 0x10, 1);
         header = (buffer[odd] << 24) + (buffer[odd + 1] << 16) + (buffer[odd + 2] << 8) + buffer[odd + 3];
-        D_800B87A0[i] = header;
+        gFlatAssetUnpackedSizes[i] = header;
         romAddress += gFlatAssetSizes[i] + odd;
     }
     memory_free((s32)buffer);
 }
-void func_150026E8(s32);
-s32 func_15002878(void);
+void collision_layer_end(s32);
+s32 collision_get_max_triangles(void);
 
-void func_15003668(s32 level) {
+void collision_load_level(s32 level) {
     s32 size;
     s32 index;
     s32 start;
 
     D_800DBE62 = 0;
-    func_15001970();
+    collision_alloc_triangles();
     D_800D2C68 = 0;
-    func_150026C4(0);
-    func_15002724((s32)gLevelDisplayLists[0]);
-    func_15002754();
-    func_15001460((s8 *)gLevelDisplayLists[0]);
-    func_150026E8(0);
-    func_150026C4(1);
-    func_15002724((s32)gLevelDisplayLists[3]);
-    func_15002754();
-    func_15001460((s8 *)gLevelDisplayLists[3]);
-    func_150026E8(1);
-    func_150026C4(2);
+    collision_layer_begin(0);
+    collision_count_display_list((s32)gLevelDisplayLists[0]);
+    collision_layer_alloc();
+    collision_add_display_list((s8 *)gLevelDisplayLists[0]);
+    collision_layer_end(0);
+    collision_layer_begin(1);
+    collision_count_display_list((s32)gLevelDisplayLists[3]);
+    collision_layer_alloc();
+    collision_add_display_list((s8 *)gLevelDisplayLists[3]);
+    collision_layer_end(1);
+    collision_layer_begin(2);
     for (index = 0; index < gPlacedObjectCount; index++) {
         if ((gPlacedObjects[index].flags & 0x60) != 0x20) {
-            func_15002724((s32)gPlacedObjects[index].commands);
+            collision_count_display_list((s32)gPlacedObjects[index].commands);
         }
     }
-    func_15002754();
+    collision_layer_alloc();
     D_800D2C68 = 1;
     D_800D2C2C = 0;
     for (index = 0; index < gPlacedObjectCount; index++) {
         if ((gPlacedObjects[index].flags & 0x60) != 0x20) {
-            start = D_800DBE38;
-            gPlacedObjects[index].firstTriangle = D_800DBE38;
-            func_15001460((s8 *)gPlacedObjects[index].commands);
-            gPlacedObjects[index].triangleCount = D_800DBE38 - start;
+            start = gCollisionCount;
+            gPlacedObjects[index].firstTriangle = gCollisionCount;
+            collision_add_display_list((s8 *)gPlacedObjects[index].commands);
+            gPlacedObjects[index].triangleCount = gCollisionCount - start;
         } else {
             gPlacedObjects[index].firstTriangle = 0;
             gPlacedObjects[index].triangleCount = 0;
         }
     }
-    func_150026E8(2);
+    collision_layer_end(2);
     D_800D2C68 = 0;
     gSurfaceCandidates[0].height = 0;
     gSurfaceCandidates[0].tri = (s16 *(*)[3])((s32)gCollisionTriangles << 8);
     collision_select_layer(0);
-    size = (func_15002878() + 7) & ~7;
+    size = (collision_get_max_triangles() + 7) & ~7;
     D_800D3668 = (u8 *)D_8003809C;
     D_800D366C = (s32)(D_800D3668 + size);
     collision_select_layer(2);
 }
-void func_15001A08(void);
-void func_15001BC8(s32, s16 *, s16 *);
-void func_15001CEC(s32);
+void collision_tree_alloc(void);
+void collision_tree_build(s32, s16 *, s16 *);
+void collision_tree_build_single(s32);
 void func_150025FC(void);
 
-void func_150038A0(void) {
-    func_15001A08();
-    func_15001BC8(0, &D_800DBE2A, &D_800DBE2C);
-    func_15001BC8(1, 0, 0);
-    func_15001CEC(2);
+void collision_build_trees(void) {
+    collision_tree_alloc();
+    collision_tree_build(0, &D_800DBE2A, &D_800DBE2C);
+    collision_tree_build(1, 0, 0);
+    collision_tree_build_single(2);
     collision_select_layer(0);
     func_150025FC();
     D_800DBE62 = 1;
@@ -732,7 +732,7 @@ void func_150039B0(s32 level) {
 
 }
 
-void func_150039BC(s32 arg0) {
+void collision_set_surface_flags(s32 arg0) {
     s32 v;
 
     v = arg0;
@@ -745,7 +745,7 @@ void func_150039BC(s32 arg0) {
 
 /*
  * This unit's .data section, 0x80082B20-0x80082B34 plus end-of-object padding to 0x80082B40:
- * the per-scene asset lists func_150031EC indexes by gSceneHeader->assetList (index 0 is unused).
+ * the per-scene asset lists level_load_model indexes by gSceneHeader->assetList (index 0 is unused).
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 s32 *D_80082B20[5] = { NULL, D_8009016C, D_80090184, D_800901C4, D_80090150 };

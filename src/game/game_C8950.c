@@ -10,7 +10,7 @@
  */
 
 void func_15096970(void);
-void func_1509C120(void);
+void task_move_done_bits(void);
 void save_update_checkpoint(void);
 EventScript *task_start(s32, s32);
 s32 task_check_dependencies(s32);
@@ -21,7 +21,7 @@ void task_start_level_list(s16 arg0, s32 arg1) {
 
     context = arg1;
     gLastActivity = ACTIVITY_TASK;
-    func_1509C120();
+    task_move_done_bits();
     func_15096970();
     for (index = 0; index < gLevelTaskCount; index++) {
         if (task_check_dependencies(gLevelTasks[index]) == 0) {
@@ -196,7 +196,7 @@ void *func_1509B950(void *arg) {
 }
 void func_1509C228(void);
 
-void func_1509BA04(s32 arg0) {
+void event_scripts_update(s32 arg0) {
     EventScript *node;
     EventScript *next;
     s32 count;
@@ -383,7 +383,7 @@ typedef struct {
     void *entries[4];
 } GameC8950SwapLocals;
 
-void func_1509C120(void) {
+void task_move_done_bits(void) {
     s32 n;
     s32 i;
     void *entries[4];

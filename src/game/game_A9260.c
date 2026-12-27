@@ -24,7 +24,7 @@ typedef struct GameA9260Anim {
     s16 countdown;
 } GameA9260Anim;
 
-f32 func_1506AD30(void *, f32, u8);
+f32 actor_run_animation_events(void *, f32, u8);
 
 void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
     f32 time;
@@ -71,7 +71,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
     }
     changed = 0;
     if (arg2 != NULL && (gCutsceneState[arg3] != 1 || D_800C365E[arg3] != 0)) {
-        result = func_1506AD30(gActorCurrent, time, 0);
+        result = actor_run_animation_events(gActorCurrent, time, 0);
         if (result != 0.0f) {
             time = result;
         }
@@ -146,7 +146,7 @@ void func_1507BDB0(GameA9260Anim *arg0, f32 arg1, Actor *arg2, s32 arg3) {
     }
     if (arg2 != NULL) {
         if (changed) {
-            func_1506AD30(gActorCurrent, arg0->time, 0);
+            actor_run_animation_events(gActorCurrent, arg0->time, 0);
         }
         arg2->animationTime = arg0->time;
     }

@@ -124,7 +124,7 @@ typedef struct GameE8C10EffectPacket {
 
 void func_1516865C(u8 *, u8, u8, u8, u8);
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
 s32 func_150BBB5C(Actor *arg0) {
     ModelEffectParams particle;
@@ -264,7 +264,7 @@ s32 func_150BBB5C(Actor *arg0) {
             velocity[0] = cosine2 * speed + offsetX;
             velocity[1] = random_fraction() * 9.0f + 15.0f;
             velocity[2] = sine2 * speed + offsetZ;
-            func_151DA6F8(position, velocity, 1.6f, (random_u32() & 7) + 0x19,
+            liquid_trail_create(position, velocity, 1.6f, (random_u32() & 7) + 0x19,
                           (random_u32() & 0x7F) + 0x80,
                           random_fraction() * 0.2f * width + 13.0f, (random_u32() & 3) + 2, 0,
                           1.0f, 1.0f, 1, 1, 0, 0x10, 0xF, 0, 0xFF, 0);
@@ -333,7 +333,7 @@ s32 func_150BBB5C(Actor *arg0) {
                       arg0->z_position, 0xC8, 0x7D0);
     }
 }
-void *func_151DA6F8(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
+void *liquid_trail_create(f32 *, f32 *, f32, s16, u8, f32, s32, u8, f32, f32, u8, u8, s32, s16, s16, s32, u8, s32);
 
 s32 func_150BC488(Actor *arg0) {
     f32 width;
@@ -446,7 +446,7 @@ s32 func_150BC488(Actor *arg0) {
                 velocity[0] = cosine * speed;
                 velocity[1] = 0.0f;
                 velocity[2] = sine * speed;
-                func_151DA6F8(position, velocity, 1.6f, (random_u32() & 7) + 0x19,
+                liquid_trail_create(position, velocity, 1.6f, (random_u32() & 7) + 0x19,
                               (random_u32() & 0x7F) + 0x80,
                               random_fraction() * 0.2f * width + 5.0f, (random_u32() & 1) + 2, 0,
                               1.0f, 1.0f, 1, 1, 0, 0x10, 0xF, 0, 0xFF, 0);
@@ -647,9 +647,9 @@ typedef struct GameE8C10SmokeObject {
 
 void *memcpy(void *, const void *, u32);
 void math_spherical_to_vector(s16, s16, f32, void *);
-void func_1514470C(Zone *, Vec3f *);
+void zone_random_point(Zone *, Vec3f *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, void *, s32, u8, s32);
-void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
+void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
 
 void func_150BD070(u8 owner, s32 list) {
     Zone *zones[2];
@@ -696,7 +696,7 @@ void func_150BD070(u8 owner, s32 list) {
             spark.params.rotation.z = random_fraction() * 360.0f;
             spark.params.rotationSpeed.x = (random_fraction() * 45.466003f) + -22.733002f;
             spark.params.rotationSpeed.z = (random_fraction() * 45.466003f) + -22.733002f;
-            func_1514470C(zones[random_u32() & 1], &spark.params.position);
+            zone_random_point(zones[random_u32() & 1], &spark.params.position);
             math_spherical_to_vector((random_u32() % 31) - 84, (random_u32() % 26) - 45,
                           (random_fraction() * 21.800001f) + 30.2f, &spark.params.velocity);
             spark.params.gravity = (random_fraction() * 1.1290001f) + -1.909f;
@@ -745,7 +745,7 @@ void func_150BD070(u8 owner, s32 list) {
                 smoke.unk_22 = smoke.timer = (random_u32() % 31) + 30;
                 smoke.alpha = (random_u32() % 101) + 155;
                 smoke.halfWidth = smoke.halfHeight = (random_fraction() * 755.0f) + 1262.0f;
-                func_1514470C(zones[random_u32() & 1], &smoke.position);
+                zone_random_point(zones[random_u32() & 1], &smoke.position);
                 math_spherical_to_vector((random_u32() % 41) - 89, (random_u32() % 51) - 64,
                               (random_fraction() * 45.600002f) + 18.800001f, &smoke.velocity);
                 smoke.gravity = (random_fraction() * 0.559f) + -0.777f;
@@ -758,11 +758,11 @@ void func_150BD070(u8 owner, s32 list) {
             position.x = zones[0]->x;
             position.y = zones[0]->y;
             position.z = zones[0]->z;
-            func_151D5334(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
+            explosion_shake_views(&position, 0.0f, 1000.0f, 0.001f, 5, owner, list);
             origin.x = zones[0]->x;
             origin.y = zones[0]->y;
             origin.z = zones[0]->z;
-            func_151D5404(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
+            explosion_rumble_create(&origin, 506.0f, 1013.0f, 0.0009871669f, 15, 20, owner, list);
         }
     }
 }

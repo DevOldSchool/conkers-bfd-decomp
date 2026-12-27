@@ -70,9 +70,9 @@ typedef struct Game108E90Config {
     u8 alpha;
 } Game108E90Config;
 
-void func_15152F70(void *, u8);
-void func_15153298(Game108E90Config *, u8, s32);
-void *func_15196438(void *, s32, u8, s32);
+void motion_trail_emit(void *, u8);
+void moving_effect_emit(Game108E90Config *, u8, s32);
+void *flame_jet_create(void *, s32, u8, s32);
 
 void func_150DB9E0(void *owner, s32 arg1, u8 arg2) {
     Game108E90Packet packet;
@@ -81,7 +81,7 @@ void func_150DB9E0(void *owner, s32 arg1, u8 arg2) {
     if (owner != NULL) {
         switch (arg1) {
         case 0:
-            func_15196438(owner, 1, arg2, 0);
+            flame_jet_create(owner, 1, arg2, 0);
             packet.field00 = 177.90175f;
             packet.field24 = 8;
             packet.field26 = 8;
@@ -111,7 +111,7 @@ void func_150DB9E0(void *owner, s32 arg1, u8 arg2) {
             packet.field20 = 8.0f;
             packet.field14 = 0.32f;
             packet.field18 = 0.0f;
-            func_15152F70(&packet, arg2);
+            motion_trail_emit(&packet, arg2);
             timer_callback_object_create_without_draw_callback(0x1E, -1, 0, 1, 0, 0, arg2, 0);
             config.countBase = 6;
             config.countRange = 3;
@@ -140,10 +140,10 @@ void func_150DB9E0(void *owner, s32 arg1, u8 arg2) {
             config.data = &D_80090514;
             config.color = 0xFF;
             config.alpha = 0xFF;
-            func_15153298(&config, arg2, 1);
+            moving_effect_emit(&config, arg2, 1);
             break;
         case 1:
-            func_15196438(owner, 2, arg2, 0);
+            flame_jet_create(owner, 2, arg2, 0);
             break;
         }
     }
@@ -182,5 +182,5 @@ void func_150DBC60(TimedEffect *arg0) {
     packet.field20 = 5.0f;
     packet.field14 = 0.32f;
     packet.field18 = 0.0f;
-    func_15152F70(&packet, arg0->unk_0C);
+    motion_trail_emit(&packet, arg0->unk_0C);
 }

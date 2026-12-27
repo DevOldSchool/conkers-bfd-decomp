@@ -59,7 +59,7 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
     return (s32)result;
 }
 f32 random_fraction(void);
-void func_15145CD0(Game10E510Object1060 *, f32 **, f32 **, s32);
+void placed_object_transform_point_list(Game10E510Object1060 *, f32 **, f32 **, s32);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
 void func_150E114C(TimedEffect *arg0) {
@@ -119,7 +119,7 @@ void func_150E114C(TimedEffect *arg0) {
             sources[1] = D_800A0FFC[payload->index];
             targets[0] = &descriptor.position.x;
             targets[1] = offset;
-            func_15145CD0(payload->object, sources, targets, 2);
+            placed_object_transform_point_list(payload->object, sources, targets, 2);
             offset[0] -= descriptor.position.x;
             offset[1] -= descriptor.position.y;
             offset[2] -= descriptor.position.z;

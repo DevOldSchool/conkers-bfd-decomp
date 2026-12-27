@@ -45,7 +45,7 @@ typedef struct SequenceRecordState {
 extern SequenceRecordState *gMusicPlayerRecords[];
 extern SequenceRecordState *D_800417BC[];
 
-s32 *func_8000B1B0(s32 arg0) {
+s32 *music_find_player_record(s32 arg0) {
     s32 index;
 
     index = 0;
@@ -84,7 +84,7 @@ void *music_find_record(s32 arg0) {
         }
     }
 }
-void func_8000B294(SequenceRecordState *arg0) {
+void music_clear_owner(SequenceRecordState *arg0) {
     s32 index;
     SequenceRecordState *child;
 
@@ -134,7 +134,7 @@ s32 D_1000CAE4(s32, s32, s32, s32);
 
 s32 D_8002B070 = 0;
 /* One entry for each of the 150 sequences. */
-SequenceVolumeEntry D_8002B074[150] = {
+SequenceVolumeEntry gMusicTuneInfo[150] = {
     { 18000, 0, 0, 0 },
     { 14400, 0x20, (SequenceCallback)D_1000B638, 1 },
     { 26000, 0, 0, 0 },
@@ -288,12 +288,12 @@ SequenceVolumeEntry D_8002B074[150] = {
 };
 /* What each of the eight bits of a queue message does, and the bits each of
  * its eight kinds sets; every record starts with pointers to these two. */
-s32 D_8002B9D4[8] = { 1, 0, 0, 0, 0, 0, 0, 0 };
-u16 D_8002B9F4[8] = { 1, 3, 4, 8, 16, 32, 0, 0 };
+s32 gMusicBeatModes[8] = { 1, 0, 0, 0, 0, 0, 0, 0 };
+u16 gMusicBeatMasks[8] = { 1, 3, 4, 8, 16, 32, 0, 0 };
 extern SequenceRecordState gSoundTunes[];
 void bzero(void *, s32);
 
-SequenceRecordState *func_8000B2F4(s32 arg0) {
+SequenceRecordState *music_alloc_record(s32 arg0) {
     s32 index;
 
     index = 0;
@@ -302,7 +302,7 @@ SequenceRecordState *func_8000B2F4(s32 arg0) {
             bzero(&gSoundTunes[index], 0x64);
             gSoundTunes[index].index = -1;
             if (arg0 < 0x96) {
-                gSoundTunes[index].target = D_8002B074[arg0].volume;
+                gSoundTunes[index].target = gMusicTuneInfo[arg0].volume;
             } else {
                 gSoundTunes[index].target = 0x6590;
             }
@@ -310,21 +310,21 @@ SequenceRecordState *func_8000B2F4(s32 arg0) {
             gSoundTunes[index].value = gSoundTunes[index].current4C = gSoundTunes[index].current52 =
                 gSoundTunes[index].target54 = gSoundTunes[index].current58 = gSoundTunes[index].target5A = 0x8000;
             gSoundTunes[index].id = arg0;
-            gSoundTunes[index].field8 = D_8002B9D4;
-            gSoundTunes[index].fieldC = D_8002B9F4;
+            gSoundTunes[index].field8 = gMusicBeatModes;
+            gSoundTunes[index].fieldC = gMusicBeatMasks;
             gSoundTunes[index].owner = &gSoundTunes[index];
             return &gSoundTunes[index];
         }
         index++;
-        if ((SequenceRecordState *)D_80041E58 == &gSoundTunes[index]) {
+        if ((SequenceRecordState *)gMusicBeatQueues == &gSoundTunes[index]) {
             return 0;
         }
     }
 }
-SequenceRecordState *func_8000B2F4(s32);
-void func_8000B294(SequenceRecordState *);
+SequenceRecordState *music_alloc_record(s32);
+void music_clear_owner(SequenceRecordState *);
 
-void func_8000B3D4(SequenceRecordState *arg0, SequenceRecordState *arg1) {
+void music_queue_record(SequenceRecordState *arg0, SequenceRecordState *arg1) {
     SequenceRecordState *found;
     SequenceRecordState **slot;
     SequenceRecordState *record;
@@ -347,7 +347,7 @@ void func_8000B3D4(SequenceRecordState *arg0, SequenceRecordState *arg1) {
     do {
         if (found == 0 && ((slot = &gMusicPlayerRecords[i], record = *slot) == 0 ||
                           (record->id <= 0 && record->state == 0))) {
-            found = func_8000B2F4(0);
+            found = music_alloc_record(0);
             if (found != 0) {
                 found->index = i;
                 found->state = arg0;
@@ -361,7 +361,7 @@ void func_8000B3D4(SequenceRecordState *arg0, SequenceRecordState *arg1) {
             record = *slot;
             if (record != 0 && record->state != 0 && record->state->id == 0) {
                 found = (SequenceRecordState *)-1;
-                func_8000B294(record->state);
+                music_clear_owner(record->state);
                 (*slot)->state->id = -1;
                 (*slot)->state->index = -1;
                 (*slot)->state = arg0;
@@ -370,7 +370,7 @@ void func_8000B3D4(SequenceRecordState *arg0, SequenceRecordState *arg1) {
         i++;
     } while (i != 3);
 }
-s32 func_8000B548(s32 (*arg0)[]) {
+s32 music_get_playing_ids(s32 (*arg0)[]) {
     s32 count;
     s32 index;
 
@@ -385,9 +385,9 @@ s32 func_8000B548(s32 (*arg0)[]) {
     return count;
 }
 void func_800085B8(u8, s32, u8);
-void func_800088F0(u8, s32, s32);
+void sequence_set_channels_enabled(u8, s32, s32);
 void sequence_fade_channels(u8, s32, u8, s32);
-void func_80011FA0(s32);
+void sound_set_filter(s32);
 s32 func_8000E704(s32, s32, s32);
 
 s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
@@ -402,7 +402,7 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     if (gMusicCueFlags & 1) {
         if (arg0 == 0) {
-            func_800088F0(((u8 *)&arg1)[3], 0x8000, 1);
+            sequence_set_channels_enabled(((u8 *)&arg1)[3], 0x8000, 1);
             if (gLevel == LEVEL_W1_BARN_INSIDE || gLevel == LEVEL_W1_BARN_OUTSIDE) {
                 sequence_fade_channels(((u8 *)&arg1)[3], 0x7000, 0, 0);
             } else if (gLevel != LEVEL_W1_DOG_FISH) {
@@ -412,7 +412,7 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         }
         arg0 = 1;
     } else if (arg0 != 0) {
-        func_800088F0(((u8 *)&arg1)[3], 0x8000, 0);
+        sequence_set_channels_enabled(((u8 *)&arg1)[3], 0x8000, 0);
         if (gLevel == LEVEL_W1_BARN_INSIDE || gLevel == LEVEL_W1_BARN_OUTSIDE) {
             sequence_fade_channels(((u8 *)&arg1)[3], 0x7000, 0xFF, 0);
         } else if (gLevel != LEVEL_W1_DOG_FISH) {
@@ -422,7 +422,7 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         arg0 = 0;
     }
     if (gLevel == LEVEL_W1_BEE_CAVERN) {
-        func_80011FA0(4);
+        sound_set_filter(4);
         if (bit2 == 0) {
             bit2 = 2;
             func_8000E704(1, 1, 0xFFFF);
@@ -433,27 +433,27 @@ s32 func_8000B638(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return bit2 | arg0;
 }
-void func_8000E40C(s32, s32);
+void music_set_target_volume(s32, s32);
 
-s32 func_8000B830(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 music_update_underwater_volume(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 flag;
 
     flag = gCameras->specialFlags & 1;
     if (flag != 0 && arg0 == 0) {
         arg0 = 1;
-        func_8000E40C(0x10, 0x3E8);
+        music_set_target_volume(0x10, 0x3E8);
     } else if (flag == 0 && arg0 != 0) {
         arg0 = 0;
-        func_8000E40C(0x10, 0x4650);
+        music_set_target_volume(0x10, 0x4650);
     }
     return arg0;
 }
-s32 func_8000C530(s32, u8, f32, f32, f32);
+s32 music_update_cue_channels(s32, u8, f32, f32, f32);
 s32 music_set_channel_volume(s32, s32, s32, s32);
-s32 func_8000E588(s32, s32, s32);
+s32 music_set_channels_percent(s32, s32, s32);
 void music_set_volume(s32, s32, s32);
 
-s32 func_8000B8B8(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
+s32 music_update_molehole(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 volume;
 
     if (gLevel == LEVEL_W2_OUTSIDE_MOLEHOLE) {
@@ -465,7 +465,7 @@ s32 func_8000B8B8(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
             if (volume >= 0x65) {
                 volume = 0x64;
             }
-            func_8000E588(0x13, volume, 0x1000);
+            music_set_channels_percent(0x13, volume, 0x1000);
             arg0 |= 1;
         }
         gMusicCueValue = 0;
@@ -477,11 +477,11 @@ s32 func_8000B8B8(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
         }
         return arg0;
     }
-    return func_8000C530(arg0, arg1, arg2, arg3, arg4);
+    return music_update_cue_channels(arg0, arg1, arg2, arg3, arg4);
 }
-s32 func_8000E588(s32, s32, s32);
-s32 func_8000C530(s32, u8, f32, f32, f32);
-s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+s32 music_set_channels_percent(s32, s32, s32);
+s32 music_update_cue_channels(s32, u8, f32, f32, f32);
+s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 
 s32 func_8000BA18(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 volume;
@@ -491,14 +491,14 @@ s32 func_8000BA18(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     state = arg0 & 0xFFFFFF;
     arg0 &= 0xFF000000;
     volume = 0;
-    func_800114D0(0, -0x179, 0x2023, 0x7FFF, 0xFA0, 0xBB8,
+    sound_get_listener_volume_and_pan(0, -0x179, 0x2023, 0x7FFF, 0xFA0, 0xBB8,
                   &pan, &volume, 0);
     volume = (volume << 16) & 0xFF000000;
     if (arg0 != volume) {
         arg0 = volume;
-        func_8000E588(0x4D, (u32)volume >> 24, 0x6000);
+        music_set_channels_percent(0x4D, (u32)volume >> 24, 0x6000);
     }
-    state = func_8000C530(state, (u8)arg1, arg2, arg3, arg4);
+    state = music_update_cue_channels(state, (u8)arg1, arg2, arg3, arg4);
     state &= 0xFFFFFF;
     arg0 |= state;
     return arg0;
@@ -511,13 +511,13 @@ s32 func_8000BAFC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     state = arg0 & 0xFFFFFF;
     arg0 &= 0xFF000000;
     volume = 0;
-    func_800114D0(0, 0, 0, 0x7FF8, 0xE74, 0xA28, &pan, &volume, 0);
+    sound_get_listener_volume_and_pan(0, 0, 0, 0x7FF8, 0xE74, 0xA28, &pan, &volume, 0);
     volume = ((0x7FFF - volume) << 16) & 0xFF000000;
     if (arg0 != volume) {
         arg0 = volume;
-        func_8000E588(0x93, (u32)volume >> 24, 0x6000);
+        music_set_channels_percent(0x93, (u32)volume >> 24, 0x6000);
     }
-    state = func_8000C530(state, (u8)arg1, arg2, arg3, arg4);
+    state = music_update_cue_channels(state, (u8)arg1, arg2, arg3, arg4);
     state &= 0xFFFFFF;
     arg0 |= state;
     return arg0;
@@ -531,15 +531,15 @@ s32 func_8000BBE8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     return arg0;
 }
-u8 func_80008A4C(u8, u8);
+u8 sequence_get_channel_fade_volume(u8, u8);
 void func_850C851C(s32);
 
-s32 func_8000BC28(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 music_update_texture_swings(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 value;
     u8 first;
 
-    first = func_80008A4C(((u8 *)&arg1)[3], 0);
-    value = func_80008A4C(((u8 *)&arg1)[3], 6) + first + 1;
+    first = sequence_get_channel_fade_volume(((u8 *)&arg1)[3], 0);
+    value = sequence_get_channel_fade_volume(((u8 *)&arg1)[3], 6) + first + 1;
     if (value >= 0x100) {
         value = 0xFF;
     } else if (value < 0x10) {
@@ -557,7 +557,7 @@ s32 func_850A29C8(s32, s32);
 void sequence_fade_channels(u8, s32, u8, s32);
 void sequence_set_channels_volume(u8, s32, u8);
 
-s32 func_8000BCBC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
+s32 music_update_harbour(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
     f32 distance;
     u8 volume;
 
@@ -592,19 +592,19 @@ s32 func_8000BCBC(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4) {
         } else {
             volume = 0;
         }
-        if (volume != func_80008A4C(((u8 *)&arg1)[3], 2)) {
+        if (volume != sequence_get_channel_fade_volume(((u8 *)&arg1)[3], 2)) {
             sequence_set_channels_volume(((u8 *)&arg1)[3], 4, volume);
         }
     }
     return arg0;
 }
-void func_800086FC(u8, u8, u8);
+void sequence_set_channel_behind(u8, u8, u8);
 void sequence_set_channel_pan(u8, u8, u8);
 void sequence_set_channels_volume(u8, s32, u8);
 void sequence_stop(u8);
-void func_80011FA0(s32);
+void sound_set_filter(s32);
 
-s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 music_update_frontend(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 mode;
     s32 countdown;
     u32 packed;
@@ -619,7 +619,7 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     mode = arg0 & 3;
     packed = arg0 >> 8;
     if (!(arg0 & 0x80)) {
-        func_8000E40C(0x22, 0x5DC0);
+        music_set_target_volume(0x22, 0x5DC0);
         if (gCutsceneState[0] == 1) {
             music_set_volume(0x22, 0x14, 1);
         }
@@ -632,7 +632,7 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     volumeChanged = 0;
     panChanged = 0;
-    func_800114D0(-0x15F, 0, 0x197, 0x7FFF, 0xBB8, 0x12C, &pan, &volume, 0);
+    sound_get_listener_volume_and_pan(-0x15F, 0, 0x197, 0x7FFF, 0xBB8, 0x12C, &pan, &volume, 0);
     if ((u32)volume < 0x4000) {
         volume = 0x40;
     } else {
@@ -647,11 +647,11 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         panChanged = 1;
         sequence_set_channel_pan(((u8 *)&arg1)[3], 1, pan & 0x7F);
         sequence_set_channel_pan(((u8 *)&arg1)[3], 2, pan & 0x7F);
-        func_800086FC(((u8 *)&arg1)[3], 1, (u32)pan >> 7);
-        func_800086FC(((u8 *)&arg1)[3], 2, (u32)pan >> 7);
+        sequence_set_channel_behind(((u8 *)&arg1)[3], 1, (u32)pan >> 7);
+        sequence_set_channel_behind(((u8 *)&arg1)[3], 2, (u32)pan >> 7);
     }
     packed = (pan << 8) | (volume << 16);
-    func_800114D0(-0x40, 0, 0x21F, 0x7FFF, 0xBB8, 0x12C, &pan, &volume, 0);
+    sound_get_listener_volume_and_pan(-0x40, 0, 0x21F, 0x7FFF, 0xBB8, 0x12C, &pan, &volume, 0);
     if (volumeChanged != 0) {
         if ((u32)volume < 0x4000) {
             volume = 0x4000;
@@ -660,9 +660,9 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     if (panChanged != 0) {
         sequence_set_channel_pan(((u8 *)&arg1)[3], 0, 0x40);
-        func_800086FC(((u8 *)&arg1)[3], 0, 0);
+        sequence_set_channel_behind(((u8 *)&arg1)[3], 0, 0);
     }
-    func_800114D0(-0x126, 0, 0x290, 0x7FFF, 0xBB8, 0x12C, &pan, &volume, 0);
+    sound_get_listener_volume_and_pan(-0x126, 0, 0x290, 0x7FFF, 0xBB8, 0x12C, &pan, &volume, 0);
     if (volumeChanged != 0) {
         if ((u32)volume < 0x4000) {
             volume = 0x4000;
@@ -672,8 +672,8 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     if (panChanged != 0) {
         sequence_set_channel_pan(((u8 *)&arg1)[3], 3, pan & 0x7F);
         sequence_set_channel_pan(((u8 *)&arg1)[3], 4, pan & 0x7F);
-        func_800086FC(((u8 *)&arg1)[3], 3, (u32)pan >> 7);
-        func_800086FC(((u8 *)&arg1)[3], 4, (u32)pan >> 7);
+        sequence_set_channel_behind(((u8 *)&arg1)[3], 3, (u32)pan >> 7);
+        sequence_set_channel_behind(((u8 *)&arg1)[3], 4, (u32)pan >> 7);
     }
     if (mode != gMusicCueValue) {
         switch (gMusicCueValue) {
@@ -692,7 +692,7 @@ s32 func_8000BF60(u32 arg0, s32 arg1, s32 arg2, s32 arg3) {
             break;
         case 2:
             arg0 = 0xF8;
-            func_80011FA0(4);
+            sound_set_filter(4);
             func_8000E704(0x22, 1, 0xFFFF);
             music_set_channel_volume(0x22, 0, 0xFE0, initialized);
             break;
@@ -713,16 +713,16 @@ s32 func_8000C350(s32 arg0, u8 arg1, s32 arg2, s32 arg3) {
         if (gCutsceneState[0] != 1) {
             sequence_set_channels_volume(arg1, 0x1E, 1);
             sequence_set_channels_volume(arg1, 1, 1);
-            func_8000E40C(0x23, 0x61A8);
+            music_set_target_volume(0x23, 0x61A8);
         } else if (gCutsceneIndex[0] == 3) {
-            func_8000E40C(0x23, 0xFA);
+            music_set_target_volume(0x23, 0xFA);
             func_85178EFC(2);
         } else if (gCutsceneIndex[0] == 6) {
             sequence_set_channels_volume(arg1, 0x1E, 1);
             sequence_set_channels_volume(arg1, 1, 0x40);
             func_85178EFC(2);
         } else {
-            func_8000E40C(0x23, 0x61A8);
+            music_set_target_volume(0x23, 0x61A8);
         }
         return arg0;
     }
@@ -745,12 +745,12 @@ s32 func_8000C350(s32 arg0, u8 arg1, s32 arg2, s32 arg3) {
     }
     return arg0;
 }
-void func_800085F8(u8, s32);
-void func_800086FC(u8, u8, u8);
+void sequence_disable_channel(u8, s32);
+void sequence_set_channel_behind(u8, u8, u8);
 void sequence_set_channel_pan(u8, u8, u8);
 void sequence_set_channel_volume(u8, u8, u8);
 
-s32 func_8000C530(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
+s32 music_update_cue_channels(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     s32 oldMode;
     s32 mode;
     s32 countdown;
@@ -784,11 +784,11 @@ s32 func_8000C530(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     }
     if (mode != oldMode) {
         if (oldMode != 0) {
-            func_800085F8(((u8 *)&arg1)[0], oldMode + 9);
+            sequence_disable_channel(((u8 *)&arg1)[0], oldMode + 9);
         }
         if (mode != 0) {
             sequence_set_channel_volume(((u8 *)&arg1)[0], (u8)(mode + 9), (u8)low);
-            func_800086FC(((u8 *)&arg1)[0], (u8)(mode + 9), (u8)(high >> 7));
+            sequence_set_channel_behind(((u8 *)&arg1)[0], (u8)(mode + 9), (u8)(high >> 7));
             sequence_set_channel_pan(((u8 *)&arg1)[0], (u8)(mode + 9), high & 0x7F);
         }
     } else if (oldMode != 0 && gMusicCueValue != 0 && upper != gMusicCueDetail) {
@@ -797,7 +797,7 @@ s32 func_8000C530(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
         }
         if (high != oldHigh) {
             if ((high ^ oldHigh) & 0x80) {
-                func_800086FC(((u8 *)&arg1)[0], (u8)(mode + 9), (u8)(high >> 7));
+                sequence_set_channel_behind(((u8 *)&arg1)[0], (u8)(mode + 9), (u8)(high >> 7));
             }
             sequence_set_channel_pan(((u8 *)&arg1)[0], (u8)(mode + 9), high & 0x7F);
         }
@@ -822,18 +822,18 @@ s32 func_8000C530(s32 arg0, u8 arg1, f32 arg2, f32 arg3, f32 arg4) {
     return (countdown * 4) | mode | (low << 8) | (high << 16) | fade;
 }
 f32 sqrtf(f32);
-s32 *func_8000B1B0(s32);
+s32 *music_find_player_record(s32);
 void music_change(s32, s32, s32);
 
-s32 func_8000C7E8(s32 arg0, s32 arg1, f32 arg2, s32 arg3, f32 arg4) {
+s32 music_update_rock_solid(s32 arg0, s32 arg1, f32 arg2, s32 arg3, f32 arg4) {
     f32 distance;
     f32 value;
 
     if (gLevel == LEVEL_W1_ROCK_SOLID) {
         if (arg0 != 2) {
-            if (func_8000B1B0(9) == 0) {
+            if (music_find_player_record(9) == 0) {
                 func_8000E704(0x3E, 0, 0xFFFF);
-                func_8000E40C(0x3E, 0x7FFF);
+                music_set_target_volume(0x3E, 0x7FFF);
                 music_change(0x3D, 0x3E, 4);
             }
             return 2;
@@ -854,11 +854,11 @@ s32 func_8000C7E8(s32 arg0, s32 arg1, f32 arg2, s32 arg3, f32 arg4) {
     } else if (24000.0f < distance) {
         value = 24000.0f;
     }
-    func_8000E40C(0x3E, (s32)value);
+    music_set_target_volume(0x3E, (s32)value);
     return arg0;
 }
 
-s32 func_8000C934(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 music_update_underwater(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     union {
         s32 output[1];
         s32 value;
@@ -874,7 +874,7 @@ s32 func_8000C934(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         maximum = 0x2EE0;
     }
     if (gLevel == LEVEL_W1_U_BEND && flag == 0) {
-        func_800114D0(0x898, 0x42A, -0x640, maximum,
+        sound_get_listener_volume_and_pan(0x898, 0x42A, -0x640, maximum,
                       0xBB8, 0x5DC, 0, result.output, 0);
         result.value = result.output[0];
         result.value = maximum - (result.value & 0xFF00);
@@ -882,20 +882,20 @@ s32 func_8000C934(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     }
     result.value = result.output[0];
     if ((u16)(result.value != arg0)) {
-        func_8000E40C(0x54, result.value);
+        music_set_target_volume(0x54, result.value);
     }
     return result.value | 0x80000000;
 }
-s32 func_800114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 
-s32 func_8000CA18(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 music_update_u_bend(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 value;
 
     if (gLevel == LEVEL_W1_U_BEND) {
         if (gCameras->specialFlags & 1) {
             value = 0;
         } else {
-            func_800114D0(0x898, 0x42A, -0x640, 0x5DC0,
+            sound_get_listener_volume_and_pan(0x898, 0x42A, -0x640, 0x5DC0,
                           0xBB8, 0x5DC, 0, &value, 0);
             value &= 0xFF00;
         }
@@ -904,27 +904,27 @@ s32 func_8000CA18(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
         value = 0x5DC0;
     }
     if ((u16)(value != arg0)) {
-        func_8000E40C(0x54, value);
+        music_set_target_volume(0x54, value);
     }
     return value | 0x80000000;
 }
-void func_80011FA0(s32);
+void sound_set_filter(s32);
 void sequence_fade_channels(u8, s32, u8, s32);
 
-s32 func_8000CAE4(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
+s32 music_update_bronto_throat(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 bit2;
 
     bit2 = arg0 & 2;
     arg0 &= 1;
     if (gLevel == LEVEL_W1_BRONTO_THROAT) {
-        func_80011FA0(4);
+        sound_set_filter(4);
         if (arg0 == 0) {
             arg0 = 1;
             func_8000E704(0x58, 1, 0xFFFF);
         }
     } else if (arg0 != 0) {
         func_8000E704(0x58, 0, 0xFFFF);
-        func_8000E40C(0x58, 0x3E80);
+        music_set_target_volume(0x58, 0x3E80);
         arg0 = 0;
     }
     if (bit2 == 0) {
@@ -943,7 +943,7 @@ void func_8000CBA8(s32 arg0) {
         gMusicPlayerRecords[1]->duration = 0x500;
     }
 }
-void func_8000CBF0(s32 arg0, s32 arg1, s32 arg2) {
+void music_fade_players(s32 arg0, s32 arg1, s32 arg2) {
     SequenceRecordState **slot;
     SequenceRecordState *record;
     s32 i;
@@ -965,7 +965,7 @@ void func_8000CBF0(s32 arg0, s32 arg1, s32 arg2) {
 void sequence_set_channel_mask(u8, s32, s32);
 void sequence_set_volume(u8, s32);
 
-void func_8000CC54(s32 arg0) {
+void music_apply_volume(s32 arg0) {
     u32 value;
     SequenceRecordState *record;
 
@@ -986,7 +986,7 @@ void func_8000CC54(s32 arg0) {
     }
 }
 
-s32 func_8000CD40(s32 arg0, s32 arg1, s32 arg2) {
+s32 music_step_value(s32 arg0, s32 arg1, s32 arg2) {
     if (arg1 != arg0) {
         arg2 *= gFrameTicks;
         if (arg0 < arg1) {
@@ -1006,7 +1006,7 @@ s32 func_8000CD40(s32 arg0, s32 arg1, s32 arg2) {
 
 s32 sequence_get_state(u8);
 
-s32 func_8000CDA0(u8 arg0, SequenceRecordState *record) {
+s32 music_sync_reached(u8 arg0, SequenceRecordState *record) {
     if (arg0 == 0) {
         return 1;
     }
@@ -1018,10 +1018,10 @@ s32 func_8000CDA0(u8 arg0, SequenceRecordState *record) {
             if (sequence_get_state(record->index) == 3) {
                 return 1;
             }
-            if (!(D_8002B074[record->id].flags & 0x20)) {
-                D_800418AC[record->index] |= 3;
+            if (!(gMusicTuneInfo[record->id].flags & 0x20)) {
+                gMusicSyncFlags[record->index] |= 3;
             }
-            arg0 &= ~D_800418AC[record->index];
+            arg0 &= ~gMusicSyncFlags[record->index];
         } else {
             return 1;
         }
@@ -1034,7 +1034,7 @@ void func_8507E7E4(void *, u8, u8, s32, s32);
 void sequence_play(u8);
 void func_80008F58(u8);
 
-void func_8000CEAC(s32 arg0) {
+void music_update_beats(s32 arg0) {
     void *message;
     s32 *modes;
     s32 step;
@@ -1046,50 +1046,50 @@ void func_8000CEAC(s32 arg0) {
     if (gMusicPlayerRecords[arg0] != 0) {
         modes = gMusicPlayerRecords[arg0]->field8;
         masks = gMusicPlayerRecords[arg0]->fieldC;
-        D_800418AC[arg0] = 0;
-        while (osRecvMesg((OSMesgQueue *)(D_80041E58 + arg0 * 0x18), &message, 0) == 0) {
+        gMusicSyncFlags[arg0] = 0;
+        while (osRecvMesg((OSMesgQueue *)(gMusicBeatQueues + arg0 * 0x18), &message, 0) == 0) {
             index = (s32)message & 7;
             if ((s32)message & 0x10) {
                 if (index < 2) {
                     step = 0x514;
                     message = (void *)((s32)message >> 5);
-                    if (D_80041890[arg0] != 0) {
-                        D_800418A0[arg0] = (s32)message - D_80041890[arg0];
+                    if (gMusicBeatTime[arg0] != 0) {
+                        gMusicBeatInterval[arg0] = (s32)message - gMusicBeatTime[arg0];
                     }
-                    D_80041890[arg0] = (s32)message;
+                    gMusicBeatTime[arg0] = (s32)message;
                     D_80041880[arg0] = (s32)message;
                 }
                 if (masks[index] != 0) {
                     remaining = masks[index];
                     bit = 0;
-                    D_800418AC[arg0] |= remaining & 0x7F;
+                    gMusicSyncFlags[arg0] |= remaining & 0x7F;
                     while (bit < 16 && remaining) {
                         if (remaining & 1) {
                             switch (modes[bit]) {
                             case 0:
-                                D_80041970[arg0][bit] ^= 1;
-                                D_800418B0[arg0][bit] = 0x8000;
-                                D_800417C0[arg0][bit] = step;
+                                gMusicBeatStates[arg0][bit] ^= 1;
+                                gMusicBeatLevels[arg0][bit] = 0x8000;
+                                gMusicBeatSteps[arg0][bit] = step;
                                 break;
                             case 1:
-                                D_80041970[arg0][bit] ^= 1;
+                                gMusicBeatStates[arg0][bit] ^= 1;
                                 step >>= 1;
-                                if (D_80041970[arg0][bit] == 0) {
-                                    D_800418B0[arg0][bit] = step * gFrameTicks + 0x8000;
+                                if (gMusicBeatStates[arg0][bit] == 0) {
+                                    gMusicBeatLevels[arg0][bit] = step * gFrameTicks + 0x8000;
                                 }
-                                D_800417C0[arg0][bit] = step;
+                                gMusicBeatSteps[arg0][bit] = step;
                                 break;
                             case 2:
-                                D_80041970[arg0][bit & 7] ^= 1;
-                                D_80041970[arg0][bit | 8] = D_80041970[arg0][bit & 7] ^ 1;
-                                D_800418B0[arg0][bit & 7] = 0x8000;
-                                D_800418B0[arg0][bit | 8] = 0x8000;
-                                D_800417C0[arg0][bit] = 0;
+                                gMusicBeatStates[arg0][bit & 7] ^= 1;
+                                gMusicBeatStates[arg0][bit | 8] = gMusicBeatStates[arg0][bit & 7] ^ 1;
+                                gMusicBeatLevels[arg0][bit & 7] = 0x8000;
+                                gMusicBeatLevels[arg0][bit | 8] = 0x8000;
+                                gMusicBeatSteps[arg0][bit] = 0;
                                 break;
                             default:
-                                D_80041970[arg0][bit] |= 1;
-                                D_800418B0[arg0][bit] = step * gFrameTicks;
-                                D_800417C0[arg0][bit] = step;
+                                gMusicBeatStates[arg0][bit] |= 1;
+                                gMusicBeatLevels[arg0][bit] = step * gFrameTicks;
+                                gMusicBeatSteps[arg0][bit] = step;
                                 break;
                             }
                         }
@@ -1097,13 +1097,13 @@ void func_8000CEAC(s32 arg0) {
                         remaining >>= 1;
                     }
                 }
-                D_800419A0 = arg0;
+                gMusicBeatPlayer = arg0;
             } else if (gMusicCueFlags & 1) {
                 func_8507E7E4(gActors, 0x44, 1, 0x12, 5);
             }
         }
         if (gMusicPlayerRecords[arg0]->current == 0) {
-            D_800418AC[arg0] |= 0x80;
+            gMusicSyncFlags[arg0] |= 0x80;
             if (gMusicPlayerRecords[arg0]->pauseMode == 0) {
                 func_80008F58(arg0);
                 gMusicPlayerRecords[arg0]->pauseMode = 1;
@@ -1113,23 +1113,23 @@ void func_8000CEAC(s32 arg0) {
             gMusicPlayerRecords[arg0]->pauseMode = 0;
         }
         for (bit = 0; bit != 16; bit++) {
-            if (D_800418B0[arg0][bit] != 0) {
-                D_800418B0[arg0][bit] -= D_800417C0[arg0][bit] * gFrameTicks;
-                if (D_800418B0[arg0][bit] < 0) {
-                    D_800418B0[arg0][bit] = 0;
+            if (gMusicBeatLevels[arg0][bit] != 0) {
+                gMusicBeatLevels[arg0][bit] -= gMusicBeatSteps[arg0][bit] * gFrameTicks;
+                if (gMusicBeatLevels[arg0][bit] < 0) {
+                    gMusicBeatLevels[arg0][bit] = 0;
                 }
             }
         }
     }
 }
-s32 func_8000CDA0(u8, SequenceRecordState *);
-void func_8000B3D4(SequenceRecordState *, SequenceRecordState *);
+s32 music_sync_reached(u8, SequenceRecordState *);
+void music_queue_record(SequenceRecordState *, SequenceRecordState *);
 void sequence_go_to_marker(u8, u8);
 void sequence_fade_channel(u8, u8, u8, s32);
 void sequence_find_markers(u8, u8, s32);
 s32 sequence_load(u8, s32);
 
-void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
+void music_update_player(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     s32 status;
     SequenceRecordState **slot;
     SequenceRecordState *record;
@@ -1147,7 +1147,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     record = *slot;
     if (record != 0) {
         if (record->jumpPoint != 0 &&
-            func_8000CDA0((u8)record->jumpSync, record->owner)) {
+            music_sync_reached((u8)record->jumpSync, record->owner)) {
             sequence_go_to_marker(((u8 *)&channel)[3], (u8)((*slot)->jumpPoint - 1));
             record = *slot;
             if (((u32)record->volumeOverride) != 0) {
@@ -1157,7 +1157,7 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
             }
             record->current4C = 0x7FFF;
             (*slot)->value = 0x7FFF;
-            func_8000CC54((s32)((u32 *)&arg0)[0]);
+            music_apply_volume((s32)((u32 *)&arg0)[0]);
             (*slot)->jumpPoint = 0;
             (*slot)->jumpSync = 0;
         }
@@ -1169,27 +1169,27 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         child = record->state;
         if (child != 0) {
             if (record->id == 0) {
-                if (func_8000CDA0((u8)child->startMask, child->owner)) {
+                if (music_sync_reached((u8)child->startMask, child->owner)) {
                     (*slot)->id = -1;
-                    func_8000B294(*slot);
+                    music_clear_owner(*slot);
                     child = (*slot)->state;
                     if (child->id > 0) {
                         if (sequence_load(((u8 *)&channel)[3], child->id) == -1) {
                             (*slot)->state->owner = 0;
                             (*slot)->state->startMask = 0;
-                            func_8000B3D4((*slot)->state, 0);
+                            music_queue_record((*slot)->state, 0);
                             (*slot)->state = 0;
                             *slot = 0;
                         } else {
                             *slot = (*slot)->state;
                             (*slot)->index = (s32)((u32 *)&arg0)[0];
                             (*slot)->startMask = 0;
-                            *(s32 *)((u8 *)D_800418A0 + offset) = 0;
-                            *(s32 *)((u8 *)D_80041890 + offset) = 0;
+                            *(s32 *)((u8 *)gMusicBeatInterval + offset) = 0;
+                            *(s32 *)((u8 *)gMusicBeatTime + offset) = 0;
                             *(s32 *)((u8 *)D_80041880 + offset) = 0;
                             record = *slot;
-                            if (D_8002B074[record->id].markerCount != 0) {
-                                sequence_find_markers(((u8 *)&channel)[3], D_8002B074[record->id].markerCount, 0x64);
+                            if (gMusicTuneInfo[record->id].markerCount != 0) {
+                                sequence_find_markers(((u8 *)&channel)[3], gMusicTuneInfo[record->id].markerCount, 0x64);
                                 record = *slot;
                             }
                             if (record->jumpPoint != 0) {
@@ -1198,10 +1198,10 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
                                 record = *slot;
                             }
                             record->current = 0;
-                            func_8000CC54((s32)((u32 *)&arg0)[0]);
+                            music_apply_volume((s32)((u32 *)&arg0)[0]);
                             sequence_play(((u8 *)&channel)[3]);
                             if ((*slot)->tuneOffChannels != 0) {
-                                func_800088F0(((u8 *)&channel)[3], (*slot)->tuneOffChannels, 0);
+                                sequence_set_channels_enabled(((u8 *)&channel)[3], (*slot)->tuneOffChannels, 0);
                             }
                             i = 0;
                             do {
@@ -1220,13 +1220,13 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
                         *slot = 0;
                     }
                 }
-            } else if (func_8000CDA0((u8)child->startMask, child->owner)) {
+            } else if (music_sync_reached((u8)child->startMask, child->owner)) {
                 (*slot)->pauseMode = 0;
                 sequence_stop(((u8 *)&channel)[3]);
             }
             record = *slot;
         } else if (record->id == 0) {
-            func_8000B294(record);
+            music_clear_owner(record);
             record = 0;
             (*slot)->id = -1;
             (*slot)->index = -1;
@@ -1234,22 +1234,22 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
         }
         if (record != 0) {
             if (record->id > 0) {
-                callback = D_8002B074[record->id].callback;
+                callback = gMusicTuneInfo[record->id].callback;
                 if (callback != 0) {
                     (*slot)->callbackState = callback(record->callbackState, ((u8 *)&channel)[3], arg1, arg2, arg3);
                     record = *slot;
                 }
             }
-            if (func_8000CDA0((u8)record->fadeMask, record->owner)) {
+            if (music_sync_reached((u8)record->fadeMask, record->owner)) {
                 record = *slot;
-                (*slot)->current4C = func_8000CD40(record->current4C, record->value, (u16)record->duration);
+                (*slot)->current4C = music_step_value(record->current4C, record->value, (u16)record->duration);
                 record = *slot;
-                (*slot)->current52 = func_8000CD40(record->current52, record->target54, (u16)record->duration56);
+                (*slot)->current52 = music_step_value(record->current52, record->target54, (u16)record->duration56);
                 record = *slot;
-                (*slot)->current58 = func_8000CD40(record->current58, record->target5A, (u16)record->duration5C);
+                (*slot)->current58 = music_step_value(record->current58, record->target5A, (u16)record->duration5C);
                 (*slot)->fadeMask = 0;
             }
-            func_8000CC54((s32)((u32 *)&arg0)[0]);
+            music_apply_volume((s32)((u32 *)&arg0)[0]);
             record = *slot;
             if (record->ownerSync != 0 &&
                 ((owner = record->owner) == 0 || owner == record || owner->id <= 0 ||
@@ -1262,10 +1262,10 @@ void func_8000D2F8(s32 arg0, f32 arg1, f32 arg2, f32 arg3) {
     }
 }
 s32 func_851F2CDC(void);
-void func_8000CEAC(s32);
-void func_8000D2F8(s32, f32, f32, f32);
+void music_update_beats(s32);
+void music_update_player(s32, f32, f32, f32);
 
-void func_8000D758(f32 arg0, f32 arg1, f32 arg2) {
+void music_update(f32 arg0, f32 arg1, f32 arg2) {
     SequenceVolumeEntry *entries;
     s32 mask5;
     s32 mask40;
@@ -1282,7 +1282,7 @@ void func_8000D758(f32 arg0, f32 arg1, f32 arg2) {
     mask34 = 0;
     mask12 = 0;
     if ((u8)gMusicPaused == 0) {
-        entries = D_8002B074;
+        entries = gMusicTuneInfo;
         for (i = 0; i < 3; i++) {
             record = gMusicPlayerRecords[i];
             if (record != 0) {
@@ -1304,27 +1304,27 @@ void func_8000D758(f32 arg0, f32 arg1, f32 arg2) {
             }
         }
         if (mask5 != 0) {
-            func_8000CBF0(0x1770, 0x400, mask5 ^ 0xFF ^ mask40);
-            func_8000CBF0(0x8000, 0x6400, mask5);
+            music_fade_players(0x1770, 0x400, mask5 ^ 0xFF ^ mask40);
+            music_fade_players(0x8000, 0x6400, mask5);
         } else if (mask34 != 0) {
-            func_8000CBF0(0x1F4, 0x400, mask34 ^ 0xFF);
-            func_8000CBF0(0x8000, 0x800, mask34);
+            music_fade_players(0x1F4, 0x400, mask34 ^ 0xFF);
+            music_fade_players(0x8000, 0x800, mask34);
         } else if (func_851F2CDC() == 1 &&
                    (gVoiceStream < 0x7D || gVoiceStream >= 0x81) &&
                    gVoiceStream < 0x1C9 && gVoiceStream != 0x170 &&
                    gVoiceStream != 0x171) {
-            func_8000CBF0(0x36B0, 0x200, mask12 ^ 0xFF);
+            music_fade_players(0x36B0, 0x200, mask12 ^ 0xFF);
         } else {
-            func_8000CBF0(0x8000, 0x800, 0xFF);
+            music_fade_players(0x8000, 0x800, 0xFF);
         }
         i = 0;
         do {
-            func_8000CEAC(i);
+            music_update_beats(i);
             i++;
         } while (i < 3);
         i = 0;
         do {
-            func_8000D2F8(i, arg0, arg1, arg2);
+            music_update_player(i, arg0, arg1, arg2);
             i++;
         } while (i != 3);
     }
@@ -1345,7 +1345,7 @@ void music_change(s32 arg0, s32 arg1, s32 arg2) {
         SequenceRecordState *record;
         SequenceRecordState *child;
 
-        record = (SequenceRecordState *)func_8000B1B0(arg0);
+        record = (SequenceRecordState *)music_find_player_record(arg0);
         if (record == 0) {
             return;
         }
@@ -1378,7 +1378,7 @@ lookup_outgoing:
         }
     }
     if (arg1 != 0) {
-        outgoing = (SequenceRecordState *)func_8000B1B0(arg1);
+        outgoing = (SequenceRecordState *)music_find_player_record(arg1);
     }
     if (outgoing != 0) {
         if (outgoing != 0 && outgoing->state != 0) {
@@ -1387,14 +1387,14 @@ lookup_outgoing:
             }
         } else if (arg2 == 4 || arg2 == 6) {
             if (arg0 != 0) {
-                incoming = func_8000B2F4(arg0);
+                incoming = music_alloc_record(arg0);
             }
             if (incoming != 0 || arg0 == 0) {
                 if (arg0 != 0) {
                     SequenceVolumeEntry *entry;
 
-                    entry = &D_8002B074[arg0];
-                    if ((entry->flags & 0x20) && (D_8002B074[arg1].flags & 0x20)) {
+                    entry = &gMusicTuneInfo[arg0];
+                    if ((entry->flags & 0x20) && (gMusicTuneInfo[arg1].flags & 0x20)) {
                         sync = 1;
                     }
                     incoming->ownerSync = sync;
@@ -1409,7 +1409,7 @@ lookup_outgoing:
                     }
                     incoming->owner = outgoing;
                     incoming->startMask = 2;
-                    func_8000B3D4(incoming, 0);
+                    music_queue_record(incoming, 0);
                 }
                 if (arg2 == 6) {
                     if (arg0 != 0) {
@@ -1418,14 +1418,14 @@ lookup_outgoing:
                     outgoing->ownerSync = 0;
                     outgoing->owner = outgoing;
                     outgoing->target54 = 0;
-                    if (D_8002B074[arg1].flags & 8) {
+                    if (gMusicTuneInfo[arg1].flags & 8) {
                         outgoing->duration56 = 0x28;
                         return;
                     }
                     outgoing->duration56 = 0xA0;
                     return;
                 }
-                incoming = func_8000B2F4(0);
+                incoming = music_alloc_record(0);
                 if (incoming != 0) {
                     if (arg0 != 0) {
                         outgoing->fadeMask = 2;
@@ -1440,7 +1440,7 @@ lookup_outgoing:
                     }
                     incoming->startMask = 0x80;
                     incoming->owner = outgoing;
-                    func_8000B3D4(incoming, outgoing);
+                    music_queue_record(incoming, outgoing);
                 }
             }
         } else {
@@ -1458,7 +1458,7 @@ fallback_lookup:
                 bzero(outgoing, 0x64);
                 outgoing->index = -1;
                 if (arg0 < 0x96) {
-                    outgoing->target = D_8002B074[arg0].volume;
+                    outgoing->target = gMusicTuneInfo[arg0].volume;
                 } else {
                     outgoing->target = 0x6590;
                 }
@@ -1466,8 +1466,8 @@ fallback_lookup:
                 outgoing->value = outgoing->current4C = outgoing->current52 =
                     outgoing->target54 = outgoing->current58 =
                     outgoing->target5A = 0x8000;
-                outgoing->field8 = D_8002B9D4;
-                outgoing->fieldC = D_8002B9F4;
+                outgoing->field8 = gMusicBeatModes;
+                outgoing->fieldC = gMusicBeatMasks;
                 outgoing->owner = outgoing;
             } else {
                 outgoing->startMask = 0x80;
@@ -1478,7 +1478,7 @@ fallback_lookup:
     }
 simple_transition:
     if (arg0 != 0 || outgoing != 0) {
-        incoming = func_8000B2F4(arg0);
+        incoming = music_alloc_record(arg0);
     }
     if (incoming != 0) {
         if (arg2 == 3) {
@@ -1499,11 +1499,11 @@ simple_transition:
                 outgoing->duration56 = 0x200;
             }
         }
-        func_8000B3D4(incoming, outgoing);
+        music_queue_record(incoming, outgoing);
     }
 }
-s32 func_8000B548(s32 (*)[]);
-void func_8000DEC4(void);
+s32 music_get_playing_ids(s32 (*)[]);
+void music_release_stopped(void);
 void music_change(s32, s32, s32);
 
 void music_stop(s32 arg0, s32 arg1) {
@@ -1514,8 +1514,8 @@ void music_stop(s32 arg0, s32 arg1) {
 
     arg0 &= 0xFFF;
     if (arg0 == 0) {
-        func_8000DEC4();
-        count = func_8000B548(&ids);
+        music_release_stopped();
+        count = music_get_playing_ids(&ids);
         for (i = 0; i < count; i++) {
             value = ids[i];
             if (value > 0) {
@@ -1528,7 +1528,7 @@ void music_stop(s32 arg0, s32 arg1) {
 }
 s32 sequence_get_state(u8);
 
-void func_8000DEC4(void) {
+void music_release_stopped(void) {
     s32 index;
 
     for (index = 0; index < 12; index++) {
@@ -1555,7 +1555,7 @@ void music_set_volume(s32 arg0, s32 arg1, s32 arg2) {
         if (arg2 == 1) {
             record->current4C = arg1;
             if (record->index >= 0) {
-                func_8000CC54(record->index);
+                music_apply_volume(record->index);
             }
         }
         if (arg2 >= 2) {
@@ -1577,21 +1577,21 @@ void music_set_volume(s32 arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-s32 *func_8000B1B0(s32);
+s32 *music_find_player_record(s32);
 void sequence_play(u8);
 void func_80008F58(u8);
-void func_8000CC54(s32);
+void music_apply_volume(s32);
 
-void func_8000E054(s32 arg0, s32 arg1) {
+void music_pause_tune(s32 arg0, s32 arg1) {
     SequenceRecordState *record;
 
-    record = (SequenceRecordState *)func_8000B1B0(arg0);
+    record = (SequenceRecordState *)music_find_player_record(arg0);
     if (record != 0) {
         if (record->pauseMode == 2 && arg1 == 0) {
             sequence_play((u8)record->index);
             record->pauseMode = 0;
             record->current = -1;
-            func_8000CC54(record->index);
+            music_apply_volume(record->index);
             return;
         }
         if (record->pauseMode != 2 && arg1 != 0) {
@@ -1604,7 +1604,7 @@ void func_8000E054(s32 arg0, s32 arg1) {
 }
 void *music_find_record(s32);
 
-s32 func_8000E0F8(s32 arg0) {
+s32 music_has_no_successor(s32 arg0) {
     SequenceRecordState *record;
 
     arg0 &= 0xFFF;
@@ -1619,14 +1619,14 @@ s32 func_8000E134(s32 arg0) {
     s32 mode;
 
     if (arg0 < 0x96) {
-        mode = D_8002B074[arg0].flags & ~0xF0;
+        mode = gMusicTuneInfo[arg0].flags & ~0xF0;
         if (mode == 1 || mode == 3) {
             return 1;
         }
     }
     return 0;
 }
-void func_8000E17C(void) {
+void music_stop_for_skip(void) {
     s32 index;
     SequenceRecordState *related;
     s32 id;
@@ -1635,7 +1635,7 @@ void func_8000E17C(void) {
     do {
         id = gSoundTunes[index].id;
         if (id > 0) {
-            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && gSoundTunes[index].index == -1) {
+            if (((gMusicTuneInfo[id].flags & ~0xF0) == 1 || (gMusicTuneInfo[id].flags & ~0xF0) == 3) && gSoundTunes[index].index == -1) {
                 gSoundTunes[index].id = -1;
             }
         }
@@ -1659,12 +1659,12 @@ void func_8000E17C(void) {
     do {
         id = gSoundTunes[index].id;
         if (id > 0) {
-            if (((D_8002B074[id].flags & ~0xF0) == 1 || (D_8002B074[id].flags & ~0xF0) == 3) && gSoundTunes[index].index != -1) {
+            if (((gMusicTuneInfo[id].flags & ~0xF0) == 1 || (gMusicTuneInfo[id].flags & ~0xF0) == 3) && gSoundTunes[index].index != -1) {
                 music_stop(id, 4);
             }
         }
         index++;
-    } while ((SequenceRecordState *)D_80041E58 != &gSoundTunes[index]);
+    } while ((SequenceRecordState *)gMusicBeatQueues != &gSoundTunes[index]);
 }
 
 void music_set_paused(s32 arg0) {
@@ -1676,21 +1676,21 @@ void music_set_paused(s32 arg0) {
             if (arg0 != 0) {
                 channel = i;
                 sequence_set_volume(channel, 0);
-                if (!(D_8002B074[gMusicPlayerRecords[i]->id].flags & 0x10)) {
+                if (!(gMusicTuneInfo[gMusicPlayerRecords[i]->id].flags & 0x10)) {
                     func_80008F58(channel);
                 }
             } else {
-                if (!(D_8002B074[gMusicPlayerRecords[i]->id].flags & 0x10)) {
+                if (!(gMusicTuneInfo[gMusicPlayerRecords[i]->id].flags & 0x10)) {
                     sequence_play((u8)i);
                 }
                 gMusicPlayerRecords[i]->current = -1;
-                func_8000CC54(i);
+                music_apply_volume(i);
             }
         }
     }
     gMusicPaused = arg0;
 }
-void func_8000E40C(s32 arg0, s32 volume) {
+void music_set_target_volume(s32 arg0, s32 volume) {
     SequenceRecordState *record;
 
     if (volume >= 0x8000) {
@@ -1747,7 +1747,7 @@ s32 music_set_channel_volume(s32 arg0, s32 volume, s32 arg2, s32 duration) {
 }
 void sequence_set_channels_volume(u8, s32, u8);
 
-s32 func_8000E588(s32 arg0, s32 arg1, s32 arg2) {
+s32 music_set_channels_percent(s32 arg0, s32 arg1, s32 arg2) {
     SequenceRecordState *record;
 
     record = music_find_record(arg0);
@@ -1774,7 +1774,7 @@ s32 func_8000E588(s32 arg0, s32 arg1, s32 arg2) {
 }
 void sequence_go_to_marker(u8, u8);
 
-s32 func_8000E654(s32 arg0, s32 jumpPoint, s32 jumpSync, s32 arg3) {
+s32 music_jump_to_marker(s32 arg0, s32 jumpPoint, s32 jumpSync, s32 arg3) {
     SequenceRecordState *record;
     SequenceRecordState *owner;
 
@@ -1802,7 +1802,7 @@ void func_80008A94(u8, s32, s32);
 s32 func_8000E704(s32 arg0, s32 arg1, s32 arg2) {
     s32 *record;
 
-    record = func_8000B1B0(arg0);
+    record = music_find_player_record(arg0);
     if (record != 0 && *record >= 0) {
         func_80008A94((u8)*record, arg2, arg1);
         return 1;
@@ -1852,41 +1852,41 @@ void func_8000E8C4(s32 arg0) {
     }
 }
 
-s32 func_8000E8F0(s32 arg0) {
+s32 music_get_sync_flags(s32 arg0) {
     s32 *record;
 
-    record = func_8000B1B0(arg0);
+    record = music_find_player_record(arg0);
     if (record != 0 && *record >= 0) {
-        return D_800418AC[*record];
+        return gMusicSyncFlags[*record];
     }
     return 0;
 }
 void sequence_stop(u8);
 
-void func_8000E934(void) {
+void music_reset(void) {
     u32 i;
     s32 j;
     s32 index;
 
     for (i = 0; i < 3; i++) {
         for (j = 0; j != 16; j++) {
-            D_800418B0[i][j] = 0x8000;
-            D_800417C0[i][j] = 0x100;
+            gMusicBeatLevels[i][j] = 0x8000;
+            gMusicBeatSteps[i][j] = 0x100;
         }
         sequence_stop(i);
         gMusicPlayerRecords[i] = 0;
-        D_800418A0[i] = 0;
-        D_80041890[i] = 0;
+        gMusicBeatInterval[i] = 0;
+        gMusicBeatTime[i] = 0;
         D_80041880[i] = 0;
     }
     bzero(gSoundTunes, 0x4B0);
-    D_800419A0 = 0;
+    gMusicBeatPlayer = 0;
     for (index = 0; index < 12; index++) {
         gSoundTunes[index].id = -1;
     }
 }
 
-u16 func_8000EA94(s32 arg0) {
+u16 music_play_sound_option(s32 arg0) {
     u16 selection;
 
     if (arg0 == 0) {

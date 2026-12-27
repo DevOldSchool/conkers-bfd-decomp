@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_medium_single_function_units.md
  */
 
-void func_15000940(s32 arg0) {
+void views_reset_tint(s32 arg0) {
     s32 i;
     s32 j;
     s32 idx;

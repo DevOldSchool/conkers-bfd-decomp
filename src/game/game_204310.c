@@ -8,14 +8,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_selected_subranges.md
  */
 
-f32 func_15144AA8(s32);
+f32 camera_get_view_yaw(s32);
 void matrix_rotate(void *, f32, f32, f32);
 
 s32 func_151D6E60(AnimatedModelEffect *arg0) {
     f32 scale;
 
     matrix_rotate(arg0->matrices[gFrameBufferIndex],
-                   0.0f, func_15144AA8(0) + 25.0f, 0.0f);
+                   0.0f, camera_get_view_yaw(0) + 25.0f, 0.0f);
     scale = 0.551f;
     arg0->matrices[gFrameBufferIndex][12] =
         arg0->actor->x_position;

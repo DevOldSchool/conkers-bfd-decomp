@@ -55,7 +55,7 @@ const f32 D_800A111C[3] = { 0.33f, 1.0f, 2.0f };
 void bzero(void *, s32);
 s32 guRandom(void);
 void func_1516865C(u8 *, u8, u8, u8, u8);
-void func_151C329C(f32 *, u8, s32);
+void spark_burst_create(f32 *, u8, s32);
 void func_150E4E04(f32, f32, f32, s32, s32, s32, s32);
 void func_15171D4C(f32, f32, f32, s16, u16, u8, f32, s32, s32, s32, s32, s32, u8, s32);
 void func_15171F04(f32, f32, f32, s32, s16, u16, u8, s32, s32, s32, s32, u8, s32);
@@ -98,7 +98,7 @@ void func_150E4550(f32 positionX, f32 positionY, f32 positionZ, s32 arg3, s32 ar
             position[0] = positionX;
             position[1] = positionY + 20.0f;
             position[2] = positionZ;
-            func_151C329C(position, 0xFF, 1);
+            spark_burst_create(position, 0xFF, 1);
         }
         if (arg6 != 0xFF) {
             D_800D9960[arg6].chance = 100;
@@ -222,7 +222,7 @@ void func_150E4928(PlacedObject *placedObject) {
                 // RULE-EXCEPTION: reuse, selected switches to the transformed triangle passed to func_150E4550; a separate surface local scores 353 (frame 0x128)
                 selected = (s16 *(*)[3])vertices;
             }
-            func_150E4550((f32)x, height, (f32)z, 1, func_1510F8CC(material), (s32)selected, 0);
+            func_150E4550((f32)x, height, (f32)z, 1, material_get_kind(material), (s32)selected, 0);
         }
     }
 }
@@ -403,7 +403,7 @@ void func_150E4E04(f32 arg0, f32 arg1, f32 arg2, s32 arg3, s32 arg4, s32 arg5, s
         packet.fade = 0xA;
         packet.scaleX = random_fraction() * range + base;
         packet.scaleY = random_fraction() * range + base;
-        if (func_15167D84(&packet, 0, 0, -1, 0xFF, 0) == NULL) {
+        if (moving_effect_create(&packet, 0, 0, -1, 0xFF, 0) == NULL) {
             ok = 0;
         }
     }

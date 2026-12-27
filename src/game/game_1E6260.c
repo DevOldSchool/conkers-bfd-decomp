@@ -26,7 +26,7 @@ f32 random_fraction(void);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-s32 func_151407D0(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
+s32 flare_beam_effect_create(void *, u32, BeamEffectParams *, u8, u8, u8, u8, s8, u8, s32);
 
 typedef struct Game1E6260Particle {
     f32 unk_00, unk_04, unk_08, unk_0C;
@@ -88,7 +88,7 @@ typedef struct Game1E6260Linked {
     Game1E6260Link link;
 } Game1E6260Linked;
 
-void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
+void swinging_beam_lamp_create(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
     Game1E6260Owner *result;
     s32 flags;
     Game1E6260Particle particle;
@@ -226,7 +226,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
                     beam.unk_47 = 6;
                     beam.visibility = particle.visibility;
                     beam.viewMask = 0xFF;
-                    target->handle = func_151407D0(&light, 0x60, &beam, 0, 0, 0, 0, -1, arg2, group);
+                    target->handle = flare_beam_effect_create(&light, 0x60, &beam, 0, 0, 0, 0, -1, arg2, group);
                 }
             }
         }
@@ -237,7 +237,7 @@ void func_151B8DB0(PointLight *arg0, u8 arg1, u8 arg2, s32 group) {
 f32 sinf(f32);
 f32 math_wrap_two_pi(f32);                             /* extern */
 
-s32 func_151B9214(ModelEffect *arg0) {
+s32 swinging_beam_lamp_swing(ModelEffect *arg0) {
     Osc151B9214 *s;
 
     s = (Osc151B9214 *)(arg0 + 1);

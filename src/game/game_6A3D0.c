@@ -21,7 +21,7 @@ const u8 D_80098888[5] = { 20, 3, 2, 5, 4 };
 
 s32 *asset_load_relocated(u32 *, s32, s32, s32, ...);
 void func_1503D368(s8 *, s32);
-s32 func_150028BC(s32);
+s32 model_build_vertex_batches(s32);
 s32 model_load_descriptor_flat_textures(s32);
 void display_list_load_textures(s32, s32, s32, s32, void *);
 void func_1503D984(s32);
@@ -86,7 +86,7 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
         func_1503D368((s8 *)gModelAltDisplayLists[model][i], (s32)header);
     }
     D_800C5628[model] = header->textureSize / sizeof(ModelTexture);
-    D_800C4ED0[model] = header->jointSize >> 4;
+    gModelJointCounts[model] = header->jointSize >> 4;
     if (arg3 != 0) {
         result |= model_load_descriptor_flat_textures(model);
         if (result == 0) {
@@ -100,7 +100,7 @@ s32 model_load_bank01_resources(s32 model, s32 arg1, void *arg2, s32 arg3, s32 a
         result |= func_1503D804(model);
     }
     if (result == 0 && ((arg2 != NULL && (((Game6A3D0Node *)arg2)->flags & 0x4000)) || (arg4 & 1))) {
-        if (func_150028BC(model) != 0) {
+        if (model_build_vertex_batches(model) != 0) {
             result |= 8;
         }
     }
@@ -380,7 +380,7 @@ s32 func_1503DA3C(s32 arg0, s32 arg1) {
     return var_v1;
 }
 s32 model_load_bank01_resources(s32, s32, void *, s32, s32);
-s32 func_150028BC(s32);
+s32 model_build_vertex_batches(s32);
 s32 model_load_descriptor_flat_textures(s32);
 s32 func_15084044(void *, s32);
 void display_list_load_textures(s32, s32, s32, s32, void *);
@@ -397,7 +397,7 @@ s32 func_1503DA9C(Actor *arg0, s32 model, s32 arg2, s32 arg3) {
     } else {
         result = 0;
         if (((node != 0 && (((SpawnRecord *)node)->flags & 0x4000)) || (arg0->unk_AC & 1)) && gModelVertexBatches[model] == 0) {
-            func_150028BC(model);
+            model_build_vertex_batches(model);
         }
         if (arg3 != 0 && D_800C5628[model] != 0 && D_800C5338[model]->address < 0x10000000U) {
             result = model_load_descriptor_flat_textures(model);

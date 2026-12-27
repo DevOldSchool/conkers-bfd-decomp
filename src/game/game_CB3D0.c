@@ -36,28 +36,28 @@ typedef struct GameCB3D0Query {
 
 void wipe_start_opening(s32);
 void timer_display_set_enabled(s32);
-s32 func_15089BC0(void);
-s32 func_1508A1BC(void);
-s32 func_1508A6FC(void);
+s32 bot_table_init(void);
+s32 bot_update_enemy_ranking(void);
+s32 bot_table_update(void);
 s32 func_1508BF14(void);
 s32 func_1508C194(s32);
-s32 func_1508CAD8(s32, s32, s32, s32, s32, s32);
-s32 func_1508DA1C(void);
-s32 func_1508DC24(void);
-s32 func_1508DAEC(s32, s32);
-s32 func_1508B9BC(void);
-s32 func_1508D850(s32);
-s32 func_1508E89C(s32, s32);
+s32 bot_aim_at_target(s32, s32, s32, s32, s32, s32);
+s32 match_items_init(void);
+s32 match_items_update(void);
+s32 match_item_drop(s32, s32);
+s32 bot_choose_target(void);
+s32 bot_update_fire(s32);
+s32 player_take_over_bot(s32, s32);
 s32 path_node_find_index_by_id(s32);
 s32 path_node_get_position(s32, f32 *, f32 *, f32 *);
-void func_1508B20C(f32, f32, f32, f32);
-void func_150870D0(s32, s32, s32);
-void func_15087350(s32, s32, f32);
-void func_15087DCC(s32, s32);
-void func_15087FEC(s32, s32);
-void func_15087FC4(s32, s32);
-s32 func_150880F8(s32, s32);
-void func_1508B1D4(s32);
+void bot_add_danger_area(f32, f32, f32, f32);
+void race_entries_create(s32, s32, s32);
+void race_entry_update(s32, s32, f32);
+void race_entry_set_group(s32, s32);
+void race_entry_set_target_side(s32, s32);
+void race_entry_set_actor(s32, s32);
+s32 race_entry_finish(s32, s32);
+void player_clear_team_kills(s32);
 void *actor_find_by_id(u8);
 void actor_remove(u8 *, s32);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
@@ -87,57 +87,57 @@ s32 func_1509DFC4(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         timer_display_set_enabled(arg2->first);
         return 0;
     case 4:
-        return func_15089BC0();
+        return bot_table_init();
     case 5:
-        return func_1508A1BC();
+        return bot_update_enemy_ranking();
     case 6:
-        return func_1508A6FC();
+        return bot_table_update();
     case 7:
         return func_1508BF14();
     case 8:
         return func_1508C194(arg2->first);
     case 9:
-        return func_1508CAD8(arg2->first, arg2->second, arg2->third, arg2->fourth, 0, 0);
+        return bot_aim_at_target(arg2->first, arg2->second, arg2->third, arg2->fourth, 0, 0);
     case 10:
-        return func_1508DA1C();
+        return match_items_init();
     case 11:
-        return func_1508DC24();
+        return match_items_update();
     case 12:
-        return func_1508DAEC(arg2->first, arg2->second);
+        return match_item_drop(arg2->first, arg2->second);
     case 13:
-        return func_1508B9BC();
+        return bot_choose_target();
     case 14:
-        return func_1508D850(arg2->first);
+        return bot_update_fire(arg2->first);
     case 15:
-        return func_1508E89C(arg2->first, arg2->second);
+        return player_take_over_bot(arg2->first, arg2->second);
     case 16:
         id = path_node_find_index_by_id(arg2->first);
 
         if (id != 0xFF) {
             path_node_get_position(id, &x, &y, &z);
-            func_1508B20C(x, y, z, arg2->second);
+            bot_add_danger_area(x, y, z, arg2->second);
             return 0;
         }
         break;
     case 17:
-        func_150870D0(arg2->first, arg2->second, arg2->third);
+        race_entries_create(arg2->first, arg2->second, arg2->third);
         return 0;
     case 18:
-        func_15087350(arg2->first, arg2->second, 0.1f);
+        race_entry_update(arg2->first, arg2->second, 0.1f);
         return 0;
     case 19:
-        func_15087DCC(arg2->first, arg2->second);
+        race_entry_set_group(arg2->first, arg2->second);
         return 0;
     case 20:
-        func_15087FEC(arg2->first, arg2->second);
+        race_entry_set_target_side(arg2->first, arg2->second);
         return 0;
     case 21:
-        func_15087FC4(arg2->first, arg2->second);
+        race_entry_set_actor(arg2->first, arg2->second);
         return 0;
     case 22:
-        return func_150880F8(arg2->first, arg2->second);
+        return race_entry_finish(arg2->first, arg2->second);
     case 23:
-        func_1508B1D4(arg2->first);
+        player_clear_team_kills(arg2->first);
         return 0;
     case 25:
         scale = 0.000015258789f;
@@ -181,18 +181,18 @@ typedef struct {
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 func_150CF040(s32, s32);
-s8 func_1508CA88(void);
-s32 func_1508C9CC(void);
-s32 func_1508C5B8(s32, s32);
+s8 bot_get_next_player(void);
+s32 bot_get_next_index(void);
+s32 bot_update_sight(s32, s32);
 s32 func_15089F9C(s32);
-s32 func_1508E6D0(s32);
-s32 func_150881CC(u8 *);
-s32 func_15088218(s32);
-s32 func_15088270(s32);
-s8 func_150882B0(s32);
-s32 func_150882E4(s32, s32);
-s32 func_150887F8(void);
-s16 func_1508B194(s32);
+s32 bot_get_action_range(s32);
+s32 race_entry_get_side(u8 *);
+s32 race_entry_get_progress(s32);
+s32 race_entry_get_speed(s32);
+s8 race_entry_get_lap(s32);
+s32 race_entry_get_gap_by_rank(s32, s32);
+s32 race_camera_is_at_path_end(void);
+s16 player_get_team_kills(s32);
 
 s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
     switch (arg1) {
@@ -205,37 +205,37 @@ s32 func_1509E3DC(s32 arg0, u32 arg1, GameCB3D0Query *arg2) {
         return (s32)sqrtf((f32)(dx * dx + dz * dz));
     }
     case 2:
-        return func_1508CA88();
+        return bot_get_next_player();
     case 3:
-        return func_1508C9CC();
+        return bot_get_next_index();
     case 4:
-        return func_1508C5B8(arg2->first, arg2->second);
+        return bot_update_sight(arg2->first, arg2->second);
     case 5:
         return gBotSkill;
     case 6:
         return func_15089F9C(arg2->first);
     case 7:
-        return func_1508E6D0(arg2->first);
+        return bot_get_action_range(arg2->first);
     case 8:
         return 0;
     case 9:
-        return func_150881CC((u8 *)arg2->first);
+        return race_entry_get_side((u8 *)arg2->first);
     case 10:
-        return func_15088218(arg2->first);
+        return race_entry_get_progress(arg2->first);
     case 11:
-        return func_15088270(arg2->first);
+        return race_entry_get_speed(arg2->first);
     case 12:
-        return func_150882B0(arg2->first);
+        return race_entry_get_lap(arg2->first);
     case 13:
-        return func_150882E4(arg2->first, arg2->second);
+        return race_entry_get_gap_by_rank(arg2->first, arg2->second);
     case 14:
-        return func_150887F8();
+        return race_camera_is_at_path_end();
     case 15:
         return gMatchFlags & 0x40;
     case 16:
         return gOptions[arg2->first];
     case 17:
-        return func_1508B194(arg2->first);
+        return player_get_team_kills(arg2->first);
     case 20:
     case 21:
         return (s32)(D_800D2FD8[arg2->first] * 65536.0f);

@@ -27,12 +27,12 @@ void func_15172CA8(s32 arg0) {
         fade_start(0, 0, 0, 0x32, 0, arg0);
     }
 }
-void func_15085430(void *, s32, s32);
+void player_place_at_respawn(void *, s32, s32);
 
-void func_15172D28(Actor *actor, s32 arg1) {
+void player_respawn_at_entrance(Actor *actor, s32 arg1) {
     ActorExtension *extension;
 
-    func_15085430(actor, arg1, 1);
+    player_place_at_respawn(actor, arg1, 1);
     actor->unk2F8 &= 0xFFEF;
     if (gLevelStartKind == 0) {
         extension = actor->extension;
@@ -60,7 +60,7 @@ void func_15172D80(s32 arg0) {
                 return;
             }
             func_15172CA8(arg0);
-            func_15172D28(&gActors[arg0], gLevelEntrances[arg0]);
+            player_respawn_at_entrance(&gActors[arg0], gLevelEntrances[arg0]);
         }
     }
 }
@@ -78,7 +78,7 @@ void func_15172E7C(Actor *actor, s32 arg1, s32 arg2) {
                 gLevelEntrances[slot] = arg2;
             }
         } else if (arg1 == gLevel) {
-            func_15172D28(actor, arg2);
+            player_respawn_at_entrance(actor, arg2);
         }
     }
 }

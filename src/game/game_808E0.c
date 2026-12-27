@@ -7,14 +7,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_internal_call_callback_clusters.md
  */
 
-void func_1505D2B8(void *, u8);
-s32 func_1507D754(u8 *);
-void func_15055B0C(u8 *, s32);
-void func_15053694(Actor *);
+void actor_start_death_action(void *, u8);
+s32 actor_create_death_effect(u8 *);
+void actor_become_corpse(u8 *, s32);
+void actor_die_with_fade(Actor *);
 void func_150536D0(u8 *);
 void actor_remove(u8 *, s32);
 
-s32 func_15053430(Actor *owner) {
+s32 actor_die(Actor *owner) {
     u8 flags;
     u8 index;
 
@@ -25,7 +25,7 @@ s32 func_15053430(Actor *owner) {
     }
     flags = gModelDescriptors[index]->flags;
     if (owner->unk10E != 0 && owner->unk10E < 0xF0) {
-        func_1505D2B8(owner, 9);
+        actor_start_death_action(owner, 9);
     } else {
         s32 result = 0;
 
@@ -33,16 +33,16 @@ s32 func_15053430(Actor *owner) {
             func_151669A0(owner->x_position, owner->y_position + 50.0f, owner->z_position, 0.5f, 0xFF, 0);
         }
         if (flags & 4) {
-            result = func_1507D754((u8 *)owner);
+            result = actor_create_death_effect((u8 *)owner);
         }
         if (flags & 2) {
             owner->interaction_state = 0x2A;
         } else if (flags & 0x80) {
-            func_15055B0C((u8 *)owner, 0x4B0);
+            actor_become_corpse((u8 *)owner, 0x4B0);
         } else if (flags & 1) {
-            func_15053694(owner);
+            actor_die_with_fade(owner);
         } else if (flags & 0x40) {
-            D_800D2110[owner->spawnIndex] = 0x4E2;
+            gSpawnDelays[owner->spawnIndex] = 0x4E2;
             actor_remove((u8 *)owner, 1);
         } else if (result == 1) {
             func_150536D0((u8 *)owner);
@@ -56,7 +56,7 @@ s32 func_15053430(Actor *owner) {
 
 /* Call context: actor_remove: unique active project prototype */
 void actor_remove(u8 *, s32);
-s32 func_15053430(Actor *);
+s32 actor_die(Actor *);
 
 s32 func_150535F4(Actor *owner) {
     u8 flags;
@@ -72,7 +72,7 @@ s32 func_150535F4(Actor *owner) {
         if ((flags & 0x10) ||
             ((flags & 8) && (owner->heightAboveGround == 0.0f)) ||
             (owner->unk10F == 0)) {
-            return func_15053430(owner);
+            return actor_die(owner);
         }
     }
     return 0;
@@ -80,7 +80,7 @@ s32 func_150535F4(Actor *owner) {
 /* Call context: actor_fade: unique active project prototype */
 void actor_fade(Actor *, u8, u8, u8, u8);
 
-void func_15053694(Actor *arg0) {
+void actor_die_with_fade(Actor *arg0) {
     arg0->interaction_state = 8;
     arg0->collisionRadius = 0;
     arg0->collisionHalfHeight = 0;

@@ -10,7 +10,7 @@
 
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_150C851C(s32);
+void texture_swings_set_target(s32);
 
 void func_1500FE30(void) {
     s32 index;
@@ -22,7 +22,7 @@ void func_1500FE30(void) {
         gTextureSwings[index].dir = -1;
         gTextureSwings[index].pos = random_u32() % 5U;
     }
-    func_150C851C(0x64);
+    texture_swings_set_target(0x64);
     for (index = 0; index < 10; index++) {
         gTextureSwings[index].speed = gTextureSwings[index].target;
     }
@@ -34,14 +34,14 @@ void func_1500FF9C(void) {
 }
 void *memcpy(void *, const void *, u32);
 void func_1500FE30(void);
-void func_15195AA8(Gfx *, s32, s32, s32, s32, s32, s32, s32);
+void texture_scroll_add(Gfx *, s32, s32, s32, s32, s32, s32, s32);
 
 void level_w1_dino_arena_init(void) {
     f32 first;
     TimedEffect *object;
 
-    func_15195AA8(gLevelDisplayLists[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
-    func_15195AA8(D_800B0E04, D_80090298[17], 1, -1, 0, 1, 0, -4);
+    texture_scroll_add(gLevelDisplayLists[0], D_80090298[17], 1, -1, 0, 0, 0, -4);
+    texture_scroll_add(D_800B0E04, D_80090298[17], 1, -1, 0, 1, 0, -4);
     func_1500FE30();
     func_1500FF9C();
     first = 0.0f;

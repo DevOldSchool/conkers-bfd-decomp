@@ -66,7 +66,7 @@ void func_1518CA80(Game1B9F30Input *arg0, u8 arg1) {
     packet.unk_2B = arg0->callback_flags;
     packet.unk_1A = 0;
     packet.unk_08 = 0;
-    func_15167D84(&packet, 0, 0, -1, 0xFF, 1);
+    moving_effect_create(&packet, 0, 0, -1, 0xFF, 1);
 }
 typedef struct Game1B9F30State {
     u8 pad0[0x14];

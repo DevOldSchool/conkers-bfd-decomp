@@ -36,13 +36,13 @@ typedef struct Game185560RenderActor {
     EffectLights attachments;
 } Game185560RenderActor;
 
-void func_15158A20(struct Game185560RenderActor *);
-void *func_151580B0(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6);
+void display_list_effect_release_lights(struct Game185560RenderActor *);
+void *display_list_effect_create_with_lights(void *arg0, s32 arg1, s32 arg2, u8 arg3, s32 arg4, u8 arg5, s32 arg6);
 
 void *memcpy(void *, const void *, u32);
 void *light_alloc_array(s32);
 
-void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
+void *display_list_effect_create_with_lights(void *arg0, s32 maxLights, s32 mask, u8 arg3,
                     s32 arg4, u8 arg5, s32 group) {
     s32 var_a0;
     s32 var_s1;
@@ -73,12 +73,12 @@ void *func_151580B0(void *arg0, s32 maxLights, s32 mask, u8 arg3,
     }
     return temp_v0;
 }
-void func_151581D8(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
-    func_151580B0(arg0, 0, 0, arg1, arg2, arg3, group);
+void display_list_effect_create(void *arg0, u8 arg1, s32 arg2, u8 arg3, s32 group) {
+    display_list_effect_create_with_lights(arg0, 0, 0, arg1, arg2, arg3, group);
 }
 typedef s32 (*Game185560Callback)(void *);
 
-void func_15158224(Game185560RenderActor *arg0) {
+void display_list_effect_update(Game185560RenderActor *arg0) {
     Game185560RenderActor *p = arg0;
     u8 pending = 0;
 
@@ -91,7 +91,7 @@ void func_15158224(Game185560RenderActor *arg0) {
     if (pending == 0) {
         s8 cb = p->updateCallback;
         if (cb != -1) {
-            if (D_8008AE00[cb](arg0) == 0) {
+            if (gDisplayListEffectUpdateCallbacks[cb](arg0) == 0) {
                 pending = 1;
             }
         }
@@ -114,11 +114,11 @@ void *render_set_env_color(void *, s32, s32, s32, s32, u8 *);
 void *render_set_prim_color(void *, s32, s32, s32, s32, s32, s32, u8 *);
 void *render_set_combine_mode(void *, u8, u8 *);
 void *render_set_other_mode(void *, s32, s32, u8 *);
-void func_151441A4(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
-void func_151442FC(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
-s32 func_151462C8(s32, void *, u8, s32, u8, s16, void *, u8, s32);
+void effect_get_prim_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, s32, u8, u8, u8, u8, u8, u8);
+void effect_get_env_color(s16 *, s16 *, s16 *, s16 *, u8, u8, u8, u8, u8, u8, u8, u8, u8, u8);
+s32 effect_draw_lights(s32, void *, u8, s32, u8, s16, void *, u8, s32);
 
-Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *arg1, s32 arg2) {
+Game185560Command *display_list_effect_draw(Game185560Command *gdl, Game185560RenderActor *arg1, s32 arg2) {
     s32 callback;
     Game185560RenderColor first;
     Game185560RenderColor second;
@@ -128,15 +128,15 @@ Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *
 
     sync = 1;
     callback = arg1->drawCallback;
-    if (callback != -1 && D_8008AE0C[callback]((u8 *) arg1 + (gFrameBufferIndex << 6) + 0x58, arg1) == 0) {
+    if (callback != -1 && gDisplayListEffectMatrixCallbacks[callback]((u8 *) arg1 + (gFrameBufferIndex << 6) + 0x58, arg1) == 0) {
         return gdl;
     }
     gdl = (Game185560Command *) render_set_geometry_mode((s32 *) gdl, arg1->geometry0, arg1->geometry1);
-    func_151441A4(&first.red, &first.green, &first.blue, &first.alpha,
+    effect_get_prim_color(&first.red, &first.green, &first.blue, &first.alpha,
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
         255, (u8) arg1->colorMode0);
-    func_151442FC(&second.red, &second.green, &second.blue, &second.alpha,
+    effect_get_env_color(&second.red, &second.green, &second.blue, &second.alpha,
         arg1->color1[0], arg1->color1[1], arg1->color1[2], arg1->color1[3],
         arg1->color0[0], arg1->color0[1], arg1->color0[2], arg1->color0[3],
         255, (u8) arg1->colorMode1);
@@ -152,7 +152,7 @@ Game185560Command *func_151582C8(Game185560Command *gdl, Game185560RenderActor *
         } else {
             attached = 0;
         }
-        gdl = (Game185560Command *) func_151462C8((s32) gdl, &arg1->attachments, arg1->attachmentMode,
+        gdl = (Game185560Command *) effect_draw_lights((s32) gdl, &arg1->attachments, arg1->attachmentMode,
             (s32) arg1->owner, arg1->generation, *((s16 *) &arg2 + 1), arg1->position, attached, 0);
     }
     { Game185560Command *command = gdl++; command->opcode = 0xDA380003; command->data = (u32)((u8 *)arg1 + (gFrameBufferIndex << 6) + 0x58); }
@@ -213,7 +213,7 @@ typedef struct Game185560MovingActor {
     Game185560Motion motion;
 } Game185560MovingActor;
 
-s32 func_15158684(Game185560MovingActor *arg0) {
+s32 display_list_effect_move(Game185560MovingActor *arg0) {
     Game185560Motion *motion;
     Vec3f initialVelocity;
     u32 remaining;
@@ -277,7 +277,7 @@ s32 func_15158920(s32 arg0, Game185560TransformArgs *arg1) {
 }
 void memory_set_tag(void *, s32);
 
-void func_15158A20(Game185560RenderActor *arg0) {
+void display_list_effect_release_lights(Game185560RenderActor *arg0) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
@@ -289,12 +289,12 @@ void func_15158A20(Game185560RenderActor *arg0) {
         memory_set_tag((void *)(s32)arg0->attachments.ambient, 4);
     }
 }
-void func_15158AA4(void *arg0) {
-    func_15158A20(arg0);
+void display_list_effect_free_later(void *arg0) {
+    display_list_effect_release_lights(arg0);
     effect_free_later(arg0);
 }
-void func_15158AD0(void *arg0) {
-    func_15158A20(arg0);
+void display_list_effect_free(void *arg0) {
+    display_list_effect_release_lights(arg0);
     effect_free(arg0);
 }
 /* The payload that func_15158AFC fades an effect out with. */
@@ -317,7 +317,7 @@ s32 func_15158AFC(Game185560RenderActor *arg0) {
     }
     return 1;
 }
-void func_15158B3C(Game185560RenderActor *arg0, EffectEvent *arg1, u8 arg2) {
+void display_list_effect_event(Game185560RenderActor *arg0, EffectEvent *arg1, u8 arg2) {
     if (arg2 == 0x2D) {
         if (arg0->owner == arg1->subject.object) {
             arg0->owner = arg1->unk_04.object;
@@ -358,13 +358,13 @@ Gfx D_8008ADF0[] = {
     gsSPEndDisplayList(),
 };
 
-s32 (*D_8008AE00[])(void *) = {
-    (Game185560Callback)func_15158684,
+s32 (*gDisplayListEffectUpdateCallbacks[])(void *) = {
+    (Game185560Callback)display_list_effect_move,
     (Game185560Callback)func_1518A5F4,
     (s32 ( *)(void*))func_15158AFC,
 };
 
-Game185560DrawCallback D_8008AE0C[] = {
+Game185560DrawCallback gDisplayListEffectMatrixCallbacks[] = {
     (Game185560DrawCallback)func_1515858C,
     func_1518A914,
     (Game185560DrawCallback)func_15158920,

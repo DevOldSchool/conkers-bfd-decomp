@@ -13,7 +13,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void func_1507C8E0(Actor *arg0, s32 deathStageTicks) {
+void player_finish_death(Actor *arg0, s32 deathStageTicks) {
     arg0->extension->deathStage = 2;
     arg0->extension->deathStageTicks = deathStageTicks;
 }
@@ -57,7 +57,7 @@ void player_update_deaths(void) {
                 continue;
             }
             if (i <= gViewLastIndex) {
-                if (gMultiplayer != 0 && (D_800D18A2 & (1 << i))) {
+                if (gMultiplayer != 0 && (gPlayersOutFading & (1 << i))) {
                     player->extension->deathStage = 2;
                     player->extension->deathStageTicks = 60;
                 }
@@ -153,7 +153,7 @@ void player_die(Actor *, s32);
 void player_set_stat(s16, s16, s32);
 f32 random_fraction(void);
 void *func_150E7994(s16, f32, u8, s32);
-void func_15169040(s32, u8);
+void effect_send_event_to_all(s32, u8);
 
 void player_die(Actor *arg0, s32 arg1) {
     s32 slot;
@@ -190,7 +190,7 @@ void player_die(Actor *arg0, s32 arg1) {
 
                 descriptor.object = arg0;
                 descriptor.kind = arg0->unique_id;
-                func_15169040((s32)&descriptor, 3);
+                effect_send_event_to_all((s32)&descriptor, 3);
             }
             D_800D18A9 = 0;
             sound = -1;
@@ -292,7 +292,7 @@ void player_die(Actor *arg0, s32 arg1) {
             if (mode == 0 || mode == 3) {
                 arg0->extension->deathStage = 1;
             } else {
-                func_1507C8E0(arg0, 0);
+                player_finish_death(arg0, 0);
             }
             if (mode == 2) {
                 arg0->extension->deathStage = 0xB;
@@ -320,12 +320,12 @@ void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 void func_150054C4(Camera *, u32, s16, s32);
 void actor_remove(u8 *, s32);
-void func_15085430(void *, s32, s32);
+void player_place_at_respawn(void *, s32, s32);
 void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s32, s16);
-void func_15181DC8(s32);
+void wipe_reset(s32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
-void func_15088D58(Actor *);
+void race_place_player_on_track(Actor *);
 
 void player_respawn(Actor *actor) {
     s32 value;
@@ -368,11 +368,11 @@ void player_respawn(Actor *actor) {
     actor->unk_328 = actorState;
     if (gViewLastIndex >= slot) {
         func_150054C4(&gCameras[slot], slot, D_800BE9F2, (s8)player);
-        func_15181DC8(slot);
+        wipe_reset(slot);
         fade_start(0, 0, 0, 0, 1, slot);
         fade_start(0, 0, 0, 0x1E, 0, slot);
     } else {
-        func_15085430(actor, (s8)player, 0);
+        player_place_at_respawn(actor, (s8)player, 0);
     }
     gRespawnAfterDeath = 0;
     actor->extension->deathStage = 0;
@@ -380,7 +380,7 @@ void player_respawn(Actor *actor) {
     actor->extension->deathStageTicks = 0;
     actor->extension->attackCount = saved;
     actor->health = gStartingHealth;
-    actor->unk22C = actor->unk22C | 0x100;
+    actor->moveFlags = actor->moveFlags | 0x100;
     actor->extension->availableAction = 0;
     actor->pathNode = 0xFF;
     actor->previousPathNode = 0xFF;
@@ -393,7 +393,7 @@ void player_respawn(Actor *actor) {
         actor->extension->unk_1B1 = actor->immune;
         if (gLevel == LEVEL_WMP_VOLCANO_RACE) {
             func_1507D158(slot, 0x78, 0, 0, 0);
-            func_15088D58(actor);
+            race_place_player_on_track(actor);
         }
     }
 }
@@ -472,7 +472,7 @@ typedef struct GameA9D90Spawn {
 } GameA9D90Spawn;
 
 void func_1507DB44(void *, s32);
-s32 *func_1507515C(s32);
+s32 *actor_find_rider(s32);
 void func_150AEB9C(void *);
 void func_150B0348(void *, s32, s32);
 void func_150B7B40(void *, u8, s32);
@@ -483,8 +483,8 @@ void func_150BFFE0(void *);
 void func_150D85AC(void *);
 void func_150E0870(void *, u8, s32);
 void func_150F1D10(u8 *, u8, s32);
-void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
-void func_15145A50(u8 *);
+void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
+void actor_hide_body(u8 *);
 void func_151A6C90(void *, u8, s32);
 void func_151BA518(void *, s32, s32);
 void func_151C9740(Actor *, u8, s32);
@@ -492,7 +492,7 @@ void func_151CFA4C(void *, u8, s32);
 // The callee homes a1 and reads it as a byte (sw $a1,0x19C($sp) at 0x151D22C0; lbu $t3,0x19F($sp) at 0x151D23C8).
 void func_151D22B0(void *, u8, s32);
 
-s32 func_1507D754(Actor *owner) {
+s32 actor_create_death_effect(Actor *owner) {
     GameA9D90Spawn *spawn;
     s32 *target;
 
@@ -547,7 +547,7 @@ s32 func_1507D754(Actor *owner) {
     case 0x77:
         spawn = NULL;
         func_151BA518(owner, 0xFF, 1);
-        func_15145A50((u8 *)owner);
+        actor_hide_body((u8 *)owner);
         if (gMultiplayer != 0) {
             player_die(owner, 6);
             spawn = placed_object_find_by_id(owner->playerIndex + 0xB);
@@ -555,9 +555,9 @@ s32 func_1507D754(Actor *owner) {
             if (gLevel == LEVEL_W2_WARBOSS) {
                 spawn = placed_object_find_by_id(1);
             }
-            target = func_1507515C((s32)owner);
+            target = actor_find_rider((s32)owner);
             if (target != NULL && gCutsceneState[0] != 1) {
-                func_15136C3C(target, 1, 1, 1, 1, 0, 0xFF, 1);
+                actor_burst_into_parts(target, 1, 1, 1, 1, 0, 0xFF, 1);
             }
         }
         if (spawn != NULL) {
@@ -608,7 +608,7 @@ void func_1507DB3C(void) {
 }
 
 void func_1507DB44(void *arg0, s32 arg1) {
-    func_1503DE70(arg0, arg1, -1);
+    actor_detach_parts(arg0, arg1, -1);
 }
 
 void func_1507DB64(void) {
@@ -616,9 +616,9 @@ void func_1507DB64(void) {
 typedef struct GameA9D90Command { u32 first, second; } GameA9D90Command;
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_15181DC8(s32);
+void wipe_reset(s32);
 
-GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
+GameA9D90Command *player_out_draw(GameA9D90Command *arg0, s32 arg1) {
     s32 texture;
     s32 size;
     s32 right, left, bottom, top;
@@ -634,22 +634,22 @@ GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
     { GameA9D90Command *command = arg0++; command->first = 0xF5181000; command->second = 0x00080200; }
     { GameA9D90Command *command = arg0++; command->first = 0xF2000000; command->second = 0x0007C07C; }
     { GameA9D90Command *command = arg0++; command->first = 0xEF002C3F; command->second = 0x0F0A4004; }
-    if (D_800D18A2 & (1 << arg1)) {
-        if (D_800D18A4[arg1] >= 4) {
-            D_800D18A4[arg1] -= 4;
+    if (gPlayersOutFading & (1 << arg1)) {
+        if (gPlayersOutAlpha[arg1] >= 4) {
+            gPlayersOutAlpha[arg1] -= 4;
         } else {
-            D_800D18A2 &= ~(1 << arg1);
-            func_15181DC8(arg1);
+            gPlayersOutFading &= ~(1 << arg1);
+            wipe_reset(arg1);
             fade_start(0, 0, 0, 120, 0, arg1);
             return arg0;
         }
     } else {
-        D_800D18A4[arg1] += 4;
-        if (D_800D18A4[arg1] > 60) {
-            D_800D18A4[arg1] = 60;
+        gPlayersOutAlpha[arg1] += 4;
+        if (gPlayersOutAlpha[arg1] > 60) {
+            gPlayersOutAlpha[arg1] = 60;
         }
     }
-    size = D_800D18A4[arg1] + 4;
+    size = gPlayersOutAlpha[arg1] + 4;
     left = right = (s32)(gViews[arg1].left + gViews[arg1].right) * 2;
     top = bottom = (s32)(gViews[arg1].top + gViews[arg1].bottom) * 2;
     left -= size;
@@ -662,7 +662,7 @@ GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
 }
 void actor_remove_attachment_set(void *, s32);
 
-void func_1507DE4C(Actor *arg0) {
+void actor_hide_head(Actor *arg0) {
     s32 temp_v0;
 
     if (arg0->interaction_state == 1) {
@@ -800,7 +800,7 @@ void func_1507E1D0(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 
 /*
  * This unit's .data from 0x80086B80 (partial): the display list
- * func_1507DB6C calls first, 0x80086B80-0x80086BA0.
+ * player_out_draw calls first, 0x80086B80-0x80086BA0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Gfx D_80086B80[] = {

@@ -45,7 +45,7 @@ void func_150B3AB0(Actor *arg0, u8 arg1) {
         packet.updateCallback = -1;
         packet.viewMask = 1;
         rumble_effect_create(&packet, 0, arg1, 0);
-        func_151D3FF4(&position.x, arg1, 0);
+        explosion_light_create(&position.x, arg1, 0);
     }
 }
 typedef struct GameE0F60Particle {
@@ -64,8 +64,8 @@ typedef struct GameE0F60Particle {
     s16 field38;
 } GameE0F60Particle;
 
-void func_151429E0(u8, u8 *, u8 *, u8 *);
-void *func_15156190(void *, u8, s32, u8, s32);
+void color_palette_random(u8, u8 *, u8 *, u8 *);
+void *line_effect_create(void *, u8, s32, u8, s32);
 void func_15156388();
 f32 random_fraction(void);
 
@@ -91,8 +91,8 @@ s32 func_150B3C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.velocity[2] = temp_fv1 * sp68;
     particle.field18 = (random_fraction() * 1.9530001f) + 3.736f;
     particle.field1C = (random_fraction() * 0.94000006f) + 2.223f;
-    func_151429E0(8, &particle.color20[0], &particle.color20[1], &particle.color20[2]);
-    func_151429E0(8, &particle.color24[0], &particle.color24[1], &particle.color24[2]);
+    color_palette_random(8, &particle.color20[0], &particle.color20[1], &particle.color20[2]);
+    color_palette_random(8, &particle.color24[0], &particle.color24[1], &particle.color24[2]);
     particle.color20[3] = 0xFF;
     particle.color24[3] = 0xFF;
     particle.flags = 9;
@@ -103,7 +103,7 @@ s32 func_150B3C0C(s32 arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4,
     particle.field36 = 0xA;
     particle.field38 = 0x19;
     particle.field30 = temp_fv1 * 2.6599998f + 1.8499999f;
-    func_15156190(&particle, 1, 0, arg14, 1);
+    line_effect_create(&particle, 1, 0, arg14, 1);
     func_15156388(&particle, 1, 0);
     return 1;
 }

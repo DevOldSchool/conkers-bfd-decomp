@@ -71,7 +71,7 @@ typedef struct Game139FC0Command {
     u32 w1;
 } Game139FC0Command;
 
-Game139FC0Command *func_1510CDB8(Game139FC0Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
+Game139FC0Command *render_set_tint_colors(Game139FC0Command *arg0, s32 arg1, s32 arg2, s32 arg3) {
     { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFA, 24, 8) | _SHIFTL(0xF2, 8, 8) | _SHIFTL(0, 0, 8); command->w1 = _SHIFTL(D_800D9B68[arg3][0], 24, 8) | _SHIFTL(D_800D9B68[arg3][1], 16, 8) | _SHIFTL(D_800D9B68[arg3][2], 8, 8) | _SHIFTL(arg1, 0, 8); }
     { Game139FC0Command *command = arg0++; command->w0 = _SHIFTL(0xFB, 24, 8); command->w1 = _SHIFTL(D_800D9B78[arg3][0], 24, 8) | _SHIFTL(D_800D9B78[arg3][1], 16, 8) | _SHIFTL(D_800D9B78[arg3][2], 8, 8) | _SHIFTL(arg2, 0, 8); }
     return arg0;
@@ -233,8 +233,8 @@ s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
         rom_read(romAddress, (s32)buffer, (resourceSize + odd + 15) & ~15, 1);
         // RULE-EXCEPTION: reuse (maintainer ruling 2026-12-22, MATCH-PENDING), resourceSize holds the unpacked size after the
         // packed size, here and in the *arg1 block below; the reload at 0x1510D1E4 (lw $a0) needs it. Separate locals for both
-        // uses score 283 (frame 0x58); passing D_800B87A0[resourceIndex] directly here scores 468.
-        resourceSize = D_800B87A0[resourceIndex];
+        // uses score 283 (frame 0x58); passing gFlatAssetUnpackedSizes[resourceIndex] directly here scores 468.
+        resourceSize = gFlatAssetUnpackedSizes[resourceIndex];
         output = memory_alloc_block(resourceSize, 1, 1, 0, 2);
         if (output == NULL) {
             memory_free((s32)buffer);
@@ -249,12 +249,12 @@ s32 flat_asset_load(s32 resourceIndex, s32 *arg1, s32 arg2, s32 arg3) {
     }
     if (arg1 != NULL) {
         // RULE-EXCEPTION: reuse, resourceSize holds the unpacked size again (lhu $a0 at 0x1510D30C); a direct
-        // *arg1 = D_800B87A0[resourceIndex] scores 115, a separate local 268 (frame 0x58).
-        resourceSize = D_800B87A0[resourceIndex];
+        // *arg1 = gFlatAssetUnpackedSizes[resourceIndex] scores 115, a separate local 268 (frame 0x58).
+        resourceSize = gFlatAssetUnpackedSizes[resourceIndex];
         *arg1 = resourceSize;
     }
-    if (D_800BC448[resourceIndex] < arg2) {
-        D_800BC448[resourceIndex] = arg2;
+    if (gFlatAssetUsers[resourceIndex] < arg2) {
+        gFlatAssetUsers[resourceIndex] = arg2;
     }
     if (arg3 != 0) {
         if (D_800D9F68[resourceIndex] < 0xFF) {
@@ -307,10 +307,10 @@ void flat_asset_release_unused(void) {
         }
         D_800DBDBC = -1;
         for (index = start; index <= end; index++) {
-            if (D_800BC448[index] != 0) {
-                if (D_800BC448[index] < 4) {
-                    D_800BC448[index]--;
-                    if (D_800BC448[index] == 0) {
+            if (gFlatAssetUsers[index] != 0) {
+                if (gFlatAssetUsers[index] < 4) {
+                    gFlatAssetUsers[index]--;
+                    if (gFlatAssetUsers[index] == 0) {
                         D_800DBDBC = index;
                         memory_free(gFlatAssetData[index]);
                         gFlatAssetData[index] = -1;
@@ -333,7 +333,7 @@ void flat_asset_release_unused(void) {
                             D_800D9F5C = index;
                         }
                     }
-                } else if (D_800BC448[index] & 0x40) {
+                } else if (gFlatAssetUsers[index] & 0x40) {
                     u8 *buffer;
                     s32 offset;
 
@@ -341,7 +341,7 @@ void flat_asset_release_unused(void) {
                     offset = ((Game139FC0PendingDecode *)gFlatAssetData[index])->offset;
                     func_10006240(buffer + offset, (void *)gFlatAssetData[index], (void *)D_8003809C);
                     memory_free((s32)buffer);
-                    D_800BC448[index] &= ~0x40;
+                    gFlatAssetUsers[index] &= ~0x40;
                     if (index < D_800D9F58) {
                         D_800D9F58 = index;
                     }
@@ -362,7 +362,7 @@ void flat_asset_update_nonzero_state(s32 resourceIndex, s32 stateBits) {
     s8 *resourceState;
     s8 previousState;
 
-    resourceState = &D_800BC448[resourceIndex];
+    resourceState = &gFlatAssetUsers[resourceIndex];
     previousState = *resourceState;
     if (previousState != 0) {
         *resourceState = (previousState & 0x40) | stateBits;

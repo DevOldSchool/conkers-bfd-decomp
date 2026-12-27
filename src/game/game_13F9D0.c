@@ -281,7 +281,7 @@ void placed_object_update_visibility(s32 arg0) {
     }
 }
 
-void func_15113180(void) {
+void placed_objects_mark_updates(void) {
     s32 index;
 
     for (index = 0; index < gPlacedObjectCount; index++) {
@@ -314,7 +314,7 @@ typedef struct {
 Gfx *func_151733D8(Gfx *, s32);
 s32 placed_object_draw(s32, PlacedObject *, s32, s32, s32, s32);
 struct Game18A8F0LightOutput;
-Gfx *func_1515E544(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
+Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 
 s32 player_get_stat(s16, s16);
 void matrix_to_fixed(void *, s32);
@@ -416,8 +416,8 @@ Gfx *placed_object_draw_all(Gfx *arg0, s32 arg1, s16 arg2) {
     gSPSetGeometryMode(arg0++, G_LIGHTING);
     viewOffset = arg2 * 4;
     table = (PlacedDrawEntry ***)((u8 *)D_80089240 + viewOffset);
-    arg0 = func_1515E544(arg0, (struct Game18A8F0LightOutput *)D_800D9E10[arg2], D_800D9E20,
-                         D_800D9E21, &D_800D9BD0[arg2][gFrameBufferIndex]);
+    arg0 = lights_write_commands(arg0, (struct Game18A8F0LightOutput *)gLevelLightBuffers[arg2], gLevelLightMax,
+                         gLevelLightCount, &gLevelAmbientLights[arg2][gFrameBufferIndex]);
     for (index = 0; index < gPlacedObjectDrawCounts[arg2]; index++) {
         arg0 = (Gfx *)placed_object_draw((s32)arg0, &gPlacedObjects[(**table)[index].index], (s32)(*D_80089250[gFrameBufferIndex] + ((**table)[index].index << 6)), arg2, (**table)[index].viewDepth, flags);
     }
@@ -428,7 +428,7 @@ Gfx *placed_object_draw_all(Gfx *arg0, s32 arg1, s16 arg2) {
 }
 s32 func_1511FC2C(s32, f32, f32, f32, f32, s32);
 s32 func_1511FC44(s32, f32, f32, f32, s32);
-s32 func_1510CDB8(s32, s32, s32, s32);
+s32 render_set_tint_colors(s32, s32, s32, s32);
 s32 func_1510D8C0(s32, PlacedObject *);
 s32 level_w1_poo_boss_draw(s32);
 s32 func_150A50C0(s32, s32, u8 *, s32, s32, s32);
@@ -477,7 +477,7 @@ s32 placed_object_draw(s32 arg0, PlacedObject *arg1, s32 arg2, s32 arg3, s32 arg
         { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9BFFFFF; command->word1 = 0; }
     }
     { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9FFFFFF; command->word1 = 0x20000; }
-    arg0 = func_1510D8C0(func_1510CDB8(arg0, 0xFF, alpha, arg3), arg1);
+    arg0 = func_1510D8C0(render_set_tint_colors(arg0, 0xFF, alpha, arg3), arg1);
     if (arg5 == 0) {
         { Game13F9D0Command *command = (Game13F9D0Command *)arg0; arg0 += 8; command->word0 = 0xD9FFFFFF; command->word1 = 0x110000; }
     }
@@ -551,7 +551,7 @@ typedef struct Game13F9D0Group {
     u16 entries[8];
 } Game13F9D0Group;
 
-void func_15113E54(s32 arg0) {
+void placed_objects_update(s32 arg0) {
     s16 x;
     s16 y;
     s16 z;
@@ -564,7 +564,7 @@ void func_15113E54(s32 arg0) {
 
     x = 0;
     y = 0;
-    count = gPlacedObjectCount - D_800DBF98;
+    count = gPlacedObjectCount - gPlacedObjectExtraCount;
     z = 0;
     w = 0;
     for (i = 0; i < count; i++) {
@@ -835,10 +835,10 @@ void func_15114B94(u32 arg0) {
         gPlacedObjects[arg0].disabled = 1;
     }
     arg0 = gPlacedObjectCount - 1;
-    threshold = gPlacedObjectCount - D_800DBF98;
+    threshold = gPlacedObjectCount - gPlacedObjectExtraCount;
     while (gPlacedObjectCount != 0 && (gPlacedObjects[arg0].flags70 & 8)) {
-        if (arg0 >= threshold && D_800DBF98 != 0) {
-            D_800DBF98--;
+        if (arg0 >= threshold && gPlacedObjectExtraCount != 0) {
+            gPlacedObjectExtraCount--;
         } else {
             threshold--;
         }
@@ -861,14 +861,14 @@ s32 func_15114CC4(void *arg0, s32 arg1, s32 *arg2, s32 arg3) {
 }
 u16 sound_start_at_position(u16, s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 void sound_stop(u16);
-void func_1001123C(u16);
-s32 func_1001147C(u16);
+void sound_stop_later(u16);
+s32 sound_get_id(u16);
 
 void placed_object_play_sound(PlacedObject *arg0, s32 arg1, s32 arg2,
                    s16 arg3, s32 arg4, s32 arg5) {
     u16 sound;
 
-    if ((arg5 & 1) && (arg0->sound != 0) && (func_1001147C(arg0->sound) == arg1)) {
+    if ((arg5 & 1) && (arg0->sound != 0) && (sound_get_id(arg0->sound) == arg1)) {
         return;
     }
     if (arg1 == -1) {
@@ -890,13 +890,13 @@ void placed_object_play_sound(PlacedObject *arg0, s32 arg1, s32 arg2,
         }
     } else if (arg5 & 2) {
         if (sound != 0) {
-            func_1001123C(sound);
+            sound_stop_later(sound);
             sound = 0;
         }
         arg0->sound = sound_start_at_position(sound, arg1, arg2, 0, 0, -1, arg0->x, arg0->y, arg0->z, arg3, (s16)arg4);
     } else {
         if (sound != 0) {
-            func_1001123C(sound);
+            sound_stop_later(sound);
         }
         arg0->sound = sound_start_dynamic(arg1, arg0->x, arg0->y, arg0->z, arg2, (s16)arg4, arg3,
                                     func_15114CC4, (s32)arg0, 0, 0, 0);
@@ -918,8 +918,8 @@ void func_15114F44(s32 arg0, s32 arg1, s32 arg2) {
 
     if ((gLevel == LEVEL_W1_INSIDE_SAFE) || (gLevel == LEVEL_W5_BANK) || (gLevel == LEVEL_W2_HARBOUR)) {
         for (i = 0; i < 2; i++) {
-            entries = D_800DBDD8[i];
-            for (j = 0; j < D_800DBE18[i]; j++) {
+            entries = gCollisionLayerTriangles[i];
+            for (j = 0; j < gCollisionLayerCounts[i]; j++) {
                 if ((((s32)entries[j][0] & 0xF0000000) != 0x80000000) ||
                     (((s32)entries[j][1] & 0xF0000000) != 0x80000000) ||
                     (((s32)entries[j][2] & 0xF0000000) != 0x80000000) ||

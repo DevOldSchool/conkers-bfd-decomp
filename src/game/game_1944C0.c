@@ -16,7 +16,7 @@
 
 struct Game15D730ColorState;
 
-Gfx *func_15130A9C(Gfx *, struct Game15D730ColorState *, s16);
+Gfx *sprite_effect_draw(Gfx *, struct Game15D730ColorState *, s16);
 Gfx *text_box_draw(Gfx *, TextBoxEffect *, s16);
 
 typedef void (*Game1944C0NodeCallback)(EffectLink *);
@@ -67,12 +67,12 @@ loop:
     }
 }
 
-void func_1516706C(void) {
+void effect_call_frame_callbacks(void) {
     void (**var_s0)(void);
     void (**var_s1)(void);
     void (*temp_v0)(void);
 
-    var_s1 = (var_s0 = D_8008CB64, &D_8008CB64[3]);
+    var_s1 = (var_s0 = gEffectFrameCallbacks, &gEffectFrameCallbacks[3]);
     do {
         temp_v0 = *var_s0;
         if (temp_v0 != 0) {
@@ -102,7 +102,7 @@ void effect_call_first_callbacks(void) {
         }
     }
 }
-void func_151671E8(void) {
+void effect_call_second_callbacks(void) {
     EffectLink *node;
     s32 column;
     s32 row;
@@ -161,7 +161,7 @@ void effect_update_all(void) {
 typedef struct Game74F8Command {
     u32 w0, w1;
 } Game74F8Command;
-void func_15168F84(s32, s32 *, s32 *);
+void effect_get_layer_types(s32, s32 *, s32 *);
 
 s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 column;
@@ -177,7 +177,7 @@ s32 effect_draw_layer(s32 arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 overflow;
 
     { Game74F8Command *command = (Game74F8Command *)arg0; arg0 += 8; command->w0 = 0xDA380003; command->w1 = (u32)&gMatrixIdentity; }
-    func_15168F84(arg1, &start, &end);
+    effect_get_layer_types(arg1, &start, &end);
     for (column = start; column < end; column++) {
         if (gEffectTypes[column].draw != NULL) {
             head = &gEffectLists[arg3][column];
@@ -302,7 +302,7 @@ typedef struct Game1944C0Effect28 {
 
 void bcopy(void *, void *, s32);
 
-void func_15167AD8(void *arg0, u8 arg1, s32 group) {
+void animated_effect_create(void *arg0, u8 arg1, s32 group) {
     Game1944C0Effect28 *effect;
 
     effect = effect_create(3, group, sizeof(*effect), 0, arg1, 1);
@@ -313,11 +313,11 @@ void func_15167AD8(void *arg0, u8 arg1, s32 group) {
 }
 typedef void (*Game1944C0EffectCallback)(void);
 
-void func_15167B44(void *arg0) {
+void animated_effect_update(void *arg0) {
     Game1944C0AnimatedEffect *effect = arg0;
 
     if (effect->callback != 0) {
-        ((void (*)(void *))D_8008CA20[effect->callback])(effect);
+        ((void (*)(void *))gAnimatedEffectUpdateCallbacks[effect->callback])(effect);
     }
     if (effect->fade > 0) {
         if (effect->fade < effect->alpha) {
@@ -358,14 +358,14 @@ typedef struct Game1944C0DrawParams {
     ResolvedTexture *texture;  /* 0x10, stored by texture_source_resolve and read by sprite_compute_screen_rect */
 } Game1944C0DrawParams;
 
-/* The definition in game_16EE20.c takes the texture record as s32. A pointer here matches the 0x10 field that func_15168118
+/* The definition in game_16EE20.c takes the texture record as s32. A pointer here matches the 0x10 field that moving_effect_draw
  * passes; with an s32 parameter and a cast at the call that function scores 2164. */
 s32 render_load_texture(s32, TextureSource *, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 struct GameC2350Command;
 struct GameC2350Command *func_15095760(struct GameC2350Command *, s16 *);
 
-void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
+void animated_effect_draw(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     Game1944C0DrawParams vals;
     TextureSource *source;
     s16 frame;
@@ -375,7 +375,7 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
     u32 texture;
 
     // RULE-EXCEPTION: dead image lookup (ruling of 2026-12-26): nothing reads texture, so the compiler deletes the
-    // lookup. func_15168118 runs the same lookup before the same call. Without it every temporary from 0x15167C6C
+    // lookup. moving_effect_draw runs the same lookup before the same call. Without it every temporary from 0x15167C6C
     // addiu $t7,$zero,1 on is numbered one lower (score 270).
     texture = arg1->source->image.id;
     if (texture >= 0x10000000U) {
@@ -404,7 +404,7 @@ void func_15167C58(s32 arg0, Game1944C0RenderInput *arg1, s32 arg2) {
 }
 /* Call context: bcopy: unique active project prototype */
 
-void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 endCallback, u8 arg4, s32 group) {
+void *moving_effect_create(void *arg0, s32 arg1, s32 arg2, s8 endCallback, u8 arg4, s32 group) {
     Game1944C0MovingEffect *v0 = effect_create(arg1 == 0 ? 5 : 0x42, group, arg2 + sizeof(Game1944C0MovingEffect), 0, arg4, 1);
 
     if (v0 == 0) {
@@ -415,7 +415,7 @@ void *func_15167D84(void *arg0, s32 arg1, s32 arg2, s8 endCallback, u8 arg4, s32
     return v0;
 }
 
-void func_15167E0C(Game1944C0MovingEffect *arg0) {
+void moving_effect_update(Game1944C0MovingEffect *arg0) {
     s32 y;
     u8 expired;
     s32 x;
@@ -443,7 +443,7 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         }
     }
     if (arg0->callback != -1) {
-        callback = D_8008C9C8[arg0->callback];
+        callback = gMovingEffectUpdateCallbacks[arg0->callback];
         if (callback != 0) callback();
     }
     if (arg0->lifetime != 0) {
@@ -512,7 +512,7 @@ void func_15167E0C(Game1944C0MovingEffect *arg0) {
         expired = 1;
     }
     if (expired != 0) {
-        if (arg0->endCallback != -1) D_8008CA20[arg0->endCallback]();
+        if (arg0->endCallback != -1) gAnimatedEffectUpdateCallbacks[arg0->endCallback]();
         effect_destroy(arg0);
     }
 }
@@ -523,7 +523,7 @@ Gfx *render_set_prim_color(Gfx *, s32, s32, s32, s32, s32, s32, u8 *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
+void *moving_effect_draw(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
     Game1944C0DrawParams params;
     s32 scale;
     f32 angle;
@@ -547,7 +547,7 @@ void *func_15168118(void *gdl, Game1944C0MovingEffect *arg1, s16 arg2) {
         params.flags |= 2;
     }
     // RULE-EXCEPTION: dead image lookup (maintainer ruling 2026-12-26, MATCH-PENDING). The next selection
-    // overwrites this one. The index follows the signed frame shift at 0x151681AC, as in func_15167C58.
+    // overwrites this one. The index follows the signed frame shift at 0x151681AC, as in animated_effect_draw.
     // Without this lookup the comparison constant moves from $v1 at 0x1516813C to $at at 0x1516817C
     // (score 1410). The ROM cannot show whether the source selected an image twice.
     image = arg1->source->image.id;
@@ -781,7 +781,7 @@ void func_15168870(Game168870State *arg0) {
         }
     }
     if (arg0->callback != -1) {
-        callback = D_8008C9C8[arg0->callback];
+        callback = gMovingEffectUpdateCallbacks[arg0->callback];
         if (callback != 0) {
             callback();
         }
@@ -870,7 +870,7 @@ typedef struct Game1944C0RenderState {
     u8 padCC[4];
     s32 displayList;
     u8 padD4[0x10];
-    u8 callback;            // row of D_8008CA20, 0 for none
+    u8 callback;            // row of gAnimatedEffectUpdateCallbacks, 0 for none
     u8 alpha, tile;
     u8 padE7[5];
     u8 kind, mode;
@@ -881,7 +881,7 @@ void func_15168BAC(Game1944C0RenderState *arg0) {
 
     callback = arg0->callback;
     if (callback != 0) {
-        D_8008CA20[callback]();
+        gAnimatedEffectUpdateCallbacks[callback]();
     }
 }
 typedef struct Game1944C0State {
@@ -972,7 +972,7 @@ void func_15168F08(s8 *arg0, s32 arg1) {
         }
     }
 }
-void func_15168F84(s32 arg0, s32 *arg1, s32 *arg2) {
+void effect_get_layer_types(s32 arg0, s32 *arg1, s32 *arg2) {
     if (arg0 == 0) {
         *arg1 = 1;
         *arg2 = 0x41;
@@ -1006,19 +1006,19 @@ void func_15168F84(s32 arg0, s32 *arg1, s32 *arg2) {
     *arg1 = 0x5D;
     *arg2 = 0x60;
 }
-void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
+void effect_send_event_to_types(s32 arg0, s32 arg1, s32 arg2, u8 arg3);
 
-void func_15169040(s32 arg0, u8 arg1) {
-    func_15169070(0, 0x68, arg0, arg1);
+void effect_send_event_to_all(s32 arg0, u8 arg1) {
+    effect_send_event_to_types(0, 0x68, arg0, arg1);
 }
-void func_1516968C(void *, u8 *, u8);
-void func_15143D18(s32 *, s32 *, s32, s32);
+void effect_destroy_by_key(void *, u8 *, u8);
+void range_clamp(s32 *, s32 *, s32, s32);
 
-void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
+void effect_send_event_to_types(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     s32 row;
     s32 column;
 
-    func_15143D18(&arg0, &arg1, 2, 104);
+    range_clamp(&arg0, &arg1, 2, 104);
     for (column = arg0; column < arg1; column++) {
         EffectLink *node;
 
@@ -1028,7 +1028,7 @@ void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    func_1516968C(node, (u8 *)arg2, arg3);
+                    effect_destroy_by_key(node, (u8 *)arg2, arg3);
                     gEffectTypes[column].event(node, (s8 *)arg2, arg3);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
@@ -1038,7 +1038,7 @@ void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    func_1516968C(node, (u8 *)arg2, arg3);
+                    effect_destroy_by_key(node, (u8 *)arg2, arg3);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
                 gEffectWalkDepth--;
@@ -1047,7 +1047,7 @@ void func_15169070(s32 arg0, s32 arg1, s32 arg2, u8 arg3) {
     }
 }
 
-void func_1516968C(void *, u8 *, u8);
+void effect_destroy_by_key(void *, u8 *, u8);
 
 
 void effect_send_event(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
@@ -1062,7 +1062,7 @@ void effect_send_event(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    func_1516968C(node, arg2, arg3);
+                    effect_destroy_by_key(node, arg2, arg3);
                     gEffectTypes[arg0[i]].event(node, (s8 *)arg2, arg3);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
@@ -1072,7 +1072,7 @@ void effect_send_event(s32 *arg0, s32 arg1, u8 *arg2, u8 arg3) {
                 gEffectWalkDepth++;
                 while (node != 0) {
                     gEffectWalkNext[gEffectWalkDepth] = node->next;
-                    func_1516968C(node, arg2, arg3);
+                    effect_destroy_by_key(node, arg2, arg3);
                     node = gEffectWalkNext[gEffectWalkDepth];
                 }
                 gEffectWalkDepth--;
@@ -1094,7 +1094,7 @@ void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2) {
             gEffectWalkDepth++;
             while (node != 0) {
                 gEffectWalkNext[gEffectWalkDepth] = node->next;
-                func_1516968C(node, (u8 *)arg1, arg2);
+                effect_destroy_by_key(node, (u8 *)arg1, arg2);
                 gEffectTypes[arg0].event(node, arg1, arg2);
                 node = gEffectWalkNext[gEffectWalkDepth];
             }
@@ -1104,24 +1104,24 @@ void effect_send_event_to_type(s32 arg0, s8 *arg1, u8 arg2) {
             gEffectWalkDepth++;
             while (node != 0) {
                 gEffectWalkNext[gEffectWalkDepth] = node->next;
-                func_1516968C(node, (u8 *)arg1, arg2);
+                effect_destroy_by_key(node, (u8 *)arg1, arg2);
                 node = gEffectWalkNext[gEffectWalkDepth];
             }
             gEffectWalkDepth--;
         }
     }
 }
-void func_151695F0(Actor *arg0, u8 arg1) {
+void effect_send_actor_event_to_all(Actor *arg0, u8 arg1) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg0;
     descriptor.kind = arg0->unique_id;
-    func_15169040((s32) &descriptor, arg1);
+    effect_send_event_to_all((s32) &descriptor, arg1);
 }
 /* Call context: effect_send_event_to_type: unique active project prototype */
 void effect_send_event_to_type(s32, s8 *, u8);
 
-void func_1516962C(s32 arg0, Actor *arg1, u8 arg2) {
+void effect_send_actor_event_to_type(s32 arg0, Actor *arg1, u8 arg2) {
     struct { void *object; u8 kind; } descriptor;
 
     descriptor.object = arg1;
@@ -1133,7 +1133,7 @@ s32 func_15169668(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     D_800D2DAB = 1;
     return arg0;
 }
-void func_1516968C(void *arg0, u8 *arg1, u8 arg2) {
+void effect_destroy_by_key(void *arg0, u8 *arg1, u8 arg2) {
     if (((arg2 == 0xF) || (arg2 == 0x10)) &&
         (((TimedEffect *)arg0)->unk_0C == ((EffectEvent *)arg1)->subject.key)) {
         effect_destroy(arg0);
@@ -1218,28 +1218,28 @@ void effect_follow_owner_event(EffectEvent *arg0, u8 arg1, s32 *arg2, u8 *arg3, 
  * This unit's complete .data section, 0x8008B480-0x8008CB70.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  * The class table holds one 0x34-byte record per object type, with the callbacks and
- * display lists of many units. Other units read D_8008CA20, D_8008CA4C and words
+ * display lists of many units. Other units read gAnimatedEffectUpdateCallbacks, D_8008CA4C and words
  * inside D_8008CA4C and keep their extern.
  */
-void func_15167C58(s32, Game1944C0RenderInput *, s32);
+void animated_effect_draw(s32, Game1944C0RenderInput *, s32);
 struct ScreenEffect;
-void *func_15168118(void *, struct Game1944C0MovingEffect *, s16);
+void *moving_effect_draw(void *, struct Game1944C0MovingEffect *, s16);
 /* Draw callbacks of other units: game_functions.h has no Gfx type. */
-Gfx *func_150C56A4(Gfx *, void *, s16);
+Gfx *tether_line_draw(Gfx *, void *, s16);
 Gfx *func_150C8DB8(Gfx *, void *, s16);
 Gfx *func_150E28DC(Gfx *, struct Game10EF60Effect *, s16);
-Gfx *func_151067B8(Gfx *, u8 *, s16);
-Gfx *func_1513CBF0(Gfx *, struct Game169510DrawOwner *, s16);
-Gfx *func_1513DB00(Gfx *, struct Game169510Effect *, s16);
+Gfx *electric_arc_draw(Gfx *, u8 *, s16);
+Gfx *quad_effect_draw(Gfx *, struct Game169510DrawOwner *, s16);
+Gfx *beam_effect_draw(Gfx *, struct Game169510Effect *, s16);
 Gfx *screen_effect_draw(Gfx *, struct ScreenEffect *, s16);
-Gfx *func_15155CFC(Gfx *, struct Game182C30Effect *, s16);
-Gfx *func_15157420(Gfx *, struct Game1844C0RenderActor *, s16);
+Gfx *action_marker_draw(Gfx *, struct Game182C30Effect *, s16);
+Gfx *animated_model_effect_draw(Gfx *, struct Game1844C0RenderActor *, s16);
 Gfx *func_15166268(Gfx *, u8 *, s32);
 Gfx *func_15169A48(Gfx *, struct Game196DB0RenderEffect *, s32);
 Gfx *func_151720C4(Gfx *, struct Game19F150Object *, s32);
-Gfx *func_151A7D6C(Gfx *, struct Game1D4E00Bolt *, s16);
+Gfx *lightning_bolt_draw(Gfx *, struct Game1D4E00Bolt *, s16);
 Gfx *func_151AD92C(Gfx *, struct Game1D9F10Line *, s32);
-Gfx *func_151B32C8(Gfx *, struct HoltenRopeEffect *, s16);
+Gfx *holten_rope_draw(Gfx *, struct HoltenRopeEffect *, s16);
 extern Gfx D_80088768[];
 extern Gfx D_80088790[];
 extern Gfx D_80088828[];
@@ -1252,8 +1252,8 @@ extern Gfx D_80089700[];
 extern Gfx D_80089730[];
 extern Gfx D_80089BC0[];
 extern Gfx D_80089C08[];
-extern Gfx D_80089EB8[];
-extern Gfx D_80089ED8[];
+extern Gfx gQuadEffectStartList[];
+extern Gfx gQuadEffectEndList[];
 extern Gfx D_8008A1D0[];
 extern Gfx D_8008A1F0[];
 extern Gfx D_8008A470[];
@@ -1307,7 +1307,7 @@ Game1944C0Class gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 3 */ {
-        (Game1944C0NodeCallback)func_15167B44, NULL, (Game1944C0DrawCallback)func_15167C58, NULL,
+        (Game1944C0NodeCallback)animated_effect_update, NULL, (Game1944C0DrawCallback)animated_effect_draw, NULL,
         D_800873D0, NULL, NULL, NULL, NULL, D_80087408, NULL, NULL, 1,
     },
     /* 4 */ {
@@ -1315,7 +1315,7 @@ Game1944C0Class gEffectTypes[104] = {
         D_8008B3A0, (Game1944C0PreCallback)func_151668B8, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 5 */ {
-        (Game1944C0NodeCallback)func_15167E0C, NULL, (Game1944C0DrawCallback)func_15168118, NULL,
+        (Game1944C0NodeCallback)moving_effect_update, NULL, (Game1944C0DrawCallback)moving_effect_draw, NULL,
         D_800873D0, (Game1944C0PreCallback)func_15169668, NULL, NULL, NULL, D_80087408, NULL, NULL,
         1,
     },
@@ -1337,7 +1337,7 @@ Game1944C0Class gEffectTypes[104] = {
     },
     /* 10 */ {
         (Game1944C0NodeCallback)func_15175958, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 11 */ {
         (Game1944C0NodeCallback)func_150E1D14, NULL, (Game1944C0DrawCallback)func_150E28DC, NULL,
@@ -1376,46 +1376,46 @@ Game1944C0Class gEffectTypes[104] = {
     },
     /* 19 */ {
         (Game1944C0NodeCallback)func_1517685C, NULL, (Game1944C0DrawCallback)func_151770C8, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 20 */ {
         (Game1944C0NodeCallback)func_15175958, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 21 */ {
         (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 22 */ {
         (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 23 */ {
         (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 0,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 0,
     },
     /* 24 */ {
         (Game1944C0NodeCallback)creature_update_fade, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 25 */ {
-        (Game1944C0NodeCallback)func_151321D0, NULL, (Game1944C0DrawCallback)func_15132B80,
-        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, (Game1944C0EventCallback)func_15133588, NULL, NULL,
-        (Game1944C0DestroyCallback)func_151323AC, (Game1944C0DestroyCallback)func_151323F8, 1,
+        (Game1944C0NodeCallback)model_effect_update, NULL, (Game1944C0DrawCallback)model_effect_draw,
+        (Game1944C0NodeCallback)model_effect_update_matrix, NULL, NULL, NULL, (Game1944C0EventCallback)model_effect_call_event, NULL, NULL,
+        (Game1944C0DestroyCallback)model_effect_call_free_later, (Game1944C0DestroyCallback)model_effect_call_free, 1,
     },
     /* 26 */ {
         (Game1944C0NodeCallback)func_15189A00, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
         NULL, NULL, -1,
     },
     /* 27 */ {
-        (Game1944C0NodeCallback)func_1513C060, NULL, (Game1944C0DrawCallback)func_1513CBF0, NULL,
-        D_80089EB8, NULL, NULL, (Game1944C0EventCallback)func_1513CF9C, NULL, D_80089ED8,
-        (Game1944C0DestroyCallback)func_1513C9B0, (Game1944C0DestroyCallback)func_1513C9FC, 1,
+        (Game1944C0NodeCallback)quad_effect_update, NULL, (Game1944C0DrawCallback)quad_effect_draw, NULL,
+        gQuadEffectStartList, NULL, NULL, (Game1944C0EventCallback)quad_effect_call_event, NULL, gQuadEffectEndList,
+        (Game1944C0DestroyCallback)quad_effect_call_free_later, (Game1944C0DestroyCallback)quad_effect_call_free, 1,
     },
     /* 28 */ {
-        (Game1944C0NodeCallback)func_1513CFE4, NULL, (Game1944C0DrawCallback)func_1513DB00, NULL,
-        D_80089EB8, func_151406AC, NULL, (Game1944C0EventCallback)func_1513DF9C, NULL, D_80089ED8,
-        (Game1944C0DestroyCallback)func_1513CB58, (Game1944C0DestroyCallback)func_1513CBA4, 1,
+        (Game1944C0NodeCallback)beam_effect_update, NULL, (Game1944C0DrawCallback)beam_effect_draw, NULL,
+        gQuadEffectStartList, effect_list_sort_by_texture, NULL, (Game1944C0EventCallback)beam_effect_call_event, NULL, gQuadEffectEndList,
+        (Game1944C0DestroyCallback)beam_effect_call_free_later, (Game1944C0DestroyCallback)beam_effect_call_free, 1,
     },
     /* 29 */ {
         (Game1944C0NodeCallback)func_1518AA10, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -1429,19 +1429,19 @@ Game1944C0Class gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, -1,
     },
     /* 32 */ {
-        (Game1944C0NodeCallback)func_15190898, NULL, NULL, NULL, NULL, NULL, NULL, func_15191980,
-        NULL, NULL, (Game1944C0DestroyCallback)func_15190840,
-        (Game1944C0DestroyCallback)func_1519086C, -1,
+        (Game1944C0NodeCallback)body_drip_update, NULL, NULL, NULL, NULL, NULL, NULL, body_drip_event,
+        NULL, NULL, (Game1944C0DestroyCallback)body_drip_free_later,
+        (Game1944C0DestroyCallback)body_drip_free, -1,
     },
     /* 33 */ {
-        (Game1944C0NodeCallback)func_1518D6E0, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0EventCallback)func_1518F49C, NULL, NULL,
-        (Game1944C0DestroyCallback)func_1518E4CC, (Game1944C0DestroyCallback)func_1518E4F8, 0,
+        (Game1944C0NodeCallback)joint_emitter_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0EventCallback)joint_emitter_event, NULL, NULL,
+        (Game1944C0DestroyCallback)joint_emitter_free_later, (Game1944C0DestroyCallback)joint_emitter_free, 0,
     },
     /* 34 */ {
-        (Game1944C0NodeCallback)func_15147740, NULL, (Game1944C0DrawCallback)func_15147C4C, NULL,
-        D_8008A1D0, NULL, NULL, (Game1944C0EventCallback)func_15147D1C, NULL, D_8008A1F0,
-        (Game1944C0DestroyCallback)func_151479E0, (Game1944C0DestroyCallback)func_15147A30, 1,
+        (Game1944C0NodeCallback)trail_effect_update, NULL, (Game1944C0DrawCallback)trail_effect_draw, NULL,
+        D_8008A1D0, NULL, NULL, (Game1944C0EventCallback)trail_effect_call_event, NULL, D_8008A1F0,
+        (Game1944C0DestroyCallback)trail_effect_call_free_later, (Game1944C0DestroyCallback)trail_effect_call_free, 1,
     },
     /* 35 */ {
         (Game1944C0NodeCallback)timer_callback_object_update, NULL, (Game1944C0DrawCallback)timed_effect_call_draw, NULL,
@@ -1465,38 +1465,38 @@ Game1944C0Class gEffectTypes[104] = {
         NULL, NULL, -1,
     },
     /* 40 */ {
-        (Game1944C0NodeCallback)func_151342BC, NULL, (Game1944C0DrawCallback)func_151346D0, NULL,
-        NULL, NULL, NULL, (Game1944C0EventCallback)func_151347CC, NULL, NULL,
-        (Game1944C0DestroyCallback)func_1513472C, (Game1944C0DestroyCallback)func_1513477C, 0,
+        (Game1944C0NodeCallback)blood_drip_update, NULL, (Game1944C0DrawCallback)blood_drip_draw, NULL,
+        NULL, NULL, NULL, (Game1944C0EventCallback)blood_drip_event, NULL, NULL,
+        (Game1944C0DestroyCallback)blood_drip_call_free_later, (Game1944C0DestroyCallback)blood_drip_call_free, 0,
     },
     /* 41 */ {
-        (Game1944C0NodeCallback)func_15134E48, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0EventCallback)func_15135480, NULL, NULL,
-        (Game1944C0DestroyCallback)func_1513532C, (Game1944C0DestroyCallback)func_151353A8, -1,
+        (Game1944C0NodeCallback)blood_spray_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0EventCallback)blood_spray_event, NULL, NULL,
+        (Game1944C0DestroyCallback)blood_spray_call_free_later, (Game1944C0DestroyCallback)blood_spray_call_free, -1,
     },
     /* 42 */ {
-        (Game1944C0NodeCallback)func_151349D0, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0EventCallback)func_15134C98, NULL, NULL, NULL, NULL, -1,
+        (Game1944C0NodeCallback)blood_trail_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0EventCallback)blood_trail_event, NULL, NULL, NULL, NULL, -1,
     },
     /* 43 */ {
-        (Game1944C0NodeCallback)func_151303EC, NULL, (Game1944C0DrawCallback)func_15130A9C, NULL,
-        D_80089700, NULL, NULL, (Game1944C0EventCallback)func_15131C2C, NULL, D_80089730,
-        (Game1944C0DestroyCallback)func_1513177C, (Game1944C0DestroyCallback)func_151317C8, 1,
+        (Game1944C0NodeCallback)sprite_effect_update, NULL, (Game1944C0DrawCallback)sprite_effect_draw, NULL,
+        D_80089700, NULL, NULL, (Game1944C0EventCallback)sprite_effect_call_event, NULL, D_80089730,
+        (Game1944C0DestroyCallback)sprite_effect_call_free_later, (Game1944C0DestroyCallback)sprite_effect_call_free, 1,
     },
     /* 44 */ {
-        (Game1944C0NodeCallback)func_151563B8, NULL, (Game1944C0DrawCallback)func_151564F8, NULL,
-        D_8008AD40, NULL, NULL, NULL, NULL, NULL, (Game1944C0DestroyCallback)func_15156FB8,
-        (Game1944C0DestroyCallback)func_15156FE4, 1,
+        (Game1944C0NodeCallback)line_effect_update, NULL, (Game1944C0DrawCallback)line_effect_draw, NULL,
+        D_8008AD40, NULL, NULL, NULL, NULL, NULL, (Game1944C0DestroyCallback)line_effect_free_later,
+        (Game1944C0DestroyCallback)line_effect_free, 1,
     },
     /* 45 */ {
-        (Game1944C0NodeCallback)func_151A7A90, NULL, (Game1944C0DrawCallback)func_151A7D6C, NULL,
-        D_8008F910, NULL, NULL, (Game1944C0EventCallback)func_151A8A20, NULL, D_8008F930,
-        (Game1944C0DestroyCallback)func_151A8584, (Game1944C0DestroyCallback)func_151A85D4, 1,
+        (Game1944C0NodeCallback)lightning_bolt_update, NULL, (Game1944C0DrawCallback)lightning_bolt_draw, NULL,
+        D_8008F910, NULL, NULL, (Game1944C0EventCallback)lightning_bolt_call_event, NULL, D_8008F930,
+        (Game1944C0DestroyCallback)lightning_bolt_free_later, (Game1944C0DestroyCallback)lightning_bolt_free, 1,
     },
     /* 46 */ {
-        (Game1944C0NodeCallback)func_15158D2C, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0EventCallback)func_15158FA4, NULL, NULL,
-        (Game1944C0DestroyCallback)func_15158CD4, (Game1944C0DestroyCallback)func_15158D00, -1,
+        (Game1944C0NodeCallback)actor_state_effect_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0EventCallback)actor_state_effect_event, NULL, NULL,
+        (Game1944C0DestroyCallback)actor_state_effect_free_later, (Game1944C0DestroyCallback)actor_state_effect_free, -1,
     },
     /* 47 */ {
         NULL, (Game1944C0NodeCallback)func_151AD174, (Game1944C0DrawCallback)func_151AD92C, NULL,
@@ -1511,38 +1511,38 @@ Game1944C0Class gEffectTypes[104] = {
         D_80088828, NULL, NULL, NULL, NULL, D_80088848, NULL, NULL, 1,
     },
     /* 50 */ {
-        (Game1944C0NodeCallback)func_1515BFA8, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0EventCallback)func_1515C0B8, NULL, NULL,
-        (Game1944C0DestroyCallback)func_1515BF50, (Game1944C0DestroyCallback)func_1515BF7C, -1,
+        (Game1944C0NodeCallback)actor_velocity_effect_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0EventCallback)actor_velocity_effect_event, NULL, NULL,
+        (Game1944C0DestroyCallback)actor_velocity_effect_free_later, (Game1944C0DestroyCallback)actor_velocity_effect_free, -1,
     },
     /* 51 */ {
-        (Game1944C0NodeCallback)func_151B3184, NULL, (Game1944C0DrawCallback)func_151B32C8, NULL,
-        D_8008FB18, NULL, NULL, (Game1944C0EventCallback)func_151B3A34, NULL, D_8008FB40,
-        (Game1944C0DestroyCallback)func_151B4C6C, (Game1944C0DestroyCallback)func_151B4C98, 1,
+        (Game1944C0NodeCallback)holten_rope_update, NULL, (Game1944C0DrawCallback)holten_rope_draw, NULL,
+        D_8008FB18, NULL, NULL, (Game1944C0EventCallback)holten_rope_call_event, NULL, D_8008FB40,
+        (Game1944C0DestroyCallback)holten_rope_free_later, (Game1944C0DestroyCallback)holten_rope_free, 1,
     },
     /* 52 */ {
         (Game1944C0NodeCallback)func_1515FFEC, NULL, NULL, NULL, NULL, NULL, NULL,
         (Game1944C0EventCallback)func_15160090, NULL, NULL, NULL, NULL, -1,
     },
     /* 53 */ {
-        (Game1944C0NodeCallback)func_151603FC, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0EventCallback)func_151604A0, NULL, NULL,
-        (Game1944C0DestroyCallback)func_15161804, (Game1944C0DestroyCallback)func_15161860, -1,
+        (Game1944C0NodeCallback)light_effect_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0EventCallback)light_effect_call_event, NULL, NULL,
+        (Game1944C0DestroyCallback)light_effect_call_free_later, (Game1944C0DestroyCallback)light_effect_call_free, -1,
     },
     /* 54 */ {
-        (Game1944C0NodeCallback)func_151572D0, NULL, (Game1944C0DrawCallback)func_15157420, NULL,
-        D_8008AD60, NULL, NULL, (Game1944C0EventCallback)func_15157D88, NULL, D_8008AD80,
-        (Game1944C0DestroyCallback)func_15157248, (Game1944C0DestroyCallback)func_1515728C, 1,
+        (Game1944C0NodeCallback)animated_model_effect_update, NULL, (Game1944C0DrawCallback)animated_model_effect_draw, NULL,
+        D_8008AD60, NULL, NULL, (Game1944C0EventCallback)animated_model_effect_event, NULL, D_8008AD80,
+        (Game1944C0DestroyCallback)animated_model_effect_free_later, (Game1944C0DestroyCallback)animated_model_effect_free, 1,
     },
     /* 55 */ {
-        (Game1944C0NodeCallback)func_15158224, NULL, (Game1944C0DrawCallback)func_151582C8, NULL,
-        D_8008ADD0, NULL, NULL, (Game1944C0EventCallback)func_15158B3C, NULL, D_8008ADF0,
-        (Game1944C0DestroyCallback)func_15158AA4, (Game1944C0DestroyCallback)func_15158AD0, 1,
+        (Game1944C0NodeCallback)display_list_effect_update, NULL, (Game1944C0DrawCallback)display_list_effect_draw, NULL,
+        D_8008ADD0, NULL, NULL, (Game1944C0EventCallback)display_list_effect_event, NULL, D_8008ADF0,
+        (Game1944C0DestroyCallback)display_list_effect_free_later, (Game1944C0DestroyCallback)display_list_effect_free, 1,
     },
     /* 56 */ {
-        (Game1944C0NodeCallback)func_1513B798, NULL, (Game1944C0DrawCallback)func_1513B83C, NULL,
-        D_80089BC0, NULL, NULL, func_1513BA78, NULL, D_80089C08,
-        (Game1944C0DestroyCallback)func_1513BA10, (Game1944C0DestroyCallback)func_1513BA44, 1,
+        (Game1944C0NodeCallback)mesh_effect_update, NULL, (Game1944C0DrawCallback)mesh_effect_draw, NULL,
+        D_80089BC0, NULL, NULL, mesh_effect_event, NULL, D_80089C08,
+        (Game1944C0DestroyCallback)mesh_effect_call_free_later, (Game1944C0DestroyCallback)mesh_effect_call_free, 1,
     },
     /* 57 */ {
         (Game1944C0NodeCallback)func_1516489C, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL,
@@ -1553,7 +1553,7 @@ Game1944C0Class gEffectTypes[104] = {
         (Game1944C0DestroyCallback)swarm_destroy, (Game1944C0DestroyCallback)swarm_destroy, 0,
     },
     /* 59 */ {
-        (Game1944C0NodeCallback)func_15167E0C, NULL, (Game1944C0DrawCallback)func_15178750, NULL,
+        (Game1944C0NodeCallback)moving_effect_update, NULL, (Game1944C0DrawCallback)func_15178750, NULL,
         D_800873D0, (Game1944C0PreCallback)func_15169668, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 60 */ {
@@ -1561,30 +1561,30 @@ Game1944C0Class gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0,
     },
     /* 61 */ {
-        (Game1944C0NodeCallback)func_151D2C40, NULL, NULL, NULL, NULL, NULL, NULL, func_151D2E5C,
-        NULL, NULL, (Game1944C0DestroyCallback)func_151D2DCC,
-        (Game1944C0DestroyCallback)func_151D2E14, -1,
+        (Game1944C0NodeCallback)listed_particle_update, NULL, NULL, NULL, NULL, NULL, NULL, listed_particle_event,
+        NULL, NULL, (Game1944C0DestroyCallback)listed_particle_free_later,
+        (Game1944C0DestroyCallback)listed_particle_free, -1,
     },
     /* 62 */ {
-        (Game1944C0NodeCallback)func_151D2F90, NULL, NULL, NULL, NULL, NULL, NULL, func_151D324C,
-        NULL, NULL, (Game1944C0DestroyCallback)func_151D31F4,
-        (Game1944C0DestroyCallback)func_151D3220, -1,
+        (Game1944C0NodeCallback)particle_list_update, NULL, NULL, NULL, NULL, NULL, NULL, particle_list_event,
+        NULL, NULL, (Game1944C0DestroyCallback)particle_list_free_later,
+        (Game1944C0DestroyCallback)particle_list_free, -1,
     },
     /* 63 */ {
-        (Game1944C0NodeCallback)func_151D8A24, NULL, NULL, NULL, NULL, NULL, NULL,
-        (Game1944C0EventCallback)func_151D8D5C, NULL, NULL,
-        (Game1944C0DestroyCallback)func_151D8B88, (Game1944C0DestroyCallback)func_151D8BB4, -1,
+        (Game1944C0NodeCallback)rumble_effect_update, NULL, NULL, NULL, NULL, NULL, NULL,
+        (Game1944C0EventCallback)rumble_effect_event, NULL, NULL,
+        (Game1944C0DestroyCallback)rumble_effect_free_later, (Game1944C0DestroyCallback)rumble_effect_free, -1,
     },
     /* 64 */ {
-        (Game1944C0NodeCallback)func_1510608C, NULL, (Game1944C0DrawCallback)func_151067B8, NULL,
-        D_80088BE0, NULL, NULL, (Game1944C0EventCallback)func_15106F50, NULL, D_80088C00,
-        (Game1944C0DestroyCallback)func_15106EF8, (Game1944C0DestroyCallback)func_15106F24, 1,
+        (Game1944C0NodeCallback)electric_arc_update, NULL, (Game1944C0DrawCallback)electric_arc_draw, NULL,
+        D_80088BE0, NULL, NULL, (Game1944C0EventCallback)electric_arc_call_event, NULL, D_80088C00,
+        (Game1944C0DestroyCallback)electric_arc_free_later, (Game1944C0DestroyCallback)electric_arc_free, 1,
     },
     /* 65 */ {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 66 */ {
-        (Game1944C0NodeCallback)func_15167E0C, NULL, (Game1944C0DrawCallback)func_15168118, NULL,
+        (Game1944C0NodeCallback)moving_effect_update, NULL, (Game1944C0DrawCallback)moving_effect_draw, NULL,
         D_800873D0, (Game1944C0PreCallback)func_15169668, NULL, NULL, NULL, D_80087408, NULL, NULL,
         1,
     },
@@ -1594,50 +1594,50 @@ Game1944C0Class gEffectTypes[104] = {
     },
     /* 68 */ {
         (Game1944C0NodeCallback)func_15175958, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 69 */ {
         (Game1944C0NodeCallback)func_15175958, NULL, (Game1944C0DrawCallback)func_15176DF0, NULL,
-        NULL, (Game1944C0PreCallback)func_15183BA4, NULL, NULL, NULL, NULL, NULL, NULL, 1,
+        NULL, (Game1944C0PreCallback)creature_flock_draw_setup, NULL, NULL, NULL, NULL, NULL, NULL, 1,
     },
     /* 70 */ {
-        (Game1944C0NodeCallback)func_150C5568, NULL, (Game1944C0DrawCallback)func_150C56A4, NULL,
-        D_80088768, NULL, NULL, (Game1944C0EventCallback)func_150C5CC4, NULL, D_80088790,
-        (Game1944C0DestroyCallback)func_150C5470, (Game1944C0DestroyCallback)func_150C54C0, 1,
+        (Game1944C0NodeCallback)tether_line_update, NULL, (Game1944C0DrawCallback)tether_line_draw, NULL,
+        D_80088768, NULL, NULL, (Game1944C0EventCallback)tether_line_call_event, NULL, D_80088790,
+        (Game1944C0DestroyCallback)tether_line_call_free_later, (Game1944C0DestroyCallback)tether_line_call_free, 1,
     },
     /* 71 */ {
-        (Game1944C0NodeCallback)func_151303EC, NULL, (Game1944C0DrawCallback)func_15130A9C, NULL,
-        D_80089700, NULL, NULL, (Game1944C0EventCallback)func_15131C2C, NULL, D_80089730,
-        (Game1944C0DestroyCallback)func_1513177C, (Game1944C0DestroyCallback)func_151317C8, 1,
+        (Game1944C0NodeCallback)sprite_effect_update, NULL, (Game1944C0DrawCallback)sprite_effect_draw, NULL,
+        D_80089700, NULL, NULL, (Game1944C0EventCallback)sprite_effect_call_event, NULL, D_80089730,
+        (Game1944C0DestroyCallback)sprite_effect_call_free_later, (Game1944C0DestroyCallback)sprite_effect_call_free, 1,
     },
     /* 72 */ {
-        (Game1944C0NodeCallback)func_151321D0, NULL, (Game1944C0DrawCallback)func_15132B80,
-        (Game1944C0NodeCallback)func_15132A88, NULL, NULL, NULL, (Game1944C0EventCallback)func_15133588, NULL, NULL,
-        (Game1944C0DestroyCallback)func_151323AC, (Game1944C0DestroyCallback)func_151323F8, 1,
+        (Game1944C0NodeCallback)model_effect_update, NULL, (Game1944C0DrawCallback)model_effect_draw,
+        (Game1944C0NodeCallback)model_effect_update_matrix, NULL, NULL, NULL, (Game1944C0EventCallback)model_effect_call_event, NULL, NULL,
+        (Game1944C0DestroyCallback)model_effect_call_free_later, (Game1944C0DestroyCallback)model_effect_call_free, 1,
     },
     /* 73 */ {
-        (Game1944C0NodeCallback)func_1513CFE4, NULL, (Game1944C0DrawCallback)func_1513DB00, NULL,
-        D_80089EB8, NULL, NULL, (Game1944C0EventCallback)func_1513DF9C, NULL, D_80089ED8,
-        (Game1944C0DestroyCallback)func_1513CB58, (Game1944C0DestroyCallback)func_1513CBA4, 1,
+        (Game1944C0NodeCallback)beam_effect_update, NULL, (Game1944C0DrawCallback)beam_effect_draw, NULL,
+        gQuadEffectStartList, NULL, NULL, (Game1944C0EventCallback)beam_effect_call_event, NULL, gQuadEffectEndList,
+        (Game1944C0DestroyCallback)beam_effect_call_free_later, (Game1944C0DestroyCallback)beam_effect_call_free, 1,
     },
     /* 74 */ {
-        (Game1944C0NodeCallback)func_1513C060, NULL, (Game1944C0DrawCallback)func_1513CBF0, NULL,
-        D_80089EB8, NULL, NULL, (Game1944C0EventCallback)func_1513CF9C, NULL, D_80089ED8,
-        (Game1944C0DestroyCallback)func_1513C9B0, (Game1944C0DestroyCallback)func_1513C9FC, 1,
+        (Game1944C0NodeCallback)quad_effect_update, NULL, (Game1944C0DrawCallback)quad_effect_draw, NULL,
+        gQuadEffectStartList, NULL, NULL, (Game1944C0EventCallback)quad_effect_call_event, NULL, gQuadEffectEndList,
+        (Game1944C0DestroyCallback)quad_effect_call_free_later, (Game1944C0DestroyCallback)quad_effect_call_free, 1,
     },
     /* 75 */ {
         (Game1944C0NodeCallback)func_1510DA84, NULL, (Game1944C0DrawCallback)func_1510E120, NULL,
         D_800890C0, NULL, NULL, NULL, (Game1944C0PostCallback)func_1510E634, NULL, NULL, NULL, 1,
     },
     /* 76 */ {
-        (Game1944C0NodeCallback)func_151572D0, NULL, (Game1944C0DrawCallback)func_15157420, NULL,
-        D_8008AD60, NULL, NULL, (Game1944C0EventCallback)func_15157D88, NULL, D_8008AD80,
-        (Game1944C0DestroyCallback)func_15157248, (Game1944C0DestroyCallback)func_1515728C, 1,
+        (Game1944C0NodeCallback)animated_model_effect_update, NULL, (Game1944C0DrawCallback)animated_model_effect_draw, NULL,
+        D_8008AD60, NULL, NULL, (Game1944C0EventCallback)animated_model_effect_event, NULL, D_8008AD80,
+        (Game1944C0DestroyCallback)animated_model_effect_free_later, (Game1944C0DestroyCallback)animated_model_effect_free, 1,
     },
     /* 77 */ {
-        (Game1944C0NodeCallback)func_15147740, NULL, (Game1944C0DrawCallback)func_15147C4C, NULL,
-        D_8008A1D0, NULL, NULL, (Game1944C0EventCallback)func_15147D1C, NULL, D_8008A1F0,
-        (Game1944C0DestroyCallback)func_151479E0, (Game1944C0DestroyCallback)func_15147A30, 1,
+        (Game1944C0NodeCallback)trail_effect_update, NULL, (Game1944C0DrawCallback)trail_effect_draw, NULL,
+        D_8008A1D0, NULL, NULL, (Game1944C0EventCallback)trail_effect_call_event, NULL, D_8008A1F0,
+        (Game1944C0DestroyCallback)trail_effect_call_free_later, (Game1944C0DestroyCallback)trail_effect_call_free, 1,
     },
     /* 78 */ {
         NULL, (Game1944C0NodeCallback)func_151AD174, (Game1944C0DrawCallback)func_151AD92C, NULL,
@@ -1647,42 +1647,42 @@ Game1944C0Class gEffectTypes[104] = {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 80 */ {
-        (Game1944C0NodeCallback)func_1515589C, NULL, (Game1944C0DrawCallback)func_15155CFC, NULL,
-        NULL, NULL, NULL, (Game1944C0EventCallback)func_15156028, NULL, D_8008AD30,
-        (Game1944C0DestroyCallback)func_15155EF8, (Game1944C0DestroyCallback)func_15155EF8, 0,
+        (Game1944C0NodeCallback)action_marker_update, NULL, (Game1944C0DrawCallback)action_marker_draw, NULL,
+        NULL, NULL, NULL, (Game1944C0EventCallback)action_marker_event, NULL, D_8008AD30,
+        (Game1944C0DestroyCallback)action_marker_free, (Game1944C0DestroyCallback)action_marker_free, 0,
     },
     /* 81 */ {
         (Game1944C0NodeCallback)func_1516AA70, NULL, (Game1944C0DrawCallback)text_box_draw, NULL,
         D_800873D0, NULL, NULL, NULL, NULL, D_80087408, NULL, NULL, -1,
     },
     /* 82 */ {
-        (Game1944C0NodeCallback)func_151303EC, NULL, (Game1944C0DrawCallback)func_15130A9C, NULL,
-        D_80089700, NULL, NULL, (Game1944C0EventCallback)func_15131C2C, NULL, D_80089730,
-        (Game1944C0DestroyCallback)func_1513177C, (Game1944C0DestroyCallback)func_151317C8, 1,
+        (Game1944C0NodeCallback)sprite_effect_update, NULL, (Game1944C0DrawCallback)sprite_effect_draw, NULL,
+        D_80089700, NULL, NULL, (Game1944C0EventCallback)sprite_effect_call_event, NULL, D_80089730,
+        (Game1944C0DestroyCallback)sprite_effect_call_free_later, (Game1944C0DestroyCallback)sprite_effect_call_free, 1,
     },
     /* 83 */ {
-        (Game1944C0NodeCallback)func_151563B8, NULL, (Game1944C0DrawCallback)func_151564F8, NULL,
-        D_8008AD40, NULL, NULL, NULL, NULL, NULL, (Game1944C0DestroyCallback)func_15156FB8,
-        (Game1944C0DestroyCallback)func_15156FE4, 1,
+        (Game1944C0NodeCallback)line_effect_update, NULL, (Game1944C0DrawCallback)line_effect_draw, NULL,
+        D_8008AD40, NULL, NULL, NULL, NULL, NULL, (Game1944C0DestroyCallback)line_effect_free_later,
+        (Game1944C0DestroyCallback)line_effect_free, 1,
     },
     /* 84 */ {
-        (Game1944C0NodeCallback)func_1513B798, NULL, (Game1944C0DrawCallback)func_1513B83C, NULL,
-        D_80089BC0, NULL, NULL, func_1513BA78, NULL, D_80089C08,
-        (Game1944C0DestroyCallback)func_1513BA10, (Game1944C0DestroyCallback)func_1513BA44, 1,
+        (Game1944C0NodeCallback)mesh_effect_update, NULL, (Game1944C0DrawCallback)mesh_effect_draw, NULL,
+        D_80089BC0, NULL, NULL, mesh_effect_event, NULL, D_80089C08,
+        (Game1944C0DestroyCallback)mesh_effect_call_free_later, (Game1944C0DestroyCallback)mesh_effect_call_free, 1,
     },
     /* 85 */ {
-        (Game1944C0NodeCallback)func_15158224, NULL, (Game1944C0DrawCallback)func_151582C8, NULL,
-        D_8008ADD0, NULL, NULL, (Game1944C0EventCallback)func_15158B3C, NULL, D_8008ADF0,
-        (Game1944C0DestroyCallback)func_15158AA4, (Game1944C0DestroyCallback)func_15158AD0, 1,
+        (Game1944C0NodeCallback)display_list_effect_update, NULL, (Game1944C0DrawCallback)display_list_effect_draw, NULL,
+        D_8008ADD0, NULL, NULL, (Game1944C0EventCallback)display_list_effect_event, NULL, D_8008ADF0,
+        (Game1944C0DestroyCallback)display_list_effect_free_later, (Game1944C0DestroyCallback)display_list_effect_free, 1,
     },
     /* 86 */ {
-        (Game1944C0NodeCallback)func_1513CFE4, NULL, (Game1944C0DrawCallback)func_1513DB00, NULL,
-        D_80089EB8, func_151406AC, NULL, (Game1944C0EventCallback)func_1513DF9C, NULL, D_80089ED8,
-        (Game1944C0DestroyCallback)func_1513CB58, (Game1944C0DestroyCallback)func_1513CBA4, 1,
+        (Game1944C0NodeCallback)beam_effect_update, NULL, (Game1944C0DrawCallback)beam_effect_draw, NULL,
+        gQuadEffectStartList, effect_list_sort_by_texture, NULL, (Game1944C0EventCallback)beam_effect_call_event, NULL, gQuadEffectEndList,
+        (Game1944C0DestroyCallback)beam_effect_call_free_later, (Game1944C0DestroyCallback)beam_effect_call_free, 1,
     },
     /* 87 */ {
-        (Game1944C0NodeCallback)func_15154C90, NULL, (Game1944C0DrawCallback)screen_effect_draw, NULL,
-        D_8008AC70, NULL, NULL, (Game1944C0EventCallback)func_15155564, NULL, D_8008AC98, NULL,
+        (Game1944C0NodeCallback)screen_effect_update, NULL, (Game1944C0DrawCallback)screen_effect_draw, NULL,
+        D_8008AC70, NULL, NULL, (Game1944C0EventCallback)screen_effect_call_event, NULL, D_8008AC98, NULL,
         NULL, 1,
     },
     /* 88 */ {
@@ -1699,16 +1699,16 @@ Game1944C0Class gEffectTypes[104] = {
         NULL, 1,
     },
     /* 91 */ {
-        (Game1944C0NodeCallback)func_151572D0, NULL, (Game1944C0DrawCallback)func_15157420, NULL,
-        D_8008AD60, NULL, NULL, (Game1944C0EventCallback)func_15157D88, NULL, D_8008AD80,
-        (Game1944C0DestroyCallback)func_15157248, (Game1944C0DestroyCallback)func_1515728C, 1,
+        (Game1944C0NodeCallback)animated_model_effect_update, NULL, (Game1944C0DrawCallback)animated_model_effect_draw, NULL,
+        D_8008AD60, NULL, NULL, (Game1944C0EventCallback)animated_model_effect_event, NULL, D_8008AD80,
+        (Game1944C0DestroyCallback)animated_model_effect_free_later, (Game1944C0DestroyCallback)animated_model_effect_free, 1,
     },
     /* 92 */ {
         NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, -1,
     },
     /* 93 */ {
-        (Game1944C0NodeCallback)func_15154C90, NULL, (Game1944C0DrawCallback)screen_effect_draw, NULL,
-        D_8008AC70, NULL, NULL, (Game1944C0EventCallback)func_15155564, NULL, D_8008AC98, NULL,
+        (Game1944C0NodeCallback)screen_effect_update, NULL, (Game1944C0DrawCallback)screen_effect_draw, NULL,
+        D_8008AC70, NULL, NULL, (Game1944C0EventCallback)screen_effect_call_event, NULL, D_8008AC98, NULL,
         NULL, 1,
     },
     /* 94 */ {
@@ -1750,7 +1750,7 @@ Game1944C0Class gEffectTypes[104] = {
         D_8008CB70, NULL, NULL, NULL, NULL, D_8008CB90, NULL, NULL, 1,
     },
 };
-void (*D_8008C9C8[22])(void) = {
+void (*gMovingEffectUpdateCallbacks[22])(void) = {
     (Game1944C0EffectCallback)func_151B9964,
     (Game1944C0EffectCallback)func_151797B0,
     (Game1944C0EffectCallback)func_15168B44,
@@ -1773,7 +1773,7 @@ void (*D_8008C9C8[22])(void) = {
     (Game1944C0EffectCallback)func_151A77C0,
     (Game1944C0EffectCallback)func_151A787C,
 };
-void (*D_8008CA20[])(void) = {
+void (*gAnimatedEffectUpdateCallbacks[])(void) = {
     NULL, NULL,
     (Game1944C0EffectCallback)func_15169C70,
     (Game1944C0EffectCallback)func_1516A538,
@@ -1806,7 +1806,7 @@ TextureSource *D_8008CA4C[] = {
     &D_800918D0, &D_8009184C, &D_80091858, &D_8009045C,
     &D_80090468, &D_80090474,
 };
-void (*D_8008CB64[])(void) = {
+void (*gEffectFrameCallbacks[])(void) = {
     func_15164EE4,
     func_1515C158,
     func_151787A4,

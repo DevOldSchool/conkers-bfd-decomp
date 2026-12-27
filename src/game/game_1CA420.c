@@ -12,14 +12,14 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_resource_helper_groups.md
  */
 
-void func_15147D64(u8 *arg0, u8 arg1);
+void trail_effect_send_event(u8 *arg0, u8 arg1);
 void func_1519CF70(u8 arg0);
 
 void func_1519CF70(u8 arg0) {
     u8 data[4];
 
     data[0] = arg0;
-    func_15147D64(data, 6);
+    trail_effect_send_event(data, 6);
 }
 typedef struct Game1CA420Packet {
     u8 pad0[6];
@@ -348,7 +348,7 @@ s32 func_1519D454(Game1CA420Trail *arg0) {
         effect = timer_callback_object_create_without_draw_callback(arg0->lifetime, -1, 8, (arg0->flags & 1) ? 1 : 0, 2, 0xC, 0xFF, 0);
         if (effect != NULL) {
             memcpy(&effect->link, &link, sizeof(link));
-            if (func_1514ED3C(((Game1CA420TrailOwner *)data->owner)->links, arg0, NULL) != 0) {
+            if (attached_effect_find_object(((Game1CA420TrailOwner *)data->owner)->links, arg0, NULL) != 0) {
                 actor_attach_effect((s32)effect, (s32)data->owner, 0x11);
             }
         }
@@ -737,7 +737,7 @@ void func_1519E464(TimedEffect *arg0) {
         locals.result = func_1519D030(locals.link->actor, locals.link->value, arg0->timer,
                                arg0->flags & 1, arg0->unk_0C, arg0->link.group);
         if (locals.result != 0) {
-            if (func_1514ED3C(locals.link->actor->attachedEffects, arg0, 0) != 0) {
+            if (attached_effect_find_object(locals.link->actor->attachedEffects, arg0, 0) != 0) {
                 actor_attach_effect(locals.result, (s32)locals.link->actor, 0x10);
             }
         }
@@ -780,7 +780,7 @@ void func_1519E65C(s32 arg0) {
 void func_1519E688(void) {
     func_1519CF70(3);
     func_1519CF70(4);
-    func_15147D64((u8 *)0, 9);
+    trail_effect_send_event((u8 *)0, 9);
 }
 void func_1519E688(void);
 void *memcpy(void *, const void *, u32);

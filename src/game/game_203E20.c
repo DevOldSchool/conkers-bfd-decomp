@@ -49,8 +49,8 @@ typedef struct {
 } Game203E20Secondary;
 
 void collision_get_actor_ground(void *, void *);
-void func_15153F18(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
-void func_15150178(s16 *, f32 *, void *, u8, s32);
+void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
+void liquid_drop_emit(s16 *, f32 *, void *, u8, s32);
 
 void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
     struct { u32 words[9]; } hit;
@@ -84,7 +84,7 @@ void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
     config.directionBase = 17.0f;
     config.directionRange = 3.5f;
     config.chance = 0.4f;
-    func_15153F18(&angles, &config, &hit, 0xFF, 1);
+    liquid_trail_emit(&angles, &config, &hit, 0xFF, 1);
     {
         Game203E20Secondary secondary;
 
@@ -112,7 +112,7 @@ void func_151D69B4(PlacedObject *arg0, Actor *arg1) {
         secondary.field28 = 0.814f;
         secondary.field30 = 44.0f;
         secondary.field34 = 88.0f;
-        func_15150178(&secondary.field00, &secondary.position[0], &hit, 0xFFU, 1);
+        liquid_drop_emit(&secondary.field00, &secondary.position[0], &hit, 0xFFU, 1);
     }
 }
 typedef struct {
@@ -141,7 +141,7 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 s32 player_get_stat(s16, s16);
-s32 func_15157010(s32, s32, f32, s32, s32, s32, s32, s32);
+s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
 void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
@@ -181,7 +181,7 @@ void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
     packet.position = gVectorZero;
     packet.field54 = 8;
     packet.field56 = 0x1F;
-    func_15157010((s32)&packet, 0, 1.0f, 0, 0, 0, arg1, group);
+    animated_model_effect_create((s32)&packet, 0, 1.0f, 0, 0, 0, arg1, group);
     {
         Game203E20SpawnWork work;
         void *object;

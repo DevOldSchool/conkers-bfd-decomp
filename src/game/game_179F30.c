@@ -24,7 +24,7 @@ enum {
     ACTION_SELECTOR_68 = 68
 };
 
-s32 func_1514CA80(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
+s32 actor_get_start_effects(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     u8 flags = 0;
 
     switch (arg0->id) {
@@ -375,10 +375,10 @@ s32 func_1514CA80(Actor *arg0, s32 *arg1, s32 *arg2, s32 *arg3) {
     }
     return flags;
 }
-void *func_15155FD4(s32);
-s32 func_1514CA80(Actor *, s32 *, s32 *, s32 *);
+void *action_marker_find(s32);
+s32 actor_get_start_effects(Actor *, s32 *, s32 *, s32 *);
 
-s32 func_1514D15C(Actor *arg0) {
+s32 actor_create_start_effects(Actor *arg0) {
     s32 first;
     s32 second;
     s32 third;
@@ -395,38 +395,38 @@ s32 func_1514D15C(Actor *arg0) {
     }
     actorIndex = ((s32)arg0 - (s32)gActors) / 0x32C;
     do {
-        node = func_15155FD4(actorIndex);
+        node = action_marker_find(actorIndex);
         if (node != 0) {
             effect_destroy(node);
         }
     } while (node != 0);
     if (actorIndex == 0 && gMultiplayer == 0) {
-        func_15155780(actorIndex, 0xFF);
+        action_marker_create(actorIndex, 0xFF);
     }
-    D_8008AA70[23](arg0);
-    result = func_1514CA80(arg0, &first, &second, &third);
+    gActorStartEffectCallbacks[23](arg0);
+    result = actor_get_start_effects(arg0, &first, &second, &third);
     mask = result;
     if (result == 0) {
         return 0;
     }
     if (mask & 4) {
         if (D_800A5ED8[third] != 0) {
-            D_8008AA70[D_800A5ED8[third]](arg0);
+            gActorStartEffectCallbacks[D_800A5ED8[third]](arg0);
         }
     }
     if (mask & 2) {
         if (D_800A5EC0[second] != 0) {
-            D_8008AA70[D_800A5EC0[second]](arg0);
+            gActorStartEffectCallbacks[D_800A5EC0[second]](arg0);
         }
     }
     if ((mask & 2) && (mask & 1)) {
-        if (D_8008AA70[D_8008AB90[second][first]] != 0) {
-            D_8008AA70[D_8008AB90[second][first]](arg0);
+        if (gActorStartEffectCallbacks[D_8008AB90[second][first]] != 0) {
+            gActorStartEffectCallbacks[D_8008AB90[second][first]](arg0);
         }
     }
     return 1;
 }
-s32 func_1514D310(Actor *arg0) {
+s32 actor_destroy_attached_effects(Actor *arg0) {
     AttachedEffect *node;
     AttachedEffect *next;
     s16 sentinel;
@@ -435,12 +435,12 @@ s32 func_1514D310(Actor *arg0) {
     sentinel = -1;
     node = arg0->attachedEffects;
     if (node != 0) {
-        entries = D_8008ABE8;
+        entries = gAttachedEffectKinds;
         do {
             next = node->next;
 
             if (sentinel != (*entries[node->kind])[1]) {
-                D_8008AB58[(*entries[node->kind])[1]]((s32)node->object);
+                gAttachedEffectDestroyCallbacks[(*entries[node->kind])[1]]((s32)node->object);
             }
             effect_destroy(node);
             node = next;
@@ -448,9 +448,9 @@ s32 func_1514D310(Actor *arg0) {
     }
     return 1;
 }
-s32 func_1514D4B8(s16, s16);
+s32 attached_effect_kind_includes(s16, s16);
 
-s32 func_1514D3B0(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
+s32 actor_control_attached_effects(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     s32 result;
     AttachedEffect *node;
 
@@ -458,32 +458,32 @@ s32 func_1514D3B0(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     node = arg0->attachedEffects;
     while (node != 0) {
         if (arg1 == node->kind ||
-            func_1514D4B8((*D_8008ABE8[arg1])[2], node->kind) != 0) {
-            if ((*D_8008ABE8[node->kind])[0] != -1) {
-                result = D_8008AB64[(*D_8008ABE8[node->kind])[0]]((s32)node->object, arg2, arg3) != 0 ? 1 : 0;
+            attached_effect_kind_includes((*gAttachedEffectKinds[arg1])[2], node->kind) != 0) {
+            if ((*gAttachedEffectKinds[node->kind])[0] != -1) {
+                result = gAttachedEffectControlCallbacks[(*gAttachedEffectKinds[node->kind])[0]]((s32)node->object, arg2, arg3) != 0 ? 1 : 0;
             }
         }
         node = node->next;
     }
     return result;
 }
-s32 func_1514D4B8(s16 arg0, s16 arg1) {
+s32 attached_effect_kind_includes(s16 arg0, s16 arg1) {
     if (arg0 == -1) {
         return 0;
     }
     if (arg0 == arg1) {
         return 1;
     }
-    if (func_1514D4B8((*D_8008ABE8[arg0])[3], arg1) != 0) {
+    if (attached_effect_kind_includes((*gAttachedEffectKinds[arg0])[3], arg1) != 0) {
         return 1;
     }
-    if (func_1514D4B8((*D_8008ABE8[arg0])[2], arg1) != 0) {
+    if (attached_effect_kind_includes((*gAttachedEffectKinds[arg0])[2], arg1) != 0) {
         return 1;
     }
     return 0;
 }
 void *memcpy(void *, const void *, u32);
-s32 func_150C5370(f32 *, s32);
+s32 tether_line_create(f32 *, s32);
 
 typedef struct {
     void *sp1C;
@@ -529,7 +529,7 @@ void func_1514D564(Actor *arg0) {
     tail.sp48 = arg0->z_position;
     tail.sp54 = 1;
     tail.sp50 = 0.32f;
-    temp_v0 = func_150C5370(&tail.sp34, 0x14);
+    temp_v0 = tether_line_create(&tail.sp34, 0x14);
     if (temp_v0 != 0) {
         memcpy((void *)(temp_v0 + 0xC8), (void *)&head.sp1C, 0x14);
         actor_attach_effect(temp_v0, (s32)arg0, 0x15);
@@ -649,7 +649,7 @@ typedef struct {
 } Game179F30LargePacket;
 
 void *memcpy(void *, const void *, u32);
-u8 *func_15158BD0();
+u8 *actor_state_effect_create();
 
 void func_1514D978(s32 actor) {
     Game179F30LargePacket packet;
@@ -663,7 +663,7 @@ void func_1514D978(s32 actor) {
     packet.field_14 = 0;
     packet.field_18 = 0;
     packet.field_1C = 0;
-    object = (s32) func_15158BD0(actor, 1, sizeof(packet));
+    object = (s32) actor_state_effect_create(actor, 1, sizeof(packet));
     if (object != 0) {
         memcpy((void *)(object + 0x58), &packet, sizeof(packet));
         actor_attach_effect(object, actor, 0x13);
@@ -695,7 +695,7 @@ void func_1514DA38(s32 actor) {
     packet.field_4 = 0;
     packet.field_8 = 0;
     packet.field_C = 0;
-    object = (s32) func_15158BD0(actor, 1, sizeof(packet));
+    object = (s32) actor_state_effect_create(actor, 1, sizeof(packet));
     if (object != 0) {
         memcpy((void *)(object + 0x58), &packet, sizeof(packet));
         actor_attach_effect(object, actor, 0x13);
@@ -720,7 +720,7 @@ void func_1514DAA4(s32 actor) {
         Game179F30SmallPacket packet;
         packet.field_0 = 0;
         packet.field_4 = 0;
-        object = (s32) func_15158BD0(actor, 1, sizeof(packet));
+        object = (s32) actor_state_effect_create(actor, 1, sizeof(packet));
         if (object != 0) {
             memcpy((void *)(object + 0x58), &packet, sizeof(packet));
             actor_attach_effect(object, actor, 0x13);
@@ -731,7 +731,7 @@ void func_1514DAA4(s32 actor) {
 void func_1514DB18(s32 actor) {
     s32 temp_v0;
 
-    temp_v0 = (s32) func_15158BD0(actor, 1, 0);
+    temp_v0 = (s32) actor_state_effect_create(actor, 1, 0);
     if (temp_v0 != 0) {
         actor_attach_effect(temp_v0, actor, 0x13);
     }
@@ -836,7 +836,7 @@ void func_1514DE88(s32 arg0) {
 void func_1514DE94(Actor *actor) {
     void *effect;
 
-    func_15160CDC(actor, 0xC, (void *)&D_800A58AC, (void *)&D_800A58B8, 0.008333f,
+    light_effect_create_ray(actor, 0xC, (void *)&D_800A58AC, (void *)&D_800A58B8, 0.008333f,
                   2, 0x12C, 0xFF, 0xFF, 0xFF, 0xFF, 0, 1, 1, 0xFF, 1);
     effect = actor_add_attachment_set((void *)actor, 0x3C, 0x3F800000, 0);
     if (gLevelStartKind == 0) {
@@ -847,10 +847,10 @@ void func_1514DE94(Actor *actor) {
                            0xFF, 1);
     actor_attach_effect((s32)effect, (s32)actor, 0x19);
 }
-/* Call context: func_15083FB0: unique active project prototype */
+/* Call context: actor_find_index_by_id: unique active project prototype */
 
 void func_1514DFD0(Actor *arg0) {
-    arg0->parentIndexPlusOne = (s8) (func_15083FB0(9U) + 1);
+    arg0->parentIndexPlusOne = (s8) (actor_find_index_by_id(9U) + 1);
     arg0->unk101 = (u8)(arg0->unk101 | 0x34);
 }
 
@@ -1011,14 +1011,14 @@ void func_1514E31C(Actor *actor) {
     }
 }
 
-void *func_1518D1C0(Actor *, s16, s16, u8, u8, s32, const void *);
+void *joint_emitter_create_preset(Actor *, s16, s16, u8, u8, s32, const void *);
 
 /* With -0x8000 in place of x, point lights follow the three coordinates
- * beginning at the encoded address (func_1515D914, func_1515EC78). */
+ * beginning at the encoded address (lights_draw_nearest, light_write_point_light). */
 void func_1514E508(void *owner) {
     s32 position;
 
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), (s32)owner, 0xD);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), (s32)owner, 0xD);
     position = (s32)&((Actor *)owner)->x_position;
     actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
                                                  5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
@@ -1027,7 +1027,7 @@ void func_1514E508(void *owner) {
 void func_1514E5B8(void *owner) {
     s32 position;
 
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), (s32)owner, 0xD);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), (s32)owner, 0xD);
     position = (s32)&((Actor *)owner)->x_position;
     actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
                                                  5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
@@ -1036,7 +1036,7 @@ void func_1514E5B8(void *owner) {
 void func_1514E668(void *owner) {
     s32 position;
 
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), (s32)owner, 0xD);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), (s32)owner, 0xD);
     position = (s32)&((Actor *)owner)->x_position;
     actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
                                                  5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
@@ -1045,7 +1045,7 @@ void func_1514E668(void *owner) {
 void func_1514E718(void *owner) {
     s32 position;
 
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), (s32)owner, 0xE);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), (s32)owner, 0xE);
     position = (s32)&((Actor *)owner)->x_position;
     actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
                                                  5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
@@ -1054,7 +1054,7 @@ void func_1514E718(void *owner) {
 void func_1514E7C8(void *owner) {
     void *temp_v0;
 
-    temp_v0 = func_1518D1C0(owner, 7, 0, 1, 0xFF, 1, "Charactereffect 3");
+    temp_v0 = joint_emitter_create_preset(owner, 7, 0, 1, 0xFF, 1, "Charactereffect 3");
     actor_attach_effect((s32)temp_v0, (s32)owner, 0xF);
 }
 /* Attachment points and beam ends of the later effects.
@@ -1071,19 +1071,19 @@ void func_1514E824(s32 arg0) {
 
 }
 
-void func_1514E830(void *arg0) {
+void attached_effect_destroy_object(void *arg0) {
     effect_destroy(arg0);
 }
 
-void func_1514E850(void *arg0) {
-    func_1518E308(arg0);
+void attached_effect_destroy_joint_emitter(void *arg0) {
+    joint_emitter_clear(arg0);
     effect_destroy(arg0);
 }
 
 void func_1514E87C(void *arg0) {
-    func_1515F10C(arg0);
+    point_light_free(arg0);
 }
-s32 func_1514E89C(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
+s32 effect_control_active(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
     s32 flags;
 
     switch (arg1) {
@@ -1106,7 +1106,7 @@ s32 func_1514E89C(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
     }
     return 1;
 }
-s32 func_1514E89C(UpdatedEffect *, s32, s32);
+s32 effect_control_active(UpdatedEffect *, s32, s32);
 s32 func_1514E920(s32, s32, s32);
 
 s32 func_1514E920(s32 arg0, s32 arg1, s32 arg2) {
@@ -1139,7 +1139,7 @@ s32 func_1514E920(s32 arg0, s32 arg1, s32 arg2) {
             *(s32 *)(arg0 + 0x10) |= 1;
             break;
         default:
-            return func_1514E89C((void *)arg0, arg1, arg2);
+            return effect_control_active((void *)arg0, arg1, arg2);
     }
     return 1;
 }
@@ -1147,66 +1147,66 @@ void func_1514E9DC(s32 arg0, s32 arg1, s32 arg2) {
     func_1514E920(arg0, arg1, arg2);
 }
 void func_1514E9FC(void *arg0, s32 arg1, s32 arg2) {
-    func_1514E89C(arg0, arg1, arg2);
+    effect_control_active(arg0, arg1, arg2);
 }
-void func_1518E37C(void *, u8);
+void joint_emitter_set_table(void *, u8);
 
-s32 func_1514EA1C(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
+s32 joint_emitter_control(JointEmitterEffect *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 3:
             if (arg0->table == 2) {
-                func_1518E37C(arg0, 3);
+                joint_emitter_set_table(arg0, 3);
             } else {
-                func_1518E37C(arg0, 2);
+                joint_emitter_set_table(arg0, 2);
             }
             break;
         case 4:
-            func_1518E37C(arg0, 3);
+            joint_emitter_set_table(arg0, 3);
             break;
         case 5:
-            func_1518E37C(arg0, 2);
+            joint_emitter_set_table(arg0, 2);
             break;
         case 6:
             if (arg0->table == 2) {
-                func_1518E37C(arg0, 5);
+                joint_emitter_set_table(arg0, 5);
             } else {
-                func_1518E37C(arg0, 2);
+                joint_emitter_set_table(arg0, 2);
             }
             break;
         case 7:
-            func_1518E37C(arg0, 5);
+            joint_emitter_set_table(arg0, 5);
             break;
         case 8:
-            func_1518E37C(arg0, 2);
+            joint_emitter_set_table(arg0, 2);
             break;
         case 9:
             if (arg0->table == 2) {
-                func_1518E37C(arg0, 6);
+                joint_emitter_set_table(arg0, 6);
             } else {
-                func_1518E37C(arg0, 2);
+                joint_emitter_set_table(arg0, 2);
             }
             break;
         case 10:
-            func_1518E37C(arg0, 6);
+            joint_emitter_set_table(arg0, 6);
             break;
         case 11:
-            func_1518E37C(arg0, 2);
+            joint_emitter_set_table(arg0, 2);
             break;
         case 12:
-            func_1518E37C(arg0, 2);
+            joint_emitter_set_table(arg0, 2);
             break;
         default:
-            return func_1514E89C((UpdatedEffect *)arg0, arg1, arg2);
+            return effect_control_active((UpdatedEffect *)arg0, arg1, arg2);
     }
     return 1;
 }
 void func_1514EB6C(void *arg0, s32 arg1, s32 arg2) {
-    func_1514E89C(arg0, arg1, arg2);
+    effect_control_active(arg0, arg1, arg2);
 }
 s32 func_1514EB8C(s32 arg0, s32 arg1, s32 arg2) {
     return 1;
 }
-AttachedEffect *func_1514EBA4(void *arg0, s16 arg1, s32 arg2) {
+AttachedEffect *attached_effect_create(void *arg0, s16 arg1, s32 arg2) {
     AttachedEffect *effect;
 
     effect = effect_create(0x24, 1, arg2 + sizeof(AttachedEffect), 1, 0xFF, 1);
@@ -1225,7 +1225,7 @@ s32 actor_attach_effect(s32 arg0, s32 arg1, s16 arg2) {
 
     var_t0 = 0;
     if (arg0 != 0) {
-        var_t0 = func_1514EBA4((void *)arg0, arg2, 0);
+        var_t0 = attached_effect_create((void *)arg0, arg2, 0);
         if (var_t0 != 0) {
             var_t0->next = ((Actor *)arg1)->attachedEffects;
             ((Actor *)arg1)->attachedEffects = var_t0;
@@ -1234,9 +1234,9 @@ s32 actor_attach_effect(s32 arg0, s32 arg1, s16 arg2) {
                 var_t0->next->previous = var_t0;
             }
         } else {
-            temp_v0_2 = (*D_8008ABE8[arg2])[1];
+            temp_v0_2 = (*gAttachedEffectKinds[arg2])[1];
             if (temp_v0_2 != -1) {
-                D_8008AB58[temp_v0_2](arg0);
+                gAttachedEffectDestroyCallbacks[temp_v0_2](arg0);
             } else {
                 effect_destroy((void *)arg0);
             }
@@ -1264,7 +1264,7 @@ s32 attached_effect_find(void *arg0, s16 arg1, void **arg2) {
     }
     return var_v1;
 }
-s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
+s32 attached_effect_find_object(void *arg0, void *arg1, void **arg2) {
     s32 var_v1;
     AttachedEffect *var_v0;
     AttachedEffect *next;
@@ -1284,7 +1284,7 @@ s32 func_1514ED3C(void *arg0, void *arg1, void **arg2) {
     }
     return var_v1;
 }
-s32 func_1514ED8C(AttachedEffect *arg0, Actor *arg1) {
+s32 attached_effect_remove(AttachedEffect *arg0, Actor *arg1) {
     s32 sp1C;
     AttachedEffect *temp_v0;
     AttachedEffect *temp_v0_2;
@@ -1304,7 +1304,7 @@ s32 func_1514ED8C(AttachedEffect *arg0, Actor *arg1) {
     effect_destroy(arg0);
     return sp1C;
 }
-/* Call context: func_1514ED8C: unique active project prototype */
+/* Call context: attached_effect_remove: unique active project prototype */
 
 void actor_detach_effect(void *arg0, Actor *arg1) {
     s32 temp_v0;
@@ -1315,16 +1315,16 @@ void actor_detach_effect(void *arg0, Actor *arg1) {
         AttachedEffect *sp34 = 0;
         u8 loop_flag;
         do {
-            temp_v0 = func_1514ED3C(var_s1, arg0, (void **)&sp34);
+            temp_v0 = attached_effect_find_object(var_s1, arg0, (void **)&sp34);
             loop_flag = temp_v0;
             if (temp_v0 != 0) {
                 var_s1 = sp34->next;
-                func_1514ED8C(sp34, arg1);
+                attached_effect_remove(sp34, arg1);
             }
         } while (loop_flag != 0);
     }
 }
-void *func_1515BE50(void *, s32, u8, s32);
+void *actor_velocity_effect_create(void *, s32, u8, s32);
 
 void func_1514EE70(Actor *arg0) {
     struct {
@@ -1339,7 +1339,7 @@ void func_1514EE70(Actor *arg0) {
     sp20.field_4 = arg0->unique_id;
     sp20.field_5 = 0;
     sp20.field_6 = 0x12C;
-    temp_v0 = func_1515BE50(&sp20, 0, 0xFF, 1);
+    temp_v0 = actor_velocity_effect_create(&sp20, 0, 0xFF, 1);
     actor_attach_effect((s32)temp_v0, (s32)arg0, 0x16);
 }
 
@@ -1441,9 +1441,9 @@ void func_1514EECC(Actor *arg0) {
 void func_1514F110(void) {
     func_1514F194();
 }
-s32 func_1514E89C(UpdatedEffect *, s32, s32);
+s32 effect_control_active(UpdatedEffect *, s32, s32);
 
-s32 func_1514F130(LightEffect *arg0, s32 arg1, s32 arg2) {
+s32 light_effect_control(LightEffect *arg0, s32 arg1, s32 arg2) {
     switch (arg1) {
         case 0xD:
             arg0->light->disabled = 0;
@@ -1452,7 +1452,7 @@ s32 func_1514F130(LightEffect *arg0, s32 arg1, s32 arg2) {
             arg0->light->disabled = 1;
             break;
         default:
-            return func_1514E89C((void *)arg0, arg1, arg2);
+            return effect_control_active((void *)arg0, arg1, arg2);
     }
     return 1;
 }
@@ -1487,7 +1487,7 @@ void func_1514F308(Actor *actor) {
 
     sp54 = D_800A5970;
     sp48 = D_800A597C;
-    func_15160CDC(actor, 5, &sp54, &sp48, 0.023502f, 2, 0x12C, 0xFF,
+    light_effect_create_ray(actor, 5, &sp54, &sp48, 0.023502f, 2, 0x12C, 0xFF,
         0xFF, 0xFF, 0xFF, 1, 0, 0, 0xFF, 1);
 }
 typedef struct Game179F30F3CCPacket {
@@ -1513,7 +1513,7 @@ void func_1514F3CC(Actor *actor) {
 void func_1514F44C(void *owner) {
     void *temp_v0;
 
-    temp_v0 = func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect frontend fire imp");
+    temp_v0 = joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect frontend fire imp");
     actor_attach_effect((s32)temp_v0, (s32)owner, 0xD);
 }
 void func_1514F4A8(void *actor) {
@@ -1573,12 +1573,12 @@ void func_1501214C(void *);
 /*
  * This unit's complete .data section, 0x8008AA70-0x8008AC58 plus end-of-object
  * padding to 0x8008AC60: a 58-entry action table (the index lists in .rodata
- * reach 57; func_1514D15C calls entry 23 directly), signal and query tables,
+ * reach 57; actor_create_start_effects calls entry 23 directly), signal and query tables,
  * 22 pointers to index lists and 28 pointers to dispatch entries, both in
- * data/game_data_800A5E60.c. game_50D80 also reads D_8008ABE8.
+ * data/game_data_800A5E60.c. game_50D80 also reads gAttachedEffectKinds.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-void (*D_8008AA70[])(void *) = {
+void (*gActorStartEffectCallbacks[])(void *) = {
     NULL,
     (Game179F30Action)func_1514E00C,
     (Game179F30Action)func_1514E194,
@@ -1638,19 +1638,19 @@ void (*D_8008AA70[])(void *) = {
     (Game179F30Action)func_1514F538,
     (Game179F30Action)func_1514D978,
 };
-void (*D_8008AB58[])(s32) = {
-    (Game179F30Signal)func_1514E830,
-    (Game179F30Signal)func_1514E850,
+void (*gAttachedEffectDestroyCallbacks[])(s32) = {
+    (Game179F30Signal)attached_effect_destroy_object,
+    (Game179F30Signal)attached_effect_destroy_joint_emitter,
     (Game179F30Signal)func_1514E87C,
 };
-s32 (*D_8008AB64[])(s32, s32, s32) = {
-    (Game179F30Query)func_1514E89C,
+s32 (*gAttachedEffectControlCallbacks[])(s32, s32, s32) = {
+    (Game179F30Query)effect_control_active,
     (Game179F30Query)func_1514E920,
     (Game179F30Query)func_1514E9DC,
     (Game179F30Query)func_1514E9FC,
-    (Game179F30Query)func_1514EA1C,
+    (Game179F30Query)joint_emitter_control,
     (Game179F30Query)func_1514EB6C,
-    (Game179F30Query)func_1514F130,
+    (Game179F30Query)light_effect_control,
     (Game179F30Query)func_1514EB8C,
     NULL,
     NULL,
@@ -1664,7 +1664,7 @@ const u8 *D_8008AB90[] = {
     D_800A5EA8, D_800A5EAC, D_800A5EB0, D_800A5EB4,
     D_800A5EB8, D_800A5EBC,
 };
-const s16 (*D_8008ABE8[28])[4] = {
+const s16 (*gAttachedEffectKinds[28])[4] = {
     &D_800A5FCC, &D_800A5FC4, &D_800A5FBC, &D_800A5FAC,
     &D_800A5FA4, &D_800A5FB4, &D_800A5F9C, &D_800A5F94,
     &D_800A5F2C, &D_800A5F34, &D_800A5F3C, &D_800A5F4C,

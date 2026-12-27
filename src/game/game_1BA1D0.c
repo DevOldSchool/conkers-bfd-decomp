@@ -11,7 +11,7 @@ void *memory_alloc_block(s32, s32, s32, s32, s32);
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
-void func_15145DB4(void *, Vec3f *, Vec3f *, s32);
+void placed_object_transform_points(void *, Vec3f *, Vec3f *, s32);
 
 void func_1518CD20(void *arg0, u8 arg1, s32 group) {
     u8 *result;
@@ -46,7 +46,7 @@ void func_1518CD20(void *arg0, u8 arg1, s32 group) {
         points[count].x = 111.0f;
         points[count].y = -90.0f;
         points[count].z = 0.0f;
-        func_15145DB4(arg0, points, transformed, count + 1);
+        placed_object_transform_points(arg0, points, transformed, count + 1);
         spawn.texture = 0x6C;
         spawn.modes = 0x5103;
         spawn.geometrySet = 0x200005;
