@@ -348,36 +348,35 @@ void func_15120158(Camera *arg0) {
             arg0->sideOffset = arg0->targetSideOffset;
             arg0->verticalOffset = arg0->targetVerticalOffset;
         }
-        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-        // here after the angle compare, whose two edges both go to 0x15120570 (0x15120544 bc1fl, 0x1512054C b), so
-        // the wording and position of the false operand are a guess; a local holding FALSE gives the same bytes.
-        // Without it the branch at 0x1512054C and its delay slot disappear (score 400). The rules checker flags
-        // this form only through this note; an empty `if` around the compare does not give the same bytes.
-        // The debug build has a second operand here too (0x151268AC lbu $t3,0xAD($t2), a byte of arg0->actor), but joined
-        // with ||, so it does not give the retail wording.
-        if (turn->unk_4D == 0 || (fabsf(math_angle_difference(arg0->yaw, turn->angle)) < 0.01f && FALSE)) {
+        if (turn->unk_4D != 0) {
+            // 0x15120524 calls math_angle_difference. The ROM takes its absolute value at 0x15120534.
+            // rom-evidence: 0x1512053C c.lt.s, then 0x15120544 bc1fl and 0x1512054C b both reach 0x15120570.
+            if (fabsf(math_angle_difference(arg0->yaw, turn->angle)) < 0.01f) {
+            }
+        } else {
             arg0->actorExtension->aimState = 1;
             arg0->aiming = 2;
-        } else {
-            if (turn->unk_4E == -1) {
-                inside = arg0->distance < turn->unk_48;
-            } else {
-                inside = turn->unk_48 < arg0->distance;
-            }
-            // RULE-EXCEPTION: redundant mask, takes the temporary $t9 that the reference skips between 0x1512056C (lb $t8)
-            // and 0x151205CC (lbu $t2); without it the score is 820. `(turn->unk_4E ^ -1) == 0` above and no mask gives
-            // the same bytes.
-            if (inside || (turn->field4C & 0xFF)) {
-                if (arg0->distanceBlocked != 0) {
-                    math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 10.0f, 18.0f, arg0->timeStep);
-                } else {
-                    math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 5.0f, 9.0f, arg0->timeStep);
-                }
-                math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
-                math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
-                arg0->yawRadians = arg0->yaw * 0.017453292f;
-            }
+            goto finishTurn;
         }
+        if (turn->unk_4E == -1) {
+            inside = arg0->distance < turn->unk_48;
+        } else {
+            inside = turn->unk_48 < arg0->distance;
+        }
+        // RULE-EXCEPTION: redundant mask, takes the temporary $t9 that the reference skips between 0x1512056C (lb $t8)
+        // and 0x151205CC (lbu $t2); without it the score is 820. `(turn->unk_4E ^ -1) == 0` above and no mask gives
+        // the same bytes.
+        if (inside || (turn->field4C & 0xFF)) {
+            if (arg0->distanceBlocked != 0) {
+                math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 10.0f, 18.0f, arg0->timeStep);
+            } else {
+                math_spring_angle_to_target(&arg0->yaw, turn->angle, &turn->unk_18, 5.0f, 9.0f, arg0->timeStep);
+            }
+            math_spring_to_target(&arg0->sideOffset, arg0->targetSideOffset, &arg0->sideOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
+            math_spring_to_target(&arg0->verticalOffset, arg0->targetVerticalOffset, &arg0->verticalOffsetVelocity, 5.0f, 9.0f, arg0->timeStep);
+            arg0->yawRadians = arg0->yaw * 0.017453292f;
+        }
+    finishTurn:;
     } else if (arg0->aiming == 2) {
         s32 free;
         f32 reach;
