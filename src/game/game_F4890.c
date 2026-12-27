@@ -13,12 +13,10 @@ s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
     f32 brightness;
     f32 quarter;
     f32 frac;
-    s32 remaining;
     u32 random;
 
-    remaining = arg0->unk_38;
     brightness = (f32)arg0->unk_3C / 255.0f;
-    if (remaining == 0) {
+    if (arg0->unk_38 == 0) {
         arg0->hiddenParts = 0xC;
         if (arg1->unk2E4.w != 0) {
             light_effect_send_event(0x11, 0x41, 0);
@@ -26,17 +24,15 @@ s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
         }
         return 0;
     } else {
-        if (remaining < 60) {
+        if (arg0->unk_38 < 60) {
             random = random_u32();
-            remaining = arg0->unk_38;
-            brightness = (f32)(random & 1U) * (((f32)remaining / 60.0f) * 0.25f);
-        } else if (remaining < 300) {
-            frac = (f32)(remaining - 60) / 240.0f;
-            // RULE-EXCEPTION: empty test, keeps frac live across a block uopt removes so the div.s at 0x150C74E0 stays in $f2 as in the reference; without it 175, `if (frac > 1.0f) {}` and `if (frac != 0.0f) {}` also score 0
-            if (frac) {}
+            brightness = (f32)(random & 1U) * (((f32)arg0->unk_38 / 60.0f) * 0.25f);
+        } else if (arg0->unk_38 < 300) {
+            frac = (f32)(arg0->unk_38 - 60) / 240.0f;
             brightness = frac * 0.75f + 0.25f;
-        } else if ((f32)remaining < 330.0f) {
-            // RULE-EXCEPTION: double constant, with 0.25f the 0.25 is materialised at 0x150C7464 (lui at,0x3e80 hoisted into $f12) instead of after mtc1 v1,$f10 at 0x150C746C; 0.25f scores 1125
+        } else if ((f32)arg0->unk_38 < 330.0f) {
+            // RULE-EXCEPTION: double constant. The ROM loads this quarter into $f2 at
+            // 0x150C7518. With 0.25f IDO uses $f12 in all three arms.
             quarter = 0.25;
             if (1.0f - quarter < brightness) {
                 brightness = 0.25f;
@@ -46,10 +42,10 @@ s32 func_150C73E0(ActorAttachment *arg0, Actor *arg1) {
         } else {
             brightness += (1.0f - brightness) * 0.1f;
         }
-        if (gFrameTicks >= remaining) {
+        if (gFrameTicks >= arg0->unk_38) {
             arg0->unk_38 = 0;
         } else {
-            arg0->unk_38 = (s32)((u32)remaining - (u32)gFrameTicks);
+            arg0->unk_38 = (s32)((u32)arg0->unk_38 - (u32)gFrameTicks);
         }
         arg0->unk_3C = (s32)(brightness * 255.0f);
         if (brightness != 0.0f) {
