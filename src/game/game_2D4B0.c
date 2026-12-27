@@ -6,18 +6,18 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_singletons_final.md
  */
 
-void func_1000E934(void);
+void music_reset(void);
 void func_10023790(OSMesgQueue *, void *, s32);
-void func_10008570(s32, u8 *);
+void sequence_set_message_queue(s32, u8 *);
 void func_100085A4(s32, s32, s32);
 
-void func_15000000(void) {
+void music_init(void) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        func_10023790((OSMesgQueue *)(D_80041E58 + i * 0x18), (D_80041EA0 + i * 0x20), 8);
-        func_10008570(i & 0xFF, (D_80041E58 + i * 0x18));
+        func_10023790((OSMesgQueue *)(gMusicBeatQueues + i * 0x18), (gMusicBeatMessages + i * 0x20), 8);
+        sequence_set_message_queue(i & 0xFF, (gMusicBeatQueues + i * 0x18));
     }
     func_100085A4(0, 6, 1);
-    func_1000E934();
+    music_reset();
 }

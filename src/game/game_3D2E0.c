@@ -10,7 +10,7 @@
 
 void *memory_alloc(s32, s32, s32, s32);
 void bzero(void *, s32);
-void func_150C851C(s32);
+void texture_swings_set_target(s32);
 
 void func_1500FE30(void) {
     s32 index;
@@ -22,7 +22,7 @@ void func_1500FE30(void) {
         gTextureSwings[index].dir = -1;
         gTextureSwings[index].pos = random_u32() % 5U;
     }
-    func_150C851C(0x64);
+    texture_swings_set_target(0x64);
     for (index = 0; index < 10; index++) {
         gTextureSwings[index].speed = gTextureSwings[index].target;
     }

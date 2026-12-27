@@ -8,8 +8,8 @@
 
 void level_request_change(s32, s32, s32, s32, s32);
 void player_pads_reset(void);
-void func_1000E934(void);
-void func_1000F1A8(void);
+void music_reset(void);
+void sound_reset(void);
 
 void game_quit_to_title(void) {
     D_800D2E40 = 0;
@@ -18,8 +18,8 @@ void game_quit_to_title(void) {
     gTitleLoadStep = 0;
     gPauseRequested = 0;
     player_pads_reset();
-    func_1000F1A8();
-    func_1000E934();
+    sound_reset();
+    music_reset();
     gPlayerCountWithBots = 1;
     gPlayerCount = 1;
 }

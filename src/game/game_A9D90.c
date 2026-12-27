@@ -57,7 +57,7 @@ void player_update_deaths(void) {
                 continue;
             }
             if (i <= gViewLastIndex) {
-                if (gMultiplayer != 0 && (D_800D18A2 & (1 << i))) {
+                if (gMultiplayer != 0 && (gPlayersOutFading & (1 << i))) {
                     player->extension->deathStage = 2;
                     player->extension->deathStageTicks = 60;
                 }
@@ -320,10 +320,10 @@ void func_1507D158(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
 }
 void func_150054C4(Camera *, u32, s16, s32);
 void actor_remove(u8 *, s32);
-void func_15085430(void *, s32, s32);
+void player_place_at_respawn(void *, s32, s32);
 void player_set_stat(s16, s16, s32);
 s32 player_get_stat(s32, s16);
-void func_15181DC8(s32);
+void wipe_reset(s32);
 s32 actor_spawn(SpawnRecord *, s32, s32, s32, s32);
 void func_15088D58(Actor *);
 
@@ -368,11 +368,11 @@ void player_respawn(Actor *actor) {
     actor->unk_328 = actorState;
     if (gViewLastIndex >= slot) {
         func_150054C4(&gCameras[slot], slot, D_800BE9F2, (s8)player);
-        func_15181DC8(slot);
+        wipe_reset(slot);
         fade_start(0, 0, 0, 0, 1, slot);
         fade_start(0, 0, 0, 0x1E, 0, slot);
     } else {
-        func_15085430(actor, (s8)player, 0);
+        player_place_at_respawn(actor, (s8)player, 0);
     }
     gRespawnAfterDeath = 0;
     actor->extension->deathStage = 0;
@@ -608,7 +608,7 @@ void func_1507DB3C(void) {
 }
 
 void func_1507DB44(void *arg0, s32 arg1) {
-    func_1503DE70(arg0, arg1, -1);
+    actor_detach_parts(arg0, arg1, -1);
 }
 
 void func_1507DB64(void) {
@@ -616,9 +616,9 @@ void func_1507DB64(void) {
 typedef struct GameA9D90Command { u32 first, second; } GameA9D90Command;
 
 s32 flat_asset_load(s32, s32 *, s32, s32);
-void func_15181DC8(s32);
+void wipe_reset(s32);
 
-GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
+GameA9D90Command *player_out_draw(GameA9D90Command *arg0, s32 arg1) {
     s32 texture;
     s32 size;
     s32 right, left, bottom, top;
@@ -634,22 +634,22 @@ GameA9D90Command *func_1507DB6C(GameA9D90Command *arg0, s32 arg1) {
     { GameA9D90Command *command = arg0++; command->first = 0xF5181000; command->second = 0x00080200; }
     { GameA9D90Command *command = arg0++; command->first = 0xF2000000; command->second = 0x0007C07C; }
     { GameA9D90Command *command = arg0++; command->first = 0xEF002C3F; command->second = 0x0F0A4004; }
-    if (D_800D18A2 & (1 << arg1)) {
-        if (D_800D18A4[arg1] >= 4) {
-            D_800D18A4[arg1] -= 4;
+    if (gPlayersOutFading & (1 << arg1)) {
+        if (gPlayersOutAlpha[arg1] >= 4) {
+            gPlayersOutAlpha[arg1] -= 4;
         } else {
-            D_800D18A2 &= ~(1 << arg1);
-            func_15181DC8(arg1);
+            gPlayersOutFading &= ~(1 << arg1);
+            wipe_reset(arg1);
             fade_start(0, 0, 0, 120, 0, arg1);
             return arg0;
         }
     } else {
-        D_800D18A4[arg1] += 4;
-        if (D_800D18A4[arg1] > 60) {
-            D_800D18A4[arg1] = 60;
+        gPlayersOutAlpha[arg1] += 4;
+        if (gPlayersOutAlpha[arg1] > 60) {
+            gPlayersOutAlpha[arg1] = 60;
         }
     }
-    size = D_800D18A4[arg1] + 4;
+    size = gPlayersOutAlpha[arg1] + 4;
     left = right = (s32)(gViews[arg1].left + gViews[arg1].right) * 2;
     top = bottom = (s32)(gViews[arg1].top + gViews[arg1].bottom) * 2;
     left -= size;
@@ -800,7 +800,7 @@ void func_1507E1D0(Actor *arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
 
 /*
  * This unit's .data from 0x80086B80 (partial): the display list
- * func_1507DB6C calls first, 0x80086B80-0x80086BA0.
+ * player_out_draw calls first, 0x80086B80-0x80086BA0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 Gfx D_80086B80[] = {

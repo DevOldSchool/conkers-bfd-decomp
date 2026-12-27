@@ -6,13 +6,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_single_function_units_up_to_256_bytes.md
  */
 
-FlareNode *func_1517E080(s32, s32);
+FlareNode *flare_create(s32, s32);
 
 void func_15009150(s32 level) {
     gFlares = NULL;
     D_800DDD61 = 0;
-    D_800DD2D0 = 0;
+    gWhiteOverlayAlpha = 0;
     if ((D_800DCDD0 != 0) && (D_8008CFFC[gSceneHeader->flarePosition] != 0)) {
-        func_1517E080(0, 0xFF)->flags = 3;
+        flare_create(0, 0xFF)->flags = 3;
     }
 }

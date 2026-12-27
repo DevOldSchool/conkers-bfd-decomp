@@ -38,7 +38,7 @@ void func_151A99D0(ActorStateEffect *arg0) {
         }
     }
 }
-void func_10010FFC(s32, s32, s32, s32, s32, void *);
+void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
 void func_151ABE00(void *);
 
 void func_151A9AA4(ActorStateEffect *arg0) {
@@ -61,7 +61,7 @@ void func_151A9AA4(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
     func_151ABE00(object);
@@ -87,7 +87,7 @@ void func_151A9BA0(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 1, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
@@ -119,7 +119,7 @@ void func_151A9CA0(ActorStateEffect *arg0) {
             func_151ABE40(&position, &arg0->ground, 1,
                           arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 8, 0x6978, 0, 0, object);
+            sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
         func_151AA264(object, &arg0->ground);
         func_151ABE00(object);
@@ -146,7 +146,7 @@ void func_151A9DC0(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
 }
@@ -172,7 +172,7 @@ void func_151A9EC0(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 8, 0x6978, 0, 0, object);
+            sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
     }
     func_151AA264(object, &arg0->ground);
@@ -789,7 +789,7 @@ void func_151AB1C4(ActorStateEffect *arg0) {
             position.y = arg0->ground.height;
             func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
-            func_10010FFC(0, 0x11, 0x5208, 0, 0, object);
+            sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
     }
     func_151AA264(object, &arg0->ground);

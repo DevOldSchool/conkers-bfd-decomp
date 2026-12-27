@@ -10,7 +10,7 @@
 
 void *memcpy(void *, const void *, u32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_15002FB4(s32);
+void level_load_header(s32);
 void func_1500310C(void);
 
 void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
@@ -53,7 +53,7 @@ void *func_151B5BF0(Vec3f *arg0, Vec3f *arg1,
     }
     {
         u32 checksum = 0;
-        u32 cursor = (u32)func_15002FB4;
+        u32 cursor = (u32)level_load_header;
         u32 end = (u32)func_1500310C;
 
         if (cursor < end) {

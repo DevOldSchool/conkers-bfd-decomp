@@ -185,7 +185,7 @@ typedef struct GameDBA60EntryList {
     const GameDBA60Entry *entries;
 } GameDBA60EntryList;
 
-void func_15001A08(void);
+void collision_tree_alloc(void);
 void func_15001B08(void);
 extern GameDBA60EntryList D_800886E0[];
 
@@ -202,7 +202,7 @@ void func_150AEB9C(Actor *owner) {
         // RULE-EXCEPTION: constant-only local, the bound gets its own register (addiu a0,a1,%lo(func_15001B08) at 0x150AEBC8); an inline bound scores 45
         end = (u32)func_15001B08;
         checksum = 0;
-        for (cursor = (u32 *)func_15001A08; (u32)cursor < end; cursor++) {
+        for (cursor = (u32 *)collision_tree_alloc; (u32)cursor < end; cursor++) {
             checksum ^= *cursor;
             checksum <<= 1;
         }

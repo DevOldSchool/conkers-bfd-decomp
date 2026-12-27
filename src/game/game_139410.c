@@ -178,7 +178,7 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
     count = func_1510BF60(gLevelDisplayLists[0], texture, &vertices, 0);
     if (count != 0) {
         record->primaryCount = count;
-        record->primaryIndex = vertices - D_800B0E10[0];
+        record->primaryIndex = vertices - gLevelVertices[0];
         record->primary = memory_alloc(count * 4, 1, 0, 0);
         for (i = 0; i < count; i++) {
             record->primary[i].x = vertices[i].v.tc[0];
@@ -188,7 +188,7 @@ Game139410Record *func_1510C4AC(s32 texture, s32 disabled, s32 rate, s32 amplitu
     count = func_1510BF60(D_800B0E04, D_800917B8, &vertices, 0);
     if (count != 0) {
         record->secondaryCount = count;
-        record->secondaryIndex = vertices - D_800B0E10[1];
+        record->secondaryIndex = vertices - gLevelVertices[1];
         record->secondary = memory_alloc(count * 4, 1, 0, 0);
         for (i = 0; i < count; i++) {
             record->secondary[i].x = vertices[i].v.tc[0];
@@ -217,7 +217,7 @@ void func_1510C8A8(void) {
             if (record->primary != NULL) {
                 record->phase += record->rate * gFrameTicks;
                 // RULE-EXCEPTION: in-place update, the reference loads the base then adds the index into the same register (0x1510C960 lw $s2,0x0($s5); 0x1510C968 addu $s2,$s2,$t5; secondary 0x1510CA50/0x1510CA5C); the one-expression form scores 340
-                buffer = D_800B0E10[0];
+                buffer = gLevelVertices[0];
                 buffer += record->primaryIndex;
                 angle = record->phase * 0.0000958738f;
                 cosine = sinf(angle);
@@ -231,7 +231,7 @@ void func_1510C8A8(void) {
             }
             // RULE-EXCEPTION: uninitialised read, a record without primary points reuses offsetX/offsetY, which the reference loads from slots never stored on entry (0x1510C910 lh $a1,0x50($sp), 0x1510C914 lh $a0,0x52($sp)); initialising them scores 1195 (frame 0x50)
             if (record->secondary != NULL) {
-                buffer = D_800B0E10[1];
+                buffer = gLevelVertices[1];
                 buffer += record->secondaryIndex;
                 for (index = 0; index < record->secondaryCount; index++) {
                     buffer[index].v.tc[0] = record->secondary[index].x + offsetX;

@@ -9,10 +9,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_table_selected_collections.md
  */
 
-/* Call context: func_1505A184: unique active project prototype */
+/* Call context: math_heading_offset: unique active project prototype */
 /* Call context: math_heading: unique active project prototype */
 /* Call context: actor_play_animation: unique active project prototype */
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 void actor_play_animation(u8 *, u16, f32, f32, f32, f32, s32);
 
@@ -45,17 +45,17 @@ void func_150B10F0(Actor *arg0) {
             if (850.0f < temp_fv0_2) {
                 D_800CC2E8 = gActors[0].y_position - ((temp_fv0_2 - 820.0f) * 0.09f * gActorTimeStep);
             }
-            func_1505A184(temp_v1 - 0x3000, (temp_fv0_2 * 0.045f) + 5.0f, 0.0f, &sp50, &sp4C, &sp48);
+            math_heading_offset(temp_v1 - 0x3000, (temp_fv0_2 * 0.045f) + 5.0f, 0.0f, &sp50, &sp4C, &sp48);
             gActors[0].extraVelocityX = sp50;
             gActors[0].extraVelocityZ = sp4C;
         }
     }
     actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
-void func_1502178C(void *, s32, s32);
+void cutscene_move_actor(void *, s32, s32);
 s32 func_150535F4(u8 *);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
-void func_15056B08(u8 *);
+void actor_run_script_movement(u8 *);
 void func_15059140(Actor *);
 
 void func_150B12FC(Actor *owner) {
@@ -70,7 +70,7 @@ void func_150B12FC(Actor *owner) {
 
         func_15058EA4(owner, height, 1.0f, height, -0.7f, 12.0f, -16.0f);
     }
-    func_15056B08((u8 *)owner);
+    actor_run_script_movement((u8 *)owner);
     original -= owner->moveAngle;
     delta = original * 6;
     target = ((f32)delta * 0.00390625f) - owner->roll;
@@ -88,7 +88,7 @@ void func_150B12FC(Actor *owner) {
     owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.005493164f;
     func_15059140(owner);
     if (func_150535F4((u8 *)owner) == 0) {
-        func_1502178C(owner, 0, -1);
+        cutscene_move_actor(owner, 0, -1);
     }
 }
 void func_15052760(void *, s16);
@@ -147,7 +147,7 @@ void func_150B1484(Actor *owner) {
                 func_15058EA4(owner, height, positive, height, -positive, range, -range);
             }
         }
-        func_15056B08((u8 *)owner);
+        actor_run_script_movement((u8 *)owner);
     } else {
         func_150585F0((u8 *)owner, 0.05f);
     }
@@ -157,15 +157,15 @@ void func_150B1484(Actor *owner) {
         func_15052760(owner, (s16)original);
     }
     if (func_150535F4((u8 *)owner) == 0) {
-        func_1502178C(owner, 0, -1);
+        cutscene_move_actor(owner, 0, -1);
     }
 }
-/* Call context: func_15056B08: unique active declaration in the allowed source */
-/* Call context: func_1505A184: unique active declaration in the allowed source */
+/* Call context: actor_run_script_movement: unique active declaration in the allowed source */
+/* Call context: math_heading_offset: unique active declaration in the allowed source */
 /* Call context: math_heading: unique active declaration in the allowed source */
 /* Call context: math_sin: unique active project prototype */
-void func_15056B08(u8 *);
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void actor_run_script_movement(u8 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 f32 math_sin(f32);
 
@@ -179,8 +179,8 @@ void func_150B17DC(Actor *arg0) {
     f32 sp2C;
     f32 t;
 
-    temp_s0 = func_1505EEB0(0xA, &sp3C);
-    func_15056B08((u8 *)arg0);
+    temp_s0 = actor_find_by_interaction_state(0xA, &sp3C);
+    actor_run_script_movement((u8 *)arg0);
     if (arg0->moveTurnStep == 2) {
         arg0->x_position = temp_s0->x_position;
         arg0->z_position = temp_s0->z_position;
@@ -195,7 +195,7 @@ void func_150B17DC(Actor *arg0) {
         actor_apply_gravity(arg0);
         temp_s0->y_position = (arg0->y_position - 170.0f);
         temp_s0->carriedActor = (s8) (gDebugActorIndex + 0x64);
-        func_1505A184(temp_s0->facingAngle, temp_s0->pitch * -7.0f, 0.0f, &sp34, &sp30, &sp2C);
+        math_heading_offset(temp_s0->facingAngle, temp_s0->pitch * -7.0f, 0.0f, &sp34, &sp30, &sp2C);
         temp_s0->x_position = (arg0->x_position + sp34);
         temp_s0->z_position = (arg0->z_position + sp30);
         temp_s0->facingAngle = (u16)(temp_s0->facingAngle + (gFrameSteps << 8));
@@ -253,7 +253,7 @@ void func_150B19E0(Actor *arg0) {
     func_150597FC(arg0);
     target = 0.0f;
     actor_play_animation((u8 *)arg0, 0, 1.0f, 0.0f, target, target, 0);
-    func_1502178C(arg0, 0, -1);
+    cutscene_move_actor(arg0, 0, -1);
     if (arg0->carrierActor != 0 && (random_u32() & 0xFF) < 40U) {
         cosine = (f32)(random_u32() % 40U);
         radius = arg0->xz_scale * cosine;

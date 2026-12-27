@@ -461,7 +461,7 @@ typedef struct Game70200Entry {
     s32 field_C;
 } Game70200Entry;
 
-void func_15043A00(Game70200Entry *arg0, s32 arg1, s32 arg2) {
+void ring_buffer_init(Game70200Entry *arg0, s32 arg1, s32 arg2) {
     if (arg0) {
         arg0->field_0 = arg1;
         arg0->field_4 = arg2;
@@ -532,7 +532,7 @@ s32 func_15043B70(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 s32 func_15043A20(s32, s32, s32, s32 *, s32);       /* extern */
 
-s32 func_15043BB8(Game70200Entry *arg0, s32 *arg1, s32 arg2) {
+s32 ring_buffer_write(Game70200Entry *arg0, s32 *arg1, s32 arg2) {
     s32 position;
     s32 limit;
 
@@ -557,7 +557,7 @@ s32 func_15043BB8(Game70200Entry *arg0, s32 *arg1, s32 arg2) {
 }
 s32 func_15043AC8(s32, s32, s32, s32 *, s32);       /* extern */
 
-s32 func_15043CA4(Game70200Entry *arg0, u8 *arg1, s32 arg2) {
+s32 ring_buffer_read(Game70200Entry *arg0, u8 *arg1, s32 arg2) {
     s32 count[2];
     s32 position;
     s32 result;

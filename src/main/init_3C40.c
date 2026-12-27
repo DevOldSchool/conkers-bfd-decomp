@@ -16,9 +16,9 @@ s32 memory_alloc(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 }
 
 /* Size of the largest free block. */
-s32 D_8002AC30 = 0x10000000;
+s32 gHeapLargestSize = 0x10000000;
 void func_850AD770(void);
-void func_8000440C(void);
+void memory_find_largest_block(void);
 
 s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     AllocatorBlock *allocated;
@@ -50,7 +50,7 @@ s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     arg0 = (arg0 + 3) & ~3;
     offset = offsets[arg2];
     mask = masks[arg2];
-    if (arg4 == 1 && D_8002AC30 < 0x7800) {
+    if (arg4 == 1 && gHeapLargestSize < 0x7800) {
         return 0;
     }
     interruptMask = osSetIntMask(1);
@@ -182,8 +182,8 @@ s32 memory_alloc_block(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
             allocated->prev->next = allocated;
         }
     }
-    if (block == D_800380B0) {
-        func_8000440C();
+    if (block == gHeapLargestBlock) {
+        memory_find_largest_block();
     }
     osSetIntMask(interruptMask);
     return (s32)(allocated + 1);
@@ -267,9 +267,9 @@ void memory_free(void *arg0) {
         if (block->nextFree == 0) {
             gHeapFreeTail = block;
         }
-        if ((u32)D_8002AC30 < block->header.taggedSize) {
-            D_8002AC30 = block->header.taggedSize;
-            D_800380B0 = block;
+        if ((u32)gHeapLargestSize < block->header.taggedSize) {
+            gHeapLargestSize = block->header.taggedSize;
+            gHeapLargestBlock = block;
         }
         osSetIntMask(mask);
     }
@@ -329,7 +329,7 @@ void memory_set_tag(void *arg0, s32 arg1) {
     block->taggedSize = (block->taggedSize & 0xFFFFFF) | ((u32)arg1 << 24);
     osSetIntMask(mask);
 }
-void func_8000440C(void) {
+void memory_find_largest_block(void) {
     s32 maximum;
     AllocatorFreeBlock *largest;
     s32 size;
@@ -347,6 +347,6 @@ void func_8000440C(void) {
             block = block->nextFree;
         } while (block != 0);
     }
-    D_800380B0 = largest;
-    D_8002AC30 = maximum;
+    gHeapLargestBlock = largest;
+    gHeapLargestSize = maximum;
 }

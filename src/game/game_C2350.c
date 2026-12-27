@@ -22,13 +22,13 @@ const u8 D_8009DEBC[4] = { 2, 2, 2, 3 };
 void matrix_multiply(void *, void *, void *);
 void guMtxL2F(void *, s32);
 
-void func_15094EA0(s32 arg0) {
+void view_multiply_matrices(s32 arg0) {
     u8 sp58[0x40];
     u8 sp18[0x40];
 
     guMtxL2F(sp58, (s32)(gViewMatrices[gFrameBufferIndex] + (arg0 << 6)));
     guMtxL2F(sp18, (s32)&gViews[arg0].matrices[gFrameBufferIndex]);
-    matrix_multiply(sp58, sp18, D_800D2CA8 + arg0 * 0x40);
+    matrix_multiply(sp58, sp18, gViewCombinedMatrices + arg0 * 0x40);
 }
 
 typedef struct GameC2350Command {
@@ -166,7 +166,7 @@ s32 func_1509563C(f32 arg0, f32 arg1, f32 arg2, f32 *arg3, f32 *arg4,
     f32 x;
     f32 y;
 
-    matrix_transform_point_w((void *)((u32)D_800D2CA8 + ((u32)gViewCurrent << 6)), arg0, arg1, arg2,
+    matrix_transform_point_w((void *)((u32)gViewCombinedMatrices + ((u32)gViewCurrent << 6)), arg0, arg1, arg2,
                   arg3, arg4, arg5, arg6);
     arg1 = *arg6;
     if ((arg7 <= arg1) || (arg1 <= gNearPlane)) {

@@ -46,7 +46,7 @@
  */
 
 /* Texture ids of four scene asset lists, each ended by a 0 word. D_80082B20, the pointer table of
- * game_305D0, names them as its entries 4, 1, 2 and 3, and func_150031EC passes each id of the scene's list
+ * game_305D0, names them as its entries 4, 1, 2 and 3, and level_load_model passes each id of the scene's list
  * to flat_asset_load until it meets the 0. */
 s32 D_80090150[7] = { 0x1134, 0x1132, 0x1136, 0x5C1, 0x721, 0x71F, 0 };
 s32 D_8009016C[6] = { 0x923, 0x924, 0x925, 0x926, 0xBA6, 0 };

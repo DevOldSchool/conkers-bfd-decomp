@@ -10,7 +10,7 @@
 void guOrtho(void *, f32, f32, f32, f32, f32, f32, f32);
 
 
-void func_1510B070(s32 arg0) {
+void views_set_clip_planes(s32 arg0) {
     gNearPlane = (f32)D_800DD2F2;
     gFarPlane = (f32)D_800DD2F4;
     D_800D3670 = 100.0f - gFarPlane;
@@ -70,19 +70,19 @@ void func_1510B32C(s32 arg0, f32 arg1, f32 arg2, f32 scale) {
     f32 *temp_v0;
 
     view_set_field_of_view(arg0, arg1, arg2, scale, 0.0f);
-    temp_v0 = ((f32 (*)[3])D_800D9AC0)[arg0];
+    temp_v0 = ((f32 (*)[3])gViewPendingFieldOfView)[arg0];
     temp_v0[0] = scale;
     temp_v0[1] = arg1;
     temp_v0[2] = arg2;
     D_800D9AF0 = 1;
 }
-void func_1510B3B0(void) {
+void views_apply_field_of_view(void) {
     s32 i;
 
     for (i = 0; i <= gViewLastIndex; i++) {
-        if (D_800D9AC0[i * 3] != -1.0f) {
-            view_set_field_of_view(i, D_800D9AC0[i * 3 + 1], D_800D9AC0[i * 3 + 2], D_800D9AC0[i * 3], 0.0f);
-            D_800D9AC0[i * 3] = -1.0f;
+        if (gViewPendingFieldOfView[i * 3] != -1.0f) {
+            view_set_field_of_view(i, gViewPendingFieldOfView[i * 3 + 1], gViewPendingFieldOfView[i * 3 + 2], gViewPendingFieldOfView[i * 3], 0.0f);
+            gViewPendingFieldOfView[i * 3] = -1.0f;
         }
     }
     D_800D9AF0 = 0;

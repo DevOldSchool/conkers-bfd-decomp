@@ -288,7 +288,7 @@ void func_150241B4(Game50D80QueueEntry *queue, s32 *count, s32 record, s32 track
 void func_15024130(s32, s32);
 void func_150241B4(Game50D80QueueEntry *, s32 *, s32, s32, s32, s32, s32);
 
-void func_150242F8(s32 mode, s32 owner) {
+void cutscene_run_events(s32 mode, s32 owner) {
     Game50D80Record *record;
     s32 time;
     s32 track;
@@ -387,7 +387,7 @@ typedef struct Game50D80ActorRef {
     u8 type;
 } Game50D80ActorRef;
 
-void func_10011FB0(s32);
+void sound_set_cutscene_filter(s32);
 void func_15023440(TextSlot *, s32);
 TextSlot *func_150234A4(s32, s32);
 void level_request_change(s32, s32, s32, s32, s32);
@@ -402,7 +402,7 @@ void timer_display_set_enabled(s32);
 void func_150B648C(u8);
 void func_150C5C74(void *);
 void func_150C5C9C(void *);
-void func_150C851C(s32);
+void texture_swings_set_target(s32);
 void func_150E0300(void);
 void func_150F5340(void);
 void func_150F5420(s32, s32, s32, s32);
@@ -433,8 +433,8 @@ void func_151CD394(s32);
 void menu_start_title(void);
 void game_end(s32);
 void func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1507E7E4(Actor *, u8, u8, u16, s32);
-void func_1507EB4C(Actor *, s32);
+void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
+void actor_set_default_expression(Actor *, s32);
 void func_150B7220(s32, s32, s32, s32);
 void *func_1516A7B0(u32, s32, s32, void (*)(TextDescriptor *, s32, s32), TextDescriptor *, s32);
 void *func_1518D1C0(void *, s16, s16, u8, u8, s32, const void *);
@@ -525,14 +525,14 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
 
         if (record->value != 0) {
             if (record->unk_6 != 0) {
-                func_1507EB4C(actor, record->value);
+                actor_set_default_expression(actor, record->value);
             } else {
                 if (record->field5 != 0) {
                     time = 0xFFFF;
                 } else {
                     time = cutscene_find_event((u32)record, record->kind, owner, &event, 0, 0, 0, 0, 0, 0, arg4) - arg3;
                 }
-                func_1507E7E4(actor, record->value, 3, time, record->field4);
+                actor_set_timed_expression(actor, record->value, 3, time, record->field4);
             }
         }
     } else if (record->kind == 0xD) {
@@ -908,7 +908,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
 
             if (actor != NULL) {
                 if (record->field4 == 0) {
-                    slot = func_15083FB0(record->unk_6);
+                    slot = actor_find_index_by_id(record->unk_6);
                     if (slot != -1) {
                         actor->unk101 |= 4;
                         actor->parentIndexPlusOne = slot + 1;
@@ -967,14 +967,14 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
             }
         } else if (record->value == 0x4A) {
             if (record->field4 == 0) {
-                func_10011FB0(record->field5);
+                sound_set_cutscene_filter(record->field5);
             } else {
-                func_10011FB0(0);
+                sound_set_cutscene_filter(0);
             }
         } else if (record->value == 0x54) {
             D_800C3660[arg4] = ~record->field4;
         } else if (record->value == 0x55) {
-            func_150C851C(record->field4);
+            texture_swings_set_target(record->field4);
         } else if (record->value == 0x59) {
             D_800C3C8B = 1;
         } else if (record->value == 0x5A) {
@@ -1014,7 +1014,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 func_1517F488(glow[record->field5][0], glow[record->field5][1], glow[record->field5][2],
                               alpha, time, 0);
             } else {
-                D_800DDE10[0] = 0;
+                gViewFlashTimers[0] = 0;
             }
         } else if (record->value == 0x38) {
             s32 time;
@@ -1030,7 +1030,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 }
                 func_1517F720(record->field5, time, speed, 0x7F, 1);
             } else {
-                D_800DDE08 = 0;
+                gScreenFlashTimer = 0;
             }
         } else if (record->value == 0x5C) {
             if (record->field4 == 0) {
@@ -2516,10 +2516,10 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
 void *memory_alloc(s32, s32, s32, s32);
 s32 func_1000E134(s32);
 void music_change(s32, s32, s32);
-s32 func_1000E588(s32, s32, s32);
+s32 music_set_channels_percent(s32, s32, s32);
 void music_set_volume(s32, s32, s32);
 s32 music_set_channel_volume(s32, s32, s32, s32);
-s32 func_1000E654(s32, s32, s32, s32);
+s32 music_jump_to_marker(s32, s32, s32, s32);
 void music_stop(s32, s32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void actor_remove(u8 *, s32);
@@ -2621,7 +2621,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
             if (arg0->unk_6 != 0) {
             }
         } else if (arg0->field4 == 1) {
-            func_1000E588(arg0->value, arg0->unk_6 * 100, 1 << (arg0->field5 + 31));
+            music_set_channels_percent(arg0->value, arg0->unk_6 * 100, 1 << (arg0->field5 + 31));
         } else if (arg0->field4 == 2) {
             music_set_volume(arg0->value, arg0->unk_6 * 328, 1);
         // RULE-EXCEPTION: empty test, the reference compares the field with 3 and guards nothing; without it scores 415
@@ -2629,7 +2629,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
         } else if (arg0->field4 == 4) {
             delay = cutscene_find_event((u32)arg0, arg0->kind, arg1, (void **)&rec8, 1, arg0->value, 1, 5, 1, arg0->field5, owner) - arg3;
             if (arg9 != 0) {
-                func_1000E588(arg0->value, arg0->unk_6, 1 << (arg0->field5 + 31));
+                music_set_channels_percent(arg0->value, arg0->unk_6, 1 << (arg0->field5 + 31));
             } else {
                 music_set_channel_volume(arg0->value, arg0->unk_6, 1 << (arg0->field5 + 31), delay);
             }
@@ -2640,7 +2640,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
             }
             music_set_volume(arg0->value, arg0->unk_6 * 328, delay);
         } else if (arg0->field4 == 8) {
-            func_1000E654(arg0->value, arg0->unk_6 + 1, 0, -1);
+            music_jump_to_marker(arg0->value, arg0->unk_6 + 1, 0, -1);
         } else if (arg0->field4 == 9) {
             music_stop(arg0->value, 0);
         }
@@ -2718,7 +2718,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
                         } else {
                             frame = arg0->field4 - 1;
                         }
-                        func_1503DE70(actor, anim, frame);
+                        actor_detach_parts(actor, anim, frame);
                     }
                 } else {
                     actor_remove((u8 *)actor, 1);

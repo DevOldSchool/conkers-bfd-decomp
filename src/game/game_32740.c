@@ -43,7 +43,7 @@ void cameras_init_level(s32 resource, s32 mode) {
 
 void bzero(void *, s32);
 void func_15005A60(void *, s16);
-void func_15085430(void *, s32, s32);
+void player_place_at_respawn(void *, s32, s32);
 void camera_update_direction(void *);
 void camera_apply_distance_preset(Camera *);
 void func_15125394(void *);
@@ -115,7 +115,7 @@ void func_150054C4(Camera *view, u32 index, s16 resource, s32 mode) {
     func_1512D6F0(view);
     func_15125924(view);
     state->targetFocusFollowFraction = 1.0f;
-    func_15085430(state->actor, mode, 0);
+    player_place_at_respawn(state->actor, mode, 0);
     func_15005A60(view, resource);
     state->waterYOverride = -10000.0f;
     state->savedLookAt = state->lookAt;
@@ -140,7 +140,7 @@ void func_15125330(void *);
 void camera_push_command(void *, s32, void *);
 void camera_apply_distance_preset(Camera *);
 
-void func_15005818(Camera *view, Actor *actor, Vec3f *position) {
+void camera_place_at(Camera *view, Actor *actor, Vec3f *position) {
     f32 distance;
 
     view->snapUpdates = 1;

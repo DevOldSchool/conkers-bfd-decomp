@@ -15,7 +15,7 @@
  * nor its neighbours refer to the data.
  * Read by: game_75E60 (math_cos_byte), game_16EE20 (effect_cos_byte) and the
  * assembly unit game_D4450 for the quarter wave; game_83300 (func_1505C1E4 for
- * the rule sets and D_8009A6D8; func_1505D2B8 for D_8009A6D8; func_1505C1A4,
+ * the rule sets and D_8009A6D8; func_1505D2B8 for D_8009A6D8; actor_get_moves,
  * actor_take_hit and the functions they hand the default move set to).
  * Not read: D_8009A324 and D_8009A3A8 (264 bytes).
  * Evidence: docs/evidence/data-layout/game_data_files.md and
@@ -256,7 +256,7 @@ const Game83300Move D_8009A6D8[20] = {
 };
 
 /* The default move set, 68 moves, of an actor that brings none of its own. */
-const Game83300Move D_8009A9F8[68] = {
+const Game83300Move gDefaultMoves[68] = {
     { 0x0A, { 0 }, 0, 4, 0, 4, 0, 0, 10, 0x01, 0, { 0 }, 20.0f, 80.0f, 7.0f, 1, 0, 0, 0, 0x0000, { 0 } },
     { 0x10, { 0 }, 163, 35, 0, 0, 0, 0, 60, 0x41, 0, { 0 }, 7.0f, 55.0f, 2.0f, 1, 0, 0, 0, 0x0226, { 0 } },
     { 0x13, { 0 }, 0, 0, 0, 0, 0, 50, 50, 0x01, 1, { 0 }, 20.0f, 100.0f, 8.0f, 1, 0, 0, 0, 0x0022, { 0 } },

@@ -608,7 +608,7 @@ void func_150CA150(Actor *arg0) {
             sum ^= ~*p;
         }
         if (sum != 0x79844C6B) {
-            D_800C3E7C = 0;
+            gActorMatrixCount = 0;
         }
         func_150CCD90(pos.z, &red, &green, &blue);
         r = red;

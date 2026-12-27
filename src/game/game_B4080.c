@@ -477,7 +477,7 @@ void func_15087350(s32 arg0, s32 arg1, f32 arg2) {
 void func_150891E8(RaceEntry *, void *);
 void func_150896EC(RaceEntry *, void *, s32);
 
-void func_15087CC0(void) {
+void race_update_cameras(void) {
     s32 var_s0;
     RaceEntry *temp_a0;
     Actor *temp_a1;
@@ -3335,10 +3335,10 @@ s32 func_1508E89C(s32 arg0, s32 arg1) {
     Actor *otherActor;
     u8 other;
 
-    if (D_800D18A4[arg0] >= 0x33) {
-        if (!(D_800D18A2 & (1 << arg0))) {
+    if (gPlayersOutAlpha[arg0] >= 0x33) {
+        if (!(gPlayersOutFading & (1 << arg0))) {
             actor = &gActors[arg0];
-            D_800D18A2 |= 1 << arg0;
+            gPlayersOutFading |= 1 << arg0;
             gPlayersOutMask &= ~(1 << arg0);
             gPlayersOutMask |= 1 << arg1;
             player_set_stat(arg0, 2, player_get_stat(arg1, 3));

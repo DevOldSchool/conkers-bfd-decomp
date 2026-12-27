@@ -95,9 +95,9 @@ void func_150A0D14(Zone *arg0) {
     arg0->cosYaw = math_cos(temp_fs0);
 }
 s32 math_approximate_length(s32, s32, s32);
-void func_15035808(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
+void actor_reflection_queue(s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 
-void func_150A0D8C(void) {
+void zones_queue_reflections(void) {
     u32 zoneIndex;
     s32 offset;
     s32 actorIndex;
@@ -126,10 +126,10 @@ void func_150A0D8C(void) {
                             if (edge > 100.0f) {
                                 edge = 100.0f;
                             }
-                            func_15035808(2, actorIndex, zone->x, zone->y, zone->z, 0.0f, zone->yaw, zone->halfWidth - edge, zone->halfWidth, 255.0f);
+                            actor_reflection_queue(2, actorIndex, zone->x, zone->y, zone->z, 0.0f, zone->yaw, zone->halfWidth - edge, zone->halfWidth, 255.0f);
                         }
                     } else {
-                        func_15035808(1, actorIndex, actor->x_position, actor->groundY, actor->z_position, 0.0f, 0.0f, 100.0f, 150.0f, 255.0f);
+                        actor_reflection_queue(1, actorIndex, actor->x_position, actor->groundY, actor->z_position, 0.0f, 0.0f, 100.0f, 150.0f, 255.0f);
                     }
                 }
             }

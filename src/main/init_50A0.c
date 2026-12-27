@@ -24,10 +24,10 @@ typedef union SchedulerThread {
 } SchedulerThread;
 
 void func_800037F0(OSThread *, s32, void (*)(void *), void *, void *, s32);
-void func_800039C0(void);
+void video_init(void);
 void osMotorStop(OSPfs *);
 s32 osMotorInit(OSMesgQueue *, OSPfs *, s32);
-void func_800093CC(void);
+void audio_stop_thread(void);
 void osStartThread(OSThread *);
 void osSetThreadPri(OSThread *, s32);
 void osStopThread(OSThread *);
@@ -58,7 +58,7 @@ void scheduler_init(OSMesgQueue *queue) {
     osCreateMesgQueue(&gGraphicsTaskQueue, D_8003B660, 3);
     osCreateMesgQueue(&D_8003B200, D_8003B670, 1);
     osCreateMesgQueue(&gSchedulerQueue, D_8003B680, 8);
-    func_800039C0();
+    video_init();
     osViSetEvent(&gSchedulerQueue, 0, 1);
     func_800237C0(9, &gSchedulerQueue, (OSMesg)1);
     func_800237C0(4, &gSchedulerQueue, (OSMesg)2);
@@ -76,7 +76,7 @@ void func_800051E8(void) {
     osSendMesg(D_8003B230, D_8003B240, 0);
 }
 
-void func_80005218(void) {
+void reset_init(void) {
     osCreateMesgQueue(&D_8003B9D0, D_8003B9E8, 2);
     func_800237C0(14, &D_8003B9D0, (OSMesg)5);
     func_800037F0(&D_8003B9F0.thread, 0x15, D_100052A0, 0, &D_8003B8D0[0x20], 250);
@@ -86,7 +86,7 @@ void func_80005218(void) {
 void func_80005298(void) {
 }
 
-void func_800052A0(void *argument) {
+void reset_thread(void *argument) {
     static u64 resetTime;
     OSMesg message = 0;
     s32 i;
@@ -97,7 +97,7 @@ void func_800052A0(void *argument) {
     gShuttingDown = 1;
     osStopThread(&piThread);
     osStopThread(&D_80031AE0);
-    func_800093CC();
+    audio_stop_thread();
     resetTime = osGetTime();
     __osViInit();
     D_8002AAE0 = 1;

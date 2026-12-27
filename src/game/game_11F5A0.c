@@ -8,7 +8,7 @@
  */
 
 void sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+void sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 
 void level_w2_warboss_update(s32 arg0) {
     f32 temp_fv0;
@@ -33,7 +33,7 @@ void level_w2_warboss_update(s32 arg0) {
         return;
     }
     if (6760000.0f < temp_fv1) {
-        func_100114D0(0, (s32)gActors[arg0].y_position, 0, 0x7FFF,
+        sound_get_listener_volume_and_pan(0, (s32)gActors[arg0].y_position, 0, 0x7FFF,
                        0x4E20, 0x4A38, &sp4C, &sp48, &sp44);
         sp4C += 0x80;
         D_800D98F0 = (random_u32() & 0x7F) + 0x80;

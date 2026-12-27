@@ -847,10 +847,10 @@ void func_1514DE94(Actor *actor) {
                            0xFF, 1);
     actor_attach_effect((s32)effect, (s32)actor, 0x19);
 }
-/* Call context: func_15083FB0: unique active project prototype */
+/* Call context: actor_find_index_by_id: unique active project prototype */
 
 void func_1514DFD0(Actor *arg0) {
-    arg0->parentIndexPlusOne = (s8) (func_15083FB0(9U) + 1);
+    arg0->parentIndexPlusOne = (s8) (actor_find_index_by_id(9U) + 1);
     arg0->unk101 = (u8)(arg0->unk101 | 0x34);
 }
 

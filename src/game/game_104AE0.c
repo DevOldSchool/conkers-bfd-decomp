@@ -112,12 +112,12 @@ s32 func_150535F4(void *);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15059140(void *);
 void func_1505A3A8(f32, void *, f32, f32, u8);
-void func_1506B100(s32, f32, f32);
+void actor_event_play_animation(s32, f32, f32);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_1505C7D8(void *, s32);
 void sound_set_actor_channel2_volume(void *, s32);
 void sound_stop_actor_channel2(s32);
-void func_10010FFC(s32, s32, s32, s32, s32, void *);
+void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
 s32 sound_actor_channel2_is_playing(void *);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -250,7 +250,7 @@ void func_150D7928(Actor *actor) {
             actor->yaw = actor->facingAngle * 0.005493164f;
         }
     } else {
-        func_1506B100(0, 2.0f, 4.0f);
+        actor_event_play_animation(0, 2.0f, 4.0f);
         if (actor->heightAboveGround > 75.0f) {
             if (actor->unk102 < 0x1E) {
                 actor->unk102++;
@@ -269,7 +269,7 @@ void func_150D7928(Actor *actor) {
                     gActors[actor->owner].gravity = 4.0f;
                 }
                 sound_stop_actor_channel2((s32)actor);
-                func_10010FFC(0, 0x51, 0x6D60, 0, 0, actor);
+                sound_start_at_actor(0, 0x51, 0x6D60, 0, 0, actor);
                 actor->health = 0;
             }
         }

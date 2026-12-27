@@ -138,7 +138,7 @@ f32 math_cos(f32);
 f32 math_sin(f32);
 f32 vector_dot(f32 *, f32 *);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 s32 func_150E1570(u8 *, f32, f32, f32, f32, f32, f32, s32, s32);
 void func_150E4550(f32, f32, f32, s32, s32, s32, s32);
 s32 func_1510F8CC(s32);
@@ -241,7 +241,7 @@ void func_150E1D14(void *arg0) {
                         hitAlpha = 1.0f;
                     } else {
                         angle = effect->owner->aimPitch * 200;
-                        func_1505A184(effect->owner->moveAngle - effect->owner->extension->aimYawOffset, 2000.0f, angle * 0.005493164f,
+                        math_heading_offset(effect->owner->moveAngle - effect->owner->extension->aimYawOffset, 2000.0f, angle * 0.005493164f,
                                       &effect->target_x, &effect->target_z, &effect->target_y);
                         effect->target_x += effect->x;
                         effect->target_y += effect->y;

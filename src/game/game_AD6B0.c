@@ -15,14 +15,14 @@ const s32 D_8009BD10[5] = { 0, 1, 2, 3, 4 };
 void func_15080200(void) {
     D_800D1930 = D_800D1928 = D_800D192C = 0;
 }
-void func_15080430(Actor *, s32, s32);
-s32 func_100126E8(u8 *, s32);
+void actor_set_mouth_shape(Actor *, s32, s32);
+s32 voice_read_text(u8 *, s32);
 
-void func_15080228(void) {
+void cutscene_update_lip_sync(void) {
     u8 buffer[0x100];
     s32 var_a2;
 
-    if (func_100126E8(buffer, 0x100) != 0) {
+    if (voice_read_text(buffer, 0x100) != 0) {
         do {
             if (buffer[0] == 0x4C) {
                 var_a2 = buffer[4] & 0x7F;
@@ -33,10 +33,10 @@ void func_15080228(void) {
                 if (var_a2 == 0) {
                     var_a2 = 0x14;
                 }
-                func_15080430(&gActors[D_800D18D0],
+                actor_set_mouth_shape(&gActors[D_800D18D0],
                               buffer[3] - 1, var_a2);
             }
-        } while (func_100126E8(buffer, 0x100) != 0);
+        } while (voice_read_text(buffer, 0x100) != 0);
     }
 }
 s32 guRandom(void);
@@ -74,7 +74,7 @@ void func_15080348(Actor *arg0) {
 void actor_set_expression(Actor *, s32, s32);
 s32 actor_get_expression_count(Actor *);
 
-void func_15080430(Actor *actor, s32 expressionIndex, s32 morphDurationOverride) {
+void actor_set_mouth_shape(Actor *actor, s32 expressionIndex, s32 morphDurationOverride) {
     s32 active;
 
     if (actor != 0) {

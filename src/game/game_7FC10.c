@@ -50,10 +50,10 @@ typedef struct Game7FC10Rider {
     u16 unk_12C;
 } Game7FC10Rider;
 
-void func_1502178C(void *, s32, s32);
+void cutscene_move_actor(void *, s32, s32);
 void func_1504CA60(Actor *);
 s32 func_150535F4(u8 *);
-void func_15056B08(u8 *);
+void actor_run_script_movement(u8 *);
 void func_150585F0(u8 *, f32);
 void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
 void func_15059140(u8 *);
@@ -163,7 +163,7 @@ void func_150528C8(Actor *actor) {
     if (actor->stunned != 0) {
         func_150585F0((u8 *)actor, 0.05f);
     } else {
-        func_15056B08((u8 *)actor);
+        actor_run_script_movement((u8 *)actor);
     }
     actor->yaw = (s16)(actor->facingAngle + 0x4000) * 0.005493164f;
     func_15059140((u8 *)actor);
@@ -174,6 +174,6 @@ void func_150528C8(Actor *actor) {
         actor->unk2E4.w = 0;
     }
     if ((gMultiplayer != 0 && gDebugActorIndex < gPlayerCount) || func_150535F4((u8 *)actor) == 0) {
-        func_1502178C(actor, 0, -1);
+        cutscene_move_actor(actor, 0, -1);
     }
 }

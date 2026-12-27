@@ -154,7 +154,7 @@ typedef struct GameF81BCSpawned {
     GameF81BCMotion motion;
 } GameF81BCSpawned;
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_1000F9D4(s32, s32, s32, s32);
+void sound_update_pan(s32, s32, s32, s32);
 void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void func_151D4DAC(void *, s32, void *, void *, void *, s32, s32, s32, s32);
 void func_150F7F8C(void *arg0, u8 arg1, s32 arg2);
@@ -184,7 +184,7 @@ s32 func_150F78B4(Game78B4Actor *arg0) {
         x = arg0->position.x;
         y = arg0->position.y;
         z = arg0->position.z;
-        func_1000F9D4(sound & 0xFFFF, x, y, z);
+        sound_update_pan(sound & 0xFFFF, x, y, z);
     }
     step = state->speed * dt;
     if (state->flags & 2) {

@@ -87,7 +87,7 @@ PointLight *point_light_create(s32 arg0, s32 arg1, s32 arg2, s32 range, s32 arg4
     }
     return temp_v0;
 }
-void func_1515D69C(void) {
+void point_lights_reset_views(void) {
     PointLight *var_v0;
 
     var_v0 = gPointLights;

@@ -14,5 +14,5 @@ void memory_init(void) {
     ((AllocatorFreeBlock *)gHeapFirstBlock)->nextFree = 0;
     ((AllocatorFreeBlock *)gHeapFirstBlock)->prevFree = 0;
     gHeapFreeHead = gHeapFreeTail = (AllocatorFreeBlock *)gHeapFirstBlock;
-    D_800380B0 = (AllocatorFreeBlock *)gHeapFirstBlock;
+    gHeapLargestBlock = (AllocatorFreeBlock *)gHeapFirstBlock;
 }

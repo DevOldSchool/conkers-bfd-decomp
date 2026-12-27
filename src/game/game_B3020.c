@@ -15,7 +15,7 @@ typedef struct {
 GameB3020Image *asset_load(u32 *, s32, ...);
 s32 func_15085BE8(void);
 
-void func_15085B70(void *arg0) {
+void path_nodes_load(void *arg0) {
     GameB3020Image *image;
 
     image = asset_load(0, 2, 0x19, arg0);

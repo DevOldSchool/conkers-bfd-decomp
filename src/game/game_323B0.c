@@ -6,7 +6,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_multi_function_units.md
  */
 
-void func_15004F00(void) {
+void actor_attachments_reset(void) {
     gActorAttachments = 0;
 }
 void func_15004F10(void) {

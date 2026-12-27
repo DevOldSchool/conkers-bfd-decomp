@@ -536,7 +536,7 @@ s32 spatial_tree_leaf_index(SpatialNode *);
 void visibility_decode_row(s32);
 void func_150F33F8(s32);
 
-void func_1510FC34(s32 arg0) {
+void view_update_leaf(s32 arg0) {
     SpatialNode *node;
     s32 x;
     s32 z;

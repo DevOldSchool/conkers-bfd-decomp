@@ -10,41 +10,41 @@ void func_10023790(OSMesgQueue *, void *, s32);
 void scheduler_init(void *);
 void func_100051E8(void);
 void audio_init(void);
-void func_15000000(void);
-void func_15003570(void);
-void func_150061B0(void);
+void music_init(void);
+void flat_assets_read_sizes(void);
+void serial_init(void);
 void controller_init(void);
-void func_15007A20(void);
+void game_clear_bss(void);
 void game_start_at_level(s16, s16, s16);
 void level_load(void);
 void fades_reset(void);
 void font_load(s16);
 void func_15016588(void);
-void func_15017498(void);
-void func_150186D0(void);
+void player_state_reset(void);
+void game_run_level(void);
 void func_15042D50(void);
-void func_1509C120(void);
+void task_move_done_bits(void);
 void random_set_seed(s32);
 void options_reset(void);
 void menu_init(void);
 void cheat_flags_clear(void);
 
-void func_15007830(void) {
-    func_15007A20();
+void game_main(void) {
+    game_clear_bss();
     D_800D2C28[0] = 0;
     func_10023790(&gGameQueue, D_800BEA28, 0x10);
     D_800BEA68[0][0] = 2;
     D_800BEA68[1][0] = 2;
     D_800BE617 = 0;
     scheduler_init(&gGameQueue);
-    func_15003570();
+    flat_assets_read_sizes();
     gLanguage = 0;
     audio_init();
-    func_15000000();
+    music_init();
     func_15016588();
     cheat_flags_clear();
     gPendingFrames = 0;
-    func_150061B0();
+    serial_init();
     controller_init();
     options_reset();
     font_load(0);
@@ -54,7 +54,7 @@ void func_15007830(void) {
     D_800BEA04 = 0;
     D_800BEA00 = 1;
     D_800BEAAA = 1;
-    func_1509C120();
+    task_move_done_bits();
     while (1) {
         switch (gLevelChange) {
         case 1:
@@ -62,7 +62,7 @@ void func_15007830(void) {
             menu_init();
             /* fallthrough */
         case 2:
-            func_15017498();
+            player_state_reset();
             if (gMenuScreen == 2) {
                 random_set_seed(0x81280783);
             }
@@ -77,6 +77,6 @@ void func_15007830(void) {
         }
         func_100051E8();
         D_800BE9E8 = 0;
-        func_150186D0();
+        game_run_level();
     }
 }

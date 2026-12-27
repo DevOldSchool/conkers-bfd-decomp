@@ -39,7 +39,7 @@ VideoMode D_8002ABE0 = {
     { { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 }, { 0x248, 0x400, 0x003D01E8, 0x000E0204, 2 } },
 };
 
-void func_800039C0(void) {
+void video_init(void) {
     gScreenWidth = 0x124;
     gScreenHeight = 0xD8;
     D_800380A0 = (f32)gScreenWidth / 292.0f;

@@ -1525,7 +1525,7 @@ ASSERT(SIZEOF(.game_rodata_981e0_664) == 0x80,
        "game_981E0 literals at 8009A094 extent changed")
 
 ASSERT(SIZEOF(.game_rodata_entrypoint) == 0x14, "entrypoint table extent changed")
-ASSERT(SIZEOF(.game_rodata_2df70) == 0xA0, "game_2DF70 func_15000AD0 table extent changed")
+ASSERT(SIZEOF(.game_rodata_2df70) == 0xA0, "game_2DF70 sky_init_level table extent changed")
 __game_rodata_2df70_payload_size = 0x9C;
 ASSERT(SIZEOF(.game_rodata_30e90) == 0x8, "game_30E90 literal extent changed")
 ASSERT(SIZEOF(.game_rodata_32740) == 0x14, "game_32740 constant pool extent changed")

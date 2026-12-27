@@ -67,7 +67,7 @@ void func_150345E4(s32 arg0) {
     }
 }
 
-void func_15034728(Actor *arg0) {
+void actor_hide_joints(Actor *arg0) {
     s32 count;
     s32 i;
     s32 row;
@@ -76,7 +76,7 @@ void func_15034728(Actor *arg0) {
     f32 (*matrix)[4];
 
     if (arg0->jointMatrices != 0 && arg0->hiddenJoints != 0) {
-        count = func_1502DB20(arg0->id) - 1;
+        count = model_get_joint_count(arg0->id) - 1;
         matrices = arg0->jointMatrices;
         i = 31;
         if (count < 31) {
@@ -95,7 +95,7 @@ void func_15034728(Actor *arg0) {
     }
 }
 
-void func_150347E8(void) {
+void actors_hide_joints(void) {
     Actor *actor;
     Actor *end;
 
@@ -104,7 +104,7 @@ void func_150347E8(void) {
         end = &D_800D121C;
         do {
             if ((actor->interaction_state != 0) && (actor->hiddenJoints != 0)) {
-                func_15034728(actor);
+                actor_hide_joints(actor);
             }
             actor++;
         } while (actor != end);

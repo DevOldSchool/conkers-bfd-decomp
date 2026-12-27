@@ -61,7 +61,7 @@ void level_w1_dino_arena_update(s32 arg0) {
 }
 void func_150CDB6C(s32);
 
-void func_150C851C(s32 target) {
+void texture_swings_set_target(s32 target) {
     s32 base;
     s32 range;
     s32 i;

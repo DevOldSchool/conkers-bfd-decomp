@@ -2580,7 +2580,7 @@ typedef struct {
     u16 sound;
 } GameCoreSoundHandle;
 
-void func_10010FFC(s32, s32, s32, s32, s32, void *);
+void sound_start_at_actor(s32, s32, s32, s32, s32, void *);
 void sound_stop(s32, void *);
 
 s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
@@ -2609,7 +2609,7 @@ s32 func_15033BDC(GameCoreSoundHandle *arg0, s32 arg1, s32 *arg2,
                     sound = (random_u32() & 3) + 0x444;
                 }
                 if (sound != -1) {
-                    func_10010FFC(0, sound, 0x5DC0, 0, 0, actor);
+                    sound_start_at_actor(0, sound, 0x5DC0, 0, 0, actor);
                 }
                 owner->unk_38 = actor->animationId.uh;
             } else {

@@ -154,7 +154,7 @@ f32 fabsf(f32);
 f32 sqrtf(f32);
 #pragma intrinsic(fabsf, sqrtf)
 s32 sound_pick_variant(s32, s32);
-void func_1502178C(void *, s32, s32);
+void cutscene_move_actor(void *, s32, s32);
 void func_1502EA0C(Actor *, s32, s32, s32, s32, s32);
 void func_1502EA50(Actor *);
 void func_1504BA38(void *);
@@ -174,7 +174,7 @@ s32 actor_take_hit(void *, s32, u16, s32);
 void actor_collide_with_actors(void *, s32);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void func_1506AF74(void);
-void func_1506B100(s32, f32, f32);
+void actor_event_play_animation(s32, f32, f32);
 void func_1506D538(void);
 void func_1506E5FC(void);
 void func_1506E8D8(void);
@@ -195,15 +195,15 @@ void func_1504BC38(void *);
 void func_1504BE2C(void *, u16 *, f32 *, s8 *);
 void func_15052260(void *);
 void func_15055E50(void *, s32);
-void func_15056B08(void *);
+void actor_run_script_movement(void *);
 u8 actor_turn_towards(void *, u8, u16);
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 void func_1505A9AC(void *, f32);
 s32 func_1505C7D8(void *, s32);
 void func_1505F298(void *, u16 *);
 void actor_play_sound(s32, void *);
 void func_15063168(void *);
-s32 func_1506E46C(void *, s32 *, s32);
+s32 actor_event_resolve_sound(void *, s32 *, s32);
 void player_die(void *, s32);
 void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
@@ -260,7 +260,7 @@ void player_update(Actor *arg0) {
     ((Game79F10ActorState *)arg0->extension)->unk_1B3 = 0;
     if (arg0->extension->computerControlled != 0) {
         if (arg0->stunned == 0) {
-            func_15056B08(arg0);
+            actor_run_script_movement(arg0);
         }
         savedInput = *gActorPad;
         gActorPad->stick_x = ((Game79F10ActorState *)arg0->extension)->unk_85;
@@ -1002,7 +1002,7 @@ void player_update(Actor *arg0) {
                     bounce = (drop * 0.06f) + 6.0f;
                     arg0->y_velocity = bounce;
                     arg0->xz_velocity = 3.0f;
-                    func_1505A184(arg0->moveAngle, drop, 0.0f, &dropX, &dropZ, &dropY);
+                    math_heading_offset(arg0->moveAngle, drop, 0.0f, &dropX, &dropZ, &dropY);
                     ((Game79F10ActorState *)arg0->extension)->unk_28 = dropX + D_800CC270;
                     ((Game79F10ActorState *)arg0->extension)->unk_2C = dropZ + D_800CC274;
                     ((Game79F10ActorState *)arg0->extension)->unk_30 = 2;
@@ -1051,7 +1051,7 @@ void player_update(Actor *arg0) {
                     heading += gActorCameraYaw;
                     arg0->counter2 = 1;
                     actor_turn_towards(arg0, 6, heading);
-                    func_1505A184(heading, speed, 0.0f, &moveX, &moveZ, &moveY);
+                    math_heading_offset(heading, speed, 0.0f, &moveX, &moveZ, &moveY);
                     arg0->extraVelocity2X += (moveX - arg0->extraVelocity2X) * 0.1f;
                     arg0->extraVelocity2Z += (moveZ - arg0->extraVelocity2Z) * 0.1f;
                     arg0->moveAngle = arg0->facingAngle;
@@ -1150,7 +1150,7 @@ void player_update(Actor *arg0) {
             arg0->x_position += (((Game79F10ActorState *)arg0->extension)->unk_28 - arg0->x_position) * 0.2f;
             arg0->z_position += (((Game79F10ActorState *)arg0->extension)->unk_2C - arg0->z_position) * 0.2f;
         }
-        func_1502178C(arg0, 0, -1);
+        cutscene_move_actor(arg0, 0, -1);
         actor_apply_gravity(arg0);
         actor_collide_with_actors(arg0, gDebugActorIndex);
         if ((D_800CC26C != 0) && (((Game79F10ActorState *)arg0->extension)->unk_8 <= 0) && (arg0->carriedActor == 0)) {
@@ -1188,7 +1188,7 @@ void player_update(Actor *arg0) {
                     f32 gain;
 
                     // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): offsetX holds the
-                    // height difference, the reach, the X offset func_1505A184 writes and the push speed; offsetZ holds
+                    // height difference, the reach, the X offset math_heading_offset writes and the push speed; offsetZ holds
                     // the followed actor's speed, then the Z offset. The ROM shows both homes: it stores the first
                     // values to 0xD8(sp) at 0x1504F888, 0x1504F89C and 0x1504F8C8 and to 0xD4(sp) at
                     // 0x1504F918-0x1504F924, the slots it reads the two offsets from below.
@@ -1228,7 +1228,7 @@ void player_update(Actor *arg0) {
                         push = gActors[D_800CC26C].unk224 * 0.01f;
                     }
                     if (follow != 0) {
-                        func_1505A184(arg0->moveAngle, offsetX, 0.0f, &offsetX, &offsetZ, &offsetY);
+                        math_heading_offset(arg0->moveAngle, offsetX, 0.0f, &offsetX, &offsetZ, &offsetY);
                         arg0->x_position += (gActors[D_800CC26C].x_position - offsetX + gActors[D_800CC26C].unk_BC - arg0->x_position) * blend;
                         arg0->z_position += (gActors[D_800CC26C].z_position - offsetZ + gActors[D_800CC26C].unk148 - arg0->z_position) * blend;
                         gActors[D_800CC26C].moveAngle = arg0->moveAngle;
@@ -1256,7 +1256,7 @@ void player_update(Actor *arg0) {
         func_15063168(arg0);
     }
     arg0->yaw = (arg0->facingAngle + 0x4000) * 0.005493164f;
-    func_1502178C(arg0, 0, -1);
+    cutscene_move_actor(arg0, 0, -1);
     startX = arg0->x_position;
     startZ = arg0->z_position;
     if (!(arg0->noShoveFlags & 0x8000)) {
@@ -1587,7 +1587,7 @@ void player_update(Actor *arg0) {
             arg0->counter3 = 0;
             arg0->unkA9 = 0;
             if ((((Game79F10ActorState *)arg0->extension)->unk_95 == 0) && (arg0->health != 0)) {
-                func_1506B100(0xD1, 2.0f, splash);
+                actor_event_play_animation(0xD1, 2.0f, splash);
                 arg0->disable_run = 0;
             }
             if (arg0->health == 0) {
@@ -1649,7 +1649,7 @@ void player_update(Actor *arg0) {
             s32 sound;
 
             sound = 0x2007E5;
-            if (func_1506E46C(arg0, &sound, 1) != 0) {
+            if (actor_event_resolve_sound(arg0, &sound, 1) != 0) {
                 actor_play_sound(sound, arg0);
             }
         }

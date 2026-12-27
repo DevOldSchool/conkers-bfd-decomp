@@ -38,15 +38,15 @@ void game_start_at_level(s16 arg0, s16 arg1, s16 arg2) {
 void func_150006E0(s32);
 void func_15000AC0(void);
 void func_15002F40(s32);
-void func_15002FB4(s32);
-void func_15003668(s32);
-void func_150038A0(void);
+void level_load_header(s32);
+void collision_load_level(s32);
+void collision_build_trees(void);
 void func_150039B0(s32);
 void func_15004574(void);
 void func_15004D50(void);
-void func_15004E00(void);
-void func_15004E80(void);
-void func_15004F00(void);
+void detached_parts_reset(void);
+void actor_matrices_alloc(void);
+void actor_attachments_reset(void);
 void func_15004F10(void);
 void func_150081E4(void);
 void cutscene_init_level(s32);
@@ -59,7 +59,7 @@ void func_15008DD0(void);
 void func_15009150(s32);
 void lights_reset(void);
 void func_150092DC(void);
-void func_1500BE68(void);
+void ground_sprites_reset(void);
 void model_resources_reset(void);
 void effects_init_level(s32);
 void func_1500E70C(s32);
@@ -70,7 +70,7 @@ void zones_run_init(void);
 void func_15015910(void);
 void display_list_alloc(void);
 void actors_reset(void);
-void func_15016370(void);
+void players_reset_size(void);
 void zones_load_pillars(s32);
 void func_15016500(void);
 void func_15016670(void);
@@ -82,21 +82,21 @@ void task_start_level_scripts(void);
 void views_init(s32, s32);
 void func_1501B640(s32);
 void controllers_schedule_read(void);
-void func_1501C53C(void);
-void func_1501CC3C(void);
+void rumble_stop_all(void);
+void microcode_load(void);
 void func_1502AAF0(void);
 void func_1502AAF8(s32);
 void func_15044370(void);
 void respawn_play_cutscene(s32, s32);
 s32 respawn_find_checkpoint(s32);
 void func_15080200(void);
-void func_15085B70(void *);
+void path_nodes_load(void *);
 void task_run_scripts(s32);
 s32 level_allows_saving(void);
 void save_update_checkpoint(void);
-void func_1510B070(s32);
+void views_set_clip_planes(s32);
 void func_1511F980(void);
-void func_15125690(void *, s32);
+void camera_set_snap_frames(void *, s32);
 void fog_init_level(s32);
 void wipe_start_opening(s32);
 void func_15187F90(void);
@@ -107,18 +107,18 @@ s8 player_get_count(void);
 void func_100014C4(s32);
 void framebuffer_fill(s32, s32, s32);
 void memory_free_temporary(void);
-void func_1000F248(s32);
-void func_10011FEC(void);
-void func_100125CC(s32);
-void func_150000B0(void);
-void func_15000AD0(s32);
-void func_150031EC(s32);
-void func_150039E0(s32, s32);
-void func_150045C4(s32);
+void sound_init_level(s32);
+void sound_reset_filters(void);
+void voice_stop_for_level(s32);
+void music_start_level(void);
+void sky_init_level(s32);
+void level_load_model(s32);
+void placed_objects_load(s32, s32);
+void placed_objects_init(s32);
 void cameras_init_level(s32, s32);
 void func_1500C1E0(void);
 void func_150169A0(s32);
-void func_15017930(s32);
+void zones_load(s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
 void menu_characters_reset(void);
@@ -135,7 +135,7 @@ void level_load(void) {
         gLevelStartKind = 1;
     }
     memory_free_temporary();
-    func_15002FB4(gNextLevel);
+    level_load_header(gNextLevel);
     switch (gNextLevel) {
     case LEVEL_WMP_HEIST:
     case LEVEL_WMP_TANK:
@@ -201,61 +201,61 @@ void level_load(void) {
         player_set_stat(0, 5, 3);
     }
     func_15002F40(gLevel);
-    func_1501C53C();
+    rumble_stop_all();
     display_list_alloc();
     actors_reset();
-    func_15017930(gLevel);
+    zones_load(gLevel);
     func_15016500();
     views_init(D_800BE9E8, 1);
     shared_model_reset();
     fades_reset();
     func_15000AC0();
     func_15012780();
-    func_1500BE68();
+    ground_sprites_reset();
     func_15044370();
     func_15016670();
-    func_15004F00();
-    func_15004E80();
+    actor_attachments_reset();
+    actor_matrices_alloc();
     task_start_level_scripts();
     fog_init_level(gLevel);
     func_1502AAF0();
     func_1502AAF8(gLevel);
-    func_150031EC(gLevel);
-    func_150039E0(gLevel, 1);
+    level_load_model(gLevel);
+    placed_objects_load(gLevel, 1);
     func_15004574();
     func_1511F980();
-    func_15003668(gLevel);
-    func_150038A0();
+    collision_load_level(gLevel);
+    collision_build_trees();
     func_150039B0(gLevel);
     func_15017578(gLevel);
-    func_150045C4(gLevel);
+    placed_objects_init(gLevel);
     cutscene_init_level(gLevel);
-    func_150000B0();
-    func_1000F248(gLevel);
-    func_100125CC(gLevel);
-    func_10011FEC();
+    music_start_level();
+    sound_init_level(gLevel);
+    voice_stop_for_level(gLevel);
+    sound_reset_filters();
     controllers_schedule_read();
     effect_lists_reset(1);
     func_15008930(1);
     respawn_load_points(gLevel);
     func_150169A0(gLevel);
     cameras_init_level(gLevel, resource);
-    func_15016370();
+    players_reset_size();
     func_150006E0(gLevel);
-    func_1510B070(0);
+    views_set_clip_planes(0);
     for (i = 0; i <= gViewLastIndex; i++) {
-        func_15125690(&gCameras[i], 1);
+        camera_set_snap_frames(&gCameras[i], 1);
     }
     func_1500E70C(gLevel);
     zones_load_pillars(gLevel);
     func_150092DC();
-    func_15000AD0(gLevel);
+    sky_init_level(gLevel);
     if (gLevel == LEVEL_FRONTEND) {
         menu_characters_reset();
     }
     effects_init_level(gLevel);
     func_15009150(gLevel);
-    func_15085B70((void *)gLevel);
+    path_nodes_load((void *)gLevel);
     func_15008DD0();
     func_1501B640(0);
     func_15080200();
@@ -264,7 +264,7 @@ void level_load(void) {
     func_15004F10();
     func_1501748C(gPlayerMask);
     func_1500C1E0();
-    func_15004E00();
+    detached_parts_reset();
     func_15004D50();
     cutscene_start_pending();
     if (gMultiplayer == 0) {
@@ -296,7 +296,7 @@ void level_load(void) {
         gWipeOpenOnLoad = 0;
     }
     hud_reset();
-    func_1501CC3C();
+    microcode_load();
     for (i = 0; i < 25; i++) {
         if ((gActors[i].interaction_state != 0) && (gActors[i].playerIndex != 0xFF)) {
             zone_check_actor(&gActors[i]);
@@ -315,10 +315,10 @@ void func_150081E4(void) {
     s32 i;
 
     D_800D3668 = 0;
-    D_800CBE00 = NULL;
+    gTriggerVolumes = NULL;
     gFlares = NULL;
     for (i = 0; i < 2; i++) {
-        D_800DF7C8[i] = NULL;
+        gMotionTrails[i] = NULL;
     }
     gFallingHealthPieces = NULL;
     gAirGauge.displayList = 0;

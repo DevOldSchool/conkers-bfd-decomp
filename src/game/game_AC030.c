@@ -663,7 +663,7 @@ void func_1507FC2C(void *arg0) {
         flags = 0;
     }
     if (flags & 0x10) {
-        fade = D_800418B0[D_800419A0][0];
+        fade = gMusicBeatLevels[gMusicBeatPlayer][0];
         if (fade >= 0.0f) {
             light = ((Actor *)arg0)->animation;
             light->animationTime = light->duration * (32768.0f - fade) / 32768.0f;

@@ -188,7 +188,7 @@ s32 actor_can_update_blink(Actor *actor) {
 /* The expression timer retains its 0xFFFE/0xFFFF sentinel meanings; 0xFFFE also skips the blink update.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
-void func_1507E73C(Actor *actor) {
+void actor_update_expression(Actor *actor) {
     s32 t;
 
     if (actor->drawType != 2) {
@@ -213,7 +213,7 @@ void func_1507E73C(Actor *actor) {
         }
     }
 }
-void func_1507E7E4(Actor *actor, u8 expression, u8 priority, u16 timer, s32 morphDuration) {
+void actor_set_timed_expression(Actor *actor, u8 expression, u8 priority, u16 timer, s32 morphDuration) {
     ModelExpression *previous;
 
     if ((expression == actor->expression) && (priority == actor->expressionPriority) &&
@@ -317,13 +317,13 @@ void actor_dispatch_expression_action(Actor *actor, s32 actionSelector, s32 acti
         }
     }
 }
-void func_1507E7E4(Actor *, u8, u8, u16, s32);
+void actor_set_timed_expression(Actor *, u8, u8, u16, s32);
 
 /* Descriptive role: actor_restore_default_expression.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
 void actor_restore_default_expression(Actor *actor) {
-    func_1507E7E4(actor, actor->defaultExpression, 3, 0xFFFF, 0xA);
+    actor_set_timed_expression(actor, actor->defaultExpression, 3, 0xFFFF, 0xA);
     actor->expressionPriority = 0;
     actor->expressionTimer = 0;
     if (actor->blinkCode[0] >= 0xA) {
@@ -335,16 +335,16 @@ void actor_restore_default_expression(Actor *actor) {
         actor->blinkControl[1] = 0;
     }
 }
-void func_1507EB4C(Actor *arg0, s32 arg1);
+void actor_set_default_expression(Actor *arg0, s32 arg1);
 
 /* Descriptive role: actor_set_default_expression_zero.
  * Evidence: docs/evidence/assets/naming/character_expression_semantics.md.
  */
 void actor_set_default_expression_zero(Actor *actor) {
-    func_1507EB4C(actor, 0);
+    actor_set_default_expression(actor, 0);
 }
 
-void func_1507EB4C(Actor *actor, s32 defaultExpression) {
+void actor_set_default_expression(Actor *actor, s32 defaultExpression) {
     if (defaultExpression != actor->defaultExpression) {
         actor->defaultExpression = (u8)defaultExpression;
         actor_restore_default_expression(actor);

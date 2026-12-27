@@ -12,11 +12,11 @@
  * Candidates: game_139FC0, game_13AAE0 or game_13ABD0, the three units linked between game_139410 and
  * game_13AE20, none of which has .rodata of its own or reads the tables (game_139FC0 works on the arrays
  * that the reader fills from them), or an object of its own.
- * Read by: game_2DDF0 (func_15000940).
+ * Read by: game_2DDF0 (views_reset_tint).
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* The view tint presets. func_15000940 takes the row of the level's viewTint, which names a row in each of
+/* The view tint presets. views_reset_tint takes the row of the level's viewTint, which names a row in each of
  * the three tables after it: rate, amplitude and base of the pulsing tint. The reader does not bound the
  * index; seven rows are what the other tables hold and what fits, and an eighth row of zeros is possible. */
 const u8 D_800A2CD0[7][3] = { { 0, 0, 0 }, { 0, 1, 1 }, { 0, 2, 2 }, { 0, 3, 3 }, { 0, 4, 4 }, { 0, 5, 5 }, { 0, 6, 6 } };

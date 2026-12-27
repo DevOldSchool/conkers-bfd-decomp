@@ -32,7 +32,7 @@ void osViSwapBuffer(void *);
 void scheduler_finish_graphics_task(void);
 
 void scheduler_start_next_graphics_task(void);
-void func_80004FE0(void);
+void scheduler_try_finish_graphics_task(void);
 void osSpTaskLoad(OSTask *);
 void osSpTaskStartGo(OSTask *);
 u32 osAiGetStatus(void);
@@ -41,7 +41,7 @@ u32 osSpTaskYielded(OSTask *);
 void osSpTaskYield(void);
 void func_80024BC0(OSMesgQueue *);
 
-void func_800049E0(void *arg0) {
+void scheduler_thread(void *arg0) {
     void *message;
     SchedulerClient *client;
     u64 delay;
@@ -113,14 +113,14 @@ void func_800049E0(void *arg0) {
             } else {
                 D_8003A583 = 0;
                 if (D_8003A584 == 1) {
-                    func_80004FE0();
+                    scheduler_try_finish_graphics_task();
                 }
             }
             break;
         case 1:
             D_8003A584 = 1;
             if (D_8003A583 == 0) {
-                func_80004FE0();
+                scheduler_try_finish_graphics_task();
             }
             break;
         case 3:
@@ -143,7 +143,7 @@ void func_800049E0(void *arg0) {
     }
 }
 void scheduler_start_graphics_task(void);
-void func_80004FE0(void);
+void scheduler_try_finish_graphics_task(void);
 void *osViGetCurrentFramebuffer(void);
 void *osViGetNextFramebuffer(void);
 
@@ -167,7 +167,7 @@ void scheduler_start_next_graphics_task(void) {
             scheduler_start_graphics_task();
         }
     } else if (gGraphicsTaskState == 6) {
-        func_80004FE0();
+        scheduler_try_finish_graphics_task();
     }
 }
 void osSpTaskLoad(OSTask *);
@@ -190,7 +190,7 @@ void scheduler_start_graphics_task(void) {
         osSendMesg(D_8003B230, D_8003B240, 0);
     }
 }
-void func_80004FE0(void) {
+void scheduler_try_finish_graphics_task(void) {
     if ((s32)gRetraceCount <= 0) {
         gGraphicsTaskState = 6;
         return;

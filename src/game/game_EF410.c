@@ -733,7 +733,7 @@ void func_150C3230(Actor *actor) {
 
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void func_1505A3A8(f32, void *, f32, f32, u8);
-void func_15056B08(u8 *);
+void actor_run_script_movement(u8 *);
 void func_150562FC(u8 *);
 void func_15059140(u8 *);
 u16 math_heading(f32, f32, s32);
@@ -777,7 +777,7 @@ void func_150C3574(Actor *arg0) {
         rate = 1.5f;
     }
     rate *= 0.75f;
-    func_15056B08((u8 *)arg0);
+    actor_run_script_movement((u8 *)arg0);
     if (arg0->carrierActor != 0) {
         func_150562FC((u8 *)arg0);
     }

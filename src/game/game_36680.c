@@ -865,7 +865,7 @@ void func_1500BE40(s32 arg0) {
 }
 /* Call context: func_1500BE40: unique active project prototype */
 
-void func_1500BE68(void) {
+void ground_sprites_reset(void) {
     D_800DDD1C = 0;
     D_8008CEB0 = 0;
     D_800DDC04 = D_800DDC00 = D_800DDC08 = 0;
@@ -885,8 +885,8 @@ void ground_sprites_create(void) {
     s16 *phase;
     u8 *frames;
 
-    func_1500BE68();
-    if (gSceneHeader->maxGroundSprites != 0 && (gLevel != LEVEL_THE_WINDMILL || D_80038080 != 0) && gLevel != LEVEL_FRONTEND) {
+    ground_sprites_reset();
+    if (gSceneHeader->maxGroundSprites != 0 && (gLevel != LEVEL_THE_WINDMILL || gMemoryExpanded != 0) && gLevel != LEVEL_FRONTEND) {
         i = 0;
         choice = (Game36680ResourceChoice *)D_800BE4A0;
         for (; i < 15; i++) {

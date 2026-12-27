@@ -72,16 +72,16 @@ void bzero(void *, s32);
 s32 func_1504C8BC(void *);
 void func_1504AF10(Game77BE0AttachmentActor *, s32, s32);
 void actor_remove(u8 *, s32);
-void func_15061B4C(void);
+void actors_scroll_textures(void);
 void player_lose_life(s32);
-void func_1507E73C(Actor *);
+void actor_update_expression(Actor *);
 void func_15080C64(void);
-void func_1508295C(s32, s32, s32);
+void spawns_update(s32, s32, s32);
 void player_set_stat(s16, s16, s32);
 void zone_check_actor(void *);
 void func_150A278C(void *);
 
-void func_1504A730(void) {
+void actors_update(void) {
     s32 i;
     Actor *p;
     s32 result;
@@ -93,7 +93,7 @@ void func_1504A730(void) {
     D_800CC250 += gFrameSteps;
     gDebugActorIndex = 0;
     D_800CC2BC = 0;
-    func_1508295C(gLevel, 0, 0);
+    spawns_update(gLevel, 0, 0);
     D_800CC2B8 ^= 1;
     for (i = 0; i < 25; i++) {
         p = &gActors[i];
@@ -184,7 +184,7 @@ void func_1504A730(void) {
             }
         }
         if (p->interaction_state != 0) {
-            func_1507E73C(p);
+            actor_update_expression(p);
             func_1504AF10((Game77BE0AttachmentActor *)p, 0, 0);
             if (i < gPlayerCountWithBots && gRespawnAfterDeath == 0) {
                 player_set_stat(p->playerIndex, 5, p->health);
@@ -230,7 +230,7 @@ void func_1504A730(void) {
             }
         }
     }
-    func_15061B4C();
+    actors_scroll_textures();
     func_15080C64();
     gActorCurrent = gActors;
     gDebugActorIndex = 0;
@@ -239,7 +239,7 @@ void func_1504A730(void) {
 void bzero(void *, s32);
 void func_150ED578(void *);
 
-void func_1504ADD0(void) {
+void actors_update_late(void) {
     s32 i;
     u8 *p;
     OSContPad sp48;
@@ -528,8 +528,8 @@ void func_1504BA38(Actor *arg0) {
     }
     arg0->targetRootOffsetY = (entry[0] - arg0->xz_velocity) * (entry[1] * 0.1f);
 }
-void func_1506EBC0(void);
-void func_1507490C(void);
+void actor_event_drop_carried(void);
+void actor_event_set_carried_script(void);
 
 void func_1504BAF0(Actor *arg0) {
     s16 temp_v0;
@@ -542,10 +542,10 @@ void func_1504BAF0(Actor *arg0) {
         if ((temp_v1->carrierActor >= 0x64) &&
             ((temp_v0_2 = temp_v1->id, temp_v0_2 == 0xA8) || (temp_v0_2 == 0xA9))) {
             gActorEventParameter = 3;
-            func_1507490C();
+            actor_event_set_carried_script();
         }
     }
-    func_1506EBC0();
+    actor_event_drop_carried();
 }
 extern void func_1504BAF0(Actor *arg0);
 extern void actor_play_animation(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, s32 arg6);
@@ -955,7 +955,7 @@ void func_1504C9E4(Actor *arg0, s8 aimPitch, u8 arg2) {
 
 /*
  * This unit's .data section, 0x80086000-0x800860C0 (maintainer ruling 2026-12-12, one end fixed: only its
- * start is fixed by a reference; the end is game_83300's first read at 0x800860C0). func_1504A730 calls the level's
+ * start is fixed by a reference; the end is game_83300's first read at 0x800860C0). actors_update calls the level's
  * callbacks before and after each actor's update, and between them the callback of the actor's interaction
  * state; game_43760 clears the first word, and game_49D30 calls entries 4 and 27 of the state table.
  * The state table has 43 entries: func_15053430 of game_808E0 stores state 0x2A, so entry 42 is used, and the

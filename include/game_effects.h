@@ -1356,7 +1356,7 @@ typedef struct Game15D730FallPayload {
 } Game15D730FallPayload;
 
 /* Two bytes copied as one halfword: the hiddenParts bit of each side in D_800A1810 (func_150F16DC),
- * a byte per kind of flare in D_8008D004, D_8008D008 and D_8008D00C (func_1517E28C). */
+ * a byte per kind of flare in D_8008D004, D_8008D008 and D_8008D00C (flares_draw). */
 typedef union { u16 word; u8 bytes[2]; } Game11D830Flags;
 
 /* D_800AAF40: the resource ids of seven burst pieces; func_151CFA4C copies the whole struct and reads ids[i]. */

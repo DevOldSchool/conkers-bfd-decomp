@@ -1989,7 +1989,7 @@ typedef struct {
     Game145740Node *node;
 } Game145740Actor;
 
-void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
+void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
 void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
                    Vec3f *arg2, Vec3f *arg3, f32 arg4) {
@@ -2024,7 +2024,7 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
     }
     yawRadians = yaw * 0.0000958738f;
     pitchRadians = pitch * 0.017453292f;
-    func_1505A184(yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
+    math_heading_offset(yaw, 2000.0f, pitch, &arg1->x, &arg1->z, &arg1->y);
     if (arg2 != NULL) {
         arg2->y = cosf(pitchRadians) * 1000.0f;
         radius = sinf(pitchRadians) * 1000.0f;

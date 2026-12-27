@@ -8,7 +8,7 @@
 
 void bzero(void *arg0, s32 arg1);
 
-void func_15007A20(void) {
-    bzero(&D_800B0DC0, (u8 *)&gCheatFlags - (u8 *)&D_800B0DC0);
+void game_clear_bss(void) {
+    bzero(&gCollisionTriangleEnd, (u8 *)&gCheatFlags - (u8 *)&gCollisionTriangleEnd);
     bzero(&D_80044B20, 0x3E000);
 }

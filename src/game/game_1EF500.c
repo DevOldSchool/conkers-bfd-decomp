@@ -20,9 +20,9 @@ typedef struct Game1C2050Owner {
 } Game1C2050Owner;
 
 void music_post_cue(u32, s32);
-s32 func_100114D0(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
+s32 sound_get_listener_volume_and_pan(s32, s32, s32, s32, s32, s32, s32 *, s32 *, s32 *);
 s32 func_1510F8CC(s32);
-s32 func_1000B060(f32, f32, u32);
+s32 sound_get_direction_pan(f32, f32, u32);
 
 void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
                     Vec3f *arg2, s32 arg3, f32 arg4) {
@@ -35,7 +35,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
     if (arg0 != 0) {
         if (gMultiplayer != 0 || (player = arg0->player) == 0) {
             if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13 || gSceneHeader->music.tracks[0].id == 0x4D || gSceneHeader->music.tracks[0].id == 0x85 || gSceneHeader->music.tracks[0].id == 0x93) {
-                func_100114D0((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
+                sound_get_listener_volume_and_pan((s32)arg1->x, (s32)arg1->y, (s32)arg1->z,
                     0x7FFF, 0x3E8, 0x64, &pan, &volume, 0);
                 if ((u32)volume >= 0x1001U) {
                     volume = (u32)volume >> 7;
@@ -46,7 +46,7 @@ void func_151C2050(Game1C2050Owner *arg0, Vec3f *arg1,
             if (gSceneHeader->music.tracks[0].id == 0x24 || gSceneHeader->music.tracks[0].id == 0x13) {
                 intensity = 255.0f - arg4 * 0.1f;
                 if (intensity > 16.0f) {
-                    direction = func_1000B060(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
+                    direction = sound_get_direction_pan(arg2->x, arg2->z, (u32)(player->angle * 40.743664f));
                     music_post_cue(8, (func_1510F8CC(arg3) + 1) | ((s32)intensity << 8) | (direction << 16));
                 }
             }
@@ -208,7 +208,7 @@ typedef struct {
     u16 sound, range;
 } Game1C2734Sound;
 
-s32 func_1000A420(s32, s32, s32, f32, s32, s32, s32, s32, s32,
+s32 sound_get_attenuation(s32, s32, s32, f32, s32, s32, s32, s32, s32,
                   s32 *, s32 *, s32 *);
 s32 sound_is_playing(u16);
 void sound_set_parameter(u16, s16, s32);
@@ -274,7 +274,7 @@ s8 func_151C2734(BeamEffect *arg0) {
         }
         if (selected != NULL) {
             pan = 0x40;
-            func_1000A420(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
+            sound_get_attenuation(arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, selected->viewYaw,
                           arg0->position.x - selected->position.x, arg0->position.y - selected->position.y,
                           arg0->position.z - selected->position.z, 10000, 9999, &pan, &attenuation, NULL);

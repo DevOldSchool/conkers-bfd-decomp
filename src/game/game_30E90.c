@@ -44,12 +44,12 @@ void *memory_alloc(s32, s32, s32, s32);
 s32 asset_load_relocated(u32 *, s32, s32 *, s32, ...);
 s32 asset_load_path(s32 *, s32, ...);
 s32 display_list_load_textures(s8 *, s32, s32, s32, s16 **);
-void func_15004AAC(PlacedObject *, s32);
+void placed_object_fit_radius(PlacedObject *, s32);
 s32 placed_object_choose_id(s32);
-void func_15004CE0(s8 *, s32);
+void display_list_relocate_lights(s8 *, s32);
 
 
-void func_150039E0(s32 level, s32 arg1) {
+void placed_objects_load(s32 level, s32 arg1) {
     s32 index;
     s32 other;
     s32 type;
@@ -73,20 +73,20 @@ void func_150039E0(s32 level, s32 arg1) {
     flagged = 0;
     D_800BE2A0 = D_800BE2A2 = D_800BE2A4 = 0;
     size = asset_load_path((s32 *)&entries, 2, 0xB, level);
-    D_800DBF00 = size / sizeof(Game30E90Entry);
-    gPlacedObjectCount = D_800DBF00;
-    D_800DBF98 = (u32)asset_load_path((s32 *)&extraEntries, 3, 0xC, level, 2) / sizeof(Game30E90Entry);
-    gPlacedObjectCount += D_800DBF98;
+    gPlacedObjectLevelCount = size / sizeof(Game30E90Entry);
+    gPlacedObjectCount = gPlacedObjectLevelCount;
+    gPlacedObjectExtraCount = (u32)asset_load_path((s32 *)&extraEntries, 3, 0xC, level, 2) / sizeof(Game30E90Entry);
+    gPlacedObjectCount += gPlacedObjectExtraCount;
     gPlacedObjects = memory_alloc(gPlacedObjectCount * sizeof(PlacedObject), 1, 2, 0);
     if (gPlacedObjects == NULL) {
         gPlacedObjectCount = 0;
-        D_800DBF98 = 0;
-        D_800DBF00 = 0;
+        gPlacedObjectExtraCount = 0;
+        gPlacedObjectLevelCount = 0;
         return;
     }
     list = entries;
     for (index = 0; index < gPlacedObjectCount; index++) {
-        if (index == D_800DBF00) {
+        if (index == gPlacedObjectLevelCount) {
             list = &extraEntries[-index];
         }
         match = 0;
@@ -143,7 +143,7 @@ void func_150039E0(s32 level, s32 arg1) {
         object->unk_98 = 0;
         if (object->commands == NULL) {
             type = list[index].type;
-            for (other = D_800DBF00; other < index; other++) {
+            for (other = gPlacedObjectLevelCount; other < index; other++) {
                 if (list[other].commands != list[index].commands || list[other].type != list[index].type ||
                     gPlacedObjects[other].commands == NULL) {
                     continue;
@@ -168,7 +168,7 @@ void func_150039E0(s32 level, s32 arg1) {
                 object->vertexCount = ((s32)object->commands - (s32)object->sourceVertices) >> 4;
                 object->materials = model->materials;
             }
-            if (index >= D_800DBF00) {
+            if (index >= gPlacedObjectLevelCount) {
                 object->hasShadow = D_800A26C0[type].hasShadow;
                 object->shadowSize = D_800A26C0[type].shadowSize;
                 object->width = D_800A26C0[type].width;
@@ -222,7 +222,7 @@ void func_150039E0(s32 level, s32 arg1) {
                 }
                 if (match == 0) {
                     type = list[index].type;
-                    sharedModel = D_800B0E50[type].model;
+                    sharedModel = gLevelModels[type].model;
                     object->vertexCount = ((u32)sharedModel->commands - (u32)sharedModel->vertices) >> 4;
                     object->sourceVertices = sharedModel->vertices;
                     object->materials = sharedModel->materials;
@@ -259,13 +259,13 @@ void func_150039E0(s32 level, s32 arg1) {
                 object->objectId = placed_object_choose_id(1);
             }
         }
-        func_15004AAC(object, (s32)&list[index]);
+        placed_object_fit_radius(object, (s32)&list[index]);
         if (object->update == NULL && !special) {
             object->viewMask |= 0x20;
         }
         if (match == 0) {
             display_list_load_textures((s8 *)object->commands, 0, 1, 0x3F, NULL);
-            func_15004CE0((s8 *)object->commands, (s32)model);
+            display_list_relocate_lights((s8 *)object->commands, (s32)model);
         }
     }
     for (index = 0; index < gPlacedObjectCount; index++) {
@@ -301,7 +301,7 @@ void func_150039E0(s32 level, s32 arg1) {
     for (index = 0; index < gPlacedObjectCount; index++) {
         gPlacedObjectContactMasks[index] = 0;
     }
-    for (index = D_800DBF00; index < gPlacedObjectCount; index++) {
+    for (index = gPlacedObjectLevelCount; index < gPlacedObjectCount; index++) {
         if (gPlacedObjects[index].objectId == 0) {
             gPlacedObjects[index].objectId = placed_object_choose_id(0);
         }
@@ -330,7 +330,7 @@ void func_151150B0(PlacedObject *);
 void func_15116058(PlacedObject *);
 void func_15116110(PlacedObject *);
 
-void func_150045C4(s32 level) {
+void placed_objects_init(s32 level) {
     s32 index;
     PlacedObject *object;
     f32 matrix[16];
@@ -405,7 +405,7 @@ typedef struct Game30E90DlCommand {
 
 #define GAME30E90_DL_COMMAND(dl, i) ((Game30E90DlCommand *)((dl) + ((i) << 3)))
 
-void func_150049A4(s8 *arg0, s32 arg1, s32 arg2) {
+void level_relocate_display_list(s8 *arg0, s32 arg1, s32 arg2) {
     s32 i;
 
     for (i = 0; GAME30E90_DL_COMMAND(arg0, i)->cmd != -0x21; i++) {
@@ -440,7 +440,7 @@ void placed_object_reset_vertex_cache_slots(void) {
 
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
-void func_15004AAC(PlacedObject *arg0, s32 arg1) {
+void placed_object_fit_radius(PlacedObject *arg0, s32 arg1) {
     s32 i;
     s32 maxSquared;
     s32 squared;
@@ -480,7 +480,7 @@ s32 placed_object_choose_id(s32 arg0) {
 
     if (arg0 == 0) {
         candidateObjectId = 1;
-        for (objectIndex = (arg0 = D_800DBF00); objectIndex < gPlacedObjectCount; objectIndex++) {
+        for (objectIndex = (arg0 = gPlacedObjectLevelCount); objectIndex < gPlacedObjectCount; objectIndex++) {
             if (candidateObjectId == gPlacedObjects[objectIndex].objectId) {
                 candidateObjectId++;
                 objectIndex = arg0 - 1;
@@ -491,7 +491,7 @@ s32 placed_object_choose_id(s32 arg0) {
             }
         }
     } else {
-        arg0 = 0xFF - D_800DBF00;
+        arg0 = 0xFF - gPlacedObjectLevelCount;
         candidateObjectId = arg0;
         for (objectIndex = 0; objectIndex < gPlacedObjectCount; objectIndex++) {
             if (candidateObjectId == gPlacedObjects[objectIndex].objectId) {
@@ -506,7 +506,7 @@ s32 placed_object_choose_id(s32 arg0) {
     }
     return candidateObjectId;
 }
-void func_15004CE0(s8 *arg0, s32 arg1) {
+void display_list_relocate_lights(s8 *arg0, s32 arg1) {
     s32 i;
     s8 *entry;
 

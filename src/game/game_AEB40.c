@@ -512,7 +512,7 @@ s32 func_150825C0(s32 arg0, s32 arg1) {
 }
 s32 func_150825C0(s32, s32);
 
-void func_1508295C(s32 level, s32 arg1, s32 arg2) {
+void spawns_update(s32 level, s32 arg1, s32 arg2) {
     s32 current;
     s32 end;
     s32 start;
@@ -737,7 +737,7 @@ s32 actor_spawn(SpawnRecord *spawnRecord, s32 arg1, s32 arg2, s32 arg3, s32 arg4
             actor->textureIndex[0] = variant + 0x10;
         }
     }
-    if ((D_80038080 == 0) && (gLevel != LEVEL_FRONTEND) && (spawnRecord->keepModels == 0xFF)) {
+    if ((gMemoryExpanded == 0) && (gLevel != LEVEL_FRONTEND) && (spawnRecord->keepModels == 0xFF)) {
         count = actor->representationCount;
         if (count == 0) {
             count = 1;
@@ -917,7 +917,7 @@ s32 actor_add_attachment_set(s32 arg0, s32 arg1, f32 animationSpeed, s32 lifetim
 }
 
 void func_150302F0(void *, s32);
-Actor *func_1505F0AC(s32);
+Actor *actor_find_active_by_id(s32);
 void actor_remove(Actor *, s32);
 
 void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
@@ -935,7 +935,7 @@ void actor_remove_attachment_set(Actor *arg0, s32 arg1) {
         arg1 = first;
         do {
             if (((GameAEB40Entry *)arg1)->unk_03 == 0) {
-                temp_v0 = func_1505F0AC(((GameAEB40Entry *)arg1)->unk_00);
+                temp_v0 = actor_find_active_by_id(((GameAEB40Entry *)arg1)->unk_00);
                 if ((temp_v0 != NULL) &&
                     (temp_v0->parentIndexPlusOne == (((s32)(arg0 - gActors)) + 1))) {
                     actor_remove(temp_v0, 0);
@@ -974,7 +974,7 @@ void actor_assign_model(s32 arg0, s32 arg1, s32 arg2) {
         ModelDescriptor *p;
 
         state->modelOffsetY = (f32)gModelDescriptors[arg1]->modelOffsetY;
-        func_15062BDC(state, state->xz_scale, state->y_scale);
+        actor_set_scale(state, state->xz_scale, state->y_scale);
         p = gModelDescriptors[arg1];
         state->drawType = p->unk_12;
     }
@@ -1190,7 +1190,7 @@ void *actor_find_by_id(u8 arg0) {
 /* Call context: actor_find_by_id: unique active project prototype */
 void *actor_find_by_id(u8 arg0);
 
-s32 func_15083FB0(u8 arg0) {
+s32 actor_find_index_by_id(u8 arg0) {
     void *temp_v0;
 
     temp_v0 = actor_find_by_id(arg0);

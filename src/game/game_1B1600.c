@@ -35,7 +35,7 @@ s32 shadow_measure_actor(s32 arg0, f32 *arg1, f32 *arg2, f32 *arg3) {
     if (actor->jointMatrices == NULL || gActorMatricesFixed != 0) {
         return 0;
     }
-    count = func_1502DB20(kind);
+    count = model_get_joint_count(kind);
     for (i = 0; i < count; i++) {
         // RULE-EXCEPTION: copy of actor->jointMatrices, the reference reloads lw $v1,0x1D4($t0) once per iteration (0x15184200, 0x151842AC) and indexes from it; indexing actor->jointMatrices directly scores 220 with frame 0x38
         f32 (*matrices)[4][4] = actor->jointMatrices;
@@ -329,7 +329,7 @@ typedef struct Game1B1600Command {
 void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 void *render_set_color_image(void *);
 void *actor_draw_model(void *, s32, s32, f32 (*)[4][4], s32, s32 *, s32, s32);
-void *func_1510B7B4(void *, s32);
+void *view_load_matrices(void *, s32);
 
 void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
     s32 count;
@@ -383,7 +383,7 @@ void *func_15184FA4(Game1B1600Command *gdl, s32 arg1, s32 arg2, s32 viewport) {
     { Game1B1600Command *command = gdl++; command->w0 = 0xD9FFFFFF; command->w1 = 0x00200001; }
     gdl = render_set_color_image(gdl);
     gdl = view_set_scissor(gdl, gViewCurrent, 0, 0, 0, 0);
-    gdl = func_1510B7B4(gdl, viewport);
+    gdl = view_load_matrices(gdl, viewport);
     gActors[arg1].unk123 = 1;
     return gdl;
 }
@@ -895,7 +895,7 @@ Gfx *shadow_draw_all(Gfx *gdl, s32 view) {
         }
     }
     if (drawn != 0) {
-        gdl = func_1510B7B4(gdl, view);
+        gdl = view_load_matrices(gdl, view);
         gSPViewport(gdl++, &gViews[gViewCurrent].viewports[gFrameBufferIndex]);
     } else {
         gdl = head;

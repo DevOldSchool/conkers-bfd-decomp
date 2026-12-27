@@ -25,7 +25,7 @@ void func_1510C8A8(void);
 void func_1517DE5C(void);
 void func_151880C0(void);
 
-void func_151749F8(s32 level, s32 arg1) {
+void level_update_scenery(s32 level, s32 arg1) {
     u8 callback;
 
     func_15165F70();
@@ -33,7 +33,7 @@ void func_151749F8(s32 level, s32 arg1) {
     func_1510C8A8();
     callback = gSceneHeader->updateCallback;
     if (callback != 0) {
-        D_8008CD04[callback](arg1);
+        gLevelUpdateCallbacks[callback](arg1);
     }
     if (gMultiplayer == 0) {
         func_1517DE5C();
@@ -66,21 +66,21 @@ typedef Game1A1E50DisplayCommand *(*Game1A1E50Callback)(Game1A1E50DisplayCommand
     command->words.word1 = (u32)&gMatrixIdentity;                     \
 }
 
-Game1A1E50DisplayCommand *func_15174AA4(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
+Game1A1E50DisplayCommand *level_draw_first_callback(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
     GAME1A1E50_PIPE_SYNC(arg0++);
     GAME1A1E50_MATRIX(arg0++);
     if (gSceneHeader->firstDrawCallback != 0) {
-        arg0 = D_8008CD74[gSceneHeader->firstDrawCallback](arg0, arg2);
+        arg0 = gLevelFirstDrawCallbacks[gSceneHeader->firstDrawCallback](arg0, arg2);
     }
     GAME1A1E50_MATRIX(arg0++);
     return arg0;
 }
 
-Game1A1E50DisplayCommand *func_15174B48(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
+Game1A1E50DisplayCommand *level_draw_second_callback(Game1A1E50DisplayCommand *arg0, s32 level, s32 arg2) {
     GAME1A1E50_PIPE_SYNC(arg0++);
     GAME1A1E50_MATRIX(arg0++);
     if (gSceneHeader->secondDrawCallback != 0) {
-        arg0 = D_8008CD7C[gSceneHeader->secondDrawCallback](arg0, arg2);
+        arg0 = gLevelSecondDrawCallbacks[gSceneHeader->secondDrawCallback](arg0, arg2);
     }
     GAME1A1E50_MATRIX(arg0++);
     return arg0;
@@ -92,7 +92,7 @@ Game1A1E50DisplayCommand *func_15174B48(Game1A1E50DisplayCommand *arg0, s32 leve
  * game_3B920, game_BC510 and effects/sight read gStoryRadarEnabled and keep their extern.
  */
 u8 gStoryRadarEnabled = 0;
-void (*D_8008CD04[])(s32) = {
+void (*gLevelUpdateCallbacks[])(s32) = {
     NULL,
     level_w2_boilerroom_update,
     level_w1_bronto_cavern_update,
@@ -124,5 +124,5 @@ void (*D_8008CD04[])(s32) = {
 /* Unreferenced by native code: one zero word. */
 s32 D_8008CD70[] = { 0 };
 /* Index 0 means no callback, so each table has at least two entries. */
-Game1A1E50Callback D_8008CD74[] = { NULL, NULL };
-Game1A1E50Callback D_8008CD7C[] = { NULL, NULL };
+Game1A1E50Callback gLevelFirstDrawCallbacks[] = { NULL, NULL };
+Game1A1E50Callback gLevelSecondDrawCallbacks[] = { NULL, NULL };
