@@ -30,7 +30,7 @@ void func_150FAD78(void);
 void func_150FCFD4(Actor *, u8, s32);
 void func_150E0300(void);
 void func_151557FC(s32, s32, f32);
-void *func_150F6DE4(void *);
+void *func_150F6DE4(Actor *);
 s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void func_151BFE84(void *, void *, void *, s32, u8, s32);
 void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
@@ -100,7 +100,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         func_151557FC(arg1->args[0] & 0xFFF, 0x78, arg1->args[1]);
         break;
     case 36: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        Actor *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
         if (object != NULL) {
             actor_attach_effect((s32)func_150F6DE4(object), (s32)object, 0x1B);
@@ -256,7 +256,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
 }
 void func_150B3DD0(void);
 void func_150C5C9C(void *);
-void func_150F6DB0(void *);
+void func_150F6DB0(Actor *);
 void func_151CD394(s32);
 void func_151D2718(s16);
 void func_150C522C(void);

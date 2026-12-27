@@ -261,7 +261,7 @@ void func_1515AB88(TimedEffect *);
 void func_151BDD8C(void *);
 void func_151D4794(void *);
 void func_151D7264(void *);
-void func_150F706C(void *);
+void func_150F706C(Game1765E0Effect *);
 void func_15105BC8(void *);
 void func_150B5950(void *);
 void func_150B6110(void *);
@@ -503,7 +503,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)func_151BDD8C,
     (Game1765E0Hook2)func_151D4794,
     (Game1765E0Hook2)func_151D7264,
-    (Game1765E0Hook2)func_150F706C,
+    func_150F706C,
     (Game1765E0Hook2)func_15105BC8,
     (Game1765E0Hook2)func_150B5950,
     (Game1765E0Hook2)func_150B6110,

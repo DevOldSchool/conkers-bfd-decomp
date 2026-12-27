@@ -1968,30 +1968,9 @@ s32 func_1514563C(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *arg4)
     return 1;
 }
 
-typedef struct {
-    u8 pad0[0x12];
-    s16 rotation;
-    u8 pad14[0x69];
-    u8 active;
-    u8 pad7E[2];
-    s16 yaw;
-    s16 pitch;
-} Game145740Node;
-
-typedef struct {
-    u8 pad0[4];
-    u8 kind;
-    u8 pad5[0x75];
-    u16 yaw;
-    u8 pad7C[0x155];
-    s8 pitch;
-    u8 pad1D2[0x14A];
-    Game145740Node *node;
-} Game145740Actor;
-
 void func_1505A184(u16, f32, f32, f32 *, f32 *, f32 *);
 
-void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
+void func_15145740(Actor *arg0, Vec3f *arg1,
                    Vec3f *arg2, Vec3f *arg3, f32 arg4) {
     s16 yaw;
     s16 pitchScale = 200;
@@ -2000,12 +1979,12 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
     f32 radius;
     f32 yawRadians;
 
-    if (arg0->kind == 0x96 && arg0->node->active != 0) {
-        yaw = arg0->yaw + arg0->node->yaw;
-    } else if (arg0->node != NULL) {
-        yaw = arg0->yaw - arg0->node->rotation;
+    if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
+        yaw = arg0->facingAngle + arg0->extension->unk80;
+    } else if (arg0->extension != NULL) {
+        yaw = arg0->facingAngle - arg0->extension->aimYawOffset;
     } else {
-        yaw = arg0->yaw;
+        yaw = arg0->facingAngle;
     }
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
     // so its wording and position are a guess, as is the name pitchScale; other always-true tests give the same bytes.
@@ -2015,10 +1994,10 @@ void func_15145740(Game145740Actor *arg0, Vec3f *arg1,
     if (pitchScale != 0) {
         s16 pitchUnits;
 
-        if (arg0->kind == 0x96 && arg0->node->active != 0) {
-            pitchUnits = arg0->node->pitch + 0x400;
+        if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
+            pitchUnits = arg0->extension->unk82 + 0x400;
         } else {
-            pitchUnits = arg0->pitch * pitchScale;
+            pitchUnits = arg0->aimPitch * pitchScale;
         }
         pitch = pitchUnits * 0.0054931640625f;
     }

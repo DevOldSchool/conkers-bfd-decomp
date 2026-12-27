@@ -1015,9 +1015,8 @@ void func_151D57F8(void *arg0, s32 arg1) {
     func_150636A4(arg0);
 }
 
-/* Call context: func_15145740: unique active project prototype */
 /* Call context: matrix_transform_offsets: unique active project prototype */
-void func_15145740(void *, void *, void *, void *, f32);
+void func_15145740(Actor *, void *, void *, void *, f32);
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)

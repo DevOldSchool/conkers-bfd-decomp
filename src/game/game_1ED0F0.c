@@ -339,7 +339,7 @@ s32 func_151C110C(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32 arg5,
 f32 func_15144AA8(s32);
 f32 cosf(f32);
 f32 sinf(f32);
-void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151D5B6C(void *, void *, void *, s8, s32);
 void func_15145974(Vec3f *, f32 *, f32 *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);

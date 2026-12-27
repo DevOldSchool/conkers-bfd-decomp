@@ -2345,7 +2345,7 @@ s32 func_15199A10(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_15146078(f32 *, Vec3f *, Vec3f *);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 

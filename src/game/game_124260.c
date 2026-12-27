@@ -11,61 +11,35 @@
 void func_150F739C(TimedEffect *arg0);
 
 void func_150F6DB0(Actor *arg0) {
-    struct {
-        void *sp18;
-        u8 sp1C;
-    } sp;
+    EffectOwner owner;
 
-    sp.sp18 = arg0;
-    sp.sp1C = arg0->unique_id;
-    timed_effect_send_event(&sp, 0x3E);
+    owner.actor = arg0;
+    owner.actorKey = arg0->unique_id;
+    timed_effect_send_event(&owner, 0x3E);
 }
 
 typedef struct Game124260Spawn {
-    void *owner;
-    u8 channel;
-    u8 pad5[3];
-    void *children[2];
-    u8 pad10[0x64];
+    EffectOwner owner;
+    SpriteEffect *children[2];
+    Game1F1F60Hit contact;
     u8 active;
     u8 pad75[3];
 } Game124260Spawn;
 
 void *memcpy(void *, const void *, u32);
 
-typedef struct Game124260Owner {
-    s32 live;
-    u8 pad4[0x10];
-    Vec3f position;
-    u8 pad20[0x1B];
-    u8 channel;
-} Game124260Owner;
-
-typedef struct Game124260Child {
-    u8 pad0[0x40];
-    Vec3f position;
-    u8 pad4C[0x28];
-    s8 mode;
-} Game124260Child;
-
 typedef struct Game124260Root {
-    u8 unk_0;
-    u8 group;
-    u8 unk_2[0xA];
-    u8 unk_C;
-    u8 unk_D;
-    s16 status;
-    u8 pad10[0x18];
+    TimedEffect effect;
     Game124260Spawn state;
 } Game124260Root;
 
-void *func_150F6DE4(Game124260Owner *owner) {
+void *func_150F6DE4(Actor *owner) {
     Game124260Spawn spawn;
     Game124260Root *result;
     u8 i;
 
-    spawn.owner = owner;
-    spawn.channel = owner->channel;
+    spawn.owner.actor = owner;
+    spawn.owner.actorKey = owner->unique_id;
     for (i = 0; i < 2; i++) {
         spawn.children[i] = 0;
     }
@@ -116,74 +90,73 @@ void *func_150F6DE4(Game124260Owner *owner) {
             descriptor.gravity = 0.0f;
             descriptor.unk_24 = 1.0f;
             descriptor.maxSize = 20.0f;
-            target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->unk_C, result->group);
+            target->children[0] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
             descriptor.red2 = 255;
             descriptor.green2 = 0;
             descriptor.blue2 = 0;
             descriptor.alpha = 255;
-            target->children[1] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->unk_C, result->group);
+            target->children[1] = sprite_effect_create_with_ground(&descriptor, 1, 0, 0, result->effect.unk_0C, result->effect.link.group);
         }
     }
     return result;
 }
 
-void func_15145740(void *, void *, void *, void *, f32);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void func_15145740(Actor *, void *, void *, void *, f32);
+void func_15081690(Actor *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
-void func_150F706C(Game124260Root *arg0) {
+void func_150F706C(struct Game1765E0Effect *arg0) {
     Game124260Spawn *state;
-    Game124260Owner *owner;
+    Actor *owner;
     struct {
         Vec3f copied;
         Vec3f position;
     } work;
 
-    owner = arg0->state.owner;
-    state = &arg0->state;
-    if (owner->live == 0 || owner->channel != state->channel) {
-        arg0->status = -1;
+    owner = ((Game124260Root *)arg0)->state.owner.actor;
+    state = &((Game124260Root *)arg0)->state;
+    if (owner->interaction_state == 0 || owner->unique_id != state->owner.actorKey) {
+        ((Game124260Root *)arg0)->effect.timer = -1;
         return;
     }
     if (gCutsceneState[0] == 1) {
         if (state->children[0] != 0 && state->children[1] != 0) {
-            ((Game124260Child *)state->children[0])->mode = 3;
-            ((Game124260Child *)state->children[1])->mode = 3;
+            state->children[0]->drawCallback = 3;
+            state->children[1]->drawCallback = 3;
         }
     } else {
-        work.position.x = owner->position.x;
-        work.position.y = owner->position.y + 46.0f;
-        work.position.z = owner->position.z;
-        func_15145740(owner, D_800D9A50, 0, 0, 0.0f);
+        work.position.x = owner->x_position;
+        work.position.y = owner->y_position + 46.0f;
+        work.position.z = owner->z_position;
+        func_15145740(owner, D_800D9A50, NULL, NULL, 0.0f);
         D_800D9A50[0] *= 0.001f;
         D_800D9A50[1] *= 0.001f;
         D_800D9A50[2] *= 0.001f;
         func_15081690(owner, work.position.x, work.position.y, work.position.z,
-            D_800D9A50[0], D_800D9A50[1], D_800D9A50[2], state->pad10,
+            D_800D9A50[0], D_800D9A50[1], D_800D9A50[2], &state->contact,
             5000.0f, 0, 0, 1, -1, 0, 0);
         state->active |= 1;
         if (state->children[0] != 0 && state->children[1] != 0) {
-            if (state->pad10[0x59] == 0) {
-                ((Game124260Child *)state->children[1])->mode = 3;
-                ((Game124260Child *)state->children[0])->mode =
-                    ((Game124260Child *)state->children[1])->mode;
+            if (state->contact.type == 0) {
+                state->children[1]->drawCallback = 3;
+                state->children[0]->drawCallback = state->children[1]->drawCallback;
                 return;
             }
-            work.copied = *(Vec3f *)(state->pad10 + 8);
-            ((Game124260Child *)state->children[1])->position = work.copied;
-            ((Game124260Child *)state->children[0])->position = work.copied;
-            if (state->pad10[0x59] == 1) {
-                ((Game124260Child *)state->children[0])->mode = -1;
-                ((Game124260Child *)state->children[1])->mode = 3;
+            work.copied = state->contact.hit;
+            state->children[1]->position = work.copied;
+            state->children[0]->position = work.copied;
+            if (state->contact.type == 1) {
+                state->children[0]->drawCallback = -1;
+                state->children[1]->drawCallback = 3;
                 return;
             }
-            if (actor_get_view_opacity(*(Actor **)state->pad10, 0) < 255) {
-                ((Game124260Child *)state->children[0])->mode = -1;
-                ((Game124260Child *)state->children[1])->mode = 3;
+            if (actor_get_view_opacity(state->contact.actor, 0) < 255) {
+                state->children[0]->drawCallback = -1;
+                state->children[1]->drawCallback = 3;
                 return;
             }
-            func_1502EA98(*(Actor **)state->pad10, 255, 0, 0, 127, 0, 16);
-            ((Game124260Child *)state->children[0])->mode = 3;
-            ((Game124260Child *)state->children[1])->mode = -1;
+            func_1502EA98(state->contact.actor, 255, 0, 0, 127, 0, 16);
+            state->children[0]->drawCallback = 3;
+            state->children[1]->drawCallback = -1;
         }
     }
 }
@@ -209,7 +182,7 @@ void func_150F7310(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
 
 void func_150F739C(TimedEffect *arg0) {
     s32 var_s0;
-    void *temp_a0;
+    SpriteEffect *temp_a0;
     Game124260Spawn *state;
 
     state = (Game124260Spawn *)(arg0 + 1);
@@ -222,7 +195,7 @@ void func_150F739C(TimedEffect *arg0) {
         var_s0++;
         var_s0 &= 0xFF;
     } while (var_s0 < 2);
-    actor_detach_effect(arg0, state->owner);
+    actor_detach_effect(arg0, state->owner.actor);
 }
 void func_150F740C(void *arg0) {
     func_150F739C(arg0);

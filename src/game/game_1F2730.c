@@ -25,7 +25,7 @@ typedef struct Game1F2730InputPair {
     const Vec3f *points[2];
 } Game1F2730InputPair;
 
-void func_15145740(void *, void *, void *, void *, f32);
+void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_1514654C(void *, s32, s32, const Vec3f **, void **, s32);
 void *actor_find_attachment(void *, s32, s32);
 void func_151C56A4(Vec3f *, u8, s32);

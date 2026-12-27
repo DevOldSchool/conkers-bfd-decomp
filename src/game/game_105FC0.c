@@ -20,7 +20,7 @@ typedef struct Game105FC0SoundPayload {
 
 void func_150DA484(struct TrailEffect *);
 void sound_stop(s32 arg0, u16 arg1);
-void func_15145740(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
+void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 
 void func_150D8B10(Actor *arg0, Vec3f *arg1) {
     arg1->x = arg0->x_position;

@@ -48,7 +48,7 @@ const Vec3f D_800AAB80[10] = {
 
 f32 random_fraction(void);
 s32 func_15142A5C(void *);
-void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_1514654C(void *, void *, s32, f32 **, f32 **, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void func_151C6D70(s32, u8, s32, s16, u8, s32);

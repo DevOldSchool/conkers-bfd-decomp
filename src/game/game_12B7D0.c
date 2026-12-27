@@ -18,7 +18,7 @@ const Vec3f D_800A1FD4 = { 0.0f, 10.0f, 27.0f };
 const Vec3f D_800A1FE0 = { 0.0f, -210.0f, 27.0f };
 
 f32 random_fraction();
-void func_15145740(void *, void *, void *, void *, f32);
+void func_15145740(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 func_151C229C(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
 s32 func_150FE320(void *owner, u8 arg1, s32 group) {
