@@ -541,8 +541,8 @@ f32 fabsf(f32);
 s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
     Actor *owner = ((SoundSource *)arg0)->owner;
-    s32 state;
-    s32 prev;
+    u32 state;
+    u32 prev;
     s32 next;
     s32 loudness;
     s32 level;
@@ -553,12 +553,15 @@ s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
         SoundSource *record = arg0;
         s32 changed;
 
+        state = record->key;
+        level = state >> 8;
+        timer = state >> 16;
+        prev = state & 0x7F;
         state = 0;
         next = 0;
-        level = (record->key >> 8) & 0xFF;
-        timer = (record->key >> 16) & 0xFFF;
+        level &= 0xFF;
+        timer &= 0xFFF;
         rising = (record->key >> 7) & 1;
-        prev = record->key & 0x7F;
         record->x = owner->x_position;
         record->y = owner->y_position;
         record->z = owner->z_position;
@@ -580,18 +583,6 @@ s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                 sound_play_at_actor_channel2(next, owner, 0x6D60, 0x12C, 0x708);
             }
             next = 0;
-        }
-        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
-        // so the wording and position of these four are a guess; four of `state != 0`, or the same four placed before the
-        // sound_actor_is_playing call above, give the same bytes, and state never holds 3. Without them 0x151BB120
-        // or $v1,$zero,$zero writes $t0 instead, and state and next swap $v1 and $t0 throughout (score 182).
-        if (state == 0) {
-        }
-        if (state == 1) {
-        }
-        if (state == 2) {
-        }
-        if (state == 3) {
         }
         if ((state != 0) && (*sound == 0x4A7)) {
             next = 0x4A8;
