@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import contextlib
 import dataclasses
+import io
 import json
 import shutil
 import struct
@@ -9,10 +11,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from candidate_tables import Object32
 import compile_c
+import create_bootstrap_symbols
 import game_defined_globals
 import linked_aliases
 
@@ -483,8 +487,33 @@ class WeakenTests(unittest.TestCase):
         self.assertNotIn("PROVIDE", script)  # A weak definition would win over PROVIDE.
 
 
+class RecordedNamesTests(unittest.TestCase):
+    def test_reads_the_symbol_file_as_the_link_does(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            path = root / game_defined_globals.SYMBOLS
+            path.parent.mkdir(parents=True)
+            path.write_text("gFirst = 0x800BE5D8; // size:0x4\n"
+                            "gTwice = 0x800BE5E0;\ngTwice = 0x800BE5EC; // the link takes the later record\n"
+                            "effect_link = 0x15000010; // type:func\n"
+                            "D_800BE610 = 0x800BE5EC;\nfunc_15000000 = 0x800BE5EC; // type:func\n"
+                            "// gComment = 0x800BE5EC;\n")
+            names = game_defined_globals.recorded_names(root)
+            self.assertEqual(names, {"gFirst": 0x800BE5D8, "gTwice": 0x800BE5EC, "effect_link": 0x15000010})
+            source = root / "unit.c"
+            source.write_text("gFirst gTwice effect_link D_800BE610 func_15000000 gComment\n")
+            self.assertEqual(names, create_bootstrap_symbols.named_symbols([path], [source]))
+            with self.assertRaises(OSError):
+                game_defined_globals.recorded_names(root / "absent")
+
+    def test_repository_names_are_read(self):
+        names = game_defined_globals.recorded_names()
+        self.assertTrue(names)
+        self.assertFalse([name for name in names if game_defined_globals.SYMBOL.fullmatch(name)])
+
+
 class VerifyTests(unittest.TestCase):
-    def run_verify(self, objects, pins=PINS, storage=None, references=None):
+    def run_verify(self, objects, pins=PINS, storage=None, references=None, names=None):
         with tempfile.TemporaryDirectory() as temporary:
             paths = []
             for name, data in objects.items():
@@ -494,7 +523,7 @@ class VerifyTests(unittest.TestCase):
             for name, data in (references or {}).items():
                 others.append(Path(temporary) / f"{name}.s.o")
                 others[-1].write_bytes(data)
-            return game_defined_globals.verify(paths, pins, storage, others)
+            return game_defined_globals.verify(paths, pins, storage, others, names)
 
     def test_accepts_weakened_definitions_from_every_reviewed_unit(self):
         pins = {"D_800E0BE0": PINS["D_800E0BE0"]}
@@ -570,6 +599,72 @@ class VerifyTests(unittest.TestCase):
                     self.assertEqual(len(failures), int(message is not None), failures)
                     if message:
                         self.assertRegex(failures[0], message + ", a static or gap in the storage of game_45B80")
+
+    def test_recorded_name_is_checked_like_the_label_of_its_address(self):
+        # A renamed global states no address; the reviewed symbol file gives it.
+        names = {"gHistoryTick": 0x800BE5EC, "gHistoryGap": 0x800BE610, "gBefore": 0x800BE5D8,
+                 "gHistory": 0x800BE5E0, "gAfter": 0x800BE614}
+        named = lambda name: build_object([FUNCTION, (name, 0, 0, 0x10, "und")], bss_size=0, relocations=())
+        reaching = build_object([FUNCTION, ("gBefore", 0, 0, 0x10, "und")], bss_size=0,
+                                words=(0x3C010000, 0xAC220038),
+                                relocations=((0, 5, "gBefore"), (4, 6, "gBefore")))
+        cases = ((named("gHistoryTick"), "gHistoryTick: names a static or gap in the storage of game_45B80"),
+                 (named("gHistoryGap"), "gHistoryGap: names a static or gap in the storage of game_45B80"),
+                 (named("gHistory"), None), (named("gAfter"), None), (named("gUnrecorded"), None),
+                 (reaching, "gBefore: .* 0x800BE610, a static or gap in the storage of game_45B80"))
+        for other, message in cases:
+            for arguments in ({"objects": {**self.static_objects(), "game_33990": other}},
+                              {"objects": self.static_objects(), "references": {"data": other}}):
+                with self.subTest(message=message, references="references" in arguments):
+                    failures = self.run_verify(pins=STATIC_PINS, storage=STORAGE, names=names, **arguments)
+                    self.assertEqual(len(failures), int(message is not None), failures)
+                    if message:
+                        self.assertRegex(failures[0], message)
+                    # Without the recorded names the spelling alone says nothing.
+                    self.assertEqual([], self.run_verify(pins=STATIC_PINS, storage=STORAGE, **arguments))
+
+    def test_a_jump_to_a_function_of_the_object_is_no_reference(self):
+        # as1 relocates a call to a global function of the same object against its name.
+        names = {"effect_link": 0x15000010, "gTick": 0x800BE5D8}
+
+        def jumping(*symbol):
+            return build_object([FUNCTION, symbol], bss_size=0x10, words=(0x0C000000,),
+                                relocations=((0, 4, symbol[0]),))
+
+        for symbol in (("effect_link", 0, 16, 0x12, "text"), ("effect_link", 0, 0, 0x10, "und"),
+                       ("D_800BE5D8", 0, 16, 0x12, "text")):
+            with self.subTest(symbol=symbol):
+                found = game_defined_globals.named_static_storage(Object32(jumping(*symbol)), STORAGE, names)
+                self.assertEqual(found, [])
+        own = build_object([FUNCTION, ("effect_link", 0, 16, 0x12, "text")], bss_size=0, words=(0x0C000000,),
+                           relocations=((0, 4, "effect_link"),))
+        for arguments in ({"objects": {**self.static_objects(), "game_33990": own}},
+                          {"objects": self.static_objects(), "references": {"data": own}}):
+            self.assertEqual([], self.run_verify(pins=STATIC_PINS, storage=STORAGE, names=names, **arguments))
+        # A jump into storage stays unsupported, whatever names it.
+        for name in ("gTick", "D_800BE5D8"):
+            with self.subTest(name=name), self.assertRaisesRegex(
+                    ValueError, f"{name} is referenced through unsupported relocation type 4"):
+                game_defined_globals.named_static_storage(
+                    Object32(jumping(name, 0, 4, 0x11, "bss")), STORAGE, names)
+
+    def test_verify_command_checks_the_recorded_names(self):
+        named = build_object([FUNCTION, ("gHistoryTick", 0, 0, 0x10, "und")], bss_size=0, relocations=())
+        with tempfile.TemporaryDirectory() as temporary:
+            paths = []
+            for unit, data in {**self.static_objects(), "game_33990": named}.items():
+                paths.append(Path(temporary) / f"{unit}.o")
+                paths[-1].write_bytes(data)
+            for names, status in (({"gHistoryTick": 0x800BE5EC}, 1), ({"gHistoryTick": 0x800BE5E0}, 0)):
+                errors = io.StringIO()
+                with mock.patch.object(game_defined_globals, "manifest", return_value=STATIC_PINS), \
+                        mock.patch.object(game_defined_globals, "static_storage", return_value=STORAGE), \
+                        mock.patch.object(game_defined_globals, "recorded_names", return_value=names), \
+                        mock.patch.object(sys, "argv", ["game_defined_globals.py", "--verify", *map(str, paths)]), \
+                        contextlib.redirect_stderr(errors), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(game_defined_globals.main(), status)
+                reported = "gHistoryTick: names a static or gap in the storage of game_45B80" in errors.getvalue()
+                self.assertEqual(reported, bool(status))
 
     def test_unsupported_references_to_outside_names_fail(self):
         other = build_object([FUNCTION, ("D_800BE5D8", 0, 0, 0x10, "und")], bss_size=0,
