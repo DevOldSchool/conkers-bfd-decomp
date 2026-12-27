@@ -1051,7 +1051,7 @@ void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 a
     s32 k;
     f32 (*vertex)[3];
     s32 mx;
-    s32 my;
+    f32 startZ;
     s32 mz;
     s32 baseLife;
     s32 lifeRange;
@@ -1093,10 +1093,6 @@ void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 a
         }
         next = arg0[j];
         mx = ((((*vertex)[0] + next[0]) * 0.5f) - arg1) * 2.0f;
-        // RULE-EXCEPTION: compiler-deleted store: my is never read, and its value is a guess (a plain read of (*vertex)[1]
-        // gives the same bytes). It loads (*vertex)[1] before (*vertex)[2]: without it 0x15170328 lwc1 $f12,0x4($s5) loads
-        // $f14 instead, and y and z swap $f12 and $f14 (score 30).
-        my = ((*vertex)[1] + next[1]) * 0.5f;
         mz = ((((*vertex)[2] + next[2]) * 0.5f) - arg2) * 2.0f;
         mxHi = (mx >> 8) & 0xFF;
         mxLo = mx & 0xFF;
@@ -1106,7 +1102,8 @@ void func_151700D8(f32 (*arg0)[3], f32 arg1, f32 arg2, s32 arg3, f32 arg4, s32 a
             t = k * (1.0f / (f32)(count - 1));
             x = (*vertex)[0] + (next[0] - (*vertex)[0]) * t;
             y = (*vertex)[1] + (next[1] - (*vertex)[1]) * t;
-            z = (*vertex)[2] + (next[2] - (*vertex)[2]) * t;
+            startZ = (*vertex)[2];
+            z = startZ + (next[2] - startZ) * t;
             // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
             // here, so its wording and position are a guess; the opposite test, or a deleted store guarded by either,
             // gives the same bytes. Without it 0x15170130 addiu $v0,$sp,0x120 writes $v1, i

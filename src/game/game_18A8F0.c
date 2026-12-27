@@ -326,13 +326,11 @@ Gfx *func_1515D914(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
             if (flags & 0x20) {
                 node->visibleViews |= viewMask;
             }
-            // RULE-EXCEPTION: single-case switch (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one test of
-            // unk_4 against 0, at 0x1515E0C8, which a plain if also gives; with the plain if gdl and flags trade $s3 and $s2 (score 595).
-            switch (node->unk_4) {
-                case 0:
-                    func_1515EC78(node, viewport, light, x, y, z, flags);
-                    break;
+            if (node->unk_4 != 0) {
+                goto emit_light;
             }
+            func_1515EC78(node, viewport, light, x, y, z, flags);
+emit_light:
             gDma2p(gdl++, G_MOVEMEM, light, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
             light++;
         }

@@ -1081,6 +1081,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     s32 result;
     f32 dx;
     f32 dz;
+    u32 actorRange;
 
     if (arg1 == 0xB7) {
         return spawn_find_index_by_id(arg0 & 0xFF);
@@ -1142,13 +1143,11 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x98:
         return (s16)obj->y_position;
     case 0x99: {
-        u32 range;
-
         other = (Actor *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
-        range = arg2[3];
+        actorRange = arg2[3];
         dx = obj->x_position - other->x_position;
         dz = obj->z_position - other->z_position;
-        if (dx * dx + dz * dz < (s32)(range * range)) {
+        if (dx * dx + dz * dz < (s32)(actorRange * actorRange)) {
             return 1;
         }
         return 0;
@@ -1629,15 +1628,11 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             maxDist = 100000000;
             minDist = -1;
             if (gEventArgumentCount >= 4) {
-                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds each range
-                // here, then the x delta and the squared distance in the loop; the ROM keeps all of them in v1 (lw at
-                // 0x1509B004 and 0x1509B01C, subu at 0x1509B054, addu at 0x1509B06C) but stores none, so it does not
-                // show that they share one local; a separate range local scores 55.
-                dist = arg2[3];
-                minDist = dist * dist;
+                actorRange = arg2[3];
+                minDist = actorRange * actorRange;
                 if (gEventArgumentCount >= 5) {
-                    dist = arg2[4];
-                    maxDist = dist * dist;
+                    actorRange = arg2[4];
+                    maxDist = actorRange * actorRange;
                 }
             }
             for (i = 0; i < count; i++, points++) {
