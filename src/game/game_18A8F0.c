@@ -247,7 +247,10 @@ Game18A8F0Command *func_1515D914(Game18A8F0Command *gdl, s32 viewport, s32 x, s3
                     lp[1] = src[1];
                     lp[2] = src[2];
                 }
-                d = (pos[0] - lp[0]) * (pos[0] - lp[0]) + (pos[1] - lp[1]) * (pos[1] - lp[1]) + (pos[2] - lp[2]) * (pos[2] - lp[2]);
+                // The three products and their sum keep the low word. The range test is signed.
+                d = (s32)((u32)(pos[0] - lp[0]) * (pos[0] - lp[0]) +
+                          (u32)(pos[1] - lp[1]) * (pos[1] - lp[1]) +
+                          (u32)(pos[2] - lp[2]) * (pos[2] - lp[2]));
                 if (!(flags & 4) && (node->range << 17) < d) {
                     d = 0x7FFFFFFF;
                 }
@@ -539,7 +542,7 @@ void func_1515EC78(PointLight *light, s32 slot, Game18A8F0LightOutput *output, s
         position[1] = light->position[1];
         position[2] = light->position[2];
     } else {
-        source = (f32 *)((light->position[1] << 16) | (light->position[2] & 0xFFFF));
+        source = (f32 *)(((u32)light->position[1] << 16) | (light->position[2] & 0xFFFF));
         position[0] = source[0];
         position[1] = source[1];
         position[2] = source[2];

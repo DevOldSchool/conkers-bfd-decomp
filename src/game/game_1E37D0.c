@@ -495,17 +495,24 @@ typedef struct Game1E37D0RingEntry {
     u8 pad11[3];
 } Game1E37D0RingEntry;
 
+/* The selector chooses both the position callback and the copied target.
+ * func_1506AC0C passes an EffectOwner. func_150B0094 passes a GameDC6B0Link,
+ * with a model pointer in the first word and zero in the second. */
+typedef union Game1E37D0RingTarget {
+    EffectOwner owner;
+    ModelEffect *model;
+} Game1E37D0RingTarget;
+
 typedef struct Game1E37D0RingState {
     SpriteEffect *linked;
-    u8 *data;
+    Game1E37D0RingTarget *data;
     u8 selector;
 } Game1E37D0RingState;
 
-/* Both callers, func_1506AC0C and func_150B0094, pass eight bytes to copy at offset 0x10. */
 typedef struct Game1E37D0RingBlock {
     Game1E37D0RingState state;
     u8 unk_C[4];
-    u8 data[8];
+    Game1E37D0RingTarget target;
 } Game1E37D0RingBlock;
 
 typedef s32 (*Game1E37D0RingCallback)(TrailEffect *, Vec3f *);
@@ -552,14 +559,14 @@ void *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 group) {
     if (result != 0) {
         state = result->data;
         memcpy(state, &initial, sizeof(initial));
-        state->data = ((Game1E37D0RingBlock *)state)->data;
+        state->data = &((Game1E37D0RingBlock *)state)->target;
         // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
         // here, so its wording and position are a guess (other deleted tests also match) and firstFlag is not set yet.
         // It keeps firstFlag's $v1 busy in this block, so state is reloaded into $a3 at 0x151B73FC-0x151B7404; without
         // it state takes $v1 (score 15).
         if (firstFlag == 0) {
         }
-        memcpy(((Game1E37D0RingBlock *)state)->data, arg0, arg2);
+        memcpy(&((Game1E37D0RingBlock *)state)->target, arg0, arg2);
         if (D_8008FB90[arg1](result, &result->position) == 0) {
             effect_destroy(result);
             return 0;
@@ -608,13 +615,13 @@ void *func_151B7328(void *arg0, u8 arg1, u32 arg2, u8 arg3, s32 group) {
 
 s32 func_151B7678(TrailEffect *arg0, Vec3f *arg1) {
     Game1E37D0RingState *container;
-    EffectOwner *temp_v1;
+    EffectOwner *owner;
     Actor *actor;
 
     container = arg0->data;
-    temp_v1 = (EffectOwner *)container->data;
-    actor = temp_v1->actor;
-    if ((actor->interaction_state == 0) || (actor->unique_id != temp_v1->actorKey)) {
+    owner = &container->data->owner;
+    actor = owner->actor;
+    if ((actor->interaction_state == 0) || (actor->unique_id != owner->actorKey)) {
         return 0;
     }
     arg1->x = actor->x_position;
@@ -633,14 +640,14 @@ typedef struct Game1E37D0TransformLocals {
 } Game1E37D0TransformLocals;
 
 s32 func_151B76CC(TrailEffect *arg0, Vec3f *arg1) {
-    ModelEffect **entry;    // the caller's data: func_150B0094 stores the model that the ring follows
+    Game1E37D0RingTarget *target;
     Game1E37D0RingState *root;
     ModelEffect *data;
     Game1E37D0TransformLocals local;
 
     root = arg0->data;
-    entry = (ModelEffect **)root->data;
-    data = *entry;
+    target = root->data;
+    data = target->model;
     matrix_rotate(local.matrix, data->rotation.x,
                     data->rotation.y, data->rotation.z);
     local.translation[0] = data->position.x;
@@ -936,7 +943,7 @@ void func_151B8318(void *arg0, s32 arg1, u8 arg2) {
     s32 value;
 
     state = ((TrailEffect *)arg0)->data;
-    owner = (EffectOwner *)state->data;
+    owner = &state->data->owner;
     if (arg2 == 0) {
         value = ((EffectEvent *)arg1)->subject.address;
         if ((value == (s32)owner->actor) ||

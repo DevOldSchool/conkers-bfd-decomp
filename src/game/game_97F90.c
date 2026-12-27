@@ -47,12 +47,12 @@ void func_1506ABC4(s32 arg0, Game97F90Release *arg1) {
 }
 void *func_151B7328(void *, u8, u32, u8, s32);
 
-void func_1506AC0C(Actor *arg0, s32 arg1) {
-    EffectOwner sp20;
+void func_1506AC0C(void *arg0, s32 arg1) {
+    EffectOwner owner;
 
-    sp20.actor = arg0;
-    sp20.actorKey = arg0->unique_id;
-    func_151B7328(&sp20, 0, sizeof(sp20), 0xFF, 1);
+    owner.actor = arg0;
+    owner.actorKey = owner.actor->unique_id;
+    func_151B7328(&owner, 0, sizeof(owner), 0xFF, 1);
 }
 void *func_151CEAAC(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4);
 
@@ -98,7 +98,7 @@ void (*D_80086110[])(void *, s32) = {
     (Game97F90Callback)func_1506AA48,
     (Game97F90Callback)func_1506AAE0,
     (Game97F90Callback)func_1506AB7C,
-    (Game97F90Callback)func_1506AC0C,
+    func_1506AC0C,
     (Game97F90Callback)func_1506AC58,
     (Game97F90Callback)func_1506ABC4,
 };

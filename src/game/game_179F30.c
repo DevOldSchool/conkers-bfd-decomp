@@ -1011,57 +1011,51 @@ void func_1514E31C(Actor *actor) {
     }
 }
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
+void *func_1518D1C0(Actor *, s16, s16, u8, u8, s32, const void *);
 
-void func_1514E508(s32 owner) {
-    s32 temp_v1;
+/* With -0x8000 in place of x, point lights follow the three coordinates
+ * beginning at the encoded address (func_1515D914, func_1515EC78). */
+void func_1514E508(void *owner) {
+    s32 position;
 
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), owner, 0xD);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), (s32)owner, 0xD);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
+void func_1514E5B8(void *owner) {
+    s32 position;
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
-
-void func_1514E5B8(s32 owner) {
-    s32 temp_v1;
-
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), owner, 0xD);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), (s32)owner, 0xD);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
+void func_1514E668(void *owner) {
+    s32 position;
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
-
-void func_1514E668(s32 owner) {
-    s32 temp_v1;
-
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), owner, 0xD);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), (s32)owner, 0xD);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
+void func_1514E718(void *owner) {
+    s32 position;
 
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
-
-void func_1514E718(s32 owner) {
-    s32 temp_v1;
-
-    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), owner, 0xE);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), (s32)owner, 0xE);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
-
-void *func_1518D1C0(s32, s16, s16, u8, u8, s32, const void *);
-
-void func_1514E7C8(s32 owner) {
+void func_1514E7C8(void *owner) {
     void *temp_v0;
 
     temp_v0 = func_1518D1C0(owner, 7, 0, 1, 0xFF, 1, "Charactereffect 3");
-    actor_attach_effect((s32)temp_v0, owner, 0xF);
+    actor_attach_effect((s32)temp_v0, (s32)owner, 0xF);
 }
 /* Attachment points and beam ends of the later effects.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -1516,11 +1510,11 @@ void func_1514F3CC(Actor *actor) {
     }
 }
 
-void func_1514F44C(s32 owner) {
+void func_1514F44C(void *owner) {
     void *temp_v0;
 
     temp_v0 = func_1518D1C0(owner, 5, 0, 1, 0xFF, 1, "Charactereffect frontend fire imp");
-    actor_attach_effect((s32)temp_v0, owner, 0xD);
+    actor_attach_effect((s32)temp_v0, (s32)owner, 0xD);
 }
 void func_1514F4A8(void *actor) {
     func_151D74B0(actor, 1, -1, 0xFF, 1);
@@ -1589,11 +1583,11 @@ void (*D_8008AA70[])(void *) = {
     (Game179F30Action)func_1514E00C,
     (Game179F30Action)func_1514E194,
     (Game179F30Action)func_1514E31C,
-    (Game179F30Action)func_1514E5B8,
-    (Game179F30Action)func_1514E668,
-    (Game179F30Action)func_1514E508,
-    (Game179F30Action)func_1514E718,
-    (Game179F30Action)func_1514E7C8,
+    func_1514E5B8,
+    func_1514E668,
+    func_1514E508,
+    func_1514E718,
+    func_1514E7C8,
     (Game179F30Action)func_1514E824,
     (Game179F30Action)func_1514D9F4,
     (Game179F30Action)func_1514D96C,
@@ -1629,7 +1623,7 @@ void (*D_8008AA70[])(void *) = {
     (Game179F30Action)func_1514DC98,
     (Game179F30Action)func_1514DC38,
     (Game179F30Action)func_1514DBB8,
-    (Game179F30Action)func_1514F44C,
+    func_1514F44C,
     (Game179F30Action)func_15010538,
     (Game179F30Action)func_1514F4A8,
     (Game179F30Action)func_1514F4D8,
