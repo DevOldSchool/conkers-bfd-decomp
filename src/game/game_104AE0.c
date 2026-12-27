@@ -114,7 +114,7 @@ void func_15059140(void *);
 void func_1505A3A8(f32, void *, f32, f32, u8);
 void func_1506B100(s32, f32, f32);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_1505C7D8(void *, s32);
+s32 func_1505C7D8(Actor *, s32);
 void sound_set_actor_channel2_volume(void *, s32);
 void sound_stop_actor_channel2(s32);
 void func_10010FFC(s32, s32, s32, s32, s32, void *);

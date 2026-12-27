@@ -190,19 +190,6 @@ void hud_add_health_piece(void) {
     gHealthPiecesShown += 1;
 }
 
-typedef struct GameBC510Model {
-    u8 pad0[0x75];
-    u8 flags;
-    u8 pad076[0xB2];
-    u8 unk_128;
-    u8 pad129[3];
-    u16 unk_12C;
-    u8 pad12E[0x6C];
-    u8 unk_19A;
-    u8 pad19B[0x13];
-    s8 unk_1AE;
-} GameBC510Model;
-
 /* 0x32C-byte player records. */
 
 void air_bubbles_update(void) {
@@ -1068,7 +1055,7 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         break;
                     case 0x32:
                     case 0x33:
-                        count = ((GameBC510Model *)racer->extension)->unk_1AE;
+                        count = racer->extension->ammoCount;
                         icon = 11;
                         break;
                     case 0x40:
@@ -1168,9 +1155,9 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         if (bars[i]) {}
                         flags.barMode = 1;
                         if (shift > 0) {
-                            bars[i] = ((GameBC510Model *)racer->extension)->unk_12C >> shift;
+                            bars[i] = racer->extension->unk_12C >> shift;
                         } else {
-                            bars[i] = ((GameBC510Model *)racer->extension)->unk_12C << -shift;
+                            bars[i] = racer->extension->unk_12C << -shift;
                         }
                     }
                 } else {
@@ -1187,11 +1174,11 @@ Gfx *hud_draw_match_players(Gfx *dl) {
                         break;
                     case 0x30:
                     case 0x31:
-                        count = ((GameBC510Model *)racer->extension)->unk_1AE;
+                        count = racer->extension->ammoCount;
                         icon = 6;
                         break;
                     case 0x3E:
-                        bars[i] = ((GameBC510Model *)racer->extension)->unk_12C >> 4;
+                        bars[i] = racer->extension->unk_12C >> 4;
                         flags.barMode = 2;
                         break;
                     }

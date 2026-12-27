@@ -6,49 +6,21 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_direct_helper_pairs.md
  */
 
-typedef struct GameA9820Nested {
-    u8 pad0[4];
-    s32 field_4;
-    u8 pad8[0xF];
-    u8 field_17;
-    u8 pad18[0x36];
-    u8 field_4E;
-    u8 field_4F;
-    u8 pad50[0xC4];
-    s16 field_114;
-    s16 field_116;
-    s16 field_118;
-    u8 pad11A[0x7D];
-    u8 field_197;
-    u8 pad198[0xE];
-    u16 field_1A6;
-    u8 pad1A8[0xB];
-    u8 field_1B3;
-} GameA9820Nested;
-
-typedef struct GameA9820Owner {
-    u8 pad0[0x73C];
-    s16 field_73C;
-    u8 pad73E[0x21E];
-    f32 field_95C;
-    f32 field_960;
-} GameA9820Owner;
-
 void actor_get_size(Actor *, s16 *, s16 *, s16 *);
 
 void func_1507C370(void) {
     Actor *actor;
-    GameA9820Nested *nested;
+    ActorExtension *nested;
     s32 index;
 
     actor = gActors;
     index = 0;
     if (gPlayerCountWithBots > 0) {
         do {
-            nested = (GameA9820Nested *)actor->extension;
+            nested = actor->extension;
             if (nested != 0) {
-                actor_get_size(actor, &nested->field_114, &nested->field_116,
-                              &nested->field_118);
+                actor_get_size(actor, &nested->height, &nested->width,
+                              &nested->depth);
             }
             index++;
             actor++;
@@ -86,7 +58,7 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
     f32 unused;
     s32 i;
     f32 corner[4][3];
-    GameA9820Nested *nested;
+    ActorExtension *nested;
 
     scale = TRUE;
     debug = 0;
@@ -97,8 +69,8 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
         width = depth = 60.0f;
         height = 180.0f;
     } else if (actor->interaction_state == 0x2D) {
-        height = ((GameA9820Owner *)actor->camera)->field_960;
-        width = depth = ((GameA9820Owner *)actor->camera)->field_95C;
+        height = actor->camera->unk_960;
+        width = depth = actor->camera->unk_95C;
     } else if (actor->interaction_state == 4) {
         height = actor->collisionHalfHeight * 6.0f;
         width = depth = actor->collisionRadius * 3.0f;
@@ -131,11 +103,11 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
         case 0xB1:
         case 0xB2:
         case 0xB4:
-            nested = (GameA9820Nested *)actor->extension;
-            if (nested != NULL && nested->field_4 != 0) {
+            nested = actor->extension;
+            if (nested != NULL && nested->duckTilt != 0) {
                 width = depth = 60.0f;
                 height = 80.0f;
-            } else if (nested != NULL && nested->field_17 != 0) {
+            } else if (nested != NULL && nested->environmentSuit != 0) {
                 width = depth = 70.0f;
                 height = 300.0f;
             } else if (actor->in_water != 0) {
@@ -146,15 +118,15 @@ void actor_get_size(Actor *actor, s16 *heightOut, s16 *widthOut, s16 *depthOut) 
                 depth = width = 60.0f;
                 height = 180.0f;
                 if (nested != NULL) {
-                    if ((actor->camera != NULL && actor->camera->aiming != 0) || nested->field_197 != 0 ||
-                        nested->field_1B3 != 0) {
+                    if ((actor->camera != NULL && actor->camera->aiming != 0) || nested->firstPersonView != 0 ||
+                        nested->strafing != 0) {
                         width *= 2.0f;
                         depth *= 2.0f;
                     }
-                    height += (u32)nested->field_1A6;
+                    height += (u32)nested->extraHeight;
                 }
             }
-            if (nested != NULL && (nested->field_4E & 0xF) == 1 && nested->field_4F == 0 &&
+            if (nested != NULL && (nested->transport & 0xF) == 1 && nested->transportSurface == 0 &&
                 actor->xz_velocity < 40.0f) {
                 width = depth = 110.0f;
                 height = 500.0f;

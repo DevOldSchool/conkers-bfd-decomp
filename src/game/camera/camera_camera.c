@@ -2001,7 +2001,7 @@ s32 func_15128030(Camera *arg0) {
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on the finished blend and for other states (0x15128374 b .L151283A0; 0x15128090 b .L151283A4); return 0 scores 675
 }
-void func_15120158();
+void func_15120158(Camera *);
 void func_15122170();
 void func_15122440(Camera *);
 void func_15122980(Camera *);

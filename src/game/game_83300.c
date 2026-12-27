@@ -2847,7 +2847,7 @@ s32 func_1505C7D8(Actor *actor, s32 attacker) {
     f32 radius;
     f32 ratio;
     Vec3f *eye;
-    Game83300ActorState *state;
+    ActorExtension *state;
 
     attacker = (attacker & 0x7F) + 1;
     result = 0;
@@ -3007,8 +3007,8 @@ s32 func_1505C7D8(Actor *actor, s32 attacker) {
                     from.z = actor->z_position;
                 }
                 targetX = other->x_position;
-                state = (struct Game83300ActorState *)other->extension;
-                targetY = (state != NULL ? state->unk_114 * 0.5f : 20.0f) + other->y_position;
+                state = other->extension;
+                targetY = (state != NULL ? state->height * 0.5f : 20.0f) + other->y_position;
                 targetZ = other->z_position;
                 dir.x = targetX - from.x;
                 dir.y = targetY - from.y;
@@ -3022,7 +3022,8 @@ s32 func_1505C7D8(Actor *actor, s32 attacker) {
             // RULE-EXCEPTION: uninitialised read, x and z are not set when traits & 0x80 (0x1505C8D0 branches past
             // func_1505A184). With 0x2000 clear, the taken beqzl at 0x1505CD84 loads x from 0x15C($sp) in its
             // delay slot and jumps over the other x load at 0x1505CEE4. Both paths load z from 0x154($sp) at
-            // 0x1505CEF8. Initialising them to 0.0f scores 2160.
+            // 0x1505CEF8. On barn crate hits with traits 0x81, these slots still held words saved by
+            // func_15055E50 before the attack. Initialising them to 0.0f scores 2160.
             D_800CC2C0 = x;
             D_800CC2C4 = y;
             D_800CC2C8 = z;

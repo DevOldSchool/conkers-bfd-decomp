@@ -159,9 +159,9 @@ void func_150ED638(Actor *arg0, s32 arg1, s32 arg2) {
 
 s32 func_1508DAEC(s32, s32);
 s32 actor_find_script_command(s32, s32);
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505327C(void *, f32, f32, s32, s32);
-s32 func_1514D3B0(void *, s16, s32, s32);
+s32 func_15052F9C(Actor *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_1505327C(Actor *, f32, f32, s32, s32);
+s32 func_1514D3B0(Actor *, s16, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_151452C4(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
@@ -373,8 +373,8 @@ void func_150ED748(Actor *arg0) {
     }
     if (gActors[other].extension->computerControlled) {
         if (arg0->extension->targetIndex >= 0) {
-            f32 dx;
-            f32 dz;
+            f32 distance;
+            f32 leadTime;
             Actor *target;
             f32 radius;
             f32 angle;
@@ -382,19 +382,18 @@ void func_150ED748(Actor *arg0) {
             f32 offsetZ;
             f32 tilt;
             f32 heading;
-            f32 distance;
+            f32 lead;
             f32 pitch;
             f32 yaw;
 
             target = &gActors[arg0->extension->targetIndex];
-            dx = target->x_position - arg0->x_position;
-            dz = target->z_position - arg0->z_position;
-            distance = sqrtf(dx * dx + dz * dz);
-            // RULE-EXCEPTION: in-place update (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one sqrt.s, div.s, mul.s chain at 0x150EE1C0-0x150EE1C8 and not where the statement was split; one statement scores 720, a separate local 323.
-            distance = target->xz_velocity * (distance / 200.0f);
+            distance = sqrtf((target->x_position - arg0->x_position) * (target->x_position - arg0->x_position) +
+                             (target->z_position - arg0->z_position) * (target->z_position - arg0->z_position));
+            leadTime = distance / 200.0f;
+            lead = target->xz_velocity * leadTime;
             angle = target->yaw * 0.017453292f;
-            offsetX = sinf(angle) * distance;
-            offsetZ = cosf(angle) * distance;
+            offsetX = sinf(angle) * lead;
+            offsetZ = cosf(angle) * lead;
             target->x_position += offsetX;
             target->z_position += offsetZ;
             heading = func_150ED234(arg0, target) * 0.017453292f;
