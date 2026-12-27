@@ -2448,7 +2448,8 @@ void match_record_hit(void *, void *, s32);
 void func_15169070(s32, s32, s32, u8);
 s32 func_1506E46C(void *, s32 *, s32);
 
-void func_1505B9C4(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6) {
+void func_1505B9C4(Actor *arg0, Actor *arg1, const Game83300Move *arg2, const Game83300Move *arg3,
+                   u8 arg4, s32 arg5, u8 arg6) {
     u8 action;
     u8 handler;
     s32 index;
@@ -2627,24 +2628,14 @@ void func_1505B9C4(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move 
         arg1->immune = arg2[arg4].field_22 & 0x3F;
     }
 }
-typedef struct {
-    u8 pad_0[0x14];
-    f32 field_14;
-    u8 pad_18[4];
-    f32 field_1C;
-    u8 pad_20[0x5A];
-    u16 field_7A;
-} Game83300Position;
 
-u16 math_heading(f32, f32, s32);
-
-s32 func_1505C140(Game83300Position *arg0, Game83300Position *arg1) {
+s32 func_1505C140(const Actor *arg0, const Actor *arg1) {
     s16 temp_v1;
     s32 var_v1;
 
-    temp_v1 = math_heading(arg0->field_14 - arg1->field_14,
-                           arg1->field_1C - arg0->field_1C, 0);
-    temp_v1 = temp_v1 - arg1->field_7A;
+    temp_v1 = math_heading(arg0->x_position - arg1->x_position,
+                           arg1->z_position - arg0->z_position, 0);
+    temp_v1 = temp_v1 - arg1->facingAngle;
     var_v1 = temp_v1;
     if (temp_v1 < 0) {
         temp_v1 = (s16)-temp_v1;
@@ -2653,8 +2644,8 @@ s32 func_1505C140(Game83300Position *arg0, Game83300Position *arg1) {
     return var_v1;
 }
 
-void *func_1505C1A4(Actor *arg0) {
-    void *result;
+const Game83300Move *func_1505C1A4(Actor *arg0) {
+    const Game83300Move *result;
     Game83300Move **moves;
     u8 index;
 
@@ -2663,19 +2654,23 @@ void *func_1505C1A4(Actor *arg0) {
         moves = &((GameA28B0RouteHeader *)gModelAnimationRoutes[index] - 1)->unk_04;
         result = *moves;
     } else {
-        result = (void *)D_8009A9F8;
+        result = D_8009A9F8;
     }
     return result;
 }
 
 void func_15060B04(s32, Game83300DispatchState *, s32);
 
-s32 func_1505C1E4(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 func_1505C1E4(Actor *arg0, Actor *arg1, const Game83300Move *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 i;
     u8 done;
     u8 id;
     u8 count;
-    Game83300Move *next;
+    // RULE-EXCEPTION: biased base, actions 5 to 7 pass the alternate table shifted by
+    // (param - arg3) rows. This can form a pointer before the array when param < arg3.
+    // US 0x1505C450, 0x1505C48C and 0x1505C4E8 form the base. func_1505B9C4 adds the
+    // original index back at 0x1505B9E8. Separate address arithmetic changes both functions.
+    const Game83300Move *next;
     s32 angle;
 
     done = 0;
@@ -2690,10 +2685,10 @@ s32 func_1505C1E4(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3, s32 a
             if ((!(rules[i].action & 0x80) && id == rules[i].id) || ((rules[i].action & 0x80) && id != rules[i].id)) {
                 u8 action = rules[i].action & 0x7F;
 
-                if (rules[i].kind == 1 && func_1505C140((Game83300Position *)arg0, (Game83300Position *)arg1) > 0x4000) {
+                if (rules[i].kind == 1 && func_1505C140(arg0, arg1) > 0x4000) {
                     action = 0xFF;
                 }
-                if (rules[i].kind == 2 && func_1505C140((Game83300Position *)arg0, (Game83300Position *)arg1) < 0x4000) {
+                if (rules[i].kind == 2 && func_1505C140(arg0, arg1) < 0x4000) {
                     action = 0xFF;
                 }
                 if (rules[i].kind == 3 && arg1->stunned == 0) {
@@ -2723,19 +2718,19 @@ s32 func_1505C1E4(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3, s32 a
                 } else if (action == 5) {
                     u8 param = rules[i].scriptKey;
 
-                    next = (Game83300Move *)&D_8009A6D8[param - arg3];
+                    next = &D_8009A6D8[param - arg3];
                     break;
                 } else if (action == 6) {
                     u8 param = rules[i].scriptKey;
 
                     arg6 = 0;
-                    next = (Game83300Move *)&D_8009A6D8[param - arg3];
+                    next = &D_8009A6D8[param - arg3];
                     break;
                 } else if (action == 7) {
                     if ((arg2[arg3].flags & arg6) >= arg1->health) {
                         u8 param = rules[i].scriptKey;
 
-                        next = (Game83300Move *)&D_8009A6D8[param - arg3];
+                        next = &D_8009A6D8[param - arg3];
                         arg1->health = 0;
                         break;
                     }
@@ -2822,13 +2817,12 @@ f32 func_1505D34C(f32, f32, f32, f32, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 math_cos(f32);
 f32 math_sin(f32);
-void actor_get_size(void *, s16 *, s16 *, s16 *);
-void *func_1505C1A4(Actor *);
+void actor_get_size(Actor *, s16 *, s16 *, s16 *);
 // gActors biased by -0x80 elements (lastHitActor holds index + 0x80), not a second table
 s32 func_1505C7D8(Actor *actor, s32 attacker) {
     Actor *other;
     s32 count;
-    Game83300Move *moves;
+    const Game83300Move *moves;
     s32 index;
     s32 i;
     s32 result;
@@ -3047,16 +3041,14 @@ s32 func_1505C7D8(Actor *actor, s32 attacker) {
     }
     return result;
 }
-void func_1505B9C4(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6);
-void *func_1505C1A4(Actor *);
 
 s32 actor_take_hit(Actor *actor, s32 arg1, u16 arg2, s32 arg3) {
     s32 index;
     s32 result;
     s32 mask;
-    void *record;
+    const Game83300Move *record;
 
-    record = (void *)D_8009A9F8;
+    record = D_8009A9F8;
     if (gCutsceneState[0] == 1) {
         return 0;
     }
