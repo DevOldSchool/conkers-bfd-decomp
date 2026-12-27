@@ -19,7 +19,7 @@
 
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
-void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
+void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
 void func_151236D0(u8 *);
 void func_1512523C(void *);
 s32 func_15125490(void *);
@@ -90,9 +90,9 @@ typedef struct Game1512A390Camera {
     s32 unk_5F0;
     u8 pad5F4[0x4C];
     s32 attributes;
-    s32 floorTriangle;
-    s32 floorVertices;
-    u8 pad64C[0x28];
+    s16 *(*floorTriangle)[3];
+    s16 floorVertices[3][3];
+    u8 pad65A[0x1A];
     f32 targetFocusFollowFraction;
     u8 pad678[0x50];
     s32 zoneCommandApplied;
@@ -137,10 +137,10 @@ void func_1512A390(Game1512A390Camera *arg0) {
         return;
     }
     if (arg0->snapUpdates != 0 || (arg0->unk_84 & 0x400000) || (arg0->unk_5F0 & 0x40) ||
-        collision_triangle_height(arg0->positionX, arg0->positionZ, arg0->floorTriangle, &arg0->floorVertices, &arg0->unk_35C) == 0) {
-        func_1510E8BC((s32)&arg0->floorTriangle, (s32)&arg0->floorVertices, &arg0->unk_35C, (s32)&arg0->waterY, (s32)&arg0->attributes, 0,
+        collision_triangle_height(arg0->positionX, arg0->positionZ, (s32)arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C) == 0) {
+        func_1510E8BC(&arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C, &arg0->waterY, &arg0->attributes, NULL,
                       arg0->positionX, arg0->unk_35C, arg0->positionZ, arg0->previousPositionY,
-                      0, 0, -10000.0f, arg0->positionY, 1);
+                      0, NULL, -10000.0f, arg0->positionY, 1);
     }
     if (gLevel == LEVEL_W2_TANKTUNNEL) {
         arg0->waterY = arg0->waterYOverride = -10000.0f;
@@ -161,9 +161,9 @@ void func_1512A390(Game1512A390Camera *arg0) {
         } else {
             arg0->unk_35C = 10000.0f;
             arg0->unk_84 |= 0x800000;
-            func_1510E8BC((s32)&arg0->floorTriangle, (s32)&arg0->floorVertices, &arg0->unk_35C, (s32)&arg0->waterY, (s32)&arg0->attributes, 0,
+            func_1510E8BC(&arg0->floorTriangle, arg0->floorVertices, &arg0->unk_35C, &arg0->waterY, &arg0->attributes, NULL,
                           arg0->positionX, arg0->positionY, arg0->positionZ, arg0->previousPositionY,
-                          0, 0, -10000.0f, arg0->positionY, 1);
+                          0, NULL, -10000.0f, arg0->positionY, 1);
         }
     } else {
         arg0->unk_84 &= ~0x800000;
@@ -713,7 +713,6 @@ typedef struct Game1512BB10Probe {
 } Game1512BB10Probe;
 
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-void func_1510E8BC(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
 void func_151236D0(u8 *);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 
@@ -831,8 +830,8 @@ void func_1512BB10(Camera *camera) {
         camera->position.z = probe.z;
         if (gLevel != LEVEL_W2_LIFTTUNNEL && flags != 0 && camera->movementMode != 0x100) {
             f32 height;
-            func_1510E8BC(0, 0, &height, 0, 0, 0, camera->position.x, camera->position.y,
-                          camera->position.z, camera->previousPosition.y, 0, 0, -10000.0f,
+            func_1510E8BC(NULL, NULL, &height, NULL, NULL, NULL, camera->position.x, camera->position.y,
+                          camera->position.z, camera->previousPosition.y, 0, NULL, -10000.0f,
                           camera->position.y, 1);
             if (camera->position.y < height + 40.0f) {
                 camera->position.y = height + 40.0f;

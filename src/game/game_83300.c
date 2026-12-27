@@ -1088,7 +1088,7 @@ void func_150585F0(u8 *arg0, f32 arg1) {
 void func_1502178C(void *, s32, s32);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 f32 func_1510F648(f32, f32, f32);
-void func_1510E8BC(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
+void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 void func_150B9ED0(void *, f32, f32, u8, s32);
 s32 func_1505DADC(Actor *, u16 *, u8, u8, u8);
@@ -1122,9 +1122,9 @@ void func_15058898(Actor *actor, f32 arg1) {
         value &= 2;
     }
     if (value == 0 || collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-        func_1510E8BC((s32)&actor->groundTriangle, (s32)actor->unk18C, (s32)&height,
-                      (s32)((actor->noShoveFlags & 8) ? &actor->waterY : NULL), (s32)&actor->groundMaterial,
-                      (s32)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0, (s32)actor,
+        func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height,
+                      (actor->noShoveFlags & 8) ? &actor->waterY : NULL, (s32 *)&actor->groundMaterial,
+                      (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0, actor,
                       -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
     } else if (actor->noShoveFlags & 8) {
         actor->waterY = func_1510F648(actor->x_position, actor->y_position, actor->z_position);
@@ -1190,9 +1190,9 @@ void func_15058898(Actor *actor, f32 arg1) {
                 }
                 if (!(actor->noShoveFlags & 2) ||
                     collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-                    func_1510E8BC((s32)&actor->groundTriangle, (s32)actor->unk18C, (s32)&height, (s32)&actor->waterY,
-                                  (s32)&actor->groundMaterial, (s32)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0,
-                                  (s32)actor, -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
+                    func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height, &actor->waterY,
+                                  (s32 *)&actor->groundMaterial, (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0,
+                                  actor, -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
                 }
             }
         }

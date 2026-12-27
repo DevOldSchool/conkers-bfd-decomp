@@ -185,7 +185,7 @@ void func_15087E54(s32, Actor *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 f32 math_sin(f32);
 void func_150D7790(u8 *, s32);
-void func_1510E8BC(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
+void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
 void func_151AE264(void *);
 s32 sound_actor_channel2_is_playing(void *);
 s32 sound_actor_is_playing(void *, s32);
@@ -1273,9 +1273,9 @@ void player_update(Actor *arg0) {
             ceiling = arg0->old_y_position;
         }
         if ((arg0->waterY != -10000.0f) || !(arg0->noShoveFlags & 2) ||
-            (collision_triangle_height(arg0->x_position, arg0->z_position, arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
-            func_1510E8BC((s32) &arg0->groundTriangle, (s32) arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
-                          (s32) &arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, (s32) arg0, -10000.0f,
+            (collision_triangle_height(arg0->x_position, arg0->z_position, (s32)arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
+            func_1510E8BC(&arg0->groundTriangle, arg0->unk18C, &ground, &arg0->waterY, (s32 *)&arg0->groundMaterial,
+                          (s16 *)&arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, arg0, -10000.0f,
                           arg0->y_position, arg0->noShoveFlags & 0x04000000);
             if (arg0->waterY < arg0->minWaterY) {
                 arg0->waterY = arg0->minWaterY;
@@ -1309,9 +1309,9 @@ void player_update(Actor *arg0) {
 
             arg0->movementControl |= 0x10000;
             if ((arg0->waterY != -10000.0f) || (ground != -10000.0f) || !(arg0->noShoveFlags & 2) ||
-                (collision_triangle_height(arg0->x_position, arg0->z_position, arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
-                func_1510E8BC((s32) &arg0->groundTriangle, (s32) arg0->unk18C, (s32) &ground, (s32) &arg0->waterY, (s32) &arg0->groundMaterial,
-                              (s32) &arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, (s32) arg0, -10000.0f,
+                (collision_triangle_height(arg0->x_position, arg0->z_position, (s32)arg0->groundTriangle, arg0->unk18C, &ground) == 0)) {
+                func_1510E8BC(&arg0->groundTriangle, arg0->unk18C, &ground, &arg0->waterY, (s32 *)&arg0->groundMaterial,
+                              (s16 *)&arg0->groundLayer, arg0->x_position, arg0->y_position, arg0->z_position, ceiling, 0, arg0, -10000.0f,
                               arg0->y_position, arg0->noShoveFlags & 0x04000000);
                 if (arg0->waterY < arg0->minWaterY) {
                     arg0->waterY = arg0->minWaterY;

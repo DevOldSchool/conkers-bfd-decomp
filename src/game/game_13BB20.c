@@ -82,9 +82,10 @@ void func_1510E82C(
     func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7,
                   arg8, arg9, (s32)arg10, (Actor *)arg11, -10000.0f, 20000.0f, 0);
 }
-void func_1510E8BC(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 arg6, f32 arg7, f32 arg8, f32 arg9, u16 arg10, s32 arg11, f32 arg12, f32 arg13, s32 arg14) {
-    func_1510E950((s16 *(**)[3])arg0, (s16 (*)[3])arg1, NULL, (f32 *)arg2, (f32 *)arg3, (s32 *)arg4, (s16 *)arg5, arg6, arg7, arg8, arg9,
-                  (s32)arg10, (Actor *)arg11, -10000.0f, 20000.0f, arg14);
+void func_1510E8BC(void *arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3, s32 *arg4, s16 *arg5,
+                   f32 arg6, f32 arg7, f32 arg8, f32 arg9, u16 arg10, Actor *arg11, f32 arg12, f32 arg13, s32 arg14) {
+    func_1510E950(arg0, arg1, NULL, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9,
+                  arg10, arg11, -10000.0f, 20000.0f, arg14);
 }
 s32 func_150A6568(s16, s16, s32 *, u16, s32, s32, s32, s32);
 s32 collision_find_level_surfaces(s32, s32);

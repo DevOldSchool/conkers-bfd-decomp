@@ -103,7 +103,7 @@ typedef struct Game13AE20Object {
 
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 s32 func_1510E388(s16 **arg0, s16 (*arg1)[3], f32 *arg2, f32 *arg3);
-void func_1510E7A4(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
+void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
@@ -165,7 +165,7 @@ void func_1510DA84(Game13AE20RenderState *arg0) {
         floorData = object->map->floorData;
         found = collision_triangle_height(object->x, object->z, 0, floorData, &ground);
         if (found == 0) {
-            func_1510E7A4(0, (s32)floorData, (s32)&ground, 0, 0, 0, object->x, object->y, object->z, object->y,
+            func_1510E7A4(0, (s32)floorData, &ground, 0, 0, 0, object->x, object->y, object->z, object->y,
                           object->group + 1, 0, -10000.0f, object->y);
         }
         floor = NULL;
