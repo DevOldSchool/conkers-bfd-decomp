@@ -219,7 +219,7 @@ only.
 | `game_1DEF60` (partial) | `0x8008FAD0`-`0x8008FAF0` | 24 | two `Vec3f` offsets |
 | `effects/holtenrope` | `0x8008FAF0`-`0x8008FB80` | 132 | state, update and render callback tables, two display lists, two callback tables |
 | `game_1E26F0` | `0x8008FB80`-`0x8008FB90` | 5 (8) | two `u8` 1, each 4-byte aligned by IDO |
-| `game_1E37D0` (partial) | `0x8008FB90`-`0x8008FBA0` | 12 | two callback tables |
+| `game_1E37D0` (partial) | `0x8008FB90`-`0x8008FBA0` | 16 | two callback tables with the same two selectors |
 | `game_1E73B0` | `0x8008FBA0`-`0x8008FBC0` | 24 | the initializers of two local three-element arrays in `func_151BBA9C` |
 | `game_1EC390` | `0x8008FBC0`-`0x8008FBD0` | 3 (4) | three selector bytes `{4, 2, 3}` |
 | `game_1EF500` | `0x8008FBD0`-`0x8008FC10` | 56 | six-entry callback table, eight sound/range pairs |
@@ -1356,6 +1356,16 @@ reference; the only data words that point at them are in the record at
 is zero and not referenced by native code; it is defined as the second entry
 of the table at `0x8008FB68`, which the same state byte at `0x44` indexes as
 the table at `0x8008FB70`.
+
+`game_1E37D0` uses two entries in each table. `func_1506AC0C` sends an actor
+with selector 0 and `func_150B0094` sends a model with selector 1.
+`func_151B7328` selects the position callback at `0x8008FB90` and saves
+the selector at byte 8 of the ring state. Its callback set is 16, which
+routes events through `D_8008A390[16]` to `func_151B82CC`. The load at
+`0x151B82E8` reads that byte. At `0x151B82F4` the game reads the event
+callback from `0x8008FB98 + 4 * selector` and tests it for null. The
+zero word at `0x8008FB9C` is the model's null entry. The actor entry
+holds `func_151B8318`.
 
 `game_1E73B0` starts where `game_1E37D0`'s placed extent ends, `0x8008FBA0`.
 `func_151BBA9C` copies `{45, 46, 42}` from `0x8008FBA0` and

@@ -1,6 +1,7 @@
 #include "types.h"
 #include "game_functions.h"
 #include "globals.h"
+#include "game_effects.h"
 
 /*
  * Reviewed source unit: src/game/game_97F90.c
@@ -46,17 +47,12 @@ void func_1506ABC4(s32 arg0, Game97F90Release *arg1) {
 }
 void *func_151B7328(void *, u8, u32, u8, s32);
 
-typedef struct Func1506AC0CPacket {
-    void *field_0;
-    u8 field_4;
-} Func1506AC0CPacket;
-
 void func_1506AC0C(Actor *arg0, s32 arg1) {
-    Func1506AC0CPacket sp20;
+    EffectOwner sp20;
 
-    sp20.field_0 = arg0;
-    sp20.field_4 = arg0->unique_id;
-    func_151B7328((void **)&sp20, 0, 8, 0xFF, 1);
+    sp20.actor = arg0;
+    sp20.actorKey = arg0->unique_id;
+    func_151B7328(&sp20, 0, sizeof(sp20), 0xFF, 1);
 }
 void *func_151CEAAC(s32 arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4);
 
