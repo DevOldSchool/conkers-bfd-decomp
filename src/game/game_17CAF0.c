@@ -198,7 +198,7 @@ typedef struct {
 void func_151A2A14(s32, s16, s16, f32, f32, f32, s32, f32, f32, f32,
                     f32, s16, s16, s16, s16, s16, s16, s8, u8, s32);
 
-void func_1514FCE8(s16 *arg0, u8 arg1, s32 arg2) {
+void particle_spread_create(s16 *arg0, u8 arg1, s32 arg2) {
     Game17CAF0RangeConfig *config;
     s32 count;
 

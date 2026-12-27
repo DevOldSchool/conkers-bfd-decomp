@@ -23,7 +23,7 @@ void func_15165F70(void);
 void texture_scroll_update(s32, s32);
 void func_1510C8A8(void);
 void func_1517DE5C(void);
-void func_151880C0(void);
+void pulse_tracks_update(void);
 
 void level_update_scenery(s32 level, s32 arg1) {
     u8 callback;
@@ -37,7 +37,7 @@ void level_update_scenery(s32 level, s32 arg1) {
     }
     if (gMultiplayer == 0) {
         func_1517DE5C();
-        func_151880C0();
+        pulse_tracks_update();
     }
     D_800CBD4E += gFrameTicks << 6;
 }

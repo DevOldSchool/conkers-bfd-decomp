@@ -9,7 +9,7 @@
 
 void bzero(void *, s32);
 s32 target_points_load(s32);
-void func_1500AC14(void);
+void ground_sprites_find_textures(void);
 void ground_sprites_create(void);
 void func_1500E5C0(void);
 void effects_init_projection(void);
@@ -21,7 +21,7 @@ void texture_scroll_init(void);
 void osViSetSpecialFeatures(s32);
 void func_15008B90(void);
 void func_15008BE0(void);
-void func_1500ABA0(s32);
+void ground_sprites_load_choices(s32);
 void motion_trail_reset(void);
 void func_15178EB0(void);
 
@@ -35,7 +35,7 @@ void effects_init_level(s32 level) {
     D_800DD406 = 0;
     D_800E0930 = 0;
     D_800E0934 = 0;
-    D_800E0940 = 0;
+    gBulletHitObjectCallback = 0;
     gStoryRadarEnabled = 0;
     D_80088B60 = 0;
     gTextureSwings = NULL;
@@ -57,9 +57,9 @@ void effects_init_level(s32 level) {
     if (initializer != 0) {
         D_80082D90[initializer]();
     }
-    func_1500ABA0(level);
+    ground_sprites_load_choices(level);
     ground_sprites_create();
-    func_1500AC14();
+    ground_sprites_find_textures();
     shadow_init_level(level);
     func_15178EB0();
     motion_trail_reset();

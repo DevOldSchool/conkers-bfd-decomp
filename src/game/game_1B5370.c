@@ -6,10 +6,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_display_transition_groups.md
  */
 
-/* Delays in ticks between flashes of a type 2 light fade, which func_151880C0 steps through and repeats.
+/* Delays in ticks between flashes of a type 2 light fade, which pulse_tracks_update steps through and repeats.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800A7390[8] = { 60, 6, 100, 6, 40, 55, 6, 90 };
+const u8 gPulseTrackBlinkTimes[8] = { 60, 6, 100, 6, 40, 55, 6, 90 };
 
 void bzero(void *, s32);
 
@@ -21,7 +21,7 @@ typedef union Game1B5370FadeWord {
 
 typedef struct Game1B5370Fade {
     u8 color[6];            // the two ends, red, green and blue of each
-    u8 current[3];          // between them by t; func_151880C0 writes it every update
+    u8 current[3];          // between them by t; pulse_tracks_update writes it every update
     u8 pad9[3];
     f32 t;
     u32 type;
@@ -31,144 +31,144 @@ typedef struct Game1B5370Fade {
     Game1B5370FadeWord b;
 } Game1B5370Fade;
 
-extern Game1B5370Fade D_800DF700[];
+extern Game1B5370Fade gPulseTracks[];
 
-s32 func_15187EC0(s32 arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7) {
-    if (D_800DF7B4 < 5) {
-        D_800DF700[D_800DF7B4].type = arg0;
-        D_800DF700[D_800DF7B4].rate = rate;
-        D_800DF700[D_800DF7B4].color[0] = D_800DF700[D_800DF7B4].current[0] = arg2;
-        D_800DF700[D_800DF7B4].color[1] = D_800DF700[D_800DF7B4].current[1] = arg3;
-        D_800DF700[D_800DF7B4].color[2] = D_800DF700[D_800DF7B4].current[2] = arg4;
-        D_800DF700[D_800DF7B4].color[3] = arg5;
-        D_800DF700[D_800DF7B4].color[4] = arg6;
-        D_800DF700[D_800DF7B4].color[5] = arg7;
-        bzero(&D_800DF700[D_800DF7B4].unk18, 0xC);
-        D_800DF7B4++;
-        return D_800DF7B4 - 1;
+s32 pulse_track_add(s32 arg0, f32 rate, u8 arg2, u8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7) {
+    if (gPulseTrackCount < 5) {
+        gPulseTracks[gPulseTrackCount].type = arg0;
+        gPulseTracks[gPulseTrackCount].rate = rate;
+        gPulseTracks[gPulseTrackCount].color[0] = gPulseTracks[gPulseTrackCount].current[0] = arg2;
+        gPulseTracks[gPulseTrackCount].color[1] = gPulseTracks[gPulseTrackCount].current[1] = arg3;
+        gPulseTracks[gPulseTrackCount].color[2] = gPulseTracks[gPulseTrackCount].current[2] = arg4;
+        gPulseTracks[gPulseTrackCount].color[3] = arg5;
+        gPulseTracks[gPulseTrackCount].color[4] = arg6;
+        gPulseTracks[gPulseTrackCount].color[5] = arg7;
+        bzero(&gPulseTracks[gPulseTrackCount].unk18, 0xC);
+        gPulseTrackCount++;
+        return gPulseTrackCount - 1;
     }
     return -1;
 }
 void bzero(void *arg0, s32 arg1);
 
-void func_15187F90(void) {
-    bzero(&D_800DF700, 0xB4);
-    D_800DF7B4 = 0;
+void pulse_tracks_reset(void) {
+    bzero(&gPulseTracks, 0xB4);
+    gPulseTrackCount = 0;
 }
-void func_15187FC0(s32 arg0, s32 *arg1) {
+void pulse_track_get_color(s32 arg0, s32 *arg1) {
     Game1B5370Fade *fade;
 
-    if ((arg0 < D_800DF7B4) && (arg0 >= 0)) {
-        fade = &D_800DF700[arg0];
+    if ((arg0 < gPulseTrackCount) && (arg0 >= 0)) {
+        fade = &gPulseTracks[arg0];
         arg1[0] = fade->current[0];
         arg1[1] = fade->current[1];
         arg1[2] = fade->current[2];
     }
 }
 
-void func_15188010(s32 arg0, f32 *arg1) {
-    if ((arg0 < D_800DF7B4) && (arg0 >= 0)) {
-        *arg1 = D_800DF700[arg0].t;
+void pulse_track_get_level(s32 arg0, f32 *arg1) {
+    if ((arg0 < gPulseTrackCount) && (arg0 >= 0)) {
+        *arg1 = gPulseTracks[arg0].t;
     }
 }
-void func_1518804C(s32 arg0, f32 arg1) {
-    if ((arg0 < D_800DF7B4) && (arg0 >= 0)) {
+void pulse_track_set_level(s32 arg0, f32 arg1) {
+    if ((arg0 < gPulseTrackCount) && (arg0 >= 0)) {
         if (arg1 > 1.0f) {
             arg1 = 1.0f;
         } else if (arg1 < 0.0f) {
             arg1 = 0.0f;
         }
-        D_800DF700[arg0].t = arg1;
+        gPulseTracks[arg0].t = arg1;
     }
 }
 f32 sinf(f32);
 s32 guRandom(void);
 
-void func_151880C0(void) {
+void pulse_tracks_update(void) {
     s32 i;
 
-    for (i = 0; i < D_800DF7B4; i++) {
-        switch (D_800DF700[i].type) {
+    for (i = 0; i < gPulseTrackCount; i++) {
+        switch (gPulseTracks[i].type) {
         case 0:
             break;
         case 1:
-            D_800DF700[i].t = (sinf(D_800DF700[i].a.f) + 1.0f) * 0.5f;
-            D_800DF700[i].a.f += D_800DF700[i].rate * gFrameTimeStep;
-            if (D_800DF700[i].a.f >= 6.2831855f) {
-                D_800DF700[i].a.f -= 6.2831855f;
+            gPulseTracks[i].t = (sinf(gPulseTracks[i].a.f) + 1.0f) * 0.5f;
+            gPulseTracks[i].a.f += gPulseTracks[i].rate * gFrameTimeStep;
+            if (gPulseTracks[i].a.f >= 6.2831855f) {
+                gPulseTracks[i].a.f -= 6.2831855f;
             }
             break;
         case 2:
-            if (D_800DF700[i].b.i == 0) {
-                D_800DF700[i].b.i = -8;
-                D_800DF700[i].t = 1.0f;
-            } else if (D_800DF700[i].b.i < 0) {
-                D_800DF700[i].b.i += gFrameTicks;
-                if (D_800DF700[i].b.i >= 0) {
-                    D_800DF700[i].t = 0.0f;
-                    if (++D_800DF700[i].a.u >= 8) {
-                        D_800DF700[i].a.u = 0;
+            if (gPulseTracks[i].b.i == 0) {
+                gPulseTracks[i].b.i = -8;
+                gPulseTracks[i].t = 1.0f;
+            } else if (gPulseTracks[i].b.i < 0) {
+                gPulseTracks[i].b.i += gFrameTicks;
+                if (gPulseTracks[i].b.i >= 0) {
+                    gPulseTracks[i].t = 0.0f;
+                    if (++gPulseTracks[i].a.u >= 8) {
+                        gPulseTracks[i].a.u = 0;
                     }
-                    D_800DF700[i].b.i = D_800A7390[D_800DF700[i].a.u];
+                    gPulseTracks[i].b.i = gPulseTrackBlinkTimes[gPulseTracks[i].a.u];
                 }
             } else {
-                D_800DF700[i].b.i -= gFrameTicks;
-                if (D_800DF700[i].b.i < 0) {
-                    D_800DF700[i].b.i = 0;
+                gPulseTracks[i].b.i -= gFrameTicks;
+                if (gPulseTracks[i].b.i < 0) {
+                    gPulseTracks[i].b.i = 0;
                 }
             }
             break;
         case 3:
-            switch (D_800DF700[i].a.u) {
+            switch (gPulseTracks[i].a.u) {
             case 0:
-                D_800DF700[i].t += D_800DF700[i].rate * gFrameTicks;
-                if (D_800DF700[i].b.f <= D_800DF700[i].t) {
-                    D_800DF700[i].t = D_800DF700[i].b.f;
-                    if (D_800DF700[i].b.f == 1.0f) {
-                        D_800DF700[i].b.f = !(guRandom() & 1) ? 0.0f : 0.5f;
-                        D_800DF700[i].a.u = 2;
+                gPulseTracks[i].t += gPulseTracks[i].rate * gFrameTicks;
+                if (gPulseTracks[i].b.f <= gPulseTracks[i].t) {
+                    gPulseTracks[i].t = gPulseTracks[i].b.f;
+                    if (gPulseTracks[i].b.f == 1.0f) {
+                        gPulseTracks[i].b.f = !(guRandom() & 1) ? 0.0f : 0.5f;
+                        gPulseTracks[i].a.u = 2;
                     } else {
-                        D_800DF700[i].a.u = 1;
-                        D_800DF700[i].b.i = guRandom() % 30 + 30;
+                        gPulseTracks[i].a.u = 1;
+                        gPulseTracks[i].b.i = guRandom() % 30 + 30;
                     }
                 }
                 break;
             case 1:
-                D_800DF700[i].b.i -= gFrameTicks;
-                if (D_800DF700[i].b.i <= 0) {
-                    D_800DF700[i].a.u = (guRandom() % 2) * 2;
-                    if (D_800DF700[i].a.u == 0) {
-                        D_800DF700[i].b.f = 1.0f;
+                gPulseTracks[i].b.i -= gFrameTicks;
+                if (gPulseTracks[i].b.i <= 0) {
+                    gPulseTracks[i].a.u = (guRandom() % 2) * 2;
+                    if (gPulseTracks[i].a.u == 0) {
+                        gPulseTracks[i].b.f = 1.0f;
                     } else {
-                        D_800DF700[i].b.f = 0.0f;
+                        gPulseTracks[i].b.f = 0.0f;
                     }
                 }
                 break;
             case 2:
-                D_800DF700[i].t -= D_800DF700[i].rate * gFrameTicks;
-                if (D_800DF700[i].t <= D_800DF700[i].b.f) {
-                    D_800DF700[i].t = D_800DF700[i].b.f;
-                    if (D_800DF700[i].b.f == 0.0f) {
-                        D_800DF700[i].a.u = 3;
-                        D_800DF700[i].b.i = guRandom() % 30 + 30;
+                gPulseTracks[i].t -= gPulseTracks[i].rate * gFrameTicks;
+                if (gPulseTracks[i].t <= gPulseTracks[i].b.f) {
+                    gPulseTracks[i].t = gPulseTracks[i].b.f;
+                    if (gPulseTracks[i].b.f == 0.0f) {
+                        gPulseTracks[i].a.u = 3;
+                        gPulseTracks[i].b.i = guRandom() % 30 + 30;
                     } else {
-                        D_800DF700[i].a.u = 1;
-                        D_800DF700[i].b.i = guRandom() % 30 + 30;
+                        gPulseTracks[i].a.u = 1;
+                        gPulseTracks[i].b.i = guRandom() % 30 + 30;
                     }
                 }
                 break;
             case 3:
-                D_800DF700[i].b.i -= gFrameTicks;
-                if (D_800DF700[i].b.i <= 0) {
-                    D_800DF700[i].a.u = 0;
-                    D_800DF700[i].b.f = !(guRandom() & 1) ? 0.5f : 1.0f;
+                gPulseTracks[i].b.i -= gFrameTicks;
+                if (gPulseTracks[i].b.i <= 0) {
+                    gPulseTracks[i].a.u = 0;
+                    gPulseTracks[i].b.f = !(guRandom() & 1) ? 0.5f : 1.0f;
                 }
                 break;
             }
             break;
         }
-        D_800DF700[i].current[0] = (u32)((u32)D_800DF700[i].color[0] + (D_800DF700[i].color[3] - D_800DF700[i].color[0]) * D_800DF700[i].t);
-        D_800DF700[i].current[1] = (u32)((u32)D_800DF700[i].color[1] + (D_800DF700[i].color[4] - D_800DF700[i].color[1]) * D_800DF700[i].t);
-        D_800DF700[i].current[2] = (u32)((u32)D_800DF700[i].color[2] + (D_800DF700[i].color[5] - D_800DF700[i].color[2]) * D_800DF700[i].t);
+        gPulseTracks[i].current[0] = (u32)((u32)gPulseTracks[i].color[0] + (gPulseTracks[i].color[3] - gPulseTracks[i].color[0]) * gPulseTracks[i].t);
+        gPulseTracks[i].current[1] = (u32)((u32)gPulseTracks[i].color[1] + (gPulseTracks[i].color[4] - gPulseTracks[i].color[1]) * gPulseTracks[i].t);
+        gPulseTracks[i].current[2] = (u32)((u32)gPulseTracks[i].color[2] + (gPulseTracks[i].color[5] - gPulseTracks[i].color[2]) * gPulseTracks[i].t);
     }
 }

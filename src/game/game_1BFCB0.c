@@ -15,16 +15,16 @@ typedef struct Game1BFCB0Record {
 typedef void (*Game1BFCB0Handler)(void *arg0);
 
 extern s32 func_151928B0(void *arg0, s32 *arg1);
-extern s32 func_1510F8CC(s32 arg0);
+extern s32 material_get_kind(s32 arg0);
 
-void func_15192800(Actor *arg0, s32 arg1) {
+void actor_start_surface_effect(Actor *arg0, s32 arg1) {
     s32 sp2C;
     Game1BFCB0Handler callback;
     s32 temp_v0;
     s32 var_v0;
 
     if ((arg0 != 0) && (func_151928B0(arg0, &sp2C) != 0)) {
-        temp_v0 = func_1510F8CC(arg0->groundMaterial);
+        temp_v0 = material_get_kind(arg0->groundMaterial);
         switch (temp_v0) {
         default:
             var_v0 = 1;
@@ -73,7 +73,7 @@ s32 func_151928B0(void *arg0, s32 *arg1) {
 /*
  * This unit's .data from 0x8008F840 to 0x8008F868 plus end-of-object padding to
  * 0x8008F870 (maintainer ruling 2026-12-12, one end fixed): one four-entry
- * handler table per record kind, indexed by the mode 1-3 that func_15192800
+ * handler table per record kind, indexed by the mode 1-3 that actor_start_surface_effect
  * picks, and the kind table that points at them.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */

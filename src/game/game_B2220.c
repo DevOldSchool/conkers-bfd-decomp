@@ -217,7 +217,7 @@ void player_place_at_respawn(Actor *actor, s32 arg1, s32 arg2) {
     }
     actor->fallStartY = actor->y_position;
     actor->unk2F8 &= ~0x10;
-    actor->unk22C |= 0x200;
+    actor->moveFlags |= 0x200;
     actor->extraVelocityX = 0.0f;
     actor->extraVelocityZ = 0.0f;
     actor->extraVelocity2X = 0.0f;

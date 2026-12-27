@@ -12,13 +12,13 @@ s32 cutscene_controls_actor(void *);
 void func_1504BB88(Actor *);
 s32 func_150535F4(u8 *);
 void actor_run_script_movement(u8 *);
-void func_150585F0(u8 *, f32);
-void func_15059140(Actor *);
+void actor_update_stunned(u8 *, f32);
+void actor_update_physics(Actor *);
 void func_150AFC68(s32, s32, s32, s32, u8, s32);
 void func_15053750(Actor *);
 void func_15054F74(u8 *);
-void func_150562FC(u8 *);
-void func_150597FC();
+void actor_update_carried(u8 *);
+void actor_test_pick_up();
 
 void func_15052590(Actor *owner) {
     s32 flags;
@@ -36,16 +36,16 @@ void func_15052590(Actor *owner) {
         if (owner->stunned == 0) {
             actor_run_script_movement((u8 *)owner);
         } else if (owner->carrierActor == 0) {
-            func_150585F0((u8 *)owner, 0.05f);
+            actor_update_stunned((u8 *)owner, 0.05f);
         }
         owner->yaw = (f32)(s16)(owner->facingAngle + 0x4000) * 0.0054931640625f;
-        func_15059140(owner);
+        actor_update_physics(owner);
         if ((owner->heightAboveGround == 0.0f) && ((owner->groundMaterial & 0x1F) == 0xE)) {
             owner->health = 0;
         }
-        func_150597FC((u8 *)owner);
+        actor_test_pick_up((u8 *)owner);
         if (owner->carrierActor != 0) {
-            func_150562FC((u8 *)owner);
+            actor_update_carried((u8 *)owner);
         } else {
             owner->roll += (0.0f - owner->roll) * 0.2f;
         }

@@ -15,7 +15,7 @@
  */
 /* CONKER_COMPILE_WITH: -Olimit 2000 */
 
-void func_15058EA4(void *, f32, f32, f32, f32, f32, f32);
+void actor_keep_height_between(void *, f32, f32, f32, f32, f32, f32);
 
 void func_1504CA60(Actor *arg0) {
     f32 horizontal;
@@ -39,7 +39,7 @@ void func_1504CA60(Actor *arg0) {
             arg0->y_velocity = 25.0f;
         }
     }
-    func_15058EA4(arg0, vertical, 3.8f, vertical, -3.5f, 80.0f,
+    actor_keep_height_between(arg0, vertical, 3.8f, vertical, -3.5f, 80.0f,
                   -horizontal);
     arg0->counter2 = 1;
 }
@@ -148,7 +148,7 @@ typedef struct Game79F10Motion {
     f32 unk_2C;
 } Game79F10Motion;
 
-void func_1506045C(void *, s32, s32, f32, s32);
+void player_update_context_action(void *, s32, s32, f32, s32);
 void func_15051558(Actor *, f32, f32, u16);
 f32 fabsf(f32);
 f32 sqrtf(f32);
@@ -163,25 +163,25 @@ void func_1504C0E8(u8 *, s32, f32);
 void func_1504C9E4(void *, s8, u8);
 void func_1504CA60(Actor *);
 void func_1505250C(void *, s32);
-void func_150585F0(u8 *, f32);
-void func_15059C84(void *);
-void func_1505A3A8(f32, void *, f32, f32, u8);
+void actor_update_stunned(u8 *, f32);
+void actor_move(void *);
+void actor_approach_speed(f32, void *, f32, f32, u8);
 f32 controller_stick_magnitude(void *);
 u16 math_heading(f32, f32, s32);
 void actor_apply_gravity(void *);
-void func_1505B5F8(Actor *, f32);
+void actor_update_landing(Actor *, f32);
 s32 actor_take_hit(void *, s32, u16, s32);
 void actor_collide_with_actors(void *, s32);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
-void func_1506AF74(void);
+void animation_end_play_38(void);
 void actor_event_play_animation(s32, f32, f32);
-void func_1506D538(void);
-void func_1506E5FC(void);
-void func_1506E8D8(void);
-void func_1506E9D8(void);
+void actor_event_lose_life(void);
+void actor_event_play_channel2_to_1800(void);
+void actor_event_play_channel1_to_1800(void);
+void actor_event_play_channel1_to_4000(void);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void * actor_find_by_id(u8);
-void func_15087E54(s32, Actor *);
+void race_entry_limit_heading(s32, Actor *);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 f32 math_sin(f32);
 void func_150D7790(u8 *, s32);
@@ -194,13 +194,13 @@ f32 func_1504B0FC(void *, f32);
 void func_1504BC38(void *);
 void func_1504BE2C(void *, u16 *, f32 *, s8 *);
 void func_15052260(void *);
-void func_15055E50(void *, s32);
+void actor_keep_in_zone_set(void *, s32);
 void actor_run_script_movement(void *);
 u8 actor_turn_towards(void *, u8, u16);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
-void func_1505A9AC(void *, f32);
-s32 func_1505C7D8(void *, s32);
-void func_1505F298(void *, u16 *);
+void player_update_landing(void *, f32);
+s32 actor_test_attack(void *, s32);
+void player_choose_animation(void *, u16 *);
 void actor_play_sound(s32, void *);
 void func_15063168(void *);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
@@ -296,7 +296,7 @@ void player_update(Actor *arg0) {
             ((((Game79F10ActorState *)arg0->extension)->unk_26 & 2) && (controller_stick_magnitude(gActorPad) > 15.0f))) {
             arg0->unk10C = 0;
             arg0->actionPhase = 3;
-            func_150585F0((u8 *) arg0, 0.05f);
+            actor_update_stunned((u8 *) arg0, 0.05f);
         }
     }
     if (gMultiplayer != 0) {
@@ -390,7 +390,7 @@ void player_update(Actor *arg0) {
                     } else {
                         speed = 0.0f;
                     }
-                    func_15087E54(gDebugActorIndex, arg0);
+                    race_entry_limit_heading(gDebugActorIndex, arg0);
                     heading = arg0->moveAngle - gActorCameraYaw;
                 }
             }
@@ -963,14 +963,14 @@ void player_update(Actor *arg0) {
         if (arg0->extension->matrix_physics != 0) {
             limit = 0.0f;
         }
-        func_1505A3A8(speed, arg0, accel, limit, slope);
-        func_1505F298(arg0, gActorPad);
+        actor_approach_speed(speed, arg0, accel, limit, slope);
+        player_choose_animation(arg0, gActorPad);
     } else {
         if (arg0->in_water != 0) {
             func_1504B0FC(arg0, dip);
         }
         if (arg0->stunned != 0xFF) {
-            func_1506045C(arg0, gActorPad->button, gActorButtonsPressed, arg0->heightAboveGround, 0);
+            player_update_context_action(arg0, gActorPad->button, gActorButtonsPressed, arg0->heightAboveGround, 0);
             arg0->unk_54 = 0.0f;
             arg0->disable_run = 0;
             arg0->counter5 = 0;
@@ -984,7 +984,7 @@ void player_update(Actor *arg0) {
                 arg0->unk10C = 1;
                 arg0->actionPhase = 3;
             }
-            func_150585F0((u8 *) arg0, 0.1f);
+            actor_update_stunned((u8 *) arg0, 0.1f);
             if (arg0->unk10B & 0x40) {
                 f32 drop;
 
@@ -1144,7 +1144,7 @@ void player_update(Actor *arg0) {
         arg0->extension->noCollisionTicks = 8;
     }
     if (arg0->extension->unk6B == 0) {
-        func_15059C84(arg0);
+        actor_move(arg0);
         if (((Game79F10ActorState *)arg0->extension)->unk_30 > 0) {
             ((Game79F10ActorState *)arg0->extension)->unk_30 -= gFrameSteps;
             arg0->x_position += (((Game79F10ActorState *)arg0->extension)->unk_28 - arg0->x_position) * 0.2f;
@@ -1222,7 +1222,7 @@ void player_update(Actor *arg0) {
                     }
                     if ((animation != arg0->animationId.uh) && (gActors[D_800CC26C].id != 0x17)) {
                         gActorEventParameter = -0xF7FED5;
-                        func_1506E8D8();
+                        actor_event_play_channel1_to_1800();
                     }
                     if (gActors[D_800CC26C].unk224 != 0) {
                         push = gActors[D_800CC26C].unk224 * 0.01f;
@@ -1263,7 +1263,7 @@ void player_update(Actor *arg0) {
         f32 ground;
         f32 margin;
 
-        func_15055E50(arg0, arg0->zoneSetId);
+        actor_keep_in_zone_set(arg0, arg0->zoneSetId);
         if (arg0->movementControl & 0x100000) {
             ceiling = 30000.0f;
         } else {
@@ -1333,7 +1333,7 @@ void player_update(Actor *arg0) {
                         } else if (arg0->health != 0) {
                             if (gMultiplayer == 0) {
                                 gActorEventParameter = -0xFDFE2A;
-                                func_1506E9D8();
+                                actor_event_play_channel1_to_4000();
                             }
                             arg0->health -= 1;
                         }
@@ -1353,7 +1353,7 @@ void player_update(Actor *arg0) {
                 }
                 if ((arg0->health != 0) && (sound_actor_channel2_is_playing(arg0) == 0)) {
                     gActorEventParameter = -0xF7FCF6;
-                    func_1506E5FC();
+                    actor_event_play_channel2_to_1800();
                 }
             } else if (arg0->in_water == 0) {
                 if (arg0->heightAboveGround > 60.0f) {
@@ -1414,9 +1414,9 @@ void player_update(Actor *arg0) {
             arg0->y_position = ground - 1.0f;
         }
         if ((arg0->extension->transport == 2) || (arg0->extension->matrix_physics != 0)) {
-            func_1505B5F8(arg0, arg0->groundY);
+            actor_update_landing(arg0, arg0->groundY);
         } else {
-            func_1505A9AC(arg0, arg0->groundY);
+            player_update_landing(arg0, arg0->groundY);
         }
         if (((Game79F10ActorState *)arg0->extension)->unk_95 != 0) {
             arg0->pitch = 0.0f;
@@ -1502,7 +1502,7 @@ void player_update(Actor *arg0) {
     if ((arg0->groundY < -9000.0f) && (arg0->y_velocity < -120.0f)) {
         arg0->extension->overEdge += gFrameSteps;
         if (arg0->extension->overEdge > 35) {
-            func_1506D538();
+            actor_event_lose_life();
         }
     } else {
         arg0->extension->overEdge = 0;
@@ -1603,7 +1603,7 @@ void player_update(Actor *arg0) {
         player_die(arg0, 3);
     }
     if (arg0->attackMoveIndexPlusOne != 0) {
-        func_1505C7D8(arg0, gDebugActorIndex);
+        actor_test_attack(arg0, gDebugActorIndex);
     }
     if (arg0->groundedUpdates > 8) {
         arg0->counter2 = 1;
@@ -1632,7 +1632,7 @@ void player_update(Actor *arg0) {
         arg0->unk102--;
         arg0->gravity = 5.0f;
         if (arg0->unk102 == 0) {
-            func_1506AF74();
+            animation_end_play_38();
         }
     }
     if ((arg0->unk100 & 1) && (arg0->extension->currentAction == 0) && (arg0->extension->actionStage != 1) && (arg0->extension->actionStage != 3) &&
@@ -1777,8 +1777,8 @@ void func_150511E8(Actor *arg0) {
 u16 math_heading(f32, f32, s32);
 // RULE-EXCEPTION: prototype, the callee definition (game_83300) takes u16 arg1 (lhu a3,78(sp) reload at 0x1505E65C), but func_15051558 passes anim un-narrowed (li a1,0xD0/0x101 then jal); a u16 prototype here scores 1520 (u16 anim too: 769)
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
-void func_1506E8D8(void);
-void func_15087EF0(s32, Actor *);
+void actor_event_play_channel1_to_1800(void);
+void race_entry_turn_to_middle(s32, Actor *);
 
 void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
     f32 x;
@@ -1818,7 +1818,7 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
             if (1.4f < x * x + z * z && x * x + z * z < 1000.0f) {
                 arg0->disable_jump = 6;
                 if (height < 80.0f && arg0->disable_run == 0) {
-                    func_15087EF0(gDebugActorIndex, arg0);
+                    race_entry_turn_to_middle(gDebugActorIndex, arg0);
                 }
             }
             if (height >= 0.0f) {
@@ -1998,7 +1998,7 @@ void func_15051558(Actor *arg0, f32 arg1, f32 arg2, u16 arg3) {
             }
             if (fabsf(arg0->roll) > 70.0f && gMultiplayer == 0 && arg0->health != 0 && arg0->extension->gunBeforeReload == 0) {
                 gActorEventParameter = 0xFF020146;
-                func_1506E8D8();
+                actor_event_play_channel1_to_1800();
                 arg0->extension->gunBeforeReload = 1;
             }
             if (fabsf(arg0->roll) < 20.0f) {

@@ -8,9 +8,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-/* Three points relative to the weapon attachment (attachment kind 0x46). func_151C5280 has
- * attachment_transform_points transform the first and the third; func_151C5588 hands the first and the second to
- * func_15102B38; game_50D80 transforms the first.
+/* Three points relative to the weapon attachment (attachment kind 0x46). attached_gun_fire has
+ * attachment_transform_points transform the first and the third; attached_gun_muzzle_flash_create hands the first and the second to
+ * muzzle_flash_create; game_50D80 transforms the first.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800AAA90 = { -113.8288f, -14.082394f, 14.5422f };
@@ -25,15 +25,15 @@ typedef struct Game1F2730InputPair {
     const Vec3f *points[2];
 } Game1F2730InputPair;
 
-void func_15145740(void *, void *, void *, void *, f32);
+void actor_get_aim_vectors(void *, void *, void *, void *, f32);
 s32 attachment_transform_points(void *, s32, s32, const Vec3f **, void **, s32);
 void *actor_find_attachment(void *, s32, s32);
-void func_151C56A4(Vec3f *, u8, s32);
-void func_151C5588(s32, s32, s16, u8, s32);
-s32 func_151C229C(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
+void muzzle_flash_small_light_create(Vec3f *, u8, s32);
+void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
+s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 f32 random_fraction(void);
 
-void func_151C5280(Actor *owner, u8 arg1, s32 group) {
+void attached_gun_fire(Actor *owner, u8 arg1, s32 group) {
     Vec3f position;
     Vec3f endpoint;
     Vec3f direction;
@@ -48,7 +48,7 @@ void func_151C5280(Actor *owner, u8 arg1, s32 group) {
     f32 random1;
 
     if (owner != 0) {
-        func_15145740(owner, &direction, &side, 0, 0.0f);
+        actor_get_aim_vectors(owner, &direction, &side, 0, 0.0f);
         direction.x *= 0.001f;
         direction.y *= 0.001f;
         direction.z *= 0.001f;
@@ -64,9 +64,9 @@ void func_151C5280(Actor *owner, u8 arg1, s32 group) {
             if (attachment_transform_points(owner, (s32)model, 0, inputs.points, outputs.points, 2) == 0) {
                 return;
             }
-            func_151C56A4(&position, arg1, group);
+            muzzle_flash_small_light_create(&position, arg1, group);
             if (random_u32() & 1) {
-                func_151C5588((s32)owner, (s32)&position, 0x46, arg1, group);
+                attached_gun_muzzle_flash_create((s32)owner, (s32)&position, 0x46, arg1, group);
             }
         } else {
             position.x = owner->x_position;
@@ -92,17 +92,17 @@ void func_151C5280(Actor *owner, u8 arg1, s32 group) {
         } else {
             mode = 2;
         }
-        func_151C229C((f32 *)&position, 0, (s32)&endpoint, (s32)&direction, 1, 0,
+        bullet_create((f32 *)&position, 0, (s32)&endpoint, (s32)&direction, 1, 0,
                       300.0f, 0.0033333334f, random1 * 10.0f + 25.0f,
                       random2 * 150.0f + 400.0f, 80.0f, random % 56U + 0xC8,
                       owner, 1, 1, 0, alpha, 0, 1, 0, 0x1A, 0.0f,
                       0xFF, mode, 0, arg1, group);
     }
 }
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 f32 random_fraction(void);
 
-void func_151C5588(s32 actor, s32 arg1, s16 part, u8 arg3, s32 group) {
+void attached_gun_muzzle_flash_create(s32 actor, s32 arg1, s16 part, u8 arg3, s32 group) {
     f32 scale[2];
     f32 random_angle;
     u32 random[2];
@@ -112,12 +112,12 @@ void func_151C5588(s32 actor, s32 arg1, s16 part, u8 arg3, s32 group) {
     random[0] = random_u32();
     random[1] = random_u32();
     random_angle = random_fraction();
-    func_15102B38(actor, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
+    muzzle_flash_create(actor, 0, (s32)&D_800AAA90, (s32)&D_800AAA9C,
                   scale, (random[0] & 3) + 6, 0xFF, (random_angle * 270.0f) + 359.0f,
                   arg1, 0xFF, 0, part, arg3, group);
 }
 
-void func_151C56A4(Vec3f *arg0, u8 arg1, s32 group) {
+void muzzle_flash_small_light_create(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings descriptor;
     s32 position[3];
 

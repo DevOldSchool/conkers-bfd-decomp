@@ -234,7 +234,7 @@ void func_150B54A8(TimedEffect *);
 void scatter_effect_update(void *);
 void func_151082D0(void *);
 void func_150FC614(u8 *);
-void func_150E8470(TimedEffect *);
+void smoke_column_update(TimedEffect *);
 void func_150E9E34(TimedEffect *);
 void func_151C4644(void *);
 void func_151C4820(void *);
@@ -259,7 +259,7 @@ void func_151050B0(TimedEffect *);
 void func_151072BC(u8 *);
 void func_1515AB88(TimedEffect *);
 void func_151BDD8C(void *);
-void func_151D4794(void *);
+void gun_smoke_update(void *);
 void func_151D7264(void *);
 void func_150F706C(void *);
 void func_15105BC8(void *);
@@ -476,7 +476,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)scatter_effect_update,
     (Game1765E0Hook2)func_151082D0,
     (Game1765E0Hook2)func_150FC614,
-    (Game1765E0Hook2)func_150E8470,
+    (Game1765E0Hook2)smoke_column_update,
     (Game1765E0Hook2)func_150E9E34,
     (Game1765E0Hook2)func_151C4644,
     (Game1765E0Hook2)func_151C4820,
@@ -501,7 +501,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)func_151072BC,
     (Game1765E0Hook2)func_1515AB88,
     (Game1765E0Hook2)func_151BDD8C,
-    (Game1765E0Hook2)func_151D4794,
+    (Game1765E0Hook2)gun_smoke_update,
     (Game1765E0Hook2)func_151D7264,
     (Game1765E0Hook2)func_150F706C,
     (Game1765E0Hook2)func_15105BC8,

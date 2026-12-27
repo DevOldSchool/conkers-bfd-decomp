@@ -163,12 +163,12 @@ void func_15063570(Actor *arg0) {
     actor_play_animation(arg0, 0x221, 1.0f, 0.0f, 0.0f, 0.0f, 0);
 }
 
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 
 void func_15063628(Actor *arg0, f32 arg1) {
     ActorExtension *inner = arg0->extension;
 
-    func_15081690(arg0, inner->viewOrigin.x, inner->viewOrigin.y, inner->viewOrigin.z,
+    shot_cast_ray(arg0, inner->viewOrigin.x, inner->viewOrigin.y, inner->viewOrigin.z,
                   inner->viewDirection.x, inner->viewDirection.y, inner->viewDirection.z,
                   inner->unk_B0, arg1, 0, 0, 0, -1, 0, 0);
     func_150636A4(arg0);
@@ -193,7 +193,7 @@ void func_151D57F8(Actor *, s32);
 s32 func_15081E78(Actor *, void *, u32);
 s32 sound_actor_is_playing(void *);
 void sound_play_at_actor_delayed(u16, void *, s32, s32, s32, s32);
-void func_150FFCC8(void *, void *, void *, void *, void *);
+void shotgun_hit_from_muzzle(void *, void *, void *, void *, void *);
 void func_150FFD84(f32 *, f32 *, u8, s32);
 
 void func_150636F0(void) {
@@ -273,7 +273,7 @@ void func_150636F0(void) {
                     break;
                 case 0x3B:
                     func_15081E78(actor, requests->unk_B0, 0x10);
-                    func_150FFCC8(actor, position, direction, side, up);
+                    shotgun_hit_from_muzzle(actor, position, direction, side, up);
                     func_150FFD84(position, direction, 0xFF, 1);
                     break;
                 case 0x23:
@@ -435,7 +435,7 @@ f32 sinf(f32);
 f32 cosf(f32);
 f32 math_atan2(f32, f32);
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
-void *func_1506C460(f32, f32, f32, f32, s32, s32, f32, f32,
+void *thrown_object_create(f32, f32, f32, f32, s32, s32, f32, f32,
                        f32 *, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -489,10 +489,10 @@ void func_15063FA0(Actor *arg0, s32 arg1) {
     math_heading_offset((u16)(s16)(pitch * 182.04445f), magnitude, 0.0f,
                   &horizontal, &verticalVelocity, &unusedDirection);
     verticalVelocity = -verticalVelocity;
-    func_1506C460(heading, horizontal, verticalVelocity, 0.0f, 100, arg1,
+    thrown_object_create(heading, horizontal, verticalVelocity, 0.0f, 100, arg1,
                   0.0f, 0.5f, &position.x, 1, 1);
 }
-s32 func_1505DADC(void *, u16 *, u8, u8, u8);
+s32 actor_find_target_in_front(void *, u16 *, u8, u8, u8);
 
 u16 func_150641D8(Actor *arg0, u16 arg1, u16 arg2, u16 arg3) {
     u16 selected;
@@ -513,7 +513,7 @@ u16 func_150641D8(Actor *arg0, u16 arg1, u16 arg2, u16 arg3) {
     if (arg0->animationId.uh == arg3) {
         selected = 0x3E7;
     }
-    target = func_1505DADC(arg0, &output, 0, 0xFE, 0x40);
+    target = actor_find_target_in_front(arg0, &output, 0, 0xFE, 0x40);
     if (target != 0xFF) {
         arg0->moveAngle = output;
     }
@@ -528,7 +528,7 @@ typedef struct Game90840Joint {
     u8 pad1C[0x24];
 } Game90840Joint;
 
-void func_15074664(void);
+void actor_event_set_sound_filter(void);
 Actor *actor_find_active_by_id(s32);
 void actor_play_sound(s32, void *);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
@@ -570,7 +570,7 @@ void func_150642AC(Actor *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
             break;
         case 3:
             gActorEventParameter = 1;
-            func_15074664();
+            actor_event_set_sound_filter();
             if (arg0->in_water != 0 || (s32)arg0->heightAboveGround != 0) {
                 actor_add_attachment_set(arg0, 0x17, 1.0f, 0);
                 arg0->extension->actionStage = 2;
@@ -585,7 +585,7 @@ void func_150642AC(Actor *arg0, s32 arg1, f32 arg2, s32 arg3, s32 arg4) {
             break;
         case 4:
             gActorEventParameter = 0;
-            func_15074664();
+            actor_event_set_sound_filter();
             if (arg0->in_water != 0 || (s32)arg0->heightAboveGround != 0) {
                 actor_remove_attachment_set(arg0, 0x17);
                 arg0->extension->actionStage = 0;
@@ -796,7 +796,7 @@ void func_15064A14(Actor *arg0) {
 }
 s32 func_1504C078(void);
 s32 func_1504C0B8(void);
-void func_1506E5FC(void);
+void actor_event_play_channel2_to_1800(void);
 
 s32 func_15064B94(Actor *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
     s32 anim;
@@ -1116,7 +1116,7 @@ s32 func_15064B94(Actor *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
             if (arg0->animationId.uh != 0x283) {
                 arg0->xz_velocity *= 0.2f;
                 gActorEventParameter = 0xFF010604;
-                func_1506E5FC();
+                actor_event_play_channel2_to_1800();
                 speed = 1.0f;
             }
             anim = 0x283;
@@ -1125,7 +1125,7 @@ s32 func_15064B94(Actor *arg0, f32 arg1, f32 arg2, s32 arg3, f32 arg4) {
         } else {
             if (arg0->animationId.uh == 0x283) {
                 gActorEventParameter = 0xFF010604;
-                func_1506E5FC();
+                actor_event_play_channel2_to_1800();
             }
             if (arg0->stickSpeed >= 1.0f && arg0->disable_run == 0) {
                 arg0->speedPercent = 0x2D;
@@ -1165,9 +1165,9 @@ void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 void actor_play_animation(void *, s32, f32, f32, f32, f32, s32);
 void actor_play_sound(s32, void *);
 
-void func_1506E5FC(void);
+void actor_event_play_channel2_to_1800(void);
 void actor_event_run_callback(void);
-void func_15073FA0(void);
+void actor_event_spawn_projectile(void);
 s32 actor_find_script_command(s32, s32);
 void func_15080828(s32);
 void func_15080BE8(void);
@@ -1177,9 +1177,9 @@ Actor *actor_find_by_id(u8);
 void func_150D8B88(void *);
 void *func_150DBD70(u8);
 void func_1514F568(void *);
-void func_151D4668(void *);
-void func_151D469C(void *, u8, s16, u8, s32);
-void func_151D4D58(void *);
+void gun_smoke_stop(void *);
+void gun_smoke_create(void *, u8, s16, u8, s32);
+void gun_smoke_create_both_hands(void *);
 void sound_stop_dynamic(void *, void *, s32);
 s32 sound_find_dynamic(void *, s32, s32);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
@@ -1685,7 +1685,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                             }
                             actor_event_run_callback();
                             gActorEventParameter = 0xFF0306E0;
-                            func_1506E5FC();
+                            actor_event_play_channel2_to_1800();
                             sound_play_at_actor_overlap((random_u32() & 1) + 0x2F5, actor, 0x7D00, 500, 1000);
                             if (!(random_u32() & 7)) {
                                 sound_play_at_actor_overlap_delayed(0x5CD, actor, 0x5DC0, 500, 1000, 60);
@@ -1735,7 +1735,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                             }
                             actor->counter5 = 8;
                             if (actor->animationId.uh != 0x7C && actor->animationId.uh != 0x20D && actor->animationId.uh != 0x238) {
-                                func_151D4668(actor);
+                                gun_smoke_stop(actor);
                                 sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
                                               (s32)actor, (s32)D_800996C0, 0, 0);
                                 if ((actor->id == 0x3B || actor->id == 0x80) && !(random_u32() & 3)) {
@@ -1770,7 +1770,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                             anim = func_15063E84(actor, 0x7D, 1, 0, pressed);
                         }
                         if (smoke != 0) {
-                            func_151D4D58(actor);
+                            gun_smoke_create_both_hands(actor);
                         }
                     }
                 }
@@ -1819,7 +1819,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         blend = 0;
                         actor->counter5 = 8;
                         if (actor->animationId.uh != 0x1E0 && actor->animationId.uh != 0x253 && actor->animationId.uh != 0x254) {
-                            func_151D4668(actor);
+                            gun_smoke_stop(actor);
                             sound_start_dynamic(0x2CF, actor->x_position, actor->y_position, actor->z_position, 0x7FFF, 1000, 500, D_1000EFB4,
                                           (s32)actor, (s32)D_800996C8, 0, 0);
                             if ((actor->id == 0x3B || actor->id == 0x80) && !(random_u32() & 3)) {
@@ -1849,7 +1849,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                         ((Game90840Inner *)actor->extension)->field_1A4 = 0;
                     }
                     if (smoke != 0) {
-                        func_151D469C(actor, 5, 0x78, 0xFF, 1);
+                        gun_smoke_create(actor, 5, 0x78, 0xFF, 1);
                     }
                 }
             }
@@ -2260,7 +2260,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                      ((Game90840Inner *)actor->extension)->field_18 < 0) ||
                     (before > 0x7000 && after <= 0x7000 && ((Game90840Inner *)actor->extension)->field_18 > 0)) {
                     gActorEventParameter = 0xFF0105B6;
-                    func_1506E5FC();
+                    actor_event_play_channel2_to_1800();
                 }
             }
             ((Game90840Inner *)actor->extension)->field_7E = actor->extension->wantedHeading;
@@ -2858,7 +2858,7 @@ s32 func_15065A5C(Actor *actor, s32 held, s32 pressed, f32 delay, s32 reset, s32
                 if (actor_find_attachment(actor, object, 0) != NULL || actor->extension->grenadeThrowStage == 4) {
                     actor_remove_attachment_set(actor, object);
                     gActorEventParameter = (voice & 0xFFFF) | 0x10000;
-                    func_15073FA0();
+                    actor_event_spawn_projectile();
                     if (actor->extension->grenade_count != 0) {
                         actor->extension->grenade_count--;
                     }

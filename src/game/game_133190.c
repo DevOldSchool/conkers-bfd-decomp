@@ -711,7 +711,7 @@ typedef struct Game133190Owner {
 } Game133190Owner;
 
 /* Pointer-leading ABI proved by raw actor dereference and independent caller. */
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 void actor_get_surface_point(Actor *, s16, s16, Vec3f *, void *);
 void func_15107AE0(void *, void *, void *, void *);
 Game133190BeamInstance *electric_arc_create(Game133190Beam *, s32, u8, s32);
@@ -752,7 +752,7 @@ Game133190BeamInstance *func_15107700(Actor *arg0, s16 arg1, s16 arg2, s16 arg3,
         beam.mode = 2;
     }
     actor_get_surface_point(arg0, arg1, arg2, &beam.position, &origin);
-    func_15081690(arg0, beam.position.x, beam.position.y, beam.position.z,
+    shot_cast_ray(arg0, beam.position.x, beam.position.y, beam.position.z,
                   beam.position.x - origin.x, beam.position.y - origin.y,
                   beam.position.z - origin.z, &contact, 0.0f, 0, 1, 1, -1, 0, 0);
     if (contact.hit == 0) {
@@ -840,7 +840,7 @@ void func_15107AE0(void *arg0, void *arg1, void *arg2, void *arg3) {
     second[2] = start[2] + dz * 0.6667f;
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
-void func_151C329C(f32 *, u8, s32);
+void spark_burst_create(f32 *, u8, s32);
 
 void func_15107B78(Actor *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
     f32 result[3];
@@ -855,7 +855,7 @@ void func_15107B78(Actor *arg0, s16 arg1, s16 arg2, u8 arg3, s32 group) {
         result[0] = offsets[0] + result[0];
         result[1] = offsets[1] + result[1];
         result[2] = offsets[2] + result[2];
-        func_151C329C(result, arg3, group);
+        spark_burst_create(result, arg3, group);
     }
 }
 typedef struct Game133190Attachment {
@@ -908,7 +908,7 @@ Game133190BeamInstance *func_15107C1C(Actor *owner, u8 transform, f32 *arg2,
     beam.mode = 3;
     func_15107F54(owner, transform, arg2, &beam.position.x);
     math_spherical_to_vector(arg3, arg4, 1.0f, &direction);
-    func_15081690(owner, beam.position.x, beam.position.y, beam.position.z,
+    shot_cast_ray(owner, beam.position.x, beam.position.y, beam.position.z,
                   direction.x, direction.y, direction.z,
                   &contact, 300.0f, 0, 1, 1, -1, 0, 0);
     if (contact.hit == 0) {

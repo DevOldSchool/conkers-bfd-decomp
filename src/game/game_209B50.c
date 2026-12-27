@@ -61,7 +61,7 @@ void func_151DC6A0(void *arg0, s32 arg1, s32 group) {
         packet.field44 = 1.0f;
         liquid_drop_emit(&packet.field00, &packet.position.x, 0, ((u8 *)&arg1)[3], group);
     }
-    func_151D3F14(arg0, ((u8 *)&arg1)[3], group);
+    muzzle_flash_light_create(arg0, ((u8 *)&arg1)[3], group);
     func_15182670(0xFF, 0xFF, 0xFF, ((random_u32() % 51U) + 0x96) & 0xFF,
                   (random_u32() % 5U) + 8, 0, ((u8 *)&arg1)[3], group);
 }

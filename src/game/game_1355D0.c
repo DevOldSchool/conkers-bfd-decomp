@@ -14,9 +14,9 @@
 const s32 D_800A2430[1] = { 226 };
 const f32 D_800A2434[1] = { 1.0f };
 
-void func_15136C3C(Actor *, u8, u8, u8, u8, u8, u8, s32);
+void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
-void func_150E83AC(void *, s16, u8, s32);
+void smoke_column_create(void *, s16, u8, s32);
 
 void func_15108120(Actor *arg0, u8 arg1, s32 group) {
     Vec3f target;
@@ -33,7 +33,7 @@ void func_15108120(Actor *arg0, u8 arg1, s32 group) {
         source.y = arg0->y_position + 30.0f;
         source.z = arg0->z_position;
         r = (random_u32() % 201U) + 0x1F4;
-        func_150E83AC(&target, r, arg1, group);
+        smoke_column_create(&target, r, arg1, group);
     }
     packet.countBase = 0xF;
     packet.countRange = 8;
@@ -52,5 +52,5 @@ void func_15108120(Actor *arg0, u8 arg1, s32 group) {
     packet.gravityRange = 0.344f;
     packet.spinRange = 26.411001f;
     model_effect_emit(&packet, D_800A2430, D_800A2434, 1, 40.0f, 0, arg1, group);
-    func_15136C3C(arg0, 1, 1, 1, 0, 0, arg1, group);
+    actor_burst_into_parts(arg0, 1, 1, 1, 0, 0, arg1, group);
 }

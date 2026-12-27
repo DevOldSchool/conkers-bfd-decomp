@@ -337,7 +337,7 @@ void func_150E71E4(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Game113D60Emission *ar
 void sound_play_with_pan(s32, s32, s32, s32, s32);
 void func_150E75A0(void *, f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
 void func_150E76D0(f32, s16, u8, u8, u8, s16, s16, s32, s32, u8, s32);
-void *func_15164F0C(u8, u8, void *, u8, s32);
+void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
 void func_150E7290(s32 arg0, s32 arg1, s32 group) {
@@ -374,7 +374,7 @@ void func_150E7290(s32 arg0, s32 arg1, s32 group) {
                 (s32)pair, 2, *((u8 *)&arg1 + 3), group);
         }
         sound_play_with_pan(0x360, 0x7FFF, 0, 0, 0);
-        func_15164F0C(1, *((u8 *)&arg0 + 3), 0, *((u8 *)&arg1 + 3), group);
+        camera_shake_effect_create(1, *((u8 *)&arg0 + 3), 0, *((u8 *)&arg1 + 3), group);
         event.flags = 1;
         event.timer = random_u32() % 26U + 0x19;
         event.viewMask = 1;
@@ -666,7 +666,7 @@ void func_150E7C9C(Game114B80PointEffect *arg0) {
 void *quad_effect_create_on_triangle_with_lights(QuadEffectParams *, u8, u8, s32, f32, f32, f32, f32,
                      f32, u8, u8, s32, s32, s32, u8, s32);
 
-void *func_150E7FEC(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8,
+void *scorch_mark_create(f32 arg0, u8 arg1, s32 arg2, f32 *arg3, s16 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8,
                     u8 arg9, u8 arg10, s32 group) {
     void *result;
     QuadEffectParams local;
@@ -713,7 +713,7 @@ typedef struct GameE81A8Effect {
     s8 field58;
 } GameE81A8Effect;
 
-void func_1514FCE8(s16 *, u8, s32);
+void particle_spread_create(s16 *, u8, s32);
 
 void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
     Vec3f position;
@@ -723,7 +723,7 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
     if (arg0 == 4 || arg0 == 5 || arg0 == 6 || arg0 == 7) {
         position = D_800A1290[arg0];
         position.y += 200.0f;
-        func_151D3FF4(&position.x, arg1, group);
+        explosion_light_create(&position.x, arg1, group);
         effect.field00 = 0;
         effect.field02 = 0xFF;
         effect.field04 = -0x40;
@@ -750,7 +750,7 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
         effect.field40 = 0.78200006f;
         effect.field44 = -0.93000007f;
         effect.field48 = 0.73f;
-        func_1514FCE8(&effect.field00, arg1, group);
+        particle_spread_create(&effect.field00, arg1, group);
         event.flags = 1;
         event.timer = ((u32)random_u32() % 11U) + 0x1E;
         event.strength = 8;
@@ -760,7 +760,7 @@ void func_150E81A8(u8 arg0, u8 arg1, s32 group) {
     }
 }
 
-void func_150E83AC(void *arg0, s16 arg1, u8 arg2, s32 group) {
+void smoke_column_create(void *arg0, s16 arg1, u8 arg2, s32 group) {
     struct {
         Vec3f header;
         f32 value;
@@ -786,7 +786,7 @@ typedef struct GameE8470State {
     f32 pending;
 } GameE8470State;
 
-void func_150E8470(TimedEffect *arg0) {
+void smoke_column_update(TimedEffect *arg0) {
     SpriteEffect *result;
     SpriteEffectParams packet;
     GameE8470Extension extension;
@@ -900,7 +900,7 @@ void func_150E8930(void) {
     WeightedZone *active;
 
     effect_send_event(&sp30, 2, 0, 0x1B);
-    func_15164F0C(0, D_800BE9EB, 0, 0xFF, 1);
+    camera_shake_effect_create(0, D_800BE9EB, 0, 0xFF, 1);
     sp28.flags = 1;
     sp28.timer = (random_u32() % 21U) + 0x14;
     sp28.viewMask = 1;

@@ -633,9 +633,9 @@ s32 func_151C87E0(Actor *actor, BeamEffect *arg1) {
     return 0;
 }
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
+void *scorch_mark_create(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
-void *func_15164F0C(u8, u8, void *, u8, s32);
+void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 s32 actor_take_hit(void *, s32, u16, s32);
 void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
@@ -694,12 +694,12 @@ void func_151C899C(Actor *actor, BeamEffect *arg1) {
     position[2] = arg1->unk_40.z;
     light_effect_create(&light, position, (random_u32() % 9) + 5, 0xFF, 0x59, 0, 0xFF, 0, 0,
                   arg1->unk_0C, arg1->link.group);
-    func_150E7FEC((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
+    scorch_mark_create((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
                   (s32)&state->triangle0, (s32)&arg1->position, -1, 1, 1, 0, 0, 0, arg1->unk_0C, 0);
-    func_150E7FEC((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
+    scorch_mark_create((random_fraction() * 101.0f) + 55.0f, ((random_u32() % 66) + 0xBE) & 0xFF,
                   (s32)&state->triangle1, (s32)&arg1->unk_40, -1, 1, 1, 0, 0, 0, arg1->unk_0C, 0);
     if (actor != NULL) {
-        func_15164F0C(2, actor->camera->viewIndex, NULL, arg1->unk_0C,
+        camera_shake_effect_create(2, actor->camera->viewIndex, NULL, arg1->unk_0C,
                       arg1->link.group);
         event.flags = 1;
         event.timer = 0x28;
@@ -988,15 +988,15 @@ typedef struct EffectsSightTransform {
 } EffectsSightTransform;
 
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-void *func_150E7FEC(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
+void *scorch_mark_create(f32, s32, s32, s32, s16, u8, u8, u8, u8, u8, u8, s32);
 f32 random_fraction(void);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 void collision_get_actor_ground(EffectsSightTransform *, Actor *);
-void func_150E83AC(void *, s16, u8, s32);
-void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
+void smoke_column_create(void *, s16, u8, s32);
+void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
-void func_151D5334(void *, f32, f32, f32, u8, u8, s32);
-void func_151D5514(void *, u8, s32);
+void explosion_shake_views(void *, f32, f32, f32, u8, u8, s32);
+void explosion_sparks_create(void *, u8, s32);
 
 void func_151C9740(Actor *arg0, u8 arg1, s32 group) {
     Vec3f origin;
@@ -1028,21 +1028,21 @@ void func_151C9740(Actor *arg0, u8 arg1, s32 group) {
             hit = 1;
             impact.y = collision.values[0];
             impact.z = query.z;
-            func_150E7FEC(random_fraction() * 125.0f + 204.0f,
+            scorch_mark_create(random_fraction() * 125.0f + 204.0f,
                 (random_u32() % 101U + 0x9B) & 0xFF,
                 (s32)&collision.values[1], (s32)&impact,
                 random_u32() % 302U + 0x1F4, 0, 1, 0, 0, 0, arg1, 0);
         }
     }
-    func_151D5404(&origin, 506.0f, 1013.0f, 0.000987166888f, 0xF, 0x14, arg1, group);
-    func_151D5334(&origin, 506.0f, 1013.0f, 0.000987166888f, 5, arg1, group);
-    func_151D5514(&origin, arg1, group);
-    func_151D3FF4(&origin.x, arg1, group);
-    func_150E83AC(hit ? &impact.x : &origin.x, (s16)(random_u32() % 62U + 0x78), arg1, group);
+    explosion_rumble_create(&origin, 506.0f, 1013.0f, 0.000987166888f, 0xF, 0x14, arg1, group);
+    explosion_shake_views(&origin, 506.0f, 1013.0f, 0.000987166888f, 5, arg1, group);
+    explosion_sparks_create(&origin, arg1, group);
+    explosion_light_create(&origin.x, arg1, group);
+    smoke_column_create(hit ? &impact.x : &origin.x, (s16)(random_u32() % 62U + 0x78), arg1, group);
     model_effect_create_expanding(&origin, 2.0f * random_fraction() + 8.0f, 2.4641099f,
         (f32)(random_u32() % 56U + 0xC8), 0.0f, arg1, group);
     if (!airborne) {
-        func_15136C3C(arg0, 0, 0, 1, 0, 0, arg1, group);
+        actor_burst_into_parts(arg0, 0, 0, 1, 0, 0, arg1, group);
     }
     sound_play(0x60D, 0x7D00, 0, 0, 0, (s32)origin.x,
         (s32)origin.y, (s32)origin.z, 0x1F4, 0x3E8);

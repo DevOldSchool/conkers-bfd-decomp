@@ -633,13 +633,13 @@ Gfx *func_150C3160(Gfx *gdl, Actor *arg1)
   }
   return gdl;
 }
-void func_15059C84(void *);
+void actor_move(void *);
 void actor_apply_gravity(void *);
-void func_15058898(u8 *, f32);
-void func_1505B5F8(u8 *, f32);
+void actor_update_ground(u8 *, f32);
+void actor_update_landing(u8 *, f32);
 void actor_play_animation(void *, u16, f32, f32, f32, f32, s32);
 void func_1507C324(void *, void *);
-void func_1508B20C(f32, f32, f32, f32);
+void bot_add_danger_area(f32, f32, f32, f32);
 void actor_remove(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
 
@@ -663,10 +663,10 @@ void func_150C3230(Actor *actor) {
         actor->old_z_position = gActors[actor->owner - 1].z_position;
         actor->unk222 = 0;
     }
-    func_15059C84(actor);
+    actor_move(actor);
     actor_apply_gravity(actor);
-    func_15058898((u8 *)actor, actor->old_y_position);
-    func_1505B5F8((u8 *)actor, actor->groundY);
+    actor_update_ground((u8 *)actor, actor->old_y_position);
+    actor_update_landing((u8 *)actor, actor->groundY);
     if (actor->heightAboveGround == 0.0f) {
         actor->xz_velocity *= 0.5f;
     }
@@ -706,7 +706,7 @@ void func_150C3230(Actor *actor) {
         if (gFrameTicks < actor->unk2E4.w) {
             actor->unk2E4.w -= gFrameTicks;
             if (gMultiplayer != 0) {
-                func_1508B20C(actor->x_position, actor->y_position, actor->z_position, 900.0f);
+                bot_add_danger_area(actor->x_position, actor->y_position, actor->z_position, 900.0f);
             }
         } else {
             release.position.x = actor->x_position;
@@ -732,15 +732,15 @@ void func_150C3230(Actor *actor) {
 }
 
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
-void func_1505A3A8(f32, void *, f32, f32, u8);
+void actor_approach_speed(f32, void *, f32, f32, u8);
 void actor_run_script_movement(u8 *);
-void func_150562FC(u8 *);
-void func_15059140(u8 *);
+void actor_update_carried(u8 *);
+void actor_update_physics(u8 *);
 u16 math_heading(f32, f32, s32);
 u8 actor_turn_towards(u8 *, u8, u16);
 void func_15052490(void *, u16, f32, f32);
-void func_1506E5FC(void);
-void func_1506E8D8(void);
+void actor_event_play_channel2_to_1800(void);
+void actor_event_play_channel1_to_1800(void);
 void sound_stop_actor_channel2(s32);
 s32 sound_actor_channel2_is_playing(u8 *);
 void sound_set_actor_channel2_volume(u8 *, s32);
@@ -768,7 +768,7 @@ void func_150C3574(Actor *arg0) {
         }
         arg0->shadowSize = 0;
     }
-    func_1505A3A8(0.0f, arg0, 2.0f, speed, 0);
+    actor_approach_speed(0.0f, arg0, 2.0f, speed, 0);
     arg0->gravity = 3.0f;
     if (arg0->id == 0x10) {
         rate = 0.375f;
@@ -779,9 +779,9 @@ void func_150C3574(Actor *arg0) {
     rate *= 0.75f;
     actor_run_script_movement((u8 *)arg0);
     if (arg0->carrierActor != 0) {
-        func_150562FC((u8 *)arg0);
+        actor_update_carried((u8 *)arg0);
     }
-    func_15059140((u8 *)arg0);
+    actor_update_physics((u8 *)arg0);
     arg0->unk_BC = (arg0->x_position - arg0->old_x_position) * gFrameTimeStepInverse;
     x = arg0->unk_BC;
     arg0->unk148 = (arg0->z_position - arg0->old_z_position) * gFrameTimeStepInverse;
@@ -793,7 +793,7 @@ void func_150C3574(Actor *arg0) {
     if (arg0->unk87 == 4) {
         gActorEventParameter = 0xFF020133;
         gActorCurrent = gActors;
-        func_1506E8D8();
+        actor_event_play_channel1_to_1800();
         gActorCurrent = arg0;
         arg0->extraVelocityX = arg0->unk_BC;
         arg0->extraVelocityZ = arg0->unk148;
@@ -831,7 +831,7 @@ void func_150C3574(Actor *arg0) {
         } else {
             gActorEventParameter = 0x62A;
         }
-        func_1506E5FC();
+        actor_event_play_channel2_to_1800();
     } else {
         volume = arg0->stickSpeed * 2500.0f;
         if (volume > 0x6D60) {
@@ -846,12 +846,12 @@ void func_150C3574(Actor *arg0) {
         sound_stop_actor_channel2((s32)arg0);
     }
 }
-void func_15059140(u8 *);
+void actor_update_physics(u8 *);
 void actor_remove(u8 *, s32);
 void func_1506AC8C(void *, s32, void *);
 void func_150C1660(f32, f32, f32, u8);
 void func_150C3D5C(Actor *);
-void func_15188810(u8 *, s32, s32);
+void motion_trail_start(u8 *, s32, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
 s32 sound_play_at_actor(s32, void *, u32, s16, s32);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
@@ -863,7 +863,7 @@ void func_150C3994(Actor *actor) {
                           actor->z_position, 0x7D0, 0x3E8, 0x190, 0xC8, 0xC00, 0xC00, 1, 1, 0,
                           0xFF, 0);
         } else {
-            func_15188810((u8 *)actor, 0x64, 0);
+            motion_trail_start((u8 *)actor, 0x64, 0);
         }
     }
     if (actor->y_velocity < 0.0f && actor->heightAboveGround > 20.0f && actor->unk_136 == 0 &&
@@ -881,7 +881,7 @@ void func_150C3994(Actor *actor) {
                           actor->z_position, 0xFF);
             func_1506AC8C(actor, 6, NULL);
         } else {
-            func_15188810((u8 *)actor, 0x64, 0);
+            motion_trail_start((u8 *)actor, 0x64, 0);
         }
         sound_play_at_actor(0x1A9, actor, 0x7FFF, 0x3E8, 0x7D0);
         actor->attackMoveIndexPlusOne = 1;
@@ -893,7 +893,7 @@ void func_150C3994(Actor *actor) {
         actor->noShoveFlags &= ~0x8000;
     }
     actor->yaw = (actor->facingAngle + 0x4000) * 0.005493164f;
-    func_15059140((u8 *)actor);
+    actor_update_physics((u8 *)actor);
     actor->pitch += actor->unk148;
     actor->unk148 *= 0.96f;
     if ((actor->heightAboveGround == 0.0f && actor->counter5 >= 21 && actor->rootOffsetY == 0) ||

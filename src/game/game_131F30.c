@@ -315,9 +315,9 @@ typedef struct Game131F30Emitter {
     Game131F30Part part;
 } Game131F30Emitter;
 
-s32 func_15102920(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
+s32 bullet_hole_create(f32, s32, void *, void *, s16, u8, u8, s32, u8, s32);
 f32 random_fraction(void);
-void func_151C329C(void *, u8, s32);
+void spark_burst_create(void *, u8, s32);
 void model_effect_emit_from_surface(Game151D6CConfig *, Game131F30Color *, Game131F30Factor *, u32, u8, s32);
 
 void func_1510558C(Game131F30Emitter *arg0) {
@@ -336,17 +336,17 @@ void func_1510558C(Game131F30Emitter *arg0) {
     fraction = random_fraction();
     random = random_u32();
     lifetime = random_u32() % 81U + 0x32;
-    func_15102920(fraction * 25.0f + 15.0f, ((random % 56U) + 0xC8) & 0xFF,
+    bullet_hole_create(fraction * 25.0f + 15.0f, ((random % 56U) + 0xC8) & 0xFF,
                   &part->surface, &part->position, lifetime, 1, 1,
                   part->flags, arg0->mode, arg0->group);
     flags = part->flags;
     if ((flags & 0x1F) == 9) {
         if (random_fraction() < 0.4f) {
-            func_151C329C(&part->position, arg0->mode, arg0->group);
+            spark_burst_create(&part->position, arg0->mode, arg0->group);
         }
     } else {
         if (random_fraction() < 0.1f) {
-            func_151C329C(&part->position, arg0->mode, arg0->group);
+            spark_burst_create(&part->position, arg0->mode, arg0->group);
         }
         if (random_fraction() < 0.4f) {
             work.color = D_800A23A4;
@@ -475,14 +475,14 @@ void func_151058B4(TimedEffect *arg0) {
         }
     }
 }
-void func_1508B20C(f32, f32, f32, s32);
+void bot_add_danger_area(f32, f32, f32, s32);
 
 void func_15105BC8(TimedEffect *arg0) {
     s16 *shape;
 
     if (((Game131F30Handle *)(arg0 + 1))->flags & 1) {
         shape = ((Game131F30Handle *)(arg0 + 1))->shape;
-        func_1508B20C((f32)shape[0], (f32)shape[1],
+        bot_add_danger_area((f32)shape[0], (f32)shape[1],
                        (f32)shape[2], 0x43FA0000);
     }
 }

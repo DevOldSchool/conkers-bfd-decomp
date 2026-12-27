@@ -313,7 +313,7 @@ typedef struct {
 
 void *func_151733D8(void *, s32);
 s32 placed_object_draw(s32, PlacedObject *, s32, s32, s32, s32);
-s32 func_1515E544(s32, s32, u8, u8, void *);
+s32 lights_write_commands(s32, s32, u8, u8, void *);
 
 s32 player_get_stat(s16, s16);
 void matrix_to_fixed(void *, s32);
@@ -415,7 +415,7 @@ Game13F9D0Command *placed_object_draw_all(Game13F9D0Command *arg0, s32 arg1, s16
     { Game13F9D0Command *command = arg0++; command->word0 = 0xD9FFFFFF; command->word1 = 0x20000; }
     viewOffset = arg2 * 4;
     table = (PlacedDrawEntry ***)((u8 *)D_80089240 + viewOffset);
-    arg0 = (Game13F9D0Command *)func_1515E544((s32)arg0, *(s32 *)((u8 *)D_800D9E10 + viewOffset), D_800D9E20, D_800D9E21, &D_800D9BD0[arg2][gFrameBufferIndex]);
+    arg0 = (Game13F9D0Command *)lights_write_commands((s32)arg0, *(s32 *)((u8 *)gLevelLightBuffers + viewOffset), gLevelLightMax, gLevelLightCount, &gLevelAmbientLights[arg2][gFrameBufferIndex]);
     for (index = 0; index < gPlacedObjectDrawCounts[arg2]; index++) {
         arg0 = (Game13F9D0Command *)placed_object_draw((s32)arg0, &gPlacedObjects[(**table)[index].index], (s32)(*D_80089250[gFrameBufferIndex] + ((**table)[index].index << 6)), arg2, (**table)[index].viewDepth, flags);
     }

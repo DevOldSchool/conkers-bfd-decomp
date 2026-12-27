@@ -64,7 +64,7 @@ void point_lights_reset_views(void);
 void effect_update_all(void);
 void view_begin_frame(s16);
 Gfx *view_draw_level(Gfx *, s16);
-Gfx *func_1515D6D0(Gfx *, s32);
+Gfx *view_begin_lighting(Gfx *, s32);
 Gfx *view_draw_scene(Gfx *, s16);
 void game_update_overlays(void);
 Gfx *screen_draw_overlays(Gfx *);
@@ -150,7 +150,7 @@ s32 game_update_message(void) {
                         for (i = 0; i <= gViewLastIndex; i++) {
                             saved = gDisplayListHead;
                             gViewCurrent = gViewOrder[i];
-                            gDisplayListHead = func_1515D6D0(gDisplayListHead, gViewCurrent);
+                            gDisplayListHead = view_begin_lighting(gDisplayListHead, gViewCurrent);
                             gDisplayListHead = view_draw_scene(gDisplayListHead, gViewCurrent);
                             if ((gDisplayListLimit < gDisplayListHead - gDisplayLists[gFrameBufferIndex]) ? 1 : 0) {
                                 gDisplayListHead = saved;
@@ -161,7 +161,7 @@ s32 game_update_message(void) {
                         gDisplayListHead = screen_draw_overlays(gDisplayListHead);
                         for (i = 0; i <= gViewLastIndex; i++) {
                             gViewCurrent = gViewOrder[i];
-                            gDisplayListHead = func_1515D6D0(gDisplayListHead, gViewCurrent);
+                            gDisplayListHead = view_begin_lighting(gDisplayListHead, gViewCurrent);
                             gDisplayListHead = view_draw_front(gDisplayListHead, gViewCurrent);
                             if (gPaused == 0 && gViewLastIndex > 0) {
                                 gDisplayListHead = view_draw_fades(gDisplayListHead, gViewCurrent);
@@ -460,7 +460,7 @@ void game_update_overlays(void) {
 void view_update_scale(s32);
 Gfx *level_draw(Gfx *, s16);
 s32 func_1510FEA0(s32, s32);
-Gfx *func_1515D6D0(Gfx *, s32);
+Gfx *view_begin_lighting(Gfx *, s32);
 void *view_set_scissor(void *, s16, s32, s32, s32, s32);
 
 Gfx *view_draw_level(Gfx *arg0, s16 viewport) {
@@ -477,7 +477,7 @@ Gfx *view_draw_level(Gfx *arg0, s16 viewport) {
     if ((fade_is_opaque(viewport) != 0) || (gPlayersOutMask & (1 << viewport))) {
         return arg0;
     }
-    return level_draw(func_1515D6D0(arg0, viewport), viewport);
+    return level_draw(view_begin_lighting(arg0, viewport), viewport);
 }
 Gfx *view_load_matrices(Gfx *, s32);
 Gfx *placed_object_draw_all(Gfx *, s32, s16);
@@ -500,7 +500,7 @@ Gfx *view_draw_scene(Gfx *arg0, s16 view) {
         return arg0;
     }
     if (gViewLastIndex > 0) {
-        arg0 = func_1515D6D0(view_load_matrices(arg0, view), view);
+        arg0 = view_begin_lighting(view_load_matrices(arg0, view), view);
         view_update_scale(view);
         { Gfx *command = arg0++; command->words.w0 = 0xDC080008; command->words.w1 = (u32)&gViews[view].viewports[gFrameBufferIndex]; }
         arg0 = view_set_scissor(arg0, view, 0, 0, 0, 0);

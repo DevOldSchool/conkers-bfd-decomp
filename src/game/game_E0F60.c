@@ -45,7 +45,7 @@ void func_150B3AB0(Actor *arg0, u8 arg1) {
         packet.updateCallback = -1;
         packet.viewMask = 1;
         rumble_effect_create(&packet, 0, arg1, 0);
-        func_151D3FF4(&position.x, arg1, 0);
+        explosion_light_create(&position.x, arg1, 0);
     }
 }
 typedef struct GameE0F60Particle {

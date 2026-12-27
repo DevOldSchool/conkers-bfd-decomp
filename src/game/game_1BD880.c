@@ -11,7 +11,7 @@ void light_flicker_range(LightEffect *, LightFlicker *);
 s32 light_move_to_actor(LightEffect *, LightOwner *);
 
 /* Payload: a LightOwner, then a LightFlicker. */
-s32 func_151903D0(LightEffect *arg0) {
+s32 light_effect_flicker_on_actor(LightEffect *arg0) {
     light_flicker_range(arg0, (LightFlicker *)((LightOwner *)(arg0 + 1) + 1));
     return light_move_to_actor(arg0, (LightOwner *)(arg0 + 1));
 }

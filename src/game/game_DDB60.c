@@ -31,11 +31,11 @@ typedef struct GameDDB60Hit {
     u8 pad1E[2];
     void *record;
 } GameDDB60Hit;
-s16 func_15143E24(Actor *);
+s16 actor_get_aim_heading(Actor *);
 void model_effect_emit(Game152190Config *, const void *, const void *, u32, f32, u8, u8, s32);
 void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
-void func_151C329C(void *, u8, s32);
+void spark_burst_create(void *, u8, s32);
 
 void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
     Vec3f position;
@@ -48,13 +48,13 @@ void func_150B06B0(GameDDB60Actor *arg0, Actor *arg1, u8 arg2, s32 group) {
     position.x = arg0->position.x;
     position.y = arg0->position.y;
     position.z = arg0->position.z;
-    angle = func_15143E24(arg1) + 0x40;
+    angle = actor_get_aim_heading(arg1) + 0x40;
     collision_get_actor_ground(&hit, arg0);
     if (arg0->kind == 0xA6) {
         raised.x = position.x;
         raised.y = position.y + 50.0f;
         raised.z = position.z;
-        func_151C329C(&raised, arg2, group);
+        spark_burst_create(&raised, arg2, group);
         special.countBase = 10;
         special.countRange = 10;
         special.position = position;

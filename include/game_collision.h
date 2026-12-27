@@ -20,7 +20,7 @@ typedef struct Game71820Hit {
     PlacedObject *field20;
 } Game71820Hit;
 
-/* What func_15081690 finds along a line. */
+/* What shot_cast_ray finds along a line. */
 typedef struct Game1F1F60Hit {
     void *actor;
     f32 dist;

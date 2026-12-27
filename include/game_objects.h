@@ -177,7 +177,7 @@ typedef struct GroundSpriteTexture {
     u8  unk_09;         // 5 for two textures, otherwise 0
 } GroundSpriteTexture;
 
-/* Source of the texture in one of the 15 slots at D_800DDA90; D_800DD478 points to the unpacked frames. */
+/* Source of the texture in one of the 15 slots at gGroundSpriteTextures; D_800DD478 points to the unpacked frames. */
 typedef struct GroundSpriteResource {
     void *source;       // ROM address, NULL when the slot is not used
     s32 size;
@@ -186,7 +186,7 @@ typedef struct GroundSpriteResource {
     u8  pad0D[3];
 } GroundSpriteResource;
 
-/* How one kind of ground sprite is placed and moved, D_8008CEB8 holds them. */
+/* How one kind of ground sprite is placed and moved, gGroundSpriteMethods holds them. */
 typedef struct GroundSpriteCreator {
     s32 (*create)(s32, s32, s32, s32, s32, s16 **);
     s32 (*update)(GroundSprite *, Vtx *, s32 *, u8 *);  // sets position, frame and alpha; nonzero skips the sprite
@@ -195,8 +195,8 @@ typedef struct GroundSpriteCreator {
 
 /* Creator and its first argument for one variant, D_8008CF00 holds eight per row. */
 typedef struct GroundSpriteChoice {
-    s16 creator;        // index into D_8008CEB8
-    s16 value;          // number of sprites; row of D_80082D80 (func_1500B3B0); sound distance (func_1500B714)
+    s16 creator;        // index into gGroundSpriteMethods
+    s16 value;          // number of sprites; row of gGroundSpritePatterns (ground_sprites_place_pattern); sound distance (ground_sprite_place_with_sound)
 } GroundSpriteChoice;
 
 /* Placement of an ActorAttachment on its joint; func_15030D54 allocates it. */
@@ -282,7 +282,7 @@ typedef struct ViewCommandQueue {
     s32 writeIndex;
 } ViewCommandQueue;
 
-/* Lists D_800DCD80 (kind 15) and D_800DCD84 (kind 24) of level points that set a colour. */
+/* Lists gAmbientLightZones (kind 15) and gDirectionalLightZones (kind 24) of level points that set a colour. */
 typedef struct LevelPointLink {
     struct LevelPointLink *next;
     Zone *point;
@@ -499,7 +499,7 @@ typedef struct TargetPoint {
     s16 unk_12;
 } TargetPoint;
 
-/* Upright cylinder in a level zone, tested by func_15055E50. */
+/* Upright cylinder in a level zone, tested by actor_keep_in_zone_set. */
 typedef struct ZonePillar {
     s16 x;
     s16 z;
@@ -532,7 +532,7 @@ typedef struct MatchSettings {
     /* 0x9 */ u8 scoreLimit;  // without teams, the match ends when one player has this many kills; 0 for none
 } MatchSettings;
 
-/* One racer on the track of a race; func_150870D0 allocates the array at gRaceEntries: D_800D2398 racers, then D_800D2399 spare entries. */
+/* One racer on the track of a race; race_entries_create allocates the array at gRaceEntries: gRaceEntryCount racers, then gRaceExtraEntryCount spare entries. */
 typedef struct RaceEntry {
     /* 0x0 */ f32 trackSide;  // position across the track, 0 at the path node and 1 at its linked node; can lie outside that while state is 0
     /* 0x4 */ f32 targetTrackSide;  // value trackSide moves towards
@@ -589,8 +589,8 @@ typedef struct MotionTrail {
 } MotionTrail;
 
 /*
- * One light of the list at gPointLights, 0x34 bytes from point_light_alloc. func_1515D914 picks the nearest ones for an object
- * and leaves them in D_800D9E28. A position[0] of -0x8000 makes position[1] and position[2] the two halves of the
+ * One light of the list at gPointLights, 0x34 bytes from point_light_alloc. lights_draw_nearest picks the nearest ones for an object
+ * and leaves them in gLevelLights. A position[0] of -0x8000 makes position[1] and position[2] the two halves of the
  * address of a Vec3f to follow.
  */
 typedef struct PointLight {
@@ -922,7 +922,7 @@ typedef struct GameA28B0RouteHeader {
 } GameA28B0RouteHeader;
 
 /* One hit rule, four bytes; D_80086AA0 gives the rules of a rule set and D_8009A6A0 their number
- * (func_1505C1E4). Bit 7 of action inverts the id test. */
+ * (actor_receive_attack). Bit 7 of action inverts the id test. */
 typedef struct {
     u8 kind;
     u8 id;

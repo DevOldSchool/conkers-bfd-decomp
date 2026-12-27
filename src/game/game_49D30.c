@@ -2463,7 +2463,7 @@ typedef struct Game49D30Inner235DC {
     u8 field23;
 } Game49D30Inner235DC;
 
-void func_1507F640(void);
+void player_play_idle(void);
 void *actor_find_by_id(u8);
 void air_bubbles_reset(void *, u8 *);
 
@@ -2510,7 +2510,7 @@ void func_150235DC(s32 arg0) {
             temp_v0->stunned = 0;
             temp_v0->heightAboveGround = temp_v0->y_position - temp_v0->groundY;
             gActorCurrent = temp_v0;
-            func_1507F640();
+            player_play_idle();
             ((Game49D30Inner235DC *)temp_v0->extension)->field23 = 0;
             temp_v0->unk287 = 0;
             temp_v0_2 = temp_v0->unk287;

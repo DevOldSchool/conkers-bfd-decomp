@@ -35,7 +35,7 @@ void func_150F97C0(void *arg0) {
     func_150F9788(arg0);
     timed_effect_free(arg0);
 }
-void *func_15102B38(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
+void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, s16, u8, s32);
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 f32 random_fraction(void);
 
@@ -57,7 +57,7 @@ void func_150F97EC(Actor *actor, u8 arg1, s32 group) {
     matrix_transform_offsets((s32 *)&source, (s32 *)&target, matrix, 1);
     dimensions[1] = RAND_RANGE(2.0f, 1);
     dimensions[0] = RAND_RANGE(28.0f, 14.0f);
-    func_15102B38((s32)actor, D_80088B50, (s32)&D_800A1C48, (s32)&D_800A1C54,
+    muzzle_flash_create((s32)actor, D_80088B50, (s32)&D_800A1C48, (s32)&D_800A1C54,
                    dimensions, (random_u32() % 3U) + 4,
                    (random_u32() % 156U) + 0x64,
                    RAND_RANGE(400.0f, 300.0f),
@@ -71,7 +71,7 @@ typedef struct Game126BD0Workspace {
 s32 func_150FF288(void *);
 void func_150FF474(void *, void *, u8, s32);
 s32 func_150FF6E0(void *, void *, void *, void *, void *, void *, s32);
-void func_151D4408(void *, void *, s32, void *, f32, s32, s32);
+void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 
 void func_150F9950(Actor *owner, u8 arg1, s32 group) {
     Game126BD0Workspace workspace;
@@ -82,8 +82,8 @@ void func_150F9950(Actor *owner, u8 arg1, s32 group) {
         if (func_150FF6E0(workspace.vectors[4], workspace.vectors[3],
                           workspace.vectors[2], workspace.vectors[1],
                           workspace.vectors[0], owner, (s32)lookup) != 0) {
-            func_151D3F14((Vec3f *)workspace.vectors[3], arg1, group);
-            func_151D4408(workspace.vectors[2], workspace.vectors[1],
+            muzzle_flash_light_create((Vec3f *)workspace.vectors[3], arg1, group);
+            shell_casing_create(workspace.vectors[2], workspace.vectors[1],
                           (s32)owner->jointMatrices[lookup[2]], owner,
                           1.0f, arg1, group);
             func_150FF474(workspace.vectors[3], workspace.vectors[4], arg1,

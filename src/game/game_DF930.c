@@ -20,9 +20,9 @@ void func_150B2494(Actor *arg0, s32 arg1, s32 arg2) {
     func_1514C678(position[0], position[1], position[2], 135.0f,
                   0, 0xFF, (random_u32() % 15U) + 0x1B,
                   7, 0, 0.0f, 0, 0xFF);
-    func_151D5404(position, 1502.0f, 3000.0f, 0.00033333333f,
+    explosion_rumble_create(position, 1502.0f, 3000.0f, 0.00033333333f,
                   0xC, 0xF, 0xFF, 0);
-    func_151D3FF4(position, 0xFF, 0);
+    explosion_light_create(position, 0xFF, 0);
 }
 void color_palette_random(u8, u8 *, u8 *, u8 *);
 void *line_effect_create(s32, u8, s32, u8, s32);

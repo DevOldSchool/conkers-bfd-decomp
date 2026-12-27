@@ -296,27 +296,27 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                     dist = radius - (radius - dist) * (camDist - 140) / 100;
                 }
                 if (D_800DD478[slot * 26] == 0) {
-                    if (D_800DDA90[slot].source != NULL) {
+                    if (gGroundSpriteTextures[slot].source != NULL) {
                         s32 frame;
 
                         size = D_80095CE0[D_800DDBC0[slot]].frameSize * D_80095CE0[D_800DDBC0[slot]].frames;
-                        D_800DDA90[slot].buffer = memory_alloc_block(D_800DDA90[slot].size, 1, 2, 1, 0);
-                        if (D_800DDA90[slot].buffer != 0) {
+                        gGroundSpriteTextures[slot].buffer = memory_alloc_block(gGroundSpriteTextures[slot].size, 1, 2, 1, 0);
+                        if (gGroundSpriteTextures[slot].buffer != 0) {
                             D_800DD478[slot * 26] = memory_alloc_block(size, 4, 1, 0, 0);
                             if (D_800DD478[slot * 26] != 0) {
-                                rom_read((s32)D_800DDA90[slot].source, D_800DDA90[slot].buffer, D_800DDA90[slot].size, 1);
-                                D_800DDA90[slot].active = 1;
+                                rom_read((s32)gGroundSpriteTextures[slot].source, gGroundSpriteTextures[slot].buffer, gGroundSpriteTextures[slot].size, 1);
+                                gGroundSpriteTextures[slot].active = 1;
                                 size = D_80095CE0[D_800DDBC0[slot]].frameSize;
                                 for (frame = 1; frame < 26; frame++) {
                                     D_800DD478[slot * 26 + frame] = D_800DD478[slot * 26 + frame - 1] + size;
                                 }
                             } else {
-                                memory_free(D_800DDA90[slot].buffer);
+                                memory_free(gGroundSpriteTextures[slot].buffer);
                             }
                         }
                     }
-                } else if (D_800DDA90[slot].active == 0) {
-                    D_800DDA90[slot].active = 1;
+                } else if (gGroundSpriteTextures[slot].active == 0) {
+                    gGroundSpriteTextures[slot].active = 1;
                     memory_set_tag((void *)D_800DD478[slot * 26], 4);
                 }
                 v = &VTX(gFrameBufferIndex)[count << 2];
@@ -354,8 +354,8 @@ void func_1517BBAC(s32 x, s32 y, s32 z, s32 radius, f32 angle, s32 camX, s32 cam
                     dist = 0xFF;
                 }
                 v[0].v.cn[3] = dist;
-                if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][gGroundSprites[i].variant].creator].update != NULL) {
-                    if (D_8008CEB8[D_8008CF00[D_800DDC80[slot]][gGroundSprites[i].variant].creator].update(&gGroundSprites[i], v, &level, &v[0].v.cn[3]) != 0) {
+                if (gGroundSpriteMethods[D_8008CF00[D_800DDC80[slot]][gGroundSprites[i].variant].creator].update != NULL) {
+                    if (gGroundSpriteMethods[D_8008CF00[D_800DDC80[slot]][gGroundSprites[i].variant].creator].update(&gGroundSprites[i], v, &level, &v[0].v.cn[3]) != 0) {
                         continue;
                     }
                 } else {
@@ -465,12 +465,12 @@ void func_1517CFC4(void) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
-        if (D_800DDA90[i].buffer != 0) {
+        if (gGroundSpriteTextures[i].buffer != 0) {
             if (D_800DD478[i * 0x1A] != 0) {
-                func_10006240(D_800DDA90[i].buffer, D_800DD478[i * 0x1A], D_8003809C);
-                memory_free(D_800DDA90[i].buffer);
+                func_10006240(gGroundSpriteTextures[i].buffer, D_800DD478[i * 0x1A], D_8003809C);
+                memory_free(gGroundSpriteTextures[i].buffer);
             }
-            D_800DDA90[i].buffer = 0;
+            gGroundSpriteTextures[i].buffer = 0;
         }
     }
 }
@@ -639,7 +639,7 @@ void func_1517DE5C(void) {
 
     if (gGroundSpriteCount != 0) {
         for (i = 0; i < 15; i++) {
-            D_800DDA90[i].active = 0;
+            gGroundSpriteTextures[i].active = 0;
         }
         func_1517BBAC((s32)gActors[0].x_position,
             (s32)gActors[0].y_position,
@@ -649,9 +649,9 @@ void func_1517DE5C(void) {
             (s32)gCameras->position.y,
             (s32)gCameras->position.z);
         for (i = 0; i < 15; i++) {
-            if (D_800DD478[i * 26] != 0 && D_800DDA90[i].active == 0) {
+            if (D_800DD478[i * 26] != 0 && gGroundSpriteTextures[i].active == 0) {
                 D_800DD478[i * 26] = 0;
-                D_800DDA90[i].buffer = 0;
+                gGroundSpriteTextures[i].buffer = 0;
             }
         }
     }
@@ -670,12 +670,12 @@ void func_1517E05C(s32 arg0, s32 arg1, s32 arg2) {
 
 u8 D_8008CEB0 = 0;
 s32 D_8008CEB4 = 0;
-GroundSpriteCreator D_8008CEB8[6] = {
-    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B1F4, NULL, 0 },
-    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B714, func_1517B500, 0 },
+GroundSpriteCreator gGroundSpriteMethods[6] = {
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))ground_sprites_scatter_on_triangle, NULL, 0 },
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))ground_sprite_place_with_sound, func_1517B500, 0 },
     { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B8F4, func_1517B6E8, 0 },
     { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500BAB8, func_1517B7A8, 0 },
-    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500B3B0, NULL, 0 },
+    { (s32 (*)(s32, s32, s32, s32, s32, s16 **))ground_sprites_place_pattern, NULL, 0 },
     { (s32 (*)(s32, s32, s32, s32, s32, s16 **))func_1500BC7C, func_1517B7F8, 0 },
 };
 GroundSpriteChoice D_8008CF00[5][8] = {

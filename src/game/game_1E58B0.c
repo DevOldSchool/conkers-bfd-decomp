@@ -101,7 +101,7 @@ void func_151B863C(void *owner, s16 arg1) {
     func_1513FA70(owner, arg1);
 }
 
-// Returns blood_trail_create's result: v0 is left as that call sets it (jal at 0x151B86DC), and func_151C0698 stores it (sw v0,0x8C at 0x151C0E64).
+// Returns blood_trail_create's result: v0 is left as that call sets it (jal at 0x151B86DC), and rocket_create stores it (sw v0,0x8C at 0x151C0E64).
 void *func_151B8668(s32 arg0, u8 arg1, s32 group) {
     struct {
         s32 x;

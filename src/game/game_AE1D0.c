@@ -17,7 +17,7 @@ typedef struct GameAE1D0Sphere {
 f32 cosf(f32);
 f32 sinf(f32);
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 typedef struct GameAE1D0ModelEntry {
     u16 model;
     u8 sphereSet;
@@ -261,7 +261,7 @@ s32 func_15080D20(Actor *arg0, Actor *arg1, s32 arg2, f32 arg3, f32 arg4, s32 ar
             continue;
         }
         if (arg1->immune == 0) {
-            func_1505D1C4(arg1->x_position, arg1->y_position, arg1->z_position, arg5,
+            area_attack_apply(arg1->x_position, arg1->y_position, arg1->z_position, arg5,
                 arg0 - gActors, 0, 0, 0);
         }
         return spheres[index].joint + 1;

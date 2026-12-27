@@ -18,7 +18,7 @@ u16 sound_start_at_position(s32, s32, u16, s32, s32, s32, s32, s32, s32, s32, s3
 void *memcpy(void *, const void *, u32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 random_fraction(void);
-void *func_15102920(f32, u8, void *, f32 *, s16, u8, u8, s32, u8, s32);
+void *bullet_hole_create(f32, u8, void *, f32 *, s16, u8, u8, s32, u8, s32);
 void * model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void vector_to_yaw_pitch(void *, f32 *, f32 *);
@@ -278,7 +278,7 @@ void func_151D3480(f32 *arg0, f32 *arg1, void *arg2, u8 arg3, u8 arg4, s32 group
         }
     }
     if ((hasSurface != 0) && (material != 0)) {
-        func_15102920((random_fraction() * 20.0f) + 15.0f, 0xFF, &surface.words[0], &position.x, 0x12C, 1, 1, 0, arg4, group);
+        bullet_hole_create((random_fraction() * 20.0f) + 15.0f, 0xFF, &surface.words[0], &position.x, 0x12C, 1, 1, 0, arg4, group);
     }
 }
 
@@ -322,9 +322,9 @@ void func_151D3E04(Actor *arg0, Vec3f *arg1, f32 *arg2, u8 arg3, f32 arg4) {
     arg1->y = (arg0->y_position + arg4);
     arg1->z = arg0->z_position;
 }
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 
-void func_151D3E6C(Actor *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
+void gun_blast_hit_actors(Actor *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
     f32 x;
     f32 y;
     f32 z;
@@ -341,11 +341,11 @@ void func_151D3E6C(Actor *arg0, Vec3f *arg1, Vec3f *arg2, s32 arg3) {
         } else {
             moveAngle = arg0->moveAngle;
         }
-        func_1505D1C4(x, y, z, arg3, index, moveAngle, 0, 0);
+        area_attack_apply(x, y, z, arg3, index, moveAngle, 0, 0);
     }
 }
 
-void func_151D3F14(Vec3f *arg0, u8 arg1, s32 group) {
+void muzzle_flash_light_create(Vec3f *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -360,7 +360,7 @@ void func_151D3F14(Vec3f *arg0, u8 arg1, s32 group) {
                    (random_u32() % 13U) + 0x14,
                    0xFF, 0xE8, 0xAB, 0xFF, 0, 0, arg1, group);
 }
-void func_151D3FF4(f32 *arg0, u8 arg1, s32 group) {
+void explosion_light_create(f32 *arg0, u8 arg1, s32 group) {
     LightSettings particle;
     Vec3i position;
 
@@ -378,7 +378,7 @@ void func_151D3FF4(f32 *arg0, u8 arg1, s32 group) {
 f32 math_atan2(f32, f32);
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 
-void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Actor *arg2, void *actor,
+void explosion_hit_actors(Vec3f *arg0, Vec3f *arg1, Actor *arg2, void *actor,
                    s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
     u16 angle;
     Vec3f point;
@@ -398,13 +398,13 @@ void func_151D40D4(Vec3f *arg0, Vec3f *arg1, Actor *arg2, void *actor,
         }
         angle = 0;
     }
-    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg5, arg2 - gActors, angle, arg7, (s32)&point);
-    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg6, arg2 - gActors, angle, arg7, (s32)&point);
+    area_attack_apply(arg0->x, arg0->y, arg0->z, arg5, arg2 - gActors, angle, arg7, (s32)&point);
+    area_attack_apply(arg0->x, arg0->y, arg0->z, arg6, arg2 - gActors, angle, arg7, (s32)&point);
 }
 
 f32 math_atan2(f32, f32);
 
-void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
+void explosion_hit_actors_once(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     f32 f;
     u16 var_v0;
 
@@ -414,14 +414,14 @@ void func_151D42E8(Vec3f *arg0, void *arg1, s32 arg2, s32 arg3, s32 arg4) {
     } else {
         var_v0 = 0;
     }
-    func_1505D1C4(arg0->x, arg0->y, arg0->z, arg4,
+    area_attack_apply(arg0->x, arg0->y, arg0->z, arg4,
                   (arg2 - (s32)gActors) / 0x32C, var_v0, 0, 0);
 }
 void actor_matrix_decompose(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 f32 random_fraction(void);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
+void shell_casing_create(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
                    f32 arg4, s32 arg5, s32 group) {
     f32 random;
     Game200930TransformPacket packet;
@@ -475,7 +475,7 @@ void func_151D4408(void *arg0, Vec3f *arg1, s32 arg2, Actor *owner,
     model_effect_create((ModelEffectParams *)&packet, 3, 0xFF, 0, ((u8 *)&arg5)[3], group);
 }
 
-void func_151D4668(Actor *arg0) {
+void gun_smoke_stop(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -493,17 +493,17 @@ void *memcpy(void *, const void *, u32);
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
 typedef void (*Game200930Callback)(Actor *, s16, void *);
-void func_151C6974(s32, s32, s32);
-void func_151C69A0(s32, s32, s32);
+void gun_smoke_get_left_hand_position(s32, s32, s32);
+void gun_smoke_get_right_hand_position(s32, s32, s32);
 void func_150FE794(s32, s32, s32);
 void func_150FE248(s32, s32, s32);
 void func_150FFBDC(void *, s32, s32);
 void func_150FEBC8(void *, s32, s32);
 void func_150FEFD0(void *, s16, void *);
 
-void (*D_8008FC70[])(Actor *, s16, void *) = {
-    (Game200930Callback)func_151C6974,
-    (Game200930Callback)func_151C69A0,
+void (*gGunSmokePositionCallbacks[])(Actor *, s16, void *) = {
+    (Game200930Callback)gun_smoke_get_left_hand_position,
+    (Game200930Callback)gun_smoke_get_right_hand_position,
     (Game200930Callback)func_150FE794,
     (Game200930Callback)func_150FE248,
     (Game200930Callback)func_150FFBDC,
@@ -526,7 +526,7 @@ typedef struct Game200930SpawnPacket {
     s32 callback_data[3];
 } Game200930SpawnPacket;
 
-void func_151D469C(Actor *owner, u8 subtype, s16 initialTimer, u8 arg3, s32 group) {
+void gun_smoke_create(Actor *owner, u8 subtype, s16 initialTimer, u8 arg3, s32 group) {
     Game200930SpawnPacket packet;
     TimedEffect *result;
 
@@ -541,7 +541,7 @@ void func_151D469C(Actor *owner, u8 subtype, s16 initialTimer, u8 arg3, s32 grou
     }
     if ((owner->jointMatrices != NULL) &&
         ((owner->hiddenViews & 0xF) != 0xF)) {
-        D_8008FC70[subtype](owner, packet.variant, packet.callback_data);
+        gGunSmokePositionCallbacks[subtype](owner, packet.variant, packet.callback_data);
         packet.flags |= 1;
     }
     result = timer_callback_object_create(initialTimer, -1, 0x41, -1, 1, 0x35, 0x20, arg3, group);
@@ -571,7 +571,7 @@ typedef struct Game200930TrailEffect {
     Game200930TrailAux aux;
 } Game200930TrailEffect;
 
-void func_151D4794(Game200930TrailEmitter *arg0) {
+void gun_smoke_update(Game200930TrailEmitter *arg0) {
     Game200930SpawnPacket *state;
     Actor *owner;
     Vec3f old;
@@ -588,7 +588,7 @@ void func_151D4794(Game200930TrailEmitter *arg0) {
         return;
     }
     if (owner->jointMatrices != NULL && (owner->hiddenViews & 0xF) != 0xF) {
-        D_8008FC70[state->subtype](owner, state->variant, state->callback_data);
+        gGunSmokePositionCallbacks[state->subtype](owner, state->variant, state->callback_data);
         state->flags |= 1;
     }
     if (active == 0) {
@@ -698,27 +698,27 @@ s32 func_151D4D04(s32 arg0, s32 arg1) {
                   (s32)temp_a2);
     return 1;
 }
-/* Call context: func_151D469C: unique active project prototype */
-void func_151D469C(Actor *, u8, s16, u8, s32);
+/* Call context: gun_smoke_create: unique active project prototype */
+void gun_smoke_create(Actor *, u8, s16, u8, s32);
 
-void func_151D4D58(Actor *owner) {
-    func_151D469C(owner, 0, 0x50, 0xFF, 1);
-    func_151D469C(owner, 1, 0x50, 0xFF, 1);
+void gun_smoke_create_both_hands(Actor *owner) {
+    gun_smoke_create(owner, 0, 0x50, 0xFF, 1);
+    gun_smoke_create(owner, 1, 0x50, 0xFF, 1);
 }
-void func_1507DE4C(void *);
+void actor_hide_head(void *);
 void actor_create_hit_effects(void *, void *, void *, s32, u8, s32);
 s32 actor_take_hit(void *, s32, s32, s32);
 void func_15138C80(void *, u8, s32);
 struct Game1C2050Owner;
 struct Game1EF500EmitterVector;
-void func_151C2050(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
+void bullet_post_hit_cue(struct Game1C2050Owner *, struct Game1EF500EmitterVector *, struct Game1EF500EmitterVector *, s32, f32);
 
-void func_151D4DAC(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s32 arg5, s32 arg6, s32 arg7, s32 group) {
+void bullet_damage_actor(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s32 arg5, s32 arg6, s32 arg7, s32 group) {
     s32 sp24;
     s32 temp_v0_3;
 
     if ((((Actor *)actor)->id == 9) || (((Actor *)actor)->id == 0xF) || (((Actor *)actor)->id == 0x10) || (((Actor *)actor)->id == 0x12) || (((Actor *)actor)->id == 0x17) || (((Actor *)actor)->id == 0x1B) || (((Actor *)actor)->id == 0x1E) || (((Actor *)actor)->id == 0x28) || (((Actor *)actor)->id == 0x29) || (((Actor *)actor)->id == 0x2A) || (((Actor *)actor)->id == 0x2B) || (((Actor *)actor)->id == 0x2C) || (((Actor *)actor)->id == 0x2E) || (((Actor *)actor)->id == 0x38) || (((Actor *)actor)->id == 0x41) || (((Actor *)actor)->id == 0x42) || (((Actor *)actor)->id == 0x4B) || (((Actor *)actor)->id == 0x46) || (((Actor *)actor)->id == 0x47) || (((Actor *)actor)->id == 0x49) || (((Actor *)actor)->id == 0x4A) || (((Actor *)actor)->id == 0x4C) || (((Actor *)actor)->id == 0x4D) || (((Actor *)actor)->id == 0x4E) || (((Actor *)actor)->id == 0x4F) || (((Actor *)actor)->id == 0x52) || (((Actor *)actor)->id == 0x5D) || (((Actor *)actor)->id == 0x60) || (((Actor *)actor)->id == 0x61) || (((Actor *)actor)->id == 0x66) || (((Actor *)actor)->id == 0x67) || (((Actor *)actor)->id == 0x70) || (((Actor *)actor)->id == 0x73) || (((Actor *)actor)->id == 0x77) || (((Actor *)actor)->id == 0x7B) || (((Actor *)actor)->id == 0x89) || (((Actor *)actor)->id == 0x8C) || (((Actor *)actor)->id == 0x8E) || (((Actor *)actor)->id == 0x8F) || (((Actor *)actor)->id == 0x91) || (((Actor *)actor)->id == 0x9E) || (((Actor *)actor)->id == 0xA6) || (((Actor *)actor)->id == 0xAB) || (((Actor *)actor)->id == 0xAC) || (((Actor *)actor)->id == 0xB2) || (((Actor *)actor)->id == 0xB4) || (((Actor *)actor)->id == 0x5B)) {
-        func_151C2050(arg1, arg2, arg6, 9,
+        bullet_post_hit_cue(arg1, arg2, arg6, 9,
                       arg4 != 0 ? ((Game1F1F60Hit *)arg4)->dist : 0.0f);
     }
     if (((Actor *)actor)->health == 0) {
@@ -732,7 +732,7 @@ void func_151D4DAC(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s3
             ((Actor *)actor)->health--;
         } else {
             ((Actor *)actor)->health = 0U;
-            func_1507DE4C(actor);
+            actor_hide_head(actor);
             func_15138C80(actor, 0xFF, 1);
             arg5 = 0x100020;
         }
@@ -744,7 +744,7 @@ void func_151D4DAC(void *actor, s32 arg1, void *arg2, void *arg3, void *arg4, s3
     }
 }
 
-void func_151D5148(Actor *arg0) {
+void actor_use_round(Actor *arg0) {
     ActorExtension *extension;
     s16 temp_v1;
 
@@ -797,7 +797,7 @@ void func_151D5174(void *arg0, void *arg1, void *arg2, void *arg3, void *arg4,
         *arg8 = 0;
     }
 }
-void *func_15164F0C(u8, u8, void *, u8, s32);
+void *camera_shake_effect_create(u8, u8, void *, u8, s32);
 
 typedef struct Game200930Spawn {
     Vec3f position;
@@ -806,7 +806,7 @@ typedef struct Game200930Spawn {
     f32 value3;
 } Game200930Spawn;
 
-void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
+void explosion_shake_views(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
                    u8 arg5, s32 group) {
     s32 i;
     Game200930Spawn data;
@@ -817,12 +817,12 @@ void func_151D5334(Vec3f *arg0, f32 arg1, f32 arg2, f32 arg3, u8 arg4,
     data.value3 = arg3;
     for (i = 0; i < gViewLastIndex + 1; i++) {
         // RULE-EXCEPTION: value-neutral cast, the (s32) round trip keeps the copy on its own address (0x151D536C addiu t6,sp,0x3C) apart from the call's (0x151D537C addiu s1,sp,0x3C); plain &data scores 928, the cast on the copy target 728, (u32) also 0
-        func_15164F0C(arg4, i, (void *)(s32)&data, arg5, group);
+        camera_shake_effect_create(arg4, i, (void *)(s32)&data, arg5, group);
     }
 }
 u8 *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-void func_151D5404(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
+void explosion_rumble_create(void *arg0, f32 arg1, f32 arg2, f32 arg3, s16 arg4,
                    s16 arg5, s32 arg6, s32 arg7) {
     struct {
         Game205C90EffectParams descriptor;
@@ -884,9 +884,9 @@ typedef struct {
     u8 pad59[3];
 } Game200930Effect;
 
-void func_1514FCE8(s16 *, u8, s32);
+void particle_spread_create(s16 *, u8, s32);
 
-void func_151D5514(f32 *arg0, u8 arg1, s32 arg2) {
+void explosion_sparks_create(f32 *arg0, u8 arg1, s32 arg2) {
     Game200930Effect effect;
 
     effect.field00 = 0;
@@ -915,19 +915,19 @@ void func_151D5514(f32 *arg0, u8 arg1, s32 arg2) {
     effect.field40 = 0.60200006f;
     effect.field44 = -1.7320001f;
     effect.field48 = 1.5120001f;
-    func_1514FCE8(&effect.field00, arg1, arg2);
+    particle_spread_create(&effect.field00, arg1, arg2);
 }
 void *model_effect_create_expanding(void *, f32, f32, f32, f32, u8, s32);
 f32 random_fraction(void);
-void func_151D5514(f32 *, u8, s32);
+void explosion_sparks_create(f32 *, u8, s32);
 
 void func_151D5648(f32 *arg0, u8 arg1, s32 group) {
     u32 random;
     f32 random_float;
     u32 random_value;
 
-    func_151D5514(arg0, arg1, group);
-    func_151D3FF4(arg0, arg1, group);
+    explosion_sparks_create(arg0, arg1, group);
+    explosion_light_create(arg0, arg1, group);
     random_float = random_fraction();
     random = random_u32();
     random_value = (random % 56U) + 0xC8;
@@ -935,7 +935,7 @@ void func_151D5648(f32 *arg0, u8 arg1, s32 group) {
                   (f32)random_value, 0.0f, arg1, group);
 }
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
-void func_151D4408(void *, Vec3f *, s32, Actor *, f32, s32, s32);
+void shell_casing_create(void *, Vec3f *, s32, Actor *, f32, s32, s32);
 
 typedef struct Game200930RayLocals {
     Vec3f *second_ptr;
@@ -946,7 +946,7 @@ typedef struct Game200930RayLocals {
     Vec3f second;
 } Game200930RayLocals;
 
-void func_151D5714(Actor *owner, s32 arg1, s32 arg2, u8 arg3,
+void shell_casing_create_at_joint(Actor *owner, s32 arg1, s32 arg2, u8 arg3,
                    f32 arg4, u8 arg5, s32 group) {
     Game200930RayLocals locals;
 
@@ -966,11 +966,11 @@ void func_151D5714(Actor *owner, s32 arg1, s32 arg2, u8 arg3,
         locals.first.y -= locals.second.y;
         locals.first.z -= locals.second.z;
     }
-    func_151D4408(&locals.second, &locals.first, locals.transform, owner, arg4, arg5, group);
+    shell_casing_create(&locals.second, &locals.first, locals.transform, owner, arg4, arg5, group);
 }
 void func_151D5174(void *, void *, void *, void *, void *, void *, void *, void **, void **, void *);
 void func_151D5A18(Actor *, s32, void *, void *, void *, s32, u8);
-void func_15081690(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
+void shot_cast_ray(void *, f32, f32, f32, f32, f32, f32, void *, f32, s32, s32, s32, s8, s32, s32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 
 void func_151D57F8(void *arg0, s32 arg1) {
@@ -1006,7 +1006,7 @@ void func_151D57F8(void *arg0, s32 arg1) {
         delta.y = ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.y - position.y;
         delta.z = ((Game1F1F60Hit *)((Actor *)arg0)->extension->unk_B0)->hit.z - position.z;
         if (vector_normalize(&delta.x, &delta.x, &length, 0) != 0) {
-            func_15081690(arg0, position.x, position.y, position.z,
+            shot_cast_ray(arg0, position.x, position.y, position.z,
                           delta.x, delta.y, delta.z,
                           ((Actor *)arg0)->extension->unk_B0,
                           length * 1.01f, 0, 0, 0, -1, 0, 0);
@@ -1015,9 +1015,9 @@ void func_151D57F8(void *arg0, s32 arg1) {
     func_150636A4(arg0);
 }
 
-/* Call context: func_15145740: unique active project prototype */
+/* Call context: actor_get_aim_vectors: unique active project prototype */
 /* Call context: matrix_transform_offsets: unique active project prototype */
-void func_15145740(void *, void *, void *, void *, f32);
+void actor_get_aim_vectors(void *, void *, void *, void *, f32);
 void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
@@ -1031,7 +1031,7 @@ void func_151D5A18(Actor *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s3
     f32 directionX;
     f32 directionZ;
 
-    func_15145740(arg0, arg2, arg3, arg4, 0.81100005f);
+    actor_get_aim_vectors(arg0, arg2, arg3, arg4, 0.81100005f);
     if (arg0->jointMatrices != NULL) {
         sp40 = arg1;
         sp44 = arg5;
@@ -1058,7 +1058,7 @@ void func_151D5A18(Actor *arg0, s32 arg1, void *arg2, void *arg3, void *arg4, s3
 }
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 
-s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
+s32 shot_get_excluded_actors(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
     s32 index;
     s32 result;
     Actor *actor;
@@ -1081,7 +1081,7 @@ s32 func_151D5B6C(void *arg0, void *arg1, void *arg2, s8 arg3, s32 arg4) {
         if (!(actor->noShoveFlags & 0x40)) {
             continue;
         }
-        if (arg3 != -1 && D_80086C90[arg3](actor, arg2, arg4) == 0) {
+        if (arg3 != -1 && gShotFilterCallbacks[arg3](actor, arg2, arg4) == 0) {
             continue;
         }
         {

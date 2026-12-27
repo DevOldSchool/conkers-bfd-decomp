@@ -10,11 +10,11 @@
  * its own or, if those bytes are constants that nothing reads, part of the object before it or after it.
  * Candidates: the second original object inside game_36680 that game_data_80095BE0.c describes (this
  * table is read by the same functions), or an object of its own. The unit boundary is not changed here.
- * Read by: game_36680 (func_1500AC14, func_1500AD84, func_1500AF08), game_1A89B0.
+ * Read by: game_36680 (ground_sprites_find_textures, ground_sprite_type_init, ground_sprite_add), game_1A89B0.
  * Evidence: docs/evidence/data-layout/game_data_files.md
  */
 
-/* The ground sprite textures, indexed by the resource id of a level's list at D_800BE4A0. No reader bounds the
+/* The ground sprite textures, indexed by the resource id of a level's list at gGroundSpriteChoices. No reader bounds the
  * index; 69 rows are what stands before the zero bytes, and a 70th row of zeros in their place is possible. */
 const GroundSpriteTexture D_80095CE0[69] = {
     { 57, 6, 3520, 30, 70, 32, 0 },

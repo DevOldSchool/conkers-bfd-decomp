@@ -25,7 +25,7 @@ void func_15052F58(s32 arg0, s32 scriptKey) {
     temp_v0->scriptKey = scriptKey;
 }
 ActorAttachment *func_15033E84(Actor *);
-void func_1506E5FC(void);
+void actor_event_play_channel2_to_1800(void);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
 void actor_remove(u8 *, s32);
 void actor_fade(Actor *, u8, u8, u8, u8);
@@ -50,7 +50,7 @@ s32 func_15052F9C(Actor *arg0, f32 arg1, s32 parentJoint, s32 arg3, s32 arg4,
         arg0->carriedActor = arg0->owner + 100;
         if (arg9 != 0) {
             gActorEventParameter = arg9;
-            func_1506E5FC();
+            actor_event_play_channel2_to_1800();
         }
         actor->fallStartY = actor->y_position;
         actor->moveAngle = arg0->facingAngle;

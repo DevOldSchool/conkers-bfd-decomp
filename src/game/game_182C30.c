@@ -87,7 +87,7 @@ void action_marker_update(Game182C30Effect *arg0) {
             arg0->fieldE = 0x78;
             sound_play_with_pan(0x1EB, 0x7FFF, 0x40, 0, 0);
         } else if (arg0->field14 != NULL) {
-            func_1515F10C(arg0->field14);
+            point_light_free(arg0->field14);
             arg0->field14 = NULL;
         }
         break;
@@ -121,7 +121,7 @@ void action_marker_update(Game182C30Effect *arg0) {
             arg0->field11 = 0;
         }
         if (arg0->field14 != NULL) {
-            func_1515F10C(arg0->field14);
+            point_light_free(arg0->field14);
             arg0->field14 = NULL;
         }
         break;
@@ -187,7 +187,7 @@ void action_marker_free(Game182C30Effect *arg0) {
 
     temp_a1 = arg0;
     if (temp_a1->field14 != 0) {
-        func_1515F10C(temp_a1->field14);
+        point_light_free(temp_a1->field14);
     }
     effect_free_later(temp_a1);
     shared_model_release(0xA6);

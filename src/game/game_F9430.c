@@ -194,7 +194,7 @@ void func_150CBF80(Actor *arg0, u8 arg1, s32 group, u8 arg3) {
         func_1514C678(position.x, position.y, position.z, (random_fraction() * 70.0f) + 70.0f,
                       0, 0xFF, debrisCount, 0x12, 0, 0.0f, (s32)rgb, arg3);
     }
-    func_151D5404(&position, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
+    explosion_rumble_create(&position, 500.0f, 5000.0f, 0.0002f, 0xC, 0xF, 0xFF, 0);
 }
 
 s32 func_150CC638(BeamSprayEffect *arg0) {

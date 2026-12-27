@@ -369,7 +369,7 @@ void collision_get_actor_ground(void *, void *);
 void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 void *memcpy(void *, const void *, u32);
-void func_151C329C(void *, u8, s32);
+void spark_burst_create(void *, u8, s32);
 f32 random_fraction(void);
 
 void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
@@ -488,7 +488,7 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
             memcpy(&object->extra, &extra, sizeof(extra));
         }
     }
-    func_151C329C(&position, arg2, group);
+    spark_burst_create(&position, arg2, group);
 }
 /* This unit's .data section, one byte at 0x80088B60 plus alignment to
  * 0x80088B70 (partial: the zero block at 0x80088B70 stays outside).

@@ -36,13 +36,13 @@ void func_1506AAE0(s32 arg0, s32 arg1) {
         } while (1);
     }
 }
-extern void func_15103E40();
+extern void missile_explode();
 
 void func_1506AB7C(s32 arg0, Game97F90Release *arg1) {
-    func_15103E40(arg0, arg1->owner, (u8 *)&arg1->position, 1, arg1->index, 0xFF, 1);
+    missile_explode(arg0, arg1->owner, (u8 *)&arg1->position, 1, arg1->index, 0xFF, 1);
 }
 void func_1506ABC4(s32 arg0, Game97F90Release *arg1) {
-    func_15103E40(arg0, arg1->owner, (u8 *)&arg1->position, 2, arg1->index, 0xFF, 1);
+    missile_explode(arg0, arg1->owner, (u8 *)&arg1->position, 2, arg1->index, 0xFF, 1);
 }
 void *func_151B7328(void *, u8, u32, u8, s32);
 

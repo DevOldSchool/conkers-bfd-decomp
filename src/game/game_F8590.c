@@ -91,7 +91,7 @@ void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2) {
         return;
     }
     camera_shake(&gCameras[D_800BE9E8], 7, 1);
-    func_151D5404(position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
+    explosion_rumble_create(position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
     {
         void func_150CCD90(f32, f32 *, f32 *, f32 *);
 

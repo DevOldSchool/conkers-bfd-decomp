@@ -42,7 +42,7 @@ typedef struct Game1E67C0State {
     f32 rate;
 } Game1E67C0State;
 
-s32 func_151B9408(LightEffect *arg0) {
+s32 swinging_beam_lamp_update_light(LightEffect *arg0) {
     f32 extend;
     ModelEffect *source;
     struct {

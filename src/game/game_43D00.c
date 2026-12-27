@@ -91,9 +91,9 @@ void func_150169A0(s32 level) {
     count = gSpawnRecordCount;
     gSpawnStates = memory_alloc(count, 1, 0, 0);
     size = count * 2;
-    D_800D2110 = memory_alloc(size, 1, 0, 0);
+    gSpawnDelays = memory_alloc(size, 1, 0, 0);
     bzero(gSpawnStates, count);
-    bzero(D_800D2110, size);
+    bzero(gSpawnDelays, size);
     D_800D1548 = 0;
     // RULE-EXCEPTION: block scope, the D_800D1548 store (0x15016B48 sw $zero) stays ahead of the gPlayerCountWithBots
     // loop-entry load only when the locals of this loop open a block here; at function scope they score 340

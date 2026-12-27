@@ -210,15 +210,15 @@ void func_150006E0(s32 level) {
     }
     D_800D9B8B = 0xFF;
     D_800D9B8C = 0xFF;
-    D_800D9E20 = 0xB;
+    gLevelLightMax = 0xB;
     for (i = 0; i <= gViewLastIndex; i++) {
-        D_800D9E10[i] = (s32)light_alloc_array(D_800D9E20);
+        gLevelLightBuffers[i] = (s32)light_alloc_array(gLevelLightMax);
     }
     for (j = 0; j <= gViewLastIndex; j++) {
         for (i = 0; i < 2; i++) {
-            D_800D9BD0[j][i].l.col[0] = D_800D9BD0[j][i].l.colc[0] = 0xFF;
-            D_800D9BD0[j][i].l.col[1] = D_800D9BD0[j][i].l.colc[1] = 0xFF;
-            D_800D9BD0[j][i].l.col[2] = D_800D9BD0[j][i].l.colc[2] = 0xFF;
+            gLevelAmbientLights[j][i].l.col[0] = gLevelAmbientLights[j][i].l.colc[0] = 0xFF;
+            gLevelAmbientLights[j][i].l.col[1] = gLevelAmbientLights[j][i].l.colc[1] = 0xFF;
+            gLevelAmbientLights[j][i].l.col[2] = gLevelAmbientLights[j][i].l.colc[2] = 0xFF;
         }
     }
     for (j = 0; j <= gViewLastIndex; j++) {

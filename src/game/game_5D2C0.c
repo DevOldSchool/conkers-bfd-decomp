@@ -638,8 +638,8 @@ void func_1502D54C(s32, void *);
 void func_1502D630(void *, s32 *, s32);
 void func_150832AC(u8 *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
-s32 func_1515D914(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
-u32 *func_1515E544(u32 *, s32, u8, u8, s32);
+s32 lights_draw_nearest(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
+u32 *lights_write_commands(u32 *, s32, u8, u8, s32);
 Game5D2C0Command *func_15035D6C(Game5D2C0Command *, ActorAttachment *, s32, s32, s32);
 
 s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
@@ -713,9 +713,9 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
         if ((s32)arg2->viewLights[viewport] != 0) {
             flags = (arg2->snapUpdates != 0 || created) ? 0xA : 2;
             if (arg2->drawType != 5 && arg2->lightCounts[1] != 0 && (arg2->drawFlags & 0xC) && !created) {
-                dl = (Game5D2C0Command *)func_1515E544((u32 *)dl, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], arg2->lightCounts[1], (s32)arg2->ambientLight + gFrameBufferIndex * 8);
+                dl = (Game5D2C0Command *)lights_write_commands((u32 *)dl, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], arg2->lightCounts[1], (s32)arg2->ambientLight + gFrameBufferIndex * 8);
             } else {
-                dl = (Game5D2C0Command *)func_1515D914((s32)dl, viewport, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], (s32)arg2->ambientLight + gFrameBufferIndex * 8, &arg2->lightCounts[1], 2, (s32)(arg2->ambientColor), flags, (s32)D_800D9E28);
+                dl = (Game5D2C0Command *)lights_draw_nearest((s32)dl, viewport, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], (s32)arg2->ambientLight + gFrameBufferIndex * 8, &arg2->lightCounts[1], 2, (s32)(arg2->ambientColor), flags, (s32)gLevelLights);
             }
         }
     }
@@ -846,7 +846,7 @@ void func_15031A50(ActorAttachment *arg0, Actor *arg1) {
         arg1->hiddenJoints |= 0xE00;
         break;
     case 0x49:
-        func_15163BE8(arg1, 0xFF, 1);
+        light_effect_create_swing_at_joint(arg1, 0xFF, 1);
         break;
     case 0x5D:
         func_150D3360(arg1, 0xFF, 1);
@@ -885,7 +885,7 @@ void func_15100180(void *);
 void func_151027E8(void *);
 void trail_effect_send_event(void *, u8);
 void func_151BD7F4(void *);
-void func_151D4668(void *);
+void gun_smoke_stop(void *);
 void func_151D747C(void *);
 
 void func_15031C14(ActorAttachment *attachment) {
@@ -934,7 +934,7 @@ void func_15031C14(ActorAttachment *attachment) {
         case 0x5F:
         case 0x65:
         case 0x66:
-            func_151D4668(object);
+            gun_smoke_stop(object);
             break;
         case 0x1D:
         case 0x82:
@@ -950,7 +950,7 @@ void func_15031C14(ActorAttachment *attachment) {
         case 0x63:
         case 0x89:
             func_151027E8(object);
-            func_151D4668(object);
+            gun_smoke_stop(object);
             break;
         }
     }
@@ -1012,7 +1012,7 @@ s32 func_15031E7C(ActorAttachment *arg0, Actor *arg1) {
     return 0;
 }
 
-void func_1505E060(struct197 *);
+void animation_save_for_blend(struct197 *);
 
 s32 func_15031FC8(ActorAttachment *arg0, Actor *arg1) {
     struct197 *linked;
@@ -2214,7 +2214,7 @@ s32 func_15031FC8(ActorAttachment *arg0, Actor *arg1) {
     if (linked != NULL) {
         head = arg0->model;
         if (id == current && linked->blendRemaining == 0x3FF) {
-            func_1505E060(&head->animation);
+            animation_save_for_blend(&head->animation);
             head = arg0->model;
         }
         head->animation.animationTime = linked->animationTime;
@@ -2541,14 +2541,14 @@ s32 func_150339C8(ActorAttachment *attachment, Actor *arg1) {
     }
     return 0;
 }
-void func_1508B20C(f32, f32, f32, s32);
+void bot_add_danger_area(f32, f32, f32, s32);
 s32 func_15033BDC();
 
 s32 func_15033AD8(ActorAttachment *arg0, Actor *arg1) {
     s32 temp_v0;
 
     if (gMultiplayer != 0) {
-        func_1508B20C(arg1->x_position,
+        bot_add_danger_area(arg1->x_position,
                       arg1->y_position,
                       arg1->z_position, 0x44610000);
     }

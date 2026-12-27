@@ -80,7 +80,7 @@ void actor_script_set_animation(void) {
 }
 
 void actor_script_begin_move(void) {
-    gActorCurrent->unk223 = 0;
+    gActorCurrent->moveMode = 0;
     gActorCurrent->unk21C = (s16) (gActorScriptArgument0 * 0x64);
     if (gActorScriptArgument2 != 0xFF) {
         gActorCurrent->stickSpeed = (f32) (u32) gActorScriptArgument2;
@@ -109,11 +109,11 @@ void actor_script_go_to_path_point(void) {
     }
     count = limit - gActorCurrent->firstPathPoint;
     if (gActorScriptArgument1 == 0xFF) {
-        if (gActorCurrent->unk223 != 13) {
+        if (gActorCurrent->moveMode != 13) {
             gActorCurrent->pathPointIndex = gActorCurrent->firstPathPoint + random_u32() % count;
         }
     } else if (gActorScriptArgument1 == 0xFE) {
-        if (gActorCurrent->unk223 != 13) {
+        if (gActorCurrent->moveMode != 13) {
             s32 current = gActorCurrent->pathPointIndex;
 
             previous = current - 1;
@@ -131,7 +131,7 @@ void actor_script_go_to_path_point(void) {
         selected = gActorScriptArgument1;
         gActorCurrent->pathPointIndex = selected;
     }
-    gActorCurrent->unk223 = 0;
+    gActorCurrent->moveMode = 0;
     gActorCurrent->unk21C = gActorScriptArgument0 * 100;
     if (gActorScriptArgument2 != 0xFF) {
         gActorCurrent->stickSpeed = gActorScriptArgument2;
@@ -204,7 +204,7 @@ void actor_script_skip_by_path_point(void) {
 }
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-void func_15075AAC(void) {
+void actor_script_move_unless_at_point(void) {
     f32 absolute_x;
     f32 x;
     f32 z;
@@ -222,21 +222,21 @@ void func_15075AAC(void) {
 }
 void actor_script_patrol(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 0xA;
+    gActorCurrent->moveMode = 0xA;
 }
 void actor_script_patrol_to_path_point(void) {
     actor_script_go_to_path_point();
-    gActorCurrent->unk223 = 0xA;
+    gActorCurrent->moveMode = 0xA;
 }
 void func_15075BB8(void) {
     actor_script_begin_move();
-    gActorCurrent->unk22C =
-        (u16) (gActorCurrent->unk22C | 2);
+    gActorCurrent->moveFlags =
+        (u16) (gActorCurrent->moveFlags | 2);
 }
 
 void actor_script_set_sight_script(void) {
     if (gActorScriptArgument3 != 0) {
-        gActorCurrent->unk22C = (u16) (gActorCurrent->unk22C | 0x80);
+        gActorCurrent->moveFlags = (u16) (gActorCurrent->moveFlags | 0x80);
     }
     gActorCurrent->sightScriptKey = gActorScriptArgument0;
 }
@@ -250,29 +250,29 @@ void actor_script_set_y_velocity(void) {
 }
 void actor_script_chase(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 1;
+    gActorCurrent->moveMode = 1;
 }
 void actor_script_intercept(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 0x10;
+    gActorCurrent->moveMode = 0x10;
     gActorCurrent->interceptSpeed = gActorScriptArgument1;
 }
 void actor_script_chase_outside_area(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 0xF;
+    gActorCurrent->moveMode = 0xF;
 }
-void func_15075D38(void) {
+void actor_script_fly_at_target(void) {
     actor_script_chase();
-    gActorCurrent->unk223 = 0xE;
+    gActorCurrent->moveMode = 0xE;
 }
-void func_15075D64(void) {
+void actor_script_go_to_player(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 0xC;
+    gActorCurrent->moveMode = 0xC;
     gActorCurrent->unk222 = 0;
 }
 void actor_script_go_to_target(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 9;
+    gActorCurrent->moveMode = 9;
 }
 void func_15075DC8(void) {
     actor_script_chase();
@@ -291,7 +291,7 @@ void actor_script_jump_to_script(void) {
 }
 void actor_script_flee(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 2;
+    gActorCurrent->moveMode = 2;
 }
 void actor_script_set_wide_sight_script(void) {
     gActorCurrent->wideSightScriptKey = gActorScriptArgument0;
@@ -309,9 +309,9 @@ void actor_script_set_near_script(void) {
     gActorCurrent->nearRange = gActorScriptArgument1;
     gActorCurrent->nearAngle = gActorScriptArgument2;
 }
-void func_15075F40(void) {
+void actor_script_charge_target(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 3;
+    gActorCurrent->moveMode = 3;
 }
 void actor_script_set_hop(void) {
     if (gActorScriptArgument0 != 0) {
@@ -347,19 +347,19 @@ void actor_script_jump_to_path_point(void) {
     }
     gActorCurrent->unk21C = (s16) (u32) (var_fa1 * 100.0f);
     gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * var_fa1 * 0.5f);
-    gActorCurrent->unk223 = 4;
+    gActorCurrent->moveMode = 4;
 }
 void actor_script_orbit_path_point(void) {
     actor_script_go_to_path_point();
-    gActorCurrent->unk223 = 5;
+    gActorCurrent->moveMode = 5;
 }
 void actor_script_orbit_target(void) {
-    gActorCurrent->unk223 = 6;
-    gActorCurrent->unk22C = (u16) (gActorCurrent->unk22C & 0xFFFE);
+    gActorCurrent->moveMode = 6;
+    gActorCurrent->moveFlags = (u16) (gActorCurrent->moveFlags & 0xFFFE);
 }
-void func_15076220(void) {
+void actor_script_keep_beside_target(void) {
     actor_script_orbit_target();
-    gActorCurrent->unk22C = (u16) (gActorCurrent->unk22C | 1);
+    gActorCurrent->moveFlags = (u16) (gActorCurrent->moveFlags | 1);
 }
 void actor_play_sound_on_channel(s32, Actor *, u16, s32, s32, s32, s32);
 
@@ -434,7 +434,7 @@ void actor_script_set_immune(void) {
     }
     gActorCurrent->immune = gActorScriptArgument0;
 }
-void func_1507659C(void) {
+void actor_script_raise(void) {
     gActorCurrent->y_position = (f32) (gActorCurrent->y_position + (f32) (gActorScriptArgument0 * 0x64));
     if (gActorScriptArgument3 != 0) {
         gActorCurrent->y_position = 1800.0f;
@@ -472,7 +472,7 @@ void func_15076760(void) {
 void collision_get_actor_ground(void *, Actor *);
 void func_1514B364(f32 *, void *, u8, s32);
 void flame_jet_stop();
-void func_15076768(void) {
+void actor_script_control_flame_jet(void) {
     f32 pos[3];
     f32 sp20[9];
 
@@ -572,7 +572,7 @@ void actor_script_go_to_actor_id(void) {
     for (; i != 0; i--) {
         if ((gActorScriptArgument0 == gActors[i - 1].id) && (gActors[i - 1].health != 0)) {
                 actor_script_begin_move();
-                gActorCurrent->unk223 = 9;
+                gActorCurrent->moveMode = 9;
                 gActorCurrent->unk222 = i - 1;
                 gActorCurrent->unk21C = 1000;
                 return;
@@ -614,7 +614,7 @@ void actor_script_set_interaction_state(void) {
 }
 void func_15076E10(void) {
     gActorCurrent->unk1D0 = gActorScriptArgument0;
-    gActorCurrent->unk22C = (u16) (gActorCurrent->unk22C | gActorScriptArgument1);
+    gActorCurrent->moveFlags = (u16) (gActorCurrent->moveFlags | gActorScriptArgument1);
 }
 void func_15076E48(void) {
 }
@@ -627,11 +627,11 @@ void actor_script_hop_randomly(void) {
     gActorCurrent->targetAngle = (u16) (random_u32(&gActorCurrent) % 65535U);
     gActorCurrent->xz_velocity = (f32) ((random_u32(&gActorCurrent) % 20U) + 0xF);
     gActorCurrent->stickSpeed = (f32) gActorCurrent->xz_velocity;
-    gActorCurrent->unk223 = 7;
+    gActorCurrent->moveMode = 7;
 }
 /* Call context: actor_remove: unique active project prototype */
 
-void func_15076F40(void) {
+void actor_script_remove_time_1000(void) {
     gActorCurrent->unk21C = 0x3E8;
     actor_remove((u8 *) gActorCurrent, 1);
 }
@@ -643,7 +643,7 @@ void actor_script_set_root_offset(void) {
     value = *(s8 *)&gActorScriptArgument1;
     gActorCurrent->targetRootOffsetY = value;
 }
-void func_15076FA8(void) {
+void actor_script_scatter(void) {
     f32 *actor;
 
     if (gActorScriptArgument3 == 0) {
@@ -918,7 +918,7 @@ void actor_script_next_path_point(void) {
 }
 void func_150779A8(void) {
     actor_script_go_to_path_point();
-    gActorCurrent->unk223 = 0xB;
+    gActorCurrent->moveMode = 0xB;
 }
 
 void actor_script_skip_if_near(void) {
@@ -935,7 +935,7 @@ void actor_script_skip_if_near(void) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
-void func_15077AA0(void) {
+void actor_script_set_hit_rules(void) {
     gActorCurrent->hitRuleSet = gActorScriptArgument0;
 }
 void actor_script_set_orbit(void) {
@@ -1018,7 +1018,7 @@ void actor_script_place_at_path_point(void) {
 /* Call context: voice_play_at_actor: unique active project prototype */
 void voice_play_at_actor(u16, u8 *, s32, s16, s32);
 
-void func_15077E9C(void) {
+void actor_script_play_voice(void) {
     s32 id = (gActorScriptArgument0 << 8) + gActorScriptArgument1;
 
     voice_play_at_actor(id, (u8 *) gActorCurrent, 0x5DC0, 0x1F4, 0x9C4);
@@ -1198,10 +1198,10 @@ void actor_script_skip_by_target_animation_time(void) {
         actor_script_skip_to(gActorScriptArgument0);
     }
 }
-void func_15078874(void) {
+void actor_script_set_state(void) {
     gActorCurrent->unk251 = gActorScriptArgument0;
 }
-void func_15078890(void) {
+void actor_script_skip_by_state(void) {
     u32 mode = gActorScriptArgument2;
 
     if (((mode == 0) && (gActorCurrent->unk251 == gActorScriptArgument1)) || ((mode == 1) && (gActorCurrent->unk251 != gActorScriptArgument1))) {
@@ -1209,7 +1209,7 @@ void func_15078890(void) {
     }
 }
 
-void func_15078900(void) {
+void actor_script_skip_by_target_state(void) {
     if (gActorScriptArgument3 != 0) {
         if (gActorCurrent->unk222 == 0) {
             actor_script_skip_to((s32) gActorScriptArgument0);
@@ -1429,7 +1429,7 @@ void actor_script_set_found_actor_script(void) {
 /* Raw callee sign-extends arg1 to 16 bits and returns its result in v0. */
 extern s32 actor_control_attached_effects(void *arg0, s16 arg1, s32 arg2, s32 arg3);
 
-void func_15079390(void) {
+void actor_script_control_attached_effects(void) {
     s32 temp_v0;
     s32 second;
     s32 third;
@@ -1441,7 +1441,7 @@ void func_15079390(void) {
 }
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
-void func_150793D8(void) {
+void actor_script_place_path_point_near_player(void) {
     f32 offset_x;
     f32 offset_z;
     f32 offset_y;
@@ -1487,7 +1487,7 @@ void actor_script_jump_at_target(void) {
     gActorCurrent->y_velocity = (f32) (gActorCurrent->gravity * temp_fv1 * 0.5f);
     gActorCurrent->y_velocity += 2.0f * ((*(f32 *) ((u8 *) &D_800CC2E8 + gActorCurrent->unk222 * 0x32C) - gActorCurrent->y_position) / temp_fv1);
 }
-void func_1507965C(void) {
+void actor_script_set_script_of_actor(void) {
     s32 index;
     Actor *state;
 
@@ -1500,7 +1500,7 @@ void func_1507965C(void) {
     }
 }
 
-void func_150796CC(void) {
+void actor_script_skip_if_actor_stunned(void) {
     s32 index;
 
     index = actor_find_index_by_id(gActorScriptArgument0);
@@ -1577,8 +1577,8 @@ void actor_script_set_fall_action(void) {
     gActorCurrent->fallActionHeight = gActorScriptArgument1;
 }
 
-void func_15079A58(void) {
-    D_800D2110[gActorCurrent->spawnIndex] = (gActorScriptArgument0 << 8) + gActorScriptArgument1;
+void actor_script_set_respawn_delay(void) {
+    gSpawnDelays[gActorCurrent->spawnIndex] = (gActorScriptArgument0 << 8) + gActorScriptArgument1;
 }
 
 /* Call context: math_heading: unique active declaration in the allowed source */
@@ -1699,7 +1699,7 @@ void actor_script_set_time_scale(void) {
 void actor_script_set_hit_action(void) {
     gActorCurrent->hitActionOverride = gActorScriptArgument0;
 }
-void func_15079F6C(void) {
+void actor_script_set_flight(void) {
     unsigned tmp0 = gActorScriptArgument0;
     unsigned tmp1 = gActorScriptArgument1 & 0xFFu;
 
@@ -1708,7 +1708,7 @@ void func_15079F6C(void) {
     gActorCurrent->unk226 = gActorScriptArgument3;
 }
 
-void func_15079FBC(void) {
+void actor_script_run_with_player(void) {
     s16 speed;
 
     if ((gActors[0].parentIndexPlusOne == 0) ||
@@ -1729,7 +1729,7 @@ void func_15079FBC(void) {
         gActorScriptArgument0 = 8;
     }
     gActorScriptArgument2 = speed;
-    func_15075F40();
+    actor_script_charge_target();
     gActorCurrent->movementControl |= 0x40;
 }
 void actor_script_set_path_point_coordinate(void) {
@@ -1760,9 +1760,9 @@ void actor_script_match_player_speed(void) {
     }
 }
 void func_1507A210(void) {
-    gActorCurrent->unk223 = 0;
+    gActorCurrent->moveMode = 0;
     gActorCurrent->unk21C = (s16) (gActorScriptArgument0 * 0x64);
-    gActorCurrent->unk22C = (u16) (gActorCurrent->unk22C & 0xFD);
+    gActorCurrent->moveFlags = (u16) (gActorCurrent->moveFlags & 0xFD);
     actor_script_set_animation();
 }
 void actor_script_detach_part_set(void) {
@@ -1898,8 +1898,8 @@ void actor_script_set_disable_run(void) {
 void actor_script_remove_attachment_set(void) {
     actor_remove_attachment_set(gActorCurrent, gActorScriptArgument0);
 }
-void func_1507A808(void) {
-    gActorCurrent->unk22C = (u16) ((gActorCurrent->unk22C & gActorScriptArgument0) | gActorScriptArgument1);
+void actor_script_change_move_flags(void) {
+    gActorCurrent->moveFlags = (u16) ((gActorCurrent->moveFlags & gActorScriptArgument0) | gActorScriptArgument1);
 }
 void actor_script_skip_if_health(void) {
     if (gActorCurrent->health == gActorScriptArgument1) {
@@ -2119,7 +2119,7 @@ void actor_event_play_channel1(s32, s32);
 s32 actor_event_resolve_sound(Actor *, s32 *, s32);
 s32 actor_script_read_word(void);
 
-void func_1507B234(void) {
+void actor_script_play_channel1_to_1800(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 1) != 0) {
         actor_event_play_channel1(0x12C, 0x708);
@@ -2128,7 +2128,7 @@ void func_1507B234(void) {
 /* Call context: actor_event_play_channel1: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B280(void) {
+void actor_script_play_channel1_to_3000(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 1) != 0) {
         actor_event_play_channel1(0x12C, 0xBB8);
@@ -2138,7 +2138,7 @@ void func_1507B280(void) {
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 void actor_event_play_channel2(s32, s32);
 
-void func_1507B2CC(void) {
+void actor_script_play_channel2_to_1800(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) {
         actor_event_play_channel2(0x12C, 0x708);
@@ -2147,7 +2147,7 @@ void func_1507B2CC(void) {
 /* Call context: actor_event_play_channel2: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B318(void) {
+void actor_script_play_channel2_to_3000(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) {
         actor_event_play_channel2(0x12C, 0xBB8);
@@ -2156,7 +2156,7 @@ void func_1507B318(void) {
 /* Call context: actor_event_play_channel1: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B364(void) {
+void actor_script_play_channel1_to_4000(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 1) != 0) {
         actor_event_play_channel1(0x2BC, 0xFA0);
@@ -2165,7 +2165,7 @@ void func_1507B364(void) {
 /* Call context: actor_event_play_channel2: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B3B0(void) {
+void actor_script_play_channel2_to_4000(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) {
         actor_event_play_channel2(0x2BC, 0xFA0);
@@ -2174,7 +2174,7 @@ void func_1507B3B0(void) {
 /* Call context: actor_event_play_channel1: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B3FC(void) {
+void actor_script_play_channel1_to_8000(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 1) != 0) {
         actor_event_play_channel1(0xBB8, 0x1F40);
@@ -2183,7 +2183,7 @@ void func_1507B3FC(void) {
 /* Call context: actor_event_play_channel1: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B448(void) {
+void actor_script_play_channel1_to_1300(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 1) != 0) {
         actor_event_play_channel1(0xBE, 0x514);
@@ -2192,7 +2192,7 @@ void func_1507B448(void) {
 /* Call context: actor_event_play_channel2: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B494(void) {
+void actor_script_play_channel2_to_1300(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) {
         actor_event_play_channel2(0xBE, 0x514);
@@ -2201,7 +2201,7 @@ void func_1507B494(void) {
 /* Call context: actor_event_play_channel1: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B4E0(void) {
+void actor_script_play_channel1_to_800(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 1) != 0) {
         actor_event_play_channel1(0x64, 0x320);
@@ -2210,7 +2210,7 @@ void func_1507B4E0(void) {
 /* Call context: actor_event_play_channel2: unique active project prototype */
 /* Call context: actor_event_resolve_sound: unique active project prototype */
 
-void func_1507B52C(void) {
+void actor_script_play_channel2_to_800(void) {
     gActorEventParameter = actor_script_read_word();
     if (actor_event_resolve_sound(gActorCurrent, &gActorEventParameter, 0) != 0) {
         actor_event_play_channel2(0x64, 0x320);
@@ -2265,7 +2265,7 @@ void actor_script_press_buttons(void) {
 }
 void actor_script_zigzag(void) {
     actor_script_begin_move();
-    gActorCurrent->unk223 = 0x11;
+    gActorCurrent->moveMode = 0x11;
 }
 void actor_script_skip_by_target_down(void) {
     Actor *temp_v0;
@@ -2287,7 +2287,7 @@ void actor_script_run_callback(void) {
     GameA28B0Callback callback;
 
     selector = gActorScriptArgument0;
-    callback = D_80086150[selector];
+    callback = gActorCallbacks[selector];
     if (callback != 0) {
         saved_state = gActorCurrent;
         saved_index = gDebugActorIndex;
@@ -2322,16 +2322,16 @@ void actor_script_skip_by_path_point_value(void) {
         actor_script_skip_to((s32) gActorScriptArgument0);
     }
 }
-void func_15060A9C();
+void actor_play_voice_sound();
 
-void func_1507BA48(void) {
+void actor_script_play_random_voice(void) {
     u16 value;
 
     value = (gActorScriptArgument2 << 8) | gActorScriptArgument3;
     if (gActorScriptArgument0 != 0) {
         value += random_u32() % gActorScriptArgument0;
     }
-    func_15060A9C(value, gActorCurrent);
+    actor_play_voice_sound(value, gActorCurrent);
 }
 s32 actor_script_read_word();                                /* extern */
 
@@ -2438,54 +2438,54 @@ void (*gActorScriptCommands[])(void) = {
     func_1507735C, actor_script_begin_move, actor_script_set_sight_script, actor_script_skip_if_level,
     actor_script_skip_if_buttons, actor_script_set_disable_run, actor_script_set_y_velocity, actor_script_chase,
     actor_script_jump_to_script, actor_script_flee, actor_script_set_wide_sight_script, actor_script_skip_randomly,
-    actor_script_set_near_script, func_15075F40, func_1507BA48, actor_script_set_hop,
+    actor_script_set_near_script, actor_script_charge_target, actor_script_play_random_voice, actor_script_set_hop,
     actor_script_jump_to_path_point, actor_script_orbit_path_point, func_1507BAD0, actor_script_orbit_target,
     actor_script_set_hit_size, actor_script_remove_attachment_set, actor_script_skip_if_health, actor_script_shake_camera,
     actor_script_play_sound_on_channel, func_150762B0, actor_script_skip_if_player_attached, actor_script_set_angles,
     actor_script_set_path_range, actor_script_set_turn_step, actor_script_skip_by_heading, actor_script_set_hit_center,
-    func_15076220, actor_script_skip_if_no_hit, actor_script_change_animation_rate, actor_script_intercept,
+    actor_script_keep_beside_target, actor_script_skip_if_no_hit, actor_script_change_animation_rate, actor_script_intercept,
     func_15075BB8, NULL, func_15075DC8, func_150762D4,
     actor_script_set_drop_script, actor_script_set_zone_set, actor_script_skip_by_target_id, actor_script_set_face_turn_time,
     actor_script_set_near_range, func_150764C8, func_1507AE78, actor_script_set_hit_rule_set,
     actor_script_set_sight_delay, actor_script_set_turn_steps, actor_script_set_hit_offset, actor_script_set_immune,
-    actor_script_face_facing_angle, actor_script_control_child, func_1507659C, actor_script_skip_if_coordinate_below,
-    actor_script_set_disable_jump, func_1507B234, func_1507B280, func_1507B2CC,
-    func_1507B318, func_15076600, func_1507B364, func_1507B3B0,
-    func_1507B3FC, actor_script_add_no_shove_flags, actor_script_set_collision_size, actor_script_set_sharp_turn_script,
-    actor_script_skip_by_path_point_value, actor_script_wait_for_ground, func_15076760, func_15076768,
+    actor_script_face_facing_angle, actor_script_control_child, actor_script_raise, actor_script_skip_if_coordinate_below,
+    actor_script_set_disable_jump, actor_script_play_channel1_to_1800, actor_script_play_channel1_to_3000, actor_script_play_channel2_to_1800,
+    actor_script_play_channel2_to_3000, func_15076600, actor_script_play_channel1_to_4000, actor_script_play_channel2_to_4000,
+    actor_script_play_channel1_to_8000, actor_script_add_no_shove_flags, actor_script_set_collision_size, actor_script_set_sharp_turn_script,
+    actor_script_skip_by_path_point_value, actor_script_wait_for_ground, func_15076760, actor_script_control_flame_jet,
     actor_script_start_attack_move, actor_script_set_impact_sound, actor_script_skip_if_behind_target, actor_script_find_target,
     actor_script_target_found_actor, actor_script_set_draw_type, actor_script_begin_move, actor_script_fade_out,
     actor_script_face_target_angle, actor_script_go_to_actor_id, actor_script_add_movement_control, actor_script_clear_movement_control,
     actor_script_remove, actor_script_set_xz_velocity, actor_script_set_scale, actor_script_zigzag,
-    actor_script_set_interaction_state, func_1507B448, func_1507B494, func_1507B4E0,
-    actor_script_begin_move, func_1507B52C, actor_script_patrol_to_path_point, actor_script_skip_by_target_down,
+    actor_script_set_interaction_state, actor_script_play_channel1_to_1300, actor_script_play_channel2_to_1300, actor_script_play_channel1_to_800,
+    actor_script_begin_move, actor_script_play_channel2_to_800, actor_script_patrol_to_path_point, actor_script_skip_by_target_down,
     actor_script_begin_move, actor_script_skip_if_computer_player, actor_script_fade, actor_script_detach_parts,
-    actor_script_clear_no_shove_flags, func_1507A808, actor_script_go_to_path_point, actor_script_set_movement_rates,
-    actor_script_next_path_point, func_150779A8, actor_script_skip_if_near, func_15075D64,
-    func_1507BB20, func_15075AAC, actor_script_play_sound_with_volume, actor_script_patrol,
+    actor_script_clear_no_shove_flags, actor_script_change_move_flags, actor_script_go_to_path_point, actor_script_set_movement_rates,
+    actor_script_next_path_point, func_150779A8, actor_script_skip_if_near, actor_script_go_to_player,
+    func_1507BB20, actor_script_move_unless_at_point, actor_script_play_sound_with_volume, actor_script_patrol,
     func_15076E10, func_15076E48, actor_script_skip_by_available_action, actor_script_press_b,
-    actor_script_wait_until_ready, actor_script_hop_randomly, actor_script_press_buttons, func_15076F40,
-    actor_script_set_root_offset, func_15076FA8, actor_script_clear_task_attributes, actor_script_skip_if_target_slower,
+    actor_script_wait_until_ready, actor_script_hop_randomly, actor_script_press_buttons, actor_script_remove_time_1000,
+    actor_script_set_root_offset, actor_script_scatter, actor_script_clear_task_attributes, actor_script_skip_if_target_slower,
     func_15077174, actor_script_set_float_weight, actor_script_go_to_target, actor_script_set_health,
-    actor_script_jump_at_target, func_1507965C, func_150796CC, func_1507735C,
+    actor_script_jump_at_target, actor_script_set_script_of_actor, actor_script_skip_if_actor_stunned, func_1507735C,
     actor_script_target_random_actor, actor_script_restore_target, actor_script_set_path_direction, func_1507735C,
-    func_1507735C, func_1507735C, func_15077AA0, func_1507735C,
+    func_1507735C, func_1507735C, actor_script_set_hit_rules, func_1507735C,
     actor_script_set_orbit, actor_script_set_landed_on_script, actor_script_play_sound, actor_script_set_sight_range,
     actor_script_skip_by_previous_path_point, actor_script_move_timed, actor_script_choose_target, actor_script_skip_by_path_point,
     actor_script_add_task_attributes, actor_script_set_script_by_id, actor_script_set_path_point, NULL,
-    func_15077E9C, actor_script_place_at_path_point, actor_script_set_hit_player_script, actor_script_set_max_turn_step_change,
+    actor_script_play_voice, actor_script_place_at_path_point, actor_script_set_hit_player_script, actor_script_set_max_turn_step_change,
     actor_script_set_turn_animation, actor_script_turn_to_path_point, actor_script_skip_if_any_near, actor_script_skip_if_target_gone,
     actor_script_seek_actor, actor_script_skip_by_path_point_distance, actor_script_set_arrival_distance, NULL,
     actor_script_skip_by_unique_id, actor_script_target_actor_id, actor_script_skip_by_target_distance, actor_script_skip,
-    actor_script_set_path_point_from_target, actor_script_skip_by_target_animation_time, func_15078874, func_15078890,
-    func_15078900, actor_script_copy_target_animation_time, actor_script_skip_if_player_value, actor_script_take_hit_from_zone,
-    actor_script_set_script_key, func_150792FC, func_15079390, actor_script_jump_if_player_value,
-    func_150793D8, actor_script_begin_move_at_player_speed, actor_script_skip_by_current_path_point_distance, actor_script_set_expression,
+    actor_script_set_path_point_from_target, actor_script_skip_by_target_animation_time, actor_script_set_state, actor_script_skip_by_state,
+    actor_script_skip_by_target_state, actor_script_copy_target_animation_time, actor_script_skip_if_player_value, actor_script_take_hit_from_zone,
+    actor_script_set_script_key, func_150792FC, actor_script_control_attached_effects, actor_script_jump_if_player_value,
+    actor_script_place_path_point_near_player, actor_script_begin_move_at_player_speed, actor_script_skip_by_current_path_point_distance, actor_script_set_expression,
     actor_script_set_default_expression, actor_script_skip_if_value, actor_script_play_random_sound, func_15079790,
-    actor_script_set_found_actor_script, actor_script_set_representation_override, actor_script_set_fall_action, func_15079A58,
-    actor_script_change_value, actor_script_set_time_scale, actor_script_set_hit_action, func_15079F6C,
-    func_15079FBC, actor_script_set_path_point_coordinate, actor_script_match_player_speed, func_1507A210,
-    actor_script_jump_if_value, func_15075D38, actor_script_detach_part_set, actor_script_chase_outside_area,
+    actor_script_set_found_actor_script, actor_script_set_representation_override, actor_script_set_fall_action, actor_script_set_respawn_delay,
+    actor_script_change_value, actor_script_set_time_scale, actor_script_set_hit_action, actor_script_set_flight,
+    actor_script_run_with_player, actor_script_set_path_point_coordinate, actor_script_match_player_speed, func_1507A210,
+    actor_script_jump_if_value, actor_script_fly_at_target, actor_script_detach_part_set, actor_script_chase_outside_area,
     actor_script_chase_random_animation, actor_script_set_sight_height, actor_script_show_only_parts, actor_script_show_parts,
     actor_script_hide_parts, actor_script_attach_to_actor, actor_script_choose_path_node, actor_script_skip_at_goal_node,
     func_15077318, actor_script_run_callback,

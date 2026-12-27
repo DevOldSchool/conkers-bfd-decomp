@@ -2345,7 +2345,7 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-void func_15145740(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+void actor_get_aim_vectors(void *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 vector_get_perpendiculars(f32 *, Vec3f *, Vec3f *);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
@@ -2387,7 +2387,7 @@ s32 flamethrower_trail_update_emit(CharacterFlamethrowerActor *arg0) {
         Vec3f forward;
         Vec3f up;
 
-        func_15145740(identity, &forward, &up, NULL, 0.0f);
+        actor_get_aim_vectors(identity, &forward, &up, NULL, 0.0f);
         first.x = identity->x_position;
         first.y = identity->y_position + 33.0f;
         first.z = identity->z_position;
@@ -2613,7 +2613,7 @@ s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *
 f32 math_wrap_range(f32, f32, f32);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
-void func_1508B20C(f32, f32, f32, f32);
+void bot_add_danger_area(f32, f32, f32, f32);
 
 typedef struct CharacterFlamethrowerSparkMotion {
     Vec3f velocity;
@@ -2917,7 +2917,7 @@ s32 func_1519A9A4(CharacterFlamethrowerActor *arg0) {
             tail = &points[tailIndex].position;
         }
         first = &points[arg0->point_index].position;
-        func_1508B20C((first->x + tail->x) * 0.5f, (first->y + tail->y) * 0.5f, (first->z + tail->z) * 0.5f,
+        bot_add_danger_area((first->x + tail->x) * 0.5f, (first->y + tail->y) * 0.5f, (first->z + tail->z) * 0.5f,
                       state->spacing * 0.5f);
     }
     return 1;
@@ -3679,7 +3679,7 @@ typedef struct CharacterFlamethrowerTrailPoint {
     u8 pad20[0x8];
 } CharacterFlamethrowerTrailPoint;
 
-void func_1505D1C4(f32, f32, f32, s32, s32, u16, s32, s32);
+void area_attack_apply(f32, f32, f32, s32, s32, u16, s32, s32);
 
 void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
     f32 spacing;
@@ -3714,7 +3714,7 @@ void func_1519CDB0(CharacterFlamethrowerActor *arg0, f32 arg1, s32 arg2) {
             if (next <= total) {
                 identity = state->identity;
                 factor = (total - next) / distance;
-                func_1505D1C4(((previous[0] - point->position[0]) * factor) + point->position[0],
+                area_attack_apply(((previous[0] - point->position[0]) * factor) + point->position[0],
                     ((previous[1] - point->position[1]) * factor) + point->position[1],
                     (interpolated_z = ((previous[2] - point->position[2]) * factor) + point->position[2]), arg2,
                     ((s32)identity - (s32)gActors) / 0x32C,

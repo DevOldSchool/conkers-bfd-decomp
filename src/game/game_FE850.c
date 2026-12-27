@@ -20,7 +20,7 @@ typedef struct GameFE850State {
     f32 field_148;
 } GameFE850State;
 
-void func_15059C84(GameFE850State *);
+void actor_move(GameFE850State *);
 void func_151467A4(f32 *, f32, f32 *, f32, f32, f32, f32, f32 *);
 void light_set_ambient(s32, s32, s32, u8);
 
@@ -35,7 +35,7 @@ void func_150D13A0(GameFE850State *arg0) {
     arg0->xzVelocity *= 0.97f;
     arg0->roll += velocity_y;
     arg0->field_148 = velocity_y * 0.95f;
-    func_15059C84(arg0);
+    actor_move(arg0);
 }
 /* Call context: placed_object_find_by_id: unique active project prototype */
 

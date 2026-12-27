@@ -1087,7 +1087,7 @@ void attached_effect_destroy_joint_emitter(void *arg0) {
 }
 
 void func_1514E87C(void *arg0) {
-    func_1515F10C(arg0);
+    point_light_free(arg0);
 }
 s32 effect_control_active(UpdatedEffect *arg0, s32 arg1, s32 arg2) {
     s32 flags;

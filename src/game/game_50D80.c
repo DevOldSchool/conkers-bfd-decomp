@@ -392,8 +392,8 @@ void func_15023440(TextSlot *, s32);
 TextSlot *func_150234A4(s32, s32);
 void level_request_change(s32, s32, s32, s32, s32);
 ActorAttachment *actor_find_attachment(Actor *, s32, s32);
-s32 func_15053430(u8 *);
-void func_1505959C(void *, s32, void *);
+s32 actor_die(u8 *);
+void actor_attach_to_carrier(void *, s32, void *);
 void actor_remove(u8 *, s32);
 void func_15073F1C(void);
 s32 actor_add_attachment_set(s32, s32, f32, s32);
@@ -416,7 +416,7 @@ void func_151645C4(u8);
 void effect_send_event_to_all(s32, u8);
 void *func_1516D378(void *);
 void *func_1516D3C4(void *);
-void func_1517F488(s32, s32, s32, s32, s32, s32);
+void view_flash_start(s32, s32, s32, s32, s32, s32);
 void func_1517F720(s32, s32, s32, s32, s32);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
 const u8 *func_1519003C(u8 *, s32 *);
@@ -621,7 +621,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 return 1;
             }
             if (record->field4 == 0) {
-                func_15053430((u8 *)actor);
+                actor_die((u8 *)actor);
             } else {
                 actor_remove((u8 *)actor, 0);
             }
@@ -1011,7 +1011,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                 } else {
                     alpha = 0x7F;
                 }
-                func_1517F488(glow[record->field5][0], glow[record->field5][1], glow[record->field5][2],
+                view_flash_start(glow[record->field5][0], glow[record->field5][1], glow[record->field5][2],
                               alpha, time, 0);
             } else {
                 gViewFlashTimers[0] = 0;
@@ -1098,7 +1098,7 @@ s32 func_1502460C(Game50D80Record *record, s32 owner, s32 arg2, s32 arg3, s32 ar
                     gActors[0].carriedActor = gDebugActorIndex + 100;
                     gActors[0].xz_velocity = 0.0f;
                     ((Game50D80ActorLink *)gActors[0].extension)->unk_18 = 0;
-                    func_1505959C(actor, 0, &gDebugActorIndex);
+                    actor_attach_to_carrier(actor, 0, &gDebugActorIndex);
                     actor->parentJoint = 9;
                     actor->parentIndexPlusOne = 1;
                     actor->unk101 |= 4;
@@ -1219,7 +1219,7 @@ typedef struct Game50D80ActorView {
 void voice_play(s32, s32, s32);
 void * memcpy(void *, const void *, u32);
 s32 cutscene_find_event(u32, s32, s32, void **, s32, s32, s32, s32, s32, s32, s32);
-void func_1507DE4C(void *);
+void actor_hide_head(void *);
 void func_150AF738(s16, u8, void *);
 void func_150B2494(void *, s32, s32);
 void func_150BAA14(Actor *, u8, s32);
@@ -1288,8 +1288,8 @@ void func_151A3390(Actor *, u8);
 void func_151AF4D0(void *, u8, u8, s32);
 s32 func_151B5240(s16, u8, s32);
 void func_151B9BF0(s32, s32, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s32, u8, s32);
-void func_151C5588(s32, s32, s16, u8, s32);
-void func_151C56A4(Vec3f *, u8, s32);
+void attached_gun_muzzle_flash_create(s32, s32, s16, u8, s32);
+void muzzle_flash_small_light_create(Vec3f *, u8, s32);
 void func_151CC290(s32);
 void func_151D5648(f32 *, u8, s32);
 void * rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
@@ -1311,7 +1311,7 @@ void func_150FB324(void *, s32, s32);
 void *func_15107700(void *, s16, s16, s16, s32, f32, f32, s16, s16, s8 *, u8, s32);
 void *func_151356D4(f32 *, f32, f32, f32, u8, u8, s16, s16, s16, s16, u8, s32);
 void blood_splat_around_actor(void *, f32, u8, s32);
-void func_15136C3C(void *, u8, u8, u8, u8, u8, u8, s32);
+void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
 void func_15138C80(void *, u8, s32);
 s32 attachment_transform_points(void *, void *, s32, const f32 **, f32 **, s32); /* extern */
 void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
@@ -1319,8 +1319,8 @@ void func_15193660(void *, u8, s32);
 void func_1519EA78(f32 *, u16, f32, u8, s32);
 void func_151A6F00(Game50D80Smoke *, u8, u8, s32);
 void *func_151B09BC(void *, u8 *, s16, u8, s32);
-void func_151C329C(f32 *, u8, s32);
-void *func_151C62D0(void *, u8, u8, void *, s16, u8, s32);
+void spark_burst_create(f32 *, u8, s32);
+void *twin_gun_fire(void *, u8, u8, void *, s16, u8, s32);
 void func_151CFA4C(void *, u8, s32);
 void func_151DBAA8(f32 *, s32, u8, u8, s32);
 
@@ -1657,7 +1657,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     func_1510A344(arg5, delta, arg8, 1);
                     break;
                 case 6:
-                    func_151619A0(track, delta, arg8, 1);
+                    light_effect_create_on_cutscene_track(track, delta, arg8, 1);
                     break;
                 case 7:
                     func_15108FFC(track, delta, arg8);
@@ -2034,8 +2034,8 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                             source = &D_800AAA90.x;
                             dest = &pos.x;
                             if (attachment_transform_points(arg5, node, 0, &source, &dest, 1) != 0) {
-                                func_151C5588((s32) arg5, (s32) &pos, 0x46, arg8, 1);
-                                func_151C56A4(&pos, arg8, 1);
+                                attached_gun_muzzle_flash_create((s32) arg5, (s32) &pos, 0x46, arg8, 1);
+                                muzzle_flash_small_light_create(&pos, arg8, 1);
                             }
                         }
                         break;
@@ -2076,7 +2076,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                     if (arg0->value != 0) {
                         node = actor_find_attachment(arg5, (arg0->variant != 0) ? 0xA4 : 0xA5, 0);
                     }
-                    func_151C62D0(arg5, arg0->variant, 1, node, (arg0->variant != 0) ? 0xA4 : 0xA5, arg8, 1);
+                    twin_gun_fire(arg5, arg0->variant, 1, node, (arg0->variant != 0) ? 0xA4 : 0xA5, arg8, 1);
                 }
                 break;
             case 6:
@@ -2096,7 +2096,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                 break;
             }
             case 9:
-                func_15136C3C(arg5, 1, 1, 1, 1, 0, arg8, 1);
+                actor_burst_into_parts(arg5, 1, 1, 1, 1, 0, arg8, 1);
                 break;
             case 10:
                 if (arg5->jointMatrices) {
@@ -2121,7 +2121,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
                         break;
                     }
                     matrix_transform_offset((f32 *) offset, &pos.x, (s32)&arg5->jointMatrices[joints[arg0->variant]]);
-                    func_151C329C(&pos.x, arg8, 1);
+                    spark_burst_create(&pos.x, arg8, 1);
                 }
                 break;
             case 11:
@@ -2229,7 +2229,7 @@ s32 func_150265CC(Game50D80CommandFields *arg0, s32 track, s32 arg2, s32 arg3, s
             }
             case 21:
                 if (arg5 != NULL) {
-                    func_1507DE4C(arg5);
+                    actor_hide_head(arg5);
                     func_15138C80(arg5, arg8, 0);
                 }
                 break;
@@ -2527,7 +2527,7 @@ void func_150F5420(s32, s32, s32, s32);
 void func_15178EFC(s32);
 void func_151D66F0(s32, s32);
 void func_1518894C(s32, s32, s32);
-void func_15188810(u8 *, s32, s32);
+void motion_trail_start(u8 *, s32, s32);
 void func_15188AD0(s32);
 void action_marker_show(s32, s32, f32);
 void func_15155F90(void);
@@ -2778,7 +2778,7 @@ s32 func_15029BB8(Game50D80Record *arg0, s32 arg1, s32 arg2, s32 arg3, s32 owner
                 }
             } else if (actor != NULL) {
                 if (arg0->field4 == 0) {
-                    func_15188810((u8 *)actor, time2D, arg0->field5);
+                    motion_trail_start((u8 *)actor, time2D, arg0->field5);
                 } else if (arg9 != 0) {
                     func_15188AD0((s32)actor);
                 }

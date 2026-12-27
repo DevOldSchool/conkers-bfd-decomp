@@ -7,7 +7,7 @@
  */
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
-void func_151C329C(f32 *, u8, s32);
+void spark_burst_create(f32 *, u8, s32);
 
 void func_150F2230(Actor *arg0, u8 arg1, s32 group) {
     f32 vector[3];
@@ -24,5 +24,5 @@ void func_150F2230(Actor *arg0, u8 arg1, s32 group) {
                   &vector[0], &vector[2]);
     matrix_transform_offset(&vector[0], &transformed[0],
                   (s32)&arg0->jointMatrices[0x13]);
-    func_151C329C(&transformed[0], arg1, group);
+    spark_burst_create(&transformed[0], arg1, group);
 }

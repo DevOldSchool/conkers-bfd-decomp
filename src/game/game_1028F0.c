@@ -179,12 +179,12 @@ typedef struct Game1028F0HitInfo {
 
 s32 actor_get_fragment_effect_profile_index(void *);
 void sound_play_at_actor_overlap(u16, void *, s32, s32, s32);
-void func_15145A50(u8 *);
+void actor_hide_body(u8 *);
 s32 vector_normalize(Vec3f *, Vec3f *, f32 *, f32 *);
 s32 triangle_get_normal(void *, void *, void *, void *);
 s32 vector_get_perpendiculars(f32 *, Vec3f *, Vec3f *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
-void func_151C0360(s32, s32, u8, s32);
+void explosion_scorch_create(s32, s32, u8, s32);
 void func_150D6388(f32 *, u8, s32);
 void func_150D6434(s32, u8, s32);
 void func_150D65F0(s32, s32, u8, s32);
@@ -231,9 +231,9 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
     }
     sound_play_at_actor_overlap((random_u32() & 1) + 0x2B6, owner, 0x7D00, 0x3E8, 0xBB8);
     sound_play_at_actor_overlap((random_u32() & 3) + 0x2B1, owner, 0x7D00, 0x2BC, 0x7D0);
-    func_151C05A4(&pos.x, arg1, group);
-    func_151C05F0(&pos.x, arg1, group);
-    func_15145A50((u8 *)owner);
+    explosion_large_shake(&pos.x, arg1, group);
+    explosion_large_rumble(&pos.x, arg1, group);
+    actor_hide_body((u8 *)owner);
     if (owner->jointMatrices == NULL) {
         return;
     }
@@ -373,7 +373,7 @@ void func_150D5A6C(Actor *owner, u8 arg1, s32 group) {
                 if ((surface & 0x1F) == 0xE) {
                     func_150D65F0((s32)&info, (s32)&hitPos, arg1, group);
                 } else {
-                    func_151C0360((s32)&info, (s32)&hitPos, arg1, group);
+                    explosion_scorch_create((s32)&info, (s32)&hitPos, arg1, group);
                 }
             }
             func_150D6434((s32)&pos, arg1, group);
