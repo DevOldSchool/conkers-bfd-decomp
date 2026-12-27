@@ -11,7 +11,7 @@
 f32 random_fraction(void);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 
-s32 func_150BB760(Actor *actor) {
+s32 actor_shed_piece_ahead(Actor *actor) {
     ModelEffectParams particle;
     f32 width;
     f32 height;
@@ -518,7 +518,7 @@ s32 func_150BC488(Actor *arg0) {
         }
     }
 }
-s32 func_150BCBBC(Actor *arg0) {
+s32 actor_shed_piece_aside(Actor *arg0) {
     f32 width;
     f32 height;
     s32 count;

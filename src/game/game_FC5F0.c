@@ -27,7 +27,7 @@ typedef struct GameFC5F0Payload {
     f32 pending;            // particles still to make
 } GameFC5F0Payload;
 
-void func_150CF140(u8 *arg0) {
+void actor_body_drops_update(u8 *arg0) {
     u8 angle;
     Actor *owner;
     Vec3f origin;
@@ -66,7 +66,7 @@ void func_150CF140(u8 *arg0) {
 }
 
 
-void func_150CF484(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_body_drops_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *temp_v0;
     s32 first;
 

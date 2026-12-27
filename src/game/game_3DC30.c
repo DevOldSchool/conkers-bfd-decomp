@@ -66,7 +66,7 @@ typedef struct Game3DC30Request {
     s8 unused;
 } Game3DC30Request;
 
-void func_150E8854(void);
+void distant_blast_timer_create(void);
 void func_151ACBD4(Game3DC30Request *, s32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
@@ -79,5 +79,5 @@ void level_w2_machinegunnest_init(void) {
     request.enabled = 1;
     request.distance = fabsf(request.position.values[1] - request.position.values[4]);
     func_151ACBD4(&request, 0);
-    func_150E8854();
+    distant_blast_timer_create();
 }

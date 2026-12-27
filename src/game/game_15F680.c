@@ -981,8 +981,8 @@ s32 func_150BCFB8(ModelEffect *, s32, s32, s32, f32);
 s32 func_150E5810(void *, s32, s32, s32, f32, void *);
 s32 func_151A743C(void *, f32, s32, f32, f32);
 s32 func_150B36AC(void *, s32, s32, s32, f32);
-s32 func_151389A8(void *, s32, s32, s32, f32, s32);
-s32 func_15139578(void *, s32, s32, s32, f32, s32);
+s32 head_model_land(void *, s32, s32, s32, f32, s32);
+s32 head_part_land(void *, s32, s32, s32, f32, s32);
 s32 func_150C01DC(void *, s32, s32, s32, f32);
 s32 func_150C0648(ModelEffect *, f32, f32, f32, f32, s32);
 s32 func_150B8F44(void *, void *, f32, f32, f32);
@@ -996,7 +996,7 @@ void func_150B02F0(void *);
 void rocket_free(void *);
 void func_150B031C(void *);
 void rocket_receive_event(u8 *, u8 *, u8);
-void func_1513B0B8(void *, s32, u8);
+void fragment_model_event(void *, s32, u8);
 void func_150F4CFC(void *, u8, u8);
 s32 func_150AE2A0(Game15F680TransformState *);
 
@@ -1051,8 +1051,8 @@ s32 (*gModelEffectGroundCallbacks[])(void *, f32, f32, f32, f32, void *) = {
     (Game15F680MotionCallback)func_150B36AC,
     (Game15F680MotionCallback)model_effect_bounce,
     (Game15F680MotionCallback)model_effect_stop_on_ground,
-    (Game15F680MotionCallback)func_151389A8,
-    (Game15F680MotionCallback)func_15139578,
+    (Game15F680MotionCallback)head_model_land,
+    (Game15F680MotionCallback)head_part_land,
     (Game15F680MotionCallback)model_effect_bounce_until_slow,
     (Game15F680MotionCallback)func_15133D20,
     (Game15F680MotionCallback)model_effect_bounce_with_sound,
@@ -1116,7 +1116,7 @@ void (*gModelEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
     NULL,
     (Game15F680EventCallback)model_effect_destroy_with_actor_event,
-    (Game15F680EventCallback)func_1513B0B8,
+    (Game15F680EventCallback)fragment_model_event,
     NULL,
     (Game15F680EventCallback)func_150F4CFC,
 };

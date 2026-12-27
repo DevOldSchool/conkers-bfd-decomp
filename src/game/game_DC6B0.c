@@ -31,13 +31,13 @@ void func_150AF200(s32 arg0, s32 arg1) {
         }
     }
 }
-extern void func_151CF898(void *arg0, f32 arg1, f32 arg2);
+extern void ground_vapor_create_near_camera(void *arg0, f32 arg1, f32 arg2);
 
 void func_150AF2E0(void *arg0, Zone *arg1) {
     s32 temp_v0;
 
     temp_v0 = arg1->y;
-    func_151CF898(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
+    ground_vapor_create_near_camera(arg0, (f32)(arg1->y + arg1->height), (f32)temp_v0);
 }
 typedef struct GameAF328Extension {
     u8 field0, field1, field2, field3;
@@ -46,7 +46,7 @@ typedef struct GameAF328Extension {
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 
-void func_150AF328(TimedEffect *arg0) {
+void ground_vapor_update(TimedEffect *arg0) {
     GameAF328State *state;
     SpriteEffectParams packet;
 

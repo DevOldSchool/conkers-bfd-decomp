@@ -64,7 +64,7 @@ void actor_get_hit_cylinder(void *, void *, f32 *, f32 *);
 s32 func_151BEE94(Actor *);
 void player_set_stat(s16, s16, s32);
 void sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_151BF340(u8, s32);
+void lives_display_create(u8, s32);
 void func_151BF0C8(f32 *);
 void *func_151BEEE0(f32, f32 *, s32, u8, u8, u8, s32, u8, s32);
 
@@ -99,7 +99,7 @@ s32 func_151BECB8(Game1EBFD0Owner *arg0) {
                     player_set_stat(actor->playerIndex, 3, event->value);
                     sound_play_with_pan(0x511, 0x7D00, 0x40, 0, 0);
                     ready = 0;
-                    func_151BF340(arg0->group, arg0->category);
+                    lives_display_create(arg0->group, arg0->category);
                     func_151BF0C8(target);
                     switch (arg0->mode) {
                     case 1:

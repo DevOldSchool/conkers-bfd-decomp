@@ -37,12 +37,12 @@ void effects_init_level(s32 level) {
     D_800E0934 = 0;
     gBulletHitObjectCallback = 0;
     gStoryRadarEnabled = 0;
-    D_80088B60 = 0;
+    gZoneDriftingModelEmitterStarted = 0;
     gTextureSwings = NULL;
     {
         s8 result = func_15012720();
 
-        D_800E0A10 = result;
+        gLevelLiquidKind = result;
     }
     effects_init_projection();
     osViSetSpecialFeatures(0x40);

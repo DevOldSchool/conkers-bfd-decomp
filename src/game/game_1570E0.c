@@ -167,7 +167,7 @@ void func_15129C30(Game1570E0Camera *arg0) {
 
 void menu_update_camera(s32);
 
-void func_1512A360(Camera *arg0) {
+void camera_update_menu_view(Camera *arg0) {
     menu_update_camera(arg0->viewIndex);
 }
 

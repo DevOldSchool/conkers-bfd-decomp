@@ -184,221 +184,221 @@ typedef s32 (*Game1765E0Dispatch)(s32, Game1765E0DispatchState *, s16);
 typedef void (*Game1765E0Hook)(void);
 typedef void (*Game1765E0Event)(void *, void *, u8);
 
-void func_150AE790(void *);
-void func_15193390(TimedEffect *);
+void death_drip_expire(void *);
+void drip_emitter_expire(TimedEffect *);
 void func_150DDF88(void *);
 void func_151A18DC(TimedEffect *);
 void func_151A1EE8(TimedEffect *);
-void func_150C29F0(void *);
-void func_1519E65C(s32);
-void func_1519C9C4(void *);
-void func_150DF334(TimedEffect *);
+void disc_flame_emitter_expire(void *);
+void joint_trail_pair_expire(s32);
+void flamethrower_timer_create_trail(void *);
+void explosion_aftermath_expire(TimedEffect *);
 void func_150DEBE0(s32);
 void func_150DBC60(TimedEffect *);
-void func_151A0AF8(void *);
+void ground_bits_ring_update(void *);
 void func_151A11E4(void *);
 void func_151A1998(void *);
 void func_151A1FB4(void *);
-void func_151A4A38(u8 *);
-void func_151A5660(TimedEffect *);
-void func_15156B54(u8 *);
-void func_1519E464(TimedEffect *);
-void func_1519E754(TimedEffect *);
-void func_151A4ECC(void *);
-void func_151A084C(TimedEffect *);
+void missile_exhaust_update(u8 *);
+void flame_emitter_update(TimedEffect *);
+void sparking_walls_update(u8 *);
+void joint_trail_restart_update(TimedEffect *);
+void joint_trail_pair_watch_update(TimedEffect *);
+void missile_trail_restart_update(void *);
+void wake_restart_update(TimedEffect *);
 void func_1515B21C(TimedEffect *);
-void func_151918BC(TimedEffect *);
-void func_151AB9C8(TimedEffect *);
-void func_150E6B84(void *);
-void func_150E7C9C(void *);
-void func_1515D130(void *);
-void func_150C2C00(void *);
-void func_151B0B88(u8 *);
-void func_151929A4(TimedEffect *);
-void func_151B1B34(void *);
-void func_151B2100(void *);
+void body_drip_restart_update(TimedEffect *);
+void actor_liquid_spray_update(TimedEffect *);
+void tracer_stream_update(void *);
+void screen_impact_marks_update(void *);
+void colored_trail_emitter_update(void *);
+void distant_flame_emitter_update(void *);
+void bite_blood_update(u8 *);
+void actor_feet_dust_update(TimedEffect *);
+void actor_joint_dust_pair_update(void *);
+void reins_update(void *);
 void func_150CD7F8(u8 *);
-void func_15192DF0(TimedEffect *);
-void func_15159C08(TimedEffect *);
-void func_151094FC(void *);
-void func_15109FB8(void *);
-void func_1510A40C(TimedEffect *);
-void func_15191D54(u8 *);
+void actor_side_dust_update(TimedEffect *);
+void bubble_column_update(TimedEffect *);
+void actor_joint_9_line_emitter_update(void *);
+void placed_object_line_emitter_update(void *);
+void actor_twin_smoke_update(TimedEffect *);
+void actor_liquid_stream_update(u8 *);
 void ambient_light_update_pulse(TimedEffect *);
-void func_150E114C(TimedEffect *);
-void func_150AF328(TimedEffect *);
-void func_151CE6D0(void *);
-void func_150EFB80(TimedEffect *);
-void func_1519CD64(void *);
-void func_150B54A8(TimedEffect *);
+void placed_object_smoke_emitter_update(TimedEffect *);
+void ground_vapor_update(TimedEffect *);
+void ground_beam_emitter_update(void *);
+void lightning_beam_sparks_update(TimedEffect *);
+void flamethrower_timer_update(void *);
+void actor_electric_shock_update(TimedEffect *);
 void scatter_effect_update(void *);
 void func_151082D0(void *);
-void func_150FC614(u8 *);
+void actor_gunfire_update(u8 *);
 void smoke_column_update(TimedEffect *);
-void func_150E9E34(TimedEffect *);
-void func_151C4644(void *);
-void func_151C4820(void *);
-void func_150EAB10(void *);
-void func_150D2450(void *);
-void func_150D1C30(u8 *);
-void func_150D21CC(TimedEffect *);
-void func_150D2374(void *);
-void func_150D26F0(u8 *);
-void func_150D2924(u8 *);
-void func_150E8B1C(TimedEffect *);
-void func_150E8D5C(TimedEffect *);
-void func_150E88C0(void *);
-void func_150E9178(TimedEffect *);
-void func_150E93DC(void *);
-void func_150D54C8(void *);
-void func_15182748(void *);
-void func_150CF140(u8 *);
-void func_150CF530(s32);
-void func_15104C44(void *);
-void func_151050B0(TimedEffect *);
-void func_151072BC(u8 *);
+void explosion_emitter_update(TimedEffect *);
+void bullet_sweep_emitter_update(void *);
+void bullet_sweep_update(void *);
+void moving_light_emitter_update(void *);
+void ambient_color_cycle_update(void *);
+void rotating_lights_update(u8 *);
+void strobe_light_update(TimedEffect *);
+void strobe_light_emitter_update(void *);
+void beam_fan_emitter_update(u8 *);
+void beam_fan_update(u8 *);
+void distant_blast_dust_update(TimedEffect *);
+void distant_blast_dust_source_update(TimedEffect *);
+void distant_blast_timer_update(void *);
+void distant_blast_debris_update(TimedEffect *);
+void distant_blast_debris_source_update(void *);
+void actor_ground_spray_update(void *);
+void view_color_flash_update(void *);
+void actor_body_drops_update(u8 *);
+void player_ground_vapor_update(s32);
+void electric_arc_emitter_update(void *);
+void electric_rectangle_update(TimedEffect *);
+void electric_arc_chain_update(u8 *);
 void func_1515AB88(TimedEffect *);
-void func_151BDD8C(void *);
+void twin_jets_update(void *);
 void gun_smoke_update(void *);
-void func_151D7264(void *);
-void func_150F706C(void *);
-void func_15105BC8(void *);
-void func_150B5950(void *);
-void func_150B6110(void *);
-void func_150D1B40(void *);
-void func_150D149C(void *);
-void func_150B1F90(void *);
+void follow_trail_update(void *);
+void aim_marker_update(void *);
+void electric_danger_update(void *);
+void actor_spark_bursts_update(void *);
+void electric_ring_update(void *);
+void ambient_bright_red_flicker_update(void *);
+void ambient_dim_red_flicker_update(void *);
+void scatter_smoke_vent_update(void *);
 void liquid_splat_update_drip(u8 *);
 void func_150AF7C4(void *);
-void func_150F1170(u8 *);
-void func_150FA1B8(void *);
-void func_151002BC(TimedEffect *);
-void func_150BDF0C(u8 *);
-void func_150DFEFC(void *);
-void func_150F5C98(TimedEffect *);
-void func_150BA55C(TimedEffect *);
-void func_150C44A4(TimedEffect *);
-void func_150F6178(TimedEffect *);
-void func_150F64DC(void *);
-void func_150F4DEC(TimedEffect *);
-void func_150FAAEC(void *);
-void func_150B0D20(u8 *);
-void func_150EC520(u8 *);
-void func_150EC6B0(TimedEffect *);
-void func_151DC97C(TimedEffect *);
-void func_150F2D14(void *);
-void func_150ECB8C(void *);
+void actor_mist_trail_update(u8 *);
+void twin_jets_update_timed(void *);
+void actor_view_timer_update(TimedEffect *);
+void view_drops_update(u8 *);
+void electrified_actor_effect_update(void *);
+void actor_joint_5_smoke_update(TimedEffect *);
+void actor_debris_burst_update(TimedEffect *);
+void actor_fuse_effect_update(TimedEffect *);
+void underside_beam_update(TimedEffect *);
+void joint_arcs_update(void *);
+void camera_drifting_model_emitter_update(TimedEffect *);
+void zone_drifting_model_emitter_update(void *);
+void transport_spray_update(u8 *);
+void green_vapor_emitter_update(u8 *);
+void green_vapor_vent_update(TimedEffect *);
+void smoke_vent_update(TimedEffect *);
+void target_rings_update(void *);
+void actor_tint_effect_update(void *);
 void func_150DE7C0(void *);
-void func_151D1138(void *);
-void func_151BF81C(TimedEffect *);
-void func_151D0128(u8 *);
-Gfx * func_151B2974(Gfx *, void *, s16);
-Gfx * func_151B5328(Gfx *, u8 *, s16);
-s32 func_150D22F4(s32, void *, s16);
-s32 func_15182768(s32, u8 *, s16);
-s32 func_150D0034(s32, void *, s32);
-void func_1519E8CC(void *);
-void func_1519E924(void *);
+void actor_ground_track_update(void *);
+void lives_display_update(TimedEffect *);
+void joint_strand_update(u8 *);
+Gfx * rein_line_draw(Gfx *, void *, s16);
+Gfx * actor_pair_strand_draw(Gfx *, u8 *, s16);
+s32 strobe_light_draw(s32, void *, s16);
+s32 view_color_flash_draw(s32, u8 *, s16);
+s32 caption_draw(s32, void *, s32);
+void joint_trail_restart_free_later(void *);
+void joint_trail_pair_watch_free_later(void *);
 void func_151A5CAC(void *);
-void func_151B1A58(void *);
-void func_151B229C(void *);
-void func_151B2FE8(void *);
-void func_150F02C0(void *);
-void func_150B57E8(void *);
-void func_150FC9A4(void *);
-void func_150D227C(void *);
-void func_150D5A2C(void *);
-void func_150D20B0(void *);
-void func_1510764C(void *);
+void bite_blood_free_later(void *);
+void reins_free_later(void *);
+void rein_line_free_later(void *);
+void lightning_beam_sparks_free_later(void *);
+void actor_electric_shock_free_later(void *);
+void actor_gunfire_free_later(void *);
+void strobe_light_free_later(void *);
+void actor_ground_spray_free_later(void *);
+void rotating_lights_free_later(void *);
+void electric_arc_chain_free_later(void *);
 void func_15141990(void **);
-void func_151BE1B8(void *);
-void func_150F6368(void *);
-void func_151D7424(void *);
-void func_150F740C(void *);
-void func_150F9794(void *);
-void func_150C4B08(void *);
-void func_151D1388(void *);
-void func_151BFBA4(void *);
-void func_1519E8F8(void *);
-void func_1519E948(void *);
+void twin_jets_free_later(void *);
+void underside_beam_free_later(void *);
+void follow_trail_free_later(void *);
+void aim_marker_free_later(void *);
+void damage_stages_free_later(void *);
+void actor_fuse_effect_free_later(void *);
+void actor_ground_track_free_later(void *);
+void lives_display_free_later(void *);
+void joint_trail_restart_free(void *);
+void joint_trail_pair_watch_free(void *);
 void func_151A5CEC(void *);
-void func_151B1A84(void *);
-void func_151B22C8(void *);
-void func_151B3014(void *);
-void func_150F02EC(void *);
-void func_150B5814(void *);
-void func_150FC9D0(void *);
-void func_150D22A8(void *);
-void func_150D5A4C(void *);
-void func_150D20DC(void *);
-void func_15107678(void *);
+void bite_blood_free(void *);
+void reins_free(void *);
+void rein_line_free(void *);
+void lightning_beam_sparks_free(void *);
+void actor_electric_shock_free(void *);
+void actor_gunfire_free(void *);
+void strobe_light_free(void *);
+void actor_ground_spray_free(void *);
+void rotating_lights_free(void *);
+void electric_arc_chain_free(void *);
 void func_151419B0(void **);
-void func_151BE1E4(void *);
-void func_150F6394(void *);
-void func_151D7450(void *);
-void func_150F7438(void *);
-void func_150F97C0(void *);
-void func_150C4B34(void *);
-void func_151D13B4(void *);
-void func_151BFBD0(void *);
-void func_151A4D88(TimedEffect *, EffectEvent *, u8);
-void func_1519E570(TimedEffect *, EffectEvent *, u8);
-void func_1519E61C(void *, s32, u8);
-void func_1519E818(void *, void *, u8);
-void func_151A4F7C(void *, void *, u8);
-void func_151A09B4(void *, void *, u8);
-void func_15191A84(void *, void *, u8);
-void func_151ABD54(void *, u8 *, u8);
-void func_151B19A4(void *, void *, u8);
-void func_15193234(void *, void *, u8);
-void func_151B1FAC(void *, void *, u8);
-void func_151B2F04(TimedEffect *, EffectEvent *, u8);
-void func_151B2EC4(s32, s32, u8);
-void func_151B5A9C(u8 *, void *, u8);
-void func_151932E0(void *, void *, u8);
-void func_1510A870(TimedEffect *, EffectEvent *, u8);
-void func_1510A8CC(TimedEffect *, EffectEvent *, u8);
-void func_1519277C(s32, s32, u8);
-void func_151CD3CC(void *, s32 *, u8);
+void twin_jets_free(void *);
+void underside_beam_free(void *);
+void follow_trail_free(void *);
+void aim_marker_free(void *);
+void damage_stages_free(void *);
+void actor_fuse_effect_free(void *);
+void actor_ground_track_free(void *);
+void lives_display_free(void *);
+void missile_exhaust_event(TimedEffect *, EffectEvent *, u8);
+void joint_trail_restart_event(TimedEffect *, EffectEvent *, u8);
+void joint_trail_pair_event(void *, s32, u8);
+void joint_trail_pair_watch_event(void *, void *, u8);
+void missile_trail_restart_event(void *, void *, u8);
+void wake_restart_event(void *, void *, u8);
+void body_drip_restart_event(void *, void *, u8);
+void actor_liquid_spray_event(void *, u8 *, u8);
+void bite_blood_event(void *, void *, u8);
+void actor_feet_dust_event(void *, void *, u8);
+void actor_joint_dust_pair_event(void *, void *, u8);
+void reins_event(TimedEffect *, EffectEvent *, u8);
+void rein_line_event(s32, s32, u8);
+void actor_pair_strand_event(u8 *, void *, u8);
+void actor_side_dust_event(void *, void *, u8);
+void actor_joint_9_line_emitter_event(TimedEffect *, EffectEvent *, u8);
+void actor_twin_smoke_event(TimedEffect *, EffectEvent *, u8);
+void actor_liquid_stream_event(s32, s32, u8);
+void zone_liquid_column_event(void *, s32 *, u8);
 void scatter_effect_event(void *, s32, u8);
-void func_150B5840(u8 *, u8 *, u8);
+void actor_electric_shock_event(u8 *, u8 *, u8);
 void func_151087FC(u8 *, u8, u8);
-void func_150FC818(TimedEffect *, EffectEvent *, u8);
-void func_150AEDF8(void *, void *, u8);
-void func_150D596C(void *, void *, u8);
-void func_150D1F6C(u8 *, u8 *, u8);
-void func_150D32FC(TimedEffect *, EffectEvent *, u8);
-void func_150CF484(void *, u8 *, u8);
-void func_151A5F70(u8 *, void *, u8);
-void func_15104FF8(void *, s32, u8);
-void func_15105548(void *, s32 *, u8);
-void func_15105848(TimedEffect *, s32, u8);
-void func_151076A4(void *, s32, u8);
-void func_151D08F0(void *, u8 *, u8);
+void actor_gunfire_event(TimedEffect *, EffectEvent *, u8);
+void death_drip_event(void *, void *, u8);
+void actor_ground_spray_event(void *, void *, u8);
+void rotating_lights_event(u8 *, u8 *, u8);
+void beam_fan_emitter_event(TimedEffect *, EffectEvent *, u8);
+void actor_body_drops_event(void *, u8 *, u8);
+void flame_column_event(u8 *, void *, u8);
+void electric_arc_emitter_event(void *, s32, u8);
+void electric_rectangle_event(void *, s32 *, u8);
+void electric_danger_event(TimedEffect *, s32, u8);
+void electric_arc_chain_event(void *, s32, u8);
+void joint_strand_event(void *, u8 *, u8);
 void timed_effect_actor_event(void *, u8 *, u8);
-void func_151BE0AC(void *, void *, u8);
-void func_150F63C0(s32, s32, u8);
+void twin_jets_event(void *, void *, u8);
+void underside_beam_event(s32, s32, u8);
 void func_151D4C38(u8 *, void *, u8);
-void func_151D73A8(void *, s32, u8);
-void func_150F7310(void *, void *, u8);
-void func_150F887C(void *, void *, u8);
-void func_150F15F8(void *, void *, u8);
-void func_15100230(void *, void *, u8);
-void func_150BE150(void *, void *, u8);
-void func_150E02C0(s32, s32, u8);
-void func_150F6138(s32, s32, u8);
-void func_150BA8F0(s32, s32, u8);
-void func_150C4B60(u8 *, s32, u8);
-void func_150FA468(TimedEffect *, s32, u8);
-void func_150F6850(s32, s32, u8);
-void func_150B0CE0(s32, s32, u8);
-void func_150F3194(s32, s32, u8);
-void func_150ECB4C(s32, s32, u8);
-void func_150FACE4(void *, s32, u8);
-void func_150D00C0(void *, u8 *, u8);
-void func_151D1328(s32, s32, u8);
-void func_151BFBFC(void *, s32, u8);
-s32 func_151D014C(s32, Game1765E0DispatchState *, s16);
+void follow_trail_event(void *, s32, u8);
+void aim_marker_event(void *, void *, u8);
+void damage_stages_event(void *, void *, u8);
+void actor_mist_trail_event(void *, void *, u8);
+void actor_view_timer_event(void *, void *, u8);
+void view_drops_event(void *, void *, u8);
+void electrified_actor_effect_event(s32, s32, u8);
+void actor_joint_5_smoke_event(s32, s32, u8);
+void actor_debris_burst_event(s32, s32, u8);
+void actor_fuse_effect_event(u8 *, s32, u8);
+void ambient_switched_light_event(TimedEffect *, s32, u8);
+void joint_arcs_event(s32, s32, u8);
+void transport_spray_event(s32, s32, u8);
+void target_rings_event(s32, s32, u8);
+void actor_tint_effect_event(s32, s32, u8);
+void zone_drifting_model_emitter_event(void *, s32, u8);
+void caption_event(void *, u8 *, u8);
+void actor_ground_track_event(s32, s32, u8);
+void lives_display_event(void *, s32, u8);
+s32 joint_strand_draw(s32, Game1765E0DispatchState *, s16);
 
 /*
  * This unit's complete .data section, 0x8008A470-0x8008AA00: two display lists
@@ -424,131 +424,131 @@ Gfx D_8008A498[] = {
 };
 
 Game1765E0Hook2 gTimedEffectExpiredCallbacks[] = {
-    (Game1765E0Hook2)func_150AE790,
-    (Game1765E0Hook2)func_15193390,
+    (Game1765E0Hook2)death_drip_expire,
+    (Game1765E0Hook2)drip_emitter_expire,
     (Game1765E0Hook2)func_150DDF88,
     (Game1765E0Hook2)func_151A18DC,
     (Game1765E0Hook2)func_151A1EE8,
-    (Game1765E0Hook2)func_150C29F0,
-    (Game1765E0Hook2)func_1519E65C,
-    (Game1765E0Hook2)func_1519C9C4,
-    (Game1765E0Hook2)func_150DF334,
+    (Game1765E0Hook2)disc_flame_emitter_expire,
+    (Game1765E0Hook2)joint_trail_pair_expire,
+    (Game1765E0Hook2)flamethrower_timer_create_trail,
+    (Game1765E0Hook2)explosion_aftermath_expire,
     (Game1765E0Hook2)func_150DEBE0,
 };
 Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)func_150DBC60,
-    (Game1765E0Hook2)func_151A0AF8,
+    (Game1765E0Hook2)ground_bits_ring_update,
     (Game1765E0Hook2)func_151A11E4,
     (Game1765E0Hook2)func_151A1998,
     (Game1765E0Hook2)func_151A1FB4,
-    (Game1765E0Hook2)func_151A4A38,
-    (Game1765E0Hook2)func_151A5660,
-    (Game1765E0Hook2)func_15156B54,
-    (Game1765E0Hook2)func_1519E464,
-    (Game1765E0Hook2)func_1519E754,
-    (Game1765E0Hook2)func_151A4ECC,
-    (Game1765E0Hook2)func_151A084C,
+    (Game1765E0Hook2)missile_exhaust_update,
+    (Game1765E0Hook2)flame_emitter_update,
+    (Game1765E0Hook2)sparking_walls_update,
+    (Game1765E0Hook2)joint_trail_restart_update,
+    (Game1765E0Hook2)joint_trail_pair_watch_update,
+    (Game1765E0Hook2)missile_trail_restart_update,
+    (Game1765E0Hook2)wake_restart_update,
     (Game1765E0Hook2)func_1515B21C,
-    (Game1765E0Hook2)func_151918BC,
-    (Game1765E0Hook2)func_151AB9C8,
-    (Game1765E0Hook2)func_150E6B84,
-    (Game1765E0Hook2)func_150E7C9C,
-    (Game1765E0Hook2)func_1515D130,
-    (Game1765E0Hook2)func_150C2C00,
-    (Game1765E0Hook2)func_151B0B88,
-    (Game1765E0Hook2)func_151929A4,
-    (Game1765E0Hook2)func_151B1B34,
-    (Game1765E0Hook2)func_151B2100,
+    (Game1765E0Hook2)body_drip_restart_update,
+    (Game1765E0Hook2)actor_liquid_spray_update,
+    (Game1765E0Hook2)tracer_stream_update,
+    (Game1765E0Hook2)screen_impact_marks_update,
+    (Game1765E0Hook2)colored_trail_emitter_update,
+    (Game1765E0Hook2)distant_flame_emitter_update,
+    (Game1765E0Hook2)bite_blood_update,
+    (Game1765E0Hook2)actor_feet_dust_update,
+    (Game1765E0Hook2)actor_joint_dust_pair_update,
+    (Game1765E0Hook2)reins_update,
     (Game1765E0Hook2)func_150CD7F8,
-    (Game1765E0Hook2)func_15192DF0,
-    (Game1765E0Hook2)func_15159C08,
-    (Game1765E0Hook2)func_151094FC,
-    (Game1765E0Hook2)func_15109FB8,
-    (Game1765E0Hook2)func_1510A40C,
-    (Game1765E0Hook2)func_15191D54,
+    (Game1765E0Hook2)actor_side_dust_update,
+    (Game1765E0Hook2)bubble_column_update,
+    (Game1765E0Hook2)actor_joint_9_line_emitter_update,
+    (Game1765E0Hook2)placed_object_line_emitter_update,
+    (Game1765E0Hook2)actor_twin_smoke_update,
+    (Game1765E0Hook2)actor_liquid_stream_update,
     (Game1765E0Hook2)ambient_light_update_pulse,
-    (Game1765E0Hook2)func_150E114C,
-    (Game1765E0Hook2)func_150AF328,
-    (Game1765E0Hook2)func_151CE6D0,
-    (Game1765E0Hook2)func_150EFB80,
-    (Game1765E0Hook2)func_1519CD64,
-    (Game1765E0Hook2)func_150B54A8,
+    (Game1765E0Hook2)placed_object_smoke_emitter_update,
+    (Game1765E0Hook2)ground_vapor_update,
+    (Game1765E0Hook2)ground_beam_emitter_update,
+    (Game1765E0Hook2)lightning_beam_sparks_update,
+    (Game1765E0Hook2)flamethrower_timer_update,
+    (Game1765E0Hook2)actor_electric_shock_update,
     (Game1765E0Hook2)scatter_effect_update,
     (Game1765E0Hook2)func_151082D0,
-    (Game1765E0Hook2)func_150FC614,
+    (Game1765E0Hook2)actor_gunfire_update,
     (Game1765E0Hook2)smoke_column_update,
-    (Game1765E0Hook2)func_150E9E34,
-    (Game1765E0Hook2)func_151C4644,
-    (Game1765E0Hook2)func_151C4820,
-    (Game1765E0Hook2)func_150EAB10,
-    (Game1765E0Hook2)func_150D2450,
-    (Game1765E0Hook2)func_150D1C30,
-    (Game1765E0Hook2)func_150D21CC,
-    (Game1765E0Hook2)func_150D2374,
-    (Game1765E0Hook2)func_150D26F0,
-    (Game1765E0Hook2)func_150D2924,
-    (Game1765E0Hook2)func_150E8B1C,
-    (Game1765E0Hook2)func_150E8D5C,
-    (Game1765E0Hook2)func_150E88C0,
-    (Game1765E0Hook2)func_150E9178,
-    (Game1765E0Hook2)func_150E93DC,
-    (Game1765E0Hook2)func_150D54C8,
-    (Game1765E0Hook2)func_15182748,
-    (Game1765E0Hook2)func_150CF140,
-    (Game1765E0Hook2)func_150CF530,
-    (Game1765E0Hook2)func_15104C44,
-    (Game1765E0Hook2)func_151050B0,
-    (Game1765E0Hook2)func_151072BC,
+    (Game1765E0Hook2)explosion_emitter_update,
+    (Game1765E0Hook2)bullet_sweep_emitter_update,
+    (Game1765E0Hook2)bullet_sweep_update,
+    (Game1765E0Hook2)moving_light_emitter_update,
+    (Game1765E0Hook2)ambient_color_cycle_update,
+    (Game1765E0Hook2)rotating_lights_update,
+    (Game1765E0Hook2)strobe_light_update,
+    (Game1765E0Hook2)strobe_light_emitter_update,
+    (Game1765E0Hook2)beam_fan_emitter_update,
+    (Game1765E0Hook2)beam_fan_update,
+    (Game1765E0Hook2)distant_blast_dust_update,
+    (Game1765E0Hook2)distant_blast_dust_source_update,
+    (Game1765E0Hook2)distant_blast_timer_update,
+    (Game1765E0Hook2)distant_blast_debris_update,
+    (Game1765E0Hook2)distant_blast_debris_source_update,
+    (Game1765E0Hook2)actor_ground_spray_update,
+    (Game1765E0Hook2)view_color_flash_update,
+    (Game1765E0Hook2)actor_body_drops_update,
+    (Game1765E0Hook2)player_ground_vapor_update,
+    (Game1765E0Hook2)electric_arc_emitter_update,
+    (Game1765E0Hook2)electric_rectangle_update,
+    (Game1765E0Hook2)electric_arc_chain_update,
     (Game1765E0Hook2)func_1515AB88,
-    (Game1765E0Hook2)func_151BDD8C,
+    (Game1765E0Hook2)twin_jets_update,
     (Game1765E0Hook2)gun_smoke_update,
-    (Game1765E0Hook2)func_151D7264,
-    (Game1765E0Hook2)func_150F706C,
-    (Game1765E0Hook2)func_15105BC8,
-    (Game1765E0Hook2)func_150B5950,
-    (Game1765E0Hook2)func_150B6110,
-    (Game1765E0Hook2)func_150D1B40,
-    (Game1765E0Hook2)func_150D149C,
-    (Game1765E0Hook2)func_150B1F90,
+    (Game1765E0Hook2)follow_trail_update,
+    (Game1765E0Hook2)aim_marker_update,
+    (Game1765E0Hook2)electric_danger_update,
+    (Game1765E0Hook2)actor_spark_bursts_update,
+    (Game1765E0Hook2)electric_ring_update,
+    (Game1765E0Hook2)ambient_bright_red_flicker_update,
+    (Game1765E0Hook2)ambient_dim_red_flicker_update,
+    (Game1765E0Hook2)scatter_smoke_vent_update,
     (Game1765E0Hook2)liquid_splat_update_drip,
     (Game1765E0Hook2)func_150AF7C4,
-    (Game1765E0Hook2)func_150F1170,
-    (Game1765E0Hook2)func_150FA1B8,
-    (Game1765E0Hook2)func_151002BC,
-    (Game1765E0Hook2)func_150BDF0C,
-    (Game1765E0Hook2)func_150DFEFC,
-    (Game1765E0Hook2)func_150F5C98,
-    (Game1765E0Hook2)func_150BA55C,
-    (Game1765E0Hook2)func_150C44A4,
-    (Game1765E0Hook2)func_150F6178,
-    (Game1765E0Hook2)func_150F64DC,
-    (Game1765E0Hook2)func_150F4DEC,
-    (Game1765E0Hook2)func_150FAAEC,
-    (Game1765E0Hook2)func_150B0D20,
-    (Game1765E0Hook2)func_150EC520,
-    (Game1765E0Hook2)func_150EC6B0,
-    (Game1765E0Hook2)func_151DC97C,
-    (Game1765E0Hook2)func_150F2D14,
-    (Game1765E0Hook2)func_150ECB8C,
+    (Game1765E0Hook2)actor_mist_trail_update,
+    (Game1765E0Hook2)twin_jets_update_timed,
+    (Game1765E0Hook2)actor_view_timer_update,
+    (Game1765E0Hook2)view_drops_update,
+    (Game1765E0Hook2)electrified_actor_effect_update,
+    (Game1765E0Hook2)actor_joint_5_smoke_update,
+    (Game1765E0Hook2)actor_debris_burst_update,
+    (Game1765E0Hook2)actor_fuse_effect_update,
+    (Game1765E0Hook2)underside_beam_update,
+    (Game1765E0Hook2)joint_arcs_update,
+    (Game1765E0Hook2)camera_drifting_model_emitter_update,
+    (Game1765E0Hook2)zone_drifting_model_emitter_update,
+    (Game1765E0Hook2)transport_spray_update,
+    (Game1765E0Hook2)green_vapor_emitter_update,
+    (Game1765E0Hook2)green_vapor_vent_update,
+    (Game1765E0Hook2)smoke_vent_update,
+    (Game1765E0Hook2)target_rings_update,
+    (Game1765E0Hook2)actor_tint_effect_update,
     (Game1765E0Hook2)func_150DE7C0,
-    (Game1765E0Hook2)func_151D1138,
-    (Game1765E0Hook2)func_151BF81C,
-    (Game1765E0Hook2)func_151D0128,
+    (Game1765E0Hook2)actor_ground_track_update,
+    (Game1765E0Hook2)lives_display_update,
+    (Game1765E0Hook2)joint_strand_update,
 };
 Game1765E0Dispatch gTimedEffectDrawCallbacks[] = {
-    (Game1765E0Dispatch)func_151B2974,
-    (Game1765E0Dispatch)func_151B5328,
-    (Game1765E0Dispatch)func_150D22F4,
-    (Game1765E0Dispatch)func_15182768,
-    (Game1765E0Dispatch)func_151D014C,
-    (Game1765E0Dispatch)func_150D0034,
+    (Game1765E0Dispatch)rein_line_draw,
+    (Game1765E0Dispatch)actor_pair_strand_draw,
+    (Game1765E0Dispatch)strobe_light_draw,
+    (Game1765E0Dispatch)view_color_flash_draw,
+    (Game1765E0Dispatch)joint_strand_draw,
+    (Game1765E0Dispatch)caption_draw,
 };
 void (*gTimedEffectFreeLaterCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_1519E8CC,
+    (Game1765E0Hook)joint_trail_restart_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_1519E924,
+    (Game1765E0Hook)joint_trail_pair_watch_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
@@ -559,14 +559,11 @@ void (*gTimedEffectFreeLaterCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_151B1A58,
+    (Game1765E0Hook)bite_blood_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_151B229C,
-    (Game1765E0Hook)func_151B2FE8,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)reins_free_later,
+    (Game1765E0Hook)rein_line_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
@@ -576,39 +573,34 @@ void (*gTimedEffectFreeLaterCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_150F02C0,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_150B57E8,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_150FC9A4,
-    (Game1765E0Hook)func_150D227C,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_150D5A2C,
-    (Game1765E0Hook)func_150D20B0,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)lightning_beam_sparks_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)actor_electric_shock_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)actor_gunfire_free_later,
+    (Game1765E0Hook)strobe_light_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)actor_ground_spray_free_later,
+    (Game1765E0Hook)rotating_lights_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_1510764C,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)electric_arc_chain_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)func_15141990,
-    (Game1765E0Hook)func_151BE1B8,
-    (Game1765E0Hook)func_150F6368,
+    (Game1765E0Hook)twin_jets_free_later,
+    (Game1765E0Hook)underside_beam_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_151D7424,
-    (Game1765E0Hook)func_150F740C,
-    (Game1765E0Hook)func_150F9794,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_150C4B08,
+    (Game1765E0Hook)follow_trail_free_later,
+    (Game1765E0Hook)aim_marker_free_later,
+    (Game1765E0Hook)damage_stages_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
@@ -616,15 +608,23 @@ void (*gTimedEffectFreeLaterCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
     (Game1765E0Hook)timed_effect_free_later,
-    (Game1765E0Hook)func_151D1388,
-    (Game1765E0Hook)func_151BFBA4,
+    (Game1765E0Hook)actor_fuse_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)timed_effect_free_later,
+    (Game1765E0Hook)actor_ground_track_free_later,
+    (Game1765E0Hook)lives_display_free_later,
 };
 void (*gTimedEffectFreeCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_1519E8F8,
+    (Game1765E0Hook)joint_trail_restart_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_1519E948,
+    (Game1765E0Hook)joint_trail_pair_watch_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
@@ -635,14 +635,11 @@ void (*gTimedEffectFreeCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_151B1A84,
+    (Game1765E0Hook)bite_blood_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_151B22C8,
-    (Game1765E0Hook)func_151B3014,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)reins_free,
+    (Game1765E0Hook)rein_line_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
@@ -652,39 +649,34 @@ void (*gTimedEffectFreeCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_150F02EC,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_150B5814,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_150FC9D0,
-    (Game1765E0Hook)func_150D22A8,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_150D5A4C,
-    (Game1765E0Hook)func_150D20DC,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)lightning_beam_sparks_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)actor_electric_shock_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)actor_gunfire_free,
+    (Game1765E0Hook)strobe_light_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)actor_ground_spray_free,
+    (Game1765E0Hook)rotating_lights_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_15107678,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)electric_arc_chain_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)func_151419B0,
-    (Game1765E0Hook)func_151BE1E4,
-    (Game1765E0Hook)func_150F6394,
+    (Game1765E0Hook)twin_jets_free,
+    (Game1765E0Hook)underside_beam_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_151D7450,
-    (Game1765E0Hook)func_150F7438,
-    (Game1765E0Hook)func_150F97C0,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_150C4B34,
+    (Game1765E0Hook)follow_trail_free,
+    (Game1765E0Hook)aim_marker_free,
+    (Game1765E0Hook)damage_stages_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
@@ -692,82 +684,90 @@ void (*gTimedEffectFreeCallbacks[])(void) = {
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
     (Game1765E0Hook)timed_effect_free,
-    (Game1765E0Hook)func_151D13B4,
-    (Game1765E0Hook)func_151BFBD0,
+    (Game1765E0Hook)actor_fuse_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)timed_effect_free,
+    (Game1765E0Hook)actor_ground_track_free,
+    (Game1765E0Hook)lives_display_free,
 };
 void (*gTimedEffectEventCallbacks[])(void *, void *, u8) = {
     NULL,
-    (Game1765E0Event)func_151A4D88,
-    (Game1765E0Event)func_1519E570,
-    (Game1765E0Event)func_1519E61C,
-    func_1519E818,
-    func_151A4F7C,
-    func_151A09B4,
+    (Game1765E0Event)missile_exhaust_event,
+    (Game1765E0Event)joint_trail_restart_event,
+    (Game1765E0Event)joint_trail_pair_event,
+    joint_trail_pair_watch_event,
+    missile_trail_restart_event,
+    wake_restart_event,
     NULL,
-    func_15191A84,
-    (Game1765E0Event)func_151ABD54,
-    NULL,
-    NULL,
+    body_drip_restart_event,
+    (Game1765E0Event)actor_liquid_spray_event,
     NULL,
     NULL,
     NULL,
-    func_151B19A4,
-    func_15193234,
-    func_151B1FAC,
-    (Game1765E0Event)func_151B2F04,
-    (Game1765E0Event)func_151B2EC4,
-    NULL,
-    (Game1765E0Event)func_151B5A9C,
-    func_151932E0,
     NULL,
     NULL,
+    bite_blood_event,
+    actor_feet_dust_event,
+    actor_joint_dust_pair_event,
+    (Game1765E0Event)reins_event,
+    (Game1765E0Event)rein_line_event,
     NULL,
-    (Game1765E0Event)func_1510A870,
+    (Game1765E0Event)actor_pair_strand_event,
+    actor_side_dust_event,
     NULL,
-    (Game1765E0Event)func_1510A8CC,
-    (Game1765E0Event)func_1519277C,
-    (Game1765E0Event)func_151CD3CC,
+    NULL,
+    NULL,
+    (Game1765E0Event)actor_joint_9_line_emitter_event,
+    NULL,
+    (Game1765E0Event)actor_twin_smoke_event,
+    (Game1765E0Event)actor_liquid_stream_event,
+    (Game1765E0Event)zone_liquid_column_event,
     NULL,
     NULL,
     NULL,
     (Game1765E0Event)scatter_effect_event,
-    (Game1765E0Event)func_150B5840,
+    (Game1765E0Event)actor_electric_shock_event,
     (Game1765E0Event)func_151087FC,
-    (Game1765E0Event)func_150FC818,
+    (Game1765E0Event)actor_gunfire_event,
     NULL,
-    func_150AEDF8,
-    func_150D596C,
-    (Game1765E0Event)func_150D1F6C,
-    (Game1765E0Event)func_150D32FC,
-    (Game1765E0Event)func_150CF484,
-    (Game1765E0Event)func_151A5F70,
-    (Game1765E0Event)func_15104FF8,
-    (Game1765E0Event)func_15105548,
-    (Game1765E0Event)func_15105848,
-    (Game1765E0Event)func_151076A4,
-    (Game1765E0Event)func_151D08F0,
+    death_drip_event,
+    actor_ground_spray_event,
+    (Game1765E0Event)rotating_lights_event,
+    (Game1765E0Event)beam_fan_emitter_event,
+    (Game1765E0Event)actor_body_drops_event,
+    (Game1765E0Event)flame_column_event,
+    (Game1765E0Event)electric_arc_emitter_event,
+    (Game1765E0Event)electric_rectangle_event,
+    (Game1765E0Event)electric_danger_event,
+    (Game1765E0Event)electric_arc_chain_event,
+    (Game1765E0Event)joint_strand_event,
     (Game1765E0Event)timed_effect_actor_event,
-    func_151BE0AC,
-    (Game1765E0Event)func_150F63C0,
+    twin_jets_event,
+    (Game1765E0Event)underside_beam_event,
     (Game1765E0Event)func_151D4C38,
-    (Game1765E0Event)func_151D73A8,
-    func_150F7310,
-    func_150F887C,
+    (Game1765E0Event)follow_trail_event,
+    aim_marker_event,
+    damage_stages_event,
     NULL,
-    func_150F15F8,
-    func_15100230,
-    func_150BE150,
-    (Game1765E0Event)func_150E02C0,
-    (Game1765E0Event)func_150F6138,
-    (Game1765E0Event)func_150BA8F0,
-    (Game1765E0Event)func_150C4B60,
-    (Game1765E0Event)func_150FA468,
-    (Game1765E0Event)func_150F6850,
-    (Game1765E0Event)func_150B0CE0,
-    (Game1765E0Event)func_150F3194,
-    (Game1765E0Event)func_150ECB4C,
-    (Game1765E0Event)func_150FACE4,
-    (Game1765E0Event)func_150D00C0,
-    (Game1765E0Event)func_151D1328,
-    (Game1765E0Event)func_151BFBFC,
+    actor_mist_trail_event,
+    actor_view_timer_event,
+    view_drops_event,
+    (Game1765E0Event)electrified_actor_effect_event,
+    (Game1765E0Event)actor_joint_5_smoke_event,
+    (Game1765E0Event)actor_debris_burst_event,
+    (Game1765E0Event)actor_fuse_effect_event,
+    (Game1765E0Event)ambient_switched_light_event,
+    (Game1765E0Event)joint_arcs_event,
+    (Game1765E0Event)transport_spray_event,
+    (Game1765E0Event)target_rings_event,
+    (Game1765E0Event)actor_tint_effect_event,
+    (Game1765E0Event)zone_drifting_model_emitter_event,
+    (Game1765E0Event)caption_event,
+    (Game1765E0Event)actor_ground_track_event,
+    (Game1765E0Event)lives_display_event,
 };

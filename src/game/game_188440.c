@@ -80,7 +80,7 @@ void underwater_bubble_emitter_create(s16 arg0) {
                 packet.position.y = lowerHeight;
             }
         }
-        // The reference calls random_fraction and drops its result (0x1515B17C), then multiplies 195.0f by the 0.001f word at run time (0x1515B19C). Written as a random value with a range of zero, in the form of func_1515B674's values; a local that holds the scale after a bare call gives the same code.
+        // The reference calls random_fraction and drops its result (0x1515B17C), then multiplies 195.0f by the 0.001f word at run time (0x1515B19C). Written as a random value with a range of zero, in the form of screen_liquid_splats_create's values; a local that holds the scale after a bare call gives the same code.
         packet.scale = (random_fraction() * 0.0f + 195.0f) * 0.001f;
         packet.zero = 0.0f;
         if (valid) {
@@ -183,7 +183,7 @@ void func_1515B21C(TimedEffect *arg0) {
 
 void screen_effect_send_event(s16 *arg0, u8 arg1, s16 arg2);
 
-void func_1515B5F4(s16 arg0) {
+void screen_liquid_splats_remove(s16 arg0) {
     struct {
         s16 sp1C;
         s16 pad1E;
@@ -199,16 +199,16 @@ typedef struct {
     f32 pad14;
 } Game188440Motion;
 
-void func_1515B62C(ScreenEffect *arg0, s16 *arg1, u8 arg2) {
+void screen_liquid_splat_event(ScreenEffect *arg0, s16 *arg1, u8 arg2) {
     if ((arg2 == 0xB) && (((Game188440Motion *)(arg0 + 1))->owner == *arg1)) {
         effect_destroy(arg0);
     }
 }
 void *memcpy(void *, const void *, u32);
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 f32 random_fraction(void);
 
-void func_1515B674(s16 arg0) {
+void screen_liquid_splats_create(s16 arg0) {
     s16 count;
     ScreenEffectParams particle;
     ScreenEffect *result;
@@ -247,7 +247,7 @@ void func_1515B674(s16 arg0) {
         motion.scale = (random_fraction() * 301.0f + 94.0f) * 0.01f;
         particle.x = random_fraction() * 200.0f + -100.0f;
         particle.y = random_fraction() * 148.0f + -100.0f;
-        particle.texture = gLiquidSplatTextureCallbacks[func_151D8E20()]();
+        particle.texture = gLiquidSplatTextureCallbacks[liquid_get_level_kind()]();
         particle.timer = (random_u32() % 51U) + 50;
         particle.env[3] = (random_u32() % 101U) + 100;
         if (random_u32() & 1) particle.flags |= 2;
@@ -260,10 +260,10 @@ void func_1515B674(s16 arg0) {
 }
 
 void underwater_bubble_emitter_create(s16 arg0);
-void func_1515B5F4(s16 arg0);
-void func_1515B674(s16 arg0);
+void screen_liquid_splats_remove(s16 arg0);
+void screen_liquid_splats_create(s16 arg0);
 
-s32 func_1515B994(ScreenEffect *arg0) {
+s32 screen_liquid_splat_update(ScreenEffect *arg0) {
         Game188440Motion *motion = (Game188440Motion *)(arg0 + 1);
     f32 previous;
 
@@ -276,18 +276,18 @@ s32 func_1515B994(ScreenEffect *arg0) {
 void func_1515BA10(s32 arg0) {
 
 }
-void func_1515BA1C(s16 arg0) {
+void camera_water_stay(s16 arg0) {
     underwater_bubble_emitter_create(arg0);
 }
 void func_1515BA48(s32 arg0) {
 
 }
-void func_1515BA54(s16 arg0) {
-    func_1515B674(arg0);
+void camera_water_leave(s16 arg0) {
+    screen_liquid_splats_create(arg0);
 }
-void func_1515BA80(s16 arg0) {
-    func_1515B5F4(arg0);
+void camera_water_enter_at_once(s16 arg0) {
+    screen_liquid_splats_remove(arg0);
 }
-void func_1515BAAC(s16 arg0) {
-    func_1515B5F4(arg0);
+void camera_water_enter(s16 arg0) {
+    screen_liquid_splats_remove(arg0);
 }

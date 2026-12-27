@@ -30,7 +30,7 @@ void *muzzle_flash_create(s32, u8, s32, s32, f32 *, s16, u8, f32, s32, u8, s32, 
 s32 bullet_create(f32 *, f32 *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8,
                   u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-s32 func_150EBEC0(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
+s32 actor_fire_scattered_bullet(Actor *arg0, s32 arg1, s32 arg2, s32 group) {
     s32 value;
     Vec3f start;
     Vec3f direction;

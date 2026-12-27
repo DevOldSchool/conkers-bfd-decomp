@@ -946,7 +946,7 @@ matched example to compare against.
 - **Named pointer in v0.** `lw v0,X(a0)` used as a base, followed by
   `li v0,1` for the return value, comes from a named pointer local
   (`data = state->field_28;`) rather than a chained expression
-  (`func_15163B98`; matched siblings `func_151BC580`, `func_151C9B30`).
+  (`func_15163B98`; matched siblings `func_151BC580`, `light_effect_joint_test_neutral_expression`).
 - **Display-list commands.** `or v1,a0,zero ... addiu a0,a0,8 ... or v0,a0,zero`
   is a GBI-style block on `arg0++` with a `u64`-aligned command union:
   `{ Cmd *command = arg0++; command->words.word0 = ...; } return arg0;`
@@ -954,9 +954,9 @@ matched example to compare against.
 - **Local types and -g3 slots.** Widening an m2c `u8` temporary to `s32` can fix
   register allocation (`func_15113180`). When only byte-local stack offsets
   differ, compare `probe --layout` with the raw offsets and reorder the named
-  locals or change their widths (`func_151B2100`). Declaring the loop pointer
+  locals or change their widths (`reins_update`). Declaring the loop pointer
   inside the loop body opens a -g3 scope that keeps stores before the
-  induction-variable increments (`func_151B1918`).
+  induction-variable increments (`bite_blood_clear_points`).
 
 - **Typed members instead of offset casts.** `arg0->count` and
   `*(s16 *)(arg0 + 2)` load the same halfword but are different expression
@@ -996,7 +996,7 @@ matched example to compare against.
 - **Unfolded flag constants.** `x | 0x10 | 0x80 | 0x100 | 0x200` takes one
   temporary per constant even though the assembler merges them into a single
   `ori`. A reference whose temporaries skip numbers around a flag expression
-  was written with the constants apart (`func_151CC524`; `probe --asm` shows
+  was written with the constants apart (`sight_create_angle_scales`; `probe --asm` shows
   the separate instructions).
 - **Direct re-reads.** m2c names every loaded value. Each named local takes a
   `-g3` home and a register for its whole scope, so a reference that reloads a

@@ -147,12 +147,12 @@ typedef struct Game14D110Camera {
      (kind) == 0x15 || (kind) == 0x26 || (kind) == 0x3A)
 
 void math_wrap_degrees_in_place(f32 *);
-void func_151216F8(Camera *);
-void func_151C9BA0(Camera *, s32);
+void camera_set_aim_offsets(Camera *);
+void sight_create_for_action(Camera *, s32);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_1511FC60(Game14D110Camera *camera) {
+void camera_start_aim(Game14D110Camera *camera) {
     Game14D110State *turn = &camera->turn;
     s32 kind;
 
@@ -185,7 +185,7 @@ void func_1511FC60(Game14D110Camera *camera) {
     if (CAMERA_KIND_IS_SPECIAL(kind)) {
         turn->unk_38 = 0.0f;
         turn->unk_3C = 0.0f;
-        func_151C9BA0((Camera *)camera, kind);
+        sight_create_for_action((Camera *)camera, kind);
         camera->unk_84C = 1;
     } else if (kind == 2 || kind == 0x13) {
         turn->unk_38 = 0.0f;
@@ -203,7 +203,7 @@ void func_1511FC60(Game14D110Camera *camera) {
             turn->unk_3C = 0.0f;
         }
     }
-    func_151216F8((Camera *)camera);
+    camera_set_aim_offsets((Camera *)camera);
     math_wrap_degrees_in_place(&turn->angle);
     if (turn->field4C != 0) {
         turn->unk_38 = turn->unk_50;
@@ -257,22 +257,22 @@ void func_1511FC60(Game14D110Camera *camera) {
 
 void math_wrap_degrees_in_place(f32 *);
 f32 math_angle_difference(f32, f32);
-void func_150491EC(void *, void *, void *);
+void vector_get_direction(void *, void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void math_spring_angle_to_target(f32 *, f32, f32 *, f32, f32, f32);
 void actor_fade(Actor *, u8, u8, u8, u8);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_151218C4(Camera *);
-void func_15123A54(void *);
-void func_15125594(void *);
-void func_1512E140(void *);
-void func_151C9ED4(void *);
+void camera_check_aim_release(Camera *);
+void camera_update_distance(void *);
+void camera_update_angles(void *);
+void camera_update_height(void *);
+void sight_remove(void *);
 f32 cosf(f32);
 f32 sinf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-void func_15120158(Game14D110Camera *arg0) {
+void camera_move_aim(Game14D110Camera *arg0) {
     Game14D110State *turn = &arg0->turn;
     f32 height;
     f32 distance;
@@ -312,7 +312,7 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             arg0->targetVerticalOffset = 20.0f;
             arg0->targetSideOffset = 0.0f;
-            func_151216F8((Camera *)arg0);
+            camera_set_aim_offsets((Camera *)arg0);
         }
     }
     arg0->unk_35C = arg0->baseY = arg0->lookAt.y;
@@ -403,11 +403,11 @@ void func_15120158(Game14D110Camera *arg0) {
         }
         if (CAMERA_KIND_IS_SPECIAL(kind)) {
             if (arg0->unk_84C == 0) {
-                func_151C9BA0((Camera *)arg0, kind);
+                sight_create_for_action((Camera *)arg0, kind);
                 arg0->unk_84C = 1;
             }
         } else if (arg0->unk_84C != 0) {
-            func_151C9ED4(arg0);
+            sight_remove(arg0);
             arg0->unk_84C = 0;
         }
         if (kind != 0xD) {
@@ -507,7 +507,7 @@ void func_15120158(Game14D110Camera *arg0) {
         } else {
             turn->unk_40 = turn->unk_3C;
         }
-        func_151218C4((Camera *)arg0);
+        camera_check_aim_release((Camera *)arg0);
     } else if (arg0->unk_73C == 3) {
         f32 difference;
 
@@ -572,10 +572,10 @@ void func_15120158(Game14D110Camera *arg0) {
     arg0->unk_3D4->unk_148.z += turn->unk_14;
     arg0->unk_3D4->unk_13C.x += turn->unk_0C;
     arg0->unk_3D4->unk_13C.z += turn->unk_14;
-    func_150491EC(&arg0->unk_3D4->unk_13C, &arg0->unk_3D4->unk_148, &arg0->unk_3D4->unk_130);
-    func_15123A54(arg0);
-    func_1512E140(arg0);
-    func_15125594(arg0);
+    vector_get_direction(&arg0->unk_3D4->unk_13C, &arg0->unk_3D4->unk_148, &arg0->unk_3D4->unk_130);
+    camera_update_distance(arg0);
+    camera_update_height(arg0);
+    camera_update_angles(arg0);
 }
 
 typedef struct {
@@ -605,7 +605,7 @@ typedef struct Game14D110Actor {
 f32 sinf(f32);
 f32 cosf(f32);
 
-void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
+void player_update_aim_view(Game14D110Actor *arg0, u16 *arg1) {
     Game14D110Aim *aim;
     s32 kind;
     Vec3f destination;
@@ -644,7 +644,7 @@ void func_15121490(Game14D110Actor *arg0, u16 *arg1) {
     }
 }
 
-void func_151216F8(Camera *arg0) {
+void camera_set_aim_offsets(Camera *arg0) {
     s32 temp_v0;
 
     temp_v0 = arg0->actorContext;
@@ -701,9 +701,9 @@ void func_151216F8(Camera *arg0) {
     arg0->targetFocusSideOffset = 0.0f;
 }
 void actor_fade(Actor *, u8, u8, u8, u8);
-void func_151C9ED4(void *);
+void sight_remove(void *);
 
-void func_151218C4(Camera *arg0) {
+void camera_check_aim_release(Camera *arg0) {
     Game14D110State *turn = &((Game14D110Camera *)arg0)->turn;
 
     if (arg0->controller->button & 0x10) {
@@ -731,7 +731,7 @@ void func_151218C4(Camera *arg0) {
     actor_fade(arg0->actor, 2, 0xFF, 0x20,
                   arg0->viewIndex);
     if (arg0->aimOnTarget != 0) {
-        func_151C9ED4(arg0);
+        sight_remove(arg0);
         arg0->aimOnTarget = 0;
     }
 }

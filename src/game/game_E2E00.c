@@ -21,8 +21,8 @@ typedef struct GameE2E00Owner5950 {
 } GameE2E00Owner5950;
 
 f32 random_fraction(void);
-void func_150B5A3C(void *, u8, s32);
-void func_150B60E0(Actor *, f32 *);
+void spark_trail_burst_create(void *, u8, s32);
+void actor_get_joint_5_point(Actor *, f32 *);
 
 /* Five values for each spawn kind of func_150B648C of game_E3900: three factors and two integers. The reader does
  * not bound the kind; three rows each are what fits up to the next table. No function of this unit reads them;
@@ -36,7 +36,7 @@ const s16 D_8009FC84[3] = { 30, 70, 70 };
 /* The reader passes the low half of the word. */
 const s32 D_8009FC8C[3] = { 20, 50, 50 };
 
-void func_150B5950(GameE2E00Owner5950 *arg0) {
+void actor_spark_bursts_update(GameE2E00Owner5950 *arg0) {
     // RULE-EXCEPTION: frame, the reference reserves a home at sp+0x34 that no instruction touches; without this local the frame is 0x30 not 0x38 (score 61); an unused or once-used roll also scores 0
     f32 roll;
     f32 position[3];
@@ -53,12 +53,12 @@ void func_150B5950(GameE2E00Owner5950 *arg0) {
             position[0] = target->x_position;
             position[1] = target->y_position;
             position[2] = target->z_position;
-            func_150B5A3C(position, arg0->field_C, arg0->group);
+            spark_trail_burst_create(position, arg0->field_C, arg0->group);
         }
         roll = random_fraction();
         if (roll < 0.10824f) {
-            func_150B60E0(target, position);
-            func_150B5A3C(position, arg0->field_C, arg0->group);
+            actor_get_joint_5_point(target, position);
+            spark_trail_burst_create(position, arg0->field_C, arg0->group);
         }
     }
 }
@@ -67,7 +67,7 @@ void func_150B5E34(void *, u8, s32);
 void func_150B6000(Vec3f *, u8, s32);
 void colored_trail_emit(Game152B38Config *, u8, s32);
 
-void func_150B5A3C(void *arg0, u8 arg1, s32 group) {
+void spark_trail_burst_create(void *arg0, u8 arg1, s32 group) {
     Game152B38Config descriptor;
 
     descriptor.countBase = 5;
@@ -127,7 +127,7 @@ void func_150B5A3C(void *arg0, u8 arg1, s32 group) {
     func_150B6000(arg0, arg1, group);
 }
 
-void func_150B5C38(void *arg0, u8 arg1, s32 group) {
+void spark_trail_burst_create_large(void *arg0, u8 arg1, s32 group) {
     Game152B38Config descriptor;
 
     descriptor.countBase = 0xD;
@@ -258,6 +258,6 @@ void func_150B6000(Vec3f *arg0, u8 arg1, s32 group) {
 /* Call context: matrix_transform_offset: unique active project prototype */
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void func_150B60E0(Actor *arg0, f32 *arg1) {
+void actor_get_joint_5_point(Actor *arg0, f32 *arg1) {
     matrix_transform_offset(&D_8009FC30.x, arg1, (s32)&arg0->jointMatrices[5]);
 }

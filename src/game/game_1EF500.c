@@ -999,7 +999,7 @@ typedef struct Game1EF500TimedOwner {
     Game1EF500TimedEmitter emitter;
 } Game1EF500TimedOwner;
 
-void func_151C4644(Game1EF500TimedOwner *arg0) {
+void bullet_sweep_emitter_update(Game1EF500TimedOwner *arg0) {
     u8 *object;
     f32 values[17];
     Game1EF500TimedEmitter *emitter;

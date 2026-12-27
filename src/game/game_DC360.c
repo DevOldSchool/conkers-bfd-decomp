@@ -9,7 +9,7 @@
 
 f32 random_fraction(void);
 
-void func_150AEEB0(Actor *arg0, u8 arg1) {
+void actor_create_trail_ring_burst(Actor *arg0, u8 arg1) {
     TrailEffectParams spawn;
     TrailMotionParams motion;
     s32 count;

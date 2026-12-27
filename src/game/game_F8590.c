@@ -64,7 +64,7 @@ void camera_shake(Camera *, s32, s32);
 f32 random_fraction(void);
 void *memcpy(void *, const void *, u32);
 s32 func_1518ABD0(void *, void *, u8);
-void func_1514C678(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, u8 *, u8);
+void arc_run_point_callback(f32, f32, f32, f32, s16, s16, s16, u8, s32, f32, u8 *, u8);
 
 void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2) {
     f32 position[3];
@@ -93,9 +93,9 @@ void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2) {
     camera_shake(&gCameras[D_800BE9E8], 7, 1);
     explosion_rumble_create(position, 1502.0f, 3000.0f, 0.00033333333f, 0xC, 0xF, 0xFF, 0);
     {
-        void func_150CCD90(f32, f32 *, f32 *, f32 *);
+        void dust_get_color_at_z(f32, f32 *, f32 *, f32 *);
 
-        func_150CCD90(position[2], &red, &green, &blue);
+        dust_get_color_at_z(position[2], &red, &green, &blue);
         r = red;
         g = green;
         b = blue;
@@ -163,13 +163,13 @@ void func_150CB1F4(Actor *arg0, s32 arg1, s32 arg2) {
         }
     }
     count = (random_u32() & 0xF) + 0xA;
-    func_1514C678(position[0], position[1], position[2], (random_fraction() * 59.0f) + 80.0f,
+    arc_run_point_callback(position[0], position[1], position[2], (random_fraction() * 59.0f) + 80.0f,
                   0, 0xFF, count, 0xE, 0, 0.0f, NULL, 0xFF);
     sparks = (random_u32() & 0xF) + 5;
     sparkColor[0] = r;
     sparkColor[1] = g;
     sparkColor[2] = b;
-    func_1514C678(position[0], position[1], position[2], (random_fraction() * 59.0f) + 70.0f,
+    arc_run_point_callback(position[0], position[1], position[2], (random_fraction() * 59.0f) + 70.0f,
                   0, 0xFF, sparks, 0xF, 0, 0.0f, sparkColor, 0xFF);
 }
 s32 func_150CB7CC(QuadEffect *arg0) {

@@ -40,7 +40,7 @@ s32 actor_get_fragment_effect_profile_index(void *);
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 
-/* The point of func_151B01B8's effect in the space of its joint.
+/* The point of bite_blood_burst_create's effect in the space of its joint.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 static const f32 D_800AA120[3] = { 0.0f, -12.0f, 96.0f };
@@ -50,7 +50,7 @@ static const f32 D_800AA120[3] = { 0.0f, -12.0f, 96.0f };
  * position/transform. Model bytes 83/165 or an absent arg1 select profile 4
  * locally, before the descriptor-variant checks.
  */
-void func_151B01B8(Actor *arg0, Actor *arg1) {
+void bite_blood_burst_create(Actor *arg0, Actor *arg1) {
     Game153CCCConfig config;
     Game17CAF0AngleRanges angles;
     u8 shade;
@@ -107,7 +107,7 @@ s32 collision_find_ground(f32 *, u16, f32, void *);
 void *ground_stain_create_growing(f32, f32, u8, u8, s16, s32, void *, u8, u8, u8, s32);
 void liquid_splat_create(u8, f32, u8, void *, f32 *, s16, u8, u8, u8, u8, s32);
 
-void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
+void actor_create_wide_splatter(Game1DD500Source *arg0, u8 arg1, s32 group) {
     Game153CCCConfig config;
     Game17CAF0AngleRanges angles;
     Game71820Hit hit;
@@ -174,7 +174,7 @@ void func_151B03B8(Game1DD500Source *arg0, u8 arg1, s32 group) {
             if (random_u32() & 1) {
                 liquid_splat_create(0, random_fraction() * 4.5f + 15.0f, random_fraction() * 100 + 155, probe.points, &pos.x, 0x64, 0, 1, 0, arg1, group);
             } else {
-                func_151DAB58(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
+                liquid_splash_sprite_create(0, random_fraction() * 5.9f + 6.1f, random_fraction() * 100 + 155, &pos.x, 1, arg1, group);
             }
             count--;
             if (count == 0) {
@@ -242,7 +242,7 @@ typedef struct Game1DD500Packet {
     u8 kind;
 } Game1DD500Packet;
 
-void *func_151B09BC(Actor *arg0, Actor *arg1, s16 arg2, u8 arg3, s32 group) {
+void *bite_blood_create(Actor *arg0, Actor *arg1, s16 arg2, u8 arg3, s32 group) {
     TimedEffect *result;
     Game1DD500Packet packet;
     s32 classification;
@@ -301,9 +301,9 @@ typedef struct Game1DD500Mount {
 } Game1DD500Mount; /* size 0x10 */
 
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
-void func_151B1918(TimedEffect *);
+void bite_blood_clear_points(TimedEffect *);
 
-/* Joint and joint-space point of the eleven nodes of func_151B0B88's list. */
+/* Joint and joint-space point of the eleven nodes of bite_blood_update's list. */
 static const Game1DD500Mount D_800AA12C[11] = {
     { 5, { 0.0f, -10.0f, 159.0f } },
     { 5, { 34.0f, -8.0f, 145.0f } },
@@ -333,7 +333,7 @@ static const Game1DD500Mount D_800AA1DC[11] = {
     { 5, { -72.0f, 10.0f, 3.0f } },
 };
 
-void func_151B0B88(TimedEffect *arg0) {
+void bite_blood_update(TimedEffect *arg0) {
     Game1DD500Packet *list = (Game1DD500Packet *)(arg0 + 1);
     u8 failed;
 
@@ -458,7 +458,7 @@ void func_151B0B88(TimedEffect *arg0) {
         } else {
         clear:
             if (list->count != 0) {
-                func_151B1918(arg0);
+                bite_blood_clear_points(arg0);
             }
         }
     }
@@ -515,7 +515,7 @@ s32 func_151B118C(BeamEffect *arg0) {
                 liquid_splat_create(motion->field25, effectSize * 1.7f, arg0->alpha, arg0->ground.points,
                               effectPosition, 0x64, 0, 1, 0, arg0->unk_0C, arg0->link.group);
             } else {
-                func_151DAB58(motion->field25, effectSize * 0.68f, arg0->alpha, effectPosition, 1,
+                liquid_splash_sprite_create(motion->field25, effectSize * 0.68f, arg0->alpha, effectPosition, 1,
                               arg0->unk_0C, arg0->link.group);
             }
             alive = 0;
@@ -621,7 +621,7 @@ s32 func_151B1828(BeamEffect *arg0) {
     return 1;
 }
 
-void func_151B1918(TimedEffect *arg0) {
+void bite_blood_clear_points(TimedEffect *arg0) {
     Game1DD500Packet *list;
     s32 i;
 
@@ -639,7 +639,7 @@ void func_151B1918(TimedEffect *arg0) {
         entry->next = NULL;
     }
 }
-void func_151B19A4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void bite_blood_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Actor *actor;
     EffectOwner *owner;
 
@@ -664,13 +664,13 @@ void func_151B19A4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_151B1918(TimedEffect *);
+void bite_blood_clear_points(TimedEffect *);
 
-void func_151B1A58(TimedEffect *arg0) {
-    func_151B1918(arg0);
+void bite_blood_free_later(TimedEffect *arg0) {
+    bite_blood_clear_points(arg0);
     timed_effect_free_later(arg0);
 }
-void func_151B1A84(TimedEffect *arg0) {
-    func_151B1918(arg0);
+void bite_blood_free(TimedEffect *arg0) {
+    bite_blood_clear_points(arg0);
     timed_effect_free(arg0);
 }

@@ -11,7 +11,7 @@
 void bzero(void *, s32);
 void func_1516865C(void *, u8, u8, u8, u8);
 
-/* The payload of the timed effect whose end func_15193390 handles. */
+/* The payload of the timed effect whose end drip_emitter_expire handles. */
 typedef struct Game1C0840Place {
     s16 x;
     s16 y;
@@ -20,7 +20,7 @@ typedef struct Game1C0840Place {
     u8 unk_08;
 } Game1C0840Place;
 
-void func_15193390(TimedEffect *arg0) {
+void drip_emitter_expire(TimedEffect *arg0) {
     Game1C0840Place *pos = (Game1C0840Place *)(arg0 + 1);
     s16 height;
     Game1944C0SpritePacket packet;

@@ -437,7 +437,7 @@ typedef struct Game183640Timers {
     s16 left;
 } Game183640Timers;
 
-void func_15156B54(TimedEffect *arg0) {
+void sparking_walls_update(TimedEffect *arg0) {
     u32 index;
     u32 row;
     Game183640Timers *timers;
@@ -447,15 +447,15 @@ void func_15156B54(TimedEffect *arg0) {
     if (((Game183640Timers *)(arg0 + 1))->left < 0) {
         row = random_u32() % 3U;
         index = random_u32() % 10U;
-        if (D_800DCA30[row][index].x != 0.0f && D_800DCA30[row][index].y != 0.0f && D_800DCA30[row][index].z != 0.0f) {
-            func_15156D24(&D_800DCA30[row][index], arg0->unk_0C);
+        if (gSparkingWallPoints[row][index].x != 0.0f && gSparkingWallPoints[row][index].y != 0.0f && gSparkingWallPoints[row][index].z != 0.0f) {
+            func_15156D24(&gSparkingWallPoints[row][index], arg0->unk_0C);
             light.flags = 3;
             light.updateCallback = -1;
             light.timer = random_u32() % 11U + 5;
             light.callbackSet = 0;
-            position[0] = D_800DCA30[row][index].x;
-            position[1] = D_800DCA30[row][index].y;
-            position[2] = D_800DCA30[row][index].z;
+            position[0] = gSparkingWallPoints[row][index].x;
+            position[1] = gSparkingWallPoints[row][index].y;
+            position[2] = gSparkingWallPoints[row][index].z;
             light_effect_create(&light, position, random_u32() % 156U + 0x64,
                          0xFF, 0xFF, 0xFF, 0xFF, 0, 0, arg0->unk_0C, arg0->link.group);
         }

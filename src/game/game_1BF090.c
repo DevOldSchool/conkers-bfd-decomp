@@ -56,7 +56,7 @@ typedef struct Game1BF090Payload {
 void collision_get_actor_ground(void *, void *);
 void *memcpy(void *, const void *, u32);
 
-s32 func_15191BE0(Actor *owner, Vec3f *arg1, u8 arg2,
+s32 actor_liquid_stream_create(Actor *owner, Vec3f *arg1, u8 arg2,
                   f32 start, f32 end, s16 arg5, f32 scaleX, f32 scaleY,
                   s16 arg8, s16 arg9, u8 arg10, u8 arg11, f32 scaleZ,
                   f32 arg13, f32 arg14, u8 arg15, u8 arg16, s32 group) {
@@ -98,7 +98,7 @@ s32 func_15046F84(f32 *, u16, f32, void *);
 void *func_1519203C(Vec3f *, Vec3f *, f32, s32, s32,
                     s32, f32, s32, f32, struct Game1BF090Packed *, s32, s32, s32);
 
-void func_15191D54(u8 *arg0) {
+void actor_liquid_stream_update(u8 *arg0) {
     f32 limit;
     f32 height;
     Vec3f position;
@@ -344,11 +344,11 @@ s32 func_1519257C(s32 arg0, s32 arg1) {
     return var_v1;
 }
 
-s32 func_15191BE0(Actor *, Vec3f *, u8, f32, f32, s16,
+s32 actor_liquid_stream_create(Actor *, Vec3f *, u8, f32, f32, s16,
                   f32, f32, s16, s16, u8, u8, f32, f32, f32,
                   u8, u8, s32);
 
-s32 func_151925C4(Actor *owner, s16 arg1, u8 arg2, s32 group) {
+s32 actor_start_liquid_stream(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     s32 kind;
     s32 result;
     u8 mode;
@@ -377,7 +377,7 @@ s32 func_151925C4(Actor *owner, s16 arg1, u8 arg2, s32 group) {
         break;
     }
     if (kind != -1) {
-        result = func_15191BE0(owner, (Vec3f *)&D_800A8030[kind],
+        result = actor_liquid_stream_create(owner, (Vec3f *)&D_800A8030[kind],
                                D_800A8060[kind], D_800A8064[kind],
                                D_800A8074[kind], arg1,
                                D_800A8084[kind], D_800A8094[kind],
@@ -388,6 +388,6 @@ s32 func_151925C4(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     }
     return result;
 }
-void func_1519277C(s32 arg0, s32 arg1, u8 arg2) {
+void actor_liquid_stream_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }

@@ -271,7 +271,7 @@ typedef struct GameF3BA0ParticleState {
 } GameF3BA0ParticleState;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 /* This unit's complete .data section, a zero vector at 0x800887E0 plus
  * end-of-object padding to 0x800887F0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
@@ -310,7 +310,7 @@ s32 func_150C6D90(void *owner) {
     query.coordinates[2] = position.coordinates[2];
     if (func_15045800(query.coordinates, 0, position.coordinates[1] - 200.0f,
                       &((ActorStateEffect *)owner)->ground) != 0) {
-        color = func_151D8E20();
+        color = liquid_get_level_kind();
         query.coordinates[1] = *(f32 *)(&((ActorStateEffect *)owner)->ground);
         scale = random_fraction() * 100.0f + 200.0f;
         state.owner = owner;

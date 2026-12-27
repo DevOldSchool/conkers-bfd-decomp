@@ -16,17 +16,17 @@
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 
-/* Offset of the light that func_150F9BB0 attaches. */
+/* Offset of the light that twin_jets_create_timed attaches. */
 const Vec3f D_800A1CC0 = { 0.0f, -8.0f, -85.0f };
 
-/* Joint-space ends of the two lines that func_150FA1B8 transforms. */
+/* Joint-space ends of the two lines that twin_jets_update_timed transforms. */
 const Vec3f D_800A1CCC = { 24.0f, -8.0f, -85.0f };
 const Vec3f D_800A1CD8 = { -24.0f, -8.0f, -85.0f };
 const Vec3f D_800A1CE4 = { 30.0f, -70.0f, -85.0f };
 const Vec3f D_800A1CF0 = { -30.0f, -70.0f, -85.0f };
 
-/* Joint-space spray positions; func_150FA520 takes the row its caller names, and game_981E0 names 0, 1 and 2. */
-const Vec3f D_800A1CFC[3] = {
+/* Joint-space spray positions; actor_create_joint_5_splash takes the row its caller names, and game_981E0 names 0, 1 and 2. */
+const Vec3f gJoint5SplashOffsets[3] = {
     { -31.0f, -6.0f, 24.0f },
     { 31.0f, -6.0f, 24.0f },
     { 1.0f, -51.0f, 53.0f },
@@ -77,7 +77,7 @@ typedef struct Game127060BurstGlowShape {
     u8 pad5A[2];
 } Game127060BurstGlowShape;
 
-void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
+void twin_jets_create_timed(Actor *arg0, u8 arg1, s32 group) {
     TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
@@ -235,7 +235,7 @@ void func_150F9BB0(Actor *arg0, u8 arg1, s32 group) {
 }
 void matrix_transform_offsets(const f32 **, f32 **, s32, s32);
 
-void func_150FA1B8(TimedEffect *effect) {
+void twin_jets_update_timed(TimedEffect *effect) {
     Actor *owner;
     Game127060BurstData *group;
     Vec3f first[2];
@@ -321,7 +321,7 @@ void func_150FA1B8(TimedEffect *effect) {
 }
 void light_set_ambient(s32, s32, s32, u8);
 
-void func_150FA468(TimedEffect *arg0, s32 arg1, u8 arg2) {
+void ambient_switched_light_event(TimedEffect *arg0, s32 arg1, u8 arg2) {
     if (arg2 == 0x4C) {
         arg0->tickCallback = -1;
         light_set_ambient(0, 0, 0, 0xFF);
@@ -372,14 +372,14 @@ void *memcpy(void *, const void *, u32);
 void spark_burst_create(void *, u8, s32);
 f32 random_fraction(void);
 
-void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
+void actor_create_joint_5_splash(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     Vec3f position;
     Game71820Hit hit;
 
     if (!arg0->jointMatrices) {
         return;
     }
-    matrix_transform_offset(&D_800A1CFC[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
+    matrix_transform_offset(&gJoint5SplashOffsets[arg1].x, &position.x, (s32)&arg0->jointMatrices[5]);
     collision_get_actor_ground(&hit, arg0);
     {
         Game153CCCConfig spray;
@@ -495,19 +495,19 @@ void func_150FA520(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
  * game_3B920 also clears it.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u8 D_80088B60 = 0;
+u8 gZoneDriftingModelEmitterStarted = 0;
 
-void func_150FAA40(u8 arg0, s32 group) {
+void zone_drifting_model_emitter_create(u8 arg0, s32 group) {
     struct { Zone *first; Zone *second; f32 value; } packet;
     TimedEffect *temp_v0;
 
-    if (D_80088B60 == 0) {
+    if (gZoneDriftingModelEmitterStarted == 0) {
         packet.first = &gZones[35];
         packet.second = &gZones[34];
         packet.value = 0.0f;
         temp_v0 = timer_callback_object_create(0x12C, -1, 0x57, -1, 0, 0x46, 0xC, (s32)arg0, group);
         if (temp_v0 != 0) {
-            D_80088B60 = 1;
+            gZoneDriftingModelEmitterStarted = 1;
         }
         if (temp_v0 != 0) {
             memcpy(temp_v0 + 1, &packet, 0xCU);
@@ -522,7 +522,7 @@ typedef struct Game127060Emission {
 
 f32 random_fraction(void);
 void zone_random_point(Zone *, void *);
-void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
+void drifting_model_create(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 typedef struct Game127060Emitter {
     u8 unk_0;
     u8 group;
@@ -535,7 +535,7 @@ typedef struct Game127060Emitter {
 
 #define RAND_RANGE(min, range) (random_fraction() * (range) + (min))
 
-void func_150FAAEC(Game127060Emitter *arg0) {
+void zone_drifting_model_emitter_update(Game127060Emitter *arg0) {
     ParticleChoices *choices;
     Vec3f first;
     Vec3f second;
@@ -549,10 +549,10 @@ void func_150FAAEC(Game127060Emitter *arg0) {
         do {
             zone_random_point(emission->first, &first);
             zone_random_point(emission->second, &second);
-            choices = &D_80088B20[1];
+            choices = &gDriftingModelChoices[1];
             index = (random_u32() % choices->count) & 0xFF;
             duration = RAND_RANGE(30.0f, 25.0f);
-            func_150F4570(&first, &second, choices->kinds[index], duration, 1.0f / duration,
+            drifting_model_create(&first, &second, choices->kinds[index], duration, 1.0f / duration,
                          choices->scales[index] * RAND_RANGE(1, 1),
                          1, random_u32() % 3U + 750, arg0->unk_C, arg0->group);
             emission->count -= 1.0f;
@@ -560,7 +560,7 @@ void func_150FAAEC(Game127060Emitter *arg0) {
     }
 }
 
-void func_150FACE4(void *arg0, s32 arg1, u8 arg2) {
+void zone_drifting_model_emitter_event(void *arg0, s32 arg1, u8 arg2) {
     if ((arg2 == 0x4E) || (arg2 == 0x4F)) {
         effect_destroy(arg0);
     }

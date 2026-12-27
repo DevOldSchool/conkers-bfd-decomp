@@ -190,7 +190,7 @@ typedef struct Game1B6DB0TrailPayload {
     f32 height;
 } Game1B6DB0TrailPayload;
 
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 void liquid_ripple_create(s32, f32, s16, s32, f32 *, u8, s32);
 f32 random_fraction(void);
 
@@ -208,7 +208,7 @@ s32 func_15189EBC(TrailEffect *arg0) {
             position[0] = points[arg0->tail].position.x;
             position[1] = payload->height;
             position[2] = points[arg0->tail].position.z;
-            liquid_ripple_create(func_151D8E20() & 0xFF, payload->motion.width * 6.0f,
+            liquid_ripple_create(liquid_get_level_kind() & 0xFF, payload->motion.width * 6.0f,
                           payload->motion.alpha, 0, position, arg0->unk_0C,
                           arg0->link.group);
         }

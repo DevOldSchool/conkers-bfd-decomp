@@ -24,7 +24,7 @@ typedef struct Game3F560Descriptor {
 
 void *memcpy(void *, const void *, u32);
 
-void func_150120B0(s32 arg0) {
+void zone_ambient_start_switched_light(s32 arg0) {
     u8 *temp_v0;
     f32 values[8];
 

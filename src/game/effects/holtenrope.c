@@ -673,7 +673,7 @@ s32 func_151B498C(s32 arg0, u32 *arg1, u32 *arg2, u32 *arg3, u32 *arg4, u32 *arg
     *arg13 = 0x2B;
     return 1;
 }
-void func_1502EC34(Actor *, s32 *, s32 *, s32 *, s32 *);
+void actor_get_tint(Actor *, s32 *, s32 *, s32 *, s32 *);
 
 u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
                  u32 *arg4, u32 *arg5, u32 *arg6, u32 *arg7,
@@ -690,7 +690,7 @@ u8 func_151B4A14(void *arg0, u32 *arg1, u32 *arg2, u32 *arg3,
     s32 value3;
 
     result = 1;
-    func_1502EC34(target, &value0, &value1, &value2, &value3);
+    actor_get_tint(target, &value0, &value1, &value2, &value3);
     if (target->unk_A4 & 1) {
         *arg1 = 0x200005;
         *arg2 = 0x60600;

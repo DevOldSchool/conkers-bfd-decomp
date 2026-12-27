@@ -281,23 +281,23 @@ void screen_effect_send_event(s32 arg0, u8 arg1) {
 
 typedef void (*Game182140Event)(void *, s32, u8);
 
-s32 func_15134CEC(void *);
-s32 func_1515B994(ScreenEffect *);
-s32 func_15135BF8(ScreenEffect *);
-void func_151CB510(void *);
-s32 func_151CB970(ScreenEffect *);
+s32 blood_screen_drip_update(void *);
+s32 screen_liquid_splat_update(ScreenEffect *);
+s32 blood_screen_splat_update(ScreenEffect *);
+void sight_update_alpha(void *);
+s32 sight_update_side_sprite(ScreenEffect *);
 s32 func_150AFBF4(ScreenEffect *);
-s32 func_151CBBE0(u8 *);
-s32 func_151CBC60(ScreenEffect *);
-s32 func_151CC77C(void *);
+s32 sight_update_zoom_marker(u8 *);
+s32 sight_update_zoom_bar(ScreenEffect *);
+s32 sight_update_angle_scale(void *);
 s32 func_150BE1C4(void *);
-void func_151CD224(ScreenEffect *);
+void sight_update_panel(ScreenEffect *);
 s32 func_150CF800(void *);
 s32 func_150CFC60(ScreenEffect *);
 s32 func_150FB2E0(void *);
-void func_1515B62C(void *, s16 *, u8);
+void screen_liquid_splat_event(void *, s16 *, u8);
 void func_150CFBEC(u8 *, f32 *, u8);
-void func_151CAACC(ScreenEffect *, EffectEvent *, u8);
+void sight_event(ScreenEffect *, EffectEvent *, u8);
 
 /*
  * This unit's complete .data section, 0x8008AC70-0x8008AD28 plus end-of-object
@@ -325,29 +325,29 @@ Gfx D_8008AC98[] = {
 
 s32 (*gScreenEffectUpdateCallbacks[])(u8 *, s8) = {
     NULL,
-    (Game182140Callback)func_15134CEC,
-    (Game182140Callback)func_1515B994,
-    (Game182140Callback)func_15135BF8,
-    (Game182140Callback)func_151CB510,
-    (Game182140Callback)func_151CB970,
+    (Game182140Callback)blood_screen_drip_update,
+    (Game182140Callback)screen_liquid_splat_update,
+    (Game182140Callback)blood_screen_splat_update,
+    (Game182140Callback)sight_update_alpha,
+    (Game182140Callback)sight_update_side_sprite,
     (Game182140Callback)func_150AFBF4,
-    (Game182140Callback)func_151CBBE0,
-    (Game182140Callback)func_151CBC60,
-    (Game182140Callback)func_151CC77C,
+    (Game182140Callback)sight_update_zoom_marker,
+    (Game182140Callback)sight_update_zoom_bar,
+    (Game182140Callback)sight_update_angle_scale,
     (Game182140Callback)func_150BE1C4,
-    (Game182140Callback)func_151CD224,
+    (Game182140Callback)sight_update_panel,
     (Game182140Callback)func_150CF800,
     (Game182140Callback)func_150CFC60,
     (Game182140Callback)func_150FB2E0,
 };
 void (*gScreenEffectEventCallbacks[])(void *, s32, u8) = {
     NULL,
-    (Game182140Event)func_1515B62C,
+    (Game182140Event)screen_liquid_splat_event,
     NULL,
     NULL,
     NULL,
     NULL,
     NULL,
-    (Game182140Event)func_151CAACC,
+    (Game182140Event)sight_event,
     (Game182140Event)func_150CFBEC,
 };

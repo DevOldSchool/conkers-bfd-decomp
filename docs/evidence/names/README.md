@@ -12,6 +12,7 @@
 | Actors, their scripts, sound, music and the frame, waiting for review | [Actor and script names](actor_script_names.md) |
 | Effects and the helpers they use, waiting for review | [Effect names](effect_names.md) |
 | Actor events and hits, guns, lights, the race and bots, waiting for review | [Actor, weapon and match names](actor_weapon_match_names.md) |
+| Flames, the camera, timed effects, captions, the sight and blood, waiting for review | [Flame, camera and blood names](flame_camera_blood_names.md) |
 
 The [naming ruling](../../code-rules.md#naming) puts our own conventions first
 (maintainer, 2026-12-26). A label in a ROM is evidence for what a thing is, and

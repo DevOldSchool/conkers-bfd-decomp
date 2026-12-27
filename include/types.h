@@ -704,7 +704,7 @@ struct Actor {
 typedef struct CameraBlend {
     /* 0x0 */ u16 stage;  // 0 no blend, 1 to be set up, 2 running
     /* 0x4 */ Vec3f startLookAt;  // lookAt at the start, taken from focus
-    /* 0x10 */ Vec3f endLookAt;  // lookAt at the end: x and z of the followed actor, y from func_15124C38
+    /* 0x10 */ Vec3f endLookAt;  // lookAt at the end: x and z of the followed actor, y from camera_update_look_at_height
     /* 0x1C */ f32 startDistance;
     /* 0x20 */ f32 startYaw;  // degrees
     u8  pad24[0x4];
@@ -755,7 +755,7 @@ struct Camera {
     /* 0x088 */ s32 unk88[21];
     /* 0x0DC */ s32 motion;
     /* 0x0E0 */ s32 unkE0[21];
-    /* 0x134 */ s32 angleOffsetPreset;  // row of D_800894F0, the settings for pitchOffset and yawOffset
+    /* 0x134 */ s32 angleOffsetPreset;  // row of gCameraAngleOffsetPresets, the settings for pitchOffset and yawOffset
     /* 0x138 */ s32 savedAngleOffsetPreset[21];  // one per save slot
     /* 0x18C */ f32 verticalOffset;  // upward shift of position and lookAt, world units
     /* 0x190 */ f32 targetVerticalOffset;  // value verticalOffset moves to
@@ -791,7 +791,7 @@ struct Camera {
     /* 0x268 */ u8  pad268[0x4];
     /* 0x26C */ f32 slackenFactor;
     /* 0x270 */ u8  pad270[0x2];
-    /* 0x272 */ s16 cameraPointIndex;  // entry of D_800DC020 used by the fixed camera, -1 for none
+    /* 0x272 */ s16 cameraPointIndex;  // entry of gCameraPoints used by the fixed camera, -1 for none
     /* 0x274 */ s16 fixedTransitionStatus;
     /* 0x276 */ u8  pad276[0x2];
     /* 0x278 */ f32 fixedMaxDistance;  // the fixed camera stays put until lookAt is farther away than this
@@ -837,7 +837,7 @@ struct Camera {
     /* 0x398 */ f32 pitchRadians;  // pitch in radians
     /* 0x39C */ f32 yawRadians;  // yaw in radians
     /* 0x3A0 */ f32 viewYawRadians;  // viewYaw in radians
-    /* 0x3A4 */ f32 returnYaw;  // degrees; yaw the camera takes when a scene ends without a blend; -1 at the start of a scene; D_800D2DB0 replaces it when not 999
+    /* 0x3A4 */ f32 returnYaw;  // degrees; yaw the camera takes when a scene ends without a blend; -1 at the start of a scene; gCameraSceneReturnYaw replaces it when not 999
     /* 0x3A8 */ f32 pitchOffset;  // degrees added to the pitch of the view matrix
     /* 0x3AC */ u8  pad3AC[0x8];
     /* 0x3B4 */ f32 followRate;  // rate of the smoothing of distance and height; a quarter of it for focusFollowFraction
@@ -886,7 +886,7 @@ struct Camera {
     /* 0x624 */ u8  pad624[0x4];
     /* 0x628 */ s32 unk_628;
     /* 0x62C */ f32 unk_62C;
-    /* 0x630 */ f32 autoRotateVelocity;  // velocity of yaw while func_15122170 turns the camera
+    /* 0x630 */ f32 autoRotateVelocity;  // velocity of yaw while camera_move_face_point turns the camera
     /* 0x634 */ u8  pad634[0xC];
     /* 0x640 */ s32 attributes;
     /* 0x644 */ s32 floorTriangle;  // collision triangle below the camera; always 0, as func_1510E950 clears it when the corners go to floorVertices
@@ -913,7 +913,7 @@ struct Camera {
     /* 0x6F0 */ f32 minHeight;  // lowest targetHeight that a zone allows; used only when maxHeight is not 0 either
     /* 0x6F4 */ f32 maxHeight;  // highest targetHeight that a zone allows; used only when minHeight is not 0 either
     /* 0x6F8 */ f32 maxDistance;  // limit of targetDistance from a zone, 0 for none
-    /* 0x6FC */ u32 zoneSubtype;  // subType of the zone; selects what func_1512E8E0 does; set to 0xD when the settings of a zone are undone
+    /* 0x6FC */ u32 zoneSubtype;  // subType of the zone; selects what camera_apply_zone does; set to 0xD when the settings of a zone are undone
     /* 0x700 */ s16 zoneIndex;  // entry of gZones that gives the camera settings
     /* 0x702 */ u8  pad702[0x2];
     /* 0x704 */ u32 unk_704;
@@ -969,7 +969,7 @@ struct Camera {
     /* 0x7D8 */ f32 stretchAmplitudeVelocity;
     /* 0x7DC */ f32 stretchAmplitude;
     /* 0x7E0 */ f32 spinDirection;  // 1 or -1, picked at random; way the camera turns while gFrameTimeDivisor is not 0
-    /* 0x7E4 */ u8  placedViewActive;  // 1 while func_15125A6C runs a scene camera in front of the actor, facing it (actor mode 0x2A)
+    /* 0x7E4 */ u8  placedViewActive;  // 1 while camera_update_front_view runs a scene camera in front of the actor, facing it (actor mode 0x2A)
     /* 0x7E5 */ u8  pad7E5;
     /* 0x7E6 */ u16 alignBehindCounter;
     /* 0x7E8 */ f32 cameraRadius;
@@ -987,7 +987,7 @@ struct Camera {
     /* 0x84D */ u8  viewAnimationStage;  // 0 none, 1 start, 2 playing; moves on only in the first-person view
     /* 0x84E */ u8  viewAnimationFrame;
     /* 0x84F */ u8  unk_84F;
-    /* 0x850 */ s32 viewAnimation;  // entry of D_800DC280 and D_800DC290
+    /* 0x850 */ s32 viewAnimation;  // entry of gCameraViewAnimations and gCameraViewAnimationLengths
     /* 0x854 */ f32 animationRoll;  // degrees, sum of the animation frames; fades out when none plays
     /* 0x858 */ f32 animationPitch;  // degrees, the same
     /* 0x85C */ f32 animationYaw;  // degrees, the same
@@ -1197,7 +1197,7 @@ typedef struct CameraShake {
     /* 0x1C */ f32 release_time;
     /* 0x20 */ f32 peak_level;
     /* 0x24 */ f32 sustain_level;
-    /* 0x28 */ f32 elapsed;  // -1 after func_1512D6F0 resets the shake
+    /* 0x28 */ f32 elapsed;  // -1 after camera_shake_stop resets the shake
     /* 0x2C */ f32 amplitude;
     /* 0x30 */ f32 threshold[4];
     /* 0x40 */ f32 rate[4];
@@ -1322,7 +1322,7 @@ typedef struct SceneHeader {
     u8  firstDrawCallback;  // index into gLevelFirstDrawCallbacks, 0 for none
     u8  secondDrawCallback;  // index into gLevelSecondDrawCallbacks, 0 for none
     /* 0xE */ u8  cameraInitCallback;  // index into D_80082B40, 0 for none
-    /* 0xF */ u8  cameraUpdateCallback;  // index into D_80089670, 0 for none
+    /* 0xF */ u8  cameraUpdateCallback;  // index into gLevelCameraUpdateCallbacks, 0 for none
     /* 0x10 */ u8  flarePosition;  // index into D_8008CFFC, 0 for none
     s8  unk_11;
     u8  lookupCount;  // number of IDs in the record's second child

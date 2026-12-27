@@ -7,9 +7,9 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_small_units_3D6F0_3FC30.md
  */
 
-void func_150E8854(void);
+void distant_blast_timer_create(void);
 
 void level_w2_lifttunnel_init(void) {
-    func_150E8854();
+    distant_blast_timer_create();
     D_80041FD8 = 0x10;
 }

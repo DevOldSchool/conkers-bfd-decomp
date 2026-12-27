@@ -271,7 +271,7 @@ typedef struct GameF3270ParticleState {
 } GameF3270ParticleState;
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 
 s32 func_150C6460(ActorStateEffect *effect) {
     void *result;
@@ -305,7 +305,7 @@ s32 func_150C6460(ActorStateEffect *effect) {
     query.z = position.z;
     if (func_15045800(&query.x, 0, position.y - 200.0f,
                       &effect->ground) != 0) {
-        color = func_151D8E20();
+        color = liquid_get_level_kind();
         query.y = effect->ground.height;
         scale = random_fraction() * 50.0f + 100.0f;
         state.owner = effect;

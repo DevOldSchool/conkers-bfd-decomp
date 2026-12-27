@@ -10,7 +10,7 @@
 
 typedef struct { s32 values[4]; } GameF15D0Choices;
 
-/* Four ids, probably textures, one of which func_150C4120 picks at random, then the points and joints along which the emitter of func_150C44A4 moves: three points with their joint numbers, then four points with the joint argument each passes to attachment_transform_points.
+/* Four ids, probably textures, one of which actor_fuse_effect_create picks at random, then the points and joints along which the emitter of actor_fuse_effect_update moves: three points with their joint numbers, then four points with the joint argument each passes to attachment_transform_points.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const GameF15D0Choices D_800A0340 = { { 96, 97, 98, 99 } };
@@ -24,7 +24,7 @@ const Vec3f D_800A0378[4] = {
 };
 const u8 D_800A03A8[4] = { 1, 2, 3, 4 };
 
-void func_150C4AD8(struct TimedEffect *);
+void actor_fuse_effect_destroy_glow(struct TimedEffect *);
 
 void *memcpy(void *, const void *, u32);
 f32 random_fraction(void);
@@ -46,7 +46,7 @@ typedef struct {
     f32 size, field08, field0C;
 } GameF15D0Extra;
 
-void func_150C4120(Actor *owner, s16 arg1, u8 arg2, s32 group) {
+void actor_fuse_effect_create(Actor *owner, s16 arg1, u8 arg2, s32 group) {
     GameF15D0State state;
     TimedEffect *result;
     GameF15D0State *parentData;
@@ -133,7 +133,7 @@ void collision_get_actor_ground(void *, void *);
 void spark_burst_small_create(Vec3f *, u8, s32);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void func_150C44A4(TimedEffect *arg0) {
+void actor_fuse_effect_update(TimedEffect *arg0) {
     GameF15D0State *state;
     Actor *owner;
     Vec3f pos;
@@ -236,25 +236,25 @@ void func_150C44A4(TimedEffect *arg0) {
         } while (state->field10 > 1.0f);
     }
 }
-void func_150C4AD8(TimedEffect *arg0) {
+void actor_fuse_effect_destroy_glow(TimedEffect *arg0) {
     SpriteEffect **field_34 = &((GameF15D0State *)(arg0 + 1))->child;
 
     if (*field_34 != 0) {
         effect_destroy(*field_34);
     }
 }
-void func_150C4B08(void *arg0) {
-    func_150C4AD8(arg0);
+void actor_fuse_effect_free_later(void *arg0) {
+    actor_fuse_effect_destroy_glow(arg0);
     timed_effect_free_later(arg0);
 }
-void func_150C4B34(void *arg0) {
-    func_150C4AD8(arg0);
+void actor_fuse_effect_free(void *arg0) {
+    actor_fuse_effect_destroy_glow(arg0);
     timed_effect_free(arg0);
 }
 /* Call context: func_15149514: unique active project prototype */
 void func_15149514(s32, u8, s32, s32, s32);
 
-void func_150C4B60(u8 *arg0, s32 arg1, u8 arg2) {
+void actor_fuse_effect_event(u8 *arg0, s32 arg1, u8 arg2) {
     u8 *state = arg0 + 0x28;
 
     if (arg2 == 0x55) {

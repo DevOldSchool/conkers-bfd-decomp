@@ -7,7 +7,7 @@
  */
 
 void func_150A3444(s32, s16, s16, s16);
-void func_151C970C(s32, void *);
+void tripwire_beam_send_command(s32, void *);
 void func_150A2864(u32, s32);
 void func_150A2940(s32, s32, s32);
 void func_150A3398(s32, u16, s32, s32, s32, s32);
@@ -59,7 +59,7 @@ s32 func_150A03B0(s32 arg0, s32 arg1, s32 *arg2) {
             }
             var_a0 = var_v0;
         }
-        func_151C970C(var_a0, &gZones[arg0]);
+        tripwire_beam_send_command(var_a0, &gZones[arg0]);
         break;
     }
     return 0;

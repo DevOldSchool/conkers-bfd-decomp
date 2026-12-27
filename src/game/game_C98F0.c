@@ -13,9 +13,9 @@
 void cutscene_start(s32, s32, s32, s32, s32);
 void cutscene_set_origin(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
-void func_1509C8FC(s32, s32);
+void cutscene_set_origin_to_actor(s32, s32);
 
-s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
+s32 event_command_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
         if (gCutsceneState[0] == 0) {
@@ -26,7 +26,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
                 cutscene_set_origin(arg2[2], arg2[3], arg2[4], arg2[5] * (1.0f / 65536.0f));
             } else if (gEventArgumentCount == 3) {
                 if ((arg2[2] & 0xF000) == 0x2000) {
-                    func_1509C8FC(arg2[2], 0);
+                    cutscene_set_origin_to_actor(arg2[2], 0);
                 } else {
                     value = arg2[2];
                 }
@@ -83,7 +83,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
 
             id = arg2[2];
             if ((id & 0xF000) == 0x2000) {
-                func_1509C8FC(id, 1);
+                cutscene_set_origin_to_actor(id, 1);
             } else {
                 D_800C35C3 = id;
             }
@@ -104,7 +104,7 @@ s32 func_1509C440(s32 arg0, s32 arg1, s32 *arg2) {
     // RULE-EXCEPTION: fall-off, cases 2/5/6/default reach 0x1509C7B4 with $v0 unset; a final return 0 adds move $v0,$zero and scores 1435
 }
 
-s32 func_1509C7C8(s32 arg0, s32 arg1, s32 *arg2) {
+s32 event_query_cutscene(s32 arg0, s32 arg1, s32 *arg2) {
     switch (arg1) {
     case 1:
         if (gPendingCutscene != 0) {
@@ -144,7 +144,7 @@ void cutscene_set_origin(s16, s16, s16, f32);
 void func_150221E8(s16, s16, s16, f32);
 s32 *actor_find_by_spawn_index(s32);
 
-void func_1509C8FC(s32 arg0, s32 arg1) {
+void cutscene_set_origin_to_actor(s32 arg0, s32 arg1) {
     f32 var_fv0;
     Actor *temp_v0;
 

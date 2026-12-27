@@ -71,7 +71,7 @@ const Game1865D0EmitterPreset D_800A636C[1] = {
     { 3.7e-07f, 1.12e-06f, 20, 90, 0.15f, 0.37f, 60.0f, 88.0f, 0.079f, 0.12900001f, 7.0f, 0.14285715f, 60, 140, { 163, 216, 0 }, { 0 } },
 };
 
-void func_1519F400(ActorStateEffect *arg0);
+void wake_trails_stop(ActorStateEffect *arg0);
 
 void actor_state_effect_free(ActorStateEffect *arg0) {
     actor_detach_effect(arg0, arg0->actor);
@@ -157,7 +157,7 @@ void actor_state_effect_event(ActorStateEffect *arg0, EffectEvent *arg1, u8 arg2
     } else if (temp_v0 == 4) {
         if ((arg1->subject.actor == arg0->actor) ||
             (arg1->unk_04.key == arg0->actorKey)) {
-            func_1519F400(arg0);
+            wake_trails_stop(arg0);
         }
     }
 }

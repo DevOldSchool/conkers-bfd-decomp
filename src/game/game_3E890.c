@@ -130,7 +130,7 @@ typedef struct Game3E890Object {
 void *memcpy(void *, const void *, u32);
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_1501175C(Actor *owner, u8 arg1, s32 group) {
+void actor_create_underside_beam(Actor *owner, u8 arg1, s32 group) {
     Game3E890Object *created;
     Game3E890Controller controller;
     Game3E890Controller *state;
@@ -225,7 +225,7 @@ typedef struct Game3E890Packet {
     s16 field6;
 } Game3E890Packet;
 
-void func_15011A78(Actor *owner, u8 arg1, s32 group) {
+void actor_create_joint_arcs(Actor *owner, u8 arg1, s32 group) {
     Game3E890Packet packet;
     u8 *temp_v0;
 

@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-/* Two joint-space points of the effect of func_150F2D14: where it starts, and a second point that gives its direction. func_150F3214 also reads the first.
+/* Two joint-space points of the effect of target_rings_update: where it starts, and a second point that gives its direction. func_150F3214 also reads the first.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const Vec3f D_800A1950 = { 0.0f, 24.0f, 11.0f };
@@ -70,7 +70,7 @@ typedef struct Game11FF10F2C8CPacket {
     u8 padD[3];
 } Game11FF10F2C8CPacket;
 
-void func_150F2C8C(Actor *owner) {
+void actor_start_effect_target_rings(Actor *owner) {
     Game11FF10F2C8CPacket packet;
     TimedEffect *temp_v0;
 
@@ -121,7 +121,7 @@ void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 s32 vector_get_perpendiculars(void *, void *, void *);
 f32 random_fraction(void);
 
-void func_150F2D14(Game11FF10Owner *arg0) {
+void target_rings_update(Game11FF10Owner *arg0) {
     Game11FF10Emitter *emitter;
     Actor *target;
     BeamEffectParams spawn;
@@ -145,7 +145,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
     }
     emitter->field5 = target->unk222;
     if (target->unk222) {
-        func_1502EA98(&gActors[target->unk222], 0xFF, 0, 0, 0x50, 0, 0xF);
+        actor_request_tint(&gActors[target->unk222], 0xFF, 0, 0, 0x50, 0, 0xF);
     }
     if (target->jointMatrices != 0 && emitter->count > 0) {
         emitter->timer += 0.148f * gFrameTimeStep;
@@ -214,7 +214,7 @@ void func_150F2D14(Game11FF10Owner *arg0) {
 }
 void effect_follow_owner_event(s32 arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4);
 
-void func_150F3194(s32 arg0, s32 arg1, u8 arg2) {
+void target_rings_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_150F31D4(s32 arg0, s32 arg1, u8 arg2) {

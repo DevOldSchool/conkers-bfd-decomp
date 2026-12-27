@@ -46,7 +46,7 @@ void func_1500E5C0(void) {
     D_800D9AA0[1] = 0;
     D_800D9AA0[2] = 0;
     D_800BE4F0 = 0;
-    D_80088B40 = 0;
+    gDriftingModelsRequested = 0;
 }
 void func_1500E70C(s32 level) {
     if (level == LEVEL_WMP_BEACH) {

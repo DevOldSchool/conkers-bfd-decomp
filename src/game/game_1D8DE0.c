@@ -8,7 +8,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_model_owner_mode_cores.md
  */
 
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 void *memcpy(void *, const void *, u32);
 
 typedef struct {
@@ -22,7 +22,7 @@ typedef struct {
     u8 field_18;
 } Game1D8DE0Packet;
 
-void func_151AB930(Actor *arg0) {
+void actor_liquid_spray_create(Actor *arg0) {
     TimedEffect *temp_v0;
     Game1D8DE0Packet packet;
 
@@ -32,7 +32,7 @@ void func_151AB930(Actor *arg0) {
     packet.field_C = 0.0f;
     packet.field_10 = 0.4f;
     packet.field_14 = 3.0f;
-    packet.field_18 = func_151D8E20();
+    packet.field_18 = liquid_get_level_kind();
     temp_v0 = timer_callback_object_create_without_draw_callback(0x3C, -1, 0xE, 1, 9, 0x1C, 0xFF, 0);
     if (temp_v0 != 0) {
         memcpy(temp_v0 + 1, (void *)&packet.field_0, 0x1C);
@@ -42,7 +42,7 @@ void collision_get_actor_ground(void *, void *);
 f32 random_fraction(void);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32, u8, f32, f32, u8, void *, u8, u8, u8, s32);
 
-void func_151AB9C8(TimedEffect *arg0) {
+void actor_liquid_spray_update(TimedEffect *arg0) {
     Game1D8DE0Packet *state;
     u8 invalid;
     u32 surface[9];
@@ -99,7 +99,7 @@ void func_151AB9C8(TimedEffect *arg0) {
     }
 }
 
-void func_151ABD54(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_liquid_spray_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     EffectOwner *temp_v0;
 
     temp_v0 = (EffectOwner *)(arg0 + 1);

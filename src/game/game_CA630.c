@@ -32,14 +32,14 @@ typedef struct GameCA630Ground {
 void *actor_find_by_spawn_index(s32);
 void func_150BD070(u8, s32);
 void func_150FAD28(void);
-void func_150FAA40(u8, s32);
+void zone_drifting_model_emitter_create(u8, s32);
 void func_15108120(void *, u8, s32);
-void func_150ECC00(void *, u8, s32);
+void actor_splash_and_tint_green(void *, u8, s32);
 void func_150FAD78(void);
 void func_150FCFD4(Actor *, u8, s32);
 void func_150E0300(void);
 void action_marker_show(s32, s32, f32);
-void *func_150F6DE4(void *);
+void *aim_marker_create(void *);
 s32 collision_find_ground(Vec3f *, u16, f32, void *);
 void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
 void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
@@ -47,18 +47,18 @@ void explosion_create_on_actor(Vec3f *, void *, s32, u8, s32);
 void func_150FCA30(void);
 void *actor_find_by_id(u8);
 s32 func_1518F51C(void *, u8, s16, s8, s8, s8, u8, s32, u8, s32);
-s32 func_150E1060(u8, u8, s32);
+s32 placed_object_smoke_emitter_create(u8, u8, s32);
 void func_151CD35C(s32);
 void music_post_cue(u32, s32);
-void *func_150B53D0(void *, s16, u8, s32);
+void *actor_electric_shock_create(void *, s16, u8, s32);
 void func_150BEF7C(s32);
 void func_15178EFC(s32);
 s32 func_150E3208(s32, s32, s32, s32, s32, s32, s32, s32);
 s32 func_150E32D0(s32, s32, s32, s32, s32, f32);
 s32 func_150E3414(s32, s32, s32, s32, s32, s32, s32, s32, f32);
-void func_150DECC0(f32 *, u8, s32);
+void explosion_with_aftermath_create(f32 *, u8, s32);
 void func_150E81A8(u8, u8, s32);
-void func_150E8930(void);
+void distant_blast_create(void);
 void func_151D26C0(s16);
 void func_150D5A6C(void *, u8, s32);
 
@@ -73,7 +73,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         func_150FAD28();
         break;
     case 48:
-        func_150FAA40(0xFF, 1);
+        zone_drifting_model_emitter_create(0xFF, 1);
         break;
     case 47: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
@@ -87,7 +87,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
         if (object != NULL) {
-            func_150ECC00(object, 0xFF, 1);
+            actor_splash_and_tint_green(object, 0xFF, 1);
         }
     }
         break;
@@ -112,7 +112,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
         if (object != NULL) {
-            actor_attach_effect((s32)func_150F6DE4(object), (s32)object, 0x1B);
+            actor_attach_effect((s32)aim_marker_create(object), (s32)object, 0x1B);
         }
     }
         break;
@@ -174,7 +174,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 20:
-        func_150E1060(arg1->args[0], 0xFF, 1);
+        placed_object_smoke_emitter_create(arg1->args[0], 0xFF, 1);
         break;
     case 18:
         func_151CD35C(arg1->args[0]);
@@ -186,7 +186,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
     case 0: {
         void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
-        func_150B53D0(object, arg1->args[1], 0xFF, 1);
+        actor_electric_shock_create(object, arg1->args[1], 0xFF, 1);
     }
         break;
     case 1:
@@ -235,14 +235,14 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
             position.x = arg1->args[1];
             position.y = arg1->args[2];
             position.z = arg1->args[3];
-            func_150DECC0(&position.x, 0xFF, 1);
+            explosion_with_aftermath_create(&position.x, 0xFF, 1);
         } else {
             func_150E81A8(id, 0xFF, 1);
         }
     }
         break;
     case 15:
-        func_150E8930();
+        distant_blast_create();
         break;
     case 19:
         func_151D26C0(arg1->args[0]);

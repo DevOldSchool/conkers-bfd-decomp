@@ -20,7 +20,7 @@ void collision_select_layer(s32);
 s32 spatial_tree_find_leaf(s32, s32);
 f32 zone_get_area(Zone *);
 
-s32 func_150106D0(Zone *arg0) {
+s32 zone_create_green_vapor_emitter(Zone *arg0) {
     Game3DB80Payload payload;
     s32 temp_v0;
     TimedEffect *temp_v0_2;

@@ -25,7 +25,7 @@ typedef struct Game193660Packet {
 
 void animated_model_effect_emit(void *, u8, s32);
 
-void func_15193660(Actor *arg0, u8 arg1, s32 group) {
+void actor_create_joint_10_pieces(Actor *arg0, u8 arg1, s32 group) {
     Game193660Packet packet;
 
     if (arg0 != NULL && arg0->interaction_state != 0 && arg0->jointMatrices != NULL) {
@@ -96,7 +96,7 @@ typedef struct {
 
 void *blood_spray_create(void *, s32);
 
-void func_151937F4(Actor *arg0, s32 arg1, s32 arg2) {
+void actor_create_joint_4_blood_spray(Actor *arg0, s32 arg1, s32 arg2) {
     Game1C0B10Packet packet;
 
     if ((arg0 != 0) && (arg0->interaction_state != 0)) {
@@ -123,7 +123,7 @@ void func_151937F4(Actor *arg0, s32 arg1, s32 arg2) {
     }
 }
 
-s32 func_151938E4(BloodSprayEffect *arg0) {
+s32 blood_spray_update_constant_power(BloodSprayEffect *arg0) {
     arg0->unk_74 = 0.402f;
     return 1;
 }
@@ -162,7 +162,7 @@ f32 random_fraction(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_151938FC(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
+void blood_spray_emit_pieces_when_moving(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
     Game1938FCDescriptor descriptor;
     Game1938FCMotion motion;
     Vec3f *velocity;

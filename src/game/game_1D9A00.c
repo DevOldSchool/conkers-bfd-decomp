@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_pointer_table_runs.md
  */
 
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 void liquid_ripple_create(s32, f32, s16, s32, f32 *, u8, s32);
 
 s32 func_151AC550(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
@@ -21,7 +21,7 @@ s32 func_151AC550(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32 arg4,
     values[0] = points[arg0->tail].position.x;
     values[1] = arg4;
     values[2] = points[arg0->tail].position.z;
-    liquid_ripple_create(func_151D8E20() & 0xFF,
+    liquid_ripple_create(liquid_get_level_kind() & 0xFF,
                   motion->width * 7.0f,
                   motion->alpha, arg5, values,
                   arg0->unk_0C, arg0->link.group);
@@ -39,7 +39,7 @@ void math_spherical_to_vector(s16, s16, f32, void *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, u8, f32,
                    u8, f32, f32, u8, s32, u8, u8, s32, s32);
 
-/* D_8008AA00[12] points here; its existing callback declaration fixes the slots. */
+/* gArcPointCallbacks[12] points here; its existing callback declaration fixes the slots. */
 s32 func_151AC61C(s32 arg0, s16 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, f32 arg6, f32 arg7, s32 arg8, s32 arg9,
                    f32 arg10, s32 arg11, f32 arg12, Game1D9A00EmitterOwner *arg13,

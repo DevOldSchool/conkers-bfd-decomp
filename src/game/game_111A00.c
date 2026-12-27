@@ -512,7 +512,7 @@ typedef struct Game111670Motion {
     u32 flags;
 } Game111670Motion;
 
-void func_15048F58(void *, void *, void *);
+void vector_subtract_second(void *, void *, void *);
 void vector_scale(void *, f32, void *);
 f32 vector_dot(f32 *, f32 *);
 f32 vector_magnitude(void *);
@@ -556,7 +556,7 @@ s32 func_150E5810(Game111670Motion *motion, s32 unused1, s32 unused2, s32 unused
                 velocity[2] = motion->velocity[2];
                 dot = vector_dot(unit, velocity);
                 vector_scale(unit, 2.0f * dot, &normal);
-                func_15048F58(velocity, &normal, &normal);
+                vector_subtract_second(velocity, &normal, &normal);
                 bounce = motion->bounce;
                 motion->velocity[0] = bounce * normal.x * 0.8f;
                 motion->velocity[1] = bounce * normal.y;

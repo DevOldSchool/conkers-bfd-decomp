@@ -8,8 +8,8 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_secondary_stream_families.md
  */
 
-/* The particle kinds and their scales of the two rows of D_80088B20 (3 and 16 choices), from which
- * func_150F4DEC here and func_150FAAEC in game_127060 pick one at random.
+/* The particle kinds and their scales of the two rows of gDriftingModelChoices (3 and 16 choices), from which
+ * camera_drifting_model_emitter_update here and zone_drifting_model_emitter_update in game_127060 pick one at random.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u16 D_800A19F0[3] = { 9, 10, 11 };
@@ -53,7 +53,7 @@ f32 sinf(f32);
 s32 vector_normalize(f32 *, f32 *, f32 *, f32 *);
 void *model_effect_create_with_params(ModelEffectParams *, s32, s32, s32, s32, u8, s32);
 
-void func_150F4570(Vec3f *arg0, Vec3f *arg1, u8 arg2,
+void drifting_model_create(Vec3f *arg0, Vec3f *arg1, u8 arg2,
                    f32 arg3, f32 arg4, f32 arg5, u8 arg6, s32 arg7, u8 arg8, s32 group) {
     ModelEffectParams descriptor;
     Vec3f direction;
@@ -212,7 +212,7 @@ void func_150F4CFC(Game121A20Actor *arg0, u8 arg1, u8 arg2) {
     }
 }
 
-void func_150F4D5C(Camera *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
+void camera_drifting_model_emitter_create(Camera *arg0, s8 arg1, u8 arg2, u8 arg3, s32 group) {
     struct {
         Camera *field_0;
         f32 field_4;
@@ -239,20 +239,20 @@ typedef struct GameF4DECState {
     u8 padA[2];
 } GameF4DECState;
 
-void func_150F4570(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
+void drifting_model_create(Vec3f *, Vec3f *, u8, f32, f32, f32, u8, s32, u8, s32);
 
 /* This unit's .data section, 0x80088B20-0x80088B3C plus end-of-object padding
  * to 0x80088B40 (partial: the start is the nearest boundary). game_127060 also
- * reads the second D_80088B20 entry.
+ * reads the second gDriftingModelChoices entry.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-ParticleChoices D_80088B20[] = {
+ParticleChoices gDriftingModelChoices[] = {
     { 3, { 0 }, D_800A19F0, D_800A19F8 },
     { 16, { 0 }, D_800A1A04, D_800A1A24 },
 };
-s32 (*D_80088B38[])(void) = { func_150F51BC };
+s32 (*gDriftingModelConditions[])(void) = { drifting_models_take_request };
 
-void func_150F4DEC(TimedEffect *arg0) {
+void camera_drifting_model_emitter_update(TimedEffect *arg0) {
     ParticleChoices *choices;
     GameF4DECState *state;
     Vec3f *camera;
@@ -264,7 +264,7 @@ void func_150F4DEC(TimedEffect *arg0) {
     Vec3f swap;
 
     state = (GameF4DECState *)(arg0 + 1);
-    if (state->callback != -1 && D_80088B38[state->callback]() == 0) return;
+    if (state->callback != -1 && gDriftingModelConditions[state->callback]() == 0) return;
     state->pending += (0.051000003f + random_fraction() * 0.15300001f) * gFrameTimeStep;
     if (state->pending > 1.0f) {
         camera = camera_get_position(state->owner->viewIndex);
@@ -285,10 +285,10 @@ void func_150F4DEC(TimedEffect *arg0) {
                 first = second;
                 second = swap;
             }
-            choices = &D_80088B20[state->group];
+            choices = &gDriftingModelChoices[state->group];
             index = ((u32)random_u32() % choices->count) & 0xFF;
             duration = random_fraction() * 10.0f + 5.0f;
-            func_150F4570(&first, &second, choices->kinds[index], duration, 1.0f / duration,
+            drifting_model_create(&first, &second, choices->kinds[index], duration, 1.0f / duration,
                          choices->scales[index] * (random_fraction() * 0.075f + 0.075f),
                          0, 0, arg0->unk_0C, arg0->link.group);
             state->pending -= 1.0f;

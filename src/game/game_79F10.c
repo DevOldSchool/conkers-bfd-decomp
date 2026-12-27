@@ -207,8 +207,8 @@ s32 actor_event_resolve_sound(void *, s32 *, s32);
 void player_die(void *, s32);
 void func_1507FEA0(void *);
 void func_150D5A6C(void *, u8, s32);
-void func_15121490(void *, u16 *);
-s32 func_151279A0(Actor *, OSContPad *);
+void player_update_aim_view(void *, u16 *);
+s32 player_update_first_person(Actor *, OSContPad *);
 
 /* Per-frame update of a player-controlled actor: reads the pad, picks heading and speed for the current state, moves the
  * actor against the world and starts the matching animations. */
@@ -269,8 +269,8 @@ void player_update(Actor *arg0) {
         gActorButtonsPressed = arg0->extension->pressedButtons;
         heldButtons = ((Game79F10ActorState *)arg0->extension)->unk_8A;
         if (arg0->camera == NULL) {
-            func_151279A0(arg0, gActorPad);
-            func_15121490(arg0, gActorPad);
+            player_update_first_person(arg0, gActorPad);
+            player_update_aim_view(arg0, gActorPad);
         }
         func_1504C854(arg0);
     } else {

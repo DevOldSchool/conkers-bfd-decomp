@@ -104,7 +104,7 @@ f32 sqrtf(f32);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_1519EF90(u8 *arg0, u8 arg1, u8 *arg2) {
+s32 wake_trail_get_point(u8 *arg0, u8 arg1, u8 *arg2) {
     Actor *state;
     f32 *data;
     f32 dx;
@@ -192,10 +192,10 @@ typedef struct Game1CC440Spawn {
 
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(void *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-u8 func_151D8E20(void);
-s32 func_1519EF90(u8 *, u8, u8 *);
+u8 liquid_get_level_kind(void);
+s32 wake_trail_get_point(u8 *, u8, u8 *);
 
-s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
+s32 wake_trail_create(Game1CC440Node *owner, u8 arg1) {
     Actor *actor;
     u32 mode;
     Game1CC440Spawn spawn;
@@ -205,7 +205,7 @@ s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
     u8 *color;
 
     actor = owner->field18;
-    color_id = func_151D8E20();
+    color_id = liquid_get_level_kind();
     config.owner = owner;
     spawn.flags = 0x42;
     spawn.duration = 0x12C;
@@ -236,7 +236,7 @@ s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
     config.field4C = 1.5f;
     config.field20 = actor->x_position;
     config.field24 = actor->z_position;
-    if (func_1519EF90((u8 *)&config, mode, (u8 *)&spawn.position) != 0) {
+    if (wake_trail_get_point((u8 *)&config, mode, (u8 *)&spawn.position) != 0) {
         config.position = spawn.position;
         spawn.flags |= 4;
     }
@@ -252,42 +252,42 @@ s32 func_1519F1C8(Game1CC440Node *owner, u8 arg1) {
     return (s32)result;
 }
 
-void func_1519F3B8(ActorStateEffect *effect) {
+void wake_trails_start(ActorStateEffect *effect) {
     Game1CC440Attachments *temp_v1;
 
     temp_v1 = (Game1CC440Attachments *)(effect + 1);
-    temp_v1->field0 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)effect, 6);
+    temp_v1->field0 = (Game1CC440State *)wake_trail_create((Game1CC440Node *)effect, 6);
     temp_v1->field4 = 0;
-    temp_v1->field8 = (Game1CC440State *)func_1519F1C8((Game1CC440Node *)effect, 7);
+    temp_v1->field8 = (Game1CC440State *)wake_trail_create((Game1CC440Node *)effect, 7);
     temp_v1->fieldC = 0;
 }
-void func_1519F48C(Game1CC440State *);
-void func_151A0928(struct TimedEffect *);
+void wake_trail_detach(Game1CC440State *);
+void wake_restart_unlink(struct TimedEffect *);
 
-void func_1519F400(ActorStateEffect *arg0) {
+void wake_trails_stop(ActorStateEffect *arg0) {
     Game1CC440State *temp_a0;
     register Game1CC440Attachments *temp_s0;
 
     temp_s0 = (Game1CC440Attachments *)(arg0 + 1);
     if (*(Game1CC440State **)temp_s0 != 0) {
-        func_1519F48C(*(Game1CC440State **)temp_s0);
+        wake_trail_detach(*(Game1CC440State **)temp_s0);
     }
     temp_a0 = temp_s0->field8;
     if (temp_a0 != 0) {
-        func_1519F48C(temp_a0);
+        wake_trail_detach(temp_a0);
     }
     temp_a0 = temp_s0->field4;
     if (temp_a0 != 0) {
-        func_151A0928((TimedEffect *)temp_a0);
+        wake_restart_unlink((TimedEffect *)temp_a0);
         effect_destroy(temp_s0->field4);
     }
     temp_a0 = temp_s0->fieldC;
     if (temp_a0 != 0) {
-        func_151A0928((TimedEffect *)temp_a0);
+        wake_restart_unlink((TimedEffect *)temp_a0);
         effect_destroy(temp_s0->fieldC);
     }
 }
-void func_1519F48C(Game1CC440State *arg0) {
+void wake_trail_detach(Game1CC440State *arg0) {
     Game1CC440Node **link;
     Game1CC440NodeData *data;
 
@@ -389,7 +389,7 @@ typedef struct Game1CC440Spawned {
     Game1CC440TrailSpawn params;
 } Game1CC440Spawned;
 
-s32 func_1519F7F0(Game1CC440State *arg0) {
+s32 wake_trail_update(Game1CC440State *arg0) {
     Game1CC440Config *config;
     Game1CC440TrailPoint *base;
     Game1CC440Node *node;
@@ -420,7 +420,7 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
     }
     found = 0;
     if (!(arg0->flags & 4)) {
-        if (func_1519EF90((u8 *)config, arg0->mode, (u8 *)&arg0->position) != 0) {
+        if (wake_trail_get_point((u8 *)config, arg0->mode, (u8 *)&arg0->position) != 0) {
             found = 1;
             config->position = arg0->position;
             arg0->flags |= 4;
@@ -428,8 +428,8 @@ s32 func_1519F7F0(Game1CC440State *arg0) {
             return 1;
         }
     }
-    if (found == 0 && func_1519EF90((u8 *)config, arg0->mode, (u8 *)&arg0->position) == 0) {
-        func_1519F48C(arg0);
+    if (found == 0 && wake_trail_get_point((u8 *)config, arg0->mode, (u8 *)&arg0->position) == 0) {
+        wake_trail_detach(arg0);
         attachments = &((Game1CC440AttachmentOwner *)config->owner)->attachments;
         spawn.object = config->owner;
         spawn.mode = arg0->mode;
@@ -817,11 +817,11 @@ Gfx *func_1519FE6C(Game1CC440State *arg0, Gfx *gdl, s16 arg2) {
     }
     return gdl;
 }
-/* Call context: func_151A0928: unique active project prototype */
-void func_151A0928(TimedEffect *);
-s32 func_1519F1C8(Game1CC440Node *, u8);
+/* Call context: wake_restart_unlink: unique active project prototype */
+void wake_restart_unlink(TimedEffect *);
+s32 wake_trail_create(Game1CC440Node *, u8);
 
-void func_151A084C(TimedEffect *arg0) {
+void wake_restart_update(TimedEffect *arg0) {
     struct Lookup { Game1CC440Node *node; u8 mode; };
     struct Lookup *lookup;
     Game1CC440NodeData *data;
@@ -842,7 +842,7 @@ void func_151A084C(TimedEffect *arg0) {
         s32 result;
 
         done = 1;
-        result = func_1519F1C8(lookup->node, lookup->mode);
+        result = wake_trail_create(lookup->node, lookup->mode);
         if (lookup->mode == 6) {
             data->field0 = result;
         } else {
@@ -850,7 +850,7 @@ void func_151A084C(TimedEffect *arg0) {
         }
     }
     if (done) {
-        func_151A0928(arg0);
+        wake_restart_unlink(arg0);
         arg0->timer = -1;
         arg0->flags |= 1;
     }
@@ -860,7 +860,7 @@ typedef struct Game1CC440Lookup {
     u8 field4;
 } Game1CC440Lookup;
 
-void func_151A0928(TimedEffect *arg0) {
+void wake_restart_unlink(TimedEffect *arg0) {
     Game1CC440Attachments *temp_v0;
 
     temp_v0 = &(*(Game1CC440AttachmentOwner **)(arg0 + 1))->attachments;
@@ -870,7 +870,7 @@ void func_151A0928(TimedEffect *arg0) {
     }
     temp_v0->fieldC = 0;
 }
-void func_1519F48C(Game1CC440State *);
+void wake_trail_detach(Game1CC440State *);
 
 void func_151A0950(Game1CC440State *arg0, Game1CC440Lookup *arg1, u8 arg2) {
     Game1CC440Node **temp_v1;
@@ -883,19 +883,19 @@ void func_151A0950(Game1CC440State *arg0, Game1CC440Lookup *arg1, u8 arg2) {
             void *key = temp_v0->field18;
             if ((arg1->field0 == key) ||
                 (arg1->field4 == temp_v0->field1C)) {
-                func_1519F48C(arg0);
+                wake_trail_detach(arg0);
             }
         }
     }
 }
 
-void func_151A09B4(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void wake_restart_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Actor *actor;
 
     actor = (*(ActorStateEffect **)(arg0 + 1))->actor;
     if ((arg2 == 0) && ((actor == arg1->subject.actor) ||
         (arg1->unk_04.key == actor->unique_id))) {
-        func_151A0928(arg0);
+        wake_restart_unlink(arg0);
         effect_destroy(arg0);
     }
 }

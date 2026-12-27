@@ -23,7 +23,7 @@ void level_w1_bull_paddock_camera_update(Camera *arg0) {
     if (carriedActor != 0 && spawnIndex != -1) {
         event_script_command(0, 0x400E, 1);
         if (arg0->movementMode != 8) {
-            func_1512868C(arg0);
+            camera_reset_to_player(arg0);
         }
         if (camera_save_mode(arg0, 8, 0, arg0->angleOffsetPreset, CAMERA_SLOT_TRANSPORT) != 0) {
             camera_enter_aim(arg0, D_800CC335 - 1);
@@ -37,7 +37,7 @@ void level_w1_bull_paddock_camera_update(Camera *arg0) {
         arg0->targetHeight = value;
         arg0->defaultHeight = value;
         arg0->targetVerticalOffset = 0.0f;
-        func_15123070(arg0);
+        camera_update_relative_yaw(arg0);
         return;
     }
     if (camera_restore_mode(arg0, CAMERA_SLOT_TRANSPORT) != 0) {

@@ -160,7 +160,7 @@ f32 camera_get_view_yaw(s32);
 Vec3f *camera_get_position(s32);
 void *memcpy(void *, const void *, u32);
 
-void func_151CF898(Actor *arg0, f32 arg1, f32 arg2) {
+void ground_vapor_create_near_camera(Actor *arg0, f32 arg1, f32 arg2) {
     Camera *entity;
     Vec3f position;
     f32 *camera;
@@ -221,7 +221,7 @@ void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
 void func_15151A38(Game1FC830ImpactSpray *, u8, s32);
 void liquid_splat_emit_by_rays(Game1FC830ImpactBurst *, u8, s32);
 void collision_get_actor_ground(Game71820Hit *, void *);
-void func_151A9834(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
+void ground_points_run_callback(f32 *, f32, f32, f32 *, s32, u8, s32, u8, s32);
 
 void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
     Vec3f angles;
@@ -351,13 +351,13 @@ void func_151CFA4C(Actor *owner, u8 arg1, s32 group) {
 
             collision_get_actor_ground(&hit, owner);
             mode = 2;
-            func_151A9834(&position.x, position.y - 2000.0f, 200.0f, &hit.height, (random_u32() & 3) + 7, 0,
+            ground_points_run_callback(&position.x, position.y - 2000.0f, 200.0f, &hit.height, (random_u32() & 3) + 7, 0,
                           (s32)&mode, arg1, group);
         }
     }
 }
 
-void func_151D0024(Actor *arg0) {
+void joint_strands_stop(Actor *arg0) {
     struct {
         void *sp18;
         u8 sp1C;
@@ -380,7 +380,7 @@ typedef struct Game1FC830Beam {
     u8 index;
 } Game1FC830Beam;           // size 0x10
 
-void func_151D0058(Actor *owner, u8 arg1, u8 arg2, s32 group) {
+void joint_strand_create(Actor *owner, u8 arg1, u8 arg2, s32 group) {
     struct {
         Game1FC830Beam beam;
         u32 unused;
@@ -399,7 +399,7 @@ void func_151D0058(Actor *owner, u8 arg1, u8 arg2, s32 group) {
         memcpy(result + 1, &packet, 0x10);
     }
 }
-void func_151D0128(TimedEffect *arg0) {
+void joint_strand_update(TimedEffect *arg0) {
     Actor *owner;
 
     owner = ((Game1FC830Beam *)(arg0 + 1))->owner;
@@ -420,7 +420,7 @@ typedef struct Game1FC830BeamActor {
 s32 render_load_texture(s32, s32, s32, s32, s32, s32, s32, u8, s32, u8 *, s32);
 
 // Draws a wavy six-segment beam between two points on the owner.
-Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
+Gfx *joint_strand_draw(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
     Game1FC830Beam *state;
     Vtx_t *vtx;
     s32 i;
@@ -560,7 +560,7 @@ Gfx *func_151D014C(Gfx *gdl, Game1FC830BeamActor *arg1, s16 arg2) {
 }
 /* Call context: effect_destroy: unique active declaration in the allowed source */
 
-void func_151D08F0(void *arg0, u8 *arg1, u8 arg2) {
+void joint_strand_event(void *arg0, u8 *arg1, u8 arg2) {
     EffectOwner *temp_v0;
     Actor *actor;
 
@@ -645,7 +645,7 @@ s32 particle_cone_normalize(void *);
 void particle_cone_random_direction(u8 *, f32, f32 *);
 void *func_151CEAAC(void *, s32, u8, u8, s32);
 
-void func_151D09A8(Actor *arg0, u8 arg1, s32 group) {
+void actor_create_joint_2_spray(Actor *arg0, u8 arg1, s32 group) {
     Vec3f position;
     Vec3f offset;
     Game71820Hit frame;
@@ -809,14 +809,14 @@ typedef struct Game1FC830ParticlePacket {
     u8 tail_pad[4];
 } Game1FC830ParticlePacket;
 
-void func_151D0F60(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
+void actor_ground_track_create(Actor *arg0, u8 arg1, u8 arg2, s32 group) {
     Game1FC830ParticlePacket packet;
     register void *result;
 
     packet.object = arg0;
     packet.object_type = arg0->unique_id;
     packet.trail = NULL;
-    if (D_8008FC30[arg1](arg0, &packet.callback_position) == 0) {
+    if (gGroundTrackPointCallbacks[arg1](arg0, &packet.callback_position) == 0) {
         packet.callback_position = gVectorZero;
     }
     packet.position = packet.callback_position;
@@ -859,7 +859,7 @@ typedef struct Game1FC830TrailOwner {
     TimedEffect *effect;    // that made the trail
 } Game1FC830TrailOwner;
 
-void func_151D1138(TimedEffect *arg0) {
+void actor_ground_track_update(TimedEffect *arg0) {
     Game1FC830ParticlePacket *packet;
     Actor *actor;
     u8 failed;
@@ -873,7 +873,7 @@ void func_151D1138(TimedEffect *arg0) {
         return;
     }
     packet->position = packet->callback_position;
-    if (D_8008FC30[packet->type](actor, &packet->callback_position) == 0) {
+    if (gGroundTrackPointCallbacks[packet->type](actor, &packet->callback_position) == 0) {
         failed = 1;
         packet->callback_position = packet->position;
     }
@@ -896,7 +896,7 @@ void func_151D1138(TimedEffect *arg0) {
     }
 }
 
-void func_151D1328(s32 arg0, s32 arg1, u8 arg2) {
+void actor_ground_track_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, (s32) arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
 void func_151D13E0();
@@ -905,12 +905,12 @@ void func_151D1368() {
     func_151D13E0();
 }
 
-void func_151D1388(void *arg0) {
+void actor_ground_track_free_later(void *arg0) {
     func_151D1368(arg0);
     timed_effect_free_later(arg0);
 }
 
-void func_151D13B4(void *arg0) {
+void actor_ground_track_free(void *arg0) {
     func_151D1368(arg0);
     timed_effect_free(arg0);
 }
@@ -988,7 +988,7 @@ void func_151D1448(TimedEffect *arg0) {
  * This unit's complete .data section, 0x8008FC30-0x8008FC3C plus end-of-object padding to 0x8008FC40.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 (*D_8008FC30[])(void *, Vec3f *) = {
+s32 (*gGroundTrackPointCallbacks[])(void *, Vec3f *) = {
     (Game1FC830PositionCallback)func_151D1074,
     (Game1FC830PositionCallback)func_151D10A4,
     (Game1FC830PositionCallback)func_151D10C4,

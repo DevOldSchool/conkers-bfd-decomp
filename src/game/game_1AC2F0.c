@@ -886,7 +886,7 @@ Gfx *func_15181EE0(Gfx *gdl) {
 }
 void *memcpy(void *, const void *, u32);
 
-void func_15182670(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 initialTimer,
+void view_color_flash_create(u8 arg0, u8 arg1, u8 arg2, u8 arg3, s16 initialTimer,
                    u8 arg5, u8 arg6, s32 group) {
     TimedEffect *result;
     struct {
@@ -921,7 +921,7 @@ typedef struct Game1AC2F0Object {
     s16 field_2E;
 } Game1AC2F0Object;
 
-void func_15182748(Game1AC2F0Object *arg0) {
+void view_color_flash_update(Game1AC2F0Object *arg0) {
     arg0->field_2B = arg0->field_2E * arg0->field_E;
 }
 s32 fade_draw_rect(s32, s32, s32, s32, s32, s32);  /* extern */
@@ -934,7 +934,7 @@ typedef struct Game1AC2F0Tint {
     u8 view;                // drawn in this view only
 } Game1AC2F0Tint;
 
-s32 func_15182768(s32 arg0, u8 *arg1, s16 arg2) {
+s32 view_color_flash_draw(s32 arg0, u8 *arg1, s16 arg2) {
     Game1AC2F0Tint *temp_v0;
 
     temp_v0 = (Game1AC2F0Tint *)((TimedEffect *)arg1 + 1);

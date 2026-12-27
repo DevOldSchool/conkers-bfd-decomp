@@ -93,7 +93,7 @@ void particle_cone_random_direction(Game17CAF0Plane *arg0, f32 arg1, f32 *arg2) 
 void func_151A2AD4(Vec3f *, Vec3f *, f32, f32, s32, f32, f32, f32, f32,
                   s16, s16, s16, s16, s16, s16, s8, u8, s32);
 
-void func_1514F8F8(ParticleSpreadConfig *config, Vec3f *base,
+void particle_streams_emit_in_cone(ParticleSpreadConfig *config, Vec3f *base,
                    Vec3f *axis0, Vec3f *axis1,
                    f32 spread, u8 arg5, s32 arg6) {
     s32 count;
@@ -129,12 +129,12 @@ void func_1514FB98(ParticleEmitter *arg0, u8 arg1, s32 arg2) {
     Vec3f sp28;
 
     if (vector_get_perpendiculars(&arg0->axis, &sp34, &sp28) != 0) {
-        func_1514F8F8(&arg0->config, &arg0->axis, &sp34, &sp28,
+        particle_streams_emit_in_cone(&arg0->config, &arg0->axis, &sp34, &sp28,
                       arg0->spread,
                       arg1, arg2);
     }
 }
-void func_1514FBFC(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
+void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
     struct {
         f32 out_2C;
         f32 out_30;
@@ -156,7 +156,7 @@ void func_1514FBFC(ParticleSurfaceEmitter *arg0, u8 arg1, s32 arg2) {
             locals.third.y = -locals.third.y;
             locals.third.z = -locals.third.z;
         }
-        func_1514F8F8(
+        particle_streams_emit_in_cone(
             &arg0->config,
             &locals.third,
             &locals.first,
@@ -1745,7 +1745,7 @@ s32 model_effect_update_expanding(ModelEffect *arg0) {
     }
 }
 void math_spherical_to_vector(s16, s16, f32, void *);
-s32 func_151C5F44(s32, f32 *, f32, f32, u8, s16, f32, u8, s32, u8, s32);
+s32 stuffing_sprite_create(s32, f32 *, f32, f32, u8, s16, f32, u8, s32, u8, s32);
 
 typedef struct {
     s16 field00;
@@ -1782,7 +1782,7 @@ void func_15154684(s16 *arg0, u8 arg1, s32 group) {
             math_spherical_to_vector((s16)(random_u32() & 0xFF),
                 (s16)((random_u32() % (u32)(packet->field0E + 1)) + packet->field0A),
                 (random_fraction() * packet->field14) + packet->field10, direction);
-            func_151C5F44(packet->field04, direction,
+            stuffing_sprite_create(packet->field04, direction,
                 (random_fraction() * packet->field1C) + packet->field18,
                 packet->field20,
                 (random_u32() % (u32)(packet->field25 + 1)) + packet->field24,

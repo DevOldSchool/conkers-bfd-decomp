@@ -78,7 +78,7 @@ void func_150C7020(u8 *arg0, s16 arg1, s32 arg2, s32 arg3) {
 f32 random_fraction(void);
 void *liquid_mist_create(u8, void *, f32 *, f32, f32, f32, f32, s16, u8, s16, s16, u8, u8, s32);
 
-void func_150C71C0(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4,
+void blood_spray_emit_axis_mist(f32 *arg0, f32 *arg1, s32 arg2, s32 arg3, s32 arg4,
                     u8 *arg5) {
     f32 vector[3];
     s16 sp52;

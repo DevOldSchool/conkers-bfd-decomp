@@ -59,7 +59,7 @@ typedef union {
 /* Tables of the 13 debris and splash materials, by material number (texture, flags, mode and RGB colour), and between them the short lists of texture numbers from which the texture pickers func_151D8E6C to func_151D9B34 choose at random. D_800AB3C8 is a list of one, like its sibling lists. D_800AB3E8 is the up vector of liquid_splat_create.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800AB320[13] = { 119, 118, 29, 147, 91, 45, 103, 149, 119, 159, 179, 118, 97 };
+const u8 gLiquidHitTextures[13] = { 119, 118, 29, 147, 91, 45, 103, 149, 119, 159, 179, 118, 97 };
 const u8 D_800AB330[13] = { 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0 };
 const Func151D8E6CBytes D_800AB340 = { 88, 64, 62 };
 const Func151D8F30Bytes D_800AB344 = { { 46, 48, 45, 51, 52 } };
@@ -97,11 +97,11 @@ const u8 gLiquidRippleColors[13][3] = {
 
 s32 zone_test_actor_by_index(u32, u32);
 
-u8 func_151D8E20(void) {
+u8 liquid_get_level_kind(void) {
     if ((gLevel == LEVEL_W1_BULL_PADDOCK) && (zone_test_actor_by_index(0, 0x1C) == 0)) {
         return 0xA;
     }
-    return D_800E0A10;
+    return gLevelLiquidKind;
 }
 
 u8 func_151D8E6C(void) {
@@ -357,7 +357,7 @@ s32 liquid_drop_land(SpriteEffect *actor, Vec3f *arg1) {
                     liquid_splat_create(motion->kind, average * 0.09f * motion->scaleX,
                         actor->alpha, (s32)actor->ground.points, &point.x, 0x64, 0, 1, 0, actor->unk_0C, actor->link.group);
                 } else {
-                    func_151DAB58(motion->kind, average * 0.025f * motion->scaleX,
+                    liquid_splash_sprite_create(motion->kind, average * 0.025f * motion->scaleX,
                         actor->alpha, &point.x, 1, actor->unk_0C, actor->link.group);
                 }
             }
@@ -557,13 +557,13 @@ void liquid_splat_update_drip(TimedEffect *arg0) {
     }
 }
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
-void *func_151DA08C(u8, f32, f32, u8, s16, s32, f32 *, s32, s32);
+void *liquid_splash_create_flat(u8, f32, f32, u8, s16, s32, f32 *, s32, s32);
 
 void liquid_splash_create(u8 arg0, f32 arg1, u8 alpha, s32 arg3, f32 *arg4,
                    u8 arg5, s32 group) {
     liquid_ripple_create(arg0, arg1 * 0.5f, alpha, arg3, arg4, arg5, group);
     if ((arg0 != 5) && (arg0 != 2)) {
-        func_151DA08C(arg0, arg1 * 0.0003f, 1.01f, alpha, 0x64,
+        liquid_splash_create_flat(arg0, arg1 * 0.0003f, 1.01f, alpha, 0x64,
                       arg3, arg4, arg5, group);
     }
 }
@@ -581,7 +581,7 @@ typedef struct Game1DA368Payload {
     Game1DA368Motion motion;
 } Game1DA368Payload;
 
-void *func_151DA08C(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg5, f32 *arg6, s32 arg7, s32 arg8) {
+void *liquid_splash_create_flat(u8 arg0, f32 arg1, f32 decay, u8 arg3, s16 duration, s32 arg5, f32 *arg6, s32 arg7, s32 arg8) {
     BeamEffect *result;
     BeamEffectParams packet;
     Game1DA368Motion motion;
@@ -651,7 +651,7 @@ void *liquid_mist_create(u8, f32 *, f32 *, f32, f32, f32, f32,
                     s16, u8, s16, s16, u8, u8, s32);
 
 
-s32 func_151DA368(BeamEffect *arg0) {
+s32 liquid_splash_flat_update(BeamEffect *arg0) {
     Game1DA368Motion *motion;
 
     motion = &((Game1DA368Payload *)(arg0 + 1))->motion;
@@ -700,7 +700,7 @@ s32 func_151DA368(BeamEffect *arg0) {
     return 1;
 }
 
-s32 func_151DA6A8(BeamEffect *arg0) {
+s32 liquid_splash_flat_update_2(BeamEffect *arg0) {
     s32 var_v1;
     Game1DA368Motion *temp_v0;
 
@@ -823,7 +823,7 @@ s32 liquid_trail_hit_ground(TrailEffect *arg0, s32 arg1, s32 arg2, s32 arg3, f32
                        payload->motion.alpha, arg5, position, 0x64, 0, 1, 0,
                        arg0->unk_0C, arg0->link.group);
     } else {
-        func_151DAB58(extension->kind, payload->motion.width * 1.1f * extension->scaleX,
+        liquid_splash_sprite_create(extension->kind, payload->motion.width * 1.1f * extension->scaleX,
                        payload->motion.alpha, position, 1, arg0->unk_0C, arg0->link.group);
     }
     payload->motion.update = 4;
@@ -856,7 +856,7 @@ typedef struct Game1DAB58Extension {
 
 void *beam_effect_create_with_colors(BeamEffectParams *, void *, u8, u8, u8, u8, u8, s32, s32, s32, u8, s32);
 
-void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s32 group) {
+void liquid_splash_sprite_create(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s32 group) {
     s32 resource;
     BeamEffectParams packet;
     Game1DAB58Extension extension;
@@ -931,7 +931,7 @@ void func_151DAB58(u8 arg0, f32 arg1, u8 alpha, f32 *arg3, s32 arg4, u8 arg5, s3
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-s32 func_151DADA0(BeamEffect *arg0) {
+s32 liquid_splash_sprite_update_2(BeamEffect *arg0) {
     Game1DAB58Extension *extension = (Game1DAB58Extension *)(arg0 + 1);
     f32 s;
 
@@ -959,7 +959,7 @@ typedef struct Game2062D0QuadMesh {
 } Game2062D0QuadMesh;
 
 void double_buffer_get(void *, s16, s32, void **, u8 *);
-void *func_151DAE28(Game2062D0QuadMesh *arg0, s16 arg1) {
+void *liquid_splash_sprite_build_vertices(Game2062D0QuadMesh *arg0, s16 arg1) {
     Game2062D0MeshVertex *vertices;
     void *result;
     f32 scale;
@@ -1246,7 +1246,7 @@ s32 liquid_mist_update(Game2062D0Owner *arg0, s32 arg1) {
 
 void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, s32, u8, s32);
 
-void func_151DBAA8(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void liquid_trail_emit_upward(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     Game153CCCConfig config;
     Game17CAF0AngleRanges angles;
 
@@ -1287,7 +1287,7 @@ typedef struct {
     f32 position[3];
 } Game2062D0Spawn;
 
-void func_151DBBD4(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group) {
+void ground_point_create_splat(f32 *arg0, s32 arg1, u8 *arg2, u8 arg3, s32 group) {
     Game2062D0Spawn spawn;
 
     spawn.position[0] = arg0[0];
@@ -1347,7 +1347,7 @@ void liquid_ripple_create(u8 arg0, f32 arg1, s16 alpha, s32 arg3, f32 *arg4, u8 
 
 
 
-void func_151DBE80(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
+void liquid_ripple_create_on_ground(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
                     s32 arg5, u8 arg6, u8 arg7, u8 arg8, s32 group) {
     BeamEffectParams packet;
 
@@ -1386,14 +1386,14 @@ void func_151DBE80(u8 arg0, f32 arg1, f32 magnitude, s16 duration, s32 *arg4,
                    0, 0, arg8, group);
 }
 
-void func_151DC034(Vec3f *arg0, f32 arg1, u8 alpha,
+void liquid_hit_sprite_create(Vec3f *arg0, f32 arg1, u8 alpha,
                    s16 timer, u8 arg4, u8 arg5, s32 group) {
     SpriteEffectParams packet;
     s32 random2;
     s32 flags;
     s32 random1;
 
-    packet.texture = D_800AB320[arg4];
+    packet.texture = gLiquidHitTextures[arg4];
     packet.modes = 0x4403;
     packet.geometrySet = 0x200005;
     packet.geometryClear = 0x9F0600;
@@ -1468,7 +1468,7 @@ typedef struct {
 
 void liquid_drop_emit(s16 *, f32 *, s32, u8, s32);
 
-void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void liquid_wound_spray_create(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     Game153CCCConfig config;
     Game17CAF0AngleRanges angles;
 
@@ -1526,7 +1526,7 @@ void func_151DC260(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     }
 }
 
-void func_151DC484(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
+void liquid_wound_spray_create_small(Vec3f *arg0, s32 arg1, u8 arg2, u8 arg3, s32 group) {
     Game153CCCConfig config;
     Game17CAF0AngleRanges angles;
 

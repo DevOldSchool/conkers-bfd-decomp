@@ -9,7 +9,7 @@
 
 void *memcpy(void *, const void *, u32);
 u32 osGetCount(void);
-void func_150E8854(void);
+void distant_blast_timer_create(void);
 void collision_select_layer(s32);
 void *spatial_tree_find_leaf(s32, s32);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);
@@ -40,7 +40,7 @@ void level_w2_lab_init(void) {
     u32 ticks;
     Vec3f point;
 
-    func_150E8854();
+    distant_blast_timer_create();
     model.updateCallback = 3;
     model.renderCallback = 6;
     model.timer = 300;

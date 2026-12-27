@@ -9,7 +9,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/mapping/game_remaining_upstream_c_groups.md
  */
 
-void func_15096970(void);
+void camera_point_views_clear(void);
 void task_move_done_bits(void);
 void save_update_checkpoint(void);
 EventScript *task_start(s32, s32);
@@ -22,7 +22,7 @@ void task_start_level_list(s16 arg0, s32 arg1) {
     context = arg1;
     gLastActivity = ACTIVITY_TASK;
     task_move_done_bits();
-    func_15096970();
+    camera_point_views_clear();
     for (index = 0; index < gLevelTaskCount; index++) {
         if (task_check_dependencies(gLevelTasks[index]) == 0) {
             continue;
@@ -240,7 +240,7 @@ void event_scripts_update(s32 arg0) {
         } while (i != count);
     }
 }
-void func_15096D08(void);
+void camera_point_views_update(void);
 void task_start_level_list(s16, s32);
 s32 event_script_query(s32, s32, s32, ...);
 
@@ -252,7 +252,7 @@ void task_run_scripts(s32 mode) {
     s32 flags;
 
     node = gEventScripts.head;
-    func_15096D08();
+    camera_point_views_update();
     if ((gMultiplayer == 0) && (gLevel != LEVEL_W1_VOLCANO_RACE) &&
         (event_script_query(0, 0x2000, 0x93) == 0) && (mode == 2)) {
         return;

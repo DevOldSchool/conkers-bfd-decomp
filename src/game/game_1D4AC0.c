@@ -11,7 +11,7 @@
 f32 random_fraction(void);
 s32 func_151A26EC(f32 *, f32 *, f32 *, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_151A7610(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodTrailEffect *arg6) {
+void blood_trail_emit_sprite(f32 arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5, BloodTrailEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
     f32 zero[3];

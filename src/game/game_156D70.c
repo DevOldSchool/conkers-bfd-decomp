@@ -26,26 +26,26 @@ extern Game156160Record D_800DC028[];
  * writes it; see docs/evidence/boundaries/game/game_object_seams.md for why it
  * is defined here.
  */
-s16 D_80089550 = 0;
+s16 gCameraPointCount = 0;
 
 void func_151298C0(Camera *arg0, s32 arg1) {
-    if (D_80089550 != 0) {
+    if (gCameraPointCount != 0) {
         D_800DC028[arg0->viewIndex].field_2 = 0;
         D_800DC028[arg0->viewIndex].field_4 = -1.0f;
         D_800DC028[arg0->viewIndex].field_8 = 0.011111111f;
     }
 }
 void vector_scale(void *, f32, void *);
-void func_1504917C(void *, void *);
+void vector_normalize_or_zero(void *, void *);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_151236D0(u8 *);
-void func_1512C150(void *);
+void camera_update_special_flags(u8 *);
+void camera_ease_control_yaw(void *);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_15129934(Camera *actor) {
+void camera_move_fixed(Camera *actor) {
     f32 x;
     Vec3f direction;
     f32 z;
@@ -56,12 +56,12 @@ void func_15129934(Camera *actor) {
     f32 dy;
     f32 dz;
 
-    if (D_80089550 != 0 && actor->aiming == 0) {
+    if (gCameraPointCount != 0 && actor->aiming == 0) {
         actor->unk_27C.x = actor->fixedPosition.x;
         actor->unk_27C.y = actor->fixedPosition.y;
         actor->unk_27C.z = actor->fixedPosition.z;
         vector_subtract(&actor->unk_27C, &actor->lookAt, &direction);
-        func_1504917C(&direction, &direction);
+        vector_normalize_or_zero(&direction, &direction);
         dx = actor->lookAt.x - actor->unk_27C.x;
         dy = actor->lookAt.y - actor->unk_27C.y;
         dz = actor->lookAt.z - actor->unk_27C.z;
@@ -97,7 +97,7 @@ void func_15129934(Camera *actor) {
             math_spring_to_target(&actor->position.z, z, &actor->positionVelocity.z,
                          1.0f, 3.0f, actor->timeStep);
         }
-        func_1512C150(actor);
+        camera_ease_control_yaw(actor);
         if (actor->snapUpdates != 0 || (actor->availableModes & 0x400000U) != 0 ||
             collision_triangle_height(actor->position.x, actor->position.z,
                          actor->floorTriangle, &actor->floorVertices, &actor->unk35C) == 0) {
@@ -105,7 +105,7 @@ void func_15129934(Camera *actor) {
                          actor->position.x, actor->position.y, actor->position.z, actor->position.y,
                          0, 0, -10000.0f, actor->position.y);
             if (actor->waterYOverride != -10000.0f) actor->waterY = actor->waterYOverride;
-            func_151236D0((u8 *)actor);
+            camera_update_special_flags((u8 *)actor);
         }
         actor->targetFollowRate = 1.0f;
         actor->easedFollowRate = 1.0f;

@@ -31,7 +31,7 @@ f32 random_fraction(void);
 f32 math_wrap_two_pi(f32);
 void *bullet_create(Vec3f *, Vec3f *, s32, Vec3f *, u8, void *, f32, f32, f32, f32, f32, u8, u8 *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 
-void func_151C4820(Game1F1CD0Actor *arg0) {
+void bullet_sweep_update(Game1F1CD0Actor *arg0) {
     Game1F1CD0Emission *emission;
     f32 inverse;
     f32 time;

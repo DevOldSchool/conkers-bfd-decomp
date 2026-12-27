@@ -11,7 +11,7 @@
  * does: 84 to 88 more, or 168 to 172 fewer, move its storage.
  */
 extern u8 D_80089120[];
-extern f32 D_800895B0;
+extern f32 gCameraKeepOutDistance;
 extern DepthEncoding D_80089630[8];
 extern u8 gCutsceneIsGeneric;
 extern u8 D_800CBDD2;

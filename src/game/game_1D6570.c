@@ -250,7 +250,7 @@ f32 random_fraction(void);
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 s32 collision_find_ground(f32 *, u16, f32, void *);
 
-void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
+void ground_points_run_callback(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
                     s32 arg4, u8 arg5, s32 arg6, u8 arg7, s32 arg8) {
     struct { f32 f0; u8 pad4[0x14]; s32 f18; u8 f1C; u8 f1D; u8 pad1E[2]; s32 f20; } fallback;
     f32 position[3];
@@ -280,7 +280,7 @@ void func_151A9834(f32 *arg0, f32 arg1, f32 arg2, f32 *arg3,
                 callbackPosition[0] = position[0];
                 callbackPosition[1] = arg3[0];
                 callbackPosition[2] = position[2];
-                D_8008FA60[(u8)arg5](callbackPosition, (s32)arg3,
+                gGroundPointCallbacks[(u8)arg5](callbackPosition, (s32)arg3,
                                        arg6, (u8)arg7, arg8);
             }
             arg4--;

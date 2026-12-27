@@ -22,12 +22,12 @@ void matrix_transform_offset(const f32 *, f32 *, s32);
 void func_1514C858(f32, f32, f32, f32, s16, s16, s16, s16, u8, s32, f32, s32, u8);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 
-/* The point func_150B3AB0 passes to matrix_transform_offset, which reads three floats.
+/* The point actor_create_joint_25_impact passes to matrix_transform_offset, which reads three floats.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 static const f32 D_8009FBC0[3] = { 58.0f, -30.0f, 0.0f };
 
-void func_150B3AB0(Actor *arg0, u8 arg1) {
+void actor_create_joint_25_impact(Actor *arg0, u8 arg1) {
     GameE0F60Position position;
     Game205C90EffectParams packet;
 

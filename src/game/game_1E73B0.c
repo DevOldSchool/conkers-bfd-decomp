@@ -690,7 +690,7 @@ typedef struct Game1E73B0Spray {
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *,
                   f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 func_15145C90(s32);
-void func_1514FBFC(ParticleSurfaceEmitter *, u8, s32);
+void particle_streams_emit_from_triangle(ParticleSurfaceEmitter *, u8, s32);
 void model_effect_emit_from_surface(void *, void *, void *, u32, u8, s32);
 void explosion_play_sound(s32, f32, f32, f32, s32);
 s32 triangle_get_normal(void *, void *, void *, void *);
@@ -752,7 +752,7 @@ void func_151BB61C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
             burst.config.damping = 0.88000005f;
             burst.config.gravityBase = -0.39800003f;
             burst.config.gravityRange = 0.39100003f;
-            func_1514FBFC(&burst, arg3, group);
+            particle_streams_emit_from_triangle(&burst, arg3, group);
             {
             const s32 indices[9] = { 4, 4, 7, 8, 24, 25, 29, 30, 32 };
             const f32 factors[9] = { 1.0f, 1.0f, 0.15f, 0.15f, 1.0f, 1.0f, 0.097f, 1.0f, 0.2f };
@@ -889,7 +889,7 @@ void func_151BBA9C(s32 arg0, f32 *arg1, f32 *arg2, u8 arg3, s32 group) {
         }
     }
 }
-/* End points that func_151BC074 passes to light_effect_create_ray, four end points that func_151BDD8C of
+/* End points that func_151BC074 passes to light_effect_create_ray, four end points that twin_jets_update of
  * game_1E9A30 reads, and four choices that func_151BE6CC of game_1EB6C0 copies.
  * They precede this unit's literals, so this object defines them.
  */

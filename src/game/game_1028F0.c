@@ -25,7 +25,7 @@ typedef struct Game1028F0D5440Packet {
     f32 value;
 } Game1028F0D5440Packet;
 
-void func_150D5440(Actor *owner, u8 arg1, s32 group) {
+void actor_ground_spray_create(Actor *owner, u8 arg1, s32 group) {
     Game1028F0D5440Packet packet;
     TimedEffect *temp_v0;
 
@@ -52,7 +52,7 @@ f32 random_fraction(void);
 #define RAND_RANGE(min, range) ((min) + random_fraction() * (range))
 void math_polar_to_xz(f32, f32, f32 *, f32 *);
 
-void func_150D54C8(Game1028F0Effect *arg0) {
+void actor_ground_spray_update(Game1028F0Effect *arg0) {
     Game1028F0D5440Packet *state;
     Actor *owner;
     SpriteEffectParams particle;
@@ -145,7 +145,7 @@ void func_150D54C8(Game1028F0Effect *arg0) {
         }
     }
 }
-void func_150D596C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void actor_ground_spray_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1028F0D5440Packet *state;
     Actor *other;
 
@@ -165,10 +165,10 @@ void func_150D596C(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
         }
     }
 }
-void func_150D5A2C(void *arg0) {
+void actor_ground_spray_free_later(void *arg0) {
     timed_effect_free_later(arg0);
 }
-void func_150D5A4C(void *arg0) {
+void actor_ground_spray_free(void *arg0) {
     timed_effect_free(arg0);
 }
 typedef struct Game1028F0HitInfo {
@@ -455,7 +455,7 @@ void func_150D65F0(s32 arg0, s32 arg1, u8 arg2, s32 group) {
                   arg0, (f32 *)arg1, (locals.final_random % 31U) + 0x32,
                   0, 1, (u32)arg2, group);
 }
-void func_15182670(u8, u8, u8, s32, s16, u8, u8, s32);
+void view_color_flash_create(u8, u8, u8, s32, s16, u8, u8, s32);
 
 void func_150D66A4(u8 arg0, u8 arg1, s32 group) {
     u32 time;
@@ -463,5 +463,5 @@ void func_150D66A4(u8 arg0, u8 arg1, s32 group) {
 
     value = random_u32();
     time = random_u32();
-    func_15182670(0xFF, 0xFF, 0xFF, ((value % 56U) + 0xC8) & 0xFF, (time % 6U) + 0x19, (s32) arg0, (s32) arg1, group);
+    view_color_flash_create(0xFF, 0xFF, 0xFF, ((value % 56U) + 0xC8) & 0xFF, (time % 6U) + 0x19, (s32) arg0, (s32) arg1, group);
 }

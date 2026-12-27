@@ -14,33 +14,33 @@ s32 event_script_query(s32, s32, s32, ...);
 void camera_push_command(void *, s32, void *);
 ViewCommand *camera_command_next(u8 *);
 s32 camera_command_is_empty(void *);
-void func_1512D6F0(Camera *);
-void func_151C9ED4(void *);
-void func_151C9BA0(Camera *, s32);
-void func_15127EB8(void *);
-void func_15126138(u8 *);
-void func_1512E8E0(void *);
+void camera_shake_stop(Camera *);
+void sight_remove(void *);
+void sight_create_for_action(Camera *, s32);
+void camera_leave_first_person(void *);
+void camera_follow_actor(u8 *);
+void camera_apply_zone(void *);
 void zone_update_all(s32);
 void zone_check_actor(void *);
-void func_151287E0(void *, f32 *, f32 *);
-void func_151283B8(void *);
-void func_15127FEC(void *, s32, f32);
+void camera_update_angle_offsets(void *, f32 *, f32 *);
+void camera_run_movement_mode(void *);
+void camera_start_blend(void *, s32, f32);
 f32 cosf(f32);
 f32 sinf(f32);
 f32 math_angle_difference(f32, f32);
 void view_set_field_of_view(s32, f32, f32, f32, f32);
 void func_1501B320(s32);
 void func_1510E7A4(s32, s32, f32 *, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32);
-void func_151236D0(u8 *);
+void camera_update_special_flags(u8 *);
 
 /* This unit's complete .data section, 0x80089520-0x80089550. game_32740 also
- * writes D_80089520, D_80089524 and D_80089534, and game_C3E20 reads
- * D_80089520.
+ * writes gCameraIgnoredSceneEnds, gCameraSceneFirstPersonView and gCameraSceneAimState, and game_C3E20 reads
+ * gCameraIgnoredSceneEnds.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-s32 D_80089520 = 0;
-s32 D_80089524[] = { 0, 0, 0, 0 };
-s32 D_80089534[] = { 0, 0, 0, 0 };
+s32 gCameraIgnoredSceneEnds = 0;
+s32 gCameraSceneFirstPersonView[] = { 0, 0, 0, 0 };
+s32 gCameraSceneAimState[] = { 0, 0, 0, 0 };
 Vec3f D_80089544 = { 0.0f, 0.0f, -400.0f };
 
 void camera_process_commands(Camera *camera) {
@@ -74,34 +74,34 @@ void camera_process_commands(Camera *camera) {
                     camera->clearDepthFrames = 2;
                     camera->actorExtension->aimState = 0;
                     camera->aiming = 0;
-                    func_15127EB8(camera);
-                    D_80089524[camera->viewIndex] = 0;
-                    D_80089534[camera->viewIndex] = 0;
+                    camera_leave_first_person(camera);
+                    gCameraSceneFirstPersonView[camera->viewIndex] = 0;
+                    gCameraSceneAimState[camera->viewIndex] = 0;
                 } else {
-                    D_80089524[camera->viewIndex] = camera->actorExtension->firstPersonView;
-                    D_80089534[camera->viewIndex] = camera->actorExtension->aimState;
+                    gCameraSceneFirstPersonView[camera->viewIndex] = camera->actorExtension->firstPersonView;
+                    gCameraSceneAimState[camera->viewIndex] = camera->actorExtension->aimState;
                 }
-                func_1512D6F0(camera);
+                camera_shake_stop(camera);
                 if (camera->aimOnTarget != 0) {
-                    func_151C9ED4(camera);
+                    sight_remove(camera);
                     camera->aimOnTarget = 0;
                 }
-                D_800DC010[command->data.index] = gCameras[camera->viewIndex];
+                gCameraSceneBackups[command->data.index] = gCameras[camera->viewIndex];
                 camera_save_mode(camera, 0x40000, 0, 0, CAMERA_SLOT_CUTSCENE);
                 camera->specialFlags |= 4;
                 camera->returnYaw = -1.0f;
                 break;
             case 6:
                 camera->actorContext = camera->actorExtension->currentAction;
-                if (D_80089520 != 0) {
-                    D_80089520--;
+                if (gCameraIgnoredSceneEnds != 0) {
+                    gCameraIgnoredSceneEnds--;
                 } else if (camera->movementMode == 0x40000) {
                     f32 angle;
 
                     angle = camera->returnYaw;
-                    if (D_800D2DB0 != 999.0f) {
-                        angle = D_800D2DB0;
-                        D_800D2DB0 = 999.0f;
+                    if (gCameraSceneReturnYaw != 999.0f) {
+                        angle = gCameraSceneReturnYaw;
+                        gCameraSceneReturnYaw = 999.0f;
                     }
                     camera_restore_mode(camera, CAMERA_SLOT_CUTSCENE);
                     if (D_800C3672 != 0) {
@@ -110,37 +110,37 @@ void camera_process_commands(Camera *camera) {
                         camera->blend.stage = 0;
                     }
                     if (camera->blend.duration == 0) {
-                        gCameras[camera->viewIndex] = D_800DC010[command->data.index];
+                        gCameras[camera->viewIndex] = gCameraSceneBackups[command->data.index];
                         camera->controller = gPlayerControllers[camera->viewIndex];
                         camera->pressedButtons = gControllerPressed[camera->viewIndex];
                         camera->actorContext = camera->actorExtension->currentAction;
                         camera->snapUpdates = 1;
-                        func_1512E8E0(camera);
-                        if (D_80089534[camera->viewIndex] != 0) {
+                        camera_apply_zone(camera);
+                        if (gCameraSceneAimState[camera->viewIndex] != 0) {
                             camera->pressedButtons |= 0x10;
                             camera->controller->button |= 0x10;
                             angle = camera->unk_774;
-                        } else if (D_80089524[camera->viewIndex] != 0) {
+                        } else if (gCameraSceneFirstPersonView[camera->viewIndex] != 0) {
                             if ((camera->actorContext == 0xC && camera->actor->animationId.uh != 0x76) ||
                                 camera->actorContext == 0x1B || (camera->controller->button & 0x10)) {
                                 camera->pressedButtons |= 0x10;
                                 camera->controller->button |= 0x10;
-                                camera->actorExtension->firstPersonView = D_80089524[camera->viewIndex];
-                                func_151C9BA0(camera, camera->actorContext);
+                                camera->actorExtension->firstPersonView = gCameraSceneFirstPersonView[camera->viewIndex];
+                                sight_create_for_action(camera, camera->actorContext);
                                 angle = camera->unk_774;
                             } else {
                                 camera->actorExtension->aimState = 0;
                                 camera->aiming = 0;
-                                D_80089524[camera->viewIndex] = 0;
-                                D_80089534[camera->viewIndex] = 0;
-                                func_15127EB8(camera);
+                                gCameraSceneFirstPersonView[camera->viewIndex] = 0;
+                                gCameraSceneAimState[camera->viewIndex] = 0;
+                                camera_leave_first_person(camera);
                             }
                         } else {
                             camera->actorExtension->aimState = 0;
                             camera->aiming = 0;
-                            func_15127EB8(camera);
+                            camera_leave_first_person(camera);
                         }
-                        func_15126138((u8 *)camera);
+                        camera_follow_actor((u8 *)camera);
                         if (camera->specialFlags & 2) {
                             angle = camera->actor->yaw - 180.0f;
                         }
@@ -152,10 +152,10 @@ void camera_process_commands(Camera *camera) {
                         camera->previousPosition = camera->position;
                         zone_update_all(gFrameTicks);
                         zone_check_actor(&gActors[camera->viewIndex]);
-                        func_1512E8E0(camera);
-                        func_151287E0(camera, NULL, NULL);
-                        func_151283B8(camera);
-                        func_15126138((u8 *)camera);
+                        camera_apply_zone(camera);
+                        camera_update_angle_offsets(camera, NULL, NULL);
+                        camera_run_movement_mode(camera);
+                        camera_follow_actor((u8 *)camera);
                         camera->specialFlags |= 4;
                         camera->focusFollowFraction = 0.0f;
                         camera->focusFollowFractionVelocity = 0.0f;
@@ -165,7 +165,7 @@ void camera_process_commands(Camera *camera) {
                     } else {
                         camera->controller = gPlayerControllers[camera->viewIndex];
                         camera->pressedButtons = gControllerPressed[camera->viewIndex];
-                        func_15127FEC(camera, D_800C367C, D_800C3678);
+                        camera_start_blend(camera, D_800C367C, D_800C3678);
                         camera->snapUpdates = 0;
                     }
                 }
@@ -269,7 +269,7 @@ void camera_process_commands(Camera *camera) {
                                  (s32)&camera->waterY, (s32)&camera->attributes, 0, camera->position.x,
                                  camera->position.y, camera->position.z, camera->position.y, 0, 0, -10000.0f,
                                  camera->position.y);
-                    func_151236D0((u8 *)camera);
+                    camera_update_special_flags((u8 *)camera);
                 }
             } break;
             case 1:

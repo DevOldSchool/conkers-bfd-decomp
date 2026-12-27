@@ -38,12 +38,12 @@ typedef struct Game1D0840LaunchPacket {
     u8 pad2F;
 } Game1D0840LaunchPacket;
 
-void *func_151A3504(void *, u8);
-void func_151A4590(Actor *, u8);
-void func_151A499C(Actor *, u8);
+void *missile_smoke_trail_create(void *, u8);
+void missile_drip_create(Actor *, u8);
+void missile_exhaust_create(Actor *, u8);
 void sound_play_at_actor_channel2(s32, void *, s32, s32, s32);
 
-void func_151A3390(Actor *arg0, u8 arg1) {
+void missile_effects_create(Actor *arg0, u8 arg1) {
     Game1D0840LaunchPacket packet;
     f32 origin[3];
 
@@ -66,9 +66,9 @@ void func_151A3390(Actor *arg0, u8 arg1) {
     packet.scale = 0.018000001f;
     packet.field20 = 30.0f;
     packet.field24 = 0.98100007f;
-    func_151A3504(&packet, arg1);
-    func_151A4590(arg0, arg1);
-    func_151A499C(arg0, arg1);
+    missile_smoke_trail_create(&packet, arg1);
+    missile_drip_create(arg0, arg1);
+    missile_exhaust_create(arg0, arg1);
     sound_play_at_actor_channel2(0x1AA, arg0, 0x55F0, 0x3E8, 0xFA0);
     origin[0] = 0.0f;
     origin[1] = 0.0f;
@@ -92,9 +92,9 @@ typedef struct {
 
 void *memcpy(void *, const void *, u32);
 void *trail_effect_create(TrailEffectParams *, void *, s32, s32, s32, s32, s32, s32, s32, u8, s32);
-s32 func_151A4E34();
+s32 missile_get_trail_point();
 
-void *func_151A3504(void *arg0, u8 arg1) {
+void *missile_smoke_trail_create(void *arg0, u8 arg1) {
     TrailEffectParams params;
     Game1D0840SpawnLocals locals;
     TrailEffect *result;
@@ -111,7 +111,7 @@ void *func_151A3504(void *arg0, u8 arg1) {
     locals.field4C = 0;
     locals.field40 = 0.0f;
     locals.field48 = 0.0f;
-    if (func_151A4E34(locals.request, &params.position.x) != 0) {
+    if (missile_get_trail_point(locals.request, &params.position.x) != 0) {
         locals.vec34 = params.position;
         params.flags |= 4;
     }
@@ -234,7 +234,7 @@ s32 func_151A361C(Game1D0840TimedObject *arg0) {
     }
     return 1;
 }
-void func_151A4E9C(TrailEffect *);
+void missile_smoke_trail_detach(TrailEffect *);
 f32 sqrtf(f32);
 f32 fabsf(f32);
 
@@ -245,7 +245,7 @@ typedef struct Game1D0840TimedEffect {
 
 #pragma intrinsic(sqrtf)
 #pragma intrinsic(fabsf)
-s32 func_151A37C0(Game1D0840TimedObject *object) {
+s32 missile_smoke_trail_update(Game1D0840TimedObject *object) {
     Game1D0840TimedState *state;
     Game1D0840TimedEntry *entries;
     s32 started;
@@ -261,7 +261,7 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
     }
     started = 0;
     if (!(object->flags1E & 4)) {
-        if (func_151A4E34(state, &object->position10.x) != 0) {
+        if (missile_get_trail_point(state, &object->position10.x) != 0) {
             started = 1;
             state->previous34 = object->position10;
             object->flags1E |= 4;
@@ -269,11 +269,11 @@ s32 func_151A37C0(Game1D0840TimedObject *object) {
             return 1;
         }
     }
-    if ((started == 0) && (func_151A4E34(state, &object->position10.x) == 0)) {
+    if ((started == 0) && (missile_get_trail_point(state, &object->position10.x) == 0)) {
         Game1D0840TimedEffect *effect;
         Game1D0840LaunchPacket params;
 
-        func_151A4E9C((TrailEffect *)object);
+        missile_smoke_trail_detach((TrailEffect *)object);
         memcpy(&params, state, 0x30);
         effect = timer_callback_object_create_without_draw_callback(0x12C, -1, 0xA, 0, 5, 0x30, object->fieldC, 0);
         if (effect != NULL) {
@@ -585,7 +585,7 @@ Gfx *func_151A3BE4(TrailEffect *arg0, Gfx *gdl, s16 arg2) {
     return gdl;
 }
 
-void func_151A4590(Actor *arg0, u8 arg1) {
+void missile_drip_create(Actor *arg0, u8 arg1) {
     struct {
         s32 zero0;
         s32 zero4;
@@ -628,7 +628,7 @@ void func_151A4590(Actor *arg0, u8 arg1) {
 f32 random_fraction(void);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void func_151A4638(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
+void blood_drip_emit_red_sprite(f32 x, f32 y, f32 z, f32 velocityX, f32 velocityY,
                    f32 velocityZ, u8 *owner) {
     SpriteEffectParams packet;
     f32 scale;
@@ -740,7 +740,7 @@ typedef struct Game1D0840EffectPacket {
     u8 stack_pad[4];
 } Game1D0840EffectPacket;
 
-void func_151A499C(Actor *arg0, u8 arg1) {
+void missile_exhaust_create(Actor *arg0, u8 arg1) {
     Game1D0840EffectPacket packet;
     TimedEffect *temp_v0;
 
@@ -807,7 +807,7 @@ typedef struct Game1D0840BurstPacket {
 void matrix_transform_offset(const f32 *, f32 *, s32);
 void sprite_effect_emit(Game1D0840BurstPacket *, u8, u8, s32);
 
-void func_151A4A38(TimedEffect *object) {
+void missile_exhaust_update(TimedEffect *object) {
     Game1D0840EffectPacket *state;
     Vec3f position;
     Game1D0840BurstPacket packet;
@@ -892,7 +892,7 @@ void func_151A4CE0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     target = arg0->data;
     if (arg2 == 0) {
         if ((arg1->subject.actor == target->actor) || (arg1->unk_04.key == target->key)) {
-            func_151A4E9C(arg0);
+            missile_smoke_trail_detach(arg0);
         }
     } else if (arg2 == 0x2D) {
         actor = arg1->subject.actor;
@@ -908,7 +908,7 @@ void func_151A4CE0(TrailEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-void func_151A4D88(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void missile_exhaust_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game1D0840Target *target;
 
     target = (Game1D0840Target *)(arg0 + 1);
@@ -936,7 +936,7 @@ typedef struct Game1D0840TransformRequest {
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
+s32 missile_get_trail_point(Game1D0840TransformRequest *arg0, f32 *arg1) {
     f32 (*jointMatrices)[4][4];
     Actor *temp_v0;
 
@@ -951,7 +951,7 @@ s32 func_151A4E34(Game1D0840TransformRequest *arg0, f32 *arg1) {
     matrix_transform_offset(arg0->input, arg1, (s32)jointMatrices + (arg0->transformIndex << 6));
     return 1;
 }
-void func_151A4E9C(TrailEffect *arg0) {
+void missile_smoke_trail_detach(TrailEffect *arg0) {
     u8 *temp_v0;
 
     temp_v0 = arg0->data;
@@ -960,7 +960,7 @@ void func_151A4E9C(TrailEffect *arg0) {
     temp_v0[0x30] |= 1;
     temp_v0[0x30] |= 4;
 }
-extern void *func_151A3504(void *arg0, u8 arg1);
+extern void *missile_smoke_trail_create(void *arg0, u8 arg1);
 
 typedef struct {
     Actor *target;
@@ -976,7 +976,7 @@ typedef struct Game1D0840LinkState {
     Game1D0840Link link;
 } Game1D0840LinkState;
 
-void func_151A4ECC(Game1D0840LinkState *arg0) {
+void missile_trail_restart_update(Game1D0840LinkState *arg0) {
     Game1D0840Link *link;
     u8 dirty;
     Actor *target;
@@ -991,7 +991,7 @@ void func_151A4ECC(Game1D0840LinkState *arg0) {
         dirty = 1;
     }
     if (!dirty && (target->jointMatrices != NULL) && ((target->hiddenViews & 0xF) != 0xF)) {
-        func_151A3504(&arg0->link, arg0->unk_C);
+        missile_smoke_trail_create(&arg0->link, arg0->unk_C);
         dirty = 1;
     }
     if (dirty != 0) {
@@ -1009,7 +1009,7 @@ typedef struct Game1D0840State {
     Game1D0840Data field_28;
 } Game1D0840State;
 
-void func_151A4F7C(Game1D0840State *arg0, Game1D0840Data *arg1, u8 arg2) {
+void missile_trail_restart_event(Game1D0840State *arg0, Game1D0840Data *arg1, u8 arg2) {
     Game1D0840Data *data = &arg0->field_28;
 
     if ((arg2 == 0) && ((arg1->field_0 == data->field_0) ||

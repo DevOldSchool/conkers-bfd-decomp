@@ -16,19 +16,19 @@ typedef struct Game1E0480Object {
     Game1E0480Inner *inner;
 } Game1E0480Object;
 
-void func_151B2FD0(Game1E0480Object *arg0) {
+void rein_line_unlink(Game1E0480Object *arg0) {
     Game1E0480Inner *inner = arg0->inner;
 
     if (inner != 0) {
         inner->field_44 = 0;
     }
 }
-void func_151B2FE8(Game1E0480Object *arg0) {
-    func_151B2FD0(arg0);
+void rein_line_free_later(Game1E0480Object *arg0) {
+    rein_line_unlink(arg0);
     timed_effect_free_later(arg0);
 }
 
-void func_151B3014(Game1E0480Object *arg0) {
-    func_151B2FD0(arg0);
+void rein_line_free(Game1E0480Object *arg0) {
+    rein_line_unlink(arg0);
     timed_effect_free(arg0);
 }

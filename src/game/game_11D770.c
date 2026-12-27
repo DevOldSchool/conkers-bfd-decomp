@@ -16,17 +16,17 @@ typedef struct Game11D770Object {
     Game11D770Inner *inner;
 } Game11D770Object;
 
-Game11D770Inner *func_150F0318(Game11D770Object *arg0);
+Game11D770Inner *lightning_beam_sparks_unlink(Game11D770Object *arg0);
 
-void func_150F02C0(Game11D770Object *arg0) {
-    func_150F0318(arg0);
+void lightning_beam_sparks_free_later(Game11D770Object *arg0) {
+    lightning_beam_sparks_unlink(arg0);
     timed_effect_free_later(arg0);
 }
-void func_150F02EC(Game11D770Object *arg0) {
-    func_150F0318(arg0);
+void lightning_beam_sparks_free(Game11D770Object *arg0) {
+    lightning_beam_sparks_unlink(arg0);
     timed_effect_free(arg0);
 }
-Game11D770Inner *func_150F0318(Game11D770Object *arg0) {
+Game11D770Inner *lightning_beam_sparks_unlink(Game11D770Object *arg0) {
     Game11D770Inner *inner = arg0->inner;
 
     inner->field_134 = 0;

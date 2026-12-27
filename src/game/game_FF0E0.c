@@ -22,7 +22,7 @@ void matrix_rotate(void *, f32, f32, f32);
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-void func_150D1C30(u8 *arg0) {
+void rotating_lights_update(u8 *arg0) {
     GameFF0E0Motion *state;
     LightEffect *child;
     f32 matrix[4][4];
@@ -66,7 +66,7 @@ void func_150D1C30(u8 *arg0) {
     }
 }
 
-void func_150D1F6C(TimedEffect *arg0, u8 *arg1, u8 arg2) {
+void rotating_lights_event(TimedEffect *arg0, u8 *arg1, u8 arg2) {
     GameFF0E0Motion *state = (GameFF0E0Motion *)(arg0 + 1);
 
     if (arg2 == 0x32) {
@@ -90,9 +90,9 @@ void func_150D1F6C(TimedEffect *arg0, u8 *arg1, u8 arg2) {
         effect_destroy(arg0);
     }
 }
-void func_150D2054(TimedEffect *arg0);
+void rotating_lights_destroy_children(TimedEffect *arg0);
 
-void func_150D2054(TimedEffect *arg0) {
+void rotating_lights_destroy_children(TimedEffect *arg0) {
     u8 var_s0;
     void *temp_a0;
     GameFF0E0Motion *var_s1;
@@ -108,12 +108,12 @@ void func_150D2054(TimedEffect *arg0) {
     } while (var_s0 < 6);
 }
 
-void func_150D20B0(void *arg0) {
-    func_150D2054(arg0);
+void rotating_lights_free_later(void *arg0) {
+    rotating_lights_destroy_children(arg0);
     timed_effect_free(arg0);
 }
 
-void func_150D20DC(void *arg0) {
-    func_150D2054(arg0);
+void rotating_lights_free(void *arg0) {
+    rotating_lights_destroy_children(arg0);
     timed_effect_free_later(arg0);
 }

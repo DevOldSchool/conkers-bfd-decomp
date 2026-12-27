@@ -22,7 +22,7 @@ s32 player_get_stat(s16, s16);
 void camera_update(Camera *);
 void camera_update_zoom(Camera *);
 
-void func_1512C490(void *);
+void camera_build_view_matrix(void *);
 
 void camera_update_all(void) {
     f32 scale = (f32)gFrameTicksUnscaled * 0.016666668f;
@@ -33,47 +33,47 @@ void camera_update_all(void) {
         camera = &gCameras[i];
         if (player_get_stat((s16)i, 0) != 0 || i == 0) {
             camera->timeStep = scale;
-            if (gPaused == 0 || gCutsceneState[0] != 0 || D_800D2DB4 != 0) {
+            if (gPaused == 0 || gCutsceneState[0] != 0 || gCameraPointViewActive != 0) {
                 camera_restore_mode(camera, CAMERA_SLOT_PAUSE);
                 camera_update(camera);
             } else {
                 camera_save_mode(camera, 0x2000, 0, camera->angleOffsetPreset, CAMERA_SLOT_PAUSE);
-                func_1512C490(camera);
+                camera_build_view_matrix(camera);
             }
         }
     }
     gCameraFrameCount++;
 }
-void func_15097798(s32);
+void camera_point_view_move_back(s32);
 void view_set_field_of_view(s32, f32, f32, f32, f32);
-void func_15123508(Camera *);
-void func_15125394(Camera *);
-void func_15125594(Camera *);
-void func_151256BC(Camera *);
-void func_15126138(Camera *);
-void func_15127EB8(Camera *);
-void func_151283B8(Camera *);
-s32 func_15128540(Camera *);
+void camera_store_pan_direction(Camera *);
+void camera_update_mode_index(Camera *);
+void camera_update_angles(Camera *);
+void camera_update_sway(Camera *);
+void camera_follow_actor(Camera *);
+void camera_leave_first_person(Camera *);
+void camera_run_movement_mode(Camera *);
+s32 camera_run_exclusive_mode(Camera *);
 void func_15128680(s32);
-void func_1512B100(void *);
-void func_1512C150(void *);
+void camera_update_obstacle_scan(void *);
+void camera_ease_control_yaw(void *);
 void func_1512C200(s32);
-void func_15130230(void *, void *);
+void camera_run_level_update(void *, void *);
 
-void func_151287E0(void *, void *, void *);
+void camera_update_angle_offsets(void *, void *, void *);
 void camera_process_commands(void *);
-void func_1512BB10(void *);
-void func_1512C068(void *);
-void func_1512C20C(void *);
+void camera_resolve_collision(void *);
+void camera_update_control_yaw(void *);
+void camera_apply_keep_out(void *);
 void camera_orbit_from_buttons(void *);
-void func_1512D980(Camera *);
-void func_1512E8E0(void *);
-void func_15125A6C(Camera *);
-void func_15125DB4(Camera *);
-void func_15125C40();
-void func_151284C4();
-void func_1512317C(Camera *);
-void func_15125924(Camera *);
+void camera_shake_update(Camera *);
+void camera_apply_zone(void *);
+void camera_update_front_view(Camera *);
+void camera_filter_buttons(Camera *);
+void camera_force_aim_button();
+void camera_finish_update();
+void camera_update_aim_mode(Camera *);
+void camera_update_swim_mode(Camera *);
 
 void camera_update(Camera *arg0) {
     f32 var_fv0;
@@ -117,73 +117,73 @@ void camera_update(Camera *arg0) {
         var_fv0 = 0.0f;
     }
     view_set_field_of_view(arg0->viewIndex, arg0->fovOffsetX, arg0->fovOffsetY, gViews[arg0->viewIndex].field84, var_fv0);
-    func_15097798(arg0->viewIndex);
-    func_15125A6C(arg0);
+    camera_point_view_move_back(arg0->viewIndex);
+    camera_update_front_view(arg0);
     camera_process_commands(arg0);
-    func_15125DB4(arg0);
+    camera_filter_buttons(arg0);
     if (arg0->actorExtension->deathStage != 0 && arg0->actorExtension->firstPersonView != 0) {
-        func_15127EB8(arg0);
+        camera_leave_first_person(arg0);
     }
-    if (func_15128540(arg0) == 0) {
+    if (camera_run_exclusive_mode(arg0) == 0) {
         flags = arg0->availableModes;
         if ((flags & 0x08000000) && !(flags & 0x400)) {
-            func_1512E8E0(arg0);
+            camera_apply_zone(arg0);
         }
-        func_15130230(arg0, (void *)gLevel);
-        func_15126138(arg0);
-        func_15125C40(arg0);
+        camera_run_level_update(arg0, (void *)gLevel);
+        camera_follow_actor(arg0);
+        camera_force_aim_button(arg0);
         func_15128680((s32)arg0);
-        func_1512317C(arg0);
-        func_15125394(arg0);
+        camera_update_aim_mode(arg0);
+        camera_update_mode_index(arg0);
         flags = arg0->availableModes;
         if (!(flags & 0x08000000) && !(flags & 0x400)) {
-            func_1512E8E0(arg0);
+            camera_apply_zone(arg0);
         }
         camera_update_zoom(arg0);
         func_1512C200((s32)arg0);
-        func_15125924(arg0);
-        func_151283B8(arg0);
+        camera_update_swim_mode(arg0);
+        camera_run_movement_mode(arg0);
         if (arg0->snapUpdates) {
-            func_15125594(arg0);
-            func_15123070(arg0);
-            func_151283B8(arg0);
-            func_151283B8(arg0);
+            camera_update_angles(arg0);
+            camera_update_relative_yaw(arg0);
+            camera_run_movement_mode(arg0);
+            camera_run_movement_mode(arg0);
         }
-        func_15123508(arg0);
+        camera_store_pan_direction(arg0);
         if ((arg0->availableModes & 2) && arg0->actorExtension->deathStage == 0) {
             camera_orbit_from_buttons(arg0);
         }
-        func_15125594(arg0);
-        func_151256BC(arg0);
-        func_1512D980(arg0);
-        func_1512C068(arg0);
-        func_1512B100(arg0);
-        func_1512C20C(arg0);
-        func_1512BB10(arg0);
+        camera_update_angles(arg0);
+        camera_update_sway(arg0);
+        camera_shake_update(arg0);
+        camera_update_control_yaw(arg0);
+        camera_update_obstacle_scan(arg0);
+        camera_apply_keep_out(arg0);
+        camera_resolve_collision(arg0);
         if (arg0->snapUpdates) {
-            func_1512C068(arg0);
-            func_1512B100(arg0);
-            func_1512C20C(arg0);
-            func_1512BB10(arg0);
+            camera_update_control_yaw(arg0);
+            camera_update_obstacle_scan(arg0);
+            camera_apply_keep_out(arg0);
+            camera_resolve_collision(arg0);
         }
-        func_15125594(arg0);
-        func_15123070(arg0);
+        camera_update_angles(arg0);
+        camera_update_relative_yaw(arg0);
         if (arg0->blend.stage == 0) {
-            func_151287E0(arg0, NULL, NULL);
+            camera_update_angle_offsets(arg0, NULL, NULL);
         }
-        func_1512C150(arg0);
-        func_151284C4(arg0);
+        camera_ease_control_yaw(arg0);
+        camera_finish_update(arg0);
     }
 }
 
-void func_15123070(Camera *arg0) {
+void camera_update_relative_yaw(Camera *arg0) {
     f32 temp_f0;
     struct17 tmp;
 
     if ((arg0->zoneCommandApplied != 0) && ((arg0->zoneSubtype == 10) || (arg0->zoneSubtype == 14))) {
         f32 hi = 360.0f;
         vector_subtract(&arg0->facedPoint, &arg0->focus, &tmp);
-        arg0->relativeYaw = arg0->yaw - func_15048FC8(&tmp.unk0);
+        arg0->relativeYaw = arg0->yaw - vector_get_yaw_degrees(&tmp.unk0);
     } else {
         temp_f0 = (arg0->actor->yaw - arg0->yaw) - 180.0f;
         if (temp_f0 < 0.0f) {
@@ -200,10 +200,10 @@ void func_15123070(Camera *arg0) {
     }
 }
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-void func_1511FC60(void *);
-s32 func_15125490(void *);
+void camera_start_aim(void *);
+s32 camera_test_actor_depth(void *);
 
-void func_1512317C(Camera *camera) {
+void camera_update_aim_mode(Camera *camera) {
     Actor *target;
     ActorExtension *other;
     u16 *status;
@@ -223,14 +223,14 @@ void func_1512317C(Camera *camera) {
          camera->actorExtension->unk_9C == NULL &&
          first_flag == 0 && second_flag == 0 && camera->actorContext != 3) ||
         (target->parentIndexPlusOne != 0 && first_flag == 0 && second_flag == 0) ||
-        special != 0 || func_15125490(camera) != 0 ||
+        special != 0 || camera_test_actor_depth(camera) != 0 ||
         (target = camera->actor)->health == 0 ||
         (((other = camera->actorExtension)->transport & 0xF) == 1 && target->xz_velocity > 15.0f) ||
         other->onFire != 0;
     if ((camera->controller->button & 0x10) && blocked == 0) {
         if ((camera->pressedButtons & 0x10) &&
             camera_save_mode(camera, 0x100, 4, camera->angleOffsetPreset, CAMERA_SLOT_AIM) != 0) {
-            func_1511FC60(camera);
+            camera_start_aim(camera);
         }
     } else {
         if (camera->movementMode == 0x100 && camera->aiming == 0) {
@@ -260,7 +260,7 @@ void func_1512317C(Camera *camera) {
         }
     }
 }
-void func_15123508(Camera *arg0) {
+void camera_store_pan_direction(Camera *arg0) {
     if (arg0->availableModes & 2) {
         if ((arg0->pressedButtons & 2) && (arg0->unk698 == 0)) {
             arg0->unk6B0 = -1;
@@ -271,7 +271,7 @@ void func_15123508(Camera *arg0) {
     }
 }
 void camera_apply_distance_preset(Camera *);
-void func_15125608(f32 *);
+void camera_set_zoom_speeds(f32 *);
 
 void camera_update_zoom(Camera *arg0) {
     if (arg0->actorExtension->deathStage == 4 && arg0->movementMode != 0x40 && arg0->pathActive == 0) {
@@ -302,19 +302,19 @@ void camera_update_zoom(Camera *arg0) {
                 }
             } while (!((1 << arg0->distancePreset) & arg0->allowedPresets));
             camera_apply_distance_preset(arg0);
-            func_15125608((f32 *)arg0);
+            camera_set_zoom_speeds((f32 *)arg0);
             arg0->distanceChangeTicks = 0x14;
         }
     }
 }
 void func_1515BA10(s32);
-void func_1515BA1C(s16);
+void camera_water_stay(s16);
 void func_1515BA48(s32);
-void func_1515BA54(s16);
-void func_1515BA80(s16);
-void func_1515BAAC(s16);
+void camera_water_leave(s16);
+void camera_water_enter_at_once(s16);
+void camera_water_enter(s16);
 
-void func_151236D0(Camera *arg0) {
+void camera_update_special_flags(Camera *arg0) {
     s32 isSet;
     ActorExtension *ptr;
 
@@ -348,7 +348,7 @@ void func_151236D0(Camera *arg0) {
     }
     if (arg0->snapUpdates != 0) {
         if (arg0->specialFlags & 1) {
-            func_1515BA80(arg0->viewIndex);
+            camera_water_enter_at_once(arg0->viewIndex);
             return;
         }
         func_1515BA48(arg0->viewIndex);
@@ -357,10 +357,10 @@ void func_151236D0(Camera *arg0) {
     }
     if (!isSet && (arg0->specialFlags & 1)) {
         if ((arg0->specialFlags & 4) || (arg0->movementMode & 0x40000)) {
-            func_1515BA80(arg0->viewIndex);
+            camera_water_enter_at_once(arg0->viewIndex);
             return;
         }
-        func_1515BAAC(arg0->viewIndex);
+        camera_water_enter(arg0->viewIndex);
         return;
     }
     if (isSet && !(arg0->specialFlags & 1)) {
@@ -369,17 +369,17 @@ void func_151236D0(Camera *arg0) {
             arg0->stretchPhase = 0.0f;
             return;
         }
-        func_1515BA54(arg0->viewIndex);
+        camera_water_leave(arg0->viewIndex);
         camera_apply_distance_preset(arg0);
         return;
     }
     if (arg0->specialFlags & 1) {
-        func_1515BA1C(arg0->viewIndex);
+        camera_water_stay(arg0->viewIndex);
         return;
     }
     func_1515BA10(arg0->viewIndex);
 }
-void func_15125394(Camera *);
+void camera_update_mode_index(Camera *);
 
 s32 camera_save_mode(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPreset, s32 slot) {
     Camera *camera = arg0;
@@ -396,7 +396,7 @@ s32 camera_save_mode(void *arg0, s32 movementMode, s32 motion, s32 angleOffsetPr
         camera->motion = motion;
         camera->angleOffsetPreset = angleOffsetPreset;
         camera->savedSlotUsed[slot] = 1;
-        func_15125394(camera);
+        camera_update_mode_index(camera);
         return 1;
     }
     return 0;
@@ -422,13 +422,13 @@ f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
-void func_1504917C(void *, void *);
+void vector_normalize_or_zero(void *, void *);
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 void vector_cross(f32 *, f32 *, f32 *);
 f32 vector_dot(f32 *, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 
-void func_15123A54(Camera *arg0) {
+void camera_update_distance(Camera *arg0) {
     f32 angle;
     f32 saved_distance;
 
@@ -551,7 +551,7 @@ void func_15123A54(Camera *arg0) {
                     vector_subtract(vertex_a, vertex_b, edge_a);
                     vector_subtract(vertex_a, vertex_c, edge_b);
                     vector_cross(edge_b, edge_a, normal);
-                    func_1504917C(normal, normal);
+                    vector_normalize_or_zero(normal, normal);
                     if (0.325322f < vector_dot(direction, normal)) {
                         if (collision_cast_ray(arg0->focus.x - offset_x, arg0->focus.y + 140.0f, arg0->focus.z - offset_z, offset_x, 0.0f, offset_z, 0, side_triangle, &side_hit_x, &side_hit_y, &side_hit_z, &side_hit_distance, 0, 0, arg0->targetDistance + 30.0f) != 0) {
                             f32 hit_spread = sqrtf((side_hit_x - hit_x) * (side_hit_x - hit_x) + (side_hit_z - hit_z) * (side_hit_z - hit_z));
@@ -578,7 +578,7 @@ void func_15123A54(Camera *arg0) {
                 }
             }
             if (arg0->blend.stage != 0) {
-                arg0->targetDistance = D_800DC000;
+                arg0->targetDistance = gCameraBlendDistance;
             }
             if (arg0->snapUpdates != 0) {
                 arg0->distance = arg0->targetDistance;
@@ -634,7 +634,7 @@ void func_15123A54(Camera *arg0) {
                     } else {
                         math_spring_to_target(&arg0->distance, arg0->targetDistance, &arg0->distanceVelocity, arg0->followRate, arg0->followResponse, arg0->timeStep);
                     }
-                } else if ((D_800895B0 == 0.0f) && ((arg0->collisionFree != 0) || (arg0->actor->unk102 != 0))) {
+                } else if ((gCameraKeepOutDistance == 0.0f) && ((arg0->collisionFree != 0) || (arg0->actor->unk102 != 0))) {
                     math_spring_to_target(&arg0->distance, 200.0f, &arg0->distanceVelocity, 4.0f, 8.0f, arg0->timeStep);
                 } else {
                     math_spring_to_target(&arg0->distance, 200.0f, &arg0->distanceVelocity, 0.5f, 1.0f, arg0->timeStep);
@@ -654,7 +654,7 @@ void func_15123A54(Camera *arg0) {
     }
 }
 
-void func_15124770(Camera *arg0, s32 secondActorIndex) {
+void camera_set_second_actor(Camera *arg0, s32 secondActorIndex) {
     if (secondActorIndex != 0) {
         arg0->secondActorIndex = secondActorIndex;
         arg0->secondActor = &gActors[secondActorIndex];
@@ -666,9 +666,9 @@ void func_15124770(Camera *arg0, s32 secondActorIndex) {
 f32 cosf(f32);
 f32 sinf(f32);
 void math_spring_to_target(f32 *, f32, f32 *, f32, f32, f32);
-void func_15125594(Camera *);
+void camera_update_angles(Camera *);
 
-void func_151247C0(Camera *camera) {
+void camera_update_focus(Camera *camera) {
     Actor *target;
     ActorExtension *extension;
     s32 state;
@@ -734,7 +734,7 @@ void func_151247C0(Camera *camera) {
         }
         camera->lookAt.x = camera->focus.x;
         camera->lookAt.z = camera->focus.z;
-        func_15125594(camera);
+        camera_update_angles(camera);
     }
 }
 f32 cosf(f32);                             /* extern */
@@ -788,7 +788,7 @@ void camera_apply_distance_preset(Camera *arg0) {
 void actor_get_size(void *, s16 *, s16 *, s16 *);
 void func_1507E1D0(void *, f32 *, f32 *, f32 *);
 
-void func_15124C38(Camera *arg0, f32 *arg1) {
+void camera_update_look_at_height(Camera *arg0, f32 *arg1) {
     f32 target;
     f32 factor;
     f32 height;
@@ -852,7 +852,7 @@ void func_15124C38(Camera *arg0, f32 *arg1) {
                 (arg0->movementMode & 0x100)) {
                 height += 30.0f;
             }
-            if ((arg0->movementMode & 0x80) || (func_15125490(arg0) != 0)) {
+            if ((arg0->movementMode & 0x80) || (camera_test_actor_depth(arg0) != 0)) {
                 target = arg0->actor->y_position + height * 0.25f;
             } else if (arg0->availableModes & 0x20000000) {
                 target = arg0->actor->groundY + height;
@@ -915,7 +915,7 @@ void func_15124C38(Camera *arg0, f32 *arg1) {
 
 f32 math_atan2(f32, f32);                        /* extern */
 
-void func_1512523C(Camera *arg0) {
+void camera_update_pitch(Camera *arg0) {
     f32 temp_fa0;
     f32 temp_fv0;
     f32 temp_fv1;
@@ -941,18 +941,18 @@ void func_1512523C(Camera *arg0) {
     arg0->pitchRadians = arg0->pitch * 0.017453292f;
 }
 
-void func_15125330(Camera *arg0) {
+void camera_update_yaw(Camera *arg0) {
     f32 vector[3];
     f32 temp_fv0;
 
     vector[0] = arg0->lookAt.x - arg0->position.x;
     vector[1] = 0.0f;
     vector[2] = arg0->lookAt.z - arg0->position.z;
-    temp_fv0 = func_15048FC8(vector);
+    temp_fv0 = vector_get_yaw_degrees(vector);
     arg0->yaw = temp_fv0;
     arg0->yawRadians = temp_fv0 * 0.017453292f;
 }
-void func_15125394(Camera *arg0) {
+void camera_update_mode_index(Camera *arg0) {
     s32 var_v0;
     s32 movementMode;
     s32 mask;
@@ -968,12 +968,12 @@ void func_15125394(Camera *arg0) {
     arg0->movementModeIndex = var_v0;
 }
 void camera_update_direction(Camera *);
-void func_1512523C(Camera *);
-void func_15125330(Camera *);
-void func_15127EB8(Camera *);
-void func_1512C490(void *);
+void camera_update_pitch(Camera *);
+void camera_update_yaw(Camera *);
+void camera_leave_first_person(Camera *);
+void camera_build_view_matrix(void *);
 
-s32 func_151253CC(Camera *arg0) {
+s32 camera_update_scene_view(Camera *arg0) {
     f32 value;
     f32 scale;
 
@@ -984,8 +984,8 @@ s32 func_151253CC(Camera *arg0) {
         arg0->pitchOffset = value;
         arg0->yawOffset = value;
         arg0->addedPitch = value;
-        func_15125330(arg0);
-        func_1512523C(arg0);
+        camera_update_yaw(arg0);
+        camera_update_pitch(arg0);
         scale = 0.017453292f;
         value = arg0->yaw;
         arg0->viewYaw = value;
@@ -993,16 +993,16 @@ s32 func_151253CC(Camera *arg0) {
         arg0->pitchRadians = arg0->pitch * scale;
         camera_update_direction(arg0);
         if (arg0->actorExtension->firstPersonView != 0) {
-            func_15127EB8(arg0);
+            camera_leave_first_person(arg0);
         }
-        func_1512C490(arg0);
+        camera_build_view_matrix(arg0);
         return 1;
     }
     return 0;
 }
 
 
-s32 func_15125490(void *arg0) {
+s32 camera_test_actor_depth(void *arg0) {
     typedef struct {
         u8 pad0[0x18];
         f32 unk18;
@@ -1051,12 +1051,12 @@ void camera_enter_aim(Camera *arg0, s32 arg1) {
     arg0->focusFollowFraction = 0.0f;
 }
 
-void func_15125594(Camera *arg0) {
+void camera_update_angles(Camera *arg0) {
     f32 yaw;
     f32 yawOffset;
 
-    func_1512523C(arg0);
-    func_15125330(arg0);
+    camera_update_pitch(arg0);
+    camera_update_yaw(arg0);
     yaw = arg0->yaw;
     yawOffset = arg0->yawOffset;
     arg0->viewYaw = yaw - yawOffset;
@@ -1066,7 +1066,7 @@ void func_15125594(Camera *arg0) {
     arg0->viewYawRadians = arg0->viewYaw * 0.017453292f;
     camera_update_direction(arg0);
 }
-void func_15125608(f32 *arg0) {
+void camera_set_zoom_speeds(f32 *arg0) {
     arg0[0x93] = 3.0f;
     arg0[0x94] = 2.5f;
 }
@@ -1106,7 +1106,7 @@ void camera_set_snap_frames(Camera *arg0, s32 arg1) {
 }
 void vector_rotate_about_point(f32 *, f32 *, f32, f32 *);
 
-void func_151256BC(Camera *arg0) {
+void camera_update_sway(Camera *arg0) {
     f32 bound;
     f32 factor;
     f32 first_scale;
@@ -1150,7 +1150,7 @@ void func_151256BC(Camera *arg0) {
     }
 }
 
-void func_15125924(Camera *arg0) {
+void camera_update_swim_mode(Camera *arg0) {
     s32 type;
     s32 value;
     ActorExtension *target;
@@ -1166,7 +1166,7 @@ void func_15125924(Camera *arg0) {
     if (!(arg0->movementMode & 0x40) &&
         ((arg0->availableModes & 0x4000) ||
          arg0->actor->unk102 != 0)) {
-        if ((func_15125490(arg0) != 0) &&
+        if ((camera_test_actor_depth(arg0) != 0) &&
             (type == 0) && (value == 0)) {
             if ((camera_save_mode(arg0, 0x80, 1, 1, CAMERA_SLOT_SFLY) != 0) &&
                 (arg0->zoneCommandApplied == 0)) {
@@ -1194,7 +1194,7 @@ void func_15125924(Camera *arg0) {
 
 void camera_push_command(void *, s32, void *);
 
-void func_15125A6C(Camera *arg0) {
+void camera_update_front_view(Camera *arg0) {
     u8 mode;
     f32 offsetCos;
     f32 offsetSin;
@@ -1238,7 +1238,7 @@ void func_15125A6C(Camera *arg0) {
 
 s32 event_script_command(s32, s32, s32, ...);
 
-void func_15125C40(Camera *arg0) {
+void camera_force_aim_button(Camera *arg0) {
     s32 isSpecial;
     s32 isActive;
     s32 mode;
@@ -1270,7 +1270,7 @@ void func_15125C40(Camera *arg0) {
     }
 }
 
-void func_15125DB4(Camera *arg0) {
+void camera_filter_buttons(Camera *arg0) {
     s32 mode;
 
     mode = arg0->actorContext;
@@ -1336,14 +1336,14 @@ void func_15125DB4(Camera *arg0) {
         }
     }
 }
-void func_151220D0(void *);
-void func_151247C0(Camera *);
-void func_15124C38(Camera *, f32 *);
+void camera_move_follow_current_yaw(void *);
+void camera_update_focus(Camera *);
+void camera_update_look_at_height(Camera *, f32 *);
 
-void func_15126138(Camera *camera) {
+void camera_follow_actor(Camera *camera) {
     Actor *target;
 
-    func_151247C0(camera);
+    camera_update_focus(camera);
     target = camera->actor;
     if (((target->x_position != camera->previousActorPosition.x) ||
          (target->y_position != camera->previousActorPosition.y) ||
@@ -1361,15 +1361,15 @@ void func_15126138(Camera *camera) {
             (target->unk102 == 0) &&
             (camera->controller->button & 0xF) &&
             !(camera->movementMode & 0x40)) {
-            func_151220D0(camera);
+            camera_move_follow_current_yaw(camera);
         }
     }
-    func_15124C38(camera, 0);
+    camera_update_look_at_height(camera, 0);
 }
 
 void matrix_transform_offset(const f32 *, f32 *, s32);
 
-void func_1512623C(Actor *arg0, ActorExtension *arg1, s32 arg2, f32 *arg3, f32 *arg4,
+void camera_get_first_person_eye(Actor *arg0, ActorExtension *arg1, s32 arg2, f32 *arg3, f32 *arg4,
                    f32 *arg5, s32 arg6) {
     s32 saved_result;
     Vec3f input;
@@ -1412,12 +1412,12 @@ void func_1512623C(Actor *arg0, ActorExtension *arg1, s32 arg2, f32 *arg3, f32 *
 }
 void math_wrap_degrees_in_place(f32 *);
 void func_150627D4(void *);
-void func_1510B32C(s32, f32, f32, f32);
-void func_151C9BA0(Camera *, s32);
-s32 func_15127520(SoundSource *, s32, s32, s32, s32, s32, u16 *);
-s32 func_151277B0(SoundSource *, s32, s32, s32, s32, s32, u16 *);
+void view_set_field_of_view_twice(s32, f32, f32, f32);
+void sight_create_for_action(Camera *, s32);
+s32 camera_update_zoom_sound(SoundSource *, s32, s32, s32, s32, s32, u16 *);
+s32 camera_update_turn_sound(SoundSource *, s32, s32, s32, s32, s32, u16 *);
 
-s32 func_15126378(Camera *camera) {
+s32 camera_update_first_person(Camera *camera) {
     ActorExtension *state;
     Actor *player;
     f32 ratio;
@@ -1480,9 +1480,9 @@ s32 func_15126378(Camera *camera) {
         radians = angle * 0.017453292f;
         camera_restore_mode(camera, CAMERA_SLOT_AIM);
         state->firstPersonView = 2;
-        func_151C9BA0(camera, mode);
+        sight_create_for_action(camera, mode);
         // RULE-EXCEPTION: reload, the reference reloads camera->actorExtension (lw a1,0x3D4(s0)) at 0x15126668 and 0x15126BCC; state in both calls scores 10514
-        func_1512623C(player, camera->actorExtension, mode, &camera->position.x, &camera->position.y, &camera->position.z,
+        camera_get_first_person_eye(player, camera->actorExtension, mode, &camera->position.x, &camera->position.y, &camera->position.z,
                       camera->specialFlags & 0x10);
         camera->lookAt.x = camera->position.x + sinf(radians) * 100.0f;
         // RULE-EXCEPTION: reload, the reference reloads camera->actorExtension (lw t8,0x3D4(s0)) at 0x151266B0; state here scores 1160
@@ -1521,18 +1521,18 @@ s32 func_15126378(Camera *camera) {
         camera->fovOffsetY = state->viewZoomY;
         camera->targetFovOffsetX = state->viewZoomX;
         camera->targetFovOffsetY = state->viewZoomY;
-        func_1510B32C(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f);
+        view_set_field_of_view_twice(camera->viewIndex, camera->fovOffsetX, camera->fovOffsetY, 1.0f);
         gViews[camera->viewIndex].field84 = 1.0f;
         func_150627D4(camera->actor);
         gCameraSnapFrames[camera->viewIndex] = 2;
         if (mode == 0x24 || mode == 0x23) {
-            sound_start_dynamic(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
+            sound_start_dynamic(0x605, 0, 0, 0, 0x6590, 0x12C, 0x12B, camera_update_zoom_sound, (s32)camera,
                           (u32)(-camera->targetFovOffsetX * 10000.0f), 0, 0);
         } else if (mode == 0x1B || mode == 0x1F || mode == 0x29) {
             sound = state->viewYawTarget * state->viewPitchTarget;
-            sound_start_dynamic(0x622, 0, 0, 0, 0x6590, 0x12C, 0x12B, func_15127520, (s32)camera,
+            sound_start_dynamic(0x622, 0, 0, 0, 0x6590, 0x12C, 0x12B, camera_update_zoom_sound, (s32)camera,
                           (u32)(-camera->targetFovOffsetX * 10000.0f) | 0x80000000, 0x100, 0);
-            sound_start_dynamic(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, func_151277B0, (s32)camera,
+            sound_start_dynamic(0x622, 0, 0, 0, 0x3E80, 0x12C, 0x12B, camera_update_turn_sound, (s32)camera,
                           *(s32 *)&sound, 0x100, 0);
         }
         player->forcedHiddenViews |= 1 << camera->viewIndex;
@@ -1544,7 +1544,7 @@ s32 func_15126378(Camera *camera) {
     }
     if (status == 2) {
         buttons = camera->controller->button;
-        func_1512623C(player, camera->actorExtension, mode, &camera->position.x, &camera->position.y, &camera->position.z,
+        camera_get_first_person_eye(player, camera->actorExtension, mode, &camera->position.x, &camera->position.y, &camera->position.z,
                       camera->specialFlags & 0x10);
         ratio = camera->fovOffsetX / min_zoom;
         ratio = (ratio < 0.0f) ? 0.0f : ((ratio > 1.0f) ? 1.0f : ratio);
@@ -1552,7 +1552,7 @@ s32 func_15126378(Camera *camera) {
             (camera->actor->health == 0 && mode != 0x29) ||
             (camera->actor->stunned != 0 && camera->actor->parentIndexPlusOne == 0 && (s32)camera->actor->heightAboveGround != 0 && mode != 0x1F &&
              mode != 0x29)) {
-            func_15127EB8(camera);
+            camera_leave_first_person(camera);
             return 0;
         }
         if (mode == 0x1B) {
@@ -1649,17 +1649,17 @@ s32 func_15126378(Camera *camera) {
 }
 void sound_stop(u16);
 void sound_play_with_pan(s32, s32, s32, s32, s32);
-void func_151CC290(s32);
+void sight_flash_zoom_bar(s32);
 /* This unit's complete .data section, two three-id rows at
  * 0x800894E0-0x800894EC plus end-of-object padding to 0x800894F0.
  * Evidence: docs/evidence/data-layout/game_unit_data.md
  */
-u16 D_800894E0[][3] = {
+u16 gCameraZoomSounds[][3] = {
     { 0x0603, 0x0604, 0x0605 },
     { 0x0620, 0x0621, 0x0622 },
 };
 
-s32 func_15127520(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {
+s32 camera_update_zoom_sound(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
     Camera *state;
     u32 index;
@@ -1672,7 +1672,7 @@ s32 func_15127520(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
     previous = arg0->key & 0xFFFFFF;
     amount = state->targetFovOffsetX * -10000.0f;
     changed = 0;
-    if (*arg6 == D_800894E0[index][2]) {
+    if (*arg6 == gCameraZoomSounds[index][2]) {
         *arg6 = 0;
     }
     arg0->x = (s32)state->actor->x_position;
@@ -1684,29 +1684,29 @@ s32 func_15127520(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
             arg0->key = (index << 31) | (u32)amount;
         }
         if (changed != 0) {
-            if (*arg6 != D_800894E0[index][0]) {
+            if (*arg6 != gCameraZoomSounds[index][0]) {
                 if (arg0->handle != 0) {
                     sound_stop(arg0->handle);
                 }
                 arg0->handle = 0;
                 arg0->flags &= ~0x80;
-                *arg6 = D_800894E0[index][0];
+                *arg6 = gCameraZoomSounds[index][0];
             }
             flags = arg0->flags;
-        } else if (*arg6 == D_800894E0[index][0]) {
+        } else if (*arg6 == gCameraZoomSounds[index][0]) {
             if (arg0->handle != 0) {
                 sound_stop(arg0->handle);
             }
             arg0->handle = 0;
-            *arg6 = D_800894E0[index][1];
-            sound_play_with_pan(D_800894E0[index][1], 0x4E20, 0x40, 0, 0);
+            *arg6 = gCameraZoomSounds[index][1];
+            sound_play_with_pan(gCameraZoomSounds[index][1], 0x4E20, 0x40, 0, 0);
             arg0->flags &= ~0x80;
             flags = arg0->flags;
         } else {
             flags = arg0->flags;
             if (flags & 0x80) {
-                func_151CC290((s32)state);
-                sound_play_with_pan(D_800894E0[index][2], 0x4E20, 0x40, 0, 0);
+                sight_flash_zoom_bar((s32)state);
+                sound_play_with_pan(gCameraZoomSounds[index][2], 0x4E20, 0x40, 0, 0);
                 flags = arg0->flags;
             }
         }
@@ -1718,7 +1718,7 @@ s32 func_15127520(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32
 }
 void sound_stop(u16);
 
-s32 func_151277B0(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3,
+s32 camera_update_turn_sound(SoundSource *arg0, s32 arg1, s32 arg2, s32 arg3,
                    s32 arg4, s32 arg5, u16 *arg6) {
     u32 previous;
     Camera *owner;
@@ -1784,7 +1784,7 @@ void math_wrap_degrees_in_place(f32 *);
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 void func_150627D4(void *);
 
-s32 func_151279A0(Actor *arg0, OSContPad *arg1) {
+s32 player_update_first_person(Actor *arg0, OSContPad *arg1) {
     ActorExtension *target;
     s32 mode;
     Vec3f point;
@@ -1867,22 +1867,22 @@ s32 func_151279A0(Actor *arg0, OSContPad *arg1) {
 }
 
 void func_150627D4(void *);
-void func_1510B32C(s32, f32, f32, f32);
-void func_151C9ED4(void *);
+void view_set_field_of_view_twice(s32, f32, f32, f32);
+void sight_remove(void *);
 
-void func_15127EB8(Camera *arg0)
+void camera_leave_first_person(Camera *arg0)
 {
   Actor *v0;
   Actor *v1;
   u8 index;
   camera_restore_mode(arg0, CAMERA_SLOT_AIM);
   arg0->actorExtension->firstPersonView = 0;
-  func_151C9ED4(arg0);
+  sight_remove(arg0);
   arg0->fovOffsetX = 0.0f;
   arg0->fovOffsetY = 0.0f;
   arg0->targetFovOffsetX = 0.0f;
   arg0->targetFovOffsetY = 0.0f;
-  func_1510B32C(arg0->viewIndex, 0.0f, 0.0f, 1.0f);
+  view_set_field_of_view_twice(arg0->viewIndex, 0.0f, 0.0f, 1.0f);
   gViews[arg0->viewIndex].field84 = 1.0f;
   func_150627D4(arg0->actor);
   gCameraSnapFrames[arg0->viewIndex] = 2;
@@ -1900,21 +1900,21 @@ void func_15127EB8(Camera *arg0)
   v0->hiddenViews &= ~(1 << arg0->viewIndex);
   arg0->snapUpdates = 1;
 }
-extern void func_1512A390(void);
+extern void camera_update_floor(void);
 
-void func_15127FEC(Camera *arg0, s32 arg1, f32 arg2) {
+void camera_start_blend(Camera *arg0, s32 arg1, f32 arg2) {
     arg0->blend.stage = 1;
     arg0->blend.startLookAt.x = arg0->focus.x;
     arg0->blend.startLookAt.y = arg0->focus.y;
     arg0->blend.startLookAt.z = arg0->focus.z;
-    func_1512A390();
+    camera_update_floor();
 }
-f32 func_15048720(f32, f32, f32);
-void func_15124C38(Camera *, f32 *);
-void func_15125594(Camera *);
-void func_151287E0(void *, void *, void *);
+f32 math_lerp_degrees(f32, f32, f32);
+void camera_update_look_at_height(Camera *, f32 *);
+void camera_update_angles(Camera *);
+void camera_update_angle_offsets(void *, void *, void *);
 
-s32 func_15128030(Camera *arg0) {
+s32 camera_update_blend(Camera *arg0) {
     CameraBlend *state;
     s32 done;
     f32 dx;
@@ -1940,9 +1940,9 @@ s32 func_15128030(Camera *arg0) {
         arg0->pitchOffset = 0.0f;
         arg0->pitchOffsetVelocity = 0.0f;
         arg0->blendStartHeight = arg0->position.y - arg0->unk35C;
-        func_15125594(arg0);
+        camera_update_angles(arg0);
         state->startYaw = arg0->yaw;
-        func_151287E0(arg0, &state->endYawOffset, &state->endPitchOffset);
+        camera_update_angle_offsets(arg0, &state->endYawOffset, &state->endPitchOffset);
         arg0->blendTicksLeft = state->duration;
         state->fraction = 0.0f;
         state->stage = 2;
@@ -1961,7 +1961,7 @@ s32 func_15128030(Camera *arg0) {
         state->endDistance = arg0->targetDistance;
         arg0->blendEndHeight = arg0->targetHeight;
         state->endLookAt.x = arg0->actor->x_position;
-        func_15124C38(arg0, &state->endLookAt.y);
+        camera_update_look_at_height(arg0, &state->endLookAt.y);
         state->endLookAt.z = arg0->actor->z_position;
         angle = state->endYaw;
         while (angle < 0.0f) {
@@ -1978,13 +1978,13 @@ s32 func_15128030(Camera *arg0) {
         arg0->lookAt.y = state->startLookAt.y + (state->endLookAt.y - state->startLookAt.y) * state->fraction;
         arg0->lookAt.z = state->startLookAt.z + (state->endLookAt.z - state->startLookAt.z) * state->fraction;
         if (arg0->movementMode != 0x40) {
-            arg0->yaw = func_15048720(state->fraction, state->startYaw, state->endYaw);
+            arg0->yaw = math_lerp_degrees(state->fraction, state->startYaw, state->endYaw);
             arg0->yawRadians = arg0->yaw * 0.017453292f;
         }
-        D_800DC000 = state->startDistance + (state->endDistance - state->startDistance) * state->fraction;
-        D_800DC004 = arg0->blendStartHeight + (arg0->blendEndHeight - arg0->blendStartHeight) * state->fraction;
-        arg0->yawOffset = func_15048720(state->fraction, 0.0f, state->endYawOffset);
-        arg0->pitchOffset = func_15048720(state->fraction, 0.0f, state->endPitchOffset);
+        gCameraBlendDistance = state->startDistance + (state->endDistance - state->startDistance) * state->fraction;
+        gCameraBlendHeight = arg0->blendStartHeight + (arg0->blendEndHeight - arg0->blendStartHeight) * state->fraction;
+        arg0->yawOffset = math_lerp_degrees(state->fraction, 0.0f, state->endYawOffset);
+        arg0->pitchOffset = math_lerp_degrees(state->fraction, 0.0f, state->endPitchOffset);
         if (done) {
             arg0->blend.endYaw = 999.0f;
             arg0->blend.duration = 0;
@@ -2001,51 +2001,51 @@ s32 func_15128030(Camera *arg0) {
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on the finished blend and for other states (0x15128374 b .L151283A0; 0x15128090 b .L151283A4); return 0 scores 675
 }
-void func_15120158();
-void func_15122170();
-void func_15122440();
-void func_15129934();
-void func_1512DEA4();
+void camera_move_aim();
+void camera_move_face_point();
+void camera_move_swim();
+void camera_move_fixed();
+void camera_move_along_line();
 
-void func_151283B8(Camera *camera) {
+void camera_run_movement_mode(Camera *camera) {
     switch (camera->movementMode) {
         case 0x80:
-            func_15122440(camera);
+            camera_move_swim(camera);
             return;
         case 0x40:
-            func_15129934(camera);
+            camera_move_fixed(camera);
             return;
         case 1:
-            func_15122980(camera);
+            camera_move_follow(camera);
             return;
         case 8:
-            func_15121C80((struct Game14F130Camera *)camera, 0.0f);
+            camera_move_behind_actor((struct Game14F130Camera *)camera, 0.0f);
             return;
         case 2:
-            func_151220D0(camera);
+            camera_move_follow_current_yaw(camera);
             return;
         case 0x400:
-            func_15122170(camera);
+            camera_move_face_point(camera);
             return;
         case 0x800:
-            func_15122980(camera);
+            camera_move_follow(camera);
             return;
         case 0x100:
-            func_15120158(camera);
+            camera_move_aim(camera);
             return;
         case 0x800000:
-            func_1512DEA4(camera);
+            camera_move_along_line(camera);
             break;
         case 0x2000:
             return;
     }
 }
 
-void func_151284C4(Camera *arg0) {
+void camera_finish_update(Camera *arg0) {
     u8 snapUpdates;
     Actor *target;
 
-    func_1512C490(arg0);
+    camera_build_view_matrix(arg0);
     target = arg0->actor;
     snapUpdates = arg0->snapUpdates;
     arg0->previousActorPosition.x = target->x_position;
@@ -2056,57 +2056,57 @@ void func_151284C4(Camera *arg0) {
     }
     if ((arg0->availableModes & 8) && (arg0->blockedTicksLeft <= 0)) {
         arg0->blockedTicksLeft = 0x3C;
-        func_15128774(arg0, arg0->actor);
+        camera_place_on_actor(arg0, arg0->actor);
     }
 }
-s32 func_151253CC(Camera *);
-s32 func_15128030(Camera *);
-void func_1512A360(void *);
-void func_151256BC(Camera *);
-void func_151236D0(Camera *);
-void func_1512E4B0(u8 *);
-void func_151219D0(u8 *);
+s32 camera_update_scene_view(Camera *);
+s32 camera_update_blend(Camera *);
+void camera_update_menu_view(void *);
+void camera_update_sway(Camera *);
+void camera_update_special_flags(Camera *);
+void camera_update_close_view(u8 *);
+void camera_update_overview(u8 *);
 void func_1512D380(s32);
-s32 func_15126378(Camera *);
+s32 camera_update_first_person(Camera *);
 
-s32 func_15128540(Camera *camera) {
+s32 camera_run_exclusive_mode(Camera *camera) {
     s32 movementMode;
 
-    if (func_151253CC(camera) != 0) {
+    if (camera_update_scene_view(camera) != 0) {
         return 1;
     }
-    if (func_15128030(camera) != 0) {
+    if (camera_update_blend(camera) != 0) {
         return 0;
     }
     movementMode = camera->movementMode;
     if (movementMode & 0x80000) {
-        func_1512A360(camera);
+        camera_update_menu_view(camera);
         camera->lookAt = camera->focus;
-        func_151256BC(camera);
-        func_151236D0(camera);
-        func_151284C4(camera);
+        camera_update_sway(camera);
+        camera_update_special_flags(camera);
+        camera_finish_update(camera);
         return 1;
     }
     if (movementMode & 0x100000) {
-        func_1512E4B0((u8 *)camera);
-        func_151236D0(camera);
-        func_151284C4(camera);
+        camera_update_close_view((u8 *)camera);
+        camera_update_special_flags(camera);
+        camera_finish_update(camera);
         return 1;
     }
     if (movementMode & 0x200000) {
-        func_151219D0((u8 *)camera);
-        func_151236D0(camera);
-        func_151284C4(camera);
+        camera_update_overview((u8 *)camera);
+        camera_update_special_flags(camera);
+        camera_finish_update(camera);
         return 1;
     }
     if (movementMode & 0x400000) {
         func_1512D380((s32)camera);
-        func_151236D0(camera);
-        func_151284C4(camera);
+        camera_update_special_flags(camera);
+        camera_finish_update(camera);
         return 1;
     }
-    if (func_15126378(camera) != 0) {
-        func_151284C4(camera);
+    if (camera_update_first_person(camera) != 0) {
+        camera_finish_update(camera);
         return 1;
     }
     return 0;
@@ -2114,7 +2114,7 @@ s32 func_15128540(Camera *camera) {
 void func_15128680(s32 arg0) {
 
 }
-void func_1512868C(Camera *arg0) {
+void camera_reset_to_player(Camera *arg0) {
     s32 var_v1;
     s32 temp_v0;
     Actor *temp_v1;
@@ -2143,7 +2143,7 @@ void func_1512868C(Camera *arg0) {
     arg0->aiming = 0;
 }
 
-void func_15128774(Camera *arg0, Actor *arg1) {
+void camera_place_on_actor(Camera *arg0, Actor *arg1) {
     Camera *camera = arg0;
     Actor *object = arg1;
     f32 coordinate;

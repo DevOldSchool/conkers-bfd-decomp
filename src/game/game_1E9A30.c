@@ -441,7 +441,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 void *blood_spray_create(void *, s32);
 
-void func_151BD2F8(Actor *arg0, s32 arg1, s32 arg2) {
+void actor_create_smoke_spray_pair(Actor *arg0, s32 arg1, s32 arg2) {
     Game1E9A30Spawn spawn;
     BloodSprayEffect *result;
 
@@ -478,7 +478,7 @@ void func_151BD2F8(Actor *arg0, s32 arg1, s32 arg2) {
         }
     }
 }
-s32 func_151BD42C(BloodSprayEffect *arg0) {
+s32 blood_spray_update_smoke(BloodSprayEffect *arg0) {
     *(s16 *)(arg0 + 1) = 0;
     return 1;
 }
@@ -490,14 +490,14 @@ typedef struct Game1E9A30Owner {
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 f32 random_fraction(void);
 
-/* What follows the SpriteEffect that func_151BD43C makes. */
+/* What follows the SpriteEffect that blood_spray_emit_smoke makes. */
 typedef struct Game1E9A30Payload {
     f32 drag;
     u8 unk_04[4];
     Game1E9A30Owner owner;
 } Game1E9A30Payload;
 
-void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
+void blood_spray_emit_smoke(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, BloodSprayEffect *arg5) {
     SpriteEffectParams particle;
     f32 scale;
     SpriteEffect *spawned;
@@ -558,7 +558,7 @@ void func_151BD43C(Vec3f *arg0, Vec3f *arg1, s32 arg2, s32 arg3, f32 arg4, Blood
     }
 }
 
-f32 func_151BD750(BloodSprayEffect *arg0) {
+f32 blood_spray_power_growing(BloodSprayEffect *arg0) {
     f32 result;
 
     result = (((f32) *(s16 *)(arg0 + 1) * 2) * 0.001f) + 0.040000003f;
@@ -626,7 +626,7 @@ typedef struct Game1E9A30BurstGlowShape {
     u8 pad5A[2];
 } Game1E9A30BurstGlowShape;
 
-void func_151BD828(Actor *owner, u8 arg1, s32 group) {
+void twin_jets_create(Actor *owner, u8 arg1, s32 group) {
     TimedEffect *object;
     Game127060BurstData burst;
     Game127060BurstData *data;
@@ -774,7 +774,7 @@ void func_151BD828(Actor *owner, u8 arg1, s32 group) {
 
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 
-void func_151BDD8C(TimedEffect *arg0) {
+void twin_jets_update(TimedEffect *arg0) {
     Game127060BurstData *data = (Game127060BurstData *)(arg0 + 1);
     Actor *owner = data->owner;
 
@@ -862,7 +862,7 @@ void func_151BDD8C(TimedEffect *arg0) {
 }
 void effect_follow_owner_event(s32, u8, s32, s32, s32);
 
-void func_151BE0AC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void twin_jets_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     Game127060BurstData *temp_a2;
 
     temp_a2 = (Game127060BurstData *)(arg0 + 1);
@@ -879,7 +879,7 @@ void func_151BE0AC(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     }
 }
 
-void func_151BE138(TimedEffect *arg0) {
+void twin_jets_destroy_children(TimedEffect *arg0) {
     void **sub;
 
     sub = (void **)(arg0 + 1);
@@ -896,13 +896,13 @@ void func_151BE138(TimedEffect *arg0) {
         effect_destroy(sub[5]);
     }
 }
-void func_151BE138(TimedEffect *arg0);
+void twin_jets_destroy_children(TimedEffect *arg0);
 
-void func_151BE1B8(void *arg0) {
-    func_151BE138(arg0);
+void twin_jets_free_later(void *arg0) {
+    twin_jets_destroy_children(arg0);
     timed_effect_free_later(arg0);
 }
-void func_151BE1E4(void *arg0) {
-    func_151BE138(arg0);
+void twin_jets_free(void *arg0) {
+    twin_jets_destroy_children(arg0);
     timed_effect_free(arg0);
 }

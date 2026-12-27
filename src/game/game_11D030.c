@@ -31,7 +31,7 @@ f32 random_fraction(void);
 void math_spherical_to_vector(s16, s16, f32, void *);
 void *colored_trail_create(TrailEffectParams *, void *, s32, s32, u8, s32);
 
-void func_150EFB80(TimedEffect *arg0) {
+void lightning_beam_sparks_update(TimedEffect *arg0) {
     Game11D030EmitterState *state;
     BeamEffect *parent;
     Game11D030Motion *m;

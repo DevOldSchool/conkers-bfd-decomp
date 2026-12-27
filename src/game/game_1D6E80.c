@@ -9,13 +9,13 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_callback_table_runs.md
  */
 
-/* The joint of the actor that func_151AABC4 takes the impact position from, for each of its four kinds.
+/* The joint of the actor that actor_create_foot_ripple takes the impact position from, for each of its four kinds.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
 const u8 D_800A8F70[4] = { 5, 10, 19, 23 };
 
 s32 func_15045800(Vec3f *, u16, f32, void *);
-void func_151ABE40(Vec3f *, void *, s32, s32, s32);
+void surface_splash_create(Vec3f *, void *, s32, s32, s32);
 
 void func_151A99D0(ActorStateEffect *arg0) {
     Actor *object;
@@ -33,7 +33,7 @@ void func_151A99D0(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
         }
     }
@@ -59,7 +59,7 @@ void func_151A9AA4(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -85,7 +85,7 @@ void func_151A9BA0(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 1, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 1, arg0->unk_0C,
                           arg0->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -116,7 +116,7 @@ void func_151A9CA0(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 1,
+            surface_splash_create(&position, &arg0->ground, 1,
                           arg0->unk_0C,
                           arg0->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
@@ -144,7 +144,7 @@ void func_151A9DC0(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }
@@ -170,7 +170,7 @@ void func_151A9EC0(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 2, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 2, arg0->unk_0C,
                           arg0->link.group);
             sound_start_at_actor(0, 8, 0x6978, 0, 0, object);
         }
@@ -195,7 +195,7 @@ void func_151A9FC8(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 4, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 4, arg0->unk_0C,
                           arg0->link.group);
         }
     }
@@ -217,7 +217,7 @@ void func_151AA09C(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 4, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 4, arg0->unk_0C,
                           arg0->link.group);
         }
     }
@@ -226,7 +226,7 @@ void func_151AA170(s32 arg0) {
 
 }
 void trail_effect_send_event(void *, u8);
-void func_1519F3B8(void *);
+void wake_trails_start(void *);
 
 void func_151AA17C(ActorStateEffect *effect) {
     Actor *actor;
@@ -237,13 +237,13 @@ void func_151AA17C(ActorStateEffect *effect) {
     message.key = effect->actorKey;
     trail_effect_send_event((s32 *)(s32)&message, 0xA);
     timed_effect_send_event((s32 *)(s32)&message, 0xA);
-    func_1519F3B8(effect);
+    wake_trails_start(effect);
 }
 void func_151AA1D0(void) {
-    func_1519F400();
+    wake_trails_stop();
 }
 void func_151AA1F0(void) {
-    func_1519F400();
+    wake_trails_stop();
 }
 void func_151AA210(ActorStateEffect *effect) {
     Actor *actor;
@@ -254,7 +254,7 @@ void func_151AA210(ActorStateEffect *effect) {
     message.key = effect->actorKey;
     trail_effect_send_event((s32 *)(s32)&message, 0xA);
     timed_effect_send_event((s32 *)(s32)&message, 0xA);
-    func_1519F3B8(effect);
+    wake_trails_start(effect);
 }
 
 void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
@@ -296,7 +296,7 @@ void func_151AA264(Actor *arg0, Game71820Hit *arg1) {
 void *func_1515A238(f32 *, f32 *, f32, s32, s32, f32, s32, s32, s32, s32, s32);
 f32 random_fraction();
 
-void func_151AA30C(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
+void blood_drip_emit_in_water(f32 arg0, f32 arg1, f32 arg2, s32 arg3,
                    f32 arg4, s32 arg5, BloodDripEffect *arg6) {
     f32 position[3];
     f32 velocity[3];
@@ -363,7 +363,7 @@ typedef struct {
 void *memcpy(void *, const void *, u32);
 void *blood_spray_create(void *, s32);
 
-void *func_151AA48C(Actor *arg0, ActorStateEffect *effect) {
+void *actor_create_neck_blood_spray(Actor *arg0, ActorStateEffect *effect) {
     Game1D6E80SpawnDesc desc;
     BloodSprayEffect *result;
     Game1D6E80SpawnLocals link;
@@ -403,7 +403,7 @@ void *func_151AA48C(Actor *arg0, ActorStateEffect *effect) {
 s32 sound_play(s32, u16, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 guRandom(void);
 
-s32 func_151AA5A4(void *arg0) {
+s32 blood_spray_update_with_sound(void *arg0) {
     register BloodSprayEffect *object;
 
     object = arg0;
@@ -436,7 +436,7 @@ void *func_151303BC(SpriteEffectParams *, u8, s32);
 f32 random_fraction(void);
 
 typedef struct Game1D6E80Emitter { u8 pad00[0x74]; f32 speed; } Game1D6E80Emitter;
-void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
+void blood_spray_emit_cloud(Vec3f *arg0, Vec3f *arg1,
                    s32 arg2, s32 arg3, f32 arg4, Game1D6E80Emitter *arg5) {
     SpriteEffectParams particle;
     SpriteEffect *result;
@@ -502,7 +502,7 @@ void func_151AA6D8(Vec3f *arg0, Vec3f *arg1,
 }
 /* Call context: effect_cos_byte: unique active project prototype */
 
-f32 func_151AAA4C(u8 *arg0) {
+f32 blood_spray_power_cosine(u8 *arg0) {
     Game1D6E80SpawnLocals *state = (Game1D6E80SpawnLocals *)((BloodSprayEffect *)arg0 + 1);
     f32 result;
 
@@ -510,7 +510,7 @@ f32 func_151AAA4C(u8 *arg0) {
     state->angle += state->angleSpeed * (u32)gFrameTicks;
     return result;
 }
-void *func_151AA48C(Actor *, struct ActorStateEffect *);
+void *actor_create_neck_blood_spray(Actor *, struct ActorStateEffect *);
 s32 func_151AB2C4(s32, struct ActorStateEffect *);
 
 void func_151AAABC(ActorStateEffect *arg0) {
@@ -524,7 +524,7 @@ void func_151AAABC(ActorStateEffect *arg0) {
 
         spawn->active = 1;
     } else {
-        slot->effectA = func_151AA48C((Actor *)id, arg0);
+        slot->effectA = actor_create_neck_blood_spray((Actor *)id, arg0);
     }
     if (slot->effectB != NULL) {
         Game1D6E80SpawnLocals *effect = (Game1D6E80SpawnLocals *)(slot->effectB + 0x58);
@@ -535,7 +535,7 @@ void func_151AAABC(ActorStateEffect *arg0) {
     }
 }
 
-void func_151AAB50(BloodSprayEffect *arg0) {
+void blood_spray_free_later_owned(BloodSprayEffect *arg0) {
     Game1D6E80Slot *temp_v0;
 
     temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
@@ -543,14 +543,14 @@ void func_151AAB50(BloodSprayEffect *arg0) {
     blood_spray_free_later(arg0);
 }
 
-void func_151AAB78(BloodSprayEffect *arg0) {
+void blood_spray_free_owned(BloodSprayEffect *arg0) {
     Game1D6E80Slot *temp_v0;
 
     temp_v0 = (Game1D6E80Slot *)(*(ActorStateEffect **)(arg0 + 1) + 1);
     temp_v0->effectA = 0;
     blood_spray_free(arg0);
 }
-s32 func_151AABA0(BloodSprayEffect *arg0) {
+s32 blood_spray_check_active(BloodSprayEffect *arg0) {
     s32 var_v1;
 
     var_v1 = 1;
@@ -566,12 +566,12 @@ typedef struct Game1D6E80ImpactHit {
 } Game1D6E80ImpactHit;
 
 void liquid_trail_emit(Game17CAF0AngleRanges *, Game153CCCConfig *, void *, u8, s32);
-u8 func_151D8E20(void);
+u8 liquid_get_level_kind(void);
 s32 collision_search_ground(void *, u16, f32, void *);
 void collision_get_actor_ground(void *, void *);
 void liquid_ripple_create(u8, f32, s16, s32, f32 *, u8, s32);
 
-void func_151AABC4(Actor *arg0, s32 arg1) {
+void actor_create_foot_ripple(Actor *arg0, s32 arg1) {
     Vec3f joint;
     Game1D6E80ImpactHit hit;
     f32 height;
@@ -580,7 +580,7 @@ void func_151AABC4(Actor *arg0, s32 arg1) {
     Vec3f position;
 
     if (arg0 != 0 && arg0->jointMatrices != NULL) {
-        color = func_151D8E20();
+        color = liquid_get_level_kind();
         matrix_get_position(arg0->jointMatrices, D_800A8F70[(u8)arg1], &joint);
         collision_get_actor_ground(&hit, arg0);
         query.x = joint.x;
@@ -684,7 +684,7 @@ void func_151AADF8(ActorStateEffect *effect) {
         }
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &effect->ground) != 0) {
-            color = func_151D8E20();
+            color = liquid_get_level_kind();
             position.y = effect->ground.height;
             scale = random_fraction() * 30.0f + 50.0f;
             state.owner = effect;
@@ -787,7 +787,7 @@ void func_151AB1C4(ActorStateEffect *arg0) {
         position.z = object->z_position;
         if (func_15045800(&position, 0, position.y - 300.0f, &arg0->ground) != 0) {
             position.y = arg0->ground.height;
-            func_151ABE40(&position, &arg0->ground, 3, arg0->unk_0C,
+            surface_splash_create(&position, &arg0->ground, 3, arg0->unk_0C,
                           arg0->link.group);
             sound_start_at_actor(0, 0x11, 0x5208, 0, 0, object);
         }

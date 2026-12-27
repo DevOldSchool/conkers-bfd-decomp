@@ -149,7 +149,7 @@ s32 func_1501AE94(s32);
 void func_1501B0A0(s32, s32);
 f32 cosf(f32);
 f32 sinf(f32);
-void func_1510B32C(s32, f32, f32, f32);
+void view_set_field_of_view_twice(s32, f32, f32, f32);
 
 void view_layout(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     f32 angle;
@@ -213,7 +213,7 @@ void view_layout(s32 arg0, s32 arg1, s32 arg2, s16 arg3) {
     gViews[arg0].field84 = 1.0f;
     gViews[arg0].unk_01 = func_1501AE94(arg0);
     func_1501AF44(&gViews[arg0].left, &gViews[arg0].top, &gViews[arg0].right, &gViews[arg0].bottom);
-    func_1510B32C(arg0, 0.0f, 0.0f, gViews[arg0].field84);
+    view_set_field_of_view_twice(arg0, 0.0f, 0.0f, gViews[arg0].field84);
     gViewOrder[arg0] = arg0;
 }
 

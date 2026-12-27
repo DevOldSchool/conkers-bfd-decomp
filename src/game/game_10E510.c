@@ -8,10 +8,10 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_timed_actor_emitter.md
  */
 
-/* Two placed objects that give off smoke or steam: the object id of each (func_150E1060) and two points in the object's own space (func_150E114C), the second of which gives the direction the particles move in.
+/* Two placed objects that give off smoke or steam: the object id of each (placed_object_smoke_emitter_create) and two points in the object's own space (placed_object_smoke_emitter_update), the second of which gives the direction the particles move in.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
  */
-const u8 D_800A0FE0[2] = { 247, 246 };
+const u8 gSmokeEmitterObjectIds[2] = { 247, 246 };
 const f32 D_800A0FE4[2][3] = { { -26.08121f, 28.21353f, 482.1082f }, { 22.96786f, 28.15965f, 437.60574f } };
 const f32 D_800A0FFC[2][3] = { { -25.56817f, 28.21346f, 536.2602f }, { 22.96786f, 80.0f, 480.60574f } };
 
@@ -34,7 +34,7 @@ void *memcpy(void *, const void *, u32);
 void collision_select_layer(s32);
 s32 spatial_tree_find_leaf(s32, s32);
 
-s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
+s32 placed_object_smoke_emitter_create(u8 arg0, u8 arg1, s32 group) {
     TimedEffect *result;
     Game10E510Payload1060 payload;
 
@@ -45,7 +45,7 @@ s32 func_150E1060(u8 arg0, u8 arg1, s32 group) {
         return 0;
     }
     payload.index = arg0;
-    payload.object = placed_object_find_by_id(D_800A0FE0[arg0]);
+    payload.object = placed_object_find_by_id(gSmokeEmitterObjectIds[arg0]);
     if (payload.object == 0) {
         return 0;
     }
@@ -62,7 +62,7 @@ f32 random_fraction(void);
 void placed_object_transform_point_list(Game10E510Object1060 *, f32 **, f32 **, s32);
 void *sprite_effect_create(SpriteEffectParams *, u8, s32, u8, s32);
 
-void func_150E114C(TimedEffect *arg0) {
+void placed_object_smoke_emitter_update(TimedEffect *arg0) {
     Game10E510Payload1060 *payload;
     s32 i;
     s16 mask;

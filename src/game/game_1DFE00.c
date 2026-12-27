@@ -52,7 +52,7 @@ Gfx *render_set_combine_mode(Gfx *, u8, u8 *);
 Gfx *render_set_geometry_mode(Gfx *, s32, s32);
 Gfx *render_set_other_mode(Gfx *, s32, s32, u8 *);
 
-Gfx *func_151B2974(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
+Gfx *rein_line_draw(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
     Game1DFE00Link *link;
     u8 done;
     u8 flag;
@@ -141,10 +141,10 @@ Gfx *func_151B2974(Gfx *gdl, Game1DFE00Beam *arg1, s16 arg2) {
     }
     return gdl;
 }
-void func_151B2EC4(s32 arg0, s32 arg1, u8 arg2) {
+void rein_line_event(s32 arg0, s32 arg1, u8 arg2) {
     effect_follow_owner_event(arg1, arg2, arg0 + 0x28, arg0 + 0x2C, arg0);
 }
-void func_151B2F04(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
+void reins_event(TimedEffect *arg0, EffectEvent *arg1, u8 arg2) {
     s32 actor;
     s32 temp_v1;
     s32 replacement;

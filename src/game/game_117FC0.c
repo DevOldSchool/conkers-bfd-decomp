@@ -40,7 +40,7 @@ f32 random_fraction(void);
 f32 sqrtf(f32);
 #pragma intrinsic(sqrtf)
 
-void func_150EAB10(Game117FC0Actor *arg0) {
+void moving_light_emitter_update(Game117FC0Actor *arg0) {
     s32 unused;
     Game117FC0Effect effect;
     LightSettings descriptor;

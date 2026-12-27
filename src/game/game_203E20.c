@@ -143,7 +143,7 @@ void *memcpy(void *, const void *, u32);
 s32 player_get_stat(s16, s16);
 s32 animated_model_effect_create(s32, s32, f32, s32, s32, s32, s32, s32);
 void *func_1509B570(s32);
-void *func_150CFF10(u8, u8 *, s16, s32, s8, u8, u8, s32);
+void *caption_create(u8, u8 *, s16, s32, s8, u8, u8, s32);
 
 void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
     Game203E20Spawn packet;
@@ -208,7 +208,7 @@ void func_151D6BFC(Actor *owner, u8 arg1, s32 group) {
         } else {
             work.payload.weight = 0;
         }
-        object = func_150CFF10(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, group);
+        object = caption_create(0x63, (u8 *)&work, 0x96, 0x10, 3, 1, arg1, group);
         if (object != 0) {
             memcpy(((GameFD1D0TextCursor *)((TimedEffect *)object + 1))->state, &work.payload, 0x10);
         }

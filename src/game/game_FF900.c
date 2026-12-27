@@ -22,7 +22,7 @@ f32 sinf(f32);
 f32 math_wrap_two_pi(f32);
 void light_set_ambient(s32, s32, s32, u8);
 
-void func_150D2450(GameFF900State *arg0) {
+void ambient_color_cycle_update(GameFF900State *arg0) {
     GameFF900Color *color = &arg0->color;
 
     light_set_ambient((u8)(u32)(color->base[0] + color->amplitude[0] * sinf(color->phase[0])),

@@ -78,7 +78,7 @@ s32 func_150B66DC(LightEffect *arg0) {
     }
     return 1;
 }
-void func_15182670(u8, u8, u8, s32, s16, u8, u8, s32);
+void view_color_flash_create(u8, u8, u8, s32, s16, u8, u8, s32);
 
 void func_150B6754(u8 arg0, s32 group) {
     u32 time;
@@ -86,5 +86,5 @@ void func_150B6754(u8 arg0, s32 group) {
 
     value = random_u32();
     time = random_u32();
-    func_15182670(0xCC, 0xCC, 0xFF, ((value % 56U) + 0xC8) & 0xFF, (time % 11U) + 0xF, 0, (s32) arg0, group);
+    view_color_flash_create(0xCC, 0xCC, 0xFF, ((value % 56U) + 0xC8) & 0xFF, (time % 11U) + 0xF, 0, (s32) arg0, group);
 }

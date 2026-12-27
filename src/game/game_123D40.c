@@ -60,14 +60,14 @@ void func_150F6890(Actor *arg0, s16 arg1, s32 arg2, s32 arg3) {
     packet.field2C = 0;
     blood_spray_create(&packet.field0, 0);
 }
-void func_15137F30(void *, void *, void *, void *, f32, void *, void *, void *,
+void blood_spray_get_drop(void *, void *, void *, void *, f32, void *, void *, void *,
                    void *, f32 *, s16 *, s8 *, f32 *);
 void *liquid_drop_create(f32 *, f32 *, u8, f32, s16, s32, f32, u8, f32, f32,
                    u8, s32, u8, u8, u8, s32);
 void collision_get_actor_ground(f32 *, s32);
 f32 random_fraction(void);
 
-void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
+void blood_spray_emit_drop_random_size(void *arg0, void *arg1, void *arg2, void *arg3,
                     f32 arg4, BloodSprayEffect *arg5) {
     struct {
         f32 value;
@@ -90,7 +90,7 @@ void func_150F695C(void *arg0, void *arg1, void *arg2, void *arg3,
     s32 variant;
     f32 random;
 
-    func_15137F30(arg0, arg1, arg2, arg3, arg4, arg5,
+    blood_spray_get_drop(arg0, arg1, arg2, arg3, arg4, arg5,
                    local.vectorA4, local.field98, local.vector8C,
                    &local.field88, &local.field86, &local.field85,
                    &local.scale);

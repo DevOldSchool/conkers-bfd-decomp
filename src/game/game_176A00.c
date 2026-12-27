@@ -58,7 +58,7 @@ void collision_select_layer(s32);
 s32 spatial_tree_find_leaf(s32, s32);
 void *beam_effect_create(BeamEffectParams *, u8, u8, u8, u8, u8, s32, u8, s32);
 
-void *func_15149550(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 group) {
+void *flame_create(Game176A00Emitter *arg0, u8 arg1, u8 arg2, u8 arg3, u8 arg4, s32 group) {
     BeamEffect *result;
     BeamEffectParams packet;
     Game176A00Motion motion;

@@ -2007,7 +2007,7 @@ void actor_create_ground_puff(u8, s32, s32, s32, s32, s32, s32, s32, s32);
 void player_die(void *, s32);
 void func_15060B70(u16, s32);
 void actor_play_voice_sound(s32, Game83300DispatchState *);
-void func_1513783C(void *, u8, s32);
+void player_burst_on_ground(void *, u8, s32);
 
 void player_update_landing(Actor *actor, f32 floor) {
     f32 drop;
@@ -2077,7 +2077,7 @@ void player_update_landing(Actor *actor, f32 floor) {
             actor->unk100 &= 0xFD;
             if (((actor->groundMaterial >> 12) & 0xF) == 1) {
                 if (gLevel == LEVEL_W1_DINO_ARENA) {
-                    func_1513783C(actor, 0xFF, 1);
+                    player_burst_on_ground(actor, 0xFF, 1);
                     player_die(actor, 8);
                     return;
                 }
@@ -2128,7 +2128,7 @@ void player_update_landing(Actor *actor, f32 floor) {
                                 if (!(kind & 2)) {
                                     actor->health = 0;
                                     if ((actor->groundMaterial & 0x1F) != 0xE) {
-                                        func_1513783C(actor, 0xFF, 1);
+                                        player_burst_on_ground(actor, 0xFF, 1);
                                         landed = 1;
                                     }
                                 } else {

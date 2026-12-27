@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_recovered_pointer_helper_groups.md
  */
 
-/* The payload of the effect that func_150FC974 cleans up. */
+/* The payload of the effect that actor_gunfire_destroy_child cleans up. */
 typedef struct Game129DE0Payload {
     u8 unk_00[0x10];
     void *child;
@@ -22,16 +22,16 @@ s32 func_150FC930(Actor *arg0, s32 arg1, s32 arg2) {
     }
     return 1;
 }
-void func_150FC974(struct TimedEffect *);
+void actor_gunfire_destroy_child(struct TimedEffect *);
 
-void func_150FC974(TimedEffect *arg0) {
+void actor_gunfire_destroy_child(TimedEffect *arg0) {
     void **field_38 = &((Game129DE0Payload *)(arg0 + 1))->child;
 
     if (*field_38 != 0) {
         effect_destroy(*field_38);
     }
 }
-void func_150FC9A4(void *arg0) {
-    func_150FC974(arg0);
+void actor_gunfire_free_later(void *arg0) {
+    actor_gunfire_destroy_child(arg0);
     timed_effect_free_later(arg0);
 }

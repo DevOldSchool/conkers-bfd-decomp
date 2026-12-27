@@ -37,7 +37,7 @@ typedef struct {
     f32 turnState;
 } Game123FB0Actor;
 
-void func_1504917C(void *, void *);
+void vector_normalize_or_zero(void *, void *);
 void math_spring_angle_to_target(void *, f32, void *, f32, f32, f32);
 f32 vector_dot(f32 *, f32 *);
 f32 vector_magnitude(void *);
@@ -61,7 +61,7 @@ void level_w5_bank_camera_update(Game123FB0Actor *actor) {
         vector_subtract(D_800A1B80, actor->position, offset);
         vector_subtract(D_800A1B80, D_800A1B8C, direction);
         inverseLength = 1.0f / vector_magnitude(direction);
-        func_1504917C(direction, normalized);
+        vector_normalize_or_zero(direction, normalized);
         projection = vector_dot(normalized, offset) * inverseLength * 0.75f;
         if (projection < 0.0f) {
             blend = 0.0f;
@@ -82,7 +82,7 @@ void level_w5_bank_camera_update(Game123FB0Actor *actor) {
         vertical = -20.0f;
         event_script_command(3, 0x4003, 3, (s32) lateral, (s32) vertical,
                       (s32) (6728.0f * blend + -5530.0f));
-        math_spring_angle_to_target(&actor->angle, func_15048FC8(D_800D9A50) - 180.0f,
+        math_spring_angle_to_target(&actor->angle, vector_get_yaw_degrees(D_800D9A50) - 180.0f,
                       &actor->turnState, 8.0f, 10.0f, actor->turnRate);
         actor->scaledAngle = actor->angle * 0.017453292f;
         return;
