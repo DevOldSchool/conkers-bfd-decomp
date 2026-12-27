@@ -1099,7 +1099,7 @@ Gfx *func_150918EC(Gfx *dl) {
                         if (icon == 4) {
                             offset = 4;
                             size -= 8;
-                            tileT += adjust << 5;
+                            tileT += adjust * 32;
                         }
                         if (icon == 1) {
                             size -= 4;
@@ -1122,12 +1122,12 @@ Gfx *func_150918EC(Gfx *dl) {
                     x = rows[22] + left;
                     count = ((value + 1) >> 1) * 5;
                     if (count != 0 && flags.loaded) {
-                        gSPTextureRectangle(dl++, (x - rows[count]) << 2, top << 2, x << 2,
+                        gSPTextureRectangle(dl++, (x - rows[count]) * 4, top << 2, x << 2,
                                             (rows[4] << 2) + (top << 2), G_TX_RENDERTILE, 0x620, 0xA0, step, step);
                     }
                     count = (value >> 1) * 5;
                     if (count != 0 && flags.loaded) {
-                        gSPTextureRectangle(dl++, (x - rows[count]) << 2, (rows[5] << 2) + (top << 2), x << 2,
+                        gSPTextureRectangle(dl++, (x - rows[count]) * 4, (rows[5] << 2) + (top << 2), x << 2,
                                             (rows[9] << 2) + (top << 2), G_TX_RENDERTILE, 0x620, 0xA0, step, step);
                     }
                 }
@@ -1209,7 +1209,7 @@ Gfx *func_150918EC(Gfx *dl) {
                     tileT <<= 5;
                     do {
                         if (flags.loaded) {
-                            gSPTextureRectangle(dl++, x << 2, top << 2, (x + rows[22]) << 2,
+                            gSPTextureRectangle(dl++, x * 4, top << 2, (x + rows[22]) * 4,
                                                 (rows[D_800873BC[icon]] + top) << 2, G_TX_RENDERTILE,
                                                 tileS, tileT, step, step);
                         }

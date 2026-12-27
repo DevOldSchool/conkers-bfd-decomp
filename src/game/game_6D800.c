@@ -503,7 +503,8 @@ void func_15040A78(Gfx *arg0, Gfx *arg1, Gfx *arg2) {
     D_800C6860[0] = 0;
     active = 0;
     cmd = arg0;
-    while (arg2 >= cmd || depth > 0) {
+    // G_DL can move cmd to another display list. Compare the addresses across lists.
+    while ((u32)arg2 >= (u32)cmd || depth > 0) {
         if (cmd == arg1) {
             active = 1;
         }

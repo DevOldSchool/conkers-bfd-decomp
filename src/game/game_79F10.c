@@ -1528,7 +1528,7 @@ void player_update(Actor *arg0) {
                 ledge = 2;
             }
             if (ledge != 0) {
-                arg0->moveAngle = ledgeAngle << 8;
+                arg0->moveAngle = (u32)ledgeAngle << 8;
                 arg0->facingAngle = arg0->moveAngle;
                 arg0->y_position = ledgeY - 25.0f;
                 arg0->x_position = D_800CBDFC;
