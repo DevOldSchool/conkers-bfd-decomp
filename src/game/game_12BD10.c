@@ -20,7 +20,7 @@ void matrix_transform_offsets(s32 *, s32 *, s32, s32);
 
 f32 random_fraction(void);
 void func_150FEC28(void *, s32, void *, void *, void *, s32, s32);
-void actor_get_aim_vectors(void *, void *, void *, void *, f32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 void shell_casing_create(void *, void *, s32, void *, f32, s32, s32);
 void actor_use_round(void *);
 void *bullet_create(void *, void *, void *, void *, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);

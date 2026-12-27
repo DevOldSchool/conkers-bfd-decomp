@@ -10,33 +10,6 @@
 
 f32 random_fraction(void);
 
-typedef struct {
-    u8 unknown00[12];
-    s16 lifetime;
-    s16 flags;
-    s32 kind;
-    u8 unknown14;
-    u8 count;
-    u8 unknown16[6];
-} Game1B9210Spawn;
-
-typedef struct {
-    f32 vertical;
-    f32 x;
-    f32 zero;
-    f32 z;
-    f32 scale;
-    u8 unknown14[4];
-    u8 flags, color, alpha, opacity;
-    u8 unknown1C[4];
-} Game1B9210Motion;
-
-typedef struct {
-    s32 field00, field04, field08, field0C, field10, field14, field18;
-    u8 field1C, field1D;
-    u8 unknown1E[2];
-} Game1B9210Setup;
-
 typedef struct Game1B9210Emitter {
     u8 unk_0;
     u8 group;
@@ -67,16 +40,15 @@ typedef struct Game1B9210TrailLink {
 typedef struct Game1B9210TrailPayload {
     TrailMotion motion;
     Game1B9210TrailLink link;
-    Vec3f velocities[1];
 } Game1B9210TrailPayload;
 
 void func_1518BD60(u8 *arg0) {
     Game1B9210Emitter *emitter = (Game1B9210Emitter *)arg0;
     f32 speed;
-    Game1B9210Spawn spawn;
-    Game1B9210Motion motion;
+    TrailEffectParams spawn;
+    TrailMotionParams motion;
     f32 sine;
-    Game1B9210Setup setup;
+    TrailRenderParams setup;
     f32 cosine;
     u32 angle;
     u8 index;
@@ -94,29 +66,29 @@ void func_1518BD60(u8 *arg0) {
                 cosine = effect_cos_byte(angle - 0x40);
                 speed = random_fraction() * emitter->speedRange + emitter->speedBase;
                 emitter->timers[index] = random_u32() % 23U + 5;
-                setup.field00 = 0;
-                setup.field04 = 1;
-                setup.field08 = 0x160600;
-                setup.field0C = 3;
-                setup.field10 = 0x10;
-                setup.field14 = 0x80;
-                setup.field18 = 0x20;
-                setup.field1C = 0;
-                setup.field1D = 9;
-                spawn.count = random_u32() % (u32)(emitter->countRange + 1) + 3;
-                spawn.kind = 1;
+                setup.renderFlags = 0;
+                setup.geometrySet = 1;
+                setup.geometryClear = 0x160600;
+                setup.renderMode = 3;
+                setup.combineMode = 0x10;
+                setup.renderFlags2 = 0x80;
+                setup.renderFlags3 = 0x20;
+                setup.primMode = 0;
+                setup.envMode = 9;
+                spawn.capacity = random_u32() % (u32)(emitter->countRange + 1) + 3;
+                spawn.callbackSet = 1;
                 spawn.flags = 1;
-                spawn.lifetime = random_u32() % 21U + 0x50;
-                motion.color = emitter->color;
-                motion.vertical = random_fraction() * emitter->riseRange + emitter->riseBase;
-                motion.zero = 0.0f;
-                motion.scale = 0.654f;
-                motion.x = speed * cosine;
-                motion.z = speed * sine;
+                spawn.timer = random_u32() % 21U + 0x50;
+                motion.texture = emitter->color;
+                motion.width = random_fraction() * emitter->riseRange + emitter->riseBase;
+                motion.velocity.y = 0.0f;
+                motion.gravity = 0.654f;
+                motion.velocity.x = speed * cosine;
+                motion.velocity.z = speed * sine;
                 motion.flags = emitter->unk_2A | 8;
-                motion.alpha = 0xFF - ((emitter->model->groundMaterial >> 5) & 3) * 64;
-                motion.opacity = 0xFF;
-                trail = trail_effect_create_with_motion(&spawn, &motion, spawn.count * 12 + 8, 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->group);
+                motion.intensity = 0xFF - ((emitter->model->groundMaterial >> 5) & 3) * 64;
+                motion.alpha = 0xFF;
+                trail = trail_effect_create_with_motion(&spawn, &motion, spawn.capacity * sizeof(Vec3f) + sizeof(Game1B9210TrailLink), 5, 1, 0, 2, 1, 0, 0, 0, &setup, 0, emitter->unk_C, emitter->group);
                 // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
                 // here, so its wording and position are a guess. The ROM only shows index, promoted to int, saved at
                 // 0x1518BE24 (or $s4,$s3,$zero) for the store at 0x1518C018 (sb $s4,0x4($v1)), so index is evaluated on every
@@ -161,7 +133,7 @@ s32 func_1518C0B8(TrailEffect *arg0) {
     points = arg0->points;
     payload = arg0->data;
     link = &payload->link;
-    velocities = payload->velocities;
+    velocities = (Vec3f *)(payload + 1);
     i = arg0->tail;
     if (link->owner->model == NULL || link->owner->model->interaction_state == 0 ||
         link->owner->model->jointMatrices == NULL || link->owner->model->unique_id != link->owner->unk_28) {

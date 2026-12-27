@@ -1502,7 +1502,7 @@ void actor_event_ground_effect(void) {
 }
 
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
+void func_151700D8(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
 void func_151875E0(f32, f32, f32, s32, s32, s32, f32, f32);
 
 void actor_create_large_square_effect(void) {
@@ -1543,11 +1543,10 @@ void actor_create_large_square_effect(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices[0], pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
+        func_151700D8(vertices, pos_x, pos_z, 4, gActorCurrent->xz_scale, 0, 4, 4, 0xFF, 0);
     }
 }
 void matrix_transform_point(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
 
 void actor_create_small_square_effect(void) {
     f32 x;
@@ -1586,7 +1585,7 @@ void actor_create_small_square_effect(void) {
         }
         pos_x = gActorCurrent->x_position;
         pos_z = gActorCurrent->z_position;
-        func_151700D8(vertices[0], pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
+        func_151700D8(vertices, pos_x, pos_z, 5, gActorCurrent->xz_scale * 0.5f, 0, 4, 4, 0xFF, 0);
     }
 }
 s32 sound_actor_is_playing(s32);
@@ -2405,10 +2404,10 @@ void actor_callback_bite_blood(s32 arg0) {
     bite_blood_burst_create(gActorCurrent, 0);
     bite_blood_create(gActorCurrent, 0, 0x3E8, 0xFF, 0);
 }
-void actor_create_ground_splatter(u8 *arg0, s32 arg1, s32 arg2);
+void actor_create_ground_splatter(Actor *, u8, s32);
 
 void actor_callback_ground_splatter(s32 arg0) {
-    actor_create_ground_splatter((u8 *)gActorCurrent, 0xFF, 1);
+    actor_create_ground_splatter(gActorCurrent, 0xFF, 1);
 }
 void actor_create_wide_splatter(u8 *arg0, s32 arg1, s32 arg2);
 
@@ -3735,10 +3734,10 @@ void actor_event_throw_sprite(void) {
     s32 rot;
     f32 y;
     f32 x;
-    f32 unk84[7];
+    f32 unk84[5];
 
     if (gActorEventParameter == 0) {
-        f32 dist;
+        f32 aimPosition[3];
         Camera *target;
         s32 hit;
         f32 dx;
@@ -3751,7 +3750,7 @@ void actor_event_throw_sprite(void) {
         target = gActorCurrent->camera;
         if (func_15037698(gActorCurrent - gActors, 0x17, 0x17,
                           target->position.x, target->position.y, target->position.z,
-                          &dist, 30.0f, 0, 0) != 0 &&
+                          aimPosition, 30.0f, 0, 0) != 0 &&
             random_u32() % 1000 < 200) {
             hit = 1;
         }

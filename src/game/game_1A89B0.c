@@ -26,7 +26,7 @@ typedef struct {
 extern Game1A89B0Record D_800DDD28[];
 
 void memory_free(s32);
-void func_10006240(s32, s32, s32);
+s32 func_10006240(const void *, void *, void *);
 s32 guRandom();
 s32 func_1517D074(Gfx *, s16, s16, s16, f32, s32, s32, u8, u8, s32);
 void func_1517D578(s16, s16, s16, f32, s32, s32, u8);
@@ -465,9 +465,9 @@ void func_1517CFC4(void) {
     s32 i;
 
     for (i = 0; i < 15; i++) {
-        if (gGroundSpriteTextures[i].buffer != 0) {
-            if (D_800DD478[i * 0x1A] != 0) {
-                func_10006240(gGroundSpriteTextures[i].buffer, D_800DD478[i * 0x1A], D_8003809C);
+        if ((void *)gGroundSpriteTextures[i].buffer != NULL) {
+            if ((void *)D_800DD478[i * 0x1A] != NULL) {
+                func_10006240((void *)gGroundSpriteTextures[i].buffer, (void *)D_800DD478[i * 0x1A], (void *)D_8003809C);
                 memory_free(gGroundSpriteTextures[i].buffer);
             }
             gGroundSpriteTextures[i].buffer = 0;

@@ -1968,30 +1968,9 @@ s32 line_closest_point(Vec3f *arg0, Vec3f *arg1, Vec3f *arg2, Vec3f *arg3, f32 *
     return 1;
 }
 
-typedef struct {
-    u8 pad0[0x12];
-    s16 rotation;
-    u8 pad14[0x69];
-    u8 active;
-    u8 pad7E[2];
-    s16 yaw;
-    s16 pitch;
-} Game145740Node;
-
-typedef struct {
-    u8 pad0[4];
-    u8 kind;
-    u8 pad5[0x75];
-    u16 yaw;
-    u8 pad7C[0x155];
-    s8 pitch;
-    u8 pad1D2[0x14A];
-    Game145740Node *node;
-} Game145740Actor;
-
 void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 
-void actor_get_aim_vectors(Game145740Actor *arg0, Vec3f *arg1,
+void actor_get_aim_vectors(Actor *arg0, Vec3f *arg1,
                    Vec3f *arg2, Vec3f *arg3, f32 arg4) {
     s16 yaw;
     s16 pitchScale = 200;
@@ -2000,12 +1979,12 @@ void actor_get_aim_vectors(Game145740Actor *arg0, Vec3f *arg1,
     f32 radius;
     f32 yawRadians;
 
-    if (arg0->kind == 0x96 && arg0->node->active != 0) {
-        yaw = arg0->yaw + arg0->node->yaw;
-    } else if (arg0->node != NULL) {
-        yaw = arg0->yaw - arg0->node->rotation;
+    if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
+        yaw = arg0->facingAngle + arg0->extension->unk80;
+    } else if (arg0->extension != NULL) {
+        yaw = arg0->facingAngle - arg0->extension->aimYawOffset;
     } else {
-        yaw = arg0->yaw;
+        yaw = arg0->facingAngle;
     }
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
     // so its wording and position are a guess, as is the name pitchScale; other always-true tests give the same bytes.
@@ -2015,10 +1994,10 @@ void actor_get_aim_vectors(Game145740Actor *arg0, Vec3f *arg1,
     if (pitchScale != 0) {
         s16 pitchUnits;
 
-        if (arg0->kind == 0x96 && arg0->node->active != 0) {
-            pitchUnits = arg0->node->pitch + 0x400;
+        if (arg0->id == 0x96 && arg0->extension->matrix_physics != 0) {
+            pitchUnits = arg0->extension->unk82 + 0x400;
         } else {
-            pitchUnits = arg0->pitch * pitchScale;
+            pitchUnits = arg0->aimPitch * pitchScale;
         }
         pitch = pitchUnits * 0.0054931640625f;
     }
@@ -2318,18 +2297,19 @@ s32 vector_get_perpendiculars(f32 *direction, Vec3f *first,
     }
     return 1;
 }
-s32 lights_draw_nearest(s32, s32, s32, s32, s32, s32, s32, s32,
-                   s32, void *, s32, s32, s32, s32);
-s32 lights_write_commands(s32, s32, u8, u8, void *);
+struct Game18A8F0LightOutput;
+Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
+                   Ambient *, u8 *, s32, u8 *, s32, PointLight **);
+Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 
 s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
                    u8 arg4, s16 viewport, f32 *arg6, u8 arg7, s32 arg8) {
-    s32 model;
-    s32 data;
+    struct Game18A8F0LightOutput *model;
+    Ambient *data;
 
-    model = (s32)arg1->lights[viewport];
+    model = arg1->lights[viewport];
     if (model != 0) {
-        data = (s32)arg1->ambient;
+        data = arg1->ambient;
         if (data != 0) {
             if (arg2 == 1) {
                 if (arg3 != NULL) {
@@ -2343,20 +2323,19 @@ s32 effect_draw_lights(s32 gdl, EffectLights *arg1, u8 arg2, Actor *arg3,
             }
             switch (arg2) {
                 case 1:
-                    gdl = lights_write_commands(gdl, (s32)arg3->viewLights[viewport],
+                    gdl = (s32)lights_write_commands((Gfx *)gdl, arg3->viewLights[viewport],
                         arg3->lightCounts[0], arg3->lightCounts[1], arg3->ambientLight);
                     break;
                 case 2:
-                    gdl = lights_write_commands(gdl, gLevelLightBuffers[viewport],
-                        gLevelLightMax, gLevelLightCount,
-                        &gLevelAmbientLights[viewport][gFrameBufferIndex]);
+                    gdl = (s32)lights_write_commands((Gfx *)gdl, (struct Game18A8F0LightOutput *)gLevelLightBuffers[viewport],
+                        gLevelLightMax, gLevelLightCount, &gLevelAmbientLights[viewport][gFrameBufferIndex]);
                     break;
                 default:
                 case 0:
-                    gdl = lights_draw_nearest(gdl, viewport, (s32)arg6[0],
+                    gdl = (s32)lights_draw_nearest((Gfx *)gdl, viewport, (s32)arg6[0],
                         (s32)arg6[1], (s32)arg6[2], arg8, model,
                         arg1->maxLights, data, &arg1->count, arg1->mask,
-                        0, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), 0);
+                        NULL, 8 | ((arg7 & 1) ? 2 : 0) | ((arg7 & 2) ? 0x10 : 0), NULL);
                     break;
             }
         }

@@ -283,7 +283,9 @@ s32 actor_get_expression_count(Actor *actor) {
     }
     return 0;
 }
-void func_1507E9E8(s32 arg0, s32 arg1) {
+/* Both calls in func_150379DC pass &gActors[ownerIndex] and a zero-based
+ * index. The US stub saves the two words but never reads them back. */
+void func_1507E9E8(Actor *owner, s32 index) {
 }
 
 /* Descriptive role: actor_get_expression_action_table.

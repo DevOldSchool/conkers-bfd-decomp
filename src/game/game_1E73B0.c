@@ -520,21 +520,7 @@ void func_151BA518(Actor *arg0, u8 arg1, s32 group) {
         }
     }
 }
-typedef struct Game1E73B0SoundRecord {
-    /* 0x00 */ u16 sound;
-    /* 0x02 */ s16 x;
-    /* 0x04 */ s16 y;
-    /* 0x06 */ s16 z;
-    /* 0x08 */ u8 pad08[8];
-    /* 0x10 */ u32 flags;
-    /* 0x14 */ u8 pad14[4];
-    /* 0x18 */ Actor *owner;
-    /* 0x1C */ u32 key;
-    /* 0x20 */ u8 pad20[4];
-    /* 0x24 */ u16 handle;
-} Game1E73B0SoundRecord;
-
-s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound);
 
 void func_151BB044(Actor *arg0) {
@@ -552,11 +538,11 @@ void sound_stop(u16);
 f32 fabsf(f32);
 #pragma intrinsic(fabsf)
 
-s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
+s32 func_151BB0E0(void *arg0, s32 *active, u32 *volume,
                   s32 *pan, s32 *cents, s32 *mix, u16 *sound) {
-    Actor *owner = record->owner;
-    s32 state;
-    s32 prev;
+    Actor *owner = ((SoundSource *)arg0)->owner;
+    u32 state;
+    u32 prev;
     s32 next;
     s32 loudness;
     s32 level;
@@ -564,14 +550,18 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
     s32 rising;
 
     if ((owner != NULL) && (owner->health != 0)) {
+        SoundSource *record = arg0;
         s32 changed;
 
+        state = record->key;
+        level = state >> 8;
+        timer = state >> 16;
+        prev = state & 0x7F;
         state = 0;
         next = 0;
-        level = (record->key >> 8) & 0xFF;
-        timer = (record->key >> 16) & 0xFFF;
+        level &= 0xFF;
+        timer &= 0xFFF;
         rising = (record->key >> 7) & 1;
-        prev = record->key & 0x7F;
         record->x = owner->x_position;
         record->y = owner->y_position;
         record->z = owner->z_position;
@@ -593,18 +583,6 @@ s32 func_151BB0E0(Game1E73B0SoundRecord *record, s32 *active, u32 *volume,
                 sound_play_at_actor_channel2(next, owner, 0x6D60, 0x12C, 0x708);
             }
             next = 0;
-        }
-        // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here,
-        // so the wording and position of these four are a guess; four of `state != 0`, or the same four placed before the
-        // sound_actor_is_playing call above, give the same bytes, and state never holds 3. Without them 0x151BB120
-        // or $v1,$zero,$zero writes $t0 instead, and state and next swap $v1 and $t0 throughout (score 182).
-        if (state == 0) {
-        }
-        if (state == 1) {
-        }
-        if (state == 2) {
-        }
-        if (state == 3) {
         }
         if ((state != 0) && (*sound == 0x4A7)) {
             next = 0x4A8;

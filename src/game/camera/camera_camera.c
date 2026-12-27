@@ -2001,9 +2001,10 @@ s32 camera_update_blend(Camera *arg0) {
     }
     // RULE-EXCEPTION: falling off the end, the reference leaves $v0 unset on the finished blend and for other states (0x15128374 b .L151283A0; 0x15128090 b .L151283A4); return 0 scores 675
 }
-void camera_move_aim();
+void camera_move_aim(Camera *);
 void camera_move_face_point();
-void camera_move_swim();
+void camera_move_swim(Camera *);
+void camera_move_follow(Camera *);
 void camera_move_fixed();
 void camera_move_along_line();
 

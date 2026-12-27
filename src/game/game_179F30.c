@@ -1011,57 +1011,51 @@ void actor_start_effect_yellow_beam(Actor *actor) {
     }
 }
 
-void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
+void *joint_emitter_create_preset(Actor *, s16, s16, u8, u8, s32, const void *);
 
-void actor_start_effect_boiler_light_13(s32 owner) {
-    s32 temp_v1;
+/* With -0x8000 in place of x, point lights follow the three coordinates
+ * beginning at the encoded address (lights_draw_nearest, light_write_point_light). */
+void actor_start_effect_boiler_light_13(void *owner) {
+    s32 position;
 
-    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), owner, 0xD);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 0"), (s32)owner, 0xD);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
+void actor_start_effect_boiler_light_11(void *owner) {
+    s32 position;
 
-void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
-
-void actor_start_effect_boiler_light_11(s32 owner) {
-    s32 temp_v1;
-
-    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), owner, 0xD);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect -1"), (s32)owner, 0xD);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
+void actor_start_effect_boiler_light_12(void *owner) {
+    s32 position;
 
-void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
-
-void actor_start_effect_boiler_light_12(s32 owner) {
-    s32 temp_v1;
-
-    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), owner, 0xD);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 1"), (s32)owner, 0xD);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
+void actor_start_effect_emitter_5_and_light(void *owner) {
+    s32 position;
 
-void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
-
-void actor_start_effect_emitter_5_and_light(s32 owner) {
-    s32 temp_v1;
-
-    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), owner, 0xE);
-    temp_v1 = owner + 0x14;
-    actor_attach_effect((s32) point_light_create(-0x8000, temp_v1 >> 0x10, temp_v1 & 0xFFFF, 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0U), owner, 0x18);
+    actor_attach_effect((s32) joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect 2"), (s32)owner, 0xE);
+    position = (s32)&((Actor *)owner)->x_position;
+    actor_attach_effect((s32) point_light_create(-0x8000, position >> 16, position & 0xFFFF,
+                                                 5, 0xFF, 0xFF, 0xFF, 0xFF, 0, 0), (s32)owner, 0x18);
 }
 
-
-void *joint_emitter_create_preset(s32, s16, s16, u8, u8, s32, const void *);
-
-void actor_start_effect_emitter_7(s32 owner) {
+void actor_start_effect_emitter_7(void *owner) {
     void *temp_v0;
 
     temp_v0 = joint_emitter_create_preset(owner, 7, 0, 1, 0xFF, 1, "Charactereffect 3");
-    actor_attach_effect((s32)temp_v0, owner, 0xF);
+    actor_attach_effect((s32)temp_v0, (s32)owner, 0xF);
 }
 /* Attachment points and beam ends of the later effects.
  * Extent: docs/evidence/data-layout/game_rodata_tables.md
@@ -1516,11 +1510,11 @@ void actor_start_effect_body_drops(Actor *actor) {
     }
 }
 
-void actor_start_effect_emitter_5(s32 owner) {
+void actor_start_effect_emitter_5(void *owner) {
     void *temp_v0;
 
     temp_v0 = joint_emitter_create_preset(owner, 5, 0, 1, 0xFF, 1, "Charactereffect frontend fire imp");
-    actor_attach_effect((s32)temp_v0, owner, 0xD);
+    actor_attach_effect((s32)temp_v0, (s32)owner, 0xD);
 }
 void actor_start_effect_point_trail_1(void *actor) {
     actor_point_trail_create(actor, 1, -1, 0xFF, 1);
@@ -1589,11 +1583,11 @@ void (*gActorStartEffectCallbacks[])(void *) = {
     (Game179F30Action)actor_start_effect_orange_beam_20,
     (Game179F30Action)actor_start_effect_orange_beam_16,
     (Game179F30Action)actor_start_effect_yellow_beam,
-    (Game179F30Action)actor_start_effect_boiler_light_11,
-    (Game179F30Action)actor_start_effect_boiler_light_12,
-    (Game179F30Action)actor_start_effect_boiler_light_13,
-    (Game179F30Action)actor_start_effect_emitter_5_and_light,
-    (Game179F30Action)actor_start_effect_emitter_7,
+    actor_start_effect_boiler_light_11,
+    actor_start_effect_boiler_light_12,
+    actor_start_effect_boiler_light_13,
+    actor_start_effect_emitter_5_and_light,
+    actor_start_effect_emitter_7,
     (Game179F30Action)func_1514E824,
     (Game179F30Action)actor_start_effect_state_effect_1_and_type_30,
     (Game179F30Action)func_1514D96C,
@@ -1629,7 +1623,7 @@ void (*gActorStartEffectCallbacks[])(void *) = {
     (Game179F30Action)actor_start_effect_hide_parts_710,
     (Game179F30Action)actor_start_effect_random_sparks,
     (Game179F30Action)actor_start_effect_white_light,
-    (Game179F30Action)actor_start_effect_emitter_5,
+    actor_start_effect_emitter_5,
     (Game179F30Action)actor_start_effect_electrified,
     (Game179F30Action)actor_start_effect_point_trail_1,
     (Game179F30Action)actor_start_effect_point_trail_2,

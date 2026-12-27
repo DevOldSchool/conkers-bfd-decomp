@@ -1081,6 +1081,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     s32 result;
     f32 dx;
     f32 dz;
+    u32 actorRange;
 
     if (arg1 == 0xB7) {
         return spawn_find_index_by_id(arg0 & 0xFF);
@@ -1142,13 +1143,11 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0x98:
         return (s16)obj->y_position;
     case 0x99: {
-        s32 range;
-
         other = (Actor *)actor_find_by_spawn_index(arg2[2] & 0xFFFF0FFF);
-        range = arg2[3];
+        actorRange = arg2[3];
         dx = obj->x_position - other->x_position;
         dz = obj->z_position - other->z_position;
-        if (dx * dx + dz * dz < range * range) {
+        if (dx * dx + dz * dz < (s32)(actorRange * actorRange)) {
             return 1;
         }
         return 0;
@@ -1179,11 +1178,11 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return angle * 65536.0f;
     }
     case 0x9E: {
-        s32 range = arg2[4];
-        s32 dx = (s32)obj->x_position - arg2[2];
-        s32 dz = (s32)obj->z_position - arg2[3];
+        u32 range = arg2[4];
+        u32 dx = (u32)(s32)obj->x_position - arg2[2];
+        u32 dz = (u32)(s32)obj->z_position - arg2[3];
 
-        if (dx * dx + dz * dz < range * range) {
+        if ((s32)(dx * dx + dz * dz) < (s32)(range * range)) {
             return 1;
         }
         return 0;
@@ -1227,12 +1226,12 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xAE:
         return obj->xz_velocity;
     case 0xAF: {
-        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->extension;
+        ActorExtension *owner = obj->extension;
 
-        if (owner->unk_16 != 0) {
+        if (owner->hangover != 0) {
             return 2;
         }
-        if (owner->unk_8 != 0) {
+        if (owner->drunkenness != 0) {
             return 1;
         }
         return 0;
@@ -1503,20 +1502,20 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return flags & 0x200;
     }
     case 0xD4: {
-        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->extension;
+        ActorExtension *owner = obj->extension;
         s32 result = 0;
 
         if (owner != NULL) {
-            result = owner->unk_78;
+            result = owner->currentAction;
         }
         return result;
     }
     case 0xD3: {
-        GameC4DC0Owner *owner = (struct GameC4DC0Owner *)obj->extension;
+        ActorExtension *owner = obj->extension;
         s32 result = 0;
 
         if (owner != NULL) {
-            switch (owner->unk_75 & 0x7F) {
+            switch (owner->availableAction & 0x7F) {
             case 0x3:
             case 0x9:
             case 0x15:
@@ -1559,13 +1558,13 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     case 0xDA:
         return obj->groundY;
     case 0xDC:
-        if (((struct GameC4DC0Owner *)obj->extension)->unk_195 != 0) {
-            return ((struct GameC4DC0Owner *)obj->extension)->unk_196 | 0x80;
+        if (obj->extension->snipedTimer != 0) {
+            return obj->extension->snipedByActorIndex | 0x80;
         }
         return 0;
     case 0xDD:
         if (obj->extension != NULL) {
-            return ((struct GameC4DC0Owner *)obj->extension)->unk_23;
+            return obj->extension->doorWalkTimer;
         }
         return 0;
     case 0xDE:
@@ -1580,7 +1579,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
     }
     case 0xDF:
         if (obj->extension != NULL) {
-            return ((struct GameC4DC0Owner *)obj->extension)->unk_1AE;
+            return obj->extension->ammoCount;
         }
         return 0;
     case 0xE0:
@@ -1614,8 +1613,8 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         s32 maxDist;
         s32 minDist;
         s32 i;
-        s32 dist;
-        s32 dz;
+        u32 dist;
+        u32 dz;
         s32 id;
         Actor *target;
 
@@ -1629,25 +1628,21 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
             maxDist = 100000000;
             minDist = -1;
             if (gEventArgumentCount >= 4) {
-                // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds each range
-                // here, then the x delta and the squared distance in the loop; the ROM keeps all of them in v1 (lw at
-                // 0x1509B004 and 0x1509B01C, subu at 0x1509B054, addu at 0x1509B06C) but stores none, so it does not
-                // show that they share one local; a separate range local scores 55.
-                dist = arg2[3];
-                minDist = dist * dist;
+                actorRange = arg2[3];
+                minDist = actorRange * actorRange;
                 if (gEventArgumentCount >= 5) {
-                    dist = arg2[4];
-                    maxDist = dist * dist;
+                    actorRange = arg2[4];
+                    maxDist = actorRange * actorRange;
                 }
             }
             for (i = 0; i < count; i++, points++) {
                 // RULE-EXCEPTION: variable reuse (maintainer ruling 2026-12-22, MATCH-PENDING): dist holds the x delta
                 // then the squared distance; both are in v1 (0x1509B054, 0x1509B06C), which is register evidence only;
                 // a separate x delta scores 380 at best.
-                dist = points->x - x;
-                dz = points->z - z;
+                dist = (u32)points->x - x;
+                dz = (u32)points->z - z;
                 dist = dz * dz + dist * dist;
-                if (dist < maxDist && minDist < dist) {
+                if ((s32)dist < maxDist && minDist < (s32)dist) {
                     best = i;
                     maxDist = dist;
                 }
@@ -1704,7 +1699,7 @@ s32 func_15099C14(s32 arg0, s32 arg1, s32 *arg2) {
         return ((u32)x << 16) | (z & 0xFFFF);
     }
     case 0xEC:
-        return ((struct GameC4DC0Owner *)obj->extension)->unk_95;
+        return obj->extension->climbZone;
     case 0xED:
         return gControllerPressed[arg0];
     case 0xEE: {

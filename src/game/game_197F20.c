@@ -11,7 +11,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_reconciled_empty_stub_splits.md
  */
 
-void text_measure(const void *, s32 *, s32 *, s32 *);
+void text_measure(const u8 *, s32 *, s32 *, s32 *);
 s32 func_151F2CDC(void);
 u8 *func_1516C878(TextDescriptor *arg0, s32 arg1, s16 arg2);
 void func_1516CC58(TextBoxEffect *arg0);
@@ -494,7 +494,7 @@ Gfx *func_1516C934(Gfx *gdl, TextBoxEffect *arg1, u8 red, u8 green, u8 blue, u8 
     if (arg1 == NULL) {
     }
     {
-        u8 *src;
+        const u8 *src;
 
         x = arg1->screenX - arg1->unk_30;
         y = arg1->screenY - arg1->unk_34;
@@ -506,14 +506,9 @@ Gfx *func_1516C934(Gfx *gdl, TextBoxEffect *arg1, u8 red, u8 green, u8 blue, u8 
         do {
             if ((gDisplayListLimit < gdl - gDisplayLists[gFrameBufferIndex]) ? 1 : 0) {
                 return original;
-            }
-            // RULE-EXCEPTION: interchangeable, 0x1516CA4C adds the index first (addu $a0,$s3,$v1);
-            // &text->text[index] adds the pointer first (score 10)
-            src = (u32)index + text->text;
-            // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test
-            // here, so its wording and position are a guess; `arg1->unk_30 > arg1->unk_34` gives the same bytes.
-            // Without it arg1 leaves $s2, and y and 4096.0f swap $f20 and $f22 (score 946)
-            if (y > arg1->screenY + arg1->height) {
+            } else {
+                // RULE-EXCEPTION: interchangeable, 0x1516CA4C adds the index first (addu $a0,$s3,$v1).
+                src = (u32)index + text->text;
             }
             line[count] = *src;
             if (line[count] == '\n') {
@@ -523,7 +518,7 @@ Gfx *func_1516C934(Gfx *gdl, TextBoxEffect *arg1, u8 red, u8 green, u8 blue, u8 
                 s32 width;
                 s32 height;
                 s32 spacing;
-                s32 flags;
+                f32 lineX;
 
                 text_measure(line, &width, &height, &spacing);
                 if (!first) {
@@ -531,18 +526,18 @@ Gfx *func_1516C934(Gfx *gdl, TextBoxEffect *arg1, u8 red, u8 green, u8 blue, u8 
                 } else {
                     first = 0;
                 }
-                flags = arg1->config->flags;
-                if (flags & 0x20000) {
-                    offset = arg1->unk_30 - (width >> 1) - 1.0f;
+                if (text->config->flags & 0x20000) {
+                    offset = text->unk_30 - (width >> 1) - 1.0f;
                 } else {
                     offset = 0.0f;
                 }
-                if (flags & 0x40000) {
-                    gdl = text_draw(gdl, x + offset + 1.0f, y, line, 255, 255, 255, alpha, 4096.0f, 4096.0f, count);
-                } else if (!(flags & 4)) {
-                    gdl = text_draw(gdl, x + offset + 1.0f, y, line, 0, 0, 0, alpha, 4096.0f, 4096.0f, count);
+                lineX = x + offset;
+                if (text->config->flags & 0x40000) {
+                    gdl = text_draw(gdl, lineX + 1.0f, y, line, 255, 255, 255, alpha, 4096.0f, 4096.0f, count);
+                } else if (!(text->config->flags & 4)) {
+                    gdl = text_draw(gdl, lineX + 1.0f, y, line, 0, 0, 0, alpha, 4096.0f, 4096.0f, count);
                 } else {
-                    gdl = text_draw(gdl, x + offset, y, line, red, green, blue, alpha, 4096.0f, 4096.0f, count);
+                    gdl = text_draw(gdl, lineX, y, line, red, green, blue, alpha, 4096.0f, 4096.0f, count);
                 }
                 count = 0;
                 y += spacing;

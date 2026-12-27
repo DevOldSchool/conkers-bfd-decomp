@@ -352,7 +352,7 @@ void level_the_windmill_update(s32 arg0) {
 }
 
 typedef struct GameDC6B0Link {
-    void *object;
+    ModelEffect *object;
     s32 zero;
 } GameDC6B0Link;
 
@@ -411,7 +411,7 @@ void func_150B0094(Vec3f *arg0, Vec3f *arg1, u8 arg2, s32 group) {
             slot = (void **)(created + 1);
             memcpy(slot, &link.zero, 4);
             link.object = created;
-            *slot = func_151B7328(&link, 1, 8, arg2, group);
+            *slot = func_151B7328(&link, 1, sizeof(link), arg2, group);
         }
     }
 }

@@ -339,7 +339,7 @@ s32 rocket_update_sound(void *arg0, s32 arg1, s32 *arg2, s32 arg3, s32 arg4, s32
 f32 camera_get_view_yaw(s32);
 f32 cosf(f32);
 f32 sinf(f32);
-void actor_get_aim_vectors(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 shot_get_excluded_actors(void *, void *, void *, s8, s32);
 void vector_to_yaw_pitch(Vec3f *, f32 *, f32 *);
 void *model_effect_create(ModelEffectParams *, s32, s32, s32, u8, s32);

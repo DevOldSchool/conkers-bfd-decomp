@@ -56,7 +56,7 @@ s32 memory_alloc_block(s32, s32, s32, s32, s32);
 void rom_init(void);
 void rom_read(u32, void *, u32, s32);
 void reset_init(void);
-s32 func_80006240(s32, void *, s32);
+s32 func_80006240(const void *, void *, void *);
 void func_8000709C(void);
 void osInvalICache(void *, s32);
 void osInvalDCache(void *, s32);
@@ -135,7 +135,7 @@ void main_thread(s32 arg0) {
     sp28 = (u32)&D_19EA88 - sp44;
     sp40 = memory_alloc(sp28, 1, 2, 0);
     rom_read(sp44, (void *)sp40, sp28, 1);
-    func_80006240(sp40, D_80082B20, D_8003809C);
+    func_80006240((void *)sp40, D_80082B20, (void *)D_8003809C);
     memory_free(sp40);
     D_800354F8 = ((s32)&D_80033330 + 0xF) & ~0xF;
     block_count = ((u32)&D_151FA130 - (u32)&D_15000000 + 0xFFF) >> 12;

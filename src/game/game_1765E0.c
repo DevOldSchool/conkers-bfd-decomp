@@ -261,7 +261,7 @@ void func_1515AB88(TimedEffect *);
 void twin_jets_update(void *);
 void gun_smoke_update(void *);
 void follow_trail_update(void *);
-void aim_marker_update(void *);
+void aim_marker_update(Game1765E0Effect *);
 void electric_danger_update(void *);
 void actor_spark_bursts_update(void *);
 void electric_ring_update(void *);
@@ -503,7 +503,7 @@ Game1765E0Hook2 gTimedEffectTickCallbacks[] = {
     (Game1765E0Hook2)twin_jets_update,
     (Game1765E0Hook2)gun_smoke_update,
     (Game1765E0Hook2)follow_trail_update,
-    (Game1765E0Hook2)aim_marker_update,
+    aim_marker_update,
     (Game1765E0Hook2)electric_danger_update,
     (Game1765E0Hook2)actor_spark_bursts_update,
     (Game1765E0Hook2)electric_ring_update,

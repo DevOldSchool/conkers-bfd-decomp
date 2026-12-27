@@ -7,7 +7,7 @@
  * Boundary evidence: docs/evidence/boundaries/game/families/game_raw_structural_families_continued.md
  */
 
-void camera_move_follow(void *);
+void camera_move_follow(Camera *);
 
 void camera_move_follow_current_yaw(Camera *camera) {
     f32 vector[3];

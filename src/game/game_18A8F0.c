@@ -130,6 +130,8 @@ Game18A8F0Command *view_begin_lighting(Game18A8F0Command *arg0, s32 arg1) {
     { Game18A8F0Command *command = arg0++; command->w0 = 0xDB10002C; command->w1 = GAME18A8F0_PACK16(gViewLightScales[3], 0); }
     return arg0;
 }
+/* light_alloc_array reserves 0x60 bytes per light for two frame buffers.
+ * Both light passes use a 0x30-byte DMA stride, twice the F3DEX2 light slot in DMEM. */
 typedef struct Game18A8F0LightOutput {
     u8 color[3];
     u8 unk_3;
@@ -151,9 +153,9 @@ void light_write_point_light(PointLight *, s32, Game18A8F0LightOutput *, s32, s3
 f32 sqrtf(f32);
 #pragma intrinsic (sqrtf)
 
-Game18A8F0Command *lights_draw_nearest(Game18A8F0Command *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
-                                 Game18A8F0LightOutput *lights, s32 maxLights, u8 *ambient, s8 *countOut,
-                                 s32 mask, u8 *history, s32 flags, PointLight **listOut) {
+Gfx *lights_draw_nearest(Gfx *gdl, s32 viewport, s32 x, s32 y, s32 z, u32 arg5,
+                   Game18A8F0LightOutput *lights, s32 maxLights, Ambient *ambient, u8 *countOut,
+                   s32 mask, u8 *history, s32 flags, PointLight **listOut) {
     s32 i;
     s32 k;
     s32 count;
@@ -201,7 +203,7 @@ Game18A8F0Command *lights_draw_nearest(Game18A8F0Command *gdl, s32 viewport, s32
             }
             history[i] = col[i];
         }
-        ambient[i] = ambient[i + 4] = col[i];
+        ambient->l.col[i] = ambient->l.colc[i] = col[i];
     }
     for (i = 0; i < maxLights; i++) {
         dist[i] = 0x7FFFFFFF;
@@ -247,7 +249,10 @@ Game18A8F0Command *lights_draw_nearest(Game18A8F0Command *gdl, s32 viewport, s32
                     lp[1] = src[1];
                     lp[2] = src[2];
                 }
-                d = (pos[0] - lp[0]) * (pos[0] - lp[0]) + (pos[1] - lp[1]) * (pos[1] - lp[1]) + (pos[2] - lp[2]) * (pos[2] - lp[2]);
+                // The three products and their sum keep the low word. The range test is signed.
+                d = (s32)((u32)(pos[0] - lp[0]) * (pos[0] - lp[0]) +
+                          (u32)(pos[1] - lp[1]) * (pos[1] - lp[1]) +
+                          (u32)(pos[2] - lp[2]) * (pos[2] - lp[2]));
                 if (!(flags & 4) && (node->range << 17) < d) {
                     d = 0x7FFFFFFF;
                 }
@@ -290,12 +295,12 @@ Game18A8F0Command *lights_draw_nearest(Game18A8F0Command *gdl, s32 viewport, s32
                 *countOut = count + extra + 1;
             }
         }
-        { Game18A8F0Command *command = gdl++; command->w0 = 0xDB020000; command->w1 = (count + extra) * 0x30 + 0x30; }
+        gMoveWd(gdl++, G_MW_NUMLIGHT, G_MWO_NUMLIGHT, (count + extra) * sizeof(*lights) + sizeof(*lights));
     } else {
         if (countOut != NULL) {
             *countOut = count;
         }
-        { Game18A8F0Command *command = gdl++; command->w0 = 0xDB020000; command->w1 = count * 0x30; }
+        gMoveWd(gdl++, G_MW_NUMLIGHT, G_MWO_NUMLIGHT, count * sizeof(*lights));
     }
     if (maxLights != 0) {
         Game18A8F0LightOutput *light = &lights[gFrameBufferIndex * maxLights + count];
@@ -321,21 +326,21 @@ Game18A8F0Command *lights_draw_nearest(Game18A8F0Command *gdl, s32 viewport, s32
             if (flags & 0x20) {
                 node->visibleViews |= viewMask;
             }
-            // RULE-EXCEPTION: single-case switch (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one test of
-            // unk_4 against 0, at 0x1515E0C8, which a plain if also gives; with the plain if gdl and flags trade $s3 and $s2 (score 595).
-            switch (node->unk_4) {
-                case 0:
-                    light_write_point_light(node, viewport, light, x, y, z, flags);
-                    break;
+            if (node->unk_4 != 0) {
+                goto emit_light;
             }
-            { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)light; }
+            light_write_point_light(node, viewport, light, x, y, z, flags);
+emit_light:
+            gDma2p(gdl++, G_MOVEMEM, light, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
             light++;
         }
         if (extra != 0) {
-            { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)(i * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)gBlackLight; }
+            gDma2p(gdl++, G_MOVEMEM, gBlackLight, sizeof(*lights), G_MV_LIGHT, i * sizeof(*lights) + G_MVO_L2);
         }
-        { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)((i + extra + 1) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)&lights[gFrameBufferIndex * maxLights + i]; }
-        { Game18A8F0Command *command = gdl++; command->w0 = ((((u32)((i + extra + 2) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command->w1 = (u32)ambient; }
+        gDma2p(gdl++, G_MOVEMEM, &lights[gFrameBufferIndex * maxLights + i], sizeof(*lights), G_MV_LIGHT,
+               (i + extra + 1) * sizeof(*lights) + G_MVO_L0);
+        gDma2p(gdl++, G_MOVEMEM, ambient, sizeof(*lights), G_MV_LIGHT,
+               (i + extra + 2) * sizeof(*lights) + G_MVO_L0);
     }
     return gdl;
 }
@@ -411,7 +416,7 @@ void light_get_directional_at(s32 arg0, s32 y, s32 arg2, s32 arg3, u8 *arg4,
     }
 }
 
-u32 *lights_write_commands(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
+Gfx *lights_write_commands(Gfx *arg0, const Game18A8F0LightOutput *arg1, u8 arg2, u8 arg3, const Ambient *arg4) {
     s32 count;
     s32 special;
     s32 index;
@@ -422,15 +427,18 @@ u32 *lights_write_commands(u32 *arg0, s32 arg1, u8 arg2, u8 arg3, s32 arg4) {
     } else {
         special = 0;
     }
-    { u32 *command = arg0; arg0 += 2; command[0] = 0xDB020000; command[1] = count * 0x30; }
+    gMoveWd(arg0++, G_MW_NUMLIGHT, G_MWO_NUMLIGHT, count * sizeof(*arg1));
     for (index = 0; index < count - special - 1; index++) {
-        u32 *command = arg0; arg0 += 2; command[0] = ((((u32)(index * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = ((gFrameBufferIndex * arg2 + index) * 0x30) + arg1;
+        gDma2p(arg0++, G_MOVEMEM, &arg1[gFrameBufferIndex * arg2 + index], sizeof(*arg1), G_MV_LIGHT,
+               index * sizeof(*arg1) + G_MVO_L2);
     }
     if (special != 0) {
-        u32 *command = arg0; arg0 += 2; command[0] = ((((u32)(index * 0x30 + 0x60) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = (u32)gBlackLight;
+        gDma2p(arg0++, G_MOVEMEM, gBlackLight, sizeof(*arg1), G_MV_LIGHT, index * sizeof(*arg1) + G_MVO_L2);
     }
-    { u32 *command = arg0; arg0 += 2; command[0] = ((((u32)((index + special + 1) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = ((gFrameBufferIndex * arg2 + index) * 0x30) + arg1; }
-    { u32 *command = arg0; arg0 += 2; command[0] = ((((u32)((index + special + 2) * 0x30U + 0x30) >> 3) & 0xFF) << 8) | 0xDC280000 | 0xA; command[1] = arg4; }
+    gDma2p(arg0++, G_MOVEMEM, &arg1[gFrameBufferIndex * arg2 + index], sizeof(*arg1), G_MV_LIGHT,
+           (index + special + 1) * sizeof(*arg1) + G_MVO_L0);
+    gDma2p(arg0++, G_MOVEMEM, arg4, sizeof(*arg1), G_MV_LIGHT,
+           (index + special + 2) * sizeof(*arg1) + G_MVO_L0);
     return arg0;
 }
 
@@ -539,7 +547,7 @@ void light_write_point_light(PointLight *light, s32 slot, Game18A8F0LightOutput 
         position[1] = light->position[1];
         position[2] = light->position[2];
     } else {
-        source = (f32 *)((light->position[1] << 16) | (light->position[2] & 0xFFFF));
+        source = (f32 *)(((u32)light->position[1] << 16) | (light->position[2] & 0xFFFF));
         position[0] = source[0];
         position[1] = source[1];
         position[2] = source[2];

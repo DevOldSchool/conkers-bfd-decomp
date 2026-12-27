@@ -125,6 +125,8 @@ Gfx *screen_effect_draw(Gfx *gdl, ScreenEffect *sprite, s16 player) {
     yl = (y - height) * 4.0f;
     xh = (x + width) * 4.0f;
     yh = (y + height) * 4.0f;
+    // RULE-EXCEPTION: out-of-bounds read, the sight in Machine Gun Nest reaches this point with texture 0xFF.
+    // The table has 207 entries. US 0x151550CC and 0x151550EC read 2 and 0 from 0x8009175A and 0x8009175C.
     texWidth = gTextureSources[sprite->texture].width;
     texHeight = gTextureSources[sprite->texture].height;
     dx = xh - xl + 1.0f;
@@ -173,37 +175,24 @@ typedef struct Game182140Extent {
 } Game182140Extent;
 
 void *memcpy(void *, const void *, u32);
-s32 screen_effect_overlaps(f32 *, Game182140Extent *, s32 *, s32);
-
-/* What the callers fill in: ScreenEffect from x on, up to unk_68. */
-typedef struct Game182140SpritePacket {
-    f32 x;
-    f32 y;
-    f32 halfWidth;
-    f32 halfHeight;
-    u8 texture;
-    u8 unk_11;
-    s16 timer;
-    u16 flags;
-    u8 unk_16[0x42];
-} Game182140SpritePacket;
+s32 screen_effect_overlaps(ScreenEffectParams *, Game182140Extent *, s32 *, s32);
 
 ScreenEffect *screen_effect_create(void *arg0, u8 arg1, s32 arg2, s32 arg3, s32 arg4, u8 arg5, s32 group) {
     ScreenEffect *sprite;
     Game182140Extent extent;
 
     if ((arg2 != 0) && (arg3 > 0)) {
-        extent.x = ((Game182140SpritePacket *)arg0)->halfWidth;
-        extent.y = ((Game182140SpritePacket *)arg0)->halfHeight;
+        extent.x = ((ScreenEffectParams *)arg0)->halfWidth;
+        extent.y = ((ScreenEffectParams *)arg0)->halfHeight;
         if (screen_effect_overlaps(arg0, &extent, (s32 *)arg2, arg3) != 0) {
             return NULL;
         }
     }
-    sprite = effect_create((((Game182140SpritePacket *)arg0)->flags & 0x20) ? 0x57 : 0x5D, group, arg4 + sizeof(ScreenEffect), 1, arg5, 1);
+    sprite = effect_create((((ScreenEffectParams *)arg0)->flags & 0x20) ? 0x57 : 0x5D, group, arg4 + sizeof(ScreenEffect), 1, arg5, 1);
     if (sprite == NULL) {
         return NULL;
     }
-    memcpy(&sprite->x, arg0, sizeof(Game182140SpritePacket));
+    memcpy(&sprite->x, arg0, sizeof(ScreenEffectParams));
     sprite->unk_68 = 0;
     sprite->unk_68 |= arg1;
     return sprite;
@@ -233,7 +222,7 @@ typedef struct {
 const Game1555Pair D_800A6030 = { { 93, 87 } };
 const Game182140Pair gScreenEffectTypes = { 93, 87 };
 
-s32 screen_effect_overlaps(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
+s32 screen_effect_overlaps(ScreenEffectParams *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg3) {
     s32 j;
 
     for (j = 0; j < 2; j++) {
@@ -260,8 +249,8 @@ s32 screen_effect_overlaps(f32 *arg0, Game182140Extent *arg1, s32 *arg2, s32 arg
                     f32 x_extent = object->halfWidth + arg1->x;
                     f32 y_extent = object->halfHeight + arg1->y;
 
-                    if (arg0[0] - x_extent <= object->x && object->x <= arg0[0] + x_extent &&
-                        arg0[1] - y_extent <= object->y && object->y <= arg0[1] + y_extent) {
+                    if (arg0->x - x_extent <= object->x && object->x <= arg0->x + x_extent &&
+                        arg0->y - y_extent <= object->y && object->y <= arg0->y + y_extent) {
                         return 1;
                     }
                 }

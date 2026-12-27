@@ -15,7 +15,7 @@ const Vec3f D_800A1F70 = { 7.0f, -136.0f, 45.0f };
 const Vec3f D_800A1F7C = { 7.0f, -169.0f, 51.0f };
 const Vec3f D_800A1F88 = { 7.0f, 40.0f, 13.0f };
 
-void actor_get_aim_vectors(void *, void *, void *, void *, f32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 f32 random_fraction(void);
 s32 bullet_create(Vec3f *, Vec3f *, s32, s32, u8, void *, f32, f32, f32, f32, f32, u8, void *, u8, u8, u8, u8, u8, u8, s8, s32, f32, u8, s8, s32, u8, s32);
 

@@ -184,7 +184,7 @@ void actor_gun_fire_slow_bullet(Actor *owner, s32 arg1, s32 group) {
 s32 func_150FF288(void *arg0) {
     return actor_find_attachment(arg0, 0x82, 0);
 }
-void actor_get_aim_vectors(void *arg0, void *arg1, void *arg2, void *arg3, f32 arg4);
+void actor_get_aim_vectors(Actor *, void *, void *, void *, f32);
 
 void func_150FF2AC(void *arg0, void *arg1, void *arg2, void *arg3) {
     actor_get_aim_vectors(arg0, arg1, arg2, arg3, 0.81100005f);

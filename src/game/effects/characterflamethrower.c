@@ -2345,7 +2345,7 @@ s32 flamethrower_trail_update_points(CharacterFlamethrowerActor *arg0) {
     }
     return 1;
 }
-void actor_get_aim_vectors(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 vector_get_perpendiculars(f32 *, Vec3f *, Vec3f *);
 void *rumble_effect_create(Game205C90EffectParams *, s32, u8, s32);
 

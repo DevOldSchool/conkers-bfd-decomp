@@ -114,7 +114,7 @@ void actor_update_physics(void *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
 void actor_event_play_animation(s32, f32, f32);
 s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 actor_test_attack(void *, s32);
+s32 actor_test_attack(Actor *, s32);
 void sound_set_actor_channel2_volume(void *, s32);
 void sound_stop_actor_channel2(s32);
 void sound_start_at_actor(s32, s32, s32, s32, s32, void *);

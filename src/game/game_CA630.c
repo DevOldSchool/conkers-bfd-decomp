@@ -20,29 +20,20 @@ typedef struct GameCA630Command {
     s32 args[8];
 } GameCA630Command;
 
-typedef struct GameCA630Ground {
-    f32 height;
-    u8 triangle[0x14];
-    s32 field18;
-    u8 field1C;
-    u8 field1D;
-    s32 field20;
-} GameCA630Ground;
-
 void *actor_find_by_spawn_index(s32);
 void func_150BD070(u8, s32);
 void func_150FAD28(void);
 void zone_drifting_model_emitter_create(u8, s32);
-void func_15108120(void *, u8, s32);
+void func_15108120(Actor *, u8, s32);
 void actor_splash_and_tint_green(void *, u8, s32);
 void func_150FAD78(void);
 void func_150FCFD4(Actor *, u8, s32);
 void func_150E0300(void);
 void action_marker_show(s32, s32, f32);
-void *aim_marker_create(void *);
-s32 collision_find_ground(Vec3f *, u16, f32, void *);
+void *aim_marker_create(Actor *);
+s32 collision_find_ground(Vec3f *, u16, f32, Game71820Hit *);
 void explosion_create_on_ground(void *, void *, void *, s32, u8, s32);
-void actor_burst_into_parts(void *, u8, u8, u8, u8, u8, u8, s32);
+void actor_burst_into_parts(Actor *, u8, u8, u8, u8, u8, u8, s32);
 void explosion_create_on_actor(Vec3f *, void *, s32, u8, s32);
 void func_150FCA30(void);
 void *actor_find_by_id(u8);
@@ -109,7 +100,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
         action_marker_show(arg1->args[0] & 0xFFF, 0x78, arg1->args[1]);
         break;
     case 36: {
-        void *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
+        Actor *object = actor_find_by_spawn_index(arg1->args[0] & 0xFFF);
 
         if (object != NULL) {
             actor_attach_effect((s32)aim_marker_create(object), (s32)object, 0x1B);
@@ -117,14 +108,14 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
     }
         break;
     case 34: {
-        GameCA630Ground ground;
+        Game71820Hit ground;
         Vec3f position;
 
         ground.height = -10000.0f;
-        ground.field18 = 0;
-        ground.field1C = 0;
-        ground.field1D = 0;
-        ground.field20 = 0;
+        ground.object = 0;
+        ground.flags = 0;
+        ground.active = 0;
+        ground.field20 = NULL;
         position.x = arg1->args[0];
         position.y = 20000.0f;
         position.z = arg1->args[1];
@@ -135,7 +126,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
             direction.x = 0.0f;
             direction.y = -1.0f;
             direction.z = 0.0f;
-            explosion_create_on_ground(ground.triangle, &position, &direction, 1, 0xFF, 1);
+            explosion_create_on_ground(ground.points, &position, &direction, 1, 0xFF, 1);
         }
     }
         break;
@@ -265,7 +256,7 @@ s32 func_1509D180(s32 arg0, GameCA630Command *arg1) {
 }
 void func_150B3DD0(void);
 void func_150C5C9C(void *);
-void func_150F6DB0(void *);
+void func_150F6DB0(Actor *);
 void func_151CD394(s32);
 void func_151D2718(s16);
 void func_150C522C(void);

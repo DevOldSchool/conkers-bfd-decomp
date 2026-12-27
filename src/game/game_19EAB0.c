@@ -23,7 +23,7 @@ void func_15171600(PlacedObject *arg0, u8 arg1, s32 group) {
         return;
     }
 }
-void func_151700D8(f32 *, f32, f32, s32, f32, s32, s32, s32, u8, s32);
+void func_151700D8(f32 (*)[3], f32, f32, s32, f32, s32, s32, s32, u8, s32);
 
 void func_151717FC(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
                    f32 arg5, s32 arg6, s32 arg7, s32 arg8, s32 arg9,
@@ -48,5 +48,5 @@ void func_151717FC(PlacedObject *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4,
     vertices[3][0] = arg1 + x;
     vertices[3][1] = y;
     vertices[3][2] = z - arg2;
-    func_151700D8(vertices[0], x, z, arg7, arg10, arg6, arg8, arg9, arg11, group);
+    func_151700D8(vertices, x, z, arg7, arg10, arg6, arg8, arg9, arg11, group);
 }

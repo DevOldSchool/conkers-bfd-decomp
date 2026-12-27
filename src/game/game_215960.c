@@ -1446,10 +1446,10 @@ Game215960Command *menu_draw_join(Game215960Command *arg0) {
                 arg0 = image_draw_blocks(arg0, &gHudImage, x, 0x82, 1, 1, 1.0f, 0);
             }
             hud_set_primary_rgba(0xFF, 0xFF, 0xFF, gMenuPageFade);
-            hud_queue_layout_at(x, 0x41, 0x80, "#", i + 1);
+            hud_queue_layout_at(x, 0x41, 0x80, (u8 *)"#\0", i + 1);
             if (remaining != 0 && found >= 0 && gMenuSlotPlayers[found] >= 0) {
                 remaining--;
-                hud_queue_layout_at(x, 0xA8, 0, "#", 0x38);
+                hud_queue_layout_at(x, 0xA8, 0, (u8 *)"#\0", 0x38);
                 hud_queue_layout_at(x, 0xA2, 0x81, "%d", scores[index] + 1);
                 index++;
             }

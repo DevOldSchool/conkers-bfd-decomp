@@ -636,10 +636,12 @@ s32 func_15031070(ActorAttachment *arg0, Actor *arg1, s32 *arg2, s32 *arg3) {
 void func_1502CC34(Actor *, s32, s32, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 void func_1502D54C(s32, void *);
 void func_1502D630(void *, s32 *, s32);
-void func_150832AC(u8 *);
+void func_150832AC(Actor *);
 s32 flat_asset_load(s32, s32 *, s32, s32);
-s32 lights_draw_nearest(s32, s32, s32, s32, s32, s32, s32, s32, s32, void *, s32, s32, s32, s32);
-u32 *lights_write_commands(u32 *, s32, u8, u8, s32);
+struct Game18A8F0LightOutput;
+Gfx *lights_draw_nearest(Gfx *, s32, s32, s32, s32, u32, struct Game18A8F0LightOutput *, s32,
+                   Ambient *, u8 *, s32, u8 *, s32, PointLight **);
+Gfx *lights_write_commands(Gfx *, const struct Game18A8F0LightOutput *, u8, u8, const Ambient *);
 Game5D2C0Command *func_15035D6C(Game5D2C0Command *, ActorAttachment *, s32, s32, s32);
 
 s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s32 viewport, s32 arg4) {
@@ -704,18 +706,22 @@ s32 attachment_draw(Game5D2C0Command *dl, ActorAttachment *arg1, Actor *arg2, s3
     }
     if (enabled) {
         // RULE-EXCEPTION: value-neutral casts on the light, the reference keeps the loaded value at 0x50($sp) (0x150314A8, 0x150314C8); with pointer tests it stays in $v1 and gets no stack home
-        if ((s32)arg2->viewLights[viewport] == 0) {
-            func_150832AC((u8 *)arg2);
+        if (arg2->viewLights[viewport] == NULL) {
+            func_150832AC(arg2);
             created = 1;
         } else {
             created = 0;
         }
-        if ((s32)arg2->viewLights[viewport] != 0) {
+        if (arg2->viewLights[viewport] != NULL) {
             flags = (arg2->snapUpdates != 0 || created) ? 0xA : 2;
             if (arg2->drawType != 5 && arg2->lightCounts[1] != 0 && (arg2->drawFlags & 0xC) && !created) {
-                dl = (Game5D2C0Command *)lights_write_commands((u32 *)dl, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], arg2->lightCounts[1], (s32)arg2->ambientLight + gFrameBufferIndex * 8);
+                dl = (Game5D2C0Command *)lights_write_commands((Gfx *)dl, arg2->viewLights[viewport],
+                    arg2->lightCounts[0], arg2->lightCounts[1], (Ambient *)arg2->ambientLight + gFrameBufferIndex);
             } else {
-                dl = (Game5D2C0Command *)lights_draw_nearest((s32)dl, viewport, (s32)arg2->x_position, (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial, (s32)arg2->viewLights[viewport], arg2->lightCounts[0], (s32)arg2->ambientLight + gFrameBufferIndex * 8, &arg2->lightCounts[1], 2, (s32)(arg2->ambientColor), flags, (s32)gLevelLights);
+                dl = (Game5D2C0Command *)lights_draw_nearest((Gfx *)dl, viewport, (s32)arg2->x_position,
+                    (s32)arg2->y_position, (s32)arg2->z_position, arg2->groundMaterial,
+                    arg2->viewLights[viewport], arg2->lightCounts[0], (Ambient *)arg2->ambientLight + gFrameBufferIndex,
+                    &arg2->lightCounts[1], 2, arg2->ambientColor, flags, gLevelLights);
             }
         }
     }

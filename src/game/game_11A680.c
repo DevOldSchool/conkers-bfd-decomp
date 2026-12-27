@@ -159,9 +159,9 @@ void func_150ED638(Actor *arg0, s32 arg1, s32 arg2) {
 
 s32 match_item_drop(s32, s32);
 s32 actor_find_script_command(s32, s32);
-s32 func_15052F9C(void *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_1505327C(void *, f32, f32, s32, s32);
-s32 actor_control_attached_effects(void *, s16, s32, s32);
+s32 func_15052F9C(Actor *, f32, s32, s32, s32, s32, s32, s32, s32, s32);
+void func_1505327C(Actor *, f32, f32, s32, s32);
+s32 actor_control_attached_effects(Actor *, s16, s32, s32);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 s32 ray_intersect_sphere(void *, void *, Vec3f *, f32, Vec3f *, Vec3f *, f32 *, f32 *);
 f32 fabsf(f32);
@@ -373,8 +373,8 @@ void func_150ED748(Actor *arg0) {
     }
     if (gActors[other].extension->computerControlled) {
         if (arg0->extension->targetIndex >= 0) {
-            f32 dx;
-            f32 dz;
+            f32 distance;
+            f32 leadTime;
             Actor *target;
             f32 radius;
             f32 angle;
@@ -382,19 +382,18 @@ void func_150ED748(Actor *arg0) {
             f32 offsetZ;
             f32 tilt;
             f32 heading;
-            f32 distance;
+            f32 lead;
             f32 pitch;
             f32 yaw;
 
             target = &gActors[arg0->extension->targetIndex];
-            dx = target->x_position - arg0->x_position;
-            dz = target->z_position - arg0->z_position;
-            distance = sqrtf(dx * dx + dz * dz);
-            // RULE-EXCEPTION: in-place update (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows one sqrt.s, div.s, mul.s chain at 0x150EE1C0-0x150EE1C8 and not where the statement was split; one statement scores 720, a separate local 323.
-            distance = target->xz_velocity * (distance / 200.0f);
+            distance = sqrtf((target->x_position - arg0->x_position) * (target->x_position - arg0->x_position) +
+                             (target->z_position - arg0->z_position) * (target->z_position - arg0->z_position));
+            leadTime = distance / 200.0f;
+            lead = target->xz_velocity * leadTime;
             angle = target->yaw * 0.017453292f;
-            offsetX = sinf(angle) * distance;
-            offsetZ = cosf(angle) * distance;
+            offsetX = sinf(angle) * lead;
+            offsetZ = cosf(angle) * lead;
             target->x_position += offsetX;
             target->z_position += offsetZ;
             heading = func_150ED234(arg0, target) * 0.017453292f;
@@ -523,31 +522,30 @@ void func_150ED748(Actor *arg0) {
             if (cam->actorExtension->firstPersonView) {
                 f32 pitch;
                 f32 turn;
-                s32 snap = 1;
+                f32 fullTurn = 360.0f;
 
                 pitch = -state->viewPitch;
                 turn = state->viewYaw;
                 pitch -= arg0->pitch;
                 turn = arg0->yaw - 90.0f - turn;
                 while (pitch > 180.0f) {
-                    pitch -= 360.0f;
+                    pitch -= fullTurn;
                 }
                 while (pitch < -180.0f) {
-                    pitch += 360.0f;
+                    pitch += fullTurn;
                 }
                 while (turn > 180.0f) {
-                    turn -= 360.0f;
+                    turn -= fullTurn;
                 }
-                while (turn < -180.0f) {
-                    turn += 360.0f;
+                if (!(turn < -180.0f)) {
+                    goto applyView;
                 }
-                // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test here, so its name, purpose, wording and position are a guess.
-                // Other deleted tests give the same code. Its basic block puts -180.0f in $f12 and 360.0f in $f14 (0x150EE83C, 0x150EE844), and snap also owns
-                // a stack word the ROM never touches. Without it the function scores 170.
-                if (snap) {
-                    arg0->extension->turretPitch = pitch;
-                    arg0->extension->turretYaw = turn;
-                }
+                do {
+                    turn += fullTurn;
+                } while (turn < -180.0f);
+            applyView:
+                arg0->extension->turretPitch = pitch;
+                arg0->extension->turretYaw = turn;
             } else {
                 dir.x = cam->lookAt.x - cam->position.x;
                 dir.y = cam->lookAt.y - cam->position.y;

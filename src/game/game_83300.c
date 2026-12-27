@@ -414,7 +414,7 @@ void math_heading_offset(u16, f32, f32, f32 *, f32 *, f32 *);
 u16 math_heading(f32, f32, s32);
 s32 actor_turn_move_angle(Actor *, u16);
 u8 actor_turn_towards(struct Game83300State585F0 *, u8, u16);
-void func_1504C9E4(void *, s8, u8);
+void func_1504C9E4(Actor *, s8, u8);
 void math_approach_xz(f32, f32, f32, f32 *, f32 *);
 void actor_approach_speed(f32, void *, f32, f32, u8);
 void func_15047390(f32 *, f32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -1088,7 +1088,7 @@ void actor_update_stunned(u8 *arg0, f32 arg1) {
 void cutscene_move_actor(void *, s32, s32);
 s32 collision_triangle_height(f32, f32, s32, void *, f32 *);
 f32 func_1510F648(f32, f32, f32);
-void func_1510E8BC(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, u16, s32, f32, f32, s32);
+void func_1510E8BC(void *, s16 (*)[3], f32 *, f32 *, s32 *, s16 *, f32, f32, f32, f32, u16, Actor *, f32, f32, s32);
 s32 actor_collide_with_triangles(f32, f32, f32, void *, s32, s32);
 void func_150B9ED0(void *, f32, f32, u8, s32);
 s32 actor_find_target_in_front(Actor *, u16 *, u8, u8, u8);
@@ -1122,9 +1122,9 @@ void actor_update_ground(Actor *actor, f32 arg1) {
         value &= 2;
     }
     if (value == 0 || collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-        func_1510E8BC((s32)&actor->groundTriangle, (s32)actor->unk18C, (s32)&height,
-                      (s32)((actor->noShoveFlags & 8) ? &actor->waterY : NULL), (s32)&actor->groundMaterial,
-                      (s32)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0, (s32)actor,
+        func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height,
+                      (actor->noShoveFlags & 8) ? &actor->waterY : NULL, (s32 *)&actor->groundMaterial,
+                      (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0, actor,
                       -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
     } else if (actor->noShoveFlags & 8) {
         actor->waterY = func_1510F648(actor->x_position, actor->y_position, actor->z_position);
@@ -1190,9 +1190,9 @@ void actor_update_ground(Actor *actor, f32 arg1) {
                 }
                 if (!(actor->noShoveFlags & 2) ||
                     collision_triangle_height(actor->x_position, actor->z_position, (s32)actor->groundTriangle, actor->unk18C, &height) == 0) {
-                    func_1510E8BC((s32)&actor->groundTriangle, (s32)actor->unk18C, (s32)&height, (s32)&actor->waterY,
-                                  (s32)&actor->groundMaterial, (s32)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0,
-                                  (s32)actor, -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
+                    func_1510E8BC(&actor->groundTriangle, actor->unk18C, &height, &actor->waterY,
+                                  (s32 *)&actor->groundMaterial, (s16 *)&actor->groundLayer, actor->x_position, actor->y_position, actor->z_position, arg1, 0,
+                                  actor, -10000.0f, actor->y_position, actor->noShoveFlags & 0x4000000);
                 }
             }
         }
@@ -2448,7 +2448,8 @@ void match_record_hit(void *, void *, s32);
 void effect_send_event_to_types(s32, s32, s32, u8);
 s32 actor_event_resolve_sound(void *, s32 *, s32);
 
-void actor_apply_hit(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6) {
+void actor_apply_hit(Actor *arg0, Actor *arg1, const Game83300Move *arg2, const Game83300Move *arg3,
+                   u8 arg4, s32 arg5, u8 arg6) {
     u8 action;
     u8 handler;
     s32 index;
@@ -2627,24 +2628,14 @@ void actor_apply_hit(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Mov
         arg1->immune = arg2[arg4].field_22 & 0x3F;
     }
 }
-typedef struct {
-    u8 pad_0[0x14];
-    f32 field_14;
-    u8 pad_18[4];
-    f32 field_1C;
-    u8 pad_20[0x5A];
-    u16 field_7A;
-} Game83300Position;
 
-u16 math_heading(f32, f32, s32);
-
-s32 actor_get_angle_from_facing(Game83300Position *arg0, Game83300Position *arg1) {
+s32 actor_get_angle_from_facing(const Actor *arg0, const Actor *arg1) {
     s16 temp_v1;
     s32 var_v1;
 
-    temp_v1 = math_heading(arg0->field_14 - arg1->field_14,
-                           arg1->field_1C - arg0->field_1C, 0);
-    temp_v1 = temp_v1 - arg1->field_7A;
+    temp_v1 = math_heading(arg0->x_position - arg1->x_position,
+                           arg1->z_position - arg0->z_position, 0);
+    temp_v1 = temp_v1 - arg1->facingAngle;
     var_v1 = temp_v1;
     if (temp_v1 < 0) {
         temp_v1 = (s16)-temp_v1;
@@ -2653,8 +2644,8 @@ s32 actor_get_angle_from_facing(Game83300Position *arg0, Game83300Position *arg1
     return var_v1;
 }
 
-void *actor_get_moves(Actor *arg0) {
-    void *result;
+const Game83300Move *actor_get_moves(Actor *arg0) {
+    const Game83300Move *result;
     Game83300Move **moves;
     u8 index;
 
@@ -2663,19 +2654,23 @@ void *actor_get_moves(Actor *arg0) {
         moves = &((GameA28B0RouteHeader *)gModelAnimationRoutes[index] - 1)->unk_04;
         result = *moves;
     } else {
-        result = (void *)gDefaultMoves;
+        result = gDefaultMoves;
     }
     return result;
 }
 
 void actor_play_voice_sound_at_volume(s32, Game83300DispatchState *, s32);
 
-s32 actor_receive_attack(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
+s32 actor_receive_attack(Actor *arg0, Actor *arg1, const Game83300Move *arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6) {
     s32 i;
     u8 done;
     u8 id;
     u8 count;
-    Game83300Move *next;
+    // RULE-EXCEPTION: biased base, actions 5 to 7 pass the alternate table shifted by
+    // (param - arg3) rows. This can form a pointer before the array when param < arg3.
+    // US 0x1505C450, 0x1505C48C and 0x1505C4E8 form the base. actor_apply_hit adds the
+    // original index back at 0x1505B9E8. Separate address arithmetic changes both functions.
+    const Game83300Move *next;
     s32 angle;
 
     done = 0;
@@ -2690,10 +2685,10 @@ s32 actor_receive_attack(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3
             if ((!(rules[i].action & 0x80) && id == rules[i].id) || ((rules[i].action & 0x80) && id != rules[i].id)) {
                 u8 action = rules[i].action & 0x7F;
 
-                if (rules[i].kind == 1 && actor_get_angle_from_facing((Game83300Position *)arg0, (Game83300Position *)arg1) > 0x4000) {
+                if (rules[i].kind == 1 && actor_get_angle_from_facing(arg0, arg1) > 0x4000) {
                     action = 0xFF;
                 }
-                if (rules[i].kind == 2 && actor_get_angle_from_facing((Game83300Position *)arg0, (Game83300Position *)arg1) < 0x4000) {
+                if (rules[i].kind == 2 && actor_get_angle_from_facing(arg0, arg1) < 0x4000) {
                     action = 0xFF;
                 }
                 if (rules[i].kind == 3 && arg1->stunned == 0) {
@@ -2723,26 +2718,26 @@ s32 actor_receive_attack(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3
                 } else if (action == 5) {
                     u8 param = rules[i].scriptKey;
 
-                    next = (Game83300Move *)&D_8009A6D8[param - arg3];
+                    next = &D_8009A6D8[param - arg3];
                     break;
                 } else if (action == 6) {
                     u8 param = rules[i].scriptKey;
 
                     arg6 = 0;
-                    next = (Game83300Move *)&D_8009A6D8[param - arg3];
+                    next = &D_8009A6D8[param - arg3];
                     break;
                 } else if (action == 7) {
                     if ((arg2[arg3].flags & arg6) >= arg1->health) {
                         u8 param = rules[i].scriptKey;
 
-                        next = (Game83300Move *)&D_8009A6D8[param - arg3];
+                        next = &D_8009A6D8[param - arg3];
                         arg1->health = 0;
                         break;
                     }
                 } else if (action == 8) {
                     done = 1;
                     arg1->movementControl &= 0xFFFBFFBF;
-                    arg5 |= 1 << (arg4 + 0x1F);
+                    arg5 |= 1U << (arg4 - 1);
                     arg0->lastHitActor = arg4 + 0x7F;
                     arg0->hasHit = 0x3C;
                     arg1->events = 0;
@@ -2804,7 +2799,7 @@ s32 actor_receive_attack(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3
                             actor_play_voice_sound_at_volume(target, (Game83300DispatchState *)arg1, 0x5DC0);
                         }
                     }
-                    arg5 |= 1 << (arg4 + 0x1F);
+                    arg5 |= 1U << (arg4 - 1);
                     done = 1;
                     break;
                 }
@@ -2815,20 +2810,19 @@ s32 actor_receive_attack(Actor *arg0, Actor *arg1, Game83300Move *arg2, s32 arg3
         return arg5;
     }
     actor_apply_hit(arg0, arg1, arg2, next, arg3, arg4, arg6);
-    arg5 |= 1 << (arg4 + 0x1F);
+    arg5 |= 1U << (arg4 - 1);
     return arg5;
 }
 f32 collision_rotate_offset(f32, f32, f32, f32, f32 *);
 s32 collision_cast_ray(f32, f32, f32, f32, f32, f32, void *, s16 *, f32 *, f32 *, f32 *, f32 *, s32 *, void *, f32);
 f32 math_cos(f32);
 f32 math_sin(f32);
-void actor_get_size(void *, s16 *, s16 *, s16 *);
-void *actor_get_moves(Actor *);
+void actor_get_size(Actor *, s16 *, s16 *, s16 *);
 // gActors biased by -0x80 elements (lastHitActor holds index + 0x80), not a second table
 s32 actor_test_attack(Actor *actor, s32 attacker) {
     Actor *other;
     s32 count;
-    Game83300Move *moves;
+    const Game83300Move *moves;
     s32 index;
     s32 i;
     s32 result;
@@ -2847,7 +2841,7 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
     f32 radius;
     f32 ratio;
     Vec3f *eye;
-    Game83300ActorState *state;
+    ActorExtension *state;
 
     attacker = (attacker & 0x7F) + 1;
     result = 0;
@@ -3007,8 +3001,8 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
                     from.z = actor->z_position;
                 }
                 targetX = other->x_position;
-                state = (struct Game83300ActorState *)other->extension;
-                targetY = (state != NULL ? state->unk_114 * 0.5f : 20.0f) + other->y_position;
+                state = other->extension;
+                targetY = (state != NULL ? state->height * 0.5f : 20.0f) + other->y_position;
                 targetZ = other->z_position;
                 dir.x = targetX - from.x;
                 dir.y = targetY - from.y;
@@ -3020,8 +3014,10 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
                 }
             }
             // RULE-EXCEPTION: uninitialised read, x and z are not set when traits & 0x80 (0x1505C8D0 branches past
-            // math_heading_offset), but the ROM still reads them (0x1505CEE4 lwc1 $ft1,0x15C($sp), 0x1505CEF8 lwc1 $ft3,0x154($sp));
-            // initialising them to 0.0f scores 2160
+            // math_heading_offset). With 0x2000 clear, the taken beqzl at 0x1505CD84 loads x from 0x15C($sp) in its
+            // delay slot and jumps over the other x load at 0x1505CEE4. Both paths load z from 0x154($sp) at
+            // 0x1505CEF8. On barn crate hits with traits 0x81, these slots still held words saved by
+            // actor_keep_in_zone_set before the attack. Initialising them to 0.0f scores 2160.
             D_800CC2C0 = x;
             D_800CC2C4 = y;
             D_800CC2C8 = z;
@@ -3045,16 +3041,14 @@ s32 actor_test_attack(Actor *actor, s32 attacker) {
     }
     return result;
 }
-void actor_apply_hit(Actor *arg0, Actor *arg1, Game83300Move *arg2, Game83300Move *arg3, u8 arg4, s32 arg5, u8 arg6);
-void *actor_get_moves(Actor *);
 
 s32 actor_take_hit(Actor *actor, s32 arg1, u16 arg2, s32 arg3) {
     s32 index;
     s32 result;
     s32 mask;
-    void *record;
+    const Game83300Move *record;
 
-    record = (void *)gDefaultMoves;
+    record = gDefaultMoves;
     if (gCutsceneState[0] == 1) {
         return 0;
     }
@@ -3992,11 +3986,6 @@ void actor_reset(Actor *arg0) {
     arg0->unk18C[2][1] = 0;
     arg0->unk18C[2][2] = 0;
 }
-typedef struct Game83300Input {
-    u16 buttons;
-    u8 pad2;
-    s8 stickY;
-} Game83300Input;
 
 void func_15052408(void *);
 void player_update_context_action(Actor *, s32, s32, f32, s32);
@@ -4007,7 +3996,7 @@ void sound_stop_actor_channel2(s32);
 void func_151C6EA0(void *, u8, s32);
 s32 D_1000EFB4(void *, s32, s32 *, u8 *, s32, s32 *, u16 *);
 
-void player_choose_animation(Actor *actor, Game83300Input *input) {
+void player_choose_animation(Actor *actor, OSContPad *input) {
     s32 anim;
     s32 sound;
     f32 rate;
@@ -4044,9 +4033,9 @@ void player_choose_animation(Actor *actor, Game83300Input *input) {
         height += 50.0f;
     }
     if (actor->unk_110 != 0) {
-        buttons = input->buttons & ~0x2000;
+        buttons = input->button & ~Z_TRIG;
     } else {
-        buttons = input->buttons;
+        buttons = input->button;
     }
     if (actor->in_water != 0 && ((struct Game83300ActorState *)actor->extension)->unk_95 == 0 && actor->animationId.uh != 0x262) {
         if (actor->in_water == 1) {
@@ -4073,12 +4062,12 @@ void player_choose_animation(Actor *actor, Game83300Input *input) {
                 speed = 0.0f;
             }
             actor->target_speed = 0.0f;
-            if ((gActorButtonsPressed & 0x4000) && !(input->buttons & 0x10) && ((struct Game83300ActorState *)actor->extension)->unk_22 < 105) {
+            if ((gActorButtonsPressed & B_BUTTON) && !(input->button & R_TRIG) && ((struct Game83300ActorState *)actor->extension)->unk_22 < 105) {
                 ((struct Game83300ActorState *)actor->extension)->unk_22 = 15;
             }
             if (((actor->xz_velocity > 2.0f && ((struct Game83300ActorState *)actor->extension)->unk_21 != 0) ||
                  (((struct Game83300ActorState *)actor->extension)->unk_21 == 0 &&
-                  (((struct Game83300ActorState *)actor->extension)->unk_22 > 0 || (!(input->buttons & 0x10) && (input->buttons & 0x4000))))) &&
+                  (((struct Game83300ActorState *)actor->extension)->unk_22 > 0 || (!(input->button & R_TRIG) && (input->button & B_BUTTON))))) &&
                 anim != 0x32) {
                 speed = 9.0f;
                 actor->counter5 = 0;
@@ -4123,7 +4112,7 @@ void player_choose_animation(Actor *actor, Game83300Input *input) {
     if (actor->unk137 == 1) {
         anim = 0;
         if (((struct Game83300ActorState *)actor->extension)->unk_53 == 0) {
-            stick = input->stickY;
+            stick = input->stick_y;
             if (stick > 50) {
                 rate = 2.2f;
                 ((struct Game83300ActorState *)actor->extension)->unk_54 = 0xC;
@@ -4192,7 +4181,7 @@ void player_choose_animation(Actor *actor, Game83300Input *input) {
                     actor->counter3 = 1;
                     actor->y_velocity = 47.0f;
                     actor->gravity = 6.0f;
-                } else if (!(buttons & 0x2000) || ((struct Game83300ActorState *)actor->extension)->unk_7B == 7 || ((struct Game83300ActorState *)actor->extension)->unk_7B == 8) {
+                } else if (!(buttons & Z_TRIG) || ((struct Game83300ActorState *)actor->extension)->unk_7B == 7 || ((struct Game83300ActorState *)actor->extension)->unk_7B == 8) {
                     if (actor->disable_run != 0) {
                         actor->disable_run = 0;
                         actor->facingAngle = actor->moveAngle = actor->extension->wantedHeading;
@@ -4386,7 +4375,7 @@ void player_choose_animation(Actor *actor, Game83300Input *input) {
                 anim = 0xE9;
                 rate = actor->animation_speed;
                 ((struct Game83300ActorState *)actor->extension)->unk_3C = 6;
-                if ((!(input->buttons & 0x8000) && actor->extension->jumpStage >= 19) || actor->extension->jumpStage >= 62) {
+                if ((!(input->button & A_BUTTON) && actor->extension->jumpStage >= 19) || actor->extension->jumpStage >= 62) {
                     actor->disable_run = 0xFF;
                     actor->unk100 = 0x55;
                     actor->extension->jumpStage = 0;
@@ -4411,7 +4400,7 @@ dispatch:
     if (sound != 0) {
         actor_play_sound(sound, (Game83300DispatchState *)actor);
     }
-    if ((actor->counter3 & 7) == 2 && !(input->buttons & 0x8000)) {
+    if ((actor->counter3 & 7) == 2 && !(input->button & A_BUTTON)) {
         actor->counter3--;
         actor->gravity = 6.2f;
     }

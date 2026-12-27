@@ -674,27 +674,27 @@ void func_1504BC38(Game77BE0State *arg0) {
 
 f32 math_sin(f32);
 
-void func_1504BE2C(Game77BE0State *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
+void func_1504BE2C(Actor *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
     // RULE-EXCEPTION: constant-only local; see the compiler-deleted test on it below
     s32 swayHeading = FALSE;
     f32 sway;
     f32 phase;
 
-    phase = actor->field_31C->unk_B * 0.024543693f;
+    phase = ((Game77BE0TimerState *)actor->extension)->unk_B * 0.024543693f;
     D_800CC2B4 = 16.0f;
-    if (actor->field_31C->unk_16 != 0) {
-        if (actor->field_31C->unk_16 == 0) {
-            actor_set_default_expression_zero((Actor *)actor);
-            actor->field_31C->unk_8 = 0;
+    if (actor->extension->hangover != 0) {
+        if (actor->extension->hangover == 0) {
+            actor_set_default_expression_zero(actor);
+            actor->extension->drunkenness = 0;
         }
     }
-    if (actor->field_31C->unk_E == 0) {
-        actor->field_31C->unk_E = 0xA6;
+    if (actor->extension->drunkWalk == 0) {
+        actor->extension->drunkWalk = 0xA6;
     }
-    actor->field_31C->unk_3C = 5;
-    if (*arg2 > 4.0f && actor->unk_84 == 0xAA) {
-        actor->field_31C->unk_3C = 1;
-        actor->field_31C->unk_10 = *arg1;
+    actor->extension->turn = 5;
+    if (*arg2 > 4.0f && actor->animationId.uh == 0xAA) {
+        actor->extension->turn = 1;
+        actor->extension->drunkAngle = *arg1;
     }
     sway = math_sin(phase);
     // RULE-EXCEPTION: compiler-deleted test (maintainer ruling 2026-12-22, MATCH-PENDING): the ROM shows no test or heading
@@ -705,29 +705,29 @@ void func_1504BE2C(Game77BE0State *actor, u16 *arg1, f32 *arg2, s8 *arg3) {
     if (swayHeading) {
         *arg1 += sway;
     }
-    actor->field_31C->unk_B += 2;
-    if (actor->field_31C->unk_16 != 0) {
-        actor->unk_AA = 0x19;
-    } else if (actor->unk_84 == 0xA7) {
-        actor->unk_AA = 0x32;
+    ((Game77BE0TimerState *)actor->extension)->unk_B += 2;
+    if (actor->extension->hangover != 0) {
+        actor->speedPercent = 0x19;
+    } else if (actor->animationId.uh == 0xA7) {
+        actor->speedPercent = 0x32;
     } else {
-        actor->unk_AA = 0x20;
+        actor->speedPercent = 0x20;
     }
     actor->unk_54 *= 0.5f;
-    if (actor->unk_84 == 0x2C || actor->unk_84 == 0xE0) {
+    if (actor->animationId.uh == 0x2C || actor->animationId.uh == 0xE0) {
         *arg3 = gActorPad->stick_y >> 1;
     } else {
         if (!(random_u32() & 0x3F)) {
-            actor->field_31C->unk_14 = random_u32() % 25000U - 0x30D4;
+            ((Game77BE0TimerState *)actor->extension)->unk_14 = random_u32() % 25000U - 0x30D4;
         }
-        D_800CC2B2 = actor->field_31C->unk_14;
-        if (actor->field_31C->unk_16 != 0) {
+        D_800CC2B2 = ((Game77BE0TimerState *)actor->extension)->unk_14;
+        if (actor->extension->hangover != 0) {
             D_800CC2B2 /= 3;
         }
     }
-    if (gCutsceneState[0] == 0 && actor->field_31C->unk_16 == 0) {
-        actor->unk_282 = 0x1E;
-        actor->unk_276 = 0;
+    if (gCutsceneState[0] == 0 && actor->extension->hangover == 0) {
+        actor->unk282 = 0x1E;
+        actor->tileMotion = 0;
     }
 }
 

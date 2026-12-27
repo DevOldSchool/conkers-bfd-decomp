@@ -2088,7 +2088,7 @@ __game_rodata_holtenrope_data_payload_size = 0x84;
 ASSERT(SIZEOF(.game_rodata_1E26F0_data) == 0x10, "game_1E26F0 .data extent changed")
 __game_rodata_1E26F0_data_payload_size = 0x8;
 ASSERT(SIZEOF(.game_rodata_1E37D0_data) == 0x10, "game_1E37D0 .data extent changed")
-__game_rodata_1E37D0_data_payload_size = 0xC;
+__game_rodata_1E37D0_data_payload_size = 0x10;
 ASSERT(SIZEOF(.game_rodata_1E73B0_data) == 0x20, "game_1E73B0 .data extent changed")
 __game_rodata_1E73B0_data_payload_size = 0x18;
 ASSERT(SIZEOF(.game_rodata_1EC390_data) == 0x10, "game_1EC390 .data extent changed")

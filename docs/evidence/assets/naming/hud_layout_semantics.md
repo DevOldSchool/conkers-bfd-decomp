@@ -58,6 +58,21 @@ and `0x151ED4EC`, and passes descriptor `+0` through the nested tile loop to
 replaced it; its unresolved `field_4` is `frames` there. These metadata renames affect only the
 preserved deferred C candidate, not a newly matched renderer body.
 
+## Sprite control byte
+
+The two queue helpers pass the format pointer to `hud_parse_and_queue_layout`.
+On `#`, the parser takes a selector from the argument words, advances by two
+at `0x15043100` and reads again in the branch delay slot at `0x15043154`.
+The menu callers use `"#\0"` so the byte after the skipped zero is the
+literal's terminating zero. A plain `"#"` would put that read past the end
+of the C array.
+
+All 51 standalone sprite formats in `game_20B0D0` and both in `game_215960`
+have three zeros after the control byte in US. Check the low-half
+relocations in the two objects against their linked read-only sections at
+`0x800AB570` and `0x800ABA90`. For example, `option_menu_update` passes
+`0x800AB89C`, `0x800AB8A0`, `0x800AB8C4` and `0x800AB8C8`.
+
 ## Exact numeric domains
 
 - Node kind 0 selects ordinary text. Kinds 1..92 are one-based HUD sprite

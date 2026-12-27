@@ -48,7 +48,7 @@ const Vec3f D_800AAB80[10] = {
 
 f32 random_fraction(void);
 s32 func_15142A5C(void *);
-void actor_get_aim_vectors(void *, Vec3f *, Vec3f *, Vec3f *, f32);
+void actor_get_aim_vectors(Actor *, Vec3f *, Vec3f *, Vec3f *, f32);
 s32 attachment_transform_points(void *, void *, s32, f32 **, f32 **, s32);
 void matrix_transform_offsets(f32 **, f32 **, s32, s32);
 void twin_gun_muzzle_flash_create(s32, u8, s32, s16, u8, s32);
